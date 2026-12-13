@@ -34,6 +34,7 @@ function preparar() {
         provide: PublicacaoDaRetificacao,
         useValue: {
           alteracoes: signal([]),
+          analise: { resultado: signal(null) },
           arquivos: { anexos: signal(undefined) },
           ciclos: { disponiveis: signal([]), marcados: signal([]) },
         },

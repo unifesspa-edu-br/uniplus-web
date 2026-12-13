@@ -9,6 +9,7 @@ import { alterarBanca } from '../wizard/documento/edicoes/bancas.edicao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import {
+  responderAnalise,
   PROCESSO_ID,
   comEtag,
   documentoDaVersao,
@@ -101,6 +102,8 @@ async function relerComConflito(): Promise<void> {
   prepararEdicao();
   botao('Enviar retificação')?.click();
   fixture.detectChanges();
+  await responderAnalise(http);
+  fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
   responder412();
@@ -141,6 +144,8 @@ function prepararBancaEditada(): void {
 
 async function publicarERelerBanca(): Promise<void> {
   botao('Enviar retificação')?.click();
+  fixture.detectChanges();
+  await responderAnalise(http);
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();

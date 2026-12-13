@@ -115,7 +115,9 @@
   [titulo]="publicacao.envio.estado().estado === 'naoConfirmado' ? 'Resposta não confirmada' : 'Não foi possível publicar a retificação'"
 />
 <div role="status">
-  @if (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… }
+  @if (publicacao.analise.conferindo()) { Conferindo a retificação… } @if
+  (publicacao.analise.semAlteracoes()) { Não há alteração para enviar } @if
+  (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… }
 </div>
 @if (publicacao.envio.estado().estado === 'versaoMudou' && !releitura.naoSeRetificaMais()) {
 <button

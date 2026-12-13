@@ -157,3 +157,16 @@ export function responderLeitura(
   responderAndamento(controller, id, documento.versao);
   controller.expectOne(rotaDaConfiguracao(id)).flush(documento, comEtag(`"v${documento.versao}"`));
 }
+
+export async function responderAnalise(controller: HttpTestingController): Promise<void> {
+  const pedidos = controller.match(
+    (pedido) => pedido.method === 'POST' && pedido.url.endsWith('/retificacoes/analise'),
+  );
+  for (const pedido of pedidos) {
+    pedido.flush({
+      partesAlteradas: [{ codigo: 'datas', nome: 'Datas', ponteiro: '/datas' }],
+      errors: [],
+    });
+  }
+  await tick();
+}

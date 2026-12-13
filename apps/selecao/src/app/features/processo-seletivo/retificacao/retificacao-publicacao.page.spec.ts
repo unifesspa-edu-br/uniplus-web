@@ -9,6 +9,7 @@ import { listarDatas } from './datas-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
+  responderAnalise,
   PROCESSO_ID,
   OUTRO_PROCESSO_ID,
   documentoDaVersao,
@@ -69,14 +70,15 @@ function registrarDataIncompleta(incompleta: boolean): void {
   if (!documento) throw new Error('Documento ausente');
   edicao.datas.grupo(listarDatas(documento)[0]).controls.inicio.setValue({ texto: '', incompleta });
 }
-function confirmar(): void {
+async function confirmar(): Promise<void> {
   botao('Enviar retificação')?.click();
+  fixture.detectChanges();
+  await responderAnalise(http);
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
 }
 const pedido = () => http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
-
 function prepararFase(): void {
   publicacao().edicao.aplicar((documento) => ({
     ...documento,
@@ -97,7 +99,6 @@ function conferirControlesBloqueados(conjunto: Element | null): void {
     expect(conjunto?.querySelector(seletor)).not.toBeNull();
   }
 }
-
 beforeEach(async () => {
   parametros = new BehaviorSubject(convertToParamMap({ id: PROCESSO_ID }));
   montarPagina([
@@ -111,7 +112,7 @@ beforeEach(async () => {
 });
 afterEach(() => http.verify());
 describe('publicação da retificação', () => {
-  it('impede publicar data vazia preenchida pela metade sem evento input', () => {
+  it('impede publicar data vazia preenchida pela metade sem evento input', async () => {
     preencher();
     const edicao = publicacao().edicao;
     edicao.aplicar((documento) => ({
@@ -124,7 +125,7 @@ describe('publicação da retificação', () => {
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('blur'));
     fixture.detectChanges();
-    confirmar();
+    await confirmar();
     expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
       'Complete a data e a hora.',
     );
@@ -133,7 +134,7 @@ describe('publicação da retificação', () => {
   it('bloqueia os campos durante o envio', async () => {
     prepararFase();
     preencher();
-    confirmar();
+    await confirmar();
     fixture.detectChanges();
     const conjunto = tela().querySelector('fieldset[disabled][inert]');
     expect(conjunto).not.toBeNull();
@@ -143,14 +144,14 @@ describe('publicação da retificação', () => {
     responderLeitura(http, PROCESSO_ID);
     await atualizar();
   });
-  it('impede publicar e mostra no resumo a data do ato incompleta', () => {
+  it('impede publicar e mostra no resumo a data do ato incompleta', async () => {
     preencher();
     const campo = tela().querySelector('#retificacao-dataDoAto') as HTMLInputElement;
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.value = '';
     campo.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    confirmar();
+    await confirmar();
     expect(publicacao().ato.formulario.controls.ato.controls.dataDoAto.value.texto).toBe(
       '2027-01-15',
     );
@@ -174,6 +175,7 @@ describe('publicação da retificação', () => {
     registrarDataIncompleta(false);
     preencher();
     botao('Enviar retificação')?.click();
+    await responderAnalise(http);
     fixture.detectChanges();
     expect(tela().querySelector('dialog')?.textContent).toContain(
       'Nenhuma data muda nesta retificação',
@@ -199,7 +201,7 @@ describe('publicação da retificação', () => {
   });
   it('envia o corpo e ETag e mostra a nova versão em consulta', async () => {
     preencher();
-    confirmar();
+    await confirmar();
     const requisicao = pedido();
     expect(requisicao.request.headers.get('If-Match')).toBe('"v3"');
     expect(requisicao.request.body).toEqual({
@@ -241,7 +243,7 @@ describe('publicação da retificação', () => {
   });
   it('conserva o pedido e a chave na repetição', async () => {
     preencher();
-    confirmar();
+    await confirmar();
     const primeira = pedido();
     const corpo = primeira.request.body;
     const chave = primeira.request.headers.get('Idempotency-Key');
@@ -259,7 +261,7 @@ describe('publicação da retificação', () => {
   });
   it('mostra as duas recusas no resumo e junto dos campos', async () => {
     preencher();
-    confirmar();
+    await confirmar();
     pedido().flush(
       {
         type: 'about:blank',
@@ -299,7 +301,7 @@ describe('publicação da retificação', () => {
   });
   it('conserva o digitado em 412 e limpa ao trocar de processo', async () => {
     preencher();
-    confirmar();
+    await confirmar();
     pedido().flush(
       { title: 'Versão mudou', code: 'versao', status: 412 },
       { status: 412, statusText: 'Precondition Failed' },
@@ -316,7 +318,6 @@ describe('publicação da retificação', () => {
     expect(publicacao().arquivos.documentoEditalId()).toBeNull();
   });
 });
-
 const faseComBancas = {
   chave: 'fase',
   tipoFaseCodigo: 'INSCRICAO',
@@ -326,7 +327,6 @@ const faseComBancas = {
     { chave: 'segunda', tipoBancaCodigo: 'TIPO' },
   ],
 };
-
 const recusasDeBancas = [
   {
     field: '/cronograma/fases/0/bancasRequeridas/1/integrantes',
@@ -339,7 +339,6 @@ const recusasDeBancas = [
     message: 'Primeira banca',
   },
 ];
-
 function prepararBancas(): void {
   publicacao().edicao.aplicar((documento) => ({
     ...documento,
@@ -378,7 +377,7 @@ describe('foco após recusa da publicação', () => {
     document.body.appendChild(tela());
     prepararBancas();
     preencher();
-    confirmar();
+    await confirmar();
     responderComRecusas(recusasDeBancas);
     await atualizar();
     const botaoDasBancas = tela().querySelector('[aria-controls="retificacao-bancas-conteudo"]');
@@ -387,11 +386,10 @@ describe('foco após recusa da publicação', () => {
     concluirConsultasDasBancas();
     tela().remove();
   });
-
   it('mantém o foco no resumo quando não há recusa de banca', async () => {
     document.body.appendChild(tela());
     preencher();
-    confirmar();
+    await confirmar();
     responderComRecusas([{ field: 'motivo', code: 'erro', message: 'Motivo recusado' }]);
     await atualizar();
     expect(document.activeElement).toBe(tela().querySelector('#resumo-da-falha'));

@@ -23,6 +23,7 @@ import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import {
+  responderAnalise,
   PROCESSO_ID,
   comEtag,
   documentoDaVersao,
@@ -101,8 +102,10 @@ function preencher(): void {
   ]);
   fixture.detectChanges();
 }
-function enviar(): void {
+async function enviar(): Promise<void> {
   botao('Enviar retificação')?.click();
+  fixture.detectChanges();
+  await responderAnalise(http);
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -218,7 +221,7 @@ describe('Permissão para retificar na página', () => {
   it('mantém a versão alterada ao descartar e carrega a versão atual', async () => {
     await abrir();
     preencher();
-    enviar();
+    await enviar();
     recusar();
     await atualizar();
     const releitura = fixture.debugElement.injector.get(ReleituraDaRetificacao);
@@ -251,7 +254,7 @@ describe('Permissão para retificar na página', () => {
     const edicao = fixture.debugElement.injector.get(RetificacaoEmEdicao);
     const parte = listarDatas(exigir(edicao.documento()))[0];
     edicao.aplicar(editarData(parte, 'inicio', '2027-01-03T09:00', parte));
-    enviar();
+    await enviar();
     const chave = recusar();
     await atualizar();
     botao('Carregar a versão atual')?.click();
@@ -264,7 +267,7 @@ describe('Permissão para retificar na página', () => {
       fixture.debugElement.injector.get(PublicacaoDaRetificacao).ato.formulario.controls.motivo
         .value,
     ).toBe('Correção das datas');
-    enviar();
+    await enviar();
     const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
     expect(pedido.request.headers.get('If-Match')).toBe('"v4"');
     expect(pedido.request.headers.get('Idempotency-Key')).not.toBe(chave);
@@ -276,7 +279,7 @@ describe('Permissão para retificar na página', () => {
   it('mantém a data incompleta e impede a publicação após carregar a versão atual', async () => {
     await abrir();
     preencher();
-    enviar();
+    await enviar();
     recusar();
     await atualizar();
     const campo = exigir(tela().querySelector<HTMLInputElement>('#retificacao-fase-0-inicio'));
@@ -296,7 +299,7 @@ describe('Permissão para retificar na página', () => {
   it('mostra a falha da releitura e permite repetir', async () => {
     await abrir();
     preencher();
-    enviar();
+    await enviar();
     recusar();
     await atualizar();
     botao('Carregar a versão atual')?.click();
@@ -319,7 +322,7 @@ describe('Permissão para retificar na página', () => {
   it('explica quando o processo não pode mais ser retificado', async () => {
     await abrir();
     preencher();
-    enviar();
+    await enviar();
     recusar();
     await atualizar();
     botao('Carregar a versão atual')?.click();
@@ -333,7 +336,7 @@ describe('Permissão para retificar na página', () => {
     await abrir();
     preencher();
     expect(tela().textContent).toContain('Detalhe da falha');
-    enviar();
+    await enviar();
     const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
     expect(pedido.request.body.anexos).toBeUndefined();
     pedido.flush(null, { status: 204, statusText: 'No Content' });
@@ -348,7 +351,7 @@ describe('Permissão para retificar na página', () => {
       preencher();
       const arquivos = fixture.debugElement.injector.get(PublicacaoDaRetificacao).arquivos;
       arquivos.formulario.controls.escolha.setValue(alterando ? 'alterar' : 'manter');
-      enviar();
+      await enviar();
       recusar();
       await atualizar();
       falhaDosAtos = true;
@@ -361,7 +364,7 @@ describe('Permissão para retificar na página', () => {
         expect(tela().textContent).toContain('A escolha voltou para manter os anexos');
         expect(tela().textContent).toContain('Confira antes de publicar');
       }
-      enviar();
+      await enviar();
       const pedido = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
       expect(pedido.request.body.anexos).toBeUndefined();
       expect(pedido.request.headers.get('If-Match')).toBe('"v4"');
@@ -385,7 +388,7 @@ describe('Permissão para retificar na página', () => {
         formato: 'PDF',
       }),
     );
-    enviar();
+    await enviar();
     recusar();
     await atualizar();
     botao('Carregar a versão atual')?.click();
