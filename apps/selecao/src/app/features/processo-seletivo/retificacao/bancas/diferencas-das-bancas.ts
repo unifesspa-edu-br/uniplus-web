@@ -6,11 +6,12 @@ import type {
   DocumentoDaConfiguracaoPublicacaoPrevista,
   RegraDeDivisaoDeVotos,
 } from '@uniplus/shared-data/selecao';
+import { diferencasDaConferencia } from './diferencas-da-conferencia';
 import { parametros } from './recurso-da-retificacao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Recurso = DocumentoDaConfiguracaoRegraRecurso | DocumentoDaConfiguracaoRecursoDaEtapa;
-type Parte = {
+export type Parte = {
   tipo: 'fase' | 'etapa';
   chave: string;
   faseChave: string;
@@ -29,7 +30,23 @@ export interface CampoAlterado {
 
 export interface DiferencaDasBancas {
   readonly parte: Parte;
-  readonly estado: 'incluida' | 'retirada' | 'alterada' | 'recurso' | 'publicacao' | 'divisao';
+  readonly estado:
+    | 'incluida'
+    | 'retirada'
+    | 'alterada'
+    | 'recurso'
+    | 'publicacao'
+    | 'divisao'
+    | 'origem'
+    | 'vinculo'
+    | 'formulario'
+    | 'itemIncluido'
+    | 'itemRetirado'
+    | 'itemAlterado'
+    | 'ordemDosItens';
+  readonly descricao?: string;
+  readonly itemChave?: string;
+  readonly posicaoDoFormulario?: number;
   readonly banca?: Banca;
   readonly posicaoDoRecurso?: number;
   readonly campos: readonly CampoAlterado[];
@@ -61,9 +78,12 @@ export function diferencasDasBancas(
 ): DiferencaDasBancas[] {
   const anteriores = partes(base);
   const atuais = partes(editado);
-  return ordenarPartes(anteriores, atuais).flatMap((parte) =>
-    compararParte(parte, anteriores, atuais),
-  );
+  return [
+    ...ordenarPartes(anteriores, atuais).flatMap((parte) =>
+      compararParte(parte, anteriores, atuais),
+    ),
+    ...diferencasDaConferencia(base, editado, atuais),
+  ];
 }
 
 function partes(documento: DocumentoDaConfiguracao): Parte[] {

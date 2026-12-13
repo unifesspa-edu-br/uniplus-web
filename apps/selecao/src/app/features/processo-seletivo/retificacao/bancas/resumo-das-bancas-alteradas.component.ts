@@ -97,6 +97,7 @@ export class ResumoDasBancasAlteradasComponent {
 }
 
 function descricao(item: DiferencaDasBancas, nome: string): string {
+  if (item.descricao) return item.descricao;
   const lugar = `${item.parte.tipo} ${item.parte.nome}`;
   if (item.estado === 'publicacao')
     return `Publicação ${(item.posicaoDoRecurso ?? 0) + 1}, ${lugar}: bancas responsáveis alteradas`;

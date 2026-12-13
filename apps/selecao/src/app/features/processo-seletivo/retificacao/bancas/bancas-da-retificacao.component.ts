@@ -147,8 +147,18 @@ export class BancasDaRetificacaoComponent {
   private iniciou = false;
 
   focarDiferenca(diferenca: DiferencaDasBancas): void {
+    if (this.focarCampoDaConferencia(diferenca)) return;
     if (!this.aberta()) this.alternar();
     afterNextRender(() => this.focarDestino(diferenca), { injector: this.injector });
+  }
+
+  private focarCampoDaConferencia(diferenca: DiferencaDasBancas): boolean {
+    const identificador = identificadorDaConferencia(diferenca, this.edicao.documento());
+    if (!identificador) return false;
+    const destino = this.elemento.nativeElement.ownerDocument.getElementById(identificador);
+    destino?.focus();
+    destino?.scrollIntoView({ block: 'nearest' });
+    return true;
   }
 
   private focarDestino(diferenca: DiferencaDasBancas): void {
@@ -165,7 +175,8 @@ export class BancasDaRetificacaoComponent {
     base: string,
     secao?: HTMLElement | null,
   ): HTMLElement | null {
-    const controleNovo = this.controleDosCamposNovos(diferenca, base);
+    const controleNovo =
+      this.controleDoItem(diferenca, base) ?? this.controleDosCamposNovos(diferenca, base);
     if (controleNovo) return controleNovo;
     if (diferenca.estado === 'recurso') return controleDoRecurso(diferenca, secao);
     const sufixo =
@@ -173,6 +184,16 @@ export class BancasDaRetificacaoComponent {
         ? `tipo-${diferenca.banca.chave}`
         : 'bancas-tipo';
     return this.elemento.nativeElement.ownerDocument.getElementById(`${base}-${sufixo}`);
+  }
+
+  private controleDoItem(diferenca: DiferencaDasBancas, base: string): HTMLElement | null {
+    if (!diferenca.estado.startsWith('item') && diferenca.estado !== 'ordemDosItens') return null;
+    const prefixo = `${base}-itens-${diferenca.banca?.chave}`;
+    const sufixo =
+      diferenca.itemChave && diferenca.estado !== 'itemRetirado'
+        ? `texto-${diferenca.itemChave}`
+        : 'novo';
+    return this.elemento.nativeElement.ownerDocument.getElementById(`${prefixo}-${sufixo}`);
   }
 
   private controleDosCamposNovos(diferenca: DiferencaDasBancas, base: string): HTMLElement | null {
@@ -279,4 +300,17 @@ function sufixoDosCamposNovos(diferenca: DiferencaDasBancas): string {
   return diferenca.parte.tipo === 'fase'
     ? 'abertura'
     : `abertura-${diferenca.posicaoDoRecurso ?? 0}`;
+}
+
+function identificadorDaConferencia(
+  diferenca: DiferencaDasBancas,
+  documento: ReturnType<RetificacaoEmEdicao['documento']>,
+): string {
+  const partes = diferenca.parte.tipo === 'fase' ? documento?.cronograma?.fases : documento?.etapas;
+  const posicao = partes?.findIndex((parte) => parte.chave === diferenca.parte.chave) ?? -1;
+  if (diferenca.estado === 'origem') return `origem-conferencia-${posicao}-selecao`;
+  if (diferenca.estado === 'vinculo') return `pre-analise-${diferenca.parte.tipo}-${posicao}`;
+  if (diferenca.estado === 'formulario')
+    return `formulario-pre-analise-${diferenca.posicaoDoFormulario}`;
+  return '';
 }

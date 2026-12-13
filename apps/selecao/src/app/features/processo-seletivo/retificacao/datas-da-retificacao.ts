@@ -134,3 +134,10 @@ export function datasAlteradas(
   const originais = listarDatas(base);
   return listarDatas(documento).flatMap((parte) => diferencasDaParte(parte, originais));
 }
+
+export function retirarDatasDaEtapa(chave: string): EdicaoDoDocumento {
+  return (documento) =>
+    naEtapa(documento, chave, (etapa) =>
+      comCampo(comCampo(etapa, 'inicio', undefined), 'fim', undefined),
+    );
+}
