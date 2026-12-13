@@ -77,6 +77,7 @@ export class TentativaDeEnvio {
 
   arquivoConfirmado(confirmacao: ArquivoDaApresentacaoDto): ArquivoEnviado {
     return {
+      acoes: confirmacao.acoes,
       arquivoId: confirmacao.arquivoId,
       apresentacaoId: confirmacao.apresentacaoId,
       chave: this.alvo.chave,

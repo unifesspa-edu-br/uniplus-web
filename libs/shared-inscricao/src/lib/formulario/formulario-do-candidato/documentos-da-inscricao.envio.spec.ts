@@ -58,6 +58,17 @@ describe('Bloco de documentos da inscrição — envio do arquivo exigido', () =
       expect(campos.map((c) => c.textContent?.trim())).toEqual(['Enviar Laudo médico']);
     });
 
+    it.each([true, false])('respeita a autorização da API para enviar: %s', (permitido) => {
+      const tela = montar(
+        naTela(nestaFase(documento('Laudo médico', { acoes: { podeEnviarArquivo: permitido } }))),
+        ENVIO,
+      );
+
+      expect(bloco(tela).querySelector<HTMLInputElement>('input[type="file"]')?.disabled).toBe(
+        !permitido,
+      );
+    });
+
     it('usa o que a avaliação informa da exigência: situação, arquivos, formatos, limite e mínimo', () => {
       const tela = montar(
         naTela(

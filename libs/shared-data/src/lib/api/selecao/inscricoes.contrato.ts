@@ -77,6 +77,10 @@ export type MinhaInscricaoDto = Schemas['MinhaInscricaoDto'];
 
 export type AcoesDaInscricaoDto = Schemas['AcoesDaInscricaoDto'];
 
+export type AcoesDoArquivoDto = Schemas['AcoesDoArquivoDto'];
+
+export type AcoesDoDocumentoDto = Schemas['AcoesDoDocumentoDto'];
+
 export type CancelamentoDaInscricaoRequest = Schemas['CancelamentoDaInscricaoRequest'];
 
 /**

@@ -15,6 +15,7 @@ const DOCUMENTO_PADRAO = {
   ocorrenciaId: null,
   grupos: [],
   grupoDoFormularioParaRepeticao: null,
+  acoes: { podeEnviarArquivo: true },
   formatosAceitos: ['PDF'],
   tamanhoMaximoBytes: 2 * 1024 * 1024,
   quantidadeMinima: 1,

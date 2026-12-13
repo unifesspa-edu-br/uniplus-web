@@ -1,9 +1,9 @@
+import type { AcoesDoDocumentoDto } from '@uniplus/shared-data/selecao';
 import type { DocumentoExigido } from '../lista-de-documentos/lista-de-documentos';
 import {
   type ArquivoEnviado,
   emVerificacao,
   type SituacaoDaExigencia,
-  type SituacaoDoArquivo,
 } from './envio-de-documentos';
 import type { PendenciaDaAvaliacao } from './modalidades-avaliadas';
 
@@ -24,19 +24,11 @@ export interface GrupoDoDocumento {
 }
 
 /** Um arquivo já confirmado para a exigência, como a avaliação o devolve. */
-export interface ArquivoDoDocumento {
-  readonly arquivoId: string;
-  readonly apresentacaoId: string;
-  readonly tipoDeMidia: string;
-  readonly tamanhoBytes: number | null;
-  readonly situacao: SituacaoDoArquivo;
-  readonly mensagem: string | null;
-  readonly rotulo: string;
-  readonly confirmadoEm: string;
-}
+export type ArquivoDoDocumento = Omit<ArquivoEnviado, 'chave'>;
 
 /** Uma exigência documental diante das respostas do candidato, como a API a calcula (ADR-0143). */
 export interface DocumentoAvaliado {
+  readonly acoes: AcoesDoDocumentoDto;
   readonly exigenciaId: string;
   readonly nome: string;
   readonly obrigatorio: boolean;
@@ -135,17 +127,7 @@ export function situacoesEArquivosDosDocumentos(documentos: readonly DocumentoAv
 
 function arquivosDoDocumento(documento: DocumentoAvaliado): readonly ArquivoEnviado[] {
   const chave = chaveDaExigencia(documento);
-  return documento.arquivos.map((arquivo) => ({
-    arquivoId: arquivo.arquivoId,
-    apresentacaoId: arquivo.apresentacaoId,
-    chave,
-    tipoDeMidia: arquivo.tipoDeMidia,
-    tamanhoBytes: arquivo.tamanhoBytes,
-    situacao: arquivo.situacao,
-    mensagem: arquivo.mensagem,
-    rotulo: arquivo.rotulo,
-    confirmadoEm: arquivo.confirmadoEm,
-  }));
+  return documento.arquivos.map((arquivo) => ({ ...arquivo, chave }));
 }
 
 /** O que o candidato lê quando a inscrição não pode seguir porque há documento obrigatório em verificação (UNI-REQ-0028). */

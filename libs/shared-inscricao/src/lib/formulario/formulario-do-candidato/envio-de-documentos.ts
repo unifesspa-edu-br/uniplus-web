@@ -1,7 +1,8 @@
+import type { AcoesDoArquivoDto } from '@uniplus/shared-data/selecao';
 import type { Signal } from '@angular/core';
 import { formatarDataBr, formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 
-import type { FaseDoArquivo } from '@uniplus/shared-ui/components';
+import type { FaseDoArquivo, RecusaDoCampo } from '@uniplus/shared-ui/components';
 import type { UiTagVariant } from '@uniplus/shared-ui/components';
 import type { DocumentoExigido } from '../lista-de-documentos/lista-de-documentos';
 
@@ -43,6 +44,7 @@ export function emVerificacao(situacao: SituacaoDoArquivo): boolean {
 
 /** Um arquivo que a API já registrou como enviado. */
 export interface ArquivoEnviado {
+  readonly acoes: AcoesDoArquivoDto;
   readonly arquivoId: string;
   /** O arquivo e o verso dele compartilham a apresentação, que é o que conta para a exigência. */
   readonly apresentacaoId: string;
@@ -67,7 +69,7 @@ export type DesfechoDoEnvio =
 
 export type DesfechoDaRemocao =
   | { readonly ok: true }
-  | { readonly ok: false; readonly mensagem: string };
+  | { readonly ok: false; readonly recusa: RecusaDoCampo };
 
 export type DesfechoDoDownload =
   | { readonly ok: true }
@@ -96,7 +98,7 @@ export interface EnvioDeDocumentos {
     arquivo: File,
     aoAndar: (fase: FaseDoArquivo, progresso: number) => void,
   ): Promise<DesfechoDoEnvio>;
-  /** Remove um arquivo enviado, enquanto a inscrição é rascunho. */
+  /** Remove um arquivo enviado, conforme a autorização da API. */
   remover(arquivoId: string): Promise<DesfechoDaRemocao>;
   /** Baixa um arquivo verificado, em qualquer situação da inscrição. */
   baixar(arquivoId: string): Promise<DesfechoDoDownload>;

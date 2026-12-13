@@ -4,7 +4,11 @@ import { Observable, of, throwError } from 'rxjs';
 import { type Mock, expect, vi } from 'vitest';
 import { ProblemI18nService, SignedUploadClient } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
-import { InscricoesApi, SituacaoDoArquivoDoCandidatoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  type ArquivoDaApresentacaoDto,
+  InscricoesApi,
+  SituacaoDoArquivoDoCandidatoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { errorResult, mockProblemDetails, okResult } from '@uniplus/shared-testing';
 import type { AlvoDoEnvio, EnvioDeDocumentos } from '@uniplus/shared-inscricao/formulario';
 
@@ -36,7 +40,7 @@ export const DESTINO = {
   expiraEm: PRAZO_VALIDO,
 };
 
-export const CONFIRMADO = {
+export const CONFIRMADO: ArquivoDaApresentacaoDto = {
   arquivoId: 'arquivo-1',
   apresentacaoId: 'apresentacao-1',
   exigenciaId: 'e1',
@@ -49,6 +53,9 @@ export const CONFIRMADO = {
   mensagem: null,
   rotulo: 'Arquivo 3',
   nomeParaDownload: null,
+  daCorrecaoPendente: false,
+  retiradoNaCorrecaoPendente: false,
+  acoes: { podeRemover: true },
 };
 
 export interface ApiSimulada {

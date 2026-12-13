@@ -186,6 +186,7 @@ describe('Envio dos documentos da inscrição', () => {
     await envioDoProcesso.enviar(ALVO, laudo, andamento);
     expect(envioDoProcesso.arquivos().map((a) => a.arquivoId)).toEqual(['arquivo-1']);
     expect(envioDoProcesso.arquivos()[0].rotulo).toBe('Arquivo 3');
+    expect(envioDoProcesso.arquivos()[0].acoes.podeRemover).toBe(CONFIRMADO.acoes.podeRemover);
 
     await envioDoProcesso.remover('arquivo-1');
     expect(envioDoProcesso.arquivos()).toEqual([]);

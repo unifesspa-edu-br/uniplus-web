@@ -153,6 +153,31 @@ describe('Envio dos documentos da inscrição: chaves de idempotência e fila', 
       expect(repetida).toBe(primeira);
     });
 
+    it('a recusa da API conserva o código e a mensagem', async () => {
+      api.removerArquivoDeDocumento.mockReturnValueOnce(of(falhaDaApi(422, 'documento.recusado')));
+      const desfecho = await envioDoProcesso().remover('arquivo-1');
+      expect(desfecho).toMatchObject({
+        ok: false,
+        recusa: {
+          codigo: 'documento.recusado',
+          mensagem: expect.any(String),
+        },
+      });
+    });
+
+    it('a falha sem resposta não apresenta código nem página', async () => {
+      api.removerArquivoDeDocumento.mockReturnValueOnce(of(falhaDaApi(0)));
+      const desfecho = await envioDoProcesso().remover('arquivo-1');
+      expect(desfecho).toMatchObject({
+        ok: false,
+        recusa: {
+          codigo: '',
+          pagina: null,
+          mensagem: expect.any(String),
+        },
+      });
+    });
+
     it('recusada em definitivo: devolve a mensagem, mantém o arquivo e não conta mudança', async () => {
       api.removerArquivoDeDocumento.mockReturnValueOnce(of(falhaDaApi(422)));
       const envio = envioDoProcesso();
@@ -161,7 +186,7 @@ describe('Envio dos documentos da inscrição: chaves de idempotência e fila', 
 
       const desfecho = await envio.remover('arquivo-1');
 
-      expect(desfecho).toMatchObject({ ok: false, mensagem: expect.any(String) });
+      expect(desfecho).toMatchObject({ ok: false, recusa: { mensagem: expect.any(String) } });
       expect(envio.arquivos()).toHaveLength(1);
       expect(envio.mudancas()).toBe(antes);
     });

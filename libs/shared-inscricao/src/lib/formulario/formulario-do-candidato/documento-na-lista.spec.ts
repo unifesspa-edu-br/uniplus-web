@@ -5,6 +5,7 @@ import { documento } from './documentos-avaliados.testing';
 describe('situação do documento de integrantes', () => {
   it('mantém a situação pendente nas duas ordens', () => {
     const pendente: IntegranteDoItem = {
+      acoes: { podeEnviarArquivo: true },
       titulo: 'Integrante 1',
       ocorrenciaId: '1',
       exigido: true,
@@ -12,6 +13,7 @@ describe('situação do documento de integrantes', () => {
       rotuloDaSituacao: 'Pendente',
     };
     const atendido: IntegranteDoItem = {
+      acoes: { podeEnviarArquivo: true },
       titulo: 'Integrante 2',
       ocorrenciaId: '2',
       exigido: true,

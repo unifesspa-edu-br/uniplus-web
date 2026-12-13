@@ -127,10 +127,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
    * simulação do administrador.
    */
   readonly envioDeDocumentos = input<EnvioDeDocumentos | null>(null);
-  /** Enviar arquivo vale enquanto a inscrição não está sendo enviada, inclusive na correção. */
+  /** Enviar arquivo vale enquanto não há gravação em curso. */
   readonly podeEnviarDocumentos = input(true);
-  /** Remover arquivo só vale enquanto a inscrição é rascunho. */
-  readonly podeRemoverDocumentos = input(true);
   /** As ocorrências de grupo que a inscrição gravada já tem; nulo, toda ocorrência vale. */
   readonly ocorrenciasGravadas = input<ReadonlySet<string> | null>(null);
   readonly idBase = input<string>('formulario-candidato');

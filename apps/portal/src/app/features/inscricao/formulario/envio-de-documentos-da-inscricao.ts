@@ -10,6 +10,8 @@ import {
   enviarAoStorage,
   exigirEtagDoEnvio,
   isApiOk,
+  ehFalhaDoCliente,
+  paginaDoProblema,
 } from '@uniplus/shared-core/http';
 import { InscricoesApi } from '@uniplus/shared-data/selecao';
 import {
@@ -225,7 +227,19 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
       return { ok: true };
     }
     if (inconclusiva) this.revisaoAvancou();
-    return { ok: false, mensagem: this.explicar(resultado.problem) };
+    return this.recusaDaRemocao(resultado.problem);
+  }
+
+  private recusaDaRemocao(problem: ProblemDetails): DesfechoDaRemocao {
+    const semResposta = ehFalhaDoCliente(problem);
+    return {
+      ok: false,
+      recusa: {
+        codigo: semResposta ? '' : problem.code,
+        mensagem: this.explicar(problem),
+        pagina: semResposta ? null : paginaDoProblema(problem),
+      },
+    };
   }
 
   private incluirConfirmado(arquivo: ArquivoEnviado): void {

@@ -38,6 +38,7 @@ export interface ExigenciaPedida {
   readonly ocorrenciaId: string | null;
   /** Se já se sabe a que se anexa o arquivo: enquanto os integrantes não são conhecidos, não há envio. */
   readonly enviavel: boolean;
+  readonly acoes: DocumentoAvaliado['acoes'];
   readonly texto: string;
 }
 
@@ -257,6 +258,7 @@ function integranteDoItem(documento: DocumentoAvaliado, titulo: string | null): 
     exigido: documento.exigido,
     atendido: documento.atendido,
     rotuloDaSituacao: documento.situacao.rotulo,
+    acoes: documento.acoes,
   };
 }
 

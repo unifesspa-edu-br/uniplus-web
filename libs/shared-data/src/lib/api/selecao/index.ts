@@ -98,6 +98,8 @@ export type {
   InscricaoRequest,
   MinhaInscricaoDto,
   AcoesDaInscricaoDto,
+  AcoesDoArquivoDto,
+  AcoesDoDocumentoDto,
   ArquivoDaApresentacaoDto,
   CancelamentoDaInscricaoRequest,
   ConfirmarEnvioDeDocumentoDaInscricaoRequest,
@@ -378,3 +380,5 @@ export type {
   AnaliseDaRetificacaoRequest,
   AnaliseDaRetificacaoResponse,
 } from './retificacao-do-processo.api';
+
+export type ProblemDetails = components['schemas']['ProblemDetails'];

@@ -119,8 +119,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
               [envio]="envio"
               [arquivos]="arquivosPorExigencia().get(exigida.chave) ?? SEM_ARQUIVOS"
               [situacao]="situacoes()[exigida.chave] ?? null"
-              [podeEnviar]="podeEnviar()"
-              [podeRemover]="podeRemover()"
+              [podeEnviar]="podeEnviar() && exigida.acoes.podeEnviarArquivo"
             />
           }
         }
@@ -237,10 +236,8 @@ export class DocumentosDaInscricaoComponent {
   readonly situacoes = input<Readonly<Partial<Record<string, SituacaoDaExigencia>>>>({});
   /** Há documento obrigatório em verificação: o aviso diz que a inscrição só segue depois do resultado. */
   readonly aguardaVerificacao = input(false);
-  /** Enviar arquivo vale enquanto a inscrição não está sendo enviada, inclusive na correção. */
+  /** Enviar arquivo vale enquanto não há gravação em curso. */
   readonly podeEnviar = input(true);
-  /** Remover arquivo só vale enquanto a inscrição é rascunho. */
-  readonly podeRemover = input(true);
   /**
    * As ocorrências de grupo que a inscrição gravada já tem: a API só aceita arquivo de uma ocorrência
    * gravada. Nulo, toda ocorrência vale.

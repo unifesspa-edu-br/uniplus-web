@@ -273,12 +273,12 @@ export const campoDe = (tela: HTMLElement, dado: string): HTMLInputElement =>
 /** A página aberta com o serviço, a conta, o envio de documentos e o relógio de teste. */
 export class CenarioDaInscricao {
   readonly servico = new ServicoDublê();
+  readonly removerDoEnvio = vi.fn().mockResolvedValue({ ok: true });
   readonly arquivosDoEnvio = signal<readonly ArquivoEnviado[]>([]);
   readonly mudancasDoEnvio = signal(0);
   readonly ocupadoDoEnvio = signal(false);
   readonly conta = signal<Record<string, string | undefined>>({ cpf: CPF_DA_CONTA });
   readonly leituraDeMunicipio = vi.fn();
-  /** O instante que o relógio da página devolve. */
   agora = new Date('2026-12-11T13:30:00Z');
   fixture!: ComponentFixture<InscricaoDoCandidatoPage>;
 
@@ -377,7 +377,7 @@ export class CenarioDaInscricao {
       mudancas: this.mudancasDoEnvio,
       ocupado: this.ocupadoDoEnvio,
       enviar: vi.fn(),
-      remover: vi.fn(),
+      remover: this.removerDoEnvio,
     });
     return { provide: EnvioDeDocumentosDaInscricao, useValue: { paraOProcesso } };
   }
