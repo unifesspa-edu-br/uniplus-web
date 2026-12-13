@@ -5,6 +5,8 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { rotuloDoTipoDeDecisaoLido } from '../../../shared/hidratacao/rotulo-do-tipo-de-decisao-lido';
 import { MotivosDaFaseOuEtapaComponent } from '../../../shared/motivos/motivos-da-fase-ou-etapa.component';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { MotivosDaFaseStore } from '../motivos/motivos-da-fase.store';
@@ -23,11 +25,15 @@ import { MotivosDaFaseStore } from '../motivos/motivos-da-fase.store';
 })
 export class MotivosDaFaseComponent {
   protected readonly motivos = inject(MotivosDaFaseStore);
+  private readonly store = inject(ProcessoSeletivoStore);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   private readonly espelho = this.faseEmEdicao.espelho;
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly faseOuEtapa = computed(() => ({ faseChave: this.faseEmEdicao.faseAberta() }));
+  protected readonly rotuloDoTipoLido = computed(() =>
+    rotuloDoTipoDeDecisaoLido(this.store.remoteSnapshot()),
+  );
   protected readonly nomeDaFase = this.faseEmEdicao.nomeDaFaseAberta;
   protected readonly idBase = computed(() => this.faseEmEdicao.idDaFase('motivos'));
 

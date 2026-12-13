@@ -2,10 +2,7 @@ import { ApplicationRef, type Provider } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { TipoMotivoDeDecisaoCodigo, type MotivoDeDecisaoDto } from '@uniplus/shared-data/selecao';
 
-import {
-  provideProcessoLidoComOsTiposDeDecisao,
-  provideTiposDeDecisaoDaApi,
-} from '../decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
+import { provideTiposDeDecisaoDaApi } from '../decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
 import type { ModoDaSecao } from '../modo-da-secao';
 import { MotivosDaFaseOuEtapaComponent } from './motivos-da-fase-ou-etapa.component';
 import type { RecusaDaEscolha } from './escolha-dos-motivos';
@@ -21,6 +18,7 @@ export interface EntradasDosMotivos {
   readonly catalogo: readonly MotivoDeDecisaoDto[];
   readonly catalogoCarregado: boolean;
   readonly tiposDeclarados: readonly string[];
+  readonly rotuloDoTipoLido: (codigo: string) => string;
   readonly recusas: readonly RecusaDaEscolha[];
   readonly modo: ModoDaSecao;
   readonly idBase: string;
@@ -33,6 +31,7 @@ const ENTRADAS_PADRAO: EntradasDosMotivos = {
   catalogo: [],
   catalogoCarregado: true,
   tiposDeclarados: ['HOMOLOGACAO_DAS_INSCRICOES'],
+  rotuloDoTipoLido: () => '',
   recusas: [],
   modo: 'edicao',
   idBase: 'motivos',
@@ -64,7 +63,7 @@ export async function montarMotivos(
   entradas: Partial<EntradasDosMotivos> = {},
   fornecedores: readonly Provider[] = [],
 ): Promise<FixtureDosMotivos> {
-  const padroes = [provideTiposDeDecisaoDaApi(), provideProcessoLidoComOsTiposDeDecisao()];
+  const padroes = [provideTiposDeDecisaoDaApi()];
   TestBed.configureTestingModule({ providers: [...padroes, ...fornecedores] });
   const fixture = TestBed.createComponent(MotivosDaFaseOuEtapaComponent);
   document.body.appendChild(fixture.nativeElement);
