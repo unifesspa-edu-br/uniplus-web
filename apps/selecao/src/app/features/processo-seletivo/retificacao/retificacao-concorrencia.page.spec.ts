@@ -81,7 +81,7 @@ function preencher(): void {
   fixture.detectChanges();
 }
 function enviar(): void {
-  botao('Publicar retificação')?.click();
+  botao('Enviar retificação')?.click();
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -182,7 +182,7 @@ async function enviarComConflito(comRecusa: boolean, todos = false): Promise<voi
 }
 
 function conferirPublicacaoImpedida(): void {
-  botao('Publicar retificação')?.click();
+  botao('Enviar retificação')?.click();
   fixture.detectChanges();
   expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
     'Complete a data e a hora.',
@@ -224,7 +224,7 @@ function conferirConflitoAposDescarte(): void {
   ])
     expect(resumo?.textContent).toContain(texto);
   expect(botao('Carregar a versão atual')).toBeDefined();
-  expect(botao('Publicar retificação')?.disabled).toBe(true);
+  expect(botao('Enviar retificação')?.disabled).toBe(true);
   http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
 }
 

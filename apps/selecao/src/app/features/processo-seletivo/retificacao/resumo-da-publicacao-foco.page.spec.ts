@@ -149,7 +149,7 @@ function prepararEditalEmEnvio(pagina: PaginaDeRetificacao): void {
   arquivos.edital.arquivos.set([editalEmEnvio]);
   pagina.detectChanges();
   (pagina.nativeElement as HTMLElement).querySelectorAll('button').forEach((botao) => {
-    if (botao.textContent?.includes('Publicar retificação')) botao.click();
+    if (botao.textContent?.includes('Enviar retificação')) botao.click();
   });
   pagina.detectChanges();
 }
@@ -177,7 +177,7 @@ describe('foco na página de retificação', () => {
       prepararAnexos(pagina, fase);
       const elemento = pagina.nativeElement as HTMLElement;
       [...elemento.querySelectorAll('button')]
-        .find((item) => item.textContent?.includes('Publicar retificação'))
+        .find((item) => item.textContent?.includes('Enviar retificação'))
         ?.click();
       pagina.detectChanges();
       conferirDestinos(pagina, fase);

@@ -30,6 +30,7 @@ import {
   montarPagina,
   iniciarPagina,
   responderAndamento,
+  responderLeitura,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -101,7 +102,7 @@ function preencher(): void {
   fixture.detectChanges();
 }
 function enviar(): void {
-  botao('Publicar retificação')?.click();
+  botao('Enviar retificação')?.click();
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -158,15 +159,15 @@ describe('Permissão para retificar na página', () => {
   it('oferece envio quando a permissão é confirmada', async () => {
     await abrir();
     expect(tela().querySelector('ui-file-upload')).not.toBeNull();
-    expect(botao('Publicar retificação')?.getAttribute('aria-disabled')).toBeNull();
+    expect(botao('Enviar retificação')?.getAttribute('aria-disabled')).toBeNull();
   });
   it.each([404, 403])('apresenta a resposta %i sem oferecer envio', async (status) => {
     resposta = apiFailure(problema(status), status, headers);
     await abrir();
     expect(tela().querySelector('ui-file-upload')).toBeNull();
-    expect(botao('Publicar retificação')?.getAttribute('aria-disabled')).toBe('true');
-    expect(botao('Publicar retificação')?.disabled).toBe(false);
-    botao('Publicar retificação')?.click();
+    expect(botao('Enviar retificação')?.getAttribute('aria-disabled')).toBe('true');
+    expect(botao('Enviar retificação')?.disabled).toBe(false);
+    botao('Enviar retificação')?.click();
     fixture.detectChanges();
     expect(tela().querySelector('dialog[open]')).toBeNull();
     expect(tela().textContent).toContain(
@@ -180,7 +181,7 @@ describe('Permissão para retificar na página', () => {
     expect(falha?.closest('ui-alert [role="alert"]')?.textContent).toContain('Detalhe da falha');
     expect(tela().querySelectorAll('p p')).toHaveLength(0);
     expect(tela().querySelectorAll('p ul')).toHaveLength(0);
-    expect(botao('Publicar retificação')?.getAttribute('aria-disabled')).toBe('true');
+    expect(botao('Enviar retificação')?.getAttribute('aria-disabled')).toBe('true');
     expect(tela().querySelector('#permissao-para-publicar')?.textContent).toContain(
       'Confira a falha acima.',
     );
@@ -211,7 +212,7 @@ describe('Permissão para retificar na página', () => {
     await abrir();
     expect(listar).not.toHaveBeenCalled();
     expect(tela().querySelector('ui-file-upload')).toBeNull();
-    botao('Publicar retificação')?.click();
+    botao('Enviar retificação')?.click();
     expect(tela().querySelector('dialog[open]')).toBeNull();
   });
   it('mantém a versão alterada ao descartar e carrega a versão atual', async () => {
@@ -269,6 +270,8 @@ describe('Permissão para retificar na página', () => {
     expect(pedido.request.headers.get('Idempotency-Key')).not.toBe(chave);
     pedido.flush(null, { status: 204, statusText: 'No Content' });
     await atualizar();
+    responderLeitura(http, PROCESSO_ID);
+    await atualizar();
   });
   it('mantém a data incompleta e impede a publicação após carregar a versão atual', async () => {
     await abrir();
@@ -286,7 +289,7 @@ describe('Permissão para retificar na página', () => {
     await atualizar();
     expect(tela().querySelector('#retificacao-fase-0-inicio')).toBe(campo);
     expect(tela().textContent).toContain('Complete a data e a hora.');
-    botao('Publicar retificação')?.click();
+    botao('Enviar retificação')?.click();
     fixture.detectChanges();
     expect(tela().querySelector('dialog[open]')).toBeNull();
   });
@@ -335,6 +338,8 @@ describe('Permissão para retificar na página', () => {
     expect(pedido.request.body.anexos).toBeUndefined();
     pedido.flush(null, { status: 204, statusText: 'No Content' });
     await atualizar();
+    responderLeitura(http, PROCESSO_ID);
+    await atualizar();
   });
   it.each([false, true])(
     'permite publicar mantendo anexos após falha na releitura (alterando: %s)',
@@ -361,6 +366,8 @@ describe('Permissão para retificar na página', () => {
       expect(pedido.request.body.anexos).toBeUndefined();
       expect(pedido.request.headers.get('If-Match')).toBe('"v4"');
       pedido.flush(null, { status: 204, statusText: 'No Content' });
+      await atualizar();
+      responderLeitura(http, PROCESSO_ID);
       await atualizar();
     },
   );
