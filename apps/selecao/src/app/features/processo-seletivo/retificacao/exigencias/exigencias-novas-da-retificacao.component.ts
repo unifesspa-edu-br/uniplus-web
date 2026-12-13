@@ -30,6 +30,9 @@ import { ConversaoDasExigenciasNovas } from './conversao-das-exigencias-novas.se
 import { substituirNovasExigencias } from './alteracoes-das-exigencias';
 import { RecusasDaPublicacao } from '../../wizard/shared/recusas/recusas-da-publicacao.service';
 import { NumeracaoDasRespostasRecusadas } from '../../wizard/shared/recusas/numeracao-das-respostas-recusadas';
+import { fasesDaRetificacao } from '../fases-da-retificacao';
+import { faseRecemAcrescentada } from '../../wizard/passos/cronograma/cronograma-form';
+import type { FaseDoCronograma } from '../../wizard/processo-seletivo.models';
 
 @Component({
   selector: 'sel-exigencias-novas-da-retificacao',
@@ -59,11 +62,22 @@ export class ExigenciasNovasDaRetificacaoComponent {
   private readonly store = inject(ProcessoSeletivoStore);
   protected readonly situacao = inject(SituacaoDosCatalogosDoCronograma);
   protected readonly fase = inject(FaseEmEdicao);
+  private readonly fasesDoDocumento = computed(() => this.edicao.documento()?.cronograma?.fases);
+  protected readonly fasesNoSeletor = computed(() => {
+    const fases = fasesDaRetificacao(this.edicao.base()?.documento, this.edicao.documento());
+    return fases.map((item) => ({
+      tipoFaseId:
+        this.fase.fasesNoSeletor().find((fase) => fase.codigo === item.tipoFaseCodigo)
+          ?.tipoFaseId ?? item.chave,
+      nome: item.tipoFaseNome ?? item.tipoFaseCodigo ?? item.chave,
+    }));
+  });
   protected readonly chaveDaFase = computed(() => {
     const codigo = this.fase.faseDoRascunho()?.codigo;
     return (
-      this.edicao.documento()?.cronograma?.fases?.find((fase) => fase.tipoFaseCodigo === codigo)
-        ?.chave ?? ''
+      fasesDaRetificacao(this.edicao.base()?.documento, this.edicao.documento()).find(
+        (fase) => fase.tipoFaseCodigo === codigo,
+      )?.chave ?? ''
     );
   });
   protected readonly somenteConsulta = computed(() =>
@@ -85,7 +99,29 @@ export class ExigenciasNovasDaRetificacaoComponent {
     }
     this.fase.faseAberta.set(this.edicao.faseDasExigenciasNovas());
     this.situacao.carregar();
+    this.acompanharFases();
     this.acompanharDocumentos();
+  }
+
+  private acompanharFases(): void {
+    effect(() => {
+      this.fasesDoDocumento();
+      const fases = fasesDaRetificacao(
+        this.edicao.base()?.documento,
+        untracked(() => this.edicao.documento()),
+      );
+      untracked(() => this.atualizarFases(fases));
+    });
+  }
+
+  private atualizarFases(fases: ReturnType<typeof fasesDaRetificacao>): void {
+    this.store.draft.update((draft) => ({
+      ...draft,
+      cronograma: {
+        ...draft.cronograma,
+        fases: fases.map((item, indice) => faseParaOEditor(item, indice, draft.cronograma.fases)),
+      },
+    }));
   }
 
   private acompanharDocumentos(): void {
@@ -132,4 +168,24 @@ export class ExigenciasNovasDaRetificacaoComponent {
     this.fase.faseAberta.set(seletor.value);
     this.edicao.faseDasExigenciasNovas.set(seletor.value);
   }
+}
+
+function faseParaOEditor(
+  item: ReturnType<typeof fasesDaRetificacao>[number],
+  indice: number,
+  fases: readonly FaseDoCronograma[],
+): FaseDoCronograma {
+  const codigo = item.tipoFaseCodigo ?? item.chave;
+  const existente = fases.find((fase) => fase.codigo === codigo);
+  const fase = existente ?? faseVazia(item.chave, codigo, indice);
+  return { ...fase, ordem: indice + 1 };
+}
+
+function faseVazia(chave: string, codigo: string, indice: number): FaseDoCronograma {
+  return faseRecemAcrescentada({
+    tipoFaseId: chave,
+    codigo,
+    ordem: indice + 1,
+    unidadeResponsavelId: null,
+  });
 }

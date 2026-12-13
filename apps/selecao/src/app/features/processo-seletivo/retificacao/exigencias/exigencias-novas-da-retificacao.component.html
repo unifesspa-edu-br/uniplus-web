@@ -11,7 +11,7 @@
     (change)="escolherFase($event)"
   >
     <option value="">Selecione uma fase</option>
-    @for (item of fase.fasesNoSeletor(); track item.tipoFaseId) {
+    @for (item of fasesNoSeletor(); track item.tipoFaseId) {
       <option [value]="item.tipoFaseId">{{ item.nome }}</option>
     }
   </select>

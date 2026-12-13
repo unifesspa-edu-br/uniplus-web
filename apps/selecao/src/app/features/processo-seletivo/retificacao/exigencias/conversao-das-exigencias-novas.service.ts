@@ -14,6 +14,7 @@ import {
 } from './exigencias-novas-no-documento';
 import { substituirNovasExigencias } from './alteracoes-das-exigencias';
 import { reservasComAsChavesDe } from '../../wizard/documento/chaves-tomadas';
+import { fasesDaRetificacao } from '../fases-da-retificacao';
 
 @Injectable()
 export class ConversaoDasExigenciasNovas {
@@ -24,6 +25,7 @@ export class ConversaoDasExigenciasNovas {
   private readonly resultado = signal<{
     base: NonNullable<ReturnType<RetificacaoEmEdicao['base']>>;
     rascunho: ReturnType<RetificacaoEmEdicao['alteracoesDasExigencias']>['novas']['rascunho'];
+    fases: unknown;
   } | null>(null);
   readonly falhou = computed(
     () => this.temExigencias() && this.catalogoPronto() && !this.tiposEncontrados(),
@@ -43,6 +45,7 @@ export class ConversaoDasExigenciasNovas {
       !this.catalogoPronto() ||
       this.versoes.estado().estado !== 'lido' ||
       resultado?.base !== this.edicao.base() ||
+      resultado.fases !== this.fasesDoDocumento() ||
       resultado.rascunho !== this.rascunho()
     );
   }
@@ -53,6 +56,7 @@ export class ConversaoDasExigenciasNovas {
   }
 
   private readonly rascunho = computed(() => this.edicao.alteracoesDasExigencias().novas.rascunho);
+  private readonly fasesDoDocumento = computed(() => this.edicao.documento()?.cronograma?.fases);
   private temExigencias(): boolean {
     return documentosDe(this.rascunho().regrasDeComprovacao).length > 0;
   }
@@ -78,6 +82,7 @@ export class ConversaoDasExigenciasNovas {
     const rascunho = this.rascunho();
     const leitura = this.leitura.estado();
     const anteriores = this.versoes.estado();
+    this.fasesDoDocumento();
     if (!base || leitura.estado !== 'aberta' || anteriores.estado !== 'lido') return;
     if (!this.prontaParaConverter()) return;
     this.registrarConversao(base, rascunho, this.dados(base.documento, leitura.processo));
@@ -92,7 +97,7 @@ export class ConversaoDasExigenciasNovas {
     processo: DadosDasNovasExigencias['processo'],
   ): DadosDasNovasExigencias {
     return {
-      base,
+      base: this.baseComFases(base),
       processo,
       tiposDeDocumento: this.catalogo.tiposDocumento(),
       chavesDeVersoesAnteriores: this.versoes.retiradasAntes().chavesDeVersoesAnteriores,
@@ -100,6 +105,14 @@ export class ConversaoDasExigenciasNovas {
       anteriores: untracked(() => this.edicao.alteracoesDasExigencias().novas),
       reservas: untracked(() => this.edicao.reservas()) ?? undefined,
     };
+  }
+
+  private baseComFases(base: DadosDasNovasExigencias['base']): DadosDasNovasExigencias['base'] {
+    const fases = fasesDaRetificacao(
+      base,
+      untracked(() => this.edicao.documento()),
+    );
+    return { ...base, cronograma: { ...base.cronograma, fases } };
   }
 
   private registrarConversao(
@@ -113,7 +126,7 @@ export class ConversaoDasExigenciasNovas {
       const documento = { ...dados.base, documentosExigidos: { exigencias: novas.exigencias } };
       this.edicao.reservas.update((atuais) => atuais && reservasComAsChavesDe(atuais, documento));
     });
-    this.resultado.set({ base, rascunho });
+    this.resultado.set({ base, rascunho, fases: this.fasesDoDocumento() });
   }
 }
 
