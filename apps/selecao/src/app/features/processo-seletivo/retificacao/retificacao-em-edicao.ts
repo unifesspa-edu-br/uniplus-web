@@ -30,6 +30,7 @@ import { documentoComAsExigencias } from './exigencias/documento-com-as-exigenci
 import { acrescentarExigenciasAoContexto } from './exigencias/nome-da-exigencia';
 import { documentoComCarga } from './configuracao-preparada/documento-com-carga';
 import { reaplicarEdicoesDeBancasERecursos } from './configuracao-preparada/reaplicacao-de-bancas-e-recursos';
+import { reaplicarEdicoesDaConferencia } from './configuracao-preparada/reaplicacao-da-conferencia';
 import { reaplicarInclusoes } from './configuracao-preparada/reaplicacao-das-inclusoes';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
@@ -139,7 +140,13 @@ export class RetificacaoEmEdicao {
   private prepararEdicoes(novaBase: VersaoBaseDaRetificacao) {
     const base = this.base()?.documento;
     const editado = this.documentoInterno();
-    return reaplicarEdicoesDeBancasERecursos(base, novaBase.documento, editado);
+    const bancas = reaplicarEdicoesDeBancasERecursos(base, novaBase.documento, editado);
+    const conferencia = reaplicarEdicoesDaConferencia(base, novaBase.documento, editado);
+    return {
+      conflitos: [...bancas.conflitos, ...conferencia.conflitos],
+      aplicar: (documento: DocumentoDaConfiguracao) =>
+        conferencia.aplicar(bancas.aplicar(documento)),
+    };
   }
 
   private reaplicarInclusoes(novaBase: VersaoBaseDaRetificacao): readonly InclusaoEmConflito[] {

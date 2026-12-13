@@ -6,6 +6,7 @@ import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-
 import { comCampo, comLista } from '../../wizard/documento/edicoes/secao-do-documento';
 import { semCamposSomenteDeLeitura } from './sem-campos-somente-de-leitura';
 import type { InclusaoEmConflito } from './conflitos-com-edicao';
+import { escolherBancaComItens } from './reaplicacao-dos-itens-de-conferencia';
 
 type Documento = DocumentoDaConfiguracao;
 type Banca = DocumentoDaConfiguracaoBanca;
@@ -127,6 +128,16 @@ function houveConflito(contexto: Contexto, lugares: [Lugar, Lugar, Lugar], chave
 }
 
 function escolherBanca(
+  contexto: Contexto,
+  lugares: [Lugar, Lugar, Lugar],
+  chave: string,
+): Banca | undefined {
+  return escolherBancaComItens(lugares, chave, contexto.conflitos, (atuais) =>
+    escolherBancaInteira(contexto, atuais, chave),
+  );
+}
+
+function escolherBancaInteira(
   contexto: Contexto,
   lugares: [Lugar, Lugar, Lugar],
   chave: string,

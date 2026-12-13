@@ -14,7 +14,6 @@ import {
   DocumentoDaConfiguracaoComunsPropriedadesDoRecursoGuardaDaVaga as GuardaDaVagaDoDocumento,
   DocumentoDaConfiguracaoComunsTipoDeDecisao as TipoDeDecisaoDoDocumento,
   DocumentoDaConfiguracaoDistribuicaoDeVagasAjusteDoQuadro$tipo as TipoDeAjusteDoQuadro,
-  DocumentoDaConfiguracaoEtapasCarater as CaraterDaEtapa,
   DocumentoDaConfiguracaoEtapasFormaDeAvaliacao as FormaDeAvaliacaoDaEtapa,
   DocumentoDaConfiguracaoExigenciasPrazoDeEmissaoUnidade as UnidadeDoPrazoDeEmissao,
   DocumentoDaConfiguracaoCondicoesBaseLegalAbrangencia as AbrangenciaDaBaseLegal,
@@ -31,6 +30,7 @@ import type { components } from './schema';
 type Esquemas = components['schemas'];
 
 export {
+  CaraterDaEtapa,
   FormaDeAtribuicaoAosAvaliadores,
   FormaDeAberturaDoRecurso,
   RegraDeDivisaoDeVotos,
@@ -38,6 +38,8 @@ export {
 export type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoBanca,
+  DocumentoDaConfiguracaoFormulario,
+  DocumentoDaConfiguracaoItemDeConferencia,
   DocumentoDaConfiguracaoCronogramaFase,
   DocumentoDaConfiguracaoEtapa,
   DocumentoDaConfiguracaoRegraDeDeliberacao,
@@ -63,7 +65,6 @@ export type DocumentoDaConfiguracaoNivelDeAtendimento =
   Esquemas['DocumentoDaConfiguracaoEtapasNivelDeAtendimento'];
 export type DocumentoDaConfiguracaoPropriedadesDoRecurso =
   Esquemas['DocumentoDaConfiguracaoComunsPropriedadesDoRecurso'];
-export type DocumentoDaConfiguracaoFormulario = Esquemas['DocumentoDaConfiguracaoFormulario'];
 export type DocumentoDaConfiguracaoColeta = Esquemas['DocumentoDaConfiguracaoColeta'];
 export type DocumentoDaConfiguracaoCalculoDoDado = NonNullable<
   DocumentoDaConfiguracaoColeta['calculosDosDados']
@@ -93,7 +94,6 @@ export {
   FormaDeComprovacaoDaConfiguracao,
   UnidadeDoPrazoDeEmissao,
   AreaDoEnemDoProcedimento,
-  CaraterDaEtapa,
   FormaDeAvaliacaoDaEtapa,
   PapelDaPublicacaoPrevista,
   SentidoDoMotivo,
