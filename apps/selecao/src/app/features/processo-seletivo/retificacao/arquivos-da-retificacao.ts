@@ -29,6 +29,7 @@ export class ArquivosDaRetificacao {
   private readonly mensagens = inject(ProblemI18nService);
   private readonly processoId = this.leituraDosAnexos.processoId;
   private ultimasRecusas: readonly RecusaDoProblema[] | null = null;
+  private preservandoHerdados = false;
   private readonly recebidas = signal<readonly RecusaDoProblema[]>([]);
   private readonly enviados = signal<readonly { documentoAPublicarId: string; nome: string }[]>([]);
   private readonly separadas = computed(() =>
@@ -53,7 +54,8 @@ export class ArquivosDaRetificacao {
 
   constructor() {
     this.formulario.controls.escolha.valueChanges.subscribe((escolha) => {
-      if (escolha === 'manter') this.restaurarHerdados(this.anexosLidos());
+      if (escolha === 'manter' && !this.preservandoHerdados)
+        this.restaurarHerdados(this.anexosLidos());
     });
   }
 
@@ -138,13 +140,24 @@ export class ArquivosDaRetificacao {
     const lidosAntes = this.anexosLidos();
     const lida = await this.leituraDosAnexos.relerAnexosDaVersaoVigente(processoSeletivoId);
     if (!lida) {
-      if (this.leitura() === 'falha') this.formulario.controls.escolha.setValue('manter');
+      if (this.leitura() === 'falha') this.voltarAManterPreservandoEdicao();
       return false;
     }
     if (anexosIguais(lidosAntes, this.anexosLidos()) && this.alterando()) return false;
-    const substituiuEdicao = this.herdadosForamEditados(lidosAntes);
-    this.restaurarHerdados(this.anexosLidos());
-    return substituiuEdicao;
+    const editados = this.herdadosForamEditados(lidosAntes);
+    if (editados) this.reconciliarHerdados(lidosAntes);
+    else this.restaurarHerdados(this.anexosLidos());
+    return editados;
+  }
+
+  private reconciliarHerdados(anteriores: readonly AnexoEmConsulta[]): void {
+    this.restaurarHerdados(reconciliarAnexos(anteriores, this.anexosLidos(), this.herdados()));
+  }
+
+  private voltarAManterPreservandoEdicao(): void {
+    this.preservandoHerdados = true;
+    this.formulario.controls.escolha.setValue('manter');
+    this.preservandoHerdados = false;
   }
 
   private herdadosForamEditados(lidos: readonly AnexoEmConsulta[]): boolean {
@@ -268,4 +281,40 @@ function faltasDoNovo(item: ArquivoDoAto, indice: number): FaltaDoCampo[] {
       mostraAntesDoEnvio: true,
     });
   return faltas;
+}
+
+function reconciliarAnexos(
+  anteriores: readonly AnexoEmConsulta[],
+  atuais: readonly AnexoEmConsulta[],
+  editados: readonly AnexoEmConsulta[],
+): AnexoEmConsulta[] {
+  const removidos = editados.filter((item) => anexoEditadoAusente(item, anteriores, atuais));
+  return [
+    ...removidos,
+    ...atuais.flatMap((atual) => reconciliarAnexo(atual, anteriores, editados)),
+  ];
+}
+
+function reconciliarAnexo(
+  atual: AnexoEmConsulta,
+  anteriores: readonly AnexoEmConsulta[],
+  editados: readonly AnexoEmConsulta[],
+): AnexoEmConsulta[] {
+  const anterior = anteriores.find((item) => item.chave === atual.chave);
+  const editado = editados.find((item) => item.chave === atual.chave);
+  if (anterior && !editado) return [];
+  const nome = editado && anterior && editado.nome !== anterior.nome ? editado.nome : atual.nome;
+  return [{ ...atual, nome }];
+}
+
+function anexoEditadoAusente(
+  item: AnexoEmConsulta,
+  anteriores: readonly AnexoEmConsulta[],
+  atuais: readonly AnexoEmConsulta[],
+): boolean {
+  const anterior = anteriores.find((anexo) => anexo.chave === item.chave);
+  return (
+    (!anterior || item.nome !== anterior.nome) &&
+    !atuais.some((anexo) => anexo.chave === item.chave)
+  );
 }

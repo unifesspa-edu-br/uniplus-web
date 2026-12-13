@@ -332,3 +332,58 @@ it('esconde as partes da análise anterior ao editar o documento', async () => {
   alterarDocumento();
   expect(dialogo?.textContent).not.toContain('Datas');
 });
+
+it('retira recusas da análise anterior dos campos e do resumo após editar e analisar de novo', async () => {
+  botao()?.click();
+  fixture.detectChanges();
+  http.expectOne(`${rota()}/analise`).flush({ partesAlteradas: [], errors: [recusaDoPeriodo] });
+  await atualizar();
+  expect(tela().textContent).toContain('Período recusado');
+  alterarDocumento();
+  expect(tela().textContent).not.toContain('Período recusado');
+  await iniciarAnalise();
+  expect(tela().textContent).not.toContain('Período recusado');
+});
+
+const codigoDoFormulario =
+  'uniplus.selecao.formulario_processo.chamadas_sem_formulario_obrigatorio';
+const cabecalhoDoProblema = {
+  type: 'https://exemplo.org/erros/uniplus.selecao.validacao',
+  code: 'uniplus.selecao.validacao',
+  title: 'Confira os dados',
+  status: 422,
+  traceId: '',
+};
+function problemaDoFormulario(identificador: string) {
+  const recusa = {
+    field: '/cronograma/fases/0',
+    code: codigoDoFormulario,
+    message: 'Formulário recusado',
+    identificadores: [{ lista: 'fases', identificador }],
+  };
+  return { ...cabecalhoDoProblema, errors: [recusa] };
+}
+function mostrarRecusaDeFormulario(identificador: string): void {
+  abrirFaseDeInscricao();
+  const pedido = publicacao().pedido();
+  if (!pedido) throw new Error('Pedido ausente');
+  publicacao().envio.recusarConferencia(problemaDoFormulario(identificador), pedido);
+  fixture.detectChanges();
+}
+it('preserva código e endereço na fase e no resumo', () => {
+  mostrarRecusaDeFormulario('INSCRICAO');
+  const fase = tela().querySelector('#retificacao-parte-fase');
+  const resumo = tela().querySelector('#resumo-da-falha');
+  for (const regiao of [fase, resumo]) {
+    expect(regiao?.textContent).toContain(codigoDoFormulario);
+    expect(
+      regiao?.querySelector('a[href="https://exemplo.org/erros/' + codigoDoFormulario + '"]'),
+    ).not.toBeNull();
+  }
+});
+it('mantém a recusa na lista de fases e no resumo se a fase não existe', () => {
+  mostrarRecusaDeFormulario('OUTRA');
+  const datas = tela().querySelector('#retificacao-datas-titulo')?.parentElement;
+  expect(datas?.textContent).toContain('Formulário recusado');
+  expect(tela().querySelector('#resumo-da-falha')?.textContent).toContain('Formulário recusado');
+});

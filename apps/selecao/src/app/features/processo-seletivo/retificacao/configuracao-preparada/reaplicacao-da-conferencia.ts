@@ -1,7 +1,7 @@
 import type { CaraterDaEtapa, DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-processo';
 import { comCampo } from '../../wizard/documento/edicoes/secao-do-documento';
-import type { InclusaoEmConflito } from './conflitos-com-edicao';
+import { nomeDoFormulario, type InclusaoEmConflito } from './conflitos-com-edicao';
 
 type Documento = DocumentoDaConfiguracao;
 type Parte = 'fase' | 'etapa' | 'formulario';
@@ -31,7 +31,7 @@ function entradasDasFases(documento: Documento): Entrada[] {
 function entradasDosFormularios(documento: Documento): Entrada[] {
   return (documento.formularios ?? []).map((formulario) => ({
     chave: formulario.codigo,
-    nome: formulario.titulo || formulario.codigo,
+    nome: nomeDoFormulario(formulario.titulo),
     vinculos: { etapaProdutoraChave: formulario.etapaProdutoraChave },
   }));
 }

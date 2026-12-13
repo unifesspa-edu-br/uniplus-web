@@ -121,16 +121,15 @@
   [recusasDasEtapasRetiradas]="publicacao.recusasDasEtapasRetiradas()"
   [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
   [problema]="problemaDoEnvio()"
-  [titulo]="publicacao.envio.estado().estado === 'naoConfirmado' ? 'Resposta não confirmada' : 'Não foi possível publicar a retificação'"
+  [titulo]="publicacao.envio.estado().estado === 'naoConfirmado' ? 'Resposta não confirmada' : tituloDaFalhaDePublicacao"
 />
 <div role="status">
   @if (publicacao.analise.conferindo()) { Conferindo a retificação… } @if (publicacao.analiseAtual()
   && publicacao.analise.semAlteracoes()) { Não há alteração para enviar } @if
   (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… } @if
-  (problemaDaAnalise(); as problema) { @if (!problema.code.endsWith('.geo_indisponivel')) { {{
-  problema.detail }} } }
+  (problemaDaAnalise(); as problema) { @if (!falhaGeografica()) { {{ problema.detail }} } }
 </div>
-@if (problemaDaAnalise()?.code?.endsWith('.geo_indisponivel')) {
+@if (falhaGeografica()) {
 <button type="button" class="btn btn--secondary" (click)="tentarPublicar()">
   Conferir de novo
 </button>

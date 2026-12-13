@@ -110,7 +110,11 @@ export class LeituraDaVersaoVigente {
   private desfechoDaReleitura(resultado: ResultadoDaBusca): ResultadoDaReleitura {
     if (resultado.resultado === 'falha') return resultado;
     if (resultado.resultado === 'naoSeRetifica') return { resultado: 'naoSeRetificaMais' };
-    const troca = this.edicao.trocarBase(resultado.base);
+    const troca = this.edicao.trocarBase(resultado.base, (chave) =>
+      resultado.andamento.fases.some(
+        (fase) => fase.chave === chave && fase.andamento.codigo !== 'CONCLUIDA',
+      ),
+    );
     this.guardarAndamento(resultado.andamento);
     this._estado.set({ estado: 'aberta', processo: resultado.processo });
     return { resultado: 'versaoTrocada', ...troca };

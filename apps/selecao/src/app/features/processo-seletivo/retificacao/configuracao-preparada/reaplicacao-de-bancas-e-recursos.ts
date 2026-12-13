@@ -166,7 +166,8 @@ function reaplicarBancas(
 ): readonly Banca[] {
   if ([antigo, editado, novo].some(temBancasRepetidas))
     return bancasAmbiguas(contexto, antigo, editado, novo);
-  const chaves = new Set([...novo.bancas, ...antigo.bancas, ...editado.bancas].map((b) => b.chave));
+  const bancas = [...novo.bancas, ...antigo.bancas, ...editado.bancas];
+  const chaves = new Set(bancas.map((banca) => banca.chave));
   return [...chaves].flatMap((chave) => {
     const banca = escolherBanca(contexto, [antigo, editado, novo], chave);
     return banca ? [banca] : [];
@@ -381,9 +382,8 @@ function prepararReaplicacao(
 }
 
 function chavesDasBancas(documento: Documento): Set<string> {
-  return new Set(
-    [...fases(documento), ...etapas(documento)].flatMap((item) => item.bancas.map((b) => b.chave)),
-  );
+  const lugares = [...fases(documento), ...etapas(documento)];
+  return new Set(lugares.flatMap((lugar) => lugar.bancas.map((banca) => banca.chave)));
 }
 
 function prepararLugares(
@@ -392,6 +392,8 @@ function prepararLugares(
   estado: Pick<Contexto, 'conflitos' | 'chavesNovas'> & { parte: 'fase' | 'etapa' },
   listar: (documento: Documento) => Lugar[],
 ): Lugar[] {
-  const lugares = documentos.map((doc, indice) => comLimpos(listar(doc), listar(limpos[indice])));
+  const lugares = documentos.map((documento, indice) =>
+    comLimpos(listar(documento), listar(limpos[indice])),
+  );
   return preparar(lugares[0], lugares[1], lugares[2], estado);
 }

@@ -19,7 +19,7 @@
       </legend>
       @for (recusa of recusasDeFormulario(); track recusa.chave) {
         @if (parte.parte === 'fase' && recusa.chave === parte.chave) {
-          <p class="field__error">{{ recusa.nome }}: {{ recusa.mensagem }}</p>
+          <ui-recusa-do-campo [recusas]="[recusa.recusa]" />
         }
       }
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />

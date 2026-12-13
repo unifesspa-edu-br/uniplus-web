@@ -67,21 +67,30 @@ describe('Reaplicacao de bancas e recursos', () => {
     const original = base();
     const copia = structuredClone(original);
     edicao.abrir(original);
-    edicao.aplicar((d) =>
-      alterarBanca(d, fase, 'banca', (b) => ({ ...b, tipoBancaCodigo: 'EDITADA' })),
+    edicao.aplicar((documento) =>
+      alterarBanca(documento, fase, 'banca', (bancaAtual) => ({
+        ...bancaAtual,
+        tipoBancaCodigo: 'EDITADA',
+      })),
     );
-    edicao.aplicar((d) => ({
-      ...d,
-      etapas: d.etapas?.map((e) => ({
-        ...e,
-        bancas: [...(e.bancas ?? []), { chave: 'nova', tipoBancaCodigo: 'NOVA' }],
+    edicao.aplicar((documento) => ({
+      ...documento,
+      etapas: documento.etapas?.map((etapaAtual) => ({
+        ...etapaAtual,
+        bancas: [...(etapaAtual.bancas ?? []), { chave: 'nova', tipoBancaCodigo: 'NOVA' }],
       })),
     }));
-    edicao.aplicar((d) =>
-      alterarParametrosDoRecursoDaFase(d, 'fase', (r) => ({ ...r, prazoValor: 8 })),
+    edicao.aplicar((documento) =>
+      alterarParametrosDoRecursoDaFase(documento, 'fase', (recurso) => ({
+        ...recurso,
+        prazoValor: 8,
+      })),
     );
-    edicao.aplicar((d) =>
-      alterarParametrosDoRecursoDaEtapa(d, 'etapa', 0, (r) => ({ ...r, prazoValor: 9 })),
+    edicao.aplicar((documento) =>
+      alterarParametrosDoRecursoDaEtapa(documento, 'etapa', 0, (recurso) => ({
+        ...recurso,
+        prazoValor: 9,
+      })),
     );
     expect(edicao.trocarBase(base()).inclusoesEmConflito).toEqual([]);
     conferirReaplicacao(edicao);
@@ -90,16 +99,25 @@ describe('Reaplicacao de bancas e recursos', () => {
   it('conflita ao alterar banca e recurso modificados na base', () => {
     const original = base();
     edicao.abrir(original);
-    edicao.aplicar((d) =>
-      alterarBanca(d, fase, 'banca', (b) => ({ ...b, tipoBancaCodigo: 'EDITADA' })),
+    edicao.aplicar((documento) =>
+      alterarBanca(documento, fase, 'banca', (bancaAtual) => ({
+        ...bancaAtual,
+        tipoBancaCodigo: 'EDITADA',
+      })),
     );
-    edicao.aplicar((d) =>
-      alterarParametrosDoRecursoDaFase(d, 'fase', (r) => ({ ...r, prazoValor: 8 })),
+    edicao.aplicar((documento) =>
+      alterarParametrosDoRecursoDaFase(documento, 'fase', (recurso) => ({
+        ...recurso,
+        prazoValor: 8,
+      })),
     );
     const nova = alterarParametrosDoRecursoDaFase(
-      alterarBanca(original.documento, fase, 'banca', (b) => ({ ...b, tipoBancaCodigo: 'NOVA' })),
+      alterarBanca(original.documento, fase, 'banca', (bancaAtual) => ({
+        ...bancaAtual,
+        tipoBancaCodigo: 'NOVA',
+      })),
       'fase',
-      (r) => ({ ...r, prazoValor: 4 }),
+      (recurso) => ({ ...recurso, prazoValor: 4 }),
     );
     expect(edicao.trocarBase({ ...original, documento: nova }).inclusoesEmConflito).toEqual([
       {
@@ -115,9 +133,9 @@ describe('Reaplicacao de bancas e recursos', () => {
   it('conflita quando a banca retirada foi modificada', () => {
     const original = base();
     edicao.abrir(original);
-    edicao.aplicar((d) => removerBanca(d, etapa, 'outra'));
-    const nova = alterarBanca(original.documento, etapa, 'outra', (b) => ({
-      ...b,
+    edicao.aplicar((documento) => removerBanca(documento, etapa, 'outra'));
+    const nova = alterarBanca(original.documento, etapa, 'outra', (bancaAtual) => ({
+      ...bancaAtual,
       tipoBancaCodigo: 'NOVA',
     }));
     expect(edicao.trocarBase({ ...original, documento: nova }).inclusoesEmConflito).toEqual([
@@ -133,11 +151,14 @@ describe('Reaplicacao de bancas e recursos', () => {
   it('mantem a edicao da fase quando outra etapa mudou', () => {
     const original = base();
     edicao.abrir(original);
-    edicao.aplicar((d) =>
-      alterarBanca(d, fase, 'banca', (b) => ({ ...b, tipoBancaCodigo: 'EDITADA' })),
+    edicao.aplicar((documento) =>
+      alterarBanca(documento, fase, 'banca', (bancaAtual) => ({
+        ...bancaAtual,
+        tipoBancaCodigo: 'EDITADA',
+      })),
     );
-    const nova = alterarBanca(original.documento, etapa, 'outra', (b) => ({
-      ...b,
+    const nova = alterarBanca(original.documento, etapa, 'outra', (bancaAtual) => ({
+      ...bancaAtual,
       tipoBancaCodigo: 'ATUAL',
     }));
     expect(edicao.trocarBase({ ...original, documento: nova }).inclusoesEmConflito).toEqual([]);
@@ -150,8 +171,11 @@ describe('Reaplicacao de bancas e recursos', () => {
   it('conflita quando a fase editada foi retirada', () => {
     const original = base();
     edicao.abrir(original);
-    edicao.aplicar((d) =>
-      alterarBanca(d, fase, 'banca', (b) => ({ ...b, tipoBancaCodigo: 'EDITADA' })),
+    edicao.aplicar((documento) =>
+      alterarBanca(documento, fase, 'banca', (bancaAtual) => ({
+        ...bancaAtual,
+        tipoBancaCodigo: 'EDITADA',
+      })),
     );
     const nova = { ...original.documento, cronograma: { fases: [] } };
     expect(edicao.trocarBase({ ...original, documento: nova }).inclusoesEmConflito).toEqual([

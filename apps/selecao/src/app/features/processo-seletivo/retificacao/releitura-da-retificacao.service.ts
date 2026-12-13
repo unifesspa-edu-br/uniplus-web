@@ -19,6 +19,7 @@ export class ReleituraDaRetificacao {
   readonly relendo = signal(false);
   readonly falha = signal<ProblemDetails | FalhaLocalDaRetificacao | null>(null);
   readonly inclusoesEmConflito = signal<readonly InclusaoEmConflito[]>([]);
+  readonly falhaDaInclusao = signal<InclusaoEmConflito | null>(null);
   readonly datasQueMudaram = signal<readonly DataQueMudouNaBase[]>([]);
   readonly anexosSubstituidos = signal(false);
   readonly anexosNaoLidosAposEdicao = signal(false);
@@ -44,6 +45,16 @@ export class ReleituraDaRetificacao {
   ciente(): void {
     this.publicacao.edicao.confirmarVersaoAtual();
     this.inclusoesEmConflito.set([]);
+  }
+
+  incluirDeNovo(inclusao: InclusaoEmConflito): void {
+    if (!this.publicacao.edicao.incluirDeNovo(inclusao)) {
+      this.falhaDaInclusao.set(inclusao);
+      return;
+    }
+    this.falhaDaInclusao.set(null);
+    this.inclusoesEmConflito.update((itens) => itens.filter((item) => item !== inclusao));
+    if (!this.inclusoesEmConflito().length) this.publicacao.edicao.confirmarVersaoAtual();
   }
 
   async carregar(): Promise<void> {

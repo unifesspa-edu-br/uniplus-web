@@ -131,7 +131,7 @@ function ordenarPartes(anteriores: Parte[], atuais: Parte[]): Parte[] {
 function reunirEmOrdem<T>(
   antes: readonly T[],
   depois: readonly T[],
-  mesmo: (a: T, b: T) => boolean,
+  mesmo: (primeiro: T, segundo: T) => boolean,
 ): T[] {
   const resultado = [...depois];
   antes.forEach((item, indice) => {
@@ -144,7 +144,7 @@ function reunirEmOrdem<T>(
 function posicaoDaRetirada<T>(
   seguintes: readonly T[],
   resultado: T[],
-  mesmo: (a: T, b: T) => boolean,
+  mesmo: (primeiro: T, segundo: T) => boolean,
 ): number {
   const seguinte = seguintes.find((proximo) => resultado.some((atual) => mesmo(proximo, atual)));
   return seguinte === undefined

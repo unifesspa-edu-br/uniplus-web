@@ -104,7 +104,7 @@ describe('consulta e releitura dos arquivos', () => {
     expect(fixture.nativeElement.querySelectorAll('ui-file-upload')).toHaveLength(2);
   });
 
-  it.each(['renomear', 'retirar'])('informa substituição ao %s anexo herdado', async (acao) => {
+  it.each(['renomear', 'retirar'])('preserva edição ao %s anexo herdado', async (acao) => {
     const arquivos = TestBed.inject(ArquivosDaRetificacao);
     await arquivos.lerAnexosDaVersaoVigente('processo');
     arquivos.formulario.controls.escolha.setValue('alterar');
@@ -120,6 +120,7 @@ describe('consulta e releitura dos arquivos', () => {
     expect(arquivos.alterando()).toBe(true);
     expect(arquivos.documentoEditalId()).toBe('edital-confirmado');
     expect(arquivos.anexos()).toEqual([
+      ...(acao === 'renomear' ? [{ documentoId: 'primeiro', nome: 'Editado' }] : []),
       { documentoId: 'segundo', nome: 'Segundo' },
       { documentoId: 'novo-confirmado', nome: 'Novo' },
     ]);

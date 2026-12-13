@@ -6,9 +6,18 @@ export function focarPrimeiraRecusa(raiz: HTMLElement): boolean {
   )[0];
   if (!primeiro) return false;
   primeiro.focus();
+  if (document.activeElement !== primeiro) return focarItemDoResumo(raiz);
   primeiro.scrollIntoView?.({ block: 'nearest' });
   return true;
 }
+function focarItemDoResumo(raiz: HTMLElement): boolean {
+  const item = raiz.querySelector<HTMLElement>('#resumo-da-falha li');
+  if (!item) return false;
+  item.tabIndex = -1;
+  item.focus();
+  return document.activeElement === item;
+}
+
 import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { CODIGO_FORMULARIO_OBRIGATORIO } from './recusas-de-formulario-obrigatorio';
 

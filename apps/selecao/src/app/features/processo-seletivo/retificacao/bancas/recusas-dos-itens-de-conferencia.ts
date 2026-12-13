@@ -7,6 +7,7 @@ import {
 } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { prepararRecusaDaPublicacao } from './preparar-recusa-da-publicacao';
+import { bancasDoDocumento } from './bancas-do-documento';
 import type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoBanca,
@@ -66,10 +67,7 @@ export function recusasDosItensRetirados(
   recusas: ReadonlyMap<string, readonly RecusaOrdenada[]>,
   documento: Pick<DocumentoDaConfiguracao, 'etapas' | 'cronograma'> | null,
 ): readonly RecusaOrdenada[] {
-  const bancas = [
-    ...(documento?.etapas ?? []).flatMap((etapa) => etapa.bancas ?? []),
-    ...(documento?.cronograma?.fases ?? []).flatMap((fase) => fase.bancasRequeridas ?? []),
-  ];
+  const bancas = bancasDoDocumento(documento);
   const chaves = new Set(bancas.flatMap(identidadesDaBanca));
   return [...recusas]
     .flatMap(([chave, itens]) => (chaves.has(chave) ? [] : itens))

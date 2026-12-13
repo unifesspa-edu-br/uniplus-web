@@ -2,14 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
-import {
-  definirEtapaProdutoraDoFormulario,
-  etapasDeConferenciaCandidatas,
-} from '../wizard/documento/edicoes/conferencia.edicao';
+import { definirEtapaProdutoraDoFormulario } from '../wizard/documento/edicoes/conferencia.edicao';
 import { comLista } from '../wizard/documento/edicoes/secao-do-documento';
 import { faseEmConsulta } from './consulta-da-fase';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { FASE_SEM_NOME } from './nome-da-fase';
+import { etapasCandidatasAPreAnalise } from './etapas-candidatas-a-pre-analise';
 
 @Component({
   selector: 'sel-pre-analise-dos-formularios',
@@ -23,10 +22,7 @@ export class PreAnaliseDosFormulariosComponent {
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   protected readonly formularios = computed(() => this.edicao.documento()?.formularios ?? []);
-  protected readonly etapas = computed(() => {
-    const documento = this.edicao.documento();
-    return documento ? etapasDeConferenciaCandidatas(documento) : [];
-  });
+  protected readonly etapas = computed(() => etapasCandidatasAPreAnalise(this.edicao.documento()));
 
   protected consulta(fase: string | undefined): boolean {
     return faseEmConsulta(this.andamento, fase ?? '', this.edicao.base()?.documento);
@@ -34,7 +30,7 @@ export class PreAnaliseDosFormulariosComponent {
 
   protected nomeDaFase(chave: string | undefined): string {
     const fase = this.edicao.documento()?.cronograma?.fases?.find((item) => item.chave === chave);
-    return fase?.tipoFaseNome ?? 'Fase sem nome';
+    return fase?.tipoFaseNome ?? FASE_SEM_NOME;
   }
 
   protected retirar(posicao: number): void {

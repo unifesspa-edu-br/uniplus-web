@@ -10,6 +10,7 @@ import {
 } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { prepararRecusaDaPublicacao } from './preparar-recusa-da-publicacao';
+import { bancasDoDocumento } from './bancas-do-documento';
 
 export function recusasDasBancasNoDocumento(
   recusas: readonly RecusaDoProblema[],
@@ -66,12 +67,7 @@ export function recusasDasBancasRetiradas(
   recusas: ReadonlyMap<string, readonly RecusaOrdenada[]>,
   documento: DocumentoDaConfiguracao | null,
 ): readonly RecusaOrdenada[] {
-  const chaves = new Set(
-    [
-      ...(documento?.cronograma?.fases ?? []).flatMap((fase) => fase.bancasRequeridas ?? []),
-      ...(documento?.etapas ?? []).flatMap((etapa) => etapa.bancas ?? []),
-    ].map((banca) => banca.chave),
-  );
+  const chaves = new Set(bancasDoDocumento(documento).map((banca) => banca.chave));
   return [...recusas]
     .flatMap(([chave, itens]) => (chaves.has(chave) ? [] : itens))
     .sort((primeira, segunda) => primeira.ordem - segunda.ordem);

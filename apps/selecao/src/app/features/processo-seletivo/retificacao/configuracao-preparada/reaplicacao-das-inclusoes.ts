@@ -1,22 +1,36 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { conflitosComEdicao, descreverInclusoes } from './conflitos-com-edicao';
 import { incorporarPartes, montarDocumento, type Inclusoes } from './partes-incorporadas';
+import { reaplicarRetiradas } from './reaplicacao-das-retiradas';
 
 type Documento = DocumentoDaConfiguracao;
 
-export function reaplicarInclusoes(base: Documento, novaBase: Documento, editado: Documento) {
+export function reaplicarInclusoes(
+  base: Documento,
+  novaBase: Documento,
+  editado: Documento,
+  faseAberta: (chave: string) => boolean = () => true,
+) {
   const inclusoes = incorporarPartes(base, editado).inclusoes;
-  if (!descreverInclusoes(inclusoes).length) return { documento: novaBase, conflitos: [] };
+  const retiradas = reaplicarRetiradas(base, novaBase, editado, faseAberta);
+  novaBase = retiradas.documento;
+  if (!descreverInclusoes(inclusoes).length) return retiradas;
+  return combinarInclusoes(base, novaBase, inclusoes, retiradas.conflitos);
+}
+
+function combinarInclusoes(
+  base: Documento,
+  novaBase: Documento,
+  inclusoes: Inclusoes,
+  conflitos: ReturnType<typeof conflitosComEdicao>,
+) {
   const diretos = conflitosComEdicao(base, novaBase, inclusoes);
   const filtradas = excluirLocaisEmConflito(inclusoes, diretos);
-  const somenteInclusoes = montarDocumento(
-    { formato: base.formato, versaoFormato: base.versaoFormato },
-    filtradas,
-  );
-  const resultado = incorporarPartes(novaBase, somenteInclusoes);
+  const vazio: Documento = { formato: base.formato, versaoFormato: base.versaoFormato };
+  const resultado = incorporarPartes(novaBase, montarDocumento(vazio, filtradas));
   return {
     documento: resultado.documento,
-    conflitos: inclusoesDescartadas(inclusoes, resultado.inclusoes),
+    conflitos: [...conflitos, ...inclusoesDescartadas(inclusoes, resultado.inclusoes)],
   };
 }
 
