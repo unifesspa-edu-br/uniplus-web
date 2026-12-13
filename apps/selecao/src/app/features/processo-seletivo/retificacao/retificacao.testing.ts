@@ -131,8 +131,17 @@ export function responderAndamento(
   controller: HttpTestingController,
   id: string,
   versao = 3,
+  chaves: readonly string[] = [],
 ): void {
+  const fases = chaves.map((chave) => ({ chave, andamento: { codigo: 'EM_ANDAMENTO' } }));
   controller
     .expectOne(`${rotaDoProcesso(id)}/andamento-fases`)
-    .flush({ numeroDaVersao: versao, fases: [] });
+    .flush({ numeroDaVersao: versao, fases });
+}
+
+export function andamentoFicticio(fases: ReadonlyMap<string, string>) {
+  return {
+    andamentoConhecido: (chave: string) => fases.has(chave),
+    faseConcluida: (chave: string) => fases.get(chave) === 'CONCLUIDA',
+  };
 }

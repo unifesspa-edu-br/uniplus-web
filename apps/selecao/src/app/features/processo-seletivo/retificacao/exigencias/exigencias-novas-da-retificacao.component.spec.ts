@@ -22,11 +22,16 @@ import { FaseEmEdicao } from '../../wizard/passos/fase/fase-em-edicao';
 import { TIPOS_DOCUMENTO } from '../../wizard/passos/fase/fase.testing';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { BASE, baseDaRetificacao, provedoresDeLeitura } from '../retificacao.testing';
+import {
+  BASE,
+  andamentoFicticio,
+  baseDaRetificacao,
+  provedoresDeLeitura,
+} from '../retificacao.testing';
 import { VersoesAnteriores } from './versoes-anteriores.service';
 import { ExigenciasNovasDaRetificacaoComponent } from './exigencias-novas-da-retificacao.component';
 
-function montar(tipoPublicado = 'OUTRO') {
+function montar(tipoPublicado = 'OUTRO', andamento = 'EM_ANDAMENTO') {
   const processo = dtoComCronograma({
     cronogramaFases: [faseDoServidor()],
     etapas: [],
@@ -50,7 +55,10 @@ function montar(tipoPublicado = 'OUTRO') {
       { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
       {
         provide: LeituraDaVersaoVigente,
-        useValue: { estado: signal({ estado: 'aberta', processo }) },
+        useValue: {
+          estado: signal({ estado: 'aberta', processo }),
+          ...andamentoFicticio(new Map([['fase', andamento]])),
+        },
       },
       {
         provide: VersoesAnteriores,
@@ -92,6 +100,23 @@ function conferirDocumentos(edicao: RetificacaoEmEdicao): void {
 }
 
 describe('Editor de exigências novas da retificação', () => {
+  it('impede inclusão na fase concluída na tela e no handler', () => {
+    const { tela, edicao } = montar('OUTRO', 'CONCLUIDA');
+    tela.debugElement.injector.get(FaseEmEdicao).faseAberta.set('tipo-fase-homologacao');
+    tela.detectChanges();
+    expect(tela.nativeElement.textContent).toContain('Fase concluída: só consulta.');
+    const botao = [...tela.nativeElement.querySelectorAll('button')].find((item) =>
+      (item as HTMLButtonElement).textContent?.includes('Acrescentar documento'),
+    ) as HTMLButtonElement;
+    expect(botao.matches(':disabled')).toBe(true);
+    const editor = tela.debugElement.query(By.directive(DocumentosDaFaseComponent))
+      .componentInstance as DocumentosDaFaseComponent;
+    editor.escolherDocumento(TIPOS_DOCUMENTO[0].id);
+    editor.acrescentarDocumento();
+    tela.detectChanges();
+    expect(edicao.documento()?.documentosExigidos?.exigencias).toHaveLength(1);
+  });
+
   it('inclui outra exigência do tipo já publicado com chave distinta', () => {
     const { tela, edicao } = montar('CPF');
     tela.debugElement.injector.get(FaseEmEdicao).faseAberta.set('tipo-fase-homologacao');

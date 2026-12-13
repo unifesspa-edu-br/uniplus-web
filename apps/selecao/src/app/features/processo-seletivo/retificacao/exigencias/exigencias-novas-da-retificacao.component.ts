@@ -1,5 +1,12 @@
 import { FALHA_DA_CONVERSAO } from './textos-das-exigencias';
-import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
 import { ProcessoSeletivoStore } from '../../wizard/processo-seletivo.store';
 import { rascunhoInicial } from '../../wizard/rascunho-inicial';
 import { hidratarDraft } from '../../wizard/shared/hidratacao';
@@ -18,6 +25,7 @@ import { GatilhoDasExigenciasStore } from '../../wizard/passos/fase/documentos/g
 import { InclusaoNaRetificacao } from '../../wizard/passos/fase/documentos/inclusao-na-retificacao';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
+import { faseEmConsulta, mensagemDaFaseEmConsulta } from '../consulta-da-fase';
 import { ConversaoDasExigenciasNovas } from './conversao-das-exigencias-novas.service';
 import { substituirNovasExigencias } from './alteracoes-das-exigencias';
 import { RecusasDaPublicacao } from '../../wizard/shared/recusas/recusas-da-publicacao.service';
@@ -51,6 +59,20 @@ export class ExigenciasNovasDaRetificacaoComponent {
   private readonly store = inject(ProcessoSeletivoStore);
   protected readonly situacao = inject(SituacaoDosCatalogosDoCronograma);
   protected readonly fase = inject(FaseEmEdicao);
+  protected readonly chaveDaFase = computed(() => {
+    const codigo = this.fase.faseDoRascunho()?.codigo;
+    return (
+      this.edicao
+        .base()
+        ?.documento.cronograma?.fases?.find((fase) => fase.tipoFaseCodigo === codigo)?.chave ?? ''
+    );
+  });
+  protected readonly somenteConsulta = computed(() =>
+    faseEmConsulta(this.leitura, this.chaveDaFase()),
+  );
+  protected readonly mensagemDaConsulta = computed(() =>
+    mensagemDaFaseEmConsulta(this.leitura, this.chaveDaFase()),
+  );
   protected readonly mensagemDaFalha = FALHA_DA_CONVERSAO;
   protected readonly erro = this.conversao.falhou;
 
@@ -77,6 +99,16 @@ export class ExigenciasNovasDaRetificacaoComponent {
   private guardarRascunho(
     documentos: ReturnType<ProcessoSeletivoStore['draft']>['documentos'],
   ): void {
+    if (this.fase.faseAberta() && this.somenteConsulta()) {
+      this.restaurarRascunho(documentos);
+      return;
+    }
+    this.registrarRascunho(documentos);
+  }
+
+  private registrarRascunho(
+    documentos: ReturnType<ProcessoSeletivoStore['draft']>['documentos'],
+  ): void {
     this.edicao.alterarExigencias((atuais) => {
       if (atuais.novas.rascunho === documentos) return atuais;
       const vazias = documentos.regrasDeComprovacao.length ? {} : { exigencias: [], regras: [] };
@@ -86,6 +118,14 @@ export class ExigenciasNovasDaRetificacaoComponent {
         ...vazias,
       });
     });
+  }
+
+  private restaurarRascunho(
+    documentos: ReturnType<ProcessoSeletivoStore['draft']>['documentos'],
+  ): void {
+    const guardados = this.edicao.alteracoesDasExigencias().novas.rascunho;
+    if (documentos !== guardados)
+      this.store.draft.update((atual) => ({ ...atual, documentos: guardados }));
   }
 
   protected escolherFase(evento: Event): void {

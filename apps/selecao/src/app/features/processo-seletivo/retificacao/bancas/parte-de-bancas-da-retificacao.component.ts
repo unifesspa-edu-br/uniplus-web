@@ -46,6 +46,7 @@ import {
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
+import { faseEmConsulta, mensagemDaFaseEmConsulta } from '../consulta-da-fase';
 import {
   alterarRecurso,
   entradaNumericaInvalida,
@@ -141,14 +142,12 @@ export class ParteDeBancasDaRetificacaoComponent {
 
   protected somenteConsulta(): boolean {
     const chave = this.fase()?.chave ?? this.etapa()?.faseChave ?? '';
-    return !this.andamento?.andamentoConhecido(chave) || this.andamento.faseConcluida(chave);
+    return faseEmConsulta(this.andamento, chave);
   }
 
   protected mensagemDaConsulta(): string {
     const chave = this.fase()?.chave ?? this.etapa()?.faseChave ?? '';
-    return this.andamento?.faseConcluida(chave)
-      ? 'Fase concluída: só consulta.'
-      : 'Andamento da fase indisponível: só consulta.';
+    return mensagemDaFaseEmConsulta(this.andamento, chave);
   }
 
   protected atualizarLista(novas: readonly BancaDeclarada[]): void {

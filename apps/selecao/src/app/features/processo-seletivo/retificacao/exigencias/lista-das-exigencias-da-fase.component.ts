@@ -30,6 +30,8 @@ import {
   publicoDaExigencia,
 } from '../../wizard/passos/fase/resumo-da-exigencia';
 import { descreverArquivo } from '../../wizard/shared/documentos-exigidos';
+import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
+import { faseEmConsulta, mensagemDaFaseEmConsulta } from '../consulta-da-fase';
 import { PermissaoDeEnviarARetificacao } from '../permissao-de-enviar-a-retificacao';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import {
@@ -75,6 +77,13 @@ export class ListaDasExigenciasDaFaseComponent {
     return [this.nomeCompleto(exigencia), ...new Set(campos)].join(' — ');
   }
   protected readonly permissao = inject(PermissaoDeEnviarARetificacao);
+  private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
+  protected readonly somenteConsulta = computed(() =>
+    faseEmConsulta(this.andamento, this.fase().chave),
+  );
+  protected readonly mensagemDaConsulta = computed(() =>
+    mensagemDaFaseEmConsulta(this.andamento, this.fase().chave),
+  );
   protected readonly anuncio = signal('');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly localizadas = computed(() => {
@@ -148,7 +157,7 @@ export class ListaDasExigenciasDaFaseComponent {
       .restauracoes.some((atual) => mesmaRestauracao(atual, item.restauracao));
   }
   protected alternarRetirada(exigencia: DocumentoDaConfiguracaoExigencia): void {
-    if (!this.permissao.podeEnviar()) return;
+    if (!this.permissao.podeEnviar() || this.somenteConsultaDaExigencia(exigencia)) return;
     const retirada = this.retirada(exigencia.chave);
     this.edicao.alterarExigencias((atuais) =>
       retirada
@@ -168,8 +177,23 @@ export class ListaDasExigenciasDaFaseComponent {
     );
   }
 
+  protected somenteConsultaDaExigencia(exigencia: DocumentoDaConfiguracaoExigencia): boolean {
+    const etapa = this.edicao
+      .base()
+      ?.documento.etapas?.find((item) => item.chave === exigencia.etapaChave);
+    const chave = etapa?.faseChave ?? exigencia.faseChave ?? this.fase().chave;
+    return this.somenteConsulta() || faseEmConsulta(this.andamento, chave);
+  }
+
+  protected restauracaoEmConsulta(item: ExigenciaRestauravel): boolean {
+    return item.restauracao.exigencias.some((exigencia) =>
+      this.somenteConsultaDaExigencia(exigencia),
+    );
+  }
+
   protected alternarRestauracao(item: ExigenciaRestauravel, botao: HTMLButtonElement): void {
-    if (!this.permissao.podeEnviar()) return;
+    if (!this.permissao.podeEnviar() || this.somenteConsulta()) return;
+    if (this.restauracaoEmConsulta(item)) return;
     const restaurada = this.restaurada(item);
     this.edicao.alterarExigencias((atuais) =>
       restaurada
