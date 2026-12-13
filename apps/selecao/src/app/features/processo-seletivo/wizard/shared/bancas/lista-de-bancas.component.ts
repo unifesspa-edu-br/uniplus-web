@@ -50,6 +50,8 @@ export class ListaDeBancasComponent {
   readonly idBase = input.required<string>();
   readonly idRecusas = input<string>();
   readonly edicaoLiberada = input(true);
+  readonly chavesReservadas = input<ReadonlySet<string>>(new Set());
+  readonly permiteReordenar = input(true);
   readonly textoDoGrupo = input('Bancas do mesmo tipo julgam em paralelo.');
   readonly textoDaExigencia = input('Este tipo exige duas ou mais bancas.');
   readonly detalhe = input<TemplateRef<{ $implicit: BancaDeclarada }> | null>(null);
@@ -117,7 +119,10 @@ export class ListaDeBancasComponent {
   }
 
   private chavesTomadas(): ReadonlySet<string> {
-    const tomadas = new Set(this.bancas().map((banca) => banca.identificadorLocal));
+    const tomadas = new Set([
+      ...this.chavesReservadas(),
+      ...this.bancas().map((banca) => banca.identificadorLocal),
+    ]);
     for (const recusa of this.recusas()) {
       const banca =
         bancaDoCampo(recusa.campo, 'bancas') ?? bancaDoCampo(recusa.campo, 'bancasRequeridas');
