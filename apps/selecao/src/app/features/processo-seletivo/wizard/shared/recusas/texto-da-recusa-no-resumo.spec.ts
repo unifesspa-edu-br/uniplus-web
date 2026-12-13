@@ -26,7 +26,7 @@ describe('textoDaRecusaNoResumo', () => {
   it('diz a mensagem da API e o código', () => {
     expect(
       textoDaRecusaNoResumo({ mensagem: 'A fase não existe.', codigo: 'uniplus.x', pagina: null }),
-    ).toBe('A fase não existe. (código uniplus.x)');
+    ).toBe('A fase não existe.');
   });
 
   it('acrescenta a página quando a API a oferece', () => {
@@ -36,9 +36,7 @@ describe('textoDaRecusaNoResumo', () => {
       pagina: 'https://exemplo.unifesspa.edu.br/erros/uniplus.x',
     });
 
-    expect(texto).toBe(
-      'A fase não existe. (código uniplus.x; entenda a recusa em https://exemplo.unifesspa.edu.br/erros/uniplus.x)',
-    );
+    expect(texto).toBe('A fase não existe.');
   });
 
   it('começa pela posição da publicação, contada de um, quando a recusa é a uma linha da lista', () => {
@@ -49,7 +47,7 @@ describe('textoDaRecusaNoResumo', () => {
       pagina: null,
     });
 
-    expect(texto).toBe('Publicação 2: Sem ato. (código uniplus.x)');
+    expect(texto).toBe('Publicação 2: Sem ato.');
   });
 
   it.each(['fases[5].produtos', 'fases[5].fim', 'fases[5].bancasRequeridas[1]'])(
@@ -62,7 +60,7 @@ describe('textoDaRecusaNoResumo', () => {
         pagina: null,
       });
 
-      expect(texto).toBe('Recusada. (código uniplus.x)');
+      expect(texto).toBe('Recusada.');
     },
   );
 
@@ -76,8 +74,8 @@ describe('textoDaRecusaNoResumo', () => {
       });
 
       expect(resumoDasRecusasSemLugar(problema([]), [daLinha(0), daLinha(1)])).toEqual([
-        'Publicação 1: Sem ato. (código uniplus.x)',
-        'Publicação 2: Sem ato. (código uniplus.x)',
+        'Publicação 1: Sem ato.',
+        'Publicação 2: Sem ato.',
       ]);
     });
 
@@ -95,8 +93,8 @@ describe('textoDaRecusaNoResumo', () => {
       ];
 
       expect(resumoDasRecusasSemLugar(problema([]), semLugar)).toEqual([
-        'Nome inválido. (código uniplus.x)',
-        'Nome inválido. (código uniplus.x)',
+        'Nome inválido.',
+        'Nome inválido.',
       ]);
     });
 
@@ -107,9 +105,7 @@ describe('textoDaRecusaNoResumo', () => {
     it('diz a causa geral com mensagem, código e página, uma vez só', () => {
       const geral = { code: 'uniplus.x', message: 'Algo geral.' };
 
-      expect(resumoDasRecusasSemLugar(problema([geral, geral]), [])).toEqual([
-        `Algo geral. (código uniplus.x; entenda a recusa em ${PAGINAS}uniplus.x)`,
-      ]);
+      expect(resumoDasRecusasSemLugar(problema([geral, geral]), [])).toEqual([`Algo geral.`]);
     });
 
     it('põe a recusa sem lugar antes da causa geral', () => {
@@ -117,10 +113,7 @@ describe('textoDaRecusaNoResumo', () => {
 
       expect(
         resumoDasRecusasSemLugar(problema([{ code: 'uniplus.x', message: 'Geral.' }]), [semLugar]),
-      ).toEqual([
-        'Sem lugar. (código uniplus.y)',
-        `Geral. (código uniplus.x; entenda a recusa em ${PAGINAS}uniplus.x)`,
-      ]);
+      ).toEqual(['Sem lugar.', `Geral.`]);
     });
   });
 });
@@ -155,6 +148,6 @@ describe('resumoDaGravacaoRecusada', () => {
       titulo,
     });
 
-    expect(resumo).toEqual(['Do código.', 'Sem lugar. (código uniplus.y)']);
+    expect(resumo).toEqual(['Do código.', 'Sem lugar.']);
   });
 });

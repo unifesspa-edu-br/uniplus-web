@@ -28,9 +28,7 @@
           type="checkbox"
           [id]="idBase() + '-modalidade-' + opcao.codigo"
           (change)="modalidade(opcao.codigo, opcaoMarcada.checked)"
-        /><label [for]="idBase() + '-modalidade-' + opcao.codigo"
-          >{{ opcao.codigo }} — {{ opcao.nome }}</label
-        >
+        /><label [for]="idBase() + '-modalidade-' + opcao.codigo">{{ opcao.nome }}</label>
       </div>
     }
   }

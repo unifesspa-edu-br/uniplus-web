@@ -18,14 +18,10 @@ function prefixoDaPublicacao(campo: string | undefined): string {
   return posicao === null ? '' : `Publicação ${posicao + 1}: `;
 }
 
-/**
- * A recusa como o resumo do passo a diz: a mensagem da API, o código e, quando existe, a página
- * que a explica. O resumo é uma lista de textos, então a página vai por extenso.
- */
 export function textoDaRecusaNoResumo(recusa: RecusaNoResumo): string {
-  const pagina = recusa.pagina === null ? '' : `; entenda a recusa em ${recusa.pagina}`;
-  const prefixo = prefixoDaPublicacao(recusa.campo);
-  return `${prefixo}${recusa.mensagem} (código ${recusa.codigo}${pagina})`;
+  const mensagem =
+    recusa.mensagem || 'Não foi possível aceitar esta alteração. Confira os dados e tente de novo.';
+  return `${prefixoDaPublicacao(recusa.campo)}${mensagem}`;
 }
 
 /** O mesmo campo com o mesmo código é uma recusa só; a primeira da lista vale. */

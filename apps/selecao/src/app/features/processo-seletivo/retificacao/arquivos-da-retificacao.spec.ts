@@ -238,7 +238,7 @@ describe('arquivos da retificação', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Falha na consulta');
     expect(fixture.nativeElement.textContent).toContain('Detalhe da consulta');
-    expect(fixture.nativeElement.textContent).toContain('uniplus.consulta.falhou');
+    expect(fixture.nativeElement.textContent).not.toContain('uniplus.consulta.falhou');
     expect(fixture.nativeElement.querySelector('a')?.href).toBe(problema.type);
     snapshot.obterSnapshotVigente.mockReturnValue(of({ ok: true, data: { atoId: 'ausente' } }));
     await TestBed.inject(ArquivosDaRetificacao).lerAnexosDaVersaoVigente('processo');

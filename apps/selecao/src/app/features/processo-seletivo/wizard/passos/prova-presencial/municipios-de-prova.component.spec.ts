@@ -77,7 +77,7 @@ async function buscarEEscolherPeloTeclado(
 function conferirRecusaVinculada(tela: HTMLElement, elemento: Element | null): void {
   const ids = elemento?.getAttribute('aria-describedby')?.split(' ');
   const recusa = tela.querySelector(`#${ids?.at(-1)}`);
-  expect(recusa?.textContent).toContain(RECUSA.codigo);
+  expect(recusa?.textContent).toContain(RECUSA.mensagem);
   expect(recusa?.querySelector('a')?.textContent).toContain('Entenda a recusa');
 }
 

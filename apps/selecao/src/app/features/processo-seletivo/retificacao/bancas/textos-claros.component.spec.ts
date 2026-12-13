@@ -23,7 +23,7 @@ it('mostra o nome da modalidade conhecida e aviso para a desconhecida', () => {
   tela.componentRef.setInput('valor', ['A', 'DESCONHECIDA']);
   tela.detectChanges();
   const texto = (tela.nativeElement as HTMLElement).textContent ?? '';
-  expect(texto).toContain('A — Ampla concorrência');
+  expect(texto).toContain('Ampla concorrência');
   expect(texto).toContain('Nome não disponível; confira o catálogo');
   expect(texto).not.toContain('DESCONHECIDA');
 });

@@ -62,7 +62,7 @@ describe('RegraDeDeliberacaoComponent: recusas do servidor', () => {
 
     const bloco = elemento('quorum-recusas');
     expect(bloco?.textContent).toContain('Quórum fora do intervalo.');
-    expect(bloco?.textContent).toContain('uniplus.selecao.banca.quorum_fora_do_intervalo');
+    expect(bloco?.textContent).not.toContain('uniplus.selecao.banca.quorum_fora_do_intervalo');
     expect(bloco?.getAttribute('tabindex')).toBe('-1');
     expect(elemento('quorum')?.getAttribute('aria-invalid')).toBe('true');
     expect(elemento('quorum')?.getAttribute('aria-describedby')).toBe(`${ID}-quorum-recusas`);

@@ -113,7 +113,7 @@ describe('a orientação da recusa de fase', () => {
   it('propõe levar a exigência para a fase do dado ou levar o campo para a inscrição', () => {
     expect(orientar('LAUDO_RECENTE', na('INSCRICAO'), COM_HABILITACAO)).toBe(
       '“laudo_recente” só é conhecido na fase habilitacao, depois da fase em que o documento é exigido. ' +
-        'Como resolver: exija o documento na fase habilitacao; ou colete “laudo_recente” no formulário INSCRICAO.',
+        'Como resolver: exija o documento na fase habilitacao; ou colete “laudo_recente” no formulário de inscrição.',
     );
   });
 
@@ -134,14 +134,14 @@ describe('a orientação da recusa de fase', () => {
 
     expect(orientar('BAIXA_RENDA', na('HABILITACAO'), comIsencao)).toBe(
       '“baixa_renda” vem do formulário de isenção e só condiciona documento apresentado nele, que se responde na fase solicitacao_isencao. ' +
-        'Como resolver: exija o documento na fase solicitacao_isencao; ou colete “baixa_renda” no formulário INSCRICAO.',
+        'Como resolver: exija o documento na fase solicitacao_isencao; ou colete “baixa_renda” no formulário de inscrição.',
     );
   });
 
   it('na fase dividida, propõe o formulário de isenção da mesma fase, e não a fase inteira', () => {
     expect(orientar('BAIXA_RENDA', na('INSCRICAO', 'INSCRICAO'), FASE_DIVIDIDA)).toBe(
       '“baixa_renda” vem do formulário de isenção e só condiciona documento apresentado nele, que se responde na fase inscricao. ' +
-        'Como resolver: exija o documento no formulário ISENCAO_TAXA, na fase inscricao; ou colete “baixa_renda” no formulário INSCRICAO.',
+        'Como resolver: exija o documento no formulário de isenção, na fase inscricao; ou colete “baixa_renda” no formulário de inscrição.',
     );
   });
 
@@ -156,8 +156,8 @@ describe('a orientação da recusa de fase', () => {
 
     const orientacao = orientar('LAUDO_RECENTE', na('RESULTADO_FINAL'), tresFormularios);
 
-    expect(orientacao).toContain('colete “laudo_recente” no formulário INSCRICAO');
-    expect(orientacao).not.toContain('formulário ISENCAO_TAXA');
+    expect(orientacao).toContain('colete “laudo_recente” no formulário de inscrição');
+    expect(orientacao).not.toContain('formulário de isenção');
   });
 
   it('lista as fases aceitas quando outras fases posteriores recusam o dado', () => {

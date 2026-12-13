@@ -181,7 +181,7 @@ describe('CronogramaPassoComponent: tipos de decisão da etapa', () => {
     detectar();
 
     expect(topoDaEtapa()).toContain('detalhe do servidor');
-    expect(topoDaEtapa()).toContain(CODIGO_TIPO_INVALIDO);
+    expect(topoDaEtapa()).not.toContain(CODIGO_TIPO_INVALIDO);
     expect(resultado.messages).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
   });
 
@@ -193,7 +193,7 @@ describe('CronogramaPassoComponent: tipos de decisão da etapa', () => {
     ]);
     detectar();
 
-    expect(topoDaEtapa()).toContain(CODIGO_TIPO_DUPLICADO);
+    expect(topoDaEtapa()).toContain('detalhe do servidor');
   });
 
   it('leva ao resumo a recusa do recurso que a etapa não tem na tela, com mensagem e código', async () => {
@@ -203,8 +203,6 @@ describe('CronogramaPassoComponent: tipos de decisão da etapa', () => {
       { field: 'etapas[0].recursos[0]', code: CODIGO_PROCEDIMENTO_DA_ETAPA },
     ]);
 
-    expect(resultado.messages).toEqual([
-      `detalhe do servidor (código ${CODIGO_PROCEDIMENTO_DA_ETAPA})`,
-    ]);
+    expect(resultado.messages).toEqual(['detalhe do servidor']);
   });
 });

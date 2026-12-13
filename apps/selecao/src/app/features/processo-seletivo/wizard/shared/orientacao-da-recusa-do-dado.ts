@@ -119,13 +119,26 @@ export function orientacaoDaRecusaDeFase(
 
   const saidas = [
     ...saidaPorOutroLugar(recusa.dado, producao, nomes),
-    ...orientacoesDeColeta(dado, saidasPorOutroFormulario(recusa.dado, lugar, producao)),
+    ...orientacoesDeColeta(dado, saidasPorOutroFormulario(recusa.dado, lugar, producao), producao),
   ];
   return `${causa} Como resolver: ${completarSaidasDaRecusa(recusa, nomes, saidas)}.`;
 }
 
-function orientacoesDeColeta(dado: string, codigos: readonly string[]): string[] {
-  return codigos.map((codigo) => `colete ${dado} no formulário ${codigo}`);
+function orientacoesDeColeta(
+  dado: string,
+  codigos: readonly string[],
+  producao: ProducaoDosDados,
+): string[] {
+  return codigos.map(
+    (codigo) => `colete ${dado} no formulário ${nomeDoFormulario(codigo, producao)}`,
+  );
+}
+
+function nomeDoFormulario(codigo: string | null, producao: ProducaoDosDados): string {
+  const formulario = producao.formularios.find((item) => item.codigo === codigo);
+  if (formulario?.daInscricao) return 'de inscrição';
+  if (formulario?.daIsencao) return 'de isenção';
+  return 'correspondente';
 }
 
 function completarSaidasDaRecusa(
@@ -169,11 +182,11 @@ function saidaPorOutroLugar(
   const aceitas = fasesQueAceitam(dado, emOrdem, producao);
   if (aceitas.length === 0) return [];
 
-  if (aceitas.some(({ inteira }) => !inteira)) return [saidaPorFormulario(aceitas, nomes)];
-  if (aceitas.length === 1)
-    return [`exija o documento na fase ${nomes.fase(aceitas[0].fase.codigo)}`];
-
-  return [saidaParaFasesInteiras(aceitas, emOrdem, nomes)];
+  if (aceitas.some(({ inteira }) => !inteira))
+    return [saidaPorFormulario(aceitas, nomes, producao)];
+  return aceitas.length === 1
+    ? [`exija o documento na fase ${nomes.fase(aceitas[0].fase.codigo)}`]
+    : [saidaParaFasesInteiras(aceitas, emOrdem, nomes)];
 }
 
 function saidaParaFasesInteiras(
@@ -212,13 +225,17 @@ function fasesQueAceitam(
 }
 
 /** Quando só alguns formulários da fase aceitam, a saída diz o formulário e a fase de cada um. */
-function saidaPorFormulario(aceitas: readonly FaseQueAceita[], nomes: NomesDaOrientacao): string {
-  const destinos = aceitas.flatMap(({ fase, aceitos, inteira }) =>
+function saidaPorFormulario(
+  aceitas: readonly FaseQueAceita[],
+  nomes: NomesDaOrientacao,
+  producao: ProducaoDosDados,
+): string {
+  const destinos = aceitas.flatMap(({ fase, inteira, aceitos }) =>
     inteira
       ? [`na fase ${nomes.fase(fase.codigo)}`]
       : aceitos.map(
-          (lugar) =>
-            `no formulário ${lugar.formularioCodigo ?? ''}, na fase ${nomes.fase(fase.codigo)}`,
+          ({ formularioCodigo }) =>
+            `no formulário ${nomeDoFormulario(formularioCodigo, producao)}, na fase ${nomes.fase(fase.codigo)}`,
         ),
   );
   return `exija o documento ${destinos.join(' ou ')}`;

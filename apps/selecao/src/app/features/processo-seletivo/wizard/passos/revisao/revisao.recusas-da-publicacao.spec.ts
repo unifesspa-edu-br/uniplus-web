@@ -146,7 +146,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
 
     expect(textoDoBloco()).toContain('Onde corrigir');
     expect(textoDoBloco()).toContain(FIM_DA_FASE.message);
-    expect(textoDoBloco()).toContain(SEM_FIM);
+    expect(textoDoBloco()).not.toContain(SEM_FIM);
     expect(bloco()?.querySelector(`a[href="${PAGINAS}${SEM_FIM}"]`)).not.toBeNull();
     expect(bloco()?.querySelector('button')).toBeNull();
   });
