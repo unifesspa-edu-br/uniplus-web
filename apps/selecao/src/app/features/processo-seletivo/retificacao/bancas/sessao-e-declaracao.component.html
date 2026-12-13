@@ -89,10 +89,16 @@
     [formControl]="data"
     [id]="identificadorBase() + '-liberacao'"
     [attr.aria-describedby]="
-      identificadorBase() + '-ajuda-liberacao ' + identificadorBase() + '-recusas-liberacao'
+      identificadorBase() +
+      '-ajuda-liberacao ' +
+      identificadorBase() +
+      '-erro-liberacao ' +
+      identificadorBase() +
+      '-recusas-liberacao'
     "
-    [attr.aria-invalid]="recusasDoCampo('liberacao').length ? 'true' : null"
+    [attr.aria-invalid]="erroData() || recusasDoCampo('liberacao').length ? 'true' : null"
   />
+  <p class="field__erro" [id]="identificadorBase() + '-erro-liberacao'">{{ erroData() }}</p>
   <sel-recusas-do-campo
     data-recusa-sessao="liberacao"
     [id]="identificadorBase() + '-recusas-liberacao'"

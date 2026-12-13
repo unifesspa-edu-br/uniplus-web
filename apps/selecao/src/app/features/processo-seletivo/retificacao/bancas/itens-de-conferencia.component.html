@@ -70,6 +70,7 @@
     [value]="novoTexto()"
     [disabled]="desabilitada()"
     [attr.aria-describedby]="idBase() + '-mensagem'"
+    [attr.aria-invalid]="mensagem() ? 'true' : null"
     (input)="definirNovoTexto(novo.value)"
   />
   <p [id]="idBase() + '-mensagem'" aria-live="polite">{{ mensagem() }}</p>

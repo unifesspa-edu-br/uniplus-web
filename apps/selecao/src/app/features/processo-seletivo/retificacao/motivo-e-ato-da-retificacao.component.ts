@@ -2,12 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { DataDigitadaDirective } from './data-digitada.directive';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DataDigitadaDirective, type DataDigitada } from './data-digitada.directive';
+import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { instanteEmUtc } from '../wizard/documento/instante-em-utc';
 import { coletarPaginas, type RecusaDoProblema } from '@uniplus/shared-core/http';
 import { TiposAtoApi, type TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
@@ -56,6 +60,7 @@ export class MotivoEAtoDaRetificacaoComponent {
   protected readonly nomeDoCampoDaRetificacao = nomeDoCampoDaRetificacao;
   protected readonly limiteDoMotivo = LIMITE_DO_MOTIVO;
   protected readonly edicao = inject(AtoDaRetificacaoEmEdicao);
+  private readonly retificacao = inject(RetificacaoEmEdicao, { optional: true });
   private readonly api = inject(TiposAtoApi);
   protected readonly tipos = signal<readonly TipoAtoPublicadoDto[]>([]);
   protected readonly campos = [
@@ -98,7 +103,27 @@ export class MotivoEAtoDaRetificacaoComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.edicao.voltarADataDoAtoCompleta());
+    for (const campo of this.camposDoPeriodo)
+      this.edicao.formulario.controls[campo].valueChanges
+        .pipe(takeUntilDestroyed())
+        .subscribe((valor) => this.registrarPeriodo(campo, valor));
+    effect(() => {
+      this.mostrarPeriodo();
+      for (const campo of this.camposDoPeriodo)
+        this.registrarPeriodo(campo, this.edicao.formulario.controls[campo].value);
+    });
     this.catalogo.carregar();
+  }
+
+  private registrarPeriodo(
+    campo: (typeof this.camposDoPeriodo)[number],
+    valor: DataDigitada,
+  ): void {
+    const invalida = valor.incompleta || (!!valor.texto && !instanteEmUtc(valor.texto));
+    const id = identificadorDoCampo(campo);
+    if (this.mostrarPeriodo() && invalida)
+      this.retificacao?.entradasInvalidas.marcar(id, 'Informe a data e a hora.');
+    else this.retificacao?.entradasInvalidas.limpar(id);
   }
 
   protected nomeDoCampo(campo: Campo): string {
