@@ -25,6 +25,7 @@ export class ModalidadesDaConvocacaoComponent {
   readonly idBase = input.required<string>();
   readonly valor = input<readonly string[]>([]);
   readonly desabilitada = input(false);
+  readonly descricaoDasRecusas = input('');
   readonly valorChange = output<readonly string[]>();
   protected readonly modalidades = signal<readonly ModalidadeDto[]>([]);
   private readonly falha = signal<string | null>(null);

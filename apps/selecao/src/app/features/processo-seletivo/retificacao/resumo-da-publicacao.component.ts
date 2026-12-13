@@ -64,9 +64,14 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
             </ul>
           }
           @if (recusasDasBancasRetiradas().length) {
-            <p>Recusas de bancas retiradas do documento atual:</p>
+            <p>Recusas de bancas ou itens retirados do documento atual:</p>
             <ui-recusa-do-campo [recusas]="recusasDasBancasRetiradas()" />
             <a href="#retificacao-bancas-titulo">Conferir bancas e recurso</a>
+          }
+          @if (recusasDasEtapasRetiradas().length) {
+            <p>Recusas de etapas retiradas do documento atual:</p>
+            <ui-recusa-do-campo [recusas]="recusasDasEtapasRetiradas()" />
+            <a href="#retificacao-datas-titulo">Conferir datas e etapas</a>
           }
           @for (campo of camposDosCiclos(); track $index) {
             <button
@@ -96,6 +101,9 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 })
 export class ResumoDaPublicacaoComponent {
   readonly recusasDasBancasRetiradas = input<readonly RecusaOrdenada[]>([]);
+  readonly recusasDasEtapasRetiradas = input<
+    readonly import('@uniplus/shared-core/http').RecusaDoProblema[]
+  >([]);
   readonly faltas = input<readonly FaltaDoCampo[]>([]);
   readonly problema = input<ProblemDetails | null>(null);
   readonly titulo = input('Não foi possível publicar a retificação');

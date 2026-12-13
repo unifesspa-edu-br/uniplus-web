@@ -15,6 +15,8 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { CaraterDaEtapa } from '@uniplus/shared-data/selecao';
 import { AutoridadeERecursoComponent } from './autoridade-e-recurso.component';
 import { ItensDeConferenciaComponent } from './itens-de-conferencia.component';
+import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
+import { recusasDoTipoDaBanca } from './recusas-do-tipo-da-banca';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
@@ -69,6 +71,7 @@ type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
     ListaDeBancasComponent,
     ComposicaoDaBancaComponent,
     ItensDeConferenciaComponent,
+    RecusasDoCampoComponent,
     ConsequenciaDaAusenciaComponent,
     RegraDeDeliberacaoComponent,
     ParametrosDoRecursoComponent,
@@ -79,6 +82,7 @@ type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
 })
 export class ParteDeBancasDaRetificacaoComponent {
   readonly recusasPorBanca = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
+  readonly recusasPorItem = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
   readonly fase = input<Fase>();
   readonly etapa = input<DocumentoDaConfiguracaoEtapa>();
   readonly catalogo = input.required<readonly MotivoDeDecisaoDto[]>();
@@ -144,6 +148,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   );
   protected readonly parametros = parametros;
   protected readonly leitura = leitura;
+  protected readonly recusasDoTipo = recusasDoTipoDaBanca;
   protected readonly conferencia = computed(
     () => this.etapa()?.carater === CaraterDaEtapa.CONFERENCIA,
   );

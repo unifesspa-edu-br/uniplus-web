@@ -18,6 +18,10 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { OrigemDaConferenciaComponent } from './origem-da-conferencia.component';
 import { PreAnaliseDosFormulariosComponent } from './pre-analise-dos-formularios.component';
 import { VinculoDePreAnaliseComponent } from './vinculo-de-pre-analise.component';
+import {
+  recusaDaEtapaDeConferencia,
+  recusasDaEtapaDeConferencia,
+} from './recusas-da-etapa-de-conferencia';
 
 @Component({
   selector: 'sel-datas-da-retificacao',
@@ -64,8 +68,18 @@ export class DatasDaRetificacaoComponent {
   protected recusasEm(endereco: string, outrosCampos = false): readonly RecusaDoProblema[] {
     const alvo = segmentosDoPonteiro(endereco);
     if (!alvo.lido) return [];
-    return this.recusas().filter((recusa) =>
-      correspondeAoEndereco(recusa.campo, alvo.segmentos, outrosCampos),
+    return this.recusas().filter(
+      (recusa) =>
+        !recusaDaEtapaDeConferencia(recusa) &&
+        correspondeAoEndereco(recusa.campo, alvo.segmentos, outrosCampos),
+    );
+  }
+
+  protected recusasDaConferencia(parte: DatasDaParte): readonly RecusaDoProblema[] {
+    return recusasDaEtapaDeConferencia(
+      this.recusas(),
+      this.documentoEnviado() ?? this.edicao.documento(),
+      parte.chave,
     );
   }
 

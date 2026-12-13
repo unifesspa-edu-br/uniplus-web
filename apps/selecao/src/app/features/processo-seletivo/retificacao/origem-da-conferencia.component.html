@@ -21,6 +21,7 @@
     <select
       #fase
       [id]="identificador() + '-selecao'"
+      [attr.data-ordem-da-recusa]="recusasDaOrigem()[0]?.ordem ?? null"
       [value]="etapa()?.faseProdutoraChave ?? ''"
       [attr.aria-describedby]="identificador() + '-recusas'"
       (change)="gravar('fase', fase.value)"
@@ -35,6 +36,7 @@
     <select
       #produtora
       [id]="identificador() + '-selecao'"
+      [attr.data-ordem-da-recusa]="recusasDaOrigem()[0]?.ordem ?? null"
       [value]="etapa()?.etapaProdutoraChave ?? ''"
       [attr.aria-describedby]="identificador() + '-recusas'"
       (change)="gravar('etapa', produtora.value)"

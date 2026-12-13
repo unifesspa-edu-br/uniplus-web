@@ -4,6 +4,7 @@
     #selecao
     class="input"
     [id]="identificador()"
+    [attr.data-ordem-da-recusa]="recusasDoVinculo()[0]?.ordem ?? null"
     [disabled]="consulta()"
     [value]="atual()?.etapaDePreAnaliseChave ?? ''"
     [attr.aria-describedby]="identificador() + '-recusas'"

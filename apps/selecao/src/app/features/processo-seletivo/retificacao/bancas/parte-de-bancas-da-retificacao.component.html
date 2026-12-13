@@ -9,8 +9,17 @@
       <select
         class="select"
         [id]="id() + '-tipo-' + banca.identificadorLocal"
+        [attr.data-ordem-da-recusa]="
+          recusasDoTipo(recusasPorBanca().get(banca.identificadorLocal) ?? [])[0]?.ordem ?? null
+        "
         [value]="banca.tipoBancaId"
         [disabled]="somenteConsulta()"
+        [attr.aria-describedby]="id() + '-tipo-recusas-' + banca.identificadorLocal"
+        [attr.aria-invalid]="
+          recusasDoTipo(recusasPorBanca().get(banca.identificadorLocal) ?? []).length
+            ? 'true'
+            : null
+        "
         (change)="mudarTipo(banca, $event)"
       >
         @if (!tipoDisponivel(banca.tipoBancaId)) {
@@ -20,6 +29,10 @@
           <option [value]="tipo.id">{{ tipo.rotulo }}</option>
         }
       </select>
+      <sel-recusas-do-campo
+        [id]="id() + '-tipo-recusas-' + banca.identificadorLocal"
+        [recusas]="recusasDoTipo(recusasPorBanca().get(banca.identificadorLocal) ?? [])"
+      />
     </div>
     <sel-consequencia-da-ausencia
       [id]="id() + '-ausencia-' + banca.identificadorLocal"
@@ -44,6 +57,7 @@
           <sel-itens-de-conferencia
             [banca]="bancaDoDocumento"
             [documento]="documentoAtual"
+            [recusasPorItem]="recusasPorItem()"
             [reservas]="reservas()"
             [idBase]="id() + '-itens-' + banca.identificadorLocal"
             [desabilitada]="somenteConsulta()"

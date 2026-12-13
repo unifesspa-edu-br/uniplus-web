@@ -14,6 +14,11 @@
       </legend>
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
       @if (conferencia(parte)) {
+        <ui-recusa-do-campo
+          tabindex="-1"
+          [attr.data-ordem-da-recusa]="recusasDaConferencia(parte)[0]?.ordem ?? null"
+          [recusas]="recusasDaConferencia(parte)"
+        />
         <p>O prazo vem dos formulários cujos dados ela confere.</p>
         <sel-origem-da-conferencia
           [parte]="parte"

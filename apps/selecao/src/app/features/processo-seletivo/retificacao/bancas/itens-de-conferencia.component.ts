@@ -20,13 +20,15 @@ import {
 } from '../../wizard/documento/edicoes/conferencia.edicao';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
 import { ModalidadesDaConvocacaoComponent } from './modalidades-da-convocacao.component';
+import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
+import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Edicao = (banca: Banca) => Banca;
 
 @Component({
   selector: 'sel-itens-de-conferencia',
-  imports: [ModalidadesDaConvocacaoComponent],
+  imports: [ModalidadesDaConvocacaoComponent, RecusasDoCampoComponent],
   templateUrl: './itens-de-conferencia.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -36,6 +38,7 @@ export class ItensDeConferenciaComponent {
   readonly reservas = input<ReservasDeChaves | null>();
   readonly idBase = input.required<string>();
   readonly desabilitada = input(false);
+  readonly recusasPorItem = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
   readonly alterada = output<Edicao>();
   protected readonly novoTexto = signal('');
   protected readonly mensagem = signal('');
