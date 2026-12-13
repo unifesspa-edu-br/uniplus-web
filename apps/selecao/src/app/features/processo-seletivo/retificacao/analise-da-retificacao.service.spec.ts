@@ -16,22 +16,33 @@ describe('conferência da retificação', () => {
     const http = TestBed.inject(HttpTestingController);
     const pedido = { configuracao: documentoDaVersao('Fictício'), ciclosNovos: [] };
     const resposta = analise.conferir(PROCESSO_ID, pedido, '"v3"');
-    const requisicao = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes/analise`);
-    expect(requisicao.request.headers.get('If-Match')).toBe('"v3"');
-    expect(requisicao.request.headers.has('Idempotency-Key')).toBe(false);
-    requisicao.flush({
-      partesAlteradas: [{ codigo: 'datas', nome: 'Datas', ponteiro: '/datas' }],
-      errors: [],
-    });
+    responderAnaliseComCabecalhos(http);
     await resposta;
-    expect(analise.valida(PROCESSO_ID, pedido, '"v3"')).toBe(true);
-    expect(
-      analise.valida(PROCESSO_ID, { ...pedido, configuracao: documentoDaVersao('Outro') }, '"v3"'),
-    ).toBe(false);
-    expect(analise.valida(PROCESSO_ID, pedido, '"v4"')).toBe(false);
-    expect(
-      analise.valida(PROCESSO_ID, { ...pedido, ato: { tipoAtoCodigo: 'PORTARIA' } }, '"v3"'),
-    ).toBe(false);
+    verificarValidadeDaAnalise(analise, pedido);
     http.verify();
   });
 });
+
+function verificarValidadeDaAnalise(
+  analise: AnaliseDaRetificacao,
+  pedido: { configuracao: ReturnType<typeof documentoDaVersao>; ciclosNovos: never[] },
+): void {
+  expect(analise.valida(PROCESSO_ID, pedido, '"v3"')).toBe(true);
+  expect(
+    analise.valida(PROCESSO_ID, { ...pedido, configuracao: documentoDaVersao('Outro') }, '"v3"'),
+  ).toBe(false);
+  expect(analise.valida(PROCESSO_ID, pedido, '"v4"')).toBe(false);
+  expect(
+    analise.valida(PROCESSO_ID, { ...pedido, ato: { tipoAtoCodigo: 'PORTARIA' } }, '"v3"'),
+  ).toBe(false);
+}
+
+function responderAnaliseComCabecalhos(http: HttpTestingController): void {
+  const requisicao = http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes/analise`);
+  expect(requisicao.request.headers.get('If-Match')).toBe('"v3"');
+  expect(requisicao.request.headers.has('Idempotency-Key')).toBe(false);
+  requisicao.flush({
+    partesAlteradas: [{ codigo: 'datas', nome: 'Datas', ponteiro: '/datas' }],
+    errors: [],
+  });
+}

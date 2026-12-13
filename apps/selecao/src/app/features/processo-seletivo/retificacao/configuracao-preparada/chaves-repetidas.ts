@@ -1,4 +1,5 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { bancasDoDocumento } from '../bancas/bancas-do-documento';
 
 export interface ChaveRepetida {
   readonly parte: string;
@@ -26,13 +27,6 @@ function repetidasNasEtapas(documento: DocumentoDaConfiguracao): ChaveRepetida[]
       ...repetidas(etapa.escalaDeAtendimento ?? [], 'nível de atendimento'),
     ].map((repetida) => ({ ...repetida, posicaoDaEtapa })),
   );
-}
-
-function bancasDoDocumento(documento: DocumentoDaConfiguracao): ParteComChave[] {
-  return [
-    ...(documento.cronograma?.fases ?? []).flatMap((fase) => fase.bancasRequeridas ?? []),
-    ...(documento.etapas ?? []).flatMap((etapa) => etapa.bancas ?? []),
-  ];
 }
 
 function formulariosRepetidos(documento: DocumentoDaConfiguracao): ChaveRepetida[] {

@@ -1,5 +1,4 @@
 import { EntradasInvalidasDaRetificacao } from './entradas-invalidas-da-retificacao';
-import { fasesDaRetificacao } from './fases-da-retificacao';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -29,13 +28,14 @@ import {
   type AlteracoesDasExigencias,
 } from './exigencias/alteracoes-das-exigencias';
 import { documentoComAsExigencias } from './exigencias/documento-com-as-exigencias';
-import { acrescentarExigenciasAoContexto } from './exigencias/nome-da-exigencia';
+import { contextoDosNomes } from './contexto-dos-nomes-da-retificacao';
 import { documentoComCarga } from './configuracao-preparada/documento-com-carga';
 import { reaplicarEdicoesDeBancasERecursos } from './configuracao-preparada/reaplicacao-de-bancas-e-recursos';
 import { reaplicarEdicoesDaConferencia } from './configuracao-preparada/reaplicacao-da-conferencia';
 import { reaplicarInclusoes } from './configuracao-preparada/reaplicacao-das-inclusoes';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import { recuperarInclusao } from './configuracao-preparada/recuperacao-de-inclusao';
+import { identificadorSubstituido, reaplicarIdentificador } from './reaplicacao-do-identificador';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export interface DataQueMudouNaBase {
@@ -49,12 +49,11 @@ export interface DataQueMudouNaBase {
   readonly retirada: boolean;
   readonly incompleta?: boolean;
 }
-
 export interface ResultadoDaTrocaDeBase {
+  readonly identificadorDescartado?: string;
   readonly datas: readonly DataQueMudouNaBase[];
   readonly inclusoesEmConflito: readonly InclusaoEmConflito[];
 }
-
 /**
  * O documento que a pessoa edita numa retificação, em memória, e a versão de que ele parte. Nada
  * é gravado durante a edição: o estado vive só neste serviço, provido pela página, e some com ela.
@@ -133,23 +132,38 @@ export class RetificacaoEmEdicao {
     this.reservas.set(reservasDaBase(base));
     this.datas.redefinir(listarDatas(base.documento));
   }
-
   trocarBase(
     novaBase: VersaoBaseDaRetificacao,
     faseAberta?: (chave: string) => boolean,
   ): ResultadoDaTrocaDeBase {
-    const documento = this.documento();
+    const troca = this.prepararTroca(novaBase, faseAberta);
+    this.concluirTrocaDeBase(troca.edicoes.aplicar, troca.alteracoes);
+    return troca.resultado;
+  }
+  private prepararTroca(
+    novaBase: VersaoBaseDaRetificacao,
+    faseAberta?: (chave: string) => boolean,
+  ) {
     const alteracoes = this.alteracoes();
     const datas = this.compararDatasDaNovaBase(novaBase, alteracoes);
     const edicoes = this.prepararEdicoes(novaBase);
-    const inclusoesEmConflito = this.reaplicarInclusoes(novaBase, faseAberta).concat(
-      edicoes.conflitos,
-    );
-    if (inclusoesEmConflito.length) this.edicaoPendente.set(documento);
-    this.concluirTrocaDeBase(edicoes.aplicar, alteracoes);
-    return { datas, inclusoesEmConflito };
+    const inclusoesEmConflito = this.registrarInclusoes(novaBase, faseAberta, edicoes.conflitos);
+    return {
+      edicoes,
+      alteracoes,
+      resultado: { datas, inclusoesEmConflito, ...edicoes.identificador },
+    };
   }
-
+  private registrarInclusoes(
+    base: VersaoBaseDaRetificacao,
+    faseAberta: ((chave: string) => boolean) | undefined,
+    conflitos: readonly InclusaoEmConflito[],
+  ): InclusaoEmConflito[] {
+    const documento = this.documento();
+    const inclusoes = this.reaplicarInclusoes(base, faseAberta).concat(conflitos);
+    if (inclusoes.length) this.edicaoPendente.set(documento);
+    return inclusoes;
+  }
   private concluirTrocaDeBase(
     aplicar: (documento: DocumentoDaConfiguracao) => DocumentoDaConfiguracao,
     alteracoes: readonly DataAlterada[],
@@ -158,7 +172,6 @@ export class RetificacaoEmEdicao {
     this.reaplicarDatas(alteracoes);
     this.sincronizarTela();
   }
-
   private compararDatasDaNovaBase(
     base: VersaoBaseDaRetificacao,
     alteracoes: readonly DataAlterada[],
@@ -167,16 +180,16 @@ export class RetificacaoEmEdicao {
     const incompletas = documento ? this.datas.incompletas(listarDatas(documento)) : [];
     return compararDatas(this.base(), alteracoes, incompletas, listarDatas(base.documento));
   }
-
   private prepararEdicoes(novaBase: VersaoBaseDaRetificacao) {
     const base = this.base()?.documento;
     const editado = this.documentoInterno();
     const bancas = reaplicarEdicoesDeBancasERecursos(base, novaBase.documento, editado);
     const conferencia = reaplicarEdicoesDaConferencia(base, novaBase.documento, editado);
     return {
+      identificador: identificadorSubstituido(base, novaBase.documento, editado),
       conflitos: [...bancas.conflitos, ...conferencia.conflitos],
       aplicar: (documento: DocumentoDaConfiguracao) =>
-        conferencia.aplicar(bancas.aplicar(documento)),
+        reaplicarIdentificador(conferencia.aplicar(bancas.aplicar(documento)), base, editado),
     };
   }
 
@@ -380,19 +393,4 @@ function excluirDatasIncompletas(
         ),
       ),
   );
-}
-
-function contextoDosNomes(
-  base: DocumentoDaConfiguracao | undefined,
-  editado: DocumentoDaConfiguracao | null,
-  anteriores: readonly DocumentoDaConfiguracaoExigencia[],
-) {
-  return acrescentarExigenciasAoContexto(
-    { fases: fasesDaRetificacao(base, editado), exigencias: exigenciasDe(base) },
-    [...exigenciasDe(editado), ...anteriores],
-  );
-}
-
-function exigenciasDe(documento: DocumentoDaConfiguracao | null | undefined) {
-  return documento?.documentosExigidos?.exigencias ?? [];
 }

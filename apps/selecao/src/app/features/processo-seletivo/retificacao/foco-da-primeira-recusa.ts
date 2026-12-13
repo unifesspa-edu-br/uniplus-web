@@ -23,8 +23,9 @@ import { CODIGO_FORMULARIO_OBRIGATORIO } from './recusas-de-formulario-obrigator
 
 export function focarRecusaDeFormulario(
   problema: FalhaDaPublicacao | null,
-  chave: string | undefined,
+  recusas: readonly { chave: string; recusa: { ordem: number } }[],
 ): boolean {
+  const chave = recusas.find((item) => item.recusa.ordem === 0)?.chave;
   if (problema?.errors?.[0]?.code !== CODIGO_FORMULARIO_OBRIGATORIO || !chave) return false;
   const campo = document.getElementById(`retificacao-parte-${chave}`);
   campo?.focus();

@@ -23,6 +23,7 @@ import { LeiturasEmOrdem } from '../leitura';
 import type { MotivoFalhaDeLeitura } from '../wizard/processo-seletivo.models';
 import { RetificacaoEmEdicao, type ResultadoDaTrocaDeBase } from './retificacao-em-edicao';
 import { versaoBaseDaResposta, type VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
+import { faseEmConsulta } from './consulta-da-fase';
 
 /** Onde a leitura da versão vigente está, e o que a página deve fazer em cada caso. */
 export type EstadoDaLeituraDaVersaoVigente =
@@ -110,10 +111,10 @@ export class LeituraDaVersaoVigente {
   private desfechoDaReleitura(resultado: ResultadoDaBusca): ResultadoDaReleitura {
     if (resultado.resultado === 'falha') return resultado;
     if (resultado.resultado === 'naoSeRetifica') return { resultado: 'naoSeRetificaMais' };
-    const troca = this.edicao.trocarBase(resultado.base, (chave) =>
-      resultado.andamento.fases.some(
-        (fase) => fase.chave === chave && fase.andamento.codigo !== 'CONCLUIDA',
-      ),
+    const andamento = andamentoParaConsulta(resultado.andamento);
+    const troca = this.edicao.trocarBase(
+      resultado.base,
+      (chave) => !faseEmConsulta(andamento, chave),
     );
     this.guardarAndamento(resultado.andamento);
     this._estado.set({ estado: 'aberta', processo: resultado.processo });
@@ -161,6 +162,15 @@ export class LeituraDaVersaoVigente {
       mensagem: tituloDaFalhaParaExibir(problema),
     };
   }
+}
+
+function andamentoParaConsulta(andamento: AndamentoFasesDto) {
+  const fases = andamento.fases;
+  return {
+    andamentoConhecido: (chave: string) => fases.some((fase) => fase.chave === chave),
+    faseConcluida: (chave: string) =>
+      !fases.some((fase) => fase.chave === chave && fase.andamento.codigo !== 'CONCLUIDA'),
+  };
 }
 
 function conferir(

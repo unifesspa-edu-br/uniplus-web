@@ -126,7 +126,7 @@ describe('Reaplicacao de bancas e recursos', () => {
         nome: 'Banca sem nome informado',
         tipoBancaCodigo: 'EDITADA',
       },
-      { parte: 'recurso', chave: 'fase', nome: 'FASE' },
+      { parte: 'recurso', chave: 'fase', nome: 'Fase sem nome informado' },
     ]);
     expect(edicao.documento()?.cronograma).toEqual(nova.cronograma);
   });

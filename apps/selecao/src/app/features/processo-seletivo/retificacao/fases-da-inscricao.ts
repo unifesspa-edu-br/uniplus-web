@@ -18,7 +18,7 @@ export function nenhumaFaseColetaInscricao(
     indicadorDaFase(fase.tipoFaseCodigo, processo, catalogo),
   );
   return {
-    mostrar: !indicadores.includes(true),
+    mostrar: !indicadores.includes(true) && !indicadores.includes(undefined),
     obrigatorio: !indicadores.includes(true) && !indicadores.includes(undefined),
   };
 }

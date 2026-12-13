@@ -1,7 +1,9 @@
 import type { CaraterDaEtapa, DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-processo';
 import { comCampo } from '../../wizard/documento/edicoes/secao-do-documento';
-import { nomeDoFormulario, type InclusaoEmConflito } from './conflitos-com-edicao';
+import type { InclusaoEmConflito } from './conflitos-com-edicao';
+import { nomeDoFormulario } from '../nome-do-formulario';
+import { identidadeDaParte } from '../identidade-da-parte';
 
 type Documento = DocumentoDaConfiguracao;
 type Parte = 'fase' | 'etapa' | 'formulario';
@@ -22,8 +24,7 @@ function entradas(documento: Documento, parte: Parte): Entrada[] {
 
 function entradasDasFases(documento: Documento): Entrada[] {
   return (documento.cronograma?.fases ?? []).map((fase) => ({
-    chave: fase.chave,
-    nome: fase.tipoFaseNome || fase.chave,
+    ...identidadeDaParte('fase', fase),
     vinculos: { etapaDePreAnaliseChave: fase.etapaDePreAnaliseChave },
   }));
 }
@@ -38,8 +39,7 @@ function entradasDosFormularios(documento: Documento): Entrada[] {
 
 function entradasDasEtapas(documento: Documento): Entrada[] {
   return (documento.etapas ?? []).map((etapa) => ({
-    chave: etapa.chave,
-    nome: etapa.nome || etapa.chave,
+    ...identidadeDaParte('etapa', etapa),
     vinculos: {
       carater: etapa.carater,
       faseProdutoraChave: etapa.faseProdutoraChave,

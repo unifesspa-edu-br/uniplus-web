@@ -16,6 +16,10 @@ import {
 } from './datas-da-retificacao';
 
 const CAMPOS: Record<string, { nome: string; id: string }> = {
+  '/identificacao/identificadorLegivel': {
+    nome: 'Identificador do processo',
+    id: 'retificacao-identificador',
+  },
   [CAMPO_CICLOS_NOVOS]: { nome: 'Novos ciclos de recurso', id: 'retificacao-ciclos-novos' },
   documentosIncluidos: { nome: 'Documentos incluídos', id: 'alterar-documentos-exigidos' },
   motivo: { nome: 'Motivo da retificação', id: 'retificacao-motivo' },

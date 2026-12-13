@@ -4,6 +4,7 @@ import type {
   DocumentoDaConfiguracaoItemDeConferencia,
 } from '@uniplus/shared-data/selecao';
 import type { DiferencaDasBancas, Parte } from './diferencas-das-bancas';
+import { nomeDoFormulario } from '../nome-do-formulario';
 
 type Documento = DocumentoDaConfiguracao;
 type Item = DocumentoDaConfiguracaoItemDeConferencia;
@@ -100,7 +101,7 @@ function descricaoDoFormulario(base: Documento, atual: Documento, posicao: numbe
   const anterior = base.formularios?.find((item) => item.codigo === formulario?.codigo);
   const antes = nomeDaEtapa(base, anterior?.etapaProdutoraChave);
   const depois = nomeDaEtapa(atual, formulario?.etapaProdutoraChave);
-  return `${formulario?.titulo ?? 'Formulário sem título'} — etapa que produz os dados: de ${antes} para ${depois}`;
+  return `${nomeDoFormulario(formulario?.titulo)} — etapa que produz os dados: de ${antes} para ${depois}`;
 }
 function diferencaDoFormulario(
   parte: Parte,

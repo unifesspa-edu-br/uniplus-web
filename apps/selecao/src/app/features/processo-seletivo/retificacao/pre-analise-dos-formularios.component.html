@@ -20,7 +20,7 @@
             </button>
           }
           <label [for]="'formulario-pre-analise-' + posicao"
-            >{{ formulario.titulo ?? 'Formulário sem título' }} — Etapa que produz os dados</label
+            >{{ nomeDoFormulario(formulario.titulo) }} — Etapa que produz os dados</label
           >
           <select
             #etapa

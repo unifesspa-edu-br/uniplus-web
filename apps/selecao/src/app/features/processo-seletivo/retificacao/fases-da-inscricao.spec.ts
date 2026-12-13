@@ -14,9 +14,9 @@ describe('fases que coletam inscrição', () => {
     expect(nenhumaFaseColetaInscricao(documento, null, catalogo).mostrar).toBe(false);
   });
 
-  it('mostra o período quando o tipo é desconhecido ou não coleta', () => {
+  it('mostra o período apenas quando o tipo é conhecido e não coleta', () => {
     expect(nenhumaFaseColetaInscricao(documento, null, [])).toEqual({
-      mostrar: true,
+      mostrar: false,
       obrigatorio: false,
     });
     expect(

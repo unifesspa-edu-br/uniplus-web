@@ -85,7 +85,7 @@ it('apresenta a lista de recusas com código e sem endereço técnico', () => {
   conferirTexto(tela.nativeElement, ['Data inválida.', problema.errors[0].code]);
 });
 
-it('apresenta o resumo da publicação sem dados técnicos', () => {
+function configurarResumo(): void {
   TestBed.configureTestingModule({
     providers: [
       {
@@ -94,6 +94,10 @@ it('apresenta o resumo da publicação sem dados técnicos', () => {
       },
     ],
   });
+}
+
+it('apresenta o resumo da publicação sem dados técnicos', () => {
+  configurarResumo();
   const tela = TestBed.createComponent(ResumoDaPublicacaoComponent);
   tela.componentRef.setInput('problema', problema);
   tela.detectChanges();

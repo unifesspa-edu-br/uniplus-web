@@ -8,13 +8,25 @@ import {
 
 const banca = { chave: 'banca', tipoBancaCodigo: 'TIPO', futuro: 7 };
 
+function bancaComSessaoEDeclaracao() {
+  return {
+    ...banca,
+    formaDaSessao: { forma: 'PRESENCIAL' as const, local: 'Sala' },
+    declaracaoDeParticipacao: { liberacao: { data: '2027-01-12T13:30:00Z' } },
+  };
+}
+
+function sessaoPresencial() {
+  return definirFormaDaSessao(banca, {
+    forma: 'PRESENCIAL',
+    local: 'Sala',
+    enderecoInstitucional: 'antigo',
+  });
+}
+
 describe('sessao e declaracao', () => {
   it('preserva os campos e as ausencias na ida e volta', () => {
-    const atual = {
-      ...banca,
-      formaDaSessao: { forma: 'PRESENCIAL' as const, local: 'Sala' },
-      declaracaoDeParticipacao: { liberacao: { data: '2027-01-12T13:30:00Z' } },
-    };
+    const atual = bancaComSessaoEDeclaracao();
     expect(bancaParaDocumento(atual, bancaParaModelo(atual))).toEqual(atual);
     expect(bancaParaDocumento(banca, bancaParaModelo(banca))).toEqual(banca);
     const modelo = bancaParaModelo(banca);
@@ -27,11 +39,7 @@ describe('sessao e declaracao', () => {
     ).toEqual(atual);
   });
   it('troca a forma e retira o dado anterior', () => {
-    const presencial = definirFormaDaSessao(banca, {
-      forma: 'PRESENCIAL',
-      local: 'Sala',
-      enderecoInstitucional: 'antigo',
-    });
+    const presencial = sessaoPresencial();
     const remota = definirFormaDaSessao(presencial, {
       forma: 'VIDEOCONFERENCIA',
       local: 'Sala',

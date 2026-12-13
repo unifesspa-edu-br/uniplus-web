@@ -43,6 +43,7 @@ describe('Aviso da releitura', () => {
           provide: ReleituraDaRetificacao,
           useValue: {
             inclusoesEmConflito: signal([]),
+            identificadorDescartado: signal(null),
             datasQueMudaram: signal([
               {
                 parte: 'fase',
@@ -89,6 +90,7 @@ function prepararFalha(code: string): void {
 function releituraComFalha(code: string) {
   return {
     inclusoesEmConflito: signal([]),
+    identificadorDescartado: signal(null),
     datasQueMudaram: signal([]),
     anexosSubstituidos: signal(false),
     falha: signal({

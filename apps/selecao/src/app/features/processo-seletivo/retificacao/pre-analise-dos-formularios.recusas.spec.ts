@@ -38,14 +38,18 @@ function configurar(): void {
   });
 }
 
+function montarTela(): HTMLElement {
+  configurar();
+  const tela = TestBed.createComponent(PreAnaliseDosFormulariosComponent);
+  tela.componentRef.setInput('documentoEnviado', enviada);
+  tela.componentRef.setInput('recusas', recusas());
+  tela.detectChanges();
+  return tela.nativeElement as HTMLElement;
+}
+
 describe('Recusas da etapa produtora do formulário', () => {
   it('mantém três recusas no formulário enviado após reordenação', () => {
-    configurar();
-    const tela = TestBed.createComponent(PreAnaliseDosFormulariosComponent);
-    tela.componentRef.setInput('documentoEnviado', enviada);
-    tela.componentRef.setInput('recusas', recusas());
-    tela.detectChanges();
-    const elemento = tela.nativeElement as HTMLElement;
+    const elemento = montarTela();
     expect(elemento.querySelector('#formulario-pre-analise-recusa-1')?.textContent).toMatch(
       /Primeira[\s\S]*Segunda[\s\S]*Terceira/,
     );

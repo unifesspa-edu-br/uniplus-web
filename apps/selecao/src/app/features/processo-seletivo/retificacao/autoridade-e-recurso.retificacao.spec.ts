@@ -50,7 +50,7 @@ it('desfaz e reaplica no 412, registrando conflito na parte alterada', () => {
   });
   const nova = { ...original, documento: mudar('c')(original.documento) };
   expect(edicao.trocarBase(nova).inclusoesEmConflito).toEqual([
-    { parte: 'fase', chave: 'fase', nome: 'TIPO' },
+    { parte: 'fase', chave: 'fase', nome: 'Fase sem nome informado' },
   ]);
 });
 

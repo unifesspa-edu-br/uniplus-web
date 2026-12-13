@@ -1,0 +1,33 @@
+<div class="field">
+  @if (publicado(); as identificador) {
+    <p>
+      <strong>Identificador do processo:</strong>
+      <span
+        id="retificacao-identificador"
+        tabindex="-1"
+        [attr.data-ordem-da-recusa]="recusasDoCampo()[0]?.ordem ?? null"
+        >{{ identificador }}</span
+      >
+    </p>
+  } @else {
+    <label class="label" for="retificacao-identificador">Identificador do processo</label>
+    <input
+      id="retificacao-identificador"
+      class="input"
+      autocomplete="off"
+      spellcheck="false"
+      [formControl]="controle"
+      [attr.aria-invalid]="erro() || recusasDoCampo().length ? 'true' : null"
+      [attr.aria-describedby]="
+        'retificacao-identificador-ajuda retificacao-identificador-erro retificacao-identificador-recusas'
+      "
+      [attr.data-ordem-da-recusa]="recusasDoCampo()[0]?.ordem ?? null"
+    />
+    <p class="field__hint" id="retificacao-identificador-ajuda">
+      Use de 3 a 64 caracteres: comece com letra minúscula, use letras minúsculas sem acento,
+      dígitos e hífens, e termine com letra ou dígito. Exemplo: medicina-2027.
+    </p>
+    <p id="retificacao-identificador-erro">{{ erro() }}</p>
+  }
+  <ui-recusa-do-campo id="retificacao-identificador-recusas" [recusas]="recusasDoCampo()" />
+</div>

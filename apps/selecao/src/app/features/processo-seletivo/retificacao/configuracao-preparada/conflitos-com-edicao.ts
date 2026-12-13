@@ -1,5 +1,8 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { Inclusoes } from './partes-incorporadas';
+import { bancasDoDocumento } from '../bancas/bancas-do-documento';
+import { identidadeDaParte } from '../identidade-da-parte';
+import { nomeDoFormulario } from '../nome-do-formulario';
 
 type Documento = DocumentoDaConfiguracao;
 export interface InclusaoEmConflito {
@@ -17,19 +20,13 @@ function locais(inclusoes: Inclusoes): InclusaoEmConflito[] {
   return [
     ...inclusoes.fases.map((item) => ({
       parte: 'fase' as const,
-      chave: item.chave,
-      nome: item.tipoFaseNome || 'Fase sem nome',
+      ...identidadeDaParte('fase', item),
     })),
     ...inclusoes.etapas.map((item) => ({
       parte: 'etapa' as const,
-      chave: item.chave,
-      nome: item.nome || item.tipoEtapaNome || 'Etapa sem nome',
+      ...identidadeDaParte('etapa', item),
     })),
   ];
-}
-
-export function nomeDoFormulario(titulo: string | undefined): string {
-  return titulo?.trim() || 'Formulário sem título';
 }
 
 function documentos(inclusoes: Inclusoes): InclusaoEmConflito[] {
@@ -53,12 +50,7 @@ function chaves(documento: Documento): Set<string>[] {
     new Set((documento.etapas ?? []).map((item) => item.chave)),
     new Set((documento.formularios ?? []).map((item) => item.codigo)),
     new Set((documento.documentosExigidos?.exigencias ?? []).map((item) => item.chave)),
-    new Set(
-      [
-        ...(documento.cronograma?.fases ?? []).flatMap((item) => item.bancasRequeridas ?? []),
-        ...(documento.etapas ?? []).flatMap((item) => item.bancas ?? []),
-      ].map((item) => item.chave),
-    ),
+    new Set(bancasDoDocumento(documento).map((item) => item.chave)),
   ];
 }
 
