@@ -97,6 +97,7 @@
           class="select"
           [id]="identificador('ato.tipoAtoCodigo')"
           [formControl]="edicao.formulario.controls.ato.controls.tipoAtoCodigo"
+          [attr.data-ordem-da-recusa]="recusasDoAto()[0]?.ordem ?? null"
           [attr.aria-invalid]="temErro('tipoAtoCodigo') ? 'true' : null"
           [attr.aria-describedby]="descricaoDoCampo('tipoAtoCodigo')"
         >

@@ -91,7 +91,7 @@ export class PublicacaoDaRetificacao {
     return temProblema(estado)
       ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema))
           .deCampo.filter((recusa) => recusa.codigo !== CODIGO_FORMULARIO_OBRIGATORIO)
-          .map((recusa) => detalheDaBancaNova(recusa, estado.problema))
+          .map((recusa) => detalheDaRecusa(recusa, estado.problema))
       : [];
   });
   readonly alteracoes = this.edicao.alteracoes;
@@ -213,15 +213,19 @@ export class PublicacaoDaRetificacao {
   }
 }
 
-function detalheDaBancaNova(
+const CODIGOS_COM_DETALHE = [
+  'uniplus.selecao.retificacao.banca_nova_em_fase_concluida',
+  'Retificacao.BancaNovaEmFaseConcluida',
+  'uniplus.selecao.retificacao.ciclo_novo_nao_declarado',
+  'uniplus.selecao.retificacao.ciclo_novo_de_item_sem_preliminar_aberto',
+  'uniplus.selecao.retificacao.fase_nova_ja_iniciada',
+  'uniplus.publicacoes.ato_normativo.ato_ja_retificado',
+];
+function detalheDaRecusa(
   recusa: import('@uniplus/shared-core/http').RecusaDoProblema,
   problema: ProblemDetails,
 ) {
-  const codigos = [
-    'uniplus.selecao.retificacao.banca_nova_em_fase_concluida',
-    'Retificacao.BancaNovaEmFaseConcluida',
-  ];
-  if (!codigos.includes(recusa.codigo) || !problema.detail) return recusa;
+  if (!CODIGOS_COM_DETALHE.includes(recusa.codigo) || !problema.detail) return recusa;
   const textos = [recusa.mensagem, problema.title, problema.detail].filter(Boolean);
   return { ...recusa, mensagem: [...new Set(textos)].join(' — ') };
 }
