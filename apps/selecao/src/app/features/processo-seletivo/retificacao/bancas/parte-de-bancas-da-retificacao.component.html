@@ -27,9 +27,25 @@
       [desabilitada]="somenteConsulta()"
       (valorChange)="alterar(banca, { ...banca, consequenciaDaAusencia: $event })"
     />
+    @for (
+      bancaDoDocumento of fase()?.bancasRequeridas ?? etapa()?.bancas ?? [];
+      track bancaDoDocumento.chave
+    ) {
+      @if (bancaDoDocumento.chave === banca.identificadorLocal) {
+        <sel-composicao-da-banca
+          [banca]="bancaDoDocumento"
+          [idIntegrantes]="id() + '-regra-' + banca.identificadorLocal + '-integrantes'"
+          [idBase]="id() + '-composicao-' + banca.identificadorLocal"
+          [desabilitada]="somenteConsulta()"
+          [recusas]="recusasPorBanca().get(banca.identificadorLocal) ?? []"
+          (alterada)="editarComposicao(banca.identificadorLocal, $event)"
+        />
+      }
+    }
     <sel-regra-de-deliberacao
       [idBase]="id() + '-regra-' + banca.identificadorLocal"
       [regra]="banca.regraDeDeliberacao"
+      [ocultarIntegrantes]="true"
       [desabilitada]="somenteConsulta()"
       (regraChange)="alterar(banca, { ...banca, regraDeDeliberacao: $event })"
     />

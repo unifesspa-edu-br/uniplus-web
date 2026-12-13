@@ -12,6 +12,7 @@ import type {
   MotivoDeDecisaoDto,
 } from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
 import { ListaDeBancasComponent } from '../../wizard/shared/bancas/lista-de-bancas.component';
@@ -62,6 +63,7 @@ type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
   selector: 'sel-parte-de-bancas-da-retificacao',
   imports: [
     ListaDeBancasComponent,
+    ComposicaoDaBancaComponent,
     ConsequenciaDaAusenciaComponent,
     RegraDeDeliberacaoComponent,
     ParametrosDoRecursoComponent,
@@ -199,6 +201,11 @@ export class ParteDeBancasDaRetificacaoComponent {
     return valor.consequenciaDaAusencia
       ? { ...restante, consequenciaDaAusenciaRotulo: valor.consequenciaDaAusencia.rotulo }
       : restante;
+  }
+
+  protected editarComposicao(chave: string, edicao: Parameters<typeof alterarBanca>[3]): void {
+    if (this.somenteConsulta()) return;
+    this.edicao.aplicar((documento) => alterarBanca(documento, this.lugar(), chave, edicao));
   }
 
   protected mudarTipo(banca: BancaDeclarada, evento: Event): void {

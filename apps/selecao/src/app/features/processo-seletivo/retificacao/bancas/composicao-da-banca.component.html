@@ -1,0 +1,175 @@
+<fieldset
+  [disabled]="desabilitada()"
+  [attr.aria-describedby]="idBase() + '-ajuda ' + idBase() + '-recusas-composicao'"
+>
+  <legend class="label">Composição dos titulares</legend>
+  <p [id]="idBase() + '-ajuda'">A faixa é permitida em ato individual sem votação.</p>
+  @if (banca().regraDeDeliberacao?.minimoDeIntegrantesExigido != null) {
+    <p>
+      Mínimo de integrantes exigido pelo sistema:
+      {{ banca().regraDeDeliberacao?.minimoDeIntegrantesExigido }}
+    </p>
+  }
+  <div>
+    <input
+      type="radio"
+      [id]="idBase() + '-escolha-exato'"
+      [name]="idBase() + '-composicao'"
+      [checked]="
+        banca().regraDeDeliberacao?.integrantes != null &&
+        !banca().regraDeDeliberacao?.faixaDeIntegrantes
+      "
+      (change)="escolherExato()"
+    />
+    <label [for]="idBase() + '-escolha-exato'">Número exato de titulares</label>
+  </div>
+  @if (!banca().regraDeDeliberacao?.faixaDeIntegrantes) {
+    <div class="form-field">
+      <label class="label" [for]="idIntegrantes() ?? idBase() + '-exato'"
+        >Número de titulares</label
+      >
+      <input
+        #exato
+        class="input"
+        type="text"
+        inputmode="numeric"
+        [id]="idIntegrantes() ?? idBase() + '-exato'"
+        [value]="banca().regraDeDeliberacao?.integrantes ?? ''"
+        [attr.aria-describedby]="idBase() + '-recusas-composicao'"
+        (input)="this.exato(exato.value)"
+      />
+    </div>
+  }
+  <div>
+    <input
+      type="radio"
+      [id]="idBase() + '-escolha-faixa'"
+      [name]="idBase() + '-composicao'"
+      [checked]="!!banca().regraDeDeliberacao?.faixaDeIntegrantes"
+      (change)="escolherFaixa()"
+    />
+    <label [for]="idBase() + '-escolha-faixa'">Faixa de integrantes</label>
+  </div>
+  @if (banca().regraDeDeliberacao?.faixaDeIntegrantes; as intervalo) {
+    <div class="form-field">
+      <label class="label" [for]="idBase() + '-minimo'">Mínimo de integrantes</label>
+      <input
+        #minimo
+        class="input"
+        type="text"
+        inputmode="numeric"
+        [id]="idBase() + '-minimo'"
+        [value]="intervalo.minimo"
+        [attr.aria-describedby]="idBase() + '-recusas-composicao'"
+        (input)="faixa('minimo', minimo.value)"
+      />
+    </div>
+    <div class="form-field">
+      <label class="label" [for]="idBase() + '-maximo'">Máximo de integrantes</label>
+      <input
+        #maximo
+        class="input"
+        type="text"
+        inputmode="numeric"
+        [id]="idBase() + '-maximo'"
+        [value]="intervalo.maximo"
+        [attr.aria-describedby]="idBase() + '-recusas-composicao'"
+        (input)="faixa('maximo', maximo.value)"
+      />
+    </div>
+  }
+  <sel-recusas-do-campo
+    data-recusa-composicao="composicao"
+    [id]="idBase() + '-recusas-composicao'"
+    tabindex="-1"
+    [recusas]="recusasDoCampo('composicao')"
+  />
+</fieldset>
+<div class="form-field">
+  <input
+    #vicePresidente
+    type="checkbox"
+    [id]="idBase() + '-vice'"
+    [checked]="banca().regraDeDeliberacao?.temVicePresidente === true"
+    [disabled]="desabilitada()"
+    (change)="vice(vicePresidente.checked)"
+  />
+  <label [for]="idBase() + '-vice'">Permite designar vice-presidente</label>
+</div>
+<div class="form-field">
+  <label class="label" [for]="idBase() + '-limite'">Limite de cadastros por avaliador</label>
+  <input
+    #limiteDeCadastros
+    class="input"
+    type="text"
+    inputmode="numeric"
+    [id]="idBase() + '-limite'"
+    [value]="banca().limiteDeCadastrosPorAvaliador ?? ''"
+    [disabled]="desabilitada()"
+    [attr.aria-invalid]="erroLimite() || recusasDoCampo('limite').length ? 'true' : null"
+    [attr.aria-describedby]="idBase() + '-erro-limite ' + idBase() + '-recusas-limite'"
+    (input)="limite(limiteDeCadastros.value)"
+  />
+  <p class="field__erro" [id]="idBase() + '-erro-limite'">{{ erroLimite() }}</p>
+  <sel-recusas-do-campo
+    data-recusa-composicao="limite"
+    [id]="idBase() + '-recusas-limite'"
+    tabindex="-1"
+    [recusas]="recusasDoCampo('limite')"
+  />
+</div>
+<div class="form-field">
+  <label class="label" [for]="idBase() + '-atribuicao'">Forma de atribuição aos avaliadores</label>
+  <p [id]="idBase() + '-ajuda-atribuicao'">
+    A presidência ou vice-presidência pode atribuir em qualquer forma.
+  </p>
+  <select
+    #forma
+    class="select"
+    [id]="idBase() + '-atribuicao'"
+    [value]="banca().formaDeAtribuicaoAosAvaliadores ?? ''"
+    [disabled]="desabilitada()"
+    [attr.aria-describedby]="idBase() + '-ajuda-atribuicao'"
+    (change)="atribuicao(forma.value)"
+  >
+    <option value="">Não definida</option>
+    <option value="AUTOMATICA">Automática</option>
+    <option value="MANUAL">Manual</option>
+    <option value="ESCOLHA_DO_AVALIADOR">Escolha do avaliador</option>
+  </select>
+</div>
+<fieldset [disabled]="desabilitada()">
+  <legend class="label">Modalidades da convocação</legend>
+  <p>
+    Nenhuma modalidade escolhida significa todas as modalidades. A ordem de escolha será mantida.
+  </p>
+  @if (falha()) {
+    <p role="alert">Não foi possível carregar as modalidades.</p>
+    <button type="button" class="btn btn--secondary" (click)="carregar()">Tentar novamente</button>
+  }
+  @for (codigo of banca().modalidadesDaConvocacao ?? []; track codigo) {
+    <div>
+      <input
+        #escolhida
+        type="checkbox"
+        [id]="idBase() + '-modalidade-escolhida-' + codigo"
+        checked
+        (change)="modalidade(codigo, escolhida.checked)"
+      /><label [for]="idBase() + '-modalidade-escolhida-' + codigo">{{ codigo }}</label>
+    </div>
+  }
+  @for (opcao of modalidades(); track opcao.codigo) {
+    @if (!(banca().modalidadesDaConvocacao ?? []).includes(opcao.codigo)) {
+      <div>
+        <input
+          #opcaoMarcada
+          type="checkbox"
+          [id]="idBase() + '-modalidade-' + opcao.codigo"
+          (change)="modalidade(opcao.codigo, opcaoMarcada.checked)"
+        /><label [for]="idBase() + '-modalidade-' + opcao.codigo"
+          >{{ opcao.codigo }} — {{ opcao.nome }}</label
+        >
+      </div>
+    }
+  }
+</fieldset>

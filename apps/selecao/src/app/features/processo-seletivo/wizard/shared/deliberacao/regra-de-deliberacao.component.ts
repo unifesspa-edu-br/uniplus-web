@@ -45,6 +45,7 @@ export class RegraDeDeliberacaoComponent implements OnInit {
   /** Prefixo dos `id` dos controles: único na tela, para ligar rótulo, ajuda e erro. */
   readonly idBase = input.required<string>();
   readonly desabilitada = input(false);
+  readonly ocultarIntegrantes = input(false);
   /** A conferência feita na tela, por campo; `regra` é a regra inteira. */
   readonly erros = input<Partial<Record<CampoDaBanca, string>>>({});
   /** As recusas do servidor, por campo; `regra` é a regra inteira. */
