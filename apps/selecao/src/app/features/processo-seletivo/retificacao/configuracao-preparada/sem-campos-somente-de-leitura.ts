@@ -1,10 +1,8 @@
 import {
-  carregarEsquemasDoDocumento,
+  esquemasDoDocumentoJaCarregados as esquemas,
   type DocumentoDaConfiguracao,
   type EsquemaDoDocumento,
 } from '@uniplus/shared-data/selecao';
-
-const esquemas = await carregarEsquemasDoDocumento();
 
 function aplicarEsquema(valor: unknown, esquema: EsquemaDoDocumento | undefined): unknown {
   if (!esquema || valor === null || typeof valor !== 'object') return valor;

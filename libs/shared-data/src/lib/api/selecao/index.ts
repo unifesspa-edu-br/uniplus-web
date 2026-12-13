@@ -367,6 +367,7 @@ export {
 } from './rascunhos-de-processos-seletivos.api';
 export {
   carregarEsquemasDoDocumento,
+  esquemasDoDocumentoJaCarregados,
   type EsquemaDoDocumento,
   type EsquemasDoDocumento,
 } from './esquemas-do-documento';

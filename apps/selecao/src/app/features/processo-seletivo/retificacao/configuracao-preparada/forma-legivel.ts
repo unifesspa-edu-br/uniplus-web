@@ -1,6 +1,7 @@
-import { carregarEsquemasDoDocumento, type EsquemaDoDocumento } from '@uniplus/shared-data/selecao';
-
-const formas = await carregarEsquemasDoDocumento();
+import {
+  esquemasDoDocumentoJaCarregados as formas,
+  type EsquemaDoDocumento,
+} from '@uniplus/shared-data/selecao';
 
 function tipoCompativel(valor: unknown, tipo: EsquemaDoDocumento['type']): boolean {
   if (!tipo) return true;
