@@ -76,6 +76,14 @@ export type DocumentoDaConfiguracaoBanca = Omit<
   readonly itensDeConferencia?: readonly DocumentoDaConfiguracaoItemDeConferencia[];
   readonly limiteDeCadastrosPorAvaliador?: number;
   readonly formaDeAtribuicaoAosAvaliadores?: FormaDeAtribuicaoAosAvaliadores;
+  readonly formaDaSessao?: {
+    readonly forma: 'PRESENCIAL' | 'VIDEOCONFERENCIA';
+    readonly local?: string;
+    readonly enderecoInstitucional?: string;
+  };
+  readonly declaracaoDeParticipacao?: {
+    readonly liberacao: { readonly data: string };
+  };
 };
 export type DocumentoDaConfiguracaoCronogramaFase = Omit<
   Esquemas['DocumentoDaConfiguracaoCronogramaFase'],

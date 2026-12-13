@@ -83,6 +83,8 @@ function camposNovosParaModelo(banca: Banca) {
     modalidadesDaConvocacao: banca.modalidadesDaConvocacao,
     limiteDeCadastrosPorAvaliador: banca.limiteDeCadastrosPorAvaliador,
     formaDeAtribuicaoAosAvaliadores: banca.formaDeAtribuicaoAosAvaliadores,
+    formaDaSessao: banca.formaDaSessao,
+    declaracaoDeParticipacao: banca.declaracaoDeParticipacao,
   };
 }
 
@@ -220,6 +222,8 @@ function comCamposNovos(banca: Banca, valor: BancaDeclarada): Banca {
     'modalidadesDaConvocacao',
     'limiteDeCadastrosPorAvaliador',
     'formaDeAtribuicaoAosAvaliadores',
+    'formaDaSessao',
+    'declaracaoDeParticipacao',
   ] as const) {
     if (valor[campo] !== banca[campo]) resultado = comCampo(resultado, campo, valor[campo]);
   }
