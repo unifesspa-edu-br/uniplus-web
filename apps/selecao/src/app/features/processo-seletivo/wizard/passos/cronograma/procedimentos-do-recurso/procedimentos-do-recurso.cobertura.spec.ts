@@ -59,7 +59,7 @@ describe.each(['edicao', 'consulta', 'bloqueado'] as const)('cobertura na tela e
         expect(elementoDaTela.querySelectorAll('sel-procedimento-do-tipo')).toHaveLength(2);
         expect(avisos).toEqual(faltantes.map((tipo) => `proc-${tipo}-falta`));
         for (const regra of regras) expect(elementoDaTela.textContent).toContain(regra);
-        expect(elementoDaTela.textContent?.includes(RECUSA.codigo)).toBe(comRecusa);
+        expect(elementoDaTela.textContent?.includes(RECUSA.mensagem)).toBe(comRecusa);
         if (modo === 'consulta') {
           expect(elementoDaTela.querySelector('input, select, button')).toBeNull();
           expect(elementoDaTela.textContent).not.toContain('Procedimento não declarado');

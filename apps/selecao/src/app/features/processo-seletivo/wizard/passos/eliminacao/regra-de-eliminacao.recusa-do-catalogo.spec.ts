@@ -83,7 +83,7 @@ describe('recusa do catálogo junto do seletor da regra de eliminação', () => 
     await recusarARegra(1);
 
     expect(texto('elim-regra-erro-1')).toContain('Mensagem inventada da regra.');
-    expect(texto('elim-regra-erro-1')).toContain(CODIGO);
+    expect(texto('elim-regra-erro-1')).not.toContain(CODIGO);
     expect(texto('elim-regra-erro-0')).toBe('');
     expect(texto('elim-regra-erro-2')).toBe('');
     expect(atributo('elim-regra-1', 'aria-invalid')).toBe('true');

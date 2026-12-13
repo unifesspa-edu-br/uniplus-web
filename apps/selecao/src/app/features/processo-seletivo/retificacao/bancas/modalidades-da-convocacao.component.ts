@@ -75,9 +75,7 @@ export class ModalidadesDaConvocacaoComponent {
 
   private receberModalidades(modalidades: readonly ModalidadeDto[]): void {
     this.modalidades.set(modalidades);
-    this.rotulos.adicionar(
-      modalidades.map((item) => ({ codigo: item.codigo, rotulo: `${item.codigo} — ${item.nome}` })),
-    );
+    this.rotulos.adicionar(modalidades.map((item) => ({ codigo: item.codigo, rotulo: item.nome })));
   }
 
   private registrarFalha(): void {

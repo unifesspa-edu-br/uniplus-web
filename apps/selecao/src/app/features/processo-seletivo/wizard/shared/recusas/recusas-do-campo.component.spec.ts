@@ -30,7 +30,7 @@ describe('RecusasDoCampoComponent', () => {
     const tela = montar([recusa({})]);
 
     expect(tela.textContent).toContain('Mensagem da API.');
-    expect(tela.textContent).toContain('uniplus.selecao.codigo_a');
+    expect(tela.textContent).not.toContain('uniplus.selecao.codigo_a');
     expect(tela.textContent).not.toContain('Você alterou esta parte');
   });
 

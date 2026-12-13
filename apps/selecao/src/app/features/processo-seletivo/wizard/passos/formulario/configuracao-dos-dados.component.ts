@@ -9,8 +9,8 @@ type OpcoesDoDadoDto = ProcessoSeletivoDto['opcoesDosDados'][number];
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (dado of dados(); track dado.dadoCodigo) {
-      <section [attr.aria-label]="'Opções de ' + dado.dadoCodigo">
-        <h4>Opções de {{ dado.dadoCodigo }}</h4>
+      <section [attr.aria-label]="nomeDoDado(dado.dadoCodigo)">
+        <h4>{{ nomeDoDado(dado.dadoCodigo) }}</h4>
         <ul class="u-list">
           @for (opcao of dado.opcoes; track opcao.codigo) {
             <li>{{ opcao.rotulo }}</li>
@@ -30,6 +30,10 @@ type OpcoesDoDadoDto = ProcessoSeletivoDto['opcoesDosDados'][number];
   `,
 })
 export class ConfiguracaoDosDadosComponent {
+  protected nomeDoDado(codigo: string): string {
+    return codigo === 'EDICOES_DO_ENEM' ? 'Opções de edições do Enem' : 'Opções do dado';
+  }
+
   readonly dados = input<readonly OpcoesDoDadoDto[]>([]);
   readonly irParaFormula = output<void>();
 }

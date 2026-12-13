@@ -47,7 +47,7 @@ describe('ProcedimentosDoRecursoComponent: a recusa que vem do servidor', () => 
     const recusa = elementoDaTela.querySelector('ui-recusa-do-campo') as HTMLElement;
     expect(recusa.textContent).toContain(textoDaRecusaDoProcedimento(CODIGO));
     expect(recusa.textContent).not.toContain('texto livre');
-    expect(recusa.querySelector('code')?.textContent).toBe(CODIGO);
+    expect(recusa.textContent).not.toContain(CODIGO);
     expect(recusa.querySelector('a')?.getAttribute('href')).toBe(
       `https://developers.example.test/erros/${CODIGO}`,
     );

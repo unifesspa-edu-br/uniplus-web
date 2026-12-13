@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { partesDoCodigo } from './partes-do-codigo';
 
 export interface RecusaDoCampo {
   readonly codigo: string;
@@ -9,7 +8,7 @@ export interface RecusaDoCampo {
 }
 
 /**
- * Mostra as recusas que a API fez a um campo: a mensagem, o código e, quando existe, o
+ * Mostra as recusas que a API fez a um campo: a mensagem e, quando existe, o
  * link da página que explica a recusa.
  *
  * Quem usa dá um `id` ao elemento do componente e o liga ao campo por `aria-describedby`.
@@ -22,19 +21,10 @@ export interface RecusaDoCampo {
   template: `
     @for (recusa of recusas(); track $index) {
       <p class="field__error">
-        <span>{{ recusa.mensagem }}</span>
-        @if (recusa.codigo) {
-          <span
-            >Código:
-            <code>
-              @for (parte of partesDoCodigo(recusa.codigo); track $index) {
-                <span [textContent]="parte"></span>
-                @if (!$last) {
-                  <wbr />
-                }
-              }</code
-          ></span>
-        }
+        <span>{{
+          recusa.mensagem ||
+            'Não foi possível aceitar esta alteração. Confira os dados e tente de novo.'
+        }}</span>
         @if (recusa.pagina !== null) {
           <a [href]="recusa.pagina" target="_blank" rel="noopener noreferrer">
             Entenda a recusa
@@ -55,5 +45,4 @@ export interface RecusaDoCampo {
 })
 export class RecusaDoCampoComponent {
   readonly recusas = input<readonly RecusaDoCampo[]>([]);
-  protected readonly partesDoCodigo = partesDoCodigo;
 }

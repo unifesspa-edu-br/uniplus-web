@@ -268,7 +268,7 @@ describe('RegraDeDeliberacaoComponent', () => {
       expect(controle('quorum-recusas')?.textContent).toContain(
         'entre 1 e o número de integrantes',
       );
-      expect(controle('quorum-recusas')?.textContent).toContain(doQuorum.codigo);
+      expect(controle('quorum-recusas')?.textContent).not.toContain(doQuorum.codigo);
       expect(controle('quorum')?.getAttribute('aria-invalid')).toBe('true');
       expect(controle('quorum')?.getAttribute('aria-describedby')).toBe(`${ID}-quorum-recusas`);
       expect(controle('criterio')?.getAttribute('aria-invalid')).toBeNull();

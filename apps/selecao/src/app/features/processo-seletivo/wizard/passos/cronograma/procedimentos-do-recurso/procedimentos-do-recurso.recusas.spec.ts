@@ -25,6 +25,7 @@ const CONFLITANTE = {
 const SEM_PAGINA = {
   ...CONFLITANTE,
   codigo: 'uniplus.selecao.recurso_da_etapa.procedimento_de_recurso_duplicado',
+  mensagem: 'O procedimento de recurso foi repetido.',
   pagina: null,
 };
 
@@ -58,7 +59,7 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
       });
       expect(elementoDaTela.textContent).toContain('REGRA-ANTIGA');
       if (mista) expect(elementoDaTela.textContent).toContain('PROCEDIMENTO-RECURSO-COLEGIADO');
-      expect(elementoDaTela.textContent).toContain(CONFLITANTE.codigo);
+      expect(elementoDaTela.textContent).toContain(CONFLITANTE.mensagem);
     },
   );
   it('mantém recusas visíveis na consulta do documento sem oferecer edição', async () => {
@@ -68,7 +69,7 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
       recusas: [{ tipoDeDecisao: HOMOLOGACAO, alvo: null, recusa: CONFLITANTE }],
     });
     expect(elementoDaTela.querySelector('ui-recusa-do-campo')?.textContent).toContain(
-      CONFLITANTE.codigo,
+      CONFLITANTE.mensagem,
     );
     expect(elementoDaTela.querySelector('input, select, button')).toBeNull();
     expect(elementoDaTela.textContent).toContain('PROCEDIMENTO-RECURSO-COLEGIADO');
@@ -80,7 +81,7 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
       recusas: [{ tipoDeDecisao: null, alvo: null, semLinha: true, recusa: CONFLITANTE }],
     });
     expect(elementoDaTela.querySelector('ui-recusa-do-campo')?.textContent).toContain(
-      CONFLITANTE.codigo,
+      CONFLITANTE.mensagem,
     );
   });
 
@@ -114,11 +115,11 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
     });
     expect(seletorDa(elementoDaTela, HOMOLOGACAO, 0).getAttribute('aria-invalid')).toBeNull();
     expect(seletorDa(elementoDaTela, HOMOLOGACAO, 1).getAttribute('aria-invalid')).toBe('true');
-    const codigos = Array.from(
-      elementoDaTela.querySelectorAll('ui-recusa-do-campo code'),
-      (codigo) => codigo.textContent,
+    const mensagens = Array.from(
+      elementoDaTela.querySelectorAll('ui-recusa-do-campo p.field__error > span:first-child'),
+      (recusa) => recusa.textContent?.trim(),
     );
-    expect(codigos).toEqual([CONFLITANTE.codigo, SEM_PAGINA.codigo]);
+    expect(mensagens).toEqual([CONFLITANTE.mensagem, SEM_PAGINA.mensagem]);
   });
 
   it('mostra a recusa junto ao seletor, com o código e o link da página do erro', async () => {
@@ -127,7 +128,7 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
     const recusa = elementoDaTela.querySelector('ui-recusa-do-campo') as HTMLElement;
 
     expect(recusa.textContent).toContain(CONFLITANTE.mensagem);
-    expect(recusa.querySelector('code')?.textContent).toBe(CONFLITANTE.codigo);
+    expect(recusa.textContent).not.toContain(CONFLITANTE.codigo);
     expect(recusa.querySelector('a')?.getAttribute('href')).toBe(CONFLITANTE.pagina);
   });
 
@@ -148,8 +149,8 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
     });
 
     expect(elementoDaTela.querySelector('ui-recusa-do-campo a')).toBeNull();
-    expect(elementoDaTela.querySelector('ui-recusa-do-campo code')?.textContent).toBe(
-      SEM_PAGINA.codigo,
+    expect(elementoDaTela.querySelector('ui-recusa-do-campo')?.textContent).toContain(
+      SEM_PAGINA.mensagem,
     );
   });
 
@@ -239,7 +240,7 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
     });
 
     expect(elementoDaTela.querySelector('ui-recusa-do-campo')?.textContent).toContain(
-      CONFLITANTE.codigo,
+      CONFLITANTE.mensagem,
     );
   });
 
@@ -252,7 +253,7 @@ describe('ProcedimentosDoRecursoComponent em edição: a recusa da API', () => {
         recusas: [{ tipoDeDecisao: HOMOLOGACAO, alvo: null, recusa: CONFLITANTE }],
       });
       expect(elementoDaTela.querySelector('ui-recusa-do-campo')?.textContent).toContain(
-        CONFLITANTE.codigo,
+        CONFLITANTE.mensagem,
       );
     },
   );

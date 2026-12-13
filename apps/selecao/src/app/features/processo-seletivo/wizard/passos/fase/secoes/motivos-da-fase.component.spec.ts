@@ -152,7 +152,8 @@ describe('MotivosDaFaseComponent', () => {
     await assentar();
 
     const recusa = elemento().querySelector('[role="alert"]') as HTMLElement;
-    expect(recusa.textContent).toContain('uniplus.selecao.motivo_de_decisao.motivo_inativo');
+    expect(recusa.textContent).toContain('A escolha do motivo foi recusada.');
+    expect(recusa.textContent).not.toContain('uniplus.selecao.motivo_de_decisao.motivo_inativo');
     expect(recusa.querySelector('a')?.getAttribute('href')).toBe(
       'https://erros.example/uniplus.selecao.motivo_de_decisao.motivo_inativo',
     );

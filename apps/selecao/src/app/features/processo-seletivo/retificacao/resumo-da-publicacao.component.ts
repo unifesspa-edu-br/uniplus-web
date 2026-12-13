@@ -123,7 +123,7 @@ import {
             <ul class="u-list">
               @for (item of checklist(); track $index) {
                 <li>
-                  {{ item.regraCodigo }}: {{ item.descricaoHumana }} — {{ item.baseLegal }}
+                  {{ item.descricaoHumana }} — {{ item.baseLegal }}
                   @if (item.motivo) {
                     — {{ item.motivo }}
                   }
@@ -197,7 +197,7 @@ export class ResumoDaPublicacaoComponent {
   }
 
   protected nome(campo: string): string {
-    return this.publicacao.nomeDoCampo(campo) ?? campo;
+    return this.publicacao.nomeDoCampo(campo) ?? 'Parte da configuração';
   }
   protected falhaComOsTextosDasExigencias(falha: ProblemDetails): ProblemDetails {
     return {

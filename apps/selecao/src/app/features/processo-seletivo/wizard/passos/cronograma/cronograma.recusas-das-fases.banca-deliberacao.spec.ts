@@ -55,7 +55,7 @@ describe('CronogramaPassoComponent: recusas da gravação à regra de deliberaç
     const resultado = await recusarFases([DO_QUORUM]);
 
     expect(bloco(`${REGRA}-quorum-recusas`)).toContain('O quórum fica entre 1 e o número');
-    expect(bloco(`${REGRA}-quorum-recusas`)).toContain(QUORUM);
+    expect(bloco(`${REGRA}-quorum-recusas`)).not.toContain(QUORUM);
     expect(document.querySelector(`a[href="${PAGINAS_DE_ERRO}${QUORUM}"]`)).not.toBeNull();
     expect(campo('quorum')?.getAttribute('aria-invalid')).toBe('true');
     expect(campo('quorum')?.getAttribute('aria-describedby')).toContain(`${REGRA}-quorum-recusas`);

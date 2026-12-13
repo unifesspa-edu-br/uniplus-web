@@ -168,7 +168,7 @@ describe('resumo da publicação', () => {
     ]);
     fixture.detectChanges();
     const linha = tela().querySelector<HTMLButtonElement>('#resumo-das-faltas button');
-    expect(linha?.textContent).toContain('desconhecido');
+    expect(linha?.textContent).toContain('Parte da configuração');
     linha?.focus();
     linha?.click();
     expect(document.activeElement).toBe(linha);
@@ -193,11 +193,9 @@ describe('resumo da publicação', () => {
       ],
     });
     for (const texto of [
-      'UM',
       'Primeira regra',
       'Lei primeira',
       'Primeiro motivo',
-      'DOIS',
       'Segunda regra',
       'Lei segunda',
     ])
@@ -232,7 +230,7 @@ describe('resumo da publicação', () => {
       'Nome recusado',
       'Anexo',
       'Documento recusado',
-      'campo.desconhecido',
+      'Parte da configuração',
       'Outra recusa',
     ])
       expect(tela().textContent).toContain(texto);

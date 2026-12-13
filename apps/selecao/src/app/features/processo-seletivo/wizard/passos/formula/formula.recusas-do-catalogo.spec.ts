@@ -90,7 +90,7 @@ describe('Fórmula e precisão: recusas do catálogo junto dos seletores', () =>
 
     const select = seletor(SELETORES.regraCalculo);
     expect(regiao(SELETORES.regraCalculo)?.textContent).toContain('A regra Alfa não existe.');
-    expect(regiao(SELETORES.regraCalculo)?.textContent).toContain(NAO_ENCONTRADA);
+    expect(regiao(SELETORES.regraCalculo)?.textContent).not.toContain(NAO_ENCONTRADA);
     expect(select?.getAttribute('aria-invalid')).toBe('true');
     expect(select?.getAttribute('aria-describedby')).toBe(`${SELETORES.regraCalculo}-erro`);
     expect(select?.classList).toContain('is-invalid');
