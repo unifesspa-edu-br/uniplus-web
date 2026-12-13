@@ -1,0 +1,31 @@
+@if (formularios().length) {
+  <section aria-labelledby="pre-analise-formularios-titulo">
+    <h2 id="pre-analise-formularios-titulo">Pré-análise</h2>
+    @for (formulario of formularios(); track formulario.codigo; let posicao = $index) {
+      <div class="field">
+        <label [for]="'formulario-pre-analise-' + posicao"
+          >{{ formulario.titulo ?? 'Formulário sem título' }} — Etapa que produz os dados</label
+        >
+        <select
+          #etapa
+          class="select"
+          [id]="'formulario-pre-analise-' + posicao"
+          [disabled]="consulta(formulario.faseChave)"
+          [value]="formulario.etapaProdutoraChave ?? ''"
+          [attr.aria-describedby]="'formulario-pre-analise-recusa-' + posicao"
+          (change)="alterar(posicao, etapa.value)"
+        >
+          <option value="">Nenhuma</option>
+          @for (candidata of etapas(); track candidata.chave) {
+            <option [value]="candidata.chave">
+              {{ candidata.nome ?? candidata.tipoEtapaNome ?? 'Etapa sem nome' }}
+            </option>
+          }
+        </select>
+        <div [id]="'formulario-pre-analise-recusa-' + posicao">
+          <ui-recusa-do-campo [recusas]="recusasDoFormulario(posicao)" />
+        </div>
+      </div>
+    }
+  </section>
+}

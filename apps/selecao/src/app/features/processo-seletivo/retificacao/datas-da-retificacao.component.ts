@@ -13,11 +13,22 @@ import {
 import { identificadorDaData, rotuloDaData, nomeDaParte } from './campos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { faltasDoCampo, type FaltaDoCampo } from './falta-do-campo';
+import { CaraterDaEtapa } from '@uniplus/shared-data/selecao';
+import { OrigemDaConferenciaComponent } from './origem-da-conferencia.component';
+import { PreAnaliseDosFormulariosComponent } from './pre-analise-dos-formularios.component';
+import { VinculoDePreAnaliseComponent } from './vinculo-de-pre-analise.component';
 
 @Component({
   selector: 'sel-datas-da-retificacao',
   standalone: true,
-  imports: [RecusaDoCampoComponent, ReactiveFormsModule, DataDigitadaDirective],
+  imports: [
+    RecusaDoCampoComponent,
+    ReactiveFormsModule,
+    DataDigitadaDirective,
+    OrigemDaConferenciaComponent,
+    PreAnaliseDosFormulariosComponent,
+    VinculoDePreAnaliseComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datas-da-retificacao.component.html',
 })
@@ -40,6 +51,13 @@ export class DatasDaRetificacaoComponent {
   protected readonly campos = ['inicio', 'fim'] as const;
   protected readonly identificador = identificadorDaData;
   protected readonly ponteiro = ponteiroDaParte;
+
+  protected conferencia(parte: DatasDaParte): boolean {
+    return (
+      parte.parte === 'etapa' &&
+      this.edicao.documento()?.etapas?.[parte.posicao]?.carater === CaraterDaEtapa.CONFERENCIA
+    );
+  }
 
   protected recusasEm(endereco: string, outrosCampos = false): readonly RecusaDoProblema[] {
     const alvo = segmentosDoPonteiro(endereco);

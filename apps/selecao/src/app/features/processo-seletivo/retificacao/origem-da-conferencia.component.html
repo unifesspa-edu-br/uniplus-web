@@ -1,0 +1,53 @@
+<fieldset [disabled]="consulta()" [attr.aria-describedby]="identificador() + '-recusas'">
+  <legend>Origem dos dados conferidos</legend>
+  <input
+    type="radio"
+    [id]="identificador() + '-fase'"
+    [name]="identificador()"
+    [checked]="tipo() === 'fase'"
+    (change)="escolher('fase')"
+  />
+  <label [for]="identificador() + '-fase'">Fase produtora</label>
+  <input
+    type="radio"
+    [id]="identificador() + '-etapa'"
+    [name]="identificador()"
+    [checked]="tipo() === 'etapa'"
+    (change)="escolher('etapa')"
+  />
+  <label [for]="identificador() + '-etapa'">Etapa produtora</label>
+  @if (tipo() === 'fase') {
+    <label [for]="identificador() + '-selecao'">Fase produtora</label>
+    <select
+      #fase
+      [id]="identificador() + '-selecao'"
+      [value]="etapa()?.faseProdutoraChave ?? ''"
+      [attr.aria-describedby]="identificador() + '-recusas'"
+      (change)="gravar('fase', fase.value)"
+    >
+      <option value="">Selecione</option>
+      @for (candidata of fases(); track candidata.chave) {
+        <option [value]="candidata.chave">{{ candidata.tipoFaseNome ?? 'Fase sem nome' }}</option>
+      }
+    </select>
+  } @else {
+    <label [for]="identificador() + '-selecao'">Etapa produtora</label>
+    <select
+      #produtora
+      [id]="identificador() + '-selecao'"
+      [value]="etapa()?.etapaProdutoraChave ?? ''"
+      [attr.aria-describedby]="identificador() + '-recusas'"
+      (change)="gravar('etapa', produtora.value)"
+    >
+      <option value="">Selecione</option>
+      @for (candidata of etapas(); track candidata.chave) {
+        <option [value]="candidata.chave">
+          {{ candidata.nome ?? candidata.tipoEtapaNome ?? 'Etapa sem nome' }}
+        </option>
+      }
+    </select>
+  }
+  <div [id]="identificador() + '-recusas'">
+    <ui-recusa-do-campo [recusas]="recusasDaOrigem()" />
+  </div>
+</fieldset>

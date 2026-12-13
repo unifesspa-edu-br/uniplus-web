@@ -1,0 +1,54 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
+import {
+  definirEtapaProdutoraDoFormulario,
+  etapasDeConferenciaCandidatas,
+} from '../wizard/documento/edicoes/conferencia.edicao';
+import { comLista } from '../wizard/documento/edicoes/secao-do-documento';
+import { faseEmConsulta } from './consulta-da-fase';
+import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
+import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+
+@Component({
+  selector: 'sel-pre-analise-dos-formularios',
+  imports: [RecusaDoCampoComponent],
+  templateUrl: './pre-analise-dos-formularios.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PreAnaliseDosFormulariosComponent {
+  readonly recusas = input<readonly RecusaDoProblema[]>([]);
+  private readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
+  protected readonly formularios = computed(() => this.edicao.documento()?.formularios ?? []);
+  protected readonly etapas = computed(() => {
+    const documento = this.edicao.documento();
+    return documento ? etapasDeConferenciaCandidatas(documento) : [];
+  });
+
+  protected consulta(fase: string | undefined): boolean {
+    return faseEmConsulta(this.andamento, fase ?? '');
+  }
+
+  protected recusasDoFormulario(posicao: number): readonly RecusaDoProblema[] {
+    const prefixo = `/formularios/${posicao}/etapaProdutoraChave`;
+    return this.recusas().filter(
+      (recusa) => recusa.campo === prefixo || recusa.campo.startsWith(prefixo + '/'),
+    );
+  }
+
+  protected alterar(posicao: number, valor: string): void {
+    if (this.consulta(this.formularios()[posicao]?.faseChave)) return;
+    this.edicao.aplicar((documento) =>
+      comLista(
+        documento,
+        'formularios',
+        (documento.formularios ?? []).map((formulario, indice) =>
+          indice === posicao
+            ? definirEtapaProdutoraDoFormulario(formulario, valor || undefined)
+            : formulario,
+        ),
+      ),
+    );
+  }
+}

@@ -67,19 +67,21 @@
     [idBase]="id()"
     [desabilitado]="somenteConsulta()"
   />
-  <sel-motivos-da-fase-ou-etapa
-    [faseOuEtapa]="lugarDoMotivo()"
-    [nomeDaFaseOuEtapa]="nome()"
-    [escolhidos]="escolhidos()"
-    [catalogo]="catalogo()"
-    [catalogoCarregado]="catalogoCarregado()"
-    [tiposDeclarados]="fase()?.tiposDeDecisao ?? etapa()?.tiposDeDecisao ?? []"
-    [rotuloDoTipoLido]="rotuloDoTipo()"
-    [idBase]="id() + '-motivos'"
-    [modo]="somenteConsulta() ? 'consulta' : 'edicao'"
-    (escolher)="escolher($event)"
-    (retirar)="retirar($event)"
-  />
+  @if (!conferencia()) {
+    <sel-motivos-da-fase-ou-etapa
+      [faseOuEtapa]="lugarDoMotivo()"
+      [nomeDaFaseOuEtapa]="nome()"
+      [escolhidos]="escolhidos()"
+      [catalogo]="catalogo()"
+      [catalogoCarregado]="catalogoCarregado()"
+      [tiposDeclarados]="fase()?.tiposDeDecisao ?? etapa()?.tiposDeDecisao ?? []"
+      [rotuloDoTipoLido]="rotuloDoTipo()"
+      [idBase]="id() + '-motivos'"
+      [modo]="somenteConsulta() ? 'consulta' : 'edicao'"
+      (escolher)="escolher($event)"
+      (retirar)="retirar($event)"
+    />
+  }
   @if (fase()?.regraRecurso; as recurso) {
     <h4>Parâmetros do recurso</h4>
     <sel-parametros-do-recurso
