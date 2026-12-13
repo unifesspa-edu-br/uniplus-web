@@ -1,16 +1,18 @@
 import { eCampoDeCiclo, indiceDoCiclo, problemaComCampoDeCiclo } from './recusa-de-ciclo-novo';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publicacao';
 import type { FaltaDoCampo } from './falta-do-campo';
+import type { RecusaOrdenada } from '../wizard/shared/recusas/ordem-das-recusas';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 
 @Component({
   selector: 'sel-resumo-da-publicacao',
   standalone: true,
-  imports: [FalhaDaApiComponent],
+  imports: [FalhaDaApiComponent, RecusaDoCampoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (faltas().length) {
@@ -61,6 +63,11 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
               }
             </ul>
           }
+          @if (recusasDasBancasRetiradas().length) {
+            <p>Recusas de bancas retiradas do documento atual:</p>
+            <ui-recusa-do-campo [recusas]="recusasDasBancasRetiradas()" />
+            <a href="#retificacao-bancas-titulo">Conferir bancas e recurso</a>
+          }
           @for (campo of camposDosCiclos(); track $index) {
             <button
               type="button"
@@ -88,6 +95,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
   `,
 })
 export class ResumoDaPublicacaoComponent {
+  readonly recusasDasBancasRetiradas = input<readonly RecusaOrdenada[]>([]);
   readonly faltas = input<readonly FaltaDoCampo[]>([]);
   readonly problema = input<ProblemDetails | null>(null);
   readonly titulo = input('Não foi possível publicar a retificação');

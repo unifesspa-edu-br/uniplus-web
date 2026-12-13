@@ -1,6 +1,7 @@
 import { chavesCitadas } from '../../wizard/documento/exigencias/regras-no-documento';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { type recusasDoProblema } from '@uniplus/shared-core/http';
+import { recusaSegura } from '../recusa-segura';
 import { recusaDaExigenciaDoServidor } from '../../wizard/shared/orientacao-da-recusa-do-dado';
 
 type Recusa = ReturnType<typeof recusasDoProblema>['deCampo'][number];
@@ -19,26 +20,10 @@ export function recusasPorExigencia(
       ({ campo }) => campo === '/documentosExigidos' || campo.startsWith('/documentosExigidos/'),
     )
     .map((recusa) => ({
-      recusa: recusaSegura(recusa, titulo),
+      recusa: recusaSegura({ ...recusa, mensagem: textoDaRecusa(recusa, titulo) }, titulo),
       chaves: chavesDoPonteiro(recusa.campo, documento),
     }));
 }
-function recusaSegura(recusa: Recusa, titulo: string): Recusa {
-  const mensagem = textoDaRecusa(recusa, titulo);
-  return {
-    ...recusa,
-    mensagem,
-    pagina: paginaSegura(recusa.pagina),
-  };
-}
-function paginaSegura(pagina: string | null): string | null {
-  try {
-    return pagina && new URL(pagina).protocol === 'https:' ? pagina : null;
-  } catch {
-    return null;
-  }
-}
-
 export function chavesDoPonteiro(
   campo: string,
   documento: DocumentoDaConfiguracao | null,

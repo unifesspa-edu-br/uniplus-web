@@ -64,7 +64,7 @@
   <sel-carregar-configuracao-preparada />
   <sel-exigencias-da-retificacao [recusas]="publicacao.recusasDasExigencias()" />
   <sel-datas-da-retificacao [recusas]="publicacao.recusas()" [mostrarFaltas]="mostrarFaltas()" />
-  <sel-bancas-da-retificacao />
+  <sel-bancas-da-retificacao [recusasPorBanca]="publicacao.recusasDasBancas()" />
   <ui-falha-de-leitura
     titulo="Não foi possível conferir os resultados com recurso aberto"
     [leitura]="leituraDosPreliminares"
@@ -93,6 +93,7 @@
 <sel-resumo-das-exigencias-alteradas />
 <sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" (descartar)="descartar()" />
 <sel-resumo-da-publicacao
+  [recusasDasBancasRetiradas]="publicacao.recusasDasBancasRetiradas()"
   [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
   [problema]="problemaDoEnvio()"
   [titulo]="publicacao.envio.estado().estado === 'naoConfirmado' ? 'Resposta não confirmada' : 'Não foi possível publicar a retificação'"

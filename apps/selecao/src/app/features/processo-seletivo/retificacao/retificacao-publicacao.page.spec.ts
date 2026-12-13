@@ -305,3 +305,85 @@ describe('publicação da retificação', () => {
     expect(publicacao().arquivos.documentoEditalId()).toBeNull();
   });
 });
+
+const faseComBancas = {
+  chave: 'fase',
+  tipoFaseCodigo: 'INSCRICAO',
+  noMesmoMomentoDaAnterior: false,
+  bancasRequeridas: [
+    { chave: 'primeira', tipoBancaCodigo: 'TIPO' },
+    { chave: 'segunda', tipoBancaCodigo: 'TIPO' },
+  ],
+};
+
+const recusasDeBancas = [
+  {
+    field: '/cronograma/fases/0/bancasRequeridas/1/integrantes',
+    code: 'erro',
+    message: 'Segunda banca',
+  },
+  {
+    field: '/cronograma/fases/0/bancasRequeridas/0/integrantes',
+    code: 'erro',
+    message: 'Primeira banca',
+  },
+];
+
+function prepararBancas(): void {
+  publicacao().edicao.aplicar((documento) => ({
+    ...documento,
+    cronograma: { fases: [faseComBancas] },
+  }));
+}
+
+const respostaDeRecusa = {
+  status: 422,
+  statusText: 'Unprocessable Entity',
+  headers: { 'Content-Type': 'application/problem+json' },
+};
+
+function responderComRecusas(errors: { field: string; code: string; message: string }[]): void {
+  const problema = {
+    type: 'about:blank',
+    traceId: '',
+    title: 'Confira',
+    code: 'recusa',
+    status: 422,
+    errors,
+  };
+  pedido().flush(problema, respostaDeRecusa);
+}
+
+function concluirConsultasDasBancas(): void {
+  http
+    .match(() => true)
+    .forEach((requisicao) =>
+      requisicao.flush(null, { status: 503, statusText: 'Service Unavailable' }),
+    );
+}
+
+describe('foco após recusa da publicação', () => {
+  it('abre as bancas e foca a primeira recusa na ordem da resposta', async () => {
+    document.body.appendChild(tela());
+    prepararBancas();
+    preencher();
+    confirmar();
+    responderComRecusas(recusasDeBancas);
+    await atualizar();
+    const botaoDasBancas = tela().querySelector('[aria-controls="retificacao-bancas-conteudo"]');
+    expect(botaoDasBancas?.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(tela().querySelector('[data-chave-da-banca="segunda"]'));
+    concluirConsultasDasBancas();
+    tela().remove();
+  });
+
+  it('mantém o foco no resumo quando não há recusa de banca', async () => {
+    document.body.appendChild(tela());
+    preencher();
+    confirmar();
+    responderComRecusas([{ field: 'motivo', code: 'erro', message: 'Motivo recusado' }]);
+    await atualizar();
+    expect(document.activeElement).toBe(tela().querySelector('#resumo-da-falha'));
+    tela().remove();
+  });
+});
