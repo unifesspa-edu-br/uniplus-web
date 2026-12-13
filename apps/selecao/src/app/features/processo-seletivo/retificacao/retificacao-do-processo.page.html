@@ -9,7 +9,7 @@
 >
   <div uiPageActions class="ret-page__acoes">
     <a class="btn btn--tertiary" [routerLink]="enderecoDaConsulta()">Voltar à consulta</a>
-    @if (processoAberto !== null) {
+    @if (processoAberto !== null && !envioConcluido()) {
     <button
       type="button"
       class="btn btn--secondary"
@@ -22,6 +22,10 @@
     }
   </div>
 </ui-page-header>
+
+@if (envioConcluido() && id(); as processoId) {
+<a [routerLink]="['/processo-seletivo', processoId, 'publicacoes']">Ver Publicações</a>
+@if (processoAberto !== null) { <sel-consulta-da-versao-publicada /> } }
 
 <ui-falha-de-leitura
   titulo="Não foi possível carregar a versão vigente do processo"
@@ -49,12 +53,13 @@
 </button>
 } }
 <div role="status">
-  @if (saida.preenchido() && !publicacao.envio.bloqueiaEdicao()) {
+  @if (envioConcluido()) { Retificação enviada. A versão nova está publicada. } @if
+  (saida.preenchido() && !publicacao.envio.bloqueiaEdicao()) {
   <ui-alert variant="warning" [dynamic]="false">Há alterações não enviadas</ui-alert>
   }
 </div>
 
-@if (processoAberto !== null && id(); as processoId) {
+@if (!envioConcluido() && processoAberto !== null && id(); as processoId) {
 <fieldset
   class="min-w-0"
   [disabled]="publicacao.envio.bloqueiaEdicao()"
@@ -141,7 +146,7 @@
   [attr.aria-describedby]="!permissao.podeEnviar() ? 'permissao-para-publicar' : null"
   (click)="tentarPublicar()"
 >
-  Publicar retificação
+  Enviar retificação
 </button>
 } @if (!permissao.podeEnviar()) {
 <p id="permissao-para-publicar">
@@ -155,7 +160,7 @@
   (confirmado)="publicar()"
   (bancaSelecionada)="bancas.focarDiferenca($event)"
 />
-} @if (processoAberto !== null) {
+} @if (processoAberto !== null && !envioConcluido()) {
 <ui-confirm-dialog
   [(visible)]="descarteVisivel"
   heading="Descartar alterações"

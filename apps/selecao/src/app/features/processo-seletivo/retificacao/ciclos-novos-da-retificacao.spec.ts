@@ -316,7 +316,7 @@ describe('Ciclos na página', () => {
     publicacao.ciclos.receber([primeiro]);
     pagina.detectChanges();
     [...tela.querySelectorAll('button')]
-      .find((botao) => botao.textContent?.includes('Publicar retificação'))
+      .find((botao) => botao.textContent?.includes('Enviar retificação'))
       ?.click();
     pagina.detectChanges();
     expect(tela.querySelector('dialog')?.textContent).toContain('Nenhum ciclo novo');

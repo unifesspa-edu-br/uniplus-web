@@ -2,9 +2,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { NotificationService } from '@uniplus/shared-core/notifications';
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { BehaviorSubject } from 'rxjs';
+import { carregarEsquemasDoDocumento } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listarDatas } from './datas-da-retificacao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
@@ -12,17 +11,13 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
   PROCESSO_ID,
   OUTRO_PROCESSO_ID,
-  comEtag,
   documentoDaVersao,
-  processoNaSituacao,
   montarPagina,
   iniciarPagina,
-  responderAndamento,
-  rotaDaConfiguracao,
+  responderLeitura,
   rotaDoProcesso,
   tick,
 } from './retificacao.testing';
-
 let parametros: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 let http: HttpTestingController;
 let fixture: ComponentFixture<RetificacaoDoProcessoPage>;
@@ -37,11 +32,7 @@ async function atualizar(): Promise<void> {
   fixture.detectChanges();
 }
 async function abrir(id: string): Promise<void> {
-  http
-    .expectOne(rotaDoProcesso(id))
-    .flush(processoNaSituacao(id, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
-  responderAndamento(http, id, 3);
-  http.expectOne(rotaDaConfiguracao(id)).flush(documentoDaVersao('Processo', 3), comEtag('"v3"'));
+  responderLeitura(http, id);
   await atualizar();
 }
 function preencher(): void {
@@ -79,7 +70,7 @@ function registrarDataIncompleta(incompleta: boolean): void {
   edicao.datas.grupo(listarDatas(documento)[0]).controls.inicio.setValue({ texto: '', incompleta });
 }
 function confirmar(): void {
-  botao('Publicar retificação')?.click();
+  botao('Enviar retificação')?.click();
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -139,7 +130,7 @@ describe('publicação da retificação', () => {
     );
     http.expectNone(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes`);
   });
-  it('bloqueia os campos durante o envio', () => {
+  it('bloqueia os campos durante o envio', async () => {
     prepararFase();
     preencher();
     confirmar();
@@ -148,6 +139,9 @@ describe('publicação da retificação', () => {
     expect(conjunto).not.toBeNull();
     conferirControlesBloqueados(conjunto);
     pedido().flush(null, { status: 204, statusText: 'No Content' });
+    await atualizar();
+    responderLeitura(http, PROCESSO_ID);
+    await atualizar();
   });
   it('impede publicar e mostra no resumo a data do ato incompleta', () => {
     preencher();
@@ -170,7 +164,7 @@ describe('publicação da retificação', () => {
   });
   it('acumula as faltas e destaca a confirmação sem mudanças de datas', async () => {
     registrarDataIncompleta(true);
-    botao('Publicar retificação')?.click();
+    botao('Enviar retificação')?.click();
     await atualizar();
     expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain(
       'Complete a data e a hora.',
@@ -179,7 +173,7 @@ describe('publicação da retificação', () => {
     expect(tela().querySelector('#resumo-das-faltas')?.textContent).toContain('Envie o PDF');
     registrarDataIncompleta(false);
     preencher();
-    botao('Publicar retificação')?.click();
+    botao('Enviar retificação')?.click();
     fixture.detectChanges();
     expect(tela().querySelector('dialog')?.textContent).toContain(
       'Nenhuma data muda nesta retificação',
@@ -203,8 +197,7 @@ describe('publicação da retificação', () => {
       { campo: 'documentoEditalId', mensagem: 'Envie o PDF do edital de retificação.' },
     ]);
   });
-  it('envia o corpo e ETag e navega após o sucesso', async () => {
-    const avisar = vi.spyOn(TestBed.inject(NotificationService), 'success');
+  it('envia o corpo e ETag e mostra a nova versão em consulta', async () => {
     preencher();
     confirmar();
     const requisicao = pedido();
@@ -224,13 +217,27 @@ describe('publicação da retificação', () => {
     });
     requisicao.flush(null, { status: 204, statusText: 'No Content' });
     await atualizar();
-    expect(avisar).toHaveBeenCalledOnce();
-    expect(avisar).toHaveBeenCalledWith('Retificação publicada', 'Ela já aparece em Publicações.');
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith([
-      '/processo-seletivo',
-      PROCESSO_ID,
-      'publicacoes',
-    ]);
+    responderLeitura(http, PROCESSO_ID, {
+      ...documentoDaVersao('Versão nova', 4),
+      etapas: [{ chave: 'nova', nome: 'Etapa publicada' }],
+    });
+    await atualizar();
+    await carregarEsquemasDoDocumento();
+    await atualizar();
+    expect(tela().textContent).toContain('versão 4');
+    expect(tela().textContent).toContain('Etapa publicada');
+    expect(tela().querySelector('sel-visualizacao-do-documento')?.textContent).toContain(
+      'Versão nova',
+    );
+    expect(tela().querySelector('input, select, textarea, fieldset')).toBeNull();
+    expect(publicacao().ato.formulario.controls.motivo.value).toBe('');
+    expect(publicacao().edicao.base()?.versao).toBe(4);
+    expect(tela().querySelector('[role="status"]')?.textContent).toContain(
+      'Retificação enviada. A versão nova está publicada.',
+    );
+    expect(tela().textContent).toContain('Publicações');
+    expect(botao('Enviar retificação')).toBeUndefined();
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
   });
   it('conserva o pedido e a chave na repetição', async () => {
     preencher();
@@ -246,6 +253,8 @@ describe('publicação da retificação', () => {
     expect(segunda.request.body).toEqual(corpo);
     expect(segunda.request.headers.get('Idempotency-Key')).toBe(chave);
     segunda.flush(null, { status: 204, statusText: 'No Content' });
+    await atualizar();
+    responderLeitura(http, PROCESSO_ID);
     await atualizar();
   });
   it('mostra as duas recusas no resumo e junto dos campos', async () => {
@@ -297,7 +306,7 @@ describe('publicação da retificação', () => {
     );
     await atualizar();
     expect(publicacao().ato.formulario.controls.motivo.value).toBe('Correção das datas');
-    expect(botao('Publicar retificação')?.disabled).toBe(true);
+    expect(botao('Enviar retificação')?.disabled).toBe(true);
     const confirmacao = vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar');
     parametros.next(convertToParamMap({ id: OUTRO_PROCESSO_ID }));
     expect(confirmacao).toHaveBeenCalledTimes(1);

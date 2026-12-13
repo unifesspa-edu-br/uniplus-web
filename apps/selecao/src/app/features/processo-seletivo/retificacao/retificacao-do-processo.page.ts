@@ -43,11 +43,11 @@ import { EnvioDaRetificacao } from './envio-da-retificacao.service';
 import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.component';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
+import { ConsultaDaVersaoPublicadaComponent } from './consulta-da-versao-publicada.component';
 import { ConfirmacaoDaRetificacaoComponent } from './confirmacao-da-retificacao.component';
 import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
-import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CiclosNovosDaRetificacao } from './ciclos-novos-da-retificacao';
 import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao.component';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
@@ -98,6 +98,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     ResumoDasBancasAlteradasComponent,
     ResumoDaPublicacaoComponent,
     ConfirmacaoDaRetificacaoComponent,
+    ConsultaDaVersaoPublicadaComponent,
     FalhaDaApiComponent,
     AvisoDaReleituraComponent,
   ],
@@ -128,7 +129,6 @@ export class RetificacaoDoProcessoPage {
   protected readonly preliminares = inject(LeituraDosPreliminaresAbertos);
   protected readonly saida = inject(SaidaDaRetificacao);
   private readonly catalogo = inject(CatalogoDeDocumentos);
-  private readonly notificacoes = inject(NotificationService);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -153,6 +153,7 @@ export class RetificacaoDoProcessoPage {
   protected readonly releitura = inject(ReleituraDaRetificacao);
   protected readonly id = signal<string | null>(null);
   protected readonly mostrarFaltas = signal(false);
+  protected readonly envioConcluido = signal(false);
   protected readonly confirmacaoVisivel = signal(false);
   protected readonly descarteVisivel = signal(false);
   protected readonly problemaDoEnvio = computed(() => {
@@ -262,6 +263,7 @@ export class RetificacaoDoProcessoPage {
 
   private limparAoTrocarProcesso(): void {
     this.publicacao.reiniciar();
+    this.envioConcluido.set(false);
     this.focoDoCicloPendente.set(false);
     this.preliminares.limpar();
     this.mostrarFaltas.set(false);
@@ -290,8 +292,9 @@ export class RetificacaoDoProcessoPage {
       const estado = envio.estado;
       if (estado === 'concluido') {
         untracked(() => {
-          this.notificacoes.success('Retificação publicada', 'Ela já aparece em Publicações.');
-          void this.router.navigate(['/processo-seletivo', this.id(), 'publicacoes']);
+          this.envioConcluido.set(true);
+          this.publicacao.reiniciar();
+          void this.leitura.recarregar();
         });
       } else if (estado === 'recusado' || estado === 'versaoMudou' || estado === 'naoConfirmado') {
         this.tratarRecusa(envio);

@@ -18,7 +18,7 @@ import {
   SELECAO_BASE_PATH,
   type DocumentoDaConfiguracao,
   type ProcessoSeletivoDto,
-  type SituacaoDoProcessoSeletivoCodigo,
+  SituacaoDoProcessoSeletivoCodigo,
 } from '@uniplus/shared-data/selecao';
 
 import { previstos } from '../publicacoes/publicacoes-do-processo.page.testing';
@@ -144,4 +144,16 @@ export function andamentoFicticio(fases: ReadonlyMap<string, string>) {
     andamentoConhecido: (chave: string) => fases.has(chave),
     faseConcluida: (chave: string) => fases.get(chave) === 'CONCLUIDA',
   };
+}
+
+export function responderLeitura(
+  controller: HttpTestingController,
+  id: string,
+  documento: DocumentoDaConfiguracao = documentoDaVersao('Processo', 3),
+): void {
+  controller
+    .expectOne(rotaDoProcesso(id))
+    .flush(processoNaSituacao(id, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(controller, id, documento.versao);
+  controller.expectOne(rotaDaConfiguracao(id)).flush(documento, comEtag(`"v${documento.versao}"`));
 }

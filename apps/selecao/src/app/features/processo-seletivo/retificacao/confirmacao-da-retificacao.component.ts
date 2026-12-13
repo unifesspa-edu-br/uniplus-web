@@ -7,6 +7,8 @@ import { identidadeDoCiclo } from './ciclos-novos-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
 import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-alteradas.component';
+import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { formularioRetirado } from './formulario-retirado';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
 
 @Component({
@@ -21,9 +23,9 @@ import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
   template: `
     <ui-confirm-dialog
       [(visible)]="visivel"
-      heading="Publicar retificação"
-      message="Confira as alterações antes de publicar."
-      confirmLabel="Publicar retificação"
+      heading="Enviar retificação"
+      message="Confira as alterações antes de enviar."
+      confirmLabel="Enviar retificação"
       (confirmed)="confirmado.emit()"
     >
       @if (!preliminares.conferida()) {
@@ -52,6 +54,9 @@ import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
         } @else {
           <p>Nenhum ciclo novo</p>
         }
+      }
+      @if (haFormularioRetirado()) {
+        <p>A retirada de formulário preserva os envios feitos antes da retificação.</p>
       }
       <sel-resumo-das-exigencias-alteradas />
       <sel-resumo-das-bancas-alteradas (selecionado)="selecionarBanca($event)" />
@@ -82,6 +87,12 @@ export class ConfirmacaoDaRetificacaoComponent {
     this.bancaSelecionada.emit(diferenca);
   }
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  private readonly edicao = inject(RetificacaoEmEdicao);
+  protected haFormularioRetirado(): boolean {
+    const base = this.edicao.base()?.documento;
+    const editado = this.edicao.documento();
+    return !!base && !!editado && formularioRetirado(base, editado);
+  }
   protected readonly identidadeDoCiclo = identidadeDoCiclo;
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly nomeDaData = nomeDaData;

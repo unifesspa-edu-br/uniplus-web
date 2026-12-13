@@ -54,7 +54,7 @@ it('impede o envio e apresenta a falta com a seção fechada', async () => {
   expect(publicacao.conversao.falhou()).toBe(false);
   const elemento = tela.nativeElement as HTMLElement;
   [...elemento.querySelectorAll('button')]
-    .find((item) => item.textContent?.includes('Publicar retificação'))
+    .find((item) => item.textContent?.includes('Enviar retificação'))
     ?.click();
   tela.detectChanges();
   expect(elemento.querySelector('#resumo-das-faltas')?.textContent).toContain(

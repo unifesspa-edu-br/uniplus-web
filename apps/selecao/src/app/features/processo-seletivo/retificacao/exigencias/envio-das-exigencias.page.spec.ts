@@ -121,7 +121,7 @@ it.each([
   tela.detectChanges();
   const elemento = tela.nativeElement as HTMLElement;
   [...elemento.querySelectorAll('button')]
-    .find((item) => item.textContent?.includes('Publicar retificação'))
+    .find((item) => item.textContent?.includes('Enviar retificação'))
     ?.click();
   tela.detectChanges();
   expect(elemento.querySelector('dialog')?.textContent).toContain('Documento fictício');
@@ -242,7 +242,7 @@ it('reconverte a inclusão após trocar a base com a seção fechada antes de en
   expect(publicacao.conversao.faltas()[0].mensagem).toContain('ainda estão sendo preparados');
   const elemento = tela.nativeElement as HTMLElement;
   const publicar = [...elemento.querySelectorAll('button')].find((item) =>
-    item.textContent?.includes('Publicar retificação'),
+    item.textContent?.includes('Enviar retificação'),
   );
   publicar?.click();
   tela.detectChanges();
@@ -314,7 +314,7 @@ it('envia documentos e ciclo juntos e oferece foco para ambas as recusas', async
   preencher(publicacao);
   tela.detectChanges();
   [...elemento.querySelectorAll('button')]
-    .find((botao) => botao.textContent?.includes('Publicar retificação'))
+    .find((botao) => botao.textContent?.includes('Enviar retificação'))
     ?.click();
   tela.detectChanges();
   expect(elemento.querySelector('dialog')?.textContent).toContain('Documento fictício');

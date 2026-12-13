@@ -99,7 +99,7 @@ function responder412(): void {
 
 async function relerComConflito(): Promise<void> {
   prepararEdicao();
-  botao('Publicar retificação')?.click();
+  botao('Enviar retificação')?.click();
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -115,7 +115,7 @@ async function conferirAviso(): Promise<void> {
   expect(aviso?.textContent).toContain('Etapa: Minha etapa');
   expect(aviso?.getAttribute('role')).toBe('alert');
   expect(document.activeElement).toBe(aviso);
-  expect(botao('Publicar retificação')?.disabled).toBe(true);
+  expect(botao('Enviar retificação')?.disabled).toBe(true);
   expect(publicacao().edicao.documento()?.etapas).toEqual([{ chave: 'nova', nome: 'Publicada' }]);
   expect(
     (
@@ -140,7 +140,7 @@ function prepararBancaEditada(): void {
 }
 
 async function publicarERelerBanca(): Promise<void> {
-  botao('Publicar retificação')?.click();
+  botao('Enviar retificação')?.click();
   fixture.detectChanges();
   tela().querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   fixture.detectChanges();
@@ -169,7 +169,7 @@ describe('Inclusões em conflito na página', () => {
     botao('Entendi, manter a versão atual')?.click();
     await atualizar();
     expect(tela().querySelector('#inclusoes-descartadas')).toBeNull();
-    expect(botao('Publicar retificação')?.disabled).toBe(false);
+    expect(botao('Enviar retificação')?.disabled).toBe(false);
   });
 
   it('descarta a edição sobre a versão atual', async () => {
@@ -202,9 +202,9 @@ describe('Inclusões em conflito na página', () => {
     const aviso = tela().querySelector<HTMLElement>('#inclusoes-descartadas');
     expect(aviso?.textContent).toContain('Banca: EDITADA');
     expect(document.activeElement).toBe(aviso);
-    expect(botao('Publicar retificação')?.disabled).toBe(true);
+    expect(botao('Enviar retificação')?.disabled).toBe(true);
     botao('Entendi, manter a versão atual')?.click();
     await atualizar();
-    expect(botao('Publicar retificação')?.disabled).toBe(false);
+    expect(botao('Enviar retificação')?.disabled).toBe(false);
   });
 });
