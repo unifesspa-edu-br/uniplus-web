@@ -88,7 +88,7 @@ describe('Datas da retificação', () => {
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     const atual = { ...documento, cronograma: { fases: [] } };
-    const retiradas = edicao.trocarBase({
+    const { datas: retiradas } = edicao.trocarBase({
       id: 'processo',
       versao: 2,
       etag: 'nova',
@@ -109,7 +109,7 @@ describe('Datas da retificação', () => {
       ...documento,
       cronograma: { fases: [{ ...fase, inicio: '2027-01-04T03:00:00Z' }] },
     };
-    const mudancas = edicao.trocarBase({
+    const { datas: mudancas } = edicao.trocarBase({
       id: 'processo',
       versao: 2,
       etag: 'nova',
@@ -128,7 +128,7 @@ describe('Datas da retificação', () => {
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
     const atual = { ...documento, cronograma: { fases: [] } };
-    const mudancas = edicao.trocarBase({
+    const { datas: mudancas } = edicao.trocarBase({
       id: 'processo',
       versao: 2,
       etag: 'nova',
@@ -148,7 +148,9 @@ describe('Datas da retificação', () => {
     campo.value = '';
     Object.defineProperty(campo, 'validity', { value: { badInput: true } });
     campo.dispatchEvent(new Event('input'));
-    expect(edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento })).toEqual([]);
+    expect(edicao.trocarBase({ id: 'processo', versao: 2, etag: 'nova', documento }).datas).toEqual(
+      [],
+    );
     expect(estado.faltasDasDatas()).toHaveLength(1);
   });
   it('mantém o objeto da base ao abrir e reler sem edição', () => {

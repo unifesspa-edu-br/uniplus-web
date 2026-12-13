@@ -29,6 +29,8 @@ import {
 import { documentoComAsExigencias } from './exigencias/documento-com-as-exigencias';
 import { acrescentarExigenciasAoContexto } from './exigencias/nome-da-exigencia';
 import { documentoComCarga } from './configuracao-preparada/documento-com-carga';
+import { reaplicarInclusoes } from './configuracao-preparada/reaplicacao-das-inclusoes';
+import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export interface DataQueMudouNaBase {
@@ -41,6 +43,11 @@ export interface DataQueMudouNaBase {
   readonly voceInformou: string | null | undefined;
   readonly retirada: boolean;
   readonly incompleta?: boolean;
+}
+
+export interface ResultadoDaTrocaDeBase {
+  readonly datas: readonly DataQueMudouNaBase[];
+  readonly inclusoesEmConflito: readonly InclusaoEmConflito[];
 }
 
 /**
@@ -114,19 +121,41 @@ export class RetificacaoEmEdicao {
     this.datas.redefinir(listarDatas(base.documento));
   }
 
-  trocarBase(novaBase: VersaoBaseDaRetificacao): readonly DataQueMudouNaBase[] {
+  trocarBase(novaBase: VersaoBaseDaRetificacao): ResultadoDaTrocaDeBase {
     const documento = this.documento();
     const incompletas = documento ? this.datas.incompletas(listarDatas(documento)) : [];
     const alteracoes = this.alteracoes();
     const partes = listarDatas(novaBase.documento);
-    const mudancas = compararDatas(this.base(), alteracoes, incompletas, partes);
+    const datas = compararDatas(this.base(), alteracoes, incompletas, partes);
+    const inclusoesEmConflito = this.reaplicarInclusoes(novaBase);
+    this.reaplicarDatas(alteracoes);
+    this.sincronizarTela();
+    return { datas, inclusoesEmConflito };
+  }
+
+  private reaplicarInclusoes(novaBase: VersaoBaseDaRetificacao): readonly InclusaoEmConflito[] {
+    const base = this.base();
+    const interno = this.documentoInterno();
+    const resultado =
+      base && interno ? reaplicarInclusoes(base.documento, novaBase.documento, interno) : null;
+    this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.exigenciasRetiradasAntes.set([]);
     this.base.set(novaBase);
-    this.documentoInterno.set(novaBase.documento);
+    this.documentoInterno.set(resultado?.documento ?? novaBase.documento);
     this.atualizarBaseDasReservas(novaBase);
+    return resultado?.conflitos ?? [];
+  }
+
+  private reaplicarDatas(alteracoes: readonly DataAlterada[]): void {
+    const documento = this.documentoInterno();
+    if (!documento) return;
+    const partes = listarDatas(documento);
     for (const alteracao of alteracoes) this.reaplicarData(alteracao, partes);
-    this.datas.acompanhar(listarDatas(this.documento() ?? novaBase.documento));
-    return mudancas;
+  }
+
+  private sincronizarTela(): void {
+    const documento = this.documento();
+    if (documento) this.datas.acompanhar(listarDatas(documento));
   }
 
   private atualizarBaseDasReservas(base: VersaoBaseDaRetificacao): void {

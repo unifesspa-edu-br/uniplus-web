@@ -132,7 +132,7 @@ export interface Inclusoes {
   motivos: NonNullable<Documento['motivosDeDecisao']>;
 }
 
-function montarDocumento(base: Documento, inclusoes: Inclusoes): Documento {
+export function montarDocumento(base: Documento, inclusoes: Inclusoes): Documento {
   return {
     ...base,
     ...acrescentarLocais(base, inclusoes),

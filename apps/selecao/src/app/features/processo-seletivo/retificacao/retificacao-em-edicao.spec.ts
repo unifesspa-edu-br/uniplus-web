@@ -45,6 +45,20 @@ describe('RetificacaoEmEdicao', () => {
     ]);
   });
 
+  it('reaplica a inclusão editada ao trocar a base', () => {
+    const base = baseDaRetificacao();
+    edicao.abrir(base);
+    edicao.aplicar((documento) => ({
+      ...documento,
+      etapas: [{ chave: 'nova', nome: 'Original' }],
+    }));
+    edicao.aplicar((documento) => ({ ...documento, etapas: [{ chave: 'nova', nome: 'Editada' }] }));
+    const revisao = edicao.revisaoDaEdicao();
+    expect(edicao.trocarBase({ ...base, versao: 4 }).inclusoesEmConflito).toEqual([]);
+    expect(edicao.documento()?.etapas?.[0].nome).toBe('Editada');
+    expect(edicao.revisaoDaEdicao()).toBe(revisao + 1);
+  });
+
   it('abre sobre a base, com o documento da base e sem alteração', () => {
     const base = baseDaRetificacao();
 
