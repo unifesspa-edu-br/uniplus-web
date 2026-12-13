@@ -1,82 +1,19 @@
-import { signal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import { FileUploadComponent } from '@uniplus/shared-ui/components';
-import type { AlvoDoEnvio, ArquivoEnviado, EnvioDeDocumentos } from './envio-de-documentos';
-import { EnvioDoDocumentoComponent } from './envio-do-documento';
+import { ALVO, CONFIRMADO, arquivo, CenarioDoEnvio } from './envio-do-documento.testing';
 
-const ALVO: AlvoDoEnvio = {
-  chave: 'exigencia-laudo:',
-  exigenciaId: 'exigencia-laudo',
-  ocorrenciaId: null,
-  nome: 'Laudo médico',
-};
-const CONFIRMADO: ArquivoEnviado = {
-  arquivoId: 'arquivo-1',
-  apresentacaoId: 'apresentacao-1',
-  chave: ALVO.chave,
-  tipoDeMidia: 'application/pdf',
-  tamanhoBytes: 2048,
-  situacao: 'VERIFICADO',
-  mensagem: null,
-  rotulo: 'Arquivo 1',
-  // 09:33 no fuso institucional (America/Belem)
-  confirmadoEm: '2026-10-22T12:33:00Z',
-};
+describe('Envio de arquivo de documento exigido', () => {
+  let cenario: CenarioDoEnvio;
+  let envio: CenarioDoEnvio['envio'];
+  let montar: CenarioDoEnvio['montar'];
+  let escolher: CenarioDoEnvio['escolher'];
 
-const arquivo = (nome: string, bytes = 2048): File =>
-  new File([new ArrayBuffer(bytes)], nome, { type: 'application/pdf' });
-
-describe('Envio do arquivo de um documento exigido', () => {
-  let fixture: ComponentFixture<EnvioDoDocumentoComponent>;
-  let envio: {
-    arquivos: ReturnType<typeof signal<readonly ArquivoEnviado[]>>;
-    mudancas: ReturnType<typeof signal<number>>;
-    ocupado: ReturnType<typeof signal<boolean>>;
-    enviar: ReturnType<typeof vi.fn>;
-    remover: ReturnType<typeof vi.fn>;
-    baixar: ReturnType<typeof vi.fn>;
-  };
-
-  // Como o envio de quem hospeda: o arquivo confirmado fica na lista dele, e a remoção o tira.
   beforeEach(() => {
-    const arquivos = signal<readonly ArquivoEnviado[]>([]);
-    envio = {
-      arquivos,
-      mudancas: signal(0),
-      ocupado: signal(false),
-      enviar: vi.fn().mockImplementation(async () => {
-        arquivos.update((lista) => [...lista, CONFIRMADO]);
-        return { ok: true, arquivo: CONFIRMADO };
-      }),
-      remover: vi.fn().mockImplementation(async (id: string) => {
-        arquivos.update((lista) => lista.filter((a) => a.arquivoId !== id));
-        return { ok: true };
-      }),
-      baixar: vi.fn().mockResolvedValue({ ok: true }),
-    };
+    cenario = new CenarioDoEnvio();
+    envio = cenario.envio;
+    montar = cenario.montar.bind(cenario);
+    escolher = cenario.escolher.bind(cenario);
   });
-
-  const montar = (entradas: Record<string, unknown> = {}): HTMLElement => {
-    fixture = TestBed.createComponent(EnvioDoDocumentoComponent);
-    fixture.componentRef.setInput('alvo', ALVO);
-    fixture.componentRef.setInput('formatos', { qualquer: false, lista: ['PDF'] });
-    fixture.componentRef.setInput('tamanhoMaximoBytes', 10 * 1024 * 1024);
-    fixture.componentRef.setInput('envio', envio as unknown as EnvioDeDocumentos);
-    for (const [nome, valor] of Object.entries(entradas))
-      fixture.componentRef.setInput(nome, valor);
-    fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
-  };
-  const escolher = async (...arquivos: File[]): Promise<void> => {
-    fixture.debugElement
-      .query(By.directive(FileUploadComponent))
-      .componentInstance.onDrop(arquivos);
-    await fixture.whenStable();
-    fixture.detectChanges();
-  };
 
   it('envia o arquivo escolhido para a exigência e o mostra como enviado', async () => {
     const tela = montar();
@@ -130,7 +67,7 @@ describe('Envio do arquivo de um documento exigido', () => {
     (
       tela.querySelector('button[aria-label^="Tentar novamente: enviar"]') as HTMLButtonElement
     ).click();
-    await fixture.whenStable();
+    await cenario.fixture.whenStable();
 
     expect(envio.enviar).toHaveBeenCalledTimes(2);
     expect(envio.enviar.mock.calls[1][1]).toBe(laudo);
@@ -139,7 +76,7 @@ describe('Envio do arquivo de um documento exigido', () => {
   it('o arquivo enviado antes de trocar de passo reaparece quando a tela volta', async () => {
     montar();
     await escolher(arquivo('laudo.pdf'));
-    fixture.destroy();
+    cenario.fixture.destroy();
 
     const tela = montar();
 
@@ -147,26 +84,26 @@ describe('Envio do arquivo de um documento exigido', () => {
   });
 
   it('arquivo retirado enquanto sobe é descartado quando o envio termina', async () => {
-    let terminar: (d: unknown) => void = () => undefined;
+    let terminar: (d: Awaited<ReturnType<typeof envio.enviar>>) => void = () => undefined;
     envio.enviar.mockImplementationOnce(() => new Promise((resolve) => (terminar = resolve)));
     const tela = montar();
     await escolher(arquivo('laudo.pdf'));
 
     (tela.querySelector('button[aria-label^="Remover"]') as HTMLButtonElement).click();
     terminar({ ok: true, arquivo: CONFIRMADO });
-    await fixture.whenStable();
+    await cenario.fixture.whenStable();
 
     expect(envio.remover).toHaveBeenCalledWith('arquivo-1');
   });
 
   it('arquivo retirado enquanto sobe é descartado mesmo se a tela saiu antes do fim', async () => {
-    let terminar: (d: unknown) => void = () => undefined;
+    let terminar: (d: Awaited<ReturnType<typeof envio.enviar>>) => void = () => undefined;
     envio.enviar.mockImplementationOnce(() => new Promise((resolve) => (terminar = resolve)));
     const tela = montar();
     await escolher(arquivo('laudo.pdf'));
 
     (tela.querySelector('button[aria-label^="Remover"]') as HTMLButtonElement).click();
-    fixture.destroy();
+    cenario.fixture.destroy();
     terminar({ ok: true, arquivo: CONFIRMADO });
     await Promise.resolve();
     await Promise.resolve();
@@ -215,8 +152,7 @@ describe('Envio do arquivo de um documento exigido', () => {
     ['RETIRADO', 'O arquivo foi retirado.'],
   ] as const)('mostra %s como informação ao candidato', (situacao, mensagem) => {
     const tela = montar({
-      arquivos: [{ ...CONFIRMADO, situacao, mensagem: null }],
-      podeRemover: true,
+      arquivos: [{ ...CONFIRMADO, situacao, mensagem: null, acoes: { podeRemover: false } }],
     });
     const item = tela.querySelector('.uni-uploader__item');
 
@@ -267,7 +203,7 @@ describe('Envio do arquivo de um documento exigido', () => {
 
       expect(baixar(tela).getAttribute('aria-label')).toBe('Baixar Arquivo 1 de Laudo médico');
       baixar(tela).click();
-      await fixture.whenStable();
+      await cenario.fixture.whenStable();
 
       expect(envio.baixar).toHaveBeenCalledWith('arquivo-1');
     });
@@ -327,8 +263,8 @@ describe('Envio do arquivo de um documento exigido', () => {
       const tela = montar({ arquivos: [CONFIRMADO] });
 
       baixar(tela).click();
-      await fixture.whenStable();
-      fixture.detectChanges();
+      await cenario.fixture.whenStable();
+      cenario.fixture.detectChanges();
 
       expect(tela.querySelector('[role="alert"]')?.textContent).toContain(
         'Arquivo não encontrado.',
@@ -340,8 +276,8 @@ describe('Envio do arquivo de um documento exigido', () => {
       const tela = montar({ arquivos: [CONFIRMADO] });
 
       baixar(tela).click();
-      await fixture.whenStable();
-      fixture.detectChanges();
+      await cenario.fixture.whenStable();
+      cenario.fixture.detectChanges();
 
       expect(tela.querySelector('[role="alert"]')?.textContent).toContain(
         'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
@@ -355,14 +291,14 @@ describe('Envio do arquivo de um documento exigido', () => {
     });
 
     it('cliques repetidos enquanto o acesso é pedido disparam um download só', async () => {
-      let terminar: (d: unknown) => void = () => undefined;
+      let terminar: (d: Awaited<ReturnType<typeof envio.baixar>>) => void = () => undefined;
       envio.baixar.mockImplementationOnce(() => new Promise((resolve) => (terminar = resolve)));
       const tela = montar({ arquivos: [CONFIRMADO] });
 
       baixar(tela).click();
       baixar(tela).click();
       terminar({ ok: true });
-      await fixture.whenStable();
+      await cenario.fixture.whenStable();
 
       expect(envio.baixar).toHaveBeenCalledTimes(1);
     });
@@ -370,7 +306,7 @@ describe('Envio do arquivo de um documento exigido', () => {
 
   it('anuncia as fases do envio no leitor de tela', async () => {
     let andar: (fase: 'enviando' | 'confirmando', progresso: number) => void = () => undefined;
-    let terminar: (d: unknown) => void = () => undefined;
+    let terminar: (d: Awaited<ReturnType<typeof envio.enviar>>) => void = () => undefined;
     envio.enviar.mockImplementationOnce((_alvo, _arquivo, aoAndar) => {
       andar = aoAndar;
       return new Promise((resolve) => (terminar = resolve));
@@ -380,10 +316,10 @@ describe('Envio do arquivo de um documento exigido', () => {
     const anuncio = (): string => tela.querySelector('[role="status"]')?.textContent?.trim() ?? '';
 
     andar('enviando', 50);
-    fixture.detectChanges();
+    cenario.fixture.detectChanges();
     const durante = anuncio();
     andar('confirmando', 100);
-    fixture.detectChanges();
+    cenario.fixture.detectChanges();
 
     expect(durante).not.toBe('');
     expect(anuncio()).not.toBe(durante);

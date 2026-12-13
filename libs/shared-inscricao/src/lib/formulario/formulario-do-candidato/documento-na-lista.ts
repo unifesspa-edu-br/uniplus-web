@@ -10,6 +10,7 @@ export interface IntegranteDoItem {
   readonly exigido: boolean;
   readonly atendido: boolean;
   readonly rotuloDaSituacao: string;
+  readonly acoes: DocumentoAvaliado['acoes'];
 }
 
 function situacaoDosIntegrantes(
@@ -61,6 +62,7 @@ function exigidasDosIntegrantes(
       exigenciaId: documento.exigenciaId,
       ocorrenciaId: i.ocorrenciaId,
       enviavel: i.ocorrenciaId !== null,
+      acoes: i.acoes,
       texto: i.titulo === null ? documento.nome : `${documento.nome} — ${i.titulo}`,
     }));
 }
@@ -148,21 +150,24 @@ export function paraALista(documento: DocumentoAvaliado, rotulo: string): Docume
     chave,
     juntado: false,
     rotulo,
-    exigidas: exigidasDoDocumento(documento, chave, rotulo),
+    exigidas: exigidasDoDocumento(documento, rotulo),
     ...situacaoNaLista(documento),
     obrigatorio: documento.obrigatorio,
     ...limitesDoDocumento(documento),
   };
 }
 
-function exigidasDoDocumento(
-  documento: DocumentoAvaliado,
-  chave: string,
-  rotulo: string,
-): ExigenciaPedida[] {
+function exigidasDoDocumento(documento: DocumentoAvaliado, rotulo: string): ExigenciaPedida[] {
   if (!documento.exigido) return [];
-  const { exigenciaId, ocorrenciaId } = documento;
-  return [{ chave, exigenciaId, ocorrenciaId, enviavel: ehEnviavel(documento), texto: rotulo }];
+  const exigencia: ExigenciaPedida = {
+    chave: chaveDaExigencia(documento),
+    exigenciaId: documento.exigenciaId,
+    ocorrenciaId: documento.ocorrenciaId,
+    enviavel: ehEnviavel(documento),
+    acoes: documento.acoes,
+    texto: rotulo,
+  };
+  return [exigencia];
 }
 
 function ehEnviavel(documento: DocumentoAvaliado): boolean {

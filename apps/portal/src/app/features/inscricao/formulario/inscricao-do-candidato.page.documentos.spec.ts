@@ -6,6 +6,7 @@ import {
   type InscricaoRequest,
   BlocoSistemaCodigo,
   SituacaoDoArquivoDoCandidatoCodigo,
+  SituacaoInscricaoCodigo,
   TipoPaginaFormularioCodigo,
 } from '@uniplus/shared-data/selecao';
 import { passarOTempo } from '@uniplus/shared-testing';
@@ -217,8 +218,12 @@ describe('InscricaoDoCandidatoPage', () => {
     cenario.servico.inscricao = inscricao({
       ...RESPONDIDA,
       avaliacao: comArquivoEm(SituacaoDoArquivoDoCandidatoCodigo.EM_VERIFICACAO),
+      situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Enviada' },
     });
     const tela = await cenario.abrir();
+    const documentos = await irAosDocumentos(tela);
+    expect(documentos.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
+    expect(documentos.querySelector<HTMLInputElement>('input[type="file"]')?.disabled).toBe(false);
 
     expect(tela.querySelector('#inscricao-motivo-envio')?.textContent).toContain(AGUARDE);
     await cenario.irAoUltimoPasso(tela);

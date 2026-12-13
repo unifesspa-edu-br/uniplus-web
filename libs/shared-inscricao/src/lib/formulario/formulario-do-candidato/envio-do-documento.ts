@@ -9,7 +9,11 @@ import {
 } from '@angular/core';
 
 import { ProblemI18nService } from '@uniplus/shared-core/http';
-import { type ArquivoEmEnvio, FileUploadComponent } from '@uniplus/shared-ui/components';
+import {
+  type ArquivoEmEnvio,
+  type RecusaDoCampo,
+  FileUploadComponent,
+} from '@uniplus/shared-ui/components';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import type { DocumentoExigido } from '../lista-de-documentos/lista-de-documentos';
 import {
@@ -47,12 +51,6 @@ function arquivosConfirmados(
   return [...doServidor.values()];
 }
 
-function semId(ids: ReadonlySet<string>, id: string): Set<string> {
-  const restantes = new Set(ids);
-  restantes.delete(id);
-  return restantes;
-}
-
 function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
   return {
     id,
@@ -65,7 +63,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
 
 /**
  * O envio dos arquivos de UMA exigência de documento: escolher por teclado ou arrastando, acompanhar o
- * progresso, ver o que foi enviado e remover enquanto a inscrição é rascunho. A tela não fala com a API:
+ * progresso, ver o que foi enviado e remover conforme as ações informadas pela API. A tela não fala com a API:
  * o `EnvioDeDocumentos` de quem hospeda faz o caminho até o armazenamento.
  */
 @Component({
@@ -122,7 +120,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
         [maxSizeMb]="regras().tamanhoMaximoMb"
         [descritoPor]="quantidadeMinima() > 1 ? idDaDica : null"
         [permitirBaixar]="true"
-        [mensagemExterna]="falhaAoRemover() ?? falhaAoBaixar() ?? erroDoServidor()"
+        [mensagemExterna]="falhaAoBaixar() ?? erroDoServidor()"
         (arquivosEscolhidos)="enviarTodos($event)"
         (tentarDeNovo)="tentarDeNovo($event)"
         (itemRetirado)="retirar($event)"
@@ -153,8 +151,6 @@ export class EnvioDoDocumentoComponent {
   readonly situacao = input<SituacaoDaExigencia | null>(null);
   /** Enviar vale enquanto a inscrição não está sendo enviada, inclusive na correção de uma já enviada. */
   readonly podeEnviar = input(true);
-  /** Remover só vale enquanto a inscrição é rascunho: depois do envio o arquivo é retido. */
-  readonly podeRemover = input(true);
 
   protected readonly regras = computed(() =>
     regrasDoArquivo(this.formatos(), this.tamanhoMaximoBytes()),
@@ -166,7 +162,7 @@ export class EnvioDoDocumentoComponent {
   private readonly removidos = signal<ReadonlySet<string>>(new Set());
   /** Os arquivos cuja remoção está em curso: um segundo clique não dispara outra. */
   private readonly removendo = signal<ReadonlySet<string>>(new Set());
-  protected readonly falhaAoRemover = signal<string | null>(null);
+  protected readonly falhaAoRemover = signal<ReadonlyMap<string, RecusaDoCampo>>(new Map());
   protected readonly falhaAoBaixar = signal<string | null>(null);
   /** Os arquivos cujo acesso está sendo pedido: um segundo clique não dispara outro download. */
   private readonly baixando = new Set<string>();
@@ -203,13 +199,10 @@ export class EnvioDoDocumentoComponent {
       id: arquivo.arquivoId,
       nome: arquivo.rotulo,
       detalhe: detalheDoArquivoEnviado(arquivo),
+      recusa: this.falhaAoRemover().get(arquivo.arquivoId),
       ...faseDaVerificacao(arquivo),
       progresso: 100,
-      podeRetirar:
-        arquivo.situacao !== 'SUBSTITUIDO' &&
-        arquivo.situacao !== 'RETIRADO' &&
-        this.podeRemover() &&
-        !removendo.has(arquivo.arquivoId),
+      podeRetirar: arquivo.acoes.podeRemover && !removendo.has(arquivo.arquivoId),
     };
   }
 
@@ -218,7 +211,7 @@ export class EnvioDoDocumentoComponent {
   }
 
   protected enviarTodos(arquivos: readonly File[]): void {
-    this.falhaAoRemover.set(null);
+    this.falhaAoRemover.set(new Map());
     this.falhaAoBaixar.set(null);
     for (const arquivo of arquivos) {
       const id = `envio-${this.proximoLocal++}`;
@@ -230,7 +223,7 @@ export class EnvioDoDocumentoComponent {
 
   protected tentarDeNovo(id: string): void {
     if (!this.podeEnviar()) return;
-    this.falhaAoRemover.set(null);
+    this.falhaAoRemover.set(new Map());
     this.falhaAoBaixar.set(null);
     void this.enviar(id);
   }
@@ -238,7 +231,7 @@ export class EnvioDoDocumentoComponent {
   protected async baixar(id: string): Promise<void> {
     if (this.baixando.has(id)) return;
     this.baixando.add(id);
-    this.falhaAoRemover.set(null);
+    this.falhaAoRemover.set(new Map());
     this.falhaAoBaixar.set(null);
     try {
       const desfecho = await this.envio().baixar(id);
@@ -252,7 +245,7 @@ export class EnvioDoDocumentoComponent {
   }
 
   protected async retirar(id: string): Promise<void> {
-    this.falhaAoRemover.set(null);
+    this.falhaAoRemover.set(new Map());
     this.falhaAoBaixar.set(null);
     if (this.emAndamento().some((a) => a.id === id)) {
       this.retirarLocal(id);
@@ -266,9 +259,9 @@ export class EnvioDoDocumentoComponent {
     this.removendo.update((atual) => new Set(atual).add(id));
     const desfecho = await this.envio().remover(id);
     if (this.destruido) return;
-    this.removendo.update((atual) => semId(atual, id));
+    this.removendo.update((atual) => new Set([...atual].filter((arquivoId) => arquivoId !== id)));
     if (!desfecho.ok) {
-      this.falhaAoRemover.set(desfecho.mensagem || this.problemas.semResposta().title);
+      this.falhaAoRemover.update((atual) => new Map(atual).set(id, desfecho.recusa));
       return;
     }
     this.removidos.update((atual) => new Set(atual).add(id));
@@ -307,7 +300,7 @@ export class EnvioDoDocumentoComponent {
   private async descartar(arquivoId: string): Promise<void> {
     const desfecho = await this.envio().remover(arquivoId);
     if (!this.destruido && !desfecho.ok)
-      this.falhaAoRemover.set(desfecho.mensagem || this.problemas.semResposta().title);
+      this.falhaAoRemover.update((atual) => new Map(atual).set(arquivoId, desfecho.recusa));
   }
 
   private atualizar(id: string, alteracao: Partial<ArquivoEmEnvio>): void {
