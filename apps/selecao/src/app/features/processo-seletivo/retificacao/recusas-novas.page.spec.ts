@@ -172,7 +172,7 @@ describe('recusas de inclusão', () => {
     await recusar(
       origem,
       '/cronograma/fases/1/bancasRequeridas/0',
-      'uniplus.selecao.retificacao.banca_nova_em_fase_concluida',
+      'uniplus.selecao.retificacao.fase_nova_ja_iniciada',
     );
     const banca = tela().querySelector('[data-chave-da-banca="banca-nova"]');
     expect(banca?.textContent).toContain(titulo);
