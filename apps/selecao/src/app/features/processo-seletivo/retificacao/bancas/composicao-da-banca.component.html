@@ -60,9 +60,11 @@
         inputmode="numeric"
         [id]="idBase() + '-minimo'"
         [value]="intervalo.minimo"
-        [attr.aria-describedby]="idBase() + '-recusas-composicao'"
+        [attr.aria-invalid]="errosDaFaixa().minimo ? 'true' : null"
+        [attr.aria-describedby]="idBase() + '-erro-minimo ' + idBase() + '-recusas-composicao'"
         (input)="faixa('minimo', minimo.value)"
       />
+      <p class="field__erro" [id]="idBase() + '-erro-minimo'">{{ errosDaFaixa().minimo }}</p>
     </div>
     <div class="form-field">
       <label class="label" [for]="idBase() + '-maximo'">Máximo de integrantes</label>
@@ -73,9 +75,11 @@
         inputmode="numeric"
         [id]="idBase() + '-maximo'"
         [value]="intervalo.maximo"
-        [attr.aria-describedby]="idBase() + '-recusas-composicao'"
+        [attr.aria-invalid]="errosDaFaixa().maximo ? 'true' : null"
+        [attr.aria-describedby]="idBase() + '-erro-maximo ' + idBase() + '-recusas-composicao'"
         (input)="faixa('maximo', maximo.value)"
       />
+      <p class="field__erro" [id]="idBase() + '-erro-maximo'">{{ errosDaFaixa().maximo }}</p>
     </div>
   }
   <sel-recusas-do-campo

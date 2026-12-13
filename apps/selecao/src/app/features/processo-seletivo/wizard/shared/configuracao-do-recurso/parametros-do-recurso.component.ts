@@ -78,6 +78,7 @@ export class ParametrosDoRecursoComponent {
   readonly prefixoDoId = input.required<string>();
   readonly desabilitado = input(false);
   readonly avisarValorNaoAceito = input(false);
+  readonly manterValorInvalido = input(false);
   /**
    * A cópia do tipo de alguma banca do lugar diz que o recurso dela se encerra na 1ª instância. A
    * tela só avisa: quem recusa a instância superior nesse caso é a API, na publicação.

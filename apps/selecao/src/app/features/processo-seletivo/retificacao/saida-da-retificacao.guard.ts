@@ -28,6 +28,7 @@ export class SaidaDaRetificacao {
   readonly preenchido = computed(
     () =>
       this.publicacao.edicao.alterada() ||
+      this.publicacao.edicao.entradasInvalidas.temAlguma() ||
       this.publicacao.edicao.faltasDasDatas().length > 0 ||
       this.publicacao.ato.preenchido() ||
       this.publicacao.ciclos.marcados().length > 0 ||

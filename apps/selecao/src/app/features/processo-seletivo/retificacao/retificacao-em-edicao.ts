@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { EntradasInvalidasDaRetificacao } from './entradas-invalidas-da-retificacao';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import type {
@@ -58,6 +59,9 @@ export interface ResultadoDaTrocaDeBase {
  */
 @Injectable()
 export class RetificacaoEmEdicao {
+  readonly entradasInvalidas =
+    inject(EntradasInvalidasDaRetificacao, { optional: true }) ??
+    new EntradasInvalidasDaRetificacao();
   readonly revisaoDaEdicao = signal(0);
   readonly faseDasExigenciasNovas = signal('');
   readonly base = signal<VersaoBaseDaRetificacao | null>(null);
@@ -113,6 +117,7 @@ export class RetificacaoEmEdicao {
 
   /** Começa a edição sobre uma versão lida, descartando o que havia. */
   abrir(base: VersaoBaseDaRetificacao): void {
+    this.entradasInvalidas.limparTudo();
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.exigenciasRetiradasAntes.set([]);
     this.base.set(base);
@@ -221,6 +226,7 @@ export class RetificacaoEmEdicao {
 
   /** Volta o documento à base; a base e o ETag continuam os mesmos. */
   descartar(): void {
+    this.entradasInvalidas.limparTudo();
     const base = this.base();
     if (base === null) return;
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
@@ -233,6 +239,7 @@ export class RetificacaoEmEdicao {
 
   /** Esquece base e documento, quando a página passa a outro processo. */
   fechar(): void {
+    this.entradasInvalidas.limparTudo();
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.exigenciasRetiradasAntes.set([]);
     this.base.set(null);

@@ -91,6 +91,7 @@ export class PrazoDoRecursoComponent {
   readonly faltaDaUnidade = input<string | null>(null);
 
   readonly avisarValorNaoAceito = input(false);
+  readonly manterValorInvalido = input(false);
   protected readonly valorNaoAceito = signal(false);
 
   readonly valorAlterado = output<string>();
@@ -157,7 +158,7 @@ export class PrazoDoRecursoComponent {
   }
 
   protected encerrarEdicao(evento: Event): void {
-    if (!this.valorNaoAceito()) return;
+    if (!this.valorNaoAceito() || this.manterValorInvalido()) return;
     (evento.target as HTMLInputElement).value = this.valor();
     this.valorNaoAceito.set(false);
   }
