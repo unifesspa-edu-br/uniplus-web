@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, output } from '@a
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { faseEmConsulta } from '../consulta-da-fase';
+import { dataLegivelDaRetificacao } from '../data-legivel-da-retificacao';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import {
   diferencasDasBancas,
@@ -10,6 +11,8 @@ import {
 } from './diferencas-das-bancas';
 
 const NOMES: Record<string, string> = {
+  formaDaSessao: 'forma da sessão',
+  dataDeLiberacao: 'liberação da declaração',
   tipoBancaCodigo: 'tipo da banca',
   formaDeAberturaDoRecurso: 'abertura do recurso',
   divisao: 'divisão de votos',
@@ -111,8 +114,18 @@ function descricao(item: DiferencaDasBancas, nome: string): string {
 
 function campos(alteracoes: readonly CampoAlterado[]): string {
   return alteracoes
-    .map((item) => `${NOMES[item.campo]} de ${valor(item.antes)} para ${valor(item.depois)}`)
+    .map(
+      (item) =>
+        `${NOMES[item.campo]} de ${valorDoCampo(item.campo, item.antes)} para ${valorDoCampo(item.campo, item.depois)}`,
+    )
     .join('; ');
+}
+
+function valorDoCampo(campo: string, item: unknown): string {
+  if (campo === 'dataDeLiberacao')
+    return dataLegivelDaRetificacao(typeof item === 'string' ? item : undefined);
+  if (campo === 'formaDaSessao') return typeof item === 'string' ? item : 'não definida';
+  return valor(item);
 }
 
 function valor(item: unknown): string {
