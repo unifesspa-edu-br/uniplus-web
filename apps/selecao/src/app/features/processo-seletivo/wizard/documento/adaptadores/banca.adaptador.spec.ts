@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ModoDeDeliberacao } from '@uniplus/shared-data/selecao';
+import { ModoDeDeliberacao, ModoDaDeliberacao } from '@uniplus/shared-data/selecao';
 import { regraNova } from '../../shared/deliberacao/regra-de-deliberacao';
 import { bancaParaDocumento, bancaParaModelo } from './banca.adaptador';
 
@@ -88,4 +88,23 @@ describe('nomes copiados da banca', () => {
     const alterada = { ...bancaParaModelo(original), categoriasDocumentoIds: ['B'] };
     expect(bancaParaDocumento(original, alterada)).not.toHaveProperty('categoriasDocumentoNomes');
   });
+});
+
+it('preserva suplentes e quórum gravados ao receber texto inválido', () => {
+  const original = {
+    ...banca,
+    regraDeDeliberacao: {
+      ...banca.regraDeDeliberacao,
+      modo: ModoDaDeliberacao.COLEGIADA_COM_VOTACAO,
+    },
+  };
+  const modelo = bancaParaModelo(original);
+  if (!modelo.regraDeDeliberacao) throw new Error('Regra ausente');
+  for (const texto of ['2.5', 'abc', '-1']) {
+    const resultado = bancaParaDocumento(original, {
+      ...modelo,
+      regraDeDeliberacao: { ...modelo.regraDeDeliberacao, suplentes: texto, quorum: texto },
+    });
+    expect(resultado.regraDeDeliberacao).toMatchObject({ suplentes: 2, quorum: 2 });
+  }
 });

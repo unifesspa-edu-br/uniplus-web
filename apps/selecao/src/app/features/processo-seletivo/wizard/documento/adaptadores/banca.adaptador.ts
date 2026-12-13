@@ -1,3 +1,5 @@
+import { lerInteiro } from '../../shared/ler-inteiro';
+import { normalizarRegra } from '../../shared/deliberacao/regra-de-deliberacao';
 import {
   ConsequenciaDoDescumprimentoCodigo,
   ModoDeDeliberacao,
@@ -14,7 +16,7 @@ import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models
 import { mudou } from '../mudou';
 import { membroDoEnum } from '../membro-do-enum';
 import { comCampo } from '../edicoes/secao-do-documento';
-import { retirarComposicaoOposta } from '../edicoes/composicao-da-banca.edicao';
+import { retirarComposicaoOposta } from '../edicoes/retirar-composicao-oposta';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Regra = DocumentoDaConfiguracaoRegraDeDeliberacao;
@@ -91,9 +93,13 @@ function camposNovosParaModelo(banca: Banca) {
 }
 
 function numero(texto: string): number | undefined {
-  if (!/^\d+$/.test(texto)) return undefined;
-  const valor = Number(texto);
-  return Number.isSafeInteger(valor) && valor <= 2147483647 ? valor : undefined;
+  const valor = lerInteiro(texto);
+  return Number.isNaN(valor) || valor > 2147483647 ? undefined : valor;
+}
+
+export function normalizarRegraDoDocumento(regra: Regra): Regra {
+  const modelo = regraParaModelo(regra);
+  return modelo ? regraParaDocumento(regra, normalizarRegra(modelo)) : regra;
 }
 
 function regraParaDocumento(atual: Regra, valor: RegraDeDeliberacaoDaBanca): Regra {
@@ -101,13 +107,26 @@ function regraParaDocumento(atual: Regra, valor: RegraDeDeliberacaoDaBanca): Reg
   let regra = atual;
   if (mudou(anterior?.modo, valor.modo))
     regra = comCampo(regra, 'modo', membroDoEnum(ModoDaDeliberacao, valor.modo));
-  for (const campo of ['integrantes', 'suplentes', 'quorum'] as const)
-    if (mudou(anterior?.[campo], valor[campo]))
-      regra = comCampo(regra, campo, numero(valor[campo]));
+  regra = numerosDaRegra(regra, valor, anterior);
   regra = composicaoDaRegra(regra, valor, anterior);
   if (mudou(anterior?.temVicePresidente, valor.temVicePresidente))
     regra = comCampo(regra, 'temVicePresidente', valor.temVicePresidente);
   return retirarRotulosAlterados(atual, escolhasDaRegra(regra, valor, anterior));
+}
+
+function numerosDaRegra(
+  atual: Regra,
+  valor: RegraDeDeliberacaoDaBanca,
+  anterior: RegraDeDeliberacaoDaBanca | null,
+): Regra {
+  let regra = atual;
+  for (const campo of ['integrantes', 'suplentes', 'quorum'] as const)
+    if (
+      mudou(anterior?.[campo], valor[campo]) &&
+      (valor[campo] === '' || numero(valor[campo]) !== undefined)
+    )
+      regra = comCampo(regra, campo, numero(valor[campo]));
+  return regra;
 }
 
 function composicaoDaRegra(
