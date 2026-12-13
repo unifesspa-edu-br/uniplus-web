@@ -56,8 +56,10 @@ import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-ret
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
 import { VersoesAnteriores } from './exigencias/versoes-anteriores.service';
 import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { CatalogoDeBancas } from '../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { BancasDaRetificacaoComponent } from './bancas/bancas-da-retificacao.component';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
+import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-alteradas.component';
 
 const TITULO_DA_FALHA: Record<string, string> = {
   idInvalido: 'Endereço inválido',
@@ -90,6 +92,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     ArquivosDaRetificacaoComponent,
     ResumoDasDatasAlteradasComponent,
     ResumoDasExigenciasAlteradasComponent,
+    ResumoDasBancasAlteradasComponent,
     ResumoDaPublicacaoComponent,
     ConfirmacaoDaRetificacaoComponent,
     FalhaDaApiComponent,
@@ -103,6 +106,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     VersoesAnteriores,
     ConversaoDasExigenciasNovas,
     CatalogoDeDocumentos,
+    CatalogoDeBancas,
     LeituraDaVersaoVigente,
     AtoDaRetificacaoEmEdicao,
     ArquivosDaRetificacao,

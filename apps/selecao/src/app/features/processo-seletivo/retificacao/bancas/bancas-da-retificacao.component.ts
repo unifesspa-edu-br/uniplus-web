@@ -25,12 +25,12 @@ import { VocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabulario
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retificacao.component';
+import type { DiferencaDasBancas } from './diferencas-das-bancas';
 
 @Component({
   selector: 'sel-bancas-da-retificacao',
   imports: [ParteDeBancasDaRetificacaoComponent],
   providers: [
-    CatalogoDeBancas,
     CatalogoDasConsequenciasDeIndeferimento,
     CatalogoDasOpcoesDoRecurso,
     VocabulariosDaRegra,
@@ -141,6 +141,36 @@ export class BancasDaRetificacaoComponent {
   );
 
   private iniciou = false;
+
+  focarDiferenca(diferenca: DiferencaDasBancas): void {
+    if (!this.aberta()) this.alternar();
+    afterNextRender(() => this.focarDestino(diferenca), { injector: this.injector });
+  }
+
+  private focarDestino(diferenca: DiferencaDasBancas): void {
+    const base = `retificacao-${diferenca.parte.tipo}-${diferenca.parte.chave}`;
+    const documento = this.elemento.nativeElement.ownerDocument;
+    const secao = documento.getElementById(`${base}-titulo`)?.parentElement;
+    const destino = this.controleDaDiferenca(diferenca, base, secao);
+    destino?.focus();
+    destino?.scrollIntoView({ block: 'nearest' });
+  }
+
+  private controleDaDiferenca(
+    diferenca: DiferencaDasBancas,
+    base: string,
+    secao?: HTMLElement | null,
+  ): HTMLElement | null {
+    if (diferenca.estado === 'recurso') {
+      const recursos = secao?.querySelectorAll('sel-parametros-do-recurso');
+      return recursos?.[diferenca.posicaoDoRecurso ?? 0]?.querySelector('input, select') ?? null;
+    }
+    const sufixo =
+      diferenca.banca && diferenca.estado !== 'retirada'
+        ? `tipo-${diferenca.banca.chave}`
+        : 'bancas-tipo';
+    return this.elemento.nativeElement.ownerDocument.getElementById(`${base}-${sufixo}`);
+  }
 
   constructor() {
     effect(() => {
