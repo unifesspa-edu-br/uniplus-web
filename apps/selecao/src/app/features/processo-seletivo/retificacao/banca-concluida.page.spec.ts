@@ -24,9 +24,9 @@ let http: HttpTestingController;
 const tela = () => pagina.nativeElement as HTMLElement;
 const publicacao = () => pagina.debugElement.injector.get(PublicacaoDaRetificacao);
 const rota = () => `${rotaDoProcesso(PROCESSO_ID)}/retificacoes`;
-const titulo = 'A fase nova precisa começar depois do momento da retificação';
+const titulo = 'Banca nova em fase já concluída';
 const detalhe = 'Confira o início da fase.';
-const codigo = 'uniplus.selecao.retificacao.fase_nova_ja_iniciada';
+const codigo = 'uniplus.selecao.retificacao.banca_nova_em_fase_concluida';
 const falha = {
   status: 422,
   statusText: 'Recusado',
@@ -160,6 +160,8 @@ it.each([
 ])('mostra a recusa da %s junto de %s', async (origem, campo, identificador) => {
   const resposta = {
     ...problema(campo),
+    code: 'uniplus.selecao.retificacao.fase_nova_ja_iniciada',
+    title: 'A fase nova precisa começar depois do momento da retificação',
     errors: [{ field: campo, code: 'fase_nova_ja_iniciada', message: 'Data recusada pela API' }],
   };
   await recusar(origem, campo, resposta);

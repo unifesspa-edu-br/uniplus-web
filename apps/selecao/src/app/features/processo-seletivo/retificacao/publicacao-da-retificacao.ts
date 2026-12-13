@@ -228,7 +228,12 @@ function detalheDaRecusa(
   recusa: import('@uniplus/shared-core/http').RecusaDoProblema,
   problema: ProblemDetails,
 ) {
-  if (!CODIGOS_COM_DETALHE.includes(recusa.codigo) || !problema.detail) return recusa;
+  const banca = /^\/(?:cronograma\/fases\/\d+\/bancasRequeridas|etapas\/\d+\/bancas)\/\d+$/.test(
+    recusa.campo,
+  );
+  const mesmoCodigo = recusa.codigo === problema.code;
+  if ((!CODIGOS_COM_DETALHE.includes(recusa.codigo) && !(banca && mesmoCodigo)) || !problema.detail)
+    return recusa;
   const textos = [recusa.mensagem, problema.title, problema.detail].filter(Boolean);
   return { ...recusa, mensagem: [...new Set(textos)].join(' — ') };
 }
