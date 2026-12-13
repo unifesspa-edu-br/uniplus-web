@@ -1,10 +1,15 @@
 import { expect, it } from 'vitest';
 import type { components } from './schema';
 
+type Banca = components['schemas']['DocumentoDaConfiguracaoBancas'];
+const ausenciaDeFormaDaSessaoEmBanca: 'formaDaSessao' extends keyof Banca ? true : false = false;
+const ausenciaDeDeclaracaoDeParticipacaoEmBanca: 'declaracaoDeParticipacao' extends keyof Banca
+  ? true
+  : false = false;
+
 it('mantem a extensao local ate o contrato gerado incluir os campos', () => {
-  const banca = {} as components['schemas']['DocumentoDaConfiguracaoBancas'];
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(banca.formaDaSessao).toBeUndefined();
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(banca.declaracaoDeParticipacao).toBeUndefined();
+  expect([ausenciaDeFormaDaSessaoEmBanca, ausenciaDeDeclaracaoDeParticipacaoEmBanca]).toEqual([
+    false,
+    false,
+  ]);
 });

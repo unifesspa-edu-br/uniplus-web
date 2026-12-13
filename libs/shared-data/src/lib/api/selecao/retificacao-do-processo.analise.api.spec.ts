@@ -12,7 +12,7 @@ const IDENTIFICADOR = 'processo-ficticio';
 const ROTA = `${BASE}/api/selecao/processos-seletivos/${IDENTIFICADOR}/retificacoes/analise`;
 const ETAG = 'W/"versao:1"';
 const CORPO = {
-  configuracao: { formato: 'uniplus.selecao.configuracao', versaoFormato: 1 },
+  configuracao: { formato: 'uniplus.selecao.configuracao', versaoFormato: 1 } as const,
   ciclosNovos: [],
   periodoInscricaoInicio: '2027-01-01T00:00:00Z',
   periodoInscricaoFim: '2027-01-30T00:00:00Z',

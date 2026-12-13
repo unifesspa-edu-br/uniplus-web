@@ -56,7 +56,7 @@ export type { CausasDistribuidas } from './causas-distribuidas';
 export { textoDaRecusaOuTitulo, textoDasCausas, textoDasCausasOuTitulo } from './texto-das-causas';
 export type { CausaDeCampo, CausaGeral, CausasDoProblema } from './causas-do-problema';
 
-export { paginaDoErro, paginaDoProblema } from './pagina-do-erro';
+export { paginaDoErro, paginaDoProblema, paginaHttps } from './pagina-do-erro';
 export { identificadoresDoErro, recusasDoProblema } from './recusas-do-problema';
 export type { RecusaDoProblema, RecusasDoProblema } from './recusas-do-problema';
 
