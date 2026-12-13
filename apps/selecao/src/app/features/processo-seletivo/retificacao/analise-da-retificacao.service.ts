@@ -59,6 +59,7 @@ export class AnaliseDaRetificacao {
 
 export function problemaDaAnalise(problema: ProblemDetails): ProblemDetails {
   const codigo = problema.code;
+  if (problema.status === 422 && problema.errors?.length) return problema;
   if (codigo.endsWith('.geo_indisponivel')) return problemaDaConferenciaGeografica(problema);
   let mensagem = 'Não foi possível conferir a retificação. Tente de novo.';
   if (codigo.endsWith('.transicao_invalida'))
