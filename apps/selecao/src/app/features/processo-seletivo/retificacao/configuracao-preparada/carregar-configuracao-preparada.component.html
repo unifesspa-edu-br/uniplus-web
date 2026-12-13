@@ -1,0 +1,48 @@
+<section aria-labelledby="titulo-carga">
+  <h2 id="titulo-carga">Carregar configuração preparada</h2>
+  <p>Escolha um arquivo JSON de até 2 MiB. As alterações serão aplicadas à edição atual.</p>
+  <sel-escolha-de-documento
+    rotulo="Escolher arquivo JSON"
+    [bloqueada]="false"
+    (iniciada)="iniciar()"
+    (lido)="carregar($event)"
+    (arquivoRecusado)="recusar($event)"
+  />
+  <div aria-live="polite" aria-atomic="true">
+    @if (resultado(); as resultado) {
+      @if ('recusas' in resultado) {
+        <div #resumo tabindex="-1">
+          <h3>Não foi possível carregar a configuração</h3>
+          <ul>
+            @for (recusa of resultado.recusas; track $index) {
+              <li>{{ recusa }}</li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <div>
+          <h3>O que entrou</h3>
+          @if (resultado.incorporado.length) {
+            <ul>
+              @for (item of resultado.incorporado; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          } @else {
+            <p>Nenhuma inclusão.</p>
+          }
+          <h3>O que ficou de fora</h3>
+          @if (resultado.deixadoDeFora.length) {
+            <ul>
+              @for (item of resultado.deixadoDeFora; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          } @else {
+            <p>Nenhuma diferença.</p>
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

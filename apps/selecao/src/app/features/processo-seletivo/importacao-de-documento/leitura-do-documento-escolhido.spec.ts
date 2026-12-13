@@ -8,6 +8,12 @@ describe('leitura do documento escolhido', () => {
     expect(await lerDocumentoEscolhido(arquivo)).toEqual({ ok: true, texto });
   });
 
+  it('recusa arquivo acima de 2 MiB antes de ler', async () => {
+    const arquivo = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'grande.json');
+    const resultado = await lerDocumentoEscolhido(arquivo);
+    expect(resultado).toEqual({ ok: false, mensagem: 'O arquivo ultrapassa o limite de 2 MiB.' });
+  });
+
   it('recusa bytes que não são UTF-8', async () => {
     const arquivo = new File([new Uint8Array([0xff])], 'documento.json');
     expect(await lerDocumentoEscolhido(arquivo)).toEqual({
