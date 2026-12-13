@@ -1,3 +1,4 @@
+import { destinoDaRecusaDaBanca } from './bancas/destino-da-recusa-da-banca';
 import { EntradasInvalidasDaRetificacao } from './entradas-invalidas-da-retificacao';
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
 import { cicloNovoNaoDeclarado, recusaSoDaListaDeCiclosNovos } from './recusa-de-ciclo-novo';
@@ -138,7 +139,7 @@ export class RetificacaoDoProcessoPage {
   private readonly injetor = inject(Injector);
   protected readonly focoDeBancaTradicional = computed(() => {
     const primeira = this.publicacao.recusas()[0];
-    if (!primeira || primeira.codigo === 'banca.papel_incompativel_com_a_conferencia') return false;
+    if (!primeira || destinoDaRecusaDaBanca(primeira.codigo) === 'tipo') return false;
     if (primeira.campo.includes('/itensDeConferencia/')) return false;
     return (
       [...this.publicacao.recusasDasBancas().values()].some(

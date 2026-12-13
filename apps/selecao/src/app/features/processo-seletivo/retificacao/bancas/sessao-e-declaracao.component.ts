@@ -1,3 +1,4 @@
+import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -88,10 +89,6 @@ export class SessaoEDeclaracaoComponent {
   }
 
   protected recusasDoCampo(campo: 'forma' | 'liberacao'): readonly RecusaOrdenada[] {
-    const codigo =
-      campo === 'forma'
-        ? 'banca.forma_da_sessao_incoerente'
-        : 'banca.liberacao_da_declaracao_incoerente';
-    return this.recusas().filter((recusa) => recusa.codigo === codigo);
+    return this.recusas().filter((recusa) => destinoDaRecusaDaBanca(recusa.codigo) === campo);
   }
 }

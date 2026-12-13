@@ -1,0 +1,85 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpHeaders } from '@angular/common/http';
+import { ModalidadesApi } from '@uniplus/shared-data/configuracao';
+import { of } from 'rxjs';
+import { describe, expect, it } from 'vitest';
+import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
+import { SessaoEDeclaracaoComponent } from './sessao-e-declaracao.component';
+import { recusasDoTipoDaBanca } from './recusas-do-tipo-da-banca';
+import { identidadeDoItem, recusasDosItensDeConferencia } from './recusas-dos-itens-de-conferencia';
+
+const banca = { chave: 'banca', tipoBancaCodigo: 'TIPO' };
+const comum = {
+  campo: '/etapas/0/bancas/0',
+  pagina: null,
+  identificadores: [],
+  ordem: 0,
+  resposta: 0,
+  origem: 'publicacao' as const,
+  aConferir: false,
+  mensagem: 'Confira a informação.',
+};
+const codigo = (sufixo: string) => `uniplus.selecao.banca.${sufixo}`;
+
+const provedorDeModalidades = {
+  provide: ModalidadesApi,
+  useValue: { listar: () => of({ ok: true, data: [], status: 200, headers: new HttpHeaders() }) },
+};
+
+function montarComposicao() {
+  TestBed.configureTestingModule({
+    imports: [ComposicaoDaBancaComponent],
+    providers: [provedorDeModalidades],
+  });
+  const tela = TestBed.createComponent(ComposicaoDaBancaComponent);
+  tela.componentRef.setInput('idBase', 'banca');
+  tela.componentRef.setInput('banca', banca);
+  return tela;
+}
+
+function montarSessao() {
+  TestBed.configureTestingModule({ imports: [SessaoEDeclaracaoComponent] });
+  const tela = TestBed.createComponent(SessaoEDeclaracaoComponent);
+  tela.componentRef.setInput('identificadorBase', 'banca');
+  tela.componentRef.setInput('banca', banca);
+  return tela;
+}
+
+describe('recusas com código completo', () => {
+  it('encaminha a recusa ao tipo da banca', () => {
+    const recusa = { ...comum, codigo: codigo('papel_incompativel_com_a_conferencia') };
+    expect(recusasDoTipoDaBanca([recusa])).toEqual([recusa]);
+  });
+  it('mostra a recusa junto à composição', () => {
+    const tela = montarComposicao();
+    tela.componentRef.setInput('recusas', [
+      { ...comum, codigo: codigo('faixa_de_integrantes_invalida') },
+    ]);
+    tela.detectChanges();
+    expect(
+      tela.nativeElement.querySelector('[data-recusa-composicao="composicao"]').textContent,
+    ).toContain(comum.mensagem);
+  });
+  it('mostra a recusa junto à forma da sessão', () => {
+    const tela = montarSessao();
+    tela.componentRef.setInput('recusas', [
+      { ...comum, codigo: codigo('forma_da_sessao_incoerente') },
+    ]);
+    tela.detectChanges();
+    expect(tela.nativeElement.querySelector('[data-recusa-sessao="forma"]').textContent).toContain(
+      comum.mensagem,
+    );
+  });
+  it('associa a recusa ao item enviado', () => {
+    const documento = {
+      etapas: [{ chave: 'etapa', bancas: [{ ...banca, itensDeConferencia: [{ chave: 'item' }] }] }],
+    };
+    const recusa = {
+      ...comum,
+      campo: '/etapas/0/bancas/0/itensDeConferencia/0',
+      codigo: codigo('modalidade_do_item_fora_da_competencia'),
+    };
+    const resultado = recusasDosItensDeConferencia([recusa], documento, 'Confira');
+    expect(resultado.get(identidadeDoItem('banca', 'item'))?.[0].mensagem).toBe(comum.mensagem);
+  });
+});

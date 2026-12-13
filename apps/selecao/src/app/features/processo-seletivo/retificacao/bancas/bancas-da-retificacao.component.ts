@@ -1,3 +1,4 @@
+import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -249,12 +250,10 @@ export class BancasDaRetificacaoComponent {
   }
 
   private seletorDaRecusa(codigo: string): string {
-    if (codigo === 'banca.forma_da_sessao_incoerente') return '[data-recusa-sessao="forma"]';
-    if (codigo === 'banca.liberacao_da_declaracao_incoerente')
-      return '[data-recusa-sessao="liberacao"]';
-    if (codigo === 'banca.limite_de_cadastros_invalido') return '[data-recusa-composicao="limite"]';
-    if (codigo.startsWith('banca.faixa_') || codigo === 'banca.integrantes_exatos_com_faixa')
-      return '[data-recusa-composicao="composicao"]';
+    const destino = destinoDaRecusaDaBanca(codigo);
+    if (destino === 'forma' || destino === 'liberacao') return `[data-recusa-sessao="${destino}"]`;
+    if (destino === 'limite' || destino === 'composicao')
+      return `[data-recusa-composicao="${destino}"]`;
     return '';
   }
 

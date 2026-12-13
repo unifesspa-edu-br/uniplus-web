@@ -1,3 +1,4 @@
+import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import type {
@@ -113,15 +114,10 @@ export class ComposicaoDaBancaComponent {
   }
 
   protected recusasDoCampo(campo: 'composicao' | 'limite'): readonly RecusaOrdenada[] {
-    return this.recusas().filter((recusa) =>
-      campo === 'limite'
-        ? recusa.codigo === 'banca.limite_de_cadastros_invalido' ||
-          recusa.campo.includes('limiteDeCadastrosPorAvaliador')
-        : [
-            'banca.faixa_de_integrantes_invalida',
-            'banca.integrantes_exatos_com_faixa',
-            'banca.faixa_exige_ato_individual_sem_votacao',
-          ].includes(recusa.codigo),
+    return this.recusas().filter(
+      (recusa) =>
+        destinoDaRecusaDaBanca(recusa.codigo) === campo ||
+        (campo === 'limite' && recusa.campo.includes('limiteDeCadastrosPorAvaliador')),
     );
   }
 }

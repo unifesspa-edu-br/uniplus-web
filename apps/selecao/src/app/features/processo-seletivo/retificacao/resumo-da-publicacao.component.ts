@@ -79,8 +79,15 @@ import {
             </ul>
           }
           @if (recusasDasBancasRetiradas().length) {
-            <p>Recusas de bancas ou itens retirados do documento atual:</p>
+            <p>Há problemas em bancas ou itens retirados. Confira as bancas antes de publicar.</p>
             <ui-recusa-do-campo [recusas]="recusasDasBancasRetiradas()" />
+            @for (recusa of recusasDasBancasRetiradas(); track recusa.ordem) {
+              @if (cabecalhoDaBanca(recusa); as cabecalho) {
+                <a [href]="'#' + cabecalho.id" (click)="focarCabecalho($event, cabecalho)">
+                  Conferir a banca
+                </a>
+              }
+            }
             <a href="#retificacao-bancas-titulo">Conferir bancas e recurso</a>
           }
           @if (recusasDasEtapasRetiradas().length) {
@@ -136,6 +143,25 @@ export class ResumoDaPublicacaoComponent {
       field && eCampoDeCiclo(field) ? [field] : [],
     );
   });
+  protected cabecalhoDaBanca(recusa: RecusaOrdenada): HTMLElement | null {
+    const entrada = [...(this.publicacao.recusasDosItens?.() ?? new Map())].find(([, recusas]) =>
+      recusas.some((item) => item.ordem === recusa.ordem),
+    );
+    if (!entrada) return null;
+    const chave: unknown = JSON.parse(entrada[0]);
+    if (!Array.isArray(chave) || typeof chave[0] !== 'string') return null;
+    const elementos = this.documento.querySelectorAll<HTMLElement>('[data-chave-da-banca]');
+    const elemento = [...elementos].find((item) => item.dataset['chaveDaBanca'] === chave[0]);
+    return elemento?.closest('[role="group"]')?.querySelector<HTMLElement>('h6') ?? null;
+  }
+
+  protected focarCabecalho(evento: Event, cabecalho: HTMLElement): void {
+    evento.preventDefault();
+    cabecalho.tabIndex = -1;
+    cabecalho.focus();
+    cabecalho.scrollIntoView?.({ block: 'nearest' });
+  }
+
   protected nome(campo: string): string {
     return this.publicacao.nomeDoCampo(campo) ?? campo;
   }

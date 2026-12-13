@@ -1,3 +1,4 @@
+import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { enderecoNaTela } from '../../wizard/documento/ponteiro/endereco-na-tela';
 import {
@@ -18,12 +19,17 @@ export function recusasDosItensDeConferencia(
 ): ReadonlyMap<string, readonly RecusaOrdenada[]> {
   const resultado = new Map<string, RecusaOrdenada[]>();
   for (const recusa of recusas) {
-    const chave = chaveDoItem(documento, recusa.campo);
+    const chave = chaveDoItemDaRecusa(documento, recusa);
     if (!chave) continue;
     const ordenada = ordenarRecusa(recusa, titulo);
     resultado.set(chave, [...(resultado.get(chave) ?? []), ordenada]);
   }
   return resultado;
+}
+
+function chaveDoItemDaRecusa(documento: unknown, recusa: RecusaDoProblema): string | null {
+  const destino = destinoDaRecusaDaBanca(recusa.codigo);
+  return destino && destino !== 'item' ? null : chaveDoItem(documento, recusa.campo);
 }
 
 function ordenarRecusa(recusa: RecusaDoProblema, titulo: string): RecusaOrdenada {
