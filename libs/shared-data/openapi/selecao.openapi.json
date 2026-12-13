@@ -11223,6 +11223,171 @@
         "x-uniplus-idempotent": true
       }
     },
+    "/api/selecao/processos-seletivos/{id}/retificacoes/analise": {
+      "post": {
+        "tags": [
+          "ProcessoSeletivo"
+        ],
+        "operationId": "AnalisarRetificacao",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Precondi\u00E7\u00E3o de concorr\u00EAncia (RFC 9110 \u00A713.1.1) \u2014 o ETag da revis\u00E3o lida. OBRIGAT\u00D3RIO nesta rota: sem a precondi\u00E7\u00E3o ela responde 428. Compara\u00E7\u00E3o FORTE: uma weak tag (W/\u0022...\u0022) nunca casa, e produz 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalisarRetificacaoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalisarRetificacaoRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalisarRetificacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "A an\u00E1lise foi conclu\u00EDda. Confira as altera\u00E7\u00F5es e as pend\u00EAncias encontradas.",
+            "content": {
+              "application/vnd.uniplus.analise-da-retificacao.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnaliseDaRetificacaoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "N\u00E3o foi poss\u00EDvel entender qual vers\u00E3o do processo est\u00E1 sendo vista. Recarregue a p\u00E1gina e tente de novo.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "\u00C9 preciso entrar na conta para analisar a retifica\u00E7\u00E3o.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quem est\u00E1 inscrito neste processo n\u00E3o pode atuar nele. Pe\u00E7a a outra pessoa da equipe.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "O processo n\u00E3o foi encontrado, ou a pessoa n\u00E3o tem permiss\u00E3o nele.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "A vers\u00E3o pedida do formato da resposta n\u00E3o \u00E9 aceita.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Outra pessoa alterou o processo depois que ele foi aberto. Exporte de novo a vers\u00E3o atual e refa\u00E7a a retifica\u00E7\u00E3o.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O documento enviado \u00E9 maior que o limite aceito.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "O processo precisa estar publicado para ser retificado.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Falta informar qual vers\u00E3o do processo est\u00E1 sendo vista. Exporte de novo a vers\u00E3o atual e tente de novo.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "N\u00E3o foi poss\u00EDvel conferir os munic\u00EDpios e endere\u00E7os agora. Tente de novo em alguns minutos.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/selecao/processos-seletivos/{id}/conformidade": {
       "get": {
         "tags": [
@@ -14188,6 +14353,28 @@
           }
         }
       },
+      "AcoesDoArquivoDto": {
+        "required": [
+          "podeRemover"
+        ],
+        "type": "object",
+        "properties": {
+          "podeRemover": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AcoesDoDocumentoDto": {
+        "required": [
+          "podeEnviarArquivo"
+        ],
+        "type": "object",
+        "properties": {
+          "podeEnviarArquivo": {
+            "type": "boolean"
+          }
+        }
+      },
       "AgregadoPortavel": {
         "required": [
           "codigo",
@@ -14312,6 +14499,71 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "AnalisarRetificacaoRequest": {
+        "required": [
+          "configuracao"
+        ],
+        "type": "object",
+        "properties": {
+          "configuracao": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "ciclosNovos": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CicloNovoDeclaradoRequest"
+            }
+          },
+          "periodoInscricaoInicio": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "periodoInscricaoFim": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "ato": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AtoDaAnaliseRequest"
+              }
+            ]
+          }
+        }
+      },
+      "AnaliseDaRetificacaoResponse": {
+        "required": [
+          "partesAlteradas",
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "partesAlteradas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParteAlterada"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemDeErroDeCampo"
+            }
           }
         }
       },
@@ -14781,7 +15033,8 @@
           "rotulo",
           "nomeParaDownload",
           "daCorrecaoPendente",
-          "retiradoNaCorrecaoPendente"
+          "retiradoNaCorrecaoPendente",
+          "acoes"
         ],
         "type": "object",
         "properties": {
@@ -14846,6 +15099,9 @@
           },
           "retiradoNaCorrecaoPendente": {
             "type": "boolean"
+          },
+          "acoes": {
+            "$ref": "#/components/schemas/AcoesDoArquivoDto"
           }
         }
       },
@@ -14948,6 +15204,20 @@
             "items": {
               "$ref": "#/components/schemas/DeficienciaAtendidaDto"
             }
+          }
+        }
+      },
+      "AtoDaAnaliseRequest": {
+        "required": [
+          "tipoAtoCodigo"
+        ],
+        "type": "object",
+        "properties": {
+          "tipoAtoCodigo": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -23021,7 +23291,8 @@
           "formatosAceitos",
           "tamanhoMaximoBytes",
           "quantidadeMinima",
-          "arquivos"
+          "arquivos",
+          "acoes"
         ],
         "type": "object",
         "properties": {
@@ -23110,6 +23381,9 @@
             "items": {
               "$ref": "#/components/schemas/ArquivoDaApresentacaoDto"
             }
+          },
+          "acoes": {
+            "$ref": "#/components/schemas/AcoesDoDocumentoDto"
           }
         }
       },
@@ -28709,6 +28983,25 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ParteAlterada": {
+        "required": [
+          "codigo",
+          "nome",
+          "ponteiro"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "ponteiro": {
+            "type": "string"
           }
         }
       },

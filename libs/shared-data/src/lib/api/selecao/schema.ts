@@ -1269,6 +1269,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{id}/retificacoes/analise": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["AnalisarRetificacao"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{id}/conformidade": {
         readonly parameters: {
             readonly query?: never;
@@ -1911,6 +1927,12 @@ export interface components {
             readonly podeCancelar: boolean;
             readonly podeDescartar: boolean;
         };
+        readonly AcoesDoArquivoDto: {
+            readonly podeRemover: boolean;
+        };
+        readonly AcoesDoDocumentoDto: {
+            readonly podeEnviarArquivo: boolean;
+        };
         readonly AgregadoPortavel: {
             readonly codigo: string;
             readonly grupoCodigo: string;
@@ -1943,6 +1965,19 @@ export interface components {
             /** Format: uuid */
             readonly itemDeAvaliacaoId?: null | string;
             readonly areaDoEnem?: null | string;
+        };
+        readonly AnalisarRetificacaoRequest: {
+            readonly configuracao: components["schemas"]["JsonElement"];
+            readonly ciclosNovos?: null | readonly components["schemas"]["CicloNovoDeclaradoRequest"][];
+            /** Format: date-time */
+            readonly periodoInscricaoInicio?: null | string;
+            /** Format: date-time */
+            readonly periodoInscricaoFim?: null | string;
+            readonly ato?: null | components["schemas"]["AtoDaAnaliseRequest"];
+        };
+        readonly AnaliseDaRetificacaoResponse: {
+            readonly partesAlteradas: readonly components["schemas"]["ParteAlterada"][];
+            readonly errors: readonly components["schemas"]["ItemDeErroDeCampo"][];
         };
         readonly AndamentoDaFase: {
             readonly codigo: components["schemas"]["AndamentoDaFaseCodigo"];
@@ -2100,6 +2135,7 @@ export interface components {
             readonly nomeParaDownload: null | string;
             readonly daCorrecaoPendente: boolean;
             readonly retiradoNaCorrecaoPendente: boolean;
+            readonly acoes: components["schemas"]["AcoesDoArquivoDto"];
         };
         readonly ArquivoDoComprovanteDto: {
             readonly hashSha256: string;
@@ -2125,6 +2161,9 @@ export interface components {
             readonly condicoes: readonly components["schemas"]["CondicaoOfertadaDto"][];
             readonly recursos: readonly components["schemas"]["RecursoOfertadoDto"][];
             readonly tiposDeficiencia: readonly components["schemas"]["DeficienciaAtendidaDto"][];
+        };
+        readonly AtoDaAnaliseRequest: {
+            readonly tipoAtoCodigo: null | string;
         };
         readonly AtoDoProcessoDto: {
             /** Format: uuid */
@@ -5837,6 +5876,7 @@ export interface components {
             /** Format: int32 */
             readonly quantidadeMinima: number;
             readonly arquivos: readonly components["schemas"]["ArquivoDaApresentacaoDto"][];
+            readonly acoes: components["schemas"]["AcoesDoDocumentoDto"];
         };
         readonly DocumentoDoAtoCertameDto: {
             readonly papel: string;
@@ -7378,6 +7418,11 @@ export interface components {
             readonly quemPodeRecorrer: components["schemas"]["QuemPodeRecorrer"];
             readonly guardaDaVaga: components["schemas"]["GuardaDaVaga"];
             readonly formularioCodigo?: null | string;
+        };
+        readonly ParteAlterada: {
+            readonly codigo: string;
+            readonly nome: string;
+            readonly ponteiro: string;
         };
         readonly ParteDescartadaDto: {
             readonly parte: string;
@@ -16510,6 +16555,127 @@ export interface operations {
                 };
             };
             /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AnalisarRetificacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["AnalisarRetificacaoRequest"];
+                readonly "text/json": components["schemas"]["AnalisarRetificacaoRequest"];
+                readonly "application/*+json": components["schemas"]["AnalisarRetificacaoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description A análise foi concluída. Confira as alterações e as pendências encontradas. */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.analise-da-retificacao.v1+json": components["schemas"]["AnaliseDaRetificacaoResponse"];
+                };
+            };
+            /** @description Não foi possível entender qual versão do processo está sendo vista. Recarregue a página e tente de novo. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description É preciso entrar na conta para analisar a retificação. */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Quem está inscrito neste processo não pode atuar nele. Peça a outra pessoa da equipe. */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O processo não foi encontrado, ou a pessoa não tem permissão nele. */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A versão pedida do formato da resposta não é aceita. */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra pessoa alterou o processo depois que ele foi aberto. Exporte de novo a versão atual e refaça a retificação. */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O documento enviado é maior que o limite aceito. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O processo precisa estar publicado para ser retificado. */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Falta informar qual versão do processo está sendo vista. Exporte de novo a versão atual e tente de novo. */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Não foi possível conferir os municípios e endereços agora. Tente de novo em alguns minutos. */
             readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;

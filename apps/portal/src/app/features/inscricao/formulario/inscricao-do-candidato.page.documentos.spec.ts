@@ -58,6 +58,7 @@ describe('InscricaoDoCandidatoPage', () => {
     nome,
     obrigatorio: true,
     formularioCodigo,
+    acoes: { podeEnviarArquivo: true },
     etapaId: null,
     formatos: { qualquer: true, lista: null },
     modelo: null,
@@ -193,6 +194,7 @@ describe('InscricaoDoCandidatoPage', () => {
                   nomeParaDownload: null,
                   daCorrecaoPendente: false,
                   retiradoNaCorrecaoPendente: false,
+                  acoes: { podeRemover: true },
                   situacao: { codigo: situacao, rotulo: 'Situação de teste' },
                   mensagem:
                     situacao === SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO
