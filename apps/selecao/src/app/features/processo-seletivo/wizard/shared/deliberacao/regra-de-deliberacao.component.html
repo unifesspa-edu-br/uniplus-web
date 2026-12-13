@@ -48,34 +48,35 @@
 
   @if (regra(); as atual) {
     @if (modoConhecido(atual)) {
-      @let doIntegrantes = estado('integrantes');
-      <div class="form-field">
-        <label class="label" [attr.for]="id('integrantes')">Integrantes titulares</label>
-        <input
-          class="input"
-          type="text"
-          inputmode="numeric"
-          [attr.id]="id('integrantes')"
-          [value]="atual.integrantes"
-          [disabled]="desabilitada()"
-          [attr.aria-describedby]="doIntegrantes.descritoPor"
-          [attr.aria-invalid]="doIntegrantes.invalido ? 'true' : null"
-          (input)="alterar('integrantes', $any($event.target).value)"
-        />
-        @if (doIntegrantes.erro; as mensagem) {
-          <p class="field__erro" [attr.id]="id('integrantes') + '-erro'" role="alert">
-            {{ mensagem }}
-          </p>
-        }
-        @if (doIntegrantes.recusas.length) {
-          <sel-recusas-do-campo
-            [attr.id]="id('integrantes') + '-recusas'"
-            tabindex="-1"
-            [recusas]="doIntegrantes.recusas"
+      @if (!ocultarIntegrantes()) {
+        @let doIntegrantes = estado('integrantes');
+        <div class="form-field">
+          <label class="label" [attr.for]="id('integrantes')">Integrantes titulares</label>
+          <input
+            class="input"
+            type="text"
+            inputmode="numeric"
+            [attr.id]="id('integrantes')"
+            [value]="atual.integrantes"
+            [disabled]="desabilitada()"
+            [attr.aria-describedby]="doIntegrantes.descritoPor"
+            [attr.aria-invalid]="doIntegrantes.invalido ? 'true' : null"
+            (input)="alterar('integrantes', $any($event.target).value)"
           />
-        }
-      </div>
-
+          @if (doIntegrantes.erro; as mensagem) {
+            <p class="field__erro" [attr.id]="id('integrantes') + '-erro'" role="alert">
+              {{ mensagem }}
+            </p>
+          }
+          @if (doIntegrantes.recusas.length) {
+            <sel-recusas-do-campo
+              [attr.id]="id('integrantes') + '-recusas'"
+              tabindex="-1"
+              [recusas]="doIntegrantes.recusas"
+            />
+          }
+        </div>
+      }
       @let doSuplentes = estado('suplentes');
       <div class="form-field">
         <label class="label" [attr.for]="id('suplentes')">Suplentes</label>

@@ -164,7 +164,26 @@ export class BancasDaRetificacaoComponent {
         (recusas.get(primeiro.dataset['chaveDaBanca'] ?? '')?.[0]?.ordem ?? Infinity) -
         (recusas.get(segundo.dataset['chaveDaBanca'] ?? '')?.[0]?.ordem ?? Infinity),
     )[0];
-    primeiro?.focus();
+    this.focarRecusaDaBanca(primeiro, recusas);
+  }
+
+  private focarRecusaDaBanca(
+    primeiro: HTMLElement | undefined,
+    recusas: ReadonlyMap<string, readonly RecusaOrdenada[]>,
+  ): void {
+    if (!primeiro) return;
+    const chave = primeiro.dataset['chaveDaBanca'] ?? '';
+    const codigo = recusas.get(chave)?.[0]?.codigo ?? '';
+    const grupo = primeiro.closest('[role="group"]');
+    const destino = this.seletorDaRecusa(codigo);
+    (destino ? (grupo?.querySelector<HTMLElement>(destino) ?? primeiro) : primeiro)?.focus();
+  }
+
+  private seletorDaRecusa(codigo: string): string {
+    if (codigo === 'banca.limite_de_cadastros_invalido') return '[data-recusa-composicao="limite"]';
+    if (codigo.startsWith('banca.faixa_') || codigo === 'banca.integrantes_exatos_com_faixa')
+      return '[data-recusa-composicao="composicao"]';
+    return '';
   }
 
   protected alternar(): void {
