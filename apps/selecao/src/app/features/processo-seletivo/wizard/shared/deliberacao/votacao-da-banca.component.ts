@@ -1,3 +1,4 @@
+import { entradaInteiraDaRetificacao } from './entrada-inteira-da-retificacao';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
@@ -31,6 +32,7 @@ export class VotacaoDaBancaComponent {
   readonly recusas = input<RecusasDaBancaPorCampo>({});
   readonly regraChange = output<RegraDeDeliberacaoDaBanca>();
 
+  private readonly entradaQuorum = entradaInteiraDaRetificacao();
   protected readonly vocabularios = inject(VocabulariosDaRegra);
   protected readonly opcoesComValorAtual = opcoesComValorAtual;
   protected readonly quorumFixo = computed(() => quorumSegueOsIntegrantes(this.regra()));
@@ -43,13 +45,14 @@ export class VotacaoDaBancaComponent {
   protected estado(campo: CampoDaBanca, comDica = false): EstadoDoControle {
     return estadoDoControle(
       this.id(campo),
-      this.erros()[campo],
+      (campo === 'quorum' ? this.entradaQuorum.erro() : '') || this.erros()[campo],
       this.recusas()[campo] ?? [],
       comDica,
     );
   }
 
   protected alterar(campo: CampoDaRegra, valor: string): void {
+    if (campo === 'quorum' && !this.entradaQuorum.validar(this.id(campo), valor)) return;
     const regra = alterarRegra(this.regra(), campo, valor);
     const opcao = this.vocabularios.opcao(campo, valor);
     this.regraChange.emit(

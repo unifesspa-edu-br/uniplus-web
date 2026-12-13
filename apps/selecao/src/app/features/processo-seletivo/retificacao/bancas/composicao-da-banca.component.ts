@@ -1,3 +1,4 @@
+import { lerInteiro } from '../../wizard/shared/ler-inteiro';
 import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
 import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
@@ -28,11 +29,6 @@ import {
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Edicao = (banca: Banca) => Banca;
-
-function lerInteiro(valor: string): number {
-  const numero = Number(valor);
-  return /^\d+$/.test(valor) && Number.isSafeInteger(numero) ? numero : NaN;
-}
 
 @Component({
   selector: 'sel-composicao-da-banca',

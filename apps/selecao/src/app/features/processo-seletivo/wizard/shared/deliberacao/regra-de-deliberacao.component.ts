@@ -1,3 +1,4 @@
+import { entradaInteiraDaRetificacao } from './entrada-inteira-da-retificacao';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -53,6 +54,7 @@ export class RegraDeDeliberacaoComponent implements OnInit {
 
   readonly regraChange = output<RegraDeDeliberacaoDaBanca | null>();
 
+  private readonly entradaSuplentes = entradaInteiraDaRetificacao();
   protected readonly vocabularios = inject(VocabulariosDaRegra);
   protected readonly opcoesComValorAtual = opcoesComValorAtual;
   protected readonly colegiada = computed(() => {
@@ -82,7 +84,11 @@ export class RegraDeDeliberacaoComponent implements OnInit {
   }
 
   protected estado(campo: CampoDaBanca): EstadoDoControle {
-    return estadoDoControle(this.id(campo), this.erros()[campo], this.recusas()[campo] ?? []);
+    return estadoDoControle(
+      this.id(campo),
+      (campo === 'suplentes' ? this.entradaSuplentes.erro() : '') || this.erros()[campo],
+      this.recusas()[campo] ?? [],
+    );
   }
 
   protected escolherModo(valor: string): void {
@@ -100,6 +106,7 @@ export class RegraDeDeliberacaoComponent implements OnInit {
   }
 
   protected alterar(campo: CampoDaRegra, valor: string): void {
+    if (campo === 'suplentes' && !this.entradaSuplentes.validar(this.id(campo), valor)) return;
     const regra = this.regra();
     if (regra !== null) this.regraChange.emit(alterarRegra(regra, campo, valor));
   }

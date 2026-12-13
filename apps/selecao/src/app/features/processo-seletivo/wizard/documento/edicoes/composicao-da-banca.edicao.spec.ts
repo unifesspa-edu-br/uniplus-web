@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ModoDaDeliberacao } from '@uniplus/shared-data/selecao';
+import {
+  ModoDaDeliberacao,
+  CriterioDaDeliberacao,
+  DesempateDaDeliberacao,
+  EncerramentoDaDeliberacao,
+  SemUnanimidadeNaDeliberacao,
+} from '@uniplus/shared-data/selecao';
 import { bancaParaDocumento, bancaParaModelo } from '../adaptadores/banca.adaptador';
 import {
   definirLimiteDeCadastrosPorAvaliador,
@@ -66,5 +72,46 @@ describe('composicao da banca', () => {
       'B',
       'A',
     ]);
+  });
+});
+
+describe('normalização da composição no documento', () => {
+  const original = {
+    ...banca,
+    regraDeDeliberacao: {
+      modo: ModoDaDeliberacao.COLEGIADA_COM_VOTACAO,
+      integrantes: 3,
+      quorum: 3,
+      encerramento: EncerramentoDaDeliberacao.TODOS_OS_TITULARES,
+      criterio: CriterioDaDeliberacao.MAIORIA_SIMPLES,
+      desempate: DesempateDaDeliberacao.VOTO_DA_PRESIDENCIA,
+      desempateRotulo: 'Desempate',
+    },
+  };
+  it('acompanha o tamanho exato e normaliza ao escolher faixa', () => {
+    const cinco = trocarParaExato(original, 5);
+    expect(cinco.regraDeDeliberacao?.quorum).toBe(5);
+    expect(
+      trocarParaFaixa(cinco, { minimo: 3, maximo: 5 }).regraDeDeliberacao?.quorum,
+    ).toBeUndefined();
+  });
+  it('descarta desempate e rótulo ao reduzir para um', () => {
+    const regra = trocarParaExato(original, 1).regraDeDeliberacao;
+    expect(regra).not.toHaveProperty('desempate');
+    expect(regra).not.toHaveProperty('desempateRotulo');
+  });
+  it('descarta resultado sem unanimidade e rótulo ao reduzir para um', () => {
+    const unanimidade = {
+      ...original,
+      regraDeDeliberacao: {
+        ...original.regraDeDeliberacao,
+        criterio: CriterioDaDeliberacao.UNANIMIDADE,
+        semUnanimidade: SemUnanimidadeNaDeliberacao.FAVORAVEL,
+        semUnanimidadeRotulo: 'Resultado',
+      },
+    };
+    const regra = trocarParaExato(unanimidade, 1).regraDeDeliberacao;
+    expect(regra).not.toHaveProperty('semUnanimidade');
+    expect(regra).not.toHaveProperty('semUnanimidadeRotulo');
   });
 });

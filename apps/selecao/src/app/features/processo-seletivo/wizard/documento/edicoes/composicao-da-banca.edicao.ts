@@ -1,3 +1,5 @@
+import { retirarComposicaoOposta } from './retirar-composicao-oposta';
+import { normalizarRegraDoDocumento } from '../adaptadores/banca.adaptador';
 import type {
   DocumentoDaConfiguracaoBanca,
   DocumentoDaConfiguracaoRegraDeDeliberacao,
@@ -8,15 +10,6 @@ import { comCampo } from './secao-do-documento';
 type Banca = DocumentoDaConfiguracaoBanca;
 type Regra = DocumentoDaConfiguracaoRegraDeDeliberacao;
 
-export function retirarComposicaoOposta(
-  regra: Regra,
-  campo: 'integrantes' | 'faixaDeIntegrantes',
-): Regra {
-  return campo === 'integrantes'
-    ? comCampo(regra, 'faixaDeIntegrantes', undefined)
-    : comCampo(regra, 'integrantes', undefined);
-}
-
 export function trocarParaFaixa(
   banca: Banca,
   faixa: NonNullable<Regra['faixaDeIntegrantes']>,
@@ -26,7 +19,7 @@ export function trocarParaFaixa(
     'faixaDeIntegrantes',
     faixa,
   );
-  return comCampo(banca, 'regraDeDeliberacao', regra);
+  return comCampo(banca, 'regraDeDeliberacao', normalizarRegraDoDocumento(regra));
 }
 
 export function trocarParaExato(banca: Banca, integrantes: number): Banca {
@@ -35,7 +28,7 @@ export function trocarParaExato(banca: Banca, integrantes: number): Banca {
     'integrantes',
     integrantes,
   );
-  return comCampo(banca, 'regraDeDeliberacao', regra);
+  return comCampo(banca, 'regraDeDeliberacao', normalizarRegraDoDocumento(regra));
 }
 
 export function definirVicePresidente(banca: Banca, valor: boolean | undefined): Banca {
