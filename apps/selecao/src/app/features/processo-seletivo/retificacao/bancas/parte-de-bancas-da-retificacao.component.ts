@@ -12,6 +12,7 @@ import type {
   MotivoDeDecisaoDto,
 } from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { AutoridadeERecursoComponent } from './autoridade-e-recurso.component';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
@@ -62,6 +63,7 @@ type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
 @Component({
   selector: 'sel-parte-de-bancas-da-retificacao',
   imports: [
+    AutoridadeERecursoComponent,
     ListaDeBancasComponent,
     ComposicaoDaBancaComponent,
     ConsequenciaDaAusenciaComponent,

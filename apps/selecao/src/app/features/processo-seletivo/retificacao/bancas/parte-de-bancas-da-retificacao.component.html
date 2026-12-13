@@ -61,6 +61,12 @@
     [detalhe]="detalhe"
     (bancasChange)="atualizarLista($event)"
   />
+  <sel-autoridade-e-recurso
+    [fase]="fase()"
+    [etapa]="etapa()"
+    [idBase]="id()"
+    [desabilitado]="somenteConsulta()"
+  />
   <sel-motivos-da-fase-ou-etapa
     [faseOuEtapa]="lugarDoMotivo()"
     [nomeDaFaseOuEtapa]="nome()"
