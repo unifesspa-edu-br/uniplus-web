@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
+import type { FalhaLocalDaRetificacao } from './falha-local-da-retificacao';
 import {
   LeituraDaVersaoVigente,
   type ResultadoDaReleitura,
@@ -16,7 +17,7 @@ export class ReleituraDaRetificacao {
   private processoId: string | null = null;
   private readonly leituras = new LeiturasEmOrdem();
   readonly relendo = signal(false);
-  readonly falha = signal<ProblemDetails | null>(null);
+  readonly falha = signal<ProblemDetails | FalhaLocalDaRetificacao | null>(null);
   readonly inclusoesEmConflito = signal<readonly InclusaoEmConflito[]>([]);
   readonly datasQueMudaram = signal<readonly DataQueMudouNaBase[]>([]);
   readonly anexosSubstituidos = signal(false);

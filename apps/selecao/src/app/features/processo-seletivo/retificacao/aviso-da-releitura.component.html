@@ -53,7 +53,13 @@
   </ui-alert>
 }
 @if (releitura.falha(); as falha) {
-  <ui-alert variant="danger"><sel-falha-da-api [problema]="falha" /></ui-alert>
+  <ui-alert variant="danger">
+    @if ('origem' in falha) {
+      {{ falha.mensagem }}
+    } @else {
+      <sel-falha-da-api [problema]="falha" />
+    }
+  </ui-alert>
 }
 @if (releitura.naoSeRetificaMais()) {
   <ui-alert variant="warning"

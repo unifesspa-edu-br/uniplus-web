@@ -16,6 +16,7 @@ import {
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 
+import type { FalhaLocalDaRetificacao } from './falha-local-da-retificacao';
 import { motivoDaFalhaDeLeitura } from '../editor/motivo-da-falha-de-leitura';
 import { ehIdentificadorDoProcesso } from '../identificador-do-processo';
 import { LeiturasEmOrdem } from '../leitura';
@@ -33,7 +34,7 @@ export type EstadoDaLeituraDaVersaoVigente =
 export type ResultadoDaReleitura =
   | ({ readonly resultado: 'versaoTrocada' } & ResultadoDaTrocaDeBase)
   | { readonly resultado: 'naoSeRetificaMais' }
-  | { readonly resultado: 'falha'; readonly problema: ProblemDetails }
+  | { readonly resultado: 'falha'; readonly problema: ProblemDetails | FalhaLocalDaRetificacao }
   | { readonly resultado: 'descartada' };
 
 /** Só o processo nestas situações se retifica; qualquer outra volta à consulta. */
@@ -49,7 +50,7 @@ type ResultadoDaBusca =
       andamento: AndamentoFasesDto;
     }
   | { resultado: 'naoSeRetifica' }
-  | { resultado: 'falha'; problema: ProblemDetails };
+  | { resultado: 'falha'; problema: ProblemDetails | FalhaLocalDaRetificacao };
 
 /**
  * Lê o que a retificação precisa para abrir: a situação do processo e a configuração da versão
@@ -145,7 +146,11 @@ export class LeituraDaVersaoVigente {
     };
   }
 
-  private falhaDe(problema: ProblemDetails): EstadoDaLeituraDaVersaoVigente {
+  private falhaDe(
+    problema: ProblemDetails | FalhaLocalDaRetificacao,
+  ): EstadoDaLeituraDaVersaoVigente {
+    if ('origem' in problema)
+      return { estado: 'falha', motivo: 'falhaTemporaria', mensagem: problema.mensagem };
     return {
       estado: 'falha',
       motivo: motivoDaFalhaDeLeitura(problema.status),
@@ -182,9 +187,9 @@ function falhaDeVersaoAlterada(): ResultadoDaBusca {
   return {
     resultado: 'falha',
     problema: {
-      ...problemaInesperado(0),
-      code: 'uniplus.versao_alterada',
-      title: 'A versão mudou durante a leitura. Recarregue a página para tentar novamente.',
+      origem: 'web',
+      tipo: 'versao_alterada',
+      mensagem: 'A versão mudou durante a leitura. Recarregue a página para tentar novamente.',
     },
   };
 }
