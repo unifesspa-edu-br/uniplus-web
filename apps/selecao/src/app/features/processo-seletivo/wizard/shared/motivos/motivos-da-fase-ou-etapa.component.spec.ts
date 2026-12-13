@@ -9,6 +9,7 @@ import {
 import { faseDoServidor } from '../cronograma-do-servidor.testing';
 import { dtoComCronograma } from '../hidratacao.testing';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { rotuloDoTipoDeDecisaoLido } from '../hidratacao/rotulo-do-tipo-de-decisao-lido';
 import {
   assentar,
   atualizar,
@@ -252,40 +253,47 @@ describe('MotivosDaFaseOuEtapaComponent: consulta dos tipos', () => {
     return { vocabulario, leituras, carregar, recarregar };
   }
 
-  /** O processo lido em que a fase declara só a homologação: o tipo escolhido não aparece nele. */
-  function processoQueNaoTrazOTipoEscolhido() {
-    return {
-      provide: ProcessoSeletivoStore,
-      useFactory: () => {
-        const store = new ProcessoSeletivoStore();
-        const fase = faseDoServidor({
-          publicacoes: { tiposDeDecisao: [umTipoDeDecisaoDaApi('HOMOLOGACAO_DAS_INSCRICOES')] },
-        });
-        store.remoteSnapshot.set(dtoComCronograma({ cronogramaFases: [fase], etapas: [] }));
-        return store;
-      },
-    };
-  }
-
   const motivoDeIsencao = umMotivoNoDocumento(FASE_DA_INSCRICAO, {
     tipoDeDecisaoCodigo: 'ISENCAO_DA_TAXA',
     codigo: 'RENDA_ALTA',
   });
 
+  function rotuloSemOTipoEscolhido() {
+    const fase = faseDoServidor({
+      publicacoes: { tiposDeDecisao: [umTipoDeDecisaoDaApi('HOMOLOGACAO_DAS_INSCRICOES')] },
+    });
+    return rotuloDoTipoDeDecisaoLido(dtoComCronograma({ cronogramaFases: [fase], etapas: [] }));
+  }
+
   function montarConsultaComVocabulario(
     vocabulario: ReturnType<typeof umVocabularioObservado>['vocabulario'],
   ) {
-    const entradas = {
-      modo: 'consulta' as const,
-      escolhidos: [motivoDeIsencao],
-      tiposDeclarados: ['HOMOLOGACAO_DAS_INSCRICOES'],
-    };
-    const provedores = [
-      { provide: VOCABULARIO_DE_TIPOS_DE_DECISAO, useValue: vocabulario },
-      processoQueNaoTrazOTipoEscolhido(),
-    ];
-    return montarMotivos(entradas, provedores);
+    return montarMotivos(
+      {
+        modo: 'consulta',
+        escolhidos: [motivoDeIsencao],
+        tiposDeclarados: ['HOMOLOGACAO_DAS_INSCRICOES'],
+        rotuloDoTipoLido: rotuloSemOTipoEscolhido(),
+      },
+      [{ provide: VOCABULARIO_DE_TIPOS_DE_DECISAO, useValue: vocabulario }],
+    );
   }
+
+  it('mostra o rótulo recebido sem injetar o store', async () => {
+    const fixture = await montarMotivos(
+      { modo: 'consulta', rotuloDoTipoLido: () => 'Rótulo guardado' },
+      [
+        {
+          provide: ProcessoSeletivoStore,
+          useFactory: () => {
+            throw new Error('Store solicitado');
+          },
+        },
+      ],
+    );
+
+    expect(textoDe(fixture)).toContain('Rótulo guardado');
+  });
 
   it('descreve genericamente o tipo que a API não informa', async () => {
     const fixture = await montarMotivos({

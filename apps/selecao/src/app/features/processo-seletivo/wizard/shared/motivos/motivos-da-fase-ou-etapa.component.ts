@@ -12,8 +12,6 @@ import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '@uniplus/shared-data/configurac
 import type { MotivoDeDecisaoDto } from '@uniplus/shared-data/selecao';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 
-import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-import { rotuloDoTipoDeDecisaoLido } from '../hidratacao/rotulo-do-tipo-de-decisao-lido';
 import { focarAposRenderizarSeSemFoco } from '../foco-apos-renderizar';
 import type { ModoDaSecao } from '../modo-da-secao';
 import type { RecusaDaEscolha } from './escolha-dos-motivos';
@@ -72,6 +70,7 @@ export class MotivosDaFaseOuEtapaComponent {
   /** Falso enquanto o cadastro não foi lido: a tela não afirma então que não há motivo nele. */
   readonly catalogoCarregado = input.required<boolean>();
   readonly tiposDeclarados = input.required<readonly string[]>();
+  readonly rotuloDoTipoLido = input.required<(codigo: string) => string>();
   readonly recusas = input<readonly RecusaDaEscolha[]>([]);
   readonly modo = input<ModoDaSecao>('edicao');
   readonly idBase = input.required<string>();
@@ -83,13 +82,12 @@ export class MotivosDaFaseOuEtapaComponent {
 
   private readonly injector = inject(Injector);
   private readonly vocabulario = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
-  private readonly store = inject(ProcessoSeletivoStore);
   protected readonly detalheDoMotivo = detalheDoMotivo;
 
   protected readonly emConsulta = computed(() => this.modo() === 'consulta');
 
   private readonly tiposLidos = computed(() => {
-    const rotulo = rotuloDoTipoDeDecisaoLido(this.store.remoteSnapshot());
+    const rotulo = this.rotuloDoTipoLido();
     const codigos = [
       ...this.tiposDeclarados(),
       ...this.escolhidos().map((m) => m.tipoDeDecisaoCodigo),
