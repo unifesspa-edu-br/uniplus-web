@@ -48,7 +48,7 @@ describe('CronogramaPassoComponent: recusas da publicação nas fases', () => {
       expect(campo('cr-fim-0')?.getAttribute('aria-invalid')).toBe('true');
       expect(campo('cr-fim-0')?.getAttribute('aria-describedby')).toContain('cr-fim-erro-0');
       expect(ajudantes.bloco('cr-fim-erro-0')).toContain(MENSAGEM_DO_FIM);
-      expect(ajudantes.bloco('cr-fim-erro-0')).not.toContain(SEM_DEFINITIVO);
+      expect(ajudantes.bloco('cr-fim-erro-0')).toContain(SEM_DEFINITIVO);
       expect(ajudantes.bloco('cr-fim-erro-0')).toContain(NOTA_DA_PUBLICACAO);
     });
 
@@ -85,7 +85,7 @@ describe('CronogramaPassoComponent: recusas da publicação nas fases', () => {
 
       const bloco = ajudantes.bloco('fase-RESULTADO_FINAL-produtos-erro');
       expect(bloco).toContain(MENSAGEM_DOS_PRODUTOS);
-      expect(bloco).not.toContain(PRELIMINAR_SEM_DEFINITIVO);
+      expect(bloco).toContain(PRELIMINAR_SEM_DEFINITIVO);
     });
 
     it('leva à linha da lista a recusa de um item dela, pela posição que a API deu', () => {

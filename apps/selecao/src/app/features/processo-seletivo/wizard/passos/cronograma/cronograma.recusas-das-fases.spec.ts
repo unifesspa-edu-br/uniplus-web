@@ -42,7 +42,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('fase-AVALIACAO-bancas-erro')).toContain('O quórum fica entre 1 e o número');
-    expect(bloco('fase-AVALIACAO-bancas-erro')).not.toContain(QUORUM);
+    expect(bloco('fase-AVALIACAO-bancas-erro')).toContain(QUORUM);
     expect(document.querySelector(`a[href="${PAGINAS_DE_ERRO}${QUORUM}"]`)).not.toBeNull();
   });
 

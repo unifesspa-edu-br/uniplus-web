@@ -34,17 +34,17 @@ describe('Código e página das recusas da criação do processo', () => {
     const repetida: Causa = { ...ORIGEM, code: 'validacao.regra' };
     await criarRecusado(422, [NOME, repetida], undefined, tipo);
 
-    expect(recusaDoCampo('f-nome')).toBe(NOME.message);
+    expect(codigosDoCampo('f-nome')).toEqual([NOME.code]);
     expect(paginasDoCampo('f-nome')).toEqual([tipo]);
-    expect(recusaDoCampo('f-origem')).toBe(repetida.message);
+    expect(codigosDoCampo('f-origem')).toEqual([repetida.code]);
     expect(paginasDoCampo('f-origem')).toEqual([`${BASE_DAS_PAGINAS}${repetida.code}`]);
-    expect(campo('f-nome-erro').textContent).not.toContain(NOME.code);
+    expect(campo('f-nome-erro').textContent).toContain(`Código: ${NOME.code}`);
   });
 
   it('mostra o código sem link quando a API não aponta página', async () => {
     await criarRecusado(422, [NOME]);
 
-    expect(recusaDoCampo('f-nome')).toBe(NOME.message);
+    expect(codigosDoCampo('f-nome')).toEqual([NOME.code]);
     expect(paginasDoCampo('f-nome')).toEqual([]);
   });
 
@@ -62,7 +62,7 @@ describe('Código e página das recusas da criação do processo', () => {
     cenario.fixture.detectChanges();
 
     expect(recusaDoCampo('f-identificador')).toBe('Identificador em uso');
-    expect(codigosDoCampo('f-identificador')).toEqual([]);
+    expect(codigosDoCampo('f-identificador')).toEqual([EM_USO]);
     expect(paginasDoCampo('f-identificador')).toEqual([tipo]);
   });
 
@@ -70,7 +70,7 @@ describe('Código e página das recusas da criação do processo', () => {
     const semCampo: Causa = { code: EM_USO, message: 'O identificador legível já é usado.' };
     await criarRecusado(422, [NOME, semCampo], undefined, `${BASE_DAS_PAGINAS}${NOME.code}`);
 
-    expect(codigosDoCampo('f-identificador')).toEqual([]);
+    expect(codigosDoCampo('f-identificador')).toEqual([EM_USO]);
     expect(paginasDoCampo('f-identificador')).toEqual([`${BASE_DAS_PAGINAS}${EM_USO}`]);
   });
 

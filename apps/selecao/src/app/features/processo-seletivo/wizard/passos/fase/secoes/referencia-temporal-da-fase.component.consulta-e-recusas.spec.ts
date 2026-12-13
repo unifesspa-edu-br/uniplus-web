@@ -130,7 +130,7 @@ describe('ReferenciaTemporalDaFaseComponent: consulta, recusas e acessibilidade'
       const bloco = campoDaReferencia(tela, 'recusa');
       const forma = campoDaReferencia(tela, 'tipo');
       expect(bloco.textContent).toContain(MENSAGEM);
-      expect(bloco.textContent).not.toContain(CODIGO);
+      expect(bloco.textContent).toContain(CODIGO);
       expect(forma.getAttribute('aria-invalid')).toBe('true');
       expect(forma.getAttribute('aria-describedby')?.split(' ')).toEqual([
         idDaReferencia('ajuda'),

@@ -270,6 +270,8 @@ describe('ProvaPresencialPassoComponent', () => {
     definirRecusasDaGravacao(gravacao, [RECUSA_DA_LISTA, RECUSA_DO_MUNICIPIO]);
     fixture.detectChanges();
     expect(textoDaTela(fixture).match(/Confira os municípios\./g)).toHaveLength(2);
+    expect(textoDaTela(fixture)).toContain('ProvaPresencial.SemMunicipio');
+    expect(textoDaTela(fixture)).toContain('ProvaPresencial.MunicipioInvalido');
     expect(fixture.nativeElement.querySelectorAll('a').length).toBe(2);
   });
 
@@ -280,6 +282,8 @@ describe('ProvaPresencialPassoComponent', () => {
     fixture.detectChanges();
     expect(textoDaTela(fixture)).toContain(ERRO_DA_LISTA_NA_PUBLICACAO.message);
     expect(textoDaTela(fixture)).toContain(RECUSA_REPETIDA.mensagem);
+    expect(textoDaTela(fixture)).toContain('ProvaPresencial.SemMunicipio');
+    expect(textoDaTela(fixture)).toContain('ProvaPresencial.MunicipioRepetido');
     expect(linksDeRecusa(fixture)).toHaveLength(2);
   });
 

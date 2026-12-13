@@ -51,7 +51,7 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
 
     expect(expansao.etapaAberta(0)).toBe(true);
     expect(bloco('cr-etapa-nota-maxima-erro-0')).toContain('A nota máxima não serve.');
-    expect(bloco('cr-etapa-nota-maxima-erro-0')).not.toContain('uniplus.selecao.etapa_processo');
+    expect(bloco('cr-etapa-nota-maxima-erro-0')).toContain('uniplus.selecao.etapa_processo');
   });
 
   it('leva ao suporte o código e o identificador do pedido que a API recusou', async () => {

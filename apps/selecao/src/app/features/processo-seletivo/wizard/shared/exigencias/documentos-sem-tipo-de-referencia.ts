@@ -3,7 +3,6 @@ import { exigenciasLocalizadas } from './consulta-das-exigencias';
 import type { RecusaDaExigencia } from './gravacao-das-exigencias-documentais.service';
 
 export const MENSAGEM_REFERENCIA_SEM_TIPO = 'Escolha a data de referência.';
-const CODIGO_OBRIGATORIO = 'uniplus.validacao.obrigatorio';
 
 function semTipo(referencia: ReferenciaDoDocumento | null | undefined): boolean {
   return referencia != null && referencia.tipo === null;
@@ -16,7 +15,7 @@ function recusa(
   return {
     identificadorDaRegra,
     campo: `documento.requisitos.${criterio}.referencia.tipo`,
-    codigo: CODIGO_OBRIGATORIO,
+    codigo: '',
     mensagem: MENSAGEM_REFERENCIA_SEM_TIPO,
   };
 }

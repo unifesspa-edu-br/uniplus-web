@@ -126,9 +126,9 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
     const itens = textosDosItens();
     expect(itens).toHaveLength(2);
     expect(itens[0]).toContain(DOCUMENTO_DO_EDITAL.message);
-    expect(itens[0]).not.toContain(DOCUMENTO_DO_EDITAL.code);
+    expect(itens[0]).toContain(DOCUMENTO_DO_EDITAL.code);
     expect(itens[1]).toContain(TIPO_DO_ATO.message);
-    expect(itens[1]).not.toContain(TIPO_DO_ATO.code);
+    expect(itens[1]).toContain(TIPO_DO_ATO.code);
   });
 
   it('mostra a recusa do tipo do ato mesmo quando o código da resposta é o do documento', async () => {
