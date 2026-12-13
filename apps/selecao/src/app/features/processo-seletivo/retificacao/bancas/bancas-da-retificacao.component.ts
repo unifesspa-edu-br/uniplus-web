@@ -50,7 +50,7 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
       </h2>
       <button
         type="button"
-        class="btn btn--secondary"
+        class="btn btn--secondary btn--quebrar-linha"
         [attr.aria-expanded]="aberta()"
         aria-controls="retificacao-bancas-conteudo"
         (click)="alternar()"

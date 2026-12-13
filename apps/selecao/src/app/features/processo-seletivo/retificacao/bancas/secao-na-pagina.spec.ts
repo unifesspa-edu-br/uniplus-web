@@ -35,6 +35,11 @@ describe('Bancas e recurso na página de retificação', () => {
     expect(
       campo?.querySelector('sel-datas-da-retificacao + sel-bancas-da-retificacao h2')?.textContent,
     ).toContain('Bancas e recurso');
+    expect(
+      campo
+        ?.querySelector('sel-bancas-da-retificacao button')
+        ?.classList.contains('btn--quebrar-linha'),
+    ).toBe(true);
     controller.verify();
   });
 });
