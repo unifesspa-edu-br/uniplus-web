@@ -35,6 +35,7 @@ function preparar() {
         useValue: {
           alteracoes: signal([]),
           analise: { resultado: signal(null) },
+          analiseAtual: signal(false),
           arquivos: { anexos: signal(undefined) },
           ciclos: { disponiveis: signal([]), marcados: signal([]) },
         },

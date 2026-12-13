@@ -95,8 +95,10 @@ import {
           }
           @if (recusasDasBancasRetiradas().length) {
             <p>Há problemas em bancas ou itens retirados. Confira as bancas antes de publicar.</p>
-            <ui-recusa-do-campo [recusas]="recusasDasBancasRetiradas()" />
             @for (recusa of recusasDasBancasRetiradas(); track recusa.ordem) {
+              <div tabindex="-1" [attr.data-ordem-da-recusa]="recusa.ordem">
+                <ui-recusa-do-campo [recusas]="[recusa]" />
+              </div>
               @if (cabecalhoDaBanca(recusa); as cabecalho) {
                 <a [href]="'#' + cabecalho.id" (click)="focarCabecalho($event, cabecalho)">
                   Conferir a banca

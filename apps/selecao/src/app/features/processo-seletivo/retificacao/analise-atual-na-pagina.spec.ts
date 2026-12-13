@@ -288,3 +288,47 @@ it('mostra e foca a recusa do período no envio', async () => {
   conferirRecusaDoPeriodo();
   tela().remove();
 });
+
+async function analisarSemAlteracoes(): Promise<void> {
+  botao()?.click();
+  fixture.detectChanges();
+  http.expectOne(`${rota()}/analise`).flush({ partesAlteradas: [], errors: [] });
+  await atualizar();
+}
+function alterarDocumento(): void {
+  publicacao().edicao.aplicar((documento) => ({
+    ...documento,
+    identificacao: { ...documento.identificacao, nome: 'Alterado' },
+  }));
+  fixture.detectChanges();
+}
+it('esconde o aviso de análise sem alterações ao editar o documento', async () => {
+  await analisarSemAlteracoes();
+  expect(tela().textContent).toContain('Não há alteração para enviar');
+  alterarDocumento();
+  expect(tela().textContent).not.toContain('Não há alteração para enviar');
+});
+it('esconde o aviso de versão antiga após carregar a versão atual', async () => {
+  botao()?.click();
+  fixture.detectChanges();
+  http
+    .expectOne(`${rota()}/analise`)
+    .flush(
+      { title: 'Versão alterada', status: 412 },
+      { status: 412, statusText: 'Precondition Failed' },
+    );
+  await atualizar();
+  expect(tela().textContent).toContain('A versão mudou. Carregue a versão atual para continuar.');
+  await mudarBase();
+  expect(tela().textContent).not.toContain(
+    'A versão mudou. Carregue a versão atual para continuar.',
+  );
+});
+
+it('esconde as partes da análise anterior ao editar o documento', async () => {
+  await iniciarAnalise();
+  const dialogo = tela().querySelector('sel-confirmacao-da-retificacao');
+  expect(dialogo?.textContent).toContain('Datas');
+  alterarDocumento();
+  expect(dialogo?.textContent).not.toContain('Datas');
+});

@@ -124,8 +124,8 @@
   [titulo]="publicacao.envio.estado().estado === 'naoConfirmado' ? 'Resposta não confirmada' : 'Não foi possível publicar a retificação'"
 />
 <div role="status">
-  @if (publicacao.analise.conferindo()) { Conferindo a retificação… } @if
-  (publicacao.analise.semAlteracoes()) { Não há alteração para enviar } @if
+  @if (publicacao.analise.conferindo()) { Conferindo a retificação… } @if (publicacao.analiseAtual()
+  && publicacao.analise.semAlteracoes()) { Não há alteração para enviar } @if
   (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… } @if
   (problemaDaAnalise(); as problema) { @if (!problema.code.endsWith('.geo_indisponivel')) { {{
   problema.detail }} } }
