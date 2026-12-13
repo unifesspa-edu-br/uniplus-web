@@ -5,6 +5,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   model,
@@ -14,10 +15,11 @@ import {
 } from '@angular/core';
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 import { type ArquivoEmEnvio, anuncioDaFase, textoDaFase } from './arquivo-em-envio';
+import { RecusaDoCampoComponent } from '../recusa-do-campo/recusa-do-campo';
 import { type RegrasDoArquivo, validarArquivo } from './validacao-de-arquivo';
+import { restaurarFocoDaLista } from './foco-da-retirada';
 
 export type { ArquivoEmEnvio, FaseDoArquivo } from './arquivo-em-envio';
-
 /**
  * Zona de soltar arquivos com validação de tipo e tamanho no cliente.
  *
@@ -31,10 +33,9 @@ export type { ArquivoEmEnvio, FaseDoArquivo } from './arquivo-em-envio';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-upload.html',
+  imports: [RecusaDoCampoComponent],
 })
 export class FileUploadComponent {
-  // Garante IDs únicos por instância para isolar `for`/`aria-describedby`
-  // quando há múltiplos `<ui-file-upload>` na mesma página.
   private static instanceCount = 0;
   private readonly injector = inject(Injector);
   private readonly instanceId = `ui-file-upload-${++FileUploadComponent.instanceCount}`;
@@ -117,6 +118,7 @@ export class FileUploadComponent {
   protected readonly zonaOculta = computed(
     () => this.ocultarZonaComArquivo() && this.itens() === null && this.selectedFile() !== null,
   );
+  private readonly retiradaPendente = signal<{ id: string; indice: number } | null>(null);
   private readonly lista = viewChild<ElementRef<HTMLElement>>('listaDeArquivos');
   protected readonly comErro = computed(
     () => this.messages().length > 0 || (this.itens() ?? []).some((a) => a.fase === 'erro'),
@@ -132,7 +134,6 @@ export class FileUploadComponent {
     return lidos.length > 0 ? `(${lidos.join(', ')})` : '';
   });
 
-  /** Vários arquivos só valem no modo controlado, em que o consumidor guarda a lista. */
   protected readonly modoMultiplo = computed(() => this.multiple() && this.itens() !== null);
   readonly dropTitle = computed(() =>
     this.modoMultiplo()
@@ -167,6 +168,31 @@ export class FileUploadComponent {
     ].filter((id): id is string => !!id);
     return ids.length > 0 ? ids.join(' ') : null;
   });
+
+  constructor() {
+    effect(() => {
+      const pendente = this.retiradaPendente();
+      const itens = this.itens();
+      if (!pendente || !itens) return;
+      const atual = itens.find((arquivo) => arquivo.id === pendente.id);
+      if (atual && !atual.recusa) return;
+      this.retiradaPendente.set(null);
+      const destino = atual ? pendente.id : (itens[pendente.indice]?.id ?? itens.at(-1)?.id);
+      this.focarAposRetirada(pendente.id, destino, !!atual);
+    });
+  }
+
+  private focarAposRetirada(afetado: string, id: string | undefined, recusa: boolean): void {
+    afterNextRender(() => this.restaurarFocoDaLista(afetado, id, recusa), {
+      injector: this.injector,
+    });
+  }
+
+  private restaurarFocoDaLista(afetado: string, id: string | undefined, recusa: boolean): void {
+    if (!restaurarFocoDaLista(this.lista()?.nativeElement, afetado, id, recusa)) {
+      this.focarDestinoDaZona();
+    }
+  }
 
   private readonly regras = computed<RegrasDoArquivo>(() => ({
     tamanhoMaximoMb: this.maxSizeMb(),
@@ -233,8 +259,9 @@ export class FileUploadComponent {
 
   protected retirar(id: string): void {
     this.errors.set([]);
+    const indice = (this.itens() ?? []).findIndex((arquivo) => arquivo.id === id);
+    this.retiradaPendente.set({ id, indice });
     this.itemRetirado.emit(id);
-    this.focarZona();
   }
 
   protected baixar(id: string): void {
@@ -255,23 +282,19 @@ export class FileUploadComponent {
   protected readonly textoDaFase = textoDaFase;
   protected readonly anuncioDaFase = anuncioDaFase;
 
-  // Depois de retirar um arquivo o botão que tinha o foco some; devolver o foco à zona evita
-  // que a navegação por teclado recomece do topo da página.
+  // No modo simples, após a retirada ou ao repetir, devolve o foco à zona para manter
+  // a navegação por teclado no componente.
   // O consumidor pode desabilitar a zona em resposta ao próprio evento; o destino do foco é
   // decidido depois da renderização, e com a zona desabilitada a lista o recebe, para o foco não
   // cair no <body>.
   private focarZona(): void {
-    afterNextRender(
-      () => {
-        const zona = this.dropZone()?.nativeElement;
-        if (zona !== undefined && !zona.disabled) {
-          zona.focus();
-          return;
-        }
-        this.lista()?.nativeElement.focus();
-      },
-      { injector: this.injector },
-    );
+    afterNextRender(() => this.focarDestinoDaZona(), { injector: this.injector });
+  }
+
+  private focarDestinoDaZona(): void {
+    const zona = this.dropZone()?.nativeElement;
+    if (zona !== undefined && !zona.disabled) zona.focus();
+    else this.lista()?.nativeElement.focus();
   }
 
   private handleFiles(files: readonly File[]): void {

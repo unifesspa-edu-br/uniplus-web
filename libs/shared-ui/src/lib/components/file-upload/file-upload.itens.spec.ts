@@ -4,6 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import { FileUploadComponent, type ArquivoEmEnvio } from './file-upload';
 import { item, montarModoControlado, pdf } from './file-upload.modo-controlado.setup';
 
+const botaoDeRemocao = (host: HTMLElement): HTMLButtonElement => {
+  const botao = host.querySelector<HTMLButtonElement>('[data-remover="a1"]');
+  if (!botao) throw new Error('Botão de remoção do arquivo a1 não encontrado');
+  return botao;
+};
+
 describe('FileUploadComponent com a lista de itens', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [FileUploadComponent] });
@@ -159,14 +165,78 @@ describe('FileUploadComponent com a lista de itens', () => {
     expect(host.querySelector('button[aria-label^="Remover"]')).toBeNull();
   });
 
-  it('emite a retirada do arquivo e devolve o foco à zona de soltar', () => {
+  it('emite a retirada e mantém o foco enquanto o arquivo permanece na lista', () => {
     const { host, retirados, fixture } = montarModoControlado({ itens: [item()] });
 
-    host.querySelector<HTMLButtonElement>('button[aria-label="Remover edital.pdf"]')?.click();
+    const botao = host.querySelector<HTMLButtonElement>('button[aria-label="Remover edital.pdf"]');
+    botao?.focus();
+    botao?.click();
     fixture.detectChanges();
 
     expect(retirados).toEqual(['a1']);
+    expect(document.activeElement).toBe(botao);
+  });
+
+  it('após a remoção foca o próximo arquivo', async () => {
+    const primeiro = item({ fase: 'confirmado' });
+    const segundo = item({ id: 'a2', nome: 'outro.pdf', fase: 'confirmado' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro, segundo] });
+    botaoDeRemocao(host).click();
+    fixture.componentRef.setInput('itens', [segundo]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(host.querySelector('[data-remover="a2"]'));
+  });
+
+  it('após remover o último da lista foca o novo último arquivo', async () => {
+    const primeiro = item({ id: 'a2', nome: 'outro.pdf', fase: 'confirmado' });
+    const ultimo = item({ fase: 'confirmado' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro, ultimo] });
+    botaoDeRemocao(host).click();
+    fixture.componentRef.setInput('itens', [primeiro]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(host.querySelector('[data-remover="a2"]'));
+  });
+
+  it('com a lista vazia após a remoção foca a zona de envio', async () => {
+    const { host, fixture } = montarModoControlado({ itens: [item()] });
+    botaoDeRemocao(host).click();
+    fixture.componentRef.setInput('itens', []);
+    fixture.detectChanges();
+    await fixture.whenStable();
     expect(document.activeElement).toBe(host.querySelector('.uni-uploader__drop'));
+  });
+
+  it('após a recusa foca a mensagem de recusa do arquivo', async () => {
+    const arquivo = item({ fase: 'confirmado' });
+    const { host, fixture } = montarModoControlado({ itens: [arquivo] });
+    botaoDeRemocao(host).click();
+    fixture.componentRef.setInput('itens', [
+      {
+        ...arquivo,
+        recusa: {
+          codigo: 'recusa',
+          mensagem: 'Não foi possível remover.',
+          pagina: null,
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const recusa = host.querySelector<HTMLElement>('[data-recusa="a1"]');
+    expect(recusa).not.toBeNull();
+    expect(document.activeElement).toBe(recusa);
+    expect(recusa?.getAttribute('role')).toBe('alert');
+    expect(botaoDeRemocao(host).getAttribute('aria-describedby')).toBe(recusa?.id);
+  });
+
+  it('a recusa não entra na ordem de tabulação', () => {
+    const recusa = { codigo: 'recusa', mensagem: 'Não foi possível remover.', pagina: null };
+    const { host } = montarModoControlado({ itens: [item({ recusa })] });
+    const elemento = host.querySelector<HTMLElement>('[data-recusa="a1"]');
+    expect(elemento?.getAttribute('tabindex')).toBe('-1');
+    expect(elemento?.tabIndex).toBe(-1);
   });
 
   it('mantém ações de arquivo e nome do campo mesmo com a zona desabilitada', () => {

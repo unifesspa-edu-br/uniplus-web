@@ -73,6 +73,22 @@ describe('FileUploadComponent: nomes das ações dos arquivos', () => {
     TestBed.configureTestingModule({ imports: [FileUploadComponent] });
   });
 
+  it('não tem violações com a recusa da remoção junto ao arquivo', async () => {
+    const arquivo = item({
+      fase: 'confirmado',
+      recusa: {
+        codigo: 'documento.recusado',
+        mensagem: 'Não foi possível remover.',
+        pagina: null,
+      },
+    });
+    const { host } = montarModoControlado({ itens: [arquivo], fieldLabel: 'Laudo' });
+    document.body.appendChild(host);
+    const resultado = await axe.run(host, { rules: { region: { enabled: false } } });
+    expect(resultado.violations).toEqual([]);
+    host.remove();
+  });
+
   it.each([false, true])('mantém o texto visível no nome das ações, baixar: %s', async (baixar) => {
     const itens = [item({ fase: 'erro', mensagem: 'Falha ao enviar.' })];
     if (baixar) itens.push(item({ id: 'a2', nome: 'outro.pdf', fase: 'confirmado' }));
