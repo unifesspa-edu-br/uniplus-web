@@ -11,6 +11,7 @@ import { firstValueFrom } from 'rxjs';
 export class AnaliseDaRetificacao {
   private readonly api = inject(RetificacaoDoProcessoApi);
   private impressao: string | null = null;
+  private geracao = 0;
   readonly conferindo = signal(false);
   readonly resultado = signal<AnaliseDaRetificacaoResponse | null>(null);
   readonly problema = signal<ProblemDetails | null>(null);
@@ -31,16 +32,17 @@ export class AnaliseDaRetificacao {
   }
 
   async conferir(id: string, corpo: AnaliseDaRetificacaoRequest, etag: string): Promise<void> {
-    if (this.conferindo()) return;
+    const geracao = ++this.geracao;
     const copia = structuredClone(corpo);
     this.impressao = JSON.stringify([id, copia, etag]);
     this.iniciar();
     try {
       const resposta = await firstValueFrom(this.api.analisar(id, copia, etag));
+      if (geracao !== this.geracao) return;
       if (isApiOk(resposta)) this.registrar(resposta.data);
       else this.problema.set(resposta.problem);
     } finally {
-      this.conferindo.set(false);
+      if (geracao === this.geracao) this.conferindo.set(false);
     }
   }
 
