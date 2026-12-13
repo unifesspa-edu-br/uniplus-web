@@ -64,10 +64,14 @@ function recusasDasPartesLegiveis(
 ): string[] {
   if (!formaLegivel(base) || !formaLegivel(edicao) || typeof preparada !== 'object') return [];
   if (!preparada) return [];
-  if (partesComVinculos.some((nome) => nome in preparada && !(nome in partes))) return [];
+  const vinculosLegiveis = !partesComVinculos.some(
+    (nome) => nome in preparada && !(nome in partes),
+  );
   const incorporacao = incorporarPartes(edicao, partes);
   return [
-    ...recusasDeReferencia(incorporacao.inclusoes, incorporacao.documento),
+    ...(vinculosLegiveis
+      ? recusasDeReferencia(incorporacao.inclusoes, incorporacao.documento)
+      : []),
     ...conflitosComEdicao(base, edicao, incorporarPartes(base, partes).inclusoes),
   ];
 }
