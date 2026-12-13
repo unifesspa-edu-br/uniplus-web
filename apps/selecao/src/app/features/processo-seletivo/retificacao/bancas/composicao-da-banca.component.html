@@ -35,9 +35,11 @@
         inputmode="numeric"
         [id]="idIntegrantes() ?? idBase() + '-exato'"
         [value]="banca().regraDeDeliberacao?.integrantes ?? ''"
-        [attr.aria-describedby]="idBase() + '-recusas-composicao'"
+        [attr.aria-invalid]="erroExato() ? 'true' : null"
+        [attr.aria-describedby]="idBase() + '-erro-exato ' + idBase() + '-recusas-composicao'"
         (input)="this.exato(exato.value)"
       />
+      <p class="field__erro" [id]="idBase() + '-erro-exato'">{{ erroExato() }}</p>
     </div>
   }
   <div>
