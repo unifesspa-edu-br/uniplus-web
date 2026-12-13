@@ -8,10 +8,15 @@
   <ui-recusa-do-campo [recusas]="recusasEm('/cronograma/fases')" />
   <ui-recusa-do-campo [recusas]="recusasEm('/etapas')" />
   @for (parte of partes(); track parte.grupo) {
-    <fieldset class="form-section min-w-0">
+    <fieldset class="form-section min-w-0" [id]="'retificacao-parte-' + parte.chave" tabindex="-1">
       <legend>
         <h3 class="form-section__title">{{ nomeDaParte(parte, ': ') }}</h3>
       </legend>
+      @for (recusa of recusasDeFormulario(); track recusa.chave) {
+        @if (parte.parte === 'fase' && recusa.chave === parte.chave) {
+          <p class="field__error">{{ recusa.nome }}: {{ recusa.mensagem }}</p>
+        }
+      }
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
       @if (conferencia(parte)) {
         <ui-recusa-do-campo

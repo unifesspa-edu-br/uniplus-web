@@ -8,6 +8,10 @@ import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publi
 import type { FaltaDoCampo } from './falta-do-campo';
 import type { RecusaOrdenada } from '../wizard/shared/recusas/ordem-das-recusas';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
+import {
+  CODIGO_FORMULARIO_OBRIGATORIO,
+  type recusasDeFormularioObrigatorio,
+} from './recusas-de-formulario-obrigatorio';
 
 @Component({
   selector: 'sel-resumo-da-publicacao',
@@ -43,6 +47,17 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
         aria-describedby="descricao-da-falha"
       >
         <h2 class="form-section__title" id="titulo-da-falha">{{ titulo() }}</h2>
+        @if (recusasDeFormulario().length) {
+          <ul class="u-list">
+            @for (recusa of recusasDeFormulario(); track recusa.chave) {
+              <li>
+                <a [href]="'#retificacao-parte-' + recusa.chave"
+                  >{{ recusa.nome }}: {{ recusa.mensagem }}</a
+                >
+              </li>
+            }
+          </ul>
+        }
         <sel-falha-da-api
           id="descricao-da-falha"
           [problema]="falhaComOsTextosDasExigencias(falha)"
@@ -100,6 +115,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
   `,
 })
 export class ResumoDaPublicacaoComponent {
+  readonly recusasDeFormulario = input<ReturnType<typeof recusasDeFormularioObrigatorio>>([]);
   readonly recusasDasBancasRetiradas = input<readonly RecusaOrdenada[]>([]);
   readonly recusasDasEtapasRetiradas = input<
     readonly import('@uniplus/shared-core/http').RecusaDoProblema[]
@@ -126,12 +142,14 @@ export class ResumoDaPublicacaoComponent {
   protected falhaComOsTextosDasExigencias(falha: ProblemDetails): ProblemDetails {
     return {
       ...falha,
-      errors: falha.errors?.map((erro) => {
-        const recusa = this.publicacao
-          .recusasDasExigencias()
-          .find((item) => item.recusa.ordem === falha.errors?.indexOf(erro));
-        return recusa ? { ...erro, message: recusa.recusa.mensagem } : erro;
-      }),
+      errors: falha.errors
+        ?.filter((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
+        .map((erro) => {
+          const recusa = this.publicacao
+            .recusasDasExigencias()
+            .find((item) => item.recusa.ordem === falha.errors?.indexOf(erro));
+          return recusa ? { ...erro, message: recusa.recusa.mensagem } : erro;
+        }),
     };
   }
   protected focar(campo: string): void {

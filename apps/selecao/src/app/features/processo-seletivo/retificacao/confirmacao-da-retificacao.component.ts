@@ -1,5 +1,5 @@
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
-import { ChangeDetectionStrategy, Component, inject, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, model, output } from '@angular/core';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
@@ -10,6 +10,7 @@ import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-al
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { formularioRetirado } from './formulario-retirado';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
+import { ponteiroDaParte } from './datas-da-retificacao';
 
 @Component({
   selector: 'sel-confirmacao-da-retificacao',
@@ -36,8 +37,22 @@ import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
       </p>
       <p>Partes alteradas:</p>
       <ul class="u-list">
-        @for (parte of publicacao.analise.resultado()?.partesAlteradas ?? []; track $index) {
-          <li>{{ parte.nome }}</li>
+        @for (parte of partesAlteradas(); track $index) {
+          <li>
+            {{ parte.nome }}
+            @for (alteracao of parte.datas; track $index) {
+              <span>
+                — {{ nomeDaParte(alteracao) }}, {{ nomeDaData(alteracao.campo) }}:
+                {{ legivel(alteracao.antes) }} → {{ legivel(alteracao.depois) }}</span
+              >
+            }
+          </li>
+        }
+        @for (alteracao of datasSemParte(); track $index) {
+          <li>
+            {{ nomeDaParte(alteracao) }}, {{ nomeDaData(alteracao.campo) }}:
+            {{ legivel(alteracao.antes) }} → {{ legivel(alteracao.depois) }}
+          </li>
         }
       </ul>
       @if (!preliminares.conferida()) {
@@ -45,15 +60,6 @@ import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
       }
       @if (publicacao.alteracoes().length === 0) {
         <p><strong>Nenhuma data muda nesta retificação</strong></p>
-      } @else {
-        <ul class="u-list">
-          @for (alteracao of publicacao.alteracoes(); track $index) {
-            <li>
-              {{ nomeDaParte(alteracao) }}, {{ nomeDaData(alteracao.campo) }}:
-              {{ legivel(alteracao.antes) }} → {{ legivel(alteracao.depois) }}
-            </li>
-          }
-        </ul>
       }
       @if (publicacao.ciclos.disponiveis().length) {
         @if (publicacao.ciclos.marcados().length) {
@@ -99,6 +105,19 @@ export class ConfirmacaoDaRetificacaoComponent {
     this.bancaSelecionada.emit(diferenca);
   }
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  protected readonly partesAlteradas = computed(() => {
+    const partes = this.publicacao.analise.resultado()?.partesAlteradas ?? [];
+    return partes.map((parte) => ({
+      nome: parte.nome,
+      datas: this.publicacao.alteracoes().filter((data) => pertenceAParte(parte.ponteiro, data)),
+    }));
+  });
+  protected readonly datasSemParte = computed(() => {
+    const partes = this.publicacao.analise.resultado()?.partesAlteradas ?? [];
+    return this.publicacao
+      .alteracoes()
+      .filter((data) => !partes.some((parte) => pertenceAParte(parte.ponteiro, data)));
+  });
   private readonly edicao = inject(RetificacaoEmEdicao);
   protected haFormularioRetirado(): boolean {
     const base = this.edicao.base()?.documento;
@@ -109,4 +128,12 @@ export class ConfirmacaoDaRetificacaoComponent {
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;
+}
+
+function pertenceAParte(
+  ponteiro: string,
+  data: import('./datas-da-retificacao').DataAlterada,
+): boolean {
+  const endereco = `${ponteiroDaParte(data)}/${data.campo}`;
+  return !!ponteiro && (endereco === ponteiro || endereco.startsWith(`${ponteiro}/`));
 }

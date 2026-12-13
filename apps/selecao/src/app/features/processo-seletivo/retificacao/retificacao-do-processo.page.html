@@ -70,6 +70,7 @@
   <sel-exigencias-da-retificacao [recusas]="publicacao.recusasDasExigencias()" />
   <sel-datas-da-retificacao
     [recusas]="publicacao.recusas()"
+    [recusasDeFormulario]="publicacao.recusasDeFormulario()"
     [documentoEnviado]="publicacao.documentoDasRecusas()"
     [mostrarFaltas]="mostrarFaltas()"
   />
@@ -108,6 +109,7 @@
 <sel-resumo-das-bancas-alteradas (selecionado)="bancas.focarDiferenca($event)" />
 <sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" (descartar)="descartar()" />
 <sel-resumo-da-publicacao
+  [recusasDeFormulario]="publicacao.recusasDeFormulario()"
   [recusasDasBancasRetiradas]="publicacao.recusasDasBancasRetiradas()"
   [recusasDasEtapasRetiradas]="publicacao.recusasDasEtapasRetiradas()"
   [faltas]="mostrarFaltas() ? publicacao.faltas() : []"
@@ -117,9 +119,14 @@
 <div role="status">
   @if (publicacao.analise.conferindo()) { Conferindo a retificação… } @if
   (publicacao.analise.semAlteracoes()) { Não há alteração para enviar } @if
-  (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… }
+  (publicacao.envio.estado().estado === 'enviando') { Enviando retificação… } @if
+  (problemaDaAnalise(); as problema) { {{ problema.detail }} }
 </div>
-@if (publicacao.envio.estado().estado === 'versaoMudou' && !releitura.naoSeRetificaMais()) {
+@if (problemaDaAnalise()?.code?.endsWith('.geo_indisponivel')) {
+<button type="button" class="btn btn--secondary" (click)="tentarPublicar()">
+  Conferir de novo
+</button>
+} @if (publicacao.envio.estado().estado === 'versaoMudou' && !releitura.naoSeRetificaMais()) {
 <button
   type="button"
   class="btn btn--secondary"

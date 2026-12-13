@@ -28,6 +28,10 @@ import { recusasPorExigencia } from './exigencias/recusas-por-exigencia';
 import { recusasDaEtapaRetirada } from './recusas-da-etapa-de-conferencia';
 import { recusaSegura } from './recusa-segura';
 import {
+  CODIGO_FORMULARIO_OBRIGATORIO,
+  recusasDeFormularioObrigatorio,
+} from './recusas-de-formulario-obrigatorio';
+import {
   recusasDosItensDeConferencia,
   recusasDosItensRetirados,
 } from './bancas/recusas-dos-itens-de-conferencia';
@@ -51,10 +55,18 @@ export class PublicacaoDaRetificacao {
   readonly recusas = linkedSignal(() => {
     const estado = this.envio.estado();
     return temProblema(estado)
-      ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema)).deCampo
+      ? recusasDoProblema(problemaComCampoDeCiclo(estado.problema)).deCampo.filter(
+          (recusa) => recusa.codigo !== CODIGO_FORMULARIO_OBRIGATORIO,
+        )
       : [];
   });
   readonly alteracoes = this.edicao.alteracoes;
+  readonly recusasDeFormulario = computed(() => {
+    const estado = this.envio.estado();
+    return temProblema(estado)
+      ? recusasDeFormularioObrigatorio(estado.problema, this.documentoDasRecusas())
+      : [];
+  });
   readonly recusasDasExigencias = computed(() =>
     recusasPorExigencia(this.recusas(), this.envio.documentoEnviado(), this.tituloDaFalha()),
   );

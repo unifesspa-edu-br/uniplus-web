@@ -39,7 +39,7 @@ import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.compon
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { LeituraDosAnexosDaVersaoVigente } from './leitura-dos-anexos-da-versao-vigente';
 import { EnvioDaRetificacao } from './envio-da-retificacao.service';
-import { AnaliseDaRetificacao } from './analise-da-retificacao.service';
+import { AnaliseDaRetificacao, problemaDaAnalise } from './analise-da-retificacao.service';
 import { ResumoDasDatasAlteradasComponent } from './resumo-das-datas-alteradas.component';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
@@ -52,7 +52,7 @@ import { CiclosNovosDaRetificacao } from './ciclos-novos-da-retificacao';
 import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao.component';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
-import { focarPrimeiraRecusa } from './foco-da-primeira-recusa';
+import { focarPrimeiraRecusa, focarRecusaDeFormulario } from './foco-da-primeira-recusa';
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
@@ -154,6 +154,10 @@ export class RetificacaoDoProcessoPage {
   protected readonly mostrarFaltas = signal(false);
   protected readonly envioConcluido = signal(false);
   protected readonly confirmacaoVisivel = signal(false);
+  protected readonly problemaDaAnalise = computed(() => {
+    const problema = this.publicacao.analise.problema();
+    return problema ? problemaDaAnalise(problema) : null;
+  });
   protected readonly descarteVisivel = signal(false);
   protected readonly problemaDoEnvio = computed(() => {
     const estado = this.publicacao.envio.estado();
@@ -306,9 +310,26 @@ export class RetificacaoDoProcessoPage {
   }
 
   private focarAposARecusa(recusaSoDaLista: boolean): void {
+    const estado = this.publicacao.envio.estado();
+    const problema = 'problema' in estado ? estado.problema : null;
+    if (focarRecusaDeFormulario(problema, this.publicacao.recusasDeFormulario()[0]?.chave)) return;
     const primeira = this.host.nativeElement.querySelector('[data-ordem-da-recusa="0"]');
+    if (
+      !primeira &&
+      problema?.code === 'uniplus.selecao.recusas_da_conferencia' &&
+      this.focarCampoDaPrimeiraRecusa()
+    )
+      return;
     if (!primeira || !focarPrimeiraRecusa(this.host.nativeElement))
       this.focarRecusa(recusaSoDaLista);
+  }
+
+  private focarCampoDaPrimeiraRecusa(): boolean {
+    const recusa = this.publicacao.recusas()[0];
+    const dados = recusa && this.publicacao.dadosDoCampo(recusa.campo);
+    const campo = dados && this.host.nativeElement.querySelector<HTMLElement>(`#${dados.id}`);
+    campo?.focus();
+    return !!campo;
   }
 
   private haRecusaDeBancaPresente(): boolean {
