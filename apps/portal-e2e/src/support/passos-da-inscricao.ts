@@ -1,4 +1,10 @@
-import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import {
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+  type Response,
+} from '@playwright/test';
 import { aguardarLiberacao } from './aguardar-liberacao';
 import { keycloakLogin } from './keycloak-login';
 import { API_URL, PERSONA, PROCESSO_ID } from './persona-da-inscricao';
@@ -241,4 +247,10 @@ export async function esperarSemCodigoInternoForaDasModalidades(page: Page): Pro
   for (const item of itens) {
     expect(item.trim()).toMatch(/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)* — \S/);
   }
+}
+
+export async function obterAutorizacao(resposta: Response): Promise<string> {
+  const autorizacao = (await resposta.request().allHeaders())['authorization'];
+  if (!autorizacao?.startsWith('Bearer ')) throw new Error('A sessão não enviou autorização.');
+  return autorizacao;
 }

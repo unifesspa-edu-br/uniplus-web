@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { criarProcessoComDocumentosNaInscricao } from '@uniplus/shared-e2e';
+import { obterAutorizacao } from '../support/passos-da-inscricao';
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import {
   expect,
@@ -237,17 +238,11 @@ async function conferirCodigoDaRecusa(respostaDaRecusa: APIResponse): Promise<vo
   ).toBe(true);
 }
 
-async function obterAutorizacaoDoRascunho(primeiraGravacao: Response): Promise<string> {
-  const autorizacao = (await primeiraGravacao.request().allHeaders())['authorization'];
-  if (!autorizacao?.startsWith('Bearer ')) throw new Error('A sessão não enviou autorização.');
-  return autorizacao;
-}
-
 async function conferirRecusaDeExigenciaAusente(
   request: APIRequestContext,
   primeiraGravacao: Response,
 ): Promise<void> {
-  const autorizacao = await obterAutorizacaoDoRascunho(primeiraGravacao);
+  const autorizacao = await obterAutorizacao(primeiraGravacao);
   const respostaDaRecusa = await request
     .post(`${API_URL}/api/selecao/processos-seletivos/${processoId}/inscricao/documentos/envios`, {
       headers: { Authorization: autorizacao, 'Idempotency-Key': randomUUID() },

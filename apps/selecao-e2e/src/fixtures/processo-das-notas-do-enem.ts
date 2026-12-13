@@ -1,15 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import {
-  API_URL,
+  aguardarFimDaInscricao,
+  fimDaInscricao,
   chamarApi,
   aprovarCatalogoInicial,
   prepararAcessosDaSimulacao,
   resetPasswords,
   SENHA_DAS_PERSONAS,
+  caminhoDoRoteiro,
+  rodarRoteiroComAjustes,
 } from '@uniplus/shared-e2e';
 import { ARQUIVO_DE_PESSOAS } from './inscricoes-reais';
 import { inscricoesDoProcesso, processosPublicadosComNome } from './processos-da-api';
-import { caminhoDoRoteiro, rodarRoteiroComAjustes } from '@uniplus/shared-e2e';
 
 /**
  * O processo das notas do ENEM da spec contra a API real: divulgado, com a etapa de nota do ENEM,
@@ -51,32 +53,12 @@ const INSCRICOES_DO_ROTEIRO = 56;
 async function acharCompleto(): Promise<string | undefined> {
   for (const processo of await processosPublicadosComNome(NOME_DO_PROCESSO)) {
     const feitoAqui =
-      (await fimDasInscricoes(processo.id)) < Date.now() + 2 * MINUTOS_DE_INSCRICAO_ABERTA * 60_000;
+      (await fimDaInscricao(processo.id)) < Date.now() + 2 * MINUTOS_DE_INSCRICAO_ABERTA * 60_000;
     if (feitoAqui && (await inscricoesDoProcesso(processo.id)) >= INSCRICOES_DO_ROTEIRO) {
       return processo.id;
     }
   }
   return undefined;
-}
-
-async function fimDasInscricoes(processoId: string): Promise<number> {
-  const resposta = await fetch(`${API_URL}/api/selecao/certames/${processoId}`);
-  const certame = (await resposta.json()) as { periodo?: { fim?: string } };
-  const fim = Date.parse(certame.periodo?.fim ?? '');
-  if (Number.isNaN(fim)) {
-    throw new Error(
-      `O certame ${processoId} não publica o fim do período de inscrição (${resposta.status}).`,
-    );
-  }
-  return fim;
-}
-
-/** Espera o fim do período de inscrição que o certame divulgado publica; sem espera se já passou. */
-async function aguardarEncerramentoDasInscricoes(processoId: string): Promise<void> {
-  const falta = (await fimDasInscricoes(processoId)) - Date.now() + 2_000;
-  if (falta > 0) {
-    await new Promise((resolver) => setTimeout(resolver, falta));
-  }
 }
 
 function ambienteDoProcessoDasNotas(identificador: string): NodeJS.ProcessEnv {
@@ -105,7 +87,7 @@ async function criarProcessoDasNotasDoEnem(): Promise<string> {
 export async function processoDasNotasDoEnem(): Promise<string> {
   caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM');
   const processo = (await acharCompleto()) ?? (await criarProcessoDasNotasDoEnem());
-  await aguardarEncerramentoDasInscricoes(processo);
+  await aguardarFimDaInscricao(processo);
   return processo;
 }
 
