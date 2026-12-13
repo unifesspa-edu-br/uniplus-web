@@ -11,7 +11,7 @@ export async function simularOQuadroDeVagas(page: Page, testInfo: TestInfo): Pro
 /** Preenche o ato do edital com o único órgão e a única série do cenário. */
 async function preencherOAto(page: Page): Promise<void> {
   await page.getByLabel('Tipo de ato').selectOption({ index: 1 });
-  await page.getByLabel('Órgão').fill('CEPS/Unifesspa');
+  await page.getByLabel('Órgão', { exact: true }).fill('CEPS/Unifesspa');
   await page.getByLabel('Série').fill('Edital de abertura');
   await page.getByLabel('Ano').fill('2027');
   await page.getByLabel('Data do ato').fill('2027-01-15');
