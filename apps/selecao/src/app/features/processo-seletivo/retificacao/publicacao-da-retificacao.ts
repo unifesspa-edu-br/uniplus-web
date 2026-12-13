@@ -20,6 +20,12 @@ import {
   recusasDasBancasRetiradas,
 } from './bancas/recusas-das-bancas-no-documento';
 import { recusasPorExigencia } from './exigencias/recusas-por-exigencia';
+import { recusasDaEtapaRetirada } from './recusas-da-etapa-de-conferencia';
+import { recusaSegura } from './recusa-segura';
+import {
+  recusasDosItensDeConferencia,
+  recusasDosItensRetirados,
+} from './bancas/recusas-dos-itens-de-conferencia';
 
 @Injectable()
 export class PublicacaoDaRetificacao {
@@ -53,8 +59,30 @@ export class PublicacaoDaRetificacao {
       this.tituloDaFalha(),
     ),
   );
+  readonly recusasDosItens = computed(() =>
+    recusasDosItensDeConferencia(
+      this.recusas(),
+      this.envio.documentoEnviado(),
+      this.tituloDaFalha(),
+    ),
+  );
+  readonly recusasDasEtapasRetiradas = computed(() =>
+    recusasDaEtapaRetirada(
+      this.recusas(),
+      this.envio.documentoEnviado(),
+      this.edicao.documento(),
+    ).map((recusa) => recusaSegura(recusa, this.tituloDaFalha())),
+  );
   readonly recusasDasBancasRetiradas = computed(() =>
-    recusasDasBancasRetiradas(this.recusasDasBancas(), this.edicao.documento()),
+    [
+      ...recusasDasBancasRetiradas(this.recusasDasBancas(), this.edicao.documento()),
+      ...recusasDosItensRetirados(this.recusasDosItens(), this.edicao.documento()),
+    ]
+      .filter(
+        (recusa, indice, todas) =>
+          todas.findIndex((outra) => outra.ordem === recusa.ordem) === indice,
+      )
+      .sort((primeira, segunda) => primeira.ordem - segunda.ordem),
   );
   private readonly tituloDaFalha = computed(() => {
     const estado = this.envio.estado();

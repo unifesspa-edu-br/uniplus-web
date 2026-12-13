@@ -4,6 +4,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -50,6 +52,7 @@ import { CiclosNovosDaRetificacao } from './ciclos-novos-da-retificacao';
 import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao.component';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
+import { focarPrimeiraRecusa } from './foco-da-primeira-recusa';
 
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
@@ -129,6 +132,17 @@ export class RetificacaoDoProcessoPage {
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injetor = inject(Injector);
+  protected readonly focoDeBancaTradicional = computed(() => {
+    const primeira = this.publicacao.recusas()[0];
+    if (!primeira || primeira.codigo === 'banca.papel_incompativel_com_a_conferencia') return false;
+    if (primeira.campo.includes('/itensDeConferencia/')) return false;
+    return (
+      [...this.publicacao.recusasDasBancas().values()].some(
+        (recusas) => recusas[0]?.ordem === primeira.ordem,
+      ) && this.haRecusaDeBancaPresente()
+    );
+  });
   protected readonly leitura = inject(LeituraDaVersaoVigente);
   protected readonly edicao = inject(RetificacaoEmEdicao);
 
@@ -291,14 +305,22 @@ export class RetificacaoDoProcessoPage {
       envio.estado === 'recusado' && recusaSoDaListaDeCiclosNovos(envio.problema);
     this.focoDoCicloPendente.set(recusaSoDaLista);
     if (recusaDoCiclo) untracked(() => this.preliminares.tentarDeNovo());
-    if (untracked(() => this.haRecusaDeBancaPresente())) return;
-    queueMicrotask(() => this.focarRecusa(recusaSoDaLista));
+    if (untracked(() => this.focoDeBancaTradicional())) return;
+    afterNextRender(() => this.focarAposARecusa(recusaSoDaLista), { injector: this.injetor });
+  }
+
+  private focarAposARecusa(recusaSoDaLista: boolean): void {
+    const primeira = this.host.nativeElement.querySelector('[data-ordem-da-recusa="0"]');
+    if (!primeira || !focarPrimeiraRecusa(this.host.nativeElement))
+      this.focarRecusa(recusaSoDaLista);
   }
 
   private haRecusaDeBancaPresente(): boolean {
     const recusas = [...this.publicacao.recusasDasBancas().values()];
-    const quantidade = recusas.reduce((total, itens) => total + itens.length, 0);
-    return quantidade > this.publicacao.recusasDasBancasRetiradas().length;
+    const retiradas = this.publicacao.recusasDasBancasRetiradas();
+    return recusas
+      .flat()
+      .some((recusa) => !retiradas.some((retirada) => retirada.ordem === recusa.ordem));
   }
 
   private focarRecusa(recusaSoDaLista: boolean): void {

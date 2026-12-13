@@ -10,6 +10,7 @@
           #etapa
           class="select"
           [id]="'formulario-pre-analise-' + posicao"
+          [attr.data-ordem-da-recusa]="recusasDoFormulario(posicao)[0]?.ordem ?? null"
           [disabled]="consulta(formulario.faseChave)"
           [value]="formulario.etapaProdutoraChave ?? ''"
           [attr.aria-describedby]="'formulario-pre-analise-recusa-' + posicao"

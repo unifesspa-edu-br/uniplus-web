@@ -1,4 +1,7 @@
-<fieldset [disabled]="desabilitada()" [attr.aria-describedby]="idBase() + '-ajuda-modalidades'">
+<fieldset
+  [disabled]="desabilitada()"
+  [attr.aria-describedby]="idBase() + '-ajuda-modalidades ' + descricaoDasRecusas()"
+>
   <legend class="label">Modalidades da convocação</legend>
   <p [id]="idBase() + '-ajuda-modalidades'">
     Nenhuma modalidade escolhida significa todas as modalidades. A ordem de escolha será mantida.

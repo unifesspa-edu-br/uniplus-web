@@ -67,6 +67,7 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
           @for (fase of fases(); track $index) {
             <sel-parte-de-bancas-da-retificacao
               [recusasPorBanca]="recusasPorBanca()"
+              [recusasPorItem]="recusasPorItem()"
               [fase]="fase"
               [catalogo]="motivos()"
               [catalogoCarregado]="motivosCarregados()"
@@ -75,6 +76,7 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
           @for (etapa of etapas(); track $index) {
             <sel-parte-de-bancas-da-retificacao
               [recusasPorBanca]="recusasPorBanca()"
+              [recusasPorItem]="recusasPorItem()"
               [etapa]="etapa"
               [catalogo]="motivos()"
               [catalogoCarregado]="motivosCarregados()"
@@ -93,6 +95,8 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
 })
 export class BancasDaRetificacaoComponent {
   readonly recusasPorBanca = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
+  readonly recusasPorItem = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
+  readonly focoAutomatico = input(true);
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -187,7 +191,8 @@ export class BancasDaRetificacaoComponent {
         this.iniciou = true;
         untracked(() => this.carregarCatalogos());
       }
-      afterNextRender(() => this.focarPrimeiraRecusa(recusas), { injector: this.injector });
+      if (this.focoAutomatico())
+        afterNextRender(() => this.focarPrimeiraRecusa(recusas), { injector: this.injector });
     });
   }
 
