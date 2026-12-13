@@ -1,3 +1,25 @@
+@if (releitura.inclusoesEmConflito().length) {
+  <section
+    id="inclusoes-descartadas"
+    tabindex="-1"
+    role="alert"
+    aria-labelledby="titulo-inclusoes-descartadas"
+  >
+    <h2 id="titulo-inclusoes-descartadas">Confira as inclusões descartadas</h2>
+    <p>A versão atual já contém estas partes. Suas inclusões foram descartadas:</p>
+    <ul class="u-list">
+      @for (inclusao of releitura.inclusoesEmConflito(); track $index) {
+        <li>{{ nomesDasPartes[inclusao.parte] }}: {{ inclusao.nome }}</li>
+      }
+    </ul>
+    <button type="button" class="btn btn--primary" (click)="releitura.ciente()">
+      Entendi, manter a versão atual
+    </button>
+    <button type="button" class="btn btn--secondary" (click)="descartar.emit()">
+      Descartar minha edição
+    </button>
+  </section>
+}
 @if (releitura.datasQueMudaram().length || releitura.anexosSubstituidos()) {
   <ui-alert variant="warning" heading="Confira as alterações após carregar a versão atual">
     <ul class="u-list">

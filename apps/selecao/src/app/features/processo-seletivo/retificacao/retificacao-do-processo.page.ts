@@ -310,6 +310,7 @@ export class RetificacaoDoProcessoPage {
   protected readonly podeTentarPublicar = computed(
     () =>
       this.permissao.podeEnviar() &&
+      this.releitura.inclusoesEmConflito().length === 0 &&
       !this.publicacao.envio.bloqueiaEdicao() &&
       this.publicacao.envio.estado().estado !== 'versaoMudou',
   );

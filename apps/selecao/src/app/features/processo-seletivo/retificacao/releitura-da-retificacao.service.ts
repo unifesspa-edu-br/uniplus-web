@@ -6,6 +6,7 @@ import {
 } from './leitura-da-versao-vigente.service';
 import { LeiturasEmOrdem } from '../leitura';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
+import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import type { DataQueMudouNaBase } from './retificacao-em-edicao';
 
 @Injectable()
@@ -16,6 +17,7 @@ export class ReleituraDaRetificacao {
   private readonly leituras = new LeiturasEmOrdem();
   readonly relendo = signal(false);
   readonly falha = signal<ProblemDetails | null>(null);
+  readonly inclusoesEmConflito = signal<readonly InclusaoEmConflito[]>([]);
   readonly datasQueMudaram = signal<readonly DataQueMudouNaBase[]>([]);
   readonly anexosSubstituidos = signal(false);
   readonly anexosNaoLidosAposEdicao = signal(false);
@@ -31,10 +33,15 @@ export class ReleituraDaRetificacao {
   }
 
   limparAvisos(): void {
+    this.ciente();
     this.datasQueMudaram.set([]);
     this.anexosSubstituidos.set(false);
     this.anexosNaoLidosAposEdicao.set(false);
     this.falha.set(null);
+  }
+
+  ciente(): void {
+    this.inclusoesEmConflito.set([]);
   }
 
   async carregar(): Promise<void> {
@@ -60,8 +67,13 @@ export class ReleituraDaRetificacao {
     if (resultado.resultado === 'naoSeRetificaMais') this.naoSeRetificaMais.set(true);
     if (resultado.resultado === 'versaoTrocada') {
       this.datasQueMudaram.set(resultado.datas);
+      this.acumularInclusoes(resultado.inclusoesEmConflito);
       await this.relerAnexos(id, atual);
     }
+  }
+
+  private acumularInclusoes(inclusoes: readonly InclusaoEmConflito[]): void {
+    this.inclusoesEmConflito.update((anteriores) => [...anteriores, ...inclusoes]);
   }
 
   private async relerAnexos(id: string, atual: () => boolean): Promise<void> {

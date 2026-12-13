@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AlertComponent } from '@uniplus/shared-ui/components';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
@@ -15,8 +23,25 @@ import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 })
 export class AvisoDaReleituraComponent {
   readonly enderecoDaConsulta = input.required<string[]>();
+  readonly descartar = output<void>();
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly releitura = inject(ReleituraDaRetificacao);
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;
+  protected readonly nomesDasPartes = {
+    fase: 'Fase',
+    etapa: 'Etapa',
+    formulario: 'Formulário',
+    exigencia: 'Exigência',
+  };
+
+  constructor() {
+    effect(() => {
+      if (this.releitura.inclusoesEmConflito().length)
+        queueMicrotask(() =>
+          this.host.nativeElement.querySelector<HTMLElement>('#inclusoes-descartadas')?.focus(),
+        );
+    });
+  }
 }
