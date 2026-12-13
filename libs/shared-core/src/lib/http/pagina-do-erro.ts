@@ -24,8 +24,15 @@ function ehSegmentoSimples(codigo: string): boolean {
   return SEGMENTO_DE_CODIGO.test(codigo) && !codigo.includes('..');
 }
 
+export function paginaHttps(pagina: string | null): string | null {
+  const url = pagina === null ? null : lerUrl(pagina);
+  return url?.protocol === 'https:' ? pagina : null;
+}
+
 function ehTypeMontadoComOCodigo(tipo: URL | null, code: string): tipo is URL {
-  return tipo?.protocol === 'https:' && code !== '' && ultimoSegmento(tipo) === code;
+  return (
+    tipo !== null && paginaHttps(tipo.href) !== null && code !== '' && ultimoSegmento(tipo) === code
+  );
 }
 
 function ficaNoDiretorioDoTipo(pagina: URL, tipo: URL): boolean {

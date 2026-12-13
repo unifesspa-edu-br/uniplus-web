@@ -13,6 +13,7 @@ import type { BancaDeclarada, BancaRequeridaDaFase } from '../../modelos/banca.m
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
 import { membroDoEnum } from '../membro-do-enum';
 import { comCampo } from '../edicoes/secao-do-documento';
+import { retirarComposicaoOposta } from '../edicoes/composicao-da-banca.edicao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Regra = DocumentoDaConfiguracaoRegraDeDeliberacao;
@@ -115,10 +116,11 @@ function composicaoDaRegra(
   let resultado = regra;
   if (valor.faixaDeIntegrantes !== anterior?.faixaDeIntegrantes) {
     resultado = comCampo(resultado, 'faixaDeIntegrantes', valor.faixaDeIntegrantes);
-    if (valor.faixaDeIntegrantes) resultado = comCampo(resultado, 'integrantes', undefined);
+    if (valor.faixaDeIntegrantes)
+      resultado = retirarComposicaoOposta(resultado, 'faixaDeIntegrantes');
   }
   if (valor.integrantes !== anterior?.integrantes && valor.integrantes !== '')
-    resultado = comCampo(resultado, 'faixaDeIntegrantes', undefined);
+    resultado = retirarComposicaoOposta(resultado, 'integrantes');
   return resultado;
 }
 

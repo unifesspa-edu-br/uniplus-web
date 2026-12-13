@@ -5,32 +5,50 @@ import type {
   DocumentoDaConfiguracaoPublicacaoPrevista,
 } from './campos-novos-da-configuracao';
 
+type Publicacao = components['schemas']['DocumentoDaConfiguracaoComunsPublicacaoPrevista'];
+type Fase = components['schemas']['DocumentoDaConfiguracaoCronogramaRegraRecurso'];
+type Recurso = components['schemas']['DocumentoDaConfiguracaoEtapasRecursoDaEtapa'];
+type Etapa = components['schemas']['DocumentoDaConfiguracaoEtapas'];
+type FaseDoCronograma = components['schemas']['DocumentoDaConfiguracaoCronogramaFase'];
+const ausenciaDeBancaResponsavelChaveEmPublicacao: 'bancaResponsavelChave' extends keyof Publicacao
+  ? true
+  : false = false;
+const ausenciaDeBancasQuePublicamChavesEmPublicacao: 'bancasQuePublicamChaves' extends keyof Publicacao
+  ? true
+  : false = false;
+const ausenciaDeFormaDeAberturaDoRecursoEmFase: 'formaDeAberturaDoRecurso' extends keyof Fase
+  ? true
+  : false = false;
+const ausenciaDeFormaDeAberturaDoRecursoEmRecurso: 'formaDeAberturaDoRecurso' extends keyof Recurso
+  ? true
+  : false = false;
+const ausenciaDeRegraDeDivisaoDeVotosEmEtapa: 'regraDeDivisaoDeVotos' extends keyof Etapa
+  ? true
+  : false = false;
+const ausenciaDeRegraDeDivisaoDeVotosEmFaseDoCronograma: 'regraDeDivisaoDeVotos' extends keyof FaseDoCronograma
+  ? true
+  : false = false;
+type FaseLocal = DocumentoDaConfiguracaoCronogramaFase;
+const ausenciaDeRegraDeDivisaoDeVotosEmFaseLocal: 'regraDeDivisaoDeVotos' extends keyof FaseLocal
+  ? true
+  : false = false;
+const simultaneas: {
+  atoCodigo: string;
+  bancaResponsavelChave: string;
+  bancasQuePublicamChaves: string[];
+} extends DocumentoDaConfiguracaoPublicacaoPrevista
+  ? true
+  : false = false;
+
 it('mantem a extensao enquanto os campos nao estiverem no contrato gerado', () => {
-  const publicacao = {} as components['schemas']['DocumentoDaConfiguracaoComunsPublicacaoPrevista'];
-  const fase = {} as components['schemas']['DocumentoDaConfiguracaoCronogramaRegraRecurso'];
-  const recurso = {} as components['schemas']['DocumentoDaConfiguracaoEtapasRecursoDaEtapa'];
-  const etapa = {} as components['schemas']['DocumentoDaConfiguracaoEtapas'];
-  const faseDoCronograma = {} as components['schemas']['DocumentoDaConfiguracaoCronogramaFase'];
-  // @ts-expect-error O campo ainda nao existe no contrato gerado.
-  expect(publicacao.bancaResponsavelChave).toBeUndefined();
-  // @ts-expect-error O campo ainda nao existe no contrato gerado.
-  expect(publicacao.bancasQuePublicamChaves).toBeUndefined();
-  // @ts-expect-error O campo ainda nao existe no contrato gerado.
-  expect(fase.formaDeAberturaDoRecurso).toBeUndefined();
-  // @ts-expect-error O campo ainda nao existe no contrato gerado.
-  expect(recurso.formaDeAberturaDoRecurso).toBeUndefined();
-  // @ts-expect-error O campo ainda nao existe no contrato gerado.
-  expect(etapa.regraDeDivisaoDeVotos).toBeUndefined();
-  // @ts-expect-error A fase gerada nao aceita regra de divisao de votos.
-  expect(faseDoCronograma.regraDeDivisaoDeVotos).toBeUndefined();
-  const faseLocal = {} as DocumentoDaConfiguracaoCronogramaFase;
-  // @ts-expect-error A fase local nao aceita regra de divisao de votos.
-  expect(faseLocal.regraDeDivisaoDeVotos).toBeUndefined();
-  // @ts-expect-error Uma publicacao nao aceita as duas formas ao mesmo tempo.
-  const simultaneas: DocumentoDaConfiguracaoPublicacaoPrevista = {
-    atoCodigo: 'ATO',
-    bancaResponsavelChave: 'a',
-    bancasQuePublicamChaves: ['b'],
-  };
-  expect(simultaneas.atoCodigo).toBe('ATO');
+  expect([
+    ausenciaDeBancaResponsavelChaveEmPublicacao,
+    ausenciaDeBancasQuePublicamChavesEmPublicacao,
+    ausenciaDeFormaDeAberturaDoRecursoEmFase,
+    ausenciaDeFormaDeAberturaDoRecursoEmRecurso,
+    ausenciaDeRegraDeDivisaoDeVotosEmEtapa,
+    ausenciaDeRegraDeDivisaoDeVotosEmFaseDoCronograma,
+    ausenciaDeRegraDeDivisaoDeVotosEmFaseLocal,
+    simultaneas,
+  ]).toEqual([false, false, false, false, false, false, false, false]);
 });

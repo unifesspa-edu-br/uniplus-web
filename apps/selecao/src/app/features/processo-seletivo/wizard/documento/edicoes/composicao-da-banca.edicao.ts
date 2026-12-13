@@ -8,17 +8,34 @@ import { comCampo } from './secao-do-documento';
 type Banca = DocumentoDaConfiguracaoBanca;
 type Regra = DocumentoDaConfiguracaoRegraDeDeliberacao;
 
+export function retirarComposicaoOposta(
+  regra: Regra,
+  campo: 'integrantes' | 'faixaDeIntegrantes',
+): Regra {
+  return campo === 'integrantes'
+    ? comCampo(regra, 'faixaDeIntegrantes', undefined)
+    : comCampo(regra, 'integrantes', undefined);
+}
+
 export function trocarParaFaixa(
   banca: Banca,
   faixa: NonNullable<Regra['faixaDeIntegrantes']>,
 ): Banca {
-  const regra = comCampo(banca.regraDeDeliberacao ?? {}, 'integrantes', undefined);
-  return comCampo(banca, 'regraDeDeliberacao', comCampo(regra, 'faixaDeIntegrantes', faixa));
+  const regra = comCampo(
+    retirarComposicaoOposta(banca.regraDeDeliberacao ?? {}, 'faixaDeIntegrantes'),
+    'faixaDeIntegrantes',
+    faixa,
+  );
+  return comCampo(banca, 'regraDeDeliberacao', regra);
 }
 
 export function trocarParaExato(banca: Banca, integrantes: number): Banca {
-  const regra = comCampo(banca.regraDeDeliberacao ?? {}, 'faixaDeIntegrantes', undefined);
-  return comCampo(banca, 'regraDeDeliberacao', comCampo(regra, 'integrantes', integrantes));
+  const regra = comCampo(
+    retirarComposicaoOposta(banca.regraDeDeliberacao ?? {}, 'integrantes'),
+    'integrantes',
+    integrantes,
+  );
+  return comCampo(banca, 'regraDeDeliberacao', regra);
 }
 
 export function definirVicePresidente(banca: Banca, valor: boolean | undefined): Banca {

@@ -4,19 +4,32 @@ import type { components } from './schema';
 type BancaGerada = components['schemas']['DocumentoDaConfiguracaoBancas'];
 type RegraGerada = components['schemas']['DocumentoDaConfiguracaoBancasRegraDeDeliberacao'];
 
+type Banca = BancaGerada;
+type Regra = RegraGerada;
+const ausenciaDeModalidadesDaConvocacaoEmBanca: 'modalidadesDaConvocacao' extends keyof Banca
+  ? true
+  : false = false;
+const ausenciaDeLimiteDeCadastrosPorAvaliadorEmBanca: 'limiteDeCadastrosPorAvaliador' extends keyof Banca
+  ? true
+  : false = false;
+const ausenciaDeFormaDeAtribuicaoAosAvaliadoresEmBanca: 'formaDeAtribuicaoAosAvaliadores' extends keyof Banca
+  ? true
+  : false = false;
+const ausenciaDeFaixaDeIntegrantesEmRegra: 'faixaDeIntegrantes' extends keyof Regra ? true : false =
+  false;
+const ausenciaDeTemVicePresidenteEmRegra: 'temVicePresidente' extends keyof Regra ? true : false =
+  false;
+const ausenciaDeMinimoDeIntegrantesExigidoEmRegra: 'minimoDeIntegrantesExigido' extends keyof Regra
+  ? true
+  : false = false;
+
 it('mantem a extensao enquanto os campos nao estiverem no contrato gerado', () => {
-  const banca = {} as BancaGerada;
-  const regra = {} as RegraGerada;
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(banca.modalidadesDaConvocacao).toBeUndefined();
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(banca.limiteDeCadastrosPorAvaliador).toBeUndefined();
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(banca.formaDeAtribuicaoAosAvaliadores).toBeUndefined();
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(regra.faixaDeIntegrantes).toBeUndefined();
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(regra.temVicePresidente).toBeUndefined();
-  // @ts-expect-error O contrato gerado ainda nao contem o campo.
-  expect(regra.minimoDeIntegrantesExigido).toBeUndefined();
+  expect([
+    ausenciaDeModalidadesDaConvocacaoEmBanca,
+    ausenciaDeLimiteDeCadastrosPorAvaliadorEmBanca,
+    ausenciaDeFormaDeAtribuicaoAosAvaliadoresEmBanca,
+    ausenciaDeFaixaDeIntegrantesEmRegra,
+    ausenciaDeTemVicePresidenteEmRegra,
+    ausenciaDeMinimoDeIntegrantesExigidoEmRegra,
+  ]).toEqual([false, false, false, false, false, false]);
 });
