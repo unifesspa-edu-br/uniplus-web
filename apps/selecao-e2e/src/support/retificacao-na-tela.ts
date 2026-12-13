@@ -76,15 +76,37 @@ export async function conferirAtoPreservado(pagina: Page): Promise<void> {
   await expect(pagina.getByLabel('Assinante')).toHaveValue(ato.assinante);
   await expect(editalEnviado(pagina)).toBeVisible();
 }
-export async function publicar(pagina: Page): Promise<void> {
+export async function analisar(pagina: Page): Promise<void> {
+  const resposta = pagina.waitForResponse(
+    (item) =>
+      item.request().method() === 'POST' &&
+      new URL(item.url()).pathname.endsWith('/retificacoes/analise'),
+  );
   await pagina.getByRole('button', { name: 'Enviar retificação', exact: true }).click();
-  await pagina.getByRole('dialog').getByRole('button', { name: 'Enviar retificação' }).click();
+  expect((await resposta).request().headers()['if-match']).toBeTruthy();
+}
+export function confirmacao(pagina: Page): Locator {
+  return pagina.getByRole('dialog', { name: 'Enviar retificação', exact: true });
+}
+export async function publicar(pagina: Page): Promise<void> {
+  await analisar(pagina);
+  const resposta = pagina.waitForResponse(
+    (item) =>
+      item.request().method() === 'POST' && new URL(item.url()).pathname.endsWith('/retificacoes'),
+  );
+  await confirmacao(pagina)
+    .getByRole('button', { name: 'Enviar retificação', exact: true })
+    .click();
+  expect((await resposta).request().headers()['if-match']).toBeTruthy();
 }
 export async function conferirFocoNoEdital(pagina: Page): Promise<void> {
   await pagina.getByRole('button', { name: 'Enviar retificação', exact: true }).click();
   await pagina
     .locator('#resumo-das-faltas')
-    .getByRole('button', { name: /Edital de retificação/ })
+    .getByRole('button', {
+      name: 'Edital de retificação: Envie o PDF do edital de retificação.',
+      exact: true,
+    })
     .click();
   const botao = pagina
     .locator('ui-file-upload')
@@ -106,6 +128,16 @@ export async function conferirPublicacao(pagina: Page, retificacoesPelaApi: numb
   await expect(publicados.getByRole('row')).toHaveCount(3 + retificacoesPelaApi);
 }
 export async function conferirTelaDePublicacoes(pagina: Page): Promise<void> {
+  await expect(pagina).toHaveURL(/\/retificacao$/);
+  await expect(
+    pagina.getByRole('heading', { name: 'Versão publicada', exact: true }),
+  ).toBeVisible();
+  await expect(
+    pagina
+      .getByRole('status')
+      .filter({ hasText: 'Retificação enviada. A versão nova está publicada.' }),
+  ).toBeVisible();
+  await pagina.getByRole('link', { name: 'Ver Publicações', exact: true }).click();
   await expect(pagina).toHaveURL(/\/publicacoes$/);
   await expect(pagina.getByRole('heading', { name: 'Publicações' })).toBeVisible();
 }

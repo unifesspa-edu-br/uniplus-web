@@ -15,6 +15,8 @@ import {
 import { elementosForaDaArea, sobraHorizontalDe } from '../support/anexo-de-nome-longo';
 import {
   abrirRetificacao,
+  analisar,
+  confirmacao,
   conferirTelaDePublicacoes,
   preencherAto,
 } from '../support/retificacao-na-tela';
@@ -50,7 +52,9 @@ async function acionarPorTeclado(botao: Locator): Promise<void> {
 
 async function abrirDocumentos(browser: Browser, processoId: string): Promise<Page> {
   const pagina = await abrirRetificacao(browser, processoId);
-  await acionarPorTeclado(pagina.getByRole('button', { name: 'Alterar documentos exigidos' }));
+  await acionarPorTeclado(
+    pagina.getByRole('button', { name: 'Alterar documentos exigidos', exact: true }),
+  );
   await expect(pagina.getByLabel('Fase dos documentos incluídos')).toBeVisible();
   return pagina;
 }
@@ -63,6 +67,7 @@ async function retirar(pagina: Page): Promise<void> {
   await acionarPorTeclado(botao);
   const desfazer = pagina.getByRole('button', {
     name: `Desfazer a retirada de ${nomeNaFase().replace(' — fase ', ' da fase ')}`,
+    exact: true,
   });
   await expect(desfazer).toBeFocused();
   await expect(pagina.getByRole('group', { name: nomeNaFase(), exact: true })).toContainText(
@@ -184,16 +189,14 @@ async function conferirVersao(api: ApiDaRetificacao, numero: number, codigos: st
 
 async function publicarAlteracoes(pagina: Page): Promise<void> {
   await preencherAto(pagina);
-  await pagina.getByRole('button', { name: 'Publicar retificação', exact: true }).click();
-  const dialogo = pagina.getByRole('dialog');
-  await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeFocused();
+  await analisar(pagina);
+  const dialogo = confirmacao(pagina);
+  await expect(dialogo.getByRole('button', { name: 'Fechar', exact: true })).toBeFocused();
   const sobra = await sobraHorizontalDe(dialogo);
   const elementos = sobra > 1 ? await elementosForaDaArea(dialogo) : [];
   expect(sobra, `Elementos fora do diálogo: ${elementos.join(', ')}`).toBeLessThanOrEqual(1);
   await expect(dialogo.getByText(nomeNaFase(), { exact: false })).toHaveCount(1);
-  await acionarPorTeclado(
-    dialogo.getByRole('button', { name: 'Publicar retificação', exact: true }),
-  );
+  await acionarPorTeclado(dialogo.getByRole('button', { name: 'Enviar retificação', exact: true }));
   await conferirTelaDePublicacoes(pagina);
 }
 
@@ -247,6 +250,7 @@ test.describe('Documentos exigidos na retificação com a API', () => {
     await expect(segunda.getByText(`${nomeNaFase()} — restaurado`)).toBeVisible();
     const desfazer = segunda.getByRole('button', {
       name: `Desfazer a restauração de ${nomeNaFase().replace(' — fase ', ' da fase ')}`,
+      exact: true,
     });
     await expect(desfazer).toBeFocused();
     await conferirResumo(segunda, 'Restaurado');
