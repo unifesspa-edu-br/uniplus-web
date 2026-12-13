@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import { naEtapa } from '../wizard/documento/edicoes/na-etapa';
 import {
@@ -12,6 +13,8 @@ import { faseEmConsulta } from './consulta-da-fase';
 import type { DatasDaParte } from './datas-da-retificacao';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { enderecoNaTela } from '../wizard/documento/ponteiro/endereco-na-tela';
+import { segmentosDoPonteiro } from '../wizard/documento/ponteiro/segmentos-do-ponteiro';
 
 @Component({
   selector: 'sel-origem-da-conferencia',
@@ -22,6 +25,7 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 export class OrigemDaConferenciaComponent {
   readonly parte = input.required<DatasDaParte>();
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
+  readonly documentoEnviado = input<DocumentoDaConfiguracao | null>(null);
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   protected readonly escolha = signal<'fase' | 'etapa' | null>(null);
@@ -44,10 +48,13 @@ export class OrigemDaConferenciaComponent {
   );
   protected readonly identificador = computed(() => `origem-conferencia-${this.parte().posicao}`);
   protected readonly recusasDaOrigem = computed(() => {
-    const prefixo = `/etapas/${this.parte().posicao}`;
     return this.recusas().filter(
       (recusa) =>
-        (recusa.campo === prefixo || recusa.campo.startsWith(prefixo + '/')) &&
+        pertenceAEtapa(
+          this.documentoEnviado() ?? this.edicao.documento(),
+          recusa.campo,
+          this.parte().chave,
+        ) &&
         (recusa.campo.includes('ProdutoraChave') || recusa.codigo?.includes('produtora')),
     );
   });
@@ -72,4 +79,13 @@ export class OrigemDaConferenciaComponent {
       }),
     );
   }
+}
+
+function pertenceAEtapa(documento: unknown, campo: string, chave: string): boolean {
+  const leitura = segmentosDoPonteiro(campo);
+  if (!leitura.lido || leitura.segmentos[0] !== 'etapas' || !leitura.segmentos[1]) return false;
+  const endereco = enderecoNaTela(documento, `/etapas/${leitura.segmentos[1]}`);
+  if (!endereco.resolvido) return false;
+  const etapa = endereco.endereco.caminho[1];
+  return typeof etapa === 'object' && etapa.chave === chave;
 }

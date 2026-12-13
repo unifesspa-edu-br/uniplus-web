@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import {
   definirEtapaProdutoraDoFormulario,
@@ -18,6 +19,7 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 })
 export class PreAnaliseDosFormulariosComponent {
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
+  readonly documentoEnviado = input<DocumentoDaConfiguracao | null>(null);
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   protected readonly formularios = computed(() => this.edicao.documento()?.formularios ?? []);
@@ -31,7 +33,11 @@ export class PreAnaliseDosFormulariosComponent {
   }
 
   protected recusasDoFormulario(posicao: number): readonly RecusaDoProblema[] {
-    const prefixo = `/formularios/${posicao}/etapaProdutoraChave`;
+    const codigo = this.formularios()[posicao]?.codigo;
+    const enviados = this.documentoEnviado()?.formularios ?? this.formularios();
+    const posicaoEnviada = enviados.findIndex((formulario) => formulario.codigo === codigo);
+    if (posicaoEnviada < 0) return [];
+    const prefixo = `/formularios/${posicaoEnviada}/etapaProdutoraChave`;
     return this.recusas().filter(
       (recusa) => recusa.campo === prefixo || recusa.campo.startsWith(prefixo + '/'),
     );

@@ -15,7 +15,11 @@
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
       @if (conferencia(parte)) {
         <p>O prazo vem dos formulários cujos dados ela confere.</p>
-        <sel-origem-da-conferencia [parte]="parte" [recusas]="recusas()" />
+        <sel-origem-da-conferencia
+          [parte]="parte"
+          [recusas]="recusas()"
+          [documentoEnviado]="documentoEnviado()"
+        />
       } @else {
         <sel-vinculo-de-pre-analise [parte]="parte" [recusas]="recusas()" />
         <div class="form-grid">
@@ -55,4 +59,4 @@
     </fieldset>
   }
 </section>
-<sel-pre-analise-dos-formularios [recusas]="recusas()" />
+<sel-pre-analise-dos-formularios [recusas]="recusas()" [documentoEnviado]="documentoEnviado()" />
