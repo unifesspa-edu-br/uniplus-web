@@ -1,0 +1,163 @@
+import {
+  ConsequenciaDoDescumprimentoCodigo,
+  ModoDeDeliberacao,
+  CriterioDaDeliberacao,
+  DesempateDaDeliberacao,
+  EncerramentoDaDeliberacao,
+  ModoDaDeliberacao,
+  SemUnanimidadeNaDeliberacao,
+  type DocumentoDaConfiguracaoBanca,
+  type DocumentoDaConfiguracaoRegraDeDeliberacao,
+} from '@uniplus/shared-data/selecao';
+import type { BancaDeclarada, BancaRequeridaDaFase } from '../../modelos/banca.models';
+import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
+import { membroDoEnum } from '../membro-do-enum';
+import { comCampo } from '../edicoes/secao-do-documento';
+
+type Banca = DocumentoDaConfiguracaoBanca;
+type Regra = DocumentoDaConfiguracaoRegraDeDeliberacao;
+
+function regraParaModelo(regra: Regra | undefined): RegraDeDeliberacaoDaBanca | null {
+  const modo = membroDoEnum(ModoDeDeliberacao, regra?.modo ?? '');
+  if (regra === undefined || modo === undefined) return null;
+  return { modo, ...camposDaRegra(regra), rotulos: rotulosDaRegra(regra) };
+}
+
+function camposDaRegra(regra: Regra): Omit<RegraDeDeliberacaoDaBanca, 'modo' | 'rotulos'> {
+  return {
+    integrantes: String(regra.integrantes ?? ''),
+    suplentes: String(regra.suplentes ?? ''),
+    quorum: String(regra.quorum ?? ''),
+    criterio: regra.criterio ?? '',
+    desempate: regra.desempate ?? '',
+    encerramento: regra.encerramento ?? '',
+    semUnanimidade: regra.semUnanimidade ?? '',
+  };
+}
+
+function rotulosDaRegra(regra: Regra): RegraDeDeliberacaoDaBanca['rotulos'] {
+  const campos = ['modo', 'criterio', 'desempate', 'encerramento', 'semUnanimidade'] as const;
+  return Object.fromEntries(
+    campos.flatMap((campo) => {
+      const codigo = regra[campo];
+      const rotulo = regra[`${campo}Rotulo`];
+      return codigo !== undefined && rotulo !== undefined ? [[campo, { codigo, rotulo }]] : [];
+    }),
+  );
+}
+
+function consequenciaParaModelo(banca: Banca): BancaDeclarada['consequenciaDaAusencia'] {
+  const codigo = membroDoEnum(
+    ConsequenciaDoDescumprimentoCodigo,
+    banca.consequenciaDaAusencia ?? '',
+  );
+  return codigo === undefined
+    ? null
+    : { codigo, rotulo: banca.consequenciaDaAusenciaRotulo ?? codigo };
+}
+
+export function bancaParaModelo(banca: Banca): BancaRequeridaDaFase {
+  return {
+    id: banca.id ?? null,
+    identificadorLocal: banca.chave,
+    tipoBancaId: banca.tipoBancaCodigo,
+    consequenciaDaAusencia: consequenciaParaModelo(banca),
+    regraDeDeliberacao: regraParaModelo(banca.regraDeDeliberacao),
+    copiaDoTipo: null,
+    categoriasDocumentoIds: banca.categoriasDocumentoCodigos ?? [],
+  };
+}
+
+function numero(texto: string): number | undefined {
+  if (!/^\d+$/.test(texto)) return undefined;
+  const valor = Number(texto);
+  return Number.isSafeInteger(valor) && valor <= 2147483647 ? valor : undefined;
+}
+
+function regraParaDocumento(atual: Regra, valor: RegraDeDeliberacaoDaBanca): Regra {
+  const anterior = regraParaModelo(atual);
+  let regra = atual;
+  if (anterior?.modo !== valor.modo)
+    regra = comCampo(regra, 'modo', membroDoEnum(ModoDaDeliberacao, valor.modo));
+  for (const campo of ['integrantes', 'suplentes', 'quorum'] as const)
+    if (anterior?.[campo] !== valor[campo]) regra = comCampo(regra, campo, numero(valor[campo]));
+  return escolhasDaRegra(regra, valor, anterior);
+}
+
+function escolhasDaRegra(
+  regra: Regra,
+  valor: RegraDeDeliberacaoDaBanca,
+  anterior: RegraDeDeliberacaoDaBanca | null,
+): Regra {
+  let nova = regra;
+  if (anterior?.criterio !== valor.criterio)
+    nova = comCampo(nova, 'criterio', membroDoEnum(CriterioDaDeliberacao, valor.criterio));
+  if (anterior?.desempate !== valor.desempate)
+    nova = comCampo(nova, 'desempate', membroDoEnum(DesempateDaDeliberacao, valor.desempate));
+  return escolhasFinais(nova, valor, anterior);
+}
+
+function escolhasFinais(
+  regra: Regra,
+  valor: RegraDeDeliberacaoDaBanca,
+  anterior: RegraDeDeliberacaoDaBanca | null,
+): Regra {
+  let nova = regra;
+  if (anterior?.encerramento !== valor.encerramento)
+    nova = comCampo(
+      nova,
+      'encerramento',
+      membroDoEnum(EncerramentoDaDeliberacao, valor.encerramento),
+    );
+  return escolhaSemUnanimidade(nova, valor, anterior);
+}
+
+function escolhaSemUnanimidade(
+  regra: Regra,
+  valor: RegraDeDeliberacaoDaBanca,
+  anterior: RegraDeDeliberacaoDaBanca | null,
+): Regra {
+  if (anterior?.semUnanimidade === valor.semUnanimidade) return regra;
+  return comCampo(
+    regra,
+    'semUnanimidade',
+    membroDoEnum(SemUnanimidadeNaDeliberacao, valor.semUnanimidade),
+  );
+}
+
+function comRegra(banca: Banca, valor: BancaDeclarada): Banca {
+  if (valor.regraDeDeliberacao !== null)
+    return comCampo(
+      banca,
+      'regraDeDeliberacao',
+      regraParaDocumento(banca.regraDeDeliberacao ?? {}, valor.regraDeDeliberacao),
+    );
+  return regraParaModelo(banca.regraDeDeliberacao) === null
+    ? banca
+    : comCampo(banca, 'regraDeDeliberacao', undefined);
+}
+
+function comCategorias(banca: Banca, valor: BancaDeclarada): Banca {
+  if (!('categoriasDocumentoIds' in valor) || !Array.isArray(valor.categoriasDocumentoIds))
+    return banca;
+  const categorias = valor.categoriasDocumentoIds as readonly string[];
+  const anteriores = banca.categoriasDocumentoCodigos ?? [];
+  return anteriores.length === categorias.length &&
+    anteriores.every((item, indice) => item === categorias[indice])
+    ? banca
+    : comCampo(banca, 'categoriasDocumentoCodigos', categorias);
+}
+
+export function bancaParaDocumento(atual: Banca, valor: BancaDeclarada): Banca {
+  const anterior = bancaParaModelo(atual);
+  let banca = atual;
+  if (anterior.tipoBancaId !== valor.tipoBancaId)
+    banca = { ...banca, tipoBancaCodigo: valor.tipoBancaId };
+  if (anterior.consequenciaDaAusencia?.codigo !== valor.consequenciaDaAusencia?.codigo)
+    banca = comCampo(
+      banca,
+      'consequenciaDaAusencia',
+      valor.consequenciaDaAusencia?.codigo as Banca['consequenciaDaAusencia'],
+    );
+  return comCategorias(comRegra(banca, valor), valor);
+}
