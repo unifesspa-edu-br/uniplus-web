@@ -1,0 +1,32 @@
+<fieldset [disabled]="desabilitada()" [attr.aria-describedby]="idBase() + '-ajuda-modalidades'">
+  <legend class="label">Modalidades da convocação</legend>
+  <p [id]="idBase() + '-ajuda-modalidades'">
+    Nenhuma modalidade escolhida significa todas as modalidades. A ordem de escolha será mantida.
+  </p>
+  <ui-falha-de-leitura-do-campo [leitura]="leitura" />
+  @for (codigo of valor(); track codigo) {
+    <div>
+      <input
+        #escolhida
+        type="checkbox"
+        [id]="idBase() + '-modalidade-escolhida-' + codigo"
+        checked
+        (change)="modalidade(codigo, escolhida.checked)"
+      /><label [for]="idBase() + '-modalidade-escolhida-' + codigo">{{ codigo }}</label>
+    </div>
+  }
+  @for (opcao of modalidades(); track opcao.codigo) {
+    @if (!valor().includes(opcao.codigo)) {
+      <div>
+        <input
+          #opcaoMarcada
+          type="checkbox"
+          [id]="idBase() + '-modalidade-' + opcao.codigo"
+          (change)="modalidade(opcao.codigo, opcaoMarcada.checked)"
+        /><label [for]="idBase() + '-modalidade-' + opcao.codigo"
+          >{{ opcao.codigo }} — {{ opcao.nome }}</label
+        >
+      </div>
+    }
+  }
+</fieldset>

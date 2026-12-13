@@ -40,6 +40,16 @@
           [recusas]="recusasPorBanca().get(banca.identificadorLocal) ?? []"
           (alterada)="editarComposicao(banca.identificadorLocal, $event)"
         />
+        @if (documento(); as documentoAtual) {
+          <sel-itens-de-conferencia
+            [banca]="bancaDoDocumento"
+            [documento]="documentoAtual"
+            [reservas]="reservas()"
+            [idBase]="id() + '-itens-' + banca.identificadorLocal"
+            [desabilitada]="somenteConsulta()"
+            (alterada)="editarComposicao(banca.identificadorLocal, $event)"
+          />
+        }
       }
     }
     <sel-regra-de-deliberacao
