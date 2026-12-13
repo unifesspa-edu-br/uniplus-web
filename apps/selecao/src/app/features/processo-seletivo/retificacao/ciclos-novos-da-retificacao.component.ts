@@ -33,6 +33,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
                 type="checkbox"
                 [id]="identificador(item)"
                 [checked]="ciclos.estaMarcado(item)"
+                [attr.data-ordem-da-recusa]="recusasDoItem(item)[0]?.ordem ?? null"
                 [attr.aria-invalid]="recusasDoItem(item).length ? 'true' : null"
                 [attr.aria-describedby]="
                   recusasDoItem(item).length ? identificador(item) + '-recusas' : null

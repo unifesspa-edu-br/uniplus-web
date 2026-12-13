@@ -47,13 +47,28 @@ import {
         aria-describedby="descricao-da-falha"
       >
         <h2 class="form-section__title" id="titulo-da-falha">{{ titulo() }}</h2>
-        @if (recusasDeFormulario().length) {
+        @if (recusasDeFormulario().length && !recusasMistas()) {
           <ul class="u-list">
             @for (recusa of recusasDeFormulario(); track recusa.chave) {
               <li>
                 <a [href]="'#retificacao-parte-' + recusa.chave"
                   >{{ recusa.nome }}: {{ recusa.mensagem }}</a
                 >
+              </li>
+            }
+          </ul>
+        }
+        @if (recusasMistas()) {
+          <ul class="u-list">
+            @for (item of itensDasRecusas(); track $index) {
+              <li>
+                @if (item.fase; as fase) {
+                  <a [href]="'#retificacao-parte-' + fase.chave"
+                    >{{ fase.nome }}: {{ fase.mensagem }}</a
+                  >
+                } @else {
+                  {{ item.mensagem }}
+                }
               </li>
             }
           </ul>
@@ -132,6 +147,25 @@ export class ResumoDaPublicacaoComponent {
   readonly titulo = input('Não foi possível publicar a retificação');
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   private readonly documento = inject(DOCUMENT);
+  protected readonly recusasMistas = computed(() => {
+    const erros = this.problema()?.errors ?? [];
+    return (
+      erros.some((erro) => erro.code === CODIGO_FORMULARIO_OBRIGATORIO) &&
+      erros.some((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
+    );
+  });
+  protected readonly itensDasRecusas = computed(() => {
+    const erros = this.problema()?.errors ?? [];
+    return erros.map((erro) => ({
+      mensagem: erro.message,
+      fase:
+        erro.code === CODIGO_FORMULARIO_OBRIGATORIO
+          ? this.recusasDeFormulario().find(
+              (item) => erro.field === `/cronograma/fases/${item.posicao}`,
+            )
+          : undefined,
+    }));
+  });
   protected readonly checklist = computed(() => {
     const problema = this.problema();
     return problema ? checklistDaResposta(problema).obrigatoriedadesReprovadas : [];
@@ -168,14 +202,16 @@ export class ResumoDaPublicacaoComponent {
   protected falhaComOsTextosDasExigencias(falha: ProblemDetails): ProblemDetails {
     return {
       ...falha,
-      errors: falha.errors
-        ?.filter((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
-        .map((erro) => {
-          const recusa = this.publicacao
-            .recusasDasExigencias()
-            .find((item) => item.recusa.ordem === falha.errors?.indexOf(erro));
-          return recusa ? { ...erro, message: recusa.recusa.mensagem } : erro;
-        }),
+      errors: this.recusasMistas()
+        ? []
+        : falha.errors
+            ?.filter((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
+            .map((erro) => {
+              const recusa = this.publicacao
+                .recusasDasExigencias()
+                .find((item) => item.recusa.ordem === falha.errors?.indexOf(erro));
+              return recusa ? { ...erro, message: recusa.recusa.mensagem } : erro;
+            }),
     };
   }
   protected focar(campo: string): void {
