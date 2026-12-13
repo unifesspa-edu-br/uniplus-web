@@ -6,7 +6,10 @@ import {
 } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { recusaSegura } from '../recusa-segura';
-import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import type {
+  DocumentoDaConfiguracao,
+  DocumentoDaConfiguracaoBanca,
+} from '@uniplus/shared-data/selecao';
 
 export function recusasDosItensDeConferencia(
   recusas: readonly RecusaDoProblema[],
@@ -35,8 +38,16 @@ function chaveDoItem(documento: unknown, campo: string): string | null {
   const prefixo = prefixoDoItem(leitura.segmentos, indice);
   const endereco = enderecoNaTela(documento, prefixo);
   if (!endereco.resolvido) return null;
-  const item = endereco.endereco.caminho.at(-1);
-  return typeof item === 'object' ? item.chave : null;
+  const caminho = endereco.endereco.caminho;
+  const item = caminho.at(-1);
+  const banca = caminho.at(-3);
+  return typeof item === 'object' && typeof banca === 'object'
+    ? identidadeDoItem(banca.chave, item.chave)
+    : null;
+}
+
+export function identidadeDoItem(banca: string, item: string): string {
+  return JSON.stringify([banca, item]);
 }
 
 function prefixoDoItem(segmentos: readonly string[], indice: number): string {
@@ -57,10 +68,12 @@ export function recusasDosItensRetirados(
     ...(documento?.etapas ?? []).flatMap((etapa) => etapa.bancas ?? []),
     ...(documento?.cronograma?.fases ?? []).flatMap((fase) => fase.bancasRequeridas ?? []),
   ];
-  const chaves = new Set(
-    bancas.flatMap((banca) => (banca.itensDeConferencia ?? []).map((item) => item.chave)),
-  );
+  const chaves = new Set(bancas.flatMap(identidadesDaBanca));
   return [...recusas]
     .flatMap(([chave, itens]) => (chaves.has(chave) ? [] : itens))
     .sort((primeira, segunda) => primeira.ordem - segunda.ordem);
+}
+
+function identidadesDaBanca(banca: DocumentoDaConfiguracaoBanca) {
+  return (banca.itensDeConferencia ?? []).map((item) => identidadeDoItem(banca.chave, item.chave));
 }

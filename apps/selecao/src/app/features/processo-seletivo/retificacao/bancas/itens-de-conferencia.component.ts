@@ -22,6 +22,7 @@ import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
 import { ModalidadesDaConvocacaoComponent } from './modalidades-da-convocacao.component';
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
+import { identidadeDoItem } from './recusas-dos-itens-de-conferencia';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Edicao = (banca: Banca) => Banca;
@@ -43,6 +44,10 @@ export class ItensDeConferenciaComponent {
   protected readonly novoTexto = signal('');
   protected readonly mensagem = signal('');
   private readonly injetor = inject(Injector);
+
+  protected recusasDoItem(chave: string): readonly RecusaOrdenada[] {
+    return this.recusasPorItem().get(identidadeDoItem(this.banca().chave, chave)) ?? [];
+  }
 
   protected incluir(): void {
     if (this.desabilitada()) return;
