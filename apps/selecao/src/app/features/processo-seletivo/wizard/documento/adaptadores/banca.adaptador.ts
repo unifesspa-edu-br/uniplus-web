@@ -18,6 +18,12 @@ import { retirarComposicaoOposta } from '../edicoes/composicao-da-banca.edicao';
 type Banca = DocumentoDaConfiguracaoBanca;
 type Regra = DocumentoDaConfiguracaoRegraDeDeliberacao;
 
+function mudou(anterior: unknown, novo: unknown): boolean {
+  const vazio = (valor: unknown) =>
+    valor == null || valor === '' || (Array.isArray(valor) && valor.length === 0);
+  return !(vazio(anterior) && vazio(novo)) && anterior !== novo;
+}
+
 function regraParaModelo(regra: Regra | undefined): RegraDeDeliberacaoDaBanca | null {
   const modo = membroDoEnum(ModoDeDeliberacao, regra?.modo ?? '');
   if (regra === undefined || modo === undefined) return null;
@@ -98,12 +104,13 @@ function numero(texto: string): number | undefined {
 function regraParaDocumento(atual: Regra, valor: RegraDeDeliberacaoDaBanca): Regra {
   const anterior = regraParaModelo(atual);
   let regra = atual;
-  if (anterior?.modo !== valor.modo)
+  if (mudou(anterior?.modo, valor.modo))
     regra = comCampo(regra, 'modo', membroDoEnum(ModoDaDeliberacao, valor.modo));
   for (const campo of ['integrantes', 'suplentes', 'quorum'] as const)
-    if (anterior?.[campo] !== valor[campo]) regra = comCampo(regra, campo, numero(valor[campo]));
+    if (mudou(anterior?.[campo], valor[campo]))
+      regra = comCampo(regra, campo, numero(valor[campo]));
   regra = composicaoDaRegra(regra, valor, anterior);
-  if (valor.temVicePresidente !== anterior?.temVicePresidente)
+  if (mudou(anterior?.temVicePresidente, valor.temVicePresidente))
     regra = comCampo(regra, 'temVicePresidente', valor.temVicePresidente);
   return retirarRotulosAlterados(atual, escolhasDaRegra(regra, valor, anterior));
 }
@@ -114,12 +121,12 @@ function composicaoDaRegra(
   anterior: RegraDeDeliberacaoDaBanca | null,
 ): Regra {
   let resultado = regra;
-  if (valor.faixaDeIntegrantes !== anterior?.faixaDeIntegrantes) {
+  if (mudou(anterior?.faixaDeIntegrantes, valor.faixaDeIntegrantes)) {
     resultado = comCampo(resultado, 'faixaDeIntegrantes', valor.faixaDeIntegrantes);
     if (valor.faixaDeIntegrantes)
       resultado = retirarComposicaoOposta(resultado, 'faixaDeIntegrantes');
   }
-  if (valor.integrantes !== anterior?.integrantes && valor.integrantes !== '')
+  if (mudou(anterior?.integrantes, valor.integrantes) && valor.integrantes !== '')
     resultado = retirarComposicaoOposta(resultado, 'integrantes');
   return resultado;
 }
@@ -145,9 +152,9 @@ function escolhasDaRegra(
   anterior: RegraDeDeliberacaoDaBanca | null,
 ): Regra {
   let nova = regra;
-  if (anterior?.criterio !== valor.criterio)
+  if (mudou(anterior?.criterio, valor.criterio))
     nova = comCampo(nova, 'criterio', membroDoEnum(CriterioDaDeliberacao, valor.criterio));
-  if (anterior?.desempate !== valor.desempate)
+  if (mudou(anterior?.desempate, valor.desempate))
     nova = comCampo(nova, 'desempate', membroDoEnum(DesempateDaDeliberacao, valor.desempate));
   return escolhasFinais(nova, valor, anterior);
 }
@@ -158,7 +165,7 @@ function escolhasFinais(
   anterior: RegraDeDeliberacaoDaBanca | null,
 ): Regra {
   let nova = regra;
-  if (anterior?.encerramento !== valor.encerramento)
+  if (mudou(anterior?.encerramento, valor.encerramento))
     nova = comCampo(
       nova,
       'encerramento',
@@ -172,7 +179,7 @@ function escolhaSemUnanimidade(
   valor: RegraDeDeliberacaoDaBanca,
   anterior: RegraDeDeliberacaoDaBanca | null,
 ): Regra {
-  if (anterior?.semUnanimidade === valor.semUnanimidade) return regra;
+  if (!mudou(anterior?.semUnanimidade, valor.semUnanimidade)) return regra;
   return comCampo(
     regra,
     'semUnanimidade',
@@ -227,7 +234,7 @@ function comCamposNovos(banca: Banca, valor: BancaDeclarada): Banca {
     'formaDaSessao',
     'declaracaoDeParticipacao',
   ] as const) {
-    if (valor[campo] !== banca[campo]) resultado = comCampo(resultado, campo, valor[campo]);
+    if (mudou(banca[campo], valor[campo])) resultado = comCampo(resultado, campo, valor[campo]);
   }
   return resultado;
 }
