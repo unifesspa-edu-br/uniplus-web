@@ -1,0 +1,78 @@
+<section [attr.aria-labelledby]="idBase() + '-titulo'">
+  <h4 [id]="idBase() + '-titulo'">Itens de conferência</h4>
+  <ol>
+    @for (
+      item of banca().itensDeConferencia ?? [];
+      track item.chave;
+      let posicao = $index;
+      let ultimo = $last
+    ) {
+      <li>
+        <label class="label" [for]="idBase() + '-texto-' + item.chave">Texto do item</label>
+        <input
+          #textoItem
+          class="input"
+          type="text"
+          [id]="idBase() + '-texto-' + item.chave"
+          [value]="item.texto"
+          [disabled]="desabilitada()"
+          (input)="texto(item.chave, textoItem.value)"
+        />
+        <sel-modalidades-da-convocacao
+          [idBase]="idBase() + '-modalidades-' + item.chave"
+          [valor]="item.modalidadesDaConvocacao ?? []"
+          [desabilitada]="desabilitada()"
+          (valorChange)="modalidades(item.chave, $event)"
+        />
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="desabilitada() || posicao === 0"
+          [attr.aria-label]="'Subir ' + item.texto"
+          (click)="mover(item.chave, posicao - 1)"
+        >
+          Subir
+        </button>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="desabilitada() || ultimo"
+          [attr.aria-label]="'Descer ' + item.texto"
+          (click)="mover(item.chave, posicao + 1)"
+        >
+          Descer
+        </button>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="desabilitada()"
+          [attr.aria-label]="'Retirar ' + item.texto"
+          (click)="retirar(item.chave)"
+        >
+          Retirar
+        </button>
+      </li>
+    }
+  </ol>
+  <label class="label" [for]="idBase() + '-novo'">Novo item de conferência</label>
+  <input
+    #novo
+    class="input"
+    type="text"
+    [id]="idBase() + '-novo'"
+    [value]="novoTexto()"
+    [disabled]="desabilitada()"
+    [attr.aria-describedby]="idBase() + '-mensagem'"
+    (input)="definirNovoTexto(novo.value)"
+  />
+  <p [id]="idBase() + '-mensagem'" aria-live="polite">{{ mensagem() }}</p>
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [id]="idBase() + '-incluir'"
+    [disabled]="desabilitada()"
+    (click)="incluir()"
+  >
+    Incluir item
+  </button>
+</section>

@@ -14,6 +14,7 @@ import type {
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { CaraterDaEtapa } from '@uniplus/shared-data/selecao';
 import { AutoridadeERecursoComponent } from './autoridade-e-recurso.component';
+import { ItensDeConferenciaComponent } from './itens-de-conferencia.component';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
@@ -67,6 +68,7 @@ type Lugar = { readonly tipo: 'fase' | 'etapa'; readonly chave: string };
     AutoridadeERecursoComponent,
     ListaDeBancasComponent,
     ComposicaoDaBancaComponent,
+    ItensDeConferenciaComponent,
     ConsequenciaDaAusenciaComponent,
     RegraDeDeliberacaoComponent,
     ParametrosDoRecursoComponent,
@@ -86,6 +88,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   private readonly injetor = inject(Injector);
   private readonly catalogoDeBancas = inject(CatalogoDeBancas);
   protected readonly documento = this.edicao.documento;
+  protected readonly reservas = this.edicao.reservas;
   protected readonly lugar = computed<Lugar>(() => {
     const fase = this.fase();
     return fase

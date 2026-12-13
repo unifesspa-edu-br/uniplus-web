@@ -4,7 +4,7 @@
 >
   <legend class="label">Composição dos titulares</legend>
   <p [id]="idBase() + '-ajuda'">A faixa é permitida em ato individual sem votação.</p>
-  @if (banca().regraDeDeliberacao?.minimoDeIntegrantesExigido != null) {
+  @if ((banca().regraDeDeliberacao?.minimoDeIntegrantesExigido ?? null) !== null) {
     <p>
       Mínimo de integrantes exigido pelo sistema:
       {{ banca().regraDeDeliberacao?.minimoDeIntegrantesExigido }}
@@ -16,7 +16,7 @@
       [id]="idBase() + '-escolha-exato'"
       [name]="idBase() + '-composicao'"
       [checked]="
-        banca().regraDeDeliberacao?.integrantes != null &&
+        (banca().regraDeDeliberacao?.integrantes ?? null) !== null &&
         !banca().regraDeDeliberacao?.faixaDeIntegrantes
       "
       (change)="escolherExato()"
@@ -138,38 +138,9 @@
     <option value="ESCOLHA_DO_AVALIADOR">Escolha do avaliador</option>
   </select>
 </div>
-<fieldset [disabled]="desabilitada()">
-  <legend class="label">Modalidades da convocação</legend>
-  <p>
-    Nenhuma modalidade escolhida significa todas as modalidades. A ordem de escolha será mantida.
-  </p>
-  @if (falha()) {
-    <p role="alert">Não foi possível carregar as modalidades.</p>
-    <button type="button" class="btn btn--secondary" (click)="carregar()">Tentar novamente</button>
-  }
-  @for (codigo of banca().modalidadesDaConvocacao ?? []; track codigo) {
-    <div>
-      <input
-        #escolhida
-        type="checkbox"
-        [id]="idBase() + '-modalidade-escolhida-' + codigo"
-        checked
-        (change)="modalidade(codigo, escolhida.checked)"
-      /><label [for]="idBase() + '-modalidade-escolhida-' + codigo">{{ codigo }}</label>
-    </div>
-  }
-  @for (opcao of modalidades(); track opcao.codigo) {
-    @if (!(banca().modalidadesDaConvocacao ?? []).includes(opcao.codigo)) {
-      <div>
-        <input
-          #opcaoMarcada
-          type="checkbox"
-          [id]="idBase() + '-modalidade-' + opcao.codigo"
-          (change)="modalidade(opcao.codigo, opcaoMarcada.checked)"
-        /><label [for]="idBase() + '-modalidade-' + opcao.codigo"
-          >{{ opcao.codigo }} — {{ opcao.nome }}</label
-        >
-      </div>
-    }
-  }
-</fieldset>
+<sel-modalidades-da-convocacao
+  [idBase]="idBase()"
+  [valor]="banca().modalidadesDaConvocacao ?? []"
+  [desabilitada]="desabilitada()"
+  (valorChange)="modalidadesAlteradas($event)"
+/>

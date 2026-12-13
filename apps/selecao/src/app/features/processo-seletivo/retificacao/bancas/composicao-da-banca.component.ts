@@ -1,21 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  Injector,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
-import { ModalidadesApi, type ModalidadeDto } from '@uniplus/shared-data/configuracao';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import type {
   DocumentoDaConfiguracaoBanca,
   FormaDeAtribuicaoAosAvaliadores,
 } from '@uniplus/shared-data/selecao';
-import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
+import { ModalidadesDaConvocacaoComponent } from './modalidades-da-convocacao.component';
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import {
@@ -32,7 +20,7 @@ type Edicao = (banca: Banca) => Banca;
 
 @Component({
   selector: 'sel-composicao-da-banca',
-  imports: [RecusasDoCampoComponent],
+  imports: [RecusasDoCampoComponent, ModalidadesDaConvocacaoComponent],
   templateUrl: './composicao-da-banca.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -43,39 +31,7 @@ export class ComposicaoDaBancaComponent {
   readonly desabilitada = input(false);
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   readonly alterada = output<Edicao>();
-  protected readonly modalidades = signal<readonly ModalidadeDto[]>([]);
-  protected readonly falha = signal(false);
   protected readonly erroLimite = signal('');
-  private readonly injetor = inject(Injector);
-  private readonly destruicao = inject(DestroyRef);
-
-  constructor() {
-    this.carregar();
-  }
-
-  protected carregar(): void {
-    this.falha.set(false);
-    const api = this.obterApi();
-    if (!api) {
-      this.falha.set(true);
-      return;
-    }
-    coletarPaginas((cursor) => api.listar({ cursor }))
-      .pipe(takeUntilDestroyed(this.destruicao))
-      .subscribe({
-        next: (resultado) =>
-          isApiOk(resultado) ? this.modalidades.set(resultado.data) : this.falha.set(true),
-        error: () => this.falha.set(true),
-      });
-  }
-
-  private obterApi(): ModalidadesApi | null {
-    try {
-      return this.injetor.get(ModalidadesApi);
-    } catch {
-      return null;
-    }
-  }
 
   protected editar(edicao: Edicao): void {
     if (!this.desabilitada()) this.alterada.emit(edicao);
@@ -125,13 +81,10 @@ export class ComposicaoDaBancaComponent {
     this.editar((banca) => definirFormaDeAtribuicaoAosAvaliadores(banca, forma || undefined));
   }
 
-  protected modalidade(codigo: string, marcada: boolean): void {
-    if (this.desabilitada()) return;
-    const atuais = this.banca().modalidadesDaConvocacao ?? [];
-    const novas = marcada ? [...atuais, codigo] : atuais.filter((atual) => atual !== codigo);
-    this.editar((banca) => definirModalidadesDaConvocacao(banca, novas.length ? novas : undefined));
-    const sufixo = marcada ? 'modalidade-escolhida' : 'modalidade';
-    focarAposRenderizar(this.injetor, `${this.idBase()}-${sufixo}-${codigo}`);
+  protected modalidadesAlteradas(valores: readonly string[]): void {
+    this.editar((banca) =>
+      definirModalidadesDaConvocacao(banca, valores.length ? valores : undefined),
+    );
   }
 
   protected recusasDoCampo(campo: 'composicao' | 'limite'): readonly RecusaOrdenada[] {
