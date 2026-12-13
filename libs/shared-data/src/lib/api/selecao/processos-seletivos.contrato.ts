@@ -7,6 +7,7 @@ import {
 import type { components } from './schema';
 
 export type CriarProcessoSeletivoCommand = components['schemas']['CriarProcessoSeletivoCommand'];
+export type AndamentoFasesDto = components['schemas']['AndamentoFasesDto'];
 export type OpcaoDoDadoDto = components['schemas']['OpcaoDoDadoDto'];
 export type OpcoesDoDadoDto = components['schemas']['OpcoesDoDadoDto'];
 export type ProcessoSeletivoDto = Omit<

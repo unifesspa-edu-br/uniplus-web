@@ -23,6 +23,7 @@ import {
   processoNaSituacao,
   montarPagina,
   iniciarPagina,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -60,6 +61,7 @@ describe('RetificacaoDoProcessoPage', () => {
 
   async function responder(id: string, situacao: SituacaoDoProcessoSeletivoCodigo, nome: string) {
     controller.expectOne(rotaDoProcesso(id)).flush(processoNaSituacao(id, situacao, nome));
+    responderAndamento(controller, id, 7);
     controller.expectOne(rotaDaConfiguracao(id)).flush(documentoDaVersao(nome, 7), comEtag('"v7"'));
     await estabilizar();
   }
@@ -67,6 +69,7 @@ describe('RetificacaoDoProcessoPage', () => {
   async function falhar(status: number): Promise<void> {
     const erro = { status, statusText: 'Erro' };
     controller.expectOne(rotaDoProcesso(PROCESSO_ID)).flush(null, erro);
+    responderAndamento(controller, PROCESSO_ID, 3);
     controller.expectOne(rotaDaConfiguracao(PROCESSO_ID)).flush(null, erro);
     await estabilizar();
   }

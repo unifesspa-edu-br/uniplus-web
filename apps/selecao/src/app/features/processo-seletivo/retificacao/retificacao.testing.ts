@@ -11,7 +11,7 @@ import {
 import { of } from 'rxjs';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { EnvironmentProviders, Provider } from '@angular/core';
 import { apiResultInterceptor, apiOk } from '@uniplus/shared-core/http';
 import {
@@ -125,4 +125,14 @@ export function iniciarPagina() {
   const pagina = TestBed.createComponent(RetificacaoDoProcessoPage);
   pagina.detectChanges();
   return pagina;
+}
+
+export function responderAndamento(
+  controller: HttpTestingController,
+  id: string,
+  versao = 3,
+): void {
+  controller
+    .expectOne(`${rotaDoProcesso(id)}/andamento-fases`)
+    .flush({ numeroDaVersao: versao, fases: [] });
 }

@@ -29,6 +29,7 @@ import {
   processoNaSituacao,
   montarPagina,
   iniciarPagina,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -69,6 +70,7 @@ async function abrir(): Promise<void> {
   http
     .expectOne(rotaDoProcesso(PROCESSO_ID))
     .flush(processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO));
+  responderAndamento(http, PROCESSO_ID, 3);
   http
     .expectOne(rotaDaConfiguracao(PROCESSO_ID))
     .flush(documentoComData('2027-01-01T12:00:00Z'), comEtag('"v3"'));
@@ -116,6 +118,7 @@ function recusar(): string | null {
 }
 function responderAtual(situacao = SituacaoDoProcessoSeletivoCodigo.PUBLICADO): void {
   http.expectOne(rotaDoProcesso(PROCESSO_ID)).flush(processoNaSituacao(PROCESSO_ID, situacao));
+  responderAndamento(http, PROCESSO_ID, 3);
   http
     .expectOne(rotaDaConfiguracao(PROCESSO_ID))
     .flush(documentoComData('2027-01-02T12:00:00Z'), comEtag('"v4"'));
@@ -299,6 +302,7 @@ describe('Permissão para retificar na página', () => {
       statusText: 'Erro',
       headers: { 'Content-Type': 'application/problem+json' },
     });
+    responderAndamento(http, PROCESSO_ID, 3);
     http
       .expectOne(rotaDaConfiguracao(PROCESSO_ID))
       .flush(documentoDaVersao('Processo'), comEtag('"v3"'));

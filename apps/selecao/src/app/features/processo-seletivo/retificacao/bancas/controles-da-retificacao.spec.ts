@@ -26,8 +26,8 @@ import {
   comConsequencia,
   comRecurso,
   comRegra,
+  leituraComFaseEmAndamento,
 } from './controles-da-retificacao.testing';
-
 const documento = {
   formato: 'uniplus.selecao.configuracao',
   versaoFormato: 1,
@@ -145,6 +145,7 @@ function prepararProvedores() {
   TestBed.configureTestingModule({
     providers: [
       RetificacaoEmEdicao,
+      leituraComFaseEmAndamento(),
       provideTiposDeDecisaoDaApi(),
       { provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } },
       catalogoDeBancas(),
@@ -262,7 +263,7 @@ describe('Controles de bancas e recurso', () => {
     };
     const base: DocumentoDaConfiguracao = {
       ...documento,
-      etapas: [{ chave: 'etapa', nome: 'Prova', recursos: [recurso] }],
+      etapas: [{ chave: 'etapa', faseChave: 'fase', nome: 'Prova', recursos: [recurso] }],
     };
     const { tela, edicao } = montar(base);
     const controles = tela.debugElement.queryAll(By.directive(ParametrosDoRecursoComponent));
@@ -299,7 +300,6 @@ describe('Leitura e edição dos controles', () => {
     expect(seletor.selectedOptions[0]?.textContent).toContain('Indeferimento');
     expect(seletor.value).toBe('ELIMINA_DO_PROCESSO');
   });
-
   it('mostra a unidade nova ao reler o documento', () => {
     const { tela, edicao } = montar(
       comRecurso(documento, {

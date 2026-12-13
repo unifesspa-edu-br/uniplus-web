@@ -9,6 +9,7 @@ import {
   montarPagina,
   processoNaSituacao,
   PROCESSO_ID,
+  responderAndamento,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -24,6 +25,7 @@ describe('Bancas e recurso na página de retificação', () => {
       .flush(
         processoNaSituacao(PROCESSO_ID, SituacaoDoProcessoSeletivoCodigo.PUBLICADO, 'Processo'),
       );
+    responderAndamento(controller, PROCESSO_ID, 1);
     controller
       .expectOne(rotaDaConfiguracao(PROCESSO_ID))
       .flush(documentoDaVersao('Processo', 1), comEtag('"v1"'));
