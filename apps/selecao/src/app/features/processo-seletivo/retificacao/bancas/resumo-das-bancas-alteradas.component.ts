@@ -11,6 +11,8 @@ import {
 
 const NOMES: Record<string, string> = {
   tipoBancaCodigo: 'tipo da banca',
+  formaDeAberturaDoRecurso: 'abertura do recurso',
+  divisao: 'divisão de votos',
   consequenciaDaAusencia: 'consequência da ausência',
   limiteDeCadastrosPorAvaliador: 'limite de cadastros por avaliador',
   formaDeAtribuicaoAosAvaliadores: 'forma de atribuição aos avaliadores',
@@ -96,6 +98,9 @@ export class ResumoDasBancasAlteradasComponent {
 
 function descricao(item: DiferencaDasBancas, nome: string): string {
   const lugar = `${item.parte.tipo} ${item.parte.nome}`;
+  if (item.estado === 'publicacao')
+    return `Publicação ${(item.posicaoDoRecurso ?? 0) + 1}, ${lugar}: bancas responsáveis alteradas`;
+  if (item.estado === 'divisao') return `Divisão de votos, ${lugar}: ${campos(item.campos)}`;
   if (item.estado === 'recurso') return `Recurso, ${lugar}: ${campos(item.campos)}`;
   const banca = nome.toLocaleLowerCase('pt-BR').startsWith('banca') ? nome : `Banca ${nome}`;
   if (item.estado === 'incluida') return `${banca}, ${lugar}: incluída`;

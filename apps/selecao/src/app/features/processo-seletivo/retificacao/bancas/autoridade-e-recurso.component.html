@@ -1,0 +1,125 @@
+@for (publicacao of publicacoes(); track $index; let posicao = $index) {
+  <fieldset
+    [disabled]="desabilitado()"
+    [attr.aria-describedby]="idBase() + '-erros-publicacao-' + posicao"
+  >
+    <legend>Quem publica o resultado {{ posicao + 1 }}</legend>
+    <label
+      ><input
+        type="radio"
+        [name]="idBase() + '-autoridade-' + posicao"
+        [checked]="modo(publicacao) === 'nenhuma'"
+        (change)="escolherModo(posicao, 'nenhuma')"
+      />
+      Sem banca definida</label
+    >
+    <label
+      ><input
+        type="radio"
+        [name]="idBase() + '-autoridade-' + posicao"
+        [checked]="modo(publicacao) === 'uma'"
+        [disabled]="bancas().length === 0"
+        (change)="responsavel(posicao, bancas()[0].chave)"
+      />
+      Banca responsável</label
+    >
+    <label [for]="idBase() + '-responsavel-' + posicao">Escolha a banca responsável</label>
+    <select
+      [id]="idBase() + '-responsavel-' + posicao"
+      [value]="publicacao.bancaResponsavelChave ?? ''"
+      (change)="responsavel(posicao, valor($event))"
+    >
+      <option value="">Sem banca definida</option>
+      @if (
+        publicacao.bancaResponsavelChave &&
+        nome(publicacao.bancaResponsavelChave) === 'Banca retirada'
+      ) {
+        <option [value]="publicacao.bancaResponsavelChave">Banca retirada</option>
+      }
+      @for (banca of bancas(); track banca.chave) {
+        <option [value]="banca.chave">{{ nome(banca.chave) }}</option>
+      }
+    </select>
+    <label
+      ><input
+        type="radio"
+        [name]="idBase() + '-autoridade-' + posicao"
+        [checked]="modo(publicacao) === 'varias'"
+        (change)="escolherModo(posicao, 'varias')"
+      />
+      Bancas que publicam</label
+    >
+    @if (modo(publicacao) === 'varias') {
+      @for (chave of chaves(publicacao); track chave) {
+        <label
+          ><input
+            type="checkbox"
+            [checked]="publicacao.bancasQuePublicamChaves?.includes(chave)"
+            (change)="varias(posicao, chave, marcada($event))"
+          />
+          {{ nome(chave) }}</label
+        >
+      }
+    }
+    <sel-recusas-do-campo
+      [id]="idBase() + '-erros-publicacao-' + posicao"
+      [recusas]="recusas('publicacoesPrevistas', posicao)"
+    />
+  </fieldset>
+}
+@if (fase()?.regraRecurso; as recurso) {
+  <label [for]="idBase() + '-abertura'">Abertura do recurso</label>
+  <select
+    [id]="idBase() + '-abertura'"
+    [attr.aria-describedby]="idBase() + '-erros-abertura'"
+    [disabled]="desabilitado()"
+    [value]="recurso.formaDeAberturaDoRecurso ?? ''"
+    (change)="abertura(0, valor($event))"
+  >
+    <option value="">Não definida</option>
+    <option value="RESULTADO_PRELIMINAR_CONSOLIDADO">Resultado preliminar consolidado</option>
+    <option value="RESULTADO_POR_BANCA">Resultado por banca</option>
+  </select>
+  <sel-recusas-do-campo [id]="idBase() + '-erros-abertura'" [recusas]="recusas('regraRecurso')" />
+  <p>Para resultado por banca, indique as bancas que publicam acima.</p>
+}
+@for (recurso of etapa()?.recursos ?? []; track $index) {
+  <label [for]="idBase() + '-abertura-' + $index">Abertura do recurso {{ $index + 1 }}</label>
+  <select
+    [id]="idBase() + '-abertura-' + $index"
+    [attr.aria-describedby]="idBase() + '-erros-abertura-' + $index"
+    [disabled]="desabilitado()"
+    [value]="recurso.formaDeAberturaDoRecurso ?? ''"
+    (change)="abertura($index, valor($event))"
+  >
+    <option value="">Não definida</option>
+    <option value="RESULTADO_PRELIMINAR_CONSOLIDADO">Resultado preliminar consolidado</option>
+    <option value="RESULTADO_POR_BANCA">Resultado por banca</option>
+  </select>
+  <sel-recusas-do-campo
+    [id]="idBase() + '-erros-abertura-' + $index"
+    [recusas]="recusas('recursos', $index)"
+  />
+  <p>Para resultado por banca, indique as bancas que publicam acima.</p>
+}
+@if (etapa(); as etapaAtual) {
+  @if ((etapaAtual.tiposDeDecisao?.length ?? 0) > 0 || etapaAtual.regraDeDivisaoDeVotos) {
+    <label [for]="idBase() + '-divisao'">Quando os votos se dividem</label>
+    <select
+      [id]="idBase() + '-divisao'"
+      [attr.aria-describedby]="idBase() + '-erros-divisao'"
+      [disabled]="desabilitado()"
+      [value]="etapaAtual.regraDeDivisaoDeVotos ?? ''"
+      (change)="divisao(valor($event))"
+    >
+      <option value="">Não definida</option>
+      <option value="RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA">
+        O resultado favorece a pessoa candidata quando os votos se dividem
+      </option>
+    </select>
+    <sel-recusas-do-campo
+      [id]="idBase() + '-erros-divisao'"
+      [recusas]="recusas('regraDeDivisaoDeVotos')"
+    />
+  }
+}

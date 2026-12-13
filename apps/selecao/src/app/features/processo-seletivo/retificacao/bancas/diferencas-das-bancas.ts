@@ -1,12 +1,15 @@
 import type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoBanca,
-  DocumentoDaConfiguracaoPropriedadesDoRecurso,
+  DocumentoDaConfiguracaoRegraRecurso,
+  DocumentoDaConfiguracaoRecursoDaEtapa,
+  DocumentoDaConfiguracaoPublicacaoPrevista,
+  RegraDeDivisaoDeVotos,
 } from '@uniplus/shared-data/selecao';
 import { parametros } from './recurso-da-retificacao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
-type Recurso = DocumentoDaConfiguracaoPropriedadesDoRecurso;
+type Recurso = DocumentoDaConfiguracaoRegraRecurso | DocumentoDaConfiguracaoRecursoDaEtapa;
 type Parte = {
   tipo: 'fase' | 'etapa';
   chave: string;
@@ -14,6 +17,8 @@ type Parte = {
   nome: string;
   bancas: readonly Banca[];
   recursos: readonly Recurso[];
+  publicacoes: readonly DocumentoDaConfiguracaoPublicacaoPrevista[];
+  divisao?: RegraDeDivisaoDeVotos;
 };
 
 export interface CampoAlterado {
@@ -24,7 +29,7 @@ export interface CampoAlterado {
 
 export interface DiferencaDasBancas {
   readonly parte: Parte;
-  readonly estado: 'incluida' | 'retirada' | 'alterada' | 'recurso';
+  readonly estado: 'incluida' | 'retirada' | 'alterada' | 'recurso' | 'publicacao' | 'divisao';
   readonly banca?: Banca;
   readonly posicaoDoRecurso?: number;
   readonly campos: readonly CampoAlterado[];
@@ -74,6 +79,7 @@ function partesDasFases(documento: DocumentoDaConfiguracao): Parte[] {
       nome: fase.tipoFaseNome ?? 'Fase sem nome',
       bancas: fase.bancasRequeridas ?? [],
       recursos: fase.regraRecurso ? [fase.regraRecurso] : [],
+      publicacoes: fase.publicacoesPrevistas ?? [],
     }),
   );
 }
@@ -87,6 +93,8 @@ function partesDasEtapas(documento: DocumentoDaConfiguracao): Parte[] {
       nome: etapa.nome ?? etapa.tipoEtapaNome ?? 'Etapa sem nome',
       bancas: etapa.bancas ?? [],
       recursos: etapa.recursos ?? [],
+      publicacoes: etapa.publicacoesPrevistas ?? [],
+      divisao: etapa.regraDeDivisaoDeVotos,
     }),
   );
 }
@@ -133,6 +141,14 @@ function compararParte(parte: Parte, anteriores: Parte[], atuais: Parte[]): Dife
   return [
     ...compararBancas(parte, antes?.bancas ?? [], depois?.bancas ?? []),
     ...compararRecursos(parte, antes?.recursos ?? [], depois?.recursos ?? []),
+    ...compararCamposDoLugar(parte, antes, depois),
+  ];
+}
+
+function compararCamposDoLugar(parte: Parte, antes?: Parte, depois?: Parte): DiferencaDasBancas[] {
+  return [
+    ...compararPublicacoes(parte, antes?.publicacoes ?? [], depois?.publicacoes ?? []),
+    ...compararDivisao(parte, antes, depois),
   ];
 }
 
@@ -215,5 +231,39 @@ function compararRecursos(
 function compararParametros(antes: Recurso, depois: Recurso): CampoAlterado[] {
   const anterior = parametros(antes);
   const atual = parametros(depois);
-  return compararCampos(anterior, atual, Object.keys(anterior) as (keyof typeof anterior)[]);
+  return [
+    ...compararCampos(anterior, atual, Object.keys(anterior) as (keyof typeof anterior)[]),
+    ...compararCampos(antes, depois, ['formaDeAberturaDoRecurso']),
+  ];
+}
+
+function compararPublicacoes(
+  parte: Parte,
+  antes: readonly DocumentoDaConfiguracaoPublicacaoPrevista[],
+  depois: readonly DocumentoDaConfiguracaoPublicacaoPrevista[],
+): DiferencaDasBancas[] {
+  return depois.flatMap((publicacao, posicao) =>
+    diferencaDaPublicacao(parte, antes[posicao], publicacao, posicao),
+  );
+}
+
+function diferencaDaPublicacao(
+  parte: Parte,
+  anterior: DocumentoDaConfiguracaoPublicacaoPrevista | undefined,
+  atual: DocumentoDaConfiguracaoPublicacaoPrevista,
+  posicaoDoRecurso: number,
+): DiferencaDasBancas[] {
+  if (!anterior) return [];
+  const campos = compararCampos(anterior, atual, [
+    'bancaResponsavelChave',
+    'bancasQuePublicamChaves',
+  ]);
+  return campos.length ? [{ parte, estado: 'publicacao', posicaoDoRecurso, campos }] : [];
+}
+
+function compararDivisao(parte: Parte, antes?: Parte, depois?: Parte): DiferencaDasBancas[] {
+  const campos = compararCampos({ divisao: antes?.divisao }, { divisao: depois?.divisao }, [
+    'divisao',
+  ]);
+  return campos.length ? [{ parte, estado: 'divisao', campos }] : [];
 }

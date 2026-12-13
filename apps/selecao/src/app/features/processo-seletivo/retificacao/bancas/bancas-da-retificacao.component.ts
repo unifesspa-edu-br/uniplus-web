@@ -161,15 +161,21 @@ export class BancasDaRetificacaoComponent {
     base: string,
     secao?: HTMLElement | null,
   ): HTMLElement | null {
-    if (diferenca.estado === 'recurso') {
-      const recursos = secao?.querySelectorAll('sel-parametros-do-recurso');
-      return recursos?.[diferenca.posicaoDoRecurso ?? 0]?.querySelector('input, select') ?? null;
-    }
+    const controleNovo = this.controleDosCamposNovos(diferenca, base);
+    if (controleNovo) return controleNovo;
+    if (diferenca.estado === 'recurso') return controleDoRecurso(diferenca, secao);
     const sufixo =
       diferenca.banca && diferenca.estado !== 'retirada'
         ? `tipo-${diferenca.banca.chave}`
         : 'bancas-tipo';
     return this.elemento.nativeElement.ownerDocument.getElementById(`${base}-${sufixo}`);
+  }
+
+  private controleDosCamposNovos(diferenca: DiferencaDasBancas, base: string): HTMLElement | null {
+    const sufixo = sufixoDosCamposNovos(diferenca);
+    return sufixo
+      ? this.elemento.nativeElement.ownerDocument.getElementById(`${base}-${sufixo}`)
+      : null;
   }
 
   constructor() {
@@ -247,4 +253,25 @@ export class BancasDaRetificacaoComponent {
     this.falhaDosMotivos.set(!isApiOk(resultado));
     if (isApiOk(resultado)) this.motivos.set(resultado.data);
   }
+}
+
+function controleDoRecurso(
+  diferenca: DiferencaDasBancas,
+  secao?: HTMLElement | null,
+): HTMLElement | null {
+  const recursos = secao?.querySelectorAll('sel-parametros-do-recurso');
+  return recursos?.[diferenca.posicaoDoRecurso ?? 0]?.querySelector('input, select') ?? null;
+}
+
+function sufixoDosCamposNovos(diferenca: DiferencaDasBancas): string {
+  if (diferenca.estado === 'publicacao') return `responsavel-${diferenca.posicaoDoRecurso ?? 0}`;
+  if (diferenca.estado === 'divisao') return 'divisao';
+  if (
+    diferenca.estado !== 'recurso' ||
+    !diferenca.campos.some((campo) => campo.campo === 'formaDeAberturaDoRecurso')
+  )
+    return '';
+  return diferenca.parte.tipo === 'fase'
+    ? 'abertura'
+    : `abertura-${diferenca.posicaoDoRecurso ?? 0}`;
 }
