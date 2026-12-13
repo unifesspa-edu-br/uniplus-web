@@ -68,6 +68,27 @@ async function analisar(resposta: object): Promise<void> {
   await atualizar();
 }
 
+const respostaIndisponivel = {
+  code: 'uniplus.selecao.geo_indisponivel',
+  title: 'Conferência fictícia indisponível',
+  detail: 'Detalhe fictício',
+  status: 503,
+};
+const configuracaoDaFalha = {
+  status: 503,
+  statusText: 'Falha',
+  headers: { 'Content-Type': 'application/problem+json' },
+};
+
+async function recusarConferencia(resposta: object = respostaIndisponivel): Promise<void> {
+  [...tela().querySelectorAll('button')]
+    .find((botao) => botao.textContent?.trim() === 'Enviar retificação')
+    ?.click();
+  pagina.detectChanges();
+  http.expectOne(`${rota()}/analise`).flush(resposta, configuracaoDaFalha);
+  await atualizar();
+}
+
 describe('resultado da análise', () => {
   it.each([
     [412, 'precondicao_falhou'],
@@ -98,6 +119,48 @@ describe('resultado da análise', () => {
       tela().querySelector<HTMLDialogElement>('sel-confirmacao-da-retificacao dialog')?.open,
     ).toBe(false);
     if (status === 412) expect(tela().textContent).toContain('Carregar a versão atual');
+  });
+  it('mostra título e detalhe da API e permite repetir a conferência', async () => {
+    await recusarConferencia();
+    expect(tela().textContent).toContain('Conferência fictícia indisponível');
+    expect(tela().textContent).toContain('Detalhe fictício');
+    [...tela().querySelectorAll('button')]
+      .find((botao) => botao.textContent?.trim() === 'Conferir de novo')
+      ?.click();
+    http.expectNone(rota());
+    http.expectOne(`${rota()}/analise`).flush({ partesAlteradas: [], errors: [] });
+    await atualizar();
+  });
+  it('usa mensagem geral quando o 503 não traz título', async () => {
+    await recusarConferencia({ code: respostaIndisponivel.code, status: 503 });
+    expect(tela().textContent).toContain('Não foi possível conferir a retificação. Tente de novo.');
+    expect(tela().textContent).toContain('Conferir de novo');
+  });
+  it('mostra recusas do 503 junto ao campo e bloqueia o envio', async () => {
+    await recusarConferencia({
+      ...respostaIndisponivel,
+      errors: [{ field: 'motivo', code: 'ficticio', message: 'Motivo recusado' }],
+    });
+    expect(tela().querySelector('#retificacao-motivo')?.parentElement?.textContent).toContain(
+      'Motivo recusado',
+    );
+    expect(tela().textContent).toContain('Conferência fictícia indisponível');
+    expect(
+      tela().querySelector<HTMLDialogElement>('sel-confirmacao-da-retificacao dialog')?.open,
+    ).toBe(false);
+    http.expectNone(rota());
+  });
+  it('mostra as duas dimensões da mesma parte', async () => {
+    await analisar({
+      partesAlteradas: [
+        { codigo: 'fase', nome: 'Identificação da fase', ponteiro: '/fase/identificacao' },
+        { codigo: 'fase', nome: 'Contagem de prazos da fase', ponteiro: '/fase/prazos' },
+      ],
+      errors: [],
+    });
+    const dialogo = tela().querySelector('sel-confirmacao-da-retificacao dialog');
+    expect(dialogo?.textContent).toContain('Identificação da fase');
+    expect(dialogo?.textContent).toContain('Contagem de prazos da fase');
   });
   it('mostra a orientação em cada fase e no resumo na ordem do cronograma', async () => {
     const publicacao = pagina.debugElement.injector.get(PublicacaoDaRetificacao);
@@ -149,7 +212,11 @@ describe('resultado da análise', () => {
       ?.click();
     pagina.detectChanges();
     http.expectOne(`${rota()}/analise`).flush(
-      { code: 'uniplus.selecao.geo_indisponivel', title: 'Título neutro', status: 503 },
+      {
+        code: 'uniplus.selecao.geo_indisponivel',
+        title: 'Não foi possível conferir o endereço agora. Tente de novo em instantes.',
+        status: 503,
+      },
       {
         status: 503,
         statusText: 'Service Unavailable',

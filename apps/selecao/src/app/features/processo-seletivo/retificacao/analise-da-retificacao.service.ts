@@ -59,17 +59,23 @@ export class AnaliseDaRetificacao {
 
 export function problemaDaAnalise(problema: ProblemDetails): ProblemDetails {
   const codigo = problema.code;
+  if (codigo.endsWith('.geo_indisponivel')) return problemaDaConferenciaGeografica(problema);
   let mensagem = 'Não foi possível conferir a retificação. Tente de novo.';
   if (codigo.endsWith('.transicao_invalida'))
     mensagem = 'A situação do processo não permite enviar retificação.';
-  else if (codigo.endsWith('.geo_indisponivel'))
-    mensagem = 'Não foi possível conferir o endereço agora. Tente de novo em instantes.';
   else if (problema.status === 403)
     mensagem = 'Você não tem acesso para conferir esta retificação.';
   else if (problema.status === 404) mensagem = 'Processo seletivo não encontrado.';
   else if (problema.status === 412)
     mensagem = 'A versão mudou. Carregue a versão atual para continuar.';
   return { ...problema, title: mensagem, detail: mensagem };
+}
+
+function problemaDaConferenciaGeografica(problema: ProblemDetails): ProblemDetails {
+  return {
+    ...problema,
+    title: problema.title.trim() || 'Não foi possível conferir a retificação. Tente de novo.',
+  };
 }
 
 export function problemaDasRecusas(resultado: AnaliseDaRetificacaoResponse): ProblemDetails {

@@ -27,8 +27,8 @@ describe('falhas da análise', () => {
       traceId: '',
       status,
       code: `uniplus.selecao.${codigo}`,
-      title: 'Título fictício',
-      detail: 'Detalhe fictício',
+      title: codigo === 'geo_indisponivel' ? mensagem : 'Título fictício',
+      detail: codigo === 'geo_indisponivel' ? mensagem : 'Detalhe fictício',
     };
     expect(problemaDaAnalise(problema).detail).toContain(mensagem);
   });
