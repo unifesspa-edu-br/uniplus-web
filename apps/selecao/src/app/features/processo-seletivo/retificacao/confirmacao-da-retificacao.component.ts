@@ -82,7 +82,10 @@ import { ponteiroDaParte } from './datas-da-retificacao';
         }
       }
       @if (haFormularioRetirado()) {
-        <p>A retirada de formulário preserva os envios feitos antes da retificação.</p>
+        <p>
+          A retirada de formulário preserva os envios já feitos, suas respostas, arquivos, aceites,
+          comprovantes e versões anteriores.
+        </p>
       }
       <sel-resumo-das-exigencias-alteradas />
       <sel-resumo-das-bancas-alteradas (selecionado)="selecionarBanca($event)" />

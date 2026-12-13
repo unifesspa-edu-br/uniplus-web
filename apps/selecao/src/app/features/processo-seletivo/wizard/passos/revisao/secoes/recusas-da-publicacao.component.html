@@ -1,9 +1,9 @@
 <h2 id="revisao-recusas-titulo" class="step-section__title" tabindex="-1">Onde corrigir</h2>
 <p class="step-hint">
-  Estas causas vêm da última resposta do servidor que recusou a publicação. Cada uma traz a mensagem
-  e, quando existe, a página que a explica. Depois da recusa, a conferência estrutural e a
-  conformidade legal são lidos de novo e resumem, por assunto, o que o servidor exige; os itens
-  deles não correspondem um a um às causas desta lista.
+  Estas causas vêm da última resposta do servidor que recusou a publicação. Cada uma traz a
+  mensagem, o código e, quando existe, a página que a explica. Depois da recusa, o checklist
+  estrutural e a conformidade legal são lidos de novo e resumem, por assunto, o que o servidor
+  exige; os itens deles não correspondem um a um às causas desta lista.
 </p>
 
 @if (recusasDoServidor.rascunhoAlterado()) {
@@ -19,7 +19,9 @@
       <ui-recusa-do-campo [recusas]="[item.recusa]" />
       <p class="field__hint">
         Apontada na última resposta que recusou a publicação.
-        @if (item.recusa.campo !== semCampo && !item.comCampo) {
+        @if (!comAtalhoParaOPasso() && item.recusa.campo !== semCampo) {
+          Ponto do documento: {{ item.recusa.campo }}
+        } @else if (item.recusa.campo !== semCampo && !item.comCampo) {
           {{ item.ondeCorrigir ?? 'Sem campo nesta tela.' }}
         }
       </p>

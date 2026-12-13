@@ -75,7 +75,7 @@ it('sem atalho mostra o ponto do documento em cada recusa', () => {
   tela.componentRef.setInput('comAtalhoParaOPasso', false);
   tela.detectChanges();
   const texto = (tela.nativeElement as HTMLElement).textContent ?? '';
-  expect(texto).toContain('Corrija.');
-  expect(texto).toContain('Sem campo nesta tela.');
+  expect(texto).toContain('/cronograma/fases/0');
+  expect(texto).not.toContain('Sem campo nesta tela.');
   expect(texto).not.toContain('Ir ao campo');
 });

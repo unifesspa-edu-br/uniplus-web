@@ -80,7 +80,7 @@
     @if ('origem' in falha) {
       {{ falha.mensagem }}
     } @else {
-      <sel-falha-da-api [problema]="falha" />
+      <sel-falha-da-api [problema]="falha" [nomeDoCampo]="nomeDoCampo()" />
     }
   </ui-alert>
 }

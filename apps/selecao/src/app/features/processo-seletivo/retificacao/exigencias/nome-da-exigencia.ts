@@ -1,9 +1,12 @@
+import { FASE_SEM_NOME_INFORMADO } from '../nome-da-fase';
 import { sufixoDaPosicao } from '../../wizard/shared/exigencias/nomes-das-exigencias';
 import type { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
 import type {
   DocumentoDaConfiguracaoCronogramaFase,
   DocumentoDaConfiguracaoExigencia,
 } from '@uniplus/shared-data/selecao';
+
+export const DOCUMENTO_SEM_NOME_INFORMADO = 'Documento sem nome informado';
 
 export interface ContextoDoNomeDaExigencia {
   fases: readonly DocumentoDaConfiguracaoCronogramaFase[];
@@ -30,7 +33,7 @@ export interface PartesDoNomeDaExigencia {
 }
 
 export function nomeDaFase(fase: DocumentoDaConfiguracaoCronogramaFase): string {
-  return fase.tipoFaseNome || fase.tipoFaseCodigo;
+  return fase.tipoFaseNome?.trim() || 'Tipo de fase sem nome informado';
 }
 
 export function nomeDaExigencia(
@@ -42,7 +45,7 @@ export function nomeDaExigencia(
   return {
     documento: nomeDoTipo(exigencia, tipos),
     posicao: posicaoDaExigencia(exigencia, contexto.exigencias),
-    fase: fase ? nomeDaFase(fase) : exigencia.faseChave || 'não informada',
+    fase: fase ? nomeDaFase(fase) : FASE_SEM_NOME_INFORMADO,
   };
 }
 
@@ -63,10 +66,9 @@ function nomeDoTipo(
   tipos: readonly TipoDocumentoDto[],
 ): string {
   return (
-    tipos.find((tipo) => tipo.codigo === exigencia.tipoDocumentoCodigo)?.nome ??
-    exigencia.tipoDocumentoNome ??
-    exigencia.tipoDocumentoCodigo ??
-    'documento sem nome'
+    tipos.find((tipo) => tipo.codigo === exigencia.tipoDocumentoCodigo)?.nome?.trim() ||
+    exigencia.tipoDocumentoNome?.trim() ||
+    DOCUMENTO_SEM_NOME_INFORMADO
   );
 }
 

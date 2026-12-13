@@ -4,6 +4,7 @@ import { comCampo } from '../../wizard/documento/edicoes/secao-do-documento';
 import type { InclusaoEmConflito } from './conflitos-com-edicao';
 import { nomeDoFormulario } from '../nome-do-formulario';
 import { identidadeDaParte } from '../identidade-da-parte';
+import { reaplicarInclusoes } from './reaplicacao-das-inclusoes';
 
 type Documento = DocumentoDaConfiguracao;
 type Parte = 'fase' | 'etapa' | 'formulario';
@@ -15,6 +16,11 @@ type Vinculos = {
 };
 type Entrada = { chave: string; nome: string; vinculos: Vinculos };
 type Escolha = { parte: Parte; chave: string; vinculos: Vinculos };
+type Estado = {
+  parte: Parte;
+  conflitos: InclusaoEmConflito[];
+  inclusoes: readonly InclusaoEmConflito[];
+};
 
 function entradas(documento: Documento, parte: Parte): Entrada[] {
   if (parte === 'fase') return entradasDasFases(documento);
@@ -58,12 +64,14 @@ function escolhas(
   documentos: [Documento, Documento, Documento],
   parte: Parte,
   conflitos: InclusaoEmConflito[],
+  inclusoes: readonly InclusaoEmConflito[],
 ): Escolha[] {
   const [antigas, novas, editadas] = documentos.map((documento) => entradas(documento, parte));
   return antigas.flatMap((antiga) => {
     return escolherVinculo(antiga, unica(novas, antiga.chave), unica(editadas, antiga.chave), {
       parte,
       conflitos,
+      inclusoes,
     });
   });
 }
@@ -72,14 +80,33 @@ function escolherVinculo(
   antiga: Entrada,
   nova: Entrada | undefined,
   editada: Entrada | undefined,
-  estado: { parte: Parte; conflitos: InclusaoEmConflito[] },
+  estado: Estado,
 ): Escolha[] {
   if (!editada || !versoesDiferentes(antiga.vinculos, editada.vinculos)) return [];
+  if (dependeDeInclusao(editada.vinculos, estado.inclusoes))
+    return registrarConflito(antiga, estado);
   if (nova && !versoesDiferentes(editada.vinculos, nova.vinculos)) return [];
   if (nova && !versoesDiferentes(antiga.vinculos, nova.vinculos))
     return [{ parte: estado.parte, chave: antiga.chave, vinculos: editada.vinculos }];
+  return registrarConflito(antiga, estado);
+}
+
+function registrarConflito(
+  antiga: Entrada,
+  estado: { parte: Parte; conflitos: InclusaoEmConflito[] },
+): Escolha[] {
   estado.conflitos.push({ parte: estado.parte, chave: antiga.chave, nome: antiga.nome });
   return [];
+}
+
+function dependeDeInclusao(vinculos: Vinculos, inclusoes: readonly InclusaoEmConflito[]): boolean {
+  return inclusoes.some((item) =>
+    item.parte === 'fase'
+      ? item.chave === vinculos.faseProdutoraChave
+      : item.parte === 'etapa' &&
+        (item.chave === vinculos.etapaProdutoraChave ||
+          item.chave === vinculos.etapaDePreAnaliseChave),
+  );
 }
 
 function aplicarVinculos<T extends Vinculos>(item: T, vinculos: Vinculos): T {
@@ -121,8 +148,9 @@ export function reaplicarEdicoesDaConferencia(
   const conflitos: InclusaoEmConflito[] = [];
   if (!base || !editado) return { conflitos, aplicar: (documento: Documento) => documento };
   const documentos: [Documento, Documento, Documento] = [base, nova, editado];
+  const inclusoes = reaplicarInclusoes(base, nova, editado).conflitos;
   const lista = (['fase', 'etapa', 'formulario'] as const).flatMap((parte) =>
-    escolhas(documentos, parte, conflitos),
+    escolhas(documentos, parte, conflitos, inclusoes),
   );
   return { conflitos, aplicar: (documento: Documento) => aplicar(documento, lista) };
 }

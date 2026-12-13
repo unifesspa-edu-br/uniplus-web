@@ -1,4 +1,8 @@
-import { nomeCompletoDaExigencia, nomeDaExigencia } from './nome-da-exigencia';
+import {
+  DOCUMENTO_SEM_NOME_INFORMADO,
+  nomeCompletoDaExigencia,
+  nomeDaExigencia,
+} from './nome-da-exigencia';
 import { AVISO_DO_ARQUIVO_RETIRADO } from './textos-das-exigencias';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
@@ -63,6 +67,6 @@ export class ResumoDasExigenciasAlteradasComponent {
       ? nomeCompletoDaExigencia(
           nomeDaExigencia(exigencia, this.catalogo.tiposDocumento(), contexto),
         )
-      : (item.tipoDeDocumento ?? item.chave);
+      : DOCUMENTO_SEM_NOME_INFORMADO;
   }
 }

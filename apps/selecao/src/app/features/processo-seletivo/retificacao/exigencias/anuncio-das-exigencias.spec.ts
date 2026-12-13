@@ -26,17 +26,35 @@ describe('Anúncio das exigências', () => {
       documento: {
         ...base.documento,
         cronograma: {
-          fases: [{ chave: 'fase', tipoFaseCodigo: 'INSCRICAO', noMesmoMomentoDaAnterior: false }],
+          fases: [
+            {
+              chave: 'fase',
+              tipoFaseCodigo: 'INSCRICAO',
+              tipoFaseNome: 'INSCRICAO',
+              noMesmoMomentoDaAnterior: false,
+            },
+          ],
         },
       },
     });
     const tela = TestBed.createComponent(ListaDasExigenciasDaFaseComponent);
-    tela.componentRef.setInput('fase', { chave: 'fase', tipoFaseCodigo: 'INSCRICAO' });
+    tela.componentRef.setInput('fase', {
+      chave: 'fase',
+      tipoFaseCodigo: 'INSCRICAO',
+      tipoFaseNome: 'INSCRICAO',
+    });
     tela.componentRef.setInput('tipos', []);
     tela.componentRef.setInput('retiradasAntes', [
       {
         restauracao: {
-          exigencias: [{ chave: 'doc', faseChave: 'fase', tipoDocumentoCodigo: 'DOC' }],
+          exigencias: [
+            {
+              chave: 'doc',
+              faseChave: 'fase',
+              tipoDocumentoCodigo: 'DOC',
+              tipoDocumentoNome: 'DOC',
+            },
+          ],
           regras: [],
         },
         voltaForaDoGrupo: false,

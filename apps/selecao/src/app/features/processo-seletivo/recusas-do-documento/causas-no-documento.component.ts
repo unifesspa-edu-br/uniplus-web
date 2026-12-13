@@ -23,7 +23,7 @@ interface CausaNoDocumento {
               <p>Documento inteiro</p>
             } @else if (item.causa.field !== null && item.causa.field !== undefined) {
               <p class="causa-no-documento__ponto">
-                Ponto do documento: {{ nomeDoCampo()(item.causa.field) ?? 'Parte da configuração' }}
+                Ponto do documento: {{ nomeDoCampo()(item.causa.field) ?? item.causa.field }}
               </p>
             }
             @if (item.causa.posicaoNoArquivo; as posicao) {

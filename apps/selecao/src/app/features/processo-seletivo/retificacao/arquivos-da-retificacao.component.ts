@@ -49,6 +49,7 @@ export class ArquivosDaRetificacaoComponent {
   readonly processoSeletivoId = input.required<string>();
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly mostrarFaltas = input(false);
+  readonly nomeDoCampo = input<(campo: string) => string>(() => 'Parte da configuração');
   protected readonly identificador = identificadorDoCampo;
   protected readonly nomeDoCampoDaRetificacao = nomeDoCampoDaRetificacao;
   protected readonly identificadorDoAnexo = identificadorDoAnexo;

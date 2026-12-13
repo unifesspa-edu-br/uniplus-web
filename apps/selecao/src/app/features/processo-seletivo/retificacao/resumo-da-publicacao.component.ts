@@ -83,7 +83,7 @@ export const TITULO_DA_FALHA_DE_PUBLICACAO = 'Não foi possível publicar a reti
         <sel-falha-da-api
           id="descricao-da-falha"
           [problema]="falhaComOsTextosDasExigencias(falha)"
-          [nomeDoCampo]="publicacao.nomeDoCampo"
+          [nomeDoCampo]="nome"
         >
           @if (publicacao.recusasDasExigencias().length) {
             <ul class="u-list">
@@ -208,9 +208,8 @@ export class ResumoDaPublicacaoComponent {
     cabecalho.scrollIntoView?.({ block: 'nearest' });
   }
 
-  protected nome(campo: string): string {
-    return this.publicacao.nomeDoCampo(campo) ?? 'Parte da configuração';
-  }
+  protected readonly nome = (campo: string): string =>
+    this.publicacao.nomeDoCampo(campo) || 'Parte da configuração';
   protected falhaComOsTextosDasExigencias(falha: FalhaDaPublicacao): FalhaDaPublicacao {
     const erros = this.recusasMistas() ? [] : this.errosParaResumo(falha);
     return { ...falha, errors: erros };

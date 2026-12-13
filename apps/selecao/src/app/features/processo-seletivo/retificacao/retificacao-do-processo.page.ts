@@ -159,6 +159,8 @@ export class RetificacaoDoProcessoPage {
   protected readonly leitura = inject(LeituraDaVersaoVigente);
   protected readonly edicao = inject(RetificacaoEmEdicao);
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  protected readonly nomeDoCampo = (campo: string): string =>
+    this.publicacao.nomeDoCampo(campo) || 'Parte da configuração';
   protected readonly permissao = inject(PermissaoDeEnviarARetificacao);
   protected readonly textoSemPermissao = TEXTO_SEM_PERMISSAO_DE_ENVIAR_A_RETIFICACAO;
   protected readonly textoNaoConfirmado = TEXTO_PERMISSAO_DE_ENVIAR_NAO_CONFIRMADA;
@@ -317,17 +319,17 @@ export class RetificacaoDoProcessoPage {
     const problema = 'problema' in estado ? estado.problema : null;
     if (focarRecusaDeFormulario(problema, this.publicacao.recusasDeFormulario())) return;
     const primeira = this.host.nativeElement.querySelector('[data-ordem-da-recusa="0"]');
-    if (!primeira && eRecusaLocalDaConferencia(problema) && this.focarCampoDaPrimeiraRecusa())
-      return;
+    if (!primeira && this.focarCampoDaPrimeiraRecusa(eRecusaLocalDaConferencia(problema))) return;
     if (!primeira || !focarPrimeiraRecusa(this.host.nativeElement))
       this.focarRecusa(recusaSoDaLista);
   }
-  private focarCampoDaPrimeiraRecusa(): boolean {
+  private focarCampoDaPrimeiraRecusa(recusaLocal: boolean): boolean {
     const recusa = this.publicacao.recusas()[0];
     const dados = recusa && this.publicacao.dadosDoCampo(recusa.campo);
     const campo = dados && this.host.nativeElement.querySelector<HTMLElement>(`#${dados.id}`);
-    campo?.focus();
-    return !!campo;
+    if (!campo || (!recusaLocal && !campo.matches('input, select, textarea'))) return false;
+    campo.focus();
+    return document.activeElement === campo;
   }
   private focarRecusa(recusaSoDaLista: boolean): void {
     if (recusaSoDaLista && !this.focoDoCicloPendente()) return;

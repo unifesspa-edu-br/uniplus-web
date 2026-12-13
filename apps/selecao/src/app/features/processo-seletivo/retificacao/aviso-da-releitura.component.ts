@@ -25,6 +25,7 @@ import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 })
 export class AvisoDaReleituraComponent {
   readonly enderecoDaConsulta = input.required<string[]>();
+  readonly nomeDoCampo = input<(campo: string) => string>(() => 'Parte da configuração');
   readonly descartar = output<void>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly releitura = inject(ReleituraDaRetificacao);
