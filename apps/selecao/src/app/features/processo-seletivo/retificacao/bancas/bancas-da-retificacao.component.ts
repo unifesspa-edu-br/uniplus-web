@@ -65,23 +65,25 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
               Tentar de novo
             </button>
           }
-          @for (fase of fases(); track $index + '-' + edicao.revisaoDaEdicao()) {
-            <sel-parte-de-bancas-da-retificacao
-              [recusasPorBanca]="recusasPorBanca()"
-              [recusasPorItem]="recusasPorItem()"
-              [fase]="fase"
-              [catalogo]="motivos()"
-              [catalogoCarregado]="motivosCarregados()"
-            />
-          }
-          @for (etapa of etapas(); track $index + '-' + edicao.revisaoDaEdicao()) {
-            <sel-parte-de-bancas-da-retificacao
-              [recusasPorBanca]="recusasPorBanca()"
-              [recusasPorItem]="recusasPorItem()"
-              [etapa]="etapa"
-              [catalogo]="motivos()"
-              [catalogoCarregado]="motivosCarregados()"
-            />
+          @for (revisao of [edicao.revisaoDaEdicao()]; track 'revisao-' + revisao) {
+            @for (fase of fases(); track $index) {
+              <sel-parte-de-bancas-da-retificacao
+                [recusasPorBanca]="recusasPorBanca()"
+                [recusasPorItem]="recusasPorItem()"
+                [fase]="fase"
+                [catalogo]="motivos()"
+                [catalogoCarregado]="motivosCarregados()"
+              />
+            }
+            @for (etapa of etapas(); track $index) {
+              <sel-parte-de-bancas-da-retificacao
+                [recusasPorBanca]="recusasPorBanca()"
+                [recusasPorItem]="recusasPorItem()"
+                [etapa]="etapa"
+                [catalogo]="motivos()"
+                [catalogoCarregado]="motivosCarregados()"
+              />
+            }
           }
           @if (falhaDosMotivos()) {
             <p>Não foi possível carregar os motivos de decisão.</p>

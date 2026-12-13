@@ -1,3 +1,4 @@
+import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -46,6 +47,7 @@ export class ItensDeConferenciaComponent {
   protected readonly mensagem = signal('');
   private readonly injetor = inject(Injector);
   private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
+  private readonly entradas = entradasInvalidasDoComponente(this.edicao?.entradasInvalidas);
 
   protected recusasDoItem(chave: string): readonly RecusaOrdenada[] {
     return this.recusasPorItem().get(identidadeDoItem(this.banca().chave, chave)) ?? [];
@@ -56,7 +58,7 @@ export class ItensDeConferenciaComponent {
     const texto = this.novoTexto().trim();
     if (!texto) {
       this.mensagem.set('Informe o texto do item.');
-      this.edicao?.entradasInvalidas.marcar(`${this.idBase()}-novo`, this.mensagem());
+      this.entradas.marcar(`${this.idBase()}-novo`, this.mensagem());
       return;
     }
     const documento = this.documento();
@@ -64,7 +66,7 @@ export class ItensDeConferenciaComponent {
     this.alterada.emit((banca) => incluirItemDeConferencia(documento, banca, texto, reservas));
     this.novoTexto.set('');
     this.mensagem.set('');
-    this.edicao?.entradasInvalidas.limpar(`${this.idBase()}-novo`);
+    this.entradas.limpar(`${this.idBase()}-novo`);
   }
 
   protected texto(chave: string, texto: string): void {
@@ -94,7 +96,7 @@ export class ItensDeConferenciaComponent {
     this.novoTexto.set(texto);
     if (texto.trim()) {
       this.mensagem.set('');
-      this.edicao?.entradasInvalidas.limpar(`${this.idBase()}-novo`);
+      this.entradas.limpar(`${this.idBase()}-novo`);
     }
   }
 

@@ -1,3 +1,6 @@
+import { By } from '@angular/platform-browser';
+import { FormControl } from '@angular/forms';
+import { SessaoEDeclaracaoComponent } from './bancas/sessao-e-declaracao.component';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -203,5 +206,60 @@ describe('entradas inválidas na página', () => {
     elemento().querySelector<HTMLButtonElement>('button[aria-label^="Retirar a "]')?.click();
     tela.detectChanges();
     expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+  });
+});
+
+function adotarBase(retirarBanca = false): void {
+  const edicao = publicacao().edicao;
+  const base = edicao.base();
+  if (!base) throw new Error('Base ausente');
+  const documento = retirarBanca
+    ? { ...base.documento, cronograma: { fases: [{ ...fase, bancasRequeridas: [] }] } }
+    : structuredClone(base.documento);
+  edicao.trocarBase({ ...base, versao: base.versao + 1, documento });
+  tela.detectChanges();
+}
+
+describe('entradas inválidas ao adotar a versão atual', () => {
+  it('limpa a composição de banca retirada e permite analisar', () => {
+    preencherParaAnalise();
+    digitar(campo('composicao-banca-limite'), '0');
+    const analisar = vi.spyOn(publicacao().analise, 'conferir');
+    tentar();
+    expect(analisar).not.toHaveBeenCalled();
+    adotarBase(true);
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+    tentar();
+    expect(analisar).toHaveBeenCalledOnce();
+  });
+  it('limpa o prazo de recurso recriado', () => {
+    digitar(campo('recurso-prazo-interposicao-valor'), 'abc');
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(true);
+    adotarBase();
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+  });
+  it('limpa a data inválida da sessão recriada', () => {
+    const sessao = tela.debugElement.query(By.directive(SessaoEDeclaracaoComponent));
+    const componente = sessao.componentInstance as { data: FormControl };
+    componente.data.setValue({ texto: '2027-01', incompleta: true });
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(true);
+    adotarBase();
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+  });
+  it('limpa o item de conferência recriado', () => {
+    botao('Incluir item').click();
+    tela.detectChanges();
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(true);
+    adotarBase();
+    expect(publicacao().edicao.entradasInvalidas.temAlguma()).toBe(false);
+  });
+  it('preserva a entrada inválida do identificador que continua na tela', () => {
+    const identificador = elemento().querySelector<HTMLInputElement>('#retificacao-identificador');
+    if (!identificador) throw new Error('Identificador ausente');
+    digitar(identificador, 'Nome com espaço');
+    digitar(campo('composicao-banca-limite'), '0');
+    expect(publicacao().edicao.entradasInvalidas.primeira()?.id).toBe(identificador.id);
+    adotarBase();
+    expect(publicacao().edicao.entradasInvalidas.primeira()?.id).toBe(identificador.id);
   });
 });

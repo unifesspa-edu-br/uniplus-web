@@ -1,3 +1,4 @@
+import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
 import { nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
 import { nomeDoFormulario } from '../nome-do-formulario';
 import { EntradasInvalidasDaRetificacao } from '../entradas-invalidas-da-retificacao';
@@ -95,6 +96,7 @@ export class ParteDeBancasDaRetificacaoComponent {
   readonly catalogo = input.required<readonly MotivoDeDecisaoDto[]>();
   readonly catalogoCarregado = input.required<boolean>();
   private readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly entradas = entradasInvalidasDoComponente(this.edicao?.entradasInvalidas);
   private readonly rotulos = inject(RotulosDoCatalogo);
   protected readonly manterValorInvalido = !!inject(EntradasInvalidasDaRetificacao, {
     optional: true,
@@ -205,21 +207,11 @@ export class ParteDeBancasDaRetificacaoComponent {
   }
 
   private atualizarBancas(retirada?: BancaDeclarada, incluida?: BancaDeclarada): void {
-    if (retirada) this.limparBanca(retirada.identificadorLocal);
     if (retirada)
       this.edicao.aplicar((documento) =>
         removerBanca(documento, this.lugar(), retirada.identificadorLocal),
       );
     if (incluida) this.incluir(incluida);
-  }
-
-  private limparBanca(chave: string): void {
-    const base = `${this.id()}-composicao-${chave}`;
-    for (const campo of ['limite', 'minimo', 'maximo'])
-      this.edicao.entradasInvalidas.limpar(`${base}-${campo}`);
-    this.edicao.entradasInvalidas.limpar(`${this.id()}-regra-${chave}-integrantes`);
-    this.edicao.entradasInvalidas.limpar(`${this.id()}-sessao-${chave}-liberacao`);
-    this.edicao.entradasInvalidas.limpar(`${this.id()}-itens-${chave}-novo`);
   }
 
   private incluir(banca: BancaDeclarada): void {
@@ -282,7 +274,7 @@ export class ParteDeBancasDaRetificacaoComponent {
     if (this.somenteConsulta()) return;
     if (this.registrarPrazoInvalido(posicao, alteracao)) return;
     if (alteracao.campo === 'admiteInstanciaSuperior' && !alteracao.valor)
-      this.edicao.entradasInvalidas.limpar(this.idDoPrazo(posicao, 'prazoSegundaInstanciaValor'));
+      this.entradas.limpar(this.idDoPrazo(posicao, 'prazoSegundaInstanciaValor'));
     this.editarRecurso(posicao, (recurso) => alterarRecurso(recurso, alteracao));
   }
 
@@ -291,18 +283,15 @@ export class ParteDeBancasDaRetificacaoComponent {
       return false;
     const id = this.idDoPrazo(posicao, alteracao.campo);
     if (!entradaNumericaInvalida(alteracao)) {
-      this.edicao.entradasInvalidas.limpar(id);
+      this.entradas.limpar(id);
       return false;
     }
-    this.edicao.entradasInvalidas.marcar(
-      id,
-      'Informe um número com até quatro casas decimais para o prazo.',
-    );
+    this.entradas.marcar(id, 'Informe um número com até quatro casas decimais para o prazo.');
     return true;
   }
 
   protected retirarPrazo(posicao: number): void {
-    this.edicao.entradasInvalidas.limpar(this.idDoPrazo(posicao, 'prazoSegundaInstanciaValor'));
+    this.entradas.limpar(this.idDoPrazo(posicao, 'prazoSegundaInstanciaValor'));
     this.editarRecurso(posicao, retirarPrazo);
   }
 

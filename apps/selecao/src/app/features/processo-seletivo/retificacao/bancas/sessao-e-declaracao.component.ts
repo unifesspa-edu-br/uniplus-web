@@ -1,3 +1,4 @@
+import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
 import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import {
   ChangeDetectionStrategy,
@@ -39,6 +40,7 @@ export class SessaoEDeclaracaoComponent {
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   readonly alterada = output<Edicao>();
   private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
+  private readonly entradas = entradasInvalidasDoComponente(this.edicao?.entradasInvalidas);
   protected readonly erroData = signal('');
   protected readonly data = new FormControl<DataDigitada>(
     { texto: '', incompleta: false },
@@ -63,8 +65,8 @@ export class SessaoEDeclaracaoComponent {
     const mensagem = invalida ? 'Complete a data e a hora.' : '';
     const id = `${this.identificadorBase()}-liberacao`;
     this.erroData.set(mensagem);
-    if (mensagem) this.edicao?.entradasInvalidas.marcar(id, mensagem);
-    else this.edicao?.entradasInvalidas.limpar(id);
+    if (mensagem) this.entradas.marcar(id, mensagem);
+    else this.entradas.limpar(id);
     if (!invalida) this.editar((banca) => definirDataDeLiberacao(banca, valor.texto));
   }
 
