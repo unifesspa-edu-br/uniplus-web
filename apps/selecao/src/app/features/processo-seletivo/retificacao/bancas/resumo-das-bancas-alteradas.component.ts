@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
-import { faseEmConsulta } from '../consulta-da-fase';
 import { dataLegivelDaRetificacao } from '../data-legivel-da-retificacao';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import {
@@ -78,16 +76,13 @@ const NOMES: Record<string, string> = {
 })
 export class ResumoDasBancasAlteradasComponent {
   private readonly edicao = inject(RetificacaoEmEdicao);
-  private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   private readonly catalogo = inject(CatalogoDeBancas, { optional: true });
   readonly selecionado = output<DiferencaDasBancas>();
   protected readonly itens = computed(() => {
     const base = this.edicao.base();
     const documento = this.edicao.documento();
     if (!base || !documento) return [];
-    return diferencasDasBancas(base.documento, documento).filter(
-      (item) => !faseEmConsulta(this.andamento, item.parte.faseChave),
-    );
+    return diferencasDasBancas(base.documento, documento);
   });
   protected readonly descricao = descricao;
   protected nomeDaBanca(item: DiferencaDasBancas): string {

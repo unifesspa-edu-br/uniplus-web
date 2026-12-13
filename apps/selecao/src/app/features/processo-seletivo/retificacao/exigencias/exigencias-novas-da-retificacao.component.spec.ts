@@ -99,7 +99,27 @@ function conferirDocumentos(edicao: RetificacaoEmEdicao): void {
   expect(exigencias?.[1].chave).not.toBe('publicada');
 }
 
+function incluirFaseNaEdicao(edicao: RetificacaoEmEdicao): void {
+  const base = edicao.base();
+  if (!base) throw new Error('Base ausente');
+  edicao.abrir({ ...base, documento: { ...base.documento, cronograma: { fases: [] } } });
+  edicao.aplicar(() => base.documento);
+}
+
 describe('Editor de exigências novas da retificação', () => {
+  it('permite incluir exigência em fase nova sem andamento', () => {
+    const { tela, edicao } = montar('OUTRO', 'ausente');
+    vi.spyOn(TestBed.inject(LeituraDaVersaoVigente), 'andamentoConhecido').mockReturnValue(false);
+    incluirFaseNaEdicao(edicao);
+    tela.debugElement.injector.get(FaseEmEdicao).faseAberta.set('tipo-fase-homologacao');
+    tela.detectChanges();
+    const editor = tela.debugElement.query(By.directive(DocumentosDaFaseComponent))
+      .componentInstance as DocumentosDaFaseComponent;
+    editor.escolherDocumento(TIPOS_DOCUMENTO[0].id);
+    editor.acrescentarDocumento();
+    tela.detectChanges();
+    expect(edicao.documento()?.documentosExigidos?.exigencias).toHaveLength(2);
+  });
   it('impede inclusão na fase concluída na tela e no handler', () => {
     const { tela, edicao } = montar('OUTRO', 'CONCLUIDA');
     tela.debugElement.injector.get(FaseEmEdicao).faseAberta.set('tipo-fase-homologacao');

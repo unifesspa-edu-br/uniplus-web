@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
@@ -39,6 +39,19 @@ function montar(concluida: boolean) {
 }
 
 describe('Origem da conferência', () => {
+  it('permite editar a conferência de fase nova sem andamento', () => {
+    const { tela, edicao } = montar(false);
+    vi.spyOn(TestBed.inject(LeituraDaVersaoVigente), 'andamentoConhecido').mockReturnValue(false);
+    const base = edicao.base();
+    if (!base) throw new Error('Base ausente');
+    edicao.abrir({ ...base, documento: { ...documento, cronograma: { fases: [] }, etapas: [] } });
+    edicao.aplicar(() => documento);
+    tela.detectChanges();
+    const radio = (tela.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '#origem-conferencia-1-etapa',
+    );
+    expect(radio?.matches(':disabled')).toBe(false);
+  });
   it('oculta datas próprias e mantém os demais dados ao trocar a origem', () => {
     const { tela, edicao } = montar(false);
     const elemento = tela.nativeElement as HTMLElement;

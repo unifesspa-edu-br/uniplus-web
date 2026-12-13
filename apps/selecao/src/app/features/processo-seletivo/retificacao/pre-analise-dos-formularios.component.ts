@@ -29,7 +29,7 @@ export class PreAnaliseDosFormulariosComponent {
   });
 
   protected consulta(fase: string | undefined): boolean {
-    return faseEmConsulta(this.andamento, fase ?? '');
+    return faseEmConsulta(this.andamento, fase ?? '', this.edicao.base()?.documento);
   }
 
   protected recusasDoFormulario(posicao: number): readonly RecusaDoProblema[] {

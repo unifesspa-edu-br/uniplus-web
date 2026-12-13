@@ -73,7 +73,7 @@ export class DatasDaRetificacaoComponent {
 
   protected consulta(parte: DatasDaParte): boolean {
     const etapa = this.edicao.documento()?.etapas?.[parte.posicao];
-    return faseEmConsulta(this.andamento, etapa?.faseChave ?? '');
+    return faseEmConsulta(this.andamento, etapa?.faseChave ?? '', this.edicao.base()?.documento);
   }
 
   protected retirarDatas(parte: DatasDaParte): void {

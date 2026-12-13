@@ -6,6 +6,9 @@ import { PreAnaliseDosFormulariosComponent } from './pre-analise-dos-formularios
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
 const documento = {
+  cronograma: {
+    fases: [{ chave: 'fase', tipoFaseCodigo: 'INSCRICAO', noMesmoMomentoDaAnterior: false }],
+  },
   formularios: [{ codigo: 'formulario', titulo: 'Documentos', faseChave: 'fase' }],
   etapas: [{ chave: 'conferencia', nome: 'Conferência', carater: 'CONFERENCIA' }],
 } as unknown as DocumentoDaConfiguracao;
