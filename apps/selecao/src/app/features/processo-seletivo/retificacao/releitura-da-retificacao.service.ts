@@ -56,8 +56,24 @@ export class ReleituraDaRetificacao {
       return;
     }
     this.falhaDaInclusao.set(null);
-    this.inclusoesEmConflito.update((itens) => itens.filter((item) => item !== inclusao));
+    this.inclusoesEmConflito.update((itens) =>
+      itens.filter((item) => item !== inclusao && !this.vinculoRecuperado(item, inclusao)),
+    );
     if (!this.inclusoesEmConflito().length) this.publicacao.edicao.confirmarVersaoAtual();
+  }
+
+  private vinculoRecuperado(item: InclusaoEmConflito, inclusao: InclusaoEmConflito): boolean {
+    if (item.parte !== 'formulario' || inclusao.parte !== 'etapa') return false;
+    const formulario = this.publicacao.edicao
+      .documento()
+      ?.formularios?.find((atual) => atual.codigo === item.chave);
+    const pendente = this.publicacao.edicao
+      .inclusoesPendentes()
+      ?.formularios?.find((anterior) => anterior.codigo === item.chave);
+    return (
+      formulario?.etapaProdutoraChave === inclusao.chave &&
+      pendente?.etapaProdutoraChave === inclusao.chave
+    );
   }
 
   motivoDaInclusao(inclusao: InclusaoEmConflito): string {

@@ -67,3 +67,36 @@ async function prepararEdicao(proximaResposta: ReturnType<typeof resposta>) {
   arquivos.formulario.controls.herdados.at(0).controls.nome.setValue('Editado');
   return arquivos;
 }
+
+it.each(['nome', 'retirada'])('preserva %s após falha e nova leitura', async (edicao) => {
+  const arquivos = await prepararTentativa();
+  if (edicao === 'nome')
+    arquivos.formulario.controls.herdados.at(0).controls.nome.setValue('Editado');
+  else arquivos.retirarHerdado(arquivos.herdados()[0].chave);
+  await arquivos.relerAnexosDaVersaoVigente('processo');
+  await arquivos.relerAnexosDaVersaoVigente('processo');
+  arquivos.formulario.controls.escolha.setValue('alterar');
+  expect(arquivos.anexos()).toEqual(anexosEsperados(edicao));
+});
+
+async function prepararTentativa() {
+  const listar = vi
+    .fn()
+    .mockReturnValueOnce(resposta([anexo('primeiro', 'Primeiro')]))
+    .mockReturnValueOnce(throwError(() => new Error('falha')))
+    .mockReturnValue(resposta([anexo('primeiro', 'Publicado'), anexo('segundo', 'Segundo')]));
+  preparar(listar);
+  const arquivos = TestBed.inject(ArquivosDaRetificacao);
+  await arquivos.lerAnexosDaVersaoVigente('processo');
+  arquivos.formulario.controls.escolha.setValue('alterar');
+  return arquivos;
+}
+
+function anexosEsperados(edicao: string) {
+  return edicao === 'nome'
+    ? [
+        { documentoId: 'primeiro', nome: 'Editado' },
+        { documentoId: 'segundo', nome: 'Segundo' },
+      ]
+    : [{ documentoId: 'segundo', nome: 'Segundo' }];
+}

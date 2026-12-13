@@ -10,6 +10,11 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { FASE_SEM_NOME } from './nome-da-fase';
 import { etapasCandidatasAPreAnalise } from './etapas-candidatas-a-pre-analise';
 import { nomeDoFormulario } from './nome-do-formulario';
+import {
+  perguntasDoFormulario,
+  retirarPergunta,
+  recusasDaPergunta,
+} from './perguntas-do-formulario';
 
 @Component({
   selector: 'sel-pre-analise-dos-formularios',
@@ -19,6 +24,7 @@ import { nomeDoFormulario } from './nome-do-formulario';
 })
 export class PreAnaliseDosFormulariosComponent {
   protected readonly nomeDoFormulario = nomeDoFormulario;
+  protected readonly perguntasDoFormulario = perguntasDoFormulario;
   readonly recusas = input<readonly RecusaDoProblema[]>([]);
   readonly documentoEnviado = input<DocumentoDaConfiguracao | null>(null);
   private readonly edicao = inject(RetificacaoEmEdicao);
@@ -54,6 +60,28 @@ export class PreAnaliseDosFormulariosComponent {
     const prefixo = `/formularios/${posicaoEnviada}/etapaProdutoraChave`;
     return this.recusas().filter(
       (recusa) => recusa.campo === prefixo || recusa.campo.startsWith(prefixo + '/'),
+    );
+  }
+
+  protected retirarPergunta(posicao: number, caminho: string): void {
+    if (this.consulta(this.formularios()[posicao]?.faseChave)) return;
+    this.edicao.aplicar((documento) =>
+      comLista(
+        documento,
+        'formularios',
+        (documento.formularios ?? []).map((formulario, indice) =>
+          indice === posicao ? retirarPergunta(formulario, caminho) : formulario,
+        ),
+      ),
+    );
+  }
+
+  protected recusasDaPergunta(posicao: number, caminho: string): readonly RecusaDoProblema[] {
+    return recusasDaPergunta(
+      this.formularios()[posicao],
+      caminho,
+      this.documentoEnviado(),
+      this.recusas(),
     );
   }
 

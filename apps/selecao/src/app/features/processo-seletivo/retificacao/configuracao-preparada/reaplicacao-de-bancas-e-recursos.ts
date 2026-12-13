@@ -9,6 +9,7 @@ import type { InclusaoEmConflito } from './conflitos-com-edicao';
 import { conflitoDaBanca } from './conflito-da-banca';
 import { escolherBancaComItens } from './reaplicacao-dos-itens-de-conferencia';
 import { identidadeDaParte } from '../identidade-da-parte';
+import { bancasDoDocumento } from '../bancas/bancas-do-documento';
 type Documento = DocumentoDaConfiguracao;
 type Banca = DocumentoDaConfiguracaoBanca;
 type Fase = NonNullable<NonNullable<Documento['cronograma']>['fases']>[number];
@@ -380,8 +381,7 @@ function prepararReaplicacao(
 }
 
 function chavesDasBancas(documento: Documento): Set<string> {
-  const lugares = [...fases(documento), ...etapas(documento)];
-  return new Set(lugares.flatMap((lugar) => lugar.bancas.map((banca) => banca.chave)));
+  return new Set(bancasDoDocumento(documento).map((banca) => banca.chave));
 }
 
 function prepararLugares(

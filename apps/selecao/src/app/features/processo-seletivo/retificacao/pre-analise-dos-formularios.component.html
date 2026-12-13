@@ -19,6 +19,29 @@
               Retirar formulário
             </button>
           }
+          <ul>
+            @for (pergunta of perguntasDoFormulario(formulario); track pergunta.caminho) {
+              <li>
+                <span>{{ pergunta.nome }}</span>
+                @if (!consulta(formulario.faseChave)) {
+                  <button
+                    type="button"
+                    class="btn btn--tertiary"
+                    [attr.aria-label]="
+                      'Retirar pergunta ' +
+                      pergunta.nome +
+                      ' do formulário ' +
+                      nomeDoFormulario(formulario.titulo)
+                    "
+                    (click)="retirarPergunta(posicao, pergunta.caminho)"
+                  >
+                    Retirar pergunta
+                  </button>
+                }
+                <ui-recusa-do-campo [recusas]="recusasDaPergunta(posicao, pergunta.caminho)" />
+              </li>
+            }
+          </ul>
           <label [for]="'formulario-pre-analise-' + posicao"
             >{{ nomeDoFormulario(formulario.titulo) }} — Etapa que produz os dados</label
           >

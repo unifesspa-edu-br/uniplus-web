@@ -74,7 +74,7 @@ export class LeituraDaVersaoVigente {
   readonly andamentoDasFases = this.andamento.asReadonly();
 
   faseConcluida(chave: string): boolean {
-    return this.andamento().get(chave) === 'CONCLUIDA';
+    return codigoDaFaseConcluida(this.andamento().get(chave));
   }
 
   andamentoConhecido(chave: string): boolean {
@@ -164,12 +164,16 @@ export class LeituraDaVersaoVigente {
   }
 }
 
+function codigoDaFaseConcluida(codigo: string | undefined): boolean {
+  return codigo === 'CONCLUIDA';
+}
+
 function andamentoParaConsulta(andamento: AndamentoFasesDto) {
   const fases = andamento.fases;
   return {
     andamentoConhecido: (chave: string) => fases.some((fase) => fase.chave === chave),
     faseConcluida: (chave: string) =>
-      !fases.some((fase) => fase.chave === chave && fase.andamento.codigo !== 'CONCLUIDA'),
+      !fases.some((fase) => fase.chave === chave && !codigoDaFaseConcluida(fase.andamento.codigo)),
   };
 }
 

@@ -42,17 +42,25 @@ it('distingue o mesmo documento em duas fases e na mesma fase', async () => {
     },
   ];
   const exigencias = [
-    { chave: 'documento_a', faseChave: 'inscricao', tipoDocumentoCodigo: 'DOC', obrigatorio: true },
+    {
+      chave: 'documento_a',
+      faseChave: 'inscricao',
+      tipoDocumentoCodigo: 'DOC',
+      tipoDocumentoNome: 'DOC',
+      obrigatorio: true,
+    },
     {
       chave: 'documento_b',
       faseChave: 'habilitacao',
       tipoDocumentoCodigo: 'DOC',
+      tipoDocumentoNome: 'DOC',
       obrigatorio: true,
     },
     {
       chave: 'documento_c',
       faseChave: 'habilitacao',
       tipoDocumentoCodigo: 'DOC',
+      tipoDocumentoNome: 'DOC',
       obrigatorio: true,
     },
   ];

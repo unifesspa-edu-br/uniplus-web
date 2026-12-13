@@ -6,6 +6,7 @@ import type {
   DocumentoDaConfiguracaoPublicacaoPrevista,
   RegraDeDivisaoDeVotos,
 } from '@uniplus/shared-data/selecao';
+import { identidadeDaParte } from '../identidade-da-parte';
 import { diferencasDaConferencia } from './diferencas-da-conferencia';
 import { parametros } from './recurso-da-retificacao';
 import { camposDaSessaoEDeclaracao } from './diferencas-da-sessao-e-declaracao';
@@ -95,9 +96,8 @@ function partesDasFases(documento: DocumentoDaConfiguracao): Parte[] {
   return (documento.cronograma?.fases ?? []).map(
     (fase): Parte => ({
       tipo: 'fase',
-      chave: fase.chave,
+      ...identidadeDaParte('fase', fase, 'diferencas'),
       faseChave: fase.chave,
-      nome: fase.tipoFaseNome ?? 'Fase sem nome',
       bancas: fase.bancasRequeridas ?? [],
       recursos: fase.regraRecurso ? [fase.regraRecurso] : [],
       publicacoes: fase.publicacoesPrevistas ?? [],
@@ -109,9 +109,8 @@ function partesDasEtapas(documento: DocumentoDaConfiguracao): Parte[] {
   return (documento.etapas ?? []).map(
     (etapa): Parte => ({
       tipo: 'etapa',
-      chave: etapa.chave,
+      ...identidadeDaParte('etapa', etapa, 'diferencas'),
       faseChave: etapa.faseChave ?? '',
-      nome: etapa.nome ?? etapa.tipoEtapaNome ?? 'Etapa sem nome',
       bancas: etapa.bancas ?? [],
       recursos: etapa.recursos ?? [],
       publicacoes: etapa.publicacoesPrevistas ?? [],

@@ -21,6 +21,7 @@ const primeiro = {
   chave: 'primeiro',
   faseChave: 'fase',
   tipoDocumentoCodigo: 'DOC',
+  tipoDocumentoNome: 'DOC',
   obrigatorio: true,
 };
 const segundo = { ...primeiro, chave: 'segundo' };

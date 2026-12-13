@@ -30,6 +30,7 @@ export class ArquivosDaRetificacao {
   private readonly processoId = this.leituraDosAnexos.processoId;
   private ultimasRecusas: readonly RecusaDoProblema[] | null = null;
   private preservandoHerdados = false;
+  private edicaoPendente = false;
   private readonly recebidas = signal<readonly RecusaDoProblema[]>([]);
   private readonly enviados = signal<readonly { documentoAPublicarId: string; nome: string }[]>([]);
   private readonly separadas = computed(() =>
@@ -54,8 +55,10 @@ export class ArquivosDaRetificacao {
 
   constructor() {
     this.formulario.controls.escolha.valueChanges.subscribe((escolha) => {
-      if (escolha === 'manter' && !this.preservandoHerdados)
+      if (escolha === 'manter' && !this.preservandoHerdados) {
+        this.edicaoPendente = false;
         this.restaurarHerdados(this.anexosLidos());
+      }
     });
   }
 
@@ -139,15 +142,18 @@ export class ArquivosDaRetificacao {
       this.trocarProcesso();
     const lidosAntes = this.anexosLidos();
     const lida = await this.leituraDosAnexos.relerAnexosDaVersaoVigente(processoSeletivoId);
-    if (!lida) {
-      if (this.leitura() === 'falha') this.voltarAManterPreservandoEdicao();
-      return false;
-    }
+    if (!lida) return this.tratarFalhaDaLeitura();
     if (anexosIguais(lidosAntes, this.anexosLidos()) && this.alterando()) return false;
-    const editados = this.herdadosForamEditados(lidosAntes);
+    const editados = this.edicaoPendente || this.herdadosForamEditados(lidosAntes);
     if (editados) this.reconciliarHerdados(lidosAntes);
     else this.restaurarHerdados(this.anexosLidos());
+    this.edicaoPendente = editados && !this.alterando();
     return editados;
+  }
+
+  private tratarFalhaDaLeitura(): false {
+    if (this.leitura() === 'falha') this.voltarAManterPreservandoEdicao();
+    return false;
   }
 
   private reconciliarHerdados(anteriores: readonly AnexoEmConsulta[]): void {
@@ -155,6 +161,7 @@ export class ArquivosDaRetificacao {
   }
 
   private voltarAManterPreservandoEdicao(): void {
+    this.edicaoPendente ||= this.herdadosForamEditados(this.anexosLidos());
     this.preservandoHerdados = true;
     this.formulario.controls.escolha.setValue('manter');
     this.preservandoHerdados = false;

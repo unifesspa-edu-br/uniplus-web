@@ -388,13 +388,13 @@ describe('foco após recusa da publicação', () => {
     concluirConsultasDasBancas();
     tela().remove();
   });
-  it('mantém o foco no resumo quando não há recusa de banca', async () => {
+  it('foca o motivo quando é a primeira recusa', async () => {
     document.body.appendChild(tela());
     preencher();
     await confirmar();
     responderComRecusas([{ field: 'motivo', code: 'erro', message: 'Motivo recusado' }]);
     await atualizar();
-    expect(document.activeElement).toBe(tela().querySelector('#resumo-da-falha'));
+    expect(document.activeElement).toBe(tela().querySelector('#retificacao-motivo'));
     tela().remove();
   });
 });

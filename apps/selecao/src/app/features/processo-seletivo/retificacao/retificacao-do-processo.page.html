@@ -42,11 +42,13 @@
 <ui-alert variant="warning">{{ textoSemPermissao }}</ui-alert>
 } @else if (permissao.estado(); as estadoDaPermissao) { @if (estadoDaPermissao.estado ===
 'impedido') {
-<ui-alert variant="warning"><sel-falha-da-api [problema]="estadoDaPermissao.problema" /></ui-alert>
+<ui-alert variant="warning"
+  ><sel-falha-da-api [problema]="estadoDaPermissao.problema" [nomeDoCampo]="nomeDoCampo"
+/></ui-alert>
 } @else if (estadoDaPermissao.estado === 'naoConfirmado') {
 <ui-alert variant="warning">
   {{ textoNaoConfirmado }}
-  <sel-falha-da-api [problema]="estadoDaPermissao.problema" />
+  <sel-falha-da-api [problema]="estadoDaPermissao.problema" [nomeDoCampo]="nomeDoCampo" />
 </ui-alert>
 <button type="button" class="btn btn--secondary" (click)="permissao.tentarDeNovo()">
   Tentar de novo
@@ -102,6 +104,7 @@
     [mostrarFaltas]="mostrarFaltas()"
   />
   <sel-arquivos-da-retificacao
+    [nomeDoCampo]="nomeDoCampo"
     [processoSeletivoId]="processoId"
     [recusas]="publicacao.recusas()"
     [mostrarFaltas]="mostrarFaltas()"
@@ -110,7 +113,11 @@
 <sel-resumo-das-datas-alteradas />
 <sel-resumo-das-exigencias-alteradas />
 <sel-resumo-das-bancas-alteradas (selecionado)="bancas.focarDiferenca($event)" />
-<sel-aviso-da-releitura [enderecoDaConsulta]="enderecoDaConsulta()" (descartar)="descartar()" />
+<sel-aviso-da-releitura
+  [enderecoDaConsulta]="enderecoDaConsulta()"
+  [nomeDoCampo]="nomeDoCampo"
+  (descartar)="descartar()"
+/>
 @if (mostrarFaltas() && edicao.entradasInvalidas.temAlguma()) {
 <section id="resumo-das-entradas-invalidas" role="alert">
   Corrija os campos destacados antes de enviar.

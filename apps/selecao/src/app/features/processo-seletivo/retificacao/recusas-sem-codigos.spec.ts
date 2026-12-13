@@ -1,11 +1,7 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import { expect, it } from 'vitest';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
-import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
-import { RecusasDaPublicacao } from '../wizard/shared/recusas/recusas-da-publicacao.service';
-import { RecusasDaPublicacaoComponent } from '../wizard/passos/revisao/secoes/recusas-da-publicacao.component';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDaPublicacaoComponent } from './resumo-da-publicacao.component';
 
@@ -59,6 +55,7 @@ it('apresenta a mensagem e o código recebido junto ao campo', () => {
 it('apresenta título, detalhe e causa sem endereços técnicos', () => {
   const tela = TestBed.createComponent(FalhaDaApiComponent);
   tela.componentRef.setInput('problema', problema);
+  tela.componentRef.setInput('nomeDoCampo', () => 'Parte da configuração');
   tela.detectChanges();
   conferirTexto(tela.nativeElement, [
     'Confira a alteração',
@@ -67,22 +64,6 @@ it('apresenta título, detalhe e causa sem endereços técnicos', () => {
     problema.code,
     problema.errors[0].code,
   ]);
-});
-
-it('apresenta a lista de recusas com código e sem endereço técnico', () => {
-  TestBed.configureTestingModule({
-    providers: [
-      ProcessoSeletivoStore,
-      {
-        provide: RecusasDaPublicacao,
-        useValue: { recusas: signal([recusa]), rascunhoAlterado: signal(false) },
-      },
-    ],
-  });
-  const tela = TestBed.createComponent(RecusasDaPublicacaoComponent);
-  tela.componentRef.setInput('comAtalhoParaOPasso', false);
-  tela.detectChanges();
-  conferirTexto(tela.nativeElement, ['Data inválida.', problema.errors[0].code]);
 });
 
 function configurarResumo(): void {

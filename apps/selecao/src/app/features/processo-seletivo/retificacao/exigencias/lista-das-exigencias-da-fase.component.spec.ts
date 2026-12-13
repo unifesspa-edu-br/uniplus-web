@@ -9,8 +9,19 @@ import { andamentoFicticio, baseDaRetificacao } from '../retificacao.testing';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { ListaDasExigenciasDaFaseComponent } from './lista-das-exigencias-da-fase.component';
 
-const fase = { chave: 'fase', tipoFaseCodigo: 'INSCRICAO', noMesmoMomentoDaAnterior: false };
-const exigencia = { chave: 'a', tipoDocumentoCodigo: 'DOC', faseChave: 'fase', obrigatorio: true };
+const fase = {
+  chave: 'fase',
+  tipoFaseCodigo: 'INSCRICAO',
+  tipoFaseNome: 'INSCRICAO',
+  noMesmoMomentoDaAnterior: false,
+};
+const exigencia = {
+  chave: 'a',
+  tipoDocumentoCodigo: 'DOC',
+  tipoDocumentoNome: 'DOC',
+  faseChave: 'fase',
+  obrigatorio: true,
+};
 const grupo = {
   restauracao: {
     exigencias: [

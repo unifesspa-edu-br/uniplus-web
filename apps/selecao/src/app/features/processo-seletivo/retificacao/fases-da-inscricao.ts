@@ -17,10 +17,8 @@ export function nenhumaFaseColetaInscricao(
   const indicadores = (documento.cronograma?.fases ?? []).map((fase) =>
     indicadorDaFase(fase.tipoFaseCodigo, processo, catalogo),
   );
-  return {
-    mostrar: !indicadores.includes(true) && !indicadores.includes(undefined),
-    obrigatorio: !indicadores.includes(true) && !indicadores.includes(undefined),
-  };
+  const aplicavel = !indicadores.includes(true) && !indicadores.includes(undefined);
+  return { mostrar: aplicavel, obrigatorio: aplicavel };
 }
 
 function indicadorDaFase(
