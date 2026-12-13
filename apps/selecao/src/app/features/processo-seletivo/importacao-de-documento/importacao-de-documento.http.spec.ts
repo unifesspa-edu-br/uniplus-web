@@ -296,6 +296,19 @@ describe('importação de documento', () => {
     responderComRascunhoCriado(pedido);
   });
 
+  it('envia documento válido depois de arquivo incompleto e recusa da API', async () => {
+    const { fixture, http } = montar();
+    escolher(fixture, '{');
+    await esperarTexto(fixture, 'JSON válido');
+    escolher(fixture, '{"propriedadeDesconhecida":true}');
+    responderComProblema(await esperarPedido(http), 422, 'uniplus.selecao.forma_invalida');
+    await esperarTexto(fixture, 'O documento não foi importado.');
+    escolher(fixture, texto);
+    const pedido = await esperarPedido(http);
+    expect(pedido.request.body).toBe(texto);
+    responderComRascunhoCriado(pedido);
+  });
+
   it('troca a chave após recusa 422', async () => {
     const { fixture, http } = montar();
     escolher(fixture);

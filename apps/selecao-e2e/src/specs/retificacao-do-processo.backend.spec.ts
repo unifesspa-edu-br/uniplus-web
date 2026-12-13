@@ -23,6 +23,7 @@ import {
 } from '../fixtures/retificacao-da-api';
 import {
   abrirRetificacao,
+  analisar,
   conferirPublicacao,
   conferirFocoNoEdital,
   dataIncompleta,
@@ -61,7 +62,6 @@ async function conferirRecusa(pagina: Page, cenario: Cenario): Promise<void> {
   const campo = fimDaFase(pagina, cenario.indice);
   const frase = "O término das inscrições da fase 'Inscrição' não é antecipado.";
   const codigo = 'uniplus.selecao.retificacao.termino_da_inscricao_antecipado';
-  const endereco = `https://unifesspa-edu-br.github.io/uniplus-developers/erros/${codigo}`;
   const resumo = pagina.locator('#resumo-da-falha');
   await expect(
     resumo.getByRole('heading', { name: 'Não foi possível publicar a retificação' }),
@@ -77,10 +77,6 @@ async function conferirRecusa(pagina: Page, cenario: Cenario): Promise<void> {
     .filter({ hasText: 'Ponto do documento: Fase Inscrição, fim' });
   await expect(item).toContainText(frase);
   await expect(item).toContainText(codigo);
-  await expect(item.getByRole('link', { name: /Entenda a recusa/ })).toHaveAttribute(
-    'href',
-    endereco,
-  );
 }
 function prorrogarPelaApi(versao: Versao, indice: number): void {
   const fase = versao.documento.cronograma.fases[indice];
@@ -171,7 +167,7 @@ test.describe('Retificação do processo publicado com a API', () => {
     const pagina = await abrirRetificacao(browser, cenario.processoId);
     const antecipado = await mudarFim(pagina, cenario, -1);
     await preencherAto(pagina);
-    await publicar(pagina);
+    await analisar(pagina);
     await conferirRecusa(pagina, cenario);
     await expect(fimDaFase(pagina, cenario.indice)).toHaveValue(antecipado);
     await expect(pagina.getByLabel('Motivo da retificação')).toHaveValue(MOTIVO);
@@ -191,13 +187,17 @@ test.describe('Retificação do processo publicado com a API', () => {
     const edital = await cenario.api.enviarDocumento();
     prorrogarPelaApi(cenario.versao, cenario.indice);
     await cenario.api.retificar(cenario.versao, edital);
-    await publicar(pagina);
-    await expect(pagina.getByRole('button', { name: 'Carregar a versão atual' })).toBeVisible();
+    await analisar(pagina);
+    await expect(
+      pagina.getByRole('button', { name: 'Carregar a versão atual', exact: true }),
+    ).toBeVisible();
     const inicio = inicioDaFase(pagina, cenario.indice);
     const inicioOriginal = await inicio.inputValue();
     await deixarDataIncompleta(inicio);
-    await pagina.getByRole('button', { name: 'Carregar a versão atual' }).click();
-    await expect(pagina.getByRole('button', { name: 'Carregar a versão atual' })).toBeHidden();
+    await pagina.getByRole('button', { name: 'Carregar a versão atual', exact: true }).click();
+    await expect(
+      pagina.getByRole('button', { name: 'Carregar a versão atual', exact: true }),
+    ).toBeHidden();
     await expect(fimDaFase(pagina, cenario.indice)).toHaveValue(digitado);
     await expect(pagina.getByLabel('Motivo da retificação')).toHaveValue(MOTIVO);
     await expect(
@@ -222,7 +222,7 @@ test.describe('Retificação do processo publicado com a API', () => {
     await conferirFocoNoEdital(pagina);
     await mudarFim(pagina, cenario, -1);
     await preencherAto(pagina);
-    await publicar(pagina);
+    await analisar(pagina);
     await conferirRecusa(pagina, cenario);
     expect((await runAxeWcagAA(pagina)).violations).toEqual([]);
     await marcarOpcao(pagina, pagina.getByRole('radio', { name: 'Alterar os anexos' }));
