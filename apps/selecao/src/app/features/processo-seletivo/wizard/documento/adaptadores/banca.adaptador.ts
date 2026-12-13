@@ -26,12 +26,21 @@ function regraParaModelo(regra: Regra | undefined): RegraDeDeliberacaoDaBanca | 
 function camposDaRegra(regra: Regra): Omit<RegraDeDeliberacaoDaBanca, 'modo' | 'rotulos'> {
   return {
     integrantes: String(regra.integrantes ?? ''),
+    ...composicaoParaModelo(regra),
     suplentes: String(regra.suplentes ?? ''),
     quorum: String(regra.quorum ?? ''),
     criterio: regra.criterio ?? '',
     desempate: regra.desempate ?? '',
     encerramento: regra.encerramento ?? '',
     semUnanimidade: regra.semUnanimidade ?? '',
+  };
+}
+
+function composicaoParaModelo(regra: Regra) {
+  return {
+    faixaDeIntegrantes: regra.faixaDeIntegrantes,
+    temVicePresidente: regra.temVicePresidente,
+    minimoDeIntegrantesExigido: regra.minimoDeIntegrantesExigido,
   };
 }
 
@@ -63,8 +72,17 @@ export function bancaParaModelo(banca: Banca): BancaRequeridaDaFase {
     tipoBancaId: banca.tipoBancaCodigo,
     consequenciaDaAusencia: consequenciaParaModelo(banca),
     regraDeDeliberacao: regraParaModelo(banca.regraDeDeliberacao),
+    ...camposNovosParaModelo(banca),
     copiaDoTipo: null,
     categoriasDocumentoIds: banca.categoriasDocumentoCodigos ?? [],
+  };
+}
+
+function camposNovosParaModelo(banca: Banca) {
+  return {
+    modalidadesDaConvocacao: banca.modalidadesDaConvocacao,
+    limiteDeCadastrosPorAvaliador: banca.limiteDeCadastrosPorAvaliador,
+    formaDeAtribuicaoAosAvaliadores: banca.formaDeAtribuicaoAosAvaliadores,
   };
 }
 
@@ -81,7 +99,25 @@ function regraParaDocumento(atual: Regra, valor: RegraDeDeliberacaoDaBanca): Reg
     regra = comCampo(regra, 'modo', membroDoEnum(ModoDaDeliberacao, valor.modo));
   for (const campo of ['integrantes', 'suplentes', 'quorum'] as const)
     if (anterior?.[campo] !== valor[campo]) regra = comCampo(regra, campo, numero(valor[campo]));
+  regra = composicaoDaRegra(regra, valor, anterior);
+  if (valor.temVicePresidente !== anterior?.temVicePresidente)
+    regra = comCampo(regra, 'temVicePresidente', valor.temVicePresidente);
   return retirarRotulosAlterados(atual, escolhasDaRegra(regra, valor, anterior));
+}
+
+function composicaoDaRegra(
+  regra: Regra,
+  valor: RegraDeDeliberacaoDaBanca,
+  anterior: RegraDeDeliberacaoDaBanca | null,
+): Regra {
+  let resultado = regra;
+  if (valor.faixaDeIntegrantes !== anterior?.faixaDeIntegrantes) {
+    resultado = comCampo(resultado, 'faixaDeIntegrantes', valor.faixaDeIntegrantes);
+    if (valor.faixaDeIntegrantes) resultado = comCampo(resultado, 'integrantes', undefined);
+  }
+  if (valor.integrantes !== anterior?.integrantes && valor.integrantes !== '')
+    resultado = comCampo(resultado, 'faixaDeIntegrantes', undefined);
+  return resultado;
 }
 
 function retirarRotulosAlterados(anterior: Regra, atual: Regra): Regra {
@@ -174,5 +210,18 @@ export function bancaParaDocumento(atual: Banca, valor: BancaDeclarada): Banca {
       'consequenciaDaAusencia',
       valor.consequenciaDaAusencia?.codigo as Banca['consequenciaDaAusencia'],
     );
+  banca = comCamposNovos(banca, valor);
   return comCategorias(comRegra(banca, valor), valor);
+}
+
+function comCamposNovos(banca: Banca, valor: BancaDeclarada): Banca {
+  let resultado = banca;
+  for (const campo of [
+    'modalidadesDaConvocacao',
+    'limiteDeCadastrosPorAvaliador',
+    'formaDeAtribuicaoAosAvaliadores',
+  ] as const) {
+    if (valor[campo] !== banca[campo]) resultado = comCampo(resultado, campo, valor[campo]);
+  }
+  return resultado;
 }

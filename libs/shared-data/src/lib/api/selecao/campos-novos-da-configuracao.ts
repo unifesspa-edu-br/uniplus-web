@@ -1,0 +1,55 @@
+import type { components } from './schema';
+
+type Esquemas = components['schemas'];
+
+export const FormaDeAtribuicaoAosAvaliadores = {
+  AUTOMATICA: 'AUTOMATICA',
+  MANUAL: 'MANUAL',
+  ESCOLHA_DO_AVALIADOR: 'ESCOLHA_DO_AVALIADOR',
+} as const;
+export type FormaDeAtribuicaoAosAvaliadores =
+  (typeof FormaDeAtribuicaoAosAvaliadores)[keyof typeof FormaDeAtribuicaoAosAvaliadores];
+
+export type DocumentoDaConfiguracaoRegraDeDeliberacao = Omit<
+  Esquemas['DocumentoDaConfiguracaoBancasRegraDeDeliberacao'],
+  'integrantes'
+> & {
+  readonly integrantes?: number;
+  readonly faixaDeIntegrantes?: { readonly minimo: number; readonly maximo: number };
+  readonly temVicePresidente?: boolean;
+  readonly minimoDeIntegrantesExigido?: number;
+};
+export type DocumentoDaConfiguracaoBanca = Omit<
+  Esquemas['DocumentoDaConfiguracaoBancas'],
+  'regraDeDeliberacao'
+> & {
+  readonly regraDeDeliberacao?: DocumentoDaConfiguracaoRegraDeDeliberacao;
+  readonly modalidadesDaConvocacao?: readonly string[];
+  readonly limiteDeCadastrosPorAvaliador?: number;
+  readonly formaDeAtribuicaoAosAvaliadores?: FormaDeAtribuicaoAosAvaliadores;
+};
+export type DocumentoDaConfiguracaoCronogramaFase = Omit<
+  Esquemas['DocumentoDaConfiguracaoCronogramaFase'],
+  'bancasRequeridas'
+> & {
+  readonly bancasRequeridas?: readonly DocumentoDaConfiguracaoBanca[];
+};
+export type DocumentoDaConfiguracaoEtapa = Omit<
+  Esquemas['DocumentoDaConfiguracaoEtapas'],
+  'bancas'
+> & {
+  readonly bancas?: readonly DocumentoDaConfiguracaoBanca[];
+};
+type Cronograma = Omit<Esquemas['DocumentoDaConfiguracaoCronograma'], 'fases'> & {
+  readonly fases?: readonly DocumentoDaConfiguracaoCronogramaFase[];
+};
+export type DocumentoDaConfiguracao = Omit<
+  Esquemas['DocumentoDaConfiguracao'],
+  'opcoesDeCurso' | 'cronograma' | 'etapas'
+> & {
+  readonly opcoesDeCurso?: Esquemas['DocumentoDaConfiguracao']['opcoesDeCurso'] & {
+    readonly indicaCursoDaListaDeEspera?: boolean;
+  };
+  readonly cronograma?: Cronograma;
+  readonly etapas?: readonly DocumentoDaConfiguracaoEtapa[];
+};

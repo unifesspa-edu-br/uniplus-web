@@ -30,12 +30,14 @@ import type { components } from './schema';
 
 type Esquemas = components['schemas'];
 
-export type DocumentoDaConfiguracao = Omit<Esquemas['DocumentoDaConfiguracao'], 'opcoesDeCurso'> & {
-  readonly opcoesDeCurso?: Esquemas['DocumentoDaConfiguracao']['opcoesDeCurso'] & {
-    /** Pede a indicação de curso para a lista de espera. */
-    readonly indicaCursoDaListaDeEspera?: boolean;
-  };
-};
+export { FormaDeAtribuicaoAosAvaliadores } from './campos-novos-da-configuracao';
+export type {
+  DocumentoDaConfiguracao,
+  DocumentoDaConfiguracaoBanca,
+  DocumentoDaConfiguracaoCronogramaFase,
+  DocumentoDaConfiguracaoEtapa,
+  DocumentoDaConfiguracaoRegraDeDeliberacao,
+} from './campos-novos-da-configuracao';
 export type RascunhoSubstituidoResponse = Esquemas['RascunhoSubstituidoResponse'];
 export type DocumentoDaConfiguracaoIdentificacao = Esquemas['DocumentoDaConfiguracaoIdentificacao'];
 export type DocumentoDaConfiguracaoDistribuicaoDeVagas =
@@ -48,9 +50,6 @@ export type DocumentoDaConfiguracaoClassificacao = Esquemas['DocumentoDaConfigur
 export type DocumentoDaConfiguracaoReferenciaDeRegra =
   Esquemas['DocumentoDaConfiguracaoComunsReferenciaDeRegra'];
 
-export type DocumentoDaConfiguracaoCronogramaFase =
-  Esquemas['DocumentoDaConfiguracaoCronogramaFase'];
-export type DocumentoDaConfiguracaoEtapa = Esquemas['DocumentoDaConfiguracaoEtapas'];
 export type DocumentoDaConfiguracaoItemDeAvaliacao =
   Esquemas['DocumentoDaConfiguracaoEtapasItemDeAvaliacao'];
 export type DocumentoDaConfiguracaoNivelDeAtendimento =
@@ -72,9 +71,6 @@ export type DocumentoDaConfiguracaoBaseLegal =
   Esquemas['DocumentoDaConfiguracaoCondicoesBaseLegal'];
 export type DocumentoDaConfiguracaoCondicoesAlternativas =
   Esquemas['DocumentoDaConfiguracaoCondicoesCondicoesAlternativas'];
-export type DocumentoDaConfiguracaoBanca = Esquemas['DocumentoDaConfiguracaoBancas'];
-export type DocumentoDaConfiguracaoRegraDeDeliberacao =
-  Esquemas['DocumentoDaConfiguracaoBancasRegraDeDeliberacao'];
 export type DocumentoDaConfiguracaoPublicacaoPrevista =
   Esquemas['DocumentoDaConfiguracaoComunsPublicacaoPrevista'];
 export type DocumentoDaConfiguracaoMotivo = Esquemas['DocumentoDaConfiguracaoMotivo'];
