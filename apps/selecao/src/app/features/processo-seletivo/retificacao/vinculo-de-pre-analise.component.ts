@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import {
   etapasDeConferenciaCandidatas,
   definirEtapaDePreAnalise,
@@ -12,11 +14,13 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
 @Component({
   selector: 'sel-vinculo-de-pre-analise',
+  imports: [RecusaDoCampoComponent],
   templateUrl: './vinculo-de-pre-analise.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VinculoDePreAnaliseComponent {
   readonly parte = input.required<DatasDaParte>();
+  readonly recusas = input<readonly RecusaDoProblema[]>([]);
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly andamento = inject(LeituraDaVersaoVigente, { optional: true });
   protected readonly atual = computed(() => {
@@ -41,6 +45,14 @@ export class VinculoDePreAnaliseComponent {
   protected readonly identificador = computed(
     () => `pre-analise-${this.parte().parte}-${this.parte().posicao}`,
   );
+  protected readonly recusasDoVinculo = computed(() => {
+    const parte = this.parte();
+    const prefixo = parte.parte === 'fase' ? '/cronograma/fases' : '/etapas';
+    const campo = `${prefixo}/${parte.posicao}/etapaDePreAnaliseChave`;
+    return this.recusas().filter(
+      (recusa) => recusa.campo === campo || recusa.campo.startsWith(campo + '/'),
+    );
+  });
 
   protected alterar(valor: string): void {
     if (this.consulta()) return;
