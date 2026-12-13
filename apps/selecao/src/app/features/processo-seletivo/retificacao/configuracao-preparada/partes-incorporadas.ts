@@ -29,17 +29,10 @@ function referenciasDaRegra(regra: DocumentoDaConfiguracaoRegraDeComprovacao): s
   ];
 }
 
-function regrasNovas(base: Documento, preparada: Documento, chaves: ReadonlySet<string>) {
-  const anteriores = base.documentosExigidos?.regrasDeComprovacao ?? [];
-  return (preparada.documentosExigidos?.regrasDeComprovacao ?? []).filter((regra) => {
-    const referencias = referenciasDaRegra(regra);
-    return (
-      referencias.some((chave) => chaves.has(chave)) &&
-      !anteriores.some((anterior) =>
-        referenciasDaRegra(anterior).some((chave) => referencias.includes(chave)),
-      )
-    );
-  });
+function regrasNovas(preparada: Documento, chaves: ReadonlySet<string>) {
+  return (preparada.documentosExigidos?.regrasDeComprovacao ?? []).filter((regra) =>
+    referenciasDaRegra(regra).some((chave) => chaves.has(chave)),
+  );
 }
 
 function locaisNovos(base: Documento, preparada: Documento) {
@@ -80,7 +73,7 @@ function documentosNovos(
     preparada.documentosExigidos?.exigencias ?? [],
     (exigencia) => exigencia.chave,
   ).filter(pertence);
-  const regras = regrasNovas(base, preparada, new Set(exigencias.map((item) => item.chave)));
+  const regras = regrasNovas(preparada, new Set(exigencias.map((item) => item.chave)));
   return { exigencias, regras };
 }
 
