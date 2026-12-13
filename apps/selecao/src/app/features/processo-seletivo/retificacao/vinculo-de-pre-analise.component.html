@@ -1,0 +1,18 @@
+<div class="field">
+  <label class="field__label" [for]="identificador()">Etapa de pré-análise</label>
+  <select
+    #selecao
+    class="input"
+    [id]="identificador()"
+    [disabled]="consulta()"
+    [value]="atual()?.etapaDePreAnaliseChave ?? ''"
+    (change)="alterar(selecao.value)"
+  >
+    <option value="">Sem pré-análise</option>
+    @for (etapa of etapas(); track etapa.chave) {
+      <option [value]="etapa.chave">
+        {{ etapa.nome ?? etapa.tipoEtapaNome ?? 'Etapa sem nome' }}
+      </option>
+    }
+  </select>
+</div>

@@ -13,39 +13,46 @@
         <h3 class="form-section__title">{{ nomeDaParte(parte, ': ') }}</h3>
       </legend>
       <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte), true)" />
-      <div class="form-grid">
-        @for (campo of campos; track campo) {
-          <div class="field">
-            <label class="field__label" [for]="identificador(parte, campo)">{{
-              rotuloDaData(campo)
-            }}</label>
-            <input
-              class="input"
-              type="datetime-local"
-              step="1"
-              [id]="identificador(parte, campo)"
-              selDataDigitada
-              [formControl]="parte.grupo.controls[campo]"
-              [attr.aria-describedby]="
-                recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
-                  ? identificador(parte, campo) + '-recusas'
-                  : null
-              "
-              [attr.aria-invalid]="
-                recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
-                  ? 'true'
-                  : null
-              "
-            />
-            <div [id]="identificador(parte, campo) + '-recusas'">
-              <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte) + '/' + campo)" />
-              @for (falta of faltasEm(parte, campo); track $index) {
-                <p class="field__error">{{ falta.mensagem }}</p>
-              }
+      @if (conferencia(parte)) {
+        <p>O prazo vem dos formulários cujos dados ela confere.</p>
+        <sel-origem-da-conferencia [parte]="parte" [recusas]="recusas()" />
+      } @else {
+        <sel-vinculo-de-pre-analise [parte]="parte" />
+        <div class="form-grid">
+          @for (campo of campos; track campo) {
+            <div class="field">
+              <label class="field__label" [for]="identificador(parte, campo)">{{
+                rotuloDaData(campo)
+              }}</label>
+              <input
+                class="input"
+                type="datetime-local"
+                step="1"
+                [id]="identificador(parte, campo)"
+                selDataDigitada
+                [formControl]="parte.grupo.controls[campo]"
+                [attr.aria-describedby]="
+                  recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
+                    ? identificador(parte, campo) + '-recusas'
+                    : null
+                "
+                [attr.aria-invalid]="
+                  recusasEm(ponteiro(parte) + '/' + campo).length || faltasEm(parte, campo).length
+                    ? 'true'
+                    : null
+                "
+              />
+              <div [id]="identificador(parte, campo) + '-recusas'">
+                <ui-recusa-do-campo [recusas]="recusasEm(ponteiro(parte) + '/' + campo)" />
+                @for (falta of faltasEm(parte, campo); track $index) {
+                  <p class="field__error">{{ falta.mensagem }}</p>
+                }
+              </div>
             </div>
-          </div>
-        }
-      </div>
+          }
+        </div>
+      }
     </fieldset>
   }
 </section>
+<sel-pre-analise-dos-formularios [recusas]="recusas()" />

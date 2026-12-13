@@ -12,6 +12,7 @@ import type {
   MotivoDeDecisaoDto,
 } from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { CaraterDaEtapa } from '@uniplus/shared-data/selecao';
 import { AutoridadeERecursoComponent } from './autoridade-e-recurso.component';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
@@ -140,6 +141,9 @@ export class ParteDeBancasDaRetificacaoComponent {
   );
   protected readonly parametros = parametros;
   protected readonly leitura = leitura;
+  protected readonly conferencia = computed(
+    () => this.etapa()?.carater === CaraterDaEtapa.CONFERENCIA,
+  );
   protected tipoDisponivel(codigo: string): boolean {
     return this.tipos().some((tipo) => tipo.id === codigo);
   }
