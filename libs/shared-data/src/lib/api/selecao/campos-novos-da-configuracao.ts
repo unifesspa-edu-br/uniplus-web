@@ -10,6 +10,37 @@ export const FormaDeAtribuicaoAosAvaliadores = {
 export type FormaDeAtribuicaoAosAvaliadores =
   (typeof FormaDeAtribuicaoAosAvaliadores)[keyof typeof FormaDeAtribuicaoAosAvaliadores];
 
+export const FormaDeAberturaDoRecurso = {
+  RESULTADO_PRELIMINAR_CONSOLIDADO: 'RESULTADO_PRELIMINAR_CONSOLIDADO',
+  RESULTADO_POR_BANCA: 'RESULTADO_POR_BANCA',
+} as const;
+export type FormaDeAberturaDoRecurso =
+  (typeof FormaDeAberturaDoRecurso)[keyof typeof FormaDeAberturaDoRecurso];
+
+export const RegraDeDivisaoDeVotos = {
+  RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA: 'RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA',
+} as const;
+export type RegraDeDivisaoDeVotos =
+  (typeof RegraDeDivisaoDeVotos)[keyof typeof RegraDeDivisaoDeVotos];
+
+export type DocumentoDaConfiguracaoPublicacaoPrevista =
+  Esquemas['DocumentoDaConfiguracaoComunsPublicacaoPrevista'] &
+    (
+      | { readonly bancaResponsavelChave?: string; readonly bancasQuePublicamChaves?: never }
+      | {
+          readonly bancaResponsavelChave?: never;
+          readonly bancasQuePublicamChaves?: readonly string[];
+        }
+    );
+export type DocumentoDaConfiguracaoRegraRecurso =
+  Esquemas['DocumentoDaConfiguracaoCronogramaRegraRecurso'] & {
+    readonly formaDeAberturaDoRecurso?: FormaDeAberturaDoRecurso;
+  };
+export type DocumentoDaConfiguracaoRecursoDaEtapa =
+  Esquemas['DocumentoDaConfiguracaoEtapasRecursoDaEtapa'] & {
+    readonly formaDeAberturaDoRecurso?: FormaDeAberturaDoRecurso;
+  };
+
 export type DocumentoDaConfiguracaoRegraDeDeliberacao = Omit<
   Esquemas['DocumentoDaConfiguracaoBancasRegraDeDeliberacao'],
   'integrantes'
@@ -30,15 +61,20 @@ export type DocumentoDaConfiguracaoBanca = Omit<
 };
 export type DocumentoDaConfiguracaoCronogramaFase = Omit<
   Esquemas['DocumentoDaConfiguracaoCronogramaFase'],
-  'bancasRequeridas'
+  'bancasRequeridas' | 'publicacoesPrevistas' | 'regraRecurso'
 > & {
   readonly bancasRequeridas?: readonly DocumentoDaConfiguracaoBanca[];
+  readonly publicacoesPrevistas?: readonly DocumentoDaConfiguracaoPublicacaoPrevista[];
+  readonly regraRecurso?: DocumentoDaConfiguracaoRegraRecurso;
 };
 export type DocumentoDaConfiguracaoEtapa = Omit<
   Esquemas['DocumentoDaConfiguracaoEtapas'],
-  'bancas'
+  'bancas' | 'publicacoesPrevistas' | 'recursos'
 > & {
   readonly bancas?: readonly DocumentoDaConfiguracaoBanca[];
+  readonly publicacoesPrevistas?: readonly DocumentoDaConfiguracaoPublicacaoPrevista[];
+  readonly recursos?: readonly DocumentoDaConfiguracaoRecursoDaEtapa[];
+  readonly regraDeDivisaoDeVotos?: RegraDeDivisaoDeVotos;
 };
 type Cronograma = Omit<Esquemas['DocumentoDaConfiguracaoCronograma'], 'fases'> & {
   readonly fases?: readonly DocumentoDaConfiguracaoCronogramaFase[];

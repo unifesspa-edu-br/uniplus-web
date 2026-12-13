@@ -16,6 +16,8 @@ type Lugar = {
   nome: string;
   bancas: readonly Banca[];
   recurso: unknown;
+  publicacoes: unknown;
+  divisao: unknown;
   limpo?: Lugar;
 };
 type Contexto = {
@@ -32,6 +34,8 @@ function fases(documento: Documento): Lugar[] {
     nome: fase.tipoFaseNome || fase.tipoFaseCodigo || fase.chave,
     bancas: fase.bancasRequeridas ?? [],
     recurso: fase.regraRecurso,
+    publicacoes: fase.publicacoesPrevistas,
+    divisao: undefined,
   }));
 }
 
@@ -41,6 +45,8 @@ function etapas(documento: Documento): Lugar[] {
     nome: etapa.nome || etapa.chave,
     bancas: etapa.bancas ?? [],
     recurso: etapa.recursos,
+    publicacoes: etapa.publicacoesPrevistas,
+    divisao: etapa.regraDeDivisaoDeVotos,
   }));
 }
 
@@ -51,7 +57,7 @@ function unico<T extends { chave: string }>(itens: readonly T[], chave: string):
 
 function registrar(
   contexto: Contexto,
-  parte: 'banca' | 'recurso',
+  parte: 'banca' | 'recurso' | 'fase' | 'etapa',
   chave: string,
   nome: string,
 ): void {
@@ -199,7 +205,31 @@ function recurso(contexto: Contexto, antigo: Lugar, editado: Lugar, novo: Lugar)
   return novo.recurso;
 }
 
-function lugar(contexto: Contexto, novo: Lugar): Lugar {
+function campoDoLugar(
+  contexto: Contexto,
+  lugares: [Lugar, Lugar, Lugar],
+  campo: 'publicacoes' | 'divisao',
+  parte: 'fase' | 'etapa',
+): unknown {
+  const [antigo, editado, novo] = lugares;
+  if (!versoesDiferentes(antigo.limpo?.[campo], editado.limpo?.[campo])) return novo[campo];
+  if (!versoesDiferentes(antigo.limpo?.[campo], novo.limpo?.[campo]))
+    return sobreporCampoDoLugar(lugares, campo);
+  registrar(contexto, parte, antigo.chave, antigo.nome);
+  return novo[campo];
+}
+
+function sobreporCampoDoLugar(lugares: [Lugar, Lugar, Lugar], campo: 'publicacoes' | 'divisao') {
+  const [antigo, editado, novo] = lugares;
+  return sobreporEditado(
+    editado[campo],
+    novo[campo],
+    editado.limpo?.[campo],
+    antigo.limpo?.[campo],
+  );
+}
+
+function lugar(contexto: Contexto, novo: Lugar, parte: 'fase' | 'etapa'): Lugar {
   const antigo = unico(contexto.antigos, novo.chave);
   const editado = unico(contexto.editados, novo.chave);
   if (!antigo || !editado || !unico(contexto.novos, novo.chave)) return novo;
@@ -207,14 +237,21 @@ function lugar(contexto: Contexto, novo: Lugar): Lugar {
     ...novo,
     bancas: reaplicarBancas(contexto, antigo, editado, novo),
     recurso: recurso(contexto, antigo, editado, novo),
+    publicacoes: campoDoLugar(contexto, [antigo, editado, novo], 'publicacoes', parte),
+    divisao: campoDoLugar(contexto, [antigo, editado, novo], 'divisao', parte),
   };
 }
 
-function conflitosDeLugaresAusentes(contexto: Contexto): void {
+function conflitosDeLugaresAusentes(contexto: Contexto, parte: 'fase' | 'etapa'): void {
   for (const antigo of contexto.antigos) {
     const editado = unico(contexto.editados, antigo.chave);
     if (!editado || unico(contexto.novos, antigo.chave)) continue;
     conflitosDoLugarAusente(contexto, antigo, editado);
+    if (
+      versoesDiferentes(antigo.limpo?.publicacoes, editado.limpo?.publicacoes) ||
+      versoesDiferentes(antigo.limpo?.divisao, editado.limpo?.divisao)
+    )
+      registrar(contexto, parte, antigo.chave, antigo.nome);
   }
 }
 
@@ -240,12 +277,31 @@ function conflitoDaBancaAusente(
 
 function atualizarFase(fase: Fase, atualizado: Lugar): Fase {
   const comBancas = comLista(fase, 'bancasRequeridas', atualizado.bancas);
-  return comCampo(comBancas, 'regraRecurso', atualizado.recurso as Fase['regraRecurso']);
+  const comRecurso = comCampo(
+    comBancas,
+    'regraRecurso',
+    atualizado.recurso as Fase['regraRecurso'],
+  );
+  return comCampo(
+    comRecurso,
+    'publicacoesPrevistas',
+    atualizado.publicacoes as Fase['publicacoesPrevistas'],
+  );
 }
 
 function atualizarEtapa(etapa: Etapa, atualizado: Lugar): Etapa {
   const comBancas = comLista(etapa, 'bancas', atualizado.bancas);
-  return comCampo(comBancas, 'recursos', atualizado.recurso as Etapa['recursos']);
+  const comRecurso = comCampo(comBancas, 'recursos', atualizado.recurso as Etapa['recursos']);
+  const comPublicacoes = comCampo(
+    comRecurso,
+    'publicacoesPrevistas',
+    atualizado.publicacoes as Etapa['publicacoesPrevistas'],
+  );
+  return comCampo(
+    comPublicacoes,
+    'regraDeDivisaoDeVotos',
+    atualizado.divisao as Etapa['regraDeDivisaoDeVotos'],
+  );
 }
 
 function aplicarFases(documento: Documento, lugares: Lugar[]): Documento {
@@ -280,11 +336,11 @@ function preparar(
   antigos: Lugar[],
   novos: Lugar[],
   editados: Lugar[],
-  estado: Pick<Contexto, 'conflitos' | 'chavesNovas'>,
+  estado: Pick<Contexto, 'conflitos' | 'chavesNovas'> & { parte: 'fase' | 'etapa' },
 ): Lugar[] {
   const contexto = { antigos, novos, editados, ...estado };
-  conflitosDeLugaresAusentes(contexto);
-  return novos.map((novo) => lugar(contexto, novo));
+  conflitosDeLugaresAusentes(contexto, estado.parte);
+  return novos.map((novo) => lugar(contexto, novo, estado.parte));
 }
 
 export function reaplicarEdicoesDeBancasERecursos(
@@ -304,8 +360,8 @@ function prepararReaplicacao(
   const limpa = documentos.map(semCamposSomenteDeLeitura);
   const chavesNovas = chavesDasBancas(documentos[1]);
   const estado = { conflitos, chavesNovas };
-  const fasesNovas = prepararLugares(documentos, limpa, estado, fases);
-  const etapasNovas = prepararLugares(documentos, limpa, estado, etapas);
+  const fasesNovas = prepararLugares(documentos, limpa, { ...estado, parte: 'fase' }, fases);
+  const etapasNovas = prepararLugares(documentos, limpa, { ...estado, parte: 'etapa' }, etapas);
   return {
     conflitos,
     aplicar: (documento: Documento) => aplicar(documento, fasesNovas, etapasNovas),
@@ -321,7 +377,7 @@ function chavesDasBancas(documento: Documento): Set<string> {
 function prepararLugares(
   documentos: Documento[],
   limpos: Documento[],
-  estado: Pick<Contexto, 'conflitos' | 'chavesNovas'>,
+  estado: Pick<Contexto, 'conflitos' | 'chavesNovas'> & { parte: 'fase' | 'etapa' },
   listar: (documento: Documento) => Lugar[],
 ): Lugar[] {
   const lugares = documentos.map((doc, indice) => comLimpos(listar(doc), listar(limpos[indice])));

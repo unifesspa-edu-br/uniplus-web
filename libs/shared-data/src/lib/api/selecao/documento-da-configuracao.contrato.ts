@@ -30,13 +30,20 @@ import type { components } from './schema';
 
 type Esquemas = components['schemas'];
 
-export { FormaDeAtribuicaoAosAvaliadores } from './campos-novos-da-configuracao';
+export {
+  FormaDeAtribuicaoAosAvaliadores,
+  FormaDeAberturaDoRecurso,
+  RegraDeDivisaoDeVotos,
+} from './campos-novos-da-configuracao';
 export type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoBanca,
   DocumentoDaConfiguracaoCronogramaFase,
   DocumentoDaConfiguracaoEtapa,
   DocumentoDaConfiguracaoRegraDeDeliberacao,
+  DocumentoDaConfiguracaoPublicacaoPrevista,
+  DocumentoDaConfiguracaoRecursoDaEtapa,
+  DocumentoDaConfiguracaoRegraRecurso,
 } from './campos-novos-da-configuracao';
 export type RascunhoSubstituidoResponse = Esquemas['RascunhoSubstituidoResponse'];
 export type DocumentoDaConfiguracaoIdentificacao = Esquemas['DocumentoDaConfiguracaoIdentificacao'];
@@ -56,8 +63,6 @@ export type DocumentoDaConfiguracaoNivelDeAtendimento =
   Esquemas['DocumentoDaConfiguracaoEtapasNivelDeAtendimento'];
 export type DocumentoDaConfiguracaoPropriedadesDoRecurso =
   Esquemas['DocumentoDaConfiguracaoComunsPropriedadesDoRecurso'];
-export type DocumentoDaConfiguracaoRecursoDaEtapa =
-  Esquemas['DocumentoDaConfiguracaoEtapasRecursoDaEtapa'];
 export type DocumentoDaConfiguracaoFormulario = Esquemas['DocumentoDaConfiguracaoFormulario'];
 export type DocumentoDaConfiguracaoColeta = Esquemas['DocumentoDaConfiguracaoColeta'];
 export type DocumentoDaConfiguracaoCalculoDoDado = NonNullable<
@@ -71,8 +76,6 @@ export type DocumentoDaConfiguracaoBaseLegal =
   Esquemas['DocumentoDaConfiguracaoCondicoesBaseLegal'];
 export type DocumentoDaConfiguracaoCondicoesAlternativas =
   Esquemas['DocumentoDaConfiguracaoCondicoesCondicoesAlternativas'];
-export type DocumentoDaConfiguracaoPublicacaoPrevista =
-  Esquemas['DocumentoDaConfiguracaoComunsPublicacaoPrevista'];
 export type DocumentoDaConfiguracaoMotivo = Esquemas['DocumentoDaConfiguracaoMotivo'];
 export type DocumentoDaConfiguracaoProcedimentoDeRecurso =
   Esquemas['DocumentoDaConfiguracaoComunsProcedimentoDeRecurso'];

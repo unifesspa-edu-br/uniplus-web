@@ -217,6 +217,9 @@ export {
 } from './processos-seletivos.contrato';
 export {
   FormaDeAtribuicaoAosAvaliadores,
+  FormaDeAberturaDoRecurso,
+  RegraDeDivisaoDeVotos,
+  type DocumentoDaConfiguracaoRegraRecurso,
   AbrangenciaDaBaseLegal,
   TipoDaReferenciaTemporal,
   OperadorDaCondicao,
