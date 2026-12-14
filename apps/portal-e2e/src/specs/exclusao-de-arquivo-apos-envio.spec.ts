@@ -139,7 +139,7 @@ test('após o prazo, não oferece exclusão e a API recusa o pedido', async ({ p
     await entrarNaInscricao(page);
     const resposta = page.waitForResponse(
       (resposta) =>
-        resposta.url().endsWith(`/processos-seletivos/${processoId}/inscricao`) &&
+        resposta.url().includes(`/processos-seletivos/${processoId}/inscricao`) &&
         resposta.request().method() === 'GET',
     );
     await page.reload();
