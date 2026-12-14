@@ -31,18 +31,14 @@ import {
   campoDe,
   CenarioDaInscricao,
 } from './inscricao-do-candidato.page.testing';
-
 describe('InscricaoDoCandidatoPage', () => {
   let cenario: CenarioDaInscricao;
-
   beforeEach(() => {
     cenario = CenarioDaInscricao.preparar();
   });
-
   afterEach(() => {
     cenario.encerrar();
   });
-
   it('a retomada volta com as respostas e os aceites gravados', async () => {
     cenario.servico.inscricao = inscricao({
       respostas: { NOME: 'Fernanda Laura Nicole Drumond' },
@@ -51,12 +47,10 @@ describe('InscricaoDoCandidatoPage', () => {
       ],
     });
     const tela = await cenario.abrir();
-
     expect(campoDe(tela, 'NOME').value).toBe('Fernanda Laura Nicole Drumond');
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].aceites?.map((a) => a.codigo)).toEqual(['VERACIDADE']);
   });
-
   it('a resposta apagada vai como nulo, para o servidor não manter a gravada', async () => {
     cenario.servico.inscricao = inscricao({ respostas: { NOME: 'Fernanda Laura Nicole Drumond' } });
     const tela = await cenario.abrir();
@@ -64,12 +58,9 @@ describe('InscricaoDoCandidatoPage', () => {
     nome.value = '';
     nome.dispatchEvent(new Event('input'));
     cenario.fixture.detectChanges();
-
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
-
     expect(cenario.servico.salvos[0].respostas).toHaveProperty('NOME', null);
   });
-
   it('o grupo que o candidato removeu vai como lista vazia, para o servidor não manter as ocorrências gravadas', async () => {
     const { coleta, regras } = FORMULARIO_DE_INSCRICAO_MOCK.formulario;
     const ocorrencias = { minimo: 0, maximo: null, incluiCandidato: false };
@@ -119,12 +110,9 @@ describe('InscricaoDoCandidatoPage', () => {
     });
     const tela = await cenario.abrir();
     await cenario.clicar(botao(tela, 'Remover'));
-
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
-
     expect(cenario.servico.salvos[0].grupos).toHaveProperty('FAMILIA', []);
   });
-
   it('gravar sobre uma revisão defasada relê a inscrição e o formulário e avisa que foi atualizada', async () => {
     const tela = await cenario.abrir();
     expect(tela.querySelector('[data-campo="DESEJA_NOME_SOCIAL"]')).toBeNull();
@@ -132,14 +120,11 @@ describe('InscricaoDoCandidatoPage', () => {
       of(problema(412, 'uniplus.selecao.inscricao.precondicao_falhou'));
     cenario.servico.formularios = [COM_NOME_SOCIAL];
     cenario.servico.inscricao = inscricao({ respostas: { NOME: 'Fernanda Laura Nicole Drumond' } });
-
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
-
     expect(tela.textContent).toContain('A inscrição foi atualizada');
     expect(tela.querySelector('[data-campo="DESEJA_NOME_SOCIAL"]')).not.toBeNull();
     expect(campoDe(tela, 'NOME').value).toBe('Fernanda Laura Nicole Drumond');
   });
-
   it.each([412, 409])(
     'preserva a edição no conflito %s e permite salvar com a revisão nova',
     async (status) => {
@@ -245,9 +230,32 @@ describe('InscricaoDoCandidatoPage', () => {
       gravacao.relerARevisao().subscribe();
       const inscricaoLida = leitura.inscricao();
       if (!inscricaoLida) throw new Error('Inscrição não carregada');
-      nova.next(apiOk({ ...inscricaoLida, eTag: '"nova"' }, 200, new HttpHeaders()));
+      const alteracaoNaoEnviada = { formulariosComArquivoAlterado: ['F1'] };
+      nova.next(
+        apiOk({ ...inscricaoLida, eTag: '"nova"', alteracaoNaoEnviada }, 200, new HttpHeaders()),
+      );
       antiga.next(apiOk({ ...inscricaoLida, eTag: '"antiga"' }, 200, new HttpHeaders()));
       expect(leitura.inscricao()?.eTag).toBe('"nova"');
+      expect(leitura.inscricao()?.alteracaoNaoEnviada).toEqual(alteracaoNaoEnviada);
+    });
+
+    it('atualiza o prazo e o limpa quando não foi lido', async () => {
+      await cenario.abrir();
+      const leitura = cenario.fixture.debugElement.injector.get(LeituraDaInscricao);
+      const atual = leitura.inscricao();
+      if (!atual) throw new Error('Inscrição não carregada');
+      const prazo = {
+        fim: '2026-12-20T02:59:00Z',
+        fusoHorario: { id: 'America/Belem', nome: 'Belém' },
+        aberto: true,
+      };
+      leitura.adotarRevisao({ eTag: atual.eTag, prazoDaCorrecao: prazo });
+      expect(leitura.inscricao()?.prazoDaCorrecao).toEqual(prazo);
+      const encerrado = { ...prazo, aberto: false };
+      leitura.adotarRevisao({ eTag: atual.eTag, prazoDaCorrecao: encerrado });
+      expect(leitura.inscricao()?.prazoDaCorrecao).toEqual(encerrado);
+      leitura.adotarRevisao({ eTag: atual.eTag, prazoDaCorrecao: null });
+      expect(leitura.inscricao()?.prazoDaCorrecao).toBeNull();
     });
 
     it('o início que responde depois de uma leitura mais nova não a substitui', async () => {

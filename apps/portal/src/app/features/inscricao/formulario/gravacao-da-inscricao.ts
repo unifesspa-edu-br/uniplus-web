@@ -159,7 +159,7 @@ export class GravacaoDaInscricao {
     }
     const atual = this.leitura.inscricao();
     if (atual && mesmoConteudoGravado(atual, resultado.data)) {
-      this.leitura.adotarETag(resultado.data.eTag);
+      this.leitura.adotarRevisao(resultado.data);
     } else this.recarregarPorConflito(formulario, 'outra');
   }
 
