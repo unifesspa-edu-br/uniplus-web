@@ -1,0 +1,26 @@
+<button
+  type="button"
+  class="btn btn--secondary"
+  [attr.aria-busy]="descarte.ocupado()"
+  [attr.aria-disabled]="descarte.indisponivel() || descarte.ocupado()"
+  [attr.aria-describedby]="descarte.indisponivel() ? avisoDeEsperaId : null"
+  (click)="abrir()"
+>
+  {{ descarte.ocupado() ? 'Descartando…' : 'Descartar alterações de arquivos' }}
+</button>
+@if (descarte.indisponivel()) {
+  <p [id]="avisoDeEsperaId">Aguarde o fim do envio em andamento.</p>
+}
+@if (descarte.erro(); as erro) {
+  <p role="alert">{{ erro }}</p>
+}
+<ui-confirm-dialog
+  [visible]="aberta()"
+  heading="Descartar alterações de arquivos?"
+  message="Os arquivos novos e as retiradas que você marcou, em todos os formulários, serão descartados. Vale o último envio, o do seu comprovante. As respostas que você alterou na tela e ainda não enviou não são afetadas."
+  confirmLabel="Descartar alterações"
+  cancelLabel="Voltar"
+  confirmVariant="danger"
+  (confirmed)="confirmar()"
+  (cancelled)="aberta.set(false)"
+/>

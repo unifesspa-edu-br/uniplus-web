@@ -89,3 +89,6 @@
     </ui-alert>
   }
 </div>
+@if (alteracaoNaoEnviada() && !prazoDaAlteracaoEncerrado()) {
+  <ptl-descarte-das-alteracoes-de-arquivos (descartadas)="focarASituacao()" />
+}

@@ -1,11 +1,22 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { DescarteDasAlteracoesDeArquivosComponent } from './descarte-das-alteracoes-de-arquivos.component';
 import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { GravacaoDaInscricao } from './gravacao-da-inscricao';
+import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { describe, expect, it } from 'vitest';
 import { AvisoDaSituacaoDaInscricaoComponent } from './aviso-da-situacao-da-inscricao.component';
 
 describe('aviso de arquivo alterado', () => {
   function montar(aberto: boolean | null) {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: GravacaoDaInscricao, useValue: { bloqueada: signal(false) } },
+        AnuncioDaInscricao,
+      ],
+    });
     const fixture = TestBed.createComponent(AvisoDaSituacaoDaInscricaoComponent);
     if (aberto !== null)
       fixture.componentRef.setInput('alteracaoNaoEnviada', {
@@ -68,11 +79,56 @@ describe('aviso de arquivo alterado', () => {
   });
 
   it('mostra o prazo sem exigir alteração de arquivo', () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: GravacaoDaInscricao, useValue: { bloqueada: signal(false) } },
+        AnuncioDaInscricao,
+      ],
+    });
     const fixture = TestBed.createComponent(AvisoDaSituacaoDaInscricaoComponent);
     fixture.componentRef.setInput('prazoDaAlteracaoEncerrado', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('O prazo para reenviar terminou.');
     expect(fixture.nativeElement.textContent).not.toContain('Você alterou arquivos');
+  });
+  it('oferece descarte somente com alteração e prazo aberto', () => {
+    expect(montar(true).querySelector('ptl-descarte-das-alteracoes-de-arquivos')).not.toBeNull();
+    TestBed.resetTestingModule();
+    expect(montar(false).querySelector('ptl-descarte-das-alteracoes-de-arquivos')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(montar(null).querySelector('ptl-descarte-das-alteracoes-de-arquivos')).toBeNull();
+  });
+
+  it('o botão de descarte fica fora da região de status', () => {
+    const tela = montar(true);
+    const botao = tela.querySelector('ptl-descarte-das-alteracoes-de-arquivos button');
+    expect(botao).not.toBeNull();
+    expect(botao?.closest('[role="status"]')).toBeNull();
+  });
+
+  it('foca a situação após o descarte', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: GravacaoDaInscricao, useValue: { bloqueada: signal(false) } },
+        AnuncioDaInscricao,
+      ],
+    });
+    const fixture = TestBed.createComponent(AvisoDaSituacaoDaInscricaoComponent);
+    fixture.componentRef.setInput('inscricao', {
+      situacao: { codigo: 'ENVIADA' },
+      acoes: { podeCorrigir: true },
+      numeroDoComprovante: null,
+    });
+    fixture.componentRef.setInput('alteracaoNaoEnviada', { formulariosComArquivoAlterado: [] });
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    const grupo = fixture.nativeElement.querySelector('[role="group"]') as HTMLElement;
+    const filho = fixture.debugElement.query(
+      By.directive(DescarteDasAlteracoesDeArquivosComponent),
+    );
+    filho.componentInstance.descartadas.emit();
+    expect(document.activeElement).toBe(grupo);
   });
 });
