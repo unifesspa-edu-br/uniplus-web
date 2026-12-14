@@ -146,6 +146,35 @@ describe('InscricaoDoCandidatoPage: nova tentativa da leitura', () => {
     await atualizar();
   }
 
+  it('mantém a região de aviso desde o carregamento e anuncia a alteração depois', async () => {
+    const resposta = new Subject<ApiResult<InscricaoDto>>();
+    iniciar.mockReturnValueOnce(resposta);
+    fixture = TestBed.createComponent(InscricaoDoCandidatoPage);
+    fixture.componentRef.setInput('processoId', PROCESSO);
+    await atualizar();
+    const regiao = tela().querySelector('ptl-aviso-da-situacao-da-inscricao [role="status"]');
+    expect(regiao).not.toBeNull();
+    expect(regiao?.textContent?.trim()).toBe('');
+    resposta.next(
+      apiOk(
+        {
+          ...RASCUNHO,
+          alteracaoNaoEnviada: {
+            formulariosComArquivoAlterado: ['F1'],
+          },
+        },
+        200,
+        new HttpHeaders(),
+      ),
+    );
+    resposta.complete();
+    await atualizar();
+    formulario().flush([FORMULARIO_DE_INSCRICAO_MOCK]);
+    await atualizar();
+    expect(tela().querySelector('ptl-aviso-da-situacao-da-inscricao [role="status"]')).toBe(regiao);
+    expect(regiao?.textContent).toContain('Você alterou arquivos');
+  });
+
   it('a falha ao iniciar a inscrição oferece "Tentar novamente"', async () => {
     await abrirComFalhaAoIniciar();
 
@@ -168,7 +197,7 @@ describe('InscricaoDoCandidatoPage: nova tentativa da leitura', () => {
     expect(tentar().getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(tentar());
     expect(situacao()).toBe('Tentando novamente…');
-    expect(tela().querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(tela().querySelectorAll('[role="status"]')).toHaveLength(2);
   });
 
   it('a nova tentativa que falha de novo diz que também falhou, com o aviso e o foco no lugar', async () => {

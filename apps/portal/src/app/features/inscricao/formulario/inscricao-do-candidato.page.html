@@ -12,18 +12,22 @@
 
 <ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
 
+<ptl-aviso-da-situacao-da-inscricao
+  [inscricao]="leitura.estado() === 'pronto' && !gravacao.recibo() ? leitura.inscricaoNaLista() : null"
+  [alteracaoNaoEnviada]="leitura.estado() === 'pronto' ? leitura.inscricao()?.alteracaoNaoEnviada : null"
+  [prazoDaCorrecao]="leitura.estado() === 'pronto' ? leitura.inscricao()?.prazoDaCorrecao : null"
+  [prazoDaAlteracaoEncerrado]="leitura.prazoDaAlteracaoEncerrado()"
+  [titulosDosFormularios]="formularios()"
+  [semConfirmacao]="leitura.estado() === 'pronto' && leitura.motivoDoRecarregar() === 'incerta'"
+/>
+
 <ui-falha-de-leitura titulo="Não foi possível abrir a inscrição" [leitura]="acompanhamento" />
 
 @switch (leitura.estado()) { @case ('carregando') {
 <div class="inscricao-carregando" [uiIndicadorDaLeitura]="acompanhamento" aria-busy="true">
   <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando a inscrição...
 </div>
-} @case ('pronto') {
-<ptl-aviso-da-situacao-da-inscricao
-  [inscricao]="gravacao.recibo() ? null : leitura.inscricaoNaLista()"
-  [semConfirmacao]="leitura.motivoDoRecarregar() === 'incerta'"
-/>
-@switch (leitura.motivoDoRecarregar()) { @case ('envio') {
+} @case ('pronto') { @switch (leitura.motivoDoRecarregar()) { @case ('envio') {
 <ui-alert variant="warning" heading="Recarregue a página para corrigir a inscrição">
   Sua inscrição foi enviada, mas não conseguimos atualizar a tela. Recarregue a página antes de
   corrigir qualquer resposta.

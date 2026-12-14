@@ -108,7 +108,12 @@ export class LeituraDaInscricao {
   }
 
   readonly inscricaoNaLista = signal<ItemDaLista | null>(null);
-  readonly aceitaEnvio = computed(() => permiteEnviar(this.inscricaoNaLista()?.acoes));
+  readonly prazoDaAlteracaoEncerrado = computed(
+    () => this.inscricao()?.prazoDaCorrecao?.aberto === false,
+  );
+  readonly aceitaEnvio = computed(
+    () => permiteEnviar(this.inscricaoNaLista()?.acoes) && !this.prazoDaAlteracaoEncerrado(),
+  );
   readonly processoId = signal<string | null>(null);
   private readonly iniciada = signal<InscricaoIniciada | null>(null);
   private readonly falhaDaLeitura = signal<string | null>(null);

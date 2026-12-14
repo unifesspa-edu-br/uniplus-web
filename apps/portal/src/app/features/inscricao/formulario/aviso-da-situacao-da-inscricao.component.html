@@ -56,3 +56,40 @@
     </div>
   </div>
 }
+
+<div role="status">
+  @if (prazoDaAlteracaoEncerrado() || alteracaoNaoEnviada()) {
+    <ui-alert
+      [variant]="prazoDaAlteracaoEncerrado() ? 'danger' : 'warning'"
+      [heading]="
+        prazoDaAlteracaoEncerrado() ? 'Prazo de envio encerrado' : 'Alteração ainda não enviada'
+      "
+      [dynamic]="false"
+    >
+      @if (prazoDaAlteracaoEncerrado()) {
+        <p>
+          O prazo para reenviar terminou. Sua inscrição vale como está no seu comprovante; as
+          alterações feitas depois não foram consideradas.
+        </p>
+      } @else if (textoDoPrazo(); as fim) {
+        <p>Prazo para enviar: {{ fim }}.</p>
+      }
+      @if (alteracaoNaoEnviada()) {
+        @if (!prazoDaAlteracaoEncerrado()) {
+          <p>
+            Você alterou arquivos, mas ainda não reenviou a inscrição. Até reenviar, vale a versão
+            do seu comprovante.
+          </p>
+        }
+        <p>Formulários com arquivo alterado:</p>
+        <ul>
+          @for (titulo of titulosAlterados(); track $index) {
+            <li>{{ titulo }}</li>
+          }
+        </ul>
+      }
+    </ui-alert>
+  } @else if (textoDoPrazo(); as fim) {
+    <p>Prazo para enviar: {{ fim }}.</p>
+  }
+</div>

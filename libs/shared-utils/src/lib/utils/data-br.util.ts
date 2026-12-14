@@ -333,3 +333,7 @@ function dataPura(ano: number, mes: number, dia: number): Date | null {
 function horaValida(hora: number, minuto: number, segundo: number): boolean {
   return hora >= 0 && hora <= 23 && minuto >= 0 && minuto <= 59 && segundo >= 0 && segundo <= 59;
 }
+
+export function formatarDataComFuso(instante: string, fuso: { id: string; nome: string }): string {
+  return `${formatarDataBr(instante, 'datetime', fuso.id)}, horário de ${fuso.nome}`;
+}
