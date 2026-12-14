@@ -1,5 +1,13 @@
 import { entradaInteiraDaRetificacao } from './entrada-inteira-da-retificacao';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
@@ -37,6 +45,12 @@ export class VotacaoDaBancaComponent {
   protected readonly opcoesComValorAtual = opcoesComValorAtual;
   protected readonly quorumFixo = computed(() => quorumSegueOsIntegrantes(this.regra()));
   protected readonly aVista = computed(() => controlesAVista(this.regra()));
+
+  constructor() {
+    effect(() => {
+      if (this.quorumFixo()) this.entradaQuorum.limpar(this.id('quorum'));
+    });
+  }
 
   protected id(campo: CampoDaBanca): string {
     return `${this.idBase()}-${campo}`;
