@@ -5,6 +5,7 @@ import type { EscolhaDoCurso } from './escolha-do-curso';
 import type { FormularioParaConflito } from './gravacao-da-inscricao.tipo';
 import type { FormularioCarregado } from './formularios-da-inscricao';
 import type { InscricaoCarregada } from './leitura-da-inscricao';
+import { escolhaInicialDeOfertas } from '../oferta-da-inscricao';
 
 import {
   mudancas,
@@ -135,4 +136,42 @@ export function edicoesDaTela(
     ofertas: escolha.escolhidas(),
     respostaDaLista: escolha.respostaDaLista(),
   });
+}
+
+export function haEdicoes(
+  edicoes: EdicoesNaoSalvas | undefined,
+  carregada: InscricaoCarregada | null,
+  fixas: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
+): boolean {
+  if (!edicoes || !carregada) return false;
+  return Boolean(
+    edicoes.respostaDaLista ||
+      ofertasAlteradas(edicoes, carregada) ||
+      edicoes.formularios.some((f) =>
+        formularioAlterado(f, fixas.get(f.anterior.formulario.codigo) ?? {}),
+      ),
+  );
+}
+
+function ofertasAlteradas(edicoes: EdicoesNaoSalvas, carregada: InscricaoCarregada): boolean {
+  const inicial = escolhaInicialDeOfertas(
+    carregada.inscricao.escolhasDeCurso,
+    carregada.ofertas,
+    carregada.numeroDeOpcoes,
+  );
+  return Boolean(
+    (edicoes.ofertas.ofertaCursoId && edicoes.ofertas.ofertaCursoId.valor !== inicial.oferta) ||
+      (edicoes.ofertas.ofertaCursoSegundaOpcaoId &&
+        edicoes.ofertas.ofertaCursoSegundaOpcaoId.valor !== inicial.segunda),
+  );
+}
+
+function formularioAlterado(
+  f: EdicaoDoFormulario,
+  fixas: Readonly<Record<string, unknown>>,
+): boolean {
+  return (
+    Object.keys(f.respostas).some((codigo) => !(codigo in fixas)) ||
+    [f.termos, f.grupos].some((itens) => Object.keys(itens).length > 0)
+  );
 }

@@ -11,12 +11,6 @@ describe('aviso de arquivo alterado', () => {
       fixture.componentRef.setInput('alteracaoNaoEnviada', {
         formulariosComArquivoAlterado: ['DOCUMENTOS', 'DADOS'],
       });
-    if (aberto !== null)
-      fixture.componentRef.setInput('prazoDaCorrecao', {
-        fim: '2026-12-20T02:59:00Z',
-        fusoHorario: { id: 'America/Belem', nome: 'Belém' },
-        aberto,
-      });
     fixture.componentRef.setInput('prazoDaAlteracaoEncerrado', aberto === false);
     fixture.componentRef.setInput('titulosDosFormularios', [
       { codigo: 'DOCUMENTOS', titulo: 'Documentos pessoais' },
@@ -27,10 +21,10 @@ describe('aviso de arquivo alterado', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('anuncia os formulários e o prazo aberto', () => {
+  it('anuncia os formulários com arquivo alterado', () => {
     const aviso = montar(true).querySelector('[role="status"]');
     expect(aviso?.textContent).toContain('Documentos pessoais');
-    expect(aviso?.textContent).toContain('Prazo para enviar');
+    expect(aviso?.textContent).not.toContain('Prazo para reenviar');
     const paragrafos = Array.from(aviso?.querySelectorAll('p') ?? []);
     const texto = paragrafos.find((p) => p.textContent?.includes('Você alterou arquivos'));
     const corpo = texto?.textContent?.replace(/\s+/g, ' ').trim();
@@ -76,11 +70,6 @@ describe('aviso de arquivo alterado', () => {
   it('mostra o prazo sem exigir alteração de arquivo', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(AvisoDaSituacaoDaInscricaoComponent);
-    fixture.componentRef.setInput('prazoDaCorrecao', {
-      fim: '2026-12-20T02:59:00Z',
-      fusoHorario: { id: 'America/Belem', nome: 'Belém' },
-      aberto: false,
-    });
     fixture.componentRef.setInput('prazoDaAlteracaoEncerrado', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('O prazo para reenviar terminou.');

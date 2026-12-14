@@ -55,7 +55,7 @@ describe('InscricaoDoCandidatoPage', () => {
       cenario.servico.enviados.push(request);
       return ok(RECIBO);
     };
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await cenario.clicar(botao(tela, 'Reenviar inscrição'));
 
     expect(eTags).toEqual(['"inscricao-1:2"']);
   });
@@ -319,7 +319,7 @@ describe('InscricaoDoCandidatoPage', () => {
       cenario.servico.enviados.push(request);
       return ok(RECIBO);
     };
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await cenario.clicar(botao(tela, 'Reenviar inscrição'));
 
     expect(eTags).toEqual(['"inscricao-1:2"']);
   });
@@ -353,7 +353,7 @@ describe('InscricaoDoCandidatoPage', () => {
 
     expect(tela.textContent).toContain('Recarregue a página antes de corrigir');
     expect(indisponivel(botaoDeEnvio(tela))).toBe(true);
-    botao(tela, 'Enviar inscrição').click();
+    botao(tela, 'Reenviar inscrição').click();
     expect(cenario.servico.enviados).toHaveLength(1);
   });
 

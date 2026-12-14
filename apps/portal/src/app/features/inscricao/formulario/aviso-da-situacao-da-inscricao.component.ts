@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type InscricaoDto, SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
-import { formatarPrazoDaCorrecao } from '@uniplus/shared-inscricao/comprovante';
 import { AlertComponent } from '@uniplus/shared-ui/components';
 import { caminhoDoComprovante, type ItemDaLista } from '../inscricao-lista.model';
 
@@ -27,7 +26,6 @@ export class AvisoDaSituacaoDaInscricaoComponent {
   readonly inscricao = input<ItemDaLista | null>(null);
   readonly semConfirmacao = input(false);
   readonly alteracaoNaoEnviada = input<InscricaoDto['alteracaoNaoEnviada']>(null);
-  readonly prazoDaCorrecao = input<InscricaoDto['prazoDaCorrecao']>(null);
   readonly prazoDaAlteracaoEncerrado = input(false);
   readonly titulosDosFormularios = input<readonly { codigo: string; titulo: string }[]>([]);
   protected readonly titulosAlterados = computed(() => {
@@ -36,7 +34,6 @@ export class AvisoDaSituacaoDaInscricaoComponent {
       .filter((formulario) => codigos.includes(formulario.codigo))
       .map((formulario) => formulario.titulo);
   });
-  protected readonly textoDoPrazo = computed(() => formatarPrazoDaCorrecao(this.prazoDaCorrecao()));
   private readonly grupo = viewChild<ElementRef<HTMLElement>>('grupo');
   protected readonly descricaoId = `descricao-situacao-inscricao-${++proximoAviso}`;
   protected readonly estado = computed(() => {

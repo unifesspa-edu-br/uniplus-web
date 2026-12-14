@@ -3,6 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { AcoesDaInscricaoComponent } from './acoes-da-inscricao.component';
 
 describe('ações da inscrição', () => {
+  it('identifica o prazo de reenvio na inscrição enviada', () => {
+    const { fixture, tela } = montar({
+      enviada: true,
+      prazoDaCorrecao: {
+        fim: '2026-12-20T02:59:00Z',
+        fusoHorario: { id: 'America/Belem', nome: 'Belém' },
+        aberto: true,
+      },
+    });
+    expect(tela.textContent).toContain('Prazo para reenviar:');
+    fixture.destroy();
+  });
   it('oculta o envio antes do último passo e a seção vazia na correção', () => {
     const { fixture, tela } = montar({ noUltimoPasso: false });
     expect(tela.querySelector('.btn--primary')).toBeNull();
@@ -123,12 +135,36 @@ describe('ações da inscrição', () => {
     const secao = tela.querySelector('.inscricao-fechamento') as HTMLElement;
     expect(secao.querySelector('h2')?.textContent).toContain('Concluir a inscrição');
     expect([...secao.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
-      'Enviar inscrição',
+      'Reenviar inscrição',
     ]);
-    expect(secao.querySelectorAll('p:not(.sr-only), section, ul')).toHaveLength(0);
+    expect(secao.textContent).not.toContain('só vale depois');
     expect(botao.getAttribute('aria-disabled')).toBeNull();
     botao.click();
     expect(emitir).toHaveBeenCalledOnce();
+    fixture.destroy();
+  });
+  it('informa o que vale até o envio das alterações', () => {
+    const { fixture, tela } = montar({ enviada: true, alterada: true });
+    const paragrafos = Array.from(tela.querySelectorAll('.inscricao-fechamento p'));
+    expect(paragrafos.map((p) => p.textContent?.trim())).toEqual([
+      'Até reenviar, vale a versão do seu comprovante.',
+    ]);
+    fixture.destroy();
+  });
+
+  it('não mostra o aviso ao reenviar sem alterações', () => {
+    const { fixture, tela, botao } = montar({ enviada: true });
+    expect(botao.textContent?.trim()).toBe('Reenviar inscrição');
+    expect(tela.textContent).not.toContain('Até reenviar, vale a versão do seu comprovante.');
+    fixture.destroy();
+  });
+
+  it('identifica o envio de alterações e o envio em andamento', () => {
+    const { fixture, botao } = montar({ enviada: true, alterada: true });
+    expect(botao.textContent?.trim()).toBe('Enviar as alterações');
+    fixture.componentRef.setInput('operacao', 'enviando');
+    fixture.detectChanges();
+    expect(botao.textContent?.trim()).toBe('Enviando…');
     fixture.destroy();
   });
   it('mantém as três ações em ordem antes do envio', () => {

@@ -4,6 +4,14 @@
   [hidden]="enviada() && !noUltimoPasso()"
 >
   <h2 id="inscricao-fechamento-titulo" class="sr-only">Concluir a inscrição</h2>
+  @if (enviada() && noUltimoPasso()) {
+    @if (textoDoPrazo(); as prazo) {
+      <p>Prazo para reenviar: {{ prazo }}.</p>
+    }
+    @if (alterada() && !alteracaoNaoEnviada()) {
+      <p>Até reenviar, vale a versão do seu comprovante.</p>
+    }
+  }
   <div class="inscricao-acoes">
     @if (!enviada()) {
       <button
@@ -34,7 +42,7 @@
         [attr.aria-busy]="operacao() === 'enviando' ? 'true' : null"
         (click)="pedirParaEnviar()"
       >
-        {{ operacao() === 'enviando' ? 'Enviando…' : 'Enviar inscrição' }}
+        {{ textoDoEnvio() }}
       </button>
     }
   </div>

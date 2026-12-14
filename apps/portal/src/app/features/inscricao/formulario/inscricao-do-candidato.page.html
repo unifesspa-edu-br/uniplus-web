@@ -15,7 +15,6 @@
 <ptl-aviso-da-situacao-da-inscricao
   [inscricao]="leitura.estado() === 'pronto' && !gravacao.recibo() ? leitura.inscricaoNaLista() : null"
   [alteracaoNaoEnviada]="leitura.estado() === 'pronto' ? leitura.inscricao()?.alteracaoNaoEnviada : null"
-  [prazoDaCorrecao]="leitura.estado() === 'pronto' ? leitura.inscricao()?.prazoDaCorrecao : null"
   [prazoDaAlteracaoEncerrado]="leitura.prazoDaAlteracaoEncerrado()"
   [titulosDosFormularios]="formularios()"
   [semConfirmacao]="leitura.estado() === 'pronto' && leitura.motivoDoRecarregar() === 'incerta'"
@@ -185,6 +184,9 @@ indice = $index) {
 <ptl-acoes-da-inscricao
   [noUltimoPasso]="preenchimento.noUltimoPasso()"
   [enviada]="gravacao.enviada()"
+  [prazoDaCorrecao]="leitura.inscricao()?.prazoDaCorrecao"
+  [alterada]="dadoAlterado()"
+  [alteracaoNaoEnviada]="leitura.estado() === 'pronto' ? leitura.inscricao()?.alteracaoNaoEnviada : null"
   [bloqueada]="gravacao.bloqueada()"
   [operacao]="gravacao.operacao()"
   (salvar)="salvar()"
