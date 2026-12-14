@@ -27,6 +27,9 @@ export const INSCRICAO_ROUTES: Routes = [
     path: ':processoId',
     loadComponent: () =>
       import('./formulario/inscricao-do-candidato.page').then((m) => m.InscricaoDoCandidatoPage),
+    canDeactivate: [
+      (pagina: { confirmarSaida: () => boolean | Promise<boolean> }) => pagina.confirmarSaida(),
+    ],
     providers: [
       { provide: InscricaoDoCandidatoService, useClass: InscricaoDoCandidatoHttp },
       EnvioDeDocumentosDaInscricao,

@@ -52,6 +52,7 @@ import { EscolhaDoCurso, PASSO_DO_CURSO } from './escolha-do-curso';
 import { edicoesDaTela, haEdicoes } from './edicoes-nao-salvas';
 import { EscolhaDoCursoComponent } from './escolha-do-curso.component';
 import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
+import { ConfirmacaoDeSaidaComponent } from './confirmacao-de-saida.component';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { tituloDoFormulario } from './formularios-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
@@ -75,6 +76,7 @@ import { respostasFixasDaConta } from './respostas-da-conta';
   standalone: true,
   imports: [
     AcoesDaInscricaoComponent,
+    ConfirmacaoDeSaidaComponent,
     PendenciasDaInscricaoComponent,
     AvisoDaSituacaoDaInscricaoComponent,
     AlertComponent,
@@ -133,6 +135,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   private readonly instancias = viewChildren(FormularioDoCandidatoComponent);
   private readonly cursoDaTela = viewChild(EscolhaDoCursoComponent);
+  private readonly confirmacaoDeSaida = viewChild(ConfirmacaoDeSaidaComponent);
   protected readonly dadoAlterado = computed(() =>
     haEdicoes(
       edicoesDaTela(
@@ -174,10 +177,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
       ),
   );
 
-  /**
-   * Os dados que o sistema calcula das respostas e que cada formulário cita. Voltam ao formulário como
-   * pressupostos, então só mudam quando o valor muda: senão cada simulação emitida geraria outra.
-   */
   private readonly derivadosPorFormulario = computed(
     () => {
       const respostas = this.preenchimento.simulacao().respostas ?? {};
@@ -275,6 +274,10 @@ export class InscricaoDoCandidatoPage implements OnInit {
     this.carregar();
   }
 
+  confirmarSaida(): boolean | Promise<boolean> {
+    return this.confirmacaoDeSaida()?.confirmar() ?? true;
+  }
+
   protected carregar(): void {
     this.leitura.carregar(this.processoId());
   }
@@ -305,7 +308,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
     );
   }
 
-  /** A avaliação pede um campo que o formulário aberto não tem: o candidato vai ao formulário dono dele. */
   protected irAoCampoDeOutroFormulario(campo: string): void {
     const dono = this.leitura
       .formularios()
@@ -360,7 +362,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
     if (this.preenchimento.pronto()) this.gravacao.salvar(this.preenchimento);
   }
 
-  /** Só sai do formulário depois que o servidor confirma a gravação do rascunho. */
   protected salvarESair(): void {
     if (!this.preenchimento.pronto() || this.gravacao.bloqueada()) return;
     this.gravacao.salvar(this.preenchimento, () => {

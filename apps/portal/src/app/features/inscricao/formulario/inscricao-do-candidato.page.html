@@ -11,6 +11,7 @@
 />
 
 <ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
+<ptl-confirmacao-de-saida [alterada]="dadoAlterado() && !gravacao.recibo()" />
 
 <ptl-aviso-da-situacao-da-inscricao
   [inscricao]="leitura.estado() === 'pronto' && !gravacao.recibo() ? leitura.inscricaoNaLista() : null"
