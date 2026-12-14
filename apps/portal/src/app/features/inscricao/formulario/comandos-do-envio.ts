@@ -1,4 +1,10 @@
-import { ChaveDeSubstituicao, type RespostaDoComando, comChave } from '@uniplus/shared-core/http';
+import { firstValueFrom } from 'rxjs';
+import {
+  type ApiResult,
+  ChaveDeSubstituicao,
+  type RespostaDoComando,
+  comChave,
+} from '@uniplus/shared-core/http';
 import {
   type ArquivoDaApresentacaoDto,
   type ConfirmarEnvioDeDocumentoDaInscricaoRequest,
@@ -8,7 +14,7 @@ import {
 
 import type { TentativaDeEnvio } from './tentativa-de-envio';
 
-/** Os comandos do envio na API, um de cada vez, cada um sob a sua chave de idempotência. */
+/** Os comandos do envio na API, um de cada vez. */
 export class ComandosDoEnvio {
   /** Cada chamada avança a revisão da inscrição e disputaria com a outra: saem uma de cada vez. */
   private fila: Promise<unknown> = Promise.resolve();
@@ -53,6 +59,12 @@ export class ComandosDoEnvio {
     );
     if (!resposta.inconclusiva) this.chavesDaRemocao.delete(arquivoId);
     return resposta;
+  }
+
+  descartarAlteracoes(): Promise<ApiResult<void>> {
+    return this.naFila(() =>
+      firstValueFrom(this.api.descartarAlteracoesDeArquivos(this.processoId)),
+    );
   }
 
   private naFila<T>(chamada: () => Promise<T>): Promise<T> {

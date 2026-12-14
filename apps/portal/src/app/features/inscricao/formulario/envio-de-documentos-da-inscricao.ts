@@ -40,10 +40,19 @@ const ENDERECO_VENCIDO: RecusaDoEnvio = {
   podeTentarDeNovo: true,
 };
 const STATUS_DE_SERVIDOR = 500;
+const NAO_ENCONTRADO = 404;
+const CONFLITO = 409;
 /** Outra gravação da inscrição passou na frente; repetir o mesmo pedido depois dela dá certo. */
 const INSCRICAO_ALTERADA = 'uniplus.selecao.documento_da_inscricao.inscricao_alterada';
-/** O PUT falhou sem resposta do armazenamento: rede fora do ar. */
+/** O pedido falhou sem resposta, por exemplo quando a rede está fora do ar. */
 const SEM_RESPOSTA = 0;
+const CORRECAO_PENDENTE_NAO_ENCONTRADA =
+  'uniplus.selecao.inscricao.correcao_pendente_nao_encontrada';
+
+export type DesfechoDoDescarte = { ok: true } | { ok: false; mensagem: string };
+export type EnvioDeDocumentosDoProcesso = EnvioDeDocumentos & {
+  descartarAlteracoes(): Promise<DesfechoDoDescarte>;
+};
 
 type AoAndar = Parameters<EnvioDeDocumentos['enviar']>[2];
 
@@ -58,7 +67,7 @@ export class EnvioDeDocumentosDaInscricao {
   private readonly problemas = inject(ProblemI18nService);
 
   /** O envio dos documentos da inscrição do candidato neste processo. */
-  paraOProcesso(processoId: string): EnvioDeDocumentos {
+  paraOProcesso(processoId: string): EnvioDeDocumentosDoProcesso {
     return new EnvioNoProcesso(processoId, this.api, this.upload, (problema) =>
       this.mensagemDe(problema),
     );
@@ -82,7 +91,7 @@ function recusaDoArmazenamento(armazenado: EnvioComEtag, mensagem: string): Desf
   return { ...falha, podeTentarDeNovo: semRespostaOuDoServidor };
 }
 
-class EnvioNoProcesso implements EnvioDeDocumentos {
+class EnvioNoProcesso implements EnvioDeDocumentosDoProcesso {
   private readonly confirmados = signal<readonly ArquivoEnviado[]>([]);
   readonly arquivos: Signal<readonly ArquivoEnviado[]> = this.confirmados.asReadonly();
   private readonly contagemDeMudancas = signal(0);
@@ -90,7 +99,7 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
   readonly ocupado: Signal<boolean> = computed(() => this.emAndamento() > 0);
   readonly mudancas: Signal<number> = this.contagemDeMudancas.asReadonly();
   /** Uma tentativa por arquivo escolhido: repetir o mesmo `File` retoma dela. */
-  private readonly tentativas = new WeakMap<File, TentativaDeEnvio>();
+  private tentativas = new WeakMap<File, TentativaDeEnvio>();
   private readonly comandos: ComandosDoEnvio;
 
   constructor(
@@ -108,6 +117,30 @@ class EnvioNoProcesso implements EnvioDeDocumentos {
 
   remover(arquivoId: string): Promise<DesfechoDaRemocao> {
     return this.contando(() => this.removerArquivo(arquivoId));
+  }
+
+  descartarAlteracoes(): Promise<DesfechoDoDescarte> {
+    return this.contando(() => this.descartarArquivos());
+  }
+
+  private async descartarArquivos(): Promise<DesfechoDoDescarte> {
+    const resultado = await this.comandos.descartarAlteracoes();
+    if (
+      resultado.ok ||
+      (resultado.status === NAO_ENCONTRADO &&
+        resultado.problem.code === CORRECAO_PENDENTE_NAO_ENCONTRADA)
+    ) {
+      this.esquecerOQueFoiEnviado();
+      this.revisaoAvancou();
+      return { ok: true };
+    }
+    if (resultado.status === CONFLITO || resultado.status === SEM_RESPOSTA) this.revisaoAvancou();
+    return { ok: false, mensagem: this.explicar(resultado.problem) };
+  }
+
+  private esquecerOQueFoiEnviado(): void {
+    this.confirmados.set([]);
+    this.tentativas = new WeakMap();
   }
 
   async baixar(arquivoId: string): Promise<DesfechoDoDownload> {
