@@ -200,6 +200,45 @@ describe('Consulta das bancas por andamento da fase', () => {
     expect(tipos.length).toBe(2);
     for (const tipo of tipos) expect(tipo.disabled).toBe(false);
   });
+  it.each(['fase', 'etapa'] as const)(
+    'mantém %s nova acessível após retirar sua última banca',
+    (tipo) => {
+      andamento.set(new Map());
+      const faseOriginal = documento.cronograma?.fases?.[0];
+      if (!faseOriginal) throw new Error('Fase ausente');
+      const faseAntiga = {
+        ...faseOriginal,
+        bancasRequeridas: [],
+        regraRecurso: undefined,
+      };
+      const base = { ...documento, cronograma: { fases: [faseAntiga] } };
+      const { tela, edicao } = montar(base);
+      const faseNova = {
+        ...faseAntiga,
+        chave: 'nova',
+        tipoFaseNome: 'Nova',
+        bancasRequeridas: tipo === 'fase' ? [{ chave: 'nova-banca', tipoBancaCodigo: 'TIPO' }] : [],
+      };
+      const etapaNova = {
+        chave: 'nova-etapa',
+        faseChave: 'nova',
+        nome: 'Nova etapa',
+        bancas: tipo === 'etapa' ? [{ chave: 'nova-banca', tipoBancaCodigo: 'TIPO' }] : [],
+      };
+      edicao.aplicar((atual) => ({
+        ...atual,
+        cronograma: { fases: [faseAntiga, faseNova] },
+        etapas: [etapaNova],
+      }));
+      tela.detectChanges();
+      const raiz = tela.nativeElement as HTMLElement;
+      verificarRetiradaDaBanca(
+        tela,
+        `retificacao-${tipo}-${tipo === 'fase' ? 'nova' : 'nova-etapa'}`,
+      );
+      expect(raiz.querySelector('#retificacao-fase-fase-titulo')).toBeNull();
+    },
+  );
   it.each(['CONCLUIDA', 'ausente'])('bloqueia fase e etapa com andamento %s', (situacao) => {
     andamento.set(situacao === 'ausente' ? new Map() : new Map([['fase', situacao]]));
     const { tela, edicao } = montar(documentoComEtapa);
@@ -259,6 +298,21 @@ describe('Consulta das bancas por andamento da fase', () => {
     ).toBe(false);
   });
 });
+
+function verificarRetiradaDaBanca(
+  tela: ReturnType<typeof TestBed.createComponent<BancasDaRetificacaoComponent>>,
+  id: string,
+): void {
+  const raiz = tela.nativeElement as HTMLElement;
+  const secao = raiz.querySelector<HTMLElement>(`#${id}-titulo`)?.parentElement;
+  expect(secao).toBeTruthy();
+  const retirar = secao?.querySelector<HTMLButtonElement>('button[aria-label^="Retirar a "]');
+  expect(retirar).toBeTruthy();
+  retirar?.click();
+  tela.detectChanges();
+  const secaoAtual = raiz.querySelector<HTMLElement>(`#${id}-titulo`)?.parentElement;
+  expect(secaoAtual?.textContent).toContain('Acrescentar banca');
+}
 
 function verificarControles(parte: import('@angular/core').DebugElement): void {
   expect(parte.query(By.directive(ListaDeBancasComponent)).componentInstance.edicaoLiberada()).toBe(
