@@ -215,7 +215,7 @@
     @if (prazo.aberto) {
       <p>
         A inscrição pode ser corrigida até
-        <time [attr.datetime]="prazo.fim">{{ fimDoPrazo() }}</time
+        <time [attr.datetime]="prazo.fim">{{ textoDoPrazo() }}</time
         >. A inscrição que vale é a última enviada.
       </p>
       <ng-content select="[inscAcaoDaCorrecao]" />

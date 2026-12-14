@@ -40,6 +40,7 @@ export {
   diaNoFuso,
   type EntradaDataBr,
   formatarDataBr,
+  formatarDataComFuso,
   type FormatoDataBr,
   FUSO_INSTITUCIONAL,
   type HoraDeParede,

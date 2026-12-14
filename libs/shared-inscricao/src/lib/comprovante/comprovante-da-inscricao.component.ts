@@ -9,22 +9,15 @@ import {
   SecaoDeDocumentoComponent,
   TagComponent,
 } from '@uniplus/shared-ui/components';
-import { type DadoRevelavel, formatarDataBr } from '@uniplus/shared-utils';
+import { type DadoRevelavel, formatarDataBr, formatarDataComFuso } from '@uniplus/shared-utils';
 
+import { formatarPrazoDaCorrecao } from './prazo-da-correcao';
 import { documentosExibidos } from './documentos-do-comprovante';
 import { ItensDoComprovanteComponent } from './itens-do-comprovante.component';
 import {
   listaDeEsperaDoComprovante,
   opcoesDeCursoExibidas,
 } from './opcoes-de-curso-do-comprovante';
-
-/** Um instante em pt-BR, no fuso que a API projeta, com o nome dele: "10/10/2026, 19:36, horário de Belém (PA)". */
-function noFuso(
-  instante: string,
-  fuso: ComprovanteDaInscricaoDto['inscricao']['envio']['fusoHorario'],
-): string {
-  return `${formatarDataBr(instante, 'datetime', fuso.id)}, horário de ${fuso.nome}`;
-}
 
 /**
  * O corpo do comprovante de um envio da inscrição, como a API o emitiu: sem número de documento, com
@@ -65,7 +58,7 @@ export class ComprovanteDaInscricaoComponent {
 
   protected readonly enviadoEm = computed(() => {
     const { enviadoEm, fusoHorario } = this.comprovante().inscricao.envio;
-    return noFuso(enviadoEm, fusoHorario);
+    return formatarDataComFuso(enviadoEm, fusoHorario);
   });
   protected readonly aceitosEm = computed(() => {
     const { enviadoEm, fusoHorario } = this.comprovante().inscricao.envio;
@@ -74,13 +67,15 @@ export class ComprovanteDaInscricaoComponent {
   protected readonly canceladaEm = computed(() => {
     const cancelamento = this.comprovante().inscricao.cancelamento;
     return cancelamento
-      ? noFuso(cancelamento.canceladaEm, this.comprovante().inscricao.envio.fusoHorario)
+      ? formatarDataComFuso(
+          cancelamento.canceladaEm,
+          this.comprovante().inscricao.envio.fusoHorario,
+        )
       : '';
   });
-  protected readonly fimDoPrazo = computed(() => {
-    const prazo = this.comprovante().inscricao.prazoDaCorrecao;
-    return prazo ? noFuso(prazo.fim, prazo.fusoHorario) : '';
-  });
+  protected readonly textoDoPrazo = computed(() =>
+    formatarPrazoDaCorrecao(this.comprovante().inscricao.prazoDaCorrecao),
+  );
   protected readonly listaDeEspera = computed(() =>
     listaDeEsperaDoComprovante(this.comprovante().escolhasDeCurso),
   );

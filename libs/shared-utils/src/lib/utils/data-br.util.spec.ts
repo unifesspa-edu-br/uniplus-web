@@ -6,6 +6,7 @@ import {
   diaDoCalendario,
   diaNoFuso,
   formatarDataBr,
+  formatarDataComFuso,
   FUSO_INSTITUCIONAL,
   instanteDaHoraDeParede,
   lerDataIso,
@@ -19,6 +20,11 @@ import {
 const VIRADA_DO_DIA_NO_VERAO = '2018-12-01T02:30:00Z';
 
 describe('formatarDataBr', () => {
+  it('apresenta data e nome do fuso informado', () => {
+    expect(
+      formatarDataComFuso('2026-12-20T02:59:00Z', { id: 'America/Belem', nome: 'Belém' }),
+    ).toBe('19/12/2026, 23:59, horário de Belém');
+  });
   it('conta o dia civil no fuso institucional, e não no de Brasília', () => {
     expect(FUSO_INSTITUCIONAL).toBe('America/Belem');
     expect(formatarDataBr(VIRADA_DO_DIA_NO_VERAO, 'datetime')).toBe('30/11/2018, 23:30');
