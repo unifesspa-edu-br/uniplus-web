@@ -193,8 +193,10 @@ describe('Permissões de documentos na inscrição enviada', () => {
     expect(secao.querySelectorAll('.uni-uploader__item')).toHaveLength(2);
     const botoes = secao.querySelectorAll<HTMLButtonElement>('button[aria-label^="Remover"]');
     await cenario.clicar(botoes[0]);
+    expect(cenario.removerDoEnvio).toHaveBeenCalledTimes(1);
     expect(cenario.removerDoEnvio).toHaveBeenCalledWith('arquivo-1');
-    expect(secao.querySelectorAll('.uni-uploader__item')).toHaveLength(1);
-    expect(secao.querySelector('.uni-uploader__item')?.textContent).toContain('Arquivo 2');
+    const restantes = secao.querySelectorAll<HTMLButtonElement>('button[aria-label^="Remover"]');
+    expect(restantes).toHaveLength(1);
+    expect(restantes[0].getAttribute('aria-label')).toContain('Arquivo 2');
   });
 });
