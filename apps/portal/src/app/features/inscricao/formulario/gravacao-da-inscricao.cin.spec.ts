@@ -48,7 +48,7 @@ function prepararAGravacao() {
     precisaRecarregar,
     motivoDoRecarregar,
     adotar: vi.fn((adotada: InscricaoDto) => gravada.set(adotada)),
-    adotarETag: vi.fn(),
+    adotarRevisao: vi.fn(),
     recarregar: vi.fn(),
   };
   const servico = { salvar: vi.fn(), submeter: vi.fn(), obter: vi.fn() };

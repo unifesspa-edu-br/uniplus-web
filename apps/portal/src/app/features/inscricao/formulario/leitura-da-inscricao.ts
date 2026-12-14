@@ -78,7 +78,7 @@ interface InscricaoIniciada {
  * ou relida. Inicia a inscrição (POST) e, só depois dele, lê o formulário da versão dela (GET,
  * `useApiResource`, ADR-0018) e as ofertas do processo. Uma nova leitura cancela a anterior: o início
  * pendente é descartado e o GET do formulário é cancelado pelo próprio recurso. Quem grava adota a
- * inscrição por `adotar` e `adotarETag`; só a leitura a troca por inteira. Provida pela página.
+ * inscrição por `adotar` e `adotarRevisao`; só a leitura a troca por inteira. Provida pela página.
  */
 @Injectable()
 export class LeituraDaInscricao {
@@ -232,9 +232,21 @@ export class LeituraDaInscricao {
     this.baseDaComparacao.set(inscricaoCarregada(inscricao, formularios));
   }
 
-  /** Só a revisão avançou: a tela fica com as respostas dela e passa a gravar com o ETag novo. */
-  adotarETag(eTag: string): void {
-    this.atual.update((inscricao) => (inscricao ? { ...inscricao, eTag } : inscricao));
+  /** Atualiza a revisão, as alterações de arquivo e o prazo conhecido. */
+  adotarRevisao(
+    revisao: Pick<InscricaoDto, 'eTag' | 'alteracaoNaoEnviada' | 'prazoDaCorrecao'>,
+  ): void {
+    const { eTag, alteracaoNaoEnviada, prazoDaCorrecao } = revisao;
+    this.atual.update((inscricao) =>
+      inscricao
+        ? {
+            ...inscricao,
+            eTag,
+            alteracaoNaoEnviada,
+            prazoDaCorrecao,
+          }
+        : inscricao,
+    );
   }
 
   /** Uma resposta que a tela não sabe montar vira o erro da leitura, não um carregamento sem fim. */

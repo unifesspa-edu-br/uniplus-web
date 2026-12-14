@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, map, switchMap } from 'rxjs';
-import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
+import { type InscricaoDto, SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { Operacao, SituacaoRelida, TentativaDeGravacao } from './gravacao-da-inscricao.tipo';
@@ -36,13 +36,22 @@ export class ConferenciaDaGravacao {
     const revisao = this.avaliacao.revisao();
     return this.servico.obter(processoId).pipe(
       map((resultado) => {
-        if (resultado.ok && resultado.data.eTag !== eTagDaTentativa) {
-          this.leitura.adotar(resultado.data);
-          this.avaliacao.aplicarDaGravacao(resultado.data.avaliacao, revisao);
-        }
+        if (resultado.ok) this.adotarRelida(resultado.data, eTagDaTentativa, revisao);
         return resultado.ok;
       }),
     );
+  }
+
+  private adotarRelida(
+    inscricao: InscricaoDto,
+    eTagDaTentativa: string | undefined,
+    revisao: number,
+  ): void {
+    if (inscricao.eTag === eTagDaTentativa) this.leitura.adotarRevisao(inscricao);
+    else {
+      this.leitura.adotar(inscricao);
+      this.avaliacao.aplicarDaGravacao(inscricao.avaliacao, revisao);
+    }
   }
 
   relerComSituacao(operacao: Operacao, eTagDaTentativa?: string): Observable<boolean> {
