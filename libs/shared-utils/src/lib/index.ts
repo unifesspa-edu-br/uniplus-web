@@ -68,3 +68,5 @@ export {
   mensagemDoLimiteDeDocumento,
   TAMANHO_MAXIMO_DE_DOCUMENTO_MB,
 } from './utils/limite-de-arquivo.util';
+
+export { conteudoIgualSemOrdemDeChaves } from './utils/conteudo-igual-sem-ordem-de-chaves';

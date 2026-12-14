@@ -195,6 +195,38 @@ describe('corpoDaGravacao: o corpo do salvar e do envio', () => {
 });
 
 describe('mesmoConteudoGravado: o que só o candidato grava', () => {
+  it('ignora a ordem das chaves nas respostas, nos grupos e nos aceites', () => {
+    const enviada = inscricao({
+      respostas: { NOME: 'Fernanda', ENDERECO: { rua: 'Um', bairro: 'Centro' } },
+      grupos: { FAMILIA: [{ id: 'um', respostas: { NOME: 'Ana', IDADE: 20 } }], OUTRO: [] },
+      aceites: [
+        { versaoId: 'v1', hashVersao: 'h1', formularioCodigo: 'INSCRICAO', codigo: 'TERMO' },
+      ],
+    });
+    const lida = inscricao({
+      respostas: { ENDERECO: { bairro: 'Centro', rua: 'Um' }, NOME: 'Fernanda' },
+      grupos: { OUTRO: [], FAMILIA: [{ respostas: { IDADE: 20, NOME: 'Ana' }, id: 'um' }] },
+      aceites: [
+        { codigo: 'TERMO', formularioCodigo: 'INSCRICAO', hashVersao: 'h1', versaoId: 'v1' },
+      ],
+    });
+    expect(mesmoConteudoGravado(enviada, lida)).toBe(true);
+  });
+
+  it('considera a ordem das ocorrências de um grupo', () => {
+    const primeira = { id: 'um', respostas: { NOME: 'Ana' } };
+    const segunda = { id: 'dois', respostas: { NOME: 'Bia' } };
+    const enviada = inscricao({ grupos: { FAMILIA: [primeira, segunda] } });
+    const lida = inscricao({ grupos: { FAMILIA: [segunda, primeira] } });
+    expect(mesmoConteudoGravado(enviada, lida)).toBe(false);
+  });
+
+  it('identifica um valor diferente dentro de um grupo', () => {
+    const enviada = inscricao({ grupos: { FAMILIA: [{ id: 'um', respostas: { IDADE: 20 } }] } });
+    const lida = inscricao({ grupos: { FAMILIA: [{ id: 'um', respostas: { IDADE: 21 } }] } });
+    expect(mesmoConteudoGravado(enviada, lida)).toBe(false);
+  });
+
   it('é o mesmo quando só muda o que o envio de documento muda', () => {
     const a = inscricao({ respostas: { NOME: 'Fernanda' }, eTag: '"1"' });
     const b = inscricao({ respostas: { NOME: 'Fernanda' }, eTag: '"2"' });

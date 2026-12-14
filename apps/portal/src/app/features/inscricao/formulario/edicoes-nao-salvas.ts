@@ -1,3 +1,4 @@
+import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
 import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
 import type { EscolhaDoCurso } from './escolha-do-curso';
@@ -6,7 +7,6 @@ import type { FormularioCarregado } from './formularios-da-inscricao';
 import type { InscricaoCarregada } from './leitura-da-inscricao';
 
 import {
-  iguais,
   mudancas,
   type EdicaoDoFormulario,
   type Grupo,
@@ -57,7 +57,9 @@ function respostasAlteradas(anterior: FormularioCarregado, tela: TelaDaInscricao
       const antes = anterior.gravado.respostas?.[dadoCodigo];
       const depois = tela.simulacao.respostas?.[dadoCodigo];
       const exibido = (anterior.baseExibida ?? anterior.inicial).respostas?.[dadoCodigo];
-      return iguais(exibido, depois) ? [] : [[dadoCodigo, { anterior: antes, valor: depois }]];
+      return conteudoIgualSemOrdemDeChaves(exibido, depois)
+        ? []
+        : [[dadoCodigo, { anterior: antes, valor: depois }]];
     }),
   );
 }
