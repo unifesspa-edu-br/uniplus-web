@@ -139,9 +139,9 @@ const INSCRICAO_EM_RASCUNHO: InscricaoDto = {
     ofertas: [],
   },
   eTag: '"inscricao-1:1"',
+  formulariosEnviados: [],
   avaliacao: SEM_DERIVACAO,
 };
-
 type DaRaizDaInscricao = Omit<InscricaoDto, 'formulario' | 'escolhasDeCurso'>;
 
 /** O que o teste ajusta da inscrição: a raiz, o formulário e as escolhas de curso, num só nível. */

@@ -84,6 +84,7 @@ const baseDaInscricao = {
   situacao: { codigo: 'RASCUNHO' as SituacaoInscricaoCodigo, rotulo: 'Rascunho' },
   numeroInscricao: null,
   eTag: '"inscricao:1"',
+  formulariosEnviados: [],
   formulario: {
     versaoFormularioId: 'versao',
     respostas: {},
