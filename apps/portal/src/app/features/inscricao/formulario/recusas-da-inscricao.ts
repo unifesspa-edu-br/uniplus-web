@@ -19,7 +19,7 @@ export const CONFLITOS: ReadonlySet<string> = new Set([
 
 export const TEXTOS_DO_CONFLITO = {
   envio:
-    'A inscrição foi enviada em outra janela. Confira suas alterações e envie novamente para que tenham validade.',
+    'A inscrição já foi enviada e o rascunho não foi salvo. Confira suas alterações e envie novamente a inscrição para que tenham validade.',
   versao:
     'Recarregamos a inscrição porque o formulário mudou. Confira suas respostas e tente novamente.',
   outra:

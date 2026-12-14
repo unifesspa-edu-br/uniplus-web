@@ -41,6 +41,13 @@ export function esperaEsgotada(falha: ApiFailure, operacao: Operacao | null): bo
 const CORRECAO_NAO_CONFIRMADA =
   'Não conseguimos confirmar esta correção. Confira o comprovante do último envio.';
 const REVISAR_CORRECAO = 'Revise as respostas antes de enviar uma correção.';
+export function recusaDoPrazoDoEnvio(reenvio: boolean): RecusaGeral {
+  const verbo = reenvio ? 'reenviar' : 'enviar';
+  const orientacao = reenvio
+    ? 'Sua inscrição vale como está no seu comprovante.'
+    : 'Confira o comprovante da última inscrição enviada.';
+  return { titulo: TITULO_DA_RECUSA, texto: `O prazo para ${verbo} terminou. ${orientacao}` };
+}
 
 /** Na falha ambígua a causa não diz se algo foi gravado: a orientação de gravação incerta acompanha-a. */
 export function recusaGeralComCausa(causa: string, ambigua: boolean): RecusaGeral {

@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import {
   botao,
@@ -24,6 +26,33 @@ describe('recusa do envio fora do prazo', () => {
     await cenario.clicar(botao(tela, 'Enviar inscrição'));
     expect(tela.textContent).toContain('O prazo para enviar terminou.');
     expect(tela.textContent).toContain('Confira o comprovante da última inscrição enviada.');
+  });
+
+  it('explica a recusa do reenvio fora do prazo', async () => {
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA,
+      situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Enviada' },
+      prazoDaCorrecao: null,
+    });
+    const tela = await cenario.abrir();
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botao(tela, 'Reenviar inscrição'));
+    expect(tela.textContent).toContain(
+      'O prazo para reenviar terminou. Sua inscrição vale como está no seu comprovante.',
+    );
+  });
+
+  it('considera o recibo quando a releitura ainda não informa o envio', async () => {
+    cenario.servico.recusaDoEnvio = null;
+    const tela = await cenario.abrir();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(false);
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    cenario.servico.recusaDoEnvio = problema(422, 'uniplus.selecao.inscricao.envio_fora_do_prazo');
+    await cenario.clicar(botao(tela, 'Reenviar inscrição'));
+    expect(tela.textContent).toContain(
+      'O prazo para reenviar terminou. Sua inscrição vale como está no seu comprovante.',
+    );
   });
 
   it('informa a alteração guardada após o prazo e não oferece envio', async () => {

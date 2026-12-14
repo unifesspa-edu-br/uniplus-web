@@ -336,14 +336,18 @@ function daAvaliacaoSobreOEnvio(
 type FaseDaVerificacao = Pick<ArquivoEmEnvio, 'fase' | 'mensagem' | 'podeTentarDeNovo'>;
 
 const TEXTO_DA_RETIRADA_NA_CORRECAO =
-  'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.';
+  'Retirado: continua valendo até você enviar a inscrição de novo.';
+const TEXTO_DO_ARQUIVO_NOVO = 'Novo: só vale depois que você enviar a inscrição de novo.';
 
 function faseDoArquivo(arquivo: ArquivoEnviado): FaseDaVerificacao {
-  if (!arquivo.retiradoNaCorrecaoPendente) return faseDaVerificacao(arquivo);
-  return {
-    fase: arquivo.situacao === 'VERIFICADO' ? 'confirmadoComAviso' : 'encerrado',
-    mensagem: TEXTO_DA_RETIRADA_NA_CORRECAO,
-  };
+  if (arquivo.retiradoNaCorrecaoPendente) {
+    const fase = arquivo.situacao === 'VERIFICADO' ? 'confirmadoComAviso' : 'encerrado';
+    return { fase, mensagem: TEXTO_DA_RETIRADA_NA_CORRECAO };
+  }
+  if (arquivo.daCorrecaoPendente && arquivo.situacao === 'VERIFICADO') {
+    return { fase: 'confirmadoNovo', mensagem: TEXTO_DO_ARQUIVO_NOVO };
+  }
+  return faseDaVerificacao(arquivo);
 }
 
 function faseDaVerificacao(arquivo: ArquivoEnviado): FaseDaVerificacao {

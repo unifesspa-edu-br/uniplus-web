@@ -23,6 +23,7 @@ describe('Foco após a retirada de arquivo', () => {
         ...primeiro,
         fase: 'confirmadoComAviso',
         mensagem: 'Arquivo confirmado com aviso.',
+        podeRetirar: false,
       },
     ]);
     fixture.detectChanges();

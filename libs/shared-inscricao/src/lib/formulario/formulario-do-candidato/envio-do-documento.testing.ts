@@ -23,6 +23,7 @@ export const CONFIRMADO: ArquivoEnviado = {
   // 09:33 no fuso institucional (America/Belem)
   confirmadoEm: '2026-10-22T12:33:00Z',
   retiradoNaCorrecaoPendente: false,
+  daCorrecaoPendente: false,
 };
 
 export const montarEnvio = (envio: unknown, entradas: Record<string, unknown> = {}) => {
