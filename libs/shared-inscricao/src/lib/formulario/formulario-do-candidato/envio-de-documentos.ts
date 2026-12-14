@@ -1,4 +1,4 @@
-import type { AcoesDoArquivoDto } from '@uniplus/shared-data/selecao';
+import type { AcoesDoArquivoDto, ArquivoDaApresentacaoDto } from '@uniplus/shared-data/selecao';
 import type { Signal } from '@angular/core';
 import { formatarDataBr, formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 
@@ -45,6 +45,7 @@ export function emVerificacao(situacao: SituacaoDoArquivo): boolean {
 /** Um arquivo que a API já registrou como enviado. */
 export interface ArquivoEnviado {
   readonly acoes: AcoesDoArquivoDto;
+  readonly retiradoNaCorrecaoPendente: ArquivoDaApresentacaoDto['retiradoNaCorrecaoPendente'];
   readonly arquivoId: string;
   /** O arquivo e o verso dele compartilham a apresentação, que é o que conta para a exigência. */
   readonly apresentacaoId: string;

@@ -29,14 +29,81 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     expect(tela.querySelector('.uni-uploader__item')).toBeNull();
   });
 
-  it('arquivo removido não volta enquanto a avaliação que o trazia não é refeita', async () => {
+  it('mantém o arquivo sem remoção até a avaliação trazer a retirada pendente', async () => {
     const tela = montar({ arquivos: [CONFIRMADO] });
-
     (tela.querySelector('button[aria-label^="Remover"]') as HTMLButtonElement).click();
     await cenario.fixture.whenStable();
     cenario.fixture.detectChanges();
-
+    expect(tela.querySelector('.uni-uploader__item')).not.toBeNull();
+    expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
+    cenario.fixture.componentRef.setInput('arquivos', [
+      {
+        ...CONFIRMADO,
+        retiradoNaCorrecaoPendente: true,
+        acoes: { podeRemover: false },
+      },
+    ]);
+    cenario.fixture.detectChanges();
+    expect(tela.textContent).toContain('Retirado nesta correção.');
+    cenario.fixture.componentRef.setInput('arquivos', []);
+    cenario.fixture.detectChanges();
     expect(tela.querySelector('.uni-uploader__item')).toBeNull();
+  });
+
+  it.each(['VERIFICADO', 'EM_VERIFICACAO'] as const)(
+    'apresenta a retirada pendente de arquivo %s',
+    (situacao) => {
+      const tela = montar({
+        arquivos: [
+          {
+            ...CONFIRMADO,
+            situacao,
+            retiradoNaCorrecaoPendente: true,
+            acoes: { podeRemover: false },
+          },
+        ],
+      });
+      const texto = 'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.';
+      expect(tela.textContent).toContain(texto);
+      expect(tela.querySelector('[role="status"]')?.textContent).toContain(`Arquivo 1: ${texto}`);
+      expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
+      expect(!!tela.querySelector('button[aria-label^="Baixar"]')).toBe(situacao === 'VERIFICADO');
+      expect(tela.querySelector('[role="progressbar"]')).toBeNull();
+    },
+  );
+
+  it('mantém a remoção indisponível se a avaliação mudar durante o pedido', async () => {
+    let concluir: (resultado: { ok: true }) => void = () => undefined;
+    envio.remover.mockImplementationOnce(() => new Promise((resolve) => (concluir = resolve)));
+    const tela = montar({ arquivos: [CONFIRMADO] });
+    (tela.querySelector('button[aria-label^="Remover"]') as HTMLButtonElement).click();
+    cenario.fixture.componentRef.setInput('arquivos', [{ ...CONFIRMADO }]);
+    cenario.fixture.detectChanges();
+    expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
+    concluir({ ok: true });
+    await cenario.fixture.whenStable();
+    cenario.fixture.detectChanges();
+    expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
+    cenario.fixture.componentRef.setInput('arquivos', [
+      { ...CONFIRMADO, retiradoNaCorrecaoPendente: true, acoes: { podeRemover: false } },
+    ]);
+    cenario.fixture.detectChanges();
+    expect(tela.textContent).toContain('Retirado nesta correção.');
+    expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
+  });
+
+  it('não oferece Remover enquanto a gravação ou o envio da inscrição está em curso', () => {
+    const tela = montar({ arquivos: [CONFIRMADO], podeEnviar: false });
+    expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
+    cenario.fixture.componentRef.setInput('podeEnviar', true);
+    cenario.fixture.detectChanges();
+    expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
+  });
+
+  it('mantém a apresentação de um arquivo verificado comum', () => {
+    const tela = montar({ arquivos: [CONFIRMADO] });
+    expect(tela.textContent).toContain('Envio concluído');
+    expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
   });
 
   it('não oferece remover quando a API não permite', () => {

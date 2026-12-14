@@ -83,7 +83,7 @@
         <div class="uni-uploader__item-name" [title]="arquivo.nome">{{ arquivo.nome }}</div>
         @if (arquivo.detalhe ?? tamanhoDe(arquivo); as detalhe) {
         <div class="uni-uploader__item-meta">{{ detalhe }}</div>
-        } @if (arquivo.fase !== 'encerrado') {
+        } @if (mostraProgresso(arquivo.fase)) {
         <div
           class="uni-uploader__progress"
           role="progressbar"
@@ -124,7 +124,7 @@
         >
           Tentar novamente
         </button>
-        } @if (permitirBaixar() && arquivo.fase === 'confirmado') {
+        } @if (permitirBaixar() && podeBaixar(arquivo.fase)) {
         <button
           type="button"
           class="btn btn--tertiary btn--sm"
@@ -133,7 +133,7 @@
         >
           Baixar
         </button>
-        } @if (arquivo.podeRetirar !== false) {
+        } @if (arquivo.podeRetirar !== false && arquivo.fase !== 'confirmadoComAviso') {
         <button
           type="button"
           class="btn btn--tertiary btn--sm"

@@ -98,15 +98,25 @@ test('retira um arquivo após o envio e emite comprovante da correção', async 
       .getByRole('button', { name: /^Remover / })
       .first()
       .click();
-    await expect(lista.getByRole('listitem')).toHaveCount(1);
-    await expect(lista.locator(`[data-arquivo="${arquivoRetirado}"]`)).toHaveCount(0);
-    await expect(lista.getByRole('listitem').first()).toHaveAttribute('data-arquivo', /.+/);
-    arquivoRestante = valorObrigatorio(
-      await lista.getByRole('listitem').first().getAttribute('data-arquivo'),
+    const retirado = lista.locator(`[data-arquivo="${arquivoRetirado}"]`);
+    const restante = lista.getByRole('listitem').filter({
+      has: page.getByRole('button', { name: /^Remover / }),
+    });
+    await expect(lista.getByRole('listitem')).toHaveCount(2);
+    await expect(retirado).toContainText(
+      'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.',
     );
+    await expect(retirado.getByRole('button', { name: /^Remover / })).toHaveCount(0);
+    await expect(restante).toHaveCount(1);
+    arquivoRestante = valorObrigatorio(await restante.getAttribute('data-arquivo'));
     await page.reload();
     await irParaSecao(page, 'Documentos');
-    await expect(lista.getByRole('listitem')).toHaveCount(1);
+    await expect(lista.getByRole('listitem')).toHaveCount(2);
+    await expect(retirado).toContainText(
+      'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.',
+    );
+    await expect(retirado.getByRole('button', { name: /^Remover / })).toHaveCount(0);
+    await expect(restante).toHaveCount(1);
   });
   await test.step('Conferir o comprovante anterior e enviar a correção', async () => {
     await page.goto(primeiroComprovante);
