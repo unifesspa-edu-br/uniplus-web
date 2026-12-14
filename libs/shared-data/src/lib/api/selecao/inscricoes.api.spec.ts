@@ -174,4 +174,29 @@ describe('InscricoesApi', () => {
     remocao.flush(null, { status: 204, statusText: 'No Content' });
     await remover;
   });
+  it('descarta alterações de arquivos sem cabeçalhos de concorrência e aceita 204', async () => {
+    const promessa = firstValueFrom(api.descartarAlteracoesDeArquivos(PROCESSO));
+    const pedido = controller.expectOne(`${ROTA}/correcao-pendente`);
+    expect(pedido.request.method).toBe('DELETE');
+    expect(pedido.request.headers.has('If-Match')).toBe(false);
+    expect(pedido.request.headers.has('Idempotency-Key')).toBe(false);
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    expect(await promessa).toMatchObject({ ok: true, status: 204 });
+  });
+
+  it('preserva o código da recusa ao descartar alterações de arquivos', async () => {
+    const promessa = firstValueFrom(api.descartarAlteracoesDeArquivos(PROCESSO));
+    controller.expectOne(`${ROTA}/correcao-pendente`).flush(
+      { title: 'Não encontrado', status: 404, code: 'correcao_nao_encontrada' },
+      {
+        status: 404,
+        statusText: 'Not Found',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
+    expect(await promessa).toMatchObject({
+      ok: false,
+      problem: { code: 'correcao_nao_encontrada' },
+    });
+  });
 });

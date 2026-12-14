@@ -173,6 +173,11 @@ export class InscricoesApi {
     );
   }
 
+  /** DELETE `…/inscricao/correcao-pendente` — descarta as alterações de arquivo ainda não enviadas, em todos os formulários. */
+  descartarAlteracoesDeArquivos(processoSeletivoId: string): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(`${this.url(processoSeletivoId)}/correcao-pendente`);
+  }
+
   /** DELETE `…/inscricao/documentos/arquivos/{arquivoId}` — remove o arquivo do rascunho. */
   removerArquivoDeDocumento(
     processoSeletivoId: string,
