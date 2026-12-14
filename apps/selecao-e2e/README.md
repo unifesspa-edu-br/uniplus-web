@@ -4,10 +4,16 @@
 
 Os cenários que usam os roteiros da API exigem o caminho explícito dos arquivos da main da `uniplus-api`:
 
-- `E2E_ROTEIRO_DO_PROCESSO`: caminho para `scripts/roteiro-processo-teste-inscricao.sh`, usado nos cenários de inscrição, projeção e acompanhamento.
+- `E2E_ROTEIRO_DO_PROCESSO`: caminho para `scripts/roteiro-processo-teste-inscricao.sh`, usado nos cenários de inscrição, projeção, acompanhamento e importação.
 - `E2E_ROTEIRO_DAS_NOTAS_DO_ENEM`: caminho para `scripts/roteiro-processo-teste-notas-do-enem.sh`, usado no cenário de notas do ENEM.
 
 `MUNICIPIOS_DE_PROVA` é opcional: contém uma lista JSON de municípios com `codigoIbge` e `uf`, na ordem desejada. As respostas usam o primeiro município; quando vazia ou ausente, a variável usa o padrão do roteiro de inscrição.
+
+## Importação e publicação de rascunho
+
+Os cenários de importação preparam os catálogos, criam um processo pelo roteiro indicado em `E2E_ROTEIRO_DO_PROCESSO` e importam o documento exportado desse processo. Cada importação recebe nome e identificador novos. A variável `E2E_DOCUMENTO_DA_IMPORTACAO` não é mais usada.
+
+Para o cenário que publica o rascunho, defina `E2E_EDITAL_EM_PDF` com o caminho de um PDF de edital de teste. Com `E2E_BACKEND_REAL=1`, a configuração do Playwright sobe a aplicação Seleção (porta 4200) e o Portal (porta 4202); a publicação é conferida também no Portal. Além dos requisitos abaixo, deixe a API, os catálogos, os acessos e o verificador de arquivos preparados no ambiente local.
 
 ## O que a máquina precisa ter
 

@@ -33,7 +33,9 @@ test('cadastra o processo importado e abre o assistente sem publicar', async ({ 
     const processo = (await resultado.json()) as { id: string };
     await expect(pagina).toHaveURL(new RegExp(`/processo-seletivo/${processo.id}$`));
     await expect(
-      pagina.getByText('Processo cadastrado. Ele ainda não foi publicado.'),
+      pagina
+        .getByRole('region', { name: 'Notificações do sistema' })
+        .getByText('Processo cadastrado. Ele ainda não foi publicado.', { exact: true }),
     ).toBeVisible();
     expect((await chamarApi(PESSOA, 'GET', `${rascunhos}/${id}`)).status).toBe(404);
     const detalhe = await chamarApi<{ situacao: { codigo: string } }>(

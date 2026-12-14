@@ -136,18 +136,32 @@ export default defineConfig({
     baseURL,
     trace: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on' : 'off',
   },
-  webServer: {
-    /**
-     * A tela empacotada, e não a do servidor de desenvolvimento: este entrega cada módulo em
-     * uma requisição própria e, com muitos navegadores ao mesmo tempo, deixa arquivos sem resposta
-     * por mais de 5 s, e o título da página não aparece a tempo.
-     */
-    command: 'npx nx run selecao:serve:production',
-    timeout: 300_000,
-    url: baseURL,
-    reuseExistingServer: !isGithubActions,
-    cwd: workspaceRoot,
-  },
+  webServer: [
+    {
+      /**
+       * A tela empacotada, e não a do servidor de desenvolvimento: este entrega cada módulo em
+       * uma requisição própria e, com muitos navegadores ao mesmo tempo, deixa arquivos sem resposta
+       * por mais de 5 s, e o título da página não aparece a tempo.
+       */
+      command: 'npx nx run selecao:serve:production',
+      timeout: 300_000,
+      url: baseURL,
+      reuseExistingServer: !isGithubActions,
+      cwd: workspaceRoot,
+    },
+    ...(RODAR_CONTRA_BACKEND_REAL
+      ? [
+          {
+            /** A publicação do processo é conferida também no portal público, na porta 4202. */
+            command: 'npx nx run portal:serve:production',
+            timeout: 300_000,
+            url: 'http://localhost:4202',
+            reuseExistingServer: !isGithubActions,
+            cwd: workspaceRoot,
+          },
+        ]
+      : []),
+  ],
   projects: [
     /**
      * Setup project (Playwright ≥1.31) que persiste `storageState` admin via

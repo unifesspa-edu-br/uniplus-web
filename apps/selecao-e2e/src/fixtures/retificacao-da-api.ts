@@ -74,10 +74,13 @@ export function criarProcesso(roteiro?: string): Promise<string> {
     600_000,
   );
 }
-export async function prepararCatalogos(): Promise<void> {
+export async function prepararCatalogosDoRoteiro(): Promise<void> {
   await prepararAcessosDaSimulacao();
   await aprovarCatalogoInicial();
   await garantirOperadorDoRoteiro();
+}
+export async function prepararCatalogos(): Promise<void> {
+  await prepararCatalogosDoRoteiro();
   await garantirTipoDeAtoDaRetificacao();
 }
 
