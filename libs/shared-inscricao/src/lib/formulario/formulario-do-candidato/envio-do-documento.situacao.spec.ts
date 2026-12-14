@@ -44,7 +44,7 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
       },
     ]);
     cenario.fixture.detectChanges();
-    expect(tela.textContent).toContain('Retirado nesta correção.');
+    expect(tela.textContent).toContain('Retirado: continua valendo');
     cenario.fixture.componentRef.setInput('arquivos', []);
     cenario.fixture.detectChanges();
     expect(tela.querySelector('.uni-uploader__item')).toBeNull();
@@ -63,7 +63,7 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
           },
         ],
       });
-      const texto = 'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.';
+      const texto = 'Retirado: continua valendo até você enviar a inscrição de novo.';
       expect(tela.textContent).toContain(texto);
       expect(tela.querySelector('[role="status"]')?.textContent).toContain(`Arquivo 1: ${texto}`);
       expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
@@ -88,7 +88,7 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
       { ...CONFIRMADO, retiradoNaCorrecaoPendente: true, acoes: { podeRemover: false } },
     ]);
     cenario.fixture.detectChanges();
-    expect(tela.textContent).toContain('Retirado nesta correção.');
+    expect(tela.textContent).toContain('Retirado: continua valendo');
     expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
   });
 
@@ -104,6 +104,72 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     const tela = montar({ arquivos: [CONFIRMADO] });
     expect(tela.textContent).toContain('Envio concluído');
     expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
+  });
+
+  it('identifica por texto o arquivo novo ainda não enviado', () => {
+    const tela = montar({ arquivos: [{ ...CONFIRMADO, daCorrecaoPendente: true }] });
+    const texto = 'Novo: só vale depois que você enviar a inscrição de novo.';
+    expect(tela.textContent).toContain(texto);
+    expect(tela.querySelector('[role="status"]')?.textContent).toContain(texto);
+    expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
+  });
+
+  it('restaura o foco ao remover um arquivo novo verificado', async () => {
+    let concluir: () => void = () => undefined;
+    envio.remover.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          concluir = () => {
+            envio.arquivos.set([]);
+            resolve({ ok: true });
+          };
+        }),
+    );
+    const novo = { ...CONFIRMADO, daCorrecaoPendente: true };
+    envio.arquivos.set([novo]);
+    const tela = montar();
+    document.body.appendChild(tela);
+    const remover = tela.querySelector<HTMLButtonElement>('button[aria-label^="Remover"]');
+    remover?.focus();
+    remover?.click();
+    cenario.fixture.detectChanges();
+    await cenario.fixture.whenStable();
+    concluir();
+    await cenario.fixture.whenStable();
+    cenario.fixture.detectChanges();
+    await cenario.fixture.whenStable();
+    expect(tela.querySelector('.uni-uploader__item')).toBeNull();
+    expect(document.activeElement).toBe(tela.querySelector('.uni-uploader__drop'));
+    tela.remove();
+  });
+
+  it.each([
+    'PENDENTE',
+    'EM_VERIFICACAO',
+    'RECUSADO',
+    'REENVIO_NECESSARIO',
+    'SUBSTITUIDO',
+    'RETIRADO',
+  ] as const)('mantém a situação %s do arquivo novo', (situacao) => {
+    const tela = montar({
+      arquivos: [
+        {
+          ...CONFIRMADO,
+          situacao,
+          mensagem: 'Aguarde ou confira a recusa.',
+          daCorrecaoPendente: true,
+        },
+      ],
+    });
+    expect(tela.textContent).not.toContain('Novo: só vale depois');
+    expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
+    if (
+      situacao === 'EM_VERIFICACAO' ||
+      situacao === 'RECUSADO' ||
+      situacao === 'REENVIO_NECESSARIO'
+    ) {
+      expect(tela.textContent).toContain('Aguarde ou confira a recusa.');
+    }
   });
 
   it('não oferece remover quando a API não permite', () => {

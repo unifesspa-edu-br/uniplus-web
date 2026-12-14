@@ -46,6 +46,7 @@ export function emVerificacao(situacao: SituacaoDoArquivo): boolean {
 export interface ArquivoEnviado {
   readonly acoes: AcoesDoArquivoDto;
   readonly retiradoNaCorrecaoPendente: ArquivoDaApresentacaoDto['retiradoNaCorrecaoPendente'];
+  readonly daCorrecaoPendente: ArquivoDaApresentacaoDto['daCorrecaoPendente'];
   readonly arquivoId: string;
   /** O arquivo e o verso dele compartilham a apresentação, que é o que conta para a exigência. */
   readonly apresentacaoId: string;

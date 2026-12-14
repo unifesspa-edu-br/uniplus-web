@@ -51,13 +51,13 @@ import {
   esperaEsgotada,
   resultadoDaGravacaoSemResposta,
   recusaGeralComCausa,
+  recusaDoPrazoDoEnvio,
   recusarSemOndeApontar,
 } from './recusa-gravacao-da-inscricao';
 
 /**
  * Tudo o que a tela escreve na inscrição: salvar o rascunho, enviar e reler a revisão depois de uma
- * chamada de documento. É a única dona do que está em curso: enquanto uma escrita corre, nenhuma
- * outra parte, e a tela fica bloqueada. Provida pela página.
+ * chamada de documento. Enquanto uma escrita corre, nenhuma outra parte e a tela fica bloqueada.
  */
 @Injectable()
 export class GravacaoDaInscricao {
@@ -368,10 +368,7 @@ export class GravacaoDaInscricao {
     this.recusaGeral.set(null);
   }
 
-  /**
-   * Mostra a recusa no campo, numa das ofertas ou, sem onde apontar, como recusa geral. As causas
-   * gerais da API vão para a recusa geral, junto do que não tem campo na tela.
-   */
+  /** Mostra recusas nos campos, nas ofertas ou na mensagem geral. */
   private exibirRecusa(falha: ApiFailure, ambigua: boolean): void {
     const recusas = separarRecusas(falha.problem.errors);
     const campos = this.escolha.separarRecusasDaLista?.(recusas.porCampo) ?? recusas.porCampo;
@@ -382,10 +379,14 @@ export class GravacaoDaInscricao {
     const total = recusas.porCampo.length + dasOfertas.mostradas;
     if (total > 0 || textoGeral !== null)
       this.anuncio.dizer(anuncioDaRecusa(total, textoGeral !== null, ambigua));
-    else
-      this.recusaGeral.set(
-        recusarSemOndeApontar(falha, ambigua, this.problemas, this.operacao() === 'enviando'),
-      );
+    else this.recusaGeral.set(this.recusaSemOndeApontar(falha, ambigua));
+  }
+
+  private recusaSemOndeApontar(falha: ApiFailure, ambigua: boolean): RecusaGeral {
+    if (falha.problem.code.endsWith('envio_fora_do_prazo')) {
+      return recusaDoPrazoDoEnvio(this.enviada());
+    }
+    return recusarSemOndeApontar(falha, ambigua, this.problemas, this.operacao() === 'enviando');
   }
 
   private mostrarRecusasDasOfertas(
