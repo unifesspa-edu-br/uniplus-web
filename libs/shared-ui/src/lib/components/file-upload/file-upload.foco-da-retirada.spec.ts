@@ -12,6 +12,57 @@ function botaoDeRemocao(host: HTMLElement, id: string): HTMLButtonElement {
 describe('Foco após a retirada de arquivo', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [FileUploadComponent] }));
 
+  it('foca Baixar quando o arquivo permanece confirmado com aviso', async () => {
+    const primeiro = item({ fase: 'confirmado' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro], permitirBaixar: true });
+    const remover = botaoDeRemocao(host, 'a1');
+    remover.focus();
+    remover.click();
+    fixture.componentRef.setInput('itens', [
+      {
+        ...primeiro,
+        fase: 'confirmadoComAviso',
+        mensagem: 'Arquivo confirmado com aviso.',
+      },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.textContent).toContain('Arquivo confirmado com aviso.');
+    expect(host.querySelector('[data-remover="a1"]')).toBeNull();
+    expect(host.querySelector('[role="progressbar"]')).toBeNull();
+    expect(document.activeElement).toBe(host.querySelector('button[aria-label^="Baixar"]'));
+  });
+
+  it('mantém o foco no arquivo enquanto a resposta demora', async () => {
+    const primeiro = item({ fase: 'confirmado' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro], permitirBaixar: true });
+    const remover = botaoDeRemocao(host, 'a1');
+    remover.focus();
+    remover.click();
+    fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(host.querySelector('button[aria-label^="Baixar"]'));
+  });
+
+  it('mantém o foco fora do corpo quando o arquivo é encerrado', async () => {
+    const primeiro = item({ fase: 'verificando' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro] });
+    const remover = botaoDeRemocao(host, 'a1');
+    remover.focus();
+    remover.click();
+    fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(host.querySelector('.uni-uploader__drop'));
+    fixture.componentRef.setInput('itens', [
+      { ...primeiro, fase: 'encerrado', podeRetirar: false },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
   it('foca o controle do próximo arquivo quando ele não pode ser removido', async () => {
     const proximo = item({ id: 'a2', fase: 'confirmado', podeRetirar: false });
     const { host, fixture } = montarModoControlado({
@@ -25,14 +76,14 @@ describe('Foco após a retirada de arquivo', () => {
     expect(document.activeElement).toBe(host.querySelector('[data-arquivo="a2"] button'));
   });
 
-  it('foca a lista quando o próximo arquivo não tem controle focável', async () => {
+  it('foca a zona quando o próximo arquivo não tem controle focável', async () => {
     const proximo = item({ id: 'a2', podeRetirar: false });
     const { host, fixture } = montarModoControlado({ itens: [item(), proximo] });
     host.querySelector<HTMLButtonElement>('[data-remover="a1"]')?.click();
     fixture.componentRef.setInput('itens', [proximo]);
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(document.activeElement).toBe(host.querySelector('ul'));
+    expect(document.activeElement).toBe(host.querySelector('.uni-uploader__drop'));
   });
 
   it('não desloca o foco que saiu da lista enquanto a resposta era aguardada', async () => {
@@ -57,13 +108,15 @@ describe('Foco após a retirada de arquivo', () => {
     remover.click();
     fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }, segundo]);
     fixture.detectChanges();
-    expect(document.activeElement).toBe(document.body);
-    const outro = botaoDeRemocao(host, 'a2');
-    outro.focus();
+    expect(document.activeElement).toBe(host.querySelector('[data-remover="a2"]'));
+    const fora = document.createElement('button');
+    document.body.appendChild(fora);
+    fora.focus();
     fixture.componentRef.setInput('itens', [segundo]);
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(document.activeElement).toBe(outro);
+    expect(document.activeElement).toBe(fora);
+    fora.remove();
   });
 
   it('restaura o foco no próximo arquivo quando o botão desapareceu', async () => {
@@ -75,14 +128,36 @@ describe('Foco após a retirada de arquivo', () => {
     remover.click();
     fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }, segundo]);
     fixture.detectChanges();
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(host.querySelector('[data-remover="a2"]'));
     fixture.componentRef.setInput('itens', [segundo]);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.activeElement).toBe(host.querySelector('[data-remover="a2"]'));
   });
 
-  it('foca a recusa junto ao arquivo quando o botão volta', async () => {
+  it('mantém o foco em outro arquivo quando o retirado é confirmado com aviso', async () => {
+    const primeiro = item({ fase: 'verificando' });
+    const segundo = item({ id: 'a2' });
+    const { host, fixture } = montarModoControlado({
+      itens: [primeiro, segundo],
+      permitirBaixar: true,
+    });
+    botaoDeRemocao(host, 'a1').focus();
+    botaoDeRemocao(host, 'a1').click();
+    fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }, segundo]);
+    fixture.detectChanges();
+    const outro = botaoDeRemocao(host, 'a2');
+    expect(document.activeElement).toBe(outro);
+    fixture.componentRef.setInput('itens', [
+      { ...primeiro, fase: 'confirmadoComAviso', podeRetirar: false },
+      segundo,
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(outro);
+  });
+
+  it('foca a mensagem de recusa quando o botão volta', async () => {
     const primeiro = item();
     const { host, fixture } = montarModoControlado({ itens: [primeiro] });
     const remover = botaoDeRemocao(host, 'a1');
@@ -90,7 +165,7 @@ describe('Foco após a retirada de arquivo', () => {
     remover.click();
     fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }]);
     fixture.detectChanges();
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(host.querySelector('.uni-uploader__drop'));
     fixture.componentRef.setInput('itens', [
       {
         ...primeiro,
@@ -101,5 +176,46 @@ describe('Foco após a retirada de arquivo', () => {
     await fixture.whenStable();
     expect(host.querySelector('[data-remover="a1"]')).not.toBeNull();
     expect(document.activeElement).toBe(host.querySelector('[data-recusa="a1"]'));
+  });
+
+  it('foca a recusa se o foco permaneceu no controle do arquivo', async () => {
+    const primeiro = item({ fase: 'confirmado' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro], permitirBaixar: true });
+    botaoDeRemocao(host, 'a1').focus();
+    botaoDeRemocao(host, 'a1').click();
+    fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }]);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(host.querySelector('button[aria-label^="Baixar"]'));
+    fixture.componentRef.setInput('itens', [
+      {
+        ...primeiro,
+        recusa: { codigo: 'recusa', mensagem: 'Não foi possível remover.', pagina: null },
+      },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(host.querySelector('[data-recusa="a1"]'));
+  });
+
+  it('não desloca o foco de outro arquivo quando chega a recusa', async () => {
+    const primeiro = item();
+    const segundo = item({ id: 'a2' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro, segundo] });
+    botaoDeRemocao(host, 'a1').focus();
+    botaoDeRemocao(host, 'a1').click();
+    fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }, segundo]);
+    fixture.detectChanges();
+    const outro = botaoDeRemocao(host, 'a2');
+    expect(document.activeElement).toBe(outro);
+    fixture.componentRef.setInput('itens', [
+      {
+        ...primeiro,
+        recusa: { codigo: 'recusa', mensagem: 'Não foi possível remover.', pagina: null },
+      },
+      segundo,
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(outro);
   });
 });

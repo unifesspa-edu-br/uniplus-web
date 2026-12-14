@@ -6,6 +6,7 @@ export type FaseDoArquivo =
   | 'enviando'
   | 'confirmando'
   | 'verificando'
+  | 'confirmadoComAviso'
   | 'encerrado'
   | 'confirmado'
   | 'erro';
@@ -36,6 +37,7 @@ const TEXTO_DA_FASE: Record<FaseDoArquivo, (arquivo: ArquivoEmEnvio) => string> 
   enviando: (arquivo) => `Enviando: ${arquivo.progresso}%`,
   confirmando: () => 'Validando o arquivo',
   verificando: (arquivo) => arquivo.mensagem || 'Arquivo em verificação',
+  confirmadoComAviso: (arquivo) => arquivo.mensagem || '',
   encerrado: (arquivo) => arquivo.mensagem || 'Arquivo encerrado',
   confirmado: () => 'Envio concluído',
   erro: () => 'O envio não foi concluído',
@@ -53,4 +55,12 @@ export function anuncioDaFase(arquivo: ArquivoEmEnvio): string {
   if (arquivo.fase !== 'enviando') return `${arquivo.nome}: ${textoDaFase(arquivo)}`;
   const passo = Math.floor(arquivo.progresso / PASSO_ANUNCIADO) * PASSO_ANUNCIADO;
   return `${arquivo.nome}: enviando, ${passo}%`;
+}
+
+export function podeBaixar(fase: FaseDoArquivo): boolean {
+  return fase === 'confirmado' || fase === 'confirmadoComAviso';
+}
+
+export function mostraProgresso(fase: FaseDoArquivo): boolean {
+  return fase !== 'encerrado' && fase !== 'confirmadoComAviso';
 }

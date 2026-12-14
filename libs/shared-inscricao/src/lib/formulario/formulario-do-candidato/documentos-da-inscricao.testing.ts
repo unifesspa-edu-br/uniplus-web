@@ -74,6 +74,7 @@ export const arquivoVerificado = (arquivoId: string): ArquivoDoDocumento => ({
   rotulo: 'Arquivo 1',
   acoes: { podeRemover: true },
   confirmadoEm: '2026-10-22T12:33:00Z',
+  retiradoNaCorrecaoPendente: false,
 });
 
 export const naTela = (

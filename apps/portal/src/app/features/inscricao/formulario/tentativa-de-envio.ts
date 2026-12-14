@@ -77,17 +77,11 @@ export class TentativaDeEnvio {
 
   arquivoConfirmado(confirmacao: ArquivoDaApresentacaoDto): ArquivoEnviado {
     return {
-      acoes: confirmacao.acoes,
-      arquivoId: confirmacao.arquivoId,
-      apresentacaoId: confirmacao.apresentacaoId,
+      ...confirmacao,
       chave: this.alvo.chave,
-      tipoDeMidia: confirmacao.tipoDeMidia,
       // A API só informa o tamanho depois da verificação: vale o do arquivo escolhido.
       tamanhoBytes: this.tamanhoBytes,
       situacao: confirmacao.situacao.codigo,
-      mensagem: confirmacao.mensagem,
-      rotulo: confirmacao.rotulo,
-      confirmadoEm: confirmacao.confirmadoEm,
     };
   }
 }

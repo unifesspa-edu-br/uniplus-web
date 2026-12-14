@@ -14,10 +14,16 @@ import {
   viewChild,
 } from '@angular/core';
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
-import { type ArquivoEmEnvio, anuncioDaFase, textoDaFase } from './arquivo-em-envio';
+import {
+  type ArquivoEmEnvio,
+  anuncioDaFase,
+  textoDaFase,
+  podeBaixar,
+  mostraProgresso,
+} from './arquivo-em-envio';
 import { RecusaDoCampoComponent } from '../recusa-do-campo/recusa-do-campo';
 import { type RegrasDoArquivo, validarArquivo } from './validacao-de-arquivo';
-import { restaurarFocoDaLista } from './foco-da-retirada';
+import { focoPermiteRecusa, restaurarFocoDaLista, retiradaConcluida } from './foco-da-retirada';
 
 export type { ArquivoEmEnvio, FaseDoArquivo } from './arquivo-em-envio';
 /**
@@ -39,7 +45,6 @@ export class FileUploadComponent {
   private static instanceCount = 0;
   private readonly injector = inject(Injector);
   private readonly instanceId = `ui-file-upload-${++FileUploadComponent.instanceCount}`;
-
   /** Id do campo de arquivo; o consumidor pode fixá-lo quando algo externo o referencia. */
   readonly idDoCampo = input<string | null>(null);
 
@@ -119,6 +124,7 @@ export class FileUploadComponent {
     () => this.ocultarZonaComArquivo() && this.itens() === null && this.selectedFile() !== null,
   );
   private readonly retiradaPendente = signal<{ id: string; indice: number } | null>(null);
+  private focoRestaurado: Element | null = null;
   private readonly lista = viewChild<ElementRef<HTMLElement>>('listaDeArquivos');
   protected readonly comErro = computed(
     () => this.messages().length > 0 || (this.itens() ?? []).some((a) => a.fase === 'erro'),
@@ -175,10 +181,10 @@ export class FileUploadComponent {
       const itens = this.itens();
       if (!pendente || !itens) return;
       const atual = itens.find((arquivo) => arquivo.id === pendente.id);
-      if (atual && !atual.recusa) return;
+      if (!retiradaConcluida(atual)) return;
       this.retiradaPendente.set(null);
       const destino = atual ? pendente.id : (itens[pendente.indice]?.id ?? itens.at(-1)?.id);
-      this.focarAposRetirada(pendente.id, destino, !!atual);
+      this.focarAposRetirada(pendente.id, destino, atual?.recusa !== undefined);
     });
   }
 
@@ -189,9 +195,13 @@ export class FileUploadComponent {
   }
 
   private restaurarFocoDaLista(afetado: string, id: string | undefined, recusa: boolean): void {
-    if (!restaurarFocoDaLista(this.lista()?.nativeElement, afetado, id, recusa)) {
+    const zona =
+      this.focoRestaurado === document.activeElement ? this.dropZone()?.nativeElement : undefined;
+    if (!focoPermiteRecusa(afetado, recusa ? zona : undefined)) return;
+    if (!restaurarFocoDaLista(this.lista()?.nativeElement, id, recusa)) {
       this.focarDestinoDaZona();
     }
+    this.focoRestaurado = document.activeElement;
   }
 
   private readonly regras = computed<RegrasDoArquivo>(() => ({
@@ -259,9 +269,11 @@ export class FileUploadComponent {
 
   protected retirar(id: string): void {
     this.errors.set([]);
+    this.focoRestaurado = null;
     const indice = (this.itens() ?? []).findIndex((arquivo) => arquivo.id === id);
     this.retiradaPendente.set({ id, indice });
     this.itemRetirado.emit(id);
+    this.focarAposRetirada(id, id, false);
   }
 
   protected baixar(id: string): void {
@@ -279,6 +291,8 @@ export class FileUploadComponent {
     return bytes === undefined ? null : formatarTamanhoDeArquivo(bytes);
   }
 
+  protected readonly podeBaixar = podeBaixar;
+  protected readonly mostraProgresso = mostraProgresso;
   protected readonly textoDaFase = textoDaFase;
   protected readonly anuncioDaFase = anuncioDaFase;
 

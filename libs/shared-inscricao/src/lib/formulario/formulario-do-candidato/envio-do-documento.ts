@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 
@@ -38,7 +39,6 @@ let proximoId = 0;
 function arquivosConfirmados(
   avaliados: readonly ArquivoEnviado[],
   confirmadosPeloEnvio: ReadonlyMap<string, ArquivoEnviado>,
-  removidos: ReadonlySet<string>,
 ): ArquivoEnviado[] {
   const doServidor = new Map<string, ArquivoEnviado>();
   for (const arquivo of avaliados) {
@@ -47,7 +47,6 @@ function arquivosConfirmados(
   }
   for (const [id, arquivo] of confirmadosPeloEnvio)
     if (!doServidor.has(id)) doServidor.set(id, arquivo);
-  for (const id of removidos) doServidor.delete(id);
   return [...doServidor.values()];
 }
 
@@ -158,10 +157,19 @@ export class EnvioDoDocumentoComponent {
 
   /** Os arquivos em andamento ou com falha, que a API ainda não registrou. */
   private readonly emAndamento = signal<readonly ArquivoEmEnvio[]>([]);
-  /** Os arquivos já removidos: a avaliação que os trazia só muda quando é refeita. */
-  private readonly removidos = signal<ReadonlySet<string>>(new Set());
-  /** Os arquivos cuja remoção está em curso: um segundo clique não dispara outra. */
-  private readonly removendo = signal<ReadonlySet<string>>(new Set());
+  /** Remoções em curso ou concluídas que aguardam uma avaliação posterior. */
+  private readonly removendo = linkedSignal<
+    readonly ArquivoEnviado[],
+    ReadonlyMap<string, readonly ArquivoEnviado[] | null>
+  >({
+    source: this.arquivos,
+    computation: (arquivos, anterior) =>
+      new Map(
+        [...(anterior?.value ?? [])].filter(
+          ([, avaliacao]) => avaliacao === null || avaliacao === arquivos,
+        ),
+      ),
+  });
   protected readonly falhaAoRemover = signal<ReadonlyMap<string, RecusaDoCampo>>(new Map());
   protected readonly falhaAoBaixar = signal<string | null>(null);
   /** Os arquivos cujo acesso está sendo pedido: um segundo clique não dispara outro download. */
@@ -181,11 +189,7 @@ export class EnvioDoDocumentoComponent {
   );
 
   protected readonly itensDaLista = computed<readonly ArquivoEmEnvio[]>(() => {
-    const doServidor = arquivosConfirmados(
-      this.arquivos(),
-      this.confirmadosPeloEnvio(),
-      this.removidos(),
-    );
+    const doServidor = arquivosConfirmados(this.arquivos(), this.confirmadosPeloEnvio());
     const confirmados = doServidor.map((arquivo) => this.itemConfirmado(arquivo, this.removendo()));
     const locais = this.emAndamento().map((a) => ({
       ...a,
@@ -194,15 +198,19 @@ export class EnvioDoDocumentoComponent {
     return [...confirmados, ...locais];
   });
 
-  private itemConfirmado(arquivo: ArquivoEnviado, removendo: ReadonlySet<string>): ArquivoEmEnvio {
+  private itemConfirmado(
+    arquivo: ArquivoEnviado,
+    removendo: ReadonlyMap<string, readonly ArquivoEnviado[] | null>,
+  ): ArquivoEmEnvio {
     return {
       id: arquivo.arquivoId,
       nome: arquivo.rotulo,
       detalhe: detalheDoArquivoEnviado(arquivo),
       recusa: this.falhaAoRemover().get(arquivo.arquivoId),
-      ...faseDaVerificacao(arquivo),
+      ...faseDoArquivo(arquivo),
       progresso: 100,
-      podeRetirar: arquivo.acoes.podeRemover && !removendo.has(arquivo.arquivoId),
+      podeRetirar:
+        arquivo.acoes.podeRemover && this.podeEnviar() && !removendo.has(arquivo.arquivoId),
     };
   }
 
@@ -256,15 +264,17 @@ export class EnvioDoDocumentoComponent {
 
   private async retirarConfirmado(id: string): Promise<void> {
     if (this.removendo().has(id)) return;
-    this.removendo.update((atual) => new Set(atual).add(id));
+    this.removendo.update((atual) => new Map(atual).set(id, null));
     const desfecho = await this.envio().remover(id);
     if (this.destruido) return;
-    this.removendo.update((atual) => new Set([...atual].filter((arquivoId) => arquivoId !== id)));
     if (!desfecho.ok) {
+      this.removendo.update(
+        (atual) => new Map([...atual].filter(([arquivoId]) => arquivoId !== id)),
+      );
       this.falhaAoRemover.update((atual) => new Map(atual).set(id, desfecho.recusa));
       return;
     }
-    this.removidos.update((atual) => new Set(atual).add(id));
+    this.removendo.update((atual) => new Map(atual).set(id, this.arquivos()));
   }
 
   private retirarLocal(id: string): void {
@@ -324,6 +334,17 @@ function daAvaliacaoSobreOEnvio(
 
 /** A fase e o texto com que a lista mostra a situação da verificação do arquivo. */
 type FaseDaVerificacao = Pick<ArquivoEmEnvio, 'fase' | 'mensagem' | 'podeTentarDeNovo'>;
+
+const TEXTO_DA_RETIRADA_NA_CORRECAO =
+  'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.';
+
+function faseDoArquivo(arquivo: ArquivoEnviado): FaseDaVerificacao {
+  if (!arquivo.retiradoNaCorrecaoPendente) return faseDaVerificacao(arquivo);
+  return {
+    fase: arquivo.situacao === 'VERIFICADO' ? 'confirmadoComAviso' : 'encerrado',
+    mensagem: TEXTO_DA_RETIRADA_NA_CORRECAO,
+  };
+}
 
 function faseDaVerificacao(arquivo: ArquivoEnviado): FaseDaVerificacao {
   if (arquivo.situacao === 'VERIFICADO') return { fase: 'confirmado' };
