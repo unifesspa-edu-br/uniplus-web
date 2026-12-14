@@ -1944,6 +1944,9 @@ export interface components {
             /** Format: int32 */
             readonly totalDeVagasRetiradas: number;
         };
+        readonly AlteracaoNaoEnviadaDto: {
+            readonly formulariosComArquivoAlterado: readonly string[];
+        };
         readonly AlternativaDeCondicoesDto: {
             readonly condicoes: readonly components["schemas"]["CondicaoDeHomologacaoDto"][];
         };
@@ -6705,6 +6708,8 @@ export interface components {
             readonly eTag: string;
             readonly avaliacao: components["schemas"]["AvaliacaoDaInscricaoDto"];
             readonly formulariosEnviados: readonly components["schemas"]["EnvioDeFormulario"][];
+            readonly alteracaoNaoEnviada?: null | components["schemas"]["AlteracaoNaoEnviadaDto"];
+            readonly prazoDaCorrecao?: null | components["schemas"]["PrazoDaCorrecaoDto"];
         };
         readonly InscricaoNoComprovanteDto: {
             /** Format: uuid */
