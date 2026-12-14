@@ -1,3 +1,4 @@
+import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
 import {
   type AvaliacaoDaInscricaoRequest,
   type FormularioApresentadoDoProcessoDto,
@@ -114,18 +115,17 @@ export function corpoDaGravacao(
 
 /** O que só o candidato grava; enviar ou remover documento não muda nada disso. */
 export function mesmoConteudoGravado(a: InscricaoDto, b: InscricaoDto): boolean {
-  const gravado = (i: InscricaoDto): string =>
-    JSON.stringify([
-      i.situacao.codigo,
-      i.formulario.versaoFormularioId,
-      i.escolhasDeCurso.ofertaCursoId,
-      i.escolhasDeCurso.ofertaCursoSegundaOpcaoId,
-      i.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null,
-      i.formulario.respostas,
-      i.formulario.grupos,
-      i.formulario.aceites,
-    ]);
-  return gravado(a) === gravado(b);
+  const gravado = (i: InscricaoDto): unknown[] => [
+    i.situacao.codigo,
+    i.formulario.versaoFormularioId,
+    i.escolhasDeCurso.ofertaCursoId,
+    i.escolhasDeCurso.ofertaCursoSegundaOpcaoId,
+    i.escolhasDeCurso.ofertaCursoListaDeEsperaId ?? null,
+    i.formulario.respostas,
+    i.formulario.grupos,
+    i.formulario.aceites,
+  ];
+  return conteudoIgualSemOrdemDeChaves(gravado(a), gravado(b));
 }
 
 /** O que o leitor de tela ouve quando a releitura mostra que a gravação aconteceu. */

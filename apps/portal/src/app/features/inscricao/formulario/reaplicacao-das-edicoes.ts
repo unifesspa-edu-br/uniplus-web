@@ -1,3 +1,4 @@
+import { conteudoIgualSemOrdemDeChaves as conteudoIgual } from '@uniplus/shared-utils';
 import type { SimulacaoDoFormulario, ValorJson } from '@uniplus/shared-inscricao/formulario';
 
 import { reaplicarListaDeEspera } from './reaplicacao-da-lista-de-espera';
@@ -7,7 +8,6 @@ import { nomearAvisoDaOcorrencia } from './nome-do-aviso-de-grupo';
 import type { FormularioCarregado } from './formularios-da-inscricao';
 import type { InscricaoCarregada } from './leitura-da-inscricao';
 import {
-  iguais,
   mudancas,
   type AvisoDeEdicao,
   type EdicaoDoFormulario,
@@ -48,7 +48,7 @@ function registrarDivergencia(
   mudanca: Mudanca<unknown>,
   gravado: unknown,
 ): void {
-  if (!iguais(mudanca.anterior, gravado) && !iguais(mudanca.valor, gravado)) {
+  if (!conteudoIgual(mudanca.anterior, gravado) && !conteudoIgual(mudanca.valor, gravado)) {
     contexto.divergentes.push({ ...aviso, motivo: 'divergente', valorGravado: gravado });
   }
 }
@@ -89,7 +89,7 @@ function avisoParaResposta(codigo: string, dados: DadosDaReaplicacao): AvisoDeEd
     rotulo: antigo.apresentacao.rotulo,
     tipo: 'resposta',
     presente: !!atual,
-    igual: !!atual && iguais(definicaoDoItem(antigo), definicaoDoItem(atual)),
+    igual: !!atual && conteudoIgual(definicaoDoItem(antigo), definicaoDoItem(atual)),
   });
 }
 
@@ -197,7 +197,7 @@ function avisoParaGrupo(codigo: string, dados: DadosDaReaplicacao): AvisoDeEdica
     rotulo: antigo.rotulo,
     tipo: 'grupo',
     presente: !!atual,
-    igual: !!atual && iguais(definicaoDoGrupo(antigo), definicaoDoGrupo(atual)),
+    igual: !!atual && conteudoIgual(definicaoDoGrupo(antigo), definicaoDoGrupo(atual)),
   });
 }
 

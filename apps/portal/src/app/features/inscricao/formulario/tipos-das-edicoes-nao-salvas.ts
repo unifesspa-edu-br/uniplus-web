@@ -1,3 +1,4 @@
+import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
 import type { SimulacaoDoFormulario, ValorJson } from '@uniplus/shared-inscricao/formulario';
 
 import type { OfertasEscolhidas } from './corpo-da-inscricao';
@@ -53,20 +54,6 @@ export interface ResultadoDasEdicoes {
   readonly divergentes: readonly AvisoDeEdicao[];
 }
 
-function normalizar(valor: unknown): unknown {
-  if (Array.isArray(valor)) return valor.map(normalizar);
-  if (valor === null || typeof valor !== 'object') return valor;
-  return Object.fromEntries(
-    Object.entries(valor)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([chave, conteudo]) => [chave, normalizar(conteudo)]),
-  );
-}
-
-export function iguais(a: unknown, b: unknown): boolean {
-  return JSON.stringify(normalizar(a)) === JSON.stringify(normalizar(b));
-}
-
 export function mudancas<T>(
   anterior: Readonly<Record<string, T>>,
   atual: Readonly<Record<string, T>>,
@@ -74,7 +61,7 @@ export function mudancas<T>(
   const codigos = new Set([...Object.keys(anterior), ...Object.keys(atual)]);
   return Object.fromEntries(
     [...codigos]
-      .filter((codigo) => !iguais(anterior[codigo], atual[codigo]))
+      .filter((codigo) => !conteudoIgualSemOrdemDeChaves(anterior[codigo], atual[codigo]))
       .map((codigo) => [codigo, { anterior: anterior[codigo], valor: atual[codigo] }]),
   );
 }

@@ -1,3 +1,4 @@
+import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
 import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   campoEm,
@@ -32,9 +33,9 @@ function atualizarRecusaDaOcorrencia(
 ): readonly ErroDoServidor[] {
   if (ponto.dado && /\[\d+\]$/.test(erro.campo))
     return atualizarRecusaIndexada(erro, grupo, ponto.ocorrencia, atual);
-  return mesmoValor(
-    respostaRecusada(ponto.ocorrencia, ponto.dado),
-    respostaRecusada(atual, ponto.dado),
+  return conteudoIgualSemOrdemDeChaves(
+    respostaRecusada(ponto.ocorrencia, ponto.dado) ?? null,
+    respostaRecusada(atual, ponto.dado) ?? null,
   )
     ? [erro]
     : [];
@@ -64,10 +65,6 @@ function pontoDaRecusa(erro: ErroDoServidor, grupo: string, antes: readonly Ocor
 function respostaRecusada(ocorrencia: OcorrenciaSimulada, dado: string | null) {
   if (dado === null) return ocorrencia.respostas;
   return ocorrencia.respostas?.[dado];
-}
-
-function mesmoValor(a: unknown, b: unknown): boolean {
-  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
 /** O campo — o código de um campo, grupo ou termo, ou de dentro de um grupo — é deste passo. */
