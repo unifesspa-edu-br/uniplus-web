@@ -52,7 +52,7 @@ describe('saída da inscrição enviada', () => {
       alteracaoNaoEnviada: { formulariosComArquivoAlterado: ['INSCRICAO'] },
     });
     const tela = await cenario.abrir();
-    expect(tela.querySelector('[role="status"]')?.textContent).toContain('arquivo não enviada');
+    expect(tela.querySelector('[role="status"]')?.textContent).toContain('Você alterou arquivos');
     expect(cenario.fixture.componentInstance.confirmarSaida()).toBe(true);
   });
 });
