@@ -23777,6 +23777,31 @@
         "type": "string",
         "description": "- \u0060TODOS_OS_TITULARES\u0060: Todos os titulares votam\n- \u0060PRESIDENCIA_NO_QUORUM\u0060: A presid\u00EAncia encerra ao atingir o qu\u00F3rum"
       },
+      "EnvioDeFormulario": {
+        "required": [
+          "formularioCodigo",
+          "faseChave",
+          "versaoConfiguracaoId",
+          "enviadoEm"
+        ],
+        "type": "object",
+        "properties": {
+          "formularioCodigo": {
+            "type": "string"
+          },
+          "faseChave": {
+            "type": "string"
+          },
+          "versaoConfiguracaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enviadoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "EnvioDoComprovanteDto": {
         "required": [
           "numeroInscricao",
@@ -26181,6 +26206,15 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "formulariosEnviados": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/EnvioDeFormulario"
+            }
           }
         }
       },
@@ -26261,7 +26295,8 @@
           "formulario",
           "escolhasDeCurso",
           "eTag",
-          "avaliacao"
+          "avaliacao",
+          "formulariosEnviados"
         ],
         "type": "object",
         "properties": {
@@ -26293,6 +26328,12 @@
           },
           "avaliacao": {
             "$ref": "#/components/schemas/AvaliacaoDaInscricaoDto"
+          },
+          "formulariosEnviados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvioDeFormulario"
+            }
           }
         }
       },

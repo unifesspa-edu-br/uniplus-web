@@ -131,16 +131,21 @@ function respostasDaInscricao(enviada: boolean): InscricaoDto['formulario'] {
   };
 }
 
+function situacaoDaInscricao(enviada: boolean): InscricaoDto['situacao'] {
+  return {
+    codigo: (enviada ? 'ENVIADA' : 'RASCUNHO') as SituacaoInscricaoCodigo,
+    rotulo: enviada ? 'Enviada' : 'Rascunho',
+  };
+}
+
 export function inscricao(enviada: boolean): InscricaoDto {
   return {
     id: INSCRICAO_SIMULADA_ID,
     processoSeletivoId: PROCESSO_SIMULADO_ID,
-    situacao: {
-      codigo: (enviada ? 'ENVIADA' : 'RASCUNHO') as SituacaoInscricaoCodigo,
-      rotulo: enviada ? 'Enviada' : 'Rascunho',
-    },
+    situacao: situacaoDaInscricao(enviada),
     numeroInscricao: enviada ? '2027-000001' : null,
     eTag: '"inscricao:1"',
+    formulariosEnviados: [],
     formulario: respostasDaInscricao(enviada),
     avaliacao: avaliacao as InscricaoDto['avaliacao'],
     escolhasDeCurso,

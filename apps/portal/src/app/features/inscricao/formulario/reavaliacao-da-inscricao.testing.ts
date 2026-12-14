@@ -44,6 +44,7 @@ const INSCRICAO_EM_RASCUNHO: InscricaoDto = {
     ofertas: [],
   },
   eTag: '"inscricao-1:1"',
+  formulariosEnviados: [],
   avaliacao: avaliacao('Ampla concorrência'),
 };
 

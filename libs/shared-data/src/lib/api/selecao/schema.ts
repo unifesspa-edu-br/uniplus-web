@@ -5991,6 +5991,14 @@ export interface components {
          * @enum {string}
          */
         readonly EncerramentoDaVotacaoCodigo: EncerramentoDaVotacaoCodigo;
+        readonly EnvioDeFormulario: {
+            readonly formularioCodigo: string;
+            readonly faseChave: string;
+            /** Format: uuid */
+            readonly versaoConfiguracaoId: string;
+            /** Format: date-time */
+            readonly enviadoEm: string;
+        };
         readonly EnvioDoComprovanteDto: {
             readonly numeroInscricao: string;
             /** Format: date-time */
@@ -6671,6 +6679,7 @@ export interface components {
             readonly podeEmitirComprovante: boolean;
             /** Format: int32 */
             readonly numeroDoUltimoComprovante: null | number;
+            readonly formulariosEnviados?: null | readonly components["schemas"]["EnvioDeFormulario"][];
         };
         readonly InscricaoDoProcessoDto: {
             /** Format: uuid */
@@ -6695,6 +6704,7 @@ export interface components {
             readonly escolhasDeCurso: components["schemas"]["EscolhasDeCursoDaInscricaoDto"];
             readonly eTag: string;
             readonly avaliacao: components["schemas"]["AvaliacaoDaInscricaoDto"];
+            readonly formulariosEnviados: readonly components["schemas"]["EnvioDeFormulario"][];
         };
         readonly InscricaoNoComprovanteDto: {
             /** Format: uuid */

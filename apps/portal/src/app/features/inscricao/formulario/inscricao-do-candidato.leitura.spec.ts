@@ -51,6 +51,7 @@ const RASCUNHO: InscricaoDto = {
     ofertas: [],
   },
   eTag: '"inscricao-1:1"',
+  formulariosEnviados: [],
   avaliacao: {
     modalidades: { derivada: false, situacao: null, itens: [], pendencias: [] },
     documentos: { fases: [] },
