@@ -274,6 +274,7 @@ export const campoDe = (tela: HTMLElement, dado: string): HTMLInputElement =>
 export class CenarioDaInscricao {
   readonly servico = new ServicoDublê();
   readonly removerDoEnvio = vi.fn().mockResolvedValue({ ok: true });
+  readonly descartarDoEnvio = vi.fn().mockResolvedValue({ ok: true });
   readonly arquivosDoEnvio = signal<readonly ArquivoEnviado[]>([]);
   readonly mudancasDoEnvio = signal(0);
   readonly ocupadoDoEnvio = signal(false);
@@ -378,10 +379,10 @@ export class CenarioDaInscricao {
       ocupado: this.ocupadoDoEnvio,
       enviar: vi.fn(),
       remover: this.removerDoEnvio,
+      descartarAlteracoes: this.descartarDoEnvio,
     });
     return { provide: EnvioDeDocumentosDaInscricao, useValue: { paraOProcesso } };
   }
-
   private provedorDaConta(): Provider {
     return { provide: UserContextService, useValue: { user: this.conta } };
   }
@@ -393,7 +394,6 @@ export class CenarioDaInscricao {
       { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useValue: this.leituraDeMunicipio },
     ];
   }
-
   private provedorDoRelogio(): Provider {
     return { provide: RELOGIO, useValue: () => this.agora };
   }

@@ -9,7 +9,7 @@ export class DescarteDasAlteracoesDeArquivos {
   private readonly anuncio = inject(AnuncioDaInscricao);
   readonly ocupado = signal(false);
   readonly erro = signal<string | null>(null);
-  readonly indisponivel = computed(() => this.gravacao.bloqueada());
+  readonly indisponivel = computed(() => this.gravacao.bloqueada() && !this.ocupado());
 
   async descartar(): Promise<boolean> {
     if (this.ocupado() || this.indisponivel()) return false;

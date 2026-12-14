@@ -10,6 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { type InscricaoDto, SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import { AlertComponent } from '@uniplus/shared-ui/components';
+import { DescarteDasAlteracoesDeArquivosComponent } from './descarte-das-alteracoes-de-arquivos.component';
 import { caminhoDoComprovante, type ItemDaLista } from '../inscricao-lista.model';
 
 let proximoAviso = 0;
@@ -17,7 +18,7 @@ let proximoAviso = 0;
 @Component({
   selector: 'ptl-aviso-da-situacao-da-inscricao',
   standalone: true,
-  imports: [AlertComponent, RouterLink],
+  imports: [AlertComponent, RouterLink, DescarteDasAlteracoesDeArquivosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aviso-da-situacao-da-inscricao.component.html',
 })
@@ -48,9 +49,13 @@ export class AvisoDaSituacaoDaInscricaoComponent {
     return estado ? JSON.stringify([estado, this.inscricao()?.numeroDoComprovante ?? null]) : null;
   });
 
+  protected focarASituacao(): void {
+    this.grupo()?.nativeElement.focus();
+  }
+
   constructor() {
     effect(() => {
-      if (this.chaveDoFoco()) queueMicrotask(() => this.grupo()?.nativeElement.focus());
+      if (this.chaveDoFoco()) queueMicrotask(() => this.focarASituacao());
     });
   }
 }
