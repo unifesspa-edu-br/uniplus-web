@@ -28,6 +28,7 @@ export type RecursoDoProcesso =
   | 'aplicacaoDeModelo'
   | 'referenciaTemporal'
   | 'identificadorLegivel'
+  | 'localidade'
   | 'iniciacaoDoEdital';
 
 export type OperacaoRetida = 'criacao' | 'confirmacaoDoEdital';

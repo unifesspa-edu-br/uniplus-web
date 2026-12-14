@@ -241,13 +241,8 @@ describe('ProcessoSeletivoPage — retomada por endereço', MONTAGEM_LENTA, () =
     expect(host.querySelector<HTMLSelectElement>('#f-origem')?.value).toBe('INSCRICAO_PROPRIA');
   });
 
-  /**
-   * O município congelado era um parágrafo solto ao lado de um botão inerte,
-   * enquanto os vizinhos eram campos: quem lê a tela via um dado à deriva no
-   * meio do formulário. Congelado, ele é um campo desabilitado como os outros,
-   * e a ação de trocar — que não faz nada nesse estado — sai da tela.
-   */
-  it('mostra o município congelado como campo, sem ação de troca', async () => {
+  /** Em rascunho, o município é o campo da identificação que ainda se corrige depois de criado. */
+  it('mostra o município do rascunho como campo, com a ação de troca', async () => {
     const cenario = montar();
     await propagar();
     cenario.fixture.detectChanges();
@@ -256,9 +251,9 @@ describe('ProcessoSeletivoPage — retomada por endereço', MONTAGEM_LENTA, () =
 
     const municipio = cenario.host.querySelector<HTMLInputElement>('#f-localidade');
     expect(municipio?.value).toBe('Marabá — PA');
-    expect(municipio?.disabled).toBe(true);
+    expect(municipio?.disabled).toBe(false);
     expect(municipio?.classList.contains('input')).toBe(true);
-    expect(cenario.host.textContent).not.toContain('Trocar município');
+    expect(cenario.host.textContent).toContain('Trocar município');
   });
 
   /** Campo congelado precisa mostrar o valor, não só recusar edição. */

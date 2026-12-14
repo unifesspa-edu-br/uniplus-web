@@ -30,6 +30,7 @@ import { ErroDoCampoComponent } from './erro-do-campo.component';
 import { MunicipioDoProcessoComponent } from './municipio-do-processo.component';
 import { CatalogoDeUnidades } from './servicos/catalogo-de-unidades.service';
 import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.service';
+import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
 import type { CampoDaIdentificacao } from './recusas-da-criacao';
 import { validarIdentificacao } from './validacao-da-identificacao';
 import { provePassoDoWizard } from '../../passo-do-wizard';
@@ -64,6 +65,7 @@ export const ORIGENS_CANDIDATOS: readonly {
   providers: [
     CatalogoDeUnidades,
     { provide: BUSCA_DE_MUNICIPIOS, useFactory: buscaDeMunicipiosNoGeo },
+    GravacaoDoMunicipio,
     GravacaoDaIdentificacao,
     provePassoDoWizard(IdentificacaoPassoComponent),
   ],
@@ -96,8 +98,8 @@ export class IdentificacaoPassoComponent {
   });
   /**
    * Enquanto o cadastro inicial não existe, o operador pode corrigir tudo;
-   * depois de criado, o contrato não expõe atualização de identificação, então
-   * os campos que compuseram o comando ficam somente-leitura.
+   * depois de criado, nome, unidade e origem ficam somente-leitura, porque o
+   * contrato não expõe atualização deles.
    */
   readonly camposDoComandoBloqueados = computed(() => this.store.cadastroInicialCongelado());
   /**
@@ -152,7 +154,7 @@ export class IdentificacaoPassoComponent {
    */
   rotuloDeAvanco(): string {
     if (this.store.processoSeletivoId() !== null) {
-      return this.gravacao.identificadorAGravar() === null ? 'Próximo' : 'Gravar e avançar';
+      return this.gravacao.temAlteracaoAGravar() ? 'Gravar e avançar' : 'Próximo';
     }
     if (this.store.criacaoIndefinida()) return 'Repetir a gravação';
     return 'Gravar e avançar';
@@ -160,9 +162,9 @@ export class IdentificacaoPassoComponent {
 
   /**
    * Resumo do que a criação vai gravar, para conferência antes de qualquer
-   * requisição. Nenhum destes campos é alterável depois — o contrato não expõe
-   * atualização deles — e o aviso que hoje só aparece com o cadastro já criado
-   * chega aqui a tempo de o operador desistir.
+   * requisição. Só o município é alterável depois — o contrato não expõe
+   * atualização dos demais — e o aviso que hoje só aparece com o cadastro já
+   * criado chega aqui a tempo de o operador desistir.
    *
    * Devolve `null` com o processo já criado: não há o que gravar, e o passo
    * volta a ser navegação como os outros.
@@ -174,7 +176,7 @@ export class IdentificacaoPassoComponent {
     return {
       titulo: 'Confirmar o cadastro do processo seletivo',
       aviso:
-        'Estes dados não poderão ser alterados depois de gravados. Confira antes de continuar.',
+        'Depois de gravados, nome, tipo do processo, unidade administradora e origem dos candidatos não poderão ser alterados. Confira antes de continuar.',
       rotuloDeConfirmar: 'Gravar processo',
       itens: this.itensDaConfirmacao(),
     };

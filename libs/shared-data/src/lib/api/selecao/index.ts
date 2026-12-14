@@ -156,6 +156,7 @@ export type {
   ConfiguracaoDerivacaoInput,
   DefinirFormularioRequest,
   DefinirIdentificadorLegivelRequest,
+  DefinirLocalidadeRequest,
   DefinirItensDoFormularioRequest,
   DefinirReferenciaTemporalDadosRequest,
   DefinirTermosDoFormularioRequest,

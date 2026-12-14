@@ -117,6 +117,26 @@ function recusasDaLista(problema: ProblemDetails) {
 }
 
 /**
+ * As recusas da troca de município, todas do mesmo campo: o pedido só leva o trio do município, e
+ * o `nome` que ele aponta é o da cidade, não o do processo.
+ */
+export function recusasDoMunicipio(
+  problema: ProblemDetails,
+  titulo: string,
+): ReadonlyMap<CampoDaIdentificacao, readonly RecusaDoCampo[]> {
+  const causas = problema.errors ?? [];
+  const recusas =
+    causas.length === 0
+      ? [{ codigo: problema.code, mensagem: titulo, pagina: paginaDoProblema(problema) }]
+      : causas.map((causa) => ({
+          codigo: causa.code,
+          mensagem: causa.message,
+          pagina: paginaDoErro(problema, causa.code),
+        }));
+  return new Map([['localidade', recusas]]);
+}
+
+/**
  * O resumo do passo: a mensagem de cada causa, na ordem recebida, cada uma uma só vez no
  * conjunto — com ou sem campo. Sem lista, o título da recusa.
  */

@@ -1,0 +1,106 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { GEO_BASE_PATH } from '@uniplus/shared-data/geo';
+import { ORGANIZACAO_BASE_PATH } from '@uniplus/shared-data/organizacao';
+import { SELECAO_BASE_PATH, SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { CadastroInicial } from '../../shared/cadastro-inicial.service';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { dtoComCronograma } from '../../shared/hidratacao.testing';
+import { problema, tick } from './identificacao-identificador.testing';
+import { IdentificacaoPassoComponent } from './identificacao.component';
+
+const BASE = 'http://localhost:5000';
+const MARABA = { codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' };
+const BELEM = { codigoIbge: '1501402', nome: 'Belém', uf: 'PA' };
+
+describe('Correção do município de um processo em rascunho', () => {
+  let componente: IdentificacaoPassoComponent;
+  let store: ProcessoSeletivoStore;
+  let http: HttpTestingController;
+  let host: HTMLElement;
+  let detectar: () => void;
+  const dto = dtoComCronograma({
+    localidade: MARABA,
+    identificadorLegivel: 'medicina-2027',
+    situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.RASCUNHO, nome: 'Rascunho' },
+  });
+  const rota = `${BASE}/api/selecao/processos-seletivos/${dto.id}/localidade`;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [IdentificacaoPassoComponent],
+      providers: [
+        ProcessoSeletivoStore,
+        CadastroInicial,
+        GravacaoDoProcesso,
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
+        { provide: SELECAO_BASE_PATH, useValue: BASE },
+        { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },
+        { provide: GEO_BASE_PATH, useValue: BASE },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(IdentificacaoPassoComponent);
+    componente = fixture.componentInstance;
+    host = fixture.nativeElement as HTMLElement;
+    detectar = () => fixture.detectChanges();
+    store = TestBed.inject(ProcessoSeletivoStore);
+    http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${BASE}/api/organizacao/unidades?limit=100`).flush([]);
+    store.hidratar(dto);
+    detectar();
+  });
+
+  afterEach(() => http.verify());
+
+  function escolher(localidade: typeof BELEM): void {
+    store.patchObjectSection('identificacao', { localidade });
+    detectar();
+  }
+
+  it('reabre com o município gravado, editável e sem nada a gravar', () => {
+    const campo = host.querySelector<HTMLInputElement>('#f-localidade');
+    expect(campo?.value).toBe('Marabá — PA');
+    expect(campo?.disabled).toBe(false);
+    expect(componente.rotuloDeAvanco()).toBe('Próximo');
+  });
+
+  it('avisa antes e grava o município escolhido ao avançar', async () => {
+    escolher(BELEM);
+    expect(host.querySelector('.alert--warning')?.textContent).toContain('Marabá — PA');
+    expect(componente.rotuloDeAvanco()).toBe('Gravar e avançar');
+
+    const gravacao = componente.persistir();
+    await tick();
+    const pedido = http.expectOne(rota);
+    expect(pedido.request.body).toEqual(BELEM);
+    expect(pedido.request.headers.get('Idempotency-Key')).toBeTruthy();
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(await gravacao).toEqual({ valid: true });
+    detectar();
+    expect(componente.rotuloDeAvanco()).toBe('Próximo');
+    expect(host.querySelector('.alert--warning')).toBeNull();
+  });
+
+  it('mostra a recusa junto do município, mesmo a que aponta o nome da cidade', async () => {
+    escolher(BELEM);
+    const gravacao = componente.persistir();
+    await tick();
+    const recusa = problema(422, 'uniplus.teste.recusa', 'Recusado');
+    const errors = [{ field: 'nome', code: 'uniplus.teste.nome', message: 'Cidade recusada.' }];
+    http.expectOne(rota).flush({ ...recusa.body, errors }, recusa.opts);
+
+    expect((await gravacao).valid).toBe(false);
+    detectar();
+    expect(host.querySelector('#f-localidade-erro')?.textContent).toContain('Cidade recusada.');
+    const campo = host.querySelector('#f-localidade');
+    expect(campo?.getAttribute('aria-describedby')).toContain('f-localidade-erro');
+    expect(host.querySelector('#f-nome')?.getAttribute('aria-invalid')).toBeNull();
+  });
+});

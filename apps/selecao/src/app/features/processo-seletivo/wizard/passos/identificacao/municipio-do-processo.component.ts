@@ -15,6 +15,7 @@ import {
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { ErroDoCampoComponent } from './erro-do-campo.component';
 import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.service';
+import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
 
 /** O município cujo calendário rege os prazos do processo. */
 @Component({
@@ -29,12 +30,14 @@ export class MunicipioDoProcessoComponent {
   private readonly nomes = inject(NomesDeMunicipios);
   protected readonly gravacao = inject(GravacaoDaIdentificacao);
 
+  protected readonly municipio = inject(GravacaoDoMunicipio);
+
   readonly invalido = input.required<boolean>();
 
   /** O combobox do município: o rótulo do campo aponta para o id que ele gera. */
   protected readonly campoDoMunicipio = viewChild(ValorDeMunicipioComponent);
 
-  protected readonly bloqueado = computed(() => this.store.cadastroInicialCongelado());
+  protected readonly bloqueado = computed(() => !this.municipio.editavel());
 
   protected escolher(codigos: readonly string[]): void {
     const municipio = this.nomes.municipio(codigos[0] ?? '');

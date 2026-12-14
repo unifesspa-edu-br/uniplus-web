@@ -9,8 +9,8 @@ import { desempateDe, hidratarDraft } from './shared/hidratacao';
 
 /**
  * Projeta o detalhe oficial sobre o rascunho e marca o processo como já criado: os campos
- * do comando de identificação ficam bloqueados, como depois de uma criação nesta sessão, porque o
- * contrato não expõe atualização deles.
+ * de identificação sem operação de atualização ficam bloqueados, como depois de uma criação nesta
+ * sessão.
  */
 export function hidratarProcesso(store: ProcessoSeletivoStore, dto: ProcessoSeletivoDto): void {
   if (store.processoSeletivoId() !== dto.id) {
@@ -42,6 +42,7 @@ export function registrarGravadoLido(store: ProcessoSeletivoStore, dto: Processo
   registrarVagasGravadas(store, dto);
   store.cascataNoServidor.set(dto.cascata != null);
   store.identificadorGravado.set(dto.identificadorLegivel ?? null);
+  store.localidadeGravada.set(dto.localidade);
   registrarProvaPresencial(store, dto);
 }
 

@@ -234,6 +234,7 @@ describe('Recusas da criação do processo junto de cada campo', () => {
       id: processoId,
       situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.RASCUNHO, rotulo: 'Rascunho' },
       identificadorLegivel: null,
+      localidade: cenario.store.draft().identificacao.localidade,
     } as unknown as ProcessoSeletivoDto);
     cenario.fixture.detectChanges();
     const url = `${URL_DA_CRIACAO}/${processoId}/identificador-legivel`;
