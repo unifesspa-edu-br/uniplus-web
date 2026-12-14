@@ -144,10 +144,11 @@ test('após o prazo, não oferece exclusão e a API recusa o pedido', async ({ p
     );
     await page.reload();
     const autorizacaoDaSessao = await obterAutorizacao(await resposta);
-    await irParaSecao(page, 'Documentos');
-    const lista = page.getByRole('list', { name: 'Arquivos: Comprovante de residência' });
-    await expect(lista.getByRole('listitem')).toHaveCount(1);
-    await expect(lista.getByRole('button', { name: /^Remover / })).toHaveCount(0);
+    await expect(
+      page.getByText('Não é possível corrigir esta inscrição agora.', { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Seções do formulário' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Remover / })).toHaveCount(0);
     return autorizacaoDaSessao;
   });
   await test.step('Conferir a recusa da API', async () => {
