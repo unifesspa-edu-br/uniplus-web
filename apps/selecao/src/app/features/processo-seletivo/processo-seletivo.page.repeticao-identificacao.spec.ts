@@ -64,6 +64,7 @@ describe('Repetição da identificação pelo rodapé', () => {
     const store = fixture.componentInstance.store;
     store.processoSeletivoId.set(PROCESSO_ID);
     store.identificadorGravado.set('anterior');
+    store.localidadeGravada.set({ codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' });
     preencherIdentificacao(store);
     store.goTo(1);
     fixture.detectChanges();

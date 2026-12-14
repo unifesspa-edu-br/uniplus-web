@@ -99,6 +99,7 @@ export type DefinirTermosDoFormularioRequest =
 export type AplicacaoDeModeloInput = components['schemas']['AplicacaoDeModeloInput'];
 export type AplicacaoDeModeloDto = components['schemas']['AplicacaoDeModeloDto'];
 export type ParteDescartadaDto = components['schemas']['ParteDescartadaDto'];
+export type DefinirLocalidadeRequest = components['schemas']['DefinirLocalidadeRequest'];
 export type DefinirIdentificadorLegivelRequest =
   components['schemas']['DefinirIdentificadorLegivelRequest'];
 export type BaseLegalDto = components['schemas']['BaseLegalDto'];

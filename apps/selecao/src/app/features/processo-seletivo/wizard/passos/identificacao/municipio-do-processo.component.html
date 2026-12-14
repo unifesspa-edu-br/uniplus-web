@@ -38,6 +38,15 @@
   />
 }
 <sel-erro-do-campo campo="localidade" />
+<div role="status">
+  @if (municipio.substituido(); as anterior) {
+    <p class="alert alert--warning">
+      Ao gravar, os prazos do processo deixam de ser contados pelo calendário de
+      {{ anterior.nome }} — {{ anterior.uf }} e passam a seguir os feriados do município escolhido.
+      Confira o cronograma.
+    </p>
+  }
+</div>
 <p class="field__hint" id="f-localidade-hint">
   Determina quais feriados municipais e estaduais entram na contagem dos prazos de recurso. Costuma
   ser a cidade da unidade administradora, mas não decorre dela: um certame pode correr sob o

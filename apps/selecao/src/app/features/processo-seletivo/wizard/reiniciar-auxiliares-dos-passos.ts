@@ -7,11 +7,17 @@ export function reiniciarAuxiliaresDosPassos(store: ProcessoSeletivoStore): void
   store.oferta.reiniciar();
   store.opcoesDeCursoGravadas.set(null);
   store.cascataNoServidor.set(false);
-  store.identificadorGravado.set(null);
-  store.provaPresencialGravada.set(null);
+  reiniciarDeclaradosNoServidor(store);
   store.documentosParaEscolha.set([]);
   store.camposPostosPelasExigencias.update((atual) => atual.esvaziada());
   store.aplicacoesDeModeloEmAberto.set(new Map());
   store.avisoDocumentos.set(null);
   store.documentosExigidosAguardandoFormulario.set(false);
+}
+
+/** O que o servidor tem dos campos gravados um a um. */
+function reiniciarDeclaradosNoServidor(store: ProcessoSeletivoStore): void {
+  store.identificadorGravado.set(null);
+  store.localidadeGravada.set(null);
+  store.provaPresencialGravada.set(null);
 }

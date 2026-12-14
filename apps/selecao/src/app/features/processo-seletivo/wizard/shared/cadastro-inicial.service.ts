@@ -23,6 +23,7 @@ import {
   PublicacaoDoProcessoApi,
   PublicarProcessoSeletivoRequest,
   DefinirIdentificadorLegivelRequest,
+  DefinirLocalidadeRequest,
 } from '@uniplus/shared-data/selecao';
 
 import { OPERACOES_DE_PUBLICACAO } from '../passos/revisao/operacoes-de-publicacao';
@@ -262,6 +263,20 @@ export class CadastroInicial extends CadastroDeFormularios {
       request,
       (corpoEnviado, contexto) =>
         this.api.definirIdentificadorLegivel(processoSeletivoId, corpoEnviado, contexto),
+      'Identificação',
+    );
+  }
+
+  /** Município cujo calendário rege os prazos. Na recusa inconclusiva, vale o do identificador. */
+  definirLocalidade(
+    processoSeletivoId: string,
+    request: DefinirLocalidadeRequest,
+  ): Promise<ResultadoGravacaoComInconclusiva> {
+    return this.gravacao.gravarPasso(
+      'localidade',
+      request,
+      (corpoEnviado, contexto) =>
+        this.api.definirLocalidade(processoSeletivoId, corpoEnviado, contexto),
       'Identificação',
     );
   }

@@ -88,6 +88,10 @@ export class ProcessoSeletivoStore {
   readonly identificadorGravado = linkedSignal<string | null | undefined>(
     () => this.remoteSnapshot()?.identificadorLegivel ?? null,
   );
+  /** O município como o servidor o tem; `undefined` quando uma gravação ficou sem resposta. */
+  readonly localidadeGravada = linkedSignal<WizardDraft['identificacao']['localidade'] | undefined>(
+    () => this.remoteSnapshot()?.localidade ?? null,
+  );
   readonly provaPresencialGravada = signal<ReturnType<typeof provaPresencialDe> | null>(null);
   readonly opcoesDeCursoGravadas = signal<number | null>(null);
   /** Uma gravação ficou sem resposta conclusiva: o que o servidor tem só uma releitura diz. */
@@ -143,11 +147,10 @@ export class ProcessoSeletivoStore {
   readonly geracao = signal(0);
 
   /**
-   * Depois de criado, os dados que compuseram o comando de criação não podem
-   * mais ser alterados: o contrato não expõe atualização de identificação e a
-   * unidade administradora é imutável no agregado por definição. Vale também
-   * enquanto uma criação inconclusiva aguarda retentativa — inclusive para o
-   * tipo, escolhido no passo 1.
+   * Depois de criado, nome, tipo, unidade administradora e origem dos candidatos não
+   * podem mais ser alterados: o contrato não expõe atualização deles. Município e
+   * identificador legível têm operação própria. Vale também enquanto uma criação
+   * inconclusiva aguarda retentativa — inclusive para o tipo, escolhido no passo 1.
    */
   readonly cadastroInicialCongelado = computed(
     () => this.processoSeletivoId() !== null || this.salvando() || this.criacaoIndefinida(),

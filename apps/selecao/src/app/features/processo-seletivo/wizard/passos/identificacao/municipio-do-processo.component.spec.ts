@@ -12,6 +12,7 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.service';
+import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
 import { MunicipioDoProcessoComponent } from './municipio-do-processo.component';
 
 const MARABA = { codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' };
@@ -31,6 +32,7 @@ describe('Município que rege os prazos', () => {
         ProcessoSeletivoStore,
         CadastroInicial,
         GravacaoDoProcesso,
+        GravacaoDoMunicipio,
         GravacaoDaIdentificacao,
         { provide: SELECAO_BASE_PATH, useValue: 'http://localhost:5000' },
         provideHttpClient(withInterceptors([apiResultInterceptor])),
@@ -148,14 +150,14 @@ describe('Município que rege os prazos', () => {
     expect(host.querySelector('[role="status"]')?.textContent).toContain('Nenhum município');
   });
 
-  it('bloqueia a busca quando o processo já foi gravado', () => {
-    store.processoSeletivoId.set('processo');
+  it('bloqueia a busca durante uma gravação', () => {
+    store.salvando.set(true);
     detectar();
     expect(campo().disabled).toBe(true);
     expect(host.querySelector('label')?.htmlFor).toBe(campo().id);
   });
 
-  it('permite trocar o município e mantém o campo bloqueado após gravação', () => {
+  it('permite trocar o município do processo em rascunho e bloqueia durante a gravação', () => {
     store.patchObjectSection('identificacao', { localidade: MARABA });
     detectar();
     (host.querySelector('button') as HTMLButtonElement).click();
@@ -163,6 +165,9 @@ describe('Município que rege os prazos', () => {
     expect(store.draft().identificacao.localidade).toBeNull();
     store.patchObjectSection('identificacao', { localidade: MARABA });
     store.processoSeletivoId.set('processo');
+    detectar();
+    expect(host.querySelector<HTMLInputElement>('#f-localidade')?.disabled).toBe(false);
+    store.salvando.set(true);
     detectar();
     expect(host.querySelector<HTMLInputElement>('#f-localidade')?.disabled).toBe(true);
     expect(host.querySelector('button')).toBeNull();

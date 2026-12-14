@@ -7,6 +7,7 @@ import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
 import { ValidacaoDoPasso } from '../../../processo-seletivo.models';
+import type { LocalidadeSelecionada } from '../../../modelos/identificacao.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
 import {
@@ -23,9 +24,11 @@ import {
   ID_DO_CAMPO,
   idDaRecusaDoCampo,
   recusasDosCampos,
+  recusasDoMunicipio,
   resumoDasRecusas,
 } from '../recusas-da-criacao';
 import type { ResultadoDaValidacao } from '../validacao-da-identificacao';
+import { GravacaoDoMunicipio } from './gravacao-do-municipio.service';
 
 const AVISO_DE_CRIACAO_INDEFINIDA =
   'Não é possível saber se o cadastro chegou a ser criado; use "Tentar novamente" para repetir o mesmo envio.';
@@ -41,7 +44,7 @@ export interface ErroDoCampo {
 
 /**
  * A gravação da identificação: cria o processo ao concluir o passo e, com o processo criado,
- * declara o identificador legível quando ele mudou.
+ * declara o identificador legível e o município quando eles mudaram.
  */
 @Injectable()
 export class GravacaoDaIdentificacao {
@@ -56,11 +59,13 @@ export class GravacaoDaIdentificacao {
         if (aviso.recurso === 'identificadorLegivel') {
           this.concluirIdentificador(this.identificadorGravado());
         }
+        if (aviso.recurso === 'localidade') this.limparRecusas();
       });
   }
 
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
+  private readonly municipio = inject(GravacaoDoMunicipio);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly injector = inject(Injector);
 
@@ -186,7 +191,7 @@ export class GravacaoDaIdentificacao {
    */
   async persistir(): Promise<ValidacaoDoPasso> {
     const existente = this.store.processoSeletivoId();
-    if (existente !== null) return this.gravarIdentificador(existente);
+    if (existente !== null) return this.gravarAlteracoes(existente);
 
     const processoId = await this.garantirProcessoCriado();
     if (processoId === null) return this.recusaDaCriacao();
@@ -245,6 +250,7 @@ export class GravacaoDaIdentificacao {
     this.limparRecusas();
     this.store.criacaoIndefinida.set(false);
     this.identificadorGravado.set(identificador);
+    this.municipio.registrarCriada();
     this.store.processoSeletivoId.set(processoId);
     return processoId;
   }
@@ -279,13 +285,44 @@ export class GravacaoDaIdentificacao {
     return resumoDasRecusas(problem, this.problemI18n.resolve(problem).title);
   }
 
-  /** Grava o identificador de um processo já criado, quando ele mudou. */
-  private async gravarIdentificador(processoId: string): Promise<ValidacaoDoPasso> {
-    const identificador = this.identificadorAGravar();
-    if (identificador === null) return { valid: true };
+  /** Há o que gravar num processo já criado. */
+  temAlteracaoAGravar(): boolean {
+    return this.identificadorAGravar() !== null || this.municipio.aGravar() !== null;
+  }
+
+  private async gravarAlteracoes(processoId: string): Promise<ValidacaoDoPasso> {
+    if (!this.temAlteracaoAGravar()) return { valid: true };
     if (this.store.salvando()) return { valid: false, messages: [] };
 
-    return gravarNoPasso(this.store, () => this.declararIdentificador(processoId, identificador));
+    return gravarNoPasso(this.store, () => this.gravarEmOrdem(processoId));
+  }
+
+  /** O que ficou recusado interrompe a ordem: o município só vai depois do identificador aceito. */
+  private async gravarEmOrdem(processoId: string): Promise<ValidacaoDoPasso> {
+    const identificador = this.identificadorAGravar();
+    const localidade = this.municipio.aGravar();
+    if (identificador !== null) {
+      const resultado = await this.declararIdentificador(processoId, identificador);
+      if (!resultado.valid) return resultado;
+    }
+    return localidade === null ? { valid: true } : this.declararMunicipio(processoId, localidade);
+  }
+
+  private async declararMunicipio(
+    processoId: string,
+    localidade: LocalidadeSelecionada,
+  ): Promise<ValidacaoDoPasso> {
+    const geracao = this.store.geracao();
+    const resultado = await this.municipio.gravar(processoId, localidade);
+    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    if (!resultado.ok) return this.recusaDaTrocaDeMunicipio(resultado.problem);
+    this.limparRecusas();
+    return { valid: true };
+  }
+
+  private recusaDaTrocaDeMunicipio(problem: ProblemDetails): ValidacaoDoPasso {
+    this.apontar(recusasDoMunicipio(problem, this.problemI18n.resolve(problem).title));
+    return recusaDoServidor(problem, this.resumoDaRecusa(problem));
   }
 
   private async declararIdentificador(processoId: string, identificador: string) {
@@ -317,6 +354,10 @@ export class GravacaoDaIdentificacao {
   private apontarRecusasDosCampos(problem: ProblemDetails): void {
     const erros = recusasDosCampos(problem, this.problemI18n.resolve(problem).title);
     if (erros.size === 0 && (problem.errors ?? []).length === 0) return;
+    this.apontar(erros);
+  }
+
+  private apontar(erros: ReadonlyMap<CampoDaIdentificacao, readonly RecusaDoCampo[]>): void {
     this.recusasDoServidor.set(erros);
     const primeiro = CAMPOS_NA_ORDEM_DA_TELA.find((campo) => erros.has(campo));
     if (primeiro !== undefined) focarAposRenderizar(this.injector, ID_DO_CAMPO[primeiro]);

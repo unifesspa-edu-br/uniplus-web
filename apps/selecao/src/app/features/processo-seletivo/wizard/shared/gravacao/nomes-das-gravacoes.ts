@@ -20,6 +20,7 @@ export const NOMES_DAS_GRAVACOES: Record<RecursoDoProcesso, { oQue: string }> = 
   termosDoFormulario: { oQue: 'Os termos do formulário' },
   referenciaTemporal: { oQue: 'A referência temporal' },
   identificadorLegivel: { oQue: 'O identificador' },
+  localidade: { oQue: 'O município' },
   publicacao: { oQue: 'A publicação' },
   aplicacaoDeModelo: { oQue: 'O modelo' },
   iniciacaoDoEdital: { oQue: 'O envio do edital' },

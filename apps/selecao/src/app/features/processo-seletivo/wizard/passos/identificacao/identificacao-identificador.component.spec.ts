@@ -105,6 +105,7 @@ describe('IdentificacaoPassoComponent', () => {
       id: PROCESSO_ID,
       situacao: { codigo: status, rotulo: status },
       identificadorLegivel,
+      localidade: MARABA,
     } as unknown as ProcessoSeletivoDto);
     store.patchObjectSection('identificacao', { identificadorLegivel: identificadorLegivel ?? '' });
   }

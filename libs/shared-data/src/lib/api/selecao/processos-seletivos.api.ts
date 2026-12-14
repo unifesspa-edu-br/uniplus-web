@@ -6,6 +6,7 @@ import type {
   AndamentoFasesDto,
   CriarProcessoSeletivoCommand,
   DefinirIdentificadorLegivelRequest,
+  DefinirLocalidadeRequest,
   DefinirAtendimentoEspecializadoRequest,
   DefinirProvaPresencialRequest,
   DefinirTaxaInscricaoRequest,
@@ -63,6 +64,22 @@ export class ProcessosSeletivosApi {
   ): Observable<ApiResult<void>> {
     return this.http.put<ApiResult<void>>(
       this.rotas.doProcesso(processoSeletivoId, 'identificador-legivel'),
+      request,
+      { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
+    );
+  }
+
+  /**
+   * PUT `/api/selecao/processos-seletivos/{id}/localidade` — redeclara o município cujo
+   * calendário rege os prazos. Só em rascunho. Responde 204 sem corpo.
+   */
+  definirLocalidade(
+    processoSeletivoId: string,
+    request: DefinirLocalidadeRequest,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.put<ApiResult<void>>(
+      this.rotas.doProcesso(processoSeletivoId, 'localidade'),
       request,
       { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
     );
