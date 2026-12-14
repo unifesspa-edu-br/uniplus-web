@@ -27,11 +27,6 @@ import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retificacao.component';
 import type { DiferencaDasBancas } from './diferencas-das-bancas';
-import {
-  etapaTemBancaOuRecurso,
-  faseTemBancaOuRecurso,
-  partesAMostrarNasBancas,
-} from './partes-a-mostrar-nas-bancas';
 
 @Component({
   selector: 'sel-bancas-da-retificacao',
@@ -123,20 +118,8 @@ export class BancasDaRetificacaoComponent {
   protected readonly motivos = signal<readonly MotivoDeDecisaoDto[]>([]);
   protected readonly motivosCarregados = signal(false);
   protected readonly falhaDosMotivos = signal(false);
-  protected readonly fases = computed(() =>
-    partesAMostrarNasBancas(
-      this.edicao.documento()?.cronograma?.fases ?? [],
-      this.edicao.base()?.documento.cronograma?.fases,
-      faseTemBancaOuRecurso,
-    ),
-  );
-  protected readonly etapas = computed(() =>
-    partesAMostrarNasBancas(
-      this.edicao.documento()?.etapas ?? [],
-      this.edicao.base()?.documento.etapas,
-      etapaTemBancaOuRecurso,
-    ),
-  );
+  protected readonly fases = computed(() => this.edicao.documento()?.cronograma?.fases ?? []);
+  protected readonly etapas = computed(() => this.edicao.documento()?.etapas ?? []);
 
   protected iniciou = false;
 
