@@ -253,7 +253,7 @@ export const botao = (tela: HTMLElement, texto: string): HTMLButtonElement =>
   ) as HTMLButtonElement;
 
 export function botaoDeEnvio(tela: HTMLElement): HTMLButtonElement {
-  const enviar = botao(tela, 'Enviar inscrição');
+  const enviar = tela.querySelector<HTMLButtonElement>('#enviar-inscricao');
   if (!enviar) throw new Error('Botão Enviar inscrição não encontrado');
   return enviar;
 }

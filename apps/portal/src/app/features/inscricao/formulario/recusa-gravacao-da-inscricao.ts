@@ -18,7 +18,7 @@ import {
 import { juntarTextos } from './recusas-da-inscricao';
 
 const ORIENTACAO_DO_ENVIO_EM_PROCESSAMENTO =
-  'O envio anterior ainda está sendo processado. Para repetir o mesmo envio, selecione “Enviar inscrição” sem alterar as respostas.';
+  'O envio anterior ainda está sendo processado. Para repetir o mesmo envio, envie novamente sem alterar as respostas.';
 
 export const ENVIO_NAO_GRAVADO = 'Este envio não foi gravado. Outra operação estava em andamento.';
 export const SITUACAO_NAO_CONSULTADA =

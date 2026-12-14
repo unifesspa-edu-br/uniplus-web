@@ -49,6 +49,7 @@ import {
 } from './derivados-da-inscricao';
 import { DiaDoEnvio } from './dia-do-envio';
 import { EscolhaDoCurso, PASSO_DO_CURSO } from './escolha-do-curso';
+import { edicoesDaTela, haEdicoes } from './edicoes-nao-salvas';
 import { EscolhaDoCursoComponent } from './escolha-do-curso.component';
 import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
@@ -126,15 +127,24 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   protected readonly PASSO_DO_CURSO = PASSO_DO_CURSO;
   protected readonly SEM_PASSOS: readonly PassoPrefixado[] = [];
-  /** O aviso do bloco de documentos quando as respostas não pedem nada nesta fase. */
   protected readonly semDocumentos =
     'Você não envia documentos nesta etapa. Os documentos que comprovam o que você declarou podem ser ' +
     'pedidos em outras etapas do processo seletivo, conforme o edital.';
 
   private readonly instancias = viewChildren(FormularioDoCandidatoComponent);
   private readonly cursoDaTela = viewChild(EscolhaDoCursoComponent);
+  protected readonly dadoAlterado = computed(() =>
+    haEdicoes(
+      edicoesDaTela(
+        this.leitura.baseDaComparacao(),
+        this.preenchimento.pronto() ? this.preenchimento : undefined,
+        this.escolha,
+      ),
+      this.leitura.baseDaComparacao(),
+      this.respostasFixas(),
+    ),
+  );
 
-  /** As ocorrências de grupo já gravadas: a API só aceita arquivo de uma ocorrência que a inscrição tem. */
   protected readonly ocorrenciasGravadas = computed(
     () =>
       new Set(
@@ -144,7 +154,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
       ),
   );
 
-  /** Cada formulário como a tela o mostra; só muda quando a inscrição é lida de novo. */
   protected readonly formularios = computed(() =>
     this.leitura.formularios().map((carregado) => ({
       carregado,
@@ -210,7 +219,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
     this.escolha.temRecusa() ? PASSO_DO_CURSO : null,
   );
 
-  /** A contagem de pendências fica de fora de propósito: não se repete no fechamento. */
   protected readonly motivoDoEnvioBloqueado = computed<string | null>(() => {
     const partes: string[] = [];
     if (this.escolha.semCurso()) partes.push('Escolha o curso.');
@@ -219,7 +227,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
     return partes.length > 0 ? partes.join(' ') : null;
   });
 
-  /** O motivo do envio bloqueado só vira aviso de erro depois que o candidato tenta enviar ou avançar sem o curso. */
   protected readonly tentouEnviar = signal(false);
 
   protected readonly faltaCorrigir = computed(() => this.preenchimento.pendencias().length > 0);
@@ -243,7 +250,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
     this.abrirOComprovanteDoEnvio();
   }
 
-  /** Só o envio confirmado traz recibo: a recusa e a falha deixam o candidato no formulário. */
   private abrirOComprovanteDoEnvio(): void {
     effect(() => {
       const recibo = this.gravacao.recibo();
@@ -283,19 +289,16 @@ export class InscricaoDoCandidatoPage implements OnInit {
     this.reavaliacao.ofertaMudou();
   }
 
-  /** O curso é obrigatório: mostra a recusa no passo Curso, com o foco no campo. */
   protected recusarCursoAusente(): void {
     this.tentouEnviar.set(true);
     if (this.escolha.semCurso()) this.escolha.recusarCursoAusente();
     else if (this.escolha.faltaLista()) this.escolha.recusarListaAusente();
   }
 
-  /** O candidato vai ao curso que falta escolher, com o foco no campo e sem mostrar recusa. */
   protected irAoCurso(): void {
     this.irAoPassoDoCurso(() => this.cursoDaTela()?.campoPendente() ?? null);
   }
 
-  /** O candidato vai ao campo que o servidor recusou, no formulário dele. */
   protected irARecusa(recusa: RecusaDoResumo): void {
     this.preenchimento.irAoFormulario(recusa.formularioCodigo, (formulario) =>
       formulario.irAoCampoDaRecusa(recusa.campo),
@@ -382,12 +385,10 @@ export class InscricaoDoCandidatoPage implements OnInit {
     this.gravacao.enviar(this.preenchimento);
   }
 
-  /** O campo só existe depois de o passo aparecer: a escolha do foco espera por ele. */
   private irAoCampoRecusado(primeiraRecusada: boolean): void {
     this.irAoPassoDoCurso(() => this.cursoDaTela()?.campoRecusado(primeiraRecusada) ?? null);
   }
 
-  /** O passo do curso é do primeiro formulário. */
   private irAoPassoDoCurso(foco: () => HTMLElement | null): void {
     const primeiro = this.leitura.formularios()[0]?.formulario.codigo;
     if (primeiro === undefined) return;

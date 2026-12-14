@@ -7,6 +7,8 @@ import {
   output,
   signal,
 } from '@angular/core';
+import type { InscricaoDto } from '@uniplus/shared-data/selecao';
+import { formatarPrazoDaCorrecao } from '@uniplus/shared-inscricao/comprovante';
 import { ANCORA_DE_ENVIO } from './destino-da-ancora';
 import type { Operacao } from './gravacao-da-inscricao.tipo';
 
@@ -22,6 +24,10 @@ export class AcoesDaInscricaoComponent {
   protected readonly ancoraDeEnvio = ANCORA_DE_ENVIO;
   readonly noUltimoPasso = input.required<boolean>();
   readonly enviada = input(false);
+  readonly alterada = input(false);
+  readonly alteracaoNaoEnviada = input<InscricaoDto['alteracaoNaoEnviada']>(null);
+  readonly prazoDaCorrecao = input<InscricaoDto['prazoDaCorrecao']>(null);
+  protected readonly textoDoPrazo = computed(() => formatarPrazoDaCorrecao(this.prazoDaCorrecao()));
   /** Uma gravação ou releitura em andamento, ou a página que precisa ser recarregada. */
   readonly bloqueada = input(false);
   readonly operacao = input<Operacao | null>(null);
@@ -29,6 +35,12 @@ export class AcoesDaInscricaoComponent {
   readonly salvar = output<void>();
   readonly salvarESair = output<void>();
   readonly enviar = output<void>();
+
+  protected readonly textoDoEnvio = computed(() => {
+    if (this.operacao() === 'enviando') return 'Enviando…';
+    if (!this.enviada()) return 'Enviar inscrição';
+    return this.alterada() ? 'Enviar as alterações' : 'Reenviar inscrição';
+  });
 
   private readonly botaoDeSalvarAcionado = signal<'rascunho' | 'rascunho-e-sair' | null>(null);
   private readonly limparBotaoAoTerminar = effect(() => {

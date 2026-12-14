@@ -91,7 +91,7 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(cenario.leituraDeMunicipio).not.toHaveBeenCalled();
 
     await cenario.irAoUltimoPasso(tela);
-    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+    await cenario.clicar(botao(tela, 'Reenviar inscrição'));
     expect(cenario.servico.enviados[0].respostas?.['NATURALIDADE_MUNICIPIO']).toBe('2927408');
   });
 

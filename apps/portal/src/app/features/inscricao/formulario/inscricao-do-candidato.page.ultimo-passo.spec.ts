@@ -101,7 +101,7 @@ describe('ações no último passo', () => {
     expect(botao(tela, 'Salvar rascunho')).toBeUndefined();
     expect(botao(tela, 'Salvar rascunho e sair')).toBeUndefined();
     await cenario.irAoUltimoPasso(tela);
-    expect(botao(tela, 'Enviar inscrição')).toBeDefined();
+    expect(botao(tela, 'Reenviar inscrição')).toBeDefined();
   });
 
   it('ao enviar com pendência leva o foco ao campo', async () => {

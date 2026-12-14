@@ -41,7 +41,7 @@ describe('resposta ilegível', () => {
       if (mudou)
         cenario.servico.inscricao = inscricao({ ...RESPONDIDA, situacao: enviada, eTag: 'v2' });
       await cenario.irAoUltimoPasso(tela);
-      await cenario.clicar(botao(tela, 'Enviar inscrição'));
+      await cenario.clicar(botao(tela, 'Reenviar inscrição'));
       expect(tela.textContent).toContain(
         'Não conseguimos confirmar esta correção. Confira o comprovante do último envio.',
       );

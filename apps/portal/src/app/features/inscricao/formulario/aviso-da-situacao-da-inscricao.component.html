@@ -71,8 +71,6 @@
           O prazo para reenviar terminou. Sua inscrição vale como está no seu comprovante; as
           alterações feitas depois não foram consideradas.
         </p>
-      } @else if (textoDoPrazo(); as fim) {
-        <p>Prazo para enviar: {{ fim }}.</p>
       }
       @if (alteracaoNaoEnviada()) {
         @if (!prazoDaAlteracaoEncerrado()) {
@@ -89,7 +87,5 @@
         </ul>
       }
     </ui-alert>
-  } @else if (textoDoPrazo(); as fim) {
-    <p>Prazo para enviar: {{ fim }}.</p>
   }
 </div>
