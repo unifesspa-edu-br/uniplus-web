@@ -25,10 +25,6 @@ import { gravarNoPasso, respostaFoiDescartada } from '../wizard/shared/gravacao/
 import { AVISO_DE_ATO_DIGITADO } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { AcoesDaRecusaNoRascunhoComponent } from './acoes-da-recusa-no-rascunho.component';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
-import {
-  CODIGO_JA_CADASTRADO,
-  LinkDoProcessoJaPublicadoComponent,
-} from './link-do-processo-ja-publicado.component';
 import { outraAcaoEmAndamento } from './outra-acao-em-andamento';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
@@ -44,7 +40,6 @@ type Estado =
     ConfirmDialogComponent,
     FalhaDaApiComponent,
     AcoesDaRecusaNoRascunhoComponent,
-    LinkDoProcessoJaPublicadoComponent,
   ],
   templateUrl: './cadastro-do-processo-do-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,7 +60,6 @@ export class CadastroDoProcessoDoRascunhoComponent {
     this.guardado,
   );
   private estadoAnterior: Estado = { tipo: 'parado' };
-  protected readonly codigoJaCadastrado = CODIGO_JA_CADASTRADO;
   protected readonly estado = signal<Estado>({ tipo: 'parado' });
   protected readonly id = this.store.processoSeletivoId;
   protected readonly atoPendente = atoDigitadoPendente(this.store);

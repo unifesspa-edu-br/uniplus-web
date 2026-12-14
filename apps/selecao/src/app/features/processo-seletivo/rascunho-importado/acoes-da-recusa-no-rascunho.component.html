@@ -13,6 +13,6 @@
     {{ rotuloDeRepetir() }}
   </button>
 }
-@if (problema().status === 409 && problema().code === codigoJaPublicado) {
-  <sel-link-do-processo-ja-publicado [id]="id()" />
+@if (processoJaCriado(problema())) {
+  <sel-link-do-processo-ja-criado [id]="id()" />
 }

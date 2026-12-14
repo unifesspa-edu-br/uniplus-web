@@ -33,9 +33,9 @@ import {
 } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
 import {
-  CODIGO_JA_PUBLICADO,
-  LinkDoProcessoJaPublicadoComponent,
-} from './link-do-processo-ja-publicado.component';
+  LinkDoProcessoJaCriadoComponent,
+  processoJaCriado,
+} from './link-do-processo-ja-criado.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 
@@ -43,14 +43,14 @@ import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-ra
   selector: 'sel-acao-de-publicar-rascunho',
   imports: [
     DialogoDeConfirmacaoDaPublicacaoComponent,
-    LinkDoProcessoJaPublicadoComponent,
+    LinkDoProcessoJaCriadoComponent,
     FalhaDaApiComponent,
   ],
   templateUrl: './acao-de-publicar-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AcaoDePublicarRascunhoComponent {
-  protected readonly codigoJaPublicado = CODIGO_JA_PUBLICADO;
+  protected readonly processoJaCriado = processoJaCriado;
   readonly impedido = input(false);
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);

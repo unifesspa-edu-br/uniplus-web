@@ -31,9 +31,6 @@
               (recarregar)="recarregar.emit()"
               (repetir)="repetir(botaoCadastrar)"
             />
-            @if (problema.status === 409 && problema.code === codigoJaCadastrado) {
-              <sel-link-do-processo-ja-publicado [id]="id()" />
-            }
             @if (problema.status === 404) {
               <a routerLink="/processo-seletivo">Lista de processos</a>
             }

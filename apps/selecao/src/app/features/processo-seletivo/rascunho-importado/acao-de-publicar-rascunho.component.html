@@ -17,8 +17,8 @@
   @if (problema.status !== 412) {
     <div class="alert alert--danger" role="alert">
       <sel-falha-da-api [problema]="problemaParaExibicao(problema)">
-        @if (problema.code === codigoJaPublicado) {
-          <sel-link-do-processo-ja-publicado [id]="store.processoSeletivoId()" />
+        @if (processoJaCriado(problema)) {
+          <sel-link-do-processo-ja-criado [id]="store.processoSeletivoId()" />
         }
       </sel-falha-da-api>
     </div>
