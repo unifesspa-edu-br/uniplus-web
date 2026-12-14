@@ -9,13 +9,25 @@ export function entradaInteiraDaRetificacao() {
   const erro = signal('');
   return {
     erro,
-    validar(id: string, valor: string): boolean {
-      if (!edicao) return true;
-      const mensagem = mensagemDeInteiro(valor, erro);
-      if (mensagem) entradas.marcar(id, mensagem);
-      else entradas.limpar(id);
-      return !mensagem;
+    limpar(id: string): void {
+      erro.set('');
+      entradas.limpar(id);
     },
+    validar: criarValidacao(!!edicao, entradas, erro),
+  };
+}
+
+function criarValidacao(
+  ativa: boolean,
+  entradas: ReturnType<typeof entradasInvalidasDoComponente>,
+  erro: WritableSignal<string>,
+) {
+  return (id: string, valor: string): boolean => {
+    if (!ativa) return true;
+    const mensagem = mensagemDeInteiro(valor, erro);
+    if (mensagem) entradas.marcar(id, mensagem);
+    else entradas.limpar(id);
+    return !mensagem;
   };
 }
 

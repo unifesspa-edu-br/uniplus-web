@@ -52,6 +52,7 @@ export class ComposicaoDaBancaComponent {
   constructor() {
     effect(() => {
       if (this.banca().regraDeDeliberacao?.faixaDeIntegrantes) this.limparExato();
+      else this.limparFaixa();
     });
   }
 

@@ -64,6 +64,21 @@ function mudar(
 }
 
 describe('composição da banca', () => {
+  it.each(['minimo', 'maximo'])('limpa %s quando recebe número exato externamente', (campo) => {
+    const { tela, atual, entradas } = montar();
+    mudar(tela, '#banca-escolha-faixa', '', 'change');
+    mudar(tela, `#banca-${campo}`, '2.5');
+    expect(entradas.primeira()?.id).toBe(`banca-${campo}`);
+    tela.componentRef.setInput('banca', { ...atual(), regraDeDeliberacao: { integrantes: 3 } });
+    tela.detectChanges();
+    expect(entradas.temAlguma()).toBe(false);
+    mudar(tela, '#banca-escolha-faixa', '', 'change');
+    expect(
+      (tela.nativeElement as HTMLElement)
+        .querySelector(`#banca-${campo}`)
+        ?.getAttribute('aria-invalid'),
+    ).toBeNull();
+  });
   it('limpa o erro quando a banca recebe uma faixa externamente', () => {
     const { tela, atual, entradas } = montar();
     mudar(tela, '#banca-exato', '');

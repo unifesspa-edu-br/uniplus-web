@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -74,6 +75,13 @@ export class RegraDeDeliberacaoComponent implements OnInit {
       recusasDoModo(this.recusas(), controlesAVista(this.regra())),
     ),
   );
+
+  constructor() {
+    effect(() => {
+      if (!controlesAVista(this.regra()).has('suplentes'))
+        this.entradaSuplentes.limpar(this.id('suplentes'));
+    });
+  }
 
   ngOnInit(): void {
     this.vocabularios.recarregarIndisponiveis();

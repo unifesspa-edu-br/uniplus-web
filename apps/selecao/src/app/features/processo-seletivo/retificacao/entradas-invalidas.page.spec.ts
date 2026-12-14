@@ -1,3 +1,4 @@
+import { CriterioDaDeliberacao, ModoDaDeliberacao } from '@uniplus/shared-data/selecao';
 import { By } from '@angular/platform-browser';
 import { FormControl } from '@angular/forms';
 import { SessaoEDeclaracaoComponent } from './bancas/sessao-e-declaracao.component';
@@ -178,6 +179,49 @@ describe('entradas inválidas na página', () => {
     tentar();
     expect(analisar).not.toHaveBeenCalled();
     digitar(controle, '5');
+    tentar();
+    expect(analisar).toHaveBeenCalledOnce();
+  });
+  it('permite analisar após o quórum inválido tornar-se fixo', () => {
+    preencherParaAnalise();
+    const edicao = publicacao().edicao;
+    edicao.aplicar((documento) => ({
+      ...documento,
+      cronograma: {
+        fases: [
+          {
+            ...fase,
+            bancasRequeridas: [
+              {
+                ...fase.bancasRequeridas[0],
+                regraDeDeliberacao: {
+                  modo: ModoDaDeliberacao.COLEGIADA_COM_VOTACAO,
+                  integrantes: 3,
+                  suplentes: 0,
+                  quorum: 2,
+                  criterio: CriterioDaDeliberacao.MAIORIA_SIMPLES,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    }));
+    tela.detectChanges();
+    digitar(campo('regra-banca-quorum'), '2.5');
+    const analisar = vi.spyOn(publicacao().analise, 'conferir');
+    tentar();
+    expect(analisar).not.toHaveBeenCalled();
+    const encerramento = elemento().querySelector<HTMLSelectElement>(
+      '#retificacao-fase-fase-regra-banca-encerramento',
+    );
+    if (!encerramento) throw new Error('Encerramento ausente');
+    encerramento.add(new Option('Todos os titulares', 'TODOS_OS_TITULARES'));
+    encerramento.value = 'TODOS_OS_TITULARES';
+    encerramento.dispatchEvent(new Event('change'));
+    tela.detectChanges();
+    expect(edicao.entradasInvalidas.temAlguma()).toBe(false);
+    expect(elemento().querySelector('#retificacao-fase-fase-regra-banca-quorum-erro')).toBeNull();
     tentar();
     expect(analisar).toHaveBeenCalledOnce();
   });
