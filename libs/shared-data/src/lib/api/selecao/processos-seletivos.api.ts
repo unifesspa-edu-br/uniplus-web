@@ -11,6 +11,7 @@ import type {
   DefinirProvaPresencialRequest,
   DefinirTaxaInscricaoRequest,
   FundamentoIsencaoDto,
+  IndicadoresDoProcessoDto,
   ProcessoSeletivoDto,
   ProcessoSeletivoResumoDto,
 } from './processos-seletivos.contrato';
@@ -122,6 +123,16 @@ export class ProcessosSeletivosApi {
       this.rotas.doProcesso(id, 'andamento-fases'),
       {
         context: withVendorMime('andamento-fases-do-processo', 1),
+      },
+    );
+  }
+
+  /** GET `/api/selecao/processos-seletivos/{id}/indicadores` — consulta sem cache local. */
+  obterIndicadores(id: string): Observable<ApiResult<IndicadoresDoProcessoDto>> {
+    return this.http.get<ApiResult<IndicadoresDoProcessoDto>>(
+      this.rotas.doProcesso(id, 'indicadores'),
+      {
+        context: withVendorMime('indicadores-do-processo', 1),
       },
     );
   }

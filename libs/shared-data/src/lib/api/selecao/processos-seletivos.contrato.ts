@@ -8,6 +8,8 @@ import type { components } from './schema';
 
 export type CriarProcessoSeletivoCommand = components['schemas']['CriarProcessoSeletivoCommand'];
 export type AndamentoFasesDto = components['schemas']['AndamentoFasesDto'];
+export type IndicadoresDoProcessoDto = components['schemas']['IndicadoresDoProcessoDto'];
+export type IndicadorDoProcessoDto = components['schemas']['IndicadorDoProcessoDto'];
 export type OpcaoDoDadoDto = components['schemas']['OpcaoDoDadoDto'];
 export type OpcoesDoDadoDto = components['schemas']['OpcoesDoDadoDto'];
 export type ProcessoSeletivoDto = Omit<

@@ -16,6 +16,7 @@ import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { InscricoesDoProcessoComponent } from '../../inscricoes/inscricoes-do-processo.component';
+import { IndicadoresDoProcessoComponent } from './indicadores-do-processo.component';
 import { abaDoParametro, parametrosDaAba, type CodigoDaAba } from './aba-do-processo';
 import { AcompanhamentoDoProcessoComponent } from './acompanhamento-do-processo.component';
 import { atalhosDoAcompanhamento } from './atalhos-do-acompanhamento';
@@ -35,7 +36,12 @@ const ROTA_DO_PAINEL = '/dashboard';
 @Component({
   selector: 'sel-acompanhamento-do-processo-page',
   standalone: true,
-  imports: [AcompanhamentoDoProcessoComponent, InscricoesDoProcessoComponent, RouterLink],
+  imports: [
+    AcompanhamentoDoProcessoComponent,
+    InscricoesDoProcessoComponent,
+    IndicadoresDoProcessoComponent,
+    RouterLink,
+  ],
   providers: [ConsultaDoAcompanhamento],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // A apresentação interna é quem organiza o leiaute; esta página não cria uma caixa a mais.
@@ -53,9 +59,12 @@ const ROTA_DO_PAINEL = '/dashboard';
       (tentarNovamente)="consulta.tentarNovamente()"
     >
       @for (atalho of atalhos(); track atalho.rotulo) {
-        <a acoesDoProcesso class="btn btn--secondary" [routerLink]="atalho.destino">{{
-          atalho.rotulo
-        }}</a>
+        <a acoesDoProcesso class="btn btn--secondary" [routerLink]="atalho.destino">
+          {{ atalho.rotulo }}
+        </a>
+      }
+      @if (processoDosIndicadores(); as processo) {
+        <sel-indicadores-do-processo conteudoDoAcompanhamento [processo]="processo" />
       }
       @if (processoDasInscricoes(); as processoId) {
         <sel-inscricoes-do-processo conteudoDasInscricoes [processoId]="processoId" />
@@ -91,6 +100,11 @@ export class AcompanhamentoDoProcessoPage {
       if (aba === 'inscricoes') return situacao.processo.id;
       return anterior?.source.situacao === situacao ? anterior.value : null;
     },
+  });
+
+  protected readonly processoDosIndicadores = computed(() => {
+    const situacao = this.consulta.situacao();
+    return situacao.estado === 'lido' ? situacao.processo : null;
   });
 
   protected readonly atalhos = computed(() => {
