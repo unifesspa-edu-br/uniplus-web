@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4, 1rem);
+}
+
+.indicador {
+  padding: var(--space-5, 1.5rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--surface-card);
+}
+
+.indicador__valor {
+  margin: var(--space-3) 0;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.indicador__rotulo {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  font-weight: var(--weight-semibold);
+}
+
+.indicador__descricao {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 320px) {
+  .cabecalho {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
