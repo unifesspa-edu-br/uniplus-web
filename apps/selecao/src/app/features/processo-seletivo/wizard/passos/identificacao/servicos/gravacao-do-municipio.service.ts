@@ -11,10 +11,7 @@ export class GravacaoDoMunicipio {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
 
-  /** Rascunho, ou processo ainda não criado, e sem criação inconclusiva a reenviar. */
-  private readonly declaravel = computed(
-    () => this.store.edicaoPermitida() && !this.store.criacaoIndefinida(),
-  );
+  private readonly declaravel = this.store.declaracaoDaIdentificacaoPermitida;
 
   readonly editavel = computed(() => this.declaravel() && this.store.aceitaEdicao());
 

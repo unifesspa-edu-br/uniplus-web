@@ -111,19 +111,7 @@ export class GravacaoDaIdentificacao {
    */
   private readonly identificadorGravado = this.store.identificadorGravado;
 
-  /**
-   * O processo admite declarar o identificador: é rascunho (ou ainda não existe) e não há
-   * criação inconclusiva — nela o comando retido será reenviado com o corpo original, e editar
-   * o campo não mudaria o que vai.
-   *
-   * É o que decide conferir e gravar, e por isso não depende de gravação em curso: a publicação
-   * liga a trava de orquestração antes de conferir e regravar os passos, e um critério que a
-   * enxergasse deixaria o identificador editado sem conferência nem PUT — o processo publicaria
-   * com o valor antigo, que dali em diante não muda mais.
-   */
-  readonly identificadorDeclaravel = computed(
-    () => this.store.edicaoPermitida() && !this.store.criacaoIndefinida(),
-  );
+  readonly identificadorDeclaravel = this.store.declaracaoDaIdentificacaoPermitida;
 
   /** O controle aceita digitação — além de declarável, nenhuma gravação em curso. */
   readonly identificadorEditavel = computed(
