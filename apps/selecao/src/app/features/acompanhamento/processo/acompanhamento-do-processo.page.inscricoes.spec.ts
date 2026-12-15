@@ -48,6 +48,7 @@ describe('AcompanhamentoDoProcessoPage — aba Inscrições', () => {
           useValue: {
             estado: () => 'carregada',
             temAlguma: (...codigos: string[]) => codigos.some((c) => concedidas().includes(c)),
+            tem: () => false,
           },
         },
       ],
