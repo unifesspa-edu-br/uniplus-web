@@ -87,12 +87,6 @@
   overflow-wrap: anywhere;
 }
 
-.notas__situacao-lote {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
 /* Contagem de problema maior que zero: aviso discreto; o número já é a informação, a cor reforça. */
 .notas__problema {
   color: var(--color-warning-700);
@@ -116,8 +110,7 @@
     padding-inline: var(--space-2);
   }
 
-  .notas__quando,
-  .notas__situacao-lote ui-tag {
+  .notas__quando {
     white-space: nowrap;
   }
 }

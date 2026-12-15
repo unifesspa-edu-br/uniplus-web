@@ -1,4 +1,9 @@
-import type { LoteDeNotasDoEnemDto, OcorrenciaDoLoteDto } from '@uniplus/shared-data/selecao';
+import {
+  TipoDeOcorrenciaDoLoteCodigo,
+  type ImportacaoDeNotasDto,
+  type LoteDeNotasDoEnemDto,
+  type OcorrenciaDoLoteDto,
+} from '@uniplus/shared-data/selecao';
 
 export const ID_DO_LOTE = '01960000-0000-7000-0000-0000000005dd';
 
@@ -22,14 +27,7 @@ function ocorrencia(
 const ocorrencias = [
   ocorrencia(
     {
-      codigo: 'INSCRITO_SEM_LINHA' as OcorrenciaDoLoteDto['tipo']['codigo'],
-      rotulo: 'Inscrito sem linha',
-    },
-    { numeroDeInscricao: 'INS-0003' },
-  ),
-  ocorrencia(
-    {
-      codigo: 'LINHA_SEM_INSCRITO' as OcorrenciaDoLoteDto['tipo']['codigo'],
+      codigo: TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO,
       rotulo: 'Linha sem inscrito',
     },
     { numerosDasLinhas: [14] },
@@ -49,15 +47,18 @@ const dadosDoLote: LoteDeNotasDoEnemDto = {
   totalDeLinhas: 5,
   totalDeInscritosComNota: 2,
   totalDeLancamentos: 10,
-  totalDeInscritosSemLinha: 1,
+  totalDeInscritosAtualizados: 3,
   totalDeLinhasSemInscrito: 1,
   totalDeInscritosEmConflito: 0,
   totalDeInscritosAusentes: 0,
-  vigente: true,
   ausentes: null,
   ocorrencias,
 };
 
 export function lote(sobrescritas: Partial<LoteDeNotasDoEnemDto> = {}): LoteDeNotasDoEnemDto {
   return { ...dadosDoLote, ...sobrescritas };
+}
+
+export function importacao(totalDeInscritosAtualizados = 3): ImportacaoDeNotasDto {
+  return { id: ID_DO_LOTE, totalDeInscritosAtualizados };
 }

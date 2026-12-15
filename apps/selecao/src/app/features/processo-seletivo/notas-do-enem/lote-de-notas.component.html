@@ -1,5 +1,5 @@
 @if (ativa(); as aba) {
-  <div class="lote__abas" role="tablist" aria-label="Ocorrências do lote">
+  <div class="lote__abas" role="tablist" aria-label="Ocorrências da importação">
     @for (grupo of grupos(); track grupo.tipo; let i = $index) {
       <button
         type="button"
@@ -162,5 +162,5 @@
     }
   </div>
 } @else {
-  <p class="notas__texto">Todos os inscritos da edição receberam nota.</p>
+  <p class="notas__texto">Esta importação não tem ocorrências.</p>
 }

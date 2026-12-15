@@ -1,3 +1,4 @@
+import { TipoDeOcorrenciaDoLoteCodigo } from '@uniplus/shared-data/selecao';
 import type {
   AusenteDoLoteDto,
   LoteDeNotasDoEnemDto,
@@ -5,7 +6,7 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import { agruparOcorrencias, fraseDoLote, listaDeLinhas, totaisDoLote } from './resultado-do-lote';
+import { agruparOcorrencias, fraseDosCpfsAtualizados, listaDeLinhas } from './resultado-do-lote';
 
 function ocorrencia(
   tipo: string,
@@ -47,29 +48,29 @@ function ausente(
 }
 
 describe('agruparOcorrencias', () => {
-  it('devolve só os grupos com itens, na ordem sem nota, linha sem inscrito, conflito', () => {
+  it('devolve só os grupos com itens, na ordem linha sem inscrito e conflito', () => {
     const grupos = agruparOcorrencias(
       lote([
-        ocorrencia('CONFLITO', 'INS-1', [3, 9]),
-        ocorrencia('LINHA_SEM_INSCRITO', null, [14]),
-        ocorrencia('INSCRITO_SEM_LINHA', 'INS-10'),
-        ocorrencia('INSCRITO_SEM_LINHA', 'INS-2'),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, 'INS-1', [3, 9]),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, null, [14]),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, 'INS-10'),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, 'INS-2'),
       ]),
     );
 
-    expect(grupos.map((g) => g.tipo)).toEqual(['inscritoSemLinha', 'linhaSemInscrito', 'conflito']);
-    expect(grupos[0].itens.map((i) => i.inscricao)).toEqual(['INS-2', 'INS-10']);
+    expect(grupos.map((g) => g.tipo)).toEqual(['linhaSemInscrito', 'conflito']);
+    expect(grupos[1].itens.map((i) => i.inscricao)).toEqual(['INS-1', 'INS-2', 'INS-10']);
   });
 
   it('a linha sem inscrito vira um item por linha, em ordem, com nome, sexo por extenso e CPF', () => {
     const grupos = agruparOcorrencias(
       lote([
-        ocorrencia('LINHA_SEM_INSCRITO', null, [30, 4], {
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, null, [30, 4], {
           nomeDoCandidato: 'Fernanda Laura Nicole Drumond',
           sexo: 'F',
           cpfMascarado: '***.836.371-**',
         }),
-        ocorrencia('LINHA_SEM_INSCRITO', null, [12], { sexo: 'M' }),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, null, [12], { sexo: 'M' }),
       ]),
     );
 
@@ -86,8 +87,8 @@ describe('agruparOcorrencias', () => {
   it('o sexo que a tela não conhece aparece como veio, e a ausência fica nula', () => {
     const [grupo] = agruparOcorrencias(
       lote([
-        ocorrencia('LINHA_SEM_INSCRITO', null, [1], { sexo: 'X' }),
-        ocorrencia('LINHA_SEM_INSCRITO', null, [2]),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, null, [1], { sexo: 'X' }),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, null, [2]),
       ]),
     );
 
@@ -95,7 +96,9 @@ describe('agruparOcorrencias', () => {
   });
 
   it('o conflito traz o inscrito e as linhas em conflito', () => {
-    const [grupo] = agruparOcorrencias(lote([ocorrencia('CONFLITO', 'INS-1', [9, 3])]));
+    const [grupo] = agruparOcorrencias(
+      lote([ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, 'INS-1', [9, 3])]),
+    );
 
     expect(grupo.itens[0]).toMatchObject({ inscricao: 'INS-1', linhas: [3, 9] });
     expect(grupo.texto).toContain('até o CEPS conferir');
@@ -134,7 +137,7 @@ describe('agruparOcorrencias', () => {
   it('os cursos seguem a ordem da opção, mesmo chegando invertidos', () => {
     const [grupo] = agruparOcorrencias(
       lote([
-        ocorrencia('INSCRITO_SEM_LINHA', 'INS-1', null, {
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, 'INS-1', null, {
           ofertas: [
             { id: '01a188d4-0000-4000-8000-000000000002', nome: 'Medicina — Marabá', ordem: 2 },
             { id: '01a188d4-0000-4000-8000-000000000001', nome: 'Medicina — Xinguara', ordem: 1 },
@@ -149,7 +152,7 @@ describe('agruparOcorrencias', () => {
   it('a oferta sem nome aparece como não identificada, sem perder a posição', () => {
     const [grupo] = agruparOcorrencias(
       lote([
-        ocorrencia('INSCRITO_SEM_LINHA', 'INS-1', null, {
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, 'INS-1', null, {
           ofertas: [
             { id: '01a188d4-0000-4000-8000-000000000001', nome: 'Medicina — Xinguara', ordem: 1 },
             { id: '01a188d4-0000-4000-8000-000000000002', nome: null, ordem: 2 },
@@ -168,28 +171,11 @@ describe('agruparOcorrencias', () => {
   });
 });
 
-describe('totaisDoLote e fraseDoLote', () => {
-  const lote = {
-    totalDeLinhas: 1300,
-    totalDeInscritosComNota: 1230,
-    totalDeLancamentos: 6150,
-    totalDeInscritosSemLinha: 12,
-    totalDeLinhasSemInscrito: 1,
-    totalDeInscritosEmConflito: 0,
-  } as unknown as LoteDeNotasDoEnemDto;
-
-  it('reúne os totais do lote na ordem em que a tela os apresenta', () => {
-    expect(totaisDoLote(lote)).toMatchObject({
-      linhasLidas: 1300,
-      inscritosComNota: 1230,
-      notasLancadas: 6150,
-    });
-  });
-
-  it('a frase omite o conflito quando não há e concorda o plural', () => {
-    expect(fraseDoLote(totaisDoLote(lote))).toBe(
-      '1.230 inscritos com nota, 12 sem nota, 1 linha sem inscrito.',
-    );
+describe('fraseDosCpfsAtualizados', () => {
+  it('formata o total e faz a concordância', () => {
+    expect(fraseDosCpfsAtualizados(1)).toBe('1 CPF atualizado.');
+    expect(fraseDosCpfsAtualizados(1230)).toBe('1.230 CPFs atualizados.');
+    expect(fraseDosCpfsAtualizados(0)).toBe('0 CPFs atualizados.');
   });
 });
 
@@ -204,24 +190,5 @@ describe('listaDeLinhas', () => {
 
   it('uma única linha sai sem conectivo', () => {
     expect(listaDeLinhas([14])).toBe('14');
-  });
-});
-
-describe('fraseDoLote com ausentes', () => {
-  const base = {
-    linhasLidas: 10,
-    inscritosComNota: 8,
-    notasLancadas: 40,
-    inscritosSemNota: 1,
-    linhasSemInscrito: 0,
-    inscritosEmConflito: 0,
-    inscritosAusentes: 0,
-  };
-
-  it('só cita os ausentes quando há algum', () => {
-    expect(fraseDoLote(base)).not.toContain('ausente');
-    expect(fraseDoLote({ ...base, inscritosAusentes: 2 })).toBe(
-      '8 inscritos com nota, 1 sem nota, 0 linhas sem inscrito, 2 inscritos ausentes.',
-    );
   });
 });
