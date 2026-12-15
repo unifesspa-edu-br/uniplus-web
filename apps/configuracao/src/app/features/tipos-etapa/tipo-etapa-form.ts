@@ -17,6 +17,7 @@ import {
 export interface EtapaForm {
   codigo: FormControl<string>;
   nome: FormControl<string>;
+  admiteConferencia: FormControl<boolean>;
   admitePontuacao: FormControl<boolean>;
   admiteEliminacao: FormControl<boolean>;
   exigeCorrecaoIndependente: FormControl<boolean>;
@@ -41,6 +42,7 @@ export function criarFormularioDeEtapa(): FormGroup<EtapaForm> {
   return new FormGroup<EtapaForm>({
     codigo: controleDeTexto(Validators.required, ...validadoresDoCodigo(80)),
     nome: controleDeTexto(obrigatorioNaoEmBranco, Validators.maxLength(200)),
+    admiteConferencia: controleDeMarca(false),
     admitePontuacao: controleDeMarca(true),
     admiteEliminacao: controleDeMarca(true),
     exigeCorrecaoIndependente: controleDeMarca(false),
@@ -53,6 +55,7 @@ export function valoresEmBrancoDaEtapa(): ValoresDaEtapa {
   return {
     codigo: '',
     nome: '',
+    admiteConferencia: false,
     admitePontuacao: true,
     admiteEliminacao: true,
     exigeCorrecaoIndependente: false,
@@ -65,6 +68,7 @@ export function valoresDaEtapa(tipo: TipoEtapaDto): ValoresDaEtapa {
   return {
     codigo: tipo.codigo,
     nome: tipo.nome,
+    admiteConferencia: tipo.avaliacao.admiteConferencia,
     admitePontuacao: tipo.avaliacao.admitePontuacao,
     admiteEliminacao: tipo.avaliacao.admiteEliminacao,
     exigeCorrecaoIndependente: tipo.avaliacao.exigeCorrecaoIndependente,
@@ -79,6 +83,7 @@ export function controleDoCampoDoServidor(field: string): keyof EtapaForm | null
 
 function avaliacaoDoFormulario(valor: ValoresDaEtapa): AvaliacaoDasEtapasInput {
   return {
+    admiteConferencia: valor.admiteConferencia,
     admitePontuacao: valor.admitePontuacao,
     admiteEliminacao: valor.admiteEliminacao,
     exigeCorrecaoIndependente: valor.exigeCorrecaoIndependente,

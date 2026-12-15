@@ -31,6 +31,7 @@ export const prova: TipoEtapaDto = {
     admitePontuacao: true,
     admiteEliminacao: true,
     notaDeOrigemNoEnem: false,
+    admiteConferencia: false,
     exigeCorrecaoIndependente: false,
     conceitosAdmitidos: [],
   },
