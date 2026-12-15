@@ -194,6 +194,15 @@ export class ProcessoSeletivoStore {
   );
 
   /**
+   * Identificador e município podem ser declarados quando o processo é rascunho (ou ainda não
+   * existe) e não há criação inconclusiva. Não depende de gravação em curso porque a publicação
+   * liga a trava antes de conferir e regravar os passos.
+   */
+  readonly declaracaoDaIdentificacaoPermitida = computed(
+    () => this.edicaoPermitida() && !this.criacaoIndefinida(),
+  );
+
+  /**
    * O servidor disse que o processo saiu do rascunho. É o único dado que encerra a edição de
    * vez: `publicacaoNaoConfirmada` também a bloqueia, mas o resultado é desconhecido e o processo
    * pode ainda estar em rascunho.
