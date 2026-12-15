@@ -806,7 +806,7 @@ export interface paths {
         readonly get?: never;
         /**
          * Substitui as etapas e as bancas do processo
-         * @description Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo não traz deixa de existir no processo. A regra de deliberação de uma banca é opcional neste pedido, e a banca que a omite apaga a regra que já estava gravada. A obrigatoriedade da regra de deliberação é conferida na publicação. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada nível que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves novas vêm na releitura pelo GET.
+         * @description Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Devolva modalidadesDaConvocacao em cada banca para preservá-las; omitir a lista retira a declaração e a banca passa a atender todas as modalidades, e a lista vazia ([]) declara que a banca não atende nenhuma, o que é diferente de omitir. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva formaDeAberturaDoRecurso em cada recurso da etapa para preservá-la; a omissão a retira. Devolva regraDeDivisaoDeVotos em cada etapa para preservá-la; a omissão a retira. Devolva faseProdutoraChave, etapaProdutoraChave e etapaDePreAnaliseChave em cada etapa para preservar os vínculos da pré-análise; a omissão os retira. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo não traz deixa de existir no processo. A regra de deliberação de uma banca é opcional neste pedido, e a banca que a omite apaga a regra que já estava gravada. A obrigatoriedade da regra de deliberação é conferida na publicação. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada nível que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves novas vêm na releitura pelo GET.
          */
         readonly put: operations["DefinirEtapasDoProcesso"];
         readonly post?: never;
@@ -1132,7 +1132,7 @@ export interface paths {
             readonly cookie?: never;
         };
         readonly get?: never;
-        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
+        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Devolva modalidadesDaConvocacao em cada banca para preservá-las; omitir a lista retira a declaração e a banca passa a atender todas as modalidades, e a lista vazia ([]) declara que a banca não atende nenhuma, o que é diferente de omitir. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preservá-la; a omissão a retira. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
         readonly put: operations["DefinirCronogramaDeFases"];
         readonly post?: never;
         readonly delete?: never;
@@ -2278,6 +2278,13 @@ export interface components {
             readonly tiposDeDecisaoJulgados: readonly components["schemas"]["TipoMotivoDeDecisao"][];
             readonly regraDeDeliberacao: null | components["schemas"]["RegraDeDeliberacaoDto"];
             readonly consequenciaDaAusencia?: null | components["schemas"]["ConsequenciaDoDescumprimento"];
+            /** Format: int32 */
+            readonly limiteDeCadastrosPorAvaliador?: null | number;
+            readonly formaDeAtribuicaoAosAvaliadores?: null | components["schemas"]["FormaDeAtribuicaoAosAvaliadores"];
+            readonly modalidadesDaConvocacao?: null | readonly string[];
+            readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaDto"][];
+            readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaDto"];
+            readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoDto"];
         };
         readonly BancaDaEtapaInput: {
             /** Format: uuid */
@@ -2286,6 +2293,15 @@ export interface components {
             /** Format: uuid */
             readonly id?: null | string;
             readonly consequenciaDaAusencia?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
+            /** Format: double */
+            readonly limiteDeCadastrosPorAvaliador?: null | number;
+            readonly formaDeAtribuicaoAosAvaliadores?: null | components["schemas"]["FormaDeAtribuicaoAosAvaliadoresCodigo"];
+            readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaInput"];
+            readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoInput"];
+            /** @description Códigos das modalidades da convocação que a banca atende. Omitir retira a declaração e a banca atende todas; lista vazia declara nenhuma modalidade (diferente de omitir). */
+            readonly modalidadesDaConvocacao?: null | readonly string[];
+            /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
+            readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
         };
         readonly BancaRequeridaDto: {
             /** Format: uuid */
@@ -2304,6 +2320,13 @@ export interface components {
             readonly regraDeDeliberacao: null | components["schemas"]["RegraDeDeliberacaoDto"];
             readonly candidatosAtendidos: readonly components["schemas"]["CategoriaJulgadaDto"][];
             readonly consequenciaDaAusencia?: null | components["schemas"]["ConsequenciaDoDescumprimento"];
+            /** Format: int32 */
+            readonly limiteDeCadastrosPorAvaliador?: null | number;
+            readonly formaDeAtribuicaoAosAvaliadores?: null | components["schemas"]["FormaDeAtribuicaoAosAvaliadores"];
+            readonly modalidadesDaConvocacao?: null | readonly string[];
+            readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaDto"][];
+            readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaDto"];
+            readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoDto"];
         };
         readonly BancaRequeridaInput: {
             /** Format: uuid */
@@ -2313,6 +2336,15 @@ export interface components {
             /** Format: uuid */
             readonly id?: null | string;
             readonly consequenciaDaAusencia?: null | components["schemas"]["ConsequenciaDoDescumprimentoCodigo"];
+            /** Format: double */
+            readonly limiteDeCadastrosPorAvaliador?: null | number;
+            readonly formaDeAtribuicaoAosAvaliadores?: null | components["schemas"]["FormaDeAtribuicaoAosAvaliadoresCodigo"];
+            readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaInput"];
+            readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoInput"];
+            /** @description Códigos das modalidades da convocação que a banca atende. Omitir retira a declaração e a banca atende todas; lista vazia declara nenhuma modalidade (diferente de omitir). */
+            readonly modalidadesDaConvocacao?: null | readonly string[];
+            /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
+            readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
         };
         readonly BaseLegalCongeladaDto: {
             /** Format: uuid */
@@ -2423,6 +2455,7 @@ export interface components {
          * @description - `CLASSIFICATORIA`: Classificatória — A nota da etapa entra na nota final e na ordem de classificação dos candidatos.
          *     - `ELIMINATORIA`: Eliminatória — A etapa aprova ou reprova o candidato, sem pontuar.
          *     - `AMBAS`: Classificatória e eliminatória — A nota da etapa entra na nota final e, além disso, pode eliminar o candidato.
+         *     - `CONFERENCIA`: Conferência — A etapa confere informações sem pontuar ou eliminar.
          * @enum {string}
          */
         readonly CaraterEtapaCodigo: CaraterEtapaCodigo;
@@ -2966,6 +2999,12 @@ export interface components {
             /** Format: uuid */
             readonly faseId?: null | string;
         };
+        readonly DeclaracaoDeParticipacaoDto: {
+            readonly liberacao: null | components["schemas"]["LiberacaoDaDeclaracaoDto"];
+        };
+        readonly DeclaracaoDeParticipacaoInput: {
+            readonly liberacao?: null | components["schemas"]["LiberacaoDaDeclaracaoInput"];
+        };
         readonly DeficienciaAtendidaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -3049,6 +3088,8 @@ export interface components {
             readonly inicioDoEnvio?: null | string;
             /** Format: date-time */
             readonly fimDoEnvio?: null | string;
+            /** @description Opcional; chave local da etapa que produz os dados do formulário. Só etapa produz formulário. A ausência retira a declaração. */
+            readonly etapaProdutoraChave?: null | string;
         };
         readonly DefinirIdentificadorLegivelRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3456,7 +3497,99 @@ export interface components {
              * @description Nomes das categorias de documento que a banca analisa, na mesma ordem dos códigos. Campo só de leitura: ignorado na importação; a referência são os códigos.
              */
             readonly categoriasDocumentoNomes?: readonly string[];
+            /**
+             * Limite de cadastros por avaliador
+             * @description Número máximo de cadastros por avaliador; ausente quando não declarado.
+             */
+            readonly limiteDeCadastrosPorAvaliador?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
+            /**
+             * Forma de atribuição aos avaliadores
+             * @description Forma de distribuir os cadastros; ausente quando não declarada.
+             * @enum {unknown}
+             */
+            readonly formaDeAtribuicaoAosAvaliadores?: DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores;
+            /**
+             * Rótulo da forma de atribuição aos avaliadores
+             * @description Rótulo registrado na publicação. Campo só de leitura: ignorado na importação; a referência é o código.
+             */
+            readonly formaDeAtribuicaoAosAvaliadoresRotulo?: string;
+            /**
+             * Modalidades da convocação atendidas
+             * @description Códigos das modalidades da convocação que a banca atende. Ausente, a banca atende o público inteiro; lista vazia declara que não atende nenhuma modalidade (diferente de omitir). Cada código existe uma única vez na lista e é conferido no catálogo de modalidades; a repetição e o código desconhecido são recusados pelo domínio, com o código de erro de cada um. Bancas do mesmo tipo e lugar usam conjuntos iguais ou sem modalidades em comum. Na exportação, só o código aparece.
+             */
+            readonly modalidadesDaConvocacao?: readonly components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"][];
+            /**
+             * Itens de conferência
+             * @description Itens que a banca de conferência verifica, na ordem em que aparecem. A chave de cada item é única na banca e mantém a identidade dele ao editar o texto ou reordenar. Ausente, a banca não tem itens; no PUT integral, omitir a lista retira os itens. Cada item pode declarar as modalidades da convocação a que se aplica, só entre as que a própria banca atende.
+             */
+            readonly itensDeConferencia?: readonly components["schemas"]["DocumentoDaConfiguracaoBancasItemDeConferencia"][];
+            /**
+             * Forma da sessão
+             * @description Como a banca faz a sessão; ausente quando não declarada. Na sessão presencial informe só o local; na videoconferência, só o endereço institucional HTTPS. Omitir o bloco retira a declaração.
+             */
+            readonly formaDaSessao?: {
+                /**
+                 * Forma
+                 * @description Sessão em local físico (PRESENCIAL) ou por videoconferência (VIDEOCONFERENCIA).
+                 * @enum {unknown}
+                 */
+                readonly forma: DocumentoDaConfiguracaoBancasFormaDaSessaoForma;
+                /**
+                 * Rótulo da forma da sessão
+                 * @description Rótulo registrado na publicação. Campo só de leitura: ignorado na importação; a referência é o código.
+                 */
+                readonly formaRotulo?: string;
+                /**
+                 * Local da sessão presencial
+                 * @description Onde a sessão presencial acontece. Só na forma PRESENCIAL.
+                 */
+                readonly local?: string;
+                /**
+                 * Endereço institucional da videoconferência
+                 * Format: uri
+                 * @description Endereço HTTPS da sala, sem usuário nem senha. Só na forma VIDEOCONFERENCIA.
+                 */
+                readonly enderecoInstitucional?: string;
+            };
+            /**
+             * Declaração de participação
+             * @description Quando a declaração de participação da banca é liberada; ausente quando não declarada. Omitir o bloco retira a declaração.
+             */
+            readonly declaracaoDeParticipacao?: {
+                /**
+                 * Liberação
+                 * @description Momento em que a declaração é liberada. O marco de liberação ainda não é aceito.
+                 */
+                readonly liberacao?: {
+                    /**
+                     * Data de liberação
+                     * @description Instante em UTC a partir do qual a declaração é liberada.
+                     */
+                    readonly data: components["schemas"]["DocumentoDaConfiguracaoComunsInstante"];
+                };
+            };
             readonly regraDeDeliberacao?: components["schemas"]["DocumentoDaConfiguracaoBancasRegraDeDeliberacao"];
+        };
+        /**
+         * Item de conferência
+         * @description Um item que a banca de conferência verifica.
+         */
+        readonly DocumentoDaConfiguracaoBancasItemDeConferencia: {
+            /**
+             * Chave do item
+             * @description Chave local do item, única na banca. É escolhida por quem escreve o documento.
+             */
+            readonly chave: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
+             * Texto do item
+             * @description O que a banca verifica neste item.
+             */
+            readonly texto: string;
+            /**
+             * Condições do item
+             * @description Omitidas, o item vale para toda a competência da banca; uma lista vazia não vale para ninguém. Cada alternativa deve conter ao menos uma comparação.
+             */
+            readonly condicoes?: components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"];
         };
         /**
          * Regra de deliberação da banca
@@ -3479,6 +3612,24 @@ export interface components {
              * @description Número de titulares da banca.
              */
             readonly integrantes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
+            /**
+             * Mínimo de integrantes exigido
+             * @description Valor calculado pelo sistema, somente leitura e ignorado na importação.
+             */
+            readonly minimoDeIntegrantesExigido?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
+            /**
+             * Faixa de integrantes
+             * @description Limites inclusivos de titulares, em ato individual sem votação, inclusive no recurso.
+             */
+            readonly faixaDeIntegrantes?: {
+                readonly minimo: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
+                readonly maximo: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
+            };
+            /**
+             * Vice-presidente da banca
+             * @description Indica se a composição admite um vice-presidente entre os integrantes.
+             */
+            readonly temVicePresidente?: boolean;
             /**
              * Suplentes
              * @description Número de suplentes da banca.
@@ -3886,6 +4037,17 @@ export interface components {
              */
             readonly guardaDaVagaRotulo?: string;
             /**
+             * Forma de abertura do recurso
+             * @description Como o recurso é aberto em relação aos resultados preliminares: a partir do resultado preliminar consolidado (RESULTADO_PRELIMINAR_CONSOLIDADO). Opcional: ausente, o recurso conserva a forma anterior. Na importação, omitir retira a declaração.
+             * @enum {unknown}
+             */
+            readonly formaDeAberturaDoRecurso?: DocumentoDaConfiguracaoComunsPropriedadesDoRecursoFormaDeAberturaDoRecurso;
+            /**
+             * Rótulo da forma de abertura do recurso
+             * @description Rótulo da forma de abertura do recurso. Campo só de leitura: ignorado na importação; a referência é o código.
+             */
+            readonly formaDeAberturaDoRecursoRotulo?: string;
+            /**
              * Procedimentos de recurso
              * @description O procedimento que revisa o recurso de cada matéria que a fase ou a etapa decide. Cada matéria tem um único procedimento, e um tipo de decisão não mistura procedimento para o tipo inteiro com procedimento por alvo.
              */
@@ -3912,6 +4074,16 @@ export interface components {
              * @enum {unknown}
              */
             readonly papel?: DocumentoDaConfiguracaoComunsPublicacaoPrevistaPapel;
+            /**
+             * Banca responsável pela publicação
+             * @description Chave local da banca responsável pelo resultado.
+             */
+            readonly bancaResponsavelChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
+             * Bancas que publicam
+             * @description Chaves locais das bancas que publicam este ato, na ordem em que a lista é mostrada; cada banca aparece uma só vez. Ausente e lista vazia valem o mesmo; ao substituir o documento, omitir retira a lista já declarada. O sistema liga cada chave à banca do processo; o identificador da banca nunca é enviado nem exportado.
+             */
+            readonly bancasQuePublicamChaves?: readonly components["schemas"]["DocumentoDaConfiguracaoComunsChave"][];
             /**
              * Rótulo do papel do ato
              * @description Rótulo do papel do ato no ciclo de recurso. Campo só de leitura: ignorado na importação; a referência é o código.
@@ -4070,6 +4242,11 @@ export interface components {
              * @description Chave local da fase, única no documento. Outras partes a usam para citar esta fase. É obrigatória: é escolhida por quem escreve o documento; na gravação pela tela, o sistema a atribui uma vez ao criar a parte, e ela não muda ao renomear nem ao reordenar.
              */
             readonly chave: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
+             * Etapa de pré-análise
+             * @description Chave da etapa de conferência citada pela fase de análise.
+             */
+            readonly etapaDePreAnaliseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
              * Tipo de fase
              * @description Código do tipo de fase no catálogo de tipos de fase, por exemplo INSCRICAO ou RESULTADO_FINAL.
@@ -4464,7 +4641,7 @@ export interface components {
             readonly nome?: string;
             /**
              * Caráter da etapa
-             * @description Se a etapa classifica (CLASSIFICATORIA), elimina (ELIMINATORIA) ou faz as duas coisas (AMBAS).
+             * @description Se a etapa classifica (CLASSIFICATORIA), elimina (ELIMINATORIA), faz as duas coisas (AMBAS) ou confere dados (CONFERENCIA).
              * @enum {unknown}
              */
             readonly carater?: DocumentoDaConfiguracaoEtapasCarater;
@@ -4535,6 +4712,21 @@ export interface components {
              */
             readonly faseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
+             * Fase produtora
+             * @description Só na etapa de conferência: chave local da fase que produz os dados conferidos. Exclusiva com etapaProdutoraChave. Ausente: a etapa não declara fase produtora.
+             */
+            readonly faseProdutoraChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
+             * Etapa produtora
+             * @description Só na etapa de conferência: chave local da etapa que produz os dados conferidos. Exclusiva com faseProdutoraChave. Ausente: a etapa não declara etapa produtora.
+             */
+            readonly etapaProdutoraChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
+             * Etapa de pré-análise
+             * @description Na etapa de análise documental: chave local da etapa de conferência que a antecede. Ausente: a análise não tem pré-análise.
+             */
+            readonly etapaDePreAnaliseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
              * Início da etapa
              * @description Instante em que a etapa começa, em UTC. Ausente quando ela segue o período da fase.
              */
@@ -4580,6 +4772,17 @@ export interface components {
              * @description Rótulos dos tipos de decisão da etapa, na mesma ordem dos códigos. Campo só de leitura: ignorado na importação; a referência são os códigos.
              */
             readonly tiposDeDecisaoRotulos?: readonly string[];
+            /**
+             * Regra de divisão de votos
+             * @description Como a etapa resolve a divisão de votos. Opcional: ausente, a etapa conserva o comportamento anterior. Na importação, omitir retira a declaração.
+             * @enum {unknown}
+             */
+            readonly regraDeDivisaoDeVotos?: DocumentoDaConfiguracaoEtapasRegraDeDivisaoDeVotos;
+            /**
+             * Rótulo da regra de divisão de votos
+             * @description Rótulo registrado na publicação. Campo só de leitura: ignorado na importação; a referência é o código.
+             */
+            readonly regraDeDivisaoDeVotosRotulo?: string;
         };
         /**
          * Item de avaliação
@@ -5024,6 +5227,11 @@ export interface components {
              * @description Chave local da fase do cronograma a que o formulário pertence.
              */
             readonly faseChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
+             * Etapa produtora
+             * @description Chave local da etapa que produz os dados do formulário. Só etapa produz formulário. Ausente: o formulário não declara etapa produtora.
+             */
+            readonly etapaProdutoraChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
              * Título
              * @description Título do formulário, de até 300 caracteres.
@@ -6085,6 +6293,7 @@ export interface components {
             readonly publicacoes: components["schemas"]["PublicacoesDaEtapaDto"];
             readonly bancas: readonly components["schemas"]["BancaDaEtapaDto"][];
             readonly chave: string;
+            readonly regraDeDivisaoDeVotos?: null | components["schemas"]["RegraDeDivisaoDeVotos"];
         };
         readonly EtapaProcessoInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -6125,6 +6334,13 @@ export interface components {
             readonly itensDeAvaliacao?: null | readonly components["schemas"]["ItemDeAvaliacaoInput"][];
             readonly escalaDeAtendimento?: null | readonly components["schemas"]["NivelDeAtendimentoInput"][];
             readonly tiposDeDecisao?: null | readonly components["schemas"]["TipoMotivoDeDecisaoCodigo"][];
+            readonly regraDeDivisaoDeVotos?: null | components["schemas"]["RegraDeDivisaoDeVotosCodigo"];
+            /** @description Chave local da fase que produz os dados conferidos; só na etapa de conferência e exclusiva com etapaProdutoraChave. Na substituição integral, omitir retira a declaração. */
+            readonly faseProdutoraChave?: null | string;
+            /** @description Chave local da etapa que produz os dados conferidos; só na etapa de conferência e exclusiva com faseProdutoraChave. Na substituição integral, omitir retira a declaração. */
+            readonly etapaProdutoraChave?: null | string;
+            /** @description Chave local da etapa de conferência que antecede esta etapa de análise documental. Na substituição integral, omitir retira a declaração. */
+            readonly etapaDePreAnaliseChave?: null | string;
         };
         readonly ExibicaoDoValorDoItem: {
             readonly codigo: components["schemas"]["ExibicaoDoValorDoItemCodigo"];
@@ -6157,6 +6373,12 @@ export interface components {
             readonly validade: null | components["schemas"]["ValidadeDoDocumentoCertameDto"];
             readonly modelo: null | components["schemas"]["ModeloDocumentalCertameDto"];
         };
+        readonly FaixaDeIntegrantes: {
+            /** Format: int32 */
+            readonly minimo: number;
+            /** Format: int32 */
+            readonly maximo: number;
+        };
         readonly FaseComProdutosPrevistosDto: {
             /** Format: uuid */
             readonly id: string;
@@ -6188,6 +6410,7 @@ export interface components {
             readonly publicacoes: components["schemas"]["PublicacoesDaFaseDto"];
             readonly bancasRequeridas: readonly components["schemas"]["BancaRequeridaDto"][];
             readonly referenciaTemporalDosDados?: null | components["schemas"]["ReferenciaTemporalDaFaseDto"];
+            readonly etapaDePreAnaliseChave?: null | string;
         };
         readonly FaseCronogramaInput: {
             /**
@@ -6220,6 +6443,8 @@ export interface components {
             /** @description A fase acontece no mesmo momento da fase de ordem imediatamente anterior, e não depois dela. Vale a partir da segunda fase. A gravação substitui a fase inteira. Obrigatório; ausente ou nulo é recusado (422), e falso informado é aceito. */
             readonly noMesmoMomentoDaAnterior: boolean;
             readonly referenciaTemporalDosDados?: null | components["schemas"]["ReferenciaTemporalDaFaseInput"];
+            /** @description Chave da etapa de conferência que antecede esta fase. Na substituição integral, omitir retira a declaração. */
+            readonly etapaDePreAnaliseChave?: null | string;
         };
         readonly FaseDosDocumentosDto: {
             /** Format: uuid */
@@ -6241,6 +6466,36 @@ export interface components {
          * @enum {string}
          */
         readonly FinalidadeDoDocumentoCodigo: FinalidadeDoDocumentoCodigo;
+        readonly FormaDaSessao: {
+            readonly codigo: components["schemas"]["FormaDaSessaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `PRESENCIAL`: Presencial
+         *     - `VIDEOCONFERENCIA`: Videoconferência
+         * @enum {string}
+         */
+        readonly FormaDaSessaoCodigo: FormaDaSessaoCodigo;
+        readonly FormaDeAberturaDoRecurso: {
+            readonly codigo: components["schemas"]["FormaDeAberturaDoRecursoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `RESULTADO_PRELIMINAR_CONSOLIDADO`: Resultado preliminar consolidado — O recurso se abre a partir do resultado preliminar consolidado, publicado em um único ato.
+         * @enum {string}
+         */
+        readonly FormaDeAberturaDoRecursoCodigo: FormaDeAberturaDoRecursoCodigo;
+        readonly FormaDeAtribuicaoAosAvaliadores: {
+            readonly codigo: components["schemas"]["FormaDeAtribuicaoAosAvaliadoresCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `AUTOMATICA`: Automática — O sistema atribui os cadastros aos avaliadores.
+         *     - `MANUAL`: Manual — Uma pessoa autorizada atribui os cadastros aos avaliadores.
+         *     - `ESCOLHA_DO_AVALIADOR`: Escolha pelo avaliador — O avaliador assume cadastros disponíveis.
+         * @enum {string}
+         */
+        readonly FormaDeAtribuicaoAosAvaliadoresCodigo: FormaDeAtribuicaoAosAvaliadoresCodigo;
         readonly FormaDeAvaliacao: {
             readonly codigo: components["schemas"]["FormaDeAvaliacaoCodigo"];
             readonly rotulo: string;
@@ -6381,6 +6636,7 @@ export interface components {
             readonly inicioDoEnvio?: null | string;
             /** Format: date-time */
             readonly fimDoEnvio?: null | string;
+            readonly etapaProdutoraChave?: null | string;
         };
         readonly FormularioNoComprovanteDto: {
             readonly secoes: readonly components["schemas"]["SecaoDoComprovanteDto"][];
@@ -6546,6 +6802,9 @@ export interface components {
             /** Format: int32 */
             readonly ordem: number;
             readonly faseCodigo: null | string;
+            readonly faseProdutoraChave?: null | string;
+            readonly etapaProdutoraChave?: null | string;
+            readonly etapaDePreAnaliseChave?: null | string;
         };
         readonly IdentificadorDoItemNoFio: {
             readonly lista: string;
@@ -6764,6 +7023,16 @@ export interface components {
             /** Format: uuid */
             readonly id?: null | string;
         };
+        readonly ItemDeConferenciaDto: {
+            readonly chave: string;
+            readonly texto: string;
+            readonly condicoes?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
+        };
+        readonly ItemDeConferenciaInput: {
+            readonly chave: null | string;
+            readonly texto: null | string;
+            readonly condicoes?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
+        };
         readonly ItemDeErroDeCampo: {
             readonly field?: null | string;
             readonly code: string;
@@ -6844,6 +7113,15 @@ export interface components {
             readonly primeiraEdicaoAtendida?: null | number;
             /** Format: int32 */
             readonly ultimaEdicaoAtendida?: null | number;
+        };
+        readonly LiberacaoDaDeclaracaoDto: {
+            /** Format: date-time */
+            readonly data: string;
+        };
+        readonly LiberacaoDaDeclaracaoInput: {
+            /** Format: date-time */
+            readonly data?: null | string;
+            readonly marco?: null | string;
         };
         readonly LimiteDeDataDto: {
             readonly ancora: string;
@@ -7377,6 +7655,7 @@ export interface components {
          *     - `IMPORTA_AS_NOTAS_DO_INEP`: Importa as notas do INEP
          *     - `IMPORTA_CANDIDATOS`: Importa candidatos
          *     - `JULGA_A_SEGUNDA_INSTANCIA`: Julga o recurso em 2ª instância
+         *     - `CONFERE_E_PEDE_REENVIO`: Confere e pede reenvio
          * @enum {string}
          */
         readonly PapelDaBancaCodigo: PapelDaBancaCodigo;
@@ -7433,6 +7712,7 @@ export interface components {
             readonly quemPodeRecorrer: components["schemas"]["QuemPodeRecorrer"];
             readonly guardaDaVaga: components["schemas"]["GuardaDaVaga"];
             readonly formularioCodigo?: null | string;
+            readonly formaDeAberturaDoRecurso?: null | components["schemas"]["FormaDeAberturaDoRecurso"];
         };
         readonly ParteAlterada: {
             readonly codigo: string;
@@ -7705,22 +7985,34 @@ export interface components {
             readonly id: string;
             readonly atoCodigo: string;
             readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevista"];
+            readonly bancaResponsavelChave?: null | string;
+            readonly bancasQuePublicamChaves?: null | readonly string[];
         };
         readonly ProdutoDaEtapaInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly atoCodigo: string;
             readonly papel?: null | components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
+            /** @description Chave local da banca responsável. Na substituição integral, omitir retira a declaração. */
+            readonly bancaResponsavelChave?: null | string;
+            /** @description Chaves locais das bancas que publicam, na ordem em que a lista é mostrada; cada banca só uma vez. Omitir a lista e enviar lista vazia valem o mesmo; na substituição integral, omitir retira a lista já declarada. */
+            readonly bancasQuePublicamChaves?: null | readonly string[];
         };
         readonly ProdutoDaFaseDto: {
             /** Format: uuid */
             readonly id: string;
             readonly atoCodigo: string;
             readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevista"];
+            readonly bancaResponsavelChave?: null | string;
+            readonly bancasQuePublicamChaves?: null | readonly string[];
         };
         readonly ProdutoDaFaseInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly atoCodigo: string;
             readonly papel?: null | components["schemas"]["PapelDaPublicacaoPrevistaCodigo"];
+            /** @description Chave local da banca responsável. Na substituição integral, omitir retira a declaração. */
+            readonly bancaResponsavelChave?: null | string;
+            /** @description Chaves locais das bancas que publicam, na ordem em que a lista é mostrada; cada banca só uma vez. Omitir a lista e enviar lista vazia valem o mesmo; na substituição integral, omitir retira a lista já declarada. */
+            readonly bancasQuePublicamChaves?: null | readonly string[];
         };
         readonly ProdutoPrevistoDto: {
             /** Format: uuid */
@@ -7934,6 +8226,8 @@ export interface components {
             /** @description Código do formulário do processo que o candidato preenche para recorrer. Na substituição integral, omitir apaga o formulário já indicado; a publicação recusa recurso sem formulário. */
             readonly formularioCodigo?: null | string;
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
+            /** @description Como o recurso é aberto; hoje só RESULTADO_PRELIMINAR_CONSOLIDADO. Na substituição integral, omitir retira a declaração e o recurso volta à forma anterior; o código desconhecido é recusado (422). */
+            readonly formaDeAberturaDoRecurso?: null | components["schemas"]["FormaDeAberturaDoRecursoCodigo"];
         };
         readonly RecursoOfertadoDto: {
             /** Format: uuid */
@@ -8062,7 +8356,9 @@ export interface components {
         readonly RegraDeDeliberacaoDto: {
             readonly modo: components["schemas"]["ModoDeDeliberacao"];
             /** Format: int32 */
-            readonly integrantes: number;
+            readonly integrantes: null | number;
+            readonly faixaDeIntegrantes?: null | components["schemas"]["FaixaDeIntegrantes"];
+            readonly temVicePresidente?: null | boolean;
             /** Format: int32 */
             readonly suplentes: number;
             /** Format: int32 */
@@ -8077,14 +8373,16 @@ export interface components {
             readonly modo: components["schemas"]["ModoDeDeliberacaoCodigo"];
             /**
              * Format: int32
-             * @description Obrigatório; ausente ou nulo é recusado (422).
+             * @description Número exato de titulares; use este campo ou a faixa de integrantes.
              */
-            readonly integrantes: number;
+            readonly integrantes?: null | number;
             /**
              * Format: int32
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly suplentes: number;
+            readonly faixaDeIntegrantes?: null | components["schemas"]["FaixaDeIntegrantes"];
+            readonly temVicePresidente?: null | boolean;
             /** Format: int32 */
             readonly quorum?: null | number;
             readonly criterio?: null | components["schemas"]["CriterioDeVotacaoCodigo"];
@@ -8092,6 +8390,15 @@ export interface components {
             readonly encerramento?: null | components["schemas"]["EncerramentoDaVotacaoCodigo"];
             readonly semUnanimidade?: null | components["schemas"]["ResultadoSemUnanimidadeCodigo"];
         };
+        readonly RegraDeDivisaoDeVotos: {
+            readonly codigo: components["schemas"]["RegraDeDivisaoDeVotosCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA`: Resultado favorável à pessoa candidata — Na divisão de votos, vale o resultado favorável à pessoa candidata.
+         * @enum {string}
+         */
+        readonly RegraDeDivisaoDeVotosCodigo: RegraDeDivisaoDeVotosCodigo;
         readonly RegraDeHomologacaoDto: {
             readonly resultadoAtoCodigo: null | string;
             readonly alternativas: readonly components["schemas"]["AlternativaDeCondicoesDto"][];
@@ -8181,6 +8488,8 @@ export interface components {
             /** @description Código do formulário do processo que o candidato preenche para recorrer. Na substituição integral, omitir apaga o formulário já indicado; a publicação recusa recurso sem formulário. */
             readonly formularioCodigo?: null | string;
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
+            /** @description Como o recurso é aberto; hoje só RESULTADO_PRELIMINAR_CONSOLIDADO. Na substituição integral, omitir retira a declaração e o recurso volta à forma anterior; o código desconhecido é recusado (422). */
+            readonly formaDeAberturaDoRecurso?: null | components["schemas"]["FormaDeAberturaDoRecursoCodigo"];
         };
         readonly RegraRemanejamentoModalidade: {
             readonly codigo: components["schemas"]["RegraRemanejamentoModalidadeCodigo"];
@@ -8328,6 +8637,16 @@ export interface components {
          * @enum {string}
          */
         readonly SentidoDoMotivoCodigo: SentidoDoMotivoCodigo;
+        readonly SessaoDaBancaDto: {
+            readonly forma: components["schemas"]["FormaDaSessao"];
+            readonly local: null | string;
+            readonly enderecoInstitucional: null | string;
+        };
+        readonly SessaoDaBancaInput: {
+            readonly forma?: null | components["schemas"]["FormaDaSessaoCodigo"];
+            readonly local?: null | string;
+            readonly enderecoInstitucional?: null | string;
+        };
         readonly SituacaoDasModalidades: {
             readonly codigo: components["schemas"]["SituacaoDasModalidadesCodigo"];
             readonly rotulo: string;
@@ -8577,6 +8896,7 @@ export interface components {
          *     - `BANCA_IMPORTACAO_NOTAS_INEP`: Banca de importação das notas do INEP
          *     - `BANCA_IMPORTACAO_CANDIDATOS`: Banca de importação de candidatos
          *     - `BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA`: Banca de análise de recursos de 2ª instância
+         *     - `BANCA_PRE_ANALISE_DOCUMENTAL`: Banca de pré-análise documental
          * @enum {string}
          */
         readonly TipoDeBancaCodigo: TipoDeBancaCodigo;
@@ -8656,6 +8976,8 @@ export interface components {
             readonly nome: string;
             readonly notaDeOrigemNoEnem: boolean;
             readonly exigeCorrecaoIndependente: boolean;
+            /** @default false */
+            readonly admiteConferencia: boolean;
         };
         readonly TipoFaseCongeladaDto: {
             /** Format: uuid */
@@ -18884,7 +19206,8 @@ export enum BlocoSistemaCodigo {
 export enum CaraterEtapaCodigo {
     CLASSIFICATORIA = "CLASSIFICATORIA",
     ELIMINATORIA = "ELIMINATORIA",
-    AMBAS = "AMBAS"
+    AMBAS = "AMBAS",
+    CONFERENCIA = "CONFERENCIA"
 }
 export enum CategoriaObrigatoriedadeCodigo {
     ETAPA = "ETAPA",
@@ -18934,6 +19257,15 @@ export enum DesempateDaVotacaoCodigo {
 export enum DocumentoDaConfiguracaoOpcoesDeCursoNumero {
     Value1 = 1,
     Value2 = 2
+}
+export enum DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores {
+    AUTOMATICA = "AUTOMATICA",
+    MANUAL = "MANUAL",
+    ESCOLHA_DO_AVALIADOR = "ESCOLHA_DO_AVALIADOR"
+}
+export enum DocumentoDaConfiguracaoBancasFormaDaSessaoForma {
+    PRESENCIAL = "PRESENCIAL",
+    VIDEOCONFERENCIA = "VIDEOCONFERENCIA"
 }
 export enum DocumentoDaConfiguracaoBancasRegraDeDeliberacaoModo {
     COLEGIADA_COM_VOTACAO = "COLEGIADA_COM_VOTACAO",
@@ -19004,6 +19336,9 @@ export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoGuardaDaVaga {
     ATE_O_RESULTADO_DEFINITIVO = "ATE_O_RESULTADO_DEFINITIVO",
     NAO_GUARDA = "NAO_GUARDA"
 }
+export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoFormaDeAberturaDoRecurso {
+    RESULTADO_PRELIMINAR_CONSOLIDADO = "RESULTADO_PRELIMINAR_CONSOLIDADO"
+}
 export enum DocumentoDaConfiguracaoComunsPublicacaoPrevistaPapel {
     PRELIMINAR = "PRELIMINAR",
     DEFINITIVO = "DEFINITIVO"
@@ -19054,11 +19389,15 @@ export enum DocumentoDaConfiguracaoDivulgacaoCamposPublicos {
 export enum DocumentoDaConfiguracaoEtapasCarater {
     CLASSIFICATORIA = "CLASSIFICATORIA",
     ELIMINATORIA = "ELIMINATORIA",
-    AMBAS = "AMBAS"
+    AMBAS = "AMBAS",
+    CONFERENCIA = "CONFERENCIA"
 }
 export enum DocumentoDaConfiguracaoEtapasFormaDeAvaliacao {
     OBJETIVA = "OBJETIVA",
     HUMANA = "HUMANA"
+}
+export enum DocumentoDaConfiguracaoEtapasRegraDeDivisaoDeVotos {
+    RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA = "RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA"
 }
 export enum DocumentoDaConfiguracaoExigenciasDataDeReferenciaDoDocumentoTipo {
     FIM_DAS_INSCRICOES = "FIM_DAS_INSCRICOES",
@@ -19185,6 +19524,18 @@ export enum FinalidadeDoDocumentoCodigo {
     ANEXO_DO_EDITAL = "ANEXO_DO_EDITAL",
     DOCUMENTO_DE_ATO = "DOCUMENTO_DE_ATO"
 }
+export enum FormaDaSessaoCodigo {
+    PRESENCIAL = "PRESENCIAL",
+    VIDEOCONFERENCIA = "VIDEOCONFERENCIA"
+}
+export enum FormaDeAberturaDoRecursoCodigo {
+    RESULTADO_PRELIMINAR_CONSOLIDADO = "RESULTADO_PRELIMINAR_CONSOLIDADO"
+}
+export enum FormaDeAtribuicaoAosAvaliadoresCodigo {
+    AUTOMATICA = "AUTOMATICA",
+    MANUAL = "MANUAL",
+    ESCOLHA_DO_AVALIADOR = "ESCOLHA_DO_AVALIADOR"
+}
 export enum FormaDeAvaliacaoCodigo {
     OBJETIVA = "OBJETIVA",
     HUMANA = "HUMANA"
@@ -19290,7 +19641,8 @@ export enum PapelDaBancaCodigo {
     JULGA_A_PRIMEIRA_INSTANCIA = "JULGA_A_PRIMEIRA_INSTANCIA",
     IMPORTA_AS_NOTAS_DO_INEP = "IMPORTA_AS_NOTAS_DO_INEP",
     IMPORTA_CANDIDATOS = "IMPORTA_CANDIDATOS",
-    JULGA_A_SEGUNDA_INSTANCIA = "JULGA_A_SEGUNDA_INSTANCIA"
+    JULGA_A_SEGUNDA_INSTANCIA = "JULGA_A_SEGUNDA_INSTANCIA",
+    CONFERE_E_PEDE_REENVIO = "CONFERE_E_PEDE_REENVIO"
 }
 export enum PapelDaPublicacaoPrevistaCodigo {
     PRELIMINAR = "PRELIMINAR",
@@ -19337,6 +19689,9 @@ export enum ReferenciaTipoCodigo {
     INICIO_FASE = "INICIO_FASE",
     FIM_FASE = "FIM_FASE",
     DATA_ESPECIFICA = "DATA_ESPECIFICA"
+}
+export enum RegraDeDivisaoDeVotosCodigo {
+    RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA = "RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA"
 }
 export enum RegraRemanejamentoModalidadeCodigo {
     SEGUE_ORDEM_DE_REMANEJAMENTO = "SEGUE_ORDEM_DE_REMANEJAMENTO",
@@ -19434,7 +19789,8 @@ export enum TipoDeBancaCodigo {
     BANCA_HOMOLOGACAO_INSCRICOES = "BANCA_HOMOLOGACAO_INSCRICOES",
     BANCA_IMPORTACAO_NOTAS_INEP = "BANCA_IMPORTACAO_NOTAS_INEP",
     BANCA_IMPORTACAO_CANDIDATOS = "BANCA_IMPORTACAO_CANDIDATOS",
-    BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA = "BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA"
+    BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA = "BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA",
+    BANCA_PRE_ANALISE_DOCUMENTAL = "BANCA_PRE_ANALISE_DOCUMENTAL"
 }
 export enum TipoDeCampoCodigo {
     NUMERO = "NUMERO",

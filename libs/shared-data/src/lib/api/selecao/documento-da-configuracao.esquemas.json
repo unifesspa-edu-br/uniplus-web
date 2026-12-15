@@ -268,8 +268,92 @@
         },
         "readOnly": true
       },
+      "limiteDeCadastrosPorAvaliador": {
+        "title": "Limite de cadastros por avaliador",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "type": "integer"
+      },
+      "formaDeAtribuicaoAosAvaliadores": {
+        "title": "Forma de atribuição aos avaliadores"
+      },
+      "formaDeAtribuicaoAosAvaliadoresRotulo": {
+        "title": "Rótulo da forma de atribuição aos avaliadores",
+        "type": "string",
+        "readOnly": true
+      },
+      "modalidadesDaConvocacao": {
+        "title": "Modalidades da convocação atendidas",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+        }
+      },
+      "itensDeConferencia": {
+        "title": "Itens de conferência",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoBancasItemDeConferencia"
+        }
+      },
+      "formaDaSessao": {
+        "title": "Forma da sessão",
+        "type": "object",
+        "properties": {
+          "forma": {
+            "title": "Forma"
+          },
+          "formaRotulo": {
+            "title": "Rótulo da forma da sessão",
+            "type": "string",
+            "readOnly": true
+          },
+          "local": {
+            "title": "Local da sessão presencial",
+            "type": "string"
+          },
+          "enderecoInstitucional": {
+            "title": "Endereço institucional da videoconferência",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "declaracaoDeParticipacao": {
+        "title": "Declaração de participação",
+        "type": "object",
+        "properties": {
+          "liberacao": {
+            "title": "Liberação",
+            "type": "object",
+            "properties": {
+              "data": {
+                "title": "Data de liberação",
+                "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
+              }
+            }
+          }
+        }
+      },
       "regraDeDeliberacao": {
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoBancasRegraDeDeliberacao"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoBancasItemDeConferencia": {
+    "title": "Item de conferência",
+    "type": "object",
+    "properties": {
+      "chave": {
+        "title": "Chave do item",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "texto": {
+        "title": "Texto do item",
+        "type": "string"
+      },
+      "condicoes": {
+        "title": "Condições do item",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
       }
     }
   },
@@ -289,6 +373,27 @@
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
         "title": "Integrantes titulares",
         "type": "integer"
+      },
+      "minimoDeIntegrantesExigido": {
+        "title": "Mínimo de integrantes exigido",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
+        "readOnly": true
+      },
+      "faixaDeIntegrantes": {
+        "title": "Faixa de integrantes",
+        "type": "object",
+        "properties": {
+          "minimo": {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits"
+          },
+          "maximo": {
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits"
+          }
+        }
+      },
+      "temVicePresidente": {
+        "title": "Vice-presidente da banca",
+        "type": "boolean"
       },
       "suplentes": {
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInteiroDe32Bits",
@@ -668,6 +773,14 @@
         "type": "string",
         "readOnly": true
       },
+      "formaDeAberturaDoRecurso": {
+        "title": "Forma de abertura do recurso"
+      },
+      "formaDeAberturaDoRecursoRotulo": {
+        "title": "Rótulo da forma de abertura do recurso",
+        "type": "string",
+        "readOnly": true
+      },
       "procedimentosDeRecurso": {
         "title": "Procedimentos de recurso",
         "type": "array",
@@ -692,6 +805,17 @@
       },
       "papel": {
         "title": "Papel do ato"
+      },
+      "bancaResponsavelChave": {
+        "title": "Banca responsável pela publicação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "bancasQuePublicamChaves": {
+        "title": "Bancas que publicam",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+        }
       },
       "papelRotulo": {
         "title": "Rótulo do papel do ato",
@@ -843,6 +967,10 @@
       },
       "chave": {
         "title": "Chave da fase",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "etapaDePreAnaliseChave": {
+        "title": "Etapa de pré-análise",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
       },
       "tipoFaseCodigo": {
@@ -1332,6 +1460,18 @@
         "title": "Fase da etapa",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
       },
+      "faseProdutoraChave": {
+        "title": "Fase produtora",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "etapaProdutoraChave": {
+        "title": "Etapa produtora",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "etapaDePreAnaliseChave": {
+        "title": "Etapa de pré-análise",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
       "inicio": {
         "title": "Início da etapa",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsInstante"
@@ -1383,6 +1523,14 @@
         "items": {
           "type": "string"
         },
+        "readOnly": true
+      },
+      "regraDeDivisaoDeVotos": {
+        "title": "Regra de divisão de votos"
+      },
+      "regraDeDivisaoDeVotosRotulo": {
+        "title": "Rótulo da regra de divisão de votos",
+        "type": "string",
         "readOnly": true
       }
     }
@@ -1789,6 +1937,10 @@
       },
       "faseChave": {
         "title": "Fase do formulário",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
+      "etapaProdutoraChave": {
+        "title": "Etapa produtora",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
       },
       "titulo": {
