@@ -189,6 +189,10 @@
         "bancasRequeridas": [
           {
             "chave": "banca_analise_recursos",
+            "limiteDeCadastrosPorAvaliador": 10,
+            "formaDeAtribuicaoAosAvaliadores": "MANUAL",
+            "formaDaSessao": {"forma": "VIDEOCONFERENCIA", "enderecoInstitucional": "https://videoconferencia.unifesspa.edu.br/sala/recursos"},
+            "declaracaoDeParticipacao": {"liberacao": {"data": "2027-02-01T03:00:00Z"}},
             "tipoBancaCodigo": "BANCA_ANALISE_RECURSOS",
             "categoriasDocumentoCodigos": [],
             "regraDeDeliberacao": {
@@ -213,6 +217,7 @@
           "quemPodeRecorrer": "SO_QUEM_TEVE_RESULTADO_DESFAVORAVEL",
           "formularioCodigo": "RECURSO_RESULTADO_FINAL",
           "guardaDaVaga": "ATE_O_RESULTADO_DEFINITIVO",
+          "formaDeAberturaDoRecurso": "RESULTADO_PRELIMINAR_CONSOLIDADO",
           "procedimentosDeRecurso": [{"tipoDeDecisao": "HOMOLOGACAO_DAS_INSCRICOES", "regra": {"codigo": "PROCEDIMENTO_RECURSO_CONFERENCIA", "versao": "v1"}}]
         },
         "tiposDeDecisao": ["CLASSIFICACAO", "HOMOLOGACAO_DAS_INSCRICOES"],
@@ -247,6 +252,14 @@
       "bancas": [
         {
           "chave": "banca_correcao_redacoes",
+          "limiteDeCadastrosPorAvaliador": 20,
+          "formaDeAtribuicaoAosAvaliadores": "AUTOMATICA",
+          "modalidadesDaConvocacao": ["AC", "AC_PCD"],
+          "itensDeConferencia": [
+            {"chave": "legibilidade_da_redacao", "texto": "Verificar se a redação enviada está legível."},
+            {"chave": "redacao_da_edicao", "texto": "Verificar a redação enviada para a edição de 2024.", "condicoes": [[{"codigoDoDado": "EDICOES_DO_ENEM", "operador": "ALGUM_DE", "valor": ["2024"]}]]}
+          ],
+          "formaDaSessao": {"forma": "PRESENCIAL", "local": "Sala 3 do Campus de Marabá"},
           "tipoBancaCodigo": "BANCA_CORRECAO_REDACOES",
           "consequenciaDaAusencia": "ELIMINA_DO_PROCESSO",
           "regraDeDeliberacao": {"modo": "ATO_INDIVIDUAL", "integrantes": 1, "suplentes": 0}
@@ -265,6 +278,7 @@
           "efeitoSuspensivo": "UNIDADE_DECIDE_EM_CADA_RECURSO",
           "quemPodeRecorrer": "CADA_UM_CONTRA_O_PROPRIO_RESULTADO",
           "formularioCodigo": "RECURSO_AVALIACAO",
+          "formaDeAberturaDoRecurso": "RESULTADO_PRELIMINAR_CONSOLIDADO",
           "procedimentosDeRecurso": [
             {
               "tipoDeDecisao": "CLASSIFICACAO",
@@ -279,7 +293,8 @@
           ]
         }
       ],
-      "tiposDeDecisao": ["CLASSIFICACAO"]
+      "tiposDeDecisao": ["CLASSIFICACAO"],
+      "regraDeDivisaoDeVotos": "RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA"
     }
   ],
   "taxaDeInscricao": {"cobra": true, "valor": 50.0, "fundamentos": ["CADASTRO_UNICO", "DOACAO_MEDULA_OSSEA"]},

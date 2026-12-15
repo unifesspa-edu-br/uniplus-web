@@ -2987,6 +2987,8 @@ export interface components {
             readonly notaDeOrigemNoEnem: boolean;
             readonly exigeCorrecaoIndependente: boolean;
             readonly conceitosAdmitidos: readonly components["schemas"]["ConceitoAdmitidoDto"][];
+            /** @default false */
+            readonly admiteConferencia: boolean;
         };
         readonly AvaliacaoDasEtapasInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -2997,6 +2999,11 @@ export interface components {
             readonly exigeCorrecaoIndependente: boolean;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly conceitosAdmitidos: readonly string[];
+            /**
+             * @description Opcional; a omissão no PUT integral retira a admissão de conferência.
+             * @default false
+             */
+            readonly admiteConferencia: boolean;
         };
         readonly AvaliacaoPortavel: {
             readonly paginas: readonly components["schemas"]["PaginaAvaliada"][];
@@ -4685,6 +4692,7 @@ export interface components {
          *     - `IMPORTA_AS_NOTAS_DO_INEP`: Importa as notas do INEP
          *     - `IMPORTA_CANDIDATOS`: Importa candidatos
          *     - `JULGA_A_SEGUNDA_INSTANCIA`: Julga o recurso em 2ª instância
+         *     - `CONFERE_E_PEDE_REENVIO`: Confere e pede reenvio
          * @enum {string}
          */
         readonly PapelDaBancaCodigo: PapelDaBancaCodigo;
@@ -5250,6 +5258,7 @@ export interface components {
          *     - `BANCA_IMPORTACAO_NOTAS_INEP`: Banca de importação das notas do INEP
          *     - `BANCA_IMPORTACAO_CANDIDATOS`: Banca de importação de candidatos
          *     - `BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA`: Banca de análise de recursos de 2ª instância
+         *     - `BANCA_PRE_ANALISE_DOCUMENTAL`: Banca de pré-análise documental
          * @enum {string}
          */
         readonly TipoDeBancaCodigo: TipoDeBancaCodigo;
@@ -18096,7 +18105,8 @@ export enum PapelDaBancaCodigo {
     JULGA_A_PRIMEIRA_INSTANCIA = "JULGA_A_PRIMEIRA_INSTANCIA",
     IMPORTA_AS_NOTAS_DO_INEP = "IMPORTA_AS_NOTAS_DO_INEP",
     IMPORTA_CANDIDATOS = "IMPORTA_CANDIDATOS",
-    JULGA_A_SEGUNDA_INSTANCIA = "JULGA_A_SEGUNDA_INSTANCIA"
+    JULGA_A_SEGUNDA_INSTANCIA = "JULGA_A_SEGUNDA_INSTANCIA",
+    CONFERE_E_PEDE_REENVIO = "CONFERE_E_PEDE_REENVIO"
 }
 export enum ProgramaDeOfertaCodigo {
     REGULAR = "REGULAR",
@@ -18186,7 +18196,8 @@ export enum TipoDeBancaCodigo {
     BANCA_HOMOLOGACAO_INSCRICOES = "BANCA_HOMOLOGACAO_INSCRICOES",
     BANCA_IMPORTACAO_NOTAS_INEP = "BANCA_IMPORTACAO_NOTAS_INEP",
     BANCA_IMPORTACAO_CANDIDATOS = "BANCA_IMPORTACAO_CANDIDATOS",
-    BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA = "BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA"
+    BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA = "BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA",
+    BANCA_PRE_ANALISE_DOCUMENTAL = "BANCA_PRE_ANALISE_DOCUMENTAL"
 }
 export enum TipoDeCampoCodigo {
     NUMERO = "NUMERO",
