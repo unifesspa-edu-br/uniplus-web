@@ -1,5 +1,5 @@
 export { DocumentoDaConfiguracaoBancasFormaDaSessaoForma as FormaDaSessaoDaBanca } from './schema';
-export { StatusArquivoEnviadoCodigo } from './schema';
+export { StatusArquivoEnviadoCodigo, TipoDeOcorrenciaDoLoteCodigo } from './schema';
 export {
   FormatoDoArquivoDoModeloCodigo,
   BlocoSistemaCodigo,
@@ -65,6 +65,9 @@ export {
 } from './inscricoes-do-processo.request';
 export {
   NotasDoEnemApi,
+  inscricoesAindaSemLinhaRequest,
+  type EscopoDaEdicaoDoEnem,
+  type ImportacaoDeNotasDto,
   type GeracaoDeEnvioDto,
   type LeiauteDoInepDto,
   type LeiauteEscolhido,

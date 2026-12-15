@@ -1,7 +1,12 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResourceRequest } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  JanelaDaPagina,
+  janelaDaPagina,
+  withVendorMime,
+} from '@uniplus/shared-core/http';
 import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
@@ -11,6 +16,26 @@ export type OfertaEscolhidaDto = components['schemas']['OfertaEscolhidaDto'];
 export type AusenteDoLoteDto = components['schemas']['AusenteDoLoteDto'];
 export type OcorrenciaDoLoteDto = components['schemas']['OcorrenciaDoLoteDto'];
 export type LoteDeNotasDoEnemDto = components['schemas']['LoteDeNotasDoEnemDto'];
+export type ImportacaoDeNotasDto = components['schemas']['ImportacaoDeNotasDto'];
+
+export interface EscopoDaEdicaoDoEnem {
+  readonly processoId: string;
+  readonly etapaId: string;
+  readonly edicao: string;
+}
+
+export function inscricoesAindaSemLinhaRequest(
+  basePath: string,
+  escopo: EscopoDaEdicaoDoEnem,
+  janela: JanelaDaPagina,
+): HttpResourceRequest {
+  const params = janelaDaPagina(new HttpParams(), janela);
+  return {
+    url: `${rota(basePath, escopo.processoId, escopo.etapaId, escopo.edicao)}/inscricoes-ainda-sem-linha`,
+    params: params.has('cursor') ? params : params.set('include_total', true),
+    context: withVendorMime('inscricao-ainda-sem-linha-do-enem', 1),
+  };
+}
 
 /** O arquivo de retorno do INEP e o leiaute em que o operador diz que ele foi escrito. */
 export interface RetornoDoInep {
@@ -61,7 +86,7 @@ export class NotasDoEnemApi {
     leiaute: LeiauteEscolhido,
   ): Observable<ApiResult<string>> {
     return this.http
-      .post(`${this.rota(processoSeletivoId, etapaId, edicao)}/envios-ao-inep`, leiaute, {
+      .post(`${rota(this.basePath, processoSeletivoId, etapaId, edicao)}/envios-ao-inep`, leiaute, {
         responseType: 'text',
         observe: 'response',
       })
@@ -75,14 +100,14 @@ export class NotasDoEnemApi {
     edicao: string,
   ): Observable<ApiResult<readonly GeracaoDeEnvioDto[]>> {
     return this.http.get<ApiResult<readonly GeracaoDeEnvioDto[]>>(
-      `${this.rota(processoSeletivoId, etapaId, edicao)}/envios-ao-inep`,
+      `${rota(this.basePath, processoSeletivoId, etapaId, edicao)}/envios-ao-inep`,
       { context: withVendorMime('envio-ao-inep', 1) },
     );
   }
 
   /**
-   * POST `…/lotes-de-notas` — importa o arquivo de retorno do INEP. Devolve o lote com as
-   * ocorrências: 201 quando o lote é novo, 200 quando o arquivo é o do lote vigente.
+   * POST `…/lotes-de-notas` — importa o arquivo de retorno do INEP. Devolve a importação:
+   * 201 quando é nova, 200 quando o arquivo já foi importado antes.
    *
    * O `Content-Type` multipart é definido pelo navegador, com o boundary. Sem `Idempotency-Key`:
    * reenviar o mesmo arquivo já é idempotente pelo hash dele.
@@ -92,9 +117,9 @@ export class NotasDoEnemApi {
     etapaId: string,
     edicao: string,
     retorno: RetornoDoInep,
-  ): Observable<ApiResult<LoteDeNotasDoEnemDto>> {
-    return this.http.post<ApiResult<LoteDeNotasDoEnemDto>>(
-      `${this.rota(processoSeletivoId, etapaId, edicao)}/lotes-de-notas`,
+  ): Observable<ApiResult<ImportacaoDeNotasDto>> {
+    return this.http.post<ApiResult<ImportacaoDeNotasDto>>(
+      `${rota(this.basePath, processoSeletivoId, etapaId, edicao)}/lotes-de-notas`,
       formularioDoRetorno(retorno),
       { context: withVendorMime('lote-de-notas-do-enem', 1) },
     );
@@ -107,7 +132,7 @@ export class NotasDoEnemApi {
     edicao: string,
   ): Observable<ApiResult<readonly LoteDeNotasDoEnemDto[]>> {
     return this.http.get<ApiResult<readonly LoteDeNotasDoEnemDto[]>>(
-      `${this.rota(processoSeletivoId, etapaId, edicao)}/lotes-de-notas`,
+      `${rota(this.basePath, processoSeletivoId, etapaId, edicao)}/lotes-de-notas`,
       { context: withVendorMime('lote-de-notas-do-enem', 1) },
     );
   }
@@ -120,17 +145,17 @@ export class NotasDoEnemApi {
     loteId: string,
   ): Observable<ApiResult<LoteDeNotasDoEnemDto>> {
     return this.http.get<ApiResult<LoteDeNotasDoEnemDto>>(
-      `${this.rota(processoSeletivoId, etapaId, edicao)}/lotes-de-notas/${encodeURIComponent(loteId)}`,
+      `${rota(this.basePath, processoSeletivoId, etapaId, edicao)}/lotes-de-notas/${encodeURIComponent(loteId)}`,
       { context: withVendorMime('lote-de-notas-do-enem', 1) },
     );
   }
+}
 
-  private rota(processoSeletivoId: string, etapaId: string, edicao: string): string {
-    return (
-      `${this.basePath}/api/selecao/processos-seletivos/${encodeURIComponent(processoSeletivoId)}` +
-      `/etapas/${encodeURIComponent(etapaId)}/edicoes-do-enem/${encodeURIComponent(edicao)}`
-    );
-  }
+function rota(basePath: string, processoId: string, etapaId: string, edicao: string): string {
+  return (
+    `${basePath}/api/selecao/processos-seletivos/${encodeURIComponent(processoId)}` +
+    `/etapas/${encodeURIComponent(etapaId)}/edicoes-do-enem/${encodeURIComponent(edicao)}`
+  );
 }
 
 function formularioDoRetorno({ arquivo, leiaute }: RetornoDoInep): FormData {
