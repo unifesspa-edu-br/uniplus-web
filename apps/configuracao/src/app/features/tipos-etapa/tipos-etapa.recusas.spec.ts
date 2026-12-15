@@ -41,6 +41,7 @@ describe('TiposEtapaPage — recusas do servidor', () => {
       ['Descricao', 'textarea', 'descricao', 'cfg-etapa-descricao-erro'],
       ['AdmitePontuacao', 'input', 'admitePontuacao', 'cfg-etapa-pontuacao-erro'],
       ['AdmiteEliminacao', 'input', 'admiteEliminacao', 'cfg-etapa-eliminacao-erro'],
+      ['AdmiteConferencia', 'input', 'admiteConferencia', 'cfg-etapa-conferencia-erro'],
       [
         'ExigeCorrecaoIndependente',
         'input',

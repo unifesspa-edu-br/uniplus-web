@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockApiDeTiposEtapa, novoCapturado, tipoDeEtapa } from '../support/api-de-tipos-etapa';
-import { reter } from '../support/escritas-retidas';
+import { problema, reter } from '../support/escritas-retidas';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
 /**
@@ -19,6 +19,29 @@ const analiseDocumental = tipoDeEtapa(
   { admitePontuacao: false },
 );
 
+const analiseComConferencia = tipoDeEtapa(analiseDocumental, {
+  admitePontuacao: false,
+  admiteConferencia: true,
+});
+const descricaoRevisadaComConferencia = {
+  descricao: 'Descrição revisada',
+  avaliacao: { admiteConferencia: true },
+};
+
+const apenasConferencia = {
+  admitePontuacao: false,
+  admiteEliminacao: false,
+  admiteConferencia: true,
+};
+const nenhumCarater = { ...apenasConferencia, admiteConferencia: false };
+const recusaSemCarater = problema(422, 'uniplus.validacao', 'Dados inválidos', [
+  {
+    field: 'AdmitePontuacao',
+    code: 'TipoEtapa.SemCaraterAdmitido',
+    message: 'O tipo de etapa deve admitir compor a nota final, eliminar candidato, ou os dois.',
+  },
+]);
+
 /** A caixa de escolha do formulário, e não o texto explicativo que repete o mesmo rótulo. */
 function caixaDeAdmissao(page: Page, rotulo: string) {
   return page.locator('label.checkbox').filter({ hasText: rotulo });
@@ -35,6 +58,46 @@ async function esperarOsTiposDeConceito(page: Page): Promise<void> {
 async function abrirPagina(page: Page): Promise<void> {
   await page.goto('/tipos-etapa');
   await expect(page.getByRole('heading', { name: 'Tipo de Etapa', level: 1 })).toBeVisible();
+}
+
+async function conferirFocoVisivelDeConferencia(page: Page): Promise<void> {
+  const caixa = caixaDeAdmissao(page, 'Admitir conferência').locator('input');
+  await expect(caixa).toBeFocused();
+  await expect(caixa).toHaveAttribute('aria-describedby', 'cfg-etapa-admite-ajuda');
+  const contorno = caixaDeAdmissao(page, 'Admitir conferência').locator('.checkbox__box');
+  expect(await contorno.evaluate((elemento) => getComputedStyle(elemento).boxShadow)).not.toBe(
+    'none',
+  );
+}
+
+async function clicarEmEditarAnalise(page: Page): Promise<void> {
+  await page
+    .getByRole('button', { name: `Editar tipo de etapa ${analiseDocumental.codigo}`, exact: true })
+    .click();
+}
+
+async function abrirEdicaoDeAnalise(page: Page): Promise<void> {
+  await clicarEmEditarAnalise(page);
+  await esperarOsTiposDeConceito(page);
+}
+
+async function salvarEdicaoEEsperarLista(page: Page): Promise<void> {
+  const leitura = page.waitForResponse(
+    (resposta) =>
+      resposta.url().includes('/api/configuracao/tipos-etapa') &&
+      resposta.request().method() === 'GET',
+  );
+  await page.getByRole('button', { name: 'Salvar tipo de etapa' }).click();
+  await leitura;
+}
+
+async function preencherTipoSemCarater(page: Page, codigo: string, nome: string): Promise<void> {
+  await page.getByRole('button', { name: 'Novo tipo de etapa' }).first().click();
+  await page.locator('[formControlName="codigo"]').fill(codigo);
+  await page.locator('[formControlName="nome"]').fill(nome);
+  await caixaDeAdmissao(page, 'Compor a nota final').click();
+  await caixaDeAdmissao(page, 'Eliminar candidato').click();
+  await esperarOsTiposDeConceito(page);
 }
 
 test.describe('Tipo de etapa — CRUD', () => {
@@ -73,6 +136,78 @@ test.describe('Tipo de etapa — CRUD', () => {
     });
   });
 
+  test('cria tipo que só admite conferência e o mostra na lista', async ({ page }) => {
+    const capturado = novoCapturado();
+    const lista: ReturnType<typeof tipoDeEtapa>[] = [];
+    await mockApiDeTiposEtapa(page, capturado, lista);
+    await abrirPagina(page);
+    await preencherTipoSemCarater(page, 'CONFERENCIA', 'Conferência');
+    await caixaDeAdmissao(page, 'Admitir conferência').click();
+    lista.push(tipoDeEtapa({ codigo: 'CONFERENCIA', nome: 'Conferência' }, apenasConferencia));
+    await page.getByRole('button', { name: 'Criar tipo de etapa' }).click();
+    await expect.poll(() => capturado.posts.length).toBe(1);
+    expect(capturado.posts[0]).toMatchObject({ avaliacao: apenasConferencia });
+    await expect(page.locator('table').getByText('Só conferir')).toBeVisible();
+    await expect(page.locator('table').getByText('CONFERENCIA')).toBeVisible();
+  });
+
+  test('alcança e marca conferência pelo teclado com foco visível', async ({ page }) => {
+    await mockApiDeTiposEtapa(page, novoCapturado(), []);
+    await abrirPagina(page);
+    await page.getByRole('button', { name: 'Novo tipo de etapa' }).first().click();
+    await esperarOsTiposDeConceito(page);
+    await caixaDeAdmissao(page, 'Eliminar candidato').locator('input').focus();
+    await page.keyboard.press('Tab');
+    await conferirFocoVisivelDeConferencia(page);
+    await page.keyboard.press('Space');
+    await expect(caixaDeAdmissao(page, 'Admitir conferência').locator('input')).toBeChecked();
+  });
+
+  test('mostra a recusa da API para tipo sem nenhum caráter', async ({ page }) => {
+    const capturado = novoCapturado();
+    await mockApiDeTiposEtapa(page, capturado, [], { status: 422, corpo: recusaSemCarater });
+    await abrirPagina(page);
+    await preencherTipoSemCarater(page, 'SEM_CARATER', 'Sem caráter');
+    await page.getByRole('button', { name: 'Criar tipo de etapa' }).click();
+    await expect(page.locator('#cfg-etapa-pontuacao-erro')).toContainText(
+      'O tipo de etapa deve admitir compor a nota final, eliminar candidato, ou os dois.',
+    );
+    expect(capturado.posts[0]).toMatchObject({ avaliacao: nenhumCarater });
+    await expect(page.locator('table').getByText('SEM_CARATER')).toHaveCount(0);
+  });
+
+  test('retira conferência na edição e atualiza a lista', async ({ page }) => {
+    const capturado = novoCapturado();
+    const lista = [analiseComConferencia];
+    await mockApiDeTiposEtapa(page, capturado, lista);
+    await abrirPagina(page);
+    await expect(page.locator('table').getByText('Eliminar e conferir')).toBeVisible();
+    await abrirEdicaoDeAnalise(page);
+    await caixaDeAdmissao(page, 'Admitir conferência').click();
+    lista[0] = analiseDocumental;
+    await salvarEdicaoEEsperarLista(page);
+    await expect.poll(() => capturado.puts.length).toBe(1);
+    expect(capturado.puts[0]).toMatchObject({ avaliacao: { admiteConferencia: false } });
+    await expect(page.locator('table').getByText('Só eliminar')).toBeVisible();
+    await expect(page.locator('table').getByText('conferir')).toHaveCount(0);
+  });
+
+  test('mantém conferência ao editar somente a descrição', async ({ page }) => {
+    const capturado = novoCapturado();
+    const lista = [analiseComConferencia];
+    await mockApiDeTiposEtapa(page, capturado, lista);
+    await abrirPagina(page);
+    await abrirEdicaoDeAnalise(page);
+    await page
+      .locator('[formControlName="descricao"]')
+      .fill(descricaoRevisadaComConferencia.descricao);
+    lista[0] = { ...analiseComConferencia, descricao: descricaoRevisadaComConferencia.descricao };
+    await salvarEdicaoEEsperarLista(page);
+    await expect.poll(() => capturado.puts.length).toBe(1);
+    expect(capturado.puts[0]).toMatchObject(descricaoRevisadaComConferencia);
+    await expect(page.locator('table').getByText('Eliminar e conferir')).toBeVisible();
+  });
+
   test('o código é somente leitura na edição, e o que o tipo admite é editável', async ({
     page,
   }) => {
@@ -80,12 +215,7 @@ test.describe('Tipo de etapa — CRUD', () => {
     await mockApiDeTiposEtapa(page, capturado, [analiseDocumental]);
     await abrirPagina(page);
 
-    await page
-      .getByRole('button', {
-        name: `Editar tipo de etapa ${analiseDocumental.codigo}`,
-        exact: true,
-      })
-      .click();
+    await abrirEdicaoDeAnalise(page);
     const codigoInput = page.locator('[formControlName="codigo"]');
     await expect(codigoInput).toHaveAttribute('readonly', '');
     await expect(codigoInput).toHaveValue('ANALISE_DOCUMENTAL');
@@ -113,12 +243,7 @@ test.describe('Tipo de etapa — CRUD', () => {
     });
     await abrirPagina(page);
 
-    await page
-      .getByRole('button', {
-        name: `Editar tipo de etapa ${analiseDocumental.codigo}`,
-        exact: true,
-      })
-      .click();
+    await clicarEmEditarAnalise(page);
     await page.getByRole('button', { name: 'Salvar tipo de etapa' }).click();
 
     await expect(

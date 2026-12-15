@@ -50,6 +50,12 @@ function conferirAcessibilidade(raiz: HTMLElement): Promise<axe.AxeResults> {
   });
 }
 
+async function conferirSemViolacao(raiz: HTMLElement): Promise<void> {
+  const resultado = await conferirAcessibilidade(raiz);
+  expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
+  expect(resultado.passes.map((regra) => regra.id)).toContain('label');
+}
+
 const CONFLITO_COM_CAUSAS = recusaComCausas('Nome');
 const PROCESSANDO_COM_CAUSAS = recusaComCausas('Nome', PEDIDO_EM_PROCESSAMENTO);
 
@@ -155,6 +161,20 @@ describe('TiposEtapaPage — recusa do servidor junto ao campo', () => {
     expect(p.fixture.nativeElement.querySelector('ui-recusa-do-campo')).toBeNull();
   });
 
+  it('associa a recusa de conferência ao controle e à ajuda', async () => {
+    await p.abrirCadastro();
+    await recusar(recusaDeCampo('AdmiteConferencia', 'Conferência recusada.'));
+    const controle = p.campo('admiteConferencia');
+    expect(p.edicao.form.controls.admiteConferencia.invalid).toBe(true);
+    expect(controle.getAttribute('aria-invalid')).toBe('true');
+    expect(controle.getAttribute('aria-describedby')?.split(' ')).toEqual([
+      'cfg-etapa-admite-ajuda',
+      'cfg-etapa-conferencia-erro',
+    ]);
+    expect(blocoDe('cfg-etapa-conferencia-erro').textContent).toContain('Conferência recusada.');
+    expect(descricaoDe(controle)).toContain('Conferência recusada.');
+  });
+
   it('a validação local do campo continua como texto simples, sem código nem link', async () => {
     await p.abrirCadastro();
     p.preencher('nome', '');
@@ -184,10 +204,14 @@ describe('TiposEtapaPage — recusa do servidor junto ao campo', () => {
     await p.abrirCadastro();
     await recusar(recusaComPagina('Nome', NOME_TAMANHO, 'Nome fora do padrão.'));
 
-    const resultado = await conferirAcessibilidade(p.elemento('#cfg-tipo-etapa-form'));
+    await conferirSemViolacao(p.elemento('#cfg-tipo-etapa-form'));
+  });
 
-    expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
-    expect(resultado.passes.map((regra) => regra.id)).toContain('label');
+  it('o formulário com recusa de conferência não tem violação de acessibilidade', async () => {
+    await p.abrirCadastro();
+    await recusar(recusaDeCampo('AdmiteConferencia', 'Conferência recusada.'));
+    expect(blocoDe('cfg-etapa-conferencia-erro').textContent).toContain('Conferência recusada.');
+    await conferirSemViolacao(p.elemento('#cfg-tipo-etapa-form'));
   });
 
   it('o formulário aberto para edição, com a recusa dos conceitos, não tem violação de acessibilidade', async () => {
@@ -197,10 +221,7 @@ describe('TiposEtapaPage — recusa do servidor junto ao campo', () => {
       `${ESCRITA}/${prova.id}`,
     );
 
-    const resultado = await conferirAcessibilidade(p.elemento('#cfg-tipo-etapa-form'));
-
-    expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
-    expect(resultado.passes.map((regra) => regra.id)).toContain('label');
+    await conferirSemViolacao(p.elemento('#cfg-tipo-etapa-form'));
   });
 
   it('no 409 com causas, cada causa vai ao seu lugar e o título não aparece', async () => {

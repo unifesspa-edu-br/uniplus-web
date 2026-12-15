@@ -21,6 +21,16 @@ const tipo: TipoEtapaDto = {
   criadoEm: '',
 };
 
+function tipoQueAdmiteConferenciaCom(
+  admitePontuacao: boolean,
+  admiteEliminacao: boolean,
+): TipoEtapaDto {
+  return {
+    ...tipo,
+    avaliacao: { ...tipo.avaliacao, admitePontuacao, admiteEliminacao, admiteConferencia: true },
+  };
+}
+
 describe('TiposEtapaListaComponent', () => {
   let fixture: ComponentFixture<TiposEtapaListaComponent>;
 
@@ -143,6 +153,21 @@ describe('TiposEtapaListaComponent', () => {
     'descreve o que admite (pontuação %s, eliminação %s) como "%s"',
     (admitePontuacao, admiteEliminacao, esperado) => {
       montar([{ ...tipo, avaliacao: { ...tipo.avaliacao, admitePontuacao, admiteEliminacao } }]);
+      expect(raiz().querySelector('td[data-label="O que admite"]')?.textContent?.trim()).toBe(
+        esperado,
+      );
+    },
+  );
+
+  it.each([
+    [false, false, 'Só conferir'],
+    [true, false, 'Compor a nota final e conferir'],
+    [false, true, 'Eliminar e conferir'],
+    [true, true, 'Compor a nota final, eliminar e conferir'],
+  ])(
+    'descreve conferência com pontuação %s e eliminação %s',
+    (admitePontuacao, admiteEliminacao, esperado) => {
+      montar([tipoQueAdmiteConferenciaCom(admitePontuacao, admiteEliminacao)]);
       expect(raiz().querySelector('td[data-label="O que admite"]')?.textContent?.trim()).toBe(
         esperado,
       );
