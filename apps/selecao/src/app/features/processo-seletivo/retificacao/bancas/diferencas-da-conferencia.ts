@@ -5,6 +5,7 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import type { DiferencaDasBancas, Parte } from './diferencas-das-bancas';
 import { nomeDoFormulario } from '../nome-do-formulario';
+import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-processo';
 
 type Documento = DocumentoDaConfiguracao;
 type Item = DocumentoDaConfiguracaoItemDeConferencia;
@@ -169,11 +170,8 @@ function descricaoDaMudanca(antes: Item, depois: Item): string {
   const mudancas = [];
   if (antes.texto !== depois.texto)
     mudancas.push(`texto de “${antes.texto}” para “${depois.texto}”`);
-  if (
-    JSON.stringify(antes.modalidadesDaConvocacao ?? []) !==
-    JSON.stringify(depois.modalidadesDaConvocacao ?? [])
-  )
-    mudancas.push('modalidades alteradas');
+  if (versoesDiferentes(antes.condicoes ?? null, depois.condicoes ?? null))
+    mudancas.push('condições alteradas');
   return mudancas.join('; ');
 }
 function chavesComuns(primeiros: readonly Item[], segundos: readonly Item[]): string[] {

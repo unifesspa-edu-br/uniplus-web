@@ -27,7 +27,7 @@ function recusas(codigo: string) {
     type: 'about:blank',
     traceId: '',
     errors: ['Primeira', 'Segunda', 'Terceira'].map((message) => ({
-      field: '/etapas/0/bancas/0/itensDeConferencia/0/modalidadesDaConvocacao/0',
+      field: '/etapas/0/bancas/0/itensDeConferencia/0/condicoes/0',
       code: codigo,
       message,
     })),
@@ -35,11 +35,8 @@ function recusas(codigo: string) {
 }
 
 describe('recusas dos itens de conferência', () => {
-  it.each([
-    'banca.modalidade_do_item_fora_da_competencia',
-    'banca.modalidade_da_convocacao_desconhecida',
-    'banca.modalidade_da_convocacao_repetida',
-  ])('associa três recusas de %s ao item enviado na ordem da resposta', (codigo) => {
+  it('associa três recusas de condição ao item enviado na ordem da resposta', () => {
+    const codigo = 'processo_seletivo.dado_conhecido_em_fase_posterior';
     const porIdentidade = recusasDosItensDeConferencia(recusas(codigo), documento, 'Falha');
     const resultado = new Map([
       ['primeiro', porIdentidade.get(identidadeDoItem('banca', 'primeiro'))],

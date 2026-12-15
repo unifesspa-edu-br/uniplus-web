@@ -1,11 +1,8 @@
-import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ModalidadesApi } from '@uniplus/shared-data/configuracao';
 import type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoBanca,
 } from '@uniplus/shared-data/selecao';
-import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ItensDeConferenciaComponent } from './itens-de-conferencia.component';
 
@@ -20,17 +17,7 @@ const bancaInicial: DocumentoDaConfiguracaoBanca = {
 };
 
 function configurarTeste(): void {
-  const listar = () =>
-    of({
-      ok: true,
-      data: [{ codigo: 'A', nome: 'Primeira' }],
-      status: 200,
-      headers: new HttpHeaders(),
-    });
-  TestBed.configureTestingModule({
-    imports: [ItensDeConferenciaComponent],
-    providers: [{ provide: ModalidadesApi, useValue: { listar } }],
-  });
+  TestBed.configureTestingModule({ imports: [ItensDeConferenciaComponent] });
 }
 
 function montar(consulta = false, inicial = bancaInicial) {
@@ -102,15 +89,18 @@ describe('itens de conferência', () => {
     montagem.tela.detectChanges();
     expect(montagem.atual().itensDeConferencia?.map((item) => item.texto)).toEqual(['Documento']);
   });
-  it('altera modalidades do item usando o catálogo', () => {
-    const montagem = montar();
-    incluir(montagem, 'Documento');
-    clicar(montagem.elemento, 'ol li input[type="checkbox"]');
-    montagem.tela.detectChanges();
-    expect(montagem.atual().itensDeConferencia?.[0].modalidadesDaConvocacao).toEqual(['A']);
-    clicar(montagem.elemento, 'ol li input[type="checkbox"]');
-    montagem.tela.detectChanges();
-    expect(montagem.atual().itensDeConferencia?.[0].modalidadesDaConvocacao).toBeUndefined();
+  it('preserva condições ao editar o texto', () => {
+    const inicial = {
+      ...bancaInicial,
+      itensDeConferencia: [{ chave: 'item', texto: 'Documento', condicoes: [] }],
+    };
+    const montagem = montar(false, inicial);
+    mudar(montagem.elemento, 'ol li input[type="text"]', 'Atualizado');
+    expect(montagem.atual().itensDeConferencia?.[0]).toEqual({
+      chave: 'item',
+      texto: 'Atualizado',
+      condicoes: [],
+    });
   });
   it('não grava eventos em consulta', () => {
     const inicial = {

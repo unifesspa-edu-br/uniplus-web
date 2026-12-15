@@ -47,7 +47,7 @@ function montarSessao() {
 
 describe('recusas com código completo', () => {
   it('encaminha a recusa ao tipo da banca', () => {
-    const recusa = { ...comum, codigo: codigo('papel_incompativel_com_a_conferencia') };
+    const recusa = { ...comum, codigo: codigo('papel_incompativel_com_etapa_de_conferencia') };
     expect(recusasDoTipoDaBanca([recusa])).toEqual([recusa]);
   });
   it('mostra a recusa junto à composição', () => {
@@ -70,14 +70,43 @@ describe('recusas com código completo', () => {
       comum.mensagem,
     );
   });
+  it.each([
+    ['modalidade_da_convocacao_desconhecida', '/modalidadesDaConvocacao/0'],
+    ['modalidade_da_convocacao_repetida', '/modalidadesDaConvocacao/0'],
+    ['modalidade_sem_atendimento', '/modalidadesDaConvocacao'],
+    ['competencias_sobrepostas', '/modalidadesDaConvocacao'],
+    ['modalidade_da_convocacao_desconhecida', ''],
+    ['modalidade_da_convocacao_repetida', ''],
+    ['modalidade_sem_atendimento', ''],
+    ['competencias_sobrepostas', ''],
+  ])('mostra %s junto às modalidades', (codigoDaRecusa, campo) => {
+    const tela = montarComposicao();
+    tela.componentRef.setInput('recusas', [
+      {
+        ...comum,
+        campo: '/etapas/0/bancas/0' + campo,
+        codigo: codigo(codigoDaRecusa),
+      },
+    ]);
+    tela.detectChanges();
+    const elemento = tela.nativeElement as HTMLElement;
+    expect(elemento.querySelector('#banca-recusas-modalidades')?.textContent).toContain(
+      comum.mensagem,
+    );
+    expect(
+      elemento
+        .querySelector('sel-modalidades-da-convocacao fieldset')
+        ?.getAttribute('aria-describedby'),
+    ).toContain('banca-recusas-modalidades');
+  });
   it('associa a recusa ao item enviado', () => {
     const documento = {
       etapas: [{ chave: 'etapa', bancas: [{ ...banca, itensDeConferencia: [{ chave: 'item' }] }] }],
     };
     const recusa = {
       ...comum,
-      campo: '/etapas/0/bancas/0/itensDeConferencia/0',
-      codigo: codigo('modalidade_do_item_fora_da_competencia'),
+      campo: '/etapas/0/bancas/0/itensDeConferencia/0/condicoes/0',
+      codigo: 'uniplus.selecao.processo_seletivo.dado_conhecido_em_fase_posterior',
     };
     const resultado = recusasDosItensDeConferencia([recusa], documento, 'Confira');
     expect(resultado.get(identidadeDoItem('banca', 'item'))?.[0].mensagem).toBe(comum.mensagem);

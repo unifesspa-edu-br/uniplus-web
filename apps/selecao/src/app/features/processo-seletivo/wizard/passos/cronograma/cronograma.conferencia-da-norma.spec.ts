@@ -146,13 +146,13 @@ describe('CronogramaPassoComponent: conferência da norma', () => {
           title:
             'O dado citado na condição de gatilho só é conhecido numa fase posterior à fase em que o documento é exigido',
           status: 422,
-          code: 'uniplus.selecao.documento_exigido.dado_resolvido_em_fase_posterior',
+          code: 'uniplus.selecao.processo_seletivo.dado_conhecido_em_fase_posterior',
         },
         { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },
       );
 
       expect((await gravacao).messages?.[0]).toContain(
-        'Exija o documento numa fase em que o dado já seja conhecido, ou colete o dado num formulário respondido até a fase da exigência.',
+        'Ajuste a condição ou use uma fase em que o dado já seja conhecido, ou colete o dado num formulário respondido até essa fase.',
       );
     });
 

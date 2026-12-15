@@ -9,7 +9,7 @@
       [id]="identificadorBase() + '-presencial'"
       [name]="identificadorBase() + '-forma'"
       [checked]="banca().formaDaSessao?.forma === 'PRESENCIAL'"
-      (change)="escolher('PRESENCIAL')"
+      (change)="escolher(formas.PRESENCIAL)"
     />
     <label [for]="identificadorBase() + '-presencial'">Sessão presencial</label>
   </div>
@@ -19,7 +19,7 @@
       [id]="identificadorBase() + '-videoconferencia'"
       [name]="identificadorBase() + '-forma'"
       [checked]="banca().formaDaSessao?.forma === 'VIDEOCONFERENCIA'"
-      (change)="escolher('VIDEOCONFERENCIA')"
+      (change)="escolher(formas.VIDEOCONFERENCIA)"
     />
     <label [for]="identificadorBase() + '-videoconferencia'">Videoconferência</label>
   </div>

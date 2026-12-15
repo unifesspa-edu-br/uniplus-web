@@ -148,6 +148,7 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
           codigo: 'PROVA_OBJETIVA',
           nome: 'Prova objetiva',
           notaDeOrigemNoEnem: false,
+          admiteConferencia: false,
           exigeCorrecaoIndependente: false,
         },
         faseCodigo: CODIGO_DA_FASE,

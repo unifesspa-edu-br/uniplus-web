@@ -25,7 +25,7 @@ function diferem(primeiro: Item | undefined, segundo: Item | undefined): boolean
     item && {
       chave: item.chave,
       texto: item.texto,
-      modalidadesDaConvocacao: item.modalidadesDaConvocacao,
+      condicoes: item.condicoes ?? null,
     };
   return versoesDiferentes(campos(primeiro), campos(segundo));
 }
@@ -47,10 +47,7 @@ function escolherItem(
 }
 
 function sobreporItem(novo: Item | undefined, editado: Item | undefined): Item | undefined {
-  return (
-    editado &&
-    comCampo({ ...novo, ...editado }, 'modalidadesDaConvocacao', editado.modalidadesDaConvocacao)
-  );
+  return editado && comCampo({ ...novo, ...editado }, 'condicoes', editado.condicoes);
 }
 
 function ordemDasChaves(listas: Listas, conflitos: InclusaoEmConflito[], banca: Banca): string[] {

@@ -144,11 +144,14 @@ export class ComposicaoDaBancaComponent {
     );
   }
 
-  protected recusasDoCampo(campo: 'composicao' | 'limite'): readonly RecusaOrdenada[] {
+  protected recusasDoCampo(
+    campo: 'composicao' | 'limite' | 'modalidades',
+  ): readonly RecusaOrdenada[] {
     return this.recusas().filter(
       (recusa) =>
         destinoDaRecusaDaBanca(recusa.codigo) === campo ||
-        (campo === 'limite' && recusa.campo.includes('limiteDeCadastrosPorAvaliador')),
+        (campo === 'limite' && recusa.campo.includes('limiteDeCadastrosPorAvaliador')) ||
+        (campo === 'modalidades' && recusa.campo.includes('modalidadesDaConvocacao')),
     );
   }
 }

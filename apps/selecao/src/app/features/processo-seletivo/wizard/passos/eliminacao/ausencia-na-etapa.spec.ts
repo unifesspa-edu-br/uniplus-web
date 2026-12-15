@@ -98,6 +98,7 @@ describe('ausência na etapa, pelo passo', () => {
                 admiteEliminacao: false,
                 notaDeOrigemNoEnem: true,
                 exigeCorrecaoIndependente: false,
+                admiteConferencia: false,
                 conceitosAdmitidos: [],
               },
               criadoEm: '2026-01-01T00:00:00Z',

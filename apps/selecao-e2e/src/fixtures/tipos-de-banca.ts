@@ -28,6 +28,7 @@ export interface TipoDeBancaDoCatalogo extends CopiaDoTipoDeBanca {
 
 const PAPEIS: Readonly<Record<PapelDaBancaCodigo, string>> = {
   AVALIA_O_MERITO: 'Avalia o mérito',
+  CONFERE_E_PEDE_REENVIO: 'Confere e pede reenvio',
   JULGA_A_PRIMEIRA_INSTANCIA: 'Julga o recurso em 1ª instância',
   IMPORTA_AS_NOTAS_DO_INEP: 'Importa as notas do INEP',
   IMPORTA_CANDIDATOS: 'Importa candidatos',

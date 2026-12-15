@@ -1,3 +1,4 @@
+import { FormaDaSessaoDaBanca } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import { bancaParaDocumento, bancaParaModelo } from '../adaptadores/banca.adaptador';
 import {
@@ -11,14 +12,17 @@ const banca = { chave: 'banca', tipoBancaCodigo: 'TIPO', futuro: 7 };
 function bancaComSessaoEDeclaracao() {
   return {
     ...banca,
-    formaDaSessao: { forma: 'PRESENCIAL' as const, local: 'Sala' },
+    formaDaSessao: {
+      forma: FormaDaSessaoDaBanca.PRESENCIAL,
+      local: 'Sala',
+    },
     declaracaoDeParticipacao: { liberacao: { data: '2027-01-12T13:30:00Z' } },
   };
 }
 
 function sessaoPresencial() {
   return definirFormaDaSessao(banca, {
-    forma: 'PRESENCIAL',
+    forma: FormaDaSessaoDaBanca.PRESENCIAL,
     local: 'Sala',
     enderecoInstitucional: 'antigo',
   });
@@ -41,21 +45,24 @@ describe('sessao e declaracao', () => {
   it('troca a forma e retira o dado anterior', () => {
     const presencial = sessaoPresencial();
     const remota = definirFormaDaSessao(presencial, {
-      forma: 'VIDEOCONFERENCIA',
+      forma: FormaDaSessaoDaBanca.VIDEOCONFERENCIA,
       local: 'Sala',
       enderecoInstitucional: 'endereco',
     });
     expect(remota.formaDaSessao).toEqual({
-      forma: 'VIDEOCONFERENCIA',
+      forma: FormaDaSessaoDaBanca.VIDEOCONFERENCIA,
       enderecoInstitucional: 'endereco',
     });
-    expect(definirFormaDaSessao(remota, { forma: 'PRESENCIAL', local: 'Sala' })).toEqual(
-      presencial,
-    );
+    expect(
+      definirFormaDaSessao(remota, {
+        forma: FormaDaSessaoDaBanca.PRESENCIAL,
+        local: 'Sala',
+      }),
+    ).toEqual(presencial);
   });
   it('converte a data institucional e permite retirar a declaracao', () => {
     const editada = definirDataDeLiberacao(banca, '2027-01-12T10:30');
-    expect(editada.declaracaoDeParticipacao?.liberacao.data).toBe('2027-01-12T13:30:00Z');
+    expect(editada.declaracaoDeParticipacao?.liberacao?.data).toBe('2027-01-12T13:30:00Z');
     expect(dataDeLiberacaoParaEdicao(editada)).toBe('2027-01-12T10:30');
     expect(definirDataDeLiberacao(editada, '')).toEqual(banca);
     expect(definirDataDeLiberacao(banca, '')).toEqual(banca);

@@ -32,6 +32,7 @@ const NOTA_DO_ENEM = etapaDoServidor({
       codigo: 'NOTA_DO_ENEM',
       nome: 'Nota do ENEM',
       notaDeOrigemNoEnem: true,
+      admiteConferencia: false,
       exigeCorrecaoIndependente: false,
     },
   },

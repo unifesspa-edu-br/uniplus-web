@@ -1,3 +1,4 @@
+import { FormaDaSessaoDaBanca } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import type { DocumentoDaConfiguracaoBanca } from '@uniplus/shared-data/selecao';
 import { expect, it } from 'vitest';
@@ -11,7 +12,10 @@ import { ResumoDasBancasAlteradasComponent } from './resumo-das-bancas-alteradas
 const bancaInicial = { chave: 'banca', tipoBancaCodigo: 'TIPO', limiteDeCadastrosPorAvaliador: 4 };
 const bancaEditada = {
   ...bancaInicial,
-  formaDaSessao: { forma: 'PRESENCIAL' as const, local: 'Sala' },
+  formaDaSessao: {
+    forma: FormaDaSessaoDaBanca.PRESENCIAL,
+    local: 'Sala',
+  },
   declaracaoDeParticipacao: { liberacao: { data: '2027-01-12T13:30:00Z' } },
 };
 const fase = { chave: 'fase', tipoFaseCodigo: 'TIPO', noMesmoMomentoDaAnterior: false };
@@ -83,11 +87,14 @@ it('altera a forma e seu dado, preservando os demais campos', () => {
   const { tela, atual } = montar();
   mudar(tela, '#banca-presencial', '', 'change');
   mudar(tela, '#banca-local', 'Sala 1');
-  expect(atual().formaDaSessao).toEqual({ forma: 'PRESENCIAL', local: 'Sala 1' });
+  expect(atual().formaDaSessao).toEqual({
+    forma: FormaDaSessaoDaBanca.PRESENCIAL,
+    local: 'Sala 1',
+  });
   mudar(tela, '#banca-videoconferencia', '', 'change');
   mudar(tela, '#banca-endereco', 'https://exemplo.org');
   expect(atual().formaDaSessao).toEqual({
-    forma: 'VIDEOCONFERENCIA',
+    forma: FormaDaSessaoDaBanca.VIDEOCONFERENCIA,
     enderecoInstitucional: 'https://exemplo.org',
   });
   expect(atual().limiteDeCadastrosPorAvaliador).toBe(4);
@@ -98,7 +105,7 @@ it('altera a forma e seu dado, preservando os demais campos', () => {
 it('converte e retira a data no horário institucional', () => {
   const { tela, atual } = montar();
   mudar(tela, '#banca-liberacao', '2027-01-12T10:30');
-  expect(atual().declaracaoDeParticipacao?.liberacao.data).toBe('2027-01-12T13:30:00Z');
+  expect(atual().declaracaoDeParticipacao?.liberacao?.data).toBe('2027-01-12T13:30:00Z');
   expect(
     (tela.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#banca-liberacao')?.value,
   ).toContain('2027-01-12T10:30');

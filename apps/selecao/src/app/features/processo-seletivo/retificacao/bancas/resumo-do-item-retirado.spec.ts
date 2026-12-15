@@ -5,9 +5,9 @@ import { ResumoDaPublicacaoComponent } from '../resumo-da-publicacao.component';
 import { recusasDosItensRetirados } from './recusas-dos-itens-de-conferencia';
 
 const recusa = {
-  campo: '/etapas/0/bancas/0/itensDeConferencia/0',
-  codigo: 'uniplus.selecao.banca.modalidade_do_item_fora_da_competencia',
-  mensagem: 'Confira as modalidades atendidas pela banca.',
+  campo: '/etapas/0/bancas/0/itensDeConferencia/0/condicoes/0',
+  codigo: 'uniplus.selecao.processo_seletivo.dado_conhecido_em_fase_posterior',
+  mensagem: 'Confira a condição do item.',
   pagina: null,
   ordem: 0,
   resposta: 0,

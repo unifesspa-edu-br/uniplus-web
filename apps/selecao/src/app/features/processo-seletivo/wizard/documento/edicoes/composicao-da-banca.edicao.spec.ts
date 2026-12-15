@@ -1,3 +1,4 @@
+import { FormaDeAtribuicaoAosAvaliadores } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import {
   ModoDaDeliberacao,
@@ -20,7 +21,7 @@ const banca = {
   futuro: 7,
   modalidadesDaConvocacao: ['A'],
   limiteDeCadastrosPorAvaliador: 2,
-  formaDeAtribuicaoAosAvaliadores: 'MANUAL' as const,
+  formaDeAtribuicaoAosAvaliadores: FormaDeAtribuicaoAosAvaliadores.MANUAL,
   regraDeDeliberacao: {
     modo: ModoDaDeliberacao.ATO_INDIVIDUAL,
     integrantes: 3,

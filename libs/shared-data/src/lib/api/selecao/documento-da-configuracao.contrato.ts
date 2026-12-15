@@ -34,7 +34,7 @@ export {
   FormaDeAtribuicaoAosAvaliadores,
   FormaDeAberturaDoRecurso,
   RegraDeDivisaoDeVotos,
-} from './campos-novos-da-configuracao';
+} from './documento-da-configuracao';
 export type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoBanca,
@@ -46,7 +46,7 @@ export type {
   DocumentoDaConfiguracaoPublicacaoPrevista,
   DocumentoDaConfiguracaoRecursoDaEtapa,
   DocumentoDaConfiguracaoRegraRecurso,
-} from './campos-novos-da-configuracao';
+} from './documento-da-configuracao';
 export type RascunhoSubstituidoResponse = Esquemas['RascunhoSubstituidoResponse'];
 export type DocumentoDaConfiguracaoIdentificacao = Esquemas['DocumentoDaConfiguracaoIdentificacao'];
 export type DocumentoDaConfiguracaoDistribuicaoDeVagas =

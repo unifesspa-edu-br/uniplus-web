@@ -306,16 +306,16 @@ const CAMPO_DO_FORMULARIO = 'no campo “Formulário” do documento, na fase';
 const RECUSA_DA_EXIGENCIA_DO_SERVIDOR: ReadonlyMap<string, string> = new Map([
   ...RECUSAS_DA_COMPROVACAO,
   [
-    'uniplus.selecao.documento_exigido.dado_resolvido_em_fase_posterior',
-    'Uma condição de documento exigido cita dado que só é conhecido depois da fase em que o documento é exigido. Exija o documento numa fase em que o dado já seja conhecido, ou colete o dado num formulário respondido até a fase da exigência.',
+    'uniplus.selecao.processo_seletivo.dado_conhecido_em_fase_posterior',
+    'Uma condição de documento exigido ou de item de conferência cita dado que só é conhecido depois da fase em que ela se aplica. Ajuste a condição ou use uma fase em que o dado já seja conhecido, ou colete o dado num formulário respondido até essa fase.',
   ],
   [
     'uniplus.selecao.documento_exigido.dado_de_formulario_nao_alcancado',
     'Uma condição de documento exigido cita dado que ainda não é conhecido no formulário em que o documento é apresentado. Ajuste a condição ou escolha um formulário em que o dado já seja conhecido.',
   ],
   [
-    'uniplus.selecao.documento_exigido.ponto_resolucao_fora_do_cronograma',
-    'Uma condição de documento exigido cita dado que só é conhecido numa fase que o cronograma não tem. Acrescente essa fase ao cronograma e exija o documento nela ou em fase posterior, ou retire a condição.',
+    'uniplus.selecao.processo_seletivo.fase_do_dado_fora_do_cronograma',
+    'Uma condição de documento exigido ou de item de conferência cita dado que só é conhecido numa fase que o cronograma não tem. Acrescente essa fase ao cronograma e use a condição nela ou em fase posterior, ou retire a condição.',
   ],
   [
     'uniplus.selecao.documento_exigido.tipo_documento_com_protecao_pendente',
