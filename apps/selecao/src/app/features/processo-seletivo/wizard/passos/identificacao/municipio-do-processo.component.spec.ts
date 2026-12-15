@@ -157,6 +157,22 @@ describe('Município que rege os prazos', () => {
     expect(host.querySelector('label')?.htmlFor).toBe(campo().id);
   });
 
+  it('leva o foco à busca ao trocar o município', () => {
+    document.body.appendChild(host);
+    try {
+      store.patchObjectSection('identificacao', { localidade: MARABA });
+      detectar();
+      const botao = host.querySelector('button') as HTMLButtonElement;
+      botao.focus();
+      expect(document.activeElement).toBe(botao);
+      botao.click();
+      detectar();
+      expect(document.activeElement).toBe(campo());
+    } finally {
+      host.remove();
+    }
+  });
+
   it('permite trocar o município do processo em rascunho e bloqueia durante a gravação', () => {
     store.patchObjectSection('identificacao', { localidade: MARABA });
     detectar();

@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  Injector,
   input,
   viewChild,
 } from '@angular/core';
@@ -13,6 +14,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
 import { ErroDoCampoComponent } from './erro-do-campo.component';
 import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.service';
 import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
@@ -28,6 +30,7 @@ import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
 export class MunicipioDoProcessoComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   private readonly nomes = inject(NomesDeMunicipios);
+  private readonly injector = inject(Injector);
   protected readonly gravacao = inject(GravacaoDaIdentificacao);
 
   protected readonly municipio = inject(GravacaoDoMunicipio);
@@ -50,5 +53,6 @@ export class MunicipioDoProcessoComponent {
   protected trocar(): void {
     this.store.patchObjectSection('identificacao', { localidade: null });
     this.gravacao.retirarRecusa('localidade');
+    focarAposRenderizar(this.injector, () => this.campoDoMunicipio()?.campoId() ?? null);
   }
 }
