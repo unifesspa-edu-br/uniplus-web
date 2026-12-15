@@ -14,6 +14,7 @@ const tipo: TipoEtapaDto = {
     admitePontuacao: true,
     admiteEliminacao: false,
     notaDeOrigemNoEnem: false,
+    admiteConferencia: false,
     exigeCorrecaoIndependente: false,
     conceitosAdmitidos: [],
   },

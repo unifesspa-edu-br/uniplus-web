@@ -16,6 +16,7 @@ const tipo: TipoEtapaDto = {
   descricao: null,
   ativo: true,
   avaliacao: {
+    admiteConferencia: false,
     admitePontuacao: false,
     admiteEliminacao: true,
     notaDeOrigemNoEnem: false,
@@ -34,6 +35,7 @@ const tipo: TipoEtapaDto = {
 const comandoEsperado = {
   nome: 'Nome',
   avaliacao: {
+    admiteConferencia: false,
     admitePontuacao: false,
     admiteEliminacao: true,
     exigeCorrecaoIndependente: false,
@@ -64,6 +66,7 @@ describe('formulário de tipo de etapa', () => {
     expect(form.getRawValue()).toEqual({
       codigo: 'PROVA',
       nome: 'Prova',
+      admiteConferencia: false,
       admitePontuacao: false,
       admiteEliminacao: true,
       exigeCorrecaoIndependente: false,
@@ -114,6 +117,23 @@ describe('formulário de tipo de etapa', () => {
     form.controls.exigeCorrecaoIndependente.setValue(false);
     expect(comandoDeCriacao(form).avaliacao?.exigeCorrecaoIndependente).toBe(false);
     expect(comandoDeAtualizacao('1', form).avaliacao?.exigeCorrecaoIndependente).toBe(false);
+  });
+
+  it.each([true, false])(
+    'preserva a admissão de conferência %s ao editar o nome',
+    (admiteConferencia) => {
+      const form = criarFormularioDeEtapa();
+      form.reset(valoresDaEtapa({ ...tipo, avaliacao: { ...tipo.avaliacao, admiteConferencia } }));
+      form.controls.nome.setValue('Nome editado');
+      expect(comandoDeAtualizacao('1', form).avaliacao?.admiteConferencia).toBe(admiteConferencia);
+    },
+  );
+
+  it('cria o tipo sem admissão de conferência', () => {
+    const form = criarFormularioDeEtapa();
+    form.reset(valoresEmBrancoDaEtapa());
+    form.patchValue({ codigo: 'NOVA', nome: 'Nova' });
+    expect(comandoDeCriacao(form).avaliacao?.admiteConferencia).toBe(false);
   });
 
   it('liga o campo recusado pelo servidor ao controle, ignorando o desconhecido', () => {

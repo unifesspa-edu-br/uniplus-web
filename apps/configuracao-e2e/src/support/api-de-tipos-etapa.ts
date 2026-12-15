@@ -19,6 +19,7 @@ const TIPO_SEM_DECLARACOES: JsonDaApi<TipoEtapaDto> = {
     admitePontuacao: true,
     admiteEliminacao: true,
     notaDeOrigemNoEnem: false,
+    admiteConferencia: false,
     exigeCorrecaoIndependente: false,
     conceitosAdmitidos: [],
   },

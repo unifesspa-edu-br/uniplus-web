@@ -56,6 +56,7 @@ describe('TiposEtapaPage', () => {
       codigo: 'NOVA_PROVA',
       nome: 'Nova prova',
       avaliacao: {
+        admiteConferencia: false,
         admitePontuacao: false,
         admiteEliminacao: true,
         exigeCorrecaoIndependente: false,
