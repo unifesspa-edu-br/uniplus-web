@@ -14,6 +14,7 @@ import {
   linha,
   linhaDe23Campos,
 } from '../fixtures/arquivo-do-inep-sintetico';
+import { cpfMascarado } from '../fixtures/notas-do-enem';
 import { lotesDeNotasDoEnem, processoDasNotasDoEnem } from '../fixtures/processo-das-notas-do-enem';
 
 /**
@@ -96,14 +97,14 @@ test.describe('Notas do ENEM contra a API real', () => {
     expect(cpfs).not.toContain(ERICK.cpf);
 
     // Retorno: todos os CPFs do envio presentes e uma pessoa não inscrita, que vira linha sem inscrito.
-    // Um arquivo inédito por importação: o hash do arquivo identifica o lote vigente, e o mesmo
-    // conteúdo devolveria o lote anterior sem gravar. Só o número de inscrição no ENEM muda, pela
-    // contagem de lotes do processo; as notas, os CPFs e as linhas conferidas são os mesmos.
+    // O número de inscrição no ENEM muda para produzir um arquivo inédito a cada importação.
     const lotesAntes = await lotesDeNotasDoEnem(processoId, EDICAO);
-    const rodada = lotesAntes.length + 1;
-    const presentes = cpfs.map((cpf, indice) => linha(FERNANDA, indice + 1, cpf, rodada));
+    const sequenciaDaImportacao = lotesAntes.length + 1;
+    const presentes = cpfs.map((cpf, indice) =>
+      linha(FERNANDA, indice + 1, cpf, sequenciaDaImportacao),
+    );
     const linhaDoErick = presentes.length + 1;
-    const linhas = [...presentes, linha(ERICK, linhaDoErick, ERICK.cpf, rodada)];
+    const linhas = [...presentes, linha(ERICK, linhaDoErick, ERICK.cpf, sequenciaDaImportacao)];
     await importacao.getByLabel('Edição do ENEM').selectOption(EDICAO);
     await escolherLeiauteSeHouverOpcoes(importacao, 'Leiaute do arquivo de retorno');
     await importacao.locator('input[type="file"]').setInputFiles({
@@ -115,15 +116,29 @@ test.describe('Notas do ENEM contra a API real', () => {
     await expect(
       importacao.getByRole('heading', { name: 'Resultado da importação' }),
     ).toBeVisible();
-    // O lote é novo: outro id e outro hash do arquivo, o mais recente da edição e o único vigente.
+    // A importação tem identificador e hash diferentes dos anteriores.
     const lotesDepois = await lotesDeNotasDoEnem(processoId, EDICAO);
     expect(lotesDepois).toHaveLength(lotesAntes.length + 1);
     const novo = lotesDepois[0];
     expect(lotesAntes.map((lote) => lote.id)).not.toContain(novo?.id);
     expect(lotesAntes.map((lote) => lote.arquivoHash)).not.toContain(novo?.arquivoHash);
-    expect(novo?.vigente).toBe(true);
     expect(novo?.totalDeLinhas).toBe(linhas.length);
-    expect(lotesDepois.filter((lote) => lote.vigente)).toHaveLength(1);
+    if (novo === undefined) throw new Error('A importação não apareceu no histórico.');
+    const totalAtualizado = novo.totalDeInscritosAtualizados;
+    const mensagem =
+      totalAtualizado === 1 ? '1 CPF atualizado.' : `${totalAtualizado} CPFs atualizados.`;
+    await expect(importacao.getByText(mensagem)).toBeVisible();
+    const historico = importacao.getByRole('region', { name: 'Importações de notas, com rolagem' });
+    const linhasDoHistorico = historico.getByRole('row');
+    await expect(linhasDoHistorico).toHaveCount(lotesDepois.length + 1);
+    await expect(linhasDoHistorico.nth(1).getByRole('cell').nth(1)).toHaveText(
+      String(totalAtualizado),
+    );
+    await expect(importacao.getByText('Nenhuma inscrição sem linha nesta edição')).toBeVisible();
+    await importacao
+      .getByRole('button', { name: /^Ver ocorrências/ })
+      .first()
+      .click();
     await importacao.getByRole('tab', { name: /Linhas sem inscrito/ }).click();
     const linhaSemInscrito = importacao.getByRole('tabpanel').getByRole('row').nth(1);
     await expect(linhaSemInscrito).toContainText(String(linhaDoErick));
@@ -152,9 +167,4 @@ test.describe('Notas do ENEM contra a API real', () => {
 async function escolherLeiauteSeHouverOpcoes(card: Locator, rotulo: string): Promise<void> {
   const campo = card.getByLabel(rotulo);
   if ((await campo.count()) > 0) await campo.selectOption({ index: 1 });
-}
-
-/** A máscara da tela: oculta os três primeiros dígitos e os verificadores. */
-function cpfMascarado(cpf: string): string {
-  return `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**`;
 }

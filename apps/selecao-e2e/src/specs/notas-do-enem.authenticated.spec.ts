@@ -9,6 +9,7 @@ import {
 import {
   ROTA_DA_TELA,
   envio,
+  cpfMascarado,
   lote,
   problema,
   processo,
@@ -112,15 +113,23 @@ test.describe('Notas do ENEM do processo', () => {
   });
 
   test('os históricos de cada cartão dizem quem gerou e quem importou', async ({ page }) => {
-    await simularApi(page, { envios: [envio()], lotes: [lote({ ocorrencias: null })] });
+    await simularApi(page, {
+      envios: [envio()],
+      lotes: [lote({ ocorrencias: null }), lote({ id: 'outra', ocorrencias: null })],
+    });
     await abrir(page);
     await escolherEdicao(cartaoDeEnvio(page), 'Envios gerados desta edição');
     await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
 
     await expect(cartaoDeEnvio(page).getByRole('row', { name: /Diogo Souza/ })).toContainText('3');
-    await expect(cartaoDeImportacao(page).getByRole('row', { name: /Diogo Souza/ })).toContainText(
-      'Vigente',
-    );
+    const historico = cartaoDeImportacao(page).getByRole('table');
+    const linhas = historico.getByRole('row', { name: /Diogo Souza/ });
+    await expect(linhas).toHaveCount(2);
+    await expect(linhas.first().getByRole('cell').nth(0)).toContainText('26/10/2026');
+    await expect(linhas.first().getByRole('cell').nth(1)).toHaveText('3');
+    await expect(historico).not.toContainText('Vigente');
+    await expect(historico).not.toContainText('Inscritos com nota');
+    await expect(historico).not.toContainText('Sem nota');
   });
 
   test('"Ver ocorrências" abre as ocorrências de um lote do histórico', async ({ page }) => {
@@ -133,10 +142,18 @@ test.describe('Notas do ENEM do processo', () => {
       .click();
 
     await expect(page.getByRole('heading', { name: 'Ocorrências da importação' })).toBeFocused();
+    await expect(cartaoDeImportacao(page).getByRole('tab')).toHaveText([
+      /^\s*Ausentes/,
+      /^\s*Linhas sem inscrito/,
+      /^\s*Conflitos/,
+    ]);
     await cartaoDeImportacao(page)
       .getByRole('tab', { name: /^Linhas sem inscrito/ })
       .click();
     await expect(cartaoDeImportacao(page).getByRole('tabpanel')).toContainText(ERICK.nome);
+    await expect(cartaoDeImportacao(page).getByRole('tabpanel')).toContainText(
+      cpfMascarado(ERICK.cpf),
+    );
   });
 
   test('o processo em rascunho explica que falta divulgar', async ({ page }) => {
@@ -191,6 +208,9 @@ test.describe('Notas do ENEM do processo', () => {
     ).toBeVisible();
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
 
+    await cartaoDeImportacao(page)
+      .getByRole('button', { name: /^Ver ocorrências/ })
+      .click();
     for (const aba of [/^Ausentes/, /^Linhas sem inscrito/, /^Conflitos/]) {
       await cartaoDeImportacao(page).getByRole('tab', { name: aba }).click();
       expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);

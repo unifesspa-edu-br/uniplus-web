@@ -8,3 +8,9 @@ export const PERMISSOES_DO_LEANDRO = [
   'selecao:processos:publicar',
   'configuracao:pesos-area-enem:manter',
 ] as const;
+
+export const PERMISSOES_DAS_NOTAS_DO_ENEM = [
+  ...PERMISSOES_DO_LEANDRO,
+  'selecao:notas-enem:importar',
+  'selecao:envios-inep:gerar',
+] as const;

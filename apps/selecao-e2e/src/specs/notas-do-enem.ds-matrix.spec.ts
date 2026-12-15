@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockPermissoesEfetivas, runAxeWcagAA } from '@uniplus/shared-e2e';
+import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import type { AxeResults } from 'axe-core';
 import {
   FERNANDA,
@@ -12,16 +12,13 @@ import {
   ROTA_DA_TELA,
   envio,
   lote,
+  json,
   problema,
   simularApi,
   type Cenario,
 } from '../fixtures/notas-do-enem';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
-import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
-
-test.beforeEach(async ({ page }) => {
-  await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
-});
+import { inscricoesSemLinha } from '../fixtures/inscricoes-sem-linha-do-enem';
 
 /**
  * Matriz do Uni+ DS para a tela de notas do ENEM, de 320 px a TV e nos temas claro, escuro e de
@@ -45,6 +42,7 @@ test.describe('Notas do ENEM — matriz DS @ds', () => {
     await abrirComEdicao(page, {
       lotes: [lote({ ocorrencias: null })],
       envios: [envio()],
+      inscricoesSemLinha: { ...json(inscricoesSemLinha()), headers: { 'X-Total-Count': '2' } },
     });
     await escolherLeiauteDeRetorno(page);
     await page.locator('input[type="file"]').setInputFiles({
@@ -58,6 +56,7 @@ test.describe('Notas do ENEM — matriz DS @ds', () => {
     expect(await transbordo(page)).toBe(false);
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
 
+    await page.getByRole('button', { name: /^Ver ocorrências/ }).click();
     for (const aba of [/^Ausentes/, /^Linhas sem inscrito/, /^Conflitos/]) {
       await page.getByRole('tab', { name: aba }).click();
       expect(await transbordo(page)).toBe(false);
