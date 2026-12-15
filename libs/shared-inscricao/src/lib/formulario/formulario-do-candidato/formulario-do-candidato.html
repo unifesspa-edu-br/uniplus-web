@@ -210,7 +210,9 @@
           </label>
           @if (problemaDoTermo) {
           <ui-alert variant="danger" [dynamic]="false">
-            <span [id]="idBase() + '-termo-' + termo.termo.codigo + '-erro'">{{ problemaDoTermo }}</span>
+            <span [id]="idBase() + '-termo-' + termo.termo.codigo + '-erro'"
+              >{{ problemaDoTermo }}</span
+            >
           </ui-alert>
           }
         </article>
