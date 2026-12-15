@@ -700,6 +700,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/etapas/{etapaId}/edicoes-do-enem/{edicao}/inscricoes-ainda-sem-linha": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarInscricoesAindaSemLinhaDoEnem"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/obrigatoriedades-legais": {
         readonly parameters: {
             readonly query?: never;
@@ -6835,6 +6851,12 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly mensagem: string;
         };
+        readonly ImportacaoDeNotasDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: int32 */
+            readonly totalDeInscritosAtualizados: number;
+        };
         readonly ImportacaoDoResultadoDto: {
             readonly relatorios: readonly components["schemas"]["RelatorioDaImportacaoDto"][];
             /** Format: uuid */
@@ -7171,12 +7193,11 @@ export interface components {
             /** Format: int32 */
             readonly totalDeLancamentos: number;
             /** Format: int32 */
-            readonly totalDeInscritosSemLinha: number;
+            readonly totalDeInscritosAtualizados: number;
             /** Format: int32 */
             readonly totalDeLinhasSemInscrito: number;
             /** Format: int32 */
             readonly totalDeInscritosEmConflito: number;
-            readonly vigente: boolean;
             readonly ocorrencias: null | readonly components["schemas"]["OcorrenciaDoLoteDto"][];
             /** Format: int32 */
             readonly totalDeInscritosAusentes: number;
@@ -8948,7 +8969,7 @@ export interface components {
             readonly rotulo: string;
         };
         /**
-         * @description - `INSCRITO_SEM_LINHA`: Inscrito sem linha — A inscrição não aparece no arquivo.
+         * @description - `INSCRITO_SEM_LINHA`: Inscrito sem linha — Valor histórico: não é mais gravado nem devolvido.
          *     - `LINHA_SEM_INSCRITO`: Linha sem inscrito — A linha não corresponde a uma inscrição.
          *     - `CONFLITO`: Conflito — A inscrição tem linhas diferentes no arquivo.
          * @enum {string}
@@ -13167,7 +13188,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.lote-de-notas-do-enem.v1+json": components["schemas"]["LoteDeNotasDoEnemDto"];
+                    readonly "application/vnd.uniplus.lote-de-notas-do-enem.v1+json": components["schemas"]["ImportacaoDeNotasDto"];
                 };
             };
             /** @description Created */
@@ -13176,7 +13197,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.lote-de-notas-do-enem.v1+json": components["schemas"]["LoteDeNotasDoEnemDto"];
+                    readonly "application/vnd.uniplus.lote-de-notas-do-enem.v1+json": components["schemas"]["ImportacaoDeNotasDto"];
                 };
             };
             /** @description Bad Request */
@@ -13314,6 +13335,108 @@ export interface operations {
             };
             /** @description Not Acceptable */
             readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarInscricoesAindaSemLinhaDoEnem: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Inclui em X-Total-Count o total exato das inscrições ainda sem linha da edição. A contagem exata é custosa; ausente ou false, nenhum total é emitido. */
+                readonly include_total?: boolean;
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdEtapasEtapaIdEdicoesDoEnemEdicaoInscricoesAindaSemLinhaGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly etapaId: string;
+                readonly edicao: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    /** @description Total de registros que atendem à consulta — filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu `include_total=true`; ausente nas demais (ADR-0026). */
+                    readonly "X-Total-Count"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.inscricao-ainda-sem-linha-do-enem.v1+json": readonly components["schemas"]["InscricaoDoProcessoDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -19163,6 +19286,10 @@ export enum PathsApiSelecaoProcessosSeletivosIdInscricoesGetParametersQueryDirec
     prev = "prev"
 }
 export enum PathsApiSelecaoMotivosDeDecisaoGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdEtapasEtapaIdEdicoesDoEnemEdicaoInscricoesAindaSemLinhaGetParametersQueryDirection {
     next = "next",
     prev = "prev"
 }
