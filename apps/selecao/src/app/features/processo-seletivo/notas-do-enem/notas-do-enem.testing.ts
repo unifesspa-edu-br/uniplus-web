@@ -4,6 +4,7 @@ import { type EnvironmentProviders, type Provider } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
@@ -28,6 +29,7 @@ export function providersDaTela(): (Provider | EnvironmentProviders)[] {
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     provideRouter([]),
+    { provide: PermissoesService, useValue: { estado: () => 'carregada', temAlguma: () => true } },
     { provide: SELECAO_BASE_PATH, useValue: BASE },
     {
       provide: ActivatedRoute,
@@ -199,8 +201,15 @@ export async function escolherEdicao(
   selecionarEdicao(host, card, edicao);
   const rota = ROTA_EDICAO.replace(/\/2025$/, `/${edicao}`);
   controller.expectOne(`${rota}/${ROTA_DO_HISTORICO[card]}`).flush(historico);
+  fixture.detectChanges();
+  if (card === 'retorno') await responderInscricoes(controller, rota);
   await fixture.whenStable();
   fixture.detectChanges();
+}
+
+async function responderInscricoes(controller: HttpTestingController, rota: string): Promise<void> {
+  await tick();
+  controller.expectOne((r) => r.url === `${rota}/inscricoes-ainda-sem-linha`).flush([]);
 }
 
 function selecionarEdicao(host: HTMLElement, card: Card, edicao: string): void {

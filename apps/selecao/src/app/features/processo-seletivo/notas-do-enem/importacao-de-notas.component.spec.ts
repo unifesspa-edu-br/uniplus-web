@@ -71,6 +71,9 @@ describe('ImportacaoDeNotasComponent', () => {
   async function responderLotes(): Promise<void> {
     await tick();
     controller.expectOne(ROTA_LOTES).flush([]);
+    tela.fixture.detectChanges();
+    await tick();
+    controller.expectOne((r) => r.url === `${ROTA_EDICAO}/inscricoes-ainda-sem-linha`).flush([]);
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
   }
@@ -119,6 +122,8 @@ describe('ImportacaoDeNotasComponent', () => {
     );
     botao().click();
     controller.expectNone((r) => r.method === 'POST');
+    controller.expectNone((r) => r.url.includes('inscricoes-ainda-sem-linha'));
+    expect(secao().querySelector('sel-inscricoes-ainda-sem-linha')).toBeNull();
   });
 
   it('com a edição escolhida, sem leiaute e arquivo não envia nada e aponta cada falta', async () => {
@@ -238,6 +243,9 @@ describe('ImportacaoDeNotasComponent', () => {
       .flush(null, { status: 503, statusText: 'Service Unavailable' });
     await tick();
     controller.expectOne((r) => r.method === 'GET' && r.url === ROTA_LOTES).flush([lote()]);
+    tela.fixture.detectChanges();
+    await tick();
+    controller.expectOne((r) => r.url === `${ROTA_EDICAO}/inscricoes-ainda-sem-linha`).flush([]);
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
 
@@ -333,18 +341,23 @@ describe('ImportacaoDeNotasComponent', () => {
     expect(secao().querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('a resposta que chega depois da troca de edição não é aplicada à nova', async () => {
-    await prepararPedido();
-    botao().click();
-    const pedido = controller.expectOne(ROTA_LOTES);
+  it.each([201, 503])(
+    'a resposta %i após trocar a edição não recarrega a lista',
+    async (status) => {
+      await prepararPedido();
+      botao().click();
+      const pedido = controller.expectOne(ROTA_LOTES);
 
-    await trocarEdicao(controller, tela, 'retorno', '2024');
-    pedido.flush(importacao(), { status: 201, statusText: 'Created' });
-    await tela.fixture.whenStable();
-    tela.fixture.detectChanges();
+      await trocarEdicao(controller, tela, 'retorno', '2024');
+      if (status === 201) pedido.flush(importacao(), { status, statusText: 'Created' });
+      else pedido.flush(null, { status, statusText: 'Service Unavailable' });
+      await tela.fixture.whenStable();
+      tela.fixture.detectChanges();
 
-    expect(secao().textContent).not.toContain('Resultado da importação');
-  });
+      expect(secao().textContent).not.toContain('Resultado da importação');
+      controller.expectNone((r) => r.url.includes('inscricoes-ainda-sem-linha'));
+    },
+  );
 
   it('o erro do leiaute some ao escolher um leiaute válido', async () => {
     tela = await abrirTela(controller);
@@ -366,9 +379,12 @@ describe('ImportacaoDeNotasComponent', () => {
       lote({ id: 'anterior', importadoPorNome: null, ocorrencias: null }),
     ]);
 
-    const linhas = Array.from(
-      secao().querySelectorAll('sel-historico-de-importacoes tbody tr'),
-    ).map((tr) => (tr.querySelector('td')?.textContent ?? '').replace(/\s+/g, ' '));
+    const registros = secao().querySelectorAll('sel-historico-de-importacoes tbody tr');
+    const linhas = Array.from(registros, (tr) =>
+      (tr.querySelector('td')?.textContent ?? '').replace(/\s+/g, ' '),
+    );
+    expect(linhas[0]).toContain('26/10/2026');
+    expect(registros[0].querySelectorAll('td')[1].textContent?.trim()).toBe('3');
     expect(linhas[0]).toContain('por Diogo Bruno Filipe Souza');
     expect(linhas[1]).toContain('Não registrado');
     expect(linhas[1]).not.toContain('por ');

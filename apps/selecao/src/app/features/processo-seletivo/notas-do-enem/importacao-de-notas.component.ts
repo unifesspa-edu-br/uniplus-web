@@ -28,6 +28,7 @@ import {
 import { AlertComponent, FileUploadComponent } from '@uniplus/shared-ui/components';
 
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
+import { InscricoesAindaSemLinhaComponent } from './inscricoes-ainda-sem-linha.component';
 import { HistoricoDeImportacoesComponent } from './historico-de-importacoes.component';
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
 import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
@@ -54,6 +55,7 @@ interface ResultadoDaImportacao {
     AlertaDeRecusaComponent,
     FileUploadComponent,
     HistoricoDeImportacoesComponent,
+    InscricoesAindaSemLinhaComponent,
     OrientacoesDoEnemComponent,
     SeletorDeEdicaoComponent,
     SeletorDeLeiauteComponent,
@@ -80,6 +82,7 @@ export class ImportacaoDeNotasComponent {
   protected readonly recusa = signal<RecusaExplicada | null>(null);
   protected readonly resultado = signal<ResultadoDaImportacao | null>(null);
 
+  private readonly inscricoesSemLinha = viewChild(InscricoesAindaSemLinhaComponent);
   private readonly seletor = viewChild(SeletorDeLeiauteComponent);
   private readonly zonaDeArquivo = viewChild<ElementRef<HTMLElement>>('zonaDeArquivo');
   private readonly alerta = viewChild(AlertaDeRecusaComponent);
@@ -181,6 +184,7 @@ export class ImportacaoDeNotasComponent {
   }
 
   private tratarSucessoDaImportacao(resposta: ApiOk<ImportacaoDeNotasDto>): void {
+    this.inscricoesSemLinha()?.lista.recomecar();
     this.mostrarResultado({ importacao: resposta.data, criado: resposta.status === 201 });
   }
 
@@ -189,7 +193,10 @@ export class ImportacaoDeNotasComponent {
       explicarRecusa(problema, 'importacao', { variosLeiautes: this.variosLeiautes() }),
     );
     // Na falha incerta o lote pode ter sido gravado: o histórico é o que o operador confere.
-    if (falhaIncerta(problema)) void this.notas.recarregarLotes();
+    if (falhaIncerta(problema)) {
+      this.inscricoesSemLinha()?.lista.recomecar();
+      void this.notas.recarregarLotes();
+    }
   }
 
   private mostrarResultado(resultado: ResultadoDaImportacao): void {
