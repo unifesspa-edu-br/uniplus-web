@@ -141,6 +141,13 @@ describe('Cadastro do processo importado', () => {
     await enviar(tela);
     expect(tela.root.textContent).toContain('Título da API');
     expect(tela.root.textContent).toContain(texto);
+    if (code.endsWith('.ja_cadastrado')) {
+      const links = [...tela.root.querySelectorAll('a')].filter(
+        (link) => link.textContent?.trim() === 'Ver processo seletivo',
+      );
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('href')).toBe('/processo-seletivo/id');
+    }
   });
   it('marca a página desatualizada quando a revisão diverge', async () => {
     cadastrarProcesso.mockReturnValue(
