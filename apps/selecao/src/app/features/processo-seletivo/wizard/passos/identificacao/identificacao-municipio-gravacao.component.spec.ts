@@ -121,6 +121,52 @@ describe('Correção do município de um processo em rascunho', () => {
     expect(componente.rotuloDeAvanco()).toBe('Gravar e avançar');
   });
 
+  it('mantém a causa de um 503 da localidade no aviso geral', async () => {
+    escolher(BELEM);
+    const gravacao = componente.persistir();
+    await tick();
+    const falha = problema(503, 'uniplus.internal.unexpected', 'Serviço indisponível');
+    const errors = [
+      { field: 'localidade', code: 'uniplus.teste.localidade', message: 'Município indisponível.' },
+    ];
+    http.expectOne(rota).flush({ ...falha.body, errors }, falha.opts);
+
+    const resultado = await gravacao;
+    detectar();
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages).toContain('Município indisponível.');
+    expect(host.querySelector('#f-localidade-erro')?.textContent?.trim()).toBe('');
+    expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('repete o PUT da localidade com a mesma chave após um 503', async () => {
+    escolher(BELEM);
+    const primeira = componente.persistir();
+    await tick();
+    const original = http.expectOne(rota);
+    expect(original.request.method).toBe('PUT');
+    expect(original.request.body).toEqual(BELEM);
+    const chave = original.request.headers.get('Idempotency-Key');
+    expect(chave).toBeTruthy();
+    const falha = problema(503, 'uniplus.internal.unexpected', 'Serviço indisponível');
+    original.flush(falha.body, falha.opts);
+    expect((await primeira).valid).toBe(false);
+
+    const repeticao = TestBed.inject(GravacaoDoProcesso).repetirGravacaoPendente();
+    const pedido = http.expectOne(rota);
+    expect(pedido.request.method).toBe('PUT');
+    expect(pedido.request.body).toEqual(BELEM);
+    expect(pedido.request.headers.get('Idempotency-Key')).toBe(chave);
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect((await repeticao)?.ok).toBe(true);
+    TestBed.inject(GravacaoDoProcesso).confirmarRepeticao({
+      recurso: 'localidade',
+      passo: 'identificacao',
+    });
+    expect(store.localidadeGravada()).toEqual(BELEM);
+  });
+
   it('mostra a causa de validação da localidade no campo', async () => {
     escolher(BELEM);
     const gravacao = componente.persistir();

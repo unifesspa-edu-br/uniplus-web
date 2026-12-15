@@ -58,7 +58,10 @@ export class GravacaoDaIdentificacao {
       if (aviso.recurso === 'identificadorLegivel') {
         this.concluirIdentificador(this.identificadorGravado());
       }
-      if (aviso.recurso === 'localidade') this.retirarRecusa('localidade');
+      if (aviso.recurso === 'localidade') {
+        this.municipio.registrarConfirmadaNaRepeticao();
+        this.retirarRecusa('localidade');
+      }
     });
   }
 
