@@ -348,7 +348,7 @@ describe('InscricaoDoCandidatoPage: dois formulários obrigatórios', () => {
 
     const termo = tela.querySelector(`[data-campo="${TERMO_ACADEMICO}"]`);
     expect(aberto(tela, TITULO_ACADEMICO)).toBe(true);
-    expect(termo?.querySelector('.field__error')?.textContent).toContain('Aceite o termo vigente.');
+    expect(termo?.querySelector('[id$="-erro"]')?.textContent).toContain('Aceite o termo vigente.');
     expect(document.activeElement).toBe(termo?.querySelector('input'));
   });
 
