@@ -45,6 +45,10 @@
   margin-bottom: 1rem;
 }
 
+.cabecalho__estado {
+  flex: 1;
+}
+
 @media (max-width: 320px) {
   .cabecalho {
     align-items: flex-start;
