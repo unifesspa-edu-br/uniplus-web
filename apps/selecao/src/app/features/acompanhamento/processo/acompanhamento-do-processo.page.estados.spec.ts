@@ -40,7 +40,11 @@ describe('AcompanhamentoDoProcessoPage — estados', () => {
         },
         {
           provide: PermissoesService,
-          useValue: { estado: () => estadoDasPermissoes(), temAlguma: () => true },
+          useValue: {
+            estado: () => estadoDasPermissoes(),
+            temAlguma: () => true,
+            tem: () => false,
+          },
         },
       ],
     });

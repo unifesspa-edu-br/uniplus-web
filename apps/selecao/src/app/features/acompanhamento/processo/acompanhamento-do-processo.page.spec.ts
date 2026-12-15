@@ -38,7 +38,7 @@ describe('AcompanhamentoDoProcessoPage', () => {
         },
         {
           provide: PermissoesService,
-          useValue: { estado: () => 'carregada', temAlguma: () => configurar() },
+          useValue: { estado: () => 'carregada', temAlguma: () => configurar(), tem: () => false },
         },
       ],
     });
