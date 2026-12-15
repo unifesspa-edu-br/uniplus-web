@@ -22,7 +22,8 @@ import {
 import {
   NotasDoEnemApi,
   type RetornoDoInep,
-  type LoteDeNotasDoEnemDto,
+  type ImportacaoDeNotasDto,
+  type EscopoDaEdicaoDoEnem,
 } from '@uniplus/shared-data/selecao';
 import { AlertComponent, FileUploadComponent } from '@uniplus/shared-ui/components';
 
@@ -31,23 +32,14 @@ import { HistoricoDeImportacoesComponent } from './historico-de-importacoes.comp
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
 import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
 import { acompanharLeiautes, leiauteDaChave } from './leiautes';
-import { LoteDeNotasComponent } from './lote-de-notas.component';
-import { OrigemDoLoteComponent } from './origem-do-lote.component';
-import {
-  NotasDoEnemDoProcesso,
-  mesmoEscopo,
-  type EscopoEscolhido,
-} from './notas-do-enem-do-processo.service';
+import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
 import { explicarRecusa, falhaIncerta, type RecusaExplicada } from './recusas-do-enem';
-import { fraseDoLote, totaisDoLote } from './resultado-do-lote';
+import { fraseDosCpfsAtualizados } from './resultado-do-lote';
 import { SeletorDeLeiauteComponent } from './seletor-de-leiaute.component';
 
-/** O lote que a importação devolveu e se ele é novo (201) ou o que já estava vigente (200). */
 interface ResultadoDaImportacao {
-  readonly lote: LoteDeNotasDoEnemDto;
+  readonly importacao: ImportacaoDeNotasDto;
   readonly criado: boolean;
-  /** O histórico já lido da edição tinha lote quando a importação foi pedida. */
-  readonly haviaLoteAnterior: boolean;
 }
 
 /**
@@ -62,8 +54,6 @@ interface ResultadoDaImportacao {
     AlertaDeRecusaComponent,
     FileUploadComponent,
     HistoricoDeImportacoesComponent,
-    LoteDeNotasComponent,
-    OrigemDoLoteComponent,
     OrientacoesDoEnemComponent,
     SeletorDeEdicaoComponent,
     SeletorDeLeiauteComponent,
@@ -115,13 +105,7 @@ export class ImportacaoDeNotasComponent {
     void this.notas.escolherEdicaoDeRetorno(edicao);
   }
 
-  protected frase(lote: LoteDeNotasDoEnemDto): string {
-    return fraseDoLote(totaisDoLote(lote));
-  }
-
-  protected nenhumaNotaCasou(lote: LoteDeNotasDoEnemDto): boolean {
-    return lote.totalDeInscritosComNota === 0;
-  }
+  protected readonly fraseDosCpfsAtualizados = fraseDosCpfsAtualizados;
 
   protected escolherArquivo(arquivo: File | null): void {
     this.arquivo.set(arquivo);
@@ -145,7 +129,7 @@ export class ImportacaoDeNotasComponent {
   }
 
   private async executarImportacao(
-    escolhido: EscopoEscolhido,
+    escolhido: EscopoDaEdicaoDoEnem,
     pedido: RetornoDoInep,
   ): Promise<void> {
     this.importando.set(true);
@@ -171,40 +155,33 @@ export class ImportacaoDeNotasComponent {
     return { leiaute, arquivo };
   }
 
-  private async importarLote(escolhido: EscopoEscolhido, retorno: RetornoDoInep): Promise<void> {
-    const lotes = this.notas.lotes();
-    const haviaLoteAnterior = lotes.estado === 'lido' && lotes.dados.length > 0;
+  private async importarLote(
+    escolhido: EscopoDaEdicaoDoEnem,
+    retorno: RetornoDoInep,
+  ): Promise<void> {
     const resposta = await firstValueFrom(
       this.api.importarNotas(escolhido.processoId, escolhido.etapaId, escolhido.edicao, retorno),
     );
-    this.tratarRespostaDaImportacao(resposta, escolhido, haviaLoteAnterior);
+    this.tratarRespostaDaImportacao(resposta, escolhido);
   }
 
   private tratarRespostaDaImportacao(
-    resposta: ApiResult<LoteDeNotasDoEnemDto>,
-    escolhido: EscopoEscolhido,
-    haviaLoteAnterior: boolean,
+    resposta: ApiResult<ImportacaoDeNotasDto>,
+    escolhido: EscopoDaEdicaoDoEnem,
   ): void {
     // O arquivo sai da tela quando a importação dá certo; na recusa ele fica, para o operador
     // trocar só o leiaute e reenviar.
     if (isApiOk(resposta)) this.arquivo.set(null);
     if (!mesmoEscopo(this.notas.escolhidoDeRetorno(), escolhido)) return;
     if (isApiOk(resposta)) {
-      this.tratarSucessoDaImportacao(resposta, haviaLoteAnterior);
+      this.tratarSucessoDaImportacao(resposta);
     } else {
       this.tratarFalhaDaImportacao(resposta.problem);
     }
   }
 
-  private tratarSucessoDaImportacao(
-    resposta: ApiOk<LoteDeNotasDoEnemDto>,
-    haviaLoteAnterior: boolean,
-  ): void {
-    this.mostrarResultado({
-      lote: resposta.data,
-      criado: resposta.status === 201,
-      haviaLoteAnterior,
-    });
+  private tratarSucessoDaImportacao(resposta: ApiOk<ImportacaoDeNotasDto>): void {
+    this.mostrarResultado({ importacao: resposta.data, criado: resposta.status === 201 });
   }
 
   private tratarFalhaDaImportacao(problema: ProblemDetails): void {

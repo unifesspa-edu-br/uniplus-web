@@ -1,3 +1,4 @@
+import { TipoDeOcorrenciaDoLoteCodigo } from '@uniplus/shared-data/selecao';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type {
   AusenteDoLoteDto,
@@ -22,9 +23,9 @@ function ocorrencia(tipo: string, extra: Partial<OcorrenciaDoLoteDto> = {}): Oco
   };
 }
 
-function semNota(quantos: number): OcorrenciaDoLoteDto[] {
+function conflitos(quantos: number): OcorrenciaDoLoteDto[] {
   return Array.from({ length: quantos }, (_, i) =>
-    ocorrencia('INSCRITO_SEM_LINHA', {
+    ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, {
       numeroDeInscricao: `INS-${String(i + 1).padStart(4, '0')}`,
     }),
   );
@@ -62,7 +63,7 @@ describe('LoteDeNotasComponent', () => {
   it('a aba de linhas sem inscrito tem linha do arquivo, nome, sexo e CPF, com o CPF mascarado como veio', () => {
     abrir(
       lote([
-        ocorrencia('LINHA_SEM_INSCRITO', {
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, {
           numerosDasLinhas: [14],
           nomeDoCandidato: 'Fernanda Laura Nicole Drumond',
           sexo: 'F',
@@ -83,7 +84,7 @@ describe('LoteDeNotasComponent', () => {
   it('as abas de inscrito mostram a segunda opção de curso sob a primeira', () => {
     abrir(
       lote([
-        ocorrencia('INSCRITO_SEM_LINHA', {
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, {
           numeroDeInscricao: 'INS-0001',
           nomeDoCandidato: 'Diogo Bruno Filipe Souza',
           cpfMascarado: '***.836.371-**',
@@ -100,7 +101,9 @@ describe('LoteDeNotasComponent', () => {
   });
 
   it('dado ausente vira traço visual com "não informado" para o leitor de tela', () => {
-    abrir(lote([ocorrencia('INSCRITO_SEM_LINHA', { numeroDeInscricao: 'INS-0001' })]));
+    abrir(
+      lote([ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, { numeroDeInscricao: 'INS-0001' })]),
+    );
 
     const [, candidato, curso, cpf] = Array.from(linhas()[0].children);
     for (const celula of [candidato, curso, cpf]) {
@@ -110,13 +113,13 @@ describe('LoteDeNotasComponent', () => {
   });
 
   it('o selo da aba mostra a contagem no formato pt-BR', () => {
-    abrir(lote(semNota(1250)));
+    abrir(lote(conflitos(1250)));
 
     expect(abas()[0].querySelector('.count-badge')?.textContent?.trim()).toBe('1.250');
   });
 
   it('mostra 20 por vez, oferece o restante e leva o foco à primeira linha que entrou', async () => {
-    abrir(lote(semNota(45)));
+    abrir(lote(conflitos(45)));
     expect(linhas()).toHaveLength(20);
     const botao = (): HTMLButtonElement | undefined =>
       Array.from(host.querySelectorAll('button')).find((b) =>
@@ -140,32 +143,39 @@ describe('LoteDeNotasComponent', () => {
     expect(botao()).toBeUndefined();
   });
 
+  it('informa quando a importação não tem ocorrências', () => {
+    abrir(lote([]));
+    expect(host.textContent).toContain('Esta importação não tem ocorrências.');
+  });
+
   it('setas, Home e End movem a seleção e o foco entre as abas', () => {
     abrir(
       lote([
-        ocorrencia('INSCRITO_SEM_LINHA', { numeroDeInscricao: 'INS-0001' }),
-        ocorrencia('LINHA_SEM_INSCRITO', { numerosDasLinhas: [3] }),
-        ocorrencia('CONFLITO', { numeroDeInscricao: 'INS-0002', numerosDasLinhas: [5] }),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, { numerosDasLinhas: [3] }),
+        ocorrencia(TipoDeOcorrenciaDoLoteCodigo.CONFLITO, {
+          numeroDeInscricao: 'INS-0002',
+          numerosDasLinhas: [5],
+        }),
       ]),
     );
     const selecionada = (): string | null =>
       abas().find((a) => a.getAttribute('aria-selected') === 'true')?.id ?? null;
-    expect(abas()).toHaveLength(3);
+    expect(abas()).toHaveLength(2);
 
     teclar(abas()[0], 'ArrowRight');
     expect(selecionada()).toBe(abas()[1].id);
     expect(document.activeElement).toBe(abas()[1]);
 
     teclar(abas()[1], 'End');
-    expect(selecionada()).toBe(abas()[2].id);
+    expect(selecionada()).toBe(abas()[1].id);
 
-    teclar(abas()[2], 'ArrowRight');
+    teclar(abas()[1], 'ArrowRight');
     expect(selecionada()).toBe(abas()[0].id);
 
     teclar(abas()[0], 'ArrowLeft');
-    expect(selecionada()).toBe(abas()[2].id);
+    expect(selecionada()).toBe(abas()[1].id);
 
-    teclar(abas()[2], 'Home');
+    teclar(abas()[1], 'Home');
     expect(selecionada()).toBe(abas()[0].id);
   });
 });

@@ -31,17 +31,15 @@
             <table>
               <caption class="sr-only">
                 Importações de notas feitas para a edição, com quem importou, as contagens de
-                inscritos e de linhas e a situação
+                inscritos e de linhas
               </caption>
               <thead>
                 <tr>
                   <th scope="col">Importado em</th>
-                  <th scope="col" class="table-responsive__num">Inscritos com nota</th>
-                  <th scope="col" class="table-responsive__num">Sem nota</th>
+                  <th scope="col" class="table-responsive__num">CPFs atualizados</th>
                   <th scope="col" class="table-responsive__num">Ausentes</th>
                   <th scope="col" class="table-responsive__num">Linhas sem inscrito</th>
                   <th scope="col" class="table-responsive__num">Conflitos</th>
-                  <th scope="col">Situação</th>
                   <th scope="col"><span class="sr-only">Ações</span></th>
                 </tr>
               </thead>
@@ -62,15 +60,8 @@
                         </span>
                       </span>
                     </td>
-                    <td data-label="Inscritos com nota" class="table-responsive__num">
-                      {{ total(importacao.totalDeInscritosComNota) }}
-                    </td>
-                    <td
-                      data-label="Sem nota"
-                      class="table-responsive__num"
-                      [class.notas__problema]="temOcorrencia(importacao.totalDeInscritosSemLinha)"
-                    >
-                      {{ total(importacao.totalDeInscritosSemLinha) }}
+                    <td data-label="CPFs atualizados" class="table-responsive__num">
+                      {{ total(importacao.totalDeInscritosAtualizados) }}
                     </td>
                     <td
                       data-label="Ausentes"
@@ -92,18 +83,6 @@
                       [class.notas__problema]="temOcorrencia(importacao.totalDeInscritosEmConflito)"
                     >
                       {{ total(importacao.totalDeInscritosEmConflito) }}
-                    </td>
-                    <td data-label="Situação">
-                      <span class="notas__situacao-lote">
-                        @if (importacao.vigente) {
-                          <ui-tag variant="success" [dot]="true">Vigente</ui-tag>
-                        } @else {
-                          <ui-tag variant="neutral">Anterior</ui-tag>
-                        }
-                        @if (semNotaCasada(importacao)) {
-                          <ui-tag variant="warning">Nenhuma nota casou com inscritos</ui-tag>
-                        }
-                      </span>
                     </td>
                     <td class="table-responsive__actions" data-label="Ações">
                       <button

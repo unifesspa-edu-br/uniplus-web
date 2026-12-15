@@ -67,41 +67,29 @@
 
     @if (resultado(); as r) {
       <section class="notas__historico" aria-labelledby="notas-resultado-titulo">
-        <div class="notas__titulo-com-origem">
-          <h3
-            id="notas-resultado-titulo"
-            #tituloDoResultado
-            tabindex="-1"
-            class="notas__subtitulo notas__subtitulo--secao"
-          >
-            Resultado da importação
-          </h3>
-          <sel-origem-do-lote [lote]="r.lote" />
-        </div>
+        <h3
+          id="notas-resultado-titulo"
+          #tituloDoResultado
+          tabindex="-1"
+          class="notas__subtitulo notas__subtitulo--secao"
+        >
+          Resultado da importação
+        </h3>
         <div role="status" class="notas__situacao">
           @if (r.criado) {
-            <p>
-              Lote importado: {{ frase(r.lote) }}
-              @if (nenhumaNotaCasou(r.lote)) {
-                <!-- O aviso logo abaixo explica o que fazer; a promessa de notas vigentes seria falsa. -->
-              } @else if (r.haviaLoteAnterior) {
-                Estas notas passam a valer no lugar das do lote anterior desta edição.
-              } @else {
-                Estas notas passam a ser as notas vigentes desta edição.
-              }
-            </p>
+            <p>{{ fraseDosCpfsAtualizados(r.importacao.totalDeInscritosAtualizados) }}</p>
+            <p>As pessoas que não estão no arquivo mantêm a nota que já tinham.</p>
+            <p>As ocorrências desta importação ficam em «Ver ocorrências», no histórico abaixo.</p>
           } @else {
-            <p>Este arquivo já é o do lote vigente. Nada mudou.</p>
+            <p>Este arquivo já foi importado antes. Nada mudou.</p>
           }
         </div>
-        @if (nenhumaNotaCasou(r.lote)) {
-          <ui-alert variant="warning" heading="Nenhuma nota casou com os inscritos">
-            Nenhuma linha do arquivo corresponde a inscritos desta edição. Confira se o arquivo é da
-            edição escolhida. Este lote passou a ser o vigente: importe o arquivo correto para
-            substituí-lo.
+        @if (r.criado && r.importacao.totalDeInscritosAtualizados === 0) {
+          <ui-alert variant="warning" heading="Nenhuma pessoa atualizada">
+            O arquivo não atualizou nenhuma pessoa. Confira se é o da edição escolhida. As notas que
+            já existiam continuam as mesmas.
           </ui-alert>
         }
-        <sel-lote-de-notas [lote]="r.lote" />
       </section>
     }
 

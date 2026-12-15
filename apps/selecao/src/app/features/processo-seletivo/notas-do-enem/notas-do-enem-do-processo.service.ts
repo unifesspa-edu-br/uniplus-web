@@ -11,6 +11,7 @@ import {
   ProcessosSeletivosApi,
   PublicacaoDoProcessoApi,
   type GeracaoDeEnvioDto,
+  type EscopoDaEdicaoDoEnem,
   type LeiauteDoInepDto,
   type LoteDeNotasDoEnemDto,
   SituacaoDoProcessoSeletivoCodigo,
@@ -21,15 +22,11 @@ import {
 import { LENDO, LeiturasEmOrdem, type Leitura } from '../leitura';
 import { ESCOPO_DE_RASCUNHO, escopoDoEnem, type EscopoDoEnem } from './escopo-do-enem';
 
-/** O que identifica a edição de uma etapa na API: os três ids que toda rota de notas pede. */
-export interface EscopoEscolhido {
-  readonly processoId: string;
-  readonly etapaId: string;
-  readonly edicao: string;
-}
-
 /** O pedido ainda é do escopo em tela: a resposta de um escopo trocado não se aplica ao novo. */
-export function mesmoEscopo(atual: EscopoEscolhido | null, pedido: EscopoEscolhido): boolean {
+export function mesmoEscopo(
+  atual: EscopoDaEdicaoDoEnem | null,
+  pedido: EscopoDaEdicaoDoEnem,
+): boolean {
   return (
     atual?.processoId === pedido.processoId &&
     atual.etapaId === pedido.etapaId &&
@@ -47,11 +44,11 @@ class HistoricoDaEdicao<T> {
   readonly leitura = signal<Leitura<T>>(LENDO);
   /** Uma leitura corre: a recarga mantém a falha à vista, e este sinal é o que diz que há espera. */
   readonly relendo = signal(false);
-  readonly escolhido: Signal<EscopoEscolhido | null>;
+  readonly escolhido: Signal<EscopoDaEdicaoDoEnem | null>;
 
   constructor(
-    escopoDa: (edicao: string) => EscopoEscolhido | null,
-    private readonly listar: (escolhido: EscopoEscolhido) => Observable<ApiResult<T>>,
+    escopoDa: (edicao: string) => EscopoDaEdicaoDoEnem | null,
+    private readonly listar: (escolhido: EscopoDaEdicaoDoEnem) => Observable<ApiResult<T>>,
     private readonly comoLeitura: (resultado: ApiResult<T>) => Leitura<T>,
   ) {
     this.escolhido = computed(() => escopoDa(this.edicao()));
@@ -252,7 +249,7 @@ export class NotasDoEnemDoProcesso {
     return snapshot.status === 404 ? ESCOPO_DE_RASCUNHO : snapshot;
   }
 
-  private escopoDa(edicao: string): EscopoEscolhido | null {
+  private escopoDa(edicao: string): EscopoDaEdicaoDoEnem | null {
     const escopo = this.escopoPronto();
     const processoId = this.processoId();
     if (escopo === null || processoId === null || edicao === '') return null;

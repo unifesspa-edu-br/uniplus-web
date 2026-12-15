@@ -13,18 +13,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { isApiOk, salvarArquivo, type ProblemDetails } from '@uniplus/shared-core/http';
-import { NotasDoEnemApi, type LeiauteEscolhido } from '@uniplus/shared-data/selecao';
+import {
+  NotasDoEnemApi,
+  type LeiauteEscolhido,
+  type EscopoDaEdicaoDoEnem,
+} from '@uniplus/shared-data/selecao';
 
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { HistoricoDeEnviosComponent } from './historico-de-envios.component';
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
 import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
 import { acompanharLeiautes, leiauteDaChave } from './leiautes';
-import {
-  NotasDoEnemDoProcesso,
-  mesmoEscopo,
-  type EscopoEscolhido,
-} from './notas-do-enem-do-processo.service';
+import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
 import { explicarRecusa, falhaIncerta, type RecusaExplicada } from './recusas-do-enem';
 import { SeletorDeLeiauteComponent } from './seletor-de-leiaute.component';
 
@@ -109,7 +109,7 @@ export class EnvioAoInepComponent {
   }
 
   private async executarEnvio(
-    escolhido: EscopoEscolhido,
+    escolhido: EscopoDaEdicaoDoEnem,
     leiaute: LeiauteEscolhido,
   ): Promise<void> {
     this.gerando.set(true);
@@ -134,7 +134,10 @@ export class EnvioAoInepComponent {
     return leiaute;
   }
 
-  private async gerarEnvio(escolhido: EscopoEscolhido, leiaute: LeiauteEscolhido): Promise<void> {
+  private async gerarEnvio(
+    escolhido: EscopoDaEdicaoDoEnem,
+    leiaute: LeiauteEscolhido,
+  ): Promise<void> {
     const resultado = await firstValueFrom(
       this.api.gerarEnvio(escolhido.processoId, escolhido.etapaId, escolhido.edicao, leiaute),
     );
@@ -145,7 +148,7 @@ export class EnvioAoInepComponent {
     }
   }
 
-  private entregarArquivo(arquivo: string, escolhido: EscopoEscolhido): void {
+  private entregarArquivo(arquivo: string, escolhido: EscopoDaEdicaoDoEnem): void {
     // O arquivo é da edição pedida, e o nome já a leva: baixa mesmo que a tela tenha mudado.
     salvarArquivo(
       new Blob([arquivo], { type: 'text/plain;charset=utf-8' }),

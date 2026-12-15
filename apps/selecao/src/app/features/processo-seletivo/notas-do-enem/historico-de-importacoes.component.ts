@@ -21,7 +21,6 @@ import {
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
   SpinnerComponent,
-  TagComponent,
 } from '@uniplus/shared-ui/components';
 
 import { mensagemDaFalha } from '../leitura';
@@ -43,7 +42,7 @@ function detalheLido(id: string, resultado: ApiResult<LoteDeNotasDoEnemDto>): De
     : { estado: 'falha', id, recusa: explicarRecusa(resultado.problem, 'lote') };
 }
 
-/** As importações de notas feitas para a edição; o vigente é o que vale para a classificação. */
+/** As importações de notas feitas para a edição. */
 @Component({
   selector: 'sel-historico-de-importacoes',
   standalone: true,
@@ -56,7 +55,6 @@ function detalheLido(id: string, resultado: ApiResult<LoteDeNotasDoEnemDto>): De
     LoteDeNotasComponent,
     OrigemDoLoteComponent,
     SpinnerComponent,
-    TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './historico-de-importacoes.component.html',
@@ -77,16 +75,11 @@ export class HistoricoDeImportacoesComponent {
 
   /** A contagem de um tipo de problema só pede atenção quando passa de zero. */
   protected readonly temOcorrencia = (valor: number): boolean => valor > 0;
-  /** A importação vigente sem nenhuma nota casada com inscritos costuma ser o arquivo de outra edição. */
-  protected readonly semNotaCasada = (importacao: LoteDeNotasDoEnemDto): boolean =>
-    importacao.vigente && importacao.totalDeInscritosComNota === 0;
-
   protected readonly detalhe = signal<DetalheDaImportacao | null>(null);
   private readonly tituloDoDetalhe = viewChild<ElementRef<HTMLElement>>('tituloDoDetalhe');
 
   constructor() {
-    // O detalhe é de uma importação do histórico em tela: trocar a edição ou reler o histórico (depois de
-    // uma importação, a importação aberta pode deixar de ser o vigente) o descarta.
+    // Trocar a edição ou reler o histórico descarta o detalhe aberto.
     effect(() => {
       this.notas.edicaoDeRetorno();
       this.notas.lotes();

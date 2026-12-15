@@ -6,29 +6,6 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { formatarNumeroPtBr } from '@uniplus/shared-utils';
 
-/** Os totais do lote já como números, na ordem em que a tela os apresenta. */
-export interface TotaisDoLote {
-  readonly linhasLidas: number;
-  readonly inscritosComNota: number;
-  readonly notasLancadas: number;
-  readonly inscritosSemNota: number;
-  readonly linhasSemInscrito: number;
-  readonly inscritosEmConflito: number;
-  readonly inscritosAusentes: number;
-}
-
-export function totaisDoLote(lote: LoteDeNotasDoEnemDto): TotaisDoLote {
-  return {
-    linhasLidas: lote.totalDeLinhas,
-    inscritosComNota: lote.totalDeInscritosComNota,
-    notasLancadas: lote.totalDeLancamentos,
-    inscritosSemNota: lote.totalDeInscritosSemLinha,
-    linhasSemInscrito: lote.totalDeLinhasSemInscrito,
-    inscritosEmConflito: lote.totalDeInscritosEmConflito,
-    inscritosAusentes: lote.totalDeInscritosAusentes,
-  };
-}
-
 /** Um total da API no formato pt-BR das telas. */
 export function formatarTotal(valor: number): string {
   return formatarNumeroPtBr(valor);
@@ -38,34 +15,11 @@ function quantos(n: number, singular: string, plural: string): string {
   return `${formatarNumeroPtBr(n)} ${n === 1 ? singular : plural}`;
 }
 
-/** Frase curta com o que importa do lote, para o resultado não depender de ler a lista de definições. */
-export function fraseDoLote(totais: TotaisDoLote): string {
-  const partes = [
-    `${quantos(totais.inscritosComNota, 'inscrito com nota', 'inscritos com nota')}`,
-    `${formatarNumeroPtBr(totais.inscritosSemNota)} sem nota`,
-    quantos(totais.linhasSemInscrito, 'linha sem inscrito', 'linhas sem inscrito'),
-  ];
-  acrescentarConflitosEAusentes(partes, totais);
-  return `${partes.join(', ')}.`;
+export function fraseDosCpfsAtualizados(n: number): string {
+  return `${quantos(n, 'CPF atualizado', 'CPFs atualizados')}.`;
 }
 
-function acrescentarConflitosEAusentes(partes: string[], totais: TotaisDoLote): void {
-  if (totais.inscritosEmConflito > 0) {
-    partes.push(
-      quantos(totais.inscritosEmConflito, 'inscrito em conflito', 'inscritos em conflito'),
-    );
-  }
-  if (totais.inscritosAusentes > 0) {
-    partes.push(quantos(totais.inscritosAusentes, 'inscrito ausente', 'inscritos ausentes'));
-  }
-}
-
-export type TipoDeGrupo =
-  | 'inscritoSemLinha'
-  | 'ausente'
-  | 'linhaSemInscrito'
-  | 'conflito'
-  | 'outras';
+export type TipoDeGrupo = 'ausente' | 'linhaSemInscrito' | 'conflito' | 'outras';
 
 /** Quem o lote aponta: o inscrito (nulo na linha sem inscrito) e as linhas do arquivo em que aparece. */
 export interface LinhaDeOcorrencia {
@@ -90,16 +44,11 @@ export interface GrupoDeOcorrencias {
 }
 
 const TIPOS_CONHECIDOS: Readonly<Partial<Record<string, TipoDeGrupo>>> = {
-  INSCRITO_SEM_LINHA: 'inscritoSemLinha',
   CONFLITO: 'conflito',
   LINHA_SEM_INSCRITO: 'linhaSemInscrito',
 };
 
 const DESCRICAO: Readonly<Record<TipoDeGrupo, { rotulo: string; texto: string }>> = {
-  inscritoSemLinha: {
-    rotulo: 'Sem nota',
-    texto: 'O CPF destes inscritos não aparece no arquivo. Eles ficam sem nota da edição.',
-  },
   ausente: {
     rotulo: 'Ausentes',
     texto: 'Estes inscritos constam no arquivo, mas não têm nota nas áreas indicadas.',
@@ -119,13 +68,7 @@ const DESCRICAO: Readonly<Record<TipoDeGrupo, { rotulo: string; texto: string }>
   },
 };
 
-const ORDEM: readonly TipoDeGrupo[] = [
-  'inscritoSemLinha',
-  'ausente',
-  'linhaSemInscrito',
-  'conflito',
-  'outras',
-];
+const ORDEM: readonly TipoDeGrupo[] = ['ausente', 'linhaSemInscrito', 'conflito', 'outras'];
 
 const AREAS_CURTAS: Readonly<Record<string, string>> = {
   CIENCIAS_DA_NATUREZA: 'Natureza',

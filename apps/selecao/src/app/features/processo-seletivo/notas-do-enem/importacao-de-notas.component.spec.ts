@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { NotasDoEnemPage } from './notas-do-enem.page';
-import { ID_DO_LOTE, lote } from './importacao-de-notas.testing';
+import { ID_DO_LOTE, importacao, lote } from './importacao-de-notas.testing';
 import {
   ROTA_EDICAO,
   abrirTela,
@@ -136,78 +136,59 @@ describe('ImportacaoDeNotasComponent', () => {
     expect(secao().textContent).not.toContain('Código do erro');
   });
 
-  it('importa o formulário multipart, mostra o resultado em abas por tipo de ocorrência, a linha sem inscrito só com o número, e limpa o arquivo', async () => {
+  it('importa o formulário e mostra apenas o resumo sem dados pessoais', async () => {
     await prepararPedido();
-
     botao().click();
     botao().click();
     tela.fixture.detectChanges();
     expect(botao().getAttribute('aria-busy')).toBe('true');
-
-    const req = controller.expectOne(ROTA_LOTES);
-    const corpo = req.request.body as FormData;
+    const pedido = controller.expectOne(ROTA_LOTES);
+    const corpo = pedido.request.body as FormData;
     expect((corpo.get('arquivo') as File).name).toBe('retorno.txt');
     expect(corpo.get('leiauteCodigo')).toBe('RETORNO_20');
     expect(corpo.get('leiauteVersao')).toBe('v1');
-    req.flush(lote(), { status: 201, statusText: 'Created' });
+    pedido.flush(importacao(), { status: 201, statusText: 'Created' });
     await responderLotes();
     await tick();
-
-    const texto = secao().textContent ?? '';
-    expect(texto).toContain(
-      'Lote importado: 2 inscritos com nota, 1 sem nota, 1 linha sem inscrito.',
-    );
-    const abas = Array.from(secao().querySelectorAll('[role="tab"]')).map((a) =>
-      (a.textContent ?? '').replace(/\s+/g, ' ').trim(),
-    );
-    expect(abas).toEqual(['Sem nota 1', 'Linhas sem inscrito 1']);
-    expect(texto).toContain('INS-0003');
-    secao().querySelectorAll<HTMLElement>('[role="tab"]')[1].click();
-    tela.fixture.detectChanges();
-    const linha = secao().querySelector('[role="tabpanel"] tbody tr');
-    expect(linha?.querySelector('th')?.textContent?.trim()).toBe('14');
     const resultado = secao().querySelector('[aria-labelledby="notas-resultado-titulo"]');
-    expect(resultado?.querySelector('sel-origem-do-lote')?.textContent).toMatch(/Leiaute\s+1\s+·/);
+    expect(resultado?.textContent).toContain('3 CPFs atualizados.');
+    expect(resultado?.textContent).toContain(
+      'As pessoas que não estão no arquivo mantêm a nota que já tinham.',
+    );
+    expect(resultado?.textContent).toContain(
+      'As ocorrências desta importação ficam em «Ver ocorrências», no histórico abaixo.',
+    );
+    expect(resultado?.querySelector('[role="tab"]')).toBeNull();
+    expect(resultado?.textContent).not.toContain('Diogo Bruno Filipe Souza');
+    expect(resultado?.textContent).not.toContain('***.836.371-**');
     expect(secao().querySelector('.uni-uploader__item')).toBeNull();
     expect(document.activeElement?.id).toBe('notas-resultado-titulo');
   });
 
-  it('na primeira importação da edição não diz que substitui um lote anterior', async () => {
+  it('usa o singular para uma pessoa atualizada', async () => {
     await prepararPedido();
-
     botao().click();
-    controller.expectOne(ROTA_LOTES).flush(lote(), { status: 201, statusText: 'Created' });
+    controller.expectOne(ROTA_LOTES).flush(importacao(1), { status: 201, statusText: 'Created' });
     await responderLotes();
-
-    const texto = secao().textContent ?? '';
-    expect(texto).toContain('passam a ser as notas vigentes desta edição');
-    expect(texto).not.toContain('lote anterior');
+    expect(secao().textContent).toContain('1 CPF atualizado.');
   });
 
-  it('com lote anterior na edição diz que as notas passam a valer no lugar das dele', async () => {
-    tela = await abrirTela(controller);
-    await escolherEdicao(controller, tela, 'retorno', '2025', [lote({ id: 'anterior' })]);
-    escolherLeiaute('RETORNO_20|v1');
-    escolherArquivo();
-
+  it('avisa quando nenhuma pessoa foi atualizada', async () => {
+    await prepararPedido();
     botao().click();
-    controller.expectOne(ROTA_LOTES).flush(lote(), { status: 201, statusText: 'Created' });
-    await tick();
-    controller.expectOne(ROTA_LOTES).flush([lote()]);
-    await tela.fixture.whenStable();
-    tela.fixture.detectChanges();
-
-    expect(secao().textContent).toContain('no lugar das do lote anterior desta edição');
+    controller.expectOne(ROTA_LOTES).flush(importacao(0), { status: 201, statusText: 'Created' });
+    await responderLotes();
+    expect(secao().textContent).toContain('O arquivo não atualizou nenhuma pessoa.');
+    expect(secao().querySelector('ui-alert')).not.toBeNull();
   });
 
-  it('o arquivo que já é o do lote vigente volta com 200 e diz que nada mudou', async () => {
+  it('o arquivo já importado volta com 200 e diz que nada mudou, sem alerta', async () => {
     await prepararPedido();
-
     botao().click();
-    controller.expectOne(ROTA_LOTES).flush(lote(), { status: 200, statusText: 'OK' });
+    controller.expectOne(ROTA_LOTES).flush(importacao(0), { status: 200, statusText: 'OK' });
     await responderLotes();
-
-    expect(secao().textContent).toContain('Este arquivo já é o do lote vigente. Nada mudou.');
+    expect(secao().textContent).toContain('Este arquivo já foi importado antes. Nada mudou.');
+    expect(secao().querySelector('ui-alert')).toBeNull();
   });
 
   it('arquivo fora do leiaute diz que nada foi gravado, manda conferir o leiaute e foca o alerta', async () => {
@@ -320,7 +301,7 @@ describe('ImportacaoDeNotasComponent', () => {
     expect(tela.host.querySelector('#notas-detalhe-titulo')).not.toBeNull();
 
     botao().click();
-    controller.expectOne(ROTA_LOTES).flush(lote(), { status: 201, statusText: 'Created' });
+    controller.expectOne(ROTA_LOTES).flush(importacao(), { status: 201, statusText: 'Created' });
     await responderLotes();
 
     expect(tela.host.querySelector('#notas-detalhe-titulo')).toBeNull();
@@ -329,7 +310,7 @@ describe('ImportacaoDeNotasComponent', () => {
   it('o resultado e a recusa de uma edição somem ao trocar de edição', async () => {
     await prepararPedido();
     botao().click();
-    controller.expectOne(ROTA_LOTES).flush(lote(), { status: 201, statusText: 'Created' });
+    controller.expectOne(ROTA_LOTES).flush(importacao(), { status: 201, statusText: 'Created' });
     await responderLotes();
     expect(secao().textContent).toContain('Resultado da importação');
 
@@ -358,7 +339,7 @@ describe('ImportacaoDeNotasComponent', () => {
     const pedido = controller.expectOne(ROTA_LOTES);
 
     await trocarEdicao(controller, tela, 'retorno', '2024');
-    pedido.flush(lote(), { status: 201, statusText: 'Created' });
+    pedido.flush(importacao(), { status: 201, statusText: 'Created' });
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
 
@@ -382,7 +363,7 @@ describe('ImportacaoDeNotasComponent', () => {
     tela = await abrirTela(controller);
     await escolherEdicao(controller, tela, 'retorno', '2025', [
       lote({ ocorrencias: null }),
-      lote({ id: 'anterior', vigente: false, importadoPorNome: null, ocorrencias: null }),
+      lote({ id: 'anterior', importadoPorNome: null, ocorrencias: null }),
     ]);
 
     const linhas = Array.from(
@@ -391,5 +372,10 @@ describe('ImportacaoDeNotasComponent', () => {
     expect(linhas[0]).toContain('por Diogo Bruno Filipe Souza');
     expect(linhas[1]).toContain('Não registrado');
     expect(linhas[1]).not.toContain('por ');
+    const historico = secao().querySelector('sel-historico-de-importacoes')?.textContent ?? '';
+    expect(historico).toContain('CPFs atualizados');
+    expect(historico).not.toContain('Vigente');
+    expect(historico).not.toContain('Inscritos com nota');
+    expect(historico).not.toContain('Sem nota');
   });
 });
