@@ -56,6 +56,9 @@ export class GravacaoDaIdentificacao {
   constructor() {
     this.gravacao?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed()).subscribe((aviso) => {
       if (aviso.recurso === 'identificadorLegivel') {
+        this.recusasDoServidor.update(
+          (erros) => new Map([...erros].filter(([campo]) => campo === 'localidade')),
+        );
         this.concluirIdentificador(this.identificadorGravado());
       }
       if (aviso.recurso === 'localidade') {
