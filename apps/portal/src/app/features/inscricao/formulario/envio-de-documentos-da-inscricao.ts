@@ -141,6 +141,7 @@ class EnvioNoProcesso implements EnvioDeDocumentosDoProcesso {
   private esquecerOQueFoiEnviado(): void {
     this.confirmados.set([]);
     this.tentativas = new WeakMap();
+    this.comandos.esquecerRemocoesInconclusivas();
   }
 
   async baixar(arquivoId: string): Promise<DesfechoDoDownload> {
