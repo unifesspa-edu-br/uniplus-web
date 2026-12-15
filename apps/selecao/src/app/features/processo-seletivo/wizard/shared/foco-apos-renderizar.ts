@@ -6,10 +6,20 @@ import { afterNextRender, Injector } from '@angular/core';
  * A espera é por renderização, não por microtask: o ciclo de detecção do Angular roda depois que a
  * fila de microtasks drena, e consultar o DOM antes disso acharia o elemento que está prestes a
  * sair, ou não acharia o que está prestes a entrar. Os destinos vêm do preferido ao de reserva.
- * O destino que é um grupo de opções leva o foco a uma opção dele.
+ * O destino que é um grupo de opções leva o foco a uma opção dele. Um identificador também pode
+ * ser obtido depois da renderização, quando o campo ainda não existe no momento da chamada.
  */
-export function focarAposRenderizar(injector: Injector, ...ids: readonly string[]): void {
-  afterNextRender(() => primeiroDestinoDisponivel(ids)?.focus(), { injector });
+export function focarAposRenderizar(
+  injector: Injector,
+  ...ids: readonly (string | (() => string | null))[]
+): void {
+  afterNextRender(
+    () =>
+      primeiroDestinoDisponivel(
+        ids.map((id) => (typeof id === 'string' ? id : (id() ?? ''))),
+      )?.focus(),
+    { injector },
+  );
 }
 
 /**
