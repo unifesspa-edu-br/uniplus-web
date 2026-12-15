@@ -8,12 +8,8 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import {
-  ofertasEmOrdem,
-  type InscricaoDoProcessoDto,
-  type OfertaExibida,
-} from '@uniplus/shared-data/selecao';
+import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { SELECAO_BASE_PATH, inscricoesDoProcessoRequest } from '@uniplus/shared-data/selecao';
 import { varianteDaSituacaoDaInscricao } from '@uniplus/shared-inscricao/situacao-da-inscricao';
 import {
   acompanharLeitura,
@@ -31,32 +27,8 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import { PERMISSOES_DAS_INSCRICOES_DO_PROCESSO } from '../../acesso/permissoes-das-telas';
 import { OfertasEscolhidasComponent } from './ofertas-escolhidas.component';
-import { InscricoesDoProcesso } from './inscricoes-do-processo.service';
-
-/** Uma linha pronta para a tabela: cada campo é o que a API devolveu, ou `null` quando ela o omitiu. */
-interface LinhaDaInscricao {
-  readonly id: string;
-  readonly numero: string | null;
-  readonly nome: string | null;
-  readonly cpf: string | null;
-  /** `null` quando a API omitiu as ofertas da linha. */
-  readonly ofertas: readonly OfertaExibida[] | null;
-  readonly situacao: NonNullable<InscricaoDoProcessoDto['situacao']> | null;
-  readonly enviadaEm: string | null;
-  readonly nomeDoLink: string;
-}
-
-/**
- * O nome do link: o número da inscrição. Sem ele, a posição na página distingue as linhas (WCAG
- * 2.4.4), junto do que a linha mostra (nome, curso).
- */
-function nomeDoLink(linha: Omit<LinhaDaInscricao, 'nomeDoLink'>, posicao: number): string {
-  if (linha.numero !== null) return `Abrir inscrição ${linha.numero}`;
-  const naPagina = `${posicao}ª da página`;
-  const visiveis = [linha.nome, linha.ofertas?.[0]?.nome ?? null].filter((v) => v !== null);
-  if (visiveis.length > 0) return `Abrir inscrição ${naPagina}, ${visiveis.join(', ')}`;
-  return `Abrir inscrição ${naPagina}`;
-}
+import { ListaDeInscricoesPorCursor } from './lista-de-inscricoes-por-cursor';
+import { colunasDaInscricao, linhaDaInscricao } from './campos-da-inscricao';
 
 /** Se a conta pode ver a lista: `verificando` enquanto as permissões carregam. */
 type AcessoALista = 'verificando' | 'negado' | 'concedido';
@@ -86,7 +58,6 @@ type AcessoALista = 'verificando' | 'negado' | 'concedido';
     SpinnerComponent,
     TagComponent,
   ],
-  providers: [InscricoesDoProcesso],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inscricoes-do-processo.component.html',
   styleUrl: './inscricoes-do-processo.component.css',
@@ -95,23 +66,6 @@ export class InscricoesDoProcessoComponent {
   readonly processoId = input.required<string>();
 
   private readonly permissoes = inject(PermissoesService);
-  protected readonly inscricoes = inject(InscricoesDoProcesso);
-  protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
-
-  protected readonly leitura = acompanharLeitura({
-    falha: computed(() => {
-      const situacao = this.inscricoes.situacao();
-      return situacao.estado === 'falha' ? situacao.mensagem : null;
-    }),
-    pendente: this.inscricoes.carregando,
-    recarregar: () => this.inscricoes.tentarNovamente(),
-    destino: () => document.getElementById('insc-page-titulo'),
-    recusada: computed(() => {
-      const estado = this.inscricoes.situacao().estado;
-      return estado === 'nao-encontrado' || estado === 'acesso-negado';
-    }),
-  });
-
   /** A permissão de consultar abre a consulta; sem ela (ou sem a lista das permissões) nada é pedido. */
   private readonly permitida = computed(
     () =>
@@ -119,59 +73,51 @@ export class InscricoesDoProcessoComponent {
       this.permissoes.temAlguma(...PERMISSOES_DAS_INSCRICOES_DO_PROCESSO),
   );
 
+  private readonly usuario = inject(UserContextService);
+  private readonly basePath = inject(SELECAO_BASE_PATH);
+  private readonly escopo = computed(() => {
+    const pessoa = this.usuario.isAuthenticated() ? (this.usuario.user()?.id ?? null) : null;
+    return this.permitida() && pessoa !== null ? `${pessoa}|${this.processoId()}` : null;
+  });
+  protected readonly lista = new ListaDeInscricoesPorCursor({
+    escopo: this.escopo,
+    pedido: (janela) => inscricoesDoProcessoRequest(this.basePath, this.processoId(), janela),
+  });
+  protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
+
+  protected readonly leitura = acompanharLeitura({
+    falha: computed(() => {
+      const situacao = this.lista.situacao();
+      return situacao.estado === 'falha' ? situacao.mensagem : null;
+    }),
+    pendente: this.lista.carregando,
+    recarregar: () => this.lista.tentarNovamente(),
+    destino: () => document.getElementById('insc-page-titulo'),
+    recusada: computed(() => {
+      const estado = this.lista.situacao().estado;
+      return estado === 'nao-encontrado' || estado === 'acesso-negado';
+    }),
+  });
+
   protected readonly acesso = computed<AcessoALista>(() => {
     const estado = this.permissoes.estado();
     if (estado === 'pendente' || estado === 'carregando') return 'verificando';
-    const recusada = this.inscricoes.situacao().estado === 'acesso-negado';
+    const recusada = this.lista.situacao().estado === 'acesso-negado';
     return this.permitida() && !recusada ? 'concedido' : 'negado';
   });
 
   protected readonly varianteDaSituacaoDaInscricao = varianteDaSituacaoDaInscricao;
 
-  protected readonly linhas = computed<readonly LinhaDaInscricao[]>(() =>
-    this.inscricoes.inscricoes().map((inscricao, indice) => this.linha(inscricao, indice)),
-  );
-
-  /** A coluna que nenhuma linha da página traz não aparece: a omissão é por classe de dado. */
-  protected readonly colunas = computed(() => {
-    const linhas = this.linhas();
-    const traz = (campo: keyof LinhaDaInscricao): boolean =>
-      linhas.some((linha) => linha[campo] !== null);
-    return {
-      numero: traz('numero'),
-      nome: traz('nome'),
-      cpf: traz('cpf'),
-      ofertas: traz('ofertas'),
-      situacao: traz('situacao'),
-      envio: traz('enviadaEm'),
-    };
-  });
+  protected readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaInscricao));
+  protected readonly colunas = computed(() => colunasDaInscricao(this.linhas()));
 
   constructor() {
     effect(() => {
-      const permitida = this.permitida();
-      const id = this.processoId();
-      untracked(() => (permitida ? this.inscricoes.abrir(id) : this.inscricoes.descartar()));
+      if (!this.permitida()) untracked(() => this.lista.descartar());
     });
   }
 
-  private linha(inscricao: InscricaoDoProcessoDto, indice: number): LinhaDaInscricao {
-    const campos = {
-      id: inscricao.id,
-      numero: inscricao.numeroInscricao ?? null,
-      nome: inscricao.nome?.valor ?? null,
-      cpf: inscricao.cpf?.valor ?? null,
-      ofertas: inscricao.ofertas?.length ? ofertasEmOrdem(inscricao.ofertas) : null,
-      situacao: inscricao.situacao ?? null,
-      enviadaEm: inscricao.enviadaEm ?? null,
-    };
-    return {
-      ...campos,
-      nomeDoLink: nomeDoLink(campos, indice + 1),
-    };
-  }
-
   protected aoTrocarLimite(valor: number | null): void {
-    if (valor !== null) this.inscricoes.trocarLimite(valor);
+    if (valor !== null) this.lista.trocarLimite(valor);
   }
 }
