@@ -52,6 +52,7 @@ export class ListaDeInscricoesPorCursor {
   private readonly chave = computed(() => this.entrada.escopo());
   /** Conta os descartes: a página retida só vale na leitura em que foi lida, mesmo que ninguém a tenha lido no intervalo. */
   private readonly descartes = signal(0);
+  private readonly releituras = signal(0);
   private readonly chaveDaLeitura = computed(() => {
     const chave = this.chave();
     return chave === null ? null : `${this.descartes()}|${chave}`;
@@ -66,6 +67,7 @@ export class ListaDeInscricoesPorCursor {
 
   private readonly lista = useApiResource<readonly InscricaoDoProcessoDto[]>(() => {
     if (this.chave() === null) return undefined;
+    this.releituras();
     const pagina = this.pagina();
     return this.entrada.pedido({
       cursor: pagina?.cursor,
@@ -132,8 +134,9 @@ export class ListaDeInscricoesPorCursor {
 
   recomecar(): void {
     this.recomecou.set(false);
-    if (this.pagina() === undefined) this.lista.reload();
-    else this.pagina.set(undefined);
+    if (this.pagina() === undefined) {
+      if (!this.lista.reload()) this.releituras.update((quantidade) => quantidade + 1);
+    } else this.pagina.set(undefined);
   }
 
   descartar(): void {
