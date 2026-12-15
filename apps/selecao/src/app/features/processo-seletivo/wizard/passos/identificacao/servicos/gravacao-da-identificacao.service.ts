@@ -29,6 +29,7 @@ import {
 } from '../recusas-da-criacao';
 import type { ResultadoDaValidacao } from '../validacao-da-identificacao';
 import { GravacaoDoMunicipio } from './gravacao-do-municipio.service';
+import { reunirResultados } from './reunir-resultados-da-identificacao';
 
 const AVISO_DE_CRIACAO_INDEFINIDA =
   'Não é possível saber se o cadastro chegou a ser criado; use "Tentar novamente" para repetir o mesmo envio.';
@@ -302,19 +303,7 @@ export class GravacaoDaIdentificacao {
     if (respostaFoiDescartada(resultado) || this.gravacao?.gravacaoSemResposta()) return resultado;
     if (localidade === null) return resultado;
     const municipio = await this.declararMunicipio(processoId, localidade, recusas);
-    return this.reunirResultados(resultado, municipio);
-  }
-
-  private reunirResultados(
-    resultado: ValidacaoDoPasso,
-    municipio: ValidacaoDoPasso,
-  ): ValidacaoDoPasso {
-    if (respostaFoiDescartada(municipio) || resultado.valid) return municipio;
-    if (municipio.valid) return resultado;
-    return {
-      ...resultado,
-      messages: [...(resultado.messages ?? []), ...(municipio.messages ?? [])],
-    };
+    return reunirResultados(resultado, municipio);
   }
 
   private async declararMunicipio(
@@ -325,6 +314,8 @@ export class GravacaoDaIdentificacao {
     const geracao = this.store.geracao();
     const resultado = await this.municipio.gravar(processoId, localidade);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    if (!resultado.ok && resultado.inconclusiva)
+      return recusaDoServidor(resultado.problem, this.resumoDaRecusa(resultado.problem));
     if (!resultado.ok) return this.recusaDoMunicipio(resultado.problem, recusas);
     this.retirarRecusa('localidade');
     return { valid: true };
@@ -334,7 +325,7 @@ export class GravacaoDaIdentificacao {
     problem: ProblemDetails,
     recusas: Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
   ): ValidacaoDoPasso {
-    const erros = recusasDoMunicipio(problem, this.problemI18n.resolve(problem).title);
+    const erros = recusasDoMunicipio(problem);
     this.acrescentarRecusas(recusas, erros);
     return recusaDoServidor(problem, this.resumoDaRecusa(problem));
   }

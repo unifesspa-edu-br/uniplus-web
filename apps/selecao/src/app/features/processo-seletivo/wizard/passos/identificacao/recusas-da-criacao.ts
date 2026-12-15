@@ -116,24 +116,29 @@ function recusasDaLista(problema: ProblemDetails) {
   return porCampo;
 }
 
-/**
- * As recusas da troca de município, todas do mesmo campo: o pedido só leva o trio do município, e
- * o `nome` que ele aponta é o da cidade, não o do processo.
- */
+const CAMPOS_DA_LOCALIDADE = [
+  'codigoIbge',
+  'nome',
+  'uf',
+  'localidade',
+  'localidadeCodigoIbge',
+  'localidadeNome',
+  'localidadeUf',
+];
+
+/** As causas que apontam campos da localidade aparecem junto ao município. */
 export function recusasDoMunicipio(
   problema: ProblemDetails,
-  titulo: string,
 ): ReadonlyMap<CampoDaIdentificacao, readonly RecusaDoCampo[]> {
-  const causas = problema.errors ?? [];
-  const recusas =
-    causas.length === 0
-      ? [{ codigo: problema.code, mensagem: titulo, pagina: paginaDoProblema(problema) }]
-      : causas.map((causa) => ({
-          codigo: causa.code,
-          mensagem: causa.message,
-          pagina: paginaDoErro(problema, causa.code),
-        }));
-  return new Map([['localidade', recusas]]);
+  const causas = problema.status >= 400 && problema.status < 500 ? (problema.errors ?? []) : [];
+  const recusas = causas
+    .filter((causa) => causa.field !== undefined && CAMPOS_DA_LOCALIDADE.includes(causa.field))
+    .map((causa) => ({
+      codigo: causa.code,
+      mensagem: causa.message,
+      pagina: paginaDoErro(problema, causa.code),
+    }));
+  return recusas.length === 0 ? new Map() : new Map([['localidade', recusas]]);
 }
 
 /**
