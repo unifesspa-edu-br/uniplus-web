@@ -104,6 +104,54 @@ describe('Correção do município de um processo em rascunho', () => {
     expect(host.querySelector('#f-nome')?.getAttribute('aria-invalid')).toBeNull();
   });
 
+  it('deixa a falha 503 no aviso geral e permite repetir a gravação', async () => {
+    escolher(BELEM);
+    const gravacao = componente.persistir();
+    await tick();
+    const falha = problema(503, 'uniplus.internal.unexpected', 'Serviço indisponível');
+    http.expectOne(rota).flush(falha.body, falha.opts);
+
+    const resultado = await gravacao;
+    detectar();
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages).toContain('Serviço indisponível');
+    expect(host.querySelector('#f-localidade-erro')?.textContent?.trim()).toBe('');
+    expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBeNull();
+    expect(store.localidadeGravada()).toBeUndefined();
+    expect(componente.rotuloDeAvanco()).toBe('Gravar e avançar');
+  });
+
+  it('mostra a causa de validação da localidade no campo', async () => {
+    escolher(BELEM);
+    const gravacao = componente.persistir();
+    await tick();
+    const recusa = problema(422, 'uniplus.teste.recusa', 'Recusado');
+    const errors = [
+      { field: 'localidade', code: 'uniplus.teste.localidade', message: 'Município recusado.' },
+    ];
+    http.expectOne(rota).flush({ ...recusa.body, errors }, recusa.opts);
+
+    expect((await gravacao).valid).toBe(false);
+    detectar();
+    expect(host.querySelector('#f-localidade-erro')?.textContent).toContain('Município recusado.');
+    expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('mantém causas gerais da localidade apenas no aviso geral', async () => {
+    escolher(BELEM);
+    const gravacao = componente.persistir();
+    await tick();
+    const recusa = problema(422, 'uniplus.teste.recusa', 'Recusado');
+    const errors = [{ code: 'uniplus.teste.geral', message: 'Operação recusada.' }];
+    http.expectOne(rota).flush({ ...recusa.body, errors }, recusa.opts);
+
+    const resultado = await gravacao;
+    detectar();
+    expect(resultado.messages).toContain('Operação recusada.');
+    expect(host.querySelector('#f-localidade-erro')?.textContent?.trim()).toBe('');
+    expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBeNull();
+  });
+
   const rotaIdentificador = `${BASE}/api/selecao/processos-seletivos/${dto.id}/identificador-legivel`;
 
   function alterarOsDoisCampos(): void {
@@ -143,6 +191,28 @@ describe('Correção do município de um processo em rascunho', () => {
     conferirRecusaDoIdentificador();
     expect(host.querySelector('#f-localidade-erro')?.textContent).toContain('Cidade recusada.');
     expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('preserva as referências das recusas do identificador e do município', async () => {
+    alterarOsDoisCampos();
+    const gravacao = componente.persistir();
+    const identificador = problema(409, 'uniplus.teste.identificador', 'Identificador recusado');
+    const traceIdentificador = '11111111111111111111111111111111';
+    http
+      .expectOne(rotaIdentificador)
+      .flush({ ...identificador.body, traceId: traceIdentificador }, identificador.opts);
+    await tick();
+    const municipio = problema(422, 'uniplus.teste.municipio', 'Município recusado');
+    const traceMunicipio = '22222222222222222222222222222222';
+    http.expectOne(rota).flush({ ...municipio.body, traceId: traceMunicipio }, municipio.opts);
+
+    const resultado = await gravacao;
+    expect(resultado.valid).toBe(false);
+    expect(resultado.referenciaAoSuporte).toMatchObject({
+      identificadorDoPedido: traceIdentificador,
+    });
+    expect(resultado.messages?.join(' ')).toContain(traceMunicipio);
+    expect(resultado.messages?.join(' ')).toContain('uniplus.teste.municipio');
   });
 
   it('grava o município e mostra apenas a recusa do identificador', async () => {
