@@ -160,6 +160,7 @@ const IDENTIFICACAO_DA_ETAPA: EtapaProcessoDto['identificacao'] = {
     nome: 'Prova Objetiva',
     notaDeOrigemNoEnem: false,
     exigeCorrecaoIndependente: false,
+    admiteConferencia: false,
   },
   ordem: 1,
   faseCodigo: null,

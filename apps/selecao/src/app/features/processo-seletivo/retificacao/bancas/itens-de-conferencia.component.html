@@ -18,13 +18,6 @@
           [disabled]="desabilitada()"
           (input)="texto(item.chave, textoItem.value)"
         />
-        <sel-modalidades-da-convocacao
-          [idBase]="idBase() + '-modalidades-' + item.chave"
-          [valor]="item.modalidadesDaConvocacao ?? []"
-          [descricaoDasRecusas]="idBase() + '-recusas-' + item.chave"
-          [desabilitada]="desabilitada()"
-          (valorChange)="modalidades(item.chave, $event)"
-        />
         <sel-recusas-do-campo
           [id]="idBase() + '-recusas-' + item.chave"
           tabindex="-1"

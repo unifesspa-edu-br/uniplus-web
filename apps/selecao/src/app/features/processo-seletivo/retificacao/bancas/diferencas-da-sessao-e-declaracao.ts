@@ -6,11 +6,11 @@ type Banca = DocumentoDaConfiguracaoBanca;
 export function camposDaSessaoEDeclaracao(antes: Banca, depois: Banca): CampoAlterado[] {
   const anterior = {
     formaDaSessao: descricaoDaSessao(antes),
-    dataDeLiberacao: antes.declaracaoDeParticipacao?.liberacao.data,
+    dataDeLiberacao: antes.declaracaoDeParticipacao?.liberacao?.data,
   };
   const atual = {
     formaDaSessao: descricaoDaSessao(depois),
-    dataDeLiberacao: depois.declaracaoDeParticipacao?.liberacao.data,
+    dataDeLiberacao: depois.declaracaoDeParticipacao?.liberacao?.data,
   };
   return (['formaDaSessao', 'dataDeLiberacao'] as const)
     .filter((campo) => anterior[campo] !== atual[campo])

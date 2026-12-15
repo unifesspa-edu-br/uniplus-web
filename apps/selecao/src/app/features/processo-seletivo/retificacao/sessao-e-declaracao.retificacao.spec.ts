@@ -1,3 +1,4 @@
+import { FormaDaSessaoDaBanca } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
@@ -34,7 +35,10 @@ function mudar(valor: string) {
   return (documento: DocumentoDaConfiguracao) =>
     alterarBanca(documento, lugar, 'banca', (banca) =>
       definirDataDeLiberacao(
-        definirFormaDaSessao(banca, valor ? { forma: 'PRESENCIAL', local: valor } : undefined),
+        definirFormaDaSessao(
+          banca,
+          valor ? { forma: FormaDaSessaoDaBanca.PRESENCIAL, local: valor } : undefined,
+        ),
         valor ? '2027-01-12T10:30' : '',
       ),
     );
@@ -51,7 +55,10 @@ it('desfaz e reaplica no 412 ou registra conflito', () => {
   expect(edicao.trocarBase(base()).inclusoesEmConflito).toEqual([]);
   expect(edicao.documento()?.cronograma?.fases?.[0].bancasRequeridas?.[0]).toEqual({
     ...original.documento.cronograma.fases[0].bancasRequeridas[0],
-    formaDaSessao: { forma: 'PRESENCIAL', local: 'Sala' },
+    formaDaSessao: {
+      forma: FormaDaSessaoDaBanca.PRESENCIAL,
+      local: 'Sala',
+    },
     declaracaoDeParticipacao: { liberacao: { data: '2027-01-12T13:30:00Z' } },
   });
   const nova = { ...original, documento: mudar('Outra sala')(original.documento) };
@@ -66,7 +73,10 @@ it('reaplica os campos tambem na banca da etapa', () => {
     etapas: [{ chave: 'etapa', bancas: [banca] }],
   };
   const editada = definirDataDeLiberacao(
-    definirFormaDaSessao(banca, { forma: 'VIDEOCONFERENCIA', enderecoInstitucional: 'endereco' }),
+    definirFormaDaSessao(banca, {
+      forma: FormaDaSessaoDaBanca.VIDEOCONFERENCIA,
+      enderecoInstitucional: 'endereco',
+    }),
     '2027-01-12T10:30',
   );
   const documento = { ...original, etapas: [{ chave: 'etapa', bancas: [editada] }] };
@@ -78,7 +88,15 @@ it('reaplica os campos tambem na banca da etapa', () => {
     etapas: [
       {
         chave: 'etapa',
-        bancas: [{ ...banca, formaDaSessao: { forma: 'PRESENCIAL' as const, local: 'Sala' } }],
+        bancas: [
+          {
+            ...banca,
+            formaDaSessao: {
+              forma: FormaDaSessaoDaBanca.PRESENCIAL,
+              local: 'Sala',
+            },
+          },
+        ],
       },
     ],
   };

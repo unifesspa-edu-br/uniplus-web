@@ -228,7 +228,7 @@ export class BancasDaRetificacaoComponent {
   private seletorDaRecusa(codigo: string): string {
     const destino = destinoDaRecusaDaBanca(codigo);
     if (destino === 'forma' || destino === 'liberacao') return `[data-recusa-sessao="${destino}"]`;
-    if (destino === 'limite' || destino === 'composicao')
+    if (destino === 'limite' || destino === 'composicao' || destino === 'modalidades')
       return `[data-recusa-composicao="${destino}"]`;
     return '';
   }

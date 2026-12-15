@@ -30,7 +30,7 @@ export function recusasDosItensDeConferencia(
 
 function chaveDoItemDaRecusa(documento: unknown, recusa: RecusaDoProblema): string | null {
   const destino = destinoDaRecusaDaBanca(recusa.codigo);
-  return destino && destino !== 'item' ? null : chaveDoItem(documento, recusa.campo);
+  return destino ? null : chaveDoItem(documento, recusa.campo);
 }
 
 function chaveDoItem(documento: unknown, campo: string): string | null {

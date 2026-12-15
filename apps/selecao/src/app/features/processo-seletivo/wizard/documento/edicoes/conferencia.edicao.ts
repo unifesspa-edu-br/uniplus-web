@@ -80,19 +80,9 @@ export function alterarItemDeConferencia(
   alteracao: Partial<Omit<Item, 'chave'>>,
 ): Banca {
   const itens = (banca.itensDeConferencia ?? []).map((item) =>
-    item.chave === chave ? atualizarItem(item, alteracao) : item,
+    item.chave === chave ? { ...item, ...alteracao } : item,
   );
   return comCampo(banca, 'itensDeConferencia', itens);
-}
-
-function atualizarItem(item: Item, alteracao: Partial<Omit<Item, 'chave'>>): Item {
-  const resultado = { ...item, ...alteracao };
-  const modalidades = resultado.modalidadesDaConvocacao;
-  return comCampo(
-    resultado,
-    'modalidadesDaConvocacao',
-    modalidades === undefined ? undefined : [...new Set(modalidades)],
-  );
 }
 
 export function retirarItemDeConferencia(banca: Banca, chave: string): Banca {

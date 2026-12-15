@@ -13,8 +13,8 @@ function respostaComTresRecusas() {
     type: 'about:blank',
     traceId: '',
     errors: ['Primeira', 'Segunda', 'Terceira'].map((message) => ({
-      field: '/etapas/0/bancas/0/itensDeConferencia/0/modalidadesDaConvocacao',
-      code: 'banca.modalidade_do_item_fora_da_competencia',
+      field: '/etapas/0/bancas/0/itensDeConferencia/0/condicoes/0',
+      code: 'processo_seletivo.dado_conhecido_em_fase_posterior',
       message,
     })),
   });

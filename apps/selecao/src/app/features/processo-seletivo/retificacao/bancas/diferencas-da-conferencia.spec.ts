@@ -36,7 +36,7 @@ it('identifica origens, vínculo, formulário e mudanças nos itens', () => {
           {
             chave: 'banca',
             itensDeConferencia: [
-              { chave: 'dois', texto: 'Foto nova', modalidadesDaConvocacao: ['A'] },
+              { chave: 'dois', texto: 'Foto nova', condicoes: [] },
               { chave: 'um', texto: 'Documento' },
               { chave: 'quatro', texto: 'Novo' },
             ],
@@ -60,8 +60,8 @@ it('identifica origens, vínculo, formulário e mudanças nos itens', () => {
   );
 });
 
-it('identifica a reordenação das modalidades de um item', () => {
-  const doc = (modalidades: string[]) =>
+it('identifica a reordenação das alternativas de condições de um item', () => {
+  const doc = (valores: string[]) =>
     ({
       cronograma: {
         fases: [
@@ -71,7 +71,13 @@ it('identifica a reordenação das modalidades de um item', () => {
               {
                 chave: 'banca',
                 itensDeConferencia: [
-                  { chave: 'item', texto: 'Documento', modalidadesDaConvocacao: modalidades },
+                  {
+                    chave: 'item',
+                    texto: 'Documento',
+                    condicoes: valores.map((valor) => [
+                      { codigoDoDado: 'DADO', operador: 'IGUAL', valor },
+                    ]),
+                  },
                 ],
               },
             ],
@@ -80,6 +86,6 @@ it('identifica a reordenação das modalidades de um item', () => {
       },
     }) as unknown as DocumentoDaConfiguracao;
   expect(diferencasDasBancas(doc(['A', 'B']), doc(['B', 'A']))[0].descricao).toContain(
-    'modalidades alteradas',
+    'condições alteradas',
   );
 });

@@ -1,3 +1,4 @@
+export { DocumentoDaConfiguracaoBancasFormaDaSessaoForma as FormaDaSessaoDaBanca } from './schema';
 export { StatusArquivoEnviadoCodigo } from './schema';
 export {
   FormatoDoArquivoDoModeloCodigo,

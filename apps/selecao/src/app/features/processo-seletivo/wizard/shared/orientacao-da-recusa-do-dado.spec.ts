@@ -57,15 +57,15 @@ describe('a recusa do servidor sobre onde o documento é cobrado', () => {
   });
 
   it('diz o que fazer para cada recusa de fase, e nada para uma recusa sem orientação própria', () => {
-    expect(recusa('uniplus.selecao.documento_exigido.dado_resolvido_em_fase_posterior')).toContain(
-      'Exija o documento numa fase em que o dado já seja conhecido',
+    expect(recusa('uniplus.selecao.processo_seletivo.dado_conhecido_em_fase_posterior')).toContain(
+      'documento exigido ou de item de conferência',
     );
     expect(recusa('uniplus.selecao.documento_exigido.dado_de_formulario_nao_alcancado')).toContain(
       'dado que ainda não é conhecido no formulário',
     );
-    expect(
-      recusa('uniplus.selecao.documento_exigido.ponto_resolucao_fora_do_cronograma'),
-    ).toContain('Acrescente essa fase ao cronograma');
+    expect(recusa('uniplus.selecao.processo_seletivo.fase_do_dado_fora_do_cronograma')).toContain(
+      'Acrescente essa fase ao cronograma',
+    );
     expect(recusa('uniplus.selecao.documento_exigido.aplicabilidade_obrigatoria')).toBeNull();
   });
 

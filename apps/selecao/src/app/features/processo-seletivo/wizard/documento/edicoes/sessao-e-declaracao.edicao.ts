@@ -17,13 +17,13 @@ export function definirDataDeLiberacao(banca: Banca, valor: string): Banca {
   const data = instanteEmUtc(valor);
   if (!data) return banca;
   const declaracao = banca.declaracaoDeParticipacao;
-  const anterior = declaracao?.liberacao.data;
+  const anterior = declaracao?.liberacao?.data;
   const preservada = anterior && Date.parse(anterior) === Date.parse(data) ? anterior : data;
   const liberacao = { ...declaracao?.liberacao, data: preservada };
   return comCampo(banca, 'declaracaoDeParticipacao', { ...declaracao, liberacao });
 }
 
 export function dataDeLiberacaoParaEdicao(banca: Banca): string {
-  const data = banca.declaracaoDeParticipacao?.liberacao.data;
+  const data = banca.declaracaoDeParticipacao?.liberacao?.data;
   return data ? campoDoInstante(data) : '';
 }

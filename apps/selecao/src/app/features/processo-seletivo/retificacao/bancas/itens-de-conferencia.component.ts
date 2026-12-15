@@ -20,7 +20,6 @@ import {
   retirarItemDeConferencia,
 } from '../../wizard/documento/edicoes/conferencia.edicao';
 import { focarAposRenderizar } from '../../wizard/shared/foco-apos-renderizar';
-import { ModalidadesDaConvocacaoComponent } from './modalidades-da-convocacao.component';
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { identidadeDoItem } from './recusas-dos-itens-de-conferencia';
@@ -31,7 +30,7 @@ type Edicao = (banca: Banca) => Banca;
 
 @Component({
   selector: 'sel-itens-de-conferencia',
-  imports: [ModalidadesDaConvocacaoComponent, RecusasDoCampoComponent],
+  imports: [RecusasDoCampoComponent],
   templateUrl: './itens-de-conferencia.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -71,14 +70,6 @@ export class ItensDeConferenciaComponent {
 
   protected texto(chave: string, texto: string): void {
     this.editar((banca) => alterarItemDeConferencia(banca, chave, { texto }));
-  }
-
-  protected modalidades(chave: string, valores: readonly string[]): void {
-    this.editar((banca) =>
-      alterarItemDeConferencia(banca, chave, {
-        modalidadesDaConvocacao: valores.length ? [...valores] : undefined,
-      }),
-    );
   }
 
   protected retirar(chave: string): void {

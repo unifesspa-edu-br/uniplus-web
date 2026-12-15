@@ -141,7 +141,7 @@ function regraLida(regra: RegraEnviada | null | undefined): BancaDaEtapaLida['re
   if (!regra?.modo) return null;
   return {
     modo: { codigo: regra.modo, rotulo: ROTULOS_DA_REGRA[regra.modo] ?? '' },
-    integrantes: regra.integrantes,
+    integrantes: regra.integrantes ?? null,
     suplentes: regra.suplentes,
     quorum: regra.quorum ?? null,
     criterio: valorLido(regra.criterio),

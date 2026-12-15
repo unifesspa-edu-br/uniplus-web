@@ -12,7 +12,7 @@ function recusasNaOrdemDaResposta() {
     traceId: '',
     errors: ['Primeira', 'Segunda', 'Terceira'].map((message) => ({
       field: '/etapas/0/bancas/0/tipoBancaCodigo',
-      code: 'banca.papel_incompativel_com_a_conferencia',
+      code: 'banca.papel_incompativel_com_etapa_de_conferencia',
       message,
     })),
   }).deCampo;

@@ -91,6 +91,7 @@ describe('ProcessoSeletivoPage — retomada por endereço', MONTAGEM_LENTA, () =
               nome: 'Prova Objetiva',
               notaDeOrigemNoEnem: false,
               exigeCorrecaoIndependente: false,
+              admiteConferencia: false,
             },
           },
         }),

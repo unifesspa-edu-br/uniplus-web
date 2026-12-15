@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { OperadorDaCondicao } from '@uniplus/shared-data/selecao';
+import type { InclusaoEmConflito } from './conflitos-com-edicao';
 import type { DocumentoDaConfiguracaoBanca } from '@uniplus/shared-data/selecao';
 import { reaplicarItensDeConferencia } from './reaplicacao-dos-itens-de-conferencia';
 
@@ -68,4 +70,70 @@ it('identifica a banca na disputa pela ordem dos itens', () => {
   const conflitos: import('./conflitos-com-edicao').InclusaoEmConflito[] = [];
   reaplicarItensDeConferencia([original, nova, editada], nova, conflitos);
   expect(conflitos.map((conflito) => conflito.nome)).toEqual(['Documental']);
+});
+
+it('reaplica e compara os três estados de condições por valor', () => {
+  const condicao = {
+    codigoDoDado: 'DADO',
+    operador: OperadorDaCondicao.IGUAL,
+    valor: true,
+  } as const;
+  const estados = [undefined, [], [[condicao]]] as const;
+  const comCondicoes = (condicoes: (typeof estados)[number]) => ({
+    ...banca,
+    itensDeConferencia: [
+      { chave: 'item', texto: 'Documento', ...(condicoes === undefined ? {} : { condicoes }) },
+    ],
+  });
+  for (const anterior of estados) {
+    for (const editado of estados) {
+      const original = comCondicoes(anterior);
+      const edicao = comCondicoes(editado);
+      const conflitos: InclusaoEmConflito[] = [];
+      const resultado = reaplicarItensDeConferencia(
+        [original, original, edicao],
+        original,
+        conflitos,
+      );
+      expect(resultado.itensDeConferencia?.[0].condicoes).toEqual(editado);
+      expect(conflitos).toEqual([]);
+    }
+  }
+  const omitido = comCondicoes(undefined);
+  const nulo = {
+    ...omitido,
+    itensDeConferencia: [{ chave: 'item', texto: 'Documento', condicoes: null }],
+  } as unknown as typeof omitido;
+  const conflitos: InclusaoEmConflito[] = [];
+  const resultado = reaplicarItensDeConferencia(
+    [omitido, comCondicoes([]), nulo],
+    comCondicoes([]),
+    conflitos,
+  );
+  expect(resultado.itensDeConferencia?.[0].condicoes).toEqual([]);
+  expect(conflitos).toEqual([]);
+});
+
+it('detecta conflito entre alterações de condições e reconhece listas iguais por valor', () => {
+  const item = { chave: 'item', texto: 'Documento' };
+  const original = { ...banca, itensDeConferencia: [item] };
+  const nova = { ...banca, itensDeConferencia: [{ ...item, condicoes: [] }] };
+  const condicao = {
+    codigoDoDado: 'DADO',
+    operador: OperadorDaCondicao.IGUAL,
+    valor: true,
+  };
+  const editada = { ...banca, itensDeConferencia: [{ ...item, condicoes: [[condicao]] }] };
+  const conflitos: InclusaoEmConflito[] = [];
+  expect(reaplicarItensDeConferencia([original, nova, editada], nova, conflitos)).toEqual(nova);
+  expect(conflitos).toContainEqual({ parte: 'banca', chave: 'item', nome: 'Documento' });
+  const mesmaEdicao = {
+    ...banca,
+    itensDeConferencia: [{ ...item, condicoes: [[{ ...condicao }]] }],
+  };
+  const semConflitos: InclusaoEmConflito[] = [];
+  expect(
+    reaplicarItensDeConferencia([original, mesmaEdicao, editada], mesmaEdicao, semConflitos),
+  ).toEqual(mesmaEdicao);
+  expect(semConflitos).toEqual([]);
 });

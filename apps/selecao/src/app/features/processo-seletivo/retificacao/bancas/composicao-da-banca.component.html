@@ -149,5 +149,13 @@
   [idBase]="idBase()"
   [valor]="banca().modalidadesDaConvocacao ?? []"
   [desabilitada]="desabilitada()"
+  [descricaoDasRecusas]="idBase() + '-recusas-modalidades'"
   (valorChange)="modalidadesAlteradas($event)"
+/>
+
+<sel-recusas-do-campo
+  data-recusa-composicao="modalidades"
+  [id]="idBase() + '-recusas-modalidades'"
+  tabindex="-1"
+  [recusas]="recusasDoCampo('modalidades')"
 />

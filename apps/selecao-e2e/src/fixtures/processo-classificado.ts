@@ -20,6 +20,7 @@ function tipoDeEtapa(nome: string, ordem: number, notaDeOrigemNoEnem: boolean) {
     codigo: notaDeOrigemNoEnem ? 'NOTA_ENEM' : 'ENTREVISTA',
     nome,
     notaDeOrigemNoEnem,
+    admiteConferencia: false,
     exigeCorrecaoIndependente: false,
   };
 }

@@ -75,6 +75,7 @@ function avaliacaoDoTipo(parcial: Partial<TipoEtapaDto['avaliacao']>): TipoEtapa
     admiteEliminacao: false,
     notaDeOrigemNoEnem: false,
     exigeCorrecaoIndependente: false,
+    admiteConferencia: false,
     conceitosAdmitidos: [],
     ...parcial,
   };
@@ -206,6 +207,7 @@ export const PROCESSO_COM_ETAPA_GRAVADA = {
           nome: 'Prova objetiva',
           notaDeOrigemNoEnem: false,
           exigeCorrecaoIndependente: false,
+          admiteConferencia: false,
         },
       },
       nota: { peso: 1 },

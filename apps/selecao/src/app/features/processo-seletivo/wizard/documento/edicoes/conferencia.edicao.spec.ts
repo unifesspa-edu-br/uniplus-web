@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OperadorDaCondicao } from '@uniplus/shared-data/selecao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { reservasComAsChavesDe } from '../chaves-tomadas';
 import {
@@ -31,7 +32,7 @@ describe('edição da conferência', () => {
     expect(definirEtapaProdutoraDaConferencia(comEtapa, undefined)).toEqual(etapaComCampo);
   });
 
-  it('reserva chaves, altera modalidades e conserva a ordem', () => {
+  it('reserva chaves, altera condições e conserva a ordem', () => {
     const banca = etapa.bancas[0];
     const reservas = { original: documento, criadas: [] as readonly string[] };
     const primeira = incluirItemDeConferencia(documento, banca, 'Documento', reservas);
@@ -43,12 +44,39 @@ describe('edição da conferência', () => {
     expect(segunda.itensDeConferencia?.[0].chave).not.toBe(chave);
     const terceira = incluirItemDeConferencia(documento, segunda, 'Outro', atualizadas);
     const outra = terceira.itensDeConferencia?.[1].chave ?? '';
-    const alterada = alterarItemDeConferencia(terceira, outra, {
-      modalidadesDaConvocacao: ['A', 'A'],
-    });
+    const condicoes = [
+      [
+        {
+          codigoDoDado: 'DADO',
+          operador: OperadorDaCondicao.IGUAL,
+          valor: true,
+        },
+      ],
+    ];
+    const alterada = alterarItemDeConferencia(terceira, outra, { condicoes });
     expect(reordenarItemDeConferencia(alterada, outra, 0).itensDeConferencia).toEqual([
-      { chave: outra, texto: 'Outro', modalidadesDaConvocacao: ['A'] },
+      { chave: outra, texto: 'Outro', condicoes },
       segunda.itensDeConferencia?.[0],
     ]);
+  });
+  it('preserva os três estados das condições ao editar o texto de um item', () => {
+    const condicao = {
+      codigoDoDado: 'DADO',
+      operador: OperadorDaCondicao.IGUAL,
+      valor: true,
+    };
+    const itens = [
+      { chave: 'omitida', texto: 'Antes' },
+      { chave: 'vazia', texto: 'Antes', condicoes: [] },
+      { chave: 'preenchida', texto: 'Antes', condicoes: [[condicao]] },
+    ];
+    const banca = { ...etapa.bancas[0], itensDeConferencia: itens };
+    for (const item of itens) {
+      const resultado = alterarItemDeConferencia(banca, item.chave, { texto: 'Depois' });
+      expect(resultado.itensDeConferencia?.find((atual) => atual.chave === item.chave)).toEqual({
+        ...item,
+        texto: 'Depois',
+      });
+    }
   });
 });
