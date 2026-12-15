@@ -14,13 +14,22 @@ const regra = {
 };
 
 describe('adaptador da banca sem modo anterior', () => {
-  it('nao registra uma lista de modalidades vazia quando ela estava ausente', () => {
+  it('grava lista vazia de modalidades quando estava ausente', () => {
     const atual = { chave: 'banca-2', tipoBancaCodigo: 'TIPO' };
     const resultado = bancaParaDocumento(atual, {
       ...bancaParaModelo(atual),
       modalidadesDaConvocacao: [],
     });
-    expect(resultado).toEqual(atual);
+    expect(resultado.modalidadesDaConvocacao).toEqual([]);
+  });
+
+  it('retira a lista vazia de modalidades quando passa a estar ausente', () => {
+    const atual = { chave: 'banca-2', tipoBancaCodigo: 'TIPO', modalidadesDaConvocacao: [] };
+    const resultado = bancaParaDocumento(atual, {
+      ...bancaParaModelo(atual),
+      modalidadesDaConvocacao: undefined,
+    });
+    expect(resultado).not.toHaveProperty('modalidadesDaConvocacao');
   });
 
   it('preserva valores preenchidos ao escolher o modo com campos vazios', () => {

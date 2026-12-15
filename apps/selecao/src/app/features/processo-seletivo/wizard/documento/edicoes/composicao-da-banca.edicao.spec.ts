@@ -31,6 +31,14 @@ const banca = {
 };
 
 describe('composicao da banca', () => {
+  it('grava a lista vazia de modalidades', () => {
+    expect(definirModalidadesDaConvocacao(banca, []).modalidadesDaConvocacao).toEqual([]);
+  });
+  it('retira a declaração de modalidades', () => {
+    expect(definirModalidadesDaConvocacao(banca, undefined)).not.toHaveProperty(
+      'modalidadesDaConvocacao',
+    );
+  });
   it('preserva campos e ausencias na ida e volta', () => {
     expect(bancaParaDocumento(banca, bancaParaModelo(banca))).toEqual(banca);
     const antiga = { chave: 'antiga', tipoBancaCodigo: 'TIPO' };
