@@ -1,3 +1,4 @@
+import { FormaDeAberturaDoRecurso, RegraDeDivisaoDeVotos } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
@@ -34,12 +35,12 @@ const documento: DocumentoDaConfiguracao = {
   ],
 } as DocumentoDaConfiguracao;
 
-function montar(desabilitado = false) {
+function montar(desabilitado = false, inicial = documento) {
   TestBed.configureTestingModule({ providers: [RetificacaoEmEdicao] });
   const edicao = TestBed.inject(RetificacaoEmEdicao);
-  edicao.abrir({ id: 'processo', versao: 1, etag: 'um', documento });
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'um', documento: inicial });
   const tela = TestBed.createComponent(AutoridadeERecursoComponent);
-  tela.componentRef.setInput('fase', documento.cronograma?.fases?.[0]);
+  tela.componentRef.setInput('fase', inicial.cronograma?.fases?.[0]);
   tela.componentRef.setInput('idBase', 'teste');
   tela.componentRef.setInput('desabilitado', desabilitado);
   tela.detectChanges();
@@ -93,8 +94,13 @@ it('compara a autoridade, a abertura e a divisão de votos', () => {
         ...atual.etapas?.[0],
         chave: 'etapa',
         publicacoesPrevistas: [{ atoCodigo: 'ATO', bancasQuePublicamChaves: ['b'] }],
-        recursos: [{ regraCodigo: 'R', formaDeAberturaDoRecurso: 'RESULTADO_POR_BANCA' }],
-        regraDeDivisaoDeVotos: 'RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA',
+        recursos: [
+          {
+            regraCodigo: 'R',
+            formaDeAberturaDoRecurso: FormaDeAberturaDoRecurso.RESULTADO_PRELIMINAR_CONSOLIDADO,
+          },
+        ],
+        regraDeDivisaoDeVotos: RegraDeDivisaoDeVotos.RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA,
       },
     ],
   };
@@ -115,15 +121,74 @@ it('troca a autoridade individual por várias bancas sem apagar outros campos', 
   expect(publicacao).toEqual({ atoCodigo: 'ATO', bancasQuePublicamChaves: [] });
 });
 
-it('grava a abertura sem alterar os outros parâmetros', () => {
+it('oferece apenas a abertura aceita e a grava sem alterar os outros parâmetros', () => {
   const { tela, edicao } = montar();
   const campo = tela.nativeElement.querySelector('#teste-abertura') as HTMLSelectElement;
-  campo.value = 'RESULTADO_POR_BANCA';
+  expect(campo.querySelector('option[value="RESULTADO_POR_BANCA"]')).toBeNull();
+  expect(tela.nativeElement.textContent).not.toContain('Para resultado por banca');
+  campo.value = 'RESULTADO_PRELIMINAR_CONSOLIDADO';
   campo.dispatchEvent(new Event('change'));
   expect(edicao.documento()?.cronograma?.fases?.[0].regraRecurso).toEqual({
     regraCodigo: 'REGRA',
-    formaDeAberturaDoRecurso: 'RESULTADO_POR_BANCA',
+    formaDeAberturaDoRecurso: 'RESULTADO_PRELIMINAR_CONSOLIDADO',
   });
+});
+
+const aberturaLegada = 'RESULTADO_POR_BANCA' as FormaDeAberturaDoRecurso;
+
+function documentoComAberturaLegada() {
+  const faseOriginal = documento.cronograma?.fases?.[0];
+  if (!faseOriginal?.regraRecurso) throw new Error('Regra de recurso ausente');
+  const fase = {
+    ...faseOriginal,
+    regraRecurso: { ...faseOriginal.regraRecurso, formaDeAberturaDoRecurso: aberturaLegada },
+  };
+  const inicial: DocumentoDaConfiguracao = {
+    ...documento,
+    cronograma: { ...documento.cronograma, fases: [fase] },
+  };
+  return { inicial, fase };
+}
+
+it('exibe e preserva a abertura por banca já gravada na fase ao editar a publicação', () => {
+  const { inicial, fase } = documentoComAberturaLegada();
+  const { tela, edicao } = montar(false, inicial);
+  const campo = tela.nativeElement.querySelector('#teste-abertura') as HTMLSelectElement;
+  expect(campo.value).toBe('RESULTADO_POR_BANCA');
+  expect(campo.selectedOptions[0].textContent).toContain(
+    'Resultado por banca (ainda não pode ser gravado)',
+  );
+  expect(tela.nativeElement.textContent).toContain('Para resultado por banca');
+  const responsavel = tela.nativeElement.querySelector('#teste-responsavel-0') as HTMLSelectElement;
+  responsavel.value = 'a';
+  responsavel.dispatchEvent(new Event('change'));
+  const atual = edicao.documento()?.cronograma?.fases?.[0];
+  expect(atual?.publicacoesPrevistas?.[0].bancaResponsavelChave).toBe('a');
+  expect(atual?.regraRecurso).toEqual(fase.regraRecurso);
+  tela.componentRef.setInput('fase', atual);
+  tela.detectChanges();
+  expect(campo.value).toBe('RESULTADO_POR_BANCA');
+});
+
+it('exibe a abertura por banca apenas no recurso da etapa que já a possui', () => {
+  const { tela } = montar();
+  tela.componentRef.setInput('fase', undefined);
+  tela.componentRef.setInput('etapa', {
+    chave: 'etapa',
+    recursos: [
+      { regraCodigo: 'R1', formaDeAberturaDoRecurso: aberturaLegada },
+      { regraCodigo: 'R2' },
+    ],
+  });
+  tela.detectChanges();
+  const primeiro = tela.nativeElement.querySelector('#teste-abertura-0') as HTMLSelectElement;
+  const segundo = tela.nativeElement.querySelector('#teste-abertura-1') as HTMLSelectElement;
+  expect(primeiro.value).toBe('RESULTADO_POR_BANCA');
+  expect(primeiro.selectedOptions[0].textContent).toContain(
+    'Resultado por banca (ainda não pode ser gravado)',
+  );
+  expect(segundo.querySelector('option[value="RESULTADO_POR_BANCA"]')).toBeNull();
+  expect(tela.nativeElement.querySelectorAll('p')).toHaveLength(1);
 });
 
 it('associa as recusas ao lugar enviado e conserva a ordem das mensagens', () => {

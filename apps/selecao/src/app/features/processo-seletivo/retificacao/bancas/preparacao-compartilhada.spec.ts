@@ -15,9 +15,3 @@ it('compartilha a preparação das recusas entre os três destinos', () => {
     expect(conteudo(arquivo)).toContain('prepararRecusaDaPublicacao');
   }
 });
-
-it('mantém uma única lista de opções para a abertura do recurso', () => {
-  const modelo = conteudo('autoridade-e-recurso.component.html');
-  expect(modelo.match(/RESULTADO_PRELIMINAR_CONSOLIDADO/g)).toHaveLength(1);
-  expect(modelo.match(/RESULTADO_POR_BANCA/g)).toHaveLength(1);
-});

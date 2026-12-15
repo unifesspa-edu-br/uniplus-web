@@ -1,3 +1,4 @@
+import { RegraDeDivisaoDeVotos } from '@uniplus/shared-data/selecao';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type {
@@ -113,6 +114,9 @@ export class AutoridadeERecursoComponent {
           : documento,
     );
   }
+  protected aberturaLegada(valor: string | undefined): boolean {
+    return valor === 'RESULTADO_POR_BANCA';
+  }
   protected abertura(posicao: number, valor: string): void {
     if (this.desabilitado()) return;
     const forma = (valor || undefined) as FormaDeAberturaDoRecurso | undefined;
@@ -166,7 +170,7 @@ export class AutoridadeERecursoComponent {
       definirRegraDeDivisaoDeVotosDaEtapa(
         documento,
         etapa.chave,
-        valor ? 'RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA' : undefined,
+        valor ? RegraDeDivisaoDeVotos.RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA : undefined,
       ),
     );
   }
