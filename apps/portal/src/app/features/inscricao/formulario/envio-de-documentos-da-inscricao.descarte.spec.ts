@@ -74,6 +74,38 @@ describe('descarte de alterações de arquivos', () => {
     expect(upload.enviar).toHaveBeenCalledTimes(2);
   });
 
+  it('remover de novo depois do descarte manda chave nova', async () => {
+    api.removerArquivoDeDocumento.mockReturnValue(of(falhaDaApi(0)));
+    const documentos = envio();
+    await documentos.remover('arquivo-1');
+    expect(await documentos.descartarAlteracoes()).toEqual({ ok: true });
+    await documentos.remover('arquivo-1');
+    const [primeira, segunda] = chavesEnviadas(api.removerArquivoDeDocumento, 2);
+    expect(segunda).not.toBe(primeira);
+  });
+
+  it('o 404 de correção pendente não encontrada também esquece a chave de remoção', async () => {
+    api.removerArquivoDeDocumento.mockReturnValue(of(falhaDaApi(0)));
+    api.descartarAlteracoesDeArquivos.mockReturnValue(of(falhaDaApi(404, CODIGO_AUSENTE)));
+    const documentos = envio();
+    await documentos.remover('arquivo-1');
+    expect(await documentos.descartarAlteracoes()).toEqual({ ok: true });
+    await documentos.remover('arquivo-1');
+    const [primeira, segunda] = chavesEnviadas(api.removerArquivoDeDocumento, 2);
+    expect(segunda).not.toBe(primeira);
+  });
+
+  it.each([409, 0])('o descarte com resposta %i mantém a chave de remoção', async (status) => {
+    api.removerArquivoDeDocumento.mockReturnValue(of(falhaDaApi(0)));
+    api.descartarAlteracoesDeArquivos.mockReturnValue(of(falhaDaApi(status)));
+    const documentos = envio();
+    await documentos.remover('arquivo-1');
+    expect(await documentos.descartarAlteracoes()).toMatchObject({ ok: false });
+    await documentos.remover('arquivo-1');
+    const [primeira, segunda] = chavesEnviadas(api.removerArquivoDeDocumento, 2);
+    expect(segunda).toBe(primeira);
+  });
+
   it('a recusa 409 mantém a tentativa e a confirmação segue com o identificador antigo', async () => {
     const documentos = envio();
     const arquivo = new File(['arquivo'], 'arquivo.pdf');

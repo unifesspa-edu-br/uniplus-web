@@ -67,6 +67,10 @@ export class ComandosDoEnvio {
     );
   }
 
+  esquecerRemocoesInconclusivas(): void {
+    this.chavesDaRemocao.clear();
+  }
+
   private naFila<T>(chamada: () => Promise<T>): Promise<T> {
     const vez = this.fila.then(chamada, chamada);
     this.fila = vez.catch(() => undefined);
