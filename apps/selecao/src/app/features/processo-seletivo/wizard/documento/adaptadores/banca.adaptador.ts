@@ -251,9 +251,9 @@ export function bancaParaDocumento(atual: Banca, valor: BancaDeclarada): Banca {
 }
 
 function comCamposNovos(banca: Banca, valor: BancaDeclarada): Banca {
-  let resultado = banca;
+  // Lista vazia significa nenhuma modalidade; ausência significa todas.
+  let resultado = comCampo(banca, 'modalidadesDaConvocacao', valor.modalidadesDaConvocacao);
   for (const campo of [
-    'modalidadesDaConvocacao',
     'limiteDeCadastrosPorAvaliador',
     'formaDeAtribuicaoAosAvaliadores',
     'formaDaSessao',
