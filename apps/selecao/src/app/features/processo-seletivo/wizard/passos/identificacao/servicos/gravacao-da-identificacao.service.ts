@@ -53,16 +53,15 @@ export class GravacaoDaIdentificacao {
   }
 
   constructor() {
-    inject(GravacaoDoProcesso, { optional: true })
-      ?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
-      .subscribe((aviso) => {
-        if (aviso.recurso === 'identificadorLegivel') {
-          this.concluirIdentificador(this.identificadorGravado());
-        }
-        if (aviso.recurso === 'localidade') this.limparRecusas();
-      });
+    this.gravacao?.gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed()).subscribe((aviso) => {
+      if (aviso.recurso === 'identificadorLegivel') {
+        this.concluirIdentificador(this.identificadorGravado());
+      }
+      if (aviso.recurso === 'localidade') this.retirarRecusa('localidade');
+    });
   }
 
+  private readonly gravacao = inject(GravacaoDoProcesso, { optional: true });
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cadastro = inject(CadastroInicial);
   private readonly municipio = inject(GravacaoDoMunicipio);
@@ -285,15 +284,23 @@ export class GravacaoDaIdentificacao {
     return gravarNoPasso(this.store, () => this.gravarEmOrdem(processoId));
   }
 
-  /** O que ficou recusado interrompe a ordem: o município só vai depois do identificador aceito. */
+  /** Grava os campos independentes, interrompendo apenas quando há resposta pendente. */
   private async gravarEmOrdem(processoId: string): Promise<ValidacaoDoPasso> {
     const identificador = this.identificadorAGravar();
     const localidade = this.municipio.aGravar();
-    if (identificador !== null) {
-      const resultado = await this.declararIdentificador(processoId, identificador);
-      if (!resultado.valid) return resultado;
-    }
-    return localidade === null ? { valid: true } : this.declararMunicipio(processoId, localidade);
+    const resultado =
+      identificador === null
+        ? { valid: true }
+        : await this.declararIdentificador(processoId, identificador);
+    if (respostaFoiDescartada(resultado) || this.gravacao?.gravacaoSemResposta()) return resultado;
+    if (localidade === null) return resultado;
+    const municipio = await this.declararMunicipio(processoId, localidade);
+    if (respostaFoiDescartada(municipio) || resultado.valid) return municipio;
+    if (municipio.valid) return resultado;
+    return {
+      ...resultado,
+      messages: [...(resultado.messages ?? []), ...(municipio.messages ?? [])],
+    };
   }
 
   private async declararMunicipio(
@@ -304,7 +311,7 @@ export class GravacaoDaIdentificacao {
     const resultado = await this.municipio.gravar(processoId, localidade);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusaDaTrocaDeMunicipio(resultado.problem);
-    this.limparRecusas();
+    this.retirarRecusa('localidade');
     return { valid: true };
   }
 
@@ -325,7 +332,7 @@ export class GravacaoDaIdentificacao {
   }
 
   private concluirIdentificador(identificador: string | null | undefined): void {
-    this.limparRecusas();
+    this.retirarRecusa('identificadorLegivel');
     this.identificadorGravado.set(identificador);
   }
 
@@ -346,8 +353,8 @@ export class GravacaoDaIdentificacao {
   }
 
   private apontar(erros: ReadonlyMap<CampoDaIdentificacao, readonly RecusaDoCampo[]>): void {
-    this.recusasDoServidor.set(erros);
-    const primeiro = CAMPOS_NA_ORDEM_DA_TELA.find((campo) => erros.has(campo));
+    this.recusasDoServidor.update((atuais) => new Map([...atuais, ...erros]));
+    const primeiro = CAMPOS_NA_ORDEM_DA_TELA.find((campo) => this.recusasDoServidor().has(campo));
     if (primeiro !== undefined) focarAposRenderizar(this.injector, ID_DO_CAMPO[primeiro]);
   }
 }
