@@ -163,6 +163,34 @@ describe('Correção do município de um processo em rascunho', () => {
     expect(store.localidadeGravada()).toEqual(BELEM);
   });
 
+  it('retira a recusa do município quando uma nova gravação aceita os dois campos', async () => {
+    alterarOsDoisCampos();
+    const primeira = componente.persistir();
+    recusarIdentificador();
+    await tick();
+    const recusa = problema(422, 'uniplus.teste.recusa', 'Recusado');
+    const errors = [{ field: 'nome', code: 'uniplus.teste.nome', message: 'Cidade recusada.' }];
+    http.expectOne(rota).flush({ ...recusa.body, errors }, recusa.opts);
+    expect((await primeira).valid).toBe(false);
+    detectar();
+    expect(host.querySelector('#f-localidade-erro')?.textContent).toContain('Cidade recusada.');
+    expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBe('true');
+    expect(host.querySelector('#f-localidade')?.getAttribute('aria-describedby')).toContain(
+      'f-localidade-erro',
+    );
+
+    const segunda = componente.persistir();
+    http.expectOne(rotaIdentificador).flush(null, { status: 204, statusText: 'No Content' });
+    await tick();
+    http.expectOne(rota).flush(null, { status: 204, statusText: 'No Content' });
+    expect(await segunda).toEqual({ valid: true });
+    detectar();
+    expect(host.querySelector('#f-localidade-erro')?.textContent?.trim()).toBe('');
+    const campo = host.querySelector('#f-localidade');
+    expect(campo?.getAttribute('aria-invalid')).toBeNull();
+    expect(campo?.getAttribute('aria-describedby')).not.toContain('f-localidade-erro');
+  });
+
   it('não envia o município quando o identificador fica sem resposta conclusiva', async () => {
     alterarOsDoisCampos();
     const gravacao = componente.persistir();
