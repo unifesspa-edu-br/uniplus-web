@@ -70,3 +70,10 @@ export class ConferenciaDaGravacao {
     };
   }
 }
+
+export function correcaoPendenteEncerrou(
+  anterior: InscricaoDto | null,
+  relida: InscricaoDto,
+): boolean {
+  return anterior?.alteracaoNaoEnviada != null && relida.alteracaoNaoEnviada == null;
+}
