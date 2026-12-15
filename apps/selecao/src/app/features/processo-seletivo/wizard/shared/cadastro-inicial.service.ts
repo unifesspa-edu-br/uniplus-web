@@ -267,7 +267,10 @@ export class CadastroInicial extends CadastroDeFormularios {
     );
   }
 
-  /** Município cujo calendário rege os prazos. Na recusa inconclusiva, vale o do identificador. */
+  /**
+   * Município cujo calendário rege os prazos. Depois de uma gravação sem resposta conclusiva,
+   * não se sabe qual município o servidor tem.
+   */
   definirLocalidade(
     processoSeletivoId: string,
     request: DefinirLocalidadeRequest,

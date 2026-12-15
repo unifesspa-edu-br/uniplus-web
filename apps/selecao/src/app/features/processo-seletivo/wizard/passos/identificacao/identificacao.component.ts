@@ -162,9 +162,9 @@ export class IdentificacaoPassoComponent {
 
   /**
    * Resumo do que a criação vai gravar, para conferência antes de qualquer
-   * requisição. Só o município é alterável depois — o contrato não expõe
-   * atualização dos demais — e o aviso que hoje só aparece com o cadastro já
-   * criado chega aqui a tempo de o operador desistir.
+   * requisição. O município e o identificador podem ser alterados depois da criação,
+   * enquanto o processo estiver em rascunho. O aviso chega aqui a tempo de o
+   * operador desistir.
    *
    * Devolve `null` com o processo já criado: não há o que gravar, e o passo
    * volta a ser navegação como os outros.

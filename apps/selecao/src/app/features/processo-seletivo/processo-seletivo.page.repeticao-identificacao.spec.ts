@@ -160,4 +160,57 @@ describe('Repetição da identificação pelo rodapé', () => {
     expect(esperado).toEqual({ gravado: IDENTIFICADOR, recusas: [], invalidos: [] });
     repetida.http.verify();
   });
+
+  const ROTA_LOCALIDADE = `${DETALHE}/localidade`;
+  const BELEM = { codigoIbge: '1501402', nome: 'Belém', uf: 'PA' };
+
+  async function iniciarMunicipioSemResposta(m: ReturnType<typeof montar>) {
+    m.store.patchObjectSection('identificacao', { localidade: BELEM });
+    const avancar = vi.spyOn(m.fixture.componentInstance, 'nextOrPublish');
+    botao(m).click();
+    await requisicoes.aguardar(ROTA);
+    m.http.expectOne(ROTA).flush(null, { status: 204, statusText: 'No Content' });
+    await requisicoes.aguardar(ROTA_LOCALIDADE);
+    const original = m.http.expectOne(ROTA_LOCALIDADE);
+    expect(original.request.body).toEqual(BELEM);
+    original.flush(FALHA.body, FALHA.opts);
+    await avancar.mock.results[0].value;
+    m.fixture.detectChanges();
+    return original;
+  }
+
+  async function repetirMunicipio(
+    m: ReturnType<typeof montar>,
+    original: import('@angular/common/http/testing').TestRequest,
+  ): Promise<void> {
+    const pagina = m.fixture.componentInstance as unknown as {
+      repetirGravacao: () => Promise<void>;
+    };
+    const repeticao = vi.spyOn(pagina, 'repetirGravacao');
+    botao(m).click();
+    const pedido = m.http.expectOne(ROTA_LOCALIDADE);
+    conferirPedido(m, original, pedido);
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await requisicoes.aguardar(DETALHE);
+    m.http
+      .expectOne(DETALHE)
+      .flush(dtoComCronograma({ identificadorLegivel: IDENTIFICADOR, localidade: BELEM }));
+    await repeticao.mock.results[0].value;
+  }
+
+  it('repete o município sem resposta pelo rodapé com a mesma chave e atualiza o estado', async () => {
+    const m = montar();
+    const original = await iniciarMunicipioSemResposta(m);
+    expect(m.store.identificadorGravado()).toBe(IDENTIFICADOR);
+    expect(m.store.localidadeGravada()).toBeUndefined();
+    expect(botao(m).textContent).toContain('Repetir a gravação');
+    await repetirMunicipio(m, original);
+    m.fixture.detectChanges();
+    expect(m.store.localidadeGravada()).toEqual(BELEM);
+    expect(m.store.identificadorGravado()).toBe(IDENTIFICADOR);
+    expect(estado(m).recusas).toEqual([]);
+    expect(estado(m).invalidos).toEqual([]);
+    expect(botao(m).textContent).not.toContain('Repetir a gravação');
+    m.http.verify();
+  });
 });

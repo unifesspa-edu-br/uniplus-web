@@ -181,6 +181,20 @@ describe('ProcessosSeletivosApi', () => {
 
     expect(isApiOk(await promise)).toBe(true);
   });
+  it('definirLocalidade() envia o município pelo PUT do campo', async () => {
+    const localidade = { codigoIbge: '1501402', nome: 'Belém', uf: 'PA' };
+    const chave = 'chave-localidade';
+    const promise = firstValueFrom(
+      api.definirLocalidade(ID, localidade, withIdempotencyKey(chave)),
+    );
+    const req = controller.expectOne(`${BASE}/api/selecao/processos-seletivos/${ID}/localidade`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(localidade);
+    expect(req.request.headers.get('Accept')).toBe('application/json');
+    expect(req.request.headers.get('Idempotency-Key')).toBe(chave);
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    expect(isApiOk(await promise)).toBe(true);
+  });
   it('definirProvaPresencial() envia a declaração completa e preserva a Idempotency-Key', async () => {
     const chave = 'chave-prova';
     const promise = firstValueFrom(
