@@ -138,10 +138,8 @@ export class ComposicaoDaBancaComponent {
     this.editar((banca) => definirFormaDeAtribuicaoAosAvaliadores(banca, forma || undefined));
   }
 
-  protected modalidadesAlteradas(valores: readonly string[]): void {
-    this.editar((banca) =>
-      definirModalidadesDaConvocacao(banca, valores.length ? valores : undefined),
-    );
+  protected modalidadesAlteradas(valores: readonly string[] | undefined): void {
+    this.editar((banca) => definirModalidadesDaConvocacao(banca, valores));
   }
 
   protected recusasDoCampo(

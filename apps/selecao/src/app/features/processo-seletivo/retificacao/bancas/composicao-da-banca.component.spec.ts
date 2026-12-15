@@ -63,6 +63,17 @@ function mudar(
   tela.detectChanges();
 }
 
+function clicar(tela: ReturnType<typeof montar>['tela'], seletor: string) {
+  const controle = (tela.nativeElement as HTMLElement).querySelector<HTMLInputElement>(seletor);
+  if (!controle) throw new Error(`Controle ausente: ${seletor}`);
+  controle.click();
+  tela.detectChanges();
+}
+
+function controle(tela: ReturnType<typeof montar>['tela'], seletor: string) {
+  return (tela.nativeElement as HTMLElement).querySelector<HTMLInputElement>(seletor);
+}
+
 describe('composição da banca', () => {
   it.each(['minimo', 'maximo'])('limpa %s quando recebe número exato externamente', (campo) => {
     const { tela, atual, entradas } = montar();
@@ -151,9 +162,10 @@ describe('composição da banca', () => {
         ?.disabled,
     ).toBe(true);
   });
-  it('mantém a ordem das modalidades escolhidas e retira o campo quando vazio', () => {
+  it('mantém a ordem das modalidades escolhidas e declara lista vazia', () => {
     const { tela, atual } = montar();
     const elemento = tela.nativeElement as HTMLElement;
+    clicar(tela, '#banca-atendimento-algumas');
     elemento.querySelector<HTMLInputElement>('#banca-modalidade-B')?.click();
     tela.detectChanges();
     elemento.querySelector<HTMLInputElement>('#banca-modalidade-A')?.click();
@@ -163,7 +175,85 @@ describe('composição da banca', () => {
     tela.detectChanges();
     elemento.querySelector<HTMLInputElement>('#banca-modalidade-escolhida-A')?.click();
     tela.detectChanges();
-    expect(atual().modalidadesDaConvocacao).toBeUndefined();
+    expect(atual().modalidadesDaConvocacao).toEqual([]);
+  });
+  it.each([
+    [undefined, 'todas'],
+    [[], 'nenhuma'],
+    [['A'], 'algumas'],
+  ] as const)('mostra a situação correspondente a %s', (modalidades, atendimento) => {
+    const { tela, atual } = montar();
+    tela.componentRef.setInput('banca', { ...atual(), modalidadesDaConvocacao: modalidades });
+    tela.detectChanges();
+    expect(controle(tela, `#banca-atendimento-${atendimento}`)?.checked).toBe(true);
+    expect(!!controle(tela, '#banca-modalidade-B')).toBe(atendimento === 'algumas');
+  });
+  it('grava nenhuma e retira a declaração ao escolher todas', () => {
+    const { tela, atual } = montar();
+    clicar(tela, '#banca-atendimento-nenhuma');
+    expect(atual().modalidadesDaConvocacao).toEqual([]);
+    clicar(tela, '#banca-atendimento-todas');
+    expect(atual()).not.toHaveProperty('modalidadesDaConvocacao');
+  });
+  it('exige escolha explícita ao desmarcar a última modalidade', () => {
+    const { tela, atual, entradas } = montar();
+    clicar(tela, '#banca-atendimento-algumas');
+    clicar(tela, '#banca-modalidade-A');
+    clicar(tela, '#banca-modalidade-escolhida-A');
+    expect(atual().modalidadesDaConvocacao).toEqual([]);
+    expect(controle(tela, '#banca-atendimento-todas')?.checked).toBe(false);
+    expect(controle(tela, '#banca-atendimento-nenhuma')?.checked).toBe(false);
+    expect(entradas.primeira()).toEqual({
+      id: 'banca-atendimento-algumas',
+      mensagem:
+        'Marque ao menos uma modalidade ou escolha “Atende todas as modalidades” ou “Não atende nenhuma modalidade”.',
+    });
+    clicar(tela, '#banca-atendimento-todas');
+    expect(entradas.temAlguma()).toBe(false);
+  });
+  it('mantém o documento até marcar uma modalidade e limpa a pendência', () => {
+    const { tela, atual, entradas } = montar();
+    const anterior = atual();
+    clicar(tela, '#banca-atendimento-algumas');
+    expect(atual()).toEqual(anterior);
+    expect(entradas.primeira()?.id).toBe('banca-atendimento-algumas');
+    clicar(tela, '#banca-modalidade-A');
+    expect(atual().modalidadesDaConvocacao).toEqual(['A']);
+    expect(entradas.temAlguma()).toBe(false);
+  });
+  it('associa a pendência ao rádio somente enquanto existe', () => {
+    const { tela } = montar();
+    const radio = controle(tela, '#banca-atendimento-algumas');
+    expect(radio?.getAttribute('aria-describedby')).toBeNull();
+    expect(radio?.getAttribute('aria-invalid')).toBeNull();
+    clicar(tela, '#banca-atendimento-algumas');
+    expect(radio?.getAttribute('aria-describedby')).toContain('banca-erro-modalidades');
+    expect(radio?.getAttribute('aria-invalid')).toBe('true');
+    clicar(tela, '#banca-atendimento-todas');
+    expect(radio?.getAttribute('aria-describedby')).toBeNull();
+    expect(radio?.getAttribute('aria-invalid')).toBeNull();
+  });
+  it('leva o foco ao rádio ao desmarcar modalidade ausente do catálogo', () => {
+    const { tela, atual } = montar();
+    tela.componentRef.setInput('banca', { ...atual(), modalidadesDaConvocacao: ['C'] });
+    tela.detectChanges();
+    document.body.append(tela.nativeElement);
+    clicar(tela, '#banca-modalidade-escolhida-C');
+    expect(document.activeElement).toBe(controle(tela, '#banca-atendimento-algumas'));
+    tela.nativeElement.remove();
+  });
+  it('desabilita as escolhas de atendimento em consulta', () => {
+    const { tela, atual } = montar();
+    const anterior = atual();
+    tela.componentRef.setInput('desabilitada', true);
+    tela.detectChanges();
+    for (const opcao of ['todas', 'algumas', 'nenhuma']) {
+      const radio = controle(tela, `#banca-atendimento-${opcao}`);
+      expect(radio?.matches(':disabled')).toBe(true);
+      radio?.dispatchEvent(new Event('change'));
+    }
+    tela.detectChanges();
+    expect(atual()).toBe(anterior);
   });
   it('exibe recusas da API ao lado dos campos na ordem recebida', () => {
     const { tela } = montar();

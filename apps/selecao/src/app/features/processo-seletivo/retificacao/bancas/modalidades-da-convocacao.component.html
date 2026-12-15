@@ -2,34 +2,63 @@
   [disabled]="desabilitada()"
   [attr.aria-describedby]="idBase() + '-ajuda-modalidades ' + descricaoDasRecusas()"
 >
-  <legend class="label">Modalidades da convocação</legend>
+  <legend class="label">Modalidades da convocação que a banca atende</legend>
   <p [id]="idBase() + '-ajuda-modalidades'">
-    Nenhuma modalidade escolhida significa todas as modalidades. A ordem de escolha será mantida.
+    Escolha uma das três situações. Sem declarar modalidades, a banca atende todas; “nenhuma”
+    declara que ela não atende modalidade alguma. A ordem das modalidades marcadas será mantida.
   </p>
-  <ui-falha-de-leitura-do-campo [leitura]="leitura" />
-  @for (codigo of valor(); track codigo) {
+  @for (opcao of opcoesDeAtendimento; track opcao.valor) {
     <div>
       <input
-        #escolhida
-        type="checkbox"
-        [id]="idBase() + '-modalidade-escolhida-' + codigo"
-        checked
-        (change)="modalidade(codigo, escolhida.checked)"
-      /><label [for]="idBase() + '-modalidade-escolhida-' + codigo">{{
-        nomeDoCatalogo(nomes(), codigo)
-      }}</label>
+        type="radio"
+        [id]="idBase() + '-atendimento-' + opcao.valor"
+        [name]="idBase() + '-atendimento'"
+        [checked]="atendimento() === opcao.valor"
+        [attr.aria-describedby]="
+          opcao.valor === 'algumas' && marcando() ? idBase() + '-erro-modalidades' : null
+        "
+        [attr.aria-invalid]="opcao.valor === 'algumas' && marcando() ? 'true' : null"
+        (change)="escolher(opcao.valor)"
+      />
+      <label [for]="idBase() + '-atendimento-' + opcao.valor">{{ opcao.rotulo }}</label>
     </div>
   }
-  @for (opcao of modalidades(); track opcao.codigo) {
-    @if (!valor().includes(opcao.codigo)) {
-      <div>
-        <input
-          #opcaoMarcada
-          type="checkbox"
-          [id]="idBase() + '-modalidade-' + opcao.codigo"
-          (change)="modalidade(opcao.codigo, opcaoMarcada.checked)"
-        /><label [for]="idBase() + '-modalidade-' + opcao.codigo">{{ opcao.nome }}</label>
-      </div>
-    }
+  <p class="field__erro" [id]="idBase() + '-erro-modalidades'" aria-live="polite">
+    {{ erroModalidades() }}
+  </p>
+  @if (atendimento() === 'algumas') {
+    <fieldset
+      [attr.aria-describedby]="
+        idBase() + '-ajuda-modalidades ' + idBase() + '-erro-modalidades ' + descricaoDasRecusas()
+      "
+    >
+      <legend class="label">Modalidades marcadas</legend>
+      <ui-falha-de-leitura-do-campo [leitura]="leitura" />
+      @for (codigo of valor() ?? []; track codigo) {
+        <div>
+          <input
+            #escolhida
+            type="checkbox"
+            [id]="idBase() + '-modalidade-escolhida-' + codigo"
+            checked
+            (change)="modalidade(codigo, escolhida.checked)"
+          /><label [for]="idBase() + '-modalidade-escolhida-' + codigo">{{
+            nomeDoCatalogo(nomes(), codigo)
+          }}</label>
+        </div>
+      }
+      @for (opcao of modalidades(); track opcao.codigo) {
+        @if (!(valor() ?? []).includes(opcao.codigo)) {
+          <div>
+            <input
+              #opcaoMarcada
+              type="checkbox"
+              [id]="idBase() + '-modalidade-' + opcao.codigo"
+              (change)="modalidade(opcao.codigo, opcaoMarcada.checked)"
+            /><label [for]="idBase() + '-modalidade-' + opcao.codigo">{{ opcao.nome }}</label>
+          </div>
+        }
+      }
+    </fieldset>
   }
 </fieldset>
