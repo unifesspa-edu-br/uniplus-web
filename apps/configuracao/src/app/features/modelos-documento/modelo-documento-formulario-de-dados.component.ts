@@ -45,6 +45,7 @@ import { ORIENTACAO_TIPO_BLOQUEADO } from './regras-do-modelo-de-documento';
         <textarea
           class="textarea"
           id="descricao-modelo"
+          rows="8"
           formControlName="descricao"
           [attr.maxlength]="limiteDescricao"
           aria-describedby="ajuda-descricao erro-descricao"
