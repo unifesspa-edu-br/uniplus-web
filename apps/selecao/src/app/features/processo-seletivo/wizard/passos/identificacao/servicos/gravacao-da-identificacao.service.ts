@@ -112,10 +112,7 @@ export class GravacaoDaIdentificacao {
 
   readonly identificadorDeclaravel = this.store.declaracaoDaIdentificacaoPermitida;
 
-  /** O controle aceita digitação — além de declarável, nenhuma gravação em curso. */
-  readonly identificadorEditavel = computed(
-    () => this.identificadorDeclaravel() && this.store.aceitaEdicao(),
-  );
+  readonly identificadorEditavel = this.store.identificacaoEditavel;
 
   erroDoCampo(campo: CampoDaIdentificacao): ErroDoCampo | null {
     return this.errosDosCampos().get(campo) ?? null;
