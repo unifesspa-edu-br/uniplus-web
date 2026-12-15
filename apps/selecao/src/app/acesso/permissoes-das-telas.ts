@@ -43,3 +43,8 @@ export type CaminhoDeTela = keyof typeof PERMISSOES_DAS_TELAS;
 export const PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO = [
   selecao.processosConfigurar,
 ] as const satisfies readonly CodigoDePermissao[];
+
+/** Permissão para importar notas do ENEM e consultar as inscrições ainda sem linha. */
+export const PERMISSOES_DAS_NOTAS_DO_ENEM_DO_PROCESSO = [
+  selecao.notasEnemImportar,
+] as const satisfies readonly CodigoDePermissao[];

@@ -1,0 +1,111 @@
+<section aria-labelledby="inscricoes-sem-linha-titulo">
+  <h3 id="inscricoes-sem-linha-titulo" tabindex="-1">
+    Inscrições que ainda não aparecem em nenhum arquivo do INEP
+  </h3>
+  @if (acesso() === 'verificando') {
+    <p role="status"><ui-spinner spinnerSize="sm" [decorativo]="true" /> Verificando o acesso</p>
+  } @else if (acesso() === 'negado') {
+    <ui-empty-state
+      [level]="3"
+      variant="error"
+      heading="Acesso negado"
+      description="Você não tem permissão para consultar estas inscrições."
+    />
+  } @else {
+    @let situacao = lista.situacao();
+    @if (lista.recomecou()) {
+      <ui-alert variant="info" heading="A lista voltou à primeira página"
+        >A página que você abriu não existe mais, porque a lista mudou.</ui-alert
+      >
+    }
+    <ui-falha-de-leitura titulo="Não foi possível carregar as inscrições" [leitura]="leitura" />
+    @if (lista.carregando()) {
+      <span [uiIndicadorDaLeitura]="leitura"
+        ><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando</span
+      >
+    }
+    <div [attr.aria-busy]="lista.carregando() ? 'true' : null">
+      @if (lista.total() !== null) {
+        <p>Total de inscrições: {{ lista.total() }}</p>
+      }
+      @let col = colunas();
+      @if (linhas().length > 0 && (col.numero || col.nome || col.cpf || col.ofertas)) {
+        <div
+          class="table-responsive"
+          role="region"
+          tabindex="0"
+          aria-label="Inscrições que ainda não aparecem em nenhum arquivo do INEP"
+        >
+          <table>
+            <caption class="sr-only">
+              Inscrições que ainda não aparecem em nenhum arquivo do INEP
+            </caption>
+            <thead>
+              <tr>
+                @if (col.numero) {
+                  <th scope="col">Inscrição</th>
+                }
+                @if (col.nome) {
+                  <th scope="col">Nome</th>
+                }
+                @if (col.cpf) {
+                  <th scope="col">CPF</th>
+                }
+                @if (col.ofertas) {
+                  <th scope="col">Cursos</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of linhas(); track linha.id) {
+                <tr>
+                  @if (col.numero) {
+                    <td [attr.data-label]="linha.numero !== null ? 'Inscrição' : null">
+                      {{ linha.numero }}
+                    </td>
+                  }
+                  @if (col.nome) {
+                    <td [attr.data-label]="linha.nome !== null ? 'Nome' : null">
+                      {{ linha.nome }}
+                    </td>
+                  }
+                  @if (col.cpf) {
+                    <td [attr.data-label]="linha.cpf !== null ? 'CPF' : null">
+                      <span class="insc-page__cpf">{{ linha.cpf }}</span>
+                    </td>
+                  }
+                  @if (col.ofertas) {
+                    <td [attr.data-label]="linha.ofertas !== null ? 'Cursos' : null">
+                      @if (linha.ofertas; as ofertas) {
+                        <sel-ofertas-escolhidas [ofertas]="ofertas" />
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (linhas().length === 0 && situacao.estado === 'lido') {
+        <ui-empty-state
+          heading="Nenhuma inscrição sem linha nesta edição"
+          description="Todas as inscrições desta edição aparecem em algum arquivo do INEP importado."
+          [level]="3"
+        />
+      }
+    </div>
+    @if (col.numero || col.nome || col.cpf || col.ofertas || situacao.estado === 'falha') {
+      <ui-list-footer
+        navigationLabel="Paginação das inscrições ainda sem linha"
+        [pageSizeOptions]="opcoesLimite"
+        [pageSize]="lista.limite()"
+        (pageSizeChange)="aoTrocarLimite($event)"
+        [hasRows]="linhas().length > 0 || situacao.estado === 'falha'"
+        [hasPrevious]="lista.cursores().anterior !== null"
+        [hasNext]="lista.cursores().proximo !== null"
+        (previous)="lista.paginaAnterior()"
+        (next)="lista.proximaPagina()"
+      />
+    }
+  }
+</section>
