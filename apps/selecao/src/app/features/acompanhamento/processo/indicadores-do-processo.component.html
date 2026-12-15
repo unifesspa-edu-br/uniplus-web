@@ -1,44 +1,49 @@
 <ui-falha-de-leitura titulo="Falha ao conferir permissões" [leitura]="leituraDasPermissoes" />
-@if (estado() === 'sem-acesso') {
-  <ui-empty-state
-    heading="Acesso negado"
-    variant="error"
-    description="Você não tem acesso aos indicadores deste processo seletivo."
-  />
-} @else if (estado() !== 'permissoes-indisponiveis') {
-  <div class="cabecalho">
-    <div aria-live="polite" role="status" style="flex: 1">
-      @if (estado() === 'aguardando' || estado() === 'carregando') {
-        Carregando indicadores…
-      } @else if (estado() === 'recusado') {
-        <ui-alert variant="danger">{{ erro() }}</ui-alert>
-      } @else if (estado() === 'falha') {
-        <ui-alert variant="danger">
-          {{ erro() }}
-        </ui-alert>
-      }
-      @if (consultadoEm(); as data) {
-        Consultado em {{ data }}
-      }
+@if (situacao(); as atual) {
+  @if (atual.estado === 'sem-acesso') {
+    <ui-empty-state
+      heading="Acesso negado"
+      variant="error"
+      description="Você não tem acesso aos indicadores deste processo seletivo."
+    />
+  } @else if (atual.estado !== 'permissoes-indisponiveis') {
+    <div class="cabecalho">
+      <div class="cabecalho__estado" aria-live="polite" role="status">
+        @if (atual.estado === 'aguardando' || atual.estado === 'lendo') {
+          Carregando indicadores…
+        } @else if (atual.estado === 'recusado') {
+          <ui-alert variant="danger"
+            >Você não tem acesso aos indicadores deste processo seletivo.</ui-alert
+          >
+        } @else if (atual.estado === 'nao-encontrado') {
+          <ui-alert variant="danger">Este processo não foi encontrado.</ui-alert>
+        }
+        @if (atual.estado === 'lido') {
+          Consultado em {{ atual.consultadoEm }}
+        } @else if (atual.estado === 'falha' && atual.anterior; as anterior) {
+          Consultado em {{ anterior.consultadoEm }}
+        }
+      </div>
+      <button
+        class="btn btn--secondary"
+        type="button"
+        [disabled]="atual.estado === 'lendo' || atual.estado === 'aguardando'"
+        (click)="consulta.atualizar()"
+      >
+        Atualizar
+      </button>
     </div>
-    <button
-      class="btn btn--secondary"
-      type="button"
-      [disabled]="estado() === 'carregando' || estado() === 'aguardando'"
-      (click)="atualizar()"
-    >
-      Atualizar
-    </button>
-  </div>
-  @if (estado() === 'sucesso' || (estado() === 'falha' && dados())) {
-    <section class="indicadores" aria-label="Indicadores do processo seletivo">
-      @for (indicador of dados()?.indicadores ?? []; track $index) {
-        <article class="indicador">
-          <h2 class="indicador__rotulo">{{ indicador.rotulo }}</h2>
-          <p class="indicador__valor">{{ indicador.valor }}</p>
-          <p class="indicador__descricao">{{ indicador.descricao }}</p>
-        </article>
-      }
-    </section>
+    <ui-falha-de-leitura titulo="Não foi possível carregar os indicadores." [leitura]="leitura" />
+    @if (atual.estado === 'lido' || (atual.estado === 'falha' && atual.anterior)) {
+      <section class="indicadores" aria-label="Indicadores do processo seletivo">
+        @for (indicador of dados()?.indicadores ?? []; track indicador.codigo) {
+          <article class="indicador">
+            <h2 class="indicador__rotulo">{{ indicador.rotulo }}</h2>
+            <p class="indicador__valor">{{ indicador.valor }}</p>
+            <p class="indicador__descricao">{{ indicador.descricao }}</p>
+          </article>
+        }
+      </section>
+    }
   }
 }

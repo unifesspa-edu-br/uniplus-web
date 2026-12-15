@@ -391,3 +391,5 @@ export type {
 } from './retificacao-do-processo.api';
 
 export type ProblemDetails = components['schemas']['ProblemDetails'];
+
+export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request';

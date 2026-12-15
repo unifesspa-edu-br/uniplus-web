@@ -104,7 +104,9 @@ export class AcompanhamentoDoProcessoPage {
 
   protected readonly processoDosIndicadores = computed(() => {
     const situacao = this.consulta.situacao();
-    return situacao.estado === 'lido' ? situacao.processo : null;
+    return situacao.estado === 'lido'
+      ? { id: situacao.processo.id, situacao: situacao.processo.situacao }
+      : null;
   });
 
   protected readonly atalhos = computed(() => {
