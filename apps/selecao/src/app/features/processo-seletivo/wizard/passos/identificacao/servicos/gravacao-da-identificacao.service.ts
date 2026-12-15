@@ -286,15 +286,32 @@ export class GravacaoDaIdentificacao {
 
   /** Grava os campos independentes, interrompendo apenas quando há resposta pendente. */
   private async gravarEmOrdem(processoId: string): Promise<ValidacaoDoPasso> {
+    const recusas = new Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>();
+    const resultado = await this.gravarCampos(processoId, recusas);
+    if (!respostaFoiDescartada(resultado)) this.apontar(recusas);
+    return resultado;
+  }
+
+  private async gravarCampos(
+    processoId: string,
+    recusas: Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
+  ): Promise<ValidacaoDoPasso> {
     const identificador = this.identificadorAGravar();
     const localidade = this.municipio.aGravar();
     const resultado =
       identificador === null
         ? { valid: true }
-        : await this.declararIdentificador(processoId, identificador);
+        : await this.declararIdentificador(processoId, identificador, recusas);
     if (respostaFoiDescartada(resultado) || this.gravacao?.gravacaoSemResposta()) return resultado;
     if (localidade === null) return resultado;
-    const municipio = await this.declararMunicipio(processoId, localidade);
+    const municipio = await this.declararMunicipio(processoId, localidade, recusas);
+    return this.reunirResultados(resultado, municipio);
+  }
+
+  private reunirResultados(
+    resultado: ValidacaoDoPasso,
+    municipio: ValidacaoDoPasso,
+  ): ValidacaoDoPasso {
     if (respostaFoiDescartada(municipio) || resultado.valid) return municipio;
     if (municipio.valid) return resultado;
     return {
@@ -306,27 +323,36 @@ export class GravacaoDaIdentificacao {
   private async declararMunicipio(
     processoId: string,
     localidade: LocalidadeSelecionada,
+    recusas: Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
   ): Promise<ValidacaoDoPasso> {
     const geracao = this.store.geracao();
     const resultado = await this.municipio.gravar(processoId, localidade);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    if (!resultado.ok) return this.recusaDaTrocaDeMunicipio(resultado.problem);
+    if (!resultado.ok) return this.recusaDoMunicipio(resultado.problem, recusas);
     this.retirarRecusa('localidade');
     return { valid: true };
   }
 
-  private recusaDaTrocaDeMunicipio(problem: ProblemDetails): ValidacaoDoPasso {
-    this.apontar(recusasDoMunicipio(problem, this.problemI18n.resolve(problem).title));
+  private recusaDoMunicipio(
+    problem: ProblemDetails,
+    recusas: Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
+  ): ValidacaoDoPasso {
+    const erros = recusasDoMunicipio(problem, this.problemI18n.resolve(problem).title);
+    this.acrescentarRecusas(recusas, erros);
     return recusaDoServidor(problem, this.resumoDaRecusa(problem));
   }
 
-  private async declararIdentificador(processoId: string, identificador: string) {
+  private async declararIdentificador(
+    processoId: string,
+    identificador: string,
+    recusas: Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
+  ) {
     const geracao = this.store.geracao();
     const resultado = await this.cadastro.definirIdentificadorLegivel(processoId, {
       identificadorLegivel: identificador,
     });
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    if (!resultado.ok) return this.recusaDoIdentificador(resultado);
+    if (!resultado.ok) return this.recusaDoIdentificador(resultado, recusas);
     this.concluirIdentificador(identificador);
     return { valid: true };
   }
@@ -336,24 +362,35 @@ export class GravacaoDaIdentificacao {
     this.identificadorGravado.set(identificador);
   }
 
-  private recusaDoIdentificador(resultado: {
-    readonly problem: ProblemDetails;
-    readonly inconclusiva: boolean;
-  }): ValidacaoDoPasso {
+  private recusaDoIdentificador(
+    resultado: { readonly problem: ProblemDetails; readonly inconclusiva: boolean },
+    recusas: Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
+  ): ValidacaoDoPasso {
     if (resultado.inconclusiva) this.identificadorGravado.set(undefined);
-    this.apontarRecusasDosCampos(resultado.problem);
+    this.acrescentarRecusas(
+      recusas,
+      recusasDosCampos(resultado.problem, this.problemI18n.resolve(resultado.problem).title),
+    );
     return recusaDoServidor(resultado.problem, this.resumoDaRecusa(resultado.problem));
   }
 
   /** Cada recusa que aponta um campo do passo vai para junto dele, e o foco vai ao primeiro. */
   private apontarRecusasDosCampos(problem: ProblemDetails): void {
     const erros = recusasDosCampos(problem, this.problemI18n.resolve(problem).title);
-    if (erros.size === 0 && (problem.errors ?? []).length === 0) return;
     this.apontar(erros);
   }
 
+  private acrescentarRecusas(
+    destino: Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
+    novas: ReadonlyMap<CampoDaIdentificacao, readonly RecusaDoCampo[]>,
+  ): void {
+    for (const [campo, recusas] of novas) {
+      destino.set(campo, [...(destino.get(campo) ?? []), ...recusas]);
+    }
+  }
+
   private apontar(erros: ReadonlyMap<CampoDaIdentificacao, readonly RecusaDoCampo[]>): void {
-    this.recusasDoServidor.update((atuais) => new Map([...atuais, ...erros]));
+    this.recusasDoServidor.set(erros);
     const primeiro = CAMPOS_NA_ORDEM_DA_TELA.find((campo) => this.recusasDoServidor().has(campo));
     if (primeiro !== undefined) focarAposRenderizar(this.injector, ID_DO_CAMPO[primeiro]);
   }

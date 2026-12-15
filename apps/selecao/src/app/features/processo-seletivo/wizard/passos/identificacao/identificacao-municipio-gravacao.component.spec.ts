@@ -103,4 +103,74 @@ describe('Correção do município de um processo em rascunho', () => {
     expect(campo?.getAttribute('aria-describedby')).toContain('f-localidade-erro');
     expect(host.querySelector('#f-nome')?.getAttribute('aria-invalid')).toBeNull();
   });
+
+  const rotaIdentificador = `${BASE}/api/selecao/processos-seletivos/${dto.id}/identificador-legivel`;
+
+  function alterarOsDoisCampos(): void {
+    store.patchObjectSection('identificacao', {
+      identificadorLegivel: 'outro-2027',
+      localidade: BELEM,
+    });
+    detectar();
+  }
+
+  function recusarIdentificador(): void {
+    const recusa = problema(
+      409,
+      'uniplus.selecao.processo_seletivo.identificador_legivel_em_uso',
+      'O identificador legível já é usado por outro processo seletivo',
+    );
+    http.expectOne(rotaIdentificador).flush(recusa.body, recusa.opts);
+  }
+
+  function conferirRecusaDoIdentificador(): void {
+    expect(host.querySelector('#f-identificador-erro')?.textContent).toContain('já é usado');
+    expect(host.querySelector('#f-identificador')?.getAttribute('aria-invalid')).toBe('true');
+  }
+
+  it('mostra as duas recusas nos respectivos campos quando ambos são recusados', async () => {
+    alterarOsDoisCampos();
+    const gravacao = componente.persistir();
+    recusarIdentificador();
+    await tick();
+    const recusa = problema(422, 'uniplus.teste.recusa', 'Recusado');
+    const errors = [{ field: 'nome', code: 'uniplus.teste.nome', message: 'Cidade recusada.' }];
+    const pedido = http.expectOne(rota);
+    expect(pedido.request.body).toEqual(BELEM);
+    pedido.flush({ ...recusa.body, errors }, recusa.opts);
+    expect((await gravacao).valid).toBe(false);
+    detectar();
+    conferirRecusaDoIdentificador();
+    expect(host.querySelector('#f-localidade-erro')?.textContent).toContain('Cidade recusada.');
+    expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('grava o município e mostra apenas a recusa do identificador', async () => {
+    alterarOsDoisCampos();
+    const gravacao = componente.persistir();
+    recusarIdentificador();
+    await tick();
+    const pedido = http.expectOne(rota);
+    expect(pedido.request.body).toEqual(BELEM);
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    expect((await gravacao).valid).toBe(false);
+    detectar();
+    conferirRecusaDoIdentificador();
+    expect(host.querySelector('#f-localidade-erro')?.textContent?.trim()).toBe('');
+    const campo = host.querySelector('#f-localidade');
+    expect(campo?.getAttribute('aria-invalid')).toBeNull();
+    expect(campo?.getAttribute('aria-describedby')).not.toContain('f-localidade-erro');
+    expect(store.localidadeGravada()).toEqual(BELEM);
+  });
+
+  it('não envia o município quando o identificador fica sem resposta conclusiva', async () => {
+    alterarOsDoisCampos();
+    const gravacao = componente.persistir();
+    const falha = problema(503, 'uniplus.internal.unexpected', 'Serviço indisponível');
+    http.expectOne(rotaIdentificador).flush(falha.body, falha.opts);
+    await tick();
+    expect((await gravacao).valid).toBe(false);
+    http.expectNone(rota);
+    expect(store.localidadeGravada()).toEqual(MARABA);
+  });
 });
