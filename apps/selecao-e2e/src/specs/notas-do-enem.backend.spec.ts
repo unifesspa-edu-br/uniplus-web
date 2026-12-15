@@ -53,6 +53,19 @@ const PERFIS_DO_OPERADOR = [
   },
 ];
 
+type LotesDaEdicao = Awaited<ReturnType<typeof lotesDeNotasDoEnem>>;
+
+/** A importação mais recente do histórico; sem ela, o teste não tem o que conferir. */
+function importacaoMaisRecente(lotes: LotesDaEdicao): LotesDaEdicao[number] {
+  const maisRecente = lotes[0];
+  if (maisRecente === undefined) throw new Error('A importação não apareceu no histórico.');
+  return maisRecente;
+}
+
+function fraseDosCpfsAtualizados(total: number): string {
+  return total === 1 ? '1 CPF atualizado.' : `${total} CPFs atualizados.`;
+}
+
 test.describe('Notas do ENEM contra a API real', () => {
   let processoId = '';
 
@@ -119,15 +132,12 @@ test.describe('Notas do ENEM contra a API real', () => {
     // A importação tem identificador e hash diferentes dos anteriores.
     const lotesDepois = await lotesDeNotasDoEnem(processoId, EDICAO);
     expect(lotesDepois).toHaveLength(lotesAntes.length + 1);
-    const novo = lotesDepois[0];
-    expect(lotesAntes.map((lote) => lote.id)).not.toContain(novo?.id);
-    expect(lotesAntes.map((lote) => lote.arquivoHash)).not.toContain(novo?.arquivoHash);
-    expect(novo?.totalDeLinhas).toBe(linhas.length);
-    if (novo === undefined) throw new Error('A importação não apareceu no histórico.');
+    const novo = importacaoMaisRecente(lotesDepois);
+    expect(lotesAntes.map((lote) => lote.id)).not.toContain(novo.id);
+    expect(lotesAntes.map((lote) => lote.arquivoHash)).not.toContain(novo.arquivoHash);
+    expect(novo.totalDeLinhas).toBe(linhas.length);
     const totalAtualizado = novo.totalDeInscritosAtualizados;
-    const mensagem =
-      totalAtualizado === 1 ? '1 CPF atualizado.' : `${totalAtualizado} CPFs atualizados.`;
-    await expect(importacao.getByText(mensagem)).toBeVisible();
+    await expect(importacao.getByText(fraseDosCpfsAtualizados(totalAtualizado))).toBeVisible();
     const historico = importacao.getByRole('region', { name: 'Importações de notas, com rolagem' });
     const linhasDoHistorico = historico.getByRole('row');
     await expect(linhasDoHistorico).toHaveCount(lotesDepois.length + 1);
