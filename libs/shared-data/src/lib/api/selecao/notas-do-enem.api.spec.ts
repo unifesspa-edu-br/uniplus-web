@@ -8,9 +8,14 @@ import {
   buildVendorMimeAccept,
   isApiFailure,
   isApiOk,
+  VENDOR_MIME_TOKEN,
 } from '@uniplus/shared-core/http';
 
-import { NotasDoEnemApi } from './notas-do-enem.api';
+import {
+  inscricoesAindaSemLinhaRequest,
+  NotasDoEnemApi,
+  type ImportacaoDeNotasDto,
+} from './notas-do-enem.api';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const BASE = 'http://localhost:5000';
@@ -93,7 +98,7 @@ describe('NotasDoEnemApi', () => {
   });
 
   describe('importarNotas', () => {
-    it('envia o formulário multipart com os três campos e devolve o status', async () => {
+    it('envia o formulário multipart com os três campos', async () => {
       const arquivo = new File(['x'], 'retorno.txt', { type: 'text/plain' });
       const promessa = firstValueFrom(
         api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
@@ -109,10 +114,37 @@ describe('NotasDoEnemApi', () => {
       expect(req.request.headers.get('Accept')).toBe(
         buildVendorMimeAccept('lote-de-notas-do-enem', 1),
       );
-      req.flush({ id: 'l-1' }, { status: 200, statusText: 'OK' });
+      req.flush({ id: 'l-1', totalDeInscritosAtualizados: 3 });
+      await promessa;
+    });
+
+    it('devolve a nova importação com status 201', async () => {
+      const arquivo = new File(['x'], 'retorno.txt');
+      const promessa = firstValueFrom(
+        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
+      );
+      const importacao: ImportacaoDeNotasDto = { id: 'l-1', totalDeInscritosAtualizados: 3 };
+      controller.expectOne(`${ESCOPO}/lotes-de-notas`).flush(importacao, {
+        status: 201,
+        statusText: 'Created',
+      });
+
+      const resultado = await promessa;
+      expect(isApiOk(resultado) && resultado.status).toBe(201);
+      expect(isApiOk(resultado) && resultado.data).toEqual(importacao);
+    });
+
+    it('devolve a importação já realizada com status 200', async () => {
+      const arquivo = new File(['x'], 'retorno.txt');
+      const promessa = firstValueFrom(
+        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
+      );
+      const importacao: ImportacaoDeNotasDto = { id: 'l-1', totalDeInscritosAtualizados: 3 };
+      controller.expectOne(`${ESCOPO}/lotes-de-notas`).flush(importacao);
 
       const resultado = await promessa;
       expect(isApiOk(resultado) && resultado.status).toBe(200);
+      expect(isApiOk(resultado) && resultado.data).toEqual(importacao);
     });
   });
 
@@ -121,5 +153,32 @@ describe('NotasDoEnemApi', () => {
 
     controller.expectOne(`${ESCOPO}/lotes-de-notas/l%201`).flush({});
     await promessa;
+  });
+});
+
+describe('inscricoesAindaSemLinhaRequest', () => {
+  const escopo = { processoId: 'p 1', etapaId: 'e/1', edicao: '2025 1' };
+
+  it('pede a primeira página com limite, total e tipo próprio', () => {
+    const pedido = inscricoesAindaSemLinhaRequest(BASE, escopo, { limit: 50 });
+
+    expect(pedido.url).toBe(
+      `${BASE}/api/selecao/processos-seletivos/p%201/etapas/e%2F1/edicoes-do-enem/2025%201/inscricoes-ainda-sem-linha`,
+    );
+    expect(String(pedido.params)).toBe('limit=50&include_total=true');
+    expect(pedido.context?.get(VENDOR_MIME_TOKEN)).toEqual({
+      resource: 'inscricao-ainda-sem-linha-do-enem',
+      version: 1,
+    });
+  });
+
+  it('segue o cursor com direção, sem limite nem pedido de total', () => {
+    const pedido = inscricoesAindaSemLinhaRequest(BASE, escopo, {
+      cursor: 'abc',
+      direction: 'prev',
+      limit: 50,
+    });
+
+    expect(String(pedido.params)).toBe('cursor=abc&direction=prev');
   });
 });
