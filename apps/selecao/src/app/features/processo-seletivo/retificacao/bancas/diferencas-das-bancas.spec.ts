@@ -157,10 +157,31 @@ describe('Diferenças de bancas e recurso', () => {
   });
 });
 
-it('equipara modalidades vazias e ausentes', () => {
-  expect(
-    diferencasDasBancas(documento([{ ...banca, modalidadesDaConvocacao: [] }]), documento([banca])),
-  ).toEqual([]);
+it.each([
+  [undefined, [], true],
+  [[], undefined, true],
+  [undefined, ['A'], true],
+  [['A'], undefined, true],
+  [[], ['A'], true],
+  [['A'], [], true],
+  [['A'], ['A', 'B'], true],
+  [['A', 'B'], ['B', 'A'], true],
+  [undefined, undefined, false],
+  [[], [], false],
+  [['A'], ['A'], false],
+])('compara modalidades %s e %s: mudança %s', (antes, depois, mudou) => {
+  const anterior = { ...banca, modalidadesDaConvocacao: antes };
+  const atual = { ...banca, modalidadesDaConvocacao: depois };
+  const diferencas = diferencasDasBancas(documento([anterior]), documento([atual]));
+  expect(diferencas.length > 0).toBe(mudou);
+});
+
+it('mostra a mudança de modalidades ausentes para lista vazia', () => {
+  const atual = { ...banca, modalidadesDaConvocacao: [] };
+  const diferencas = diferencasDasBancas(documento([banca]), documento([atual]));
+  expect(diferencas[0].campos).toEqual([
+    { campo: 'modalidadesDaConvocacao', antes: undefined, depois: [] },
+  ]);
 });
 
 it('mostra escolha e retirada de motivos no lugar correspondente', () => {
