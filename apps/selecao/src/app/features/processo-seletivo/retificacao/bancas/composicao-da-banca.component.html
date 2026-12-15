@@ -147,7 +147,7 @@
 </div>
 <sel-modalidades-da-convocacao
   [idBase]="idBase()"
-  [valor]="banca().modalidadesDaConvocacao ?? []"
+  [valor]="banca().modalidadesDaConvocacao"
   [desabilitada]="desabilitada()"
   [descricaoDasRecusas]="idBase() + '-recusas-modalidades'"
   (valorChange)="modalidadesAlteradas($event)"

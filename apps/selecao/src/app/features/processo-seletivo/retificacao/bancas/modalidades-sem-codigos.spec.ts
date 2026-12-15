@@ -18,6 +18,7 @@ it('apresenta os nomes das modalidades sem suas chaves', () => {
   });
   const tela = TestBed.createComponent(ModalidadesDaConvocacaoComponent);
   tela.componentRef.setInput('idBase', 'modalidades');
+  tela.componentRef.setInput('valor', ['CHAVE_CRUA']);
   tela.detectChanges();
   const texto = (tela.nativeElement as HTMLElement).textContent ?? '';
   expect(texto).toContain('Ampla concorrência');

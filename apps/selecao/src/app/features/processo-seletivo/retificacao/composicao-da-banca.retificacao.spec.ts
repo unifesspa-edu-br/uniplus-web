@@ -5,7 +5,11 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { baseDaRetificacao } from './retificacao.testing';
 import { semCamposSomenteDeLeitura } from './configuracao-preparada/sem-campos-somente-de-leitura';
 import { alterarBanca } from '../wizard/documento/edicoes/bancas.edicao';
-import { definirLimiteDeCadastrosPorAvaliador } from '../wizard/documento/edicoes/composicao-da-banca.edicao';
+import {
+  definirLimiteDeCadastrosPorAvaliador,
+  definirModalidadesDaConvocacao,
+} from '../wizard/documento/edicoes/composicao-da-banca.edicao';
+import { configuracaoDoEnvio } from './configuracao-do-envio';
 
 const lugar = { tipo: 'fase', chave: 'fase' } as const;
 function base() {
@@ -43,8 +47,40 @@ function mudar(valor: number) {
       (banca) => definirLimiteDeCadastrosPorAvaliador(banca, valor).banca,
     );
 }
+function mudarModalidades(valores: readonly string[] | undefined) {
+  return (documento: DocumentoDaConfiguracao) =>
+    alterarBanca(documento, lugar, 'banca', (banca) =>
+      definirModalidadesDaConvocacao(banca, valores),
+    );
+}
+
+function conferirEnvio(edicao: RetificacaoEmEdicao, modalidades: string[] | undefined) {
+  const documento = edicao.documento();
+  if (!documento) throw new Error('Documento não encontrado.');
+  const configuracao = configuracaoDoEnvio(documento);
+  const banca = configuracao.cronograma?.fases?.[0].bancasRequeridas?.[0];
+  if (modalidades === undefined) expect(banca).not.toHaveProperty('modalidadesDaConvocacao');
+  else expect(banca).toHaveProperty('modalidadesDaConvocacao', modalidades);
+  expect(JSON.stringify(configuracao).includes('"modalidadesDaConvocacao":[]')).toBe(
+    modalidades?.length === 0,
+  );
+}
 
 describe('composicao na retificacao', () => {
+  it('preserva as modalidades no documento enviado e reconhece a edição desfeita', () => {
+    TestBed.configureTestingModule({ providers: [RetificacaoEmEdicao] });
+    const edicao = TestBed.inject(RetificacaoEmEdicao);
+    edicao.abrir(base());
+    conferirEnvio(edicao, undefined);
+    edicao.aplicar(mudarModalidades(['A']));
+    conferirEnvio(edicao, ['A']);
+    edicao.aplicar(mudarModalidades([]));
+    conferirEnvio(edicao, []);
+    expect(edicao.alterada()).toBe(true);
+    edicao.aplicar(mudarModalidades(undefined));
+    conferirEnvio(edicao, undefined);
+    expect(edicao.alterada()).toBe(false);
+  });
   it('retira o minimo somente de leitura nas duas posicoes', () => {
     const documento = base().documento;
     const banca = documento.cronograma.fases[0].bancasRequeridas[0];
