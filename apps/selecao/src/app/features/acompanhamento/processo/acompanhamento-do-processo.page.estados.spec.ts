@@ -142,7 +142,8 @@ describe('AcompanhamentoDoProcessoPage — estados', () => {
     botao?.click();
     harness.detectChanges();
     await responder(ID_A, 'Vestibular');
-    expect(texto()).toContain(AVISO);
+    expect(texto()).not.toContain(AVISO);
+    expect(harness.routeNativeElement?.querySelector('sel-indicadores-do-processo')).toBeTruthy();
   });
 
   it('trocar o id na rota limpa nome, trilha e atalhos e ignora a resposta tardia do anterior', async () => {
