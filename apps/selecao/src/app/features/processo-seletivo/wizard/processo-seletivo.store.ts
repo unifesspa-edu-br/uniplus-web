@@ -191,7 +191,6 @@ export class ProcessoSeletivoStore {
   readonly edicaoPermitida = computed(
     () => !this.publicacaoNaoConfirmada() && !this.processoForaDeRascunho(),
   );
-
   /** Em rascunho, sem criação inconclusiva; a publicação confere durante a gravação. */
   readonly declaracaoDaIdentificacaoPermitida = computed(
     () => this.edicaoPermitida() && !this.criacaoIndefinida(),
@@ -226,6 +225,10 @@ export class ProcessoSeletivoStore {
       !this.operacaoEmAndamento() &&
       !this.gravacaoDoProcesso?.gravacaoSemResposta() &&
       !this.releituraPendente(),
+  );
+  /** O controle aceita digitação — além de declarável, nenhuma gravação em curso. */
+  readonly identificacaoEditavel = computed(
+    () => this.declaracaoDaIdentificacaoPermitida() && this.aceitaEdicao(),
   );
   readonly motivoDeSomenteLeitura = computed(() =>
     motivoDeSomenteLeitura(this.remoteSnapshot()?.situacao.codigo, this.publicacaoNaoConfirmada()),

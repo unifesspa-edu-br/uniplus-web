@@ -13,7 +13,7 @@ export class GravacaoDoMunicipio {
 
   private readonly declaravel = this.store.declaracaoDaIdentificacaoPermitida;
 
-  readonly editavel = computed(() => this.declaravel() && this.store.aceitaEdicao());
+  readonly editavel = this.store.identificacaoEditavel;
 
   /** O município que o servidor tem, quando a tela já mostra outro num processo criado. */
   readonly substituido = computed(() => {
