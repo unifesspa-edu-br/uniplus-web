@@ -1,23 +1,23 @@
+<ui-falha-de-leitura titulo="Falha ao conferir permissões" [leitura]="leituraDasPermissoes" />
 @if (estado() === 'sem-acesso') {
   <ui-empty-state
     heading="Acesso negado"
     variant="error"
     description="Você não tem acesso aos indicadores deste processo seletivo."
   />
-} @else {
+} @else if (estado() !== 'permissoes-indisponiveis') {
   <div class="cabecalho">
     <div aria-live="polite" role="status" style="flex: 1">
       @if (estado() === 'aguardando' || estado() === 'carregando') {
         Carregando indicadores…
       } @else if (estado() === 'recusado') {
-        <ui-alert variant="danger" heading="A API recusou a gravação">
-          A API recusou o acesso aos indicadores.
-        </ui-alert>
+        <ui-alert variant="danger">{{ erro() }}</ui-alert>
       } @else if (estado() === 'falha') {
         <ui-alert variant="danger">
           {{ erro() }}
         </ui-alert>
-      } @else if (consultadoEm(); as data) {
+      }
+      @if (consultadoEm(); as data) {
         Consultado em {{ data }}
       }
     </div>
@@ -34,8 +34,8 @@
     <section class="indicadores" aria-label="Indicadores do processo seletivo">
       @for (indicador of dados()?.indicadores ?? []; track $index) {
         <article class="indicador">
-          <h4 class="indicador__rotulo">{{ indicador.rotulo }}</h4>
-          <h2 class="indicador__valor">{{ indicador.valor }}</h2>
+          <h2 class="indicador__rotulo">{{ indicador.rotulo }}</h2>
+          <p class="indicador__valor">{{ indicador.valor }}</p>
           <p class="indicador__descricao">{{ indicador.descricao }}</p>
         </article>
       }

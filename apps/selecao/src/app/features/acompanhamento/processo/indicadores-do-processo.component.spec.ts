@@ -104,7 +104,7 @@ describe('IndicadoresDoProcessoComponent', () => {
     http.expectOne(rota(ID_A)).flush({}, { status: 500, statusText: 'Erro' });
     fixture.detectChanges();
     expect(fixture.componentInstance.estado()).toBe('falha');
-    expect(texto()).toContain('Não foi possível atualizar os indicadores.');
+    expect(texto()).toContain('Não foi possível carregar os indicadores.');
     const botao = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button');
     expect(botao?.textContent).toContain('Atualizar');
     botao?.click();
@@ -143,5 +143,82 @@ describe('IndicadoresDoProcessoComponent', () => {
     responder(ID_A, 'Indicador atual', 20);
     expect(texto()).toContain('Indicador atual');
     expect(texto()).not.toContain('Resposta tardia');
+  });
+
+  it.each([
+    [401, 'Você não tem acesso aos indicadores deste processo seletivo.'],
+    [403, 'Você não tem acesso aos indicadores deste processo seletivo.'],
+    [404, 'Este processo não foi encontrado.'],
+  ])(
+    'após sucesso, a resposta %s remove os dados e mostra a mensagem adequada',
+    (status, mensagem) => {
+      codigosPermitidos.set([PERMISSAO.selecao.processosAcompanhar]);
+      mostrar(ID_A);
+      responder(ID_A, 'Indicador anterior', 42);
+      fixture.componentInstance.atualizar();
+      http.expectOne(rota(ID_A)).flush({}, { status, statusText: 'Erro' });
+      fixture.detectChanges();
+      expect(texto()).toContain(mensagem);
+      expect(texto()).not.toContain('Indicador anterior');
+      expect(texto()).not.toContain('Consultado em');
+      expect(texto()).not.toContain('API');
+      expect(fixture.componentInstance.dados()).toBeNull();
+    },
+  );
+
+  it('mantém os dados e a data da consulta após falha na atualização', () => {
+    codigosPermitidos.set([PERMISSAO.selecao.processosAcompanhar]);
+    mostrar(ID_A);
+    responder(ID_A, 'Indicador anterior', 42);
+    const data = fixture.componentInstance.consultadoEm();
+    fixture.componentInstance.atualizar();
+    http.expectOne(rota(ID_A)).flush({}, { status: 500, statusText: 'Erro' });
+    fixture.detectChanges();
+    expect(texto()).toContain('Não foi possível carregar os indicadores.');
+    expect(texto()).toContain('Indicador anterior');
+    expect(texto()).toContain(`Consultado em ${data}`);
+  });
+
+  it('descarta os dados e cancela a consulta quando a permissão é revogada', () => {
+    codigosPermitidos.set([PERMISSAO.selecao.processosAcompanhar]);
+    mostrar(ID_A);
+    responder(ID_A, 'Indicador anterior', 10);
+    fixture.componentInstance.atualizar();
+    const anterior = http.expectOne(rota(ID_A));
+    codigosPermitidos.set([]);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.dados()).toBeNull();
+    expect(texto()).not.toContain('Indicador anterior');
+    expect(texto()).not.toContain('Consultado em');
+    expect(texto()).toContain('Acesso negado');
+    expect(anterior.cancelled).toBe(true);
+    expect(() => anterior.flush(indicadores(ID_A, 'Resposta tardia', 99))).toThrow();
+    expect(texto()).not.toContain('Resposta tardia');
+  });
+
+  it('informa a falha das permissões e permite tentar novamente sem consultar indicadores', () => {
+    estadoDasPermissoes.set('indisponivel');
+    let tentativas = 0;
+    TestBed.inject(PermissoesService).recarregar = () => {
+      tentativas++;
+      return Promise.resolve();
+    };
+    mostrar(ID_A);
+    expect(texto()).toContain('Não foi possível conferir suas permissões. Tente novamente.');
+    expect(texto()).not.toContain('Carregando indicadores');
+    http.expectNone(() => true);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button')?.click();
+    expect(tentativas).toBe(1);
+    http.expectNone(() => true);
+  });
+
+  it('usa o rótulo como título do cartão e o valor como texto', () => {
+    codigosPermitidos.set([PERMISSAO.selecao.processosAcompanhar]);
+    mostrar(ID_A);
+    responder(ID_A, 'Inscrições recebidas', 42);
+    const cartao = (fixture.nativeElement as HTMLElement).querySelector('article');
+    expect(cartao?.querySelector('h2')?.textContent).toContain('Inscrições recebidas');
+    expect(cartao?.querySelector('p.indicador__valor')?.textContent).toContain('42');
+    expect(cartao?.querySelectorAll('h2')).toHaveLength(1);
   });
 });

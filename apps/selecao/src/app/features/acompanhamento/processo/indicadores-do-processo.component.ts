@@ -1,12 +1,32 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PermissoesService, UserContextService, PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { ProcessosSeletivosApi, type IndicadoresDoProcessoDto } from '@uniplus/shared-data/selecao';
 import { STATUS_HTTP, type ApiResult } from '@uniplus/shared-core/http';
 import { Subscription } from 'rxjs';
-import { AlertComponent, EmptyStateComponent } from '@uniplus/shared-ui/components';
+import {
+  acompanharLeitura,
+  AlertComponent,
+  EmptyStateComponent,
+  FalhaDeLeituraComponent,
+} from '@uniplus/shared-ui/components';
 
-type Estado = 'aguardando' | 'carregando' | 'sucesso' | 'falha' | 'recusado' | 'sem-acesso';
+type Estado =
+  | 'aguardando'
+  | 'carregando'
+  | 'sucesso'
+  | 'falha'
+  | 'recusado'
+  | 'sem-acesso'
+  | 'permissoes-indisponiveis';
 
 interface ProcessoEntrada {
   readonly id: string;
@@ -20,7 +40,7 @@ interface ProcessoEntrada {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './indicadores-do-processo.component.css',
   templateUrl: './indicadores-do-processo.component.html',
-  imports: [AlertComponent, EmptyStateComponent],
+  imports: [AlertComponent, EmptyStateComponent, FalhaDeLeituraComponent],
 })
 export class IndicadoresDoProcessoComponent {
   readonly processo = input.required<ProcessoEntrada>();
@@ -31,15 +51,26 @@ export class IndicadoresDoProcessoComponent {
   readonly erro = signal('Não foi possível carregar os indicadores.');
   readonly consultadoEm = signal<string | null>(null);
   readonly estado = signal<Estado>('aguardando');
+  protected readonly leituraDasPermissoes = acompanharLeitura({
+    falha: computed(() =>
+      this.permissoes.estado() === 'indisponivel'
+        ? 'Não foi possível conferir suas permissões. Tente novamente.'
+        : null,
+    ),
+    pendente: computed(() => this.permissoes.estado() === 'carregando'),
+    recarregar: () => void this.permissoes.recarregar(),
+    destino: () => null,
+    assunto: 'permissões',
+  });
   private requisicao?: Subscription;
   private geracao = 0;
 
   constructor() {
     effect((onCleanup) => {
-      const { processo, sessao, carregadas, permitido, geracao } = this.setup();
+      const { processo, sessao, estadoDasPermissoes, permitido, geracao } = this.setup();
       this.resetarDados();
       if (!permitido) {
-        this.estado.set(carregadas ? 'sem-acesso' : 'aguardando');
+        this.definirEstadoSemPermissao(estadoDasPermissoes);
       } else {
         this.carregar(processo.id, geracao);
       }
@@ -51,11 +82,16 @@ export class IndicadoresDoProcessoComponent {
   private setup() {
     const processo = this.processo();
     const sessao = this.usuario.user()?.id ?? null;
-    const carregadas = this.permissoes.estado() === 'carregada';
+    const estadoDasPermissoes = this.permissoes.estado();
     const codigo = this.calculaCodigo(processo);
-    const permitido = carregadas && this.permissoes.tem(codigo);
+    const permitido = estadoDasPermissoes === 'carregada' && this.permissoes.tem(codigo);
     const geracao = ++this.geracao;
-    return { processo, sessao, carregadas, permitido, geracao };
+    return { processo, sessao, estadoDasPermissoes, permitido, geracao };
+  }
+
+  private definirEstadoSemPermissao(estado: string): void {
+    if (estado === 'indisponivel') this.estado.set('permissoes-indisponiveis');
+    else this.estado.set(estado === 'carregada' ? 'sem-acesso' : 'aguardando');
   }
 
   private resetarDados(): void {
@@ -75,7 +111,8 @@ export class IndicadoresDoProcessoComponent {
     if (
       this.estado() === 'carregando' ||
       this.estado() === 'aguardando' ||
-      this.estado() === 'sem-acesso'
+      this.estado() === 'sem-acesso' ||
+      this.estado() === 'permissoes-indisponiveis'
     )
       return;
     this.carregar(this.processo().id, ++this.geracao);
@@ -83,27 +120,30 @@ export class IndicadoresDoProcessoComponent {
 
   private trataErroRequisicao(geracao: number, erro: unknown): void {
     if (geracao !== this.geracao) return;
-    if (erro instanceof HttpErrorResponse && [401, 403, 404].includes(erro.status)) {
-      this.dados.set(null);
-      this.consultadoEm.set(null);
-      this.estado.set('recusado');
-    } else {
-      this.erro.set('Não foi possível atualizar os indicadores.');
-      this.estado.set('falha');
+    this.aplicarFalha(erro instanceof HttpErrorResponse ? erro.status : 0);
+  }
+
+  private aplicarFalha(status: number): void {
+    if (
+      status === STATUS_HTTP.NAO_AUTENTICADO ||
+      status === STATUS_HTTP.SEM_PERMISSAO ||
+      status === STATUS_HTTP.NAO_ENCONTRADO
+    ) {
+      this.recusar(status);
+      return;
     }
+    this.erro.set('Não foi possível carregar os indicadores.');
+    this.estado.set('falha');
   }
 
-  private podeAcessarDados(resultado: ApiResult<IndicadoresDoProcessoDto>): boolean {
-    return !(
-      resultado.status === STATUS_HTTP.NAO_AUTENTICADO ||
-      resultado.status === STATUS_HTTP.SEM_PERMISSAO ||
-      resultado.status === STATUS_HTTP.NAO_ENCONTRADO
-    );
-  }
-
-  private atualizaEstadoRecusado() {
+  private recusar(status: number): void {
     this.dados.set(null);
     this.consultadoEm.set(null);
+    this.erro.set(
+      status === STATUS_HTTP.NAO_ENCONTRADO
+        ? 'Este processo não foi encontrado.'
+        : 'Você não tem acesso aos indicadores deste processo seletivo.',
+    );
     this.estado.set('recusado');
   }
 
@@ -116,11 +156,7 @@ export class IndicadoresDoProcessoComponent {
       this.dados.set(resultado.data);
       this.consultadoEm.set(this.formataData(resultado.data.consultadoEm));
       this.estado.set('sucesso');
-    } else if (!this.podeAcessarDados(resultado)) this.atualizaEstadoRecusado();
-    else {
-      this.erro.set('Não foi possível atualizar os indicadores.');
-      this.estado.set('falha');
-    }
+    } else this.aplicarFalha(resultado.status);
   }
 
   private formataData(consultadoEm: string): string {
