@@ -1,4 +1,9 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
+
+export function processoForaDeRascunho(detalhe: ProcessoSeletivoDto | null): boolean {
+  return detalhe !== null && detalhe.situacao.codigo !== SituacaoDoProcessoSeletivoCodigo.RASCUNHO;
+}
 
 /**
  * Por que a configuração está apenas para consulta, ou `null` quando admite edição. O texto

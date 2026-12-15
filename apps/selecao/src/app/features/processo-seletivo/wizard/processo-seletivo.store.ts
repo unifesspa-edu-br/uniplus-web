@@ -1,7 +1,6 @@
 import { provaPresencialDe } from './shared/hidratacao/hidratacao-da-prova-presencial';
 import { reiniciarAuxiliaresDosPassos } from './reiniciar-auxiliares-dos-passos';
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import type { DocumentoAPublicarDto, ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import type { StepStatus } from '@uniplus/shared-ui/components';
 import { ROTULOS_DOS_PASSOS } from './processo-seletivo.data';
@@ -20,7 +19,7 @@ import {
   mesmasModalidades,
 } from './modalidades-do-processo';
 import { rascunhoInicial } from './rascunho-inicial';
-import { motivoDeSomenteLeitura } from './somente-leitura';
+import { motivoDeSomenteLeitura, processoForaDeRascunho } from './somente-leitura';
 import { descricaoDoPasso } from './descricao-do-passo';
 import { CamposPostosPelasExigencias } from './shared/campos-postos-pelas-exigencias';
 import { GravacaoDoProcesso } from './shared/gravacao/gravacao-do-processo';
@@ -193,11 +192,7 @@ export class ProcessoSeletivoStore {
     () => !this.publicacaoNaoConfirmada() && !this.processoForaDeRascunho(),
   );
 
-  /**
-   * Identificador e município podem ser declarados quando o processo é rascunho (ou ainda não
-   * existe) e não há criação inconclusiva. Não depende de gravação em curso porque a publicação
-   * liga a trava antes de conferir e regravar os passos.
-   */
+  /** Em rascunho, sem criação inconclusiva; a publicação confere durante a gravação. */
   readonly declaracaoDaIdentificacaoPermitida = computed(
     () => this.edicaoPermitida() && !this.criacaoIndefinida(),
   );
@@ -207,12 +202,7 @@ export class ProcessoSeletivoStore {
    * vez: `publicacaoNaoConfirmada` também a bloqueia, mas o resultado é desconhecido e o processo
    * pode ainda estar em rascunho.
    */
-  readonly processoForaDeRascunho = computed(() => {
-    const detalhe = this.remoteSnapshot();
-    return (
-      detalhe !== null && detalhe.situacao.codigo !== SituacaoDoProcessoSeletivoCodigo.RASCUNHO
-    );
-  });
+  readonly processoForaDeRascunho = computed(() => processoForaDeRascunho(this.remoteSnapshot()));
 
   /**
    * O processo não admite mutação, e os passos mostram o que está gravado como texto, não
