@@ -38,6 +38,11 @@ export const prova: TipoEtapaDto = {
   criadoEm: '2026-08-11T00:00:00Z',
 };
 
+export const tipoComConferencia: TipoEtapaDto = {
+  ...prova,
+  avaliacao: { ...prova.avaliacao, admiteConferencia: true },
+};
+
 export const analiseDocumental: TipoEtapaDto = {
   ...prova,
   id: '01960000-0000-7000-0000-0000000000e2',
