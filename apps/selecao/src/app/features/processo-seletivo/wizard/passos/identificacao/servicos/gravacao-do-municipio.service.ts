@@ -33,6 +33,10 @@ export class GravacaoDoMunicipio {
     this.store.localidadeGravada.set(this.store.draft().identificacao.localidade);
   }
 
+  registrarConfirmadaNaRepeticao(): void {
+    this.store.localidadeGravada.set(this.store.draft().identificacao.localidade);
+  }
+
   /** Sem resposta conclusiva o servidor pode ter gravado o valor enviado: o anterior não vale mais. */
   async gravar(
     processoId: string,
