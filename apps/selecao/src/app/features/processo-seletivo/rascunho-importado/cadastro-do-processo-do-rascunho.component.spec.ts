@@ -131,8 +131,6 @@ describe('Cadastro do processo importado', () => {
   it.each([
     [404, 'uniplus.inexistente', 'Lista de processos'],
     [403, 'uniplus.permissao', 'Detalhe da API'],
-    [409, 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado', 'Ver processo seletivo'],
-    [409, 'uniplus.selecao.rascunho_de_processo_seletivo.ja_cadastrado', 'Ver processo seletivo'],
     [428, 'uniplus.selecao.precondicao_requerida', 'Recarregar o processo importado'],
     [503, 'uniplus.concorrencia.espera_esgotada', 'Repetir o cadastro'],
   ])('exibe a recusa %s e sua ação', async (status, code, texto) => {
@@ -141,13 +139,26 @@ describe('Cadastro do processo importado', () => {
     await enviar(tela);
     expect(tela.root.textContent).toContain('Título da API');
     expect(tela.root.textContent).toContain(texto);
-    if (code.endsWith('.ja_cadastrado')) {
-      const links = [...tela.root.querySelectorAll('a')].filter(
-        (link) => link.textContent?.trim() === 'Ver processo seletivo',
-      );
-      expect(links).toHaveLength(1);
-      expect(links[0].getAttribute('href')).toBe('/processo-seletivo/id');
-    }
+  });
+  it('exibe a ação para o processo já publicado', async () => {
+    const code = 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado';
+    cadastrarProcesso.mockReturnValue(of(apiFailure(problema(409, code), 409, headers)));
+    const tela = montar();
+    await enviar(tela);
+    expect(tela.root.textContent).toContain('Título da API');
+    expect(tela.root.textContent).toContain('Ver processo seletivo');
+  });
+  it('exibe um link para o processo já cadastrado', async () => {
+    const code = 'uniplus.selecao.rascunho_de_processo_seletivo.ja_cadastrado';
+    cadastrarProcesso.mockReturnValue(of(apiFailure(problema(409, code), 409, headers)));
+    const tela = montar();
+    await enviar(tela);
+    expect(tela.root.textContent).toContain('Título da API');
+    const links = [...tela.root.querySelectorAll('a')].filter(
+      (link) => link.textContent?.trim() === 'Ver processo seletivo',
+    );
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/processo-seletivo/id');
   });
   it('marca a página desatualizada quando a revisão diverge', async () => {
     cadastrarProcesso.mockReturnValue(
