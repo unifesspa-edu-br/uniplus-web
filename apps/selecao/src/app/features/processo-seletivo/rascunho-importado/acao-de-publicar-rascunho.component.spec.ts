@@ -17,7 +17,7 @@ import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicac
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
-import { LinkDoProcessoJaPublicadoComponent } from './link-do-processo-ja-publicado.component';
+import { LinkDoProcessoJaCriadoComponent } from './link-do-processo-ja-criado.component';
 import {
   RecusasDaPublicacao,
   recusasDaResposta,
@@ -110,7 +110,7 @@ function montar() {
     ],
   });
   TestBed.overrideComponent(AcaoDePublicarRascunhoComponent, {
-    set: { imports: [DialogoSimulado, LinkDoProcessoJaPublicadoComponent, FalhaDaApiComponent] },
+    set: { imports: [DialogoSimulado, LinkDoProcessoJaCriadoComponent, FalhaDaApiComponent] },
   });
   const tela = TestBed.createComponent(AcaoDePublicarRascunhoComponent);
   tela.detectChanges();
