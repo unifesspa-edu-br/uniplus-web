@@ -12,7 +12,7 @@ import {
 
 const lugar = { tipo: 'fase', chave: 'fase' } as const;
 const publicacao = { atoCodigo: 'ATO', futuro: 'preservado' };
-const forma = FormaDeAberturaDoRecurso.RESULTADO_POR_BANCA;
+const forma = FormaDeAberturaDoRecurso.RESULTADO_PRELIMINAR_CONSOLIDADO;
 
 describe('autoridade e recurso', () => {
   it('troca escolhas exclusivas e conserva a ordem sem repeticao', () => {

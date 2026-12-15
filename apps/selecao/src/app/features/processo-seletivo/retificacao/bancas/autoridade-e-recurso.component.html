@@ -78,10 +78,15 @@
     [value]="recurso.formaDeAberturaDoRecurso ?? ''"
     (change)="abertura(0, valor($event))"
   >
-    <ng-container [ngTemplateOutlet]="opcoesDeAbertura" />
+    <ng-container
+      [ngTemplateOutlet]="opcoesDeAbertura"
+      [ngTemplateOutletContext]="{ $implicit: recurso.formaDeAberturaDoRecurso }"
+    />
   </select>
   <sel-recusas-do-campo [id]="idBase() + '-erros-abertura'" [recusas]="recusas('regraRecurso')" />
-  <ng-container [ngTemplateOutlet]="orientacaoDoResultado" />
+  @if (aberturaLegada(recurso.formaDeAberturaDoRecurso)) {
+    <ng-container [ngTemplateOutlet]="orientacaoDoResultado" />
+  }
 }
 @for (recurso of etapa()?.recursos ?? []; track $index) {
   <label [for]="idBase() + '-abertura-' + $index">Abertura do recurso {{ $index + 1 }}</label>
@@ -92,21 +97,35 @@
     [value]="recurso.formaDeAberturaDoRecurso ?? ''"
     (change)="abertura($index, valor($event))"
   >
-    <ng-container [ngTemplateOutlet]="opcoesDeAbertura" />
+    <ng-container
+      [ngTemplateOutlet]="opcoesDeAbertura"
+      [ngTemplateOutletContext]="{ $implicit: recurso.formaDeAberturaDoRecurso }"
+    />
   </select>
   <sel-recusas-do-campo
     [id]="idBase() + '-erros-abertura-' + $index"
     [recusas]="recusas('recursos', $index)"
   />
-  <ng-container [ngTemplateOutlet]="orientacaoDoResultado" />
+  @if (aberturaLegada(recurso.formaDeAberturaDoRecurso)) {
+    <ng-container [ngTemplateOutlet]="orientacaoDoResultado" />
+  }
 }
 <ng-template #orientacaoDoResultado>
   <p>Para resultado por banca, indique as bancas que publicam acima.</p>
 </ng-template>
-<ng-template #opcoesDeAbertura>
-  <option value="">Não definida</option>
-  <option value="RESULTADO_PRELIMINAR_CONSOLIDADO">Resultado preliminar consolidado</option>
-  <option value="RESULTADO_POR_BANCA">Resultado por banca</option>
+<ng-template #opcoesDeAbertura let-selecionada>
+  <option value="" [selected]="!selecionada">Não definida</option>
+  <option
+    value="RESULTADO_PRELIMINAR_CONSOLIDADO"
+    [selected]="selecionada === 'RESULTADO_PRELIMINAR_CONSOLIDADO'"
+  >
+    Resultado preliminar consolidado
+  </option>
+  @if (selecionada === 'RESULTADO_POR_BANCA') {
+    <option value="RESULTADO_POR_BANCA" [selected]="true">
+      Resultado por banca (ainda não pode ser gravado)
+    </option>
+  }
 </ng-template>
 @if (etapa(); as etapaAtual) {
   @if ((etapaAtual.tiposDeDecisao?.length ?? 0) > 0 || etapaAtual.regraDeDivisaoDeVotos) {

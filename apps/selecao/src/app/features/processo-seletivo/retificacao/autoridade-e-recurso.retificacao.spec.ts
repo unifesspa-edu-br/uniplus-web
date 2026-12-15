@@ -1,3 +1,4 @@
+import { FormaDeAberturaDoRecurso, RegraDeDivisaoDeVotos } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
@@ -86,14 +87,22 @@ it('reaplica as formas e os campos da etapa e detecta alteracoes concorrentes', 
       ...atual.cronograma,
       fases: atual.cronograma?.fases?.map((fase) => ({
         ...fase,
-        regraRecurso: { ...fase.regraRecurso, formaDeAberturaDoRecurso: 'RESULTADO_POR_BANCA' },
+        regraRecurso: {
+          ...fase.regraRecurso,
+          formaDeAberturaDoRecurso: FormaDeAberturaDoRecurso.RESULTADO_PRELIMINAR_CONSOLIDADO,
+        },
       })),
     },
     etapas: atual.etapas?.map((etapa) => ({
       ...etapa,
-      regraDeDivisaoDeVotos: 'RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA',
+      regraDeDivisaoDeVotos: RegraDeDivisaoDeVotos.RESULTADO_FAVORAVEL_A_PESSOA_CANDIDATA,
       publicacoesPrevistas: [{ atoCodigo: 'ATO', bancasQuePublicamChaves: ['a', 'b'] }],
-      recursos: [{ regraCodigo: 'REGRA', formaDeAberturaDoRecurso: 'RESULTADO_POR_BANCA' }],
+      recursos: [
+        {
+          regraCodigo: 'REGRA',
+          formaDeAberturaDoRecurso: FormaDeAberturaDoRecurso.RESULTADO_PRELIMINAR_CONSOLIDADO,
+        },
+      ],
     })),
   }));
   const editado = edicao.documento();
