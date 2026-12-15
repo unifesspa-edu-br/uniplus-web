@@ -96,4 +96,31 @@ describe('ListaDeInscricoesPorCursor', () => {
     await propagar();
     expect(lista.inscricoes()).toHaveLength(0);
   });
+
+  it('reinicia a primeira leitura ainda em andamento', async () => {
+    const leituraAnterior = pedido();
+    lista.recomecar();
+    await propagar();
+    const novaLeitura = pedido();
+    expect(leituraAnterior.cancelled).toBe(true);
+    novaLeitura.flush([FERNANDA]);
+    await propagar();
+    expect(lista.inscricoes()).toEqual([FERNANDA]);
+  });
+
+  it('mantém a página retida ao reiniciar uma releitura em andamento', async () => {
+    pedido().flush([FERNANDA]);
+    await propagar();
+    expect(lista.inscricoes()).toEqual([FERNANDA]);
+    lista.recomecar();
+    await propagar();
+    const leituraAnterior = pedido();
+    lista.recomecar();
+    await propagar();
+    expect(leituraAnterior.cancelled).toBe(true);
+    expect(lista.inscricoes()).toEqual([FERNANDA]);
+    pedido().flush([]);
+    await propagar();
+    expect(lista.inscricoes()).toEqual([]);
+  });
 });
