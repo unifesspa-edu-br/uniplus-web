@@ -1,6 +1,13 @@
 /** O que a conferência precisa saber de uma exigência documental declarada. */
 export interface ExigenciaDeclarada {
   readonly nome: string;
+  /** O nome da fase em que a exigência foi declarada, como a tela o mostra. */
+  readonly faseNome: string;
+  /**
+   * O que distingue a exigência das do mesmo documento na mesma fase, como a lista da fase a
+   * mostra: " (1º de 2)". Vazio quando ela é a única do documento na fase.
+   */
+  readonly posicaoNaFase: string;
   readonly decideResultado: boolean;
   readonly normaResolvida: boolean;
   /** Código da fase em que a exigência foi declarada. */
@@ -126,13 +133,18 @@ function problemaDeNormaPendente(exigencias: readonly ExigenciaDeclarada[]): rea
   if (semNorma.length === 0) return [];
   if (semNorma.length === 1) {
     return [
-      `A exigência "${semNorma[0].nome}" decide o resultado da análise e precisa da norma que a sustenta.`,
+      `A exigência ${citarExigencia(semNorma[0])} decide o resultado da análise e precisa da norma que a sustenta.`,
     ];
   }
-  const nomes = semNorma.map((e) => e.nome).join(', ');
+  const citadas = semNorma.map(citarExigencia).join('; ');
   return [
-    `${semNorma.length} exigências decidem o resultado da análise e precisam da norma que as sustenta: ${nomes}.`,
+    `${semNorma.length} exigências decidem o resultado da análise e precisam da norma que as sustenta: ${citadas}.`,
   ];
+}
+
+/** O documento com a posição na fase, e a fase: o bastante para achar a exigência na tela. */
+function citarExigencia(exigencia: ExigenciaDeclarada): string {
+  return `"${exigencia.nome}${exigencia.posicaoNaFase}" da fase "${exigencia.faseNome}"`;
 }
 
 /** O que a conferência precisa saber de um grupo de exigências. */
