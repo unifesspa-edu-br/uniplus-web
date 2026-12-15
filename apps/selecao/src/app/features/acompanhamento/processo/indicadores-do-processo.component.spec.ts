@@ -89,6 +89,17 @@ describe('IndicadoresDoProcessoComponent', () => {
     http.expectNone(() => true);
   });
 
+  it('solicita os indicadores com o tipo de mídia do contrato', async () => {
+    codigosPermitidos.set([PERMISSAO.selecao.processosAcompanhar]);
+    await mostrar(ID_A);
+    const pedido = http.expectOne(rota(ID_A));
+    expect(pedido.request.headers.get('Accept')).toBe(
+      'application/vnd.uniplus.indicadores-do-processo.v1+json',
+    );
+    pedido.flush(indicadores(ID_A, 'Inscrições recebidas', 42));
+    await atualizarTela();
+  });
+
   it.each([
     ['RASCUNHO', PERMISSAO.selecao.processosAcompanhar],
     ['PUBLICADO', PERMISSAO.selecao.processosConfigurar],
