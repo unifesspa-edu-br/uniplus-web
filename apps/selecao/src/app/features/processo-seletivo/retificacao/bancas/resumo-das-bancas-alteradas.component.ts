@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
+import { atendimentoDasModalidades } from './atendimento-das-modalidades';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { dataLegivelDaRetificacao } from '../data-legivel-da-retificacao';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
@@ -164,6 +165,7 @@ function campos(alteracoes: readonly CampoAlterado[], nomes: ReadonlyMap<string,
 }
 
 function valorDoCampo(campo: string, item: unknown, nomes: ReadonlyMap<string, string>): string {
+  if (campo === 'modalidadesDaConvocacao') return modalidadesPorExtenso(item, nomes);
   if (campo === 'dataDeLiberacao')
     return dataLegivelDaRetificacao(typeof item === 'string' ? item : undefined);
   if (campo === 'formaDaSessao') return typeof item === 'string' ? item : 'não definida';
@@ -175,11 +177,16 @@ function valorDoCampo(campo: string, item: unknown, nomes: ReadonlyMap<string, s
   return valor(item, nomes);
 }
 
+function modalidadesPorExtenso(item: unknown, nomes: MapaDeNomes): string {
+  const modalidades = item as readonly string[] | null | undefined;
+  const atendimento = atendimentoDasModalidades(modalidades);
+  return atendimento === 'algumas' ? `somente ${valor(modalidades, nomes)}` : atendimento;
+}
+
 function valor(item: unknown, nomes: ReadonlyMap<string, string>): string {
   if (item == null || item === '') return 'não informado';
   if (typeof item === 'boolean') return item ? 'sim' : 'não';
-  if (Array.isArray(item))
-    return item.length ? item.map((elemento) => valor(elemento, nomes)).join(', ') : 'todas';
+  if (Array.isArray(item)) return item.map((elemento) => valor(elemento, nomes)).join(', ');
   if (typeof item === 'object') return faixa(item, nomes);
   if (typeof item === 'number') return String(item);
   return typeof item === 'string' ? nomeDoCatalogo(nomes, item) : nomeDoCatalogo(nomes, '');

@@ -6,7 +6,6 @@ import type {
   DocumentoDaConfiguracaoPublicacaoPrevista,
   RegraDeDivisaoDeVotos,
 } from '@uniplus/shared-data/selecao';
-import { mudou } from '../../wizard/documento/mudou';
 import { diferencasDosMotivos } from './diferencas-dos-motivos';
 import { identidadeDaParte } from '../identidade-da-parte';
 import { diferencasDaConferencia } from './diferencas-da-conferencia';
@@ -232,8 +231,7 @@ function campoMudou(campo: string, antes: unknown, depois: unknown): boolean {
 }
 
 function modalidadesMudaram(antes: unknown, depois: unknown): boolean {
-  if (!mudou(antes, depois)) return false;
-  return JSON.stringify(antes ?? []) !== JSON.stringify(depois ?? []);
+  return JSON.stringify(antes ?? null) !== JSON.stringify(depois ?? null);
 }
 
 function iguais(antes: unknown, depois: unknown): boolean {
