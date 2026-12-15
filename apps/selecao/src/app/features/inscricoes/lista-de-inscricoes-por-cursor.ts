@@ -1,5 +1,5 @@
-import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
-import { UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
+import { type HttpResourceRequest } from '@angular/common/http';
 import {
   ProblemI18nService,
   STATUS_HTTP,
@@ -10,15 +10,12 @@ import {
   type ApiResult,
   type Cursor,
   type CursorPagina,
+  type JanelaDaPagina,
 } from '@uniplus/shared-core/http';
-import {
-  SELECAO_BASE_PATH,
-  inscricoesDoProcessoRequest,
-  type InscricaoDoProcessoDto,
-} from '@uniplus/shared-data/selecao';
+import { type InscricaoDoProcessoDto } from '@uniplus/shared-data/selecao';
 
 /** Itens por página iniciais. */
-export const PAGE_SIZE_INICIAL = 50;
+export const LIMITE_INICIAL = 50;
 
 /**
  * Onde a leitura da lista está; `nao-encontrado` (404) e `acesso-negado` (403) são recusas da API,
@@ -33,36 +30,26 @@ export type SituacaoDaLista =
 
 interface PaginaLida {
   readonly itens: readonly InscricaoDoProcessoDto[];
+  readonly total: number | null;
   readonly cursores: { readonly anterior: Cursor | null; readonly proximo: Cursor | null };
 }
 
-const SEM_PAGINA: PaginaLida = { itens: [], cursores: { anterior: null, proximo: null } };
+const SEM_PAGINA: PaginaLida = {
+  itens: [],
+  total: null,
+  cursores: { anterior: null, proximo: null },
+};
 
-/**
- * O que a lista das inscrições do processo sabe: a página corrente e os cursores. Provido pelo
- * componente da lista, porque descreve um processo só e some com ele.
- *
- * A lista mostra o que a API devolve; a decisão de visibilidade é dela. As leituras são
- * `useApiResource` (ADR-0018): trocar a página ou o limite cancela a leitura em curso, então a
- * última escolha é a que vale. A página anterior continua em tela enquanto a nova carrega e depois
- * de uma falha de navegação, para o pager não sumir sob o operador (ADR-0026).
- */
-@Injectable()
-export class InscricoesDoProcesso {
-  private readonly basePath = inject(SELECAO_BASE_PATH);
+interface EntradaDaLista {
+  readonly escopo: Signal<string | null>;
+  readonly pedido: (janela: JanelaDaPagina) => HttpResourceRequest | undefined;
+}
+
+/** Página corrente e cursores de uma lista de inscrições. */
+export class ListaDeInscricoesPorCursor {
   private readonly problemI18n = inject(ProblemI18nService);
-  private readonly usuario = inject(UserContextService);
-
-  readonly processoId = signal<string | null>(null);
-  readonly limite = signal(PAGE_SIZE_INICIAL);
-  private readonly idDoUsuario = computed(() =>
-    this.usuario.isAuthenticated() ? (this.usuario.user()?.id ?? null) : null,
-  );
-  private readonly chave = computed(() => {
-    const pessoa = this.idDoUsuario();
-    const id = this.processoId();
-    return pessoa !== null && id !== null ? `${pessoa}|${id}` : null;
-  });
+  readonly limite = signal(LIMITE_INICIAL);
+  private readonly chave = computed(() => this.entrada.escopo());
   /** Conta os descartes: a página retida só vale na leitura em que foi lida, mesmo que ninguém a tenha lido no intervalo. */
   private readonly descartes = signal(0);
   private readonly chaveDaLeitura = computed(() => {
@@ -75,13 +62,12 @@ export class InscricoesDoProcesso {
     computation: () => undefined,
   });
   /** A lista voltou à primeira página porque o cursor da navegação deixou de valer. */
-  readonly recomecou = signal(false);
+  readonly recomecou = linkedSignal({ source: this.chave, computation: () => false });
 
   private readonly lista = useApiResource<readonly InscricaoDoProcessoDto[]>(() => {
-    const id = this.processoId();
-    if (this.chave() === null || id === null) return undefined;
+    if (this.chave() === null) return undefined;
     const pagina = this.pagina();
-    return inscricoesDoProcessoRequest(this.basePath, id, {
+    return this.entrada.pedido({
       cursor: pagina?.cursor,
       direction: pagina?.direction,
       limit: pagina === undefined ? this.limite() : undefined,
@@ -112,15 +98,12 @@ export class InscricoesDoProcesso {
       if (fonte.falhou || fonte.resultado?.ok === false)
         return fonte.primeira ? SEM_PAGINA : retida;
       if (fonte.resultado === undefined) return retida;
-      const link = fonte.resultado.headers?.get('Link') ?? null;
-      return {
-        itens: fonte.resultado.data,
-        cursores: { anterior: extractPrevCursor(link), proximo: extractNextCursor(link) },
-      };
+      return paginaDaResposta(fonte.resultado, fonte.primeira, retida.total);
     },
   });
 
   readonly inscricoes = computed(() => this.ultimaPagina().itens);
+  readonly total = computed(() => this.ultimaPagina().total);
   readonly cursores = computed(() => this.ultimaPagina().cursores);
   readonly carregando = this.lista.isLoading;
 
@@ -137,7 +120,7 @@ export class InscricoesDoProcesso {
     return this.lista.value() === undefined ? { estado: 'lendo' } : { estado: 'lido' };
   });
 
-  constructor() {
+  constructor(private readonly entrada: EntradaDaLista) {
     // O cursor deixou de continuar a consulta: repeti-lo repetiria a recusa, então recomeça.
     useCursorObsoletoRecovery({
       problem: this.lista.problem,
@@ -147,18 +130,16 @@ export class InscricoesDoProcesso {
     });
   }
 
-  /** Lê o processo indicado desde a primeira página. */
-  abrir(processoId: string): void {
+  recomecar(): void {
     this.recomecou.set(false);
-    this.pagina.set(undefined);
-    this.processoId.set(processoId);
+    if (this.pagina() === undefined) this.lista.reload();
+    else this.pagina.set(undefined);
   }
 
   descartar(): void {
     this.descartes.update((n) => n + 1);
     this.recomecou.set(false);
     this.pagina.set(undefined);
-    this.processoId.set(null);
   }
 
   proximaPagina(): void {
@@ -187,4 +168,25 @@ export class InscricoesDoProcesso {
   tentarNovamente(): boolean {
     return this.lista.reload();
   }
+}
+
+function totalDoCabecalho(valor: string | null): number | null {
+  if (valor === null || !/^\d+$/.test(valor)) return null;
+  const total = Number(valor);
+  return Number.isSafeInteger(total) ? total : null;
+}
+
+function paginaDaResposta(
+  resultado: Extract<ApiResult<readonly InscricaoDoProcessoDto[]>, { ok: true }>,
+  primeira: boolean,
+  totalAnterior: number | null,
+): PaginaLida {
+  const link = resultado.headers?.get('Link') ?? null;
+  return {
+    itens: resultado.data,
+    total: primeira
+      ? totalDoCabecalho(resultado.headers?.get('X-Total-Count') ?? null)
+      : totalAnterior,
+    cursores: { anterior: extractPrevCursor(link), proximo: extractNextCursor(link) },
+  };
 }

@@ -1,4 +1,4 @@
-@let situacao = inscricoes.situacao();
+@let situacao = lista.situacao();
 @if (acesso() === 'verificando') {
   <p class="insc-page__lendo" role="status">
     <ui-spinner spinnerSize="sm" [decorativo]="true" />
@@ -15,19 +15,19 @@
     O processo seletivo não existe ou não está disponível para você.
   </ui-alert>
 } @else {
-  @if (inscricoes.recomecou()) {
+  @if (lista.recomecou()) {
     <ui-alert variant="info" heading="A lista voltou à primeira página">
       A página que você abriu não existe mais, porque a lista mudou.
     </ui-alert>
   }
   <ui-falha-de-leitura titulo="Não foi possível carregar as inscrições" [leitura]="leitura" />
 
-  @if (situacao.estado !== 'falha' || inscricoes.inscricoes().length > 0) {
+  @if (situacao.estado !== 'falha' || lista.inscricoes().length > 0) {
     <section class="panel" aria-labelledby="insc-page-titulo">
       <div class="panel-head">
         <div class="panel-head__title">
           <h2 id="insc-page-titulo" tabindex="-1">Inscrições enviadas</h2>
-          @if (inscricoes.carregando()) {
+          @if (lista.carregando()) {
             <span class="insc-page__lendo" [uiIndicadorDaLeitura]="leitura">
               <ui-spinner spinnerSize="sm" [decorativo]="true" />
               Carregando
@@ -36,8 +36,8 @@
         </div>
       </div>
 
-      <div [attr.aria-busy]="inscricoes.carregando() ? 'true' : null">
-        @if (inscricoes.inscricoes().length > 0) {
+      <div [attr.aria-busy]="lista.carregando() ? 'true' : null">
+        @if (lista.inscricoes().length > 0) {
           @let col = colunas();
           <div
             class="table-responsive table-responsive--acoes-fixas"
@@ -120,12 +120,7 @@
                         icon="pi-folder-open"
                         [accessibleName]="linha.nomeDoLink"
                         tooltip="Abrir inscrição"
-                        [link]="[
-                          '/processo-seletivo',
-                          inscricoes.processoId(),
-                          'inscricoes',
-                          linha.id,
-                        ]"
+                        [link]="['/processo-seletivo', processoId(), 'inscricoes', linha.id]"
                       />
                     </td>
                   </tr>
@@ -151,13 +146,13 @@
     <ui-list-footer
       navigationLabel="Paginação das inscrições"
       [pageSizeOptions]="opcoesLimite"
-      [pageSize]="inscricoes.limite()"
+      [pageSize]="lista.limite()"
       (pageSizeChange)="aoTrocarLimite($event)"
-      [hasRows]="inscricoes.inscricoes().length > 0 || situacao.estado === 'falha'"
-      [hasPrevious]="inscricoes.cursores().anterior !== null"
-      [hasNext]="inscricoes.cursores().proximo !== null"
-      (previous)="inscricoes.paginaAnterior()"
-      (next)="inscricoes.proximaPagina()"
+      [hasRows]="lista.inscricoes().length > 0 || situacao.estado === 'falha'"
+      [hasPrevious]="lista.cursores().anterior !== null"
+      [hasNext]="lista.cursores().proximo !== null"
+      (previous)="lista.paginaAnterior()"
+      (next)="lista.proximaPagina()"
     />
   </ng-template>
 }
