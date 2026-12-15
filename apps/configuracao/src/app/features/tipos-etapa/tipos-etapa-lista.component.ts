@@ -68,8 +68,14 @@ export class TiposEtapaListaComponent {
   }
 
   protected resumoDoQueAdmite(tipo: TipoEtapaDto): string {
-    const { admitePontuacao, admiteEliminacao } = tipo.avaliacao;
-    if (admitePontuacao && admiteEliminacao) return 'Compor a nota final e eliminar';
-    return admitePontuacao ? 'Só compor a nota final' : 'Só eliminar';
+    const { admitePontuacao, admiteEliminacao, admiteConferencia } = tipo.avaliacao;
+    const indicacoes = [
+      [admitePontuacao, 'compor a nota final'],
+      [admiteEliminacao, 'eliminar'],
+      [admiteConferencia, 'conferir'],
+    ] as const;
+    const rotulos = indicacoes.filter(([admite]) => admite).map(([, rotulo]) => rotulo);
+    const resumo = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(rotulos);
+    return rotulos.length === 1 ? `Só ${resumo}` : resumo.charAt(0).toUpperCase() + resumo.slice(1);
   }
 }

@@ -101,7 +101,11 @@
         <h3 id="cfg-etapa-carater" class="form-section__title">O que a etapa pode fazer</h3>
         <fieldset
           class="field"
-          [class.is-error]="erroDoCampo('admitePontuacao') || erroDoCampo('admiteEliminacao')"
+          [class.is-error]="
+            erroDoCampo('admitePontuacao') ||
+            erroDoCampo('admiteEliminacao') ||
+            erroDoCampo('admiteConferencia')
+          "
         >
           <legend class="field__label is-required">Admite</legend>
           <div class="cfg-tipos-etapa__opcoes">
@@ -133,10 +137,25 @@
               <span class="checkbox__box" aria-hidden="true"></span>
               Eliminar candidato
             </label>
+            <label class="checkbox">
+              <input
+                type="checkbox"
+                formControlName="admiteConferencia"
+                [attr.aria-describedby]="
+                  erroDoCampo('admiteConferencia')
+                    ? 'cfg-etapa-admite-ajuda cfg-etapa-conferencia-erro'
+                    : 'cfg-etapa-admite-ajuda'
+                "
+                [attr.aria-invalid]="erroDoCampo('admiteConferencia') ? 'true' : null"
+              />
+              <span class="checkbox__box" aria-hidden="true"></span>
+              Admitir conferência
+            </label>
           </div>
           <span class="field__hint" id="cfg-etapa-admite-ajuda">
             Ao menos um. Só quem compõe a nota final pode ter peso; só quem elimina pode ter nota
-            mínima.
+            mínima. Conferência: permite que etapas deste tipo só confiram o que foi enviado e peçam
+            reenvio, sem pontuar nem eliminar.
           </span>
           @if (recusasDoCampo('admitePontuacao').length > 0) {
             <ui-recusa-do-campo
@@ -148,6 +167,12 @@
             <ui-recusa-do-campo
               id="cfg-etapa-eliminacao-erro"
               [recusas]="recusasDoCampo('admiteEliminacao')"
+            />
+          }
+          @if (recusasDoCampo('admiteConferencia').length > 0) {
+            <ui-recusa-do-campo
+              id="cfg-etapa-conferencia-erro"
+              [recusas]="recusasDoCampo('admiteConferencia')"
             />
           }
         </fieldset>
