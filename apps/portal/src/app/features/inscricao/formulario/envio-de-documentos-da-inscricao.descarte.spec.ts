@@ -147,6 +147,32 @@ describe('descarte de alterações de arquivos', () => {
     expect(documentos.mudancas()).toBe(1);
   });
 
+  it('sem resposta, esquecer o envio retira o arquivo e repetir pede nova URL', async () => {
+    const documentos = envio();
+    const arquivo = new File(['arquivo'], 'arquivo.pdf');
+    await documentos.enviar(ALVO, arquivo, vi.fn());
+    api.confirmarEnvioDeDocumento.mockReturnValueOnce(of(falhaDaApi(500)));
+    await documentos.enviar(ALVO, arquivo, vi.fn());
+    api.descartarAlteracoesDeArquivos.mockReturnValue(of(falhaDaApi(0)));
+    expect(await documentos.descartarAlteracoes()).toMatchObject({ ok: false });
+    expect(documentos.arquivos()).toHaveLength(1);
+    documentos.esquecerOQueFoiEnviado();
+    expect(documentos.arquivos()).toEqual([]);
+    await documentos.enviar(ALVO, arquivo, vi.fn());
+    expect(api.iniciarEnvioDeDocumento).toHaveBeenCalledTimes(3);
+    expect(upload.enviar).toHaveBeenCalledTimes(3);
+  });
+
+  it('a resposta 5xx mantém os arquivos e avança a revisão', async () => {
+    const documentos = envio();
+    await documentos.enviar(ALVO, new File(['arquivo'], 'arquivo.pdf'), vi.fn());
+    const revisao = documentos.mudancas();
+    api.descartarAlteracoesDeArquivos.mockReturnValue(of(falhaDaApi(503)));
+    expect(await documentos.descartarAlteracoes()).toMatchObject({ ok: false });
+    expect(documentos.arquivos()).toHaveLength(1);
+    expect(documentos.mudancas()).toBe(revisao + 1);
+  });
+
   it('mostra a mensagem padrão quando não há resposta', async () => {
     api.descartarAlteracoesDeArquivos.mockReturnValue(of(falhaDaApi(0)));
     expect(await envio().descartarAlteracoes()).toEqual({

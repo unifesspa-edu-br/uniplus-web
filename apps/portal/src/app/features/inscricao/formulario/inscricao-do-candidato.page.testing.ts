@@ -371,7 +371,6 @@ export class CenarioDaInscricao {
       provedorDaLista(() => this.servico.inscricao),
     ];
   }
-
   private provedorDoEnvioDeDocumentos(): Provider {
     const paraOProcesso = () => ({
       arquivos: this.arquivosDoEnvio,
@@ -380,6 +379,7 @@ export class CenarioDaInscricao {
       enviar: vi.fn(),
       remover: this.removerDoEnvio,
       descartarAlteracoes: this.descartarDoEnvio,
+      esquecerOQueFoiEnviado: vi.fn(),
     });
     return { provide: EnvioDeDocumentosDaInscricao, useValue: { paraOProcesso } };
   }

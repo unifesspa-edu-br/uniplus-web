@@ -2,6 +2,7 @@ import { Injectable, type Signal, computed, inject, signal } from '@angular/core
 import { firstValueFrom } from 'rxjs';
 import {
   type ProblemDetails,
+  type ApiFailure,
   ProblemI18nService,
   type EnvioComEtag,
   ENDERECO_DE_ENVIO_VENCIDO,
@@ -52,6 +53,7 @@ const CORRECAO_PENDENTE_NAO_ENCONTRADA =
 export type DesfechoDoDescarte = { ok: true } | { ok: false; mensagem: string };
 export type EnvioDeDocumentosDoProcesso = EnvioDeDocumentos & {
   descartarAlteracoes(): Promise<DesfechoDoDescarte>;
+  esquecerOQueFoiEnviado(): void;
 };
 
 type AoAndar = Parameters<EnvioDeDocumentos['enviar']>[2];
@@ -86,9 +88,18 @@ function recusaDoArmazenamento(armazenado: EnvioComEtag, mensagem: string): Desf
   const falha = { ok: false as const, mensagem, podeTentarDeNovo: true };
   if (armazenado.ok) return null;
   if (armazenado.expirada) return ENDERECO_VENCIDO;
-  const semRespostaOuDoServidor =
-    armazenado.status === SEM_RESPOSTA || armazenado.status >= STATUS_DE_SERVIDOR;
-  return { ...falha, podeTentarDeNovo: semRespostaOuDoServidor };
+  return { ...falha, podeTentarDeNovo: semRespostaOuErroDoServidor(armazenado.status) };
+}
+
+function semRespostaOuErroDoServidor(status: number): boolean {
+  return status === SEM_RESPOSTA || status >= STATUS_DE_SERVIDOR;
+}
+
+function correcaoJaEncerrada(resultado: ApiFailure): boolean {
+  return (
+    resultado.status === NAO_ENCONTRADO &&
+    resultado.problem.code === CORRECAO_PENDENTE_NAO_ENCONTRADA
+  );
 }
 
 class EnvioNoProcesso implements EnvioDeDocumentosDoProcesso {
@@ -125,20 +136,18 @@ class EnvioNoProcesso implements EnvioDeDocumentosDoProcesso {
 
   private async descartarArquivos(): Promise<DesfechoDoDescarte> {
     const resultado = await this.comandos.descartarAlteracoes();
-    if (
-      resultado.ok ||
-      (resultado.status === NAO_ENCONTRADO &&
-        resultado.problem.code === CORRECAO_PENDENTE_NAO_ENCONTRADA)
-    ) {
+    if (resultado.ok || correcaoJaEncerrada(resultado)) {
       this.esquecerOQueFoiEnviado();
       this.revisaoAvancou();
       return { ok: true };
     }
-    if (resultado.status === CONFLITO || resultado.status === SEM_RESPOSTA) this.revisaoAvancou();
+    if (resultado.status === CONFLITO || semRespostaOuErroDoServidor(resultado.status)) {
+      this.revisaoAvancou();
+    }
     return { ok: false, mensagem: this.explicar(resultado.problem) };
   }
 
-  private esquecerOQueFoiEnviado(): void {
+  esquecerOQueFoiEnviado(): void {
     this.confirmados.set([]);
     this.tentativas = new WeakMap();
     this.comandos.esquecerRemocoesInconclusivas();

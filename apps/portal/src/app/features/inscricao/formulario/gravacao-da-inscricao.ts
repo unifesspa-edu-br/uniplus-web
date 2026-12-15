@@ -20,7 +20,7 @@ import {
   corpoDaGravacao,
   mesmoConteudoGravado,
 } from './corpo-da-inscricao';
-import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
+import { ConferenciaDaGravacao, correcaoPendenteEncerrou } from './conferencia-da-gravacao';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 import { edicoesDaTela } from './edicoes-nao-salvas';
 import { EscolhaDoCurso, type RecusasMostradas } from './escolha-do-curso';
@@ -152,15 +152,14 @@ export class GravacaoDaInscricao {
     formulario?: FormularioParaConflito,
   ): void {
     this.relendoARevisao.set(false);
-    if (!resultado.ok) {
-      // Com o ETag velho na tela, o próximo salvar seria recusado e as respostas se perderiam.
-      this.leitura.motivoDoRecarregar.set('incerta');
-      return;
-    }
+    // Com o ETag velho na tela, o próximo salvar seria recusado e as respostas se perderiam.
+    if (!resultado.ok) return this.leitura.motivoDoRecarregar.set('incerta');
     const atual = this.leitura.inscricao();
-    if (atual && mesmoConteudoGravado(atual, resultado.data)) {
+    if (correcaoPendenteEncerrou(atual, resultado.data))
+      this.envioDeDocumentos()?.esquecerOQueFoiEnviado();
+    if (atual && mesmoConteudoGravado(atual, resultado.data))
       this.leitura.adotarRevisao(resultado.data);
-    } else this.recarregarPorConflito(formulario, 'outra');
+    else this.recarregarPorConflito(formulario, 'outra');
   }
 
   private concluirOSalvar(inscricao: InscricaoDto, revisao: number): void {
