@@ -31,6 +31,7 @@ type ValoresDaEtapa = ReturnType<FormGroup<EtapaForm>['getRawValue']>;
 const CAMPOS: ReadonlySet<string> = new Set<keyof EtapaForm>([
   'codigo',
   'nome',
+  'admiteConferencia',
   'admitePontuacao',
   'admiteEliminacao',
   'exigeCorrecaoIndependente',
