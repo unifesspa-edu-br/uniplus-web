@@ -67,9 +67,9 @@ export const ERICK: PessoaFicticia = {
 const NOTAS_PADRAO = ['611.1', '722.2', '833.3', '544.4', '960'];
 const SITUACOES_PADRAO = ['7', '7', '7', '7', '7'];
 
-/** A `rodada` desloca todos os números, e com eles o hash do arquivo: um arquivo por importação. */
-export function numeroDeInscricao(ordem: number, rodada = 0): string {
-  return String(240000000000 + rodada * 1000 + ordem);
+/** A `sequenciaDaImportacao` desloca todos os números, e com eles o hash do arquivo: um arquivo por importação. */
+export function numeroDeInscricao(ordem: number, sequenciaDaImportacao = 0): string {
+  return String(240000000000 + sequenciaDaImportacao * 1000 + ordem);
 }
 
 /** Os campos que seguem as notas e as situações: nascimento, sexo, cidade e unidade da federação. */
@@ -89,9 +89,9 @@ export function linha(
   pessoa: PessoaFicticia,
   ordem: number,
   cpf: string = pessoa.cpf,
-  rodada = 0,
+  sequenciaDaImportacao = 0,
 ): string {
-  const identificacao = [numeroDeInscricao(ordem, rodada), cpf, pessoa.nome];
+  const identificacao = [numeroDeInscricao(ordem, sequenciaDaImportacao), cpf, pessoa.nome];
   const resultado = [...NOTAS_PADRAO, ...SITUACOES_PADRAO];
   return [...identificacao, ...resultado, ...camposDaPessoa(pessoa)].join(';');
 }
@@ -119,7 +119,7 @@ export function retornoComTodosPresentes(inscritas: readonly PessoaFicticia[]): 
   return arquivoDeRetorno(inscritas.map((pessoa, indice) => linha(pessoa, indice + 1)));
 }
 
-/** Uma inscrita fica de fora do arquivo: o Uni+ a conta como inscrita sem nota. */
+/** Uma inscrita fica sem linha em todos os arquivos. */
 export function retornoSemUmInscrito(
   inscritas: readonly PessoaFicticia[],
   ausente: PessoaFicticia,

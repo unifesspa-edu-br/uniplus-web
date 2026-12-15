@@ -2,19 +2,11 @@ import { expect, test } from '@playwright/test';
 import {
   ERICK,
   HELENA,
-  KEVIN,
   retornoComLinhaSemInscrito,
   retornoDe23Campos,
   retornoSemUmInscrito,
 } from '../fixtures/arquivo-do-inep-sintetico';
-import {
-  LEIAUTES,
-  cpfMascarado,
-  json,
-  lote,
-  problema,
-  simularApi,
-} from '../fixtures/notas-do-enem';
+import { LEIAUTES, json, problema, simularApi } from '../fixtures/notas-do-enem';
 import {
   INSCRITAS,
   abrir,
@@ -58,71 +50,42 @@ test.describe('Notas do ENEM do processo', () => {
     expect(registro.importacoes).toEqual([]);
   });
 
-  test('importa o arquivo e mostra o resultado em abas, com a linha sem inscrito mascarada', async ({
-    page,
-  }) => {
+  test('importa o arquivo e informa os CPFs atualizados sem dados pessoais', async ({ page }) => {
     const retorno = retornoComLinhaSemInscrito(INSCRITAS, ERICK);
     const registro = await simularApi(page);
     await abrir(page);
     await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
-    const cartao = cartaoDeImportacao(page);
-    await cartao
-      .getByLabel('Leiaute do arquivo de retorno')
-      .selectOption({ label: 'Retorno do INEP com 20 campos, a partir da edição de 2024 (v1)' });
+    await escolherLeiauteDeRetorno(page);
     await escolherArquivo(page, 'retorno-inep-2025.txt', retorno);
-
+    const cartao = cartaoDeImportacao(page);
     await cartao.getByRole('button', { name: 'Importar notas' }).click();
-
-    const titulo = cartao.getByRole('heading', { name: 'Resultado da importação' });
-    await expect(titulo).toBeFocused();
+    await expect(cartao.getByRole('heading', { name: 'Resultado da importação' })).toBeFocused();
+    await expect(cartao.getByText('3 CPFs atualizados.')).toBeVisible();
     await expect(
-      cartao.getByText(
-        'Lote importado: 2 inscritos com nota, 1 sem nota, 1 linha sem inscrito, 1 inscrito em conflito, 1 inscrito ausente.',
-      ),
+      cartao.getByText('As pessoas que não estão no arquivo mantêm a nota que já tinham.'),
     ).toBeVisible();
-    await expect(cartao.getByRole('tab')).toHaveText([
-      /Sem nota\s*1/,
-      /Ausentes\s*1/,
-      /Linhas sem inscrito\s*1/,
-      /Conflitos\s*1/,
-    ]);
-
-    await cartao.getByRole('tab', { name: /^Linhas sem inscrito/ }).click();
-    const semInscrito = cartao.getByRole('tabpanel').getByRole('row').nth(1);
-    await expect(semInscrito).toContainText('14');
-    await expect(semInscrito).toContainText(ERICK.nome);
-    await expect(semInscrito).toContainText('Masculino');
-    await expect(semInscrito).toContainText(cpfMascarado(ERICK.cpf));
-
-    await cartao.getByRole('tab', { name: /^Ausentes/ }).click();
-    const ausente = cartao.getByRole('tabpanel').getByRole('row').nth(1);
-    await expect(ausente).toContainText('INS-0005');
-    await expect(ausente).toContainText(KEVIN.nome);
-    await expect(ausente).toContainText('Medicina — Marabá — Integral');
-    await expect(ausente).toContainText('2ª opção: Enfermagem — Marabá — Integral');
-    await expect(ausente).toContainText('Matemática, Redação');
-
-    await cartao.getByRole('tab', { name: /^Conflitos/ }).click();
-    const conflito = cartao.getByRole('tabpanel').getByRole('row').nth(1);
-    await expect(conflito).toContainText('INS-0004');
-    await expect(conflito).toContainText('2 e 4');
-
+    await expect(cartao.getByRole('tab')).toHaveCount(0);
+    for (const pessoa of [...INSCRITAS, ERICK])
+      await expect(cartao.getByText(pessoa.nome)).toHaveCount(0);
     expect(registro.importacoes).toHaveLength(1);
     expect(registro.importacoes[0].includes(retorno)).toBe(true);
     await expect(page.locator('.uni-uploader__item')).toHaveCount(0);
     await semNenhumCpfNaTela(page);
   });
 
-  test('o arquivo que já é o do lote vigente diz que nada mudou', async ({ page }) => {
-    await simularApi(page, { importar: json(lote({ ocorrencias: [], ausentes: [] }), 200) });
+  test('arquivo já importado antes diz que nada mudou', async ({ page }) => {
+    await simularApi(page, {
+      importar: json(
+        { id: '01960000-0000-7000-0000-0000000005dd', totalDeInscritosAtualizados: 3 },
+        200,
+      ),
+    });
     await abrir(page);
     await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
     await escolherLeiauteDeRetorno(page);
     await escolherArquivo(page, 'retorno-inep-2025.txt', retornoSemUmInscrito(INSCRITAS, HELENA));
-
     await cartaoDeImportacao(page).getByRole('button', { name: 'Importar notas' }).click();
-
-    await expect(page.getByText('Este arquivo já é o do lote vigente. Nada mudou.')).toBeVisible();
+    await expect(page.getByText('Este arquivo já foi importado antes. Nada mudou.')).toBeVisible();
   });
 
   test('arquivo fora do leiaute: nenhuma nota gravada e posição da recusa', async ({ page }) => {

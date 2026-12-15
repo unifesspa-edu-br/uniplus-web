@@ -1,7 +1,8 @@
+import { responderInscricoesSemLinha } from './inscricoes-sem-linha-do-enem';
 import type { Page, Request, Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
-import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
-import { ERICK, FERNANDA, HELENA, KEVIN, type PessoaFicticia } from './arquivo-do-inep-sintetico';
+import { PERMISSOES_DAS_NOTAS_DO_ENEM } from '../support/permissoes';
+import { ERICK, FERNANDA, KEVIN, type PessoaFicticia } from './arquivo-do-inep-sintetico';
 
 /**
  * API simulada da tela de notas do ENEM, no formato real (vendor MIME e `problem+json`). O CI do
@@ -14,6 +15,7 @@ export const ROTA_DA_TELA = `/processo-seletivo/${PROCESSO_ID}/notas-do-enem`;
 
 const CORS = {
   'access-control-allow-origin': '*',
+  'access-control-expose-headers': 'Link, X-Page-Size, X-Total-Count',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-allow-headers': 'authorization, accept, content-type',
 };
@@ -24,6 +26,7 @@ export interface RespostaSimulada {
   readonly status: number;
   readonly contentType: string;
   readonly body: string;
+  readonly headers?: Record<string, string>;
 }
 
 export function json(corpo: unknown, status = 200): RespostaSimulada {
@@ -144,7 +147,6 @@ export function lote(sobrescritas: Record<string, unknown> = {}): Record<string,
   return {
     ...identificacaoDoLote(),
     ...totaisDoLote(),
-    vigente: true,
     ocorrencias: ocorrenciasDoLote(),
     ausentes: ausentesDoLote(),
     ...sobrescritas,
@@ -170,7 +172,7 @@ function totaisDoLote() {
     totalDeLinhas: 5,
     totalDeInscritosComNota: 2,
     totalDeLancamentos: 10,
-    totalDeInscritosSemLinha: 1,
+    totalDeInscritosAtualizados: 3,
     totalDeInscritosAusentes: 1,
     totalDeLinhasSemInscrito: 1,
     totalDeInscritosEmConflito: 1,
@@ -178,15 +180,10 @@ function totaisDoLote() {
 }
 
 function ocorrenciasDoLote() {
-  return [
-    ocorrenciaDoInscrito(HELENA, 'INSCRITO_SEM_LINHA', 'INS-0003', null),
-    ocorrenciaDoInscrito(FERNANDA, 'CONFLITO', 'INS-0004', [2, 4]),
-    linhaSemInscrito(),
-  ];
+  return [ocorrenciaDoInscrito(FERNANDA, 'CONFLITO', 'INS-0004', [2, 4]), linhaSemInscrito()];
 }
 
 const ROTULOS_DAS_OCORRENCIAS: Record<string, string> = {
-  INSCRITO_SEM_LINHA: 'Inscrito sem linha',
   CONFLITO: 'Conflito',
 };
 
@@ -258,6 +255,9 @@ export interface Cenario {
   readonly lotePorId?: unknown;
   /** Quando verdadeiro, as leituras do processo falham, como com a API fora do ar. */
   readonly semApi?: boolean;
+  readonly permissoes?: readonly string[];
+  readonly inscricoesSemLinha?: RespostaSimulada;
+  readonly paginarInscricoesSemLinha?: boolean;
 }
 
 export interface Registro {
@@ -265,18 +265,19 @@ export interface Registro {
   readonly envios: string[];
   /** Corpo cru de cada POST de importação, em ordem. */
   readonly importacoes: Buffer[];
+  readonly listas: string[];
 }
 
 /** Instala a API simulada e devolve o que a tela enviou a ela. */
 export async function simularApi(page: Page, cenario: Cenario = {}): Promise<Registro> {
-  const registro: Registro = { envios: [], importacoes: [] };
+  const registro: Registro = { envios: [], importacoes: [], listas: [] };
   const edicao = '2025';
   const escopo = `/api/selecao/processos-seletivos/${PROCESSO_ID}/etapas/${ETAPA_ID}/edicoes-do-enem/${edicao}`;
 
   await page.route(/\/api\//, (route: Route) =>
     atenderRequisicao(route, escopo, cenario, registro),
   );
-  await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
+  await mockPermissoesEfetivas(page, cenario.permissoes ?? PERMISSOES_DAS_NOTAS_DO_ENEM);
   return registro;
 }
 
@@ -290,7 +291,7 @@ async function atenderRequisicao(
   if (requisicao.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
   if (cenario.semApi) return route.abort('connectionrefused');
   const resposta = responder(requisicao, escopo, cenario, registro);
-  await route.fulfill({ ...resposta, headers: CORS });
+  await route.fulfill({ ...resposta, headers: { ...CORS, ...resposta.headers } });
 }
 
 function responderEnvios(
@@ -310,7 +311,7 @@ function responderLotes(
 ): RespostaSimulada {
   if (requisicao.method() !== 'POST') return json(cenario.lotes ?? []);
   registro.importacoes.push(requisicao.postDataBuffer() ?? Buffer.alloc(0));
-  return cenario.importar ?? json(lote(), 201);
+  return cenario.importar ?? json({ id: ID_DO_LOTE, totalDeInscritosAtualizados: 3 }, 201);
 }
 
 function responderSnapshot(cenario: Cenario): RespostaSimulada {
@@ -342,9 +343,22 @@ function responder(
   const { pathname } = new URL(requisicao.url());
   const rotas: Record<string, () => RespostaSimulada> = {
     ...rotasDeConsultaDoProcesso(requisicao, cenario),
+    ...rotasDaEdicao(requisicao, escopo, cenario, registro),
+  };
+  return rotas[pathname]?.() ?? json([]);
+}
+
+function rotasDaEdicao(
+  requisicao: Request,
+  escopo: string,
+  cenario: Cenario,
+  registro: Registro,
+): Record<string, () => RespostaSimulada> {
+  return {
     [`${escopo}/envios-ao-inep`]: () => responderEnvios(requisicao, cenario, registro),
     [`${escopo}/lotes-de-notas`]: () => responderLotes(requisicao, cenario, registro),
     [`${escopo}/lotes-de-notas/${ID_DO_LOTE}`]: () => json(cenario.lotePorId ?? lote()),
+    [`${escopo}/inscricoes-ainda-sem-linha`]: () =>
+      responderInscricoesSemLinha(requisicao, cenario, registro),
   };
-  return rotas[pathname]?.() ?? json([]);
 }

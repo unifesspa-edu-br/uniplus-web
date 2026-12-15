@@ -95,7 +95,7 @@ export interface LoteDeNotas {
   readonly id: string;
   readonly arquivoHash: string;
   readonly importadoEm: string;
-  readonly vigente: boolean;
+  readonly totalDeInscritosAtualizados: number;
   readonly totalDeLinhas: number;
 }
 
