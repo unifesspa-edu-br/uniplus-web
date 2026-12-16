@@ -128,6 +128,8 @@ jobs:
   escopo:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     outputs:
       run: ${{ steps.gate.outputs.run }}
       testes: ${{ steps.projetos.outputs.testes }}
@@ -175,6 +177,13 @@ jobs:
 
       - if: steps.gate.outputs.run == 'true'
         uses: ./.github/actions/preparar-ambiente
+
+      - name: Login no Docker Hub
+        if: ${{ env.DOCKERHUB_TOKEN != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Validar base href sob subpath
         if: steps.gate.outputs.run == 'true'
