@@ -88,6 +88,118 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/configuracao/unidades/{unidadeId}/assinantes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarAssinantesDaUnidade"];
+        readonly put?: never;
+        readonly post: operations["CadastrarAssinante"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/unidades/{unidadeId}/assinantes/{id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterAssinanteDaUnidade"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete: operations["RemoverAssinante"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch: operations["AlterarNomeEContatosDoAssinante"];
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/unidades/{unidadeId}/assinantes/{id}/contatos": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["LerContatosDoAssinante"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/unidades/{unidadeId}/assinantes/{id}/transferencia": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["TransferirAssinante"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/unidades/{unidadeId}/assinantes/{id}/desativacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["DesativarAssinante"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/unidades/{unidadeId}/assinantes/{id}/reativacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ReativarAssinante"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/unidades/{unidadeId}/assinantes/{id}/reenvio-do-convite": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ReenviarConviteDoAssinante"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/configuracao/bases-legais-fada": {
         readonly parameters: {
             readonly query?: never;
@@ -435,6 +547,38 @@ export interface paths {
         readonly put: operations["AlterarCondicaoDeAtendimento"];
         readonly post?: never;
         readonly delete: operations["ExcluirCondicaoDeAtendimento"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/convites-de-assinante/consulta": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ConsultarConviteDeAssinante"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/convites-de-assinante/aceite": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ConfirmarAceiteDeAssinante"];
+        readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -2733,6 +2877,14 @@ export interface components {
             readonly dadoDeMembro: string;
             readonly operacao: components["schemas"]["OperacaoAgregadoCodigo"];
         };
+        readonly AlterarAssinanteRequest: {
+            /** @description Omitido, conserva o valor atual; nulo é recusado (422). */
+            readonly nome?: null | string;
+            /** @description Omitido, conserva o valor atual; nulo é recusado (422). */
+            readonly email?: null | string;
+            /** @description Omitido, conserva o valor atual; nulo é recusado (422). */
+            readonly telefone?: null | string;
+        };
         readonly ApresentacaoDaPaginaDto: {
             readonly titulo: string;
             readonly descricao: null | string;
@@ -2800,6 +2952,24 @@ export interface components {
             readonly tamanhoEmBytes: number;
             /** Format: uri */
             readonly endereco: string;
+        };
+        readonly AssinanteDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly nome: string;
+            readonly cpfMascarado: string;
+            /** Format: uuid */
+            readonly unidadeId: string;
+            readonly situacao: components["schemas"]["SituacaoDoCadastroDeAssinante"];
+            readonly aceiteVigente: boolean;
+            /** Format: int32 */
+            readonly revisaoDoAceite: number;
+            /** Format: date-time */
+            readonly primeiroAceiteEm: null | string;
+            /** Format: date-time */
+            readonly ultimoAceiteEm: null | string;
+            /** Format: int32 */
+            readonly versaoDoCadastro: number;
         };
         readonly AtoDaProtecaoDto: {
             readonly ato: string;
@@ -3141,6 +3311,16 @@ export interface components {
          * @enum {string}
          */
         readonly BlocoSistemaCodigo: BlocoSistemaCodigo;
+        readonly CadastrarAssinanteRequest: {
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly cpf: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly email: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly telefone: string;
+        };
         readonly CadastrarModeloDeDocumentoCommand: {
             readonly nome: null | string;
             readonly descricao: null | string;
@@ -3338,6 +3518,12 @@ export interface components {
          * @enum {string}
          */
         readonly ConsequenciaDoDescumprimentoCodigo: ConsequenciaDoDescumprimentoCodigo;
+        readonly ContatosDoAssinanteDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly email: string;
+            readonly telefone: string;
+        };
         readonly ConteudoDoModeloDto: {
             readonly titulo: null | string;
             readonly paginas: readonly components["schemas"]["PaginaDoFormularioDto"][];
@@ -3366,6 +3552,12 @@ export interface components {
             readonly texto: string;
             readonly baseLegal: string;
             readonly hashVersao: string;
+        };
+        readonly ConviteDeAssinanteDto: {
+            readonly nome: string;
+            readonly nomeDaUnidade: string;
+            /** Format: int32 */
+            readonly revisaoDoAceite: number;
         };
         readonly CorrecaoDeValorDominioInput: {
             readonly descricao?: null | string;
@@ -4987,6 +5179,13 @@ export interface components {
             readonly campo: string;
             readonly codigo: string;
         };
+        readonly ReferenciaDoConviteRequest: {
+            /**
+             * Format: uuid
+             * @description Referência recebida no link do convite.
+             */
+            readonly referencia: string;
+        };
         readonly ReferenciaReservaDemograficaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -5176,6 +5375,16 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoArquivoDoModeloCodigo: SituacaoDoArquivoDoModeloCodigo;
+        readonly SituacaoDoCadastroDeAssinante: {
+            readonly codigo: components["schemas"]["SituacaoDoCadastroDeAssinanteCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `ATIVA`: Ativa
+         *     - `INATIVA`: Inativa
+         * @enum {string}
+         */
+        readonly SituacaoDoCadastroDeAssinanteCodigo: SituacaoDoCadastroDeAssinanteCodigo;
         readonly SituacaoDoModeloDeDocumento: {
             readonly codigo: components["schemas"]["SituacaoDoModeloDeDocumentoCodigo"];
             readonly rotulo: string;
@@ -5604,6 +5813,13 @@ export interface components {
          * @enum {string}
          */
         readonly TipoRestricaoValorCodigo: TipoRestricaoValorCodigo;
+        readonly TransferirAssinanteRequest: {
+            /**
+             * Format: uuid
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly unidadeDeDestinoId: string;
+        };
         readonly TurnoOferta: {
             readonly codigo: components["schemas"]["TurnoOfertaCodigo"];
             readonly rotulo: string;
@@ -6022,6 +6238,621 @@ export interface operations {
                 };
                 content: {
                     readonly "application/vnd.uniplus.modelo-documento.v1+json": components["schemas"]["AcessoArquivoDoModeloDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarAssinantesDaUnidade: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly unidadeId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.assinante.v1+json": readonly components["schemas"]["AssinanteDto"][];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly CadastrarAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly unidadeId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CadastrarAssinanteRequest"];
+                readonly "text/json": components["schemas"]["CadastrarAssinanteRequest"];
+                readonly "application/*+json": components["schemas"]["CadastrarAssinanteRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    /** @description A versão do cadastro que a resposta descreve, para o If-Match da próxima escrita. */
+                    readonly ETag?: string;
+                    /** @description Endereço do cadastro criado. */
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinanteDto"];
+                    readonly "application/json": components["schemas"]["AssinanteDto"];
+                    readonly "text/json": components["schemas"]["AssinanteDto"];
+                };
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) — a chave identifica a requisição pelo hash do corpo. */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readonly ObterAssinanteDaUnidade: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A versão do cadastro que a resposta descreve, para o If-Match da próxima escrita. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.assinante.v1+json": components["schemas"]["AssinanteDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RemoverAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AlterarNomeEContatosDoAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["AlterarAssinanteRequest"];
+                readonly "text/json": components["schemas"]["AlterarAssinanteRequest"];
+                readonly "application/*+json": components["schemas"]["AlterarAssinanteRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A versão do cadastro que a resposta descreve, para o If-Match da próxima escrita. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinanteDto"];
+                    readonly "application/json": components["schemas"]["AssinanteDto"];
+                    readonly "text/json": components["schemas"]["AssinanteDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly LerContatosDoAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Sempre no-store: o contato da pessoa não é guardado em cache. */
+                    readonly "Cache-Control"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.contatos-de-assinante.v1+json": components["schemas"]["ContatosDoAssinanteDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly TransferirAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["TransferirAssinanteRequest"];
+                readonly "text/json": components["schemas"]["TransferirAssinanteRequest"];
+                readonly "application/*+json": components["schemas"]["TransferirAssinanteRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A versão do cadastro que a resposta descreve, para o If-Match da próxima escrita. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinanteDto"];
+                    readonly "application/json": components["schemas"]["AssinanteDto"];
+                    readonly "text/json": components["schemas"]["AssinanteDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly DesativarAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A versão do cadastro que a resposta descreve, para o If-Match da próxima escrita. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinanteDto"];
+                    readonly "application/json": components["schemas"]["AssinanteDto"];
+                    readonly "text/json": components["schemas"]["AssinanteDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ReativarAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A versão do cadastro que a resposta descreve, para o If-Match da próxima escrita. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinanteDto"];
+                    readonly "application/json": components["schemas"]["AssinanteDto"];
+                    readonly "text/json": components["schemas"]["AssinanteDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ReenviarConviteDoAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path: {
+                readonly unidadeId: string;
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A versão do cadastro que a resposta descreve, para o If-Match da próxima escrita. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinanteDto"];
+                    readonly "application/json": components["schemas"]["AssinanteDto"];
+                    readonly "text/json": components["schemas"]["AssinanteDto"];
                 };
             };
             /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
@@ -7783,6 +8614,121 @@ export interface operations {
             };
             /** @description Conflict */
             readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConsultarConviteDeAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ReferenciaDoConviteRequest"];
+                readonly "text/json": components["schemas"]["ReferenciaDoConviteRequest"];
+                readonly "application/*+json": components["schemas"]["ReferenciaDoConviteRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A revisão do aceite que a resposta mostra, para o If-Match do aceite. */
+                    readonly ETag?: string;
+                    /** @description Sempre no-store: a resposta mostra dado de quem foi convidado. */
+                    readonly "Cache-Control"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["ConviteDeAssinanteDto"];
+                    readonly "application/json": components["schemas"]["ConviteDeAssinanteDto"];
+                    readonly "text/json": components["schemas"]["ConviteDeAssinanteDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConfirmarAceiteDeAssinante: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+            };
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ReferenciaDoConviteRequest"];
+                readonly "text/json": components["schemas"]["ReferenciaDoConviteRequest"];
+                readonly "application/*+json": components["schemas"]["ReferenciaDoConviteRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    /** @description Sempre no-store. */
+                    readonly "Cache-Control"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -18668,6 +19614,10 @@ export enum SituacaoDoArquivoDoModeloCodigo {
     EM_VERIFICACAO = "EM_VERIFICACAO",
     RECUSADO = "RECUSADO",
     REENVIO_NECESSARIO = "REENVIO_NECESSARIO"
+}
+export enum SituacaoDoCadastroDeAssinanteCodigo {
+    ATIVA = "ATIVA",
+    INATIVA = "INATIVA"
 }
 export enum SituacaoDoModeloDeDocumentoCodigo {
     ATIVO = "ATIVO",
