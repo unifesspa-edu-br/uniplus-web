@@ -104,6 +104,166 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/composicao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterComposicaoDaBancaDaFase"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/composicao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterComposicaoDaBancaDaEtapa"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["IncluirIntegranteNaComposicaoDaBancaDaFase"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["IncluirIntegranteNaComposicaoDaBancaDaEtapa"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes/{designacaoId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete: operations["RetirarIntegranteDaComposicaoDaBancaDaFase"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes/{designacaoId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete: operations["RetirarIntegranteDaComposicaoDaBancaDaEtapa"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes/confirmacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ConfirmarComposicaoDaBancaDaFase"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes/confirmacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ConfirmarComposicaoDaBancaDaEtapa"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes/{designacaoId}/revogacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["RevogarDesignacaoNaBancaDaFase"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes/{designacaoId}/revogacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["RevogarDesignacaoNaBancaDaEtapa"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/documentos-a-publicar": {
         readonly parameters: {
             readonly query?: never;
@@ -272,6 +432,7 @@ export interface paths {
             readonly cookie?: never;
         };
         readonly get?: never;
+        /** @description Devolva permiteEnviarComOCadastroEmAnalise em cada formulário para preservá-la; a omissão a retira. */
         readonly put: operations["DefinirFormularioDoProcesso"];
         readonly post?: never;
         readonly delete: operations["RemoverFormularioDoProcesso"];
@@ -822,7 +983,7 @@ export interface paths {
         readonly get?: never;
         /**
          * Substitui as etapas e as bancas do processo
-         * @description Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Devolva modalidadesDaConvocacao em cada banca para preservá-las; omitir a lista retira a declaração e a banca passa a atender todas as modalidades, e a lista vazia ([]) declara que a banca não atende nenhuma, o que é diferente de omitir. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva formaDeAberturaDoRecurso em cada recurso da etapa para preservá-la; a omissão a retira. Devolva regraDeDivisaoDeVotos em cada etapa para preservá-la; a omissão a retira. Devolva faseProdutoraChave, etapaProdutoraChave e etapaDePreAnaliseChave em cada etapa para preservar os vínculos da pré-análise; a omissão os retira. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo não traz deixa de existir no processo. A regra de deliberação de uma banca é opcional neste pedido, e a banca que a omite apaga a regra que já estava gravada. A obrigatoriedade da regra de deliberação é conferida na publicação. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada nível que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves novas vêm na releitura pelo GET.
+         * @description Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca com uma lista não vazia; a declaração é obrigatória na publicação e na retificação, e a lista vazia é recusada. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Devolva formaDeAberturaDoRecurso em cada recurso da etapa para preservá-la; a omissão a retira. Devolva regraDeDivisaoDeVotos em cada etapa para preservá-la; a omissão a retira. Devolva faseProdutoraChave, etapaProdutoraChave e etapaDePreAnaliseChave em cada etapa para preservar os vínculos da pré-análise; a omissão os retira. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo não traz deixa de existir no processo. A regra de deliberação de uma banca é opcional neste pedido, e a banca que a omite apaga a regra que já estava gravada. A obrigatoriedade da regra de deliberação é conferida na publicação. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada nível que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves novas vêm na releitura pelo GET.
          */
         readonly put: operations["DefinirEtapasDoProcesso"];
         readonly post?: never;
@@ -1148,7 +1309,7 @@ export interface paths {
             readonly cookie?: never;
         };
         readonly get?: never;
-        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Devolva modalidadesDaConvocacao em cada banca para preservá-las; omitir a lista retira a declaração e a banca passa a atender todas as modalidades, e a lista vazia ([]) declara que a banca não atende nenhuma, o que é diferente de omitir. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preservá-la; a omissão a retira. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
+        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca com uma lista não vazia; a declaração é obrigatória na publicação e na retificação, e a lista vazia é recusada. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preservá-la; a omissão a retira. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
         readonly put: operations["DefinirCronogramaDeFases"];
         readonly post?: never;
         readonly delete?: never;
@@ -1447,7 +1608,7 @@ export interface paths {
         readonly get: operations["ObterRascunhoDeProcessoSeletivo"];
         /**
          * Substitui o documento inteiro do rascunho
-         * @description Substitui o documento inteiro do rascunho. O corpo é o documento completo: todo bloco que o corpo não traz é apagado, e nada é mesclado com o que estava salvo. Uma lista enviada como [] continua presente e declara nenhum item; só o bloco omitido é apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as referências entre as partes (decisões, dados, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribuição de vagas é identificada por ofertaCursoCodigo e não tem chave. O id da raiz e os campos somente de leitura enviados são ignorados: vale o rascunho da rota. Exige o If-Match da revisão lida. Se outra operação no mesmo rascunho ainda não tiver terminado e a espera passar do limite, a resposta é 503, nada é gravado e o envio pode ser repetido.
+         * @description Substitui o documento inteiro do rascunho. O corpo é o documento completo: todo bloco que o corpo não traz é apagado, e nada é mesclado com o que estava salvo. Uma lista enviada como [] continua presente e declara nenhum item; só o bloco omitido é apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as referências entre as partes (decisões, dados, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribuição de vagas é identificada por ofertaCursoCodigo e não tem chave. O id da raiz e os campos somente de leitura enviados são ignorados: vale o rascunho da rota. Exige o If-Match da revisão lida. Se outra operação no mesmo rascunho ainda não tiver terminado e a espera passar do limite, a resposta é 503, nada é gravado e o envio pode ser repetido. Devolva permiteEnviarComOCadastroEmAnalise em cada formulário para preservá-la; a omissão a retira.
          */
         readonly put: operations["SubstituirRascunhoDeProcessoSeletivo"];
         readonly post?: never;
@@ -1550,6 +1711,70 @@ export interface paths {
         readonly get: operations["ObterRegraDoCatalogo"];
         readonly put?: never;
         readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/substituicoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["RegistrarSubstituicaoDaPresidenciaDaBancaDaFase"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/substituicoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["RegistrarSubstituicaoDaPresidenciaDaBancaDaEtapa"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/substituicoes/{substituicaoId}/antecipacao-do-fim": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["AnteciparFimDaSubstituicaoDaBancaDaFase"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/substituicoes/{substituicaoId}/antecipacao-do-fim": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["AnteciparFimDaSubstituicaoDaBancaDaEtapa"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -1997,6 +2222,7 @@ export interface components {
         readonly AnaliseDaRetificacaoResponse: {
             readonly partesAlteradas: readonly components["schemas"]["ParteAlterada"][];
             readonly errors: readonly components["schemas"]["ItemDeErroDeCampo"][];
+            readonly declaracoesMantidasAusentes?: readonly components["schemas"]["ItemConformidadeDto"][];
         };
         readonly AndamentoDaFase: {
             readonly codigo: components["schemas"]["AndamentoDaFaseCodigo"];
@@ -2301,6 +2527,7 @@ export interface components {
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaDto"][];
             readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaDto"];
             readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoDto"];
+            readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
         };
         readonly BancaDaEtapaInput: {
             /** Format: uuid */
@@ -2314,8 +2541,10 @@ export interface components {
             readonly formaDeAtribuicaoAosAvaliadores?: null | components["schemas"]["FormaDeAtribuicaoAosAvaliadoresCodigo"];
             readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaInput"];
             readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoInput"];
-            /** @description Códigos das modalidades da convocação que a banca atende. Omitir retira a declaração e a banca atende todas; lista vazia declara nenhuma modalidade (diferente de omitir). */
+            /** @description Códigos das modalidades da convocação que a banca atende. A declaração é obrigatória na publicação e na retificação; a lista vazia é recusada. */
             readonly modalidadesDaConvocacao?: null | readonly string[];
+            /** @description Declara se quem avaliou fica impedido de julgar o recurso. true e false são declarações do autor; omitir retira a declaração. Só true impede. */
+            readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
             /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
         };
@@ -2343,6 +2572,7 @@ export interface components {
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaDto"][];
             readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaDto"];
             readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoDto"];
+            readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
         };
         readonly BancaRequeridaInput: {
             /** Format: uuid */
@@ -2357,8 +2587,10 @@ export interface components {
             readonly formaDeAtribuicaoAosAvaliadores?: null | components["schemas"]["FormaDeAtribuicaoAosAvaliadoresCodigo"];
             readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaInput"];
             readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoInput"];
-            /** @description Códigos das modalidades da convocação que a banca atende. Omitir retira a declaração e a banca atende todas; lista vazia declara nenhuma modalidade (diferente de omitir). */
+            /** @description Códigos das modalidades da convocação que a banca atende. A declaração é obrigatória na publicação e na retificação; a lista vazia é recusada. */
             readonly modalidadesDaConvocacao?: null | readonly string[];
+            /** @description Declara se quem avaliou fica impedido de julgar o recurso. true e false são declarações do autor; omitir retira a declaração. Só true impede. */
+            readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
             /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
         };
@@ -2580,6 +2812,12 @@ export interface components {
         readonly ColetaDoFormularioDto: {
             readonly itens: readonly components["schemas"]["DadoColetadoDto"][];
             readonly grupos: readonly components["schemas"]["GrupoColetadoDto"][];
+        };
+        readonly ComposicaoDaBancaDto: {
+            /** Format: date-time */
+            readonly consultadaEm: string;
+            readonly designacoes: readonly components["schemas"]["DesignacaoDaComposicaoDto"][];
+            readonly substituicoes: readonly components["schemas"]["SubstituicaoNaBancaDto"][];
         };
         readonly ComposicaoVagasModalidade: {
             readonly codigo: components["schemas"]["ComposicaoVagasModalidadeCodigo"];
@@ -3106,6 +3344,8 @@ export interface components {
             readonly fimDoEnvio?: null | string;
             /** @description Opcional; chave local da etapa que produz os dados do formulário. Só etapa produz formulário. A ausência retira a declaração. */
             readonly etapaProdutoraChave?: null | string;
+            /** @description Permite enviar com o cadastro em análise. Omitir retira a declaração; ausente vale Sim. */
+            readonly permiteEnviarComOCadastroEmAnalise?: null | boolean;
         };
         readonly DefinirIdentificadorLegivelRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3202,6 +3442,24 @@ export interface components {
          * @enum {string}
          */
         readonly DesempateDaVotacaoCodigo: DesempateDaVotacaoCodigo;
+        readonly DesignacaoDaComposicaoDto: {
+            /** Format: uuid */
+            readonly designacaoId: string;
+            readonly nome: null | string;
+            readonly titularidade: components["schemas"]["TitularidadeNaBanca"];
+            readonly funcao: components["schemas"]["FuncaoNaBanca"];
+            /** Format: date-time */
+            readonly vigenteDe: string;
+            /** Format: date-time */
+            readonly vigenteAte: null | string;
+            readonly estado: components["schemas"]["EstadoDaDesignacaoNaBanca"];
+            readonly vigente: boolean;
+            readonly portaria: null | string;
+            /** Format: date-time */
+            readonly designadaEm: null | string;
+            /** Format: date-time */
+            readonly revogadaEm: null | string;
+        };
         readonly DestinoRemanejamentoDto: {
             /** Format: uuid */
             readonly id: string;
@@ -3531,7 +3789,7 @@ export interface components {
             readonly formaDeAtribuicaoAosAvaliadoresRotulo?: string;
             /**
              * Modalidades da convocação atendidas
-             * @description Códigos das modalidades da convocação que a banca atende. Ausente, a banca atende o público inteiro; lista vazia declara que não atende nenhuma modalidade (diferente de omitir). Cada código existe uma única vez na lista e é conferido no catálogo de modalidades; a repetição e o código desconhecido são recusados pelo domínio, com o código de erro de cada um. Bancas do mesmo tipo e lugar usam conjuntos iguais ou sem modalidades em comum. Na exportação, só o código aparece.
+             * @description Códigos das modalidades da convocação que a banca atende. A declaração é obrigatória na publicação e na retificação; omissão e lista vazia são recusadas. Cada código existe uma única vez na lista e é conferido no catálogo de modalidades; a repetição e o código desconhecido são recusados pelo domínio, com o código de erro de cada um. Bancas do mesmo tipo e lugar usam conjuntos iguais ou sem modalidades em comum. Na exportação, só o código aparece.
              */
             readonly modalidadesDaConvocacao?: readonly components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"][];
             /**
@@ -3539,6 +3797,11 @@ export interface components {
              * @description Itens que a banca de conferência verifica, na ordem em que aparecem. A chave de cada item é única na banca e mantém a identidade dele ao editar o texto ou reordenar. Ausente, a banca não tem itens; no PUT integral, omitir a lista retira os itens. Cada item pode declarar as modalidades da convocação a que se aplica, só entre as que a própria banca atende.
              */
             readonly itensDeConferencia?: readonly components["schemas"]["DocumentoDaConfiguracaoBancasItemDeConferencia"][];
+            /**
+             * Impedir quem avaliou de julgar o recurso
+             * @description Opcional. Ausente, o autor não declarou. True e false são declarações do autor e a exportação as devolve. Só true ativa o impedimento. A declaração só tem efeito na banca que julga recurso de primeira instância. No PUT integral, omitir retira a declaração.
+             */
+            readonly impedeQuemAvaliouDeJulgarORecurso?: boolean;
             /**
              * Forma da sessão
              * @description Como a banca faz a sessão; ausente quando não declarada. Na sessão presencial informe só o local; na videoconferência, só o endereço institucional HTTPS. Omitir o bloco retira a declaração.
@@ -3603,7 +3866,7 @@ export interface components {
             readonly texto: string;
             /**
              * Condições do item
-             * @description Omitidas, o item vale para toda a competência da banca; uma lista vazia não vale para ninguém. Cada alternativa deve conter ao menos uma comparação.
+             * @description Omitidas, o item vale para toda a competência da banca; uma lista vazia é recusada. Cada alternativa deve conter ao menos uma comparação.
              */
             readonly condicoes?: components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"];
         };
@@ -4054,7 +4317,7 @@ export interface components {
             readonly guardaDaVagaRotulo?: string;
             /**
              * Forma de abertura do recurso
-             * @description Como o recurso é aberto em relação aos resultados preliminares: a partir do resultado preliminar consolidado (RESULTADO_PRELIMINAR_CONSOLIDADO). Opcional: ausente, o recurso conserva a forma anterior. Na importação, omitir retira a declaração.
+             * @description Como o recurso é aberto em relação aos resultados preliminares: a partir do resultado preliminar consolidado (RESULTADO_PRELIMINAR_CONSOLIDADO) ou do resultado por banca (RESULTADO_POR_BANCA). Opcional: ausente, o recurso conserva a forma anterior. Na importação, omitir retira a declaração.
              * @enum {unknown}
              */
             readonly formaDeAberturaDoRecurso?: DocumentoDaConfiguracaoComunsPropriedadesDoRecursoFormaDeAberturaDoRecurso;
@@ -4205,7 +4468,7 @@ export interface components {
         };
         /**
          * Alternativas de condições
-         * @description Lista de alternativas ligadas por OU; cada alternativa é uma lista de condições ligadas por E. A lista vazia é a ausência de alternativas, que não é verdadeira para ninguém: usá-lo como condição de uma regra a torna nunca aplicável.
+         * @description Lista de alternativas ligadas por OU; cada alternativa é uma lista de condições ligadas por E. A lista vazia é recusada; a condição ausente ou nula vale sempre.
          */
         readonly DocumentoDaConfiguracaoCondicoesCondicoesAlternativas: readonly (readonly components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicao"][])[];
         /**
@@ -4650,6 +4913,11 @@ export interface components {
              * @description Chave local da etapa, única no documento. Desempate, eliminação e exigências a usam para citar esta etapa. É obrigatória: é escolhida por quem escreve o documento; na gravação pela tela, o sistema a atribui uma vez ao criar a parte, e ela não muda ao renomear nem ao reordenar.
              */
             readonly chave: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
+             * Condição do público da etapa
+             * @description Condição sobre os dados da inscrição que decide quem passa pela etapa. A declaração é obrigatória na publicação e na retificação; omissão e lista vazia são recusadas. Uma etapa que vale para todos declara explicitamente todas as modalidades oferecidas.
+             */
+            readonly condicaoDoPublico?: components["schemas"]["DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"];
             /**
              * Nome da etapa
              * @description Nome da etapa como aparece para as pessoas.
@@ -5238,6 +5506,11 @@ export interface components {
              * @description Se o formulário é obrigatório para o candidato. O formulário obrigatório ligado a uma fase que coleta inscrição é o que a inscrição responde.
              */
             readonly obrigatorio?: boolean;
+            /**
+             * Permite enviar com o cadastro em análise
+             * @description Opcional. Ausente, vale Sim. Os valores true e false são declarações explícitas e a exportação os preserva. No PUT integral, omitir retira a declaração.
+             */
+            readonly permiteEnviarComOCadastroEmAnalise?: boolean;
             /**
              * Fase do formulário
              * @description Chave local da fase do cronograma a que o formulário pertence.
@@ -6277,6 +6550,17 @@ export interface components {
             readonly ordemDaOpcaoNaListaDeEspera?: null | number;
             readonly opcoesDeCurso: readonly components["schemas"]["OpcaoDeCursoDoComprovanteDto"][];
         };
+        readonly EstadoDaDesignacaoNaBanca: {
+            readonly codigo: components["schemas"]["EstadoDaDesignacaoNaBancaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `EM_MONTAGEM`: Em montagem
+         *     - `DESIGNADA`: Designada
+         *     - `REVOGADA`: Revogada
+         * @enum {string}
+         */
+        readonly EstadoDaDesignacaoNaBancaCodigo: EstadoDaDesignacaoNaBancaCodigo;
         readonly EtapaCertameDto: {
             readonly nome: string;
             readonly carater: components["schemas"]["CaraterEtapa"];
@@ -6309,6 +6593,7 @@ export interface components {
             readonly publicacoes: components["schemas"]["PublicacoesDaEtapaDto"];
             readonly bancas: readonly components["schemas"]["BancaDaEtapaDto"][];
             readonly chave: string;
+            readonly condicaoDoPublico?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
             readonly regraDeDivisaoDeVotos?: null | components["schemas"]["RegraDeDivisaoDeVotos"];
         };
         readonly EtapaProcessoInput: {
@@ -6357,6 +6642,7 @@ export interface components {
             readonly etapaProdutoraChave?: null | string;
             /** @description Chave local da etapa de conferência que antecede esta etapa de análise documental. Na substituição integral, omitir retira a declaração. */
             readonly etapaDePreAnaliseChave?: null | string;
+            readonly condicaoDoPublico?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
         readonly ExibicaoDoValorDoItem: {
             readonly codigo: components["schemas"]["ExibicaoDoValorDoItemCodigo"];
@@ -6498,6 +6784,7 @@ export interface components {
         };
         /**
          * @description - `RESULTADO_PRELIMINAR_CONSOLIDADO`: Resultado preliminar consolidado — O recurso se abre a partir do resultado preliminar consolidado, publicado em um único ato.
+         *     - `RESULTADO_POR_BANCA`: Resultado por banca — Cada banca publica o seu resultado preliminar, e cada um abre o seu próprio prazo de recurso.
          * @enum {string}
          */
         readonly FormaDeAberturaDoRecursoCodigo: FormaDeAberturaDoRecursoCodigo;
@@ -6653,6 +6940,7 @@ export interface components {
             /** Format: date-time */
             readonly fimDoEnvio?: null | string;
             readonly etapaProdutoraChave?: null | string;
+            readonly permiteEnviarComOCadastroEmAnalise?: null | boolean;
         };
         readonly FormularioNoComprovanteDto: {
             readonly secoes: readonly components["schemas"]["SecaoDoComprovanteDto"][];
@@ -6677,6 +6965,17 @@ export interface components {
             readonly termos: readonly components["schemas"]["TermoSimuladoDto"][];
             readonly secoes: readonly components["schemas"]["SecaoSimuladaDto"][];
         };
+        readonly FuncaoNaBanca: {
+            readonly codigo: components["schemas"]["FuncaoNaBancaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `PRESIDENCIA`: Presidencia — Presidência
+         *     - `VICE_PRESIDENCIA`: VicePresidencia — Vice-presidência
+         *     - `INTEGRANTE`: Integrante — Integrante
+         * @enum {string}
+         */
+        readonly FuncaoNaBancaCodigo: FuncaoNaBancaCodigo;
         readonly FundamentoIsencao: {
             readonly codigo: components["schemas"]["FundamentoIsencaoCodigo"];
             readonly rotulo: string;
@@ -7760,6 +8059,38 @@ export interface components {
             readonly rotulo: string;
             readonly descricao: string;
         };
+        readonly PedidoDeConfirmacaoDaComposicao: {
+            readonly numeroDaPortaria: null | string;
+        };
+        readonly PedidoDeIntegrante: {
+            readonly emissor: null | string;
+            readonly contaId: null | string;
+            readonly nome: null | string;
+            readonly titularidade: null | components["schemas"]["TitularidadeNaBancaCodigo"];
+            readonly funcao: null | components["schemas"]["FuncaoNaBancaCodigo"];
+            /** Format: date-time */
+            readonly vigenteDe: null | string;
+            /** Format: date-time */
+            readonly vigenteAte: null | string;
+        };
+        readonly PedidoDeSubstituicao: {
+            /** Format: uuid */
+            readonly designacaoSubstituidaId: string;
+            /** Format: uuid */
+            readonly designacaoSubstitutaId: null | string;
+            /** Format: date-time */
+            readonly inicio: string;
+            /** Format: date-time */
+            readonly fim: string;
+            readonly motivo: null | string;
+            readonly suplenteDaPortaria?: null | components["schemas"]["PedidoDeSuplenteDaPortaria"];
+        };
+        readonly PedidoDeSuplenteDaPortaria: {
+            readonly emissor: string;
+            readonly contaId: string;
+            readonly nome: null | string;
+            readonly numeroDaPortaria: null | string;
+        };
         readonly PendenciaDaAvaliacaoDto: {
             readonly dadoCodigo: string;
             readonly rotulo: string;
@@ -8247,7 +8578,7 @@ export interface components {
             /** @description Código do formulário do processo que o candidato preenche para recorrer. Na substituição integral, omitir apaga o formulário já indicado; a publicação recusa recurso sem formulário. */
             readonly formularioCodigo?: null | string;
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
-            /** @description Como o recurso é aberto; hoje só RESULTADO_PRELIMINAR_CONSOLIDADO. Na substituição integral, omitir retira a declaração e o recurso volta à forma anterior; o código desconhecido é recusado (422). */
+            /** @description Como o recurso é aberto: RESULTADO_PRELIMINAR_CONSOLIDADO ou RESULTADO_POR_BANCA. Na substituição integral, omitir retira a declaração e o recurso volta à forma anterior; o código desconhecido é recusado (422). */
             readonly formaDeAberturaDoRecurso?: null | components["schemas"]["FormaDeAberturaDoRecursoCodigo"];
         };
         readonly RecursoOfertadoDto: {
@@ -8509,7 +8840,7 @@ export interface components {
             /** @description Código do formulário do processo que o candidato preenche para recorrer. Na substituição integral, omitir apaga o formulário já indicado; a publicação recusa recurso sem formulário. */
             readonly formularioCodigo?: null | string;
             readonly procedimentos?: null | readonly components["schemas"]["ProcedimentoDeRecursoInput"][];
-            /** @description Como o recurso é aberto; hoje só RESULTADO_PRELIMINAR_CONSOLIDADO. Na substituição integral, omitir retira a declaração e o recurso volta à forma anterior; o código desconhecido é recusado (422). */
+            /** @description Como o recurso é aberto: RESULTADO_PRELIMINAR_CONSOLIDADO ou RESULTADO_POR_BANCA. Na substituição integral, omitir retira a declaração e o recurso volta à forma anterior; o código desconhecido é recusado (422). */
             readonly formaDeAberturaDoRecurso?: null | components["schemas"]["FormaDeAberturaDoRecursoCodigo"];
         };
         readonly RegraRemanejamentoModalidade: {
@@ -8801,6 +9132,20 @@ export interface components {
              * @description Data do ato que substituiu esta publicação.
              */
             readonly dataDoAto: string;
+        };
+        readonly SubstituicaoNaBancaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly designacaoSubstituidaId: string;
+            /** Format: uuid */
+            readonly designacaoSubstitutaId: string;
+            /** Format: date-time */
+            readonly iniciadaEm: string;
+            /** Format: date-time */
+            readonly encerradaEm: string;
+            /** Format: date-time */
+            readonly registradaEm: string;
         };
         readonly TaxaInscricaoCertameDto: {
             readonly cobra: boolean;
@@ -9102,6 +9447,16 @@ export interface components {
          * @enum {string}
          */
         readonly TipoRestricaoValorCodigo: TipoRestricaoValorCodigo;
+        readonly TitularidadeNaBanca: {
+            readonly codigo: components["schemas"]["TitularidadeNaBancaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `TITULAR`: Titular — Titular
+         *     - `SUPLENTE`: Suplente — Suplente
+         * @enum {string}
+         */
+        readonly TitularidadeNaBancaCodigo: TitularidadeNaBancaCodigo;
         readonly UnidadeAdministradoraCertameDto: {
             readonly sigla: string;
             readonly nome: string;
@@ -9774,6 +10129,691 @@ export interface operations {
             };
             /** @description Not Acceptable */
             readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterComposicaoDaBancaDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.composicao-da-banca.v1+json": components["schemas"]["ComposicaoDaBancaDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterComposicaoDaBancaDaEtapa: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.composicao-da-banca.v1+json": components["schemas"]["ComposicaoDaBancaDto"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly IncluirIntegranteNaComposicaoDaBancaDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedidoDeIntegrante"];
+                readonly "text/json": components["schemas"]["PedidoDeIntegrante"];
+                readonly "application/*+json": components["schemas"]["PedidoDeIntegrante"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": string;
+                    readonly "application/json": string;
+                    readonly "text/json": string;
+                };
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly IncluirIntegranteNaComposicaoDaBancaDaEtapa: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedidoDeIntegrante"];
+                readonly "text/json": components["schemas"]["PedidoDeIntegrante"];
+                readonly "application/*+json": components["schemas"]["PedidoDeIntegrante"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": string;
+                    readonly "application/json": string;
+                    readonly "text/json": string;
+                };
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RetirarIntegranteDaComposicaoDaBancaDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+                readonly designacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RetirarIntegranteDaComposicaoDaBancaDaEtapa: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly designacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConfirmarComposicaoDaBancaDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
+                readonly "text/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
+                readonly "application/*+json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConfirmarComposicaoDaBancaDaEtapa: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
+                readonly "text/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
+                readonly "application/*+json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RevogarDesignacaoNaBancaDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+                readonly designacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RevogarDesignacaoNaBancaDaEtapa: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly designacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -18638,6 +19678,316 @@ export interface operations {
             };
         };
     };
+    readonly RegistrarSubstituicaoDaPresidenciaDaBancaDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedidoDeSubstituicao"];
+                readonly "text/json": components["schemas"]["PedidoDeSubstituicao"];
+                readonly "application/*+json": components["schemas"]["PedidoDeSubstituicao"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": string;
+                    readonly "application/json": string;
+                    readonly "text/json": string;
+                };
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RegistrarSubstituicaoDaPresidenciaDaBancaDaEtapa: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedidoDeSubstituicao"];
+                readonly "text/json": components["schemas"]["PedidoDeSubstituicao"];
+                readonly "application/*+json": components["schemas"]["PedidoDeSubstituicao"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": string;
+                    readonly "application/json": string;
+                    readonly "text/json": string;
+                };
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AnteciparFimDaSubstituicaoDaBancaDaFase: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+                readonly substituicaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) — a chave identifica a requisição pelo hash do corpo. */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readonly AnteciparFimDaSubstituicaoDaBancaDaEtapa: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly substituicaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inválido. */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) — a chave identifica a requisição pelo hash do corpo. */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     readonly ListarFundamentosDeIsencao: {
         readonly parameters: {
             readonly query?: never;
@@ -19464,7 +20814,8 @@ export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoGuardaDaVaga {
     NAO_GUARDA = "NAO_GUARDA"
 }
 export enum DocumentoDaConfiguracaoComunsPropriedadesDoRecursoFormaDeAberturaDoRecurso {
-    RESULTADO_PRELIMINAR_CONSOLIDADO = "RESULTADO_PRELIMINAR_CONSOLIDADO"
+    RESULTADO_PRELIMINAR_CONSOLIDADO = "RESULTADO_PRELIMINAR_CONSOLIDADO",
+    RESULTADO_POR_BANCA = "RESULTADO_POR_BANCA"
 }
 export enum DocumentoDaConfiguracaoComunsPublicacaoPrevistaPapel {
     PRELIMINAR = "PRELIMINAR",
@@ -19639,6 +20990,11 @@ export enum EscolhaDoPrazoDeEmissaoCodigo {
     SEM_PRAZO = "SEM_PRAZO",
     COM_PRAZO = "COM_PRAZO"
 }
+export enum EstadoDaDesignacaoNaBancaCodigo {
+    EM_MONTAGEM = "EM_MONTAGEM",
+    DESIGNADA = "DESIGNADA",
+    REVOGADA = "REVOGADA"
+}
 export enum ExibicaoDoValorDoItemCodigo {
     PADRAO = "PADRAO",
     CPF = "CPF",
@@ -19656,7 +21012,8 @@ export enum FormaDaSessaoCodigo {
     VIDEOCONFERENCIA = "VIDEOCONFERENCIA"
 }
 export enum FormaDeAberturaDoRecursoCodigo {
-    RESULTADO_PRELIMINAR_CONSOLIDADO = "RESULTADO_PRELIMINAR_CONSOLIDADO"
+    RESULTADO_PRELIMINAR_CONSOLIDADO = "RESULTADO_PRELIMINAR_CONSOLIDADO",
+    RESULTADO_POR_BANCA = "RESULTADO_POR_BANCA"
 }
 export enum FormaDeAtribuicaoAosAvaliadoresCodigo {
     AUTOMATICA = "AUTOMATICA",
@@ -19705,6 +21062,11 @@ export enum FormatoTextoCodigo {
     TELEFONE = "TELEFONE",
     CEP = "CEP",
     NOME_PESSOA = "NOME_PESSOA"
+}
+export enum FuncaoNaBancaCodigo {
+    PRESIDENCIA = "PRESIDENCIA",
+    VICE_PRESIDENCIA = "VICE_PRESIDENCIA",
+    INTEGRANTE = "INTEGRANTE"
 }
 export enum FundamentoIsencaoCodigo {
     CADASTRO_UNICO = "CADASTRO_UNICO",
@@ -19988,6 +21350,10 @@ export enum TipoRestricaoValorCodigo {
     MUNICIPIOS_DA_UF = "MUNICIPIOS_DA_UF",
     FORMATO_TEXTO = "FORMATO_TEXTO",
     FAIXA_DE_DATA = "FAIXA_DE_DATA"
+}
+export enum TitularidadeNaBancaCodigo {
+    TITULAR = "TITULAR",
+    SUPLENTE = "SUPLENTE"
 }
 export enum UnidadeDoPrazoDeEmissaoCodigo {
     DIAS = "DIAS",

@@ -883,6 +883,1187 @@
         }
       }
     },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/composicao": {
+      "get": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "ObterComposicaoDaBancaDaFase",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.composicao-da-banca.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComposicaoDaBancaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/composicao": {
+      "get": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "ObterComposicaoDaBancaDaEtapa",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.composicao-da-banca.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComposicaoDaBancaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes": {
+      "post": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "IncluirIntegranteNaComposicaoDaBancaDaFase",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeIntegrante"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeIntegrante"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeIntegrante"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "409": {
+            "description": "Requisi\u00E7\u00E3o concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Conclu\u00EDda a opera\u00E7\u00E3o anterior, a repeti\u00E7\u00E3o recebe em replay o resultado dela quando ele \u00E9 guard\u00E1vel; n\u00E3o sendo (5xx, cancelamento, ou conflito que a pr\u00F3pria resposta declara retent\u00E1vel), a reserva \u00E9 liberada e a repeti\u00E7\u00E3o executa de novo.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes": {
+      "post": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "IncluirIntegranteNaComposicaoDaBancaDaEtapa",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeIntegrante"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeIntegrante"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeIntegrante"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "409": {
+            "description": "Requisi\u00E7\u00E3o concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Conclu\u00EDda a opera\u00E7\u00E3o anterior, a repeti\u00E7\u00E3o recebe em replay o resultado dela quando ele \u00E9 guard\u00E1vel; n\u00E3o sendo (5xx, cancelamento, ou conflito que a pr\u00F3pria resposta declara retent\u00E1vel), a reserva \u00E9 liberada e a repeti\u00E7\u00E3o executa de novo.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes/{designacaoId}": {
+      "delete": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "RetirarIntegranteDaComposicaoDaBancaDaFase",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "designacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes/{designacaoId}": {
+      "delete": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "RetirarIntegranteDaComposicaoDaBancaDaEtapa",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "designacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes/confirmacao": {
+      "post": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "ConfirmarComposicaoDaBancaDaFase",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConfirmacaoDaComposicao"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConfirmacaoDaComposicao"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConfirmacaoDaComposicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes/confirmacao": {
+      "post": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "ConfirmarComposicaoDaBancaDaEtapa",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConfirmacaoDaComposicao"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConfirmacaoDaComposicao"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeConfirmacaoDaComposicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/designacoes/{designacaoId}/revogacao": {
+      "post": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "RevogarDesignacaoNaBancaDaFase",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "designacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/designacoes/{designacaoId}/revogacao": {
+      "post": {
+        "tags": [
+          "DesignacoesDaBanca"
+        ],
+        "operationId": "RevogarDesignacaoNaBancaDaEtapa",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "designacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
     "/api/selecao/processos-seletivos/{processoSeletivoId}/documentos-a-publicar": {
       "get": {
         "tags": [
@@ -2143,6 +3324,7 @@
         "tags": [
           "Formularios"
         ],
+        "description": "Devolva permiteEnviarComOCadastroEmAnalise em cada formul\u00E1rio para preserv\u00E1-la; a omiss\u00E3o a retira.",
         "operationId": "DefinirFormularioDoProcesso",
         "parameters": [
           {
@@ -7048,7 +8230,7 @@
           "ProcessoSeletivo"
         ],
         "summary": "Substitui as etapas e as bancas do processo",
-        "description": "Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declara\u00E7\u00F5es; a omiss\u00E3o as retira. Devolva consequenciaDaAusencia em cada banca para preserv\u00E1-la; se omitida, ela \u00E9 apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preserv\u00E1-los; a omiss\u00E3o os retira. Devolva modalidadesDaConvocacao em cada banca para preserv\u00E1-las; omitir a lista retira a declara\u00E7\u00E3o e a banca passa a atender todas as modalidades, e a lista vazia ([]) declara que a banca n\u00E3o atende nenhuma, o que \u00E9 diferente de omitir. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item \u00E9 \u00FAnica na banca e mant\u00E9m a identidade dele, o texto tem at\u00E9 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preserv\u00E1-las; a omiss\u00E3o as retira. Devolva formaDeAberturaDoRecurso em cada recurso da etapa para preserv\u00E1-la; a omiss\u00E3o a retira. Devolva regraDeDivisaoDeVotos em cada etapa para preserv\u00E1-la; a omiss\u00E3o a retira. Devolva faseProdutoraChave, etapaProdutoraChave e etapaDePreAnaliseChave em cada etapa para preservar os v\u00EDnculos da pr\u00E9-an\u00E1lise; a omiss\u00E3o os retira. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo n\u00E3o traz deixa de existir no processo. A regra de delibera\u00E7\u00E3o de uma banca \u00E9 opcional neste pedido, e a banca que a omite apaga a regra que j\u00E1 estava gravada. A obrigatoriedade da regra de delibera\u00E7\u00E3o \u00E9 conferida na publica\u00E7\u00E3o. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada n\u00EDvel que permanece. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. As chaves novas v\u00EAm na releitura pelo GET.",
+        "description": "Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declara\u00E7\u00F5es; a omiss\u00E3o as retira. Devolva consequenciaDaAusencia em cada banca para preserv\u00E1-la; se omitida, ela \u00E9 apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preserv\u00E1-los; a omiss\u00E3o os retira. Declare modalidadesDaConvocacao em cada banca com uma lista n\u00E3o vazia; a declara\u00E7\u00E3o \u00E9 obrigat\u00F3ria na publica\u00E7\u00E3o e na retifica\u00E7\u00E3o, e a lista vazia \u00E9 recusada. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item \u00E9 \u00FAnica na banca e mant\u00E9m a identidade dele, o texto tem at\u00E9 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preserv\u00E1-las; a omiss\u00E3o as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preserv\u00E1-lo; a omiss\u00E3o o retira. Devolva formaDeAberturaDoRecurso em cada recurso da etapa para preserv\u00E1-la; a omiss\u00E3o a retira. Devolva regraDeDivisaoDeVotos em cada etapa para preserv\u00E1-la; a omiss\u00E3o a retira. Devolva faseProdutoraChave, etapaProdutoraChave e etapaDePreAnaliseChave em cada etapa para preservar os v\u00EDnculos da pr\u00E9-an\u00E1lise; a omiss\u00E3o os retira. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo n\u00E3o traz deixa de existir no processo. A regra de delibera\u00E7\u00E3o de uma banca \u00E9 opcional neste pedido, e a banca que a omite apaga a regra que j\u00E1 estava gravada. A obrigatoriedade da regra de delibera\u00E7\u00E3o \u00E9 conferida na publica\u00E7\u00E3o. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada n\u00EDvel que permanece. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. As chaves novas v\u00EAm na releitura pelo GET.",
         "operationId": "DefinirEtapasDoProcesso",
         "parameters": [
           {
@@ -10081,7 +11263,7 @@
         "tags": [
           "ProcessoSeletivo"
         ],
-        "description": "Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que n\u00E3o for enviada sai, junto com as etapas dela, os motivos de decis\u00E3o escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprova\u00E7\u00E3o que ficarem sem documento. A grava\u00E7\u00E3o \u00E9 recusada (422) quando a fase que sai \u00E9 usada como refer\u00EAncia por outra exig\u00EAncia, tem etapa usada na classifica\u00E7\u00E3o ou tem formul\u00E1rio configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declara\u00E7\u00F5es; a omiss\u00E3o as retira. Devolva consequenciaDaAusencia em cada banca para preserv\u00E1-la; se omitida, ela \u00E9 apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preserv\u00E1-los; a omiss\u00E3o os retira. Devolva modalidadesDaConvocacao em cada banca para preserv\u00E1-las; omitir a lista retira a declara\u00E7\u00E3o e a banca passa a atender todas as modalidades, e a lista vazia ([]) declara que a banca n\u00E3o atende nenhuma, o que \u00E9 diferente de omitir. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item \u00E9 \u00FAnica na banca e mant\u00E9m a identidade dele, o texto tem at\u00E9 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preserv\u00E1-las; a omiss\u00E3o as retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preserv\u00E1-la; a omiss\u00E3o a retira. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. As chaves da fase e da banca novas v\u00EAm na releitura pelo GET.",
+        "description": "Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que n\u00E3o for enviada sai, junto com as etapas dela, os motivos de decis\u00E3o escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprova\u00E7\u00E3o que ficarem sem documento. A grava\u00E7\u00E3o \u00E9 recusada (422) quando a fase que sai \u00E9 usada como refer\u00EAncia por outra exig\u00EAncia, tem etapa usada na classifica\u00E7\u00E3o ou tem formul\u00E1rio configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declara\u00E7\u00F5es; a omiss\u00E3o as retira. Devolva consequenciaDaAusencia em cada banca para preserv\u00E1-la; se omitida, ela \u00E9 apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preserv\u00E1-los; a omiss\u00E3o os retira. Declare modalidadesDaConvocacao em cada banca com uma lista n\u00E3o vazia; a declara\u00E7\u00E3o \u00E9 obrigat\u00F3ria na publica\u00E7\u00E3o e na retifica\u00E7\u00E3o, e a lista vazia \u00E9 recusada. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item \u00E9 \u00FAnica na banca e mant\u00E9m a identidade dele, o texto tem at\u00E9 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preserv\u00E1-las; a omiss\u00E3o as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preserv\u00E1-lo; a omiss\u00E3o o retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preserv\u00E1-la; a omiss\u00E3o a retira. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. A banca devolvida com id mant\u00E9m o UUID e a chave; a banca sem id \u00E9 nova, e a banca omitida \u00E9 retirada. As chaves da fase e da banca novas v\u00EAm na releitura pelo GET.",
         "operationId": "DefinirCronogramaDeFases",
         "parameters": [
           {
@@ -12635,7 +13817,7 @@
           "RascunhoDeProcessoSeletivo"
         ],
         "summary": "Substitui o documento inteiro do rascunho",
-        "description": "Substitui o documento inteiro do rascunho. O corpo \u00E9 o documento completo: todo bloco que o corpo n\u00E3o traz \u00E9 apagado, e nada \u00E9 mesclado com o que estava salvo. Uma lista enviada como [] continua presente e declara nenhum item; s\u00F3 o bloco omitido \u00E9 apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as refer\u00EAncias entre as partes (decis\u00F5es, dados, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribui\u00E7\u00E3o de vagas \u00E9 identificada por ofertaCursoCodigo e n\u00E3o tem chave. O id da raiz e os campos somente de leitura enviados s\u00E3o ignorados: vale o rascunho da rota. Exige o If-Match da revis\u00E3o lida. Se outra opera\u00E7\u00E3o no mesmo rascunho ainda n\u00E3o tiver terminado e a espera passar do limite, a resposta \u00E9 503, nada \u00E9 gravado e o envio pode ser repetido.",
+        "description": "Substitui o documento inteiro do rascunho. O corpo \u00E9 o documento completo: todo bloco que o corpo n\u00E3o traz \u00E9 apagado, e nada \u00E9 mesclado com o que estava salvo. Uma lista enviada como [] continua presente e declara nenhum item; s\u00F3 o bloco omitido \u00E9 apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as refer\u00EAncias entre as partes (decis\u00F5es, dados, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribui\u00E7\u00E3o de vagas \u00E9 identificada por ofertaCursoCodigo e n\u00E3o tem chave. O id da raiz e os campos somente de leitura enviados s\u00E3o ignorados: vale o rascunho da rota. Exige o If-Match da revis\u00E3o lida. Se outra opera\u00E7\u00E3o no mesmo rascunho ainda n\u00E3o tiver terminado e a espera passar do limite, a resposta \u00E9 503, nada \u00E9 gravado e o envio pode ser repetido. Devolva permiteEnviarComOCadastroEmAnalise em cada formul\u00E1rio para preserv\u00E1-la; a omiss\u00E3o a retira.",
         "operationId": "SubstituirRascunhoDeProcessoSeletivo",
         "parameters": [
           {
@@ -13727,6 +14909,540 @@
         ]
       }
     },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/substituicoes": {
+      "post": {
+        "tags": [
+          "SubstituicoesDaBanca"
+        ],
+        "operationId": "RegistrarSubstituicaoDaPresidenciaDaBancaDaFase",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSubstituicao"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSubstituicao"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSubstituicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/substituicoes": {
+      "post": {
+        "tags": [
+          "SubstituicoesDaBanca"
+        ],
+        "operationId": "RegistrarSubstituicaoDaPresidenciaDaBancaDaEtapa",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSubstituicao"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSubstituicao"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeSubstituicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/substituicoes/{substituicaoId}/antecipacao-do-fim": {
+      "post": {
+        "tags": [
+          "SubstituicoesDaBanca"
+        ],
+        "operationId": "AnteciparFimDaSubstituicaoDaBancaDaFase",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "substituicaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "422": {
+            "description": "Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) \u2014 a chave identifica a requisi\u00E7\u00E3o pelo hash do corpo."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/substituicoes/{substituicaoId}/antecipacao-do-fim": {
+      "post": {
+        "tags": [
+          "SubstituicoesDaBanca"
+        ],
+        "operationId": "AnteciparFimDaSubstituicaoDaBancaDaEtapa",
+        "parameters": [
+          {
+            "name": "processoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "substituicaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Idempotency-Key ausente ou malformada (uniplus.idempotency.key_ausente, uniplus.idempotency.key_malformada), ou corpo JSON inv\u00E1lido."
+          },
+          "422": {
+            "description": "Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) \u2014 a chave identifica a requisi\u00E7\u00E3o pelo hash do corpo."
+          },
+          "401": {
+            "description": "Requisi\u00E7\u00E3o n\u00E3o autenticada \u2014 token ausente ou inv\u00E1lido (a rota exige autentica\u00E7\u00E3o). Tamb\u00E9m emitido quando o principal \u00E9 exigido e n\u00E3o est\u00E1 presente (uniplus.idempotency.principal_requerido).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
     "/api/selecao/fundamentos-isencao": {
       "get": {
         "tags": [
@@ -14765,6 +16481,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ItemDeErroDeCampo"
+            }
+          },
+          "declaracoesMantidasAusentes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemConformidadeDto"
             }
           }
         }
@@ -15931,6 +17653,12 @@
                 "$ref": "#/components/schemas/DeclaracaoDeParticipacaoDto"
               }
             ]
+          },
+          "impedeQuemAvaliouDeJulgarORecurso": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -16016,7 +17744,14 @@
             "items": {
               "type": "string"
             },
-            "description": "C\u00F3digos das modalidades da convoca\u00E7\u00E3o que a banca atende. Omitir retira a declara\u00E7\u00E3o e a banca atende todas; lista vazia declara nenhuma modalidade (diferente de omitir)."
+            "description": "C\u00F3digos das modalidades da convoca\u00E7\u00E3o que a banca atende. A declara\u00E7\u00E3o \u00E9 obrigat\u00F3ria na publica\u00E7\u00E3o e na retifica\u00E7\u00E3o; a lista vazia \u00E9 recusada."
+          },
+          "impedeQuemAvaliouDeJulgarORecurso": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Declara se quem avaliou fica impedido de julgar o recurso. true e false s\u00E3o declara\u00E7\u00F5es do autor; omitir retira a declara\u00E7\u00E3o. S\u00F3 true impede."
           },
           "itensDeConferencia": {
             "type": [
@@ -16163,6 +17898,12 @@
                 "$ref": "#/components/schemas/DeclaracaoDeParticipacaoDto"
               }
             ]
+          },
+          "impedeQuemAvaliouDeJulgarORecurso": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -16256,7 +17997,14 @@
             "items": {
               "type": "string"
             },
-            "description": "C\u00F3digos das modalidades da convoca\u00E7\u00E3o que a banca atende. Omitir retira a declara\u00E7\u00E3o e a banca atende todas; lista vazia declara nenhuma modalidade (diferente de omitir)."
+            "description": "C\u00F3digos das modalidades da convoca\u00E7\u00E3o que a banca atende. A declara\u00E7\u00E3o \u00E9 obrigat\u00F3ria na publica\u00E7\u00E3o e na retifica\u00E7\u00E3o; a lista vazia \u00E9 recusada."
+          },
+          "impedeQuemAvaliouDeJulgarORecurso": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Declara se quem avaliou fica impedido de julgar o recurso. true e false s\u00E3o declara\u00E7\u00F5es do autor; omitir retira a declara\u00E7\u00E3o. S\u00F3 true impede."
           },
           "itensDeConferencia": {
             "type": [
@@ -17056,6 +18804,32 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GrupoColetadoDto"
+            }
+          }
+        }
+      },
+      "ComposicaoDaBancaDto": {
+        "required": [
+          "consultadaEm",
+          "designacoes",
+          "substituicoes"
+        ],
+        "type": "object",
+        "properties": {
+          "consultadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "designacoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignacaoDaComposicaoDto"
+            }
+          },
+          "substituicoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubstituicaoNaBancaDto"
             }
           }
         }
@@ -18947,6 +20721,13 @@
               "string"
             ],
             "description": "Opcional; chave local da etapa que produz os dados do formul\u00E1rio. S\u00F3 etapa produz formul\u00E1rio. A aus\u00EAncia retira a declara\u00E7\u00E3o."
+          },
+          "permiteEnviarComOCadastroEmAnalise": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Permite enviar com o cadastro em an\u00E1lise. Omitir retira a declara\u00E7\u00E3o; ausente vale Sim."
           }
         }
       },
@@ -19259,6 +21040,77 @@
         "type": "string",
         "description": "- \u0060VOTO_DA_PRESIDENCIA\u0060: Voto da presid\u00EAncia\n- \u0060NOVA_VOTACAO\u0060: Nova vota\u00E7\u00E3o"
       },
+      "DesignacaoDaComposicaoDto": {
+        "required": [
+          "designacaoId",
+          "nome",
+          "titularidade",
+          "funcao",
+          "vigenteDe",
+          "vigenteAte",
+          "estado",
+          "vigente",
+          "portaria",
+          "designadaEm",
+          "revogadaEm"
+        ],
+        "type": "object",
+        "properties": {
+          "designacaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "titularidade": {
+            "$ref": "#/components/schemas/TitularidadeNaBanca"
+          },
+          "funcao": {
+            "$ref": "#/components/schemas/FuncaoNaBanca"
+          },
+          "vigenteDe": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vigenteAte": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoDaDesignacaoNaBanca"
+          },
+          "vigente": {
+            "type": "boolean"
+          },
+          "portaria": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "designadaEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "revogadaEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "DestinoRemanejamentoDto": {
         "required": [
           "id",
@@ -19502,6 +21354,7 @@
             "title": "Formul\u00E1rios",
             "description": "Os formul\u00E1rios do processo, cada um identificado pelo c\u00F3digo, \u00FAnico no processo. Lista vazia ou ausente \u00E9 v\u00E1lida no rascunho.",
             "type": "array",
+            "x-propriedadeIdentificadora": "codigo",
             "items": {
               "$ref": "#/components/schemas/DocumentoDaConfiguracaoFormulario"
             }
@@ -19839,7 +21692,7 @@
           },
           "modalidadesDaConvocacao": {
             "title": "Modalidades da convoca\u00E7\u00E3o atendidas",
-            "description": "C\u00F3digos das modalidades da convoca\u00E7\u00E3o que a banca atende. Ausente, a banca atende o p\u00FAblico inteiro; lista vazia declara que n\u00E3o atende nenhuma modalidade (diferente de omitir). Cada c\u00F3digo existe uma \u00FAnica vez na lista e \u00E9 conferido no cat\u00E1logo de modalidades; a repeti\u00E7\u00E3o e o c\u00F3digo desconhecido s\u00E3o recusados pelo dom\u00EDnio, com o c\u00F3digo de erro de cada um. Bancas do mesmo tipo e lugar usam conjuntos iguais ou sem modalidades em comum. Na exporta\u00E7\u00E3o, s\u00F3 o c\u00F3digo aparece.",
+            "description": "C\u00F3digos das modalidades da convoca\u00E7\u00E3o que a banca atende. A declara\u00E7\u00E3o \u00E9 obrigat\u00F3ria na publica\u00E7\u00E3o e na retifica\u00E7\u00E3o; omiss\u00E3o e lista vazia s\u00E3o recusadas. Cada c\u00F3digo existe uma \u00FAnica vez na lista e \u00E9 conferido no cat\u00E1logo de modalidades; a repeti\u00E7\u00E3o e o c\u00F3digo desconhecido s\u00E3o recusados pelo dom\u00EDnio, com o c\u00F3digo de erro de cada um. Bancas do mesmo tipo e lugar usam conjuntos iguais ou sem modalidades em comum. Na exporta\u00E7\u00E3o, s\u00F3 o c\u00F3digo aparece.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro",
@@ -19853,6 +21706,11 @@
             "items": {
               "$ref": "#/components/schemas/DocumentoDaConfiguracaoBancasItemDeConferencia"
             }
+          },
+          "impedeQuemAvaliouDeJulgarORecurso": {
+            "title": "Impedir quem avaliou de julgar o recurso",
+            "description": "Opcional. Ausente, o autor n\u00E3o declarou. True e false s\u00E3o declara\u00E7\u00F5es do autor e a exporta\u00E7\u00E3o as devolve. S\u00F3 true ativa o impedimento. A declara\u00E7\u00E3o s\u00F3 tem efeito na banca que julga recurso de primeira inst\u00E2ncia. No PUT integral, omitir retira a declara\u00E7\u00E3o.",
+            "type": "boolean"
           },
           "formaDaSessao": {
             "title": "Forma da sess\u00E3o",
@@ -19946,7 +21804,7 @@
           },
           "condicoes": {
             "title": "Condi\u00E7\u00F5es do item",
-            "description": "Omitidas, o item vale para toda a compet\u00EAncia da banca; uma lista vazia n\u00E3o vale para ningu\u00E9m. Cada alternativa deve conter ao menos uma compara\u00E7\u00E3o.",
+            "description": "Omitidas, o item vale para toda a compet\u00EAncia da banca; uma lista vazia \u00E9 recusada. Cada alternativa deve conter ao menos uma compara\u00E7\u00E3o.",
             "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
           }
         }
@@ -20600,9 +22458,10 @@
           },
           "formaDeAberturaDoRecurso": {
             "title": "Forma de abertura do recurso",
-            "description": "Como o recurso \u00E9 aberto em rela\u00E7\u00E3o aos resultados preliminares: a partir do resultado preliminar consolidado (RESULTADO_PRELIMINAR_CONSOLIDADO). Opcional: ausente, o recurso conserva a forma anterior. Na importa\u00E7\u00E3o, omitir retira a declara\u00E7\u00E3o.",
+            "description": "Como o recurso \u00E9 aberto em rela\u00E7\u00E3o aos resultados preliminares: a partir do resultado preliminar consolidado (RESULTADO_PRELIMINAR_CONSOLIDADO) ou do resultado por banca (RESULTADO_POR_BANCA). Opcional: ausente, o recurso conserva a forma anterior. Na importa\u00E7\u00E3o, omitir retira a declara\u00E7\u00E3o.",
             "enum": [
-              "RESULTADO_PRELIMINAR_CONSOLIDADO"
+              "RESULTADO_PRELIMINAR_CONSOLIDADO",
+              "RESULTADO_POR_BANCA"
             ]
           },
           "formaDeAberturaDoRecursoRotulo": {
@@ -20876,7 +22735,7 @@
       },
       "DocumentoDaConfiguracaoCondicoesCondicoesAlternativas": {
         "title": "Alternativas de condi\u00E7\u00F5es",
-        "description": "Lista de alternativas ligadas por OU; cada alternativa \u00E9 uma lista de condi\u00E7\u00F5es ligadas por E. A lista vazia \u00E9 a aus\u00EAncia de alternativas, que n\u00E3o \u00E9 verdadeira para ningu\u00E9m: us\u00E1-lo como condi\u00E7\u00E3o de uma regra a torna nunca aplic\u00E1vel.",
+        "description": "Lista de alternativas ligadas por OU; cada alternativa \u00E9 uma lista de condi\u00E7\u00F5es ligadas por E. A lista vazia \u00E9 recusada; a condi\u00E7\u00E3o ausente ou nula vale sempre.",
         "type": "array",
         "items": {
           "type": "array",
@@ -21869,6 +23728,11 @@
             "description": "Chave local da etapa, \u00FAnica no documento. Desempate, elimina\u00E7\u00E3o e exig\u00EAncias a usam para citar esta etapa. \u00C9 obrigat\u00F3ria: \u00E9 escolhida por quem escreve o documento; na grava\u00E7\u00E3o pela tela, o sistema a atribui uma vez ao criar a parte, e ela n\u00E3o muda ao renomear nem ao reordenar.",
             "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
           },
+          "condicaoDoPublico": {
+            "title": "Condi\u00E7\u00E3o do p\u00FAblico da etapa",
+            "description": "Condi\u00E7\u00E3o sobre os dados da inscri\u00E7\u00E3o que decide quem passa pela etapa. A declara\u00E7\u00E3o \u00E9 obrigat\u00F3ria na publica\u00E7\u00E3o e na retifica\u00E7\u00E3o; omiss\u00E3o e lista vazia s\u00E3o recusadas. Uma etapa que vale para todos declara explicitamente todas as modalidades oferecidas.",
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+          },
           "nome": {
             "title": "Nome da etapa",
             "description": "Nome da etapa como aparece para as pessoas.",
@@ -22676,6 +24540,11 @@
           "obrigatorio": {
             "title": "Obrigat\u00F3rio",
             "description": "Se o formul\u00E1rio \u00E9 obrigat\u00F3rio para o candidato. O formul\u00E1rio obrigat\u00F3rio ligado a uma fase que coleta inscri\u00E7\u00E3o \u00E9 o que a inscri\u00E7\u00E3o responde.",
+            "type": "boolean"
+          },
+          "permiteEnviarComOCadastroEmAnalise": {
+            "title": "Permite enviar com o cadastro em an\u00E1lise",
+            "description": "Opcional. Ausente, vale Sim. Os valores true e false s\u00E3o declara\u00E7\u00F5es expl\u00EDcitas e a exporta\u00E7\u00E3o os preserva. No PUT integral, omitir retira a declara\u00E7\u00E3o.",
             "type": "boolean"
           },
           "faseChave": {
@@ -24641,6 +26510,30 @@
           }
         }
       },
+      "EstadoDaDesignacaoNaBanca": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/EstadoDaDesignacaoNaBancaCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "EstadoDaDesignacaoNaBancaCodigo": {
+        "enum": [
+          "EM_MONTAGEM",
+          "DESIGNADA",
+          "REVOGADA"
+        ],
+        "type": "string",
+        "description": "- \u0060EM_MONTAGEM\u0060: Em montagem\n- \u0060DESIGNADA\u0060: Designada\n- \u0060REVOGADA\u0060: Revogada"
+      },
       "EtapaCertameDto": {
         "required": [
           "nome",
@@ -24776,6 +26669,18 @@
           },
           "chave": {
             "type": "string"
+          },
+          "condicaoDoPublico": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CondicaoPrecondicaoInput"
+              }
+            }
           },
           "regraDeDivisaoDeVotos": {
             "oneOf": [
@@ -24973,6 +26878,18 @@
               "string"
             ],
             "description": "Chave local da etapa de confer\u00EAncia que antecede esta etapa de an\u00E1lise documental. Na substitui\u00E7\u00E3o integral, omitir retira a declara\u00E7\u00E3o."
+          },
+          "condicaoDoPublico": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CondicaoPrecondicaoInput"
+              }
+            }
           }
         }
       },
@@ -25468,10 +27385,11 @@
       },
       "FormaDeAberturaDoRecursoCodigo": {
         "enum": [
-          "RESULTADO_PRELIMINAR_CONSOLIDADO"
+          "RESULTADO_PRELIMINAR_CONSOLIDADO",
+          "RESULTADO_POR_BANCA"
         ],
         "type": "string",
-        "description": "- \u0060RESULTADO_PRELIMINAR_CONSOLIDADO\u0060: Resultado preliminar consolidado \u2014 O recurso se abre a partir do resultado preliminar consolidado, publicado em um \u00FAnico ato."
+        "description": "- \u0060RESULTADO_PRELIMINAR_CONSOLIDADO\u0060: Resultado preliminar consolidado \u2014 O recurso se abre a partir do resultado preliminar consolidado, publicado em um \u00FAnico ato.\n- \u0060RESULTADO_POR_BANCA\u0060: Resultado por banca \u2014 Cada banca publica o seu resultado preliminar, e cada um abre o seu pr\u00F3prio prazo de recurso."
       },
       "FormaDeAtribuicaoAosAvaliadores": {
         "required": [
@@ -25929,6 +27847,12 @@
               "null",
               "string"
             ]
+          },
+          "permiteEnviarComOCadastroEmAnalise": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -26044,6 +27968,30 @@
             }
           }
         }
+      },
+      "FuncaoNaBanca": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/FuncaoNaBancaCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "FuncaoNaBancaCodigo": {
+        "enum": [
+          "PRESIDENCIA",
+          "VICE_PRESIDENCIA",
+          "INTEGRANTE"
+        ],
+        "type": "string",
+        "description": "- \u0060PRESIDENCIA\u0060: Presidencia \u2014 Presid\u00EAncia\n- \u0060VICE_PRESIDENCIA\u0060: VicePresidencia \u2014 Vice-presid\u00EAncia\n- \u0060INTEGRANTE\u0060: Integrante \u2014 Integrante"
       },
       "FundamentoIsencao": {
         "required": [
@@ -30097,6 +32045,162 @@
           }
         }
       },
+      "PedidoDeConfirmacaoDaComposicao": {
+        "required": [
+          "numeroDaPortaria"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaPortaria": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PedidoDeIntegrante": {
+        "required": [
+          "emissor",
+          "contaId",
+          "nome",
+          "titularidade",
+          "funcao",
+          "vigenteDe",
+          "vigenteAte"
+        ],
+        "type": "object",
+        "properties": {
+          "emissor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contaId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "titularidade": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TitularidadeNaBancaCodigo"
+              }
+            ]
+          },
+          "funcao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FuncaoNaBancaCodigo"
+              }
+            ]
+          },
+          "vigenteDe": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "vigenteAte": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PedidoDeSubstituicao": {
+        "required": [
+          "designacaoSubstituidaId",
+          "designacaoSubstitutaId",
+          "inicio",
+          "fim",
+          "motivo"
+        ],
+        "type": "object",
+        "properties": {
+          "designacaoSubstituidaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "designacaoSubstitutaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "motivo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "suplenteDaPortaria": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PedidoDeSuplenteDaPortaria"
+              }
+            ]
+          }
+        }
+      },
+      "PedidoDeSuplenteDaPortaria": {
+        "required": [
+          "emissor",
+          "contaId",
+          "nome",
+          "numeroDaPortaria"
+        ],
+        "type": "object",
+        "properties": {
+          "emissor": {
+            "type": "string"
+          },
+          "contaId": {
+            "type": "string"
+          },
+          "nome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "numeroDaPortaria": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PendenciaDaAvaliacaoDto": {
         "required": [
           "dadoCodigo",
@@ -32091,7 +34195,7 @@
                 "$ref": "#/components/schemas/FormaDeAberturaDoRecursoCodigo"
               }
             ],
-            "description": "Como o recurso \u00E9 aberto; hoje s\u00F3 RESULTADO_PRELIMINAR_CONSOLIDADO. Na substitui\u00E7\u00E3o integral, omitir retira a declara\u00E7\u00E3o e o recurso volta \u00E0 forma anterior; o c\u00F3digo desconhecido \u00E9 recusado (422)."
+            "description": "Como o recurso \u00E9 aberto: RESULTADO_PRELIMINAR_CONSOLIDADO ou RESULTADO_POR_BANCA. Na substitui\u00E7\u00E3o integral, omitir retira a declara\u00E7\u00E3o e o recurso volta \u00E0 forma anterior; o c\u00F3digo desconhecido \u00E9 recusado (422)."
           }
         }
       },
@@ -33131,7 +35235,7 @@
                 "$ref": "#/components/schemas/FormaDeAberturaDoRecursoCodigo"
               }
             ],
-            "description": "Como o recurso \u00E9 aberto; hoje s\u00F3 RESULTADO_PRELIMINAR_CONSOLIDADO. Na substitui\u00E7\u00E3o integral, omitir retira a declara\u00E7\u00E3o e o recurso volta \u00E0 forma anterior; o c\u00F3digo desconhecido \u00E9 recusado (422)."
+            "description": "Como o recurso \u00E9 aberto: RESULTADO_PRELIMINAR_CONSOLIDADO ou RESULTADO_POR_BANCA. Na substitui\u00E7\u00E3o integral, omitir retira a declara\u00E7\u00E3o e o recurso volta \u00E0 forma anterior; o c\u00F3digo desconhecido \u00E9 recusado (422)."
           }
         }
       },
@@ -34055,6 +36159,43 @@
           }
         }
       },
+      "SubstituicaoNaBancaDto": {
+        "required": [
+          "id",
+          "designacaoSubstituidaId",
+          "designacaoSubstitutaId",
+          "iniciadaEm",
+          "encerradaEm",
+          "registradaEm"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "designacaoSubstituidaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "designacaoSubstitutaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "iniciadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "encerradaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "registradaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "TaxaInscricaoCertameDto": {
         "required": [
           "cobra",
@@ -34740,6 +36881,29 @@
         "type": "string",
         "description": "O que a restri\u00E7\u00E3o limita na resposta do candidato a um item do formul\u00E1rio.\n\n- \u0060FAIXA_NUMERICA\u0060: Faixa num\u00E9rica \u2014 A resposta num\u00E9rica fica entre um m\u00EDnimo e um m\u00E1ximo.\n- \u0060TAMANHO_TEXTO\u0060: Tamanho do texto \u2014 A resposta de texto tem de um m\u00EDnimo a um m\u00E1ximo de caracteres.\n- \u0060OPCOES_PERMITIDAS\u0060: Op\u00E7\u00F5es permitidas \u2014 A resposta escolhe entre op\u00E7\u00F5es fixas ou condicionadas a respostas anteriores.\n- \u0060OPCOES_DAS_RESPOSTAS\u0060: Op\u00E7\u00F5es formadas pelas respostas \u2014 A resposta escolhe entre as respostas dadas a itens anteriores.\n- \u0060MUNICIPIOS_DA_UF\u0060: Munic\u00EDpios do estado \u2014 A resposta \u00E9 um munic\u00EDpio do estado respondido num item anterior.\n- \u0060FORMATO_TEXTO\u0060: Formato do texto \u2014 A resposta de texto est\u00E1 no formato do dado no cat\u00E1logo, como CPF ou e-mail. Vem do cat\u00E1logo e n\u00E3o se declara no item.\n- \u0060FAIXA_DE_DATA\u0060: Faixa de data \u2014 A resposta de data fica entre uma data m\u00EDnima e uma m\u00E1xima, fixas ou contadas do dia do envio."
       },
+      "TitularidadeNaBanca": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/TitularidadeNaBancaCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "TitularidadeNaBancaCodigo": {
+        "enum": [
+          "TITULAR",
+          "SUPLENTE"
+        ],
+        "type": "string",
+        "description": "- \u0060TITULAR\u0060: Titular \u2014 Titular\n- \u0060SUPLENTE\u0060: Suplente \u2014 Suplente"
+      },
       "UnidadeAdministradoraCertameDto": {
         "required": [
           "sigla",
@@ -35210,6 +37374,9 @@
       "name": "CertamePublicado"
     },
     {
+      "name": "DesignacoesDaBanca"
+    },
+    {
       "name": "DocumentosAPublicar"
     },
     {
@@ -35247,6 +37414,9 @@
     },
     {
       "name": "RegrasCatalogo"
+    },
+    {
+      "name": "SubstituicoesDaBanca"
     },
     {
       "name": "Vocabularios"

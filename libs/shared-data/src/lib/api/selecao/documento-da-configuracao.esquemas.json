@@ -295,6 +295,10 @@
           "$ref": "#/components/schemas/DocumentoDaConfiguracaoBancasItemDeConferencia"
         }
       },
+      "impedeQuemAvaliouDeJulgarORecurso": {
+        "title": "Impedir quem avaliou de julgar o recurso",
+        "type": "boolean"
+      },
       "formaDaSessao": {
         "title": "Forma da sessão",
         "type": "object",
@@ -1389,6 +1393,10 @@
         "title": "Chave da etapa",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
       },
+      "condicaoDoPublico": {
+        "title": "Condição do público da etapa",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoCondicoesCondicoesAlternativas"
+      },
       "nome": {
         "title": "Nome da etapa",
         "type": "string"
@@ -1933,6 +1941,10 @@
       },
       "obrigatorio": {
         "title": "Obrigatório",
+        "type": "boolean"
+      },
+      "permiteEnviarComOCadastroEmAnalise": {
+        "title": "Permite enviar com o cadastro em análise",
         "type": "boolean"
       },
       "faseChave": {
