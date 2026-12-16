@@ -161,11 +161,16 @@ interface PortalFooterGroup {
       </footer>
     </div>
 
-    <ui-back-to-top
-      [defaultContainer]="rolaPelaPagina() ? paginaRaiz : portalScroll"
-      [focoAoTopo]="portalScroll"
-    />
-    <ui-vlibras-loader />
+    <footer
+      class="portal-faixa-inferior u-no-print"
+      aria-label="Ações de acessibilidade e navegação"
+    >
+      <ui-vlibras-loader />
+      <ui-back-to-top
+        [defaultContainer]="rolaPelaPagina() ? paginaRaiz : portalScroll"
+        [focoAoTopo]="portalScroll"
+      />
+    </footer>
   `,
 })
 export class PortalShellComponent {
