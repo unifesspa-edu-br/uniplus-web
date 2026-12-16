@@ -57,6 +57,29 @@ describe('remoção de fase referenciada por documento', () => {
     expect(tela.store.draft().cronograma.fases).toHaveLength(2);
   });
 
+  it('nomeia pelo nome gravado o documento cujo tipo saiu do cadastro', () => {
+    tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
+    tela.store.patchSection(
+      'documentos',
+      rascunho(
+        exigencia({
+          faseCodigo: 'COLETA_INSCRICAO',
+          tipoDocumentoNome: 'Histórico escolar',
+          prazoDeEmissao: prazo,
+        }),
+      ),
+    );
+    TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([]);
+    tela.expansao.pedirRemocaoDaFase(1);
+    tela.detectar();
+
+    expect(tela.expansao.referenciasDaFase(1).map((item) => item.nome)).toEqual([
+      'Histórico escolar',
+    ]);
+    expect(tela.nativo.textContent).toContain('Histórico escolar');
+    expect(tela.nativo.textContent).not.toContain(ID_RG);
+  });
+
   it('permite remover após trocar a referência', () => {
     tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
     declararDocumento('COLETA_INSCRICAO');
