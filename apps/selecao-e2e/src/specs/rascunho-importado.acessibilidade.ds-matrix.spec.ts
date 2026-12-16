@@ -42,6 +42,7 @@ test.describe('Acessibilidade do rascunho importado — matriz DS @ds', () => {
     await abrirLista(page);
     await escolherArquivoDaImportacao(page, '{}');
     await expect(page.getByRole('heading', { name: 'Resultado da importação' })).toBeVisible();
+    await expect(page.getByText('Documento recusado')).toBeVisible();
     await conferirCausas(page);
     await conferirAcessibilidade(page);
   });
