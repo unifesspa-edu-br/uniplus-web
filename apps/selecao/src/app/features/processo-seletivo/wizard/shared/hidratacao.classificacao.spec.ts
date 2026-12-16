@@ -7,9 +7,9 @@ import { DRAFT, dtoComCronograma } from './hidratacao.testing';
 
 const CLASSIFICACAO = {
   regraCalculo: { codigo: 'FORMULA_MEDIA_PONDERADA', versao: '1.0' },
-  regraArredondamento: { codigo: 'ARRED-TRUNCAR', versao: '1.0' },
+  regraArredondamento: { codigo: 'PRECISAO_TRUNCAR', versao: 'v1' },
   casasArredondamento: 2,
-  regraOrdemAlocacao: { codigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA', versao: '1.0' },
+  regraOrdemAlocacao: { codigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA', versao: 'v1' },
   baseadoEmEnem: false,
   concorrenciaDuplaAplicavel: false,
   escalaNotaFinal: 1000,
@@ -117,11 +117,11 @@ describe('hidratarDraft — classificação, Fator de Atenuação e desempate (U
     expect(hidratarDraft(DRAFT, dto).classificacao).toEqual({
       regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
       regraCalculoVersao: '1.0',
-      regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-      regraArredondamentoVersao: '1.0',
+      regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+      regraArredondamentoVersao: 'v1',
       casasArredondamento: '2',
-      regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-      regraOrdemAlocacaoVersao: '1.0',
+      regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+      regraOrdemAlocacaoVersao: 'v1',
       baseadoEmEnem: false,
       escalaNotaFinal: '1000',
       resolucaoPesoAreaEnem: '',

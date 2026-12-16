@@ -91,9 +91,9 @@ export const DETALHE_PUBLICADO = {
   classificacao: {
     id: '01960000-0000-7000-0000-0000000008c1',
     regraCalculo: referencia('FORMULA_MEDIA_PONDERADA'),
-    regraArredondamento: referencia('ARRED-TRUNCAR'),
+    regraArredondamento: referencia('PRECISAO_TRUNCAR'),
     casasArredondamento: 2,
-    regraOrdemAlocacao: referencia('ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA'),
+    regraOrdemAlocacao: referencia('ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA'),
     regrasEliminacao: [
       {
         id: '01960000-0000-7000-0000-0000000008e1',
@@ -135,9 +135,9 @@ export const DETALHE_PUBLICADO = {
 export const LEITURAS: Record<string, Record<string, string>> = {
   'Fórmula e precisão': {
     'Regra de cálculo': 'FORMULA_MEDIA_PONDERADA — Resolução CEPS 12/2026',
-    'Regra de arredondamento': 'ARRED-TRUNCAR — Edital padrão PSIQ',
+    'Regra de arredondamento': 'PRECISAO_TRUNCAR — Edital padrão PSIQ',
     'Casas decimais': '2',
-    'Ordem de alocação': 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
+    'Ordem de alocação': 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
     'Escala da nota final': '0 a 100',
   },
   'Fator de Atenuação': {

@@ -60,7 +60,7 @@ describe('gravação da classificação', () => {
       expect(requisicao.request.headers.get('Idempotency-Key')).toBeTruthy();
       expect(requisicao.request.body).toMatchObject({
         regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
-        regraArredondamentoCodigo: 'ARRED-TRUNCAR',
+        regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
         casasArredondamento: 2,
         regrasEliminacao: [
           {

@@ -100,11 +100,11 @@ describe('FormulaPassoComponent — resolução de Peso por Área', () => {
       const m = await montarPasso({ antesDeMontar: rascunhoComResolucao('Resolução revogada') });
       responderPesos(m);
       m.store.patchObjectSection('classificacao', {
-        regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-        regraArredondamentoVersao: '1.0',
+        regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+        regraArredondamentoVersao: 'v1',
         casasArredondamento: '2',
-        regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-        regraOrdemAlocacaoVersao: '1.0',
+        regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+        regraOrdemAlocacaoVersao: 'v1',
       });
       m.fixture.detectChanges();
 
@@ -152,11 +152,11 @@ describe('FormulaPassoComponent — resolução de Peso por Área', () => {
       marcarEnemPelaTela(m);
       responderPesos(m);
       m.store.patchObjectSection('classificacao', {
-        regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-        regraArredondamentoVersao: '1.0',
+        regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+        regraArredondamentoVersao: 'v1',
         casasArredondamento: '2',
-        regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-        regraOrdemAlocacaoVersao: '1.0',
+        regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+        regraOrdemAlocacaoVersao: 'v1',
       });
 
       const resultado = m.componente.validar();

@@ -22,7 +22,10 @@ function pagina(dados: readonly RegraCatalogoDto[]) {
 function regra(codigo: string, tipo: RegraCatalogoDto['tipo']['codigo']): RegraCatalogoDto {
   return {
     codigo,
-    versao: '1.0',
+    versao:
+      codigo === 'PRECISAO_TRUNCAR' || codigo === 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA'
+        ? 'v1'
+        : '1.0',
     tipo: { codigo: tipo, rotulo: tipo },
     declaracaoDaRegra: {},
     invariantes: {},
@@ -38,11 +41,11 @@ const POR_TIPO: Record<string, readonly RegraCatalogoDto[]> = {
     regra('FORMULA_MEDIA_PONDERADA', 'REGRA_CALCULO' as RegraCatalogoDto['tipo']['codigo']),
   ],
   REGRA_ARREDONDAMENTO: [
-    regra('ARRED-TRUNCAR', 'REGRA_ARREDONDAMENTO' as RegraCatalogoDto['tipo']['codigo']),
+    regra('PRECISAO_TRUNCAR', 'REGRA_ARREDONDAMENTO' as RegraCatalogoDto['tipo']['codigo']),
   ],
   REGRA_ORDEM_ALOCACAO: [
     regra(
-      'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
+      'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
       'REGRA_ORDEM_ALOCACAO' as RegraCatalogoDto['tipo']['codigo'],
     ),
   ],
@@ -110,9 +113,9 @@ describe('CatalogosDeClassificacao', () => {
     servico.carregar();
 
     expect(servico.regrasCalculo().map((r) => r.codigo)).toEqual(['FORMULA_MEDIA_PONDERADA']);
-    expect(servico.regrasArredondamento().map((r) => r.codigo)).toEqual(['ARRED-TRUNCAR']);
+    expect(servico.regrasArredondamento().map((r) => r.codigo)).toEqual(['PRECISAO_TRUNCAR']);
     expect(servico.regrasOrdemAlocacao().map((r) => r.codigo)).toEqual([
-      'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
+      'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
     ]);
     expect(servico.regrasEliminacao().map((r) => r.codigo)).toEqual(['ELIMINACAO_ZERO_EM_AREA']);
     expect(servico.regrasFada().map((r) => r.codigo)).toEqual(['BONUS-MULTIPLICATIVO']);
