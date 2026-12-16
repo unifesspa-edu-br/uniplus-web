@@ -264,6 +264,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{id}/distribuicoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Obtém as distribuições das inscrições do processo seletivo
+         * @description Retorna inscrições enviadas e não canceladas por oferta, opção e modalidade, com vagas e candidatos por vaga. candidatosPorVaga é nulo quando não há vaga. A primeira e a segunda opção usam as mesmas vagas da oferta e suas taxas não se somam. Do cadastro atual vêm apenas o id e o código do curso e o id, a sigla e o nome do campus; o nome e o grau do curso, a cidade, os turnos, o regime e o código da oferta vêm da cópia congelada na publicação. Curso e campus ficam nulos quando a oferta não existe mais no cadastro; campus também fica nulo quando o local não tem campus. Nenhum dado de candidato é devolvido.
+         */
+        readonly get: operations["ObterDistribuicoesDoProcesso"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/documentos-a-publicar": {
         readonly parameters: {
             readonly query?: never;
@@ -1558,6 +1578,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/chamadas/{chamadaId}/bancas/{bancaId}/ciclos/{ciclo}/publicacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterPublicacaoPrevistaDaBanca"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/chamadas/{chamadaId}/ciclos/{ciclo}/publicacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterPublicacaoPrevistaConsolidada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/publicacoes": {
         readonly parameters: {
             readonly query?: never;
@@ -2680,6 +2732,13 @@ export interface components {
             readonly dadoCodigo: string;
             readonly valor: string;
         };
+        readonly CampusDaOfertaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly codigo: string;
+            readonly nome: string;
+            readonly cidade: string;
+        };
         readonly CancelamentoDaInscricaoRequest: {
             readonly motivo?: null | string;
         };
@@ -3182,6 +3241,13 @@ export interface components {
             readonly fim: null | string;
             readonly unidadeResponsavel: null | components["schemas"]["UnidadeResponsavelDto"];
         };
+        readonly CursoDaOfertaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly codigo: string;
+            readonly nome: string;
+            readonly grau: string;
+        };
         readonly DadoColetadoDto: {
             readonly dadoCodigo: string;
             /** Format: int32 */
@@ -3487,6 +3553,18 @@ export interface components {
             /** Format: date */
             readonly dataReferencia?: null | string;
             readonly ocorrenciasEsperadas?: null | readonly string[];
+        };
+        readonly DistribuicoesDoProcessoDto: {
+            /** Format: uuid */
+            readonly processoSeletivoId: string;
+            /** Format: date-time */
+            readonly consultadoEm: string;
+            readonly ofertas: readonly components["schemas"]["OfertaDistribuidaDto"][];
+            readonly _links: components["schemas"]["DistribuicoesDoProcessoLinksDto"];
+        };
+        readonly DistribuicoesDoProcessoLinksDto: {
+            readonly self: string;
+            readonly processo: string;
         };
         readonly DocumentoAPublicarDto: {
             /** Format: uuid */
@@ -7546,6 +7624,16 @@ export interface components {
             /** Format: int32 */
             readonly ordem: number;
         };
+        readonly ModalidadeDistribuidaDto: {
+            readonly codigo: string;
+            readonly nome: string;
+            /** Format: int64 */
+            readonly inscricoes: number;
+            /** Format: int32 */
+            readonly vagas: number;
+            /** Format: double */
+            readonly candidatosPorVaga: null | number;
+        };
         readonly ModalidadesDaInscricaoDto: {
             readonly derivada: boolean;
             readonly situacao: null | components["schemas"]["SituacaoDasModalidades"];
@@ -7812,6 +7900,19 @@ export interface components {
             readonly turnos: readonly string[];
             readonly nome: string;
         };
+        readonly OfertaDistribuidaDto: {
+            /** Format: uuid */
+            readonly ofertaCursoId: string;
+            readonly codigo: string;
+            readonly nome: string;
+            readonly curso: null | components["schemas"]["CursoDaOfertaDto"];
+            readonly campus: null | components["schemas"]["CampusDaOfertaDto"];
+            readonly regimeDeTurno: string;
+            readonly turnos: readonly components["schemas"]["TurnoDaOfertaDto"][];
+            /** Format: int32 */
+            readonly vagas: number;
+            readonly opcoes: readonly components["schemas"]["OpcaoDistribuidaDto"][];
+        };
         readonly OfertaEscolhidaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -7829,6 +7930,19 @@ export interface components {
             readonly ordem: number;
             readonly nome: null | string;
             readonly modalidades: null | readonly components["schemas"]["ModalidadeDaInscricaoDto"][];
+        };
+        readonly OpcaoDistribuidaDto: {
+            /** Format: int32 */
+            readonly ordem: number;
+            /** Format: int64 */
+            readonly totalDeInscricoes: number;
+            /** Format: int64 */
+            readonly semModalidadeApurada: number;
+            /** Format: int32 */
+            readonly vagas: number;
+            /** Format: double */
+            readonly candidatosPorVaga: null | number;
+            readonly modalidades: readonly components["schemas"]["ModalidadeDistribuidaDto"][];
         };
         readonly OpcaoDoDadoDto: {
             readonly codigo: string;
@@ -9457,6 +9571,10 @@ export interface components {
          * @enum {string}
          */
         readonly TitularidadeNaBancaCodigo: TitularidadeNaBancaCodigo;
+        readonly TurnoDaOfertaDto: {
+            readonly codigo: string;
+            readonly rotulo: string;
+        };
         readonly UnidadeAdministradoraCertameDto: {
             readonly sigla: string;
             readonly nome: string;
@@ -10823,6 +10941,64 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterDistribuicoesDoProcesso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.distribuicoes-do-processo.v1+json": components["schemas"]["DistribuicoesDoProcessoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -18578,6 +18754,129 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterPublicacaoPrevistaDaBanca: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly produtoId: string;
+                readonly chamadaId: string;
+                readonly bancaId: string;
+                readonly ciclo: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.publicacao-prevista-do-processo.v1+json": readonly components["schemas"]["AtoDoProcessoDto"][];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterPublicacaoPrevistaConsolidada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly produtoId: string;
+                readonly chamadaId: string;
+                readonly ciclo: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.publicacao-prevista-do-processo.v1+json": readonly components["schemas"]["AtoDoProcessoDto"][];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
