@@ -74,9 +74,9 @@ export async function declararFormulaLocal(page: Page): Promise<void> {
     .selectOption('FORMULA_MEDIA_PONDERADA|1.0');
   await page
     .getByLabel('Regra de arredondamento', { exact: true })
-    .selectOption('ARRED-TRUNCAR|1.0');
+    .selectOption('PRECISAO_TRUNCAR|v1');
   await page.getByLabel('Casas decimais', { exact: true }).fill('2');
   await page
     .getByLabel('Ordem de alocação', { exact: true })
-    .selectOption('ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA|1.0');
+    .selectOption('ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA|v1');
 }

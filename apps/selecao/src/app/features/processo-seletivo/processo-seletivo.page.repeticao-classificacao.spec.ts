@@ -126,8 +126,8 @@ describe('Fechamento da classificação pela página', () => {
     store.patchObjectSection('classificacao', {
       regraCalculoCodigo: 'CLASSIFICACAO_IMPORTADA',
       regraCalculoVersao: '1.0',
-      regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-      regraOrdemAlocacaoVersao: '1.0',
+      regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+      regraOrdemAlocacaoVersao: 'v1',
       baseadoEmEnem: recurso === 'opcoesDosDados',
       edicoesEnem: ['2025', '2026'],
       regrasEliminacao: [],

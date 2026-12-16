@@ -34,7 +34,10 @@ const TIPO_REGRA = {
 export function regra(codigo: string): RegraCatalogoDto {
   return {
     codigo,
-    versao: '1.0',
+    versao:
+      codigo === 'PRECISAO_TRUNCAR' || codigo === 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA'
+        ? 'v1'
+        : '1.0',
     tipo: TIPO_REGRA,
     declaracaoDaRegra: {},
     invariantes: {},
@@ -143,10 +146,10 @@ export function controlesEditaveis(host: HTMLElement, seletor: string): string[]
 export const CLASSIFICACAO_LOCAL = {
   regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
   regraCalculoVersao: '1.0',
-  regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-  regraArredondamentoVersao: '1.0',
+  regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+  regraArredondamentoVersao: 'v1',
   casasArredondamento: '2',
-  regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-  regraOrdemAlocacaoVersao: '1.0',
+  regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+  regraOrdemAlocacaoVersao: 'v1',
   escalaNotaFinal: '100',
 };

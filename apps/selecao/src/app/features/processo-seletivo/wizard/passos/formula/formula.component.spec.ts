@@ -95,8 +95,8 @@ describe('FormulaPassoComponent', () => {
   it('sob classificação importada, não exige arredondamento nem casas', () => {
     componente.escolherRegraCalculo('CLASSIFICACAO_IMPORTADA|1.0');
     store.patchObjectSection('classificacao', {
-      regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-      regraOrdemAlocacaoVersao: '1.0',
+      regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+      regraOrdemAlocacaoVersao: 'v1',
     });
 
     expect(componente.validar().valid).toBe(true);
@@ -105,13 +105,13 @@ describe('FormulaPassoComponent', () => {
   it('sob fórmula local, exige regra de arredondamento e casas maior que zero', () => {
     componente.escolherRegraCalculo('FORMULA_MEDIA_PONDERADA|1.0');
     store.patchObjectSection('classificacao', {
-      regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-      regraOrdemAlocacaoVersao: '1.0',
+      regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+      regraOrdemAlocacaoVersao: 'v1',
     });
 
     expect(componente.validar().valid).toBe(false);
 
-    componente.escolherRegraArredondamento('ARRED-TRUNCAR|1.0');
+    componente.escolherRegraArredondamento('PRECISAO_TRUNCAR|v1');
     componente.alterarCasasArredondamento('2');
 
     expect(componente.validar().valid).toBe(true);
@@ -125,8 +125,8 @@ describe('FormulaPassoComponent', () => {
    */
   it('some com a escolha de arredondamento ao trocar para classificação importada', () => {
     componente.escolherRegraCalculo('FORMULA_MEDIA_PONDERADA|1.0');
-    componente.escolherRegraArredondamento('ARRED-TRUNCAR|1.0');
-    expect(store.draft().classificacao.regraArredondamentoCodigo).toBe('ARRED-TRUNCAR');
+    componente.escolherRegraArredondamento('PRECISAO_TRUNCAR|v1');
+    expect(store.draft().classificacao.regraArredondamentoCodigo).toBe('PRECISAO_TRUNCAR');
 
     componente.escolherRegraCalculo('CLASSIFICACAO_IMPORTADA|1.0');
 
@@ -164,11 +164,11 @@ describe('FormulaPassoComponent', () => {
 
     function passoValidoComEscala(escala: string): void {
       componente.escolherRegraCalculo('FORMULA_MEDIA_PONDERADA|1.0');
-      componente.escolherRegraArredondamento('ARRED-TRUNCAR|1.0');
+      componente.escolherRegraArredondamento('PRECISAO_TRUNCAR|v1');
       componente.alterarCasasArredondamento('2');
       store.patchObjectSection('classificacao', {
-        regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-        regraOrdemAlocacaoVersao: '1.0',
+        regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+        regraOrdemAlocacaoVersao: 'v1',
       });
       componente.alterarEscalaNotaFinal(escala);
       fixture.detectChanges();

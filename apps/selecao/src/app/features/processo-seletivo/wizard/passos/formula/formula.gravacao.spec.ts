@@ -49,9 +49,9 @@ describe('Fórmula e precisão — gravar e avançar', () => {
 
   function preencherAFormula(): void {
     formula.escolherRegraCalculo('FORMULA_MEDIA_PONDERADA|1.0');
-    formula.escolherRegraArredondamento('ARRED-TRUNCAR|1.0');
+    formula.escolherRegraArredondamento('PRECISAO_TRUNCAR|v1');
     formula.alterarCasasArredondamento('3');
-    formula.escolherRegraOrdemAlocacao('ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA|1.0');
+    formula.escolherRegraOrdemAlocacao('ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA|v1');
     formula.alterarEscalaNotaFinal('1000');
   }
 
@@ -71,9 +71,9 @@ describe('Fórmula e precisão — gravar e avançar', () => {
     const relida = classificacaoDe(detalheComoOServidorGravou(requisicao.request.body));
     expect(relida).toMatchObject({
       regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
-      regraArredondamentoCodigo: 'ARRED-TRUNCAR',
+      regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
       casasArredondamento: '3',
-      regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
+      regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
       escalaNotaFinal: '1000',
     });
   });

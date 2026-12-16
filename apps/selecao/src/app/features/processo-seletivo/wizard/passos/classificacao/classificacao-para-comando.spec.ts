@@ -27,8 +27,8 @@ function classificacaoBase(): WizardDraft['classificacao'] {
     regraArredondamentoCodigo: '',
     regraArredondamentoVersao: '',
     casasArredondamento: '',
-    regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-    regraOrdemAlocacaoVersao: '1.0',
+    regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+    regraOrdemAlocacaoVersao: 'v1',
     baseadoEmEnem: false,
     escalaNotaFinal: '',
     resolucaoPesoAreaEnem: '',
@@ -91,8 +91,8 @@ describe('comoComandoDeClassificacao — bimodalidade (INV-B8)', () => {
       regraCalculoCodigo: 'CLASSIFICACAO_IMPORTADA',
       regraCalculoVersao: '1.0',
       // Digitado antes de trocar para importada — não pode vazar no comando.
-      regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-      regraArredondamentoVersao: '1.0',
+      regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+      regraArredondamentoVersao: 'v1',
       casasArredondamento: '2',
       regrasEliminacao: [
         regraEliminacao({ regraCodigo: 'ELIMINACAO_ZERO_EM_AREA', regraVersao: '1.0' }),
@@ -112,8 +112,8 @@ describe('comoComandoDeClassificacao — bimodalidade (INV-B8)', () => {
       ...classificacaoBase(),
       regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
       regraCalculoVersao: '1.0',
-      regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-      regraArredondamentoVersao: '1.0',
+      regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+      regraArredondamentoVersao: 'v1',
       casasArredondamento: '2',
       regrasEliminacao: [
         regraEliminacao({ regraCodigo: 'ELIMINACAO_ZERO_EM_AREA', regraVersao: '1.0' }),
@@ -122,8 +122,8 @@ describe('comoComandoDeClassificacao — bimodalidade (INV-B8)', () => {
 
     const comando = comoComandoDeClassificacao(classificacao);
 
-    expect(comando.regraArredondamentoCodigo).toBe('ARRED-TRUNCAR');
-    expect(comando.regraArredondamentoVersao).toBe('1.0');
+    expect(comando.regraArredondamentoCodigo).toBe('PRECISAO_TRUNCAR');
+    expect(comando.regraArredondamentoVersao).toBe('v1');
     expect(comando.casasArredondamento).toBe(2);
     expect(comando.regrasEliminacao).toHaveLength(1);
   });
@@ -163,8 +163,8 @@ describe('comoComandoDeClassificacao — resolução de Peso por Área', () => {
     ...classificacaoBase(),
     regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
     regraCalculoVersao: '1.0',
-    regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-    regraArredondamentoVersao: '1.0',
+    regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+    regraArredondamentoVersao: 'v1',
     casasArredondamento: '2',
     baseadoEmEnem: true,
     resolucaoPesoAreaEnem: RESOLUCAO,
@@ -198,8 +198,8 @@ describe('escala da nota final no comando', () => {
     ...classificacaoBase(),
     regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
     regraCalculoVersao: '1.0',
-    regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-    regraArredondamentoVersao: '1.0',
+    regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+    regraArredondamentoVersao: 'v1',
     casasArredondamento: '2',
   });
 

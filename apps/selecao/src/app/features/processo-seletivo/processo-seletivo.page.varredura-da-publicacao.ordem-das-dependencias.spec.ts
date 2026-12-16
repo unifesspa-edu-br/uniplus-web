@@ -58,11 +58,11 @@ describe('ProcessoSeletivoPage — publicação: gravação na ordem das depend�
       regraCalculoCodigo: 'FORMULA_MEDIA_PONDERADA',
       regraCalculoVersao: '1.0',
       baseadoEmEnem: false,
-      regraArredondamentoCodigo: 'ARRED-TRUNCAR',
-      regraArredondamentoVersao: '1.0',
+      regraArredondamentoCodigo: 'PRECISAO_TRUNCAR',
+      regraArredondamentoVersao: 'v1',
       casasArredondamento: '2',
-      regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-      regraOrdemAlocacaoVersao: '1.0',
+      regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+      regraOrdemAlocacaoVersao: 'v1',
     });
     store.patchSection('desempate', [CRITERIO_SEM_AREA]);
     fixture.detectChanges();
