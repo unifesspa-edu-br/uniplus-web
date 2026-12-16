@@ -2,6 +2,7 @@ import { comEscopoPeloCodigo } from '@uniplus/shared-data/configuracao';
 import { computed, effect, inject, Injectable, untracked } from '@angular/core';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import {
   comCamposQueAsExigenciasPressupoem,
@@ -61,7 +62,8 @@ export class CamposPressupostosDoFormulario {
     const tipos = this.catalogoDeDocumentos.tipoDocumentoPorId();
     const dados = new Map(this.dados.catalogo().map((dado) => [dado.codigo, dado.nome]));
     return {
-      documento: (id) => tipos.get(id)?.nome ?? id,
+      documento: ({ tipoDocumentoId, tipoDocumentoNome }) =>
+        nomeDoTipoDeDocumento(tipos.get(tipoDocumentoId)?.nome, tipoDocumentoNome),
       dado: (codigo) => dados.get(codigo) ?? codigo,
     };
   });

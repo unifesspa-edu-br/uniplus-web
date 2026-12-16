@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { CatalogoDeDocumentos } from '../catalogos/catalogo-de-documentos.service';
 import { FormularioDoCronograma } from './formulario-do-cronograma.service';
 
@@ -157,9 +158,10 @@ export class ExpansaoDoCronograma {
 
   referenciasDaFase(indice: number): readonly { nome: string; fase: string }[] {
     return this.cronograma.dependentesDaFase(indice).referencias.map((documento) => ({
-      nome:
-        this.catalogoDeDocumentos.tipoDocumentoPorId().get(documento.tipoDocumentoId)?.nome ??
-        documento.tipoDocumentoId,
+      nome: nomeDoTipoDeDocumento(
+        this.catalogoDeDocumentos.tipoDocumentoPorId().get(documento.tipoDocumentoId)?.nome,
+        documento.tipoDocumentoNome,
+      ),
       fase:
         this.cronograma
           .linhaDoTempo()
