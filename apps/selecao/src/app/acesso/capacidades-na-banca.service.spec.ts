@@ -179,4 +179,17 @@ describe('CapacidadesNaBancaDoProcesso', () => {
 
     expect(contextos).toEqual([true, undefined]);
   });
+
+  it('não divide a leitura da guarda com a de apoio, porque a recusa é tratada de outro modo', async () => {
+    const resposta = new Subject<ApiResult<CapacidadesNaBancaDto>>();
+    obter.mockReturnValue(resposta);
+
+    const daGuarda = servico.ler(PROCESSO);
+    const deApoio = servico.ler(PROCESSO, true);
+    resposta.next(ok(DTO));
+    resposta.complete();
+    await Promise.all([daGuarda, deApoio]);
+
+    expect(obter).toHaveBeenCalledTimes(2);
+  });
 });

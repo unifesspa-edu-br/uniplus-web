@@ -99,9 +99,11 @@
             @if (recebimento.registrado) {
               <p>{{ fraseDosCpfsAtualizados(r.totalDeInscritosAtualizados) }}</p>
               <p>As pessoas que não estão no arquivo mantêm a nota que já tinham.</p>
-              <p>
-                As ocorrências desta importação ficam em «Ver ocorrências», no histórico abaixo.
-              </p>
+              @if (notas.capacidades().consultarRetornoDoInep) {
+                <p>
+                  As ocorrências desta importação ficam em «Ver ocorrências», no histórico abaixo.
+                </p>
+              }
             } @else {
               <p>O retorno desta parte já tinha sido recebido. Nada mudou.</p>
             }
