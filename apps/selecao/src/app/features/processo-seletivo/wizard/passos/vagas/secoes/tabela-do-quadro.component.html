@@ -53,6 +53,14 @@
           <td [attr.data-label]="codigoComNome(modalidade.codigo, modalidade.nome)">
             @if (store.emConsulta()) {
               {{ quantidade(distribuicao, modalidade.id) || '—' }}
+            } @else if (!estado.declaradaNaOferta(distribuicao, modalidade.id)) {
+              <span
+                [attr.aria-label]="
+                  'Esta oferta não declara quantidade de ' +
+                  codigoComNome(modalidade.codigo, modalidade.nome)
+                "
+                >—</span
+              >
             } @else {
               <input
                 class="input input--numero"
@@ -88,6 +96,23 @@
         }
         @if (!store.emConsulta()) {
           <td class="vagas-table__acoes">
+            @if (distribuicao.propria === true) {
+              <span class="field__hint">Configuração própria</span>
+            } @else {
+              <button
+                class="btn btn--tertiary btn--sm"
+                type="button"
+                (click)="estado.tornarPropria(distribuicao.ofertaCursoId)"
+                [disabled]="!store.aceitaEdicao()"
+                [attr.aria-label]="
+                  'Configurar ' +
+                  catalogos.rotuloDaOfertaOuSemNome(distribuicao.ofertaCursoId) +
+                  ' à parte do padrão'
+                "
+              >
+                Configurar à parte
+              </button>
+            }
             <button
               class="btn btn--tertiary btn--sm"
               type="button"

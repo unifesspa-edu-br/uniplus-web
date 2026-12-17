@@ -5,19 +5,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { montarPassoEmGravacao } from './vagas.gravacao.testing';
 import { TelaDasVagas } from './tela-das-vagas.testing';
-import { VagasPassoComponent } from './vagas.component';
 import {
   OFERTA,
   OUTRA_OFERTA,
-  ROTA_DISTRIBUICAO,
   ROTA_SIMULACAO,
-  comReleitura,
   distribuicao,
   ServicosDasVagas,
 } from './vagas.testing';
 
 describe('VagasPassoComponent — padrão e troca de processo', () => {
-  let componente: VagasPassoComponent;
   let store: ProcessoSeletivoStore;
   let controller: HttpTestingController;
   let servicos: ServicosDasVagas;
@@ -25,8 +21,7 @@ describe('VagasPassoComponent — padrão e troca de processo', () => {
   let simular: (ofertas: readonly string[]) => void;
 
   beforeEach(async () => {
-    ({ componente, store, controller, servicos, operador, simular } =
-      await montarPassoEmGravacao());
+    ({ store, controller, servicos, operador, simular } = await montarPassoEmGravacao());
   });
 
   afterEach(() => controller.verify());
@@ -68,34 +63,27 @@ describe('VagasPassoComponent — padrão e troca de processo', () => {
   });
 
   /**
-   * O contrato guarda regra e percentual por oferta, então um processo criado
-   * por outro caminho pode chegar heterogêneo. A tela mostra o padrão da
-   * primeira e enviaria os valores de cada uma: gravar assim seria confirmar
-   * um quadro e declarar outro.
+   * O contrato guarda regra e percentual por oferta: a oferta com configuração própria grava o que
+   * tem, e o padrão em tela não a obriga a igualar as demais.
    */
-  it('recusa gravar com oferta fora do padrão em tela', async () => {
+  it('não exige que a oferta própria siga o padrão em tela', () => {
     store.patchObjectSection('vagas', {
-      ofertas: [distribuicao(OFERTA), { ...distribuicao(OUTRA_OFERTA), pr: '0,75' }],
+      ofertas: [distribuicao(OFERTA), { ...distribuicao(OUTRA_OFERTA), pr: '0,75', propria: true }],
     });
 
-    expect(servicos.estado.ofertasForaDoPadrao()).toHaveLength(1);
+    const mensagens = servicos.conferencia.pendenciasQueImpedemGravar();
 
-    const resultado = await comReleitura(controller, componente.persistir());
-    expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.some((m) => m.includes('diferentes do padrão'))).toBe(true);
-    controller.expectNone(ROTA_DISTRIBUICAO);
+    expect(mensagens.some((m) => m.includes('diferentes do padrão'))).toBe(false);
   });
 
-  it('uniformiza o quadro ao aplicar o padrão a todas', () => {
+  it('mantém a oferta própria quando o padrão muda', () => {
     store.patchObjectSection('vagas', {
-      ofertas: [distribuicao(OFERTA), { ...distribuicao(OUTRA_OFERTA), pr: '0,75' }],
+      ofertas: [distribuicao(OFERTA), { ...distribuicao(OUTRA_OFERTA), pr: '0,75', propria: true }],
     });
-    operador.atualizar();
 
-    operador.aplicarPadraoATodas();
+    servicos.estado.alterarPadrao({ pr: '0,9' });
 
-    expect(servicos.estado.ofertasForaDoPadrao()).toEqual([]);
-    expect(store.draft().vagas.ofertas.map((item) => item.pr)).toEqual(['0,5', '0,5']);
+    expect(store.draft().vagas.ofertas.map((item) => item.pr)).toEqual(['0,9', '0,75']);
   });
 
   /** A troca de processo devolve o botão de simular ao processo novo. */

@@ -24,12 +24,21 @@ export class ConferenciaDoQuadro {
    * ofertas mostrariam três vezes o mesmo percentual em falta: o operador corrige num lugar só.
    */
   readonly problemasDoPadrao = computed<readonly string[]>(() => {
-    const primeira = this.estado.distribuicoes()[0];
-    return primeira === undefined ? [] : this.mensagensComEscopo(primeira, 'padrao');
+    const seguidora = this.estado.distribuicoes().find((oferta) => oferta.propria !== true);
+    return seguidora === undefined ? [] : this.mensagensComEscopo(seguidora, 'padrao');
   });
 
+  /** O que está errado na configuração própria da oferta: ela tem o seu padrão, e responde por ele. */
+  problemasDaOfertaPropria(oferta: DistribuicaoDeVagas): readonly string[] {
+    return this.mensagensComEscopo(oferta, 'padrao');
+  }
+
   readonly pendenciasDoQuadro = computed(() =>
-    pendenciasDoQuadro(this.estado.distribuicoes(), this.estado.colunasDeQuantidade()),
+    pendenciasDoQuadro(
+      this.estado.distribuicoes(),
+      this.estado.colunasDeQuantidade(),
+      (oferta, modalidadeId) => this.estado.declaradaNaOferta(oferta, modalidadeId),
+    ),
   );
 
   /** O que impede de gravar o quadro: tudo aqui é erro a corrigir. */
@@ -37,7 +46,6 @@ export class ConferenciaDoQuadro {
     pendenciasQueImpedemGravar({
       numeroDeOpcoes: this.estado.numeroDeOpcoes(),
       distribuicoes: this.estado.distribuicoes(),
-      ofertasForaDoPadrao: this.estado.ofertasForaDoPadrao().length,
       faltaSimular: this.estado.faltaSimular(),
       problemasDoPadrao: this.problemasDoPadrao(),
       pendenciasDoQuadro: this.pendenciasDoQuadro(),
@@ -70,7 +78,7 @@ export class ConferenciaDoQuadro {
     return this.estado
       .distribuicoes()
       .flatMap((distribuicao) =>
-        this.mensagensComEscopo(distribuicao, 'oferta').map(
+        this.mensagensDaOferta(distribuicao).map(
           (problema) =>
             `${this.catalogos.rotuloDaOfertaOuSemNome(distribuicao.ofertaCursoId)}: ${problema}`,
         ),
@@ -88,6 +96,16 @@ export class ConferenciaDoQuadro {
       distribuicao.regraDistribuicaoVersao,
     );
     return regra?.modalidadesAdmitidas ?? null;
+  }
+
+  /** A oferta própria responde também pelo que no padrão é do padrão. */
+  private mensagensDaOferta(distribuicao: DistribuicaoDeVagas): readonly string[] {
+    return distribuicao.propria === true
+      ? [
+          ...this.mensagensComEscopo(distribuicao, 'padrao'),
+          ...this.mensagensComEscopo(distribuicao, 'oferta'),
+        ]
+      : this.mensagensComEscopo(distribuicao, 'oferta');
   }
 
   private mensagensComEscopo(

@@ -79,8 +79,27 @@ export class TelaDasVagas {
     this.fixture.detectChanges();
   }
 
-  aplicarPadraoATodas(): void {
-    this.clicar(this.botaoComTexto('Aplicar o padrão a todas as ofertas'));
+  configurarAParte(ofertaCursoId: string): void {
+    this.clicar(this.deLista('button[aria-label$=" à parte do padrão"]', ofertaCursoId));
+  }
+
+  /** O painel da oferta própria: um por oferta marcada, na ordem do quadro. */
+  painelDaOfertaPropria(ofertaCursoId: string): HTMLElement | null {
+    return (
+      this.raiz.querySelector(`#f-propria-${ofertaCursoId}-titulo`)?.closest('section') ?? null
+    );
+  }
+
+  escolherRegraDaOfertaPropria(ofertaCursoId: string, valor: string): void {
+    const campo = this.raiz.querySelector<HTMLSelectElement>(`#f-propria-${ofertaCursoId}-regra`);
+    if (campo === null) throw new Error('O seletor de regra da oferta própria não está na tela.');
+    campo.value = valor;
+    campo.dispatchEvent(new Event('change'));
+    this.fixture.detectChanges();
+  }
+
+  voltarAoPadraoDaOferta(): void {
+    this.clicar(this.botaoComTexto('Voltar ao padrão'));
   }
 
   alternarModalidade(codigo: string): void {

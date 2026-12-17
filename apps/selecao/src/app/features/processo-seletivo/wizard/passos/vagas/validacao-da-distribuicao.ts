@@ -106,13 +106,12 @@ function problemasDeVoBase(voBase: string): string[] {
     : [];
 }
 
-const PR_AUSENTE =
-  'Informe o percentual de reserva no padrão desta distribuição — um número entre 0,5 e 1,0.';
+const PR_AUSENTE = 'Informe o percentual de reserva — um número entre 0,5 e 1,0.';
 const PR_FORA_DA_FAIXA =
   'O percentual de reserva fica entre 0,5 e 1,0 (art. 10, II da Lei 12.711).';
 const PR_COM_CASAS_DEMAIS = `O percentual de reserva aceita no máximo ${CASAS_DECIMAIS_PR} casas decimais.`;
 
-function problemasDePr(pr: string): string[] {
+export function problemasDePr(pr: string): string[] {
   const numero = decimalDoCampo(pr);
   if (numero === null) return [PR_AUSENTE];
   const foraDaFaixa = numero < PR_MINIMO || numero > PR_MAXIMO;
