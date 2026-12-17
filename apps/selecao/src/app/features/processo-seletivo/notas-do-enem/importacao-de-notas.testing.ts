@@ -60,5 +60,15 @@ export function lote(sobrescritas: Partial<LoteDeNotasDoEnemDto> = {}): LoteDeNo
 }
 
 export function importacao(totalDeInscritosAtualizados = 3): ImportacaoDeNotasDto {
-  return { id: ID_DO_LOTE, totalDeInscritosAtualizados };
+  return {
+    id: ID_DO_LOTE,
+    totalDeInscritosAtualizados,
+    recebimento: {
+      id: 'r-1',
+      envioId: 'envio-1',
+      numeroDaParte: 1,
+      registrado: true,
+      doUltimoEnvio: true,
+    },
+  };
 }
