@@ -104,17 +104,39 @@ describe('VagasPassoComponent — consulta', () => {
   });
 
   it('informa as configurações próprias sem apresentar um padrão ou ações', () => {
+    store.projetarSecao('opcoesDeCurso', { numero: '2', indicaCursoDaListaDeEspera: true });
+    store.oferta.regrasDasModalidades.set([
+      { codigo: 'LB_PPI', nome: 'Baixa renda PPI', descricao: null, regra: [] },
+    ]);
     store.projetarSecao('vagas', {
       ofertas: [
-        { ...distribuicao(OFERTA), propria: true },
+        {
+          ...distribuicao(OFERTA),
+          propria: true,
+          modalidades: [{ id: 'cota', codigo: 'LB_PPI', nome: 'Baixa renda PPI' }],
+        },
         { ...distribuicao(OUTRA_OFERTA), propria: true },
       ],
     });
+    fixture.detectChanges();
+    controller.expectOne(`${BASE}/api/configuracao/dados-candidato`).flush([]);
     fixture.detectChanges();
 
     expect(leitura()).toContain(
       'Este processo foi gravado com ofertas diferentes, cada uma com a sua configuração.',
     );
+    expect(tela.querySelector('sel-opcoes-de-curso')?.textContent).toContain(
+      'Número de opções de curso',
+    );
+    expect(tela.querySelector('sel-opcoes-de-curso')?.textContent).toContain('2');
+    expect(tela.querySelector('sel-opcoes-de-curso')?.textContent).toContain(
+      'Pede o curso da lista de espera',
+    );
+    expect(tela.querySelector('sel-opcoes-de-curso')?.textContent).toContain('Sim');
+    expect(leitura()).toContain('Este processo aplica concorrência dupla');
+    expect(tela.querySelector('sel-regras-das-modalidades')?.textContent).toContain('LB_PPI');
+    expect(leitura()).not.toContain('Modalidades oferecidas');
+    expect(tela.querySelector('sel-regra-da-distribuicao')).toBeNull();
     expect(leitura()).not.toContain('Escolha o padrão');
     expect(leitura()).not.toContain('Voltar ao padrão');
     expect(leitura()).not.toContain('Padrão desta distribuição');
