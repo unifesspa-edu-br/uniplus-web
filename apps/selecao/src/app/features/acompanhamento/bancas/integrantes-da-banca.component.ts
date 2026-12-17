@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { ComposicaoDaBancaDto, DesignacaoDaComposicaoDto } from '@uniplus/shared-data/selecao';
+import type {
+  ComposicaoDaBancaDto,
+  DesignacaoDaComposicaoDto,
+  SubstituicaoNaBancaDto,
+} from '@uniplus/shared-data/selecao';
 import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
 import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
 import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
+import { opcoesDeQuemSeSubstitui } from './opcoes-da-substituicao';
 import {
   estaEmMontagem,
   integrantesEmOrdem,
@@ -43,6 +48,8 @@ export class IntegrantesDaBancaComponent {
   readonly confirmar = output<void>();
   readonly retirar = output<string>();
   readonly revogar = output<DesignacaoDaComposicaoDto>();
+  readonly substituir = output<void>();
+  readonly anteciparFim = output<SubstituicaoNaBancaDto>();
 
   protected readonly integrantes = computed(() => integrantesEmOrdem(this.composicao()));
   protected readonly emMontagem = computed(() => quantosEmMontagem(this.composicao()));
@@ -57,9 +64,17 @@ export class IntegrantesDaBancaComponent {
     VARIANTE_DO_ESTADO[codigo];
   protected readonly instanteLegivel = instanteLegivel;
 
+  protected readonly podeSubstituir = computed(
+    () => opcoesDeQuemSeSubstitui(this.composicao()).length > 0,
+  );
   protected readonly estaEmMontagem = estaEmMontagem;
   protected readonly estaDesignada = (designacao: DesignacaoDaComposicaoDto): boolean =>
     designacao.estado.codigo === EstadoDaDesignacaoNaBancaCodigo.DESIGNADA;
+
+  /** A substituição ainda não terminou na hora da consulta, então pode ser encerrada antes. */
+  protected aindaNaoTerminou(substituicao: SubstituicaoNaBancaDto): boolean {
+    return Date.parse(substituicao.encerradaEm) > Date.parse(this.composicao().consultadaEm);
+  }
 
   protected nomeDe(designacaoId: string): string {
     return nomeDaDesignacao(this.composicao(), designacaoId, 'Pessoa sem nome informado');

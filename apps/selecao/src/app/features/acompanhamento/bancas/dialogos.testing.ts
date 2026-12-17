@@ -1,12 +1,18 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
-import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import type { HttpTestingController } from '@angular/common/http/testing';
 import type { EnvironmentProviders, Provider } from '@angular/core';
-import { UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
-import { SELECAO_BASE_PATH, type LocalDaBanca } from '@uniplus/shared-data/selecao';
+import {
+  SELECAO_BASE_PATH,
+  type ComposicaoDaBancaDto,
+  type LocalDaBanca,
+} from '@uniplus/shared-data/selecao';
 
-import { BANCA_DA_FASE, FASE, PROCESSO } from './bancas.testing';
+import { BancaDoProcessoComponent } from './banca-do-processo.component';
+import { BANCA_DA_FASE, FASE, PROCESSO, ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
 
 export const EMISSOR = 'http://localhost:8080/realms/unifesspa';
 
@@ -95,4 +101,34 @@ function corpoDaRecusa(status: number, codigos: readonly string[]) {
 export function recusar(req: TestRequest, status: number, codigos: readonly string[] = []): void {
   const headers = { 'content-type': 'application/problem+json' };
   req.flush(corpoDaRecusa(status, codigos), { status, statusText: 'Recusa', headers });
+}
+
+/** Os provedores de uma banca na tela, com as permissões que a conta tem agora. */
+export function provedoresDaBanca(
+  concedidas: () => readonly string[],
+): (Provider | EnvironmentProviders)[] {
+  return [
+    ...provedoresDosDialogos(),
+    {
+      provide: PermissoesService,
+      useValue: {
+        temAlguma: (...codigos: string[]) => codigos.some((c) => concedidas().includes(c)),
+      },
+    },
+  ];
+}
+
+/** Monta a banca na tela, abre a composição e responde a leitura com a composição dada. */
+export async function abrirBanca(
+  http: HttpTestingController,
+  composicaoLida: ComposicaoDaBancaDto,
+): Promise<ComponentFixture<BancaDoProcessoComponent>> {
+  const fixture = TestBed.createComponent(BancaDoProcessoComponent);
+  fixture.componentRef.setInput('banca', { nome: 'Banca A', recorte: [], local: LOCAL_DA_FASE });
+  fixture.componentRef.setInput('idBase', 'banca-a');
+  fixture.detectChanges();
+  await clicar(fixture, 'Banca A');
+  http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(composicaoLida);
+  await assentar(fixture);
+  return fixture;
 }

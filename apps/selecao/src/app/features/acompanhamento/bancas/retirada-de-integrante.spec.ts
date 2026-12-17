@@ -1,16 +1,20 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { EstadoDaDesignacaoNaBancaCodigo, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
 
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { ROTA_DA_BANCA_DA_FASE, composicao, designacao, PRESIDENCIA } from './bancas.testing';
-import { LOCAL_DA_FASE, assentar, clicar, recusar, textoDe } from './dialogos.testing';
+import {
+  abrirBanca,
+  assentar,
+  clicar,
+  provedoresDaBanca,
+  recusar,
+  textoDe,
+} from './dialogos.testing';
 
 const EM_MONTAGEM = {
   estado: { codigo: EstadoDaDesignacaoNaBancaCodigo.EM_MONTAGEM, rotulo: 'Em montagem' },
@@ -27,32 +31,13 @@ describe('BancaDoProcessoComponent — retirada de quem está em montagem', () =
     designacao({ designacaoId: 'b', nome: 'Caio Teste', ...EM_MONTAGEM }),
   ]);
 
-  async function abrir(): Promise<void> {
-    fixture = TestBed.createComponent(BancaDoProcessoComponent);
-    fixture.componentRef.setInput('banca', { nome: 'Banca A', recorte: [], local: LOCAL_DA_FASE });
-    fixture.componentRef.setInput('idBase', 'banca-a');
-    fixture.detectChanges();
-    await clicar(fixture, 'Banca A');
-    http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(COMPOSICAO);
-    await assentar(fixture);
-  }
+  const abrir = async (): Promise<void> => {
+    fixture = await abrirBanca(http, COMPOSICAO);
+  };
 
   beforeEach(() => {
     concedidas = ['selecao:bancas:consultar', 'selecao:bancas:designar'];
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(withInterceptors([apiResultInterceptor])),
-        provideHttpClientTesting(),
-        { provide: SELECAO_BASE_PATH, useValue: '' },
-        { provide: UserContextService, useValue: { user: () => ({ emissor: 'e' }) } },
-        {
-          provide: PermissoesService,
-          useValue: {
-            temAlguma: (...codigos: string[]) => codigos.some((c) => concedidas.includes(c)),
-          },
-        },
-      ],
-    });
+    TestBed.configureTestingModule({ providers: provedoresDaBanca(() => concedidas) });
     http = TestBed.inject(HttpTestingController);
   });
 
