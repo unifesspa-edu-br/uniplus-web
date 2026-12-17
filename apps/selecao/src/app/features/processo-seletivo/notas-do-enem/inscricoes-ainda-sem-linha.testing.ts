@@ -2,17 +2,16 @@ import { FERNANDA } from '../../inscricoes/inscricoes-do-processo.testing';
 import { expect } from 'vitest';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { signal, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { PermissoesService, type EstadoDasPermissoes } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { InscricoesAindaSemLinhaComponent } from './inscricoes-ainda-sem-linha.component';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
 
 export const ROTA =
   'http://localhost:5000/api/selecao/processos-seletivos/processo/etapas/etapa/edicoes-do-enem/2025/inscricoes-ainda-sem-linha';
-export const estado = signal<EstadoDasPermissoes>('carregada');
 export const concedida = signal(true);
 export const escolhido = signal<{ processoId: string; etapaId: string; edicao: string } | null>({
   processoId: 'processo',
@@ -20,7 +19,6 @@ export const escolhido = signal<{ processoId: string; etapaId: string; edicao: s
   edicao: '2025',
 });
 export function configurar() {
-  estado.set('carregada');
   concedida.set(true);
   escolhido.set({ processoId: 'processo', etapaId: 'etapa', edicao: '2025' });
   configurarProvedores();
@@ -30,14 +28,21 @@ export function configurar() {
   };
 }
 
+const NOTAS_DO_ENEM_DO_PROCESSO: Provider = {
+  provide: NotasDoEnemDoProcesso,
+  useValue: {
+    escolhidoDeRetorno: escolhido,
+    capacidades: () => ({ ...SEM_CAPACIDADES, consultarRetornoDoInep: concedida() }),
+  },
+};
+
 function configurarProvedores(): void {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(withInterceptors([apiResultInterceptor])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: 'http://localhost:5000' },
-      { provide: PermissoesService, useValue: { estado, temAlguma: () => concedida() } },
-      { provide: NotasDoEnemDoProcesso, useValue: { escolhidoDeRetorno: escolhido } },
+      NOTAS_DO_ENEM_DO_PROCESSO,
     ],
   });
 }

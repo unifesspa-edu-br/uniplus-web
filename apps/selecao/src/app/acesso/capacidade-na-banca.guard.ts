@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { AuthService, MotivoDoAcessoNegadoService } from '@uniplus/shared-auth/bootstrap';
 
 import { CapacidadesNaBanca } from './capacidades-na-banca';
-import { CapacidadesNaBancaDoProcesso } from './capacidades-na-banca.service';
+import { CapacidadesNaBancaDoProcesso, LeituraDeCapacidades } from './capacidades-na-banca.service';
 
 const MOTIVO_SEM_CAPACIDADE = 'Você não tem acesso a esta tela neste processo seletivo.';
 const MOTIVO_SEM_CONFIRMACAO =
@@ -20,26 +20,33 @@ const MOTIVO_SEM_CONFIRMACAO =
  */
 export function capacidadeNaBancaGuard(
   permitido: (capacidades: CapacidadesNaBanca) => boolean,
-): CanActivateFn {
-  return async (route) => {
+): (rota: ActivatedRouteSnapshot) => Promise<boolean | UrlTree> | boolean {
+  return (route) => {
     const auth = inject(AuthService);
-    const router = inject(Router);
-    const motivo = inject(MotivoDoAcessoNegadoService);
+    const capacidades = inject(CapacidadesNaBancaDoProcesso);
+    const destino = destinoDoAcessoNegado(inject(Router), inject(MotivoDoAcessoNegadoService));
     const processoId = route.paramMap.get('id');
-
     if (!auth.authenticated() || processoId === null) return false;
+    return capacidades.ler(processoId).then((leitura) => decidir(leitura, permitido, destino));
+  };
+}
 
-    const leitura = await inject(CapacidadesNaBancaDoProcesso).ler(processoId);
-    switch (leitura.estado) {
-      case 'lida':
-        if (permitido(leitura.capacidades)) return true;
-        motivo.registrar(MOTIVO_SEM_CAPACIDADE);
-        return router.createUrlTree(['/acesso-negado']);
-      case 'recusada':
-        return false;
-      default:
-        motivo.registrar(MOTIVO_SEM_CONFIRMACAO);
-        return router.createUrlTree(['/acesso-negado']);
-    }
+function decidir(
+  leitura: LeituraDeCapacidades,
+  permitido: (capacidades: CapacidadesNaBanca) => boolean,
+  negar: (motivo: string) => UrlTree,
+): boolean | UrlTree {
+  if (leitura.estado === 'lida')
+    return permitido(leitura.capacidades) || negar(MOTIVO_SEM_CAPACIDADE);
+  return leitura.estado === 'recusada' ? false : negar(MOTIVO_SEM_CONFIRMACAO);
+}
+
+function destinoDoAcessoNegado(
+  router: Router,
+  motivo: MotivoDoAcessoNegadoService,
+): (texto: string) => UrlTree {
+  return (texto) => {
+    motivo.registrar(texto);
+    return router.createUrlTree(['/acesso-negado']);
   };
 }

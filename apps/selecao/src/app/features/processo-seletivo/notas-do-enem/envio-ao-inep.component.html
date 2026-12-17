@@ -1,7 +1,8 @@
+@let podeGerar = notas.capacidades().gerarEnvioAoInep;
 <section class="panel notas__cartao" aria-labelledby="notas-envio-titulo">
   <div class="panel-head">
     <div class="panel-head__title">
-      <h2 id="notas-envio-titulo">Enviar CPFs ao INEP</h2>
+      <h2 id="notas-envio-titulo">{{ podeGerar ? 'Enviar CPFs ao INEP' : 'Envios ao INEP' }}</h2>
     </div>
   </div>
 
@@ -13,16 +14,18 @@
         (escolhida)="escolherEdicao($event)"
       />
 
-      <sel-seletor-de-leiaute
-        idDoCampo="notas-leiaute-envio"
-        rotulo="Leiaute do arquivo de envio"
-        [controle]="leiaute"
-        [catalogo]="notas.leiautesDeEnvio()"
-        [erro]="erroDoLeiaute()"
-        [leitura]="leituraDosLeiautes"
-      />
+      @if (podeGerar) {
+        <sel-seletor-de-leiaute
+          idDoCampo="notas-leiaute-envio"
+          rotulo="Leiaute do arquivo de envio"
+          [controle]="leiaute"
+          [catalogo]="notas.leiautesDeEnvio()"
+          [erro]="erroDoLeiaute()"
+          [leitura]="leituraDosLeiautes"
+        />
+      }
 
-      @if (notas.leiautesDeEnvio(); as catalogo) {
+      @if (podeGerar && notas.leiautesDeEnvio(); as catalogo) {
         @if (catalogo.estado === 'lido' && catalogo.dados.length > 0) {
           <button
             type="button"
@@ -40,28 +43,30 @@
       }
     </div>
 
-    @if (notas.escolhidoDeEnvio() === null) {
-      <p class="sr-only" id="notas-envio-motivo">Escolha a edição do ENEM para gerar o envio.</p>
-    }
-
-    @if (recusa(); as r) {
-      <sel-alerta-de-recusa [recusa]="r" />
-    }
-
-    @let envio = gerado();
-    <div class="notas__status" role="status" aria-live="polite">
-      @if (envio !== null) {
-        <p class="notas__sucesso">
-          Envio gerado: {{ total(envio.totalDeCpfs) }}
-          {{ envio.totalDeCpfs === 1 ? 'CPF' : 'CPFs' }} em {{ envio.totalDePartes }}
-          {{ envio.totalDePartes === 1 ? 'parte' : 'partes' }}. Baixe cada parte abaixo.
-        </p>
+    @if (podeGerar) {
+      @if (notas.escolhidoDeEnvio() === null) {
+        <p class="sr-only" id="notas-envio-motivo">Escolha a edição do ENEM para gerar o envio.</p>
       }
-    </div>
 
-    <sel-orientacoes-do-enem tipo="ENVIO" />
+      @if (recusa(); as r) {
+        <sel-alerta-de-recusa [recusa]="r" />
+      }
 
-    @if (notas.escolhidoDeEnvio() !== null) {
+      @let envio = gerado();
+      <div class="notas__status" role="status" aria-live="polite">
+        @if (envio !== null) {
+          <p class="notas__sucesso">
+            Envio gerado: {{ total(envio.totalDeCpfs) }}
+            {{ envio.totalDeCpfs === 1 ? 'CPF' : 'CPFs' }} em {{ envio.totalDePartes }}
+            {{ envio.totalDePartes === 1 ? 'parte' : 'partes' }}. Baixe cada parte abaixo.
+          </p>
+        }
+      </div>
+
+      <sel-orientacoes-do-enem tipo="ENVIO" />
+    }
+
+    @if (notas.capacidades().consultarEnviosDoInep && notas.escolhidoDeEnvio() !== null) {
       <sel-historico-de-envios />
     }
   </div>

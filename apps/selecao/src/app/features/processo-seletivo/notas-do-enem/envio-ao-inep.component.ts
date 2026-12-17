@@ -106,7 +106,7 @@ export class EnvioAoInepComponent {
   }
 
   protected async gerar(): Promise<void> {
-    if (this.gerando()) return;
+    if (!this.notas.capacidades().gerarEnvioAoInep || this.gerando()) return;
     this.limparResultado();
 
     const escolhido = this.notas.escolhidoDeEnvio();

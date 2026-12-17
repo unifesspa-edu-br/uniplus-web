@@ -1,7 +1,10 @@
+@let podeImportar = notas.capacidades().importarRetornoDoInep;
 <section class="panel notas__cartao" aria-labelledby="notas-importacao-titulo">
   <div class="panel-head">
     <div class="panel-head__title">
-      <h2 id="notas-importacao-titulo">Importar o retorno do INEP</h2>
+      <h2 id="notas-importacao-titulo">
+        {{ podeImportar ? 'Importar o retorno do INEP' : 'Retorno do INEP importado' }}
+      </h2>
     </div>
   </div>
 
@@ -13,107 +16,112 @@
         (escolhida)="escolherEdicao($event)"
       />
 
-      @if (notas.escolhidoDeRetorno() !== null) {
-        <sel-escolha-da-parte
-          idDoCampo="notas-parte-retorno"
-          [controle]="parte"
-          [erro]="erroDaParte()"
-          [recusas]="recusasDaParte()"
+      @if (podeImportar) {
+        @if (notas.escolhidoDeRetorno() !== null) {
+          <sel-escolha-da-parte
+            idDoCampo="notas-parte-retorno"
+            [controle]="parte"
+            [erro]="erroDaParte()"
+            [recusas]="recusasDaParte()"
+          />
+        }
+
+        <sel-seletor-de-leiaute
+          idDoCampo="notas-leiaute-retorno"
+          rotulo="Leiaute do arquivo de retorno"
+          [controle]="leiaute"
+          [catalogo]="notas.leiautesDeRetorno()"
+          [erro]="erroDoLeiaute()"
+          [leitura]="leituraDosLeiautes"
         />
-      }
 
-      <sel-seletor-de-leiaute
-        idDoCampo="notas-leiaute-retorno"
-        rotulo="Leiaute do arquivo de retorno"
-        [controle]="leiaute"
-        [catalogo]="notas.leiautesDeRetorno()"
-        [erro]="erroDoLeiaute()"
-        [leitura]="leituraDosLeiautes"
-      />
+        <div #zonaDeArquivo class="notas__arquivo">
+          <ui-file-upload
+            acceptedFileTypes=".txt,.csv"
+            acceptLabel="Arquivo de texto do INEP (.txt ou .csv)"
+            [maxSizeMb]="10"
+            [compacto]="true"
+            [ocultarZonaComArquivo]="true"
+            [validarSoPelaExtensao]="true"
+            [disabled]="importando()"
+            [mensagemExterna]="erroDoArquivo()"
+            [selectedFile]="arquivo()"
+            (selectedFileChange)="escolherArquivo($event)"
+          />
+        </div>
 
-      <div #zonaDeArquivo class="notas__arquivo">
-        <ui-file-upload
-          acceptedFileTypes=".txt,.csv"
-          acceptLabel="Arquivo de texto do INEP (.txt ou .csv)"
-          [maxSizeMb]="10"
-          [compacto]="true"
-          [ocultarZonaComArquivo]="true"
-          [validarSoPelaExtensao]="true"
-          [disabled]="importando()"
-          [mensagemExterna]="erroDoArquivo()"
-          [selectedFile]="arquivo()"
-          (selectedFileChange)="escolherArquivo($event)"
-        />
-      </div>
-
-      @if (notas.leiautesDeRetorno(); as catalogo) {
-        @if (catalogo.estado === 'lido' && catalogo.dados.length > 0) {
-          <button
-            type="button"
-            class="btn btn--primary"
-            [disabled]="botaoDesativado()"
-            [attr.aria-describedby]="idDaAjudaDoBotao()"
-            [attr.aria-busy]="importando() ? 'true' : null"
-            (click)="importar()"
-          >
-            {{ importando() ? 'Importando…' : 'Importar notas' }}
-          </button>
+        @if (notas.leiautesDeRetorno(); as catalogo) {
+          @if (catalogo.estado === 'lido' && catalogo.dados.length > 0) {
+            <button
+              type="button"
+              class="btn btn--primary"
+              [disabled]="botaoDesativado()"
+              [attr.aria-describedby]="idDaAjudaDoBotao()"
+              [attr.aria-busy]="importando() ? 'true' : null"
+              (click)="importar()"
+            >
+              {{ importando() ? 'Importando…' : 'Importar notas' }}
+            </button>
+          }
         }
       }
     </div>
 
-    @if (notas.escolhidoDeRetorno() === null) {
-      <p class="sr-only" id="notas-importacao-ajuda">Escolha a edição do ENEM para importar.</p>
-    }
+    @if (podeImportar) {
+      @if (notas.escolhidoDeRetorno() === null) {
+        <p class="sr-only" id="notas-importacao-ajuda">Escolha a edição do ENEM para importar.</p>
+      }
 
-    @if (nenhumEnvioGerado()) {
-      <p class="field__hint" id="notas-importacao-sem-envio">
-        Gere o envio ao INEP desta edição antes de importar o retorno.
-      </p>
-    }
+      @if (nenhumEnvioGerado()) {
+        <p class="field__hint" id="notas-importacao-sem-envio">
+          Gere o envio ao INEP desta edição antes de importar o retorno.
+        </p>
+      }
 
-    @if (recusa(); as r) {
-      <sel-alerta-de-recusa [recusa]="r" />
-    }
+      @if (recusa(); as r) {
+        <sel-alerta-de-recusa [recusa]="r" />
+      }
 
-    <sel-orientacoes-do-enem tipo="RETORNO" />
+      <sel-orientacoes-do-enem tipo="RETORNO" />
 
-    @if (resultado(); as r) {
-      @let recebimento = r.recebimento;
-      <section class="notas__historico" aria-labelledby="notas-resultado-titulo">
-        <h3
-          id="notas-resultado-titulo"
-          #tituloDoResultado
-          tabindex="-1"
-          class="notas__subtitulo notas__subtitulo--secao"
-        >
-          Resultado da importação
-        </h3>
-        <div role="status" class="notas__situacao">
-          @if (recebimento.registrado) {
-            <p>{{ fraseDosCpfsAtualizados(r.totalDeInscritosAtualizados) }}</p>
-            <p>As pessoas que não estão no arquivo mantêm a nota que já tinham.</p>
-            <p>As ocorrências desta importação ficam em «Ver ocorrências», no histórico abaixo.</p>
-          } @else {
-            <p>O retorno desta parte já tinha sido recebido. Nada mudou.</p>
+      @if (resultado(); as r) {
+        @let recebimento = r.recebimento;
+        <section class="notas__historico" aria-labelledby="notas-resultado-titulo">
+          <h3
+            id="notas-resultado-titulo"
+            #tituloDoResultado
+            tabindex="-1"
+            class="notas__subtitulo notas__subtitulo--secao"
+          >
+            Resultado da importação
+          </h3>
+          <div role="status" class="notas__situacao">
+            @if (recebimento.registrado) {
+              <p>{{ fraseDosCpfsAtualizados(r.totalDeInscritosAtualizados) }}</p>
+              <p>As pessoas que não estão no arquivo mantêm a nota que já tinham.</p>
+              <p>
+                As ocorrências desta importação ficam em «Ver ocorrências», no histórico abaixo.
+              </p>
+            } @else {
+              <p>O retorno desta parte já tinha sido recebido. Nada mudou.</p>
+            }
+          </div>
+          @if (!recebimento.doUltimoEnvio) {
+            <ui-alert variant="warning" heading="Retorno de um envio substituído">
+              Este retorno é de um envio que foi substituído por um mais recente. As partes do envio
+              atual continuam pendentes.
+            </ui-alert>
           }
-        </div>
-        @if (!recebimento.doUltimoEnvio) {
-          <ui-alert variant="warning" heading="Retorno de um envio substituído">
-            Este retorno é de um envio que foi substituído por um mais recente. As partes do envio
-            atual continuam pendentes.
-          </ui-alert>
-        }
-        @if (recebimento.registrado && r.totalDeInscritosAtualizados === 0) {
-          <ui-alert variant="warning" heading="Nenhuma pessoa atualizada">
-            O arquivo não atualizou nenhuma pessoa. Confira se é o da edição escolhida. As notas que
-            já existiam continuam as mesmas.
-          </ui-alert>
-        }
-      </section>
+          @if (recebimento.registrado && r.totalDeInscritosAtualizados === 0) {
+            <ui-alert variant="warning" heading="Nenhuma pessoa atualizada">
+              O arquivo não atualizou nenhuma pessoa. Confira se é o da edição escolhida. As notas
+              que já existiam continuam as mesmas.
+            </ui-alert>
+          }
+        </section>
+      }
     }
-
-    @if (notas.escolhidoDeRetorno() !== null) {
+    @if (notas.capacidades().consultarRetornoDoInep && notas.escolhidoDeRetorno() !== null) {
       <sel-historico-de-importacoes />
       <sel-inscricoes-ainda-sem-linha />
     }
