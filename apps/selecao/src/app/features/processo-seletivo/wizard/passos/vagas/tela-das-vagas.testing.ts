@@ -56,6 +56,12 @@ export class TelaDasVagas {
     this.fixture.detectChanges();
   }
 
+  /** `NgModel` escreve no `<select>` depois da detecção; espera a tela assentar antes de ler. */
+  async regraMostradaNoPadrao(): Promise<string | undefined> {
+    await this.fixture.whenStable();
+    return this.raiz.querySelector<HTMLSelectElement>('select#f-regra')?.value;
+  }
+
   confirmarTrocaDeRegra(): void {
     this.dialogo(DIALOGO_DA_TROCA_DE_REGRA).triggerEventHandler('confirmed', undefined);
     this.fixture.detectChanges();

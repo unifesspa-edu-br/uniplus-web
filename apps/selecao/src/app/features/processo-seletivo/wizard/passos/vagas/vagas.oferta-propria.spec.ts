@@ -284,6 +284,12 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
         ?.querySelector<HTMLSelectElement>('select[id$="-regra"]')?.value;
     }
 
+    function pedirTrocaSemAplicar(regra: string): void {
+      const antes = ofertaAParte();
+      operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, regra);
+      expect(ofertaAParte()).toEqual(antes);
+    }
+
     it('pede confirmação sem mudar a oferta', () => {
       const antes = ofertaAParte();
 
@@ -310,9 +316,7 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
     });
 
     it('ao confirmar, aplica a regra e descarta o que ela não admite', () => {
-      const antes = ofertaAParte();
-      operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, SO_INDIGENA);
-      expect(ofertaAParte()).toEqual(antes);
+      pedirTrocaSemAplicar(SO_INDIGENA);
 
       operador.confirmarTrocaDeRegra();
 
@@ -323,6 +327,12 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
         quadro: [{ modalidadeId: MODALIDADE, quantidade: '2' }],
       });
       expect(regraMostrada()).toBe(SO_INDIGENA);
+    });
+
+    it('com a confirmação aberta por uma oferta, o seletor do padrão segue com a regra do padrão', async () => {
+      pedirTrocaSemAplicar(SO_INDIGENA);
+
+      expect(await operador.regraMostradaNoPadrao()).toBe(REGRA_INICIAL);
     });
 
     it('troca sem perguntar quando a regra nova mantém tudo o que a oferta escolheu', () => {
