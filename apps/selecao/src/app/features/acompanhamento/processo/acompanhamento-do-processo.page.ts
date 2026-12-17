@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   linkedSignal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,6 +15,8 @@ import { map } from 'rxjs';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
+import { podeAgirNasNotasDoEnem } from '../../../acesso/capacidades-na-banca';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { BancasDoProcessoComponent } from '../bancas/bancas-do-processo.component';
@@ -86,6 +89,7 @@ const ROTA_DO_PAINEL = '/dashboard';
 export class AcompanhamentoDoProcessoPage {
   protected readonly consulta = inject(ConsultaDoAcompanhamento);
   private readonly permissoes = inject(PermissoesService);
+  private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
   private readonly trilha = inject(TrilhaContextual);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
@@ -136,12 +140,24 @@ export class AcompanhamentoDoProcessoPage {
       : null;
   });
 
+  /** Lido a cada vez que um processo é aberto: a designação na banca pode ter mudado. */
+  private readonly capacidadesDoProcesso = computed(() => {
+    const situacao = this.consulta.situacao();
+    if (situacao.estado !== 'lido') return null;
+    const leitura = this.capacidades.capacidadesDe(situacao.processo.id);
+    return leitura.estado === 'lida' ? leitura.capacidades : null;
+  });
+
   protected readonly atalhos = computed(() => {
     const situacao = this.consulta.situacao();
-    const pode =
+    const configurar =
       this.permissoes.estado() === 'carregada' &&
       this.permissoes.temAlguma(...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO);
-    return situacao.estado === 'lido' ? atalhosDoAcompanhamento(situacao.processo, pode) : [];
+    const capacidades = this.capacidadesDoProcesso();
+    const notasDoEnem = capacidades !== null && podeAgirNasNotasDoEnem(capacidades);
+    return situacao.estado === 'lido'
+      ? atalhosDoAcompanhamento(situacao.processo, { configurar, notasDoEnem })
+      : [];
   });
 
   /** Computed, para a trilha não ser regravada a cada novo objeto de situação com o mesmo nome. */
@@ -154,6 +170,11 @@ export class AcompanhamentoDoProcessoPage {
     effect(() =>
       this.trilha.definir(trilhaDoAcompanhamento(ROTA_DO_PAINEL, this.nomeDoProcesso())),
     );
+    effect(() => {
+      const situacao = this.consulta.situacao();
+      if (situacao.estado === 'lido')
+        untracked(() => void this.capacidades.ler(situacao.processo.id));
+    });
     inject(DestroyRef).onDestroy(() => this.trilha.limpar());
     this.rota.paramMap
       .pipe(takeUntilDestroyed())

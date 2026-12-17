@@ -6,6 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
@@ -43,6 +44,7 @@ describe('AcompanhamentoDoProcessoPage — aba Inscrições', () => {
           provide: UserContextService,
           useValue: criarUsuarioStub(),
         },
+        CAPACIDADES_DO_TESTE,
         {
           provide: PermissoesService,
           useValue: {

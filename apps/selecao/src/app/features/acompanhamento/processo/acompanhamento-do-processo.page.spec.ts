@@ -10,6 +10,11 @@ import { PermissoesService, UserContextService } from '@uniplus/shared-auth/boot
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
+import {
+  CAPACIDADES_DO_TESTE,
+  capacidadesDoTeste,
+} from '../../../acesso/capacidades-na-banca.testing';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 
@@ -22,6 +27,7 @@ describe('AcompanhamentoDoProcessoPage', () => {
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
+    capacidadesDoTeste.set(SEM_CAPACIDADES);
     configurar = signal(false);
     TestBed.configureTestingModule({
       providers: [
@@ -36,6 +42,7 @@ describe('AcompanhamentoDoProcessoPage', () => {
           provide: UserContextService,
           useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1' }) },
         },
+        CAPACIDADES_DO_TESTE,
         {
           provide: PermissoesService,
           useValue: { estado: () => 'carregada', temAlguma: () => configurar(), tem: () => false },
@@ -83,6 +90,42 @@ describe('AcompanhamentoDoProcessoPage', () => {
     expect(secoes.indexOf('sel-distribuicoes-do-processo')).toBe(
       secoes.indexOf('sel-indicadores-do-processo') + 1,
     );
+  });
+
+  it.each([
+    ['gera o envio', { gerarEnvioAoInep: true }],
+    ['importa o retorno', { importarRetornoDoInep: true }],
+  ] as const)(
+    'quem %s oferece as notas do ENEM em um clique, sem poder configurar o processo',
+    async (_caso, campos) => {
+      capacidadesDoTeste.set({ ...SEM_CAPACIDADES, ...campos });
+      await responder('Vestibular', 'publicado');
+
+      const links = Array.from(
+        (harness.routeNativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a'),
+      );
+      const notas = links.find((a) => a.textContent?.includes('Notas do ENEM'));
+      expect(notas?.getAttribute('href')).toBe(`/processo-seletivo/${ID}/notas-do-enem`);
+      expect(texto()).not.toContain('Editar processo');
+    },
+  );
+
+  it.each([
+    ['só consulta o retorno', { consultarRetornoDoInep: true }],
+    ['só consulta os envios', { consultarEnviosDoInep: true }],
+    ['não é designada', {}],
+  ] as const)('quem %s não recebe o atalho das notas do ENEM', async (_caso, campos) => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, ...campos });
+    await responder('Vestibular', 'publicado');
+
+    expect(texto()).not.toContain('Notas do ENEM');
+  });
+
+  it('não oferece as notas do ENEM enquanto o processo está em rascunho', async () => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, gerarEnvioAoInep: true });
+    await responder('Vestibular', 'rascunho');
+
+    expect(texto()).not.toContain('Notas do ENEM');
   });
 
   it('o primeiro item da trilha leva ao painel e os demais não têm ação', async () => {
