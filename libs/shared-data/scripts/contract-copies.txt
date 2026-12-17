@@ -6,5 +6,6 @@ openapi/publicacoes.openapi.json	api	openapi.publicacoes.json
 openapi/portal.openapi.json	api	openapi.portal.json
 openapi/autorizacao.openapi.json	api	openapi.autorizacao.json
 openapi/geo.openapi.json	geo	openapi.geo.json
+openapi/codigos-de-erro.json	api	codigos-de-erro.json
 openapi/exemplos/selecao/inscricao-pelo-sistema.json	api	selecao/configuracao/exemplos/inscricao-pelo-sistema.json
 openapi/exemplos/selecao/resultado-importado.json	api	selecao/configuracao/exemplos/resultado-importado.json

@@ -22,6 +22,7 @@ libs/shared-inscricao/src/lib/formulario/formulario-do-candidato/interpretador/c
 # Cópias do contrato da API, conferidas byte a byte com a API por verify-contract-copies.sh:
 # formatá-las quebraria a conferência.
 /libs/shared-data/openapi/*.openapi.json
+/libs/shared-data/openapi/codigos-de-erro.json
 
 # Código de terceiros (VLibras).
 /libs/shared-ui/src/assets/vlibras
