@@ -6,11 +6,13 @@ import {
   AC_PCD,
   CATALOGO,
   INSTITUCIONAL,
+  LI_PPI,
   distribuicao,
   federal,
   par,
 } from './distribuicao-de-vagas.testing';
 import { comOfertasAdicionadas, comPadraoAplicado } from './edicao-do-quadro';
+import { seguindoOPadrao } from './oferta-propria';
 import { padraoDaOferta } from './padrao-do-edital';
 
 const AJUSTE_DA_PRIMEIRA: AjusteDoQuadro = { modalidadeCodigo: 'AC' };
@@ -73,5 +75,41 @@ describe('comOfertasAdicionadas', () => {
     const ofertas = comOfertasAdicionadas(OFERTAS, padraoDaOferta(OFERTAS[0]), ['oferta-3']);
 
     expect(ajustes(ofertas)).toEqual([AJUSTE_DA_PRIMEIRA, AJUSTE_DA_SEGUNDA, null]);
+  });
+});
+
+describe('quantidade de modalidade que a regra passa a calcular', () => {
+  const COM_QUANTIDADE = distribuicao({
+    ofertaCursoId: 'oferta-1',
+    modalidades: [par(LI_PPI), par(INSTITUCIONAL)],
+    quadro: [
+      { modalidadeId: LI_PPI.id, quantidade: '5' },
+      { modalidadeId: INSTITUCIONAL.id, quantidade: '3' },
+    ],
+  });
+  const PADRAO_FEDERAL = padraoDaOferta(
+    federal({ modalidades: [par(LI_PPI), par(INSTITUCIONAL)] }),
+  );
+
+  it('sai do quadro da oferta que segue o padrão', () => {
+    const [aplicada] = comPadraoAplicado([COM_QUANTIDADE], PADRAO_FEDERAL, CATALOGO);
+
+    expect(aplicada.quadro).toEqual([{ modalidadeId: INSTITUCIONAL.id, quantidade: '3' }]);
+  });
+
+  it('sai do quadro da oferta própria que volta a seguir o padrão', () => {
+    const propria = { ...COM_QUANTIDADE, propria: true };
+
+    const [seguidora] = seguindoOPadrao([propria], 'oferta-1', PADRAO_FEDERAL, CATALOGO);
+
+    expect(seguidora.quadro).toEqual([{ modalidadeId: INSTITUCIONAL.id, quantidade: '3' }]);
+  });
+
+  it('fica na oferta própria que o padrão não reescreve', () => {
+    const propria = { ...COM_QUANTIDADE, propria: true };
+
+    const [mantida] = comPadraoAplicado([propria], PADRAO_FEDERAL, CATALOGO);
+
+    expect(mantida.quadro).toHaveLength(2);
   });
 });

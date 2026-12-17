@@ -12,7 +12,8 @@
       @if (estado.simulacao().size > 0) {
         @for (modalidade of estado.modalidadesCalculadas(); track modalidade.id) {
           <th scope="col" class="vagas-table__calculado">
-            {{ codigoComNome(modalidade.codigo, modalidade.nome) }}
+            {{ codigoComNome(modalidade.codigo, modalidade.nome)
+            }}<span class="sr-only"> (calculada pela regra)</span>
           </th>
         }
         <th scope="col" class="vagas-table__calculado">Publicado</th>
@@ -85,7 +86,9 @@
           @for (modalidade of estado.modalidadesCalculadas(); track modalidade.id) {
             <td
               class="vagas-table__calculado"
-              [attr.data-label]="codigoComNome(modalidade.codigo, modalidade.nome)"
+              [attr.data-label]="
+                codigoComNome(modalidade.codigo, modalidade.nome) + ' (calculada pela regra)'
+              "
             >
               {{ simulacao.quantidadeCalculada(distribuicao, modalidade.id) }}
             </td>
@@ -152,7 +155,9 @@
         @for (modalidade of estado.modalidadesCalculadas(); track modalidade.id) {
           <td
             class="vagas-table__calculado"
-            [attr.data-label]="codigoComNome(modalidade.codigo, modalidade.nome)"
+            [attr.data-label]="
+              codigoComNome(modalidade.codigo, modalidade.nome) + ' (calculada pela regra)'
+            "
           >
             {{ simulacao.totalCalculadoDe(modalidade.id) }}
           </td>

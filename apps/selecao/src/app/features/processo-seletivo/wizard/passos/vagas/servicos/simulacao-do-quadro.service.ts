@@ -80,8 +80,10 @@ export class SimulacaoDoQuadro {
     return this.estado.simulacao().get(distribuicao.ofertaCursoId);
   }
 
-  /** Quantidade que a regra atribuiu a uma modalidade nesta oferta. */
+  /** Quantidade que a regra atribuiu a uma modalidade nesta oferta; só a oferta que a calcula a tem. */
   quantidadeCalculada(distribuicao: DistribuicaoDeVagas, modalidadeId: string): string {
+    if (!this.estado.calculadaNaOferta(distribuicao, modalidadeId)) return '—';
+
     const vaga = this.calculado(distribuicao)?.quadro.find(
       (item) => item.modalidadeOrigemId === modalidadeId,
     );

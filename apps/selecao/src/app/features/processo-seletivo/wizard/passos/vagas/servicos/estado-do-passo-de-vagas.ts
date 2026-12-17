@@ -7,7 +7,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { ConfiguracaoDistribuicaoVagasDto } from '@uniplus/shared-data/selecao';
 import { Subscription } from 'rxjs';
 
@@ -19,18 +18,16 @@ import { ehRamoFederal, quantidadeEhDeclarada } from '../composicao-de-vagas';
 import { comPadraoAplicado } from '../edicao-do-quadro';
 import { comAlteracaoDaOferta, comConfiguracaoPropria, seguindoOPadrao } from '../oferta-propria';
 import { leituraDoPadrao } from '../leitura-do-padrao';
+import { modalidadesDoRol } from '../modalidades-da-distribuicao';
 import {
-  modalidadesDoRol,
-  modalidadesGravadasPorId,
-  nomeDaModalidade,
-} from '../modalidades-da-distribuicao';
+  ModalidadeDoPadrao,
+  modalidadesDoPadraoGravado,
+  modalidadesSelecionadas,
+  uniaoDasModalidades,
+} from '../modalidades-do-quadro';
 import { erroDasOpcoes, rotuloDasOpcoes } from '../opcoes-de-curso';
 import { PadraoDoEdital, padraoDaOferta, padraoDaPrimeiraOferta } from '../padrao-do-edital';
-
-/** A modalidade do padrão como a tela a lê; sem `composicaoVagas`, nem o processo nem o catálogo a dizem. */
-export type ModalidadeDoPadrao = Pick<ModalidadeDto, 'id' | 'codigo' | 'nome'> & {
-  readonly composicaoVagas?: string;
-};
+import { quantidadeNaOferta } from '../quantidade-na-oferta';
 
 /**
  * O estado local do passo de vagas: o que o operador está fazendo e não vive no rascunho, e o que
@@ -146,18 +143,16 @@ export class EstadoDoPassoDeVagas {
     );
   });
 
-  /** O que a regra calcula, e por isso o edital não preenche. */
+  /** O que a regra calcula em ao menos uma oferta, e por isso o edital não preenche ali. */
   readonly modalidadesCalculadas = computed(() =>
-    this.modalidadesDoQuadro().filter(
-      (modalidade) => modalidade.composicaoVagas !== undefined && !this.ehDeclarada(modalidade),
-    ),
+    this.modalidadesDoQuadro().filter((modalidade) => this.ehCalculadaEmAlgumaOferta(modalidade)),
   );
 
   readonly resumoDasCalculadas = computed(() => {
     const quantas = this.modalidadesCalculadas().length;
     const sujeito = quantas === 1 ? '1 modalidade tem' : `${quantas} modalidades têm`;
 
-    return `${sujeito} a quantidade calculada pela regra, a partir do total de vagas e do percentual de reserva. O edital não fixa esse valor: ele aparece no quadro depois da simulação.`;
+    return `${sujeito} a quantidade calculada pela regra em ao menos uma oferta, a partir do total de vagas e do percentual de reserva. O edital não fixa esse valor: ele aparece no quadro depois da simulação.`;
   });
 
   readonly padraoLido = computed(() =>
@@ -308,14 +303,22 @@ export class EstadoDoPassoDeVagas {
    * a célula do quadro pede número.
    */
   declaradaNaOferta(oferta: DistribuicaoDeVagas, modalidadeId: string): boolean {
+    return this.quantidadeDaModalidadeNaOferta(oferta, modalidadeId) === 'declarada';
+  }
+
+  /** A oferta oferece a modalidade e a regra do ramo dela calcula a quantidade. */
+  calculadaNaOferta(oferta: DistribuicaoDeVagas, modalidadeId: string): boolean {
+    return this.quantidadeDaModalidadeNaOferta(oferta, modalidadeId) === 'calculada';
+  }
+
+  private quantidadeDaModalidadeNaOferta(
+    oferta: DistribuicaoDeVagas,
+    modalidadeId: string,
+  ): ReturnType<typeof quantidadeNaOferta> {
     const composicao = this.modalidadesDoQuadro().find(
-      (m) => m.id === modalidadeId,
+      (modalidade) => modalidade.id === modalidadeId,
     )?.composicaoVagas;
-    return (
-      composicao !== undefined &&
-      oferta.modalidades.some((modalidade) => modalidade.id === modalidadeId) &&
-      quantidadeEhDeclarada(composicao, ehRamoFederal(oferta.ramoDaDistribuicao))
-    );
+    return quantidadeNaOferta(oferta, modalidadeId, composicao);
   }
 
   /** A coluna é do edital quando alguma oferta que a oferece a declara; sem oferta, vale o padrão. */
@@ -326,6 +329,16 @@ export class EstadoDoPassoDeVagas {
       return quantidadeEhDeclarada(modalidade.composicaoVagas, this.ehFederal());
     }
     return ofertas.some((oferta) => this.declaradaNaOferta(oferta, modalidade.id));
+  }
+
+  /** A coluna é calculada quando alguma oferta a calcula; sem oferta, vale o padrão. */
+  private ehCalculadaEmAlgumaOferta(modalidade: ModalidadeDoPadrao): boolean {
+    if (modalidade.composicaoVagas === undefined) return false;
+    const ofertas = this.distribuicoes();
+    if (ofertas.length === 0) {
+      return !quantidadeEhDeclarada(modalidade.composicaoVagas, this.ehFederal());
+    }
+    return ofertas.some((oferta) => this.calculadaNaOferta(oferta, modalidade.id));
   }
 
   private modalidadesComoNaTela(
@@ -356,42 +369,4 @@ export class EstadoDoPassoDeVagas {
     this.opcoesConferidas.set(false);
     this.recusaDaApiNasOpcoes.set(null);
   }
-}
-
-function modalidadesDoPadraoGravado(
-  padrao: Pick<PadraoDoEdital, 'modalidades'>,
-  distribuicoes: readonly DistribuicaoDeVagas[],
-  modalidades: readonly ModalidadeDto[],
-  catalogo: ReturnType<CatalogosDeDistribuicao['modalidadePorId']>,
-): ModalidadeDoPadrao[] {
-  const vigentes = new Map(modalidades.map((modalidade) => [modalidade.id, modalidade]));
-  const gravadas = modalidadesGravadasPorId(distribuicoes, catalogo);
-  return padrao.modalidades.map((modalidade) => ({
-    id: modalidade.id,
-    codigo: modalidade.codigo,
-    nome: nomeDaModalidade(modalidade.nome, vigentes.get(modalidade.id)?.nome),
-    composicaoVagas: gravadas.get(modalidade.id)?.composicaoVagas || undefined,
-  }));
-}
-
-function modalidadesSelecionadas(
-  padrao: Pick<PadraoDoEdital, 'modalidades'>,
-  modalidades: readonly ModalidadeDto[],
-): ModalidadeDoPadrao[] {
-  const selecionadas = new Set(padrao.modalidades.map((modalidade) => modalidade.id));
-  return modalidades
-    .filter((modalidade) => selecionadas.has(modalidade.id))
-    .map((modalidade) => ({ ...modalidade, composicaoVagas: modalidade.composicaoVagas.codigo }));
-}
-
-function uniaoDasModalidades(
-  padrao: PadraoDoEdital,
-  proprias: readonly DistribuicaoDeVagas[],
-): PadraoDoEdital['modalidades'] {
-  const porId = new Map(
-    [...padrao.modalidades, ...proprias.flatMap((oferta) => oferta.modalidades)].map(
-      (modalidade) => [modalidade.id, modalidade] as const,
-    ),
-  );
-  return [...porId.values()];
 }
