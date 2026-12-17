@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -15,6 +15,7 @@ import {
   capacidadesDoTeste,
 } from '../../../acesso/capacidades-na-banca.testing';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 
@@ -126,6 +127,29 @@ describe('AcompanhamentoDoProcessoPage', () => {
     await responder('Vestibular', 'rascunho');
 
     expect(texto()).not.toContain('Notas do ENEM');
+  });
+
+  it('quando a leitura das capacidades falha, explica e oferece nova tentativa como apoio da tela', async () => {
+    capacidadesDoTeste.set(SEM_CAPACIDADES);
+    const ler = vi.fn(() =>
+      Promise.resolve({ estado: 'lida' as const, capacidades: SEM_CAPACIDADES }),
+    );
+    const servico = TestBed.inject(CapacidadesNaBancaDoProcesso) as unknown as {
+      capacidadesDe: (id: string) => unknown;
+      ler: typeof ler;
+    };
+    servico.capacidadesDe = () => ({ estado: 'indisponivel', mensagem: 'x' });
+    servico.ler = ler;
+    await responder('Vestibular', 'publicado');
+
+    const botao = Array.from(
+      (harness.routeNativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+    ).find((b) => b.textContent?.includes('Não foi possível confirmar o acesso às notas do ENEM'));
+    expect(botao?.textContent).toContain('Tentar de novo');
+    ler.mockClear();
+    botao?.click();
+
+    expect(ler).toHaveBeenCalledWith(ID, true);
   });
 
   it('o primeiro item da trilha leva ao painel e os demais não têm ação', async () => {

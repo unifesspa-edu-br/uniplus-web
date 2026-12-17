@@ -54,6 +54,7 @@ class HistoricoDaEdicao<T> {
     escopoDa: (edicao: string) => EscopoDaEdicaoDoEnem | null,
     private readonly listar: (escolhido: EscopoDaEdicaoDoEnem) => Observable<ApiResult<T>>,
     private readonly comoLeitura: (resultado: ApiResult<T>) => Leitura<T>,
+    private readonly podeConsultar: () => boolean,
   ) {
     this.escolhido = computed(() => escopoDa(this.edicao()));
   }
@@ -75,7 +76,7 @@ class HistoricoDaEdicao<T> {
   async ler(): Promise<void> {
     const aindaVale = this.leituras.iniciar();
     const escolhido = this.escolhido();
-    if (escolhido === null) {
+    if (escolhido === null || !this.podeConsultar()) {
       this.relendo.set(false);
       return;
     }
@@ -159,16 +160,19 @@ export class NotasDoEnemDoProcesso {
     (edicao) => this.escopoDa(edicao),
     ({ processoId, etapaId, edicao }) => this.api.listarEnvios(processoId, etapaId, edicao),
     (resultado) => this.comoLeitura(resultado),
+    () => this.capacidades().consultarEnviosDoInep,
   );
   private readonly historicoDeLotes = new HistoricoDaEdicao<readonly LoteDeNotasDoEnemDto[]>(
     (edicao) => this.escopoDa(edicao),
     ({ processoId, etapaId, edicao }) => this.api.listarLotes(processoId, etapaId, edicao),
     (resultado) => this.comoLeitura(resultado),
+    () => this.capacidades().consultarRetornoDoInep,
   );
   private readonly historicoDeEnviosDoRetorno = new HistoricoDaEdicao<readonly GeracaoDeEnvioDto[]>(
     (edicao) => this.escopoDa(edicao),
     ({ processoId, etapaId, edicao }) => this.api.listarEnvios(processoId, etapaId, edicao),
     (resultado) => this.comoLeitura(resultado),
+    () => this.capacidades().consultarEnviosDoInep,
   );
 
   readonly edicaoDeEnvio = this.historicoDeEnvios.edicao.asReadonly();

@@ -1,11 +1,15 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from '@uniplus/shared-auth/bootstrap';
-import { apiFailure, apiOk } from '@uniplus/shared-core/http';
+import {
+  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
+  apiFailure,
+  apiOk,
+} from '@uniplus/shared-core/http';
 import type { ApiResult, ProblemDetails } from '@uniplus/shared-core/http';
 import { CapacidadesNaBancaApi } from '@uniplus/shared-data/selecao';
 import type { CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
-import { HttpHeaders } from '@angular/common/http';
+import { HttpContext, HttpHeaders } from '@angular/common/http';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from './capacidades-na-banca.service';
@@ -33,7 +37,8 @@ const falha = (status: number): ApiResult<CapacidadesNaBancaDto> =>
 
 describe('CapacidadesNaBancaDoProcesso', () => {
   const sessao = signal<string | null>('pessoa-a:1');
-  const obter = vi.fn<(id: string) => Observable<ApiResult<CapacidadesNaBancaDto>>>();
+  const obter =
+    vi.fn<(id: string, contexto?: HttpContext) => Observable<ApiResult<CapacidadesNaBancaDto>>>();
   let servico: CapacidadesNaBancaDoProcesso;
 
   beforeEach(() => {
@@ -120,19 +125,58 @@ describe('CapacidadesNaBancaDoProcesso', () => {
     expect(servico.capacidadesDe(PROCESSO).estado).toBe('lida');
   });
 
-  it('descarta a memória e a resposta atrasada quando a pessoa muda', async () => {
+  it('a resposta atrasada de outra pessoa não decide: quem esperava recebe a leitura da pessoa atual', async () => {
     const atrasada = new Subject<ApiResult<CapacidadesNaBancaDto>>();
     obter.mockReturnValueOnce(atrasada);
     const antiga = servico.ler(PROCESSO);
 
     sessao.set('pessoa-b:1');
-    obter.mockReturnValueOnce(of(ok({ ...DTO, gerarEnvioAoInep: false })));
-    await servico.ler(PROCESSO);
+    obter.mockReturnValue(of(ok({ ...DTO, gerarEnvioAoInep: false })));
     atrasada.next(ok(DTO));
     atrasada.complete();
-    await antiga;
+    const leitura = await antiga;
 
-    const atual = servico.capacidadesDe(PROCESSO);
-    expect(atual.estado === 'lida' && atual.capacidades.gerarEnvioAoInep).toBe(false);
+    expect(leitura.estado === 'lida' && leitura.capacidades.gerarEnvioAoInep).toBe(false);
+    expect(obter).toHaveBeenCalledTimes(2);
+    const guardada = servico.capacidadesDe(PROCESSO);
+    expect(guardada.estado === 'lida' && guardada.capacidades.gerarEnvioAoInep).toBe(false);
+  });
+
+  it('descarta a memória quando a pessoa muda, sem esperar outra leitura', async () => {
+    obter.mockReturnValue(of(ok(DTO)));
+    await servico.ler(PROCESSO);
+
+    sessao.set('pessoa-b:1');
+
+    expect(servico.capacidadesDe(PROCESSO)).toEqual({ estado: 'lendo' });
+  });
+
+  it('enquanto lê de novo, o valor guardado fica lendo e não oferece o que já foi concedido', async () => {
+    obter.mockReturnValueOnce(of(ok(DTO)));
+    await servico.ler(PROCESSO);
+    const releitura = new Subject<ApiResult<CapacidadesNaBancaDto>>();
+    obter.mockReturnValueOnce(releitura);
+
+    const pendente = servico.ler(PROCESSO);
+
+    expect(servico.capacidadesDe(PROCESSO)).toEqual({ estado: 'lendo' });
+    releitura.next(ok({ ...DTO, gerarEnvioAoInep: false }));
+    releitura.complete();
+    await pendente;
+    const guardada = servico.capacidadesDe(PROCESSO);
+    expect(guardada.estado === 'lida' && guardada.capacidades.gerarEnvioAoInep).toBe(false);
+  });
+
+  it('quem só apoia a tela marca a recusa de permissão como tratada na chamada', async () => {
+    const contextos: (boolean | undefined)[] = [];
+    obter.mockImplementation((_id, contexto) => {
+      contextos.push(contexto?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA));
+      return of(ok(DTO));
+    });
+
+    await servico.ler(PROCESSO, true);
+    await servico.ler(OUTRO_PROCESSO);
+
+    expect(contextos).toEqual([true, undefined]);
   });
 });

@@ -7,7 +7,11 @@
   "
 >
   <div uiPageActions>
-    <a class="btn btn--tertiary" routerLink="/processo-seletivo">Voltar aos processos</a>
+    @if (notas.processoId(); as processoId) {
+    <a class="btn btn--tertiary" [routerLink]="rotaDoAcompanhamento(processoId)">
+      Voltar ao acompanhamento do processo
+    </a>
+    }
   </div>
 </ui-page-header>
 
