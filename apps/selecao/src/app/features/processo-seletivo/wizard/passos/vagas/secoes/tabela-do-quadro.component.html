@@ -13,7 +13,7 @@
         @for (modalidade of estado.modalidadesCalculadas(); track modalidade.id) {
           <th scope="col" class="vagas-table__calculado">
             {{ codigoComNome(modalidade.codigo, modalidade.nome)
-            }}<span class="sr-only"> (calculada pela regra)</span>
+            }}<span> (calculada pela regra)</span>
           </th>
         }
         <th scope="col" class="vagas-table__calculado">Publicado</th>
