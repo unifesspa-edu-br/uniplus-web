@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { assertReflowContract, elementosCobertos } from '@uniplus/shared-e2e';
-import { elementosAlemDaJanela } from '../support/elementos-alem-da-tela';
+import { elementosAlemDaJanela } from '../support/elementos-alem-da-janela';
 import { abrirInscricaoParaRefluxo } from '../support/inscricao-para-refluxo';
 import { abrirListaSimulada, PERGUNTA } from '../support/lista-de-espera-simulada';
 
