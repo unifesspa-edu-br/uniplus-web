@@ -39,6 +39,9 @@
     <sel-consequencia-da-ausencia
       [id]="id() + '-ausencia-' + banca.identificadorLocal"
       [valor]="banca.consequenciaDaAusencia"
+      [recusas]="
+        recusasDoDestino(recusasPorBanca().get(banca.identificadorLocal) ?? [], 'consequencia')
+      "
       [desabilitada]="somenteConsulta()"
       (valorChange)="alterar(banca, { ...banca, consequenciaDaAusencia: $event })"
     />
@@ -78,6 +81,7 @@
     <sel-regra-de-deliberacao
       [idBase]="id() + '-regra-' + banca.identificadorLocal"
       [regra]="banca.regraDeDeliberacao"
+      [recusas]="recusasDaRegra(recusasPorBanca().get(banca.identificadorLocal) ?? [])"
       [ocultarIntegrantes]="true"
       [desabilitada]="somenteConsulta()"
       (regraChange)="alterar(banca, { ...banca, regraDeDeliberacao: $event })"
@@ -86,7 +90,7 @@
   <sel-lista-de-bancas
     [idBase]="id() + '-bancas'"
     [bancas]="bancas()"
-    [recusasPorBanca]="recusasPorBanca()"
+    [recusasPorBanca]="recusasDaBanca()"
     [tipos]="tipos()"
     [chavesReservadas]="tomadas()"
     [edicaoLiberada]="!somenteConsulta()"

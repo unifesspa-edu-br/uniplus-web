@@ -19,8 +19,9 @@ const bancaEditada = {
   declaracaoDeParticipacao: { liberacao: { data: '2027-01-12T13:30:00Z' } },
 };
 const fase = { chave: 'fase', tipoFaseCodigo: 'TIPO', noMesmoMomentoDaAnterior: false };
+const banca = '/cronograma/fases/0/bancasRequeridas/0';
 const comum = {
-  campo: '/cronograma/fases/0/bancasRequeridas/0',
+  campo: `${banca}/formaDaSessao`,
   pagina: null,
   resposta: 0,
   origem: 'publicacao',
@@ -29,7 +30,13 @@ const comum = {
 const recusas = [
   { ...comum, codigo: 'banca.forma_da_sessao_incoerente', mensagem: 'Primeira', ordem: 0 },
   { ...comum, codigo: 'banca.forma_da_sessao_incoerente', mensagem: 'Segunda', ordem: 1 },
-  { ...comum, codigo: 'banca.liberacao_da_declaracao_incoerente', mensagem: 'Terceira', ordem: 2 },
+  {
+    ...comum,
+    campo: `${banca}/declaracaoDeParticipacao/liberacao`,
+    codigo: 'banca.liberacao_da_declaracao_incoerente',
+    mensagem: 'Terceira',
+    ordem: 2,
+  },
 ];
 const provedoresDoResumo = [
   RetificacaoEmEdicao,
@@ -136,6 +143,9 @@ it('mostra três recusas junto aos campos na ordem recebida', () => {
     'Terceira',
   );
   expect(elemento.querySelector('[data-ordem-da-recusa="0"]')).toBeTruthy();
+  expect(
+    elemento.querySelector('[data-recusa-sessao="liberacao"][data-ordem-da-recusa="2"]'),
+  ).toBeTruthy();
 });
 
 it('inclui forma e data nas diferenças', () => {

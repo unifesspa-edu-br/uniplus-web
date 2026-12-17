@@ -18,6 +18,8 @@ import { BancasDaRetificacaoComponent } from './bancas-da-retificacao.component'
 import {
   comRegra,
   comRecurso,
+  diferencaDoItem,
+  documentoComItem,
   leituraComFaseEmAndamento,
 } from './controles-da-retificacao.testing';
 import { fornecerVocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.testing';
@@ -269,14 +271,72 @@ const problemaDeBanca = {
   traceId: '',
 };
 
-function mapaDeRecusas(mensagem: string) {
-  const field = '/cronograma/fases/0/bancasRequeridas/0/integrantes';
+function mapaDeRecusas(mensagem: string, campo = 'integrantes') {
+  const field = '/cronograma/fases/0/bancasRequeridas/0/' + campo;
   const errors = [{ field, code: 'erro', message: mensagem }];
   const recusas = recusasDoProblema({ ...problemaDeBanca, errors }).deCampo;
   return recusasDasBancasNoDocumento(recusas, documento, 'Falha');
 }
 
 describe('Foco nas recusas das bancas', () => {
+  it.each([
+    ['tipoBancaCodigo', 'select[id$="-tipo-banca"]'],
+    ['tipoBancaId', 'select[id$="-tipo-banca"]'],
+    ['formaDaSessao', 'input[id$="-indefinida"]'],
+    ['declaracaoDeParticipacao/liberacao', 'input[id$="-liberacao"]'],
+    ['consequenciaDaAusencia', 'sel-consequencia-da-ausencia select'],
+    ['limiteDeCadastrosPorAvaliador', 'input[id$="-limite"]'],
+    ['formaDeAtribuicaoAosAvaliadores', 'select[id$="-atribuicao"]'],
+    ['modalidadesDaConvocacao/0', '[data-recusa-composicao="modalidades"]'],
+    ['regraDeDeliberacao/faixaDeIntegrantes', '[data-recusa-composicao="composicao"]'],
+    ['regraDeDeliberacao/integrantes', '[data-recusa-composicao="composicao"]'],
+    ['', 'sel-recusas-do-campo[data-chave-da-banca]'],
+    ['regraDeDeliberacao/modo', 'select[id$="-modo"]'],
+    ['regraDeDeliberacao/suplentes', 'input[id$="-suplentes"]'],
+    ['regraDeDeliberacao/quorum', 'input[id$="-quorum"]'],
+    ['regraDeDeliberacao/criterio', 'select[id$="-criterio"]'],
+    ['regraDeDeliberacao/encerramento', 'select[id$="-encerramento"]'],
+  ])('mostra e foca a recusa de %s', (campo, seletor) => {
+    const { tela } = montar(comRegra(documento));
+    const raiz: HTMLElement = tela.nativeElement;
+    document.body.appendChild(raiz);
+    tela.componentRef.setInput('recusasPorBanca', mapaDeRecusas('Confira este campo', campo));
+    tela.detectChanges();
+    const destino = raiz.querySelector<HTMLElement>(seletor);
+    expect(destino).not.toBeNull();
+    expect(raiz.textContent?.match(/Confira este campo/g)).toHaveLength(1);
+    expect(document.activeElement).toBe(destino);
+    if (destino?.matches('input, select, textarea')) {
+      expect(destino.getAttribute('aria-invalid')).toBe('true');
+      const ids = destino.getAttribute('aria-describedby')?.split(' ') ?? [];
+      expect(
+        ids.some((id) => document.getElementById(id)?.textContent?.includes('Confira este campo')),
+      ).toBe(true);
+    }
+    raiz.remove();
+  });
+
+  it.each(['desempate', 'semUnanimidade'])('foca %s visível', (campo) => {
+    conferirFocoDaDeliberacao(campo, baseDaEscolha(campo), campo);
+  });
+
+  it.each(['desempate', 'semUnanimidade'])('foca o modo quando %s está oculto', (campo) => {
+    conferirFocoDaDeliberacao(campo, comRegra(documento), 'modo');
+  });
+
+  it('foca o item de conferência selecionado', () => {
+    const base = documentoComItem(documento);
+    const { tela } = montar(base);
+    const raiz: HTMLElement = tela.nativeElement;
+    document.body.appendChild(raiz);
+    const item = controle<HTMLInputElement>(raiz, 'itens-banca-texto-item');
+    item.scrollIntoView = vi.fn();
+    tela.componentInstance.focarDiferenca(diferencaDoItem(base));
+    tela.detectChanges();
+    expect(document.activeElement?.id).toBe('retificacao-fase-fase-itens-banca-texto-item');
+    raiz.remove();
+  });
+
   it('reabre a seção e foca a primeira recusa quando chega outra resposta', () => {
     const { tela } = montar();
     const raiz: HTMLElement = tela.nativeElement;
@@ -292,6 +352,23 @@ describe('Foco nas recusas das bancas', () => {
     raiz.remove();
   });
 });
+
+function conferirFocoDaDeliberacao(campo: string, base: DocumentoDaConfiguracao, destino: string) {
+  const { tela } = montar(base);
+  const raiz: HTMLElement = tela.nativeElement;
+  document.body.appendChild(raiz);
+  tela.componentRef.setInput(
+    'recusasPorBanca',
+    mapaDeRecusas('Confira este campo', `regraDeDeliberacao/${campo}`),
+  );
+  tela.detectChanges();
+  const controle = raiz.querySelector<HTMLElement>(`select[id$="-${destino}"]`);
+  expect(controle).not.toBeNull();
+  expect(document.activeElement).toBe(controle);
+  expect(raiz.textContent?.match(/Confira este campo/g)).toHaveLength(1);
+  expect(controle?.getAttribute('aria-invalid')).toBe('true');
+  raiz.remove();
+}
 
 function fecharBancas(
   tela: ReturnType<typeof TestBed.createComponent<BancasDaRetificacaoComponent>>,

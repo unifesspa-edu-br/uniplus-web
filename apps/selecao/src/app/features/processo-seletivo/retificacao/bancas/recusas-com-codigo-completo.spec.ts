@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
 import { SessaoEDeclaracaoComponent } from './sessao-e-declaracao.component';
-import { recusasDoTipoDaBanca } from './recusas-do-tipo-da-banca';
+import { recusasDoDestino } from './destino-do-campo-da-banca';
 import { identidadeDoItem, recusasDosItensDeConferencia } from './recusas-dos-itens-de-conferencia';
 
 const banca = { chave: 'banca', tipoBancaCodigo: 'TIPO' };
@@ -47,13 +47,21 @@ function montarSessao() {
 
 describe('recusas com código completo', () => {
   it('encaminha a recusa ao tipo da banca', () => {
-    const recusa = { ...comum, codigo: codigo('papel_incompativel_com_etapa_de_conferencia') };
-    expect(recusasDoTipoDaBanca([recusa])).toEqual([recusa]);
+    const recusa = {
+      ...comum,
+      campo: comum.campo + '/tipoBancaCodigo',
+      codigo: codigo('papel_incompativel_com_etapa_de_conferencia'),
+    };
+    expect(recusasDoDestino([recusa], 'tipo')).toEqual([recusa]);
   });
   it('mostra a recusa junto à composição', () => {
     const tela = montarComposicao();
     tela.componentRef.setInput('recusas', [
-      { ...comum, codigo: codigo('faixa_de_integrantes_invalida') },
+      {
+        ...comum,
+        campo: comum.campo + '/regraDeDeliberacao/faixaDeIntegrantes',
+        codigo: codigo('faixa_de_integrantes_invalida'),
+      },
     ]);
     tela.detectChanges();
     expect(
@@ -63,7 +71,11 @@ describe('recusas com código completo', () => {
   it('mostra a recusa junto à forma da sessão', () => {
     const tela = montarSessao();
     tela.componentRef.setInput('recusas', [
-      { ...comum, codigo: codigo('forma_da_sessao_incoerente') },
+      {
+        ...comum,
+        campo: comum.campo + '/formaDaSessao',
+        codigo: codigo('forma_da_sessao_incoerente'),
+      },
     ]);
     tela.detectChanges();
     expect(tela.nativeElement.querySelector('[data-recusa-sessao="forma"]').textContent).toContain(
@@ -73,12 +85,7 @@ describe('recusas com código completo', () => {
   it.each([
     ['modalidade_da_convocacao_desconhecida', '/modalidadesDaConvocacao/0'],
     ['modalidade_da_convocacao_repetida', '/modalidadesDaConvocacao/0'],
-    ['modalidade_sem_atendimento', '/modalidadesDaConvocacao'],
     ['competencias_sobrepostas', '/modalidadesDaConvocacao'],
-    ['modalidade_da_convocacao_desconhecida', ''],
-    ['modalidade_da_convocacao_repetida', ''],
-    ['modalidade_sem_atendimento', ''],
-    ['competencias_sobrepostas', ''],
   ])('mostra %s junto às modalidades', (codigoDaRecusa, campo) => {
     const tela = montarComposicao();
     tela.componentRef.setInput('recusas', [
@@ -98,6 +105,22 @@ describe('recusas com código completo', () => {
         .querySelector('sel-modalidades-da-convocacao fieldset')
         ?.getAttribute('aria-describedby'),
     ).toContain('banca-recusas-modalidades');
+  });
+  it.each([
+    ['modalidade_da_convocacao_desconhecida', ''],
+    ['modalidade_da_convocacao_repetida', ''],
+    ['modalidade_sem_atendimento', ''],
+    ['competencias_sobrepostas', ''],
+    ['modalidade_sem_atendimento', '/modalidadesDaConvocacao'],
+  ])('encaminha %s pelo campo informado', (codigoDaRecusa, campo) => {
+    const tela = montarComposicao();
+    tela.componentRef.setInput('recusas', [
+      { ...comum, campo: comum.campo + campo, codigo: codigo(codigoDaRecusa) },
+    ]);
+    tela.detectChanges();
+    const texto = tela.nativeElement.querySelector('#banca-recusas-modalidades').textContent;
+    if (campo) expect(texto).toContain(comum.mensagem);
+    else expect(texto).not.toContain(comum.mensagem);
   });
   it('associa a recusa ao item enviado', () => {
     const documento = {

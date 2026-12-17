@@ -1,4 +1,4 @@
-import { destinoDaRecusaDaBanca } from './bancas/destino-da-recusa-da-banca';
+import { destinoDaRecusa } from './bancas/destino-do-campo-da-banca';
 import { IdentificadorDaRetificacaoComponent } from './identificador-da-retificacao.component';
 import { EntradasInvalidasDaRetificacao } from './entradas-invalidas-da-retificacao';
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
@@ -147,7 +147,7 @@ export class RetificacaoDoProcessoPage {
   private readonly injetor = inject(Injector);
   protected readonly focoDeBancaTradicional = computed(() => {
     const primeira = this.publicacao.recusas().find((item) => item.ordem === 0);
-    if (!primeira || destinoDaRecusaDaBanca(primeira.codigo) === 'tipo') return false;
+    if (!primeira || destinoDaRecusa(primeira.campo) === 'tipo') return false;
     if (primeira.campo.includes('/itensDeConferencia/')) return false;
     return (
       [...this.publicacao.recusasDasBancas().values()].some(

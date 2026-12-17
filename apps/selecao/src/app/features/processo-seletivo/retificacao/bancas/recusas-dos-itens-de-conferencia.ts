@@ -1,4 +1,3 @@
-import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { enderecoNaTela } from '../../wizard/documento/ponteiro/endereco-na-tela';
 import {
@@ -29,8 +28,7 @@ export function recusasDosItensDeConferencia(
 }
 
 function chaveDoItemDaRecusa(documento: unknown, recusa: RecusaDoProblema): string | null {
-  const destino = destinoDaRecusaDaBanca(recusa.codigo);
-  return destino ? null : chaveDoItem(documento, recusa.campo);
+  return chaveDoItem(documento, recusa.campo);
 }
 
 function chaveDoItem(documento: unknown, campo: string): string | null {

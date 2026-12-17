@@ -1,5 +1,5 @@
 import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
-import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
+import { recusasDoDestino } from './destino-do-campo-da-banca';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -95,6 +95,6 @@ export class SessaoEDeclaracaoComponent {
   }
 
   protected recusasDoCampo(campo: 'forma' | 'liberacao'): readonly RecusaOrdenada[] {
-    return this.recusas().filter((recusa) => destinoDaRecusaDaBanca(recusa.codigo) === campo);
+    return recusasDoDestino(this.recusas(), campo);
   }
 }
