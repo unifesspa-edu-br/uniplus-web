@@ -56,6 +56,18 @@ describe('comPadraoAplicado', () => {
   });
 });
 
+describe('comPadraoAplicado com oferta própria', () => {
+  const PROPRIA = distribuicao({ ofertaCursoId: 'oferta-2', pr: '0,75', propria: true });
+
+  it('não altera a oferta com configuração própria', () => {
+    const padrao = { ...padraoDaOferta(OFERTAS[0]), pr: '0,9' };
+
+    const aplicadas = comPadraoAplicado([OFERTAS[0], PROPRIA], padrao, CATALOGO);
+
+    expect(aplicadas.map((oferta) => oferta.pr)).toEqual(['0,9', '0,75']);
+  });
+});
+
 describe('comOfertasAdicionadas', () => {
   it('entra sem ajuste, mesmo quando a primeira oferta o traz', () => {
     const ofertas = comOfertasAdicionadas(OFERTAS, padraoDaOferta(OFERTAS[0]), ['oferta-3']);

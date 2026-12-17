@@ -33,8 +33,8 @@ function quantidadeDeclaradaNoRamoFederal(
 }
 
 /**
- * O padrão é o da coleção: alterá-lo reescreve todas as ofertas, senão o que a tela mostra deixaria
- * de descrever o que será gravado. O ajuste do quadro não é do padrão: cada oferta o traz do
+ * O padrão vale para as ofertas que o seguem: alterá-lo as reescreve, senão o que a tela mostra
+ * deixaria de descrever o que será gravado. A oferta com configuração própria fica como está. O ajuste do quadro não é do padrão: cada oferta o traz do
  * contrato e o devolve, porque a gravação substitui a distribuição inteira.
  */
 export function comPadraoAplicado(
@@ -42,12 +42,22 @@ export function comPadraoAplicado(
   padrao: PadraoDoEdital,
   catalogo: CatalogoDeModalidades,
 ): DistribuicaoDeVagas[] {
-  return ofertas.map((oferta) => ({
+  return ofertas.map((oferta) =>
+    oferta.propria === true ? oferta : comOPadrao(oferta, padrao, catalogo),
+  );
+}
+
+export function comOPadrao(
+  oferta: DistribuicaoDeVagas,
+  padrao: PadraoDoEdital,
+  catalogo: CatalogoDeModalidades,
+): DistribuicaoDeVagas {
+  return {
     ...oferta,
     ...padrao,
     ajusteDoQuadro: ajusteAposOPadrao(oferta, padrao),
     quadro: quadroCoerente(oferta.quadro, padrao, catalogo),
-  }));
+  };
 }
 
 /**

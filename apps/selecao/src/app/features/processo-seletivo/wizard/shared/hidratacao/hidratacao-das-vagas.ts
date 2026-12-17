@@ -6,6 +6,7 @@ import type {
   ModalidadeDaOferta,
 } from '../../processo-seletivo.models';
 import { decodificarComposicaoVagas } from '../../passos/vagas/composicao-de-vagas';
+import { comOfertasPropriasMarcadas } from '../../passos/vagas/padrao-do-edital';
 
 type DistribuicaoGravada = ProcessoSeletivoDto['distribuicaoVagas'][number];
 type ModalidadeGravada = DistribuicaoGravada['modalidades'][number];
@@ -19,7 +20,7 @@ type ModalidadeGravada = DistribuicaoGravada['modalidades'][number];
  * servidor recusar a configuração que ele mesmo devolveu.
  */
 export function distribuicoesDe(dto: ProcessoSeletivoDto): DistribuicaoDeVagas[] {
-  return (dto.distribuicaoVagas ?? []).map(distribuicaoDe);
+  return comOfertasPropriasMarcadas((dto.distribuicaoVagas ?? []).map(distribuicaoDe));
 }
 
 function distribuicaoDe(distribuicao: DistribuicaoGravada): DistribuicaoDeVagas {
