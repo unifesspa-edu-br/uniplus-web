@@ -126,4 +126,34 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
 
     expect(pedidosDeEnvios).toHaveLength(2);
   });
+
+  it('depois de gerar um envio, relê também os envios da importação quando a edição é a mesma', async () => {
+    await escolherEdicaoDeRetorno([]);
+    const escolhaDoEnvio = notas.escolherEdicaoDeEnvio('2025');
+    controller.expectOne(ROTA_ENVIOS).flush([]);
+    await escolhaDoEnvio;
+
+    const leitura = notas.aposGerarEnvio();
+    const pedidos = controller.match(ROTA_ENVIOS);
+    expect(pedidos).toHaveLength(2);
+    pedidos.forEach((pedido) => pedido.flush([ENVIO_ATUAL]));
+    await leitura;
+
+    expect(notas.envioAtualDoRetorno()).toEqual(ENVIO_ATUAL);
+  });
+
+  it('depois de gerar um envio, não relê os envios da importação de outra edição', async () => {
+    await escolherEdicaoDeRetorno([]);
+    const escolhaDoEnvio = notas.escolherEdicaoDeEnvio('2024');
+    controller.expectOne(`${ROTA_EDICAO.replace('2025', '2024')}/envios-ao-inep`).flush([]);
+    await escolhaDoEnvio;
+
+    const leitura = notas.aposGerarEnvio();
+    controller
+      .expectOne(`${ROTA_EDICAO.replace('2025', '2024')}/envios-ao-inep`)
+      .flush([ENVIO_ATUAL]);
+    await leitura;
+
+    controller.expectNone(ROTA_ENVIOS);
+  });
 });

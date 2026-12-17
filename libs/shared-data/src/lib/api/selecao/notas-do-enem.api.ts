@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams, HttpResourceRequest } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams, HttpResourceRequest } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import {
@@ -7,6 +7,7 @@ import {
   janelaDaPagina,
   withVendorMime,
 } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
@@ -79,21 +80,41 @@ export class NotasDoEnemApi {
   }
 
   /**
-   * POST `…/envios-ao-inep` — gera o arquivo de envio e devolve o texto dele, um CPF por linha.
+   * POST `…/envios-ao-inep` — gera o envio e devolve o registro dele, dividido em partes: só as
+   * contagens, sem o texto dos CPFs, que cada parte entrega em `baixarParteDoEnvio`.
    *
-   * A resposta é texto: com `observe: 'body'` o `HttpClient` rejeitaria o envelope que o
-   * interceptor coloca no lugar do corpo, e com `blob` o `problem+json` de uma recusa chegaria
-   * ilegível. Sem `Idempotency-Key`, de propósito: a chave guardaria a resposta, que é a lista de
-   * CPFs, e cada geração é um ato registrado.
+   * A `Idempotency-Key` vem do `chave` de quem chama: repetir a mesma chave com o mesmo corpo
+   * devolve o envio já gerado, em vez de registrar outro.
    */
   gerarEnvio(
-    processoSeletivoId: string,
-    etapaId: string,
-    edicao: string,
+    escopo: EscopoDaEdicaoDoEnem,
     leiaute: LeiauteEscolhido,
+    chave: HttpContext,
+  ): Observable<ApiResult<GeracaoDeEnvioDto>> {
+    return this.http.post<ApiResult<GeracaoDeEnvioDto>>(
+      `${rotaDoEscopo(this.basePath, escopo)}/envios-ao-inep`,
+      leiaute,
+      { context: contextoDoEnvio(chave) },
+    );
+  }
+
+  /**
+   * GET `…/envios-ao-inep/{envioId}/partes/{numero}/arquivo` — o texto de uma parte do envio, um
+   * CPF por linha.
+   *
+   * A resposta é texto: com `observe: 'body'` o `HttpClient` rejeitaria o resultado montado que o
+   * interceptor coloca no lugar do corpo, e com `blob` o `problem+json` de uma recusa chegaria
+   * ilegível. Baixar não altera nada: repetir o pedido devolve o mesmo texto.
+   */
+  baixarParteDoEnvio(
+    escopo: EscopoDaEdicaoDoEnem,
+    envioId: string,
+    numero: number,
   ): Observable<ApiResult<string>> {
+    const rotaDaParte = `envios-ao-inep/${encodeURIComponent(envioId)}/partes/${numero}/arquivo`;
     return this.http
-      .post(`${rota(this.basePath, processoSeletivoId, etapaId, edicao)}/envios-ao-inep`, leiaute, {
+      .get(`${rotaDoEscopo(this.basePath, escopo)}/${rotaDaParte}`, {
+        context: withVendorMime('envio-ao-inep', 1),
         responseType: 'text',
         observe: 'response',
       })
@@ -162,6 +183,18 @@ function rota(basePath: string, processoId: string, etapaId: string, edicao: str
   return (
     `${basePath}/api/selecao/processos-seletivos/${encodeURIComponent(processoId)}` +
     `/etapas/${encodeURIComponent(etapaId)}/edicoes-do-enem/${encodeURIComponent(edicao)}`
+  );
+}
+
+function rotaDoEscopo(basePath: string, escopo: EscopoDaEdicaoDoEnem): string {
+  return rota(basePath, escopo.processoId, escopo.etapaId, escopo.edicao);
+}
+
+/** O envio pede o tipo próprio do recurso e leva a chave de idempotência de quem chama. */
+function contextoDoEnvio(chave: HttpContext): HttpContext {
+  return withVendorMime('envio-ao-inep', 1).set(
+    IDEMPOTENCY_KEY_TOKEN,
+    chave.get(IDEMPOTENCY_KEY_TOKEN),
   );
 }
 

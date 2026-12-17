@@ -4,6 +4,7 @@
   </h3>
 
   @let envios = notas.envios();
+  @let ultimo = ultimoEnvio();
   <ui-falha-de-leitura titulo="Não foi possível carregar os envios" [leitura]="leitura" />
   @switch (envios.estado) {
     @case ('lendo') {
@@ -16,6 +17,11 @@
       @if (envios.dados.length === 0) {
         <p class="notas__texto">Nenhum envio gerado para esta edição.</p>
       } @else {
+        @if (ultimo !== null) {
+          <p class="notas__situacao-da-edicao">
+            <strong>Situação da edição:</strong> {{ situacaoDaEdicao(ultimo) }}
+          </p>
+        }
         <div
           class="table-responsive notas__rolagem notas__lotes notas__envios"
           role="region"
@@ -24,13 +30,16 @@
         >
           <table>
             <caption class="sr-only">
-              Envios ao INEP gerados para a edição, com data, quem gerou e total de CPFs
+              Envios ao INEP gerados para a edição, com data, quem gerou, total de CPFs, partes
+              recebidas e situação
             </caption>
             <thead>
               <tr>
                 <th scope="col">Gerado em</th>
                 <th scope="col">Gerado por</th>
                 <th scope="col" class="table-responsive__num">Total de CPFs</th>
+                <th scope="col" class="table-responsive__num">Partes recebidas</th>
+                <th scope="col">Situação</th>
               </tr>
             </thead>
             <tbody>
@@ -49,11 +58,18 @@
                   <td data-label="Total de CPFs" class="table-responsive__num">
                     {{ total(envio.totalDeCpfs) }}
                   </td>
+                  <td data-label="Partes recebidas" class="table-responsive__num">
+                    {{ partesRecebidas(envio) }}
+                  </td>
+                  <td data-label="Situação">{{ situacaoDoEnvio(envio, ultimo) }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
+        @if (ultimo !== null) {
+          <sel-partes-do-envio [envio]="ultimo" />
+        }
       }
     }
   }

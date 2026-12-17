@@ -2,7 +2,17 @@ import registro from '@uniplus/shared-data/openapi/codigos-de-erro.json';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
-import { explicarRecusa, pedeRelerEnvios } from './recusas-do-enem';
+import { explicarRecusa, falhaIncerta, pedeRelerEnvios } from './recusas-do-enem';
+
+function semMapa(status: number): ProblemDetails {
+  return {
+    type: 'about:blank',
+    title: 'Falha',
+    status,
+    code: 'uniplus.exemplo.sem_mapa',
+    traceId: '',
+  };
+}
 
 const PREFIXO = 'uniplus.selecao.notas_do_enem.';
 
@@ -58,5 +68,51 @@ describe('pedeRelerEnvios', () => {
 
   it('é falso para recusas que nada têm com o envio escolhido', () => {
     expect(pedeRelerEnvios(problemaDoRegistro('arquivo_fora_do_leiaute'))).toBe(false);
+  });
+});
+
+describe('recusas ao baixar a parte do envio', () => {
+  it('titula a recusa pela parte, não pela geração do envio', () => {
+    const recusa = explicarRecusa(problemaDoRegistro('parte_do_envio_nao_encontrada'), 'parte');
+
+    expect(recusa.titulo).toBe('Não foi possível baixar a parte.');
+    expect(recusa.orientacao).toBe('Releia o histórico de envios.');
+  });
+
+  it('numa recusa sem texto próprio, diz que baixar não altera nada e manda tentar de novo', () => {
+    const recusa = explicarRecusa(semMapa(422), 'parte');
+
+    expect(recusa.titulo).toBe('Não foi possível baixar a parte.');
+    expect(recusa.orientacao).toBe(
+      'Baixar não altera nada: tente de novo. Se persistir, acione a equipe técnica.',
+    );
+  });
+
+  it('na falha incerta, diz que baixar não altera nada', () => {
+    const recusa = explicarRecusa(semMapa(503), 'parte');
+
+    expect(recusa.orientacao).toBe('Baixar não altera nada: tente de novo.');
+  });
+
+  it('sem permissão, orienta a pedir o acesso', () => {
+    const recusa = explicarRecusa(semMapa(403), 'parte');
+
+    expect(recusa.orientacao).toBe('Se precisa dela, peça o acesso à equipe responsável.');
+  });
+
+  it.each([
+    ['sem resposta', { ...semMapa(0) }],
+    ['erro do servidor', { ...semMapa(503) }],
+    ['resposta de sucesso fora do contrato', { ...semMapa(204) }],
+    [
+      'execução anterior ainda em curso',
+      { ...semMapa(409), code: 'uniplus.idempotency.processing_conflict' },
+    ],
+  ])('trata como falha incerta: %s', (_nome, problema) => {
+    expect(falhaIncerta(problema)).toBe(true);
+  });
+
+  it('recusa definitiva do cliente não é falha incerta', () => {
+    expect(falhaIncerta(semMapa(422))).toBe(false);
   });
 });

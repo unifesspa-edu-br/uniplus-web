@@ -19,6 +19,7 @@ import {
   type TipoDeLeiaute,
 } from '@uniplus/shared-data/selecao';
 
+import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
 import { LENDO, LeiturasEmOrdem, type Leitura } from '../leitura';
 import { ESCOPO_DE_RASCUNHO, escopoDoEnem, type EscopoDoEnem } from './escopo-do-enem';
 import { ultimoEnvio } from './situacao-do-envio';
@@ -103,6 +104,16 @@ export class NotasDoEnemDoProcesso {
     ENVIO: new LeiturasEmOrdem(),
     RETORNO: new LeiturasEmOrdem(),
   };
+
+  /**
+   * As chaves de idempotência das gerações de envio ainda sem resposta conclusiva, uma por
+   * processo, etapa, edição e leiaute. Ficam aqui, e não no card, que sai da tela enquanto outro
+   * processo carrega: voltar a um pedido de resultado incerto repete a chave dele.
+   */
+  readonly chavesDeEnvioPendentes = new Map<string, ChaveRetida>();
+
+  /** As gerações de envio com pedido em voo, no mesmo formato de chave das pendentes. */
+  readonly pedidosDeEnvioEmVoo = new Set<string>();
 
   readonly processoId = signal<string | null>(null);
   readonly processo = signal<Leitura<ProcessoSeletivoDto>>(LENDO);
@@ -238,6 +249,18 @@ export class NotasDoEnemDoProcesso {
     const mesmaEdicaoNosDoisCards =
       this.edicaoDeEnvio() !== '' && this.edicaoDeEnvio() === this.edicaoDeRetorno();
     if (mesmaEdicaoNosDoisCards) leituras.push(this.recarregarEnvios());
+    await Promise.all(leituras);
+  }
+
+  /**
+   * Depois de gerar um envio: relê os envios da edição e, quando o card da importação mostra a
+   * mesma edição, também os dele, para que a importação já ofereça as partes novas.
+   */
+  async aposGerarEnvio(): Promise<void> {
+    const leituras = [this.recarregarEnvios()];
+    const mesmaEdicaoNosDoisCards =
+      this.edicaoDeRetorno() !== '' && this.edicaoDeEnvio() === this.edicaoDeRetorno();
+    if (mesmaEdicaoNosDoisCards) leituras.push(this.recarregarEnviosDoRetorno());
     await Promise.all(leituras);
   }
 

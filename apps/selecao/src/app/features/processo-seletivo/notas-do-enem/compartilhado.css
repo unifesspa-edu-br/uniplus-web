@@ -156,6 +156,10 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+.notas__situacao-da-edicao {
+  margin: 0;
+}
+
 .notas__subtitulo--secao {
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
@@ -213,7 +217,7 @@
   min-height: var(--touch-comfortable);
 }
 
-/* Envios: as duas primeiras colunas medem o conteúdo e a última, o total, fica à direita. */
+/* Envios: as colunas medem o conteúdo e só a última, a situação, ocupa o espaço que sobra. */
 @media (min-width: 641px) {
   .notas__envios th:not(:last-child),
   .notas__envios td:not(:last-child) {

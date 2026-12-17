@@ -1,3 +1,10 @@
+import {
+  ROTA_DO_ARQUIVO_DA_PARTE,
+  envio,
+  importacaoDaParte,
+  respostaDaGeracao,
+  responderArquivoDaParte,
+} from './envio-em-partes-do-enem';
 import { responderInscricoesSemLinha } from './inscricoes-sem-linha-do-enem';
 import type { Page, Request, Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
@@ -17,7 +24,7 @@ const CORS = {
   'access-control-allow-origin': '*',
   'access-control-expose-headers': 'Link, X-Page-Size, X-Total-Count',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
-  'access-control-allow-headers': 'authorization, accept, content-type',
+  'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key',
 };
 
 const NS = 'uniplus.selecao.notas_do_enem.';
@@ -226,21 +233,6 @@ function ausentesDoLote() {
   ];
 }
 
-/** Uma geração do histórico de envios, no contrato atual. */
-export function envio(sobrescritas: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
-    id: '01960000-0000-7000-0000-0000000005e1',
-    edicao: '2025',
-    leiauteCodigo: 'ENVIO_CPF',
-    leiauteVersao: 'v1',
-    geradoPor: 'usuario-opaco',
-    geradoPorNome: 'Diogo Souza',
-    geradoEm: '2026-10-26T12:00:00Z',
-    totalDeCpfs: 3,
-    ...sobrescritas,
-  };
-}
-
 export interface Cenario {
   readonly processo?: unknown;
   /** O snapshot vigente; `null` é o processo sem versão publicada (404). */
@@ -248,9 +240,11 @@ export interface Cenario {
   readonly leiautes?: { envio?: readonly unknown[]; retorno?: readonly unknown[] };
   readonly envios?: readonly unknown[];
   readonly lotes?: readonly unknown[];
-  /** Resposta do POST de envio; sem ela, o arquivo de envio vazio. */
+  /** Resposta do POST de envio; sem ela, 201 com o envio padrão, de uma parte. */
   readonly gerarEnvio?: RespostaSimulada;
-  /** Resposta do POST de importação; sem ela, 201 com o lote padrão. */
+  /** Resposta do download de qualquer parte do envio; sem ela, o texto vazio. */
+  readonly arquivoDaParte?: RespostaSimulada;
+  /** Resposta do POST de importação; sem ela, 201 com o lote padrão e o recebimento da parte 1. */
   readonly importar?: RespostaSimulada & { readonly status: number };
   readonly lotePorId?: unknown;
   /** Quando verdadeiro, as leituras do processo falham, como com a API fora do ar. */
@@ -265,12 +259,14 @@ export interface Registro {
   readonly envios: string[];
   /** Corpo cru de cada POST de importação, em ordem. */
   readonly importacoes: Buffer[];
+  /** O número e o `Accept` de cada download de parte, em ordem. */
+  readonly partes: { readonly numero: number; readonly accept: string }[];
   readonly listas: string[];
 }
 
 /** Instala a API simulada e devolve o que a tela enviou a ela. */
 export async function simularApi(page: Page, cenario: Cenario = {}): Promise<Registro> {
-  const registro: Registro = { envios: [], importacoes: [], listas: [] };
+  const registro: Registro = { envios: [], importacoes: [], partes: [], listas: [] };
   const edicao = '2025';
   const escopo = `/api/selecao/processos-seletivos/${PROCESSO_ID}/etapas/${ETAPA_ID}/edicoes-do-enem/${edicao}`;
 
@@ -299,9 +295,9 @@ function responderEnvios(
   cenario: Cenario,
   registro: Registro,
 ): RespostaSimulada {
-  if (requisicao.method() !== 'POST') return json(cenario.envios ?? []);
+  if (requisicao.method() !== 'POST') return json(cenario.envios ?? [envio()]);
   registro.envios.push(requisicao.postData() ?? '');
-  return cenario.gerarEnvio ?? texto('');
+  return respostaDaGeracao(cenario);
 }
 
 function responderLotes(
@@ -311,7 +307,7 @@ function responderLotes(
 ): RespostaSimulada {
   if (requisicao.method() !== 'POST') return json(cenario.lotes ?? []);
   registro.importacoes.push(requisicao.postDataBuffer() ?? Buffer.alloc(0));
-  return cenario.importar ?? json({ id: ID_DO_LOTE, totalDeInscritosAtualizados: 3 }, 201);
+  return cenario.importar ?? json(importacaoDaParte(), 201);
 }
 
 function responderSnapshot(cenario: Cenario): RespostaSimulada {
@@ -341,11 +337,22 @@ function responder(
   registro: Registro,
 ): RespostaSimulada {
   const { pathname } = new URL(requisicao.url());
-  const rotas: Record<string, () => RespostaSimulada> = {
+  if (ROTA_DO_ARQUIVO_DA_PARTE.test(pathname)) {
+    return responderArquivoDaParte(requisicao, cenario, registro);
+  }
+  return rotasDoCenario(requisicao, escopo, cenario, registro)[pathname]?.() ?? json([]);
+}
+
+function rotasDoCenario(
+  requisicao: Request,
+  escopo: string,
+  cenario: Cenario,
+  registro: Registro,
+): Record<string, () => RespostaSimulada> {
+  return {
     ...rotasDeConsultaDoProcesso(requisicao, cenario),
     ...rotasDaEdicao(requisicao, escopo, cenario, registro),
   };
-  return rotas[pathname]?.() ?? json([]);
 }
 
 function rotasDaEdicao(

@@ -4,9 +4,13 @@ import {
   type ProblemDetails,
   type ReferenciaAoSuporte,
 } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_PROBLEM_CODES } from '@uniplus/shared-core/idempotency';
 
-/** De onde a recusa veio: a geração do envio, a importação do retorno ou a abertura de um lote. */
-export type ContextoDaRecusa = 'envio' | 'importacao' | 'lote';
+/**
+ * De onde a recusa veio: a geração do envio, o download de uma parte dele, a importação do retorno
+ * ou a abertura de um lote.
+ */
+export type ContextoDaRecusa = 'envio' | 'parte' | 'importacao' | 'lote';
 
 /** O que a tela mostra de uma recusa: o que houve, o que fazer e quanto dela se sabe. */
 export interface RecusaExplicada {
@@ -30,6 +34,7 @@ const PROCESSO_NAO_ENCONTRADO = 'uniplus.selecao.processo_seletivo.nao_encontrad
 const TITULO_DA_IMPORTACAO = 'Arquivo recusado: nenhuma nota foi gravada.';
 const TITULOS: Readonly<Record<ContextoDaRecusa, string>> = {
   envio: 'Não foi possível gerar o arquivo de envio.',
+  parte: 'Não foi possível baixar a parte.',
   importacao: TITULO_DA_IMPORTACAO,
   lote: 'Não foi possível abrir o lote.',
 };
@@ -136,12 +141,20 @@ const ORIENTACAO_DA_INCERTEZA: Readonly<Record<ContextoDaRecusa, string>> = {
     'Não é possível afirmar se o arquivo foi importado. Confira o histórico de lotes antes de enviar de novo; reenviar o mesmo arquivo não duplica nada.',
   envio:
     'Cada geração fica registrada no histórico de envios. Confira-o antes de gerar outro arquivo.',
+  parte: 'Baixar não altera nada: tente de novo.',
   lote: '',
 };
 
-/** Sem resposta ou com erro do servidor não se sabe se o pedido foi gravado. */
+/**
+ * Sem resposta, com erro do servidor, com execução anterior ainda em curso ou com resposta de
+ * sucesso fora do contrato, não se sabe se o pedido foi gravado (emenda da ADR-0014).
+ */
 export function falhaIncerta(problem: ProblemDetails): boolean {
-  return problem.status === 0 || problem.status >= 500;
+  return (
+    problem.status < 400 ||
+    problem.status >= 500 ||
+    problem.code === IDEMPOTENCY_PROBLEM_CODES.PROCESSING_CONFLICT
+  );
 }
 
 /** O envio ou a parte escolhidos já não valem; a tela relê os envios e pede nova escolha. */
@@ -194,12 +207,17 @@ function recusaDeFalhaIncerta(
 }
 
 function textoDaRecusaSemMapa(contexto: ContextoDaRecusa): Texto {
-  return {
-    orientacao:
-      contexto === 'importacao'
-        ? 'Confira o leiaute escolhido e o arquivo. Se persistir, acione a equipe técnica.'
-        : 'Se persistir, acione a equipe técnica.',
-  };
+  if (contexto === 'importacao') {
+    return {
+      orientacao: 'Confira o leiaute escolhido e o arquivo. Se persistir, acione a equipe técnica.',
+    };
+  }
+  if (contexto === 'parte') {
+    return {
+      orientacao: 'Baixar não altera nada: tente de novo. Se persistir, acione a equipe técnica.',
+    };
+  }
+  return { orientacao: 'Se persistir, acione a equipe técnica.' };
 }
 
 function textoPorStatus(status: number, contexto: ContextoDaRecusa): Texto | null {
