@@ -1,0 +1,99 @@
+@let situacao = composicao.situacao();
+<section class="banca" [attr.aria-labelledby]="idBase() + '-titulo'">
+  <h4 class="banca__titulo" [id]="idBase() + '-titulo'">
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [attr.aria-expanded]="aberta()"
+      [attr.aria-controls]="idBase() + '-conteudo'"
+      (click)="alternar()"
+    >
+      {{ banca().nome }}
+      <span class="sr-only">{{ aberta() ? '(aberta)' : '(fechada)' }}</span>
+    </button>
+  </h4>
+  @if (banca().recorte.length > 0) {
+    <p class="banca__recorte">
+      Julga as categorias de documento: {{ banca().recorte.join(', ') }}.
+    </p>
+  }
+  <div [id]="idBase() + '-conteudo'" class="banca__conteudo" [hidden]="!aberta()">
+    <ui-falha-de-leitura titulo="Não foi possível carregar a composição" [leitura]="leitura" />
+    @switch (situacao.estado) {
+      @case ('lendo') {
+        <p role="status" class="banca__lendo">
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          Carregando a composição da banca…
+        </p>
+      }
+      @case ('nao-encontrada') {
+        <ui-alert variant="danger" heading="Banca não encontrada">
+          {{ textoNaoEncontrada }}
+        </ui-alert>
+      }
+      @case ('acesso-negado') {
+        <ui-empty-state
+          variant="error"
+          heading="Acesso negado"
+          description="Você não tem permissão para consultar a composição desta banca na unidade que responde por ela."
+        />
+      }
+      @case ('lida') {
+        <sel-integrantes-da-banca
+          [composicao]="situacao.composicao"
+          [nomeDaBanca]="banca().nome"
+          [podeDesignar]="podeDesignar()"
+          [ocupada]="acoes.ocupada()"
+          (incluir)="incluindo.set(true)"
+          (confirmar)="confirmando.set(true)"
+          (retirar)="retirar($event)"
+          (revogar)="revogando.set($event)"
+          (substituir)="substituindo.set(true)"
+          (anteciparFim)="encerrando.set($event)"
+        />
+      }
+    }
+    @if (podeDesignar() && composicao.composicaoLida(); as lida) {
+      <sel-incluir-integrante-dialog
+        [local]="banca().local"
+        [(aberto)]="incluindo"
+        (atualizar)="lerDeNovo()"
+      />
+      <sel-confirmar-composicao-dialog
+        [local]="banca().local"
+        [emMontagem]="emMontagem(lida)"
+        [(aberto)]="confirmando"
+        (atualizar)="lerDeNovo()"
+      />
+      <sel-revogar-designacao-dialog
+        [local]="banca().local"
+        [(designacao)]="revogando"
+        (atualizar)="lerDeNovo()"
+      />
+      <sel-substituir-presidencia-dialog
+        [local]="banca().local"
+        [composicao]="lida"
+        [(aberto)]="substituindo"
+        (atualizar)="lerDeNovo()"
+      />
+      @let alvo = encerrando();
+      <ui-confirm-dialog
+        [visible]="alvo !== null"
+        (visibleChange)="encerrando.set(null)"
+        heading="Encerrar a substituição antes do prazo"
+        [message]="
+          alvo === null
+            ? ''
+            : 'Encerrar agora a substituição de ' +
+              nomeDe(lida, alvo.designacaoSubstituidaId) +
+              ' por ' +
+              nomeDe(lida, alvo.designacaoSubstitutaId) +
+              '? A presidência volta a quem foi substituído na hora.'
+        "
+        confirmLabel="Encerrar substituição"
+        confirmVariant="danger"
+        (confirmed)="encerrarAntes()"
+      />
+    }
+  </div>
+</section>

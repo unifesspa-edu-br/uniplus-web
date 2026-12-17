@@ -1,0 +1,156 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NotificationService } from '@uniplus/shared-core/notifications';
+import {
+  ComposicaoDasBancasApi,
+  type ComposicaoDaBancaDto,
+  type LocalDaBanca,
+} from '@uniplus/shared-data/selecao';
+import {
+  DialogComponent,
+  SelectComponent,
+  SpinnerComponent,
+  TextareaComponent,
+} from '@uniplus/shared-ui/components';
+
+import {
+  CampoDeDataEHoraComponent,
+  MENSAGEM_DE_DATA_INCOMPLETA,
+} from './campo-de-data-e-hora.component';
+import { EnvioDoComando } from './envio-do-comando';
+import { levarOFocoARecusa } from './foco-da-recusa';
+import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-substituicao';
+import { pedidoDeSubstituicao } from './pedidos-da-composicao';
+import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
+import { erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { LIMITE_DO_MOTIVO, textoDoLimite } from './situacao-da-composicao';
+
+type CampoDoFormulario = 'substituida' | 'substituta' | 'inicio' | 'fim' | 'motivo';
+
+const CAMPO_DA_RECUSA: Readonly<Record<string, CampoDoFormulario>> = {
+  substituida_nao_e_titular: 'substituida',
+  substituta_nao_e_vice: 'substituta',
+  substituta_nao_e_suplente: 'substituta',
+  atua_em_banca_paralela_no_periodo: 'substituta',
+  forma_da_substituta_invalida: 'substituta',
+  periodo_da_substituicao_invalido: 'fim',
+  motivo_invalido: 'motivo',
+};
+
+const INFORME: Readonly<Record<CampoDoFormulario, string>> = {
+  substituida: 'Escolha quem será substituído.',
+  substituta: 'Escolha quem substitui.',
+  inicio: 'Informe a data e a hora em que a substituição começa.',
+  fim: 'Informe a data e a hora em que a substituição termina.',
+  motivo: 'Informe o motivo da substituição.',
+};
+
+let semente = 0;
+
+/**
+ * Registra a substituição da presidência por um período: durante ele, quem substitui responde pela
+ * banca. A API confere quem pode substituir quem e o período, e cada recusa é dita aqui.
+ */
+@Component({
+  selector: 'sel-substituir-presidencia-dialog',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    CampoDeDataEHoraComponent,
+    DialogComponent,
+    RecusaNoDialogoComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TextareaComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './substituir-presidencia-dialog.component.html',
+})
+export class SubstituirPresidenciaDialogComponent {
+  readonly local = input.required<LocalDaBanca>();
+  readonly composicao = input.required<ComposicaoDaBancaDto>();
+  readonly aberto = model(false);
+  /** A composição pode ter mudado: quem a mostra deve lê-la de novo. */
+  readonly atualizar = output<void>();
+
+  private readonly api = inject(ComposicaoDasBancasApi);
+  private readonly notificacoes = inject(NotificationService);
+  private readonly injector = inject(Injector);
+
+  protected readonly envio = new EnvioDoComando();
+  protected readonly idDoCorpo = `sel-substituir-presidencia-${++semente}`;
+  protected readonly dicaDoMotivo = textoDoLimite(LIMITE_DO_MOTIVO);
+  protected readonly conferido = signal(false);
+  protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), CAMPO_DA_RECUSA));
+  protected readonly quemSeSubstitui = computed(() => opcoesDeQuemSeSubstitui(this.composicao()));
+  protected readonly quemSubstitui = computed(() => opcoesDeQuemSubstitui(this.composicao()));
+  protected readonly form = new FormGroup({
+    substituida: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    substituta: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    inicio: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    fim: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    motivo: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(LIMITE_DO_MOTIVO)],
+    }),
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.aberto()) untracked(() => this.recomecar());
+    });
+  }
+
+  /** O texto da recusa do campo: a da API, ou a de preenchimento quando a pessoa já tentou enviar. */
+  protected erroDe(campo: CampoDoFormulario): string {
+    const local =
+      this.conferido() && this.form.controls[campo].invalid ? this.erroLocal(campo) : '';
+    return erroDoCampo(this.recusa(), campo, local);
+  }
+
+  protected async registrar(): Promise<void> {
+    if (this.envio.enviando()) return;
+    this.conferido.set(true);
+    if (this.form.invalid) {
+      levarOFocoARecusa(this.injector, this.idDoCorpo);
+      return;
+    }
+    const pedido = pedidoDeSubstituicao(this.form.getRawValue());
+    const aceito = await this.envio.enviar(pedido, (contexto) =>
+      this.api.registrarSubstituicao(this.local(), pedido, contexto),
+    );
+    this.atualizar.emit();
+    if (aceito) this.concluir();
+    else levarOFocoARecusa(this.injector, this.idDoCorpo);
+  }
+
+  private concluir(): void {
+    this.notificacoes.success('Substituição registrada');
+    this.aberto.set(false);
+  }
+
+  private recomecar(): void {
+    this.form.reset();
+    this.conferido.set(false);
+    this.envio.recomecar();
+  }
+
+  private erroLocal(campo: CampoDoFormulario): string {
+    if (this.form.controls[campo].hasError('incompleta')) return MENSAGEM_DE_DATA_INCOMPLETA;
+    return this.form.controls[campo].hasError('maxlength')
+      ? textoDoLimite(LIMITE_DO_MOTIVO)
+      : INFORME[campo];
+  }
+}

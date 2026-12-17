@@ -1,0 +1,186 @@
+import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
+import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
+import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+
+import { BancasDoProcessoComponent } from './bancas-do-processo.component';
+import {
+  composicao,
+  designacao,
+  PRESIDENCIA,
+  processoComBancas,
+  ROTA_DA_BANCA_DA_ETAPA,
+  ROTA_DA_BANCA_DA_FASE,
+} from './bancas.testing';
+
+const PODE_CONSULTAR = PERMISSAO.selecao.bancasConsultar;
+const FASES = [{ codigo: 'HOMOLOGACAO_INSCRICOES', nome: 'Homologação das inscrições' }];
+
+describe('BancasDoProcessoComponent', () => {
+  let fixture: ComponentFixture<BancasDoProcessoComponent>;
+  let http: HttpTestingController;
+  let concedidas: ReturnType<typeof signal<readonly string[]>>;
+  let estadoDasPermissoes: ReturnType<typeof signal<string>>;
+
+  const texto = (): string => (fixture.nativeElement as HTMLElement).textContent ?? '';
+  const botaoDaBanca = (nome: string): HTMLButtonElement =>
+    Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+    ).find((botao) => botao.textContent?.includes(nome)) as HTMLButtonElement;
+
+  const assentar = async (): Promise<void> => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  async function montar(situacao = 'PUBLICADO'): Promise<void> {
+    fixture = TestBed.createComponent(BancasDoProcessoComponent);
+    fixture.componentRef.setInput('processo', processoComBancas(situacao));
+    fixture.detectChanges();
+    await assentar();
+  }
+
+  beforeEach(() => {
+    concedidas = signal([PODE_CONSULTAR]);
+    estadoDasPermissoes = signal('carregada');
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
+        { provide: SELECAO_BASE_PATH, useValue: '' },
+        {
+          provide: TiposDeFaseApi,
+          useValue: { listar: () => of(apiOk(FASES, 200, new HttpHeaders())) },
+        },
+        {
+          provide: PermissoesService,
+          useValue: {
+            estado: () => estadoDasPermissoes(),
+            temAlguma: (...codigos: string[]) => codigos.some((c) => concedidas().includes(c)),
+          },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('mostra as bancas por fase e por etapa, com o nome da fase, e não consulta nenhuma composição antes de abrir', async () => {
+    await montar();
+
+    expect(texto()).toContain('Fase Homologação das inscrições');
+    expect(texto()).toContain('Etapa Análise de documentos da fase Homologação das inscrições');
+    expect(texto()).toContain('Unidade responsável: CEPS — Centro de Processos Seletivos');
+    expect(texto()).toContain('Julga as categorias de documento: RENDA, ETNICO_RACIAL.');
+    http.expectNone(() => true);
+  });
+
+  it('diz que o acesso foi negado a quem não pode consultar as bancas, sem consultar nada', async () => {
+    concedidas.set([]);
+    await montar();
+
+    expect(texto()).toContain('Você não tem permissão para consultar as bancas');
+    expect(fixture.nativeElement.querySelector('sel-banca-do-processo')).toBeNull();
+  });
+
+  it('espera as permissões carregarem antes de decidir', async () => {
+    estadoDasPermissoes.set('carregando');
+    await montar();
+
+    expect(texto()).toContain('Verificando o acesso às bancas');
+    expect(texto()).not.toContain('Acesso negado');
+  });
+
+  it('avisa que o processo em rascunho ainda não tem bancas a montar', async () => {
+    await montar('RASCUNHO');
+
+    expect(texto()).toContain('O processo ainda não foi publicado');
+  });
+
+  it('ao abrir a banca da fase, consulta a composição dela e mostra a tabela com cabeçalhos', async () => {
+    await montar();
+
+    botaoDaBanca('Banca de homologação das inscrições').click();
+    const req = http.expectOne(ROTA_DA_BANCA_DA_FASE + '/composicao');
+    req.flush(composicao([designacao({ designacaoId: 'a', nome: 'Betina', ...PRESIDENCIA })]));
+    await assentar();
+
+    const cabecalhos = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('th[scope="col"]'),
+    ).map((th) => th.textContent?.trim());
+    expect(cabecalhos).toEqual([
+      'Nome',
+      'Titularidade',
+      'Função',
+      'Vigência',
+      'Situação',
+      'Portaria',
+    ]);
+    expect(texto()).toContain('Betina');
+    expect(texto()).toContain('Designada');
+    expect(texto()).toContain('Na presidência agora: Betina');
+  });
+
+  it('consulta a composição só na primeira vez que a banca é aberta', async () => {
+    await montar();
+
+    const botao = botaoDaBanca('Banca de análise documental');
+    botao.click();
+    http.expectOne(ROTA_DA_BANCA_DA_ETAPA + '/composicao').flush(composicao());
+    await assentar();
+    botao.click();
+    botao.click();
+    await assentar();
+
+    http.expectNone(() => true);
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('diz o que fazer quando a API recusa por falta de permissão na unidade', async () => {
+    await montar();
+
+    botaoDaBanca('Banca de homologação das inscrições').click();
+    http.expectOne(ROTA_DA_BANCA_DA_FASE + '/composicao').flush(
+      { type: 'about:blank', title: 'Sem permissão', status: 403 },
+      {
+        status: 403,
+        statusText: 'Forbidden',
+        headers: { 'content-type': 'application/problem+json' },
+      },
+    );
+    await assentar();
+
+    expect(texto()).toContain('Você não tem permissão para consultar a composição desta banca');
+  });
+
+  it('diz que a banca não foi encontrada e oferece nova tentativa na falha de leitura', async () => {
+    await montar();
+
+    botaoDaBanca('Banca de análise documental').click();
+    http.expectOne(ROTA_DA_BANCA_DA_ETAPA + '/composicao').flush(
+      { type: 'about:blank', title: 'Falha', status: 500 },
+      {
+        status: 500,
+        statusText: 'Server Error',
+        headers: { 'content-type': 'application/problem+json' },
+      },
+    );
+    await assentar();
+
+    expect(texto()).toContain('Não foi possível carregar a composição');
+    const nova = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+    ).find((botao) => botao.textContent?.includes('Tentar novamente')) as HTMLButtonElement;
+    nova.click();
+    http.expectOne(ROTA_DA_BANCA_DA_ETAPA + '/composicao').flush(composicao());
+    await assentar();
+  });
+});

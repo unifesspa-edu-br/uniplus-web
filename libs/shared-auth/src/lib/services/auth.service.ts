@@ -280,6 +280,7 @@ function perfilDosClaims(claims: UniPlusTokenClaims, subject: string | undefined
     nomeCivil,
     nomeSocial: claims.nomeSocial,
     cpf: claims.cpf ?? '',
+    emissor: claims.iss,
   };
 }
 

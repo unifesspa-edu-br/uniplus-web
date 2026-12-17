@@ -1,0 +1,81 @@
+<ui-dialog
+  [(visible)]="aberto"
+  heading="Registrar substituição da presidência"
+  size="largo"
+  [dismissible]="!envio.enviando()"
+>
+  <div [id]="idDoCorpo">
+    <sel-recusa-no-dialogo [recusa]="recusa()" />
+    <p class="field__hint">
+      Durante o período, quem substitui responde pela presidência da banca. Quem substitui precisa
+      ter designação confirmada.
+    </p>
+    <fieldset
+      role="none"
+      [disabled]="envio.enviando() || envio.incerta()"
+      style="border: 0; margin: 0; padding: 0; min-width: 0"
+    >
+      <ui-select
+        fieldLabel="Quem será substituído"
+        placeholderText="Escolha a pessoa"
+        [isRequired]="true"
+        [choices]="quemSeSubstitui()"
+        [formControl]="form.controls.substituida"
+        [invalid]="erroDe('substituida') !== ''"
+        [errorMessage]="erroDe('substituida')"
+      />
+      <ui-select
+        fieldLabel="Quem substitui"
+        placeholderText="Escolha a pessoa"
+        [isRequired]="true"
+        [choices]="quemSubstitui()"
+        [formControl]="form.controls.substituta"
+        [invalid]="erroDe('substituta') !== ''"
+        [errorMessage]="erroDe('substituta')"
+      />
+      <sel-campo-de-data-e-hora
+        rotulo="Início da substituição"
+        [obrigatorio]="true"
+        [controle]="form.controls.inicio"
+        [erro]="erroDe('inicio')"
+      />
+      <sel-campo-de-data-e-hora
+        rotulo="Fim da substituição"
+        [obrigatorio]="true"
+        [controle]="form.controls.fim"
+        [erro]="erroDe('fim')"
+      />
+      <ui-textarea
+        fieldLabel="Motivo"
+        [hint]="dicaDoMotivo"
+        [isRequired]="true"
+        [formControl]="form.controls.motivo"
+        [invalid]="erroDe('motivo') !== ''"
+        [errorMessage]="erroDe('motivo')"
+      />
+    </fieldset>
+  </div>
+  <p role="status" class="sr-only">{{ envio.enviando() ? 'Registrando a substituição…' : '' }}</p>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [disabled]="envio.enviando()"
+      (click)="aberto.set(false)"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+      [attr.aria-busy]="envio.enviando() ? 'true' : null"
+      (click)="registrar()"
+    >
+      @if (envio.enviando()) {
+        <ui-spinner spinnerSize="sm" />
+      }
+      Registrar substituição
+    </button>
+  </ng-container>
+</ui-dialog>

@@ -44,14 +44,14 @@ export type SituacaoApresentada =
 
 /**
  * Apresentação da página de um processo seletivo: cabeçalho, retorno ao painel e as abas
- * Acompanhamento, Inscrições, Homologação, Notas e Relatórios.
+ * Acompanhamento, Inscrições, Homologação, Bancas, Notas e Relatórios.
  *
  * Não lê a URL, não consulta HTTP nem decide permissões. Recebe a situação, o destino do painel (o
  * retorno é um link, que abre também em nova aba) e a aba aberta (`[(aba)]`, que começa em
  * Acompanhamento), e comunica `tentarNovamente`. Pontos de integração,
  * exibidos só com o processo carregado: `[acoesDoProcesso]` (ações do cabeçalho) e um por aba, no
  * lugar da mensagem provisória: `[conteudoDoAcompanhamento]`, `[conteudoDasInscricoes]`,
- * `[conteudoDaHomologacao]`, `[conteudoDasNotas]` e `[conteudoDosRelatorios]`. As mensagens são
+ * `[conteudoDaHomologacao]`, `[conteudoDasBancas]`, `[conteudoDasNotas]` e `[conteudoDosRelatorios]`. As mensagens são
  * provisórias: não afirmam que o processo não tem esses dados.
  *
  * O conteúdo projetado existe mesmo com a aba escondida: quem integrar uma consulta própria decide
@@ -147,6 +147,19 @@ export type SituacaoApresentada =
             <p class="acompanhamento__vazio">
               Não há informações de Homologação disponíveis no momento
             </p>
+          </ng-content>
+        </div>
+
+        <div
+          role="tabpanel"
+          class="acompanhamento__painel"
+          tabindex="0"
+          [id]="idDoPainel('bancas')"
+          [attr.aria-labelledby]="idDaAba('bancas')"
+          [hidden]="aba() !== 'bancas'"
+        >
+          <ng-content select="[conteudoDasBancas]">
+            <p class="acompanhamento__vazio">Não há informações de Bancas disponíveis no momento</p>
           </ng-content>
         </div>
 

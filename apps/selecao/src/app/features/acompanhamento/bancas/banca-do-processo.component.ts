@@ -1,0 +1,138 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import type {
+  ComposicaoDaBancaDto,
+  DesignacaoDaComposicaoDto,
+  SubstituicaoNaBancaDto,
+} from '@uniplus/shared-data/selecao';
+import {
+  AlertComponent,
+  ConfirmDialogComponent,
+  EmptyStateComponent,
+  FalhaDeLeituraComponent,
+  SpinnerComponent,
+  acompanharLeitura,
+} from '@uniplus/shared-ui/components';
+
+import { AcoesDaComposicao } from './acoes-da-composicao';
+import type { BancaDoProcesso } from './bancas-do-processo';
+import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialog.component';
+import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
+import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
+import { LeituraDaComposicao } from './leitura-da-composicao';
+import { TEXTOS_DAS_RECUSAS_DA_COMPOSICAO } from './recusas-da-composicao';
+import { RevogarDesignacaoDialogComponent } from './revogar-designacao-dialog.component';
+import { SubstituirPresidenciaDialogComponent } from './substituir-presidencia-dialog.component';
+import { PESSOA_SEM_NOME, nomeDaDesignacao, quantosEmMontagem } from './situacao-da-composicao';
+
+/**
+ * Uma banca do processo: o nome, o recorte e, ao abrir, a composição. A composição só é pedida
+ * à API na primeira abertura, para que o processo com várias bancas não faça todas as consultas
+ * de uma vez.
+ */
+@Component({
+  selector: 'sel-banca-do-processo',
+  standalone: true,
+  imports: [
+    AlertComponent,
+    ConfirmarComposicaoDialogComponent,
+    ConfirmDialogComponent,
+    EmptyStateComponent,
+    FalhaDeLeituraComponent,
+    IncluirIntegranteDialogComponent,
+    IntegrantesDaBancaComponent,
+    RevogarDesignacaoDialogComponent,
+    SubstituirPresidenciaDialogComponent,
+    SpinnerComponent,
+  ],
+  providers: [LeituraDaComposicao, AcoesDaComposicao],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './banca-do-processo.component.html',
+  styleUrl: './banca-do-processo.component.css',
+})
+export class BancaDoProcessoComponent {
+  readonly banca = input.required<BancaDoProcesso>();
+  /** Identificador único na página, para ligar o botão ao conteúdo que ele abre. */
+  readonly idBase = input.required<string>();
+
+  protected readonly textoNaoEncontrada = TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['nao_encontrada'];
+  protected readonly composicao = inject(LeituraDaComposicao);
+  protected readonly acoes = inject(AcoesDaComposicao);
+  protected readonly aberta = signal(false);
+  protected readonly incluindo = signal(false);
+  protected readonly confirmando = signal(false);
+  protected readonly substituindo = signal(false);
+  protected readonly encerrando = signal<SubstituicaoNaBancaDto | null>(null);
+  protected readonly revogando = signal<DesignacaoDaComposicaoDto | null>(null);
+  private readonly permissoes = inject(PermissoesService);
+  protected readonly podeDesignar = computed(() =>
+    this.permissoes.temAlguma(PERMISSAO.selecao.bancasDesignar),
+  );
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected readonly leitura = acompanharLeitura({
+    falha: computed(() => {
+      const situacao = this.composicao.situacao();
+      return situacao.estado === 'falha' ? situacao.mensagem : null;
+    }),
+    pendente: computed(() => this.composicao.situacao().estado === 'lendo'),
+    recarregar: () => this.lerDeNovo(),
+    destino: () => this.host.nativeElement.querySelector('button'),
+    recusada: computed(() => {
+      const estado = this.composicao.situacao().estado;
+      return estado === 'nao-encontrada' || estado === 'acesso-negado';
+    }),
+  });
+
+  protected alternar(): void {
+    const abrir = !this.aberta();
+    this.aberta.set(abrir);
+    if (abrir && this.composicao.situacao().estado === 'fechada') {
+      void this.composicao.ler(this.banca().local);
+    }
+  }
+
+  protected lerDeNovo(): void {
+    void this.reler();
+  }
+
+  /**
+   * Depois de uma ação que tira da tela o botão em que a pessoa estava (retirar, revogar), o foco
+   * volta ao título da banca, para não ficar solto no início da página.
+   */
+  private async reler(): Promise<void> {
+    await this.composicao.ler(this.banca().local);
+    setTimeout(() => this.devolverOFocoAoTitulo());
+  }
+
+  private devolverOFocoAoTitulo(): void {
+    if (document.activeElement !== document.body) return;
+    this.host.nativeElement.querySelector('button')?.focus();
+  }
+
+  protected readonly emMontagem = quantosEmMontagem;
+
+  protected async encerrarAntes(): Promise<void> {
+    const alvo = this.encerrando();
+    if (alvo === null) return;
+    await this.acoes.anteciparFim(this.banca().local, alvo.id);
+    this.lerDeNovo();
+  }
+
+  protected nomeDe(composicao: ComposicaoDaBancaDto, designacaoId: string): string {
+    return nomeDaDesignacao(composicao, designacaoId, PESSOA_SEM_NOME);
+  }
+
+  protected async retirar(designacaoId: string): Promise<void> {
+    await this.acoes.retirar(this.banca().local, designacaoId);
+    this.lerDeNovo();
+  }
+}
