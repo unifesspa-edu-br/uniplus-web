@@ -21,8 +21,9 @@ import {
   problemasDeModalidadeForaDoRol,
 } from '../dependencias-do-quadro';
 import { ehRamoFederal } from '../composicao-de-vagas';
-import { padraoAposTrocarDeRegra } from '../edicao-do-padrao';
+import { padraoAposTrocarDeRegra, trocaDescartaEscolhasDaOferta } from '../edicao-do-padrao';
 import { modalidadesDoRol } from '../modalidades-da-distribuicao';
+import { PadraoDoEdital } from '../padrao-do-edital';
 import { ConferenciaDoQuadro } from '../servicos/conferencia-do-quadro.service';
 import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
 import { problemasDePr } from '../validacao-da-distribuicao';
@@ -108,11 +109,17 @@ export class OfertaPropriaComponent {
     };
   });
 
+  private readonly trocaAguardaConfirmacao = computed(
+    () => this.estado.trocaDeRegraPendente()?.ofertaCursoId === this.oferta().ofertaCursoId,
+  );
+
+  /** Com a troca de regra aguardando confirmação, o campo da regra mostra a escolha, não a oferta. */
   private readonly camposSeguemAOferta = effect(() => {
     const valores = this.valoresDaOferta();
+    const trocaAguardaConfirmacao = this.trocaAguardaConfirmacao();
     const { regra, pr, ajuste, referencia } = this.formulario.controls;
     untracked(() => {
-      definirSeDiferente(regra, valores.regra);
+      if (!trocaAguardaConfirmacao) definirSeDiferente(regra, valores.regra);
       definirSeDiferente(pr, valores.pr);
       definirSeDiferente(ajuste, valores.ajuste);
       definirSeDiferente(referencia, valores.referencia);
@@ -150,17 +157,38 @@ export class OfertaPropriaComponent {
 
   private escolherRegra(valor: string): void {
     const [codigo = '', versao = ''] = valor.split('|');
+    const patch = this.patchDaTroca(codigo, versao);
+
+    if (trocaDescartaEscolhasDaOferta(this.oferta(), patch, this.catalogos.modalidadePorId())) {
+      const ofertaCursoId = this.oferta().ofertaCursoId;
+      this.estado.trocaDeRegraPendente.set({ codigo, versao, ofertaCursoId });
+      return;
+    }
+    this.alterar(patch);
+  }
+
+  private patchDaTroca(codigo: string, versao: string): Partial<PadraoDoEdital> {
     const regra = regraPorChave(this.catalogos.regrasDistribuicao(), codigo, versao);
 
-    this.alterar(
-      padraoAposTrocarDeRegra(this.oferta(), {
-        codigo,
-        versao,
-        ramo: regra?.ramoDaDistribuicao ?? null,
-        rol: regra?.modalidadesAdmitidas ?? null,
-        catalogo: this.catalogos.modalidades(),
-      }),
-    );
+    return padraoAposTrocarDeRegra(this.oferta(), {
+      codigo,
+      versao,
+      ramo: regra?.ramoDaDistribuicao ?? null,
+      rol: regra?.modalidadesAdmitidas ?? null,
+      catalogo: this.catalogos.modalidades(),
+    });
+  }
+
+  confirmarTroca(): void {
+    const pendente = this.estado.trocaDeRegraPendente();
+    if (pendente === null) return;
+
+    this.estado.trocaDeRegraPendente.set(null);
+    this.alterar(this.patchDaTroca(pendente.codigo, pendente.versao));
+  }
+
+  cancelarTroca(): void {
+    this.estado.trocaDeRegraPendente.set(null);
   }
 
   private escolherAjuste(valor: string): void {

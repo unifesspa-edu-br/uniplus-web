@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { federal } from './distribuicao-de-vagas.testing';
-import { padraoAposTrocarDeRegra } from './edicao-do-padrao';
+import {
+  AC,
+  CATALOGO,
+  INSTITUCIONAL,
+  LI_PPI,
+  distribuicao,
+  federal,
+  par,
+} from './distribuicao-de-vagas.testing';
+import { RAMO_LEI_DE_COTAS } from './composicao-de-vagas';
+import { padraoAposTrocarDeRegra, trocaDescartaEscolhasDaOferta } from './edicao-do-padrao';
 import { PadraoDoEdital } from './padrao-do-edital';
 
 const PADRAO: PadraoDoEdital = {
@@ -43,5 +52,34 @@ describe('padraoAposTrocarDeRegra', () => {
 
     expect(padrao.ramoDaDistribuicao).toBeNull();
     expect(padrao.referenciaReservaDemograficaId).toBeNull();
+  });
+});
+
+describe('trocaDescartaEscolhasDaOferta', () => {
+  const COM_DUAS_MODALIDADES = distribuicao({
+    modalidades: [par(INSTITUCIONAL), par(AC)],
+    quadro: [{ modalidadeId: INSTITUCIONAL.id, quantidade: '10' }],
+  });
+
+  it('descarta quando a regra nova não admite uma modalidade que a oferta escolheu', () => {
+    const patch = { modalidades: [par(INSTITUCIONAL)] };
+
+    expect(trocaDescartaEscolhasDaOferta(COM_DUAS_MODALIDADES, patch, CATALOGO)).toBe(true);
+  });
+
+  it('descarta quando a regra nova passa a calcular uma quantidade já declarada', () => {
+    const oferta = federal({ quadro: [{ modalidadeId: LI_PPI.id, quantidade: '3' }] });
+    const patch = { ramoDaDistribuicao: RAMO_LEI_DE_COTAS, modalidades: [par(AC), par(LI_PPI)] };
+
+    expect(trocaDescartaEscolhasDaOferta(oferta, patch, CATALOGO)).toBe(true);
+  });
+
+  it('não descarta quando a regra nova mantém as modalidades e as quantidades', () => {
+    const patch = {
+      regraDistribuicaoCodigo: 'OUTRA',
+      modalidades: COM_DUAS_MODALIDADES.modalidades,
+    };
+
+    expect(trocaDescartaEscolhasDaOferta(COM_DUAS_MODALIDADES, patch, CATALOGO)).toBe(false);
   });
 });

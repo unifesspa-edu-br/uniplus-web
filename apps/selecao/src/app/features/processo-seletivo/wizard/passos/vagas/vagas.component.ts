@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { FormsModule } from '@angular/forms';
@@ -58,6 +65,11 @@ const SEM_CADASTRO_CONCLUIDO: ValidacaoDoPasso = {
   messages: ['O cadastro do processo precisa estar concluído antes de configurar as vagas.'],
 };
 
+interface DonoDaTrocaDeRegra {
+  confirmarTroca(): void;
+  cancelarTroca(): void;
+}
+
 @Component({
   selector: 'sel-step-vagas',
   imports: [
@@ -103,6 +115,7 @@ export class VagasPassoComponent {
    */
   private readonly cascataSecao = viewChild(CascataRemanejamentoComponent);
   private readonly regraDaDistribuicao = viewChild(RegraDaDistribuicaoComponent);
+  private readonly ofertasPropriasEmTela = viewChildren(OfertaPropriaComponent);
 
   /** Quem concorre em cada modalidade ofertada, pela regra que o processo congelou. */
   protected readonly regrasDasModalidades = this.store.oferta.regrasDasModalidades;
@@ -128,7 +141,6 @@ export class VagasPassoComponent {
   );
 
   protected readonly codigoComNome = codigoComNome;
-  protected readonly avisoDaTrocaDeRegra = AVISO_DA_TROCA_DE_REGRA;
   protected readonly avisoDoReaplicarRol =
     'Recompor pelo rol da regra atual pode remover do quadro quantidades já preenchidas — de modalidade que sai da seleção, ou de modalidade que fica mas cuja quantidade a regra atual não aceita mais como declarada. O processo só muda quando o passo for gravado.';
 
@@ -137,6 +149,13 @@ export class VagasPassoComponent {
     if (ofertaCursoId === null) return '';
 
     return `${this.catalogos.rotuloDaOfertaOuSemNome(ofertaCursoId)} sai do quadro com a distribuição configurada para ela. O processo só deixa de tê-la quando o passo for gravado.`;
+  });
+
+  protected readonly avisoDaTrocaDeRegra = computed(() => {
+    const ofertaCursoId = this.estado.trocaDeRegraPendente()?.ofertaCursoId ?? null;
+    if (ofertaCursoId === null) return AVISO_DA_TROCA_DE_REGRA;
+
+    return `Oferta ${this.catalogos.rotuloDaOfertaOuSemNome(ofertaCursoId)}. ${AVISO_DA_TROCA_DE_REGRA}`;
   });
 
   protected readonly todasAsModalidadesSelecionadas = computed(() => {
@@ -278,12 +297,27 @@ export class VagasPassoComponent {
   }
 
   protected confirmarTrocaDeRegra(): void {
-    this.regraDaDistribuicao()?.confirmarTroca();
+    const dono = this.donoDaTrocaDeRegra();
+    if (dono === undefined) this.estado.trocaDeRegraPendente.set(null);
+    else dono.confirmarTroca();
   }
 
-  /** Devolve o `<select>` de regra ao valor vigente quando a troca é recusada. */
+  /** Devolve o seletor de regra ao valor vigente quando a troca é recusada. */
   protected cancelarTrocaDeRegra(): void {
-    this.regraDaDistribuicao()?.cancelarTroca();
+    const dono = this.donoDaTrocaDeRegra();
+    if (dono === undefined) this.estado.trocaDeRegraPendente.set(null);
+    else dono.cancelarTroca();
+  }
+
+  /** Quem abriu a confirmação: o padrão do edital ou a oferta com configuração própria. */
+  private donoDaTrocaDeRegra(): DonoDaTrocaDeRegra | undefined {
+    const pendente = this.estado.trocaDeRegraPendente();
+    if (pendente === null) return undefined;
+    if (pendente.ofertaCursoId === null) return this.regraDaDistribuicao();
+
+    return this.ofertasPropriasEmTela().find(
+      (secao) => secao.oferta().ofertaCursoId === pendente.ofertaCursoId,
+    );
   }
 
   /**

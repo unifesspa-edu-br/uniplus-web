@@ -8,6 +8,7 @@ import { abrirPasso, criarPassoDeVagas } from './passo-de-vagas.testing';
 import { TelaDasVagas } from './tela-das-vagas.testing';
 import {
   ACEITA_AS_OPCOES,
+  MODALIDADE,
   MODALIDADES,
   OFERTA,
   OFERTAS,
@@ -15,12 +16,22 @@ import {
   PROCESSO_ID,
   REGRA_INSTITUCIONAL,
   REGRA_PSIQ,
+  SEGUNDA_MODALIDADE,
   ServicosDasVagas,
   declararUmaOpcaoJaGravada,
   distribuicao,
 } from './vagas.testing';
 
 const PSIQ = `${REGRA_PSIQ.codigo}|${REGRA_PSIQ.versao}`;
+
+/** Rol fechado só com a primeira modalidade: quem tem a segunda escolhida a perde na troca. */
+const REGRA_SO_INDIGENA = {
+  ...REGRA_PSIQ,
+  codigo: 'DISTRIB-VAGAS-SO-INDIGENA',
+  modalidadesAdmitidas: ['AC_I'],
+};
+const SO_INDIGENA = `${REGRA_SO_INDIGENA.codigo}|${REGRA_SO_INDIGENA.versao}`;
+const REGRA_INICIAL = `${REGRA_INSTITUCIONAL.codigo}|${REGRA_INSTITUCIONAL.versao}`;
 
 describe('VagasPassoComponent — oferta com configuração própria', () => {
   let store: ProcessoSeletivoStore;
@@ -35,7 +46,9 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
       ofertas: OFERTAS,
       modalidades: MODALIDADES,
       regras: (tipo) =>
-        tipo === 'REGRA_DISTRIBUICAO_VAGAS' ? [REGRA_INSTITUCIONAL, REGRA_PSIQ] : [],
+        tipo === 'REGRA_DISTRIBUICAO_VAGAS'
+          ? [REGRA_INSTITUCIONAL, REGRA_PSIQ, REGRA_SO_INDIGENA]
+          : [],
     });
     passo.store.processoSeletivoId.set(PROCESSO_ID);
     passo.store.patchObjectSection('vagas', {
@@ -234,5 +247,89 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
     operador.atualizar();
 
     expect(store.draft().vagas.ofertas.map((oferta) => oferta.pr)).toEqual(['0,5', '0,65']);
+  });
+
+  describe('troca de regra que descarta o que a oferta já escolheu', () => {
+    const MODALIDADES_ESCOLHIDAS = [
+      { id: MODALIDADE, codigo: 'AC_I', nome: '' },
+      { id: SEGUNDA_MODALIDADE, codigo: 'AC_Q', nome: '' },
+    ];
+
+    beforeEach(() => {
+      operador.configurarAParte(OUTRA_OFERTA);
+      servicos.estado.alterarOferta(OUTRA_OFERTA, { modalidades: MODALIDADES_ESCOLHIDAS });
+      servicos.estado.substituir(
+        servicos.estado.distribuicoes().map((oferta) =>
+          oferta.ofertaCursoId === OUTRA_OFERTA
+            ? {
+                ...oferta,
+                quadro: [
+                  { modalidadeId: MODALIDADE, quantidade: '2' },
+                  { modalidadeId: SEGUNDA_MODALIDADE, quantidade: '3' },
+                ],
+              }
+            : oferta,
+        ),
+      );
+      operador.atualizar();
+    });
+
+    function ofertaAParte() {
+      return store.draft().vagas.ofertas.find((oferta) => oferta.ofertaCursoId === OUTRA_OFERTA);
+    }
+
+    function regraMostrada(): string | undefined {
+      return operador
+        .painelDaOfertaPropria(OUTRA_OFERTA)
+        ?.querySelector<HTMLSelectElement>('select[id$="-regra"]')?.value;
+    }
+
+    it('pede confirmação sem mudar a oferta', () => {
+      const antes = ofertaAParte();
+
+      operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, SO_INDIGENA);
+
+      expect(ofertaAParte()).toEqual(antes);
+      expect(servicos.estado.trocaDeRegraPendente()).toEqual({
+        codigo: REGRA_SO_INDIGENA.codigo,
+        versao: REGRA_SO_INDIGENA.versao,
+        ofertaCursoId: OUTRA_OFERTA,
+      });
+      expect(operador.avisoDaTrocaDeRegra()).toContain('Letras');
+    });
+
+    it('ao cancelar, mantém a regra e as quantidades e devolve o seletor ao valor anterior', () => {
+      const antes = ofertaAParte();
+      operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, SO_INDIGENA);
+
+      operador.cancelarTrocaDeRegra();
+
+      expect(servicos.estado.trocaDeRegraPendente()).toBeNull();
+      expect(ofertaAParte()).toEqual(antes);
+      expect(regraMostrada()).toBe(REGRA_INICIAL);
+    });
+
+    it('ao confirmar, aplica a regra e descarta o que ela não admite', () => {
+      const antes = ofertaAParte();
+      operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, SO_INDIGENA);
+      expect(ofertaAParte()).toEqual(antes);
+
+      operador.confirmarTrocaDeRegra();
+
+      expect(servicos.estado.trocaDeRegraPendente()).toBeNull();
+      expect(ofertaAParte()).toMatchObject({
+        regraDistribuicaoCodigo: REGRA_SO_INDIGENA.codigo,
+        modalidades: [{ id: MODALIDADE }],
+        quadro: [{ modalidadeId: MODALIDADE, quantidade: '2' }],
+      });
+      expect(regraMostrada()).toBe(SO_INDIGENA);
+    });
+
+    it('troca sem perguntar quando a regra nova mantém tudo o que a oferta escolheu', () => {
+      operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, PSIQ);
+
+      expect(servicos.estado.trocaDeRegraPendente()).toBeNull();
+      expect(ofertaAParte()?.regraDistribuicaoCodigo).toBe(REGRA_PSIQ.codigo);
+    });
   });
 });
