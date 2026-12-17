@@ -1,0 +1,47 @@
+@let situacao = composicao.situacao();
+<section class="banca" [attr.aria-labelledby]="idBase() + '-titulo'">
+  <h4 class="banca__titulo" [id]="idBase() + '-titulo'">
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [attr.aria-expanded]="aberta()"
+      [attr.aria-controls]="idBase() + '-conteudo'"
+      (click)="alternar()"
+    >
+      {{ banca().nome }}
+      <span class="sr-only">{{ aberta() ? '(aberta)' : '(fechada)' }}</span>
+    </button>
+  </h4>
+  @if (banca().recorte.length > 0) {
+    <p class="banca__recorte">
+      Julga as categorias de documento: {{ banca().recorte.join(', ') }}.
+    </p>
+  }
+  <div [id]="idBase() + '-conteudo'" class="banca__conteudo" [hidden]="!aberta()">
+    <ui-falha-de-leitura titulo="Não foi possível carregar a composição" [leitura]="leitura" />
+    @switch (situacao.estado) {
+      @case ('lendo') {
+        <p role="status" class="banca__lendo">
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          Carregando a composição da banca…
+        </p>
+      }
+      @case ('nao-encontrada') {
+        <ui-alert variant="danger" heading="Banca não encontrada">
+          A banca não consta na configuração publicada do processo, ou você não tem acesso à unidade
+          que responde por ela.
+        </ui-alert>
+      }
+      @case ('acesso-negado') {
+        <ui-empty-state
+          variant="error"
+          heading="Acesso negado"
+          description="Você não tem permissão para consultar a composição desta banca na unidade que responde por ela."
+        />
+      }
+      @case ('lida') {
+        <sel-integrantes-da-banca [composicao]="situacao.composicao" [nomeDaBanca]="banca().nome" />
+      }
+    }
+  </div>
+</section>

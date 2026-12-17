@@ -1,0 +1,37 @@
+@if (acesso() === 'verificando') {
+  <p class="bancas__lendo" role="status">
+    <ui-spinner spinnerSize="sm" [decorativo]="true" />
+    Verificando o acesso às bancas
+  </p>
+} @else if (acesso() === 'negado') {
+  <ui-empty-state
+    variant="error"
+    heading="Acesso negado"
+    description="Você não tem permissão para consultar as bancas deste processo seletivo."
+  />
+} @else if (!publicado()) {
+  <ui-alert variant="info" heading="O processo ainda não foi publicado">
+    A composição das bancas só pode ser montada depois que o processo seletivo é publicado.
+  </ui-alert>
+} @else if (grupos().length === 0) {
+  <ui-empty-state
+    heading="Nenhuma banca declarada"
+    description="O processo seletivo publicado não declara bancas em nenhuma fase ou etapa."
+  />
+} @else {
+  @for (grupo of grupos(); track grupo.chave) {
+    <section class="panel" [attr.aria-labelledby]="'bancas-' + grupo.chave">
+      <div class="panel-head">
+        <div class="panel-head__title">
+          <h3 [id]="'bancas-' + grupo.chave">{{ grupo.titulo }}</h3>
+        </div>
+      </div>
+      @if (grupo.unidade !== null) {
+        <p class="bancas__unidade">Unidade responsável: {{ grupo.unidade }}</p>
+      }
+      @for (banca of grupo.bancas; track banca.local.bancaId) {
+        <sel-banca-do-processo [banca]="banca" [idBase]="'banca-' + banca.local.bancaId" />
+      }
+    </section>
+  }
+}
