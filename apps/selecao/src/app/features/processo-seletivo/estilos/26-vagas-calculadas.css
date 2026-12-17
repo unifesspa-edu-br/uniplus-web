@@ -118,6 +118,14 @@
   .table-responsive .vagas-table tfoot .vagas-table__acoes {
     display: none;
   }
+
+  /* No cartão estreito a célula é uma linha flexível: sem quebra, os botões da oferta saíam da
+     borda do cartão. */
+  .table-responsive .vagas-table__acoes {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    white-space: normal;
+  }
 }
 
 .vagas-table tfoot .vagas-table__oferta {
