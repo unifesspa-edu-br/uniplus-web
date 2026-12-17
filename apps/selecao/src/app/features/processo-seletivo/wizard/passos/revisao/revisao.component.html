@@ -108,6 +108,10 @@
       </section>
     }
 
+    @if (haOfertasPropriasNoQuadro()) {
+      <sel-ofertas-fora-do-padrao-na-revisao />
+    }
+
     <section class="step-section" aria-labelledby="revisao-documentos-titulo">
       <h2 id="revisao-documentos-titulo" class="step-section__title">Documentos exigidos</h2>
       @for (fase of documentosDasFases(); track fase.faseCodigo) {
