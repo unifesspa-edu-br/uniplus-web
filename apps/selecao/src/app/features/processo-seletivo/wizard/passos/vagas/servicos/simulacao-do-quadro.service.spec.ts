@@ -27,6 +27,7 @@ function montar(ofertas: readonly DistribuicaoDeVagas[], processoId: string | nu
     simulacaoEmVoo: signal<Subscription | null>(null),
     erroDaSimulacao: signal<string | null>(null),
     versaoDoQuadro: signal(1),
+    calculadaNaOferta: vi.fn(() => true),
     abandonarSimulacaoEmVoo: vi.fn(() => {
       estado.simulacaoEmVoo()?.unsubscribe();
       estado.simulacaoEmVoo.set(null);
@@ -177,6 +178,18 @@ describe('SimulacaoDoQuadro', () => {
       expect(servico.quantidadeCalculada(ofertaUm, 'm-ac')).toBe('30');
       expect(servico.quantidadeCalculada(ofertaUm, 'm-outra')).toBe('—');
       expect(servico.quantidadeCalculada(ofertaDois, 'm-ac')).toBe('—');
+    });
+
+    it('mostra o traço na oferta que não calcula a modalidade, mesmo com quantidade no resultado', () => {
+      const montagem = montar([ofertaUm]);
+      montagem.estado.simulacao.set(
+        new Map([
+          ['oferta-1', simulada('oferta-1', { quadro: [quantidadeSimulada('m-ac', 'AC', 30)] })],
+        ]),
+      );
+      montagem.estado.calculadaNaOferta.mockReturnValue(false);
+
+      expect(montagem.servico.quantidadeCalculada(ofertaUm, 'm-ac')).toBe('—');
     });
 
     it('soma a coluna declarada e a calculada de uma modalidade', () => {
