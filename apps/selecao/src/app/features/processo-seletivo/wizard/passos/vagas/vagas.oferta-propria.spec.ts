@@ -202,4 +202,37 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
     expect(painel?.querySelector(`#${rotulo?.htmlFor}`)).not.toBeNull();
     expect(painel?.getAttribute('aria-labelledby')).toBe(`f-propria-${OUTRA_OFERTA}-titulo`);
   });
+
+  it('mostra nos campos o que a oferta própria tem e acompanha o que muda por fora', () => {
+    operador.configurarAParte(OUTRA_OFERTA);
+    servicos.estado.alterarOferta(OUTRA_OFERTA, { ramoDaDistribuicao: 'LEI_DE_COTAS', pr: '0,7' });
+    operador.atualizar();
+    const painel = operador.painelDaOfertaPropria(OUTRA_OFERTA);
+    const regra = painel?.querySelector<HTMLSelectElement>('select[id$="-regra"]');
+    const percentual = painel?.querySelector<HTMLInputElement>('input[id$="-pr"]');
+
+    expect(regra?.value).toBe(`${REGRA_INSTITUCIONAL.codigo}|${REGRA_INSTITUCIONAL.versao}`);
+    expect(percentual?.value).toBe('0,7');
+
+    servicos.estado.alterarOferta(OUTRA_OFERTA, { pr: '0,8' });
+    operador.atualizar();
+
+    expect(percentual?.value).toBe('0,8');
+  });
+
+  it('grava o percentual digitado só na oferta própria', () => {
+    operador.configurarAParte(OUTRA_OFERTA);
+    servicos.estado.alterarOferta(OUTRA_OFERTA, { ramoDaDistribuicao: 'LEI_DE_COTAS' });
+    operador.atualizar();
+    const campo = operador
+      .painelDaOfertaPropria(OUTRA_OFERTA)
+      ?.querySelector<HTMLInputElement>('input[id$="-pr"]');
+    if (!campo) throw new Error('O campo de percentual da oferta própria não está na tela.');
+
+    campo.value = '0,65';
+    campo.dispatchEvent(new Event('input'));
+    operador.atualizar();
+
+    expect(store.draft().vagas.ofertas.map((oferta) => oferta.pr)).toEqual(['0,5', '0,65']);
+  });
 });
