@@ -241,11 +241,10 @@
         </p>
       }
 
-      @if (estado.ofertasForaDoPadrao().length > 0 && !store.emConsulta()) {
-        <sel-ofertas-fora-do-padrao
-          class="alert alert--warning vagas-divergencia"
-          role="status"
-        ></sel-ofertas-fora-do-padrao>
+      @if (!store.emConsulta()) {
+        @for (oferta of estado.ofertasProprias(); track oferta.ofertaCursoId) {
+          <sel-oferta-propria [oferta]="oferta" />
+        }
       }
     }
 

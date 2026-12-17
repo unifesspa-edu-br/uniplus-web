@@ -9,6 +9,7 @@ import { regraPorChave } from '../../../shared/regra-por-chave';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import { ehRamoFederal, quantidadeEhDeclarada } from '../composicao-de-vagas';
 import { comPadraoAplicado } from '../edicao-do-quadro';
+import { comAlteracaoDaOferta, comConfiguracaoPropria, seguindoOPadrao } from '../oferta-propria';
 import { leituraDoPadrao } from '../leitura-do-padrao';
 import {
   modalidadesDoRol,
@@ -16,7 +17,7 @@ import {
   nomeDaModalidade,
 } from '../modalidades-da-distribuicao';
 import { erroDasOpcoes, rotuloDasOpcoes } from '../opcoes-de-curso';
-import { PadraoDoEdital, padraoDaOferta, seguemOMesmoPadrao } from '../padrao-do-edital';
+import { PadraoDoEdital, padraoDaOferta } from '../padrao-do-edital';
 
 const PADRAO_VAZIO: PadraoDoEdital = {
   regraDistribuicaoCodigo: '',
@@ -73,12 +74,12 @@ export class EstadoDoPassoDeVagas {
   readonly distribuicoes = computed(() => this.store.draft().vagas.ofertas);
 
   /**
-   * O padrão vem da primeira oferta: é o rascunho que persiste, e guardá-lo num estado próprio
-   * criaria duas fontes para o mesmo dado.
+   * O padrão vem da primeira oferta que o segue: é o rascunho que persiste, e guardá-lo num estado
+   * próprio criaria duas fontes para o mesmo dado. Sem oferta que o siga, vale o declarado em tela.
    */
   readonly padrao = computed<PadraoDoEdital>(() => {
-    const primeira = this.distribuicoes()[0];
-    return primeira === undefined ? this.padraoPendente() : padraoDaOferta(primeira);
+    const seguidora = this.distribuicoes().find((oferta) => oferta.propria !== true);
+    return seguidora === undefined ? this.padraoPendente() : padraoDaOferta(seguidora);
   });
 
   readonly ehFederal = computed(() => ehRamoFederal(this.padrao().ramoDaDistribuicao));
@@ -114,21 +115,17 @@ export class EstadoDoPassoDeVagas {
    * Em consulta, as do snapshot gravado, com o catálogo só a complementar o que ele não traz;
    * fora dela, as do catálogo que o padrão seleciona.
    */
-  readonly modalidadesDoPadrao = computed<readonly ModalidadeDoPadrao[]>(() => {
-    if (!this.store.emConsulta()) {
-      return modalidadesSelecionadas(this.padrao(), this.catalogos.modalidades());
-    }
+  readonly modalidadesDoPadrao = computed(() => this.modalidadesComoNaTela(this.padrao()));
 
-    return modalidadesDoPadraoGravado(
-      this.padrao(),
-      this.distribuicoes(),
-      this.catalogos.modalidades(),
-      this.catalogos.modalidadePorId(),
-    );
-  });
+  /** As do padrão e as que só uma oferta com configuração própria oferece: são as colunas do quadro. */
+  readonly modalidadesDoQuadro = computed(() =>
+    this.modalidadesComoNaTela({
+      modalidades: uniaoDasModalidades(this.padrao(), this.ofertasProprias()),
+    }),
+  );
 
   readonly colunasDeQuantidade = computed(() =>
-    this.modalidadesDoPadrao().filter((modalidade) => this.ehDeclarada(modalidade)),
+    this.modalidadesDoQuadro().filter((modalidade) => this.ehDeclarada(modalidade)),
   );
 
   /**
@@ -142,7 +139,7 @@ export class EstadoDoPassoDeVagas {
     const comQuantidade = new Set(
       this.distribuicoes().flatMap((item) => item.quadro.map((q) => q.modalidadeId)),
     );
-    return this.modalidadesDoPadrao().filter((modalidade) =>
+    return this.modalidadesDoQuadro().filter((modalidade) =>
       modalidade.composicaoVagas === undefined
         ? comQuantidade.has(modalidade.id)
         : this.ehDeclarada(modalidade),
@@ -151,7 +148,7 @@ export class EstadoDoPassoDeVagas {
 
   /** O que a regra calcula, e por isso o edital não preenche. */
   readonly modalidadesCalculadas = computed(() =>
-    this.modalidadesDoPadrao().filter(
+    this.modalidadesDoQuadro().filter(
       (modalidade) => modalidade.composicaoVagas !== undefined && !this.ehDeclarada(modalidade),
     ),
   );
@@ -188,13 +185,9 @@ export class EstadoDoPassoDeVagas {
     );
   });
 
-  /**
-   * Ofertas gravadas com regra, percentual ou modalidades diferentes do que a tela apresenta como
-   * padrão. Só aparecem em processo criado por outro caminho; enquanto existirem, o que seria
-   * enviado não é o que está em tela.
-   */
-  readonly ofertasForaDoPadrao = computed(() =>
-    this.distribuicoes().filter((item) => !seguemOMesmoPadrao(item, this.padrao())),
+  /** As ofertas com configuração própria, que o padrão não reescreve. */
+  readonly ofertasProprias = computed(() =>
+    this.distribuicoes().filter((item) => item.propria === true),
   );
 
   /** A simulação cobre todas as ofertas do quadro; uma edição descarta o resultado. */
@@ -277,10 +270,31 @@ export class EstadoDoPassoDeVagas {
     );
   }
 
-  /** Tirar a última oferta não leva o padrão junto: ele é lido da primeira oferta. */
+  /** A oferta passa a ter configuração própria, partindo do que tem agora. */
+  tornarPropria(ofertaCursoId: string): void {
+    this.padraoPendente.set(this.padrao());
+    this.substituir(comConfiguracaoPropria(this.distribuicoes(), ofertaCursoId));
+  }
+
+  /** A oferta volta a seguir o padrão em tela e perde o que tinha de próprio. */
+  voltarAoPadrao(ofertaCursoId: string): void {
+    const ofertas = this.distribuicoes();
+    this.substituir(
+      seguindoOPadrao(ofertas, ofertaCursoId, this.padrao(), this.catalogos.modalidadePorId()),
+    );
+  }
+
+  alterarOferta(ofertaCursoId: string, patch: Partial<PadraoDoEdital>): void {
+    const ofertas = this.distribuicoes();
+    this.substituir(
+      comAlteracaoDaOferta(ofertas, { ofertaCursoId, patch }, this.catalogos.modalidadePorId()),
+    );
+  }
+
+  /** Tirar a última oferta que segue o padrão não leva o padrão junto. */
   removerOferta(ofertaCursoId: string): void {
     const restantes = this.distribuicoes().filter((item) => item.ofertaCursoId !== ofertaCursoId);
-    if (restantes.length === 0) this.padraoPendente.set(this.padrao());
+    this.padraoPendente.set(this.padrao());
 
     this.substituir(restantes);
   }
@@ -289,10 +303,43 @@ export class EstadoDoPassoDeVagas {
     return this.padrao().modalidades.some((modalidade) => modalidade.id === modalidadeId);
   }
 
-  private ehDeclarada(modalidade: ModalidadeDoPadrao): boolean {
+  /**
+   * A oferta oferece a modalidade e o edital declara a quantidade dela no ramo da oferta: só então
+   * a célula do quadro pede número.
+   */
+  declaradaNaOferta(oferta: DistribuicaoDeVagas, modalidadeId: string): boolean {
+    const composicao = this.modalidadesDoQuadro().find(
+      (m) => m.id === modalidadeId,
+    )?.composicaoVagas;
     return (
-      modalidade.composicaoVagas !== undefined &&
-      quantidadeEhDeclarada(modalidade.composicaoVagas, this.ehFederal())
+      composicao !== undefined &&
+      oferta.modalidades.some((modalidade) => modalidade.id === modalidadeId) &&
+      quantidadeEhDeclarada(composicao, ehRamoFederal(oferta.ramoDaDistribuicao))
+    );
+  }
+
+  /** A coluna é do edital quando alguma oferta que a oferece a declara; sem oferta, vale o padrão. */
+  private ehDeclarada(modalidade: ModalidadeDoPadrao): boolean {
+    if (modalidade.composicaoVagas === undefined) return false;
+    const ofertas = this.distribuicoes();
+    if (ofertas.length === 0) {
+      return quantidadeEhDeclarada(modalidade.composicaoVagas, this.ehFederal());
+    }
+    return ofertas.some((oferta) => this.declaradaNaOferta(oferta, modalidade.id));
+  }
+
+  private modalidadesComoNaTela(
+    selecao: Pick<PadraoDoEdital, 'modalidades'>,
+  ): ModalidadeDoPadrao[] {
+    if (!this.store.emConsulta()) {
+      return modalidadesSelecionadas(selecao, this.catalogos.modalidades());
+    }
+
+    return modalidadesDoPadraoGravado(
+      selecao,
+      this.distribuicoes(),
+      this.catalogos.modalidades(),
+      this.catalogos.modalidadePorId(),
     );
   }
 
@@ -312,7 +359,7 @@ export class EstadoDoPassoDeVagas {
 }
 
 function modalidadesDoPadraoGravado(
-  padrao: PadraoDoEdital,
+  padrao: Pick<PadraoDoEdital, 'modalidades'>,
   distribuicoes: readonly DistribuicaoDeVagas[],
   modalidades: readonly ModalidadeDto[],
   catalogo: ReturnType<CatalogosDeDistribuicao['modalidadePorId']>,
@@ -328,11 +375,23 @@ function modalidadesDoPadraoGravado(
 }
 
 function modalidadesSelecionadas(
-  padrao: PadraoDoEdital,
+  padrao: Pick<PadraoDoEdital, 'modalidades'>,
   modalidades: readonly ModalidadeDto[],
 ): ModalidadeDoPadrao[] {
   const selecionadas = new Set(padrao.modalidades.map((modalidade) => modalidade.id));
   return modalidades
     .filter((modalidade) => selecionadas.has(modalidade.id))
     .map((modalidade) => ({ ...modalidade, composicaoVagas: modalidade.composicaoVagas.codigo }));
+}
+
+function uniaoDasModalidades(
+  padrao: PadraoDoEdital,
+  proprias: readonly DistribuicaoDeVagas[],
+): PadraoDoEdital['modalidades'] {
+  const porId = new Map(
+    [...padrao.modalidades, ...proprias.flatMap((oferta) => oferta.modalidades)].map(
+      (modalidade) => [modalidade.id, modalidade] as const,
+    ),
+  );
+  return [...porId.values()];
 }

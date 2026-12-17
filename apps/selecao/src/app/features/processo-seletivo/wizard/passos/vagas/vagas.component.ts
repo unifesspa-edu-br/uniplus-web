@@ -23,8 +23,8 @@ import { confirmacaoDasVagas } from './confirmacao-das-vagas';
 import { modalidadesDoRolAtual, perderiaQuantidadeDoQuadro } from './edicao-do-padrao';
 import { rotuloDasOpcoes } from './opcoes-de-curso';
 import { ConferenciaDaSimulacaoComponent } from './secoes/conferencia-da-simulacao.component';
+import { OfertaPropriaComponent } from './secoes/oferta-propria.component';
 import { OfertaParaAdicionarComponent } from './secoes/oferta-para-adicionar.component';
-import { OfertasForaDoPadraoComponent } from './secoes/ofertas-fora-do-padrao.component';
 import { OpcoesDeCursoComponent } from './secoes/opcoes-de-curso.component';
 import {
   AVISO_DA_TROCA_DE_REGRA,
@@ -73,9 +73,9 @@ const SEM_CADASTRO_CONCLUIDO: ValidacaoDoPasso = {
     RegraDaDistribuicaoComponent,
     RegraDeAjusteComponent,
     OfertaParaAdicionarComponent,
+    OfertaPropriaComponent,
     TabelaDoQuadroComponent,
     ConferenciaDaSimulacaoComponent,
-    OfertasForaDoPadraoComponent,
   ],
   templateUrl: './vagas.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

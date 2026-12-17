@@ -1,0 +1,136 @@
+<section class="step-card" [attr.aria-labelledby]="idBase() + '-titulo'">
+  <h3 class="form-section__title" [id]="idBase() + '-titulo'">
+    Configuração própria — {{ rotulo() }}
+  </h3>
+  <p class="field__hint">
+    Esta oferta não segue o padrão desta distribuição: alterar o padrão não muda o que está aqui.
+  </p>
+
+  @if (problemas().length > 0) {
+    <div class="field__erro" role="alert" [id]="idBase() + '-problemas'">
+      <ul class="u-list" [attr.aria-label]="'Problemas na configuração própria de ' + rotulo()">
+        @for (problema of problemas(); track problema) {
+          <li>{{ problema }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div class="form-grid">
+    <div class="form-field form-grid__full">
+      <label class="label" [for]="idBase() + '-regra'">Regra de distribuição</label>
+      <select
+        class="input"
+        [id]="idBase() + '-regra'"
+        [attr.aria-describedby]="idBase() + '-regra-dica'"
+        [attr.aria-invalid]="semRegra() || null"
+        [ngModel]="oferta().regraDistribuicaoCodigo + '|' + oferta().regraDistribuicaoVersao"
+        (ngModelChange)="escolherRegra($event)"
+        [disabled]="!store.aceitaEdicao()"
+      >
+        <option value="|">Selecione a regra…</option>
+        @for (regra of catalogos.regrasDistribuicao(); track regra.codigo + regra.versao) {
+          <option [value]="regra.codigo + '|' + regra.versao">
+            {{ regra.codigo }} · versão {{ regra.versao }}
+          </option>
+        }
+      </select>
+      <p class="field__hint" [id]="idBase() + '-regra-dica'">{{ avisoDaTrocaDeRegra }}</p>
+    </div>
+
+    @if (ehFederal()) {
+      <div class="form-field">
+        <label class="label" [for]="idBase() + '-pr'">Percentual de reserva</label>
+        <input
+          class="input"
+          inputmode="decimal"
+          [id]="idBase() + '-pr'"
+          [attr.aria-describedby]="
+            idBase() + '-pr-dica' + (prInvalido() ? ' ' + idBase() + '-problemas' : '')
+          "
+          [attr.aria-invalid]="prInvalido() || null"
+          [ngModel]="oferta().pr"
+          (ngModelChange)="alterarPr($event)"
+          [disabled]="!store.aceitaEdicao()"
+        />
+        <p class="field__hint" [id]="idBase() + '-pr-dica'">
+          Entre 0,5 e 1,0 — art. 10, II da Lei 12.711.
+        </p>
+      </div>
+
+      <div class="form-field">
+        <label class="label" [for]="idBase() + '-ajuste'">Regra de ajuste</label>
+        <select
+          class="input"
+          [id]="idBase() + '-ajuste'"
+          [attr.aria-invalid]="semAjuste() || null"
+          [ngModel]="(oferta().regraAjusteCodigo ?? '') + '|' + (oferta().regraAjusteVersao ?? '')"
+          (ngModelChange)="escolherAjuste($event)"
+          [disabled]="!store.aceitaEdicao()"
+        >
+          <option value="|">Selecione a regra de ajuste…</option>
+          @for (regra of catalogos.regrasAjuste(); track regra.codigo + regra.versao) {
+            <option [value]="regra.codigo + '|' + regra.versao">
+              {{ regra.codigo }} · versão {{ regra.versao }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field form-grid__full">
+        <label class="label" [for]="idBase() + '-referencia'">
+          Referência de reserva demográfica
+        </label>
+        <select
+          class="input"
+          [id]="idBase() + '-referencia'"
+          [attr.aria-invalid]="semReferencia() || null"
+          [ngModel]="oferta().referenciaReservaDemograficaId ?? ''"
+          (ngModelChange)="escolherReferencia($event)"
+          [disabled]="!store.aceitaEdicao()"
+        >
+          <option value="">Selecione a referência…</option>
+          @for (referencia of catalogos.referencias(); track referencia.id) {
+            <option [value]="referencia.id">
+              Censo {{ referencia.censoReferencia }} — PPI {{ referencia.ppiPercentual }}% ·
+              quilombola {{ referencia.quilombolaPercentual }}% · PcD
+              {{ referencia.pcdPercentual }}%
+            </option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+
+  <fieldset class="form-fieldset">
+    <legend class="form-section__title">Modalidades oferecidas por {{ rotulo() }}</legend>
+    @if (rol(); as rol) {
+      <p class="field__hint">
+        A regra escolhida determina estas {{ rol.length }} modalidades — não há escolha a fazer
+        aqui.
+      </p>
+    }
+    <div class="checkbox-grid">
+      @for (modalidade of modalidadesOferecidas(); track modalidade.id) {
+        <label class="check-item">
+          <input
+            type="checkbox"
+            [checked]="modalidadeSelecionada(modalidade.id)"
+            [disabled]="!store.aceitaEdicao() || rol() !== null"
+            (change)="alternarModalidade(modalidade)"
+          />
+          <span>{{ codigoComNome(modalidade.codigo, modalidade.nome) }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <button
+    class="btn btn--outline btn--sm"
+    type="button"
+    (click)="voltarAoPadrao()"
+    [disabled]="!store.aceitaEdicao()"
+  >
+    Voltar ao padrão
+  </button>
+</section>

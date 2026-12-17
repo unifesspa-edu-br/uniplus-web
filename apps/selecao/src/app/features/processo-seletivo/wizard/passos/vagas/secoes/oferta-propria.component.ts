@@ -1,0 +1,120 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
+import { codigoComNome } from '@uniplus/shared-utils';
+
+import { DistribuicaoDeVagas } from '../../../processo-seletivo.models';
+import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { regraPorChave } from '../../../shared/regra-por-chave';
+import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
+import { ehRamoFederal } from '../composicao-de-vagas';
+import { padraoAposTrocarDeRegra } from '../edicao-do-padrao';
+import { modalidadesDoRol } from '../modalidades-da-distribuicao';
+import { ConferenciaDoQuadro } from '../servicos/conferencia-do-quadro.service';
+import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
+import { problemasDePr } from '../validacao-da-distribuicao';
+import { AVISO_DA_TROCA_DE_REGRA } from './regra-da-distribuicao.component';
+
+/** A configuração de uma oferta que não segue o padrão: os mesmos campos dele, só para ela. */
+@Component({
+  selector: 'sel-oferta-propria',
+  imports: [FormsModule],
+  templateUrl: './oferta-propria.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: ':host { display: block; }',
+})
+export class OfertaPropriaComponent {
+  readonly oferta = input.required<DistribuicaoDeVagas>();
+
+  protected readonly store = inject(ProcessoSeletivoStore);
+  protected readonly catalogos = inject(CatalogosDeDistribuicao);
+  protected readonly estado = inject(EstadoDoPassoDeVagas);
+  private readonly conferencia = inject(ConferenciaDoQuadro);
+  protected readonly codigoComNome = codigoComNome;
+  protected readonly avisoDaTrocaDeRegra = AVISO_DA_TROCA_DE_REGRA;
+
+  protected readonly rotulo = computed(() =>
+    this.catalogos.rotuloDaOfertaOuSemNome(this.oferta().ofertaCursoId),
+  );
+  protected readonly idBase = computed(() => `f-propria-${this.oferta().ofertaCursoId}`);
+  protected readonly ehFederal = computed(() => ehRamoFederal(this.oferta().ramoDaDistribuicao));
+
+  protected readonly problemas = computed(() =>
+    this.conferencia.problemasDaOfertaPropria(this.oferta()),
+  );
+  protected readonly semRegra = computed(() => this.oferta().regraDistribuicaoCodigo === '');
+  protected readonly prInvalido = computed(
+    () => this.ehFederal() && problemasDePr(this.oferta().pr).length > 0,
+  );
+  protected readonly semAjuste = computed(
+    () => this.ehFederal() && this.oferta().regraAjusteCodigo === null,
+  );
+  protected readonly semReferencia = computed(
+    () => this.ehFederal() && this.oferta().referenciaReservaDemograficaId === null,
+  );
+
+  protected readonly regraEscolhida = computed(() =>
+    regraPorChave(
+      this.catalogos.regrasDistribuicao(),
+      this.oferta().regraDistribuicaoCodigo,
+      this.oferta().regraDistribuicaoVersao,
+    ),
+  );
+  protected readonly rol = computed(() => this.regraEscolhida()?.modalidadesAdmitidas ?? null);
+  protected readonly modalidadesOferecidas = computed(() =>
+    modalidadesDoRol(this.catalogos.modalidades(), this.rol()),
+  );
+
+  protected escolherRegra(valor: string): void {
+    const [codigo = '', versao = ''] = valor.split('|');
+    const regra = regraPorChave(this.catalogos.regrasDistribuicao(), codigo, versao);
+
+    this.alterar(
+      padraoAposTrocarDeRegra(this.oferta(), {
+        codigo,
+        versao,
+        ramo: regra?.ramoDaDistribuicao ?? null,
+        rol: regra?.modalidadesAdmitidas ?? null,
+        catalogo: this.catalogos.modalidades(),
+      }),
+    );
+  }
+
+  protected escolherAjuste(valor: string): void {
+    const [codigo, versao] = valor.split('|');
+    this.alterar({
+      regraAjusteCodigo: codigo === undefined || codigo === '' ? null : codigo,
+      regraAjusteVersao: versao === undefined || versao === '' ? null : versao,
+    });
+  }
+
+  protected escolherReferencia(valor: string): void {
+    this.alterar({ referenciaReservaDemograficaId: valor === '' ? null : valor });
+  }
+
+  protected alterarPr(pr: string): void {
+    this.alterar({ pr });
+  }
+
+  protected modalidadeSelecionada(modalidadeId: string): boolean {
+    return this.oferta().modalidades.some((modalidade) => modalidade.id === modalidadeId);
+  }
+
+  /** Rol fechado não é escolha do operador: a regra já a fez. */
+  protected alternarModalidade(modalidade: ModalidadeDto): void {
+    const atuais = this.oferta().modalidades;
+    this.alterar({
+      modalidades: this.modalidadeSelecionada(modalidade.id)
+        ? atuais.filter((item) => item.id !== modalidade.id)
+        : [...atuais, { id: modalidade.id, codigo: modalidade.codigo, nome: modalidade.nome }],
+    });
+  }
+
+  protected voltarAoPadrao(): void {
+    this.estado.voltarAoPadrao(this.oferta().ofertaCursoId);
+  }
+
+  private alterar(patch: Parameters<EstadoDoPassoDeVagas['alterarOferta']>[1]): void {
+    this.estado.alterarOferta(this.oferta().ofertaCursoId, patch);
+  }
+}

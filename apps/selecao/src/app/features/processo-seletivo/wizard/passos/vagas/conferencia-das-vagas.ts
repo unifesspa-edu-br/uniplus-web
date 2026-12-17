@@ -42,13 +42,26 @@ export function quantidadeInvalida(
 export function pendenciasDoQuadro(
   distribuicoes: readonly DistribuicaoDeVagas[],
   colunasDeQuantidade: readonly ColunaDeQuantidade[],
+  declaradaNaOferta: DeclaradaNaOferta,
 ): readonly string[] {
   const semVo = distribuicoes.filter((item) => voBaseInvalido(item)).length;
-  const pendencias = [...rotulosPorQuantidadeDeOfertas(distribuicoes, colunasDeQuantidade)].map(
-    ([quantas, rotulos]) => `${frase(quantas)} sem a quantidade de ${lista(rotulos)}`,
-  );
+  const pendencias = pendenciasDeQuantidade(distribuicoes, colunasDeQuantidade, declaradaNaOferta);
   return semVo > 0 ? [`${frase(semVo)} sem o total de vagas`, ...pendencias] : pendencias;
 }
+
+function pendenciasDeQuantidade(
+  distribuicoes: readonly DistribuicaoDeVagas[],
+  colunas: readonly ColunaDeQuantidade[],
+  declaradaNaOferta: DeclaradaNaOferta,
+): readonly string[] {
+  const grupos = rotulosPorQuantidadeDeOfertas(distribuicoes, colunas, declaradaNaOferta);
+  return [...grupos].map(
+    ([quantas, rotulos]) => `${frase(quantas)} sem a quantidade de ${lista(rotulos)}`,
+  );
+}
+
+/** A oferta oferece a modalidade e o edital declara a quantidade dela: só então a célula é pedida. */
+export type DeclaradaNaOferta = (oferta: DistribuicaoDeVagas, modalidadeId: string) => boolean;
 
 interface ColunaDeQuantidade {
   readonly id: string;
@@ -63,15 +76,15 @@ interface ColunaDeQuantidade {
 function rotulosPorQuantidadeDeOfertas(
   distribuicoes: readonly DistribuicaoDeVagas[],
   colunas: readonly ColunaDeQuantidade[],
+  declaradaNaOferta: DeclaradaNaOferta,
 ): ReadonlyMap<number, readonly string[]> {
   const grupos = new Map<number, string[]>();
   for (const modalidade of colunas) {
-    const quantas = distribuicoes.filter((item) => quantidadeInvalida(item, modalidade.id)).length;
-    if (quantas > 0)
-      grupos.set(quantas, [
-        ...(grupos.get(quantas) ?? []),
-        codigoComNome(modalidade.codigo, modalidade.nome),
-      ]);
+    const emFalta = (item: DistribuicaoDeVagas) =>
+      declaradaNaOferta(item, modalidade.id) && quantidadeInvalida(item, modalidade.id);
+    const quantas = distribuicoes.filter(emFalta).length;
+    const rotulo = codigoComNome(modalidade.codigo, modalidade.nome);
+    if (quantas > 0) grupos.set(quantas, [...(grupos.get(quantas) ?? []), rotulo]);
   }
   return grupos;
 }
@@ -79,7 +92,6 @@ function rotulosPorQuantidadeDeOfertas(
 export interface EntradaDaConferencia {
   readonly numeroDeOpcoes: string;
   readonly distribuicoes: readonly DistribuicaoDeVagas[];
-  readonly ofertasForaDoPadrao: number;
   readonly faltaSimular: boolean;
   readonly problemasDoPadrao: readonly string[];
   readonly pendenciasDoQuadro: readonly string[];
@@ -112,9 +124,7 @@ function pendenciasDasOpcoes(entrada: EntradaDaConferencia): readonly string[] {
 }
 
 function pendenciasDoPadraoEmTela(entrada: EntradaDaConferencia): readonly string[] {
-  const foraDoPadrao = `${frase(entrada.ofertasForaDoPadrao)} têm regra, percentual ou modalidades diferentes do padrão em tela. Aplique o padrão a todas antes de gravar.`;
   return [
-    ...(entrada.ofertasForaDoPadrao === 0 ? [] : [foraDoPadrao]),
     ...(entrada.faltaSimular
       ? ['Simule o quadro: é a conferência de quantas vagas cada modalidade recebe.']
       : []),
