@@ -16,6 +16,19 @@ describe('Conferência da quantidade do grupo', () => {
     tela = contexto;
   });
 
+  function declararGrupoForaDoCadastro(documentos: ReturnType<typeof exigencia>[]): void {
+    const itens = documentos.map((documento) => regraDoRascunho({ forma: 'DOCUMENTO', documento }));
+    const grupo = regraDoRascunho({
+      forma: 'QUANTIDADE_MINIMA_DE_ITENS',
+      quantidadeMinima: 1,
+      consequencia: 'ELIMINA',
+      itens,
+    });
+    TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([]);
+    tela.store.patchSection('documentos', { emTodasAsFases: [], regrasDeComprovacao: [grupo] });
+    tela.detectar();
+  }
+
   it('impede a gravação quando a quantidade supera os documentos', () => {
     const documento = regraDoRascunho({ forma: 'DOCUMENTO', documento: exigencia() });
     const grupo = regraDoRascunho({
@@ -30,24 +43,33 @@ describe('Conferência da quantidade do grupo', () => {
   });
 
   it('nomeia sem o código o tipo do grupo que saiu do cadastro e não tem nome gravado', () => {
-    const itens = [
+    declararGrupoForaDoCadastro([
       exigencia({ tipoDocumentoNome: 'Documento de identidade' }),
       exigencia({ tipoDocumentoId: ID_CONTRACHEQUE }),
-    ].map((documento) => regraDoRascunho({ forma: 'DOCUMENTO', documento }));
-    const grupo = regraDoRascunho({
-      forma: 'QUANTIDADE_MINIMA_DE_ITENS',
-      quantidadeMinima: 1,
-      consequencia: 'ELIMINA',
-      itens,
-    });
-    TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([]);
-    tela.store.patchSection('documentos', { emTodasAsFases: [], regrasDeComprovacao: [grupo] });
-    tela.detectar();
+    ]);
 
     const aviso = tela.conferencia.avisosDeGrupo().join(' ');
     expect(aviso).toContain('Documento de identidade, Documento fora do cadastro ativo');
     expect(tela.nativo.textContent).toContain('Documento fora do cadastro ativo');
     expect(aviso).not.toContain(ID_CONTRACHEQUE);
     expect(aviso).not.toContain(ID_RG);
+  });
+
+  it('usa o nome gravado na segunda exigência do mesmo tipo', () => {
+    declararGrupoForaDoCadastro([
+      exigencia({ tipoDocumentoNome: undefined }),
+      exigencia({ tipoDocumentoNome: 'Documento de identidade' }),
+    ]);
+    expect(tela.conferencia.avisosDeGrupo().join(' ')).toContain('Documento de identidade');
+  });
+  it('preserva o primeiro nome gravado para o mesmo tipo', () => {
+    declararGrupoForaDoCadastro([
+      exigencia({ tipoDocumentoNome: 'Primeiro nome' }),
+      exigencia({ tipoDocumentoNome: 'Outro nome' }),
+      exigencia({ tipoDocumentoNome: undefined }),
+    ]);
+    const aviso = tela.conferencia.avisosDeGrupo().join(' ');
+    expect(aviso).toContain('Primeiro nome');
+    expect(aviso).not.toContain('Outro nome');
   });
 });

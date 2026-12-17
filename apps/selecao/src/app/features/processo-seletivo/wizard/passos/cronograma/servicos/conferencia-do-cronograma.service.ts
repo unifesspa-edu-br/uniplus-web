@@ -60,9 +60,12 @@ export class ConferenciaDoCronograma {
   /** O grupo só traz o id do tipo; o nome gravado está nas exigências que o usam. */
   private nomeadorDosDocumentos(exigencias: ExigenciasDoRascunho): (id: string) => string {
     const tipos = this.catalogoDeDocumentos.tipoDocumentoPorId();
-    const gravados = new Map(
-      todasAsExigencias(exigencias).map((item) => [item.tipoDocumentoId, item.tipoDocumentoNome]),
-    );
+    const gravados = new Map<string, string>();
+    for (const exigencia of todasAsExigencias(exigencias)) {
+      if (exigencia.tipoDocumentoNome != null && !gravados.has(exigencia.tipoDocumentoId)) {
+        gravados.set(exigencia.tipoDocumentoId, exigencia.tipoDocumentoNome);
+      }
+    }
     return (id) => nomeDoTipoDeDocumento(tipos.get(id)?.nome, gravados.get(id));
   }
 

@@ -39,25 +39,7 @@ describe('remoção de fase referenciada por documento', () => {
     tela.detectar();
   }
 
-  it('lista o documento de outra fase e impede confirmar', () => {
-    tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
-    declararDocumento('COLETA_INSCRICAO');
-    tela.expansao.pedirRemocaoDaFase(1);
-    tela.detectar();
-    const botao = tela.nativo.querySelector<HTMLButtonElement>('.btn--danger');
-    expect(tela.nativo.textContent).toContain('RG');
-    expect(tela.nativo.textContent).toContain('Inscrição');
-    expect(botao?.disabled).toBe(true);
-    expect(
-      document.getElementById(botao?.getAttribute('aria-describedby') ?? '')?.textContent,
-    ).toContain(
-      'Troque a referência do prazo ou da validade destes documentos antes de remover a fase.',
-    );
-    tela.expansao.confirmarRemocaoDaFase(1);
-    expect(tela.store.draft().cronograma.fases).toHaveLength(2);
-  });
-
-  it('nomeia pelo nome gravado o documento cujo tipo saiu do cadastro', () => {
+  function declararDocumentoComReferenciaForaDoCadastro(): void {
     tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
     tela.store.patchSection(
       'documentos',
@@ -72,6 +54,32 @@ describe('remoção de fase referenciada por documento', () => {
     TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([]);
     tela.expansao.pedirRemocaoDaFase(1);
     tela.detectar();
+  }
+
+  function verificarAvisoDeReferencia(botao: HTMLButtonElement | null): void {
+    expect(
+      document.getElementById(botao?.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toContain(
+      'Troque a referência do prazo ou da validade destes documentos antes de remover a fase.',
+    );
+  }
+
+  it('lista o documento de outra fase e impede confirmar', () => {
+    tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
+    declararDocumento('COLETA_INSCRICAO');
+    tela.expansao.pedirRemocaoDaFase(1);
+    tela.detectar();
+    const botao = tela.nativo.querySelector<HTMLButtonElement>('.btn--danger');
+    expect(tela.nativo.textContent).toContain('RG');
+    expect(tela.nativo.textContent).toContain('Inscrição');
+    expect(botao?.disabled).toBe(true);
+    verificarAvisoDeReferencia(botao);
+    tela.expansao.confirmarRemocaoDaFase(1);
+    expect(tela.store.draft().cronograma.fases).toHaveLength(2);
+  });
+
+  it('nomeia pelo nome gravado o documento cujo tipo saiu do cadastro', () => {
+    declararDocumentoComReferenciaForaDoCadastro();
 
     expect(tela.expansao.referenciasDaFase(1).map((item) => item.nome)).toEqual([
       'Histórico escolar',

@@ -18,6 +18,18 @@ describe('Documento com fase não encontrada', () => {
     tela = contexto;
   });
 
+  function declararDocumentoComFaseAusente(): void {
+    tela.comFases(ID_AVALIACAO);
+    tela.store.patchSection(
+      'documentos',
+      rascunho(
+        exigencia({ faseCodigo: 'FASE_AUSENTE', tipoDocumentoNome: 'Comprovante de residência' }),
+      ),
+    );
+    TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([]);
+    tela.detectar();
+  }
+
   it('apresenta o aviso no cronograma', () => {
     const documentos = exigenciasDe(detalheDaApi([exigenciaDaApi({ faseId: 'fase-ausente' })]));
     tela.store.patchObjectSection('documentos', documentos);
@@ -29,15 +41,7 @@ describe('Documento com fase não encontrada', () => {
   });
 
   it('nomeia pelo nome gravado o documento cujo tipo saiu do cadastro', () => {
-    tela.comFases(ID_AVALIACAO);
-    tela.store.patchSection(
-      'documentos',
-      rascunho(
-        exigencia({ faseCodigo: 'FASE_AUSENTE', tipoDocumentoNome: 'Comprovante de residência' }),
-      ),
-    );
-    TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([]);
-    tela.detectar();
+    declararDocumentoComFaseAusente();
 
     expect(tela.conferencia.documentosSemFase()).toEqual(['Comprovante de residência']);
     expect(tela.conferencia.validar().messages).toContain(
