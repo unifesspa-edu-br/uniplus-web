@@ -89,6 +89,11 @@ export const LIMITE_DA_CONTA = 255;
 export const LIMITE_DA_PORTARIA = 60;
 export const LIMITE_DO_MOTIVO = 500;
 
+/** A orientação para um campo de texto com limite de caracteres. */
+export function textoDoLimite(limite: number): string {
+  return `Use até ${limite} caracteres.`;
+}
+
 /** O nome de quem tem a designação; sem nome informado, o texto indicado por quem chama. */
 export function nomeDaDesignacao<T extends string | null>(
   composicao: ComposicaoDaBancaDto,

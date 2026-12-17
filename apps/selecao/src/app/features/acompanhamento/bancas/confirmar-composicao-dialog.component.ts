@@ -25,7 +25,7 @@ import { levarOFocoARecusa } from './foco-da-recusa';
 import { pedidoDeConfirmacao } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
 import { erroDoCampo, recusaVista } from './recusas-da-composicao';
-import { LIMITE_DA_PORTARIA } from './situacao-da-composicao';
+import { LIMITE_DA_PORTARIA, textoDoLimite } from './situacao-da-composicao';
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = { portaria_invalida: 'portaria' };
 
@@ -112,7 +112,7 @@ export class ConfirmarComposicaoDialogComponent {
 
   protected readonly envio = new EnvioDoComando();
   protected readonly idDoCorpo = `sel-confirmar-composicao-${++semente}`;
-  protected readonly dicaDaPortaria = `Como consta na portaria, com até ${LIMITE_DA_PORTARIA} caracteres.`;
+  protected readonly dicaDaPortaria = `Como consta na portaria. ${textoDoLimite(LIMITE_DA_PORTARIA)}`;
   protected readonly conferido = signal(false);
   protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), CAMPO_DA_RECUSA));
   protected readonly portaria = new FormControl('', {
@@ -165,7 +165,7 @@ export class ConfirmarComposicaoDialogComponent {
 
   private erroLocal(): string {
     return this.portaria.hasError('maxlength')
-      ? `Use até ${LIMITE_DA_PORTARIA} caracteres.`
+      ? textoDoLimite(LIMITE_DA_PORTARIA)
       : 'Informe o número da portaria.';
   }
 }

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  OnDestroy,
   OnInit,
   computed,
   input,
@@ -43,7 +44,7 @@ let semente = 0;
     </label>
   `,
 })
-export class CampoDeDataEHoraComponent implements OnInit {
+export class CampoDeDataEHoraComponent implements OnInit, OnDestroy {
   readonly rotulo = input.required<string>();
   readonly controle = input.required<FormControl<string>>();
   readonly obrigatorio = input(false);
@@ -60,10 +61,15 @@ export class CampoDeDataEHoraComponent implements OnInit {
 
   /** Uma data digitada pela metade chega ao controle como vazia; o erro `incompleta` a distingue de vazio. */
   ngOnInit(): void {
-    this.controle().addValidators((): ValidationErrors | null =>
-      this.entrada()?.nativeElement.validity.badInput ? { incompleta: true } : null,
-    );
+    this.controle().addValidators(this.dataIncompleta);
   }
+
+  ngOnDestroy(): void {
+    this.controle().removeValidators(this.dataIncompleta);
+  }
+
+  private readonly dataIncompleta = (): ValidationErrors | null =>
+    this.entrada()?.nativeElement.validity.badInput ? { incompleta: true } : null;
 
   protected reavaliar(): void {
     this.controle().updateValueAndValidity();
