@@ -15,6 +15,7 @@ import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { regraPorChave } from '../../../shared/regra-por-chave';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import { ehRamoFederal, quantidadeEhDeclarada } from '../composicao-de-vagas';
+import { TrocaDeRegraPendente } from '../edicao-do-padrao';
 import { comPadraoAplicado } from '../edicao-do-quadro';
 import { comAlteracaoDaOferta, comConfiguracaoPropria, seguindoOPadrao } from '../oferta-propria';
 import { leituraDoPadrao } from '../leitura-do-padrao';
@@ -48,7 +49,7 @@ export class EstadoDoPassoDeVagas {
   readonly filtroDeOferta = signal('');
   /** Oferta que o operador pediu para remover, aguardando confirmação. */
   readonly remocaoPendente = signal<string | null>(null);
-  readonly trocaDeRegraPendente = signal<{ codigo: string; versao: string } | null>(null);
+  readonly trocaDeRegraPendente = signal<TrocaDeRegraPendente | null>(null);
   readonly reaplicarRolPendente = signal(false);
 
   /** O erro do número de opções só aparece depois de uma tentativa de avançar. */

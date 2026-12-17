@@ -66,6 +66,10 @@ export class TelaDasVagas {
     this.fixture.detectChanges();
   }
 
+  avisoDaTrocaDeRegra(): string {
+    return this.dialogo(DIALOGO_DA_TROCA_DE_REGRA).nativeElement.textContent ?? '';
+  }
+
   /** A ação de recompor só existe na tela quando a recomposição muda alguma coisa. */
   oferecePorRecomporORol(): boolean {
     return this.botaoComTexto('Recompor pelo rol da regra atual') !== undefined;

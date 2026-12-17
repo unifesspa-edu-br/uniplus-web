@@ -76,7 +76,7 @@ export class RegraDaDistribuicaoComponent {
       return;
     }
     if (this.trocaDescartaEscolhas()) {
-      this.estado.trocaDeRegraPendente.set({ codigo, versao });
+      this.estado.trocaDeRegraPendente.set({ codigo, versao, ofertaCursoId: null });
       return;
     }
     this.aplicar(codigo, versao);

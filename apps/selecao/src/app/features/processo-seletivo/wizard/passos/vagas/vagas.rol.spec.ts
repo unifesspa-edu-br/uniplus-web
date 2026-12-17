@@ -160,6 +160,7 @@ describe('VagasPassoComponent — regra determina o rol de modalidades', () => {
     expect(servicos.estado.trocaDeRegraPendente()).toEqual({
       codigo: 'DISTRIB-VAGAS-PSIQ',
       versao: 'v1',
+      ofertaCursoId: null,
     });
     expect(servicos.estado.padrao().regraDistribuicaoCodigo).toBe('DISTRIB-VAGAS-INSTITUCIONAL');
   });

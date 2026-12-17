@@ -1,8 +1,8 @@
 import { DistribuicaoDeVagas } from '../../processo-seletivo.models';
 import { ehRamoFederal } from './composicao-de-vagas';
-import { comPadraoAplicado } from './edicao-do-quadro';
+import { comOPadrao, comPadraoAplicado } from './edicao-do-quadro';
 import { ModalidadeDoCatalogo, modalidadesDoRol } from './modalidades-da-distribuicao';
-import { PadraoDoEdital } from './padrao-do-edital';
+import { PadraoDoEdital, padraoDaOferta } from './padrao-do-edital';
 
 export type ModalidadeSelecionada = {
   readonly id: string;
@@ -43,6 +43,31 @@ export function perderiaQuantidadeDoQuadro(
   );
   return aplicado.some(
     (oferta, indice) => oferta.quadro.length < contexto.ofertas[indice].quadro.length,
+  );
+}
+
+/** A troca de regra que espera confirmação; sem oferta, vale para o padrão do edital. */
+export interface TrocaDeRegraPendente {
+  readonly codigo: string;
+  readonly versao: string;
+  readonly ofertaCursoId: string | null;
+}
+
+/**
+ * Se aplicar a alteração à oferta tiraria dela uma modalidade escolhida ou uma quantidade já
+ * preenchida. Delega para a regra real do quadro em vez de reimplementar o filtro.
+ */
+export function trocaDescartaEscolhasDaOferta(
+  oferta: DistribuicaoDeVagas,
+  patch: Partial<PadraoDoEdital>,
+  catalogo: ReadonlyMap<string, ModalidadeDoCatalogo>,
+): boolean {
+  const depois = comOPadrao(oferta, { ...padraoDaOferta(oferta), ...patch }, catalogo);
+  const mantidas = new Set(depois.modalidades.map((modalidade) => modalidade.id));
+
+  return (
+    depois.quadro.length < oferta.quadro.length ||
+    oferta.modalidades.some((modalidade) => !mantidas.has(modalidade.id))
   );
 }
 
