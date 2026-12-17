@@ -105,6 +105,20 @@ describe('recusaVista', () => {
     expect(vista.incerta).toBe(false);
   });
 
+  it('lista causas de mesmo texto e códigos diferentes, e não repete a mesma causa', () => {
+    const recusa = problema({
+      errors: [
+        { code: 'uniplus.auth.a', message: 'Mesmo texto' },
+        { code: 'uniplus.auth.b', message: 'Mesmo texto' },
+        { code: 'uniplus.auth.b', message: 'Mesmo texto' },
+      ],
+    });
+
+    const vista = recusaVista({ problema: recusa, incerta: false }, {});
+
+    expect(vista.gerais.map((aviso) => aviso.codigo)).toEqual(['uniplus.auth.a', 'uniplus.auth.b']);
+  });
+
   it('diz só que o resultado é incerto quando não houve resposta', () => {
     expect(recusaVista({ problema: null, incerta: true }, campos)).toEqual({
       campos: {},
