@@ -2,6 +2,12 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AuthService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { apiFailure, apiOk } from '@uniplus/shared-core/http';
+import type { ProblemDetails } from '@uniplus/shared-core/http';
+import { CapacidadesNaBancaApi } from '@uniplus/shared-data/selecao';
+import type { CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
+import { HttpHeaders } from '@angular/common/http';
+import { of } from 'rxjs';
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from './acesso/permissoes-das-telas';
 import { appRoutes } from './app.routes';
 
@@ -57,10 +63,19 @@ const permissoesStub = {
   temAlguma: (...codigos: string[]) => codigos.some((codigo) => permissoes().includes(codigo)),
 };
 const login = vi.fn();
+const NENHUMA_CAPACIDADE: CapacidadesNaBancaDto = {
+  gerarEnvioAoInep: false,
+  importarRetornoDoInep: false,
+  consultarRetornoDoInep: false,
+  consultarEnviosDoInep: false,
+  decidirHomologacao: false,
+};
+const obterCapacidades = vi.fn();
 
 let authStub: {
   authenticated: typeof autenticado;
   sessaoEncerrada: () => boolean;
+  sessao: () => string;
   login: typeof login;
 };
 
@@ -80,12 +95,20 @@ describe('appRoutes — permissões efetivas', () => {
     autenticado.set(true);
     permissoes.set([]);
     login.mockReset();
-    authStub = { authenticated: autenticado, sessaoEncerrada: () => false, login };
+    obterCapacidades.mockReset();
+    obterCapacidades.mockReturnValue(of(apiOk(NENHUMA_CAPACIDADE, 200, new HttpHeaders())));
+    authStub = {
+      authenticated: autenticado,
+      sessaoEncerrada: () => false,
+      sessao: () => 'pessoa:1',
+      login,
+    };
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
         { provide: AuthService, useValue: authStub },
         { provide: PermissoesService, useValue: permissoesStub },
+        { provide: CapacidadesNaBancaApi, useValue: { obter: obterCapacidades } },
       ],
     });
     router = TestBed.inject(Router);
@@ -215,7 +238,6 @@ describe('appRoutes — permissões efetivas', () => {
         '/processo-seletivo/novo',
         '/processo-seletivo/abc',
         '/processo-seletivo/abc/publicacoes',
-        '/processo-seletivo/abc/notas-do-enem',
         '/processo-seletivo/abc/simulacao/inscricao',
       ]) {
         expect(await ir(url)).toBe('/acesso-negado');
@@ -250,12 +272,87 @@ describe('appRoutes — permissões efetivas', () => {
       '/processo-seletivo',
       '/processo-seletivo/novo',
       '/processo-seletivo/abc/publicacoes',
-      '/processo-seletivo/abc/notas-do-enem',
       '/processo-seletivo/abc/simulacao/inscricao',
     ])('preserva a rota contextual %s', async (url) => {
       permissoes.set(['selecao:processos:configurar']);
 
       expect(await ir(url)).toBe(url);
+    });
+  });
+
+  describe('notas do ENEM do processo', () => {
+    const URL_DAS_NOTAS = '/processo-seletivo/abc/notas-do-enem';
+    const concede = (campos: Partial<CapacidadesNaBancaDto>) =>
+      obterCapacidades.mockReturnValue(
+        of(apiOk({ ...NENHUMA_CAPACIDADE, ...campos }, 200, new HttpHeaders())),
+      );
+
+    it.each([
+      ['gera o envio', { gerarEnvioAoInep: true }],
+      ['importa o retorno', { importarRetornoDoInep: true }],
+      ['consulta o retorno', { consultarRetornoDoInep: true }],
+      ['consulta os envios', { consultarEnviosDoInep: true }],
+    ] as const)('abre a quem %s, sem nenhuma permissão de configurar', async (_caso, campos) => {
+      permissoes.set([]);
+      concede(campos);
+
+      expect(await ir(URL_DAS_NOTAS)).toBe(URL_DAS_NOTAS);
+      expect(obterCapacidades).toHaveBeenCalledWith('abc');
+    });
+
+    it('abre a quem configura o processo e é designado', async () => {
+      permissoes.set(['selecao:processos:configurar']);
+      concede({ gerarEnvioAoInep: true });
+
+      expect(await ir(URL_DAS_NOTAS)).toBe(URL_DAS_NOTAS);
+    });
+
+    it('leva ao acesso negado quem não é designado, mesmo podendo configurar o processo', async () => {
+      permissoes.set(['selecao:processos:configurar']);
+
+      expect(await ir(URL_DAS_NOTAS)).toBe('/acesso-negado');
+    });
+
+    it('leva ao acesso negado quem só pode decidir a homologação', async () => {
+      concede({ decidirHomologacao: true });
+
+      expect(await ir(URL_DAS_NOTAS)).toBe('/acesso-negado');
+    });
+
+    it('leva ao acesso negado quando a API não encontra o processo', async () => {
+      const problema = { status: 404, code: 'x', title: 'x', type: 'x', traceId: '' };
+      obterCapacidades.mockReturnValue(
+        of(apiFailure(problema as ProblemDetails, 404, new HttpHeaders())),
+      );
+
+      expect(await ir(URL_DAS_NOTAS)).toBe('/acesso-negado');
+    });
+
+    it('leva ao acesso negado quando a consulta está indisponível', async () => {
+      const problema = { status: 503, code: 'x', title: 'x', type: 'x', traceId: '' };
+      obterCapacidades.mockReturnValue(
+        of(apiFailure(problema as ProblemDetails, 503, new HttpHeaders())),
+      );
+
+      expect(await ir(URL_DAS_NOTAS)).toBe('/acesso-negado');
+    });
+
+    it('manda quem não tem sessão ao login, sem consultar a capacidade', async () => {
+      autenticado.set(false);
+
+      await router.navigateByUrl(URL_DAS_NOTAS);
+
+      expect(login).toHaveBeenCalledWith(URL_DAS_NOTAS);
+      expect(obterCapacidades).not.toHaveBeenCalled();
+    });
+
+    it('consulta de novo ao trocar de processo na mesma tela', async () => {
+      concede({ gerarEnvioAoInep: true });
+
+      await ir(URL_DAS_NOTAS);
+      await ir('/processo-seletivo/xyz/notas-do-enem');
+
+      expect(obterCapacidades).toHaveBeenCalledWith('xyz');
     });
   });
 

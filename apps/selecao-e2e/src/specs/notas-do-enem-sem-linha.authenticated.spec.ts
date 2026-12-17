@@ -1,7 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FERNANDA, HELENA } from '../fixtures/arquivo-do-inep-sintetico';
 import { inscricoesSemLinha } from '../fixtures/inscricoes-sem-linha-do-enem';
-import { cpfMascarado, json, problema, simularApi, type Cenario } from '../fixtures/notas-do-enem';
+import {
+  CAPACIDADES_PADRAO,
+  cpfMascarado,
+  json,
+  problema,
+  simularApi,
+  type Cenario,
+} from '../fixtures/notas-do-enem';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 import {
   abrir,
@@ -47,11 +54,18 @@ test('omite nome e CPF sem deixar colunas ou células vazias', async ({ page }) 
   await expect(secao).not.toContainText('oculto');
 });
 
-test('nega o acesso sem consultar inscrições', async ({ page }) => {
-  const registro = await abrirLista(page, { permissoes: PERMISSOES_DO_LEANDRO });
+test('sem a capacidade de consultar o retorno a lista não aparece nem é consultada', async ({
+  page,
+}) => {
+  const registro = await simularApi(page, {
+    permissoes: PERMISSOES_DO_LEANDRO,
+    capacidades: { ...CAPACIDADES_PADRAO, consultarRetornoDoInep: false },
+  });
+  await abrir(page);
   await expect(
-    page.locator('sel-inscricoes-ainda-sem-linha').getByText('Acesso negado'),
+    cartaoDeImportacao(page).getByRole('button', { name: 'Importar notas' }),
   ).toBeVisible();
+  await expect(page.locator('sel-inscricoes-ainda-sem-linha')).toHaveCount(0);
   expect(registro.listas).toEqual([]);
 });
 

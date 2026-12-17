@@ -7,6 +7,7 @@ import {
 } from './envio-em-partes-do-enem';
 import { responderInscricoesSemLinha } from './inscricoes-sem-linha-do-enem';
 import type { Page, Request, Route } from '@playwright/test';
+import type { CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import { PERMISSOES_DAS_NOTAS_DO_ENEM } from '../support/permissoes';
 import { ERICK, FERNANDA, KEVIN, type PessoaFicticia } from './arquivo-do-inep-sintetico';
@@ -28,6 +29,14 @@ const CORS = {
 };
 
 const NS = 'uniplus.selecao.notas_do_enem.';
+const ROTA_DE_CAPACIDADES = /^\/api\/selecao\/processos-seletivos\/[^/]+\/capacidades-na-banca$/;
+export const CAPACIDADES_PADRAO: CapacidadesNaBancaDto = {
+  gerarEnvioAoInep: true,
+  importarRetornoDoInep: true,
+  consultarRetornoDoInep: true,
+  consultarEnviosDoInep: true,
+  decidirHomologacao: false,
+};
 
 export interface RespostaSimulada {
   readonly status: number;
@@ -234,6 +243,7 @@ function ausentesDoLote() {
 }
 
 export interface Cenario {
+  readonly capacidades?: CapacidadesNaBancaDto;
   readonly processo?: unknown;
   /** O snapshot vigente; `null` é o processo sem versão publicada (404). */
   readonly snapshot?: unknown;
@@ -285,7 +295,8 @@ async function atenderRequisicao(
 ): Promise<void> {
   const requisicao = route.request();
   if (requisicao.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-  if (cenario.semApi) return route.abort('connectionrefused');
+  if (cenario.semApi && !ROTA_DE_CAPACIDADES.test(new URL(requisicao.url()).pathname))
+    return route.abort('connectionrefused');
   const resposta = responder(requisicao, escopo, cenario, registro);
   await route.fulfill({ ...resposta, headers: { ...CORS, ...resposta.headers } });
 }
@@ -337,6 +348,7 @@ function responder(
   registro: Registro,
 ): RespostaSimulada {
   const { pathname } = new URL(requisicao.url());
+  if (ROTA_DE_CAPACIDADES.test(pathname)) return json(cenario.capacidades ?? CAPACIDADES_PADRAO);
   if (ROTA_DO_ARQUIVO_DA_PARTE.test(pathname)) {
     return responderArquivoDaParte(requisicao, cenario, registro);
   }
