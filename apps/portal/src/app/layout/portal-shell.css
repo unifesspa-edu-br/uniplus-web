@@ -345,14 +345,11 @@
 
 /* ── Faixa reservada inferior (VLibras + voltar ao topo) ──────────── */
 
-/* Em todas as telas do portal, os dois botões flutuantes deixam de lado
-   e passam a uma faixa fixa na base da tela. O conteúdo (.portal-scroll)
-   reserva a altura correspondente (ver padding-bottom abaixo). */
+/* Em telas estreitas, a faixa ocupa espaço próprio depois da área de rolagem. */
 @media (max-width: 479px) {
   .portal-faixa-inferior {
-    position: fixed;
-    inset: auto 0 0 0;
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
@@ -363,10 +360,6 @@
     background: var(--surface-card);
     border-top: 1px solid var(--border-subtle);
     z-index: 100;
-  }
-
-  .portal-scroll {
-    padding-bottom: calc(var(--faixa-inferior-height) + env(safe-area-inset-bottom, 0px));
   }
 
   :host ::ng-deep .portal-faixa-inferior .uni-back-to-top {

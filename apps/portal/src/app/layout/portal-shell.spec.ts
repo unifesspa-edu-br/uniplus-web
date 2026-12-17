@@ -149,9 +149,17 @@ describe('PortalShellComponent — rolagem e impressão', () => {
   const folha = lerFolhaDeEstilo(resolve(__dirname, 'portal-shell.css'));
   const regra = (seletor: string, midia?: string) => declaracoesDaRegra(folha, seletor, midia);
 
-  it('reserva espaço para a faixa inferior no conteúdo em telas estreitas', () => {
-    expect(regra('.portal-scroll', '(max-width: 479px)').get('padding-bottom')).toContain(
-      'var(--faixa-inferior-height)',
+  it('mantém a faixa no fluxo após a área de rolagem em telas estreitas', async () => {
+    const media = '(max-width: 479px)';
+    const faixa = regra('.portal-faixa-inferior', media);
+    expect(faixa.get('display')).toBe('flex');
+    expect(faixa.get('flex')).toBe('none');
+    expect(faixa.has('position')).toBe(false);
+    expect(faixa.get('height')).toContain('var(--faixa-inferior-height');
+    expect(regra('.portal-scroll', media).has('padding-bottom')).toBe(false);
+    const host = (await montar()).nativeElement as HTMLElement;
+    expect(host.querySelector('.portal-scroll')?.nextElementSibling).toBe(
+      host.querySelector('.portal-faixa-inferior'),
     );
   });
   it('mantém os controles na faixa identificada e fora da impressão', async () => {

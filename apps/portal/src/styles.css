@@ -24,10 +24,6 @@ ptl-root {
     height: 40px;
     right: 4px;
   }
-
-  body div[vw]:not(.active):not([style*='left: 0']) {
-    translate: 6px 0;
-  }
 }
 
 /* Host da rota como coluna flex travada no viewport: o shell ocupa o espaço que
