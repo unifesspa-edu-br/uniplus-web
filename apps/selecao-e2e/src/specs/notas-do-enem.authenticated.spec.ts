@@ -6,9 +6,9 @@ import {
   arquivoDeEnvio,
   retornoSemUmInscrito,
 } from '../fixtures/arquivo-do-inep-sintetico';
+import { ACCEPT_DO_ENVIO, envio } from '../fixtures/envio-em-partes-do-enem';
 import {
   ROTA_DA_TELA,
-  envio,
   cpfMascarado,
   lote,
   problema,
@@ -39,11 +39,9 @@ test.describe('Notas do ENEM do processo', () => {
     const registro = await simularApi(page);
     await abrir(page);
 
-    const baixar = cartaoDeEnvio(page).getByRole('button', { name: 'Baixar arquivo de envio' });
-    await expect(baixar).toBeDisabled();
-    await expect(baixar).toHaveAccessibleDescription(
-      'Escolha a edição do ENEM para gerar o arquivo de envio.',
-    );
+    const gerar = cartaoDeEnvio(page).getByRole('button', { name: 'Gerar envio' });
+    await expect(gerar).toBeDisabled();
+    await expect(gerar).toHaveAccessibleDescription('Escolha a edição do ENEM para gerar o envio.');
     const importar = cartaoDeImportacao(page).getByRole('button', { name: 'Importar notas' });
     await expect(importar).toBeDisabled();
     await expect(importar).toHaveAccessibleDescription(/Escolha a edição do ENEM para importar\./);
@@ -72,27 +70,33 @@ test.describe('Notas do ENEM do processo', () => {
     ).toHaveCount(0);
   });
 
-  test('baixa o arquivo de envio só com os CPFs das personas inscritas', async ({ page }) => {
-    const registro = await simularApi(page, { gerarEnvio: texto(arquivoDeEnvio(INSCRITAS)) });
+  test('gera o envio sem baixar arquivo e baixa cada parte só com os CPFs das personas inscritas', async ({
+    page,
+  }) => {
+    const registro = await simularApi(page, { arquivoDaParte: texto(arquivoDeEnvio(INSCRITAS)) });
     await abrir(page);
     await escolherEdicao(cartaoDeEnvio(page), 'Envios gerados desta edição');
 
-    const download = page.waitForEvent('download');
-    await cartaoDeEnvio(page).getByRole('button', { name: 'Baixar arquivo de envio' }).click();
-    const arquivo = await download;
+    await cartaoDeEnvio(page).getByRole('button', { name: 'Gerar envio' }).click();
 
-    expect(arquivo.suggestedFilename()).toBe('medicina-2027-envio-2025.txt');
-    const caminho = await arquivo.path();
-    const { readFile } = await import('node:fs/promises');
-    const linhas = (await readFile(caminho, 'utf-8')).trim().split('\n');
-    expect(linhas).toEqual(INSCRITAS.map((pessoa) => pessoa.cpf));
+    await expect(
+      page.getByText('Envio gerado: 3 CPFs em 1 parte. Baixe cada parte abaixo.'),
+    ).toBeVisible();
+    expect(registro.partes).toEqual([]);
     expect(JSON.parse(registro.envios[0])).toEqual({
       leiauteCodigo: 'ENVIO_CPF',
       leiauteVersao: 'v1',
     });
-    await expect(
-      page.getByText('Arquivo de envio gerado com 3 CPFs. Verifique a pasta de downloads.'),
-    ).toBeVisible();
+    const download = page.waitForEvent('download');
+    await cartaoDeEnvio(page).getByRole('button', { name: 'Baixar parte 1' }).click();
+    const arquivo = await download;
+
+    expect(arquivo.suggestedFilename()).toBe('medicina-2027-envio-2025-parte-1-de-1.txt');
+    const caminho = await arquivo.path();
+    const { readFile } = await import('node:fs/promises');
+    const linhas = (await readFile(caminho, 'utf-8')).trim().split('\n');
+    expect(linhas).toEqual(INSCRITAS.map((pessoa) => pessoa.cpf));
+    expect(registro.partes).toEqual([{ numero: 1, accept: ACCEPT_DO_ENVIO }]);
     await semNenhumCpfNaTela(page);
   });
 
@@ -103,7 +107,7 @@ test.describe('Notas do ENEM do processo', () => {
     await abrir(page);
     await escolherEdicao(cartaoDeEnvio(page), 'Envios gerados desta edição');
 
-    await cartaoDeEnvio(page).getByRole('button', { name: 'Baixar arquivo de envio' }).click();
+    await cartaoDeEnvio(page).getByRole('button', { name: 'Gerar envio' }).click();
 
     const aviso = page.getByRole('alert').filter({ hasText: 'Não há o que enviar ao INEP.' });
     await expect(aviso).toContainText(
@@ -195,7 +199,7 @@ test.describe('Notas do ENEM do processo', () => {
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
 
     await escolherEdicao(cartaoDeEnvio(page), 'Envios gerados desta edição');
-    await cartaoDeEnvio(page).getByRole('button', { name: 'Baixar arquivo de envio' }).click();
+    await cartaoDeEnvio(page).getByRole('button', { name: 'Gerar envio' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Não há o que enviar' })).toBeVisible();
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
 

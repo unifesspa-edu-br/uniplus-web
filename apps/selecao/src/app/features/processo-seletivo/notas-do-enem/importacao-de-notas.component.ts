@@ -41,7 +41,12 @@ import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
 import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
 import { acompanharLeiautes, leiauteDaChave } from './leiautes';
 import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
-import { conferirPedido, type EscolhasDoPedido, type FaltaNoPedido } from './pedido-da-importacao';
+import {
+  conferirPedido,
+  parteEscolhida,
+  type EscolhasDoPedido,
+  type FaltaNoPedido,
+} from './pedido-da-importacao';
 import {
   explicarRecusa,
   falhaIncerta,
@@ -224,30 +229,46 @@ export class ImportacaoDeNotasComponent {
     const resposta = await firstValueFrom(
       this.api.importarNotas(escolhido.processoId, escolhido.etapaId, escolhido.edicao, retorno),
     );
-    this.tratarRespostaDaImportacao(resposta, escolhido, retorno.parte.envioId);
+    this.tratarRespostaDaImportacao(resposta, escolhido, retorno.parte);
   }
 
   private tratarRespostaDaImportacao(
     resposta: ApiResult<ImportacaoDeNotasDto>,
     escolhido: EscopoDaEdicaoDoEnem,
-    envioId: string,
+    parteEnviada: RetornoDoInep['parte'],
   ): void {
     // O arquivo sai da tela quando a importação dá certo; na recusa ele fica, para o operador
     // trocar só o leiaute e reenviar.
     if (isApiOk(resposta)) this.arquivo.set(null);
-    if (!this.aindaEmTela(escolhido, envioId)) return;
-    if (isApiOk(resposta)) {
-      this.tratarSucessoDaImportacao(resposta);
-    } else {
-      this.tratarFalhaDaImportacao(resposta.problem);
+    if (this.aindaEmTela(escolhido, parteEnviada)) this.mostrarResposta(resposta);
+    else this.atualizarHistoricosSeFoiGravado(resposta, escolhido);
+  }
+
+  private mostrarResposta(resposta: ApiResult<ImportacaoDeNotasDto>): void {
+    if (isApiOk(resposta)) this.tratarSucessoDaImportacao(resposta);
+    else this.tratarFalhaDaImportacao(resposta.problem);
+  }
+
+  /** A tela mudou de parte, mas o retorno foi gravado: os históricos da edição em tela o mostram. */
+  private atualizarHistoricosSeFoiGravado(
+    resposta: ApiResult<ImportacaoDeNotasDto>,
+    escolhido: EscopoDaEdicaoDoEnem,
+  ): void {
+    if (isApiOk(resposta) && mesmoEscopo(this.notas.escolhidoDeRetorno(), escolhido)) {
+      void this.notas.aposImportarRetorno();
     }
   }
 
-  /** A resposta só vale se a edição e o envio em tela são os do pedido. */
-  private aindaEmTela(escolhido: EscopoDaEdicaoDoEnem, envioId: string): boolean {
+  /** A resposta só vale se a edição, o envio e a parte escolhida em tela são os do pedido. */
+  private aindaEmTela(
+    escolhido: EscopoDaEdicaoDoEnem,
+    parteEnviada: RetornoDoInep['parte'],
+  ): boolean {
+    const envio = this.notas.envioAtualDoRetorno();
     return (
       mesmoEscopo(this.notas.escolhidoDeRetorno(), escolhido) &&
-      this.notas.envioAtualDoRetorno()?.id === envioId
+      envio?.id === parteEnviada.envioId &&
+      parteEscolhida(envio, this.parte.value)?.numero === parteEnviada.numeroDaParte
     );
   }
 

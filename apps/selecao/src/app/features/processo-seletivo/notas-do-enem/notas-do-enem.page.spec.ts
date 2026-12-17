@@ -269,7 +269,7 @@ describe('NotasDoEnemPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(texto()).toContain('Escolha a edição do ENEM para gerar o arquivo de envio');
+    expect(texto()).toContain('Escolha a edição do ENEM para gerar o envio');
     expect(texto()).not.toContain('Nenhum envio gerado para esta edição');
   });
 });

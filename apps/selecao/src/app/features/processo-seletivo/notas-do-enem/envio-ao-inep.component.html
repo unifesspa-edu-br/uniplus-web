@@ -32,30 +32,29 @@
               notas.escolhidoDeEnvio() === null ? 'notas-envio-motivo' : null
             "
             [attr.aria-busy]="gerando() ? 'true' : null"
-            (click)="baixar()"
+            (click)="gerar()"
           >
-            {{ gerando() ? 'Gerando arquivo…' : 'Baixar arquivo de envio' }}
+            {{ gerando() ? 'Gerando envio…' : 'Gerar envio' }}
           </button>
         }
       }
     </div>
 
     @if (notas.escolhidoDeEnvio() === null) {
-      <p class="sr-only" id="notas-envio-motivo">
-        Escolha a edição do ENEM para gerar o arquivo de envio.
-      </p>
+      <p class="sr-only" id="notas-envio-motivo">Escolha a edição do ENEM para gerar o envio.</p>
     }
 
     @if (recusa(); as r) {
       <sel-alerta-de-recusa [recusa]="r" />
     }
 
-    @let total = gerado();
+    @let envio = gerado();
     <div class="notas__status" role="status" aria-live="polite">
-      @if (total !== null) {
+      @if (envio !== null) {
         <p class="notas__sucesso">
-          Arquivo de envio gerado com {{ total }} {{ total === 1 ? 'CPF' : 'CPFs' }}. Verifique a
-          pasta de downloads.
+          Envio gerado: {{ total(envio.totalDeCpfs) }}
+          {{ envio.totalDeCpfs === 1 ? 'CPF' : 'CPFs' }} em {{ envio.totalDePartes }}
+          {{ envio.totalDePartes === 1 ? 'parte' : 'partes' }}. Baixe cada parte abaixo.
         </p>
       }
     </div>

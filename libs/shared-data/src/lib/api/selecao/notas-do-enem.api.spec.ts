@@ -10,10 +10,12 @@ import {
   isApiOk,
   VENDOR_MIME_TOKEN,
 } from '@uniplus/shared-core/http';
+import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 
 import {
   inscricoesAindaSemLinhaRequest,
   NotasDoEnemApi,
+  type GeracaoDeEnvioDto,
   type ImportacaoDeNotasDto,
 } from './notas-do-enem.api';
 import { SELECAO_BASE_PATH } from './tokens';
@@ -22,6 +24,19 @@ const BASE = 'http://localhost:5000';
 const ESCOPO = `${BASE}/api/selecao/processos-seletivos/p-1/etapas/e-1/edicoes-do-enem/2025`;
 const LEIAUTE = { leiauteCodigo: 'RETORNO_INEP', leiauteVersao: '1' };
 const PARTE = { envioId: '01960000-0000-7000-0000-000000000600', numeroDaParte: 2 };
+const ENVIO: GeracaoDeEnvioDto = {
+  id: PARTE.envioId,
+  edicao: '2025',
+  leiauteCodigo: 'ENVIO_CPF',
+  leiauteVersao: '1',
+  geradoPor: 'usuario-opaco',
+  geradoPorNome: null,
+  geradoEm: '2026-10-26T12:00:00Z',
+  totalDeCpfs: 3,
+  totalDePartes: 1,
+  partesRecebidas: 0,
+  partes: [{ numero: 1, totalDeCpfs: 3, recebimentos: [] }],
+};
 const RECEBIMENTO = {
   id: 'r-1',
   envioId: 'envio-1',
@@ -64,33 +79,35 @@ describe('NotasDoEnemApi', () => {
   });
 
   describe('gerarEnvio', () => {
-    it('entrega o texto do arquivo como ApiOk apesar do envelope do interceptor', async () => {
-      const promessa = firstValueFrom(api.gerarEnvio('p-1', 'e-1', '2025', LEIAUTE));
+    const escopo = { processoId: 'p-1', etapaId: 'e-1', edicao: '2025' };
+
+    it('envia o leiaute com a chave e o tipo do envio, e entrega o envio gerado', async () => {
+      const chave = withIdempotencyKey('chave-do-envio');
+      const promessa = firstValueFrom(api.gerarEnvio(escopo, LEIAUTE, chave));
 
       const req = controller.expectOne(`${ESCOPO}/envios-ao-inep`);
       expect(req.request.method).toBe('POST');
-      expect(req.request.responseType).toBe('text');
       expect(req.request.body).toEqual(LEIAUTE);
-      expect(req.request.headers.has('Idempotency-Key')).toBe(false);
-      req.flush('11111111111\n22222222222\n', {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      });
+      expect(req.request.headers.get('Idempotency-Key')).toBe('chave-do-envio');
+      expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('envio-ao-inep', 1));
+      req.flush(ENVIO, { status: 201, statusText: 'Created' });
 
       const resultado = await promessa;
-      expect(isApiOk(resultado) && resultado.data).toBe('11111111111\n22222222222\n');
+      expect(isApiOk(resultado) && resultado.status).toBe(201);
+      expect(isApiOk(resultado) && resultado.data).toEqual(ENVIO);
     });
 
     it('preserva o código da recusa problem+json', async () => {
-      const promessa = firstValueFrom(api.gerarEnvio('p-1', 'e-1', '2025', LEIAUTE));
+      const promessa = firstValueFrom(api.gerarEnvio(escopo, LEIAUTE, withIdempotencyKey('c-1')));
 
       controller.expectOne(`${ESCOPO}/envios-ao-inep`).flush(
-        JSON.stringify({
+        {
           type: 'https://uniplus.unifesspa.edu.br/erros/edicao_sem_inscritos',
           title: 'Edição sem inscritos',
           status: 422,
           code: 'uniplus.selecao.notas_do_enem.edicao_sem_inscritos',
           traceId: 't-1',
-        }),
+        },
         {
           status: 422,
           statusText: 'Unprocessable Entity',
@@ -101,6 +118,49 @@ describe('NotasDoEnemApi', () => {
       const resultado = await promessa;
       expect(isApiFailure(resultado) && resultado.problem.code).toBe(
         'uniplus.selecao.notas_do_enem.edicao_sem_inscritos',
+      );
+    });
+  });
+
+  describe('baixarParteDoEnvio', () => {
+    const escopo = { processoId: 'p-1', etapaId: 'e-1', edicao: '2025' };
+    const rotaDaParte = `${ESCOPO}/envios-ao-inep/${PARTE.envioId}/partes/2/arquivo`;
+
+    it('entrega o texto da parte como ApiOk apesar do resultado montado pelo interceptor', async () => {
+      const promessa = firstValueFrom(api.baixarParteDoEnvio(escopo, PARTE.envioId, 2));
+
+      const req = controller.expectOne(rotaDaParte);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.responseType).toBe('text');
+      req.flush('11111111111\n22222222222\n', {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
+
+      const resultado = await promessa;
+      expect(isApiOk(resultado) && resultado.data).toBe('11111111111\n22222222222\n');
+    });
+
+    it('preserva o código da recusa problem+json', async () => {
+      const promessa = firstValueFrom(api.baixarParteDoEnvio(escopo, PARTE.envioId, 2));
+
+      controller.expectOne(rotaDaParte).flush(
+        JSON.stringify({
+          type: 'https://uniplus.unifesspa.edu.br/erros/parte_do_envio_nao_encontrada',
+          title: 'Parte não encontrada',
+          status: 404,
+          code: 'uniplus.selecao.notas_do_enem.parte_do_envio_nao_encontrada',
+          traceId: 't-2',
+        }),
+        {
+          status: 404,
+          statusText: 'Not Found',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+
+      const resultado = await promessa;
+      expect(isApiFailure(resultado) && resultado.problem.code).toBe(
+        'uniplus.selecao.notas_do_enem.parte_do_envio_nao_encontrada',
       );
     });
   });

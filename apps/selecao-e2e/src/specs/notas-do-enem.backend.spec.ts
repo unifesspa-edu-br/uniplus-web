@@ -16,6 +16,7 @@ import {
 } from '../fixtures/arquivo-do-inep-sintetico';
 import { cpfMascarado } from '../fixtures/notas-do-enem';
 import { lotesDeNotasDoEnem, processoDasNotasDoEnem } from '../fixtures/processo-das-notas-do-enem';
+import { escolherParteDeRetorno } from '../support/passos-da-tela-de-notas-do-enem';
 
 /**
  * Envio ao INEP e importação das notas do ENEM contra a API real, sem simulação. Roda só com
@@ -82,7 +83,7 @@ test.describe('Notas do ENEM contra a API real', () => {
     processoId = await processoDasNotasDoEnem();
   });
 
-  test('baixa o envio, importa o retorno e recusa o arquivo fora do leiaute', async ({
+  test('gera o envio, baixa a parte, importa o retorno dela e recusa o arquivo fora do leiaute', async ({
     browser,
   }) => {
     const page = await entrarComoPersona(
@@ -95,13 +96,18 @@ test.describe('Notas do ENEM contra a API real', () => {
     const envio = page.getByRole('region', { name: 'Enviar CPFs ao INEP' });
     const importacao = page.getByRole('region', { name: 'Importar o retorno do INEP' });
 
-    // Envio: o arquivo traz os CPFs das inscrições da edição, um por linha, sem repetir.
+    // Envio: gerar só registra as partes; o arquivo de cada parte traz os CPFs das inscrições da
+    // edição, um por linha, sem repetir. O retorno que segue é o da primeira parte.
     await envio.getByLabel('Edição do ENEM').selectOption(EDICAO);
     await escolherLeiauteSeHouverOpcoes(envio, 'Leiaute do arquivo de envio');
+    await envio.getByRole('button', { name: 'Gerar envio' }).click();
+    await expect(envio.getByText(/^Envio gerado:/)).toBeVisible();
     const download = page.waitForEvent('download');
-    await envio.getByRole('button', { name: 'Baixar arquivo de envio' }).click();
+    await envio.getByRole('button', { name: 'Baixar parte 1' }).click();
     const arquivo = await download;
-    expect(arquivo.suggestedFilename()).toMatch(new RegExp(`-envio-${EDICAO}\\.txt$`));
+    expect(arquivo.suggestedFilename()).toMatch(
+      new RegExp(`-envio-${EDICAO}-parte-1-de-\\d+\\.txt$`),
+    );
     const cpfs = (await readFile(await arquivo.path(), 'utf-8')).trim().split('\n');
     expect(cpfs.length).toBeGreaterThan(0);
     expect(cpfs.every((cpf) => /^\d{11}$/.test(cpf))).toBe(true);
@@ -119,6 +125,7 @@ test.describe('Notas do ENEM contra a API real', () => {
     const linhaDoErick = presentes.length + 1;
     const linhas = [...presentes, linha(ERICK, linhaDoErick, ERICK.cpf, sequenciaDaImportacao)];
     await importacao.getByLabel('Edição do ENEM').selectOption(EDICAO);
+    await escolherParteDeRetorno(page, 1);
     await escolherLeiauteSeHouverOpcoes(importacao, 'Leiaute do arquivo de retorno');
     await importacao.locator('input[type="file"]').setInputFiles({
       name: 'retorno-inep-sintetico.txt',

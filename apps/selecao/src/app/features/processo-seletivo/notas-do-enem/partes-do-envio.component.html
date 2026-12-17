@@ -1,0 +1,53 @@
+@let partes = envio().partes;
+<div class="notas__resultado">
+  @if (recusa(); as r) {
+    <sel-alerta-de-recusa [recusa]="r" />
+  }
+  <div
+    class="table-responsive notas__rolagem notas__lotes"
+    role="region"
+    aria-label="Partes do envio, com rolagem"
+    tabindex="0"
+  >
+    <table>
+      <caption class="sr-only">
+        Partes do envio mais recente, com a quantidade de CPFs, a situação do retorno e o arquivo
+        para baixar
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Parte</th>
+          <th scope="col" class="table-responsive__num">CPFs</th>
+          <th scope="col">Retorno</th>
+          <th scope="col" class="table-responsive__actions">Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (parte of partes; track parte.numero) {
+          <tr>
+            <td data-label="Parte">{{ parte.numero }} de {{ envio().totalDePartes }}</td>
+            <td data-label="CPFs" class="table-responsive__num">{{ total(parte.totalDeCpfs) }}</td>
+            <td data-label="Retorno">
+              @if (retornoDaParte(parte); as recebidoEm) {
+                Recebido em {{ recebidoEm | dateBr: 'short' }}
+              } @else {
+                Pendente
+              }
+            </td>
+            <td class="table-responsive__actions" data-label="Ação">
+              <button
+                type="button"
+                class="btn btn--tertiary btn--sm"
+                [disabled]="baixando() !== null"
+                [attr.aria-busy]="baixando() === parte.numero ? 'true' : null"
+                (click)="baixar(parte.numero)"
+              >
+                {{ baixando() === parte.numero ? 'Baixando…' : 'Baixar parte ' + parte.numero }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

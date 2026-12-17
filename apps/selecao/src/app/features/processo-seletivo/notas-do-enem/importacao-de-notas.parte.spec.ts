@@ -238,7 +238,41 @@ describe('ImportacaoDeNotasComponent: parte do envio', () => {
     tela.fixture.detectChanges();
 
     expect(textoDaSecao()).not.toContain('Resultado da importação');
-    controller.expectNone(ROTA_LOTES);
+    // O retorno foi gravado: os históricos da edição em tela são relidos, sem resultado na tela.
+    controller.expectOne((r) => r.method === 'GET' && r.url === ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([ENVIO_ATUAL, ENVIO_MAIS_NOVO]);
+  });
+
+  it('descarta a resposta de um pedido cuja parte já não é a escolhida em tela', async () => {
+    await abrirComEnvios([ENVIO_ATUAL]);
+    importarParte(1);
+    const pedido = controller.expectOne(ROTA_LOTES);
+
+    escolherParte(tela, 2);
+    const [corpo, opcoes] = recusaNoCampo(422, 'retorno_nao_corresponde_a_parte', 'numeroDaParte');
+    pedido.flush(corpo, opcoes);
+    await tela.fixture.whenStable();
+    tela.fixture.detectChanges();
+
+    expect(secaoDaImportacao(tela).querySelector('#notas-parte-retorno-recusa')).toBeNull();
+    expect(secaoDaImportacao(tela).querySelector('[role="alert"]')).toBeNull();
+    expect(campoDaParte(tela)?.value).toBe('2');
+    controller.expectNone(ROTA_ENVIOS);
+  });
+
+  it('o retorno gravado atualiza os históricos mesmo que a tela já esteja em outra parte', async () => {
+    await abrirComEnvios([ENVIO_ATUAL]);
+    importarParte(1);
+    const pedido = controller.expectOne(ROTA_LOTES);
+
+    escolherParte(tela, 2);
+    pedido.flush(importacao(), { status: 201, statusText: 'Created' });
+    await tela.fixture.whenStable();
+
+    controller.expectOne((r) => r.method === 'GET' && r.url === ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([ENVIO_ATUAL]);
+    await tela.fixture.whenStable();
+    expect(secaoDaImportacao(tela).querySelector('[role="alert"]')).toBeNull();
   });
 
   describe('recusas que mandam reler os envios', () => {
