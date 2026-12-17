@@ -48,6 +48,7 @@
           (incluir)="incluindo.set(true)"
           (confirmar)="confirmando.set(true)"
           (retirar)="retirar($event)"
+          (revogar)="revogando.set($event)"
         />
         @if (podeDesignar()) {
           <sel-incluir-integrante-dialog
@@ -59,6 +60,11 @@
             [local]="banca().local"
             [emMontagem]="emMontagem(situacao.composicao)"
             [(aberto)]="confirmando"
+            (atualizar)="lerDeNovo()"
+          />
+          <sel-revogar-designacao-dialog
+            [local]="banca().local"
+            [(designacao)]="revogando"
             (atualizar)="lerDeNovo()"
           />
         }

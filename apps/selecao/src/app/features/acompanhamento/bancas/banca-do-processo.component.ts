@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import type { DesignacaoDaComposicaoDto } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
   EmptyStateComponent,
@@ -22,6 +23,7 @@ import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialo
 import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
 import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
 import { LeituraDaComposicao } from './leitura-da-composicao';
+import { RevogarDesignacaoDialogComponent } from './revogar-designacao-dialog.component';
 import { quantosEmMontagem } from './situacao-da-composicao';
 
 /**
@@ -39,6 +41,7 @@ import { quantosEmMontagem } from './situacao-da-composicao';
     FalhaDeLeituraComponent,
     IncluirIntegranteDialogComponent,
     IntegrantesDaBancaComponent,
+    RevogarDesignacaoDialogComponent,
     SpinnerComponent,
   ],
   providers: [LeituraDaComposicao, AcoesDaComposicao],
@@ -56,6 +59,7 @@ export class BancaDoProcessoComponent {
   protected readonly aberta = signal(false);
   protected readonly incluindo = signal(false);
   protected readonly confirmando = signal(false);
+  protected readonly revogando = signal<DesignacaoDaComposicaoDto | null>(null);
   private readonly permissoes = inject(PermissoesService);
   protected readonly podeDesignar = computed(() =>
     this.permissoes.temAlguma(PERMISSAO.selecao.bancasDesignar),

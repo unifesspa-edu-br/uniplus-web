@@ -76,6 +76,21 @@ describe('BancaDoProcessoComponent — retirada de quem está em montagem', () =
     expect(retirar[0].textContent).toContain('Caio Teste');
   });
 
+  it('oferece revogar só de quem está designado e abre a confirmação antes de enviar', async () => {
+    await abrir();
+
+    const revogar = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('td button'),
+    ).filter((botao) => botao.textContent?.includes('Revogar'));
+    expect(revogar).toHaveLength(1);
+    expect(revogar[0].textContent).toContain('Betina Teste');
+
+    await clicar(fixture, 'Revogar');
+
+    expect(textoDe(fixture)).toContain('Revogar a designação de Betina Teste?');
+    http.expectNone(`${ROTA_DA_BANCA_DA_FASE}/designacoes/a/revogacao`);
+  });
+
   it('retira, avisa na região de leitura e lê a composição de novo', async () => {
     await abrir();
 
