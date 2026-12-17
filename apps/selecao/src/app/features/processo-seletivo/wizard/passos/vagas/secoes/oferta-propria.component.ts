@@ -1,5 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { codigoComNome } from '@uniplus/shared-utils';
 
@@ -19,10 +28,15 @@ import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
 import { problemasDePr } from '../validacao-da-distribuicao';
 import { AVISO_DA_TROCA_DE_REGRA } from './regra-da-distribuicao.component';
 
+/** Escreve no campo só quando o valor mudou, para não mexer no cursor de quem está digitando. */
+function definirSeDiferente(controle: FormControl<string>, valor: string): void {
+  if (controle.value !== valor) controle.setValue(valor, { emitEvent: false });
+}
+
 /** A configuração de uma oferta que não segue o padrão: os mesmos campos dele, só para ela. */
 @Component({
   selector: 'sel-oferta-propria',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './oferta-propria.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ':host { display: block; }',
@@ -34,6 +48,7 @@ export class OfertaPropriaComponent {
   protected readonly catalogos = inject(CatalogosDeDistribuicao);
   protected readonly estado = inject(EstadoDoPassoDeVagas);
   private readonly conferencia = inject(ConferenciaDoQuadro);
+  private readonly construtor = inject(NonNullableFormBuilder);
   protected readonly codigoComNome = codigoComNome;
   protected readonly avisoDaTrocaDeRegra = AVISO_DA_TROCA_DE_REGRA;
 
@@ -76,7 +91,64 @@ export class OfertaPropriaComponent {
     modalidadesDoRol(this.catalogos.modalidades(), this.rol()),
   );
 
-  protected escolherRegra(valor: string): void {
+  protected readonly formulario = this.construtor.group({
+    regra: '|',
+    pr: '',
+    ajuste: '|',
+    referencia: '',
+  });
+
+  private readonly valoresDaOferta = computed(() => {
+    const oferta = this.oferta();
+    return {
+      regra: `${oferta.regraDistribuicaoCodigo}|${oferta.regraDistribuicaoVersao}`,
+      pr: oferta.pr,
+      ajuste: `${oferta.regraAjusteCodigo ?? ''}|${oferta.regraAjusteVersao ?? ''}`,
+      referencia: oferta.referenciaReservaDemograficaId ?? '',
+    };
+  });
+
+  private readonly camposSeguemAOferta = effect(() => {
+    const valores = this.valoresDaOferta();
+    const { regra, pr, ajuste, referencia } = this.formulario.controls;
+    untracked(() => {
+      definirSeDiferente(regra, valores.regra);
+      definirSeDiferente(pr, valores.pr);
+      definirSeDiferente(ajuste, valores.ajuste);
+      definirSeDiferente(referencia, valores.referencia);
+    });
+  });
+
+  private readonly camposSeguemALiberacaoDaEdicao = effect(() => {
+    const liberada = this.store.aceitaEdicao();
+    untracked(() => {
+      if (liberada) this.formulario.enable({ emitEvent: false });
+      else this.formulario.disable({ emitEvent: false });
+    });
+  });
+
+  constructor() {
+    const { regra, pr, ajuste, referencia } = this.formulario.controls;
+    this.aoEscolher(regra, (valor) => {
+      this.escolherRegra(valor);
+    });
+    this.aoEscolher(pr, (valor) => {
+      this.alterarPr(valor);
+    });
+    this.aoEscolher(ajuste, (valor) => {
+      this.escolherAjuste(valor);
+    });
+    this.aoEscolher(referencia, (valor) => {
+      this.escolherReferencia(valor);
+    });
+  }
+
+  /** Só a escolha do operador chega aqui: os campos que seguem a oferta não emitem. */
+  private aoEscolher(campo: FormControl<string>, tratar: (valor: string) => void): void {
+    campo.valueChanges.pipe(takeUntilDestroyed()).subscribe(tratar);
+  }
+
+  private escolherRegra(valor: string): void {
     const [codigo = '', versao = ''] = valor.split('|');
     const regra = regraPorChave(this.catalogos.regrasDistribuicao(), codigo, versao);
 
@@ -91,7 +163,7 @@ export class OfertaPropriaComponent {
     );
   }
 
-  protected escolherAjuste(valor: string): void {
+  private escolherAjuste(valor: string): void {
     const [codigo, versao] = valor.split('|');
     this.alterar({
       regraAjusteCodigo: codigo === undefined || codigo === '' ? null : codigo,
@@ -99,11 +171,11 @@ export class OfertaPropriaComponent {
     });
   }
 
-  protected escolherReferencia(valor: string): void {
+  private escolherReferencia(valor: string): void {
     this.alterar({ referenciaReservaDemograficaId: valor === '' ? null : valor });
   }
 
-  protected alterarPr(pr: string): void {
+  private alterarPr(pr: string): void {
     this.alterar({ pr });
   }
 

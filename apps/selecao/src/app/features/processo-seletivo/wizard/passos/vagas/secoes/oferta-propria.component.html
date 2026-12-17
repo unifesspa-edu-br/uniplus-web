@@ -16,7 +16,7 @@
     </div>
   }
 
-  <div class="form-grid">
+  <div class="form-grid" [formGroup]="formulario">
     <div class="form-field form-grid__full">
       <label class="label" [for]="idBase() + '-regra'">Regra de distribuição</label>
       <select
@@ -26,9 +26,7 @@
           idBase() + '-regra-dica' + (problemas().length ? ' ' + idBase() + '-problemas' : '')
         "
         [attr.aria-invalid]="semRegra() || null"
-        [ngModel]="oferta().regraDistribuicaoCodigo + '|' + oferta().regraDistribuicaoVersao"
-        (ngModelChange)="escolherRegra($event)"
-        [disabled]="!store.aceitaEdicao()"
+        formControlName="regra"
       >
         <option value="|">Selecione a regra…</option>
         @for (regra of catalogos.regrasDistribuicao(); track regra.codigo + regra.versao) {
@@ -51,9 +49,7 @@
             idBase() + '-pr-dica' + (problemas().length ? ' ' + idBase() + '-problemas' : '')
           "
           [attr.aria-invalid]="prInvalido() || null"
-          [ngModel]="oferta().pr"
-          (ngModelChange)="alterarPr($event)"
-          [disabled]="!store.aceitaEdicao()"
+          formControlName="pr"
         />
         <p class="field__hint" [id]="idBase() + '-pr-dica'">
           Entre 0,5 e 1,0 — art. 10, II da Lei 12.711.
@@ -67,9 +63,7 @@
           [id]="idBase() + '-ajuste'"
           [attr.aria-describedby]="problemas().length ? idBase() + '-problemas' : null"
           [attr.aria-invalid]="semAjuste() || null"
-          [ngModel]="(oferta().regraAjusteCodigo ?? '') + '|' + (oferta().regraAjusteVersao ?? '')"
-          (ngModelChange)="escolherAjuste($event)"
-          [disabled]="!store.aceitaEdicao()"
+          formControlName="ajuste"
         >
           <option value="|">Selecione a regra de ajuste…</option>
           @for (regra of catalogos.regrasAjuste(); track regra.codigo + regra.versao) {
@@ -89,9 +83,7 @@
           [id]="idBase() + '-referencia'"
           [attr.aria-describedby]="problemas().length ? idBase() + '-problemas' : null"
           [attr.aria-invalid]="semReferencia() || null"
-          [ngModel]="oferta().referenciaReservaDemograficaId ?? ''"
-          (ngModelChange)="escolherReferencia($event)"
-          [disabled]="!store.aceitaEdicao()"
+          formControlName="referencia"
         >
           <option value="">Selecione a referência…</option>
           @for (referencia of catalogos.referencias(); track referencia.id) {
