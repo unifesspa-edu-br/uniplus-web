@@ -2,9 +2,7 @@
   <h3 id="inscricoes-sem-linha-titulo" tabindex="-1">
     Inscrições que ainda não aparecem em nenhum arquivo do INEP
   </h3>
-  @if (acesso() === 'verificando') {
-    <p role="status"><ui-spinner spinnerSize="sm" [decorativo]="true" /> Verificando o acesso</p>
-  } @else if (acesso() === 'negado') {
+  @if (acesso() === 'negado') {
     <ui-empty-state
       [level]="3"
       variant="error"

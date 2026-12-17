@@ -6,7 +6,6 @@ import {
   inject,
   untracked,
 } from '@angular/core';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { SELECAO_BASE_PATH, inscricoesAindaSemLinhaRequest } from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
@@ -18,7 +17,6 @@ import {
   ListFooterComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
-import { PERMISSOES_DAS_NOTAS_DO_ENEM_DO_PROCESSO } from '../../../acesso/permissoes-das-telas';
 import { colunasDaInscricao, linhaDaInscricao } from '../../inscricoes/campos-da-inscricao';
 import { ListaDeInscricoesPorCursor } from '../../inscricoes/lista-de-inscricoes-por-cursor';
 import { OfertasEscolhidasComponent } from '../../inscricoes/ofertas-escolhidas.component';
@@ -41,14 +39,9 @@ import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
   styleUrl: '../../inscricoes/inscricoes-do-processo.component.css',
 })
 export class InscricoesAindaSemLinhaComponent {
-  private readonly permissoes = inject(PermissoesService);
   private readonly notas = inject(NotasDoEnemDoProcesso);
   private readonly basePath = inject(SELECAO_BASE_PATH);
-  private readonly permitida = computed(
-    () =>
-      this.permissoes.estado() === 'carregada' &&
-      this.permissoes.temAlguma(...PERMISSOES_DAS_NOTAS_DO_ENEM_DO_PROCESSO),
-  );
+  private readonly permitida = computed(() => this.notas.capacidades().consultarRetornoDoInep);
   private readonly escopo = computed(() => {
     const escolhido = this.notas.escolhidoDeRetorno();
     return this.permitida() && escolhido !== null
@@ -65,8 +58,6 @@ export class InscricoesAindaSemLinhaComponent {
     },
   });
   protected readonly acesso = computed(() => {
-    const estado = this.permissoes.estado();
-    if (estado === 'pendente' || estado === 'carregando') return 'verificando';
     return this.permitida() && this.lista.situacao().estado !== 'acesso-negado'
       ? 'concedido'
       : 'negado';

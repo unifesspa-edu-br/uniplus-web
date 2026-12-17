@@ -2,8 +2,8 @@
   heading="Notas do ENEM"
   [description]="
     notas.nomeDoProcesso() !== null
-      ? notas.nomeDoProcesso() + ' — envio dos CPFs ao INEP e importação do arquivo de notas.'
-      : 'Envio dos CPFs ao INEP e importação do arquivo de notas.'
+      ? notas.nomeDoProcesso() + ' — envios ao INEP e importações do retorno.'
+      : 'Envios ao INEP e importações do retorno.'
   "
 >
   <div uiPageActions>
@@ -38,7 +38,9 @@
   heading="O processo não declara edições do ENEM"
   description="As edições aceitas pelo processo são declaradas na classificação. Declare ao menos uma numa retificação."
 />
-} @else if (notas.escopoPronto()) {
+} @else if (notas.escopoPronto()) { @let capacidades = notas.capacidades(); @if
+(capacidades.gerarEnvioAoInep || capacidades.consultarEnviosDoInep) {
 <sel-envio-ao-inep />
+} @if (capacidades.importarRetornoDoInep || capacidades.consultarRetornoDoInep) {
 <sel-importacao-de-notas />
-} }
+} } }

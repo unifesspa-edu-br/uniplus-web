@@ -5,8 +5,11 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { signal } from '@angular/core';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { envioAoInep } from './envios-ao-inep.testing';
+import type { CapacidadesNaBanca } from '../../../acesso/capacidades-na-banca';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
   SELECAO_BASE_PATH,
@@ -25,12 +28,28 @@ export const ROTA_SNAPSHOT = `${ROTA_PROCESSO}/snapshot-vigente`;
 export const ROTA_EDICAO = `${ROTA_PROCESSO}/etapas/${ETAPA_ID}/edicoes-do-enem/2025`;
 export const ROTA_LEIAUTES = `${BASE}/api/selecao/leiautes-de-arquivo-do-inep`;
 
+/** Tudo o que a banca pode conceder; cada teste troca por menos, para ver o que some da tela. */
+export const TODAS_AS_CAPACIDADES: CapacidadesNaBanca = {
+  gerarEnvioAoInep: true,
+  importarRetornoDoInep: true,
+  consultarRetornoDoInep: true,
+  consultarEnviosDoInep: true,
+  decidirHomologacao: false,
+};
+export const capacidadesDaTela = signal<CapacidadesNaBanca>(TODAS_AS_CAPACIDADES);
+
+const CAPACIDADES_DA_TELA: Provider = {
+  provide: CapacidadesNaBancaDoProcesso,
+  useValue: { capacidadesDe: () => ({ estado: 'lida', capacidades: capacidadesDaTela() }) },
+};
+
 export function providersDaTela(): (Provider | EnvironmentProviders)[] {
   return [
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     provideRouter([]),
     { provide: PermissoesService, useValue: { estado: () => 'carregada', temAlguma: () => true } },
+    CAPACIDADES_DA_TELA,
     { provide: SELECAO_BASE_PATH, useValue: BASE },
     {
       provide: ActivatedRoute,

@@ -20,6 +20,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { LENDO, LeiturasEmOrdem, type Leitura } from '../leitura';
 import { ESCOPO_DE_RASCUNHO, escopoDoEnem, type EscopoDoEnem } from './escopo-do-enem';
 import { ultimoEnvio } from './situacao-do-envio';
@@ -97,6 +99,7 @@ export class NotasDoEnemDoProcesso {
   private readonly publicacaoApi = inject(PublicacaoDoProcessoApi);
   private readonly api = inject(NotasDoEnemApi);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly capacidadesLidas = inject(CapacidadesNaBancaDoProcesso);
 
   /** Cada contador distingue a leitura mais recente da que ficou para trás quando o escopo muda. */
   private readonly ordemDoProcesso = new LeiturasEmOrdem();
@@ -121,6 +124,16 @@ export class NotasDoEnemDoProcesso {
   readonly leiautesDeRetorno = signal<Leitura<readonly LeiauteDoInepDto[]>>(LENDO);
 
   private readonly escopoLido = signal<EscopoDoEnem | null>(null);
+
+  /**
+   * O que a pessoa pode fazer neste processo pelas bancas em que está designada, já lido pela
+   * guarda da rota. Sem leitura, nada é oferecido.
+   */
+  readonly capacidades = computed(() => {
+    const processoId = this.processoId();
+    const leitura = processoId === null ? null : this.capacidadesLidas.capacidadesDe(processoId);
+    return leitura?.estado === 'lida' ? leitura.capacidades : SEM_CAPACIDADES;
+  });
 
   /**
    * Como o processo se presta à tela; nulo enquanto ele não foi lido. Vem da versão publicada, a

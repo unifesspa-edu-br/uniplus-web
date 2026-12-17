@@ -167,7 +167,7 @@ export class ImportacaoDeNotasComponent {
   }
 
   protected async importar(): Promise<void> {
-    if (this.importando()) return;
+    if (!this.notas.capacidades().importarRetornoDoInep || this.importando()) return;
     this.limparResultado();
 
     const escolhido = this.notas.escolhidoDeRetorno();
