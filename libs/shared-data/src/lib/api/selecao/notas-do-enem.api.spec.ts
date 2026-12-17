@@ -21,6 +21,13 @@ import { SELECAO_BASE_PATH } from './tokens';
 const BASE = 'http://localhost:5000';
 const ESCOPO = `${BASE}/api/selecao/processos-seletivos/p-1/etapas/e-1/edicoes-do-enem/2025`;
 const LEIAUTE = { leiauteCodigo: 'RETORNO_INEP', leiauteVersao: '1' };
+const RECEBIMENTO = {
+  id: 'r-1',
+  envioId: 'envio-1',
+  numeroDaParte: 1,
+  registrado: true,
+  doUltimoEnvio: true,
+};
 
 describe('NotasDoEnemApi', () => {
   let api: NotasDoEnemApi;
@@ -114,7 +121,7 @@ describe('NotasDoEnemApi', () => {
       expect(req.request.headers.get('Accept')).toBe(
         buildVendorMimeAccept('lote-de-notas-do-enem', 1),
       );
-      req.flush({ id: 'l-1', totalDeInscritosAtualizados: 3 });
+      req.flush({ id: 'l-1', totalDeInscritosAtualizados: 3, recebimento: RECEBIMENTO });
       await promessa;
     });
 
@@ -123,7 +130,11 @@ describe('NotasDoEnemApi', () => {
       const promessa = firstValueFrom(
         api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
       );
-      const importacao: ImportacaoDeNotasDto = { id: 'l-1', totalDeInscritosAtualizados: 3 };
+      const importacao: ImportacaoDeNotasDto = {
+        id: 'l-1',
+        totalDeInscritosAtualizados: 3,
+        recebimento: RECEBIMENTO,
+      };
       controller.expectOne(`${ESCOPO}/lotes-de-notas`).flush(importacao, {
         status: 201,
         statusText: 'Created',
@@ -139,7 +150,11 @@ describe('NotasDoEnemApi', () => {
       const promessa = firstValueFrom(
         api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
       );
-      const importacao: ImportacaoDeNotasDto = { id: 'l-1', totalDeInscritosAtualizados: 3 };
+      const importacao: ImportacaoDeNotasDto = {
+        id: 'l-1',
+        totalDeInscritosAtualizados: 3,
+        recebimento: RECEBIMENTO,
+      };
       controller.expectOne(`${ESCOPO}/lotes-de-notas`).flush(importacao);
 
       const resultado = await promessa;
