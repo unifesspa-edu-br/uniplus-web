@@ -1,0 +1,11 @@
+export {
+  DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores,
+  DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento,
+  DocumentoDaConfiguracaoBancasFormaDaSessaoForma,
+  DocumentoDaConfiguracaoCondicoesCondicaoOperador,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoModo,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoDesempate,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoEncerramento,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoSemUnanimidade,
+} from './schema';

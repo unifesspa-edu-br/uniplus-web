@@ -1,5 +1,6 @@
 export { DocumentoDaConfiguracaoBancasFormaDaSessaoForma as FormaDaSessaoDaBanca } from './schema';
 export { StatusArquivoEnviadoCodigo, TipoDeOcorrenciaDoLoteCodigo } from './schema';
+export * from './valores-do-documento-da-configuracao';
 export {
   FormatoDoArquivoDoModeloCodigo,
   BlocoSistemaCodigo,
