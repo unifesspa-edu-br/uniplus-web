@@ -1,4 +1,12 @@
-import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { ConfiguracaoDistribuicaoVagasDto } from '@uniplus/shared-data/selecao';
 import { Subscription } from 'rxjs';
@@ -17,18 +25,7 @@ import {
   nomeDaModalidade,
 } from '../modalidades-da-distribuicao';
 import { erroDasOpcoes, rotuloDasOpcoes } from '../opcoes-de-curso';
-import { PadraoDoEdital, padraoDaOferta } from '../padrao-do-edital';
-
-const PADRAO_VAZIO: PadraoDoEdital = {
-  regraDistribuicaoCodigo: '',
-  regraDistribuicaoVersao: '',
-  ramoDaDistribuicao: null,
-  regraAjusteCodigo: null,
-  regraAjusteVersao: null,
-  referenciaReservaDemograficaId: null,
-  modalidades: [],
-  pr: '',
-};
+import { PadraoDoEdital, padraoDaOferta, padraoDaPrimeiraOferta } from '../padrao-do-edital';
 
 /** A modalidade do padrão como a tela a lê; sem `composicaoVagas`, nem o processo nem o catálogo a dizem. */
 export type ModalidadeDoPadrao = Pick<ModalidadeDto, 'id' | 'codigo' | 'nome'> & {
@@ -44,8 +41,11 @@ export class EstadoDoPassoDeVagas {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly catalogos = inject(CatalogosDeDistribuicao);
 
-  /** Enquanto não há oferta, o padrão declarado fica aqui. */
-  private readonly padraoPendente = signal<PadraoDoEdital>(PADRAO_VAZIO);
+  /** Sem oferta que siga o padrão, mantém o padrão declarado em tela. */
+  private readonly padraoPendente = linkedSignal({
+    source: this.store.remoteSnapshot,
+    computation: () => padraoDaPrimeiraOferta(untracked(this.distribuicoes)),
+  });
 
   readonly ofertasMarcadas = signal<ReadonlySet<string>>(new Set());
   readonly filtroDeOferta = signal('');
@@ -347,7 +347,7 @@ export class EstadoDoPassoDeVagas {
     this.quadroAlteradoNaSessao.set(false);
     this.descartarSimulacao();
     this.erroDaSimulacao.set(null);
-    this.padraoPendente.set(PADRAO_VAZIO);
+    this.padraoPendente.set(padraoDaPrimeiraOferta(this.distribuicoes()));
     this.ofertasMarcadas.set(new Set());
     this.filtroDeOferta.set('');
     this.remocaoPendente.set(null);

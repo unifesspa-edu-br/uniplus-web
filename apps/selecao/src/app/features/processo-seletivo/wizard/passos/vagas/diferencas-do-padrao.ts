@@ -1,5 +1,5 @@
 import { DistribuicaoDeVagas } from '../../processo-seletivo.models';
-import { PadraoDoEdital, padraoMaisRepetido, seguemOMesmoPadrao } from './padrao-do-edital';
+import { PadraoDoEdital, padraoDaOferta, seguemOMesmoPadrao } from './padrao-do-edital';
 
 export interface OfertaForaDoPadrao {
   readonly ofertaCursoId: string;
@@ -11,24 +11,41 @@ type RotuloDaReferencia = (referenciaId: string | null) => string;
 
 /** Algum processo tem oferta que foge do padrão: decide se a revisão precisa listá-las. */
 export function haOfertaForaDoPadrao(ofertas: readonly DistribuicaoDeVagas[]): boolean {
-  const padrao = padraoMaisRepetido(ofertas);
-  return padrao !== null && ofertas.some((oferta) => !seguemOMesmoPadrao(oferta, padrao));
+  const seguidora = ofertas.find((oferta) => oferta.propria !== true);
+  if (seguidora === undefined) return ofertas.length > 0;
+  const padrao = padraoDaOferta(seguidora);
+  return ofertas.some((oferta) => oferta.propria === true && !seguemOMesmoPadrao(oferta, padrao));
 }
 
-/** As ofertas que divergem do padrão mais repetido, cada uma com o que muda nela. */
+/** As ofertas que divergem do padrão, cada uma com o que muda nela. */
 export function ofertasForaDoPadrao(
   ofertas: readonly DistribuicaoDeVagas[],
   rotuloDaReferencia: RotuloDaReferencia,
 ): OfertaForaDoPadrao[] {
-  const padrao = padraoMaisRepetido(ofertas);
-  if (padrao === null) return [];
-
+  const seguidora = ofertas.find((oferta) => oferta.propria !== true);
+  if (seguidora === undefined) return ofertasSemSeguidora(ofertas);
+  const padrao = padraoDaOferta(seguidora);
   return ofertas
-    .filter((oferta) => !seguemOMesmoPadrao(oferta, padrao))
-    .map((oferta) => ({
-      ofertaCursoId: oferta.ofertaCursoId,
-      diferencas: diferencasDoPadrao(oferta, padrao, rotuloDaReferencia),
-    }));
+    .filter((oferta) => oferta.propria === true && !seguemOMesmoPadrao(oferta, padrao))
+    .map((oferta) => descreverOfertaForaDoPadrao(oferta, padrao, rotuloDaReferencia));
+}
+
+function ofertasSemSeguidora(ofertas: readonly DistribuicaoDeVagas[]): OfertaForaDoPadrao[] {
+  return ofertas.map((oferta) => ({
+    ofertaCursoId: oferta.ofertaCursoId,
+    diferencas: ['Esta oferta não segue o padrão.'],
+  }));
+}
+
+function descreverOfertaForaDoPadrao(
+  oferta: DistribuicaoDeVagas,
+  padrao: PadraoDoEdital,
+  rotuloDaReferencia: RotuloDaReferencia,
+): OfertaForaDoPadrao {
+  return {
+    ofertaCursoId: oferta.ofertaCursoId,
+    diferencas: diferencasDoPadrao(oferta, padrao, rotuloDaReferencia),
+  };
 }
 
 export function diferencasDoPadrao(

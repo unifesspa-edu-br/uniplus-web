@@ -105,9 +105,8 @@
                 (click)="estado.tornarPropria(distribuicao.ofertaCursoId)"
                 [disabled]="!store.aceitaEdicao()"
                 [attr.aria-label]="
-                  'Configurar ' +
-                  catalogos.rotuloDaOfertaOuSemNome(distribuicao.ofertaCursoId) +
-                  ' à parte do padrão'
+                  'Configurar à parte a oferta ' +
+                  catalogos.rotuloDaOfertaOuSemNome(distribuicao.ofertaCursoId)
                 "
               >
                 Configurar à parte

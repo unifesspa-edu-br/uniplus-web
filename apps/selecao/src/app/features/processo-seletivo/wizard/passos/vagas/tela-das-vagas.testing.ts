@@ -19,6 +19,12 @@ export class TelaDasVagas {
     this.fixture.detectChanges();
   }
 
+  avisoSemSeguidora(): boolean {
+    return Array.from(this.raiz.querySelectorAll('[role="status"]')).some((elemento) =>
+      elemento.textContent?.includes('Nenhuma oferta está seguindo o padrão'),
+    );
+  }
+
   pedirRemocao(ofertaCursoId: string): void {
     this.clicar(this.deLista('button[aria-label^="Remover "]', ofertaCursoId));
   }
@@ -80,7 +86,7 @@ export class TelaDasVagas {
   }
 
   configurarAParte(ofertaCursoId: string): void {
-    this.clicar(this.deLista('button[aria-label$=" à parte do padrão"]', ofertaCursoId));
+    this.clicar(this.deLista('button[aria-label^="Configurar à parte a oferta "]', ofertaCursoId));
   }
 
   /** O painel da oferta própria: um por oferta marcada, na ordem do quadro. */
