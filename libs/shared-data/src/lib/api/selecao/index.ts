@@ -189,19 +189,7 @@ export { FormulariosDoProcessoApi } from './formularios-do-processo.api';
 export { PublicacaoDoProcessoApi } from './publicacao-do-processo.api';
 export { DocumentosEAtosDoProcessoApi } from './documentos-e-atos-do-processo.api';
 export { ComposicaoDasBancasApi } from './composicao-das-bancas.api';
-export {
-  EstadoDaDesignacaoNaBancaCodigo,
-  FuncaoNaBancaCodigo,
-  TitularidadeNaBancaCodigo,
-  type ComposicaoDaBancaDto,
-  type DesignacaoDaComposicaoDto,
-  type LocalDaBanca,
-  type PedidoDeConfirmacaoDaComposicao,
-  type PedidoDeIntegrante,
-  type PedidoDeSubstituicao,
-  type PedidoDeSuplenteDaPortaria,
-  type SubstituicaoNaBancaDto,
-} from './composicao-das-bancas.contrato';
+export * from './composicao-das-bancas.contrato';
 export {
   type CriarProcessoSeletivoCommand,
   type AcessoDocumentoAPublicarDto,
