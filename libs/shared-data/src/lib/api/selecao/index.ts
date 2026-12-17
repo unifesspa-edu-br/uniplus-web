@@ -397,3 +397,5 @@ export type ProblemDetails = components['schemas']['ProblemDetails'];
 
 export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request';
 export { distribuicoesDoProcessoRequest } from './distribuicoes-do-processo.request';
+export { CapacidadesNaBancaApi } from './capacidades-na-banca.api';
+export * from './capacidades-na-banca.contrato';
