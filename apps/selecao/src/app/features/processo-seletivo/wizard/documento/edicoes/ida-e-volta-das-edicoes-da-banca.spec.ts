@@ -76,6 +76,51 @@ const camposRegra = [
   'semUnanimidadeRotulo',
 ] as const;
 
+type ItemDeConferenciaDaBanca = NonNullable<
+  DocumentoDaConfiguracaoBanca['itensDeConferencia']
+>[number];
+type RegraDeDeliberacaoDaBanca = NonNullable<DocumentoDaConfiguracaoBanca['regraDeDeliberacao']>;
+type FormaDaSessaoDaBanca = NonNullable<DocumentoDaConfiguracaoBanca['formaDaSessao']>;
+
+const itemCompleto: ItemDeConferenciaDaBanca = {
+  chave: 'item_ficticio',
+  texto: 'Texto original fictício',
+  condicoes: [
+    [
+      {
+        codigoDoDado: 'DADO_FICTICIO',
+        operador: DocumentoDaConfiguracaoCondicoesCondicaoOperador.IGUAL,
+        valor: true,
+      },
+    ],
+  ],
+};
+
+const regraCompleta: RegraDeDeliberacaoDaBanca = {
+  modo: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoModo.COLEGIADA_COM_VOTACAO,
+  modoRotulo: 'Colegiada',
+  integrantes: 3,
+  minimoDeIntegrantesExigido: 2,
+  faixaDeIntegrantes: { minimo: 2, maximo: 5 },
+  suplentes: 1,
+  quorum: 2,
+  criterio: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio.MAIORIA_SIMPLES,
+  criterioRotulo: 'Maioria simples',
+  desempate: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoDesempate.VOTO_DA_PRESIDENCIA,
+  desempateRotulo: 'Presidência',
+  encerramento: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoEncerramento.PRESIDENCIA_NO_QUORUM,
+  encerramentoRotulo: 'Quórum atingido',
+  semUnanimidade: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoSemUnanimidade.NOVA_VOTACAO,
+  semUnanimidadeRotulo: 'Nova votação',
+  temVicePresidente: true,
+};
+
+const formaDaSessaoCompleta: FormaDaSessaoDaBanca = {
+  forma: DocumentoDaConfiguracaoBancasFormaDaSessaoForma.PRESENCIAL,
+  formaRotulo: 'Presencial',
+  local: 'Sala fictícia',
+};
+
 const bancaCompleta: DocumentoDaConfiguracaoBanca = {
   id: '0196b3c2-7d4e-7a51-9c2f-3e8b5a1d6f40',
   chave: 'banca_ficticia',
@@ -92,45 +137,10 @@ const bancaCompleta: DocumentoDaConfiguracaoBanca = {
   formaDeAtribuicaoAosAvaliadoresRotulo: 'Manual',
   modalidadesDaConvocacao: ['AC'],
   impedeQuemAvaliouDeJulgarORecurso: true,
-  formaDaSessao: {
-    forma: DocumentoDaConfiguracaoBancasFormaDaSessaoForma.PRESENCIAL,
-    formaRotulo: 'Presencial',
-    local: 'Sala fictícia',
-  },
+  formaDaSessao: formaDaSessaoCompleta,
   declaracaoDeParticipacao: { liberacao: { data: '2027-02-01T03:00:00Z' } },
-  itensDeConferencia: [
-    {
-      chave: 'item_ficticio',
-      texto: 'Texto original fictício',
-      condicoes: [
-        [
-          {
-            codigoDoDado: 'DADO_FICTICIO',
-            operador: DocumentoDaConfiguracaoCondicoesCondicaoOperador.IGUAL,
-            valor: true,
-          },
-        ],
-      ],
-    },
-  ],
-  regraDeDeliberacao: {
-    modo: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoModo.COLEGIADA_COM_VOTACAO,
-    modoRotulo: 'Colegiada',
-    integrantes: 3,
-    minimoDeIntegrantesExigido: 2,
-    faixaDeIntegrantes: { minimo: 2, maximo: 5 },
-    suplentes: 1,
-    quorum: 2,
-    criterio: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio.MAIORIA_SIMPLES,
-    criterioRotulo: 'Maioria simples',
-    desempate: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoDesempate.VOTO_DA_PRESIDENCIA,
-    desempateRotulo: 'Presidência',
-    encerramento: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoEncerramento.PRESIDENCIA_NO_QUORUM,
-    encerramentoRotulo: 'Quórum atingido',
-    semUnanimidade: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoSemUnanimidade.NOVA_VOTACAO,
-    semUnanimidadeRotulo: 'Nova votação',
-    temVicePresidente: true,
-  },
+  itensDeConferencia: [itemCompleto],
+  regraDeDeliberacao: regraCompleta,
 };
 
 function chaves(objeto: object): string[] {
@@ -162,17 +172,15 @@ describe('ida e volta das edições da banca', () => {
       propriedadesDoContrato('DocumentoDaConfiguracaoBancasRegraDeDeliberacao'),
     );
     expect(chaves(bancaCompleta)).toEqual([...camposBanca].sort());
-    expect(chaves(bancaCompleta.itensDeConferencia![0])).toEqual([...camposItem].sort());
-    expect(chaves(bancaCompleta.regraDeDeliberacao!)).toEqual([...camposRegra].sort());
+    expect(chaves(itemCompleto)).toEqual([...camposItem].sort());
+    expect(chaves(regraCompleta)).toEqual([...camposRegra].sort());
 
     const textoEditado = alterarItemDeConferencia(bancaCompleta, 'item_ficticio', {
       texto: 'Texto atualizado fictício',
     });
     expect(textoEditado).toEqual({
       ...bancaCompleta,
-      itensDeConferencia: [
-        { ...bancaCompleta.itensDeConferencia![0], texto: 'Texto atualizado fictício' },
-      ],
+      itensDeConferencia: [{ ...itemCompleto, texto: 'Texto atualizado fictício' }],
     });
 
     const modelo = bancaParaModelo(bancaCompleta);
@@ -191,7 +199,7 @@ describe('ida e volta das edições da banca', () => {
     });
 
     const sessao = definirFormaDaSessao(bancaCompleta, {
-      ...bancaCompleta.formaDaSessao!,
+      ...formaDaSessaoCompleta,
       local: 'Outro local fictício',
     });
     expect(sessao).toEqual({
@@ -253,7 +261,7 @@ describe('ida e volta das edições da banca', () => {
     expect(comNovoItem).toEqual({
       ...bancaCompleta,
       itensDeConferencia: [
-        ...bancaCompleta.itensDeConferencia!,
+        itemCompleto,
         expect.objectContaining({
           texto: 'Novo item fictício',
         }),
@@ -261,10 +269,7 @@ describe('ida e volta das edições da banca', () => {
     });
     const bancaComDoisItens = {
       ...bancaCompleta,
-      itensDeConferencia: [
-        ...bancaCompleta.itensDeConferencia!,
-        { chave: 'segundo_ficticio', texto: 'Segundo' },
-      ],
+      itensDeConferencia: [itemCompleto, { chave: 'segundo_ficticio', texto: 'Segundo' }],
     };
     const reordenada = reordenarItemDeConferencia(bancaComDoisItens, 'segundo_ficticio', 0);
     expect(reordenada.itensDeConferencia?.map((item) => item.chave)).toEqual([
