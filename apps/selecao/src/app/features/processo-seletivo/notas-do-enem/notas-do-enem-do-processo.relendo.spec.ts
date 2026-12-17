@@ -116,6 +116,7 @@ describe('NotasDoEnemDoProcesso: leitura em curso do histórico', () => {
   it('o histórico de lotes tem a própria marca', async () => {
     const escolha = notas.escolherEdicaoDeRetorno('2025');
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([]);
     await escolha;
 
     const recarga = notas.recarregarLotes();

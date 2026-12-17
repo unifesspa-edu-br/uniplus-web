@@ -21,6 +21,7 @@ import { SELECAO_BASE_PATH } from './tokens';
 const BASE = 'http://localhost:5000';
 const ESCOPO = `${BASE}/api/selecao/processos-seletivos/p-1/etapas/e-1/edicoes-do-enem/2025`;
 const LEIAUTE = { leiauteCodigo: 'RETORNO_INEP', leiauteVersao: '1' };
+const PARTE = { envioId: '01960000-0000-7000-0000-000000000600', numeroDaParte: 2 };
 const RECEBIMENTO = {
   id: 'r-1',
   envioId: 'envio-1',
@@ -105,10 +106,10 @@ describe('NotasDoEnemApi', () => {
   });
 
   describe('importarNotas', () => {
-    it('envia o formulário multipart com os três campos', async () => {
+    it('envia o formulário multipart com o arquivo, o leiaute e a parte do envio', async () => {
       const arquivo = new File(['x'], 'retorno.txt', { type: 'text/plain' });
       const promessa = firstValueFrom(
-        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
+        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE, parte: PARTE }),
       );
 
       const req = controller.expectOne(`${ESCOPO}/lotes-de-notas`);
@@ -117,6 +118,8 @@ describe('NotasDoEnemApi', () => {
       expect((corpo.get('arquivo') as File).name).toBe('retorno.txt');
       expect(corpo.get('leiauteCodigo')).toBe('RETORNO_INEP');
       expect(corpo.get('leiauteVersao')).toBe('1');
+      expect(corpo.get('envioId')).toBe(PARTE.envioId);
+      expect(corpo.get('numeroDaParte')).toBe('2');
       expect(req.request.headers.has('Content-Type')).toBe(false);
       expect(req.request.headers.get('Accept')).toBe(
         buildVendorMimeAccept('lote-de-notas-do-enem', 1),
@@ -128,7 +131,7 @@ describe('NotasDoEnemApi', () => {
     it('devolve a nova importação com status 201', async () => {
       const arquivo = new File(['x'], 'retorno.txt');
       const promessa = firstValueFrom(
-        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
+        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE, parte: PARTE }),
       );
       const importacao: ImportacaoDeNotasDto = {
         id: 'l-1',
@@ -148,7 +151,7 @@ describe('NotasDoEnemApi', () => {
     it('devolve a importação já realizada com status 200', async () => {
       const arquivo = new File(['x'], 'retorno.txt');
       const promessa = firstValueFrom(
-        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE }),
+        api.importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE, parte: PARTE }),
       );
       const importacao: ImportacaoDeNotasDto = {
         id: 'l-1',

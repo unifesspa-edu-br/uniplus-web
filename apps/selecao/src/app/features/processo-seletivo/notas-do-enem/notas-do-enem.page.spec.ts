@@ -101,6 +101,7 @@ describe('NotasDoEnemPage', () => {
     seletor('retorno').value = '2024';
     seletor('retorno').dispatchEvent(new Event('change'));
     controller.expectOne(`${ROTA_EDICAO.replace(/2025$/, '2024')}/lotes-de-notas`).flush([]);
+    controller.expectOne(`${ROTA_EDICAO.replace(/2025$/, '2024')}/envios-ao-inep`).flush([]);
     fixture.detectChanges();
     await tick();
     controller
