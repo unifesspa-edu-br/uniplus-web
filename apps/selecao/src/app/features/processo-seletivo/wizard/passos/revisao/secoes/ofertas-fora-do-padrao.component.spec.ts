@@ -60,4 +60,62 @@ describe('referências demográficas na revisão', () => {
     expect(texto).toContain('Referência gravada: fora-1');
     expect(texto).toContain('Referência gravada: fora-2');
   });
+
+  it('mostra a configuração de cada oferta quando todas são próprias', async () => {
+    const ofertas = [
+      distribuicao({
+        ofertaCursoId: 'a',
+        propria: true,
+        pr: '0,6',
+        regraAjusteCodigo: 'AJUSTE-A',
+        regraAjusteVersao: '2',
+        referenciaReservaDemograficaId: 'ref-a',
+        modalidades: [{ id: 'm-a', codigo: 'AC', nome: '' }],
+      }),
+      distribuicao({
+        ofertaCursoId: 'b',
+        propria: true,
+        pr: '0,8',
+        regraDistribuicaoCodigo: 'REGRA-B',
+        regraDistribuicaoVersao: '3',
+        referenciaReservaDemograficaId: 'ref-b',
+        modalidades: [{ id: 'm-b', codigo: 'LI', nome: '' }],
+      }),
+    ];
+    await TestBed.configureTestingModule({
+      imports: [OfertasForaDoPadraoNaRevisaoComponent],
+      providers: [
+        { provide: ProcessoSeletivoStore, useValue: { draft: signal({ vagas: { ofertas } }) } },
+      ],
+    })
+      .overrideComponent(OfertasForaDoPadraoNaRevisaoComponent, {
+        set: {
+          providers: [
+            {
+              provide: CatalogosDeDistribuicao,
+              useValue: {
+                carregar: vi.fn(),
+                referencias: signal([]),
+                rotuloDaOfertaOuSemNome: (id: string) => id,
+              },
+            },
+          ],
+        },
+      })
+      .compileComponents();
+    const fixture = TestBed.createComponent(OfertasForaDoPadraoNaRevisaoComponent);
+    fixture.detectChanges();
+    const itens = (fixture.nativeElement as HTMLElement).querySelectorAll('section > ul > li');
+    expect(itens).toHaveLength(2);
+    expect(itens[0].textContent).toContain('DISTRIB-VAGAS-INSTITUCIONAL · versão 1.0');
+    expect(itens[0].textContent).toContain('Percentual de reserva: 0,6');
+    expect(itens[0].textContent).toContain('Regra de ajuste: AJUSTE-A · versão 2');
+    expect(itens[0].textContent).toContain('Referência gravada: ref-a');
+    expect(itens[0].textContent).toContain('Modalidades: AC');
+    expect(itens[1].textContent).toContain('REGRA-B · versão 3');
+    expect(itens[1].textContent).toContain('Percentual de reserva: 0,8');
+    expect(itens[1].textContent).toContain('Regra de ajuste: não se aplica');
+    expect(itens[1].textContent).toContain('Referência gravada: ref-b');
+    expect(itens[1].textContent).toContain('Modalidades: LI');
+  });
 });

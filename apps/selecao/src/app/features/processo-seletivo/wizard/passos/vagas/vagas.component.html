@@ -1,6 +1,5 @@
 <p class="step-subtitle">
-  Quadro de vagas por oferta de curso. O padrão do edital vale para todas as ofertas; o quadro
-  declara o que varia entre elas.
+  Quadro de vagas por oferta de curso. O quadro apresenta as vagas de cada oferta.
 </p>
 
 @if (!store.emConsulta()) {
@@ -18,14 +17,17 @@
   <!-- A falha e a nova tentativa ficam no aviso acima. -->
 } @else {
   <div class="step-card">
-    <h2 class="form-section__title">Padrão desta distribuição</h2>
     @if (
       estado.distribuicoes().length > 0 &&
       estado.ofertasProprias().length === estado.distribuicoes().length
     ) {
       <p class="alert alert--warning" role="status">
-        Nenhuma oferta está seguindo o padrão. Escolha o padrão e use “Voltar ao padrão” em cada
-        oferta que deve segui-lo.
+        @if (store.emConsulta()) {
+          Este processo foi gravado com ofertas diferentes, cada uma com a sua configuração.
+        } @else {
+          Nenhuma oferta está seguindo o padrão. Escolha o padrão e use “Voltar ao padrão” em cada
+          oferta que deve segui-lo.
+        }
       </p>
     }
     @if (catalogoCarregandoEmConsulta()) {
@@ -40,133 +42,140 @@
         lidos.
       </p>
     }
-    <div class="form-grid">
-      <sel-opcoes-de-curso class="form-field form-grid__full"></sel-opcoes-de-curso>
-      <sel-regra-da-distribuicao class="form-field form-grid__full"></sel-regra-da-distribuicao>
-      @if (estado.ehFederal()) {
-        @if (store.emConsulta()) {
-          <ui-valor-em-consulta
-            rotulo="Percentual de reserva"
-            dica="Entre 0,5 e 1,0 — art. 10, II da Lei 12.711."
-            [valor]="estado.padraoLido().percentualDeReserva"
-          />
-        } @else {
-          <div class="form-field">
-            <label class="label" for="f-pr">Percentual de reserva</label>
-            <input
-              class="input"
-              id="f-pr"
-              inputmode="decimal"
-              [ngModel]="estado.padrao().pr"
-              (ngModelChange)="alterarPr($event)"
-              [disabled]="!store.aceitaEdicao()"
+    @if (
+      !store.emConsulta() ||
+      estado.distribuicoes().length === 0 ||
+      estado.ofertasProprias().length !== estado.distribuicoes().length
+    ) {
+      <h2 class="form-section__title">Padrão desta distribuição</h2>
+      <div class="form-grid">
+        <sel-opcoes-de-curso class="form-field form-grid__full"></sel-opcoes-de-curso>
+        <sel-regra-da-distribuicao class="form-field form-grid__full"></sel-regra-da-distribuicao>
+        @if (estado.ehFederal()) {
+          @if (store.emConsulta()) {
+            <ui-valor-em-consulta
+              rotulo="Percentual de reserva"
+              dica="Entre 0,5 e 1,0 — art. 10, II da Lei 12.711."
+              [valor]="estado.padraoLido().percentualDeReserva"
             />
-            <p class="field__hint">Entre 0,5 e 1,0 — art. 10, II da Lei 12.711.</p>
-          </div>
-        }
+          } @else {
+            <div class="form-field">
+              <label class="label" for="f-pr">Percentual de reserva</label>
+              <input
+                class="input"
+                id="f-pr"
+                inputmode="decimal"
+                [ngModel]="estado.padrao().pr"
+                (ngModelChange)="alterarPr($event)"
+                [disabled]="!store.aceitaEdicao()"
+              />
+              <p class="field__hint">Entre 0,5 e 1,0 — art. 10, II da Lei 12.711.</p>
+            </div>
+          }
 
-        <sel-regra-de-ajuste class="form-field"></sel-regra-de-ajuste>
-        @if (store.emConsulta()) {
-          <ui-valor-em-consulta
-            class="form-grid__full"
-            rotulo="Referência de reserva demográfica"
-            seVazio="Não declarada"
-            [valor]="estado.padraoLido().referenciaDemografica"
-          />
-        } @else {
-          <div class="form-field form-grid__full">
-            <label class="label" for="f-ref">Referência de reserva demográfica</label>
-            <select
-              class="input"
-              id="f-ref"
-              [ngModel]="estado.padrao().referenciaReservaDemograficaId ?? ''"
-              (ngModelChange)="escolherReferencia($event)"
+          <sel-regra-de-ajuste class="form-field"></sel-regra-de-ajuste>
+          @if (store.emConsulta()) {
+            <ui-valor-em-consulta
+              class="form-grid__full"
+              rotulo="Referência de reserva demográfica"
+              seVazio="Não declarada"
+              [valor]="estado.padraoLido().referenciaDemografica"
+            />
+          } @else {
+            <div class="form-field form-grid__full">
+              <label class="label" for="f-ref">Referência de reserva demográfica</label>
+              <select
+                class="input"
+                id="f-ref"
+                [ngModel]="estado.padrao().referenciaReservaDemograficaId ?? ''"
+                (ngModelChange)="escolherReferencia($event)"
+                [disabled]="!store.aceitaEdicao()"
+              >
+                <option value="">Selecione a referência…</option>
+                @for (referencia of catalogos.referencias(); track referencia.id) {
+                  <option [value]="referencia.id">
+                    Censo {{ referencia.censoReferencia }} — PPI {{ referencia.ppiPercentual }}% ·
+                    quilombola {{ referencia.quilombolaPercentual }}% · PcD
+                    {{ referencia.pcdPercentual }}%
+                  </option>
+                }
+              </select>
+            </div>
+          }
+        }
+      </div>
+
+      <h3 class="form-section__title" id="f-modalidades-titulo">Modalidades oferecidas</h3>
+
+      @if (store.emConsulta()) {
+        <ui-valor-em-consulta
+          rotuladoPor="f-modalidades-titulo"
+          seVazio="Nenhuma modalidade oferecida"
+          [valor]="estado.padraoLido().modalidades"
+        />
+      } @else {
+        @if (estado.rolDaRegraEscolhida(); as rol) {
+          <p class="field__hint">
+            A regra escolhida determina estas {{ rol.length }} modalidades — não há escolha a fazer
+            aqui. Para compor livremente, escolha DISTRIB-VAGAS-INSTITUCIONAL.
+          </p>
+
+          @if (reaplicarRolTemEfeito()) {
+            <p class="field__erro" role="alert">
+              A seleção ou o quadro desta oferta não correspondem mais ao rol da regra atual.
+            </p>
+            <button
+              class="btn btn--tertiary btn--sm"
+              type="button"
+              (click)="reaplicarRolDaRegra()"
               [disabled]="!store.aceitaEdicao()"
             >
-              <option value="">Selecione a referência…</option>
-              @for (referencia of catalogos.referencias(); track referencia.id) {
-                <option [value]="referencia.id">
-                  Censo {{ referencia.censoReferencia }} — PPI {{ referencia.ppiPercentual }}% ·
-                  quilombola {{ referencia.quilombolaPercentual }}% · PcD
-                  {{ referencia.pcdPercentual }}%
-                </option>
-              }
-            </select>
+              Recompor pelo rol da regra atual
+            </button>
+          }
+        } @else {
+          <div class="vagas-modalidades__atalhos">
+            <label class="check-item">
+              <input
+                type="checkbox"
+                [checked]="todasAsModalidadesSelecionadas()"
+                [disabled]="!store.aceitaEdicao()"
+                (change)="marcarTodasAsModalidades($any($event.target).checked)"
+              />
+              <span>Marcar todas as {{ estado.modalidadesOferecidas().length }} modalidades</span>
+            </label>
           </div>
         }
-      }
-    </div>
 
-    <h3 class="form-section__title" id="f-modalidades-titulo">Modalidades oferecidas</h3>
-
-    @if (store.emConsulta()) {
-      <ui-valor-em-consulta
-        rotuladoPor="f-modalidades-titulo"
-        seVazio="Nenhuma modalidade oferecida"
-        [valor]="estado.padraoLido().modalidades"
-      />
-    } @else {
-      @if (estado.rolDaRegraEscolhida(); as rol) {
-        <p class="field__hint">
-          A regra escolhida determina estas {{ rol.length }} modalidades — não há escolha a fazer
-          aqui. Para compor livremente, escolha DISTRIB-VAGAS-INSTITUCIONAL.
-        </p>
-
-        @if (reaplicarRolTemEfeito()) {
-          <p class="field__erro" role="alert">
-            A seleção ou o quadro desta oferta não correspondem mais ao rol da regra atual.
-          </p>
-          <button
-            class="btn btn--tertiary btn--sm"
-            type="button"
-            (click)="reaplicarRolDaRegra()"
-            [disabled]="!store.aceitaEdicao()"
-          >
-            Recompor pelo rol da regra atual
-          </button>
-        }
-      } @else {
-        <div class="vagas-modalidades__atalhos">
-          <label class="check-item">
-            <input
-              type="checkbox"
-              [checked]="todasAsModalidadesSelecionadas()"
-              [disabled]="!store.aceitaEdicao()"
-              (change)="marcarTodasAsModalidades($any($event.target).checked)"
-            />
-            <span>Marcar todas as {{ estado.modalidadesOferecidas().length }} modalidades</span>
-          </label>
+        <div class="checkbox-grid">
+          @for (modalidade of estado.modalidadesOferecidas(); track modalidade.id) {
+            <label class="check-item">
+              <input
+                type="checkbox"
+                [checked]="estado.modalidadeSelecionada(modalidade.id)"
+                [disabled]="!store.aceitaEdicao() || estado.rolDaRegraEscolhida() !== null"
+                (change)="alternarModalidade(modalidade)"
+              />
+              <span>{{ codigoComNome(modalidade.codigo, modalidade.nome) }}</span>
+            </label>
+          }
         </div>
       }
 
-      <div class="checkbox-grid">
-        @for (modalidade of estado.modalidadesOferecidas(); track modalidade.id) {
-          <label class="check-item">
-            <input
-              type="checkbox"
-              [checked]="estado.modalidadeSelecionada(modalidade.id)"
-              [disabled]="!store.aceitaEdicao() || estado.rolDaRegraEscolhida() !== null"
-              (change)="alternarModalidade(modalidade)"
-            />
-            <span>{{ codigoComNome(modalidade.codigo, modalidade.nome) }}</span>
-          </label>
-        }
-      </div>
-    }
+      @if (store.concorrenciaDuplaAplicavel()) {
+        <p class="alert alert--info" role="status">
+          Este processo aplica concorrência dupla (Lei 14.723/2023): há modalidades de cota
+          reservada, e quem alcança a nota da ampla concorrência ocupa vaga de ampla concorrência.
+        </p>
+      }
 
-    @if (store.concorrenciaDuplaAplicavel()) {
-      <p class="alert alert--info" role="status">
-        Este processo aplica concorrência dupla (Lei 14.723/2023): há modalidades de cota reservada,
-        e quem alcança a nota da ampla concorrência ocupa vaga de ampla concorrência.
-      </p>
-    }
+      @if (estado.modalidadesCalculadas().length > 0 && !store.emConsulta()) {
+        <p class="field__hint vagas-calculadas__resumo">{{ estado.resumoDasCalculadas() }}</p>
+      }
 
-    @if (estado.modalidadesCalculadas().length > 0 && !store.emConsulta()) {
-      <p class="field__hint vagas-calculadas__resumo">{{ estado.resumoDasCalculadas() }}</p>
-    }
-
-    @if (regrasDasModalidades().length > 0) {
-      <sel-regras-das-modalidades [modalidades]="regrasDasModalidades()" />
+      @if (regrasDasModalidades().length > 0) {
+        <sel-regras-das-modalidades [modalidades]="regrasDasModalidades()" />
+      }
     }
   </div>
 
