@@ -51,9 +51,18 @@ export class ComposicaoDasBancasApi {
     });
   }
 
-  /** DELETE `…/designacoes/{designacaoId}` — tira quem ainda está em montagem. */
-  retirarIntegrante(local: LocalDaBanca, designacaoId: string): Observable<ApiResult<void>> {
-    return this.http.delete<ApiResult<void>>(this.rotaDa(local, 'designacoes', designacaoId));
+  /**
+   * DELETE `…/designacoes/{designacaoId}` — tira quem ainda está em montagem. O contexto opcional
+   * leva a marca de quem mostra a recusa de permissão na própria tela.
+   */
+  retirarIntegrante(
+    local: LocalDaBanca,
+    designacaoId: string,
+    context?: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(this.rotaDa(local, 'designacoes', designacaoId), {
+      context,
+    });
   }
 
   /** POST `…/designacoes/confirmacao` — designa todas as pessoas em montagem pela portaria. */
