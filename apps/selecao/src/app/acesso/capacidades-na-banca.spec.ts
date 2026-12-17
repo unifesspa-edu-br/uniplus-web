@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CapacidadesNaBanca,
+  SEM_CAPACIDADES,
+  podeAgirNasNotasDoEnem,
+  podeEntrarNasNotasDoEnem,
+} from './capacidades-na-banca';
+
+const com = (campos: Partial<CapacidadesNaBanca>): CapacidadesNaBanca => ({
+  ...SEM_CAPACIDADES,
+  ...campos,
+});
+
+describe('regras das capacidades na banca', () => {
+  it('sem nenhuma capacidade, não age nem entra nas notas do ENEM', () => {
+    expect(podeAgirNasNotasDoEnem(SEM_CAPACIDADES)).toBe(false);
+    expect(podeEntrarNasNotasDoEnem(SEM_CAPACIDADES)).toBe(false);
+  });
+
+  it.each(['gerarEnvioAoInep', 'importarRetornoDoInep'] as const)(
+    'quem tem %s age e entra nas notas do ENEM',
+    (campo) => {
+      expect(podeAgirNasNotasDoEnem(com({ [campo]: true }))).toBe(true);
+      expect(podeEntrarNasNotasDoEnem(com({ [campo]: true }))).toBe(true);
+    },
+  );
+
+  it.each(['consultarRetornoDoInep', 'consultarEnviosDoInep'] as const)(
+    'quem só tem %s entra, mas não recebe a entrada de quem age',
+    (campo) => {
+      expect(podeAgirNasNotasDoEnem(com({ [campo]: true }))).toBe(false);
+      expect(podeEntrarNasNotasDoEnem(com({ [campo]: true }))).toBe(true);
+    },
+  );
+
+  it('decidir a homologação não abre as notas do ENEM', () => {
+    expect(podeEntrarNasNotasDoEnem(com({ decidirHomologacao: true }))).toBe(false);
+  });
+});

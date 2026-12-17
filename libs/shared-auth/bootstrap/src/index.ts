@@ -2,6 +2,7 @@ export { AceitesPendentes } from '../../src/lib/services/aceites-pendentes.servi
 export { AuthService } from '../../src/lib/services/auth.service';
 export { SessaoEncerrada } from '../../src/lib/services/sessao-encerrada.service';
 export { rotaPedida } from '../../src/lib/services/rota-pedida';
+export { pessoaDaSessao } from '../../src/lib/services/pessoa-da-sessao';
 export { AvisoDeVencimentoDaSessao } from '../../src/lib/services/aviso-de-vencimento-da-sessao.service';
 export type { SituacaoDoAviso } from '../../src/lib/services/aviso-de-vencimento-da-sessao.service';
 export { UserContextService } from '../../src/lib/services/user-context.service';
