@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { BaseLegalDoFadaDto } from '@uniplus/shared-data/configuracao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import { CORS_DE_LEITURA } from '../support/processo-mockado';
+import { versaoDaRegra } from './regras-congeladas-do-servidor';
 import {
   responderCatalogos,
   responderRegrasDoCatalogo,
@@ -12,10 +13,7 @@ import {
 function regra(codigo: string, tipo: string, baseLegal: string) {
   return {
     codigo,
-    versao:
-      codigo === 'PRECISAO_TRUNCAR' || codigo === 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA'
-        ? 'v1'
-        : '1.0',
+    versao: versaoDaRegra(codigo),
     tipo,
     declaracaoDaRegra: {},
     invariantes: {},
