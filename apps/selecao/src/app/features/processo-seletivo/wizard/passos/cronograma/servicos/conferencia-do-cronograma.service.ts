@@ -1,11 +1,17 @@
 import { computed, inject, Injectable } from '@angular/core';
 
-import type { RegraDeComprovacao, ValidacaoDoPasso } from '../../../processo-seletivo.models';
+import type {
+  ExigenciasDoRascunho,
+  RegraDeComprovacao,
+  ValidacaoDoPasso,
+} from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import {
   documentosDe,
   gruposSemNormaResolvida,
+  todasAsExigencias,
 } from '../../../shared/exigencias/consulta-das-exigencias';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { CatalogoDeAtos } from '../catalogos/catalogo-de-atos.service';
 import { CatalogoDeBancas } from '../catalogos/catalogo-de-bancas.service';
 import { CatalogoDeDocumentos } from '../catalogos/catalogo-de-documentos.service';
@@ -41,16 +47,27 @@ export class ConferenciaDoCronograma {
    * resultado, e é melhor dizer isso aqui do que no último passo.
    */
   private readonly gruposDeclarados = computed<readonly GrupoDeclarado[]>(() => {
-    const nomePorId = new Map(
-      this.catalogoDeDocumentos.tiposDocumento().map((tipo) => [tipo.id, tipo.nome]),
-    );
+    const exigencias = this.store.draft().documentos;
+    const nomeDoDocumento = this.nomeadorDosDocumentos(exigencias);
 
-    return gruposSemNormaResolvida(this.store.draft().documentos).map((grupo) => ({
+    return gruposSemNormaResolvida(exigencias).map((grupo) => ({
       decideResultado: true,
       normaResolvida: false,
-      documentos: grupo.documentos.map((id) => nomePorId.get(id) ?? id),
+      documentos: grupo.documentos.map(nomeDoDocumento),
     }));
   });
+
+  /** O grupo só traz o id do tipo; o nome gravado está nas exigências que o usam. */
+  private nomeadorDosDocumentos(exigencias: ExigenciasDoRascunho): (id: string) => string {
+    const tipos = this.catalogoDeDocumentos.tipoDocumentoPorId();
+    const gravados = new Map<string, string>();
+    for (const exigencia of todasAsExigencias(exigencias)) {
+      if (exigencia.tipoDocumentoNome != null && !gravados.has(exigencia.tipoDocumentoId)) {
+        gravados.set(exigencia.tipoDocumentoId, exigencia.tipoDocumentoNome);
+      }
+    }
+    return (id) => nomeDoTipoDeDocumento(tipos.get(id)?.nome, gravados.get(id));
+  }
 
   private readonly catalogosDasExigencias: CatalogosDasExigencias = {
     tiposDocumento: this.catalogoDeDocumentos.tiposDocumento,

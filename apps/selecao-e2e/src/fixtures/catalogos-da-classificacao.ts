@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { BaseLegalDoFadaDto } from '@uniplus/shared-data/configuracao';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import { CORS_DE_LEITURA } from '../support/processo-mockado';
+import { versaoDaRegra } from './regras-congeladas-do-servidor';
 import {
   responderCatalogos,
   responderRegrasDoCatalogo,
@@ -12,7 +13,7 @@ import {
 function regra(codigo: string, tipo: string, baseLegal: string) {
   return {
     codigo,
-    versao: '1.0',
+    versao: versaoDaRegra(codigo),
     tipo,
     declaracaoDaRegra: {},
     invariantes: {},
@@ -27,11 +28,11 @@ const REGRAS_CALCULO = [
   regra('CLASSIFICACAO_IMPORTADA', 'REGRA_CALCULO', 'Portaria MEC 468/2023'),
 ];
 const REGRAS_ARREDONDAMENTO = [
-  regra('ARRED-TRUNCAR', 'REGRA_ARREDONDAMENTO', 'Edital padrão PSIQ'),
+  regra('PRECISAO_TRUNCAR', 'REGRA_ARREDONDAMENTO', 'Edital padrão PSIQ'),
 ];
 const REGRAS_ORDEM_ALOCACAO = [
   regra(
-    'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
+    'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
     'REGRA_ORDEM_ALOCACAO',
     'UNI-REQ-0045 — processamento da 1ª opção antes da 2ª',
   ),

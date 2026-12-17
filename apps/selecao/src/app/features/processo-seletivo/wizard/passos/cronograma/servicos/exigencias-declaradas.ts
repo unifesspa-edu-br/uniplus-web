@@ -6,8 +6,11 @@ import type { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { comAlcanceDeTodasAsFases } from '../../../shared/exigencias/alcance-das-exigencias';
 import {
   exigenciasLocalizadas,
+  type ExigenciaLocalizada,
   type RepeticaoDaExigencia,
 } from '../../../shared/exigencias/consulta-das-exigencias';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
+import { sufixoDaPosicao } from '../../../shared/exigencias/nomes-das-exigencias';
 import {
   exigenciaDecideResultado,
   temNormaResolvida,
@@ -149,13 +152,19 @@ export function exigenciasDeclaradas(
   catalogos: CatalogosDasExigencias,
 ): readonly ExigenciaDeclarada[] {
   const contexto = contextoDasExigencias(fases, store, catalogos);
-  const materializadas = comAlcanceDeTodasAsFases(
+  const localizadas = exigenciasLocalizadas(materializadasNas(fases, store));
+  return localizadas.map(({ documento, repeticao }, indice) =>
+    exigenciaDeclarada(documento, repeticao, contexto, posicaoNaFase(localizadas, indice)),
+  );
+}
+
+function materializadasNas(
+  fases: readonly FaseDoCronograma[],
+  store: Pick<ProcessoSeletivoStore, 'draft'>,
+) {
+  return comAlcanceDeTodasAsFases(
     store.draft().documentos,
     fases.map((fase) => fase.codigo),
-  );
-
-  return exigenciasLocalizadas(materializadas).map(({ documento, repeticao }) =>
-    exigenciaDeclarada(documento, repeticao, contexto),
   );
 }
 
@@ -175,18 +184,45 @@ function situacaoNaFase(exigencia: ExigenciaDeDocumento, contexto: ContextoDasEx
   };
 }
 
+/** O sufixo que a lista da fase usa para o documento repetido nela: " (1º de 2)". */
+function posicaoNaFase(localizadas: readonly ExigenciaLocalizada[], indice: number): string {
+  const { documento } = localizadas[indice];
+  const iguais = localizadas.filter(
+    (outra) =>
+      outra.documento.faseCodigo === documento.faseCodigo &&
+      outra.documento.tipoDocumentoId === documento.tipoDocumentoId,
+  );
+  return sufixoDaPosicao(iguais.indexOf(localizadas[indice]), iguais.length);
+}
+
 function exigenciaDeclarada(
   exigencia: ExigenciaDeDocumento,
   repeticao: RepeticaoDaExigencia | null,
   contexto: ContextoDasExigencias,
+  posicao: string,
 ): ExigenciaDeclarada {
   return {
-    nome: contexto.nomePorId.get(exigencia.tipoDocumentoId) ?? exigencia.tipoDocumentoId,
+    ...identificacaoDaExigencia(exigencia, contexto, posicao),
     decideResultado: exigenciaDecideResultado(exigencia),
     normaResolvida: temNormaResolvida(exigencia.basesLegais),
-    faseCodigo: exigencia.faseCodigo,
     ...caracteristicasDaExigencia(exigencia, contexto),
     ...problemasDaExigencia(exigencia, repeticao, contexto),
+  };
+}
+
+/** Como a pessoa localiza a exigência: o documento, a posição entre os iguais e a fase. */
+function identificacaoDaExigencia(
+  exigencia: ExigenciaDeDocumento,
+  contexto: ContextoDasExigencias,
+  posicao: string,
+) {
+  const { tipoDocumentoId, tipoDocumentoNome, faseCodigo } = exigencia;
+  const nomeDaFase = contexto.nomes.fase(faseCodigo);
+  return {
+    nome: nomeDoTipoDeDocumento(contexto.nomePorId.get(tipoDocumentoId), tipoDocumentoNome),
+    faseNome: nomeDaFase === faseCodigo ? 'fase não informada' : nomeDaFase,
+    posicaoNaFase: posicao,
+    faseCodigo,
   };
 }
 

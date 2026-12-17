@@ -57,3 +57,15 @@ test('identifica elemento visível na altura dos botões', async ({ page }) => {
   await apresentarConteudo(page, '<p class="alvo distante">Texto distante</p>');
   expect(await elementosNaAlturaDosBotoes(page, 'main')).toHaveLength(1);
 });
+
+test('considera apenas a parte visível dentro da área de rolagem', async ({ page }) => {
+  await apresentarConteudo(
+    page,
+    '<div style="position:relative;overflow:hidden;width:320px;height:350px"><button class="alvo">Salvar</button></div>',
+  );
+  expect(await elementosCobertos(page, 'main')).toHaveLength(1);
+  await page.locator('main div').evaluate((elemento) => {
+    elemento.style.height = '340px';
+  });
+  expect(await elementosCobertos(page, 'main')).toHaveLength(0);
+});

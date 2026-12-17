@@ -120,9 +120,9 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
   classificacao: {
     id: '01a0d640-0000-7000-8000-0000000000e3',
     regraCalculo: referencia('FORMULA_MEDIA_PONDERADA'),
-    regraArredondamento: referencia('ARRED-TRUNCAR'),
+    regraArredondamento: referencia('PRECISAO_TRUNCAR'),
     casasArredondamento: 2,
-    regraOrdemAlocacao: referencia('ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA'),
+    regraOrdemAlocacao: referencia('ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA'),
     regrasEliminacao: [
       {
         id: '01a0d640-0000-7000-8000-0000000000e4',

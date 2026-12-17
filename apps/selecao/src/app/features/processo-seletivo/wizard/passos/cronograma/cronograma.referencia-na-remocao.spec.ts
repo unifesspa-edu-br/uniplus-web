@@ -39,6 +39,31 @@ describe('remoção de fase referenciada por documento', () => {
     tela.detectar();
   }
 
+  function declararDocumentoComReferenciaForaDoCadastro(): void {
+    tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
+    tela.store.patchSection(
+      'documentos',
+      rascunho(
+        exigencia({
+          faseCodigo: 'COLETA_INSCRICAO',
+          tipoDocumentoNome: 'Histórico escolar',
+          prazoDeEmissao: prazo,
+        }),
+      ),
+    );
+    TestBed.inject(CatalogoDeDocumentos).tiposDocumento.set([]);
+    tela.expansao.pedirRemocaoDaFase(1);
+    tela.detectar();
+  }
+
+  function verificarAvisoDeReferencia(botao: HTMLButtonElement | null): void {
+    expect(
+      document.getElementById(botao?.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toContain(
+      'Troque a referência do prazo ou da validade destes documentos antes de remover a fase.',
+    );
+  }
+
   it('lista o documento de outra fase e impede confirmar', () => {
     tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
     declararDocumento('COLETA_INSCRICAO');
@@ -48,13 +73,19 @@ describe('remoção de fase referenciada por documento', () => {
     expect(tela.nativo.textContent).toContain('RG');
     expect(tela.nativo.textContent).toContain('Inscrição');
     expect(botao?.disabled).toBe(true);
-    expect(
-      document.getElementById(botao?.getAttribute('aria-describedby') ?? '')?.textContent,
-    ).toContain(
-      'Troque a referência do prazo ou da validade destes documentos antes de remover a fase.',
-    );
+    verificarAvisoDeReferencia(botao);
     tela.expansao.confirmarRemocaoDaFase(1);
     expect(tela.store.draft().cronograma.fases).toHaveLength(2);
+  });
+
+  it('nomeia pelo nome gravado o documento cujo tipo saiu do cadastro', () => {
+    declararDocumentoComReferenciaForaDoCadastro();
+
+    expect(tela.expansao.referenciasDaFase(1).map((item) => item.nome)).toEqual([
+      'Histórico escolar',
+    ]);
+    expect(tela.nativo.textContent).toContain('Histórico escolar');
+    expect(tela.nativo.textContent).not.toContain(ID_RG);
   });
 
   it('permite remover após trocar a referência', () => {

@@ -1,4 +1,4 @@
-import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
+import { destinoDaRecusa, type DestinoDoCampoDaBanca } from './destino-do-campo-da-banca';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -202,35 +202,19 @@ export class BancasDaRetificacaoComponent {
   }
 
   private focarPrimeiraRecusa(recusas: ReadonlyMap<string, readonly RecusaOrdenada[]>): void {
-    const elementos = this.elemento.nativeElement.querySelectorAll<HTMLElement>(
-      'sel-recusas-do-campo[data-chave-da-banca]',
-    );
-    const primeiro = [...elementos].sort(
-      (primeiro, segundo) =>
-        (recusas.get(primeiro.dataset['chaveDaBanca'] ?? '')?.[0]?.ordem ?? Infinity) -
-        (recusas.get(segundo.dataset['chaveDaBanca'] ?? '')?.[0]?.ordem ?? Infinity),
-    )[0];
-    this.focarRecusaDaBanca(primeiro, recusas);
-  }
-
-  private focarRecusaDaBanca(
-    primeiro: HTMLElement | undefined,
-    recusas: ReadonlyMap<string, readonly RecusaOrdenada[]>,
-  ): void {
-    if (!primeiro) return;
-    const chave = primeiro.dataset['chaveDaBanca'] ?? '';
-    const codigo = recusas.get(chave)?.[0]?.codigo ?? '';
-    const grupo = primeiro.closest('[role="group"]');
-    const destino = this.seletorDaRecusa(codigo);
-    (destino ? (grupo?.querySelector<HTMLElement>(destino) ?? primeiro) : primeiro)?.focus();
-  }
-
-  private seletorDaRecusa(codigo: string): string {
-    const destino = destinoDaRecusaDaBanca(codigo);
-    if (destino === 'forma' || destino === 'liberacao') return `[data-recusa-sessao="${destino}"]`;
-    if (destino === 'limite' || destino === 'composicao' || destino === 'modalidades')
-      return `[data-recusa-composicao="${destino}"]`;
-    return '';
+    const primeira = [...recusas]
+      .flatMap(([chave, itens]) => itens.map((recusa) => ({ chave, recusa })))
+      .sort((a, b) => a.recusa.ordem - b.recusa.ordem)[0];
+    if (!primeira) return;
+    const campos = this.elemento.nativeElement.querySelectorAll<HTMLElement>('select[id]');
+    const tipo = [...campos].find((campo) => campo.id.endsWith(`-tipo-${primeira.chave}`));
+    const grupo = tipo?.closest<HTMLElement>('[role="group"]');
+    if (!grupo) return;
+    const controle =
+      grupo.querySelector<HTMLElement>(seletorDaRecusa(destinoDaRecusa(primeira.recusa.campo))) ??
+      grupo.querySelector<HTMLElement>('select[id$="-modo"][aria-invalid="true"]') ??
+      grupo;
+    controle.focus();
   }
 
   protected alternar(): void {
@@ -310,4 +294,17 @@ function identificadorDaConferencia(
   if (diferenca.estado === 'formulario')
     return `formulario-pre-analise-${diferenca.posicaoDoFormulario}`;
   return '';
+}
+
+function seletorDaRecusa(destino: DestinoDoCampoDaBanca): string {
+  if (destino === 'tipo') return 'select[id*="-tipo-"]';
+  if (destino === 'banca') return 'sel-recusas-do-campo[data-chave-da-banca]';
+  if (destino === 'forma') return 'input[type="radio"][name$="-forma"]:checked';
+  if (destino === 'liberacao') return 'input[id$="-liberacao"]';
+  if (destino === 'composicao' || destino === 'modalidades')
+    return `[data-recusa-composicao="${destino}"]`;
+  if (destino === 'limite') return 'input[id$="-limite"]';
+  if (destino === 'atribuicao') return 'select[id$="-atribuicao"]';
+  if (destino === 'consequencia') return 'sel-consequencia-da-ausencia select';
+  return `[id$="-${destino.slice('deliberacao-'.length)}"]`;
 }

@@ -28,9 +28,10 @@ describe('FormularioPassoComponent: campos citados por outras partes do processo
   const motivoDaTrava = () =>
     fixture.debugElement.injector.get(CamposPressupostosDoFormulario).remocoesTravadas().get('PCD');
 
-  function documentoQueCitaPcd(): void {
+  function documentoQueCitaPcd(tipoDocumentoNome?: string): void {
     const exigencia = {
       ...exigenciaNova('01960000-0000-7000-0000-0000000000d1', 'INSCRICAO'),
+      tipoDocumentoNome,
       aplicabilidade: 'CONDICIONAL',
       condicoes: [{ clausula: 0, dado: 'PCD', operador: 'IGUAL', valor: 'true' }],
     } as ExigenciaDeDocumento;
@@ -68,6 +69,18 @@ describe('FormularioPassoComponent: campos citados por outras partes do processo
     expect(host.textContent).toContain('Não pode sair: o documento');
     expect(botaoDeRemoverPcd()?.disabled).toBe(true);
     expect(pcdNoFormulario()).toBe(true);
+  });
+
+  it('nomeia pelo nome gravado o documento cujo tipo saiu do cadastro', () => {
+    documentoQueCitaPcd('Declaração de renda');
+    fixture.detectChanges();
+
+    tentarRemoverPcd();
+
+    expect(motivoDaTrava()).toContain(
+      'Não pode sair: o documento “Declaração de renda” depende deste dado',
+    );
+    expect(host.textContent).not.toContain('01960000-0000-7000-0000-0000000000d1');
   });
 
   it('o campo que a regra de uma modalidade ofertada cita não sai depois de gravar o quadro', () => {

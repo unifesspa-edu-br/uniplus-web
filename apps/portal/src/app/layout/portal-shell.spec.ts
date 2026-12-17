@@ -149,9 +149,42 @@ describe('PortalShellComponent — rolagem e impressão', () => {
   const folha = lerFolhaDeEstilo(resolve(__dirname, 'portal-shell.css'));
   const regra = (seletor: string, midia?: string) => declaracoesDaRegra(folha, seletor, midia);
 
-  it('reserva uma faixa para os botões flutuantes no conteúdo e rodapé', () => {
+  it('mantém a faixa no fluxo após a área de rolagem em telas estreitas', async () => {
+    const media = '(max-width: 479px)';
+    const faixa = regra('.portal-faixa-inferior', media);
+    expect(faixa.get('display')).toBe('flex');
+    expect(faixa.get('flex')).toBe('none');
+    expect(faixa.has('position')).toBe(false);
+    expect(faixa.get('height')).toContain('var(--faixa-inferior-height');
+    expect(regra('.portal-scroll', media).has('padding-bottom')).toBe(false);
+    const host = (await montar()).nativeElement as HTMLElement;
+    expect(host.querySelector('.portal-scroll')?.nextElementSibling).toBe(
+      host.querySelector('.portal-faixa-inferior'),
+    );
+  });
+  it('mantém os controles na faixa identificada e fora da impressão', async () => {
+    const fixture = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    const faixa = host.querySelector('footer.portal-faixa-inferior.u-no-print');
+    expect(faixa?.getAttribute('aria-label')).toBe('Ações de acessibilidade e navegação');
+    expect(Array.from(faixa?.children ?? []).map((filho) => filho.tagName.toLowerCase())).toEqual([
+      'ui-vlibras-loader',
+      'ui-back-to-top',
+    ]);
+    expect(faixa?.querySelector('[vw-access-button]')?.getAttribute('aria-label')).toBe(
+      'Abrir VLibras',
+    );
+    expect(faixa?.querySelector('.uni-back-to-top')?.getAttribute('aria-label')).toBe(
+      'Voltar ao topo do conteúdo',
+    );
+  });
+
+  it('reserva 80 px à direita somente entre 480 e 1279 px', () => {
+    const media = 'screen and (min-width: 480px) and (max-width: 1279px)';
     for (const seletor of ['.portal-main', '.portal-footer__top', '.portal-footer__bottom']) {
-      expect(regra(seletor, 'screen and (max-width: 1279px)').get('padding-right')).toBe('80px');
+      expect(regra(seletor, media).get('padding-right')).toBe('80px');
+      expect(regra(seletor, '(max-width: 479px)').has('padding-right')).toBe(false);
+      expect(regra(seletor, '(max-width: 479px)').has('padding-inline-end')).toBe(false);
     }
   });
   const janelaBaixa = '(max-height: 500px)';

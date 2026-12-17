@@ -24,7 +24,8 @@ import { rotulado } from '../../shared/enum-da-resposta.testing';
 
 describe('quem cita cada dado no processo', () => {
   const nomes = {
-    documento: (id: string) => (id === ID_TITULO ? 'Título de eleitor' : id),
+    documento: ({ tipoDocumentoId }: { tipoDocumentoId: string }) =>
+      tipoDocumentoId === ID_TITULO ? 'Título de eleitor' : tipoDocumentoId,
     dado: (codigo: string) => codigo.toLowerCase(),
   };
 

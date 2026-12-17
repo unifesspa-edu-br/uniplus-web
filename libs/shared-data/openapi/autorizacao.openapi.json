@@ -2398,6 +2398,53 @@
         ]
       }
     },
+    "/api/autorizacao/filas-de-acesso/totais": {
+      "get": {
+        "tags": [
+          "FilasDeAcesso"
+        ],
+        "summary": "Obt\u00E9m os totais das filas de acesso",
+        "description": "Devolve os totais de pend\u00EAncias das filas de provid\u00EAncias, gest\u00E3o de acessos e representante do controlador. Provid\u00EAncias conta as efetivamente abertas, cuja concess\u00E3o ainda est\u00E1 ativa; as prejudicadas, respondidas e atendidas ficam fora. Gest\u00E3o de acessos conta os pedidos de concess\u00E3o que aguardam o gestor de acessos; representante do controlador conta os pedidos que aguardam a prote\u00E7\u00E3o de dados. Cada total conta somente os itens pendentes na fila, independentemente da p\u00E1gina das listagens. Valor nulo significa que a pessoa n\u00E3o tem acesso \u00E0 fila; zero significa que a fila \u00E9 acess\u00EDvel e n\u00E3o tem pend\u00EAncias. O endpoint n\u00E3o registra leitura dos itens. Quando h\u00E1 aceite de termo de confidencialidade pendente, o total da fila vem nulo.",
+        "operationId": "ObterTotaisDasFilasDeAcesso",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.totais-das-filas-de-acesso.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotaisDasFilasDeAcessoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/autorizacao/instalacao": {
       "post": {
         "tags": [
@@ -12085,6 +12132,37 @@
         "type": "string",
         "description": "- \u0060SUSPENSAO\u0060: Suspens\u00E3o\n- \u0060DECISAO_DA_RETOMADA\u0060: Decis\u00E3o de etapa da retomada\n- \u0060RETOMADA\u0060: Retomada\n- \u0060DESATIVACAO\u0060: Desativa\u00E7\u00E3o\n- \u0060REATIVACAO\u0060: Reativa\u00E7\u00E3o"
       },
+      "TotaisDasFilasDeAcessoDto": {
+        "required": [
+          "providencias",
+          "gestaoDeAcessos",
+          "representanteDoControlador"
+        ],
+        "type": "object",
+        "properties": {
+          "providencias": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "gestaoDeAcessos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "representanteDoControlador": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "TrocaDeVersaoDoPedidoDto": {
         "required": [
           "versaoAnterior",
@@ -12434,6 +12512,9 @@
     },
     {
       "name": "ContencaoDoPerfil"
+    },
+    {
+      "name": "FilasDeAcesso"
     },
     {
       "name": "Instalacao"

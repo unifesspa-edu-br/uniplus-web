@@ -12,6 +12,7 @@
   min-height: 0;
   overflow: hidden;
   background: var(--surface-page);
+  --faixa-inferior-height: 56px;
 }
 
 .topbar__link-marca,
@@ -327,8 +328,7 @@
   }
 }
 
-/* Em telas estreitas, os botões alcançam a área de conteúdo. */
-@media screen and (max-width: 1279px) {
+@media screen and (min-width: 480px) and (max-width: 1279px) {
   .portal-main,
   .portal-footer__top,
   .portal-footer__bottom {
@@ -336,10 +336,43 @@
   }
 }
 
-@media screen and (max-width: 479px) {
-  .portal-main,
-  .portal-footer__top,
-  .portal-footer__bottom {
-    padding-right: 3rem;
+/* Acima de 480px a faixa não existe: o footer se dissolve no DOM e os
+   botões voltam ao posicionamento flutuante original (CSS do plugin e do
+   BackToTopComponent). */
+.portal-faixa-inferior {
+  display: contents;
+}
+
+/* ── Faixa reservada inferior (VLibras + voltar ao topo) ──────────── */
+
+/* Em telas estreitas, a faixa ocupa espaço próprio depois da área de rolagem. */
+@media (max-width: 479px) {
+  .portal-faixa-inferior {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: var(--faixa-inferior-height, 56px);
+    padding-inline: var(--space-4);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: content-box;
+    background: var(--surface-card);
+    border-top: 1px solid var(--border-subtle);
+    z-index: 100;
+  }
+
+  :host ::ng-deep .portal-faixa-inferior .uni-back-to-top {
+    position: static;
+    inset: auto;
+    right: auto;
+    bottom: auto;
+    width: 44px;
+    height: 44px;
+  }
+
+  :host ::ng-deep .portal-faixa-inferior .uni-back-to-top svg {
+    width: 20px;
+    height: 20px;
   }
 }

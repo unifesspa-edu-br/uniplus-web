@@ -8,6 +8,8 @@
       type="radio"
       [id]="identificadorBase() + '-presencial'"
       [name]="identificadorBase() + '-forma'"
+      [attr.aria-describedby]="identificadorBase() + '-recusas-forma'"
+      [attr.aria-invalid]="recusasDoCampo('forma').length ? 'true' : null"
       [checked]="banca().formaDaSessao?.forma === 'PRESENCIAL'"
       (change)="escolher(formas.PRESENCIAL)"
     />
@@ -18,6 +20,8 @@
       type="radio"
       [id]="identificadorBase() + '-videoconferencia'"
       [name]="identificadorBase() + '-forma'"
+      [attr.aria-describedby]="identificadorBase() + '-recusas-forma'"
+      [attr.aria-invalid]="recusasDoCampo('forma').length ? 'true' : null"
       [checked]="banca().formaDaSessao?.forma === 'VIDEOCONFERENCIA'"
       (change)="escolher(formas.VIDEOCONFERENCIA)"
     />
@@ -28,6 +32,8 @@
       type="radio"
       [id]="identificadorBase() + '-indefinida'"
       [name]="identificadorBase() + '-forma'"
+      [attr.aria-describedby]="identificadorBase() + '-recusas-forma'"
+      [attr.aria-invalid]="recusasDoCampo('forma').length ? 'true' : null"
       [checked]="!banca().formaDaSessao"
       (change)="escolher()"
     />

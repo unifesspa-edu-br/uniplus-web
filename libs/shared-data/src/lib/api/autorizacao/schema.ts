@@ -328,6 +328,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/autorizacao/filas-de-acesso/totais": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Obtém os totais das filas de acesso
+         * @description Devolve os totais de pendências das filas de providências, gestão de acessos e representante do controlador. Providências conta as efetivamente abertas, cuja concessão ainda está ativa; as prejudicadas, respondidas e atendidas ficam fora. Gestão de acessos conta os pedidos de concessão que aguardam o gestor de acessos; representante do controlador conta os pedidos que aguardam a proteção de dados. Cada total conta somente os itens pendentes na fila, independentemente da página das listagens. Valor nulo significa que a pessoa não tem acesso à fila; zero significa que a fila é acessível e não tem pendências. O endpoint não registra leitura dos itens. Quando há aceite de termo de confidencialidade pendente, o total da fila vem nulo.
+         */
+        readonly get: operations["ObterTotaisDasFilasDeAcesso"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/autorizacao/instalacao": {
         readonly parameters: {
             readonly query?: never;
@@ -2271,6 +2291,14 @@ export interface components {
          * @enum {string}
          */
         readonly TipoDoRegistroDoBloqueioCodigo: TipoDoRegistroDoBloqueioCodigo;
+        readonly TotaisDasFilasDeAcessoDto: {
+            /** Format: int64 */
+            readonly providencias: null | number;
+            /** Format: int64 */
+            readonly gestaoDeAcessos: null | number;
+            /** Format: int64 */
+            readonly representanteDoControlador: null | number;
+        };
         readonly TrocaDeVersaoDoPedidoDto: {
             /** Format: int32 */
             readonly versaoAnterior: number;
@@ -3951,6 +3979,44 @@ export interface operations {
             };
             /** @description Service Unavailable */
             readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterTotaisDasFilasDeAcesso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.totais-das-filas-de-acesso.v1+json": components["schemas"]["TotaisDasFilasDeAcessoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
                 headers: {
                     readonly [name: string]: unknown;
                 };

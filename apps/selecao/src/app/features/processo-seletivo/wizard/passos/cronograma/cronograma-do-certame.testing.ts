@@ -130,19 +130,22 @@ export function etapa(parcial: Partial<EtapaPontuada>): EtapaPontuada {
  * no que estão medindo. Montar o objeto à mão deixava `faseViva` indefinido, e a conferência
  * de ancoragem acusava "fase que saiu do cronograma" em teste que falava de outra coisa.
  */
+const EXIGENCIA_PADRAO: ExigenciaDeclarada = {
+  nome: 'Documento',
+  faseNome: 'Avaliação',
+  posicaoNaFase: '',
+  decideResultado: false,
+  normaResolvida: false,
+  faseCodigo: 'AVALIACAO',
+  faseViva: true,
+  alcancaModalidade: true,
+  semFormulario: false,
+  problemasDeGatilho: [],
+  problemasDeFase: [],
+};
+
 export function exigenciaDeclarada(parcial: Partial<ExigenciaDeclarada>): ExigenciaDeclarada {
-  return {
-    nome: 'Documento',
-    decideResultado: false,
-    normaResolvida: false,
-    faseCodigo: 'AVALIACAO',
-    faseViva: true,
-    alcancaModalidade: true,
-    semFormulario: false,
-    problemasDeGatilho: [],
-    problemasDeFase: [],
-    ...parcial,
-  };
+  return { ...EXIGENCIA_PADRAO, ...parcial };
 }
 
 export const PRELIMINAR: ProdutoDaFase = { atoCodigo: 'RESULTADO_PRELIMINAR', papel: 'PRELIMINAR' };

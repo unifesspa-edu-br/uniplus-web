@@ -48,7 +48,9 @@ async function avancarFoco(page: Page): Promise<boolean> {
   await page.keyboard.press('Tab');
   const estado = await avaliarFimDoPercurso(anterior);
   if (estado.terminou) {
-    expect(await anterior.evaluate((el) => el?.matches('button[vw-access-button]'))).toBe(true);
+    const topoVisivel = await page.locator('.uni-back-to-top.is-visible').isVisible();
+    const ultimo = topoVisivel ? 'button.uni-back-to-top' : 'button[vw-access-button]';
+    expect(await anterior.evaluate((el, seletor) => el?.matches(seletor), ultimo)).toBe(true);
     if (estado.permaneceu) await conferirSaidaComShiftTab(page);
     return true;
   }
@@ -81,7 +83,10 @@ async function conferirPagina(page: Page): Promise<void> {
   ).toBeVisible();
   await conferirTexto(page);
   await expect.poll(() => vlibras.evaluate((el: HTMLElement) => el.style.width)).toBe('200px');
-  await expect(vlibras).toHaveCSS('width', '40px');
+  await expect(vlibras).toHaveCSS(
+    'width',
+    (page.viewportSize()?.width ?? 0) < 480 ? '44px' : '40px',
+  );
   await conferirTexto(page);
   await conferirFoco(page);
   await conferirRolagem(page);

@@ -31,8 +31,8 @@ describe('gravação da classificação', () => {
       store.patchObjectSection('classificacao', {
         regraCalculoCodigo: 'CLASSIFICACAO_IMPORTADA',
         regraCalculoVersao: '1.0',
-        regraOrdemAlocacaoCodigo: 'ALOCACAO-PRIMEIRA-OPCAO-PRIORITARIA',
-        regraOrdemAlocacaoVersao: '1.0',
+        regraOrdemAlocacaoCodigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA',
+        regraOrdemAlocacaoVersao: 'v1',
         baseadoEmEnem: true,
         edicoesEnem,
       });

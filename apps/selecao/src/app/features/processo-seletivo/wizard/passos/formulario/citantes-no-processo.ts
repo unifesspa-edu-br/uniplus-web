@@ -9,6 +9,7 @@ import { codigoComNome } from '@uniplus/shared-utils';
 import type {
   CriterioDesempateConfigurado,
   DerivacaoDeDado,
+  ExigenciaDeDocumento,
   ExigenciasDoRascunho,
   FormularioDoProcessoNoRascunho,
   WizardDraft,
@@ -50,12 +51,17 @@ export function citantesDoRascunho(
 
 /** Como a frase de recusa nomeia o documento e o dado. */
 export interface NomesDosCitantes {
-  readonly documento: (tipoDocumentoId: string) => string;
+  readonly documento: (
+    exigencia: Pick<ExigenciaDeDocumento, 'tipoDocumentoId' | 'tipoDocumentoNome'>,
+  ) => string;
   readonly dado: (codigo: string) => string;
 }
 
 /** Para quem só quer saber QUEM cita, não como a frase o nomeia. */
-const SEM_NOMES: NomesDosCitantes = { documento: (id) => id, dado: (codigo) => codigo };
+const SEM_NOMES: NomesDosCitantes = {
+  documento: (exigencia) => exigencia.tipoDocumentoId,
+  dado: (codigo) => codigo,
+};
 
 /**
  * Quem, no processo, cita cada dado: os documentos cujo gatilho o usa, as regras de derivação que
@@ -98,7 +104,7 @@ function citacoesDosDocumentos(processo: CitantesNoProcesso, nomes: NomesDosCita
   return todasAsExigencias(processo.documentos).flatMap((exigencia) =>
     exigencia.condicoes.map((condicao) => ({
       dado: condicao.dado,
-      quem: `o documento “${nomes.documento(exigencia.tipoDocumentoId)}”`,
+      quem: `o documento “${nomes.documento(exigencia)}”`,
     })),
   );
 }

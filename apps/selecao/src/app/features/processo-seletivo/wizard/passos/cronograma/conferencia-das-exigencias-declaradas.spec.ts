@@ -143,3 +143,41 @@ describe('conferência da ancoragem das exigências declaradas', () => {
     expect(problemas).not.toContainEqual(expect.stringContaining('norma'));
   });
 });
+
+describe('norma pendente em mais de uma exigência', () => {
+  const pendente = (parcial: Parameters<typeof exigenciaDeclarada>[0]) =>
+    exigenciaDeclarada({ decideResultado: true, normaResolvida: false, ...parcial });
+
+  const mensagemDe = (exigencias: Parameters<typeof exigenciaDeclarada>[0][]) =>
+    problemasDoCronograma({
+      fases: [faseDeAvaliacao],
+      etapas: [],
+      exigencias: exigencias.map(pendente),
+      catalogos: catalogosDeTeste(),
+    }).find((problema) => problema.includes('norma'));
+
+  it('distingue o mesmo documento em fases diferentes pelo nome da fase', () => {
+    const mensagem = mensagemDe([
+      { nome: 'RG', faseNome: 'Inscrição' },
+      { nome: 'RG', faseNome: 'Habilitação' },
+    ]);
+
+    expect(mensagem).toContain('"RG" da fase "Inscrição"; "RG" da fase "Habilitação"');
+  });
+
+  it('distingue o mesmo documento na mesma fase pela posição que a lista da fase mostra', () => {
+    const mensagem = mensagemDe([
+      { nome: 'RG', faseNome: 'Habilitação', posicaoNaFase: ' (1º de 2)' },
+      { nome: 'RG', faseNome: 'Habilitação', posicaoNaFase: ' (2º de 2)' },
+    ]);
+
+    expect(mensagem).toContain('"RG (1º de 2)" da fase "Habilitação"');
+    expect(mensagem).toContain('"RG (2º de 2)" da fase "Habilitação"');
+  });
+
+  it('diz a fase também quando só uma exigência está pendente', () => {
+    expect(mensagemDe([{ nome: 'RG', faseNome: 'Inscrição' }])).toContain(
+      'A exigência "RG" da fase "Inscrição" decide',
+    );
+  });
+});
