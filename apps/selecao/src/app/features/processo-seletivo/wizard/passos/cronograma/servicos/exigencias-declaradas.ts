@@ -9,6 +9,7 @@ import {
   type ExigenciaLocalizada,
   type RepeticaoDaExigencia,
 } from '../../../shared/exigencias/consulta-das-exigencias';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { sufixoDaPosicao } from '../../../shared/exigencias/nomes-das-exigencias';
 import {
   exigenciaDecideResultado,
@@ -215,11 +216,13 @@ function identificacaoDaExigencia(
   contexto: ContextoDasExigencias,
   posicao: string,
 ) {
+  const { tipoDocumentoId, tipoDocumentoNome, faseCodigo } = exigencia;
+  const nomeDaFase = contexto.nomes.fase(faseCodigo);
   return {
-    nome: contexto.nomePorId.get(exigencia.tipoDocumentoId) ?? exigencia.tipoDocumentoId,
-    faseNome: contexto.nomes.fase(exigencia.faseCodigo),
+    nome: nomeDoTipoDeDocumento(contexto.nomePorId.get(tipoDocumentoId), tipoDocumentoNome),
+    faseNome: nomeDaFase === faseCodigo ? 'fase não informada' : nomeDaFase,
     posicaoNaFase: posicao,
-    faseCodigo: exigencia.faseCodigo,
+    faseCodigo,
   };
 }
 

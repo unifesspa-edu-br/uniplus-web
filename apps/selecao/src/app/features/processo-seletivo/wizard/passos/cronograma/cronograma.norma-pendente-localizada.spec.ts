@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ExigenciaDeDocumento } from '../../processo-seletivo.models';
+import { baseLegalNova } from '../../shared/exigencias/exigencias-documentais';
 import { regraDoRascunho } from '../../shared/exigencias/exigencias.testing';
 import { ID_AVALIACAO, ID_INSCRICAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
@@ -7,6 +8,7 @@ import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.te
 const SEM_NORMA = {
   chave: null,
   tipoDocumentoId: '01960000-0000-7000-0000-0000000000d1',
+  tipoDocumentoNome: 'Documento de identidade',
   etapaChave: null,
   formularioCodigo: null,
   aplicabilidade: 'GERAL',
@@ -32,35 +34,62 @@ describe('CronogramaPassoComponent: norma pendente localizada', () => {
     ({ conferencia, store, detectar, comFases } = tela);
   });
 
-  function declarar(...fasesDasExigencias: readonly string[]): string {
+  function declarar(...exigencias: readonly ExigenciaDeDocumento[]): string {
     comFases(ID_INSCRICAO, ID_AVALIACAO);
     store.patchSection('documentos', {
       emTodasAsFases: [],
-      regrasDeComprovacao: fasesDasExigencias.map((faseCodigo) =>
-        regraDoRascunho({ forma: 'DOCUMENTO', documento: exigenciaNa(faseCodigo) }),
+      regrasDeComprovacao: exigencias.map((documento) =>
+        regraDoRascunho({ forma: 'DOCUMENTO', documento }),
       ),
     });
     detectar();
-    return (conferencia.validar().messages ?? []).filter((m) => m.includes('norma')).join(' | ');
+    return (conferencia.validar().messages ?? [])
+      .filter((mensagem) => mensagem.includes('norma'))
+      .join(' | ');
   }
 
   it('distingue o mesmo documento em fases diferentes pelo nome da fase', () => {
-    const mensagem = declarar('COLETA_INSCRICAO', 'AVALIACAO');
+    const mensagem = declarar(exigenciaNa('COLETA_INSCRICAO'), exigenciaNa('AVALIACAO'));
 
-    expect(mensagem).toContain('da fase "Inscrição"');
-    expect(mensagem).toContain('da fase "Avaliação"');
+    expect(mensagem).toContain('"Documento de identidade" da fase "Inscrição"');
+    expect(mensagem).toContain('"Documento de identidade" da fase "Avaliação"');
     expect(mensagem).not.toContain('º de');
   });
 
   it('distingue o mesmo documento na mesma fase pela posição que a lista da fase mostra', () => {
-    const mensagem = declarar('AVALIACAO', 'AVALIACAO');
+    const mensagem = declarar(exigenciaNa('AVALIACAO'), exigenciaNa('AVALIACAO'));
 
     expect(mensagem).toContain('(1º de 2)" da fase "Avaliação"');
     expect(mensagem).toContain('(2º de 2)" da fase "Avaliação"');
   });
 
+  it('conta também a exigência cuja norma já está resolvida', () => {
+    const mensagem = declarar(
+      { ...exigenciaNa('AVALIACAO'), basesLegais: [{ ...baseLegalNova(), referencia: 'Edital' }] },
+      exigenciaNa('AVALIACAO'),
+    );
+
+    expect(mensagem).toContain('"Documento de identidade (2º de 2)" da fase "Avaliação"');
+    expect(mensagem).not.toContain('1º de 2');
+  });
+
+  it('usa o texto legível quando o documento e a fase estão fora do catálogo', () => {
+    const mensagem = declarar({
+      ...exigenciaNa('FASE_DESCONHECIDA'),
+      tipoDocumentoNome: undefined,
+    });
+
+    expect(mensagem).toContain('"Documento fora do cadastro ativo" da fase "fase não informada"');
+    expect(mensagem).not.toContain(SEM_NORMA.tipoDocumentoId);
+    expect(mensagem).not.toContain('FASE_DESCONHECIDA');
+  });
+
   it('não traz dois itens com o mesmo texto', () => {
-    const mensagem = declarar('COLETA_INSCRICAO', 'AVALIACAO', 'AVALIACAO');
+    const mensagem = declarar(
+      exigenciaNa('COLETA_INSCRICAO'),
+      exigenciaNa('AVALIACAO'),
+      exigenciaNa('AVALIACAO'),
+    );
     const itens = mensagem.split(': ')[1].replace(/\.$/, '').split('; ');
 
     expect(new Set(itens).size).toBe(itens.length);
