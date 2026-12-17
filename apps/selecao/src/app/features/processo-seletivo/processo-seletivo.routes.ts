@@ -23,8 +23,8 @@ const EDITOR_PROCESSO_SELETIVO = 'editor-processo-seletivo';
 /**
  * A rota base é a listagem administrativa; `novo` inicia um cadastro vazio,
  * `:id` retoma um processo existente, `:id/simulacao/:codigo` simula um
- * formulário dele, `:id/retificacao` retifica o processo publicado, `:id/publicacoes` mostra o que o processo já publicou e `:id/notas-do-enem`
- * trata do envio ao INEP e da importação das notas do ENEM.
+ * formulário dele, `:id/retificacao` retifica o processo publicado, e `:id/publicacoes` mostra o que o processo já publicou. As notas do ENEM
+ * (`:id/notas-do-enem`) têm rota própria em `app.routes.ts`, protegida pela capacidade na banca.
  *
  * `novo` é declarada antes de `:id` porque o roteador casa na ordem — sem
  * isso, `/processo-seletivo/novo` seria lido como um id chamado "novo".
@@ -64,15 +64,6 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     loadComponent: () =>
       import('./publicacoes/publicacoes-do-processo.page').then((m) => m.PublicacoesDoProcessoPage),
     data: { breadcrumb: 'Publicações' },
-  },
-  {
-    // Notas do ENEM: o envio ao INEP e a importação do retorno. Fora do editor, porque não há
-    // ato digitado a perder.
-    path: ':id/notas-do-enem',
-    canActivate: CONFIGURAR_PROCESSO,
-    loadComponent: () =>
-      import('./notas-do-enem/notas-do-enem.page').then((m) => m.NotasDoEnemPage),
-    data: { breadcrumb: 'Notas do ENEM' },
   },
   {
     // A retificação do processo publicado edita em memória e não guarda nada: não reaproveita a

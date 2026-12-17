@@ -10,6 +10,8 @@ import {
   redirecionaEntradaAntigaParaPainel,
   redirecionaListaAntigaParaAba,
 } from './acesso/acompanhamento.guard';
+import { podeEntrarNasNotasDoEnem } from './acesso/capacidades-na-banca';
+import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
 
 export const appRoutes: Routes = [
   {
@@ -54,6 +56,19 @@ export const appRoutes: Routes = [
           import('./features/inscricoes/inscricoes.routes').then(
             (m) => m.INSCRICOES_DO_PROCESSO_ROUTES,
           ),
+      },
+      {
+        // Antes de `processo-seletivo` pelo mesmo motivo: quem gera o envio ou importa o retorno do
+        // INEP chega aqui pela designação na banca, sem poder configurar o processo. A guarda lê de
+        // novo ao trocar o processo, porque a página não é recriada.
+        path: 'processo-seletivo/:id/notas-do-enem',
+        canActivate: [capacidadeNaBancaGuard(podeEntrarNasNotasDoEnem)],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/processo-seletivo/notas-do-enem/notas-do-enem.page').then(
+            (m) => m.NotasDoEnemPage,
+          ),
+        data: { breadcrumb: 'Notas do ENEM' },
       },
       {
         path: 'processo-seletivo',
