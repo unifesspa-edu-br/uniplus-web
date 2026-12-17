@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
@@ -36,6 +37,7 @@ describe('AcompanhamentoDoProcessoPage — aba Bancas', () => {
           provide: UserContextService,
           useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1' }) },
         },
+        CAPACIDADES_DO_TESTE,
         {
           provide: PermissoesService,
           useValue: { estado: () => 'carregada', temAlguma: () => true, tem: () => false },

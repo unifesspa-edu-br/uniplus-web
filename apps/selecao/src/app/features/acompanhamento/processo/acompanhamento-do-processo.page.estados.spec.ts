@@ -11,6 +11,7 @@ import { PermissoesService, UserContextService } from '@uniplus/shared-auth/boot
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
+import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 
@@ -38,6 +39,7 @@ describe('AcompanhamentoDoProcessoPage — estados', () => {
           provide: UserContextService,
           useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1' }) },
         },
+        CAPACIDADES_DO_TESTE,
         {
           provide: PermissoesService,
           useValue: {

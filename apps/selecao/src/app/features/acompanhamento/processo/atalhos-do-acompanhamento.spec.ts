@@ -1,33 +1,56 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import { atalhosDoAcompanhamento } from './atalhos-do-acompanhamento';
+import { atalhosDoAcompanhamento, type PermissoesDosAtalhos } from './atalhos-do-acompanhamento';
 
 const com = (status: string) => ({
   id: 'p1',
   situacao: { codigo: status as SituacaoDoProcessoSeletivoCodigo, rotulo: status },
 });
-const rotulos = (status: string, pode: boolean) =>
+const NADA: PermissoesDosAtalhos = { configurar: false, notasDoEnem: false };
+const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true };
+const NOTAS: PermissoesDosAtalhos = { ...NADA, notasDoEnem: true };
+const rotulos = (status: string, pode: PermissoesDosAtalhos) =>
   atalhosDoAcompanhamento(com(status), pode).map((a) => a.rotulo);
 
 describe('atalhosDoAcompanhamento', () => {
-  it('sem a permissão de configurar não oferece nada', () => {
-    expect(rotulos('PUBLICADO', false)).toEqual([]);
+  it('sem a permissão de configurar nem a capacidade nas notas do ENEM não oferece nada', () => {
+    expect(rotulos('PUBLICADO', NADA)).toEqual([]);
   });
 
   it.each(['PUBLICADO', 'ENCERRADO', 'CANCELADO'])('%s oferece editar e publicações', (status) => {
-    expect(rotulos(status, true)).toEqual(['Editar processo', 'Publicações']);
+    expect(rotulos(status, CONFIGURAR)).toEqual(['Editar processo', 'Publicações']);
   });
 
   it.each(['RASCUNHO', 'nenhum', 'desconhecido'])('%s oferece só editar', (status) => {
-    expect(rotulos(status, true)).toEqual(['Editar processo']);
+    expect(rotulos(status, CONFIGURAR)).toEqual(['Editar processo']);
   });
 
   it('aponta para as rotas do editor e das publicações', () => {
-    const destinos = atalhosDoAcompanhamento(com('PUBLICADO'), true).map((a) => a.destino);
+    const destinos = atalhosDoAcompanhamento(com('PUBLICADO'), CONFIGURAR).map((a) => a.destino);
     expect(destinos).toEqual([
       ['/processo-seletivo', 'p1'],
       ['/processo-seletivo', 'p1', 'publicacoes'],
+    ]);
+  });
+
+  it.each(['PUBLICADO', 'ENCERRADO', 'CANCELADO'])(
+    '%s oferece as notas do ENEM a quem gera o envio ou importa o retorno, sem configurar',
+    (status) => {
+      expect(rotulos(status, NOTAS)).toEqual(['Notas do ENEM']);
+    },
+  );
+
+  it.each(['RASCUNHO', 'nenhum', 'desconhecido'])('%s não oferece as notas do ENEM', (status) => {
+    expect(rotulos(status, NOTAS)).toEqual([]);
+  });
+
+  it('com as duas, mantém editar e publicações e acrescenta as notas do ENEM por último', () => {
+    const pode = { configurar: true, notasDoEnem: true };
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode).map((a) => a.destino)).toEqual([
+      ['/processo-seletivo', 'p1'],
+      ['/processo-seletivo', 'p1', 'publicacoes'],
+      ['/processo-seletivo', 'p1', 'notas-do-enem'],
     ]);
   });
 });

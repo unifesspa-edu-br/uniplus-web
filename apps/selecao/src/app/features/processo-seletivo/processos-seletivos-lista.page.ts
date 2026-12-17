@@ -188,12 +188,6 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
                           tooltip="Publicações do processo"
                           [link]="['/processo-seletivo', processo.id, 'publicacoes']"
                         />
-                        <ui-icon-button
-                          icon="pi-file-import"
-                          [accessibleName]="'Notas do ENEM de ' + processo.nome"
-                          tooltip="Notas do ENEM do processo"
-                          [link]="['/processo-seletivo', processo.id, 'notas-do-enem']"
-                        />
                       }
                     </td>
                   </tr>
@@ -269,7 +263,7 @@ export class ProcessosSeletivosListaPage {
   protected readonly nextCursor = this.paginacao.proximo;
 
   /**
-   * As ações que configuram o processo (novo, abrir, publicações, notas do ENEM) só aparecem para
+   * As ações que configuram o processo (novo, abrir, publicações) só aparecem para
    * quem as rotas admitem — sem isso, a pessoa clicaria para cair em `/acesso-negado`.
    */
   protected readonly podeConfigurarProcesso = computed(() =>
@@ -342,7 +336,7 @@ export class ProcessosSeletivosListaPage {
 
   /**
    * Antes da publicação o processo não tem página pública nem edital divulgado: não há o que
-   * listar de publicado nem notas do ENEM a enviar ou importar.
+   * listar de publicado.
    */
   protected foiPublicado(status: SituacaoDoProcessoSeletivoCodigo): boolean {
     return status !== SituacaoDoProcessoSeletivoCodigo.RASCUNHO;

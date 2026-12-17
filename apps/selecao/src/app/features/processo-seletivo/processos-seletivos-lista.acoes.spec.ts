@@ -38,7 +38,7 @@ describe('ProcessosSeletivosListaPage', () => {
    * Antes da publicação o processo não tem página pública, então não há o que publicar nem o que
    * listar: o atalho só aparece depois dela.
    */
-  it('oferece as publicações e as notas do ENEM só do processo que já foi publicado', async () => {
+  it('oferece as publicações só do processo que já foi publicado, sem o atalho das notas do ENEM, que fica no acompanhamento', async () => {
     await cenario.responderLista([
       processo({
         id: 'rascunho',
@@ -60,7 +60,6 @@ describe('ProcessosSeletivosListaPage', () => {
       '/processo-seletivo/rascunho',
       '/processo-seletivo/publicado',
       '/processo-seletivo/publicado/publicacoes',
-      '/processo-seletivo/publicado/notas-do-enem',
     ]);
   });
 
@@ -82,7 +81,6 @@ describe('ProcessosSeletivosListaPage', () => {
     expect(acoes.map((a) => a.getAttribute('href'))).toEqual([
       '/processo-seletivo/publicado',
       '/processo-seletivo/publicado/publicacoes',
-      '/processo-seletivo/publicado/notas-do-enem',
     ]);
     expect(cenario.tela().textContent).not.toMatch(/Inscrições (do processo|disponíveis)/);
   });
