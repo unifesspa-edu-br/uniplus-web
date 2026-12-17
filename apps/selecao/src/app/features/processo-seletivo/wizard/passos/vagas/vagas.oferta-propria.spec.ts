@@ -135,7 +135,7 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
     controller
       .match((requisicao) => requisicao.url.includes('dados-candidato'))
       .forEach((req) => req.flush([]));
-    expect(store.draft().vagas.ofertas.map((oferta) => oferta.propria)).toEqual(
+    expect(store.draft().vagas.ofertas.map((oferta) => oferta.propria === true)).toEqual(
       percentuais.map(() => proprias),
     );
     expect(servicos.estado.padrao().pr).toBe('0,5');
