@@ -135,6 +135,17 @@ describe('ComposicaoDasBancasApi', () => {
     expect(isApiOk(await promise)).toBe(true);
   });
 
+  it('retirarIntegrante() leva o contexto recebido, para a recusa de permissão ficar na tela', async () => {
+    const contexto = comRecusaDePermissaoTratadaNaChamada();
+    const promise = firstValueFrom(api.retirarIntegrante(DA_FASE, DESIGNACAO, contexto));
+    const req = controller.expectOne(`${RAIZ_DA_FASE}/bancas/${BANCA}/designacoes/${DESIGNACAO}`);
+
+    expect(req.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+    req.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(isApiOk(await promise)).toBe(true);
+  });
+
   it('confirmarComposicao() envia a portaria com a chave de idempotência', async () => {
     const promise = firstValueFrom(
       api.confirmarComposicao(
