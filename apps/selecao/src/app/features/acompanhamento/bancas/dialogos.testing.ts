@@ -1,0 +1,98 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import type { EnvironmentProviders, Provider } from '@angular/core';
+import { UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { SELECAO_BASE_PATH, type LocalDaBanca } from '@uniplus/shared-data/selecao';
+
+import { BANCA_DA_FASE, FASE, PROCESSO } from './bancas.testing';
+
+export const EMISSOR = 'http://localhost:8080/realms/unifesspa';
+
+export const LOCAL_DA_FASE: LocalDaBanca = {
+  processoId: PROCESSO,
+  faseId: FASE,
+  etapaId: null,
+  bancaId: BANCA_DA_FASE,
+};
+
+/** O que os diálogos da composição precisam do ambiente: a API simulada e a conta de quem designa. */
+export function provedoresDosDialogos(
+  emissor: string | null = EMISSOR,
+): (Provider | EnvironmentProviders)[] {
+  return [
+    provideHttpClient(withInterceptors([apiResultInterceptor])),
+    provideHttpClientTesting(),
+    { provide: SELECAO_BASE_PATH, useValue: '' },
+    { provide: UserContextService, useValue: { user: () => ({ emissor: emissor ?? undefined }) } },
+  ];
+}
+
+export function textoDe(fixture: ComponentFixture<unknown>): string {
+  return (fixture.nativeElement as HTMLElement).textContent ?? '';
+}
+
+export async function assentar(fixture: ComponentFixture<unknown>): Promise<void> {
+  await fixture.whenStable();
+  await new Promise((resolver) => setTimeout(resolver, 0));
+  fixture.detectChanges();
+}
+
+function campoDoRotulo<T extends HTMLElement>(fixture: ComponentFixture<unknown>, rotulo: string) {
+  const raiz = fixture.nativeElement as HTMLElement;
+  const etiqueta = Array.from(raiz.querySelectorAll('label')).find((item) =>
+    item.textContent?.trim().startsWith(rotulo),
+  );
+  const campo = etiqueta?.control ?? etiqueta?.querySelector('input,select');
+  if (!campo) throw new Error(`Campo «${rotulo}» não encontrado`);
+  return campo as T;
+}
+
+export async function escrever(
+  fixture: ComponentFixture<unknown>,
+  rotulo: string,
+  valor: string,
+): Promise<void> {
+  const campo = campoDoRotulo<HTMLInputElement>(fixture, rotulo);
+  campo.value = valor;
+  campo.dispatchEvent(new Event('input'));
+  await assentar(fixture);
+}
+
+export async function escolher(
+  fixture: ComponentFixture<unknown>,
+  rotulo: string,
+  valor: string,
+): Promise<void> {
+  const campo = campoDoRotulo<HTMLSelectElement>(fixture, rotulo);
+  campo.value = valor;
+  campo.dispatchEvent(new Event('change'));
+  await assentar(fixture);
+}
+
+export async function clicar(fixture: ComponentFixture<unknown>, texto: string): Promise<void> {
+  const botao = Array.from(
+    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+  ).find((item) => item.textContent?.trim().startsWith(texto));
+  if (!botao) throw new Error(`Botão «${texto}» não encontrado`);
+  botao.click();
+  await assentar(fixture);
+}
+
+function corpoDaRecusa(status: number, codigos: readonly string[]) {
+  return {
+    type: 'about:blank',
+    title: 'Recusa',
+    status,
+    code: codigos[0] ?? 'uniplus.erro',
+    traceId: '',
+    errors: codigos.map((code) => ({ code, message: 'Mensagem da API' })),
+  };
+}
+
+/** Responde a chamada com a recusa no formato da API, uma causa para cada código. */
+export function recusar(req: TestRequest, status: number, codigos: readonly string[] = []): void {
+  const headers = { 'content-type': 'application/problem+json' };
+  req.flush(corpoDaRecusa(status, codigos), { status, statusText: 'Recusa', headers });
+}

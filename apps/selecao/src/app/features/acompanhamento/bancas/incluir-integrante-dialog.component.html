@@ -1,0 +1,94 @@
+<ui-dialog
+  [(visible)]="aberto"
+  heading="Incluir integrante da banca"
+  size="largo"
+  [dismissible]="!envio.enviando()"
+>
+  <div [id]="idDoCorpo">
+    <sel-recusa-no-dialogo [recusa]="recusa()" />
+    @if (emissor() === null) {
+      <ui-alert variant="warning" heading="Conta não identificada">
+        Não foi possível identificar a conta com que você entrou. Saia do sistema e entre de novo.
+      </ui-alert>
+    }
+    <p class="field__hint">
+      A pessoa entra na composição em montagem e só passa a valer quando a composição for confirmada
+      com a portaria.
+    </p>
+    <fieldset
+      role="none"
+      [disabled]="envio.enviando()"
+      style="border: 0; margin: 0; padding: 0; min-width: 0"
+    >
+      <ui-text-input
+        fieldLabel="Identificador da conta no Uni+"
+        hint="É o identificador da conta da pessoa no Uni+. Não use o CPF."
+        [isRequired]="true"
+        [formControl]="form.controls.contaId"
+        [invalid]="erroDe('contaId') !== ''"
+        [errorMessage]="erroDe('contaId')"
+      />
+      <ui-text-input
+        fieldLabel="Nome para exibição"
+        hint="O nome como deve aparecer na composição e na portaria."
+        [isRequired]="true"
+        [formControl]="form.controls.nome"
+        [invalid]="erroDe('nome') !== ''"
+        [errorMessage]="erroDe('nome')"
+      />
+      <ui-select
+        fieldLabel="Titularidade"
+        placeholderText="Escolha a titularidade"
+        [isRequired]="true"
+        [choices]="opcoesDeTitularidade"
+        [formControl]="form.controls.titularidade"
+        [invalid]="erroDe('titularidade') !== ''"
+        [errorMessage]="erroDe('titularidade')"
+      />
+      <ui-select
+        fieldLabel="Função na banca"
+        placeholderText="Escolha a função"
+        [isRequired]="true"
+        [choices]="opcoesDeFuncao"
+        [formControl]="form.controls.funcao"
+        [invalid]="erroDe('funcao') !== ''"
+        [errorMessage]="erroDe('funcao')"
+      />
+      <sel-campo-de-data-e-hora
+        rotulo="Início da vigência"
+        [obrigatorio]="true"
+        [controle]="form.controls.vigenteDe"
+        [erro]="erroDe('vigenteDe')"
+      />
+      <sel-campo-de-data-e-hora
+        rotulo="Fim da vigência"
+        ajuda="Hora de Belém. Deixe em branco para a designação ficar sem data de fim."
+        [controle]="form.controls.vigenteAte"
+        [erro]="erroDe('vigenteAte')"
+      />
+    </fieldset>
+  </div>
+  <p role="status" class="sr-only">{{ envio.enviando() ? 'Incluindo a pessoa…' : '' }}</p>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [disabled]="envio.enviando()"
+      (click)="aberto.set(false)"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+      [attr.aria-busy]="envio.enviando() ? 'true' : null"
+      (click)="salvar()"
+    >
+      @if (envio.enviando()) {
+        <ui-spinner spinnerSize="sm" />
+      }
+      Incluir pessoa
+    </button>
+  </ng-container>
+</ui-dialog>

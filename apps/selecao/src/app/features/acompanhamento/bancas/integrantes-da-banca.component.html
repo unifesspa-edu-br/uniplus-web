@@ -1,3 +1,22 @@
+@if (podeDesignar()) {
+  <div class="integrantes__acoes">
+    <button type="button" class="btn btn--primary" (click)="incluir.emit()">
+      Incluir integrante
+    </button>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [disabled]="emMontagem() === 0"
+      (click)="confirmar.emit()"
+    >
+      Confirmar composição
+    </button>
+  </div>
+  @if (emMontagem() === 0) {
+    <p class="field__hint">Não há ninguém em montagem para confirmar.</p>
+  }
+}
+
 @let presidente = presidencia();
 @if (presidente !== null) {
   <p class="integrantes__presidencia" role="status">
@@ -33,6 +52,9 @@
           <th scope="col">Vigência</th>
           <th scope="col">Situação</th>
           <th scope="col">Portaria</th>
+          @if (podeDesignar()) {
+            <th scope="col">Ações</th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -67,6 +89,20 @@
               }
             </td>
             <td data-label="Portaria">{{ integrante.portaria ?? 'Ainda sem portaria' }}</td>
+            @if (podeDesignar()) {
+              <td data-label="Ações">
+                @if (estaEmMontagem(integrante)) {
+                  <button
+                    type="button"
+                    class="btn btn--tertiary"
+                    [disabled]="ocupada()"
+                    (click)="retirar.emit(integrante.designacaoId)"
+                  >
+                    Retirar<span class="sr-only"> {{ integrante.nome }} da composição</span>
+                  </button>
+                }
+              </td>
+            }
           </tr>
         }
       </tbody>

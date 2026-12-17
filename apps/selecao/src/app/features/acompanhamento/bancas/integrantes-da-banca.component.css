@@ -16,3 +16,9 @@
 .integrantes__vigencia {
   color: var(--text-secondary);
 }
+
+.integrantes__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

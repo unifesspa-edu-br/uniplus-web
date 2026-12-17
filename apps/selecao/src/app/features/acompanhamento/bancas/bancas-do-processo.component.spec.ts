@@ -29,11 +29,11 @@ describe('BancasDoProcessoComponent', () => {
   let concedidas: ReturnType<typeof signal<readonly string[]>>;
   let estadoDasPermissoes: ReturnType<typeof signal<string>>;
 
-  const texto = (): string => fixture.nativeElement.textContent ?? '';
+  const texto = (): string => (fixture.nativeElement as HTMLElement).textContent ?? '';
   const botaoDaBanca = (nome: string): HTMLButtonElement =>
-    Array.from(fixture.nativeElement.querySelectorAll<HTMLButtonElement>('button')).find((botao) =>
-      botao.textContent?.includes(nome),
-    ) as HTMLButtonElement;
+    Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+    ).find((botao) => botao.textContent?.includes(nome)) as HTMLButtonElement;
 
   const assentar = async (): Promise<void> => {
     await fixture.whenStable();
@@ -114,7 +114,7 @@ describe('BancasDoProcessoComponent', () => {
     await assentar();
 
     const cabecalhos = Array.from(
-      fixture.nativeElement.querySelectorAll<HTMLElement>('th[scope="col"]'),
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('th[scope="col"]'),
     ).map((th) => th.textContent?.trim());
     expect(cabecalhos).toEqual([
       'Nome',
@@ -177,7 +177,7 @@ describe('BancasDoProcessoComponent', () => {
 
     expect(texto()).toContain('Não foi possível carregar a composição');
     const nova = Array.from(
-      fixture.nativeElement.querySelectorAll<HTMLButtonElement>('button'),
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
     ).find((botao) => botao.textContent?.includes('Tentar novamente')) as HTMLButtonElement;
     nova.click();
     http.expectOne(ROTA_DA_BANCA_DA_ETAPA + '/composicao').flush(composicao());

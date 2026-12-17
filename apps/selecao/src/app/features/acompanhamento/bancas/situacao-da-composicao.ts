@@ -3,7 +3,11 @@ import type {
   DesignacaoDaComposicaoDto,
   SubstituicaoNaBancaDto,
 } from '@uniplus/shared-data/selecao';
-import { FuncaoNaBancaCodigo, TitularidadeNaBancaCodigo } from '@uniplus/shared-data/selecao';
+import {
+  EstadoDaDesignacaoNaBancaCodigo,
+  FuncaoNaBancaCodigo,
+  TitularidadeNaBancaCodigo,
+} from '@uniplus/shared-data/selecao';
 
 /** Quem está na presidência no momento da consulta, e se é por substituição registrada. */
 export interface PresidenciaNoMomento {
@@ -85,4 +89,13 @@ export function nomeDaDesignacao<T extends string | null>(
 ): string | T {
   const designacao = composicao.designacoes.find((item) => item.designacaoId === designacaoId);
   return designacao?.nome ?? semNome;
+}
+
+/** Quem ainda está em montagem: pode ser retirado e passa a valer com a confirmação. */
+export function estaEmMontagem(designacao: DesignacaoDaComposicaoDto): boolean {
+  return designacao.estado.codigo === EstadoDaDesignacaoNaBancaCodigo.EM_MONTAGEM;
+}
+
+export function quantosEmMontagem(composicao: ComposicaoDaBancaDto): number {
+  return composicao.designacoes.filter(estaEmMontagem).length;
 }

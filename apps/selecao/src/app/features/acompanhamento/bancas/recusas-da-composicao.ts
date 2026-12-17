@@ -1,4 +1,10 @@
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  MENSAGEM_SEM_RESPOSTA,
+  ehFalhaDoCliente,
+  type ProblemDetails,
+} from '@uniplus/shared-core/http';
+
+import type { RecusaDoComando } from './envio-do-comando';
 
 const PREFIXO = 'uniplus.selecao.banca.';
 
@@ -72,11 +78,39 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
     'Uma das pessoas já é titular de outra banca paralela do mesmo tipo e da mesma competência. Escolha outra pessoa como titular, ou retire a designação dela na outra banca, antes de confirmar.',
 };
 
+function sufixoDoCodigo(codigo: string): string {
+  return codigo.startsWith(PREFIXO) ? codigo.slice(PREFIXO.length) : codigo;
+}
+
 function textoDoCodigo(codigo: string, mensagemDaApi: string): string {
   const proprio = codigo.startsWith(PREFIXO)
-    ? TEXTOS_DAS_RECUSAS_DA_COMPOSICAO[codigo.slice(PREFIXO.length)]
+    ? TEXTOS_DAS_RECUSAS_DA_COMPOSICAO[sufixoDoCodigo(codigo)]
     : undefined;
   return proprio ?? mensagemDaApi;
+}
+
+interface CausaDaRecusa {
+  readonly codigo: string;
+  readonly texto: string;
+}
+
+/** O que dizer quando o servidor pode ter executado o comando sem confirmar. */
+export const TEXTO_DA_RESPOSTA_INCERTA =
+  'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a composição da banca.';
+
+function causasDaRecusa(problema: ProblemDetails): readonly CausaDaRecusa[] {
+  if (ehFalhaDoCliente(problema)) {
+    return [{ codigo: problema.code, texto: MENSAGEM_SEM_RESPOSTA }];
+  }
+  const causas = problema.errors ?? [];
+  if (causas.length === 0) {
+    const texto = textoDoCodigo(problema.code, problema.detail ?? problema.title);
+    return [{ codigo: problema.code, texto }];
+  }
+  return causas.map((causa) => ({
+    codigo: causa.code,
+    texto: textoDoCodigo(causa.code, causa.message),
+  }));
 }
 
 /**
@@ -85,10 +119,30 @@ function textoDoCodigo(codigo: string, mensagemDaApi: string): string {
  * limite de tamanho) mostra a mensagem que a API enviou, que já está em português.
  */
 export function mensagensDaRecusaDaComposicao(problema: ProblemDetails): readonly string[] {
-  const causas = problema.errors ?? [];
-  const textos =
-    causas.length > 0
-      ? causas.map((causa) => textoDoCodigo(causa.code, causa.message))
-      : [textoDoCodigo(problema.code, problema.detail ?? problema.title)];
-  return [...new Set(textos)];
+  return [...new Set(causasDaRecusa(problema).map((causa) => causa.texto))];
+}
+
+/** A recusa pronta para a tela: o texto de cada campo, os avisos gerais e se o resultado é incerto. */
+export interface RecusaVista {
+  readonly campos: Readonly<Record<string, string>>;
+  readonly gerais: readonly string[];
+  readonly incerta: boolean;
+}
+
+/**
+ * Separa as causas da recusa entre as que cabem junto de um campo, pelo mapa de código para campo
+ * de quem pergunta, e as gerais. A primeira causa de cada campo é a que aparece nele.
+ */
+export function recusaVista(
+  recusa: RecusaDoComando | null,
+  campoDoCodigo: Readonly<Record<string, string>>,
+): RecusaVista {
+  const campos: Record<string, string> = {};
+  const gerais: string[] = [];
+  for (const causa of recusa?.problema ? causasDaRecusa(recusa.problema) : []) {
+    const campo = campoDoCodigo[sufixoDoCodigo(causa.codigo)];
+    if (campo !== undefined) campos[campo] ??= causa.texto;
+    else if (!gerais.includes(causa.texto)) gerais.push(causa.texto);
+  }
+  return { campos, gerais, incerta: recusa?.incerta ?? false };
 }
