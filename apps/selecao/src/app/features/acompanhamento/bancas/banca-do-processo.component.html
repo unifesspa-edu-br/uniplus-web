@@ -49,6 +49,8 @@
           (confirmar)="confirmando.set(true)"
           (retirar)="retirar($event)"
           (revogar)="revogando.set($event)"
+          (substituir)="substituindo.set(true)"
+          (anteciparFim)="encerrando.set($event)"
         />
         @if (podeDesignar()) {
           <sel-incluir-integrante-dialog
@@ -66,6 +68,30 @@
             [local]="banca().local"
             [(designacao)]="revogando"
             (atualizar)="lerDeNovo()"
+          />
+          <sel-substituir-presidencia-dialog
+            [local]="banca().local"
+            [composicao]="situacao.composicao"
+            [(aberto)]="substituindo"
+            (atualizar)="lerDeNovo()"
+          />
+          @let alvo = encerrando();
+          <ui-confirm-dialog
+            [visible]="alvo !== null"
+            (visibleChange)="encerrando.set(null)"
+            heading="Encerrar a substituição antes do prazo"
+            [message]="
+              alvo === null
+                ? ''
+                : 'Encerrar agora a substituição de ' +
+                  nomeDe(situacao.composicao, alvo.designacaoSubstituidaId) +
+                  ' por ' +
+                  nomeDe(situacao.composicao, alvo.designacaoSubstitutaId) +
+                  '? A presidência volta a quem foi substituído na hora.'
+            "
+            confirmLabel="Encerrar substituição"
+            confirmVariant="danger"
+            (confirmed)="encerrarAntes()"
           />
         }
       }

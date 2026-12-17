@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { FuncaoNaBancaCodigo, TitularidadeNaBancaCodigo } from '@uniplus/shared-data/selecao';
 
-import { pedidoDeConfirmacao, pedidoDeIntegrante } from './pedidos-da-composicao';
+import {
+  pedidoDeConfirmacao,
+  pedidoDeIntegrante,
+  pedidoDeSubstituicao,
+} from './pedidos-da-composicao';
 
 const EMISSOR = 'http://localhost:8080/realms/unifesspa';
 
@@ -43,6 +47,26 @@ describe('pedidoDeConfirmacao', () => {
   it('leva o número da portaria sem os espaços das pontas', () => {
     expect(pedidoDeConfirmacao(' Portaria 12/2027 ')).toEqual({
       numeroDaPortaria: 'Portaria 12/2027',
+    });
+  });
+});
+
+describe('pedidoDeSubstituicao', () => {
+  it('leva as duas designações, o período no fuso institucional e o motivo sem os espaços das pontas', () => {
+    const pedido = pedidoDeSubstituicao({
+      substituida: 'a',
+      substituta: 'b',
+      inicio: '2027-03-01T08:00',
+      fim: '2027-03-15T18:00',
+      motivo: ' Licença médica ',
+    });
+
+    expect(pedido).toEqual({
+      designacaoSubstituidaId: 'a',
+      designacaoSubstitutaId: 'b',
+      inicio: '2027-03-01T08:00:00-03:00',
+      fim: '2027-03-15T18:00:00-03:00',
+      motivo: 'Licença médica',
     });
   });
 });

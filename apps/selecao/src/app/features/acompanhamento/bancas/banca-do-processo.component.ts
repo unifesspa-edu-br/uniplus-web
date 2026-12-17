@@ -8,9 +8,14 @@ import {
   signal,
 } from '@angular/core';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import type { DesignacaoDaComposicaoDto } from '@uniplus/shared-data/selecao';
+import type {
+  ComposicaoDaBancaDto,
+  DesignacaoDaComposicaoDto,
+  SubstituicaoNaBancaDto,
+} from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
+  ConfirmDialogComponent,
   EmptyStateComponent,
   FalhaDeLeituraComponent,
   SpinnerComponent,
@@ -24,7 +29,8 @@ import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.co
 import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
 import { LeituraDaComposicao } from './leitura-da-composicao';
 import { RevogarDesignacaoDialogComponent } from './revogar-designacao-dialog.component';
-import { quantosEmMontagem } from './situacao-da-composicao';
+import { SubstituirPresidenciaDialogComponent } from './substituir-presidencia-dialog.component';
+import { nomeDaDesignacao, quantosEmMontagem } from './situacao-da-composicao';
 
 /**
  * Uma banca do processo: o nome, o recorte e, ao abrir, a composição. A composição só é pedida
@@ -37,11 +43,13 @@ import { quantosEmMontagem } from './situacao-da-composicao';
   imports: [
     AlertComponent,
     ConfirmarComposicaoDialogComponent,
+    ConfirmDialogComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
     IncluirIntegranteDialogComponent,
     IntegrantesDaBancaComponent,
     RevogarDesignacaoDialogComponent,
+    SubstituirPresidenciaDialogComponent,
     SpinnerComponent,
   ],
   providers: [LeituraDaComposicao, AcoesDaComposicao],
@@ -59,6 +67,8 @@ export class BancaDoProcessoComponent {
   protected readonly aberta = signal(false);
   protected readonly incluindo = signal(false);
   protected readonly confirmando = signal(false);
+  protected readonly substituindo = signal(false);
+  protected readonly encerrando = signal<SubstituicaoNaBancaDto | null>(null);
   protected readonly revogando = signal<DesignacaoDaComposicaoDto | null>(null);
   private readonly permissoes = inject(PermissoesService);
   protected readonly podeDesignar = computed(() =>
@@ -93,6 +103,17 @@ export class BancaDoProcessoComponent {
   }
 
   protected readonly emMontagem = quantosEmMontagem;
+
+  protected async encerrarAntes(): Promise<void> {
+    const alvo = this.encerrando();
+    if (alvo === null) return;
+    await this.acoes.anteciparFim(this.banca().local, alvo.id);
+    this.lerDeNovo();
+  }
+
+  protected nomeDe(composicao: ComposicaoDaBancaDto, designacaoId: string): string {
+    return nomeDaDesignacao(composicao, designacaoId, 'pessoa sem nome informado');
+  }
 
   protected async retirar(designacaoId: string): Promise<void> {
     await this.acoes.retirar(this.banca().local, designacaoId);

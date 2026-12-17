@@ -11,9 +11,22 @@
     >
       Confirmar composição
     </button>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [disabled]="!podeSubstituir()"
+      (click)="substituir.emit()"
+    >
+      Registrar substituição da presidência
+    </button>
   </div>
   @if (emMontagem() === 0) {
     <p class="field__hint">Não há ninguém em montagem para confirmar.</p>
+  }
+  @if (!podeSubstituir()) {
+    <p class="field__hint">
+      A substituição da presidência só pode ser registrada depois de confirmar a composição.
+    </p>
   }
 }
 
@@ -141,6 +154,9 @@
           <th scope="col">Substituta</th>
           <th scope="col">Início</th>
           <th scope="col">Fim</th>
+          @if (podeDesignar()) {
+            <th scope="col">Ações</th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -152,6 +168,22 @@
             <td data-label="Substituta">{{ nomeDe(substituicao.designacaoSubstitutaId) }}</td>
             <td data-label="Início">{{ instanteLegivel(substituicao.iniciadaEm) }}</td>
             <td data-label="Fim">{{ instanteLegivel(substituicao.encerradaEm) }}</td>
+            @if (podeDesignar()) {
+              <td data-label="Ações">
+                @if (aindaNaoTerminou(substituicao)) {
+                  <button
+                    type="button"
+                    class="btn btn--tertiary"
+                    [disabled]="ocupada()"
+                    (click)="anteciparFim.emit(substituicao)"
+                  >
+                    Encerrar antes do prazo<span class="sr-only">
+                      a substituição de {{ nomeDe(substituicao.designacaoSubstituidaId) }}</span
+                    >
+                  </button>
+                }
+              </td>
+            }
           </tr>
         }
       </tbody>
