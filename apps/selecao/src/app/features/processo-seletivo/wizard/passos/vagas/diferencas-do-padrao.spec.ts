@@ -55,7 +55,11 @@ describe('ofertasForaDoPadrao', () => {
       'c',
     ]);
     expect(ofertasForaDoPadrao(ofertas, rotulo)[0].diferencas).toEqual([
-      'Esta oferta não segue o padrão.',
+      'Regra de distribuição: DISTRIB-VAGAS-INSTITUCIONAL · versão 1.0',
+      'Percentual de reserva: 0,5',
+      'Regra de ajuste: não se aplica',
+      'Referência de reserva demográfica: não declarada',
+      'Modalidades: AC, AC_PCD',
     ]);
     expect(haOfertaForaDoPadrao(ofertas)).toBe(true);
   });

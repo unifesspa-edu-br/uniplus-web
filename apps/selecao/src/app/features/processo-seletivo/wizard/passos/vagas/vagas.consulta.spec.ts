@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { ORGANIZACAO_BASE_PATH } from '@uniplus/shared-data/organizacao';
@@ -31,6 +31,7 @@ describe('VagasPassoComponent — consulta', () => {
   let store: ProcessoSeletivoStore;
   let controller: HttpTestingController;
   let tela: HTMLElement;
+  let fixture: ComponentFixture<VagasPassoComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -50,7 +51,7 @@ describe('VagasPassoComponent — consulta', () => {
       ],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(VagasPassoComponent);
+    fixture = TestBed.createComponent(VagasPassoComponent);
     store = TestBed.inject(ProcessoSeletivoStore);
     controller = TestBed.inject(HttpTestingController);
     tela = fixture.nativeElement as HTMLElement;
@@ -100,5 +101,24 @@ describe('VagasPassoComponent — consulta', () => {
     expect(
       Array.from(tabela.querySelectorAll('thead th')).map((th) => th.textContent?.trim()),
     ).not.toContain('Ações');
+  });
+
+  it('informa as configurações próprias sem apresentar um padrão ou ações', () => {
+    store.projetarSecao('vagas', {
+      ofertas: [
+        { ...distribuicao(OFERTA), propria: true },
+        { ...distribuicao(OUTRA_OFERTA), propria: true },
+      ],
+    });
+    fixture.detectChanges();
+
+    expect(leitura()).toContain(
+      'Este processo foi gravado com ofertas diferentes, cada uma com a sua configuração.',
+    );
+    expect(leitura()).not.toContain('Escolha o padrão');
+    expect(leitura()).not.toContain('Voltar ao padrão');
+    expect(leitura()).not.toContain('Padrão desta distribuição');
+    expect(tela.querySelectorAll('.step-card button')).toHaveLength(0);
+    expect(tela.querySelectorAll('table.vagas-table tbody tr')).toHaveLength(2);
   });
 });

@@ -23,17 +23,26 @@ export function ofertasForaDoPadrao(
   rotuloDaReferencia: RotuloDaReferencia,
 ): OfertaForaDoPadrao[] {
   const seguidora = ofertas.find((oferta) => oferta.propria !== true);
-  if (seguidora === undefined) return ofertasSemSeguidora(ofertas);
+  if (seguidora === undefined) return ofertasSemSeguidora(ofertas, rotuloDaReferencia);
   const padrao = padraoDaOferta(seguidora);
   return ofertas
     .filter((oferta) => oferta.propria === true && !seguemOMesmoPadrao(oferta, padrao))
     .map((oferta) => descreverOfertaForaDoPadrao(oferta, padrao, rotuloDaReferencia));
 }
 
-function ofertasSemSeguidora(ofertas: readonly DistribuicaoDeVagas[]): OfertaForaDoPadrao[] {
+function ofertasSemSeguidora(
+  ofertas: readonly DistribuicaoDeVagas[],
+  rotuloDaReferencia: RotuloDaReferencia,
+): OfertaForaDoPadrao[] {
   return ofertas.map((oferta) => ({
     ofertaCursoId: oferta.ofertaCursoId,
-    diferencas: ['Esta oferta não segue o padrão.'],
+    diferencas: [
+      `Regra de distribuição: ${regraEmTexto(oferta)}`,
+      `Percentual de reserva: ${oferta.pr || NAO_SE_APLICA}`,
+      `Regra de ajuste: ${ajusteEmTexto(oferta)}`,
+      `Referência de reserva demográfica: ${rotuloDaReferencia(oferta.referenciaReservaDemograficaId)}`,
+      `Modalidades: ${codigos(oferta.modalidades) || NAO_SE_APLICA}`,
+    ],
   }));
 }
 
