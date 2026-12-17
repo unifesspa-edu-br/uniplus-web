@@ -134,7 +134,9 @@ div[vw]{position:fixed;max-width:95vw;min-height:40px;min-width:40px;z-index:214
 
   .portal-faixa-inferior div[vw].enabled [vw-plugin-wrapper] {
     position: fixed !important;
-    inset: auto auto calc(var(--faixa-inferior-height) + var(--space-2)) var(--space-4) !important;
+    inset: auto auto calc(var(--faixa-inferior-height) + env(safe-area-inset-bottom, 0px) + var(--space-2)) var(--space-4) !important;
+    max-height: calc(100vh - var(--faixa-inferior-height) - env(safe-area-inset-bottom, 0px) - var(--space-2)) !important;
+    overflow-y: auto !important;
     max-width: calc(100vw - 2 * var(--space-4)) !important;
     z-index: 101 !important;
   }
