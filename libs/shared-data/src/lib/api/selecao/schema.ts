@@ -1660,7 +1660,7 @@ export interface paths {
         readonly get: operations["ObterRascunhoDeProcessoSeletivo"];
         /**
          * Substitui o documento inteiro do rascunho
-         * @description Substitui o documento inteiro do rascunho. O corpo é o documento completo: todo bloco que o corpo não traz é apagado, e nada é mesclado com o que estava salvo. Uma lista enviada como [] continua presente e declara nenhum item; só o bloco omitido é apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as referências entre as partes (decisões, dados, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribuição de vagas é identificada por ofertaCursoCodigo e não tem chave. O id da raiz e os campos somente de leitura enviados são ignorados: vale o rascunho da rota. Exige o If-Match da revisão lida. Se outra operação no mesmo rascunho ainda não tiver terminado e a espera passar do limite, a resposta é 503, nada é gravado e o envio pode ser repetido. Devolva permiteEnviarComOCadastroEmAnalise em cada formulário para preservá-la; a omissão a retira.
+         * @description Substitui o documento inteiro do rascunho. O corpo é o documento completo: todo bloco que o corpo não traz é apagado, e nada é mesclado com o que estava salvo. Uma lista vazia equivale à ausência quando a regra da lista assim determina; o bloco omitido é apagado. Para mudar uma parte, leia o rascunho pelo GET, altere a parte e envie o documento inteiro. Devolva a chave de cada parte que o esquema identifica por chave, como a leitura a trouxe, porque as referências entre as partes (decisões, dados, produtos) usam a chave; essa parte, sem a chave, recusa o salvamento (422). A distribuição de vagas é identificada por ofertaCursoCodigo e não tem chave. O id da raiz e os campos somente de leitura enviados são ignorados: vale o rascunho da rota. Exige o If-Match da revisão lida. Se outra operação no mesmo rascunho ainda não tiver terminado e a espera passar do limite, a resposta é 503, nada é gravado e o envio pode ser repetido. Devolva a lista integral de assinantes de cada fase e permiteEnviarComOCadastroEmAnalise de cada formulário para preservá-los; a omissão os retira.
          */
         readonly put: operations["SubstituirRascunhoDeProcessoSeletivo"];
         readonly post?: never;
@@ -1696,6 +1696,22 @@ export interface paths {
         };
         /** Conformidade legal do rascunho */
         readonly get: operations["VerificarConformidadeLegalDoRascunho"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/rascunhos-de-processos-seletivos/{id}/fases/{chave}/assinantes-elegiveis": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarAssinantesElegiveisDoRascunho"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -2446,6 +2462,11 @@ export interface components {
             readonly tamanhoBytes: number;
             /** Format: uri */
             readonly urlDownload: string;
+        };
+        readonly AssinanteElegivelDto: {
+            readonly codigo: string;
+            readonly nome: string;
+            readonly unidade: components["schemas"]["UnidadeDoAssinanteDto"];
         };
         readonly AtendimentoCertameDto: {
             readonly condicoes: readonly components["schemas"]["CondicaoAtendimentoCertameDto"][];
@@ -4678,7 +4699,7 @@ export interface components {
             readonly regraDeHomologacao?: components["schemas"]["DocumentoDaConfiguracaoHomologacao"];
             /**
              * Assinantes da fase
-             * @description Pessoas que assinam o documento da fase, em ordem, cada uma citada pelo identificador da conta dela no Uni+. O documento não traz o nome nem qualquer dado pessoal: o nome vem do cadastro de assinantes na emissão. A pessoa aparece uma única vez.
+             * @description Pessoas que assinam o documento da fase, em ordem, cada uma citada pelo identificador da conta dela no Uni+. O documento não traz o nome nem qualquer dado pessoal: o nome vem do cadastro de assinantes na emissão. Uma pessoa repetida é indicada no diagnóstico do rascunho.
              */
             readonly assinantes?: readonly components["schemas"]["DocumentoDaConfiguracaoComunsIdentificadorDaConta"][];
         };
@@ -9592,6 +9613,10 @@ export interface components {
             readonly cidadeCodigoIbge: null | string;
             readonly cidadeNome: null | string;
             readonly cidadeUf: null | string;
+        };
+        readonly UnidadeDoAssinanteDto: {
+            readonly nome: string;
+            readonly sigla: string;
         };
         readonly UnidadeDoPrazoDeEmissao: {
             readonly codigo: components["schemas"]["UnidadeDoPrazoDeEmissaoCodigo"];
@@ -19656,6 +19681,65 @@ export interface operations {
             };
             /** @description O Geo não respondeu e a localidade ou os municípios de prova não puderam ser conferidos. */
             readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarAssinantesElegiveisDoRascunho: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+                readonly chave: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.assinantes-elegiveis.v1+json": readonly components["schemas"]["AssinanteElegivelDto"][];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Autenticado, mas sem a autorização exigida pela rota (ex.: a role plataforma-admin). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
