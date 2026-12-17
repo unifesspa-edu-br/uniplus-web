@@ -328,6 +328,14 @@
   }
 }
 
+@media screen and (min-width: 480px) and (max-width: 1279px) {
+  .portal-main,
+  .portal-footer__top,
+  .portal-footer__bottom {
+    padding-right: 80px;
+  }
+}
+
 /* Acima de 480px a faixa não existe: o footer se dissolve no DOM e os
    botões voltam ao posicionamento flutuante original (CSS do plugin e do
    BackToTopComponent). */

@@ -154,6 +154,31 @@ describe('PortalShellComponent — rolagem e impressão', () => {
       'var(--faixa-inferior-height)',
     );
   });
+  it('mantém os controles na faixa identificada e fora da impressão', async () => {
+    const fixture = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    const faixa = host.querySelector('footer.portal-faixa-inferior.u-no-print');
+    expect(faixa?.getAttribute('aria-label')).toBe('Ações de acessibilidade e navegação');
+    expect(Array.from(faixa?.children ?? []).map((filho) => filho.tagName.toLowerCase())).toEqual([
+      'ui-vlibras-loader',
+      'ui-back-to-top',
+    ]);
+    expect(faixa?.querySelector('[vw-access-button]')?.getAttribute('aria-label')).toBe(
+      'Abrir VLibras',
+    );
+    expect(faixa?.querySelector('.uni-back-to-top')?.getAttribute('aria-label')).toBe(
+      'Voltar ao topo do conteúdo',
+    );
+  });
+
+  it('reserva 80 px à direita somente entre 480 e 1279 px', () => {
+    const media = 'screen and (min-width: 480px) and (max-width: 1279px)';
+    for (const seletor of ['.portal-main', '.portal-footer__top', '.portal-footer__bottom']) {
+      expect(regra(seletor, media).get('padding-right')).toBe('80px');
+      expect(regra(seletor, '(max-width: 479px)').has('padding-right')).toBe(false);
+      expect(regra(seletor, '(max-width: 479px)').has('padding-inline-end')).toBe(false);
+    }
+  });
   const janelaBaixa = '(max-height: 500px)';
   const indiceDaMidia = (condicao: string) =>
     folha.nodes.findIndex(
