@@ -35,7 +35,7 @@ import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-subs
 import { pedidoDeSubstituicao } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
 import { erroDoCampo, recusaVista } from './recusas-da-composicao';
-import { LIMITE_DO_MOTIVO } from './situacao-da-composicao';
+import { LIMITE_DO_MOTIVO, textoDoLimite } from './situacao-da-composicao';
 
 type CampoDoFormulario = 'substituida' | 'substituta' | 'inicio' | 'fim' | 'motivo';
 
@@ -91,7 +91,7 @@ export class SubstituirPresidenciaDialogComponent {
 
   protected readonly envio = new EnvioDoComando();
   protected readonly idDoCorpo = `sel-substituir-presidencia-${++semente}`;
-  protected readonly limiteDoMotivo = LIMITE_DO_MOTIVO;
+  protected readonly dicaDoMotivo = textoDoLimite(LIMITE_DO_MOTIVO);
   protected readonly conferido = signal(false);
   protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), CAMPO_DA_RECUSA));
   protected readonly quemSeSubstitui = computed(() => opcoesDeQuemSeSubstitui(this.composicao()));
@@ -150,7 +150,7 @@ export class SubstituirPresidenciaDialogComponent {
   private erroLocal(campo: CampoDoFormulario): string {
     if (this.form.controls[campo].hasError('incompleta')) return MENSAGEM_DE_DATA_INCOMPLETA;
     return this.form.controls[campo].hasError('maxlength')
-      ? `Use até ${LIMITE_DO_MOTIVO} caracteres.`
+      ? textoDoLimite(LIMITE_DO_MOTIVO)
       : INFORME[campo];
   }
 }

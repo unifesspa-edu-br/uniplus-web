@@ -12,6 +12,10 @@ import { LIMITE_DA_CONTA, LIMITE_DA_PORTARIA, LIMITE_DO_MOTIVO } from './situaca
 
 const PREFIXO = 'uniplus.selecao.banca.';
 
+/** Dito pela API e também ao conferir o campo antes de enviar. */
+export const TEXTO_DO_INICIO_DA_VIGENCIA =
+  'Informe a data e a hora em que a designação começa a valer.';
+
 /**
  * O que cada recusa da composição de uma banca quer dizer e o que fazer. Os códigos são os que a
  * API declara para as rotas de composição, designação, confirmação, revogação e substituição.
@@ -21,7 +25,7 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
   funcao_incompativel:
     'A presidência e a vice-presidência só podem ser de pessoas titulares. Troque a função ou a titularidade da pessoa.',
   identificacao_da_pessoa_invalida: `A identificação da pessoa não é válida. Informe o identificador da conta no Uni+ com até ${LIMITE_DA_CONTA} caracteres, sem caracteres de controle.`,
-  inicio_da_vigencia_obrigatorio: 'Informe a data e a hora em que a designação começa a valer.',
+  inicio_da_vigencia_obrigatorio: TEXTO_DO_INICIO_DA_VIGENCIA,
   nao_encontrada:
     'A banca não consta na configuração publicada do processo, ou você não tem acesso à unidade que responde por ela. Atualize a página e confira a banca.',
   titularidade_desconhecida: 'A titularidade informada não existe. Escolha titular ou suplente.',
@@ -91,30 +95,31 @@ function textoDoCodigo(codigo: string, mensagemDaApi: string): string {
   return proprio ?? mensagemDaApi;
 }
 
-interface CausaDaRecusa {
-  readonly codigo: string;
-  readonly texto: string;
-  readonly pagina: string | null;
-}
-
 /** O que dizer quando o servidor pode ter executado o comando sem confirmar. */
 export const TEXTO_DA_RESPOSTA_INCERTA =
   'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a composição da banca.';
 
-function causasDaRecusa(problema: ProblemDetails): readonly CausaDaRecusa[] {
+function causaDaRecusa(
+  problema: ProblemDetails,
+  codigo: string,
+  mensagemDaApi: string,
+): RecusaDoCampo {
+  return {
+    codigo,
+    mensagem: textoDoCodigo(codigo, mensagemDaApi),
+    pagina: paginaDoErro(problema, codigo),
+  };
+}
+
+function causasDaRecusa(problema: ProblemDetails): readonly RecusaDoCampo[] {
   if (ehFalhaDoCliente(problema)) {
-    return [{ codigo: problema.code, texto: MENSAGEM_SEM_RESPOSTA, pagina: null }];
+    return [{ codigo: problema.code, mensagem: MENSAGEM_SEM_RESPOSTA, pagina: null }];
   }
   const causas = problema.errors ?? [];
   if (causas.length === 0) {
-    const texto = textoDoCodigo(problema.code, problema.detail ?? problema.title);
-    return [{ codigo: problema.code, texto, pagina: paginaDoErro(problema, problema.code) }];
+    return [causaDaRecusa(problema, problema.code, problema.detail ?? problema.title)];
   }
-  return causas.map((causa) => ({
-    codigo: causa.code,
-    texto: textoDoCodigo(causa.code, causa.message),
-    pagina: paginaDoErro(problema, causa.code),
-  }));
+  return causas.map((causa) => causaDaRecusa(problema, causa.code, causa.message));
 }
 
 /**
@@ -123,15 +128,11 @@ function causasDaRecusa(problema: ProblemDetails): readonly CausaDaRecusa[] {
  * limite de tamanho) mostra a mensagem que a API enviou, que já está em português.
  */
 export function mensagensDaRecusaDaComposicao(problema: ProblemDetails): readonly string[] {
-  return [...new Set(causasDaRecusa(problema).map((causa) => causa.texto))];
+  return [...new Set(causasDaRecusa(problema).map((causa) => causa.mensagem))];
 }
 
-function mesmaCausa(aviso: RecusaDoCampo, causa: CausaDaRecusa): boolean {
-  return aviso.codigo === causa.codigo && aviso.mensagem === causa.texto;
-}
-
-function recusaDoCampo(causa: CausaDaRecusa): RecusaDoCampo {
-  return { codigo: causa.codigo, mensagem: causa.texto, pagina: causa.pagina };
+function mesmaCausa(a: RecusaDoCampo, b: RecusaDoCampo): boolean {
+  return a.codigo === b.codigo && a.mensagem === b.mensagem;
 }
 
 /** A recusa pronta para a tela: o texto de cada campo, as causas do aviso do diálogo e se o resultado é incerto. */
@@ -154,8 +155,8 @@ export function recusaVista(
   const gerais: RecusaDoCampo[] = [];
   for (const causa of recusa?.problema ? causasDaRecusa(recusa.problema) : []) {
     const campo = campoDoCodigo[sufixoDoCodigo(causa.codigo)];
-    if (campo !== undefined) campos[campo] ??= causa.texto;
-    if (!gerais.some((g) => mesmaCausa(g, causa))) gerais.push(recusaDoCampo(causa));
+    if (campo !== undefined) campos[campo] ??= causa.mensagem;
+    if (!gerais.some((g) => mesmaCausa(g, causa))) gerais.push(causa);
   }
   return { campos, gerais, incerta: recusa?.incerta ?? false };
 }

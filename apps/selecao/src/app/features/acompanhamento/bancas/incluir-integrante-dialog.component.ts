@@ -37,8 +37,8 @@ import { EnvioDoComando } from './envio-do-comando';
 import { levarOFocoARecusa } from './foco-da-recusa';
 import { pedidoDeIntegrante } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { erroDoCampo, recusaVista } from './recusas-da-composicao';
-import { LIMITE_DA_CONTA } from './situacao-da-composicao';
+import { TEXTO_DO_INICIO_DA_VIGENCIA, erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { LIMITE_DA_CONTA, textoDoLimite } from './situacao-da-composicao';
 import { OPCOES_DE_FUNCAO, OPCOES_DE_TITULARIDADE } from './rotulos-da-composicao';
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = {
@@ -55,7 +55,7 @@ const INFORME: Readonly<Record<string, string>> = {
   nome: 'Informe o nome da pessoa, como deve aparecer na composição.',
   titularidade: 'Escolha a titularidade.',
   funcao: 'Escolha a função.',
-  vigenteDe: 'Informe a data e a hora em que a designação começa a valer.',
+  vigenteDe: TEXTO_DO_INICIO_DA_VIGENCIA,
 };
 
 type CampoDoFormulario =
@@ -179,7 +179,7 @@ export class IncluirIntegranteDialogComponent {
   private erroLocal(campo: CampoDoFormulario): string {
     const controle = this.form.get(campo);
     if (controle?.hasError('incompleta')) return MENSAGEM_DE_DATA_INCOMPLETA;
-    if (controle?.hasError('maxlength')) return `Use até ${LIMITE_DA_CONTA} caracteres.`;
+    if (controle?.hasError('maxlength')) return textoDoLimite(LIMITE_DA_CONTA);
     return INFORME[campo] ?? '';
   }
 }
