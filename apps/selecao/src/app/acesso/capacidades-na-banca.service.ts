@@ -29,6 +29,9 @@ export class CapacidadesNaBancaDoProcesso {
 
   private readonly leituras = signal<ReadonlyMap<string, LeituraDeCapacidades>>(new Map());
   private readonly emAndamento = new Map<string, Promise<LeituraDeCapacidades>>();
+  private chaveDaLeitura(processoId: string, comoApoio: boolean): string {
+    return `${processoId}|${comoApoio ? 'apoio' : 'guarda'}`;
+  }
   private readonly pessoa = computed(() => pessoaDaSessao(this.auth.sessao()));
   private pessoaDaMemoria: string | null = null;
   private geracao = 0;
@@ -44,17 +47,18 @@ export class CapacidadesNaBancaDoProcesso {
   }
 
   /**
-   * Lê de novo na API; chamadas ao mesmo tempo para o mesmo processo dividem a mesma leitura. Quem
+   * Lê de novo na API; chamadas ao mesmo tempo, para o mesmo processo e com o mesmo tratamento da recusa, dividem a mesma leitura. Quem
    * só apoia a tela (e mostra a falha por conta própria) passa `comoApoio`, para a recusa não
    * levar a pessoa para fora da página. Enquanto a leitura corre, o valor guardado fica `lendo`.
    */
   ler(processoId: string, comoApoio = false): Promise<LeituraDeCapacidades> {
     this.descartarSePessoaMudou();
-    const andamento = this.emAndamento.get(processoId);
+    const chave = this.chaveDaLeitura(processoId, comoApoio);
+    const andamento = this.emAndamento.get(chave);
     if (andamento) return andamento;
     this.guardar(processoId, { estado: 'lendo' });
     const leitura = this.lerParaAPessoaAtual(processoId, comoApoio);
-    this.emAndamento.set(processoId, leitura);
+    this.emAndamento.set(chave, leitura);
     return leitura;
   }
 
@@ -67,7 +71,7 @@ export class CapacidadesNaBancaDoProcesso {
     const resultado = await this.consultar(processoId, comoApoio);
     this.descartarSePessoaMudou();
     if (geracao !== this.geracao) return this.ler(processoId, comoApoio);
-    this.emAndamento.delete(processoId);
+    this.emAndamento.delete(this.chaveDaLeitura(processoId, comoApoio));
     this.guardar(processoId, resultado);
     return resultado;
   }
