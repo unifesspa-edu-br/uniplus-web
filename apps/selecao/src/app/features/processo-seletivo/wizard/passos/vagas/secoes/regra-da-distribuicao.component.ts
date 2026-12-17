@@ -40,13 +40,19 @@ export class RegraDaDistribuicaoComponent {
    */
   private readonly campoDeRegra = viewChild<ElementRef<HTMLSelectElement>>('campoRegra');
 
+  /** A confirmação aberta pelo padrão; a aberta por uma oferta própria não é deste seletor. */
+  private readonly trocaPendenteDoPadrao = computed(() => {
+    const pendente = this.estado.trocaDeRegraPendente();
+    return pendente?.ofertaCursoId === null ? pendente : null;
+  });
+
   /**
    * O valor que o `<select>` exibe: a escolha pendente enquanto ela aguarda confirmação, o padrão
    * vigente fora disso. Ligar `[ngModel]` direto ao padrão faria cancelar a troca não voltar a
    * tela, porque o padrão nunca muda ao cancelar; este computed muda em cada transição.
    */
   protected readonly valorDoSelectDeRegra = computed(() => {
-    const pendente = this.estado.trocaDeRegraPendente();
+    const pendente = this.trocaPendenteDoPadrao();
     const padrao = this.estado.padrao();
     return pendente !== null
       ? `${pendente.codigo}|${pendente.versao}`
@@ -94,7 +100,7 @@ export class RegraDaDistribuicaoComponent {
   }
 
   confirmarTroca(): void {
-    const pendente = this.estado.trocaDeRegraPendente();
+    const pendente = this.trocaPendenteDoPadrao();
     if (pendente === null) return;
 
     this.estado.trocaDeRegraPendente.set(null);
@@ -102,6 +108,8 @@ export class RegraDaDistribuicaoComponent {
   }
 
   cancelarTroca(): void {
+    if (this.trocaPendenteDoPadrao() === null) return;
+
     this.estado.trocaDeRegraPendente.set(null);
 
     const elemento = this.campoDeRegra()?.nativeElement;
