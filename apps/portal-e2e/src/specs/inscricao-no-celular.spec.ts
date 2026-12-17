@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { assertReflowContract, elementosCobertos } from '@uniplus/shared-e2e';
-import { elementosAlemDaJanela } from '../support/elementos-alem-da-janela';
+import { elementosAlemDaJanela } from '../support/elementos-alem-da-tela';
 import { abrirInscricaoParaRefluxo } from '../support/inscricao-para-refluxo';
 import { abrirListaSimulada, PERGUNTA } from '../support/lista-de-espera-simulada';
 
@@ -28,15 +28,15 @@ async function conferirNaFaixa(page: Page, controle: Locator): Promise<void> {
   expect(caixa).not.toBeNull();
   expect(area).not.toBeNull();
   if (!caixa || !area) throw new Error('Controle ou faixa sem posição');
-  const janela = page.viewportSize();
-  if (!janela) throw new Error('Janela sem dimensões');
+  const tela = page.viewportSize();
+  if (!tela) throw new Error('Tela sem dimensões');
   expect(caixa.width).toBeGreaterThanOrEqual(44);
   expect(caixa.height).toBeGreaterThanOrEqual(44);
   expect(caixa.x).toBeGreaterThanOrEqual(area.x);
   expect(caixa.x + caixa.width).toBeLessThanOrEqual(area.x + area.width);
   expect(caixa.y).toBeGreaterThanOrEqual(area.y);
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(area.y + area.height);
-  expect(area.y + area.height).toBe(janela.height);
+  expect(area.y + area.height).toBe(tela.height);
 }
 
 async function conferirRolagem(page: Page): Promise<void> {
@@ -78,37 +78,37 @@ async function conferirPainelDoVlibras(page: Page): Promise<void> {
     .toBeLessThanOrEqual(0);
 }
 
-for (const janela of [
+for (const tela of [
   { width: 320, height: 720 },
   { width: 393, height: 852 },
 ]) {
-  test(`formulário cabe em ${janela.width}px`, async ({ page }) => {
-    await page.setViewportSize(janela);
+  test(`formulário cabe em ${tela.width}px`, async ({ page }) => {
+    await page.setViewportSize(tela);
     await abrirInscricaoParaRefluxo(page, false);
     await expect(page.getByRole('heading', { name: 'Dados iniciais', level: 3 })).toBeVisible();
-    await conferirPagina(page, janela.width === 320 ? 288 : 361);
+    await conferirPagina(page, tela.width === 320 ? 288 : 361);
     for (let secao = 0; secao < 7; secao++)
       await page.getByRole('button', { name: /Avançar para/ }).click();
     await conferirLargura(
       page.locator('[data-campo="RESPOSTA_FINAL"]'),
-      janela.width === 320 ? 288 : 361,
+      tela.width === 320 ? 288 : 361,
     );
     await conferirPainelDoVlibras(page);
   });
 
-  test(`opções de curso cabem em ${janela.width}px`, async ({ page }) => {
-    await page.setViewportSize(janela);
+  test(`opções de curso cabem em ${tela.width}px`, async ({ page }) => {
+    await page.setViewportSize(tela);
     await abrirListaSimulada(page);
     const grupo = page.getByRole('radiogroup', { name: PERGUNTA });
     await expect(grupo.getByRole('radio')).toHaveCount(2);
     await expect(grupo.getByRole('radio').first()).toBeVisible();
     await expect(grupo.getByRole('radio').last()).toBeVisible();
-    await conferirLargura(grupo, janela.width === 320 ? 288 : 361);
-    await conferirPagina(page, janela.width === 320 ? 288 : 361);
+    await conferirLargura(grupo, tela.width === 320 ? 288 : 361);
+    await conferirPagina(page, tela.width === 320 ? 288 : 361);
   });
 }
 
-test('painel do VLibras cabe acima da faixa em janela baixa', async ({ page }) => {
+test('painel do VLibras cabe acima da faixa em tela baixa', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 320 });
   await abrirInscricaoParaRefluxo(page, false);
   await conferirPainelDoVlibras(page);
