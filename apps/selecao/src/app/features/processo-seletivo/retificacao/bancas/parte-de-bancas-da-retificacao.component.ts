@@ -1,3 +1,5 @@
+import { CAMPOS_DE_DELIBERACAO, recusasDoDestino } from './destino-do-campo-da-banca';
+import type { RecusasDaBancaPorCampo } from '../../wizard/shared/deliberacao/recusas-da-regra';
 import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
 import { nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
 import { nomeDoFormulario } from '../nome-do-formulario';
@@ -22,7 +24,7 @@ import { CaraterDaEtapa } from '@uniplus/shared-data/selecao';
 import { AutoridadeERecursoComponent } from './autoridade-e-recurso.component';
 import { ItensDeConferenciaComponent } from './itens-de-conferencia.component';
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
-import { recusasDoTipoDaBanca } from './recusas-do-tipo-da-banca';
+import { FASE_SEM_NOME_INFORMADO } from '../nome-da-fase';
 import { ComposicaoDaBancaComponent } from './composicao-da-banca.component';
 import { SessaoEDeclaracaoComponent } from './sessao-e-declaracao.component';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
@@ -167,7 +169,28 @@ export class ParteDeBancasDaRetificacaoComponent {
   );
   protected readonly parametros = parametros;
   protected readonly leitura = leitura;
-  protected readonly recusasDoTipo = recusasDoTipoDaBanca;
+  protected readonly recusasDoDestino = recusasDoDestino;
+  protected readonly recusasDoTipo = (recusas: readonly RecusaOrdenada[]) =>
+    recusasDoDestino(recusas, 'tipo');
+  protected readonly recusasDaBanca = computed(
+    () =>
+      new Map(
+        [...this.recusasPorBanca()].map(([chave, recusas]) => [
+          chave,
+          recusasDoDestino(recusas, 'banca'),
+        ]),
+      ),
+  );
+
+  protected recusasDaRegra(recusas: readonly RecusaOrdenada[]): RecusasDaBancaPorCampo {
+    return Object.fromEntries(
+      CAMPOS_DE_DELIBERACAO.map((campo) => [
+        campo,
+        recusasDoDestino(recusas, `deliberacao-${campo}`),
+      ]),
+    );
+  }
+
   protected readonly conferencia = computed(
     () => this.etapa()?.carater === CaraterDaEtapa.CONFERENCIA,
   );
@@ -318,4 +341,3 @@ export class ParteDeBancasDaRetificacaoComponent {
     );
   }
 }
-import { FASE_SEM_NOME_INFORMADO } from '../nome-da-fase';

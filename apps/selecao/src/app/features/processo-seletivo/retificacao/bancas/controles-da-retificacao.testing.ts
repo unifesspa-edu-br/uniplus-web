@@ -15,6 +15,35 @@ import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { BancasDaRetificacaoComponent } from './bancas-da-retificacao.component';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
+import type { DiferencaDasBancas } from './diferencas-das-bancas';
+
+export function documentoComItem(base: DocumentoDaConfiguracao): DocumentoDaConfiguracao {
+  const copia = structuredClone(base);
+  const banca = copia.cronograma?.fases?.[0].bancasRequeridas?.[0];
+  if (!banca) throw new Error('Banca ausente');
+  Object.assign(banca, { itensDeConferencia: [{ chave: 'item', texto: 'Documento' }] });
+  return copia;
+}
+
+const parteDoItem: DiferencaDasBancas['parte'] = {
+  tipo: 'fase',
+  chave: 'fase',
+  faseChave: 'fase',
+  nome: 'Inscrição',
+  bancas: [],
+  recursos: [],
+  publicacoes: [],
+};
+
+export function diferencaDoItem(base: DocumentoDaConfiguracao): DiferencaDasBancas {
+  return {
+    parte: parteDoItem,
+    estado: 'itemAlterado',
+    banca: base.cronograma?.fases?.[0].bancasRequeridas?.[0],
+    itemChave: 'item',
+    campos: [],
+  };
+}
 
 export function leituraComFaseEmAndamento() {
   const andamento = new Map([['fase', 'EM_ANDAMENTO']]);

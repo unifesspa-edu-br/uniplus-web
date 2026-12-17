@@ -1,6 +1,6 @@
 import { lerInteiro } from '../../wizard/shared/ler-inteiro';
 import { entradasInvalidasDoComponente } from '../entradas-invalidas-do-componente';
-import { destinoDaRecusaDaBanca } from './destino-da-recusa-da-banca';
+import { recusasDoDestino } from './destino-do-campo-da-banca';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import {
   ChangeDetectionStrategy,
@@ -143,13 +143,8 @@ export class ComposicaoDaBancaComponent {
   }
 
   protected recusasDoCampo(
-    campo: 'composicao' | 'limite' | 'modalidades',
+    campo: 'composicao' | 'limite' | 'modalidades' | 'atribuicao',
   ): readonly RecusaOrdenada[] {
-    return this.recusas().filter(
-      (recusa) =>
-        destinoDaRecusaDaBanca(recusa.codigo) === campo ||
-        (campo === 'limite' && recusa.campo.includes('limiteDeCadastrosPorAvaliador')) ||
-        (campo === 'modalidades' && recusa.campo.includes('modalidadesDaConvocacao')),
-    );
+    return recusasDoDestino(this.recusas(), campo);
   }
 }

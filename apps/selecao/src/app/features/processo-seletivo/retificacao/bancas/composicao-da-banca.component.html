@@ -35,7 +35,7 @@
         inputmode="numeric"
         [id]="idIntegrantes() ?? idBase() + '-exato'"
         [value]="banca().regraDeDeliberacao?.integrantes ?? ''"
-        [attr.aria-invalid]="erroExato() ? 'true' : null"
+        [attr.aria-invalid]="erroExato() || recusasDoCampo('composicao').length ? 'true' : null"
         [attr.aria-describedby]="idBase() + '-erro-exato ' + idBase() + '-recusas-composicao'"
         (input)="this.exato(exato.value)"
       />
@@ -62,7 +62,9 @@
         inputmode="numeric"
         [id]="idBase() + '-minimo'"
         [value]="intervalo.minimo"
-        [attr.aria-invalid]="errosDaFaixa().minimo ? 'true' : null"
+        [attr.aria-invalid]="
+          errosDaFaixa().minimo || recusasDoCampo('composicao').length ? 'true' : null
+        "
         [attr.aria-describedby]="idBase() + '-erro-minimo ' + idBase() + '-recusas-composicao'"
         (input)="faixa('minimo', minimo.value)"
       />
@@ -77,7 +79,9 @@
         inputmode="numeric"
         [id]="idBase() + '-maximo'"
         [value]="intervalo.maximo"
-        [attr.aria-invalid]="errosDaFaixa().maximo ? 'true' : null"
+        [attr.aria-invalid]="
+          errosDaFaixa().maximo || recusasDoCampo('composicao').length ? 'true' : null
+        "
         [attr.aria-describedby]="idBase() + '-erro-maximo ' + idBase() + '-recusas-composicao'"
         (input)="faixa('maximo', maximo.value)"
       />
@@ -117,12 +121,7 @@
     (input)="limite(limiteDeCadastros.value)"
   />
   <p class="field__erro" [id]="idBase() + '-erro-limite'">{{ erroLimite() }}</p>
-  <sel-recusas-do-campo
-    data-recusa-composicao="limite"
-    [id]="idBase() + '-recusas-limite'"
-    tabindex="-1"
-    [recusas]="recusasDoCampo('limite')"
-  />
+  <sel-recusas-do-campo [id]="idBase() + '-recusas-limite'" [recusas]="recusasDoCampo('limite')" />
 </div>
 <div class="form-field">
   <label class="label" [for]="idBase() + '-atribuicao'">Forma de atribuição aos avaliadores</label>
@@ -136,7 +135,8 @@
     [id]="idBase() + '-atribuicao'"
     [value]="banca().formaDeAtribuicaoAosAvaliadores ?? ''"
     [disabled]="desabilitada()"
-    [attr.aria-describedby]="idBase() + '-ajuda-atribuicao'"
+    [attr.aria-describedby]="idBase() + '-ajuda-atribuicao ' + idBase() + '-recusas-atribuicao'"
+    [attr.aria-invalid]="recusasDoCampo('atribuicao').length ? 'true' : null"
     (change)="atribuicao(forma.value)"
   >
     <option value="">Não definida</option>
@@ -144,6 +144,10 @@
     <option value="MANUAL">Manual</option>
     <option value="ESCOLHA_DO_AVALIADOR">Escolha do avaliador</option>
   </select>
+  <sel-recusas-do-campo
+    [id]="idBase() + '-recusas-atribuicao'"
+    [recusas]="recusasDoCampo('atribuicao')"
+  />
 </div>
 <sel-modalidades-da-convocacao
   [idBase]="idBase()"

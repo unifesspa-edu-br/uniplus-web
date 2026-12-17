@@ -30,6 +30,7 @@ export function recusasDasBancasNoDocumento(
 
 function enderecoDaBanca(documento: unknown, ponteiro: string) {
   const leitura = segmentosDoPonteiro(ponteiro);
+  if (ponteiro.includes('/itensDeConferencia/')) return enderecoNaTela(null, '/');
   if (!leitura.lido) return enderecoNaTela(documento, ponteiro);
   const segmentos = leitura.segmentos;
   const tamanho = tamanhoDoPrefixoDaBanca(segmentos);
@@ -40,7 +41,7 @@ function enderecoDaBanca(documento: unknown, ponteiro: string) {
   );
 }
 
-function tamanhoDoPrefixoDaBanca(segmentos: readonly string[]): number {
+export function tamanhoDoPrefixoDaBanca(segmentos: readonly string[]): number {
   if (
     segmentos[0] === 'cronograma' &&
     segmentos[1] === 'fases' &&
@@ -52,14 +53,7 @@ function tamanhoDoPrefixoDaBanca(segmentos: readonly string[]): number {
 }
 
 function chaveDaBanca(caminho: readonly PassoDoEndereco[]): string | null {
-  const fase =
-    caminho[0] === 'cronograma' &&
-    caminho[1] === 'fases' &&
-    typeof caminho[2] === 'object' &&
-    caminho[3] === 'bancasRequeridas';
-  const etapa =
-    caminho[0] === 'etapas' && typeof caminho[1] === 'object' && caminho[2] === 'bancas';
-  const banca = caminho[fase ? 4 : etapa ? 3 : -1];
+  const banca = caminho.at(-1);
   return typeof banca === 'object' ? banca.chave : null;
 }
 
