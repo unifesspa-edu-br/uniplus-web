@@ -93,6 +93,22 @@ describe('comOsIdentificadoresLidos', () => {
     expect(resultado.confere && resultado.lista.map((item) => item.id)).toEqual(['1', '2']);
   });
 
+  it('mantém a banca já gravada quando a leitura traz o mesmo recorte em outra ordem', () => {
+    const enviada = { ...banca('a', 'local', 'id-1'), categoriasDocumentoIds: ['a', 'b'] };
+    const lida = { ...banca('a', 'lida', 'id-1'), categoriasDocumentoIds: ['b', 'a'] };
+
+    const resultado = comOsIdentificadoresLidos([enviada], [lida]);
+
+    expect(resultado.confere && resultado.lista.map((item) => item.id)).toEqual(['id-1']);
+  });
+
+  it('recusa a banca gravada cujo recorte difere do enviado, mesmo com o mesmo id', () => {
+    const enviada = { ...banca('a', 'local', 'id-1'), categoriasDocumentoIds: ['a', 'b'] };
+    const lida = { ...banca('a', 'lida', 'id-1'), categoriasDocumentoIds: ['a'] };
+
+    expect(comOsIdentificadoresLidos([enviada], [lida])).toEqual({ confere: false });
+  });
+
   it('recusa leitura sem uma banca enviada', () => {
     expect(comOsIdentificadoresLidos([banca('a', 'local', null)], [])).toEqual({ confere: false });
   });
