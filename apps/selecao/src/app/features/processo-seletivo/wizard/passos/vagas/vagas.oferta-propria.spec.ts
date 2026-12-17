@@ -1,6 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { DISTRIBUICAO, dtoCom } from '../../shared/hidratacao.testing';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { comoComando } from './distribuicao-para-comando';
 import { abrirPasso, criarPassoDeVagas } from './passo-de-vagas.testing';
@@ -94,6 +95,65 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
     ]);
   });
 
+  it('mantém as diferenças ao editar ofertas de um processo importado', () => {
+    store.hidratar({
+      ...dtoCom([
+        { ...DISTRIBUICAO, ofertaCursoOrigemId: OFERTA },
+        {
+          ...DISTRIBUICAO,
+          ofertaCursoOrigemId: OUTRA_OFERTA,
+          regraDistribuicao: { codigo: REGRA_PSIQ.codigo, versao: REGRA_PSIQ.versao },
+        },
+      ]),
+      situacao: { codigo: 'RASCUNHO' },
+    } as ReturnType<typeof dtoCom>);
+    expect(store.draft().vagas.ofertas.map((oferta) => oferta.propria)).toEqual([true, true]);
+    servicos.estado.alterarPadrao({ pr: '0,9' });
+    const comandos = store.draft().vagas.ofertas.map(comoComando);
+    expect(comandos.map((comando) => comando.regraDistribuicaoCodigo)).toEqual([
+      DISTRIBUICAO.regraDistribuicao.codigo,
+      REGRA_PSIQ.codigo,
+    ]);
+    expect(comandos.map((comando) => comando.percentualDaReservaLegal)).toEqual([0.5, 0.5]);
+  });
+
+  it.each([
+    ['duas ofertas diferentes', [0.5, 0.75], true],
+    ['uma oferta diferente de outras duas iguais', [0.5, 0.75, 0.75], true],
+    ['duas ofertas iguais e outra diferente', [0.5, 0.5, 0.75], true],
+    ['todas as ofertas iguais', [0.5, 0.5], false],
+  ])('ao reabrir com %s, preserva as ofertas próprias', (_caso, percentuais, proprias) => {
+    const dto = dtoCom(
+      percentuais.map((percentual, indice) => ({
+        ...DISTRIBUICAO,
+        ofertaCursoOrigemId: `oferta-${indice}`,
+        percentualDaReservaLegal: percentual,
+      })),
+    );
+    store.hidratar({ ...dto, situacao: { codigo: 'RASCUNHO' } } as typeof dto);
+    operador.atualizar();
+    controller
+      .match((requisicao) => requisicao.url.includes('dados-candidato'))
+      .forEach((req) => req.flush([]));
+    expect(store.draft().vagas.ofertas.map((oferta) => oferta.propria)).toEqual(
+      percentuais.map(() => proprias),
+    );
+    expect(servicos.estado.padrao().pr).toBe('0,5');
+    const antes = store.draft().vagas.ofertas;
+    servicos.estado.alterarPadrao({ pr: '0,9' });
+    if (proprias) expect(store.draft().vagas.ofertas).toEqual(antes);
+    else expect(store.draft().vagas.ofertas.map((oferta) => oferta.pr)).toEqual(['0,9', '0,9']);
+  });
+
+  it('mostra o aviso até uma oferta voltar a seguir o padrão', () => {
+    servicos.estado.tornarPropria(OFERTA);
+    servicos.estado.tornarPropria(OUTRA_OFERTA);
+    operador.atualizar();
+    expect(operador.avisoSemSeguidora()).toBe(true);
+    operador.voltarAoPadraoDaOferta();
+    expect(operador.avisoSemSeguidora()).toBe(false);
+  });
+
   it('não pede à oferta própria que siga o padrão para poder gravar', () => {
     operador.configurarAParte(OUTRA_OFERTA);
     operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, PSIQ);
@@ -101,6 +161,35 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
     const pendencias = servicos.conferencia.pendenciasQueImpedemGravar();
 
     expect(pendencias.some((pendencia) => pendencia.includes('diferentes do padrão'))).toBe(false);
+  });
+
+  it('liga as mensagens de problemas aos campos da oferta', () => {
+    operador.configurarAParte(OUTRA_OFERTA);
+    servicos.estado.alterarOferta(OUTRA_OFERTA, {
+      regraDistribuicaoCodigo: '',
+      regraDistribuicaoVersao: '',
+      ramoDaDistribuicao: 'LEI_DE_COTAS',
+      pr: '',
+      regraAjusteCodigo: null,
+      regraAjusteVersao: null,
+      referenciaReservaDemograficaId: null,
+      modalidades: [],
+    });
+    operador.atualizar();
+    const painel = operador.painelDaOfertaPropria(OUTRA_OFERTA);
+    const id = `f-propria-${OUTRA_OFERTA}-problemas`;
+    expect(painel?.querySelector(`#${id}`)).not.toBeNull();
+    for (const seletor of [
+      'select[id$="-regra"]',
+      'input[id$="-pr"]',
+      'select[id$="-ajuste"]',
+      'select[id$="-referencia"]',
+      'fieldset',
+    ]) {
+      expect(
+        painel?.querySelector(seletor)?.getAttribute('aria-describedby')?.split(' '),
+      ).toContain(id);
+    }
   });
 
   it('dá a cada campo da oferta própria um rótulo ligado a ele', () => {

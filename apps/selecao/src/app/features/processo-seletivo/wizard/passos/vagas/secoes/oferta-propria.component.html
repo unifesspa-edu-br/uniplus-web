@@ -22,7 +22,9 @@
       <select
         class="input"
         [id]="idBase() + '-regra'"
-        [attr.aria-describedby]="idBase() + '-regra-dica'"
+        [attr.aria-describedby]="
+          idBase() + '-regra-dica' + (problemas().length ? ' ' + idBase() + '-problemas' : '')
+        "
         [attr.aria-invalid]="semRegra() || null"
         [ngModel]="oferta().regraDistribuicaoCodigo + '|' + oferta().regraDistribuicaoVersao"
         (ngModelChange)="escolherRegra($event)"
@@ -46,7 +48,7 @@
           inputmode="decimal"
           [id]="idBase() + '-pr'"
           [attr.aria-describedby]="
-            idBase() + '-pr-dica' + (prInvalido() ? ' ' + idBase() + '-problemas' : '')
+            idBase() + '-pr-dica' + (problemas().length ? ' ' + idBase() + '-problemas' : '')
           "
           [attr.aria-invalid]="prInvalido() || null"
           [ngModel]="oferta().pr"
@@ -63,6 +65,7 @@
         <select
           class="input"
           [id]="idBase() + '-ajuste'"
+          [attr.aria-describedby]="problemas().length ? idBase() + '-problemas' : null"
           [attr.aria-invalid]="semAjuste() || null"
           [ngModel]="(oferta().regraAjusteCodigo ?? '') + '|' + (oferta().regraAjusteVersao ?? '')"
           (ngModelChange)="escolherAjuste($event)"
@@ -84,6 +87,7 @@
         <select
           class="input"
           [id]="idBase() + '-referencia'"
+          [attr.aria-describedby]="problemas().length ? idBase() + '-problemas' : null"
           [attr.aria-invalid]="semReferencia() || null"
           [ngModel]="oferta().referenciaReservaDemograficaId ?? ''"
           (ngModelChange)="escolherReferencia($event)"
@@ -102,7 +106,10 @@
     }
   </div>
 
-  <fieldset class="form-fieldset">
+  <fieldset
+    class="form-fieldset"
+    [attr.aria-describedby]="problemas().length ? idBase() + '-problemas' : null"
+  >
     <legend class="form-section__title">Modalidades oferecidas por {{ rotulo() }}</legend>
     @if (rol(); as rol) {
       <p class="field__hint">

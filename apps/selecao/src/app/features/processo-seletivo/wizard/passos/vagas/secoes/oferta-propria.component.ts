@@ -7,6 +7,10 @@ import { DistribuicaoDeVagas } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { regraPorChave } from '../../../shared/regra-por-chave';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
+import {
+  problemasDeModalidadeForaDoCatalogo,
+  problemasDeModalidadeForaDoRol,
+} from '../dependencias-do-quadro';
 import { ehRamoFederal } from '../composicao-de-vagas';
 import { padraoAposTrocarDeRegra } from '../edicao-do-padrao';
 import { modalidadesDoRol } from '../modalidades-da-distribuicao';
@@ -39,15 +43,22 @@ export class OfertaPropriaComponent {
   protected readonly idBase = computed(() => `f-propria-${this.oferta().ofertaCursoId}`);
   protected readonly ehFederal = computed(() => ehRamoFederal(this.oferta().ramoDaDistribuicao));
 
-  protected readonly problemas = computed(() =>
-    this.conferencia.problemasDaOfertaPropria(this.oferta()),
+  protected readonly problemas = computed(() => [
+    ...this.conferencia.problemasDaOfertaPropria(this.oferta()),
+    ...problemasDeModalidadeForaDoCatalogo(this.oferta(), this.catalogos.modalidadePorId()),
+    ...problemasDeModalidadeForaDoRol(this.oferta(), this.rol()),
+  ]);
+  protected readonly semRegra = computed(
+    () =>
+      this.oferta().regraDistribuicaoCodigo === '' || this.oferta().regraDistribuicaoVersao === '',
   );
-  protected readonly semRegra = computed(() => this.oferta().regraDistribuicaoCodigo === '');
   protected readonly prInvalido = computed(
     () => this.ehFederal() && problemasDePr(this.oferta().pr).length > 0,
   );
   protected readonly semAjuste = computed(
-    () => this.ehFederal() && this.oferta().regraAjusteCodigo === null,
+    () =>
+      this.ehFederal() &&
+      (this.oferta().regraAjusteCodigo === null || this.oferta().regraAjusteVersao === null),
   );
   protected readonly semReferencia = computed(
     () => this.ehFederal() && this.oferta().referenciaReservaDemograficaId === null,

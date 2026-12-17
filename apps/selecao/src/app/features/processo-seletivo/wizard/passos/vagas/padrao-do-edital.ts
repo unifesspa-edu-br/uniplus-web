@@ -12,6 +12,17 @@ export interface PadraoDoEdital {
   readonly pr: string;
 }
 
+export const PADRAO_VAZIO: PadraoDoEdital = {
+  regraDistribuicaoCodigo: '',
+  regraDistribuicaoVersao: '',
+  ramoDaDistribuicao: null,
+  regraAjusteCodigo: null,
+  regraAjusteVersao: null,
+  referenciaReservaDemograficaId: null,
+  modalidades: [],
+  pr: '',
+};
+
 /** O padrão que a oferta declara; o da coleção é o da primeira. */
 export function padraoDaOferta(oferta: DistribuicaoDeVagas): PadraoDoEdital {
   return {
@@ -24,6 +35,10 @@ export function padraoDaOferta(oferta: DistribuicaoDeVagas): PadraoDoEdital {
     modalidades: oferta.modalidades,
     pr: oferta.pr,
   };
+}
+
+export function padraoDaPrimeiraOferta(ofertas: readonly DistribuicaoDeVagas[]): PadraoDoEdital {
+  return ofertas[0] === undefined ? PADRAO_VAZIO : padraoDaOferta(ofertas[0]);
 }
 
 /**
@@ -59,29 +74,13 @@ function mesmasModalidades(
   return daOferta.every((modalidade) => noPadrao.has(modalidade.id));
 }
 
-/**
- * O padrão de um processo que chega com ofertas diferentes entre si: o mais repetido, e na
- * igualdade o da que vem primeiro. As que fogem dele continuam como estão, marcadas como próprias.
- */
-export function padraoMaisRepetido(ofertas: readonly DistribuicaoDeVagas[]): PadraoDoEdital | null {
-  let escolhido: { readonly padrao: PadraoDoEdital; readonly seguem: number } | null = null;
-
-  for (const oferta of ofertas) {
-    const padrao = padraoDaOferta(oferta);
-    const seguem = ofertas.filter((outra) => seguemOMesmoPadrao(outra, padrao)).length;
-    if (escolhido === null || seguem > escolhido.seguem) escolhido = { padrao, seguem };
-  }
-  return escolhido?.padrao ?? null;
-}
-
-/** Marca como próprias as ofertas que divergem do padrão mais repetido, sem alterar nenhuma. */
+/** Marca todas como próprias quando as ofertas têm configurações diferentes. */
 export function comOfertasPropriasMarcadas(
   ofertas: readonly DistribuicaoDeVagas[],
 ): DistribuicaoDeVagas[] {
-  const padrao = padraoMaisRepetido(ofertas);
-  if (padrao === null) return [...ofertas];
-
-  return ofertas.map((oferta) =>
-    seguemOMesmoPadrao(oferta, padrao) ? oferta : { ...oferta, propria: true },
-  );
+  const primeira = ofertas[0];
+  if (primeira === undefined) return [];
+  const padrao = padraoDaOferta(primeira);
+  const diferentes = ofertas.some((oferta) => !seguemOMesmoPadrao(oferta, padrao));
+  return ofertas.map((oferta) => ({ ...oferta, propria: diferentes }));
 }

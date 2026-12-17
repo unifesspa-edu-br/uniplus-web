@@ -30,6 +30,8 @@ export class OfertasForaDoPadraoNaRevisaoComponent {
     if (referenciaId === null) return 'não declarada';
 
     const referencia = this.catalogos.referencias().find((item) => item.id === referenciaId);
-    return referencia === undefined ? 'referência gravada' : `Censo ${referencia.censoReferencia}`;
+    return referencia === undefined
+      ? `Referência gravada: ${referenciaId}`
+      : `Censo ${referencia.censoReferencia} — PPI ${referencia.ppiPercentual}% · quilombola ${referencia.quilombolaPercentual}% · PcD ${referencia.pcdPercentual}% (identificador: ${referencia.id})`;
   }
 }

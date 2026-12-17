@@ -19,6 +19,15 @@
 } @else {
   <div class="step-card">
     <h2 class="form-section__title">Padrão desta distribuição</h2>
+    @if (
+      estado.distribuicoes().length > 0 &&
+      estado.ofertasProprias().length === estado.distribuicoes().length
+    ) {
+      <p class="alert alert--warning" role="status">
+        Nenhuma oferta está seguindo o padrão. Escolha o padrão e use “Voltar ao padrão” em cada
+        oferta que deve segui-lo.
+      </p>
+    }
     @if (catalogoCarregandoEmConsulta()) {
       <p class="field__hint" role="status">
         Carregando ofertas, modalidades e regras. O que o processo gravou aparece abaixo; os nomes

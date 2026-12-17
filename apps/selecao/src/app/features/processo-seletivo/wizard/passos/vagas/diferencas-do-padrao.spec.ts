@@ -8,7 +8,12 @@ const rotulo = (id: string | null): string => id ?? 'não declarada';
 const OFERTAS = [
   distribuicao({ ofertaCursoId: 'a', modalidades: [par(AC), par(AC_PCD)] }),
   distribuicao({ ofertaCursoId: 'b', modalidades: [par(AC), par(AC_PCD)] }),
-  distribuicao({ ofertaCursoId: 'c', pr: '0,75', modalidades: [par(AC), par(INSTITUCIONAL)] }),
+  distribuicao({
+    ofertaCursoId: 'c',
+    propria: true,
+    pr: '0,75',
+    modalidades: [par(AC), par(INSTITUCIONAL)],
+  }),
 ];
 
 describe('ofertasForaDoPadrao', () => {
@@ -26,6 +31,33 @@ describe('ofertasForaDoPadrao', () => {
   it('não lista nada quando todas seguem o mesmo padrão', () => {
     expect(ofertasForaDoPadrao(OFERTAS.slice(0, 2), rotulo)).toEqual([]);
     expect(haOfertaForaDoPadrao(OFERTAS.slice(0, 2))).toBe(false);
+  });
+
+  it('usa a oferta que segue o padrão mesmo quando as próprias são maioria', () => {
+    const ofertas = [
+      distribuicao({ ofertaCursoId: 'a', pr: '0,5' }),
+      distribuicao({ ofertaCursoId: 'b', propria: true, pr: '0,75' }),
+      distribuicao({ ofertaCursoId: 'c', propria: true, pr: '0,75' }),
+      distribuicao({ ofertaCursoId: 'd', propria: true, pr: '0,5' }),
+    ];
+    expect(haOfertaForaDoPadrao(ofertas)).toBe(true);
+    expect(ofertasForaDoPadrao(ofertas, rotulo).map((oferta) => oferta.ofertaCursoId)).toEqual([
+      'b',
+      'c',
+    ]);
+  });
+
+  it('lista todas as ofertas quando nenhuma segue o padrão', () => {
+    const ofertas = OFERTAS.map((oferta) => ({ ...oferta, propria: true }));
+    expect(ofertasForaDoPadrao(ofertas, rotulo).map((oferta) => oferta.ofertaCursoId)).toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
+    expect(ofertasForaDoPadrao(ofertas, rotulo)[0].diferencas).toEqual([
+      'Esta oferta não segue o padrão.',
+    ]);
+    expect(haOfertaForaDoPadrao(ofertas)).toBe(true);
   });
 
   it('avisa que há oferta fora do padrão', () => {
