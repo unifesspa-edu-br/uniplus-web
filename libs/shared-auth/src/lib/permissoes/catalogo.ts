@@ -58,6 +58,8 @@ export const PERMISSAO = {
     tiposAtoManter: 'publicacoes:tipos-ato:manter',
   },
   selecao: {
+    bancasConsultar: 'selecao:bancas:consultar',
+    bancasDesignar: 'selecao:bancas:designar',
     dadosIdentificadoresConsultar: 'selecao:dados-identificadores:consultar',
     dadosIdentificadoresRevelar: 'selecao:dados-identificadores:revelar',
     dadosInternosConsultar: 'selecao:dados-internos:consultar',

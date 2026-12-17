@@ -40,6 +40,15 @@ describe('PERMISSAO.selecao', () => {
   });
 });
 
+describe('PERMISSAO.selecao nas bancas', () => {
+  it('declara a consulta da composição das bancas e a designação dos integrantes', () => {
+    expect([PERMISSAO.selecao.bancasConsultar, PERMISSAO.selecao.bancasDesignar]).toEqual([
+      'selecao:bancas:consultar',
+      'selecao:bancas:designar',
+    ]);
+  });
+});
+
 describe('PERMISSAO.autorizacao', () => {
   it('declara as permissões que aprovam a versão de um perfil em cada etapa', () => {
     expect([
