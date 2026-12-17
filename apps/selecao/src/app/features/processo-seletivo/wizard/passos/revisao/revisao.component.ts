@@ -29,6 +29,8 @@ import { confirmacaoDaPublicacao } from './confirmacao-da-publicacao';
 import { recusasParaOsAnexos } from './recusas-no-campo';
 import { acompanharLeituraDaProntidao, TITULO_DA_FALHA_DA_PRONTIDAO } from './leitura-da-prontidao';
 import { ProntidaoDaPublicacao } from './prontidao-da-publicacao.service';
+import { OfertasForaDoPadraoNaRevisaoComponent } from './secoes/ofertas-fora-do-padrao.component';
+import { haOfertaForaDoPadrao } from '../vagas/diferencas-do-padrao';
 import { AtoDaPublicacaoComponent } from './secoes/ato-da-publicacao.component';
 import { RecusasDaPublicacaoComponent } from './secoes/recusas-da-publicacao.component';
 import { ConformidadeEstruturalComponent } from './secoes/conformidade-estrutural.component';
@@ -66,6 +68,7 @@ function contagemEmTexto(quantidade: number, singular: string, plural: string): 
     ConformidadeEstruturalComponent,
     ConformidadeLegalComponent,
     AtoDaPublicacaoComponent,
+    OfertasForaDoPadraoNaRevisaoComponent,
     RecusasDaPublicacaoComponent,
   ],
   templateUrl: './revisao.component.html',
@@ -94,6 +97,10 @@ export class RevisaoPassoComponent {
   protected readonly recusasParaOsAnexos = recusasParaOsAnexos(this.recusasDoServidor);
 
   /** Só quem publica vê o campo de anexo; a orientação de anexar não serve a quem não o vê. */
+  protected readonly haOfertasPropriasNoQuadro = computed(() =>
+    haOfertaForaDoPadrao(this.store.draft().vagas.ofertas),
+  );
+
   protected readonly podePublicar = computed(() => this.permissoes.tem(this.permissaoDePublicar));
 
   /** Quem concorre em cada modalidade ofertada, pela regra que o processo congelou. */
