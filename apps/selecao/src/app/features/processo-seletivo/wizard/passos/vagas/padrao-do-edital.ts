@@ -82,5 +82,5 @@ export function comOfertasPropriasMarcadas(
   if (primeira === undefined) return [];
   const padrao = padraoDaOferta(primeira);
   const diferentes = ofertas.some((oferta) => !seguemOMesmoPadrao(oferta, padrao));
-  return ofertas.map((oferta) => ({ ...oferta, propria: diferentes }));
+  return diferentes ? ofertas.map((oferta) => ({ ...oferta, propria: true })) : [...ofertas];
 }
