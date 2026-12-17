@@ -1,0 +1,34 @@
+<ui-falha-de-leitura titulo="Não foi possível carregar os envios" [leitura]="leitura" />
+@let envios = notas.enviosDoRetorno();
+@if (envios.estado === 'lendo') {
+  <p class="notas__lendo" [uiIndicadorDaLeitura]="leitura">
+    <ui-spinner spinnerSize="sm" [decorativo]="true" />
+    Carregando os envios…
+  </p>
+} @else if (notas.envioAtualDoRetorno(); as envio) {
+  @if (envio.partes.length > 1) {
+    <div class="field notas__campo" [class.is-error]="erro() !== null">
+      <label class="field__label is-required" [for]="idDoCampo()">Parte do envio</label>
+      <select
+        #campo
+        class="select"
+        [id]="idDoCampo()"
+        [formControl]="controle()"
+        [attr.aria-invalid]="erro() !== null || recusas().length > 0 ? 'true' : null"
+        [attr.aria-describedby]="descricaoDoCampo()"
+      >
+        <option value="" disabled>Selecione a parte</option>
+        @for (parte of envio.partes; track parte.numero) {
+          <option [value]="parte.numero">{{ rotuloDaParte(parte, envio.totalDePartes) }}</option>
+        }
+      </select>
+      @if (erro(); as mensagem) {
+        <span class="field__error" [id]="idDoCampo() + '-erro'">{{ mensagem }}</span>
+      }
+    </div>
+  }
+  <p class="field__hint" [id]="idDoCampo() + '-envio'">{{ fraseDoUltimoEnvio(envio) }}</p>
+  @if (recusas().length > 0) {
+    <ui-recusa-do-campo [id]="idDoCampo() + '-recusa'" [recusas]="recusas()" />
+  }
+}

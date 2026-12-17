@@ -12,11 +12,14 @@ import { SELECAO_BASE_PATH } from './tokens';
 
 export type LeiauteDoInepDto = components['schemas']['LeiauteDoInepDto'];
 export type GeracaoDeEnvioDto = components['schemas']['GeracaoDeEnvioDto'];
+export type ParteDoEnvioDto = components['schemas']['ParteDoEnvioDto'];
+export type RecebimentoDaParteDto = components['schemas']['RecebimentoDaParteDto'];
 export type OfertaEscolhidaDto = components['schemas']['OfertaEscolhidaDto'];
 export type AusenteDoLoteDto = components['schemas']['AusenteDoLoteDto'];
 export type OcorrenciaDoLoteDto = components['schemas']['OcorrenciaDoLoteDto'];
 export type LoteDeNotasDoEnemDto = components['schemas']['LoteDeNotasDoEnemDto'];
 export type ImportacaoDeNotasDto = components['schemas']['ImportacaoDeNotasDto'];
+export type RecebimentoDoRetornoDto = components['schemas']['RecebimentoDoRetornoDto'];
 
 export interface EscopoDaEdicaoDoEnem {
   readonly processoId: string;
@@ -37,10 +40,14 @@ export function inscricoesAindaSemLinhaRequest(
   };
 }
 
-/** O arquivo de retorno do INEP e o leiaute em que o operador diz que ele foi escrito. */
+/**
+ * O arquivo de retorno do INEP, o leiaute em que o operador diz que ele foi escrito e a parte do
+ * envio a que ele responde.
+ */
 export interface RetornoDoInep {
   readonly arquivo: File;
   readonly leiaute: LeiauteEscolhido;
+  readonly parte: Pick<RecebimentoDoRetornoDto, 'envioId' | 'numeroDaParte'>;
 }
 
 /** O leiaute escolhido no catálogo: o par que a API usa para identificá-lo. */
@@ -158,10 +165,12 @@ function rota(basePath: string, processoId: string, etapaId: string, edicao: str
   );
 }
 
-function formularioDoRetorno({ arquivo, leiaute }: RetornoDoInep): FormData {
+function formularioDoRetorno({ arquivo, leiaute, parte }: RetornoDoInep): FormData {
   const formulario = new FormData();
   formulario.append('arquivo', arquivo, arquivo.name);
   formulario.append('leiauteCodigo', leiaute.leiauteCodigo);
   formulario.append('leiauteVersao', leiaute.leiauteVersao);
+  formulario.append('envioId', parte.envioId);
+  formulario.append('numeroDaParte', String(parte.numeroDaParte));
   return formulario;
 }

@@ -1,0 +1,129 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { envioAoInep } from './envios-ao-inep.testing';
+import { NotasDoEnemPage } from './notas-do-enem.page';
+import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
+import {
+  PROCESSO_ID,
+  ROTA_EDICAO,
+  abrirTela,
+  processo,
+  providersDaTela,
+  responderALeituraInicial,
+} from './notas-do-enem.testing';
+
+const ROTA_ENVIOS = `${ROTA_EDICAO}/envios-ao-inep`;
+const ROTA_LOTES = `${ROTA_EDICAO}/lotes-de-notas`;
+
+const ENVIO_ANTIGO = envioAoInep({
+  id: '01960000-0000-7000-0000-000000000610',
+  geradoEm: '2026-10-01T12:00:00Z',
+});
+const ENVIO_ATUAL = envioAoInep({
+  id: '01960000-0000-7000-0000-000000000611',
+  geradoEm: '2026-10-26T12:00:00Z',
+});
+
+describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
+  let fixture: ComponentFixture<NotasDoEnemPage>;
+  let controller: HttpTestingController;
+  let notas: NotasDoEnemDoProcesso;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [NotasDoEnemPage], providers: providersDaTela() });
+    controller = TestBed.inject(HttpTestingController);
+    ({ fixture } = await abrirTela(controller, processo()));
+    notas = fixture.debugElement.injector.get(NotasDoEnemDoProcesso);
+  });
+
+  afterEach(() => controller.verify());
+
+  async function escolherEdicaoDeRetorno(envios: readonly object[]): Promise<void> {
+    const escolha = notas.escolherEdicaoDeRetorno('2025');
+    controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush(envios);
+    await escolha;
+  }
+
+  it('ao escolher a edição da importação, lê os lotes e os envios dela', async () => {
+    await escolherEdicaoDeRetorno([ENVIO_ANTIGO, ENVIO_ATUAL]);
+
+    expect(notas.lotes().estado).toBe('lido');
+    expect(notas.enviosDoRetorno().estado).toBe('lido');
+    expect(notas.envios().estado).toBe('lendo');
+  });
+
+  it('o envio atual da importação é o gerado por último, qualquer que seja a ordem', async () => {
+    await escolherEdicaoDeRetorno([ENVIO_ATUAL, ENVIO_ANTIGO]);
+
+    expect(notas.envioAtualDoRetorno()).toEqual(ENVIO_ATUAL);
+  });
+
+  it('sem envio gerado, não há envio atual', async () => {
+    await escolherEdicaoDeRetorno([]);
+
+    expect(notas.envioAtualDoRetorno()).toBeNull();
+  });
+
+  it('a falha ao ler os envios deixa a edição sem envio atual', async () => {
+    const escolha = notas.escolherEdicaoDeRetorno('2025');
+    controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush(null, { status: 503, statusText: 'x' });
+    await escolha;
+
+    expect(notas.enviosDoRetorno().estado).toBe('falha');
+    expect(notas.envioAtualDoRetorno()).toBeNull();
+  });
+
+  it('a recarga dos envios da importação marca a leitura em curso sem mexer nos envios do card de envio', async () => {
+    await escolherEdicaoDeRetorno([ENVIO_ATUAL]);
+
+    const recarga = notas.recarregarEnviosDoRetorno();
+    expect(notas.relendoEnviosDoRetorno()).toBe(true);
+    expect(notas.relendoEnvios()).toBe(false);
+    controller.expectOne(ROTA_ENVIOS).flush([ENVIO_ATUAL]);
+    await recarga;
+
+    expect(notas.relendoEnviosDoRetorno()).toBe(false);
+  });
+
+  it('abrir outro processo esquece a edição e os envios da importação', async () => {
+    await escolherEdicaoDeRetorno([ENVIO_ATUAL]);
+
+    const abertura = notas.abrir(PROCESSO_ID);
+    await responderALeituraInicial(controller, processo());
+    await abertura;
+
+    expect(notas.edicaoDeRetorno()).toBe('');
+    expect(notas.enviosDoRetorno().estado).toBe('lendo');
+    expect(notas.envioAtualDoRetorno()).toBeNull();
+  });
+
+  it('depois de importar, relê os lotes e os envios da importação', async () => {
+    await escolherEdicaoDeRetorno([ENVIO_ATUAL]);
+
+    const leitura = notas.aposImportarRetorno();
+    controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([ENVIO_ATUAL]);
+    await leitura;
+
+    expect(notas.envios().estado).toBe('lendo');
+  });
+
+  it('com a mesma edição nos dois cards, relê também os envios do card de envio', async () => {
+    const escolhaDeEnvio = notas.escolherEdicaoDeEnvio('2025');
+    controller.expectOne(ROTA_ENVIOS).flush([ENVIO_ATUAL]);
+    await escolhaDeEnvio;
+    await escolherEdicaoDeRetorno([ENVIO_ATUAL]);
+
+    const leitura = notas.aposImportarRetorno();
+    controller.expectOne(ROTA_LOTES).flush([]);
+    const pedidosDeEnvios = controller.match(ROTA_ENVIOS);
+    pedidosDeEnvios.forEach((pedido) => pedido.flush([ENVIO_ATUAL]));
+    await leitura;
+
+    expect(pedidosDeEnvios).toHaveLength(2);
+  });
+});

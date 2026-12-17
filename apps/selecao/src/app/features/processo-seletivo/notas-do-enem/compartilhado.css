@@ -131,6 +131,17 @@
   min-width: 0;
 }
 
+/* A parte do envio ocupa a linha de cima como o arquivo; o campo toma a largura do bloco. */
+:host(.notas__parte) {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+:host(.notas__parte) .select {
+  width: 100%;
+  min-height: var(--touch-comfortable);
+}
+
 /* Com um só leiaute não há campo: o leiaute é descrito nas orientações. */
 :host(.notas__sem-campo) {
   display: none;
@@ -217,7 +228,8 @@
 @media (max-width: 640px) {
   :host(sel-seletor-de-edicao),
   .notas__linha-topo > .btn,
-  .notas__arquivo {
+  .notas__arquivo,
+  :host(.notas__parte) {
     flex: 1 1 100%;
   }
 

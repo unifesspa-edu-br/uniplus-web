@@ -94,10 +94,33 @@ const POR_CODIGO: Readonly<Record<string, Texto>> = {
   [`${PREFIXO}lote_nao_encontrado`]: {
     orientacao: 'Recarregue o histórico.',
   },
+  [`${PREFIXO}parte_do_envio_nao_informada`]: {
+    orientacao: 'Escolha o envio e a parte.',
+  },
+  [`${PREFIXO}retorno_de_envio_superado`]: {
+    orientacao: 'Há envio mais recente; confira as partes do envio atual.',
+  },
+  [`${PREFIXO}retorno_nao_corresponde_a_parte`]: {
+    orientacao: 'Confira se o arquivo é o retorno da parte escolhida; não o edite.',
+  },
+  [`${PREFIXO}envio_ao_inep_nao_encontrado`]: {
+    orientacao: 'Releia o histórico de envios.',
+  },
+  [`${PREFIXO}parte_do_envio_nao_encontrada`]: {
+    orientacao: 'Releia o histórico de envios.',
+  },
   [PROCESSO_NAO_ENCONTRADO]: {
     orientacao: 'O envio e a importação só existem depois da divulgação.',
   },
 };
+
+/** As recusas em que o envio ou a parte em tela já não valem: é preciso reler os envios da edição. */
+const CODIGOS_QUE_PEDEM_RELER_OS_ENVIOS: ReadonlySet<string> = new Set([
+  `${PREFIXO}retorno_de_envio_superado`,
+  `${PREFIXO}retorno_nao_corresponde_a_parte`,
+  `${PREFIXO}envio_ao_inep_nao_encontrado`,
+  `${PREFIXO}parte_do_envio_nao_encontrada`,
+]);
 
 const FORMULARIO_ILEGIVEL: Texto = {
   orientacao: 'Escolha o arquivo de novo e tente outra vez.',
@@ -119,6 +142,11 @@ const ORIENTACAO_DA_INCERTEZA: Readonly<Record<ContextoDaRecusa, string>> = {
 /** Sem resposta ou com erro do servidor não se sabe se o pedido foi gravado. */
 export function falhaIncerta(problem: ProblemDetails): boolean {
   return problem.status === 0 || problem.status >= 500;
+}
+
+/** O envio ou a parte escolhidos já não valem; a tela relê os envios e pede nova escolha. */
+export function pedeRelerEnvios(problem: ProblemDetails): boolean {
+  return CODIGOS_QUE_PEDEM_RELER_OS_ENVIOS.has(problem.code);
 }
 
 /** Explica a recusa e orienta os próximos passos. */

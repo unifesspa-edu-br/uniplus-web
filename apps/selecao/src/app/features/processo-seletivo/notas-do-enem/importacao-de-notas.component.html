@@ -13,6 +13,15 @@
         (escolhida)="escolherEdicao($event)"
       />
 
+      @if (notas.escolhidoDeRetorno() !== null) {
+        <sel-escolha-da-parte
+          idDoCampo="notas-parte-retorno"
+          [controle]="parte"
+          [erro]="erroDaParte()"
+          [recusas]="recusasDaParte()"
+        />
+      }
+
       <sel-seletor-de-leiaute
         idDoCampo="notas-leiaute-retorno"
         rotulo="Leiaute do arquivo de retorno"
@@ -42,10 +51,8 @@
           <button
             type="button"
             class="btn btn--primary"
-            [disabled]="notas.escolhidoDeRetorno() === null"
-            [attr.aria-describedby]="
-              notas.escolhidoDeRetorno() === null ? 'notas-importacao-ajuda' : null
-            "
+            [disabled]="botaoDesativado()"
+            [attr.aria-describedby]="idDaAjudaDoBotao()"
             [attr.aria-busy]="importando() ? 'true' : null"
             (click)="importar()"
           >
@@ -59,6 +66,12 @@
       <p class="sr-only" id="notas-importacao-ajuda">Escolha a edição do ENEM para importar.</p>
     }
 
+    @if (nenhumEnvioGerado()) {
+      <p class="field__hint" id="notas-importacao-sem-envio">
+        Gere o envio ao INEP desta edição antes de importar o retorno.
+      </p>
+    }
+
     @if (recusa(); as r) {
       <sel-alerta-de-recusa [recusa]="r" />
     }
@@ -66,6 +79,7 @@
     <sel-orientacoes-do-enem tipo="RETORNO" />
 
     @if (resultado(); as r) {
+      @let recebimento = r.recebimento;
       <section class="notas__historico" aria-labelledby="notas-resultado-titulo">
         <h3
           id="notas-resultado-titulo"
@@ -76,15 +90,21 @@
           Resultado da importação
         </h3>
         <div role="status" class="notas__situacao">
-          @if (r.criado) {
-            <p>{{ fraseDosCpfsAtualizados(r.importacao.totalDeInscritosAtualizados) }}</p>
+          @if (recebimento.registrado) {
+            <p>{{ fraseDosCpfsAtualizados(r.totalDeInscritosAtualizados) }}</p>
             <p>As pessoas que não estão no arquivo mantêm a nota que já tinham.</p>
             <p>As ocorrências desta importação ficam em «Ver ocorrências», no histórico abaixo.</p>
           } @else {
-            <p>Este arquivo já foi importado antes. Nada mudou.</p>
+            <p>O retorno desta parte já tinha sido recebido. Nada mudou.</p>
           }
         </div>
-        @if (r.criado && r.importacao.totalDeInscritosAtualizados === 0) {
+        @if (!recebimento.doUltimoEnvio) {
+          <ui-alert variant="warning" heading="Retorno de um envio substituído">
+            Este retorno é de um envio que foi substituído por um mais recente. As partes do envio
+            atual continuam pendentes.
+          </ui-alert>
+        }
+        @if (recebimento.registrado && r.totalDeInscritosAtualizados === 0) {
           <ui-alert variant="warning" heading="Nenhuma pessoa atualizada">
             O arquivo não atualizou nenhuma pessoa. Confira se é o da edição escolhida. As notas que
             já existiam continuam as mesmas.
