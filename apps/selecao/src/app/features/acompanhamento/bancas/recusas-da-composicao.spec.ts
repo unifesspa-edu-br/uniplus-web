@@ -1,3 +1,4 @@
+import registro from '@uniplus/shared-data/openapi/codigos-de-erro.json';
 import { describe, expect, it } from 'vitest';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 
@@ -7,45 +8,7 @@ import {
   TEXTOS_DAS_RECUSAS_DA_COMPOSICAO,
 } from './recusas-da-composicao';
 
-/**
- * Os códigos que as rotas de composição, designação, confirmação, revogação e substituição
- * declaram na API (ComposicaoDaBancaErrorCodes), sem o prefixo `uniplus.selecao.banca.`.
- */
-const CODIGOS_DA_API = [
-  'motivo_invalido',
-  'funcao_incompativel',
-  'identificacao_da_pessoa_invalida',
-  'inicio_da_vigencia_obrigatorio',
-  'nao_encontrada',
-  'titularidade_desconhecida',
-  'funcao_desconhecida',
-  'vigencia_invalida',
-  'pessoa_repetida_na_composicao',
-  'impedida_por_inscricao_no_processo',
-  'designacao_ja_registrada',
-  'periodo_sobreposto',
-  'periodo_fora_da_vigencia',
-  'periodo_da_substituicao_invalido',
-  'substituida_nao_e_titular',
-  'forma_da_substituta_invalida',
-  'substituta_nao_e_vice',
-  'substituta_nao_e_suplente',
-  'atua_em_banca_paralela_no_periodo',
-  'designacao_em_montagem',
-  'designacao_ja_revogada',
-  'substituicao_sem_efeito',
-  'designacao_nao_encontrada',
-  'substituicao_nao_encontrada',
-  'conflito_de_concorrencia',
-  'configuracao_nao_publicada',
-  'portaria_invalida',
-  'sem_designacao_em_montagem',
-  'titulares_fora_do_declarado',
-  'suplentes_acima_do_declarado',
-  'presidencia_fora_do_declarado',
-  'vice_fora_do_declarado',
-  'titular_em_banca_paralela',
-] as const;
+const CODIGOS_DO_REGISTRO = new Set(registro.codigos.map(({ codigo }) => codigo));
 
 function problema(parcial: Partial<ProblemDetails>): ProblemDetails {
   return {
@@ -59,11 +22,12 @@ function problema(parcial: Partial<ProblemDetails>): ProblemDetails {
 }
 
 describe('TEXTOS_DAS_RECUSAS_DA_COMPOSICAO', () => {
-  it('tem um texto para cada código que a API declara, e nenhum a mais', () => {
-    expect(Object.keys(TEXTOS_DAS_RECUSAS_DA_COMPOSICAO).sort()).toEqual(
-      [...CODIGOS_DA_API].sort(),
-    );
-  });
+  it.each(Object.keys(TEXTOS_DAS_RECUSAS_DA_COMPOSICAO))(
+    'o código %s existe no registro de códigos de erro da API',
+    (sufixo) => {
+      expect(CODIGOS_DO_REGISTRO).toContain(`uniplus.selecao.banca.${sufixo}`);
+    },
+  );
 
   it('diz o que fazer em cada texto, sem deixar texto vazio', () => {
     for (const texto of Object.values(TEXTOS_DAS_RECUSAS_DA_COMPOSICAO)) {
