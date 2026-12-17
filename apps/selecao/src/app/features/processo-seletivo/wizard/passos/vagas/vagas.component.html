@@ -42,6 +42,10 @@
         lidos.
       </p>
     }
+    <div class="form-grid">
+      <sel-opcoes-de-curso class="form-field form-grid__full"></sel-opcoes-de-curso>
+    </div>
+
     @if (
       !store.emConsulta() ||
       estado.distribuicoes().length === 0 ||
@@ -49,7 +53,6 @@
     ) {
       <h2 class="form-section__title">Padrão desta distribuição</h2>
       <div class="form-grid">
-        <sel-opcoes-de-curso class="form-field form-grid__full"></sel-opcoes-de-curso>
         <sel-regra-da-distribuicao class="form-field form-grid__full"></sel-regra-da-distribuicao>
         @if (estado.ehFederal()) {
           @if (store.emConsulta()) {
@@ -161,21 +164,21 @@
           }
         </div>
       }
+    }
 
-      @if (store.concorrenciaDuplaAplicavel()) {
-        <p class="alert alert--info" role="status">
-          Este processo aplica concorrência dupla (Lei 14.723/2023): há modalidades de cota
-          reservada, e quem alcança a nota da ampla concorrência ocupa vaga de ampla concorrência.
-        </p>
-      }
+    @if (store.concorrenciaDuplaAplicavel()) {
+      <p class="alert alert--info" role="status">
+        Este processo aplica concorrência dupla (Lei 14.723/2023): há modalidades de cota reservada,
+        e quem alcança a nota da ampla concorrência ocupa vaga de ampla concorrência.
+      </p>
+    }
 
-      @if (estado.modalidadesCalculadas().length > 0 && !store.emConsulta()) {
-        <p class="field__hint vagas-calculadas__resumo">{{ estado.resumoDasCalculadas() }}</p>
-      }
+    @if (estado.modalidadesCalculadas().length > 0 && !store.emConsulta()) {
+      <p class="field__hint vagas-calculadas__resumo">{{ estado.resumoDasCalculadas() }}</p>
+    }
 
-      @if (regrasDasModalidades().length > 0) {
-        <sel-regras-das-modalidades [modalidades]="regrasDasModalidades()" />
-      }
+    @if (regrasDasModalidades().length > 0) {
+      <sel-regras-das-modalidades [modalidades]="regrasDasModalidades()" />
     }
   </div>
 
