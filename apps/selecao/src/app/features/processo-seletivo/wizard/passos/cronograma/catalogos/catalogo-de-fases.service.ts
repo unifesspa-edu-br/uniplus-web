@@ -8,6 +8,7 @@ import {
   PrecedenciasFaseApi,
 } from '@uniplus/shared-data/configuracao';
 
+import { nomeDaFasePeloCodigo } from '../../../../nome-da-fase';
 import { ordemSugeridaDasFases } from '../ordem-sugerida-das-fases';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
@@ -34,10 +35,7 @@ export class CatalogoDeFases {
    * O nome do tipo de fase pelo código — o que nomeia também a fase que o cronograma ainda não
    * tem. Sem o catálogo carregado, o próprio código.
    */
-  readonly nomeDaFase = computed<(codigo: string) => string>(() => {
-    const nomePorCodigo = new Map(this.fases().map((fase) => [fase.codigo, fase.nome]));
-    return (codigo) => nomePorCodigo.get(codigo) ?? codigo;
-  });
+  readonly nomeDaFase = computed(() => nomeDaFasePeloCodigo(this.fases()));
 
   /** Fases em ordem cronológica sugerida pelas precedências cadastradas. */
   readonly fasesEmOrdemSugerida = computed<readonly TipoFaseDto[]>(() =>

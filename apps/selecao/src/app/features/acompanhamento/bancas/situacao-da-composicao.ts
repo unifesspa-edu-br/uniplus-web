@@ -81,6 +81,14 @@ export function integrantesEmOrdem(
   return [...composicao.designacoes].sort(comparar);
 }
 
+/** O que aparece no lugar do nome quando a designação não traz nome. */
+export const PESSOA_SEM_NOME = 'Pessoa sem nome informado';
+
+/** Limites que a API confere nos pedidos da composição; os campos e os textos usam estes valores. */
+export const LIMITE_DA_CONTA = 255;
+export const LIMITE_DA_PORTARIA = 60;
+export const LIMITE_DO_MOTIVO = 500;
+
 /** O nome de quem tem a designação; sem nome informado, o texto indicado por quem chama. */
 export function nomeDaDesignacao<T extends string | null>(
   composicao: ComposicaoDaBancaDto,
@@ -98,4 +106,9 @@ export function estaEmMontagem(designacao: DesignacaoDaComposicaoDto): boolean {
 
 export function quantosEmMontagem(composicao: ComposicaoDaBancaDto): number {
   return composicao.designacoes.filter(estaEmMontagem).length;
+}
+
+/** A designação já foi confirmada com a portaria e ainda não foi revogada. */
+export function estaDesignada(designacao: DesignacaoDaComposicaoDto): boolean {
+  return designacao.estado.codigo === EstadoDaDesignacaoNaBancaCodigo.DESIGNADA;
 }

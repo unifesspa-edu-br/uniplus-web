@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
 
@@ -36,7 +37,7 @@ describe('BancaDoProcessoComponent — retirada de quem está em montagem', () =
   };
 
   beforeEach(() => {
-    concedidas = ['selecao:bancas:consultar', 'selecao:bancas:designar'];
+    concedidas = [PERMISSAO.selecao.bancasConsultar, PERMISSAO.selecao.bancasDesignar];
     TestBed.configureTestingModule({ providers: provedoresDaBanca(() => concedidas) });
     http = TestBed.inject(HttpTestingController);
   });
@@ -44,7 +45,7 @@ describe('BancaDoProcessoComponent — retirada de quem está em montagem', () =
   afterEach(() => http.verify());
 
   it('só oferece as ações a quem pode designar', async () => {
-    concedidas = ['selecao:bancas:consultar'];
+    concedidas = [PERMISSAO.selecao.bancasConsultar];
     await abrir();
 
     expect(textoDe(fixture)).not.toContain('Incluir integrante');
@@ -107,5 +108,16 @@ describe('BancaDoProcessoComponent — retirada de quem está em montagem', () =
 
     const avisos = TestBed.inject(NotificationService).notifications();
     expect(avisos.some((aviso) => aviso.detail?.includes('já foi confirmada'))).toBe(true);
+  });
+
+  it('mantém os diálogos quando a releitura da composição falha', async () => {
+    await abrir();
+    await clicar(fixture, 'Revogar');
+
+    fixture.componentInstance['lerDeNovo']();
+    recusar(http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`), 500);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain('Revogar a designação de Betina Teste?');
   });
 });

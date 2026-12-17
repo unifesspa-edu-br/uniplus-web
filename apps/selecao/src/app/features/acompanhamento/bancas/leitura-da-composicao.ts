@@ -6,6 +6,7 @@ import {
   comRecusaDePermissaoTratadaNaChamada,
   type ApiResult,
 } from '@uniplus/shared-core/http';
+import { LeiturasEmOrdem } from '../../processo-seletivo/leitura';
 import {
   ComposicaoDasBancasApi,
   type ComposicaoDaBancaDto,
@@ -27,16 +28,24 @@ export class LeituraDaComposicao {
   private readonly api = inject(ComposicaoDasBancasApi);
   private readonly i18n = inject(ProblemI18nService);
   private readonly interna = signal<SituacaoDaComposicao>({ estado: 'fechada' });
-  private ordem = 0;
+  private readonly ordem = new LeiturasEmOrdem();
+  private readonly ultima = signal<ComposicaoDaBancaDto | null>(null);
 
   readonly situacao = this.interna.asReadonly();
+  /**
+   * A última composição lida com sucesso. Continua disponível enquanto uma releitura falha, para
+   * os diálogos abertos não desaparecerem com o resultado de uma operação ainda por conferir.
+   */
+  readonly composicaoLida = this.ultima.asReadonly();
 
   /** Lê a composição; ao reler uma composição já lida, ela continua na tela até a resposta. */
   async ler(local: LocalDaBanca): Promise<void> {
-    const minha = ++this.ordem;
+    const aindaVale = this.ordem.iniciar();
     if (this.interna().estado !== 'lida') this.interna.set({ estado: 'lendo' });
     const situacao = await this.consultar(local);
-    if (minha === this.ordem) this.interna.set(situacao);
+    if (!aindaVale()) return;
+    this.interna.set(situacao);
+    if (situacao.estado === 'lida') this.ultima.set(situacao.composicao);
   }
 
   private async consultar(local: LocalDaBanca): Promise<SituacaoDaComposicao> {

@@ -12,7 +12,7 @@
     </p>
     <fieldset
       role="none"
-      [disabled]="envio.enviando()"
+      [disabled]="envio.enviando() || envio.incerta()"
       style="border: 0; margin: 0; padding: 0; min-width: 0"
     >
       <ui-select

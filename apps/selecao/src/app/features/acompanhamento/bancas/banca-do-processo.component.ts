@@ -28,9 +28,10 @@ import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialo
 import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
 import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
 import { LeituraDaComposicao } from './leitura-da-composicao';
+import { TEXTOS_DAS_RECUSAS_DA_COMPOSICAO } from './recusas-da-composicao';
 import { RevogarDesignacaoDialogComponent } from './revogar-designacao-dialog.component';
 import { SubstituirPresidenciaDialogComponent } from './substituir-presidencia-dialog.component';
-import { nomeDaDesignacao, quantosEmMontagem } from './situacao-da-composicao';
+import { PESSOA_SEM_NOME, nomeDaDesignacao, quantosEmMontagem } from './situacao-da-composicao';
 
 /**
  * Uma banca do processo: o nome, o recorte e, ao abrir, a composição. A composição só é pedida
@@ -62,6 +63,7 @@ export class BancaDoProcessoComponent {
   /** Identificador único na página, para ligar o botão ao conteúdo que ele abre. */
   readonly idBase = input.required<string>();
 
+  protected readonly textoNaoEncontrada = TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['nao_encontrada'];
   protected readonly composicao = inject(LeituraDaComposicao);
   protected readonly acoes = inject(AcoesDaComposicao);
   protected readonly aberta = signal(false);
@@ -99,7 +101,21 @@ export class BancaDoProcessoComponent {
   }
 
   protected lerDeNovo(): void {
-    void this.composicao.ler(this.banca().local);
+    void this.reler();
+  }
+
+  /**
+   * Depois de uma ação que tira da tela o botão em que a pessoa estava (retirar, revogar), o foco
+   * volta ao título da banca, para não ficar solto no início da página.
+   */
+  private async reler(): Promise<void> {
+    await this.composicao.ler(this.banca().local);
+    setTimeout(() => this.devolverOFocoAoTitulo());
+  }
+
+  private devolverOFocoAoTitulo(): void {
+    if (document.activeElement !== document.body) return;
+    this.host.nativeElement.querySelector('button')?.focus();
   }
 
   protected readonly emMontagem = quantosEmMontagem;
@@ -112,7 +128,7 @@ export class BancaDoProcessoComponent {
   }
 
   protected nomeDe(composicao: ComposicaoDaBancaDto, designacaoId: string): string {
-    return nomeDaDesignacao(composicao, designacaoId, 'pessoa sem nome informado');
+    return nomeDaDesignacao(composicao, designacaoId, PESSOA_SEM_NOME);
   }
 
   protected async retirar(designacaoId: string): Promise<void> {

@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
@@ -20,7 +20,7 @@ import {
   ROTA_DA_BANCA_DA_FASE,
 } from './bancas.testing';
 
-const PODE_CONSULTAR = 'selecao:bancas:consultar';
+const PODE_CONSULTAR = PERMISSAO.selecao.bancasConsultar;
 const FASES = [{ codigo: 'HOMOLOGACAO_INSCRICOES', nome: 'Homologação das inscrições' }];
 
 describe('BancasDoProcessoComponent', () => {

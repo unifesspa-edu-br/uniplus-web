@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -23,6 +22,7 @@ import { EnvioDoComando } from './envio-do-comando';
 import { levarOFocoARecusa } from './foco-da-recusa';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
 import { recusaVista } from './recusas-da-composicao';
+import { PESSOA_SEM_NOME } from './situacao-da-composicao';
 
 let semente = 0;
 
@@ -92,7 +92,7 @@ export class RevogarDesignacaoDialogComponent {
   protected readonly envio = new EnvioDoComando();
   protected readonly idDoCorpo = `sel-revogar-designacao-${++semente}`;
   protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), {}));
-  protected readonly nome = computed(() => this.designacao()?.nome ?? 'pessoa sem nome informado');
+  protected readonly nome = computed(() => this.designacao()?.nome ?? PESSOA_SEM_NOME);
 
   constructor() {
     effect(() => {
@@ -112,7 +112,7 @@ export class RevogarDesignacaoDialogComponent {
     );
     this.atualizar.emit();
     if (aceito) this.concluir();
-    else afterNextRender(() => levarOFocoARecusa(this.idDoCorpo), { injector: this.injector });
+    else levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
   private concluir(): void {
