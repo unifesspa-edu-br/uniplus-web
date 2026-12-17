@@ -126,6 +126,10 @@ export function mensagensDaRecusaDaComposicao(problema: ProblemDetails): readonl
   return [...new Set(causasDaRecusa(problema).map((causa) => causa.texto))];
 }
 
+function mesmaCausa(aviso: RecusaDoCampo, causa: CausaDaRecusa): boolean {
+  return aviso.codigo === causa.codigo && aviso.mensagem === causa.texto;
+}
+
 function recusaDoCampo(causa: CausaDaRecusa): RecusaDoCampo {
   return { codigo: causa.codigo, mensagem: causa.texto, pagina: causa.pagina };
 }
@@ -151,7 +155,7 @@ export function recusaVista(
   for (const causa of recusa?.problema ? causasDaRecusa(recusa.problema) : []) {
     const campo = campoDoCodigo[sufixoDoCodigo(causa.codigo)];
     if (campo !== undefined) campos[campo] ??= causa.texto;
-    if (!gerais.some((g) => g.mensagem === causa.texto)) gerais.push(recusaDoCampo(causa));
+    if (!gerais.some((g) => mesmaCausa(g, causa))) gerais.push(recusaDoCampo(causa));
   }
   return { campos, gerais, incerta: recusa?.incerta ?? false };
 }
