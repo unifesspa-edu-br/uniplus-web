@@ -187,7 +187,7 @@ O workspace usa o layout plano: `uniplus-web/` fica ao lado de `uniplus-api/` e 
 
 ## Regras criticas
 
-- LGPD: CPF mascarado como `***.999.999-**` (Parecer DPO 002/2026), na tela e em logs; usar `mascararCpf`/`cpfRevelavel` de `@uniplus/shared-utils` e, para o titular conferir, `ui-dado-revelavel`
+- LGPD: a regra do CPF é a dos UNI-REQ-0576, 0208 e 0676 do portal (ler antes de mexer em tela com CPF). Em resumo: não existe «CPF sempre mascarado»; o CPF da conta abre mascarado `***.999.999-**`, com botão acessível que mostra e oculta sem novo pedido nem registro; o de familiar aparece como foi digitado; na consulta pela banca e pela unidade, ver o CPF mascarado exige permissão própria, revelar exige também a de revelar, e o acesso a cada inscrição exibida e cada revelação são registrados antes da entrega; quem designa vê o CPF completo só na consulta da conta para a designação, que registra cada consulta sem gravar o CPF em claro; erros, logs e exemplos nunca trazem CPF completo. Usar `mascararCpf`/`cpfRevelavel` de `@uniplus/shared-utils` e `ui-dado-revelavel`
 - Soft delete: nunca deletar registros fisicamente
 - Acessibilidade: ARIA em componentes interativos, WCAG 2.1 AA
 - Seguranca: tokens JWT via OIDC, nunca em localStorage
