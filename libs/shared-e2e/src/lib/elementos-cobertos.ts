@@ -32,6 +32,39 @@ type MedicaoInicial = { controle: boolean; caixa: Caixa | null; descricao: strin
 
 type Medicoes = { medicoes: (MedicaoInicial | null)[]; caixasDosBotoes: Caixa[] };
 
+type Limite = Pick<Caixa, 'left' | 'right' | 'top' | 'bottom'>;
+
+function limitesVisiveis(elementos: Element[]): Limite[][] {
+  return elementos.map((elemento) => {
+    const limites = [{ left: 0, top: 0, right: innerWidth, bottom: innerHeight }];
+    for (let pai = elemento.parentElement; pai; pai = pai.parentElement) {
+      const estilo = getComputedStyle(pai);
+      const caixa = pai.getBoundingClientRect();
+      const left = estilo.overflowX === 'visible' ? -Infinity : caixa.left + pai.clientLeft;
+      const top = estilo.overflowY === 'visible' ? -Infinity : caixa.top + pai.clientTop;
+      const right = estilo.overflowX === 'visible' ? Infinity : left + pai.clientWidth;
+      const bottom = estilo.overflowY === 'visible' ? Infinity : top + pai.clientHeight;
+      limites.push({ left, top, right, bottom });
+    }
+    return limites;
+  });
+}
+
+function recortar(caixa: Caixa, limite: Limite): Caixa {
+  const left = Math.max(caixa.left, limite.left),
+    right = Math.min(caixa.right, limite.right);
+  const top = Math.max(caixa.top, limite.top),
+    bottom = Math.min(caixa.bottom, limite.bottom);
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    width: Math.max(0, right - left),
+    height: Math.max(0, bottom - top),
+  };
+}
+
 function medirElementos(elementos: Element[], botoes: string): Medicoes {
   const caixasDosBotoes = Array.from(document.querySelectorAll(botoes))
     .filter((botao) => botao.checkVisibility())
@@ -75,19 +108,16 @@ function unirCaixas(caixas: Caixa[]): Caixa {
   return { ...limites, width: limites.right - limites.left, height: limites.bottom - limites.top };
 }
 
-async function candidatosDaPagina(
-  page: Page,
-  regiao: string,
-  somenteFoco: boolean,
-): Promise<{ candidatos: Candidato[]; botoes: Caixa[] }> {
+async function candidatosDaPagina(page: Page, regiao: string, somenteFoco: boolean) {
   const elementos = page.locator(somenteFoco ? ':focus' : `${regiao} :is(${CONTEUDO})`);
   const { medicoes, caixasDosBotoes: botoes } = await elementos.evaluateAll(medirElementos, BOTOES);
   const textos = await elementos.evaluateAll(retangulosDosTextos);
-  const candidatos = medicoes.flatMap((medicao, indice) =>
-    medicao
-      ? [{ caixa: medicao.caixa ?? unirCaixas(textos[indice]), descricao: medicao.descricao }]
-      : [],
-  );
+  const limites = await elementos.evaluateAll(limitesVisiveis);
+  const candidatos = medicoes.flatMap((medicao, indice) => {
+    if (!medicao) return [];
+    const caixa = limites[indice].reduce(recortar, medicao.caixa ?? unirCaixas(textos[indice]));
+    return [{ caixa, descricao: medicao.descricao }];
+  });
   return { candidatos, botoes };
 }
 
