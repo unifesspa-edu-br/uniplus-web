@@ -295,6 +295,15 @@ export {
   SituacaoInscricaoCodigo,
   SituacaoDoProcessoSeletivoCodigo,
   UnidadePrazoCodigo,
+  DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores,
+  DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento,
+  DocumentoDaConfiguracaoBancasFormaDaSessaoForma,
+  DocumentoDaConfiguracaoCondicoesCondicaoOperador,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoModo,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoDesempate,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoEncerramento,
+  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoSemUnanimidade,
 } from './schema';
 export {
   ObrigatoriedadesLegaisApi,
