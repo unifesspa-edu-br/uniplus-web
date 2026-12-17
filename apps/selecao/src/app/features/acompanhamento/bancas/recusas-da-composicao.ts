@@ -130,7 +130,7 @@ function recusaDoCampo(causa: CausaDaRecusa): RecusaDoCampo {
   return { codigo: causa.codigo, mensagem: causa.texto, pagina: causa.pagina };
 }
 
-/** A recusa pronta para a tela: o texto de cada campo, os avisos gerais e se o resultado é incerto. */
+/** A recusa pronta para a tela: o texto de cada campo, as causas do aviso do diálogo e se o resultado é incerto. */
 export interface RecusaVista {
   readonly campos: Readonly<Record<string, string>>;
   readonly gerais: readonly RecusaDoCampo[];
@@ -138,8 +138,9 @@ export interface RecusaVista {
 }
 
 /**
- * Separa as causas da recusa entre as que cabem junto de um campo, pelo mapa de código para campo
- * de quem pergunta, e as gerais. A primeira causa de cada campo é a que aparece nele.
+ * Distribui as causas da recusa: a que cabe a um campo, pelo mapa de código para campo de quem
+ * pergunta, marca o campo com o texto da primeira causa dele. Todas as causas, com código e página
+ * que as explica, aparecem também no aviso do diálogo, já que o campo só leva o texto.
  */
 export function recusaVista(
   recusa: RecusaDoComando | null,
@@ -150,7 +151,7 @@ export function recusaVista(
   for (const causa of recusa?.problema ? causasDaRecusa(recusa.problema) : []) {
     const campo = campoDoCodigo[sufixoDoCodigo(causa.codigo)];
     if (campo !== undefined) campos[campo] ??= causa.texto;
-    else if (!gerais.some((g) => g.mensagem === causa.texto)) gerais.push(recusaDoCampo(causa));
+    if (!gerais.some((g) => g.mensagem === causa.texto)) gerais.push(recusaDoCampo(causa));
   }
   return { campos, gerais, incerta: recusa?.incerta ?? false };
 }

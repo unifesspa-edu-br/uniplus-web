@@ -77,7 +77,7 @@ describe('mensagensDaRecusaDaComposicao', () => {
 describe('recusaVista', () => {
   const campos = { portaria_invalida: 'portaria' };
 
-  it('põe o texto junto do campo quando o código é de um campo e deixa as demais como gerais', () => {
+  it('marca o campo com o texto da causa dele e lista todas as causas, com código, no aviso', () => {
     const recusa = problema({
       errors: [
         { code: 'uniplus.selecao.banca.portaria_invalida', message: 'a' },
@@ -91,6 +91,11 @@ describe('recusaVista', () => {
       portaria: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['portaria_invalida'],
     });
     expect(vista.gerais).toEqual([
+      {
+        codigo: 'uniplus.selecao.banca.portaria_invalida',
+        mensagem: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['portaria_invalida'],
+        pagina: null,
+      },
       {
         codigo: 'uniplus.selecao.banca.configuracao_nao_publicada',
         mensagem: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['configuracao_nao_publicada'],
