@@ -3,6 +3,7 @@ import type { ProblemDetails } from '@uniplus/shared-core/http';
 
 import {
   mensagensDaRecusaDaComposicao,
+  recusaVista,
   TEXTOS_DAS_RECUSAS_DA_COMPOSICAO,
 } from './recusas-da-composicao';
 
@@ -106,5 +107,38 @@ describe('mensagensDaRecusaDaComposicao', () => {
     const recusa = problema({ code: 'uniplus.auth.sem_permissao', title: 'Sem permissão' });
 
     expect(mensagensDaRecusaDaComposicao(recusa)).toEqual(['Sem permissão']);
+  });
+});
+
+describe('recusaVista', () => {
+  const campos = { portaria_invalida: 'portaria' };
+
+  it('põe o texto junto do campo quando o código é de um campo e deixa as demais como gerais', () => {
+    const recusa = problema({
+      errors: [
+        { code: 'uniplus.selecao.banca.portaria_invalida', message: 'a' },
+        { code: 'uniplus.selecao.banca.configuracao_nao_publicada', message: 'b' },
+      ],
+    });
+
+    const vista = recusaVista({ problema: recusa, incerta: false }, campos);
+
+    expect(vista.campos).toEqual({
+      portaria: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['portaria_invalida'],
+    });
+    expect(vista.gerais).toEqual([TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['configuracao_nao_publicada']]);
+    expect(vista.incerta).toBe(false);
+  });
+
+  it('diz só que o resultado é incerto quando não houve resposta', () => {
+    expect(recusaVista({ problema: null, incerta: true }, campos)).toEqual({
+      campos: {},
+      gerais: [],
+      incerta: true,
+    });
+  });
+
+  it('não mostra nada sem recusa', () => {
+    expect(recusaVista(null, campos)).toEqual({ campos: {}, gerais: [], incerta: false });
   });
 });

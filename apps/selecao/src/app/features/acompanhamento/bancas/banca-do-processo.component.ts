@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
   AlertComponent,
   EmptyStateComponent,
@@ -15,9 +16,13 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { AcoesDaComposicao } from './acoes-da-composicao';
 import type { BancaDoProcesso } from './bancas-do-processo';
+import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialog.component';
+import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
 import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
 import { LeituraDaComposicao } from './leitura-da-composicao';
+import { quantosEmMontagem } from './situacao-da-composicao';
 
 /**
  * Uma banca do processo: o nome, o recorte e, ao abrir, a composição. A composição só é pedida
@@ -29,12 +34,14 @@ import { LeituraDaComposicao } from './leitura-da-composicao';
   standalone: true,
   imports: [
     AlertComponent,
+    ConfirmarComposicaoDialogComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
+    IncluirIntegranteDialogComponent,
     IntegrantesDaBancaComponent,
     SpinnerComponent,
   ],
-  providers: [LeituraDaComposicao],
+  providers: [LeituraDaComposicao, AcoesDaComposicao],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './banca-do-processo.component.html',
   styleUrl: './banca-do-processo.component.css',
@@ -45,7 +52,14 @@ export class BancaDoProcessoComponent {
   readonly idBase = input.required<string>();
 
   protected readonly composicao = inject(LeituraDaComposicao);
+  protected readonly acoes = inject(AcoesDaComposicao);
   protected readonly aberta = signal(false);
+  protected readonly incluindo = signal(false);
+  protected readonly confirmando = signal(false);
+  private readonly permissoes = inject(PermissoesService);
+  protected readonly podeDesignar = computed(() =>
+    this.permissoes.temAlguma(PERMISSAO.selecao.bancasDesignar),
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly leitura = acompanharLeitura({
@@ -72,5 +86,12 @@ export class BancaDoProcessoComponent {
 
   protected lerDeNovo(): void {
     void this.composicao.ler(this.banca().local);
+  }
+
+  protected readonly emMontagem = quantosEmMontagem;
+
+  protected async retirar(designacaoId: string): Promise<void> {
+    await this.acoes.retirar(this.banca().local, designacaoId);
+    this.lerDeNovo();
   }
 }

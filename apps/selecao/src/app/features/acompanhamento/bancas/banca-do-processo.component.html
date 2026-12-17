@@ -40,7 +40,28 @@
         />
       }
       @case ('lida') {
-        <sel-integrantes-da-banca [composicao]="situacao.composicao" [nomeDaBanca]="banca().nome" />
+        <sel-integrantes-da-banca
+          [composicao]="situacao.composicao"
+          [nomeDaBanca]="banca().nome"
+          [podeDesignar]="podeDesignar()"
+          [ocupada]="acoes.ocupada()"
+          (incluir)="incluindo.set(true)"
+          (confirmar)="confirmando.set(true)"
+          (retirar)="retirar($event)"
+        />
+        @if (podeDesignar()) {
+          <sel-incluir-integrante-dialog
+            [local]="banca().local"
+            [(aberto)]="incluindo"
+            (atualizar)="lerDeNovo()"
+          />
+          <sel-confirmar-composicao-dialog
+            [local]="banca().local"
+            [emMontagem]="emMontagem(situacao.composicao)"
+            [(aberto)]="confirmando"
+            (atualizar)="lerDeNovo()"
+          />
+        }
       }
     }
   </div>

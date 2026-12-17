@@ -1,13 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { ComposicaoDaBancaDto } from '@uniplus/shared-data/selecao';
 import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
 import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
 import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
 import {
+  estaEmMontagem,
   integrantesEmOrdem,
   nomeDaDesignacao,
   presidenciaNoMomento,
+  quantosEmMontagem,
 } from './situacao-da-composicao';
 
 const VARIANTE_DO_ESTADO: Readonly<Record<EstadoDaDesignacaoNaBancaCodigo, UiTagVariant>> = {
@@ -32,8 +34,17 @@ export class IntegrantesDaBancaComponent {
   readonly composicao = input.required<ComposicaoDaBancaDto>();
   /** O nome da banca, para o título acessível das tabelas. */
   readonly nomeDaBanca = input.required<string>();
+  /** Quem tem a permissão de designar vê as ações que mudam a composição. */
+  readonly podeDesignar = input(false);
+  /** Uma ação em andamento: as demais esperam. */
+  readonly ocupada = input(false);
+
+  readonly incluir = output<void>();
+  readonly confirmar = output<void>();
+  readonly retirar = output<string>();
 
   protected readonly integrantes = computed(() => integrantesEmOrdem(this.composicao()));
+  protected readonly emMontagem = computed(() => quantosEmMontagem(this.composicao()));
   protected readonly presidencia = computed(() => presidenciaNoMomento(this.composicao()));
   protected readonly substituicoes = computed(() =>
     [...this.composicao().substituicoes].sort(
@@ -44,6 +55,8 @@ export class IntegrantesDaBancaComponent {
   protected readonly varianteDoEstado = (codigo: EstadoDaDesignacaoNaBancaCodigo): UiTagVariant =>
     VARIANTE_DO_ESTADO[codigo];
   protected readonly instanteLegivel = instanteLegivel;
+
+  protected readonly estaEmMontagem = estaEmMontagem;
 
   protected nomeDe(designacaoId: string): string {
     return nomeDaDesignacao(this.composicao(), designacaoId, 'Pessoa sem nome informado');
