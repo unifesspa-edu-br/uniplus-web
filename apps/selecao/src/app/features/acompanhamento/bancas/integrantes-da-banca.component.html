@@ -1,0 +1,114 @@
+@let presidente = presidencia();
+@if (presidente !== null) {
+  <p class="integrantes__presidencia" role="status">
+    <strong>Na presidência agora:</strong>
+    {{ presidente.nome ?? 'pessoa sem nome informado' }}
+    @if (presidente.porSubstituicao) {
+      (por substituição registrada)
+    }
+  </p>
+}
+
+@if (integrantes().length === 0) {
+  <p class="integrantes__vazio">Nenhuma pessoa na composição desta banca ainda.</p>
+} @else {
+  <div
+    class="table-responsive"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'Composição da banca ' + nomeDaBanca()"
+  >
+    <table>
+      <caption class="sr-only">
+        Pessoas da composição da banca
+        {{
+          nomeDaBanca()
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">Titularidade</th>
+          <th scope="col">Função</th>
+          <th scope="col">Vigência</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Portaria</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (integrante of integrantes(); track integrante.designacaoId) {
+          <tr>
+            <th scope="row" data-label="Nome">
+              {{ integrante.nome ?? 'Pessoa sem nome informado' }}
+            </th>
+            <td data-label="Titularidade">{{ integrante.titularidade.rotulo }}</td>
+            <td data-label="Função">{{ integrante.funcao.rotulo }}</td>
+            <td data-label="Vigência">
+              De {{ instanteLegivel(integrante.vigenteDe) }}
+              @if (integrante.vigenteAte !== null) {
+                até {{ instanteLegivel(integrante.vigenteAte) }}
+              } @else {
+                , sem data de fim
+              }
+              <br />
+              <span class="integrantes__vigencia">
+                {{ integrante.vigente ? 'Vigente agora' : 'Fora da vigência agora' }}
+              </span>
+            </td>
+            <td data-label="Situação">
+              <ui-tag [variant]="varianteDoEstado(integrante.estado.codigo)">
+                {{ integrante.estado.rotulo }}
+              </ui-tag>
+              @if (integrante.revogadaEm !== null) {
+                <br />
+                <span class="integrantes__vigencia">
+                  Revogada em {{ instanteLegivel(integrante.revogadaEm) }}
+                </span>
+              }
+            </td>
+            <td data-label="Portaria">{{ integrante.portaria ?? 'Ainda sem portaria' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (substituicoes().length > 0) {
+  <h4 class="integrantes__subtitulo">Substituições da presidência</h4>
+  <div
+    class="table-responsive"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'Substituições da presidência da banca ' + nomeDaBanca()"
+  >
+    <table>
+      <caption class="sr-only">
+        Substituições da presidência da banca
+        {{
+          nomeDaBanca()
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Substituída</th>
+          <th scope="col">Substituta</th>
+          <th scope="col">Início</th>
+          <th scope="col">Fim</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (substituicao of substituicoes(); track substituicao.id) {
+          <tr>
+            <th scope="row" data-label="Substituída">
+              {{ nomeDe(substituicao.designacaoSubstituidaId) }}
+            </th>
+            <td data-label="Substituta">{{ nomeDe(substituicao.designacaoSubstitutaId) }}</td>
+            <td data-label="Início">{{ instanteLegivel(substituicao.iniciadaEm) }}</td>
+            <td data-label="Fim">{{ instanteLegivel(substituicao.encerradaEm) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -5,6 +5,7 @@ export const ABAS_DO_PROCESSO = [
   { codigo: 'acompanhamento', rotulo: 'Acompanhamento' },
   { codigo: 'inscricoes', rotulo: 'Inscrições' },
   { codigo: 'homologacao', rotulo: 'Homologação' },
+  { codigo: 'bancas', rotulo: 'Bancas' },
   { codigo: 'notas', rotulo: 'Notas' },
   { codigo: 'relatorios', rotulo: 'Relatórios' },
 ] as const;

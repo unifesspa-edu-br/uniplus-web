@@ -75,13 +75,14 @@ describe('AcompanhamentoDoProcessoComponent', () => {
     fixture.detectChanges();
   };
 
-  it('carregado: nome no cabeçalho, as cinco abas em ordem e Acompanhamento selecionado', () => {
+  it('carregado: nome no cabeçalho, as seis abas em ordem e Acompanhamento selecionado', () => {
     mostrar(lido(PROCESSO_A));
     expect(host().querySelector('h1')?.textContent).toContain('Processo Seletivo A');
     expect(abas().map((a) => a.textContent?.trim())).toEqual([
       'Acompanhamento',
       'Inscrições',
       'Homologação',
+      'Bancas',
       'Notas',
       'Relatórios',
     ]);

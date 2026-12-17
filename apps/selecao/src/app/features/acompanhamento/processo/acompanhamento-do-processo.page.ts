@@ -12,9 +12,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
+import { BancasDoProcessoComponent } from '../bancas/bancas-do-processo.component';
 import { InscricoesDoProcessoComponent } from '../../inscricoes/inscricoes-do-processo.component';
 import { IndicadoresDoProcessoComponent } from './indicadores-do-processo.component';
 import { abaDoParametro, parametrosDaAba, type CodigoDaAba } from './aba-do-processo';
@@ -31,13 +33,14 @@ const ROTA_DO_PAINEL = '/dashboard';
  * Página contextual do acompanhamento: lê a rota, consulta o processo, decide os atalhos pelas
  * permissões, dá ao shell a trilha com o nome do processo e entrega o resto à apresentação, que não
  * conhece nenhum desses assuntos. A aba aberta fica na query string (`?aba=`), e a lista das
- * inscrições só é criada quando a aba Inscrições é aberta.
+ * inscrições e as bancas só são criadas quando a aba respectiva é aberta.
  */
 @Component({
   selector: 'sel-acompanhamento-do-processo-page',
   standalone: true,
   imports: [
     AcompanhamentoDoProcessoComponent,
+    BancasDoProcessoComponent,
     InscricoesDoProcessoComponent,
     IndicadoresDoProcessoComponent,
     RouterLink,
@@ -69,6 +72,9 @@ const ROTA_DO_PAINEL = '/dashboard';
       @if (processoDasInscricoes(); as processoId) {
         <sel-inscricoes-do-processo conteudoDasInscricoes [processoId]="processoId" />
       }
+      @if (processoDasBancas(); as processo) {
+        <sel-bancas-do-processo conteudoDasBancas [processo]="processo" />
+      }
     </sel-acompanhamento-do-processo>
   `,
 })
@@ -98,6 +104,22 @@ export class AcompanhamentoDoProcessoPage {
     computation: ({ situacao, aba }, anterior) => {
       if (situacao.estado !== 'lido') return null;
       if (aba === 'inscricoes') return situacao.processo.id;
+      return anterior?.source.situacao === situacao ? anterior.value : null;
+    },
+  });
+
+  /**
+   * O processo cujas bancas estão na tela. Nasce quando a aba Bancas é aberta com o processo lido
+   * e continua ao passar por outra aba, para não repetir as consultas; uma nova situação o desfaz.
+   */
+  protected readonly processoDasBancas = linkedSignal<
+    { readonly situacao: SituacaoDoAcompanhamento; readonly aba: CodigoDaAba },
+    ProcessoSeletivoDto | null
+  >({
+    source: () => ({ situacao: this.consulta.situacao(), aba: this.aba() }),
+    computation: ({ situacao, aba }, anterior) => {
+      if (situacao.estado !== 'lido') return null;
+      if (aba === 'bancas') return situacao.processo;
       return anterior?.source.situacao === situacao ? anterior.value : null;
     },
   });

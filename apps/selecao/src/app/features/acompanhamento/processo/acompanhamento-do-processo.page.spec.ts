@@ -66,12 +66,12 @@ describe('AcompanhamentoDoProcessoPage', () => {
     expect(trilha()).toEqual(['Painel de processos', 'Acompanhamento']);
   });
 
-  it('sucesso: nome, trilha completa, as cinco abas e o conteúdo dos indicadores no lugar do aviso', async () => {
+  it('sucesso: nome, trilha completa, as seis abas e o conteúdo dos indicadores no lugar do aviso', async () => {
     await responder('Vestibular', 'publicado');
     expect(texto()).toContain('Vestibular');
     expect(texto()).not.toContain(AVISO);
     expect(harness.routeNativeElement?.querySelector('sel-indicadores-do-processo')).toBeTruthy();
-    expect(harness.routeNativeElement?.querySelectorAll('[role="tab"]')).toHaveLength(5);
+    expect(harness.routeNativeElement?.querySelectorAll('[role="tab"]')).toHaveLength(6);
     expect(trilha()).toEqual(['Painel de processos', 'Vestibular', 'Acompanhamento']);
   });
 
