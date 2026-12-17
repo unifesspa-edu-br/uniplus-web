@@ -34,7 +34,7 @@
 @if (presidente !== null) {
   <p class="integrantes__presidencia" role="status">
     <strong>Na presidência agora:</strong>
-    {{ presidente.nome ?? 'pessoa sem nome informado' }}
+    {{ presidente.nome ?? semNome }}
     @if (presidente.porSubstituicao) {
       (por substituição registrada)
     }
@@ -74,7 +74,7 @@
         @for (integrante of integrantes(); track integrante.designacaoId) {
           <tr>
             <th scope="row" data-label="Nome">
-              {{ integrante.nome ?? 'Pessoa sem nome informado' }}
+              {{ integrante.nome ?? semNome }}
             </th>
             <td data-label="Titularidade">{{ integrante.titularidade.rotulo }}</td>
             <td data-label="Função">{{ integrante.funcao.rotulo }}</td>

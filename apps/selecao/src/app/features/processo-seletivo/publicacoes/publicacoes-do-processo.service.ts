@@ -15,6 +15,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { LENDO, LeiturasEmOrdem, estaLendo, type Leitura } from '../leitura';
+import { nomeDaFasePeloCodigo } from '../nome-da-fase';
 import { hojeNoFusoInstitucional } from '../wizard/shared/fuso-institucional';
 import { atosQueAdmitemCorrecao } from './cadeia-de-correcao';
 import { codigosQueCongelam, tiposDeDocumentoAvulso } from './tipos-de-ato-avulso';
@@ -216,11 +217,10 @@ export class PublicacoesDoProcesso {
     campos: RespostasDosPrevistos[1],
     fases: RespostasDosPrevistos[2],
   ): PrevistosLidos {
-    const nomes = new Map(isApiOk(fases) ? fases.data.map((fase) => [fase.codigo, fase.nome]) : []);
     return {
       consulta,
       camposDeDivulgacao: isApiOk(campos) ? campos.data : [],
-      nomeDaFase: (codigo) => nomes.get(codigo) ?? codigo,
+      nomeDaFase: nomeDaFasePeloCodigo(isApiOk(fases) ? fases.data : []),
     };
   }
 

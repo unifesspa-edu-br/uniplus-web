@@ -1,10 +1,14 @@
 import {
   MENSAGEM_SEM_RESPOSTA,
   ehFalhaDoCliente,
+  paginaDoErro,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
 
+import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
+
 import type { RecusaDoComando } from './envio-do-comando';
+import { LIMITE_DA_CONTA, LIMITE_DA_PORTARIA, LIMITE_DO_MOTIVO } from './situacao-da-composicao';
 
 const PREFIXO = 'uniplus.selecao.banca.';
 
@@ -13,12 +17,10 @@ const PREFIXO = 'uniplus.selecao.banca.';
  * API declara para as rotas de composição, designação, confirmação, revogação e substituição.
  */
 export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> = {
-  motivo_invalido:
-    'O motivo da substituição não é válido. Informe um motivo com até 500 caracteres.',
+  motivo_invalido: `O motivo da substituição não é válido. Informe um motivo com até ${LIMITE_DO_MOTIVO} caracteres.`,
   funcao_incompativel:
     'A presidência e a vice-presidência só podem ser de pessoas titulares. Troque a função ou a titularidade da pessoa.',
-  identificacao_da_pessoa_invalida:
-    'A identificação da pessoa não é válida. Informe o identificador da conta no Uni+ com até 255 caracteres, sem caracteres de controle.',
+  identificacao_da_pessoa_invalida: `A identificação da pessoa não é válida. Informe o identificador da conta no Uni+ com até ${LIMITE_DA_CONTA} caracteres, sem caracteres de controle.`,
   inicio_da_vigencia_obrigatorio: 'Informe a data e a hora em que a designação começa a valer.',
   nao_encontrada:
     'A banca não consta na configuração publicada do processo, ou você não tem acesso à unidade que responde por ela. Atualize a página e confira a banca.',
@@ -63,7 +65,7 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
     'A banca foi alterada por outra pessoa enquanto você trabalhava. Atualize a composição e repita a operação se ela ainda for necessária.',
   configuracao_nao_publicada:
     'A banca não consta na configuração publicada do processo. Publique o processo com a banca declarada, ou aguarde a retificação que a inclui, e tente de novo.',
-  portaria_invalida: 'Informe o número completo da portaria, com 1 a 60 caracteres.',
+  portaria_invalida: `Informe o número completo da portaria, com 1 a ${LIMITE_DA_PORTARIA} caracteres.`,
   sem_designacao_em_montagem:
     'Não há ninguém em montagem para confirmar. Inclua as pessoas que faltam e confirme de novo.',
   titulares_fora_do_declarado:
@@ -92,6 +94,7 @@ function textoDoCodigo(codigo: string, mensagemDaApi: string): string {
 interface CausaDaRecusa {
   readonly codigo: string;
   readonly texto: string;
+  readonly pagina: string | null;
 }
 
 /** O que dizer quando o servidor pode ter executado o comando sem confirmar. */
@@ -100,16 +103,17 @@ export const TEXTO_DA_RESPOSTA_INCERTA =
 
 function causasDaRecusa(problema: ProblemDetails): readonly CausaDaRecusa[] {
   if (ehFalhaDoCliente(problema)) {
-    return [{ codigo: problema.code, texto: MENSAGEM_SEM_RESPOSTA }];
+    return [{ codigo: problema.code, texto: MENSAGEM_SEM_RESPOSTA, pagina: null }];
   }
   const causas = problema.errors ?? [];
   if (causas.length === 0) {
     const texto = textoDoCodigo(problema.code, problema.detail ?? problema.title);
-    return [{ codigo: problema.code, texto }];
+    return [{ codigo: problema.code, texto, pagina: paginaDoErro(problema, problema.code) }];
   }
   return causas.map((causa) => ({
     codigo: causa.code,
     texto: textoDoCodigo(causa.code, causa.message),
+    pagina: paginaDoErro(problema, causa.code),
   }));
 }
 
@@ -122,10 +126,14 @@ export function mensagensDaRecusaDaComposicao(problema: ProblemDetails): readonl
   return [...new Set(causasDaRecusa(problema).map((causa) => causa.texto))];
 }
 
+function recusaDoCampo(causa: CausaDaRecusa): RecusaDoCampo {
+  return { codigo: causa.codigo, mensagem: causa.texto, pagina: causa.pagina };
+}
+
 /** A recusa pronta para a tela: o texto de cada campo, os avisos gerais e se o resultado é incerto. */
 export interface RecusaVista {
   readonly campos: Readonly<Record<string, string>>;
-  readonly gerais: readonly string[];
+  readonly gerais: readonly RecusaDoCampo[];
   readonly incerta: boolean;
 }
 
@@ -138,11 +146,20 @@ export function recusaVista(
   campoDoCodigo: Readonly<Record<string, string>>,
 ): RecusaVista {
   const campos: Record<string, string> = {};
-  const gerais: string[] = [];
+  const gerais: RecusaDoCampo[] = [];
   for (const causa of recusa?.problema ? causasDaRecusa(recusa.problema) : []) {
     const campo = campoDoCodigo[sufixoDoCodigo(causa.codigo)];
     if (campo !== undefined) campos[campo] ??= causa.texto;
-    else if (!gerais.includes(causa.texto)) gerais.push(causa.texto);
+    else if (!gerais.some((g) => g.mensagem === causa.texto)) gerais.push(recusaDoCampo(causa));
   }
   return { campos, gerais, incerta: recusa?.incerta ?? false };
+}
+
+/** O texto do campo: a recusa da API vence a de preenchimento, que só vale se a pessoa já tentou enviar. */
+export function erroDoCampo(
+  recusa: RecusaVista,
+  campo: string,
+  erroDePreenchimento: string,
+): string {
+  return recusa.campos[campo] ?? erroDePreenchimento;
 }

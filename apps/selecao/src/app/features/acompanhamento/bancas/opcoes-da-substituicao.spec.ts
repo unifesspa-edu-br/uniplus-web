@@ -30,10 +30,9 @@ const COMPOSICAO = composicao([
 ]);
 
 describe('opcoesDeQuemSeSubstitui', () => {
-  it('oferece as pessoas titulares com designação confirmada, com a função na descrição', () => {
+  it('oferece só a presidência titular com designação confirmada, com a função na descrição', () => {
     expect(opcoesDeQuemSeSubstitui(COMPOSICAO)).toEqual([
       { value: 'a', label: 'Betina Teste (Presidência, Titular)' },
-      { value: 'b', label: 'Caio Teste (Vice-presidência, Titular)' },
     ]);
   });
 });

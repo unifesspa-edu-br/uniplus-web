@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { AlertComponent } from '@uniplus/shared-ui/components';
+import { AlertComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 
 import { TEXTO_DA_RESPOSTA_INCERTA, type RecusaVista } from './recusas-da-composicao';
 
@@ -7,15 +7,13 @@ import { TEXTO_DA_RESPOSTA_INCERTA, type RecusaVista } from './recusas-da-compos
 @Component({
   selector: 'sel-recusa-no-dialogo',
   standalone: true,
-  imports: [AlertComponent],
+  imports: [AlertComponent, RecusaDoCampoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (recusa().gerais.length > 0 || recusa().incerta) {
       <div data-recusa-geral tabindex="-1">
         <ui-alert variant="danger" heading="Não foi possível concluir">
-          @for (texto of recusa().gerais; track texto) {
-            <p>{{ texto }}</p>
-          }
+          <ui-recusa-do-campo [recusas]="recusa().gerais" />
           @if (recusa().incerta) {
             <p>{{ textoIncerto }}</p>
           }

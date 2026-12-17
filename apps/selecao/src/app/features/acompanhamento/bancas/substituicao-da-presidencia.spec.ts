@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
@@ -37,7 +38,10 @@ describe('BancaDoProcessoComponent — substituição da presidência', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: provedoresDaBanca(() => ['selecao:bancas:consultar', 'selecao:bancas:designar']),
+      providers: provedoresDaBanca(() => [
+        PERMISSAO.selecao.bancasConsultar,
+        PERMISSAO.selecao.bancasDesignar,
+      ]),
     });
     http = TestBed.inject(HttpTestingController);
   });

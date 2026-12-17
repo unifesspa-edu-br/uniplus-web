@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -25,9 +24,9 @@ import { EnvioDoComando } from './envio-do-comando';
 import { levarOFocoARecusa } from './foco-da-recusa';
 import { pedidoDeConfirmacao } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { recusaVista } from './recusas-da-composicao';
+import { erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { LIMITE_DA_PORTARIA } from './situacao-da-composicao';
 
-const LIMITE_DA_PORTARIA = 60;
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = { portaria_invalida: 'portaria' };
 
 let semente = 0;
@@ -60,12 +59,12 @@ let semente = 0;
         </p>
         <fieldset
           role="none"
-          [disabled]="envio.enviando()"
+          [disabled]="envio.enviando() || envio.incerta()"
           style="border: 0; margin: 0; padding: 0; min-width: 0"
         >
           <ui-text-input
             fieldLabel="Número da portaria"
-            hint="Como consta na portaria, com até 60 caracteres."
+            [hint]="dicaDaPortaria"
             [isRequired]="true"
             [formControl]="portaria"
             [invalid]="erroDaPortaria() !== ''"
@@ -113,6 +112,7 @@ export class ConfirmarComposicaoDialogComponent {
 
   protected readonly envio = new EnvioDoComando();
   protected readonly idDoCorpo = `sel-confirmar-composicao-${++semente}`;
+  protected readonly dicaDaPortaria = `Como consta na portaria, com até ${LIMITE_DA_PORTARIA} caracteres.`;
   protected readonly conferido = signal(false);
   protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), CAMPO_DA_RECUSA));
   protected readonly portaria = new FormControl('', {
@@ -133,14 +133,14 @@ export class ConfirmarComposicaoDialogComponent {
 
   protected erroDaPortaria(): string {
     const local = this.conferido() && this.portaria.invalid ? this.erroLocal() : '';
-    return this.recusa().campos['portaria'] ?? local;
+    return erroDoCampo(this.recusa(), 'portaria', local);
   }
 
   protected async confirmar(): Promise<void> {
     if (this.envio.enviando()) return;
     this.conferido.set(true);
     if (this.portaria.invalid) {
-      this.levarOFoco();
+      levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
     const pedido = pedidoDeConfirmacao(this.portaria.value);
@@ -149,7 +149,7 @@ export class ConfirmarComposicaoDialogComponent {
     );
     this.atualizar.emit();
     if (aceito) this.concluir();
-    else this.levarOFoco();
+    else levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
   private concluir(): void {
@@ -167,9 +167,5 @@ export class ConfirmarComposicaoDialogComponent {
     return this.portaria.hasError('maxlength')
       ? `Use até ${LIMITE_DA_PORTARIA} caracteres.`
       : 'Informe o número da portaria.';
-  }
-
-  private levarOFoco(): void {
-    afterNextRender(() => levarOFocoARecusa(this.idDoCorpo), { injector: this.injector });
   }
 }

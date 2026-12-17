@@ -1,5 +1,5 @@
 import type { HttpContext } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import type { Observable } from 'rxjs';
 import {
   ChaveDeSubstituicao,
@@ -29,6 +29,8 @@ export class EnvioDoComando {
 
   readonly enviando = signal(false);
   readonly recusa = signal<RecusaDoComando | null>(null);
+  /** O servidor pode ter executado o comando sem confirmar: o pedido não muda até a repetição. */
+  readonly incerta = computed(() => this.recusa()?.incerta ?? false);
 
   /** Devolve `true` quando a API aceitou o comando. */
   async enviar<T>(

@@ -10,6 +10,8 @@ import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
 import { opcoesDeQuemSeSubstitui } from './opcoes-da-substituicao';
 import {
+  PESSOA_SEM_NOME,
+  estaDesignada,
   estaEmMontagem,
   integrantesEmOrdem,
   nomeDaDesignacao,
@@ -67,9 +69,9 @@ export class IntegrantesDaBancaComponent {
   protected readonly podeSubstituir = computed(
     () => opcoesDeQuemSeSubstitui(this.composicao()).length > 0,
   );
+  protected readonly semNome = PESSOA_SEM_NOME;
   protected readonly estaEmMontagem = estaEmMontagem;
-  protected readonly estaDesignada = (designacao: DesignacaoDaComposicaoDto): boolean =>
-    designacao.estado.codigo === EstadoDaDesignacaoNaBancaCodigo.DESIGNADA;
+  protected readonly estaDesignada = estaDesignada;
 
   /** A substituição ainda não terminou na hora da consulta, então pode ser encerrada antes. */
   protected aindaNaoTerminou(substituicao: SubstituicaoNaBancaDto): boolean {
@@ -77,6 +79,6 @@ export class IntegrantesDaBancaComponent {
   }
 
   protected nomeDe(designacaoId: string): string {
-    return nomeDaDesignacao(this.composicao(), designacaoId, 'Pessoa sem nome informado');
+    return nomeDaDesignacao(this.composicao(), designacaoId, PESSOA_SEM_NOME);
   }
 }

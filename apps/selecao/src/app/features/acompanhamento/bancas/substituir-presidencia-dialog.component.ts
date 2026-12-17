@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -26,15 +25,17 @@ import {
   TextareaComponent,
 } from '@uniplus/shared-ui/components';
 
-import { CampoDeDataEHoraComponent } from './campo-de-data-e-hora.component';
+import {
+  CampoDeDataEHoraComponent,
+  MENSAGEM_DE_DATA_INCOMPLETA,
+} from './campo-de-data-e-hora.component';
 import { EnvioDoComando } from './envio-do-comando';
 import { levarOFocoARecusa } from './foco-da-recusa';
 import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-substituicao';
 import { pedidoDeSubstituicao } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { recusaVista } from './recusas-da-composicao';
-
-const LIMITE_DO_MOTIVO = 500;
+import { erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { LIMITE_DO_MOTIVO } from './situacao-da-composicao';
 
 type CampoDoFormulario = 'substituida' | 'substituta' | 'inicio' | 'fim' | 'motivo';
 
@@ -116,14 +117,14 @@ export class SubstituirPresidenciaDialogComponent {
   protected erroDe(campo: CampoDoFormulario): string {
     const local =
       this.conferido() && this.form.controls[campo].invalid ? this.erroLocal(campo) : '';
-    return this.recusa().campos[campo] ?? local;
+    return erroDoCampo(this.recusa(), campo, local);
   }
 
   protected async registrar(): Promise<void> {
     if (this.envio.enviando()) return;
     this.conferido.set(true);
     if (this.form.invalid) {
-      this.levarOFoco();
+      levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
     const pedido = pedidoDeSubstituicao(this.form.getRawValue());
@@ -132,7 +133,7 @@ export class SubstituirPresidenciaDialogComponent {
     );
     this.atualizar.emit();
     if (aceito) this.concluir();
-    else this.levarOFoco();
+    else levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
   private concluir(): void {
@@ -147,12 +148,9 @@ export class SubstituirPresidenciaDialogComponent {
   }
 
   private erroLocal(campo: CampoDoFormulario): string {
+    if (this.form.controls[campo].hasError('incompleta')) return MENSAGEM_DE_DATA_INCOMPLETA;
     return this.form.controls[campo].hasError('maxlength')
       ? `Use até ${LIMITE_DO_MOTIVO} caracteres.`
       : INFORME[campo];
-  }
-
-  private levarOFoco(): void {
-    afterNextRender(() => levarOFocoARecusa(this.idDoCorpo), { injector: this.injector });
   }
 }

@@ -28,8 +28,7 @@
       }
       @case ('nao-encontrada') {
         <ui-alert variant="danger" heading="Banca não encontrada">
-          A banca não consta na configuração publicada do processo, ou você não tem acesso à unidade
-          que responde por ela.
+          {{ textoNaoEncontrada }}
         </ui-alert>
       }
       @case ('acesso-negado') {
@@ -52,49 +51,49 @@
           (substituir)="substituindo.set(true)"
           (anteciparFim)="encerrando.set($event)"
         />
-        @if (podeDesignar()) {
-          <sel-incluir-integrante-dialog
-            [local]="banca().local"
-            [(aberto)]="incluindo"
-            (atualizar)="lerDeNovo()"
-          />
-          <sel-confirmar-composicao-dialog
-            [local]="banca().local"
-            [emMontagem]="emMontagem(situacao.composicao)"
-            [(aberto)]="confirmando"
-            (atualizar)="lerDeNovo()"
-          />
-          <sel-revogar-designacao-dialog
-            [local]="banca().local"
-            [(designacao)]="revogando"
-            (atualizar)="lerDeNovo()"
-          />
-          <sel-substituir-presidencia-dialog
-            [local]="banca().local"
-            [composicao]="situacao.composicao"
-            [(aberto)]="substituindo"
-            (atualizar)="lerDeNovo()"
-          />
-          @let alvo = encerrando();
-          <ui-confirm-dialog
-            [visible]="alvo !== null"
-            (visibleChange)="encerrando.set(null)"
-            heading="Encerrar a substituição antes do prazo"
-            [message]="
-              alvo === null
-                ? ''
-                : 'Encerrar agora a substituição de ' +
-                  nomeDe(situacao.composicao, alvo.designacaoSubstituidaId) +
-                  ' por ' +
-                  nomeDe(situacao.composicao, alvo.designacaoSubstitutaId) +
-                  '? A presidência volta a quem foi substituído na hora.'
-            "
-            confirmLabel="Encerrar substituição"
-            confirmVariant="danger"
-            (confirmed)="encerrarAntes()"
-          />
-        }
       }
+    }
+    @if (podeDesignar() && composicao.composicaoLida(); as lida) {
+      <sel-incluir-integrante-dialog
+        [local]="banca().local"
+        [(aberto)]="incluindo"
+        (atualizar)="lerDeNovo()"
+      />
+      <sel-confirmar-composicao-dialog
+        [local]="banca().local"
+        [emMontagem]="emMontagem(lida)"
+        [(aberto)]="confirmando"
+        (atualizar)="lerDeNovo()"
+      />
+      <sel-revogar-designacao-dialog
+        [local]="banca().local"
+        [(designacao)]="revogando"
+        (atualizar)="lerDeNovo()"
+      />
+      <sel-substituir-presidencia-dialog
+        [local]="banca().local"
+        [composicao]="lida"
+        [(aberto)]="substituindo"
+        (atualizar)="lerDeNovo()"
+      />
+      @let alvo = encerrando();
+      <ui-confirm-dialog
+        [visible]="alvo !== null"
+        (visibleChange)="encerrando.set(null)"
+        heading="Encerrar a substituição antes do prazo"
+        [message]="
+          alvo === null
+            ? ''
+            : 'Encerrar agora a substituição de ' +
+              nomeDe(lida, alvo.designacaoSubstituidaId) +
+              ' por ' +
+              nomeDe(lida, alvo.designacaoSubstitutaId) +
+              '? A presidência volta a quem foi substituído na hora.'
+        "
+        confirmLabel="Encerrar substituição"
+        confirmVariant="danger"
+        (confirmed)="encerrarAntes()"
+      />
     }
   </div>
 </section>

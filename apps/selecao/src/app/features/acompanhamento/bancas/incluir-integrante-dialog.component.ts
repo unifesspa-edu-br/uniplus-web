@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -30,15 +29,17 @@ import {
   TextInputComponent,
 } from '@uniplus/shared-ui/components';
 
-import { CampoDeDataEHoraComponent } from './campo-de-data-e-hora.component';
+import {
+  CampoDeDataEHoraComponent,
+  MENSAGEM_DE_DATA_INCOMPLETA,
+} from './campo-de-data-e-hora.component';
 import { EnvioDoComando } from './envio-do-comando';
 import { levarOFocoARecusa } from './foco-da-recusa';
 import { pedidoDeIntegrante } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { recusaVista } from './recusas-da-composicao';
+import { erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { LIMITE_DA_CONTA } from './situacao-da-composicao';
 import { OPCOES_DE_FUNCAO, OPCOES_DE_TITULARIDADE } from './rotulos-da-composicao';
-
-const LIMITE_DA_CONTA = 255;
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = {
   identificacao_da_pessoa_invalida: 'contaId',
@@ -135,7 +136,7 @@ export class IncluirIntegranteDialogComponent {
   protected erroDe(campo: CampoDoFormulario): string {
     const controle = this.form.controls[campo];
     const local = this.conferido() && controle.invalid ? this.erroLocal(campo) : '';
-    return this.recusa().campos[campo] ?? local;
+    return erroDoCampo(this.recusa(), campo, local);
   }
 
   protected async salvar(): Promise<void> {
@@ -143,7 +144,7 @@ export class IncluirIntegranteDialogComponent {
     this.conferido.set(true);
     const pedido = this.pedido();
     if (pedido === null) {
-      this.levarOFoco();
+      levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
     const aceito = await this.envio.enviar(pedido, (contexto) =>
@@ -151,7 +152,7 @@ export class IncluirIntegranteDialogComponent {
     );
     this.atualizar.emit();
     if (aceito) this.concluir();
-    else this.levarOFoco();
+    else levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
   /** O pedido, ou `null` quando falta preencher algo ou a conta de quem designa não é conhecida. */
@@ -177,11 +178,8 @@ export class IncluirIntegranteDialogComponent {
 
   private erroLocal(campo: CampoDoFormulario): string {
     const controle = this.form.get(campo);
+    if (controle?.hasError('incompleta')) return MENSAGEM_DE_DATA_INCOMPLETA;
     if (controle?.hasError('maxlength')) return `Use até ${LIMITE_DA_CONTA} caracteres.`;
     return INFORME[campo] ?? '';
-  }
-
-  private levarOFoco(): void {
-    afterNextRender(() => levarOFocoARecusa(this.idDoCorpo), { injector: this.injector });
   }
 }

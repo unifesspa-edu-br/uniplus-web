@@ -135,6 +135,33 @@ describe('IncluirIntegranteDialogComponent', () => {
     );
   });
 
+  it('trava o formulário depois de uma resposta incerta, para a repetição levar o mesmo pedido', async () => {
+    await montar();
+    await preencher();
+
+    await clicar(fixture, 'Incluir pessoa');
+    recusar(http.expectOne(ROTA), 503);
+    await assentar(fixture);
+
+    const travado = (fixture.nativeElement as HTMLElement).querySelector('fieldset');
+    expect(travado?.disabled).toBe(true);
+  });
+
+  it('não envia data digitada pela metade e diz que ela está incompleta', async () => {
+    await montar();
+    await preencher();
+    const campo = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      'input[type="datetime-local"]',
+    ) as HTMLInputElement;
+    Object.defineProperty(campo, 'validity', { value: { badInput: true }, configurable: true });
+    campo.dispatchEvent(new Event('input'));
+
+    await clicar(fixture, 'Incluir pessoa');
+
+    http.expectNone(ROTA);
+    expect(textoDe(fixture)).toContain('Complete a data e a hora, ou apague o campo.');
+  });
+
   it('mostra na tela a recusa por falta de permissão, sem levar à página de acesso negado', async () => {
     await montar();
     await preencher();

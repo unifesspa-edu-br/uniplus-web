@@ -90,7 +90,13 @@ describe('recusaVista', () => {
     expect(vista.campos).toEqual({
       portaria: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['portaria_invalida'],
     });
-    expect(vista.gerais).toEqual([TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['configuracao_nao_publicada']]);
+    expect(vista.gerais).toEqual([
+      {
+        codigo: 'uniplus.selecao.banca.configuracao_nao_publicada',
+        mensagem: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['configuracao_nao_publicada'],
+        pagina: null,
+      },
+    ]);
     expect(vista.incerta).toBe(false);
   });
 
