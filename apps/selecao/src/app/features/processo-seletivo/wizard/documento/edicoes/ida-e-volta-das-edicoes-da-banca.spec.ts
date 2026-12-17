@@ -1,293 +1,334 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import {
-  DocumentoDaConfiguracaoBanca,
   DocumentoDaConfiguracaoBancasFormaDaSessaoForma,
+  DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores,
   DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio,
-  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoDesempate,
-  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoEncerramento,
-  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoModo,
-  DocumentoDaConfiguracaoBancasRegraDeDeliberacaoSemUnanimidade,
   DocumentoDaConfiguracaoCondicoesCondicaoOperador,
 } from '@uniplus/shared-data/selecao';
 import { bancaParaDocumento, bancaParaModelo } from '../adaptadores/banca.adaptador';
+import { alterarRegra } from '../../shared/deliberacao/regra-de-deliberacao';
+import type { InclusaoEmConflito } from '../../../retificacao/configuracao-preparada/conflitos-com-edicao';
+import { reaplicarItensDeConferencia } from '../../../retificacao/configuracao-preparada/reaplicacao-dos-itens-de-conferencia';
+import { alterarBanca, incluirBanca, removerBanca } from './bancas.edicao';
 import {
   alterarItemDeConferencia,
   incluirItemDeConferencia,
   reordenarItemDeConferencia,
   retirarItemDeConferencia,
 } from './conferencia.edicao';
-import { definirFormaDaSessao, definirDataDeLiberacao } from './sessao-e-declaracao.edicao';
+import { definirDataDeLiberacao, definirFormaDaSessao } from './sessao-e-declaracao.edicao';
 import {
-  definirLimiteDeCadastrosPorAvaliador,
   definirFormaDeAtribuicaoAosAvaliadores,
+  definirLimiteDeCadastrosPorAvaliador,
   definirModalidadesDaConvocacao,
   definirVicePresidente,
   trocarParaExato,
   trocarParaFaixa,
 } from './composicao-da-banca.edicao';
-import type { InclusaoEmConflito } from '../../../retificacao/configuracao-preparada/conflitos-com-edicao';
-import { reaplicarItensDeConferencia } from '../../../retificacao/configuracao-preparada/reaplicacao-dos-itens-de-conferencia';
 import {
-  DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores,
-  DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento,
-} from '@uniplus/shared-data/selecao';
+  type Banca,
+  type Regra,
+  bancaCompleta,
+  bancaComCamposDesconhecidos,
+  bancasDaPrimeiraEtapa,
+  caminhosDoEsquema,
+  caminhosDoValor,
+  documentoCom,
+  lugarDaBanca,
+  omitir,
+  primeiroItem,
+  segundoItem,
+  semRepetidos,
+  sessaoCompleta,
+} from './banca-completa.testing';
 
-// Espelha as propriedades de DocumentoDaConfiguracaoBancas e dos dois objetos
-// aninhados na cópia contratual em shared-data/.../documento-da-configuracao.esquemas.json.
-const camposBanca = [
-  'id',
-  'chave',
-  'tipoBancaCodigo',
-  'tipoBancaNome',
-  'consequenciaDaAusencia',
-  'consequenciaDaAusenciaRotulo',
-  'categoriasDocumentoCodigos',
-  'categoriasDocumentoNomes',
-  'limiteDeCadastrosPorAvaliador',
-  'formaDeAtribuicaoAosAvaliadores',
-  'formaDeAtribuicaoAosAvaliadoresRotulo',
-  'modalidadesDaConvocacao',
-  'itensDeConferencia',
-  'impedeQuemAvaliouDeJulgarORecurso',
-  'formaDaSessao',
-  'declaracaoDeParticipacao',
-  'regraDeDeliberacao',
-] as const;
-const camposItem = ['chave', 'texto', 'condicoes'] as const;
-const camposRegra = [
-  'modo',
-  'modoRotulo',
-  'integrantes',
-  'minimoDeIntegrantesExigido',
-  'faixaDeIntegrantes',
-  'temVicePresidente',
-  'suplentes',
-  'quorum',
-  'criterio',
-  'criterioRotulo',
-  'desempate',
-  'desempateRotulo',
-  'encerramento',
-  'encerramentoRotulo',
-  'semUnanimidade',
-  'semUnanimidadeRotulo',
-] as const;
-
-type ItemDeConferenciaDaBanca = NonNullable<
-  DocumentoDaConfiguracaoBanca['itensDeConferencia']
->[number];
-type RegraDeDeliberacaoDaBanca = NonNullable<DocumentoDaConfiguracaoBanca['regraDeDeliberacao']>;
-type FormaDaSessaoDaBanca = NonNullable<DocumentoDaConfiguracaoBanca['formaDaSessao']>;
-
-const itemCompleto: ItemDeConferenciaDaBanca = {
-  chave: 'item_ficticio',
-  texto: 'Texto original fictício',
-  condicoes: [
-    [
-      {
-        codigoDoDado: 'DADO_FICTICIO',
-        operador: DocumentoDaConfiguracaoCondicoesCondicaoOperador.IGUAL,
-        valor: true,
-      },
-    ],
-  ],
+type Caso = {
+  readonly nome: string;
+  readonly editar: (banca: Banca) => Banca;
+  readonly esperada: (base: Banca) => Banca;
 };
 
-const regraCompleta: RegraDeDeliberacaoDaBanca = {
-  modo: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoModo.COLEGIADA_COM_VOTACAO,
-  modoRotulo: 'Colegiada',
-  integrantes: 3,
-  minimoDeIntegrantesExigido: 2,
-  faixaDeIntegrantes: { minimo: 2, maximo: 5 },
-  suplentes: 1,
-  quorum: 2,
-  criterio: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio.MAIORIA_SIMPLES,
-  criterioRotulo: 'Maioria simples',
-  desempate: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoDesempate.VOTO_DA_PRESIDENCIA,
-  desempateRotulo: 'Presidência',
-  encerramento: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoEncerramento.PRESIDENCIA_NO_QUORUM,
-  encerramentoRotulo: 'Quórum atingido',
-  semUnanimidade: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoSemUnanimidade.NOVA_VOTACAO,
-  semUnanimidadeRotulo: 'Nova votação',
-  temVicePresidente: true,
-};
+const comRegra = (base: Banca, regra: Regra): Banca => ({ ...base, regraDeDeliberacao: regra });
+const regraDe = (base: Banca): Regra => base.regraDeDeliberacao ?? {};
+// A regra que a tela entrega nunca guarda o resultado sem unanimidade quando o critério é
+// maioria; a banca de partida preenche o campo só para cobrir o contrato.
+const SEM_UNANIMIDADE = ['semUnanimidade', 'semUnanimidadeRotulo'] as const;
+const comItens = (base: Banca, ...itens: NonNullable<Banca['itensDeConferencia']>): Banca => ({
+  ...base,
+  itensDeConferencia: itens,
+});
 
-const formaDaSessaoCompleta: FormaDaSessaoDaBanca = {
-  forma: DocumentoDaConfiguracaoBancasFormaDaSessaoForma.PRESENCIAL,
-  formaRotulo: 'Presencial',
-  local: 'Sala fictícia',
-};
-
-const bancaCompleta: DocumentoDaConfiguracaoBanca = {
-  id: '0196b3c2-7d4e-7a51-9c2f-3e8b5a1d6f40',
-  chave: 'banca_ficticia',
-  tipoBancaCodigo: 'BANCA_ANALISE_RECURSOS',
-  tipoBancaNome: 'Banca de recursos',
-  consequenciaDaAusencia:
-    DocumentoDaConfiguracaoComunsConsequenciaDoDescumprimento.ELIMINA_DO_PROCESSO,
-  consequenciaDaAusenciaRotulo: 'Eliminação',
-  categoriasDocumentoCodigos: ['CATEGORIA_FICTICIA'],
-  categoriasDocumentoNomes: ['Categoria fictícia'],
-  limiteDeCadastrosPorAvaliador: 8,
-  formaDeAtribuicaoAosAvaliadores:
-    DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores.MANUAL,
-  formaDeAtribuicaoAosAvaliadoresRotulo: 'Manual',
-  modalidadesDaConvocacao: ['AC'],
-  impedeQuemAvaliouDeJulgarORecurso: true,
-  formaDaSessao: formaDaSessaoCompleta,
-  declaracaoDeParticipacao: { liberacao: { data: '2027-02-01T03:00:00Z' } },
-  itensDeConferencia: [itemCompleto],
-  regraDeDeliberacao: regraCompleta,
-};
-
-function chaves(objeto: object): string[] {
-  return Object.keys(objeto).sort();
+function editarPelaTelaDeDeliberacao(
+  banca: Banca,
+  campo: Parameters<typeof alterarRegra>[1],
+  valor: string,
+): Banca {
+  const modelo = bancaParaModelo(banca);
+  const regra = modelo.regraDeDeliberacao;
+  if (!regra) throw new Error('A banca de partida deve ter regra de deliberação');
+  return bancaParaDocumento(banca, {
+    ...modelo,
+    regraDeDeliberacao: alterarRegra(regra, campo, valor),
+  });
 }
 
-function propriedadesDoContrato(nome: string): string[] {
-  const arquivo = resolve(
-    process.cwd(),
-    '../../libs/shared-data/src/lib/api/selecao/documento-da-configuracao.esquemas.json',
-  );
-  const contrato = JSON.parse(readFileSync(arquivo, 'utf8')) as {
-    [esquema: string]: { properties?: Record<string, unknown> };
-  };
-  const propriedades = contrato[nome]?.properties;
-  if (!propriedades) throw new Error(`Esquema contratual ausente: ${nome}`);
-  return Object.keys(propriedades).sort();
-}
-
-describe('ida e volta das edições da banca', () => {
-  it('exige que a fixture cubra todos os campos contratuais e preserva campos não editados', () => {
-    expect([...camposBanca].sort()).toEqual(
-      propriedadesDoContrato('DocumentoDaConfiguracaoBancas'),
-    );
-    expect([...camposItem].sort()).toEqual(
-      propriedadesDoContrato('DocumentoDaConfiguracaoBancasItemDeConferencia'),
-    );
-    expect([...camposRegra].sort()).toEqual(
-      propriedadesDoContrato('DocumentoDaConfiguracaoBancasRegraDeDeliberacao'),
-    );
-    expect(chaves(bancaCompleta)).toEqual([...camposBanca].sort());
-    expect(chaves(itemCompleto)).toEqual([...camposItem].sort());
-    expect(chaves(regraCompleta)).toEqual([...camposRegra].sort());
-
-    const textoEditado = alterarItemDeConferencia(bancaCompleta, 'item_ficticio', {
-      texto: 'Texto atualizado fictício',
-    });
-    expect(textoEditado).toEqual({
-      ...bancaCompleta,
-      itensDeConferencia: [{ ...itemCompleto, texto: 'Texto atualizado fictício' }],
-    });
-
-    const modelo = bancaParaModelo(bancaCompleta);
-    const regra = modelo.regraDeDeliberacao;
-    if (!regra) throw new Error('A fixture deve conter regra de deliberação');
-    const bancaEditada = bancaParaDocumento(bancaCompleta, {
-      ...modelo,
-      tipoBancaId: 'BANCA_OUTRA_FICTICIA',
-      regraDeDeliberacao: { ...regra, quorum: '3' },
-    });
-    expect(bancaEditada).toEqual({
-      ...bancaCompleta,
-      tipoBancaCodigo: 'BANCA_OUTRA_FICTICIA',
-      tipoBancaNome: undefined,
-      regraDeDeliberacao: { ...bancaCompleta.regraDeDeliberacao, quorum: 3 },
-    });
-
-    const sessao = definirFormaDaSessao(bancaCompleta, {
-      ...formaDaSessaoCompleta,
-      local: 'Outro local fictício',
-    });
-    expect(sessao).toEqual({
-      ...bancaCompleta,
+const casos: readonly Caso[] = [
+  {
+    nome: 'alterar o texto de um item',
+    editar: (b) =>
+      alterarItemDeConferencia(b, primeiroItem.chave, { texto: 'Texto novo fictício' }),
+    esperada: (b) => comItens(b, { ...primeiroItem, texto: 'Texto novo fictício' }, segundoItem),
+  },
+  {
+    nome: 'alterar as condições de um item',
+    editar: (b) => alterarItemDeConferencia(b, segundoItem.chave, { condicoes: [] }),
+    esperada: (b) => comItens(b, primeiroItem, { ...segundoItem, condicoes: [] }),
+  },
+  {
+    nome: 'reordenar os itens',
+    editar: (b) => reordenarItemDeConferencia(b, segundoItem.chave, 0),
+    esperada: (b) => comItens(b, segundoItem, primeiroItem),
+  },
+  {
+    nome: 'retirar um item',
+    editar: (b) => retirarItemDeConferencia(b, primeiroItem.chave),
+    esperada: (b) => comItens(b, segundoItem),
+  },
+  {
+    nome: 'trocar a composição para faixa',
+    editar: (b) => trocarParaFaixa(b, { minimo: 2, maximo: 6 }),
+    esperada: (b) =>
+      comRegra(b, {
+        ...omitir(regraDe(b), 'integrantes', ...SEM_UNANIMIDADE),
+        faixaDeIntegrantes: { minimo: 2, maximo: 6 },
+      }),
+  },
+  {
+    nome: 'trocar a composição para número exato',
+    editar: (b) => trocarParaExato(b, 4),
+    esperada: (b) =>
+      comRegra(b, {
+        ...omitir(regraDe(b), 'faixaDeIntegrantes', ...SEM_UNANIMIDADE),
+        integrantes: 4,
+      }),
+  },
+  {
+    nome: 'definir o vice-presidente',
+    editar: (b) => definirVicePresidente(b, false),
+    esperada: (b) => comRegra(b, { ...regraDe(b), temVicePresidente: false }),
+  },
+  {
+    nome: 'definir o limite de cadastros por avaliador',
+    editar: (b) => definirLimiteDeCadastrosPorAvaliador(b, 9).banca,
+    esperada: (b) => ({ ...b, limiteDeCadastrosPorAvaliador: 9 }),
+  },
+  {
+    nome: 'definir a forma de atribuição aos avaliadores',
+    editar: (b) =>
+      definirFormaDeAtribuicaoAosAvaliadores(
+        b,
+        DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores.AUTOMATICA,
+      ),
+    esperada: (b) => ({
+      ...b,
+      formaDeAtribuicaoAosAvaliadores:
+        DocumentoDaConfiguracaoBancasFormaDeAtribuicaoAosAvaliadores.AUTOMATICA,
+    }),
+  },
+  {
+    nome: 'limpar a forma de atribuição aos avaliadores',
+    editar: (b) => definirFormaDeAtribuicaoAosAvaliadores(b, undefined),
+    esperada: (b) => omitir(b, 'formaDeAtribuicaoAosAvaliadores'),
+  },
+  {
+    nome: 'definir as modalidades da convocação',
+    editar: (b) => definirModalidadesDaConvocacao(b, ['AC', 'AC']),
+    esperada: (b) => ({ ...b, modalidadesDaConvocacao: ['AC'] }),
+  },
+  {
+    nome: 'alterar o local da sessão presencial (o endereço da videoconferência sai)',
+    editar: (b) => definirFormaDaSessao(b, { ...sessaoCompleta, local: 'Outro local fictício' }),
+    esperada: (b) => ({
+      ...b,
       formaDaSessao: {
-        forma: 'PRESENCIAL',
-        formaRotulo: 'Presencial',
+        ...omitir(sessaoCompleta, 'enderecoInstitucional'),
         local: 'Outro local fictício',
       },
-    });
-    expect(definirDataDeLiberacao(bancaCompleta, '2027-03-01T03:00:00Z')).toEqual({
-      ...bancaCompleta,
-      declaracaoDeParticipacao: { liberacao: { data: '2027-02-01T03:00:00Z' } },
+    }),
+  },
+  {
+    nome: 'trocar a sessão para videoconferência (o local sai)',
+    editar: (b) =>
+      definirFormaDaSessao(b, {
+        ...sessaoCompleta,
+        forma: DocumentoDaConfiguracaoBancasFormaDaSessaoForma.VIDEOCONFERENCIA,
+      }),
+    esperada: (b) => ({
+      ...b,
+      formaDaSessao: {
+        ...omitir(sessaoCompleta, 'local'),
+        forma: DocumentoDaConfiguracaoBancasFormaDaSessaoForma.VIDEOCONFERENCIA,
+      },
+    }),
+  },
+  {
+    nome: 'alterar a data de liberação da declaração',
+    editar: (b) => definirDataDeLiberacao(b, '2027-03-01T10:30'),
+    esperada: (b) => ({
+      ...b,
+      declaracaoDeParticipacao: { liberacao: { data: '2027-03-01T13:30:00Z' } },
+    }),
+  },
+  {
+    nome: 'alterar o quórum na tela de deliberação',
+    editar: (b) => editarPelaTelaDeDeliberacao(b, 'quorum', '3'),
+    esperada: (b) => comRegra(b, { ...omitir(regraDe(b), ...SEM_UNANIMIDADE), quorum: 3 }),
+  },
+  {
+    nome: 'alterar o critério na tela de deliberação (o desempate deixa de valer)',
+    editar: (b) =>
+      editarPelaTelaDeDeliberacao(
+        b,
+        'criterio',
+        DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio.UNANIMIDADE,
+      ),
+    esperada: (b) =>
+      comRegra(b, {
+        ...omitir(regraDe(b), 'criterioRotulo', 'desempate', 'desempateRotulo'),
+        criterio: DocumentoDaConfiguracaoBancasRegraDeDeliberacaoCriterio.UNANIMIDADE,
+      }),
+  },
+];
+
+const bases = [
+  ['a banca completa', bancaCompleta],
+  ['a banca com campos desconhecidos', bancaComCamposDesconhecidos],
+] as const;
+
+describe('cobertura do contrato pela banca de partida', () => {
+  it('a banca de partida cobre todos os campos do contrato, inclusive os aninhados', () => {
+    const doContrato = caminhosDoEsquema('DocumentoDaConfiguracaoBancas');
+    const daBanca = semRepetidos(caminhosDoValor(bancaCompleta));
+    expect(doContrato.filter((caminho) => !daBanca.includes(caminho))).toEqual([]);
+  });
+
+  it('a banca de partida não traz campo fora do contrato', () => {
+    const doContrato = caminhosDoEsquema('DocumentoDaConfiguracaoBancas');
+    const daBanca = semRepetidos(caminhosDoValor(bancaCompleta));
+    expect(daBanca.filter((caminho) => !doContrato.includes(caminho))).toEqual([]);
+  });
+
+  it('o documento de partida carrega a banca completa dentro de uma etapa', () => {
+    expect(bancasDaPrimeiraEtapa(documentoCom(bancaCompleta))).toEqual([bancaCompleta]);
+  });
+
+  it('a condição do item usa um operador do contrato', () => {
+    const operador = bancaCompleta.itensDeConferencia?.[0]?.condicoes?.[0]?.[0]?.operador;
+    expect(operador).toBe(DocumentoDaConfiguracaoCondicoesCondicaoOperador.IGUAL);
+  });
+});
+
+describe.each(bases)('edições da banca sobre %s', (_nome, base) => {
+  describe.each(casos)('$nome', ({ editar, esperada }) => {
+    it('altera só o que foi pedido na banca', () => {
+      const antes = structuredClone(base);
+      expect(editar(base)).toEqual(esperada(antes));
     });
 
-    const composicao = trocarParaFaixa(bancaCompleta, { minimo: 2, maximo: 6 });
-    expect(composicao.regraDeDeliberacao).toMatchObject({
-      faixaDeIntegrantes: { minimo: 2, maximo: 6 },
-      minimoDeIntegrantesExigido: 2,
-      temVicePresidente: true,
-    });
-    const exata = trocarParaExato(composicao, 4);
-    expect(exata.regraDeDeliberacao).toMatchObject({ integrantes: 4, temVicePresidente: true });
-    expect(definirVicePresidente(exata, false).regraDeDeliberacao?.temVicePresidente).toBe(false);
-    expect(definirLimiteDeCadastrosPorAvaliador(bancaCompleta, 9).banca).toEqual({
-      ...bancaCompleta,
-      limiteDeCadastrosPorAvaliador: 9,
-    });
-    expect(definirFormaDeAtribuicaoAosAvaliadores(bancaCompleta, undefined)).not.toHaveProperty(
-      'formaDeAtribuicaoAosAvaliadores',
-    );
-    expect(definirModalidadesDaConvocacao(bancaCompleta, ['AC', 'AC'])).toEqual({
-      ...bancaCompleta,
-      modalidadesDaConvocacao: ['AC'],
+    it('altera só o que foi pedido no documento inteiro', () => {
+      const antes = structuredClone(base);
+      const depois = alterarBanca(documentoCom(base), lugarDaBanca, base.chave, editar);
+      expect(depois).toEqual(documentoCom(esperada(antes)));
     });
 
-    const exemplo = JSON.parse(
-      readFileSync(
-        resolve(
-          process.cwd(),
-          '../../libs/shared-data/openapi/exemplos/selecao/inscricao-pelo-sistema.json',
+    it('não altera o documento de partida', () => {
+      const partida = documentoCom(base);
+      const copia = structuredClone(partida);
+      alterarBanca(partida, lugarDaBanca, base.chave, editar);
+      expect(partida).toEqual(copia);
+    });
+  });
+
+  describe('edições que mexem na lista de bancas do documento', () => {
+    it('incluir uma banca acrescenta só ela ao fim da lista', () => {
+      const partida = documentoCom(base);
+      const antes = structuredClone(partida);
+      const reservas = { original: partida, criadas: [], chaveSolicitada: 'banca_nova_ficticia' };
+      const depois = incluirBanca(partida, lugarDaBanca, 'TIPO_NOVO_FICTICIO', reservas);
+      const nova = { chave: 'banca_nova_ficticia', tipoBancaCodigo: 'TIPO_NOVO_FICTICIO' };
+      expect(depois).toEqual({
+        ...antes,
+        etapas: antes.etapas?.map((etapa, indice) =>
+          indice === 0 ? { ...etapa, bancas: [...(etapa.bancas ?? []), nova] } : etapa,
         ),
-        'utf8',
-      ),
-    ) as DocumentoDaConfiguracao;
-    const documento: DocumentoDaConfiguracao = {
-      ...exemplo,
-      etapas: (exemplo.etapas ?? []).map((etapa, indice) =>
-        indice === 0 ? { ...etapa, bancas: [bancaCompleta] } : etapa,
-      ),
-    };
-    const reservas = { original: documento, criadas: [] as readonly string[] };
-    const comNovoItem = incluirItemDeConferencia(
-      documento,
-      bancaCompleta,
-      'Novo item fictício',
-      reservas,
-    );
-    expect(comNovoItem).toEqual({
-      ...bancaCompleta,
-      itensDeConferencia: [
-        itemCompleto,
-        expect.objectContaining({
-          texto: 'Novo item fictício',
-        }),
-      ],
-    });
-    const bancaComDoisItens = {
-      ...bancaCompleta,
-      itensDeConferencia: [itemCompleto, { chave: 'segundo_ficticio', texto: 'Segundo' }],
-    };
-    const reordenada = reordenarItemDeConferencia(bancaComDoisItens, 'segundo_ficticio', 0);
-    expect(reordenada.itensDeConferencia?.map((item) => item.chave)).toEqual([
-      'segundo_ficticio',
-      'item_ficticio',
-    ]);
-    expect(retirarItemDeConferencia(bancaCompleta, 'item_ficticio')).toEqual({
-      ...bancaCompleta,
-      itensDeConferencia: [],
+      });
     });
 
+    it('remover a banca tira só ela da lista', () => {
+      const partida = documentoCom(base);
+      const antes = structuredClone(partida);
+      const depois = removerBanca(partida, lugarDaBanca, base.chave);
+      expect(depois).toEqual({
+        ...antes,
+        etapas: antes.etapas?.map((etapa, indice) =>
+          indice === 0 ? { ...etapa, bancas: [] } : etapa,
+        ),
+      });
+    });
+
+    it('incluir um item acrescenta só ele ao fim dos itens da banca', () => {
+      const partida = documentoCom(base);
+      const antes = structuredClone(base);
+      const reservas = { original: partida, criadas: [] as readonly string[] };
+      const depois = alterarBanca(partida, lugarDaBanca, base.chave, (banca) =>
+        incluirItemDeConferencia(partida, banca, 'Novo item fictício', reservas),
+      );
+      const novo = bancasDaPrimeiraEtapa(depois)[0]?.itensDeConferencia?.at(-1);
+      expect(novo).toEqual({ chave: expect.stringMatching(/\S/), texto: 'Novo item fictício' });
+      const chaves = bancasDaPrimeiraEtapa(depois)[0]?.itensDeConferencia?.map((i) => i.chave);
+      expect(new Set(chaves).size).toBe(chaves?.length);
+      expect(depois).toEqual(
+        documentoCom(comItens(antes, primeiroItem, segundoItem, novo ?? primeiroItem)),
+      );
+    });
+  });
+});
+
+describe('data de liberação da declaração', () => {
+  it('guarda a data válida e preserva o resto da banca', () => {
+    expect(definirDataDeLiberacao(bancaCompleta, '2027-03-01T10:30')).toEqual({
+      ...bancaCompleta,
+      declaracaoDeParticipacao: { liberacao: { data: '2027-03-01T13:30:00Z' } },
+    });
+  });
+
+  it('mantém o instante já gravado quando a data digitada é a mesma', () => {
+    expect(definirDataDeLiberacao(bancaCompleta, '2027-02-01T00:00')).toEqual(bancaCompleta);
+  });
+
+  it('preserva o valor quando a entrada é inválida', () => {
+    expect(definirDataDeLiberacao(bancaCompleta, '2027-03-01T03:00:00Z')).toEqual(bancaCompleta);
+  });
+
+  it('retira a declaração quando o campo fica vazio', () => {
+    expect(definirDataDeLiberacao(bancaCompleta, '')).toEqual(
+      omitir(bancaCompleta, 'declaracaoDeParticipacao'),
+    );
+  });
+});
+
+describe('reaplicação dos itens de conferência', () => {
+  it('reaplica o texto editado sem conflito e sem tocar nos demais campos', () => {
+    const editada = alterarItemDeConferencia(bancaCompleta, primeiroItem.chave, {
+      texto: 'Texto novo fictício',
+    });
     const conflitos: InclusaoEmConflito[] = [];
-    const itemReaplicado = reaplicarItensDeConferencia(
-      [bancaCompleta, bancaCompleta, textoEditado],
+    const reaplicada = reaplicarItensDeConferencia(
+      [bancaCompleta, bancaCompleta, editada],
       bancaCompleta,
       conflitos,
     );
-    expect(itemReaplicado.itensDeConferencia).toEqual(textoEditado.itensDeConferencia);
+    expect(reaplicada).toEqual(editada);
     expect(conflitos).toEqual([]);
   });
 });
