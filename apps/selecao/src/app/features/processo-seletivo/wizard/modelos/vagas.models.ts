@@ -42,6 +42,11 @@ export interface DistribuicaoDeVagas {
   readonly ajusteDoQuadro: AjusteDoQuadro | null;
   readonly modalidades: readonly ModalidadeDaOferta[];
   readonly quadro: readonly QuantidadeDeVagas[];
+  /**
+   * A oferta tem configuração própria: o padrão do edital não a reescreve. O servidor não guarda
+   * a marca; ao abrir um processo ela vem de a oferta divergir do padrão. Ausente, a oferta segue o padrão.
+   */
+  readonly propria?: boolean;
 }
 
 /**

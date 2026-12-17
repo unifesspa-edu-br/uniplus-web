@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { AC, AC_PCD, INSTITUCIONAL, par, distribuicao } from './distribuicao-de-vagas.testing';
-import { seguemOMesmoPadrao } from './padrao-do-edital';
+import {
+  comOfertasPropriasMarcadas,
+  padraoMaisRepetido,
+  seguemOMesmoPadrao,
+} from './padrao-do-edital';
 
 describe('seguemOMesmoPadrao', () => {
   const PADRAO = {
@@ -46,5 +50,47 @@ describe('seguemOMesmoPadrao', () => {
     ['trocada', [par(AC), par(INSTITUCIONAL)]],
   ])('recusa com modalidade %s', (_caso, modalidades) => {
     expect(seguemOMesmoPadrao(distribuicao({ modalidades }), PADRAO)).toBe(false);
+  });
+});
+
+describe('padraoMaisRepetido', () => {
+  it('escolhe a configuração que mais ofertas repetem, mesmo que não seja a da primeira', () => {
+    const ofertas = [
+      distribuicao({ ofertaCursoId: 'a', pr: '0,75' }),
+      distribuicao({ ofertaCursoId: 'b', pr: '0,5' }),
+      distribuicao({ ofertaCursoId: 'c', pr: '0,5' }),
+    ];
+
+    expect(padraoMaisRepetido(ofertas)?.pr).toBe('0,5');
+  });
+
+  it('fica com a primeira na igualdade', () => {
+    const ofertas = [distribuicao({ pr: '0,75' }), distribuicao({ ofertaCursoId: 'b', pr: '0,5' })];
+
+    expect(padraoMaisRepetido(ofertas)?.pr).toBe('0,75');
+  });
+
+  it('não escolhe padrão sem oferta', () => {
+    expect(padraoMaisRepetido([])).toBeNull();
+  });
+});
+
+describe('comOfertasPropriasMarcadas', () => {
+  it('marca só as ofertas que fogem do padrão mais repetido', () => {
+    const ofertas = [
+      distribuicao({ ofertaCursoId: 'a', pr: '0,75' }),
+      distribuicao({ ofertaCursoId: 'b', pr: '0,5' }),
+      distribuicao({ ofertaCursoId: 'c', pr: '0,5' }),
+    ];
+
+    const marcadas = comOfertasPropriasMarcadas(ofertas);
+
+    expect(marcadas.map((oferta) => oferta.propria === true)).toEqual([true, false, false]);
+  });
+
+  it('não marca nenhuma quando todas seguem o mesmo padrão', () => {
+    const marcadas = comOfertasPropriasMarcadas([distribuicao(), distribuicao()]);
+
+    expect(marcadas.some((oferta) => oferta.propria === true)).toBe(false);
   });
 });
