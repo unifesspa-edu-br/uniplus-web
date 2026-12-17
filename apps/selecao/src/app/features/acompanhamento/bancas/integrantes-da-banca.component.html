@@ -101,6 +101,16 @@
                     Retirar<span class="sr-only"> {{ integrante.nome }} da composição</span>
                   </button>
                 }
+                @if (estaDesignada(integrante)) {
+                  <button
+                    type="button"
+                    class="btn btn--tertiary"
+                    [disabled]="ocupada()"
+                    (click)="revogar.emit(integrante)"
+                  >
+                    Revogar<span class="sr-only"> a designação de {{ integrante.nome }}</span>
+                  </button>
+                }
               </td>
             }
           </tr>

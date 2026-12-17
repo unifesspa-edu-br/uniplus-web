@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { ComposicaoDaBancaDto } from '@uniplus/shared-data/selecao';
+import type { ComposicaoDaBancaDto, DesignacaoDaComposicaoDto } from '@uniplus/shared-data/selecao';
 import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
 import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
@@ -42,6 +42,7 @@ export class IntegrantesDaBancaComponent {
   readonly incluir = output<void>();
   readonly confirmar = output<void>();
   readonly retirar = output<string>();
+  readonly revogar = output<DesignacaoDaComposicaoDto>();
 
   protected readonly integrantes = computed(() => integrantesEmOrdem(this.composicao()));
   protected readonly emMontagem = computed(() => quantosEmMontagem(this.composicao()));
@@ -57,6 +58,8 @@ export class IntegrantesDaBancaComponent {
   protected readonly instanteLegivel = instanteLegivel;
 
   protected readonly estaEmMontagem = estaEmMontagem;
+  protected readonly estaDesignada = (designacao: DesignacaoDaComposicaoDto): boolean =>
+    designacao.estado.codigo === EstadoDaDesignacaoNaBancaCodigo.DESIGNADA;
 
   protected nomeDe(designacaoId: string): string {
     return nomeDaDesignacao(this.composicao(), designacaoId, 'Pessoa sem nome informado');
