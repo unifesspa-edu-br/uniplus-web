@@ -9,6 +9,7 @@ export const capacidadesDoTeste = signal<CapacidadesNaBanca>(SEM_CAPACIDADES);
 export const CAPACIDADES_DO_TESTE: Provider = {
   provide: CapacidadesNaBancaDoProcesso,
   useValue: {
+    pessoaDaSessao: () => 'pessoa-do-teste',
     capacidadesDe: () => ({ estado: 'lida', capacidades: capacidadesDoTeste() }),
     ler: () => Promise.resolve({ estado: 'lida', capacidades: capacidadesDoTeste() }),
   },

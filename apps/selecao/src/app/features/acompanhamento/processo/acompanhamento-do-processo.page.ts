@@ -71,6 +71,16 @@ const ROTA_DO_PAINEL = '/dashboard';
           {{ atalho.rotulo }}
         </a>
       }
+      @if (capacidadesIndisponiveis()) {
+        <button
+          acoesDoProcesso
+          type="button"
+          class="btn btn--tertiary"
+          (click)="lerCapacidadesDeNovo()"
+        >
+          Não foi possível confirmar o acesso às notas do ENEM. Tentar de novo
+        </button>
+      }
       @if (processoDoAcompanhamento(); as processo) {
         <sel-indicadores-do-processo conteudoDoAcompanhamento [processo]="processo" />
       }
@@ -141,20 +151,23 @@ export class AcompanhamentoDoProcessoPage {
   });
 
   /** Lido a cada vez que um processo é aberto: a designação na banca pode ter mudado. */
-  private readonly capacidadesDoProcesso = computed(() => {
+  private readonly leituraDasCapacidades = computed(() => {
     const situacao = this.consulta.situacao();
-    if (situacao.estado !== 'lido') return null;
-    const leitura = this.capacidades.capacidadesDe(situacao.processo.id);
-    return leitura.estado === 'lida' ? leitura.capacidades : null;
+    return situacao.estado === 'lido' ? this.capacidades.capacidadesDe(situacao.processo.id) : null;
   });
+
+  /** A leitura das capacidades falhou: o atalho não aparece e a pessoa pode tentar de novo. */
+  protected readonly capacidadesIndisponiveis = computed(
+    () => this.leituraDasCapacidades()?.estado === 'indisponivel',
+  );
 
   protected readonly atalhos = computed(() => {
     const situacao = this.consulta.situacao();
     const configurar =
       this.permissoes.estado() === 'carregada' &&
       this.permissoes.temAlguma(...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO);
-    const capacidades = this.capacidadesDoProcesso();
-    const notasDoEnem = capacidades !== null && podeAgirNasNotasDoEnem(capacidades);
+    const leitura = this.leituraDasCapacidades();
+    const notasDoEnem = leitura?.estado === 'lida' && podeAgirNasNotasDoEnem(leitura.capacidades);
     return situacao.estado === 'lido'
       ? atalhosDoAcompanhamento(situacao.processo, { configurar, notasDoEnem })
       : [];
@@ -172,13 +185,19 @@ export class AcompanhamentoDoProcessoPage {
     );
     effect(() => {
       const situacao = this.consulta.situacao();
+      this.capacidades.pessoaDaSessao();
       if (situacao.estado === 'lido')
-        untracked(() => void this.capacidades.ler(situacao.processo.id));
+        untracked(() => void this.capacidades.ler(situacao.processo.id, true));
     });
     inject(DestroyRef).onDestroy(() => this.trilha.limpar());
     this.rota.paramMap
       .pipe(takeUntilDestroyed())
       .subscribe((parametros) => this.consulta.abrir(parametros.get('id') ?? ''));
+  }
+
+  protected lerCapacidadesDeNovo(): void {
+    const situacao = this.consulta.situacao();
+    if (situacao.estado === 'lido') void this.capacidades.ler(situacao.processo.id, true);
   }
 
   protected trocarAba(aba: CodigoDaAba): void {

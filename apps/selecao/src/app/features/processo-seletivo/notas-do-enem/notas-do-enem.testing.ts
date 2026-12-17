@@ -249,7 +249,7 @@ async function responderInscricoes(controller: HttpTestingController, rota: stri
   controller.expectOne((r) => r.url === `${rota}/inscricoes-ainda-sem-linha`).flush([]);
 }
 
-function selecionarEdicao(host: HTMLElement, card: Card, edicao: string): void {
+export function selecionarEdicao(host: HTMLElement, card: Card, edicao: string): void {
   const select = host.querySelector<HTMLSelectElement>(`#notas-edicao-${card}`);
   if (select === null) throw new Error('O seletor de edição não foi renderizado.');
   select.value = edicao;

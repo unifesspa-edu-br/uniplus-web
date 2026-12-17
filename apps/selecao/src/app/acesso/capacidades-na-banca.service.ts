@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthService, pessoaDaSessao } from '@uniplus/shared-auth/bootstrap';
-import { isApiOk } from '@uniplus/shared-core/http';
+import { comRecusaDePermissaoTratadaNaChamada, isApiOk } from '@uniplus/shared-core/http';
 import { CapacidadesNaBancaApi } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
@@ -33,6 +33,9 @@ export class CapacidadesNaBancaDoProcesso {
   private pessoaDaMemoria: string | null = null;
   private geracao = 0;
 
+  /** A pessoa da sessão: quem exibe capacidades lê de novo quando ela muda. */
+  readonly pessoaDaSessao = this.pessoa;
+
   /** O valor guardado do processo; `lendo` enquanto não houver leitura, e quando a pessoa trocou. */
   capacidadesDe(processoId: string): LeituraDeCapacidades {
     return this.pessoa() === this.pessoaDaMemoria
@@ -40,26 +43,41 @@ export class CapacidadesNaBancaDoProcesso {
       : { estado: 'lendo' };
   }
 
-  /** Lê de novo na API; chamadas ao mesmo tempo para o mesmo processo dividem a mesma leitura. */
-  ler(processoId: string): Promise<LeituraDeCapacidades> {
+  /**
+   * Lê de novo na API; chamadas ao mesmo tempo para o mesmo processo dividem a mesma leitura. Quem
+   * só apoia a tela (e mostra a falha por conta própria) passa `comoApoio`, para a recusa não
+   * levar a pessoa para fora da página. Enquanto a leitura corre, o valor guardado fica `lendo`.
+   */
+  ler(processoId: string, comoApoio = false): Promise<LeituraDeCapacidades> {
     this.descartarSePessoaMudou();
     const andamento = this.emAndamento.get(processoId);
     if (andamento) return andamento;
-    const geracao = this.geracao;
-    const leitura = this.consultar(processoId).then((resultado) => {
-      if (geracao === this.geracao) {
-        this.emAndamento.delete(processoId);
-        this.guardar(processoId, resultado);
-      }
-      return resultado;
-    });
+    this.guardar(processoId, { estado: 'lendo' });
+    const leitura = this.lerParaAPessoaAtual(processoId, comoApoio);
     this.emAndamento.set(processoId, leitura);
     return leitura;
   }
 
-  private async consultar(processoId: string): Promise<LeituraDeCapacidades> {
+  /** Se a pessoa mudou durante a consulta, a resposta é descartada e a leitura recomeça para ela. */
+  private async lerParaAPessoaAtual(
+    processoId: string,
+    comoApoio: boolean,
+  ): Promise<LeituraDeCapacidades> {
+    const geracao = this.geracao;
+    const resultado = await this.consultar(processoId, comoApoio);
+    this.descartarSePessoaMudou();
+    if (geracao !== this.geracao) return this.ler(processoId, comoApoio);
+    this.emAndamento.delete(processoId);
+    this.guardar(processoId, resultado);
+    return resultado;
+  }
+
+  private async consultar(processoId: string, comoApoio: boolean): Promise<LeituraDeCapacidades> {
     try {
-      const resultado = await firstValueFrom(this.api.obter(processoId));
+      const consulta = comoApoio
+        ? this.api.obter(processoId, comRecusaDePermissaoTratadaNaChamada())
+        : this.api.obter(processoId);
+      const resultado = await firstValueFrom(consulta);
       if (isApiOk(resultado)) return { estado: 'lida', capacidades: resultado.data };
       if (resultado.status === 404) return { estado: 'lida', capacidades: SEM_CAPACIDADES };
       if (resultado.status === 401 || resultado.status === 403) return { estado: 'recusada' };
