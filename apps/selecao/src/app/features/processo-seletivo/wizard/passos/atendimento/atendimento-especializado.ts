@@ -4,6 +4,7 @@ import type {
   AtendimentoCondicaoSelecionada,
   ReferenciaDeAtendimento,
 } from '../../processo-seletivo.models';
+import type { DeclaracaoDaProvaPresencial } from '../prova-presencial/declaracao-da-prova-presencial';
 import { CODIGO_CONDICAO_PCD } from './catalogos-de-atendimento.service';
 
 /** O que muda na oferta: as condições e, quando a condição PcD deixa de valer, os tipos de deficiência. */
@@ -97,4 +98,26 @@ export function identificadoresDaOferta(oferta: OfertaDeAtendimento): {
     recursoIds: oferta.recursos.map((item) => item.id),
     tipoDeficienciaIds: oferta.tiposDeficiencia.map((item) => item.id),
   };
+}
+
+export function campoDaRecusa(campo: string): string | null {
+  const nome = campo.toLowerCase();
+  return (
+    ['condicaoids', 'recursoids', 'tipodeficienciaids'].find(
+      (chave) => nome === chave || nome.startsWith(chave + '['),
+    ) ?? null
+  );
+}
+
+/** Espelha a conferência da API: só processo com prova presencial exige item. */
+export function pedeAoMenosUmItem(
+  oferta: OfertaDeAtendimento,
+  prova: DeclaracaoDaProvaPresencial | null,
+): boolean {
+  return (
+    prova?.temProvaPresencial === true &&
+    !oferta.condicoes.length &&
+    !oferta.recursos.length &&
+    !oferta.tiposDeficiencia.length
+  );
 }

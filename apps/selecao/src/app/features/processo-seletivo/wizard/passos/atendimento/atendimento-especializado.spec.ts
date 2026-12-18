@@ -1,3 +1,4 @@
+import { campoDaRecusa, pedeAoMenosUmItem } from './atendimento-especializado';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -54,5 +55,28 @@ describe('identificadores da oferta de atendimento', () => {
       recursoIds: ['r-1'],
       tipoDeficienciaIds: [],
     });
+  });
+});
+
+describe('conferência da oferta e campos recusados', () => {
+  const vazia = { condicoes: [], recursos: [], tiposDeficiencia: [] };
+  it('exige item apenas para prova presencial e oferta vazia', () => {
+    expect(pedeAoMenosUmItem(vazia, { temProvaPresencial: true, municipios: [] })).toBe(true);
+    expect(pedeAoMenosUmItem(vazia, null)).toBe(false);
+    expect(pedeAoMenosUmItem(vazia, { temProvaPresencial: false, municipios: [] })).toBe(false);
+    for (const campo of ['condicoes', 'recursos', 'tiposDeficiencia']) {
+      expect(
+        pedeAoMenosUmItem(
+          { ...vazia, [campo]: [{ id: 'item' }] },
+          { temProvaPresencial: true, municipios: [] },
+        ),
+      ).toBe(false);
+    }
+  });
+  it('identifica os campos de recusa e ignora outros', () => {
+    expect(campoDaRecusa('CondicaoIds[0]')).toBe('condicaoids');
+    expect(campoDaRecusa('recursoIds')).toBe('recursoids');
+    expect(campoDaRecusa('tipoDeficienciaIds[1]')).toBe('tipodeficienciaids');
+    expect(campoDaRecusa('outro')).toBeNull();
   });
 });
