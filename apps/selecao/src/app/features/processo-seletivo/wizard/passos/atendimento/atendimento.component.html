@@ -35,6 +35,13 @@
   </p>
 }
 
+@if (itemObrigatorioPendente() && !store.emConsulta()) {
+  <p class="field__hint" role="status">
+    A publicação de processo com prova presencial exige ao menos um item de atendimento (condição,
+    recurso ou tipo de deficiência). Marque ao menos um nas listas abaixo.
+  </p>
+}
+
 <div class="step-card">
   <h2 class="form-section__title" id="atend-secao-condicoes" tabindex="-1">Condições aceitas</h2>
   <div id="recusa-condicaoids">

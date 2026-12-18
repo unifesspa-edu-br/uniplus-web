@@ -39,6 +39,8 @@ import {
   aposMarcarCondicao,
   aposMarcarTodas,
   aposRemover,
+  campoDaRecusa,
+  pedeAoMenosUmItem,
   comoCondicaoSelecionada,
   ehPcd,
   identificadoresDaOferta,
@@ -131,6 +133,9 @@ export class AtendimentoPassoComponent {
   }
 
   readonly atendimento = computed(() => this.store.draft().atendimento);
+  readonly itemObrigatorioPendente = computed(() =>
+    pedeAoMenosUmItem(this.atendimento(), this.store.provaPresencialGravada()),
+  );
 
   /*
    * Em consulta, a oferta lida é a gravada: o rascunho guarda o nome de cada referência, e o
@@ -373,19 +378,10 @@ export class AtendimentoPassoComponent {
     return this.apresentarRecusa(resultado.problem);
   }
 
-  private campoDaRecusa(campo: string): string | null {
-    const nome = campo.toLowerCase();
-    return (
-      ['condicaoids', 'recursoids', 'tipodeficienciaids'].find(
-        (chave) => nome === chave || nome.startsWith(chave + '['),
-      ) ?? null
-    );
-  }
-
   private apresentarRecusa(problema: ProblemDetails): ValidacaoDoPasso {
     // Na falha do servidor (5xx) as causas não descrevem o que a pessoa preencheu.
     const causas = problema.status >= 500 ? [] : (problema.errors ?? []);
-    const { porCampo, gerais } = distribuirCausas(causas, (c) => this.campoDaRecusa(c));
+    const { porCampo, gerais } = distribuirCausas(causas, campoDaRecusa);
     this.recusas.set(
       new Map(
         [...porCampo].map(([campo, causas]) => [campo, [...new Set(causas.map((c) => c.message))]]),
