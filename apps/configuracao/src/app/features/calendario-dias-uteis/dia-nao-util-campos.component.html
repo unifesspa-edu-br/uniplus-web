@@ -97,11 +97,13 @@
       formControlName="data"
       aria-required="true"
       [id]="'data-' + sufixoDeId()"
+      [attr.readonly]="dataSomenteLeitura() ? '' : null"
       [attr.aria-invalid]="erros().data ? 'true' : null"
+      [attr.aria-describedby]="erros().data ? 'erro-data-' + sufixoDeId() : null"
     />
     <span class="field__hint">Não repita a mesma data, abrangência e região.</span>
     @if (erros().data) {
-      <span class="field__error">{{ erros().data }}</span>
+      <span class="field__error" [id]="'erro-data-' + sufixoDeId()">{{ erros().data }}</span>
     }
   </label>
 

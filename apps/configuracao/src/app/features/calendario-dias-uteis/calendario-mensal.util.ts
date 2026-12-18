@@ -115,19 +115,16 @@ function diasPorData(dias: readonly DiaNaoUtilDto[], ano: number): Map<string, D
   return porData;
 }
 
-function celulaDoDia(
-  ano: number,
-  mes: number,
-  dia: number,
-  dados: OcorrenciasDoAno,
-): CelulaCalendarioMensal {
+function celulaDoDia(ano: number, mes: number, dia: number, ocorrencias: OcorrenciasDoAno) {
   const data = dataDaCelula(ano, mes, dia);
+  const doDia = ocorrencias.porData.get(data) ?? [];
   return {
     dia,
     data,
-    ocorrencias: (dados.porData.get(data) ?? []).filter(dados.visivel),
-    ocultas: (dados.porData.get(data) ?? []).filter((dia) => !dados.visivel(dia)),
-    foraDaCobertura: dados.cobertura !== null && !coberturaContem(dados.cobertura, data),
+    ocorrencias: doDia.filter(ocorrencias.visivel),
+    ocultas: doDia.filter((dia) => !ocorrencias.visivel(dia)),
+    foraDaCobertura:
+      ocorrencias.cobertura !== null && !coberturaContem(ocorrencias.cobertura, data),
   };
 }
 

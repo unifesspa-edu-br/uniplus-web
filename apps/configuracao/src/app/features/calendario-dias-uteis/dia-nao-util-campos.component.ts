@@ -46,6 +46,7 @@ import {
 })
 export class DiaNaoUtilCamposComponent {
   readonly grupo = input.required<GrupoDoDia>();
+  readonly dataSomenteLeitura = input(false);
   /** Distingue os ids dos campos quando a tela tem mais de um dia. */
   readonly sufixoDeId = input.required<string>();
   readonly restricoes = input<RestricoesDaData>(SEM_RESTRICOES_DA_DATA);
