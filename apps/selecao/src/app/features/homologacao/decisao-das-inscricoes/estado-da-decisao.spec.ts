@@ -1,0 +1,161 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import { EstadoDaDecisao } from './estado-da-decisao';
+import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
+
+const local = { processoId: 'processo', faseId: 'fase', bancaId: 'banca' };
+const rota =
+  '/api/selecao/processos-seletivos/processo/fases/fase/bancas/banca/apuracao-da-homologacao';
+const capacidades = {
+  ...SEM_CAPACIDADES,
+  decidirHomologacao: true,
+  bancasDeHomologacao: [{ faseId: 'fase', bancaId: 'banca', nome: 'Banca' }],
+};
+
+describe('EstadoDaDecisao', () => {
+  let estado: EstadoDaDecisao;
+  let http: HttpTestingController;
+  const ler = vi.fn();
+  const propagar = async () => {
+    TestBed.tick();
+    await Promise.resolve();
+    TestBed.tick();
+  };
+  const pedido = () => http.expectOne((req) => req.url === rota);
+  const iniciar = async () => {
+    estado.iniciar(local);
+    await propagar();
+  };
+  beforeEach(() => {
+    ler.mockReset().mockResolvedValue({ estado: 'lida', capacidades });
+    TestBed.configureTestingModule({
+      providers: [
+        EstadoDaDecisao,
+        { provide: SELECAO_BASE_PATH, useValue: '' },
+        { provide: CapacidadesNaBancaDoProcesso, useValue: { ler } },
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    estado = TestBed.inject(EstadoDaDecisao);
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  it('nega acesso sem banca e não consulta a lista', async () => {
+    ler.mockResolvedValue({ estado: 'lida', capacidades: SEM_CAPACIDADES });
+    await iniciar();
+    expect(estado.acesso()).toBe('negado');
+    http.expectNone((req) => req.url === rota);
+  });
+
+  it('consulta a lista e monta linhas e escopo', async () => {
+    await iniciar();
+    const req = pedido();
+    expect(req.request.params.get('limit')).toBe('50');
+    expect(req.request.params.get('situacaoDoParecer')).toBe('sem-parecer');
+    req.flush(
+      [
+        {
+          inscricaoId: 'i',
+          numeroInscricao: '123',
+          sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' },
+        },
+      ],
+      { headers: { 'X-Total-Count': '1' } },
+    );
+    await propagar();
+    expect(estado.nomeDaBanca()).toBe('Banca');
+    expect(estado.linhas()).toHaveLength(1);
+    expect(estado.escopoDaPagina()).toEqual({
+      tipo: 'pagina',
+      ids: ['i'],
+      numeroPorId: { i: '123' },
+    });
+    expect(estado.total()).toBe(1);
+  });
+
+  it('aplica filtro na primeira página e reconhece o filtro de deferimento', async () => {
+    await iniciar();
+    pedido().flush([], {
+      headers: { Link: `<${rota}?cursor=proximo&direction=next>; rel="next"` },
+    });
+    await propagar();
+    estado.lista.proximaPagina();
+    await propagar();
+    pedido().flush([]);
+    await propagar();
+    expect(estado.filtroPermiteTodas()).toBe(false);
+    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
+    await propagar();
+    const req = pedido();
+    expect(req.request.params.get('cursor')).toBeNull();
+    expect(req.request.params.get('sugestao')).toBe('deferir');
+    expect(estado.filtroPermiteTodas()).toBe(true);
+    req.flush([]);
+  });
+
+  it('apresenta erro do número e o limpa ao mudar filtro', async () => {
+    await iniciar();
+    pedido().flush(
+      {
+        status: 422,
+        title: 'Erro',
+        code: 'uniplus.selecao.apuracao_da_homologacao.numero_nao_consultavel',
+      },
+      { status: 422, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+    await propagar();
+    expect(estado.erroDoNumero()).toContain('Retire esse filtro');
+    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, numeroDaInscricao: '123' });
+    await propagar();
+    expect(estado.erroDoNumero()).toBeNull();
+    pedido().flush([]);
+  });
+
+  it('atualiza capacidades e lista após mudança de configuração', async () => {
+    await iniciar();
+    pedido().flush(
+      { status: 409, title: 'Erro', code: 'uniplus.selecao.ato_da_banca.configuracao_mudou' },
+      { status: 409, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+    await propagar();
+    expect(estado.configuracaoMudou()).toBe(true);
+    estado.atualizar();
+    await propagar();
+    expect(ler).toHaveBeenCalledTimes(2);
+    expect(estado.configuracaoMudou()).toBe(false);
+    pedido().flush([]);
+  });
+
+  it('impede ações quando a configuração muda em página posterior', async () => {
+    await iniciar();
+    pedido().flush([], {
+      headers: { Link: `<${rota}?cursor=proximo&direction=next>; rel="next"` },
+    });
+    await propagar();
+    expect(estado.podeAgir()).toBe(true);
+    estado.lista.proximaPagina();
+    await propagar();
+    pedido().flush(
+      { status: 409, title: 'Erro', code: 'uniplus.selecao.ato_da_banca.configuracao_mudou' },
+      { status: 409, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+    await propagar();
+    expect(estado.configuracaoMudou()).toBe(true);
+    expect(estado.podeAgir()).toBe(false);
+  });
+
+  it('nega acesso quando a lista responde 403', async () => {
+    await iniciar();
+    pedido().flush({ status: 403 }, { status: 403, statusText: 'Erro' });
+    await propagar();
+    expect(estado.acesso()).toBe('negado');
+  });
+});

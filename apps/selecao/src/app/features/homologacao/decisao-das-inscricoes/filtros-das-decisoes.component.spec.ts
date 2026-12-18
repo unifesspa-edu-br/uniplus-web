@@ -1,0 +1,57 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { FiltrosDasDecisoesComponent } from './filtros-das-decisoes.component';
+import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
+
+describe('FiltrosDasDecisoesComponent', () => {
+  let fixture: ComponentFixture<FiltrosDasDecisoesComponent>;
+  beforeEach(() => {
+    fixture = TestBed.createComponent(FiltrosDasDecisoesComponent);
+    fixture.componentRef.setInput('filtro', FILTRO_PADRAO_DAS_DECISOES);
+    fixture.componentRef.setInput('erroDoNumero', '');
+    fixture.detectChanges();
+  });
+  it('emite cada seleção preservando os demais valores', () => {
+    const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
+    const selects = fixture.nativeElement.querySelectorAll(
+      'select',
+    ) as NodeListOf<HTMLSelectElement>;
+    selects[0].value = 'deferir';
+    selects[0].dispatchEvent(new Event('change'));
+    expect(emitir).toHaveBeenLastCalledWith({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
+    selects[1].value = 'com-parecer';
+    selects[1].dispatchEvent(new Event('change'));
+    expect(emitir).toHaveBeenLastCalledWith({
+      ...FILTRO_PADRAO_DAS_DECISOES,
+      situacaoDoParecer: 'com-parecer',
+    });
+  });
+  it('só emite o número ao confirmar e limpa o filtro', () => {
+    const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
+    const campo = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    campo.value = '123';
+    campo.dispatchEvent(new Event('input'));
+    expect(emitir).not.toHaveBeenCalled();
+    campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(emitir).toHaveBeenCalledWith({
+      ...FILTRO_PADRAO_DAS_DECISOES,
+      numeroDaInscricao: '123',
+    });
+    fixture.componentRef.setInput('filtro', {
+      ...FILTRO_PADRAO_DAS_DECISOES,
+      numeroDaInscricao: '123',
+    });
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement).click();
+    expect(emitir).toHaveBeenLastCalledWith(FILTRO_PADRAO_DAS_DECISOES);
+  });
+  it('associa o erro ao campo', () => {
+    fixture.componentRef.setInput('erroDoNumero', 'Número inválido');
+    fixture.detectChanges();
+    const campo = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      fixture.nativeElement.querySelector(`#${campo.getAttribute('aria-describedby')}`).textContent,
+    ).toContain('Número inválido');
+  });
+});
