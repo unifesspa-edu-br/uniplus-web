@@ -25,10 +25,22 @@
   </div>
 
   @if (calendarios().length > 0) {
-    @if (vigenteSemCobertura()) {
+    @if (calendarioVigenteSemCobertura(); as vigente) {
       <ui-alert variant="warning" heading="O calendário vigente não declara a cobertura">
         O processo não usa um calendário sem cobertura declarada. Cadastre um novo calendário com o
         período coberto e marque-o como vigente.
+        <div alertaAcoes class="list-state__retry">
+          <a
+            class="btn btn--secondary btn--sm"
+            [routerLink]="gravando() ? null : ['/calendario-dias-uteis/novo']"
+            [queryParams]="{ copiarDe: vigente.id }"
+            [attr.aria-disabled]="gravando() ? 'true' : null"
+            [attr.role]="gravando() ? 'link' : null"
+            [attr.tabindex]="gravando() ? 0 : null"
+            (click)="recusarSeIndisponivel($event)"
+            >Criar a partir do calendário vigente</a
+          >
+        </div>
       </ui-alert>
     }
     <div class="table-responsive">
@@ -68,6 +80,14 @@
                 {{ calendario.criadoEm | dateBr: 'short' }}
               </td>
               <td data-label="Ações" class="table-responsive__actions">
+                <ui-icon-button
+                  icon="pi-copy"
+                  [accessibleName]="'Criar calendário a partir de ' + calendario.versaoDoCalendario"
+                  tooltip="Criar a partir deste"
+                  [link]="['/calendario-dias-uteis/novo']"
+                  [queryParams]="{ copiarDe: calendario.id }"
+                  [isDisabled]="gravando()"
+                />
                 <ui-icon-button
                   icon="pi-eye"
                   [accessibleName]="'Visualizar calendário ' + calendario.versaoDoCalendario"
