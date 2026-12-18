@@ -3404,6 +3404,10 @@ export interface components {
             readonly _links?: null | {
                 readonly [key: string]: string;
             };
+            /** Format: date */
+            readonly inicioDaCobertura?: string;
+            /** Format: date */
+            readonly fimDaCobertura?: string;
         };
         readonly CalendarioDiasUteisResumoDto: {
             /** Format: uuid */
@@ -3415,6 +3419,10 @@ export interface components {
             readonly _links?: null | {
                 readonly [key: string]: string;
             };
+            /** Format: date */
+            readonly inicioDaCobertura?: string;
+            /** Format: date */
+            readonly fimDaCobertura?: string;
         };
         readonly CampoApresentado: {
             readonly dadoCodigo: string;
@@ -3644,6 +3652,16 @@ export interface components {
             readonly versaoDoCalendario: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly diasNaoUteis: readonly components["schemas"]["DiaNaoUtilCommandItem"][];
+            /**
+             * Format: date
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly inicioDaCobertura: string;
+            /**
+             * Format: date
+             * @description Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly fimDaCobertura: string;
         };
         readonly CriarCampusCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
