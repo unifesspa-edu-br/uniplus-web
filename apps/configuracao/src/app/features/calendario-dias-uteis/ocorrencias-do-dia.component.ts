@@ -21,6 +21,7 @@ export class OcorrenciasDoDiaComponent {
   readonly titulo = input.required<string>();
   readonly ocorrencias = input.required<readonly DiaNaoUtilDto[]>();
   readonly ocultas = input<readonly DiaNaoUtilDto[]>([]);
+  readonly bloqueio = input<string | null>(null);
   readonly adicionar = output<void>();
   readonly fechado = output<void>();
 

@@ -44,17 +44,21 @@ function ocorrenciasLegiveis(celula: CelulaCalendarioMensal): string {
  */
 export function rotuloDoDia(celula: CelulaCalendarioMensal): string {
   const ocultos = celula.ocultas.length > 0 ? `; e ${quantosOcultos(celula.ocultas.length)}` : '';
-  return `${formatIsoDateLong(celula.data)}: ${ocorrenciasLegiveis(celula)}${ocultos}`;
+  return `${formatIsoDateLong(celula.data)}: ${ocorrenciasLegiveis(celula)}${ocultos}${foraDoPeriodo(celula)}`;
+}
+
+function foraDoPeriodo(celula: CelulaCalendarioMensal): string {
+  return celula.foraDaCobertura ? ', fora do período coberto' : '';
 }
 
 /** O dia cujas ocorrências o filtro esconde todas: tem dia não útil, e o rótulo não diz o contrário. */
 export function rotuloDoDiaOculto(celula: CelulaCalendarioMensal): string {
-  return `${formatIsoDateLong(celula.data)}: ${quantosOcultos(celula.ocultas.length)}`;
+  return `${formatIsoDateLong(celula.data)}: ${quantosOcultos(celula.ocultas.length)}${foraDoPeriodo(celula)}`;
 }
 
 /** Dia sem ocorrência também é acionável, pois abre o painel para cadastrar. */
 export function rotuloDoDiaSemOcorrencia(celula: CelulaCalendarioMensal): string {
-  return `${formatIsoDateLong(celula.data)}: sem dia não útil cadastrado`;
+  return `${formatIsoDateLong(celula.data)}: sem dia não útil cadastrado${foraDoPeriodo(celula)}`;
 }
 
 function ocultosDaPrevia(quantidade: number): string {

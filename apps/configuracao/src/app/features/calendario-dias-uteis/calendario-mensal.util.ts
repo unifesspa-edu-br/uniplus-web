@@ -1,5 +1,6 @@
 import { parseIsoDate } from '@uniplus/shared-data/utils';
 import type { DiaNaoUtilDto } from '@uniplus/shared-data/configuracao';
+import { coberturaContem, type CoberturaDoCalendario } from './cobertura-do-calendario';
 
 /**
  * Uma célula de dia do calendário mensal. `ocorrencias` são os dias não úteis à vista e `ocultas`,
@@ -11,6 +12,7 @@ export interface CelulaCalendarioMensal {
   readonly dia: number; // 1-31, número civil do dia
   readonly ocorrencias: readonly DiaNaoUtilDto[];
   readonly ocultas: readonly DiaNaoUtilDto[];
+  readonly foraDaCobertura: boolean;
 }
 
 /** Diz se o dia não útil fica à vista na grade. */
@@ -22,6 +24,7 @@ const TODOS_VISIVEIS: VisibilidadeDoDia = () => true;
 interface OcorrenciasDoAno {
   readonly porData: ReadonlyMap<string, readonly DiaNaoUtilDto[]>;
   readonly visivel: VisibilidadeDoDia;
+  readonly cobertura: CoberturaDoCalendario | null;
 }
 
 /** Um mês do calendário, em semanas de 7 colunas (domingo a sábado). Células `null` são padding civil. */
@@ -58,8 +61,9 @@ export function agruparPorMes(
   dias: readonly DiaNaoUtilDto[],
   ano: number,
   visivel: VisibilidadeDoDia = TODOS_VISIVEIS,
+  cobertura: CoberturaDoCalendario | null = null,
 ): MesCalendarioMensal[] {
-  const ocorrencias = { porData: diasPorData(dias, ano), visivel };
+  const ocorrencias = { porData: diasPorData(dias, ano), visivel, cobertura };
   return Array.from({ length: 12 }, (_, indice) => construirMes(ano, indice + 1, ocorrencias));
 }
 
@@ -70,17 +74,26 @@ export function agruparPorMes(
  * dataset atravessa a virada do ano. Dataset vazio cai no ano
  * corrente, só para não devolver uma tela sem nenhum mês.
  */
-export function anosDoCalendario(dias: readonly DiaNaoUtilDto[]): number[] {
+export function anosDoCalendario(
+  dias: readonly DiaNaoUtilDto[],
+  cobertura: CoberturaDoCalendario | null = null,
+): number[] {
   const anos = new Set<number>();
-
   for (const dia of dias) {
     const parsed = parseIsoDate(dia.data);
     if (parsed) anos.add(parsed.getUTCFullYear());
   }
-
+  if (cobertura) adicionarAnosDaCobertura(anos, cobertura);
   if (anos.size === 0) anos.add(new Date().getUTCFullYear());
 
   return [...anos].sort((a, b) => a - b);
+}
+
+function adicionarAnosDaCobertura(anos: Set<number>, cobertura: CoberturaDoCalendario): void {
+  const fim = Number(cobertura.fim.slice(0, 4));
+  for (let ano = Number(cobertura.inicio.slice(0, 4)); ano <= fim; ano++) {
+    anos.add(ano);
+  }
 }
 
 function chaveAnoMes(ano: number, mes: number): string {
@@ -106,15 +119,15 @@ function celulaDoDia(
   ano: number,
   mes: number,
   dia: number,
-  ocorrencias: OcorrenciasDoAno,
+  dados: OcorrenciasDoAno,
 ): CelulaCalendarioMensal {
   const data = dataDaCelula(ano, mes, dia);
-  const doDia = ocorrencias.porData.get(data) ?? [];
   return {
     dia,
     data,
-    ocorrencias: doDia.filter(ocorrencias.visivel),
-    ocultas: doDia.filter((ocorrencia) => !ocorrencias.visivel(ocorrencia)),
+    ocorrencias: (dados.porData.get(data) ?? []).filter(dados.visivel),
+    ocultas: (dados.porData.get(data) ?? []).filter((dia) => !dados.visivel(dia)),
+    foraDaCobertura: dados.cobertura !== null && !coberturaContem(dados.cobertura, data),
   };
 }
 

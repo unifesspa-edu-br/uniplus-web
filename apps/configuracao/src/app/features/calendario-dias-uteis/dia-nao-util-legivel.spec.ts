@@ -17,6 +17,7 @@ const celula = (...ocorrencias: unknown[]): CelulaCalendarioMensal => ({
   dia: 5,
   ocorrencias: ocorrencias as DiaNaoUtilDto[],
   ocultas: [],
+  foraDaCobertura: false,
 });
 const comOcultas = (
   base: CelulaCalendarioMensal,

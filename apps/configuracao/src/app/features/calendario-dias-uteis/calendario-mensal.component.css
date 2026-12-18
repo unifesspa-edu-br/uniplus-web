@@ -98,6 +98,11 @@ button.cfg-calendario-mensal__dia--oculto {
   border: 1px dashed var(--border-strong);
 }
 
+button.cfg-calendario-mensal__dia--fora {
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+
 .cfg-calendario-mensal__marcador {
   position: absolute;
   bottom: 3px;

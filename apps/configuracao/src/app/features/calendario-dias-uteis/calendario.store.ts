@@ -10,6 +10,7 @@ import {
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CalendarioDiasUteisDto, CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
+import { coberturaDe } from './cobertura-do-calendario';
 
 /** A leitura do calendário aberto, do dataset inteiro: o recorte da grade é feito sobre ela. */
 @Injectable()
@@ -30,6 +31,10 @@ export class CalendarioStore {
   }));
 
   readonly calendario = this.recurso.data;
+  readonly cobertura = computed(() => {
+    const calendario = this.calendario();
+    return calendario ? coberturaDe(calendario) : null;
+  });
   readonly carregando = this.recurso.isLoading;
 
   /**

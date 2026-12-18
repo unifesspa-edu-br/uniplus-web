@@ -31,6 +31,7 @@
                       <button
                         type="button"
                         class="cfg-calendario-mensal__dia cfg-calendario-mensal__dia--feriado"
+                        [class.cfg-calendario-mensal__dia--fora]="celula.foraDaCobertura"
                         [attr.data-dia]="celula.data"
                         [attr.aria-label]="rotuloDoDia(celula)"
                         (click)="diaEscolhido.emit(celula)"
@@ -60,6 +61,7 @@
                       <button
                         type="button"
                         class="cfg-calendario-mensal__dia cfg-calendario-mensal__dia--oculto"
+                        [class.cfg-calendario-mensal__dia--fora]="celula.foraDaCobertura"
                         [attr.data-dia]="celula.data"
                         [attr.aria-label]="rotuloDoDiaOculto(celula)"
                         (click)="diaEscolhido.emit(celula)"
@@ -70,6 +72,7 @@
                       <button
                         type="button"
                         class="cfg-calendario-mensal__dia"
+                        [class.cfg-calendario-mensal__dia--fora]="celula.foraDaCobertura"
                         [attr.data-dia]="celula.data"
                         [attr.aria-label]="rotuloDoDiaSemOcorrencia(celula)"
                         (click)="diaEscolhido.emit(celula)"

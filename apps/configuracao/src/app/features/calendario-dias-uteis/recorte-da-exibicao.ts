@@ -50,7 +50,10 @@ export class RecorteDaExibicao {
 
   readonly meses = computed(() => {
     const dias = this.dias();
-    return anosDoCalendario(dias).flatMap((ano) => agruparPorMes(dias, ano, this.visivel()));
+    const cobertura = this.store.cobertura();
+    return anosDoCalendario(dias, cobertura).flatMap((ano) =>
+      agruparPorMes(dias, ano, this.visivel(), cobertura),
+    );
   });
 
   /** Vazia sem filtro: a região de status só fala quando o recorte muda o que está à vista. */

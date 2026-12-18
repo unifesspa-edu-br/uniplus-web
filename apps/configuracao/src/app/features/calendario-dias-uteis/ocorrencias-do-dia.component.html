@@ -44,7 +44,16 @@
     <div class="cfg-calendario-mensal__ocorrencia-vazia">Não há feriados cadastrados.</div>
   }
   <div class="cfg-calendario-mensal__actions">
-    <button type="button" class="btn btn--primary btn--rect" (click)="adicionar.emit()">
+    @if (bloqueio()) {
+      <p id="cfg-bloqueio-da-inclusao">{{ bloqueio() }}</p>
+    }
+    <button
+      type="button"
+      class="btn btn--primary btn--rect"
+      [attr.aria-disabled]="bloqueio() ? 'true' : null"
+      [attr.aria-describedby]="bloqueio() ? 'cfg-bloqueio-da-inclusao' : null"
+      (click)="!bloqueio() && adicionar.emit()"
+    >
       <i class="pi pi-plus" aria-hidden="true"></i>
       Adicionar feriado
     </button>
