@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
-import { CalendarioForm, restricoesDaData } from './calendario-form';
+import { CalendarioForm, erroDaCobertura, restricoesDaData } from './calendario-form';
 import { DiaNaoUtilCamposComponent } from './dia-nao-util-campos.component';
 import type { GrupoDoDia } from './dia-nao-util-form';
 
@@ -73,6 +73,10 @@ export class CalendarioFormularioComponent {
 
   protected erroDaVersao(): string | null {
     return mensagemDeErroDoControle(this.form().controls.versaoDoCalendario);
+  }
+
+  protected erroDaCobertura(campo: 'inicioDaCobertura' | 'fimDaCobertura'): string | null {
+    return erroDaCobertura(this.form().controls[campo]);
   }
 
   private focarAposRemocao(indice: number): void {

@@ -1,12 +1,7 @@
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  CIDADES,
-  MARABA,
-  PARAUAPEBAS,
-  montarNovo,
-  type PaginaNova,
-} from './calendario-dias-uteis.testing';
+import { CIDADES, MARABA, PARAUAPEBAS } from './calendario-dias-uteis.testing';
+import { montarNovo, type PaginaNova } from './calendario-dias-uteis-novo.testing';
 
 describe('Busca de municípios na criação', () => {
   let pagina: PaginaNova;

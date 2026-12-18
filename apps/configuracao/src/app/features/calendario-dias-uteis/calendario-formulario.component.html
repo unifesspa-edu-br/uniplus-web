@@ -39,6 +39,60 @@
       </div>
     </section>
 
+    <section class="form-section" aria-labelledby="cfg-sec-cobertura">
+      <h2 id="cfg-sec-cobertura" class="form-section__title">Período coberto</h2>
+      <p>
+        Informe o primeiro e o último dia que o calendário cobre. Os dois dias fazem parte do
+        período, e todo dia não útil deve estar dentro dele.
+      </p>
+      <div class="form-grid">
+        <label class="field" [class.is-error]="erroDaCobertura('inicioDaCobertura')">
+          <span class="field__label is-required">Primeiro dia coberto</span>
+          <input
+            id="cfg-calendario-inicio-da-cobertura"
+            type="date"
+            class="input"
+            formControlName="inicioDaCobertura"
+            aria-required="true"
+            [attr.aria-invalid]="erroDaCobertura('inicioDaCobertura') ? 'true' : null"
+            [attr.aria-describedby]="
+              erroDaCobertura('inicioDaCobertura')
+                ? 'cfg-inicio-dica cfg-inicio-erro'
+                : 'cfg-inicio-dica'
+            "
+          />
+          <span id="cfg-inicio-dica" class="field__hint"
+            >O dia informado faz parte do período.</span
+          >
+          @if (erroDaCobertura('inicioDaCobertura')) {
+            <span id="cfg-inicio-erro" class="field__error">{{
+              erroDaCobertura('inicioDaCobertura')
+            }}</span>
+          }
+        </label>
+        <label class="field" [class.is-error]="erroDaCobertura('fimDaCobertura')">
+          <span class="field__label is-required">Último dia coberto</span>
+          <input
+            id="cfg-calendario-fim-da-cobertura"
+            type="date"
+            class="input"
+            formControlName="fimDaCobertura"
+            aria-required="true"
+            [attr.aria-invalid]="erroDaCobertura('fimDaCobertura') ? 'true' : null"
+            [attr.aria-describedby]="
+              erroDaCobertura('fimDaCobertura') ? 'cfg-fim-dica cfg-fim-erro' : 'cfg-fim-dica'
+            "
+          />
+          <span id="cfg-fim-dica" class="field__hint">O dia informado faz parte do período.</span>
+          @if (erroDaCobertura('fimDaCobertura')) {
+            <span id="cfg-fim-erro" class="field__error">{{
+              erroDaCobertura('fimDaCobertura')
+            }}</span>
+          }
+        </label>
+      </div>
+    </section>
+
     <section class="form-section cfg-calendario-dias" aria-labelledby="cfg-mod-dias-nao-uteis">
       <div class="cfg-calendario-dias__header">
         <div>

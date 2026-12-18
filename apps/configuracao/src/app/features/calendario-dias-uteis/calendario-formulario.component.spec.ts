@@ -64,4 +64,13 @@ describe('CalendarioFormularioComponent', () => {
     expect(alerta.textContent).toContain('Não foi possível criar o calendário');
     expect(alerta.textContent).toContain('Recusado pelo servidor');
   });
+
+  it('apresenta os campos do período depois da versão', () => {
+    const campos = [...raiz().querySelectorAll<HTMLInputElement>('input[formcontrolname]')];
+    expect(campos.slice(0, 3).map((campo) => campo.getAttribute('formcontrolname'))).toEqual([
+      'versaoDoCalendario',
+      'inicioDaCobertura',
+      'fimDaCobertura',
+    ]);
+  });
 });
