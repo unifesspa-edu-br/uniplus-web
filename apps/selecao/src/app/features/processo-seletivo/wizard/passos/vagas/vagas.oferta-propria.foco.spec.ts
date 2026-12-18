@@ -49,6 +49,7 @@ describe('VagasPassoComponent — foco ao abrir e fechar o editor da oferta pró
     operador.configurarAParte(OUTRA_OFERTA);
 
     const titulo = operador.tituloDoEditorDaOferta(OUTRA_OFERTA);
+    expect(titulo?.tagName).toBe('H3');
     expect(titulo?.getAttribute('tabindex')).toBe('-1');
     expect(document.activeElement).toBe(titulo);
   });

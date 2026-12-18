@@ -103,8 +103,9 @@ export class TelaDasVagas {
   /** A ação de configurar à parte da oferta, na linha dela; some enquanto a oferta tem editor aberto. */
   acaoConfigurarAParte(ofertaCursoId: string): HTMLElement | undefined {
     return (
-      this.raiz.querySelector<HTMLElement>(`#${idDaAcaoConfigurarAParte(ofertaCursoId)}`) ??
-      undefined
+      this.raiz.querySelector<HTMLElement>(
+        `button#${idDaAcaoConfigurarAParte(ofertaCursoId)}[aria-label^="Configurar à parte a oferta "]`,
+      ) ?? undefined
     );
   }
 
