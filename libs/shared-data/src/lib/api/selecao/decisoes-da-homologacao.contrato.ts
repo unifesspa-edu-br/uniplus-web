@@ -1,17 +1,9 @@
-// Tipos provisórios até a API publicar o contrato; então serão aliases de components['schemas'].
-export type ResultadoDoParecer = 'DEFERIDA' | 'INDEFERIDA';
+import type { components } from './schema';
+export { ResultadoDaDecisaoDaHomologacaoCodigo } from './schema';
 
-export interface PedidoDeParecer {
-  readonly resultado: ResultadoDoParecer;
-  readonly motivoId: string;
-  readonly inscricaoIds: readonly string[];
-  readonly textoComplementar?: string;
-}
-
-export interface ReciboDoParecer {
-  readonly quantidadeDeDecisoes: number;
-  readonly decididoEm: string;
-}
+export type ResultadoDoParecer = components['schemas']['ResultadoDaDecisaoDaHomologacaoCodigo'];
+export type PedidoDeParecer = components['schemas']['DecidirHomologacaoDasInscricoesRequest'];
+export type ReciboDoParecer = components['schemas']['ReciboDasDecisoesDto'];
 
 export interface LocalDaDecisao {
   readonly processoId: string;

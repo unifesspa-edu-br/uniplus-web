@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { coletarPaginas, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
+  ResultadoDaDecisaoDaHomologacaoCodigo,
   DecisoesDaHomologacaoApi,
   IdentificadoresDaApuracaoApi,
   type FiltroDaApuracao,
@@ -165,7 +166,11 @@ export class DeferimentoEmConjunto {
 
   private async enviarAtual(): Promise<boolean> {
     const ids = this.blocos[this.indice];
-    const pedido = { resultado: 'DEFERIDA' as const, motivoId: this.motivoId, inscricaoIds: ids };
+    const pedido = {
+      resultado: ResultadoDaDecisaoDaHomologacaoCodigo.DEFERIDA,
+      motivoId: this.motivoId,
+      inscricaoIds: ids,
+    };
     const aceito = await this.envio.enviar(pedido, (contexto) =>
       this.decisoes.decidir(this.local, pedido, contexto),
     );

@@ -392,7 +392,6 @@ export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request'
 export { distribuicoesDoProcessoRequest } from './distribuicoes-do-processo.request';
 export { CapacidadesNaBancaApi } from './capacidades-na-banca.api';
 export * from './capacidades-na-banca.contrato';
-
 export { DecisoesDaHomologacaoApi } from './decisoes-da-homologacao.api';
 export * from './decisoes-da-homologacao.contrato';
 export * from './limite-do-pedido';
