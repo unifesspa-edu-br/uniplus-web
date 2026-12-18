@@ -1,5 +1,6 @@
 import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { assinantesQueViajam } from '../wizard/passos/cronograma/assinantes-da-fase';
 import { faseRecemAcrescentada } from '../wizard/passos/cronograma/cronograma-form';
 import type { FaseDoCronograma } from '../wizard/processo-seletivo.models';
 
@@ -27,6 +28,7 @@ function converterFase(fase: FaseDoDocumento, tipo: TipoFaseDto, indice: number)
     ...identificacaoDaFase(tipo, indice),
     inicio: fase.inicio ?? null,
     fim: fase.fim ?? null,
+    ...assinantesQueViajam(fase.assinantes),
   };
 }
 

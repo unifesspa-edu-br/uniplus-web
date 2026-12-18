@@ -18,6 +18,7 @@ import type {
 import type { ParametrosDoRecurso } from '../../shared/configuracao-do-recurso/parametros-do-recurso';
 import { regraComoInput } from '../../shared/deliberacao/regra-de-deliberacao-contrato';
 import { regraComoInput as regraDeHomologacaoComoInput } from '../../shared/homologacao/regra-de-homologacao-contrato';
+import { assinantesQueViajam } from './assinantes-da-fase';
 import { FORMA_HUMANA } from '../../shared/forma-de-avaliacao';
 import { fracaoDoPercentual } from '../../shared/itens-de-avaliacao';
 import { instanteDoCampo } from '../../shared/fuso-institucional';
@@ -86,6 +87,7 @@ function comoComandoDoQueAFaseDeclara(fase: FaseDoCronograma): DeclaracoesDaFase
     regraRecurso: fase.regraRecurso === null ? null : comoComandoDeRecursoDaFase(fase.regraRecurso),
     tiposDeDecisao: tiposDeDecisaoParaComando(fase.tiposDeDecisao),
     regraDeHomologacao: regraDeHomologacaoComoInput(fase.regraDeHomologacao),
+    ...assinantesQueViajam(fase.assinantes),
     ...(fase.referenciaTemporalDosDados == null
       ? {}
       : { referenciaTemporalDosDados: fase.referenciaTemporalDosDados }),

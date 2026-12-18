@@ -2,6 +2,7 @@ import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
 import { umaFaseDoCronograma } from '../../../shared/fase-do-cronograma.testing';
+import { NO_TOPO_DA_FASE } from '../../fase/campo-da-fase';
 import { distribuirRecusasDasFases } from './distribuicao-das-recusas-das-fases';
 
 const COM_UMA_BANCA = umaFaseDoCronograma({
@@ -52,5 +53,26 @@ describe('distribuirRecusasDasFases: recusa sem tratamento próprio nas linhas d
       'produtos.0.papel',
       'produtos',
     ]);
+  });
+});
+
+describe('distribuirRecusasDasFases: recusa a um assinante da fase', () => {
+  const SEGUNDA = umaFaseDoCronograma({ tipoFaseId: 'fase-2', assinantes: ['conta-a', 'conta-b'] });
+  const NAO_CADASTRADO = {
+    ...recusa('fases[1].assinantes[1]'),
+    codigo: 'uniplus.selecao.assinantes.nao_cadastrado',
+  };
+
+  it('fica no topo da fase da posição recusada, e não no resumo do passo', () => {
+    const { porFase, semLugar } = distribuirRecusasDasFases(
+      1,
+      [COM_UMA_BANCA, SEGUNDA],
+      [NAO_CADASTRADO],
+      () => true,
+    );
+
+    expect(semLugar).toEqual([]);
+    expect(porFase.get('fase-1')).toBeUndefined();
+    expect(porFase.get('fase-2')?.map((guardada) => guardada.campo)).toEqual([NO_TOPO_DA_FASE]);
   });
 });

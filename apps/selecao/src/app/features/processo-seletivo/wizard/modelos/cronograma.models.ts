@@ -36,6 +36,11 @@ export interface FaseDoCronograma {
   readonly regraRecurso: RecursoDaFase | null;
   readonly referenciaTemporalDosDados?: FaseCronogramaInput['referenciaTemporalDosDados'];
   /**
+   * Quem assina o documento da fase, em ordem, pelo identificador da conta. Não é editado aqui: viaja
+   * como foi lido, porque a gravação do cronograma substitui a fase inteira e a omissão os apaga.
+   */
+  readonly assinantes?: readonly string[];
+  /**
    * Os tipos de decisão que a fase declara. O cronograma é gravado por substituição: lista ausente
    * apaga a declaração, e por isso a tela a devolve como a leu.
    */
