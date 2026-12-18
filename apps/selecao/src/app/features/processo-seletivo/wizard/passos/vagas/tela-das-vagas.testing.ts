@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { idDaAcaoConfigurarAParte, idDoTituloDaOfertaPropria } from './oferta-propria';
 import { VagasPassoComponent } from './vagas.component';
 
 const DIALOGO_DA_REMOCAO = 0;
@@ -99,9 +100,12 @@ export class TelaDasVagas {
     this.clicar(this.acaoConfigurarAParte(ofertaCursoId));
   }
 
-  /** A ação de configurar à parte da oferta, na linha dela no quadro. */
+  /** A ação de configurar à parte da oferta, na linha dela; some enquanto a oferta tem editor aberto. */
   acaoConfigurarAParte(ofertaCursoId: string): HTMLElement | undefined {
-    return this.deLista('button[aria-label^="Configurar à parte a oferta "]', ofertaCursoId);
+    return (
+      this.raiz.querySelector<HTMLElement>(`#${idDaAcaoConfigurarAParte(ofertaCursoId)}`) ??
+      undefined
+    );
   }
 
   /** O painel da oferta própria: um por oferta marcada, na ordem do quadro. */
@@ -109,6 +113,11 @@ export class TelaDasVagas {
     return (
       this.raiz.querySelector(`#f-propria-${ofertaCursoId}-titulo`)?.closest('section') ?? null
     );
+  }
+
+  /** O título do editor da oferta própria, que recebe o foco quando o editor abre. */
+  tituloDoEditorDaOferta(ofertaCursoId: string): HTMLElement | null {
+    return this.raiz.querySelector(`#${idDoTituloDaOfertaPropria(ofertaCursoId)}`);
   }
 
   escolherRegraDaOfertaPropria(ofertaCursoId: string, valor: string): void {
@@ -121,6 +130,14 @@ export class TelaDasVagas {
 
   voltarAoPadraoDaOferta(): void {
     this.clicar(this.botaoComTexto('Voltar ao padrão'));
+  }
+
+  /** Volta ao padrão pelo botão do editor daquela oferta, sem confundir com o de outra. */
+  voltarAoPadraoDe(ofertaCursoId: string): void {
+    const botoes = this.painelDaOfertaPropria(ofertaCursoId)?.querySelectorAll('button') ?? [];
+    this.clicar(
+      Array.from(botoes).find((botao) => botao.textContent?.trim() === 'Voltar ao padrão'),
+    );
   }
 
   alternarModalidade(codigo: string): void {

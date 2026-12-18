@@ -96,25 +96,6 @@ describe('VagasPassoComponent — oferta com configuração própria', () => {
     expect(operador.painelDaOfertaPropria(OUTRA_OFERTA)).toBeNull();
   });
 
-  it('leva o foco ao editor da oferta que foi configurada à parte', () => {
-    operador.configurarAParte(OUTRA_OFERTA);
-
-    const painel = operador.painelDaOfertaPropria(OUTRA_OFERTA);
-    expect(painel).not.toBeNull();
-    expect(painel?.contains(document.activeElement)).toBe(true);
-  });
-
-  it('devolve o foco à ação daquela oferta na tabela ao voltar ao padrão', () => {
-    operador.configurarAParte(OUTRA_OFERTA);
-
-    operador.voltarAoPadraoDaOferta();
-
-    const acao = operador.acaoConfigurarAParte(OUTRA_OFERTA);
-    expect(acao).toBeDefined();
-    expect(document.activeElement).toBe(acao);
-    expect(document.activeElement).not.toBe(operador.acaoConfigurarAParte(OFERTA));
-  });
-
   it('envia ao servidor a regra de cada oferta, sem perder a diferença', () => {
     operador.configurarAParte(OUTRA_OFERTA);
     operador.escolherRegraDaOfertaPropria(OUTRA_OFERTA, PSIQ);
