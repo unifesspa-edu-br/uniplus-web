@@ -20,6 +20,8 @@ const CORS_HEADERS = {
 const CALENDARIO = {
   id: CALENDARIO_ID,
   versaoDoCalendario: '2026.1',
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   vigente: true,
   criadoEm: '2026-08-13T12:00:00Z',
   diasNaoUteis: [
@@ -123,10 +125,12 @@ test.describe('Calendário de dias úteis — localidade no detalhe (#524)', () 
     const pagina = page.locator('.cfg-page');
     const gap = await pagina.evaluate((el) => Number.parseFloat(getComputedStyle(el).rowGap));
     const resumo = await caixa(pagina.locator('dl.cfg-calendario-resumo'));
+    const ampliar = await caixa(pagina.locator('.cfg-calendario-ampliar'));
     const recorte = await caixa(pagina.locator('cfg-recorte-da-grade'));
     const mensal = await caixa(pagina.locator('cfg-calendario-mensal'));
     const geoPagina = await caixa(pagina);
-    expect(Math.abs(recorte.y - resumo.base - gap)).toBeLessThanOrEqual(1);
+    expect(Math.abs(ampliar.y - resumo.base - gap)).toBeLessThanOrEqual(1);
+    expect(Math.abs(recorte.y - ampliar.base - gap)).toBeLessThanOrEqual(1);
     expect(Math.abs(mensal.y - recorte.base - gap)).toBeLessThanOrEqual(1);
     expect(Math.abs(geoPagina.base - mensal.base)).toBeLessThanOrEqual(1);
     for (const sobreposicao of [

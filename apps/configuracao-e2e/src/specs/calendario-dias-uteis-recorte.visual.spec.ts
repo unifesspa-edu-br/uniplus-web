@@ -18,6 +18,8 @@ const SEM_LOCALIDADE = { municipioIbge: null, municipioNome: null, municipioUf: 
 const CALENDARIO = {
   id: CALENDARIO_ID,
   versaoDoCalendario: '2026.1',
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   vigente: true,
   criadoEm: '2026-08-13T12:00:00Z',
   diasNaoUteis: [
