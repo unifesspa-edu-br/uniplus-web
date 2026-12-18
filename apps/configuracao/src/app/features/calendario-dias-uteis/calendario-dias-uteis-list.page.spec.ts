@@ -61,7 +61,7 @@ describe('CalendarioDiasUteisListPage', () => {
       const caption = p.elemento('table > caption');
       expect(caption.classList.contains('sr-only')).toBe(true);
       expect(caption.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-        'Calendários de dias úteis, com versão, período de vigência e data de criação',
+        'Calendários de dias úteis, com versão, cobertura, período de vigência e data de criação',
       );
     });
 
