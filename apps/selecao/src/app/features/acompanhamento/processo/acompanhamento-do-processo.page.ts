@@ -19,6 +19,7 @@ import { TrilhaContextual } from '../../../trilha-contextual';
 import { BancasDoProcessoComponent } from '../bancas/bancas-do-processo.component';
 import { InscricoesDoProcessoComponent } from '../../inscricoes/inscricoes-do-processo.component';
 import { IndicadoresDoProcessoComponent } from './indicadores-do-processo.component';
+import { DistribuicoesDoProcessoComponent } from './distribuicoes-do-processo.component';
 import { abaDoParametro, parametrosDaAba, type CodigoDaAba } from './aba-do-processo';
 import { AcompanhamentoDoProcessoComponent } from './acompanhamento-do-processo.component';
 import { atalhosDoAcompanhamento } from './atalhos-do-acompanhamento';
@@ -43,6 +44,7 @@ const ROTA_DO_PAINEL = '/dashboard';
     BancasDoProcessoComponent,
     InscricoesDoProcessoComponent,
     IndicadoresDoProcessoComponent,
+    DistribuicoesDoProcessoComponent,
     RouterLink,
   ],
   providers: [ConsultaDoAcompanhamento],
@@ -51,6 +53,10 @@ const ROTA_DO_PAINEL = '/dashboard';
   styles: `
     :host {
       display: contents;
+    }
+
+    .sel-item {
+      margin: var(--space-3) 0;
     }
   `,
   template: `
@@ -68,6 +74,13 @@ const ROTA_DO_PAINEL = '/dashboard';
       }
       @if (processoDosIndicadores(); as processo) {
         <sel-indicadores-do-processo conteudoDoAcompanhamento [processo]="processo" />
+      }
+      @if (processoDasDistribuicoes(); as processo) {
+        <sel-distribuicoes-do-processo
+          class="sel-item"
+          conteudoDoAcompanhamento
+          [processo]="processo"
+        />
       }
       @if (processoDasInscricoes(); as processoId) {
         <sel-inscricoes-do-processo conteudoDasInscricoes [processoId]="processoId" />
@@ -127,6 +140,13 @@ export class AcompanhamentoDoProcessoPage {
   protected readonly processoDosIndicadores = computed(() => {
     const situacao = this.consulta.situacao();
     return situacao.estado === 'lido'
+      ? { id: situacao.processo.id, situacao: situacao.processo.situacao }
+      : null;
+  });
+
+  protected readonly processoDasDistribuicoes = computed(() => {
+    const situacao = this.consulta.situacao();
+    return this.aba() === 'acompanhamento' && situacao.estado === 'lido'
       ? { id: situacao.processo.id, situacao: situacao.processo.situacao }
       : null;
   });

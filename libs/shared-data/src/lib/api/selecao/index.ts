@@ -397,3 +397,5 @@ export type {
 export type ProblemDetails = components['schemas']['ProblemDetails'];
 
 export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request';
+export { distribuicoesDoProcessoRequest } from './distribuicoes-do-processo.request';
+export type { DistribuicoesDoProcessoDto } from './processos-seletivos.contrato';
