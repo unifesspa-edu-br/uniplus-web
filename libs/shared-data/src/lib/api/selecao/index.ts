@@ -350,11 +350,8 @@ export type RequisitosDoDocumentoDto = components['schemas']['RequisitosDoDocume
 export type RequisitosDoDocumentoInput = components['schemas']['RequisitosDoDocumentoInput'];
 
 export { VocabulariosDoPrazoEDaValidadeApi } from './vocabularios-do-prazo-e-da-validade.api';
-
 export { AplicabilidadeCodigo, RegraRemanejamentoModalidadeCodigo } from './schema';
-
 export { VocabulariosDaDeliberacaoApi } from './vocabularios-da-deliberacao.api';
-
 export { CriterioDeVotacaoCodigo, EncerramentoDaVotacaoCodigo } from './schema';
 export type {
   ModoDeDeliberacaoDto,
@@ -399,3 +396,6 @@ export * from './capacidades-na-banca.contrato';
 export { DecisoesDaHomologacaoApi } from './decisoes-da-homologacao.api';
 export * from './decisoes-da-homologacao.contrato';
 export * from './limite-do-pedido';
+export * from './apuracao-da-homologacao.contrato';
+export { apuracaoDaHomologacaoRequest } from './apuracao-da-homologacao.request';
+export { IdentificadoresDaApuracaoApi } from './identificadores-da-apuracao.api';
