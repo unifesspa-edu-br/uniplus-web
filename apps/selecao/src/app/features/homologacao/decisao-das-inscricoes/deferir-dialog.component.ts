@@ -14,6 +14,7 @@ import {
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   DecisoesDaHomologacaoApi,
+  ResultadoDaDecisaoDaHomologacaoCodigo,
   type LocalDaDecisao,
   type ReciboDoParecer,
 } from '@uniplus/shared-data/selecao';
@@ -133,7 +134,7 @@ export class DeferirDialogComponent {
 
   private criarPedido() {
     return {
-      resultado: 'DEFERIDA' as const,
+      resultado: ResultadoDaDecisaoDaHomologacaoCodigo.DEFERIDA,
       motivoId: this.motivo.value,
       inscricaoIds: [this.alvo().id],
     };

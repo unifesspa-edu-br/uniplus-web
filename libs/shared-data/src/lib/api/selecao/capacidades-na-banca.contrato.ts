@@ -1,9 +1,6 @@
-// Tipo provisório até a publicação do contrato pela API.
-export interface BancaDeHomologacaoDto {
-  readonly faseId: string;
-  readonly bancaId: string;
-  readonly nome: string;
-}
+import type { components } from './schema';
+
+export type BancaDeHomologacaoDto = components['schemas']['BancaDeHomologacaoDto'];
 
 /**
  * O que a pessoa pode fazer, no processo, por causa das bancas em que está designada. Cada campo é

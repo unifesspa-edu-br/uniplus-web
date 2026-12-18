@@ -6,6 +6,7 @@ import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DecisoesDaHomologacaoApi } from './decisoes-da-homologacao.api';
+import { ResultadoDaDecisaoDaHomologacaoCodigo } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
 describe('DecisoesDaHomologacaoApi', () => {
@@ -25,7 +26,7 @@ describe('DecisoesDaHomologacaoApi', () => {
   afterEach(() => controller.verify());
   it('envia o pedido na rota da fase com o contexto e segmentos codificados', async () => {
     const pedido = {
-      resultado: 'INDEFERIDA' as const,
+      resultado: ResultadoDaDecisaoDaHomologacaoCodigo.INDEFERIDA,
       motivoId: 'motivo',
       inscricaoIds: ['inscricao'],
       textoComplementar: 'texto',
