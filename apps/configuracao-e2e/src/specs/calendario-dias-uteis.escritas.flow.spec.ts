@@ -11,6 +11,8 @@ const CALENDARIO_ID = '019ff7ee-3c00-7976-860c-eb2f61c9b2d1';
 const CALENDARIO = {
   id: CALENDARIO_ID,
   versaoDoCalendario: '2026.1',
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   vigente: true,
   criadoEm: '2026-08-13T12:00:00Z',
   diasNaoUteis: [
@@ -145,6 +147,8 @@ async function abrirNovo(page: Page): Promise<Locator> {
   const formulario = page.locator('cfg-calendario-formulario');
   await expect(formulario).toBeVisible();
   await formulario.getByLabel('Versão do dataset').fill('2027.1');
+  await formulario.getByLabel('Primeiro dia coberto').fill('2027-01-01');
+  await formulario.getByLabel('Último dia coberto').fill('2027-12-31');
   await formulario.getByRole('button', { name: 'Adicionar dia' }).click();
   await preencherDia(formulario, '0', '2027-01-01');
   return formulario;

@@ -10,12 +10,16 @@ const CORS_HEADERS = {
 const VIGENTE = {
   id: '019ff7ee-3c00-7976-860c-eb2f61c9b2d1',
   versaoDoCalendario: '2026.1',
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   vigente: true,
   criadoEm: '2026-08-13T12:00:00Z',
 };
 const ANTERIOR = {
   id: '019ff7ee-3c00-7976-860c-eb2f61c9b2d2',
   versaoDoCalendario: '2025.2',
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   vigente: false,
   criadoEm: '2025-11-04T12:00:00Z',
 };
