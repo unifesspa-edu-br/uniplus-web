@@ -18,10 +18,10 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 
-import { EnvioDoComando } from './envio-do-comando';
-import { levarOFocoARecusa } from './foco-da-recusa';
-import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { recusaVista } from './recusas-da-composicao';
+import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
+import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
+import { TEXTO_DA_RESPOSTA_INCERTA, recusaVista } from './recusas-da-composicao';
 import { PESSOA_SEM_NOME } from './situacao-da-composicao';
 
 let semente = 0;
@@ -44,7 +44,7 @@ let semente = 0;
       [dismissible]="!envio.enviando()"
     >
       <div [id]="idDoCorpo">
-        <sel-recusa-no-dialogo [recusa]="recusa()" />
+        <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
         <p>
           Revogar a designação de <strong>{{ nome() }}</strong
           >? A revogação vale na hora, sem aprovação, e não pode ser desfeita. O acesso da pessoa à
@@ -79,6 +79,8 @@ let semente = 0;
   `,
 })
 export class RevogarDesignacaoDialogComponent {
+  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+
   readonly local = input.required<LocalDaBanca>();
   /** A designação a revogar; `null` com o diálogo fechado. */
   readonly designacao = model<DesignacaoDaComposicaoDto | null>(null);

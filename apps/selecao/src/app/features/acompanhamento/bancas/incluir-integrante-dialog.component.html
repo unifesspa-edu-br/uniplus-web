@@ -5,7 +5,11 @@
   [dismissible]="!envio.enviando()"
 >
   <div [id]="idDoCorpo">
-    <sel-recusa-no-dialogo [recusa]="recusa()" [complemento]="esperaDita()" />
+    <sel-recusa-no-dialogo
+      [recusa]="recusa()"
+      [complemento]="esperaDita()"
+      [textoIncerto]="textoIncerto"
+    />
     @if (emissor() === null) {
       <ui-alert variant="warning" heading="Conta não identificada">
         Não foi possível identificar a conta com que você entrou. Saia do sistema e entre de novo.

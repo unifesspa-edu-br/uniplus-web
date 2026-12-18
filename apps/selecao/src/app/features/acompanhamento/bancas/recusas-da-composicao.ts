@@ -1,16 +1,12 @@
+import type { ProblemDetails } from '@uniplus/shared-core/http';
+import type { RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
 import {
-  MENSAGEM_SEM_RESPOSTA,
-  ehFalhaDoCliente,
-  paginaDoErro,
-  type ProblemDetails,
-} from '@uniplus/shared-core/http';
-
-import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
-
-import type { RecusaDoComando } from './envio-do-comando';
+  mensagensDasRecusas,
+  recusaVista as distribuirRecusa,
+  type RecusaVista,
+} from '../../../envio-de-comando/causas-da-recusa';
 import { LIMITE_DA_PORTARIA, LIMITE_DO_MOTIVO } from './situacao-da-composicao';
-
-const PREFIXO = 'uniplus.selecao.banca.';
+export { erroDoCampo, type RecusaVista } from '../../../envio-de-comando/causas-da-recusa';
 
 /** Dito pela API e também ao conferir o campo antes de enviar. */
 export const TEXTO_DO_INICIO_DA_VIGENCIA =
@@ -91,88 +87,19 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
     'Uma das pessoas já é titular de outra banca paralela do mesmo tipo e da mesma competência. Escolha outra pessoa como titular, ou retire a designação dela na outra banca, antes de confirmar.',
 };
 
-function sufixoDoCodigo(codigo: string): string {
-  return codigo.startsWith(PREFIXO) ? codigo.slice(PREFIXO.length) : codigo;
-}
-
-function textoDoCodigo(codigo: string, mensagemDaApi: string): string {
-  const proprio = codigo.startsWith(PREFIXO)
-    ? TEXTOS_DAS_RECUSAS_DA_COMPOSICAO[sufixoDoCodigo(codigo)]
-    : undefined;
-  return proprio ?? mensagemDaApi;
-}
-
 /** O que dizer quando o servidor pode ter executado o comando sem confirmar. */
 export const TEXTO_DA_RESPOSTA_INCERTA =
   'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a composição da banca.';
 
-function causaDaRecusa(
-  problema: ProblemDetails,
-  codigo: string,
-  mensagemDaApi: string,
-): RecusaDoCampo {
-  return {
-    codigo,
-    mensagem: textoDoCodigo(codigo, mensagemDaApi),
-    pagina: paginaDoErro(problema, codigo),
-  };
-}
+const TABELA = { prefixos: ['uniplus.selecao.banca.'], textos: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO };
 
-function causasDaRecusa(problema: ProblemDetails): readonly RecusaDoCampo[] {
-  if (ehFalhaDoCliente(problema)) {
-    return [{ codigo: problema.code, mensagem: MENSAGEM_SEM_RESPOSTA, pagina: null }];
-  }
-  const causas = problema.errors ?? [];
-  if (causas.length === 0) {
-    return [causaDaRecusa(problema, problema.code, problema.detail ?? problema.title)];
-  }
-  return causas.map((causa) => causaDaRecusa(problema, causa.code, causa.message));
-}
-
-/**
- * Os textos da recusa da API, um para cada causa, sem repetição e na ordem em que a API as deu.
- * Código da composição vira a orientação própria; qualquer outro (permissão, chave de idempotência,
- * limite de tamanho) mostra a mensagem que a API enviou, que já está em português.
- */
 export function mensagensDaRecusaDaComposicao(problema: ProblemDetails): readonly string[] {
-  return [...new Set(causasDaRecusa(problema).map((causa) => causa.mensagem))];
+  return mensagensDasRecusas(problema, TABELA);
 }
 
-function mesmaCausa(a: RecusaDoCampo, b: RecusaDoCampo): boolean {
-  return a.codigo === b.codigo && a.mensagem === b.mensagem;
-}
-
-/** A recusa pronta para a tela: o texto de cada campo, as causas do aviso do diálogo e se o resultado é incerto. */
-export interface RecusaVista {
-  readonly campos: Readonly<Record<string, string>>;
-  readonly gerais: readonly RecusaDoCampo[];
-  readonly incerta: boolean;
-}
-
-/**
- * Distribui as causas da recusa: a que cabe a um campo, pelo mapa de código para campo de quem
- * pergunta, marca o campo com o texto da primeira causa dele. Todas as causas, com código e página
- * que as explica, aparecem também no aviso do diálogo, já que o campo só leva o texto.
- */
 export function recusaVista(
   recusa: RecusaDoComando | null,
   campoDoCodigo: Readonly<Record<string, string>>,
 ): RecusaVista {
-  const campos: Record<string, string> = {};
-  const gerais: RecusaDoCampo[] = [];
-  for (const causa of recusa?.problema ? causasDaRecusa(recusa.problema) : []) {
-    const campo = campoDoCodigo[sufixoDoCodigo(causa.codigo)];
-    if (campo !== undefined) campos[campo] ??= causa.mensagem;
-    if (!gerais.some((g) => mesmaCausa(g, causa))) gerais.push(causa);
-  }
-  return { campos, gerais, incerta: recusa?.incerta ?? false };
-}
-
-/** O texto do campo: a recusa da API vence a de preenchimento, que só vale se a pessoa já tentou enviar. */
-export function erroDoCampo(
-  recusa: RecusaVista,
-  campo: string,
-  erroDePreenchimento: string,
-): string {
-  return recusa.campos[campo] ?? erroDePreenchimento;
+  return distribuirRecusa(recusa, campoDoCodigo, TABELA);
 }

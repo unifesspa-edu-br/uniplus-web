@@ -29,12 +29,12 @@ import {
   CampoDeDataEHoraComponent,
   MENSAGEM_DE_DATA_INCOMPLETA,
 } from './campo-de-data-e-hora.component';
-import { EnvioDoComando } from './envio-do-comando';
-import { levarOFocoARecusa } from './foco-da-recusa';
+import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-substituicao';
 import { pedidoDeSubstituicao } from './pedidos-da-composicao';
-import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
+import { TEXTO_DA_RESPOSTA_INCERTA, erroDoCampo, recusaVista } from './recusas-da-composicao';
 import { LIMITE_DO_MOTIVO, textoDoLimite } from './situacao-da-composicao';
 
 type CampoDoFormulario = 'substituida' | 'substituta' | 'inicio' | 'fim' | 'motivo';
@@ -79,6 +79,8 @@ let semente = 0;
   templateUrl: './substituir-presidencia-dialog.component.html',
 })
 export class SubstituirPresidenciaDialogComponent {
+  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+
   readonly local = input.required<LocalDaBanca>();
   readonly composicao = input.required<ComposicaoDaBancaDto>();
   readonly aberto = model(false);

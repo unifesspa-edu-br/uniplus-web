@@ -45,11 +45,16 @@ import {
   MENSAGEM_DE_DATA_INCOMPLETA,
 } from './campo-de-data-e-hora.component';
 import { ConsultaDaConta, textoDaEspera } from './consulta-da-conta';
-import { EnvioDoComando } from './envio-do-comando';
-import { levarOFocoARecusa } from './foco-da-recusa';
+import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { pedidoDeIntegrante } from './pedidos-da-composicao';
-import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { TEXTO_DO_INICIO_DA_VIGENCIA, erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
+import {
+  TEXTO_DA_RESPOSTA_INCERTA,
+  TEXTO_DO_INICIO_DA_VIGENCIA,
+  erroDoCampo,
+  recusaVista,
+} from './recusas-da-composicao';
 import { OPCOES_DE_FUNCAO, OPCOES_DE_TITULARIDADE } from './rotulos-da-composicao';
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = {
@@ -107,6 +112,8 @@ function cpfComDigitosValidos(controle: AbstractControl<string>): ValidationErro
   styleUrl: './incluir-integrante-dialog.component.css',
 })
 export class IncluirIntegranteDialogComponent {
+  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+
   readonly local = input.required<LocalDaBanca>();
   readonly aberto = model(false);
   /** A composição pode ter mudado: quem a mostra deve lê-la de novo. */
