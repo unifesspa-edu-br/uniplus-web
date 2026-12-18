@@ -106,7 +106,9 @@ const enderecosDaApi = [
 ];
 
 function rotaAtivaComo(rota?: Partial<ActivatedRoute>) {
-  return rota ? [{ provide: ActivatedRoute, useValue: rota }] : [];
+  return rota
+    ? [{ provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})), ...rota } }]
+    : [];
 }
 
 function configurar(raiz: unknown, rota?: Partial<ActivatedRoute>) {
