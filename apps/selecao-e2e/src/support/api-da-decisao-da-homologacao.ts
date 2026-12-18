@@ -1,0 +1,145 @@
+import type { Page, Route } from '@playwright/test';
+import type { ItemDaApuracaoDto, PedidoDeParecer } from '@uniplus/shared-data/selecao';
+import { INSCRICOES_DA_APURACAO } from '../fixtures/inscricoes-da-apuracao';
+import { CORS, problema, SEM_CONTEUDO } from './api-da-unidade-da-fase';
+import { responder, responderCom } from './responder';
+
+export interface OpcoesDaDecisao {
+  readonly faseId: string;
+  readonly bancaId: string;
+  readonly negarCapacidade?: boolean;
+  readonly recusarPost?: boolean;
+}
+
+export interface EnvioDaDecisao {
+  readonly corpo: PedidoDeParecer;
+  readonly chave: string | undefined;
+}
+
+const CABECALHOS = {
+  ...CORS,
+  'access-control-expose-headers': 'X-Total-Count, X-Versao-Regente-Id, X-Ciclo-Do-Item, Link',
+  'X-Versao-Regente-Id': '00000000-0000-4000-8000-000000000010',
+  'X-Ciclo-Do-Item': '1',
+};
+
+function motivo(id: string, sentido: string) {
+  return {
+    id,
+    codigo: sentido,
+    descricao: sentido === 'FAVORAVEL' ? 'Requisitos atendidos' : 'Requisitos não atendidos',
+    sentido: { codigo: sentido, rotulo: sentido },
+    tipo: { codigo: 'HOMOLOGACAO_DAS_INSCRICOES', rotulo: 'Homologação das inscrições' },
+    subclassificacao: null,
+    ativo: true,
+  };
+}
+
+function correspondeSugestao(item: ItemDaApuracaoDto, params: URLSearchParams): boolean {
+  const sugestao = params.get('sugestao');
+  const codigo = sugestao === 'deferir' ? 'DEFERIR' : 'NAO_DEFERIR';
+  if (sugestao === 'sem-sugestao' && item.sugestao) return false;
+  if (sugestao && sugestao !== 'sem-sugestao' && item.sugestao?.codigo !== codigo) return false;
+  return true;
+}
+
+function corresponde(item: ItemDaApuracaoDto, params: URLSearchParams): boolean {
+  if (!correspondeSugestao(item, params)) return false;
+  const situacao = params.get('situacaoDoParecer');
+  if (situacao === 'sem-parecer' && item.parecerVigente) return false;
+  if (situacao === 'com-parecer' && !item.parecerVigente) return false;
+  const numero = params.get('numeroDaInscricao');
+  return !numero || item.numeroInscricao === numero;
+}
+
+function cabecalhosDaPagina(url: URL, total: number, proximo: number | null) {
+  if (proximo !== null) url.searchParams.set('cursor', String(proximo));
+  return {
+    ...CABECALHOS,
+    'X-Total-Count': String(total),
+    ...(proximo === null ? {} : { Link: `<${url.href}>; rel="next"` }),
+  };
+}
+
+function paginaDaApuracao(route: Route) {
+  const url = new URL(route.request().url());
+  const itens = INSCRICOES_DA_APURACAO.filter((item) => corresponde(item, url.searchParams));
+  const inicio = Number(url.searchParams.get('cursor') ?? 0);
+  const limite = Number(url.searchParams.get('limit') ?? itens.length);
+  const pagina = itens.slice(inicio, inicio + limite);
+  const proximo = inicio + limite < itens.length ? inicio + limite : null;
+  const headers = cabecalhosDaPagina(url, itens.length, proximo);
+  const corpo = url.pathname.endsWith('/identificadores')
+    ? pagina.map(({ inscricaoId, numeroInscricao }) => ({ inscricaoId, numeroInscricao }))
+    : pagina;
+  return { corpo, headers };
+}
+
+async function listar(route: Route): Promise<void> {
+  const { corpo, headers } = paginaDaApuracao(route);
+  await responderCom(route, corpo, headers);
+}
+
+async function recusarDecisao(route: Route): Promise<void> {
+  const code = 'uniplus.selecao.ato_da_banca.configuracao_mudou';
+  await route.fulfill({
+    status: 409,
+    contentType: 'application/problem+json',
+    headers: CORS,
+    body: JSON.stringify(problema(409, code, 'A configuração mudou')),
+  });
+}
+
+async function decidir(route: Route, envios: EnvioDaDecisao[], recusar: boolean): Promise<void> {
+  const corpo: PedidoDeParecer = route.request().postDataJSON();
+  envios.push({ corpo, chave: route.request().headers()['idempotency-key'] });
+  if (recusar) return recusarDecisao(route);
+  await responderCom(
+    route,
+    { quantidadeDeDecisoes: corpo.inscricaoIds.length, decididoEm: '2026-12-18T02:50:00Z' },
+    CABECALHOS,
+  );
+}
+
+function capacidadesDe(opcoes: OpcoesDaDecisao) {
+  return {
+    gerarEnvioAoInep: false,
+    importarRetornoDoInep: false,
+    consultarRetornoDoInep: false,
+    consultarEnviosDoInep: false,
+    decidirHomologacao: !opcoes.negarCapacidade,
+    bancasDeHomologacao: [
+      { faseId: opcoes.faseId, bancaId: opcoes.bancaId, nome: 'Banca de homologação' },
+    ],
+  };
+}
+
+async function mockarLeituras(page: Page, opcoes: OpcoesDaDecisao): Promise<void> {
+  await responder(page, /\/capacidades-na-banca(?:\?.*)?$/, capacidadesDe(opcoes), CABECALHOS);
+  await responder(
+    page,
+    /\/api\/selecao\/motivos-de-decisao(?:\?.*)?$/,
+    [
+      motivo('00000000-0000-4000-8000-000000000011', 'FAVORAVEL'),
+      motivo('00000000-0000-4000-8000-000000000012', 'DESFAVORAVEL'),
+    ],
+    CABECALHOS,
+  );
+  await page.route(/\/apuracao-da-homologacao(?:\/identificadores)?(?:\?.*)?$/, (route) =>
+    route.request().method() === 'OPTIONS' ? route.fulfill(SEM_CONTEUDO) : listar(route),
+  );
+}
+
+export async function mockarDecisaoDaHomologacao(
+  page: Page,
+  opcoes: OpcoesDaDecisao,
+): Promise<EnvioDaDecisao[]> {
+  const envios: EnvioDaDecisao[] = [];
+  await mockarLeituras(page, opcoes);
+  await page.route(/\/decisoes-da-homologacao(?:\?.*)?$/, (route) =>
+    route.request().method() === 'OPTIONS'
+      ? route.fulfill(SEM_CONTEUDO)
+      : decidir(route, envios, !!opcoes.recusarPost),
+  );
+  return envios;
+}
