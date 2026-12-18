@@ -16,7 +16,7 @@ import {
   itensPreservados,
   type Aplicacao,
 } from './campos-alterados';
-import { condicoesNoDocumento } from './condicoes-da-exigencia';
+import { condicoesOuAusente } from './condicoes-da-exigencia';
 import {
   baseLegalNoDocumento,
   baseLegalNoEditor,
@@ -75,7 +75,7 @@ const APLICACOES: readonly Aplicacoes[] = [
   },
   {
     campo: 'condicoes',
-    aplicar: (d, a) => comLista(d, 'condicoes', condicoesNoDocumento(d.condicoes, a.condicoes)),
+    aplicar: (d, a) => comCampo(d, 'condicoes', condicoesOuAusente(d.condicoes, a.condicoes)),
   },
   { campo: 'basesLegais', aplicar: comBasesLegais },
   {
