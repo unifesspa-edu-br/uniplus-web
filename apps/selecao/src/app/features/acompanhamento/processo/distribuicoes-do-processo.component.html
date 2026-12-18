@@ -1,0 +1,314 @@
+<ui-falha-de-leitura titulo="Falha ao conferir permissões" [leitura]="leituraDasPermissoes" />
+@if (situacao(); as atual) {
+  @if (atual.estado === 'sem-acesso') {
+    <ui-empty-state
+      heading="Acesso negado"
+      variant="error"
+      description="Você não tem acesso às distribuições deste processo seletivo."
+    />
+  } @else if (atual.estado !== 'permissoes-indisponiveis') {
+    <section class="cabecalho">
+      <div class="cabecalho-inicio">
+        <h2 id="sel-distribuicoes-titulo">Distribuição das inscrições</h2>
+        <p class="descricao">
+          Inscrições enviadas e não canceladas, por oferta de curso, opção e modalidade.
+        </p>
+      </div>
+      <div class="distribuicoes-acoes">
+        @if (atual.estado === 'lido') {
+          <span class="momento-consulta">Consulta: {{ atual.consultadoEm }}</span>
+        } @else if (atual.estado === 'falha' && atual.anterior; as anterior) {
+          <span class="momento-consulta">Última consulta: {{ anterior.consultadoEm }}</span>
+        } @else {
+          <span class="momento-consulta">Consulta indisponível</span>
+        }
+        <ui-button
+          variant="secondary"
+          (click)="consulta.atualizar()"
+          [isDisabled]="atual.estado === 'lendo' || atual.estado === 'aguardando'"
+        >
+          <i class="pi pi-replay" aria-hidden="true"></i>
+          Atualizar
+        </ui-button>
+      </div>
+    </section>
+    <ui-alert
+      style="margin: var(--space-3) 0"
+      variant="info"
+      heading="Uma inscrição pode concorrer em várias modalidades. A soma das modalidades pode superar
+            o total de inscrições da opção ou do processo. Os totais são fornecidos pela API e não
+            são obtidos pela soma dos grupos."
+    />
+    <ui-filter-bar
+      ariaLabel="Buscar ofertas"
+      searchPlaceholder="Buscar oferta por câmpus, curso ou turno..."
+      searchAriaLabel="Buscar oferta"
+      [searchMaxLength]="tamanhoMaximoDaBusca"
+      [(searchValue)]="busca"
+    >
+      <div uiFilterBarActions class="distribuicoes-busca-acoes">
+        <ui-button variant="secondary" (click)="expandirTodasOfertas()">Expandir todos</ui-button>
+        <ui-button variant="secondary" (click)="recolherTodasOfertas()">Recolher todos</ui-button>
+      </div>
+      @if (dados(); as grade) {
+        <ng-container uiFilterBarSecondary>
+          Exibindo {{ ofertasFiltradas().length }} de {{ grade.ofertas.length }}
+          {{ grade.ofertas.length === 1 ? 'oferta' : 'ofertas' }}
+        </ng-container>
+      }
+    </ui-filter-bar>
+    @if (atual.estado === 'aguardando' || atual.estado === 'lendo') {
+      <div class="carregando" role="status" aria-live="polite">
+        <span>Carregando distribuições…</span>
+      </div>
+    }
+    @if (dados(); as grade) {
+      @if (grade.ofertas.length === 0) {
+        <ui-empty-state
+          heading="Nenhuma distribuição disponível"
+          description="O processo não possui ofertas aplicáveis à consulta."
+        />
+      } @else {
+        @if (ofertasFiltradas().length === 0) {
+          <ui-empty-state
+            heading="Nenhuma oferta encontrada"
+            description="Altere o termo da busca para encontrar outras ofertas."
+          />
+        } @else {
+          <div class="ofertas">
+            @for (oferta of ofertasFiltradas(); track oferta.ofertaCursoId) {
+              <details class="oferta" #oferta>
+                <summary [attr.aria-labelledby]="'oferta-' + oferta.ofertaCursoId">
+                  <span class="icone-curso" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M3 5h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v14h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3zM12 8v13"
+                      />
+                    </svg>
+                  </span>
+                  <span class="oferta__nome">
+                    <strong [id]="'oferta-' + oferta.ofertaCursoId">{{
+                      oferta.curso?.nome
+                    }}</strong>
+                    <small>
+                      {{ oferta.campus?.nome ?? 'Campus não identificado para esta oferta' }} ·
+                      {{ regimeDeTurnoRotulo(oferta.regimeDeTurno) }}
+                    </small>
+                  </span>
+                  <span class="posicoes-informacao">
+                    @for (opcao of oferta.opcoes; track opcao.ordem) {
+                      <span class="posicao-informacao">
+                        <span>{{ opcao.ordem }}ª opção</span>
+                        <strong>
+                          {{
+                            semApuracaoTotal(opcao.totalDeInscricoes, opcao.semModalidadeApurada)
+                              ? 'Não apurado'
+                              : numero(opcao.totalDeInscricoes)
+                          }}
+                        </strong>
+                      </span>
+                    }
+                  </span>
+                  <svg
+                    class="seta"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+                <div class="oferta__conteudo">
+                  <div class="identificacao" aria-label="Identificação da oferta">
+                    <p>
+                      <span>Código da oferta</span><strong>{{ oferta.codigo }}</strong>
+                    </p>
+                    <p>
+                      <span>Identificador da oferta</span
+                      ><strong>{{ oferta.ofertaCursoId }}</strong>
+                    </p>
+                    <p>
+                      <span>Curso</span
+                      ><strong>{{
+                        oferta.curso?.nome ?? 'Curso não identificado no cadastro atual'
+                      }}</strong>
+                    </p>
+                    @if (oferta.curso) {
+                      <p>
+                        <span>Código do curso</span><strong>{{ oferta.curso.codigo }}</strong>
+                      </p>
+                      <p>
+                        <span>Identificador do curso</span><strong>{{ oferta.curso.id }}</strong>
+                      </p>
+                      <p>
+                        <span>Grau</span><strong>{{ oferta.curso.grau }}</strong>
+                      </p>
+                    }
+                    <p>
+                      <span>Campus</span>
+                      <strong>
+                        {{ oferta.campus?.nome ?? 'Campus não identificado para esta oferta' }}
+                      </strong>
+                    </p>
+                    @if (oferta.campus) {
+                      <p>
+                        <span>Código do campus</span><strong>{{ oferta.campus.codigo }}</strong>
+                      </p>
+                      <p>
+                        <span>Identificador do campus</span>
+                        <strong>{{ oferta.campus.id }}</strong>
+                      </p>
+                      <p>
+                        <span>Cidade</span>
+                        <strong>{{ oferta.campus.cidade }}</strong>
+                      </p>
+                    }
+                    <p>
+                      <span>Regime</span>
+                      <strong>{{ oferta.regimeDeTurno }}</strong>
+                    </p>
+                    <p>
+                      <span>Turnos</span>
+                      <strong>
+                        {{ oferta.turnos.map(turno => turno.codigo + ' — ' + turno.rotulo).join(', ') }}
+                      </strong>
+                    </p>
+                  </div>
+
+                  <div class="opcoes" [class.opcoes--unica]="oferta.opcoes.length === 1">
+                    @for (opcao of oferta.opcoes; track opcao.ordem) {
+                      <section
+                        class="opcao"
+                        [attr.aria-labelledby]="'opcao-' + oferta.ofertaCursoId + '-' + opcao.ordem"
+                      >
+                        <ui-tag
+                          [id]="'opcao-' + oferta.ofertaCursoId + '-' + opcao.ordem"
+                          variant="info"
+                        >
+                          <span>{{ opcao.ordem === 1 ? 'Primeira' : 'Segunda' }} opção</span>
+                        </ui-tag>
+                        <dl class="resumo-opcao">
+                          <div>
+                            <dt>Vagas</dt>
+                            <dd>{{ numero(opcao.vagas) }}</dd>
+                          </div>
+                          <div>
+                            <dt>Inscrições</dt>
+                            <dd>
+                              {{
+                                semApuracaoTotal(
+                                  opcao.totalDeInscricoes,
+                                  opcao.semModalidadeApurada
+                                )
+                                  ? 'Não apurado'
+                                  : numero(opcao.totalDeInscricoes)
+                              }}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Candidatos por vaga</dt>
+                            <dd>
+                              {{
+                                opcao.candidatosPorVaga === null
+                                  ? 'Sem vaga'
+                                  : semApuracaoTotal(
+                                        opcao.totalDeInscricoes,
+                                        opcao.semModalidadeApurada
+                                      )
+                                    ? 'Não apurado'
+                                    : numero(opcao.candidatosPorVaga)
+                              }}
+                            </dd>
+                          </div>
+                        </dl>
+                        @if (
+                          opcao.semModalidadeApurada > 0 &&
+                          !semApuracaoTotal(opcao.totalDeInscricoes, opcao.semModalidadeApurada)
+                        ) {
+                          <p class="nao-apuradas">
+                            {{ numero(opcao.semModalidadeApurada) }} inscrições sem modalidade
+                            apurada.
+                          </p>
+                        }
+                        <div
+                          class="table-responsive"
+                          tabindex="0"
+                          [attr.aria-label]="
+                            'Distribuição por modalidade da ' + opcao.ordem + 'ª opção'
+                          "
+                        >
+                          <table class="">
+                            <caption class="sr-only">
+                              {{
+                                oferta.nome
+                              }}
+                              —
+                              {{
+                                opcao.ordem
+                              }}ª opção — modalidades
+                            </caption>
+                            <thead>
+                              <tr>
+                                <th scope="col">Modalidade</th>
+                                <th scope="col">Vagas</th>
+                                <th scope="col">Inscrições</th>
+                                <th scope="col">Candidatos por vaga</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (modalidade of opcao.modalidades; track modalidade.codigo) {
+                                <tr>
+                                  <td data-label="Código">
+                                    <span class="modalidade__codigo">{{ modalidade.codigo }}</span>
+                                    <span class="modalidade__nome">{{ modalidade.nome }}</span>
+                                  </td>
+                                  <td data-label="Vagas">{{ numero(modalidade.vagas) }}</td>
+                                  <td data-label="Inscrições">
+                                    {{
+                                      semApuracaoTotal(
+                                        opcao.totalDeInscricoes,
+                                        opcao.semModalidadeApurada
+                                      )
+                                        ? 'Não apurado'
+                                        : numero(modalidade.inscricoes)
+                                    }}
+                                  </td>
+                                  <td data-label="Candidatos por Vaga">
+                                    {{
+                                      semApuracaoTotal(
+                                        opcao.totalDeInscricoes,
+                                        opcao.semModalidadeApurada
+                                      )
+                                        ? 'Não apurado'
+                                        : modalidade.candidatosPorVaga === null
+                                          ? 'Sem vaga'
+                                          : numero(modalidade.candidatosPorVaga)
+                                    }}
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      </section>
+                    }
+                  </div>
+                </div>
+              </details>
+            }
+          </div>
+        }
+      }
+    }
+    <ui-falha-de-leitura titulo="Não foi possível carregar as distribuições." [leitura]="leitura" />
+  }
+}
