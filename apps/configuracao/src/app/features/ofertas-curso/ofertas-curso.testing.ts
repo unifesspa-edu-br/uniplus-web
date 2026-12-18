@@ -104,6 +104,7 @@ export const oferta: OfertaCursoDto = {
   turnos: [valoresDaOferta.turnos[0]],
   codigoEmec: '123456',
   codigoNoSistemaAcademico: null,
+  identificadorDoCursoNoSistemaAcademico: null,
   vagasAnuaisAutorizadas: 40,
   baseLegal: null,
   atoAutorizacaoMec: null,

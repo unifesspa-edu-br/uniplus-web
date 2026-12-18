@@ -77,6 +77,7 @@ const OFERTA = {
   ],
   codigoEmec: '123456',
   codigoNoSistemaAcademico: null,
+  identificadorDoCursoNoSistemaAcademico: null,
   vagasAnuaisAutorizadas: 40,
   baseLegal: 'Convênio nº 004/2020',
   atoAutorizacaoMec: null,
