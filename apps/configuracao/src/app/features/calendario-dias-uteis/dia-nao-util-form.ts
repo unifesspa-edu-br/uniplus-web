@@ -1,5 +1,9 @@
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { AbrangenciaCodigo, type DiaNaoUtilCommandItem } from '@uniplus/shared-data/configuracao';
+import {
+  AbrangenciaCodigo,
+  type DiaNaoUtilCommandItem,
+  type DiaNaoUtilDto,
+} from '@uniplus/shared-data/configuracao';
 import { controlNameFromBackendField, mensagemDeErroDoControle } from '../../shared/formulario';
 import { DIA_FORA_DA_COBERTURA } from './cobertura-do-calendario';
 import {
@@ -63,6 +67,28 @@ function controlesDaData(): Pick<DiaNaoUtilFormGroup, 'uf' | 'data' | 'descricao
 export function criarGrupoDeDiaNaoUtil(): GrupoDoDia {
   return new FormGroup<DiaNaoUtilFormGroup>(controlesDoDia(), {
     validators: [snapshotMunicipalCoerente],
+  });
+}
+
+export function grupoDeDiaCopiado(dia: DiaNaoUtilDto): GrupoDoDia {
+  const grupo = criarGrupoDeDiaNaoUtil();
+  grupo.controls.abrangencia.setValue(dia.abrangencia.codigo);
+  aplicarAbrangencia(grupo);
+  grupo.controls.data.setValue(dia.data);
+  grupo.controls.descricao.setValue(dia.descricao);
+  if (dia.abrangencia.codigo === AbrangenciaCodigo.ESTADUAL) grupo.controls.uf.setValue(dia.uf);
+  copiarMunicipio(grupo, dia);
+  return grupo;
+}
+
+function copiarMunicipio(grupo: GrupoDoDia, dia: DiaNaoUtilDto): void {
+  if (dia.abrangencia.codigo !== AbrangenciaCodigo.MUNICIPAL) return;
+  if (!dia.municipioIbge || !dia.municipioNome || !dia.municipioUf) return;
+  grupo.controls.uf.setValue(dia.municipioUf);
+  gravarMunicipioEscolhido(grupo, {
+    codigoIbge: dia.municipioIbge,
+    nome: dia.municipioNome,
+    uf: dia.municipioUf,
   });
 }
 

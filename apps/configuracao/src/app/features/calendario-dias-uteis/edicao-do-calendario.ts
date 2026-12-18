@@ -2,11 +2,14 @@ import { DATA_DUPLICADA_NO_CALENDARIO_CODE } from './calendario-dias-uteis.util'
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
-import { Observable, distinctUntilChanged, merge, skip, startWith } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, distinctUntilChanged, merge, skip, startWith, take } from 'rxjs';
 import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { CalendarioDiasUteisApi } from '@uniplus/shared-data/configuracao';
+import {
+  CalendarioDiasUteisApi,
+  type CalendarioDiasUteisDto,
+} from '@uniplus/shared-data/configuracao';
 import {
   descartarRecusasDoServidor,
   descartarRecusasDoServidorPorCodigo,
@@ -20,6 +23,7 @@ import {
 import {
   controleDoDiaNoServidor,
   criarGrupoDeDiaNaoUtil,
+  grupoDeDiaCopiado,
   GrupoDoDia,
   indiceDoDiaNoServidor,
 } from './dia-nao-util-form';
@@ -44,6 +48,7 @@ export class EdicaoDoCalendario {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly form: FormGroup<CalendarioForm> = criarFormularioDeCalendario();
@@ -51,6 +56,7 @@ export class EdicaoDoCalendario {
   readonly salvando = this.escrita.asReadonly();
   readonly erro = signal<string | null>(null);
   private readonly recusa = signal('');
+  private copiado = false;
   /** A tela abre sempre um calendário novo: o envio sem desfecho fica preso a ela. */
   private readonly envio = new EnvioPendente<
     ReturnType<EdicaoDoCalendario['form']['getRawValue']>
@@ -61,7 +67,10 @@ export class EdicaoDoCalendario {
   readonly anuncio = computed(() => (this.salvando() ? 'Criando o calendário.' : this.recusa()));
 
   constructor() {
-    this.envio.abrir('novo');
+    this.route.queryParamMap.pipe(take(1)).subscribe((parametros) => {
+      const origem = parametros.get('copiarDe');
+      this.envio.abrir(origem ? `novo|${origem}` : 'novo');
+    });
     // A recusa vale para o que foi enviado: editar o formulário a tira da tela.
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -70,7 +79,31 @@ export class EdicaoDoCalendario {
 
   adicionarDia(): void {
     if (this.aguardandoReenvio()) return;
-    const dia = criarGrupoDeDiaNaoUtil();
+    this.incluirGrupo(criarGrupoDeDiaNaoUtil());
+  }
+
+  copiarDe(calendario: CalendarioDiasUteisDto): void {
+    if (this.copiado || !this.formularioIntocado()) return;
+    const { inicioDaCobertura, fimDaCobertura } = this.form.controls;
+    this.copiado = true;
+    inicioDaCobertura.setValue(calendario.inicioDaCobertura ?? '');
+    fimDaCobertura.setValue(calendario.fimDaCobertura ?? '');
+    calendario.diasNaoUteis.forEach((dia) => this.incluirGrupo(grupoDeDiaCopiado(dia)));
+  }
+
+  private formularioIntocado(): boolean {
+    const { versaoDoCalendario, inicioDaCobertura, fimDaCobertura, diasNaoUteis } =
+      this.form.controls;
+    return !(
+      this.form.dirty ||
+      versaoDoCalendario.value ||
+      inicioDaCobertura.value ||
+      fimDaCobertura.value ||
+      diasNaoUteis.length
+    );
+  }
+
+  private incluirGrupo(dia: GrupoDoDia): void {
     this.observarChaveDoDia(dia);
     this.form.controls.diasNaoUteis.push(dia);
   }
