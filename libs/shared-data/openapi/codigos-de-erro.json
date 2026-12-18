@@ -17,6 +17,11 @@
       "titulo": "Impedido de atuar no processo seletivo"
     },
     {
+      "codigo": "uniplus.auth.servidor_de_identidade.indisponivel",
+      "status": 503,
+      "titulo": "Não foi possível conferir os assinantes agora"
+    },
+    {
       "codigo": "uniplus.auth.unauthorized",
       "status": 401,
       "titulo": "Não autenticado"
@@ -4567,6 +4572,11 @@
       "titulo": "Tipo de deficiência só pode ser ofertado sob a condição PcD"
     },
     {
+      "codigo": "uniplus.selecao.ato_da_banca.configuracao_mudou",
+      "status": 409,
+      "titulo": "A configuração do processo mudou durante a operação"
+    },
+    {
       "codigo": "uniplus.selecao.ato_do_processo.anexo_nome_invalido",
       "status": 422,
       "titulo": "Nome do anexo do ato inválido"
@@ -8035,6 +8045,11 @@
       "codigo": "uniplus.selecao.processo_seletivo.edicao_do_enem_sem_classificacao_enem",
       "status": 422,
       "titulo": "Um formulário pede as edições do ENEM sem inscrição própria e cálculo local pelo ENEM"
+    },
+    {
+      "codigo": "uniplus.selecao.processo_seletivo.edicao_do_exame_consultada_em_mais_de_uma_fase",
+      "status": 422,
+      "titulo": "A edição do exame é consultada ao INEP por mais de uma fase"
     },
     {
       "codigo": "uniplus.selecao.processo_seletivo.eliminacao_enem_fora_de_processo_enem",
