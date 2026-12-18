@@ -27,8 +27,7 @@
   @if (calendarios().length > 0) {
     @if (calendarioVigenteSemCobertura(); as vigente) {
       <ui-alert variant="warning" heading="O calendário vigente não declara a cobertura">
-        O processo não usa um calendário sem cobertura declarada. Cadastre um novo calendário com o
-        período coberto e marque-o como vigente.
+        O processo não usa um calendário sem cobertura declarada. {{ orientacaoSemCobertura }}
         <div alertaAcoes class="list-state__retry">
           <a
             class="btn btn--secondary btn--sm"
@@ -100,7 +99,7 @@
                   [accessibleName]="'Marcar vigente ' + calendario.versaoDoCalendario"
                   [tooltip]="dicaDoMarcarVigente(calendario) ?? 'Marcar vigente'"
                   [description]="dicaDoMarcarVigente(calendario) ?? ''"
-                  [isDisabled]="indisponivel() || calendario.vigente || !coberturaDe(calendario)"
+                  [isDisabled]="indisponivel() || dicaDoMarcarVigente(calendario) !== null"
                   (triggered)="acionarMarcarVigente(calendario)"
                 />
                 <ui-icon-button

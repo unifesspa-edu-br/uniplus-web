@@ -1,6 +1,7 @@
 import { DiaNaoUtilDto, UNIDADES_FEDERATIVAS } from '@uniplus/shared-data/configuracao';
 import { formatIsoDateLong } from '@uniplus/shared-data/utils';
 import type { CelulaCalendarioMensal } from './calendario-mensal.util';
+import { DIA_FORA_DO_PERIODO } from './cobertura-do-calendario';
 
 export function abrangenciaLegivel(abrangencia: DiaNaoUtilDto['abrangencia']): string {
   return abrangencia.rotulo;
@@ -48,7 +49,7 @@ export function rotuloDoDia(celula: CelulaCalendarioMensal): string {
 }
 
 function foraDoPeriodo(celula: CelulaCalendarioMensal): string {
-  return celula.foraDaCobertura ? ', fora do período coberto' : '';
+  return celula.foraDaCobertura ? DIA_FORA_DO_PERIODO : '';
 }
 
 /** O dia cujas ocorrências o filtro esconde todas: tem dia não útil, e o rótulo não diz o contrário. */

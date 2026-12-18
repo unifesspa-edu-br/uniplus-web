@@ -76,7 +76,7 @@ export class CalendarioFormularioComponent {
   }
 
   protected erroDaCobertura(campo: 'inicioDaCobertura' | 'fimDaCobertura'): string | null {
-    return erroDaCobertura(this.form().controls[campo]);
+    return erroDaCobertura(campo, this.form().controls[campo]);
   }
 
   private focarAposRemocao(indice: number): void {

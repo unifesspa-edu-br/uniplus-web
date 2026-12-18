@@ -1,6 +1,6 @@
 import { parseIsoDate } from '@uniplus/shared-data/utils';
 import type { DiaNaoUtilDto } from '@uniplus/shared-data/configuracao';
-import { coberturaContem, type CoberturaDoCalendario } from './cobertura-do-calendario';
+import { dataForaDaCobertura, type CoberturaDoCalendario } from './cobertura-do-calendario';
 
 /**
  * Uma célula de dia do calendário mensal. `ocorrencias` são os dias não úteis à vista e `ocultas`,
@@ -21,7 +21,7 @@ export type VisibilidadeDoDia = (dia: DiaNaoUtilDto) => boolean;
 const TODOS_VISIVEIS: VisibilidadeDoDia = () => true;
 
 /** Os dias não úteis do ano, pela data, e o que decide quais deles ficam à vista. */
-interface OcorrenciasDoAno {
+interface DiasAno {
   readonly porData: ReadonlyMap<string, readonly DiaNaoUtilDto[]>;
   readonly visivel: VisibilidadeDoDia;
   readonly cobertura: CoberturaDoCalendario | null;
@@ -115,16 +115,15 @@ function diasPorData(dias: readonly DiaNaoUtilDto[], ano: number): Map<string, D
   return porData;
 }
 
-function celulaDoDia(ano: number, mes: number, dia: number, ocorrencias: OcorrenciasDoAno) {
+function celulaDoDia(ano: number, mes: number, dia: number, dias: DiasAno): CelulaCalendarioMensal {
   const data = dataDaCelula(ano, mes, dia);
-  const doDia = ocorrencias.porData.get(data) ?? [];
+  const doDia = dias.porData.get(data) ?? [];
   return {
     dia,
     data,
-    ocorrencias: doDia.filter(ocorrencias.visivel),
-    ocultas: doDia.filter((dia) => !ocorrencias.visivel(dia)),
-    foraDaCobertura:
-      ocorrencias.cobertura !== null && !coberturaContem(ocorrencias.cobertura, data),
+    ocorrencias: doDia.filter(dias.visivel),
+    ocultas: doDia.filter((ocorrencia) => !dias.visivel(ocorrencia)),
+    foraDaCobertura: dataForaDaCobertura(dias.cobertura, data),
   };
 }
 
@@ -138,7 +137,7 @@ function diaCivil(ano: number, mes: number, dia: number): Date {
 function celulasDoMes(
   ano: number,
   mes: number,
-  ocorrencias: OcorrenciasDoAno,
+  ocorrencias: DiasAno,
 ): (CelulaCalendarioMensal | null)[] {
   const vazia = (): null => null;
   const celulas = [
@@ -157,11 +156,7 @@ function emSemanas<T>(celulas: readonly T[]): T[][] {
   );
 }
 
-function construirMes(
-  ano: number,
-  mes: number,
-  ocorrencias: OcorrenciasDoAno,
-): MesCalendarioMensal {
+function construirMes(ano: number, mes: number, ocorrencias: DiasAno): MesCalendarioMensal {
   return {
     chave: chaveAnoMes(ano, mes),
     ano,

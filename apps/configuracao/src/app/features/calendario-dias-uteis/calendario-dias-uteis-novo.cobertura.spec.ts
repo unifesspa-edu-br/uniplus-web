@@ -35,7 +35,7 @@ describe('Período coberto no novo calendário', () => {
     pagina.salvar().click();
     await pagina.propagar();
     pagina.http.expectNone(ESCRITA_DO_CALENDARIO);
-    expect(texto()).toContain('Campo obrigatório.');
+    expect(texto()).toContain('Informe o último dia coberto pelo calendário.');
     expect(document.activeElement).toBe(campo('fimDaCobertura'));
   });
 
