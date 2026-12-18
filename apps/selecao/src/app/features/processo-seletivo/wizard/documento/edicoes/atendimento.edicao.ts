@@ -97,30 +97,21 @@ export function definirTiposDeDeficiencia(
   );
 }
 
-/**
- * Bloco ausente é "ainda não decidiu"; bloco com as três listas vazias é "decidiu que o processo
- * não oferece atendimento". Esta ação é a decisão explícita, e leva embora o que havia nas listas.
- */
-export function confirmarSemAtendimento(
-  documento: DocumentoDaConfiguracao,
-): DocumentoDaConfiguracao {
-  return {
-    ...documento,
-    atendimento: { condicoes: [], recursos: [], tiposDeficiencia: [] },
-  };
-}
-
-/** Devolve o atendimento ao estado "ainda não decidiu": o bloco sai do documento. */
-export function desfazerDecisaoDeAtendimento(
+/** Retira o bloco de atendimento e seus itens do documento. Sem o bloco, o documento fica como
+ * o de um processo sem atendimento declarado, válido quando não há prova presencial: a API só
+ * exige item em processo com prova presencial. */
+export function retirarAtendimentoDoDocumento(
   documento: DocumentoDaConfiguracao,
 ): DocumentoDaConfiguracao {
   const { atendimento, ...resto } = documento;
   return atendimento === undefined ? documento : resto;
 }
 
-/** A decisão de atender consta no documento mesmo sem nenhum item marcado ainda. */
-export function garantirDecisaoDeAtendimento(
+/** Cria o bloco com as três listas vazias quando ele não existe; mantém o bloco existente como está. */
+export function garantirBlocoDeAtendimento(
   documento: DocumentoDaConfiguracao,
 ): DocumentoDaConfiguracao {
-  return documento.atendimento === undefined ? confirmarSemAtendimento(documento) : documento;
+  return documento.atendimento === undefined
+    ? { ...documento, atendimento: { condicoes: [], recursos: [], tiposDeficiencia: [] } }
+    : documento;
 }

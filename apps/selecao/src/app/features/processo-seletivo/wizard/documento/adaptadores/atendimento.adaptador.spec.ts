@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { catalogoPorCodigo } from '../catalogos-por-codigo';
 import { documentoSemNada, exemploDoContrato, NOMES_DOS_EXEMPLOS } from '../exemplos.testing';
-import { confirmarSemAtendimento } from '../edicoes/atendimento.edicao';
+import { garantirBlocoDeAtendimento } from '../edicoes/atendimento.edicao';
 import {
   edicaoDoPasso,
   valoresDoFormulario,
@@ -20,8 +20,8 @@ const CATALOGOS: CatalogosDoAtendimento = {
   tiposDeficiencia: catalogoPorCodigo([{ codigo: 'VISUAL', rotulo: 'Deficiência visual' }]),
 };
 
-const NAO_DECIDIDO: ValoresDoAtendimento = {
-  decidido: false,
+const NAO_DECLARADO: ValoresDoAtendimento = {
+  declarado: false,
   condicoes: [],
   recursos: [],
   tiposDeficiencia: [],
@@ -41,50 +41,51 @@ describe('adaptador do passo Atendimento especializado', () => {
   it('lê o nome que o processo gravou, e não o do catálogo vivo', () => {
     const valores = valoresDoFormulario(exemploDoContrato('inscricao-pelo-sistema'), CATALOGOS);
 
-    expect(valores.decidido).toBe(true);
+    expect(valores.declarado).toBe(true);
     expect(valores.condicoes).toEqual([
       { codigo: 'MOBILIDADE_REDUZIDA', nome: 'Mobilidade reduzida', origem: 0 },
     ]);
   });
 
-  it('lê bloco ausente como "ainda não decidiu"', () => {
-    expect(valoresDoFormulario(documentoSemNada(), CATALOGOS)).toEqual(NAO_DECIDIDO);
+  it('lê bloco ausente como não declarado', () => {
+    expect(valoresDoFormulario(documentoSemNada(), CATALOGOS)).toEqual(NAO_DECLARADO);
   });
 
-  it('não cria o bloco enquanto a decisão não foi tomada', () => {
+  it('não cria o bloco ausente', () => {
     const documento = documentoSemNada();
 
-    expect(edicaoDoPasso(NAO_DECIDIDO)(documento)).toBe(documento);
+    expect(edicaoDoPasso(NAO_DECLARADO)(documento)).toBe(documento);
   });
 
-  it('bloco com as listas vazias é a decisão de não oferecer atendimento', () => {
-    const documento = confirmarSemAtendimento(documentoSemNada());
+  it('preserva bloco com as listas vazias', () => {
+    const documento = garantirBlocoDeAtendimento(documentoSemNada());
 
     expect(documento.atendimento).toEqual({ condicoes: [], recursos: [], tiposDeficiencia: [] });
-    expect(valoresDoFormulario(documento, CATALOGOS).decidido).toBe(true);
+    expect(valoresDoFormulario(documento, CATALOGOS).declarado).toBe(true);
     expect(idaEVolta(documento)).toEqual(documento);
   });
 
-  it('decidir sem marcar nenhum item cria o bloco com as três listas vazias', () => {
-    const editado = edicaoDoPasso({ ...NAO_DECIDIDO, decidido: true })(documentoSemNada());
+  it('declarar sem marcar item cria o bloco com as três listas vazias', () => {
+    const editado = edicaoDoPasso({ ...NAO_DECLARADO, declarado: true })(documentoSemNada());
 
     expect(editado.atendimento).toEqual({ condicoes: [], recursos: [], tiposDeficiencia: [] });
   });
 
-  it('confirmar que não oferece atendimento leva embora os itens que havia', () => {
-    const documento = exemploDoContrato('inscricao-pelo-sistema');
-
-    expect(confirmarSemAtendimento(documento).atendimento).toEqual({
+  it('garante o bloco vazio quando ausente e preserva o documento quando presente', () => {
+    const ausente = documentoSemNada();
+    const presente = exemploDoContrato('inscricao-pelo-sistema');
+    expect(garantirBlocoDeAtendimento(ausente).atendimento).toEqual({
       condicoes: [],
       recursos: [],
       tiposDeficiencia: [],
     });
+    expect(garantirBlocoDeAtendimento(presente)).toBe(presente);
   });
 
-  it('desfazer a decisão remove o bloco', () => {
+  it('retirar o bloco remove o atendimento', () => {
     const documento = exemploDoContrato('inscricao-pelo-sistema');
 
-    expect(edicaoDoPasso(NAO_DECIDIDO)(documento)).not.toHaveProperty('atendimento');
+    expect(edicaoDoPasso(NAO_DECLARADO)(documento)).not.toHaveProperty('atendimento');
   });
 
   it('item novo entra só com o código, sem nome gravado', () => {
@@ -102,8 +103,8 @@ describe('adaptador do passo Atendimento especializado', () => {
 
   it('o item novo mostra o nome do catálogo enquanto a API não o grava', () => {
     const documento = edicaoDoPasso({
-      ...NAO_DECIDIDO,
-      decidido: true,
+      ...NAO_DECLARADO,
+      declarado: true,
       condicoes: [{ codigo: 'PCD', nome: '' }],
     })(documentoSemNada());
 
@@ -112,7 +113,7 @@ describe('adaptador do passo Atendimento especializado', () => {
     ]);
   });
 
-  it('desmarcar o último item deixa a lista vazia, que é uma decisão e não uma ausência', () => {
+  it('desmarcar o último item deixa a lista vazia no documento, sem removê-la', () => {
     const documento = exemploDoContrato('inscricao-pelo-sistema');
     const valores = { ...valoresDoFormulario(documento, CATALOGOS), recursos: [] };
 
@@ -130,7 +131,7 @@ describe('adaptador do passo Atendimento especializado', () => {
 
   it('preserva itens novos com o mesmo código', () => {
     const repetido = { codigo: 'LEDOR', nome: '' };
-    const valores = { ...NAO_DECIDIDO, decidido: true, recursos: [repetido, repetido] };
+    const valores = { ...NAO_DECLARADO, declarado: true, recursos: [repetido, repetido] };
 
     expect(edicaoDoPasso(valores)(documentoSemNada()).atendimento?.recursos).toEqual([
       { recursoCodigo: 'LEDOR' },
@@ -142,10 +143,24 @@ describe('adaptador do passo Atendimento especializado', () => {
     const documento = exemploDoContrato('inscricao-pelo-sistema');
     const antes = structuredClone(documento);
 
-    const editado = edicaoDoPasso({ ...NAO_DECIDIDO, decidido: true })(documento);
+    const editado = edicaoDoPasso({ ...NAO_DECLARADO, declarado: true })(documento);
 
     expect({ ...editado, atendimento: undefined }).toEqual({ ...antes, atendimento: undefined });
     expect(documento).toEqual(antes);
+  });
+
+  it('esvazia as três listas de atendimento que tinham itens', () => {
+    const documento = {
+      ...documentoSemNada(),
+      atendimento: {
+        condicoes: [{ condicaoCodigo: 'PCD' }],
+        recursos: [{ recursoCodigo: 'LEDOR' }],
+        tiposDeficiencia: [{ tipoDeficienciaCodigo: 'VISUAL' }],
+      },
+    };
+    const editado = edicaoDoPasso({ ...NAO_DECLARADO, declarado: true })(documento);
+
+    expect(editado.atendimento).toEqual({ condicoes: [], recursos: [], tiposDeficiencia: [] });
   });
 });
 
