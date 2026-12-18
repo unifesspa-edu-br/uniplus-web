@@ -14,6 +14,9 @@ import { TEXTO_DA_RESPOSTA_INCERTA, type RecusaVista } from './recusas-da-compos
       <div data-recusa-geral tabindex="-1">
         <ui-alert variant="danger" heading="Não foi possível concluir">
           <ui-recusa-do-campo [recusas]="recusa().gerais" />
+          @if (complemento()) {
+            <p>{{ complemento() }}</p>
+          }
           @if (recusa().incerta) {
             <p>{{ textoIncerto }}</p>
           }
@@ -24,5 +27,7 @@ import { TEXTO_DA_RESPOSTA_INCERTA, type RecusaVista } from './recusas-da-compos
 })
 export class RecusaNoDialogoComponent {
   readonly recusa = input.required<RecusaVista>();
+  /** Uma orientação a mais depois das causas, como quanto esperar para tentar de novo. */
+  readonly complemento = input('');
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 }

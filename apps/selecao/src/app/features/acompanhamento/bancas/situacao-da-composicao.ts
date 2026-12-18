@@ -85,7 +85,6 @@ export function integrantesEmOrdem(
 export const PESSOA_SEM_NOME = 'Pessoa sem nome informado';
 
 /** Limites que a API confere nos pedidos da composição; os campos e os textos usam estes valores. */
-export const LIMITE_DA_CONTA = 255;
 export const LIMITE_DA_PORTARIA = 60;
 export const LIMITE_DO_MOTIVO = 500;
 

@@ -11,9 +11,18 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  type AbstractControl,
+  type ValidationErrors,
+} from '@angular/forms';
+import { AceitesPendentes, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { NotificationService } from '@uniplus/shared-core/notifications';
+import { isValidCpf } from '@uniplus/shared-data/utils';
 import {
   ComposicaoDasBancasApi,
   FuncaoNaBancaCodigo,
@@ -23,26 +32,31 @@ import {
 } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
+  CpfInputComponent,
   DialogComponent,
   SelectComponent,
   SpinnerComponent,
-  TextInputComponent,
+  ValorEmConsultaComponent,
 } from '@uniplus/shared-ui/components';
+import { formatCpfProgressive } from '@uniplus/shared-utils';
 
 import {
   CampoDeDataEHoraComponent,
   MENSAGEM_DE_DATA_INCOMPLETA,
 } from './campo-de-data-e-hora.component';
+import { ConsultaDaConta, textoDaEspera } from './consulta-da-conta';
 import { EnvioDoComando } from './envio-do-comando';
 import { levarOFocoARecusa } from './foco-da-recusa';
 import { pedidoDeIntegrante } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
 import { TEXTO_DO_INICIO_DA_VIGENCIA, erroDoCampo, recusaVista } from './recusas-da-composicao';
-import { LIMITE_DA_CONTA, textoDoLimite } from './situacao-da-composicao';
 import { OPCOES_DE_FUNCAO, OPCOES_DE_TITULARIDADE } from './rotulos-da-composicao';
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = {
-  identificacao_da_pessoa_invalida: 'contaId',
+  'uniplus.cpf.vazio': 'cpf',
+  'uniplus.cpf.invalido': 'cpf',
+  conta_nao_encontrada: 'cpf',
+  identificacao_da_pessoa_invalida: 'cpf',
   inicio_da_vigencia_obrigatorio: 'vigenteDe',
   vigencia_invalida: 'vigenteAte',
   funcao_incompativel: 'funcao',
@@ -51,27 +65,28 @@ const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = {
 };
 
 const INFORME: Readonly<Record<string, string>> = {
-  contaId: 'Informe o identificador da conta da pessoa no Uni+.',
-  nome: 'Informe o nome da pessoa, como deve aparecer na composição.',
+  cpf: 'Informe o CPF da pessoa.',
   titularidade: 'Escolha a titularidade.',
   funcao: 'Escolha a função.',
   vigenteDe: TEXTO_DO_INICIO_DA_VIGENCIA,
 };
 
-type CampoDoFormulario =
-  | 'contaId'
-  | 'nome'
-  | 'titularidade'
-  | 'funcao'
-  | 'vigenteDe'
-  | 'vigenteAte';
+const TEXTO_DO_CPF_INVALIDO = 'Informe um CPF válido.';
+const TEXTO_DE_CONSULTAR_ANTES = 'Consulte a conta pelo CPF antes de incluir.';
+
+type CampoDoFormulario = 'cpf' | 'titularidade' | 'funcao' | 'vigenteDe' | 'vigenteAte';
 
 let semente = 0;
 
+/** Recusa o CPF preenchido cujos dígitos verificadores não conferem; o vazio é da obrigatoriedade. */
+function cpfComDigitosValidos(controle: AbstractControl<string>): ValidationErrors | null {
+  return controle.value === '' || isValidCpf(controle.value) ? null : { cpfInvalido: true };
+}
+
 /**
  * Inclui uma pessoa na composição da banca, em montagem: só passa a valer quando a composição for
- * confirmada com a portaria. A pessoa é indicada pelo identificador da conta no Uni+; a busca de
- * conta por nome ou CPF não existe na API.
+ * confirmada com a portaria. A pessoa é achada pelo CPF: a consulta devolve a conta, de onde vêm o
+ * identificador e o nome da designação. O CPF fica só no formulário, na memória do diálogo.
  */
 @Component({
   selector: 'sel-incluir-integrante-dialog',
@@ -80,14 +95,16 @@ let semente = 0;
     ReactiveFormsModule,
     AlertComponent,
     CampoDeDataEHoraComponent,
+    CpfInputComponent,
     DialogComponent,
     RecusaNoDialogoComponent,
     SelectComponent,
     SpinnerComponent,
-    TextInputComponent,
+    ValorEmConsultaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './incluir-integrante-dialog.component.html',
+  styleUrl: './incluir-integrante-dialog.component.css',
 })
 export class IncluirIntegranteDialogComponent {
   readonly local = input.required<LocalDaBanca>();
@@ -99,21 +116,28 @@ export class IncluirIntegranteDialogComponent {
   private readonly notificacoes = inject(NotificationService);
   private readonly injector = inject(Injector);
   private readonly usuario = inject(UserContextService);
+  private readonly aceites = inject(AceitesPendentes);
 
   protected readonly envio = new EnvioDoComando();
+  protected readonly consulta = new ConsultaDaConta(() => this.aceites.solicitar());
   protected readonly idDoCorpo = `sel-incluir-integrante-${++semente}`;
   protected readonly opcoesDeTitularidade = OPCOES_DE_TITULARIDADE;
   protected readonly opcoesDeFuncao = OPCOES_DE_FUNCAO;
-  protected readonly limiteDaConta = LIMITE_DA_CONTA;
   protected readonly conferido = signal(false);
+  protected readonly cpfConferido = signal(false);
   protected readonly emissor = computed(() => this.usuario.user()?.emissor ?? null);
-  protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), CAMPO_DA_RECUSA));
+  protected readonly recusa = computed(() =>
+    recusaVista(this.consulta.recusa() ?? this.envio.recusa(), CAMPO_DA_RECUSA),
+  );
+  protected readonly esperaDita = computed(() => textoDaEspera(this.consulta.espera()));
+  protected readonly cpfDaConta = computed(() => formatCpfProgressive(this.consulta.conta()?.cpf));
+  protected readonly ocupado = computed(() => this.envio.enviando() || this.consulta.consultando());
+  protected readonly anuncio = computed(() => this.textoDoAnuncio());
   protected readonly form = new FormGroup({
-    contaId: new FormControl('', {
+    cpf: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(LIMITE_DA_CONTA)],
+      validators: [Validators.required, cpfComDigitosValidos],
     }),
-    nome: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     titularidade: new FormControl<TitularidadeNaBancaCodigo | ''>('', {
       nonNullable: true,
       validators: [Validators.required],
@@ -128,19 +152,39 @@ export class IncluirIntegranteDialogComponent {
 
   constructor() {
     effect(() => {
-      if (this.aberto()) untracked(() => this.recomecar());
+      this.local();
+      this.aberto();
+      untracked(() => this.recomecar());
     });
+    this.form.controls.cpf.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.consulta.limpar());
   }
 
   /** O texto da recusa do campo: a da API, ou a de preenchimento quando a pessoa já tentou enviar. */
   protected erroDe(campo: CampoDoFormulario): string {
-    const controle = this.form.controls[campo];
-    const local = this.conferido() && controle.invalid ? this.erroLocal(campo) : '';
-    return erroDoCampo(this.recusa(), campo, local);
+    return erroDoCampo(this.recusa(), campo, this.erroDePreenchimento(campo));
+  }
+
+  /** Procura a conta da pessoa pelo CPF; a conta achada é a única origem do identificador e do nome. */
+  protected async consultar(): Promise<void> {
+    if (this.consulta.consultando() || this.envio.enviando()) return;
+    this.cpfConferido.set(true);
+    const cpf = this.form.controls.cpf;
+    if (cpf.invalid) {
+      levarOFocoARecusa(this.injector, this.idDoCorpo);
+      return;
+    }
+    this.envio.recomecar();
+    const respostaValia = await this.consulta.consultar((contexto) =>
+      this.api.consultarContaPeloCpf(this.local(), { cpf: cpf.value }, contexto),
+    );
+    if (respostaValia && this.consulta.recusa() !== null)
+      levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
   protected async salvar(): Promise<void> {
-    if (this.envio.enviando()) return;
+    if (this.envio.enviando() || this.consulta.consultando()) return;
     this.conferido.set(true);
     const pedido = this.pedido();
     if (pedido === null) {
@@ -155,11 +199,22 @@ export class IncluirIntegranteDialogComponent {
     else levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
-  /** O pedido, ou `null` quando falta preencher algo ou a conta de quem designa não é conhecida. */
+  /**
+   * O pedido, ou `null` quando falta preencher algo, falta consultar a conta ou a conta de quem
+   * designa não é conhecida.
+   */
   private pedido(): PedidoDeIntegrante | null {
     const emissor = this.emissor();
-    if (this.form.invalid || emissor === null) return null;
-    return pedidoDeIntegrante(emissor, this.form.getRawValue());
+    const conta = this.consulta.conta();
+    if (this.form.invalid || emissor === null || conta === null) return null;
+    return pedidoDeIntegrante(emissor, conta, this.form.getRawValue());
+  }
+
+  private textoDoAnuncio(): string {
+    if (this.envio.enviando()) return 'Incluindo a pessoa…';
+    if (this.consulta.consultando()) return 'Consultando a conta…';
+    const conta = this.consulta.conta();
+    return conta === null ? '' : `Conta encontrada: ${conta.nomeParaExibicao}`;
   }
 
   private concluir(): void {
@@ -173,13 +228,26 @@ export class IncluirIntegranteDialogComponent {
   private recomecar(): void {
     this.form.reset();
     this.conferido.set(false);
+    this.cpfConferido.set(false);
     this.envio.recomecar();
+  }
+
+  private erroDePreenchimento(campo: CampoDoFormulario): string {
+    if (campo === 'cpf') return this.erroDoCpf();
+    return this.conferido() && this.form.controls[campo].invalid ? this.erroLocal(campo) : '';
+  }
+
+  private erroDoCpf(): string {
+    if (this.form.controls.cpf.invalid) {
+      return this.cpfConferido() || this.conferido() ? this.erroLocal('cpf') : '';
+    }
+    return this.conferido() && this.consulta.conta() === null ? TEXTO_DE_CONSULTAR_ANTES : '';
   }
 
   private erroLocal(campo: CampoDoFormulario): string {
     const controle = this.form.get(campo);
     if (controle?.hasError('incompleta')) return MENSAGEM_DE_DATA_INCOMPLETA;
-    if (controle?.hasError('maxlength')) return textoDoLimite(LIMITE_DA_CONTA);
+    if (controle?.hasError('cpfInvalido')) return TEXTO_DO_CPF_INVALIDO;
     return INFORME[campo] ?? '';
   }
 }

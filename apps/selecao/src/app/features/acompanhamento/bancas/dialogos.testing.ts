@@ -3,7 +3,11 @@ import { provideHttpClientTesting, type TestRequest } from '@angular/common/http
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { HttpTestingController } from '@angular/common/http/testing';
 import type { EnvironmentProviders, Provider } from '@angular/core';
-import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
+import {
+  AceitesPendentes,
+  PermissoesService,
+  UserContextService,
+} from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
@@ -15,6 +19,17 @@ import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { BANCA_DA_FASE, FASE, PROCESSO, ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
 
 export const EMISSOR = 'http://localhost:8080/realms/unifesspa';
+
+/** CPF fictício válido da persona do portal; nenhuma pessoa real. */
+export const CPF_FICTICIO = '52998224725';
+export const CPF_FICTICIO_COM_MASCARA = '529.982.247-25';
+
+/** A conta que a consulta de conta devolve para o CPF fictício. */
+export const CONTA_ENCONTRADA = {
+  contaId: '6f1c2a7e-0000-4000-8000-000000000001',
+  nomeParaExibicao: 'Fernanda Teste',
+  cpf: CPF_FICTICIO,
+};
 
 export const LOCAL_DA_FASE: LocalDaBanca = {
   processoId: PROCESSO,
@@ -31,6 +46,7 @@ export function provedoresDosDialogos(
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     { provide: SELECAO_BASE_PATH, useValue: '' },
+    { provide: AceitesPendentes, useValue: { solicitar: () => undefined } },
     { provide: UserContextService, useValue: { user: () => ({ emissor: emissor ?? undefined }) } },
   ];
 }
@@ -98,8 +114,13 @@ function corpoDaRecusa(status: number, codigos: readonly string[]) {
 }
 
 /** Responde a chamada com a recusa no formato da API, uma causa para cada código. */
-export function recusar(req: TestRequest, status: number, codigos: readonly string[] = []): void {
-  const headers = { 'content-type': 'application/problem+json' };
+export function recusar(
+  req: TestRequest,
+  status: number,
+  codigos: readonly string[] = [],
+  cabecalhos: Readonly<Record<string, string>> = {},
+): void {
+  const headers = { 'content-type': 'application/problem+json', ...cabecalhos };
   req.flush(corpoDaRecusa(status, codigos), { status, statusText: 'Recusa', headers });
 }
 
