@@ -105,7 +105,8 @@
               <button
                 class="btn btn--tertiary btn--sm"
                 type="button"
-                (click)="estado.tornarPropria(distribuicao.ofertaCursoId)"
+                [id]="idDaAcaoConfigurarAParte(distribuicao.ofertaCursoId)"
+                (click)="configurarAParte(distribuicao.ofertaCursoId)"
                 [disabled]="!store.aceitaEdicao()"
                 [attr.aria-label]="
                   'Configurar à parte a oferta ' +

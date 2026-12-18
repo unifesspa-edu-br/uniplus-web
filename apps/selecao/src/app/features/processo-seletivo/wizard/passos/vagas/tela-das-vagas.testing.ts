@@ -96,7 +96,12 @@ export class TelaDasVagas {
   }
 
   configurarAParte(ofertaCursoId: string): void {
-    this.clicar(this.deLista('button[aria-label^="Configurar à parte a oferta "]', ofertaCursoId));
+    this.clicar(this.acaoConfigurarAParte(ofertaCursoId));
+  }
+
+  /** A ação de configurar à parte da oferta, na linha dela no quadro. */
+  acaoConfigurarAParte(ofertaCursoId: string): HTMLElement | undefined {
+    return this.deLista('button[aria-label^="Configurar à parte a oferta "]', ofertaCursoId);
   }
 
   /** O painel da oferta própria: um por oferta marcada, na ordem do quadro. */
