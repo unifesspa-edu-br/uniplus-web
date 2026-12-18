@@ -69,6 +69,7 @@ const NENHUMA_CAPACIDADE: CapacidadesNaBancaDto = {
   consultarRetornoDoInep: false,
   consultarEnviosDoInep: false,
   decidirHomologacao: false,
+  bancasDeHomologacao: [],
 };
 const obterCapacidades = vi.fn();
 
