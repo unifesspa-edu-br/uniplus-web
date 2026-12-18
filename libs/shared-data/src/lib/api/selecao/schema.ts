@@ -72,6 +72,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/capacidades-na-banca": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterCapacidadesNaBanca"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/certames": {
         readonly parameters: {
             readonly query?: never;
@@ -1409,7 +1425,7 @@ export interface paths {
             readonly cookie?: never;
         };
         readonly get?: never;
-        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca com uma lista não vazia; a declaração é obrigatória na publicação e na retificação, e a lista vazia é recusada. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preservá-la; a omissão a retira. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
+        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca com uma lista não vazia; a declaração é obrigatória na publicação e na retificação, e a lista vazia é recusada. Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preservá-la; a omissão a retira. Devolva a lista integral de assinantes de cada fase, como a consulta a trouxe, para preservá-la; a omissão retira os assinantes da fase. Cada assinante é o identificador da conta da pessoa; a que não consta do cadastro de assinantes é recusada (422) no campo fases[n].assinantes[m]. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
         readonly put: operations["DefinirCronogramaDeFases"];
         readonly post?: never;
         readonly delete?: never;
@@ -2854,6 +2870,13 @@ export interface components {
             readonly nomeSocial: null | string;
             readonly usaNomeSocial: boolean;
             readonly cpfMascarado: string;
+        };
+        readonly CapacidadesNaBancaDto: {
+            readonly gerarEnvioAoInep: boolean;
+            readonly importarRetornoDoInep: boolean;
+            readonly consultarRetornoDoInep: boolean;
+            readonly consultarEnviosDoInep: boolean;
+            readonly decidirHomologacao: boolean;
         };
         readonly CaraterEtapa: {
             readonly codigo: components["schemas"]["CaraterEtapaCodigo"];
@@ -6911,6 +6934,7 @@ export interface components {
             readonly bancasRequeridas: readonly components["schemas"]["BancaRequeridaDto"][];
             readonly referenciaTemporalDosDados?: null | components["schemas"]["ReferenciaTemporalDaFaseDto"];
             readonly etapaDePreAnaliseChave?: null | string;
+            readonly assinantes?: readonly string[];
         };
         readonly FaseCronogramaInput: {
             /**
@@ -6945,6 +6969,8 @@ export interface components {
             readonly referenciaTemporalDosDados?: null | components["schemas"]["ReferenciaTemporalDaFaseInput"];
             /** @description Chave da etapa de conferência que antecede esta fase. Na substituição integral, omitir retira a declaração. */
             readonly etapaDePreAnaliseChave?: null | string;
+            /** @description Pessoas que assinam o documento da fase, em ordem, cada uma pelo identificador da conta dela no Uni+ (sem nome, CPF nem e-mail). A gravação substitui a fase inteira: devolva a lista lida na consulta para mantê-la; ausente, nulo ou lista vazia retiram os assinantes da fase. Pessoa que não consta do cadastro de assinantes é recusada (422) no campo fases[n].assinantes[m]. */
+            readonly assinantes?: null | readonly string[];
         };
         readonly FaseDosDocumentosDto: {
             /** Format: uuid */
@@ -10285,6 +10311,55 @@ export interface operations {
             };
         };
     };
+    readonly ObterCapacidadesNaBanca: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.capacidades-na-banca.v1+json": components["schemas"]["CapacidadesNaBancaDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarProcessosSeletivosPublicados: {
         readonly parameters: {
             readonly query?: {
@@ -12340,6 +12415,15 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Unprocessable Entity */
             readonly 422: {
                 headers: {
@@ -12420,7 +12504,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Outra requisição com a mesma Idempotency-Key ainda está em processamento. */
+            /** @description Outra requisição com a mesma Idempotency-Key ainda está em processamento, ou a configuração do processo mudou depois da autorização. */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -15052,6 +15136,15 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Unprocessable Entity */
             readonly 422: {
                 headers: {
@@ -15143,6 +15236,15 @@ export interface operations {
             };
             /** @description Not Acceptable */
             readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -15247,6 +15349,15 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Unprocessable Entity */
             readonly 422: {
                 headers: {
@@ -15333,6 +15444,15 @@ export interface operations {
             };
             /** @description Not Acceptable */
             readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
