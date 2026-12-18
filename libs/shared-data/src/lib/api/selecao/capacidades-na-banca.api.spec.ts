@@ -73,10 +73,12 @@ describe('CapacidadesNaBancaApi', () => {
 
   it('obter() devolve a recusa quando o processo não existe', async () => {
     const promise = firstValueFrom(api.obter(PROCESSO));
-    controller.expectOne(ROTA).flush(
-      { status: 404, code: 'uniplus.selecao.processo_seletivo.nao_encontrado' },
-      { status: 404, statusText: 'Not Found' },
-    );
+    controller
+      .expectOne(ROTA)
+      .flush(
+        { status: 404, code: 'uniplus.selecao.processo_seletivo.nao_encontrado' },
+        { status: 404, statusText: 'Not Found' },
+      );
 
     expect(isApiOk(await promise)).toBe(false);
   });
