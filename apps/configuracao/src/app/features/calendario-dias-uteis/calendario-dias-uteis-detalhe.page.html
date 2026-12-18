@@ -51,7 +51,7 @@
 <a
   class="btn btn--secondary btn--sm"
   [routerLink]="['/calendario-dias-uteis/novo']"
-  [queryParams]="{ copiarDe: store.calendarioId() }"
+  [queryParams]="parametrosDaOrigem(store.calendarioId())"
   >Criar calendário a partir deste</a
 >
 } @else {
@@ -61,7 +61,7 @@
     <a
       class="btn btn--secondary btn--sm"
       [routerLink]="['/calendario-dias-uteis/novo']"
-      [queryParams]="{ copiarDe: store.calendarioId() }"
+      [queryParams]="parametrosDaOrigem(store.calendarioId())"
       >Criar calendário a partir deste</a
     >
   </div>

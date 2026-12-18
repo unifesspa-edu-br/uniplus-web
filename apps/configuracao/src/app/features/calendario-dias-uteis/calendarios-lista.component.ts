@@ -13,6 +13,7 @@ import { devolverFocoDaLista } from '../../shared/foco';
 import type { AndamentoDaEscrita } from '../../shared/escrita';
 import { CoberturaDoCalendarioComponent } from './cobertura-do-calendario.component';
 import { coberturaDe, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
+import { PARAMETRO_DA_ORIGEM } from './modelo-do-novo-calendario';
 
 @Component({
   selector: 'cfg-calendarios-lista',
@@ -31,6 +32,7 @@ import { coberturaDe, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario
   templateUrl: './calendarios-lista.component.html',
 })
 export class CalendariosListaComponent {
+  protected readonly parametrosDaOrigem = (id: string) => ({ [PARAMETRO_DA_ORIGEM]: id });
   readonly calendarios = input.required<readonly CalendarioDiasUteisResumoDto[]>();
   readonly carregando = input.required<boolean>();
   readonly gravando = input.required<boolean>();

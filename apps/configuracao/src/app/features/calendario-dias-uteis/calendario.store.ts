@@ -2,15 +2,10 @@ import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
-import {
-  ProblemI18nService,
-  STATUS_HTTP,
-  useApiResource,
-  withVendorMime,
-} from '@uniplus/shared-core/http';
+import { ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { CalendarioDiasUteisDto, CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { coberturaDe } from './cobertura-do-calendario';
+import { LeituraDoCalendario } from './leitura-do-calendario';
 
 /** A leitura do calendário aberto, do dataset inteiro: o recorte da grade é feito sobre ela. */
 @Injectable()
@@ -18,17 +13,14 @@ export class CalendarioStore {
   private readonly route = inject(ActivatedRoute);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
-  private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
 
   /** O Router reaproveita a página ao navegar entre duas rotas `:id`, então o id acompanha a rota. */
   readonly calendarioId = toSignal(this.route.params.pipe(map((params) => params['id'] ?? '')), {
     initialValue: this.route.snapshot.paramMap.get('id') ?? '',
   });
 
-  private readonly recurso = useApiResource<CalendarioDiasUteisDto>(() => ({
-    url: `${this.basePath}/api/configuracao/calendarios-dias-uteis/${this.calendarioId()}`,
-    context: withVendorMime('calendario-dias-uteis', 1),
-  }));
+  private readonly leitura = new LeituraDoCalendario(() => this.calendarioId());
+  private readonly recurso = this.leitura.recurso;
 
   readonly calendario = this.recurso.data;
   readonly cobertura = computed(() => {
@@ -45,20 +37,8 @@ export class CalendarioStore {
   readonly carregandoPrimeiraVez = computed(() => this.carregando() && this.calendario() === null);
 
   /** O calendário não existe (404): repetir a leitura não muda nada, então não há falha a repetir. */
-  readonly naoEncontrado = computed(
-    () => this.recurso.problem()?.status === STATUS_HTTP.NAO_ENCONTRADO,
-  );
-
-  readonly mensagemDeErro = computed<string | null>(() => {
-    if (this.naoEncontrado()) {
-      return null;
-    }
-    const problem = this.recurso.problem();
-    if (problem) {
-      return this.problemI18n.resolve(problem).title;
-    }
-    return this.recurso.error() ? this.problemI18n.semResposta().title : null;
-  });
+  readonly naoEncontrado = this.leitura.naoEncontrado;
+  readonly mensagemDeErro = this.leitura.mensagemDeErro;
 
   /**
    * Registros do dataset, não datas. Duas ocorrências no mesmo dia, de abrangências diferentes, são
@@ -77,9 +57,7 @@ export class CalendarioStore {
   }
 
   tentarNovamente(): void {
-    if (!this.carregando()) {
-      this.recurso.reload();
-    }
+    this.leitura.tentarNovamente();
   }
 
   recarregar(): void {

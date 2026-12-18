@@ -2,8 +2,9 @@ import { DATA_DUPLICADA_NO_CALENDARIO_CODE } from './calendario-dias-uteis.util'
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, distinctUntilChanged, merge, skip, startWith, take } from 'rxjs';
+import { Router } from '@angular/router';
+import { Observable, distinctUntilChanged, merge, skip, startWith } from 'rxjs';
+import { ModeloDoNovoCalendario } from './modelo-do-novo-calendario';
 import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -48,7 +49,7 @@ export class EdicaoDoCalendario {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
+  private readonly modelo = inject(ModeloDoNovoCalendario);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly form: FormGroup<CalendarioForm> = criarFormularioDeCalendario();
@@ -67,10 +68,8 @@ export class EdicaoDoCalendario {
   readonly anuncio = computed(() => (this.salvando() ? 'Criando o calendário.' : this.recusa()));
 
   constructor() {
-    this.route.queryParamMap.pipe(take(1)).subscribe((parametros) => {
-      const origem = parametros.get('copiarDe');
-      this.envio.abrir(origem ? `novo|${origem}` : 'novo');
-    });
+    const origem = this.modelo.origem();
+    this.envio.abrir(origem ? `novo|${origem}` : 'novo');
     // A recusa vale para o que foi enviado: editar o formulário a tira da tela.
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -82,13 +81,14 @@ export class EdicaoDoCalendario {
     this.incluirGrupo(criarGrupoDeDiaNaoUtil());
   }
 
-  copiarDe(calendario: CalendarioDiasUteisDto): void {
-    if (this.copiado || !this.formularioIntocado()) return;
+  copiarDe(calendario: CalendarioDiasUteisDto): boolean {
+    if (this.copiado || !this.formularioIntocado()) return false;
     const { inicioDaCobertura, fimDaCobertura } = this.form.controls;
     this.copiado = true;
     inicioDaCobertura.setValue(calendario.inicioDaCobertura ?? '');
     fimDaCobertura.setValue(calendario.fimDaCobertura ?? '');
     calendario.diasNaoUteis.forEach((dia) => this.incluirGrupo(grupoDeDiaCopiado(dia)));
+    return true;
   }
 
   private formularioIntocado(): boolean {
