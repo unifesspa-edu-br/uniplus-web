@@ -92,6 +92,7 @@ describe('CalendariosListaComponent', () => {
     expect(raiz().querySelector('ui-alert')?.textContent).toContain(
       'O processo não usa um calendário sem cobertura declarada.',
     );
+    expect(raiz().querySelector('ui-alert')?.textContent).toContain(ORIENTACAO_SEM_COBERTURA);
     expect(porNome('Marcar vigente 2026.2').getAttribute('aria-describedby')).toBeTruthy();
   });
 

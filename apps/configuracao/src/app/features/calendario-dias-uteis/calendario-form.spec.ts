@@ -110,9 +110,18 @@ describe('formulário de calendário', () => {
     const form = criarFormularioDeCalendario();
     expect(form.controls.inicioDaCobertura.hasError('required')).toBe(true);
     expect(form.controls.fimDaCobertura.hasError('required')).toBe(true);
+    form.markAllAsTouched();
+    expect(erroDaCobertura('inicioDaCobertura', form.controls.inicioDaCobertura)).toBe(
+      'Informe o primeiro dia coberto pelo calendário.',
+    );
+    expect(erroDaCobertura('fimDaCobertura', form.controls.fimDaCobertura)).toBe(
+      'Informe o último dia coberto pelo calendário.',
+    );
     form.controls.inicioDaCobertura.setValue('12026-01-01');
     form.controls.inicioDaCobertura.markAsTouched();
-    expect(erroDaCobertura(form.controls.inicioDaCobertura)).toBe('Informe uma data válida.');
+    expect(erroDaCobertura('inicioDaCobertura', form.controls.inicioDaCobertura)).toBe(
+      'Informe uma data válida.',
+    );
     expect(coberturaDoFormulario(form)).toBeNull();
   });
 
@@ -122,7 +131,7 @@ describe('formulário de calendário', () => {
     form.controls.fimDaCobertura.setValue('2026-06-01');
     form.controls.fimDaCobertura.markAsTouched();
     expect(form.controls.fimDaCobertura.hasError('fimAnteriorAoInicio')).toBe(true);
-    expect(erroDaCobertura(form.controls.fimDaCobertura)).toContain('último dia');
+    expect(erroDaCobertura('fimDaCobertura', form.controls.fimDaCobertura)).toContain('último dia');
     form.controls.inicioDaCobertura.setValue('2026-01-01');
     expect(form.controls.fimDaCobertura.valid).toBe(true);
   });

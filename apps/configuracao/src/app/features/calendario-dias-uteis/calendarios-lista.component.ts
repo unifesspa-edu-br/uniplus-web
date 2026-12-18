@@ -46,6 +46,7 @@ export class CalendariosListaComponent {
 
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
   protected readonly coberturaDe = coberturaDe;
+  protected readonly orientacaoSemCobertura = ORIENTACAO_SEM_COBERTURA;
   protected readonly calendarioVigenteSemCobertura = computed(
     () =>
       this.calendarios().find((calendario) => calendario.vigente && !coberturaDe(calendario)) ??
