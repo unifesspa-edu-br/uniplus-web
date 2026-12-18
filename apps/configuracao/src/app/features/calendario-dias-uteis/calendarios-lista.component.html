@@ -99,7 +99,8 @@
                   [accessibleName]="'Marcar vigente ' + calendario.versaoDoCalendario"
                   [tooltip]="dicaDoMarcarVigente(calendario) ?? 'Marcar vigente'"
                   [description]="dicaDoMarcarVigente(calendario) ?? ''"
-                  [isDisabled]="indisponivel() || dicaDoMarcarVigente(calendario) !== null"
+                  [isDisabled]="indisponivel() || calendario.vigente"
+                  [ariaDisabled]="dicaDoMarcarVigente(calendario) !== null ? true : null"
                   (triggered)="acionarMarcarVigente(calendario)"
                 />
                 <ui-icon-button
