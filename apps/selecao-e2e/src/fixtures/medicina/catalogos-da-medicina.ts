@@ -21,6 +21,7 @@ export const OFERTAS_DA_MEDICINA = [
     turnos: [{ codigo: 'MATUTINO', rotulo: 'Matutino' }],
     codigoEmec: null,
     codigoNoSistemaAcademico: null,
+    identificadorDoCursoNoSistemaAcademico: null,
     vagasAnuaisAutorizadas: 30,
     baseLegal: null,
     atoAutorizacaoMec: null,

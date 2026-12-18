@@ -45,6 +45,7 @@ const ofertaSeed: OfertaCursoDto = {
   turnos: [valorDeTeste(TurnoOfertaCodigo.MATUTINO)],
   codigoEmec: '123456',
   codigoNoSistemaAcademico: null,
+  identificadorDoCursoNoSistemaAcademico: null,
   vagasAnuaisAutorizadas: 40,
   baseLegal: null,
   atoAutorizacaoMec: null,

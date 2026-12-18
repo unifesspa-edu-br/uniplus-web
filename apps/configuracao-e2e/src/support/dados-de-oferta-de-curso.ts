@@ -59,6 +59,7 @@ export const OFERTA: JsonDaApi<OfertaCursoDto> = {
   turnos: [{ codigo: 'MATUTINO', rotulo: 'Matutino' }],
   codigoEmec: '123456',
   codigoNoSistemaAcademico: null,
+  identificadorDoCursoNoSistemaAcademico: null,
   vagasAnuaisAutorizadas: 40,
   baseLegal: null,
   atoAutorizacaoMec: null,

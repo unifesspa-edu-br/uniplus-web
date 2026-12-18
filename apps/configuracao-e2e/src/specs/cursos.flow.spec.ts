@@ -53,12 +53,12 @@ const ofertaSeed = {
   turnos: [{ codigo: 'MATUTINO', rotulo: 'Matutino' }],
   codigoEmec: '123456',
   codigoNoSistemaAcademico: null,
+  identificadorDoCursoNoSistemaAcademico: null,
   vagasAnuaisAutorizadas: 40,
   baseLegal: null,
   atoAutorizacaoMec: null,
   criadoEm: '2026-06-10T12:00:00Z',
 } satisfies JsonDaApi<OfertaCursoDto>;
-
 async function jsonRoute(route: Route, body: unknown, status = 200): Promise<void> {
   if (route.request().method() === 'OPTIONS') {
     await route.fulfill({ status: 204, headers: CORS_HEADERS });
