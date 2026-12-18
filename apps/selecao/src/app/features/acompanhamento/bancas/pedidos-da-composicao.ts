@@ -1,4 +1,5 @@
 import type {
+  ContaEncontradaDto,
   FuncaoNaBancaCodigo,
   PedidoDeConfirmacaoDaComposicao,
   PedidoDeIntegrante,
@@ -10,8 +11,6 @@ import { instanteDoCampo } from '../../processo-seletivo/wizard/shared/fuso-inst
 
 /** O que a pessoa preenche ao incluir um integrante, como o formulário guarda. */
 export interface DadosDoIntegrante {
-  readonly contaId: string;
-  readonly nome: string;
   readonly titularidade: TitularidadeNaBancaCodigo | '';
   readonly funcao: FuncaoNaBancaCodigo | '';
   /** Data e hora no fuso institucional, como o campo de data e hora entrega. */
@@ -21,14 +20,18 @@ export interface DadosDoIntegrante {
 
 /**
  * O pedido de inclusão. A conta é indicada pelo emissor do acesso de quem designa, que é o único
- * do ambiente (ADR-0193), e pelo identificador que a pessoa digitou. O fim da vigência em branco
- * deixa a designação sem data de fim.
+ * do ambiente (ADR-0193), e pelo identificador e o nome da conta que a consulta pelo CPF achou. O
+ * fim da vigência em branco deixa a designação sem data de fim.
  */
-export function pedidoDeIntegrante(emissor: string, dados: DadosDoIntegrante): PedidoDeIntegrante {
+export function pedidoDeIntegrante(
+  emissor: string,
+  conta: ContaEncontradaDto,
+  dados: DadosDoIntegrante,
+): PedidoDeIntegrante {
   return {
     emissor,
-    contaId: dados.contaId.trim(),
-    nome: dados.nome.trim(),
+    contaId: conta.contaId,
+    nome: conta.nomeParaExibicao,
     titularidade: dados.titularidade === '' ? null : dados.titularidade,
     funcao: dados.funcao === '' ? null : dados.funcao,
     vigenteDe: instanteDoCampo(dados.vigenteDe),

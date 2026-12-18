@@ -8,7 +8,7 @@ import {
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
 import type { RecusaDoComando } from './envio-do-comando';
-import { LIMITE_DA_CONTA, LIMITE_DA_PORTARIA, LIMITE_DO_MOTIVO } from './situacao-da-composicao';
+import { LIMITE_DA_PORTARIA, LIMITE_DO_MOTIVO } from './situacao-da-composicao';
 
 const PREFIXO = 'uniplus.selecao.banca.';
 
@@ -24,7 +24,14 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
   motivo_invalido: `O motivo da substituição não é válido. Informe um motivo com até ${LIMITE_DO_MOTIVO} caracteres.`,
   funcao_incompativel:
     'A presidência e a vice-presidência só podem ser de pessoas titulares. Troque a função ou a titularidade da pessoa.',
-  identificacao_da_pessoa_invalida: `A identificação da pessoa não é válida. Informe o identificador da conta no Uni+ com até ${LIMITE_DA_CONTA} caracteres, sem caracteres de controle.`,
+  identificacao_da_pessoa_invalida:
+    'A identificação da pessoa não é válida. Consulte a conta pelo CPF de novo e inclua a pessoa.',
+  conta_nao_encontrada:
+    'Não há conta no Uni+ para este CPF. Peça à pessoa que acesse o Uni+ uma vez e consulte de novo.',
+  limite_de_consultas_excedido:
+    'Você atingiu o limite de consultas de conta por hora. Aguarde antes de consultar de novo.',
+  consulta_de_conta_indisponivel:
+    'A consulta de conta está indisponível no momento. Tente de novo daqui a pouco.',
   inicio_da_vigencia_obrigatorio: TEXTO_DO_INICIO_DA_VIGENCIA,
   nao_encontrada:
     'A banca não consta na configuração publicada do processo, ou você não tem acesso à unidade que responde por ela. Atualize a página e confira a banca.',
