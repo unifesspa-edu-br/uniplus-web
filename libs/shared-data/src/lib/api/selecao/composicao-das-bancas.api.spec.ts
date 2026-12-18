@@ -39,6 +39,13 @@ const DA_ETAPA: LocalDaBanca = { ...DA_FASE, etapaId: ETAPA };
 const RAIZ_DA_FASE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO}/fases/${FASE}`;
 const RAIZ_DA_ETAPA = `${RAIZ_DA_FASE}/etapas/${ETAPA}`;
 
+const CPF = '52998224725';
+const CONTA = {
+  contaId: '6f1c2a7e-0000-4000-8000-000000000001',
+  nomeParaExibicao: 'Fernanda Teste',
+  cpf: CPF,
+};
+
 const INTEGRANTE: PedidoDeIntegrante = {
   emissor: 'https://emissor.exemplo/realms/teste',
   contaId: 'conta-ficticia-0001',
@@ -120,6 +127,67 @@ describe('ComposicaoDasBancasApi', () => {
     const req = controller.expectOne(`${RAIZ_DA_ETAPA}/bancas/${BANCA}/designacoes`);
 
     req.flush(JSON.stringify(DESIGNACAO), { status: 201, statusText: 'Created' });
+
+    expect(isApiOk(await promise)).toBe(true);
+  });
+
+  describe('consultarContaPeloCpf()', () => {
+    function consultar(local = DA_FASE) {
+      const promise = firstValueFrom(
+        api.consultarContaPeloCpf(local, { cpf: CPF }, comRecusaDePermissaoTratadaNaChamada()),
+      );
+      const req = controller.expectOne(`${RAIZ_DA_FASE}/bancas/${BANCA}/consulta-de-conta`);
+      return { promise, req };
+    }
+
+    it('posta na rota da banca da fase com o CPF só no corpo', () => {
+      const { req } = consultar();
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ cpf: CPF });
+      expect(req.request.url).not.toContain(CPF);
+      req.flush(CONTA);
+    });
+
+    it('não leva chave de idempotência', () => {
+      const { req } = consultar();
+
+      expect(req.request.headers.has('Idempotency-Key')).toBe(false);
+      req.flush(CONTA);
+    });
+
+    it('pede a mídia da conta para designação, versão 1', () => {
+      const { req } = consultar();
+
+      expect(req.request.headers.get('Accept')).toBe(
+        buildVendorMimeAccept('conta-para-designacao', 1),
+      );
+      req.flush(CONTA);
+    });
+
+    it('mantém no contexto a marca de quem mostra a recusa de permissão na tela', () => {
+      const { req } = consultar();
+
+      expect(req.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+      req.flush(CONTA);
+    });
+
+    it('devolve a conta encontrada', async () => {
+      const { promise, req } = consultar();
+      req.flush(CONTA);
+
+      const resultado = await promise;
+      expect(isApiOk(resultado) && resultado.data).toEqual(CONTA);
+    });
+  });
+
+  it('consultarContaPeloCpf() na banca da etapa usa a rota da etapa', async () => {
+    const promise = firstValueFrom(
+      api.consultarContaPeloCpf(DA_ETAPA, { cpf: CPF }, comRecusaDePermissaoTratadaNaChamada()),
+    );
+    const req = controller.expectOne(`${RAIZ_DA_ETAPA}/bancas/${BANCA}/consulta-de-conta`);
+
+    req.flush(CONTA);
 
     expect(isApiOk(await promise)).toBe(true);
   });

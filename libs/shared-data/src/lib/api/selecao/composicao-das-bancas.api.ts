@@ -4,8 +4,10 @@ import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import type {
   ComposicaoDaBancaDto,
+  ContaEncontradaDto,
   LocalDaBanca,
   PedidoDeConfirmacaoDaComposicao,
+  PedidoDeConsultaDeConta,
   PedidoDeIntegrante,
   PedidoDeSubstituicao,
 } from './composicao-das-bancas.contrato';
@@ -49,6 +51,24 @@ export class ComposicaoDasBancasApi {
       context,
       headers: ACEITA_JSON,
     });
+  }
+
+  /**
+   * POST `…/consulta-de-conta` — acha a conta da pessoa pelo CPF, pelo tipo de mídia da conta para
+   * designação. Não é comando: não leva chave de idempotência, repetir não muda nada. O CPF vai só
+   * no corpo, nunca na rota. O contexto leva a marca de quem mostra a recusa de permissão na
+   * própria tela.
+   */
+  consultarContaPeloCpf(
+    local: LocalDaBanca,
+    pedido: PedidoDeConsultaDeConta,
+    context: HttpContext,
+  ): Observable<ApiResult<ContaEncontradaDto>> {
+    return this.http.post<ApiResult<ContaEncontradaDto>>(
+      this.rotaDa(local, 'consulta-de-conta'),
+      pedido,
+      { context: withVendorMime('conta-para-designacao', 1, context) },
+    );
   }
 
   /**

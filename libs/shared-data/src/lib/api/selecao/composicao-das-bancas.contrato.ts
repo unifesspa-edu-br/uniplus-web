@@ -1,4 +1,4 @@
-import type { components } from './schema';
+import type { components, operations } from './schema';
 
 export {
   EstadoDaDesignacaoNaBancaCodigo,
@@ -14,6 +14,13 @@ export type PedidoDeConfirmacaoDaComposicao =
   components['schemas']['PedidoDeConfirmacaoDaComposicao'];
 export type PedidoDeSubstituicao = components['schemas']['PedidoDeSubstituicao'];
 export type PedidoDeSuplenteDaPortaria = components['schemas']['PedidoDeSuplenteDaPortaria'];
+
+/** O que se manda para achar a conta de quem vai compor a banca: só o CPF, com ou sem pontuação. */
+export type PedidoDeConsultaDeConta =
+  operations['ConsultarContaParaDesignacaoNaFase']['requestBody']['content']['application/json'];
+
+/** A conta que a consulta encontrou: o identificador para designar, o nome para exibir e o CPF consultado. */
+export type ContaEncontradaDto = components['schemas']['ContaParaDesignacaoDto'];
 
 /**
  * Onde a banca está no processo publicado. A banca da etapa tem `etapaId`; a da fase não o tem, e a
