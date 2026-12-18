@@ -63,7 +63,9 @@ function conferirCronograma(cronograma: CronogramaConferido): readonly string[] 
     ...problemasDasEtapas(fases, etapas, catalogos.fasePorId, catalogos.tipoDaEtapa),
     ...problemasDasJanelasDasEtapas(fases, etapas, catalogos.fasePorId),
     ...problemasDasExigencias(exigencias),
-    ...violacoesDePrecedencia(fases, catalogos.precedencias).map(textoDaViolacao),
+    ...violacoesDePrecedencia(fases, catalogos.precedencias).map((violacao) =>
+      textoDaViolacao(violacao, nomeDaFasePeloCodigo(fases, catalogos.fasePorId)),
+    ),
   ];
 }
 
@@ -128,10 +130,33 @@ function problemasDaJanelaDaFase(
   return problemas;
 }
 
-function textoDaViolacao(violacao: ViolacaoDePrecedencia): string {
-  return violacao.motivo === 'ordem'
-    ? `${violacao.antecessora} precisa vir antes de ${violacao.sucessora} na linha do tempo.`
-    : `${violacao.antecessora} não pode se sobrepor a ${violacao.sucessora}: o cadastro exige que uma termine antes da outra começar.`;
+/** O nome que a pessoa vê na tela para o código da fase; sem a fase no cronograma, o próprio código. */
+function nomeDaFasePeloCodigo(
+  fases: readonly FaseDoCronograma[],
+  fasePorId: ReadonlyMap<string, TipoFaseDto>,
+): (codigo: string) => string {
+  return (codigo) => {
+    const fase = fases.find((candidata) => candidata.codigo === codigo);
+    return fase === undefined ? codigo : descreverFase(fase, fasePorId).nome;
+  };
+}
+
+function textoDaViolacao(
+  { antecessora, sucessora, motivo }: ViolacaoDePrecedencia,
+  nomeDe: (codigo: string) => string,
+): string {
+  const [primeira, segunda] = [nomeDe(antecessora), nomeDe(sucessora)];
+  if (motivo === 'ordem') return `${primeira} precisa vir antes de ${segunda} na linha do tempo.`;
+  if (motivo === 'mesmoMomento') return textoDoMesmoMomento(primeira, segunda);
+  return `${primeira} não pode se sobrepor a ${segunda}: o cadastro exige que uma termine antes da outra começar.`;
+}
+
+function textoDoMesmoMomento(antecessora: string, sucessora: string): string {
+  return (
+    `A fase ${antecessora} vem antes da fase ${sucessora} no cadastro de precedência, e as duas ` +
+    'estão marcadas para acontecer no mesmo momento. Retire a marca "No mesmo momento da anterior" ' +
+    'que junta as duas ou separe-as na ordem do cronograma.'
+  );
 }
 
 /**
