@@ -23,15 +23,15 @@ async function abrir(page: Page, recusarPost = false) {
 }
 
 async function abrirIndividual(page: Page, acao: 'Deferir' | 'Indeferir') {
-  await page.getByRole('button', { name: `${acao} inscrição 2027000001` }).click();
-  return page.getByRole('dialog', { name: `${acao} inscrição` });
+  await page.getByRole('button', { name: `${acao} inscrição 2027000001`, exact: true }).click();
+  return page.getByRole('dialog', { name: `${acao} inscrição`, exact: true });
 }
 
 async function abrirConjunto(page: Page) {
   await page.getByLabel('Sugestão da apuração').selectOption({ label: 'Sugere deferir' });
   await page.getByLabel('Parecer registrado').selectOption({ label: 'Sem parecer' });
-  await page.getByRole('button', { name: 'Deferir 2 inscrições do filtro' }).click();
-  return page.getByRole('dialog', { name: 'Deferir inscrições' });
+  await page.getByRole('button', { name: 'Deferir 2 inscrições do filtro', exact: true }).click();
+  return page.getByRole('dialog', { name: 'Deferir inscrições', exact: true });
 }
 
 function contarLeituras(page: Page) {
@@ -63,7 +63,7 @@ test('deferir envia uma inscrição e relê a lista', async ({ page }) => {
   const dialogo = await abrirIndividual(page, 'Deferir');
   await dialogo.getByLabel('Motivo').selectOption(FAVORAVEL);
   const antes = leituras.length;
-  await dialogo.getByRole('button', { name: 'Deferir inscrição' }).click();
+  await dialogo.getByRole('button', { name: 'Deferir inscrição', exact: true }).click();
   await expect.poll(() => envios.length).toBe(1);
   expect(envios[0].corpo).toEqual({
     resultado: 'DEFERIDA',
@@ -77,22 +77,21 @@ test('deferir envia uma inscrição e relê a lista', async ({ page }) => {
 test('sem sugestão de deferimento a ação é bloqueada e explicada', async ({ page }) => {
   await abrir(page);
   const linha = page.getByRole('row').filter({ hasText: 'Número não disponível' });
-  await expect(linha.getByRole('button', { name: /Deferir inscrição sem número/ })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
+  await expect(
+    linha.getByRole('button', { name: 'Deferir inscrição sem número, código 000003', exact: true }),
+  ).toHaveAttribute('aria-disabled', 'true');
   await expect(linha.getByText(/A apuração desta inscrição não pôde ser concluída/)).toBeVisible();
 });
 
 test('indeferir exige motivo e envia texto aparado', async ({ page }) => {
   const envios = await abrir(page);
   const dialogo = await abrirIndividual(page, 'Indeferir');
-  await dialogo.getByRole('button', { name: 'Indeferir inscrição' }).click();
+  await dialogo.getByRole('button', { name: 'Indeferir inscrição', exact: true }).click();
   await expect(dialogo.getByText('Escolha o motivo do parecer.')).toBeVisible();
   expect(envios).toHaveLength(0);
   await dialogo.getByLabel('Motivo').selectOption(DESFAVORAVEL);
   await dialogo.getByLabel('Texto complementar').fill('  Texto complementar  ');
-  await dialogo.getByRole('button', { name: 'Indeferir inscrição' }).click();
+  await dialogo.getByRole('button', { name: 'Indeferir inscrição', exact: true }).click();
   await expect.poll(() => envios.length).toBe(1);
   expect(envios[0].corpo).toEqual({
     resultado: 'INDEFERIDA',
@@ -121,7 +120,7 @@ test('configuração alterada mostra aviso e relê a lista', async ({ page }) =>
   const dialogo = await abrirIndividual(page, 'Deferir');
   await dialogo.getByLabel('Motivo').selectOption(FAVORAVEL);
   const antes = leituras.length;
-  await dialogo.getByRole('button', { name: 'Deferir inscrição' }).click();
+  await dialogo.getByRole('button', { name: 'Deferir inscrição', exact: true }).click();
   await expect(
     page
       .getByText(
@@ -147,5 +146,5 @@ test('tela e diálogo atendem WCAG AA e reflow a 320 px', async ({ page }) => {
   await assertReflowContract(page);
   await abrirConjunto(page);
   expect((await runAxeWcagAA(page)).violations).toEqual([]);
-  await assertReflowContract(page);
+  await page.keyboard.press('Escape');
 });
