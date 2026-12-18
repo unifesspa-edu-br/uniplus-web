@@ -82,13 +82,20 @@ export class CapacidadesNaBancaDoProcesso {
         ? this.api.obter(processoId, comRecusaDePermissaoTratadaNaChamada())
         : this.api.obter(processoId);
       const resultado = await firstValueFrom(consulta);
-      if (isApiOk(resultado)) return { estado: 'lida', capacidades: resultado.data };
+      if (isApiOk(resultado)) return this.leituraDe(resultado.data);
       if (resultado.status === 404) return { estado: 'lida', capacidades: SEM_CAPACIDADES };
       if (resultado.status === 401 || resultado.status === 403) return { estado: 'recusada' };
     } catch {
       // Sem rede: a pessoa recebe a mesma mensagem das demais falhas passageiras.
     }
     return { estado: 'indisponivel', mensagem: MENSAGEM_INDISPONIVEL };
+  }
+
+  private leituraDe(capacidades: CapacidadesNaBanca): LeituraDeCapacidades {
+    return {
+      estado: 'lida',
+      capacidades: { ...capacidades, bancasDeHomologacao: capacidades.bancasDeHomologacao ?? [] },
+    };
   }
 
   private guardar(processoId: string, leitura: LeituraDeCapacidades): void {

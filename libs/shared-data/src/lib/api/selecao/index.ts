@@ -307,7 +307,6 @@ export {
   type ObrigatoriedadeLegalDto,
   type ObrigatoriedadesLegaisQuery,
 } from './obrigatoriedades-legais.api';
-
 export {
   DocumentoDaConfiguracaoFormularioPaginaTipo as TipoDaPaginaDoFormulario,
   DocumentoDaConfiguracaoFormularioPaginaBloco as BlocoDoFormulario,
@@ -315,7 +314,6 @@ export {
   DocumentoDaConfiguracaoRestricaoDeValorTipo as TipoDaRestricaoDoFormulario,
   DocumentoDaConfiguracaoRestricaoDeValorLimiteDeDataReferenciaDaData as ReferenciaDoLimiteDeData,
 } from './schema';
-
 export {
   OperadorCodigo,
   PapelDaBancaCodigo,
@@ -331,7 +329,6 @@ export {
   FormatoTextoCodigo,
   TipoRestricaoValorCodigo,
 } from './schema';
-
 export { processoSeletivoRequest } from './processo-seletivo.request';
 export {
   VocabulariosDaComprovacaoApi,
@@ -341,7 +338,6 @@ export {
 } from './vocabularios-da-comprovacao.api';
 
 import type { components } from './schema';
-
 export type DataDeReferenciaDoDocumentoInput =
   components['schemas']['DataDeReferenciaDoDocumentoInput'];
 export type DataDeReferenciaDoDocumentoDto =
@@ -399,3 +395,7 @@ export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request'
 export { distribuicoesDoProcessoRequest } from './distribuicoes-do-processo.request';
 export { CapacidadesNaBancaApi } from './capacidades-na-banca.api';
 export * from './capacidades-na-banca.contrato';
+
+export { DecisoesDaHomologacaoApi } from './decisoes-da-homologacao.api';
+export * from './decisoes-da-homologacao.contrato';
+export * from './limite-do-pedido';

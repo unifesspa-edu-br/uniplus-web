@@ -3,6 +3,7 @@ import {
   CapacidadesNaBanca,
   SEM_CAPACIDADES,
   podeAgirNasNotasDoEnem,
+  podeDecidirAHomologacao,
   podeEntrarNasNotasDoEnem,
 } from './capacidades-na-banca';
 
@@ -32,6 +33,12 @@ describe('regras das capacidades na banca', () => {
       expect(podeEntrarNasNotasDoEnem(com({ [campo]: true }))).toBe(true);
     },
   );
+
+  it('representa a ausência de bancas e decide pela capacidade', () => {
+    expect(SEM_CAPACIDADES.bancasDeHomologacao).toEqual([]);
+    expect(podeDecidirAHomologacao(SEM_CAPACIDADES)).toBe(false);
+    expect(podeDecidirAHomologacao(com({ decidirHomologacao: true }))).toBe(true);
+  });
 
   it('decidir a homologação não abre as notas do ENEM', () => {
     expect(podeEntrarNasNotasDoEnem(com({ decidirHomologacao: true }))).toBe(false);

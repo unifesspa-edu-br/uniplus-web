@@ -1,3 +1,5 @@
+import type { BancaDeHomologacaoDto } from '@uniplus/shared-data/selecao';
+
 /**
  * O que a pessoa pode fazer no processo pelas bancas em que está designada. É o tipo que a guarda, a
  * lista, o acompanhamento e as telas consomem; quem lê a API entrega o contrato já neste formato.
@@ -8,6 +10,7 @@ export interface CapacidadesNaBanca {
   readonly consultarRetornoDoInep: boolean;
   readonly consultarEnviosDoInep: boolean;
   readonly decidirHomologacao: boolean;
+  readonly bancasDeHomologacao: readonly BancaDeHomologacaoDto[];
 }
 
 /** Sem designação, sem concessão ou sem banca elegível a consulta devolve tudo falso. */
@@ -17,6 +20,7 @@ export const SEM_CAPACIDADES: CapacidadesNaBanca = {
   consultarRetornoDoInep: false,
   consultarEnviosDoInep: false,
   decidirHomologacao: false,
+  bancasDeHomologacao: [],
 };
 
 /** A entrada nas notas do ENEM é oferecida a quem gera o envio ou importa o retorno. */
@@ -31,4 +35,9 @@ export function podeEntrarNasNotasDoEnem(capacidades: CapacidadesNaBanca): boole
     capacidades.consultarRetornoDoInep ||
     capacidades.consultarEnviosDoInep
   );
+}
+
+/** Único lugar que conhece o nome do campo, que ainda pode mudar por decisão do líder técnico. */
+export function podeDecidirAHomologacao(capacidades: CapacidadesNaBanca): boolean {
+  return capacidades.decidirHomologacao;
 }

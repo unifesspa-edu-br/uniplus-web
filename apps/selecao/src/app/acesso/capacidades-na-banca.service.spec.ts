@@ -12,6 +12,7 @@ import type { CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
 import { HttpContext, HttpHeaders } from '@angular/common/http';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SEM_CAPACIDADES } from './capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from './capacidades-na-banca.service';
 
 const PROCESSO = '01960000-0000-7000-0000-000000000001';
@@ -24,6 +25,7 @@ const DTO: CapacidadesNaBancaDto = {
   consultarRetornoDoInep: true,
   consultarEnviosDoInep: false,
   decidirHomologacao: false,
+  bancasDeHomologacao: [],
 };
 
 const ok = (data: CapacidadesNaBancaDto): ApiResult<CapacidadesNaBancaDto> =>
@@ -67,6 +69,22 @@ describe('CapacidadesNaBancaDoProcesso', () => {
     expect(servico.capacidadesDe(OUTRO_PROCESSO)).toEqual({ estado: 'lendo' });
   });
 
+  it('preserva as bancas informadas pela API', async () => {
+    const bancas = [{ faseId: 'fase', bancaId: 'banca', nome: 'Banca' }];
+    obter.mockReturnValue(of(ok({ ...DTO, bancasDeHomologacao: bancas })));
+    expect(await servico.ler(PROCESSO)).toEqual({
+      estado: 'lida',
+      capacidades: { ...DTO, bancasDeHomologacao: bancas },
+    });
+  });
+
+  it('trata a ausência das bancas como lista vazia', async () => {
+    const { bancasDeHomologacao, ...antigo } = DTO;
+    expect(bancasDeHomologacao).toEqual([]);
+    obter.mockReturnValue(of(ok(antigo as CapacidadesNaBancaDto)));
+    expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
+  });
+
   it('lê de novo a cada chamada de ler, porque a API não guarda cache', async () => {
     obter.mockReturnValue(of(ok(DTO)));
     await servico.ler(PROCESSO);
@@ -93,9 +111,7 @@ describe('CapacidadesNaBancaDoProcesso', () => {
 
     const leitura = await servico.ler(PROCESSO);
 
-    expect(leitura.estado === 'lida' && Object.values(leitura.capacidades).every((v) => !v)).toBe(
-      true,
-    );
+    expect(leitura).toEqual({ estado: 'lida', capacidades: SEM_CAPACIDADES });
   });
 
   it.each([401, 403])('trata %i como recusada', async (status) => {
