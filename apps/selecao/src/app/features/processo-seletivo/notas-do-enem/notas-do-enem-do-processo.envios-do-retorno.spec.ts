@@ -12,6 +12,8 @@ import {
   processo,
   providersDaTela,
   responderALeituraInicial,
+  capacidadesDaTela,
+  TODAS_AS_CAPACIDADES,
 } from './notas-do-enem.testing';
 
 const ROTA_ENVIOS = `${ROTA_EDICAO}/envios-ao-inep`;
@@ -38,7 +40,23 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
     notas = fixture.debugElement.injector.get(NotasDoEnemDoProcesso);
   });
 
-  afterEach(() => controller.verify());
+  afterEach(() => {
+    controller.verify();
+    capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
+  });
+
+  it.each([false, true])(
+    'consulta os envios do retorno conforme a capacidade %s',
+    async (permitido) => {
+      capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: permitido });
+      const escolha = notas.escolherEdicaoDeRetorno('2025');
+      controller.expectOne(ROTA_LOTES).flush([]);
+      if (permitido) controller.expectOne(ROTA_ENVIOS).flush([]);
+      else controller.expectNone(ROTA_ENVIOS);
+      await escolha;
+      expect(notas.enviosDoRetorno().estado).toBe(permitido ? 'lido' : 'lendo');
+    },
+  );
 
   async function escolherEdicaoDeRetorno(envios: readonly object[]): Promise<void> {
     const escolha = notas.escolherEdicaoDeRetorno('2025');

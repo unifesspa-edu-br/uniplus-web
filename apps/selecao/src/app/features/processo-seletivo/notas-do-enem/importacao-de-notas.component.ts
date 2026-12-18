@@ -106,6 +106,14 @@ export class ImportacaoDeNotasComponent {
   protected readonly importando = signal(false);
   protected readonly recusa = signal<RecusaExplicada | null>(null);
   protected readonly resultado = signal<ImportacaoDeNotasDto | null>(null);
+  protected readonly podeImportar = computed(() => {
+    const capacidades = this.notas.capacidades();
+    return capacidades.importarRetornoDoInep && capacidades.consultarEnviosDoInep;
+  });
+  protected readonly semAcessoAosEnvios = computed(() => {
+    const capacidades = this.notas.capacidades();
+    return capacidades.importarRetornoDoInep && !capacidades.consultarEnviosDoInep;
+  });
 
   /** As edições com envios lidos e nenhum gerado: não há parte a que um retorno responda. */
   protected readonly nenhumEnvioGerado = computed(
@@ -167,7 +175,7 @@ export class ImportacaoDeNotasComponent {
   }
 
   protected async importar(): Promise<void> {
-    if (!this.notas.capacidades().importarRetornoDoInep || this.importando()) return;
+    if (!this.podeImportar() || this.importando()) return;
     this.limparResultado();
 
     const escolhido = this.notas.escolhidoDeRetorno();
