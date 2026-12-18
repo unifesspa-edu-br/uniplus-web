@@ -13,6 +13,21 @@ function daOferta(
   return ofertas.map((oferta) => (oferta.ofertaCursoId === ofertaCursoId ? nova(oferta) : oferta));
 }
 
+/** A base dos identificadores dos campos do editor da oferta própria. */
+export function idBaseDaOfertaPropria(ofertaCursoId: string): string {
+  return `f-propria-${ofertaCursoId}`;
+}
+
+/** O título do editor da oferta própria, que recebe o foco quando ele abre. */
+export function idDoTituloDaOfertaPropria(ofertaCursoId: string): string {
+  return `${idBaseDaOfertaPropria(ofertaCursoId)}-titulo`;
+}
+
+/** A ação da linha da oferta no quadro, que recebe o foco quando o editor fecha. */
+export function idDaAcaoConfigurarAParte(ofertaCursoId: string): string {
+  return `configurar-a-parte-${ofertaCursoId}`;
+}
+
 /** Só marca a oferta: ela segue com o que tem, e o padrão deixa de reescrevê-la. */
 export function comConfiguracaoPropria(
   ofertas: readonly DistribuicaoDeVagas[],

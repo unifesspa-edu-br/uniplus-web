@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   effect,
+  EnvironmentInjector,
   inject,
   input,
   untracked,
@@ -14,6 +15,7 @@ import { codigoComNome } from '@uniplus/shared-utils';
 
 import { DistribuicaoDeVagas } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import { regraPorChave } from '../../../shared/regra-por-chave';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import {
@@ -23,6 +25,7 @@ import {
 import { ehRamoFederal } from '../composicao-de-vagas';
 import { padraoAposTrocarDeRegra, trocaDescartaEscolhasDaOferta } from '../edicao-do-padrao';
 import { modalidadesDoRol } from '../modalidades-da-distribuicao';
+import { idBaseDaOfertaPropria, idDaAcaoConfigurarAParte } from '../oferta-propria';
 import { PadraoDoEdital } from '../padrao-do-edital';
 import { ConferenciaDoQuadro } from '../servicos/conferencia-do-quadro.service';
 import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
@@ -50,13 +53,15 @@ export class OfertaPropriaComponent {
   protected readonly estado = inject(EstadoDoPassoDeVagas);
   private readonly conferencia = inject(ConferenciaDoQuadro);
   private readonly construtor = inject(NonNullableFormBuilder);
+  /** Do aplicativo, e não do componente: este é destruído antes de o foco poder ser devolvido. */
+  private readonly injetorDoAplicativo = inject(EnvironmentInjector);
   protected readonly codigoComNome = codigoComNome;
   protected readonly avisoDaTrocaDeRegra = AVISO_DA_TROCA_DE_REGRA;
 
   protected readonly rotulo = computed(() =>
     this.catalogos.rotuloDaOfertaOuSemNome(this.oferta().ofertaCursoId),
   );
-  protected readonly idBase = computed(() => `f-propria-${this.oferta().ofertaCursoId}`);
+  protected readonly idBase = computed(() => idBaseDaOfertaPropria(this.oferta().ofertaCursoId));
   protected readonly ehFederal = computed(() => ehRamoFederal(this.oferta().ramoDaDistribuicao));
 
   protected readonly problemas = computed(() => [
@@ -221,8 +226,11 @@ export class OfertaPropriaComponent {
     });
   }
 
+  /** O editor sai da tela com a troca de ramo: o foco volta à ação da mesma oferta no quadro. */
   protected voltarAoPadrao(): void {
-    this.estado.voltarAoPadrao(this.oferta().ofertaCursoId);
+    const ofertaCursoId = this.oferta().ofertaCursoId;
+    this.estado.voltarAoPadrao(ofertaCursoId);
+    focarAposRenderizar(this.injetorDoAplicativo, idDaAcaoConfigurarAParte(ofertaCursoId));
   }
 
   private alterar(patch: Parameters<EstadoDoPassoDeVagas['alterarOferta']>[1]): void {
