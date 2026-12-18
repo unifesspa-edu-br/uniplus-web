@@ -1,0 +1,110 @@
+<ui-dialog [(visible)]="aberto" heading="Deferir inscrições" [dismissible]="!ocupado()">
+  <div [id]="idDoCorpo">
+    <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
+    <p>{{ descricaoDoEscopo() }}</p>
+    @if (catalogo.erro()) {
+      <ui-falha-de-leitura titulo="Não foi possível carregar os motivos" [leitura]="leitura" />
+    }
+    @if (!catalogo.carregando() && !catalogo.erro() && opcoes().length === 0) {
+      <ui-alert variant="warning"
+        >Não há motivo cadastrado para este parecer na homologação das inscrições. Peça o cadastro
+        do motivo à unidade responsável e tente de novo.</ui-alert
+      >
+    }
+    @if (servico.etapa() === 'contagem-mudou') {
+      <p role="alert">
+        A quantidade mudou: agora
+        {{
+          servico.novaQuantidade() === 1
+            ? 'é 1 inscrição'
+            : 'são ' + servico.novaQuantidade() + ' inscrições'
+        }}. Confira e confirme de novo.
+      </p>
+    }
+    @if (servico.etapa() === 'falha-na-leitura') {
+      <p role="alert">{{ servico.textoDaFalhaNaLeitura }}</p>
+    }
+    @if (servico.etapa() === 'interrompido' && servico.recusa() && !servico.incerta()) {
+      <p>
+        Neste pedido nenhuma inscrição foi deferida. Já deferidas antes:
+        {{ servico.feitas().toLocaleString('pt-BR') }}.
+      </p>
+      <ul>
+        @for (inscricao of servico.inscricoesRecusadas(); track inscricao.inscricaoId) {
+          <li>
+            {{
+              inscricao.numero ||
+                'inscrição sem número, código ' + inscricao.inscricaoId.slice(-6).toUpperCase()
+            }}: {{ inscricao.mensagens.join(' ') }}
+          </li>
+        }
+      </ul>
+    }
+    <fieldset
+      role="none"
+      [attr.aria-busy]="ocupado() ? 'true' : null"
+      [disabled]="ocupado() || servico.etapa() === 'interrompido' || catalogo.carregando()"
+      style="border: 0; margin: 0; padding: 0; min-width: 0"
+    >
+      <ui-select
+        fieldLabel="Motivo"
+        placeholderText="Escolha o motivo"
+        [isRequired]="true"
+        [choices]="opcoes()"
+        [formControl]="motivo"
+        [invalid]="erroDeMotivo() !== ''"
+        [errorMessage]="erroDeMotivo()"
+      />
+    </fieldset>
+    <p role="status" aria-live="polite">
+      @if (servico.etapa() === 'lendo') {
+        Lendo as inscrições…
+      }
+      @if (servico.etapa() === 'enviando') {
+        {{ servico.deveParar() ? 'Parando depois do pedido atual…' : servico.progresso() }}
+      }
+      @if (servico.etapa() === 'concluido') {
+        {{ servico.feitas().toLocaleString('pt-BR') }} inscrições deferidas.
+      }
+      @if (servico.etapa() === 'interrompido' && !servico.incerta()) {
+        @if (servico.feitas() === 0) {
+          Nenhuma inscrição foi deferida.
+        } @else {
+          {{ servico.feitas() === 1 ? 'Foi deferida' : 'Foram deferidas' }}
+          {{ servico.feitas().toLocaleString('pt-BR') }} de
+          {{ servico.total().toLocaleString('pt-BR') }}
+          {{ servico.total() === 1 ? 'inscrição' : 'inscrições' }} antes da interrupção. As demais
+          continuam sem parecer.
+        }
+      }
+    </p>
+    @if (servico.etapa() === 'enviando') {
+      <button type="button" (click)="servico.parar()">Parar depois do pedido atual</button>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [disabled]="ocupado()"
+      (click)="fechar()"
+    >
+      {{ servico.etapa() === 'interrompido' && !servico.incerta() ? 'Fechar' : 'Cancelar' }}
+    </button>
+    @if (servico.incerta()) {
+      <button type="button" class="btn btn--primary" [disabled]="ocupado()" (click)="repetir()">
+        Repetir
+      </button>
+    } @else if (servico.etapa() !== 'interrompido') {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="ocupado() || motivo.invalid || catalogo.carregando() || opcoes().length === 0"
+        [attr.aria-busy]="ocupado() ? 'true' : null"
+        (click)="confirmar()"
+      >
+        {{ confirmacao() }}
+      </button>
+    }
+  </ng-container>
+</ui-dialog>
