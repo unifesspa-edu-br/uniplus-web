@@ -46,8 +46,10 @@ export class CalendariosListaComponent {
 
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
   protected readonly coberturaDe = coberturaDe;
-  protected readonly vigenteSemCobertura = computed(() =>
-    this.calendarios().some((calendario) => calendario.vigente && !coberturaDe(calendario)),
+  protected readonly calendarioVigenteSemCobertura = computed(
+    () =>
+      this.calendarios().find((calendario) => calendario.vigente && !coberturaDe(calendario)) ??
+      null,
   );
   protected readonly dicaDoVigente = 'Marque outro dataset como vigente';
   protected readonly dicaDaRemocaoDoVigente =

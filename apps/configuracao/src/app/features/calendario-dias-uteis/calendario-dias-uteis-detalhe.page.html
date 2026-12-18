@@ -48,9 +48,23 @@
 </dl>
 @if (store.cobertura()) {
 <p class="field__hint">{{ orientacaoParaAmpliar }}</p>
+<a
+  class="btn btn--secondary btn--sm"
+  [routerLink]="['/calendario-dias-uteis/novo']"
+  [queryParams]="{ copiarDe: store.calendarioId() }"
+  >Criar calendário a partir deste</a
+>
 } @else {
 <ui-alert variant="warning" heading="Calendário sem cobertura declarada">
   {{ orientacaoSemCobertura }}
+  <div alertaAcoes class="list-state__retry">
+    <a
+      class="btn btn--secondary btn--sm"
+      [routerLink]="['/calendario-dias-uteis/novo']"
+      [queryParams]="{ copiarDe: store.calendarioId() }"
+      >Criar calendário a partir deste</a
+    >
+  </div>
 </ui-alert>
 }
 
