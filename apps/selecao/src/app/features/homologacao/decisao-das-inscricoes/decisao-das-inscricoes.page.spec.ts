@@ -15,6 +15,8 @@ import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
+import { contagem, lista } from './decisao-das-inscricoes.testing';
+import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
 
 const parametros = convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'banca' });
 const url =
@@ -56,7 +58,7 @@ describe('DecisaoDasInscricoesPage', () => {
     TestBed.tick();
     return fixture;
   };
-  const responder = () => http.expectOne((req) => req.url === url);
+  const responder = () => lista(http, url);
   const atualizar = async (
     fixture: ReturnType<typeof TestBed.createComponent<DecisaoDasInscricoesPage>>,
   ) => {
@@ -64,6 +66,43 @@ describe('DecisaoDasInscricoesPage', () => {
     TestBed.tick();
     fixture.detectChanges();
   };
+
+  it.each([
+    [1, '1 inscrição cuja'],
+    [3, '3 inscrições cuja'],
+  ])('apresenta aviso para %s inscrições', async (total, texto) => {
+    const fixture = await abrir();
+    contagem(http, url).flush([], { headers: { 'X-Total-Count': String(total) } });
+    responder().flush([]);
+    await atualizar(fixture);
+    expect(fixture.nativeElement.textContent.replace(/\s+/g, ' ')).toContain(texto);
+  });
+
+  it('relê capacidades e lista após eventos conjuntos do diálogo', async () => {
+    const fixture = await abrir();
+    responder().flush([
+      {
+        inscricaoId: 'a',
+        numeroInscricao: '101',
+        sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' },
+      },
+    ]);
+    await atualizar(fixture);
+    fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').click();
+    await atualizar(fixture);
+    http.expectOne((req) => req.url.endsWith('/motivos-de-decisao')).flush([]);
+    const dialogo = fixture.debugElement.query(By.directive(DeferirEmConjuntoDialogComponent));
+    dialogo.componentInstance.decidido.emit(3);
+    dialogo.componentInstance.mudouAConfiguracao.emit();
+    await atualizar(fixture);
+    await atualizar(fixture);
+    expect(ler).toHaveBeenCalledTimes(2);
+    responder().flush([]);
+    expect(TestBed.inject(NotificationService).success).toHaveBeenCalledTimes(1);
+    expect(TestBed.inject(NotificationService).success).toHaveBeenCalledWith(
+      '3 inscrições deferidas.',
+    );
+  });
 
   it('abre o indeferimento da segunda inscrição e relê a lista ao decidir', async () => {
     const fixture = await abrir();
@@ -202,15 +241,13 @@ describe('DecisaoDasInscricoesPage', () => {
     fixture.detectChanges();
     await Promise.resolve();
     TestBed.tick();
-    http
-      .expectOne((req) => req.url === url)
-      .flush([
-        {
-          inscricaoId: 'i',
-          numeroInscricao: '123',
-          sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' },
-        },
-      ]);
+    responder().flush([
+      {
+        inscricaoId: 'i',
+        numeroInscricao: '123',
+        sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' },
+      },
+    ]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('123');
@@ -277,15 +314,13 @@ describe('DecisaoDasInscricoesPage', () => {
     fixture.detectChanges();
     await Promise.resolve();
     TestBed.tick();
-    http
-      .expectOne((req) => req.url === url)
-      .flush([
-        {
-          inscricaoId: 'i',
-          numeroInscricao: '123',
-          apuracaoRecusada: { codigo: 'X', rotulo: 'Falha fictícia' },
-        },
-      ]);
+    responder().flush([
+      {
+        inscricaoId: 'i',
+        numeroInscricao: '123',
+        apuracaoRecusada: { codigo: 'X', rotulo: 'Falha fictícia' },
+      },
+    ]);
     await fixture.whenStable();
     fixture.detectChanges();
     const tabela = fixture.nativeElement.querySelector('table');

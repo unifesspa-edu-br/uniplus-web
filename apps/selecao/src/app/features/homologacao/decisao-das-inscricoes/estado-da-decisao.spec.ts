@@ -8,6 +8,7 @@ import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-ban
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
+import { contagem, ehContagem, lista } from './decisao-das-inscricoes.testing';
 
 const local = { processoId: 'processo', faseId: 'fase', bancaId: 'banca' };
 const rota =
@@ -27,7 +28,7 @@ describe('EstadoDaDecisao', () => {
     await Promise.resolve();
     TestBed.tick();
   };
-  const pedido = () => http.expectOne((req) => req.url === rota);
+  const pedido = () => lista(http, rota);
   const iniciar = async () => {
     estado.iniciar(local);
     await propagar();
@@ -53,6 +54,61 @@ describe('EstadoDaDecisao', () => {
     await iniciar();
     expect(estado.acesso()).toBe('negado');
     http.expectNone((req) => req.url === rota);
+  });
+
+  it('aguarda acesso permitido antes de consultar a contagem', async () => {
+    let liberar!: (valor: { estado: 'lida'; capacidades: typeof capacidades }) => void;
+    ler.mockReturnValue(new Promise((resolve) => (liberar = resolve)));
+    estado.iniciar(local);
+    await propagar();
+    http.expectNone((req) => req.url === rota);
+    liberar({ estado: 'lida', capacidades });
+    await propagar();
+    contagem(http, rota).flush([], { headers: { 'X-Total-Count': '0' } });
+    pedido().flush([]);
+    expect(estado.acesso()).toBe('permitido');
+  });
+
+  it.each([0, 3])('calcula apuração incompleta com contagem %s', async (total) => {
+    await iniciar();
+    contagem(http, rota).flush([], { headers: { 'X-Total-Count': String(total) } });
+    pedido().flush([]);
+    await propagar();
+    expect(estado.quantidadeSemSugestao()).toBe(total);
+    expect(estado.temApuracaoNaoConcluida()).toBe(total > 0);
+  });
+
+  it('usa as linhas quando a contagem falha', async () => {
+    await iniciar();
+    contagem(http, rota).flush({}, { status: 500, statusText: 'Erro' });
+    pedido().flush([{ inscricaoId: 'i', apuracaoRecusada: { codigo: 'X', rotulo: 'Falha' } }]);
+    await propagar();
+    expect(estado.acesso()).toBe('permitido');
+    expect(estado.temApuracaoNaoConcluida()).toBe(true);
+  });
+
+  it('não solicita contagem adicional no filtro sem sugestão', async () => {
+    await iniciar();
+    pedido().flush([]);
+    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'sem-sugestao' });
+    await propagar();
+    http.expectNone((req) => ehContagem(req, rota));
+    pedido().flush([], { headers: { 'X-Total-Count': '3' } });
+    await propagar();
+    expect(estado.quantidadeSemSugestao()).toBe(3);
+  });
+
+  it('repete a contagem ao atualizar', async () => {
+    await iniciar();
+    contagem(http, rota).flush([], { headers: { 'X-Total-Count': '0' } });
+    pedido().flush([]);
+    await propagar();
+    estado.atualizar();
+    await propagar();
+    contagem(http, rota).flush([], { headers: { 'X-Total-Count': '3' } });
+    pedido().flush([]);
+    await propagar();
+    expect(estado.quantidadeSemSugestao()).toBe(3);
   });
 
   it('consulta a lista e monta linhas e escopo', async () => {

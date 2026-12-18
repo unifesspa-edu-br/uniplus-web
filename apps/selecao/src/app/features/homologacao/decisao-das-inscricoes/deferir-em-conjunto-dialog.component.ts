@@ -117,8 +117,10 @@ export class DeferirEmConjuntoDialogComponent {
   }
 
   private terminar(): void {
-    if (this.servico.etapa() === 'interrompido' && mudouConfiguracao(this.servico.recusa()))
+    if (this.servico.etapa() === 'interrompido' && mudouConfiguracao(this.servico.recusa())) {
+      this.notificarDecididas();
       this.mudouAConfiguracao.emit();
+    }
     if (this.servico.etapa() === 'concluido') {
       this.aberto.set(false);
     } else if (this.servico.etapa() === 'contagem-mudou') {
@@ -136,11 +138,15 @@ export class DeferirEmConjuntoDialogComponent {
   }
 
   private aoFechar(): void {
+    this.notificarDecididas();
+    if (!this.servico.incerta()) this.servico.recomecar();
+  }
+
+  private notificarDecididas(): void {
     const feitas = this.servico.feitas();
     if (feitas > this.notificadas) {
-      this.decidido.emit(feitas);
       this.notificadas = feitas;
+      this.decidido.emit(feitas);
     }
-    if (!this.servico.incerta()) this.servico.recomecar();
   }
 }
