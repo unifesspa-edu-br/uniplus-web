@@ -19,7 +19,9 @@
           <th scope="col">Parte</th>
           <th scope="col" class="table-responsive__num">CPFs</th>
           <th scope="col">Retorno</th>
-          <th scope="col" class="table-responsive__actions">Ação</th>
+          @if (podeBaixar()) {
+            <th scope="col" class="table-responsive__actions">Ação</th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -34,17 +36,19 @@
                 Pendente
               }
             </td>
-            <td class="table-responsive__actions" data-label="Ação">
-              <button
-                type="button"
-                class="btn btn--tertiary btn--sm"
-                [disabled]="baixando() !== null"
-                [attr.aria-busy]="baixando() === parte.numero ? 'true' : null"
-                (click)="baixar(parte.numero)"
-              >
-                {{ baixando() === parte.numero ? 'Baixando…' : 'Baixar parte ' + parte.numero }}
-              </button>
-            </td>
+            @if (podeBaixar()) {
+              <td class="table-responsive__actions" data-label="Ação">
+                <button
+                  type="button"
+                  class="btn btn--tertiary btn--sm"
+                  [disabled]="baixando() !== null"
+                  [attr.aria-busy]="baixando() === parte.numero ? 'true' : null"
+                  (click)="baixar(parte.numero)"
+                >
+                  {{ baixando() === parte.numero ? 'Baixando…' : 'Baixar parte ' + parte.numero }}
+                </button>
+              </td>
+            }
           </tr>
         }
       </tbody>

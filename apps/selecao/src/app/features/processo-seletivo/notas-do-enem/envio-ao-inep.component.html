@@ -63,6 +63,10 @@
         }
       </div>
 
+      @if (envio !== null && !notas.capacidades().consultarEnviosDoInep) {
+        <sel-partes-do-envio [envio]="envio" />
+      }
+
       <sel-orientacoes-do-enem tipo="ENVIO" />
     }
 

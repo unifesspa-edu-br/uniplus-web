@@ -52,6 +52,7 @@ export class PartesDoEnvioComponent {
   private readonly idDoEnvio = computed(() => this.envio().id);
 
   protected readonly total = formatarTotal;
+  protected readonly podeBaixar = computed(() => this.notas.capacidades().gerarEnvioAoInep);
   protected readonly retornoDaParte = retornoDaParte;
   /** O número da parte cujo arquivo está sendo baixado; uma parte por vez. */
   protected readonly baixando = signal<number | null>(null);
@@ -67,6 +68,7 @@ export class PartesDoEnvioComponent {
   }
 
   protected async baixar(numero: number): Promise<void> {
+    if (!this.podeBaixar()) return;
     const escolhido = this.notas.escolhidoDeEnvio();
     if (this.baixando() !== null || escolhido === null) return;
     this.recusa.set(null);
@@ -107,8 +109,15 @@ export class PartesDoEnvioComponent {
   ): void {
     if (!mesmoEscopo(this.notas.escolhidoDeEnvio(), escolhido)) return;
     if (this.envio().id !== envioId) return;
-    this.recusa.set(explicarRecusa(problema, 'parte'));
+    this.recusa.set(this.explicar(problema));
     afterNextRender(() => this.alerta()?.focar(), { injector: this.injector });
     if (pedeRelerEnvios(problema)) void this.notas.recarregarEnvios();
+  }
+
+  private explicar(problema: ProblemDetails): RecusaExplicada {
+    const recusa = explicarRecusa(problema, 'parte');
+    return pedeRelerEnvios(problema) && !this.notas.capacidades().consultarEnviosDoInep
+      ? { ...recusa, orientacao: 'Se persistir, acione a equipe responsável.' }
+      : recusa;
   }
 }

@@ -24,6 +24,7 @@ import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { HistoricoDeEnviosComponent } from './historico-de-envios.component';
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
+import { PartesDoEnvioComponent } from './partes-do-envio.component';
 import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
 import { acompanharLeiautes, leiauteDaChave } from './leiautes';
 import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
@@ -50,6 +51,7 @@ function identificarPedido(escolhido: EscopoDaEdicaoDoEnem, leiaute: LeiauteEsco
     AlertaDeRecusaComponent,
     HistoricoDeEnviosComponent,
     OrientacoesDoEnemComponent,
+    PartesDoEnvioComponent,
     SeletorDeEdicaoComponent,
     SeletorDeLeiauteComponent,
   ],
