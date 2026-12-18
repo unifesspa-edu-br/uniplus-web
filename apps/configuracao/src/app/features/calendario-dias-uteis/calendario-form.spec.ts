@@ -4,12 +4,18 @@ import {
   comandoDeCriacaoDoCalendario,
   criarFormularioDeCalendario,
   dataEstaDuplicada,
+  coberturaDoFormulario,
+  controleDoCabecalho,
+  erroDaCobertura,
+  restricoesDaData,
 } from './calendario-form';
 import { aplicarAbrangencia, criarGrupoDeDiaNaoUtil } from './dia-nao-util-form';
 
 function formularioComDias(...dias: Array<[AbrangenciaCodigo, string]>) {
   const form = criarFormularioDeCalendario();
   form.controls.versaoDoCalendario.setValue('2026.1');
+  form.controls.inicioDaCobertura.setValue('2026-01-01');
+  form.controls.fimDaCobertura.setValue('2026-12-31');
   for (const [abrangencia, data] of dias) {
     const grupo = criarGrupoDeDiaNaoUtil();
     grupo.controls.abrangencia.setValue(abrangencia);
@@ -95,6 +101,51 @@ describe('formulário de calendário', () => {
     const comando = comandoDeCriacaoDoCalendario(form);
 
     expect(comando?.versaoDoCalendario).toBe('2026.1');
+    expect(comando?.inicioDaCobertura).toBe('2026-01-01');
+    expect(comando?.fimDaCobertura).toBe('2026-12-31');
     expect(comando?.diasNaoUteis.map((dia) => dia.data)).toEqual(['2026-09-07', '2026-10-01']);
+  });
+
+  it('exige as duas datas e recusa ano com cinco dígitos', () => {
+    const form = criarFormularioDeCalendario();
+    expect(form.controls.inicioDaCobertura.hasError('required')).toBe(true);
+    expect(form.controls.fimDaCobertura.hasError('required')).toBe(true);
+    form.controls.inicioDaCobertura.setValue('12026-01-01');
+    form.controls.inicioDaCobertura.markAsTouched();
+    expect(erroDaCobertura(form.controls.inicioDaCobertura)).toBe('Informe uma data válida.');
+    expect(coberturaDoFormulario(form)).toBeNull();
+  });
+
+  it('recusa fim anterior e revalida quando o início é corrigido', () => {
+    const form = formularioComDias();
+    form.controls.inicioDaCobertura.setValue('2026-12-31');
+    form.controls.fimDaCobertura.setValue('2026-06-01');
+    form.controls.fimDaCobertura.markAsTouched();
+    expect(form.controls.fimDaCobertura.hasError('fimAnteriorAoInicio')).toBe(true);
+    expect(erroDaCobertura(form.controls.fimDaCobertura)).toContain('último dia');
+    form.controls.inicioDaCobertura.setValue('2026-01-01');
+    expect(form.controls.fimDaCobertura.valid).toBe(true);
+  });
+
+  it('acumula duplicidade e dia fora da cobertura e deixa de conferir sem período completo', () => {
+    const form = formularioComDias(
+      [AbrangenciaCodigo.NACIONAL, '2026-09-07'],
+      [AbrangenciaCodigo.NACIONAL, '2026-09-07'],
+    );
+    form.controls.fimDaCobertura.setValue('2026-06-01');
+    const dia = form.controls.diasNaoUteis.at(0);
+    expect(form.hasError('diaForaDaCobertura')).toBe(true);
+    expect(restricoesDaData(form, dia)).toEqual({ duplicada: true, foraDaCobertura: true });
+    form.controls.fimDaCobertura.setValue('');
+    expect(form.hasError('diaForaDaCobertura')).toBe(false);
+    expect(restricoesDaData(form, dia).foraDaCobertura).toBe(false);
+  });
+
+  it('encontra os campos do cabeçalho apontados pelo servidor', () => {
+    const form = formularioComDias();
+    expect(controleDoCabecalho(form, 'VersaoDoCalendario')).toBe(form.controls.versaoDoCalendario);
+    expect(controleDoCabecalho(form, 'InicioDaCobertura')).toBe(form.controls.inicioDaCobertura);
+    expect(controleDoCabecalho(form, 'FimDaCobertura')).toBe(form.controls.fimDaCobertura);
+    expect(controleDoCabecalho(form, 'Outro')).toBeNull();
   });
 });

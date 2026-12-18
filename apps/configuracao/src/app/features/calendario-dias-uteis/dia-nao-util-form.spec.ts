@@ -73,17 +73,23 @@ describe('dia não útil — formulário', () => {
     grupo.controls.abrangencia.setValue(AbrangenciaCodigo.MUNICIPAL);
     aplicarAbrangencia(grupo);
 
-    expect(errosDoDia(grupo, false).codigoMunicipio).toBeNull();
+    expect(
+      errosDoDia(grupo, { duplicada: false, foraDaCobertura: false }).codigoMunicipio,
+    ).toBeNull();
     grupo.controls.codigoMunicipio.markAsTouched();
-    expect(errosDoDia(grupo, false).codigoMunicipio).toBe('Selecione um município na busca.');
+    expect(errosDoDia(grupo, { duplicada: false, foraDaCobertura: false }).codigoMunicipio).toBe(
+      'Selecione um município na busca.',
+    );
   });
 
   it('a duplicidade vence o erro de obrigatoriedade na data', () => {
     const grupo = criarGrupoDeDiaNaoUtil();
     grupo.controls.data.markAsTouched();
 
-    expect(errosDoDia(grupo, false).data).toBe('Campo obrigatório.');
-    expect(errosDoDia(grupo, true).data).toBe(
+    expect(errosDoDia(grupo, { duplicada: false, foraDaCobertura: false }).data).toBe(
+      'Campo obrigatório.',
+    );
+    expect(errosDoDia(grupo, { duplicada: true, foraDaCobertura: false }).data).toBe(
       'Esta data está duplicada para a mesma abrangência e região.',
     );
   });

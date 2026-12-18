@@ -1,0 +1,6 @@
+@if (periodo(); as periodo) {
+  {{ periodo }}
+} @else {
+  <ui-tag variant="warning">{{ coberturaNaoDeclarada }}</ui-tag>
+  <span>{{ coberturaNaoUsada }}</span>
+}
