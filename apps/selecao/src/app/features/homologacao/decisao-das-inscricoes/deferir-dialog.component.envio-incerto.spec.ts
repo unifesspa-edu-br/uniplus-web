@@ -1,0 +1,90 @@
+import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  assentar,
+  escolher,
+  clicar,
+  provedoresDosDialogos,
+  recusar,
+  textoDe,
+} from '../../acompanhamento/bancas/dialogos.testing';
+import { DeferirDialogComponent } from './deferir-dialog.component';
+
+const rota = '/api/selecao/processos-seletivos/p/fases/f/bancas/b/decisoes-da-homologacao';
+const recibo = { quantidadeDeDecisoes: 1, decididoEm: '2026-12-18T14:00:00Z' };
+const inscricao = (id: string) => ({ id, numero: id, referencia: id, nome: null });
+
+describe('envio incerto do deferimento', () => {
+  let fixture: ComponentFixture<DeferirDialogComponent>;
+  let http: HttpTestingController;
+
+  async function abrir(id: string): Promise<void> {
+    fixture.componentRef.setInput('inscricao', inscricao(id));
+    fixture.componentInstance.aberto.set(true);
+    fixture.detectChanges();
+    const pedido = http.match((r) => r.url.endsWith('/motivos-de-decisao'));
+    pedido.forEach((r) =>
+      r.flush([{ id: 'm', descricao: 'Favorável', sentido: { codigo: 'FAVORAVEL' } }]),
+    );
+    await assentar(fixture);
+  }
+
+  async function preparar(): Promise<TestRequest> {
+    TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(DeferirDialogComponent);
+    fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
+    await abrir('A');
+    await escolher(fixture, 'Motivo', 'm');
+    await clicar(fixture, 'Deferir inscrição');
+    const primeira = http.expectOne(rota);
+    recusar(primeira, 503);
+    await assentar(fixture);
+    await clicar(fixture, 'Cancelar');
+    await abrir('B');
+    return primeira;
+  }
+
+  async function repetir(primeira: TestRequest): Promise<TestRequest> {
+    expect(textoDe(fixture)).toContain('inscrição A');
+    expect(textoDe(fixture)).toContain('Este é o envio anterior, sem confirmação (inscrição A).');
+    expect(textoDe(fixture)).toContain('Favorável');
+    await clicar(fixture, 'Repetir envio');
+    const segunda = http.expectOne(rota);
+    expect(segunda.request.body).toEqual(primeira.request.body);
+    expect(segunda.request.headers.get('Idempotency-Key')).toBe(
+      primeira.request.headers.get('Idempotency-Key'),
+    );
+    return segunda;
+  }
+
+  afterEach(() => http.verify());
+
+  it('mantém a inscrição após recusa conclusiva e limpa ao reabrir', async () => {
+    const primeira = await preparar();
+    const segunda = await repetir(primeira);
+    recusar(segunda, 409);
+    await assentar(fixture);
+    expect(textoDe(fixture)).toContain('inscrição A');
+    await clicar(fixture, 'Cancelar');
+    await abrir('B');
+    expect(textoDe(fixture)).toContain('inscrição B');
+    expect(textoDe(fixture)).not.toContain('envio anterior');
+    expect(textoDe(fixture)).toContain('Deferir inscrição');
+  });
+
+  it('emite o recibo e limpa ao reabrir após aceitação', async () => {
+    const primeira = await preparar();
+    let resultado: typeof recibo | undefined;
+    fixture.componentInstance.decidido.subscribe((valor) => (resultado = valor));
+    const segunda = await repetir(primeira);
+    segunda.flush(recibo);
+    await assentar(fixture);
+    expect(resultado).toEqual(recibo);
+    expect(fixture.componentInstance.aberto()).toBe(false);
+    await abrir('B');
+    expect(textoDe(fixture)).toContain('inscrição B');
+    expect(textoDe(fixture)).not.toContain('envio anterior');
+  });
+});
