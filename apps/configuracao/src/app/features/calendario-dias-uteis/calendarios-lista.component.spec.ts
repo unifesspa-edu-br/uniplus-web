@@ -71,7 +71,8 @@ describe('CalendariosListaComponent', () => {
     fixture.componentInstance.marcarVigente.subscribe((item) => marcados.push(item));
     const botao = porNome('Marcar vigente 2026.2');
     const descricao = botao.getAttribute('aria-describedby');
-    expect(botao.matches(':disabled')).toBe(true);
+    expect(botao.matches(':disabled')).toBe(false);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
     expect(descricao).toBeTruthy();
     expect(raiz().querySelector(`[id="${descricao}"]`)?.textContent).toContain(
       ORIENTACAO_SEM_COBERTURA,

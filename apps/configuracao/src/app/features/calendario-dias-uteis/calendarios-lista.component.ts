@@ -77,6 +77,7 @@ export class CalendariosListaComponent {
 
   /** O nome da ação não começa por "Ativar ", "Desativar " nem "Reativar ": a devolução de foco leva ao título. */
   protected acionarMarcarVigente(calendario: CalendarioDiasUteisResumoDto): void {
+    if (this.dicaDoMarcarVigente(calendario) !== null) return;
     this.foco.registrar({ acao: 'situacao', id: calendario.id });
     this.marcarVigente.emit(calendario);
   }
