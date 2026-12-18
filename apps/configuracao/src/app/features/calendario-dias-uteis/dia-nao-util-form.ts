@@ -1,6 +1,7 @@
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AbrangenciaCodigo, type DiaNaoUtilCommandItem } from '@uniplus/shared-data/configuracao';
 import { controlNameFromBackendField, mensagemDeErroDoControle } from '../../shared/formulario';
+import { DIA_FORA_DA_COBERTURA } from './cobertura-do-calendario';
 import {
   CODIGO_MUNICIPIO_PATTERN,
   DATA_DUPLICADA_MESSAGE,
@@ -13,6 +14,14 @@ import {
 } from './calendario-dias-uteis.util';
 
 export type GrupoDoDia = FormGroup<DiaNaoUtilFormGroup>;
+export interface RestricoesDaData {
+  readonly duplicada: boolean;
+  readonly foraDaCobertura: boolean;
+}
+export const SEM_RESTRICOES_DA_DATA: RestricoesDaData = {
+  duplicada: false,
+  foraDaCobertura: false,
+};
 
 export type CampoDoDia = 'abrangencia' | 'uf' | 'codigoMunicipio' | 'data' | 'descricao';
 
@@ -153,11 +162,12 @@ function camposRegionaisDoDia(grupo: GrupoDoDia, tipo: AbrangenciaCodigo) {
 function erroDoCampoDoDia(
   grupo: GrupoDoDia,
   campo: CampoDoDia,
-  dataDuplicada: boolean,
+  restricoes: RestricoesDaData,
 ): string | null {
   const controle = grupo.controls[campo];
   if (!controle.touched && !controle.dirty) return null;
-  if (campo === 'data' && dataDuplicada) return DATA_DUPLICADA_MESSAGE;
+  if (campo === 'data' && restricoes.duplicada) return DATA_DUPLICADA_MESSAGE;
+  if (campo === 'data' && restricoes.foraDaCobertura) return DIA_FORA_DA_COBERTURA;
   // Nome e UF não têm campo próprio; a escolha do município resolve o snapshot incompleto.
   if (campo === 'codigoMunicipio' && grupo.errors?.['snapshotMunicipal']) {
     return MUNICIPIO_OBRIGATORIO_MESSAGE;
@@ -165,10 +175,10 @@ function erroDoCampoDoDia(
   return mensagemDeErroDoControle(controle);
 }
 
-export function errosDoDia(grupo: GrupoDoDia, dataDuplicada: boolean): ErrosDoDia {
+export function errosDoDia(grupo: GrupoDoDia, restricoes: RestricoesDaData): ErrosDoDia {
   const erros = {} as Record<CampoDoDia, string | null>;
   for (const campo of CAMPOS_DO_DIA) {
-    erros[campo] = erroDoCampoDoDia(grupo, campo, dataDuplicada);
+    erros[campo] = erroDoCampoDoDia(grupo, campo, restricoes);
   }
   return erros;
 }

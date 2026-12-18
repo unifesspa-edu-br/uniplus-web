@@ -24,6 +24,8 @@ import {
   errosDoDia,
   gravarMunicipioEscolhido,
   type GrupoDoDia,
+  type RestricoesDaData,
+  SEM_RESTRICOES_DA_DATA,
   municipioSelecionadoDe,
   reiniciarBuscaDoMunicipio,
   ufDaBuscaDe,
@@ -46,8 +48,7 @@ export class DiaNaoUtilCamposComponent {
   readonly grupo = input.required<GrupoDoDia>();
   /** Distingue os ids dos campos quando a tela tem mais de um dia. */
   readonly sufixoDeId = input.required<string>();
-  /** Outro dia da tela repete a data, a abrangência e a região deste. */
-  readonly dataDuplicada = input(false);
+  readonly restricoes = input<RestricoesDaData>(SEM_RESTRICOES_DA_DATA);
 
   protected readonly abrangencias = carregarVocabulario('abrangencias-dia-nao-util');
   private readonly validarAbrangencia = effect((onCleanup) => {
@@ -90,7 +91,7 @@ export class DiaNaoUtilCamposComponent {
   protected readonly erros = computed(() => {
     this.eventos();
     this.saidasDeCampo();
-    return errosDoDia(this.grupo(), this.dataDuplicada());
+    return errosDoDia(this.grupo(), this.restricoes());
   });
 
   protected readonly abrangenciaAtual = computed(() => {

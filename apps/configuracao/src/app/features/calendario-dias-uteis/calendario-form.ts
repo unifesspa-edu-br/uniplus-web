@@ -4,17 +4,30 @@ import {
   FormControl,
   FormGroup,
   ValidationErrors,
+  Validators,
 } from '@angular/forms';
 import type { CriarCalendarioDiasUteisCommand } from '@uniplus/shared-data/configuracao';
+import { controlNameFromBackendField, mensagemDeErroDoControle } from '../../shared/formulario';
 import { type DiaNaoUtilFormGroup, textoNormalizado } from './calendario-dias-uteis.util';
-import { comandoDoDiaNaoUtil, type GrupoDoDia } from './dia-nao-util-form';
+import {
+  coberturaContem,
+  coberturaDe,
+  coberturaOrdenada,
+  FIM_ANTES_DO_INICIO,
+  type CoberturaDoCalendario,
+} from './cobertura-do-calendario';
+import { comandoDoDiaNaoUtil, type GrupoDoDia, type RestricoesDaData } from './dia-nao-util-form';
 
 export interface CalendarioForm {
   versaoDoCalendario: FormControl<string>;
+  inicioDaCobertura: FormControl<string>;
+  fimDaCobertura: FormControl<string>;
   diasNaoUteis: FormArray<FormGroup<DiaNaoUtilFormGroup>>;
 }
 
 export const VERSAO_DATASET_MAXIMO = 60;
+const FORMATO_DA_DATA = /^\d{4}-\d{2}-\d{2}$/;
+const CAMPOS_DO_CABECALHO = new Set(['versaoDoCalendario', 'inicioDaCobertura', 'fimDaCobertura']);
 
 /**
  * O que identifica um dia para a regra de duplicidade: a mesma data só se repete em abrangência ou
@@ -49,14 +62,96 @@ function datasNaoUteisSemDuplicidade(control: AbstractControl): ValidationErrors
   return new Set(chaves).size < chaves.length ? { dataDuplicada: true } : null;
 }
 
-export function criarFormularioDeCalendario(): FormGroup<CalendarioForm> {
-  return new FormGroup<CalendarioForm>({
+function controlesDaCobertura(): Pick<CalendarioForm, 'inicioDaCobertura' | 'fimDaCobertura'> {
+  return {
+    inicioDaCobertura: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(FORMATO_DA_DATA)],
+    }),
+    fimDaCobertura: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(FORMATO_DA_DATA), fimOrdenado],
+    }),
+  };
+}
+
+function controlesDoCalendario(): CalendarioForm {
+  return {
     versaoDoCalendario: new FormControl('', {
       nonNullable: true,
       validators: [textoNormalizado(VERSAO_DATASET_MAXIMO)],
     }),
+    ...controlesDaCobertura(),
     diasNaoUteis: new FormArray<GrupoDoDia>([], { validators: [datasNaoUteisSemDuplicidade] }),
+  };
+}
+
+export function criarFormularioDeCalendario(): FormGroup<CalendarioForm> {
+  const form = new FormGroup<CalendarioForm>(controlesDoCalendario(), {
+    validators: [diasDentroDaCobertura],
   });
+  form.controls.inicioDaCobertura.valueChanges.subscribe(() =>
+    form.controls.fimDaCobertura.updateValueAndValidity(),
+  );
+  return form;
+}
+
+function fimOrdenado(controle: AbstractControl): ValidationErrors | null {
+  const inicio = controle.parent?.get('inicioDaCobertura')?.value as string | undefined;
+  const fim = controle.value as string;
+  if (!inicio || !FORMATO_DA_DATA.test(inicio) || !FORMATO_DA_DATA.test(fim)) return null;
+  return coberturaOrdenada({ inicio, fim }) ? null : { fimAnteriorAoInicio: true };
+}
+
+export function coberturaDoFormulario(
+  form: FormGroup<CalendarioForm>,
+): CoberturaDoCalendario | null {
+  const cobertura = coberturaDe(form.getRawValue());
+  if (!cobertura || !FORMATO_DA_DATA.test(cobertura.inicio) || !FORMATO_DA_DATA.test(cobertura.fim))
+    return null;
+  return coberturaOrdenada(cobertura) ? cobertura : null;
+}
+
+function diasDentroDaCobertura(controle: AbstractControl): ValidationErrors | null {
+  const form = controle as FormGroup<CalendarioForm>;
+  const cobertura = coberturaDoFormulario(form);
+  if (!cobertura) return null;
+  return form.controls.diasNaoUteis.controls.some(
+    (dia) => dia.controls.data.value && !coberturaContem(cobertura, dia.controls.data.value),
+  )
+    ? { diaForaDaCobertura: true }
+    : null;
+}
+
+export function restricoesDaData(
+  form: FormGroup<CalendarioForm>,
+  dia: GrupoDoDia,
+): RestricoesDaData {
+  const cobertura = coberturaDoFormulario(form);
+  const data = dia.controls.data.value;
+  return {
+    duplicada: dataEstaDuplicada(form.controls.diasNaoUteis, dia),
+    foraDaCobertura: !!cobertura && !!data && !coberturaContem(cobertura, data),
+  };
+}
+
+export function erroDaCobertura(controle: AbstractControl): string | null {
+  if (!controle.touched && !controle.dirty) return null;
+  if (controle.hasError('backend') || controle.hasError('required'))
+    return mensagemDeErroDoControle(controle);
+  if (controle.hasError('fimAnteriorAoInicio')) return FIM_ANTES_DO_INICIO;
+  return controle.hasError('pattern') ? 'Informe uma data válida.' : null;
+}
+
+export function controleDoCabecalho(
+  form: FormGroup<CalendarioForm>,
+  campoDoServidor: string,
+): AbstractControl | null {
+  const nome = controlNameFromBackendField<keyof CalendarioForm>(
+    campoDoServidor,
+    CAMPOS_DO_CABECALHO,
+  );
+  return nome ? form.controls[nome] : null;
 }
 
 export function comandoDeCriacaoDoCalendario(
@@ -67,6 +162,8 @@ export function comandoDeCriacaoDoCalendario(
   if (completos.length !== diasNaoUteis.length) return null;
   return {
     versaoDoCalendario: form.controls.versaoDoCalendario.value.trim(),
+    inicioDaCobertura: form.controls.inicioDaCobertura.value,
+    fimDaCobertura: form.controls.fimDaCobertura.value,
     diasNaoUteis: completos,
   };
 }

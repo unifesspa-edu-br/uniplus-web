@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
-import { CalendarioForm, dataEstaDuplicada } from './calendario-form';
+import { CalendarioForm, restricoesDaData } from './calendario-form';
 import { DiaNaoUtilCamposComponent } from './dia-nao-util-campos.component';
 import type { GrupoDoDia } from './dia-nao-util-form';
 
@@ -67,8 +67,8 @@ export class CalendarioFormularioComponent {
     afterNextRender(() => this.focarAposRemocao(indice), { injector: this.injector });
   }
 
-  protected dataDuplicada(dia: GrupoDoDia): boolean {
-    return dataEstaDuplicada(this.form().controls.diasNaoUteis, dia);
+  protected restricoesDaData(dia: GrupoDoDia) {
+    return restricoesDaData(this.form(), dia);
   }
 
   protected erroDaVersao(): string | null {

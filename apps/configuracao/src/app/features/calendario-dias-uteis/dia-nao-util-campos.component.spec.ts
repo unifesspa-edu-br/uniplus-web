@@ -106,12 +106,12 @@ describe('DiaNaoUtilCamposComponent', () => {
   it('a duplicidade informada por quem hospeda aparece na data, e some quando ela é desfeita', async () => {
     grupo.controls.data.setValue('2026-09-07');
     grupo.controls.data.markAsTouched();
-    fixture.componentRef.setInput('dataDuplicada', true);
+    fixture.componentRef.setInput('restricoes', { duplicada: true, foraDaCobertura: false });
     fixture.detectChanges();
 
     expect(raiz().textContent).toContain('Esta data está duplicada');
 
-    fixture.componentRef.setInput('dataDuplicada', false);
+    fixture.componentRef.setInput('restricoes', { duplicada: false, foraDaCobertura: false });
     fixture.detectChanges();
 
     expect(raiz().textContent).not.toContain('Esta data está duplicada');
