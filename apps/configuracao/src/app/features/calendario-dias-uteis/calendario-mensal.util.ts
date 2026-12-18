@@ -21,7 +21,7 @@ export type VisibilidadeDoDia = (dia: DiaNaoUtilDto) => boolean;
 const TODOS_VISIVEIS: VisibilidadeDoDia = () => true;
 
 /** Os dias não úteis do ano, pela data, e o que decide quais deles ficam à vista. */
-interface DiasAno {
+interface OcorrenciasDoAno {
   readonly porData: ReadonlyMap<string, readonly DiaNaoUtilDto[]>;
   readonly visivel: VisibilidadeDoDia;
   readonly cobertura: CoberturaDoCalendario | null;
@@ -68,11 +68,8 @@ export function agruparPorMes(
 }
 
 /**
- * Anos com ao menos um dia não útil no dataset, em ordem crescente. A tela ainda não
- * tem seletor de ano: até que exista, todo ano presente no dataset precisa
- * ser exibido, para não fazer feriados cadastrados sumirem da visualização quando o
- * dataset atravessa a virada do ano. Dataset vazio cai no ano
- * corrente, só para não devolver uma tela sem nenhum mês.
+ * Anos com dias não úteis ou incluídos no período coberto, em ordem crescente.
+ * Sem dias ou cobertura, usa o ano corrente para não apresentar uma tela sem meses.
  */
 export function anosDoCalendario(
   dias: readonly DiaNaoUtilDto[],
@@ -115,15 +112,15 @@ function diasPorData(dias: readonly DiaNaoUtilDto[], ano: number): Map<string, D
   return porData;
 }
 
-function celulaDoDia(ano: number, mes: number, dia: number, dias: DiasAno): CelulaCalendarioMensal {
+function celulaDoDia(ano: number, mes: number, dia: number, ocorrencias: OcorrenciasDoAno) {
   const data = dataDaCelula(ano, mes, dia);
-  const doDia = dias.porData.get(data) ?? [];
+  const doDia = ocorrencias.porData.get(data) ?? [];
   return {
     dia,
     data,
-    ocorrencias: doDia.filter(dias.visivel),
-    ocultas: doDia.filter((ocorrencia) => !dias.visivel(ocorrencia)),
-    foraDaCobertura: dataForaDaCobertura(dias.cobertura, data),
+    ocorrencias: doDia.filter(ocorrencias.visivel),
+    ocultas: doDia.filter((ocorrencia) => !ocorrencias.visivel(ocorrencia)),
+    foraDaCobertura: dataForaDaCobertura(ocorrencias.cobertura, data),
   };
 }
 
@@ -137,7 +134,7 @@ function diaCivil(ano: number, mes: number, dia: number): Date {
 function celulasDoMes(
   ano: number,
   mes: number,
-  ocorrencias: DiasAno,
+  ocorrencias: OcorrenciasDoAno,
 ): (CelulaCalendarioMensal | null)[] {
   const vazia = (): null => null;
   const celulas = [
@@ -156,7 +153,11 @@ function emSemanas<T>(celulas: readonly T[]): T[][] {
   );
 }
 
-function construirMes(ano: number, mes: number, ocorrencias: DiasAno): MesCalendarioMensal {
+function construirMes(
+  ano: number,
+  mes: number,
+  ocorrencias: OcorrenciasDoAno,
+): MesCalendarioMensal {
   return {
     chave: chaveAnoMes(ano, mes),
     ano,

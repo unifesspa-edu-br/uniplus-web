@@ -58,6 +58,7 @@
         </thead>
         <tbody>
           @for (calendario of calendarios(); track calendario.id) {
+            @let dicaDeMarcarVigente = dicaDoMarcarVigente(calendario);
             <tr [attr.data-calendario-id]="calendario.id">
               <td data-label="Versão">
                 {{ calendario.versaoDoCalendario }}
@@ -97,10 +98,10 @@
                 <ui-icon-button
                   icon="pi-check-circle"
                   [accessibleName]="'Marcar vigente ' + calendario.versaoDoCalendario"
-                  [tooltip]="dicaDoMarcarVigente(calendario) ?? 'Marcar vigente'"
-                  [description]="dicaDoMarcarVigente(calendario) ?? ''"
+                  [tooltip]="dicaDeMarcarVigente ?? 'Marcar vigente'"
+                  [description]="dicaDeMarcarVigente ?? ''"
                   [isDisabled]="indisponivel() || calendario.vigente"
-                  [ariaDisabled]="dicaDoMarcarVigente(calendario) !== null ? true : null"
+                  [ariaDisabled]="dicaDeMarcarVigente !== null ? true : null"
                   (triggered)="acionarMarcarVigente(calendario)"
                 />
                 <ui-icon-button

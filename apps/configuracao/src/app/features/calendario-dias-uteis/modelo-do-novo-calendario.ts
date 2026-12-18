@@ -4,7 +4,11 @@ import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { LeituraDoCalendario } from './leitura-do-calendario';
 
-export const PARAMETRO_DA_ORIGEM = 'copiarDe';
+const PARAMETRO_DA_ORIGEM = 'copiarDe';
+
+export function parametrosDaOrigem(id: string): Record<string, string> {
+  return { [PARAMETRO_DA_ORIGEM]: id };
+}
 
 export function anuncioDaCopia(versao: string, total: number): string {
   const dias = total === 1 ? 'dia não útil' : 'dias não úteis';

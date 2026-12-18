@@ -13,7 +13,7 @@ import { devolverFocoDaLista } from '../../shared/foco';
 import type { AndamentoDaEscrita } from '../../shared/escrita';
 import { CoberturaDoCalendarioComponent } from './cobertura-do-calendario.component';
 import { coberturaDe, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
-import { PARAMETRO_DA_ORIGEM } from './modelo-do-novo-calendario';
+import { parametrosDaOrigem } from './modelo-do-novo-calendario';
 
 @Component({
   selector: 'cfg-calendarios-lista',
@@ -32,7 +32,7 @@ import { PARAMETRO_DA_ORIGEM } from './modelo-do-novo-calendario';
   templateUrl: './calendarios-lista.component.html',
 })
 export class CalendariosListaComponent {
-  protected readonly parametrosDaOrigem = (id: string) => ({ [PARAMETRO_DA_ORIGEM]: id });
+  protected readonly parametrosDaOrigem = parametrosDaOrigem;
   readonly calendarios = input.required<readonly CalendarioDiasUteisResumoDto[]>();
   readonly carregando = input.required<boolean>();
   readonly gravando = input.required<boolean>();
@@ -76,8 +76,12 @@ export class CalendariosListaComponent {
   }
 
   /** O nome da ação não começa por "Ativar ", "Desativar " nem "Reativar ": a devolução de foco leva ao título. */
+  protected marcarVigenteIndisponivel(calendario: CalendarioDiasUteisResumoDto): boolean {
+    return this.dicaDoMarcarVigente(calendario) !== null;
+  }
+
   protected acionarMarcarVigente(calendario: CalendarioDiasUteisResumoDto): void {
-    if (this.dicaDoMarcarVigente(calendario) !== null) return;
+    if (this.marcarVigenteIndisponivel(calendario)) return;
     this.foco.registrar({ acao: 'situacao', id: calendario.id });
     this.marcarVigente.emit(calendario);
   }
