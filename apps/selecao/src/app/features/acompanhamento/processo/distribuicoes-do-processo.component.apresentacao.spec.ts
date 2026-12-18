@@ -234,6 +234,22 @@ describe('DistribuicoesDoProcessoComponent: apresentação', () => {
     expect(cenario.tela.querySelectorAll('details')).toHaveLength(2);
   });
 
+  it('a busca acha pelo campus e pelo turno mesmo quando o nome publicado não os traz', async () => {
+    const semCampusNoNome = ofertaDe({
+      ...SEGUNDA_OFERTA,
+      nome: 'Oferta 2027/1',
+      campus: { id: 'd2', codigo: 'XIN', nome: 'Campus de Xinguara', cidade: 'Xinguara' },
+      turnos: [{ codigo: 'MATUTINO', rotulo: 'Matutino' }],
+    });
+    await cenario.mostrarComOfertas([ofertaDe(), semCampusNoNome]);
+    await buscar('campus de xinguara');
+    const nomes = () =>
+      Array.from(cenario.tela.querySelectorAll('.oferta__titulo strong')).map((n) => n.textContent);
+    expect(nomes()).toEqual(['Oferta 2027/1']);
+    await buscar('MATUTINO');
+    expect(nomes()).toEqual(['Oferta 2027/1']);
+  });
+
   it('expande e recolhe todas as ofertas', async () => {
     await cenario.mostrarComOfertas([ofertaDe(), SEGUNDA_OFERTA]);
     const abertas = () => cenario.tela.querySelectorAll('details[open]').length;
@@ -244,7 +260,7 @@ describe('DistribuicoesDoProcessoComponent: apresentação', () => {
     expect(abertas()).toBe(0);
   });
 
-  it('não tem violação de acessibilidade com as ofertas à vista', async () => {
+  it('a análise automática do axe, com as ofertas abertas, não aponta violação de estrutura e de nomes (sem contraste)', async () => {
     await cenario.mostrarComOfertas([ofertaDe(), SEGUNDA_OFERTA]);
     cenario.botao('Expandir todas')?.click();
     const resultado = await axe.run(cenario.tela, {
