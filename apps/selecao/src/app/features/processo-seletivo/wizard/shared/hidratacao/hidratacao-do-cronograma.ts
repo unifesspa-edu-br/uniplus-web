@@ -87,14 +87,15 @@ function faseDe(fase: FaseDoDto): FaseDoCronograma {
     ...agendaDaFaseDe(fase.cronograma),
     ...publicacoesDaFaseDe(fase.publicacoes),
     bancasRequeridas: fase.bancasRequeridas.map(bancaRequeridaDe),
-    referenciaTemporalDosDados:
-      fase.referenciaTemporalDosDados == null
-        ? null
-        : {
-            ...fase.referenciaTemporalDosDados,
-            tipo: fase.referenciaTemporalDosDados.tipo.codigo,
-          },
+    assinantes: fase.assinantes,
+    referenciaTemporalDosDados: referenciaTemporalDosDadosDe(fase.referenciaTemporalDosDados),
   };
+}
+
+function referenciaTemporalDosDadosDe(
+  referencia: FaseDoDto['referenciaTemporalDosDados'],
+): FaseDoCronograma['referenciaTemporalDosDados'] {
+  return referencia == null ? null : { ...referencia, tipo: referencia.tipo.codigo };
 }
 
 function identificacaoDaFaseDe(

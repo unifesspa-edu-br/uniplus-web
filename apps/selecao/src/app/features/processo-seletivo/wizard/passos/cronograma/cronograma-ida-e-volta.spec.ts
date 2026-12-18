@@ -110,6 +110,17 @@ describe('cronograma: o que o servidor devolve volta inteiro no PUT', () => {
     expect(comoComandoDeFase(configurada).referenciaTemporalDosDados).toStrictEqual(referencia);
   });
 
+  it('devolve no PUT os assinantes que o GET do processo trouxe, na mesma ordem', () => {
+    const assinantes = ['conta-betina', 'conta-diogo'];
+    const [lida] = rascunhoDe(faseDoServidor({ assinantes }), etapaDoServidor()).fases;
+
+    expect(comoComandoDeFase(lida)).toHaveProperty('assinantes', assinantes);
+    const pelaTelaDoCronograma = faseDoFormulario(grupoDaFase(lida));
+    expect(comoComandoDeFase(pelaTelaDoCronograma)).toHaveProperty('assinantes', assinantes);
+    const pelaTelaDaFase = faseDaConfiguracao(grupoDaConfiguracaoDaFase(lida));
+    expect(comoComandoDeFase(pelaTelaDaFase)).toHaveProperty('assinantes', assinantes);
+  });
+
   it('a fase devolve a unidade, os tipos de decisão e os procedimentos do recurso', () => {
     const comando = comoComandoDeFase(preenchido.fases[0]);
 
@@ -172,6 +183,10 @@ describe('cronograma: o que o servidor devolve volta inteiro no PUT', () => {
     expect(fase.regraDeHomologacao).toBeNull();
     expect(etapa.tiposDeDecisao).toStrictEqual([]);
     expect(etapa.recursos).toStrictEqual([]);
+  });
+
+  it('a fase sem assinantes no GET vai ao PUT sem o campo', () => {
+    expect(comoComandoDeFase(vazio.fases[0])).not.toHaveProperty('assinantes');
   });
 
   it('o recurso sem procedimento declarado vai com a lista vazia, não ausente', () => {

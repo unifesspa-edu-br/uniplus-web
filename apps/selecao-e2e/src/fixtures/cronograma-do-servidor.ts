@@ -70,6 +70,7 @@ export function faseDoServidor(parcial: FaseDoServidorParcial = {}): FaseCronogr
     cronograma: { ...CRONOGRAMA_DA_FASE, ...parcial.cronograma },
     publicacoes: { ...PUBLICACOES_DA_FASE, ...parcial.publicacoes },
     bancasRequeridas: parcial.bancasRequeridas ?? [],
+    assinantes: [],
   };
 }
 

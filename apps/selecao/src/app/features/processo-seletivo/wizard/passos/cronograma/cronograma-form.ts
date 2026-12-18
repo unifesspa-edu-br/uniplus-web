@@ -65,6 +65,8 @@ export interface FaseForm {
   /** Também não editada aqui, e carregada pela mesma razão de `produtos`. */
   readonly regraDeHomologacao: FormControl<RegraDeHomologacao | null>;
   readonly referenciaTemporalDosDados: FormControl<FaseDoCronograma['referenciaTemporalDosDados']>;
+  /** Também não editados aqui, e carregados pela mesma razão de `produtos`. */
+  readonly assinantes: FormControl<readonly string[]>;
   /**
    * O que a fase congelou do catálogo. Também não é editado — viaja para que a
    * tela continue sabendo o que a fase exige quando o catálogo já não a tem.
@@ -173,6 +175,7 @@ function controlesCarregadosDaFase(fase: FaseDoCronograma): ControlesCarregadosD
     tiposDeDecisao: controle<readonly string[]>(fase.tiposDeDecisao ?? []),
     regraDeHomologacao: controle<RegraDeHomologacao | null>(fase.regraDeHomologacao),
     referenciaTemporalDosDados: controle(fase.referenciaTemporalDosDados),
+    assinantes: controle<readonly string[]>(fase.assinantes ?? []),
     congelados: controle<AtributosCongeladosDaFase | null>(fase.congelados),
   };
 }

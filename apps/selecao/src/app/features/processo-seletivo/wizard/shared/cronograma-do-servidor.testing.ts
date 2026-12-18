@@ -36,6 +36,7 @@ export interface FaseDoServidorParcial {
   readonly cronograma?: Partial<FaseCronogramaDto['cronograma']>;
   readonly publicacoes?: Partial<FaseCronogramaDto['publicacoes']>;
   readonly bancasRequeridas?: FaseCronogramaDto['bancasRequeridas'];
+  readonly assinantes?: FaseCronogramaDto['assinantes'];
 }
 
 /** A etapa como o servidor a devolve; cada seção aninhada aceita só os campos que o teste troca. */
@@ -148,6 +149,7 @@ export function faseDoServidor(parcial: FaseDoServidorParcial = {}): FaseCronogr
     cronograma: { ...CRONOGRAMA_DA_FASE, ...parcial.cronograma },
     publicacoes: { ...PUBLICACOES_DA_FASE, ...parcial.publicacoes },
     bancasRequeridas: parcial.bancasRequeridas ?? [BANCA_REQUERIDA],
+    assinantes: parcial.assinantes ?? [],
   };
 }
 
