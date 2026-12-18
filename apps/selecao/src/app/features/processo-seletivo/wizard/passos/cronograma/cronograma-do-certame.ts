@@ -63,9 +63,7 @@ function conferirCronograma(cronograma: CronogramaConferido): readonly string[] 
     ...problemasDasEtapas(fases, etapas, catalogos.fasePorId, catalogos.tipoDaEtapa),
     ...problemasDasJanelasDasEtapas(fases, etapas, catalogos.fasePorId),
     ...problemasDasExigencias(exigencias),
-    ...violacoesDePrecedencia(fases, catalogos.precedencias).map((violacao) =>
-      textoDaViolacao(violacao, nomeDaFasePeloCodigo(fases, catalogos.fasePorId)),
-    ),
+    ...avisosDePrecedencia(fases, catalogos),
   ];
 }
 
@@ -130,25 +128,28 @@ function problemasDaJanelaDaFase(
   return problemas;
 }
 
-/** O nome que a pessoa vê na tela para o código da fase; sem a fase no cronograma, o próprio código. */
-function nomeDaFasePeloCodigo(
+/** Os avisos de precedência citam as fases pelo nome que a pessoa vê na tela, nunca pelo código. */
+function avisosDePrecedencia(
   fases: readonly FaseDoCronograma[],
-  fasePorId: ReadonlyMap<string, TipoFaseDto>,
-): (codigo: string) => string {
-  return (codigo) => {
-    const fase = fases.find((candidata) => candidata.codigo === codigo);
-    return fase === undefined ? codigo : descreverFase(fase, fasePorId).nome;
-  };
+  { fasePorId, precedencias }: CatalogosDaConferencia,
+): readonly string[] {
+  const nomes = new Map(fases.map((fase) => [fase.codigo, descreverFase(fase, fasePorId).nome]));
+  const nomeDe = (codigo: string): string => nomes.get(codigo) ?? codigo;
+  return violacoesDePrecedencia(fases, precedencias).map((violacao) =>
+    textoDaViolacao(violacao, nomeDe),
+  );
 }
 
 function textoDaViolacao(
   { antecessora, sucessora, motivo }: ViolacaoDePrecedencia,
   nomeDe: (codigo: string) => string,
 ): string {
-  const [primeira, segunda] = [nomeDe(antecessora), nomeDe(sucessora)];
-  if (motivo === 'ordem') return `${primeira} precisa vir antes de ${segunda} na linha do tempo.`;
-  if (motivo === 'mesmoMomento') return textoDoMesmoMomento(primeira, segunda);
-  return `${primeira} não pode se sobrepor a ${segunda}: o cadastro exige que uma termine antes da outra começar.`;
+  const [nomeAntecessora, nomeSucessora] = [nomeDe(antecessora), nomeDe(sucessora)];
+  if (motivo === 'ordem') {
+    return `${nomeAntecessora} precisa vir antes de ${nomeSucessora} na linha do tempo.`;
+  }
+  if (motivo === 'mesmoMomento') return textoDoMesmoMomento(nomeAntecessora, nomeSucessora);
+  return `${nomeAntecessora} não pode se sobrepor a ${nomeSucessora}: o cadastro exige que uma termine antes da outra começar.`;
 }
 
 function textoDoMesmoMomento(antecessora: string, sucessora: string): string {
