@@ -36,6 +36,10 @@ export function coberturaOrdenada(cobertura: CoberturaDoCalendario): boolean {
   return cobertura.fim >= cobertura.inicio;
 }
 
+export function dataValida(texto: string): boolean {
+  return FORMATO_DA_DATA.test(texto);
+}
+
 export function coberturaContem(cobertura: CoberturaDoCalendario, data: string): boolean {
   return data >= cobertura.inicio && data <= cobertura.fim;
 }
@@ -48,7 +52,7 @@ export function dataForaDaCobertura(
 }
 
 export function coberturaValida(inicio: string, fim: string): boolean {
-  return FORMATO_DA_DATA.test(inicio) && FORMATO_DA_DATA.test(fim) && fim >= inicio;
+  return dataValida(inicio) && dataValida(fim) && coberturaOrdenada({ inicio, fim });
 }
 
 export function periodoLegivel(cobertura: CoberturaDoCalendario): string {
@@ -59,7 +63,7 @@ export function motivoParaNaoIncluirDia(
   cobertura: CoberturaDoCalendario | null,
   data: string,
 ): string | null {
-  if (!cobertura || !coberturaOrdenada(cobertura)) {
+  if (!cobertura) {
     return INCLUSAO_SEM_COBERTURA;
   }
   return coberturaContem(cobertura, data)

@@ -11,8 +11,10 @@ import { controlNameFromBackendField, mensagemDeErroDoControle } from '../../sha
 import { type DiaNaoUtilFormGroup, textoNormalizado } from './calendario-dias-uteis.util';
 import {
   coberturaDe,
+  coberturaOrdenada,
   coberturaValida,
   dataForaDaCobertura,
+  dataValida,
   DATA_INVALIDA,
   FIM_ANTES_DO_INICIO,
   FORMATO_DA_DATA,
@@ -102,8 +104,8 @@ export function criarFormularioDeCalendario(): FormGroup<CalendarioForm> {
 function fimOrdenado(controle: AbstractControl): ValidationErrors | null {
   const inicio = controle.parent?.get('inicioDaCobertura')?.value as string | undefined;
   const fim = controle.value as string;
-  if (!inicio || !FORMATO_DA_DATA.test(inicio) || !FORMATO_DA_DATA.test(fim)) return null;
-  return coberturaValida(inicio, fim) ? null : { fimAnteriorAoInicio: true };
+  if (!inicio || !dataValida(inicio) || !dataValida(fim)) return null;
+  return coberturaOrdenada({ inicio, fim }) ? null : { fimAnteriorAoInicio: true };
 }
 
 export function coberturaDoFormulario(

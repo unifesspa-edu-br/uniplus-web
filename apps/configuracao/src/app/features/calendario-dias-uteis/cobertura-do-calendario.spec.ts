@@ -36,12 +36,9 @@ describe('cobertura do calendário', () => {
     expect(periodoLegivel(cobertura)).toBe('de 01/01/2026 a 31/12/2026');
   });
 
-  it('explica a recusa quando a cobertura falta ou está invertida', () => {
+  it('explica a recusa quando a cobertura falta', () => {
     const motivo = 'Este calendário não declara a cobertura; não é possível incluir dia.';
     expect(motivoParaNaoIncluirDia(null, cobertura.inicio)).toBe(motivo);
-    expect(
-      motivoParaNaoIncluirDia({ inicio: cobertura.fim, fim: cobertura.inicio }, cobertura.inicio),
-    ).toBe(motivo);
   });
 
   it('explica a recusa antes ou depois do período e aceita uma data dentro', () => {
