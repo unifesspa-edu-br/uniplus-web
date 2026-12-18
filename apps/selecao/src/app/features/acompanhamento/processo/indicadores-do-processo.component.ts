@@ -3,6 +3,7 @@ import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
   acompanharLeitura,
   AlertComponent,
+  ButtonComponent,
   EmptyStateComponent,
   FalhaDeLeituraComponent,
 } from '@uniplus/shared-ui/components';
@@ -17,7 +18,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './indicadores-do-processo.component.css',
   templateUrl: './indicadores-do-processo.component.html',
-  imports: [AlertComponent, EmptyStateComponent, FalhaDeLeituraComponent],
+  imports: [AlertComponent, EmptyStateComponent, FalhaDeLeituraComponent, ButtonComponent],
   providers: [IndicadoresDoProcessoConsulta],
 })
 export class IndicadoresDoProcessoComponent {
