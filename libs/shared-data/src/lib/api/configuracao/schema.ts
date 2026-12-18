@@ -2344,6 +2344,70 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/configuracao/ofertas-curso/{ofertaId}/turmas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarTurmasDeIngresso"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/ofertas-curso/{ofertaId}/turmas/{turmaId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterTurmaDeIngresso"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/admin/ofertas-curso/{ofertaId}/turmas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["CadastrarTurmaDeIngresso"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/configuracao/admin/ofertas-curso/{ofertaId}/turmas/{turmaId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put: operations["AlterarTurmaDeIngresso"];
+        readonly post?: never;
+        readonly delete: operations["ExcluirTurmaDeIngresso"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/configuracao/vocabularios/ternarios": {
         readonly parameters: {
             readonly query?: never;
@@ -3096,6 +3160,8 @@ export interface components {
             readonly vagasAnuaisAutorizadas?: null | number;
             readonly baseLegal?: null | string;
             readonly atoAutorizacaoMec?: null | string;
+            /** @description Identificador do curso no sistema acadêmico, que o envio dos novos alunos usa, até 50 caracteres, sem espaços nas pontas e guardado sem interpretação (por exemplo "2876500"). Vazio é aceito. O codigoNoSistemaAcademico continua com o código do curso. */
+            readonly identificadorDoCursoNoSistemaAcademico?: null | string;
         };
         readonly AtualizarPesoAreaEnemCommand: {
             /** Format: uuid */
@@ -3746,6 +3812,8 @@ export interface components {
             readonly vagasAnuaisAutorizadas?: null | number;
             readonly baseLegal?: null | string;
             readonly atoAutorizacaoMec?: null | string;
+            /** @description Identificador do curso no sistema acadêmico, que o envio dos novos alunos usa, até 50 caracteres, sem espaços nas pontas e guardado sem interpretação (por exemplo "2876500"). Vazio é aceito. O codigoNoSistemaAcademico continua com o código do curso. */
+            readonly identificadorDoCursoNoSistemaAcademico?: null | string;
         };
         readonly CriarPesoAreaEnemCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -3964,6 +4032,32 @@ export interface components {
             readonly formato: null | components["schemas"]["FormatoTexto"];
             readonly valoresSelecionaveis: null | readonly components["schemas"]["ValorSelecionavel"][];
             readonly calculadoDe: null | readonly string[];
+        };
+        readonly DadosDaTurmaDeIngresso: {
+            /**
+             * Format: int32
+             * @description Número da turma, de 1 a 99, único na oferta e no ano de ingresso. Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly numero: number;
+            /** @description Nome da turma, até 200 caracteres, único na oferta, no ano e no período de ingresso, sem diferenciar maiúsculas e acentos. Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /**
+             * Format: int32
+             * @description Ano de ingresso, de 2000 a 2100. Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly anoDeIngresso: number;
+            /**
+             * Format: int32
+             * @description Período de ingresso no calendário de 4 períodos do sistema acadêmico, de 1 a 4; os períodos 2 e 4 são os semestres regulares. Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly periodoDeIngresso: number;
+            /**
+             * Format: int32
+             * @description Total de vagas da turma, no mínimo 1. A soma das vagas das turmas do mesmo ano não passa das vagas anuais autorizadas da oferta. Obrigatório; ausente ou nulo é recusado (422).
+             */
+            readonly totalDeVagas: number;
+            /** @description Identificador do currículo no sistema acadêmico, até 50 caracteres, guardado sem interpretação; nunca é deduzido. Obrigatório; ausente ou nulo é recusado (422). */
+            readonly identificadorDoCurriculoNoSistemaAcademico: string;
         };
         readonly DadoValorDominioDto: {
             readonly codigo: string;
@@ -4861,6 +4955,7 @@ export interface components {
             readonly turnos: readonly components["schemas"]["TurnoOferta"][];
             readonly codigoEmec: null | string;
             readonly codigoNoSistemaAcademico: null | string;
+            readonly identificadorDoCursoNoSistemaAcademico: null | string;
             /** Format: int32 */
             readonly vagasAnuaisAutorizadas: null | number;
             readonly baseLegal: null | string;
@@ -5819,6 +5914,25 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly unidadeDeDestinoId: string;
+        };
+        readonly TurmaDeIngressoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly ofertaCursoId: string;
+            /** Format: int32 */
+            readonly numero: number;
+            readonly nome: string;
+            /** Format: int32 */
+            readonly anoDeIngresso: number;
+            /** Format: int32 */
+            readonly periodoDeIngresso: number;
+            /** Format: int32 */
+            readonly totalDeVagas: number;
+            readonly identificadorDoCurriculoNoSistemaAcademico: string;
+            readonly _links?: null | {
+                readonly [key: string]: string;
+            };
         };
         readonly TurnoOferta: {
             readonly codigo: components["schemas"]["TurnoOfertaCodigo"];
@@ -18356,6 +18470,324 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarTurmasDeIngresso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly ofertaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.turma-de-ingresso.v1+json": readonly components["schemas"]["TurmaDeIngressoDto"][];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterTurmaDeIngresso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly ofertaId: string;
+                readonly turmaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.turma-de-ingresso.v1+json": components["schemas"]["TurmaDeIngressoDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly CadastrarTurmaDeIngresso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly ofertaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["DadosDaTurmaDeIngresso"];
+                readonly "text/json": components["schemas"]["DadosDaTurmaDeIngresso"];
+                readonly "application/*+json": components["schemas"]["DadosDaTurmaDeIngresso"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": string;
+                    readonly "application/json": string;
+                    readonly "text/json": string;
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AlterarTurmaDeIngresso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly ofertaId: string;
+                readonly turmaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["DadosDaTurmaDeIngresso"];
+                readonly "text/json": components["schemas"]["DadosDaTurmaDeIngresso"];
+                readonly "application/*+json": components["schemas"]["DadosDaTurmaDeIngresso"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ExcluirTurmaDeIngresso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly ofertaId: string;
+                readonly turmaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
