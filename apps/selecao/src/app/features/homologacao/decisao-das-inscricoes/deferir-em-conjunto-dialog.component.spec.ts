@@ -256,6 +256,29 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     expect(emitido).not.toHaveBeenCalled();
   });
 
+  it('anuncia o resultado parcial antes da mudança de configuração uma única vez', async () => {
+    const problema = {
+      type: '',
+      title: '',
+      status: 409,
+      traceId: '',
+      code: 'uniplus.selecao.ato_da_banca.configuracao_mudou',
+    };
+    decidir
+      .mockReturnValueOnce(of(ok()))
+      .mockReturnValueOnce(of(apiFailure(problema, 409, headers)));
+    const ids = Array.from({ length: 1001 }, (_, i) => `id-${i}`);
+    iniciar({ tipo: 'pagina', ids }, 1001);
+    escolher();
+    const eventos: (number | string)[] = [];
+    fixture.componentInstance.decidido.subscribe((n) => eventos.push(n));
+    fixture.componentInstance.mudouAConfiguracao.subscribe(() => eventos.push('mudou'));
+    await confirmar();
+    elemento<HTMLButtonElement>('button.btn--tertiary:not([aria-label])').click();
+    fixture.detectChanges();
+    expect(eventos).toEqual([1000, 'mudou']);
+  });
+
   it('preserva resposta incerta ao reabrir e repete corpo e chave', async () => {
     decidir.mockReturnValueOnce(of(falha(503)));
     iniciar();

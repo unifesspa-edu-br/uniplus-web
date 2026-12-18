@@ -29,8 +29,9 @@
 </ui-alert>
 } @if (estado.temApuracaoNaoConcluida()) {
 <ui-alert variant="warning"
-  >Há inscrições cuja apuração não foi concluída. Só é possível indeferi-las; use o filtro «Sem
-  sugestão» para vê-las.</ui-alert
+  >Há @if (estado.quantidadeSemSugestao(); as quantidade) { {{ quantidade }} {{ quantidade === 1 ?
+  'inscrição cuja' : 'inscrições cuja' }} } @else { inscrições cuja } apuração não foi concluída. Só
+  é possível indeferi-las; use o filtro «Sem sugestão» para vê-las.</ui-alert
 >
 } @if (estado.lista.recomecou()) {
 <ui-alert variant="info" heading="A lista voltou à primeira página"

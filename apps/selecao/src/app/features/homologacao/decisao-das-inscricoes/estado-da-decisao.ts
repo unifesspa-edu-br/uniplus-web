@@ -1,5 +1,5 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { type ProblemDetails } from '@uniplus/shared-core/http';
+import { useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   apuracaoDaHomologacaoRequest,
@@ -60,8 +60,34 @@ export class EstadoDaDecisao {
   });
   readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaDecisao));
   readonly total = this.lista.total;
-  readonly temApuracaoNaoConcluida = computed(() =>
-    this.linhas().some((linha) => linha.situacaoDaSugestao === 'sem-sugestao'),
+  private readonly contagem = useApiResource<readonly ItemDaApuracaoDto[]>(() => {
+    const local = this.local();
+    if (this.acesso() !== 'permitido' || !local || this.filtro().sugestao === 'sem-sugestao')
+      return undefined;
+    return apuracaoDaHomologacaoRequest(
+      this.basePath,
+      local,
+      {
+        sugestao: 'sem-sugestao',
+        situacaoDoParecer: 'todas',
+        numeroDaInscricao: '',
+      },
+      { limit: 1 },
+    );
+  });
+  readonly quantidadeSemSugestao = computed(() => {
+    if (this.filtro().sugestao === 'sem-sugestao') return this.total();
+    const resultado = this.contagem.value();
+    if (!resultado?.ok) return null;
+    const valor = resultado.headers?.get('X-Total-Count');
+    if (!valor || !/^\d+$/.test(valor)) return null;
+    const quantidade = Number(valor);
+    return Number.isSafeInteger(quantidade) ? quantidade : null;
+  });
+  readonly temApuracaoNaoConcluida = computed(
+    () =>
+      (this.quantidadeSemSugestao() ?? 0) > 0 ||
+      this.linhas().some((linha) => linha.situacaoDaSugestao === 'sem-sugestao'),
   );
   readonly quantidadeParaDeferirNaPagina = computed(
     () => idsParaDeferirNaPagina(this.linhas()).length,
@@ -130,11 +156,13 @@ export class EstadoDaDecisao {
   atualizar(): void {
     this.configuracaoMudou.set(false);
     this.lista.recomecar();
+    this.contagem.reload();
     this.tentarDeNovo();
   }
 
   reler(): void {
     this.lista.tentarNovamente();
+    this.contagem.reload();
   }
 
   escopoDaPagina(): EscopoPagina {
