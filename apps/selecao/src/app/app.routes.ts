@@ -10,7 +10,7 @@ import {
   redirecionaEntradaAntigaParaPainel,
   redirecionaListaAntigaParaAba,
 } from './acesso/acompanhamento.guard';
-import { podeEntrarNasNotasDoEnem } from './acesso/capacidades-na-banca';
+import { podeDecidirAHomologacao, podeEntrarNasNotasDoEnem } from './acesso/capacidades-na-banca';
 import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
 
 export const appRoutes: Routes = [
@@ -69,6 +69,16 @@ export const appRoutes: Routes = [
             (m) => m.NotasDoEnemPage,
           ),
         data: { breadcrumb: 'Notas do ENEM' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/decisao-da-homologacao',
+        canActivate: [capacidadeNaBancaGuard(podeDecidirAHomologacao)],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/homologacao/decisao-das-inscricoes/decisao-das-inscricoes.page').then(
+            (m) => m.DecisaoDasInscricoesPage,
+          ),
+        data: { breadcrumb: 'Decisão das inscrições' },
       },
       {
         path: 'processo-seletivo',

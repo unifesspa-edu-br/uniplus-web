@@ -1,0 +1,109 @@
+<ui-page-header heading="Decisão das inscrições" [description]="estado.nomeDaBanca() ?? ''">
+  @if (local(); as local) {
+  <div uiPageActions>
+    <a class="btn btn--tertiary" [routerLink]="rotaDoAcompanhamento(local.processoId)"
+      >Voltar ao acompanhamento do processo</a
+    >
+  </div>
+  }
+</ui-page-header>
+<p class="sr-only" role="status" aria-live="polite">
+  {{ estado.lista.carregando() ? 'Carregando inscrições' : resultado() }}
+</p>
+@switch (estado.acesso()) { @case ('verificando') {
+<p role="status">
+  <ui-spinner spinnerSize="sm" [decorativo]="true" /> Verificando o acesso à decisão das inscrições
+</p>
+} @case ('indisponivel') {
+<ui-alert variant="danger" heading="Não foi possível verificar o acesso">
+  <button type="button" class="btn btn--secondary" (click)="estado.tentarDeNovo()">
+    Tentar de novo
+  </button>
+</ui-alert>
+} @case ('permitido') { @if (estado.configuracaoMudou()) {
+<ui-alert variant="warning" heading="A configuração mudou"
+  >Atualize a lista para continuar.
+  <button type="button" class="btn btn--secondary" (click)="estado.atualizar()">
+    Atualizar lista
+  </button>
+</ui-alert>
+} @if (estado.temApuracaoNaoConcluida()) {
+<ui-alert variant="warning"
+  >Há inscrições cuja apuração não foi concluída. Só é possível indeferi-las; use o filtro «Sem
+  sugestão» para vê-las.</ui-alert
+>
+} @if (estado.lista.recomecou()) {
+<ui-alert variant="info" heading="A lista voltou à primeira página"
+  >A lista mudou e a página anterior deixou de estar disponível.</ui-alert
+>
+}
+<sel-filtros-das-decisoes
+  [filtro]="estado.filtro()"
+  [erroDoNumero]="estado.erroDoNumero() ?? ''"
+  (filtroMudou)="estado.aplicarFiltro($event)"
+/>
+@if (estado.podeAgir()) {
+<sel-faixa-de-deferimento
+  [quantidadeNaPagina]="estado.quantidadeParaDeferirNaPagina()"
+  [totalDoFiltro]="estado.total()"
+  [filtroPermiteTodas]="estado.filtroPermiteTodas()"
+  [carregando]="estado.lista.carregando()"
+  (deferirPagina)="abrirConjunto(true)"
+  (deferirTodas)="abrirConjunto(false)"
+/>
+}
+<button type="button" class="btn btn--secondary" (click)="estado.atualizar()">
+  Atualizar lista
+</button>
+<ui-falha-de-leitura titulo="Não foi possível carregar as inscrições" [leitura]="leitura" />
+@if (local(); as local) {
+<div [attr.aria-busy]="estado.lista.carregando() ? 'true' : null">
+  <sel-tabela-das-decisoes
+    [linhas]="estado.linhas()"
+    [carregando]="estado.lista.carregando()"
+    [podeAgir]="estado.podeAgir()"
+    [linkDasNotasDoEnem]="estado.importarRetornoDoInep() ? ['/processo-seletivo', local.processoId, 'notas-do-enem'] : null"
+    (deferir)="abrirIndividual($event.inscricao, true)"
+    (indeferir)="abrirIndividual($event.inscricao, false)"
+  />
+</div>
+@if (inscricao(); as inscricao) {
+<sel-deferir-dialog
+  [local]="local"
+  [inscricao]="inscricao"
+  [(aberto)]="deferirAberto"
+  (decidido)="concluido()"
+  (mudouAConfiguracao)="atualizarConfiguracao()"
+/>
+<sel-indeferir-dialog
+  [local]="local"
+  [inscricao]="inscricao"
+  [(aberto)]="indeferirAberto"
+  (decidido)="concluido()"
+  (mudouAConfiguracao)="atualizarConfiguracao()"
+/>
+} @if (escopo(); as escopo) {
+<sel-deferir-em-conjunto-dialog
+  [local]="local"
+  [escopo]="escopo"
+  [descricaoDoEscopo]="descricao()"
+  [quantidade]="quantidade()"
+  [(aberto)]="conjuntoAberto"
+  (decidido)="concluido($event)"
+  (mudouAConfiguracao)="atualizarConfiguracao()"
+/>
+} } @if (estado.total() !== null) {
+<p>Total: {{ estado.total() }}</p>
+}
+<ui-list-footer
+  navigationLabel="Paginação das inscrições"
+  [pageSizeOptions]="opcoesLimite"
+  [pageSize]="estado.lista.limite()"
+  (pageSizeChange)="$event !== null && estado.lista.trocarLimite($event)"
+  [hasRows]="estado.linhas().length > 0"
+  [hasPrevious]="estado.lista.cursores().anterior !== null"
+  [hasNext]="estado.lista.cursores().proximo !== null"
+  (previous)="estado.lista.paginaAnterior()"
+  (next)="estado.lista.proximaPagina()"
+/>
+} }

@@ -1,0 +1,299 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { MotivoDoAcessoNegadoService } from '@uniplus/shared-auth/bootstrap';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { NotificationService } from '@uniplus/shared-core/notifications';
+import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { of } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
+import { IndeferirDialogComponent } from './indeferir-dialog.component';
+import { EstadoDaDecisao } from './estado-da-decisao';
+import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
+
+const parametros = convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'banca' });
+const url =
+  '/api/selecao/processos-seletivos/processo/fases/fase/bancas/banca/apuracao-da-homologacao';
+const capacidades = {
+  ...SEM_CAPACIDADES,
+  decidirHomologacao: true,
+  bancasDeHomologacao: [{ faseId: 'fase', bancaId: 'banca', nome: 'Banca' }],
+};
+
+describe('DecisaoDasInscricoesPage', () => {
+  const ler = vi.fn();
+  let http: HttpTestingController;
+  beforeEach(() => {
+    ler.mockReset().mockResolvedValue({ estado: 'lida', capacidades });
+    TestBed.configureTestingModule({
+      imports: [DecisaoDasInscricoesPage],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(parametros), snapshot: { paramMap: parametros } },
+        },
+        { provide: SELECAO_BASE_PATH, useValue: '' },
+        { provide: CapacidadesNaBancaDoProcesso, useValue: { ler } },
+        { provide: NotificationService, useValue: { success: vi.fn(), warning: vi.fn() } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  const abrir = async () => {
+    const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
+    fixture.detectChanges();
+    await Promise.resolve();
+    TestBed.tick();
+    return fixture;
+  };
+  const responder = () => http.expectOne((req) => req.url === url);
+  const atualizar = async (
+    fixture: ReturnType<typeof TestBed.createComponent<DecisaoDasInscricoesPage>>,
+  ) => {
+    await Promise.resolve();
+    TestBed.tick();
+    fixture.detectChanges();
+  };
+
+  it('abre o indeferimento da segunda inscrição e relê a lista ao decidir', async () => {
+    const fixture = await abrir();
+    const inicial = responder();
+    const parametrosIniciais = inicial.request.params.toString();
+    inicial.flush([
+      { inscricaoId: 'a', numeroInscricao: '101' },
+      { inscricaoId: 'b', numeroInscricao: '202' },
+    ]);
+    await atualizar(fixture);
+    const botoes = fixture.nativeElement.querySelectorAll(
+      'tbody tr button[aria-label^="Indeferir"]',
+    );
+    expect(botoes).toHaveLength(2);
+    botoes[1].click();
+    await atualizar(fixture);
+    const dialogo = fixture.debugElement.query(By.directive(IndeferirDialogComponent));
+    expect(dialogo).not.toBeNull();
+    expect(dialogo.componentInstance.inscricao().numero).toBe('202');
+    expect(dialogo.nativeElement.textContent).toContain('202');
+    dialogo.componentInstance.decidido.emit();
+    await atualizar(fixture);
+    const novaConsulta = responder();
+    expect(novaConsulta.request.params.toString()).toBe(parametrosIniciais);
+    novaConsulta.flush([]);
+    expect(TestBed.inject(NotificationService).success).toHaveBeenCalledWith('Parecer registrado.');
+    http.match(() => true).forEach((req) => req.flush([]));
+  });
+
+  it('relê capacidades e lista quando o diálogo informa mudança de configuração', async () => {
+    const fixture = await abrir();
+    responder().flush([{ inscricaoId: 'a', numeroInscricao: '101' }]);
+    await atualizar(fixture);
+    const botao = fixture.nativeElement.querySelector('tbody tr button[aria-label^="Indeferir"]');
+    expect(botao).not.toBeNull();
+    botao.click();
+    await atualizar(fixture);
+    const dialogo = fixture.debugElement.query(By.directive(IndeferirDialogComponent));
+    expect(dialogo).not.toBeNull();
+    dialogo.componentInstance.mudouAConfiguracao.emit();
+    await atualizar(fixture);
+    await atualizar(fixture);
+    expect(ler).toHaveBeenCalledTimes(2);
+    responder().flush([]);
+    expect(TestBed.inject(NotificationService).warning).toHaveBeenCalledWith(
+      'A configuração ou a sua designação mudou. A lista foi atualizada; confira antes de repetir.',
+    );
+    http.match(() => true).forEach((req) => req.flush([]));
+  });
+
+  it('oferece atualização após mudança de configuração e relê capacidades e lista', async () => {
+    const fixture = await abrir();
+    responder().flush(
+      { status: 409, title: 'Erro', code: 'uniplus.selecao.ato_da_banca.configuracao_mudou' },
+      { status: 409, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+    await atualizar(fixture);
+    const aviso = fixture.nativeElement.querySelector('ui-alert');
+    expect(aviso).not.toBeNull();
+    const botao = aviso.querySelector('button');
+    expect(botao).not.toBeNull();
+    expect(botao.textContent).toContain('Atualizar lista');
+    botao.click();
+    TestBed.tick();
+    await atualizar(fixture);
+    await atualizar(fixture);
+    expect(ler).toHaveBeenCalledTimes(2);
+    responder().flush([]);
+  });
+
+  it.each([true, false])(
+    'mostra link das notas para bloqueada conforme capacidade %s',
+    async (permitido) => {
+      ler.mockResolvedValue({
+        estado: 'lida',
+        capacidades: { ...capacidades, importarRetornoDoInep: permitido },
+      });
+      const fixture = await abrir();
+      responder().flush([
+        { inscricaoId: 'a', numeroInscricao: '101' },
+        {
+          inscricaoId: 'b',
+          numeroInscricao: '202',
+          sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' },
+        },
+      ]);
+      await atualizar(fixture);
+      const linhas = fixture.nativeElement.querySelectorAll('tbody tr');
+      expect(linhas).toHaveLength(2);
+      expect(!!linhas[0].querySelector('a')).toBe(permitido);
+      if (permitido) expect(linhas[0].querySelector('a').textContent).toContain('retorno do INEP');
+      expect(linhas[1].querySelector('a')).toBeNull();
+    },
+  );
+
+  it('oferece deferimento do filtro apenas para sugestão deferir e sem parecer', async () => {
+    const fixture = await abrir();
+    responder().flush([], { headers: { 'X-Total-Count': '3' } });
+    await atualizar(fixture);
+    const faixa = fixture.nativeElement.querySelector('sel-faixa-de-deferimento');
+    expect(faixa).not.toBeNull();
+    expect(faixa.textContent).toContain('filtre por «Sugere deferir» e «Sem parecer»');
+    expect(faixa.textContent).not.toContain('inscrições do filtro');
+    const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
+    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
+    await atualizar(fixture);
+    responder().flush([], { headers: { 'X-Total-Count': '3' } });
+    await atualizar(fixture);
+    const botao = Array.from(
+      faixa.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((item) => item.textContent?.includes('do filtro'));
+    expect(botao).toBeDefined();
+    expect(botao?.textContent).toContain('Deferir 3 inscrições do filtro');
+  });
+
+  it('nega o acesso sem consultar a lista', async () => {
+    ler.mockResolvedValue({ estado: 'lida', capacidades: SEM_CAPACIDADES });
+    const registrar = vi.spyOn(TestBed.inject(MotivoDoAcessoNegadoService), 'registrar');
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(registrar).toHaveBeenCalledWith('Você não tem acesso à decisão desta banca.');
+    expect(
+      TestBed.inject(Router).serializeUrl(
+        navegar.mock.calls[0][0] as ReturnType<Router['createUrlTree']>,
+      ),
+    ).toBe('/acesso-negado');
+    expect(fixture.nativeElement.querySelector('sel-tabela-das-decisoes')).toBeNull();
+    http.expectNone((req) => req.url === url);
+  });
+
+  it('mostra as inscrições permitidas', async () => {
+    const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
+    fixture.detectChanges();
+    await Promise.resolve();
+    TestBed.tick();
+    http
+      .expectOne((req) => req.url === url)
+      .flush([
+        {
+          inscricaoId: 'i',
+          numeroInscricao: '123',
+          sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' },
+        },
+      ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('123');
+  });
+
+  it('distingue referências e nomes dos botões de inscrições sem número', async () => {
+    const fixture = await abrir();
+    responder().flush([{ inscricaoId: 'id-3f9a21' }, { inscricaoId: 'id-abc123' }]);
+    await atualizar(fixture);
+    const linhas = fixture.nativeElement.querySelectorAll('tbody tr');
+    expect(linhas).toHaveLength(2);
+    expect(linhas[0].textContent).toContain('Número não disponível (código 3F9A21)');
+    expect(linhas[1].textContent).toContain('Número não disponível (código ABC123)');
+    const primeiro = linhas[0].querySelector('button');
+    const segundo = linhas[1].querySelector('button');
+    expect(primeiro).not.toBeNull();
+    expect(segundo).not.toBeNull();
+    expect(primeiro.getAttribute('aria-label')).toBe('Deferir inscrição sem número, código 3F9A21');
+    expect(segundo.getAttribute('aria-label')).toBe('Deferir inscrição sem número, código ABC123');
+  });
+
+  it('nega banca fora das capacidades sem consultar a lista', async () => {
+    ler.mockResolvedValue({
+      estado: 'lida',
+      capacidades: { ...capacidades, bancasDeHomologacao: [] },
+    });
+    const registrar = vi.spyOn(TestBed.inject(MotivoDoAcessoNegadoService), 'registrar');
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(registrar).toHaveBeenCalledWith('Você não tem acesso à decisão desta banca.');
+    expect(navegar).toHaveBeenCalled();
+    expect(
+      TestBed.inject(Router).serializeUrl(
+        navegar.mock.calls[0][0] as ReturnType<Router['createUrlTree']>,
+      ),
+    ).toBe('/acesso-negado');
+    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    http.expectNone((req) => req.url === url);
+  });
+
+  it.each([403, 404])('redireciona quando a lista responde %s', async (status) => {
+    const registrar = vi.spyOn(TestBed.inject(MotivoDoAcessoNegadoService), 'registrar');
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = await abrir();
+    responder().flush(
+      { status, title: 'Erro' },
+      { status, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+    await atualizar(fixture);
+    expect(registrar).toHaveBeenCalledWith('Você não tem acesso à decisão desta banca.');
+    expect(navegar).toHaveBeenCalled();
+    expect(
+      TestBed.inject(Router).serializeUrl(
+        navegar.mock.calls[0][0] as ReturnType<Router['createUrlTree']>,
+      ),
+    ).toBe('/acesso-negado');
+  });
+
+  it('mostra o aviso de apuração incompleta e número sem dados pessoais', async () => {
+    const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
+    fixture.detectChanges();
+    await Promise.resolve();
+    TestBed.tick();
+    http
+      .expectOne((req) => req.url === url)
+      .flush([
+        {
+          inscricaoId: 'i',
+          numeroInscricao: '123',
+          apuracaoRecusada: { codigo: 'X', rotulo: 'Falha fictícia' },
+        },
+      ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const tabela = fixture.nativeElement.querySelector('table');
+    const aviso = fixture.nativeElement.querySelector('ui-alert');
+    expect(tabela).not.toBeNull();
+    expect(aviso).not.toBeNull();
+    expect(tabela.textContent).toContain('123');
+    expect(tabela.textContent).not.toMatch(/nome|cpf/i);
+    expect(aviso.textContent).toContain('apuração não foi concluída');
+  });
+});

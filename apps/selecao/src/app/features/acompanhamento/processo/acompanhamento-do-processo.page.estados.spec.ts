@@ -11,7 +11,11 @@ import { PermissoesService, UserContextService } from '@uniplus/shared-auth/boot
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
-import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
+import {
+  CAPACIDADES_DO_TESTE,
+  capacidadesDoTeste,
+} from '../../../acesso/capacidades-na-banca.testing';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 
@@ -82,6 +86,35 @@ describe('AcompanhamentoDoProcessoPage — estados', () => {
     TestBed.inject(TrilhaContextual)
       .itens()
       ?.map((i) => i.label);
+
+  it('oferece a decisão somente com capacidade e banca', async () => {
+    const banca = { faseId: 'fase', bancaId: 'banca', nome: 'Banca fictícia' };
+    capacidadesDoTeste.set({
+      ...SEM_CAPACIDADES,
+      decidirHomologacao: true,
+      bancasDeHomologacao: [banca],
+    });
+    await abrir(ID_A);
+    await responder(ID_A, 'Processo fictício');
+    const link = Array.from((harness.routeNativeElement as HTMLElement).querySelectorAll('a')).find(
+      (item) => item.textContent?.includes('Decisão das inscrições'),
+    );
+    expect(link).toBeDefined();
+    expect(link?.getAttribute('href')).toBe(
+      `/processo-seletivo/${ID_A}/fases/fase/bancas/banca/decisao-da-homologacao`,
+    );
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeHomologacao: [banca] });
+    harness.detectChanges();
+    expect(texto()).not.toContain('Decisão das inscrições');
+    capacidadesDoTeste.set({
+      ...SEM_CAPACIDADES,
+      decidirHomologacao: true,
+      bancasDeHomologacao: [],
+    });
+    harness.detectChanges();
+    expect(texto()).not.toContain('Decisão das inscrições');
+    capacidadesDoTeste.set(SEM_CAPACIDADES);
+  });
 
   it('404 mostra não encontrado, com retorno ao painel e sem o aviso de ausência', async () => {
     await abrir(ID_A);
