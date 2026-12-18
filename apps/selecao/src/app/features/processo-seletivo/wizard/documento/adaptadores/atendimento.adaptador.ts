@@ -8,8 +8,8 @@ import {
   definirCondicoesDeAtendimento,
   definirRecursosDeAtendimento,
   definirTiposDeDeficiencia,
-  desfazerDecisaoDeAtendimento,
-  garantirDecisaoDeAtendimento,
+  retirarAtendimentoDoDocumento,
+  garantirBlocoDeAtendimento,
 } from '../edicoes/atendimento.edicao';
 import { emSequencia, type EdicaoDoDocumento } from '../edicoes/secao-do-documento';
 
@@ -21,8 +21,8 @@ export interface ItemDeAtendimento {
 }
 
 export interface ValoresDoAtendimento {
-  /** Falso é "ainda não decidiu"; verdadeiro com as listas vazias é "não oferece atendimento". */
-  readonly decidido: boolean;
+  /** Indica se o bloco está presente no documento. */
+  readonly declarado: boolean;
   readonly condicoes: readonly ItemDeAtendimento[];
   readonly recursos: readonly ItemDeAtendimento[];
   readonly tiposDeficiencia: readonly ItemDeAtendimento[];
@@ -78,7 +78,7 @@ export function valoresDoFormulario(
 ): ValoresDoAtendimento {
   const atendimento = documento.atendimento;
   return {
-    decidido: atendimento !== undefined,
+    declarado: atendimento !== undefined,
     condicoes: condicoesDe(atendimento, catalogos.condicoes),
     recursos: recursosDe(atendimento, catalogos.recursos),
     tiposDeficiencia: tiposDeDeficienciaDe(atendimento, catalogos.tiposDeficiencia),
@@ -86,9 +86,9 @@ export function valoresDoFormulario(
 }
 
 export function edicaoDoPasso(valores: ValoresDoAtendimento): EdicaoDoDocumento {
-  if (!valores.decidido) return desfazerDecisaoDeAtendimento;
+  if (!valores.declarado) return retirarAtendimentoDoDocumento;
   return emSequencia(
-    garantirDecisaoDeAtendimento,
+    garantirBlocoDeAtendimento,
     (documento) => definirCondicoesDeAtendimento(documento, valores.condicoes),
     (documento) => definirRecursosDeAtendimento(documento, valores.recursos),
     (documento) => definirTiposDeDeficiencia(documento, valores.tiposDeficiencia),
