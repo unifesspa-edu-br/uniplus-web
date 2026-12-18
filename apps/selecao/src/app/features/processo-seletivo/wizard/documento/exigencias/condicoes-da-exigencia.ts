@@ -96,3 +96,12 @@ export function condicoesNoDocumento(
   );
   return preservandoOriginal(originais, alternativas);
 }
+
+/** A API recusa lista vazia; a ausência de condições faz a exigência valer sempre. */
+export function condicoesOuAusente(
+  originais: Alternativas | undefined,
+  atuais: readonly CondicaoGatilhoConfig[],
+): Alternativas | undefined {
+  const alternativas = condicoesNoDocumento(originais, atuais);
+  return alternativas.length === 0 ? undefined : alternativas;
+}

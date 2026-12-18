@@ -135,6 +135,51 @@ describe('edição das exigências de documento', () => {
     expect(condicoes[1]).toBe(originais[1]);
   });
 
+  it('retirar a última condição remove a chave e mantém os demais campos', () => {
+    const documento = documentoComUmaCondicao();
+    const original = secaoDe(documento).exigencias?.[0];
+    const volta = idaEVolta(documento, (e) =>
+      comRegra(e, 0, (regra) => comDocumento(regra, { condicoes: [] })),
+    );
+    const exigencia = secaoDe(volta).exigencias?.[0];
+    expect(exigencia).not.toHaveProperty('condicoes');
+    const { condicoes, ...demaisCampos } = original ?? {};
+    expect(condicoes).toHaveLength(1);
+    expect(exigencia).toEqual(demaisCampos);
+  });
+
+  it('retirar uma de duas condições mantém a condição restante', () => {
+    const documento = documentoComUmaCondicao([
+      [
+        { codigoDoDado: 'ESTADO', operador: 'IGUAL', valor: 'PA' },
+        { codigoDoDado: 'CIDADE', operador: 'IGUAL', valor: 'Belém' },
+      ],
+    ]);
+    const exigencia = secaoDe(documento).exigencias?.[0];
+    if (exigencia?.condicoes === undefined) throw new Error('Condições ausentes');
+    const original = exigencia.condicoes[0][0];
+    const volta = idaEVolta(documento, (e) =>
+      comRegra(e, 0, (regra) =>
+        comDocumento(regra, {
+          condicoes: regra.documento?.condicoes.filter((c) => c.dado === 'ESTADO') ?? [],
+        }),
+      ),
+    );
+    expect(secaoDe(volta).exigencias?.[0].condicoes).toEqual([[original]]);
+  });
+
+  it('exigência nova sem condição não grava a chave de condições', () => {
+    const volta = idaEVolta(documentoComExigencias(), (e) => adicionando(e, 'CERTIDAO_NASCIMENTO'));
+    expect(secaoDe(volta).exigencias?.at(-1)).not.toHaveProperty('condicoes');
+  });
+
+  it('exigência com lista vazia sem edição mantém a mesma instância', () => {
+    const documento = documentoComUmaCondicao([]);
+    const exigencia = secaoDe(documento).exigencias?.[0];
+    if (exigencia === undefined) throw new Error('Exigência ausente');
+    expect(secaoDe(idaEVolta(documento)).exigencias?.[0]).toBe(exigencia);
+  });
+
   it('grava o valor da condição pela conversão do texto do editor', () => {
     const volta = idaEVolta(documentoComExigencias(), (e) =>
       comRegra(e, 1, (grupo) => ({
@@ -290,6 +335,23 @@ describe('edição das exigências de documento', () => {
     expect(nova?.faseChave).toBe('fase_habilitacao');
   });
 });
+
+function documentoComUmaCondicao(
+  condicoes = [[{ codigoDoDado: 'ESTADO', operador: 'IGUAL', valor: 'PA' }]],
+) {
+  return comDocumentosExigidos({
+    exigencias: [
+      {
+        chave: 'exigencia_renda',
+        tipoDocumentoCodigo: 'COMPROVANTE_RENDA',
+        faseChave: 'fase_inscricao',
+        obrigatorio: true,
+        condicoes,
+      },
+    ],
+    regrasDeComprovacao: [{ forma: 'DOCUMENTO', exigenciaChave: 'exigencia_renda' }],
+  });
+}
 
 function comRenda(item: ExigenciasDoRascunho['regrasDeComprovacao'][number], valor: string) {
   const documento = item.documento;
