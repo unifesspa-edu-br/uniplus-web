@@ -4,7 +4,7 @@ import { comRecusaDePermissaoTratadaNaChamada } from '@uniplus/shared-core/http'
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ComposicaoDasBancasApi, type LocalDaBanca } from '@uniplus/shared-data/selecao';
 
-import { EnvioDoComando, type RecusaDoComando } from './envio-do-comando';
+import { EnvioDoComando, type RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
 import { TEXTO_DA_RESPOSTA_INCERTA, mensagensDaRecusaDaComposicao } from './recusas-da-composicao';
 
 /**

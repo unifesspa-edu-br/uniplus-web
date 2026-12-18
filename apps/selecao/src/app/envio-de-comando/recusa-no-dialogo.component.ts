@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { AlertComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 
-import { TEXTO_DA_RESPOSTA_INCERTA, type RecusaVista } from './recusas-da-composicao';
+import { TEXTO_PADRAO_DA_RESPOSTA_INCERTA, type RecusaVista } from './causas-da-recusa';
 
-/** O aviso do topo de um diálogo da composição: as recusas gerais e a de resultado incerto. */
+/** O aviso do topo de um diálogo: as recusas gerais e a de resultado incerto. */
 @Component({
   selector: 'sel-recusa-no-dialogo',
   standalone: true,
@@ -18,7 +18,7 @@ import { TEXTO_DA_RESPOSTA_INCERTA, type RecusaVista } from './recusas-da-compos
             <p>{{ complemento() }}</p>
           }
           @if (recusa().incerta) {
-            <p>{{ textoIncerto }}</p>
+            <p>{{ textoIncerto() }}</p>
           }
         </ui-alert>
       </div>
@@ -29,5 +29,5 @@ export class RecusaNoDialogoComponent {
   readonly recusa = input.required<RecusaVista>();
   /** Uma orientação a mais depois das causas, como quanto esperar para tentar de novo. */
   readonly complemento = input('');
-  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+  readonly textoIncerto = input<string>(TEXTO_PADRAO_DA_RESPOSTA_INCERTA);
 }

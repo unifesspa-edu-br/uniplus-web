@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { MENSAGEM_SEM_RESPOSTA, type ProblemDetails } from '@uniplus/shared-core/http';
+import { erroDoCampo, mensagensDasRecusas, recusaVista } from './causas-da-recusa';
+
+const tabela = { prefixos: ['a.', 'b.'], textos: { x: 'Orientação', y: 'Outra' } };
+function problema(parcial: Partial<ProblemDetails> = {}): ProblemDetails {
+  return {
+    type: 'about:blank',
+    title: 'Título',
+    status: 422,
+    code: 'a.x',
+    traceId: '',
+    ...parcial,
+  };
+}
+
+describe('causas da recusa', () => {
+  it('reconhece vários prefixos', () => {
+    expect(mensagensDasRecusas(problema({ code: 'b.y' }), tabela)).toEqual(['Outra']);
+  });
+  it('usa a mensagem da API sem prefixo conhecido', () => {
+    expect(mensagensDasRecusas(problema({ code: 'c.x', detail: 'Mensagem' }), tabela)).toEqual([
+      'Mensagem',
+    ]);
+  });
+  it('mostra mensagem de falha do cliente', () => {
+    expect(mensagensDasRecusas(problema({ status: 0 }), tabela)).toEqual([MENSAGEM_SEM_RESPOSTA]);
+  });
+  it('mostra causas repetidas uma vez e atribui a primeira ao campo', () => {
+    const errors = [
+      { code: 'a.x', message: 'a' },
+      { code: 'a.x', message: 'a' },
+      { code: 'b.y', message: 'b' },
+    ];
+    const p = problema({ errors });
+    const vista = recusaVista({ problema: p, incerta: false }, { x: 'campo', y: 'campo' }, tabela);
+    expect(mensagensDasRecusas(p, tabela)).toEqual(['Orientação', 'Outra']);
+    expect(vista.gerais).toHaveLength(2);
+    expect(vista.campos['campo']).toBe('Orientação');
+    expect(erroDoCampo(vista, 'campo', 'Preenchimento')).toBe('Orientação');
+  });
+});

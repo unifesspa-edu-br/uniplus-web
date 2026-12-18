@@ -20,11 +20,11 @@ import {
   TextInputComponent,
 } from '@uniplus/shared-ui/components';
 
-import { EnvioDoComando } from './envio-do-comando';
-import { levarOFocoARecusa } from './foco-da-recusa';
+import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { pedidoDeConfirmacao } from './pedidos-da-composicao';
-import { RecusaNoDialogoComponent } from './recusa-no-dialogo.component';
-import { erroDoCampo, recusaVista } from './recusas-da-composicao';
+import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
+import { TEXTO_DA_RESPOSTA_INCERTA, erroDoCampo, recusaVista } from './recusas-da-composicao';
 import { LIMITE_DA_PORTARIA, textoDoLimite } from './situacao-da-composicao';
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = { portaria_invalida: 'portaria' };
@@ -53,7 +53,7 @@ let semente = 0;
       [dismissible]="!envio.enviando()"
     >
       <div [id]="idDoCorpo">
-        <sel-recusa-no-dialogo [recusa]="recusa()" />
+        <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
         <p class="field__hint">
           {{ resumo() }} Depois de confirmada, a pessoa só sai da composição por revogação.
         </p>
@@ -99,6 +99,8 @@ let semente = 0;
   `,
 })
 export class ConfirmarComposicaoDialogComponent {
+  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+
   readonly local = input.required<LocalDaBanca>();
   /** Quantas pessoas estão em montagem e passam a valer com a confirmação. */
   readonly emMontagem = input.required<number>();

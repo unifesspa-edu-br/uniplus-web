@@ -28,13 +28,13 @@ export type SituacaoDaLista =
   | { readonly estado: 'falha'; readonly mensagem: string }
   | { readonly estado: 'lido' };
 
-interface PaginaLida {
-  readonly itens: readonly InscricaoDoProcessoDto[];
+interface PaginaLida<T> {
+  readonly itens: readonly T[];
   readonly total: number | null;
   readonly cursores: { readonly anterior: Cursor | null; readonly proximo: Cursor | null };
 }
 
-const SEM_PAGINA: PaginaLida = {
+const SEM_PAGINA: PaginaLida<never> = {
   itens: [],
   total: null,
   cursores: { anterior: null, proximo: null },
@@ -46,7 +46,7 @@ interface EntradaDaLista {
 }
 
 /** Página corrente e cursores de uma lista de inscrições. */
-export class ListaDeInscricoesPorCursor {
+export class ListaDeInscricoesPorCursor<T = InscricaoDoProcessoDto> {
   private readonly problemI18n = inject(ProblemI18nService);
   readonly limite = signal(LIMITE_INICIAL);
   private readonly chave = computed(() => this.entrada.escopo());
@@ -65,7 +65,7 @@ export class ListaDeInscricoesPorCursor {
   /** A lista voltou à primeira página porque o cursor da navegação deixou de valer. */
   readonly recomecou = linkedSignal({ source: this.chave, computation: () => false });
 
-  private readonly lista = useApiResource<readonly InscricaoDoProcessoDto[]>(() => {
+  private readonly lista = useApiResource<readonly T[]>(() => {
     if (this.chave() === null) return undefined;
     this.releituras();
     const pagina = this.pagina();
@@ -79,11 +79,11 @@ export class ListaDeInscricoesPorCursor {
   private readonly ultimaPagina = linkedSignal<
     {
       readonly chave: string | null;
-      readonly resultado: ApiResult<readonly InscricaoDoProcessoDto[]> | undefined;
+      readonly resultado: ApiResult<readonly T[]> | undefined;
       readonly primeira: boolean;
       readonly falhou: boolean;
     },
-    PaginaLida
+    PaginaLida<T>
   >({
     source: () => ({
       chave: this.chaveDaLeitura(),
@@ -179,11 +179,11 @@ function totalDoCabecalho(valor: string | null): number | null {
   return Number.isSafeInteger(total) ? total : null;
 }
 
-function paginaDaResposta(
-  resultado: Extract<ApiResult<readonly InscricaoDoProcessoDto[]>, { ok: true }>,
+function paginaDaResposta<T>(
+  resultado: Extract<ApiResult<readonly T[]>, { ok: true }>,
   primeira: boolean,
   totalAnterior: number | null,
-): PaginaLida {
+): PaginaLida<T> {
   const link = resultado.headers?.get('Link') ?? null;
   return {
     itens: resultado.data,
