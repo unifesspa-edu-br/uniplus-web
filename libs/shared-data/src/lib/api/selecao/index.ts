@@ -175,14 +175,13 @@ export type {
   RegraEliminacaoInput,
   RegraRecursoFaseInput,
   SnapshotVigenteDto,
-} from './processos-seletivos.contrato';
-export type { RegraCatalogoDto, RegrasCatalogoQuery } from './regras-catalogo.api';
-export { ProcessosSeletivosApi, type ProcessosSeletivosQuery } from './processos-seletivos.api';
-export type {
+  AndamentoFasesDto,
+  DistribuicoesDoProcessoDto,
   IndicadoresDoProcessoDto,
   IndicadorDoProcessoDto,
 } from './processos-seletivos.contrato';
-export type { AndamentoFasesDto } from './processos-seletivos.contrato';
+export type { RegraCatalogoDto, RegrasCatalogoQuery } from './regras-catalogo.api';
+export { ProcessosSeletivosApi, type ProcessosSeletivosQuery } from './processos-seletivos.api';
 export { CronogramaDoProcessoApi } from './cronograma-do-processo.api';
 export { RetificacaoDoProcessoApi, type PedidoDeRetificacao } from './retificacao-do-processo.api';
 export { VagasDoProcessoApi } from './vagas-do-processo.api';
@@ -398,4 +397,3 @@ export type ProblemDetails = components['schemas']['ProblemDetails'];
 
 export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request';
 export { distribuicoesDoProcessoRequest } from './distribuicoes-do-processo.request';
-export type { DistribuicoesDoProcessoDto } from './processos-seletivos.contrato';

@@ -75,6 +75,16 @@ describe('AcompanhamentoDoProcessoPage', () => {
     expect(trilha()).toEqual(['Painel de processos', 'Vestibular', 'Acompanhamento']);
   });
 
+  it('sucesso: mostra a seção de distribuições depois dos indicadores, na mesma aba', async () => {
+    await responder('Vestibular', 'publicado');
+    const secoes = Array.from(
+      harness.routeNativeElement?.querySelectorAll('[role="tabpanel"] > *') ?? [],
+    ).map((elemento) => elemento.tagName.toLowerCase());
+    expect(secoes.indexOf('sel-distribuicoes-do-processo')).toBe(
+      secoes.indexOf('sel-indicadores-do-processo') + 1,
+    );
+  });
+
   it('o primeiro item da trilha leva ao painel e os demais não têm ação', async () => {
     await responder('Vestibular', 'publicado');
     const itens = TestBed.inject(TrilhaContextual).itens() ?? [];

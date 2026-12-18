@@ -1,37 +1,11 @@
 :host {
   display: block;
-  border: 2px solid var(--surface-card);
-  border-radius: 12px;
-  padding: 18px;
-  min-width: 0;
-  background: var(--surface-page);
-}
-
-h2 {
-  margin: 0;
-  color: var(--text-heading);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
 }
 
 .indicadores {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--space-4, 1rem);
-}
-
-.indicadores-acoes {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-.momento-consulta {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm, 0.875rem);
 }
 
 .indicador {

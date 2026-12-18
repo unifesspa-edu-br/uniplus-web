@@ -7,29 +7,35 @@
       description="Você não tem acesso aos indicadores deste processo seletivo."
     />
   } @else if (atual.estado !== 'permissoes-indisponiveis') {
-    <ui-falha-de-leitura titulo="Não foi possível carregar os indicadores." [leitura]="leitura" />
     <div class="cabecalho">
-      <h2 id="sel-indicadores-titulo">Indicadores do processo</h2>
-      <div class="indicadores-acoes">
-        <span class="momento-consulta">
-          @if (atual.estado === 'lido') {
-            Consultado em {{ atual.consultadoEm }}
-          } @else if (atual.estado === 'falha' && atual.anterior; as anterior) {
-            Consultado em {{ anterior.consultadoEm }}
-          }
-        </span>
-        <ui-button
-          [isDisabled]="atual.estado === 'lendo' || atual.estado === 'aguardando'"
-          variant="secondary"
-          (click)="consulta.atualizar()"
-        >
-          <i class="pi pi-replay" aria-hidden="true"></i>
-          Atualizar
-        </ui-button>
+      <div class="cabecalho__estado" aria-live="polite" role="status">
+        @if (atual.estado === 'aguardando' || atual.estado === 'lendo') {
+          Carregando indicadores…
+        } @else if (atual.estado === 'recusado') {
+          <ui-alert variant="danger"
+            >Você não tem acesso aos indicadores deste processo seletivo.</ui-alert
+          >
+        } @else if (atual.estado === 'nao-encontrado') {
+          <ui-alert variant="danger">Este processo não foi encontrado.</ui-alert>
+        }
+        @if (atual.estado === 'lido') {
+          Consultado em {{ atual.consultadoEm }}
+        } @else if (atual.estado === 'falha' && atual.anterior; as anterior) {
+          Consultado em {{ anterior.consultadoEm }}
+        }
       </div>
+      <button
+        class="btn btn--secondary"
+        type="button"
+        [disabled]="atual.estado === 'lendo' || atual.estado === 'aguardando'"
+        (click)="consulta.atualizar()"
+      >
+        Atualizar
+      </button>
     </div>
-    <section class="indicadores" aria-label="Indicadores do processo seletivo">
-      @if (atual.estado === 'lido' || (atual.estado === 'falha' && atual.anterior)) {
+    <ui-falha-de-leitura titulo="Não foi possível carregar os indicadores." [leitura]="leitura" />
+    @if (atual.estado === 'lido' || (atual.estado === 'falha' && atual.anterior)) {
+      <section class="indicadores" aria-label="Indicadores do processo seletivo">
         @for (indicador of dados()?.indicadores ?? []; track indicador.codigo) {
           <article class="indicador">
             <h2 class="indicador__rotulo">{{ indicador.rotulo }}</h2>
@@ -37,15 +43,7 @@
             <p class="indicador__descricao">{{ indicador.descricao }}</p>
           </article>
         }
-      } @else if (atual.estado === 'aguardando' || atual.estado === 'lendo') {
-        Carregando indicadores…
-      } @else if (atual.estado === 'recusado') {
-        <ui-alert variant="danger">
-          Você não tem acesso aos indicadores deste processo seletivo.
-        </ui-alert>
-      } @else if (atual.estado === 'nao-encontrado') {
-        <ui-alert variant="danger">Este processo não foi encontrado.</ui-alert>
-      }
-    </section>
+      </section>
+    }
   }
 }
