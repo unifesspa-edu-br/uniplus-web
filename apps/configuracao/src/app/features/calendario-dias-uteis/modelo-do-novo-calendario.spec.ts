@@ -14,7 +14,7 @@ import {
   calendarioCom,
   problema,
 } from './calendario-dias-uteis.testing';
-import { ModeloDoNovoCalendario } from './modelo-do-novo-calendario';
+import { anuncioDaCopia, ModeloDoNovoCalendario } from './modelo-do-novo-calendario';
 
 describe('ModeloDoNovoCalendario', () => {
   const montar = (id?: string) => {
@@ -53,6 +53,20 @@ describe('ModeloDoNovoCalendario', () => {
     await tick();
     expect(modelo.calendario()?.id).toBe(CALENDARIO_ID);
     expect(modelo.copiando()).toBe(true);
+  });
+
+  it('codifica a origem como um segmento do caminho', async () => {
+    montar('origem/parte?filtro#trecho');
+    await tick();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${BASE}/api/configuracao/calendarios-dias-uteis/origem%2Fparte%3Ffiltro%23trecho`)
+      .flush(calendarioCom([]));
+  });
+
+  it('anuncia a quantidade com singular e plural', () => {
+    montar();
+    expect(anuncioDaCopia('2026', 1)).toContain('1 dia não útil.');
+    expect(anuncioDaCopia('2026', 2)).toContain('2 dias não úteis.');
   });
 
   it('informa origem não encontrada sem mensagem de falha', async () => {

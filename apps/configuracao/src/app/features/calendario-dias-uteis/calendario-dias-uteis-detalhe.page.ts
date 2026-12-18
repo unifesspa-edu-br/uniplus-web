@@ -31,6 +31,7 @@ import { RecorteDaGradeComponent } from './recorte-da-grade.component';
 import { SelecaoDoDia } from './selecao-do-dia';
 import { CoberturaDoCalendarioComponent } from './cobertura-do-calendario.component';
 import { ORIENTACAO_PARA_AMPLIAR, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
+import { PARAMETRO_DA_ORIGEM } from './modelo-do-novo-calendario';
 
 @Component({
   selector: 'cfg-calendario-dias-uteis-detalhe',
@@ -61,6 +62,7 @@ import { ORIENTACAO_PARA_AMPLIAR, ORIENTACAO_SEM_COBERTURA } from './cobertura-d
   host: { class: 'cfg-page' },
 })
 export class CalendarioDiasUteisDetalhePage {
+  protected readonly parametrosDaOrigem = (id: string) => ({ [PARAMETRO_DA_ORIGEM]: id });
   protected readonly store = inject(CalendarioStore);
   protected readonly selecao = inject(SelecaoDoDia);
   protected readonly recorte = inject(RecorteDaExibicao);

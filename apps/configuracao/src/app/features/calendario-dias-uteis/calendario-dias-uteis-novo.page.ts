@@ -20,7 +20,7 @@ import { buscaDeMunicipiosNoGeo } from '@uniplus/shared-data/geo';
 import { CalendarioDiasUteisDto } from '@uniplus/shared-data/configuracao';
 import { CalendarioFormularioComponent } from './calendario-formulario.component';
 import { EdicaoDoCalendario } from './edicao-do-calendario';
-import { ModeloDoNovoCalendario } from './modelo-do-novo-calendario';
+import { anuncioDaCopia, ModeloDoNovoCalendario } from './modelo-do-novo-calendario';
 
 @Component({
   selector: 'cfg-calendario-dias-uteis-novo',
@@ -63,11 +63,9 @@ export class CalendarioDiasUteisNovoPage {
   }
 
   private copiar(calendario: CalendarioDiasUteisDto): void {
-    this.edicao.copiarDe(calendario);
-    const total = calendario.diasNaoUteis.length;
-    const dias = total === 1 ? 'dia não útil' : 'dias não úteis';
+    if (!this.edicao.copiarDe(calendario)) return;
     this.anuncioDaCopia.set(
-      `Calendário ${calendario.versaoDoCalendario} copiado: ${total} ${dias}. Informe a nova versão e ajuste o período.`,
+      anuncioDaCopia(calendario.versaoDoCalendario, calendario.diasNaoUteis.length),
     );
     afterNextRender(() => document.getElementById('cfg-calendario-versao')?.focus(), {
       injector: this.injector,

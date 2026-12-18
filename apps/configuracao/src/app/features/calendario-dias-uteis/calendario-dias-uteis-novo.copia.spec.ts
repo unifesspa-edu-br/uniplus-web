@@ -2,6 +2,7 @@ import { convertToParamMap, type ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CalendarioDiasUteisNovoPage } from './calendario-dias-uteis-novo.page';
+import { EdicaoDoCalendario } from './edicao-do-calendario';
 import {
   abrirPagina,
   calendarioCom,
@@ -69,6 +70,20 @@ describe('cópia de calendário', () => {
       pagina.elemento<HTMLInputElement>('#cfg-calendario-versao').getAttribute('aria-invalid'),
     ).toBe('true');
     expect(pagina.fixture.nativeElement.textContent).toContain('1 dia não útil.');
+  });
+
+  it('não anuncia nem move o foco quando o formulário já foi preenchido', async () => {
+    pagina = montar();
+    await pagina.propagar();
+    const edicao = pagina.fixture.debugElement.injector.get(EdicaoDoCalendario);
+    edicao.form.controls.versaoDoCalendario.setValue('nova');
+    const titulo = pagina.elemento<HTMLElement>('h1');
+    titulo.setAttribute('tabindex', '-1');
+    titulo.focus();
+    pagina.http.expectOne(LEITURA).flush(calendarioCom([DIA_ESTADUAL]));
+    await pagina.propagar();
+    expect(document.activeElement).toBe(titulo);
+    expect(pagina.fixture.nativeElement.textContent).not.toContain('copiado:');
   });
 
   it('oferece criar em branco quando a origem não existe', async () => {

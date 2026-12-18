@@ -32,7 +32,7 @@
           <a
             class="btn btn--secondary btn--sm"
             [routerLink]="gravando() ? null : ['/calendario-dias-uteis/novo']"
-            [queryParams]="{ copiarDe: vigente.id }"
+            [queryParams]="parametrosDaOrigem(vigente.id)"
             [attr.aria-disabled]="gravando() ? 'true' : null"
             [attr.role]="gravando() ? 'link' : null"
             [attr.tabindex]="gravando() ? 0 : null"
@@ -84,7 +84,7 @@
                   [accessibleName]="'Criar calendário a partir de ' + calendario.versaoDoCalendario"
                   tooltip="Criar a partir deste"
                   [link]="['/calendario-dias-uteis/novo']"
-                  [queryParams]="{ copiarDe: calendario.id }"
+                  [queryParams]="parametrosDaOrigem(calendario.id)"
                   [isDisabled]="gravando()"
                 />
                 <ui-icon-button

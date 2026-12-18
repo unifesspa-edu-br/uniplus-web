@@ -1,15 +1,16 @@
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
 import {
   CONFIGURACAO_BASE_PATH,
   type CalendarioDiasUteisDto,
 } from '@uniplus/shared-data/configuracao';
-import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { EnvioPendente } from '../../shared/escrita';
 import { BASE, DIA_ESTADUAL, calendarioCom } from './calendario-dias-uteis.testing';
 import { EdicaoDoCalendario } from './edicao-do-calendario';
+import { ModeloDoNovoCalendario } from './modelo-do-novo-calendario';
 
 describe('cópia na edição do calendário', () => {
   const montar = () => {
@@ -19,10 +20,7 @@ describe('cópia na edição do calendário', () => {
         provideRouter([]),
         EdicaoDoCalendario,
         { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
-        {
-          provide: ActivatedRoute,
-          useValue: { queryParamMap: of(convertToParamMap({ copiarDe: 'origem' })) },
-        },
+        { provide: ModeloDoNovoCalendario, useValue: { origem: signal('origem') } },
       ],
     });
     return TestBed.inject(EdicaoDoCalendario);

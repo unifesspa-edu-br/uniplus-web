@@ -2,49 +2,34 @@ import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
-import {
-  ProblemI18nService,
-  STATUS_HTTP,
-  useApiResource,
-  withVendorMime,
-} from '@uniplus/shared-core/http';
-import { CalendarioDiasUteisDto, CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
+import { LeituraDoCalendario } from './leitura-do-calendario';
+
+export const PARAMETRO_DA_ORIGEM = 'copiarDe';
+
+export function anuncioDaCopia(versao: string, total: number): string {
+  const dias = total === 1 ? 'dia não útil' : 'dias não úteis';
+  return `Calendário ${versao} copiado: ${total} ${dias}. Informe a nova versão e ajuste o período.`;
+}
 
 @Injectable()
 export class ModeloDoNovoCalendario {
   private readonly route = inject(ActivatedRoute);
-  private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
-  private readonly problemI18n = inject(ProblemI18nService);
-  private readonly origem = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('copiarDe'))),
+  readonly origem = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get(PARAMETRO_DA_ORIGEM) || null)),
     {
       initialValue: null,
     },
   );
-  private readonly recurso = useApiResource<CalendarioDiasUteisDto>(() => {
-    const id = this.origem();
-    return id
-      ? {
-          url: `${this.basePath}/api/configuracao/calendarios-dias-uteis/${id}`,
-          context: withVendorMime('calendario-dias-uteis', 1),
-        }
-      : undefined;
-  });
+  private readonly leitura = new LeituraDoCalendario(this.origem);
+  private readonly recurso = this.leitura.recurso;
 
   readonly copiando = computed(() => !!this.origem());
   readonly carregando = this.recurso.isLoading;
   readonly calendario = this.recurso.data;
-  readonly naoEncontrado = computed(
-    () => this.recurso.problem()?.status === STATUS_HTTP.NAO_ENCONTRADO,
-  );
-  readonly mensagemDeErro = computed<string | null>(() => {
-    if (this.naoEncontrado()) return null;
-    const problem = this.recurso.problem();
-    if (problem) return this.problemI18n.resolve(problem).title;
-    return this.recurso.error() ? this.problemI18n.semResposta().title : null;
-  });
+  readonly naoEncontrado = this.leitura.naoEncontrado;
+  readonly mensagemDeErro = this.leitura.mensagemDeErro;
 
   tentarNovamente(): void {
-    if (!this.carregando()) this.recurso.reload();
+    this.leitura.tentarNovamente();
   }
 }
