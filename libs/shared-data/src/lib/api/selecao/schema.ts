@@ -152,6 +152,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/decisoes-da-homologacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["DecidirHomologacaoDasInscricoes"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/composicao": {
         readonly parameters: {
             readonly query?: never;
@@ -2717,6 +2733,13 @@ export interface components {
             /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
         };
+        readonly BancaDeHomologacaoDto: {
+            /** Format: uuid */
+            readonly faseId: string;
+            /** Format: uuid */
+            readonly bancaId: string;
+            readonly nome: string;
+        };
         readonly BancaRequeridaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -2877,6 +2900,7 @@ export interface components {
             readonly consultarRetornoDoInep: boolean;
             readonly consultarEnviosDoInep: boolean;
             readonly decidirHomologacao: boolean;
+            readonly bancasDeHomologacao: readonly components["schemas"]["BancaDeHomologacaoDto"][];
         };
         readonly CaraterEtapa: {
             readonly codigo: components["schemas"]["CaraterEtapaCodigo"];
@@ -3448,6 +3472,13 @@ export interface components {
             readonly data?: null | string;
             /** Format: uuid */
             readonly faseId?: null | string;
+        };
+        readonly DecidirHomologacaoDasInscricoesRequest: {
+            readonly resultado: components["schemas"]["ResultadoDaDecisaoDaHomologacaoCodigo"];
+            /** Format: uuid */
+            readonly motivoId: string;
+            readonly inscricaoIds: readonly string[];
+            readonly textoComplementar?: null | string;
         };
         readonly DeclaracaoDeParticipacaoDto: {
             readonly liberacao: null | components["schemas"]["LiberacaoDaDeclaracaoDto"];
@@ -8832,6 +8863,12 @@ export interface components {
             /** Format: date-time */
             readonly instante: string;
         };
+        readonly ReciboDasDecisoesDto: {
+            /** Format: int32 */
+            readonly quantidadeDeDecisoes: number;
+            /** Format: date-time */
+            readonly decididoEm: string;
+        };
         readonly RecursoDaEtapaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -9217,6 +9254,12 @@ export interface components {
             readonly dataMinima?: null | components["schemas"]["LimiteDeDataInput"];
             readonly dataMaxima?: null | components["schemas"]["LimiteDeDataInput"];
         };
+        /**
+         * @description - `DEFERIDA`: Deferida
+         *     - `INDEFERIDA`: Indeferida
+         * @enum {string}
+         */
+        readonly ResultadoDaDecisaoDaHomologacaoCodigo: ResultadoDaDecisaoDaHomologacaoCodigo;
         readonly ResultadoSemUnanimidade: {
             readonly codigo: components["schemas"]["ResultadoSemUnanimidadeCodigo"];
             readonly rotulo: string;
@@ -10724,6 +10767,111 @@ export interface operations {
                 headers: {
                     /** @description Segundos que faltam para o período do limite terminar e a pessoa poder consultar de novo. */
                     readonly "Retry-After"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly DecidirHomologacaoDasInscricoes: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["DecidirHomologacaoDasInscricoesRequest"];
+                readonly "text/json": components["schemas"]["DecidirHomologacaoDasInscricoesRequest"];
+                readonly "application/*+json": components["schemas"]["DecidirHomologacaoDasInscricoesRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.decisao-da-homologacao.v1+json": components["schemas"]["ReciboDasDecisoesDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
                     readonly [name: string]: unknown;
                 };
                 content: {
@@ -22389,6 +22537,10 @@ export enum RegraRemanejamentoModalidadeCodigo {
     SEGUE_ORDEM_DE_REMANEJAMENTO = "SEGUE_ORDEM_DE_REMANEJAMENTO",
     DESTINO_UNICO = "DESTINO_UNICO",
     CRUZADO = "CRUZADO"
+}
+export enum ResultadoDaDecisaoDaHomologacaoCodigo {
+    DEFERIDA = "DEFERIDA",
+    INDEFERIDA = "INDEFERIDA"
 }
 export enum ResultadoSemUnanimidadeCodigo {
     FAVORAVEL = "FAVORAVEL",
