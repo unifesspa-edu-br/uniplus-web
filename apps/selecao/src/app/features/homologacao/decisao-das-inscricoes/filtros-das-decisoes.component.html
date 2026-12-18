@@ -1,0 +1,41 @@
+<fieldset>
+  <legend class="sr-only">Filtros da lista</legend>
+  <ui-select
+    fieldLabel="Sugestão da apuração"
+    [choices]="sugestoes"
+    [formControl]="sugestao"
+    (escolhido)="mudarSugestao(sugestao.value)"
+  />
+  <ui-select
+    fieldLabel="Parecer registrado"
+    [choices]="situacoes"
+    [formControl]="situacao"
+    (escolhido)="mudarSituacao(situacao.value)"
+  />
+  <div class="field" [class.is-error]="erroDoNumero()">
+    <label class="field__label" for="numero-da-decisao">Número da inscrição</label>
+    <input
+      #numero
+      id="numero-da-decisao"
+      class="input"
+      [value]="filtro().numeroDaInscricao ?? ''"
+      [attr.aria-invalid]="erroDoNumero() ? 'true' : null"
+      [attr.aria-describedby]="erroDoNumero() ? 'erro-numero-da-decisao' : null"
+      (keydown.enter)="aplicarNumero(numero.value); $event.preventDefault()"
+    />
+    @if (erroDoNumero()) {
+      <p id="erro-numero-da-decisao" class="field__error" aria-live="polite">
+        {{ erroDoNumero() }}
+      </p>
+    }
+  </div>
+  <button type="button" class="btn" (click)="aplicarNumero(numero.value)">Aplicar</button>
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [disabled]="ehPadrao(filtro())"
+    (click)="numero.value = ''; filtroMudou.emit(padrao)"
+  >
+    Limpar filtros
+  </button>
+</fieldset>

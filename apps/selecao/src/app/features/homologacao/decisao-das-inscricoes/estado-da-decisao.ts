@@ -1,0 +1,154 @@
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  SELECAO_BASE_PATH,
+  apuracaoDaHomologacaoRequest,
+  type FiltroDaApuracao,
+  type ItemDaApuracaoDto,
+  type LocalDaDecisao,
+} from '@uniplus/shared-data/selecao';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
+import {
+  podeDecidirAHomologacao,
+  type CapacidadesNaBanca,
+} from '../../../acesso/capacidades-na-banca';
+import { ListaDeInscricoesPorCursor } from '../../inscricoes/lista-de-inscricoes-por-cursor';
+import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
+import { linhaDaDecisao } from './linha-da-decisao';
+import { idsParaDeferirNaPagina } from './pedido-de-deferimento';
+import { type EscopoDoDeferimento } from './deferimento-em-conjunto';
+
+type Acesso = 'verificando' | 'permitido' | 'negado' | 'indisponivel';
+type EscopoPagina = Extract<EscopoDoDeferimento, { tipo: 'pagina' }>;
+type EscopoFiltro = Extract<EscopoDoDeferimento, { tipo: 'filtro' }>;
+const CODIGO_NUMERO = 'uniplus.selecao.apuracao_da_homologacao.numero_nao_consultavel';
+const CODIGO_CONFIGURACAO = 'uniplus.selecao.ato_da_banca.configuracao_mudou';
+
+function numeroRecusado(problema: ProblemDetails): boolean {
+  return (
+    problema.code === CODIGO_NUMERO ||
+    !!problema.errors?.some(
+      (erro) => erro.code === CODIGO_NUMERO || erro.field === 'numeroDaInscricao',
+    )
+  );
+}
+
+@Injectable()
+export class EstadoDaDecisao {
+  private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
+  private readonly basePath = inject(SELECAO_BASE_PATH);
+  private readonly local = signal<LocalDaDecisao | null>(null);
+  private geracao = 0;
+  readonly acesso = signal<Acesso>('verificando');
+  readonly nomeDaBanca = signal<string | null>(null);
+  readonly importarRetornoDoInep = signal(false);
+  readonly filtro = signal<FiltroDaApuracao>(FILTRO_PADRAO_DAS_DECISOES);
+  readonly erroDoNumero = signal<string | null>(null);
+  readonly configuracaoMudou = signal(false);
+  private readonly escopo = computed(() => {
+    const local = this.local();
+    return this.acesso() === 'permitido' && local ? JSON.stringify([local, this.filtro()]) : null;
+  });
+  readonly lista = new ListaDeInscricoesPorCursor<ItemDaApuracaoDto>({
+    escopo: this.escopo,
+    pedido: (janela) => {
+      const local = this.local();
+      return local
+        ? apuracaoDaHomologacaoRequest(this.basePath, local, this.filtro(), janela)
+        : undefined;
+    },
+  });
+  readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaDecisao));
+  readonly total = this.lista.total;
+  readonly temApuracaoNaoConcluida = computed(() =>
+    this.linhas().some((linha) => linha.situacaoDaSugestao === 'sem-sugestao'),
+  );
+  readonly quantidadeParaDeferirNaPagina = computed(
+    () => idsParaDeferirNaPagina(this.linhas()).length,
+  );
+  readonly filtroPermiteTodas = computed(
+    () => this.filtro().sugestao === 'deferir' && this.filtro().situacaoDoParecer === 'sem-parecer',
+  );
+  readonly podeAgir = computed(() => this.acesso() === 'permitido' && !this.configuracaoMudou());
+
+  constructor() {
+    effect(() => {
+      const problema = this.lista.problem();
+      if (problema) untracked(() => this.tratarProblema(problema));
+    });
+  }
+
+  iniciar(local: LocalDaDecisao): void {
+    this.local.set(local);
+    void this.lerCapacidades(local);
+  }
+
+  private async lerCapacidades(local: LocalDaDecisao): Promise<void> {
+    const geracao = ++this.geracao;
+    this.acesso.set('verificando');
+    this.nomeDaBanca.set(null);
+    this.importarRetornoDoInep.set(false);
+    const leitura = await this.capacidades.ler(local.processoId, true);
+    if (geracao !== this.geracao) return;
+    if (leitura.estado !== 'lida') {
+      this.acesso.set(leitura.estado === 'indisponivel' ? 'indisponivel' : 'negado');
+      return;
+    }
+    this.aplicarCapacidades(local, leitura.capacidades);
+  }
+
+  private aplicarCapacidades(local: LocalDaDecisao, capacidades: CapacidadesNaBanca): void {
+    const banca = capacidades.bancasDeHomologacao.find(
+      (item) => item.faseId === local.faseId && item.bancaId === local.bancaId,
+    );
+    this.nomeDaBanca.set(banca?.nome ?? null);
+    this.importarRetornoDoInep.set(capacidades.importarRetornoDoInep);
+    this.acesso.set(banca && podeDecidirAHomologacao(capacidades) ? 'permitido' : 'negado');
+  }
+
+  private tratarProblema(problema: ProblemDetails): void {
+    if (problema.status === 403 || problema.status === 404) this.acesso.set('negado');
+    if (numeroRecusado(problema))
+      this.erroDoNumero.set(
+        'Você não tem permissão para consultar o número de inscrição. Retire esse filtro.',
+      );
+    if (problema.status === 409 && problema.code === CODIGO_CONFIGURACAO)
+      this.configuracaoMudou.set(true);
+  }
+
+  aplicarFiltro(filtro: FiltroDaApuracao): void {
+    this.erroDoNumero.set(null);
+    this.filtro.set(filtro);
+    this.lista.recomecar();
+  }
+
+  tentarDeNovo(): void {
+    const local = this.local();
+    if (local) void this.lerCapacidades(local);
+  }
+
+  atualizar(): void {
+    this.configuracaoMudou.set(false);
+    this.lista.recomecar();
+    this.tentarDeNovo();
+  }
+
+  reler(): void {
+    this.lista.tentarNovamente();
+  }
+
+  escopoDaPagina(): EscopoPagina {
+    const linhas = this.linhas();
+    return {
+      tipo: 'pagina',
+      ids: idsParaDeferirNaPagina(linhas),
+      numeroPorId: Object.fromEntries(
+        linhas.map(({ inscricao }) => [inscricao.id, inscricao.numero]),
+      ),
+    };
+  }
+
+  escopoDoFiltro(): EscopoFiltro {
+    return { tipo: 'filtro', filtro: this.filtro(), quantidade: this.total() ?? 0 };
+  }
+}

@@ -1,0 +1,89 @@
+<div [attr.aria-busy]="carregando() ? 'true' : null">
+  @if (linhas().length > 0) {
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Decisões das inscrições">
+      <table>
+        <caption class="sr-only">
+          Decisões das inscrições
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Inscrição</th>
+            <th scope="col">Sugestão</th>
+            <th scope="col">Evidência</th>
+            <th scope="col">Parecer registrado</th>
+            @if (podeAgir()) {
+              <th scope="col">Ações</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of linhas(); track linha.inscricao.id; let indice = $index) {
+            <tr>
+              <td data-label="Inscrição">
+                {{
+                  linha.inscricao.numero ??
+                    'Número não disponível (código ' + linha.referencia + ')'
+                }}
+              </td>
+              <td data-label="Sugestão">
+                <ui-tag
+                  [variant]="linha.situacaoDaSugestao === 'sem-sugestao' ? 'warning' : 'neutral'"
+                >
+                  {{ linha.rotuloDaSugestao }}
+                </ui-tag>
+              </td>
+              <td data-label="Evidência">
+                <ul>
+                  @for (texto of linha.evidencia; track $index) {
+                    <li>{{ texto }}</li>
+                  }
+                </ul>
+              </td>
+              <td data-label="Parecer registrado">
+                @if (linha.parecerVigente; as parecer) {
+                  {{ parecer.rotulo }} — {{ parecer.decididoEm | dateBr: 'datetime' }}
+                } @else {
+                  Sem parecer
+                }
+              </td>
+              @if (podeAgir()) {
+                <td data-label="Ações">
+                  <div class="acoes">
+                    <button
+                      type="button"
+                      class="btn btn--sm"
+                      [attr.aria-label]="'Deferir ' + linha.nomeAcessivel"
+                      [attr.aria-disabled]="!linha.podeDeferir ? 'true' : null"
+                      [attr.aria-describedby]="
+                        !linha.podeDeferir ? 'bloqueio-decisao-' + indice : null
+                      "
+                      (click)="aoDeferir(linha)"
+                    >
+                      Deferir
+                    </button>
+                    @if (!linha.podeDeferir) {
+                      <p [id]="'bloqueio-decisao-' + indice">{{ linha.explicacaoDoBloqueio }}</p>
+                      @if (linkDasNotasDoEnem(); as link) {
+                        <a [routerLink]="link">Importe a parte que falta do retorno do INEP</a>
+                      }
+                    }
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      [attr.aria-label]="'Indeferir ' + linha.nomeAcessivel"
+                      (click)="indeferir.emit(linha)"
+                    >
+                      Indeferir
+                    </button>
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!carregando()) {
+    <ui-empty-state heading="Nenhuma inscrição neste filtro" />
+  }
+</div>

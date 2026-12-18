@@ -108,6 +108,7 @@ export class ListaDeInscricoesPorCursor<T = InscricaoDoProcessoDto> {
   readonly total = computed(() => this.ultimaPagina().total);
   readonly cursores = computed(() => this.ultimaPagina().cursores);
   readonly carregando = this.lista.isLoading;
+  readonly problem = this.lista.problem;
 
   readonly situacao = computed<SituacaoDaLista>(() => {
     const problema = this.lista.problem();

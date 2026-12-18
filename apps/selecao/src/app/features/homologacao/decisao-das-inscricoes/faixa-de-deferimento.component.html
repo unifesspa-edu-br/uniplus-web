@@ -1,0 +1,30 @@
+<div>
+  <button
+    type="button"
+    class="btn"
+    [disabled]="carregando() || quantidadeNaPagina() === 0"
+    [attr.aria-describedby]="quantidadeNaPagina() === 0 ? 'nenhuma-decisao-na-pagina' : null"
+    (click)="deferirPagina.emit()"
+  >
+    Deferir as desta página ({{ formatar(quantidadeNaPagina()) }})
+  </button>
+  @if (quantidadeNaPagina() === 0) {
+    <p id="nenhuma-decisao-na-pagina">Nenhuma inscrição desta página pode ser deferida agora.</p>
+  }
+  @if (totalDoFiltro(); as total) {
+    @if (filtroPermiteTodas() && total > 0) {
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="carregando()"
+        (click)="deferirTodas.emit()"
+      >
+        Deferir {{ formatar(total) }} {{ total === 1 ? 'inscrição' : 'inscrições' }} do filtro
+      </button>
+    } @else {
+      <p>Para deferir todas as sugeridas, filtre por «Sugere deferir» e «Sem parecer».</p>
+    }
+  } @else {
+    <p>Para deferir todas as sugeridas, filtre por «Sugere deferir» e «Sem parecer».</p>
+  }
+</div>
