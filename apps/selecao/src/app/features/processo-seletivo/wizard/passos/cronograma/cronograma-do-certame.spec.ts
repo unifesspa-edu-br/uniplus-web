@@ -13,6 +13,7 @@ import {
   catalogoDeFases,
   etapaValida,
   faseDeAvaliacao,
+  aresta,
 } from './cronograma-do-certame.testing';
 
 describe('o que impede gravar o cronograma', () => {
@@ -171,6 +172,70 @@ describe('o que impede gravar o cronograma', () => {
    * A janela recursal da etapa. O prazo é obrigatório no comando e o mapeador converte o que
    * não casa para 0 — janela de prazo zero fecha no instante em que abre, e o servidor aceita.
    */
+});
+
+describe('o texto dos avisos de precedência', () => {
+  const catalogo = new Map([
+    ['id-1', tipoFase({ id: 'id-1', codigo: 'INSCRICAO', nome: 'Inscrição' })],
+    [
+      'id-2',
+      tipoFase({
+        id: 'id-2',
+        codigo: 'HOMOLOGACAO_INSCRICOES',
+        nome: 'Homologação das inscrições',
+      }),
+    ],
+    ['id-3', tipoFase({ id: 'id-3', codigo: 'RESULTADO', nome: 'Resultado final' })],
+  ]);
+  const inscricao = fase({ codigo: 'INSCRICAO', tipoFaseId: 'id-1', ordem: 1 });
+  const homologacao = (parcial: Partial<FaseDoCronograma>) =>
+    fase({ codigo: 'HOMOLOGACAO_INSCRICOES', tipoFaseId: 'id-2', ordem: 2, ...parcial });
+  const avisos = (fases: FaseDoCronograma[], permiteSobreposicao = false) =>
+    problemasDe(fases, [], catalogo, [aresta({ permiteSobreposicao })]).filter(
+      (aviso) => !aviso.includes('precisa de data e hora'),
+    );
+
+  it('diz que as duas fases estão no mesmo momento, pelo nome e sem falar de períodos', () => {
+    expect(avisos([inscricao, homologacao({ noMesmoMomentoDaAnterior: true })])).toEqual([
+      'A fase Inscrição vem antes da fase Homologação das inscrições no cadastro de precedência, e as duas estão marcadas para acontecer no mesmo momento. Retire a marca "No mesmo momento da anterior" que junta as duas ou separe-as na ordem do cronograma.',
+    ]);
+  });
+
+  it('diz o mesmo quando as marcas em sequência juntam as duas fases com outra no meio', () => {
+    const resultado = fase({
+      codigo: 'RESULTADO',
+      tipoFaseId: 'id-3',
+      ordem: 3,
+      noMesmoMomentoDaAnterior: true,
+    });
+    const ligacao = aresta({ antecessoraCodigo: 'INSCRICAO', sucessoraCodigo: 'RESULTADO' });
+    const fases = [inscricao, homologacao({ noMesmoMomentoDaAnterior: true }), resultado];
+
+    expect(
+      problemasDe(fases, [], catalogo, [ligacao]).filter((aviso) => !aviso.includes('data e hora')),
+    ).toEqual([
+      'A fase Inscrição vem antes da fase Resultado final no cadastro de precedência, e as duas estão marcadas para acontecer no mesmo momento. Retire a marca "No mesmo momento da anterior" que junta as duas ou separe-as na ordem do cronograma.',
+    ]);
+  });
+
+  it('cita as fases pelo nome quando a ordem está trocada', () => {
+    const fases = [homologacao({ ordem: 1 }), { ...inscricao, ordem: 2 }];
+
+    expect(avisos(fases)).toEqual([
+      'Inscrição precisa vir antes de Homologação das inscrições na linha do tempo.',
+    ]);
+  });
+
+  it('cita as fases pelo nome quando os períodos se sobrepõem', () => {
+    const fases = [
+      { ...inscricao, inicio: '2026-03-01T00:00:00Z', fim: '2026-03-10T00:00:00Z' },
+      homologacao({ inicio: '2026-03-05T00:00:00Z', fim: '2026-03-12T00:00:00Z' }),
+    ];
+
+    expect(avisos(fases)).toEqual([
+      'Inscrição não pode se sobrepor a Homologação das inscrições: o cadastro exige que uma termine antes da outra começar.',
+    ]);
+  });
 });
 
 describe('a janela própria da etapa', () => {
