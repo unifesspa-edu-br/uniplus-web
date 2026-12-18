@@ -46,7 +46,7 @@ describe('CalendarioDiasUteisDetalhePage — inclusão de dia não útil', () =>
     const data = p.campo('data') as HTMLInputElement;
 
     expect(data.value).toBe('2026-09-16');
-    expect(data.matches(':disabled')).toBe(true);
+    expect(data.readOnly).toBe(true);
     expect(p.dialogo().getAttribute('aria-label') ?? p.dialogo().textContent).toContain(
       'Adicionar novo feriado ao calendário',
     );
@@ -234,12 +234,12 @@ describe('CalendarioDiasUteisDetalhePage — inclusão de dia não útil', () =>
     });
   });
 
-  describe('campo desabilitado por regra de negócio', () => {
+  describe('campo somente leitura por regra de negócio', () => {
     it.each(['sucesso', 'recusa'] as const)(
-      'a data continua desabilitada após %s',
+      'a data continua habilitada após %s',
       async (desfecho) => {
         const post = await p.enviar();
-        expect(p.edicao.form.controls.data.disabled).toBe(true);
+        expect(p.edicao.form.controls.data.disabled).toBe(false);
 
         if (desfecho === 'sucesso') post.flush(aceitar());
         else
@@ -250,9 +250,9 @@ describe('CalendarioDiasUteisDetalhePage — inclusão de dia não útil', () =>
           );
         await p.propagar();
 
-        expect(p.edicao.form.controls.data.disabled).toBe(true);
+        expect(p.edicao.form.controls.data.disabled).toBe(false);
         if (desfecho === 'recusa') {
-          expect(p.campo('data').matches(':disabled')).toBe(true);
+          expect((p.campo('data') as HTMLInputElement).readOnly).toBe(true);
           expect(p.campo('descricao').matches(':disabled')).toBe(false);
         } else {
           await recarregarCom([DIA_ESTADUAL]);

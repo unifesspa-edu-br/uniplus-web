@@ -98,10 +98,9 @@ export class EdicaoDosDiasNaoUteis {
     this.erro.set(AVISO_DO_ENVIO_PENDENTE);
   }
 
-  /** Com envio sem desfecho, o formulário inteiro; sem, só a data, que vem do dia clicado. */
+  /** Com envio sem desfecho, preserva os valores do formulário inteiro. */
   private travarOsCampos(): void {
     travarEnquantoAguardaReenvio(this.form, this.envio);
-    this.form.controls.data.disable({ emitEvent: false });
   }
 
   fechar(): void {
@@ -170,14 +169,15 @@ export class EdicaoDosDiasNaoUteis {
 
   private aplicarFalha(problem: ProblemDetails): void {
     const falha = aplicarPoliticaDaFalha(problem, this.notifications);
-    const geral = marcarCausasDoCalendario(problem, (campo) => this.controleNoServidor(campo));
+    const geral = marcarCausasDoCalendario(problem, (campo) =>
+      this.controleNoServidor(campo, falha.dataDuplicada),
+    );
     this.erro.set(this.textoDaRecusa(problem, falha.dataDuplicada, geral));
   }
 
-  /** A data vem do dia clicado e não se edita aqui: a causa dela vai ao alerta. */
-  private controleNoServidor(campo: string): AbstractControl | null {
+  private controleNoServidor(campo: string, dataDuplicada: boolean): AbstractControl | null {
     const controle = controleDoDiaNoServidor(this.form, campo);
-    return controle === this.form.controls.data ? null : controle;
+    return dataDuplicada && controle === this.form.controls.data ? null : controle;
   }
 
   /**
