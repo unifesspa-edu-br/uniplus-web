@@ -29,6 +29,8 @@ import { AVISO_DO_FILTRO_REMOVIDO, ID_DO_CAMPO_DE_ABRANGENCIA } from './recorte-
 import { RecorteDaExibicao } from './recorte-da-exibicao';
 import { RecorteDaGradeComponent } from './recorte-da-grade.component';
 import { SelecaoDoDia } from './selecao-do-dia';
+import { CoberturaDoCalendarioComponent } from './cobertura-do-calendario.component';
+import { ORIENTACAO_PARA_AMPLIAR, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
 
 @Component({
   selector: 'cfg-calendario-dias-uteis-detalhe',
@@ -44,6 +46,7 @@ import { SelecaoDoDia } from './selecao-do-dia';
     RecorteDaGradeComponent,
     OcorrenciasDoDiaComponent,
     DiaNaoUtilDialogoComponent,
+    CoberturaDoCalendarioComponent,
   ],
   providers: [
     CalendarioStore,
@@ -63,6 +66,8 @@ export class CalendarioDiasUteisDetalhePage {
   protected readonly recorte = inject(RecorteDaExibicao);
   protected readonly edicao = inject(EdicaoDosDiasNaoUteis);
   protected readonly avisoDoFiltroRemovido = AVISO_DO_FILTRO_REMOVIDO;
+  protected readonly orientacaoSemCobertura = ORIENTACAO_SEM_COBERTURA;
+  protected readonly orientacaoParaAmpliar = ORIENTACAO_PARA_AMPLIAR;
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   protected readonly leitura = acompanharLeitura({
     falha: this.store.mensagemDeErro,

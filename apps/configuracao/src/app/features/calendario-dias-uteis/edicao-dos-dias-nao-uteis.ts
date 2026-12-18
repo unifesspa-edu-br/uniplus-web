@@ -18,6 +18,7 @@ import {
 } from './dia-nao-util-form';
 import { aplicarPoliticaDaFalha, marcarCausasDoCalendario, semCausas } from './falha-do-calendario';
 import { SelecaoDoDia } from './selecao-do-dia';
+import { motivoParaNaoIncluirDia } from './cobertura-do-calendario';
 import { descartarRecusasDoServidor } from '../../shared/formulario';
 import {
   AVISO_DO_ENVIO_PENDENTE,
@@ -45,6 +46,10 @@ export class EdicaoDosDiasNaoUteis {
 
   readonly form = criarGrupoDeDiaNaoUtil();
   readonly aberto = signal(false);
+  readonly bloqueio = computed(() => {
+    const dia = this.selecao.dia();
+    return dia ? motivoParaNaoIncluirDia(this.store.cobertura(), dia.data) : null;
+  });
   private readonly escrita = signal(false);
   readonly salvando = this.escrita.asReadonly();
   private readonly recarga = aguardarRecarga(
@@ -73,7 +78,7 @@ export class EdicaoDosDiasNaoUteis {
 
   /** A data vem do dia clicado na grade e não se edita: o campo fica à vista como contexto. */
   abrirCadastro(): void {
-    if (this.salvando()) {
+    if (this.salvando() || this.bloqueio()) {
       return;
     }
     const data = this.selecao.dia()?.data ?? '';

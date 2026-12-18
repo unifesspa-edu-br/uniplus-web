@@ -41,7 +41,18 @@
     <dt>Dias não úteis</dt>
     <dd>{{ store.totalDiasNaoUteis() }}</dd>
   </div>
+  <div class="cfg-calendario-resumo__item">
+    <dt>Cobertura</dt>
+    <dd><cfg-cobertura-do-calendario [cobertura]="store.cobertura()" /></dd>
+  </div>
 </dl>
+@if (store.cobertura()) {
+<p class="field__hint">{{ orientacaoParaAmpliar }}</p>
+} @else {
+<ui-alert variant="warning" heading="Calendário sem cobertura declarada">
+  {{ orientacaoSemCobertura }}
+</ui-alert>
+}
 
 <div class="cfg-filtro-removido" [class.cfg-filtro-removido--aberto]="recorte.filtroRemovido()">
   <p role="status" class="cfg-filtro-removido__texto">
@@ -70,6 +81,7 @@
   [titulo]="selecao.titulo()"
   [ocorrencias]="selecao.ocorrencias()"
   [ocultas]="selecao.ocultas()"
+  [bloqueio]="edicao.bloqueio()"
   (adicionar)="edicao.abrirCadastro()"
   (fechado)="selecao.aoFecharPainel()"
 />
