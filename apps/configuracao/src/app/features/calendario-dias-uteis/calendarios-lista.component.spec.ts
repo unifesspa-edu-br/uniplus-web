@@ -3,7 +3,14 @@ import { provideRouter } from '@angular/router';
 import { CalendarioDiasUteisResumoDto } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CalendariosListaComponent } from './calendarios-lista.component';
-import { CALENDARIO_ANTERIOR, CALENDARIO_VIGENTE, TITULO_DA_LISTA } from './calendarios.testing';
+import { ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
+import {
+  CALENDARIO_ANTERIOR,
+  CALENDARIO_SEM_COBERTURA,
+  CALENDARIO_VIGENTE,
+  CALENDARIO_VIGENTE_SEM_COBERTURA,
+  TITULO_DA_LISTA,
+} from './calendarios.testing';
 
 describe('CalendariosListaComponent', () => {
   let fixture: ComponentFixture<CalendariosListaComponent>;
@@ -50,6 +57,43 @@ describe('CalendariosListaComponent', () => {
     fixture.componentRef.setInput(nome, valor);
     fixture.detectChanges();
   };
+
+  it('mostra o período e informa quando a cobertura não foi declarada', () => {
+    montar([CALENDARIO_ANTERIOR, CALENDARIO_SEM_COBERTURA]);
+    expect(raiz().textContent).toContain('de 01/01/2026 a 31/12/2026');
+    expect(raiz().textContent).toContain('Cobertura não declarada');
+    expect(raiz().textContent).toContain('Não é usado pelo processo.');
+  });
+
+  it('impede marcar vigente sem cobertura e descreve o motivo', () => {
+    montar([CALENDARIO_SEM_COBERTURA, CALENDARIO_ANTERIOR]);
+    const marcados: CalendarioDiasUteisResumoDto[] = [];
+    fixture.componentInstance.marcarVigente.subscribe((item) => marcados.push(item));
+    const botao = porNome('Marcar vigente 2026.2');
+    const descricao = botao.getAttribute('aria-describedby');
+    expect(botao.matches(':disabled')).toBe(true);
+    expect(descricao).toBeTruthy();
+    expect(raiz().querySelector(`[id="${descricao}"]`)?.textContent).toContain(
+      ORIENTACAO_SEM_COBERTURA,
+    );
+    botao.click();
+    expect(marcados).toEqual([]);
+    marcarVigente().click();
+    expect(marcados).toEqual([CALENDARIO_ANTERIOR]);
+  });
+
+  it('alerta apenas quando o vigente não declara cobertura', () => {
+    montar([CALENDARIO_VIGENTE, CALENDARIO_SEM_COBERTURA]);
+    expect(raiz().querySelector('ui-alert')).toBeNull();
+    atualizar('calendarios', [CALENDARIO_VIGENTE_SEM_COBERTURA]);
+    expect(raiz().querySelector('ui-alert')?.textContent).toContain(
+      'O calendário vigente não declara a cobertura',
+    );
+    expect(raiz().querySelector('ui-alert')?.textContent).toContain(
+      'O processo não usa um calendário sem cobertura declarada.',
+    );
+    expect(porNome('Marcar vigente 2026.2').getAttribute('aria-describedby')).toBeTruthy();
+  });
 
   it('com a remoção em curso, todo botão e link fica indisponível, a paginação inclusive, e o título anuncia', () => {
     montar([CALENDARIO_VIGENTE, CALENDARIO_ANTERIOR], { removendo: true, gravando: true });

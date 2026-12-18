@@ -23,6 +23,8 @@ export const CALENDARIO_VIGENTE: CalendarioDiasUteisResumoDto = {
   id: '019f41cf-69fd-759a-ac6d-09acabc1b027',
   versaoDoCalendario: '2026.1',
   vigente: true,
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   criadoEm: '2026-08-13T12:00:00+00:00',
 };
 
@@ -30,7 +32,21 @@ export const CALENDARIO_ANTERIOR: CalendarioDiasUteisResumoDto = {
   id: '019f41cf-69fd-759a-ac6d-09acabc1b028',
   versaoDoCalendario: '2025.2',
   vigente: false,
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   criadoEm: '2025-11-04T12:00:00+00:00',
+};
+
+export const CALENDARIO_SEM_COBERTURA: CalendarioDiasUteisResumoDto = {
+  id: '019f41cf-69fd-759a-ac6d-09acabc1b029',
+  versaoDoCalendario: '2026.2',
+  vigente: false,
+  criadoEm: '2026-08-13T12:00:00+00:00',
+};
+
+export const CALENDARIO_VIGENTE_SEM_COBERTURA: CalendarioDiasUteisResumoDto = {
+  ...CALENDARIO_SEM_COBERTURA,
+  vigente: true,
 };
 
 export const REMOCAO_DO_VIGENTE = 'uniplus.configuracao.calendario_dias_uteis.nao_remove_vigente';

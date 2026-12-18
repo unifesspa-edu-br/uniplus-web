@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { RouterLink } from '@angular/router';
 import { CalendarioDiasUteisResumoDto } from '@uniplus/shared-data/configuracao';
 import {
+  AlertComponent,
   EmptyStateComponent,
   IconButtonComponent,
   PagerComponent,
@@ -10,6 +11,8 @@ import {
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { devolverFocoDaLista } from '../../shared/foco';
 import type { AndamentoDaEscrita } from '../../shared/escrita';
+import { CoberturaDoCalendarioComponent } from './cobertura-do-calendario.component';
+import { coberturaDe, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
 
 @Component({
   selector: 'cfg-calendarios-lista',
@@ -17,6 +20,8 @@ import type { AndamentoDaEscrita } from '../../shared/escrita';
   imports: [
     RouterLink,
     DateBrPipe,
+    AlertComponent,
+    CoberturaDoCalendarioComponent,
     EmptyStateComponent,
     IconButtonComponent,
     PagerComponent,
@@ -40,9 +45,18 @@ export class CalendariosListaComponent {
   readonly proximo = output<void>();
 
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
+  protected readonly coberturaDe = coberturaDe;
+  protected readonly vigenteSemCobertura = computed(() =>
+    this.calendarios().some((calendario) => calendario.vigente && !coberturaDe(calendario)),
+  );
   protected readonly dicaDoVigente = 'Marque outro dataset como vigente';
   protected readonly dicaDaRemocaoDoVigente =
     'Marque outro dataset como vigente antes de remover este';
+
+  protected dicaDoMarcarVigente(calendario: CalendarioDiasUteisResumoDto): string | null {
+    if (calendario.vigente) return this.dicaDoVigente;
+    return coberturaDe(calendario) ? null : ORIENTACAO_SEM_COBERTURA;
+  }
 
   private readonly foco = devolverFocoDaLista({
     gravando: this.gravando,
