@@ -76,8 +76,21 @@ function semAcentoEmMinusculas(texto: string): string {
     .trim();
 }
 
-/** A busca olha o nome publicado da oferta (curso, campus e turno) e o código dela. */
+function textoDaBusca(oferta: OfertaDistribuida): string {
+  return [
+    oferta.nome,
+    oferta.codigo,
+    oferta.curso?.nome,
+    oferta.curso?.codigo,
+    oferta.campus?.nome,
+    oferta.campus?.codigo,
+    oferta.campus?.cidade,
+    ...oferta.turnos.map((turno) => turno.rotulo),
+  ].join(' ');
+}
+
+/** A busca olha o nome publicado, o código, o curso, o campus (nome, sigla e cidade) e os turnos. */
 export function ofertaCombinaComABusca(oferta: OfertaDistribuida, busca: string): boolean {
   const termo = semAcentoEmMinusculas(busca);
-  return termo === '' || semAcentoEmMinusculas(`${oferta.nome} ${oferta.codigo}`).includes(termo);
+  return termo === '' || semAcentoEmMinusculas(textoDaBusca(oferta)).includes(termo);
 }

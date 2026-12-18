@@ -82,4 +82,32 @@ describe('apresentação das distribuições', () => {
   ])('a busca "%s" combina com a oferta: %s', (busca, esperado) => {
     expect(ofertaCombinaComABusca(ofertaDe(), busca)).toBe(esperado);
   });
+
+  it.each([
+    ['curso', 'ADMINISTRAÇÃO', true],
+    ['sigla do curso', 'adm', true],
+    ['campus', 'campus de marabá', true],
+    ['sigla do campus', 'mab', true],
+    ['cidade do campus', 'Parauapebas', true],
+    ['turno', 'vespertino', true],
+    ['turno de outra oferta', 'matutino', false],
+  ])(
+    'com o nome publicado sem curso, campus nem turno, a busca por %s "%s" é %s',
+    (_, busca, esperado) => {
+      const oferta = ofertaDe({
+        nome: 'Oferta 2027/1',
+        codigo: 'X1',
+        curso: { id: 'c', codigo: 'ADM', nome: 'Administração', grau: 'Bacharelado' },
+        campus: { id: 'd', codigo: 'MAB', nome: 'Campus de Marabá', cidade: 'Parauapebas' },
+        turnos: [{ codigo: 'VESPERTINO', rotulo: 'Vespertino' }],
+      });
+      expect(ofertaCombinaComABusca(oferta, busca)).toBe(esperado);
+    },
+  );
+
+  it('continua buscando pelo nome publicado quando curso e campus não existem', () => {
+    const oferta = ofertaDe({ curso: null, campus: null, turnos: [] });
+    expect(ofertaCombinaComABusca(oferta, 'administração')).toBe(true);
+    expect(ofertaCombinaComABusca(oferta, 'inexistente')).toBe(false);
+  });
 });
