@@ -24,16 +24,18 @@
         <label class="field form-grid__full" [class.is-error]="erroDaVersao()">
           <span class="field__label is-required">Versão do dataset</span>
           <input
+            id="cfg-calendario-versao"
             type="text"
             autocapitalize="characters"
             class="input"
             formControlName="versaoDoCalendario"
             aria-required="true"
             [attr.aria-invalid]="erroDaVersao() ? 'true' : null"
+            [attr.aria-describedby]="erroDaVersao() ? 'cfg-calendario-versao-erro' : null"
           />
           <span class="field__hint">Texto livre. Ex.: 2027.1</span>
           @if (erroDaVersao()) {
-            <span class="field__error">{{ erroDaVersao() }}</span>
+            <span id="cfg-calendario-versao-erro" class="field__error">{{ erroDaVersao() }}</span>
           }
         </label>
       </div>

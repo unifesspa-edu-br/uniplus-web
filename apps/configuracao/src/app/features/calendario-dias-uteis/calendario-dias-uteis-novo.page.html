@@ -10,6 +10,28 @@
     </p>
   </div>
 </div>
+@if (modelo.copiando() && modelo.naoEncontrado()) {
+<ui-alert variant="danger" heading="Calendário de origem não encontrado">
+  Este endereço não leva a um calendário de dias úteis. Você pode criar um calendário em branco.
+  <div alertaAcoes class="list-state__retry">
+    <a class="btn btn--secondary btn--sm" routerLink="/calendario-dias-uteis/novo"
+      >Criar calendário em branco</a
+    >
+  </div>
+</ui-alert>
+} @else if (modelo.copiando() && modelo.mensagemDeErro()) {
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar o calendário de origem"
+  [leitura]="leitura"
+/>
+<a class="btn btn--secondary btn--sm" routerLink="/calendario-dias-uteis/novo"
+  >Criar calendário em branco</a
+>
+} @else if (modelo.copiando() && !modelo.calendario()) {
+<span role="status" class="list-state__loading"
+  ><ui-spinner spinnerSize="sm" /> Carregando o calendário de origem.</span
+>
+} @else {
 <cfg-calendario-formulario
   [form]="edicao.form"
   [erro]="edicao.erro()"
@@ -20,3 +42,5 @@
   (adicionarDia)="edicao.adicionarDia()"
   (removerDia)="edicao.removerDia($event)"
 />
+}
+<span class="sr-only" role="status">{{ anuncioDaCopia() }}</span>
