@@ -1,4 +1,5 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import type { BancaDeHomologacaoDto } from '@uniplus/shared-data/selecao';
 
 export interface AtalhoDoAcompanhamento {
   readonly rotulo: string;
@@ -23,6 +24,26 @@ export interface PermissoesDosAtalhos {
   readonly configurar: boolean;
   /** Gera o envio ou importa o retorno do INEP pela banca em que está designada. */
   readonly notasDoEnem: boolean;
+  readonly decisoesDaHomologacao: readonly BancaDeHomologacaoDto[];
+}
+
+function atalhoDaDecisao(base: string[], banca: BancaDeHomologacaoDto, multiplas: boolean) {
+  return {
+    rotulo: `Decisão das inscrições${multiplas ? ` — ${banca.nome}` : ''}`,
+    destino: [...base, 'fases', banca.faseId, 'bancas', banca.bancaId, 'decisao-da-homologacao'],
+  };
+}
+
+function atalhosDasDecisoes(base: string[], bancas: readonly BancaDeHomologacaoDto[]) {
+  return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
+}
+
+function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
+  return [
+    ...(pode.configurar ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
+    ...(pode.notasDoEnem ? [{ rotulo: 'Notas do ENEM', destino: [...base, 'notas-do-enem'] }] : []),
+    ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
+  ];
 }
 
 /**
@@ -36,12 +57,8 @@ export function atalhosDoAcompanhamento(
 ): readonly AtalhoDoAcompanhamento[] {
   const base = ['/processo-seletivo', processo.id];
   const publicado = COM_PUBLICACOES.has(processo.situacao.codigo);
-  const editar = { rotulo: 'Editar processo', destino: base };
-  const publicacoes = { rotulo: 'Publicações', destino: [...base, 'publicacoes'] };
-  const notas = { rotulo: 'Notas do ENEM', destino: [...base, 'notas-do-enem'] };
   return [
-    ...(pode.configurar ? [editar] : []),
-    ...(pode.configurar && publicado ? [publicacoes] : []),
-    ...(pode.notasDoEnem && publicado ? [notas] : []),
+    ...(pode.configurar ? [{ rotulo: 'Editar processo', destino: base }] : []),
+    ...(publicado ? atalhosPublicados(base, pode) : []),
   ];
 }

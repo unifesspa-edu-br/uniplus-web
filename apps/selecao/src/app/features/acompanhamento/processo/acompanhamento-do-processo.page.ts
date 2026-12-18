@@ -15,7 +15,10 @@ import { map } from 'rxjs';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
-import { podeAgirNasNotasDoEnem } from '../../../acesso/capacidades-na-banca';
+import {
+  podeAgirNasNotasDoEnem,
+  podeDecidirAHomologacao,
+} from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
@@ -163,15 +166,22 @@ export class AcompanhamentoDoProcessoPage {
 
   protected readonly atalhos = computed(() => {
     const situacao = this.consulta.situacao();
+    const permissoes = this.permissoesDosAtalhos();
+    return situacao.estado === 'lido' ? atalhosDoAcompanhamento(situacao.processo, permissoes) : [];
+  });
+
+  private permissoesDosAtalhos() {
     const configurar =
       this.permissoes.estado() === 'carregada' &&
       this.permissoes.temAlguma(...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO);
     const leitura = this.leituraDasCapacidades();
     const notasDoEnem = leitura?.estado === 'lida' && podeAgirNasNotasDoEnem(leitura.capacidades);
-    return situacao.estado === 'lido'
-      ? atalhosDoAcompanhamento(situacao.processo, { configurar, notasDoEnem })
-      : [];
-  });
+    const decisoesDaHomologacao =
+      leitura?.estado === 'lida' && podeDecidirAHomologacao(leitura.capacidades)
+        ? leitura.capacidades.bancasDeHomologacao
+        : [];
+    return { configurar, notasDoEnem, decisoesDaHomologacao };
+  }
 
   /** Computed, para a trilha não ser regravada a cada novo objeto de situação com o mesmo nome. */
   private readonly nomeDoProcesso = computed(() => {

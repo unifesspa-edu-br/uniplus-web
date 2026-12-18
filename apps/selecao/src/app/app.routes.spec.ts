@@ -53,6 +53,9 @@ vi.mock('./features/processo-seletivo/publicacoes/publicacoes-do-processo.page',
 vi.mock('./features/processo-seletivo/notas-do-enem/notas-do-enem.page', async () => ({
   NotasDoEnemPage: await telaVazia(),
 }));
+vi.mock('./features/homologacao/decisao-das-inscricoes/decisao-das-inscricoes.page', async () => ({
+  DecisaoDasInscricoesPage: await telaVazia(),
+}));
 
 const autenticado = signal(true);
 const permissoes = signal<readonly string[]>([]);
@@ -354,6 +357,19 @@ describe('appRoutes — permissões efetivas', () => {
       await ir('/processo-seletivo/xyz/notas-do-enem');
 
       expect(obterCapacidades).toHaveBeenCalledWith('xyz');
+    });
+  });
+
+  describe('decisão das inscrições', () => {
+    const url = '/processo-seletivo/abc/fases/fase/bancas/banca/decisao-da-homologacao';
+    it('abre com capacidade de decidir', async () => {
+      obterCapacidades.mockReturnValue(
+        of(apiOk({ ...NENHUMA_CAPACIDADE, decidirHomologacao: true }, 200, new HttpHeaders())),
+      );
+      expect(await ir(url)).toBe(url);
+    });
+    it('nega sem capacidade de decidir', async () => {
+      expect(await ir(url)).toBe('/acesso-negado');
     });
   });
 

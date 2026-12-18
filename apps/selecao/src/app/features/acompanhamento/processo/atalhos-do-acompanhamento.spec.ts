@@ -7,13 +7,54 @@ const com = (status: string) => ({
   id: 'p1',
   situacao: { codigo: status as SituacaoDoProcessoSeletivoCodigo, rotulo: status },
 });
-const NADA: PermissoesDosAtalhos = { configurar: false, notasDoEnem: false };
+const NADA: PermissoesDosAtalhos = {
+  configurar: false,
+  notasDoEnem: false,
+  decisoesDaHomologacao: [],
+};
 const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true };
 const NOTAS: PermissoesDosAtalhos = { ...NADA, notasDoEnem: true };
 const rotulos = (status: string, pode: PermissoesDosAtalhos) =>
   atalhosDoAcompanhamento(com(status), pode).map((a) => a.rotulo);
 
 describe('atalhosDoAcompanhamento', () => {
+  it('oferece um destino para cada banca somente após publicação', () => {
+    const bancas = [
+      { faseId: 'f1', bancaId: 'b1', nome: 'Banca 1' },
+      { faseId: 'f2', bancaId: 'b2', nome: 'Banca 2' },
+    ];
+    const pode = { ...NADA, decisoesDaHomologacao: bancas };
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      {
+        rotulo: 'Decisão das inscrições — Banca 1',
+        destino: [
+          '/processo-seletivo',
+          'p1',
+          'fases',
+          'f1',
+          'bancas',
+          'b1',
+          'decisao-da-homologacao',
+        ],
+      },
+      {
+        rotulo: 'Decisão das inscrições — Banca 2',
+        destino: [
+          '/processo-seletivo',
+          'p1',
+          'fases',
+          'f2',
+          'bancas',
+          'b2',
+          'decisao-da-homologacao',
+        ],
+      },
+    ]);
+    expect(rotulos('RASCUNHO', pode)).toEqual([]);
+    expect(rotulos('ENCERRADO', { ...pode, decisoesDaHomologacao: bancas.slice(0, 1) })).toEqual([
+      'Decisão das inscrições',
+    ]);
+  });
   it('sem a permissão de configurar nem a capacidade nas notas do ENEM não oferece nada', () => {
     expect(rotulos('PUBLICADO', NADA)).toEqual([]);
   });
@@ -46,7 +87,7 @@ describe('atalhosDoAcompanhamento', () => {
   });
 
   it('com as duas, mantém editar e publicações e acrescenta as notas do ENEM por último', () => {
-    const pode = { configurar: true, notasDoEnem: true };
+    const pode = { ...NADA, configurar: true, notasDoEnem: true };
     expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode).map((a) => a.destino)).toEqual([
       ['/processo-seletivo', 'p1'],
       ['/processo-seletivo', 'p1', 'publicacoes'],
