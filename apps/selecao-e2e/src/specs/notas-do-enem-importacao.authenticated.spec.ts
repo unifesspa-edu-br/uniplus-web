@@ -6,6 +6,11 @@ import {
   retornoDe23Campos,
   retornoSemUmInscrito,
 } from '../fixtures/arquivo-do-inep-sintetico';
+import {
+  ID_DO_ENVIO,
+  envioDeDuasPartes,
+  importacaoDaParte,
+} from '../fixtures/envio-em-partes-do-enem';
 import { LEIAUTES, json, problema, simularApi } from '../fixtures/notas-do-enem';
 import {
   INSCRITAS,
@@ -14,6 +19,7 @@ import {
   escolherArquivo,
   escolherEdicao,
   escolherLeiauteDeRetorno,
+  escolherParteDeRetorno,
   semNenhumCpfNaTela,
 } from '../support/passos-da-tela-de-notas-do-enem';
 
@@ -73,19 +79,63 @@ test.describe('Notas do ENEM do processo', () => {
     await semNenhumCpfNaTela(page);
   });
 
+  test('sem envio gerado na edição, a importação manda gerar o envio antes e nada sai', async ({
+    page,
+  }) => {
+    const registro = await simularApi(page, { envios: [] });
+    await abrir(page);
+    await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
+
+    const importar = cartaoDeImportacao(page).getByRole('button', { name: 'Importar notas' });
+    await expect(importar).toBeDisabled();
+    await expect(importar).toHaveAccessibleDescription(
+      'Gere o envio ao INEP desta edição antes de importar o retorno.',
+    );
+
+    expect(registro.importacoes).toEqual([]);
+  });
+
+  test('com um envio de duas partes, a importação exige a parte e envia o envio e a parte escolhida', async ({
+    page,
+  }) => {
+    const registro = await simularApi(page, {
+      envios: [envioDeDuasPartes()],
+      importar: json(importacaoDaParte(2), 201),
+    });
+    await abrir(page);
+    await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
+    await escolherLeiauteDeRetorno(page);
+    await escolherArquivo(page, 'retorno-inep-2025.txt', retornoSemUmInscrito(INSCRITAS, HELENA));
+    const importar = cartaoDeImportacao(page).getByRole('button', { name: 'Importar notas' });
+
+    await importar.click();
+    await expect(
+      page.getByText('Escolha a parte do envio a que o arquivo responde.'),
+    ).toBeVisible();
+    await expect(cartaoDeImportacao(page).getByLabel('Parte do envio')).toBeFocused();
+    expect(registro.importacoes).toEqual([]);
+
+    await escolherParteDeRetorno(page, 2);
+    await importar.click();
+
+    await expect(cartaoDeImportacao(page).getByText('3 CPFs atualizados.')).toBeVisible();
+    const corpo = registro.importacoes[0].toString('latin1');
+    expect(corpo).toContain(`name="envioId"\r\n\r\n${ID_DO_ENVIO}\r\n`);
+    expect(corpo).toContain('name="numeroDaParte"\r\n\r\n2\r\n');
+  });
+
   test('arquivo já importado antes diz que nada mudou', async ({ page }) => {
     await simularApi(page, {
-      importar: json(
-        { id: '01960000-0000-7000-0000-0000000005dd', totalDeInscritosAtualizados: 3 },
-        200,
-      ),
+      importar: json(importacaoDaParte(1, { registrado: false }), 200),
     });
     await abrir(page);
     await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
     await escolherLeiauteDeRetorno(page);
     await escolherArquivo(page, 'retorno-inep-2025.txt', retornoSemUmInscrito(INSCRITAS, HELENA));
     await cartaoDeImportacao(page).getByRole('button', { name: 'Importar notas' }).click();
-    await expect(page.getByText('Este arquivo já foi importado antes. Nada mudou.')).toBeVisible();
+    await expect(
+      page.getByText('O retorno desta parte já tinha sido recebido. Nada mudou.'),
+    ).toBeVisible();
   });
 
   test('arquivo fora do leiaute: nenhuma nota gravada e posição da recusa', async ({ page }) => {

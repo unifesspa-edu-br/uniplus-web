@@ -1,31 +1,23 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { envioAoInep, parteDoEnvio } from './envios-ao-inep.testing';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
   ROTA_EDICAO,
   abrirTela,
   escolherEdicao,
   leiaute as leiauteDoCatalogo,
-  processo,
   providersDaTela,
   tick,
   trocarEdicao,
   type TelaAberta,
 } from './notas-do-enem.testing';
 
-/** Os CPFs de duas personas do portal (fernanda.drumond e kevin.carvalho), sem pontuação. */
-const ARQUIVO_DE_ENVIO = '69959836371\n33257350376\n';
-
-function textoDe(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const leitor = new FileReader();
-    leitor.onload = () => resolve(String(leitor.result));
-    leitor.onerror = () => reject(leitor.error);
-    leitor.readAsText(blob);
-  });
-}
+const ENVIO_DE_DUAS_PARTES = envioAoInep({
+  partes: [parteDoEnvio(1), parteDoEnvio(2, { totalDeCpfs: 1 })],
+});
 
 const DOIS_LEIAUTES = [
   leiauteDoCatalogo('ENVIO_CPF', 'ENVIO'),
@@ -35,30 +27,14 @@ const DOIS_LEIAUTES = [
 describe('EnvioAoInepComponent', () => {
   let controller: HttpTestingController;
   let tela: TelaAberta;
-  let blobsSalvos: Blob[];
-  let nomesSalvos: string[];
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [NotasDoEnemPage], providers: providersDaTela() });
     controller = TestBed.inject(HttpTestingController);
-
-    blobsSalvos = [];
-    nomesSalvos = [];
-    URL.createObjectURL = vi.fn((blob: Blob) => {
-      blobsSalvos.push(blob);
-      return 'blob:envio';
-    });
-    URL.revokeObjectURL = vi.fn();
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      nomesSalvos.push(this.download);
-    });
   });
 
   afterEach(() => {
     controller.verify();
-    vi.restoreAllMocks();
   });
 
   const secao = (): HTMLElement => {
@@ -68,7 +44,7 @@ describe('EnvioAoInepComponent', () => {
   };
   const botao = (): HTMLButtonElement => {
     const el = Array.from(secao().querySelectorAll('button')).find((b) =>
-      /arquivo/.test(b.textContent ?? ''),
+      /envio/.test(b.textContent ?? ''),
     );
     if (el === undefined) throw new Error('O botão de envio não foi renderizado.');
     return el;
@@ -130,7 +106,7 @@ describe('EnvioAoInepComponent', () => {
     expect(document.activeElement).toBe(leiaute());
   });
 
-  it('gera uma vez só apesar do duplo clique, salva o arquivo pelo nome da edição e não o guarda na tela', async () => {
+  it('gera uma vez só apesar do duplo clique e informa o total de CPFs e de partes', async () => {
     tela = await abrirTela(controller);
     await escolherEdicao(controller, tela, 'envio');
 
@@ -141,19 +117,128 @@ describe('EnvioAoInepComponent', () => {
 
     const req = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
     expect(req.request.body).toEqual({ leiauteCodigo: 'ENVIO_CPF', leiauteVersao: 'v1' });
-    req.flush(ARQUIVO_DE_ENVIO, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[\x20-\x7e]{1,255}$/);
+    req.flush(ENVIO_DE_DUAS_PARTES, { status: 201, statusText: 'Created' });
     await tick();
-    controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush([]);
+    controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush([ENVIO_DE_DUAS_PARTES]);
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
 
-    expect(nomesSalvos).toEqual(['notas-do-enem-envio-2025.txt']);
-    expect(await textoDe(blobsSalvos[0])).toBe(ARQUIVO_DE_ENVIO);
     expect(tela.host.textContent).toContain(
-      'Arquivo de envio gerado com 2 CPFs. Verifique a pasta de downloads.',
+      'Envio gerado: 1.001 CPFs em 2 partes. Baixe cada parte abaixo.',
     );
-    expect(tela.host.textContent).not.toContain('69959836371');
     expect(botao().getAttribute('aria-busy')).toBeNull();
+  });
+
+  it('com uma parte e um CPF, o aviso fica no singular', async () => {
+    tela = await abrirTela(controller);
+    await escolherEdicao(controller, tela, 'envio');
+
+    botao().click();
+    const envio = envioAoInep({ partes: [parteDoEnvio(1, { totalDeCpfs: 1 })] });
+    controller
+      .expectOne(`${ROTA_EDICAO}/envios-ao-inep`)
+      .flush(envio, { status: 201, statusText: 'Created' });
+    await tick();
+    controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush([envio]);
+    await tela.fixture.whenStable();
+    tela.fixture.detectChanges();
+
+    expect(secao().querySelector('.notas__sucesso')?.textContent).toContain(
+      'Envio gerado: 1 CPF em 1 parte.',
+    );
+  });
+
+  it('depois de uma falha incerta, a nova tentativa repete a mesma chave de idempotência', async () => {
+    tela = await abrirTela(controller);
+    await escolherEdicao(controller, tela, 'envio');
+
+    botao().click();
+    const primeira = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    primeira.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await tick();
+    controller
+      .expectOne((r) => r.method === 'GET' && r.url === `${ROTA_EDICAO}/envios-ao-inep`)
+      .flush([]);
+    await tela.fixture.whenStable();
+    tela.fixture.detectChanges();
+
+    botao().click();
+    const segunda = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
+
+    expect(chave).not.toBeNull();
+    expect(segunda.request.headers.get('Idempotency-Key')).toBe(chave);
+    segunda.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await tick();
+    controller.expectOne((r) => r.method === 'GET').flush([]);
+  });
+
+  it('depois de uma recusa 4xx, a nova tentativa leva outra chave', async () => {
+    tela = await abrirTela(controller);
+    await escolherEdicao(controller, tela, 'envio');
+
+    botao().click();
+    const primeira = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    const [corpo, opcoes] = recusaSemInscritos();
+    primeira.flush(corpo, opcoes);
+    await tela.fixture.whenStable();
+    tela.fixture.detectChanges();
+
+    botao().click();
+    const segunda = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
+
+    expect(segunda.request.headers.get('Idempotency-Key')).not.toBe(chave);
+    segunda.flush(corpo, opcoes);
+  });
+
+  it('trocar a edição ou o leiaute depois de uma falha incerta também troca a chave', async () => {
+    tela = await abrirTela(controller, undefined, { envio: DOIS_LEIAUTES });
+    await escolherEdicao(controller, tela, 'envio');
+    escolherLeiaute('ENVIO_CPF|v1');
+    botao().click();
+    const primeira = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    primeira.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await tick();
+    controller.expectOne((r) => r.method === 'GET').flush([]);
+    await tela.fixture.whenStable();
+
+    escolherLeiaute('ENVIO_CPF_COM_NOME|v1');
+    tela.fixture.detectChanges();
+    botao().click();
+    const segunda = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
+
+    expect(segunda.request.headers.get('Idempotency-Key')).not.toBe(chave);
+    segunda.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await tick();
+    controller.expectOne((r) => r.method === 'GET').flush([]);
+  });
+
+  it('voltar ao leiaute de uma falha incerta depois de gerar outro leiaute repete a chave do primeiro', async () => {
+    tela = await abrirTela(controller, undefined, { envio: DOIS_LEIAUTES });
+    await escolherEdicao(controller, tela, 'envio');
+    const gerarComFalhaIncerta = async (codigo: string): Promise<string | null> => {
+      escolherLeiaute(`${codigo}|v1`);
+      tela.fixture.detectChanges();
+      botao().click();
+      const pedido = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
+      const chave = pedido.request.headers.get('Idempotency-Key');
+      pedido.flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await tick();
+      controller.expectOne((r) => r.method === 'GET').flush([]);
+      await tela.fixture.whenStable();
+      return chave;
+    };
+
+    const chaveDoPrimeiro = await gerarComFalhaIncerta('ENVIO_CPF');
+    const chaveDoOutro = await gerarComFalhaIncerta('ENVIO_CPF_COM_NOME');
+    const chaveDaVolta = await gerarComFalhaIncerta('ENVIO_CPF');
+
+    expect(chaveDoPrimeiro).not.toBeNull();
+    expect(chaveDoOutro).not.toBe(chaveDoPrimeiro);
+    expect(chaveDaVolta).toBe(chaveDoPrimeiro);
   });
 
   it('falha de servidor manda conferir o histórico e o relê, porque a geração pode ter sido registrada', async () => {
@@ -220,7 +305,8 @@ describe('EnvioAoInepComponent', () => {
       'Gere o arquivo depois que os candidatos enviarem as inscrições.',
     );
     expect(document.activeElement).toBe(alerta);
-    expect(nomesSalvos).toEqual([]);
+    expect(secao().querySelector('sel-partes-do-envio')).toBeNull();
+    expect(secao().textContent).not.toContain('Baixar parte');
   });
 
   const recusaSemInscritos = (): [string, object] => [
@@ -284,34 +370,20 @@ describe('EnvioAoInepComponent', () => {
     expect(secao().textContent).not.toContain('Escolha o leiaute do arquivo de envio.');
   });
 
-  it('o nome do arquivo leva o identificador legível do processo e, sem ele, o nome genérico', async () => {
-    tela = await abrirTela(controller, processo({ identificadorLegivel: 'medicina-2027' }));
-    await escolherEdicao(controller, tela, 'envio');
-
-    botao().click();
-    controller
-      .expectOne(`${ROTA_EDICAO}/envios-ao-inep`)
-      .flush(ARQUIVO_DE_ENVIO, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    await tick();
-    controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush([]);
-
-    expect(nomesSalvos).toEqual(['medicina-2027-envio-2025.txt']);
-  });
-
   it('o histórico mostra quem gerou o envio e, sem o nome, diz que não foi registrado', async () => {
     tela = await abrirTela(controller);
-    const envio = {
+    const envio = envioAoInep({
       id: '01960000-0000-7000-0000-0000000005ee',
-      edicao: '2025',
-      leiauteCodigo: 'ENVIO_CPF',
-      leiauteVersao: 'v1',
-      geradoPor: 'usuario-opaco',
       geradoEm: '2026-10-26T12:00:00Z',
-      totalDeCpfs: 1300,
-    };
+    });
     await escolherEdicao(controller, tela, 'envio', '2025', [
       { ...envio, geradoPorNome: 'Diogo Bruno Filipe Souza' },
-      { ...envio, id: '01960000-0000-7000-0000-0000000005ef', geradoPorNome: null },
+      {
+        ...envio,
+        id: '01960000-0000-7000-0000-0000000005ef',
+        geradoPorNome: null,
+        geradoEm: '2026-10-25T12:00:00Z',
+      },
     ]);
 
     const linhas = Array.from(secao().querySelectorAll('tbody tr')).map((tr) =>

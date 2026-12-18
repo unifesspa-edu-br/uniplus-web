@@ -101,6 +101,7 @@ describe('NotasDoEnemPage', () => {
     seletor('retorno').value = '2024';
     seletor('retorno').dispatchEvent(new Event('change'));
     controller.expectOne(`${ROTA_EDICAO.replace(/2025$/, '2024')}/lotes-de-notas`).flush([]);
+    controller.expectOne(`${ROTA_EDICAO.replace(/2025$/, '2024')}/envios-ao-inep`).flush([]);
     fixture.detectChanges();
     await tick();
     controller
@@ -268,7 +269,7 @@ describe('NotasDoEnemPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(texto()).toContain('Escolha a edição do ENEM para gerar o arquivo de envio');
+    expect(texto()).toContain('Escolha a edição do ENEM para gerar o envio');
     expect(texto()).not.toContain('Nenhum envio gerado para esta edição');
   });
 });

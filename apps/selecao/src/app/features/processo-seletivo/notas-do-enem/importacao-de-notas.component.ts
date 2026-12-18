@@ -4,11 +4,13 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   effect,
   inject,
   signal,
   untracked,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
@@ -25,27 +27,46 @@ import {
   type ImportacaoDeNotasDto,
   type EscopoDaEdicaoDoEnem,
 } from '@uniplus/shared-data/selecao';
-import { AlertComponent, FileUploadComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  FileUploadComponent,
+  type RecusaDoCampo,
+} from '@uniplus/shared-ui/components';
 
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
+import { EscolhaDaParteComponent } from './escolha-da-parte.component';
 import { InscricoesAindaSemLinhaComponent } from './inscricoes-ainda-sem-linha.component';
 import { HistoricoDeImportacoesComponent } from './historico-de-importacoes.component';
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
 import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
 import { acompanharLeiautes, leiauteDaChave } from './leiautes';
 import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
-import { explicarRecusa, falhaIncerta, type RecusaExplicada } from './recusas-do-enem';
+import {
+  conferirPedido,
+  parteEscolhida,
+  type EscolhasDoPedido,
+  type FaltaNoPedido,
+} from './pedido-da-importacao';
+import {
+  explicarRecusa,
+  falhaIncerta,
+  pedeRelerEnvios,
+  type RecusaExplicada,
+} from './recusas-do-enem';
+import { CAMPOS_DA_PARTE, recusasPorCampo } from './recusas-por-campo';
 import { fraseDosCpfsAtualizados } from './resultado-do-lote';
 import { SeletorDeLeiauteComponent } from './seletor-de-leiaute.component';
 
-interface ResultadoDaImportacao {
-  readonly importacao: ImportacaoDeNotasDto;
-  readonly criado: boolean;
-}
+const MENSAGEM_DA_FALTA: Readonly<Record<FaltaNoPedido, string>> = {
+  parte: 'Escolha a parte do envio a que o arquivo responde.',
+  leiaute: 'Escolha o leiaute do arquivo de retorno.',
+  arquivo: 'Escolha o arquivo de retorno do INEP.',
+};
 
 /**
- * Importa o arquivo de retorno do INEP. O navegador não lê o conteúdo: o `File` segue direto no
- * formulário, e a tela não o pré-visualiza, porque traz dados pessoais.
+ * Importa o arquivo de retorno do INEP, que responde a uma parte do último envio da edição. O
+ * navegador não lê o conteúdo: o `File` segue direto no formulário, e a tela não o pré-visualiza,
+ * porque traz dados pessoais.
  */
 @Component({
   selector: 'sel-importacao-de-notas',
@@ -53,6 +74,7 @@ interface ResultadoDaImportacao {
   imports: [
     AlertComponent,
     AlertaDeRecusaComponent,
+    EscolhaDaParteComponent,
     FileUploadComponent,
     HistoricoDeImportacoesComponent,
     InscricoesAindaSemLinhaComponent,
@@ -74,19 +96,50 @@ export class ImportacaoDeNotasComponent {
     recarregar: () => this.recarregarCatalogo(),
   });
 
+  protected readonly parte = new FormControl('', { nonNullable: true });
   protected readonly leiaute = new FormControl('', { nonNullable: true });
   protected readonly arquivo = signal<File | null>(null);
+  protected readonly erroDaParte = signal<string | null>(null);
   protected readonly erroDoLeiaute = signal<string | null>(null);
   protected readonly erroDoArquivo = signal<string | null>(null);
+  protected readonly recusasDaParte = signal<readonly RecusaDoCampo[]>([]);
   protected readonly importando = signal(false);
   protected readonly recusa = signal<RecusaExplicada | null>(null);
-  protected readonly resultado = signal<ResultadoDaImportacao | null>(null);
+  protected readonly resultado = signal<ImportacaoDeNotasDto | null>(null);
+
+  /** As edições com envios lidos e nenhum gerado: não há parte a que um retorno responda. */
+  protected readonly nenhumEnvioGerado = computed(
+    () =>
+      this.notas.escolhidoDeRetorno() !== null &&
+      this.notas.enviosDoRetorno().estado === 'lido' &&
+      this.notas.envioAtualDoRetorno() === null,
+  );
+  protected readonly botaoDesativado = computed(
+    () => this.notas.escolhidoDeRetorno() === null || this.notas.envioAtualDoRetorno() === null,
+  );
+  protected readonly idDaAjudaDoBotao = computed(() => {
+    if (this.notas.escolhidoDeRetorno() === null) return 'notas-importacao-ajuda';
+    return this.nenhumEnvioGerado() ? 'notas-importacao-sem-envio' : null;
+  });
 
   private readonly inscricoesSemLinha = viewChild(InscricoesAindaSemLinhaComponent);
+  private readonly escolhaDaParte = viewChild(EscolhaDaParteComponent);
   private readonly seletor = viewChild(SeletorDeLeiauteComponent);
   private readonly zonaDeArquivo = viewChild<ElementRef<HTMLElement>>('zonaDeArquivo');
   private readonly alerta = viewChild(AlertaDeRecusaComponent);
   private readonly tituloDoResultado = viewChild<ElementRef<HTMLElement>>('tituloDoResultado');
+
+  private readonly erroDa: Readonly<Record<FaltaNoPedido, WritableSignal<string | null>>> = {
+    parte: this.erroDaParte,
+    leiaute: this.erroDoLeiaute,
+    arquivo: this.erroDoArquivo,
+  };
+  private readonly focoDa: Readonly<Record<FaltaNoPedido, () => void>> = {
+    parte: () => this.escolhaDaParte()?.focar(),
+    leiaute: () => this.seletor()?.focar(),
+    arquivo: () =>
+      this.zonaDeArquivo()?.nativeElement.querySelector<HTMLElement>('button')?.focus(),
+  };
 
   constructor() {
     // O que a tela mostra é do processo e da edição em que a importação foi pedida: trocar um dos
@@ -94,14 +147,12 @@ export class ImportacaoDeNotasComponent {
     effect(() => {
       this.notas.processoId();
       this.notas.edicaoDeRetorno();
-      untracked(() => {
-        this.recusa.set(null);
-        this.resultado.set(null);
-      });
+      untracked(() => this.limparResultado());
     });
     this.leiaute.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.erroDoLeiaute.set(null));
+    this.parte.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.limparAvisosDaParte());
   }
 
   protected escolherEdicao(edicao: string): void {
@@ -129,6 +180,12 @@ export class ImportacaoDeNotasComponent {
   private limparResultado(): void {
     this.recusa.set(null);
     this.resultado.set(null);
+    this.recusasDaParte.set([]);
+  }
+
+  private limparAvisosDaParte(): void {
+    this.erroDaParte.set(null);
+    this.recusasDaParte.set([]);
   }
 
   private async executarImportacao(
@@ -143,19 +200,26 @@ export class ImportacaoDeNotasComponent {
     }
   }
 
-  /** O leiaute e o arquivo da escolha; faltando um, avisa o que falta e leva o foco a ele. */
+  /** O pedido que a escolha forma; faltando algo, avisa tudo o que falta e leva o foco ao primeiro. */
   private pedidoCompleto(): RetornoDoInep | null {
-    const catalogo = this.notas.leiautesDeRetorno();
-    const leiaute =
-      catalogo.estado === 'lido' ? leiauteDaChave(catalogo.dados, this.leiaute.value) : null;
-    const arquivo = this.arquivo();
-    if (leiaute === null || arquivo === null) {
-      this.recusarPedidoIncompleto(leiaute === null, arquivo === null);
+    const conferencia = conferirPedido(this.escolhasDoPedido());
+    if ('faltou' in conferencia) {
+      this.recusarPedidoIncompleto(conferencia.faltou);
       return null;
     }
-    this.erroDoLeiaute.set(null);
-    this.erroDoArquivo.set(null);
-    return { leiaute, arquivo };
+    for (const erro of Object.values(this.erroDa)) erro.set(null);
+    return conferencia.pedido;
+  }
+
+  private escolhasDoPedido(): EscolhasDoPedido {
+    const catalogo = this.notas.leiautesDeRetorno();
+    return {
+      envio: this.notas.envioAtualDoRetorno(),
+      numeroDaParteEscolhida: this.parte.value,
+      leiaute:
+        catalogo.estado === 'lido' ? leiauteDaChave(catalogo.dados, this.leiaute.value) : null,
+      arquivo: this.arquivo(),
+    };
   }
 
   private async importarLote(
@@ -165,43 +229,76 @@ export class ImportacaoDeNotasComponent {
     const resposta = await firstValueFrom(
       this.api.importarNotas(escolhido.processoId, escolhido.etapaId, escolhido.edicao, retorno),
     );
-    this.tratarRespostaDaImportacao(resposta, escolhido);
+    this.tratarRespostaDaImportacao(resposta, escolhido, retorno.parte);
   }
 
   private tratarRespostaDaImportacao(
     resposta: ApiResult<ImportacaoDeNotasDto>,
     escolhido: EscopoDaEdicaoDoEnem,
+    parteEnviada: RetornoDoInep['parte'],
   ): void {
     // O arquivo sai da tela quando a importação dá certo; na recusa ele fica, para o operador
     // trocar só o leiaute e reenviar.
     if (isApiOk(resposta)) this.arquivo.set(null);
-    if (!mesmoEscopo(this.notas.escolhidoDeRetorno(), escolhido)) return;
-    if (isApiOk(resposta)) {
-      this.tratarSucessoDaImportacao(resposta);
-    } else {
-      this.tratarFalhaDaImportacao(resposta.problem);
+    if (this.aindaEmTela(escolhido, parteEnviada)) this.mostrarResposta(resposta);
+    else this.atualizarHistoricosSeFoiGravado(resposta, escolhido);
+  }
+
+  private mostrarResposta(resposta: ApiResult<ImportacaoDeNotasDto>): void {
+    if (isApiOk(resposta)) this.tratarSucessoDaImportacao(resposta);
+    else this.tratarFalhaDaImportacao(resposta.problem);
+  }
+
+  /** A tela mudou de parte, mas o retorno foi gravado: os históricos da edição em tela o mostram. */
+  private atualizarHistoricosSeFoiGravado(
+    resposta: ApiResult<ImportacaoDeNotasDto>,
+    escolhido: EscopoDaEdicaoDoEnem,
+  ): void {
+    if (isApiOk(resposta) && mesmoEscopo(this.notas.escolhidoDeRetorno(), escolhido)) {
+      void this.notas.aposImportarRetorno();
     }
+  }
+
+  /** A resposta só vale se a edição, o envio e a parte escolhida em tela são os do pedido. */
+  private aindaEmTela(
+    escolhido: EscopoDaEdicaoDoEnem,
+    parteEnviada: RetornoDoInep['parte'],
+  ): boolean {
+    const envio = this.notas.envioAtualDoRetorno();
+    return (
+      mesmoEscopo(this.notas.escolhidoDeRetorno(), escolhido) &&
+      envio?.id === parteEnviada.envioId &&
+      parteEscolhida(envio, this.parte.value)?.numero === parteEnviada.numeroDaParte
+    );
   }
 
   private tratarSucessoDaImportacao(resposta: ApiOk<ImportacaoDeNotasDto>): void {
     this.inscricoesSemLinha()?.lista.recomecar();
-    this.mostrarResultado({ importacao: resposta.data, criado: resposta.status === 201 });
+    this.mostrarResultado(resposta.data);
   }
 
   private tratarFalhaDaImportacao(problema: ProblemDetails): void {
+    if (pedeRelerEnvios(problema)) this.descartarEscolhaDaParte();
+    this.recusasDaParte.set(recusasPorCampo(problema, CAMPOS_DA_PARTE));
     this.mostrarRecusa(
       explicarRecusa(problema, 'importacao', { variosLeiautes: this.variosLeiautes() }),
     );
     // Na falha incerta o lote pode ter sido gravado: o histórico é o que o operador confere.
     if (falhaIncerta(problema)) {
       this.inscricoesSemLinha()?.lista.recomecar();
-      void this.notas.recarregarLotes();
+      void this.notas.aposImportarRetorno();
     }
   }
 
-  private mostrarResultado(resultado: ResultadoDaImportacao): void {
-    this.resultado.set(resultado);
-    void this.notas.recarregarLotes();
+  /** O envio ou a parte em tela já não valem: a escolha cai e os envios são lidos de novo. */
+  private descartarEscolhaDaParte(): void {
+    this.parte.setValue('', { emitEvent: false });
+    void this.notas.recarregarEnviosDoRetorno();
+  }
+
+  private mostrarResultado(importacao: ImportacaoDeNotasDto): void {
+    this.resultado.set(importacao);
+    void this.notas.aposImportarRetorno();
     afterNextRender(() => this.tituloDoResultado()?.nativeElement.focus(), {
       injector: this.injector,
     });
@@ -217,14 +314,9 @@ export class ImportacaoDeNotasComponent {
     void this.notas.recarregarLeiautes('RETORNO');
   }
 
-  private recusarPedidoIncompleto(faltaLeiaute: boolean, faltaArquivo: boolean): void {
-    if (faltaLeiaute) this.erroDoLeiaute.set('Escolha o leiaute do arquivo de retorno.');
-    if (faltaArquivo) this.erroDoArquivo.set('Escolha o arquivo de retorno do INEP.');
-    if (faltaLeiaute) {
-      this.seletor()?.focar();
-    } else {
-      this.zonaDeArquivo()?.nativeElement.querySelector<HTMLElement>('button')?.focus();
-    }
+  private recusarPedidoIncompleto(faltas: readonly FaltaNoPedido[]): void {
+    for (const falta of faltas) this.erroDa[falta].set(MENSAGEM_DA_FALTA[falta]);
+    this.focoDa[faltas[0]]();
   }
 
   private mostrarRecusa(recusa: RecusaExplicada): void {

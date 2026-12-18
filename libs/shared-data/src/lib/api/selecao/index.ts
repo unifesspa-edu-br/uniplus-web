@@ -79,6 +79,7 @@ export {
   type OfertaEscolhidaDto,
   type TipoDeLeiaute,
 } from './notas-do-enem.api';
+export * from './tipos-do-envio-em-partes';
 export type {
   AceiteDeTermoInput,
   AvaliacaoDaInscricaoDto,

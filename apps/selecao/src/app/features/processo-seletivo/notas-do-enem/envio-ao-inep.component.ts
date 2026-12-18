@@ -12,13 +12,15 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { isApiOk, salvarArquivo, type ProblemDetails } from '@uniplus/shared-core/http';
+import { isApiOk, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   NotasDoEnemApi,
-  type LeiauteEscolhido,
   type EscopoDaEdicaoDoEnem,
+  type GeracaoDeEnvioDto,
+  type LeiauteEscolhido,
 } from '@uniplus/shared-data/selecao';
 
+import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { HistoricoDeEnviosComponent } from './historico-de-envios.component';
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
@@ -26,17 +28,20 @@ import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
 import { acompanharLeiautes, leiauteDaChave } from './leiautes';
 import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
 import { explicarRecusa, falhaIncerta, type RecusaExplicada } from './recusas-do-enem';
+import { formatarTotal } from './resultado-do-lote';
 import { SeletorDeLeiauteComponent } from './seletor-de-leiaute.component';
 
-/** O arquivo é um CPF por linha; só a contagem sai daqui, o texto não é guardado. */
-function totalDeCpfs(arquivo: string): number {
-  return arquivo.split('\n').filter((linha) => linha.trim() !== '').length;
+/** O que identifica um pedido de geração: outro processo, etapa, edição ou leiaute é outro envio. */
+function identificarPedido(escolhido: EscopoDaEdicaoDoEnem, leiaute: LeiauteEscolhido): string {
+  const { processoId, etapaId, edicao } = escolhido;
+  return [processoId, etapaId, edicao, leiaute.leiauteCodigo, leiaute.leiauteVersao].join('|');
 }
 
 /**
- * Gera o arquivo de envio ao INEP e o entrega como download. O arquivo é a lista de CPFs, um por
- * linha: a única saída do sistema com CPF. O texto vive só dentro de `baixar`, entre a resposta e
- * o download; não passa por signal, store nem log.
+ * Gera o envio ao INEP: a API divide os CPFs da edição em partes e a tela só recebe as contagens.
+ * O texto de cada parte, a única saída do sistema com CPF, é baixado à parte, em `sel-partes-do-envio`.
+ * Repetir a geração depois de uma falha incerta usa a mesma chave de idempotência, para não
+ * registrar dois envios, mesmo que o operador tenha feito outra geração no meio.
  */
 @Component({
   selector: 'sel-envio-ao-inep',
@@ -62,19 +67,30 @@ export class EnvioAoInepComponent {
     recarregar: () => this.recarregarCatalogo(),
   });
 
+  protected readonly total = formatarTotal;
   protected readonly leiaute = new FormControl('', { nonNullable: true });
   protected readonly erroDoLeiaute = signal<string | null>(null);
   protected readonly gerando = signal(false);
-  /** Quantos CPFs o último arquivo gerado trouxe; nulo sem geração. */
-  protected readonly gerado = signal<number | null>(null);
+  /** O envio que a última geração registrou; nulo sem geração. */
+  protected readonly gerado = signal<GeracaoDeEnvioDto | null>(null);
   protected readonly recusa = signal<RecusaExplicada | null>(null);
 
   private readonly seletor = viewChild(SeletorDeLeiauteComponent);
   private readonly alerta = viewChild(AlertaDeRecusaComponent);
 
   constructor() {
-    // O que o card mostra é do processo e da edição em que a ação foi pedida: trocar um dos dois
-    // descarta a recusa e o aviso de sucesso, que não dizem nada sobre o novo escopo.
+    this.descartarAoTrocarDeEscopo();
+    this.leiaute.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.erroDoLeiaute.set(null));
+  }
+
+  /**
+   * O que o card mostra é do processo e da edição em que a ação foi pedida: trocar um dos dois
+   * descarta a recusa e o aviso de sucesso, que não dizem nada sobre o novo escopo. As chaves
+   * pendentes ficam no serviço da tela, que sobrevive à troca de processo.
+   */
+  private descartarAoTrocarDeEscopo(): void {
     effect(() => {
       this.notas.processoId();
       this.notas.edicaoDeEnvio();
@@ -83,16 +99,13 @@ export class EnvioAoInepComponent {
         this.gerado.set(null);
       });
     });
-    this.leiaute.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.erroDoLeiaute.set(null));
   }
 
   protected escolherEdicao(edicao: string): void {
     void this.notas.escolherEdicaoDeEnvio(edicao);
   }
 
-  protected async baixar(): Promise<void> {
+  protected async gerar(): Promise<void> {
     if (this.gerando()) return;
     this.limparResultado();
 
@@ -138,39 +151,61 @@ export class EnvioAoInepComponent {
     escolhido: EscopoDaEdicaoDoEnem,
     leiaute: LeiauteEscolhido,
   ): Promise<void> {
+    const pedido = identificarPedido(escolhido, leiaute);
+    // Um pedido por vez para cada geração, mesmo que o card tenha saído da tela e voltado: dois
+    // pedidos com a mesma chave em voo disputariam o que fazer com ela ao concluir.
+    if (this.notas.pedidosDeEnvioEmVoo.has(pedido)) return;
+    this.notas.pedidosDeEnvioEmVoo.add(pedido);
+    try {
+      await this.pedirEnvio(pedido, escolhido, leiaute);
+    } finally {
+      this.notas.pedidosDeEnvioEmVoo.delete(pedido);
+    }
+  }
+
+  private async pedirEnvio(
+    pedido: string,
+    escolhido: EscopoDaEdicaoDoEnem,
+    leiaute: LeiauteEscolhido,
+  ): Promise<void> {
+    const chave = this.chaveDoPedido(pedido);
     const resultado = await firstValueFrom(
-      this.api.gerarEnvio(escolhido.processoId, escolhido.etapaId, escolhido.edicao, leiaute),
+      this.api.gerarEnvio(escolhido, leiaute, chave.contexto()),
     );
+    chave.concluir(resultado);
+    if (!chave.pendente) this.notas.chavesDeEnvioPendentes.delete(pedido);
+    this.aplicarResultado(resultado, escolhido);
+  }
+
+  private aplicarResultado(
+    resultado: ApiResult<GeracaoDeEnvioDto>,
+    escolhido: EscopoDaEdicaoDoEnem,
+  ): void {
     if (isApiOk(resultado)) {
-      this.entregarArquivo(resultado.data, escolhido);
+      this.registrarEnvio(resultado.data, escolhido);
     } else if (mesmoEscopo(this.notas.escolhidoDeEnvio(), escolhido)) {
       this.tratarFalhaDoEnvio(resultado.problem);
     }
   }
 
-  private entregarArquivo(arquivo: string, escolhido: EscopoDaEdicaoDoEnem): void {
-    // O arquivo é da edição pedida, e o nome já a leva: baixa mesmo que a tela tenha mudado.
-    salvarArquivo(
-      new Blob([arquivo], { type: 'text/plain;charset=utf-8' }),
-      this.nomeDoArquivo(escolhido.edicao),
-    );
-    if (mesmoEscopo(this.notas.escolhidoDeEnvio(), escolhido)) {
-      this.gerado.set(totalDeCpfs(arquivo));
-      void this.notas.recarregarEnvios();
-    }
+  private chaveDoPedido(pedido: string): ChaveRetida {
+    const existente = this.notas.chavesDeEnvioPendentes.get(pedido);
+    if (existente !== undefined) return existente;
+    const nova = new ChaveRetida();
+    this.notas.chavesDeEnvioPendentes.set(pedido, nova);
+    return nova;
+  }
+
+  private registrarEnvio(envio: GeracaoDeEnvioDto, escolhido: EscopoDaEdicaoDoEnem): void {
+    if (!mesmoEscopo(this.notas.escolhidoDeEnvio(), escolhido)) return;
+    this.gerado.set(envio);
+    void this.notas.aposGerarEnvio();
   }
 
   private tratarFalhaDoEnvio(problema: ProblemDetails): void {
     this.mostrarRecusa(explicarRecusa(problema, 'envio'));
     // Na falha incerta a geração pode ter sido registrada: o histórico é o que o operador confere.
     if (falhaIncerta(problema)) void this.notas.recarregarEnvios();
-  }
-
-  /** O identificador do processo no início separa os arquivos de processos diferentes na mesma pasta. */
-  private nomeDoArquivo(edicao: string): string {
-    const processo = this.notas.processo();
-    const identificador = processo.estado === 'lido' ? processo.dados.identificadorLegivel : null;
-    return `${identificador ?? 'notas-do-enem'}-envio-${edicao}.txt`;
   }
 
   protected recarregarCatalogo(): void {

@@ -6,6 +6,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of } from 'rxjs';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { envioAoInep } from './envios-ao-inep.testing';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
   SELECAO_BASE_PATH,
@@ -190,21 +191,38 @@ const ROTA_DO_HISTORICO: Record<Card, string> = {
   retorno: 'lotes-de-notas',
 };
 
-/** Escolhe (ou troca) a edição no select do card e responde o histórico dela, vazio por padrão. */
+/**
+ * Escolhe (ou troca) a edição no select do card e responde o histórico dela, vazio por padrão. A
+ * importação lê também os envios da edição, e por padrão há um envio de uma parte só.
+ */
 export async function escolherEdicao(
   controller: HttpTestingController,
   { fixture, host }: TelaAberta,
   card: Card,
-  ...opcoes: [edicao?: string, historico?: readonly object[]]
+  ...opcoes: [edicao?: string, historico?: readonly object[], enviosDoRetorno?: readonly object[]]
 ): Promise<void> {
-  const [edicao = '2025', historico = []] = opcoes;
+  const [edicao = '2025', historico = [], enviosDoRetorno = [envioAoInep()]] = opcoes;
   selecionarEdicao(host, card, edicao);
   const rota = ROTA_EDICAO.replace(/\/2025$/, `/${edicao}`);
   controller.expectOne(`${rota}/${ROTA_DO_HISTORICO[card]}`).flush(historico);
+  responderEnviosDoRetorno(controller, card, rota, enviosDoRetorno);
   fixture.detectChanges();
   if (card === 'retorno') await responderInscricoes(controller, rota);
+  await aguardarATela(fixture);
+}
+
+async function aguardarATela(fixture: ComponentFixture<NotasDoEnemPage>): Promise<void> {
   await fixture.whenStable();
   fixture.detectChanges();
+}
+
+function responderEnviosDoRetorno(
+  controller: HttpTestingController,
+  card: Card,
+  rota: string,
+  envios: readonly object[],
+): void {
+  if (card === 'retorno') controller.expectOne(`${rota}/envios-ao-inep`).flush(envios);
 }
 
 async function responderInscricoes(controller: HttpTestingController, rota: string): Promise<void> {

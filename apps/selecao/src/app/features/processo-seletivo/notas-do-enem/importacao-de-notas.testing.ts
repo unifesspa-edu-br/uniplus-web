@@ -3,7 +3,10 @@ import {
   type ImportacaoDeNotasDto,
   type LoteDeNotasDoEnemDto,
   type OcorrenciaDoLoteDto,
+  type RecebimentoDoRetornoDto,
 } from '@uniplus/shared-data/selecao';
+
+import { identificador } from './envios-ao-inep.testing';
 
 export const ID_DO_LOTE = '01960000-0000-7000-0000-0000000005dd';
 
@@ -59,16 +62,50 @@ export function lote(sobrescritas: Partial<LoteDeNotasDoEnemDto> = {}): LoteDeNo
   return { ...dadosDoLote, ...sobrescritas };
 }
 
-export function importacao(totalDeInscritosAtualizados = 3): ImportacaoDeNotasDto {
+function recebimentoDoRetorno(
+  sobrescritas: Partial<RecebimentoDoRetornoDto>,
+): RecebimentoDoRetornoDto {
+  return {
+    id: identificador(0x700),
+    envioId: identificador(0x600),
+    numeroDaParte: 1,
+    registrado: true,
+    doUltimoEnvio: true,
+    ...sobrescritas,
+  };
+}
+
+export function importacao(
+  totalDeInscritosAtualizados = 3,
+  recebimento: Partial<RecebimentoDoRetornoDto> = {},
+): ImportacaoDeNotasDto {
   return {
     id: ID_DO_LOTE,
     totalDeInscritosAtualizados,
-    recebimento: {
-      id: 'r-1',
-      envioId: 'envio-1',
-      numeroDaParte: 1,
-      registrado: true,
-      doUltimoEnvio: true,
-    },
+    recebimento: recebimentoDoRetorno(recebimento),
   };
+}
+
+export const ID_DO_PEDIDO = '0af7651916cd43dd8448eb211c80319c';
+
+function erroDaCausa(code: string, posicao: { linha: number; coluna?: number } | undefined) {
+  return posicao
+    ? [{ field: 'arquivo', code, message: 'Causa original da API.', posicaoNoArquivo: posicao }]
+    : undefined;
+}
+
+/** A recusa como a API a envia: o corpo `problem+json` e as opções da resposta de erro. */
+export function respostaDeProblema(status: number, problema: object): [string, object] {
+  const headers = { 'Content-Type': 'application/problem+json' };
+  return [JSON.stringify(problema), { status, statusText: 'Recusa', headers }];
+}
+
+export function problemaDaImportacao(
+  status: number,
+  code: string,
+  posicaoNoArquivo?: { linha: number; coluna?: number },
+): [string, object] {
+  const errors = erroDaCausa(code, posicaoNoArquivo);
+  const problema = { type: 'about:blank', title: 'Recusa', status, code, errors };
+  return respostaDeProblema(status, { ...problema, traceId: ID_DO_PEDIDO });
 }

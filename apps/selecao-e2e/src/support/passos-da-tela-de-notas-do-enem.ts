@@ -36,6 +36,12 @@ export async function escolherLeiauteDeRetorno(page: Page): Promise<void> {
   if ((await campo.count()) > 0) await campo.selectOption({ index: 1 });
 }
 
+/** Com mais de uma parte o operador escolhe a que o arquivo responde; com uma só, a tela já a usa e não mostra o campo. */
+export async function escolherParteDeRetorno(page: Page, numero = 1): Promise<void> {
+  const campo = cartaoDeImportacao(page).getByLabel('Parte do envio');
+  if ((await campo.count()) > 0) await campo.selectOption(String(numero));
+}
+
 export async function escolherArquivo(page: Page, nome: string, conteudo: Buffer): Promise<void> {
   await cartaoDeImportacao(page)
     .locator('input[type="file"]')

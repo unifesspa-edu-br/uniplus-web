@@ -8,9 +8,9 @@ import {
   retornoComConflito,
   retornoSemUmInscrito,
 } from '../fixtures/arquivo-do-inep-sintetico';
+import { envio } from '../fixtures/envio-em-partes-do-enem';
 import {
   ROTA_DA_TELA,
-  envio,
   lote,
   json,
   problema,

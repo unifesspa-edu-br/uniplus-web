@@ -3,7 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { NotasDoEnemPage } from './notas-do-enem.page';
-import { ID_DO_LOTE, importacao, lote } from './importacao-de-notas.testing';
+import { envioAoInep } from './envios-ao-inep.testing';
+import {
+  ID_DO_LOTE,
+  ID_DO_PEDIDO,
+  importacao,
+  lote,
+  problemaDaImportacao as problema,
+} from './importacao-de-notas.testing';
 import {
   ROTA_EDICAO,
   abrirTela,
@@ -15,7 +22,7 @@ import {
 } from './notas-do-enem.testing';
 
 const ROTA_LOTES = `${ROTA_EDICAO}/lotes-de-notas`;
-const ID_DO_PEDIDO = '0af7651916cd43dd8448eb211c80319c';
+const ROTA_ENVIOS = `${ROTA_EDICAO}/envios-ao-inep`;
 
 describe('ImportacaoDeNotasComponent', () => {
   let controller: HttpTestingController;
@@ -71,35 +78,12 @@ describe('ImportacaoDeNotasComponent', () => {
   async function responderLotes(): Promise<void> {
     await tick();
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([envioAoInep()]);
     tela.fixture.detectChanges();
     await tick();
     controller.expectOne((r) => r.url === `${ROTA_EDICAO}/inscricoes-ainda-sem-linha`).flush([]);
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
-  }
-
-  function problema(
-    status: number,
-    code: string,
-    posicaoNoArquivo?: { linha: number; coluna?: number },
-  ): [string, object] {
-    return [
-      JSON.stringify({
-        type: 'about:blank',
-        title: 'Recusa',
-        status,
-        code,
-        errors: posicaoNoArquivo
-          ? [{ field: 'arquivo', code, message: 'Causa original da API.', posicaoNoArquivo }]
-          : undefined,
-        traceId: ID_DO_PEDIDO,
-      }),
-      {
-        status,
-        statusText: 'Recusa',
-        headers: { 'Content-Type': 'application/problem+json' },
-      },
-    ];
   }
 
   it('monta as opções do catálogo de retorno sem escolher nenhuma', async () => {
@@ -152,6 +136,8 @@ describe('ImportacaoDeNotasComponent', () => {
     expect((corpo.get('arquivo') as File).name).toBe('retorno.txt');
     expect(corpo.get('leiauteCodigo')).toBe('RETORNO_20');
     expect(corpo.get('leiauteVersao')).toBe('v1');
+    expect(corpo.get('envioId')).toBe(envioAoInep().id);
+    expect(corpo.get('numeroDaParte')).toBe('1');
     pedido.flush(importacao(), { status: 201, statusText: 'Created' });
     await responderLotes();
     await tick();
@@ -187,12 +173,15 @@ describe('ImportacaoDeNotasComponent', () => {
     expect(secao().querySelector('ui-alert')).not.toBeNull();
   });
 
-  it('o arquivo já importado volta com 200 e diz que nada mudou, sem alerta', async () => {
+  it('o retorno já recebido para a parte diz que nada mudou, sem alerta', async () => {
     await prepararPedido();
     botao().click();
-    controller.expectOne(ROTA_LOTES).flush(importacao(0), { status: 200, statusText: 'OK' });
+    const jaRecebido = importacao(0, { registrado: false });
+    controller.expectOne(ROTA_LOTES).flush(jaRecebido, { status: 200, statusText: 'OK' });
     await responderLotes();
-    expect(secao().textContent).toContain('Este arquivo já foi importado antes. Nada mudou.');
+    expect(secao().textContent).toContain(
+      'O retorno desta parte já tinha sido recebido. Nada mudou.',
+    );
     expect(secao().querySelector('ui-alert')).toBeNull();
   });
 
@@ -243,6 +232,7 @@ describe('ImportacaoDeNotasComponent', () => {
       .flush(null, { status: 503, statusText: 'Service Unavailable' });
     await tick();
     controller.expectOne((r) => r.method === 'GET' && r.url === ROTA_LOTES).flush([lote()]);
+    controller.expectOne(ROTA_ENVIOS).flush([envioAoInep()]);
     tela.fixture.detectChanges();
     await tick();
     controller.expectOne((r) => r.url === `${ROTA_EDICAO}/inscricoes-ainda-sem-linha`).flush([]);

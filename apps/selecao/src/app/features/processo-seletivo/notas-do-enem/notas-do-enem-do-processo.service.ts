@@ -19,8 +19,10 @@ import {
   type TipoDeLeiaute,
 } from '@uniplus/shared-data/selecao';
 
+import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
 import { LENDO, LeiturasEmOrdem, type Leitura } from '../leitura';
 import { ESCOPO_DE_RASCUNHO, escopoDoEnem, type EscopoDoEnem } from './escopo-do-enem';
+import { ultimoEnvio } from './situacao-do-envio';
 
 /** O pedido ainda é do escopo em tela: a resposta de um escopo trocado não se aplica ao novo. */
 export function mesmoEscopo(
@@ -86,7 +88,8 @@ class HistoricoDaEdicao<T> {
 /**
  * O que a tela de notas do ENEM sabe: o processo, o catálogo de leiautes e, para cada um dos dois
  * cards, a edição escolhida nele e o histórico dela. O envio e a importação têm edição própria e
- * independente. Provido pela página, e não pela raiz, porque descreve um processo só.
+ * independente; a importação lê, além dos lotes, os envios da sua edição, para saber a que parte
+ * do envio cada retorno responde. Provido pela página, e não pela raiz, porque descreve um processo só.
  */
 @Injectable()
 export class NotasDoEnemDoProcesso {
@@ -101,6 +104,16 @@ export class NotasDoEnemDoProcesso {
     ENVIO: new LeiturasEmOrdem(),
     RETORNO: new LeiturasEmOrdem(),
   };
+
+  /**
+   * As chaves de idempotência das gerações de envio ainda sem resposta conclusiva, uma por
+   * processo, etapa, edição e leiaute. Ficam aqui, e não no card, que sai da tela enquanto outro
+   * processo carrega: voltar a um pedido de resultado incerto repete a chave dele.
+   */
+  readonly chavesDeEnvioPendentes = new Map<string, ChaveRetida>();
+
+  /** As gerações de envio com pedido em voo, no mesmo formato de chave das pendentes. */
+  readonly pedidosDeEnvioEmVoo = new Set<string>();
 
   readonly processoId = signal<string | null>(null);
   readonly processo = signal<Leitura<ProcessoSeletivoDto>>(LENDO);
@@ -139,6 +152,11 @@ export class NotasDoEnemDoProcesso {
     ({ processoId, etapaId, edicao }) => this.api.listarLotes(processoId, etapaId, edicao),
     (resultado) => this.comoLeitura(resultado),
   );
+  private readonly historicoDeEnviosDoRetorno = new HistoricoDaEdicao<readonly GeracaoDeEnvioDto[]>(
+    (edicao) => this.escopoDa(edicao),
+    ({ processoId, etapaId, edicao }) => this.api.listarEnvios(processoId, etapaId, edicao),
+    (resultado) => this.comoLeitura(resultado),
+  );
 
   readonly edicaoDeEnvio = this.historicoDeEnvios.edicao.asReadonly();
   readonly edicaoDeRetorno = this.historicoDeLotes.edicao.asReadonly();
@@ -146,6 +164,14 @@ export class NotasDoEnemDoProcesso {
   readonly lotes = this.historicoDeLotes.leitura.asReadonly();
   readonly relendoEnvios = this.historicoDeEnvios.relendo.asReadonly();
   readonly relendoLotes = this.historicoDeLotes.relendo.asReadonly();
+  /** Os envios da edição da importação, de onde vem a parte a que o retorno responde. */
+  readonly enviosDoRetorno = this.historicoDeEnviosDoRetorno.leitura.asReadonly();
+  readonly relendoEnviosDoRetorno = this.historicoDeEnviosDoRetorno.relendo.asReadonly();
+  /** O envio gerado por último na edição da importação; nulo sem envio ou sem leitura. */
+  readonly envioAtualDoRetorno = computed(() => {
+    const envios = this.enviosDoRetorno();
+    return envios.estado === 'lido' ? ultimoEnvio(envios.dados) : null;
+  });
   /** O escopo completo para as rotas do envio, quando processo, etapa e edição estão definidos. */
   readonly escolhidoDeEnvio = this.historicoDeEnvios.escolhido;
   /** O mesmo para a importação, que tem a própria edição. */
@@ -156,6 +182,7 @@ export class NotasDoEnemDoProcesso {
     const aindaVale = this.ordemDoProcesso.iniciar();
     this.historicoDeEnvios.reiniciar();
     this.historicoDeLotes.reiniciar();
+    this.historicoDeEnviosDoRetorno.reiniciar();
     this.processoId.set(processoId);
     this.processo.set(LENDO);
     this.escopoLido.set(null);
@@ -190,9 +217,12 @@ export class NotasDoEnemDoProcesso {
     return this.historicoDeEnvios.escolher(edicao);
   }
 
-  /** Troca a edição da importação e lê os lotes dela; vazia, o histórico fica sem leitura e some. */
-  escolherEdicaoDeRetorno(edicao: string): Promise<void> {
-    return this.historicoDeLotes.escolher(edicao);
+  /** Troca a edição da importação e lê os lotes e os envios dela; vazia, ficam sem leitura e somem. */
+  async escolherEdicaoDeRetorno(edicao: string): Promise<void> {
+    await Promise.all([
+      this.historicoDeLotes.escolher(edicao),
+      this.historicoDeEnviosDoRetorno.escolher(edicao),
+    ]);
   }
 
   /** Relê os envios da edição escolhida, por exemplo depois de gerar um. */
@@ -203,6 +233,35 @@ export class NotasDoEnemDoProcesso {
   /** Relê os lotes da edição escolhida, por exemplo depois de importar um. */
   recarregarLotes(): Promise<void> {
     return this.historicoDeLotes.ler();
+  }
+
+  /** Relê os envios da edição da importação, por exemplo quando a API diz que o envio em tela mudou. */
+  recarregarEnviosDoRetorno(): Promise<void> {
+    return this.historicoDeEnviosDoRetorno.ler();
+  }
+
+  /**
+   * Depois de uma importação: relê os lotes e os envios da edição, que ganharam um recebimento, e
+   * também os envios do card de envio quando ele mostra a mesma edição.
+   */
+  async aposImportarRetorno(): Promise<void> {
+    const leituras = [this.recarregarLotes(), this.recarregarEnviosDoRetorno()];
+    const mesmaEdicaoNosDoisCards =
+      this.edicaoDeEnvio() !== '' && this.edicaoDeEnvio() === this.edicaoDeRetorno();
+    if (mesmaEdicaoNosDoisCards) leituras.push(this.recarregarEnvios());
+    await Promise.all(leituras);
+  }
+
+  /**
+   * Depois de gerar um envio: relê os envios da edição e, quando o card da importação mostra a
+   * mesma edição, também os dele, para que a importação já ofereça as partes novas.
+   */
+  async aposGerarEnvio(): Promise<void> {
+    const leituras = [this.recarregarEnvios()];
+    const mesmaEdicaoNosDoisCards =
+      this.edicaoDeRetorno() !== '' && this.edicaoDeEnvio() === this.edicaoDeRetorno();
+    if (mesmaEdicaoNosDoisCards) leituras.push(this.recarregarEnviosDoRetorno());
+    await Promise.all(leituras);
   }
 
   /** A mensagem de uma recusa de leitura, no texto do catálogo de problemas. */

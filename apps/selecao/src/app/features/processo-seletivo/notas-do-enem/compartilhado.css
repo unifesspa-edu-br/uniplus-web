@@ -131,6 +131,17 @@
   min-width: 0;
 }
 
+/* A parte do envio ocupa a linha de cima como o arquivo; o campo toma a largura do bloco. */
+:host(.notas__parte) {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+:host(.notas__parte) .select {
+  width: 100%;
+  min-height: var(--touch-comfortable);
+}
+
 /* Com um só leiaute não há campo: o leiaute é descrito nas orientações. */
 :host(.notas__sem-campo) {
   display: none;
@@ -143,6 +154,10 @@
   gap: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border-subtle);
+}
+
+.notas__situacao-da-edicao {
+  margin: 0;
 }
 
 .notas__subtitulo--secao {
@@ -202,7 +217,7 @@
   min-height: var(--touch-comfortable);
 }
 
-/* Envios: as duas primeiras colunas medem o conteúdo e a última, o total, fica à direita. */
+/* Envios: as colunas medem o conteúdo e só a última, a situação, ocupa o espaço que sobra. */
 @media (min-width: 641px) {
   .notas__envios th:not(:last-child),
   .notas__envios td:not(:last-child) {
@@ -217,7 +232,8 @@
 @media (max-width: 640px) {
   :host(sel-seletor-de-edicao),
   .notas__linha-topo > .btn,
-  .notas__arquivo {
+  .notas__arquivo,
+  :host(.notas__parte) {
     flex: 1 1 100%;
   }
 
