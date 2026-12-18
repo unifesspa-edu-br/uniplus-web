@@ -9,7 +9,7 @@ import {
 } from '@angular/common/http/testing';
 import { ApplicationRef, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
@@ -18,10 +18,8 @@ import { passarOTempo } from '@uniplus/shared-testing';
 import { Subject } from 'rxjs';
 import { expect, vi } from 'vitest';
 import { CalendarioDiasUteisDetalhePage } from './calendario-dias-uteis-detalhe.page';
-import { CalendarioDiasUteisNovoPage } from './calendario-dias-uteis-novo.page';
 import { ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
 import { CalendarioStore } from './calendario.store';
-import { EdicaoDoCalendario } from './edicao-do-calendario';
 import { EdicaoDosDiasNaoUteis } from './edicao-dos-dias-nao-uteis';
 import { SelecaoDoDia } from './selecao-do-dia';
 
@@ -68,10 +66,15 @@ export const DIA_NACIONAL_JANEIRO = {
   descricao: 'Confraternização Universal',
 };
 
-export const calendarioCom = (diasNaoUteis: readonly unknown[], vigente = false) => ({
+export const calendarioCom = (
+  diasNaoUteis: readonly unknown[],
+  vigente = false,
+  comCobertura = true,
+) => ({
   id: CALENDARIO_ID,
   versaoDoCalendario: '2026.1',
   vigente,
+  ...(comCobertura ? { inicioDaCobertura: '2026-01-01', fimDaCobertura: '2026-12-31' } : {}),
   criadoEm: '2026-08-13T00:00:00Z',
   diasNaoUteis,
 });
@@ -155,7 +158,7 @@ function espiarNotificacoes() {
   };
 }
 
-type Municipio = { codigoIbge: string; nome: string; uf: string };
+export type Municipio = { codigoIbge: string; nome: string; uf: string };
 
 async function responderBuscaDeCidades(
   http: HttpTestingController,
@@ -182,7 +185,7 @@ function buscadorDeMunicipio(
 }
 
 /** O que as duas páginas oferecem para conduzi-las como a pessoa faz. */
-function ferramentas<T>(fixture: ComponentFixture<T>) {
+export function ferramentas<T>(fixture: ComponentFixture<T>) {
   const http = TestBed.inject(HttpTestingController);
   const propagar = propagarEm(fixture);
   const elemento = elementoEm(fixture);
@@ -198,14 +201,14 @@ function ferramentas<T>(fixture: ComponentFixture<T>) {
   };
 }
 
-type Ferramentas = ReturnType<typeof ferramentas>;
+export type Ferramentas = ReturnType<typeof ferramentas>;
 
-function abrirPagina<T>(pagina: Type<T>, rota?: Partial<ActivatedRoute>) {
+export function abrirPagina<T>(pagina: Type<T>, rota?: Partial<ActivatedRoute>) {
   configurar(pagina, rota);
   return ferramentas(TestBed.createComponent(pagina));
 }
 
-function controlesDoFormulario(base: Ferramentas) {
+export function controlesDoFormulario(base: Ferramentas) {
   return {
     salvar: (): HTMLButtonElement => base.elemento('button[form="cfg-calendario-dias-uteis-form"]'),
     formulario: (): HTMLFormElement => base.elemento('#cfg-calendario-dias-uteis-form'),
@@ -213,93 +216,12 @@ function controlesDoFormulario(base: Ferramentas) {
 }
 
 /** Envia com o foco no botão de salvar e devolve a requisição de escrita feita à API. */
-async function enviarPeloBotao(base: Ferramentas, escrita: string): Promise<TestRequest> {
+export async function enviarPeloBotao(base: Ferramentas, escrita: string): Promise<TestRequest> {
   const botao = controlesDoFormulario(base).salvar();
   botao.focus();
   botao.click();
   await base.propagar();
   return base.http.expectOne(escrita);
-}
-
-function campoDoDia(base: Ferramentas, indice: number, campo: string): HTMLElement {
-  return base.elemento(
-    campo === 'codigo-municipio'
-      ? `article.cfg-dia-card:nth-of-type(${indice + 1}) input[role=combobox]`
-      : `#${campo}-${indice}`,
-  );
-}
-
-async function adicionarDia(base: Ferramentas, edicao: EdicaoDoCalendario): Promise<number> {
-  base.elemento<HTMLButtonElement>('#cfg-calendario-adicionar-dia').click();
-  await base.propagar();
-  return edicao.form.controls.diasNaoUteis.length - 1;
-}
-
-/** Preenche o dia pelo que a pessoa vê: abrangência, data e descrição. */
-async function preencherDia(
-  base: Ferramentas,
-  indice: number,
-  abrangencia: string,
-  data: string,
-): Promise<void> {
-  base.escolher(campoDoDia(base, indice, 'abrangencia') as HTMLSelectElement, abrangencia);
-  await base.propagar();
-  base.escrever(campoDoDia(base, indice, 'data') as HTMLInputElement, data);
-  base.escrever(
-    campoDoDia(base, indice, 'descricao') as HTMLTextAreaElement,
-    'Independência do Brasil',
-  );
-  await base.propagar();
-}
-
-function municipioDoDia(base: Ferramentas, indice: number, municipio: Municipio): Promise<void> {
-  return base.buscarMunicipio(
-    {
-      busca: `article.cfg-dia-card:nth-of-type(${indice + 1}) input[role=combobox]`,
-      opcoes: `article.cfg-dia-card:nth-of-type(${indice + 1}) [role=option]`,
-    },
-    municipio,
-  );
-}
-
-function acoesDoCalendarioNovo(base: Ferramentas, edicao: EdicaoDoCalendario) {
-  return {
-    dia: (indice: number, campo: string): HTMLElement => campoDoDia(base, indice, campo),
-    adicionarDia: () => adicionarDia(base, edicao),
-    preencherDia: (indice: number, abrangencia: string, data: string) =>
-      preencherDia(base, indice, abrangencia, data),
-    enviar: () => enviarPeloBotao(base, ESCRITA_DO_CALENDARIO),
-    municipioDoDia: (indice: number, municipio: Municipio = MARABA) =>
-      municipioDoDia(base, indice, municipio),
-  };
-}
-
-function servicosDoCalendarioNovo(fixture: ComponentFixture<CalendarioDiasUteisNovoPage>) {
-  const injetor = fixture.debugElement.injector;
-  return {
-    edicao: injetor.get(EdicaoDoCalendario),
-  };
-}
-
-function consultasDoCalendarioNovo(base: Ferramentas) {
-  return {
-    versao: (): HTMLInputElement => base.elemento('[formcontrolname="versaoDoCalendario"]'),
-    ...controlesDoFormulario(base),
-  };
-}
-
-/** A página de novo calendário, com a rota da lista pronta para o redirecionamento. */
-export async function montarNovo() {
-  const base = abrirPagina(CalendarioDiasUteisNovoPage);
-  const servicos = servicosDoCalendarioNovo(base.fixture);
-  base.fixture.detectChanges();
-  return {
-    ...base,
-    ...servicos,
-    router: TestBed.inject(Router),
-    ...consultasDoCalendarioNovo(base),
-    ...acoesDoCalendarioNovo(base, servicos.edicao),
-  };
 }
 
 function rotaDoDetalhe(parametros: Subject<{ id: string }>): Partial<ActivatedRoute> {
@@ -395,5 +317,4 @@ export async function montarDetalhe(diasNaoUteis: readonly unknown[] = [DIA_ESTA
   };
 }
 
-export type PaginaNova = Awaited<ReturnType<typeof montarNovo>>;
 export type PaginaDoDetalhe = Awaited<ReturnType<typeof montarDetalhe>>;

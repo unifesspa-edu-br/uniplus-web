@@ -5,7 +5,12 @@ import {
   TITULO_DA_FALHA_DO_SERVIDOR,
   falhaDoServidorComCausa,
 } from '../../shared/formulario/recusas.testing';
-import { PaginaNova, criado, montarNovo, problema } from './calendario-dias-uteis.testing';
+import { criado, problema } from './calendario-dias-uteis.testing';
+import {
+  montarNovo,
+  preencherCobertura,
+  type PaginaNova,
+} from './calendario-dias-uteis-novo.testing';
 
 describe('CalendarioDiasUteisNovoPage — envio sem desfecho', () => {
   let p: PaginaNova;
@@ -13,6 +18,7 @@ describe('CalendarioDiasUteisNovoPage — envio sem desfecho', () => {
   beforeEach(async () => {
     ligarRelogioControlado();
     p = await montarNovo();
+    await preencherCobertura(p, '2026-01-01', '2026-12-31');
     p.escrever(p.versao(), '2026.1');
     await p.preencherDia(await p.adicionarDia(), 'NACIONAL', '2026-09-07');
   });

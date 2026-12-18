@@ -1,19 +1,19 @@
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CalendarioFormularioComponent } from './calendario-formulario.component';
+import { ESCRITA_DO_CALENDARIO, criado, problema } from './calendario-dias-uteis.testing';
 import {
-  ESCRITA_DO_CALENDARIO,
-  PaginaNova,
-  criado,
   montarNovo,
-  problema,
-} from './calendario-dias-uteis.testing';
+  preencherCobertura,
+  type PaginaNova,
+} from './calendario-dias-uteis-novo.testing';
 
 describe('CalendarioDiasUteisNovoPage — escritas pela interface', () => {
   let p: PaginaNova;
 
   beforeEach(async () => {
     p = await montarNovo();
+    await preencherCobertura(p, '2026-01-01', '2026-12-31');
     p.escrever(p.versao(), '2026.1');
     const indice = await p.adicionarDia();
     await p.preencherDia(indice, 'NACIONAL', '2026-09-07');

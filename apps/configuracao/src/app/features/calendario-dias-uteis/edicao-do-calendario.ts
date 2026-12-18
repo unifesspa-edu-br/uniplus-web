@@ -8,13 +8,13 @@ import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-c
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CalendarioDiasUteisApi } from '@uniplus/shared-data/configuracao';
 import {
-  controlNameFromBackendField,
   descartarRecusasDoServidor,
   descartarRecusasDoServidorPorCodigo,
 } from '../../shared/formulario';
 import {
   CalendarioForm,
   comandoDeCriacaoDoCalendario,
+  controleDoCabecalho,
   criarFormularioDeCalendario,
 } from './calendario-form';
 import {
@@ -32,7 +32,6 @@ import {
 
 export const SEM_DIA_NAO_UTIL = 'Ao menos um dia não útil é obrigatório';
 const ROTA_DA_LISTA = '/calendario-dias-uteis';
-const CAMPO_DA_VERSAO: ReadonlySet<string> = new Set(['versaoDoCalendario']);
 const DUPLICIDADE: ReadonlySet<string> = new Set([DATA_DUPLICADA_NO_CALENDARIO_CODE]);
 
 /**
@@ -152,8 +151,7 @@ export class EdicaoDoCalendario {
   private controleNoServidor(campo: string): AbstractControl | null {
     const indice = indiceDoDiaNoServidor(campo);
     if (indice === null) {
-      const naVersao = controlNameFromBackendField(campo, CAMPO_DA_VERSAO) !== null;
-      return naVersao ? this.form.controls.versaoDoCalendario : null;
+      return controleDoCabecalho(this.form, campo);
     }
     const grupo = this.form.controls.diasNaoUteis.controls.at(indice);
     return grupo === undefined ? null : controleDoDiaNoServidor(grupo, campo);

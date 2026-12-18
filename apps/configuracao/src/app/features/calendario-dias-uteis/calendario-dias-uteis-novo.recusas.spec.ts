@@ -1,12 +1,11 @@
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ESCRITA_DO_CALENDARIO, criado, problema } from './calendario-dias-uteis.testing';
 import {
-  ESCRITA_DO_CALENDARIO,
-  PaginaNova,
-  criado,
   montarNovo,
-  problema,
-} from './calendario-dias-uteis.testing';
+  preencherCobertura,
+  type PaginaNova,
+} from './calendario-dias-uteis-novo.testing';
 
 const DUPLICADA = 'uniplus.configuracao.calendario_dias_uteis.data_duplicada_no_calendario';
 const PROCESSANDO = 'uniplus.idempotency.processing_conflict';
@@ -37,6 +36,7 @@ describe('CalendarioDiasUteisNovoPage — recusas do servidor', () => {
   beforeEach(async () => {
     ligarRelogioControlado();
     p = await montarNovo();
+    await preencherCobertura(p, '2026-01-01', '2026-12-31');
     p.escrever(p.versao(), '2026.1');
   });
   afterEach(() => {
