@@ -10,6 +10,8 @@ import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
+import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
+import { EnviosDasBancas } from './envios-das-bancas';
 import { BancasDoProcessoComponent } from './bancas-do-processo.component';
 import {
   composicao,
@@ -52,6 +54,8 @@ describe('BancasDoProcessoComponent', () => {
     estadoDasPermissoes = signal('carregada');
     TestBed.configureTestingModule({
       providers: [
+        EnviosDasBancas,
+        CAPACIDADES_DO_TESTE,
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },

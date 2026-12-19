@@ -15,6 +15,8 @@ import {
   type LocalDaBanca,
 } from '@uniplus/shared-data/selecao';
 
+import { EnviosDasBancas } from './envios-das-bancas';
+import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { BANCA_DA_FASE, FASE, PROCESSO, ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
 
@@ -43,6 +45,8 @@ export function provedoresDosDialogos(
   emissor: string | null = EMISSOR,
 ): (Provider | EnvironmentProviders)[] {
   return [
+    EnviosDasBancas,
+    CAPACIDADES_DO_TESTE,
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     { provide: SELECAO_BASE_PATH, useValue: '' },

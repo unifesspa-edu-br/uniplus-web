@@ -23,6 +23,7 @@ import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-ban
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { BancasDoProcessoComponent } from '../bancas/bancas-do-processo.component';
+import { EnviosDasBancas } from '../bancas/envios-das-bancas';
 import { InscricoesDoProcessoComponent } from '../../inscricoes/inscricoes-do-processo.component';
 import { IndicadoresDoProcessoComponent } from './indicadores-do-processo.component';
 import { DistribuicoesDoProcessoComponent } from './distribuicoes-do-processo.component';
@@ -53,7 +54,7 @@ const ROTA_DO_PAINEL = '/dashboard';
     DistribuicoesDoProcessoComponent,
     RouterLink,
   ],
-  providers: [ConsultaDoAcompanhamento],
+  providers: [ConsultaDoAcompanhamento, EnviosDasBancas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // A apresentação interna é quem organiza o leiaute; esta página não cria uma caixa a mais.
   styles: `
@@ -101,6 +102,7 @@ const ROTA_DO_PAINEL = '/dashboard';
 })
 export class AcompanhamentoDoProcessoPage {
   protected readonly consulta = inject(ConsultaDoAcompanhamento);
+  private readonly envios = inject(EnviosDasBancas);
   private readonly permissoes = inject(PermissoesService);
   private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
   private readonly trilha = inject(TrilhaContextual);
@@ -200,9 +202,14 @@ export class AcompanhamentoDoProcessoPage {
         untracked(() => void this.capacidades.ler(situacao.processo.id, true));
     });
     inject(DestroyRef).onDestroy(() => this.trilha.limpar());
-    this.rota.paramMap
-      .pipe(takeUntilDestroyed())
-      .subscribe((parametros) => this.consulta.abrir(parametros.get('id') ?? ''));
+    this.acompanharRota();
+  }
+
+  private acompanharRota(): void {
+    this.rota.paramMap.pipe(takeUntilDestroyed()).subscribe((parametros) => {
+      this.envios.descartar();
+      this.consulta.abrir(parametros.get('id') ?? '');
+    });
   }
 
   protected lerCapacidadesDeNovo(): void {
