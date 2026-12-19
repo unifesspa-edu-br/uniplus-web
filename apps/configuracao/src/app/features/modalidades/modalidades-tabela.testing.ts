@@ -29,7 +29,7 @@ export const COMPOSICOES = {
   },
 };
 export const REGRAS = {
-  cascata: {
+  segueOrdem: {
     codigo: RegraRemanejamentoCodigo.SEGUE_ORDEM_DE_REMANEJAMENTO,
     rotulo: 'Regra recebida A',
   },

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { codigoComNome } from '@uniplus/shared-utils';
 import { ModalidadeDto, NaturezaLegalCodigo } from '@uniplus/shared-data/configuracao';
 import {
@@ -13,7 +13,7 @@ const NATUREZA_VARIANTE: Readonly<Record<NaturezaLegalCodigo, UiTagVariant>> = {
   [NaturezaLegalCodigo.ACAO_AFIRMATIVA]: 'warning',
 };
 
-/** A tabela das modalidades, com as ações de editar e remover de cada linha. */
+/** A tabela das modalidades, com a ação de abrir cada modalidade. */
 @Component({
   selector: 'cfg-modalidades-tabela',
   standalone: true,
@@ -34,12 +34,8 @@ export class ModalidadesTabelaComponent {
   readonly referencias = input.required<ReadonlyMap<string, ModalidadeDto[]> | null>();
   /** O que a coluna "Referenciada por" diz quando `referencias` é `null`. */
   readonly situacaoDasReferencias = input('Carregando…');
-  /** A lista carrega ou uma remoção corre: as ações das linhas ficam indisponíveis. */
+  /** A lista carrega: as ações das linhas ficam indisponíveis. */
   readonly indisponivel = input.required<boolean>();
-  /** A modalidade cuja remoção está em curso, que a linha sinaliza. */
-  readonly removendoId = input.required<string | null>();
-  readonly remover = output<ModalidadeDto>();
-
   protected readonly codigoComNome = codigoComNome;
 
   protected naturezaVariante(codigo: NaturezaLegalCodigo): UiTagVariant {

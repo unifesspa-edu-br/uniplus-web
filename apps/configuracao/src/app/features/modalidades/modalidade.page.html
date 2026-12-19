@@ -1,0 +1,64 @@
+<div class="page-header page-header--form">
+  <a
+    class="btn btn--tertiary btn--sm btn--rect cfg-voltar"
+    [routerLink]="edicao.salvando() ? null : '/modalidades'"
+    [attr.aria-disabled]="edicao.salvando() ? 'true' : null"
+    [attr.role]="edicao.salvando() ? 'link' : null"
+    [attr.tabindex]="edicao.salvando() ? 0 : null"
+    (click)="aoClicarEmVoltar($event)"
+    >Voltar à lista</a
+  >
+  <div class="page-header__content">
+    <h1 #tituloPagina id="cfg-modalidade-titulo" class="page-header__title" tabindex="-1">
+      Modalidade
+    </h1>
+  </div>
+</div>
+<ui-falha-de-leitura titulo="Não foi possível carregar a modalidade" [leitura]="leitura" />
+@if (store.inexistente()) {
+<ui-alert variant="danger" heading="Não foi possível abrir a modalidade"
+  ><p>{{ store.erroCarregar() }}</p>
+  <p>Volte à lista para escolher outra modalidade.</p></ui-alert
+>
+} @else if (store.carregando()) {
+<div class="cfg-form__loading" [uiIndicadorDaLeitura]="leitura">
+  <ui-spinner spinnerSize="md" /> Carregando modalidade...
+</div>
+} @else if (store.modalidade(); as modalidade) {
+<section class="panel" aria-labelledby="cfg-modalidade-identificacao">
+  <h2 id="cfg-modalidade-identificacao">Identificação</h2>
+  <ui-lista-de-dados>
+    <ng-template uiDado rotulo="Código" [valor]="modalidade.codigo" />
+    @if (!podeManter()) {
+    <ng-template uiDado rotulo="Nome" [valor]="modalidade.nome" />
+    <ng-template uiDado rotulo="Descrição" [valor]="modalidade.descricao" />
+    <ng-template uiDado rotulo="Base legal" [valor]="modalidade.baseLegal" />
+    }
+  </ui-lista-de-dados>
+  @if (podeManter()) {
+  <cfg-modalidade-formulario
+    [form]="edicao.form"
+    [salvando]="edicao.salvando()"
+    [erro]="edicao.erro()"
+    [conferencias]="edicao.conferencias()"
+    (salvar)="edicao.salvar()"
+  />
+  }
+</section>
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar os dados das regras"
+  variante="warning"
+  [leitura]="leituraDosDados"
+/>
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar os nomes das modalidades"
+  variante="warning"
+  [leitura]="leituraDasOpcoes"
+/>
+<cfg-modalidade-estrutura
+  [modalidade]="modalidade"
+  [opcoes]="store.opcoes()"
+  [dados]="store.dados()"
+  [recusaDosDados]="store.recusaDosDados()"
+/>
+}

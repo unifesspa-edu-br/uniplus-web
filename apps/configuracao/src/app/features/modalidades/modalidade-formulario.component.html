@@ -1,41 +1,73 @@
 @if (erro()) {
   <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
 }
-
-<form
-  [formGroup]="form()"
-  id="cfg-modalidade-form"
-  (ngSubmit)="aoEnviar()"
-  novalidate
-  class="form-drawer__form"
->
-  <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">
-    <ng-content />
-
-    <aside class="cond-diagram" aria-label="Resumo das escolhas">
-      <h2 class="cond-diagram__title">Como estas vagas se comportam</h2>
-      <ul class="cond-diagram__list u-list">
-        @for (clausula of resumo(); track clausula) {
-          <li class="cond-diagram__item">{{ clausula }}</li>
-        }
-      </ul>
-    </aside>
+<form [formGroup]="form()" (ngSubmit)="aoEnviar()" novalidate>
+  <fieldset [disabled]="salvando()" role="none">
+    <div class="field">
+      <label class="field__label is-required" for="cfg-mod-nome">Nome</label>
+      <input
+        id="cfg-mod-nome"
+        class="input"
+        formControlName="nome"
+        aria-required="true"
+        maxlength="200"
+        [attr.aria-invalid]="
+          form().controls.nome.invalid && form().controls.nome.touched ? 'true' : null
+        "
+        [attr.aria-describedby]="
+          'cfg-mod-nome-ajuda cfg-mod-nome-erro' +
+          (form().controls.nome.invalid &&
+          form().controls.nome.touched &&
+          recusas('nome').length === 0
+            ? ' cfg-mod-nome-obrigatorio'
+            : '')
+        "
+      />
+      <span id="cfg-mod-nome-ajuda">{{ form().controls.nome.value.length }}/200 caracteres</span>
+      <ui-recusa-do-campo id="cfg-mod-nome-erro" [recusas]="recusas('nome')" />
+      @if (
+        form().controls.nome.invalid && form().controls.nome.touched && recusas('nome').length === 0
+      ) {
+        <span id="cfg-mod-nome-obrigatorio" role="alert">Informe o nome da modalidade.</span>
+      }
+    </div>
+    <div class="field">
+      <label class="field__label" for="cfg-mod-descricao">Descrição</label>
+      <input
+        id="cfg-mod-descricao"
+        class="input"
+        formControlName="descricao"
+        maxlength="300"
+        aria-describedby="cfg-mod-descricao-ajuda cfg-mod-descricao-erro"
+        [attr.aria-invalid]="
+          form().controls.descricao.invalid && form().controls.descricao.touched ? 'true' : null
+        "
+      />
+      <span id="cfg-mod-descricao-ajuda"
+        >{{ form().controls.descricao.value.length }}/300 caracteres</span
+      >
+      <ui-recusa-do-campo id="cfg-mod-descricao-erro" [recusas]="recusas('descricao')" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="cfg-mod-base-legal">Base legal</label>
+      <textarea
+        id="cfg-mod-base-legal"
+        class="input"
+        formControlName="baseLegal"
+        maxlength="500"
+        aria-describedby="cfg-mod-base-legal-ajuda cfg-mod-base-legal-erro"
+        [attr.aria-invalid]="
+          form().controls.baseLegal.invalid && form().controls.baseLegal.touched ? 'true' : null
+        "
+      ></textarea>
+      <span id="cfg-mod-base-legal-ajuda"
+        >{{ form().controls.baseLegal.value.length }}/500 caracteres</span
+      >
+      <ui-recusa-do-campo id="cfg-mod-base-legal-erro" [recusas]="recusas('baseLegal')" />
+    </div>
   </fieldset>
-</form>
-
-<div class="form-drawer__footer">
-  <a
-    class="btn btn--tertiary btn--rect"
-    [routerLink]="salvando() ? null : '/modalidades'"
-    [attr.aria-disabled]="salvando() ? 'true' : null"
-    [attr.role]="salvando() ? 'link' : null"
-    [attr.tabindex]="salvando() ? 0 : null"
-    (click)="aoClicarEmCancelar($event)"
-    >Cancelar</a
-  >
   <button
     type="submit"
-    form="cfg-modalidade-form"
     class="btn btn--primary"
     [attr.aria-disabled]="salvando() ? 'true' : null"
     [attr.aria-busy]="salvando()"
@@ -44,6 +76,6 @@
     @if (salvando()) {
       <ui-spinner spinnerSize="sm" />
     }
-    {{ salvando() ? 'Salvando...' : modoEdicao() ? 'Salvar modalidade' : 'Criar modalidade' }}
+    Salvar
   </button>
-</div>
+</form>

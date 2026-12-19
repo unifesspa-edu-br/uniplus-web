@@ -64,7 +64,7 @@ export const PERMISSOES_DAS_TELAS = {
   'pesos-por-area': [configuracao.pesosAreaEnemManter],
   cursos: [configuracao.cursosManter],
   'ofertas-curso': [configuracao.ofertasCursoManter],
-  modalidades: [configuracao.modalidadesManter],
+  modalidades: [],
   'tipos-de-fase': [configuracao.tiposDeFaseManter],
   'precedencias-fase': [configuracao.precedenciasFaseManter],
   'tipos-banca': [configuracao.tiposBancaManter],

@@ -138,8 +138,10 @@ describe('ModalidadesListPage', () => {
 
   it('CA-01: mapa reverso lista quem referencia a modalidade (AC referenciada por V)', async () => {
     await pagina.flushLista([AC, V]);
-    expect(pagina.component['referenciadaPor']('AC').map((m) => m.codigo)).toEqual(['V']);
-    expect(pagina.component['referenciadaPor']('V')).toEqual([]);
+    expect(
+      (pagina.component['referenciasReversas']()?.get('AC') ?? []).map((m) => m.codigo),
+    ).toEqual(['V']);
+    expect(pagina.component['referenciasReversas']()?.get('V') ?? []).toEqual([]);
   });
 
   it('expõe legenda acessível descrevendo a tabela', async () => {

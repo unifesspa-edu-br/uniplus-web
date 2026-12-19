@@ -18,10 +18,6 @@
   criação. Origem, destino, par e alternativa referenciam outra modalidade pelo seu código.
 </ui-alert>
 
-<span class="sr-only" role="status" [attr.aria-live]="dialogAberto() ? 'off' : 'polite'"
-  >{{ dialogAberto() ? '' : anuncio() }}</span
->
-
 <ui-falha-de-leitura titulo="Não foi possível carregar as modalidades" [leitura]="leitura" />
 <ui-falha-de-leitura
   titulo="Não foi possível carregar os dados das regras"
@@ -37,18 +33,12 @@
   A coluna “Quem concorre” mostra “Quem atende às condições da regra”.
 </cfg-recusa-da-leitura>
 
-<div
-  data-scope
-  class="cfg-modalidades-scope"
-  [attr.inert]="removendo() ? '' : null"
-  [attr.aria-disabled]="removendo() ? 'true' : null"
->
+<div data-scope class="cfg-modalidades-scope">
   <cfg-modalidades-filtros
     [(busca)]="busca"
     [(naturezaSelecionada)]="naturezaSelecionada"
     [filtrosAtivos]="filtrosAtivos()"
     [chipsNatureza]="chipsNatureza()"
-    [removendo]="removendo()"
     (limpar)="limparFiltros()"
   />
   <cfg-modalidades-lista
@@ -56,8 +46,6 @@
     [loading]="visao().loading"
     [errorMessage]="visao().erro"
     [temFiltroAtivo]="temFiltroAtivo()"
-    [removendo]="removendo()"
-    [emRemocao]="modalidadeParaRemover() !== null"
     [temAnterior]="paginaVisivel() && temAnterior()"
     [temProximo]="paginaVisivel() && temProximo()"
     (limpar)="limparFiltros()"
@@ -75,88 +63,8 @@
       [rotulos]="rotulos()"
       [referencias]="referenciasReversas()"
       [situacaoDasReferencias]="situacaoDasReferencias()"
-      [indisponivel]="visao().loading || removendo()"
-      [removendoId]="removendoId()"
-      (remover)="pedirRemocao($event)"
+      [indisponivel]="visao().loading"
     />
     }
   </cfg-modalidades-lista>
 </div>
-
-<ui-dialog
-  [(visible)]="dialogAberto"
-  [dismissible]="!removendo()"
-  [describedBy]="modalidadeParaRemover() ? 'cfg-modalidade-remocao-descricao' : null"
-  [heading]="remocaoBloqueada() ? 'Remoção bloqueada' : 'Remover modalidade'"
-  (closed)="aoFecharDialog()"
->
-  <span class="sr-only" role="status">{{ anuncio() }}</span>
-  @if (mensagemBloqueioServidor() && !remocaoBloqueada()) {
-  <ui-alert variant="danger" heading="Não foi possível remover"
-    >{{ mensagemBloqueioServidor() }}</ui-alert
-  >
-  } @if (modalidadeParaRemover(); as alvo) { @if (remocaoBloqueada()) {
-  <ui-alert
-    id="cfg-modalidade-remocao-descricao"
-    variant="warning"
-    [heading]="tituloDoBloqueio()"
-    [dynamic]="false"
-  >
-    @if (mensagemBloqueioServidor()) {
-    <p>{{ mensagemBloqueioServidor() }}</p>
-    } @if (referenciadaPor(alvo.codigo).length > 0) { A modalidade
-    <code>{{ codigoComNome(alvo.codigo, alvo.nome) }}</code> não pode ser removida porque é usada
-    como origem, destino, par ou alternativa das seguintes modalidades vivas:
-    <ul class="cfg-refs-lista u-list">
-      @for (r of referenciadaPor(alvo.codigo); track r.id) {
-      <li>
-        <code>{{ codigoComNome(r.codigo, r.nome) }}</code>
-        @if (r.descricao) { — {{ r.descricao }} }
-      </li>
-      }
-    </ul>
-    Ajuste ou remova essas referências antes de removê-la. } @else if (!mensagemBloqueioServidor())
-    { {{ mensagemBloqueioPadrao }} }
-  </ui-alert>
-  } @else {
-  <p id="cfg-modalidade-remocao-descricao">
-    A modalidade <code>{{ codigoComNome(alvo.codigo, alvo.nome) }}</code> deixa de estar disponível
-    e o histórico dela é preservado. As cópias dos processos publicados não mudam. Confirma?
-  </p>
-  } }
-
-  <ng-container uiDialogFooter>
-    @if (remocaoBloqueada()) {
-    <button
-      #entendi
-      type="button"
-      class="btn btn--primary btn--rect"
-      [attr.aria-disabled]="removendo() ? 'true' : null"
-      [attr.aria-busy]="removendo() ? 'true' : null"
-      (click)="fecharBloqueio()"
-    >
-      Entendi
-    </button>
-    } @else {
-    <button
-      type="button"
-      class="btn btn--tertiary btn--rect"
-      [disabled]="removendo()"
-      (click)="dialogAberto.set(false)"
-    >
-      Cancelar
-    </button>
-    <button
-      type="button"
-      class="btn btn--danger btn--rect"
-      [attr.aria-disabled]="removendo() ? 'true' : null"
-      [attr.aria-busy]="removendo() ? 'true' : null"
-      (click)="removerConfirmado()"
-    >
-      @if (removendo()) {
-      <ui-spinner spinnerSize="sm" />
-      } {{ removendo() ? 'Removendo...' : 'Remover' }}
-    </button>
-    }
-  </ng-container>
-</ui-dialog>

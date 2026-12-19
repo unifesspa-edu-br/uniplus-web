@@ -284,6 +284,480 @@
         ]
       }
     },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/apuracao-da-homologacao": {
+      "get": {
+        "tags": [
+          "ApuracaoDaHomologacao"
+        ],
+        "operationId": "ConsultarApuracaoDaHomologacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sugestao",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SugestaoPedidaCodigo"
+            }
+          },
+          {
+            "name": "situacaoDoParecer",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SituacaoDoParecerPedidaCodigo"
+            }
+          },
+          {
+            "name": "numeroDaInscricao",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_total",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor opaco AES-GCM emitido pelo servidor no header Link da p\u00E1gina anterior. Ausente na primeira p\u00E1gina. Cliente trata como string opaca \u2014 n\u00E3o decodificar (ADR-0026, ADR-0031).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Tamanho m\u00E1ximo da p\u00E1gina de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026).",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Dire\u00E7\u00E3o de navega\u00E7\u00E3o keyset (ADR-0089): \u0027next\u0027 (default) avan\u00E7a, \u0027prev\u0027 retrocede. Normalmente o cliente apenas segue o cursor opaco do rel=\u0022prev\u0022/rel=\u0022next\u0022 do header Link \u2014 que j\u00E1 inclui o direction correto.",
+            "schema": {
+              "enum": [
+                "next",
+                "prev"
+              ],
+              "type": "string",
+              "default": "next"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Links de navega\u00E7\u00E3o da pagina\u00E7\u00E3o (RFC 5988/8288). rel=\u0022self\u0022 sempre presente; rel=\u0022prev\u0022/rel=\u0022next\u0022 quando h\u00E1 p\u00E1gina anterior/pr\u00F3xima (ADR-0089). Cada link carrega o cursor opaco no par\u00E2metro \u0060cursor\u0060 e o \u0060direction\u0060 correspondente (ADR-0026).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Quantidade de itens retornados na p\u00E1gina atual (sempre menor ou igual ao limit efetivo).",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Count": {
+                "description": "Total de registros que atendem \u00E0 consulta \u2014 filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu \u0060include_total=true\u0060; ausente nas demais (ADR-0026).",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Versao-Regente-Id": {
+                "description": "Identificador da vers\u00E3o regente.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Ciclo-Do-Item": {
+                "description": "Ciclo do item.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Resultado-Publicado": {
+                "description": "Indica se o resultado do ciclo est\u00E1 publicado.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.uniplus.apuracao-da-homologacao.v1\u002Bjson": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApuracaoDaInscricaoDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-paginated": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/apuracao-da-homologacao/identificadores": {
+      "get": {
+        "tags": [
+          "ApuracaoDaHomologacao"
+        ],
+        "operationId": "ListarIdentificadoresDaApuracaoDaHomologacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sugestao",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SugestaoPedidaCodigo"
+            }
+          },
+          {
+            "name": "situacaoDoParecer",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SituacaoDoParecerPedidaCodigo"
+            }
+          },
+          {
+            "name": "numeroDaInscricao",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_total",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor opaco AES-GCM emitido pelo servidor no header Link da p\u00E1gina anterior. Ausente na primeira p\u00E1gina. Cliente trata como string opaca \u2014 n\u00E3o decodificar (ADR-0026, ADR-0031).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Tamanho m\u00E1ximo da p\u00E1gina de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026).",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Dire\u00E7\u00E3o de navega\u00E7\u00E3o keyset (ADR-0089): \u0027next\u0027 (default) avan\u00E7a, \u0027prev\u0027 retrocede. Normalmente o cliente apenas segue o cursor opaco do rel=\u0022prev\u0022/rel=\u0022next\u0022 do header Link \u2014 que j\u00E1 inclui o direction correto.",
+            "schema": {
+              "enum": [
+                "next",
+                "prev"
+              ],
+              "type": "string",
+              "default": "next"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Links de navega\u00E7\u00E3o da pagina\u00E7\u00E3o (RFC 5988/8288). rel=\u0022self\u0022 sempre presente; rel=\u0022prev\u0022/rel=\u0022next\u0022 quando h\u00E1 p\u00E1gina anterior/pr\u00F3xima (ADR-0089). Cada link carrega o cursor opaco no par\u00E2metro \u0060cursor\u0060 e o \u0060direction\u0060 correspondente (ADR-0026).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Quantidade de itens retornados na p\u00E1gina atual (sempre menor ou igual ao limit efetivo).",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Count": {
+                "description": "Total de registros que atendem \u00E0 consulta \u2014 filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu \u0060include_total=true\u0060; ausente nas demais (ADR-0026).",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Versao-Regente-Id": {
+                "description": "Identificador da vers\u00E3o regente.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Ciclo-Do-Item": {
+                "description": "Ciclo do item.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Resultado-Publicado": {
+                "description": "Indica se o resultado do ciclo est\u00E1 publicado.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.uniplus.identificador-da-inscricao-na-apuracao.v1\u002Bjson": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IdentificadorDaInscricaoDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-paginated": true
+      }
+    },
     "/api/selecao/processos-seletivos/{processoSeletivoId}/atos": {
       "post": {
         "tags": [
@@ -17861,6 +18335,25 @@
           }
         }
       },
+      "AlternativaDaApuracaoDto": {
+        "required": [
+          "posicao",
+          "condicoes"
+        ],
+        "type": "object",
+        "properties": {
+          "posicao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "condicoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CondicaoDaApuracaoDto"
+            }
+          }
+        }
+      },
       "AlternativaDeCondicoesDto": {
         "required": [
           "condicoes"
@@ -18373,6 +18866,63 @@
           "pedirConfirmacao": {
             "type": "boolean",
             "default": false
+          }
+        }
+      },
+      "ApuracaoDaInscricaoDto": {
+        "required": [
+          "inscricaoId"
+        ],
+        "type": "object",
+        "properties": {
+          "inscricaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroInscricao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sugestao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SugestaoDaHomologacao"
+              }
+            ]
+          },
+          "alternativas": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AlternativaDaApuracaoDto"
+            }
+          },
+          "apuracaoRecusada": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CausaDaRecusaDaApuracao"
+              }
+            ]
+          },
+          "parecerVigente": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ParecerVigenteDaApuracaoDto"
+              }
+            ]
           }
         }
       },
@@ -20114,6 +20664,30 @@
         "type": "string",
         "description": "- \u0060ETAPA\u0060: Etapa \u2014 Regra sobre as etapas do processo seletivo.\n- \u0060MODALIDADE\u0060: Modalidade \u2014 Regra sobre as modalidades de concorr\u00EAncia e a reserva de vagas.\n- \u0060DESEMPATE\u0060: Desempate \u2014 Regra sobre os crit\u00E9rios de desempate.\n- \u0060DOCUMENTO\u0060: Documento \u2014 Regra sobre os documentos exigidos dos candidatos.\n- \u0060FADA\u0060: Fator de Atenua\u00E7\u00E3o das Desigualdades de Acesso (FADA) \u2014 Regra sobre o Fator de Atenua\u00E7\u00E3o das Desigualdades de Acesso (FADA).\n- \u0060ATENDIMENTO\u0060: Atendimento \u2014 Regra sobre o atendimento especializado.\n- \u0060OUTROS\u0060: Outros \u2014 Regra que n\u00E3o pertence a nenhuma das outras categorias."
       },
+      "CausaDaRecusaDaApuracao": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/CausaDaRecusaDaApuracaoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "CausaDaRecusaDaApuracaoCodigo": {
+        "enum": [
+          "EVIDENCIA_DA_INSCRICAO_NAO_LIDA",
+          "EVIDENCIA_DA_EDICAO_NAO_LIDA",
+          "ENQUADRAMENTO_INDISPONIVEL"
+        ],
+        "type": "string",
+        "description": "- \u0060EVIDENCIA_DA_INSCRICAO_NAO_LIDA\u0060: A evid\u00EAncia do retorno do INEP n\u00E3o foi lida para a inscri\u00E7\u00E3o\n- \u0060EVIDENCIA_DA_EDICAO_NAO_LIDA\u0060: A evid\u00EAncia de uma edi\u00E7\u00E3o exigida pela regra n\u00E3o foi lida\n- \u0060ENQUADRAMENTO_INDISPONIVEL\u0060: O enquadramento da inscri\u00E7\u00E3o n\u00E3o p\u00F4de ser calculado"
+      },
       "CertameNaVitrineDto": {
         "required": [
           "processoSeletivoId",
@@ -20522,6 +21096,35 @@
           },
           "nome": {
             "type": "string"
+          }
+        }
+      },
+      "CondicaoDaApuracaoDto": {
+        "required": [
+          "posicao",
+          "tipo",
+          "edicaoDoExame",
+          "situacao",
+          "evidencia"
+        ],
+        "type": "object",
+        "properties": {
+          "posicao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "edicaoDoExame": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaCondicao"
+          },
+          "evidencia": {
+            "$ref": "#/components/schemas/EvidenciaDaCondicaoDto"
           }
         }
       },
@@ -28683,6 +29286,31 @@
           }
         }
       },
+      "EvidenciaDaCondicaoDto": {
+        "required": [
+          "forma"
+        ],
+        "type": "object",
+        "properties": {
+          "forma": {
+            "$ref": "#/components/schemas/FormaDaEvidenciaDoInep"
+          },
+          "partesRecebidas": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "totalDePartes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "ExibicaoDoValorDoItem": {
         "required": [
           "codigo",
@@ -29150,6 +29778,35 @@
         ],
         "type": "string",
         "description": "- \u0060DOCUMENTO_DO_EDITAL\u0060: Documento do edital \u2014 Documento principal do edital.\n- \u0060ANEXO_DO_EDITAL\u0060: Anexo do edital \u2014 Documento que acompanha o edital.\n- \u0060DOCUMENTO_DE_ATO\u0060: Documento de ato \u2014 Documento de um ato do processo."
+      },
+      "FormaDaEvidenciaDoInep": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/FormaDaEvidenciaDoInepCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "FormaDaEvidenciaDoInepCodigo": {
+        "enum": [
+          "EDICAO_NAO_INDICADA",
+          "INSCRICOES_AINDA_ABERTAS",
+          "INSCRICAO_FORA_DO_ULTIMO_ENVIO",
+          "CONSULTA_INCOMPLETA",
+          "CONFLITO_PENDENTE",
+          "COM_RESULTADO",
+          "SEM_RESULTADO",
+          "CONSULTA_AINDA_NAO_GERADA"
+        ],
+        "type": "string",
+        "description": "- \u0060EDICAO_NAO_INDICADA\u0060: Edi\u00E7\u00E3o n\u00E3o indicada\n- \u0060INSCRICOES_AINDA_ABERTAS\u0060: Inscri\u00E7\u00F5es ainda abertas\n- \u0060INSCRICAO_FORA_DO_ULTIMO_ENVIO\u0060: Fora do \u00FAltimo envio da edi\u00E7\u00E3o\n- \u0060CONSULTA_INCOMPLETA\u0060: Consulta incompleta\n- \u0060CONFLITO_PENDENTE\u0060: Conflito pendente\n- \u0060COM_RESULTADO\u0060: Com resultado no retorno do INEP\n- \u0060SEM_RESULTADO\u0060: Sem resultado no retorno do INEP\n- \u0060CONSULTA_AINDA_NAO_GERADA\u0060: Consulta ainda n\u00E3o gerada"
       },
       "FormaDaSessao": {
         "required": [
@@ -30327,6 +30984,24 @@
             ]
           },
           "etapaDePreAnaliseChave": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "IdentificadorDaInscricaoDto": {
+        "required": [
+          "inscricaoId"
+        ],
+        "type": "object",
+        "properties": {
+          "inscricaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroInscricao": {
             "type": [
               "null",
               "string"
@@ -33929,6 +34604,22 @@
                 "$ref": "#/components/schemas/FormaDeAberturaDoRecurso"
               }
             ]
+          }
+        }
+      },
+      "ParecerVigenteDaApuracaoDto": {
+        "type": "object",
+        "properties": {
+          "resultado": {
+            "$ref": "#/components/schemas/ResultadoDaDecisaoDaHomologacao"
+          },
+          "motivoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decididoEm": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -37667,6 +38358,21 @@
           }
         }
       },
+      "ResultadoDaDecisaoDaHomologacao": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/ResultadoDaDecisaoDaHomologacaoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
       "ResultadoDaDecisaoDaHomologacaoCodigo": {
         "enum": [
           "DEFERIDA",
@@ -37934,6 +38640,30 @@
           }
         }
       },
+      "SituacaoDaCondicao": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/SituacaoDaCondicaoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "SituacaoDaCondicaoCodigo": {
+        "enum": [
+          "CUMPRIDA",
+          "NAO_CUMPRIDA",
+          "EM_APURACAO"
+        ],
+        "type": "string",
+        "description": "- \u0060CUMPRIDA\u0060: Cumprida\n- \u0060NAO_CUMPRIDA\u0060: N\u00E3o cumprida\n- \u0060EM_APURACAO\u0060: Em apura\u00E7\u00E3o"
+      },
       "SituacaoDaConsultaAoInepDto": {
         "enum": [
           "NAO_EXIGIDA",
@@ -38045,6 +38775,14 @@
         ],
         "type": "string",
         "description": "- \u0060NAO_EXIGIDO\u0060: N\u00E3o exigido \u2014 A exig\u00EAncia n\u00E3o se aplica.\n- \u0060PENDENTE\u0060: Pendente \u2014 A exig\u00EAncia ainda n\u00E3o foi atendida.\n- \u0060PODE_SER_EXIGIDO\u0060: Pode ser exigido \u2014 Uma resposta pendente decide a exig\u00EAncia.\n- \u0060DEPENDE_DE_FASE_POSTERIOR\u0060: Depende de fase posterior \u2014 A exig\u00EAncia depende de uma fase posterior.\n- \u0060SATISFEITA\u0060: Satisfeita \u2014 A exig\u00EAncia foi atendida."
+      },
+      "SituacaoDoParecerPedidaCodigo": {
+        "enum": [
+          "SEM_PARECER",
+          "COM_PARECER"
+        ],
+        "type": "string",
+        "description": "- \u0060SEM_PARECER\u0060: Sem parecer\n- \u0060COM_PARECER\u0060: Com parecer"
       },
       "SituacaoDoProcessoSeletivo": {
         "required": [
@@ -38272,6 +39010,38 @@
             "format": "date-time"
           }
         }
+      },
+      "SugestaoDaHomologacao": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/SugestaoDaHomologacaoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "SugestaoDaHomologacaoCodigo": {
+        "enum": [
+          "DEFERIR",
+          "NAO_DEFERIR"
+        ],
+        "type": "string",
+        "description": "- \u0060DEFERIR\u0060: Sugere deferir\n- \u0060NAO_DEFERIR\u0060: N\u00E3o sugere deferir"
+      },
+      "SugestaoPedidaCodigo": {
+        "enum": [
+          "DEFERIR",
+          "NAO_DEFERIR",
+          "SEM_SUGESTAO"
+        ],
+        "type": "string",
+        "description": "- \u0060DEFERIR\u0060: Sugere deferir\n- \u0060NAO_DEFERIR\u0060: N\u00E3o sugere deferir\n- \u0060SEM_SUGESTAO\u0060: Sem sugest\u00E3o"
       },
       "TaxaInscricaoCertameDto": {
         "required": [
@@ -38564,10 +39334,11 @@
           "BANCA_IMPORTACAO_NOTAS_INEP",
           "BANCA_IMPORTACAO_CANDIDATOS",
           "BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA",
-          "BANCA_PRE_ANALISE_DOCUMENTAL"
+          "BANCA_PRE_ANALISE_DOCUMENTAL",
+          "BANCA_AVALIACAO_CLASSIFICACAO"
         ],
         "type": "string",
-        "description": "O tipo de banca que a sele\u00E7\u00E3o pode prever em uma fase ou em uma etapa. O c\u00F3digo e o r\u00F3tulo do tipo s\u00E3o fixos; o nome do cadastro de tipos de banca pode ser editado.\n\n- \u0060BANCA_ANALISE_DOCUMENTAL\u0060: Banca de an\u00E1lise documental\n- \u0060BANCA_ENTREVISTA\u0060: Banca de entrevista\n- \u0060BANCA_CORRECAO_REDACOES\u0060: Banca de corre\u00E7\u00E3o de reda\u00E7\u00F5es\n- \u0060BANCA_ANALISE_RECURSOS\u0060: Banca de an\u00E1lise de recursos\n- \u0060BANCA_HETEROIDENTIFICACAO\u0060: Banca de heteroidentifica\u00E7\u00E3o\n- \u0060BANCA_BIOPSICOSSOCIAL\u0060: Banca de avalia\u00E7\u00E3o biopsicossocial\n- \u0060BANCA_HOMOLOGACAO_INSCRICOES\u0060: Banca de homologa\u00E7\u00E3o das inscri\u00E7\u00F5es\n- \u0060BANCA_IMPORTACAO_NOTAS_INEP\u0060: Banca de importa\u00E7\u00E3o das notas do INEP\n- \u0060BANCA_IMPORTACAO_CANDIDATOS\u0060: Banca de importa\u00E7\u00E3o de candidatos\n- \u0060BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA\u0060: Banca de an\u00E1lise de recursos de 2\u00AA inst\u00E2ncia\n- \u0060BANCA_PRE_ANALISE_DOCUMENTAL\u0060: Banca de pr\u00E9-an\u00E1lise documental"
+        "description": "O tipo de banca que a sele\u00E7\u00E3o pode prever em uma fase ou em uma etapa. O c\u00F3digo e o r\u00F3tulo do tipo s\u00E3o fixos; o nome do cadastro de tipos de banca pode ser editado.\n\n- \u0060BANCA_ANALISE_DOCUMENTAL\u0060: Banca de an\u00E1lise documental\n- \u0060BANCA_ENTREVISTA\u0060: Banca de entrevista\n- \u0060BANCA_CORRECAO_REDACOES\u0060: Banca de corre\u00E7\u00E3o de reda\u00E7\u00F5es\n- \u0060BANCA_ANALISE_RECURSOS\u0060: Banca de an\u00E1lise de recursos\n- \u0060BANCA_HETEROIDENTIFICACAO\u0060: Banca de heteroidentifica\u00E7\u00E3o\n- \u0060BANCA_BIOPSICOSSOCIAL\u0060: Banca de avalia\u00E7\u00E3o biopsicossocial\n- \u0060BANCA_HOMOLOGACAO_INSCRICOES\u0060: Banca de homologa\u00E7\u00E3o das inscri\u00E7\u00F5es\n- \u0060BANCA_IMPORTACAO_NOTAS_INEP\u0060: Banca de importa\u00E7\u00E3o das notas do INEP\n- \u0060BANCA_IMPORTACAO_CANDIDATOS\u0060: Banca de importa\u00E7\u00E3o de candidatos\n- \u0060BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA\u0060: Banca de an\u00E1lise de recursos de 2\u00AA inst\u00E2ncia\n- \u0060BANCA_PRE_ANALISE_DOCUMENTAL\u0060: Banca de pr\u00E9-an\u00E1lise documental\n- \u0060BANCA_AVALIACAO_CLASSIFICACAO\u0060: Banca avaliadora da classifica\u00E7\u00E3o"
       },
       "TipoDeCampo": {
         "required": [
@@ -39504,6 +40275,9 @@
     },
     {
       "name": "AnexosDoEdital"
+    },
+    {
+      "name": "ApuracaoDaHomologacao"
     },
     {
       "name": "AtosDoProcesso"

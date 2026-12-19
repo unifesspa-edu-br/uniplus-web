@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime, janelaDaPagina } from '@uniplus/shared-core/http';
@@ -6,7 +6,6 @@ import type { components } from './schema';
 import { CONFIGURACAO_BASE_PATH } from './tokens';
 
 export type ModalidadeDto = components['schemas']['ModalidadeDto'];
-export type CriarModalidadeCommand = components['schemas']['CriarModalidadeCommand'];
 export type AtualizarModalidadeCommand = components['schemas']['AtualizarModalidadeCommand'];
 
 /**
@@ -21,19 +20,8 @@ export interface ModalidadesQuery {
 }
 
 /**
- * Cliente Angular standalone do recurso Modalidade de concorrência (módulo
- * Configuração, UNI-REQ-0011). A entidade mais rica do módulo: natureza legal,
- * composição de vagas, cascata de remanejamento e auto-referência por **código**
- * de outra modalidade viva (origem/destino/par/fallback são códigos, não ids).
- *
- * API thin (ADR-0013): tipos do `schema.ts` gerado; resposta envelopada em
- * `ApiResult<T>` (ADR-0011); versionamento por vendor MIME `modalidade v1`
- * (ADR-0016/0028) nos GET; mutação com `Idempotency-Key` (ADR-0027) via
- * `HttpContext`. Espelha `OfertasCursoApi`.
- *
- * O `Codigo` é imutável pós-criação (o comando de atualização não o aceita) e a
- * remoção é soft-delete, podendo ser bloqueada (409) quando outra modalidade viva
- * a referencia — o backend é a fonte autoritativa desse bloqueio.
+ * Consulta modalidades e altera nome, descrição e base legal. O código é
+ * entregue pelo sistema e não muda; criação e remoção não existem.
  */
 @Injectable({ providedIn: 'root' })
 export class ModalidadesApi {
@@ -48,16 +36,10 @@ export class ModalidadesApi {
     );
   }
 
-  /** POST `/api/configuracao/admin/modalidades` — cria. Idempotency-Key obrigatório (ADR-0027). */
-  criar(command: CriarModalidadeCommand, context: HttpContext): Observable<ApiResult<string>> {
-    return this.http.post<ApiResult<string>>(
-      `${this.basePath}/api/configuracao/admin/modalidades`,
-      command,
-      { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
-    );
-  }
-
-  /** PUT `/api/configuracao/admin/modalidades/{id}` — atualiza os atributos editáveis (código imutável). */
+  /**
+   * Substitui nome, descrição e base legal. Omitir descrição ou base legal
+   * apaga o valor gravado. A atualização exige uma chave de idempotência.
+   */
   atualizar(
     id: string,
     command: AtualizarModalidadeCommand,
@@ -67,18 +49,6 @@ export class ModalidadesApi {
       `${this.basePath}/api/configuracao/admin/modalidades/${encodeURIComponent(id)}`,
       command,
       { context },
-    );
-  }
-
-  /**
-   * DELETE `/api/configuracao/admin/modalidades/{id}` — remoção lógica (soft-delete).
-   * Sem `Idempotency-Key` (o contrato não o exige). Pode responder 409 quando a
-   * modalidade é referenciada por outra viva (origem/destino/par/fallback) — o
-   * chamador trata o 409 como bloqueio autoritativo.
-   */
-  remover(id: string): Observable<ApiResult<void>> {
-    return this.http.delete<ApiResult<void>>(
-      `${this.basePath}/api/configuracao/admin/modalidades/${encodeURIComponent(id)}`,
     );
   }
 }

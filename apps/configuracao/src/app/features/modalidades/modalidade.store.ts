@@ -18,9 +18,10 @@ import {
 } from '@uniplus/shared-data/configuracao';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
+import { recusaDe } from '../../shared/recusa-da-leitura';
 
 @Injectable()
-export class ModalidadeFormStore {
+export class ModalidadeStore {
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
@@ -72,6 +73,10 @@ export class ModalidadeFormStore {
   readonly catalogoComErro = computed(
     () => this.catalogo.problem() !== null || this.catalogo.error() !== undefined,
   );
+  readonly recusaDosDados = computed(() => {
+    const problema = this.catalogo.problem();
+    return recusaDe(problema, problema ? this.problemI18n.resolve(problema).title : '');
+  });
 
   constructor() {
     recuperarDeCursorObsoleto({
