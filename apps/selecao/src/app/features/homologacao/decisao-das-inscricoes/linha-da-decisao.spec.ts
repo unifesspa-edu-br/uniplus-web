@@ -101,4 +101,13 @@ describe('linha da decisão', () => {
       }).parecerVigente,
     ).toEqual({ rotulo: 'Indeferida', decididoEm: 'data' });
   });
+  it('mantém parecer vigente em apuração recusada', () => {
+    expect(
+      linhaDaDecisao({
+        ...item,
+        apuracaoRecusada: { codigo: 'X', rotulo: 'Falha' },
+        parecerVigente: { resultado: 'INDEFERIDA', motivoId: 'm', decididoEm: 'data' },
+      }).parecerVigente,
+    ).toEqual({ rotulo: 'Indeferida', decididoEm: 'data' });
+  });
 });

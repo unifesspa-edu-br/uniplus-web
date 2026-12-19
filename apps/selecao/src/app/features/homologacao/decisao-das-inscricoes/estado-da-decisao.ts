@@ -21,14 +21,16 @@ import { type EscopoDoDeferimento } from './deferimento-em-conjunto';
 type Acesso = 'verificando' | 'permitido' | 'negado' | 'indisponivel';
 type EscopoPagina = Extract<EscopoDoDeferimento, { tipo: 'pagina' }>;
 type EscopoFiltro = Extract<EscopoDoDeferimento, { tipo: 'filtro' }>;
-const CODIGO_NUMERO = 'uniplus.selecao.apuracao_da_homologacao.numero_nao_consultavel';
 const CODIGO_CONFIGURACAO = 'uniplus.selecao.ato_da_banca.configuracao_mudou';
 
 function numeroRecusado(problema: ProblemDetails): boolean {
   return (
-    problema.code === CODIGO_NUMERO ||
+    problema.status === 422 &&
     !!problema.errors?.some(
-      (erro) => erro.code === CODIGO_NUMERO || erro.field === 'numeroDaInscricao',
+      (erro) =>
+        erro.field === 'numeroDaInscricao' &&
+        (problema.code.startsWith('uniplus.validacao') ||
+          erro.code.startsWith('uniplus.validacao')),
     )
   );
 }
@@ -134,10 +136,7 @@ export class EstadoDaDecisao {
 
   private tratarProblema(problema: ProblemDetails): void {
     if (problema.status === 403 || problema.status === 404) this.acesso.set('negado');
-    if (numeroRecusado(problema))
-      this.erroDoNumero.set(
-        'Você não tem permissão para consultar o número de inscrição. Retire esse filtro.',
-      );
+    if (numeroRecusado(problema)) this.erroDoNumero.set('Confira o número de inscrição informado.');
     if (problema.status === 409 && problema.code === CODIGO_CONFIGURACAO)
       this.configuracaoMudou.set(true);
   }

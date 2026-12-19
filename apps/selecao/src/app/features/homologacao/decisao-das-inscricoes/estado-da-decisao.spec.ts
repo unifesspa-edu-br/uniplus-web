@@ -163,16 +163,37 @@ describe('EstadoDaDecisao', () => {
       {
         status: 422,
         title: 'Erro',
-        code: 'uniplus.selecao.apuracao_da_homologacao.numero_nao_consultavel',
+        code: 'uniplus.validacao',
+        errors: [
+          {
+            field: 'numeroDaInscricao',
+            code: 'uniplus.validacao.formato_invalido',
+            message: 'Inválido',
+          },
+        ],
       },
       { status: 422, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
     );
     await propagar();
-    expect(estado.erroDoNumero()).toContain('Retire esse filtro');
+    expect(estado.erroDoNumero()).toBe('Confira o número de inscrição informado.');
     estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, numeroDaInscricao: '123' });
     await propagar();
     expect(estado.erroDoNumero()).toBeNull();
     pedido().flush([]);
+  });
+
+  it('mantém lista vazia sem erro para número não encontrado', async () => {
+    await iniciar();
+    pedido().flush([]);
+    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, numeroDaInscricao: '123' });
+    await propagar();
+    const req = pedido();
+    expect(req.request.params.get('numeroDaInscricao')).toBe('123');
+    // A resposta vazia também cobre inscrições fora do alcance da banca.
+    req.flush([]);
+    await propagar();
+    expect(estado.linhas()).toEqual([]);
+    expect(estado.erroDoNumero()).toBeNull();
   });
 
   it('atualiza capacidades e lista após mudança de configuração', async () => {

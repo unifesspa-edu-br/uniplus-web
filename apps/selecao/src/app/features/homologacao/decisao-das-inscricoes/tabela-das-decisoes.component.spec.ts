@@ -63,4 +63,21 @@ describe('TabelaDasDecisoesComponent', () => {
     fixture.detectChanges();
     expect(elemento.textContent).toContain('Nenhuma inscrição neste filtro');
   });
+  it('mostra parecer em linha com apuração recusada', () => {
+    fixture.componentRef.setInput('linhas', [
+      linhaDaDecisao({
+        inscricaoId: 'i',
+        numeroInscricao: '123',
+        apuracaoRecusada: { codigo: 'X', rotulo: 'Falha' },
+        parecerVigente: {
+          resultado: 'INDEFERIDA',
+          motivoId: 'm',
+          decididoEm: '2026-12-18T14:00:00Z',
+        },
+      }),
+    ]);
+    fixture.detectChanges();
+    expect(elemento.textContent).toContain('Indeferida');
+    expect(elemento.textContent).toContain('Apuração não concluída');
+  });
 });
