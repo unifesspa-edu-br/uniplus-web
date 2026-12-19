@@ -34,7 +34,7 @@ const DETALHE =
 async function simularApi(page: Page, semCobertura = false, recusa?: object) {
   const envios: unknown[] = [];
   const calendario = semCobertura
-    ? { ...CALENDARIO, inicioDaCobertura: undefined, fimDaCobertura: undefined }
+    ? { ...CALENDARIO, inicioDaCobertura: null, fimDaCobertura: null }
     : CALENDARIO;
   await page.route(
     /\/api\/configuracao\/calendarios-dias-uteis(\/[^/?]+)?(\?.*)?$/,
