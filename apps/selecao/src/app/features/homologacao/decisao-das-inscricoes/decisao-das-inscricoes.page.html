@@ -97,6 +97,7 @@
   [(aberto)]="conjuntoAberto"
   (decidido)="concluido($event)"
   (mudouAConfiguracao)="atualizarConfiguracao()"
+  (resultadoFoiPublicado)="estado.reler()"
 />
 } } @if (estado.total() !== null) {
 <p>Total: {{ estado.total() }}</p>

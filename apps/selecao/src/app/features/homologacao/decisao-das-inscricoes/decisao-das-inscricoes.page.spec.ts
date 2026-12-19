@@ -7,7 +7,7 @@ import { MotivoDoAcessoNegadoService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
@@ -17,8 +17,8 @@ import { EstadoDaDecisao } from './estado-da-decisao';
 import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
 import { contagem, lista } from './decisao-das-inscricoes.testing';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
-
 const parametros = convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'banca' });
+const inscricaoSugerida = { inscricaoId: 'a', sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' } };
 const url =
   '/api/selecao/processos-seletivos/processo/fases/fase/bancas/banca/apuracao-da-homologacao';
 const capacidades = {
@@ -26,11 +26,12 @@ const capacidades = {
   decidirHomologacao: true,
   bancasDeHomologacao: [{ faseId: 'fase', bancaId: 'banca', nome: 'Banca' }],
 };
-
 describe('DecisaoDasInscricoesPage', () => {
   const ler = vi.fn();
   let http: HttpTestingController;
+  let rota: BehaviorSubject<typeof parametros>;
   beforeEach(() => {
+    rota = new BehaviorSubject(parametros);
     ler.mockReset().mockResolvedValue({ estado: 'lida', capacidades });
     TestBed.configureTestingModule({
       imports: [DecisaoDasInscricoesPage],
@@ -40,7 +41,7 @@ describe('DecisaoDasInscricoesPage', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(parametros), snapshot: { paramMap: parametros } },
+          useValue: { paramMap: rota, snapshot: { paramMap: parametros } },
         },
         { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: CapacidadesNaBancaDoProcesso, useValue: { ler } },
@@ -50,7 +51,6 @@ describe('DecisaoDasInscricoesPage', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
-
   const abrir = async () => {
     const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
     fixture.detectChanges();
@@ -66,7 +66,65 @@ describe('DecisaoDasInscricoesPage', () => {
     TestBed.tick();
     fixture.detectChanges();
   };
-
+  it.each(['individual', 'conjunto'])('limpa o diálogo %s ao trocar de banca', async (tipo) => {
+    const fixture = await abrir();
+    responder().flush([inscricaoSugerida]);
+    await atualizar(fixture);
+    const seletor =
+      tipo === 'individual'
+        ? 'tbody tr button[aria-label^="Indeferir"]'
+        : 'sel-faixa-de-deferimento button';
+    fixture.nativeElement.querySelector(seletor).click();
+    await atualizar(fixture);
+    expect(
+      fixture.debugElement.query(
+        By.directive(
+          tipo === 'individual' ? IndeferirDialogComponent : DeferirEmConjuntoDialogComponent,
+        ),
+      ),
+    ).not.toBeNull();
+    http.match(() => true).forEach((req) => req.flush([]));
+    ler.mockResolvedValue({
+      estado: 'lida',
+      capacidades: {
+        ...capacidades,
+        bancasDeHomologacao: [
+          ...capacidades.bancasDeHomologacao,
+          { faseId: 'fase', bancaId: 'outra', nome: 'Outra' },
+        ],
+      },
+    });
+    rota.next(convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'outra' }));
+    await atualizar(fixture);
+    expect(fixture.debugElement.query(By.directive(IndeferirDialogComponent))).toBeNull();
+    expect(fixture.debugElement.query(By.directive(DeferirEmConjuntoDialogComponent))).toBeNull();
+    expect(fixture.componentInstance['inscricao']()).toBeNull();
+    expect(fixture.componentInstance['escopo']()).toBeNull();
+    await atualizar(fixture);
+    lista(http, url.replace('/bancas/banca/', '/bancas/outra/')).flush([]);
+    http
+      .match(() => true)
+      .forEach((req) => {
+        if (!req.cancelled) req.flush([]);
+      });
+  });
+  it('relê após publicação informada pelo diálogo conjunto e oculta as ações', async () => {
+    const fixture = await abrir();
+    responder().flush([inscricaoSugerida]);
+    await atualizar(fixture);
+    fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').click();
+    await atualizar(fixture);
+    const dialogo = fixture.debugElement.query(By.directive(DeferirEmConjuntoDialogComponent));
+    dialogo.componentInstance.resultadoFoiPublicado.emit();
+    await atualizar(fixture);
+    responder().flush([{ inscricaoId: 'a', numeroInscricao: '101' }], {
+      headers: { 'X-Resultado-Publicado': 'true' },
+    });
+    await atualizar(fixture);
+    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento')).toBeNull();
+    expect(fixture.nativeElement.querySelector('table button')).toBeNull();
+    http.match(() => true).forEach((req) => req.flush([]));
+  });
   it('mantém a consulta e explica a ausência de ações após a publicação', async () => {
     const fixture = await abrir();
     contagem(http, url).flush([]);
@@ -82,7 +140,6 @@ describe('DecisaoDasInscricoesPage', () => {
     expect(pagina.querySelector('sel-faixa-de-deferimento')).toBeNull();
     expect(pagina.querySelector('table button')).toBeNull();
   });
-
   it.each([
     [1, '1 inscrição cuja'],
     [3, '3 inscrições cuja'],
@@ -93,7 +150,6 @@ describe('DecisaoDasInscricoesPage', () => {
     await atualizar(fixture);
     expect(fixture.nativeElement.textContent.replace(/\s+/g, ' ')).toContain(texto);
   });
-
   it('relê capacidades e lista após eventos conjuntos do diálogo', async () => {
     const fixture = await abrir();
     responder().flush([
@@ -119,7 +175,6 @@ describe('DecisaoDasInscricoesPage', () => {
       '3 inscrições deferidas.',
     );
   });
-
   it('abre o indeferimento da segunda inscrição e relê a lista ao decidir', async () => {
     const fixture = await abrir();
     const inicial = responder();
@@ -147,7 +202,6 @@ describe('DecisaoDasInscricoesPage', () => {
     expect(TestBed.inject(NotificationService).success).toHaveBeenCalledWith('Parecer registrado.');
     http.match(() => true).forEach((req) => req.flush([]));
   });
-
   it('relê capacidades e lista quando o diálogo informa mudança de configuração', async () => {
     const fixture = await abrir();
     responder().flush([{ inscricaoId: 'a', numeroInscricao: '101' }]);
@@ -168,7 +222,6 @@ describe('DecisaoDasInscricoesPage', () => {
     );
     http.match(() => true).forEach((req) => req.flush([]));
   });
-
   it('oferece atualização após mudança de configuração e relê capacidades e lista', async () => {
     const fixture = await abrir();
     responder().flush(
@@ -188,7 +241,6 @@ describe('DecisaoDasInscricoesPage', () => {
     expect(ler).toHaveBeenCalledTimes(2);
     responder().flush([]);
   });
-
   it.each([true, false])(
     'mostra link das notas para bloqueada conforme capacidade %s',
     async (permitido) => {
@@ -213,7 +265,6 @@ describe('DecisaoDasInscricoesPage', () => {
       expect(linhas[1].querySelector('a')).toBeNull();
     },
   );
-
   it('oferece deferimento do filtro apenas para sugestão deferir e sem parecer', async () => {
     const fixture = await abrir();
     responder().flush([], { headers: { 'X-Total-Count': '3' } });
@@ -225,15 +276,16 @@ describe('DecisaoDasInscricoesPage', () => {
     const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
     estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
     await atualizar(fixture);
+    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento')).toBeNull();
     responder().flush([], { headers: { 'X-Total-Count': '3' } });
     await atualizar(fixture);
+    const faixaAtual = fixture.nativeElement.querySelector('sel-faixa-de-deferimento');
     const botao = Array.from(
-      faixa.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+      faixaAtual.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
     ).find((item) => item.textContent?.includes('do filtro'));
     expect(botao).toBeDefined();
     expect(botao?.textContent).toContain('Deferir 3 inscrições do filtro');
   });
-
   it('nega o acesso sem consultar a lista', async () => {
     ler.mockResolvedValue({ estado: 'lida', capacidades: SEM_CAPACIDADES });
     const registrar = vi.spyOn(TestBed.inject(MotivoDoAcessoNegadoService), 'registrar');
@@ -251,7 +303,6 @@ describe('DecisaoDasInscricoesPage', () => {
     expect(fixture.nativeElement.querySelector('sel-tabela-das-decisoes')).toBeNull();
     http.expectNone((req) => req.url === url);
   });
-
   it('mostra as inscrições permitidas', async () => {
     const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
     fixture.detectChanges();
@@ -268,7 +319,6 @@ describe('DecisaoDasInscricoesPage', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('123');
   });
-
   it('distingue referências e nomes dos botões de inscrições sem número', async () => {
     const fixture = await abrir();
     responder().flush([{ inscricaoId: 'id-3f9a21' }, { inscricaoId: 'id-abc123' }]);
@@ -284,7 +334,6 @@ describe('DecisaoDasInscricoesPage', () => {
     expect(primeiro.getAttribute('aria-label')).toBe('Deferir inscrição sem número, código 3F9A21');
     expect(segundo.getAttribute('aria-label')).toBe('Deferir inscrição sem número, código ABC123');
   });
-
   it('nega banca fora das capacidades sem consultar a lista', async () => {
     ler.mockResolvedValue({
       estado: 'lida',
@@ -306,7 +355,6 @@ describe('DecisaoDasInscricoesPage', () => {
     expect(fixture.nativeElement.querySelector('table')).toBeNull();
     http.expectNone((req) => req.url === url);
   });
-
   it.each([403, 404])('redireciona quando a lista responde %s', async (status) => {
     const registrar = vi.spyOn(TestBed.inject(MotivoDoAcessoNegadoService), 'registrar');
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -324,7 +372,6 @@ describe('DecisaoDasInscricoesPage', () => {
       ),
     ).toBe('/acesso-negado');
   });
-
   it('mostra o aviso de apuração incompleta e número sem dados pessoais', async () => {
     const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
     fixture.detectChanges();

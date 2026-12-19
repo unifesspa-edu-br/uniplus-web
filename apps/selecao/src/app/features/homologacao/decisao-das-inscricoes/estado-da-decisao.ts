@@ -99,7 +99,11 @@ export class EstadoDaDecisao {
     () => this.filtro().sugestao === 'deferir' && this.filtro().situacaoDoParecer === 'sem-parecer',
   );
   readonly podeAgir = computed(
-    () => this.acesso() === 'permitido' && !this.configuracaoMudou() && !this.resultadoPublicado(),
+    () =>
+      this.acesso() === 'permitido' &&
+      !this.configuracaoMudou() &&
+      !this.resultadoPublicado() &&
+      !this.lista.carregando(),
   );
 
   constructor() {
