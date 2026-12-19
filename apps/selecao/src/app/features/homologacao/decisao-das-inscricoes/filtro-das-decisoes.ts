@@ -1,5 +1,6 @@
 import {
   SituacaoDoParecerNaApuracaoCodigo,
+  SugestaoNaApuracaoCodigo,
   type FiltroDaApuracao,
 } from '@uniplus/shared-data/selecao';
 
@@ -15,3 +16,9 @@ export function filtroEhPadrao(filtro: FiltroDaApuracao): boolean {
     filtro.numeroDaInscricao === null
   );
 }
+
+export const FILTRO_SO_SEM_SUGESTAO: FiltroDaApuracao = {
+  sugestao: SugestaoNaApuracaoCodigo.SEM_SUGESTAO,
+  situacaoDoParecer: null,
+  numeroDaInscricao: null,
+};
