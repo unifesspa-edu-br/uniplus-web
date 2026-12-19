@@ -10,6 +10,7 @@ import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as focoDaRecusa from '../../../envio-de-comando/foco-da-recusa';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
+import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
 
 const headers = new HttpHeaders();
@@ -76,6 +77,7 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     favoraveis = signal([{ id: 'motivo', descricao: 'Favorável' }]);
     TestBed.configureTestingModule({
       providers: [
+        DeferimentoEmConjunto,
         { provide: DecisoesDaHomologacaoApi, useValue: { decidir } },
         { provide: IdentificadoresDaApuracaoApi, useValue: { listar } },
       ],
@@ -161,7 +163,7 @@ describe('DeferirEmConjuntoDialogComponent', () => {
   it.each([
     ['recusa 422', falha(422)],
     ['sucesso', ok()],
-  ])('ignora %s recebida depois da destruição', async (_descricao, resultado) => {
+  ])('não emite eventos após destruição com %s', async (descricao, resultado) => {
     const resposta = new Subject<ReturnType<typeof ok> | ReturnType<typeof falha>>();
     decidir.mockReturnValueOnce(resposta);
     iniciar({ tipo: 'pagina', ids: Array.from({ length: 1001 }, (_, i) => `id-${i}`) }, 1001);
@@ -181,7 +183,7 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     await expect(conclusao).resolves.toBeUndefined();
     emissoes.forEach((emissao) => expect(emissao).not.toHaveBeenCalled());
     expect(foco).not.toHaveBeenCalled();
-    expect(decidir).toHaveBeenCalledTimes(1);
+    expect(decidir).toHaveBeenCalledTimes(descricao === 'sucesso' ? 2 : 1);
     foco.mockRestore();
   });
 

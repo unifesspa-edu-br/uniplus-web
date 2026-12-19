@@ -73,7 +73,21 @@
     (indeferir)="abrirIndividual($event.inscricao, false)"
   />
 </div>
-@if (inscricao(); as inscricao) {
+} @if (estado.total() !== null) {
+<p>Total: {{ estado.total() }}</p>
+}
+<ui-list-footer
+  navigationLabel="Paginação das inscrições"
+  [pageSizeOptions]="opcoesLimite"
+  [pageSize]="estado.lista.limite()"
+  (pageSizeChange)="$event !== null && estado.lista.trocarLimite($event)"
+  [hasRows]="estado.linhas().length > 0"
+  [hasPrevious]="estado.lista.cursores().anterior !== null"
+  [hasNext]="estado.lista.cursores().proximo !== null"
+  (previous)="estado.lista.paginaAnterior()"
+  (next)="estado.lista.proximaPagina()"
+/>
+} } @if (local(); as local) { @if (inscricao(); as inscricao) {
 <sel-deferir-dialog
   [local]="local"
   [inscricao]="inscricao"
@@ -98,19 +112,5 @@
   (decidido)="concluido($event)"
   (mudouAConfiguracao)="atualizarConfiguracao()"
   (resultadoFoiPublicado)="estado.descobrirPublicacao()"
-/>
-} } @if (estado.total() !== null) {
-<p>Total: {{ estado.total() }}</p>
-}
-<ui-list-footer
-  navigationLabel="Paginação das inscrições"
-  [pageSizeOptions]="opcoesLimite"
-  [pageSize]="estado.lista.limite()"
-  (pageSizeChange)="$event !== null && estado.lista.trocarLimite($event)"
-  [hasRows]="estado.linhas().length > 0"
-  [hasPrevious]="estado.lista.cursores().anterior !== null"
-  [hasNext]="estado.lista.cursores().proximo !== null"
-  (previous)="estado.lista.paginaAnterior()"
-  (next)="estado.lista.proximaPagina()"
 />
 } }

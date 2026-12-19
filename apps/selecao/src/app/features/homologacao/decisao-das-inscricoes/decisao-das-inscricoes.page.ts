@@ -25,9 +25,9 @@ import {
 import { rotaDoAcompanhamento } from '../../acompanhamento/processo/aba-do-processo';
 import { DeferirDialogComponent } from './deferir-dialog.component';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
-import type { EscopoDoDeferimento } from './deferimento-em-conjunto';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { EnviosDaDecisao } from './envios-da-decisao';
+import { DeferimentoEmConjunto, type EscopoDoDeferimento } from './deferimento-em-conjunto';
 import { FaixaDeDeferimentoComponent } from './faixa-de-deferimento.component';
 import { FiltrosDasDecisoesComponent } from './filtros-das-decisoes.component';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
@@ -52,7 +52,7 @@ import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
     FiltrosDasDecisoesComponent,
     TabelaDasDecisoesComponent,
   ],
-  providers: [EstadoDaDecisao, EnviosDaDecisao],
+  providers: [EstadoDaDecisao, EnviosDaDecisao, DeferimentoEmConjunto],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './decisao-das-inscricoes.page.html',
   styleUrl: './decisao-das-inscricoes.page.css',
@@ -66,6 +66,8 @@ export class DecisaoDasInscricoesPage {
   private readonly notificacao = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly motivo = inject(MotivoDoAcessoNegadoService);
+  private readonly envios = inject(EnviosDaDecisao);
+  private readonly conjunto = inject(DeferimentoEmConjunto);
   protected readonly estado = inject(EstadoDaDecisao);
   protected readonly local = computed(() => {
     const p = this.parametros();
@@ -108,6 +110,8 @@ export class DecisaoDasInscricoesPage {
   }
 
   private limparDialogos(): void {
+    this.envios.descartar();
+    this.conjunto.descartar();
     this.deferirAberto.set(false);
     this.indeferirAberto.set(false);
     this.conjuntoAberto.set(false);

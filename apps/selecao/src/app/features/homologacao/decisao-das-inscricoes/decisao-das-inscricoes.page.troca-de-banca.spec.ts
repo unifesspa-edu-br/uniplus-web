@@ -17,6 +17,7 @@ import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-ban
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
+import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
@@ -152,6 +153,15 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
     const dialogo = fixture.nativeElement.querySelector('sel-deferir-em-conjunto-dialog');
     expect(dialogo.textContent).toContain('Este é o envio anterior, sem confirmação');
     expect(dialogo.textContent).toContain('1001 inscrições');
+  });
+
+  it('descarta o envio incerto do conjunto ao trocar de banca', async () => {
+    const fixture = await abrir();
+    await enviarComRespostaIncerta(fixture);
+    await trocar(fixture);
+    const conjunto = fixture.debugElement.injector.get(DeferimentoEmConjunto);
+    expect(conjunto.incerta()).toBe(false);
+    semNovosPedidos();
   });
 
   it.each(['individual', 'conjunto'])('limpa o diálogo %s ao trocar de banca', async (tipo) => {

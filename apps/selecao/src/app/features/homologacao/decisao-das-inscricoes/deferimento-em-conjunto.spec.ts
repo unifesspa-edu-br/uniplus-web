@@ -170,7 +170,7 @@ describe('DeferimentoEmConjunto', () => {
     await execucao;
     expect(listar).toHaveBeenCalledTimes(1);
     expect(decidir).not.toHaveBeenCalled();
-    expect(servico.etapa()).toBe('lendo');
+    expect(servico.etapa()).toBe('ocioso');
   });
 
   it('não inicia outro bloco quando o serviço é destruído durante o envio', async () => {
@@ -185,6 +185,49 @@ describe('DeferimentoEmConjunto', () => {
     resposta.complete();
     await execucao;
     expect(decidir).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignora leitura tardia após descarte', async () => {
+    const resposta = new Subject<ReturnType<typeof apiOk<ReturnType<typeof ids>>>>();
+    listar.mockReturnValueOnce(resposta);
+    const execucao = servico.executar(local, 'motivo', { tipo: 'filtro', filtro, quantidade: 1 });
+    servico.descartar();
+    resposta.next(apiOk(ids(1), 200, headers));
+    resposta.complete();
+    await execucao;
+    expect(servico.etapa()).toBe('ocioso');
+    expect(decidir).not.toHaveBeenCalled();
+  });
+
+  it('ignora envio tardio e não envia os blocos restantes após descarte', async () => {
+    const resposta = new Subject<ReturnType<typeof ok>>();
+    decidir.mockReturnValueOnce(resposta);
+    const execucao = servico.executar(local, 'motivo', {
+      tipo: 'pagina',
+      ids: ids(1001).map((item) => item.inscricaoId),
+    });
+    servico.descartar();
+    resposta.next(ok());
+    resposta.complete();
+    await execucao;
+    expect(decidir).toHaveBeenCalledTimes(1);
+    expect(servico.etapa()).toBe('ocioso');
+    expect(servico.feitas()).toBe(0);
+  });
+
+  it('descarta envio incerto e permite novo envio com outra chave', async () => {
+    decidir.mockReturnValueOnce(of(falha(503)));
+    await servico.executar(local, 'motivo', { tipo: 'pagina', ids: ['id-1'] });
+    const chaveAnterior = chave(decidir.mock.calls[0][2]);
+    servico.descartar();
+    expect(servico.etapa()).toBe('ocioso');
+    expect(servico.incerta()).toBe(false);
+    expect(servico.feitas()).toBe(0);
+    await servico.repetir();
+    expect(decidir).toHaveBeenCalledTimes(1);
+    await servico.executar(local, 'motivo', { tipo: 'pagina', ids: ['id-2'] });
+    expect(servico.etapa()).toBe('concluido');
+    expect(chave(decidir.mock.calls[1][2])).not.toBe(chaveAnterior);
   });
 
   it('não envia quando a leitura falha', async () => {
