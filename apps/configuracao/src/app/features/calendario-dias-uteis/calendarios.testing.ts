@@ -41,6 +41,8 @@ export const CALENDARIO_SEM_COBERTURA: CalendarioDiasUteisResumoDto = {
   id: '019f41cf-69fd-759a-ac6d-09acabc1b029',
   versaoDoCalendario: '2026.2',
   vigente: false,
+  inicioDaCobertura: null,
+  fimDaCobertura: null,
   criadoEm: '2026-08-13T12:00:00+00:00',
 };
 

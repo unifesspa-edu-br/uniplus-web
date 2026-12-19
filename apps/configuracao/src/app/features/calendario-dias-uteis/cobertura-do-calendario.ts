@@ -25,8 +25,8 @@ export const DIA_FORA_DO_PERIODO = ', fora do período coberto';
 export const MOTIVO_DIA_FORA = 'Este dia está fora do período coberto';
 
 export function coberturaDe(dto: {
-  readonly inicioDaCobertura?: string;
-  readonly fimDaCobertura?: string;
+  readonly inicioDaCobertura?: string | null;
+  readonly fimDaCobertura?: string | null;
 }): CoberturaDoCalendario | null {
   if (!dto.inicioDaCobertura || !dto.fimDaCobertura) return null;
   return { inicio: dto.inicioDaCobertura, fim: dto.fimDaCobertura };

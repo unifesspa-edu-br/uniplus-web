@@ -3399,30 +3399,30 @@ export interface components {
             readonly versaoDoCalendario: string;
             readonly vigente: boolean;
             readonly diasNaoUteis: readonly components["schemas"]["DiaNaoUtilDto"][];
+            /** Format: date */
+            readonly inicioDaCobertura: null | string;
+            /** Format: date */
+            readonly fimDaCobertura: null | string;
             /** Format: date-time */
             readonly criadoEm: string;
             readonly _links?: null | {
                 readonly [key: string]: string;
             };
-            /** Format: date */
-            readonly inicioDaCobertura?: string;
-            /** Format: date */
-            readonly fimDaCobertura?: string;
         };
         readonly CalendarioDiasUteisResumoDto: {
             /** Format: uuid */
             readonly id: string;
             readonly versaoDoCalendario: string;
             readonly vigente: boolean;
+            /** Format: date */
+            readonly inicioDaCobertura: null | string;
+            /** Format: date */
+            readonly fimDaCobertura: null | string;
             /** Format: date-time */
             readonly criadoEm: string;
             readonly _links?: null | {
                 readonly [key: string]: string;
             };
-            /** Format: date */
-            readonly inicioDaCobertura?: string;
-            /** Format: date */
-            readonly fimDaCobertura?: string;
         };
         readonly CampoApresentado: {
             readonly dadoCodigo: string;
@@ -3650,8 +3650,6 @@ export interface components {
         readonly CriarCalendarioDiasUteisCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly versaoDoCalendario: string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly diasNaoUteis: readonly components["schemas"]["DiaNaoUtilCommandItem"][];
             /**
              * Format: date
              * @description Obrigatório; ausente ou nulo é recusado (422).
@@ -3662,6 +3660,8 @@ export interface components {
              * @description Obrigatório; ausente ou nulo é recusado (422).
              */
             readonly fimDaCobertura: string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly diasNaoUteis: readonly components["schemas"]["DiaNaoUtilCommandItem"][];
         };
         readonly CriarCampusCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -7612,12 +7612,14 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Mesma Idempotency-Key reusada com corpo diferente (uniplus.idempotency.body_mismatch) — a chave identifica a requisição pelo hash do corpo. */
+            /** @description Unprocessable Entity */
             readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

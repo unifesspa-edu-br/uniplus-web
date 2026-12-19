@@ -1017,6 +1017,16 @@
       "titulo": "Abrangência do dia não útil não é um dos códigos aceitos"
     },
     {
+      "codigo": "uniplus.configuracao.calendario_dias_uteis.cobertura_invertida",
+      "status": 422,
+      "titulo": "Fim da cobertura anterior ao início"
+    },
+    {
+      "codigo": "uniplus.configuracao.calendario_dias_uteis.cobertura_nao_declarada",
+      "status": 422,
+      "titulo": "Calendário sem cobertura declarada"
+    },
+    {
       "codigo": "uniplus.configuracao.calendario_dias_uteis.conflito_de_concorrencia",
       "status": 409,
       "titulo": "Outra alteração concorrente modificou o mesmo calendário ou o calendário vigente"
@@ -1040,6 +1050,11 @@
       "codigo": "uniplus.configuracao.calendario_dias_uteis.descricao_tamanho",
       "status": 422,
       "titulo": "Tamanho da descrição do dia não útil inválido"
+    },
+    {
+      "codigo": "uniplus.configuracao.calendario_dias_uteis.dia_fora_da_cobertura",
+      "status": 422,
+      "titulo": "Dia não útil fora da cobertura do calendário"
     },
     {
       "codigo": "uniplus.configuracao.calendario_dias_uteis.dia_nao_util_nulo",
@@ -5237,9 +5252,19 @@
       "titulo": "Quantidade de pessoas da reserva por vaga inválida"
     },
     {
+      "codigo": "uniplus.selecao.calendario_dias_uteis_congelado.cobertura_invertida",
+      "status": 422,
+      "titulo": "Cobertura do calendário invertida"
+    },
+    {
       "codigo": "uniplus.selecao.calendario_dias_uteis_congelado.dia_duplicado",
       "status": 422,
       "titulo": "O calendário congelado traz o mesmo dia não útil mais de uma vez"
+    },
+    {
+      "codigo": "uniplus.selecao.calendario_dias_uteis_congelado.dia_fora_da_cobertura",
+      "status": 422,
+      "titulo": "Dia não útil fora da cobertura do calendário"
     },
     {
       "codigo": "uniplus.selecao.calendario_dias_uteis_congelado.dias_obrigatorios",
@@ -5265,6 +5290,11 @@
       "codigo": "uniplus.selecao.calendario_dias_uteis_congelado.versao_do_calendario_tamanho",
       "status": 422,
       "titulo": "Versão do calendário excede o tamanho permitido"
+    },
+    {
+      "codigo": "uniplus.selecao.calendario_vigente.cobertura_nao_declarada",
+      "status": 422,
+      "titulo": "O calendário vigente não declara a cobertura"
     },
     {
       "codigo": "uniplus.selecao.calendario_vigente.forma_territorial_invalida",
@@ -8820,6 +8850,11 @@
       "codigo": "uniplus.selecao.rascunho_de_processo_seletivo.unidade_fora_da_permissao",
       "status": 403,
       "titulo": "Sem permissão para configurar processos na unidade informada"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.calendario_sem_cobertura",
+      "status": 422,
+      "titulo": "O calendário não cobre o prazo de recurso"
     },
     {
       "codigo": "uniplus.selecao.recurso.definitivo_com_bancas_diferentes_do_preliminar",
