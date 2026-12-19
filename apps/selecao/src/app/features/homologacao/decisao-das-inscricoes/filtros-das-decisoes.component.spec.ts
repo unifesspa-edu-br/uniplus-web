@@ -56,4 +56,14 @@ describe('FiltrosDasDecisoesComponent', () => {
       fixture.nativeElement.querySelector(`#${campo.getAttribute('aria-describedby')}`).textContent,
     ).toContain('Número inválido');
   });
+  it('usa os rótulos recebidos e emite null ao escolher Todas', () => {
+    const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    expect(
+      Array.from(select.options).find((opcao) => opcao.value === 'DEFERIR')?.textContent,
+    ).toContain('Sugere deferir');
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    expect(emitir).toHaveBeenLastCalledWith({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: null });
+  });
 });

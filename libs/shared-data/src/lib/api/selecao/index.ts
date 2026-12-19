@@ -1,5 +1,6 @@
 export { DocumentoDaConfiguracaoBancasFormaDaSessaoForma as FormaDaSessaoDaBanca } from './schema';
 export { StatusArquivoEnviadoCodigo, TipoDeOcorrenciaDoLoteCodigo } from './schema';
+export { SugestaoNaApuracaoCodigo, SugestaoDaHomologacaoCodigo } from './schema';
 export * from './valores-do-documento-da-configuracao';
 export {
   FormatoDoArquivoDoModeloCodigo,
@@ -15,7 +16,6 @@ export {
   TipoObrigatoriedadeCodigo,
   TipoRegraCodigo,
   PapelDaPublicacaoPrevistaCodigo,
-  SugestaoNaApuracaoCodigo,
   SituacaoDoParecerNaApuracaoCodigo,
 } from './schema';
 export { SELECAO_BASE_PATH } from './tokens';
