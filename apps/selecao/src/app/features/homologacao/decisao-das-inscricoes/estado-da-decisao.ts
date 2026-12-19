@@ -15,7 +15,7 @@ import {
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
 import { ListaDeInscricoesPorCursor } from '../../inscricoes/lista-de-inscricoes-por-cursor';
-import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
+import { FILTRO_PADRAO_DAS_DECISOES, FILTRO_SO_SEM_SUGESTAO } from './filtro-das-decisoes';
 import { linhaDaDecisao } from './linha-da-decisao';
 import { idsParaDeferirNaPagina } from './pedido-de-deferimento';
 import { type EscopoDoDeferimento } from './deferimento-em-conjunto';
@@ -78,16 +78,7 @@ export class EstadoDaDecisao {
       this.filtro().sugestao === SugestaoNaApuracaoCodigo.SEM_SUGESTAO
     )
       return undefined;
-    return apuracaoDaHomologacaoRequest(
-      this.basePath,
-      local,
-      {
-        sugestao: SugestaoNaApuracaoCodigo.SEM_SUGESTAO,
-        situacaoDoParecer: null,
-        numeroDaInscricao: null,
-      },
-      { limit: 1 },
-    );
+    return apuracaoDaHomologacaoRequest(this.basePath, local, FILTRO_SO_SEM_SUGESTAO, { limit: 1 });
   });
   readonly quantidadeSemSugestao = computed(() => {
     if (this.filtro().sugestao === SugestaoNaApuracaoCodigo.SEM_SUGESTAO) return this.total();
