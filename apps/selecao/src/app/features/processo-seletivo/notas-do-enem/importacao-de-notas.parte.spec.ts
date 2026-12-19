@@ -157,6 +157,20 @@ describe('ImportacaoDeNotasComponent: parte do envio', () => {
     expect(document.activeElement?.id).toBe('notas-leiaute-retorno');
   });
 
+  it('com parte e leiaute escolhidos, o aviso de arquivo leva o foco à escolha do arquivo', async () => {
+    await abrirComEnvios([ENVIO_ATUAL]);
+    escolherParte(tela, 1);
+    escolherLeiaute(tela);
+    botaoDeImportar(tela).click();
+    tela.fixture.detectChanges();
+
+    expect(textoDaSecao()).toContain('Escolha o arquivo de retorno do INEP.');
+    expect(document.activeElement).toBe(
+      secaoDaImportacao(tela).querySelector('.notas__arquivo button'),
+    );
+    controller.expectNone(ROTA_LOTES);
+  });
+
   it('retorno de um envio já substituído avisa que as partes do envio atual continuam pendentes', async () => {
     await abrirComEnvios([ENVIO_ATUAL]);
     importarParte(1);
@@ -273,6 +287,28 @@ describe('ImportacaoDeNotasComponent: parte do envio', () => {
     controller.expectOne(ROTA_ENVIOS).flush([ENVIO_ATUAL]);
     await tela.fixture.whenStable();
     expect(secaoDaImportacao(tela).querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('mostra a recusa de falta de permissão ao importar o retorno da parte', async () => {
+    await abrirComEnvios([ENVIO_ATUAL]);
+    importarParte(1);
+    const [corpo, opcoes] = respostaDeProblema(403, {
+      type: 'about:blank',
+      title: 'Recusa',
+      status: 403,
+      code: 'uniplus.auth.forbidden',
+    });
+    controller.expectOne(ROTA_LOTES).flush(corpo, opcoes);
+    await tela.fixture.whenStable();
+    tela.fixture.detectChanges();
+    const alerta = secaoDaImportacao(tela).querySelector('[role="alert"]');
+    expect(alerta?.textContent).toContain('equipe responsável');
+    expect(document.activeElement).toBe(alerta);
+    expect(textoDaSecao()).not.toContain('Resultado da importação');
+    expect(campoDaParte(tela)?.value).toBe('1');
+    expect(campoDaParte(tela)?.selectedOptions[0]?.textContent).not.toContain('recebido em');
+    controller.expectNone(ROTA_LOTES);
+    controller.expectNone(ROTA_ENVIOS);
   });
 
   describe('recusas que mandam reler os envios', () => {
