@@ -140,8 +140,8 @@ export class IndeferirDialogComponent {
   private async enviar(): Promise<void> {
     const retido = this.pedidoIncerto.retido();
     const pedido = retido?.pedido ?? this.criarPedido();
-    const local = retido?.local ?? this.local();
-    this.pedidoIncerto.guardar(pedido, retido?.inscricao ?? this.alvo(), local);
+    const local = this.local();
+    this.pedidoIncerto.guardar(pedido, retido?.inscricao ?? this.alvo());
     let recibo: ReciboDoParecer | null = null;
     const aceito = await this.envio.enviar(pedido, (contexto) =>
       this.api.decidir(local, pedido, contexto).pipe(
@@ -150,16 +150,7 @@ export class IndeferirDialogComponent {
         }),
       ),
     );
-    if (!this.destroyRef.destroyed && this.mesmoLocal(local)) this.concluirEnvio(aceito, recibo);
-  }
-
-  private mesmoLocal(local: LocalDaDecisao): boolean {
-    const atual = this.local();
-    return (
-      atual.processoId === local.processoId &&
-      atual.faseId === local.faseId &&
-      atual.bancaId === local.bancaId
-    );
+    if (!this.destroyRef.destroyed) this.concluirEnvio(aceito, recibo);
   }
 
   private criarPedido() {

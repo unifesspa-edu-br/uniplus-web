@@ -20,9 +20,10 @@ export interface RecusaDoComando {
 
 /**
  * O envio de um comando da composição por um diálogo: um envio por vez, sob uma chave de
- * idempotência que só muda quando o comando muda ou termina. Cada diálogo cria o seu, para que
- * uma tentativa incerta de um não vença a de outro. A recusa por falta de permissão (403) fica na
- * tela, em vez de levar a pessoa à página de acesso negado.
+ * idempotência que só muda quando o comando muda ou termina. Cada diálogo individual e o
+ * deferimento em conjunto têm o seu, criados no escopo da página, para que uma tentativa incerta
+ * de um não vença a de outro e sobreviva à troca do diálogo. A recusa por falta de permissão (403)
+ * fica na tela, em vez de levar a pessoa à página de acesso negado.
  */
 export class EnvioDoComando {
   private chave = new ChaveDeSubstituicao();

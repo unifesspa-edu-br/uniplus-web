@@ -44,7 +44,7 @@ interface InscricaoRecusada {
 
 @Injectable()
 export class DeferimentoEmConjunto {
-  private destruido = false;
+  private descartes = 0;
   private readonly decisoes = inject(DecisoesDaHomologacaoApi);
   private readonly identificadores = inject(IdentificadoresDaApuracaoApi);
   private readonly envio = new EnvioDoComando();
@@ -67,10 +67,7 @@ export class DeferimentoEmConjunto {
     'Não foi possível ler as inscrições do filtro. Atualize a lista e tente de novo.';
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      this.destruido = true;
-      this.deveParar.set(true);
-    });
+    inject(DestroyRef).onDestroy(() => this.descartar());
   }
 
   async executar(
@@ -78,18 +75,19 @@ export class DeferimentoEmConjunto {
     motivoId: string,
     escopo: EscopoDoDeferimento,
   ): Promise<void> {
-    if (this.destruido || this.etapa() !== 'ocioso') return;
+    if (this.etapa() !== 'ocioso') return;
+    const marca = this.descartes;
     this.local = local;
     this.motivoId = motivoId;
     const ids = escopo.tipo === 'pagina' ? this.prepararPagina(escopo) : await this.ler(escopo);
-    if (ids === null || this.destruido) return;
+    if (ids === null || marca !== this.descartes) return;
     this.blocos = blocosDoPedido(ids);
     this.total.set(ids.length);
     await this.enviarRestantes();
   }
 
   async repetir(): Promise<void> {
-    if (this.destruido || this.etapa() !== 'interrompido' || this.blocos.length === 0) return;
+    if (this.etapa() !== 'interrompido' || this.blocos.length === 0) return;
     this.deveParar.set(false);
     await this.enviarRestantes();
   }
@@ -99,8 +97,16 @@ export class DeferimentoEmConjunto {
   }
 
   recomecar(): void {
-    if (this.destruido || this.etapa() === 'enviando' || this.etapa() === 'lendo' || this.incerta())
-      return;
+    if (this.etapa() === 'enviando' || this.etapa() === 'lendo' || this.incerta()) return;
+    this.limpar();
+  }
+
+  descartar(): void {
+    this.descartes++;
+    this.limpar();
+  }
+
+  private limpar(): void {
     this.envio.recomecar();
     this.blocos = [];
     this.numeros = {};
@@ -124,26 +130,29 @@ export class DeferimentoEmConjunto {
   private async ler(
     escopo: Extract<EscopoDoDeferimento, { tipo: 'filtro' }>,
   ): Promise<readonly string[] | null> {
+    const marca = this.descartes;
     this.etapa.set('lendo');
     try {
-      const resultado = await this.lerIdentificadores(escopo.filtro);
-      if (this.destruido) return null;
+      const resultado = await this.lerIdentificadores(escopo.filtro, marca);
+      if (marca !== this.descartes) return null;
       if (!resultado.ok) return this.falhaDaLeitura(resultado.problem);
       return this.prepararResultado(resultado.data, escopo.quantidade);
     } catch (erro) {
-      return this.tratarErroDaLeitura(erro);
+      return marca === this.descartes ? this.tratarErroDaLeitura(erro) : null;
     }
   }
 
   private tratarErroDaLeitura(erro: unknown): null {
-    if (this.destruido) return null;
     if (erro instanceof ResultadoPublicado) this.resultadoPublicado.set(true);
     this.etapa.set('falha-na-leitura');
     return null;
   }
 
-  private verificarResposta(resultado: ApiResult<readonly IdentificadorDaInscricaoDto[]>): void {
-    if (this.destruido) throw new Error('Leitura interrompida');
+  private verificarResposta(
+    resultado: ApiResult<readonly IdentificadorDaInscricaoDto[]>,
+    marca: number,
+  ): void {
+    if (marca !== this.descartes) throw new Error('Leitura interrompida');
     verificarPublicacao(resultado);
   }
 
@@ -156,7 +165,7 @@ export class DeferimentoEmConjunto {
     return dados.map((i) => i.inscricaoId);
   }
 
-  private lerIdentificadores(filtro: FiltroDaApuracao) {
+  private lerIdentificadores(filtro: FiltroDaApuracao, marca: number) {
     const filtroDeferivel: FiltroDaApuracao = {
       ...filtro,
       sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
@@ -166,7 +175,7 @@ export class DeferimentoEmConjunto {
       coletarPaginas((cursor) =>
         this.identificadores
           .listar(this.local, filtroDeferivel, cursor)
-          .pipe(tap((resultado) => this.verificarResposta(resultado))),
+          .pipe(tap((resultado) => this.verificarResposta(resultado, marca))),
       ),
     );
   }
@@ -192,20 +201,23 @@ export class DeferimentoEmConjunto {
   }
 
   private async enviarRestantes(): Promise<void> {
+    const marca = this.descartes;
     this.etapa.set('enviando');
     while (this.indice < this.blocos.length && !this.deveParar()) {
       if (!(await this.enviarAtual())) return;
     }
-    this.etapa.set(this.indice === this.blocos.length ? 'concluido' : 'interrompido');
+    if (marca === this.descartes)
+      this.etapa.set(this.indice === this.blocos.length ? 'concluido' : 'interrompido');
   }
 
   private async enviarAtual(): Promise<boolean> {
+    const marca = this.descartes;
     const ids = this.blocos[this.indice];
     const pedido = this.criarPedido(ids);
     const aceito = await this.envio.enviar(pedido, (contexto) =>
       this.decisoes.decidir(this.local, pedido, contexto),
     );
-    if (this.destruido) return false;
+    if (marca !== this.descartes) return false;
     if (!aceito) return this.registrarRecusa(ids);
     this.feitas.update((valor) => valor + ids.length);
     this.indice++;

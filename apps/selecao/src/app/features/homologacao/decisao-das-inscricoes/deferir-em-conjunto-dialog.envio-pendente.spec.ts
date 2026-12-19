@@ -9,6 +9,7 @@ import {
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
+import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
 
 const headers = new HttpHeaders();
@@ -65,6 +66,7 @@ describe('envio pendente no diálogo de deferimento', () => {
     listar = vi.fn(() => of(apiOk([{ inscricaoId: 'antigo' }], 200, headers)));
     TestBed.configureTestingModule({
       providers: [
+        DeferimentoEmConjunto,
         { provide: DecisoesDaHomologacaoApi, useValue: { decidir } },
         { provide: IdentificadoresDaApuracaoApi, useValue: { listar } },
       ],
@@ -97,6 +99,18 @@ describe('envio pendente no diálogo de deferimento', () => {
     await confirmar();
     expect(decidir.mock.calls[1][1]).toEqual(decidir.mock.calls[0][1]);
     expect(chave(decidir.mock.calls[0][2])).toBeTruthy();
+    expect(chave(decidir.mock.calls[1][2])).toBe(chave(decidir.mock.calls[0][2]));
+  });
+
+  it('preserva o envio incerto ao recriar o diálogo', async () => {
+    decidir.mockReturnValueOnce(of(falha(503)));
+    iniciar();
+    await confirmar();
+    fixture.destroy();
+    iniciar();
+    expect(fixture.nativeElement.textContent).toContain('Este é o envio anterior, sem confirmação');
+    await confirmar();
+    expect(decidir.mock.calls[1][1]).toEqual(decidir.mock.calls[0][1]);
     expect(chave(decidir.mock.calls[1][2])).toBe(chave(decidir.mock.calls[0][2]));
   });
 

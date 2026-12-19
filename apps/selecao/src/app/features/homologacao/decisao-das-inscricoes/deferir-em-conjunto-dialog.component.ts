@@ -46,7 +46,7 @@ let semente = 0;
     SelectComponent,
     RecusaNoDialogoComponent,
   ],
-  providers: [MotivosDaHomologacao, DeferimentoEmConjunto],
+  providers: [MotivosDaHomologacao],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './deferir-em-conjunto-dialog.component.html',
 })
@@ -160,7 +160,7 @@ export class DeferirEmConjuntoDialogComponent {
   private aoFechar(): void {
     this.notificarDecididas();
     if (this.servico.resultadoPublicado()) this.resultadoFoiPublicado.emit();
-    if (!this.servico.incerta()) this.servico.recomecar();
+    this.servico.recomecar();
   }
 
   private notificarDecididas(): void {
