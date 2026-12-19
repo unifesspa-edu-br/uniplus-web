@@ -7,11 +7,11 @@ export function apuracaoDaHomologacaoRequest(
   basePath: string,
   local: LocalDaApuracao,
   filtro: FiltroDaApuracao,
-  janela: JanelaDaPagina,
+  pagina: JanelaDaPagina,
 ): HttpResourceRequest {
   return {
     url: rotaDaApuracao(basePath, local),
-    params: janelaDaPagina(paramsDaApuracao(filtro), janela).set('include_total', true),
+    params: janelaDaPagina(paramsDaApuracao(filtro), pagina).set('include_total', true),
     context: withVendorMime('inscricao-do-processo', 1),
   };
 }

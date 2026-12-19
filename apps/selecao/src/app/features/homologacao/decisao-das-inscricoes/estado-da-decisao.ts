@@ -56,10 +56,10 @@ export class EstadoDaDecisao {
   });
   readonly lista = new ListaDeInscricoesPorCursor<ItemDaApuracaoDto>({
     escopo: this.escopo,
-    pedido: (janela) => {
+    pedido: (pagina) => {
       const local = this.local();
       return local
-        ? apuracaoDaHomologacaoRequest(this.basePath, local, this.filtro(), janela)
+        ? apuracaoDaHomologacaoRequest(this.basePath, local, this.filtro(), pagina)
         : undefined;
     },
   });

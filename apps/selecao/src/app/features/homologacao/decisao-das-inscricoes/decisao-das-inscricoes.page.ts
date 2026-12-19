@@ -59,7 +59,7 @@ import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
 export class DecisaoDasInscricoesPage {
   private readonly rota = inject(ActivatedRoute);
   private readonly parametros = toSignal(this.rota.paramMap, {
-    initialValue: this.rota.snapshot.paramMap,
+    requireSync: true,
   });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly notificacao = inject(NotificationService);

@@ -45,7 +45,7 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: rota, snapshot: { paramMap: parametros } },
+          useValue: { paramMap: rota },
         },
         { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: CapacidadesNaBancaDoProcesso, useValue: { ler } },
