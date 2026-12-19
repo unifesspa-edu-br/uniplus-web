@@ -5,8 +5,13 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import {
+  SELECAO_BASE_PATH,
+  SugestaoNaApuracaoCodigo,
+  SituacaoDoParecerNaApuracaoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { BehaviorSubject } from 'rxjs';
+import { proverVocabulariosDaApuracao } from './vocabularios-da-apuracao.testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
@@ -40,6 +45,7 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
     TestBed.configureTestingModule({
       imports: [DecisaoDasInscricoesPage],
       providers: [
+        proverVocabulariosDaApuracao(),
         provideRouter([]),
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
@@ -95,8 +101,8 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
   async function abrirFiltro(fixture: Fixture): Promise<void> {
     fixture.debugElement.injector.get(EstadoDaDecisao).aplicarFiltro({
       ...FILTRO_PADRAO_DAS_DECISOES,
-      sugestao: 'deferir',
-      situacaoDoParecer: 'sem-parecer',
+      sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
+      situacaoDoParecer: SituacaoDoParecerNaApuracaoCodigo.SEM_PARECER,
     });
     await atualizar(fixture);
     lista(http, url).flush([inscricao], { headers: { 'X-Total-Count': '1001' } });

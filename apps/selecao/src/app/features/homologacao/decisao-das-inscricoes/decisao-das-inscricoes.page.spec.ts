@@ -7,6 +7,7 @@ import { MotivoDoAcessoNegadoService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { proverVocabulariosDaApuracao } from './vocabularios-da-apuracao.testing';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
@@ -14,8 +15,7 @@ import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
 import { EstadoDaDecisao } from './estado-da-decisao';
-import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
-import { contagem, lista } from './decisao-das-inscricoes.testing';
+import { abrir, atualizar, contagem, lista } from './decisao-das-inscricoes.testing';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
 const parametros = convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'banca' });
 const inscricaoSugerida = { inscricaoId: 'a', sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' } };
@@ -36,6 +36,7 @@ describe('DecisaoDasInscricoesPage', () => {
     TestBed.configureTestingModule({
       imports: [DecisaoDasInscricoesPage],
       providers: [
+        proverVocabulariosDaApuracao(),
         provideRouter([]),
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
@@ -51,21 +52,7 @@ describe('DecisaoDasInscricoesPage', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
-  const abrir = async () => {
-    const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);
-    fixture.detectChanges();
-    await Promise.resolve();
-    TestBed.tick();
-    return fixture;
-  };
   const responder = () => lista(http, url);
-  const atualizar = async (
-    fixture: ReturnType<typeof TestBed.createComponent<DecisaoDasInscricoesPage>>,
-  ) => {
-    await Promise.resolve();
-    TestBed.tick();
-    fixture.detectChanges();
-  };
   it('relê após publicação informada pelo diálogo conjunto e oculta as ações', async () => {
     const fixture = await abrir();
     responder().flush([inscricaoSugerida]);
@@ -266,29 +253,6 @@ describe('DecisaoDasInscricoesPage', () => {
       expect(linhas[1].querySelector('a')).toBeNull();
     },
   );
-  it('oferece deferimento do filtro apenas para sugestão deferir e sem parecer', async () => {
-    const fixture = await abrir();
-    responder().flush([], { headers: { 'X-Total-Count': '3' } });
-    await atualizar(fixture);
-    const faixa = fixture.nativeElement.querySelector('sel-faixa-de-deferimento');
-    expect(faixa).not.toBeNull();
-    expect(faixa.textContent).toContain('filtre por «Sugere deferir» e «Sem parecer»');
-    expect(faixa.textContent).not.toContain('inscrições do filtro');
-    const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
-    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
-    await atualizar(fixture);
-    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').disabled).toBe(
-      true,
-    );
-    responder().flush([], { headers: { 'X-Total-Count': '3' } });
-    await atualizar(fixture);
-    const faixaAtual = fixture.nativeElement.querySelector('sel-faixa-de-deferimento');
-    const botao = Array.from(
-      faixaAtual.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((item) => item.textContent?.includes('do filtro'));
-    expect(botao).toBeDefined();
-    expect(botao?.textContent).toContain('Deferir 3 inscrições do filtro');
-  });
   it('nega o acesso sem consultar a lista', async () => {
     ler.mockResolvedValue({ estado: 'lida', capacidades: SEM_CAPACIDADES });
     const registrar = vi.spyOn(TestBed.inject(MotivoDoAcessoNegadoService), 'registrar');

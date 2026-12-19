@@ -5,7 +5,10 @@ import { linhaDaDecisao } from './linha-da-decisao';
 const item: ItemDaApuracaoDto = {
   inscricaoId: 'id-ficticio',
   numeroInscricao: '2027000123',
-  sugestao: { codigo: 'DEFERIR', rotulo: 'Sugere deferir' },
+  sugestao: {
+    codigo: 'DEFERIR' as NonNullable<ItemDaApuracaoDto['sugestao']>['codigo'],
+    rotulo: 'Sugere deferir',
+  },
 };
 describe('linha da decisão', () => {
   it('usa a sugestão da API e não expõe dados adicionais', () => {
@@ -34,7 +37,10 @@ describe('linha da decisão', () => {
     expect(
       linhaDaDecisao({
         ...item,
-        sugestao: { codigo: 'NAO_DEFERIR', rotulo: 'Não sugere deferir' },
+        sugestao: {
+          codigo: 'NAO_DEFERIR' as NonNullable<ItemDaApuracaoDto['sugestao']>['codigo'],
+          rotulo: 'Não sugere deferir',
+        },
       }),
     ).toMatchObject({
       situacaoDaSugestao: 'nao-deferir',
@@ -45,7 +51,12 @@ describe('linha da decisão', () => {
   it('trata recusa e número ausente', () => {
     const linha = linhaDaDecisao({
       inscricaoId: 'i',
-      apuracaoRecusada: { codigo: 'X', rotulo: 'Falha fictícia' },
+      apuracaoRecusada: {
+        codigo: 'ENQUADRAMENTO_INDISPONIVEL' as NonNullable<
+          ItemDaApuracaoDto['apuracaoRecusada']
+        >['codigo'],
+        rotulo: 'Falha fictícia',
+      },
     });
     expect(linha).toMatchObject({
       inscricao: { numero: null, nome: null },
@@ -61,7 +72,12 @@ describe('linha da decisão', () => {
     expect(
       linhaDaDecisao({
         ...item,
-        apuracaoRecusada: { codigo: 'X', rotulo: 'Falha fictícia' },
+        apuracaoRecusada: {
+          codigo: 'ENQUADRAMENTO_INDISPONIVEL' as NonNullable<
+            ItemDaApuracaoDto['apuracaoRecusada']
+          >['codigo'],
+          rotulo: 'Falha fictícia',
+        },
       }),
     ).toMatchObject({
       podeDeferir: false,
@@ -70,13 +86,25 @@ describe('linha da decisão', () => {
     });
   });
   it('mantém ordem, edição, partes e alternativas', () => {
-    const condicao = {
+    const condicao: NonNullable<
+      NonNullable<ItemDaApuracaoDto['alternativas']>[number]['condicoes']
+    >[number] = {
       posicao: 1,
       tipo: 'X',
       edicaoDoExame: 2025,
-      situacao: { codigo: 'C', rotulo: 'Cumprida' },
+      situacao: {
+        codigo: 'CUMPRIDA' as NonNullable<
+          NonNullable<ItemDaApuracaoDto['alternativas']>[number]['condicoes']
+        >[number]['situacao']['codigo'],
+        rotulo: 'Cumprida',
+      },
       evidencia: {
-        forma: { codigo: 'X', rotulo: 'Há resultado no retorno do INEP' },
+        forma: {
+          codigo: 'COM_RESULTADO' as NonNullable<
+            NonNullable<ItemDaApuracaoDto['alternativas']>[number]['condicoes']
+          >[number]['evidencia']['forma']['codigo'],
+          rotulo: 'Há resultado no retorno do INEP',
+        },
         partesRecebidas: 1,
         totalDePartes: 2,
       },
@@ -85,29 +113,52 @@ describe('linha da decisão', () => {
       ...item,
       alternativas: [
         { posicao: 1, condicoes: [condicao] },
-        { posicao: 2, condicoes: [{ ...condicao, edicaoDoExame: null }] },
+        { posicao: 2, condicoes: [{ ...condicao, edicaoDoExame: 2024 }] },
       ],
     });
     expect(linha.evidencia).toEqual([
       'Alternativa 1 — Edição 2025: Há resultado no retorno do INEP (Cumprida) (partes recebidas 1 de 2)',
-      'Alternativa 2 — Há resultado no retorno do INEP (Cumprida) (partes recebidas 1 de 2)',
+      'Alternativa 2 — Edição 2024: Há resultado no retorno do INEP (Cumprida) (partes recebidas 1 de 2)',
     ]);
   });
   it('projeta o parecer vigente', () => {
     expect(
       linhaDaDecisao({
         ...item,
-        parecerVigente: { resultado: 'INDEFERIDA', motivoId: 'm', decididoEm: 'data' },
+        parecerVigente: {
+          resultado: {
+            codigo: 'INDEFERIDA' as NonNullable<
+              NonNullable<ItemDaApuracaoDto['parecerVigente']>['resultado']
+            >['codigo'],
+            rotulo: 'Rótulo recebido',
+          },
+          motivoId: 'm',
+          decididoEm: 'data',
+        },
       }).parecerVigente,
-    ).toEqual({ rotulo: 'Indeferida', decididoEm: 'data' });
+    ).toEqual({ rotulo: 'Rótulo recebido', decididoEm: 'data' });
   });
   it('mantém parecer vigente em apuração recusada', () => {
     expect(
       linhaDaDecisao({
         ...item,
-        apuracaoRecusada: { codigo: 'X', rotulo: 'Falha' },
-        parecerVigente: { resultado: 'INDEFERIDA', motivoId: 'm', decididoEm: 'data' },
+        apuracaoRecusada: {
+          codigo: 'ENQUADRAMENTO_INDISPONIVEL' as NonNullable<
+            ItemDaApuracaoDto['apuracaoRecusada']
+          >['codigo'],
+          rotulo: 'Falha',
+        },
+        parecerVigente: {
+          resultado: {
+            codigo: 'INDEFERIDA' as NonNullable<
+              NonNullable<ItemDaApuracaoDto['parecerVigente']>['resultado']
+            >['codigo'],
+            rotulo: 'Rótulo recebido',
+          },
+          motivoId: 'm',
+          decididoEm: 'data',
+        },
       }).parecerVigente,
-    ).toEqual({ rotulo: 'Indeferida', decididoEm: 'data' });
+    ).toEqual({ rotulo: 'Rótulo recebido', decididoEm: 'data' });
   });
 });

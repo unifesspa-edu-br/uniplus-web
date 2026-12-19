@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { proverVocabulariosDaApuracao } from './vocabularios-da-apuracao.testing';
 import { FiltrosDasDecisoesComponent } from './filtros-das-decisoes.component';
 import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
 
 describe('FiltrosDasDecisoesComponent', () => {
   let fixture: ComponentFixture<FiltrosDasDecisoesComponent>;
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [proverVocabulariosDaApuracao()] });
     fixture = TestBed.createComponent(FiltrosDasDecisoesComponent);
     fixture.componentRef.setInput('filtro', FILTRO_PADRAO_DAS_DECISOES);
     fixture.componentRef.setInput('erroDoNumero', '');
@@ -16,14 +18,14 @@ describe('FiltrosDasDecisoesComponent', () => {
     const selects = fixture.nativeElement.querySelectorAll(
       'select',
     ) as NodeListOf<HTMLSelectElement>;
-    selects[0].value = 'deferir';
+    selects[0].value = 'DEFERIR';
     selects[0].dispatchEvent(new Event('change'));
-    expect(emitir).toHaveBeenLastCalledWith({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
-    selects[1].value = 'com-parecer';
+    expect(emitir).toHaveBeenLastCalledWith({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'DEFERIR' });
+    selects[1].value = 'COM_PARECER';
     selects[1].dispatchEvent(new Event('change'));
     expect(emitir).toHaveBeenLastCalledWith({
       ...FILTRO_PADRAO_DAS_DECISOES,
-      situacaoDoParecer: 'com-parecer',
+      situacaoDoParecer: 'COM_PARECER',
     });
   });
   it('só emite o número ao confirmar e limpa o filtro', () => {

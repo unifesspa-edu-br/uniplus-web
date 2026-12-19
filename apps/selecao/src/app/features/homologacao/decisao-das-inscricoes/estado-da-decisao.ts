@@ -2,6 +2,8 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
+  SugestaoNaApuracaoCodigo,
+  SituacaoDoParecerNaApuracaoCodigo,
   apuracaoDaHomologacaoRequest,
   type FiltroDaApuracao,
   type ItemDaApuracaoDto,
@@ -70,21 +72,25 @@ export class EstadoDaDecisao {
   readonly total = this.lista.total;
   private readonly contagem = useApiResource<readonly ItemDaApuracaoDto[]>(() => {
     const local = this.local();
-    if (this.acesso() !== 'permitido' || !local || this.filtro().sugestao === 'sem-sugestao')
+    if (
+      this.acesso() !== 'permitido' ||
+      !local ||
+      this.filtro().sugestao === SugestaoNaApuracaoCodigo.SEM_SUGESTAO
+    )
       return undefined;
     return apuracaoDaHomologacaoRequest(
       this.basePath,
       local,
       {
-        sugestao: 'sem-sugestao',
-        situacaoDoParecer: 'todas',
-        numeroDaInscricao: '',
+        sugestao: SugestaoNaApuracaoCodigo.SEM_SUGESTAO,
+        situacaoDoParecer: null,
+        numeroDaInscricao: null,
       },
       { limit: 1 },
     );
   });
   readonly quantidadeSemSugestao = computed(() => {
-    if (this.filtro().sugestao === 'sem-sugestao') return this.total();
+    if (this.filtro().sugestao === SugestaoNaApuracaoCodigo.SEM_SUGESTAO) return this.total();
     const resultado = this.contagem.value();
     if (!resultado?.ok) return null;
     const valor = resultado.headers?.get('X-Total-Count');
@@ -101,7 +107,9 @@ export class EstadoDaDecisao {
     () => idsParaDeferirNaPagina(this.linhas()).length,
   );
   readonly filtroPermiteTodas = computed(
-    () => this.filtro().sugestao === 'deferir' && this.filtro().situacaoDoParecer === 'sem-parecer',
+    () =>
+      this.filtro().sugestao === SugestaoNaApuracaoCodigo.DEFERIR &&
+      this.filtro().situacaoDoParecer === SituacaoDoParecerNaApuracaoCodigo.SEM_PARECER,
   );
   readonly podeAgir = computed(
     () => this.acesso() === 'permitido' && !this.configuracaoMudou() && !this.resultadoPublicado(),

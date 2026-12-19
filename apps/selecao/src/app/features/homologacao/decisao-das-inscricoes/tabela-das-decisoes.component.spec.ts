@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import type { ItemDaApuracaoDto } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { linhaDaDecisao } from './linha-da-decisao';
 import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
@@ -68,9 +69,19 @@ describe('TabelaDasDecisoesComponent', () => {
       linhaDaDecisao({
         inscricaoId: 'i',
         numeroInscricao: '123',
-        apuracaoRecusada: { codigo: 'X', rotulo: 'Falha' },
+        apuracaoRecusada: {
+          codigo: 'ENQUADRAMENTO_INDISPONIVEL' as NonNullable<
+            ItemDaApuracaoDto['apuracaoRecusada']
+          >['codigo'],
+          rotulo: 'Falha',
+        },
         parecerVigente: {
-          resultado: 'INDEFERIDA',
+          resultado: {
+            codigo: 'INDEFERIDA' as NonNullable<
+              NonNullable<ItemDaApuracaoDto['parecerVigente']>['resultado']
+            >['codigo'],
+            rotulo: 'Indeferida',
+          },
           motivoId: 'm',
           decididoEm: '2026-12-18T14:00:00Z',
         },

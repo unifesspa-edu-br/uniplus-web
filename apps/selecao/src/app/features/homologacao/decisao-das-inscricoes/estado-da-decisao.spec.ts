@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
-import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { SELECAO_BASE_PATH, SugestaoNaApuracaoCodigo } from '@uniplus/shared-data/selecao';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
@@ -102,7 +102,10 @@ describe('EstadoDaDecisao', () => {
   it('não solicita contagem adicional no filtro sem sugestão', async () => {
     await iniciar();
     pedido().flush([]);
-    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'sem-sugestao' });
+    estado.aplicarFiltro({
+      ...FILTRO_PADRAO_DAS_DECISOES,
+      sugestao: SugestaoNaApuracaoCodigo.SEM_SUGESTAO,
+    });
     await propagar();
     http.expectNone((req) => ehContagem(req, rota));
     pedido().flush([], { headers: { 'X-Total-Count': '3' } });
@@ -127,7 +130,7 @@ describe('EstadoDaDecisao', () => {
     await iniciar();
     const req = pedido();
     expect(req.request.params.get('limit')).toBe('50');
-    expect(req.request.params.get('situacaoDoParecer')).toBe('sem-parecer');
+    expect(req.request.params.get('situacaoDoParecer')).toBe('SEM_PARECER');
     req.flush(
       [
         {
@@ -160,11 +163,14 @@ describe('EstadoDaDecisao', () => {
     pedido().flush([]);
     await propagar();
     expect(estado.filtroPermiteTodas()).toBe(false);
-    estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
+    estado.aplicarFiltro({
+      ...FILTRO_PADRAO_DAS_DECISOES,
+      sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
+    });
     await propagar();
     const req = pedido();
     expect(req.request.params.get('cursor')).toBeNull();
-    expect(req.request.params.get('sugestao')).toBe('deferir');
+    expect(req.request.params.get('sugestao')).toBe('DEFERIR');
     expect(estado.filtroPermiteTodas()).toBe(true);
     req.flush([]);
   });

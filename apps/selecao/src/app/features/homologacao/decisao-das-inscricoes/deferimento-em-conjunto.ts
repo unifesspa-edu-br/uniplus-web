@@ -2,6 +2,8 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { coletarPaginas, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   ResultadoDaDecisaoDaHomologacaoCodigo,
+  SugestaoNaApuracaoCodigo,
+  SituacaoDoParecerNaApuracaoCodigo,
   DecisoesDaHomologacaoApi,
   IdentificadoresDaApuracaoApi,
   type FiltroDaApuracao,
@@ -157,8 +159,8 @@ export class DeferimentoEmConjunto {
   private lerIdentificadores(filtro: FiltroDaApuracao) {
     const filtroDeferivel: FiltroDaApuracao = {
       ...filtro,
-      sugestao: 'deferir',
-      situacaoDoParecer: 'sem-parecer',
+      sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
+      situacaoDoParecer: SituacaoDoParecerNaApuracaoCodigo.SEM_PARECER,
     };
     return firstValueFrom(
       coletarPaginas((cursor) =>

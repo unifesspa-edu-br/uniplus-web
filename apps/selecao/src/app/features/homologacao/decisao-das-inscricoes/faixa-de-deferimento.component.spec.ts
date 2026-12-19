@@ -18,14 +18,14 @@ describe('FaixaDeDeferimentoComponent', () => {
     expect(
       fixture.nativeElement.querySelector(`#${botao.getAttribute('aria-describedby')}`).textContent,
     ).toContain('Nenhuma inscrição');
-    expect(fixture.nativeElement.textContent).toContain('Sugere deferir');
+    expect(fixture.nativeElement.textContent).toContain('que a apuração recomenda deferir');
   });
   it.each([null, 0])('orienta quando o total é %s', (total) => {
     fixture.componentRef.setInput('filtroPermiteTodas', true);
     fixture.componentRef.setInput('totalDoFiltro', total);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('button').length).toBe(1);
-    expect(fixture.nativeElement.textContent).toContain('Sugere deferir');
+    expect(fixture.nativeElement.textContent).toContain('que a apuração recomenda deferir');
   });
   it.each([
     [1, '1 inscrição'],

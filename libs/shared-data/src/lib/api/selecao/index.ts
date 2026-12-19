@@ -14,6 +14,9 @@ export {
   TipoPaginaFormularioCodigo,
   TipoObrigatoriedadeCodigo,
   TipoRegraCodigo,
+  PapelDaPublicacaoPrevistaCodigo,
+  SugestaoNaApuracaoCodigo,
+  SituacaoDoParecerNaApuracaoCodigo,
 } from './schema';
 export { SELECAO_BASE_PATH } from './tokens';
 export {
@@ -348,7 +351,6 @@ export type ValidadeDoDocumentoInput = components['schemas']['ValidadeDoDocument
 export type ValidadeDoDocumentoDto = components['schemas']['ValidadeDoDocumentoDto'];
 export type RequisitosDoDocumentoDto = components['schemas']['RequisitosDoDocumentoDto'];
 export type RequisitosDoDocumentoInput = components['schemas']['RequisitosDoDocumentoInput'];
-
 export { VocabulariosDoPrazoEDaValidadeApi } from './vocabularios-do-prazo-e-da-validade.api';
 export { AplicabilidadeCodigo, RegraRemanejamentoModalidadeCodigo } from './schema';
 export { VocabulariosDaDeliberacaoApi } from './vocabularios-da-deliberacao.api';
@@ -379,15 +381,12 @@ export {
   type EsquemasDoDocumento,
 } from './esquemas-do-documento';
 
-export { PapelDaPublicacaoPrevistaCodigo } from './schema';
-
 export type {
   AnaliseDaRetificacaoRequest,
   AnaliseDaRetificacaoResponse,
 } from './retificacao-do-processo.api';
 
 export type ProblemDetails = components['schemas']['ProblemDetails'];
-
 export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request';
 export { distribuicoesDoProcessoRequest } from './distribuicoes-do-processo.request';
 export { CapacidadesNaBancaApi } from './capacidades-na-banca.api';
@@ -396,5 +395,6 @@ export { DecisoesDaHomologacaoApi } from './decisoes-da-homologacao.api';
 export * from './decisoes-da-homologacao.contrato';
 export * from './limite-do-pedido';
 export * from './apuracao-da-homologacao.contrato';
+export { VocabulariosDaApuracaoApi } from './vocabularios-da-apuracao.api';
 export { apuracaoDaHomologacaoRequest } from './apuracao-da-homologacao.request';
 export { IdentificadoresDaApuracaoApi } from './identificadores-da-apuracao.api';

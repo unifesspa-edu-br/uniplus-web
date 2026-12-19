@@ -12,7 +12,7 @@ export function apuracaoDaHomologacaoRequest(
   return {
     url: rotaDaApuracao(basePath, local),
     params: janelaDaPagina(paramsDaApuracao(filtro), pagina).set('include_total', true),
-    context: withVendorMime('inscricao-do-processo', 1),
+    context: withVendorMime('apuracao-da-homologacao', 1),
   };
 }
 
@@ -29,8 +29,8 @@ export function rotaDaApuracao(basePath: string, local: LocalDaApuracao): string
 
 export function paramsDaApuracao(filtro: FiltroDaApuracao): HttpParams {
   let params = new HttpParams();
-  if (filtro.sugestao !== 'todas') params = params.set('sugestao', filtro.sugestao);
-  if (filtro.situacaoDoParecer !== 'todas') {
+  if (filtro.sugestao !== null) params = params.set('sugestao', filtro.sugestao);
+  if (filtro.situacaoDoParecer !== null) {
     params = params.set('situacaoDoParecer', filtro.situacaoDoParecer);
   }
   const numero = filtro.numeroDaInscricao?.trim();

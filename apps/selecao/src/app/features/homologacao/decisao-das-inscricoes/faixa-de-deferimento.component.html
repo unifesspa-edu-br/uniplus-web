@@ -22,9 +22,15 @@
         Deferir {{ formatar(total) }} {{ total === 1 ? 'inscrição' : 'inscrições' }} do filtro
       </button>
     } @else {
-      <p>Para deferir todas as sugeridas, filtre por «Sugere deferir» e «Sem parecer».</p>
+      <p>
+        Para deferir todas, filtre as inscrições que a apuração recomenda deferir e que ainda não
+        têm parecer.
+      </p>
     }
   } @else {
-    <p>Para deferir todas as sugeridas, filtre por «Sugere deferir» e «Sem parecer».</p>
+    <p>
+      Para deferir todas, filtre as inscrições que a apuração recomenda deferir e que ainda não têm
+      parecer.
+    </p>
   }
 </div>
