@@ -10,7 +10,7 @@ export interface LinhaDaDecisao {
   readonly explicacaoDoBloqueio: string | null;
   readonly evidencia: readonly string[];
   readonly parecerVigente: {
-    readonly rotulo: 'Deferida' | 'Indeferida';
+    readonly rotulo: string;
     readonly decididoEm: string;
   } | null;
   readonly nomeAcessivel: string;
@@ -58,13 +58,9 @@ function sugestaoDaLinha(item: ItemDaApuracaoDto) {
 }
 
 function parecerDaLinha(item: ItemDaApuracaoDto): LinhaDaDecisao['parecerVigente'] {
-  const parecer = item.parecerVigente;
-  return parecer
-    ? {
-        rotulo: parecer.resultado === 'DEFERIDA' ? 'Deferida' : 'Indeferida',
-        decididoEm: parecer.decididoEm,
-      }
-    : null;
+  const resultado = item.parecerVigente?.resultado;
+  const decididoEm = item.parecerVigente?.decididoEm;
+  return resultado && decididoEm ? { rotulo: resultado.rotulo, decididoEm } : null;
 }
 
 export function linhaDaDecisao(item: ItemDaApuracaoDto): LinhaDaDecisao {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ItemDaApuracaoDto } from '@uniplus/shared-data/selecao';
 import { linhaDaDecisao } from './linha-da-decisao';
 import {
   blocosDoPedido,
@@ -29,16 +30,37 @@ describe('pedido de deferimento', () => {
     expect(blocos.flat()).toEqual(ids);
   });
   it('seleciona somente elegíveis sem parecer', () => {
-    const base = { inscricaoId: 'a', sugestao: { codigo: 'DEFERIR', rotulo: 'Sugere deferir' } };
+    const base: ItemDaApuracaoDto = {
+      inscricaoId: 'a',
+      sugestao: {
+        codigo: 'DEFERIR' as NonNullable<ItemDaApuracaoDto['sugestao']>['codigo'],
+        rotulo: 'Sugere deferir',
+      },
+    };
     expect(
       idsParaDeferirNaPagina([
         linhaDaDecisao(base),
         linhaDaDecisao({
           ...base,
           inscricaoId: 'b',
-          parecerVigente: { resultado: 'DEFERIDA', motivoId: 'm', decididoEm: 'data' },
+          parecerVigente: {
+            resultado: {
+              codigo: 'DEFERIDA' as NonNullable<
+                NonNullable<ItemDaApuracaoDto['parecerVigente']>['resultado']
+              >['codigo'],
+              rotulo: 'Deferida',
+            },
+            motivoId: 'm',
+            decididoEm: 'data',
+          },
         }),
-        linhaDaDecisao({ inscricaoId: 'c', sugestao: { codigo: 'NAO_DEFERIR', rotulo: 'Não' } }),
+        linhaDaDecisao({
+          inscricaoId: 'c',
+          sugestao: {
+            codigo: 'NAO_DEFERIR' as NonNullable<ItemDaApuracaoDto['sugestao']>['codigo'],
+            rotulo: 'Não',
+          },
+        }),
       ]),
     ).toEqual(['a']);
   });

@@ -1,10 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { VENDOR_MIME_TOKEN } from '@uniplus/shared-core/http';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IdentificadoresDaApuracaoApi } from './identificadores-da-apuracao.api';
 import { SELECAO_BASE_PATH } from './tokens';
+import { SugestaoNaApuracaoCodigo, SituacaoDoParecerNaApuracaoCodigo } from './schema';
 
 const local = { processoId: 'p/1', faseId: 'f 1', bancaId: 'b/1' };
 const rota =
@@ -16,7 +17,7 @@ describe('IdentificadoresDaApuracaoApi', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '/base' },
       ],
@@ -28,14 +29,13 @@ describe('IdentificadoresDaApuracaoApi', () => {
 
   it('pede até mil identificadores omitindo filtros padrão', () => {
     api
-      .listar(local, { sugestao: 'todas', situacaoDoParecer: 'todas', numeroDaInscricao: ' ' })
+      .listar(local, { sugestao: null, situacaoDoParecer: null, numeroDaInscricao: ' ' })
       .subscribe();
     const req = http.expectOne(`${rota}?limit=1000`);
     expect(req.request.method).toBe('GET');
-    expect(req.request.context.get(VENDOR_MIME_TOKEN)).toEqual({
-      resource: 'inscricao-do-processo',
-      version: 1,
-    });
+    expect(req.request.headers.get('Accept')).toBe(
+      'application/vnd.uniplus.identificador-da-inscricao-na-apuracao.v1+json',
+    );
     req.flush([]);
   });
 
@@ -43,12 +43,16 @@ describe('IdentificadoresDaApuracaoApi', () => {
     api
       .listar(
         local,
-        { sugestao: 'deferir', situacaoDoParecer: 'com-parecer', numeroDaInscricao: ' 123 ' },
+        {
+          sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
+          situacaoDoParecer: SituacaoDoParecerNaApuracaoCodigo.COM_PARECER,
+          numeroDaInscricao: ' 123 ',
+        },
         'proximo',
       )
       .subscribe();
     const req = http.expectOne(
-      `${rota}?sugestao=deferir&situacaoDoParecer=com-parecer&numeroDaInscricao=123&cursor=proximo&direction=next`,
+      `${rota}?sugestao=DEFERIR&situacaoDoParecer=COM_PARECER&numeroDaInscricao=123&cursor=proximo&direction=next`,
     );
     req.flush([]);
   });

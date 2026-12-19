@@ -25,7 +25,7 @@ export class IdentificadoresDaApuracaoApi {
       `${rotaDaApuracao(this.basePath, local)}/identificadores`,
       {
         params: janelaDaPagina(paramsDaApuracao(filtro), { cursor }, INSCRICOES_POR_PEDIDO),
-        context: withVendorMime('inscricao-do-processo', 1),
+        context: withVendorMime('identificador-da-inscricao-na-apuracao', 1),
       },
     );
   }

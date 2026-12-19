@@ -11,8 +11,8 @@ import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
 
 const local = { processoId: 'p', faseId: 'f', bancaId: 'b' };
 const filtro = {
-  sugestao: 'todas',
-  situacaoDoParecer: 'todas',
+  sugestao: null,
+  situacaoDoParecer: null,
   numeroDaInscricao: 'numero-ficticio',
 } as const;
 const headers = new HttpHeaders();
@@ -82,8 +82,8 @@ describe('DeferimentoEmConjunto', () => {
     await servico.executar(local, 'motivo', { tipo: 'filtro', filtro, quantidade: 2400 });
     expect(listar.mock.calls[0][1]).toEqual({
       ...filtro,
-      sugestao: 'deferir',
-      situacaoDoParecer: 'sem-parecer',
+      sugestao: 'DEFERIR',
+      situacaoDoParecer: 'SEM_PARECER',
     });
     expect(decidir.mock.calls.map((c) => c[1].inscricaoIds.length)).toEqual([1000, 1000, 400]);
     expect(decidir.mock.calls.flatMap((c) => c[1].inscricaoIds)).toEqual(

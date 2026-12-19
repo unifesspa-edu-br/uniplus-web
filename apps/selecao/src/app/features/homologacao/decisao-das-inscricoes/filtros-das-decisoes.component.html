@@ -1,14 +1,21 @@
 <fieldset>
   <legend class="sr-only">Filtros da lista</legend>
+  @if (falha()) {
+    <p role="alert">Não foi possível carregar as opções dos filtros.</p>
+  }
   <ui-select
     fieldLabel="Sugestão da apuração"
-    [choices]="sugestoes"
+    [choices]="sugestoes()"
+    placeholderText="Todas"
+    [carregandoOpcoes]="carregandoOpcoes()"
     [formControl]="sugestao"
     (escolhido)="mudarSugestao(sugestao.value)"
   />
   <ui-select
     fieldLabel="Parecer registrado"
-    [choices]="situacoes"
+    [choices]="situacoes()"
+    placeholderText="Todas"
+    [carregandoOpcoes]="carregandoOpcoes()"
     [formControl]="situacao"
     (escolhido)="mudarSituacao(situacao.value)"
   />

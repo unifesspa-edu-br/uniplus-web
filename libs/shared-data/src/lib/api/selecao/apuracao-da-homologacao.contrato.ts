@@ -1,50 +1,20 @@
-// Tipos provisórios até a API publicar o contrato; depois serão aliases de components['schemas'].
 import type { LocalDaDecisao } from './decisoes-da-homologacao.contrato';
+import type { components } from './schema';
+import type { SugestaoNaApuracaoCodigo, SituacaoDoParecerNaApuracaoCodigo } from './schema';
 
 export type LocalDaApuracao = LocalDaDecisao;
+export type CondicaoDto = components['schemas']['CondicaoDaApuracaoDto'];
+export type AlternativaDto = components['schemas']['AlternativaDaApuracaoDto'];
+export type IdentificadorDaInscricaoDto = components['schemas']['IdentificadorDaInscricaoDto'];
+export type ItemDaApuracaoDto = components['schemas']['ApuracaoDaInscricaoDto'];
+export type ParecerVigenteDaApuracaoDto = components['schemas']['ParecerVigenteDaApuracaoDto'];
+export type SugestaoNaApuracao = components['schemas']['SugestaoNaApuracao'];
+export type SituacaoDoParecerNaApuracao = components['schemas']['SituacaoDoParecerNaApuracao'];
 
 export interface FiltroDaApuracao {
-  readonly sugestao: 'todas' | 'deferir' | 'nao-deferir' | 'sem-sugestao';
-  readonly situacaoDoParecer: 'todas' | 'sem-parecer' | 'com-parecer';
+  readonly sugestao: SugestaoNaApuracaoCodigo | null;
+  readonly situacaoDoParecer: SituacaoDoParecerNaApuracaoCodigo | null;
   readonly numeroDaInscricao: string | null;
-}
-
-interface CodigoERotulo {
-  readonly codigo: string;
-  readonly rotulo: string;
-}
-
-export interface CondicaoDto {
-  readonly posicao: number;
-  readonly tipo: string;
-  readonly edicaoDoExame?: number | null;
-  readonly situacao: CodigoERotulo;
-  readonly evidencia?: {
-    readonly forma: CodigoERotulo;
-    readonly partesRecebidas: number | null;
-    readonly totalDePartes: number | null;
-  };
-}
-
-export interface AlternativaDto {
-  readonly posicao: number;
-  readonly condicoes: readonly CondicaoDto[];
-}
-
-export interface IdentificadorDaInscricaoDto {
-  readonly inscricaoId: string;
-  readonly numeroInscricao?: string;
-}
-
-export interface ItemDaApuracaoDto extends IdentificadorDaInscricaoDto {
-  readonly sugestao?: CodigoERotulo;
-  readonly alternativas?: readonly AlternativaDto[];
-  readonly apuracaoRecusada?: CodigoERotulo;
-  readonly parecerVigente?: {
-    readonly resultado: 'DEFERIDA' | 'INDEFERIDA';
-    readonly motivoId: string;
-    readonly decididoEm: string;
-  };
 }
 
 export const CABECALHO_DA_VERSAO_REGENTE = 'X-Versao-Regente-Id';
