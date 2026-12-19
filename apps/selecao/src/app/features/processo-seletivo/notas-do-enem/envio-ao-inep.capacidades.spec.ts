@@ -1,9 +1,10 @@
-import { HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { envioAoInep } from './envios-ao-inep.testing';
+import { respostaDeProblema } from './importacao-de-notas.testing';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
   ROTA_EDICAO,
@@ -36,7 +37,7 @@ describe('Partes do envio e capacidades', () => {
     vi.restoreAllMocks();
   });
 
-  async function abrirGeracao(consultar: boolean): Promise<void> {
+  async function gerarEnvio(consultar: boolean): Promise<TestRequest> {
     capacidadesDaTela.set({
       ...SEM_CAPACIDADES,
       gerarEnvioAoInep: true,
@@ -47,7 +48,12 @@ describe('Partes do envio e capacidades', () => {
     else selecionarEdicao(tela.host, 'envio', '2025');
     tela.fixture.detectChanges();
     tela.host.querySelector<HTMLButtonElement>('sel-envio-ao-inep button.btn--primary')?.click();
-    controller.expectOne(ROTA).flush(ENVIO, { status: 201, statusText: 'Created' });
+    return controller.expectOne(ROTA);
+  }
+
+  async function abrirGeracao(consultar: boolean): Promise<void> {
+    const pedido = await gerarEnvio(consultar);
+    pedido.flush(ENVIO, { status: 201, statusText: 'Created' });
     await tick();
     if (consultar) controller.expectOne(ROTA).flush([ENVIO]);
     await tela.fixture.whenStable();
@@ -89,6 +95,26 @@ describe('Partes do envio e capacidades', () => {
     expect(partes?.textContent).toContain('Retorno');
     expect(partes?.textContent).not.toContain('Ação');
     expect(partes?.querySelector('button')).toBeNull();
+  });
+
+  it('mostra a recusa de falta de permissão ao gerar o envio', async () => {
+    const pedido = await gerarEnvio(true);
+    const [corpo, opcoes] = respostaDeProblema(403, {
+      type: 'about:blank',
+      title: 'Recusa',
+      status: 403,
+      code: 'uniplus.auth.forbidden',
+    });
+    pedido.flush(corpo, opcoes);
+    await tick();
+    await tela.fixture.whenStable();
+    tela.fixture.detectChanges();
+    const alerta = tela.host.querySelector('sel-envio-ao-inep [role="alert"]');
+    expect(alerta?.textContent).toContain('equipe responsável');
+    expect(document.activeElement).toBe(alerta);
+    expect(tela.host.querySelector('sel-partes-do-envio')).toBeNull();
+    expect(tela.host.textContent).not.toContain('Envio gerado');
+    controller.expectNone(ROTA);
   });
 
   it('mostra a recusa sem consultar os envios', async () => {
