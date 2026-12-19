@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Injector,
   computed,
   effect,
@@ -18,7 +19,9 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 
-import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { PedidoIncerto } from '../../../envio-de-comando/pedido-incerto';
+import { EnviosDasBancas } from './envios-das-bancas';
+import { identificacaoDaRevogacao } from './pedidos-incertos-da-composicao';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { TEXTO_DA_RESPOSTA_INCERTA, recusaVista } from './recusas-da-composicao';
@@ -41,10 +44,14 @@ let semente = 0;
       [visible]="designacao() !== null"
       (visibleChange)="fechar($event)"
       heading="Revogar a designação"
-      [dismissible]="!envio.enviando()"
+      [dismissible]="!envio().enviando()"
     >
       <div [id]="idDoCorpo">
-        <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
+        <sel-recusa-no-dialogo
+          [recusa]="recusa()"
+          [textoIncerto]="textoIncerto"
+          [complemento]="pedidoIncerto().aviso()"
+        />
         <p>
           Revogar a designação de <strong>{{ nome() }}</strong
           >? A revogação vale na hora, sem aprovação, e não pode ser desfeita. O acesso da pessoa à
@@ -52,12 +59,12 @@ let semente = 0;
           novo e confirmar a composição.
         </p>
       </div>
-      <p role="status" class="sr-only">{{ envio.enviando() ? 'Revogando a designação…' : '' }}</p>
+      <p role="status" class="sr-only">{{ envio().enviando() ? 'Revogando a designação…' : '' }}</p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="envio.enviando()"
+          [disabled]="envio().enviando()"
           (click)="designacao.set(null)"
         >
           Cancelar
@@ -65,14 +72,14 @@ let semente = 0;
         <button
           type="button"
           class="btn btn--danger"
-          [attr.aria-disabled]="envio.enviando() ? 'true' : null"
-          [attr.aria-busy]="envio.enviando() ? 'true' : null"
+          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+          [attr.aria-busy]="envio().enviando() ? 'true' : null"
           (click)="revogar()"
         >
-          @if (envio.enviando()) {
+          @if (envio().enviando()) {
             <ui-spinner spinnerSize="sm" />
           }
-          Revogar designação
+          {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Revogar designação' }}
         </button>
       </ng-container>
     </ui-dialog>
@@ -91,15 +98,36 @@ export class RevogarDesignacaoDialogComponent {
   private readonly notificacoes = inject(NotificationService);
   private readonly injector = inject(Injector);
 
-  protected readonly envio = new EnvioDoComando();
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly envios = inject(EnviosDasBancas);
+  private readonly ocioso = new PedidoIncerto(identificacaoDaRevogacao);
+  protected readonly pedidoIncerto = computed(() => {
+    const alvo = this.designacao();
+    return alvo ? this.envios.daBanca(this.local()).revogacao(alvo.designacaoId) : this.ocioso;
+  });
+  protected readonly envio = computed(() => this.pedidoIncerto().envio);
   protected readonly idDoCorpo = `sel-revogar-designacao-${++semente}`;
-  protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), {}));
+  protected readonly recusa = computed(() => recusaVista(this.envio().recusa(), {}));
   protected readonly nome = computed(() => this.designacao()?.nome ?? PESSOA_SEM_NOME);
 
   constructor() {
+    effect(() => this.reabrirPedido());
     effect(() => {
-      if (this.designacao() !== null) untracked(() => this.envio.recomecar());
+      if (this.designacao() !== null && this.pedidoIncerto().aceitaSemDono())
+        untracked(() => this.concluirRetomado());
     });
+  }
+
+  private reabrirPedido(): void {
+    const alvo = this.designacao();
+    const pedido = this.pedidoIncerto();
+    if (alvo !== null)
+      untracked(() =>
+        pedido.reabrir(
+          (retido) => this.designacao.set(retido),
+          () => this.designacao.set(alvo),
+        ),
+      );
   }
 
   protected fechar(aberto: boolean): void {
@@ -107,14 +135,25 @@ export class RevogarDesignacaoDialogComponent {
   }
 
   protected async revogar(): Promise<void> {
-    const alvo = this.designacao();
-    if (alvo === null || this.envio.enviando()) return;
-    const aceito = await this.envio.enviar(null, (contexto) =>
-      this.api.revogarDesignacao(this.local(), alvo.designacaoId, contexto),
+    const pedido = this.pedidoIncerto();
+    const alvo = pedido.retido() ?? this.designacao();
+    if (alvo === null || pedido.envio.enviando()) return;
+    const local = this.local();
+    const aceito = await pedido.enviar(alvo, null, (contexto) =>
+      this.api.revogarDesignacao(local, alvo.designacaoId, contexto),
     );
+    if (!this.destroyRef.destroyed && this.pedidoIncerto() === pedido) this.concluirEnvio(aceito);
+  }
+
+  private concluirEnvio(aceito: boolean): void {
     this.atualizar.emit();
     if (aceito) this.concluir();
     else levarOFocoARecusa(this.injector, this.idDoCorpo);
+  }
+
+  private concluirRetomado(): void {
+    this.atualizar.emit();
+    this.concluir();
   }
 
   private concluir(): void {
