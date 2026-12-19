@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Injector,
   computed,
   effect,
@@ -29,10 +30,11 @@ import {
   CampoDeDataEHoraComponent,
   MENSAGEM_DE_DATA_INCOMPLETA,
 } from './campo-de-data-e-hora.component';
-import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { EnviosDasBancas } from './envios-das-bancas';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-substituicao';
 import { pedidoDeSubstituicao } from './pedidos-da-composicao';
+import type { RetidoDaSubstituicao } from './pedidos-incertos-da-composicao';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { TEXTO_DA_RESPOSTA_INCERTA, erroDoCampo, recusaVista } from './recusas-da-composicao';
 import { LIMITE_DO_MOTIVO, textoDoLimite } from './situacao-da-composicao';
@@ -91,13 +93,24 @@ export class SubstituirPresidenciaDialogComponent {
   private readonly notificacoes = inject(NotificationService);
   private readonly injector = inject(Injector);
 
-  protected readonly envio = new EnvioDoComando();
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly envios = inject(EnviosDasBancas);
+  protected readonly pedidoIncerto = computed(() => this.envios.daBanca(this.local()).substituicao);
+  protected readonly envio = computed(() => this.pedidoIncerto().envio);
   protected readonly idDoCorpo = `sel-substituir-presidencia-${++semente}`;
   protected readonly dicaDoMotivo = textoDoLimite(LIMITE_DO_MOTIVO);
   protected readonly conferido = signal(false);
-  protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), CAMPO_DA_RECUSA));
-  protected readonly quemSeSubstitui = computed(() => opcoesDeQuemSeSubstitui(this.composicao()));
-  protected readonly quemSubstitui = computed(() => opcoesDeQuemSubstitui(this.composicao()));
+  protected readonly recusa = computed(() => recusaVista(this.envio().recusa(), CAMPO_DA_RECUSA));
+  protected readonly quemSeSubstitui = computed(
+    () =>
+      this.pedidoIncerto().pendente()?.opcoesDeQuemSeSubstitui ??
+      opcoesDeQuemSeSubstitui(this.composicao()),
+  );
+  protected readonly quemSubstitui = computed(
+    () =>
+      this.pedidoIncerto().pendente()?.opcoesDeQuemSubstitui ??
+      opcoesDeQuemSubstitui(this.composicao()),
+  );
   protected readonly form = new FormGroup({
     substituida: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     substituta: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -111,7 +124,14 @@ export class SubstituirPresidenciaDialogComponent {
 
   constructor() {
     effect(() => {
-      if (this.aberto()) untracked(() => this.recomecar());
+      if (this.aberto()) {
+        this.pedidoIncerto();
+        untracked(() => this.iniciar());
+      }
+    });
+    effect(() => {
+      if (this.aberto() && this.pedidoIncerto().aceitaSemDono())
+        untracked(() => this.concluirRetomado());
     });
   }
 
@@ -123,19 +143,45 @@ export class SubstituirPresidenciaDialogComponent {
   }
 
   protected async registrar(): Promise<void> {
-    if (this.envio.enviando()) return;
+    if (this.envio().enviando()) return;
     this.conferido.set(true);
-    if (this.form.invalid) {
+    if (!this.pedidoIncerto().retido() && this.form.invalid) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
-    const pedido = pedidoDeSubstituicao(this.form.getRawValue());
-    const aceito = await this.envio.enviar(pedido, (contexto) =>
-      this.api.registrarSubstituicao(this.local(), pedido, contexto),
+    await this.enviar();
+  }
+
+  private async enviar(): Promise<void> {
+    const incerto = this.pedidoIncerto();
+    const retido = incerto.retido() ?? this.prepararPedido();
+    const pedido = retido.pedido;
+    const local = this.local();
+    const aceito = await incerto.enviar(retido, pedido, (contexto) =>
+      this.api.registrarSubstituicao(local, pedido, contexto),
     );
+    if (!this.destroyRef.destroyed && this.pedidoIncerto() === incerto) this.concluirEnvio(aceito);
+  }
+
+  private prepararPedido(): RetidoDaSubstituicao {
+    const dados = this.form.getRawValue();
+    return {
+      pedido: pedidoDeSubstituicao(dados),
+      dados,
+      opcoesDeQuemSeSubstitui: this.quemSeSubstitui(),
+      opcoesDeQuemSubstitui: this.quemSubstitui(),
+    };
+  }
+
+  private concluirEnvio(aceito: boolean): void {
     this.atualizar.emit();
     if (aceito) this.concluir();
     else levarOFocoARecusa(this.injector, this.idDoCorpo);
+  }
+
+  private concluirRetomado(): void {
+    this.atualizar.emit();
+    this.concluir();
   }
 
   private concluir(): void {
@@ -143,10 +189,20 @@ export class SubstituirPresidenciaDialogComponent {
     this.aberto.set(false);
   }
 
-  private recomecar(): void {
+  private iniciar(): void {
+    this.pedidoIncerto().reabrir(
+      (retido) => this.restaurar(retido),
+      () => this.limpar(),
+    );
+  }
+
+  private restaurar(retido: RetidoDaSubstituicao): void {
+    this.form.setValue(retido.dados);
+  }
+
+  private limpar(): void {
     this.form.reset();
     this.conferido.set(false);
-    this.envio.recomecar();
   }
 
   private erroLocal(campo: CampoDoFormulario): string {
