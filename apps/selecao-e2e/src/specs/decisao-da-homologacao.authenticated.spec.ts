@@ -50,6 +50,7 @@ test('quem pode decidir vê a tabela sem CPF nem nome, inclusive inscrição sem
   await page.goto(
     `/processo-seletivo/${ID_DO_PROCESSO_COMPLETO}/fases/${FASE}/bancas/${BANCA}/decisao-da-homologacao`,
   );
+  await page.getByLabel('Parecer registrado').selectOption({ label: 'Todas' });
   const tabela = page.getByRole('table');
   await expect(tabela.getByText('2027000001')).toBeVisible();
   await expect(tabela.getByText('2027000002')).toBeVisible();
@@ -86,6 +87,17 @@ test('resultado publicado mantém a consulta e impede pareceres', async ({ page 
     page.getByText('O resultado desta etapa já foi publicado e não aceita novo parecer.').first(),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: /^(Deferir|Indeferir)/ })).toHaveCount(0);
+});
+
+test('filtra inscrições com parecer e apresenta o resultado recebido', async ({ page }) => {
+  await abrir(page);
+  await page.getByLabel('Parecer registrado').selectOption({ label: 'Com parecer' });
+  const tabela = page.getByRole('table');
+  await expect(tabela.getByText('2027000002')).toBeVisible();
+  await expect(tabela.getByText(/Indeferida/)).toBeVisible();
+  await expect(tabela.getByText('2027000001')).toHaveCount(0);
+  await page.getByLabel('Parecer registrado').selectOption({ label: 'Todas' });
+  await expect(tabela.getByText('2027000001')).toBeVisible();
 });
 
 test('sem sugestão de deferimento a ação é bloqueada e explicada', async ({ page }) => {

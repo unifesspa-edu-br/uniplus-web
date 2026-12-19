@@ -39,17 +39,16 @@ function motivo(id: string, sentido: string) {
 
 function correspondeSugestao(item: ItemDaApuracaoDto, params: URLSearchParams): boolean {
   const sugestao = params.get('sugestao');
-  const codigo = sugestao === 'deferir' ? 'DEFERIR' : 'NAO_DEFERIR';
-  if (sugestao === 'sem-sugestao' && item.sugestao) return false;
-  if (sugestao && sugestao !== 'sem-sugestao' && item.sugestao?.codigo !== codigo) return false;
+  if (sugestao === 'SEM_SUGESTAO') return !item.sugestao;
+  if (sugestao && item.sugestao?.codigo !== sugestao) return false;
   return true;
 }
 
 function corresponde(item: ItemDaApuracaoDto, params: URLSearchParams): boolean {
   if (!correspondeSugestao(item, params)) return false;
   const situacao = params.get('situacaoDoParecer');
-  if (situacao === 'sem-parecer' && item.parecerVigente) return false;
-  if (situacao === 'com-parecer' && !item.parecerVigente) return false;
+  if (situacao === 'SEM_PARECER' && item.parecerVigente) return false;
+  if (situacao === 'COM_PARECER' && !item.parecerVigente) return false;
   const numero = params.get('numeroDaInscricao');
   return !numero || item.numeroInscricao === numero;
 }
@@ -138,12 +137,43 @@ async function mockarLeituras(page: Page, opcoes: OpcoesDaDecisao): Promise<void
   );
 }
 
+async function mockarVocabularios(page: Page): Promise<void> {
+  await mockarSugestoes(page);
+  await mockarSituacoes(page);
+}
+
+async function mockarSugestoes(page: Page): Promise<void> {
+  await responder(
+    page,
+    /\/api\/selecao\/vocabularios\/sugestoes-apuracao(?:\?.*)?$/,
+    [
+      { codigo: 'DEFERIR', rotulo: 'Sugere deferir' },
+      { codigo: 'NAO_DEFERIR', rotulo: 'Não sugere deferir' },
+      { codigo: 'SEM_SUGESTAO', rotulo: 'Sem sugestão' },
+    ],
+    { ...CORS, 'content-type': 'application/vnd.uniplus.sugestao-apuracao.v1+json' },
+  );
+}
+
+async function mockarSituacoes(page: Page): Promise<void> {
+  await responder(
+    page,
+    /\/api\/selecao\/vocabularios\/situacoes-parecer-apuracao(?:\?.*)?$/,
+    [
+      { codigo: 'SEM_PARECER', rotulo: 'Sem parecer' },
+      { codigo: 'COM_PARECER', rotulo: 'Com parecer' },
+    ],
+    { ...CORS, 'content-type': 'application/vnd.uniplus.situacao-parecer-apuracao.v1+json' },
+  );
+}
+
 export async function mockarDecisaoDaHomologacao(
   page: Page,
   opcoes: OpcoesDaDecisao,
 ): Promise<EnvioDaDecisao[]> {
   const envios: EnvioDaDecisao[] = [];
   await mockarLeituras(page, opcoes);
+  await mockarVocabularios(page);
   await page.route(/\/decisoes-da-homologacao(?:\?.*)?$/, (route) =>
     route.request().method() === 'OPTIONS'
       ? route.fulfill(SEM_CONTEUDO)
