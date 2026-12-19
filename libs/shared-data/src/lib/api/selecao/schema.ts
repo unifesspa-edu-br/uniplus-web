@@ -4313,7 +4313,7 @@ export interface components {
             readonly regraArredondamento?: components["schemas"]["DocumentoDaConfiguracaoComunsReferenciaDeRegra"];
             /**
              * Casas de arredondamento
-             * @description Casas decimais da nota arredondada. Ausente quando a classificação é importada.
+             * @description Casas decimais da nota arredondada, no máximo 4. Ausente quando a classificação é importada.
              */
             readonly casasArredondamento?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
