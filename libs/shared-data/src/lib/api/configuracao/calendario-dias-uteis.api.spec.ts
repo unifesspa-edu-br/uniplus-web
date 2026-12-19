@@ -51,6 +51,8 @@ const diaMunicipal: DiaNaoUtilDto = {
 
 const comandoValido: CriarCalendarioDiasUteisCommand = {
   versaoDoCalendario: '2026.1',
+  inicioDaCobertura: '2026-01-01',
+  fimDaCobertura: '2026-12-31',
   diasNaoUteis: [itemMunicipal],
 };
 
@@ -138,6 +140,8 @@ describe('CalendarioDiasUteisApi', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.headers.get('Accept')).toBe('application/json');
     expect(req.request.headers.get('Idempotency-Key')).toBe(IDEMPOTENCY_KEY);
+    expect(req.request.body.inicioDaCobertura).toBe('2026-01-01');
+    expect(req.request.body.fimDaCobertura).toBe('2026-12-31');
     expect(req.request.body.diasNaoUteis[0]).toMatchObject({
       municipioIbge: '1504208',
       municipioNome: 'Marabá',
