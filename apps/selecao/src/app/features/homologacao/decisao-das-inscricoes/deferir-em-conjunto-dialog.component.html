@@ -1,12 +1,19 @@
 <ui-dialog [(visible)]="aberto" heading="Deferir inscrições" [dismissible]="!ocupado()">
   <div [id]="idDoCorpo">
     <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
-    @if (contagem() === 0) {
+    @if (contagemExibida() === 0) {
       <p>Não há inscrições para deferir neste escopo.</p>
     } @else {
       <p>
-        {{ contagem() === 1 ? 'A' : 'As' }} {{ contagem() }}
-        {{ contagem() === 1 ? 'inscrição' : 'inscrições' }} {{ descricaoDoEscopo() }}
+        {{ contagemExibida() === 1 ? 'A' : 'As' }} {{ contagemExibida() }}
+        {{ contagemExibida() === 1 ? 'inscrição' : 'inscrições' }} {{ descricaoExibida() }}
+      </p>
+    }
+    @if (servico.incerta()) {
+      <p role="status">
+        Este é o envio anterior, sem confirmação ({{ contagemExibida() }}
+        {{ contagemExibida() === 1 ? 'inscrição' : 'inscrições' }} {{ descricaoExibida() }}).
+        Repita-o para saber o resultado; só depois é possível deferir outro grupo.
       </p>
     }
     @if (catalogo.erro()) {

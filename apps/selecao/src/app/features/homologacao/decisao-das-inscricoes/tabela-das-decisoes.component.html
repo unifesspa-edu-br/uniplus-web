@@ -53,6 +53,7 @@
                       type="button"
                       class="btn btn--sm"
                       [attr.aria-label]="'Deferir ' + linha.nomeAcessivel"
+                      [disabled]="carregando()"
                       [attr.aria-disabled]="!linha.podeDeferir ? 'true' : null"
                       [attr.aria-describedby]="
                         !linha.podeDeferir ? 'bloqueio-decisao-' + indice : null
@@ -71,6 +72,7 @@
                       type="button"
                       class="btn btn--secondary btn--sm"
                       [attr.aria-label]="'Indeferir ' + linha.nomeAcessivel"
+                      [disabled]="carregando()"
                       (click)="indeferir.emit(linha)"
                     >
                       Indeferir

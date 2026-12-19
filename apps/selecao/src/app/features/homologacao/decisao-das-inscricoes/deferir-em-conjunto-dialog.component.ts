@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Injector,
   computed,
   effect,
@@ -59,6 +60,7 @@ export class DeferirEmConjuntoDialogComponent {
   readonly mudouAConfiguracao = output<void>();
   readonly resultadoFoiPublicado = output<void>();
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private notificadas = 0;
   protected readonly catalogo = inject(MotivosDaHomologacao);
   protected readonly leitura = acompanharLeitura({
@@ -76,6 +78,18 @@ export class DeferirEmConjuntoDialogComponent {
   });
   protected readonly quantidadeAtual = signal<number | null>(null);
   protected readonly contagem = computed(() => this.quantidadeAtual() ?? this.quantidade());
+  private readonly envioAtual = signal<{ descricao: string; quantidade: number } | null>(null);
+  private readonly envioExibido = computed(() =>
+    this.servico.incerta() || ['lendo', 'enviando', 'interrompido'].includes(this.servico.etapa())
+      ? this.envioAtual()
+      : null,
+  );
+  protected readonly contagemExibida = computed(
+    () => this.envioExibido()?.quantidade ?? this.contagem(),
+  );
+  protected readonly descricaoExibida = computed(
+    () => this.envioExibido()?.descricao ?? this.descricaoDoEscopo(),
+  );
   protected readonly ocupado = computed(() => ['lendo', 'enviando'].includes(this.servico.etapa()));
   private readonly confirmacaoBloqueada = computed(
     () => this.ocupado() || this.servico.etapa() === 'interrompido' || this.contagem() === 0,
@@ -84,7 +98,7 @@ export class DeferirEmConjuntoDialogComponent {
   protected readonly opcoes = computed(() =>
     this.catalogo.favoraveis().map((m) => ({ value: m.id, label: m.descricao })),
   );
-  protected readonly confirmacao = computed(() => textoDaConfirmacao(this.contagem()));
+  protected readonly confirmacao = computed(() => textoDaConfirmacao(this.contagemExibida()));
 
   constructor() {
     effect(() => {
@@ -102,6 +116,7 @@ export class DeferirEmConjuntoDialogComponent {
     const escopo = this.escopo();
     const quantidade = this.quantidadeAtual();
     this.servico.recomecar();
+    this.envioAtual.set({ descricao: this.descricaoDoEscopo(), quantidade: this.contagem() });
     await this.servico.executar(
       this.local(),
       this.motivo.value,
@@ -120,6 +135,7 @@ export class DeferirEmConjuntoDialogComponent {
   }
 
   private terminar(): void {
+    if (this.destroyRef.destroyed) return;
     if (this.servico.etapa() === 'interrompido' && mudouConfiguracao(this.servico.recusa())) {
       this.notificarDecididas();
       this.mudouAConfiguracao.emit();
@@ -135,6 +151,7 @@ export class DeferirEmConjuntoDialogComponent {
     if (this.servico.incerta()) return;
     this.notificadas = 0;
     this.servico.recomecar();
+    this.envioAtual.set(null);
     this.quantidadeAtual.set(null);
     this.motivo.reset();
     this.catalogo.carregar();
