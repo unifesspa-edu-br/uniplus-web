@@ -163,10 +163,35 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     escolher();
     await confirmar();
     expect(elemento('[role="alert"]').textContent).toContain('agora é 1 inscrição');
+    expect(elemento('dialog').textContent).toContain('A 1 inscrição');
     expect(elemento('button.btn--primary').textContent).toContain('1 inscrição');
     expect(decidir).not.toHaveBeenCalled();
     await confirmar();
     expect(decidir).toHaveBeenCalledTimes(1);
+  });
+
+  it('informa que não há inscrições quando a contagem cai a zero', async () => {
+    iniciar({ tipo: 'filtro', filtro, quantidade: 2 }, 2);
+    escolher();
+    await confirmar();
+    expect(elemento('dialog').textContent).toContain('Não há inscrições para deferir');
+    expect(elemento('[role="alert"]').textContent).toContain('são 0 inscrições');
+    expect(fixture.nativeElement.querySelector('button.btn--primary')).toBeNull();
+    expect(decidir).not.toHaveBeenCalled();
+  });
+
+  it('avisa ao fechar quando o resultado foi publicado', async () => {
+    listar.mockReturnValue(
+      of(apiOk([], 200, new HttpHeaders({ 'X-Resultado-Publicado': 'true' }))),
+    );
+    iniciar({ tipo: 'filtro', filtro, quantidade: 2 }, 2);
+    escolher();
+    const emitido = vi.fn();
+    fixture.componentInstance.resultadoFoiPublicado.subscribe(emitido);
+    await confirmar();
+    elemento<HTMLButtonElement>('button.btn--tertiary:not([aria-label])').click();
+    fixture.detectChanges();
+    expect(emitido).toHaveBeenCalledTimes(1);
   });
 
   it('anuncia o progresso enquanto o segundo pedido está pendente', async () => {

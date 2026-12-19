@@ -57,6 +57,7 @@ export class DeferirEmConjuntoDialogComponent {
   readonly aberto = model(false);
   readonly decidido = output<number>();
   readonly mudouAConfiguracao = output<void>();
+  readonly resultadoFoiPublicado = output<void>();
   private readonly injector = inject(Injector);
   private notificadas = 0;
   protected readonly catalogo = inject(MotivosDaHomologacao);
@@ -74,14 +75,16 @@ export class DeferirEmConjuntoDialogComponent {
     validators: [Validators.required],
   });
   protected readonly quantidadeAtual = signal<number | null>(null);
+  protected readonly contagem = computed(() => this.quantidadeAtual() ?? this.quantidade());
   protected readonly ocupado = computed(() => ['lendo', 'enviando'].includes(this.servico.etapa()));
+  private readonly confirmacaoBloqueada = computed(
+    () => this.ocupado() || this.servico.etapa() === 'interrompido' || this.contagem() === 0,
+  );
   protected readonly recusa = computed(() => recusaDaDecisao(this.servico.recusa()));
   protected readonly opcoes = computed(() =>
     this.catalogo.favoraveis().map((m) => ({ value: m.id, label: m.descricao })),
   );
-  protected readonly confirmacao = computed(() =>
-    textoDaConfirmacao(this.quantidadeAtual() ?? this.quantidade()),
-  );
+  protected readonly confirmacao = computed(() => textoDaConfirmacao(this.contagem()));
 
   constructor() {
     effect(() => {
@@ -95,7 +98,7 @@ export class DeferirEmConjuntoDialogComponent {
   }
 
   protected async confirmar(): Promise<void> {
-    if (this.ocupado() || this.motivo.invalid || this.servico.etapa() === 'interrompido') return;
+    if (this.confirmacaoBloqueada() || this.motivo.invalid) return;
     const escopo = this.escopo();
     const quantidade = this.quantidadeAtual();
     this.servico.recomecar();
@@ -139,6 +142,7 @@ export class DeferirEmConjuntoDialogComponent {
 
   private aoFechar(): void {
     this.notificarDecididas();
+    if (this.servico.resultadoPublicado()) this.resultadoFoiPublicado.emit();
     if (!this.servico.incerta()) this.servico.recomecar();
   }
 

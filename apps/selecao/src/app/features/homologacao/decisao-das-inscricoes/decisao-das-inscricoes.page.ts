@@ -96,11 +96,25 @@ export class DecisaoDasInscricoesPage {
   constructor() {
     effect(() => {
       const local = this.local();
-      if (local) untracked(() => this.estado.iniciar(local));
+      untracked(() => {
+        this.limparDialogos();
+        if (local) this.estado.iniciar(local);
+      });
     });
     effect(() => {
       if (this.estado.acesso() === 'negado') untracked(() => this.negarAcesso());
     });
+  }
+
+  private limparDialogos(): void {
+    this.deferirAberto.set(false);
+    this.indeferirAberto.set(false);
+    this.conjuntoAberto.set(false);
+    this.inscricao.set(null);
+    this.escopo.set(null);
+    this.descricao.set('');
+    this.quantidade.set(0);
+    this.resultado.set('');
   }
 
   private negarAcesso(): void {
@@ -122,8 +136,8 @@ export class DecisaoDasInscricoesPage {
     this.quantidade.set(quantidade);
     this.descricao.set(
       pagina
-        ? `as ${quantidade} inscrições desta página que a apuração sugere deferir`
-        : `as ${quantidade} inscrições que a apuração sugere deferir neste filtro`,
+        ? 'desta página que a apuração sugere deferir'
+        : 'que a apuração sugere deferir neste filtro',
     );
     this.conjuntoAberto.set(true);
   }

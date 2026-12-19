@@ -1,7 +1,14 @@
 <ui-dialog [(visible)]="aberto" heading="Deferir inscrições" [dismissible]="!ocupado()">
   <div [id]="idDoCorpo">
     <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
-    <p>{{ descricaoDoEscopo() }}</p>
+    @if (contagem() === 0) {
+      <p>Não há inscrições para deferir neste escopo.</p>
+    } @else {
+      <p>
+        {{ contagem() === 1 ? 'A' : 'As' }} {{ contagem() }}
+        {{ contagem() === 1 ? 'inscrição' : 'inscrições' }} {{ descricaoDoEscopo() }}
+      </p>
+    }
     @if (catalogo.erro()) {
       <ui-falha-de-leitura titulo="Não foi possível carregar os motivos" [leitura]="leitura" />
     }
@@ -14,11 +21,8 @@
     @if (servico.etapa() === 'contagem-mudou') {
       <p role="alert">
         A quantidade mudou: agora
-        {{
-          servico.novaQuantidade() === 1
-            ? 'é 1 inscrição'
-            : 'são ' + servico.novaQuantidade() + ' inscrições'
-        }}. Confira e confirme de novo.
+        {{ contagem() === 1 ? 'é 1 inscrição' : 'são ' + contagem() + ' inscrições' }}.
+        {{ contagem() === 0 ? 'Atualize a lista.' : 'Confira e confirme de novo.' }}
       </p>
     }
     @if (servico.etapa() === 'falha-na-leitura') {
@@ -101,7 +105,7 @@
       <button type="button" class="btn btn--primary" [disabled]="ocupado()" (click)="repetir()">
         Repetir
       </button>
-    } @else if (servico.etapa() !== 'interrompido') {
+    } @else if (servico.etapa() !== 'interrompido' && contagem() > 0) {
       <button
         type="button"
         class="btn btn--primary"
