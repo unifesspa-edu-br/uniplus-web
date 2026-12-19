@@ -2169,6 +2169,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/vocabularios/sugestoes-apuracao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarSugestoesNaApuracao"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/vocabularios/situacoes-parecer-apuracao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarSituacoesDoParecerNaApuracao"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/vocabularios/formas-comprovacao": {
         readonly parameters: {
             readonly query?: never;
@@ -9502,12 +9534,16 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoDocumentoCodigo: SituacaoDoDocumentoCodigo;
+        readonly SituacaoDoParecerNaApuracao: {
+            readonly codigo: components["schemas"]["SituacaoDoParecerNaApuracaoCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description - `SEM_PARECER`: Sem parecer
          *     - `COM_PARECER`: Com parecer
          * @enum {string}
          */
-        readonly SituacaoDoParecerPedidaCodigo: SituacaoDoParecerPedidaCodigo;
+        readonly SituacaoDoParecerNaApuracaoCodigo: SituacaoDoParecerNaApuracaoCodigo;
         readonly SituacaoDoProcessoSeletivo: {
             readonly codigo: components["schemas"]["SituacaoDoProcessoSeletivoCodigo"];
             readonly rotulo: string;
@@ -9615,13 +9651,17 @@ export interface components {
          * @enum {string}
          */
         readonly SugestaoDaHomologacaoCodigo: SugestaoDaHomologacaoCodigo;
+        readonly SugestaoNaApuracao: {
+            readonly codigo: components["schemas"]["SugestaoNaApuracaoCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description - `DEFERIR`: Sugere deferir
          *     - `NAO_DEFERIR`: Não sugere deferir
          *     - `SEM_SUGESTAO`: Sem sugestão
          * @enum {string}
          */
-        readonly SugestaoPedidaCodigo: SugestaoPedidaCodigo;
+        readonly SugestaoNaApuracaoCodigo: SugestaoNaApuracaoCodigo;
         readonly TaxaInscricaoCertameDto: {
             readonly cobra: boolean;
             readonly valor: null | string;
@@ -10273,8 +10313,8 @@ export interface operations {
     readonly ConsultarApuracaoDaHomologacao: {
         readonly parameters: {
             readonly query?: {
-                readonly sugestao?: components["schemas"]["SugestaoPedidaCodigo"];
-                readonly situacaoDoParecer?: components["schemas"]["SituacaoDoParecerPedidaCodigo"];
+                readonly sugestao?: components["schemas"]["SugestaoNaApuracaoCodigo"];
+                readonly situacaoDoParecer?: components["schemas"]["SituacaoDoParecerNaApuracaoCodigo"];
                 readonly numeroDaInscricao?: string;
                 readonly include_total?: boolean;
                 /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
@@ -10392,8 +10432,8 @@ export interface operations {
     readonly ListarIdentificadoresDaApuracaoDaHomologacao: {
         readonly parameters: {
             readonly query?: {
-                readonly sugestao?: components["schemas"]["SugestaoPedidaCodigo"];
-                readonly situacaoDoParecer?: components["schemas"]["SituacaoDoParecerPedidaCodigo"];
+                readonly sugestao?: components["schemas"]["SugestaoNaApuracaoCodigo"];
+                readonly situacaoDoParecer?: components["schemas"]["SituacaoDoParecerNaApuracaoCodigo"];
                 readonly numeroDaInscricao?: string;
                 readonly include_total?: boolean;
                 /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
@@ -22036,6 +22076,64 @@ export interface operations {
             };
         };
     };
+    readonly ListarSugestoesNaApuracao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.sugestao-apuracao.v1+json": readonly components["schemas"]["SugestaoNaApuracao"][];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarSituacoesDoParecerNaApuracao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.situacao-parecer-apuracao.v1+json": readonly components["schemas"]["SituacaoDoParecerNaApuracao"][];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarFormasDeComprovacao: {
         readonly parameters: {
             readonly query?: never;
@@ -22990,7 +23088,7 @@ export enum SituacaoDoDocumentoCodigo {
     DEPENDE_DE_FASE_POSTERIOR = "DEPENDE_DE_FASE_POSTERIOR",
     SATISFEITA = "SATISFEITA"
 }
-export enum SituacaoDoParecerPedidaCodigo {
+export enum SituacaoDoParecerNaApuracaoCodigo {
     SEM_PARECER = "SEM_PARECER",
     COM_PARECER = "COM_PARECER"
 }
@@ -23024,7 +23122,7 @@ export enum SugestaoDaHomologacaoCodigo {
     DEFERIR = "DEFERIR",
     NAO_DEFERIR = "NAO_DEFERIR"
 }
-export enum SugestaoPedidaCodigo {
+export enum SugestaoNaApuracaoCodigo {
     DEFERIR = "DEFERIR",
     NAO_DEFERIR = "NAO_DEFERIR",
     SEM_SUGESTAO = "SEM_SUGESTAO"
