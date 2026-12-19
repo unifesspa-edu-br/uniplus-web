@@ -11,6 +11,18 @@ const FAVORAVEL = '00000000-0000-4000-8000-000000000011';
 const DESFAVORAVEL = '00000000-0000-4000-8000-000000000012';
 const URL = `/processo-seletivo/${ID_DO_PROCESSO_COMPLETO}/fases/${FASE}/bancas/${BANCA}/decisao-da-homologacao`;
 
+test('a consulta usa tipos de resposta aceitos pelo contrato', async ({ page }) => {
+  const recusas: string[] = [];
+  await mockarDecisaoDaHomologacao(page, {
+    faseId: FASE,
+    bancaId: BANCA,
+    recusasPorAccept: recusas,
+  });
+  await page.goto(URL);
+  await expect(page.getByRole('table')).toBeVisible();
+  expect(recusas).toEqual([]);
+});
+
 async function abrir(page: Page, recusarPost = false) {
   const envios = await mockarDecisaoDaHomologacao(page, {
     faseId: FASE,

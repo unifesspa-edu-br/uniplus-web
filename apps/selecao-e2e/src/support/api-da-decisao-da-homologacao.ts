@@ -2,7 +2,8 @@ import type { Page, Route } from '@playwright/test';
 import type { ItemDaApuracaoDto, PedidoDeParecer } from '@uniplus/shared-data/selecao';
 import { INSCRICOES_DA_APURACAO } from '../fixtures/inscricoes-da-apuracao';
 import { CORS, problema, SEM_CONTEUDO } from './api-da-unidade-da-fase';
-import { responder, responderCom } from './responder';
+import { responderCom } from './responder';
+import { recusaPeloAccept } from './accept-do-contrato';
 
 export interface OpcoesDaDecisao {
   readonly faseId: string;
@@ -10,6 +11,7 @@ export interface OpcoesDaDecisao {
   readonly negarCapacidade?: boolean;
   readonly recusarPost?: boolean;
   readonly resultadoPublicado?: boolean;
+  readonly recusasPorAccept?: string[];
 }
 
 export interface EnvioDaDecisao {
@@ -122,9 +124,21 @@ function listarOuResponderPreflight(route: Route, publicado: boolean) {
 }
 
 async function mockarLeituras(page: Page, opcoes: OpcoesDaDecisao): Promise<void> {
-  await responder(page, /\/capacidades-na-banca(?:\?.*)?$/, capacidadesDe(opcoes), CABECALHOS);
+  const recusas = opcoes.recusasPorAccept ?? [];
+  const responder = respostaProtegida(page, recusas);
+  await responder(/\/capacidades-na-banca(?:\?.*)?$/, capacidadesDe(opcoes), CABECALHOS);
+  await mockarMotivos(page, recusas);
+  await page.route(
+    /\/apuracao-da-homologacao(?:\/identificadores)?(?:\?.*)?$/,
+    conferindoAccept(recusas, (route) =>
+      listarOuResponderPreflight(route, !!opcoes.resultadoPublicado),
+    ),
+  );
+}
+
+async function mockarMotivos(page: Page, recusas: string[]): Promise<void> {
+  const responder = respostaProtegida(page, recusas);
   await responder(
-    page,
     /\/api\/selecao\/motivos-de-decisao(?:\?.*)?$/,
     [
       motivo('00000000-0000-4000-8000-000000000011', 'FAVORAVEL'),
@@ -132,19 +146,16 @@ async function mockarLeituras(page: Page, opcoes: OpcoesDaDecisao): Promise<void
     ],
     CABECALHOS,
   );
-  await page.route(/\/apuracao-da-homologacao(?:\/identificadores)?(?:\?.*)?$/, (route) =>
-    listarOuResponderPreflight(route, !!opcoes.resultadoPublicado),
-  );
 }
 
-async function mockarVocabularios(page: Page): Promise<void> {
-  await mockarSugestoes(page);
-  await mockarSituacoes(page);
+async function mockarVocabularios(page: Page, recusas: string[]): Promise<void> {
+  await mockarSugestoes(page, recusas);
+  await mockarSituacoes(page, recusas);
 }
 
-async function mockarSugestoes(page: Page): Promise<void> {
+async function mockarSugestoes(page: Page, recusas: string[]): Promise<void> {
+  const responder = respostaProtegida(page, recusas);
   await responder(
-    page,
     /\/api\/selecao\/vocabularios\/sugestoes-apuracao(?:\?.*)?$/,
     [
       { codigo: 'DEFERIR', rotulo: 'Sugere deferir' },
@@ -155,9 +166,9 @@ async function mockarSugestoes(page: Page): Promise<void> {
   );
 }
 
-async function mockarSituacoes(page: Page): Promise<void> {
+async function mockarSituacoes(page: Page, recusas: string[]): Promise<void> {
+  const responder = respostaProtegida(page, recusas);
   await responder(
-    page,
     /\/api\/selecao\/vocabularios\/situacoes-parecer-apuracao(?:\?.*)?$/,
     [
       { codigo: 'SEM_PARECER', rotulo: 'Sem parecer' },
@@ -167,17 +178,60 @@ async function mockarSituacoes(page: Page): Promise<void> {
   );
 }
 
+function conferindoAccept(recusas: string[], tratador: (route: Route) => Promise<void>) {
+  return async (route: Route): Promise<void> => {
+    const requisicao = route.request();
+    if (!recusaPeloAccept(requisicao.method(), requisicao.url(), requisicao.headers()['accept'])) {
+      return tratador(route);
+    }
+    recusas.push(requisicao.url());
+    await route.fulfill({
+      status: 406,
+      contentType: 'application/problem+json',
+      headers: CORS,
+      body: JSON.stringify(problema(406, 'sobre:accept', 'Tipo de resposta não aceito')),
+    });
+  };
+}
+
+function respostaProtegida(page: Page, recusas: string[]) {
+  return (rota: RegExp, corpo: unknown, headers: Record<string, string>) =>
+    page.route(
+      rota,
+      conferindoAccept(recusas, async (route) => {
+        if (route.request().method() === 'OPTIONS') {
+          await route.fulfill({ status: 204, headers });
+          return;
+        }
+        await responderCom(route, corpo, headers);
+      }),
+    );
+}
+
+async function mockarEnvio(
+  page: Page,
+  opcoes: OpcoesDaDecisao,
+  envios: EnvioDaDecisao[],
+  recusas: string[],
+): Promise<void> {
+  await page.route(
+    /\/decisoes-da-homologacao(?:\?.*)?$/,
+    conferindoAccept(recusas, (route) =>
+      route.request().method() === 'OPTIONS'
+        ? route.fulfill(SEM_CONTEUDO)
+        : decidir(route, envios, !!opcoes.recusarPost),
+    ),
+  );
+}
+
 export async function mockarDecisaoDaHomologacao(
   page: Page,
   opcoes: OpcoesDaDecisao,
 ): Promise<EnvioDaDecisao[]> {
   const envios: EnvioDaDecisao[] = [];
+  const recusas = opcoes.recusasPorAccept ?? [];
   await mockarLeituras(page, opcoes);
-  await mockarVocabularios(page);
-  await page.route(/\/decisoes-da-homologacao(?:\?.*)?$/, (route) =>
-    route.request().method() === 'OPTIONS'
-      ? route.fulfill(SEM_CONTEUDO)
-      : decidir(route, envios, !!opcoes.recusarPost),
-  );
+  await mockarVocabularios(page, recusas);
+  await mockarEnvio(page, opcoes, envios, recusas);
   return envios;
 }
