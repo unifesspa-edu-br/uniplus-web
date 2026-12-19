@@ -25,7 +25,8 @@ export interface RecusaDoComando {
  * tela, em vez de levar a pessoa à página de acesso negado.
  */
 export class EnvioDoComando {
-  private readonly chave = new ChaveDeSubstituicao();
+  private chave = new ChaveDeSubstituicao();
+  private geracao = 0;
 
   readonly enviando = signal(false);
   readonly recusa = signal<RecusaDoComando | null>(null);
@@ -38,29 +39,36 @@ export class EnvioDoComando {
     chamar: (contexto: HttpContext) => Observable<ApiResult<T>>,
   ): Promise<boolean> {
     if (this.enviando()) return false;
+    const geracao = this.geracao;
+    const chave = this.chave;
     this.enviando.set(true);
     this.recusa.set(null);
     try {
-      return await this.executar(corpo, chamar);
+      return await this.executar(corpo, chamar, geracao, chave);
     } finally {
-      this.enviando.set(false);
+      if (geracao === this.geracao) this.enviando.set(false);
     }
   }
 
   /** Começa um comando novo: esquece a recusa e a chave da tentativa anterior. */
   recomecar(): void {
-    this.chave.renovar();
+    this.geracao++;
+    this.chave = new ChaveDeSubstituicao();
     this.recusa.set(null);
+    this.enviando.set(false);
   }
 
   private async executar<T>(
     corpo: unknown,
     chamar: (contexto: HttpContext) => Observable<ApiResult<T>>,
+    geracao: number,
+    chave: ChaveDeSubstituicao,
   ): Promise<boolean> {
     try {
-      return this.concluir(await this.tentar(corpo, chamar));
+      const resposta = await this.tentar(corpo, chamar, chave);
+      return geracao === this.geracao && this.concluir(resposta);
     } catch {
-      this.recusa.set({ problema: null, incerta: true });
+      if (geracao === this.geracao) this.recusa.set({ problema: null, incerta: true });
       return false;
     }
   }
@@ -68,8 +76,9 @@ export class EnvioDoComando {
   private tentar<T>(
     corpo: unknown,
     chamar: (contexto: HttpContext) => Observable<ApiResult<T>>,
+    chave: ChaveDeSubstituicao,
   ): ReturnType<typeof comChave<T>> {
-    return comChave(this.chave, corpo, (contexto) =>
+    return comChave(chave, corpo, (contexto) =>
       chamar(contexto.set(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA, true)),
     );
   }
