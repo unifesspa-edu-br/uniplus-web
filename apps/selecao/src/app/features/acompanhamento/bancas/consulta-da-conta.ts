@@ -80,6 +80,11 @@ export class ConsultaDaConta {
     this.consultando.set(false);
   }
 
+  restaurar(conta: ContaEncontradaDto): void {
+    this.limpar();
+    this.conta.set(conta);
+  }
+
   private abrirGeracao(): number {
     this.conta.set(null);
     this.recusa.set(null);

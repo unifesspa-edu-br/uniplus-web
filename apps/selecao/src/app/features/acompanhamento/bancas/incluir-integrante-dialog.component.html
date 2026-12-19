@@ -2,12 +2,12 @@
   [(visible)]="aberto"
   heading="Incluir integrante da banca"
   size="largo"
-  [dismissible]="!envio.enviando()"
+  [dismissible]="!envio().enviando()"
 >
   <div [id]="idDoCorpo">
     <sel-recusa-no-dialogo
       [recusa]="recusa()"
-      [complemento]="esperaDita()"
+      [complemento]="pedidoIncerto().aviso() || esperaDita()"
       [textoIncerto]="textoIncerto"
     />
     @if (emissor() === null) {
@@ -19,7 +19,7 @@
       A pessoa entra na composição em montagem e só passa a valer quando a composição for confirmada
       com a portaria.
     </p>
-    <fieldset class="campos" role="none" [disabled]="envio.enviando() || envio.incerta()">
+    <fieldset class="campos" role="none" [disabled]="envio().enviando() || envio().incerta()">
       <div class="form-grid">
         <ui-cpf-input
           fieldLabel="CPF da pessoa"
@@ -91,7 +91,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="envio.enviando()"
+      [disabled]="envio().enviando()"
       (click)="aberto.set(false)"
     >
       Cancelar
@@ -103,10 +103,10 @@
       [attr.aria-busy]="ocupado() ? 'true' : null"
       (click)="salvar()"
     >
-      @if (envio.enviando()) {
+      @if (envio().enviando()) {
         <ui-spinner spinnerSize="sm" />
       }
-      Incluir pessoa
+      {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Incluir pessoa' }}
     </button>
   </ng-container>
 </ui-dialog>

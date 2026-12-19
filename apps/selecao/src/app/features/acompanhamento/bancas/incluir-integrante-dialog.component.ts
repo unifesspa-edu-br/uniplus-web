@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   Injector,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -45,7 +46,8 @@ import {
   MENSAGEM_DE_DATA_INCOMPLETA,
 } from './campo-de-data-e-hora.component';
 import { ConsultaDaConta, textoDaEspera } from './consulta-da-conta';
-import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { EnviosDasBancas } from './envios-das-bancas';
+import type { RetidoDaInclusao } from './pedidos-incertos-da-composicao';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { pedidoDeIntegrante } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
@@ -125,7 +127,10 @@ export class IncluirIntegranteDialogComponent {
   private readonly usuario = inject(UserContextService);
   private readonly aceites = inject(AceitesPendentes);
 
-  protected readonly envio = new EnvioDoComando();
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly envios = inject(EnviosDasBancas);
+  protected readonly pedidoIncerto = computed(() => this.envios.daBanca(this.local()).inclusao);
+  protected readonly envio = computed(() => this.pedidoIncerto().envio);
   protected readonly consulta = new ConsultaDaConta(() => this.aceites.solicitar());
   protected readonly idDoCorpo = `sel-incluir-integrante-${++semente}`;
   protected readonly opcoesDeTitularidade = OPCOES_DE_TITULARIDADE;
@@ -134,11 +139,13 @@ export class IncluirIntegranteDialogComponent {
   protected readonly cpfConferido = signal(false);
   protected readonly emissor = computed(() => this.usuario.user()?.emissor ?? null);
   protected readonly recusa = computed(() =>
-    recusaVista(this.consulta.recusa() ?? this.envio.recusa(), CAMPO_DA_RECUSA),
+    recusaVista(this.consulta.recusa() ?? this.envio().recusa(), CAMPO_DA_RECUSA),
   );
   protected readonly esperaDita = computed(() => textoDaEspera(this.consulta.espera()));
   protected readonly cpfDaConta = computed(() => formatCpfProgressive(this.consulta.conta()?.cpf));
-  protected readonly ocupado = computed(() => this.envio.enviando() || this.consulta.consultando());
+  protected readonly ocupado = computed(
+    () => this.envio().enviando() || this.consulta.consultando(),
+  );
   protected readonly anuncio = computed(() => this.textoDoAnuncio());
   protected readonly form = new FormGroup({
     cpf: new FormControl('', {
@@ -158,10 +165,15 @@ export class IncluirIntegranteDialogComponent {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.consulta.limpar());
     effect(() => {
-      this.local();
-      this.aberto();
-      untracked(() => this.recomecar());
+      this.pedidoIncerto();
+      const aberto = this.aberto();
+      untracked(() => (aberto ? this.iniciar() : this.fechar()));
+    });
+    effect(() => {
+      if (this.aberto() && this.pedidoIncerto().aceitaSemDono())
+        untracked(() => this.concluirRetomado());
     });
     this.form.controls.cpf.valueChanges
       .pipe(takeUntilDestroyed())
@@ -175,35 +187,59 @@ export class IncluirIntegranteDialogComponent {
 
   /** Procura a conta da pessoa pelo CPF; a conta achada é a única origem do identificador e do nome. */
   protected async consultar(): Promise<void> {
-    if (this.consulta.consultando() || this.envio.enviando()) return;
+    if (this.ocupado() || this.pedidoIncerto().retido()) return;
     this.cpfConferido.set(true);
     const cpf = this.form.controls.cpf;
     if (cpf.invalid) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
-    this.envio.recomecar();
+    this.envio().recomecar();
     const respostaValia = await this.consulta.consultar((contexto) =>
       this.api.consultarContaPeloCpf(this.local(), { cpf: cpf.value }, contexto),
     );
-    if (respostaValia && this.consulta.recusa() !== null)
+    if (!this.destroyRef.destroyed && respostaValia && this.consulta.recusa() !== null)
       levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
   protected async salvar(): Promise<void> {
-    if (this.envio.enviando() || this.consulta.consultando()) return;
+    if (this.envio().enviando() || this.consulta.consultando()) return;
     this.conferido.set(true);
-    const pedido = this.pedido();
+    const pedido = this.pedidoIncerto().retido()?.pedido ?? this.pedido();
     if (pedido === null) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
-    const aceito = await this.envio.enviar(pedido, (contexto) =>
-      this.api.incluirIntegrante(this.local(), pedido, contexto),
+    await this.enviar(pedido);
+  }
+
+  private async enviar(pedido: PedidoDeIntegrante): Promise<void> {
+    const incerto = this.pedidoIncerto();
+    const conta = this.consulta.conta();
+    const retido = incerto.retido();
+    const aReter = retido ?? (conta ? { pedido, dados: this.dados(), conta } : null);
+    if (!aReter) return;
+    const local = this.local();
+    const aceito = await incerto.enviar(aReter, pedido, (contexto) =>
+      this.api.incluirIntegrante(local, pedido, contexto),
     );
+    if (!this.destroyRef.destroyed && this.pedidoIncerto() === incerto) this.concluirEnvio(aceito);
+  }
+
+  private dados() {
+    const { titularidade, funcao, vigenteDe, vigenteAte } = this.form.getRawValue();
+    return { titularidade, funcao, vigenteDe, vigenteAte };
+  }
+
+  private concluirEnvio(aceito: boolean): void {
     this.atualizar.emit();
     if (aceito) this.concluir();
     else levarOFocoARecusa(this.injector, this.idDoCorpo);
+  }
+
+  private concluirRetomado(): void {
+    this.atualizar.emit();
+    this.concluir();
   }
 
   /**
@@ -218,7 +254,7 @@ export class IncluirIntegranteDialogComponent {
   }
 
   private textoDoAnuncio(): string {
-    if (this.envio.enviando()) return 'Incluindo a pessoa…';
+    if (this.envio().enviando()) return 'Incluindo a pessoa…';
     if (this.consulta.consultando()) return 'Consultando a conta…';
     const conta = this.consulta.conta();
     return conta === null ? '' : `Conta encontrada: ${conta.nomeParaExibicao}`;
@@ -232,11 +268,26 @@ export class IncluirIntegranteDialogComponent {
     this.aberto.set(false);
   }
 
+  private iniciar(): void {
+    this.pedidoIncerto().reabrir(
+      (retido) => this.restaurar(retido),
+      () => this.recomecar(),
+    );
+  }
+
+  private restaurar(retido: RetidoDaInclusao): void {
+    this.form.reset({ ...retido.dados, cpf: retido.conta.cpf });
+    this.consulta.restaurar(retido.conta);
+  }
+
+  private fechar(): void {
+    if (!this.pedidoIncerto().retido() && !this.envio().enviando()) this.recomecar();
+  }
+
   private recomecar(): void {
     this.form.reset();
     this.conferido.set(false);
     this.cpfConferido.set(false);
-    this.envio.recomecar();
   }
 
   private erroDePreenchimento(campo: CampoDoFormulario): string {
