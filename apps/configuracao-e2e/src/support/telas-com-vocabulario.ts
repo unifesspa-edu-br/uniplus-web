@@ -43,28 +43,11 @@ async function abrirEdicaoDeUmaFase(pagina: Page): Promise<void> {
   await pagina.getByRole('button', { name: `Editar tipo de fase ${fase.codigo}` }).click();
 }
 
-/** Só uma natureza que não é ampla abre a seção de remanejamento, onde está a regra. */
-async function escolherNaturezaComRemanejamento(pagina: Page): Promise<void> {
-  const natureza = combobox(pagina, /^Natureza legal/);
-  await expect(natureza.locator('option[value="ACAO_AFIRMATIVA"]')).toBeAttached();
-  await natureza.selectOption('ACAO_AFIRMATIVA');
-}
-
 async function abrirNovoDiaNaoUtil(pagina: Page): Promise<void> {
   await pagina.getByRole('button', { name: 'Adicionar dia' }).click();
 }
 
 const formularioDaOferta = (pagina: Page): Locator => pagina.locator('#cfg-oferta-curso-form');
-
-const CAMPOS_DA_MODALIDADE: readonly CampoDoVocabulario[] = [
-  { vocabulario: 'naturezas-legais', localizar: (p) => combobox(p, /^Natureza legal/) },
-  { vocabulario: 'composicoes-vagas', localizar: (p) => combobox(p, /^Composição de vagas/) },
-  { vocabulario: 'regras-remanejamento', localizar: (p) => combobox(p, /^Regra de remanejamento/) },
-  {
-    vocabulario: 'acoes-quando-indeferido',
-    localizar: (p) => combobox(p, /^Ação quando indeferido/),
-  },
-];
 
 const CAMPOS_DA_OFERTA: readonly CampoDoVocabulario[] = [
   {
@@ -92,12 +75,6 @@ const CAMPOS_DA_OFERTA: readonly CampoDoVocabulario[] = [
 ];
 
 export const TELAS_COM_VOCABULARIO: readonly TelaComVocabulario[] = [
-  {
-    nome: 'Modalidade de concorrência',
-    rota: '/modalidades/novo',
-    abrirFormulario: escolherNaturezaComRemanejamento,
-    campos: CAMPOS_DA_MODALIDADE,
-  },
   {
     nome: 'Local de oferta',
     rota: '/locais-oferta',

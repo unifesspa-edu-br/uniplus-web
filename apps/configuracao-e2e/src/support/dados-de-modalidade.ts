@@ -32,7 +32,7 @@ export const MODALIDADE_V: JsonDaApi<ModalidadeDto> = {
   id: V_ID,
   codigo: 'V',
   nome: 'Modalidade de teste Alfa',
-  legalFixa: false,
+  legalFixa: true,
   descricao: 'PcD ampla concorrência',
   naturezaLegal: { codigo: 'ACAO_AFIRMATIVA', rotulo: 'Ação afirmativa' },
   composicaoVagas: {
