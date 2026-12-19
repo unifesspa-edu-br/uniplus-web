@@ -4,8 +4,11 @@ import { comRecusaDePermissaoTratadaNaChamada } from '@uniplus/shared-core/http'
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ComposicaoDasBancasApi, type LocalDaBanca } from '@uniplus/shared-data/selecao';
 
-import { EnvioDoComando, type RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
+import type { RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
+import { EnviosDasBancas } from './envios-das-bancas';
 import { TEXTO_DA_RESPOSTA_INCERTA, mensagensDaRecusaDaComposicao } from './recusas-da-composicao';
+
+type ResultadoDaAcao = { descartado: true } | { descartado: false; recusa: RecusaDoComando | null };
 
 /**
  * As ações que não pedem diálogo: retirar quem ainda está em montagem (reversível, pois basta
@@ -16,18 +19,17 @@ import { TEXTO_DA_RESPOSTA_INCERTA, mensagensDaRecusaDaComposicao } from './recu
 export class AcoesDaComposicao {
   private readonly api = inject(ComposicaoDasBancasApi);
   private readonly notificacoes = inject(NotificationService);
-  /** Uma chave por substituição: repetir o pedido incerto não encerra duas vezes. */
-  private readonly antecipacoes = new Map<string, EnvioDoComando>();
+  private readonly envios = inject(EnviosDasBancas);
 
   readonly ocupada = signal(false);
 
-  retirar(local: LocalDaBanca, designacaoId: string): Promise<void> {
+  retirar(local: LocalDaBanca, designacaoId: string): Promise<ResultadoDaAcao> {
     return this.executar('Não foi possível retirar a pessoa', 'Pessoa retirada da composição', () =>
-      this.retirarSemChave(local, designacaoId),
+      this.retirarSemChave(local, designacaoId).then((recusa) => ({ descartado: false, recusa })),
     );
   }
 
-  anteciparFim(local: LocalDaBanca, substituicaoId: string): Promise<void> {
+  anteciparFim(local: LocalDaBanca, substituicaoId: string): Promise<ResultadoDaAcao> {
     return this.executar(
       'Não foi possível encerrar a substituição',
       'Substituição encerrada antes do prazo',
@@ -49,30 +51,45 @@ export class AcoesDaComposicao {
   private async anteciparComChave(
     local: LocalDaBanca,
     substituicaoId: string,
-  ): Promise<RecusaDoComando | null> {
-    const envio = this.antecipacoes.get(substituicaoId) ?? new EnvioDoComando();
-    this.antecipacoes.set(substituicaoId, envio);
+  ): Promise<ResultadoDaAcao> {
+    const banca = this.envios.daBanca(local);
+    const envio = banca.antecipacao(substituicaoId);
+    if (envio.enviando()) return { descartado: true };
     const aceito = await envio.enviar(null, (contexto) =>
       this.api.anteciparFimDaSubstituicao(local, substituicaoId, contexto),
     );
-    if (aceito) this.antecipacoes.delete(substituicaoId);
-    return aceito ? null : envio.recusa();
+    if (!this.envios.contem(banca)) return { descartado: true };
+    return { descartado: false, recusa: aceito ? null : envio.recusa() };
   }
 
   private async executar(
     titulo: string,
     sucesso: string,
-    enviar: () => Promise<RecusaDoComando | null>,
-  ): Promise<void> {
-    if (this.ocupada()) return;
+    enviar: () => Promise<ResultadoDaAcao>,
+  ): Promise<ResultadoDaAcao> {
+    if (this.ocupada()) return { descartado: true };
     this.ocupada.set(true);
     try {
-      this.avisar(titulo, sucesso, await enviar());
+      return this.avisarResultado(titulo, sucesso, await enviar());
     } catch {
-      this.notificacoes.error(titulo, TEXTO_DA_RESPOSTA_INCERTA);
+      return this.avisarFalha(titulo);
     } finally {
       this.ocupada.set(false);
     }
+  }
+
+  private avisarResultado(
+    titulo: string,
+    sucesso: string,
+    resultado: ResultadoDaAcao,
+  ): ResultadoDaAcao {
+    if (!resultado.descartado) this.avisar(titulo, sucesso, resultado.recusa);
+    return resultado;
+  }
+
+  private avisarFalha(titulo: string): ResultadoDaAcao {
+    this.notificacoes.error(titulo, TEXTO_DA_RESPOSTA_INCERTA);
+    return { descartado: false, recusa: { problema: null, incerta: true } };
   }
 
   private avisar(titulo: string, sucesso: string, recusa: RecusaDoComando | null): void {

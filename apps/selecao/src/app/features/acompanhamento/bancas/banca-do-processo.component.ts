@@ -123,8 +123,8 @@ export class BancaDoProcessoComponent {
   protected async encerrarAntes(): Promise<void> {
     const alvo = this.encerrando();
     if (alvo === null) return;
-    await this.acoes.anteciparFim(this.banca().local, alvo.id);
-    this.lerDeNovo();
+    const resultado = await this.acoes.anteciparFim(this.banca().local, alvo.id);
+    if (!resultado.descartado) this.lerDeNovo();
   }
 
   protected nomeDe(composicao: ComposicaoDaBancaDto, designacaoId: string): string {
@@ -132,7 +132,7 @@ export class BancaDoProcessoComponent {
   }
 
   protected async retirar(designacaoId: string): Promise<void> {
-    await this.acoes.retirar(this.banca().local, designacaoId);
-    this.lerDeNovo();
+    const resultado = await this.acoes.retirar(this.banca().local, designacaoId);
+    if (!resultado.descartado) this.lerDeNovo();
   }
 }
