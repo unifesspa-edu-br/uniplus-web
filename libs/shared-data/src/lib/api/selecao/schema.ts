@@ -40,6 +40,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/apuracao-da-homologacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ConsultarApuracaoDaHomologacao"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/apuracao-da-homologacao/identificadores": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarIdentificadoresDaApuracaoDaHomologacao"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/atos": {
         readonly parameters: {
             readonly query?: never;
@@ -2368,6 +2400,11 @@ export interface components {
         readonly AlteracaoNaoEnviadaDto: {
             readonly formulariosComArquivoAlterado: readonly string[];
         };
+        readonly AlternativaDaApuracaoDto: {
+            /** Format: int32 */
+            readonly posicao: number;
+            readonly condicoes: readonly components["schemas"]["CondicaoDaApuracaoDto"][];
+        };
         readonly AlternativaDeCondicoesDto: {
             readonly condicoes: readonly components["schemas"]["CondicaoDeHomologacaoDto"][];
         };
@@ -2514,6 +2551,15 @@ export interface components {
             readonly ajuda?: null | string;
             /** @default false */
             readonly pedirConfirmacao: boolean;
+        };
+        readonly ApuracaoDaInscricaoDto: {
+            /** Format: uuid */
+            readonly inscricaoId: string;
+            readonly numeroInscricao?: null | string;
+            readonly sugestao?: null | components["schemas"]["SugestaoDaHomologacao"];
+            readonly alternativas?: null | readonly components["schemas"]["AlternativaDaApuracaoDto"][];
+            readonly apuracaoRecusada?: null | components["schemas"]["CausaDaRecusaDaApuracao"];
+            readonly parecerVigente?: null | components["schemas"]["ParecerVigenteDaApuracaoDto"];
         };
         readonly AreaPesoAreaEnemCongeladaDto: {
             readonly codigo: string;
@@ -2946,6 +2992,17 @@ export interface components {
          * @enum {string}
          */
         readonly CategoriaObrigatoriedadeCodigo: CategoriaObrigatoriedadeCodigo;
+        readonly CausaDaRecusaDaApuracao: {
+            readonly codigo: components["schemas"]["CausaDaRecusaDaApuracaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `EVIDENCIA_DA_INSCRICAO_NAO_LIDA`: A evidência do retorno do INEP não foi lida para a inscrição
+         *     - `EVIDENCIA_DA_EDICAO_NAO_LIDA`: A evidência de uma edição exigida pela regra não foi lida
+         *     - `ENQUADRAMENTO_INDISPONIVEL`: O enquadramento da inscrição não pôde ser calculado
+         * @enum {string}
+         */
+        readonly CausaDaRecusaDaApuracaoCodigo: CausaDaRecusaDaApuracaoCodigo;
         readonly CertameNaVitrineDto: {
             /** Format: uuid */
             readonly processoSeletivoId: string;
@@ -3048,6 +3105,15 @@ export interface components {
         readonly CondicaoAtendimentoCertameDto: {
             readonly codigo: string;
             readonly nome: string;
+        };
+        readonly CondicaoDaApuracaoDto: {
+            /** Format: int32 */
+            readonly posicao: number;
+            readonly tipo: string;
+            /** Format: int32 */
+            readonly edicaoDoExame: number;
+            readonly situacao: components["schemas"]["SituacaoDaCondicao"];
+            readonly evidencia: components["schemas"]["EvidenciaDaCondicaoDto"];
         };
         readonly CondicaoDeHomologacaoDto: {
             readonly tipo: string;
@@ -6896,6 +6962,13 @@ export interface components {
             readonly etapaDePreAnaliseChave?: null | string;
             readonly condicaoDoPublico?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
         };
+        readonly EvidenciaDaCondicaoDto: {
+            readonly forma: components["schemas"]["FormaDaEvidenciaDoInep"];
+            /** Format: int32 */
+            readonly partesRecebidas?: null | number;
+            /** Format: int32 */
+            readonly totalDePartes?: null | number;
+        };
         readonly ExibicaoDoValorDoItem: {
             readonly codigo: components["schemas"]["ExibicaoDoValorDoItemCodigo"];
             readonly rotulo: string;
@@ -7023,6 +7096,22 @@ export interface components {
          * @enum {string}
          */
         readonly FinalidadeDoDocumentoCodigo: FinalidadeDoDocumentoCodigo;
+        readonly FormaDaEvidenciaDoInep: {
+            readonly codigo: components["schemas"]["FormaDaEvidenciaDoInepCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `EDICAO_NAO_INDICADA`: Edição não indicada
+         *     - `INSCRICOES_AINDA_ABERTAS`: Inscrições ainda abertas
+         *     - `INSCRICAO_FORA_DO_ULTIMO_ENVIO`: Fora do último envio da edição
+         *     - `CONSULTA_INCOMPLETA`: Consulta incompleta
+         *     - `CONFLITO_PENDENTE`: Conflito pendente
+         *     - `COM_RESULTADO`: Com resultado no retorno do INEP
+         *     - `SEM_RESULTADO`: Sem resultado no retorno do INEP
+         *     - `CONSULTA_AINDA_NAO_GERADA`: Consulta ainda não gerada
+         * @enum {string}
+         */
+        readonly FormaDaEvidenciaDoInepCodigo: FormaDaEvidenciaDoInepCodigo;
         readonly FormaDaSessao: {
             readonly codigo: components["schemas"]["FormaDaSessaoCodigo"];
             readonly rotulo: string;
@@ -7380,6 +7469,11 @@ export interface components {
             readonly faseProdutoraChave?: null | string;
             readonly etapaProdutoraChave?: null | string;
             readonly etapaDePreAnaliseChave?: null | string;
+        };
+        readonly IdentificadorDaInscricaoDto: {
+            /** Format: uuid */
+            readonly inscricaoId: string;
+            readonly numeroInscricao?: null | string;
         };
         readonly IdentificadorDoItemNoFio: {
             readonly lista: string;
@@ -8331,6 +8425,13 @@ export interface components {
             readonly formularioCodigo?: null | string;
             readonly formaDeAberturaDoRecurso?: null | components["schemas"]["FormaDeAberturaDoRecurso"];
         };
+        readonly ParecerVigenteDaApuracaoDto: {
+            readonly resultado?: components["schemas"]["ResultadoDaDecisaoDaHomologacao"];
+            /** Format: uuid */
+            readonly motivoId?: string;
+            /** Format: date-time */
+            readonly decididoEm?: string;
+        };
         readonly ParteAlterada: {
             readonly codigo: string;
             readonly nome: string;
@@ -9254,6 +9355,10 @@ export interface components {
             readonly dataMinima?: null | components["schemas"]["LimiteDeDataInput"];
             readonly dataMaxima?: null | components["schemas"]["LimiteDeDataInput"];
         };
+        readonly ResultadoDaDecisaoDaHomologacao: {
+            readonly codigo: components["schemas"]["ResultadoDaDecisaoDaHomologacaoCodigo"];
+            readonly rotulo: string;
+        };
         /**
          * @description - `DEFERIDA`: Deferida
          *     - `INDEFERIDA`: Indeferida
@@ -9333,6 +9438,17 @@ export interface components {
             readonly local?: null | string;
             readonly enderecoInstitucional?: null | string;
         };
+        readonly SituacaoDaCondicao: {
+            readonly codigo: components["schemas"]["SituacaoDaCondicaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `CUMPRIDA`: Cumprida
+         *     - `NAO_CUMPRIDA`: Não cumprida
+         *     - `EM_APURACAO`: Em apuração
+         * @enum {string}
+         */
+        readonly SituacaoDaCondicaoCodigo: SituacaoDaCondicaoCodigo;
         /** @enum {string} */
         readonly SituacaoDaConsultaAoInepDto: SituacaoDaConsultaAoInepDto;
         readonly SituacaoDasModalidades: {
@@ -9386,6 +9502,12 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoDocumentoCodigo: SituacaoDoDocumentoCodigo;
+        /**
+         * @description - `SEM_PARECER`: Sem parecer
+         *     - `COM_PARECER`: Com parecer
+         * @enum {string}
+         */
+        readonly SituacaoDoParecerPedidaCodigo: SituacaoDoParecerPedidaCodigo;
         readonly SituacaoDoProcessoSeletivo: {
             readonly codigo: components["schemas"]["SituacaoDoProcessoSeletivoCodigo"];
             readonly rotulo: string;
@@ -9483,6 +9605,23 @@ export interface components {
             /** Format: date-time */
             readonly registradaEm: string;
         };
+        readonly SugestaoDaHomologacao: {
+            readonly codigo: components["schemas"]["SugestaoDaHomologacaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `DEFERIR`: Sugere deferir
+         *     - `NAO_DEFERIR`: Não sugere deferir
+         * @enum {string}
+         */
+        readonly SugestaoDaHomologacaoCodigo: SugestaoDaHomologacaoCodigo;
+        /**
+         * @description - `DEFERIR`: Sugere deferir
+         *     - `NAO_DEFERIR`: Não sugere deferir
+         *     - `SEM_SUGESTAO`: Sem sugestão
+         * @enum {string}
+         */
+        readonly SugestaoPedidaCodigo: SugestaoPedidaCodigo;
         readonly TaxaInscricaoCertameDto: {
             readonly cobra: boolean;
             readonly valor: null | string;
@@ -9599,6 +9738,7 @@ export interface components {
          *     - `BANCA_IMPORTACAO_CANDIDATOS`: Banca de importação de candidatos
          *     - `BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA`: Banca de análise de recursos de 2ª instância
          *     - `BANCA_PRE_ANALISE_DOCUMENTAL`: Banca de pré-análise documental
+         *     - `BANCA_AVALIACAO_CLASSIFICACAO`: Banca avaliadora da classificação
          * @enum {string}
          */
         readonly TipoDeBancaCodigo: TipoDeBancaCodigo;
@@ -10121,6 +10261,244 @@ export interface operations {
             };
             /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado: releia o estado do processo e envie de novo. */
             readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConsultarApuracaoDaHomologacao: {
+        readonly parameters: {
+            readonly query?: {
+                readonly sugestao?: components["schemas"]["SugestaoPedidaCodigo"];
+                readonly situacaoDoParecer?: components["schemas"]["SituacaoDoParecerPedidaCodigo"];
+                readonly numeroDaInscricao?: string;
+                readonly include_total?: boolean;
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdApuracaoDaHomologacaoGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    /** @description Total de registros que atendem à consulta — filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu `include_total=true`; ausente nas demais (ADR-0026). */
+                    readonly "X-Total-Count"?: number;
+                    /** @description Identificador da versão regente. */
+                    readonly "X-Versao-Regente-Id"?: string;
+                    /** @description Ciclo do item. */
+                    readonly "X-Ciclo-Do-Item"?: number;
+                    /** @description Indica se o resultado do ciclo está publicado. */
+                    readonly "X-Resultado-Publicado"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.apuracao-da-homologacao.v1+json": readonly components["schemas"]["ApuracaoDaInscricaoDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarIdentificadoresDaApuracaoDaHomologacao: {
+        readonly parameters: {
+            readonly query?: {
+                readonly sugestao?: components["schemas"]["SugestaoPedidaCodigo"];
+                readonly situacaoDoParecer?: components["schemas"]["SituacaoDoParecerPedidaCodigo"];
+                readonly numeroDaInscricao?: string;
+                readonly include_total?: boolean;
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdApuracaoDaHomologacaoIdentificadoresGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    /** @description Total de registros que atendem à consulta — filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu `include_total=true`; ausente nas demais (ADR-0026). */
+                    readonly "X-Total-Count"?: number;
+                    /** @description Identificador da versão regente. */
+                    readonly "X-Versao-Regente-Id"?: string;
+                    /** @description Ciclo do item. */
+                    readonly "X-Ciclo-Do-Item"?: number;
+                    /** @description Indica se o resultado do ciclo está publicado. */
+                    readonly "X-Resultado-Publicado"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.identificador-da-inscricao-na-apuracao.v1+json": readonly components["schemas"]["IdentificadorDaInscricaoDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -21978,6 +22356,14 @@ export interface operations {
         };
     };
 }
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdApuracaoDaHomologacaoGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdApuracaoDaHomologacaoIdentificadoresGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
 export enum PathsApiSelecaoCertamesGetParametersQueryDirection {
     next = "next",
     prev = "prev"
@@ -22045,6 +22431,11 @@ export enum CategoriaObrigatoriedadeCodigo {
     FADA = "FADA",
     ATENDIMENTO = "ATENDIMENTO",
     OUTROS = "OUTROS"
+}
+export enum CausaDaRecusaDaApuracaoCodigo {
+    EVIDENCIA_DA_INSCRICAO_NAO_LIDA = "EVIDENCIA_DA_INSCRICAO_NAO_LIDA",
+    EVIDENCIA_DA_EDICAO_NAO_LIDA = "EVIDENCIA_DA_EDICAO_NAO_LIDA",
+    ENQUADRAMENTO_INDISPONIVEL = "ENQUADRAMENTO_INDISPONIVEL"
 }
 export enum CodigoIndicadorDoProcessoCodigo {
     INSCRICOES = "INSCRICOES",
@@ -22358,6 +22749,16 @@ export enum FinalidadeDoDocumentoCodigo {
     ANEXO_DO_EDITAL = "ANEXO_DO_EDITAL",
     DOCUMENTO_DE_ATO = "DOCUMENTO_DE_ATO"
 }
+export enum FormaDaEvidenciaDoInepCodigo {
+    EDICAO_NAO_INDICADA = "EDICAO_NAO_INDICADA",
+    INSCRICOES_AINDA_ABERTAS = "INSCRICOES_AINDA_ABERTAS",
+    INSCRICAO_FORA_DO_ULTIMO_ENVIO = "INSCRICAO_FORA_DO_ULTIMO_ENVIO",
+    CONSULTA_INCOMPLETA = "CONSULTA_INCOMPLETA",
+    CONFLITO_PENDENTE = "CONFLITO_PENDENTE",
+    COM_RESULTADO = "COM_RESULTADO",
+    SEM_RESULTADO = "SEM_RESULTADO",
+    CONSULTA_AINDA_NAO_GERADA = "CONSULTA_AINDA_NAO_GERADA"
+}
 export enum FormaDaSessaoCodigo {
     PRESENCIAL = "PRESENCIAL",
     VIDEOCONFERENCIA = "VIDEOCONFERENCIA"
@@ -22551,6 +22952,11 @@ export enum SentidoDoMotivoCodigo {
     FAVORAVEL = "FAVORAVEL",
     DESFAVORAVEL = "DESFAVORAVEL"
 }
+export enum SituacaoDaCondicaoCodigo {
+    CUMPRIDA = "CUMPRIDA",
+    NAO_CUMPRIDA = "NAO_CUMPRIDA",
+    EM_APURACAO = "EM_APURACAO"
+}
 export enum SituacaoDaConsultaAoInepDto {
     NAO_EXIGIDA = "NAO_EXIGIDA",
     POR_FAZER = "POR_FAZER",
@@ -22584,6 +22990,10 @@ export enum SituacaoDoDocumentoCodigo {
     DEPENDE_DE_FASE_POSTERIOR = "DEPENDE_DE_FASE_POSTERIOR",
     SATISFEITA = "SATISFEITA"
 }
+export enum SituacaoDoParecerPedidaCodigo {
+    SEM_PARECER = "SEM_PARECER",
+    COM_PARECER = "COM_PARECER"
+}
 export enum SituacaoDoProcessoSeletivoCodigo {
     RASCUNHO = "RASCUNHO",
     PUBLICADO = "PUBLICADO",
@@ -22609,6 +23019,15 @@ export enum StatusArquivoEnviadoCodigo {
 export enum StatusBaseLegalCodigo {
     PENDENTE = "PENDENTE",
     RESOLVIDO = "RESOLVIDO"
+}
+export enum SugestaoDaHomologacaoCodigo {
+    DEFERIR = "DEFERIR",
+    NAO_DEFERIR = "NAO_DEFERIR"
+}
+export enum SugestaoPedidaCodigo {
+    DEFERIR = "DEFERIR",
+    NAO_DEFERIR = "NAO_DEFERIR",
+    SEM_SUGESTAO = "SEM_SUGESTAO"
 }
 export enum TernarioCodigo {
     INDETERMINADO = "INDETERMINADO",
@@ -22640,7 +23059,8 @@ export enum TipoDeBancaCodigo {
     BANCA_IMPORTACAO_NOTAS_INEP = "BANCA_IMPORTACAO_NOTAS_INEP",
     BANCA_IMPORTACAO_CANDIDATOS = "BANCA_IMPORTACAO_CANDIDATOS",
     BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA = "BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA",
-    BANCA_PRE_ANALISE_DOCUMENTAL = "BANCA_PRE_ANALISE_DOCUMENTAL"
+    BANCA_PRE_ANALISE_DOCUMENTAL = "BANCA_PRE_ANALISE_DOCUMENTAL",
+    BANCA_AVALIACAO_CLASSIFICACAO = "BANCA_AVALIACAO_CLASSIFICACAO"
 }
 export enum TipoDeCampoCodigo {
     NUMERO = "NUMERO",

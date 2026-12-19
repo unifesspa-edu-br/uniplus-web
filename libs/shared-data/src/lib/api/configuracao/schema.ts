@@ -1080,22 +1080,6 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/configuracao/admin/modalidades": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get?: never;
-        readonly put?: never;
-        readonly post: operations["CadastrarModalidade"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
     readonly "/api/configuracao/admin/modalidades/{id}": {
         readonly parameters: {
             readonly query?: never;
@@ -1106,7 +1090,7 @@ export interface paths {
         readonly get?: never;
         readonly put: operations["AlterarModalidade"];
         readonly post?: never;
-        readonly delete: operations["ExcluirModalidade"];
+        readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -3130,14 +3114,11 @@ export interface components {
         readonly AtualizarModalidadeCommand: {
             /** Format: uuid */
             readonly id: string;
-            readonly nome: null | string;
+            /** @description Obrigatório; ausente ou nulo é recusado (422). */
+            readonly nome: string;
+            /** @description Opcional; omitir apaga o valor gravado. */
             readonly descricao?: null | string;
-            readonly naturezaLegal?: null | components["schemas"]["NaturezaLegalCodigo"];
-            readonly composicaoVagas?: null | components["schemas"]["ComposicaoVagasCodigo"];
-            readonly composicaoOrigem?: null | string;
-            readonly remanejamento?: null | components["schemas"]["RemanejamentoDasVagasInformado"];
-            readonly regraDeAplicabilidade?: null | readonly (readonly components["schemas"]["CondicaoDoPredicadoInput"][])[];
-            readonly acaoQuandoIndeferido?: null | components["schemas"]["AcaoQuandoIndeferidoCodigo"];
+            /** @description Opcional; omitir apaga o valor gravado. */
             readonly baseLegal?: null | string;
         };
         readonly AtualizarOfertaCursoCommand: {
@@ -3765,20 +3746,6 @@ export interface components {
             readonly campusResponsavelId?: null | string;
             readonly endereco?: null | components["schemas"]["EnderecoGeoInput"];
             readonly codigoEmec?: null | string;
-        };
-        readonly CriarModalidadeCommand: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly codigo: string;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly nome: string;
-            readonly descricao?: null | string;
-            readonly naturezaLegal?: null | components["schemas"]["NaturezaLegalCodigo"];
-            readonly composicaoVagas?: null | components["schemas"]["ComposicaoVagasCodigo"];
-            readonly composicaoOrigem?: null | string;
-            readonly remanejamento?: null | components["schemas"]["RemanejamentoDasVagasInformado"];
-            readonly regraDeAplicabilidade?: null | readonly (readonly components["schemas"]["CondicaoDoPredicadoInput"][])[];
-            readonly acaoQuandoIndeferido?: null | components["schemas"]["AcaoQuandoIndeferidoCodigo"];
-            readonly baseLegal?: null | string;
         };
         readonly CriarModeloFormularioCommand: {
             readonly codigo: string;
@@ -5413,12 +5380,6 @@ export interface components {
             readonly par: null | string;
             readonly fallback: null | string;
         };
-        readonly RemanejamentoDasVagasInformado: {
-            readonly regra?: null | components["schemas"]["RegraRemanejamentoCodigo"];
-            readonly destino?: null | string;
-            readonly par?: null | string;
-            readonly fallback?: null | string;
-        };
         readonly RequisitosDoDocumentoDoModeloDto: {
             readonly prazoDeEmissao: null | components["schemas"]["PrazoDeEmissaoDoModeloDto"];
             readonly validade: null | components["schemas"]["ValidadeDoDocumentoDoModeloDto"];
@@ -5691,6 +5652,7 @@ export interface components {
          *     - `BANCA_IMPORTACAO_CANDIDATOS`: Banca de importação de candidatos
          *     - `BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA`: Banca de análise de recursos de 2ª instância
          *     - `BANCA_PRE_ANALISE_DOCUMENTAL`: Banca de pré-análise documental
+         *     - `BANCA_AVALIACAO_CLASSIFICACAO`: Banca avaliadora da classificação
          * @enum {string}
          */
         readonly TipoDeBancaCodigo: TipoDeBancaCodigo;
@@ -11568,91 +11530,6 @@ export interface operations {
             };
         };
     };
-    readonly CadastrarModalidade: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header: {
-                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
-                readonly "Idempotency-Key": string;
-            };
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["CriarModalidadeCommand"];
-                readonly "text/json": components["schemas"]["CriarModalidadeCommand"];
-                readonly "application/*+json": components["schemas"]["CriarModalidadeCommand"];
-            };
-        };
-        readonly responses: {
-            /** @description Created */
-            readonly 201: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "text/plain": string;
-                    readonly "application/json": string;
-                    readonly "text/json": string;
-                };
-            };
-            /** @description Bad Request */
-            readonly 400: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
-            readonly 413: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     readonly AlterarModalidade: {
         readonly parameters: {
             readonly query?: never;
@@ -11716,7 +11593,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Requisição concorrente com a mesma Idempotency-Key ainda em processamento (uniplus.idempotency.processing_conflict). Repetir depois, com a MESMA chave. Concluída a operação anterior, a repetição recebe em replay o resultado dela quando ele é guardável; não sendo (5xx, cancelamento, ou conflito que a própria resposta declara retentável), a reserva é liberada e a repetição executa de novo. */
+            /** @description Conflict */
             readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -11736,62 +11613,6 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ExcluirModalidade: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly id: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description No Content */
-            readonly 204: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            readonly 409: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -20109,7 +19930,8 @@ export enum TipoDeBancaCodigo {
     BANCA_IMPORTACAO_NOTAS_INEP = "BANCA_IMPORTACAO_NOTAS_INEP",
     BANCA_IMPORTACAO_CANDIDATOS = "BANCA_IMPORTACAO_CANDIDATOS",
     BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA = "BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA",
-    BANCA_PRE_ANALISE_DOCUMENTAL = "BANCA_PRE_ANALISE_DOCUMENTAL"
+    BANCA_PRE_ANALISE_DOCUMENTAL = "BANCA_PRE_ANALISE_DOCUMENTAL",
+    BANCA_AVALIACAO_CLASSIFICACAO = "BANCA_AVALIACAO_CLASSIFICACAO"
 }
 export enum TipoDeCampoCodigo {
     NUMERO = "NUMERO",

@@ -60,13 +60,6 @@ describe('ModalidadesListPage com a lista em mais de uma página', () => {
     expect(celula('CRU', 'Referenciada por')).toBe('Nenhuma');
   });
 
-  it('bloqueia a remoção de modalidade referenciada por outra página', () => {
-    pagina.component['pedirRemocao'](AC);
-    expect(pagina.component['remocaoBloqueada']()).toBe(true);
-    pagina.component['pedirRemocao'](CRUZADA);
-    expect(pagina.component['remocaoBloqueada']()).toBe(false);
-  });
-
   it('com busca, os resultados vêm do catálogo, inclusive de outra página', () => {
     pagina.component['busca'].set('ALTERNATIVA');
     expect(codigosDasLinhas()).toEqual(['ALT']);

@@ -10,8 +10,12 @@ import {
   output,
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  RecusaDoCampoComponent,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
+import { recusasDoControle } from '../../shared/formulario';
 
 import { focarPrimeiroCampoInvalido } from '../../shared/foco';
 import type { ModalidadeForm } from './modalidade-form';
@@ -23,7 +27,7 @@ import type { ModalidadeForm } from './modalidade-form';
 @Component({
   selector: 'cfg-modalidade-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AlertComponent, SpinnerComponent],
+  imports: [ReactiveFormsModule, AlertComponent, RecusaDoCampoComponent, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './modalidade-formulario.component.html',
   styles: [':host { display: block; }'],
@@ -33,13 +37,16 @@ export class ModalidadeFormularioComponent {
   private readonly injector = inject(Injector);
 
   readonly form = input.required<FormGroup<ModalidadeForm>>();
-  readonly modoEdicao = input.required<boolean>();
   readonly salvando = input.required<boolean>();
   readonly erro = input.required<string | null>();
-  readonly resumo = input.required<readonly string[]>();
   readonly conferencias = input.required<number>();
 
   readonly salvar = output<void>();
+
+  protected recusas(nome: keyof ModalidadeForm) {
+    this.conferencias();
+    return recusasDoControle(this.form().controls[nome]);
+  }
 
   constructor() {
     this.focarPrimeiroCampoInvalidoAposConferencia();

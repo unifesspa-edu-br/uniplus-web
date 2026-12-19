@@ -1,15 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  Injector,
-  afterNextRender,
-  computed,
-  effect,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { descreverVinculo, resolverVinculo } from '@uniplus/shared-core/http';
 import { map } from 'rxjs';
@@ -19,7 +8,6 @@ import { dadosParaLeitura, resumoDaRegra } from '@uniplus/shared-inscricao/formu
 import {
   acompanharLeitura,
   AlertComponent,
-  DialogComponent,
   FalhaDeLeituraComponent,
   SpinnerComponent,
   type UiFilterChipOption,
@@ -32,7 +20,6 @@ import { contarPorNatureza, filtrarModalidades } from './modalidades-filtro';
 import { ModalidadesFiltrosComponent } from './modalidades-filtros.component';
 import { ModalidadesListaComponent } from './modalidades-lista.component';
 import { ModalidadesTabelaComponent } from './modalidades-tabela.component';
-import { EdicaoDasModalidades } from './edicao-das-modalidades';
 import { ModalidadesStore } from './modalidades.store';
 
 const MENSAGEM_DO_CATALOGO =
@@ -50,7 +37,7 @@ interface VisaoDaLista {
 
 @Component({
   selector: 'cfg-modalidades-list-page',
-  providers: [ModalidadesStore, EdicaoDasModalidades],
+  providers: [ModalidadesStore],
   standalone: true,
   imports: [
     FalhaDeLeituraComponent,
@@ -59,7 +46,6 @@ interface VisaoDaLista {
     ModalidadesListaComponent,
     ModalidadesTabelaComponent,
     AlertComponent,
-    DialogComponent,
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,9 +60,6 @@ export class ModalidadesListPage {
       .pipe(map((resultado) => (resultado.ok ? resultado.data : []))),
     { initialValue: [] },
   );
-  private readonly edicao = inject(EdicaoDasModalidades);
-  private readonly injector = inject(Injector);
-  private readonly entendi = viewChild<ElementRef<HTMLButtonElement>>('entendi');
 
   protected readonly busca = signal('');
   protected readonly naturezaSelecionada = signal<string | null>(null);
@@ -88,20 +71,6 @@ export class ModalidadesListPage {
     const rotulo = this.naturezas().find((n) => n.codigo === natureza)?.rotulo;
     return rotulo === undefined ? [] : [{ nome: 'Natureza', valor: rotulo }];
   });
-  protected readonly dialogAberto = this.edicao.dialogAberto;
-  protected readonly removendo = this.edicao.removendo;
-  protected readonly anuncio = this.edicao.anuncio;
-  protected readonly modalidadeParaRemover = this.edicao.modalidadeParaRemover;
-  /** Bloqueio autoritativo do servidor (409) além do pré-cheque client-side. */
-  protected readonly bloqueioServidor = this.edicao.bloqueioServidor;
-  /** Mensagem do `ProblemDetails` do 409 — usada quando a referência viva não está na lista carregada. */
-  protected readonly mensagemBloqueioServidor = this.edicao.mensagemBloqueioServidor;
-  protected readonly tituloDoBloqueio = this.edicao.tituloDoBloqueio;
-  /** Alternativa quando o servidor bloqueia sem título e o mapa reverso local está vazio. */
-  protected readonly mensagemBloqueioPadrao =
-    'Esta modalidade não pode ser removida porque outra modalidade viva a referencia. ' +
-    'Ajuste ou remova essas referências antes de removê-la.';
-
   private readonly todas = this.store.todasAsModalidades;
   /** O catálogo inteiro chegou: sem isso, busca, filtro e referências não têm base completa. */
   private readonly catalogoPronto = computed(() => !this.todas.pendente() && !this.todas.comErro());
@@ -163,17 +132,10 @@ export class ModalidadesListPage {
     );
   });
 
-  protected readonly remocaoBloqueada = computed(() => {
-    if (this.bloqueioServidor()) return true;
-    const alvo = this.modalidadeParaRemover();
-    return alvo !== null && (this.referenciasReversas()?.get(alvo.codigo)?.length ?? 0) > 0;
-  });
-
   protected readonly leitura = acompanharLeitura({
     assunto: 'modalidades',
     falha: this.store.mensagemDeErro,
     pendente: this.store.carregando,
-    indisponivel: this.removendo,
     recarregar: () => this.store.tentarNovamente(),
     destino: () => document.getElementById('cfg-modalidades-title'),
   });
@@ -197,19 +159,6 @@ export class ModalidadesListPage {
     destino: () => document.getElementById('cfg-modalidades-title'),
   });
   protected readonly recusaDosDados = this.store.recusaDosDados;
-
-  /** A linha da modalidade cuja remoção corre, para sinalizá-la. */
-  protected readonly removendoId = computed(() =>
-    this.removendo() ? (this.modalidadeParaRemover()?.id ?? null) : null,
-  );
-
-  constructor() {
-    effect(() => {
-      if (this.bloqueioServidor()) {
-        afterNextRender(() => this.entendi()?.nativeElement.focus(), { injector: this.injector });
-      }
-    });
-  }
 
   private visaoDaPagina(): VisaoDaLista {
     const linhas = this.store.modalidades();
@@ -238,39 +187,9 @@ export class ModalidadesListPage {
     return { linhas: [], total: null, loading: pendente, erro: null, aguardandoCatalogo: pendente };
   }
 
-  protected referenciadaPor(codigo: string): readonly ModalidadeDto[] {
-    return this.referenciasReversas()?.get(codigo) ?? [];
-  }
-
   protected limparFiltros(): void {
     this.busca.set('');
     this.naturezaSelecionada.set(null);
-  }
-
-  protected pedirRemocao(m: ModalidadeDto): void {
-    if (this.removendo()) return;
-    this.modalidadeParaRemover.set(m);
-    this.bloqueioServidor.set(false);
-    this.mensagemBloqueioServidor.set(null);
-    this.anuncio.set('');
-    this.dialogAberto.set(true);
-  }
-
-  protected aoFecharDialog(): void {
-    this.modalidadeParaRemover.set(null);
-    this.bloqueioServidor.set(false);
-    this.mensagemBloqueioServidor.set(null);
-  }
-
-  protected fecharBloqueio(): void {
-    if (this.removendo()) return;
-    this.dialogAberto.set(false);
-  }
-
-  protected removerConfirmado(): void {
-    const alvo = this.modalidadeParaRemover();
-    if (alvo === null || this.remocaoBloqueada()) return;
-    this.edicao.remover(alvo);
   }
 }
 

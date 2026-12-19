@@ -114,7 +114,6 @@ export { CategoriasDocumentoApi, type CategoriaDocumentoDto } from './categorias
 export {
   ModalidadesApi,
   type AtualizarModalidadeCommand,
-  type CriarModalidadeCommand,
   type ModalidadeDto,
   type ModalidadesQuery,
 } from './modalidades.api';

@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { EdicaoDasModalidades } from './edicao-das-modalidades';
-import { AC, BASE, URL, modalidade } from './modalidades-de-teste.testing';
+import { AC, URL } from './modalidades-de-teste.testing';
 import { PaginaDaListaDeModalidades, V } from './modalidades-list.page.testing';
 
 const LINK = { headers: { Link: `<${URL}?cursor=l2&direction=next>; rel="next"` } };
@@ -104,13 +103,6 @@ describe('ModalidadesListPage com o catálogo inteiro lido à parte', () => {
     expect(consulta('table')).not.toBeNull();
   });
 
-  it('o pré-bloqueio da remoção não é liberado com o catálogo falho', async () => {
-    await catalogoFalha();
-    pagina.component['pedirRemocao'](AC);
-    expect(pagina.component['referenciasReversas']()).toBeNull();
-    expect(pagina.component['remocaoBloqueada']()).toBe(false);
-  });
-
   it('o pager some com a busca e volta, na mesma página, sem nova leitura da lista', async () => {
     pagina.pedidoDaLista().flush([AC], LINK);
     pagina.pedidoDoCatalogo().flush([AC, V]);
@@ -124,19 +116,5 @@ describe('ModalidadesListPage com o catálogo inteiro lido à parte', () => {
     await buscar('');
     expect(consulta('ui-pager')).not.toBeNull();
     expect(pagina.component['visao']().linhas.map((m) => m.codigo)).toEqual(['AC']);
-  });
-
-  it('depois de remover, o catálogo e a lista são lidos de novo', async () => {
-    const livre = modalidade({ id: 'id-livre', codigo: 'LIV', nome: 'Modalidade livre' });
-    await pagina.flushLista([livre]);
-    pagina.fixture.debugElement.injector.get(EdicaoDasModalidades).remover(livre);
-    pagina.controller
-      .expectOne(`${BASE}/api/configuracao/admin/modalidades/${livre.id}`)
-      .flush(null, { status: 204, statusText: 'No Content' });
-    await pagina.propagate();
-    pagina.pedidoDoCatalogo().flush([]);
-    pagina.pedidoDaLista().flush([]);
-    await pagina.propagate();
-    expect(pagina.component['visao']().linhas).toEqual([]);
   });
 });

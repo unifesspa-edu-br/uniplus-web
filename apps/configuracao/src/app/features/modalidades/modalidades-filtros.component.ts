@@ -20,6 +20,5 @@ export class ModalidadesFiltrosComponent {
   readonly naturezaSelecionada = model.required<string | null>();
   readonly filtrosAtivos = input.required<readonly UiFiltroAtivo[]>();
   readonly chipsNatureza = input.required<readonly UiFilterChipOption[]>();
-  readonly removendo = input.required<boolean>();
   readonly limpar = output<void>();
 }

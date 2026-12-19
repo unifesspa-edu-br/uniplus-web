@@ -21,32 +21,7 @@ describe('ModalidadesFiltrosComponent', () => {
       b.textContent?.includes('Limpar'),
     );
 
-  it('com remoção em curso, "Limpar" fica desabilitado e não pede a limpeza', () => {
-    fixture.componentRef.setInput('removendo', true);
-    fixture.detectChanges();
-    const pedidos: number[] = [];
-    fixture.componentInstance.limpar.subscribe(() => pedidos.push(1));
-
-    limpar()?.click();
-
-    expect(limpar()?.disabled).toBe(true);
-    expect(pedidos).toEqual([]);
-  });
-
-  it('com remoção em curso, o chip de natureza fica indisponível e o clique não filtra', () => {
-    fixture.componentRef.setInput('removendo', true);
-    fixture.detectChanges();
-    const chip = raiz.querySelector<HTMLButtonElement>('.filter-chip');
-
-    chip?.click();
-    fixture.detectChanges();
-
-    expect(chip?.getAttribute('aria-disabled')).toBe('true');
-    expect(fixture.componentInstance.naturezaSelecionada()).toBeNull();
-  });
-
-  it('sem remoção, o chip de natureza filtra', () => {
-    fixture.componentRef.setInput('removendo', false);
+  it('o chip de natureza filtra', () => {
     fixture.detectChanges();
 
     raiz.querySelector<HTMLButtonElement>('.filter-chip')?.click();
@@ -54,8 +29,7 @@ describe('ModalidadesFiltrosComponent', () => {
     expect(fixture.componentInstance.naturezaSelecionada()).toBe('AMPLA');
   });
 
-  it('sem remoção, "Limpar" pede a limpeza dos filtros', () => {
-    fixture.componentRef.setInput('removendo', false);
+  it('"Limpar" pede a limpeza dos filtros', () => {
     fixture.detectChanges();
     const pedidos: number[] = [];
     fixture.componentInstance.limpar.subscribe(() => pedidos.push(1));

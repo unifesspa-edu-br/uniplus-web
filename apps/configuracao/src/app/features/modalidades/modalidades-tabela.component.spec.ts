@@ -31,35 +31,15 @@ describe('ModalidadesTabelaComponent', () => {
       rotulos: new Map(itens.map((m) => [m.codigo, m.nome ? `${m.codigo} — ${m.nome}` : m.codigo])),
       referencias: new Map(),
       indisponivel,
-      removendoId: indisponivel ? (itens[0]?.id ?? null) : null,
     };
     for (const [nome, valor] of Object.entries(entradas))
       fixture.componentRef.setInput(nome, valor);
     fixture.detectChanges();
   }
 
-  it('indisponível, nenhuma ação da linha fica disponível e a linha sinaliza a remoção', () => {
-    montar([modalidade], true);
-    const acoes = [...raiz.querySelectorAll('td.table-responsive__actions button, td a.btn')];
-    expect(acoes.length).toBeGreaterThanOrEqual(2);
-    expect(
-      acoes.filter(
-        (a) => !(a as HTMLButtonElement).disabled && a.getAttribute('aria-disabled') !== 'true',
-      ),
-    ).toEqual([]);
-    expect(raiz.querySelector('tr[data-codigo="V"]')?.textContent).toContain('Removendo...');
-  });
-
-  it('as ações da linha emitem a modalidade da linha', () => {
+  it('não oferece remover uma modalidade', () => {
     montar([modalidade], false);
-    const removidas: ModalidadeDto[] = [];
-    fixture.componentInstance.remover.subscribe((m) => removidas.push(m));
-    raiz
-      .querySelector<HTMLButtonElement>(
-        'button[aria-label="Remover modalidade V — Modalidade de teste V"]',
-      )
-      ?.click();
-    expect(removidas).toEqual([modalidade]);
+    expect(raiz.querySelector('[aria-label^="Remover modalidade"]')).toBeNull();
   });
 
   describe('apresentação das colunas', () => {
@@ -78,27 +58,28 @@ describe('ModalidadesTabelaComponent', () => {
       ...parte,
     });
 
+    const modalidadesComRemanejamento = [
+      com('A', {}),
+      com('B', {
+        naturezaLegal: NATUREZAS.cota,
+        remanejamento: { regra: REGRAS.segueOrdem, destino: null, par: null, fallback: null },
+      }),
+      com('C', {
+        naturezaLegal: NATUREZAS.acao,
+        composicaoVagas: COMPOSICOES.retirada,
+        composicaoOrigem: 'A',
+        remanejamento: { regra: REGRAS.destino, destino: 'A', par: null, fallback: null },
+      }),
+      com('D', {
+        remanejamento: { regra: REGRAS.cruzado, destino: null, par: 'B', fallback: null },
+      }),
+    ];
+
     it('exibe os rótulos recebidos e resume o remanejamento', () => {
-      const itens = [
-        com('A', {}),
-        com('B', {
-          naturezaLegal: NATUREZAS.cota,
-          remanejamento: { regra: REGRAS.cascata, destino: null, par: null, fallback: null },
-        }),
-        com('C', {
-          naturezaLegal: NATUREZAS.acao,
-          composicaoVagas: COMPOSICOES.retirada,
-          composicaoOrigem: 'A',
-          remanejamento: { regra: REGRAS.destino, destino: 'A', par: null, fallback: null },
-        }),
-        com('D', {
-          remanejamento: { regra: REGRAS.cruzado, destino: null, par: 'B', fallback: null },
-        }),
-      ];
-      montar(itens, false);
+      montar(modalidadesComRemanejamento, false);
       expect(linha('A', 'Remanejamento')).toBe('—');
       expect(linha('B', 'Natureza')).toBe(NATUREZAS.cota.rotulo);
-      expect(linha('B', 'Remanejamento')).toBe(REGRAS.cascata.rotulo);
+      expect(linha('B', 'Remanejamento')).toBe(REGRAS.segueOrdem.rotulo);
       expect(linha('C', 'Natureza')).toBe(NATUREZAS.acao.rotulo);
       expect(linha('C', 'Remanejamento')).toBe(`${REGRAS.destino.rotulo} → A — Nome A`);
       expect(linha('C', 'Composição de vagas')).toBe(`${COMPOSICOES.retirada.rotulo} A — Nome A`);
@@ -109,7 +90,7 @@ describe('ModalidadesTabelaComponent', () => {
       montar([com('A', {})], false);
       expect(linha('A', 'Modalidade')).toBe('A — Nome A');
       expect(raiz.querySelector('th')?.textContent?.trim()).toBe('Modalidade');
-      expect(raiz.querySelector('[aria-label="Editar modalidade A — Nome A"]')).not.toBeNull();
+      expect(raiz.querySelector('[aria-label="Abrir modalidade A — Nome A"]')).not.toBeNull();
     });
 
     it('sem nome, mostra só o código na coluna, nas ações e no remanejamento', () => {
@@ -122,26 +103,25 @@ describe('ModalidadesTabelaComponent', () => {
       ];
       montar(itens, false);
       expect(linha('A', 'Modalidade')).toBe('A');
-      expect(raiz.querySelector('[aria-label="Remover modalidade A"]')).not.toBeNull();
+      expect(raiz.querySelector('[aria-label="Abrir modalidade A"]')).not.toBeNull();
       expect(linha('C', 'Remanejamento')).toBe(`${REGRAS.destino.rotulo} → A`);
     });
+
+    function quebrasEmQualquerPonto(seletor: string): boolean[] {
+      return [...raiz.querySelectorAll(seletor)].map(
+        (elemento) => getComputedStyle(elemento).overflowWrap === 'anywhere',
+      );
+    }
 
     it('quebra em qualquer ponto o código com nome e o nome sem espaços, sem estourar o cartão', () => {
       const longo = com('A', { nome: 'NomeSemEspacosMuitoLongoParaCaberEmTelaDe320Pixels' });
       montar([longo, com('C', { composicaoOrigem: 'A' })], false);
       fixture.componentRef.setInput('referencias', new Map([['C', [longo]]]));
       fixture.detectChanges();
-      const quebram = (seletor: string): boolean[] =>
-        [...raiz.querySelectorAll(seletor)].map(
-          (e) => getComputedStyle(e).overflowWrap === 'anywhere',
-        );
-      expect(quebram('td[data-label="Modalidade"], td[data-label="Modalidade"] code')).toEqual([
-        true,
-        true,
-        true,
-        true,
-      ]);
-      expect(quebram('.cfg-refs code')).toEqual([true]);
+      expect(
+        quebrasEmQualquerPonto('td[data-label="Modalidade"], td[data-label="Modalidade"] code'),
+      ).toEqual([true, true, true, true]);
+      expect(quebrasEmQualquerPonto('.cfg-refs code')).toEqual([true]);
     });
 
     it('lista as modalidades que referenciam a da linha, ou "Nenhuma"', () => {

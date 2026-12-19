@@ -103,6 +103,16 @@ describe('appRoutes — acesso pelas permissões efetivas', () => {
     expect(await ir('/campi')).toBe('/acesso-negado');
   });
 
+  it('abre a consulta de modalidades sem nenhuma permissão', async () => {
+    expect(await ir('/modalidades')).toBe('/modalidades');
+    expect(await ir('/modalidades/exemplo')).toBe('/modalidades/exemplo');
+  });
+
+  it('não usa modalidades como destino de entrada', async () => {
+    concedidas.set(['configuracao:modalidades:manter']);
+    expect(await ir('/')).toBe('/acesso-negado');
+  });
+
   it('a entrada sem destino leva à primeira tela que a pessoa pode abrir', async () => {
     concedidas.set(['configuracao:cursos:manter', 'configuracao:modalidades:manter']);
 

@@ -36,10 +36,19 @@ const PERMISSOES_DA_ADMINISTRACAO = [
   'autorizacao:perfis:manter',
 ];
 const MENU_DA_ADMINISTRACAO = [
+  'Modalidade',
   'Meus pedidos',
   'Providências',
   'Fila da gestão de acessos',
   'Fila do Representante do controlador',
+  'Histórico de pedidos',
+  'Concessões',
+  'Perfis de acesso',
+  'Divergências da governança',
+];
+const MENU_DE_CONSULTA = [
+  'Modalidade',
+  'Meus pedidos',
   'Histórico de pedidos',
   'Concessões',
   'Perfis de acesso',
@@ -76,26 +85,26 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
       .filter((texto) => texto.length > 0);
   }
 
-  it('mostra só as telas cujas permissões a pessoa tem', () => {
+  it('mostra as telas permitidas e as abertas a toda pessoa autenticada', () => {
     concedidas.set(['configuracao:campi:manter', 'organizacao:unidades:manter']);
 
-    expect(itensDoMenu()).toEqual(['Campus', 'Unidade', 'Meus pedidos']);
+    expect(itensDoMenu()).toEqual(['Campus', 'Unidade', 'Modalidade', 'Meus pedidos']);
   });
 
   it('mostra Tipo de Ato a quem tem a permissão de Publicações', () => {
     concedidas.set(['publicacoes:tipos-ato:manter']);
 
-    expect(itensDoMenu()).toEqual(['Tipo de Ato', 'Meus pedidos']);
+    expect(itensDoMenu()).toEqual(['Modalidade', 'Tipo de Ato', 'Meus pedidos']);
   });
 
-  it('sem permissão alguma, deixa só o pedido de acesso, que é de toda pessoa autenticada', () => {
+  it('sem permissão alguma, mostra as telas abertas a toda pessoa autenticada', () => {
     const fixture = TestBed.createComponent(LayoutComponent);
     fixture.detectChanges();
 
-    expect(itensDoMenu()).toEqual(['Meus pedidos']);
+    expect(itensDoMenu()).toEqual(['Modalidade', 'Meus pedidos']);
     expect(
       (fixture.nativeElement as HTMLElement).querySelectorAll('nav .sidebar__label'),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
   });
 
   it('mostra a administração de acesso conforme a permissão de cada tela', () => {
@@ -107,13 +116,14 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
   it('oferece a fila das providências a quem só solicita providência, para acompanhá-la', () => {
     concedidas.set(['autorizacao:providencias:solicitar']);
 
-    expect(itensDoMenu()).toEqual(['Meus pedidos', 'Providências']);
+    expect(itensDoMenu()).toEqual(['Modalidade', 'Meus pedidos', 'Providências']);
   });
 
   it('não oferece a fila do Representante do controlador a quem só aprova como gestor', () => {
     concedidas.set(['autorizacao:pedidos:aprovar-funcional']);
 
     expect(itensDoMenu()).toEqual([
+      'Modalidade',
       'Meus pedidos',
       'Fila da gestão de acessos',
       'Histórico de pedidos',
@@ -124,6 +134,7 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
     concedidas.set(['autorizacao:perfis:aprovar-funcional']);
 
     expect(itensDoMenu()).toEqual([
+      'Modalidade',
       'Meus pedidos',
       'Perfis de acesso',
       'Versões na gestão de acessos',
@@ -142,6 +153,7 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
     concedidas.set(['autorizacao:perfis:aprovar-protecao-de-dados']);
 
     expect(itensDoMenu()).toEqual([
+      'Modalidade',
       'Meus pedidos',
       'Perfis de acesso',
       'Versões na proteção de dados',
@@ -175,7 +187,7 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
   ])('oferece as revisões de acesso a quem tem %s', (permissao) => {
     concedidas.set([permissao]);
 
-    expect(itensDoMenu()).toEqual(['Meus pedidos', 'Revisões de acesso']);
+    expect(itensDoMenu()).toEqual(['Modalidade', 'Meus pedidos', 'Revisões de acesso']);
   });
 
   it('não oferece as revisões de acesso a quem não as conduz, revê nem consulta', () => {
@@ -191,18 +203,13 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
       'autorizacao:perfis:consultar-versoes',
     ]);
 
-    expect(itensDoMenu()).toEqual([
-      'Meus pedidos',
-      'Histórico de pedidos',
-      'Concessões',
-      'Perfis de acesso',
-      'Divergências da governança',
-    ]);
+    expect(itensDoMenu()).toEqual(MENU_DE_CONSULTA);
   });
 
   it('oferece a publicação do termo só a quem tem a permissão de publicar', () => {
     concedidas.set(['autorizacao:termos:publicar']);
     expect(itensDoMenu()).toEqual([
+      'Modalidade',
       'Meus pedidos',
       'Termo de confidencialidade e responsabilidade',
     ]);

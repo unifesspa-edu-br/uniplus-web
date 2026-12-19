@@ -15,10 +15,6 @@
         <span class="list-state__loading"><ui-spinner spinnerSize="sm" /> Carregando</span>
       }
     </div>
-    <a class="btn btn--primary" routerLink="novo">
-      <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
-      Nova modalidade
-    </a>
   </div>
 
   <span class="sr-only" role="status">{{ resumo() }}</span>
@@ -31,22 +27,15 @@
         heading="Nenhuma modalidade encontrada"
         description="Ajuste a busca ou os filtros de natureza para ver resultados."
       >
-        <button
-          type="button"
-          class="btn btn--secondary"
-          [disabled]="removendo()"
-          (click)="limpar.emit()"
-        >
+        <button type="button" class="btn btn--secondary" (click)="limpar.emit()">
           Limpar filtros
         </button>
       </ui-empty-state>
     } @else {
       <ui-empty-state
         heading="Nenhuma modalidade cadastrada"
-        description="Cadastre a primeira modalidade para configurar a disputa de vagas dos processos."
-      >
-        <a class="btn btn--primary" routerLink="novo">Nova modalidade</a>
-      </ui-empty-state>
+        description="Não há modalidades disponíveis."
+      />
     }
   }
   @if (temAnterior() || temProximo()) {
@@ -55,7 +44,7 @@
       navigationLabel="Paginação de modalidades"
       [hasPrevious]="temAnterior()"
       [hasNext]="temProximo()"
-      [isDisabled]="loading() || removendo()"
+      [isDisabled]="loading()"
       (previous)="anterior.emit()"
       (next)="proximo.emit()"
     />
