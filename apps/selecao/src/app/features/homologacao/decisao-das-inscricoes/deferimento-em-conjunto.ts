@@ -1,13 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { coletarPaginas, type ProblemDetails } from '@uniplus/shared-core/http';
+import { coletarPaginas, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   ResultadoDaDecisaoDaHomologacaoCodigo,
   DecisoesDaHomologacaoApi,
   IdentificadoresDaApuracaoApi,
   type FiltroDaApuracao,
+  type IdentificadorDaInscricaoDto,
   type LocalDaDecisao,
 } from '@uniplus/shared-data/selecao';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, tap } from 'rxjs';
 import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
 import { blocosDoPedido, textoDoProgresso } from './pedido-de-deferimento';
 import { mudouConfiguracao, recusasPorPosicao } from './recusas-da-decisao';
@@ -28,6 +29,11 @@ type Etapa =
   | 'interrompido'
   | 'contagem-mudou'
   | 'falha-na-leitura';
+class ResultadoPublicado extends Error {}
+function verificarPublicacao(resultado: ApiResult<readonly IdentificadorDaInscricaoDto[]>): void {
+  if (resultado.ok && resultado.headers.get('X-Resultado-Publicado') === 'true')
+    throw new ResultadoPublicado();
+}
 interface InscricaoRecusada {
   inscricaoId: string;
   numero: string | null;
@@ -49,6 +55,7 @@ export class DeferimentoEmConjunto {
   readonly feitas = signal(0);
   readonly total = signal(0);
   readonly novaQuantidade = signal<number | null>(null);
+  readonly resultadoPublicado = signal(false);
   readonly recusa = this.envio.recusa;
   readonly incerta = this.envio.incerta;
   readonly inscricoesRecusadas = signal<readonly InscricaoRecusada[]>([]);
@@ -91,6 +98,7 @@ export class DeferimentoEmConjunto {
     this.feitas.set(0);
     this.total.set(0);
     this.novaQuantidade.set(null);
+    this.resultadoPublicado.set(false);
     this.inscricoesRecusadas.set([]);
     this.etapa.set('ocioso');
   }
@@ -110,7 +118,8 @@ export class DeferimentoEmConjunto {
       const resultado = await this.lerIdentificadores(escopo.filtro);
       if (!resultado.ok) return this.falhaDaLeitura(resultado.problem);
       return this.prepararResultado(resultado.data, escopo.quantidade);
-    } catch {
+    } catch (erro) {
+      if (erro instanceof ResultadoPublicado) this.resultadoPublicado.set(true);
       this.etapa.set('falha-na-leitura');
       return null;
     }
@@ -132,7 +141,11 @@ export class DeferimentoEmConjunto {
       situacaoDoParecer: 'sem-parecer',
     };
     return firstValueFrom(
-      coletarPaginas((cursor) => this.identificadores.listar(this.local, filtroDeferivel, cursor)),
+      coletarPaginas((cursor) =>
+        this.identificadores
+          .listar(this.local, filtroDeferivel, cursor)
+          .pipe(tap(verificarPublicacao)),
+      ),
     );
   }
 

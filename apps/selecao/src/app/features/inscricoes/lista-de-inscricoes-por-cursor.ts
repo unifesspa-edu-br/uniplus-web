@@ -30,12 +30,14 @@ export type SituacaoDaLista =
 
 interface PaginaLida<T> {
   readonly itens: readonly T[];
+  readonly resultadoPublicado: boolean;
   readonly total: number | null;
   readonly cursores: { readonly anterior: Cursor | null; readonly proximo: Cursor | null };
 }
 
 const SEM_PAGINA: PaginaLida<never> = {
   itens: [],
+  resultadoPublicado: false,
   total: null,
   cursores: { anterior: null, proximo: null },
 };
@@ -105,6 +107,7 @@ export class ListaDeInscricoesPorCursor<T = InscricaoDoProcessoDto> {
   });
 
   readonly inscricoes = computed(() => this.ultimaPagina().itens);
+  readonly resultadoPublicado = computed(() => this.ultimaPagina().resultadoPublicado);
   readonly total = computed(() => this.ultimaPagina().total);
   readonly cursores = computed(() => this.ultimaPagina().cursores);
   readonly carregando = this.lista.isLoading;
@@ -188,6 +191,7 @@ function paginaDaResposta<T>(
   const link = resultado.headers?.get('Link') ?? null;
   return {
     itens: resultado.data,
+    resultadoPublicado: resultado.headers?.get('X-Resultado-Publicado') === 'true',
     total: primeira
       ? totalDoCabecalho(resultado.headers?.get('X-Total-Count') ?? null)
       : totalAnterior,

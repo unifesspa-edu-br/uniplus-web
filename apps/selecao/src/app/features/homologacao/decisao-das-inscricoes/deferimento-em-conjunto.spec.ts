@@ -100,6 +100,18 @@ describe('DeferimentoEmConjunto', () => {
     expect(decidir).not.toHaveBeenCalled();
   });
 
+  it('interrompe a coleta quando uma página indica resultado publicado', async () => {
+    listar.mockReturnValueOnce(
+      of(apiOk(ids(1), 200, new HttpHeaders({ Link: '</api/x?cursor=p2>; rel="next"' }))),
+    );
+    listar.mockReturnValueOnce(
+      of(apiOk(ids(1), 200, new HttpHeaders({ 'X-Resultado-Publicado': 'true' }))),
+    );
+    await servico.executar(local, 'motivo', { tipo: 'filtro', filtro, quantidade: 2 });
+    expect(servico.resultadoPublicado()).toBe(true);
+    expect(decidir).not.toHaveBeenCalled();
+  });
+
   it('interrompe na recusa e associa posições ao pedido corrente', async () => {
     listar.mockReturnValue(of(apiOk(ids(2400), 200, headers)));
     decidir.mockReturnValueOnce(of(ok())).mockReturnValueOnce(

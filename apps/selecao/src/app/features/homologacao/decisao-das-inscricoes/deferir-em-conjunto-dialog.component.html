@@ -22,7 +22,13 @@
       </p>
     }
     @if (servico.etapa() === 'falha-na-leitura') {
-      <p role="alert">{{ servico.textoDaFalhaNaLeitura }}</p>
+      <p role="alert">
+        {{
+          servico.resultadoPublicado()
+            ? 'O resultado desta etapa já foi publicado e não aceita novo parecer.'
+            : servico.textoDaFalhaNaLeitura
+        }}
+      </p>
     }
     @if (servico.etapa() === 'interrompido' && servico.recusa() && !servico.incerta()) {
       <p>
