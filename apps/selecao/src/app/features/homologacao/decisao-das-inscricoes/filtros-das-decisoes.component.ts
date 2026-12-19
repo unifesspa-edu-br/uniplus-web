@@ -15,7 +15,7 @@ import { VocabulariosDosFiltrosDaDecisao } from './vocabularios-dos-filtros-da-d
 export class FiltrosDasDecisoesComponent {
   readonly filtro = input.required<FiltroDaApuracao>();
   readonly erroDoNumero = input.required<string>();
-  readonly filtroMudou = output<FiltroDaApuracao>();
+  readonly filtroMudou = output<Partial<FiltroDaApuracao>>();
   protected readonly vocabularios = inject(VocabulariosDosFiltrosDaDecisao);
   protected readonly padrao = FILTRO_PADRAO_DAS_DECISOES;
   protected readonly ehPadrao = filtroEhPadrao;
@@ -34,12 +34,12 @@ export class FiltrosDasDecisoesComponent {
     });
   }
   protected mudarSugestao(sugestao: typeof this.sugestao.value): void {
-    this.filtroMudou.emit({ ...this.filtro(), sugestao: sugestao || null });
+    this.filtroMudou.emit({ sugestao: sugestao || null });
   }
   protected mudarSituacao(situacaoDoParecer: typeof this.situacao.value): void {
-    this.filtroMudou.emit({ ...this.filtro(), situacaoDoParecer: situacaoDoParecer || null });
+    this.filtroMudou.emit({ situacaoDoParecer: situacaoDoParecer || null });
   }
   protected aplicarNumero(numero: string): void {
-    this.filtroMudou.emit({ ...this.filtro(), numeroDaInscricao: numero.trim() || null });
+    this.filtroMudou.emit({ numeroDaInscricao: numero.trim() || null });
   }
 }

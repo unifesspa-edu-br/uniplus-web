@@ -42,6 +42,8 @@ async function abrirIndividual(page: Page, acao: 'Deferir' | 'Indeferir') {
 async function abrirConjunto(page: Page) {
   await page.getByLabel('Sugestão da apuração').selectOption({ label: 'Sugere deferir' });
   await page.getByLabel('Parecer registrado').selectOption({ label: 'Sem parecer' });
+  await expect(page.getByLabel('Sugestão da apuração')).toHaveValue('DEFERIR');
+  await expect(page.getByLabel('Parecer registrado')).toHaveValue('SEM_PARECER');
   await page.getByRole('button', { name: 'Deferir 2 inscrições do filtro', exact: true }).click();
   return page.getByRole('dialog', { name: 'Deferir inscrições', exact: true });
 }
