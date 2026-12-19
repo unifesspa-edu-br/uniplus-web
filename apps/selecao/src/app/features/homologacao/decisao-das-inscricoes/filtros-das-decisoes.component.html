@@ -1,21 +1,31 @@
 <fieldset>
   <legend class="sr-only">Filtros da lista</legend>
-  @if (falha()) {
-    <p role="alert">Não foi possível carregar as opções dos filtros.</p>
+  @if (vocabularios.falhou()) {
+    <p role="alert">
+      Não foi possível carregar as opções dos filtros.
+      <button type="button" class="btn btn--secondary" (click)="vocabularios.repetir()">
+        Tentar de novo
+      </button>
+    </p>
+  }
+  @if (vocabularios.carregando()) {
+    <p id="carregando-opcoes-filtros" role="status">Carregando as opções dos filtros.</p>
   }
   <ui-select
     fieldLabel="Sugestão da apuração"
-    [choices]="sugestoes()"
+    [choices]="vocabularios.sugestoes()"
     placeholderText="Todas"
-    [carregandoOpcoes]="carregandoOpcoes()"
+    [carregandoOpcoes]="vocabularios.carregandoSugestoes()"
+    [descritoPor]="vocabularios.carregando() ? 'carregando-opcoes-filtros' : null"
     [formControl]="sugestao"
     (escolhido)="mudarSugestao(sugestao.value)"
   />
   <ui-select
     fieldLabel="Parecer registrado"
-    [choices]="situacoes()"
+    [choices]="vocabularios.situacoes()"
     placeholderText="Todas"
-    [carregandoOpcoes]="carregandoOpcoes()"
+    [carregandoOpcoes]="vocabularios.carregandoSituacoes()"
+    [descritoPor]="vocabularios.carregando() ? 'carregando-opcoes-filtros' : null"
     [formControl]="situacao"
     (escolhido)="mudarSituacao(situacao.value)"
   />

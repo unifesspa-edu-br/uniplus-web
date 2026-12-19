@@ -1,4 +1,8 @@
-import type { CondicaoDto, ItemDaApuracaoDto } from '@uniplus/shared-data/selecao';
+import {
+  SugestaoDaHomologacaoCodigo,
+  type CondicaoDto,
+  type ItemDaApuracaoDto,
+} from '@uniplus/shared-data/selecao';
 import type { InscricaoADecidir } from './inscricao-a-decidir';
 
 export interface LinhaDaDecisao {
@@ -44,7 +48,7 @@ function bloqueio(item: ItemDaApuracaoDto, podeDeferir: boolean): string | null 
 
 function sugestaoDaLinha(item: ItemDaApuracaoDto) {
   const recusada = !!item.apuracaoRecusada;
-  const podeDeferir = !recusada && item.sugestao?.codigo === 'DEFERIR';
+  const podeDeferir = !recusada && item.sugestao?.codigo === SugestaoDaHomologacaoCodigo.DEFERIR;
   return {
     situacaoDaSugestao: (recusada
       ? 'sem-sugestao'
