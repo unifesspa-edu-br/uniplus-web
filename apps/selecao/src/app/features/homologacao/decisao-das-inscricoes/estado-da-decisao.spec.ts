@@ -2,7 +2,11 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
-import { SELECAO_BASE_PATH, SugestaoNaApuracaoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  SELECAO_BASE_PATH,
+  SituacaoDoParecerNaApuracaoCodigo,
+  SugestaoNaApuracaoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
@@ -60,6 +64,16 @@ describe('EstadoDaDecisao', () => {
       expect(estado.podeAgir()).toBe(valor !== 'true');
     },
   );
+
+  it('mantém escolhas consecutivas no filtro', () => {
+    estado.aplicarFiltro({ sugestao: SugestaoNaApuracaoCodigo.DEFERIR });
+    estado.aplicarFiltro({ situacaoDoParecer: SituacaoDoParecerNaApuracaoCodigo.COM_PARECER });
+    expect(estado.filtro()).toEqual({
+      sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
+      situacaoDoParecer: SituacaoDoParecerNaApuracaoCodigo.COM_PARECER,
+      numeroDaInscricao: null,
+    });
+  });
 
   it('nega acesso sem banca e não consulta a lista', async () => {
     ler.mockResolvedValue({ estado: 'lida', capacidades: SEM_CAPACIDADES });

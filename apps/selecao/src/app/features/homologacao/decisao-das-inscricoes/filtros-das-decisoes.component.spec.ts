@@ -13,20 +13,33 @@ describe('FiltrosDasDecisoesComponent', () => {
     fixture.componentRef.setInput('erroDoNumero', '');
     fixture.detectChanges();
   });
-  it('emite cada seleção preservando os demais valores', () => {
+  it('emite só o campo alterado', () => {
     const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
     const selects = fixture.nativeElement.querySelectorAll(
       'select',
     ) as NodeListOf<HTMLSelectElement>;
     selects[0].value = 'DEFERIR';
     selects[0].dispatchEvent(new Event('change'));
-    expect(emitir).toHaveBeenLastCalledWith({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'DEFERIR' });
+    expect(emitir).toHaveBeenLastCalledWith({ sugestao: 'DEFERIR' });
     selects[1].value = 'COM_PARECER';
     selects[1].dispatchEvent(new Event('change'));
     expect(emitir).toHaveBeenLastCalledWith({
-      ...FILTRO_PADRAO_DAS_DECISOES,
       situacaoDoParecer: 'COM_PARECER',
     });
+  });
+  it('emite apenas cada escolha feita em sequência', () => {
+    const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
+    const selects = fixture.nativeElement.querySelectorAll(
+      'select',
+    ) as NodeListOf<HTMLSelectElement>;
+    selects[0].value = 'DEFERIR';
+    selects[0].dispatchEvent(new Event('change'));
+    selects[1].value = 'COM_PARECER';
+    selects[1].dispatchEvent(new Event('change'));
+    expect(emitir.mock.calls).toEqual([
+      [{ sugestao: 'DEFERIR' }],
+      [{ situacaoDoParecer: 'COM_PARECER' }],
+    ]);
   });
   it('só emite o número ao confirmar e limpa o filtro', () => {
     const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
@@ -36,7 +49,6 @@ describe('FiltrosDasDecisoesComponent', () => {
     expect(emitir).not.toHaveBeenCalled();
     campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(emitir).toHaveBeenCalledWith({
-      ...FILTRO_PADRAO_DAS_DECISOES,
       numeroDaInscricao: '123',
     });
     fixture.componentRef.setInput('filtro', {
@@ -64,6 +76,6 @@ describe('FiltrosDasDecisoesComponent', () => {
     ).toContain('Sugere deferir');
     select.value = '';
     select.dispatchEvent(new Event('change'));
-    expect(emitir).toHaveBeenLastCalledWith({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: null });
+    expect(emitir).toHaveBeenLastCalledWith({ sugestao: null });
   });
 });

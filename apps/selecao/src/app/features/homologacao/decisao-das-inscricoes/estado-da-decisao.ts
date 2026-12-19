@@ -157,10 +157,10 @@ export class EstadoDaDecisao {
       this.configuracaoMudou.set(true);
   }
 
-  aplicarFiltro(filtro: FiltroDaApuracao): void {
+  aplicarFiltro(mudanca: Partial<FiltroDaApuracao>): void {
     this.registrarConsulta();
     this.erroDoNumero.set(null);
-    this.filtro.set(filtro);
+    this.filtro.update((atual) => ({ ...atual, ...mudanca }));
     this.lista.recomecar();
   }
 

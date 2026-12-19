@@ -55,6 +55,24 @@ describe('DecisaoDasInscricoesPage: filtro', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
+  it('mantém as duas escolhas feitas em sequência', async () => {
+    const fixture = await abrir();
+    lista(http, url).flush([]);
+    await atualizar(fixture);
+    const selects = fixture.nativeElement.querySelectorAll(
+      'select',
+    ) as NodeListOf<HTMLSelectElement>;
+    selects[0].value = 'DEFERIR';
+    selects[0].dispatchEvent(new Event('change'));
+    selects[1].value = 'COM_PARECER';
+    selects[1].dispatchEvent(new Event('change'));
+    const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
+    expect(estado.filtro()).toEqual({
+      sugestao: 'DEFERIR',
+      situacaoDoParecer: 'COM_PARECER',
+      numeroDaInscricao: null,
+    });
+  });
   it('oferece deferimento do filtro apenas para sugestão deferir e sem parecer', async () => {
     const fixture = await abrir();
     lista(http, url).flush([], { headers: { 'X-Total-Count': '3' } });
