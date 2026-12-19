@@ -125,6 +125,7 @@ describe('Decisão das inscrições: envio pendente e lista', () => {
       .expectOne((req) => req.method === 'POST' && req.url.endsWith('/decisoes-da-homologacao'))
       .flush({ quantidadeDeDecisoes: 1, decididoEm: '2026-12-18T14:00:00Z' });
     await atualizar(fixture);
+    await atualizar(fixture);
   }
 
   function preencherDeferimento(fixture: Fixture): void {

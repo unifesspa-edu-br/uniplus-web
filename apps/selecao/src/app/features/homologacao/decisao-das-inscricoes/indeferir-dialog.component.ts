@@ -34,7 +34,7 @@ import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { identificacaoDaInscricao, type InscricaoADecidir } from './inscricao-a-decidir';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
-import { EnviosDaDecisao } from './envios-da-decisao';
+import { EnviosDaDecisao, type RetidoDaDecisao } from './envios-da-decisao';
 import {
   mudouConfiguracao,
   recusaDaDecisao,
@@ -141,14 +141,14 @@ export class IndeferirDialogComponent {
     const retido = this.pedidoIncerto.retido();
     const pedido = retido?.pedido ?? this.criarPedido();
     const local = this.local();
-    this.pedidoIncerto.guardar(pedido, retido?.inscricao ?? this.alvo());
     let recibo: ReciboDoParecer | null = null;
-    const aceito = await this.envio.enviar(pedido, (contexto) =>
-      this.api.decidir(local, pedido, contexto).pipe(
-        tap((r) => {
-          if (r.ok) recibo = r.data;
-        }),
-      ),
+    const aceito = await this.pedidoIncerto.enviar(
+      { pedido, inscricao: retido?.inscricao ?? this.alvo() },
+      pedido,
+      (contexto) =>
+        this.api
+          .decidir(local, pedido, contexto)
+          .pipe(tap((resposta) => (recibo = resposta.ok ? resposta.data : recibo))),
     );
     if (!this.destroyRef.destroyed) this.concluirEnvio(aceito, recibo);
   }
@@ -173,18 +173,24 @@ export class IndeferirDialogComponent {
   }
 
   private iniciar(): void {
-    const retido = this.pedidoIncerto.retido();
-    this.alvo.set(retido?.inscricao ?? this.inscricao());
-    if (retido) {
-      this.motivo.setValue(retido.pedido.motivoId);
-      this.texto.setValue(retido.pedido.textoComplementar ?? '');
-      this.catalogo.carregar();
-      return;
-    }
+    this.pedidoIncerto.reabrir(
+      (retido) => this.restaurar(retido),
+      () => this.limpar(),
+    );
+  }
+
+  private restaurar(retido: RetidoDaDecisao): void {
+    this.alvo.set(retido.inscricao);
+    this.motivo.setValue(retido.pedido.motivoId);
+    this.texto.setValue(retido.pedido.textoComplementar ?? '');
+    this.catalogo.carregar();
+  }
+
+  private limpar(): void {
+    this.alvo.set(this.inscricao());
     this.motivo.reset();
     this.texto.reset();
     this.conferido.set(false);
-    this.envio.recomecar();
     this.catalogo.carregar();
   }
 }
