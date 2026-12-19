@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { coletarPaginas, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   ResultadoDaDecisaoDaHomologacaoCodigo,
@@ -42,6 +42,7 @@ interface InscricaoRecusada {
 
 @Injectable()
 export class DeferimentoEmConjunto {
+  private destruido = false;
   private readonly decisoes = inject(DecisoesDaHomologacaoApi);
   private readonly identificadores = inject(IdentificadoresDaApuracaoApi);
   private readonly envio = new EnvioDoComando();
@@ -63,23 +64,30 @@ export class DeferimentoEmConjunto {
   readonly textoDaFalhaNaLeitura =
     'Não foi possível ler as inscrições do filtro. Atualize a lista e tente de novo.';
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+      this.deveParar.set(true);
+    });
+  }
+
   async executar(
     local: LocalDaDecisao,
     motivoId: string,
     escopo: EscopoDoDeferimento,
   ): Promise<void> {
-    if (this.etapa() !== 'ocioso') return;
+    if (this.destruido || this.etapa() !== 'ocioso') return;
     this.local = local;
     this.motivoId = motivoId;
     const ids = escopo.tipo === 'pagina' ? this.prepararPagina(escopo) : await this.ler(escopo);
-    if (ids === null) return;
+    if (ids === null || this.destruido) return;
     this.blocos = blocosDoPedido(ids);
     this.total.set(ids.length);
     await this.enviarRestantes();
   }
 
   async repetir(): Promise<void> {
-    if (this.etapa() !== 'interrompido' || this.blocos.length === 0) return;
+    if (this.destruido || this.etapa() !== 'interrompido' || this.blocos.length === 0) return;
     this.deveParar.set(false);
     await this.enviarRestantes();
   }
@@ -89,7 +97,8 @@ export class DeferimentoEmConjunto {
   }
 
   recomecar(): void {
-    if (this.etapa() === 'enviando' || this.etapa() === 'lendo' || this.incerta()) return;
+    if (this.destruido || this.etapa() === 'enviando' || this.etapa() === 'lendo' || this.incerta())
+      return;
     this.envio.recomecar();
     this.blocos = [];
     this.numeros = {};
@@ -116,13 +125,24 @@ export class DeferimentoEmConjunto {
     this.etapa.set('lendo');
     try {
       const resultado = await this.lerIdentificadores(escopo.filtro);
+      if (this.destruido) return null;
       if (!resultado.ok) return this.falhaDaLeitura(resultado.problem);
       return this.prepararResultado(resultado.data, escopo.quantidade);
     } catch (erro) {
-      if (erro instanceof ResultadoPublicado) this.resultadoPublicado.set(true);
-      this.etapa.set('falha-na-leitura');
-      return null;
+      return this.tratarErroDaLeitura(erro);
     }
+  }
+
+  private tratarErroDaLeitura(erro: unknown): null {
+    if (this.destruido) return null;
+    if (erro instanceof ResultadoPublicado) this.resultadoPublicado.set(true);
+    this.etapa.set('falha-na-leitura');
+    return null;
+  }
+
+  private verificarResposta(resultado: ApiResult<readonly IdentificadorDaInscricaoDto[]>): void {
+    if (this.destruido) throw new Error('Leitura interrompida');
+    verificarPublicacao(resultado);
   }
 
   private prepararResultado(
@@ -144,7 +164,7 @@ export class DeferimentoEmConjunto {
       coletarPaginas((cursor) =>
         this.identificadores
           .listar(this.local, filtroDeferivel, cursor)
-          .pipe(tap(verificarPublicacao)),
+          .pipe(tap((resultado) => this.verificarResposta(resultado))),
       ),
     );
   }
@@ -179,18 +199,23 @@ export class DeferimentoEmConjunto {
 
   private async enviarAtual(): Promise<boolean> {
     const ids = this.blocos[this.indice];
-    const pedido = {
-      resultado: ResultadoDaDecisaoDaHomologacaoCodigo.DEFERIDA,
-      motivoId: this.motivoId,
-      inscricaoIds: ids,
-    };
+    const pedido = this.criarPedido(ids);
     const aceito = await this.envio.enviar(pedido, (contexto) =>
       this.decisoes.decidir(this.local, pedido, contexto),
     );
+    if (this.destruido) return false;
     if (!aceito) return this.registrarRecusa(ids);
     this.feitas.update((valor) => valor + ids.length);
     this.indice++;
     return true;
+  }
+
+  private criarPedido(ids: string[]) {
+    return {
+      resultado: ResultadoDaDecisaoDaHomologacaoCodigo.DEFERIDA,
+      motivoId: this.motivoId,
+      inscricaoIds: ids,
+    };
   }
 
   private registrarRecusa(ids: readonly string[]): false {

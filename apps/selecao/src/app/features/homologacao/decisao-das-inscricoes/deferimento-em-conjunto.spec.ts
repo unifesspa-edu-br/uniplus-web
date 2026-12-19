@@ -160,6 +160,33 @@ describe('DeferimentoEmConjunto', () => {
     expect(decidir).toHaveBeenCalledTimes(1);
   });
 
+  it('interrompe a leitura pendente quando o serviço é destruído', async () => {
+    const resposta = new Subject<ReturnType<typeof apiOk<ReturnType<typeof ids>>>>();
+    listar.mockReturnValueOnce(resposta);
+    const execucao = servico.executar(local, 'motivo', { tipo: 'filtro', filtro, quantidade: 1 });
+    TestBed.resetTestingModule();
+    resposta.next(apiOk(ids(1), 200, new HttpHeaders({ Link: '</api/x?cursor=p2>; rel="next"' })));
+    resposta.complete();
+    await execucao;
+    expect(listar).toHaveBeenCalledTimes(1);
+    expect(decidir).not.toHaveBeenCalled();
+    expect(servico.etapa()).toBe('lendo');
+  });
+
+  it('não inicia outro bloco quando o serviço é destruído durante o envio', async () => {
+    const resposta = new Subject<ReturnType<typeof ok>>();
+    decidir.mockReturnValueOnce(resposta);
+    const execucao = servico.executar(local, 'motivo', {
+      tipo: 'pagina',
+      ids: ids(1001).map((item) => item.inscricaoId),
+    });
+    TestBed.resetTestingModule();
+    resposta.next(ok());
+    resposta.complete();
+    await execucao;
+    expect(decidir).toHaveBeenCalledTimes(1);
+  });
+
   it('não envia quando a leitura falha', async () => {
     listar.mockReturnValue(of(falha(403)));
     await servico.executar(local, 'motivo', { tipo: 'filtro', filtro, quantidade: 1 });

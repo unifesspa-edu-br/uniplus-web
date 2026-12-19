@@ -8,6 +8,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as focoDaRecusa from '../../../envio-de-comando/foco-da-recusa';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
 
@@ -155,6 +156,33 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     resposta.next(ok());
     resposta.complete();
     await vi.waitFor(() => expect(fixture.componentInstance.aberto()).toBe(false));
+  });
+
+  it.each([
+    ['recusa 422', falha(422)],
+    ['sucesso', ok()],
+  ])('ignora %s recebida depois da destruição', async (_descricao, resultado) => {
+    const resposta = new Subject<ReturnType<typeof ok> | ReturnType<typeof falha>>();
+    decidir.mockReturnValueOnce(resposta);
+    iniciar({ tipo: 'pagina', ids: Array.from({ length: 1001 }, (_, i) => `id-${i}`) }, 1001);
+    escolher();
+    const componente = fixture.componentInstance;
+    const eventos = [
+      componente.decidido,
+      componente.mudouAConfiguracao,
+      componente.resultadoFoiPublicado,
+    ];
+    const emissoes = eventos.map((evento) => vi.spyOn(evento, 'emit'));
+    const foco = vi.spyOn(focoDaRecusa, 'levarOFocoARecusa');
+    const conclusao = (componente as unknown as { confirmar(): Promise<void> }).confirmar();
+    fixture.destroy();
+    resposta.next(resultado);
+    resposta.complete();
+    await expect(conclusao).resolves.toBeUndefined();
+    emissoes.forEach((emissao) => expect(emissao).not.toHaveBeenCalled());
+    expect(foco).not.toHaveBeenCalled();
+    expect(decidir).toHaveBeenCalledTimes(1);
+    foco.mockRestore();
   });
 
   it('pede nova confirmação quando a contagem muda', async () => {

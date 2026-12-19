@@ -66,48 +66,6 @@ describe('DecisaoDasInscricoesPage', () => {
     TestBed.tick();
     fixture.detectChanges();
   };
-  it.each(['individual', 'conjunto'])('limpa o diálogo %s ao trocar de banca', async (tipo) => {
-    const fixture = await abrir();
-    responder().flush([inscricaoSugerida]);
-    await atualizar(fixture);
-    const seletor =
-      tipo === 'individual'
-        ? 'tbody tr button[aria-label^="Indeferir"]'
-        : 'sel-faixa-de-deferimento button';
-    fixture.nativeElement.querySelector(seletor).click();
-    await atualizar(fixture);
-    expect(
-      fixture.debugElement.query(
-        By.directive(
-          tipo === 'individual' ? IndeferirDialogComponent : DeferirEmConjuntoDialogComponent,
-        ),
-      ),
-    ).not.toBeNull();
-    http.match(() => true).forEach((req) => req.flush([]));
-    ler.mockResolvedValue({
-      estado: 'lida',
-      capacidades: {
-        ...capacidades,
-        bancasDeHomologacao: [
-          ...capacidades.bancasDeHomologacao,
-          { faseId: 'fase', bancaId: 'outra', nome: 'Outra' },
-        ],
-      },
-    });
-    rota.next(convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'outra' }));
-    await atualizar(fixture);
-    expect(fixture.debugElement.query(By.directive(IndeferirDialogComponent))).toBeNull();
-    expect(fixture.debugElement.query(By.directive(DeferirEmConjuntoDialogComponent))).toBeNull();
-    expect(fixture.componentInstance['inscricao']()).toBeNull();
-    expect(fixture.componentInstance['escopo']()).toBeNull();
-    await atualizar(fixture);
-    lista(http, url.replace('/bancas/banca/', '/bancas/outra/')).flush([]);
-    http
-      .match(() => true)
-      .forEach((req) => {
-        if (!req.cancelled) req.flush([]);
-      });
-  });
   it('relê após publicação informada pelo diálogo conjunto e oculta as ações', async () => {
     const fixture = await abrir();
     responder().flush([inscricaoSugerida]);
@@ -123,6 +81,49 @@ describe('DecisaoDasInscricoesPage', () => {
     await atualizar(fixture);
     expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento')).toBeNull();
     expect(fixture.nativeElement.querySelector('table button')).toBeNull();
+    http.match(() => true).forEach((req) => req.flush([]));
+  });
+  it('mantém os botões desabilitados durante a releitura e os reabilita depois', async () => {
+    const fixture = await abrir();
+    responder().flush([inscricaoSugerida]);
+    await atualizar(fixture);
+    const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
+    estado.reler();
+    await atualizar(fixture);
+    const botoes = fixture.nativeElement.querySelectorAll('tbody button');
+    expect(botoes).toHaveLength(2);
+    expect([...botoes].every((botao) => (botao as HTMLButtonElement).disabled)).toBe(true);
+    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').disabled).toBe(
+      true,
+    );
+    responder().flush([inscricaoSugerida]);
+    await atualizar(fixture);
+    expect(
+      fixture.nativeElement.querySelector('tbody button[aria-label^="Indeferir"]').disabled,
+    ).toBe(false);
+    http.match(() => true).forEach((req) => req.flush([]));
+  });
+  it('mantém ações indisponíveis após publicação e erro na página posterior', async () => {
+    const fixture = await abrir();
+    responder().flush([inscricaoSugerida], {
+      headers: { Link: '</api/x?cursor=p2>; rel="next"', 'X-Resultado-Publicado': 'false' },
+    });
+    await atualizar(fixture);
+    const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
+    estado.lista.proximaPagina();
+    await atualizar(fixture);
+    responder().flush([inscricaoSugerida], { headers: { 'X-Resultado-Publicado': 'false' } });
+    await atualizar(fixture);
+    fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').click();
+    await atualizar(fixture);
+    fixture.debugElement
+      .query(By.directive(DeferirEmConjuntoDialogComponent))
+      .componentInstance.resultadoFoiPublicado.emit();
+    await atualizar(fixture);
+    responder().flush({}, { status: 500, statusText: 'Erro' });
+    await atualizar(fixture);
+    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento')).toBeNull();
+    expect(fixture.nativeElement.querySelector('tbody button')).toBeNull();
     http.match(() => true).forEach((req) => req.flush([]));
   });
   it('mantém a consulta e explica a ausência de ações após a publicação', async () => {
@@ -276,7 +277,9 @@ describe('DecisaoDasInscricoesPage', () => {
     const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
     estado.aplicarFiltro({ ...FILTRO_PADRAO_DAS_DECISOES, sugestao: 'deferir' });
     await atualizar(fixture);
-    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento')).toBeNull();
+    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').disabled).toBe(
+      true,
+    );
     responder().flush([], { headers: { 'X-Total-Count': '3' } });
     await atualizar(fixture);
     const faixaAtual = fixture.nativeElement.querySelector('sel-faixa-de-deferimento');

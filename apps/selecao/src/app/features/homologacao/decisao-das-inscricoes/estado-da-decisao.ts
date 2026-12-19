@@ -47,6 +47,9 @@ export class EstadoDaDecisao {
   readonly filtro = signal<FiltroDaApuracao>(FILTRO_PADRAO_DAS_DECISOES);
   readonly erroDoNumero = signal<string | null>(null);
   readonly configuracaoMudou = signal(false);
+  private readonly publicacaoDescoberta = signal(false);
+  private respostaAntesDaConsulta: ReturnType<typeof this.lista.resposta>;
+  private aguardandoConsulta = false;
   private readonly escopo = computed(() => {
     const local = this.local();
     return this.acesso() === 'permitido' && local ? JSON.stringify([local, this.filtro()]) : null;
@@ -61,7 +64,9 @@ export class EstadoDaDecisao {
     },
   });
   readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaDecisao));
-  readonly resultadoPublicado = this.lista.resultadoPublicado;
+  readonly resultadoPublicado = computed(
+    () => this.publicacaoDescoberta() || this.lista.resultadoPublicado(),
+  );
   readonly total = this.lista.total;
   private readonly contagem = useApiResource<readonly ItemDaApuracaoDto[]>(() => {
     const local = this.local();
@@ -99,11 +104,7 @@ export class EstadoDaDecisao {
     () => this.filtro().sugestao === 'deferir' && this.filtro().situacaoDoParecer === 'sem-parecer',
   );
   readonly podeAgir = computed(
-    () =>
-      this.acesso() === 'permitido' &&
-      !this.configuracaoMudou() &&
-      !this.resultadoPublicado() &&
-      !this.lista.carregando(),
+    () => this.acesso() === 'permitido' && !this.configuracaoMudou() && !this.resultadoPublicado(),
   );
 
   constructor() {
@@ -111,9 +112,18 @@ export class EstadoDaDecisao {
       const problema = this.lista.problem();
       if (problema) untracked(() => this.tratarProblema(problema));
     });
+    effect(() => {
+      const resposta = this.lista.resposta();
+      if (this.aguardandoConsulta && resposta && resposta !== this.respostaAntesDaConsulta) {
+        this.aguardandoConsulta = false;
+        if (resposta.ok && resposta.headers?.get('X-Resultado-Publicado') === 'false')
+          this.publicacaoDescoberta.set(false);
+      }
+    });
   }
 
   iniciar(local: LocalDaDecisao): void {
+    this.publicacaoDescoberta.set(false);
     this.local.set(local);
     void this.lerCapacidades(local);
   }
@@ -149,6 +159,7 @@ export class EstadoDaDecisao {
   }
 
   aplicarFiltro(filtro: FiltroDaApuracao): void {
+    this.registrarConsulta();
     this.erroDoNumero.set(null);
     this.filtro.set(filtro);
     this.lista.recomecar();
@@ -160,6 +171,7 @@ export class EstadoDaDecisao {
   }
 
   atualizar(): void {
+    this.registrarConsulta();
     this.configuracaoMudou.set(false);
     this.lista.recomecar();
     this.contagem.reload();
@@ -169,6 +181,17 @@ export class EstadoDaDecisao {
   reler(): void {
     this.lista.tentarNovamente();
     this.contagem.reload();
+  }
+
+  descobrirPublicacao(): void {
+    this.publicacaoDescoberta.set(true);
+    this.aguardandoConsulta = false;
+    this.reler();
+  }
+
+  private registrarConsulta(): void {
+    this.respostaAntesDaConsulta = this.lista.resposta();
+    this.aguardandoConsulta = true;
   }
 
   escopoDaPagina(): EscopoPagina {
