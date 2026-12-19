@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Injector,
   computed,
   effect,
@@ -20,8 +21,8 @@ import {
   TextInputComponent,
 } from '@uniplus/shared-ui/components';
 
-import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
+import { EnviosDasBancas } from './envios-das-bancas';
 import { pedidoDeConfirmacao } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { TEXTO_DA_RESPOSTA_INCERTA, erroDoCampo, recusaVista } from './recusas-da-composicao';
@@ -50,16 +51,20 @@ let semente = 0;
     <ui-dialog
       [(visible)]="aberto"
       heading="Confirmar a composição da banca"
-      [dismissible]="!envio.enviando()"
+      [dismissible]="!envio().enviando()"
     >
       <div [id]="idDoCorpo">
-        <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
+        <sel-recusa-no-dialogo
+          [recusa]="recusa()"
+          [textoIncerto]="textoIncerto"
+          [complemento]="pedidoIncerto().aviso()"
+        />
         <p class="field__hint">
           {{ resumo() }} Depois de confirmada, a pessoa só sai da composição por revogação.
         </p>
         <fieldset
           role="none"
-          [disabled]="envio.enviando() || envio.incerta()"
+          [disabled]="envio().enviando() || envio().incerta()"
           style="border: 0; margin: 0; padding: 0; min-width: 0"
         >
           <ui-text-input
@@ -72,12 +77,14 @@ let semente = 0;
           />
         </fieldset>
       </div>
-      <p role="status" class="sr-only">{{ envio.enviando() ? 'Confirmando a composição…' : '' }}</p>
+      <p role="status" class="sr-only">
+        {{ envio().enviando() ? 'Confirmando a composição…' : '' }}
+      </p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="envio.enviando()"
+          [disabled]="envio().enviando()"
           (click)="aberto.set(false)"
         >
           Cancelar
@@ -85,14 +92,14 @@ let semente = 0;
         <button
           type="button"
           class="btn btn--primary"
-          [attr.aria-disabled]="envio.enviando() ? 'true' : null"
-          [attr.aria-busy]="envio.enviando() ? 'true' : null"
+          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+          [attr.aria-busy]="envio().enviando() ? 'true' : null"
           (click)="confirmar()"
         >
-          @if (envio.enviando()) {
+          @if (envio().enviando()) {
             <ui-spinner spinnerSize="sm" />
           }
-          Confirmar composição
+          {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Confirmar composição' }}
         </button>
       </ng-container>
     </ui-dialog>
@@ -112,24 +119,37 @@ export class ConfirmarComposicaoDialogComponent {
   private readonly notificacoes = inject(NotificationService);
   private readonly injector = inject(Injector);
 
-  protected readonly envio = new EnvioDoComando();
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly envios = inject(EnviosDasBancas);
+  protected readonly pedidoIncerto = computed(() => this.envios.daBanca(this.local()).confirmacao);
+  protected readonly envio = computed(() => this.pedidoIncerto().envio);
   protected readonly idDoCorpo = `sel-confirmar-composicao-${++semente}`;
   protected readonly dicaDaPortaria = `Como consta na portaria. ${textoDoLimite(LIMITE_DA_PORTARIA)}`;
   protected readonly conferido = signal(false);
-  protected readonly recusa = computed(() => recusaVista(this.envio.recusa(), CAMPO_DA_RECUSA));
+  protected readonly recusa = computed(() => recusaVista(this.envio().recusa(), CAMPO_DA_RECUSA));
   protected readonly portaria = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(LIMITE_DA_PORTARIA)],
   });
+  protected readonly quantidade = computed(
+    () => this.pedidoIncerto().pendente()?.emMontagem ?? this.emMontagem(),
+  );
   protected readonly resumo = computed(() =>
-    this.emMontagem() === 1
+    this.quantidade() === 1
       ? 'A pessoa em montagem passa a valer com esta portaria.'
-      : `As ${this.emMontagem()} pessoas em montagem passam a valer com esta portaria.`,
+      : `As ${this.quantidade()} pessoas em montagem passam a valer com esta portaria.`,
   );
 
   constructor() {
     effect(() => {
-      if (this.aberto()) untracked(() => this.recomecar());
+      if (this.aberto()) {
+        this.pedidoIncerto();
+        untracked(() => this.iniciar());
+      }
+    });
+    effect(() => {
+      if (this.aberto() && this.pedidoIncerto().aceitaSemDono())
+        untracked(() => this.concluirRetomado());
     });
   }
 
@@ -139,19 +159,37 @@ export class ConfirmarComposicaoDialogComponent {
   }
 
   protected async confirmar(): Promise<void> {
-    if (this.envio.enviando()) return;
+    if (this.envio().enviando()) return;
     this.conferido.set(true);
-    if (this.portaria.invalid) {
+    if (!this.pedidoIncerto().retido() && this.portaria.invalid) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
-    const pedido = pedidoDeConfirmacao(this.portaria.value);
-    const aceito = await this.envio.enviar(pedido, (contexto) =>
-      this.api.confirmarComposicao(this.local(), pedido, contexto),
+    await this.enviar();
+  }
+
+  private async enviar(): Promise<void> {
+    const incerto = this.pedidoIncerto();
+    const retido = incerto.retido();
+    const pedido = retido?.pedido ?? pedidoDeConfirmacao(this.portaria.value);
+    const local = this.local();
+    const aceito = await incerto.enviar(
+      { pedido, emMontagem: retido?.emMontagem ?? this.emMontagem() },
+      pedido,
+      (contexto) => this.api.confirmarComposicao(local, pedido, contexto),
     );
+    if (!this.destroyRef.destroyed && this.pedidoIncerto() === incerto) this.concluirEnvio(aceito);
+  }
+
+  private concluirEnvio(aceito: boolean): void {
     this.atualizar.emit();
     if (aceito) this.concluir();
     else levarOFocoARecusa(this.injector, this.idDoCorpo);
+  }
+
+  private concluirRetomado(): void {
+    this.atualizar.emit();
+    this.concluir();
   }
 
   private concluir(): void {
@@ -159,10 +197,16 @@ export class ConfirmarComposicaoDialogComponent {
     this.aberto.set(false);
   }
 
-  private recomecar(): void {
+  private iniciar(): void {
+    this.pedidoIncerto().reabrir(
+      (retido) => this.portaria.setValue(retido.pedido.numeroDaPortaria ?? ''),
+      () => this.limpar(),
+    );
+  }
+
+  private limpar(): void {
     this.portaria.reset();
     this.conferido.set(false);
-    this.envio.recomecar();
   }
 
   private erroLocal(): string {
