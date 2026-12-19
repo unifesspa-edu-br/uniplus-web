@@ -67,6 +67,22 @@ describe('DecisaoDasInscricoesPage', () => {
     fixture.detectChanges();
   };
 
+  it('mantém a consulta e explica a ausência de ações após a publicação', async () => {
+    const fixture = await abrir();
+    contagem(http, url).flush([]);
+    responder().flush([{ inscricaoId: 'a', numeroInscricao: '101' }], {
+      headers: { 'X-Resultado-Publicado': 'true' },
+    });
+    await atualizar(fixture);
+    const pagina = fixture.nativeElement as HTMLElement;
+    expect(pagina.textContent).toContain(
+      'O resultado desta etapa já foi publicado e não aceita novo parecer.',
+    );
+    expect(pagina.querySelector('table')).not.toBeNull();
+    expect(pagina.querySelector('sel-faixa-de-deferimento')).toBeNull();
+    expect(pagina.querySelector('table button')).toBeNull();
+  });
+
   it.each([
     [1, '1 inscrição cuja'],
     [3, '3 inscrições cuja'],

@@ -16,6 +16,7 @@ export class TabelaDasDecisoesComponent {
   readonly linhas = input.required<readonly LinhaDaDecisao[]>();
   readonly carregando = input.required<boolean>();
   readonly podeAgir = input.required<boolean>();
+  readonly resultadoPublicado = input(false);
   readonly linkDasNotasDoEnem = input.required<readonly string[] | null>();
   readonly deferir = output<LinhaDaDecisao>();
   readonly indeferir = output<LinhaDaDecisao>();

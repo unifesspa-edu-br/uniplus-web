@@ -74,6 +74,20 @@ test('deferir envia uma inscrição e relê a lista', async ({ page }) => {
   await expect.poll(() => leituras.length).toBeGreaterThan(antes);
 });
 
+test('resultado publicado mantém a consulta e impede pareceres', async ({ page }) => {
+  await mockarDecisaoDaHomologacao(page, {
+    faseId: FASE,
+    bancaId: BANCA,
+    resultadoPublicado: true,
+  });
+  await page.goto(URL);
+  await expect(page.getByRole('table')).toBeVisible();
+  await expect(
+    page.getByText('O resultado desta etapa já foi publicado e não aceita novo parecer.').first(),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Deferir|Indeferir)/ })).toHaveCount(0);
+});
+
 test('sem sugestão de deferimento a ação é bloqueada e explicada', async ({ page }) => {
   await abrir(page);
   const linha = page.getByRole('row').filter({ hasText: 'Número não disponível' });

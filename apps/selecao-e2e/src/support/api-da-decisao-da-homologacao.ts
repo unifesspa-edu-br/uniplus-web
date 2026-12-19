@@ -9,6 +9,7 @@ export interface OpcoesDaDecisao {
   readonly bancaId: string;
   readonly negarCapacidade?: boolean;
   readonly recusarPost?: boolean;
+  readonly resultadoPublicado?: boolean;
 }
 
 export interface EnvioDaDecisao {
@@ -18,7 +19,8 @@ export interface EnvioDaDecisao {
 
 const CABECALHOS = {
   ...CORS,
-  'access-control-expose-headers': 'X-Total-Count, X-Versao-Regente-Id, X-Ciclo-Do-Item, Link',
+  'access-control-expose-headers':
+    'X-Total-Count, X-Versao-Regente-Id, X-Ciclo-Do-Item, X-Resultado-Publicado, Link',
   'X-Versao-Regente-Id': '00000000-0000-4000-8000-000000000010',
   'X-Ciclo-Do-Item': '1',
 };
@@ -75,9 +77,9 @@ function paginaDaApuracao(route: Route) {
   return { corpo, headers };
 }
 
-async function listar(route: Route): Promise<void> {
+async function listar(route: Route, publicado: boolean): Promise<void> {
   const { corpo, headers } = paginaDaApuracao(route);
-  await responderCom(route, corpo, headers);
+  await responderCom(route, corpo, { ...headers, 'X-Resultado-Publicado': String(publicado) });
 }
 
 async function recusarDecisao(route: Route): Promise<void> {
@@ -114,6 +116,12 @@ function capacidadesDe(opcoes: OpcoesDaDecisao) {
   };
 }
 
+function listarOuResponderPreflight(route: Route, publicado: boolean) {
+  return route.request().method() === 'OPTIONS'
+    ? route.fulfill(SEM_CONTEUDO)
+    : listar(route, publicado);
+}
+
 async function mockarLeituras(page: Page, opcoes: OpcoesDaDecisao): Promise<void> {
   await responder(page, /\/capacidades-na-banca(?:\?.*)?$/, capacidadesDe(opcoes), CABECALHOS);
   await responder(
@@ -126,7 +134,7 @@ async function mockarLeituras(page: Page, opcoes: OpcoesDaDecisao): Promise<void
     CABECALHOS,
   );
   await page.route(/\/apuracao-da-homologacao(?:\/identificadores)?(?:\?.*)?$/, (route) =>
-    route.request().method() === 'OPTIONS' ? route.fulfill(SEM_CONTEUDO) : listar(route),
+    listarOuResponderPreflight(route, !!opcoes.resultadoPublicado),
   );
 }
 

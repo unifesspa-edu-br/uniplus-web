@@ -61,6 +61,7 @@ export class EstadoDaDecisao {
     },
   });
   readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaDecisao));
+  readonly resultadoPublicado = this.lista.resultadoPublicado;
   readonly total = this.lista.total;
   private readonly contagem = useApiResource<readonly ItemDaApuracaoDto[]>(() => {
     const local = this.local();
@@ -97,7 +98,9 @@ export class EstadoDaDecisao {
   readonly filtroPermiteTodas = computed(
     () => this.filtro().sugestao === 'deferir' && this.filtro().situacaoDoParecer === 'sem-parecer',
   );
-  readonly podeAgir = computed(() => this.acesso() === 'permitido' && !this.configuracaoMudou());
+  readonly podeAgir = computed(
+    () => this.acesso() === 'permitido' && !this.configuracaoMudou() && !this.resultadoPublicado(),
+  );
 
   constructor() {
     effect(() => {

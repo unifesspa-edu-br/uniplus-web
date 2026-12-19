@@ -11,7 +11,7 @@
             <th scope="col">Sugestão</th>
             <th scope="col">Evidência</th>
             <th scope="col">Parecer registrado</th>
-            @if (podeAgir()) {
+            @if (podeAgir() || resultadoPublicado()) {
               <th scope="col">Ações</th>
             }
           </tr>
@@ -76,6 +76,10 @@
                       Indeferir
                     </button>
                   </div>
+                </td>
+              } @else if (resultadoPublicado()) {
+                <td data-label="Ações">
+                  O resultado desta etapa já foi publicado e não aceita novo parecer.
                 </td>
               }
             </tr>

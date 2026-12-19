@@ -43,7 +43,11 @@
   [erroDoNumero]="estado.erroDoNumero() ?? ''"
   (filtroMudou)="estado.aplicarFiltro($event)"
 />
-@if (estado.podeAgir()) {
+@if (estado.resultadoPublicado()) {
+<ui-alert variant="warning" role="status">
+  O resultado desta etapa já foi publicado e não aceita novo parecer.
+</ui-alert>
+} @if (estado.podeAgir()) {
 <sel-faixa-de-deferimento
   [quantidadeNaPagina]="estado.quantidadeParaDeferirNaPagina()"
   [totalDoFiltro]="estado.total()"
@@ -63,6 +67,7 @@
     [linhas]="estado.linhas()"
     [carregando]="estado.lista.carregando()"
     [podeAgir]="estado.podeAgir()"
+    [resultadoPublicado]="estado.resultadoPublicado()"
     [linkDasNotasDoEnem]="estado.importarRetornoDoInep() ? ['/processo-seletivo', local.processoId, 'notas-do-enem'] : null"
     (deferir)="abrirIndividual($event.inscricao, true)"
     (indeferir)="abrirIndividual($event.inscricao, false)"

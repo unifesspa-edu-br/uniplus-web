@@ -49,6 +49,18 @@ describe('EstadoDaDecisao', () => {
   });
   afterEach(() => http.verify());
 
+  it.each(['true', 'false', 'TRUE', ''])(
+    'interpreta o cabeçalho de publicação %s',
+    async (valor) => {
+      await iniciar();
+      contagem(http, rota).flush([]);
+      pedido().flush([], { headers: { 'X-Resultado-Publicado': valor } });
+      await propagar();
+      expect(estado.resultadoPublicado()).toBe(valor === 'true');
+      expect(estado.podeAgir()).toBe(valor !== 'true');
+    },
+  );
+
   it('nega acesso sem banca e não consulta a lista', async () => {
     ler.mockResolvedValue({ estado: 'lida', capacidades: SEM_CAPACIDADES });
     await iniciar();
