@@ -11,6 +11,7 @@ import {
   textoDe,
 } from '../../acompanhamento/bancas/dialogos.testing';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
+import { EnviosDaDecisao } from './envios-da-decisao';
 
 const rota = '/api/selecao/processos-seletivos/p/fases/f/bancas/b/decisoes-da-homologacao';
 const recibo = { quantidadeDeDecisoes: 1, decididoEm: '2026-12-18T14:00:00Z' };
@@ -47,7 +48,7 @@ describe('envio incerto do indeferimento', () => {
   }
 
   function configurar(): void {
-    TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
+    TestBed.configureTestingModule({ providers: [...provedoresDosDialogos(), EnviosDaDecisao] });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(IndeferirDialogComponent);
     fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
@@ -67,6 +68,51 @@ describe('envio incerto do indeferimento', () => {
   }
 
   afterEach(() => http.verify());
+
+  it('restaura o pedido ao criar outro diálogo', async () => {
+    const primeira = await preparar();
+    fixture.destroy();
+    fixture = TestBed.createComponent(IndeferirDialogComponent);
+    fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
+    await abrir('B');
+    const segunda = await repetir(primeira);
+    expect(segunda.request.url).toBe(primeira.request.url);
+    segunda.flush(recibo);
+    await assentar(fixture);
+  });
+
+  it('descarta o pedido antes de criar outro diálogo', async () => {
+    const primeira = await preparar();
+    fixture.destroy();
+    TestBed.inject(EnviosDaDecisao).descartar();
+    fixture = TestBed.createComponent(IndeferirDialogComponent);
+    fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
+    await abrir('B');
+    expect(textoDe(fixture)).not.toContain('envio anterior');
+    expect(textoDe(fixture)).toContain('Indeferir inscrição');
+    await verificarNovaChave(primeira);
+  });
+
+  async function verificarNovaChave(primeira: TestRequest): Promise<void> {
+    await escolher(fixture, 'Motivo', 'm');
+    await clicar(fixture, 'Indeferir inscrição');
+    const novo = http.expectOne(rota);
+    expect(novo.request.headers.get('Idempotency-Key')).not.toBe(
+      primeira.request.headers.get('Idempotency-Key'),
+    );
+    novo.flush(recibo);
+  }
+
+  it('ignora a resposta após destruir o diálogo', async () => {
+    const primeira = await preparar();
+    const segunda = await repetir(primeira);
+    let emitido = false;
+    fixture.componentInstance.decidido.subscribe(() => (emitido = true));
+    fixture.destroy();
+    segunda.flush(recibo);
+    await Promise.resolve();
+    expect(emitido).toBe(false);
+  });
 
   it('mantém a inscrição após recusa conclusiva e limpa ao reabrir', async () => {
     const segunda = await repetir(await preparar());

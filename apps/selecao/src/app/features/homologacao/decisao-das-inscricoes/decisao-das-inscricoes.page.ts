@@ -27,6 +27,7 @@ import { DeferirDialogComponent } from './deferir-dialog.component';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
 import type { EscopoDoDeferimento } from './deferimento-em-conjunto';
 import { EstadoDaDecisao } from './estado-da-decisao';
+import { EnviosDaDecisao } from './envios-da-decisao';
 import { FaixaDeDeferimentoComponent } from './faixa-de-deferimento.component';
 import { FiltrosDasDecisoesComponent } from './filtros-das-decisoes.component';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
@@ -51,7 +52,7 @@ import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
     FiltrosDasDecisoesComponent,
     TabelaDasDecisoesComponent,
   ],
-  providers: [EstadoDaDecisao],
+  providers: [EstadoDaDecisao, EnviosDaDecisao],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './decisao-das-inscricoes.page.html',
   styleUrl: './decisao-das-inscricoes.page.css',
