@@ -1,4 +1,5 @@
 import { formatIsoDateBr } from '@uniplus/shared-data/utils';
+import { diaDoCalendario } from '@uniplus/shared-utils';
 
 export interface CoberturaDoCalendario {
   readonly inicio: string;
@@ -15,7 +16,6 @@ export const ORIENTACAO_PARA_AMPLIAR =
   'Para ampliar ou corrigir o período, crie um novo calendário com a lista completa de dias não úteis e o período, e marque-o como vigente. O calendário atual não é editado.';
 export const ORIENTACAO_SEM_COBERTURA =
   'Este calendário não declara o período que cobre. Crie um novo calendário com o período coberto e marque-o como vigente.';
-export const FORMATO_DA_DATA = /^\d{4}-\d{2}-\d{2}$/;
 export const DATA_INVALIDA = 'Informe uma data válida.';
 export const PRIMEIRO_DIA_OBRIGATORIO = 'Informe o primeiro dia coberto pelo calendário.';
 export const ULTIMO_DIA_OBRIGATORIO = 'Informe o último dia coberto pelo calendário.';
@@ -36,10 +36,6 @@ export function coberturaOrdenada(cobertura: CoberturaDoCalendario): boolean {
   return cobertura.fim >= cobertura.inicio;
 }
 
-export function dataValida(texto: string): boolean {
-  return FORMATO_DA_DATA.test(texto);
-}
-
 export function coberturaContem(cobertura: CoberturaDoCalendario, data: string): boolean {
   return data >= cobertura.inicio && data <= cobertura.fim;
 }
@@ -52,7 +48,11 @@ export function dataForaDaCobertura(
 }
 
 export function coberturaValida(inicio: string, fim: string): boolean {
-  return dataValida(inicio) && dataValida(fim) && coberturaOrdenada({ inicio, fim });
+  return (
+    diaDoCalendario(inicio) !== null &&
+    diaDoCalendario(fim) !== null &&
+    coberturaOrdenada({ inicio, fim })
+  );
 }
 
 export function periodoLegivel(cobertura: CoberturaDoCalendario): string {
