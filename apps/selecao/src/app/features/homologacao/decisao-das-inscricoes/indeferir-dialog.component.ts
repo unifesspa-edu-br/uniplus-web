@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Injector,
   computed,
   effect,
@@ -29,12 +30,11 @@ import {
 } from '@uniplus/shared-ui/components';
 import { tap } from 'rxjs';
 import { erroDoCampo } from '../../../envio-de-comando/causas-da-recusa';
-import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { identificacaoDaInscricao, type InscricaoADecidir } from './inscricao-a-decidir';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
-import { PedidoIncertoDaDecisao } from './pedido-incerto-da-decisao';
+import { EnviosDaDecisao } from './envios-da-decisao';
 import {
   mudouConfiguracao,
   recusaDaDecisao,
@@ -68,6 +68,7 @@ export class IndeferirDialogComponent {
   readonly mudouAConfiguracao = output<void>();
   private readonly api = inject(DecisoesDaHomologacaoApi);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly catalogo = inject(MotivosDaHomologacao);
   protected readonly leitura = acompanharLeitura({
     falha: this.catalogo.erro,
@@ -75,8 +76,8 @@ export class IndeferirDialogComponent {
     recarregar: () => this.catalogo.recarregar(),
     destino: () => document.getElementById(this.idDoCorpo),
   });
-  protected readonly envio = new EnvioDoComando();
-  protected readonly pedidoIncerto = new PedidoIncertoDaDecisao(this.envio);
+  protected readonly pedidoIncerto = inject(EnviosDaDecisao).indeferimento;
+  protected readonly envio = this.pedidoIncerto.envio;
   private readonly alvo = signal<InscricaoADecidir>({
     id: '',
     referencia: '',
@@ -137,17 +138,28 @@ export class IndeferirDialogComponent {
   }
 
   private async enviar(): Promise<void> {
-    const pedido = this.pedidoIncerto.retido()?.pedido ?? this.criarPedido();
-    this.pedidoIncerto.guardar(pedido, this.alvo());
+    const retido = this.pedidoIncerto.retido();
+    const pedido = retido?.pedido ?? this.criarPedido();
+    const local = retido?.local ?? this.local();
+    this.pedidoIncerto.guardar(pedido, retido?.inscricao ?? this.alvo(), local);
     let recibo: ReciboDoParecer | null = null;
     const aceito = await this.envio.enviar(pedido, (contexto) =>
-      this.api.decidir(this.local(), pedido, contexto).pipe(
+      this.api.decidir(local, pedido, contexto).pipe(
         tap((r) => {
           if (r.ok) recibo = r.data;
         }),
       ),
     );
-    this.concluirEnvio(aceito, recibo);
+    if (!this.destroyRef.destroyed && this.mesmoLocal(local)) this.concluirEnvio(aceito, recibo);
+  }
+
+  private mesmoLocal(local: LocalDaDecisao): boolean {
+    const atual = this.local();
+    return (
+      atual.processoId === local.processoId &&
+      atual.faseId === local.faseId &&
+      atual.bancaId === local.bancaId
+    );
   }
 
   private criarPedido() {

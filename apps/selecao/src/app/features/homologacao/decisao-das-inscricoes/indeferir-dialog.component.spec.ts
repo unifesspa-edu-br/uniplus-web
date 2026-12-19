@@ -11,6 +11,7 @@ import {
   textoDe,
 } from '../../acompanhamento/bancas/dialogos.testing';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
+import { EnviosDaDecisao } from './envios-da-decisao';
 
 const rota = '/api/selecao/processos-seletivos/p/fases/f/bancas/b/decisoes-da-homologacao';
 const recibo = { quantidadeDeDecisoes: 1, decididoEm: '2026-12-18T14:00:00Z' };
@@ -20,7 +21,7 @@ describe('IndeferirDialogComponent', () => {
   let http: HttpTestingController;
 
   async function montar(vazio = false): Promise<void> {
-    TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
+    TestBed.configureTestingModule({ providers: [...provedoresDosDialogos(), EnviosDaDecisao] });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(IndeferirDialogComponent);
     fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
