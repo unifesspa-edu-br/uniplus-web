@@ -1,9 +1,10 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import { mockConfiguracaoRuntimeConfig } from './runtime-config';
+import { MODALIDADE_AC } from './dados-de-modalidade';
 
 const CABECALHOS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-methods': 'GET, PUT, OPTIONS',
   'access-control-allow-headers': 'authorization, content-type, accept, idempotency-key',
 };
 const RECUSA = {
@@ -12,20 +13,26 @@ const RECUSA = {
   code: 'uniplus.configuracao.modalidade.nome_ja_existe',
 };
 
-export async function abrirModalidadeRecusada(page: Page): Promise<void> {
-  await mockConfiguracaoRuntimeConfig(page);
+async function simularModalidades(page: Page): Promise<void> {
   await page.route(/\/api\/configuracao\/dados-candidato(\?.*)?$/, (rota) =>
     rota.fulfill({ json: [], headers: CABECALHOS }),
   );
   await page.route(/\/api\/configuracao\/modalidades(\?.*)?$/, (rota) =>
-    rota.fulfill({ json: [], headers: CABECALHOS }),
+    rota.fulfill({ json: [MODALIDADE_AC], headers: CABECALHOS }),
   );
-  await page.route(/\/api\/configuracao\/admin\/modalidades$/, responderRecusa);
-  await page.goto('/modalidades/novo');
-  await page.locator('[formcontrolname="codigo"]').fill('NOVA');
+  await page.route(/\/api\/configuracao\/modalidades\/[^/?]+$/, (rota) =>
+    rota.fulfill({ json: MODALIDADE_AC, headers: CABECALHOS }),
+  );
+  await page.route(/\/api\/configuracao\/admin\/modalidades\/[^/?]+$/, responderRecusa);
+}
+
+export async function abrirModalidadeRecusada(page: Page): Promise<void> {
+  await mockConfiguracaoRuntimeConfig(page);
+  await simularModalidades(page);
+  await page.goto(`/modalidades/${MODALIDADE_AC.id}`);
   await page.locator('[formcontrolname="nome"]').fill('Modalidade de teste Alfa');
-  await page.getByRole('button', { name: 'Criar modalidade' }).click();
-  await expect(page.locator('#cfg-mod-nome-erro')).toContainText('Já existe uma modalidade ativa');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.locator('#cfg-mod-nome-erro')).toContainText('Nome já utilizado');
 }
 
 async function responderRecusa(rota: Route): Promise<void> {

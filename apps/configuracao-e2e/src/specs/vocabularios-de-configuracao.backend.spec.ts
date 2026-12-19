@@ -1,16 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { garantirOperadorDoRoteiro } from '@uniplus/shared-e2e';
-import {
-  COMPOSICAO,
-  NATUREZA,
-  REGRA,
-  camposDaModalidade,
-  criarModalidadePelaTela,
-  modalidadeNaApi,
-  removerModalidade,
-  type ModalidadeGravada,
-} from '../support/modalidade-real';
+import { conferirRotulosDeVagasERemanejamento, modalidadeNaApi } from '../support/modalidade-real';
 import { TELAS_COM_VOCABULARIO } from '../support/telas-com-vocabulario';
 import {
   acharTermoNaLista,
@@ -18,12 +9,7 @@ import {
   removerTermo,
   termoNaApi,
 } from '../support/termo-real';
-import {
-  comPagina,
-  lerOpcoesDoVocabulario,
-  lerVocabulario,
-  type OpcaoDoVocabulario,
-} from '../support/vocabularios-reais';
+import { comPagina, lerOpcoesDoVocabulario, lerVocabulario } from '../support/vocabularios-reais';
 
 /**
  * Os enums de configuração pela API real: a tela oferece, em cada campo, o rótulo que o vocabulário
@@ -32,12 +18,6 @@ import {
  * fim; a base pode já ter dados.
  */
 const EXECUCAO = randomUUID().replaceAll('-', '').toUpperCase();
-
-function escolhida(vocabulario: readonly OpcaoDoVocabulario[], codigo: string): OpcaoDoVocabulario {
-  const opcao = vocabulario.find((o) => o.codigo === codigo);
-  if (opcao === undefined) throw new Error(`O vocabulário não traz o código ${codigo}.`);
-  return opcao;
-}
 
 test.beforeAll(async () => {
   test.setTimeout(600_000);
@@ -64,50 +44,13 @@ test.describe('Opções dos enums nas telas de configuração', () => {
 });
 
 test.describe('Modalidade de concorrência, da tela à API', () => {
-  test.describe.configure({ mode: 'serial' });
-
-  const codigo = `E2E_VOCABULARIO_${EXECUCAO}`;
-  let gravada: ModalidadeGravada;
-  let natureza: OpcaoDoVocabulario;
-  let composicao: OpcaoDoVocabulario;
-  let regra: OpcaoDoVocabulario;
-
-  test.beforeAll(async () => {
-    natureza = escolhida(await lerVocabulario('naturezas-legais'), NATUREZA);
-    composicao = escolhida(await lerVocabulario('composicoes-vagas'), COMPOSICAO);
-    regra = escolhida(await lerVocabulario('regras-remanejamento'), REGRA);
-  });
-
-  test.afterAll(async () => {
-    await removerModalidade(codigo);
-  });
-
-  test('cria pela tela com os rótulos do vocabulário e grava só os códigos, com o remanejamento agrupado', async ({
-    browser,
-  }) => {
-    await comPagina(browser, '/modalidades/novo', async (pagina) => {
-      await criarModalidadePelaTela(pagina, codigo, { natureza, composicao, regra });
-    });
-
-    const lida = await modalidadeNaApi(codigo);
-    expect(lida, `A modalidade ${codigo} deve estar na API`).toBeDefined();
-    gravada = lida as ModalidadeGravada;
-    expect(gravada.naturezaLegal).toEqual(natureza);
-    expect(gravada.composicaoVagas).toEqual(composicao);
-    expect(gravada.remanejamento).toEqual({ regra, destino: null, par: null, fallback: null });
-  });
-
-  test('reabre pela tela e mostra os rótulos das escolhas gravadas', async ({ browser }) => {
+  test('mostra os rótulos da modalidade do sistema', async ({ browser }) => {
+    const gravada = await modalidadeNaApi('LB_PPI');
     await comPagina(browser, `/modalidades/${gravada.id}`, async (pagina) => {
-      const campos = camposDaModalidade(pagina);
-      for (const [select, opcao] of [
-        [campos.natureza, natureza],
-        [campos.composicao, composicao],
-        [campos.regra, regra],
-      ] as const) {
-        await expect(select).toHaveValue(opcao.codigo);
-        await expect(select.locator('option:checked')).toHaveText(opcao.rotulo);
-      }
+      await expect(
+        pagina.getByText(gravada.naturezaLegal.rotulo, { exact: true }).first(),
+      ).toBeVisible();
+      await conferirRotulosDeVagasERemanejamento(pagina, gravada);
     });
   });
 });

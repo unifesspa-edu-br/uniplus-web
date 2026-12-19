@@ -48,7 +48,7 @@ for (const janela of JANELAS) {
     expect(await elementosCobertos(page, 'main.page')).toEqual([]);
     await page.screenshot({ path: info.outputPath(`${janela.width}-recusa.png`) });
     await page.locator('main.page').evaluate((el) => el.scrollTo(0, el.scrollHeight));
-    await expect(page.getByRole('button', { name: 'Criar modalidade' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Salvar' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Voltar ao topo do conteúdo' })).toBeVisible();
     expect(await elementosCobertos(page, 'main.page')).toEqual([]);
     await page.screenshot({ path: info.outputPath(`${janela.width}-formulario.png`) });
