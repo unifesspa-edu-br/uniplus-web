@@ -9,6 +9,7 @@ import {
   erroDaCobertura,
   restricoesDaData,
 } from './calendario-form';
+import { DATA_INVALIDA } from './cobertura-do-calendario';
 import { aplicarAbrangencia, criarGrupoDeDiaNaoUtil } from './dia-nao-util-form';
 
 function formularioComDias(...dias: Array<[AbrangenciaCodigo, string]>) {
@@ -123,6 +124,34 @@ describe('formulário de calendário', () => {
       'Informe uma data válida.',
     );
     expect(coberturaDoFormulario(form)).toBeNull();
+  });
+
+  it.each(['inicioDaCobertura', 'fimDaCobertura'] as const)(
+    'valida dias existentes em %s',
+    (campo) => {
+      const form = formularioComDias();
+      const controle = form.controls[campo];
+      controle.markAsTouched();
+      for (const data of ['2026-02-31', '2026-13-01']) {
+        controle.setValue(data);
+        expect(erroDaCobertura(campo, controle)).toBe(DATA_INVALIDA);
+        expect(coberturaDoFormulario(form)).toBeNull();
+      }
+      controle.setValue('2026-02-28');
+      expect(controle.valid).toBe(true);
+    },
+  );
+
+  it('confere a ordem apenas quando ambos os dias existem', () => {
+    const form = formularioComDias();
+    form.controls.inicioDaCobertura.setValue('2026-13-01');
+    form.controls.fimDaCobertura.setValue('2026-02-28');
+    expect(form.controls.fimDaCobertura.hasError('fimAnteriorAoInicio')).toBe(false);
+    form.controls.inicioDaCobertura.setValue('2026-12-31');
+    form.controls.fimDaCobertura.setValue('2026-02-31');
+    expect(form.controls.fimDaCobertura.hasError('fimAnteriorAoInicio')).toBe(false);
+    form.controls.fimDaCobertura.setValue('2026-02-28');
+    expect(form.controls.fimDaCobertura.hasError('fimAnteriorAoInicio')).toBe(true);
   });
 
   it('recusa fim anterior e revalida quando o início é corrigido', () => {

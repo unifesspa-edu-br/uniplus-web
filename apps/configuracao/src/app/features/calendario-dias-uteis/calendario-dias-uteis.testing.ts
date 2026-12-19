@@ -74,7 +74,8 @@ export const calendarioCom = (
   id: CALENDARIO_ID,
   versaoDoCalendario: '2026.1',
   vigente,
-  ...(comCobertura ? { inicioDaCobertura: '2026-01-01', fimDaCobertura: '2026-12-31' } : {}),
+  inicioDaCobertura: comCobertura ? '2026-01-01' : null,
+  fimDaCobertura: comCobertura ? '2026-12-31' : null,
   criadoEm: '2026-08-13T00:00:00Z',
   diasNaoUteis,
 });

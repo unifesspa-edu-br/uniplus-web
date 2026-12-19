@@ -7,6 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import type { CriarCalendarioDiasUteisCommand } from '@uniplus/shared-data/configuracao';
+import { diaDoCalendario } from '@uniplus/shared-utils';
 import { controlNameFromBackendField, mensagemDeErroDoControle } from '../../shared/formulario';
 import { type DiaNaoUtilFormGroup, textoNormalizado } from './calendario-dias-uteis.util';
 import {
@@ -14,10 +15,8 @@ import {
   coberturaOrdenada,
   coberturaValida,
   dataForaDaCobertura,
-  dataValida,
   DATA_INVALIDA,
   FIM_ANTES_DO_INICIO,
-  FORMATO_DA_DATA,
   PRIMEIRO_DIA_OBRIGATORIO,
   ULTIMO_DIA_OBRIGATORIO,
   type CoberturaDoCalendario,
@@ -67,15 +66,20 @@ function datasNaoUteisSemDuplicidade(control: AbstractControl): ValidationErrors
   return new Set(chaves).size < chaves.length ? { dataDuplicada: true } : null;
 }
 
+function diaExistente(controle: AbstractControl): ValidationErrors | null {
+  const valor = controle.value as string;
+  return valor && diaDoCalendario(valor) === null ? { dataInvalida: true } : null;
+}
+
 function controlesDaCobertura(): Pick<CalendarioForm, 'inicioDaCobertura' | 'fimDaCobertura'> {
   return {
     inicioDaCobertura: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(FORMATO_DA_DATA)],
+      validators: [Validators.required, diaExistente],
     }),
     fimDaCobertura: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(FORMATO_DA_DATA), fimOrdenado],
+      validators: [Validators.required, diaExistente, fimOrdenado],
     }),
   };
 }
@@ -104,7 +108,7 @@ export function criarFormularioDeCalendario(): FormGroup<CalendarioForm> {
 function fimOrdenado(controle: AbstractControl): ValidationErrors | null {
   const inicio = controle.parent?.get('inicioDaCobertura')?.value as string | undefined;
   const fim = controle.value as string;
-  if (!inicio || !dataValida(inicio) || !dataValida(fim)) return null;
+  if (!inicio || diaDoCalendario(inicio) === null || diaDoCalendario(fim) === null) return null;
   return coberturaOrdenada({ inicio, fim }) ? null : { fimAnteriorAoInicio: true };
 }
 
@@ -147,7 +151,7 @@ export function erroDaCobertura(
   if (controle.hasError('required'))
     return campo === 'inicioDaCobertura' ? PRIMEIRO_DIA_OBRIGATORIO : ULTIMO_DIA_OBRIGATORIO;
   if (controle.hasError('fimAnteriorAoInicio')) return FIM_ANTES_DO_INICIO;
-  return controle.hasError('pattern') ? DATA_INVALIDA : null;
+  return controle.hasError('dataInvalida') ? DATA_INVALIDA : null;
 }
 
 export function controleDoCabecalho(
