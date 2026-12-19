@@ -23,6 +23,17 @@ function recusa(status: number, cabecalhos: Record<string, string> = {}, code = 
 }
 
 describe('ConsultaDaConta', () => {
+  it('restaura a conta e descarta resposta de consulta anterior', async () => {
+    const consulta = new ConsultaDaConta(vi.fn());
+    const resposta = new Subject<ApiResult<ContaEncontradaDto>>();
+    const anterior = consulta.consultar(() => resposta);
+    consulta.restaurar(CONTA);
+    resposta.next(apiOk(CONTA, 200, new HttpHeaders()));
+    expect(await anterior).toBe(false);
+    expect(consulta.conta()).toEqual(CONTA);
+    expect(consulta.consultando()).toBe(false);
+  });
+
   it('guarda a conta encontrada e termina a consulta', async () => {
     const consulta = new ConsultaDaConta(() => undefined);
 

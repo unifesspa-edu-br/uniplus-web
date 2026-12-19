@@ -49,7 +49,8 @@ describe('IncluirIntegranteDialogComponent: inclusão da pessoa', () => {
   const preencher = () => preencherInclusao(fixture, http);
 
   async function incluir(): Promise<TestRequest> {
-    await clicar(fixture, 'Incluir pessoa');
+    const texto = textoDe(fixture).includes('Repetir envio') ? 'Repetir envio' : 'Incluir pessoa';
+    await clicar(fixture, texto);
     return http.expectOne(ROTA);
   }
 
