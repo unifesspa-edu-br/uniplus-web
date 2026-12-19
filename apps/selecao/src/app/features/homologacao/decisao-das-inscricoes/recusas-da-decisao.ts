@@ -44,9 +44,6 @@ export const TABELA_DE_RECUSAS_DA_DECISAO: TabelaDeRecusas = {
 };
 export const TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO =
   'Não sabemos se o parecer foi registrado. Pode repetir: o sistema não registra duas vezes o mesmo pedido. Para conferir, atualize a lista.';
-export function avisoDoPedidoAnterior(identificacao: string): string {
-  return `Este é o envio anterior, sem confirmação (${identificacao}). Repita-o para saber o resultado.`;
-}
 export const CAMPO_DO_CODIGO_DA_DECISAO: Readonly<Record<string, string>> = {
   motivo_nao_informado: 'motivoId',
   motivo_nao_aceito: 'motivoId',
