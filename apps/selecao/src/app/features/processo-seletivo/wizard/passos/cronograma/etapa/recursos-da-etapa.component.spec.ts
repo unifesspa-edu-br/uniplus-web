@@ -18,8 +18,10 @@ import {
 } from '../../../shared/configuracao-do-recurso/parametros-do-recurso.testing';
 import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
 import { CATALOGOS_DO_CRONOGRAMA } from '../catalogos/catalogos-do-cronograma';
+import { CatalogoDeRegras } from '../catalogos/catalogo-de-regras.service';
 import { etapa } from '../cronograma-do-certame.testing';
 import { grupoDaEtapa } from '../cronograma-form';
+import { REGRA_DE_RECURSO } from '../cronograma-passo.testing';
 import { BASE } from '../cronograma.testing';
 import { EdicaoDaEtapa } from '../servicos/edicao-da-etapa.service';
 import { ExpansaoDoCronograma } from '../servicos/expansao-do-cronograma.service';
@@ -134,6 +136,7 @@ describe('RecursosDaEtapaComponent', () => {
     beforeEach(() => montar(false, []));
 
     it('oferece acrescentar recurso, que nasce contra o resultado preliminar da etapa', () => {
+      TestBed.inject(CatalogoDeRegras).regrasRecurso.set([REGRA_DE_RECURSO]);
       expect(botao('Acrescentar recurso')).toBeDefined();
 
       edicao.acrescentarRecursoNaEtapa(grupo);
@@ -141,12 +144,19 @@ describe('RecursosDaEtapaComponent', () => {
       expect(grupo.controls.recursos.value).toHaveLength(1);
       expect(grupo.controls.recursos.value[0]?.atoAncoraCodigo).toBe('');
     });
+
+    it('não acrescenta recurso por chamada direta sem regra de prazo no catálogo', () => {
+      edicao.acrescentarRecursoNaEtapa(grupo);
+
+      expect(grupo.controls.recursos.value).toEqual([]);
+    });
   });
 
   describe('etapa cujo tipo congelado do ENEM é de outro tipo', () => {
     beforeEach(() => montar(false, [], { ...TIPO_DA_NOTA_DO_ENEM, origemId: 'outro-tipo' }));
 
     it('segue como etapa comum e continua oferecendo recurso', () => {
+      TestBed.inject(CatalogoDeRegras).regrasRecurso.set([REGRA_DE_RECURSO]);
       expect(botao('Acrescentar recurso')).toBeDefined();
 
       edicao.acrescentarRecursoNaEtapa(grupo);

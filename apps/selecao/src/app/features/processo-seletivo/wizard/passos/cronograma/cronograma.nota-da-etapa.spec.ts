@@ -16,7 +16,11 @@ import {
   TIPO_ETAPA,
   TIPO_ETAPA_NOTA_ENEM,
 } from './cronograma.testing';
-import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
+import {
+  comRegraDeRecurso,
+  type ContextoDoCronograma,
+  usarCronograma,
+} from './cronograma-passo.testing';
 import {
   AjudantesDeRecusasDasEtapas,
   type ErroDaEtapa,
@@ -45,6 +49,7 @@ describe('CronogramaPassoComponent: nota da etapa', () => {
   let bloco: AjudantesDeRecusasDasEtapas['bloco'];
 
   usarCronograma((tela) => {
+    comRegraDeRecurso(tela);
     ({
       componente,
       expansao,

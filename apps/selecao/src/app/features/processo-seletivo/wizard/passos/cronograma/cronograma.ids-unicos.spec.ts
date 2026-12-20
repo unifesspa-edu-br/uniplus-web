@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
+import {
+  comRegraDeRecurso,
+  type ContextoDoCronograma,
+  usarCronograma,
+} from './cronograma-passo.testing';
 import { ID_AVALIACAO, ID_INSCRICAO, ID_RESULTADO } from './cronograma.testing';
 
 describe('Identificadores da página do cronograma', () => {
   let tela: ContextoDoCronograma;
   usarCronograma((contexto) => {
     tela = contexto;
+    comRegraDeRecurso(tela);
   });
 
   function montar(): void {

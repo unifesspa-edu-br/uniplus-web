@@ -11,7 +11,11 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { ORGANIZACAO_BASE_PATH } from '@uniplus/shared-data/organizacao';
 import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
-import { CaraterEtapaCodigo, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import {
+  CaraterEtapaCodigo,
+  SELECAO_BASE_PATH,
+  type RegraCatalogoDto,
+} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach } from 'vitest';
 
 import type {
@@ -30,6 +34,7 @@ import { fornecerVocabulariosDaRegra } from '../../shared/deliberacao/vocabulari
 import { opcoesDoRecursoDaUrl } from '../../shared/configuracao-do-recurso/parametros-do-recurso.testing';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { CatalogoDeRegras } from './catalogos/catalogo-de-regras.service';
 import { CATALOGOS_DO_CRONOGRAMA } from './catalogos/catalogos-do-cronograma';
 import { ConvencaoDeContagemComponent } from './convencao-de-contagem.component';
 import { CronogramaPassoComponent } from './cronograma.component';
@@ -64,6 +69,22 @@ import { ReleituraDosIdentificadores } from './servicos/releitura-dos-identifica
 import { UnidadesResponsaveisDasFases } from './servicos/unidades-responsaveis-das-fases.service';
 import { provideTiposDeDecisaoDaApi } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
 import { proverVocabulariosDaDeliberacao } from '../../shared/deliberacao/regra-de-deliberacao.testing';
+
+export const REGRA_DE_RECURSO: RegraCatalogoDto = {
+  codigo: 'PRAZO',
+  versao: 'v1',
+  tipo: { codigo: 'REGRA_PRAZO_RECURSO' as RegraCatalogoDto['tipo']['codigo'], rotulo: 'Prazo' },
+  declaracaoDaRegra: {},
+  invariantes: {},
+  baseLegal: '',
+  modalidadesAdmitidas: null,
+  ramoDaDistribuicao: null,
+  hash: 'h'.repeat(64),
+};
+
+export function comRegraDeRecurso(tela: ContextoDoCronograma): void {
+  tela.elementoDaTela.injector.get(CatalogoDeRegras).regrasRecurso.set([REGRA_DE_RECURSO]);
+}
 
 const SEM_CONTEUDO = { status: 204, statusText: 'No Content' };
 const INICIO_DA_FASE = '2026-03-01T08:00:00-03:00';
