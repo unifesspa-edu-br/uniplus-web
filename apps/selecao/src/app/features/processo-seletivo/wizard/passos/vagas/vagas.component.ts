@@ -33,6 +33,7 @@ import { ConferenciaDaSimulacaoComponent } from './secoes/conferencia-da-simulac
 import { OfertaPropriaComponent } from './secoes/oferta-propria.component';
 import { OfertaParaAdicionarComponent } from './secoes/oferta-para-adicionar.component';
 import { OpcoesDeCursoComponent } from './secoes/opcoes-de-curso.component';
+import { PreenchimentoDasVagasDoPassoComponent } from './secoes/preenchimento-das-vagas-do-passo.component';
 import {
   AVISO_DA_TROCA_DE_REGRA,
   RegraDaDistribuicaoComponent,
@@ -90,6 +91,7 @@ interface DonoDaTrocaDeRegra {
     OfertaPropriaComponent,
     TabelaDoQuadroComponent,
     ConferenciaDaSimulacaoComponent,
+    PreenchimentoDasVagasDoPassoComponent,
   ],
   templateUrl: './vagas.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -178,7 +180,7 @@ export class VagasPassoComponent {
 
   constructor() {
     this.catalogos.carregar();
-    this.catalogoDoPreenchimento.carregar();
+    this.catalogoDoPreenchimento.carregar(this.store.emConsulta());
     inject(GravacaoDoProcesso)
       .gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
       .subscribe((aviso) => {
