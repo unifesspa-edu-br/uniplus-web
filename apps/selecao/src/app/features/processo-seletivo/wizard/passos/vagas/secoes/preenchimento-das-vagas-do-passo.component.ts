@@ -10,6 +10,7 @@ import type { RecusaDoCampo as RecusaDaEscolha } from '../servicos/escolha-do-pr
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
 import { CatalogoDasRegrasDoPreenchimento } from '../../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
+import { rotulosDasModalidades } from '../../../shared/preenchimento-das-vagas/rotulos-das-modalidades';
 
 @Component({
   selector: 'sel-preenchimento-das-vagas-do-passo',
@@ -43,9 +44,7 @@ export class PreenchimentoDasVagasDoPassoComponent {
     );
   }
   private readonly catalogos = inject(CatalogosDeDistribuicao);
-  protected readonly rotulos = computed(() =>
-    Object.fromEntries(this.catalogos.modalidades().map((m) => [m.codigo, m.nome])),
-  );
+  protected readonly rotulos = computed(() => rotulosDasModalidades(this.catalogos.modalidades()));
   protected readonly gravado = computed(() => this.store.remoteSnapshot()?.preenchimentoDasVagas);
   protected readonly ocupacao = computed(() => {
     const regra = this.escolha.escolha().regraDeOcupacao;

@@ -33,7 +33,9 @@ describe('Bancas e recurso na página de retificação', () => {
     tela.detectChanges();
     const campo = (tela.nativeElement as HTMLElement).querySelector('fieldset');
     expect(
-      campo?.querySelector('sel-datas-da-retificacao + sel-bancas-da-retificacao h2')?.textContent,
+      campo?.querySelector(
+        'sel-datas-da-retificacao + sel-preenchimento-das-vagas-da-retificacao + sel-bancas-da-retificacao h2',
+      )?.textContent,
     ).toContain('Bancas e recurso');
     expect(
       campo

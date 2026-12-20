@@ -35,6 +35,7 @@ import {
 import { LeituraDaVersaoVigente } from './leitura-da-versao-vigente.service';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
+import { PreenchimentoDasVagasDaRetificacaoComponent } from './vagas/preenchimento-das-vagas-da-retificacao.component';
 import { MotivoEAtoDaRetificacaoComponent } from './motivo-e-ato-da-retificacao.component';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
 import { ArquivosDaRetificacaoComponent } from './arquivos-da-retificacao.component';
@@ -90,6 +91,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     SpinnerComponent,
     CarregarConfiguracaoPreparadaComponent,
     DatasDaRetificacaoComponent,
+    PreenchimentoDasVagasDaRetificacaoComponent,
     IdentificadorDaRetificacaoComponent,
     BancasDaRetificacaoComponent,
     CiclosNovosDaRetificacaoComponent,

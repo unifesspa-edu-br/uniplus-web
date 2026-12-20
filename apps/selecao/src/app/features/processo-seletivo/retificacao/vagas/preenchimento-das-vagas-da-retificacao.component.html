@@ -1,0 +1,70 @@
+@if (escolha.conjunto().length) {
+  <section aria-labelledby="retificacao-preenchimento-titulo">
+    <h2 id="retificacao-preenchimento-titulo">Preenchimento das vagas</h2>
+    @if (situacao() !== 'pronta') {
+      <p>
+        {{
+          situacao() === 'falhou'
+            ? 'Não foi possível carregar as regras do preenchimento das vagas.'
+            : 'Carregando as regras do preenchimento das vagas.'
+        }}
+      </p>
+      <button type="button" class="btn btn--secondary" (click)="tentarDeNovo()">
+        Carregar de novo
+      </button>
+    } @else {
+      @if (distribuicao.temOfertaAberta()) {
+        <p>
+          O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas
+          pelo processo (regra «Distribuição institucional»). Se o processo ainda não tem o
+          preenchimento, a retificação não pode ser enviada.
+        </p>
+      }
+      <fieldset class="step-card">
+        <legend>Preenchimento das vagas</legend>
+        <sel-regra-do-preenchimento
+          data-grupo-foco="ocupacao"
+          legenda="Regra de ocupação das vagas"
+          [opcoes]="escolha.opcoes().ocupacao"
+          [escolhida]="escolha.escolha().regraDeOcupacao"
+          [mostraOpcaoUnica]="false"
+          [somenteLeitura]="distribuicao.temOfertaAberta()"
+          (escolher)="escolha.escolher('ocupacao', $event)"
+        />
+        @if (escolha.bloco(); as bloco) {
+          <sel-ordem-de-ocupacao [ordem]="bloco.ordemDeOcupacao ?? []" [rotulos]="rotulos()" />
+        }
+        <sel-regra-do-preenchimento
+          data-grupo-foco="quadro"
+          legenda="Regra do quadro de remanejamento"
+          [opcoes]="escolha.opcoes().quadro"
+          [escolhida]="escolha.escolha().regraDoQuadro"
+          [mostraOpcaoUnica]="false"
+          [somenteLeitura]="distribuicao.temOfertaAberta()"
+          (escolher)="escolha.escolher('quadro', $event)"
+        />
+        @if (escolha.bloco(); as bloco) {
+          <sel-quadro-de-remanejamento
+            [linhas]="normalizarLinhasDoQuadro(bloco.quadroDeRemanejamento ?? [])"
+            [rotulos]="rotulos()"
+          />
+        }
+        @if (escolha.opcoes().momento.length || escolha.escolha().regraDoMomento) {
+          <sel-regra-do-preenchimento
+            data-grupo-foco="momento"
+            legenda="Momento do remanejamento"
+            [opcoes]="escolha.opcoes().momento"
+            [escolhida]="escolha.escolha().regraDoMomento"
+            [mostraOpcaoUnica]="false"
+            [aceitaSemRegra]="true"
+            [somenteLeitura]="distribuicao.temOfertaAberta()"
+            (escolher)="escolha.escolher('momento', $event)"
+          />
+        }
+        @if (escolha.aviso(); as aviso) {
+          <p role="status">{{ aviso }}</p>
+        }
+      </fieldset>
+    }
+  </section>
+}
