@@ -61,6 +61,11 @@ export class EditorDaExigenciaComponent {
 
   readonly consequenciasDaFase = this.catalogoDeConsequencias.opcoes;
 
+  protected removerDocumento(): void {
+    if (!this.cronograma.edicaoLiberada()) return;
+    this.remover.emit();
+  }
+
   ehObrigatorio(id: string): boolean {
     return this.exigencias.exigenciaDoDocumento(id).obrigatorio;
   }
