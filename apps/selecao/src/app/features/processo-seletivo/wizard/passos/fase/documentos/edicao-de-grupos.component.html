@@ -2,7 +2,8 @@
   #botaoCombinar
   type="button"
   class="btn btn--secondary"
-  [disabled]="!cronograma.edicaoLiberada()"
+  [attr.aria-disabled]="!cronograma.edicaoLiberada() ? 'true' : null"
+  [attr.aria-describedby]="cronograma.idDoMotivo()"
   [attr.aria-expanded]="aberto()"
   (click)="abrir()"
 >
@@ -10,12 +11,13 @@
 </button>
 <p role="status">{{ aviso() }}</p>
 @if (aberto()) {
-  <fieldset [disabled]="!cronograma.edicaoLiberada()">
-    <legend>Escolha dois ou mais documentos para combinar</legend>
+  <fieldset [attr.aria-describedby]="cronograma.idDoMotivo()">
+    <legend [id]="idDaLegenda">Escolha dois ou mais documentos para combinar</legend>
     @for (documento of nomes(grupos.documentosSoltos()); track documento.identificador) {
       <label class="checkbox">
         <input
           type="checkbox"
+          [disabled]="!cronograma.edicaoLiberada()"
           [checked]="escolhidos().has(documento.identificador)"
           (change)="escolher(documento.identificador, $any($event.target).checked)"
         />
@@ -26,7 +28,8 @@
     <button
       type="button"
       class="btn btn--secondary"
-      [disabled]="escolhidos().size < 2"
+      [attr.aria-disabled]="bloqueioDaCriacao.bloqueado() ? 'true' : null"
+      [attr.aria-describedby]="bloqueioDaCriacao.motivo()"
       (click)="criar(botaoCombinar)"
     >
       Criar grupo
