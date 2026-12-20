@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { Subject, of, switchMap, timer, type Observable } from 'rxjs';
 
 import { FalhaDeLeituraDoCampoComponent } from '../alerta-nova-tentativa/falha-de-leitura-do-campo';
@@ -220,7 +221,7 @@ export class ValorDeMunicipioComponent {
     const ids = (this.descritoPor() ?? '').trim().split(/\s+/).filter(Boolean);
     const avisoId = this.leitura.visivel() ? this.aviso()?.id : undefined;
     if (avisoId) ids.push(avisoId);
-    return [...new Set(ids)].join(' ') || null;
+    return idsDeDescricao(...new Set(ids));
   });
 
   constructor() {

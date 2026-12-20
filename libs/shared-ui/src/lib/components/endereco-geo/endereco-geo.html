@@ -76,9 +76,7 @@
           [checked]="conducao.resolucao.cepConfirmado()"
           [attr.aria-invalid]="conducao.resolucao.cepDeFaixaSemConfirmacao() ? 'true' : null"
           [attr.aria-describedby]="
-              conducao.resolucao.cepDeFaixaSemConfirmacao()
-                ? id('cep') + '-faixa ' + id('cep') + '-confirmacao'
-                : id('cep') + '-faixa'
+              idsDeDescricao(id('cep') + '-faixa', conducao.resolucao.cepDeFaixaSemConfirmacao() ? id('cep') + '-confirmacao' : null)
             "
           [disabled]="conducao.disabled()"
           (change)="confirmarCep($event)"
@@ -287,7 +285,7 @@
         rows="3"
         autocomplete="off"
         [attr.maxlength]="limiteDoComplemento"
-        [attr.aria-describedby]="id('complemento') + '-hint ' + id('complemento') + '-contagem'"
+        [attr.aria-describedby]="idsDeDescricao(id('complemento') + '-hint', id('complemento') + '-contagem')"
         [formControl]="conducao.form.controls.complemento"
       ></textarea>
       <span [id]="id('complemento') + '-hint'" class="field__hint">
