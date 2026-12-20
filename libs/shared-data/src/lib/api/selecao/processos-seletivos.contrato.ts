@@ -124,6 +124,8 @@ export type PublicarProcessoSeletivoRequest =
 export type DadosDoAtoRequest = components['schemas']['DadosDoAtoRequest'];
 export type ReferenciaRegraDto = components['schemas']['ReferenciaRegraDto'];
 export type ConfiguracaoClassificacaoDto = components['schemas']['ConfiguracaoClassificacaoDto'];
+export type DefinirPreenchimentoDasVagasRequest =
+  components['schemas']['DefinirPreenchimentoDasVagasRequest'];
 export type DefinirOpcoesDeCursoRequest = components['schemas']['DefinirOpcoesDeCursoRequest'] & {
   /** Pede a indicação de curso para a lista de espera. */
   readonly indicaCursoDaListaDeEspera?: boolean;

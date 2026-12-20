@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   ConfiguracaoDistribuicaoVagasInput,
   DefinirOpcoesDeCursoRequest,
+  DefinirPreenchimentoDasVagasRequest,
   CriarProcessoSeletivoCommand,
   CriterioDesempateInput,
   DefinirAlgoritmoContagemPrazoRequest,
@@ -123,6 +124,19 @@ export class CadastroInicial extends CadastroDeFormularios {
       distribuicoes,
       (corpoEnviado, contexto) =>
         this.vagasApi.definirDistribuicaoVagas(processoSeletivoId, corpoEnviado, contexto),
+      'Vagas',
+    );
+  }
+
+  definirPreenchimentoDasVagas(
+    processoSeletivoId: string,
+    bloco: DefinirPreenchimentoDasVagasRequest,
+  ): Promise<ResultadoGravacaoComInconclusiva> {
+    return this.gravacao.gravarPasso(
+      'preenchimentoDasVagas',
+      bloco,
+      (corpo, contexto) =>
+        this.vagasApi.definirPreenchimentoDasVagas(processoSeletivoId, corpo, contexto),
       'Vagas',
     );
   }
