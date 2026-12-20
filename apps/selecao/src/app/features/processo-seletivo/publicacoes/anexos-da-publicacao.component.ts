@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { FileUploadComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
@@ -27,11 +27,13 @@ import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
   host: {
     role: 'region',
     'aria-labelledby': 'pub-anexos-titulo',
-    '[attr.aria-describedby]': 'desabilitado() ? espera.id : null',
+    '[attr.aria-describedby]': 'descritoPelaEspera()',
   },
 })
 export class AnexosDaPublicacaoComponent {
-  protected readonly espera = ESPERA_DA_PUBLICACAO;
+  protected readonly descritoPelaEspera = computed(() =>
+    this.desabilitado() ? ESPERA_DA_PUBLICACAO.id : null,
+  );
   readonly envios = input.required<EnviosDeArquivos>();
   readonly desabilitado = input(false);
   readonly limite = input(LIMITE_DE_ANEXOS);

@@ -94,11 +94,16 @@ function lista(
 }
 
 describe('EnviosDeArquivos', () => {
-  it('permite ações quando a trava não é informada', () => {
-    const arquivos = listaComErro();
-    expect(arquivos.itens()[0]).toMatchObject({ podeRetirar: true, podeTentarDeNovo: true });
-    arquivos.retirar('a');
-    expect(arquivos.arquivos()).toEqual([]);
+  it('permite ações sem trava e acompanha o bloqueio e desbloqueio', async () => {
+    const semTrava = envioRecusado();
+    await verificarAcoesPermitidas(await prepararEnvioRecusado(semTrava.envio), semTrava.chamadas);
+    const trava = signal(true);
+    const controlado = envioRecusado();
+    const arquivos = await prepararEnvioRecusado(controlado.envio, trava);
+    await verificarAcoesBloqueadas(arquivos);
+    expect(controlado.chamadas()).toBe(1);
+    trava.set(false);
+    await verificarAcoesPermitidas(arquivos, controlado.chamadas);
   });
 
   it('impede ações enquanto a lista está travada', async () => {
@@ -246,4 +251,32 @@ function envioRecusado() {
     },
   } as unknown as EnvioDoAnexo;
   return { envio, chamadas: () => total };
+}
+
+async function verificarAcoesBloqueadas(arquivos: EnviosDeArquivos): Promise<void> {
+  const antes = arquivos.arquivos();
+  expect(arquivos.itens()[0]).toMatchObject({ podeRetirar: false, podeTentarDeNovo: false });
+  const id = arquivos.itens()[0].id;
+  arquivos.retirar(id);
+  await arquivos.retomar(id);
+  expect(arquivos.arquivos()).toEqual(antes);
+}
+
+async function verificarAcoesPermitidas(
+  arquivos: EnviosDeArquivos,
+  chamadas: () => number,
+): Promise<void> {
+  expect(arquivos.itens()[0]).toMatchObject({ podeRetirar: true, podeTentarDeNovo: true });
+  const id = arquivos.itens()[0].id;
+  await arquivos.retomar(id);
+  expect(chamadas()).toBe(2);
+  arquivos.retirar(id);
+  expect(arquivos.arquivos()).toEqual([]);
+}
+
+async function prepararEnvioRecusado(envio: EnvioDoAnexo, travada?: () => boolean) {
+  const arquivos = lista(envio, PROCESSO_ID, () => undefined, travada);
+  arquivos.escolher([new File(['x'], 'aviso.pdf')]);
+  await tick();
+  return arquivos;
 }

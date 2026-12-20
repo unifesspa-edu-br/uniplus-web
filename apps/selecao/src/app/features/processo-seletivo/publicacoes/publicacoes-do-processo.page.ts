@@ -31,11 +31,10 @@ import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-i
 import { AtosDoProcessoComponent } from './atos-do-processo.component';
 import {
   bloqueioDePublicarDocumento,
-  ESPERA_DOS_TIPOS,
-  IDS_DO_MOTIVO_DE_PUBLICAR,
+  IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR,
 } from './bloqueio-de-publicar-documento';
 import type { ModoDaPublicacao } from './modo-da-publicacao';
-import { ESPERA_DA_ABERTURA } from './motivos-de-espera';
+import { ESPERA_DA_ABERTURA, ESPERA_DOS_TIPOS } from './motivos-de-espera';
 import { PrevistosNoEditalComponent } from './previstos-no-edital.component';
 import { PublicacoesDoProcesso } from './publicacoes-do-processo.service';
 import { PublicarDocumentoComponent } from './publicar-documento.component';
@@ -132,8 +131,8 @@ export class PublicacoesDoProcessoPage {
     this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
   );
 
-  protected readonly espera = ESPERA_DA_ABERTURA;
-  protected readonly identificadoresDosMotivos = IDS_DO_MOTIVO_DE_PUBLICAR;
+  protected readonly esperaDaAbertura = ESPERA_DA_ABERTURA;
+  protected readonly identificadoresDosMotivos = IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR;
   protected readonly esperaDosTipos = ESPERA_DOS_TIPOS;
   protected readonly bloqueioDePublicar = bloqueioDePublicarDocumento(
     this.publicacoes,

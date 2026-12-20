@@ -100,7 +100,11 @@ describe('Espera da abertura', () => {
 
   it('remove a espera quando o navegador bloqueia a abertura', async () => {
     const botoes = await preparar();
-    vi.spyOn(window, 'open').mockReturnValue(null);
+    vi.spyOn(window, 'open').mockImplementation(() => {
+      pagina.fixture.detectChanges();
+      verificarMotivoDuranteEspera(botoes);
+      return null;
+    });
     botoes[0].click();
     await tick();
     pagina.fixture.detectChanges();

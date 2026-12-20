@@ -1,13 +1,9 @@
 import type { Signal } from '@angular/core';
 import { bloqueioComMotivo } from '../wizard/shared/bloqueio-com-motivo';
+import { ESPERA_DOS_TIPOS } from './motivos-de-espera';
 import type { PublicacoesDoProcesso } from './publicacoes-do-processo.service';
 
-export const ESPERA_DOS_TIPOS = {
-  id: 'pub-page-tipos-lendo',
-  texto: 'Aguarde a lista de tipos de documento carregar.',
-} as const;
-
-export const IDS_DO_MOTIVO_DE_PUBLICAR = {
+export const IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR = {
   processoFalha: 'pub-page-processo-falha',
   processoLendo: 'pub-page-processo-lendo',
   rascunho: 'pub-page-rascunho',
@@ -19,13 +15,13 @@ function razoesDoProcesso(publicacoes: PublicacoesDoProcesso, emRascunho: Signal
   return [
     {
       ativa: () => publicacoes.processo().estado === 'falha',
-      valor: IDS_DO_MOTIVO_DE_PUBLICAR.processoFalha,
+      valor: IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR.processoFalha,
     },
     {
       ativa: () => publicacoes.processo().estado !== 'lido',
-      valor: IDS_DO_MOTIVO_DE_PUBLICAR.processoLendo,
+      valor: IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR.processoLendo,
     },
-    { ativa: () => emRascunho(), valor: IDS_DO_MOTIVO_DE_PUBLICAR.rascunho },
+    { ativa: () => emRascunho(), valor: IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR.rascunho },
   ];
 }
 
@@ -33,11 +29,11 @@ function razoesDosTipos(publicacoes: PublicacoesDoProcesso) {
   return [
     {
       ativa: () => publicacoes.tipos().estado === 'falha',
-      valor: IDS_DO_MOTIVO_DE_PUBLICAR.tiposFalha,
+      valor: IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR.tiposFalha,
     },
     {
       ativa: () => publicacoes.tipos().estado !== 'lido',
-      valor: IDS_DO_MOTIVO_DE_PUBLICAR.tiposLendo,
+      valor: IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR.tiposLendo,
     },
   ];
 }

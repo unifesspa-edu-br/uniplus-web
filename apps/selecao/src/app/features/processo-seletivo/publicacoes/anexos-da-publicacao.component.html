@@ -7,9 +7,7 @@
 <ui-file-upload
   idDoCampo="pub-anexos"
   nomeDaLista="Anexos"
-  [descritoPor]="
-    idsDeDescricao('pub-anexos-titulo', 'pub-anexos-dica', desabilitado() ? espera.id : null)
-  "
+  [descritoPor]="idsDeDescricao('pub-anexos-titulo', 'pub-anexos-dica', descritoPelaEspera())"
   [acceptedFileTypes]="extensoesDoAnexo"
   acceptLabel="PDF, DOCX ou ODT"
   [multiple]="true"
