@@ -1,0 +1,42 @@
+@if (definidoNoCadastro()) {
+  <p>Definido no cadastro da modalidade.</p>
+  <ul>
+    @for (ligacao of ligacoes(); track ligacao.id) {
+      <li>
+        <a [href]="url(ligacao.id)" target="_blank" rel="noopener"
+          >Abrir o cadastro da modalidade {{ ligacao.modalidadeCodigo }} (abre em nova aba)</a
+        >
+      </li>
+    }
+  </ul>
+} @else {
+  <table>
+    <caption>
+      Quadro de remanejamento
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Modalidade de origem</th>
+        <th scope="col">Destinos, na ordem em que recebem as vagas</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track linha.modalidadeCodigo) {
+        <tr>
+          <th scope="row">{{ nome(linha.modalidadeCodigo) }}</th>
+          <td>
+            @if (linha.destinos.length) {
+              <ol>
+                @for (destino of linha.destinos; track $index) {
+                  <li>{{ nome(destino) }}</li>
+                }
+              </ol>
+            } @else {
+              Sem destino
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
