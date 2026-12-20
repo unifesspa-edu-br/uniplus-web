@@ -41,7 +41,11 @@ export class PrazoDeEmissaoComponent {
   private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly recusas = inject(RecusasDasExigencias, { optional: true });
   private readonly anfitriao = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly desabilitado = input(false);
+  readonly idDoMotivo = input<string | null>(null);
   protected readonly leituraDeEscolhas = acompanharLeitura({
+    indisponivel: this.desabilitado,
+    idDoMotivoDaIndisponibilidade: this.idDoMotivo,
     falha: this.escolhas.erro,
     pendente: computed(() => this.escolhas.situacao() === 'carregando'),
     recarregar: () => this.escolhas.repetir(),
@@ -49,6 +53,8 @@ export class PrazoDeEmissaoComponent {
     assunto: 'escolhas do prazo de emissão',
   });
   protected readonly leituraDeUnidades = acompanharLeitura({
+    indisponivel: this.desabilitado,
+    idDoMotivoDaIndisponibilidade: this.idDoMotivo,
     falha: this.unidades.erro,
     pendente: computed(() => this.unidades.situacao() === 'carregando'),
     recarregar: () => this.unidades.repetir(),
@@ -56,6 +62,8 @@ export class PrazoDeEmissaoComponent {
     assunto: 'unidades do prazo de emissão',
   });
   protected readonly leituraDeEfeitos = acompanharLeitura({
+    indisponivel: this.desabilitado,
+    idDoMotivoDaIndisponibilidade: this.idDoMotivo,
     falha: this.efeitos.erro,
     pendente: computed(() => this.efeitos.situacao() === 'carregando'),
     recarregar: () => this.efeitos.repetir(),
@@ -65,7 +73,6 @@ export class PrazoDeEmissaoComponent {
   readonly documentoId = input.required<string>();
   readonly faseCodigo = input<string>();
   readonly idBase = input.required<string>();
-  readonly desabilitado = input(false);
   protected readonly caminho = 'documento.requisitos.prazoDeEmissao';
 
   constructor() {
