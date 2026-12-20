@@ -58,7 +58,7 @@ export class CabecalhoDaFaseComponent {
     afterNextRender(
       () => {
         const novaPosicao = this.linhaDoTempo().findIndex((item) => item.grupo === grupo);
-        const acao = direcao === -1 ? 'descer' : 'subir';
+        const acao = direcao === -1 ? 'subir' : 'descer';
         document.getElementById(`cr-fase-${acao}-${novaPosicao}`)?.focus();
       },
       { injector: this.injector },
