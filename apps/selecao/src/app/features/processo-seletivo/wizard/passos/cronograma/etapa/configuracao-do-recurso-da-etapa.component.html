@@ -30,10 +30,13 @@
     [attr.id]="'cr-rec-ato-' + posicao + '-' + indice"
     [attr.aria-invalid]="faltaNaPublicacao ? 'true' : invalido('ancora')"
     [attr.aria-describedby]="
-      descritoPor(
-        'ancora',
-        preliminares.length === 0 ? dicaSemPreliminar : '',
-        faltaNaPublicacao ? erroDaPublicacao : ''
+      idsDeDescricao(
+        descritoPor(
+          'ancora',
+          preliminares.length === 0 ? dicaSemPreliminar : '',
+          faltaNaPublicacao ? erroDaPublicacao : ''
+        ),
+        idDoMotivo()
       )
     "
     [disabled]="!edicaoLiberada()"
@@ -101,7 +104,8 @@
   class="btn btn--tertiary"
   type="button"
   (click)="edicao.removerRecursoDaEtapa(etapa, indice)"
-  [disabled]="!edicaoLiberada()"
+  [attr.aria-disabled]="!edicaoLiberada() || null"
+  [attr.aria-describedby]="idDoMotivo()"
 >
   Remover recurso
 </button>

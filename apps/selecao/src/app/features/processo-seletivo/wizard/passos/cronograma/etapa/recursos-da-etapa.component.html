@@ -40,11 +40,18 @@
       <button
         class="btn btn--secondary"
         type="button"
-        (click)="edicao.acrescentarRecursoNaEtapa(etapa)"
-        [disabled]="!edicaoLiberada() || !edicao.temRegraDeRecurso()"
+        (click)="acrescentar()"
+        [attr.aria-disabled]="bloqueio.bloqueado() || null"
+        [attr.aria-describedby]="bloqueio.motivo()"
       >
         Acrescentar recurso
       </button>
+      @if (semRegra()) {
+        <p class="field__hint" [attr.id]="'cr-recurso-sem-regra-' + posicao">
+          Não há regra de prazo de recurso cadastrada no catálogo, então não é possível acrescentar
+          recurso.
+        </p>
+      }
     } @else if (edicao.recursosDaEtapa(etapa).length > 0) {
       <p class="field__erro" role="alert">
         A etapa de nota do ENEM não admite recurso próprio: remova o recurso declarado. A nota se
