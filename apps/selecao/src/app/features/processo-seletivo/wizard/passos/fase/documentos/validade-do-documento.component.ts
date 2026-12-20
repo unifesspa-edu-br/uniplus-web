@@ -37,7 +37,11 @@ export class ValidadeDoDocumentoComponent {
   private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly recusas = inject(RecusasDasExigencias, { optional: true });
   private readonly anfitriao = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly desabilitado = input(false);
+  readonly idDoMotivo = input<string | null>(null);
   protected readonly leituraDeEscolhas = acompanharLeitura({
+    indisponivel: this.desabilitado,
+    idDoMotivoDaIndisponibilidade: this.idDoMotivo,
     falha: this.escolhas.erro,
     pendente: computed(() => this.escolhas.situacao() === 'carregando'),
     recarregar: () => this.escolhas.repetir(),
@@ -45,6 +49,8 @@ export class ValidadeDoDocumentoComponent {
     assunto: 'escolhas da validade',
   });
   protected readonly leituraDeEfeitos = acompanharLeitura({
+    indisponivel: this.desabilitado,
+    idDoMotivoDaIndisponibilidade: this.idDoMotivo,
     falha: this.efeitos.erro,
     pendente: computed(() => this.efeitos.situacao() === 'carregando'),
     recarregar: () => this.efeitos.repetir(),
@@ -54,7 +60,6 @@ export class ValidadeDoDocumentoComponent {
   readonly documentoId = input.required<string>();
   readonly faseCodigo = input<string>();
   readonly idBase = input.required<string>();
-  readonly desabilitado = input(false);
   protected readonly caminho = 'documento.requisitos.validade';
 
   constructor() {
