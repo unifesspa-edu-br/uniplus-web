@@ -1,5 +1,6 @@
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector } from '@angular/core';
 import { ControlContainer, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ValorEmConsultaComponent, ValorLegivelDirective } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
@@ -10,6 +11,9 @@ import { CatalogoDeAtos } from '../../cronograma/catalogos/catalogo-de-atos.serv
 import { PAPEIS_ESCOLHIVEIS } from '../configuracao-da-fase';
 import type { RecusaOrdenada } from '../../../shared/recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
+import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import { TEXTO_DO_PAPEL_SEM_ATO } from '../../../shared/motivo-da-indisponibilidade/texto-do-papel-sem-ato';
+import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import { FaseEmEdicao } from '../fase-em-edicao';
 
 /**
@@ -34,6 +38,8 @@ import { FaseEmEdicao } from '../fase-em-edicao';
 export class PublicacoesDaFaseComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly cronograma = inject(FormularioDoCronograma);
+  protected readonly textoDoPapelSemAto = TEXTO_DO_PAPEL_SEM_ATO;
+  private readonly injetor = inject(Injector);
   private readonly catalogoDeAtos = inject(CatalogoDeAtos);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   private readonly espelho = this.faseEmEdicao.espelho;
@@ -86,7 +92,7 @@ export class PublicacoesDaFaseComponent {
       this.recusasDaPublicacao(posicao).length > 0
         ? this.idDaFase(`produto-${posicao}-publicacao-erro`)
         : null;
-    return this.comAAjudaDaLista(daLinha);
+    return idsDeDescricao(this.cronograma.idDoMotivo(), this.comAAjudaDaLista(daLinha));
   }
 
   /** O que descreve o "Papel" da linha: a recusa dele, a da lista, a ajuda e a orientação do definitivo. */
@@ -95,7 +101,17 @@ export class PublicacoesDaFaseComponent {
       this.recusasDoPapel(posicao).length > 0
         ? this.idDaFase(`produto-${posicao}-papel-erro`)
         : null;
-    return this.comAAjudaDaLista(doPapel);
+    return idsDeDescricao(this.motivoDoPapel(posicao), this.comAAjudaDaLista(doPapel));
+  }
+
+  private motivoDoPapel(posicao: number): string | null {
+    return primeiroMotivoAtivo([
+      razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
+      {
+        ativa: () => this.produtos[posicao]?.atoCodigo === '',
+        valor: this.idDaFase(`produto-${posicao}-papel-sem-ato`),
+      },
+    ]);
   }
 
   private comAAjudaDaLista(daLinha: string | null): string | null {
@@ -138,7 +154,9 @@ export class PublicacoesDaFaseComponent {
   }
 
   removerProduto(posicao: number): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     this.escreverProdutos(this.produtos.filter((_, indice) => indice !== posicao));
+    focarAposRenderizar(this.injetor, this.idDaFase('produto-acrescentar'));
   }
 
   /**

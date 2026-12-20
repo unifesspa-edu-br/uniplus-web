@@ -70,7 +70,7 @@
           </select>
           @if (produto.atoCodigo === '') {
             <span class="sr-only" [attr.id]="'cr-etapa-papel-sem-ato-' + posicao + '-' + $index">
-              Escolha o ato antes de escolher o papel.
+              {{ textoDoPapelSemAto }}
             </span>
           }
           @if (produto.atoCodigo !== '' && !edicao.atoEhResultado(produto.atoCodigo)) {
