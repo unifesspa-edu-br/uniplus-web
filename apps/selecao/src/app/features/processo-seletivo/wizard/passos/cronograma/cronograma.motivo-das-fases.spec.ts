@@ -44,6 +44,17 @@ describe('Motivos dos botões das fases', () => {
     }
   });
 
+  it('mantém os movimentos indisponíveis sem motivo da página', () => {
+    abrir();
+    tela.motivoAtual.set(null);
+    tela.store.salvando.set(true);
+    tela.detectar();
+    for (const seletor of ['#cr-fase-subir-0', '#cr-fase-descer-2']) {
+      expect(botao(seletor).getAttribute('aria-disabled')).toBe('true');
+      expect(botao(seletor).getAttribute('aria-describedby')).toBeNull();
+    }
+  });
+
   it('recusa as ações quando a edição está parada', () => {
     abrir();
     tela.comEtapasEmFases(['AVALIACAO']);

@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core';
 
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import { ExpansaoDoCronograma } from '../servicos/expansao-do-cronograma.service';
 import {
@@ -38,15 +39,23 @@ export class CabecalhoDaFaseComponent {
   }
 
   protected motivoDoMovimento(direcao: -1 | 1): string | null {
+    return primeiroMotivoAtivo(this.razoesDoMovimento(direcao));
+  }
+
+  protected bloqueadoNoMovimento(direcao: -1 | 1): boolean {
+    return this.razoesDoMovimento(direcao).some((razao) => razao.ativa());
+  }
+
+  private razoesDoMovimento(direcao: -1 | 1) {
     const indice = this.fase().indice;
-    return primeiroMotivoAtivo([
-      { ativa: () => this.idDoMotivo() !== null, valor: this.idDoMotivo() },
+    return [
+      razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
       { ativa: () => direcao === -1 && indice === 0, valor: `cr-fase-subir-motivo-${indice}` },
       {
         ativa: () => direcao === 1 && indice === this.linhaDoTempo().length - 1,
         valor: `cr-fase-descer-motivo-${indice}`,
       },
-    ]);
+    ];
   }
 
   private mover(direcao: -1 | 1): void {

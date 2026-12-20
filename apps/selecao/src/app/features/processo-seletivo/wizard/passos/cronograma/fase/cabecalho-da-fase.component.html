@@ -26,7 +26,7 @@
     type="button"
     [id]="'cr-fase-subir-' + item.indice"
     (click)="subir()"
-    [attr.aria-disabled]="!edicaoLiberada() || item.indice === 0 || null"
+    [attr.aria-disabled]="bloqueadoNoMovimento(-1) || null"
     [attr.aria-describedby]="motivoDoMovimento(-1)"
     [attr.aria-label]="'Subir ' + item.nome"
   >
@@ -37,7 +37,7 @@
     type="button"
     [id]="'cr-fase-descer-' + item.indice"
     (click)="descer()"
-    [attr.aria-disabled]="!edicaoLiberada() || item.indice === linhaDoTempo().length - 1 || null"
+    [attr.aria-disabled]="bloqueadoNoMovimento(1) || null"
     [attr.aria-describedby]="motivoDoMovimento(1)"
     [attr.aria-label]="'Descer ' + item.nome"
   >
