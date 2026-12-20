@@ -2,6 +2,7 @@ import { ConsequenciaDaAusenciaComponent } from '../../../shared/bancas/conseque
 import type { BancaDeclarada } from '../../../modelos/banca.models';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import type {
   BancaRequeridaDaFase,
   RegraDeDeliberacaoDaBanca,
@@ -42,6 +43,7 @@ export class BancasDaFaseComponent {
   private readonly catalogoDeDocumentos = inject(CatalogoDeDocumentos);
   private readonly catalogoDeBancas = inject(CatalogoDeBancas);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
+  protected readonly idsDeDescricao = idsDeDescricao;
   private readonly espelho = this.faseEmEdicao.espelho;
   protected readonly idDaFase = this.faseEmEdicao.idDaFase;
   protected readonly problemaLocal = this.faseEmEdicao.problemaLocal;
@@ -113,6 +115,10 @@ export class BancasDaFaseComponent {
 
   protected idDasCategorias(banca: BancaDeclarada): string {
     return this.idDaFase(`bancas-${banca.identificadorLocal}-categorias`);
+  }
+
+  protected idDasRecusasDasCategorias(banca: BancaDeclarada): string {
+    return `${this.idDasCategorias(banca)}-recusas`;
   }
 
   protected alterarConsequencia(

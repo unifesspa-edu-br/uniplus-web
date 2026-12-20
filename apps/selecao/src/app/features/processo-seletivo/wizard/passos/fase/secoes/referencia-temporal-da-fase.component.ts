@@ -32,11 +32,12 @@ import {
 })
 export class ReferenciaTemporalDaFaseComponent {
   private readonly store = inject(ProcessoSeletivoStore);
+  private readonly cronograma = inject(FormularioDoCronograma);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   private readonly espelho = this.faseEmEdicao.espelho;
 
   protected readonly emConsulta = this.store.emConsulta;
-  protected readonly edicaoLiberada = inject(FormularioDoCronograma).edicaoLiberada;
+  protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
   protected readonly id = this.faseEmEdicao.idDaFase;
 
   protected readonly referencia = computed<ReferenciaTemporalDaFase | null>(() => {
@@ -85,9 +86,10 @@ export class ReferenciaTemporalDaFaseComponent {
     () => this.faseEmEdicao.erroDoCampo(CAMPO_DA_REFERENCIA_TEMPORAL) !== null,
   );
 
-  /** A ajuda e, com recusa, o bloco dela: o leitor de tela lê os dois ao chegar em cada campo. */
+  /** O motivo da indisponibilidade, a ajuda e a recusa descrevem cada campo nessa ordem. */
   protected readonly descritoPor = computed(() =>
     idsDeDescricao(
+      this.cronograma.idDoMotivo(),
       this.id('referencia-ajuda'),
       this.recusas().length > 0 ? this.id('referencia-recusa') : null,
     ),
