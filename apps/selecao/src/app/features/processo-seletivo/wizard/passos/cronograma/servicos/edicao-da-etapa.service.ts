@@ -227,9 +227,15 @@ export class EdicaoDaEtapa {
     return grupo.controls.produtos.value;
   }
 
-  readonly acrescentarProdutoNaEtapa = acrescentarProduto;
+  acrescentarProdutoNaEtapa(grupo: FormGroup<EtapaForm>): void {
+    if (!this.cronograma.edicaoLiberada()) return;
+    acrescentarProduto(grupo);
+  }
 
-  readonly removerProdutoDaEtapa = removerProduto;
+  removerProdutoDaEtapa(grupo: FormGroup<EtapaForm>, posicao: number): void {
+    if (!this.cronograma.edicaoLiberada()) return;
+    removerProduto(grupo, posicao);
+  }
 
   readonly escolherAtoDaEtapa = escolherAtoDoProduto;
 
