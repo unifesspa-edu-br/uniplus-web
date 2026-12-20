@@ -1,4 +1,8 @@
-<section class="step-card" [attr.aria-labelledby]="idBase() + '-titulo'">
+<section
+  class="step-card"
+  [attr.aria-labelledby]="idBase() + '-titulo'"
+  [attr.aria-describedby]="parada.idDoMotivo()"
+>
   <h3 class="form-section__title" tabindex="-1" [id]="idBase() + '-titulo'">
     Configuração própria — {{ rotulo() }}
   </h3>
@@ -106,11 +110,16 @@
 
   <fieldset
     class="form-fieldset"
-    [attr.aria-describedby]="problemas().length ? idBase() + '-problemas' : null"
+    [attr.aria-describedby]="
+      idsDeDescricao(
+        problemas().length ? idBase() + '-problemas' : null,
+        rol() !== null ? idBase() + '-rol' : null
+      )
+    "
   >
     <legend class="form-section__title">Modalidades oferecidas por {{ rotulo() }}</legend>
     @if (rol(); as rol) {
-      <p class="field__hint">
+      <p class="field__hint" [id]="idBase() + '-rol'">
         A regra escolhida determina estas {{ rol.length }} modalidades — não há escolha a fazer
         aqui.
       </p>
@@ -134,7 +143,8 @@
     class="btn btn--outline btn--sm"
     type="button"
     (click)="voltarAoPadrao()"
-    [disabled]="!store.aceitaEdicao()"
+    [attr.aria-disabled]="parada.parada() ? 'true' : null"
+    [attr.aria-describedby]="parada.idDoMotivo()"
   >
     Voltar ao padrão
   </button>

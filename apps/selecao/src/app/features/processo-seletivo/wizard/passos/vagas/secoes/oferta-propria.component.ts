@@ -16,6 +16,7 @@ import { codigoComNome, idsDeDescricao } from '@uniplus/shared-utils';
 import { DistribuicaoDeVagas } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { regraPorChave } from '../../../shared/regra-por-chave';
 import { nomeDaRegra } from '../../../shared/nome-da-regra';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
@@ -57,6 +58,7 @@ export class OfertaPropriaComponent {
   private readonly construtor = inject(NonNullableFormBuilder);
   /** Do aplicativo, e não do componente: este é destruído antes de o foco poder ser devolvido. */
   private readonly injetorDoAplicativo = inject(EnvironmentInjector);
+  protected readonly parada = paradaDaEdicaoDoPasso();
   protected readonly codigoComNome = codigoComNome;
   protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly avisoDaTrocaDeRegra = AVISO_DA_TROCA_DE_REGRA;
@@ -231,6 +233,7 @@ export class OfertaPropriaComponent {
 
   /** O editor sai da tela com a troca de ramo: o foco volta à ação da mesma oferta no quadro. */
   protected voltarAoPadrao(): void {
+    if (this.parada.parada()) return;
     const ofertaCursoId = this.oferta().ofertaCursoId;
     this.estado.voltarAoPadrao(ofertaCursoId);
     focarAposRenderizar(this.injetorDoAplicativo, idDaAcaoConfigurarAParte(ofertaCursoId));
