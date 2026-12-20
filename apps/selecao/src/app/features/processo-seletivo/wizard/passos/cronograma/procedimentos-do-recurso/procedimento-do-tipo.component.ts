@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import type { RegraCatalogoDto } from '@uniplus/shared-data/selecao';
 import { RecusaDoCampoComponent, type RecusaDoCampo } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { ModoDaSecao } from '../../../shared/modo-da-secao';
 import {
@@ -111,17 +112,14 @@ export class ProcedimentoDoTipoComponent {
     if (!this.tipo().declarado) return `${this.idDoTipo()}-nao-declarado`;
     return this.semProcedimento() ? `${this.idDoTipo()}-falta` : null;
   });
-  protected readonly contextoDaLinha = computed(
-    () => [this.idDoAvisoDoTipo(), this.descricaoDoTipo()].filter(Boolean).join(' ') || null,
+  protected readonly contextoDaLinha = computed(() =>
+    idsDeDescricao(this.idDoAvisoDoTipo(), this.descricaoDoTipo()),
   );
-  protected readonly descricaoDoTipo = computed(
-    () =>
-      [
-        this.recusasDoTipo().length > 0 ? `${this.idDoTipo()}-recusa` : null,
-        this.idDaRecusaDaJanela(),
-      ]
-        .filter(Boolean)
-        .join(' ') || null,
+  protected readonly descricaoDoTipo = computed(() =>
+    idsDeDescricao(
+      this.recusasDoTipo().length > 0 ? `${this.idDoTipo()}-recusa` : null,
+      this.idDaRecusaDaJanela(),
+    ),
   );
   protected readonly bloqueado = computed(() => this.modo() !== 'edicao' || !this.temJanela());
   protected readonly idDoTipo = computed(() => `${this.idBase()}-${this.tipo().tipoDeDecisao}`);

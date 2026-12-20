@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { haRecusaAtiva } from '../../../shared/recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
@@ -44,6 +45,7 @@ export class EditorDaEtapaComponent {
   readonly indiceDaEtapa = input.required<number>();
   readonly fase = input.required<FaseNaLinhaDoTempo>();
   protected readonly edicao = inject(EdicaoDaEtapa);
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly expansao = inject(ExpansaoDoCronograma);
   protected readonly recusas = inject(RecusasDoServidorNasEtapas);
   protected readonly cronograma = inject(FormularioDoCronograma);

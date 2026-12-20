@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { haRecusaAtiva } from '../../../shared/recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
@@ -40,6 +41,7 @@ export class DadosDaFaseComponent {
   protected readonly unidadesSemLista = this.situacao.leituraDasUnidades.visivel;
   protected readonly pisoDeData = pisoDeData;
   protected readonly haRecusaAtiva = haRecusaAtiva;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly campoNaTela = campoNaTela;
   private readonly recusas = inject(RecusasDoServidorNasFases);
 
@@ -96,11 +98,12 @@ export class DadosDaFaseComponent {
   }
 
   /** O fuso, o aviso de datas opcionais e a recusa do campo, quando presentes. */
-  protected idsQueDescrevem(campo: 'inicio' | 'fim'): string {
+  protected idsQueDescrevem(campo: 'inicio' | 'fim'): string | null {
     const item = this.fase();
-    const ids = [`cr-fuso-${item.indice}`];
-    if (this.datasPodemFicarVazias()) ids.push(`cr-datas-na-execucao-${item.indice}`);
-    if (this.recusasDoCampo(item, campo).length > 0) ids.push(`cr-${campo}-erro-${item.indice}`);
-    return ids.join(' ');
+    return idsDeDescricao(
+      `cr-fuso-${item.indice}`,
+      this.datasPodemFicarVazias() ? `cr-datas-na-execucao-${item.indice}` : null,
+      this.recusasDoCampo(item, campo).length > 0 ? `cr-${campo}-erro-${item.indice}` : null,
+    );
   }
 }
