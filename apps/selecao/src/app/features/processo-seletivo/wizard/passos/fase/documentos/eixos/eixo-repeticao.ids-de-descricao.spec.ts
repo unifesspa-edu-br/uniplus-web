@@ -32,6 +32,10 @@ describe('EixoRepeticaoComponent: ids que descrevem o campo "Repetir por"', () =
   it('cita só a ajuda quando a repetição vale', () => {
     const seletor = montar({ ...SEM_REPETICAO, semGrupo: false });
     expect(seletor?.getAttribute('aria-describedby')).toBe('fase-doc-repeticao-ajuda-cpf');
+    const ajuda = seletor?.parentElement?.querySelector('#fase-doc-repeticao-ajuda-cpf');
+    expect(ajuda?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Cobra o documento uma vez para cada item do grupo, como cada membro da composição familiar, e permite que o campo «Exigido de» use os dados desse item.',
+    );
   });
 
   it('cita o erro e depois a ajuda quando a repetição deixou de valer', () => {

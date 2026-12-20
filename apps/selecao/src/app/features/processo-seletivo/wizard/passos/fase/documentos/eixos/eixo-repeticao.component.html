@@ -42,8 +42,8 @@
     }
   </select>
   <span class="field__hint" [attr.id]="idDaFase('doc-repeticao-ajuda-' + documentoId())">
-    Cobra o documento uma vez por ocorrência do grupo, como cada membro da composição familiar, e
-    deixa o gatilho citar os campos dele.
+    Cobra o documento uma vez para cada item do grupo, como cada membro da composição familiar, e
+    permite que o campo «Exigido de» use os dados desse item.
     @if (repeticaoDoDoc.naoOferecidos.length > 0) {
       Não oferecidos aqui: {{ repeticaoDoDoc.naoOferecidos.join('; ') }}.
     }
