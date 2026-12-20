@@ -26,7 +26,10 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { ValidacaoDoPasso, TipoProcessoOption } from '../../processo-seletivo.models';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { tituloDoPasso } from '../../shared/titulo-do-passo';
+import { motivoDoCadastroInicialCongelado } from '../../shared/motivo-da-indisponibilidade/motivo-do-cadastro-inicial';
 import { incluirTipoRetomado } from './opcoes-do-tipo-de-processo';
+
+export const ID_DO_AVISO_JA_CRIADO = 'tipo-processo-aviso-ja-criado';
 
 @Component({
   selector: 'sel-step-tipo-processo',
@@ -44,6 +47,8 @@ import { incluirTipoRetomado } from './opcoes-do-tipo-de-processo';
 })
 export class TipoProcessoPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
+  protected readonly idDoAvisoJaCriado = ID_DO_AVISO_JA_CRIADO;
+  protected readonly motivo = motivoDoCadastroInicialCongelado(ID_DO_AVISO_JA_CRIADO);
   private readonly destroyRef = inject(DestroyRef);
   private readonly tiposProcessoApi = inject(TiposProcessoApi);
   private readonly problemI18n = inject(ProblemI18nService);
