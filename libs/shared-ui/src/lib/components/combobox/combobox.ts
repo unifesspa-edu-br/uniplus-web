@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { normalizarParaBusca } from '@uniplus/shared-utils';
+import { idsDeDescricao, normalizarParaBusca } from '@uniplus/shared-utils';
 import { OpcaoDestacada } from './opcao-destacada';
 import { ValorLegivelDirective } from '../valor-legivel/valor-legivel.directive';
 
@@ -81,7 +81,7 @@ export class ComboboxComponent {
   /** Ids de fora que descrevem o campo — o erro dele, por exemplo —, somados à contagem da lista. */
   readonly descritoPor = input<string | null>(null);
   protected readonly descricoes = computed(() =>
-    [this.contagemId, this.descritoPor()].filter((id) => id !== null && id !== '').join(' '),
+    idsDeDescricao(this.contagemId, this.descritoPor()),
   );
   /** O que dizer quando a busca não alcança nada — o assunto é de quem usa o campo. */
   readonly textoSemResultado = input<string>('Nada encontrado.');

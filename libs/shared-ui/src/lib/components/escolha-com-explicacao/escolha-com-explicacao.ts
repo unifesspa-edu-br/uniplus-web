@@ -14,6 +14,8 @@ import {
   viewChildren,
 } from '@angular/core';
 
+import { idsDeDescricao } from '@uniplus/shared-utils';
+
 import { type RecusaDoCampo, RecusaDoCampoComponent } from '../recusa-do-campo/recusa-do-campo';
 import { idsDasRecusasDoCampo, recusasNaTela } from './recusas-da-escolha';
 
@@ -46,11 +48,6 @@ export function textoDaSituacaoDasOpcoes(
 ): string {
   if (situacao === 'carregando') return TEXTO_CARREGANDO;
   return situacao === 'falhou' ? TEXTO_FALHOU : textoSemOpcoes;
-}
-
-function idsJuntos(ids: readonly (string | null)[]): string | null {
-  const presentes = ids.filter((id) => id !== null);
-  return presentes.length > 0 ? presentes.join(' ') : null;
 }
 
 /**
@@ -135,14 +132,14 @@ export class EscolhaComExplicacaoComponent {
     textoDaSituacaoDasOpcoes(this.situacao(), this.textoSemOpcoes()),
   );
   protected readonly descritaPeloCampo = computed(() =>
-    idsJuntos([
+    idsDeDescricao(
       this.falta() ? this.idDaFalta() : null,
       ...idsDasRecusasDoCampo(
         this.recusasDesenhadas(),
         this.recusasAConferirDesenhadas(),
         this.notaVisivel() ? this.idDaNota() : null,
       ),
-    ]),
+    ),
   );
   protected readonly opcoesNaTela = computed(() => this.opcoes().map((o) => this.naTela(o)));
 
@@ -189,10 +186,10 @@ export class EscolhaComExplicacaoComponent {
       descricao: opcao.descricao || undefined,
       idDoCampo: `${this.prefixoDoId()}-opcao-${opcao.codigo}`,
       idDaExplicacao,
-      descritaPor: idsJuntos([
+      descritaPor: idsDeDescricao(
         this.instrucao() ? this.idDaInstrucao() : null,
         opcao.descricao ? idDaExplicacao : null,
-      ]),
+      ),
     };
   }
 
