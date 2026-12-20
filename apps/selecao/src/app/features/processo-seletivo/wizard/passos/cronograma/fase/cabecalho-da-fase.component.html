@@ -21,13 +21,15 @@
   </button>
 </h2>
 <div class="fase-acoes">
+  @let subida = bloqueioDoMovimento(-1);
+  @let descida = bloqueioDoMovimento(1);
   <button
     class="btn btn--tertiary btn--sm"
     type="button"
     [id]="'cr-fase-subir-' + item.indice"
     (click)="subir()"
-    [attr.aria-disabled]="bloqueadoNoMovimento(-1) || null"
-    [attr.aria-describedby]="motivoDoMovimento(-1)"
+    [attr.aria-disabled]="subida.bloqueado || null"
+    [attr.aria-describedby]="subida.motivo"
     [attr.aria-label]="'Subir ' + item.nome"
   >
     Subir
@@ -37,8 +39,8 @@
     type="button"
     [id]="'cr-fase-descer-' + item.indice"
     (click)="descer()"
-    [attr.aria-disabled]="bloqueadoNoMovimento(1) || null"
-    [attr.aria-describedby]="motivoDoMovimento(1)"
+    [attr.aria-disabled]="descida.bloqueado || null"
+    [attr.aria-describedby]="descida.motivo"
     [attr.aria-label]="'Descer ' + item.nome"
   >
     Descer
@@ -56,12 +58,12 @@
 </div>
 
 @if (item.indice === 0) {
-  <span class="sr-only" [id]="'cr-fase-subir-motivo-' + item.indice"
+  <span class="sr-only" [id]="idDoMotivoDoLimiteDaOrdem('fase', -1, item.indice)"
     >Esta já é a primeira fase da linha do tempo.</span
   >
 }
 @if (item.indice === linhaDoTempo().length - 1) {
-  <span class="sr-only" [id]="'cr-fase-descer-motivo-' + item.indice"
+  <span class="sr-only" [id]="idDoMotivoDoLimiteDaOrdem('fase', 1, item.indice)"
     >Esta já é a última fase da linha do tempo.</span
   >
 }

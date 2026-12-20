@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { FormGroup } from '@angular/forms';
 
 import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
-import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import { bloqueioDoMomento } from '../../../shared/bloqueio-com-motivo';
+import { idDoMotivoDoLimiteDaOrdem } from '../id-do-motivo-do-limite-da-ordem';
 import type { EtapaForm } from '../cronograma-form';
 import { EdicaoDaEtapa } from '../servicos/edicao-da-etapa.service';
 import { ExpansaoDoCronograma } from '../servicos/expansao-do-cronograma.service';
@@ -19,27 +20,19 @@ export class CabecalhoDaEtapaComponent {
   protected readonly edicao = inject(EdicaoDaEtapa);
   protected readonly expansao = inject(ExpansaoDoCronograma);
   protected readonly cronograma = inject(FormularioDoCronograma);
+  protected readonly idDoMotivoDoLimiteDaOrdem = idDoMotivoDoLimiteDaOrdem;
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
   protected readonly idDoMotivo = this.cronograma.idDoMotivo;
   protected readonly etapas = this.cronograma.etapas;
 
-  protected motivoDoMovimento(direcao: -1 | 1): string | null {
-    return primeiroMotivoAtivo(this.razoesDoMovimento(direcao));
-  }
-
-  protected bloqueadoNoMovimento(direcao: -1 | 1): boolean {
-    return this.razoesDoMovimento(direcao).some((razao) => razao.ativa());
-  }
-
-  private razoesDoMovimento(direcao: -1 | 1) {
+  protected bloqueioDoMovimento(direcao: -1 | 1) {
     const posicao = this.indiceDaEtapa();
-    return [
+    return bloqueioDoMomento([
       razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
-      { ativa: () => direcao === -1 && posicao === 0, valor: `cr-etapa-subir-motivo-${posicao}` },
       {
-        ativa: () => direcao === 1 && posicao === this.etapas.length - 1,
-        valor: `cr-etapa-descer-motivo-${posicao}`,
+        ativa: () => (direcao === -1 ? posicao === 0 : posicao === this.etapas.length - 1),
+        valor: idDoMotivoDoLimiteDaOrdem('etapa', direcao, posicao),
       },
-    ];
+    ]);
   }
 }
