@@ -16,6 +16,7 @@ import {
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
 import type { FormaDeComprovacaoDto } from '@uniplus/shared-data/selecao';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { RegraDeComprovacao } from '../../../processo-seletivo.models';
 
@@ -33,6 +34,7 @@ type FormaDoGrupo = 'TODOS_OS_ITENS' | 'QUANTIDADE_MINIMA_DE_ITENS';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GrupoDeDocumentosComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly grupo = input.required<RegraDeComprovacao>();
   readonly recusasDaQuantidade = input<readonly RecusaDoCampo[]>([]);
   readonly itens = input.required<readonly DocumentoDoGrupo[]>();

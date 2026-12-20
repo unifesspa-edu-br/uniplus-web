@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { descricaoDaRegraDeHomologacao } from '../../../shared/homologacao/descricao-da-regra-de-homologacao';
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
@@ -108,13 +109,12 @@ export class HomologacaoDaFaseComponent {
   }
 
   /** O que descreve o resultado: a recusa a ele e a ajuda que diz de onde vêm as opções. */
-  protected idsDoResultado(): string {
+  protected idsDoResultado(): string | null {
     const recusa = this.regra.recusasDoCampo('homologacao.resultado').length > 0;
-    const ids = [
-      ...(recusa ? [this.id(sufixoDaRecusaDaHomologacao('homologacao.resultado'))] : []),
+    return idsDeDescricao(
+      recusa ? this.id(sufixoDaRecusaDaHomologacao('homologacao.resultado')) : null,
       this.id('homologacao-resultado-ajuda'),
-    ];
-    return ids.join(' ');
+    );
   }
 
   protected irParaAFormula(): void {

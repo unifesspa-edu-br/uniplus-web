@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
@@ -86,10 +87,10 @@ export class ReferenciaTemporalDaFaseComponent {
 
   /** A ajuda e, com recusa, o bloco dela: o leitor de tela lê os dois ao chegar em cada campo. */
   protected readonly descritoPor = computed(() =>
-    [
+    idsDeDescricao(
       this.id('referencia-ajuda'),
-      ...(this.recusas().length > 0 ? [this.id('referencia-recusa')] : []),
-    ].join(' '),
+      this.recusas().length > 0 ? this.id('referencia-recusa') : null,
+    ),
   );
 
   protected escolherForma(tipo: string): void {

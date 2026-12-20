@@ -9,6 +9,7 @@ import {
   RecusaDoCampoComponent,
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { OpcaoDeConsequencia } from '../../cronograma/catalogos/opcao-de-consequencia';
 import type { BaseLegalConfig } from '../../../processo-seletivo.models';
@@ -38,15 +39,12 @@ export class ConsequenciaENormasComponent {
   protected readonly descricao = computed(
     () => this.opcoes().find((opcao) => opcao.valor === this.consequencia())?.descricao,
   );
-  protected readonly descritoPor = computed(
-    () =>
-      [
-        this.opcaoDaOrientacao() ? this.idDaConsequencia() + '-orientacao' : null,
-        this.descricao() ? this.idDaConsequencia() + '-ajuda' : null,
-        this.recusasDaConsequencia().length ? this.idDaConsequencia() + '-recusas' : null,
-      ]
-        .filter(Boolean)
-        .join(' ') || null,
+  protected readonly descritoPor = computed(() =>
+    idsDeDescricao(
+      this.opcaoDaOrientacao() ? this.idDaConsequencia() + '-orientacao' : null,
+      this.descricao() ? this.idDaConsequencia() + '-ajuda' : null,
+      this.recusasDaConsequencia().length ? this.idDaConsequencia() + '-recusas' : null,
+    ),
   );
   readonly obrigatorio = input(true);
   readonly desabilitado = input(false);

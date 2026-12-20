@@ -1,6 +1,6 @@
 <fieldset
   [disabled]="desabilitado()"
-  [attr.aria-describedby]="idBase() + '-ajuda ' + idBase() + '-escolha-recusas'"
+  [attr.aria-describedby]="idsDeDescricao(idBase() + '-ajuda', idBase() + '-escolha-recusas')"
 >
   <legend>Prazo de emissão</legend>
   <p class="field__hint" [id]="idBase() + '-ajuda'">A escolha é obrigatória antes de publicar.</p>
@@ -31,7 +31,9 @@
         step="1"
         [id]="idBase() + '-valor'"
         [value]="prazo()?.valor ?? ''"
-        [attr.aria-describedby]="idBase() + '-valor-recusas ' + idBase() + '-valor-ajuda'"
+        [attr.aria-describedby]="
+          idsDeDescricao(idBase() + '-valor-recusas', idBase() + '-valor-ajuda')
+        "
         [attr.aria-invalid]="valorInvalido() || recusasDoCampo('valor').length ? 'true' : null"
         (input)="definirValor($event)"
       />
