@@ -2,6 +2,11 @@ import { type Signal } from '@angular/core';
 import { type UploadItem } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { bloqueioComMotivo } from '../bloqueio-com-motivo';
+import {
+  paradaDaEdicaoDoPasso,
+  type ParadaDaEdicaoDoPasso,
+} from '../motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { editalEmEnvio } from './etapas-do-envio-do-edital';
 
 export const IDS_DO_MOTIVO_DO_EDITAL = {
@@ -25,14 +30,9 @@ function razoesDoAnexo(anexo: Signal<UploadItem | undefined>) {
   };
 }
 
-function razoesDaEdicao(store: ProcessoSeletivoStore, motivoDaEdicao: Signal<string | null>) {
+function razoesDaEdicao(store: ProcessoSeletivoStore, edicao: ParadaDaEdicaoDoPasso) {
   return [
-    {
-      ativa: () => !store.aceitaEdicao(),
-      get valor() {
-        return motivoDaEdicao();
-      },
-    },
+    razaoDaEdicaoParada(edicao.parada, edicao.idDoMotivo),
     {
       ativa: () => store.documentosParaEscolha().length > 0,
       valor: IDS_DO_MOTIVO_DO_EDITAL.escolha,
@@ -48,10 +48,9 @@ function razoesDaEdicao(store: ProcessoSeletivoStore, motivoDaEdicao: Signal<str
 export function motivoDoBloqueioDoEdital(
   store: ProcessoSeletivoStore,
   anexo: Signal<UploadItem | undefined>,
-  motivoDaEdicao: Signal<string | null>,
 ) {
   const { quePrendemOEnvio, confirmacaoSemResposta } = razoesDoAnexo(anexo);
-  const daEdicao = razoesDaEdicao(store, motivoDaEdicao);
+  const daEdicao = razoesDaEdicao(store, paradaDaEdicaoDoPasso());
   return {
     ...bloqueioComMotivo([...quePrendemOEnvio, confirmacaoSemResposta, ...daEdicao]),
     travadoSalvoConfirmacaoIndefinida: bloqueioComMotivo([...quePrendemOEnvio, ...daEdicao])
