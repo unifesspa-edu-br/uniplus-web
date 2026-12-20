@@ -9,7 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { FormsModule } from '@angular/forms';
-import { codigoComNome } from '@uniplus/shared-utils';
+import { codigoComNome, idsDeDescricao } from '@uniplus/shared-utils';
 import {
   ConfirmDialogComponent,
   FalhaDeLeituraComponent,
@@ -24,6 +24,7 @@ import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { RegrasDasModalidadesComponent } from '../../shared/regras-das-modalidades.component';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { nomeDaRegra } from '../../shared/nome-da-regra';
 import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
@@ -115,6 +116,9 @@ export class VagasPassoComponent {
   private readonly gravacao = inject(GravacaoDasVagas);
   private readonly escolha = inject(EscolhaDoPreenchimento);
   private readonly catalogoDoPreenchimento = inject(CatalogoDasRegrasDoPreenchimento);
+
+  protected readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly idsDeDescricao = idsDeDescricao;
 
   private readonly regraDaDistribuicao = viewChild(RegraDaDistribuicaoComponent);
   private readonly ofertasPropriasEmTela = viewChildren(OfertaPropriaComponent);
@@ -287,6 +291,7 @@ export class VagasPassoComponent {
    * fechado não tem checkbox para modalidade fora dele, então não há como corrigir um item por vez.
    */
   protected reaplicarRolDaRegra(): void {
+    if (this.parada.parada()) return;
     if (this.estado.rolDaRegraEscolhida() === null) return;
 
     const modalidades = this.modalidadesDoRol();
@@ -295,6 +300,11 @@ export class VagasPassoComponent {
       return;
     }
     this.estado.alterarPadrao({ modalidades });
+  }
+
+  protected simular(): void {
+    if (this.simulacao.simulando()) return;
+    this.simulacao.simular();
   }
 
   protected confirmarReaplicarRol(): void {
