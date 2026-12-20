@@ -159,6 +159,7 @@ jobs:
               - 'docker/**'
               - 'tools/e2e-docker/**'
               - 'tools/eslint/**'
+              - 'tools/nx/**'
               - 'tools/workspace-generators/**'
               - 'tools/test-nginx-base-href.sh'
               - '.github/workflows/ci.yml'

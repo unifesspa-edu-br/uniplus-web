@@ -11,3 +11,7 @@ runs:
 
     - run: npm ci
       shell: bash
+
+    - name: Preservar a saída dos comandos Nx
+      shell: bash
+      run: echo "NODE_OPTIONS=${NODE_OPTIONS:+$NODE_OPTIONS }--require \"$GITHUB_WORKSPACE/tools/nx/saida-sem-perda.cjs\"" >> "$GITHUB_ENV"
