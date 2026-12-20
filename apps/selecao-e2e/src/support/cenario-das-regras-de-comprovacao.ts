@@ -21,18 +21,27 @@ import { responder, responderCatalogos } from './responder';
 import { medirTransbordoHorizontal } from './rolagem-do-editor';
 import { instalarPreferencia, temaDoProject } from './tema';
 
-export async function prepararCenario(page: Page, testInfo: TestInfo) {
-  await mockarApi(page, novoCapturado(UNIDADE_RESPONSAVEL_DA_FASE));
-  await responderCatalogos(page, VOCABULARIOS_DA_COMPROVACAO, CORS);
-  await responderCatalogos(page, [['configuracao/tipos-documento', TIPOS_DE_IDENTIFICACAO]], CORS);
-  await responderDetalhe(page);
+export async function prepararCenario(
+  page: Page,
+  testInfo: TestInfo,
+  antesDeAbrir?: (page: Page) => Promise<void>,
+) {
+  await prepararRespostas(page);
   const gravadas = await capturarAsExigencias(page);
   await instalarPreferencia(page, temaDoProject(testInfo.project.name));
+  await antesDeAbrir?.(page);
   await page.goto(`/processo-seletivo/${ID_DO_PROCESSO_COMPLETO}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await irAoPasso(page, 'Cronograma', testInfo);
   await page.getByRole('button', { name: '1. Inscrição' }).click();
   return gravadas;
+}
+
+async function prepararRespostas(page: Page): Promise<void> {
+  await mockarApi(page, novoCapturado(UNIDADE_RESPONSAVEL_DA_FASE));
+  await responderCatalogos(page, VOCABULARIOS_DA_COMPROVACAO, CORS);
+  await responderCatalogos(page, [['configuracao/tipos-documento', TIPOS_DE_IDENTIFICACAO]], CORS);
+  await responderDetalhe(page);
 }
 
 async function responderDetalhe(page: Page): Promise<void> {
