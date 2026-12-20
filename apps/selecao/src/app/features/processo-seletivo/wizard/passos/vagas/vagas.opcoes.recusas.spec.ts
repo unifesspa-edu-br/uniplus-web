@@ -18,9 +18,11 @@ import {
   proximoTick,
   recusa422,
   montarPassoDeOpcoes,
+  responderPreenchimento,
+  comPreenchimentoEReleitura as comReleitura,
 } from './vagas.opcoes.testing';
 import { VagasPassoComponent } from './vagas.component';
-import { OFERTA, OUTRA_OFERTA, ROTA_DISTRIBUICAO, comReleitura } from './vagas.testing';
+import { OFERTA, OUTRA_OFERTA, ROTA_DISTRIBUICAO } from './vagas.testing';
 
 const CAUSAS = [
   {
@@ -190,6 +192,7 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, SEM_CORPO);
     await proximoTick();
     controller.expectOne(ROTA_OPCOES).flush(null, SEM_CORPO);
+    await responderPreenchimento(controller);
     await proximoTick();
     controller.expectOne(ROTA_PROCESSO_RELIDO).flush(null, { status: 500, statusText: 'Erro' });
   }

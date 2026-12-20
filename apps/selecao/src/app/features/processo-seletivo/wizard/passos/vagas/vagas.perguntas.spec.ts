@@ -32,6 +32,7 @@ import {
   REFERENCIA_DA_RECUSA_DE_TESTE,
 } from '../../shared/gravacao/recusa-do-servidor.testing';
 import { VagasPassoComponent } from './vagas.component';
+import { regrasDoPreenchimento } from './regras-do-preenchimento.testing';
 import {
   ACEITA_AS_OPCOES,
   BASE,
@@ -94,7 +95,20 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
       if (url.includes('ofertas-curso')) requisicao.flush(OFERTAS);
       else if (url.includes('cursos')) requisicao.flush(LISTA_DE_CURSOS);
       else if (url.includes('modalidades')) requisicao.flush(MODALIDADES);
-      else requisicao.flush([]);
+      else if (url.includes('regras-catalogo')) {
+        const oferta = {
+          ...distribuicao(OFERTA),
+          modalidades: [
+            { id: MODALIDADE, codigo: 'AC', nome: '' },
+            { id: SEGUNDA_MODALIDADE, codigo: 'AC_PCD', nome: '' },
+          ],
+        };
+        requisicao.flush(
+          regrasDoPreenchimento([oferta]).filter(
+            (r) => r.tipo.codigo === requisicao.request.params.get('tipo'),
+          ),
+        );
+      } else requisicao.flush([]);
     }
     fixture.detectChanges();
 
@@ -222,6 +236,10 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
   }> {
     const gravacao = componente.persistir();
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, { status: 204, statusText: 'No Content' });
+    await proximoPasso();
+    controller
+      .expectOne(`${ROTA_PROCESSO}/preenchimento-das-vagas`)
+      .flush(null, { status: 204, statusText: 'No Content' });
     await proximoPasso();
     controller.expectOne(ROTA_PROCESSO).flush(processo);
     await proximoPasso();

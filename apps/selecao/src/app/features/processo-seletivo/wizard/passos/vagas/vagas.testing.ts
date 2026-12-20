@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { DistribuicaoDeVagas, ModalidadeGravada } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
+import { CODIGO_MODALIDADE_PADRAO } from './regras-do-preenchimento.testing';
 import {
   distribuicao as distribuicaoInstitucional,
   federal as distribuicaoFederal,
@@ -30,7 +31,7 @@ export const SEGUNDA_MODALIDADE = '01960000-0000-7000-0000-0000000000a2';
 export const MODALIDADES = [
   {
     id: MODALIDADE,
-    codigo: 'AC_I',
+    codigo: CODIGO_MODALIDADE_PADRAO,
     nome: 'Indígena',
     descricao: 'Indígena',
     naturezaLegal: 'ACAO_AFIRMATIVA',
@@ -91,7 +92,7 @@ export function distribuicao(ofertaCursoId: string): DistribuicaoDeVagas {
   return distribuicaoInstitucional({
     ofertaCursoId,
     regraDistribuicaoVersao: 'v1',
-    modalidades: [{ id: MODALIDADE, codigo: 'AC_I', nome: '' }],
+    modalidades: [{ id: MODALIDADE, codigo: CODIGO_MODALIDADE_PADRAO, nome: '' }],
     quadro: [{ modalidadeId: MODALIDADE, quantidade: '2' }],
   });
 }

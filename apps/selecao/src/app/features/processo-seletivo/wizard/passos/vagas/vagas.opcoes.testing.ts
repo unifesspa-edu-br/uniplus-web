@@ -15,6 +15,7 @@ import {
   OFERTAS,
   PROCESSO_ID,
   ROTA_SIMULACAO,
+  comReleitura,
   distribuicao,
 } from './vagas.testing';
 
@@ -22,6 +23,21 @@ export const ROTA_OPCOES = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_I
 export const ROTA_PROCESSO_RELIDO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 export const SEM_CORPO = { status: 204, statusText: 'No Content' };
 export const proximoTick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+export async function responderPreenchimento(controller: HttpTestingController): Promise<void> {
+  await proximoTick();
+  controller
+    .expectOne((req) => req.url.endsWith('/preenchimento-das-vagas'))
+    .flush(null, SEM_CORPO);
+}
+
+export async function comPreenchimentoEReleitura<T>(
+  controller: HttpTestingController,
+  gravacao: Promise<T>,
+): Promise<T> {
+  await responderPreenchimento(controller);
+  return comReleitura(controller, gravacao);
+}
 
 export const recusa422 = (code: string) => ({
   body: { type: 'about:blank', title: 'Recusado.', status: 422, code, traceId: 'trace-1' },

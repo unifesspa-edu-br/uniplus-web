@@ -19,6 +19,7 @@ import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { VagasPassoComponent } from './vagas.component';
+import { regrasDoPreenchimento } from './regras-do-preenchimento.testing';
 import { quantidadeSimulada, simulada } from './simulacao.testing';
 import { BASE, LISTA_DE_CURSOS, MODALIDADE, ServicosDasVagas, servicosDe } from './vagas.testing';
 
@@ -94,7 +95,7 @@ export function abrirPasso(passo: PassoDeVagas, dados: DadosDosCatalogos): void 
   passo.fixture.detectChanges();
 }
 
-function respostaDo(
+export function respostaDo(
   requisicao: HttpRequest<unknown>,
   dados: DadosDosCatalogos,
 ): readonly unknown[] {
@@ -102,8 +103,18 @@ function respostaDo(
   if (url.includes('ofertas-curso')) return dados.ofertas;
   if (url.includes('cursos')) return LISTA_DE_CURSOS;
   if (url.includes('modalidades')) return dados.modalidades;
-  if (url.includes('regras-catalogo')) return dados.regras?.(requisicao.params.get('tipo')) ?? [];
+  if (url.includes('regras-catalogo')) return regrasDoCatalogo(requisicao, dados);
   return [];
+}
+
+function regrasDoCatalogo(
+  requisicao: HttpRequest<unknown>,
+  dados: DadosDosCatalogos,
+): readonly unknown[] {
+  const tipo = requisicao.params.get('tipo');
+  const regras = dados.regras?.(tipo);
+  if (regras?.length) return regras;
+  return regrasDoPreenchimento([]).filter((regra) => regra.tipo.codigo === tipo);
 }
 
 /** A oferta simulada com o total de 42 vagas e uma só modalidade, AC_I, com 2. */

@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { testarPendenciaDoPasso } from '../../shared/gravacao/cenarios-de-pendencia.testing';
 import { abrirPasso, criarPassoDeVagas } from './passo-de-vagas.testing';
+import { regrasDoPreenchimento } from './regras-do-preenchimento.testing';
 import { quantidadeSimulada, simulada } from './simulacao.testing';
 import {
   ACEITA_AS_OPCOES,
@@ -26,7 +27,12 @@ const ROTA_DISTRIBUICAO_TESTE = `${ROTA_PROCESSO_LIDO_TESTE}/distribuicao-vagas`
 async function prepararVagas() {
   const passo = await criarPassoDeVagas([ACEITA_AS_OPCOES]);
   declararUmaOpcaoJaGravada(passo.store);
-  abrirPasso(passo, { ofertas: OFERTAS_DA_DISTRIBUICAO, modalidades: MODALIDADES_DA_OFERTA });
+  abrirPasso(passo, {
+    ofertas: OFERTAS_DA_DISTRIBUICAO,
+    modalidades: MODALIDADES_DA_OFERTA,
+    regras: (tipo) =>
+      regrasDoPreenchimento([distribuicaoComModalidades()]).filter((r) => r.tipo.codigo === tipo),
+  });
   passo.store.processoSeletivoId.set(PROCESSO_ID);
   passo.store.patchObjectSection('vagas', { ofertas: [distribuicaoComModalidades()] });
   passo.fixture.detectChanges();

@@ -24,6 +24,7 @@ import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { RegrasDasModalidadesComponent } from '../../shared/regras-das-modalidades.component';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
 import { confirmacaoDasVagas } from './confirmacao-das-vagas';
 import { modalidadesDoRolAtual, perderiaQuantidadeDoQuadro } from './edicao-do-padrao';
@@ -40,6 +41,8 @@ import { RegraDeAjusteComponent } from './secoes/regra-de-ajuste.component';
 import { TabelaDoQuadroComponent } from './secoes/tabela-do-quadro.component';
 import { ConferenciaDoQuadro } from './servicos/conferencia-do-quadro.service';
 import { EstadoDoPassoDeVagas } from './servicos/estado-do-passo-de-vagas';
+import { EscolhaDoPreenchimento } from './servicos/escolha-do-preenchimento.service';
+import { pendenciasDoCatalogo, pendenciasDoPreenchimento } from './conferencia-das-vagas';
 import { GravacaoDasVagas } from './servicos/gravacao-das-vagas.service';
 import { GravacaoDoPreenchimento } from './servicos/gravacao-do-preenchimento.service';
 import { SimulacaoDoQuadro } from './servicos/simulacao-do-quadro.service';
@@ -92,6 +95,8 @@ interface DonoDaTrocaDeRegra {
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     CatalogosDeDistribuicao,
+    CatalogoDasRegrasDoPreenchimento,
+    EscolhaDoPreenchimento,
     EstadoDoPassoDeVagas,
     SimulacaoDoQuadro,
     ConferenciaDoQuadro,
@@ -107,6 +112,8 @@ export class VagasPassoComponent {
   protected readonly simulacao = inject(SimulacaoDoQuadro);
   protected readonly conferencia = inject(ConferenciaDoQuadro);
   private readonly gravacao = inject(GravacaoDasVagas);
+  private readonly escolha = inject(EscolhaDoPreenchimento);
+  private readonly catalogoDoPreenchimento = inject(CatalogoDasRegrasDoPreenchimento);
 
   private readonly regraDaDistribuicao = viewChild(RegraDaDistribuicaoComponent);
   private readonly ofertasPropriasEmTela = viewChildren(OfertaPropriaComponent);
@@ -171,6 +178,7 @@ export class VagasPassoComponent {
 
   constructor() {
     this.catalogos.carregar();
+    this.catalogoDoPreenchimento.carregar();
     inject(GravacaoDoProcesso)
       .gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
       .subscribe((aviso) => {
@@ -181,12 +189,23 @@ export class VagasPassoComponent {
   }
 
   validar(): ValidacaoDoPasso {
-    const mensagens = [...this.conferencia.pendenciasQueImpedemGravar()];
+    const mensagens = [
+      ...this.conferencia.pendenciasQueImpedemGravar(),
+      ...this.pendenciasDaEscolhaDoPreenchimento(),
+    ];
 
     // A tentativa de avançar é o que faz o erro aparecer no campo.
     this.estado.opcoesConferidas.set(true);
 
     return mensagens.length > 0 ? { valid: false, messages: mensagens } : { valid: true };
+  }
+
+  private pendenciasDaEscolhaDoPreenchimento(): string[] {
+    if (this.estado.distribuicoes().length === 0 || this.escolha.temOfertaAberta()) return [];
+    return [
+      ...pendenciasDoCatalogo(this.escolha.opcoes(), this.catalogoDoPreenchimento.situacao()),
+      ...pendenciasDoPreenchimento(this.escolha.escolha(), this.escolha.opcoes()),
+    ];
   }
 
   async persistir(): Promise<ValidacaoDoPasso> {
@@ -198,7 +217,7 @@ export class VagasPassoComponent {
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;
 
-    return this.gravacao.gravar(processoId);
+    return this.gravacao.gravar(processoId, this.escolha.bloco());
   }
 
   rotuloDeAvanco(): string {
