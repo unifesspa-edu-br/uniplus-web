@@ -55,6 +55,7 @@ export {
   SITUACAO_BASE_LEGAL_ESCOLHIVEIS,
   SITUACAO_BASE_LEGAL_RESOLVIDO,
 } from './utils/documento-exigido.vocabulario';
+export { idsDeDescricao } from './utils/ids-de-descricao.util';
 export { type MunicipioGravado } from './utils/municipio-gravado';
 export { converterLista } from './utils/converter-lista';
 export { contarCaracteres } from './utils/caracteres.util';
