@@ -36,166 +36,182 @@
       }
     </div>
   } @else {
-    <div class="form-field">
-      <label class="label" for="f-regra-calculo">Regra de cálculo</label
-      ><select
-        class="input"
-        id="f-regra-calculo"
-        [class.is-invalid]="invalidFields().has('regraCalculo') || temRecusa('regraCalculo')"
-        [attr.aria-invalid]="temRecusa('regraCalculo') ? 'true' : null"
-        [attr.aria-describedby]="descricaoDaRecusa('regraCalculo')"
-        [disabled]="catalogos.carregando() || !store.aceitaEdicao()"
-        (change)="escolherRegraCalculo($any($event.target).value)"
-      >
-        <option value="|" [selected]="store.draft().classificacao.regraCalculoCodigo === ''">
-          — escolher —
-        </option>
-        @for (regra of regrasCalculo(); track regra.codigo + regra.versao) {
-          <option [value]="regra.chave" [selected]="regra.selecionada">
-            {{ regra.rotulo }}
+    @if (catalogos.carregando()) {
+      <p class="field__hint" [id]="idsDosMotivos.carregando">
+        {{ textoDoCarregamentoDosCatalogos }}
+      </p>
+    }
+    <span class="sr-only" id="formula-grupo-titulo"
+      >Regra de cálculo, precisão e ordem de alocação</span
+    >
+    <div
+      role="group"
+      aria-labelledby="formula-grupo-titulo"
+      [attr.aria-describedby]="bloqueios.seletores.motivo()"
+    >
+      <div class="form-field">
+        <label class="label" for="f-regra-calculo">Regra de cálculo</label
+        ><select
+          class="input"
+          id="f-regra-calculo"
+          [class.is-invalid]="invalidFields().has('regraCalculo') || temRecusa('regraCalculo')"
+          [attr.aria-invalid]="temRecusa('regraCalculo') ? 'true' : null"
+          [attr.aria-describedby]="descricaoDaRecusa('regraCalculo')"
+          [disabled]="bloqueios.seletores.bloqueado()"
+          (change)="escolherRegraCalculo($any($event.target).value)"
+        >
+          <option value="|" [selected]="store.draft().classificacao.regraCalculoCodigo === ''">
+            — escolher —
           </option>
-        }
-      </select>
-      <sel-recusas-do-controle id="f-regra-calculo-erro" [recusas]="recusasDe('regraCalculo')" />
-    </div>
+          @for (regra of regrasCalculo(); track regra.codigo + regra.versao) {
+            <option [value]="regra.chave" [selected]="regra.selecionada">
+              {{ regra.rotulo }}
+            </option>
+          }
+        </select>
+        <sel-recusas-do-controle id="f-regra-calculo-erro" [recusas]="recusasDe('regraCalculo')" />
+      </div>
 
-    @if (usaFormulaLocal()) {
-      <div class="form-grid form-grid--3" style="margin-top: var(--space-4)">
+      @if (usaFormulaLocal()) {
+        <div class="form-grid form-grid--3" style="margin-top: var(--space-4)">
+          <div class="form-field">
+            <label class="label" for="f-regra-arredondamento">Regra de arredondamento</label
+            ><select
+              class="input"
+              id="f-regra-arredondamento"
+              [class.is-invalid]="
+                invalidFields().has('regraArredondamento') || temRecusa('regraArredondamento')
+              "
+              [attr.aria-invalid]="temRecusa('regraArredondamento') ? 'true' : null"
+              [attr.aria-describedby]="descricaoDaRecusa('regraArredondamento')"
+              [disabled]="bloqueios.seletores.bloqueado()"
+              (change)="escolherRegraArredondamento($any($event.target).value)"
+            >
+              <option
+                value="|"
+                [selected]="store.draft().classificacao.regraArredondamentoCodigo === ''"
+              >
+                — escolher —
+              </option>
+              @for (regra of regrasArredondamento(); track regra.codigo + regra.versao) {
+                <option [value]="regra.chave" [selected]="regra.selecionada">
+                  {{ regra.rotulo }}
+                </option>
+              }
+            </select>
+            <sel-recusas-do-controle
+              id="f-regra-arredondamento-erro"
+              [recusas]="recusasDe('regraArredondamento')"
+            />
+          </div>
+          <div class="form-field">
+            <label class="label" for="f-casas">Casas decimais</label
+            ><input
+              class="input"
+              id="f-casas"
+              type="number"
+              min="1"
+              step="1"
+              [class.is-invalid]="
+                invalidFields().has('casasArredondamento') || recusaDasCasas() !== null
+              "
+              [attr.aria-invalid]="recusaDasCasas() !== null ? 'true' : null"
+              [attr.aria-describedby]="recusaDasCasas() !== null ? 'f-casas-erro' : null"
+              [disabled]="bloqueios.campos.bloqueado()"
+              [value]="store.draft().classificacao.casasArredondamento"
+              (input)="alterarCasasArredondamento($any($event.target).value)"
+            />
+            @if (recusaDasCasas(); as recusa) {
+              <p class="field__error" id="f-casas-erro">{{ recusa }}</p>
+            }
+          </div>
+          <div class="form-field">
+            <label class="label" [for]="idDoCampoEscala">Escala da nota final</label
+            ><input
+              class="input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              [id]="idDoCampoEscala"
+              [class.is-invalid]="erroDaEscala() !== null"
+              [attr.aria-invalid]="erroDaEscala() !== null ? 'true' : null"
+              [attr.aria-describedby]="descricaoDaEscala()"
+              [disabled]="bloqueios.campos.bloqueado()"
+              [value]="store.draft().classificacao.escalaNotaFinal"
+              (input)="alterarEscalaNotaFinal($any($event.target).value)"
+            />
+            @if (erroDaEscala(); as erro) {
+              <p class="field__error" [id]="idDoCampoEscala + '-erro'">{{ erro }}</p>
+            }
+            <p class="field__hint" [id]="idDoCampoEscala + '-dica'">
+              A nota final é publicada nesta escala, de zero até o valor informado. A nota de cada
+              etapa é convertida para ela antes dos pesos. {{ formatoDaEscala }} O rascunho pode
+              ficar sem a escala, mas a publicação a exige.
+            </p>
+          </div>
+        </div>
+        @if (avisoDeDivisorInvalido()) {
+          <p class="alert alert--warning" role="alert" style="margin-top: var(--space-4)">
+            Nenhuma etapa do Cronograma compõe a nota (classificatória ou ambas, com peso maior que
+            zero). A Eliminação recusa gravar a classificação enquanto isso não for corrigido.
+          </p>
+        }
+      }
+
+      <div class="form-grid form-grid--3" style="margin-top: var(--space-5)">
         <div class="form-field">
-          <label class="label" for="f-regra-arredondamento">Regra de arredondamento</label
+          <label class="label" for="f-ordem-alocacao">Ordem de alocação</label
           ><select
             class="input"
-            id="f-regra-arredondamento"
+            id="f-ordem-alocacao"
             [class.is-invalid]="
-              invalidFields().has('regraArredondamento') || temRecusa('regraArredondamento')
+              invalidFields().has('regraOrdemAlocacao') || temRecusa('regraOrdemAlocacao')
             "
-            [attr.aria-invalid]="temRecusa('regraArredondamento') ? 'true' : null"
-            [attr.aria-describedby]="descricaoDaRecusa('regraArredondamento')"
-            [disabled]="catalogos.carregando() || !store.aceitaEdicao()"
-            (change)="escolherRegraArredondamento($any($event.target).value)"
+            [attr.aria-invalid]="temRecusa('regraOrdemAlocacao') ? 'true' : null"
+            [attr.aria-describedby]="descricaoDaRecusa('regraOrdemAlocacao')"
+            [disabled]="bloqueios.seletores.bloqueado()"
+            (change)="escolherRegraOrdemAlocacao($any($event.target).value)"
           >
             <option
               value="|"
-              [selected]="store.draft().classificacao.regraArredondamentoCodigo === ''"
+              [selected]="store.draft().classificacao.regraOrdemAlocacaoCodigo === ''"
             >
               — escolher —
             </option>
-            @for (regra of regrasArredondamento(); track regra.codigo + regra.versao) {
+            @for (regra of regrasOrdemAlocacao(); track regra.codigo + regra.versao) {
               <option [value]="regra.chave" [selected]="regra.selecionada">
                 {{ regra.rotulo }}
               </option>
             }
           </select>
           <sel-recusas-do-controle
-            id="f-regra-arredondamento-erro"
-            [recusas]="recusasDe('regraArredondamento')"
+            id="f-ordem-alocacao-erro"
+            [recusas]="recusasDe('regraOrdemAlocacao')"
           />
-        </div>
-        <div class="form-field">
-          <label class="label" for="f-casas">Casas decimais</label
-          ><input
-            class="input"
-            id="f-casas"
-            type="number"
-            min="1"
-            step="1"
-            [class.is-invalid]="
-              invalidFields().has('casasArredondamento') || recusaDasCasas() !== null
-            "
-            [attr.aria-invalid]="recusaDasCasas() !== null ? 'true' : null"
-            [attr.aria-describedby]="recusaDasCasas() !== null ? 'f-casas-erro' : null"
-            [disabled]="!store.aceitaEdicao()"
-            [value]="store.draft().classificacao.casasArredondamento"
-            (input)="alterarCasasArredondamento($any($event.target).value)"
-          />
-          @if (recusaDasCasas(); as recusa) {
-            <p class="field__error" id="f-casas-erro">{{ recusa }}</p>
-          }
-        </div>
-        <div class="form-field">
-          <label class="label" [for]="idDoCampoEscala">Escala da nota final</label
-          ><input
-            class="input"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            [id]="idDoCampoEscala"
-            [class.is-invalid]="erroDaEscala() !== null"
-            [attr.aria-invalid]="erroDaEscala() !== null ? 'true' : null"
-            [attr.aria-describedby]="descricaoDaEscala()"
-            [disabled]="!store.aceitaEdicao()"
-            [value]="store.draft().classificacao.escalaNotaFinal"
-            (input)="alterarEscalaNotaFinal($any($event.target).value)"
-          />
-          @if (erroDaEscala(); as erro) {
-            <p class="field__error" [id]="idDoCampoEscala + '-erro'">{{ erro }}</p>
-          }
-          <p class="field__hint" [id]="idDoCampoEscala + '-dica'">
-            A nota final é publicada nesta escala, de zero até o valor informado. A nota de cada
-            etapa é convertida para ela antes dos pesos. {{ formatoDaEscala }} O rascunho pode ficar
-            sem a escala, mas a publicação a exige.
-          </p>
         </div>
       </div>
-      @if (avisoDeDivisorInvalido()) {
-        <p class="alert alert--warning" role="alert" style="margin-top: var(--space-4)">
-          Nenhuma etapa do Cronograma compõe a nota (classificatória ou ambas, com peso maior que
-          zero). A Eliminação recusa gravar a classificação enquanto isso não for corrigido.
-        </p>
-      }
-    }
 
-    <div class="form-grid form-grid--3" style="margin-top: var(--space-5)">
-      <div class="form-field">
-        <label class="label" for="f-ordem-alocacao">Ordem de alocação</label
-        ><select
-          class="input"
-          id="f-ordem-alocacao"
-          [class.is-invalid]="
-            invalidFields().has('regraOrdemAlocacao') || temRecusa('regraOrdemAlocacao')
+      <label class="check-item" style="margin-top: var(--space-5)"
+        ><input
+          type="checkbox"
+          id="f-baseado-enem"
+          [checked]="store.draft().classificacao.baseadoEmEnem"
+          [disabled]="bloqueios.campos.bloqueado()"
+          [attr.aria-invalid]="recusaDoDesempateForaDaResolucao() ? 'true' : null"
+          [attr.aria-describedby]="
+            recusaDoDesempateForaDaResolucao() ? 'f-baseado-enem-erro' : null
           "
-          [attr.aria-invalid]="temRecusa('regraOrdemAlocacao') ? 'true' : null"
-          [attr.aria-describedby]="descricaoDaRecusa('regraOrdemAlocacao')"
-          [disabled]="catalogos.carregando() || !store.aceitaEdicao()"
-          (change)="escolherRegraOrdemAlocacao($any($event.target).value)"
-        >
-          <option
-            value="|"
-            [selected]="store.draft().classificacao.regraOrdemAlocacaoCodigo === ''"
-          >
-            — escolher —
-          </option>
-          @for (regra of regrasOrdemAlocacao(); track regra.codigo + regra.versao) {
-            <option [value]="regra.chave" [selected]="regra.selecionada">
-              {{ regra.rotulo }}
-            </option>
-          }
-        </select>
-        <sel-recusas-do-controle
-          id="f-ordem-alocacao-erro"
-          [recusas]="recusasDe('regraOrdemAlocacao')"
-        />
-      </div>
+          (change)="aoAlternarBaseadoEmEnem($event)"
+        /><span
+          >Classificação baseada em provas e notas do ENEM (define a resolução de Peso por Área que
+          pesa as notas das áreas e habilita as regras de eliminação por corte por área e zero em
+          área, no passo Eliminação)</span
+        ></label
+      >
+      @if (recusaDoDesempateForaDaResolucao(); as recusa) {
+        <p class="field__error" id="f-baseado-enem-erro">{{ recusa }}</p>
+      }
     </div>
-
-    <label class="check-item" style="margin-top: var(--space-5)"
-      ><input
-        type="checkbox"
-        id="f-baseado-enem"
-        [checked]="store.draft().classificacao.baseadoEmEnem"
-        [disabled]="!store.aceitaEdicao()"
-        [attr.aria-invalid]="recusaDoDesempateForaDaResolucao() ? 'true' : null"
-        [attr.aria-describedby]="recusaDoDesempateForaDaResolucao() ? 'f-baseado-enem-erro' : null"
-        (change)="aoAlternarBaseadoEmEnem($event)"
-      /><span
-        >Classificação baseada em provas e notas do ENEM (define a resolução de Peso por Área que
-        pesa as notas das áreas e habilita as regras de eliminação por corte por área e zero em
-        área, no passo Eliminação)</span
-      ></label
-    >
-    @if (recusaDoDesempateForaDaResolucao(); as recusa) {
-      <p class="field__error" id="f-baseado-enem-erro">{{ recusa }}</p>
-    }
 
     @if (declaraEdicoes()) {
       <sel-edicoes-do-enem [invalido]="invalidFields().has('edicoesEnem')" />
