@@ -8,7 +8,9 @@
       [values]="codigos()"
       [rotulosGravados]="rotulos()"
       [invalido]="haRecusaAtiva(recusasDaLista())"
-      [descritoPor]="recusasDaLista().length ? prefixo + '-recusa-lista' : null"
+      [descritoPor]="
+        idsDeDescricao(motivo(), recusasDaLista().length ? prefixo + '-recusa-lista' : null)
+      "
       (valuesChange)="alterarEscolha($event)"
     />
   } @else {
@@ -25,13 +27,16 @@
           <button
             type="button"
             class="btn btn--secondary"
-            [disabled]="desabilitado()"
+            [attr.aria-disabled]="desabilitado() ? 'true' : null"
             [id]="idDoBotao(municipio.codigoIbge)"
             [attr.aria-label]="'Remover ' + rotulo(municipio)"
             [attr.aria-describedby]="
-              recusasPorMunicipio().get(municipio.codigoIbge)?.length
-                ? idDaRecusa(municipio.codigoIbge)
-                : null
+              idsDeDescricao(
+                motivo(),
+                recusasPorMunicipio().get(municipio.codigoIbge)?.length
+                  ? idDaRecusa(municipio.codigoIbge)
+                  : null
+              )
             "
             [attr.aria-invalid]="
               haRecusaAtiva(recusasPorMunicipio().get(municipio.codigoIbge) ?? []) ? 'true' : null

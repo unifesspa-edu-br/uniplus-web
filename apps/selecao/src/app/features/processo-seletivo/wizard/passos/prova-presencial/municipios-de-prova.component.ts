@@ -1,3 +1,4 @@
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,6 +40,7 @@ export class MunicipiosDeProvaComponent {
   readonly recusasPorMunicipio = input<ReadonlyMap<string, readonly RecusaOrdenada[]>>(new Map());
   readonly somenteLeitura = input(false);
   readonly desabilitado = input(false);
+  readonly motivo = input<string | null>(null);
   readonly municipioAdicionado = output<MunicipioDeProva>();
   readonly municipioRemovido = output<string>();
 
@@ -48,6 +50,7 @@ export class MunicipiosDeProvaComponent {
   protected readonly prefixo = `municipios-de-prova-${crypto.randomUUID().slice(0, 8)}`;
   protected readonly anuncio = signal('');
   protected readonly rotulo = rotuloDoMunicipio;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly haRecusaAtiva = haRecusaAtiva;
   protected readonly codigos = computed(() =>
     this.municipios().map((municipio) => municipio.codigoIbge),
@@ -78,6 +81,7 @@ export class MunicipiosDeProvaComponent {
       this.remover(removido);
       return;
     }
+    if (this.desabilitado()) return;
     const novoCodigo = codigos.find((codigo) => !this.codigos().includes(codigo));
     const municipio = novoCodigo ? this.nomes.municipio(novoCodigo) : null;
     if (municipio) {
@@ -87,6 +91,7 @@ export class MunicipiosDeProvaComponent {
   }
 
   protected remover(municipio: MunicipioDeProva): void {
+    if (this.desabilitado()) return;
     const indice = this.municipios().findIndex((item) => item.codigoIbge === municipio.codigoIbge);
     const proximo = this.municipios()[indice + 1] ?? this.municipios()[indice - 1];
     this.anuncio.set(`Município removido: ${rotuloDoMunicipio(municipio)}.`);

@@ -1,3 +1,4 @@
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { provaPresencialDe } from '../../shared/hidratacao/hidratacao-da-prova-presencial';
 import {
   afterNextRender,
@@ -83,6 +84,7 @@ const ESCOLHA_OBRIGATORIA = 'Escolha se o processo tem prova presencial.';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProvaPresencialPassoComponent {
+  protected readonly parada = paradaDaEdicaoDoPasso();
   readonly store = inject(ProcessoSeletivoStore);
   readonly gravacao = inject(GravacaoDaProvaPresencialService);
   private readonly nomesDeMunicipios = inject(NomesDosMunicipiosDeProva);
