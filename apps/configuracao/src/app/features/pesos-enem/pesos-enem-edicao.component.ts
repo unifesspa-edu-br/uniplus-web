@@ -21,13 +21,8 @@ import { mensagemDoCampoNumerico } from './pesos-enem-campo-numerico';
 import { AreaForm, FormularioDeEdicao } from './pesos-enem-form';
 import { CORTE_MAXIMO, PESO_MAXIMO, type CampoDaArea } from './pesos-enem-limites';
 import { PesosEnemNotaComponent } from './pesos-enem-nota.component';
-import {
-  descritoPor,
-  idCampo,
-  rotuloDaArea,
-  rotuloDoGrupo,
-  sufixoDoRotulo,
-} from './pesos-enem-rotulos';
+import { idsDeDescricao } from '@uniplus/shared-utils';
+import { idCampo, rotuloDaArea, rotuloDoGrupo, sufixoDoRotulo } from './pesos-enem-rotulos';
 
 /** A grade de uma resolução em edição: o peso e o corte de cada área, por grupo de curso. */
 @Component({
@@ -69,7 +64,7 @@ export class PesosEnemEdicaoComponent {
 
   protected readonly PESO_MAXIMO = PESO_MAXIMO;
   protected readonly CORTE_MAXIMO = CORTE_MAXIMO;
-  protected readonly descritoPor = descritoPor;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly rotuloDoGrupo = rotuloDoGrupo;
 
   private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

@@ -31,12 +31,6 @@ export function rotuloDoCampo(campo: CampoDaArea, areaRotulo: string, grupoRotul
   return `${campo === 'peso' ? 'Peso' : 'Corte'}${sufixoDoRotulo(areaRotulo, grupoRotulo)}`;
 }
 
-/** Valor de `aria-describedby`: os ids presentes, ou nenhum atributo. */
-export function descritoPor(...ids: readonly (string | null)[]): string | null {
-  const presentes = ids.filter((id): id is string => id !== null);
-  return presentes.length > 0 ? presentes.join(' ') : null;
-}
-
 /** Id de um campo editável da edição em linha. */
 export function idCampo(
   resolucao: string,

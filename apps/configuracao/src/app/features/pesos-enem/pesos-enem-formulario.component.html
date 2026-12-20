@@ -112,7 +112,7 @@
                     [attr.aria-label]="
                       rotuloDoCampo('peso', area.controls.codigo.value, nomeDoGrupo)
                     "
-                    [attr.aria-describedby]="descritoPor(erroPeso ? idPesoErro : null)"
+                    [attr.aria-describedby]="idsDeDescricao(erroPeso ? idPesoErro : null)"
                     [attr.aria-invalid]="erroPeso ? 'true' : null"
                   />
                   @if (erroPeso) {
@@ -134,7 +134,7 @@
                       rotuloDoCampo('corte', area.controls.codigo.value, nomeDoGrupo)
                     "
                     [attr.aria-describedby]="
-                      descritoPor(idCorteDica, erroCorte ? idCorteErro : null)
+                      idsDeDescricao(idCorteDica, erroCorte ? idCorteErro : null)
                     "
                     [attr.aria-invalid]="erroCorte ? 'true' : null"
                   />
