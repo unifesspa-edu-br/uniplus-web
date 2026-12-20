@@ -3,6 +3,7 @@ import {
   Component,
   Injector,
   afterNextRender,
+  computed,
   effect,
   inject,
   signal,
@@ -21,6 +22,12 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
+import { bloqueioComMotivo } from '../wizard/shared/bloqueio-com-motivo';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import {
+  MOTIVO_DO_ENVIO_EM_ANDAMENTO,
+  MOTIVO_DO_ENVIO_SEM_EDICAO,
+} from './motivo-do-envio-ao-inep';
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { HistoricoDeEnviosComponent } from './historico-de-envios.component';
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
@@ -50,6 +57,7 @@ function identificarPedido(escolhido: EscopoDaEdicaoDoEnem, leiaute: LeiauteEsco
   imports: [
     AlertaDeRecusaComponent,
     HistoricoDeEnviosComponent,
+    MotivoDaIndisponibilidadeComponent,
     OrientacoesDoEnemComponent,
     PartesDoEnvioComponent,
     SeletorDeEdicaoComponent,
@@ -63,6 +71,16 @@ export class EnvioAoInepComponent {
   private readonly api = inject(NotasDoEnemApi);
   private readonly injector = inject(Injector);
   protected readonly notas = inject(NotasDoEnemDoProcesso);
+  private readonly bloqueioDoGerar = bloqueioComMotivo([
+    {
+      ativa: computed(() => this.notas.escolhidoDeEnvio() === null),
+      valor: MOTIVO_DO_ENVIO_SEM_EDICAO.id,
+    },
+  ]);
+  protected readonly gerarIndisponivel = this.bloqueioDoGerar.bloqueado;
+  protected readonly motivoDoGerar = this.bloqueioDoGerar.motivo;
+  protected readonly motivoDoEnvioSemEdicao = MOTIVO_DO_ENVIO_SEM_EDICAO;
+  protected readonly motivoDoEnvioEmAndamento = MOTIVO_DO_ENVIO_EM_ANDAMENTO;
   protected readonly leituraDosLeiautes = acompanharLeiautes({
     catalogo: this.notas.leiautesDeEnvio,
     idDoCampo: 'notas-leiaute-envio',
