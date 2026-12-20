@@ -1,3 +1,4 @@
+import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { FileUploadComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
@@ -23,9 +24,14 @@ import type { ArquivoDoAto, EnviosDeArquivos } from './envios-de-arquivos';
   templateUrl: './anexos-da-publicacao.component.html',
   styleUrl: './anexos-da-publicacao.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'region', 'aria-labelledby': 'pub-anexos-titulo' },
+  host: {
+    role: 'region',
+    'aria-labelledby': 'pub-anexos-titulo',
+    '[attr.aria-describedby]': 'desabilitado() ? espera.id : null',
+  },
 })
 export class AnexosDaPublicacaoComponent {
+  protected readonly espera = ESPERA_DA_PUBLICACAO;
   readonly envios = input.required<EnviosDeArquivos>();
   readonly desabilitado = input(false);
   readonly limite = input(LIMITE_DE_ANEXOS);
