@@ -73,8 +73,8 @@
             <button
               type="button"
               class="btn btn--primary"
-              [disabled]="botaoDesativado()"
-              [attr.aria-describedby]="idDaAjudaDoBotao()"
+              [attr.aria-disabled]="importarIndisponivel() ? 'true' : null"
+              [attr.aria-describedby]="motivoDaImportacao()"
               [attr.aria-busy]="importando() ? 'true' : null"
               (click)="importar()"
             >
@@ -86,14 +86,12 @@
     </div>
 
     @if (podeImportar) {
-      @if (notas.escolhidoDeRetorno() === null) {
-        <p class="sr-only" id="notas-importacao-ajuda">Escolha a edição do ENEM para importar.</p>
-      }
-
-      @if (nenhumEnvioGerado()) {
-        <p class="field__hint" id="notas-importacao-sem-envio">
-          Gere o envio ao INEP desta edição antes de importar o retorno.
-        </p>
+      @if (motivoDaImportacao(); as motivo) {
+        <sel-motivo-da-indisponibilidade
+          class="field__hint"
+          [identificador]="motivo"
+          [texto]="textosDosMotivos[motivo]"
+        />
       }
 
       @if (recusa(); as r) {

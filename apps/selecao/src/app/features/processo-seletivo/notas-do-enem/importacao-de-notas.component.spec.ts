@@ -100,7 +100,7 @@ describe('ImportacaoDeNotasComponent', () => {
   it('sem edição, o botão fica desabilitado e descrito pelo motivo, e nada é enviado', async () => {
     tela = await abrirTela(controller);
 
-    expect(botao().disabled).toBe(true);
+    expect(botao().getAttribute('aria-disabled')).toBe('true');
     expect(secao().querySelector('#notas-importacao-ajuda')?.textContent).toContain(
       'Escolha a edição do ENEM',
     );

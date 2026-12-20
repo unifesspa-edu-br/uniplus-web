@@ -58,9 +58,10 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     });
     await escolherRetorno(tela, true);
     expect(
-      tela.host.querySelector<HTMLButtonElement>('sel-importacao-de-notas button.btn--primary')
-        ?.disabled,
-    ).toBe(false);
+      tela.host
+        .querySelector<HTMLButtonElement>('sel-importacao-de-notas button.btn--primary')
+        ?.getAttribute('aria-disabled'),
+    ).toBeNull();
     expect(tela.host.querySelector('sel-historico-de-importacoes')).not.toBeNull();
   });
 

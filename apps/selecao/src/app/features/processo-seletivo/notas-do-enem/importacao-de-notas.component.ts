@@ -56,6 +56,14 @@ import {
 import { CAMPOS_DA_PARTE, recusasPorCampo } from './recusas-por-campo';
 import { fraseDosCpfsAtualizados } from './resultado-do-lote';
 import { SeletorDeLeiauteComponent } from './seletor-de-leiaute.component';
+import { bloqueioComMotivo } from '../wizard/shared/bloqueio-com-motivo';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import {
+  MOTIVO_DA_IMPORTACAO_SEM_EDICAO,
+  MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO,
+  MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO,
+  MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS,
+} from './motivo-da-importacao-das-notas';
 
 const MENSAGEM_DA_FALTA: Readonly<Record<FaltaNoPedido, string>> = {
   parte: 'Escolha a parte do envio a que o arquivo responde.',
@@ -78,6 +86,7 @@ const MENSAGEM_DA_FALTA: Readonly<Record<FaltaNoPedido, string>> = {
     FileUploadComponent,
     HistoricoDeImportacoesComponent,
     InscricoesAindaSemLinhaComponent,
+    MotivoDaIndisponibilidadeComponent,
     OrientacoesDoEnemComponent,
     SeletorDeEdicaoComponent,
     SeletorDeLeiauteComponent,
@@ -115,20 +124,30 @@ export class ImportacaoDeNotasComponent {
     return capacidades.importarRetornoDoInep && !capacidades.consultarEnviosDoInep;
   });
 
-  /** As edições com envios lidos e nenhum gerado: não há parte a que um retorno responda. */
-  protected readonly nenhumEnvioGerado = computed(
-    () =>
-      this.notas.escolhidoDeRetorno() !== null &&
-      this.notas.enviosDoRetorno().estado === 'lido' &&
-      this.notas.envioAtualDoRetorno() === null,
-  );
-  protected readonly botaoDesativado = computed(
-    () => this.notas.escolhidoDeRetorno() === null || this.notas.envioAtualDoRetorno() === null,
-  );
-  protected readonly idDaAjudaDoBotao = computed(() => {
-    if (this.notas.escolhidoDeRetorno() === null) return 'notas-importacao-ajuda';
-    return this.nenhumEnvioGerado() ? 'notas-importacao-sem-envio' : null;
-  });
+  private readonly bloqueio = bloqueioComMotivo([
+    {
+      ativa: () => this.notas.escolhidoDeRetorno() === null,
+      valor: MOTIVO_DA_IMPORTACAO_SEM_EDICAO.id,
+    },
+    {
+      ativa: () => this.notas.enviosDoRetorno().estado === 'lendo',
+      valor: MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO.id,
+    },
+    {
+      ativa: () => this.notas.enviosDoRetorno().estado === 'falha',
+      valor: MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS.id,
+    },
+    { ativa: this.notas.nenhumEnvioGerado, valor: MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO.id },
+  ]);
+  protected readonly importarIndisponivel = this.bloqueio.bloqueado;
+  protected readonly motivoDaImportacao = this.bloqueio.motivo;
+  protected readonly textosDosMotivos: Readonly<Record<string, string>> = {
+    [MOTIVO_DA_IMPORTACAO_SEM_EDICAO.id]: MOTIVO_DA_IMPORTACAO_SEM_EDICAO.texto,
+    [MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO.id]:
+      MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO.texto,
+    [MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS.id]: MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS.texto,
+    [MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO.id]: MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO.texto,
+  };
 
   private readonly inscricoesSemLinha = viewChild(InscricoesAindaSemLinhaComponent);
   private readonly escolhaDaParte = viewChild(EscolhaDaParteComponent);
@@ -175,7 +194,7 @@ export class ImportacaoDeNotasComponent {
   }
 
   protected async importar(): Promise<void> {
-    if (!this.podeImportar() || this.importando()) return;
+    if (!this.podeImportar() || this.importando() || this.importarIndisponivel()) return;
     this.limparResultado();
 
     const escolhido = this.notas.escolhidoDeRetorno();

@@ -90,7 +90,7 @@ describe('EscolhaDaParteComponent', () => {
 
     expect(campoDaParte(tela)).toBeNull();
     expect(textoDaSecao()).toContain(': 1 CPF em 1 parte');
-    expect(botaoDeImportar(tela).disabled).toBe(false);
+    expect(botaoDeImportar(tela).getAttribute('aria-disabled')).toBeNull();
   });
 
   it('sem envio na edição, explica o que fazer e o botão fica desativado e descrito pelo texto', async () => {
@@ -101,7 +101,7 @@ describe('EscolhaDaParteComponent', () => {
     expect(ajuda?.textContent).toContain(
       'Gere o envio ao INEP desta edição antes de importar o retorno',
     );
-    expect(botaoDeImportar(tela).disabled).toBe(true);
+    expect(botaoDeImportar(tela).getAttribute('aria-disabled')).toBe('true');
     expect(botaoDeImportar(tela).getAttribute('aria-describedby')).toBe(
       'notas-importacao-sem-envio',
     );
@@ -116,7 +116,7 @@ describe('EscolhaDaParteComponent', () => {
     tela.fixture.detectChanges();
 
     expect(textoDaSecao()).toContain('Carregando os envios…');
-    expect(botaoDeImportar(tela).disabled).toBe(true);
+    expect(botaoDeImportar(tela).getAttribute('aria-disabled')).toBe('true');
     controller.expectOne(`${ROTA_EDICAO}/lotes-de-notas`).flush([]);
     controller.expectOne(ROTA_ENVIOS).flush([ENVIO_EM_TRES_PARTES]);
     await tick();
