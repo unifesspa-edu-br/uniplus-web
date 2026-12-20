@@ -50,6 +50,17 @@ function escolhaDoBloco(
   };
 }
 
+function partesAlteradas(
+  anterior: ReturnType<typeof preenchimentoDoDocumento>,
+  bloco: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>,
+): Parte[] {
+  const antes = anterior ? escolhaDoBloco(anterior) : VAZIA;
+  const depois = escolhaDoBloco(bloco);
+  return (Object.keys(CAMPOS) as Parte[]).filter((item) =>
+    versoesDiferentes(antes[CAMPOS[item]], depois[CAMPOS[item]]),
+  );
+}
+
 @Injectable()
 export class PreenchimentoDasVagasDaRetificacao {
   private readonly edicao = inject(RetificacaoEmEdicao);
@@ -115,22 +126,23 @@ export class PreenchimentoDasVagasDaRetificacao {
     });
   }
 
-  escolher(parte: Parte, regra: RegraEscolhida | null): boolean {
-    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return false;
+  escolher(parte: Parte, regra: RegraEscolhida | null): Parte[] {
+    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return [];
     return this.propor({ ...this.escolha(), [CAMPOS[parte]]: regra }, parte);
   }
 
-  private propor(proposta: PreenchimentoEscolhido, parte?: Parte): boolean {
-    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return false;
+  private propor(proposta: PreenchimentoEscolhido, parte?: Parte): Parte[] {
+    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return [];
     const escolha = this.bloco() ? proposta : refazerEscolhas(proposta, this.opcoes()).escolha;
     this.anunciarPerda(proposta, escolha);
     const calculado = blocoDoPreenchimento(escolha, this.opcoes());
     if (!calculado) return this.tratarEscolhaIncompleta(proposta, escolha, parte);
     const anterior = this.bloco();
     const bloco = this.blocoParaGravar(anterior, calculado, escolha, parte);
-    if (!versoesDiferentes(bloco, anterior)) return false;
+    if (!versoesDiferentes(bloco, anterior)) return [];
+    const alteradas = partesAlteradas(anterior, bloco);
     this.gravar(bloco);
-    return true;
+    return alteradas;
   }
 
   private blocoParaGravar(
@@ -154,12 +166,12 @@ export class PreenchimentoDasVagasDaRetificacao {
     proposta: PreenchimentoEscolhido,
     escolha: PreenchimentoEscolhido,
     parte?: Parte,
-  ): false {
+  ): Parte[] {
     if (!this.bloco() || this.podeGuardarEscolha(escolha, parte))
       this.guardarEscolha(proposta, escolha, parte);
     else if (parte)
       this.avisoInterno.set({ revisao: this.edicao.revisaoDaEdicao(), texto: AVISO_DE_FALHA });
-    return false;
+    return [];
   }
 
   private podeGuardarEscolha(escolha: PreenchimentoEscolhido, parte?: Parte): boolean {
