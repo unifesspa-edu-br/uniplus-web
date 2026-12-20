@@ -88,10 +88,10 @@ describe('Preenchimento das vagas', () => {
       expect(botao?.textContent).toContain(
         situacao === 'falhou' ? 'Tentar de novo' : 'Carregar de novo',
       );
-      expect(botao?.disabled).toBe(true);
+      expect(botao?.getAttribute('aria-disabled')).toBe('true');
       p.store.aceitaEdicao.set(true);
       p.fixture.detectChanges();
-      expect(botao?.disabled).toBe(false);
+      expect(botao?.getAttribute('aria-disabled')).toBeNull();
     },
   );
   it('desabilita as regras durante a gravação e habilita ao terminar', () => {
