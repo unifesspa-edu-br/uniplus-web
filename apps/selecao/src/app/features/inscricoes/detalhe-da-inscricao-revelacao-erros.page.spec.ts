@@ -225,12 +225,12 @@ describe('DetalheDaInscricaoPage', () => {
       expect(foraDoCampo(CPF_DE_FERNANDA, 'CPF')).toEqual([]);
     });
 
-    it('anuncia cada falha igual na região do campo, esvaziando-a enquanto o pedido corre', async () => {
+    it('anuncia cada falha igual na região do campo, com aviso enquanto o pedido corre', async () => {
       await abrir(comIdentificadores());
 
       for (let vez = 0; vez < 2; vez++) {
         await pedir('CPF');
-        expect(avisoDe('CPF')).toBe('');
+        expect(avisoDe('CPF')).toBe('Aguarde: a revelação deste dado está em andamento.');
         controller
           .expectOne(revelacao('CPF'))
           .flush({ title: 'Erro', status: 500 }, { status: 500, statusText: 'Server Error' });

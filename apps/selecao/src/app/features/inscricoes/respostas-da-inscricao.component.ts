@@ -29,6 +29,9 @@ import {
   chaveDoCampo,
   type RevelacaoDoCampo,
 } from './detalhe-da-inscricao.service';
+import { AVISO_DE_REVELACAO_PENDENTE } from './textos-da-revelacao';
+
+let semente = 0;
 
 /** O pedido de revelar um campo: o dado e, quando o item está em grupo, a ocorrência. */
 export interface PedidoDeRevelacao {
@@ -38,6 +41,7 @@ export interface PedidoDeRevelacao {
 
 /** Uma resposta pronta para a lista: o endereço sai em linhas, a situação em etiqueta; o resto, pelo valor em consulta. */
 interface RespostaExibida {
+  readonly idDoAviso: string;
   readonly chave: string;
   readonly dadoCodigo: string;
   readonly rotulo: string;
@@ -51,6 +55,7 @@ interface RespostaExibida {
 }
 
 function avisoDa(revelacao: RevelacaoDoCampo | null, rotulo: string): string {
+  if (revelacao?.estado === 'pendente') return AVISO_DE_REVELACAO_PENDENTE;
   if (revelacao?.estado === 'revelado') return `${rotulo} revelado`;
   if (revelacao?.estado === 'indisponivel') return DADO_NAO_DISPONIVEL;
   return revelacao?.estado === 'falha' ? revelacao.mensagem : '';
@@ -60,7 +65,7 @@ function dadosDaResposta(
   item: ItemDeRespostaDto,
   ocorrenciaId: string | null,
   revelacao: RevelacaoDoCampo | null,
-): Omit<RespostaExibida, 'exibido' | 'mascarado'> {
+): Omit<RespostaExibida, 'exibido' | 'mascarado' | 'idDoAviso'> {
   return {
     chave: chaveDoCampo(item.dadoCodigo, ocorrenciaId),
     dadoCodigo: item.dadoCodigo,
@@ -76,7 +81,7 @@ function respostaExibida(
   item: ItemDeRespostaDto,
   ocorrenciaId: string | null,
   revelacao: RevelacaoDoCampo | null,
-): RespostaExibida {
+): Omit<RespostaExibida, 'idDoAviso'> {
   const exibir = (valor: unknown): ValorExibido =>
     valorExibido(item.tipo.codigo, valor, item.componente.codigo);
   const original = exibir(item.valor);
@@ -141,6 +146,9 @@ function respostaExibida(
                   [attr.data-revelar]="resposta.chave"
                   [attr.aria-label]="'Revelar ' + resposta.rotulo"
                   [attr.aria-disabled]="resposta.revelacao?.estado === 'pendente' ? 'true' : null"
+                  [attr.aria-describedby]="
+                    resposta.revelacao?.estado === 'pendente' ? resposta.idDoAviso : null
+                  "
                   (click)="revelarCampo(resposta)"
                 >
                   Revelar
@@ -149,6 +157,7 @@ function respostaExibida(
             }
             <div
               class="resposta__aviso"
+              [id]="resposta.idDoAviso"
               [class.sr-only]="resposta.revelacao?.estado === 'revelado'"
               [attr.data-aviso]="resposta.chave"
               tabindex="-1"
@@ -188,6 +197,7 @@ function respostaExibida(
   `,
 })
 export class RespostasDaInscricaoComponent {
+  private readonly idDaInstancia = ++semente;
   private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private estados: ReadonlyMap<string, RevelacaoDoCampo['estado']> | null = null;
@@ -203,13 +213,14 @@ export class RespostasDaInscricaoComponent {
   protected readonly respostas = computed(() => {
     const ocorrencia = this.ocorrenciaId();
     const revelacoes = this.revelacoes();
-    return this.itens().map((item) =>
-      respostaExibida(
+    return this.itens().map((item, indice) => ({
+      ...respostaExibida(
         item,
         ocorrencia,
         revelacoes.get(chaveDoCampo(item.dadoCodigo, ocorrencia)) ?? null,
       ),
-    );
+      idDoAviso: `aviso-da-revelacao-${this.idDaInstancia}-${indice}`,
+    }));
   });
 
   constructor() {
