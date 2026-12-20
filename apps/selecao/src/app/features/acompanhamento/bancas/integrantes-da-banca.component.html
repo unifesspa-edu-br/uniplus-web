@@ -6,27 +6,34 @@
     <button
       type="button"
       class="btn btn--secondary"
-      [disabled]="emMontagem() === 0"
-      (click)="confirmar.emit()"
+      [attr.aria-disabled]="bloqueioConfirmacao.bloqueado() ? 'true' : null"
+      [attr.aria-describedby]="
+        bloqueioConfirmacao.motivo() ? idBase() + '-motivo-da-confirmacao' : null
+      "
+      (click)="confirmarComposicao()"
     >
       Confirmar composição
     </button>
     <button
       type="button"
       class="btn btn--secondary"
-      [disabled]="!podeSubstituir()"
-      (click)="substituir.emit()"
+      [attr.aria-disabled]="bloqueioSubstituicao.bloqueado() ? 'true' : null"
+      [attr.aria-describedby]="
+        bloqueioSubstituicao.motivo() ? idBase() + '-motivo-da-substituicao' : null
+      "
+      (click)="registrarSubstituicao()"
     >
       Registrar substituição da presidência
     </button>
   </div>
-  @if (emMontagem() === 0) {
-    <p class="field__hint">Não há ninguém em montagem para confirmar.</p>
+  @if (bloqueioConfirmacao.motivo(); as motivoDaConfirmacao) {
+    <p class="field__hint" [id]="idBase() + '-motivo-da-confirmacao'">{{ motivoDaConfirmacao }}</p>
   }
-  @if (!podeSubstituir()) {
-    <p class="field__hint">
-      A substituição da presidência só pode ser registrada depois de confirmar a composição.
-    </p>
+  @if (bloqueioSubstituicao.motivo(); as motivo) {
+    <p class="field__hint" [id]="idBase() + '-motivo-da-substituicao'">{{ motivo }}</p>
+  }
+  @if (ocupada()) {
+    <p class="field__hint" [id]="idBase() + '-ocupada'">{{ textoOcupada }}</p>
   }
 }
 
@@ -108,8 +115,9 @@
                   <button
                     type="button"
                     class="btn btn--tertiary"
-                    [disabled]="ocupada()"
-                    (click)="retirar.emit(integrante.designacaoId)"
+                    [attr.aria-disabled]="ocupada() ? 'true' : null"
+                    [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
+                    (click)="retirarIntegrante(integrante.designacaoId)"
                   >
                     Retirar<span class="sr-only"> {{ integrante.nome }} da composição</span>
                   </button>
@@ -118,8 +126,9 @@
                   <button
                     type="button"
                     class="btn btn--tertiary"
-                    [disabled]="ocupada()"
-                    (click)="revogar.emit(integrante)"
+                    [attr.aria-disabled]="ocupada() ? 'true' : null"
+                    [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
+                    (click)="revogarDesignacao(integrante)"
                   >
                     Revogar<span class="sr-only"> a designação de {{ integrante.nome }}</span>
                   </button>
@@ -174,8 +183,9 @@
                   <button
                     type="button"
                     class="btn btn--tertiary"
-                    [disabled]="ocupada()"
-                    (click)="anteciparFim.emit(substituicao)"
+                    [attr.aria-disabled]="ocupada() ? 'true' : null"
+                    [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
+                    (click)="encerrarSubstituicao(substituicao)"
                   >
                     Encerrar antes do prazo<span class="sr-only">
                       a substituição de {{ nomeDe(substituicao.designacaoSubstituidaId) }}</span
