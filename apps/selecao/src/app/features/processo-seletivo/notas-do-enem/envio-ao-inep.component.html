@@ -30,24 +30,32 @@
           <button
             type="button"
             class="btn btn--primary"
-            [disabled]="notas.escolhidoDeEnvio() === null"
-            [attr.aria-describedby]="
-              notas.escolhidoDeEnvio() === null ? 'notas-envio-motivo' : null
-            "
+            [attr.aria-disabled]="gerarIndisponivel() || gerando() ? 'true' : null"
+            [attr.aria-describedby]="gerando() ? motivoDoEnvioEmAndamento.id : motivoDoGerar()"
             [attr.aria-busy]="gerando() ? 'true' : null"
             (click)="gerar()"
           >
             {{ gerando() ? 'Gerando envio…' : 'Gerar envio' }}
           </button>
+          @if (gerando()) {
+            <sel-motivo-da-indisponibilidade
+              class="field__hint"
+              [identificador]="motivoDoEnvioEmAndamento.id"
+              [texto]="motivoDoEnvioEmAndamento.texto"
+            />
+          }
+          @if (gerarIndisponivel() && !gerando()) {
+            <sel-motivo-da-indisponibilidade
+              class="field__hint"
+              [identificador]="motivoDoEnvioSemEdicao.id"
+              [texto]="motivoDoEnvioSemEdicao.texto"
+            />
+          }
         }
       }
     </div>
 
     @if (podeGerar) {
-      @if (notas.escolhidoDeEnvio() === null) {
-        <p class="sr-only" id="notas-envio-motivo">Escolha a edição do ENEM para gerar o envio.</p>
-      }
-
       @if (recusa(); as r) {
         <sel-alerta-de-recusa [recusa]="r" />
       }

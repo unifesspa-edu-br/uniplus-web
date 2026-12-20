@@ -85,11 +85,11 @@ describe('EnvioAoInepComponent', () => {
   it('sem edição, o botão fica desabilitado e descrito pelo motivo, e nada é enviado', async () => {
     tela = await abrirTela(controller);
 
-    expect(botao().disabled).toBe(true);
+    expect([botao().disabled, botao().getAttribute('aria-disabled')]).toEqual([false, 'true']);
     const motivo = secao().querySelector<HTMLElement>(
       `#${botao().getAttribute('aria-describedby')}`,
     );
-    expect(motivo?.textContent).toContain('Escolha a edição do ENEM');
+    expect(motivo?.textContent).toBe('Escolha a edição do ENEM para gerar o envio.');
     botao().click();
     controller.expectNone((r) => r.method === 'POST');
   });
