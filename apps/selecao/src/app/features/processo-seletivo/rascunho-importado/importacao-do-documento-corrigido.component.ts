@@ -26,7 +26,7 @@ import { RecusaDoDocumentoEnviadoComponent } from '../recusas-do-documento/recus
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { gravarNoPasso, respostaFoiDescartada } from '../wizard/shared/gravacao/gravacao-no-passo';
 import { idsDeDescricao } from '@uniplus/shared-utils';
-import { MotivoDoBotaoComponent } from '../wizard/shared/motivo-do-botao/motivo-do-botao.component';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AcoesDaRecusaNoRascunhoComponent } from './acoes-da-recusa-no-rascunho.component';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { ItensDoDiagnosticoComponent } from './itens-do-diagnostico.component';
@@ -63,7 +63,7 @@ function recusaPermiteReenviarOMesmoArquivo(problema: ProblemDetails): boolean {
     RecusaDoDocumentoEnviadoComponent,
     AcoesDaRecusaNoRascunhoComponent,
     ItensDoDiagnosticoComponent,
-    MotivoDoBotaoComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   templateUrl: './importacao-do-documento-corrigido.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

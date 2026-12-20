@@ -22,7 +22,7 @@ import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.compon
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { atoDigitadoPendente } from '../wizard/shared/ato-digitado';
 import { gravarNoPasso, respostaFoiDescartada } from '../wizard/shared/gravacao/gravacao-no-passo';
-import { MotivoDoBotaoComponent } from '../wizard/shared/motivo-do-botao/motivo-do-botao.component';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AVISO_DE_ATO_DIGITADO } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { AcoesDaRecusaNoRascunhoComponent } from './acoes-da-recusa-no-rascunho.component';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
@@ -43,7 +43,7 @@ type Estado =
     ConfirmDialogComponent,
     FalhaDaApiComponent,
     AcoesDaRecusaNoRascunhoComponent,
-    MotivoDoBotaoComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   templateUrl: './cadastro-do-processo-do-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

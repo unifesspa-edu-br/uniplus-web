@@ -17,7 +17,7 @@
 }
 <div role="status">{{ excluindo() ? 'Excluindo o processo importado…' : '' }}</div>
 @if (motivo(); as texto) {
-  <sel-motivo-do-botao [identificador]="identificadorDoAviso" [texto]="texto" />
+  <sel-motivo-da-indisponibilidade [identificador]="identificadorDoAviso" [texto]="texto" />
 }
 <button
   #botaoExcluir

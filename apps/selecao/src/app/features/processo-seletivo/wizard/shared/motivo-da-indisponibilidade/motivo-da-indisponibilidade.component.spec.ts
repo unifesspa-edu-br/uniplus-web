@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
-import { MotivoDoBotaoComponent } from './motivo-do-botao.component';
+import { MotivoDaIndisponibilidadeComponent } from './motivo-da-indisponibilidade.component';
 
 it('apresenta o texto informado e o identificador', () => {
-  const tela = TestBed.createComponent(MotivoDoBotaoComponent);
+  const tela = TestBed.createComponent(MotivoDaIndisponibilidadeComponent);
   tela.componentRef.setInput('identificador', 'motivo');
   tela.componentRef.setInput('texto', 'Outro motivo.');
   tela.detectChanges();

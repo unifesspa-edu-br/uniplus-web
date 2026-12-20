@@ -42,7 +42,7 @@
     }
   }
   @if (motivo(); as texto) {
-    <sel-motivo-do-botao [identificador]="identificadorDoAviso" [texto]="texto" />
+    <sel-motivo-da-indisponibilidade [identificador]="identificadorDoAviso" [texto]="texto" />
   }
   <div role="status" [attr.aria-busy]="cadastrando()">
     {{ cadastrando() ? 'Cadastrando o processo…' : '' }}
