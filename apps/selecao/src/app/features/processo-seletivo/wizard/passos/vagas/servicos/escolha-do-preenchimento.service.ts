@@ -144,6 +144,7 @@ export class EscolhaDoPreenchimento {
   escolher(parte: 'ocupacao' | 'quadro' | 'momento', regra: RegraEscolhida | null): void {
     if (!this.store.aceitaEdicao()) return;
     this.limparGrupo(parte);
+    if (parte === 'ocupacao') this.limparGrupo('ordem');
     if (parte === 'quadro') this.limparGrupo('regra-do-quadro');
     const campo = {
       ocupacao: 'regraDeOcupacao',
