@@ -31,6 +31,7 @@ import { idsDeDescricao } from '@uniplus/shared-utils';
 import { ValidacaoDoPasso, WizardDraft } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { provePassoDoWizard } from '../../passo-do-wizard';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { gravarNoPasso, respostaFoiDescartada } from '../../shared/gravacao/gravacao-no-passo';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
@@ -88,6 +89,7 @@ export class PagamentoPassoComponent {
     });
   }
 
+  protected readonly parada = paradaDaEdicaoDoPasso();
   protected readonly idsDeDescricao = idsDeDescricao;
   readonly fundamentos = signal<readonly FundamentoOferecivel[]>([]);
   readonly fundamentosErro = signal<string | null>(null);
@@ -200,8 +202,8 @@ export class PagamentoPassoComponent {
   }
 
   private aplicarPermissaoDeEdicao(): void {
-    if (this.store.aceitaEdicao()) this.form.enable({ emitEvent: false });
-    else this.form.disable({ emitEvent: false });
+    if (this.parada.parada()) this.form.disable({ emitEvent: false });
+    else this.form.enable({ emitEvent: false });
   }
 
   /**
@@ -258,7 +260,7 @@ export class PagamentoPassoComponent {
    * faria a tela acusar um erro que ele já corrigiu.
    */
   alternarFundamento(codigo: FundamentoIsencaoCodigo): void {
-    if (!this.store.aceitaEdicao()) return;
+    if (this.parada.parada()) return;
     this.limparRecusa('fundamentos');
     const proximos = alternarFundamentoEscolhido(this.selecionados(), codigo);
     this.store.patchObjectSection('pagamento', { fundamentos: proximos });

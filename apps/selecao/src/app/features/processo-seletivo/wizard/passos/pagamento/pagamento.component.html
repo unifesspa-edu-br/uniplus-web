@@ -27,7 +27,9 @@
       } @else {
         <fieldset
           class="form-field form-grid__full"
-          [attr.aria-describedby]="recusas().has('cobra') ? 'recusa-cobra' : null"
+          [attr.aria-describedby]="
+            idsDeDescricao(parada.idDoMotivo(), recusas().has('cobra') ? 'recusa-cobra' : null)
+          "
         >
           <legend class="label">Cobrança da taxa de inscrição</legend>
           <div id="recusa-cobra">
@@ -67,7 +69,11 @@
             inputmode="decimal"
             placeholder="0,00"
             [attr.aria-describedby]="
-              recusas().has('valor') ? 'f-valor-taxa-hint recusa-valor' : 'f-valor-taxa-hint'
+              idsDeDescricao(
+                parada.idDoMotivo(),
+                'f-valor-taxa-hint',
+                recusas().has('valor') ? 'recusa-valor' : null
+              )
             "
             [attr.aria-invalid]="recusas().has('valor') || null"
             formControlName="valor"
@@ -130,40 +136,42 @@
             <p class="field__erro">{{ mensagem }}</p>
           }
         </div>
-        <ul
-          class="pagamento-fundamentos"
+        <div
           role="group"
           aria-label="Fundamentos de isenção reconhecidos"
           [attr.aria-invalid]="fundamentosInvalidos() || recusas().has('fundamentos') || null"
           [attr.aria-describedby]="
             idsDeDescricao(
+              parada.idDoMotivo(),
               'f-fundamentos-hint',
               fundamentosInvalidos() ? 'f-fundamentos-erro' : null,
               'recusa-fundamentos'
             )
           "
         >
-          @for (fundamento of fundamentos(); track fundamento.codigo) {
-            <li class="pagamento-fundamentos__item">
-              <label class="check-item">
-                <input
-                  type="checkbox"
-                  [checked]="estaSelecionado(fundamento.codigo)"
-                  [disabled]="!store.aceitaEdicao()"
-                  [attr.aria-describedby]="
-                    idsDeDescricao('f-desc-' + fundamento.codigo, 'recusa-fundamentos')
-                  "
-                  [attr.aria-invalid]="recusas().has('fundamentos') || null"
-                  (change)="alternarFundamento(fundamento.codigo)"
-                />
-                <span class="pagamento-fundamentos__nome">{{ fundamento.nome }}</span>
-              </label>
-              <p class="field__hint" [id]="'f-desc-' + fundamento.codigo">
-                {{ fundamento.descricao }}
-              </p>
-            </li>
-          }
-        </ul>
+          <ul class="pagamento-fundamentos">
+            @for (fundamento of fundamentos(); track fundamento.codigo) {
+              <li class="pagamento-fundamentos__item">
+                <label class="check-item">
+                  <input
+                    type="checkbox"
+                    [checked]="estaSelecionado(fundamento.codigo)"
+                    [disabled]="parada.parada()"
+                    [attr.aria-describedby]="
+                      idsDeDescricao('f-desc-' + fundamento.codigo, 'recusa-fundamentos')
+                    "
+                    [attr.aria-invalid]="recusas().has('fundamentos') || null"
+                    (change)="alternarFundamento(fundamento.codigo)"
+                  />
+                  <span class="pagamento-fundamentos__nome">{{ fundamento.nome }}</span>
+                </label>
+                <p class="field__hint" [id]="'f-desc-' + fundamento.codigo">
+                  {{ fundamento.descricao }}
+                </p>
+              </li>
+            }
+          </ul>
+        </div>
       }
     </div>
   }
