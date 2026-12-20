@@ -4,6 +4,7 @@ export const NOMES_DAS_GRAVACOES: Record<RecursoDoProcesso, { oQue: string }> = 
   taxa: { oQue: 'A taxa de inscrição' },
   provaPresencial: { oQue: 'A prova presencial' },
   distribuicao: { oQue: 'A distribuição de vagas' },
+  preenchimentoDasVagas: { oQue: 'O preenchimento das vagas' },
   opcoesDeCurso: { oQue: 'As opções de curso' },
   etapas: { oQue: 'As etapas' },
   documentosExigidos: { oQue: 'Os documentos exigidos' },

@@ -10,6 +10,7 @@ export type RecursoDoProcesso =
   | 'provaPresencial'
   | 'taxa'
   | 'distribuicao'
+  | 'preenchimentoDasVagas'
   | 'opcoesDeCurso'
   | 'etapas'
   | 'documentosExigidos'

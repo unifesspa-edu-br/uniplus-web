@@ -41,6 +41,7 @@ import { TabelaDoQuadroComponent } from './secoes/tabela-do-quadro.component';
 import { ConferenciaDoQuadro } from './servicos/conferencia-do-quadro.service';
 import { EstadoDoPassoDeVagas } from './servicos/estado-do-passo-de-vagas';
 import { GravacaoDasVagas } from './servicos/gravacao-das-vagas.service';
+import { GravacaoDoPreenchimento } from './servicos/gravacao-do-preenchimento.service';
 import { SimulacaoDoQuadro } from './servicos/simulacao-do-quadro.service';
 import { totalDeVagasInformadas } from './totais-do-quadro';
 
@@ -95,6 +96,7 @@ interface DonoDaTrocaDeRegra {
     SimulacaoDoQuadro,
     ConferenciaDoQuadro,
     GravacaoDasVagas,
+    GravacaoDoPreenchimento,
     provePassoDoWizard(VagasPassoComponent),
   ],
 })

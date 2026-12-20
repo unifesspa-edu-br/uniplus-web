@@ -7,7 +7,11 @@ import {
   referenciaDaRecusa,
   type ReferenciaAoSuporte,
 } from '@uniplus/shared-core/http';
-import { OrigemCandidatosCodigo, ProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
+import {
+  OrigemCandidatosCodigo,
+  ProcessosSeletivosApi,
+  type DefinirPreenchimentoDasVagasRequest,
+} from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
 import { ValidacaoDoPasso } from '../../../processo-seletivo.models';
@@ -31,6 +35,7 @@ import {
   TEXTO_OPCOES_ACIMA_DAS_OFERTAS,
 } from '../opcoes-de-curso';
 import { EstadoDoPassoDeVagas } from './estado-do-passo-de-vagas';
+import { GravacaoDoPreenchimento } from './gravacao-do-preenchimento.service';
 
 /** Uma gravação do passo, na ordem em que o servidor a aceita, com o que diz ao concluir. */
 interface EtapaDeGravacao {
@@ -48,20 +53,51 @@ export class GravacaoDasVagas {
   private readonly cadastro = inject(CadastroInicial);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly camposPressupostos = inject(GravacaoDosCamposPressupostos);
+  private readonly preenchimento = inject(GravacaoDoPreenchimento);
 
-  gravar(processoId: string): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    return gravarNoPasso(this.store, () => this.gravarVagas(processoId));
+  gravar(
+    processoId: string,
+    bloco: DefinirPreenchimentoDasVagasRequest | null = null,
+  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
+    return gravarNoPasso(this.store, () => this.gravarVagas(processoId, bloco));
   }
 
-  private async gravarVagas(processoId: string): Promise<ValidacaoDoPasso | RespostaDescartada> {
+  private async gravarVagas(
+    processoId: string,
+    bloco: DefinirPreenchimentoDasVagasRequest | null,
+  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const geracao = this.store.geracao();
     this.limparRecusas();
     const recusa = await this.gravarOpcoesEDistribuicao(processoId, geracao);
     if (recusa !== null) return recusa;
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    return this.gravarPreenchimentoEAcompanhar(processoId, bloco, geracao);
+  }
+
+  private async gravarPreenchimentoEAcompanhar(
+    processoId: string,
+    bloco: DefinirPreenchimentoDasVagasRequest | null,
+    geracao: number,
+  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
+    const resultado = await this.preenchimento.gravar(processoId, bloco);
+    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    if (!resultado.ok) return this.recusaDoPreenchimento(resultado);
     const acompanhamento = await this.acompanharAsRegrasDasModalidades(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     return acompanhamento;
+  }
+
+  private recusaDoPreenchimento(falha: {
+    problem: ProblemDetails;
+    inconclusiva: boolean;
+  }): ValidacaoDoPasso {
+    this.store.vagasGravadasDefasadas.set(true);
+    const texto =
+      falha.problem.errors?.map((causa) => causa.message).join(' ') ||
+      this.problemI18n.resolve(falha.problem).title;
+    return recusaDoServidor(falha.problem, [
+      `A distribuição de vagas foi gravada. O preenchimento das vagas não: ${texto}`,
+    ]);
   }
 
   limparRecusas(): void {

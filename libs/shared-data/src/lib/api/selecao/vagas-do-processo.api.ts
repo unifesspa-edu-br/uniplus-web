@@ -6,6 +6,7 @@ import type {
   ConfiguracaoDistribuicaoVagasDto,
   ConfiguracaoDistribuicaoVagasInput,
   DefinirOpcoesDeCursoRequest,
+  DefinirPreenchimentoDasVagasRequest,
 } from './processos-seletivos.contrato';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
@@ -15,6 +16,22 @@ import { SELECAO_BASE_PATH } from './tokens';
 export class VagasDoProcessoApi {
   private readonly http = inject(HttpClient);
   private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
+
+  /**
+   * Substitui o bloco inteiro: as três regras, a ordem e o quadro. A omissão de uma
+   * regra obrigatória é recusada com 422; omitir o momento apaga o valor anterior.
+   */
+  definirPreenchimentoDasVagas(
+    processoSeletivoId: string,
+    bloco: DefinirPreenchimentoDasVagasRequest,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.put<ApiResult<void>>(
+      this.rotas.doProcesso(processoSeletivoId, 'preenchimento-das-vagas'),
+      bloco,
+      { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
+    );
+  }
 
   /**
    * POST `/api/selecao/processos-seletivos/{id}/distribuicao-vagas/simulacao`

@@ -136,6 +136,7 @@ export type {
   DefinirFadaRequest,
   DefinirClassificacaoRequest,
   DefinirOpcoesDeCursoRequest,
+  DefinirPreenchimentoDasVagasRequest,
   DefinirOpcoesDeclaradasRequest,
   DefinirAtendimentoEspecializadoRequest,
   EtapaProcessoDto,
