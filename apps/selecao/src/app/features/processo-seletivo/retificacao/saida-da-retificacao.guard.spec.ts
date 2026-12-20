@@ -5,6 +5,7 @@ import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guar
 import { PermissaoDeEnviarARetificacao } from './permissao-de-enviar-a-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
+import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-vagas-da-retificacao.service';
 
 const permitido = signal(true);
 const envio = signal('parado');
@@ -28,6 +29,10 @@ describe('Saída da retificação', () => {
     TestBed.configureTestingModule({
       providers: [
         SaidaDaRetificacao,
+        {
+          provide: PreenchimentoDasVagasDaRetificacao,
+          useValue: { temEscolhaEmAndamento: () => false },
+        },
         { provide: ConfirmacaoDeSaida, useValue: { confirmar } },
         { provide: PermissaoDeEnviarARetificacao, useValue: { podeEnviar: permitido } },
         {

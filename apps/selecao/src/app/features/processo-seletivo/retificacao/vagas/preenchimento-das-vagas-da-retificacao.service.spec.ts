@@ -11,6 +11,10 @@ import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacao } from './preenchimento-das-vagas-da-retificacao.service';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
 import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
+import { SaidaDaRetificacao } from '../saida-da-retificacao.guard';
+import { PublicacaoDaRetificacao } from '../publicacao-da-retificacao';
+import { PermissaoDeEnviarARetificacao } from '../permissao-de-enviar-a-retificacao';
+import { ConfirmacaoDeSaida } from '../../wizard/shared/saida-com-ato-digitado.guard';
 
 const ocupacao = {
   codigo: 'O',
@@ -37,6 +41,19 @@ beforeEach(() => {
     providers: [
       RetificacaoEmEdicao,
       PreenchimentoDasVagasDaRetificacao,
+      SaidaDaRetificacao,
+      { provide: ConfirmacaoDeSaida, useValue: { confirmar: () => false } },
+      { provide: PermissaoDeEnviarARetificacao, useValue: { podeEnviar: () => true } },
+      {
+        provide: PublicacaoDaRetificacao,
+        useFactory: () => ({
+          edicao: TestBed.inject(RetificacaoEmEdicao),
+          envio: { estado: () => ({ estado: 'parado' }) },
+          ato: { preenchido: () => false },
+          arquivos: { preenchido: () => false },
+          ciclos: { marcados: () => [] },
+        }),
+      },
       {
         provide: CatalogoDasRegrasDoPreenchimento,
         useValue: { regras, situacao: signal('pronta') },
@@ -51,6 +68,22 @@ beforeEach(() => {
       },
     ],
   });
+});
+it('avisa sobre escolha parcial e deixa de avisar depois do descarte', () => {
+  regras.set([ocupacao, { ...ocupacao, codigo: 'P' }, quadro, { ...quadro, codigo: 'R' }]);
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  abrir(edicao);
+  const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
+  const saida = TestBed.inject(SaidaDaRetificacao);
+  TestBed.tick();
+  expect(saida.preenchido()).toBe(false);
+  expect(saida.pendente()).toBe(false);
+  servico.escolher('ocupacao', { codigo: 'O', versao: '1' });
+  expect(saida.preenchido()).toBe(true);
+  expect(saida.pendente()).toBe(true);
+  edicao.descartar();
+  expect(saida.preenchido()).toBe(false);
+  expect(saida.pendente()).toBe(false);
 });
 it('aplica opções únicas uma vez e preserva o bloco existente', () => {
   const edicao = TestBed.inject(RetificacaoEmEdicao);

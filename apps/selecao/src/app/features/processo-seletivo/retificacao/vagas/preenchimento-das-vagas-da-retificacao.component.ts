@@ -36,11 +36,6 @@ import { normalizarLinhasDoQuadro } from './normalizar-linhas-do-quadro';
     RegraDoPreenchimentoComponent,
     RecusasDoCampoComponent,
   ],
-  providers: [
-    PreenchimentoDasVagasDaRetificacao,
-    RegrasDeDistribuicaoDoDocumento,
-    CatalogoDasRegrasDoPreenchimento,
-  ],
   templateUrl: './preenchimento-das-vagas-da-retificacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

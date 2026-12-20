@@ -44,6 +44,19 @@ export class PreenchimentoDasVagasDaRetificacao {
     explicitas: readonly Parte[];
   } | null>(null);
   private readonly avisoInterno = signal<{ revisao: number; texto: string } | null>(null);
+  readonly temEscolhaEmAndamento = computed(() => {
+    const andamento = this.andamento();
+    return (
+      !this.bloco() &&
+      !this.distribuicao.temOfertaAberta() &&
+      andamento?.revisao === this.edicao.revisaoDaEdicao() &&
+      [
+        andamento.escolha.regraDeOcupacao,
+        andamento.escolha.regraDoQuadro,
+        andamento.escolha.regraDoMomento,
+      ].some(Boolean)
+    );
+  });
   readonly aviso = computed(() => {
     const aviso = this.avisoInterno();
     return aviso?.revisao === this.edicao.revisaoDaEdicao() ? aviso.texto : null;

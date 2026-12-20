@@ -3,6 +3,7 @@ import type { ActivatedRouteSnapshot, CanDeactivateFn, Route } from '@angular/ro
 import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { PermissaoDeEnviarARetificacao } from './permissao-de-enviar-a-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
+import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-vagas-da-retificacao.service';
 
 export const saidaDaRetificacaoGuard: CanDeactivateFn<{ confirmarSaida(): boolean }> = (
   pagina,
@@ -24,10 +25,12 @@ export class SaidaDaRetificacao {
   private readonly publicacao = inject(PublicacaoDaRetificacao);
   private readonly permissao = inject(PermissaoDeEnviarARetificacao);
   private readonly confirmacao = inject(ConfirmacaoDeSaida);
+  private readonly preenchimento = inject(PreenchimentoDasVagasDaRetificacao);
   /** Há algo digitado ou escolhido que se perde ao descartar ou ao sair. */
   readonly preenchido = computed(
     () =>
       this.publicacao.edicao.alterada() ||
+      this.preenchimento.temEscolhaEmAndamento() ||
       this.publicacao.edicao.entradasInvalidas.temAlguma() ||
       this.publicacao.edicao.faltasDasDatas().length > 0 ||
       this.publicacao.ato.preenchido() ||
