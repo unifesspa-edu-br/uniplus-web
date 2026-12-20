@@ -32,6 +32,8 @@ import {
   PublicacaoDoProcesso,
 } from '../wizard/passos/revisao/servicos/publicacao-do-processo.service';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import {
   LinkDoProcessoJaCriadoComponent,
   processoJaCriado,
@@ -39,12 +41,15 @@ import {
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 
+export const ID_DO_MOTIVO_DA_PUBLICACAO = 'motivo-da-publicacao-em-andamento';
+
 @Component({
   selector: 'sel-acao-de-publicar-rascunho',
   imports: [
     DialogoDeConfirmacaoDaPublicacaoComponent,
     LinkDoProcessoJaCriadoComponent,
     FalhaDaApiComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   templateUrl: './acao-de-publicar-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,6 +72,9 @@ export class AcaoDePublicarRascunhoComponent {
     () => this.impedido() || this.store.salvando() || this.operacoes.aguardaConfirmacao(),
   );
   protected readonly verificando = signal(false);
+  protected readonly emAndamento = computed(() => this.verificando() || this.store.salvando());
+  protected readonly idDoMotivoDaPublicacao = ID_DO_MOTIVO_DA_PUBLICACAO;
+  protected readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
   protected readonly rascunhoAindaExiste = signal(false);
   protected readonly falhaDaVerificacao = signal(false);
   protected readonly problemaDaVerificacao = signal<ProblemDetails | null>(null);
@@ -111,7 +119,7 @@ export class AcaoDePublicarRascunhoComponent {
 
   protected async repetirPublicacao(): Promise<void> {
     const envio = this.operacoes.envio();
-    if (envio.tipo !== 'sem-resposta' || this.store.salvando()) return;
+    if (envio.tipo !== 'sem-resposta' || this.emAndamento()) return;
     await this.publicar(envio.pedido);
   }
 
@@ -138,7 +146,7 @@ export class AcaoDePublicarRascunhoComponent {
 
   protected async verificarPublicacao(): Promise<void> {
     const id = this.store.processoSeletivoId();
-    if (!id || this.verificando()) return;
+    if (!id || this.emAndamento()) return;
     const geracao = this.store.geracao();
     this.iniciarVerificacao();
     try {

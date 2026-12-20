@@ -43,7 +43,8 @@
     <button
       class="btn btn--secondary"
       type="button"
-      [disabled]="verificando() || store.salvando()"
+      [attr.aria-disabled]="emAndamento() || null"
+      [attr.aria-describedby]="emAndamento() ? idDoMotivoDaPublicacao : null"
       (click)="verificarPublicacao()"
     >
       Conferir publicação
@@ -52,13 +53,20 @@
       <button
         class="btn btn--secondary"
         type="button"
-        [disabled]="store.salvando() || verificando()"
+        [attr.aria-disabled]="emAndamento() || null"
+        [attr.aria-describedby]="emAndamento() ? idDoMotivoDaPublicacao : null"
         (click)="repetirPublicacao()"
       >
         Repetir a publicação
       </button>
     }
   </div>
+}
+@if (emAndamento()) {
+  <sel-motivo-da-indisponibilidade
+    [identificador]="idDoMotivoDaPublicacao"
+    [texto]="textoDaAcaoEmAndamento"
+  />
 }
 <button
   class="btn btn--primary"
