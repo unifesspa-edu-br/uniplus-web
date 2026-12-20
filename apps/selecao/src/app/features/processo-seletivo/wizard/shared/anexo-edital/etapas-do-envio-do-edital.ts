@@ -15,18 +15,13 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { soFaltaConfirmar } from '../envio-de-arquivo';
 import { EnvioDoEdital } from '../envio-do-edital.service';
 import { comSituacaoConsultada, estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
-
-const ENVIO_EM_ANDAMENTO =
-  'Há um envio de edital em andamento. Aguarde a conclusão antes de escolher outro arquivo.';
-const EDITAL_JA_ANEXADO =
-  'O edital já foi anexado e não pode ser substituído. Para trocar o arquivo, cadastre um novo processo seletivo.';
-const CONFIRMACAO_SEM_RESPOSTA =
-  'A confirmação do edital anterior ficou sem resposta e pode ter sido registrada. Use "Tentar novamente" antes de escolher outro arquivo.';
-const SEM_PROCESSO =
-  'O cadastro do processo precisa estar concluído antes de anexar o edital. Volte à identificação e avance.';
-
-const CONFIRMACAO_INDEFINIDA =
-  'Não é possível saber se o edital foi registrado; use "Tentar novamente" para repetir a mesma confirmação.';
+import {
+  ENVIO_EM_ANDAMENTO,
+  EDITAL_JA_ANEXADO,
+  CONFIRMACAO_SEM_RESPOSTA,
+  SEM_PROCESSO,
+  CONFIRMACAO_INDEFINIDA,
+} from './textos-do-envio-do-edital';
 
 export function editalEmEnvio(item: UploadItem | undefined): boolean {
   return (
