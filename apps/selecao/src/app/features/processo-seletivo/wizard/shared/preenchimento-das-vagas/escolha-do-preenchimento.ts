@@ -26,7 +26,7 @@ function escolher(
   return regra ? { codigo: regra.codigo, versao: regra.versao } : null;
 }
 
-function mesmaRegra(a: RegraEscolhida | null, b: RegraEscolhida | null): boolean {
+export function mesmaRegra(a: RegraEscolhida | null, b: RegraEscolhida | null): boolean {
   return a === b || (a !== null && b !== null && a.codigo === b.codigo && a.versao === b.versao);
 }
 

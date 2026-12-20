@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import {
   campos,
   montar,
@@ -34,13 +34,32 @@ const casos = documentos.flatMap((estados) =>
         : estados[parte] === 'FORA_SEM_SUBSTITUTA'
           ? []
           : ['regra'];
-    return valores.map((valor) => ({ estados, parte, valor, nome: nome(estados, parte, valor) }));
+    return valores
+      .filter(
+        (valor) =>
+          !(parte === 'momento' && estados.momento === 'SEM_REGRA' && valor === 'sem regra'),
+      )
+      .map((valor) => ({ estados, parte, valor, nome: nome(estados, parte, valor) }));
   }),
 );
 const invalidos = documentos.flatMap((estados) =>
   partes.map((parte) => ({ estados, parte, nome: nome(estados, parte, 'inválida') })),
 );
 type Contexto = ReturnType<typeof montar>;
+
+it.each(documentos.filter((estados) => estados.momento === 'SEM_REGRA'))(
+  'mantém o momento sem regra quando já está sem regra: $ocupacao, $quadro',
+  (estados) => {
+    const c = montar(estados);
+    const aplicar = vi.spyOn(c.edicao, 'aplicar');
+    expect(c.servico.escolher('momento', null)).toEqual([]);
+    expect(c.edicao.documento()?.preenchimentoDasVagas).toEqual(c.bloco);
+    expect(aplicar).not.toHaveBeenCalled();
+    expect(c.servico.temEscolhaEmAndamento()).toBe(false);
+    expect(c.servico.aviso()).toBeNull();
+    expect(c.saida.preenchido()).toBe(false);
+  },
+);
 
 function escolha(parte: Parte, valor: string) {
   return valor === 'sem regra' ? null : novas[parte];
