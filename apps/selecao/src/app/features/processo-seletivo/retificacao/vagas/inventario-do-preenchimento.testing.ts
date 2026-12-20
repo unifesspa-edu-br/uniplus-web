@@ -173,7 +173,7 @@ function provedoresDaTela(regras: RegraCatalogoDto[]) {
   ];
 }
 
-export function montarTela(estados: Estados, extra?: Parte) {
+export function montarTelaComPublicacao(estados: Estados, extra?: Parte) {
   configurar(estados);
   TestBed.overrideComponent(PreenchimentoDasVagasDaRetificacaoComponent, {
     remove: { providers: [CatalogoDasRegrasDoPreenchimento, RegrasDeDistribuicaoDoDocumento] },
@@ -184,5 +184,9 @@ export function montarTela(estados: Estados, extra?: Parte) {
   abrir(blocoInicial(estados));
   const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
   fixture.detectChanges();
-  return fixture.nativeElement as HTMLElement;
+  return { fixture, publicacao: TestBed.inject(PublicacaoDaRetificacao) };
+}
+
+export function montarTela(estados: Estados, extra?: Parte) {
+  return montarTelaComPublicacao(estados, extra).fixture.nativeElement as HTMLElement;
 }
