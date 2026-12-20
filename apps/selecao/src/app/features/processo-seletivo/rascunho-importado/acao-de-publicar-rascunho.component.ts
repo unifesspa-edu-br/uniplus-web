@@ -40,8 +40,10 @@ import {
 } from './link-do-processo-ja-criado.component';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
-
-export const ID_DO_MOTIVO_DA_PUBLICACAO = 'motivo-da-publicacao-em-andamento';
+import {
+  ID_DO_MOTIVO_DA_PUBLICACAO,
+  IDS_DO_MOTIVO_DA_PUBLICACAO,
+} from './motivo-da-publicacao-impedida';
 
 @Component({
   selector: 'sel-acao-de-publicar-rascunho',
@@ -56,7 +58,8 @@ export const ID_DO_MOTIVO_DA_PUBLICACAO = 'motivo-da-publicacao-em-andamento';
 })
 export class AcaoDePublicarRascunhoComponent {
   protected readonly processoJaCriado = processoJaCriado;
-  readonly impedido = input(false);
+  readonly motivoDoImpedimento = input<string | null>(null);
+  protected readonly idsDoMotivoDaPublicacao = IDS_DO_MOTIVO_DA_PUBLICACAO;
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly operacoes = inject(OperacoesDePublicacaoDoRascunho);
   private readonly conferencia = inject(ConferenciaDaPublicacao);
@@ -68,11 +71,12 @@ export class AcaoDePublicarRascunhoComponent {
   private readonly rascunhos = inject(RascunhosDeProcessosSeletivosApi);
   private readonly leitura = inject(RascunhoAbertoService);
   private readonly cadastro = inject(CadastroInicial);
-  protected readonly publicacaoImpedida = computed(
-    () => this.impedido() || this.store.salvando() || this.operacoes.aguardaConfirmacao(),
-  );
+  protected readonly publicacaoImpedida = computed(() => this.motivoDoImpedimento() !== null);
   protected readonly verificando = signal(false);
   protected readonly emAndamento = computed(() => this.verificando() || this.store.salvando());
+  protected readonly motivoEmAndamento = computed(
+    () => this.emAndamento() || this.motivoDoImpedimento() === ID_DO_MOTIVO_DA_PUBLICACAO,
+  );
   protected readonly idDoMotivoDaPublicacao = ID_DO_MOTIVO_DA_PUBLICACAO;
   protected readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
   protected readonly rascunhoAindaExiste = signal(false);

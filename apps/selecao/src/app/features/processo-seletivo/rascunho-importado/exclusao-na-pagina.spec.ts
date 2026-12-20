@@ -23,7 +23,8 @@ describe('exclusão na página', () => {
     confirmarExclusao(tela);
     const pedido = tela.http.expectOne(rascunho);
     expect(pedido.request.method).toBe('DELETE');
-    expect(botao(tela, 'Publicar').disabled).toBe(true);
+    expect(botao(tela, 'Publicar').getAttribute('aria-disabled')).toBe('true');
+    botao(tela, 'Publicar').click();
     tela.http.expectNone(`${rascunho}/publicacao`);
     pedido.flush(null, { status: 204, statusText: 'No Content' });
     await aguardar();

@@ -31,7 +31,7 @@ class RecusasSimuladas {
 
 @Component({ selector: 'sel-acao-de-publicar-rascunho', template: '' })
 class AcaoSimulada {
-  readonly impedido = input(false);
+  readonly motivoDoImpedimento = input<string | null>(null);
 }
 
 const problema = {

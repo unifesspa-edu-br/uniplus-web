@@ -27,9 +27,13 @@
 @if (operacoes.aguardaConfirmacao() && operacoes.envio().tipo !== 'enviando') {
   <div class="alert alert--warning" role="alert">
     @if (operacoes.envio().tipo === 'aceita') {
-      <p>A publicação foi aceita. Confira a publicação para acompanhar a confirmação.</p>
+      <p [id]="idsDoMotivoDaPublicacao.confirmacao">
+        A publicação foi aceita. Confira a publicação para acompanhar a confirmação.
+      </p>
     } @else {
-      <p>Publicação não confirmada. Confira a publicação ou repita o envio.</p>
+      <p [id]="idsDoMotivoDaPublicacao.confirmacao">
+        Publicação não confirmada. Confira a publicação ou repita o envio.
+      </p>
     }
     @if (rascunhoAindaExiste()) {
       <p>O processo importado ainda existe e a publicação pode estar em andamento.</p>
@@ -62,7 +66,7 @@
     }
   </div>
 }
-@if (emAndamento()) {
+@if (motivoEmAndamento()) {
   <sel-motivo-da-indisponibilidade
     [identificador]="idDoMotivoDaPublicacao"
     [texto]="textoDaAcaoEmAndamento"
@@ -71,7 +75,8 @@
 <button
   class="btn btn--primary"
   type="button"
-  [disabled]="publicacaoImpedida()"
+  [attr.aria-disabled]="publicacaoImpedida() || null"
+  [attr.aria-describedby]="motivoDoImpedimento()"
   (click)="pedirConfirmacao()"
 >
   Publicar

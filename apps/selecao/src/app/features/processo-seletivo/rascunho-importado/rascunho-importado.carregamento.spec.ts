@@ -89,7 +89,7 @@ function substituirComponentesDeApoio() {
   TestBed.overrideComponent(PublicacaoDoRascunhoComponent, {
     set: {
       imports: [AcaoDePublicarRascunhoComponent],
-      template: '<sel-acao-de-publicar-rascunho [impedido]="impedido()" />',
+      template: '<sel-acao-de-publicar-rascunho [motivoDoImpedimento]="motivoDoImpedimento()" />',
     },
   });
   TestBed.overrideComponent(VisualizacaoDoDocumentoComponent, { set: { template: '' } });
@@ -102,7 +102,7 @@ function obterBotao(elemento: HTMLElement, seletor: string): HTMLButtonElement {
 }
 
 function verificarBloqueio(botao: HTMLButtonElement, validar: ReturnType<typeof vi.fn>) {
-  expect(botao.disabled).toBe(true);
+  expect(botao.getAttribute('aria-disabled')).toBe('true');
   botao.click();
   expect(validar).not.toHaveBeenCalled();
 }

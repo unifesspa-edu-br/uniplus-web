@@ -246,10 +246,20 @@ describe('ação de publicação do rascunho', () => {
     expect(persistir).not.toHaveBeenCalled();
   });
   it('impede a ação quando há revisão divergente ou fase desconhecida', () => {
-    const { tela, persistir } = montar();
-    tela.componentRef.setInput('impedido', true);
+    const { tela, validar, persistir } = montar();
+    tela.componentRef.setInput('motivoDoImpedimento', 'motivo');
     tela.detectChanges();
-    expect((tela.nativeElement.querySelector('button') as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (tela.nativeElement.querySelector('button') as HTMLButtonElement).getAttribute(
+        'aria-disabled',
+      ),
+    ).toBe('true');
+    (tela.nativeElement.querySelector('button') as HTMLButtonElement).click();
+    tela.detectChanges();
+    expect(validar).not.toHaveBeenCalled();
+    const dialogo = tela.debugElement.query(By.directive(DialogoSimulado))
+      .componentInstance as DialogoSimulado;
+    expect(dialogo.confirmacao()).toBeNull();
     expect(persistir).not.toHaveBeenCalled();
   });
   it('mostra as causas no quadro da ação somente quando a publicação não foi confirmada', () => {

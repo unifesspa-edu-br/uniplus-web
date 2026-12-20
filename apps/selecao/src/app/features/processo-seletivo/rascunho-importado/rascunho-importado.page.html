@@ -33,11 +33,15 @@
 @if (leitura.revisaoDivergente()) {
 <div class="alert alert--warning" role="alert">
   @if (operacoes.aguardaConfirmacao()) { @if (operacoes.envio().tipo === 'aceita') {
-  <p>O processo importado mudou. Confira a publicação para acompanhar a confirmação.</p>
+  <p [id]="idsDoMotivoDaPublicacao.revisao">
+    O processo importado mudou. Confira a publicação para acompanhar a confirmação.
+  </p>
   } @else {
-  <p>O processo importado mudou. Confira a publicação ou repita o envio pendente.</p>
+  <p [id]="idsDoMotivoDaPublicacao.revisao">
+    O processo importado mudou. Confira a publicação ou repita o envio pendente.
+  </p>
   } } @else {
-  <p>{{ mensagemDeRascunhoDesatualizado }}</p>
+  <p [id]="idsDoMotivoDaPublicacao.revisao">{{ mensagemDeRascunhoDesatualizado }}</p>
   <button class="btn btn--secondary" type="button" (click)="carregar()">
     Recarregar o processo importado
   </button>
@@ -48,10 +52,15 @@
   <h2 id="conferencia-titulo" class="step-section__title">Conferência</h2>
   <ui-falha-de-leitura
     titulo="Não foi possível carregar os tipos de fase"
+    [idMensagem]="idsDoMotivoDaPublicacao.catalogo"
     [leitura]="leituraDoCatalogo"
   />
   @if (fases().codigosDesconhecidos.length > 0 && !catalogo.carregando() && !catalogo.erro()) {
-  <p class="alert alert--warning quebra-palavra-longa" role="alert">
+  <p
+    class="alert alert--warning quebra-palavra-longa"
+    role="alert"
+    [id]="idsDoMotivoDaPublicacao.fases"
+  >
     Não é possível publicar. Tipos de fase desconhecidos: {{ fases().codigosDesconhecidos.join(', ')
     }}.
   </p>
@@ -84,13 +93,15 @@
   titulo="Não foi possível carregar a configuração"
   [leitura]="leituraDosEsquemas"
 />
-<p>Recarregue a configuração antes de publicar.</p>
+<p [id]="idsDoMotivoDaPublicacao.configuracao">Recarregue a configuração antes de publicar.</p>
 } @else if (esquemas(); as contrato) {
 <sel-visualizacao-do-documento [documento]="estado.documento" [esquemas]="contrato" />
 } @else {
-<p role="status">Aguarde o carregamento da configuração antes de publicar.</p>
+<p role="status" [id]="idsDoMotivoDaPublicacao.configuracao">
+  Aguarde o carregamento da configuração antes de publicar.
+</p>
 }
-<sel-publicacao-do-rascunho [impedido]="publicacaoImpedida()" />
+<sel-publicacao-do-rascunho [motivoDoImpedimento]="motivoDaPublicacao()" />
 <sel-cadastro-do-processo-do-rascunho (recarregar)="carregar()" />
 <sel-importacao-do-documento-corrigido
   (recarregar)="carregar()"
