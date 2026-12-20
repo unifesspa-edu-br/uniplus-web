@@ -112,12 +112,12 @@ describe('DistribuicoesDoProcessoComponent: consulta, autorização e estados', 
   it('bloqueia a atualização repetida enquanto a consulta corre', async () => {
     cenario.codigosPermitidos.set([ACOMPANHAR]);
     await cenario.mostrar(ID_A);
-    expect(cenario.botao('Atualizar')?.disabled).toBe(true);
+    expect(cenario.botao('Atualizar')?.getAttribute('aria-disabled')).toBe('true');
     cenario.botao('Atualizar')?.click();
     await cenario.atualizarTela();
     cenario.http.expectOne(rota(ID_A)).flush(distribuicoes(ID_A));
     await cenario.atualizarTela();
-    expect(cenario.botao('Atualizar')?.disabled).toBe(false);
+    expect(cenario.botao('Atualizar')?.getAttribute('aria-disabled')).toBeNull();
   });
 
   it('o botão Atualizar consulta de novo depois de uma leitura bem-sucedida', async () => {

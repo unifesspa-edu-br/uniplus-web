@@ -8,8 +8,8 @@
     />
   } @else if (atual.estado !== 'permissoes-indisponiveis') {
     <div class="cabecalho">
-      <div class="cabecalho__estado" aria-live="polite" role="status">
-        @if (atual.estado === 'aguardando' || atual.estado === 'lendo') {
+      <div class="cabecalho__estado" aria-live="polite" role="status" [id]="idDoEstado">
+        @if (consulta.emEspera()) {
           Carregando indicadores…
         } @else if (atual.estado === 'recusado') {
           <ui-alert variant="danger"
@@ -27,7 +27,8 @@
       <button
         class="btn btn--secondary"
         type="button"
-        [disabled]="atual.estado === 'lendo' || atual.estado === 'aguardando'"
+        [attr.aria-disabled]="consulta.emEspera() ? 'true' : null"
+        [attr.aria-describedby]="consulta.emEspera() ? idDoEstado : null"
         (click)="consulta.atualizar()"
       >
         Atualizar
