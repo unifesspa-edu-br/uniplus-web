@@ -213,7 +213,8 @@
                   class="btn btn--secondary acao-de-etapa"
                   type="button"
                   (click)="cronograma.acrescentarEtapa(item.grupo.controls.codigo.value)"
-                  [disabled]="!edicaoLiberada()"
+                  [attr.aria-disabled]="!edicaoLiberada() || null"
+                  [attr.aria-describedby]="idDoMotivo()"
                 >
                   Acrescentar etapa nesta fase
                 </button>

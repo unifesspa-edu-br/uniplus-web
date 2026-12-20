@@ -182,6 +182,11 @@ export class FormularioDoCronograma {
     this.etapas.clear();
   }
 
+  moverFase(indice: number, direcao: -1 | 1): void {
+    if (!this.edicaoLiberada()) return;
+    this.sequencia.mover(indice, direcao);
+  }
+
   moverEtapa(indice: number, direcao: -1 | 1): void {
     if (!this.edicaoLiberada()) return;
     this.sequenciaDasEtapas.mover(indice, direcao);

@@ -110,6 +110,7 @@ export class CronogramaPassoComponent {
       : `A fase ${fase.nome} passou a ser a primeira do cronograma e deixou de estar marcada como no mesmo momento da anterior.`;
   });
   readonly edicaoLiberada = this.cronograma.edicaoLiberada;
+  protected readonly idDoMotivo = this.cronograma.idDoMotivo;
   private readonly versaoDoFormulario = this.cronograma.versao;
 
   constructor() {
