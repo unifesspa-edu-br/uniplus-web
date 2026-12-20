@@ -1,6 +1,6 @@
 <p class="step-subtitle">Informe os dados de identificação do Processo Seletivo.</p>
-@if (camposDoComandoBloqueados() && !store.emConsulta()) {
-  <p class="alert alert--info" role="status">
+@if (store.processoSeletivoId() !== null && !store.emConsulta()) {
+  <p id="identificacao-aviso-ja-criado" class="alert alert--info" role="status">
     O cadastro inicial já foi criado no sistema. Nome, tipo do processo, unidade administradora e
     origem dos candidatos não podem mais ser alterados por aqui. O município e o identificador
     legível podem ser corrigidos enquanto o processo for rascunho.

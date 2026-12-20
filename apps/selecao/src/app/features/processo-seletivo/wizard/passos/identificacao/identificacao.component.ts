@@ -101,7 +101,6 @@ export class IdentificacaoPassoComponent {
    * depois de criado, nome, unidade e origem ficam somente-leitura, porque o
    * contrato não expõe atualização deles.
    */
-  readonly camposDoComandoBloqueados = computed(() => this.store.cadastroInicialCongelado());
   /**
    * Uma criação sem resposta definitiva precisa ser repetida com o mesmo corpo,
    * senão a mesma chave devolve `body_mismatch` e a correção seguinte cria um

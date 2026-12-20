@@ -159,7 +159,7 @@ describe('IdentificacaoPassoComponent', () => {
       .flush(PROCESSO_ID, { status: 201, statusText: 'Created' });
     await tick();
     await criado;
-    expect(componente.camposDoComandoBloqueados()).toBe(true);
+    expect(store.cadastroInicialCongelado()).toBe(true);
   });
 
   /**
