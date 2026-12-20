@@ -74,6 +74,23 @@ describe('Motivos dos botões das fases', () => {
     );
   });
 
+  it.each(['#cr-fase-subir-0', '#cr-fase-descer-2'])(
+    'mantém o aviso ao acionar %s na ponta',
+    (seletor) => {
+      abrir();
+      tela.cronograma.fases.at(1).controls.noMesmoMomentoDaAnterior.setValue(true);
+      tela.cronograma.sequencia.mover(1, -1);
+      tela.detectar();
+      const ordem = tela.cronograma.linhaDoTempo().map((item) => item.grupo);
+      const aviso = tela.cronograma.sequencia.primeiraFaseDesmarcada();
+      expect(aviso).not.toBeNull();
+      botao(seletor).click();
+      tela.detectar();
+      expect(tela.cronograma.sequencia.primeiraFaseDesmarcada()).toBe(aviso);
+      expect(tela.cronograma.linhaDoTempo().map((item) => item.grupo)).toEqual(ordem);
+    },
+  );
+
   it('mantém o foco ao tentar subir a primeira fase', async () => {
     abrir();
     document.body.appendChild(tela.nativo);
