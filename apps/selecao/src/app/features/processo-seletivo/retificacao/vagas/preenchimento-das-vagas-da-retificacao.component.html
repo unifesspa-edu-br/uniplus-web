@@ -1,4 +1,4 @@
-@if (escolha.conjunto().length) {
+@if (escolha.conjunto().length || grupos().semCampo.length) {
   <section aria-labelledby="retificacao-preenchimento-titulo">
     <h2 id="retificacao-preenchimento-titulo">Preenchimento das vagas</h2>
     @if (grupos().semCampo.length) {
@@ -6,7 +6,8 @@
         <sel-recusas-do-campo id="retificacao-preenchimento-geral" [recusas]="grupos().semCampo" />
       </div>
     }
-    @if (situacao() !== 'pronta') {
+    @if (!escolha.conjunto().length) {
+    } @else if (situacao() !== 'pronta') {
       <p>
         {{
           situacao() === 'falhou'
@@ -40,7 +41,7 @@
             [escolhida]="escolha.escolha().regraDeOcupacao"
             [mostraOpcaoUnica]="false"
             [somenteLeitura]="distribuicao.temOfertaAberta()"
-            (escolher)="escolha.escolher('ocupacao', $event); regraAlterada.emit('ocupacao')"
+            (escolher)="alterarRegra('ocupacao', $event)"
           />
           <sel-recusas-do-campo id="retificacao-recusa-ocupacao" [recusas]="grupos().ocupacao" />
         </div>
@@ -67,7 +68,7 @@
             [escolhida]="escolha.escolha().regraDoQuadro"
             [mostraOpcaoUnica]="false"
             [somenteLeitura]="distribuicao.temOfertaAberta()"
-            (escolher)="escolha.escolher('quadro', $event); regraAlterada.emit('quadro')"
+            (escolher)="alterarRegra('quadro', $event)"
           />
           <sel-recusas-do-campo id="retificacao-recusa-quadro" [recusas]="grupos().quadro" />
         </div>
@@ -100,7 +101,7 @@
               [mostraOpcaoUnica]="false"
               [aceitaSemRegra]="true"
               [somenteLeitura]="distribuicao.temOfertaAberta()"
-              (escolher)="escolha.escolher('momento', $event); regraAlterada.emit('momento')"
+              (escolher)="alterarRegra('momento', $event)"
             />
             <sel-recusas-do-campo id="retificacao-recusa-momento" [recusas]="grupos().momento" />
           </div>
