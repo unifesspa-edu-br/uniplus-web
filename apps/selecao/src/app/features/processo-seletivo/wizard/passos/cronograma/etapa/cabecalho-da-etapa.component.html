@@ -24,7 +24,7 @@
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="cronograma.moverEtapa(posicao, -1)"
-    [attr.aria-disabled]="!edicaoLiberada() || posicao === 0 || null"
+    [attr.aria-disabled]="bloqueadoNoMovimento(-1) || null"
     [attr.aria-describedby]="motivoDoMovimento(-1)"
     [attr.aria-label]="'Subir ' + rotuloDaEtapa"
   >
@@ -34,7 +34,7 @@
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="cronograma.moverEtapa(posicao, 1)"
-    [attr.aria-disabled]="!edicaoLiberada() || posicao === etapas.length - 1 || null"
+    [attr.aria-disabled]="bloqueadoNoMovimento(1) || null"
     [attr.aria-describedby]="motivoDoMovimento(1)"
     [attr.aria-label]="'Descer ' + rotuloDaEtapa"
   >

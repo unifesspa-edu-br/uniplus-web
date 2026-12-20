@@ -39,6 +39,20 @@ describe('Motivos dos botões das etapas', () => {
     expect(tela.cronograma.etapas.controls).toEqual(etapas);
   });
 
+  it('mantém os movimentos indisponíveis sem motivo da página', () => {
+    abrir();
+    tela.motivoAtual.set(null);
+    tela.store.salvando.set(true);
+    tela.detectar();
+    for (const [posicao, acao] of [
+      [0, 'Subir'],
+      [2, 'Descer'],
+    ] as const) {
+      expect(botao(posicao, acao).getAttribute('aria-disabled')).toBe('true');
+      expect(botao(posicao, acao).getAttribute('aria-describedby')).toBeNull();
+    }
+  });
+
   it('explica os limites do processo e mantém disponíveis as ações do meio', () => {
     abrir();
     for (const [posicao, acao, texto] of [

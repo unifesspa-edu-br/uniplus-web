@@ -45,8 +45,7 @@ export class NovaFaseComponent {
   );
   protected readonly bloqueio = bloqueioComMotivo(
     razoesDaNovaFase({
-      edicaoLiberada: this.edicaoLiberada,
-      idDoMotivo: this.idDoMotivo,
+      cronograma: this.cronograma,
       unidadesSemLista: this.unidadesSemLista,
       catalogoDeUnidades: this.catalogoDeUnidades,
       semFasesDisponiveis: this.semFasesDisponiveis,

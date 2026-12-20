@@ -1,23 +1,14 @@
 import { type Signal } from '@angular/core';
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
+import type { FormularioDoCronograma } from '../servicos/formulario-do-cronograma.service';
 import { CatalogoDeUnidadesDoCadastro } from '../catalogos/catalogo-de-unidades-do-cadastro.service';
 
 interface SituacaoDaNovaFase {
-  edicaoLiberada: Signal<boolean>;
-  idDoMotivo: Signal<string | null>;
+  cronograma: Pick<FormularioDoCronograma, 'edicaoLiberada' | 'idDoMotivo'>;
   unidadesSemLista: Signal<boolean>;
   catalogoDeUnidades: CatalogoDeUnidadesDoCadastro;
   semFasesDisponiveis: Signal<boolean>;
   semEscolha: Signal<boolean>;
-}
-
-function razaoDaEdicao(situacao: SituacaoDaNovaFase) {
-  return {
-    ativa: () => !situacao.edicaoLiberada(),
-    // Lido na hora de decidir, não na criação da lista.
-    get valor() {
-      return situacao.idDoMotivo();
-    },
-  };
 }
 
 function razoesDasUnidades(situacao: SituacaoDaNovaFase) {
@@ -33,7 +24,10 @@ function razoesDasUnidades(situacao: SituacaoDaNovaFase) {
 
 export function razoesDaNovaFase(situacao: SituacaoDaNovaFase) {
   return [
-    razaoDaEdicao(situacao),
+    razaoDaEdicaoParada(
+      () => !situacao.cronograma.edicaoLiberada(),
+      situacao.cronograma.idDoMotivo,
+    ),
     ...razoesDasUnidades(situacao),
     { ativa: () => situacao.semFasesDisponiveis(), valor: 'cr-nova-fase-sem-fases-disponiveis' },
     { ativa: () => situacao.semEscolha(), valor: 'cr-nova-fase-sem-escolha' },
