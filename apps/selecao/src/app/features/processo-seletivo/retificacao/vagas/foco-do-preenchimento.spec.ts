@@ -95,6 +95,32 @@ it('foca o alerta geral quando não há modalidades', () => {
   tela.remove();
 });
 
+const documentoComDuasLinhas = {
+  distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }, { codigo: 'B' }] }],
+  preenchimentoDasVagas: {
+    regraDeOcupacao: { codigo: 'O', versao: '1' },
+    regraDoQuadroDeRemanejamento: { codigo: 'Q', versao: '1' },
+    ordemDeOcupacao: ['A', 'B'],
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }, { modalidadeCodigo: 'B', destinos: [] }],
+  },
+} as unknown as DocumentoDaConfiguracao;
+
+it.each(['ordemDeOcupacao', 'quadroDeRemanejamento'])(
+  'mostra e foca no alerta a recusa de índice inexistente em %s',
+  (campo) => {
+    TestBed.inject(RetificacaoEmEdicao).abrir({ id: 'p', versao: 1, etag: 'v', documento: documentoComDuasLinhas });
+    const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+    fixture.componentRef.setInput('recusas', [recusa(`${campo}/99`)]);
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(tela);
+    expect(tela.querySelector('[role="alert"]')?.textContent).toContain('Recusa');
+    expect(focarPrimeiraRecusa(tela)).toBe(true);
+    expect(document.activeElement).toBe(tela.querySelector('[role="alert"]'));
+    tela.remove();
+  },
+);
+
 it.each([
   ['regraDeOcupacao', false],
   ['ordemDeOcupacao/1', true],

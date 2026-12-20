@@ -58,6 +58,8 @@ export class PreenchimentoDasVagasDaRetificacaoComponent {
     recusasPorGrupoDoPreenchimento(this.recusas(), {
       regras: this.escolha.conjunto().length > 0 && this.situacao() === 'pronta',
       bloco: this.escolha.bloco() !== null,
+      ordem: this.escolha.bloco()?.ordemDeOcupacao?.length ?? 0,
+      quadro: this.escolha.bloco()?.quadroDeRemanejamento?.length ?? 0,
     }),
   );
   protected readonly linhasDaOrdem = computed(() =>

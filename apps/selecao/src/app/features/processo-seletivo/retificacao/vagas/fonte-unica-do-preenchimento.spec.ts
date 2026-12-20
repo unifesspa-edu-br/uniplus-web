@@ -233,3 +233,10 @@ it('com oferta aberta não grava e lê a escolha somente do bloco', () => {
   expect(servico.escolha()).toEqual(escolhaDoBloco);
   expect(aplicar).not.toHaveBeenCalled();
 });
+
+it('oculta a escolha parcial quando a distribuição passa a ser aberta', () => {
+  const { servico } = escolherOcupacaoInicial();
+  expect(servico.escolha().regraDeOcupacao?.codigo).toBe('O');
+  aberta.set(true);
+  expect(servico.escolha()).toEqual(vazia);
+});
