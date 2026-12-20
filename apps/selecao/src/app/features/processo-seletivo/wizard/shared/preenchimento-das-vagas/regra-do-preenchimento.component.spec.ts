@@ -85,6 +85,36 @@ describe('RegraDoPreenchimentoComponent', () => {
     campos[1].click();
     expect(receber).toHaveBeenCalledWith({ codigo: 'A', versao: '2' });
   });
+  it('permite substituir regra indisponível pela única opção', () => {
+    const f = montar([regra]);
+    f.componentRef.setInput('mostraOpcaoUnica', false);
+    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '0' });
+    f.detectChanges();
+    const receber = vi.fn();
+    f.componentInstance.escolher.subscribe(receber);
+    const campos: NodeListOf<HTMLInputElement> = f.nativeElement.querySelectorAll('input');
+    expect(campos).toHaveLength(1);
+    expect(campos[0].checked).toBe(false);
+    campos[0].click();
+    expect(receber).toHaveBeenCalledWith({ codigo: 'A', versao: '1' });
+  });
+  it.each([null, { codigo: 'A', versao: '1' }])(
+    'mantém texto para opção única com escolha %s',
+    (escolhida) => {
+      const f = montar([regra]);
+      f.componentRef.setInput('mostraOpcaoUnica', false);
+      f.componentRef.setInput('escolhida', escolhida);
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('input')).toBeNull();
+    },
+  );
+  it('mantém texto quando a exibição da opção única está ativa e a escolha é indisponível', () => {
+    const f = montar([regra]);
+    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '0' });
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('input')).toBeNull();
+    expect(f.nativeElement.textContent).toContain('Regra A — versão 1');
+  });
   it('oferece e emite ausência de regra para o momento', () => {
     const f = montar([regra, outra]);
     f.componentRef.setInput('aceitaSemRegra', true);

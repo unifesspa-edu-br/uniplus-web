@@ -129,6 +129,43 @@ it('mostra no DOM o mesmo que a configuração do envio leva', () => {
   ).toEqual(enviado.quadroDeRemanejamento[0].destinos);
 });
 
+const blocoComRegraIndisponivel = {
+  regraDeOcupacao: { codigo: 'ANTIGA', versao: '1' },
+  regraDoQuadroDeRemanejamento: { codigo: 'Q', versao: '1' },
+  ordemDeOcupacao: ['ANTIGA'],
+  quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+};
+const blocoComRegraSubstituta = {
+  ...blocoComRegraIndisponivel,
+  regraDeOcupacao: { codigo: 'O', versao: '1' },
+  ordemDeOcupacao: ['A'],
+};
+
+function abrirComRegraIndisponivel(): RetificacaoEmEdicao {
+  const documento = {
+    distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }],
+    preenchimentoDasVagas: blocoComRegraIndisponivel,
+  } as unknown as DocumentoDaConfiguracao;
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'versao', documento });
+  return edicao;
+}
+
+it('permite substituir a regra gravada indisponível pela única opção compatível', () => {
+  regras.set([ocupacao, quadro]);
+  const edicao = abrirComRegraIndisponivel();
+  const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+  fixture.detectChanges();
+  const radio = fixture.nativeElement.querySelector(
+    'sel-regra-do-preenchimento input',
+  ) as HTMLInputElement;
+  expect(radio.checked).toBe(false);
+  radio.click();
+  fixture.detectChanges();
+  expect(edicao.documento()?.preenchimentoDasVagas).toEqual(blocoComRegraSubstituta);
+  expect(fixture.nativeElement.querySelector('[role="status"]')).toBeNull();
+});
+
 function montar(modalidades: string[]): HTMLElement {
   const documento = {
     distribuicaoVagas: [{ modalidades: modalidades.map((codigo) => ({ codigo })) }],
