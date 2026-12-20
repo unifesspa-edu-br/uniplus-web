@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { textoDaSituacaoDasOpcoes, type SituacaoDasOpcoes } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
@@ -36,11 +37,6 @@ export interface IdsDoPrazo {
 }
 
 const SUFIXO_DA_OPCAO_FORA_DO_VOCABULARIO = 'não é mais oferecida';
-
-function idsPresentes(ids: readonly (string | undefined)[]): string | null {
-  const presentes = ids.filter((id): id is string => !!id);
-  return presentes.length > 0 ? presentes.join(' ') : null;
-}
 
 /**
  * Um prazo do recurso: o valor e a unidade, sob a legenda que diz de qual prazo se trata. Serve ao
@@ -124,25 +120,25 @@ export class PrazoDoRecursoComponent {
     this.invalido(this.recusasDaUnidade(), this.faltaDaUnidade()),
   );
   protected readonly descritoPeloValor = computed(() =>
-    idsPresentes([
-      this.valorNaoAceito() ? `${this.ids().valor}-nao-aceito` : undefined,
+    idsDeDescricao(
+      this.valorNaoAceito() ? `${this.ids().valor}-nao-aceito` : null,
       this.descritoPor(
         this.recusasDoValor(),
         this.ids().recusasDoValor,
-        this.faltaDoValor() === null ? undefined : this.idDaFaltaDoValor(),
-      ) ?? undefined,
-    ]),
+        this.faltaDoValor() === null ? null : this.idDaFaltaDoValor(),
+      ),
+    ),
   );
   protected readonly descritaPelaUnidade = computed(() =>
     this.descritoPor(
       this.recusasDaUnidade(),
       this.ids().recusasDaUnidade,
-      this.faltaDaUnidade() === null ? undefined : this.idDaFaltaDaUnidade(),
-      this.semUnidadeParaEscolher() ? this.ids().situacao : undefined,
+      this.faltaDaUnidade() === null ? null : this.idDaFaltaDaUnidade(),
+      this.semUnidadeParaEscolher() ? this.ids().situacao : null,
     ),
   );
   protected readonly descritaPelaSituacao = computed(() =>
-    idsPresentes([this.recusasDaUnidade().length > 0 ? this.ids().recusasDaUnidade : undefined]),
+    idsDeDescricao(this.recusasDaUnidade().length > 0 ? this.ids().recusasDaUnidade : null),
   );
 
   constructor() {
@@ -186,14 +182,14 @@ export class PrazoDoRecursoComponent {
   private descritoPor(
     recusas: readonly RecusaOrdenada[],
     idDasRecusas: string,
-    idDaFalta: string | undefined,
-    idDaSituacao?: string,
+    idDaFalta: string | null,
+    idDaSituacao: string | null = null,
   ): string | null {
-    return idsPresentes([
-      this.ids().ajuda,
+    return idsDeDescricao(
+      this.ids().ajuda ?? null,
       idDaSituacao,
       idDaFalta,
-      recusas.length > 0 ? idDasRecusas : undefined,
-    ]);
+      recusas.length > 0 ? idDasRecusas : null,
+    );
   }
 }

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { GuardaDaVagaCodigo } from '@uniplus/shared-data/selecao';
 import { EscolhaComExplicacaoComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CatalogoDasOpcoesDoRecurso } from '../../passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { focarAposRenderizar } from '../foco-apos-renderizar';
@@ -68,6 +69,7 @@ const AVISO_SEM_OPCAO = 'Nenhuma opção disponível.';
 export class ParametrosDoRecursoComponent {
   private readonly catalogo = inject(CatalogoDasOpcoesDoRecurso);
   private readonly injetor = inject(Injector);
+  protected readonly idsDeDescricao = idsDeDescricao;
 
   readonly parametros = input.required<ParametrosDoRecurso>();
   readonly leitura = input.required<LeituraDoRecurso>();

@@ -1,4 +1,5 @@
 import type { ArquivoEmEnvio } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
@@ -142,7 +143,7 @@ export interface EstadoDoNomeDoAnexo {
   readonly erro: string | null;
   readonly recusas: readonly RecusaOrdenada[];
   readonly invalido: boolean;
-  readonly descritoPor: string;
+  readonly descritoPor: string | null;
 }
 
 export function estadoDoNomeDoAnexo(
@@ -158,12 +159,12 @@ export function estadoDoNomeDoAnexo(
   };
 }
 
-function idsDoNome(id: string, comErro: boolean, comRecusa: boolean): string {
-  return [
+function idsDoNome(id: string, comErro: boolean, comRecusa: boolean): string | null {
+  return idsDeDescricao(
     `anexo-nome-dica-${id}`,
-    ...(comErro ? [`anexo-nome-erro-${id}`] : []),
-    ...(comRecusa ? [`anexo-nome-recusa-${id}`] : []),
-  ].join(' ');
+    comErro ? `anexo-nome-erro-${id}` : null,
+    comRecusa ? `anexo-nome-recusa-${id}` : null,
+  );
 }
 
 export function campoDoAnexo(campo: string): { posicao: number; resto: string } | null {

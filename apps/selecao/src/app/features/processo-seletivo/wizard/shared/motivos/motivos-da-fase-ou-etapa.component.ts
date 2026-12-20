@@ -11,6 +11,7 @@ import {
 import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '@uniplus/shared-data/configuracao';
 import type { MotivoDeDecisaoDto } from '@uniplus/shared-data/selecao';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { focarAposRenderizarSeSemFoco } from '../foco-apos-renderizar';
 import type { ModoDaSecao } from '../modo-da-secao';
@@ -161,11 +162,10 @@ export class MotivosDaFaseOuEtapaComponent {
   }
 
   protected descritoPor(grupo: GrupoDeMotivos, motivo: MotivoOferecido): string | null {
-    const ids = [
+    return idsDeDescricao(
       grupo.declarado ? null : this.idDoAviso(grupo),
       this.temRecusa(motivo) ? this.idDaRecusa(motivo) : null,
-    ].filter((id) => id !== null);
-    return ids.length === 0 ? null : ids.join(' ');
+    );
   }
 
   /**
