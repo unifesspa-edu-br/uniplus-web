@@ -14,14 +14,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { HttpContext } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import type { Observable } from 'rxjs';
 import {
   ProblemI18nService,
   isApiOk,
-  type ApiResult,
   type ProblemDetails,
   ChaveDeSubstituicao,
   comChave,
@@ -34,7 +31,6 @@ import {
   DocumentosEAtosDoProcessoApi,
   type AtoDoProcessoDto,
   type AtoPublicadoDto,
-  type ProdutoPrevistoDto,
 } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
@@ -73,17 +69,12 @@ import {
   type ModoDaPublicacao,
 } from './modo-da-publicacao';
 import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
-import { pedidoDoAto, pedidoDoItem, type DadosDoItem } from './pedido-do-ato';
+import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
 
 const TAMANHO_MAXIMO_DO_PRINCIPAL_MB = TAMANHO_MAXIMO_DO_ANEXO_MB;
 const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
-
-interface EnvioDaPublicacao {
-  readonly pedido: object;
-  readonly enviar: (contexto: HttpContext) => Observable<ApiResult<AtoPublicadoDto>>;
-}
 
 /**
  * O formulário lateral que publica um documento avulso do processo, corrige um ato já publicado
@@ -262,7 +253,7 @@ export class PublicarDocumentoComponent {
     if (principal === undefined || this.publicando()) return;
 
     const { resultado, inconclusiva } = await this.enviarPublicacao(
-      this.montarEnvio(principal.documentoAPublicarId),
+      montarEnvio(this.origemDoEnvio(), principal.documentoAPublicarId),
     );
     if (isApiOk(resultado)) {
       this.concluirPublicacao();
@@ -327,49 +318,16 @@ export class PublicarDocumentoComponent {
     }
   }
 
-  private montarEnvio(documentoPrincipalId: string): EnvioDaPublicacao {
-    const item = this.item();
-    return item === null
-      ? this.envioDoAtoAvulso(documentoPrincipalId)
-      : this.envioDoItem(item, documentoPrincipalId);
-  }
-
-  private envioDoItem(item: ProdutoPrevistoDto, documentoPrincipalId: string): EnvioDaPublicacao {
-    const politicaConfirmada =
-      this.politica() !== null && this.form.controls.politicaDeDivulgacaoConfirmada.value;
-    const pedido = pedidoDoItem(
-      this.dadosDoPedido(),
-      documentoPrincipalId,
-      this.anexos.confirmados(),
-      politicaConfirmada,
-    );
-    const processoId = this.processoId();
+  private origemDoEnvio(): OrigemDoEnvio {
     return {
-      pedido,
-      enviar: (contexto) => this.api.publicarProdutoPrevisto(processoId, item.id, pedido, contexto),
-    };
-  }
-
-  private envioDoAtoAvulso(documentoPrincipalId: string): EnvioDaPublicacao {
-    const tipoAtoCodigo = this.form.controls.tipoAtoCodigo.value;
-    const dados = { ...this.dadosDoPedido(), tipoAtoCodigo };
-    const pedido = pedidoDoAto(dados, documentoPrincipalId, this.anexos.confirmados());
-    const processoId = this.processoId();
-    return {
-      pedido,
-      enviar: (contexto) => this.api.publicarAtoAvulso(processoId, pedido, contexto),
-    };
-  }
-
-  private dadosDoPedido(): DadosDoItem {
-    const valores = this.form.getRawValue();
-    const corrigidoEscolhido = this.escolheOAtoCorrigido() ? valores.atoCorrigidoId : null;
-    return {
-      numero: valores.numero,
-      dataDoAto: valores.dataDoAto,
-      assinante: valores.assinante,
-      atoCorrigidoId: this.atoDaCorrecao()?.id ?? corrigidoEscolhido,
-      motivoDaCorrecao: valores.motivoDaCorrecao,
+      api: this.api,
+      processoId: this.processoId(),
+      item: this.item(),
+      politicaExiste: this.politica() !== null,
+      valores: this.form.getRawValue(),
+      escolheAtoCorrigido: this.escolheOAtoCorrigido(),
+      atoDaCorrecao: this.atoDaCorrecao(),
+      anexos: this.anexos.confirmados(),
     };
   }
 
