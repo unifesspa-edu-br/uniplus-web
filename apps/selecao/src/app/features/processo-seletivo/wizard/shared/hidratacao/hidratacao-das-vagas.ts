@@ -3,6 +3,24 @@ import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import type { DistribuicaoDeVagas, ModalidadeDaOferta } from '../../processo-seletivo.models';
 import { decodificarComposicaoVagas } from '../../passos/vagas/composicao-de-vagas';
 import { comOfertasPropriasMarcadas } from '../../passos/vagas/padrao-do-edital';
+import type { PreenchimentoEscolhido } from '../preenchimento-das-vagas/escolha-do-preenchimento';
+
+export function preenchimentoDe(dto: ProcessoSeletivoDto): PreenchimentoEscolhido | null {
+  const bloco = dto.preenchimentoDasVagas;
+  if (!bloco) return null;
+  return {
+    regraDeOcupacao: regraEscolhidaDe(bloco.regraDeOcupacao),
+    regraDoQuadro: regraEscolhidaDe(bloco.regraDoQuadroDeRemanejamento),
+    regraDoMomento: bloco.regraDoMomentoDoRemanejamento
+      ? regraEscolhidaDe(bloco.regraDoMomentoDoRemanejamento)
+      : null,
+    ordemDeOcupacao: [...bloco.ordemDeOcupacao],
+  };
+}
+
+function regraEscolhidaDe(regra: { codigo: string; versao: string }) {
+  return { codigo: regra.codigo, versao: regra.versao };
+}
 
 type DistribuicaoGravada = ProcessoSeletivoDto['distribuicaoVagas'][number];
 type ModalidadeGravada = DistribuicaoGravada['modalidades'][number];

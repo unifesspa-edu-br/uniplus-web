@@ -17,6 +17,7 @@ import type {
   UploadItem,
 } from './identificacao.models';
 import type { DistribuicaoDeVagas } from './vagas.models';
+import type { PreenchimentoEscolhido } from '../shared/preenchimento-das-vagas/escolha-do-preenchimento';
 
 export interface WizardDraft {
   tipoProcesso: {
@@ -70,6 +71,7 @@ export interface WizardDraft {
   };
   vagas: {
     ofertas: DistribuicaoDeVagas[];
+    preenchimento: PreenchimentoEscolhido | null;
   };
   /**
    * O cronograma e as etapas que a fase de avaliação agrupa. As etapas moram aqui porque a fase
