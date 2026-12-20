@@ -50,9 +50,16 @@
   <button
     type="button"
     class="btn btn--secondary"
-    [disabled]="ehPadrao(filtro())"
-    (click)="numero.value = ''; filtroMudou.emit(padrao)"
+    [attr.aria-disabled]="semFiltroALimpar() ? 'true' : null"
+    [attr.aria-describedby]="semFiltroALimpar() ? idSemFiltroALimpar : null"
+    (click)="limpar(numero)"
   >
     Limpar filtros
   </button>
+  @if (semFiltroALimpar()) {
+    <sel-motivo-da-indisponibilidade
+      [identificador]="idSemFiltroALimpar"
+      [texto]="textoSemFiltro"
+    />
+  }
 </fieldset>

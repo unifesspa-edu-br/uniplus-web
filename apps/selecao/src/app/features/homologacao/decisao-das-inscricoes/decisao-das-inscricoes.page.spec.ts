@@ -13,6 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
+import { FaixaDeDeferimentoComponent } from './faixa-de-deferimento.component';
+import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { abrir, atualizar, contagem, lista } from './decisao-das-inscricoes.testing';
@@ -53,6 +55,21 @@ describe('DecisaoDasInscricoesPage', () => {
   });
   afterEach(() => http.verify());
   const responder = () => lista(http, url);
+  it('identifica os elementos da página sem repetição', async () => {
+    const fixture = await abrir();
+    responder().flush(['a', 'b', 'c'].map((inscricaoId) => ({ inscricaoId })));
+    await atualizar(fixture);
+    document.body.appendChild(fixture.nativeElement);
+    try {
+      const ids = Array.from(document.querySelectorAll('[id]'), (elemento) => elemento.id);
+      expect(document.querySelectorAll('#estado-da-lista-de-decisoes')).toHaveLength(1);
+      expect(ids).toContain('nenhuma-decisao-na-pagina');
+      [0, 1, 2].forEach((indice) => expect(ids).toContain('bloqueio-decisao-' + indice));
+      expect(new Set(ids).size).toBe(ids.length);
+    } finally {
+      fixture.nativeElement.remove();
+    }
+  });
   it('relê após publicação informada pelo diálogo conjunto e oculta as ações', async () => {
     const fixture = await abrir();
     responder().flush([inscricaoSugerida]);
@@ -70,24 +87,41 @@ describe('DecisaoDasInscricoesPage', () => {
     expect(fixture.nativeElement.querySelector('table button')).toBeNull();
     http.match(() => true).forEach((req) => req.flush([]));
   });
-  it('mantém os botões desabilitados durante a releitura e os reabilita depois', async () => {
+  function conferirEstadoNaFaixa(fixture: Awaited<ReturnType<typeof abrir>>, id: string): void {
+    const faixa = fixture.debugElement.query(By.directive(FaixaDeDeferimentoComponent));
+    expect(faixa.componentInstance.idDoEstado()).toBe(id);
+    const botao = fixture.nativeElement.querySelector('sel-faixa-de-deferimento button');
+    expect(botao.getAttribute('aria-describedby')).toBe(id);
+  }
+  function conferirEstadoNaTabela(fixture: Awaited<ReturnType<typeof abrir>>, id: string): void {
+    const tabela = fixture.debugElement.query(By.directive(TabelaDasDecisoesComponent));
+    expect(tabela.componentInstance.idDoEstado()).toBe(id);
+    const botoes = fixture.nativeElement.querySelectorAll(
+      'tbody button',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(botoes).toHaveLength(2);
+    botoes.forEach((botao) => {
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      expect(botao.getAttribute('aria-describedby')).toBe(id);
+    });
+  }
+  function conferirEstadoDaLista(fixture: Awaited<ReturnType<typeof abrir>>): void {
+    const aviso = fixture.nativeElement.querySelector('#estado-da-lista-de-decisoes');
+    expect(aviso.getAttribute('role')).toBe('status');
+    conferirEstadoNaFaixa(fixture, aviso.id);
+    conferirEstadoNaTabela(fixture, aviso.id);
+  }
+  it('mantém os botões indisponíveis durante a releitura e os reabilita depois', async () => {
     const fixture = await abrir();
     responder().flush([inscricaoSugerida]);
     await atualizar(fixture);
-    const estado = fixture.debugElement.injector.get(EstadoDaDecisao);
-    estado.reler();
+    fixture.debugElement.injector.get(EstadoDaDecisao).reler();
     await atualizar(fixture);
-    const botoes = fixture.nativeElement.querySelectorAll('tbody button');
-    expect(botoes).toHaveLength(2);
-    expect([...botoes].every((botao) => (botao as HTMLButtonElement).disabled)).toBe(true);
-    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').disabled).toBe(
-      true,
-    );
+    conferirEstadoDaLista(fixture);
     responder().flush([inscricaoSugerida]);
     await atualizar(fixture);
-    expect(
-      fixture.nativeElement.querySelector('tbody button[aria-label^="Indeferir"]').disabled,
-    ).toBe(false);
+    const botao = fixture.nativeElement.querySelector('tbody button[aria-label^="Indeferir"]');
+    expect(botao.getAttribute('aria-disabled')).toBeNull();
     http.match(() => true).forEach((req) => req.flush([]));
   });
   it('mantém ações indisponíveis após publicação e erro na página posterior', async () => {

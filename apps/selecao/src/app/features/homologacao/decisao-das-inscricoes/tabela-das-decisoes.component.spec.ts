@@ -17,11 +17,80 @@ describe('TabelaDasDecisoesComponent', () => {
     });
     fixture = TestBed.createComponent(TabelaDasDecisoesComponent);
     elemento = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('idDoEstado', 'estado');
+    const aviso = document.createElement('p');
+    aviso.id = 'estado';
+    elemento.appendChild(aviso);
     fixture.componentRef.setInput('linhas', [linha]);
     fixture.componentRef.setInput('carregando', false);
     fixture.componentRef.setInput('podeAgir', true);
     fixture.componentRef.setInput('linkDasNotasDoEnem', null);
     fixture.detectChanges();
+  });
+
+  function conferirBloqueioDosBotoes(botoes: NodeListOf<HTMLButtonElement>): void {
+    expect(botoes[0].getAttribute('aria-describedby')).toBe('bloqueio-decisao-0');
+    expect(elemento.querySelector('#bloqueio-decisao-0')).not.toBeNull();
+    expect(botoes[1].getAttribute('aria-describedby')).toBe('estado');
+    botoes.forEach((botao) => {
+      expect(botao.hasAttribute('disabled')).toBe(false);
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      botao.click();
+    });
+  }
+  function conferirEstadoDoBotao(botao: HTMLButtonElement): void {
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.getAttribute('aria-describedby')).toBe('estado');
+    expect(elemento.querySelector('#estado')).not.toBeNull();
+  }
+
+  function liberarBotao(botao: HTMLButtonElement): void {
+    fixture.componentRef.setInput('carregando', false);
+    fixture.detectChanges();
+    expect(botao.hasAttribute('aria-disabled')).toBe(false);
+    expect(botao.hasAttribute('aria-describedby')).toBe(false);
+    botao.click();
+  }
+
+  it('impede ações durante o carregamento e mantém a explicação da linha', () => {
+    fixture.componentRef.setInput('carregando', true);
+    fixture.detectChanges();
+    const deferir = vi.spyOn(fixture.componentInstance.deferir, 'emit');
+    const indeferir = vi.spyOn(fixture.componentInstance.indeferir, 'emit');
+    const botoes = elemento.querySelectorAll('button');
+    conferirBloqueioDosBotoes(botoes);
+    expect(deferir).not.toHaveBeenCalled();
+    expect(indeferir).not.toHaveBeenCalled();
+  });
+
+  it('impede deferir linha permitida enquanto carrega e permite depois', () => {
+    const permitida = { ...linha, podeDeferir: true };
+    fixture.componentRef.setInput('linhas', [permitida]);
+    fixture.componentRef.setInput('carregando', true);
+    fixture.detectChanges();
+    const emitir = vi.spyOn(fixture.componentInstance.deferir, 'emit');
+    const botao = elemento.querySelector('tbody button') as HTMLButtonElement;
+    conferirEstadoDoBotao(botao);
+    botao.click();
+    expect(emitir).not.toHaveBeenCalled();
+    liberarBotao(botao);
+    expect(emitir).toHaveBeenCalledWith(permitida);
+  });
+
+  it('mantém identificadores distintos para três inscrições', () => {
+    fixture.componentRef.setInput('linhas', [
+      linhaDaDecisao({ inscricaoId: 'um' }),
+      linhaDaDecisao({ inscricaoId: 'dois' }),
+      linhaDaDecisao({ inscricaoId: 'tres' }),
+    ]);
+    fixture.detectChanges();
+    document.body.appendChild(elemento);
+    const identificadores = Array.from(document.querySelectorAll('[id]'), (item) => item.id);
+    expect(identificadores).toEqual(
+      expect.arrayContaining(['bloqueio-decisao-0', 'bloqueio-decisao-1', 'bloqueio-decisao-2']),
+    );
+    expect(new Set(identificadores).size).toBe(identificadores.length);
+    elemento.remove();
   });
 
   it('mostra colunas e número ausente sem dados pessoais', () => {
