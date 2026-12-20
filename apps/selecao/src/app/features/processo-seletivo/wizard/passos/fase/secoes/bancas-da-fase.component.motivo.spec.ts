@@ -103,4 +103,34 @@ describe('motivo dos candidatos atendidos', () => {
     expect(recusa).not.toBeNull();
     expect(recusa?.textContent).toContain('Recusado');
   });
+
+  it('repassa o motivo à lista de bancas', () => {
+    abrir();
+    parar();
+    const lista = tela.nativo.querySelector('sel-lista-de-bancas');
+    const tipo = lista?.querySelector('select[id$="-tipo"]');
+    const grupo = tipo?.closest('[role=group]');
+    const botao = grupo?.querySelector('button');
+    expect(botao?.textContent?.trim()).toBe('Acrescentar banca');
+    expect(grupo?.getAttribute('aria-describedby')).toBe('motivo-da-edicao');
+    expect(botao?.getAttribute('aria-describedby')).toBe('motivo-da-edicao');
+    expect(idsRepetidos(tela.nativo)).toEqual([]);
+  });
+
+  it('descreve o grupo de deliberação de cada banca', () => {
+    abrir();
+    parar();
+    const regras = tela.nativo.querySelectorAll('sel-regra-de-deliberacao');
+    expect(regras).toHaveLength(2);
+    for (const regra of regras) {
+      const grupo = regra.querySelector('[role="group"]');
+      expect(grupo?.getAttribute('aria-describedby')).toBe('motivo-da-edicao');
+      for (const campo of regra.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+        'input, select',
+      )) {
+        expect(campo.disabled).toBe(true);
+      }
+    }
+    expect(tela.nativo.querySelectorAll('#motivo-da-edicao')).toHaveLength(1);
+  });
 });

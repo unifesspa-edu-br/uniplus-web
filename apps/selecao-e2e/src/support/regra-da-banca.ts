@@ -38,7 +38,7 @@ export interface VotacaoEscolhida {
 }
 
 export const modoDaBanca = (banca: Locator): Locator =>
-  banca.getByLabel('Deliberação da banca', { exact: true });
+  banca.getByRole('combobox', { name: 'Deliberação da banca', exact: true });
 export const integrantesDaBanca = (banca: Locator): Locator =>
   banca.getByLabel('Integrantes titulares', { exact: true });
 export const encerramentoDaVotacao = (banca: Locator): Locator =>
