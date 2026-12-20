@@ -11,11 +11,25 @@ import {
   type DesfechoDaAbertura,
 } from '@uniplus/shared-core/http';
 import { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDoEdital } from '../envio-do-edital.service';
 import { classificarDocumentos, descreverDocumento, uploadItemDe } from '../hidratacao';
+import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { EtapasDoEnvioDoEdital } from './etapas-do-envio-do-edital';
+import { IDS_DO_MOTIVO_DO_EDITAL } from './motivo-do-bloqueio-do-edital';
+import {
+  ENVIO_EM_ANDAMENTO,
+  EDITAL_JA_ANEXADO,
+  CONFIRMACAO_SEM_RESPOSTA,
+} from './textos-do-envio-do-edital';
+
+const TEXTOS_DO_MOTIVO: Readonly<Record<string, string>> = {
+  [IDS_DO_MOTIVO_DO_EDITAL.envio]: ENVIO_EM_ANDAMENTO,
+  [IDS_DO_MOTIVO_DO_EDITAL.confirmado]: EDITAL_JA_ANEXADO,
+  [IDS_DO_MOTIVO_DO_EDITAL.confirmacao]: CONFIRMACAO_SEM_RESPOSTA,
+};
 
 const ABERTURA_DO_EDITAL_BLOQUEADA =
   'O navegador bloqueou a abertura do edital. Permita pop-ups para este endereço e tente de novo.';
@@ -32,7 +46,7 @@ const TAMANHO_MAXIMO_MB = 20;
  */
 @Component({
   selector: 'sel-anexo-edital',
-  imports: [FileUploadComponent, ValorEmConsultaComponent],
+  imports: [FileUploadComponent, ValorEmConsultaComponent, MotivoDaIndisponibilidadeComponent],
   templateUrl: './anexo-edital.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [EtapasDoEnvioDoEdital],
@@ -45,6 +59,13 @@ export class AnexoEditalComponent {
 
   protected readonly tamanhoMaximoMb = TAMANHO_MAXIMO_MB;
   protected readonly reverificando = signal(false);
+  protected readonly idsDoMotivo = IDS_DO_MOTIVO_DO_EDITAL;
+  protected readonly descricao = computed(() =>
+    idsDeDescricao('anexo-edital-upload-titulo', this.etapas.bloqueio.motivo()),
+  );
+  protected readonly textoDoMotivo = computed(
+    () => TEXTOS_DO_MOTIVO[this.etapas.bloqueio.motivo() ?? ''] ?? null,
+  );
 
   /** Documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   protected readonly abrindoDocumento = signal<string | null>(null);
@@ -64,7 +85,7 @@ export class AnexoEditalComponent {
         progresso: item.progress,
         mensagem: item.mensagem,
         podeTentarDeNovo: this.etapas.podeRetomar(),
-        podeRetirar: !this.etapas.anexoBloqueado(),
+        podeRetirar: !this.etapas.bloqueio.bloqueado(),
       },
     ];
   });
