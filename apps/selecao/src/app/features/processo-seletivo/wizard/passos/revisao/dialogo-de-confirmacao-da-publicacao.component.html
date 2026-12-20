@@ -22,7 +22,7 @@
         </div>
       }
     </dl>
-    @if (salvando()) {
+    @if (gravandoComODialogoAberto()) {
       <sel-motivo-da-indisponibilidade
         [identificador]="idDoMotivo"
         [texto]="textoDaAcaoEmAndamento"
@@ -34,7 +34,7 @@
       class="btn btn--tertiary"
       type="button"
       [attr.aria-disabled]="salvando() || null"
-      [attr.aria-describedby]="salvando() ? idDoMotivo : null"
+      [attr.aria-describedby]="gravandoComODialogoAberto() ? idDoMotivo : null"
       (click)="voltar()"
     >
       Voltar e corrigir
