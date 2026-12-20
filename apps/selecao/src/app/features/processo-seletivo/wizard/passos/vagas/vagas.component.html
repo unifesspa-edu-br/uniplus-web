@@ -120,7 +120,7 @@
         @if (estado.rolDaRegraEscolhida(); as rol) {
           <p class="field__hint">
             A regra escolhida determina estas {{ rol.length }} modalidades — não há escolha a fazer
-            aqui. Para compor livremente, escolha DISTRIB-VAGAS-INSTITUCIONAL.
+            aqui. Para compor livremente, escolha «{{ nomeDaRegraInstitucional() }}».
           </p>
 
           @if (reaplicarRolTemEfeito()) {
