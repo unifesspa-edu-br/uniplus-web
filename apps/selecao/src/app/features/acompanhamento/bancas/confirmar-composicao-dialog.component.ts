@@ -25,7 +25,12 @@ import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { EnviosDasBancas } from './envios-das-bancas';
 import { pedidoDeConfirmacao } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
-import { TEXTO_DA_RESPOSTA_INCERTA, erroDoCampo, recusaVista } from './recusas-da-composicao';
+import {
+  TEXTO_DA_RESPOSTA_INCERTA,
+  TEXTO_DO_ENVIO_SEM_RESPOSTA,
+  erroDoCampo,
+  recusaVista,
+} from './recusas-da-composicao';
 import { LIMITE_DA_PORTARIA, textoDoLimite } from './situacao-da-composicao';
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = { portaria_invalida: 'portaria' };
@@ -62,11 +67,21 @@ let semente = 0;
         <p class="field__hint">
           {{ resumo() }} Depois de confirmada, a pessoa só sai da composição por revogação.
         </p>
+        @if (envio().incerta()) {
+          <p class="field__hint" [id]="idDoCorpo + '-sem-resposta'">{{ textoSemResposta }}</p>
+        }
         <fieldset
-          role="none"
           [disabled]="envio().enviando() || envio().incerta()"
           style="border: 0; margin: 0; padding: 0; min-width: 0"
+          [attr.aria-describedby]="
+            envio().enviando()
+              ? idDoCorpo + '-andamento'
+              : envio().incerta()
+                ? idDoCorpo + '-sem-resposta'
+                : null
+          "
         >
+          <legend class="sr-only">Dados da confirmação da composição da banca</legend>
           <ui-text-input
             fieldLabel="Número da portaria"
             [hint]="dicaDaPortaria"
@@ -77,15 +92,16 @@ let semente = 0;
           />
         </fieldset>
       </div>
-      <p role="status" class="sr-only">
+      <p role="status" class="sr-only" [id]="idDoCorpo + '-andamento'">
         {{ envio().enviando() ? 'Confirmando a composição…' : '' }}
       </p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="envio().enviando()"
-          (click)="aberto.set(false)"
+          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+          (click)="cancelar()"
         >
           Cancelar
         </button>
@@ -94,10 +110,11 @@ let semente = 0;
           class="btn btn--primary"
           [attr.aria-disabled]="envio().enviando() ? 'true' : null"
           [attr.aria-busy]="envio().enviando() ? 'true' : null"
+          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
           (click)="confirmar()"
         >
           @if (envio().enviando()) {
-            <ui-spinner spinnerSize="sm" />
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
           }
           {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Confirmar composição' }}
         </button>
@@ -106,6 +123,7 @@ let semente = 0;
   `,
 })
 export class ConfirmarComposicaoDialogComponent {
+  protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 
   readonly local = input.required<LocalDaBanca>();
@@ -151,6 +169,10 @@ export class ConfirmarComposicaoDialogComponent {
       if (this.aberto() && this.pedidoIncerto().aceitaSemDono())
         untracked(() => this.concluirRetomado());
     });
+  }
+
+  protected cancelar(): void {
+    if (!this.envio().enviando()) this.aberto.set(false);
   }
 
   protected erroDaPortaria(): string {
