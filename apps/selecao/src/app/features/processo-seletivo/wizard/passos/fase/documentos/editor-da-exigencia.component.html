@@ -1,7 +1,9 @@
 @let identificador = resumo().id;
 <div class="doc-item__row">
   <div class="doc-item__info">
-    <span class="doc-item__name">{{ resumo().nome }}</span>
+    <span class="doc-item__name" [id]="idDaFase('doc-nome-' + identificador)">{{
+      resumo().nome
+    }}</span>
     @if (resumo().orientacao; as orientacao) {
       <span class="doc-item__desc">{{ orientacao }}</span>
     }
@@ -12,14 +14,20 @@
   <button
     class="btn btn--tertiary"
     type="button"
-    [disabled]="!cronograma.edicaoLiberada()"
+    [attr.aria-disabled]="!cronograma.edicaoLiberada() ? 'true' : null"
+    [attr.aria-describedby]="cronograma.idDoMotivo()"
     [attr.aria-label]="'Remover ' + resumo().nome"
-    (click)="remover.emit()"
+    (click)="removerDocumento()"
   >
     Remover
   </button>
 </div>
-<div class="doc-item__eixos">
+<div
+  class="doc-item__eixos"
+  role="group"
+  [attr.aria-labelledby]="idDaFase('doc-nome-' + identificador)"
+  [attr.aria-describedby]="cronograma.idDoMotivo()"
+>
   @if (aguardaFormulario()) {
     <p class="alert alert--info doc-item__aviso-formulario" role="status">
       O documento será gravado quando a fase tiver formulário (passo Formulários).
