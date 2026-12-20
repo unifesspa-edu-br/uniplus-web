@@ -10,10 +10,18 @@ const ROTA_DAS_EXIGENCIAS = new RegExp(
 
 export interface ExigenciasGravadas {
   readonly corpos: JsonDaApi<readonly RegraDeComprovacaoInformada[]>[];
+  espera: Promise<void> | null;
+  liberar: () => void;
   /** O código com que o servidor recusa o PUT; nulo, ele grava. */
   codigoDaRecusa: string | null;
   campoDaRecusa: string;
   mensagemDaRecusa: string;
+}
+
+export function pararAGravacaoDasExigencias(gravadas: ExigenciasGravadas): void {
+  gravadas.espera = new Promise<void>((resolver) => {
+    gravadas.liberar = resolver;
+  });
 }
 
 async function gravarAsExigencias(route: Route, gravadas: ExigenciasGravadas): Promise<void> {
@@ -21,6 +29,7 @@ async function gravarAsExigencias(route: Route, gravadas: ExigenciasGravadas): P
   if (requisicao.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
   const corpo: JsonDaApi<readonly RegraDeComprovacaoInformada[]> = requisicao.postDataJSON();
   gravadas.corpos.push(corpo);
+  if (gravadas.espera) await gravadas.espera;
   if (gravadas.codigoDaRecusa === null) return route.fulfill(SEM_CONTEUDO);
   const erro = {
     field: gravadas.campoDaRecusa,
@@ -37,6 +46,8 @@ async function gravarAsExigencias(route: Route, gravadas: ExigenciasGravadas): P
 export async function capturarAsExigencias(page: Page): Promise<ExigenciasGravadas> {
   const gravadas: ExigenciasGravadas = {
     corpos: [],
+    espera: null,
+    liberar: () => undefined,
     codigoDaRecusa: null,
     campoDaRecusa: '[0].documento.tipoDocumento.id',
     mensagemDaRecusa: 'x',
