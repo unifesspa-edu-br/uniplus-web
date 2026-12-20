@@ -10,6 +10,16 @@ const casos = [
 ] as const;
 
 describe('Ações da recusa no rascunho', () => {
+  it('associa e remove a descrição da repetição', () => {
+    const tela = montar(503, casos[1][1]);
+    const botao = tela.nativeElement.querySelector('button') as HTMLButtonElement;
+    tela.componentRef.setInput('descricao', 'aviso');
+    tela.detectChanges();
+    expect(botao.getAttribute('aria-describedby')).toBe('aviso');
+    tela.componentRef.setInput('descricao', null);
+    tela.detectChanges();
+    expect(botao.hasAttribute('aria-describedby')).toBe(false);
+  });
   function montar(status: number, code: string, indisponivel = false) {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const tela = TestBed.createComponent(AcoesDaRecusaNoRascunhoComponent);

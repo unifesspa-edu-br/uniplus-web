@@ -8,6 +8,18 @@ import {
   simularConfirmacao,
 } from './apoio-da-tela-de-publicacao.testing';
 
+it('mantém identificadores únicos durante outra ação', async () => {
+  const tela = await prepararPublicacao();
+  botao(tela, 'Cadastrar processo').click();
+  tela.fixture.detectChanges();
+  confirmarNoDialogo(tela, 'Cadastrar o processo?');
+  tela.http.expectOne(`${rascunho}/cadastro`);
+  tela.fixture.detectChanges();
+  const ids = [...document.querySelectorAll('[id]')].map((elemento) => elemento.id);
+  expect(ids).toContain('exclusao-outra-acao');
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
 it('avisa durante o cadastro e navega sem aviso depois da confirmação', async () => {
   const tela = await prepararPublicacao();
   const pergunta = simularConfirmacao(false);

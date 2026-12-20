@@ -66,7 +66,10 @@ describe('Exclusão do processo importado', () => {
         provideRouter([]),
         provedorDoStore(),
         provedorDaLeitura(),
-        { provide: OperacoesDePublicacaoDoRascunho, useValue: { aguardaConfirmacao: aguarda } },
+        {
+          provide: OperacoesDePublicacaoDoRascunho,
+          useValue: { aguardaConfirmacao: aguarda, envio: signal({ tipo: 'nao-enviada' }) },
+        },
         { provide: RascunhosDeProcessosSeletivosApi, useValue: { excluir } },
         { provide: NotificationService, useValue: { success } },
       ],
@@ -250,5 +253,38 @@ describe('Exclusão do processo importado', () => {
     expect(tela.botao.getAttribute('aria-disabled')).toBe('true');
     expect(excluir).not.toHaveBeenCalled();
     expect(tela.root.querySelector('dialog')?.open).toBe(false);
+  });
+  function conferirMotivoRetirado(tela: ReturnType<typeof montar>) {
+    expect(tela.root.querySelector('#exclusao-outra-acao')).toBeNull();
+    expect(tela.botao.hasAttribute('aria-describedby')).toBe(false);
+  }
+  function conferirBotaoIndisponivelComMotivo(tela: ReturnType<typeof montar>, texto: string) {
+    expect(tela.botao.getAttribute('aria-describedby')).toBe('exclusao-outra-acao');
+    expect(tela.root.querySelector('#exclusao-outra-acao')?.textContent).toBe(texto);
+    expect(tela.botao.getAttribute('aria-disabled')).toBe('true');
+    abrir(tela);
+    expect(excluir).not.toHaveBeenCalled();
+  }
+  it('descreve a exclusão enquanto outra ação ocorre', () => {
+    const tela = montar();
+    conferirMotivoRetirado(tela);
+    operacao.set(true);
+    tela.fixture.detectChanges();
+    conferirBotaoIndisponivelComMotivo(tela, 'Aguarde a ação em andamento terminar.');
+    operacao.set(false);
+    tela.fixture.detectChanges();
+    conferirMotivoRetirado(tela);
+  });
+  it.each([
+    ['publicação', 'A publicação aguarda confirmação: use «Conferir publicação».'],
+    ['revisão', 'O processo importado mudou: use «Recarregar o processo importado».'],
+  ])('explica a indisponibilidade por %s e retira o aviso', (causa, texto) => {
+    impedirPor(causa);
+    const tela = montar();
+    conferirBotaoIndisponivelComMotivo(tela, texto);
+    aguarda.set(false);
+    divergente.set(false);
+    tela.fixture.detectChanges();
+    conferirMotivoRetirado(tela);
   });
 });

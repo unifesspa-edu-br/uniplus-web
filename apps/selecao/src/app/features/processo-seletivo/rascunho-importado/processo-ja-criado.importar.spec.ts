@@ -44,7 +44,7 @@ function configurar() {
       },
       {
         provide: OperacoesDePublicacaoDoRascunho,
-        useValue: { aguardaConfirmacao: signal(false) },
+        useValue: { aguardaConfirmacao: signal(false), envio: signal({ tipo: 'nao-enviada' }) },
       },
       { provide: NotificationService, useValue: {} },
     ],

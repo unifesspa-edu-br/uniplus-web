@@ -30,12 +30,14 @@ describe('Cadastro do processo importado', () => {
   const salvando = signal(false);
   const divergente = signal(false);
   const operacao = signal(false);
+  const aguarda = signal(false);
   beforeEach(() => {
     cadastrarProcesso.mockReset();
     success.mockReset();
     salvando.set(false);
     divergente.set(false);
     operacao.set(false);
+    aguarda.set(false);
     TestBed.configureTestingModule({
       providers: [
         DocumentoCorrigidoGuardado,
@@ -64,7 +66,7 @@ describe('Cadastro do processo importado', () => {
         },
         {
           provide: OperacoesDePublicacaoDoRascunho,
-          useValue: { aguardaConfirmacao: signal(false) },
+          useValue: { aguardaConfirmacao: aguarda, envio: signal({ tipo: 'nao-enviada' }) },
         },
         { provide: RascunhosDeProcessosSeletivosApi, useValue: { cadastrarProcesso } },
         { provide: NotificationService, useValue: { success } },
@@ -188,8 +190,68 @@ describe('Cadastro do processo importado', () => {
     const tela = montar();
     abrir(tela);
     expect(tela.botao.getAttribute('aria-disabled')).toBe('true');
-    expect(tela.root.textContent).toContain('Aguarde a outra ação terminar.');
+    expect(tela.root.textContent).toContain('Aguarde a ação em andamento terminar.');
     expect(cadastrarProcesso).not.toHaveBeenCalled();
+  });
+  it('retira a descrição do cadastro ao terminar outra ação', () => {
+    operacao.set(true);
+    const tela = montar();
+    expect(tela.botao.getAttribute('aria-describedby')).toBe('cadastro-outra-acao');
+    operacao.set(false);
+    tela.fixture.detectChanges();
+    expect(tela.botao.hasAttribute('aria-describedby')).toBe(false);
+  });
+  function conferirMotivoRetirado(tela: ReturnType<typeof montar>, botao: HTMLButtonElement) {
+    expect(tela.root.querySelector('#cadastro-outra-acao')).toBeNull();
+    expect(botao.hasAttribute('aria-describedby')).toBe(false);
+  }
+  function conferirBotaoIndisponivelComMotivo(
+    tela: ReturnType<typeof montar>,
+    botao: HTMLButtonElement,
+  ) {
+    expect(botao.getAttribute('aria-describedby')).toBe('cadastro-outra-acao');
+    expect(tela.root.querySelector('#cadastro-outra-acao')?.textContent).toBe(
+      'Aguarde a ação em andamento terminar.',
+    );
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+  }
+  it('explica a publicação a conferir e retira o aviso quando liberado', () => {
+    aguarda.set(true);
+    const tela = montar();
+    expect(tela.root.querySelector('#cadastro-outra-acao')?.textContent).toBe(
+      'A publicação aguarda confirmação: use «Conferir publicação».',
+    );
+    expect(tela.botao.getAttribute('aria-describedby')).toBe('cadastro-outra-acao');
+    expect(tela.botao.getAttribute('aria-disabled')).toBe('true');
+    abrir(tela);
+    expect(cadastrarProcesso).not.toHaveBeenCalled();
+    aguarda.set(false);
+    tela.fixture.detectChanges();
+    conferirMotivoRetirado(tela, tela.botao);
+  });
+  async function prepararRepeticaoAposRecusa(status: number, code: string) {
+    cadastrarProcesso.mockReturnValue(of(apiFailure(problema(status, code), status, headers)));
+    const tela = montar();
+    await enviar(tela);
+    const repetir = [...tela.root.querySelectorAll('button')].find((item) =>
+      item.textContent?.includes('Repetir o cadastro'),
+    ) as HTMLButtonElement;
+    conferirMotivoRetirado(tela, repetir);
+    return { tela, repetir };
+  }
+  it.each([
+    [0, 'uniplus.client.network_error'],
+    [503, 'uniplus.concorrencia.espera_esgotada'],
+  ])('descreve a repetição indisponível após recusa %s', async (status, code) => {
+    const { tela, repetir } = await prepararRepeticaoAposRecusa(status, code);
+    operacao.set(true);
+    tela.fixture.detectChanges();
+    conferirBotaoIndisponivelComMotivo(tela, repetir);
+    repetir.click();
+    expect(cadastrarProcesso).toHaveBeenCalledOnce();
+    operacao.set(false);
+    tela.fixture.detectChanges();
+    conferirMotivoRetirado(tela, repetir);
   });
   it.each([
     [0, 'uniplus.client.network_error', true],

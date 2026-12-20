@@ -15,6 +15,7 @@ import {
 export class AcoesDaRecusaNoRascunhoComponent {
   readonly problema = input.required<ProblemDetails>();
   readonly indisponivel = input.required<boolean>();
+  readonly descricao = input<string | null>(null);
   readonly rotuloDeRepetir = input.required<string>();
   readonly id = input<string | null>(null);
   readonly recarregar = output<void>();
