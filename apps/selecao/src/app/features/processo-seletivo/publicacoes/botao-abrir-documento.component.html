@@ -1,6 +1,7 @@
 <button
   type="button"
   class="btn btn--tertiary btn--sm"
+  [attr.aria-describedby]="abrindo() !== null ? espera.id : null"
   [attr.aria-disabled]="abrindo() !== null ? 'true' : null"
   [attr.aria-busy]="abrindo() === documento().documentoAPublicarId || null"
   [attr.aria-label]="

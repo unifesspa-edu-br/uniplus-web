@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { BotaoAbrirDocumentoComponent } from './botao-abrir-documento.component';
 
@@ -40,5 +40,19 @@ describe('BotaoAbrirDocumentoComponent', () => {
     expect(botao.getAttribute('aria-label')).toBe(
       'Abrindo… o documento edital.pdf (abre em nova aba)',
     );
+  });
+  it('descreve a espera e recusa cliques enquanto qualquer documento abre', () => {
+    const fixture = criarBotao();
+    const abrir = vi.fn();
+    fixture.componentInstance.abrir.subscribe(abrir);
+    expect(botaoDe(fixture).hasAttribute('aria-describedby')).toBe(false);
+    for (const documento of ['doc-1', 'doc-2']) {
+      fixture.componentRef.setInput('abrindo', documento);
+      fixture.detectChanges();
+      expect(botaoDe(fixture).getAttribute('aria-describedby')).toBe('pub-page-espera-da-abertura');
+      expect(botaoDe(fixture).getAttribute('aria-disabled')).toBe('true');
+      botaoDe(fixture).click();
+    }
+    expect(abrir).not.toHaveBeenCalled();
   });
 });
