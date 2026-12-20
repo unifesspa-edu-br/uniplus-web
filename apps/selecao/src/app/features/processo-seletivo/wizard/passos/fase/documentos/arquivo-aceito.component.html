@@ -1,5 +1,4 @@
 <fieldset
-  [disabled]="desabilitado()"
   [attr.aria-describedby]="
     idsDeDescricao(
       listaVazia() || faltaFormatoMarcado() ? idBase() + '-formatos-erro' : null,
@@ -17,6 +16,8 @@
       <button
         type="button"
         class="btn btn--secondary btn--sm"
+        [attr.aria-disabled]="desabilitado() ? 'true' : null"
+        [attr.aria-describedby]="desabilitado() ? idDoMotivo() : null"
         (click)="confirmarFormatosProprios()"
       >
         Usar os formatos marcados
@@ -33,6 +34,7 @@
     <label class="radio">
       <input
         type="radio"
+        [disabled]="desabilitado()"
         [id]="idBase() + '-qualquer'"
         [name]="idBase() + '-formatos'"
         [checked]="formatos().tipo === 'qualquer'"
@@ -44,6 +46,7 @@
     <label class="radio">
       <input
         type="radio"
+        [disabled]="desabilitado()"
         [name]="idBase() + '-formatos'"
         [checked]="formatos().tipo === 'lista'"
         (change)="escolherLista()"
@@ -56,12 +59,15 @@
     @if (catalogo.situacao() === 'carregando') {
       <p>Carregando formatos...</p>
     }
-    <ui-falha-de-leitura-do-campo [leitura]="leitura" />
+    <fieldset class="escolha" role="none" [disabled]="desabilitado()">
+      <ui-falha-de-leitura-do-campo [leitura]="leitura" />
+    </fieldset>
     @for (opcao of catalogo.formatos(); track opcao.codigo) {
       <div class="field">
         <label class="checkbox">
           <input
             type="checkbox"
+            [disabled]="desabilitado()"
             [checked]="selecionado(opcao.codigo)"
             (change)="alternar(opcao.codigo, $event)"
           />
@@ -75,6 +81,7 @@
           <input
             class="input"
             type="number"
+            [disabled]="desabilitado()"
             min="0"
             step="any"
             [id]="idBase() + '-' + opcao.codigo"
@@ -124,6 +131,7 @@
     <input
       class="input"
       type="number"
+      [disabled]="desabilitado()"
       min="0"
       step="any"
       [id]="idBase() + '-tamanho'"
