@@ -4,10 +4,12 @@ import type { BaseLegalConfig, RegraDeComprovacao } from '../../../processo-sele
 import { documentosDe } from '../../../shared/exigencias/consulta-das-exigencias';
 import { avisoDeMudancaDeAlcance } from '../../../shared/exigencias/alcance-das-exigencias';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { bloqueioComMotivo } from '../../../shared/bloqueio-com-motivo';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasFormasDeComprovacao } from '../../cronograma/catalogos/catalogo-das-formas-de-comprovacao.service';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
+import { FaseEmEdicao } from '../fase-em-edicao';
 import { CriterioDeDistincaoComponent } from './criterio-de-distincao.component';
 import { ConsequenciaENormasComponent } from './consequencia-e-normas.component';
 import { GrupoDeDocumentosComponent, type DocumentoDoGrupo } from './grupo-de-documentos.component';
@@ -29,8 +31,15 @@ export class EdicaoDeGruposComponent {
   private readonly processo = inject(ProcessoSeletivoStore);
   private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
+  private readonly fase = inject(FaseEmEdicao, { optional: true });
   protected readonly aberto = signal(false);
   protected readonly escolhidos = signal<ReadonlySet<string>>(new Set());
+  protected readonly idDaLegenda =
+    this.fase?.idDaFase('escolha-documentos-para-combinar') ?? 'escolha-documentos-para-combinar';
+  protected readonly bloqueioDaCriacao = bloqueioComMotivo([
+    this.cronograma.razaoDeEdicaoParada,
+    { ativa: () => this.escolhidos().size < 2, valor: () => this.idDaLegenda },
+  ]);
   protected readonly aviso = signal('');
   protected readonly opcoes = this.consequencias.opcoes;
 
@@ -57,6 +66,7 @@ export class EdicaoDeGruposComponent {
   }
 
   protected abrir(): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     this.aberto.set(!this.aberto());
     if (this.aberto()) this.catalogo.carregar();
   }
@@ -71,6 +81,7 @@ export class EdicaoDeGruposComponent {
   }
 
   protected criar(destino: HTMLElement): void {
+    if (this.bloqueioDaCriacao.bloqueado()) return;
     const quantidade = this.grupos.grupos().length;
     this.grupos.criar([...this.escolhidos()]);
     if (this.grupos.grupos().length === quantidade) {

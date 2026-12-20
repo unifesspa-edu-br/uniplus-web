@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { comando, exigencia, rascunho } from '../../../shared/exigencias/exigencias.testing';
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { CatalogoDosCriteriosDeDistincaoDeApresentacoes } from '../../cronograma/catalogos/catalogo-dos-criterios-de-distincao-de-apresentacoes.service';
 import { CriterioDeDistincaoComponent } from './criterio-de-distincao.component';
 import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
@@ -20,7 +21,6 @@ import { RecusasDasExigencias } from './recusas-das-exigencias.service';
 import { GruposDeDocumentosStore } from './grupos-de-documentos.store';
 
 const NOMES = ['RG', 'CIN', 'CNH', 'Carteira de trabalho', 'Passaporte'];
-
 function processoComDocumentos() {
   const documentos = rascunho(...NOMES.map((nome) => exigencia({ tipoDocumentoId: nome })));
   const draft = signal({ documentos });
@@ -28,7 +28,6 @@ function processoComDocumentos() {
     draft.set({ documentos: valor });
   return { draft, patchSection };
 }
-
 function catalogoDasFormas() {
   return {
     formas: signal([
@@ -41,18 +40,29 @@ function catalogoDasFormas() {
     repetir: vi.fn(),
   };
 }
-
 function provedoresDaFase(liberada: boolean) {
+  const edicaoLiberada = signal(liberada);
   return [
     {
       provide: FaseEmEdicao,
       useValue: {
         espelho: { versao: signal(0) },
+        idDaFase: (sufixo: string) => `fase-${sufixo}`,
         fasesDoCronograma: signal([{ codigo: 'HABILITACAO' }]),
         faseDoRascunho: signal({ codigo: 'HABILITACAO', produtos: [], congelados: null }),
       },
     },
-    { provide: FormularioDoCronograma, useValue: { edicaoLiberada: signal(liberada) } },
+    {
+      provide: FormularioDoCronograma,
+      useValue: {
+        edicaoLiberada,
+        idDoMotivo: () => null,
+        razaoDeEdicaoParada: razaoDaEdicaoParada(
+          () => !edicaoLiberada(),
+          () => null,
+        ),
+      },
+    },
     { provide: CatalogoDeFases, useValue: { fasePorId: signal(new Map()) } },
     {
       provide: CatalogoDasConsequenciasDeIndeferimento,
@@ -76,7 +86,6 @@ function provedoresDaFase(liberada: boolean) {
     },
   ];
 }
-
 function montar(liberada = true) {
   const processo = processoComDocumentos();
   TestBed.configureTestingModule({
@@ -112,7 +121,6 @@ function montar(liberada = true) {
   fixture.detectChanges();
   return { fixture, draft: processo.draft, recusas: TestBed.inject(RecusasDasExigencias) };
 }
-
 function combinarCinco(fixture: ComponentFixture<EdicaoDeGruposComponent>): HTMLElement {
   const tela = fixture.nativeElement as HTMLElement;
   tela.querySelector<HTMLButtonElement>('button')?.click();
@@ -125,7 +133,6 @@ function combinarCinco(fixture: ComponentFixture<EdicaoDeGruposComponent>): HTML
   fixture.detectChanges();
   return tela;
 }
-
 describe('Edição de grupos de documentos', () => {
   it('combina cinco documentos com quantidade mínima igual a um', () => {
     const { fixture, draft } = montar();
@@ -137,7 +144,6 @@ describe('Edição de grupos de documentos', () => {
     );
     expect(document.activeElement).toBe(tela.querySelector('button'));
   });
-
   it('permite exigir todos os documentos combinados', () => {
     const { fixture, draft } = montar();
     const tela = combinarCinco(fixture);
@@ -203,25 +209,20 @@ describe('Edição de grupos de documentos', () => {
 
     it('a consequência e a norma escolhidas na tela chegam ao rascunho do grupo', () => {
       const { draft, antes } = comIndeferimento();
-
       expect(grupo(draft)).toEqual({
         ...antes,
         consequencia: 'ELIMINA_DO_PROCESSO',
         basesLegais: [NORMA],
       });
     });
-
     it('a edição do grupo não oferece opção de reenvio de documento', () => {
       const { tela } = comIndeferimento();
       const edicao = tela.querySelector('sel-grupo-de-documentos') as HTMLElement;
-
       expect(edicao.querySelector('sel-consequencia-e-normas')).not.toBeNull();
       expect(edicao.textContent).not.toMatch(/reenvi/iu);
     });
-
     it('grava o indeferimento do grupo só com a consequência e a norma', () => {
       const { draft } = comIndeferimento();
-
       expect(comando(draft().documentos)[0].indeferimento).toEqual({
         consequenciaDoDescumprimento: 'ELIMINA_DO_PROCESSO',
         basesLegais: [NORMA],
@@ -246,14 +247,14 @@ describe('Edição de grupos de documentos', () => {
       (botao(tela, 'Combinar') as HTMLButtonElement).click();
       fixture.detectChanges();
       const campos = tela.querySelectorAll<HTMLInputElement>('input[type=checkbox]');
-      expect(botao(tela, 'Criar grupo')?.disabled).toBe(true);
+      expect(botao(tela, 'Criar grupo')?.getAttribute('aria-disabled')).toBe('true');
       campos[0].click();
       campos[1].click();
       fixture.detectChanges();
-      expect(botao(tela, 'Criar grupo')?.disabled).toBe(false);
+      expect(botao(tela, 'Criar grupo')?.getAttribute('aria-disabled')).toBeNull();
       campos[1].click();
       fixture.detectChanges();
-      expect(botao(tela, 'Criar grupo')?.disabled).toBe(true);
+      expect(botao(tela, 'Criar grupo')?.getAttribute('aria-disabled')).toBe('true');
     });
 
     it('abre e fecha a lista de documentos pelo botão "Combinar documentos"', () => {
@@ -291,7 +292,7 @@ describe('Edição de grupos de documentos', () => {
     it('com a edição bloqueada, não deixa combinar nem alterar', () => {
       const { fixture } = montar(false);
       const tela = fixture.nativeElement as HTMLElement;
-      expect((botao(tela, 'Combinar') as HTMLButtonElement).disabled).toBe(true);
+      expect(botao(tela, 'Combinar')?.getAttribute('aria-disabled')).toBe('true');
     });
 
     it('com a edição bloqueada e o grupo já criado, os campos do grupo ficam desabilitados', () => {
