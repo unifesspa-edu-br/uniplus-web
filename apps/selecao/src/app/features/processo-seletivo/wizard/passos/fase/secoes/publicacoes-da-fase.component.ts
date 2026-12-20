@@ -195,6 +195,7 @@ export class PublicacoesDaFaseComponent {
   }
 
   private escreverProdutos(produtos: readonly ProdutoDaFase[]): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     this.espelho.formulario()?.controls.produtos.setValue(produtos);
   }
 }
