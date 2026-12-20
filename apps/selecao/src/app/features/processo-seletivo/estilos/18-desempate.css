@@ -84,9 +84,16 @@
     color var(--duration-fast, 120ms) ease;
 }
 
-.desempate-btn:hover {
+.desempate-btn:hover:not([aria-disabled='true']) {
   background: var(--surface-subtle);
   color: var(--text-primary);
+}
+
+.desempate-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  background: var(--surface-disabled);
+  color: var(--text-disabled);
+  border-color: transparent;
 }
 
 .desempate-btn:disabled {
