@@ -17,6 +17,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TextoFormatadoComponent } from '@uniplus/shared-ui/texto-formatado';
 import { DialogComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { DialogoDoLink } from './dialogo-do-link';
 import { AvisosDoEditor } from './avisos-do-editor';
 import { AvisoDaAcao } from './aviso-da-acao';
@@ -327,15 +328,14 @@ export class EditorDeTextoFormatadoComponent implements ControlValueAccessor, On
     this.apresentar(resultado);
   }
   protected descricao(): string | null {
-    const ids = [
+    return idsDeDescricao(
       this.descritoPor(),
       this.avisoDaAcao.mensagem() && !this.dialogoDoLink.dialogoLink()
         ? `${this.campoId()}-aviso-acao`
         : null,
       `${this.campoId()}-dica-listas`,
       this.limiteDeCaracteres() !== null ? `${this.campoId()}-contador` : null,
-    ];
-    return ids.filter(Boolean).join(' ') || null;
+    );
   }
   private estado(campo: HTMLTextAreaElement): EstadoDeEdicao {
     return { texto: campo.value, inicio: campo.selectionStart, fim: campo.selectionEnd };

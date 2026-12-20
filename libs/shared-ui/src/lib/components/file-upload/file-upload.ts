@@ -13,7 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
+import { formatarTamanhoDeArquivo, idsDeDescricao } from '@uniplus/shared-utils';
 import {
   type ArquivoEmEnvio,
   anuncioDaFase,
@@ -164,16 +164,15 @@ export class FileUploadComponent {
     const contexto = this.contexto();
     return contexto ? ` de ${contexto}` : '';
   });
-  readonly describedBy = computed(() => {
-    const ids = [
+  readonly describedBy = computed(() =>
+    idsDeDescricao(
       this.descritoPor(),
       ...this.messages().map((_, indice) => this.idDaMensagem(indice)),
       ...(this.itens() ?? [])
         .filter((arquivo) => arquivo.fase === 'erro')
         .map((arquivo) => this.idDoErroDoArquivo(arquivo.id)),
-    ].filter((id): id is string => !!id);
-    return ids.length > 0 ? ids.join(' ') : null;
-  });
+    ),
+  );
 
   constructor() {
     effect(() => {
