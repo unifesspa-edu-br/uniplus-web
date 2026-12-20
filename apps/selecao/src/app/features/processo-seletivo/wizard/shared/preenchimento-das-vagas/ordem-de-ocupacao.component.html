@@ -1,0 +1,78 @@
+@if (!editavel()) {
+  <ol>
+    @for (codigo of ordem(); track codigo) {
+      <li>
+        {{ codigo }}
+        @if (rotulos()[codigo]) {
+          — {{ rotulos()[codigo] }}
+        }
+      </li>
+    }
+  </ol>
+} @else {
+  <table>
+    <caption>
+      Ordem de ocupação das modalidades
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Modalidade</th>
+        <th scope="col">Posição</th>
+        <th scope="col">Alterar ordem</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (codigo of ordem(); track codigo; let indice = $index) {
+        <tr>
+          <th scope="row">
+            {{ codigo }}
+            @if (rotulos()[codigo]) {
+              — {{ rotulos()[codigo] }}
+            }
+          </th>
+          <td>
+            <label [for]="id(codigo, 'posicao')">Posição de {{ codigo }}</label>
+            <input
+              #campo
+              [id]="id(codigo, 'posicao')"
+              type="number"
+              min="1"
+              [max]="ordem().length"
+              [value]="indice + 1"
+              [attr.aria-describedby]="recusas()[indice] ? id(codigo, 'recusa') : null"
+              (blur)="confirmar(codigo, campo)"
+              (change)="confirmar(codigo, campo)"
+              (keydown.enter)="confirmar(codigo, campo)"
+            />
+            @if (recusas()[indice]; as recusa) {
+              <ui-recusa-do-campo
+                [id]="id(codigo, 'recusa')"
+                [recusas]="[{ codigo: '', mensagem: recusa, pagina: null }]"
+              />
+            }
+          </td>
+          <td>
+            <button
+              type="button"
+              [id]="id(codigo, 'subir')"
+              [attr.aria-disabled]="indice === 0"
+              [attr.aria-label]="rotuloDoBotao('subir', codigo, indice + 1, ordem().length)"
+              (click)="deslocar(codigo, 'subir', indice)"
+            >
+              Subir
+            </button>
+            <button
+              type="button"
+              [id]="id(codigo, 'descer')"
+              [attr.aria-disabled]="indice === ordem().length - 1"
+              [attr.aria-label]="rotuloDoBotao('descer', codigo, indice + 1, ordem().length)"
+              (click)="deslocar(codigo, 'descer', indice)"
+            >
+              Descer
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
