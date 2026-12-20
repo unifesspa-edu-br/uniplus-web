@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DistribuicaoDeVagas } from '../../processo-seletivo.models';
 import { distribuicao as institucional, federal } from './distribuicao-de-vagas.testing';
 import { abrirPasso, criarPassoDeVagas, PassoDeVagas } from './passo-de-vagas.testing';
+import { regrasDoPreenchimento } from './regras-do-preenchimento.testing';
 import { quantidadeSimulada, simulada } from './simulacao.testing';
 import {
   ACEITA_AS_OPCOES,
@@ -33,7 +34,14 @@ describe('VagasPassoComponent — modalidade que uma oferta declara e outra calc
   beforeEach(async () => {
     passo = await criarPassoDeVagas([ACEITA_AS_OPCOES]);
     declararUmaOpcaoJaGravada(passo.store);
-    abrirPasso(passo, { ofertas: OFERTAS, modalidades: [RESERVA_NO_CATALOGO] });
+    abrirPasso(passo, {
+      ofertas: OFERTAS,
+      modalidades: [RESERVA_NO_CATALOGO],
+      regras: (tipo) =>
+        regrasDoPreenchimento([ofertaInstitucional(), ofertaFederal()]).filter(
+          (r) => r.tipo.codigo === tipo,
+        ),
+    });
     passo.store.processoSeletivoId.set(PROCESSO_ID);
     passo.store.patchObjectSection('vagas', { ofertas: [ofertaInstitucional(), ofertaFederal()] });
     passo.fixture.detectChanges();

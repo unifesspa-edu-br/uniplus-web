@@ -2,9 +2,43 @@ import { codigoComNome } from '@uniplus/shared-utils';
 
 import { DistribuicaoDeVagas } from '../../processo-seletivo.models';
 import { inteiroNaForma } from '../../shared/numero-do-campo';
+import {
+  refazerEscolhas,
+  type PreenchimentoEscolhido,
+} from '../../shared/preenchimento-das-vagas/escolha-do-preenchimento';
+import type { OpcoesDoPreenchimento } from '../../shared/preenchimento-das-vagas/opcoes-do-preenchimento';
 import { erroDasOpcoes } from './opcoes-de-curso';
 import { voBaseValido } from './teto-e-soma-do-quadro';
 import { quantidadeDoQuadro } from './totais-do-quadro';
+
+export function pendenciasDoPreenchimento(
+  atual: PreenchimentoEscolhido,
+  opcoes: OpcoesDoPreenchimento,
+): readonly string[] {
+  const escolha = refazerEscolhas(atual, opcoes).escolha;
+  return [
+    ...(opcoes.ocupacao.length > 0 && !escolha.regraDeOcupacao
+      ? ['Escolha a regra de ocupação.']
+      : []),
+    ...(opcoes.quadro.length > 0 && !escolha.regraDoQuadro
+      ? ['Escolha a regra do quadro de remanejamento.']
+      : []),
+  ];
+}
+
+export function pendenciasDoCatalogo(
+  opcoes: OpcoesDoPreenchimento,
+  situacao: 'carregando' | 'falhou' | 'pronta',
+): readonly string[] {
+  if (situacao === 'carregando')
+    return ['Aguarde o carregamento das regras do preenchimento das vagas.'];
+  if (situacao === 'falhou')
+    return ['Não foi possível carregar as regras do preenchimento das vagas. Tente de novo.'];
+  if (!opcoes.ocupacao.length || !opcoes.quadro.length) {
+    return ['Nenhuma regra do catálogo serve às modalidades das ofertas; ajuste a distribuição.'];
+  }
+  return [];
+}
 
 export function frase(quantas: number): string {
   return quantas === 1 ? '1 oferta' : `${quantas} ofertas`;

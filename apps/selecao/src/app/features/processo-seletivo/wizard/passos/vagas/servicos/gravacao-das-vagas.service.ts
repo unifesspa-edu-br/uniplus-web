@@ -96,7 +96,9 @@ export class GravacaoDasVagas {
       falha.problem.errors?.map((causa) => causa.message).join(' ') ||
       this.problemI18n.resolve(falha.problem).title;
     return recusaDoServidor(falha.problem, [
-      `A distribuição de vagas foi gravada. O preenchimento das vagas não: ${texto}`,
+      falha.inconclusiva
+        ? 'A distribuição de vagas foi gravada. Não foi possível confirmar se o preenchimento das vagas foi gravado; confira ao reabrir o passo.'
+        : `A distribuição de vagas foi gravada. O preenchimento das vagas não: ${texto}`,
     ]);
   }
 

@@ -1,5 +1,8 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TipoRegraCodigo, type RegraCatalogoDto } from '@uniplus/shared-data/selecao';
+import { ComponentFixture } from '@angular/core/testing';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { montarPassoEmGravacao } from './vagas.gravacao.testing';
@@ -15,6 +18,22 @@ import {
   ServicosDasVagas,
 } from './vagas.testing';
 
+function regra(tipo: TipoRegraCodigo, codigo: string): RegraCatalogoDto {
+  return {
+    codigo,
+    versao: '1',
+    tipo: { codigo: tipo, rotulo: '' },
+    declaracaoDaRegra: {},
+    invariantes: {},
+    baseLegal: '',
+    hash: '',
+    modalidadesAdmitidas: ['AC_I'],
+    ramoDaDistribuicao: null,
+    ordemDeOcupacao: ['AC_I'],
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'AC_I', destinos: [] }],
+  };
+}
+
 describe('VagasPassoComponent — gravação da distribuição', () => {
   let componente: VagasPassoComponent;
   let store: ProcessoSeletivoStore;
@@ -22,13 +41,73 @@ describe('VagasPassoComponent — gravação da distribuição', () => {
   let servicos: ServicosDasVagas;
   let operador: TelaDasVagas;
   let simular: (ofertas: readonly string[]) => void;
+  let fixture: ComponentFixture<VagasPassoComponent>;
 
   beforeEach(async () => {
-    ({ componente, store, controller, servicos, operador, simular } =
+    ({ componente, store, controller, servicos, operador, simular, fixture } =
       await montarPassoEmGravacao());
   });
 
   afterEach(() => controller.verify());
+
+  function carregarRegras(): void {
+    const catalogo = fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
+    catalogo.regras.set([
+      regra(TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, 'ocupacao'),
+      regra(TipoRegraCodigo.REGRA_QUADRO_REMANEJAMENTO, 'quadro'),
+    ]);
+    fixture.detectChanges();
+  }
+
+  async function responderPreenchimento(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    controller
+      .expectOne((req) => req.url.endsWith('/preenchimento-das-vagas'))
+      .flush(null, { status: 204, statusText: 'No Content' });
+  }
+
+  it('envia o preenchimento escolhido depois da distribuição', async () => {
+    carregarRegras();
+    const gravacao = componente.persistir();
+    controller.expectOne(ROTA_DISTRIBUICAO).flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const pedido = controller.expectOne((req) => req.url.endsWith('/preenchimento-das-vagas'));
+    expect(pedido.request.body).toMatchObject({
+      regraDeOcupacao: { codigo: 'ocupacao', versao: '1' },
+      regraDoQuadroDeRemanejamento: { codigo: 'quadro', versao: '1' },
+    });
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await expect(comReleitura(controller, gravacao)).resolves.toEqual({ valid: true });
+  });
+
+  it('impede avançar quando falta escolher a regra de ocupação', () => {
+    carregarRegras();
+    const catalogo = fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
+    store.patchObjectSection('vagas', { preenchimento: null });
+    catalogo.regras.update((regras) => [
+      ...regras,
+      regra(TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, 'outra'),
+    ]);
+    fixture.detectChanges();
+    expect(componente.validar().messages).toContain('Escolha a regra de ocupação.');
+    expect(componente.confirmacaoDeGravacao()).toBeNull();
+  });
+
+  it('envia as regras únicas selecionadas automaticamente', async () => {
+    const gravacao = componente.persistir();
+    controller.expectOne(ROTA_DISTRIBUICAO).flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const pedido = controller.expectOne((req) => req.url.endsWith('/preenchimento-das-vagas'));
+    expect(pedido.request.body).toMatchObject({
+      regraDeOcupacao: { codigo: TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, versao: '1' },
+      regraDoQuadroDeRemanejamento: {
+        codigo: TipoRegraCodigo.REGRA_QUADRO_REMANEJAMENTO,
+        versao: '1',
+      },
+    });
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await expect(comReleitura(controller, gravacao)).resolves.toEqual({ valid: true });
+  });
 
   /** O comando substitui a configuração inteira: as duas ofertas vão juntas. */
   it('envia a coleção completa num único PUT', async () => {
@@ -48,6 +127,7 @@ describe('VagasPassoComponent — gravação da distribuição', () => {
     });
 
     requisicao.flush(null, { status: 204, statusText: 'No Content' });
+    await responderPreenchimento();
     await expect(comReleitura(controller, gravacao)).resolves.toEqual({ valid: true });
   });
 
@@ -61,6 +141,7 @@ describe('VagasPassoComponent — gravação da distribuição', () => {
     expect(requisicao.request.headers.get('Idempotency-Key')).toBeTruthy();
 
     requisicao.flush(null, { status: 204, statusText: 'No Content' });
+    await responderPreenchimento();
     await comReleitura(controller, gravacao);
   });
 
@@ -154,6 +235,7 @@ describe('VagasPassoComponent — gravação da distribuição', () => {
     const gravacao = componente.persistir();
 
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, { status: 204, statusText: 'No Content' });
+    await responderPreenchimento();
     await expect(comReleitura(controller, gravacao)).resolves.toEqual({ valid: true });
   });
 

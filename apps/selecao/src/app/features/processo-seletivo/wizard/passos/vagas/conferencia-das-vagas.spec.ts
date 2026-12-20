@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { pendenciasDoQuadro } from './conferencia-das-vagas';
+import { pendenciasDoPreenchimento, pendenciasDoQuadro } from './conferencia-das-vagas';
+import type { RegraCatalogoDto } from '@uniplus/shared-data/selecao';
 import { AC, distribuicao } from './distribuicao-de-vagas.testing';
 
 describe('pendenciasDoQuadro — modalidade com nome', () => {
@@ -29,5 +30,52 @@ describe('pendenciasDoQuadro — modalidade com nome', () => {
     const colunas = [{ id: AC.id, codigo: 'ZZ_TESTE', nome: '' }];
 
     expect(pendenciasDoQuadro([semQuantidade], colunas, () => false)).toEqual([]);
+  });
+});
+
+describe('pendências do preenchimento', () => {
+  const vazia = {
+    regraDeOcupacao: null,
+    regraDoQuadro: null,
+    regraDoMomento: null,
+    ordemDeOcupacao: [],
+  };
+  const regra = (codigo: string) => ({ codigo, versao: '1' }) as RegraCatalogoDto;
+
+  it('pede as duas regras quando há escolhas sem seleção', () => {
+    const opcoes = {
+      conjunto: [],
+      ocupacao: [regra('a'), regra('b')],
+      quadro: [regra('c'), regra('d')],
+      momento: [],
+    };
+    expect(pendenciasDoPreenchimento(vazia, opcoes)).toEqual([
+      'Escolha a regra de ocupação.',
+      'Escolha a regra do quadro de remanejamento.',
+    ]);
+  });
+
+  it('não pede regras ausentes nem regras únicas aplicadas automaticamente', () => {
+    const opcoes = { conjunto: [], ocupacao: [regra('a')], quadro: [], momento: [] };
+    expect(pendenciasDoPreenchimento(vazia, opcoes)).toEqual([]);
+  });
+
+  it('aceita as regras escolhidas entre várias opções', () => {
+    const opcoes = {
+      conjunto: [],
+      ocupacao: [regra('a'), regra('b')],
+      quadro: [regra('c'), regra('d')],
+      momento: [],
+    };
+    expect(
+      pendenciasDoPreenchimento(
+        {
+          ...vazia,
+          regraDeOcupacao: { codigo: 'a', versao: '1' },
+          regraDoQuadro: { codigo: 'c', versao: '1' },
+        },
+        opcoes,
+      ),
+    ).toEqual([]);
   });
 });

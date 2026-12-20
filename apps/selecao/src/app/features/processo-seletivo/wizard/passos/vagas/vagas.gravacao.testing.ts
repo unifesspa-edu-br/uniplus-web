@@ -1,4 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { ComponentFixture } from '@angular/core/testing';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import {
@@ -23,6 +24,7 @@ import {
 } from './vagas.testing';
 
 export interface PassoDeVagasEmGravacao {
+  readonly fixture: ComponentFixture<VagasPassoComponent>;
   readonly componente: VagasPassoComponent;
   readonly store: ProcessoSeletivoStore;
   readonly controller: HttpTestingController;

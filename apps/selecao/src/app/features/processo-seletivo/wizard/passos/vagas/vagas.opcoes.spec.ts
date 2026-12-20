@@ -10,15 +10,10 @@ import {
   proximoTick,
   recusa422,
   montarPassoDeOpcoes,
+  comPreenchimentoEReleitura as comReleitura,
 } from './vagas.opcoes.testing';
 import { VagasPassoComponent } from './vagas.component';
-import {
-  OFERTA,
-  OUTRA_OFERTA,
-  ROTA_DISTRIBUICAO,
-  comReleitura,
-  distribuicao,
-} from './vagas.testing';
+import { OFERTA, OUTRA_OFERTA, ROTA_DISTRIBUICAO, distribuicao } from './vagas.testing';
 
 describe('VagasPassoComponent — número de opções de curso', () => {
   const TEXTO = 'Com 2 opções de curso, cadastre pelo menos dois cursos.';
