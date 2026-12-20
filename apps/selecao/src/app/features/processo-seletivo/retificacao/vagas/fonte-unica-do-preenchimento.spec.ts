@@ -186,6 +186,38 @@ it('remove a escolha explícita indisponível e anuncia uma vez', () => {
   expect(anuncio).toHaveBeenCalledOnce();
 });
 
+function escolherOcupacaoInicial(): { edicao: RetificacaoEmEdicao; servico: PreenchimentoDasVagasDaRetificacao } {
+  regras.set([ocupacao, outraOcupacao]);
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  abrir(edicao, documento);
+  const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
+  TestBed.tick();
+  servico.escolher('ocupacao', { codigo: 'O', versao: '1' });
+  return { edicao, servico };
+}
+
+it('anuncia uma escolha explícita perdida mesmo quando a substituição forma bloco', () => {
+  const anuncio = vi.spyOn(TestBed.inject(AnuncioDaConclusao), 'anunciar');
+  const { edicao, servico } = escolherOcupacaoInicial();
+  regras.set([ocupacaoB, { ...quadro, quadroDeRemanejamento: [{ modalidadeCodigo: 'B', destinos: [] }] }]);
+  edicao.aplicar(() => documentoB());
+  TestBed.tick();
+  expect(edicao.documento()?.preenchimentoDasVagas?.regraDeOcupacao?.codigo).toBe('B');
+  expect(servico.aviso()).toBeTruthy();
+  expect(anuncio).toHaveBeenCalledOnce();
+});
+
+it.each(['descartar', 'fechar', 'trocar'] as const)('limpa o aviso ao %s a edição', (acao) => {
+  const { edicao, servico } = escolherOcupacaoInicial();
+  edicao.aplicar(() => documentoB());
+  TestBed.tick();
+  expect(servico.aviso()).toBeTruthy();
+  if (acao === 'trocar') abrir(edicao, documentoB(), 'nova');
+  else edicao[acao]();
+  TestBed.tick();
+  expect(servico.aviso()).toBeNull();
+});
+
 it('com oferta aberta não grava e lê a escolha somente do bloco', () => {
   aberta.set(true);
   const edicao = TestBed.inject(RetificacaoEmEdicao);
