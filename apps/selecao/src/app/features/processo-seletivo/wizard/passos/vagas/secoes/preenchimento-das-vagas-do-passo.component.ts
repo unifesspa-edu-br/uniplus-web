@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { regraPorChave } from '../../../shared/regra-por-chave';
 import { OrdemDeOcupacaoComponent } from '../../../shared/preenchimento-das-vagas/ordem-de-ocupacao.component';
 import { QuadroDeRemanejamentoComponent } from '../../../shared/preenchimento-das-vagas/quadro-de-remanejamento.component';
@@ -28,6 +29,13 @@ export class PreenchimentoDasVagasDoPassoComponent {
   protected readonly estado = inject(EstadoDoPassoDeVagas);
   protected readonly escolha = inject(EscolhaDoPreenchimento);
   protected readonly catalogo = inject(CatalogoDasRegrasDoPreenchimento);
+  protected readonly parada = paradaDaEdicaoDoPasso();
+
+  protected recarregarCatalogo(): void {
+    if (this.parada.parada()) return;
+    this.catalogo.carregar();
+  }
+
   protected converter(recusas: readonly RecusaDaEscolha[]): RecusaDoCampo[] {
     return recusas.map((r) => ({ mensagem: r.texto, codigo: r.codigo, pagina: r.pagina ?? null }));
   }

@@ -1,5 +1,5 @@
 @if (estado.distribuicoes().length > 0) {
-  <fieldset class="step-card">
+  <fieldset class="step-card" [attr.aria-describedby]="parada.idDoMotivo()">
     <legend>Preenchimento das vagas</legend>
     @for (recusa of escolha.recusasDe('geral'); track $index) {
       <div class="alert alert--error" role="alert">{{ recusa.texto }}</div>
@@ -33,18 +33,28 @@
       }
     } @else {
       @if (catalogo.situacao() === 'falhou') {
-        <button type="button" [disabled]="!store.aceitaEdicao()" (click)="catalogo.carregar()">
+        <button
+          type="button"
+          [attr.aria-disabled]="parada.parada() ? 'true' : null"
+          [attr.aria-describedby]="parada.idDoMotivo()"
+          (click)="recarregarCatalogo()"
+        >
           Tentar de novo
         </button>
       } @else if (catalogo.situacao() === 'carregando') {
-        <button type="button" [disabled]="!store.aceitaEdicao()" (click)="catalogo.carregar()">
+        <button
+          type="button"
+          [attr.aria-disabled]="parada.parada() ? 'true' : null"
+          [attr.aria-describedby]="parada.idDoMotivo()"
+          (click)="recarregarCatalogo()"
+        >
           Carregar de novo
         </button>
       }
       <sel-regra-do-preenchimento
         legenda="Regra de ocupação das vagas"
         [opcoes]="escolha.opcoes().ocupacao"
-        [desabilitado]="!store.aceitaEdicao()"
+        [desabilitado]="parada.parada()"
         [escolhida]="escolha.escolha().regraDeOcupacao"
         [recusas]="converter(escolha.recusasDe('ocupacao'))"
         (escolher)="escolha.escolher('ocupacao', $event)"
@@ -65,7 +75,7 @@
       <sel-regra-do-preenchimento
         legenda="Regra do quadro de remanejamento"
         [opcoes]="escolha.opcoes().quadro"
-        [desabilitado]="!store.aceitaEdicao()"
+        [desabilitado]="parada.parada()"
         [escolhida]="escolha.escolha().regraDoQuadro"
         [recusas]="converter(escolha.recusasDe('regra-do-quadro'))"
         (escolher)="escolha.escolher('quadro', $event)"
@@ -91,7 +101,7 @@
         <sel-regra-do-preenchimento
           legenda="Momento do remanejamento"
           [opcoes]="escolha.opcoes().momento"
-          [desabilitado]="!store.aceitaEdicao()"
+          [desabilitado]="parada.parada()"
           [escolhida]="escolha.escolha().regraDoMomento"
           [aceitaSemRegra]="true"
           [recusas]="converter(escolha.recusasDe('momento'))"
