@@ -159,14 +159,14 @@ describe('PartesDoEnvioComponent', () => {
     botoes()[0].click();
     tela.fixture.detectChanges();
 
-    expect(botoes().every((b) => b.disabled)).toBe(true);
+    expect(botoes().every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
     expect(botoes()[1].textContent?.trim()).toBe('Baixando…');
     expect(botoes()[1].getAttribute('aria-busy')).toBe('true');
     controller.expectOne(ROTA_DA_PARTE_2).flush(ARQUIVO_DA_PARTE);
     await tick();
     tela.fixture.detectChanges();
 
-    expect(botoes().every((b) => !b.disabled)).toBe(true);
+    expect(botoes().every((b) => !b.hasAttribute('aria-disabled'))).toBe(true);
     expect(botoes()[1].textContent?.trim()).toBe('Baixar parte 2');
   });
 
@@ -199,7 +199,7 @@ describe('PartesDoEnvioComponent', () => {
     expect(partes().querySelector('[role="alert"]')?.textContent).toContain(
       'Baixar não altera nada: tente de novo.',
     );
-    expect(botoes().every((b) => !b.disabled)).toBe(true);
+    expect(botoes().every((b) => !b.disabled && !b.hasAttribute('aria-disabled'))).toBe(true);
   });
 
   it('a recusa de uma edição some ao trocar de edição', async () => {

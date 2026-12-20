@@ -20,12 +20,17 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+
+import { MOTIVO_DA_BAIXA_DAS_PARTES } from './motivo-da-baixa-das-partes';
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { nomeDoArquivoDeEnvio } from './nome-do-arquivo-de-envio';
 import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
 import { explicarRecusa, pedeRelerEnvios, type RecusaExplicada } from './recusas-do-enem';
 import { formatarTotal } from './resultado-do-lote';
 import { retornoDaParte } from './situacao-do-envio';
+
+let proximaInstancia = 0;
 
 /**
  * As partes de um envio, cada uma com o arquivo de CPFs para baixar. O texto do arquivo, a única
@@ -35,7 +40,7 @@ import { retornoDaParte } from './situacao-do-envio';
 @Component({
   selector: 'sel-partes-do-envio',
   standalone: true,
-  imports: [AlertaDeRecusaComponent, DateBrPipe],
+  imports: [AlertaDeRecusaComponent, DateBrPipe, MotivoDaIndisponibilidadeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './partes-do-envio.component.html',
   styleUrl: './compartilhado.css',
@@ -51,6 +56,8 @@ export class PartesDoEnvioComponent {
   /** Só o identificador conta: reler os envios devolve outro objeto para o mesmo envio. */
   private readonly idDoEnvio = computed(() => this.envio().id);
 
+  protected readonly prefixo = `partes-${proximaInstancia++}`;
+  protected readonly motivoDaBaixa = MOTIVO_DA_BAIXA_DAS_PARTES;
   protected readonly total = formatarTotal;
   protected readonly podeBaixar = computed(() => this.notas.capacidades().gerarEnvioAoInep);
   protected readonly retornoDaParte = retornoDaParte;

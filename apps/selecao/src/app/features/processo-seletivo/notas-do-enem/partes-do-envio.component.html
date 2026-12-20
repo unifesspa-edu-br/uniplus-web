@@ -1,7 +1,16 @@
 @let partes = envio().partes;
+@let emAndamento = baixando() !== null;
 <div class="notas__resultado">
   @if (recusa(); as r) {
     <sel-alerta-de-recusa [recusa]="r" />
+  }
+  @if (emAndamento) {
+    <div class="sr-only">
+      <sel-motivo-da-indisponibilidade
+        [identificador]="prefixo + '-baixando'"
+        [texto]="motivoDaBaixa"
+      />
+    </div>
   }
   <div
     class="table-responsive notas__rolagem notas__lotes"
@@ -41,7 +50,10 @@
                 <button
                   type="button"
                   class="btn btn--tertiary btn--sm"
-                  [disabled]="baixando() !== null"
+                  [attr.aria-disabled]="emAndamento ? 'true' : null"
+                  [attr.aria-describedby]="
+                    emAndamento && baixando() !== parte.numero ? prefixo + '-baixando' : null
+                  "
                   [attr.aria-busy]="baixando() === parte.numero ? 'true' : null"
                   (click)="baixar(parte.numero)"
                 >
