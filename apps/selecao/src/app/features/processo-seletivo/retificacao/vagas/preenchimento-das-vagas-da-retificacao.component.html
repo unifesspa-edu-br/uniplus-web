@@ -104,6 +104,7 @@
               [opcoes]="escolha.opcoes().momento"
               [escolhida]="escolha.escolha().regraDoMomento"
               [aceitaSemRegra]="true"
+              [mostraOpcaoUnica]="false"
               [somenteLeitura]="distribuicao.temOfertaAberta()"
               (escolher)="alterarRegra('momento', $event)"
             />

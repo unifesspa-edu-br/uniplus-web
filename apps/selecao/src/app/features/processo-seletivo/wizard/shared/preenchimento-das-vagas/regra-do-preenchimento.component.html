@@ -21,7 +21,7 @@
     }
     <ui-recusa-do-campo [recusas]="recusas()" />
   </section>
-} @else if (opcoes().length === 0) {
+} @else if (opcoes().length === 0 && !(substituivel() && aceitaSemRegra())) {
   <section [attr.aria-labelledby]="id + '-legenda'">
     <p [id]="id + '-legenda'">
       <strong>{{ legenda() }}</strong>
