@@ -50,7 +50,7 @@ import {
   mensagensDeDadosSemOferta,
 } from './mensagens-de-validacao-do-atendimento';
 import { ReferenciasRemovidasComponent } from './referencias-removidas.component';
-import { mensagemDeRemovidos, referenciasRemovidas } from './referencias-removidas';
+import { mensagensDeRemovidos, referenciasRemovidas } from './referencias-removidas';
 
 const CADASTRO_DO_PROCESSO_PENDENTE: ValidacaoDoPasso = {
   valid: false,
@@ -330,26 +330,14 @@ export class AtendimentoPassoComponent {
     const mensagens = [
       ...mensagensDeDadosSemOferta(this.dadosQueDependemDaOferta()),
       ...mensagensDaRegraDePcd(this.atendimento().tiposDeficiencia.length, this.pcdSelecionada()),
-      ...this.mensagensDeRemovidosQuandoConfiavel(),
+      ...mensagensDeRemovidos(
+        this.condicoesRemovidas(),
+        this.recursosRemovidos(),
+        this.tiposDeficienciaRemovidos(),
+        this.catalogoConfirmado(),
+      ),
     ];
     return mensagens.length > 0 ? { valid: false, messages: mensagens } : { valid: true };
-  }
-
-  private mensagensDeRemovidosQuandoConfiavel(): string[] {
-    return this.catalogoConfirmado() ? this.mensagensDeRemovidos() : [];
-  }
-
-  private mensagensDeRemovidos(): string[] {
-    return [
-      mensagemDeRemovidos('a condição', 'as condições', this.condicoesRemovidas(), 'feminino'),
-      mensagemDeRemovidos('o recurso', 'os recursos', this.recursosRemovidos(), 'masculino'),
-      mensagemDeRemovidos(
-        'o tipo de deficiência',
-        'os tipos de deficiência',
-        this.tiposDeficienciaRemovidos(),
-        'masculino',
-      ),
-    ].filter((mensagem): mensagem is string => mensagem !== undefined);
   }
 
   async persistir(): Promise<ValidacaoDoPasso> {

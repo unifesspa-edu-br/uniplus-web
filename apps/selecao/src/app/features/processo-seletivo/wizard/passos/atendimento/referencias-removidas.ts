@@ -29,3 +29,17 @@ export function mensagemDeRemovidos(
     ? `Remova ${singular} "${nomes}", que já foi removid${final} do cadastro, antes de gravar.`
     : `Remova ${plural} que já foram removid${final}s do cadastro antes de gravar: ${nomes}.`;
 }
+
+export function mensagensDeRemovidos(
+  condicoes: readonly { readonly nome: string }[],
+  recursos: readonly { readonly nome: string }[],
+  tipos: readonly { readonly nome: string }[],
+  catalogoConfirmado: boolean,
+): string[] {
+  if (!catalogoConfirmado) return [];
+  return [
+    mensagemDeRemovidos('a condição', 'as condições', condicoes, 'feminino'),
+    mensagemDeRemovidos('o recurso', 'os recursos', recursos, 'masculino'),
+    mensagemDeRemovidos('o tipo de deficiência', 'os tipos de deficiência', tipos, 'masculino'),
+  ].filter((mensagem): mensagem is string => mensagem !== undefined);
+}
