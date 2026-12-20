@@ -33,7 +33,7 @@ import { GravacaoDoMunicipio } from './gravacao-do-municipio.service';
 import { reunirResultados } from './reunir-resultados-da-identificacao';
 
 const AVISO_DE_CRIACAO_INDEFINIDA =
-  'Não é possível saber se o cadastro chegou a ser criado; use "Tentar novamente" para repetir o mesmo envio.';
+  'Não é possível saber se o cadastro chegou a ser criado; use "Repetir a gravação" para repetir o mesmo envio.';
 
 /**
  * A recusa de um campo do passo: as que o servidor fez, com código e página, ou o texto da
