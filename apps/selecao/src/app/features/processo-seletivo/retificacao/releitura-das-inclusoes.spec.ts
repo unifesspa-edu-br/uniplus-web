@@ -53,3 +53,26 @@ it('acumula conflitos até a ciência e limpa avisos ao descartar', async () => 
   releitura.limparAvisos();
   expect(releitura.inclusoesEmConflito()).toEqual([]);
 });
+
+it('mantém o aviso de preenchimento entre releituras e o limpa ao trocar de processo', async () => {
+  const releitura = preparar();
+  const leitura = TestBed.inject(LeituraDaVersaoVigente);
+  vi.mocked(leitura.relerVersaoAtual)
+    .mockReset()
+    .mockResolvedValueOnce({
+      ...resultado(primeira),
+      resultado: 'versaoTrocada',
+      preenchimentoDescartado: true,
+    })
+    .mockResolvedValueOnce({
+      ...resultado(segunda),
+      resultado: 'versaoTrocada',
+      preenchimentoDescartado: false,
+    });
+  await releitura.carregar();
+  expect(releitura.preenchimentoDescartado()).toBe(true);
+  await releitura.carregar();
+  expect(releitura.preenchimentoDescartado()).toBe(true);
+  releitura.trocarProcesso('outro');
+  expect(releitura.preenchimentoDescartado()).toBe(false);
+});

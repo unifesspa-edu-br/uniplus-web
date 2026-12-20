@@ -96,6 +96,7 @@ describe('Releitura da versão vigente', () => {
       resultado: 'versaoTrocada',
       datas: [],
       inclusoesEmConflito: [],
+      preenchimentoDescartado: false,
     });
     expect(edicao.base()?.etag).toBe('"nova"');
     expect(leitura.estado()).toMatchObject({ estado: 'aberta', processo: { id: PROCESSO_ID } });

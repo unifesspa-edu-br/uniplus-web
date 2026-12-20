@@ -6,6 +6,21 @@ import { AvisoDaReleituraComponent } from './aviso-da-releitura.component';
 import { ReleituraDaRetificacao } from './releitura-da-retificacao.service';
 
 describe('Aviso da releitura', () => {
+  it('anuncia o descarte do preenchimento sem oferecer reinclusão', () => {
+    const releitura = releituraComFalha('uniplus.selecao.erro');
+    releitura.preenchimentoDescartado.set(true);
+    TestBed.configureTestingModule({
+      providers: [{ provide: ReleituraDaRetificacao, useValue: releitura }],
+    });
+    const tela = TestBed.createComponent(AvisoDaReleituraComponent);
+    tela.componentRef.setInput('enderecoDaConsulta', ['/']);
+    tela.detectChanges();
+    const raiz = tela.nativeElement as HTMLElement;
+    expect(raiz.querySelector('[role="status"]')?.textContent).toContain(
+      'O preenchimento das vagas foi alterado na versão publicada; a sua edição foi descartada.',
+    );
+    expect(raiz.querySelector('button')).toBeNull();
+  });
   it.each([
     ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
     ['uniplus.selecao.erro', 'Falha na releitura'],
@@ -57,6 +72,7 @@ describe('Aviso da releitura', () => {
               },
             ]),
             anexosSubstituidos: signal(false),
+            preenchimentoDescartado: signal(false),
             falha: signal(null),
             naoSeRetificaMais: signal(false),
             anexosNaoLidosAposEdicao: signal(false),
@@ -93,6 +109,7 @@ function releituraComFalha(code: string) {
     identificadorDescartado: signal(null),
     datasQueMudaram: signal([]),
     anexosSubstituidos: signal(false),
+    preenchimentoDescartado: signal(false),
     falha: signal({
       code,
       title: 'Falha na releitura',

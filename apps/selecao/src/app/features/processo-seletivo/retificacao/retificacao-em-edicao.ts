@@ -46,6 +46,7 @@ export interface DataQueMudouNaBase {
   readonly incompleta?: boolean;
 }
 export interface ResultadoDaTrocaDeBase {
+  readonly preenchimentoDescartado?: boolean;
   readonly identificadorDescartado?: string;
   readonly datas: readonly DataQueMudouNaBase[];
   readonly inclusoesEmConflito: readonly InclusaoEmConflito[];

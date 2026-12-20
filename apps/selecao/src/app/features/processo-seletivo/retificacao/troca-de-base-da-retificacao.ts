@@ -1,6 +1,7 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { reaplicarEdicoesDeBancasERecursos } from './configuracao-preparada/reaplicacao-de-bancas-e-recursos';
 import { reaplicarEdicoesDaConferencia } from './configuracao-preparada/reaplicacao-da-conferencia';
+import { reaplicarPreenchimento } from './configuracao-preparada/reaplicacao-do-preenchimento';
 import {
   encontrarParte,
   listarDatas,
@@ -14,28 +15,41 @@ import { identificadorSubstituido, reaplicarIdentificador } from './reaplicacao-
 import type { DataQueMudouNaBase } from './retificacao-em-edicao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
+type Documento = DocumentoDaConfiguracao;
+type Base = Documento | undefined;
 
 export function prepararTroca(
   datas: readonly DataQueMudouNaBase[],
   inclusoesEmConflito: readonly InclusaoEmConflito[],
   edicoes: ReturnType<typeof prepararEdicoes>,
 ) {
-  return { datas, inclusoesEmConflito, ...edicoes.identificador };
+  return {
+    datas,
+    inclusoesEmConflito,
+    preenchimentoDescartado: edicoes.preenchimentoDescartado,
+    ...edicoes.identificador,
+  };
 }
 
-export function prepararEdicoes(
-  base: DocumentoDaConfiguracao | undefined,
-  novaBase: DocumentoDaConfiguracao,
-  editado: DocumentoDaConfiguracao | null,
-) {
-  const bancas = reaplicarEdicoesDeBancasERecursos(base, novaBase, editado);
-  const conferencia = reaplicarEdicoesDaConferencia(base, novaBase, editado);
+export function prepararEdicoes(base: Base, nova: Documento, editado: Documento | null) {
+  const bancas = reaplicarEdicoesDeBancasERecursos(base, nova, editado);
+  const conferencia = reaplicarEdicoesDaConferencia(base, nova, editado);
+  const preenchimento = reaplicarPreenchimento(base, nova, editado);
+  const aplicar = comporReaplicacoes([bancas.aplicar, conferencia.aplicar, preenchimento.aplicar]);
   return {
-    identificador: identificadorSubstituido(base, novaBase, editado),
+    identificador: identificadorSubstituido(base, nova, editado),
     conflitos: [...bancas.conflitos, ...conferencia.conflitos],
+    preenchimentoDescartado: preenchimento.descartado,
     aplicar: (documento: DocumentoDaConfiguracao) =>
-      reaplicarIdentificador(conferencia.aplicar(bancas.aplicar(documento)), base, editado),
+      reaplicarIdentificador(aplicar(documento), base, editado),
   };
+}
+
+function comporReaplicacoes(
+  funcoes: ((documento: DocumentoDaConfiguracao) => DocumentoDaConfiguracao)[],
+) {
+  return (documento: DocumentoDaConfiguracao) =>
+    funcoes.reduce((atual, aplicar) => aplicar(atual), documento);
 }
 
 function mudancaDaDataAlterada(
