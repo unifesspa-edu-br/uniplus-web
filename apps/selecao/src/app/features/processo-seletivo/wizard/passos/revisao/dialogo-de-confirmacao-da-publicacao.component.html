@@ -22,13 +22,20 @@
         </div>
       }
     </dl>
+    @if (salvando()) {
+      <sel-motivo-da-indisponibilidade
+        [identificador]="idDoMotivo"
+        [texto]="textoDaAcaoEmAndamento"
+      />
+    }
   }
   <ng-container uiDialogFooter>
     <button
       class="btn btn--tertiary"
       type="button"
-      [disabled]="salvando()"
-      (click)="cancelar.emit()"
+      [attr.aria-disabled]="salvando() || null"
+      [attr.aria-describedby]="salvando() ? idDoMotivo : null"
+      (click)="voltar()"
     >
       Voltar e corrigir
     </button>
