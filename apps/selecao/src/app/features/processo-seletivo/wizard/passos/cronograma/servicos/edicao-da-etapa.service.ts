@@ -122,6 +122,7 @@ export class EdicaoDaEtapa {
   }
 
   escolherTipoEtapa(grupo: FormGroup<EtapaForm>, tipoEtapaOrigemId: string): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     trocarTipoDaEtapa(grupo, tipoEtapaOrigemId, this.catalogoDeTiposDeEtapa.tipoEtapaPorId());
     this.versaoDoFormulario.update((versao) => versao + 1);
   }
@@ -189,6 +190,7 @@ export class EdicaoDaEtapa {
   }
 
   escolherCarater(grupo: FormGroup<EtapaForm>, carater: string): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     trocarCaraterDaEtapa(grupo, carater, this.catalogoDeTiposDeEtapa.tipoEtapaPorId());
     this.versaoDoFormulario.update((versao) => versao + 1);
   }
