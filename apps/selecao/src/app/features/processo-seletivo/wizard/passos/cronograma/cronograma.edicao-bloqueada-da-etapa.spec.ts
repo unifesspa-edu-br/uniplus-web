@@ -30,20 +30,23 @@ describe('Seletores da etapa indisponíveis com motivo', () => {
   }
 
   it.each(['motivo-da-acao-em-andamento', 'aviso-de-gravacao-sem-resposta'])(
-    'mostra os seletores indisponíveis com o motivo %s',
+    'mostra o motivo %s no grupo dos seletores indisponíveis',
     (aviso) => {
       abrirEtapa();
       motivo(aviso);
       tela.store.salvando.set(true);
       tela.detectar();
+      expect(tela.nativo.querySelector('#cr-etapa-corpo-0')?.getAttribute('aria-describedby')).toBe(
+        aviso,
+      );
       for (const seletor of seletores()) {
         expect(seletor.disabled).toBe(true);
-        expect(seletor.getAttribute('aria-describedby')).toContain(aviso);
+        expect(seletor.getAttribute('aria-describedby') ?? '').not.toContain(aviso);
       }
     },
   );
 
-  it('mostra o motivo e a nota do ENEM junto ao tipo', () => {
+  it('mostra o motivo no grupo e a nota do ENEM junto ao tipo', () => {
     abrirEtapa();
     const etapa = tela.cronograma.etapas.at(0);
     tela.edicao.escolherTipoEtapa(etapa, TIPO_ETAPA_NOTA_ENEM);
@@ -52,7 +55,10 @@ describe('Seletores da etapa indisponíveis com motivo', () => {
     tela.detectar();
     const descricao = seletores()[0].getAttribute('aria-describedby');
     expect(descricao).toContain('cr-etapa-enem-0');
-    expect(descricao).toContain('aviso-de-gravacao-sem-resposta');
+    expect(descricao).not.toContain('aviso-de-gravacao-sem-resposta');
+    expect(tela.nativo.querySelector('#cr-etapa-corpo-0')?.getAttribute('aria-describedby')).toBe(
+      'aviso-de-gravacao-sem-resposta',
+    );
   });
 
   it('mostra os seletores disponíveis sem motivo quando a edição está liberada', () => {
