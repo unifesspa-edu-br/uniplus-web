@@ -3,6 +3,12 @@
     <p [id]="id + '-legenda'">
       <strong>{{ legenda() }}</strong>
     </p>
+    @if (substituivel() && escolhida(); as gravada) {
+      <p>
+        Regra gravada no processo, que o catálogo não oferece: {{ gravada.codigo }} — versão
+        {{ gravada.versao }}
+      </p>
+    }
     @if (exibida(); as regra) {
       <p>{{ nome(regra) }} — versão {{ regra.versao }}</p>
       <p>{{ regra.baseLegal }}</p>
@@ -15,7 +21,9 @@
         ></details>
       }
     } @else if (escolhida(); as regra) {
-      <p>{{ regra.codigo }} — versão {{ regra.versao }}</p>
+      @if (!substituivel()) {
+        <p>{{ regra.codigo }} — versão {{ regra.versao }}</p>
+      }
     } @else {
       <p>{{ aceitaSemRegra() ? 'Sem regra de momento' : 'Não informada' }}</p>
     }
@@ -26,8 +34,32 @@
     <p [id]="id + '-legenda'">
       <strong>{{ legenda() }}</strong>
     </p>
+    @if (substituivel() && escolhida(); as gravada) {
+      <p>
+        Regra gravada no processo, que o catálogo não oferece: {{ gravada.codigo }} — versão
+        {{ gravada.versao }}
+      </p>
+    }
     <p>Nenhuma regra do catálogo serve a este conjunto de modalidades.</p>
     <ui-recusa-do-campo [recusas]="recusas()" />
+  </section>
+} @else if (substituivel()) {
+  <section [attr.aria-label]="legenda()">
+    @if (substituivel() && escolhida(); as gravada) {
+      <p>
+        Regra gravada no processo, que o catálogo não oferece: {{ gravada.codigo }} — versão
+        {{ gravada.versao }}
+      </p>
+    }
+    <ui-escolha-com-explicacao
+      [prefixoDoId]="id"
+      [legenda]="legenda()"
+      [opcoes]="alternativas()"
+      [valor]="valor()"
+      [recusas]="recusas()"
+      [desabilitado]="desabilitado()"
+      (escolhido)="trocar($event)"
+    />
   </section>
 } @else {
   <ui-escolha-com-explicacao
