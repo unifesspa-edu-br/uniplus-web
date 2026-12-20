@@ -13,7 +13,10 @@ function montar(
 ): ComponentFixture<OrdemDasAreasComponent> {
   TestBed.configureTestingModule({
     providers: [
-      { provide: ProcessoSeletivoStore, useValue: { aceitaEdicao: () => true } },
+      {
+        provide: ProcessoSeletivoStore,
+        useValue: { aceitaEdicao: () => true, emConsulta: () => false },
+      },
       {
         provide: AreasDoDesempate,
         useValue: {

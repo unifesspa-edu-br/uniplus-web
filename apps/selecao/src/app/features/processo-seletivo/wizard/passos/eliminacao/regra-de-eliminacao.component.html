@@ -134,7 +134,7 @@
     [attr.aria-label]="'Remover regra de eliminação ' + (indice() + 1)"
     [attr.aria-disabled]="paradaDaEdicao.parada() ? 'true' : null"
     [attr.aria-describedby]="paradaDaEdicao.idDoMotivo()"
-    (click)="solicitarRemocao()"
+    (click)="remover.emit()"
   >
     <svg
       width="14"

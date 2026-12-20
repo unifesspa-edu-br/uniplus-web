@@ -194,6 +194,7 @@ export class EdicaoDosCriterios {
   }
 
   acrescentarAreaEscolhida(indice: number): void {
+    if (!this.store.aceitaEdicao() || this.areas.areasOferecidas().length === 0) return;
     const criterio = this.criterios()[indice];
     if (criterio === undefined) return;
     const codigo = this.escolhaPendente(indice);
@@ -223,6 +224,7 @@ export class EdicaoDosCriterios {
   }
 
   removerArea(indice: number, posicao: number): void {
+    if (!this.store.aceitaEdicao()) return;
     const criterio = this.criterios()[indice];
     if (criterio === undefined) return;
 
@@ -247,6 +249,7 @@ export class EdicaoDosCriterios {
 
   /** Troca de posição duas áreas do critério. A ordem é a regra: a primeira desempata primeiro. */
   moverArea(indice: number, posicao: number, delta: number): void {
+    if (!this.store.aceitaEdicao()) return;
     const criterio = this.criterios()[indice];
     const destino = posicao + delta;
     const areas =
@@ -254,15 +257,17 @@ export class EdicaoDosCriterios {
     if (areas === null) return;
 
     this.atualizar(indice, { areas });
+    this.anunciarAreaMovida(indice, destino, areas);
+    focarAposRenderizar(
+      this.injector,
+      `desemp-area-${delta < 0 ? 'subir' : 'descer'}-${indice}-${destino}`,
+    );
+  }
+
+  private anunciarAreaMovida(indice: number, destino: number, areas: readonly string[]): void {
     this.anunciar(
       `Área ${this.areas.rotuloDaArea(areas[destino])} movida para a posição ${destino + 1} de ${areas.length} no critério ${indice + 1}.`,
     );
-    this.focarSetaDaAreaMovida(indice, destino, delta);
-  }
-
-  private focarSetaDaAreaMovida(indice: number, destino: number, delta: number): void {
-    const direcao = delta < 0 ? 'subir' : 'descer';
-    focarAposRenderizar(this.injector, `desemp-area-${direcao}-${indice}-${destino}`);
   }
 
   /** Grava a alteração do critério; a recusa de cada campo alterado julgava o valor de antes e sai. */

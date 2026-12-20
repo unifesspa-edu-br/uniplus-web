@@ -93,12 +93,6 @@
   cursor: not-allowed;
   background: var(--surface-disabled);
   color: var(--text-disabled);
-  border-color: transparent;
-}
-
-.desempate-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
 }
 
 /* A remoção de uma regra de eliminação fica no canto da regra, como a do critério de desempate. */
