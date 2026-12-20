@@ -31,6 +31,7 @@ import { NovaTentativaDoCampoComponent } from '../alerta-nova-tentativa/nova-ten
               [fase]="leitura.fase()"
               [pendente]="leitura.pendente()"
               [indisponivel]="leitura.indisponivel()"
+              [idDoMotivo]="leitura.idDoMotivo()"
               (tentar)="leitura.tentar()"
             />
           }

@@ -21,6 +21,7 @@ let falhaDeLeituraDoCampoIdSeed = 0;
         <ui-nova-tentativa-do-campo
           [pendente]="leitura().pendente()"
           [indisponivel]="leitura().indisponivel()"
+          [idDoMotivo]="leitura().idDoMotivo()"
           [fase]="leitura().fase()"
           [assunto]="leitura().assunto"
           (tentar)="leitura().tentar()"

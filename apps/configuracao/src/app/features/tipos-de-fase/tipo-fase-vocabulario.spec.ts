@@ -26,6 +26,7 @@ it('recupera as origens e só permite enviar com a origem disponível', () => {
     fase: signal('ociosa'),
     pendente: signal(false),
     indisponivel: signal(false),
+    idDoMotivo: signal(null),
     tentar: vi.fn(),
   };
   for (const [nome, valor] of Object.entries({

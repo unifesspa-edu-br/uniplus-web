@@ -44,6 +44,28 @@ describe('acompanharLeitura com fonte que apaga a falha ao recomeçar', () => {
     );
   }
 
+  it('usa motivo nulo por padrão e acompanha alterações do sinal informado', () => {
+    const motivo = signal<string | null>(null);
+    const opcoes = {
+      falha: signal<string | null>(MENSAGEM),
+      pendente: signal(false),
+      recarregar: vi.fn(),
+      destino: () => destino,
+    };
+    const padrao = TestBed.runInInjectionContext(() => acompanharLeitura(opcoes));
+    const leitura = TestBed.runInInjectionContext(() =>
+      acompanharLeitura({
+        ...opcoes,
+        idDoMotivoDaIndisponibilidade: motivo,
+      }),
+    );
+    expect(padrao.idDoMotivo()).toBeNull();
+    motivo.set('motivo');
+    expect(leitura.idDoMotivo()).toBe('motivo');
+    motivo.set(null);
+    expect(leitura.idDoMotivo()).toBeNull();
+  });
+
   it('guarda a mensagem da falha ainda que ninguém a leia enquanto ela está na tela', async () => {
     const falha = signal<string | null>(MENSAGEM);
     const pendente = signal(false);
