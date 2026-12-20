@@ -24,24 +24,20 @@
 
 @let processo = publicacoes.processo();
 <ui-falha-de-leitura
-  [idMensagem]="motivosDePublicar.ID_PROCESSO_FALHA"
+  [idMensagem]="ids.processoFalha"
   titulo="Não foi possível carregar o processo seletivo"
   [leitura]="leituraDoProcesso"
 />
 @if (processo.estado === 'falha') {
 <!-- A falha e a nova tentativa ficam no aviso acima. -->
 } @else if (processo.estado === 'lendo') {
-<p
-  class="pub-page__lendo"
-  [id]="motivosDePublicar.ID_PROCESSO_LENDO"
-  [uiIndicadorDaLeitura]="leituraDoProcesso"
->
+<p class="pub-page__lendo" [id]="ids.processoLendo" [uiIndicadorDaLeitura]="leituraDoProcesso">
   <ui-spinner spinnerSize="sm" [decorativo]="true" />
   Carregando o processo seletivo…
 </p>
 } @else if (emRascunho()) {
 <ui-alert
-  [id]="motivosDePublicar.ID_RASCUNHO"
+  [id]="ids.rascunho"
   variant="info"
   heading="O processo ainda não foi publicado"
   [dynamic]="false"
@@ -55,17 +51,17 @@
 /></span>
 }
 <ui-falha-de-leitura
-  [idMensagem]="motivosDePublicar.ID_TIPOS_FALHA"
+  [idMensagem]="ids.tiposFalha"
   titulo="Não foi possível carregar os tipos de documento"
   variante="warning"
   [leitura]="leituraDosTipos"
 />
 @if (publicacoes.tipos().estado === 'lendo') {
-<span class="sr-only"
-  ><sel-motivo-da-indisponibilidade
-    [identificador]="motivosDePublicar.ID_TIPOS_LENDO"
-    [texto]="motivosDePublicar.TEXTO_TIPOS_LENDO"
-/></span>
+<sel-motivo-da-indisponibilidade
+  class="sr-only"
+  [identificador]="esperaDosTipos.id"
+  [texto]="esperaDosTipos.texto"
+/>
 } @if (erroDeAbertura(); as erro) {
 <ui-alert variant="danger" heading="Não foi possível abrir o documento">{{ erro }}</ui-alert>
 }
