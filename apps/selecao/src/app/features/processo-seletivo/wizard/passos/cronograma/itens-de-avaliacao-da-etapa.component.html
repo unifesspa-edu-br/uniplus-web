@@ -4,7 +4,8 @@
     idsDeDescricao(
       sufixo() + '-itens-ajuda',
       recusasDaLista('itensDeAvaliacao').length > 0 ? sufixo() + '-itens-erro' : null,
-      somaForaDaNotaMaxima() ? sufixo() + '-soma-erro' : null
+      somaForaDaNotaMaxima() ? sufixo() + '-soma-erro' : null,
+      idDoMotivo()
     )
   "
 >
@@ -29,7 +30,7 @@
           maxlength="300"
           [attr.id]="sufixo() + '-item-' + $index + '-rotulo'"
           [value]="item.rotulo"
-          [disabled]="!habilitado()"
+          [disabled]="!edicaoLiberada()"
           [attr.aria-invalid]="rotuloInvalido(doRotulo, faltaDoRotulo)"
           [attr.aria-describedby]="
             descritoPor(sufixo() + '-item-' + $index + '-rotulo', doRotulo, faltaDoRotulo)
@@ -64,7 +65,7 @@
           inputmode="decimal"
           [attr.id]="sufixo() + '-item-' + $index + '-pontuacao'"
           [value]="item.pontuacaoMaxima"
-          [disabled]="!habilitado()"
+          [disabled]="!edicaoLiberada()"
           [attr.aria-invalid]="haRecusaAtiva(daPontuacao) ? 'true' : null"
           [attr.aria-describedby]="
             daPontuacao.length > 0 ? sufixo() + '-item-' + $index + '-pontuacao-erro' : null
@@ -83,7 +84,8 @@
         <button
           class="btn btn--tertiary btn--sm"
           type="button"
-          [disabled]="!habilitado()"
+          [attr.aria-disabled]="!edicaoLiberada() || null"
+          [attr.aria-describedby]="idDoMotivo()"
           [attr.aria-label]="'Remover o item ' + nomeDoItem(item, $index)"
           (click)="removerItem($index)"
         >
@@ -109,7 +111,8 @@
     class="btn btn--secondary"
     type="button"
     [attr.id]="sufixo() + '-item-acrescentar'"
-    [disabled]="!habilitado()"
+    [attr.aria-disabled]="!edicaoLiberada() || null"
+    [attr.aria-describedby]="idDoMotivo()"
     (click)="acrescentarItem()"
   >
     Acrescentar item
@@ -123,7 +126,8 @@
     [attr.aria-describedby]="
       idsDeDescricao(
         sufixo() + '-escala-ajuda',
-        daEscala.length > 0 ? sufixo() + '-escala-erro' : null
+        daEscala.length > 0 ? sufixo() + '-escala-erro' : null,
+        idDoMotivo()
       )
     "
   >
@@ -150,7 +154,7 @@
             maxlength="100"
             [attr.id]="sufixo() + '-nivel-' + $index + '-rotulo'"
             [value]="nivel.rotulo"
-            [disabled]="!habilitado()"
+            [disabled]="!edicaoLiberada()"
             [attr.aria-invalid]="rotuloInvalido(doRotuloDoNivel, faltaNivel)"
             [attr.aria-describedby]="
               descritoPor(sufixo() + '-nivel-' + $index + '-rotulo', doRotuloDoNivel, faltaNivel)
@@ -185,7 +189,7 @@
             inputmode="decimal"
             [attr.id]="sufixo() + '-nivel-' + $index + '-percentual'"
             [value]="nivel.percentual"
-            [disabled]="!habilitado()"
+            [disabled]="!edicaoLiberada()"
             [attr.aria-invalid]="haRecusaAtiva(doPercentual) ? 'true' : null"
             [attr.aria-describedby]="
               doPercentual.length > 0 ? sufixo() + '-nivel-' + $index + '-percentual-erro' : null
@@ -204,7 +208,8 @@
           <button
             class="btn btn--tertiary btn--sm"
             type="button"
-            [disabled]="!habilitado()"
+            [attr.aria-disabled]="!edicaoLiberada() || null"
+            [attr.aria-describedby]="idDoMotivo()"
             [attr.aria-label]="'Remover o nível ' + nomeDoNivel(nivel, $index)"
             (click)="removerNivel($index)"
           >
@@ -227,7 +232,8 @@
       class="btn btn--secondary"
       type="button"
       [attr.id]="sufixo() + '-nivel-acrescentar'"
-      [disabled]="!habilitado()"
+      [attr.aria-disabled]="!edicaoLiberada() || null"
+      [attr.aria-describedby]="idDoMotivo()"
       (click)="acrescentarNivel()"
     >
       Acrescentar nível
@@ -235,7 +241,8 @@
     <button
       class="btn btn--tertiary"
       type="button"
-      [disabled]="!habilitado()"
+      [attr.aria-disabled]="!edicaoLiberada() || null"
+      [attr.aria-describedby]="idDoMotivo()"
       (click)="usarEscalaSugerida()"
     >
       Usar a escala sugerida

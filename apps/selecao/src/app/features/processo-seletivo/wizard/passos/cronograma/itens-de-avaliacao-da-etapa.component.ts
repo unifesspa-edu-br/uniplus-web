@@ -25,6 +25,7 @@ import {
 import { haRecusaAtiva, type RecusaOrdenada } from '../../shared/recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../../shared/recusas/recusas-do-campo.component';
 import type { EtapaForm } from './cronograma-form';
+import { FormularioDoCronograma } from './servicos/formulario-do-cronograma.service';
 import { RecusasDoServidorNasEtapas } from './servicos/recusas-do-servidor-nas-etapas.service';
 
 /**
@@ -42,6 +43,9 @@ import { RecusasDoServidorNasEtapas } from './servicos/recusas-do-servidor-nas-e
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItensDeAvaliacaoDaEtapaComponent {
+  protected readonly cronograma = inject(FormularioDoCronograma);
+  protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
+  protected readonly idDoMotivo = this.cronograma.idDoMotivo;
   private readonly injector = inject(Injector);
   private readonly recusasDaEtapa = inject(RecusasDoServidorNasEtapas);
   protected readonly haRecusaAtiva = haRecusaAtiva;
@@ -49,7 +53,6 @@ export class ItensDeAvaliacaoDaEtapaComponent {
 
   readonly grupo = input.required<FormGroup<EtapaForm>>();
   readonly posicao = input.required<number>();
-  readonly habilitado = input(true);
 
   /** O formulário não é sinal: ele avisa por `valueChanges`, e este contador faz os `computed` relerem. */
   private readonly versao = signal(0);
@@ -146,6 +149,7 @@ export class ItensDeAvaliacaoDaEtapaComponent {
   }
 
   acrescentarItem(): void {
+    if (!this.edicaoLiberada()) return;
     const itens = this.itens();
     this.gravarItens([...itens, { id: null, rotulo: '', pontuacaoMaxima: '' }]);
     this.focar(`${this.sufixo()}-item-${itens.length}-rotulo`);
@@ -158,6 +162,7 @@ export class ItensDeAvaliacaoDaEtapaComponent {
   }
 
   removerItem(indice: number): void {
+    if (!this.edicaoLiberada()) return;
     const restantes = this.itens().filter((_, i) => i !== indice);
     this.gravarItens(restantes);
     // Sem itens a escala deixa de ter o que atender, e o servidor a recusaria.
@@ -166,6 +171,7 @@ export class ItensDeAvaliacaoDaEtapaComponent {
   }
 
   acrescentarNivel(): void {
+    if (!this.edicaoLiberada()) return;
     const niveis = this.escala();
     this.gravarEscala([...niveis, { rotulo: '', percentual: '' }]);
     this.focar(`${this.sufixo()}-nivel-${niveis.length}-rotulo`);
@@ -178,11 +184,13 @@ export class ItensDeAvaliacaoDaEtapaComponent {
   }
 
   removerNivel(indice: number): void {
+    if (!this.edicaoLiberada()) return;
     this.gravarEscala(this.escala().filter((_, i) => i !== indice));
     this.focar(`${this.sufixo()}-nivel-acrescentar`);
   }
 
   usarEscalaSugerida(): void {
+    if (!this.edicaoLiberada()) return;
     this.gravarEscala(ESCALA_SUGERIDA);
     this.focar(`${this.sufixo()}-nivel-acrescentar`);
   }
