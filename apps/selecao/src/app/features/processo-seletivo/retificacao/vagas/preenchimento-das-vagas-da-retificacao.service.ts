@@ -24,7 +24,7 @@ const VAZIA: PreenchimentoEscolhido = {
 };
 const AVISO = 'As escolhas do preenchimento das vagas foram refeitas porque a distribuição mudou.';
 const AVISO_DE_FALHA =
-  'Esta escolha não pôde ser gravada: a regra gravada no processo não vale mais para estas modalidades.';
+  'Esta escolha não pôde ser gravada: com as regras que o processo já tem, ela não forma um preenchimento válido para estas modalidades.';
 const CAMPOS = {
   ocupacao: 'regraDeOcupacao',
   quadro: 'regraDoQuadro',
@@ -113,7 +113,8 @@ export class PreenchimentoDasVagasDaRetificacao {
     parte?: Parte,
   ): false {
     if (!this.bloco()) this.guardarEscolha(proposta, escolha, parte);
-    else if (parte) this.anunciar(AVISO_DE_FALHA);
+    else if (parte)
+      this.avisoInterno.set({ revisao: this.edicao.revisaoDaEdicao(), texto: AVISO_DE_FALHA });
     return false;
   }
 
