@@ -59,9 +59,7 @@
     @if (catalogo.situacao() === 'carregando') {
       <p>Carregando formatos...</p>
     }
-    <fieldset class="escolha" role="none" [disabled]="desabilitado()">
-      <ui-falha-de-leitura-do-campo [leitura]="leitura" />
-    </fieldset>
+    <ui-falha-de-leitura-do-campo [leitura]="leitura" />
     @for (opcao of catalogo.formatos(); track opcao.codigo) {
       <div class="field">
         <label class="checkbox">
