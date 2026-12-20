@@ -89,7 +89,7 @@ describe('Andamento da gravação no rodapé', () => {
     montagem.fixture.detectChanges();
     const botao = botaoDoRodape(montagem.fixture);
     expect(botao.textContent).toContain('Salvando…');
-    expect(botao.disabled).toBe(true);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
     expect(botao.textContent).not.toContain('Repetir a gravação');
     envio.itens.next(errorResult(mockProblemDetails({ status: 503 })));
     await envio.resultado;
