@@ -15,6 +15,9 @@ type Estado = keyof typeof motivos;
 function prepararEstado(estado: Estado): HTMLElement {
   const { fixture, store } = montarPagina();
   vi.spyOn(fixture.debugElement.injector.get(Router), 'navigate').mockResolvedValue(true);
+  store.patchObjectSection('identificacao', {
+    localidade: { codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' },
+  });
   store.criacaoIndefinida.set(true);
   fixture.detectChanges();
   const pagina = fixture.nativeElement as HTMLElement;
@@ -25,6 +28,15 @@ function prepararEstado(estado: Estado): HTMLElement {
   if (estado === 'criado') store.processoSeletivoId.set('id');
   fixture.detectChanges();
   expect(nome.getAttribute('aria-describedby')).toBe(motivos[estado]);
+  const botao = [...pagina.querySelectorAll('button')].find((item) =>
+    item.textContent?.includes('Trocar município'),
+  );
+  expect(botao).toBeDefined();
+  const motivoBotao = estado === 'criado' ? null : motivos[estado];
+  expect(botao?.getAttribute('aria-disabled')).toBe(motivoBotao ? 'true' : null);
+  expect(botao?.getAttribute('aria-describedby')).toBe(motivoBotao);
+  expect(botao?.disabled).toBe(false);
+  expect(botao?.tabIndex).toBeGreaterThanOrEqual(0);
   return pagina;
 }
 

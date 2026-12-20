@@ -2,30 +2,27 @@
   >Município que rege os prazos</label
 >
 @if (store.draft().identificacao.localidade; as localidade) {
-  @if (bloqueado()) {
+  <div class="input-group">
     <input
       class="input"
       id="f-localidade"
-      disabled
+      readonly
+      [disabled]="bloqueado()"
       [attr.aria-describedby]="gravacao.descritoPor('localidade', 'f-localidade-hint')"
       [attr.aria-invalid]="invalido() || null"
       [class.is-invalid]="invalido()"
       [value]="localidade.nome + ' — ' + localidade.uf"
     />
-  } @else {
-    <div class="input-group">
-      <input
-        class="input"
-        id="f-localidade"
-        readonly
-        [attr.aria-describedby]="gravacao.descritoPor('localidade', 'f-localidade-hint')"
-        [attr.aria-invalid]="invalido() || null"
-        [class.is-invalid]="invalido()"
-        [value]="localidade.nome + ' — ' + localidade.uf"
-      />
-      <button class="btn btn--tertiary" type="button" (click)="trocar()">Trocar município</button>
-    </div>
-  }
+    <button
+      class="btn btn--tertiary"
+      type="button"
+      [attr.aria-disabled]="bloqueado() || null"
+      [attr.aria-describedby]="bloqueado() ? gravacao.descritoPor('localidade') : null"
+      (click)="trocar()"
+    >
+      Trocar município
+    </button>
+  </div>
 } @else {
   <ui-valor-de-municipio
     rotulo="Municípios encontrados"

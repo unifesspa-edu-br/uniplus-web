@@ -186,6 +186,6 @@ describe('Município que rege os prazos', () => {
     store.salvando.set(true);
     detectar();
     expect(host.querySelector<HTMLInputElement>('#f-localidade')?.disabled).toBe(true);
-    expect(host.querySelector('button')).toBeNull();
+    expect(host.querySelector('button')?.getAttribute('aria-disabled')).toBe('true');
   });
 });
