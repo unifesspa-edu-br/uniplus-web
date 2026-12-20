@@ -8,6 +8,8 @@ import {
   untracked,
 } from '@angular/core';
 
+import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { CatalogoDeDocumentos } from '../catalogos/catalogo-de-documentos.service';
@@ -150,7 +152,26 @@ export class ExpansaoDoCronograma {
     this.remocaoAConfirmar.set(indice);
   }
 
+  private razoesDaRemocao(indice: number) {
+    return [
+      razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
+      {
+        ativa: () => this.referenciasDaFase(indice).length > 0,
+        valor: 'cr-orientacao-remocao-' + indice,
+      },
+    ];
+  }
+
+  bloqueadaARemocao(indice: number): boolean {
+    return this.razoesDaRemocao(indice).some((razao) => razao.ativa());
+  }
+
+  motivoDaRemocao(indice: number): string | null {
+    return primeiroMotivoAtivo(this.razoesDaRemocao(indice));
+  }
+
   confirmarRemocaoDaFase(indice: number): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     if (this.cronograma.dependentesDaFase(indice).referencias.length > 0) return;
     this.remocaoAConfirmar.set(null);
     this.cronograma.removerFase(indice);

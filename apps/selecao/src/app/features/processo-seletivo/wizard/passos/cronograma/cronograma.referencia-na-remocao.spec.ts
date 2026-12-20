@@ -72,10 +72,27 @@ describe('remoção de fase referenciada por documento', () => {
     const botao = tela.nativo.querySelector<HTMLButtonElement>('.btn--danger');
     expect(tela.nativo.textContent).toContain('RG');
     expect(tela.nativo.textContent).toContain('Inscrição');
-    expect(botao?.disabled).toBe(true);
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
     verificarAvisoDeReferencia(botao);
+    botao?.click();
+    expect(tela.expansao.remocaoAConfirmar()).toBe(1);
     tela.expansao.confirmarRemocaoDaFase(1);
     expect(tela.store.draft().cronograma.fases).toHaveLength(2);
+  });
+
+  it('mantém a confirmação quando a edição para depois de aberta', () => {
+    tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
+    tela.comEtapasEmFases(['AVALIACAO']);
+    tela.expansao.pedirRemocaoDaFase(1);
+    tela.motivoAtual.set('motivo-da-acao-em-andamento');
+    tela.store.salvando.set(true);
+    tela.detectar();
+    const botao = tela.nativo.querySelector<HTMLButtonElement>('.btn--danger');
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(botao?.getAttribute('aria-describedby')).toBe('motivo-da-acao-em-andamento');
+    botao?.click();
+    expect(tela.store.draft().cronograma.fases).toHaveLength(2);
+    expect(tela.expansao.remocaoAConfirmar()).toBe(1);
   });
 
   it('nomeia pelo nome gravado o documento cujo tipo saiu do cadastro', () => {
