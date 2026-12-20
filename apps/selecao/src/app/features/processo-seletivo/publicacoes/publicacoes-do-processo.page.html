@@ -49,7 +49,11 @@
   Os documentos são publicados depois do edital de abertura, que cria a página pública do processo.
   Conclua a publicação do processo para começar.
 </ui-alert>
-} @else {
+} @else { @if (abrindo() !== null) {
+<span class="sr-only"
+  ><sel-motivo-da-indisponibilidade [identificador]="espera.id" [texto]="espera.texto"
+/></span>
+}
 <ui-falha-de-leitura
   [idMensagem]="motivosDePublicar.ID_TIPOS_FALHA"
   titulo="Não foi possível carregar os tipos de documento"

@@ -31,6 +31,7 @@ import * as motivosDePublicar from './bloqueio-de-publicar-documento';
 import { estaLendo, mensagemDaFalha } from '../leitura';
 import { AtosDoProcessoComponent } from './atos-do-processo.component';
 import type { ModoDaPublicacao } from './modo-da-publicacao';
+import { ESPERA_DA_ABERTURA } from './motivos-de-espera';
 import { PrevistosNoEditalComponent } from './previstos-no-edital.component';
 import { PublicacoesDoProcesso } from './publicacoes-do-processo.service';
 import { PublicarDocumentoComponent } from './publicar-documento.component';
@@ -127,6 +128,7 @@ export class PublicacoesDoProcessoPage {
     this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
   );
 
+  protected readonly espera = ESPERA_DA_ABERTURA;
   protected readonly motivosDePublicar = motivosDePublicar;
   protected readonly bloqueioDePublicar = motivosDePublicar.bloqueioDePublicarDocumento(
     this.publicacoes,
