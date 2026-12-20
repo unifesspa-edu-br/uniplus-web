@@ -85,6 +85,7 @@ export class RegraDeHomologacaoDaFase {
     recusasDoCampoDaHomologacao(this.faseEmEdicao.recusasDaHomologacao(), campo);
 
   declarar(): void {
+    if (!this.edicaoLiberada()) return;
     this.escrever(regraNova());
     this.focar(SUFIXO_DO_RESULTADO);
   }
@@ -94,6 +95,7 @@ export class RegraDeHomologacaoDaFase {
    * à caixa que declara a decisão, que continua na fase.
    */
   retirar(): void {
+    if (!this.edicaoLiberada()) return;
     this.escrever(semRegra());
     this.focar(SUFIXO_DO_BOTAO_DE_DECLARAR, SUFIXO_DA_CAIXA_DA_DECISAO);
   }
@@ -103,23 +105,27 @@ export class RegraDeHomologacaoDaFase {
   }
 
   incluirAlternativa(): void {
+    if (!this.edicaoLiberada()) return;
     const nova = this.regra()?.alternativas.length ?? 0;
     this.alterar((regra) => comAlternativaIncluida(regra, TIPO_INICIAL));
     this.focarNaCondicaoNova(nova, 0);
   }
 
   removerAlternativa(alternativa: number): void {
+    if (!this.edicaoLiberada()) return;
     this.alterar((regra) => semAlternativa(regra, alternativa));
     this.focar(SUFIXO_DO_BOTAO_DE_INCLUIR_ALTERNATIVA);
   }
 
   incluirCondicao(alternativa: number): void {
+    if (!this.edicaoLiberada()) return;
     const nova = this.regra()?.alternativas[alternativa]?.condicoes.length ?? 0;
     this.alterar((regra) => comCondicaoIncluida(regra, alternativa, TIPO_INICIAL));
     this.focarNaCondicaoNova(alternativa, nova);
   }
 
   removerCondicao(posicao: PosicaoDaCondicao): void {
+    if (!this.edicaoLiberada()) return;
     this.alterar((regra) => semCondicao(regra, posicao));
     this.focar(
       sufixoDoBotaoDeIncluirCondicao(posicao.alternativa),
@@ -148,6 +154,7 @@ export class RegraDeHomologacaoDaFase {
   }
 
   private alterar(troca: (regra: RegraDeHomologacao) => RegraDeHomologacao): void {
+    if (!this.edicaoLiberada()) return;
     const atual = this.regra();
     if (atual !== null) this.escrever(troca(atual));
   }
