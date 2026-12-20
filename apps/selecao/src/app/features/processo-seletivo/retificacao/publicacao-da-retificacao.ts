@@ -43,6 +43,7 @@ import {
 import { recusasPorExigencia } from './exigencias/recusas-por-exigencia';
 import { recusasDaEtapaRetirada } from './recusas-da-etapa-de-conferencia';
 import { recusaSegura } from './recusa-segura';
+import { prepararRecusaDaPublicacao } from './bancas/preparar-recusa-da-publicacao';
 import { configuracaoDoEnvio } from './configuracao-do-envio';
 import {
   CODIGO_FORMULARIO_OBRIGATORIO,
@@ -130,6 +131,9 @@ export class PublicacaoDaRetificacao {
       .map((recusa) => detalheDaRecusa(recusaNaLista(recusa), estado.problema));
   });
   readonly alteracoes = this.edicao.alteracoes;
+  readonly recusasDoPreenchimento = computed(() =>
+    this.recusas().map((recusa) => prepararRecusaDaPublicacao(recusa, this.tituloDaFalha())),
+  );
   readonly recusasDeFormulario = computed(() => {
     const estado = this.envio.estado();
     return temProblema(estado) && this.problemaDoEnvio()

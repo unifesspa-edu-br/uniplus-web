@@ -15,6 +15,7 @@ import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchime
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 
 const aberta = signal(false);
 const situacao = signal<'pronta' | 'falhou'>('pronta');
@@ -154,3 +155,65 @@ it('oferece nova tentativa quando o catálogo falha', () => {
   situacao.set('falhou');
   expect(montar(['A']).textContent).toContain('Carregar de novo');
 });
+
+it.each([
+  ['regraDeOcupacao', '#retificacao-recusa-ocupacao'],
+  ['regraDoQuadroDeRemanejamento', '#retificacao-recusa-quadro'],
+  ['regraDoMomentoDoRemanejamento', '#retificacao-recusa-momento'],
+  ['ordemDeOcupacao/0', 'sel-ordem-de-ocupacao'],
+  ['quadroDeRemanejamento/0', 'sel-quadro-de-remanejamento'],
+  ['', '[role="alert"]'],
+])('mostra a recusa de %s no local correspondente', (campo, seletor) => {
+  const tela = telaComRecusas([novaRecusa(`/preenchimentoDasVagas${campo ? '/' + campo : ''}`)]);
+  expect(tela.querySelector(seletor)?.textContent).toContain('Mensagem da recusa');
+});
+
+it.each([
+  'preenchimento_das_vagas_com_resultado_da_classificacao_nao_muda',
+  'preenchimento_das_vagas.nao_declarado',
+])('mostra %s no alerta da seção', (codigo) => {
+  const tela = telaComRecusas([novaRecusa('/preenchimentoDasVagas', codigo)]);
+  expect(tela.querySelector('[role="alert"]')?.textContent).toContain('Mensagem da recusa');
+});
+
+it('não mostra recusas de outra seção', () => {
+  expect(telaComRecusas([novaRecusa('/datas/inicio')]).textContent).not.toContain(
+    'Mensagem da recusa',
+  );
+});
+
+function novaRecusa(campo: string, codigo = 'erro'): RecusaOrdenada {
+  return {
+    campo,
+    codigo,
+    mensagem: 'Mensagem da recusa',
+    pagina: 'vagas',
+    ordem: 0,
+    resposta: 1,
+    origem: 'publicacao',
+    aConferir: false,
+  };
+}
+
+function telaComRecusas(recusas: RecusaOrdenada[]): HTMLElement {
+  regras.set([ocupacao, quadro]);
+  const documento = {
+    distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }],
+    preenchimentoDasVagas: {
+      regraDeOcupacao: { codigo: 'O', versao: '1' },
+      regraDoQuadroDeRemanejamento: { codigo: 'Q', versao: '1' },
+      ordemDeOcupacao: ['A'],
+      quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+    },
+  } as unknown as DocumentoDaConfiguracao;
+  TestBed.inject(RetificacaoEmEdicao).abrir({
+    id: 'processo',
+    versao: 1,
+    etag: 'versao',
+    documento,
+  });
+  const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+  fixture.componentRef.setInput('recusas', recusas);
+  fixture.detectChanges();
+  return fixture.nativeElement as HTMLElement;
+}

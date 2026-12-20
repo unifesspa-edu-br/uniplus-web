@@ -77,7 +77,7 @@
     [documentoEnviado]="publicacao.documentoDasRecusas()"
     [mostrarFaltas]="mostrarFaltas()"
   />
-  <sel-preenchimento-das-vagas-da-retificacao />
+  <sel-preenchimento-das-vagas-da-retificacao [recusas]="publicacao.recusasDoPreenchimento()" />
   <sel-bancas-da-retificacao
     #bancas
     [recusasPorBanca]="publicacao.recusasDasBancas()"
