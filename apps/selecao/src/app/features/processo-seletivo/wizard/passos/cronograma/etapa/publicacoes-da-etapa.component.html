@@ -30,6 +30,7 @@
             [attr.id]="'cr-etapa-ato-' + posicao + '-' + $index"
             [value]="produto.atoCodigo"
             [disabled]="!edicaoLiberada()"
+            [attr.aria-describedby]="idDoMotivo()"
             (change)="edicao.escolherAtoDaEtapa(etapa, $index, $any($event.target).value)"
           >
             <option value="" [selected]="produto.atoCodigo === ''">Selecione o ato…</option>
@@ -52,6 +53,7 @@
             [attr.id]="'cr-etapa-papel-' + posicao + '-' + $index"
             [value]="produto.papel ?? ''"
             [disabled]="!edicaoLiberada() || !edicao.atoEhResultado(produto.atoCodigo)"
+            [attr.aria-describedby]="motivoDoPapel(produto, $index)"
             (change)="edicao.escolherPapelDaEtapa(etapa, $index, $any($event.target).value)"
           >
             <option value="" [selected]="produto.papel === null">
@@ -66,8 +68,16 @@
               }
             }
           </select>
+          @if (produto.atoCodigo === '') {
+            <span class="sr-only" [attr.id]="'cr-etapa-papel-sem-ato-' + posicao + '-' + $index">
+              Escolha o ato antes de escolher o papel.
+            </span>
+          }
           @if (produto.atoCodigo !== '' && !edicao.atoEhResultado(produto.atoCodigo)) {
-            <p class="field__hint">
+            <p
+              class="field__hint"
+              [attr.id]="'cr-etapa-papel-sem-resultado-' + posicao + '-' + $index"
+            >
               Este ato não é resultado no catálogo, então não recebe papel no ciclo recursal.
             </p>
           }
@@ -76,7 +86,8 @@
           class="btn btn--tertiary"
           type="button"
           (click)="edicao.removerProdutoDaEtapa(etapa, $index)"
-          [disabled]="!edicaoLiberada()"
+          [attr.aria-disabled]="!edicaoLiberada() || null"
+          [attr.aria-describedby]="idDoMotivo()"
         >
           Remover publicação
         </button>
@@ -88,7 +99,8 @@
       class="btn btn--secondary"
       type="button"
       (click)="edicao.acrescentarProdutoNaEtapa(etapa)"
-      [disabled]="!edicaoLiberada()"
+      [attr.aria-disabled]="!edicaoLiberada() || null"
+      [attr.aria-describedby]="idDoMotivo()"
     >
       Acrescentar publicação
     </button>
