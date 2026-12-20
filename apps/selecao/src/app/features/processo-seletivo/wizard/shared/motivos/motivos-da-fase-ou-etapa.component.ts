@@ -169,6 +169,7 @@ export class MotivosDaFaseOuEtapaComponent {
 
   protected descritoPor(grupo: GrupoDeMotivos, motivo: MotivoOferecido): string | null {
     return idsDeDescricao(
+      this.bloqueio.motivo(),
       grupo.declarado ? null : this.idDoAviso(grupo),
       this.temRecusa(motivo) ? this.idDaRecusa(motivo) : null,
     );
@@ -179,16 +180,21 @@ export class MotivosDaFaseOuEtapaComponent {
    * usa, mesmo que ele não tenha atendido o pedido.
    */
   protected alternar(caixa: HTMLInputElement, motivo: MotivoOferecido): void {
-    const identidade = identidadeDoMotivoOferecido(this.faseOuEtapa(), motivo);
-    if (motivo.escolhido) {
-      this.retirar.emit(identidade);
-      focarAposRenderizarSeSemFoco(this.injector, `${this.idBase()}-titulo`);
-    } else {
-      this.escolher.emit(comoMotivoEscolhido(this.faseOuEtapa(), motivo));
+    if (this.bloqueio.bloqueado()) {
+      caixa.checked = motivo.escolhido;
+      return;
     }
+    const identidade = identidadeDoMotivoOferecido(this.faseOuEtapa(), motivo);
+    if (motivo.escolhido) this.retirarMotivo(identidade);
+    else this.escolher.emit(comoMotivoEscolhido(this.faseOuEtapa(), motivo));
     afterNextRender(() => (caixa.checked = this.estaEscolhido(identidade)), {
       injector: this.injector,
     });
+  }
+
+  private retirarMotivo(identidade: IdentidadeDoMotivo): void {
+    this.retirar.emit(identidade);
+    focarAposRenderizarSeSemFoco(this.injector, `${this.idBase()}-titulo`);
   }
 
   private estaEscolhido(identidade: IdentidadeDoMotivo): boolean {

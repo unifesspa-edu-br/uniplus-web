@@ -52,7 +52,7 @@
               type="checkbox"
               [attr.id]="idDoMotivo(motivo)"
               [checked]="motivo.escolhido"
-              [disabled]="bloqueio.bloqueado()"
+              [attr.aria-disabled]="bloqueio.bloqueado() ? 'true' : null"
               [attr.aria-invalid]="temRecusa(motivo) ? 'true' : null"
               [attr.aria-describedby]="descritoPor(grupo, motivo)"
               (change)="alternar(caixa, motivo)"

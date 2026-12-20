@@ -107,8 +107,10 @@ describe('MotivosDaFaseOuEtapaComponent: escolher e retirar', () => {
     caixaDoMotivo(fixture, 'FORA_DA_COTA')?.click();
     caixaDoMotivo(fixture, 'SEM_ENEM')?.click();
 
-    expect(caixaDoMotivo(fixture, 'FORA_DA_COTA')?.disabled).toBe(true);
-    expect(caixaDoMotivo(fixture, 'SEM_ENEM')?.disabled).toBe(true);
+    expect(caixaDoMotivo(fixture, 'FORA_DA_COTA')?.disabled).toBe(false);
+    expect(caixaDoMotivo(fixture, 'FORA_DA_COTA')?.getAttribute('aria-disabled')).toBe('true');
+    expect(caixaDoMotivo(fixture, 'SEM_ENEM')?.disabled).toBe(false);
+    expect(caixaDoMotivo(fixture, 'SEM_ENEM')?.getAttribute('aria-disabled')).toBe('true');
     expect(pedidosDeEscolha).toEqual([]);
     expect(pedidosDeRetirada).toEqual([]);
   });
