@@ -31,14 +31,6 @@ export class PreenchimentoDasVagasDoPassoComponent {
     return recusas.map((r) => ({ mensagem: r.texto, codigo: r.codigo, pagina: r.pagina ?? null }));
   }
 
-  protected recusasDoQuadro(regra: boolean): RecusaDoCampo[] {
-    return this.converter(
-      (this.escolha.recusasDe?.('quadro') ?? []).filter(
-        (r) => (r.referencia ?? '').startsWith('regraDoQuadro') === regra,
-      ),
-    );
-  }
-
   protected recusasPorLinha(
     grupo: 'ordem' | 'quadro',
     tamanho: number,
@@ -46,11 +38,14 @@ export class PreenchimentoDasVagasDoPassoComponent {
     return Object.fromEntries(
       Array.from({ length: tamanho }, (_, i) => [
         i,
-        this.converter(this.escolha.recusasDaLinha?.(grupo, i) ?? []),
+        this.converter(this.escolha.recusasDaLinha(grupo, i)),
       ]),
     );
   }
   private readonly catalogos = inject(CatalogosDeDistribuicao);
+  protected readonly rotulos = computed(() =>
+    Object.fromEntries(this.catalogos.modalidades().map((m) => [m.codigo, m.nome])),
+  );
   protected readonly gravado = computed(() => this.store.remoteSnapshot()?.preenchimentoDasVagas);
   protected readonly ocupacao = computed(() => {
     const regra = this.escolha.escolha().regraDeOcupacao;

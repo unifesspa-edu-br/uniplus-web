@@ -63,10 +63,8 @@ describe('Recusas do preenchimento', () => {
     const p = montar();
     p.grupos.set({
       ocupacao: recusa('Ocupação recusada', 'regraDeOcupacao'),
-      quadro: [
-        ...recusa('Regra recusada', 'regraDoQuadroDeRemanejamento'),
-        ...recusa('Quadro recusado', 'quadroDeRemanejamento'),
-      ],
+      'regra-do-quadro': recusa('Regra recusada', 'regraDoQuadroDeRemanejamento'),
+      quadro: recusa('Quadro recusado', 'quadroDeRemanejamento'),
       momento: recusa('Momento recusado', 'regraDoMomentoDoRemanejamento'),
       geral: recusa('Preenchimento recusado', 'preenchimentoDasVagas'),
       'ordem-0': recusa('Ordem recusada', 'ordemDeOcupacao[0]'),

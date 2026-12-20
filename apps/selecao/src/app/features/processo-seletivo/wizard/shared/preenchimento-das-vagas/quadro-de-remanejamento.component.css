@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+caption,
+th,
+td {
+  overflow-wrap: anywhere;
+}
+
+ol {
+  padding-inline-start: var(--space-5);
+}

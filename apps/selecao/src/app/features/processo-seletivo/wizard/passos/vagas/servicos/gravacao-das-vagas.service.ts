@@ -36,7 +36,6 @@ import {
 } from '../opcoes-de-curso';
 import { EstadoDoPassoDeVagas } from './estado-do-passo-de-vagas';
 import { EscolhaDoPreenchimento } from './escolha-do-preenchimento.service';
-import { GravacaoDoPreenchimento } from './gravacao-do-preenchimento.service';
 
 /** Uma gravação do passo, na ordem em que o servidor a aceita, com o que diz ao concluir. */
 interface EtapaDeGravacao {
@@ -54,7 +53,6 @@ export class GravacaoDasVagas {
   private readonly cadastro = inject(CadastroInicial);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly camposPressupostos = inject(GravacaoDosCamposPressupostos);
-  private readonly preenchimento = inject(GravacaoDoPreenchimento);
   private readonly escolha = inject(EscolhaDoPreenchimento);
 
   gravar(
@@ -81,7 +79,10 @@ export class GravacaoDasVagas {
     bloco: DefinirPreenchimentoDasVagasRequest | null,
     geracao: number,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    const resultado = await this.preenchimento.gravar(processoId, bloco);
+    const resultado =
+      bloco === null
+        ? { ok: true as const }
+        : await this.cadastro.definirPreenchimentoDasVagas(processoId, bloco);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusaDoPreenchimento(resultado);
     this.escolha.limparRecusas();

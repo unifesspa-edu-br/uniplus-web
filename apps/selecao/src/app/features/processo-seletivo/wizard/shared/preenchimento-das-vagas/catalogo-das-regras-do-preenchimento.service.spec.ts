@@ -51,13 +51,6 @@ describe('CatalogoDasRegrasDoPreenchimento', () => {
     expect(catalogo.situacao()).toBe('pronta');
   });
 
-  it('não consulta o catálogo em modo de consulta', () => {
-    catalogo.carregar(true);
-    expect(listar).not.toHaveBeenCalled();
-    expect(catalogo.regras()).toEqual([]);
-    expect(catalogo.situacao()).toBe('pronta');
-  });
-
   it('informa falha sem publicar resultados parciais', () => {
     listar
       .mockReturnValueOnce(

@@ -20,10 +20,6 @@ import {
   type PreenchimentoEscolhido,
 } from '../../../shared/preenchimento-das-vagas/escolha-do-preenchimento';
 import { opcoesDoPreenchimento } from '../../../shared/preenchimento-das-vagas/opcoes-do-preenchimento';
-import {
-  colocarNaPosicao,
-  moverNaOrdem,
-} from '../../../shared/preenchimento-das-vagas/ordem-de-ocupacao';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import { uniaoDasModalidades } from '../modalidades-do-quadro';
 import { PADRAO_VAZIO } from '../padrao-do-edital';
@@ -145,6 +141,7 @@ export class EscolhaDoPreenchimento {
   escolher(parte: 'ocupacao' | 'quadro' | 'momento', regra: RegraEscolhida | null): void {
     if (this.store.emConsulta()) return;
     this.limparGrupo(parte);
+    if (parte === 'quadro') this.limparGrupo('regra-do-quadro');
     const campo = {
       ocupacao: 'regraDeOcupacao',
       quadro: 'regraDoQuadro',
@@ -153,17 +150,6 @@ export class EscolhaDoPreenchimento {
     this.gravar(
       refazerEscolhas({ ...this.escolha(), [campo[parte]]: regra }, this.opcoes()).escolha,
     );
-  }
-
-  mudarOrdem(codigo: string, destino: 'subir' | 'descer' | number): void {
-    if (this.store.emConsulta()) return;
-    this.limparGrupo('ordem');
-    const atual = this.escolha();
-    const ordem =
-      typeof destino === 'number'
-        ? colocarNaPosicao(atual.ordemDeOcupacao, codigo, destino)
-        : moverNaOrdem(atual.ordemDeOcupacao, codigo, destino);
-    this.gravar({ ...atual, ordemDeOcupacao: ordem });
   }
 
   private atualizar(

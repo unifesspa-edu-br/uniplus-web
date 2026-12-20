@@ -17,13 +17,8 @@ export class CatalogoDasRegrasDoPreenchimento {
   readonly regras = signal<readonly RegraCatalogoDto[]>([]);
   readonly situacao = signal<'carregando' | 'falhou' | 'pronta'>('carregando');
 
-  carregar(emConsulta = false): void {
+  carregar(): void {
     this.leitura?.unsubscribe();
-    if (emConsulta) {
-      this.regras.set([]);
-      this.situacao.set('pronta');
-      return;
-    }
     this.situacao.set('carregando');
     this.leitura = this.ler()
       .pipe(takeUntilDestroyed(this.destroyRef))

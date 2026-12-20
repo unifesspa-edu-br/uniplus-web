@@ -46,7 +46,6 @@ import { EstadoDoPassoDeVagas } from './servicos/estado-do-passo-de-vagas';
 import { EscolhaDoPreenchimento } from './servicos/escolha-do-preenchimento.service';
 import { pendenciasDoCatalogo, pendenciasDoPreenchimento } from './conferencia-das-vagas';
 import { GravacaoDasVagas } from './servicos/gravacao-das-vagas.service';
-import { GravacaoDoPreenchimento } from './servicos/gravacao-do-preenchimento.service';
 import { SimulacaoDoQuadro } from './servicos/simulacao-do-quadro.service';
 import { totalDeVagasInformadas } from './totais-do-quadro';
 
@@ -104,7 +103,6 @@ interface DonoDaTrocaDeRegra {
     SimulacaoDoQuadro,
     ConferenciaDoQuadro,
     GravacaoDasVagas,
-    GravacaoDoPreenchimento,
     provePassoDoWizard(VagasPassoComponent),
   ],
 })
@@ -187,7 +185,7 @@ export class VagasPassoComponent {
 
   constructor() {
     this.catalogos.carregar();
-    this.catalogoDoPreenchimento.carregar(this.store.emConsulta());
+    if (!this.store.emConsulta()) this.catalogoDoPreenchimento.carregar();
     inject(GravacaoDoProcesso)
       .gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
       .subscribe((aviso) => {

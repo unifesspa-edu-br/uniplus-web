@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import { ProcessoSeletivoStore } from '../processo-seletivo.store';
-import { registrarVagasGravadas } from '../leituras-do-servidor';
 import { hidratarDraft } from './hidratacao';
 import { DRAFT, dtoCom } from './hidratacao.testing';
 
@@ -36,17 +35,6 @@ describe('hidratação do preenchimento', () => {
 
   it('deixa a escolha nula quando o bloco está ausente', () => {
     expect(hidratarDraft(DRAFT, dtoCom([])).vagas.preenchimento).toBeNull();
-  });
-
-  it('registra a leitura para consulta e limpa ao reiniciar', () => {
-    const store = TestBed.configureTestingModule({ providers: [ProcessoSeletivoStore] }).inject(
-      ProcessoSeletivoStore,
-    );
-    const dto = { ...dtoCom([]), preenchimentoDasVagas: bloco } as ProcessoSeletivoDto;
-    registrarVagasGravadas(store, dto);
-    expect(store.preenchimentoGravado()).toEqual(escolha);
-    store.reset();
-    expect(store.preenchimentoGravado()).toBeNull();
   });
 
   it('hidrata o preenchimento de um processo em consulta', () => {

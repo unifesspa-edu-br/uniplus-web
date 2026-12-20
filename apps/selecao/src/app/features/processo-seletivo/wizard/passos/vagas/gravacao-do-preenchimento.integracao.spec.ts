@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GravacaoDasVagas } from './servicos/gravacao-das-vagas.service';
-import { GravacaoDoPreenchimento } from './servicos/gravacao-do-preenchimento.service';
+import { EscolhaDoPreenchimento } from './servicos/escolha-do-preenchimento.service';
 import {
   montarPassoDeOpcoes,
   proximoTick,
@@ -51,8 +51,27 @@ describe('gravação do preenchimento no passo Vagas', () => {
     await expect(comReleitura(passo.controller, gravacao)).resolves.toEqual({ valid: true });
   });
 
+  it('não envia preenchimento quando o bloco está ausente', async () => {
+    const gravacao = passo.fixture.debugElement.injector.get(GravacaoDasVagas).gravar(PROCESSO_ID);
+    await gravarDistribuicaoEOpcoes();
+    passo.controller.expectNone(rota);
+    await expect(comReleitura(passo.controller, gravacao)).resolves.toEqual({ valid: true });
+  });
+
+  it('informa quando não é possível confirmar a gravação do preenchimento', async () => {
+    const gravacao = passo.fixture.debugElement.injector
+      .get(GravacaoDasVagas)
+      .gravar(PROCESSO_ID, bloco);
+    await gravarDistribuicaoEOpcoes();
+    passo.controller.expectOne(rota).error(new ProgressEvent('error'));
+    const resultado = await gravacao;
+    expect(resultado).toMatchObject({ valid: false });
+    expect(passo.store.vagasGravadasDefasadas()).toBe(true);
+    passo.controller.expectNone(ROTA_PROCESSO_RELIDO);
+  });
+
   it('informa a distribuição gravada e conserva a recusa do campo', async () => {
-    const servico = passo.fixture.debugElement.injector.get(GravacaoDoPreenchimento);
+    const servico = passo.fixture.debugElement.injector.get(EscolhaDoPreenchimento);
     const gravacao = passo.fixture.debugElement.injector
       .get(GravacaoDasVagas)
       .gravar(PROCESSO_ID, bloco);
@@ -69,7 +88,9 @@ describe('gravação do preenchimento no passo Vagas', () => {
         'A distribuição de vagas foi gravada. O preenchimento das vagas não: Ordem inválida.',
       ],
     });
-    expect(servico.recusa()?.errors).toEqual(errors);
+    expect(servico.recusasDe('ordem')).toEqual([
+      expect.objectContaining({ texto: 'Ordem inválida.' }),
+    ]);
     expect(passo.store.vagasGravadasDefasadas()).toBe(true);
     passo.controller.expectNone(ROTA_PROCESSO_RELIDO);
   });
