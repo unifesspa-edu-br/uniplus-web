@@ -59,6 +59,8 @@ import { SeletorDeLeiauteComponent } from './seletor-de-leiaute.component';
 import { bloqueioComMotivo } from '../wizard/shared/bloqueio-com-motivo';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import {
+  MOTIVOS_DA_IMPORTACAO,
+  MOTIVO_DA_IMPORTACAO_EM_ANDAMENTO,
   MOTIVO_DA_IMPORTACAO_SEM_EDICAO,
   MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO,
   MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO,
@@ -113,6 +115,7 @@ export class ImportacaoDeNotasComponent {
   protected readonly erroDoArquivo = signal<string | null>(null);
   protected readonly recusasDaParte = signal<readonly RecusaDoCampo[]>([]);
   protected readonly importando = signal(false);
+  protected readonly motivoDaImportacaoEmAndamento = MOTIVO_DA_IMPORTACAO_EM_ANDAMENTO;
   protected readonly recusa = signal<RecusaExplicada | null>(null);
   protected readonly resultado = signal<ImportacaoDeNotasDto | null>(null);
   protected readonly podeImportar = computed(() => {
@@ -141,13 +144,9 @@ export class ImportacaoDeNotasComponent {
   ]);
   protected readonly importarIndisponivel = this.bloqueio.bloqueado;
   protected readonly motivoDaImportacao = this.bloqueio.motivo;
-  protected readonly textosDosMotivos: Readonly<Record<string, string>> = {
-    [MOTIVO_DA_IMPORTACAO_SEM_EDICAO.id]: MOTIVO_DA_IMPORTACAO_SEM_EDICAO.texto,
-    [MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO.id]:
-      MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO.texto,
-    [MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS.id]: MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS.texto,
-    [MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO.id]: MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO.texto,
-  };
+  protected readonly motivoEmTela = computed(
+    () => MOTIVOS_DA_IMPORTACAO.find((motivo) => motivo.id === this.motivoDaImportacao()) ?? null,
+  );
 
   private readonly inscricoesSemLinha = viewChild(InscricoesAindaSemLinhaComponent);
   private readonly escolhaDaParte = viewChild(EscolhaDaParteComponent);

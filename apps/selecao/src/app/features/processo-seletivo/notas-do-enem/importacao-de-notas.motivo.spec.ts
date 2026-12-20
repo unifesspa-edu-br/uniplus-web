@@ -35,14 +35,14 @@ describe('Motivo da importação', () => {
     controller.verify();
   });
 
-  function conferir(motivo: { id: string; texto: string }): void {
+  function conferir(motivo: { id: string }, texto: string): void {
     const botao = botaoDeImportar(tela);
     const frases = tela.host.querySelectorAll(`[id="${motivo.id}"]`);
     expect(botao.disabled).toBe(false);
     expect(botao.getAttribute('aria-disabled')).toBe('true');
     expect(botao.getAttribute('aria-describedby')).toBe(motivo.id);
     expect(frases).toHaveLength(1);
-    expect(frases[0].textContent?.trim()).toBe(motivo.texto);
+    expect(frases[0].textContent?.trim()).toBe(texto);
     expect(frases[0].closest('.field__hint')).not.toBeNull();
     botao.click();
     controller.expectNone((pedido) => pedido.method === 'POST');
@@ -67,14 +67,14 @@ describe('Motivo da importação', () => {
   }
 
   it('explica a falta de edição', () => {
-    conferir(MOTIVO_DA_IMPORTACAO_SEM_EDICAO);
+    conferir(MOTIVO_DA_IMPORTACAO_SEM_EDICAO, 'Escolha a edição do ENEM para importar.');
   });
 
   it('prioriza a falta de edição durante a leitura', async () => {
     const notas = tela.fixture.debugElement.injector.get(NotasDoEnemDoProcesso);
     const escolhido = vi.spyOn(notas, 'escolhidoDeRetorno').mockReturnValue(null);
     iniciarLeitura();
-    conferir(MOTIVO_DA_IMPORTACAO_SEM_EDICAO);
+    conferir(MOTIVO_DA_IMPORTACAO_SEM_EDICAO, 'Escolha a edição do ENEM para importar.');
     escolhido.mockRestore();
     await concluirLeitura(false);
   });
@@ -87,19 +87,28 @@ describe('Motivo da importação', () => {
 
   it('explica a leitura dos envios', async () => {
     iniciarLeitura();
-    conferir(MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO);
+    conferir(
+      MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO,
+      'Aguarde a lista de envios ao INEP carregar.',
+    );
     await concluirLeitura(false);
   });
 
   it('explica a falha dos envios', async () => {
     iniciarLeitura();
     await concluirLeitura(true);
-    conferir(MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS);
+    conferir(
+      MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS,
+      'Não foi possível carregar a lista de envios ao INEP. Use «Tentar novamente» no aviso acima.',
+    );
   });
 
   it('explica a ausência de envio', async () => {
     await escolherEdicao(controller, tela, 'retorno', '2025', [], []);
-    conferir(MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO);
+    conferir(
+      MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO,
+      'Gere o envio ao INEP desta edição antes de importar o retorno.',
+    );
   });
 
   it('permite importar quando há envio', async () => {

@@ -15,3 +15,14 @@ export const MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS = {
   texto:
     'Não foi possível carregar a lista de envios ao INEP. Use «Tentar novamente» no aviso acima.',
 } as const;
+export const MOTIVO_DA_IMPORTACAO_EM_ANDAMENTO = {
+  id: 'notas-importacao-andamento',
+  texto: 'Aguarde a importação das notas terminar.',
+} as const;
+
+export const MOTIVOS_DA_IMPORTACAO = [
+  MOTIVO_DA_IMPORTACAO_SEM_EDICAO,
+  MOTIVO_DA_IMPORTACAO_COM_ENVIOS_CARREGANDO,
+  MOTIVO_DA_IMPORTACAO_COM_FALHA_NOS_ENVIOS,
+  MOTIVO_DA_IMPORTACAO_SEM_ENVIO_GERADO,
+] as const;
