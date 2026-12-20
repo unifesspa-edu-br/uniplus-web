@@ -34,6 +34,23 @@ describe('RegraDoPreenchimentoComponent', () => {
       imports: [RegraDoPreenchimentoComponent],
     }).compileComponents();
   });
+  it('permite escolher ou retirar a única regra opcional', () => {
+    const f = montar([regra]);
+    f.componentRef.setInput('aceitaSemRegra', true);
+    f.detectChanges();
+    const receber = vi.fn();
+    f.componentInstance.escolher.subscribe(receber);
+    const campos: NodeListOf<HTMLInputElement> = f.nativeElement.querySelectorAll('input');
+    expect(campos).toHaveLength(2);
+    expect(campos[1].checked).toBe(true);
+    expect(f.nativeElement.textContent).toContain('Sem regra de momento');
+    campos[0].click();
+    expect(receber).toHaveBeenCalledWith({ codigo: 'A', versao: '1' });
+    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '1' });
+    f.detectChanges();
+    campos[1].click();
+    expect(receber).toHaveBeenCalledWith(null);
+  });
   it('avisa quando não há regra', () => {
     const f = montar();
     expect(f.nativeElement.textContent).toContain('Nenhuma regra do catálogo serve');

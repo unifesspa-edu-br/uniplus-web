@@ -161,20 +161,22 @@ describe('escolha do preenchimento', () => {
   it('adia a reconciliação do catálogo e preserva recusas até permitir edição', () => {
     const aceita = signal(true);
     vi.spyOn(store, 'aceitaEdicao').mockImplementation(aceita);
+    regras.set([regra(TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, 'ocup', ['A'])]);
     ofertas.set([oferta()]);
     TestBed.flushEffects();
     const escolha = servico.escolha();
+    expect(escolha.regraDoQuadro).toBeNull();
     const bloco = servico.bloco();
     servico.receberRecusas([{ field: 'regraDeOcupacao', code: 'a', message: 'A' }]);
     aceita.set(false);
-    regras.set([...regras(), regra(TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO, 'momento', ['A'])]);
+    regras.set([...regras(), regra(TipoRegraCodigo.REGRA_QUADRO_REMANEJAMENTO, 'quadro', ['A'])]);
     TestBed.flushEffects();
     expect(servico.escolha()).toEqual(escolha);
     expect(servico.bloco()).toEqual(bloco);
     expect(servico.recusasDe('ocupacao')).toHaveLength(1);
     aceita.set(true);
     TestBed.flushEffects();
-    expect(servico.escolha().regraDoMomento?.codigo).toBe('momento');
+    expect(servico.escolha().regraDoQuadro?.codigo).toBe('quadro');
     expect(servico.recusas().size).toBe(0);
   });
 

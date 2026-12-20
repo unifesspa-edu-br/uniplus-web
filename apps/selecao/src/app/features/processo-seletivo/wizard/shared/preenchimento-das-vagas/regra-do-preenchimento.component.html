@@ -1,4 +1,4 @@
-@if (somenteLeitura() || opcoes().length === 1) {
+@if (somenteLeitura() || (opcoes().length === 1 && !aceitaSemRegra())) {
   <section [attr.aria-labelledby]="id + '-legenda'">
     <p [id]="id + '-legenda'">
       <strong>{{ legenda() }}</strong>

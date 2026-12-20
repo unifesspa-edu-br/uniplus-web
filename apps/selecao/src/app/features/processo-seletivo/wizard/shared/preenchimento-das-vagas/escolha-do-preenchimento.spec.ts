@@ -41,10 +41,27 @@ const opcoes = (regras: RegraCatalogoDto[]) =>
   opcoesDoPreenchimento({ regras, conjunto: ['A', 'B'], temOfertaAberta: true });
 
 describe('escolhas do preenchimento', () => {
+  it('preserva a ausência de momento com uma regra disponível', () => {
+    const resultado = refazerEscolhas(vazia, opcoes([momento]));
+    expect(resultado.escolha.regraDoMomento).toBeNull();
+    expect(resultado.mudou).toBe(false);
+  });
+  it('preserva uma regra de momento escolhida e válida', () => {
+    const atual = { ...vazia, regraDoMomento: { codigo: 'momento', versao: '1' } };
+    expect(refazerEscolhas(atual, opcoes([momento])).escolha.regraDoMomento).toEqual(
+      atual.regraDoMomento,
+    );
+  });
   it('aplica opções únicas e conserva escolhas válidas sem mudar a ordem fechada', () => {
     const primeira = refazerEscolhas(vazia, opcoes([ocupacao, quadro, momento]));
     expect(primeira.mudou).toBe(true);
-    expect(primeira.escolha.regraDoMomento).toEqual({ codigo: 'momento', versao: '1' });
+    expect(primeira.escolha.regraDeOcupacao).toEqual({ codigo: 'ocupacao', versao: '1' });
+    expect(primeira.escolha.regraDoQuadro).toEqual({ codigo: 'quadro', versao: '1' });
+    expect(primeira.escolha.regraDoMomento).toBeNull();
+    expect(primeira.escolha.ordemDeOcupacao).toEqual([]);
+    expect(
+      blocoDoPreenchimento(primeira.escolha, opcoes([ocupacao, quadro, momento]))?.ordemDeOcupacao,
+    ).toEqual(['A', 'B']);
     expect(refazerEscolhas(primeira.escolha, opcoes([ocupacao, quadro, momento])).mudou).toBe(
       false,
     );
