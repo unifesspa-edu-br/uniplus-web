@@ -40,12 +40,12 @@ import {
 } from './anexos-do-edital';
 import { AnexosDoEdital } from './envio-do-anexo.service';
 import { OrdemDoAnexoComponent } from './ordem-do-anexo.component';
+import { detalheDoItem, formatoESituacao, mensagemDoItem } from './apresentacao-do-anexo';
 import { anexosGuardados } from './reconciliar-anexos';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
 import {
   LeituraDosAnexosPublicados,
-  formatoDoArquivo,
   comoAnexoPublicado,
   type AnexoEmConsulta,
 } from './leitura-dos-anexos-publicados';
@@ -133,9 +133,9 @@ export class AnexosDoEditalComponent {
       id: anexo.id,
       nome: anexo.nomeArquivo,
       fase: faseDoItem(anexo),
-      detalhe: this.detalheDoItem(anexo),
+      detalhe: detalheDoItem(anexo),
       progresso: anexo.progress,
-      mensagem: this.mensagemDoItem(anexo),
+      mensagem: mensagemDoItem(anexo),
       podeTentarDeNovo: this.podeRetomar(anexo),
       podeRetirar: !envioEmAndamento(anexo) && !anexo.retirando && !this.bloqueado(),
     })),
@@ -151,7 +151,7 @@ export class AnexosDoEditalComponent {
       documentoAPublicarId: anexo.documentoAPublicarId ?? null,
       nome: anexo.nome,
       arquivo: anexo.nomeArquivo,
-      formato: [this.formatoESituacao(anexo), anexo.mensagem].filter(Boolean).join(' · '),
+      formato: [formatoESituacao(anexo), anexo.mensagem].filter(Boolean).join(' · '),
     }));
   });
 
@@ -165,29 +165,6 @@ export class AnexosDoEditalComponent {
           this.anuncio.anunciar(this.alteracoes.anuncio());
         });
     });
-  }
-
-  private formatoDoAnexo({ noServidor, nomeArquivo }: AnexoDoEdital): string {
-    return noServidor?.formato.rotulo ?? formatoDoArquivo(nomeArquivo);
-  }
-
-  private formatoESituacao(anexo: AnexoDoEdital): string {
-    return [this.formatoDoAnexo(anexo), anexo.noServidor?.situacao.rotulo]
-      .filter(Boolean)
-      .join(' · ');
-  }
-
-  private detalheDoItem(anexo: AnexoDoEdital): string {
-    return faseDoItem(anexo) === 'encerrado'
-      ? this.formatoDoAnexo(anexo)
-      : this.formatoESituacao(anexo);
-  }
-
-  private mensagemDoItem(anexo: AnexoDoEdital): string | undefined {
-    if (faseDoItem(anexo) !== 'encerrado') return anexo.mensagem;
-    const situacao = anexo.noServidor?.situacao.rotulo;
-    const mensagem = anexo.mensagem ?? 'Retire este anexo e envie o arquivo de novo.';
-    return situacao ? `${situacao}. ${mensagem}` : mensagem;
   }
 
   private esquecerEnviosDoProcessoAnterior(): void {
