@@ -35,6 +35,7 @@ import {
   TEXTO_OPCOES_ACIMA_DAS_OFERTAS,
 } from '../opcoes-de-curso';
 import { EstadoDoPassoDeVagas } from './estado-do-passo-de-vagas';
+import { EscolhaDoPreenchimento } from './escolha-do-preenchimento.service';
 import { GravacaoDoPreenchimento } from './gravacao-do-preenchimento.service';
 
 /** Uma gravação do passo, na ordem em que o servidor a aceita, com o que diz ao concluir. */
@@ -54,6 +55,7 @@ export class GravacaoDasVagas {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly camposPressupostos = inject(GravacaoDosCamposPressupostos);
   private readonly preenchimento = inject(GravacaoDoPreenchimento);
+  private readonly escolha = inject(EscolhaDoPreenchimento);
 
   gravar(
     processoId: string,
@@ -82,6 +84,7 @@ export class GravacaoDasVagas {
     const resultado = await this.preenchimento.gravar(processoId, bloco);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusaDoPreenchimento(resultado);
+    this.escolha.limparRecusas();
     const acompanhamento = await this.acompanharAsRegrasDasModalidades(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     return acompanhamento;
@@ -92,6 +95,7 @@ export class GravacaoDasVagas {
     inconclusiva: boolean;
   }): ValidacaoDoPasso {
     this.store.vagasGravadasDefasadas.set(true);
+    this.escolha.receberRecusas(falha.problem.errors ?? [], falha.problem);
     const texto =
       falha.problem.errors?.map((causa) => causa.message).join(' ') ||
       this.problemI18n.resolve(falha.problem).title;

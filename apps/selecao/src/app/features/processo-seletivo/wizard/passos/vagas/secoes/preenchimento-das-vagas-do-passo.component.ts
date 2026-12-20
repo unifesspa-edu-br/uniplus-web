@@ -6,7 +6,10 @@ import { QuadroDeRemanejamentoComponent } from '../../../shared/preenchimento-da
 import { RegraDoPreenchimentoComponent } from '../../../shared/preenchimento-das-vagas/regra-do-preenchimento.component';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import { EscolhaDoPreenchimento } from '../servicos/escolha-do-preenchimento.service';
+import type { RecusaDoCampo as RecusaDaEscolha } from '../servicos/escolha-do-preenchimento.service';
+import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
+import { CatalogoDasRegrasDoPreenchimento } from '../../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 
 @Component({
   selector: 'sel-preenchimento-das-vagas-do-passo',
@@ -23,6 +26,30 @@ export class PreenchimentoDasVagasDoPassoComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly estado = inject(EstadoDoPassoDeVagas);
   protected readonly escolha = inject(EscolhaDoPreenchimento);
+  protected readonly catalogo = inject(CatalogoDasRegrasDoPreenchimento);
+  protected converter(recusas: readonly RecusaDaEscolha[]): RecusaDoCampo[] {
+    return recusas.map((r) => ({ mensagem: r.texto, codigo: r.codigo, pagina: r.pagina ?? null }));
+  }
+
+  protected recusasDoQuadro(regra: boolean): RecusaDoCampo[] {
+    return this.converter(
+      (this.escolha.recusasDe?.('quadro') ?? []).filter(
+        (r) => (r.referencia ?? '').startsWith('regraDoQuadro') === regra,
+      ),
+    );
+  }
+
+  protected recusasPorLinha(
+    grupo: 'ordem' | 'quadro',
+    tamanho: number,
+  ): Record<number, RecusaDoCampo[]> {
+    return Object.fromEntries(
+      Array.from({ length: tamanho }, (_, i) => [
+        i,
+        this.converter(this.escolha.recusasDaLinha?.(grupo, i) ?? []),
+      ]),
+    );
+  }
   private readonly catalogos = inject(CatalogosDeDistribuicao);
   protected readonly gravado = computed(() => this.store.remoteSnapshot()?.preenchimentoDasVagas);
   protected readonly ocupacao = computed(() => {
