@@ -42,7 +42,7 @@ describe('parada da edição do passo', () => {
     const resultado = TestBed.runInInjectionContext(paradaDaEdicaoDoPasso);
     expect(resultado.idDoMotivo()).toBeNull();
   });
-  it('aceita contrato padrão nulo com edição parada', () => {
+  it('não indica motivo quando a edição do processo não informa motivo', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [ProcessoSeletivoStore] });
     TestBed.inject(ProcessoSeletivoStore).salvando.set(true);
