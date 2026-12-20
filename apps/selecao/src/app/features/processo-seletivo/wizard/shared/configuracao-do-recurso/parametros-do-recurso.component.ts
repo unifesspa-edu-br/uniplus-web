@@ -13,7 +13,9 @@ import { EscolhaComExplicacaoComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CatalogoDasOpcoesDoRecurso } from '../../passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
+import { bloqueioComMotivo } from '../bloqueio-com-motivo';
 import { focarAposRenderizar } from '../foco-apos-renderizar';
+import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { emOrdem, haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { notaDaConferencia, RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
 import { faltasDosParametros, type CampoExigidoDoRecurso } from './faltas-dos-parametros';
@@ -79,6 +81,7 @@ export class ParametrosDoRecursoComponent {
   /** Base dos `id`: a fase dá um por regra de recurso, e a etapa um por recurso. */
   readonly prefixoDoId = input.required<string>();
   readonly desabilitado = input(false);
+  readonly idDoAvisoDaIndisponibilidade = input<string | null>(null);
   readonly avisarValorNaoAceito = input(false);
   readonly manterValorInvalido = input(false);
   /**
@@ -89,6 +92,9 @@ export class ParametrosDoRecursoComponent {
 
   readonly alterado = output<AlteracaoDosParametros>();
   readonly retirarPrazoDaSegundaInstancia = output<void>();
+  protected readonly motivoDaParada = bloqueioComMotivo([
+    razaoDaEdicaoParada(this.desabilitado, this.idDoAvisoDaIndisponibilidade),
+  ]).motivo;
 
   private readonly avisoDaMudanca = signal<string | null>(null);
 
