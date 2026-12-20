@@ -178,7 +178,9 @@ const TEXTOS_PADRAO: TextosDasNormas = {
         class="btn btn--tertiary btn--sm"
         type="button"
         [id]="idDe('base-' + indice + '-remover')"
-        [disabled]="disabled()"
+        [disabled]="desabilitadoSemMotivo()"
+        [attr.aria-disabled]="motivoDaParada() !== null ? 'true' : null"
+        [attr.aria-describedby]="motivoDaParada()"
         [attr.aria-label]="
           textosDaTela().removerAcessivel === ''
             ? null
@@ -195,7 +197,9 @@ const TEXTOS_PADRAO: TextosDasNormas = {
         class="btn btn--tertiary btn--sm"
         type="button"
         [id]="idDe('base-nova')"
-        [disabled]="disabled()"
+        [disabled]="desabilitadoSemMotivo()"
+        [attr.aria-disabled]="motivoDaParada() !== null ? 'true' : null"
+        [attr.aria-describedby]="motivoDaParada()"
         (click)="acrescentarBase()"
       >
         {{ textosDaTela().acrescentar }}
@@ -254,6 +258,7 @@ export class NormasDoDocumentoComponent {
   readonly bases = input.required<readonly BaseLegal[]>();
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);
+  readonly idDoMotivo = input<string | null>(null);
   /** Abaixo deste número a norma não se remove: o botão some. */
   readonly minimo = input<number>(0);
   readonly textos = input<Partial<TextosDasNormas>>({});
@@ -268,6 +273,10 @@ export class NormasDoDocumentoComponent {
 
   protected readonly abrangencias = ABRANGENCIAS_ESCOLHIVEIS;
   protected readonly situacoesEscolhiveis = SITUACAO_BASE_LEGAL_ESCOLHIVEIS;
+  protected readonly motivoDaParada = computed(() => (this.disabled() ? this.idDoMotivo() : null));
+  protected readonly desabilitadoSemMotivo = computed(
+    () => this.disabled() && this.motivoDaParada() === null,
+  );
 
   protected readonly textosDaTela = computed<TextosDasNormas>(() => ({
     ...TEXTOS_PADRAO,
@@ -300,6 +309,7 @@ export class NormasDoDocumentoComponent {
   }
 
   protected acrescentarBase(): void {
+    if (this.disabled()) return;
     const indice = this.normas().length;
     this.emitir([...this.normas(), baseLegalNova()]);
     focarDepois(this.injector, this.idDe(`base-${indice}-ref`));
@@ -307,7 +317,7 @@ export class NormasDoDocumentoComponent {
 
   /** O foco vai ao botão de remover da norma seguinte, da anterior, ou ao de acrescentar. */
   protected removerBase(indice: number): void {
-    if (!this.podeRemover()) return;
+    if (this.disabled() || !this.podeRemover()) return;
     this.emitir(this.normas().filter((_, posicao) => posicao !== indice));
     focarDepois(
       this.injector,

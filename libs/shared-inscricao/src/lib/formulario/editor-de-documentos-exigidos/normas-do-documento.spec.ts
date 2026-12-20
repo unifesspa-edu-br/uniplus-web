@@ -19,6 +19,7 @@ import {
       [minimo]="minimo()"
       [textos]="textos()"
       [disabled]="disabled()"
+      [idDoMotivo]="idDoMotivo()"
       [disposicao]="disposicao()"
       (basesChange)="bases.set($event)"
     >
@@ -31,6 +32,7 @@ class HospedeiroDeTeste {
   readonly minimo = signal(0);
   readonly textos = signal<Partial<TextosDasNormas>>({});
   readonly disabled = signal(false);
+  readonly idDoMotivo = signal<string | null>(null);
   readonly disposicao = signal<DisposicaoDasNormas>('agrupada');
 }
 
@@ -178,6 +180,47 @@ describe('NormasDoDocumentoComponent', () => {
     const controles = Array.from(raiz.querySelectorAll('input, select, button'));
     expect(controles.length).toBeGreaterThan(0);
     expect(controles.every((controle) => (controle as HTMLInputElement).disabled)).toBe(true);
+    botoes('Acrescentar norma')[0].click();
+    botoes('Remover norma')[0].click();
+    expect(hospedeiro.bases()).toHaveLength(2);
+  });
+
+  it('mantém os botões ativos e sem motivo quando a edição está liberada', () => {
+    hospedeiro.idDoMotivo.set('motivo');
+    fixture.detectChanges();
+    for (const botao of raiz.querySelectorAll('button')) {
+      expect(botao.disabled).toBe(false);
+      expect(botao.getAttribute('aria-disabled')).toBeNull();
+      expect(botao.getAttribute('aria-describedby')).toBeNull();
+    }
+  });
+
+  it('descreve os botões e impede suas ações quando há motivo', () => {
+    hospedeiro.disabled.set(true);
+    hospedeiro.idDoMotivo.set('motivo');
+    fixture.detectChanges();
+    const acrescentar = campo<HTMLButtonElement>('teste-base-nova') as HTMLButtonElement;
+    const remover = campo<HTMLButtonElement>('teste-base-0-remover') as HTMLButtonElement;
+    for (const botao of [acrescentar, remover]) {
+      expect(botao.disabled).toBe(false);
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      expect(botao.getAttribute('aria-describedby')).toBe('motivo');
+      botao.click();
+    }
+    expect(hospedeiro.bases()).toHaveLength(1);
+    expect(campo<HTMLInputElement>('teste-base-0-ref')?.disabled).toBe(true);
+  });
+
+  it('mantém os botões acessíveis quando o id do motivo é vazio', () => {
+    hospedeiro.disabled.set(true);
+    hospedeiro.idDoMotivo.set('');
+    fixture.detectChanges();
+    for (const botao of raiz.querySelectorAll('button')) {
+      expect(botao.disabled).toBe(false);
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      botao.click();
+    }
+    expect(hospedeiro.bases()).toHaveLength(1);
   });
 
   it('põe o conteúdo projetado depois das normas e antes de acrescentar', () => {
