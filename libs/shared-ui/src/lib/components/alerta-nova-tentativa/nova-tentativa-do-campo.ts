@@ -10,7 +10,7 @@ import { SituacaoDaNovaTentativaComponent } from './situacao-da-nova-tentativa';
  *
  * O botão fica com `aria-disabled`, e não `disabled`, para continuar focável. Não emite o pedido
  * enquanto a leitura corre (`pendente`) nem quando ela não pode ser pedida agora (`indisponivel`);
- * só `pendente` marca o botão como ocupado.
+ * só `pendente` marca o botão como ocupado. O motivo descreve a indisponibilidade.
  */
 @Component({
   selector: 'ui-nova-tentativa-do-campo',
@@ -23,6 +23,7 @@ import { SituacaoDaNovaTentativaComponent } from './situacao-da-nova-tentativa';
       type="button"
       class="link-button"
       [attr.aria-disabled]="pendente() || indisponivel() ? 'true' : null"
+      [attr.aria-describedby]="indisponivel() && idDoMotivo() ? idDoMotivo() : null"
       [attr.aria-busy]="pendente() ? 'true' : null"
       (click)="aoClicar($event)"
     >
@@ -40,6 +41,8 @@ export class NovaTentativaDoCampoComponent {
   readonly pendente = input(false);
   /** A leitura não pode ser pedida agora por outro motivo: só `aria-disabled`, sem ocupado. */
   readonly indisponivel = input(false);
+  /** Identificador da explicação da indisponibilidade. */
+  readonly idDoMotivo = input<string | null>(null);
   readonly tentar = output<void>();
 
   protected aoClicar(evento: Event): void {

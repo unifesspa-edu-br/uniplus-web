@@ -17,6 +17,7 @@ function leitura(
     fase: signal(opcoes.fase ?? 'inicial'),
     pendente: signal(opcoes.pendente ?? false),
     indisponivel: signal(false),
+    idDoMotivo: signal(null),
     tentar: vi.fn<() => void>(),
   };
 }

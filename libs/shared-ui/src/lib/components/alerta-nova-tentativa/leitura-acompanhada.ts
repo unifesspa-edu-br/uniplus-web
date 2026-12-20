@@ -22,6 +22,8 @@ export interface OpcoesDaLeitura {
   readonly destino: () => HTMLElement | null | undefined;
   /** A leitura não pode ser pedida agora por outro motivo (uma gravação corre). */
   readonly indisponivel?: Signal<boolean>;
+  /** Identificador da explicação da indisponibilidade. */
+  readonly idDoMotivoDaIndisponibilidade?: Signal<string | null>;
   /** O que é lido, quando a tela cuida de mais de uma leitura. */
   readonly assunto?: string;
   /**
@@ -40,6 +42,7 @@ export interface LeituraAcompanhada {
   readonly fase: Signal<FaseDaNovaTentativa>;
   readonly pendente: Signal<boolean>;
   readonly indisponivel: Signal<boolean>;
+  readonly idDoMotivo: Signal<string | null>;
   readonly assunto?: string;
   /** O "Tentar novamente": não faz nada enquanto a leitura corre ou está indisponível. */
   tentar(): void;
@@ -55,15 +58,15 @@ export interface LeituraAcompanhada {
  * Chamar em contexto de injeção (inicializador de campo ou construtor).
  */
 export function acompanharLeitura(opcoes: OpcoesDaLeitura): LeituraAcompanhada {
-  const indisponivel = opcoes.indisponivel ?? signal(false);
+  const indisponibilidade = indisponibilidadeDaLeitura(opcoes);
   const tentativa = acompanharNovaTentativa({
-    pendente: computed(() => opcoes.pendente() || indisponivel()),
+    pendente: computed(() => opcoes.pendente() || indisponibilidade.indisponivel()),
     falhou: computed(() => opcoes.falha() !== null),
     destino: opcoes.destino,
     assunto: opcoes.assunto,
     recusada: opcoes.recusada,
   });
-  return montarLeitura(opcoes, indisponivel, tentativa);
+  return montarLeitura(opcoes, indisponibilidade, tentativa);
 }
 
 /**
@@ -81,7 +84,7 @@ function mensagemPreservada(falha: Signal<string | null>): Signal<string> {
 
 function montarLeitura(
   opcoes: OpcoesDaLeitura,
-  indisponivel: Signal<boolean>,
+  indisponibilidade: Pick<LeituraAcompanhada, 'indisponivel' | 'idDoMotivo'>,
   tentativa: NovaTentativa,
 ): LeituraAcompanhada {
   return {
@@ -89,7 +92,7 @@ function montarLeitura(
     mensagem: mensagemPreservada(opcoes.falha),
     fase: tentativa.fase,
     pendente: opcoes.pendente,
-    indisponivel,
+    ...indisponibilidade,
     assunto: opcoes.assunto,
     tentar: () => tentativa.executar(opcoes.recarregar),
   };
@@ -105,4 +108,13 @@ export function acompanharCatalogo(
   opcoes: OpcoesDaLeitura & { readonly assunto: string },
 ): CatalogoAcompanhado {
   return { ...acompanharLeitura(opcoes), assunto: opcoes.assunto };
+}
+
+function indisponibilidadeDaLeitura(
+  opcoes: OpcoesDaLeitura,
+): Pick<LeituraAcompanhada, 'indisponivel' | 'idDoMotivo'> {
+  return {
+    indisponivel: opcoes.indisponivel ?? signal(false),
+    idDoMotivo: opcoes.idDoMotivoDaIndisponibilidade ?? signal(null),
+  };
 }
