@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  computed,
+  inject,
+} from '@angular/core';
 import {
   FalhaDeLeituraComponent,
   RecusaDoCampoComponent,
@@ -7,6 +14,14 @@ import {
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { rotuloDoTipoDeDecisaoLido } from '../../../shared/hidratacao/rotulo-do-tipo-de-decisao-lido';
+import {
+  focarAposRenderizarSeSemFoco,
+  migrarFocoAposRenderizar,
+} from '../../../shared/foco-apos-renderizar';
+import type {
+  IdentidadeDoMotivo,
+  MotivoNoDocumento,
+} from '../../../shared/motivos/motivo-no-documento';
 import { MotivosDaFaseOuEtapaComponent } from '../../../shared/motivos/motivos-da-fase-ou-etapa.component';
 import { MotivoDaIndisponibilidadeComponent } from '../../../shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../../shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
@@ -35,6 +50,7 @@ export class MotivosDaFaseComponent {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   private readonly espelho = this.faseEmEdicao.espelho;
+  private readonly injector = inject(Injector);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly faseOuEtapa = computed(() => ({ faseChave: this.faseEmEdicao.faseAberta() }));
@@ -61,6 +77,30 @@ export class MotivosDaFaseComponent {
     recarregar: () => void this.motivos.recarregar(),
     destino: () => this.elemento.nativeElement.querySelector<HTMLElement>('[tabindex="-1"]'),
   });
+
+  protected async escolher(motivo: MotivoNoDocumento): Promise<void> {
+    await this.motivos.escolher(motivo);
+    this.devolverOFocoAoTituloSeSePerdeu();
+  }
+
+  protected async retirar(motivo: IdentidadeDoMotivo): Promise<void> {
+    await this.motivos.retirar(motivo);
+    this.devolverOFocoAoTituloSeSePerdeu();
+  }
+
+  protected async tentarDeNovo(): Promise<void> {
+    migrarFocoAposRenderizar(
+      this.injector,
+      `${this.idBase()}-tentar-de-novo`,
+      `${this.idBase()}-titulo`,
+    );
+    await this.motivos.tentarDeNovo();
+    this.devolverOFocoAoTituloSeSePerdeu();
+  }
+
+  private devolverOFocoAoTituloSeSePerdeu(): void {
+    focarAposRenderizarSeSemFoco(this.injector, `${this.idBase()}-titulo`);
+  }
 
   constructor() {
     this.motivos.carregar();

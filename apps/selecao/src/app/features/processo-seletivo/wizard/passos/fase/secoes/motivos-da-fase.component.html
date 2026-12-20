@@ -24,8 +24,8 @@
   [idDoAvisoDaIndisponibilidade]="motivos.idDoAviso()"
   [idBase]="idBase()"
   [nivelDoTitulo]="3"
-  (escolher)="motivos.escolher($event)"
-  (retirar)="motivos.retirar($event)"
+  (escolher)="escolher($event)"
+  (retirar)="retirar($event)"
 />
 
 @if (aguardaOCronograma()) {
@@ -42,7 +42,7 @@
         type="button"
         class="btn btn--secondary btn--sm"
         [attr.id]="idBase() + '-tentar-de-novo'"
-        (click)="motivos.tentarDeNovo()"
+        (click)="tentarDeNovo()"
       >
         Tentar de novo
       </button>

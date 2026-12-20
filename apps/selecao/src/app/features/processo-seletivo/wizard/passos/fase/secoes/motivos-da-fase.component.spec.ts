@@ -68,6 +68,7 @@ describe('MotivosDaFaseComponent', () => {
     expect(caixa('SEM_RESULTADO_INEP').checked).toBe(true);
     expect(caixa('FORA_DO_PRAZO').checked).toBe(false);
     expect(caixa('FORA_DO_PRAZO').disabled).toBe(false);
+    expect(caixa('FORA_DO_PRAZO').hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('grava na hora o motivo que a pessoa marca', async () => {
@@ -109,7 +110,8 @@ describe('MotivosDaFaseComponent', () => {
     caixa('FORA_DO_PRAZO').click();
     await assentar();
 
-    expect(caixa('FORA_DO_PRAZO').disabled).toBe(true);
+    expect(caixa('FORA_DO_PRAZO').disabled).toBe(false);
+    expect(caixa('FORA_DO_PRAZO').getAttribute('aria-disabled')).toBe('true');
     montagem.controller.expectOne(rotaDoMotivoNaFase(FORA_DO_PRAZO_NO_CADASTRO.id)).flush(null, {
       status: 204,
       statusText: 'No Content',
@@ -126,7 +128,8 @@ describe('MotivosDaFaseComponent', () => {
     expect(elemento().textContent).toContain(
       'Grave o cronograma para escolher os motivos desta fase.',
     );
-    expect(caixa('FORA_DO_PRAZO').disabled).toBe(true);
+    expect(caixa('FORA_DO_PRAZO').disabled).toBe(false);
+    expect(caixa('FORA_DO_PRAZO').getAttribute('aria-disabled')).toBe('true');
   });
 
   it('só lê, sem caixas, depois da publicação', async () => {

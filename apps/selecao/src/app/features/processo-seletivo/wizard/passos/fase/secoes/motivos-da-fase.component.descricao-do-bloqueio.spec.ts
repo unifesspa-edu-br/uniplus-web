@@ -62,6 +62,11 @@ function conferirAviso(sufixo: string): void {
   expect(grupos.length).toBeGreaterThan(0);
   for (const grupo of grupos) expect(grupo.getAttribute('aria-describedby')).toBe(id);
   expect(elemento().querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
+  const caixas = elemento().querySelectorAll('input[type="checkbox"]');
+  expect(caixas.length).toBeGreaterThan(0);
+  for (const caixa of caixas) {
+    expect(caixa.getAttribute('aria-describedby')?.split(' ')).toContain(id);
+  }
 }
 
 describe('MotivosDaFaseComponent: aviso do bloqueio', () => {
@@ -83,6 +88,11 @@ describe('MotivosDaFaseComponent: aviso do bloqueio', () => {
     await assentar();
     expect(elemento().querySelector(`#${base}-gravando-o-motivo`)).toBeNull();
     expect(elemento().querySelector('fieldset')?.hasAttribute('aria-describedby')).toBe(false);
+    for (const caixa of elemento().querySelectorAll('input[type="checkbox"]')) {
+      expect(caixa.getAttribute('aria-describedby')?.split(' ') ?? []).not.toContain(
+        `${base}-gravando-o-motivo`,
+      );
+    }
   });
 
   it('aponta para a mensagem da falha de releitura', async () => {
