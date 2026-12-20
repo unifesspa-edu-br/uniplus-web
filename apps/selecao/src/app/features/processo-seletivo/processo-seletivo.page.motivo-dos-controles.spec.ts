@@ -10,6 +10,7 @@ import { MotivoDaEdicaoDoProcesso } from './editor/motivo-da-edicao-do-processo.
 import { configurarPagina, montarPagina } from './processo-seletivo.page.testing';
 import { GravacaoDoProcesso } from './wizard/shared/gravacao/gravacao-do-processo';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from './wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from './wizard/shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { ReleituraDosIdentificadores } from './wizard/passos/cronograma/servicos/releitura-dos-identificadores.service';
 
 type Montagem = ReturnType<typeof montarPagina>;
@@ -62,6 +63,18 @@ async function gravarSemResposta(montagem: Montagem): Promise<void> {
 
 describe('Motivo dos controles do assistente', () => {
   beforeEach(configurarPagina);
+
+  it('fornece o motivo atual da edição', async () => {
+    const montagem = montarPagina();
+    const injetor = montagem.fixture.debugElement.injector;
+    const motivo = injetor.get(MotivoDaEdicaoDoProcesso);
+    const motivoAtual = injetor.get(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO);
+    expect(motivoAtual()).toBeNull();
+    expect(motivoAtual()).toBe(motivo.idDoMotivo());
+    await gravarSemResposta(montagem);
+    expect(motivoAtual()).toBe(IDS_DO_MOTIVO_DA_EDICAO.gravacaoSemResposta);
+    expect(motivoAtual()).toBe(motivo.idDoMotivo());
+  });
 
   describe('com uma ação em andamento', () => {
     function emAndamento() {

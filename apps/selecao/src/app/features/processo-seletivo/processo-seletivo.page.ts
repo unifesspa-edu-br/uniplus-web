@@ -31,6 +31,7 @@ import { FocoDoEditor } from './editor/foco-do-editor.service';
 import { EnderecoDoEditor } from './editor/endereco-do-editor.service';
 import { LeituraDoProcesso } from './editor/leitura-do-processo.service';
 import { MotivoDaEdicaoDoProcesso } from './editor/motivo-da-edicao-do-processo.service';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from './wizard/shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { IDS_DO_MOTIVO_DA_EDICAO } from './editor/motivos-da-edicao-do-processo';
 import { MotivoDaIndisponibilidadeComponent } from './wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from './wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
@@ -106,6 +107,10 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     RepeticaoDaGravacao,
     LeituraDoProcesso,
     MotivoDaEdicaoDoProcesso,
+    {
+      provide: MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO,
+      useFactory: () => inject(MotivoDaEdicaoDoProcesso).idDoMotivo,
+    },
     EnderecoDoEditor,
     GravacaoDoProcesso,
     CadastroInicial,
