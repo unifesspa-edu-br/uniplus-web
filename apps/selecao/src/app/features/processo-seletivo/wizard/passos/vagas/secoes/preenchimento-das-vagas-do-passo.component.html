@@ -33,9 +33,13 @@
       }
     } @else {
       @if (catalogo.situacao() === 'falhou') {
-        <button type="button" (click)="catalogo.carregar()">Tentar de novo</button>
+        <button type="button" [disabled]="!store.aceitaEdicao()" (click)="catalogo.carregar()">
+          Tentar de novo
+        </button>
       } @else if (catalogo.situacao() === 'carregando') {
-        <button type="button" (click)="catalogo.carregar()">Carregar de novo</button>
+        <button type="button" [disabled]="!store.aceitaEdicao()" (click)="catalogo.carregar()">
+          Carregar de novo
+        </button>
       }
       <sel-regra-do-preenchimento
         legenda="Regra de ocupação das vagas"
