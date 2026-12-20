@@ -19,7 +19,21 @@
       A pessoa entra na composição em montagem e só passa a valer quando a composição for confirmada
       com a portaria.
     </p>
-    <fieldset class="campos" role="none" [disabled]="envio().enviando() || envio().incerta()">
+    @if (envio().incerta()) {
+      <p class="field__hint" [id]="idDoCorpo + '-sem-resposta'">{{ textoSemResposta }}</p>
+    }
+    <fieldset
+      class="campos"
+      [disabled]="envio().enviando() || envio().incerta()"
+      [attr.aria-describedby]="
+        envio().enviando()
+          ? idDoCorpo + '-andamento'
+          : envio().incerta()
+            ? idDoCorpo + '-sem-resposta'
+            : null
+      "
+    >
+      <legend class="sr-only">Dados da pessoa a incluir na banca</legend>
       <div class="form-grid">
         <ui-cpf-input
           fieldLabel="CPF da pessoa"
@@ -34,11 +48,12 @@
           type="button"
           class="btn btn--secondary"
           [attr.aria-disabled]="consulta.consultando() ? 'true' : null"
+          [attr.aria-describedby]="consulta.consultando() ? idDoCorpo + '-andamento' : null"
           [attr.aria-busy]="consulta.consultando() ? 'true' : null"
           (click)="consultar()"
         >
           @if (consulta.consultando()) {
-            <ui-spinner spinnerSize="sm" />
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
           }
           Consultar conta
         </button>
@@ -86,13 +101,14 @@
       />
     </fieldset>
   </div>
-  <p role="status" class="sr-only">{{ anuncio() }}</p>
+  <p role="status" class="sr-only" [id]="idDoCorpo + '-andamento'">{{ anuncio() }}</p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="envio().enviando()"
-      (click)="aberto.set(false)"
+      [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+      [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+      (click)="cancelar()"
     >
       Cancelar
     </button>
@@ -100,11 +116,12 @@
       type="button"
       class="btn btn--primary"
       [attr.aria-disabled]="ocupado() ? 'true' : null"
+      [attr.aria-describedby]="ocupado() ? idDoCorpo + '-andamento' : null"
       [attr.aria-busy]="ocupado() ? 'true' : null"
       (click)="salvar()"
     >
       @if (envio().enviando()) {
-        <ui-spinner spinnerSize="sm" />
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
       }
       {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Incluir pessoa' }}
     </button>

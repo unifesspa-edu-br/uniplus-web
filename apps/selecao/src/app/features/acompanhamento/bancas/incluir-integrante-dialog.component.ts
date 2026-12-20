@@ -53,6 +53,7 @@ import { pedidoDeIntegrante } from './pedidos-da-composicao';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import {
   TEXTO_DA_RESPOSTA_INCERTA,
+  TEXTO_DO_ENVIO_SEM_RESPOSTA,
   TEXTO_DO_INICIO_DA_VIGENCIA,
   erroDoCampo,
   recusaVista,
@@ -114,6 +115,7 @@ function cpfComDigitosValidos(controle: AbstractControl<string>): ValidationErro
   styleUrl: './incluir-integrante-dialog.component.css',
 })
 export class IncluirIntegranteDialogComponent {
+  protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 
   readonly local = input.required<LocalDaBanca>();
@@ -200,6 +202,10 @@ export class IncluirIntegranteDialogComponent {
     );
     if (!this.destroyRef.destroyed && respostaValia && this.consulta.recusa() !== null)
       levarOFocoARecusa(this.injector, this.idDoCorpo);
+  }
+
+  protected cancelar(): void {
+    if (!this.envio().enviando()) this.aberto.set(false);
   }
 
   protected async salvar(): Promise<void> {
