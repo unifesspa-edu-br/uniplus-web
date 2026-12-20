@@ -1,4 +1,4 @@
-<h3 class="form-section__title">
+<h3 class="form-section__title" [attr.id]="idDaFase('doc-titulo')">
   {{
     inclusaoNaRetificacao
       ? 'Documentos incluídos nesta retificação'
@@ -13,7 +13,12 @@
   <div class="escolher-e-acrescentar">
     <div class="form-field">
       <label class="label" [attr.for]="seletorDeDocumento.campoId">Documento a exigir</label>
-      <div class="campo-com-acao">
+      <div
+        class="campo-com-acao"
+        role="group"
+        [attr.aria-labelledby]="idDaFase('doc-titulo')"
+        [attr.aria-describedby]="cronograma.idDoMotivo()"
+      >
         <ui-combobox
           #seletorDeDocumento
           rotulo="Documentos do catálogo"
@@ -27,12 +32,18 @@
         <button
           class="btn btn--secondary"
           type="button"
-          [disabled]="!cronograma.edicaoLiberada() || documentoAAcrescentar() === ''"
+          [attr.aria-disabled]="bloqueioDoAcrescimo.bloqueado() ? 'true' : null"
+          [attr.aria-describedby]="bloqueioDoAcrescimo.motivo()"
           (click)="acrescentarDocumento()"
         >
           Acrescentar documento
         </button>
       </div>
+      @if (documentoAAcrescentar() === '') {
+        <span class="sr-only" [attr.id]="idDaFase('doc-sem-escolha')"
+          >Escolha um documento do catálogo antes de acrescentá-lo.</span
+        >
+      }
       <p class="sr-only" role="status">{{ avisoDaRemocao() }}</p>
       <p class="field__hint" role="status">{{ avisoDoAlcance() }}</p>
     </div>

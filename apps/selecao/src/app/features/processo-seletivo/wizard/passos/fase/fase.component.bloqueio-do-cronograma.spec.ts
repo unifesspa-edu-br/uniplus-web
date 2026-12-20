@@ -30,10 +30,13 @@ describe('Fase embutida: bloqueio da releitura', () => {
     const documento = campo('sel-documentos-da-fase .campo-com-acao button');
     const busca = campo('sel-documentos-da-fase ui-combobox input');
     expect(tela.componente.formulario()?.disabled).toBe(true);
-    for (const controle of [recurso, documento, busca]) {
+    for (const controle of [recurso, busca]) {
       expect(controle.disabled).toBe(true);
       controle.click();
     }
+    expect(documento.disabled).toBe(false);
+    expect(documento.getAttribute('aria-disabled')).toBe('true');
+    documento.click();
     expect(banca.disabled).toBe(false);
     expect(banca.getAttribute('aria-disabled')).toBe('true');
     banca.click();
@@ -52,6 +55,7 @@ describe('Fase embutida: bloqueio da releitura', () => {
     for (const controle of [recurso, documento, busca]) {
       expect(controle.disabled).toBe(false);
     }
+    expect(documento.hasAttribute('aria-disabled')).toBe(false);
     expect(banca.hasAttribute('aria-disabled')).toBe(false);
     expect(publicacao.hasAttribute('aria-disabled')).toBe(false);
     const tipo = tela.nativo.querySelector<HTMLSelectElement>('sel-lista-de-bancas select');
