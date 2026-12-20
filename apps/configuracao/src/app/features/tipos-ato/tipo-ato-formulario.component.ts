@@ -1,4 +1,4 @@
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, DrawerComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
@@ -49,8 +49,10 @@ export class TipoAtoFormularioComponent {
     return mensagemDeErroDoCampoComFormato(this.form().controls[nome], MENSAGEM_DE_FORMATO);
   }
 
-  protected descricaoDoCampo(controle: keyof AtoForm): string {
-    const ajuda = `${controle}-ajuda`;
-    return this.erroDoCampo(controle) ? `${ajuda} ${controle}-erro` : ajuda;
+  protected descricaoDoCampo(controle: keyof AtoForm): string | null {
+    return idsDeDescricao(
+      `${controle}-ajuda`,
+      this.erroDoCampo(controle) ? `${controle}-erro` : null,
+    );
   }
 }
