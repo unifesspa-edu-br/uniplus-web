@@ -266,7 +266,7 @@ export class EdicaoDaEtapa {
   /** A nota do ENEM se contesta no recurso da fase que a divulga: a etapa dela não admite recurso. */
   acrescentarRecursoNaEtapa(grupo: FormGroup<EtapaForm>): void {
     if (!this.cronograma.edicaoLiberada()) return;
-    if (this.etapaDeNotaDoEnem(grupo)) return;
+    if (this.etapaDeNotaDoEnem(grupo) || !this.temRegraDeRecurso()) return;
     acrescentarRecurso(grupo, this.catalogoDeRegras.regrasRecurso());
   }
 

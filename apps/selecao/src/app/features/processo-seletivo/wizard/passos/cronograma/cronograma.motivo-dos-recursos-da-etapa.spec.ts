@@ -1,20 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { RegraCatalogoDto } from '@uniplus/shared-data/selecao';
 import { CatalogoDeRegras } from './catalogos/catalogo-de-regras.service';
 import { ID_AVALIACAO } from './cronograma.testing';
-import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
-
-const REGRA: RegraCatalogoDto = {
-  codigo: 'PRAZO',
-  versao: 'v1',
-  tipo: { codigo: 'REGRA_PRAZO_RECURSO' as RegraCatalogoDto['tipo']['codigo'], rotulo: 'Prazo' },
-  declaracaoDaRegra: {},
-  invariantes: {},
-  baseLegal: '',
-  modalidadesAdmitidas: null,
-  ramoDaDistribuicao: null,
-  hash: 'h'.repeat(64),
-};
+import {
+  comRegraDeRecurso,
+  type ContextoDoCronograma,
+  usarCronograma,
+} from './cronograma-passo.testing';
 
 describe('Motivo dos recursos da etapa', () => {
   let tela: ContextoDoCronograma;
@@ -23,7 +14,8 @@ describe('Motivo dos recursos da etapa', () => {
   });
 
   function abrir(comRegra = true, duasEtapas = false): void {
-    tela.elementoDaTela.injector.get(CatalogoDeRegras).regrasRecurso.set(comRegra ? [REGRA] : []);
+    if (comRegra) comRegraDeRecurso(tela);
+    else tela.elementoDaTela.injector.get(CatalogoDeRegras).regrasRecurso.set([]);
     tela.comFases(ID_AVALIACAO);
     tela.comEtapasEmFases(duasEtapas ? ['AVALIACAO', 'AVALIACAO'] : ['AVALIACAO']);
     tela.expansao.alternarFase(0);
@@ -81,6 +73,13 @@ describe('Motivo dos recursos da etapa', () => {
     );
     controle.click();
     expect(tela.cronograma.etapas.at(0).controls.recursos.value).toHaveLength(0);
+  });
+
+  it('recusa acrescentar pelo serviço sem regra de recurso', () => {
+    abrir(false);
+    const etapa = tela.cronograma.etapas.at(0);
+    tela.edicao.acrescentarRecursoNaEtapa(etapa);
+    expect(etapa.controls.recursos.value).toHaveLength(0);
   });
 
   it('acrescenta e remove com edição liberada e regra', () => {

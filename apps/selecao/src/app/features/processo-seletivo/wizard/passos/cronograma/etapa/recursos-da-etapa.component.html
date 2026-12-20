@@ -43,7 +43,7 @@
       <button
         class="btn btn--secondary"
         type="button"
-        (click)="acrescentar()"
+        (click)="edicao.acrescentarRecursoNaEtapa(etapa)"
         [attr.aria-disabled]="bloqueio.bloqueado() || null"
         [attr.aria-describedby]="bloqueio.motivo()"
       >

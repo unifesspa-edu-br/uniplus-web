@@ -1,7 +1,11 @@
 import { acrescentarBancaNaEtapa, retirarBancaDaEtapa } from './bancas-da-etapa.testing';
 import { describe, expect, it } from 'vitest';
 import { ID_AVALIACAO, ID_BANCA_HETERO } from './cronograma.testing';
-import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
+import {
+  comRegraDeRecurso,
+  type ContextoDoCronograma,
+  usarCronograma,
+} from './cronograma-passo.testing';
 
 describe('CronogramaPassoComponent: etapas', () => {
   let expansao: ContextoDoCronograma['expansao'];
@@ -14,6 +18,7 @@ describe('CronogramaPassoComponent: etapas', () => {
   let comEtapasEmFases: ContextoDoCronograma['comEtapasEmFases'];
 
   usarCronograma((tela) => {
+    comRegraDeRecurso(tela);
     ({ expansao, edicao, conferencia, cronograma, detectar, nativo, comFases, comEtapasEmFases } =
       tela);
   });
