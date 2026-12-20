@@ -8,14 +8,14 @@
 }
 
 @if (catalogos.carregando() && !store.emConsulta()) {
-  <p class="field__hint" [uiIndicadorDaLeitura]="catalogos.leitura">
+  <p class="field__hint" [id]="idsDoMotivo.carregando" [uiIndicadorDaLeitura]="catalogos.leitura">
     Carregando condições, recursos e tipos de deficiência… O que já está gravado neste processo
     segue visível abaixo, sem alteração, enquanto o carregamento não confirma o que continua ativo.
   </p>
 }
 
-@if (!store.emConsulta() && catalogos.erro()) {
-  <p class="field__hint">
+@if (!store.emConsulta() && catalogos.erro() !== null) {
+  <p class="field__hint" [id]="idsDoMotivo.erro">
     O que já está gravado neste processo segue visível abaixo, sem alteração — sem o catálogo não é
     possível confirmar o que continua ativo, nem oferecer novas opções.
   </p>
@@ -63,10 +63,15 @@
           <input
             type="checkbox"
             [checked]="todasAsCondicoesSelecionadas()"
-            [attr.aria-describedby]="recusas().has('condicaoids') ? 'recusa-condicaoids' : null"
+            [attr.aria-describedby]="
+              idsDeDescricao(
+                bloqueio.motivo(),
+                recusas().has('condicaoids') ? 'recusa-condicaoids' : null
+              )
+            "
             [attr.aria-invalid]="recusas().has('condicaoids') || null"
             [indeterminate]="condicoesParcialmenteSelecionadas()"
-            [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
+            [disabled]="bloqueio.bloqueado()"
             (change)="marcarTodasAsCondicoes($any($event.target).checked)"
           />
           <span>Marcar todas as {{ catalogos.condicoes().length }} condições aceitas</span>
@@ -79,9 +84,14 @@
           <input
             type="checkbox"
             [checked]="condicaoMarcada(condicao.id)"
-            [attr.aria-describedby]="recusas().has('condicaoids') ? 'recusa-condicaoids' : null"
+            [attr.aria-describedby]="
+              idsDeDescricao(
+                bloqueio.motivo(),
+                recusas().has('condicaoids') ? 'recusa-condicaoids' : null
+              )
+            "
             [attr.aria-invalid]="recusas().has('condicaoids') || null"
-            [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
+            [disabled]="bloqueio.bloqueado()"
             (change)="toggleCondicao(condicao, $any($event.target).checked)"
           />
           <span>{{ condicao.nome }}</span>
@@ -91,7 +101,8 @@
         [itens]="condicoesRemovidas()"
         prefixoDoId="atend-cond-removida"
         [situacao]="rotuloDeSituacaoRemovida()"
-        [desabilitado]="!store.aceitaEdicao() || !catalogoConfirmado()"
+        [desabilitado]="bloqueio.bloqueado()"
+        [motivo]="bloqueio.motivo()"
         (retirar)="retirarCondicaoDaOferta($event)"
       />
     </div>
@@ -148,10 +159,13 @@
                 type="checkbox"
                 [checked]="tipoDeficienciaMarcado(tipo.id)"
                 [attr.aria-describedby]="
-                  recusas().has('tipodeficienciaids') ? 'recusa-tipodeficienciaids' : null
+                  idsDeDescricao(
+                    bloqueio.motivo(),
+                    recusas().has('tipodeficienciaids') ? 'recusa-tipodeficienciaids' : null
+                  )
                 "
                 [attr.aria-invalid]="recusas().has('tipodeficienciaids') || null"
-                [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
+                [disabled]="bloqueio.bloqueado()"
                 (change)="toggleTipoDeficiencia(tipo, $any($event.target).checked)"
               />
               <span>{{ tipo.nome }}</span>
@@ -161,7 +175,8 @@
             [itens]="tiposDeficienciaRemovidos()"
             prefixoDoId="atend-tipo-removido"
             [situacao]="rotuloDeSituacaoRemovida()"
-            [desabilitado]="!store.aceitaEdicao() || !catalogoConfirmado()"
+            [desabilitado]="bloqueio.bloqueado()"
+            [motivo]="bloqueio.motivo()"
             (retirar)="retirarTipoDeficienciaDaOferta($event)"
           />
         </div>
@@ -198,10 +213,15 @@
           <input
             type="checkbox"
             [checked]="todosOsRecursosSelecionados()"
-            [attr.aria-describedby]="recusas().has('recursoids') ? 'recusa-recursoids' : null"
+            [attr.aria-describedby]="
+              idsDeDescricao(
+                bloqueio.motivo(),
+                recusas().has('recursoids') ? 'recusa-recursoids' : null
+              )
+            "
             [attr.aria-invalid]="recusas().has('recursoids') || null"
             [indeterminate]="recursosParcialmenteSelecionados()"
-            [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
+            [disabled]="bloqueio.bloqueado()"
             (change)="marcarTodosOsRecursos($any($event.target).checked)"
           />
           <span>Marcar todos os {{ catalogos.recursos().length }} recursos de acessibilidade</span>
@@ -214,9 +234,14 @@
           <input
             type="checkbox"
             [checked]="recursoMarcado(recurso.id)"
-            [attr.aria-describedby]="recusas().has('recursoids') ? 'recusa-recursoids' : null"
+            [attr.aria-describedby]="
+              idsDeDescricao(
+                bloqueio.motivo(),
+                recusas().has('recursoids') ? 'recusa-recursoids' : null
+              )
+            "
             [attr.aria-invalid]="recusas().has('recursoids') || null"
-            [disabled]="!store.aceitaEdicao() || !catalogoConfirmado()"
+            [disabled]="bloqueio.bloqueado()"
             (change)="toggleRecurso(recurso, $any($event.target).checked)"
           />
           <span>{{ recurso.nome }}</span>
@@ -226,7 +251,8 @@
         [itens]="recursosRemovidos()"
         prefixoDoId="atend-rec-removido"
         [situacao]="rotuloDeSituacaoRemovida()"
-        [desabilitado]="!store.aceitaEdicao() || !catalogoConfirmado()"
+        [desabilitado]="bloqueio.bloqueado()"
+        [motivo]="bloqueio.motivo()"
         (retirar)="retirarRecursoDaOferta($event)"
       />
     </div>

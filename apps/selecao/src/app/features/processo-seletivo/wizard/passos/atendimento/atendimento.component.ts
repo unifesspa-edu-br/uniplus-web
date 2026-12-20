@@ -28,6 +28,12 @@ import {
 import { ReferenciaDeAtendimento, ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { idsDeDescricao } from '@uniplus/shared-utils';
+import {
+  IDS_DO_MOTIVO_DO_ATENDIMENTO,
+  motivoDoBloqueioDoAtendimento,
+} from './motivo-do-bloqueio-do-atendimento';
+
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { gravarNoPasso, RESPOSTA_DESCARTADA } from '../../shared/gravacao/gravacao-no-passo';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
@@ -87,8 +93,11 @@ type RemocaoPedida = Omit<RemocaoAnunciada, 'indice'> & { readonly id: string };
   providers: [CatalogosDeAtendimento, provePassoDoWizard(AtendimentoPassoComponent)],
 })
 export class AtendimentoPassoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
+  protected readonly idsDoMotivo = IDS_DO_MOTIVO_DO_ATENDIMENTO;
   readonly store = inject(ProcessoSeletivoStore);
   readonly catalogos = inject(CatalogosDeAtendimento);
+  protected readonly bloqueio = motivoDoBloqueioDoAtendimento(this.catalogos);
   private readonly cadastro = inject(CadastroInicial);
   private readonly problemI18n = inject(ProblemI18nService);
 
