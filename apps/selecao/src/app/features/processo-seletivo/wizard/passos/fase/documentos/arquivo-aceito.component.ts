@@ -56,6 +56,7 @@ export class ArquivoAceitoComponent {
   readonly faseCodigo = input<string>();
   readonly idBase = input.required<string>();
   readonly desabilitado = input(false);
+  readonly idDoMotivo = input<string | null>(null);
   protected readonly faltaFormatoMarcado = signal(false);
   private readonly caminho = 'documento.requisitos.formatosPermitidos';
   private readonly caminhoDoTamanho = 'documento.requisitos.tamanhoMaximoBytes';
@@ -151,6 +152,7 @@ export class ArquivoAceitoComponent {
   );
 
   protected confirmarFormatosProprios(): void {
+    if (this.desabilitado()) return;
     this.gravarFormatos(this.formatos(), this.caminho);
   }
 
