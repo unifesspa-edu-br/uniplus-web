@@ -63,7 +63,13 @@
     }
   </div>
 } @else {
-  <div class="form-grid" [formGroup]="form">
+  <div
+    class="form-grid"
+    [formGroup]="form"
+    role="group"
+    aria-label="Dados do ato"
+    [attr.aria-describedby]="idDoMotivo()"
+  >
     <div class="form-field">
       <label class="label" for="rev-numero">Número do ato (opcional)</label>
       <input class="input" id="rev-numero" type="text" formControlName="numero" />
@@ -166,7 +172,13 @@
     O cronograma não tem fase que colete inscrição pelo sistema — informe o período de inscrição do
     certame de origem importada.
   </p>
-  <div class="form-grid" [formGroup]="form">
+  <div
+    class="form-grid"
+    [formGroup]="form"
+    role="group"
+    aria-label="Período de inscrição"
+    [attr.aria-describedby]="idDoMotivo()"
+  >
     <div class="form-field">
       <label class="label" for="rev-periodo-inicio">Início do período de inscrição</label>
       <input
