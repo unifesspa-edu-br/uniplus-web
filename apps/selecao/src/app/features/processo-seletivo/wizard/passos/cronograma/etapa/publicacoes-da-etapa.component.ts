@@ -28,7 +28,7 @@ export class PublicacoesDaEtapaComponent {
   protected motivoDoPapel(produto: { atoCodigo: string }, indice: number): string | null {
     const posicao = this.indiceDaEtapa();
     return primeiroMotivoAtivo([
-      { ativa: () => this.idDoMotivo() !== null, valor: this.idDoMotivo() },
+      { ativa: () => this.idDoMotivo() !== null, valor: this.idDoMotivo },
       {
         ativa: () => produto.atoCodigo === '',
         valor: `cr-etapa-papel-sem-ato-${posicao}-${indice}`,

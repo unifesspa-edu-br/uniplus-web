@@ -42,7 +42,7 @@ export class OrdemDoAnexoComponent {
     const { id } = this.anexo();
     const idDaPonta = `anexo-${deslocamento < 0 ? 'subir' : 'descer'}-${id}-motivo`;
     return [
-      { ativa: () => this.bloqueado(), valor: this.motivoDaLista() },
+      { ativa: () => this.bloqueado(), valor: this.motivoDaLista },
       { ativa: () => this.troca.trocando(), valor: IDS_DO_MOTIVO_DOS_ANEXOS.troca },
       { ativa: () => this.naPonta(deslocamento), valor: idDaPonta },
       { ativa: () => !this.troca.podeMover(id, deslocamento), valor: null },

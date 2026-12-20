@@ -15,16 +15,16 @@ describe('Razão da edição parada', () => {
     const razao = razaoDaEdicaoParada(signal(true), motivo);
 
     expect(razao.ativa()).toBe(true);
-    expect(razao.valor).toBe('primeiro');
+    expect(primeiroMotivoAtivo([razao])).toBe('primeiro');
     motivo.set('segundo');
-    expect(razao.valor).toBe('segundo');
+    expect(primeiroMotivoAtivo([razao])).toBe('segundo');
   });
 
   it('fica ativa mesmo quando o motivo é nulo', () => {
     const razao = razaoDaEdicaoParada(signal(true), signal<string | null>(null));
 
     expect(razao.ativa()).toBe(true);
-    expect(razao.valor).toBeNull();
+    expect(primeiroMotivoAtivo([razao])).toBeNull();
   });
 
   it('prioriza o motivo da página sobre uma razão posterior ativa', () => {
