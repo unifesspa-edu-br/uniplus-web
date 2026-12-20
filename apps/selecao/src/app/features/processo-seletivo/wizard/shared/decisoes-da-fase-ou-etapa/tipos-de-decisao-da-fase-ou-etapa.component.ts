@@ -18,7 +18,10 @@ import {
   FalhaDeLeituraDoCampoComponent,
   IndicadorDaLeituraDirective,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
+import { bloqueioComMotivo } from '../bloqueio-com-motivo';
+import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { comTipoDeclarado, semTipoDeclarado } from './tipos-de-decisao-declarados';
 
 /**
@@ -50,11 +53,16 @@ import { comTipoDeclarado, semTipoDeclarado } from './tipos-de-decisao-declarado
 export class TiposDeDecisaoDaFaseOuEtapaComponent implements ControlValueAccessor {
   readonly idDoGrupo = input.required<string>();
   readonly legenda = input.required<string>();
+  readonly idDoAvisoDaIndisponibilidade = input<string | null>(null);
 
   protected readonly vocabulario = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
   private readonly anfitriao = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly declarados = signal<readonly string[]>([]);
   protected readonly desabilitado = signal(false);
+  protected readonly idsDeDescricao = idsDeDescricao;
+  protected readonly bloqueio = bloqueioComMotivo([
+    razaoDaEdicaoParada(this.desabilitado, this.idDoAvisoDaIndisponibilidade),
+  ]);
   protected readonly opcoes = computed(() =>
     opcoesDoVocabulario(
       this.vocabulario.itens(),
