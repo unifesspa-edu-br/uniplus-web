@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
-import { type DadoRevelavel, textoMascarado } from '@uniplus/shared-utils';
+import { type DadoRevelavel, idsDeDescricao, textoMascarado } from '@uniplus/shared-utils';
 
 let dadoRevelavelIdSeed = 0;
 
@@ -124,11 +124,8 @@ export class DadoRevelavelComponent {
     const visivel = this.dado().visivel;
     return visivel ? `${this.rotulo()} parcialmente oculto: ${visivel}` : `${this.rotulo()} oculto`;
   });
-  protected readonly descricaoDoCampo = computed(
-    () =>
-      [this.visivel() ? null : `${this.idDoValor()}-leitura`, this.descritoPor()]
-        .filter((id) => id !== null)
-        .join(' ') || null,
+  protected readonly descricaoDoCampo = computed(() =>
+    idsDeDescricao(this.visivel() ? null : `${this.idDoValor()}-leitura`, this.descritoPor()),
   );
 
   protected alternar(): void {
