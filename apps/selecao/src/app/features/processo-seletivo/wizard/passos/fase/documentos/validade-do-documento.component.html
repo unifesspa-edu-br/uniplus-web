@@ -1,5 +1,4 @@
 <fieldset
-  [disabled]="desabilitado()"
   [attr.aria-describedby]="idsDeDescricao(idBase() + '-ajuda', idBase() + '-escolha-recusas')"
 >
   <legend>Validade do documento</legend>
@@ -10,6 +9,7 @@
       <label class="radio">
         <input
           type="radio"
+          [disabled]="desabilitado()"
           [name]="idBase() + '-escolha'"
           [id]="idBase() + '-' + opcao.codigo"
           [checked]="validade()?.escolha === opcao.codigo"
@@ -29,12 +29,14 @@
       [caminho]="caminho + '.referencia'"
       [idBase]="idBase() + '-referencia'"
       [desabilitado]="desabilitado()"
+      [idDoMotivo]="idDoMotivo()"
       (referenciaChange)="definirReferencia($event)"
     />
     <div class="form-field">
       <label [for]="idBase() + '-efeito'">Efeito do vencimento</label>
       <select
         class="select"
+        [disabled]="desabilitado()"
         [id]="idBase() + '-efeito'"
         [value]="validade()?.efeitoDoVencimento ?? ''"
         [attr.aria-invalid]="recusasDoCampo('efeitoDoVencimento').length ? 'true' : null"
