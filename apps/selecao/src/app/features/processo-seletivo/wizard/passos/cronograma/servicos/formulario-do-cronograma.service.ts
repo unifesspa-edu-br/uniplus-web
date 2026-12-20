@@ -85,7 +85,7 @@ export class FormularioDoCronograma {
     () => this.store.aceitaEdicao() && this.releituraDosIdentificadores.pendente() === null,
   );
 
-  // A tela aponta os controles bloqueados para o aviso da página só enquanto a edição está parada.
+  /** A tela aponta os controles bloqueados para o aviso da página só enquanto a edição está parada. */
   readonly idDoMotivo = computed(() => (this.edicaoLiberada() ? null : this.motivoAtual()));
 
   /**
