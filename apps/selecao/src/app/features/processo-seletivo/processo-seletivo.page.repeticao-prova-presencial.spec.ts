@@ -30,6 +30,13 @@ const DETALHE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 const ROTA = `${DETALHE}/prova-presencial`;
 const MUNICIPIO = { codigoIbge: '1504208', uf: 'PA', nome: 'Marabá' };
 const DECLARACAO = { temProvaPresencial: true, municipios: [MUNICIPIO] };
+const ESTADO_FINAL_DA_GRAVACAO = {
+  gravada: { processoId: PROCESSO_ID, declaracao: DECLARACAO },
+  servidor: DECLARACAO,
+  rascunho: DECLARACAO,
+  recusas: { escolha: [], lista: [], porMunicipio: new Map() },
+  aviso: null,
+};
 const DTO = dtoComCronograma({ provaPresencial: DECLARACAO });
 const GEO = { obterCidade: () => of(apiOk(MUNICIPIO, 200, new HttpHeaders())) };
 
@@ -175,14 +182,15 @@ describe('Repetição da prova presencial pelo rodapé', () => {
     await repeticao.mock.results[0].value;
   }
 
-  it('conclui a prova presencial como na gravação normal após repetir e reler', async () => {
-    const primeira = montar();
-    const esperado = await normal(primeira);
-    primeira.http.verify();
-    primeira.fixture.destroy();
-    const segunda = montar();
-    expect(await repetir(segunda)).toEqual(esperado);
-    expect(esperado.servidor).toEqual(DECLARACAO);
-    segunda.http.verify();
+  it('conclui a gravação da prova presencial lendo de volta o que o servidor guardou', async () => {
+    const m = montar();
+    expect(await normal(m)).toEqual(ESTADO_FINAL_DA_GRAVACAO);
+    m.http.verify();
+  });
+
+  it('conclui a prova presencial no mesmo estado da gravação normal depois de repetir a gravação sem resposta e reler', async () => {
+    const m = montar();
+    expect(await repetir(m)).toEqual(ESTADO_FINAL_DA_GRAVACAO);
+    m.http.verify();
   });
 });
