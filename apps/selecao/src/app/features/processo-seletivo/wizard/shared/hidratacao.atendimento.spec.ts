@@ -11,37 +11,7 @@ import {
   formularioDoServidor,
 } from './formulario-do-servidor.testing';
 import { hidratarDraft } from './hidratacao';
-import {
-  DRAFT,
-  DISTRIBUICAO,
-  dtoCom,
-  FASE_COM_RECURSO,
-  dtoComCronograma,
-} from './hidratacao.testing';
-
-describe('hidratarDraft — cascata de remanejamento', () => {
-  it('projeta só o par código/versão da regra escolhida', () => {
-    const dto = dtoCom([DISTRIBUICAO]);
-    (dto as unknown as { cascata: unknown }).cascata = {
-      id: 'snapshot-cascata',
-      regra: { codigo: 'REMANEJ-CASCATA-LEI-12711', versao: 'v1', hash: 'hash-1' },
-      fallbackCodigo: 'AC',
-      destinos: [
-        { id: 'd1', modalidadeOrigemCodigo: 'LB_PPI', ordem: 1, modalidadeDestinoCodigo: 'LB_Q' },
-      ],
-    };
-
-    const { cascata } = hidratarDraft(DRAFT, dto).vagas;
-
-    expect(cascata).toEqual({ regraCodigo: 'REMANEJ-CASCATA-LEI-12711', regraVersao: 'v1' });
-  });
-
-  it('processo sem cascata gravada hidrata null', () => {
-    const { cascata } = hidratarDraft(DRAFT, dtoCom([DISTRIBUICAO])).vagas;
-
-    expect(cascata).toBeNull();
-  });
-});
+import { DRAFT, FASE_COM_RECURSO, dtoComCronograma } from './hidratacao.testing';
 
 const ATENDIMENTO_ESPECIALIZADO = {
   id: 'snapshot-atendimento',

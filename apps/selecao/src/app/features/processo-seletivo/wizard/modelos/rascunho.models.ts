@@ -16,7 +16,7 @@ import type {
   OrigemCandidatosSelecionada,
   UploadItem,
 } from './identificacao.models';
-import type { CascataSelecionada, DistribuicaoDeVagas } from './vagas.models';
+import type { DistribuicaoDeVagas } from './vagas.models';
 
 export interface WizardDraft {
   tipoProcesso: {
@@ -70,8 +70,6 @@ export interface WizardDraft {
   };
   vagas: {
     ofertas: DistribuicaoDeVagas[];
-    /** `null` enquanto não há decisão, inclusive quando nenhuma oferta federal exige cascata: a ausência nunca vira sequência pré-selecionada. */
-    cascata: CascataSelecionada | null;
   };
   /**
    * O cronograma e as etapas que a fase de avaliação agrupa. As etapas moram aqui porque a fase

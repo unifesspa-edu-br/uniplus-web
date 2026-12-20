@@ -50,16 +50,6 @@ export interface DistribuicaoDeVagas {
 }
 
 /**
- * A regra de remanejamento escolhida no catálogo, por código e versão. `fallbackCodigo` e
- * `destinos[]` são derivados do `declaracaoDaRegra` congelado da regra ao montar o comando
- * (UNI-REQ-0056); guardar mais que o par seria uma segunda fonte que poderia divergir dela.
- */
-export interface CascataSelecionada {
-  readonly regraCodigo: string;
-  readonly regraVersao: string;
-}
-
-/**
  * Modalidade que a oferta seleciona. A gravação recebe o `id`; o `codigo` é como o Fator de Atenuação
  * e documentos exigidos a nomeiam (`AC`, `LB_PPI`). O `nome` só serve para exibir "código — nome":
  * vem do catálogo ao escolher e do que o processo gravou ao abrir; pode vir vazio e nunca vai ao comando.

@@ -43,10 +43,7 @@ export function acrescentarOferta(
   return { ...documento, distribuicaoVagas: [...ofertas, { ofertaCursoCodigo: ofertaCodigo }] };
 }
 
-/**
- * Tira só a distribuição da oferta. O número de opções de curso e a cascata de remanejamento
- * ficam como estão: se deixarem de fazer sentido, o diagnóstico da API os aponta.
- */
+/** Preserva as demais seções para que a API diagnostique eventuais inconsistências. */
 export function removerOferta(
   documento: DocumentoDaConfiguracao,
   ofertaCodigo: string,

@@ -11,7 +11,6 @@ export type RecursoDoProcesso =
   | 'taxa'
   | 'distribuicao'
   | 'opcoesDeCurso'
-  | 'cascata'
   | 'etapas'
   | 'documentosExigidos'
   | 'cronograma'

@@ -104,7 +104,6 @@ function dimensoesVaziasDoDetalhe() {
     atendimentoEspecializado: null,
     distribuicaoVagas: [],
     fada: null,
-    cascata: null,
     criteriosDesempate: [],
     opcoesDosDados: [],
     classificacao: null,

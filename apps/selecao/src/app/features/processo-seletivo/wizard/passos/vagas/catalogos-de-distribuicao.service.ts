@@ -24,9 +24,8 @@ import { ModalidadeDoCatalogo, rotulosPorCodigo } from './modalidades-da-distrib
 /** Tipos do `rol_de_regras` que esta tela referencia. */
 const TIPO_REGRA_DISTRIBUICAO = TipoRegraCodigo.REGRA_DISTRIBUICAO_VAGAS;
 const TIPO_REGRA_AJUSTE = TipoRegraCodigo.REGRA_AJUSTE_DISTRIBUICAO_VAGAS;
-const TIPO_REGRA_CASCATA = TipoRegraCodigo.CRITERIO_REMANEJAMENTO;
 
-/** As sete leituras de que a tela depende, cada uma com o desfecho próprio. */
+/** Leituras de que a tela depende, cada uma com o desfecho próprio. */
 interface CatalogosLidos {
   readonly ofertas: ApiResult<readonly OfertaCursoDto[]>;
   readonly cursos: ApiResult<readonly CursoDto[]>;
@@ -34,15 +33,13 @@ interface CatalogosLidos {
   readonly referencias: ApiResult<readonly ReferenciaReservaDemograficaDto[]>;
   readonly distribuicao: ApiResult<readonly RegraCatalogoDto[]>;
   readonly ajuste: ApiResult<readonly RegraCatalogoDto[]>;
-  readonly cascata: ApiResult<readonly RegraCatalogoDto[]>;
 }
 
 /**
- * Catálogos que a distribuição de vagas e a cascata de remanejamento
+ * Catálogos que a distribuição de vagas
  * referenciam, todos vindos de fora do módulo Seleção: ofertas, modalidades e
  * referência demográfica são cadastro de Configuração, e as regras são o
- * `rol_de_regras` versionado — distribuição, ajuste e remanejamento
- * (`criterio_remanejamento`, que a seção de cascata do passo Vagas consome).
+ * `rol_de_regras` versionado — distribuição e ajuste.
  *
  * Carrega os cinco por cursor até o fim, porque uma escolha só sabe o que
  * oferecer quando conhece todas as opções — diferente de uma listagem, em que
@@ -64,7 +61,6 @@ export class CatalogosDeDistribuicao {
   readonly referencias = signal<readonly ReferenciaReservaDemograficaDto[]>([]);
   readonly regrasDistribuicao = signal<readonly RegraCatalogoDto[]>([]);
   readonly regrasAjuste = signal<readonly RegraCatalogoDto[]>([]);
-  readonly regrasCascata = signal<readonly RegraCatalogoDto[]>([]);
 
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
@@ -214,7 +210,6 @@ export class CatalogosDeDistribuicao {
       referencias: coletarPaginas((cursor) => this.reservaApi.listar({ cursor })),
       distribuicao: lerRegras(TIPO_REGRA_DISTRIBUICAO),
       ajuste: lerRegras(TIPO_REGRA_AJUSTE),
-      cascata: lerRegras(TIPO_REGRA_CASCATA),
     });
   }
 
@@ -223,14 +218,13 @@ export class CatalogosDeDistribuicao {
       this.anunciarFalhaDosCatalogos(resultados);
       return;
     }
-    const { ofertas, cursos, modalidades, referencias, distribuicao, ajuste, cascata } = resultados;
+    const { ofertas, cursos, modalidades, referencias, distribuicao, ajuste } = resultados;
     this.ofertas.set(ofertas.data);
     this.cursos.set(cursos.data);
     this.modalidades.set(modalidades.data);
     this.referencias.set(referencias.data);
     this.regrasDistribuicao.set(distribuicao.data);
     this.regrasAjuste.set(ajuste.data);
-    this.regrasCascata.set(cascata.data);
     this.carregando.set(false);
   }
 

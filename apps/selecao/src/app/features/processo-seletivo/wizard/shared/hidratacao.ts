@@ -18,7 +18,7 @@ import {
 } from './hidratacao/hidratacao-da-classificacao';
 import { provaPresencialDe } from './hidratacao/hidratacao-da-prova-presencial';
 import { cronogramaDe } from './hidratacao/hidratacao-do-cronograma';
-import { cascataDe, distribuicoesDe } from './hidratacao/hidratacao-das-vagas';
+import { distribuicoesDe } from './hidratacao/hidratacao-das-vagas';
 import { formatarValorEmReais } from './valor-em-reais';
 
 export { desempateDe } from './hidratacao/hidratacao-da-classificacao';
@@ -58,7 +58,7 @@ function ofertaDe(dto: ProcessoSeletivoDto): Pick<WizardDraft, 'opcoesDeCurso' |
       numero: comoTexto(dto.opcoesDeCurso?.numero),
       indicaCursoDaListaDeEspera: dto.opcoesDeCurso?.indicaCursoDaListaDeEspera ?? false,
     },
-    vagas: { ofertas: distribuicoesDe(dto), cascata: cascataDe(dto) },
+    vagas: { ofertas: distribuicoesDe(dto) },
   };
 }
 

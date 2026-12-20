@@ -51,7 +51,7 @@ const ROTULO_POR_DIMENSAO: ReadonlyMap<string, string> = new Map<string, string>
   ['identificacao', 'Identificação'],
   ['taxa_inscricao', 'Taxa de inscrição'],
   ['distribuicao_vagas', 'Distribuição de vagas'],
-  ['cascata_remanejamento', 'Cascata de remanejamento'],
+  ['preenchimento_das_vagas', 'Preenchimento das vagas'],
   ['cronograma', 'Cronograma'],
   ['exigencias_documentais', 'Exigências documentais'],
   ['contagem_de_prazos', 'Contagem de prazos'],

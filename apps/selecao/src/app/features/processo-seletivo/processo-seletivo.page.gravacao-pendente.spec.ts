@@ -130,7 +130,7 @@ describe('Repetição da gravação no assistente', () => {
     let tentativas = 0;
     await gravacao.gravarPasso('distribuicao', {}, () => of(sucesso), 'Vagas');
     await gravacao.gravarPasso(
-      'cascata',
+      'opcoesDeCurso',
       {},
       () => of(++tentativas === 1 ? falha : recusa),
       'Vagas',

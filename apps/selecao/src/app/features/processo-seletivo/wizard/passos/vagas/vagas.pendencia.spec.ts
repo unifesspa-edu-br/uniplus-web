@@ -1,21 +1,51 @@
 import { TestBed } from '@angular/core/testing';
+import { expect, it } from 'vitest';
 
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { testarPendenciaDoPasso } from '../../shared/gravacao/cenarios-de-pendencia.testing';
+import { abrirPasso, criarPassoDeVagas } from './passo-de-vagas.testing';
+import { quantidadeSimulada, simulada } from './simulacao.testing';
 import {
-  montarPassoComCascata,
-  ROTA_DISTRIBUICAO_TESTE,
-  ROTA_PROCESSO_LIDO_TESTE,
-} from './vagas.cascata.testing';
-import { distribuicaoComCascata } from './vagas.testing';
+  ACEITA_AS_OPCOES,
+  AC_MODALIDADE,
+  BASE,
+  LB_PPI,
+  LB_Q,
+  MODALIDADES_DA_OFERTA,
+  OFERTAS_DA_DISTRIBUICAO,
+  OFERTA_DA_DISTRIBUICAO,
+  PROCESSO_ID,
+  declararUmaOpcaoJaGravada,
+  comReleitura,
+  distribuicaoComModalidades,
+} from './vagas.testing';
+
+const ROTA_PROCESSO_LIDO_TESTE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
+const ROTA_DISTRIBUICAO_TESTE = `${ROTA_PROCESSO_LIDO_TESTE}/distribuicao-vagas`;
 
 async function prepararVagas() {
-  const passo = await montarPassoComCascata();
-  passo.store.patchObjectSection('vagas', { ofertas: [distribuicaoComCascata()] });
-  passo.detectar();
-  passo.simularEConferirDistribuicao();
-  passo.escolherRegraCascataNaTela('REMANEJ-CASCATA-LEI-12711|v1');
-  return passo;
+  const passo = await criarPassoDeVagas([ACEITA_AS_OPCOES]);
+  declararUmaOpcaoJaGravada(passo.store);
+  abrirPasso(passo, { ofertas: OFERTAS_DA_DISTRIBUICAO, modalidades: MODALIDADES_DA_OFERTA });
+  passo.store.processoSeletivoId.set(PROCESSO_ID);
+  passo.store.patchObjectSection('vagas', { ofertas: [distribuicaoComModalidades()] });
+  passo.fixture.detectChanges();
+  simularDistribuicao(passo);
+  return { ...passo, componente: passo.fixture.componentInstance };
+}
+
+function simularDistribuicao(passo: Awaited<ReturnType<typeof criarPassoDeVagas>>): void {
+  passo.servicos.simulacao.simular();
+  passo.controller.expectOne(`${ROTA_DISTRIBUICAO_TESTE}/simulacao`).flush([
+    simulada(OFERTA_DA_DISTRIBUICAO, {
+      quadro: [
+        quantidadeSimulada(LB_PPI, 'LB_PPI', 10),
+        quantidadeSimulada(LB_Q, 'LB_Q', 10),
+        quantidadeSimulada(AC_MODALIDADE, 'AC', 80),
+      ],
+      totalDeVagasDoEdital: 100,
+    }),
+  ]);
 }
 
 testarPendenciaDoPasso(async () => {
@@ -32,6 +62,21 @@ testarPendenciaDoPasso(async () => {
 });
 
 type PassoDeVagas = Awaited<ReturnType<typeof prepararVagas>>;
+
+it('recusa a gravação quando a distribuição é rejeitada', async () => {
+  const passo = await prepararVagas();
+  const gravacao = passo.componente.persistir();
+  passo.controller.expectOne(ROTA_DISTRIBUICAO_TESTE).flush(
+    {
+      title: 'A quantidade de vagas de uma modalidade não pode ser negativa',
+      status: 422,
+      code: 'uniplus.selecao.configuracao_distribuicao_vagas.quantidade_vaga_negativa',
+    },
+    { status: 422, statusText: 'Unprocessable Entity' },
+  );
+  expect((await comReleitura(passo.controller, gravacao)).valid).toBe(false);
+  passo.controller.verify();
+});
 
 function alterarRascunho(passo: PassoDeVagas): void {
   const ofertas = passo.store.draft().vagas.ofertas.map((oferta) => ({

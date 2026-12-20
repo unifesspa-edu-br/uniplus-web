@@ -26,7 +26,7 @@ const PASSO_POR_DIMENSAO: ReadonlyMap<string, RotuloDePasso> = new Map<string, R
   ['identificacao', 'Identificação'],
   ['taxa_inscricao', 'Pagamento'],
   ['distribuicao_vagas', 'Vagas'],
-  ['cascata_remanejamento', 'Vagas'],
+  ['preenchimento_das_vagas', 'Vagas'],
   ['cronograma', 'Cronograma'],
   ['exigencias_documentais', 'Cronograma'],
   ['contagem_de_prazos', 'Cronograma'],

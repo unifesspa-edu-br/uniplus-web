@@ -112,9 +112,6 @@ export type DefinirAlgoritmoContagemPrazoRequest =
   components['schemas']['DefinirAlgoritmoContagemPrazoRequest'];
 export type DefinirAtendimentoEspecializadoRequest =
   components['schemas']['DefinirAtendimentoEspecializadoRequest'];
-export type DefinirCascataRemanejamentoRequest =
-  components['schemas']['DefinirCascataRemanejamentoRequest'];
-export type DestinoRemanejamentoInput = components['schemas']['DestinoRemanejamentoInput'];
 export type ConformidadeProcessoSeletivoDto =
   components['schemas']['ConformidadeProcessoSeletivoDto'];
 export type ItemConformidadeDto = components['schemas']['ItemConformidadeDto'];

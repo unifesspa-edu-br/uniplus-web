@@ -13,7 +13,6 @@ import {
   definirModalidades,
   removerOferta,
 } from '../edicoes/distribuicao-de-vagas.edicao';
-import { removerOrdemDeRemanejamento } from '../edicoes/ordem-de-remanejamento.edicao';
 import { comPedidoDaListaExplicito } from './lista-de-espera.testing';
 import {
   edicaoDoPasso,
@@ -32,7 +31,6 @@ const SEM_VAGAS: ValoresDasVagas = {
   numeroDeOpcoes: '',
   indicaCursoDaListaDeEspera: false,
   ofertas: [],
-  cascata: null,
 };
 function valoresDe(documento: DocumentoDaConfiguracao): ValoresDasVagas {
   return valoresDoFormulario(documento, CATALOGOS);
@@ -91,17 +89,12 @@ describe('adaptador do passo Vagas', () => {
     expect(idaEVolta(documento)).toEqual(comPedidoDaListaExplicito(documento));
   });
 
-  it('lê o número de opções, a oferta e a cascata do exemplo', () => {
+  it('lê o número de opções e a oferta do exemplo', () => {
     const exemplo = exemploDoContrato('inscricao-pelo-sistema');
-    const ordemDeRemanejamento = { ...exemplo.ordemDeRemanejamento, destinoFinalCodigo: 'AC' };
-    const valores = valoresDe({ ...exemplo, ordemDeRemanejamento });
+    const valores = valoresDe(exemplo);
 
     expect(valores.numeroDeOpcoes).toBe('1');
     expect(valores.ofertas).toHaveLength(1);
-    expect(valores.cascata).toEqual({
-      regra: { codigo: 'REMANEJAMENTO_ORDEM_LEI_12711', versao: 'v1' },
-      matriz: { fallbackCodigo: 'AC', ordens: [{ origem: 'LB_PPI', destinos: ['AC'] }] },
-    });
   });
 
   it('lê a oferta com os rótulos que o processo gravou e o quadro só para mostrar', () => {
@@ -191,14 +184,13 @@ describe('adaptador do passo Vagas', () => {
     expect(repetida.distribuicaoVagas).toHaveLength(2);
   });
 
-  it('remover a oferta não apaga o número de opções nem a cascata', () => {
+  it('remover a oferta não apaga o número de opções', () => {
     const documento = exemploDoContrato('inscricao-pelo-sistema');
 
     const editado = removerOferta(documento, 'ENG_CIVIL_MARABA');
 
     expect(editado.distribuicaoVagas).toEqual([]);
     expect(editado.opcoesDeCurso).toEqual(documento.opcoesDeCurso);
-    expect(editado.ordemDeRemanejamento).toEqual(documento.ordemDeRemanejamento);
   });
 
   it('a oferta que saiu do formulário sai do documento e a nova entra no fim', () => {
@@ -272,30 +264,6 @@ describe('adaptador do passo Vagas', () => {
     expect(oferta?.quadro).toEqual(documento.distribuicaoVagas?.[0].quadro);
     expect(oferta?.cursoNome).toBe('Engenharia Civil');
     expect(oferta?.totalDeVagasDoEdital).toBe(40);
-  });
-
-  it('lê os destinos de cada origem na ordem em que a lista os traz', () => {
-    const documento = exemploDoContrato('inscricao-pelo-sistema');
-    const destinos = [
-      { modalidadeOrigemCodigo: 'LB_PPI', modalidadeDestinoCodigo: 'LB_Q' },
-      { modalidadeOrigemCodigo: 'LB_PPI', modalidadeDestinoCodigo: 'AC' },
-    ];
-    const desordenado = {
-      ...documento,
-      ordemDeRemanejamento: { ...documento.ordemDeRemanejamento, destinos },
-    };
-
-    expect(valoresDe(desordenado).cascata?.matriz.ordens).toEqual([
-      { origem: 'LB_PPI', destinos: ['LB_Q', 'AC'] },
-    ]);
-  });
-
-  it('processo sem cascata remove o bloco, e remover o que não existe não muda nada', () => {
-    const documento = exemploDoContrato('inscricao-pelo-sistema');
-    const semOBloco = edicaoDoPasso({ ...valoresDe(documento), cascata: null })(documento);
-
-    expect(semOBloco).not.toHaveProperty('ordemDeRemanejamento');
-    expect(removerOrdemDeRemanejamento(semOBloco)).toBe(semOBloco);
   });
 
   it('não altera o documento recebido nem o que o passo não edita', () => {

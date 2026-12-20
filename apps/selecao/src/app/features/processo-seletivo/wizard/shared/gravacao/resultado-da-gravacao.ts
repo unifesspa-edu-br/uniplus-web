@@ -45,8 +45,6 @@ export type ResultadoGravacaoComInconclusiva =
   | { readonly ok: true }
   | (FalhaOperacao & { readonly inconclusiva: boolean });
 
-export type ResultadoGravacaoCascata = ResultadoGravacaoComInconclusiva;
-
 export type ResultadoIniciacao =
   | { readonly ok: true; readonly iniciacao: IniciarEnvioDoDocumentoAPublicarDto }
   | FalhaOperacao;

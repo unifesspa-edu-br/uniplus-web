@@ -63,6 +63,9 @@
         "title": "Cascata de remanejamento",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoOrdemDeRemanejamento"
       },
+      "preenchimentoDasVagas": {
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoPreenchimentoDasVagas"
+      },
       "cronograma": {
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoCronograma"
       },
@@ -2578,6 +2581,51 @@
       "corte": {
         "title": "Corte",
         "type": "number"
+      }
+    }
+  },
+  "DocumentoDaConfiguracaoPreenchimentoDasVagas": {
+    "title": "Preenchimento das vagas",
+    "type": "object",
+    "properties": {
+      "regraDeOcupacao": {
+        "title": "Regra de ocupação",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "ordemDeOcupacao": {
+        "title": "Ordem de ocupação",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+        }
+      },
+      "regraDoQuadroDeRemanejamento": {
+        "title": "Regra do quadro de remanejamento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
+      },
+      "quadroDeRemanejamento": {
+        "title": "Quadro de remanejamento",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "modalidadeCodigo": {
+              "title": "Modalidade de origem",
+              "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+            },
+            "destinos": {
+              "title": "Destinos",
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCadastro"
+              }
+            }
+          }
+        }
+      },
+      "regraDoMomentoDoRemanejamento": {
+        "title": "Regra do momento do remanejamento",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsReferenciaDeRegra"
       }
     }
   },

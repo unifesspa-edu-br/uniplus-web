@@ -9,12 +9,6 @@ import {
   type CatalogoPorCodigo,
 } from '../catalogos-por-codigo';
 import {
-  definirOrdemDeRemanejamento,
-  ordensDoDocumento,
-  removerOrdemDeRemanejamento,
-  type MatrizDaOrdemDeRemanejamento,
-} from '../edicoes/ordem-de-remanejamento.edicao';
-import {
   definirModalidades,
   definirPercentualDaReservaLegal,
   definirReferenciaDemografica,
@@ -59,17 +53,10 @@ export interface OfertaDasVagas {
   readonly quadroCalculado: NonNullable<Distribuicao['quadro']>;
 }
 
-export interface CascataDasVagas {
-  readonly regra: RegraEscolhida | null;
-  readonly matriz: MatrizDaOrdemDeRemanejamento;
-}
-
 export interface ValoresDasVagas {
   readonly numeroDeOpcoes: OpcoesDeCursoDoCampo;
   readonly indicaCursoDaListaDeEspera: boolean;
   readonly ofertas: readonly OfertaDasVagas[];
-  /** `null` é processo sem cascata de remanejamento. */
-  readonly cascata: CascataDasVagas | null;
 }
 
 export interface CatalogosDasVagas {
@@ -125,18 +112,6 @@ function ofertaDe(
   };
 }
 
-function cascataDe(documento: DocumentoDaConfiguracao): CascataDasVagas | null {
-  const cascata = documento.ordemDeRemanejamento;
-  if (cascata === undefined) return null;
-  return {
-    regra: regraEscolhida(cascata.regra),
-    matriz: {
-      fallbackCodigo: cascata.destinoFinalCodigo ?? '',
-      ordens: ordensDoDocumento(cascata.destinos ?? []),
-    },
-  };
-}
-
 export function valoresDoFormulario(
   documento: DocumentoDaConfiguracao,
   catalogos: CatalogosDasVagas,
@@ -147,7 +122,6 @@ export function valoresDoFormulario(
     ofertas: (documento.distribuicaoVagas ?? []).map((oferta, origem) =>
       ofertaDe(oferta, catalogos, origem),
     ),
-    cascata: cascataDe(documento),
   };
 }
 
@@ -175,18 +149,11 @@ function edicaoDaOferta(oferta: OfertaDasVagas, posicao: number): EdicaoDoDocume
   );
 }
 
-function edicaoDaCascata(cascata: CascataDasVagas | null): EdicaoDoDocumento {
-  return cascata === null
-    ? removerOrdemDeRemanejamento
-    : (documento) => definirOrdemDeRemanejamento(documento, cascata.regra, cascata.matriz);
-}
-
 export function edicaoDoPasso(valores: ValoresDasVagas): EdicaoDoDocumento {
   return emSequencia(
     (documento) => definirNumeroDeOpcoes(documento, valores.numeroDeOpcoes),
     (documento) => definirPedidoDaListaDeEspera(documento, valores.indicaCursoDaListaDeEspera),
     sincronizarOfertas(valores.ofertas),
     ...valores.ofertas.map(edicaoDaOferta),
-    edicaoDaCascata(valores.cascata),
   );
 }
