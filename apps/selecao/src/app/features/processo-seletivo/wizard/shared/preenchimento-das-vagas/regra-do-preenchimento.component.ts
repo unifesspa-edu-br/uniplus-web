@@ -35,6 +35,9 @@ export class RegraDoPreenchimentoComponent {
       (r) => r.codigo === this.escolhida()?.codigo && r.versao === this.escolhida()?.versao,
     ),
   );
+  protected readonly substituivel = computed(
+    () => !this.mostraOpcaoUnica() && !!this.escolhida() && !this.selecionada(),
+  );
   protected readonly exibida = computed(() =>
     this.mostraOpcaoUnica() && !this.aceitaSemRegra() && this.opcoes().length === 1
       ? this.opcoes()[0]
