@@ -36,8 +36,12 @@ export class ReferenciaDeDataComponent {
   private readonly recusas = inject(RecusasDasExigencias, { optional: true });
   readonly referencia = input.required<ReferenciaDoDocumento | null>();
   private readonly anfitriao = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly desabilitado = input(false);
+  readonly idDoMotivo = input<string | null>(null);
   protected readonly leituraDeCatalogo = acompanharLeitura({
     falha: this.catalogo.erro,
+    indisponivel: this.desabilitado,
+    idDoMotivoDaIndisponibilidade: this.idDoMotivo,
     pendente: computed(() => this.catalogo.situacao() === 'carregando'),
     recarregar: () => this.catalogo.repetir(),
     destino: () => this.anfitriao.nativeElement.querySelector<HTMLElement>('input, select'),
@@ -47,7 +51,6 @@ export class ReferenciaDeDataComponent {
   readonly faseCodigo = input<string>();
   readonly caminho = input.required<string>();
   readonly idBase = input.required<string>();
-  readonly desabilitado = input(false);
   readonly referenciaChange = output<ReferenciaDoDocumento>();
 
   constructor() {
