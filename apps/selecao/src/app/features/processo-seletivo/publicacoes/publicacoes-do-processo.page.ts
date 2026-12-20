@@ -26,6 +26,8 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import * as motivosDePublicar from './bloqueio-de-publicar-documento';
 import { estaLendo, mensagemDaFalha } from '../leitura';
 import { AtosDoProcessoComponent } from './atos-do-processo.component';
 import type { ModoDaPublicacao } from './modo-da-publicacao';
@@ -45,6 +47,7 @@ import { PublicarDocumentoComponent } from './publicar-documento.component';
   standalone: true,
   imports: [
     RouterLink,
+    MotivoDaIndisponibilidadeComponent,
     AlertComponent,
     AtosDoProcessoComponent,
     FalhaDeLeituraComponent,
@@ -124,11 +127,10 @@ export class PublicacoesDoProcessoPage {
     this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
   );
 
-  protected readonly podePublicar = computed(
-    () =>
-      this.publicacoes.processo().estado === 'lido' &&
-      !this.emRascunho() &&
-      this.publicacoes.tipos().estado === 'lido',
+  protected readonly motivosDePublicar = motivosDePublicar;
+  protected readonly bloqueioDePublicar = motivosDePublicar.bloqueioDePublicarDocumento(
+    this.publicacoes,
+    this.emRascunho,
   );
 
   constructor() {
@@ -142,6 +144,7 @@ export class PublicacoesDoProcessoPage {
   }
 
   protected publicarDocumento(): void {
+    if (this.bloqueioDePublicar.bloqueado()) return;
     this.modo.set({ tipo: 'avulso' });
     this.formularioAberto.set(true);
   }

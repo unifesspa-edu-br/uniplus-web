@@ -25,7 +25,7 @@ describe('PublicacoesDoProcessoPage — publicar documento', () => {
     const publicar = Array.from(pagina.host.querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === 'Publicar documento',
     ) as HTMLButtonElement;
-    expect(publicar.disabled).toBe(true);
+    expect(publicar.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('sem a permissão de publicar, não oferece publicar nem corrigir, mesmo com o processo publicado', async () => {
@@ -53,6 +53,6 @@ describe('PublicacoesDoProcessoPage — publicar documento', () => {
     const publicar = Array.from(pagina.host.querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === 'Publicar documento',
     ) as HTMLButtonElement;
-    expect(publicar.disabled).toBe(false);
+    expect(publicar.getAttribute('aria-disabled')).toBeNull();
   });
 });
