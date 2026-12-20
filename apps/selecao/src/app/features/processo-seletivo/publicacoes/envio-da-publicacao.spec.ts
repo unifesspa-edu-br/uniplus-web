@@ -22,6 +22,30 @@ const origem: OrigemDoEnvio = {
   anexos: [],
 };
 
+function prepararEnvioComPolitica(politicaExiste: boolean, marcada: boolean) {
+  return montarEnvio(
+    {
+      ...origem,
+      item: { id: 'item' } as OrigemDoEnvio['item'],
+      politicaExiste,
+      valores: { ...origem.valores, politicaDeDivulgacaoConfirmada: marcada },
+    },
+    'principal',
+  );
+}
+
+function verificarEnvioComPolitica(envio: ReturnType<typeof montarEnvio>, esperado: boolean): void {
+  const contexto = new HttpContext();
+  envio.enviar(contexto);
+  expect(envio.pedido).toMatchObject({ politicaDeDivulgacaoConfirmada: esperado });
+  expect(api.publicarProdutoPrevisto).toHaveBeenLastCalledWith(
+    'processo',
+    'item',
+    envio.pedido,
+    contexto,
+  );
+}
+
 describe('montarEnvio', () => {
   it.each([
     [true, true, true],
@@ -31,25 +55,8 @@ describe('montarEnvio', () => {
   ])(
     'confirma a política somente quando existe e foi marcada: %s, %s',
     (politicaExiste, marcada, esperado) => {
-      const item = { id: 'item' } as OrigemDoEnvio['item'];
-      const envio = montarEnvio(
-        {
-          ...origem,
-          item,
-          politicaExiste,
-          valores: { ...origem.valores, politicaDeDivulgacaoConfirmada: marcada },
-        },
-        'principal',
-      );
-      const contexto = new HttpContext();
-      envio.enviar(contexto);
-      expect(envio.pedido).toMatchObject({ politicaDeDivulgacaoConfirmada: esperado });
-      expect(api.publicarProdutoPrevisto).toHaveBeenLastCalledWith(
-        'processo',
-        'item',
-        envio.pedido,
-        contexto,
-      );
+      const envio = prepararEnvioComPolitica(politicaExiste, marcada);
+      verificarEnvioComPolitica(envio, esperado);
     },
   );
   it('envia ato avulso com o tipo escolhido', () => {
