@@ -6,6 +6,7 @@ export function reiniciarAuxiliaresDosPassos(store: ProcessoSeletivoStore): void
   store.fasesGravadas.set(new Set());
   store.oferta.reiniciar();
   store.opcoesDeCursoGravadas.set(null);
+  store.preenchimentoGravado.set(null);
   reiniciarDeclaradosNoServidor(store);
   store.documentosParaEscolha.set([]);
   store.camposPostosPelasExigencias.update((atual) => atual.esvaziada());

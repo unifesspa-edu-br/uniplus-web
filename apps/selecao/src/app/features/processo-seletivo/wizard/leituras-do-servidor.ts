@@ -1,4 +1,5 @@
 import { provaPresencialDe } from './shared/hidratacao/hidratacao-da-prova-presencial';
+import { preenchimentoDe } from './shared/hidratacao/hidratacao-das-vagas';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import type { ProcessoSeletivoStore } from './processo-seletivo.store';
@@ -86,6 +87,7 @@ export function registrarVagasGravadas(
   dto: ProcessoSeletivoDto,
 ): void {
   store.opcoesDeCursoGravadas.set(dto.opcoesDeCurso?.numero ?? null);
+  store.preenchimentoGravado.set(preenchimentoDe(dto));
   store.vagasGravadasDefasadas.set(false);
 }
 
