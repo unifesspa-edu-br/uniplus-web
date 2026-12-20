@@ -4,6 +4,7 @@ import { codigoComNome } from '@uniplus/shared-utils';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import { quantidadeInvalida } from '../conferencia-das-vagas';
@@ -29,6 +30,7 @@ export class TabelaDoQuadroComponent {
   protected readonly conferencia = inject(ConferenciaDoQuadro);
   protected readonly simulacao = inject(SimulacaoDoQuadro);
   private readonly injetor = inject(Injector);
+  protected readonly parada = paradaDaEdicaoDoPasso();
   protected readonly codigoComNome = codigoComNome;
   protected readonly idDaAcaoConfigurarAParte = idDaAcaoConfigurarAParte;
   protected readonly quantidade = quantidadeDoQuadro;
@@ -46,12 +48,13 @@ export class TabelaDoQuadroComponent {
 
   /** O botão sai da tela com a troca de ramo: o foco segue para o editor que passa a existir. */
   protected configurarAParte(ofertaCursoId: string): void {
+    if (this.parada.parada()) return;
     this.estado.tornarPropria(ofertaCursoId);
     focarAposRenderizar(this.injetor, idDoTituloDaOfertaPropria(ofertaCursoId));
   }
 
   protected pedirRemocao(ofertaCursoId: string): void {
-    if (!this.store.aceitaEdicao()) return;
+    if (this.parada.parada()) return;
     this.estado.remocaoPendente.set(ofertaCursoId);
   }
 }

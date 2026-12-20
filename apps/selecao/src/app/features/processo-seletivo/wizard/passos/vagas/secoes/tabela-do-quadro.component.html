@@ -1,4 +1,4 @@
-<table class="vagas-table">
+<table class="vagas-table" [attr.aria-describedby]="parada.idDoMotivo()">
   <caption class="sr-only">
     Quadro de vagas por oferta de curso
   </caption>
@@ -107,7 +107,8 @@
                 type="button"
                 [id]="idDaAcaoConfigurarAParte(distribuicao.ofertaCursoId)"
                 (click)="configurarAParte(distribuicao.ofertaCursoId)"
-                [disabled]="!store.aceitaEdicao()"
+                [attr.aria-disabled]="parada.parada() ? 'true' : null"
+                [attr.aria-describedby]="parada.idDoMotivo()"
                 [attr.aria-label]="
                   'Configurar à parte a oferta ' +
                   catalogos.rotuloDaOfertaOuSemNome(distribuicao.ofertaCursoId)
@@ -120,7 +121,8 @@
               class="btn btn--tertiary btn--sm"
               type="button"
               (click)="pedirRemocao(distribuicao.ofertaCursoId)"
-              [disabled]="!store.aceitaEdicao()"
+              [attr.aria-disabled]="parada.parada() ? 'true' : null"
+              [attr.aria-describedby]="parada.idDoMotivo()"
               [attr.aria-label]="
                 'Remover ' +
                 catalogos.rotuloDaOfertaOuSemNome(distribuicao.ofertaCursoId) +
