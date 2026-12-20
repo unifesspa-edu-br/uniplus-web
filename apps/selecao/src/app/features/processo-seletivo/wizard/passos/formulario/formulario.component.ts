@@ -10,7 +10,6 @@ import {
   afterNextRender,
   computed,
   inject,
-  signal,
   viewChildren,
 } from '@angular/core';
 import { buscaDeMunicipiosNoGeo } from '@uniplus/shared-data/geo';
@@ -36,8 +35,8 @@ import type { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { abasDoFormulario, type AbaDoFormulario } from './abas-do-formulario';
-import { abaPelaTecla } from '../../../../../aba-pela-tecla';
 import { abaParaGravar } from './aba-para-gravar';
+import { EscolhaDaAbaDosFormularios } from './escolha-da-aba-dos-formularios';
 import { mensagensDoFormulario } from './validacao-do-formulario';
 import { AplicacaoNoServidor } from './servicos/aplicacao-no-servidor.service';
 import { AplicacaoDeModelo } from './servicos/aplicacao-de-modelo.service';
@@ -153,8 +152,6 @@ export class FormularioPassoComponent {
     erro: this.vocabularioDeTiposDeRestricao.erro(),
   }));
 
-  /** O código da aba escolhida; a primeira quando a escolhida deixou de existir. */
-  private readonly abaEscolhida = signal('');
   constructor() {
     this.consequencias.carregar();
     this.dados.carregarCatalogo();
@@ -179,10 +176,7 @@ export class FormularioPassoComponent {
     conteudoDaInscricao(this.store.draft().formulario, this.fases.fasesDaInscricao()),
   );
 
-  readonly abaAtiva = computed(() => {
-    const escolhida = this.abaEscolhida();
-    return this.codigosEmUso().includes(escolhida) ? escolhida : (this.abas()[0]?.codigo ?? '');
-  });
+  readonly escolhaDaAba = new EscolhaDaAbaDosFormularios(() => this.abas());
 
   protected readonly blocoDocumental = BLOCO_COMPROVACAO_DOCUMENTAL;
 
@@ -222,7 +216,7 @@ export class FormularioPassoComponent {
   async revelarCampoInvalido(): Promise<boolean> {
     const aba = this.abasComNumeroInvalido()[0];
     if (aba === undefined) return false;
-    this.selecionarAba(aba.codigo);
+    this.escolhaDaAba.selecionar(aba.codigo);
     await new Promise<void>((resolve) =>
       afterNextRender(() => resolve(), { injector: this.injector }),
     );
@@ -231,20 +225,6 @@ export class FormularioPassoComponent {
         .find((editor) => editor.idBase() === aba.idBase)
         ?.focarPrimeiroCampoInvalido()) ?? false
     );
-  }
-
-  selecionarAba(codigo: string): void {
-    this.abaEscolhida.set(codigo);
-  }
-
-  /** Setas, Home e End trocam de aba e levam o foco a ela: só a aba ativa entra na ordem do Tab. */
-  navegarNasAbas(evento: KeyboardEvent, indice: number): void {
-    const abas = this.abas();
-    const destino = abaPelaTecla(evento.key, indice, abas.length);
-    if (destino === null) return;
-    evento.preventDefault();
-    this.selecionarAba(abas[destino].codigo);
-    document.getElementById(abas[destino].aba)?.focus();
   }
 
   /**
@@ -261,8 +241,8 @@ export class FormularioPassoComponent {
 
   /** O código muda antes de gravar: a aba escolhida segue o formulário. */
   escreverCodigo(anterior: string, novo: string): void {
-    if (this.edicao.codigo(anterior, novo) && this.abaEscolhida() === anterior) {
-      this.selecionarAba(novo);
+    if (this.edicao.codigo(anterior, novo) && this.escolhaDaAba.escolhida() === anterior) {
+      this.escolhaDaAba.selecionar(novo);
     }
   }
 
@@ -273,7 +253,7 @@ export class FormularioPassoComponent {
    */
   async acrescentar(pedido: FormularioAAcrescentar): Promise<void> {
     const novo = this.edicao.acrescentar(pedido);
-    this.selecionarAba(pedido.codigo);
+    this.escolhaDaAba.selecionar(pedido.codigo);
     this.anuncio.dizer(anuncioDoAcrescimo(pedido.codigo, pedido.modelo !== null));
     this.focarAba(this.formularios().length - 1);
     if (pedido.modelo === null) return;
@@ -297,7 +277,7 @@ export class FormularioPassoComponent {
     this.anuncio.dizer(anuncioDaRemocao(desfecho, this.abas()));
     if (desfecho.recusa !== null) return;
     this.gravacao.esquecerRecusasDa(desfecho.codigo);
-    this.selecionarAba('');
+    this.escolhaDaAba.selecionar('');
     this.focarAba(this.abas()[0]?.posicao ?? 0);
   }
 
@@ -393,7 +373,7 @@ export class FormularioPassoComponent {
     if (!conferencia.valid) return conferencia;
 
     return this.gravacao.gravar(processoId, this.abas().map(abaParaGravar), (codigo) =>
-      this.selecionarAba(codigo),
+      this.escolhaDaAba.selecionar(codigo),
     );
   }
 }

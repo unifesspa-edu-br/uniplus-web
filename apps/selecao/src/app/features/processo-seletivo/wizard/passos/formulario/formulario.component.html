@@ -36,11 +36,11 @@
           role="tab"
           class="form-abas__aba"
           [id]="aba.aba"
-          [attr.aria-selected]="aba.codigo === abaAtiva()"
+          [attr.aria-selected]="aba.codigo === escolhaDaAba.ativa()"
           [attr.aria-controls]="aba.painel"
-          [attr.tabindex]="aba.codigo === abaAtiva() ? 0 : -1"
-          (click)="selecionarAba(aba.codigo)"
-          (keydown)="navegarNasAbas($event, indice)"
+          [attr.tabindex]="aba.codigo === escolhaDaAba.ativa() ? 0 : -1"
+          (click)="escolhaDaAba.selecionar(aba.codigo)"
+          (keydown)="escolhaDaAba.navegar($event, indice)"
         >
           {{ aba.rotulo }}
           @if (aba.recusada) {
@@ -67,7 +67,7 @@
     class="form-abas__painel"
     [id]="aba.painel"
     [attr.aria-labelledby]="comAbas() ? aba.aba : null"
-    [hidden]="aba.codigo !== abaAtiva()"
+    [hidden]="aba.codigo !== escolhaDaAba.ativa()"
   >
     @if (aba.recusaDaRemocao; as recusa) {
       <p class="alert alert--danger" [id]="aba.idBase + '-recusa-remocao'">
