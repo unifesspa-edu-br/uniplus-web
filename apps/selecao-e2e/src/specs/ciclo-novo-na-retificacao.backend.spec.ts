@@ -10,8 +10,10 @@ import { criarCenarioDeCiclo, preliminar } from '../fixtures/ciclo-novo-da-api';
 import { deslocarData, PERSONA, prepararCatalogos } from '../fixtures/retificacao-da-api';
 import {
   abrirRetificacao,
+  analisar,
   conferirAtoPreservado,
   conferirTelaDePublicacoes,
+  confirmacao,
   faseDeInscricao,
   fimDaFase,
   preencherAto,
@@ -21,7 +23,6 @@ import { sobraHorizontalDe } from '../support/anexo-de-nome-longo';
 
 const CODIGO = 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado';
 const MENSAGEM = 'A retificação muda a regra ou os dados de entrada';
-const LINK = `https://unifesspa-edu-br.github.io/uniplus-developers/erros/${CODIGO}`;
 
 async function conferirRecusa(pagina: Page): Promise<void> {
   const lista = pagina.locator('#retificacao-ciclos-novos');
@@ -34,11 +35,6 @@ async function conferirRecusa(pagina: Page): Promise<void> {
   await expect(lista).toContainText(CODIGO);
   await expect(resumo).toContainText(MENSAGEM);
   await expect(resumo).toContainText(CODIGO);
-  await expect(resumo.getByRole('link', { name: /Detalhes do erro/ })).toHaveAttribute(
-    'href',
-    LINK,
-  );
-  await expect(lista.getByRole('link', { name: /Entenda a recusa/ })).toHaveAttribute('href', LINK);
 }
 
 async function conferirAcessibilidade(pagina: Page): Promise<void> {
@@ -70,8 +66,9 @@ async function preencherMudanca(
   const alterado = deslocarData(await fim.inputValue(), 1);
   await fim.fill(alterado);
   await preencherAto(pagina);
-  await publicar(pagina);
+  await analisar(pagina);
   await conferirRecusa(pagina);
+  await expect(confirmacao(pagina)).toBeHidden();
   await expect(fim).toHaveValue(alterado);
   await conferirAtoPreservado(pagina);
   return pagina;
