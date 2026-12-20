@@ -12,6 +12,7 @@ import {
   ValorDeMunicipioComponent,
   type CidadeRef,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 /** Cidade-sede escolhida ou busca de município. */
 @Component({
@@ -29,10 +30,10 @@ export class UnidadeCidadeCampoComponent {
   readonly escolher = output<CidadeRef>();
   readonly trocar = output<void>();
   protected readonly descricao = computed(() =>
-    [
+    idsDeDescricao(
       'cfg-unidade-cidade-hint',
-      ...(this.erroDoSalvamento() ? ['cfg-unidade-cidade-erro'] : []),
-    ].join(' '),
+      this.erroDoSalvamento() ? 'cfg-unidade-cidade-erro' : null,
+    ),
   );
 
   protected escolherCodigo(codigos: readonly string[]): void {

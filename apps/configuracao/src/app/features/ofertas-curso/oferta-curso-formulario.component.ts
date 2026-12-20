@@ -1,4 +1,4 @@
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TurnoOfertaCodigo } from '@uniplus/shared-data/configuracao';
@@ -154,8 +154,7 @@ export class OfertaCursoFormularioComponent {
 
   /** Os ids que descrevem o campo: os textos de apoio fixos e, se houver, o erro. */
   protected descritoPor(nome: keyof OfertaCursoForm, ...apoios: string[]): string | null {
-    const ids = this.erroDoCampo(nome) ? [...apoios, this.idDoErro(nome)] : apoios;
-    return ids.length > 0 ? ids.join(' ') : null;
+    return idsDeDescricao(...apoios, this.erroDoCampo(nome) ? this.idDoErro(nome) : null);
   }
 
   protected marcarTurno(token: TurnoOfertaCodigo): void {

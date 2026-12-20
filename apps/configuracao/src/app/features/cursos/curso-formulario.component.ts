@@ -9,7 +9,7 @@ import {
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { CursoForm } from './curso-form';
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { mensagemDeErroDoCampoComFormato } from '../../shared/formulario';
 import type { GruposDoFormulario } from './grupos-do-curso';
 
@@ -74,10 +74,9 @@ export class CursoFormularioComponent {
 
   /** O select do grupo é descrito pela falha da lista e pelo erro do campo, quando há. */
   protected descricaoDoGrupo(): string | null {
-    const ids = [
+    return idsDeDescricao(
       this.aberto() && this.grupos().leitura.visivel() ? 'cfg-curso-grupos-falha' : null,
       this.erroDoCampo('grupoAreaEnem') ? 'cfg-curso-grupo-erro' : null,
-    ].filter((id): id is string => id !== null);
-    return ids.length > 0 ? ids.join(' ') : null;
+    );
   }
 }
