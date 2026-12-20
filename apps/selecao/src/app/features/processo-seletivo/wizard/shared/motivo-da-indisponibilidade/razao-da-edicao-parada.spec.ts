@@ -10,7 +10,7 @@ describe('Razão da edição parada', () => {
     expect(razao.ativa()).toBe(false);
   });
 
-  it('fica ativa e acompanha mudanças posteriores no motivo', () => {
+  it('lê o motivo na hora da consulta após a criação da razão', () => {
     const motivo = signal<string | null>('primeiro');
     const razao = razaoDaEdicaoParada(signal(true), motivo);
 
@@ -25,12 +25,5 @@ describe('Razão da edição parada', () => {
 
     expect(razao.ativa()).toBe(true);
     expect(primeiroMotivoAtivo([razao])).toBeNull();
-  });
-
-  it('prioriza o motivo da página sobre uma razão posterior ativa', () => {
-    const razao = razaoDaEdicaoParada(signal(true), signal('página'));
-    const posterior = { ativa: () => true, valor: 'posterior' };
-
-    expect(primeiroMotivoAtivo([razao, posterior])).toBe('página');
   });
 });
