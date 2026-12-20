@@ -59,6 +59,7 @@ export class RegraDeHomologacaoDaFase {
   readonly erroDoCampo = this.faseEmEdicao.erroDoCampo;
   readonly emConsulta = this.processo.emConsulta;
   readonly edicaoLiberada = this.cronograma.edicaoLiberada;
+  readonly idDoMotivo = this.cronograma.idDoMotivo;
 
   /** A regra da fase; `null` é a fase sem a capacidade de homologar. */
   readonly regra = computed<RegraDeHomologacao | null>(() => {

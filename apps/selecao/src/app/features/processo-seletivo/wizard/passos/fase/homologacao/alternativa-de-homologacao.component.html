@@ -24,7 +24,8 @@
       class="btn btn--tertiary btn--sm"
       type="button"
       [attr.id]="idDoBotaoDeIncluirCondicao()"
-      [disabled]="!regra.edicaoLiberada()"
+      [attr.aria-disabled]="!regra.edicaoLiberada() || null"
+      [attr.aria-describedby]="regra.idDoMotivo()"
       (click)="regra.incluirCondicao(posicao())"
     >
       Incluir condição que também precisa valer
@@ -32,7 +33,8 @@
     <button
       class="btn btn--tertiary btn--sm"
       type="button"
-      [disabled]="!regra.edicaoLiberada()"
+      [attr.aria-disabled]="!regra.edicaoLiberada() || null"
+      [attr.aria-describedby]="regra.idDoMotivo()"
       [attr.aria-label]="'Remover a alternativa ' + (posicao() + 1)"
       (click)="regra.removerAlternativa(posicao())"
     >

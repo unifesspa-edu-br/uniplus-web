@@ -56,6 +56,7 @@ const ROTULO_DO_PASSO_DA_FORMULA: RotuloDePasso = 'Fórmula e precisão';
 })
 export class HomologacaoDaFaseComponent {
   protected readonly regra = inject(RegraDeHomologacaoDaFase);
+  protected readonly idsDeDescricao = idsDeDescricao;
   private readonly ofertas = inject(OfertasDaHomologacao);
   private readonly processo = inject(ProcessoSeletivoStore);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
@@ -112,6 +113,7 @@ export class HomologacaoDaFaseComponent {
   protected idsDoResultado(): string | null {
     const recusa = this.regra.recusasDoCampo('homologacao.resultado').length > 0;
     return idsDeDescricao(
+      this.regra.idDoMotivo(),
       recusa ? this.id(sufixoDaRecusaDaHomologacao('homologacao.resultado')) : null,
       this.id('homologacao-resultado-ajuda'),
     );

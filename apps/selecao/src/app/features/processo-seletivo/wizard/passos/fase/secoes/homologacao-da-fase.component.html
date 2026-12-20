@@ -111,7 +111,8 @@
         class="btn btn--secondary btn--sm"
         type="button"
         [attr.id]="id(sufixos.incluirAlternativa)"
-        [disabled]="!regra.edicaoLiberada()"
+        [attr.aria-disabled]="!regra.edicaoLiberada() || null"
+        [attr.aria-describedby]="regra.idDoMotivo()"
         (click)="regra.incluirAlternativa()"
       >
         Incluir alternativa
@@ -119,7 +120,8 @@
       <button
         class="btn btn--tertiary btn--sm"
         type="button"
-        [disabled]="!regra.edicaoLiberada()"
+        [attr.aria-disabled]="!regra.edicaoLiberada() || null"
+        [attr.aria-describedby]="regra.idDoMotivo()"
         (click)="regra.retirar()"
       >
         Remover a regra de homologação das inscrições
@@ -133,8 +135,8 @@
       class="btn btn--secondary"
       type="button"
       [attr.id]="id(sufixos.declarar)"
-      [disabled]="!regra.edicaoLiberada()"
-      [attr.aria-describedby]="id('homologacao-ajuda')"
+      [attr.aria-disabled]="!regra.edicaoLiberada() || null"
+      [attr.aria-describedby]="idsDeDescricao(regra.idDoMotivo(), id('homologacao-ajuda'))"
       (click)="regra.declarar()"
     >
       Declarar a regra de homologação das inscrições

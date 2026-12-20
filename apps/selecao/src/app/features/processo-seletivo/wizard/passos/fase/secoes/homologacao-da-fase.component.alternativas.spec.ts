@@ -187,8 +187,14 @@ describe('HomologacaoDaFaseComponent: alternativas e condições', () => {
     );
 
     expect(botoes.length).toBeGreaterThan(0);
-    expect(
-      botoes.filter((botao) => !botao.disabled && !botao.closest('insc-editor-de-condicoes')),
-    ).toEqual([]);
+    expect(botoes.filter(botaoDisponivel)).toEqual([]);
   });
 });
+
+function botaoDisponivel(botao: HTMLButtonElement): boolean {
+  return (
+    !botao.disabled &&
+    botao.getAttribute('aria-disabled') !== 'true' &&
+    !botao.closest('insc-editor-de-condicoes')
+  );
+}
