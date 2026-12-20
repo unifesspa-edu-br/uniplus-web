@@ -24,20 +24,24 @@
 
 @let processo = publicacoes.processo();
 <ui-falha-de-leitura
-  [idMensagem]="ids.processoFalha"
+  [idMensagem]="identificadoresDosMotivos.processoFalha"
   titulo="Não foi possível carregar o processo seletivo"
   [leitura]="leituraDoProcesso"
 />
 @if (processo.estado === 'falha') {
 <!-- A falha e a nova tentativa ficam no aviso acima. -->
 } @else if (processo.estado === 'lendo') {
-<p class="pub-page__lendo" [id]="ids.processoLendo" [uiIndicadorDaLeitura]="leituraDoProcesso">
+<p
+  class="pub-page__lendo"
+  [id]="identificadoresDosMotivos.processoLendo"
+  [uiIndicadorDaLeitura]="leituraDoProcesso"
+>
   <ui-spinner spinnerSize="sm" [decorativo]="true" />
   Carregando o processo seletivo…
 </p>
 } @else if (emRascunho()) {
 <ui-alert
-  [id]="ids.rascunho"
+  [id]="identificadoresDosMotivos.rascunho"
   variant="info"
   heading="O processo ainda não foi publicado"
   [dynamic]="false"
@@ -53,7 +57,7 @@
 />
 }
 <ui-falha-de-leitura
-  [idMensagem]="ids.tiposFalha"
+  [idMensagem]="identificadoresDosMotivos.tiposFalha"
   titulo="Não foi possível carregar os tipos de documento"
   variante="warning"
   [leitura]="leituraDosTipos"

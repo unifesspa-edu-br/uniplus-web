@@ -133,7 +133,7 @@ export class PublicacoesDoProcessoPage {
   );
 
   protected readonly espera = ESPERA_DA_ABERTURA;
-  protected readonly ids = IDS_DO_MOTIVO_DE_PUBLICAR;
+  protected readonly identificadoresDosMotivos = IDS_DO_MOTIVO_DE_PUBLICAR;
   protected readonly esperaDosTipos = ESPERA_DOS_TIPOS;
   protected readonly bloqueioDePublicar = bloqueioDePublicarDocumento(
     this.publicacoes,
