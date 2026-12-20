@@ -10,6 +10,8 @@ import {
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import type { FaseDoCronograma } from '../abas-do-formulario';
 import {
   codigoDeFormularioValido,
@@ -33,6 +35,11 @@ const AJUDA_SEM_MODELO =
 const AJUDA_DO_CODIGO =
   'Letras maiúsculas, números e _. O modelo escolhido preenche o código, que você pode mudar. O código não muda depois que o formulário é gravado; com modelo, ele é gravado ao ser acrescentado.';
 const CODIGO_REPETIDO = 'Já existe um formulário com este código.';
+const FASE_AUSENTE = 'Escolha a fase em que o candidato responde.';
+const CODIGO_AUSENTE = 'Informe o código do formulário.';
+const ID_FASE_AUSENTE = 'form-nova-fase-ausente';
+const ID_CODIGO_AUSENTE = 'form-novo-codigo-ausente';
+const ID_CODIGO_ERRO = 'form-novo-codigo-erro';
 
 /**
  * O pedido para acrescentar um formulário: a fase em que o candidato responde, o código que o
@@ -46,6 +53,12 @@ const CODIGO_REPETIDO = 'Já existe um formulário com este código.';
 })
 export class AcrescimoDeFormularioComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
+  protected readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly idFaseAusente = ID_FASE_AUSENTE;
+  protected readonly idCodigoAusente = ID_CODIGO_AUSENTE;
+  protected readonly idCodigoErro = ID_CODIGO_ERRO;
+  protected readonly faseAusente = FASE_AUSENTE;
+  protected readonly codigoAusente = CODIGO_AUSENTE;
 
   /** As fases do cronograma que ainda têm lugar para um formulário. */
   readonly fases = input.required<readonly FaseDoCronograma[]>();
@@ -89,7 +102,15 @@ export class AcrescimoDeFormularioComponent {
       this.faseEscolhida() !== '' &&
       this.codigo() !== '' &&
       this.erroDoCodigo() === null &&
-      this.store.aceitaEdicao(),
+      !this.parada.parada(),
+  );
+
+  protected readonly motivoProprio = computed(() =>
+    primeiroMotivoAtivo([
+      { ativa: () => this.faseEscolhida() === '', valor: ID_FASE_AUSENTE },
+      { ativa: () => this.codigo() === '', valor: ID_CODIGO_AUSENTE },
+      { ativa: () => this.erroDoCodigo() !== null, valor: ID_CODIGO_ERRO },
+    ]),
   );
 
   protected escolherFase(codigo: string): void {

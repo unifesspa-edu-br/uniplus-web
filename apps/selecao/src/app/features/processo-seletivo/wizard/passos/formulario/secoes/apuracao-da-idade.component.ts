@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { desempateIdosoSemApuracao, PASSO_DESEMPATE } from '../../desempate/desempate-por-idade';
 import { referenciaEmFase, REFERENCIAS_DA_IDADE } from '../apuracao-da-idade';
@@ -26,6 +28,8 @@ import { dadosCitadosPelasExigencias } from '../dados-coletados-da-inscricao';
   `,
 })
 export class ApuracaoDaIdadeComponent {
+  protected readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly store = inject(ProcessoSeletivoStore);
 
   protected readonly referencias = REFERENCIAS_DA_IDADE;

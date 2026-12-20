@@ -12,6 +12,8 @@ import {
   inject,
   viewChildren,
 } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { buscaDeMunicipiosNoGeo } from '@uniplus/shared-data/geo';
 import {
   EditorDeFormularioComponent,
@@ -112,6 +114,8 @@ import { anuncioDoAcrescimo } from './dados-calculados-no-processo';
 })
 export class FormularioPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
+  protected readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly dados = inject(CatalogosDoFormulario);
   protected readonly dadosDoFormulario = computed(() =>
     comEscopoPeloCodigo(
@@ -264,6 +268,11 @@ export class FormularioPassoComponent {
       () => this.campos.reconciliar(),
     );
     if (texto !== null) this.anuncio.dizer(texto);
+  }
+
+  protected pedirRemocao(codigo: string): void {
+    if (this.parada.parada()) return;
+    this.remocao.pedir(codigo);
   }
 
   /**

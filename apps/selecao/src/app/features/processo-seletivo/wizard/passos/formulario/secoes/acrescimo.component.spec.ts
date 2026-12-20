@@ -83,7 +83,7 @@ describe('AcrescimoDeFormularioComponent', () => {
       'Partir do modelo',
       'Código do formulário',
     ]);
-    expect(botao().disabled).toBe(true);
+    expect(botao().getAttribute('aria-disabled')).toBe('true');
   });
 
   it('o modelo oferecido é o que serve à fase escolhida', () => {
@@ -118,15 +118,15 @@ describe('AcrescimoDeFormularioComponent', () => {
     digitarCodigo('1abc');
     expect(campo('form-novo-codigo-erro').textContent).toContain('começa com letra maiúscula');
     expect(campo<HTMLInputElement>('form-novo-codigo').getAttribute('aria-invalid')).toBe('true');
-    expect(botao().disabled).toBe(true);
+    expect(botao().getAttribute('aria-disabled')).toBe('true');
 
     digitarCodigo('inscricao');
     expect(campo('form-novo-codigo-erro').textContent).toContain('Já existe um formulário');
-    expect(botao().disabled).toBe(true);
+    expect(botao().getAttribute('aria-disabled')).toBe('true');
 
     digitarCodigo('laudo');
     expect(tela().querySelector('#form-novo-codigo-erro')).toBeNull();
-    expect(botao().disabled).toBe(false);
+    expect(botao().getAttribute('aria-disabled')).toBe(null);
   });
 
   it('emite a fase, o código e o modelo e limpa o pedido', () => {
@@ -138,7 +138,7 @@ describe('AcrescimoDeFormularioComponent', () => {
 
     expect(pedidos).toEqual([{ faseCodigo: 'AVALIACAO', codigo: 'LAUDO', modelo: MODELOS[1] }]);
     expect(campo<HTMLInputElement>('form-novo-codigo').value).toBe('');
-    expect(botao().disabled).toBe(true);
+    expect(botao().getAttribute('aria-disabled')).toBe('true');
   });
 
   it('sem modelo, emite o pedido com modelo nulo', () => {

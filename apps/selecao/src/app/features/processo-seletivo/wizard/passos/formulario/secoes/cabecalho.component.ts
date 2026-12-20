@@ -10,6 +10,7 @@ import {
 import { AjudaDaOpcaoComponent, ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import type { AbaDoFormulario } from '../abas-do-formulario';
@@ -35,6 +36,7 @@ const CODIGO_REPETIDO = 'Já existe um formulário com este código.';
   styles: ':host { display: block; }',
 })
 export class CabecalhoDoFormularioComponent {
+  protected readonly parada = paradaDaEdicaoDoPasso();
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
 
