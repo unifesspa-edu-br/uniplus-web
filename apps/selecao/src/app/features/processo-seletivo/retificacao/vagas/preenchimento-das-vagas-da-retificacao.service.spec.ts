@@ -1,0 +1,74 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import {
+  TipoRegraCodigo,
+  type DocumentoDaConfiguracao,
+  type RegraCatalogoDto,
+} from '@uniplus/shared-data/selecao';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
+import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
+import { PreenchimentoDasVagasDaRetificacao } from './preenchimento-das-vagas-da-retificacao.service';
+import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+
+const ocupacao = {
+  codigo: 'O',
+  versao: '1',
+  tipo: { codigo: TipoRegraCodigo.REGRA_OCUPACAO_VAGAS },
+  ordemDeOcupacao: ['A'],
+} as unknown as RegraCatalogoDto;
+const quadro = {
+  codigo: 'Q',
+  versao: '1',
+  tipo: { codigo: TipoRegraCodigo.REGRA_QUADRO_REMANEJAMENTO },
+  quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+} as unknown as RegraCatalogoDto;
+const documento = {
+  distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }],
+} as unknown as DocumentoDaConfiguracao;
+const regras = signal<readonly RegraCatalogoDto[]>([]);
+function abrir(edicao: RetificacaoEmEdicao): void {
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'v', documento });
+}
+beforeEach(() => {
+  regras.set([ocupacao, quadro]);
+  TestBed.configureTestingModule({
+    providers: [
+      RetificacaoEmEdicao,
+      PreenchimentoDasVagasDaRetificacao,
+      {
+        provide: CatalogoDasRegrasDoPreenchimento,
+        useValue: { regras, situacao: signal('pronta') },
+      },
+      {
+        provide: RegrasDeDistribuicaoDoDocumento,
+        useValue: { temOfertaAberta: signal(false), situacao: signal('pronta') },
+      },
+    ],
+  });
+});
+it('aplica opções únicas uma vez e preserva o bloco existente', () => {
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  abrir(edicao);
+  const aplicar = vi.spyOn(edicao, 'aplicar');
+  TestBed.inject(PreenchimentoDasVagasDaRetificacao);
+  TestBed.tick();
+  expect(edicao.documento()?.preenchimentoDasVagas).toBeTruthy();
+  expect(aplicar).toHaveBeenCalledOnce();
+  regras.set([...regras()]);
+  TestBed.tick();
+  expect(aplicar).toHaveBeenCalledOnce();
+});
+it('descarta a escolha em andamento ao trocar de base e fechar', () => {
+  regras.set([ocupacao, { ...ocupacao, codigo: 'P' }]);
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  abrir(edicao);
+  const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
+  TestBed.tick();
+  servico.escolher('ocupacao', { codigo: 'O', versao: '1' });
+  abrir(edicao);
+  expect(servico.escolha().regraDeOcupacao).toBeNull();
+  servico.escolher('ocupacao', { codigo: 'O', versao: '1' });
+  edicao.fechar();
+  expect(servico.escolha().regraDeOcupacao).toBeNull();
+});
