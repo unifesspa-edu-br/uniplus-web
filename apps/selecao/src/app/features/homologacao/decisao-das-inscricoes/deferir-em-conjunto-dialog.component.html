@@ -10,17 +10,19 @@
       </p>
     }
     @if (servico.incerta()) {
-      <p role="status">
+      <p role="status" [id]="identificadores.aviso">
         Este é o envio anterior, sem confirmação ({{ contagemExibida() }}
         {{ contagemExibida() === 1 ? 'inscrição' : 'inscrições' }} {{ descricaoExibida() }}).
         Repita-o para saber o resultado; só depois é possível deferir outro grupo.
       </p>
     }
     @if (catalogo.erro()) {
-      <ui-falha-de-leitura titulo="Não foi possível carregar os motivos" [leitura]="leitura" />
+      <div [id]="identificadores.falha">
+        <ui-falha-de-leitura titulo="Não foi possível carregar os motivos" [leitura]="leitura" />
+      </div>
     }
-    @if (!catalogo.carregando() && !catalogo.erro() && opcoes().length === 0) {
-      <ui-alert variant="warning"
+    @if (semMotivoCadastrado()) {
+      <ui-alert variant="warning" [id]="identificadores.semMotivo"
         >Não há motivo cadastrado para este parecer na homologação das inscrições. Peça o cadastro
         do motivo à unidade responsável e tente de novo.</ui-alert
       >
@@ -57,12 +59,36 @@
         }
       </ul>
     }
+    <div role="status">
+      @if (
+        bloqueioDoCampo.motivo() === identificadores.carregando ||
+        bloqueioDoBotao.motivo() === identificadores.carregando
+      ) {
+        <sel-motivo-da-indisponibilidade
+          [identificador]="identificadores.carregando"
+          [texto]="textoCarregandoOsMotivos"
+        />
+      }
+      @if (bloqueioDoBotao.motivo() === identificadores.escolhaOMotivo) {
+        <sel-motivo-da-indisponibilidade
+          [identificador]="identificadores.escolhaOMotivo"
+          [texto]="textoEscolha"
+        />
+      }
+      @if (bloqueioDoCampo.motivo() === identificadores.interrompido) {
+        <sel-motivo-da-indisponibilidade
+          [identificador]="identificadores.interrompido"
+          [texto]="textoInterrompido"
+        />
+      }
+    </div>
     <fieldset
-      role="none"
+      [attr.aria-describedby]="bloqueioDoCampo.motivo()"
       [attr.aria-busy]="ocupado() ? 'true' : null"
       [disabled]="ocupado() || servico.etapa() === 'interrompido' || catalogo.carregando()"
       style="border: 0; margin: 0; padding: 0; min-width: 0"
     >
+      <legend class="sr-only">Motivo do deferimento das inscrições escolhidas</legend>
       <ui-select
         fieldLabel="Motivo"
         placeholderText="Escolha o motivo"
@@ -73,7 +99,7 @@
         [errorMessage]="erroDeMotivo()"
       />
     </fieldset>
-    <p role="status" aria-live="polite">
+    <p role="status" aria-live="polite" [id]="identificadores.andamento">
       @if (servico.etapa() === 'lendo') {
         Lendo as inscrições…
       }
@@ -103,20 +129,28 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="ocupado()"
+      [attr.aria-disabled]="ocupado() ? 'true' : null"
+      [attr.aria-describedby]="ocupado() ? identificadores.andamento : null"
       (click)="fechar()"
     >
       {{ servico.etapa() === 'interrompido' && !servico.incerta() ? 'Fechar' : 'Cancelar' }}
     </button>
-    @if (servico.incerta()) {
-      <button type="button" class="btn btn--primary" [disabled]="ocupado()" (click)="repetir()">
+    @if (servico.incerta() || repetindo()) {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [attr.aria-disabled]="ocupado() ? 'true' : null"
+        [attr.aria-describedby]="ocupado() ? identificadores.andamento : null"
+        (click)="repetir()"
+      >
         Repetir
       </button>
     } @else if (servico.etapa() !== 'interrompido' && contagem() > 0) {
       <button
         type="button"
         class="btn btn--primary"
-        [disabled]="ocupado() || motivo.invalid || catalogo.carregando() || opcoes().length === 0"
+        [attr.aria-disabled]="bloqueioDoBotao.bloqueado() ? 'true' : null"
+        [attr.aria-describedby]="bloqueioDoBotao.motivo()"
         [attr.aria-busy]="ocupado() ? 'true' : null"
         (click)="confirmar()"
       >

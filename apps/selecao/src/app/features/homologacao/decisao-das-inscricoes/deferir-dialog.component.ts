@@ -31,6 +31,14 @@ import { tap } from 'rxjs';
 import { erroDoCampo } from '../../../envio-de-comando/causas-da-recusa';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
+import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
+import { MotivoDaIndisponibilidadeComponent } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import {
+  identificadoresDasRazoes,
+  razoesDoBotaoDoParecer,
+  razoesDoCampoDoParecer,
+} from './razoes-do-parecer';
+import { TEXTO_CARREGANDO_DOS_MOTIVOS } from './textos-da-indisponibilidade-da-decisao';
 import { identificacaoDaInscricao, type InscricaoADecidir } from './inscricao-a-decidir';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
 import { EnviosDaDecisao, type RetidoDaDecisao } from './envios-da-decisao';
@@ -53,6 +61,7 @@ let semente = 0;
     SelectComponent,
     SpinnerComponent,
     RecusaNoDialogoComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   providers: [MotivosDaHomologacao],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +103,23 @@ export class DeferirDialogComponent {
     this.catalogo.favoraveis().map((m) => ({ value: m.id, label: m.descricao })),
   );
   protected readonly identificacao = computed(() => identificacaoDaInscricao(this.alvo()));
+  protected readonly identificadores = identificadoresDasRazoes(this.idDoCorpo);
+  protected readonly textoCarregandoOsMotivos = TEXTO_CARREGANDO_DOS_MOTIVOS;
+  protected readonly semMotivoCadastrado = computed(
+    () => !this.catalogo.carregando() && !this.catalogo.erro() && this.opcoes().length === 0,
+  );
+  private readonly estadoDasRazoes = {
+    enviando: this.envio.enviando,
+    incerta: this.envio.incerta,
+    carregandoOsMotivos: this.catalogo.carregando,
+    semMotivoCadastrado: () => !this.pedidoIncerto.retido() && this.semMotivoCadastrado(),
+  };
+  protected readonly bloqueioDoBotao = bloqueioComMotivo(
+    razoesDoBotaoDoParecer(this.estadoDasRazoes, this.identificadores),
+  );
+  protected readonly bloqueioDoCampo = bloqueioComMotivo(
+    razoesDoCampoDoParecer(this.estadoDasRazoes, this.identificadores),
+  );
 
   constructor() {
     effect(() => {
@@ -110,13 +136,17 @@ export class DeferirDialogComponent {
   }
 
   protected async deferir(): Promise<void> {
-    if (this.envio.enviando()) return;
+    if (this.bloqueioDoBotao.bloqueado()) return;
     this.conferido.set(true);
     if (!this.pedidoIncerto.retido() && this.motivo.invalid) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
     await this.enviar();
+  }
+
+  protected cancelar(): void {
+    if (!this.envio.enviando()) this.aberto.set(false);
   }
 
   private async enviar(): Promise<void> {

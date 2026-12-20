@@ -62,7 +62,7 @@ describe('IndeferirDialogComponent', () => {
       'Não há motivo cadastrado para este parecer na homologação das inscrições. Peça o cadastro do motivo à unidade responsável e tente de novo.',
     );
     const botao = fixture.nativeElement.querySelector('button.btn--primary') as HTMLButtonElement;
-    expect(botao.disabled).toBe(true);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
     botao.click();
     http.expectNone(rota);
   });
@@ -87,10 +87,12 @@ describe('IndeferirDialogComponent', () => {
       textoComplementar: 'texto fictício',
     });
     expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
-    expect(
-      (fixture.nativeElement.querySelector('button[aria-busy="true"]') as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+    const botao = fixture.nativeElement.querySelector(
+      'button[aria-busy="true"]',
+    ) as HTMLButtonElement;
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    botao.click();
+    http.expectNone(rota);
     req.flush(recibo);
     await assentar(fixture);
     expect(resultado).toEqual(recibo);

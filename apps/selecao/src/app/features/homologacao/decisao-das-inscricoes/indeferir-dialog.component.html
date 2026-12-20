@@ -1,6 +1,7 @@
 <ui-dialog [(visible)]="aberto" heading="Indeferir inscrição" [dismissible]="!envio.enviando()">
   <div [id]="idDoCorpo">
     <sel-recusa-no-dialogo
+      [id]="identificadores.aviso"
       [recusa]="recusa()"
       [textoIncerto]="textoIncerto"
       [complemento]="pedidoIncerto.aviso()"
@@ -9,17 +10,26 @@
     @if (catalogo.erro()) {
       <ui-falha-de-leitura titulo="Não foi possível carregar os motivos" [leitura]="leitura" />
     }
-    @if (!catalogo.carregando() && !catalogo.erro() && opcoes().length === 0) {
-      <ui-alert variant="warning"
+    @if (semMotivoCadastrado()) {
+      <ui-alert variant="warning" [id]="identificadores.semMotivo"
         >Não há motivo cadastrado para este parecer na homologação das inscrições. Peça o cadastro
         do motivo à unidade responsável e tente de novo.</ui-alert
       >
     }
+    <div role="status">
+      @if (catalogo.carregando()) {
+        <sel-motivo-da-indisponibilidade
+          [identificador]="identificadores.carregando"
+          [texto]="textoCarregandoOsMotivos"
+        />
+      }
+    </div>
     <fieldset
-      role="none"
-      [disabled]="envio.enviando() || envio.incerta() || catalogo.carregando()"
+      [attr.aria-describedby]="bloqueioDoCampo.motivo()"
+      [disabled]="bloqueioDoCampo.bloqueado()"
       style="border: 0; margin: 0; padding: 0; min-width: 0"
     >
+      <legend class="sr-only">Motivo e texto complementar do indeferimento</legend>
       <ui-select
         fieldLabel="Motivo"
         placeholderText="Escolha o motivo"
@@ -38,29 +48,29 @@
       />
     </fieldset>
   </div>
-  <p role="status" class="sr-only">{{ envio.enviando() ? 'Registrando o parecer…' : '' }}</p>
+  <p role="status" class="sr-only" [id]="identificadores.andamento">
+    {{ envio.enviando() ? 'Registrando o parecer…' : '' }}
+  </p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="envio.enviando()"
-      (click)="aberto.set(false)"
+      [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+      [attr.aria-describedby]="envio.enviando() ? identificadores.andamento : null"
+      (click)="cancelar()"
     >
       Cancelar
     </button>
     <button
       type="button"
       class="btn btn--primary"
-      [disabled]="
-        envio.enviando() ||
-        catalogo.carregando() ||
-        (!pedidoIncerto.retido() && !catalogo.erro() && opcoes().length === 0)
-      "
+      [attr.aria-disabled]="bloqueioDoBotao.bloqueado() ? 'true' : null"
+      [attr.aria-describedby]="bloqueioDoBotao.motivo()"
       [attr.aria-busy]="envio.enviando() ? 'true' : null"
       (click)="indeferir()"
     >
       @if (envio.enviando()) {
-        <ui-spinner spinnerSize="sm" />
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
       }
       {{ pedidoIncerto.retido() ? 'Repetir envio' : 'Indeferir inscrição' }}
     </button>
