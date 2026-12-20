@@ -8,7 +8,8 @@ import {
 } from '@angular/core';
 
 import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
-import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import { bloqueioDoMomento } from '../../../shared/bloqueio-com-motivo';
+import { idDoMotivoDoLimiteDaOrdem } from '../id-do-motivo-do-limite-da-ordem';
 import { ExpansaoDoCronograma } from '../servicos/expansao-do-cronograma.service';
 import {
   FormularioDoCronograma,
@@ -27,6 +28,7 @@ export class CabecalhoDaFaseComponent {
   protected readonly expansao = inject(ExpansaoDoCronograma);
   protected readonly leitura = inject(LeituraDaLinhaDoTempo);
   protected readonly cronograma = inject(FormularioDoCronograma);
+  protected readonly idDoMotivoDoLimiteDaOrdem = idDoMotivoDoLimiteDaOrdem;
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
   protected readonly idDoMotivo = this.cronograma.idDoMotivo;
   protected readonly linhaDoTempo = this.cronograma.linhaDoTempo;
@@ -38,24 +40,15 @@ export class CabecalhoDaFaseComponent {
     this.mover(1);
   }
 
-  protected motivoDoMovimento(direcao: -1 | 1): string | null {
-    return primeiroMotivoAtivo(this.razoesDoMovimento(direcao));
-  }
-
-  protected bloqueadoNoMovimento(direcao: -1 | 1): boolean {
-    return this.razoesDoMovimento(direcao).some((razao) => razao.ativa());
-  }
-
-  private razoesDoMovimento(direcao: -1 | 1) {
-    const indice = this.fase().indice;
-    return [
+  protected bloqueioDoMovimento(direcao: -1 | 1) {
+    const posicao = this.fase().indice;
+    return bloqueioDoMomento([
       razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
-      { ativa: () => direcao === -1 && indice === 0, valor: `cr-fase-subir-motivo-${indice}` },
       {
-        ativa: () => direcao === 1 && indice === this.linhaDoTempo().length - 1,
-        valor: `cr-fase-descer-motivo-${indice}`,
+        ativa: () => (direcao === -1 ? posicao === 0 : posicao === this.linhaDoTempo().length - 1),
+        valor: idDoMotivoDoLimiteDaOrdem('fase', direcao, posicao),
       },
-    ];
+    ]);
   }
 
   private mover(direcao: -1 | 1): void {

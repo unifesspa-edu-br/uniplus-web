@@ -20,12 +20,14 @@
   </span>
 </button>
 <div class="etapa-acoes">
+  @let subida = bloqueioDoMovimento(-1);
+  @let descida = bloqueioDoMovimento(1);
   <button
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="cronograma.moverEtapa(posicao, -1)"
-    [attr.aria-disabled]="bloqueadoNoMovimento(-1) || null"
-    [attr.aria-describedby]="motivoDoMovimento(-1)"
+    [attr.aria-disabled]="subida.bloqueado || null"
+    [attr.aria-describedby]="subida.motivo"
     [attr.aria-label]="'Subir ' + rotuloDaEtapa"
   >
     Subir
@@ -34,8 +36,8 @@
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="cronograma.moverEtapa(posicao, 1)"
-    [attr.aria-disabled]="bloqueadoNoMovimento(1) || null"
-    [attr.aria-describedby]="motivoDoMovimento(1)"
+    [attr.aria-disabled]="descida.bloqueado || null"
+    [attr.aria-describedby]="descida.motivo"
     [attr.aria-label]="'Descer ' + rotuloDaEtapa"
   >
     Descer
@@ -53,12 +55,12 @@
 </div>
 
 @if (posicao === 0) {
-  <span class="sr-only" [id]="'cr-etapa-subir-motivo-' + posicao"
+  <span class="sr-only" [id]="idDoMotivoDoLimiteDaOrdem('etapa', -1, posicao)"
     >Esta já é a primeira etapa do processo.</span
   >
 }
 @if (posicao === etapas.length - 1) {
-  <span class="sr-only" [id]="'cr-etapa-descer-motivo-' + posicao"
+  <span class="sr-only" [id]="idDoMotivoDoLimiteDaOrdem('etapa', 1, posicao)"
     >Esta já é a última etapa do processo.</span
   >
 }
