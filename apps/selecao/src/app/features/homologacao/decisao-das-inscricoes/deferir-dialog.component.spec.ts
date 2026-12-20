@@ -11,6 +11,7 @@ import {
 } from '../../acompanhamento/bancas/dialogos.testing';
 import { DeferirDialogComponent } from './deferir-dialog.component';
 import { EnviosDaDecisao } from './envios-da-decisao';
+import { criarDialogoDeDeferimento } from './decisao-das-inscricoes.testing';
 
 const rota = '/api/selecao/processos-seletivos/p/fases/f/bancas/b/decisoes-da-homologacao';
 const recibo = { quantidadeDeDecisoes: 1, decididoEm: '2026-12-18T14:00:00Z' };
@@ -22,15 +23,7 @@ describe('DeferirDialogComponent', () => {
   async function montar(vazio = false): Promise<void> {
     TestBed.configureTestingModule({ providers: [...provedoresDosDialogos(), EnviosDaDecisao] });
     http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(DeferirDialogComponent);
-    fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
-    fixture.componentRef.setInput('inscricao', {
-      id: 'i',
-      numero: '123-ficticio',
-      nome: 'Pessoa Exemplo',
-    });
-    fixture.componentInstance.aberto.set(true);
-    fixture.detectChanges();
+    fixture = criarDialogoDeDeferimento();
     http
       .expectOne((r) => r.url.endsWith('/motivos-de-decisao'))
       .flush(vazio ? [] : [{ id: 'm', descricao: 'Favorável', sentido: { codigo: 'FAVORAVEL' } }]);
@@ -59,7 +52,7 @@ describe('DeferirDialogComponent', () => {
       'Não há motivo cadastrado para este parecer na homologação das inscrições. Peça o cadastro do motivo à unidade responsável e tente de novo.',
     );
     const botao = fixture.nativeElement.querySelector('button.btn--primary') as HTMLButtonElement;
-    expect(botao.disabled).toBe(true);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
     botao.click();
     http.expectNone(rota);
   });
@@ -109,7 +102,9 @@ describe('DeferirDialogComponent', () => {
     const botao = fixture.nativeElement.querySelector(
       'button[aria-busy="true"]',
     ) as HTMLButtonElement;
-    expect(botao.disabled).toBe(true);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    botao.click();
+    http.expectNone(rota);
     req.flush(recibo);
     await assentar(fixture);
     fixture.componentInstance.aberto.set(true);

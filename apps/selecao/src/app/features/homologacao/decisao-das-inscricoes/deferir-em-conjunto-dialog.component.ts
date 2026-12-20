@@ -13,6 +13,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import type { LocalDaDecisao } from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
@@ -24,6 +25,18 @@ import {
 import { erroDoCampo } from '../../../envio-de-comando/causas-da-recusa';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
+import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
+import { MotivoDaIndisponibilidadeComponent } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { identificadoresDasRazoes } from './razoes-do-parecer';
+import {
+  razoesDoBotaoEmConjunto,
+  razoesDoCampoEmConjunto,
+} from './razoes-do-deferimento-em-conjunto';
+import {
+  TEXTO_CARREGANDO_DOS_MOTIVOS,
+  TEXTO_ESCOLHA_O_MOTIVO_PARA_DEFERIR_EM_CONJUNTO,
+  TEXTO_PEDIDO_INTERROMPIDO,
+} from './textos-da-indisponibilidade-da-decisao';
 import { DeferimentoEmConjunto, type EscopoDoDeferimento } from './deferimento-em-conjunto';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
 import { textoDaConfirmacao } from './pedido-de-deferimento';
@@ -45,6 +58,7 @@ let semente = 0;
     FalhaDeLeituraComponent,
     SelectComponent,
     RecusaNoDialogoComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   providers: [MotivosDaHomologacao],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,6 +91,7 @@ export class DeferirEmConjuntoDialogComponent {
     validators: [Validators.required],
   });
   protected readonly quantidadeAtual = signal<number | null>(null);
+  protected readonly repetindo = signal(false);
   protected readonly contagem = computed(() => this.quantidadeAtual() ?? this.quantidade());
   private readonly envioAtual = signal<{ descricao: string; quantidade: number } | null>(null);
   private readonly envioExibido = computed(() =>
@@ -99,6 +114,41 @@ export class DeferirEmConjuntoDialogComponent {
     this.catalogo.favoraveis().map((m) => ({ value: m.id, label: m.descricao })),
   );
   protected readonly confirmacao = computed(() => textoDaConfirmacao(this.contagemExibida()));
+  protected readonly identificadores = {
+    ...identificadoresDasRazoes(this.idDoCorpo),
+    falha: `${this.idDoCorpo}-falha`,
+    escolhaOMotivo: `${this.idDoCorpo}-escolha-o-motivo`,
+    interrompido: `${this.idDoCorpo}-interrompido`,
+  };
+  protected readonly textoCarregandoOsMotivos = TEXTO_CARREGANDO_DOS_MOTIVOS;
+  protected readonly textoEscolha = TEXTO_ESCOLHA_O_MOTIVO_PARA_DEFERIR_EM_CONJUNTO;
+  protected readonly textoInterrompido = TEXTO_PEDIDO_INTERROMPIDO;
+  protected readonly semMotivoCadastrado = computed(
+    () => !this.catalogo.carregando() && !this.catalogo.erro() && this.opcoes().length === 0,
+  );
+  private readonly valorDoMotivo = toSignal(this.motivo.valueChanges, {
+    initialValue: this.motivo.value,
+  });
+  private readonly estadoDasRazoes = {
+    ocupado: this.ocupado,
+    incerta: this.servico.incerta,
+    interrompidoSemIncerteza: () =>
+      this.servico.etapa() === 'interrompido' && !this.servico.incerta(),
+    carregando: this.catalogo.carregando,
+    falhaNaLeitura: () => !!this.catalogo.erro() && this.opcoes().length === 0,
+    semMotivo: this.semMotivoCadastrado,
+    motivoVazio: () =>
+      this.servico.etapa() !== 'interrompido' &&
+      !this.servico.incerta() &&
+      this.contagem() > 0 &&
+      !this.valorDoMotivo(),
+  };
+  protected readonly bloqueioDoBotao = bloqueioComMotivo(
+    razoesDoBotaoEmConjunto(this.estadoDasRazoes, this.identificadores),
+  );
+  protected readonly bloqueioDoCampo = bloqueioComMotivo(
+    razoesDoCampoEmConjunto(this.estadoDasRazoes, this.identificadores),
+  );
 
   constructor() {
     effect(() => {
@@ -112,7 +162,7 @@ export class DeferirEmConjuntoDialogComponent {
   }
 
   protected async confirmar(): Promise<void> {
-    if (this.confirmacaoBloqueada() || this.motivo.invalid) return;
+    if (this.confirmacaoBloqueada() || this.bloqueioDoBotao.bloqueado()) return;
     const escopo = this.escopo();
     const quantidade = this.quantidadeAtual();
     this.servico.recomecar();
@@ -126,7 +176,13 @@ export class DeferirEmConjuntoDialogComponent {
   }
 
   protected async repetir(): Promise<void> {
-    await this.servico.repetir();
+    if (this.ocupado()) return;
+    this.repetindo.set(true);
+    try {
+      await this.servico.repetir();
+    } finally {
+      this.repetindo.set(false);
+    }
     this.terminar();
   }
 

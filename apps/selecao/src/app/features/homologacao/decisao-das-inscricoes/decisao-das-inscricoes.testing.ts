@@ -3,6 +3,46 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { expect } from 'vitest';
 import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
+import { DeferirDialogComponent } from './deferir-dialog.component';
+import { IndeferirDialogComponent } from './indeferir-dialog.component';
+import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
+
+export function descrito(elemento: Element): Element | null {
+  return document.getElementById(elemento.getAttribute('aria-describedby') ?? '');
+}
+
+export function criarDialogoDeDeferimentoEmConjunto() {
+  const fixture = TestBed.createComponent(DeferirEmConjuntoDialogComponent);
+  fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
+  fixture.componentRef.setInput('escopo', { tipo: 'pagina', ids: ['i'] });
+  fixture.componentRef.setInput('quantidade', 1);
+  fixture.componentRef.setInput('descricaoDoEscopo', 'selecionadas');
+  fixture.componentInstance.aberto.set(true);
+  fixture.detectChanges();
+  return fixture;
+}
+
+export function criarDialogoDeIndeferimento(
+  inscricao = { id: 'i', numero: '123-ficticio', nome: 'Pessoa Exemplo' },
+) {
+  const fixture = TestBed.createComponent(IndeferirDialogComponent);
+  fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
+  fixture.componentRef.setInput('inscricao', inscricao);
+  fixture.componentInstance.aberto.set(true);
+  fixture.detectChanges();
+  return fixture;
+}
+
+export function criarDialogoDeDeferimento(
+  inscricao = { id: 'i', numero: '123-ficticio', nome: 'Pessoa Exemplo' },
+) {
+  const fixture = TestBed.createComponent(DeferirDialogComponent);
+  fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
+  fixture.componentRef.setInput('inscricao', inscricao);
+  fixture.componentInstance.aberto.set(true);
+  fixture.detectChanges();
+  return fixture;
+}
 
 export async function abrir() {
   const fixture = TestBed.createComponent(DecisaoDasInscricoesPage);

@@ -134,11 +134,19 @@ describe('DeferirEmConjuntoDialogComponent', () => {
 
   it('desabilita confirmação sem motivo e com catálogo vazio', () => {
     iniciar();
-    expect(elemento<HTMLButtonElement>('button.btn--primary').disabled).toBe(true);
+    expect(elemento<HTMLButtonElement>('button.btn--primary').getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+    elemento<HTMLButtonElement>('button.btn--primary').click();
+    expect(decidir).not.toHaveBeenCalled();
     escolher();
     favoraveis.set([]);
     fixture.detectChanges();
-    expect(elemento<HTMLButtonElement>('button.btn--primary').disabled).toBe(true);
+    expect(elemento<HTMLButtonElement>('button.btn--primary').getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+    elemento<HTMLButtonElement>('button.btn--primary').click();
+    expect(decidir).not.toHaveBeenCalled();
     expect(elemento('ui-alert').textContent).toContain('Não há motivo cadastrado');
   });
 
@@ -149,7 +157,11 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     escolher();
     elemento<HTMLButtonElement>('button.btn--primary').click();
     fixture.detectChanges();
-    expect(elemento<HTMLButtonElement>('button.btn--primary').disabled).toBe(true);
+    expect(elemento<HTMLButtonElement>('button.btn--primary').getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+    elemento<HTMLButtonElement>('button.btn--primary').click();
+    expect(decidir).toHaveBeenCalledTimes(1);
     expect(elemento<HTMLButtonElement>('button[aria-label="Fechar"]').disabled).toBe(true);
     const cancel = new Event('cancel', { cancelable: true });
     elemento('dialog').dispatchEvent(cancel);
@@ -233,8 +245,8 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     elemento<HTMLButtonElement>('button.btn--primary').click();
     await vi.waitFor(() => expect(decidir).toHaveBeenCalledTimes(2));
     fixture.detectChanges();
-    expect(elemento('[role="status"]').textContent).toContain('Deferidas 1.000 de 2.400');
-    expect(elemento('[role="status"]').closest('[aria-busy="true"]')).toBeNull();
+    expect(elemento('[aria-live="polite"]').textContent).toContain('Deferidas 1.000 de 2.400');
+    expect(elemento('[aria-live="polite"]').closest('[aria-busy="true"]')).toBeNull();
     resposta.next(ok());
     resposta.complete();
     await vi.waitFor(() => expect(fixture.componentInstance.aberto()).toBe(false));
@@ -281,13 +293,15 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     ).find((botao) => botao.textContent?.includes('Parar depois'));
     parar?.click();
     fixture.detectChanges();
-    expect(elemento('[role="status"]').textContent).toContain('Parando depois do pedido atual…');
-    expect(elemento('[role="status"]').closest('[aria-busy="true"]')).toBeNull();
+    expect(elemento('[aria-live="polite"]').textContent).toContain(
+      'Parando depois do pedido atual…',
+    );
+    expect(elemento('[aria-live="polite"]').closest('[aria-busy="true"]')).toBeNull();
     resposta.next(ok());
     resposta.complete();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(elemento('[role="status"]').textContent).toContain(
+      expect(elemento('[aria-live="polite"]').textContent).toContain(
         'Foram deferidas 1.000 de 1.001 inscrições antes da interrupção.',
       );
     });
@@ -305,7 +319,9 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     const emitido = vi.fn();
     fixture.componentInstance.decidido.subscribe(emitido);
     await confirmar();
-    expect(elemento('[role="status"]').textContent).toContain('Nenhuma inscrição foi deferida.');
+    expect(elemento('[aria-live="polite"]').textContent).toContain(
+      'Nenhuma inscrição foi deferida.',
+    );
     elemento<HTMLButtonElement>('button.btn--tertiary:not([aria-label])').click();
     fixture.detectChanges();
     expect(emitido).not.toHaveBeenCalled();
