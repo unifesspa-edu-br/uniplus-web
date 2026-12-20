@@ -119,7 +119,8 @@
   <button
     class="btn btn--tertiary btn--sm"
     type="button"
-    [disabled]="!regra.edicaoLiberada()"
+    [attr.aria-disabled]="!regra.edicaoLiberada() || null"
+    [attr.aria-describedby]="regra.idDoMotivo()"
     [attr.aria-label]="
       'Remover a condição ' + (posicao() + 1) + ' da alternativa ' + (alternativa() + 1)
     "
