@@ -2,12 +2,14 @@ import { computed } from '@angular/core';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { editalEmEnvio } from '../wizard/shared/anexo-edital/etapas-do-envio-do-edital';
 import { envioEmAndamento } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
+import { primeiroMotivoAtivo } from '../wizard/shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 
 export const MOTIVOS_DA_INDISPONIBILIDADE = {
-  emAndamento: 'Aguarde a ação em andamento terminar.',
+  emAndamento: TEXTO_DA_ACAO_EM_ANDAMENTO,
   publicacaoAConferir: 'A publicação aguarda confirmação: use «Conferir publicação».',
   revisaoDesatualizada: 'O processo importado mudou: use «Recarregar o processo importado».',
 } as const;
@@ -28,8 +30,8 @@ function regras(
   ];
 }
 
-function regra(ativa: () => boolean, texto: string) {
-  return { ativa, texto };
+function regra(ativa: () => boolean, valor: string) {
+  return { ativa, valor };
 }
 
 function publicacaoAConferir(operacoes: OperacoesDePublicacaoDoRascunho): boolean {
@@ -72,7 +74,7 @@ export function motivoDaIndisponibilidade(
   guardado: DocumentoCorrigidoGuardado,
 ) {
   const lista = regras(store, leitura, operacoes, guardado);
-  return computed<string | null>(() => lista.find((regra) => regra.ativa())?.texto ?? null);
+  return computed<string | null>(() => primeiroMotivoAtivo(lista));
 }
 
 function envioDeDocumentoEmAndamento(store: ProcessoSeletivoStore): boolean {
