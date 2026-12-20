@@ -46,7 +46,8 @@
         <select
           class="select"
           id="form-referencia-da-idade"
-          [disabled]="!store.aceitaEdicao()"
+          [disabled]="parada.parada()"
+          [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo())"
           (change)="escreverReferencia({ tipo: $any($event.target).value })"
         >
           @for (opcao of referencias; track opcao.valor) {
@@ -65,7 +66,8 @@
             id="form-data"
             type="date"
             [value]="referencia().data"
-            [disabled]="!store.aceitaEdicao()"
+            [disabled]="parada.parada()"
+            [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo())"
             (input)="escreverReferencia({ data: $any($event.target).value })"
           />
         </div>
@@ -77,7 +79,8 @@
           <select
             class="select"
             id="form-fase"
-            [disabled]="!store.aceitaEdicao()"
+            [disabled]="parada.parada()"
+            [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo())"
             (change)="escreverReferencia({ faseCodigo: $any($event.target).value })"
           >
             <option value="">Escolha a fase</option>

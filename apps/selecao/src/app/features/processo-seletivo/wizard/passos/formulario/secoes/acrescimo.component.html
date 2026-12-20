@@ -4,7 +4,8 @@
     <select
       class="select"
       id="form-nova-fase"
-      [disabled]="!store.aceitaEdicao()"
+      [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo())"
+      [disabled]="parada.parada()"
       (change)="escolherFase($any($event.target).value)"
     >
       <option value="" [selected]="faseEscolhida() === ''">Escolha a fase</option>
@@ -21,8 +22,8 @@
     <select
       class="select"
       id="form-novo-modelo"
-      aria-describedby="form-novo-modelo-ajuda"
-      [disabled]="!store.aceitaEdicao() || store.processoSeletivoId() === null"
+      [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo(), 'form-novo-modelo-ajuda')"
+      [disabled]="parada.parada() || store.processoSeletivoId() === null"
       (change)="escolherModelo($any($event.target).value)"
     >
       <option value="" [selected]="modeloEscolhido() === ''">Nenhum, começar vazio</option>
@@ -43,12 +44,13 @@
       id="form-novo-codigo"
       [value]="codigo()"
       [maxLength]="limite"
-      [disabled]="!store.aceitaEdicao()"
+      [disabled]="parada.parada()"
       [attr.aria-invalid]="erroDoCodigo() !== null ? 'true' : null"
       [attr.aria-describedby]="
         idsDeDescricao(
+          parada.idDoMotivo(),
           'form-novo-codigo-ajuda',
-          erroDoCodigo() !== null ? 'form-novo-codigo-erro' : null
+          erroDoCodigo() !== null ? idCodigoErro : null
         )
       "
       (input)="digitar($event)"
@@ -57,7 +59,7 @@
       {{ ajudaDoCodigo }}
     </span>
     @if (erroDoCodigo(); as erro) {
-      <p class="field__erro" role="alert" id="form-novo-codigo-erro">{{ erro }}</p>
+      <p class="field__erro" role="alert" [id]="idCodigoErro">{{ erro }}</p>
     }
   </div>
 
@@ -65,9 +67,16 @@
     type="button"
     class="btn btn--secondary"
     id="form-acrescentar"
-    [disabled]="!completo()"
+    [attr.aria-disabled]="!completo() ? 'true' : null"
+    [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo(), motivoProprio())"
     (click)="acrescentar()"
   >
     Acrescentar formulário
   </button>
+  @if (motivoProprio() === idFaseAusente) {
+    <span class="sr-only" [id]="idFaseAusente">{{ faseAusente }}</span>
+  }
+  @if (motivoProprio() === idCodigoAusente) {
+    <span class="sr-only" [id]="idCodigoAusente">{{ codigoAusente }}</span>
+  }
 </div>

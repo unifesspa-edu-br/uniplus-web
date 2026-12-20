@@ -27,11 +27,13 @@
         <select
           class="select"
           [id]="aba().idBase + '-modelo'"
-          [attr.aria-describedby]="aba().idBase + '-modelo-ajuda'"
-          [disabled]="!store.aceitaEdicao()"
+          [attr.aria-describedby]="
+            idsDeDescricao(parada.idDoMotivo(), aba().idBase + '-modelo-ajuda')
+          "
+          [disabled]="parada.parada()"
           (change)="aplicacao.escolher(aba().codigo, $any($event.target).value)"
         >
-          <option value="" [selected]="aba().modeloEscolhido === ''">Escolha o modelo</option>
+          <option value="" [selected]="semModelo()">Escolha o modelo</option>
           @for (modelo of aba().modelos; track modelo.id) {
             <option [value]="modelo.id" [selected]="modelo.id === aba().modeloEscolhido">
               {{ modelo.nome }} ({{ modelo.codigo }})
@@ -44,22 +46,26 @@
         class="btn btn--secondary"
         [id]="aba().idBase + '-aplicar-modelo'"
         [attr.aria-describedby]="
-          aba().resumoDaAplicacao ? aba().idBase + '-resumo-modelo' : aba().idBase + '-modelo-ajuda'
+          idsDeDescricao(
+            parada.idDoMotivo(),
+            semModelo() ? aba().idBase + '-modelo-ausente' : null,
+            aba().resumoDaAplicacao ? aba().idBase + '-resumo-modelo' : null,
+            !aba().resumoDaAplicacao || semProcesso() ? aba().idBase + '-modelo-ajuda' : null
+          )
         "
-        [disabled]="
-          !store.aceitaEdicao() ||
-          aba().modeloEscolhido === '' ||
-          store.processoSeletivoId() === null
-        "
+        [attr.aria-disabled]="indisponivel() ? 'true' : null"
         (click)="pedir()"
       >
         Aplicar modelo
       </button>
+      @if (semModelo()) {
+        <span class="sr-only" [id]="aba().idBase + '-modelo-ausente'">{{ modeloAusente }}</span>
+      }
     </div>
     <span class="field__hint" [id]="aba().idBase + '-modelo-ajuda'">
       Só aparecem os modelos ativos que servem à fase do formulário e ao tipo deste processo.
       Aplicar um modelo substitui este formulário inteiro pela cópia dele.
-      @if (store.processoSeletivoId() === null) {
+      @if (semProcesso()) {
         O modelo só pode ser aplicado depois que o processo for criado, ao gravar o primeiro passo.
       }
     </span>

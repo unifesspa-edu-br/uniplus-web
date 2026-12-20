@@ -125,8 +125,8 @@ describe('FormularioPassoComponent: aplicação do modelo', () => {
       store.processoSeletivoId.set(null);
       fixture.detectChanges();
 
-      expect((host.querySelector('#form-0-aplicar-modelo') as HTMLButtonElement).disabled).toBe(
-        true,
+      expect(host.querySelector('#form-0-aplicar-modelo')?.getAttribute('aria-disabled')).toBe(
+        'true',
       );
       expect(host.querySelector('#form-0-modelo-ajuda')?.textContent).toContain(
         'depois que o processo for criado',

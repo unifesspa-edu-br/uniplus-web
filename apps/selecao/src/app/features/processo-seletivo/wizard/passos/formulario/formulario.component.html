@@ -89,7 +89,11 @@
       (consequenciaMudou)="edicao.consequencia(aba.codigo, $event)"
     />
 
-    <section class="step-section" [attr.aria-labelledby]="aba.idBase + '-conteudo-titulo'">
+    <section
+      class="step-section"
+      [attr.aria-labelledby]="aba.idBase + '-conteudo-titulo'"
+      [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo())"
+    >
       <h2 [id]="aba.idBase + '-conteudo-titulo'" class="step-section__title">
         O que o candidato preenche
       </h2>
@@ -180,7 +184,7 @@
           [finalidade]="aba.finalidadeDoEditor"
           [conteudo]="aba.conteudo"
           [catalogo]="dadosDoFormulario()"
-          [disabled]="!store.aceitaEdicao()"
+          [disabled]="parada.parada()"
           [recusas]="aba.recusas"
           [termosDisponiveis]="dados.termosDisponiveis()"
           [tiposDeCampo]="dados.tiposDeCampo.itens()"
@@ -225,8 +229,9 @@
         type="button"
         class="btn btn--tertiary"
         [id]="aba.idBase + '-remover'"
-        [disabled]="!store.aceitaEdicao() || store.salvando()"
-        (click)="remocao.pedir(aba.codigo)"
+        [attr.aria-disabled]="parada.parada() ? 'true' : null"
+        [attr.aria-describedby]="idsDeDescricao(parada.idDoMotivo())"
+        (click)="pedirRemocao(aba.codigo)"
       >
         Remover o formulário {{ aba.nome }}
       </button>

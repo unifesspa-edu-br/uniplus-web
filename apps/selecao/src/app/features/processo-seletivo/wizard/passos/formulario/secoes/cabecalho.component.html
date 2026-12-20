@@ -35,10 +35,11 @@
           [value]="texto()"
           [maxLength]="limite"
           [readOnly]="aba_.gravado"
-          [disabled]="!store.aceitaEdicao()"
+          [disabled]="parada.parada()"
           [attr.aria-invalid]="erroDoCodigo() !== null ? 'true' : null"
           [attr.aria-describedby]="
             idsDeDescricao(
+              parada.idDoMotivo(),
               aba_.idBase + '-codigo-ajuda',
               erroDoCodigo() !== null ? aba_.idBase + '-codigo-erro' : null
             )
@@ -65,8 +66,10 @@
           <select
             class="select"
             [id]="aba_.campoDaFase"
-            [attr.aria-describedby]="aba_.idBase + '-fase-ajuda'"
-            [disabled]="!store.aceitaEdicao()"
+            [attr.aria-describedby]="
+              idsDeDescricao(parada.idDoMotivo(), aba_.idBase + '-fase-ajuda')
+            "
+            [disabled]="parada.parada()"
             (change)="faseMudou.emit($any($event.target).value)"
           >
             @if (aba_.fase === '') {
@@ -98,8 +101,10 @@
               type="checkbox"
               [id]="aba_.idBase + '-obrigatorio'"
               [checked]="aba_.obrigatorio"
-              [disabled]="!store.aceitaEdicao() || !aba_.obrigatoriedade.podeAlternar"
-              [attr.aria-describedby]="aba_.idBase + '-obrigatorio-ajuda'"
+              [disabled]="parada.parada() || !aba_.obrigatoriedade.podeAlternar"
+              [attr.aria-describedby]="
+                idsDeDescricao(parada.idDoMotivo(), aba_.idBase + '-obrigatorio-ajuda')
+              "
               (change)="obrigatorioMudou.emit($any($event.target).checked)"
             />
             <span class="checkbox__box" aria-hidden="true"></span>
@@ -126,9 +131,12 @@
             class="select"
             [id]="aba_.idBase + '-consequencia'"
             [attr.aria-describedby]="
-              descricaoDaConsequencia() ? aba_.idBase + '-consequencia-ajuda' : null
+              idsDeDescricao(
+                parada.idDoMotivo(),
+                descricaoDaConsequencia() ? aba_.idBase + '-consequencia-ajuda' : null
+              )
             "
-            [disabled]="!store.aceitaEdicao()"
+            [disabled]="parada.parada()"
             (change)="consequenciaMudou.emit($any($event.target).value || null)"
           >
             <option value="" [selected]="aba_.consequenciaDaFaltaDeEnvio === null">
