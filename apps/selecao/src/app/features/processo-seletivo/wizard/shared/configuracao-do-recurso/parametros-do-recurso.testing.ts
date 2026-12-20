@@ -1,6 +1,7 @@
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { NEVER, of } from 'rxjs';
+import { expect } from 'vitest';
 import { apiFailure, apiOk } from '@uniplus/shared-core/http';
 import {
   EfeitoSuspensivoCodigo,
@@ -18,6 +19,33 @@ import {
   type ParametrosDoRecurso,
 } from './parametros-do-recurso';
 import { ParametrosDoRecursoComponent } from './parametros-do-recurso.component';
+
+export function acrescentarAvisoDaEdicao(raiz: HTMLElement): void {
+  const aviso = document.createElement('span');
+  aviso.id = 'motivo-da-edicao';
+  raiz.append(aviso);
+}
+
+export function verificarMotivoNosParametros(raiz: HTMLElement, parado: boolean): void {
+  const parametros = raiz.querySelector('sel-parametros-do-recurso');
+  if (!parametros) throw new Error('Parâmetros ausentes');
+  verificarGrupos(parametros, parado);
+  const campos = parametros.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
+  expect(campos.length).toBeGreaterThan(0);
+  expect([...campos].every((campo) => campo.disabled === parado)).toBe(true);
+}
+
+function verificarGrupos(parametros: Element, parado: boolean): void {
+  const grupos = parametros.querySelectorAll(
+    'sel-prazo-do-recurso fieldset, fieldset[role="radiogroup"], ui-escolha-com-explicacao [role="group"]',
+  );
+  expect(grupos.length).toBeGreaterThanOrEqual(5);
+  for (const grupo of grupos) {
+    expect(
+      (grupo.getAttribute('aria-describedby') ?? '').split(' ').includes('motivo-da-edicao'),
+    ).toBe(parado);
+  }
+}
 
 /** Os parâmetros de um recurso sem instância superior, com os valores que o catálogo oferece. */
 export const PARAMETROS_SEM_INSTANCIA_SUPERIOR: ParametrosDoRecurso = {

@@ -132,6 +132,7 @@
         [recusas]="recusasDosParametros()"
         [prefixoDoId]="prefixoDosParametros()"
         [desabilitado]="!cronograma.edicaoLiberada()"
+        [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
         [encerraNaPrimeiraInstancia]="encerraNaPrimeiraInstancia()"
         (alterado)="alterarParametro($event)"
         (retirarPrazoDaSegundaInstancia)="retirarOPrazoDaSegundaInstancia()"

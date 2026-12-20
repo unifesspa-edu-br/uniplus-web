@@ -13,7 +13,9 @@ import {
 import { textoDaSituacaoDasOpcoes, type SituacaoDasOpcoes } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
+import { bloqueioComMotivo } from '../bloqueio-com-motivo';
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
+import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
 import { numeroDoPrazo } from './numero-do-prazo';
@@ -88,6 +90,10 @@ export class PrazoDoRecursoComponent {
 
   readonly avisarValorNaoAceito = input(false);
   readonly manterValorInvalido = input(false);
+  readonly idDoAvisoDaIndisponibilidade = input<string | null>(null);
+  protected readonly bloqueio = bloqueioComMotivo([
+    razaoDaEdicaoParada(this.desabilitado, this.idDoAvisoDaIndisponibilidade),
+  ]);
   protected readonly valorNaoAceito = signal(false);
 
   readonly valorAlterado = output<string>();
@@ -168,6 +174,11 @@ export class PrazoDoRecursoComponent {
 
   protected escolhida(evento: Event): void {
     this.unidadeAlterada.emit((evento.target as HTMLSelectElement).value);
+  }
+
+  protected retirarSeLiberado(): void {
+    if (this.bloqueio.bloqueado()) return;
+    this.retirar.emit();
   }
 
   private passarFocoDaSituacaoAoSeletor(): void {

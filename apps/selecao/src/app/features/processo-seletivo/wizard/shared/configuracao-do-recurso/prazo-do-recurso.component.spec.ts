@@ -187,8 +187,4 @@ describe('PrazoDoRecursoComponent: retirar o prazo', () => {
     expect(botao(fixture)?.textContent?.trim()).toBe('Retirar o prazo da 2ª instância');
     expect(avisos).toHaveBeenCalledOnce();
   });
-
-  it('desabilita o botão com o prazo', () => {
-    expect(botao(montarPrazo({ retiravel: true, desabilitado: true }))?.disabled).toBe(true);
-  });
 });

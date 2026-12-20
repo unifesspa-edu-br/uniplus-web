@@ -1,6 +1,6 @@
 import axe from 'axe-core';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { LEITURA_EM_BRANCO } from './parametros-do-recurso';
 import {
@@ -16,6 +16,12 @@ const violacoes = async (raiz: HTMLElement) =>
   (await axe.run(raiz, { rules: { region: { enabled: false } } })).violations;
 
 type EntradasDoCenario = Parameters<typeof montarParametrosDoRecurso>[0];
+const elementosAnexados: HTMLElement[] = [];
+
+function anexarAoCorpo(...elementos: HTMLElement[]): void {
+  elementosAnexados.push(...elementos);
+  document.body.append(...elementos);
+}
 
 /** As violações que o axe acha nos parâmetros montados com as entradas e as opções dadas. */
 async function violacoesDosParametros(
@@ -23,9 +29,8 @@ async function violacoesDosParametros(
   opcoes: Parameters<typeof montarParametrosDoRecurso>[1] = 'prontas',
 ) {
   const { raiz } = montarParametrosDoRecurso(entradas, opcoes);
-  document.body.append(raiz);
+  anexarAoCorpo(raiz);
   const achadas = await violacoes(raiz);
-  raiz.remove();
   return achadas;
 }
 
@@ -45,6 +50,9 @@ const COM_RECUSAS: EntradasDoCenario = {
 
 describe('ParametrosDoRecursoComponent: acessibilidade', () => {
   beforeEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    for (const elemento of elementosAnexados.splice(0)) elemento.remove();
+  });
 
   it('não tem violações sem instância superior', async () => {
     expect(await violacoesDosParametros({ parametros: PARAMETROS_SEM_INSTANCIA_SUPERIOR })).toEqual(
@@ -86,6 +94,18 @@ describe('ParametrosDoRecursoComponent: acessibilidade', () => {
     expect(await violacoesDosParametros({ desabilitado: true })).toEqual([]);
   });
 
+  it('não tem violações desabilitado com o motivo presente', async () => {
+    const { raiz } = montarParametrosDoRecurso({
+      desabilitado: true,
+      idDoAvisoDaIndisponibilidade: 'aviso',
+    });
+    const aviso = document.createElement('p');
+    aviso.id = 'aviso';
+    aviso.textContent = 'Edição indisponível.';
+    anexarAoCorpo(aviso, raiz);
+    expect(await violacoes(raiz)).toEqual([]);
+  });
+
   it('agrupa quem pode recorrer num fieldset com a legenda própria', () => {
     const { raiz } = montarParametrosDoRecurso();
 
@@ -110,10 +130,9 @@ describe('ParametrosDoRecursoComponent: acessibilidade', () => {
     'não tem violações com as opções %s',
     async (opcoes) => {
       const { raiz } = montarParametrosDoRecurso({}, opcoes);
-      document.body.append(raiz);
+      anexarAoCorpo(raiz);
 
       expect(await violacoes(raiz)).toEqual([]);
-      raiz.remove();
     },
   );
 });

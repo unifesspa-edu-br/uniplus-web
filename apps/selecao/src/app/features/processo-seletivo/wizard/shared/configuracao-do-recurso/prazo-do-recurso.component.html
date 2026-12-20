@@ -1,4 +1,4 @@
-<fieldset class="field">
+<fieldset class="field" [attr.aria-describedby]="bloqueio.motivo()">
   <legend class="field__label">{{ legendaCompleta() }}</legend>
   <div class="form-grid">
     <div class="form-field">
@@ -77,8 +77,9 @@
       class="btn btn--tertiary"
       type="button"
       [attr.id]="ids().retirar"
-      [disabled]="desabilitado()"
-      (click)="retirar.emit()"
+      [attr.aria-disabled]="bloqueio.bloqueado() ? 'true' : null"
+      [attr.aria-describedby]="bloqueio.motivo()"
+      (click)="retirarSeLiberado()"
     >
       {{ textoDoBotaoDeRetirar() }}
     </button>
