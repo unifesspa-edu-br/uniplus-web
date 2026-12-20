@@ -3,11 +3,18 @@
 @let item = fase();
 @let notaDoEnem = edicao.etapaDeNotaDoEnem(etapa);
 
-<h4 class="form-section__title">Quando acontece e o que devolve</h4>
+<h4 class="form-section__title" [attr.id]="'cr-etapa-janela-titulo-' + posicao">
+  Quando acontece e o que devolve
+</h4>
 @if (notaDoEnem) {
   <p class="field__hint">Acontece na janela da fase.</p>
 } @else {
-  <div class="form-grid">
+  <div
+    class="form-grid"
+    role="group"
+    [attr.aria-labelledby]="'cr-etapa-janela-titulo-' + posicao"
+    [attr.aria-describedby]="idDoMotivo()"
+  >
     <div class="form-field">
       <label class="label" [attr.for]="'cr-etapa-ini-' + posicao">Início</label>
       <input
