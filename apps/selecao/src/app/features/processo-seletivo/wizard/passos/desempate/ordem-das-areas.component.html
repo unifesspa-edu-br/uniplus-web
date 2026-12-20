@@ -24,13 +24,24 @@
       <li class="desempate-area">
         <span class="desempate-area__nome">{{ posicao + 1 }}ª {{ rotuloDaArea(codigo) }}</span>
         <span class="desempate-actions">
+          @if (primeira) {
+            <span class="sr-only" [id]="'desemp-area-subir-motivo-' + indice() + '-' + posicao"
+              >Esta já é a primeira área da ordem.</span
+            >
+          }
+          @if (ultima) {
+            <span class="sr-only" [id]="'desemp-area-descer-motivo-' + indice() + '-' + posicao"
+              >Esta já é a última área da ordem.</span
+            >
+          }
           <button
             class="desempate-btn"
             type="button"
             [id]="'desemp-area-subir-' + indice() + '-' + posicao"
             [attr.aria-label]="'Mover a área ' + rotuloDaArea(codigo) + ' para cima'"
-            [disabled]="primeira || !store.aceitaEdicao()"
-            (click)="mover.emit({ posicao, delta: -1 })"
+            [attr.aria-disabled]="primeira || paradaDaEdicao.parada() ? 'true' : null"
+            [attr.aria-describedby]="motivoDoLimite(primeira, 'subir', posicao)"
+            (click)="moverSePermitido(posicao, -1)"
           >
             <svg
               width="14"
@@ -49,8 +60,9 @@
             type="button"
             [id]="'desemp-area-descer-' + indice() + '-' + posicao"
             [attr.aria-label]="'Mover a área ' + rotuloDaArea(codigo) + ' para baixo'"
-            [disabled]="ultima || !store.aceitaEdicao()"
-            (click)="mover.emit({ posicao, delta: 1 })"
+            [attr.aria-disabled]="ultima || paradaDaEdicao.parada() ? 'true' : null"
+            [attr.aria-describedby]="motivoDoLimite(ultima, 'descer', posicao)"
+            (click)="moverSePermitido(posicao, 1)"
           >
             <svg
               width="14"
@@ -69,8 +81,9 @@
             type="button"
             [id]="'desemp-area-remover-' + indice() + '-' + posicao"
             [attr.aria-label]="'Retirar a área ' + rotuloDaArea(codigo) + ' do critério'"
-            [disabled]="!store.aceitaEdicao()"
-            (click)="remover.emit(posicao)"
+            [attr.aria-disabled]="paradaDaEdicao.parada() ? 'true' : null"
+            [attr.aria-describedby]="paradaDaEdicao.parada() ? paradaDaEdicao.idDoMotivo() : null"
+            (click)="removerSePermitido(posicao)"
           >
             <svg
               width="14"
@@ -117,12 +130,20 @@
         </option>
       }
     </select>
+    @if (areasOferecidas().length === 0) {
+      <span class="sr-only" [id]="'desemp-area-sem-oferta-' + indice()">{{
+        semAreaAOferecer(criterio())
+      }}</span>
+    }
     <button
       type="button"
       class="btn btn--secondary btn--sm"
       [id]="'desemp-area-acrescentar-' + indice()"
-      [disabled]="!store.aceitaEdicao() || areasOferecidas().length === 0"
-      (click)="acrescentar.emit()"
+      [attr.aria-disabled]="
+        paradaDaEdicao.parada() || areasOferecidas().length === 0 ? 'true' : null
+      "
+      [attr.aria-describedby]="motivoDaFaltaDeArea()"
+      (click)="acrescentarSePermitido()"
     >
       Acrescentar
     </button>

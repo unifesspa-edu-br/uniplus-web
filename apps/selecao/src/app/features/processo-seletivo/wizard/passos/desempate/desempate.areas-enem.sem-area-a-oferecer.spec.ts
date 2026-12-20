@@ -167,7 +167,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: sem área a ofer
 
       expect(seletor(m, 0)?.disabled).toBe(true);
       expect(seletor(m, 0)?.options[0].textContent?.trim()).toBe(
-        'Todas as áreas do quadro já estão na ordem',
+        'Todas as áreas do quadro já estão na ordem deste critério.',
       );
     });
 
@@ -179,10 +179,10 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: sem área a ofer
       acrescentarPelaTela(m, 1, 'MATEMATICA');
 
       expect(seletor(m, 0)?.options[0].textContent?.trim()).toBe(
-        'As demais áreas do quadro já estão em outros critérios',
+        'As demais áreas do quadro já estão em outros critérios.',
       );
       expect(seletor(m, 1)?.options[0].textContent?.trim()).toBe(
-        'As demais áreas do quadro já estão em outros critérios',
+        'As demais áreas do quadro já estão em outros critérios.',
       );
     });
 
