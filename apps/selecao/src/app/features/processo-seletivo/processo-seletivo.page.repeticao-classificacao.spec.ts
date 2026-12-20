@@ -297,7 +297,7 @@ describe('Fechamento da classificação pela página', () => {
     const original = m.http.expectOne(OPCOES);
     expect(gravacao.gravacaoSemResposta()).toBe('opcoesDosDados');
     m.fixture.detectChanges();
-    expect(botao(m).disabled).toBe(true);
+    expect(botao(m).getAttribute('aria-disabled')).toBe('true');
     botao(m).click();
     await edicoes.gravar();
     await expect(releitura.reler()).resolves.toBe('superada');
@@ -313,7 +313,7 @@ describe('Fechamento da classificação pela página', () => {
     const repetido = m.http.expectOne(OPCOES);
     conferirPedido(m, original, repetido);
     m.fixture.detectChanges();
-    expect(botao(m).disabled).toBe(true);
+    expect(botao(m).getAttribute('aria-disabled')).toBe('true');
     botao(m).click();
     await expect(releitura.reler()).resolves.toBe('superada');
     m.http.expectNone(DETALHE);

@@ -55,7 +55,7 @@ describe('ProcessoSeletivoPage — andamento da publicação', () => {
     const execucao = cenario.page.nextOrPublish();
     cenario.fixture.detectChanges();
     expect(cenario.regiao?.textContent?.trim()).toBe(MENSAGEM_DE_ANDAMENTO);
-    expect(cenario.botao?.disabled).toBe(true);
+    expect(cenario.botao?.getAttribute('aria-disabled')).toBe('true');
     cenario.terminarGravacao(resultado);
     await execucao;
     cenario.fixture.detectChanges();
@@ -67,7 +67,7 @@ describe('ProcessoSeletivoPage — andamento da publicação', () => {
     expect(regiao).not.toBeNull();
     expect(regiao?.getAttribute('aria-live')).toBe('polite');
     expect(regiao?.textContent?.trim()).toBe('');
-    expect(botao?.disabled).toBe(false);
+    expect(botao?.hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('mostra o andamento até a confirmação abrir e então some, com a mesma região', async () => {
@@ -79,7 +79,7 @@ describe('ProcessoSeletivoPage — andamento da publicação', () => {
     expect(elementoDaPagina.querySelector('.wiz-footer [role="status"]')).toBe(cenario.regiao);
     expect(cenario.regiao?.textContent?.trim()).toBe('');
     expect(cenario.page.confirmacaoPendente()).not.toBeNull();
-    expect(cenario.botao?.disabled).toBe(false);
+    expect(cenario.botao?.hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('mostra o andamento e o tira quando a conferência encontra pendência', async () => {
@@ -91,7 +91,7 @@ describe('ProcessoSeletivoPage — andamento da publicação', () => {
     expect(cenario.regiao?.textContent?.trim()).toBe('');
     expect(cenario.store.erroDoPasso()?.mensagens.join(' ')).toContain('Falta preencher o passo.');
     expect(cenario.page.confirmacaoPendente()).toBeNull();
-    expect(cenario.botao?.disabled).toBe(false);
+    expect(cenario.botao?.hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('não deixa o andamento à vista quando a conferência da Revisão acusa pendência', async () => {
@@ -110,7 +110,7 @@ describe('ProcessoSeletivoPage — andamento da publicação', () => {
       'Falta preencher a Revisão.',
     );
     expect(cenario.page.confirmacaoPendente()).toBeNull();
-    expect(cenario.botao?.disabled).toBe(false);
+    expect(cenario.botao?.hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('mostra o andamento e o tira quando a gravação falha', async () => {
@@ -122,6 +122,6 @@ describe('ProcessoSeletivoPage — andamento da publicação', () => {
     expect(cenario.regiao?.textContent?.trim()).toBe('');
     expect(cenario.store.erroDoPasso()?.mensagens.length).toBeGreaterThan(0);
     expect(cenario.page.confirmacaoPendente()).toBeNull();
-    expect(cenario.botao?.disabled).toBe(false);
+    expect(cenario.botao?.hasAttribute('aria-disabled')).toBe(false);
   });
 });

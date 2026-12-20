@@ -58,6 +58,8 @@ export class ReleituraDosIdentificadores {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly api = inject(ProcessosSeletivosApi);
   private readonly problemI18n = inject(ProblemI18nService);
+  /** Id do texto do aviso, para os controles que dependem da confirmação apontarem para ele. */
+  readonly idDoAviso = 'aviso-de-identificadores-pendentes';
   readonly pendente = signal<Escopo | null>(null);
   readonly aviso = signal<string | null>(null);
   readonly relendo = signal(false);

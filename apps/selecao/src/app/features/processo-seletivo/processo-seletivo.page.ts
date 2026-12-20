@@ -30,6 +30,10 @@ import { RepeticaoDaGravacao } from './editor/repeticao-da-gravacao.service';
 import { FocoDoEditor } from './editor/foco-do-editor.service';
 import { EnderecoDoEditor } from './editor/endereco-do-editor.service';
 import { LeituraDoProcesso } from './editor/leitura-do-processo.service';
+import { MotivoDaEdicaoDoProcesso } from './editor/motivo-da-edicao-do-processo.service';
+import { IDS_DO_MOTIVO_DA_EDICAO } from './editor/motivos-da-edicao-do-processo';
+import { MotivoDaIndisponibilidadeComponent } from './wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from './wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { ResumoDoErroDoPassoComponent } from './editor/resumo-do-erro-do-passo.component';
 import { CadastroInicial } from './wizard/shared/cadastro-inicial.service';
 import { tituloDoPasso } from './wizard/shared/titulo-do-passo';
@@ -77,6 +81,7 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     EntradaDaRetificacaoComponent,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
+    MotivoDaIndisponibilidadeComponent,
     ResumoDoErroDoPassoComponent,
     SpinnerComponent,
     TipoProcessoPassoComponent,
@@ -100,6 +105,7 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     ConducaoDoWizard,
     RepeticaoDaGravacao,
     LeituraDoProcesso,
+    MotivoDaEdicaoDoProcesso,
     EnderecoDoEditor,
     GravacaoDoProcesso,
     CadastroInicial,
@@ -143,6 +149,17 @@ export class ProcessoSeletivoPage {
       bancas.some((banca) => banca.regraDeDeliberacao !== null)
     );
   });
+  protected readonly motivo = inject(MotivoDaEdicaoDoProcesso);
+  protected readonly ids = IDS_DO_MOTIVO_DA_EDICAO;
+  protected readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
+  /** Avançar fica indisponível por uma ação em andamento ou pelas regras de deliberação que faltam. */
+  protected readonly motivoDoAvanco = computed(() =>
+    this.store.operacaoEmAndamento()
+      ? this.motivo.idDoMotivo()
+      : this.regraIndisponivel()
+        ? this.ids.regrasDeDeliberacaoIndisponiveis
+        : null,
+  );
   private readonly conducao = inject(ConducaoDoWizard);
   private readonly endereco = inject(EnderecoDoEditor);
   private readonly foco = inject(FocoDoEditor);
@@ -256,12 +273,29 @@ export class ProcessoSeletivoPage {
     this.store.previous();
   }
 
-  nextOrPublish(): Promise<void> {
-    return this.conducao.avancar();
+  /**
+   * O botão não usa `disabled`, para o foco ficar nele: o clique é recusado aqui. Se a gravação
+   * termina sem resposta, ele sai da tela para dar lugar a «Repetir a gravação», e o foco volta
+   * ao rodapé em vez de ir ao corpo da página.
+   */
+  async nextOrPublish(): Promise<void> {
+    if (this.regraIndisponivel()) return;
+    const rodape = this.rodape()?.nativeElement;
+    const comFocoNoRodape = rodape?.contains(document.activeElement) ?? false;
+    await this.conducao.avancar();
+    if (comFocoNoRodape && document.activeElement === document.body) rodape?.focus();
   }
 
+  /** O botão sai da tela enquanto repete; o foco vai ao rodapé, que o recebe, até o resultado chegar. */
   protected repetirGravacao(): Promise<void> {
+    if (this.gravacao.enviando()) return Promise.resolve();
+    this.rodape()?.nativeElement.focus();
     return this.repeticao.repetirGravacao();
+  }
+
+  /** O aviso que explica o botão, só quando o botão está de fato indisponível. */
+  protected idDoMotivoSeIndisponivel(indisponivel: boolean): string | null {
+    return indisponivel ? this.motivo.idDoMotivo() : null;
   }
 
   protected tentarReleitura(): Promise<void> {

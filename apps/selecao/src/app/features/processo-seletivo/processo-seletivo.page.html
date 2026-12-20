@@ -45,13 +45,13 @@ leituraDoProcesso.visivel()) {
   <div class="wiz-body">
     <div class="wiz-content">
       @if (gravacao.gravacaoSemResposta() && !gravacao.enviando()) {
-      <p role="alert">
+      <p role="alert" [id]="ids.gravacaoSemResposta">
         Não foi possível confirmar se a gravação foi registrada. Os campos ficam bloqueados até a
         resposta final. Use Repetir a gravação para reenviar o mesmo pedido.
       </p>
       }
       <p
-        id="resultado-da-gravacao"
+        [id]="ids.leituraPendente"
         tabindex="-1"
         [attr.role]="recusaDaGravacao() ? 'alert' : 'status'"
         aria-live="polite"
@@ -62,7 +62,8 @@ leituraDoProcesso.visivel()) {
       <button
         type="button"
         class="btn btn--secondary"
-        [disabled]="store.operacaoEmAndamento()"
+        [attr.aria-disabled]="store.operacaoEmAndamento() || null"
+        [attr.aria-describedby]="idDoMotivoSeIndisponivel(store.operacaoEmAndamento())"
         (click)="tentarReleitura()"
       >
         Tentar leitura novamente
@@ -136,7 +137,8 @@ leituraDoProcesso.visivel()) {
       <button
         class="btn btn--tertiary"
         type="button"
-        [disabled]="store.operacaoEmAndamento()"
+        [attr.aria-disabled]="store.operacaoEmAndamento() || null"
+        [attr.aria-describedby]="idDoMotivoSeIndisponivel(store.operacaoEmAndamento())"
         [hidden]="store.isFirst()"
         (click)="previous()"
       >
@@ -160,11 +162,18 @@ leituraDoProcesso.visivel()) {
       >
         {{ andamentoDaPublicacao() }}
       </p>
-      @if (gravacao.gravacaoSemResposta() && !store.operacaoEmAndamento()) {
+      @if (motivo.acaoEmAndamento()) {
+      <sel-motivo-da-indisponibilidade
+        class="sr-only"
+        [identificador]="ids.acaoEmAndamento"
+        [texto]="textoDaAcaoEmAndamento"
+      />
+      } @if (gravacao.gravacaoSemResposta() && !store.operacaoEmAndamento()) {
       <button
         type="button"
         class="btn btn--primary"
-        [disabled]="store.operacaoEmAndamento() || gravacao.enviando()"
+        [attr.aria-disabled]="motivo.acaoEmAndamento() || null"
+        [attr.aria-describedby]="idDoMotivoSeIndisponivel(motivo.acaoEmAndamento())"
         (click)="repetirGravacao()"
       >
         Repetir a gravação
@@ -178,7 +187,9 @@ leituraDoProcesso.visivel()) {
            novo — durante uma janela em que um novo clique só seria
            descartado em silêncio por `nextOrPublish()`. -->
       @if (regraIndisponivel()) {
-      <p role="alert">{{ vocabulariosDaRegra.mensagem() }}</p>
+      <p role="alert" [id]="ids.regrasDeDeliberacaoIndisponiveis">
+        {{ vocabulariosDaRegra.mensagem() }}
+      </p>
       <button
         type="button"
         class="btn btn--secondary"
@@ -191,7 +202,8 @@ leituraDoProcesso.visivel()) {
         class="btn btn--primary"
         type="button"
         [attr.aria-busy]="store.operacaoEmAndamento() || null"
-        [disabled]="store.operacaoEmAndamento() || regraIndisponivel()"
+        [attr.aria-disabled]="motivoDoAvanco() !== null || null"
+        [attr.aria-describedby]="motivoDoAvanco()"
         (click)="nextOrPublish()"
       >
         @if (store.operacaoEmAndamento()) { Salvando… } @else { {{ rotuloDeAvanco() }} } @if

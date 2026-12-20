@@ -5,6 +5,7 @@ import { apiOk } from '@uniplus/shared-core/http';
 import { errorResult, mockProblemDetails } from '@uniplus/shared-testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { IDS_DO_MOTIVO_DA_EDICAO } from './editor/motivos-da-edicao-do-processo';
 import { configurarPagina, montarPagina } from './processo-seletivo.page.testing';
 import { GravacaoDoProcesso } from './wizard/shared/gravacao/gravacao-do-processo';
 import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
@@ -50,7 +51,7 @@ describe('Repetição da gravação no assistente', () => {
     fixture.detectChanges();
     vi.runAllTimers();
     const resultado = (fixture.nativeElement as HTMLElement).querySelector(
-      '#resultado-da-gravacao',
+      `#${IDS_DO_MOTIVO_DA_EDICAO.leituraPendente}`,
     );
     expect(resultado?.getAttribute('role')).toBe('status');
     expect(resultado?.textContent).toContain(
@@ -253,7 +254,7 @@ describe('Repetição da gravação no assistente', () => {
     await clicarEEsperar(fixture);
     fixture.detectChanges();
     const resultado = (fixture.nativeElement as HTMLElement).querySelector(
-      '#resultado-da-gravacao',
+      `#${IDS_DO_MOTIVO_DA_EDICAO.leituraPendente}`,
     );
     expect(resultado?.getAttribute('role')).toBe('alert');
     expect(resultado?.textContent).toContain('Valor inválido.');

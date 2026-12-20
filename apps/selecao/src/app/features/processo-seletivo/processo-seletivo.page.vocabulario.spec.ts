@@ -34,7 +34,7 @@ describe('ProcessoSeletivoPage: vocabulário de tipos de decisão', () => {
     const fixture = abrirNoCronograma();
     const host = fixture.nativeElement as HTMLElement;
     const avancar = () => host.querySelector<HTMLButtonElement>('.wiz-footer .btn--primary');
-    expect(avancar()?.disabled).toBe(false);
+    expect(avancar()?.hasAttribute('aria-disabled')).toBe(false);
     const fase = {
       tipoFaseId: 'fase',
       codigo: 'AVALIACAO',
@@ -62,7 +62,9 @@ describe('ProcessoSeletivoPage: vocabulário de tipos de decisão', () => {
     };
     fixture.componentInstance.store.patchObjectSection('cronograma', { fases: [fase] });
     fixture.detectChanges();
-    expect(avancar()?.disabled).toBe(true);
+    expect(avancar()?.getAttribute('aria-disabled')).toBe('true');
+    const motivo = host.querySelector(`#${avancar()?.getAttribute('aria-describedby')}`);
+    expect(motivo?.textContent).toContain('Falha do vocabulário');
     expect(avancar()?.parentElement?.textContent).toContain('Falha do vocabulário');
     const recarregar = vi.spyOn(vocabularios, 'recarregarIndisponiveis');
     const botao = Array.from(host.querySelectorAll('button')).find((item) =>

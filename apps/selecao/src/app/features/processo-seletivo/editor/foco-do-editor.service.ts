@@ -1,6 +1,7 @@
 import { ElementRef, Injectable, effect, inject } from '@angular/core';
 
 import type { PassoDoWizard } from '../wizard/passo-do-wizard';
+import { IDS_DO_MOTIVO_DA_EDICAO } from './motivos-da-edicao-do-processo';
 
 function campoRecusado(campo: HTMLElement): boolean {
   return (
@@ -46,7 +47,9 @@ export class FocoDoEditor {
 
   focarResultadoDaGravacao(): void {
     setTimeout(() =>
-      this.elementoDoEditor.querySelector<HTMLElement>('#resultado-da-gravacao')?.focus(),
+      this.elementoDoEditor
+        .querySelector<HTMLElement>(`#${IDS_DO_MOTIVO_DA_EDICAO.leituraPendente}`)
+        ?.focus(),
     );
   }
 
