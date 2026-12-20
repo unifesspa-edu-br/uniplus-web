@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { bloqueioComMotivo } from '../../../shared/bloqueio-com-motivo';
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import { comOfertasAdicionadas } from '../edicao-do-quadro';
 import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
@@ -18,6 +22,12 @@ export class OfertaParaAdicionarComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly catalogos = inject(CatalogosDeDistribuicao);
   protected readonly estado = inject(EstadoDoPassoDeVagas);
+  protected readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly idsDeDescricao = idsDeDescricao;
+  protected readonly bloqueio = bloqueioComMotivo([
+    razaoDaEdicaoParada(this.parada.parada, this.parada.idDoMotivo),
+    { ativa: () => this.estado.ofertasMarcadas().size === 0, valor: 'vagas-escolha-sem-marca' },
+  ]);
 
   protected alternarMarcada(ofertaCursoId: string): void {
     const marcadas = new Set(this.estado.ofertasMarcadas());
@@ -32,8 +42,8 @@ export class OfertaParaAdicionarComponent {
   }
 
   protected adicionar(): void {
+    if (this.bloqueio.bloqueado()) return;
     const marcadas = this.estado.ofertasMarcadas();
-    if (marcadas.size === 0) return;
 
     const novas = this.estado
       .ofertasDisponiveis()
