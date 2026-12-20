@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import { type CampoNoPasso, type GrupoNoPasso } from './passos-do-formulario';
@@ -302,8 +303,9 @@ export class GrupoDoCandidatoComponent {
   }
 
   protected readonly descritoPor = computed(() =>
-    [`${this.id()}-limites`, ...(this.problemas().length > 0 ? [`${this.id()}-erro`] : [])].join(
-      ' ',
+    idsDeDescricao(
+      `${this.id()}-limites`,
+      this.problemas().length > 0 ? `${this.id()}-erro` : null,
     ),
   );
 
