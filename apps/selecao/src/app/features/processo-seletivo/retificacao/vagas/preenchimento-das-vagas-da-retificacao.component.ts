@@ -24,6 +24,7 @@ import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-doc
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { recusasPorGrupoDoPreenchimento } from './recusas-por-grupo-do-preenchimento';
+import type { RegraEscolhida } from '../../wizard/documento/regra-escolhida';
 import { normalizarLinhasDoQuadro } from './normalizar-linhas-do-quadro';
 
 @Component({
@@ -47,6 +48,12 @@ export class PreenchimentoDasVagasDaRetificacaoComponent {
   protected readonly normalizarLinhasDoQuadro = normalizarLinhasDoQuadro;
   readonly regraAlterada = output<'ocupacao' | 'quadro' | 'momento'>();
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
+  protected alterarRegra(
+    parte: 'ocupacao' | 'quadro' | 'momento',
+    regra: RegraEscolhida | null,
+  ): void {
+    if (this.escolha.escolher(parte, regra)) this.regraAlterada.emit(parte);
+  }
   protected readonly grupos = computed(() => recusasPorGrupoDoPreenchimento(this.recusas()));
   protected readonly linhasDaOrdem = computed(() =>
     Object.fromEntries(this.grupos().linhasDaOrdem),

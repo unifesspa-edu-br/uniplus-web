@@ -10,8 +10,14 @@ import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
 
 const substitutos = [
-  { provide: CatalogoDasRegrasDoPreenchimento, useValue: { regras: signal([]), situacao: signal('pronta'), carregar: vi.fn() } },
-  { provide: RegrasDeDistribuicaoDoDocumento, useValue: { situacao: signal('pronta'), temOfertaAberta: signal(false) } },
+  {
+    provide: CatalogoDasRegrasDoPreenchimento,
+    useValue: { regras: signal([]), situacao: signal('pronta'), carregar: vi.fn() },
+  },
+  {
+    provide: RegrasDeDistribuicaoDoDocumento,
+    useValue: { situacao: signal('pronta'), temOfertaAberta: signal(false) },
+  },
 ];
 
 beforeEach(() => {
@@ -41,7 +47,16 @@ function abrirDocumento(): void {
 }
 
 function recusa(campo: string) {
-  return { campo: `/preenchimentoDasVagas${campo ? '/' + campo : ''}`, codigo: 'erro', mensagem: 'Recusa', pagina: 'vagas', ordem: 0, resposta: 1, origem: 'publicacao', aConferir: false };
+  return {
+    campo: `/preenchimentoDasVagas${campo ? '/' + campo : ''}`,
+    codigo: 'erro',
+    mensagem: 'Recusa',
+    pagina: 'vagas',
+    ordem: 0,
+    resposta: 1,
+    origem: 'publicacao',
+    aConferir: false,
+  };
 }
 
 it.each([
@@ -58,5 +73,19 @@ it.each([
   document.body.appendChild(tela);
   expect(focarPrimeiraRecusa(tela)).toBe(true);
   expect(document.activeElement).toBe(tela.querySelector(seletor));
+  tela.remove();
+});
+
+it('foca o alerta geral quando não há modalidades', () => {
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'v', documento: {} as DocumentoDaConfiguracao });
+  const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+  fixture.componentRef.setInput('recusas', [recusa('')]);
+  fixture.detectChanges();
+  const tela = fixture.nativeElement as HTMLElement;
+  document.body.appendChild(tela);
+  expect(focarPrimeiraRecusa(tela)).toBe(true);
+  expect(document.activeElement).toBe(tela.querySelector('[role="alert"]'));
+  expect(tela.querySelector('fieldset')).toBeNull();
   tela.remove();
 });

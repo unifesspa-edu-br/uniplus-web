@@ -87,19 +87,37 @@ export class PreenchimentoDasVagasDaRetificacao {
     });
   }
 
-  escolher(parte: Parte, regra: RegraEscolhida | null): void {
-    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return;
-    this.propor({ ...this.escolha(), [CAMPOS[parte]]: regra }, parte);
+  escolher(parte: Parte, regra: RegraEscolhida | null): boolean {
+    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return false;
+    return this.propor({ ...this.escolha(), [CAMPOS[parte]]: regra }, parte);
   }
 
-  private propor(proposta: PreenchimentoEscolhido, parte?: Parte): void {
-    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return;
+  private propor(proposta: PreenchimentoEscolhido, parte?: Parte): boolean {
+    if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return false;
     const escolha = this.bloco() ? proposta : refazerEscolhas(proposta, this.opcoes()).escolha;
-    const bloco = blocoDoPreenchimento(escolha, this.opcoes());
-    if (bloco) {
-      if (versoesDiferentes(bloco, this.bloco()))
-        this.edicao.aplicar((doc) => definirPreenchimentoDasVagas(doc, bloco));
-    } else if (!this.bloco()) this.guardarEscolha(proposta, escolha, parte);
+    const calculado = blocoDoPreenchimento(escolha, this.opcoes());
+    const anterior = this.bloco();
+    if (!calculado) {
+      if (!anterior) this.guardarEscolha(proposta, escolha, parte);
+      return false;
+    }
+    const bloco = anterior && parte ? this.atualizarParte(anterior, calculado, parte) : calculado;
+    if (!versoesDiferentes(bloco, anterior)) return false;
+    this.edicao.aplicar((doc) => definirPreenchimentoDasVagas(doc, bloco));
+    return true;
+  }
+
+  private atualizarParte(
+    anterior: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>,
+    calculado: NonNullable<ReturnType<typeof blocoDoPreenchimento>>,
+    parte: Parte,
+  ): NonNullable<ReturnType<typeof preenchimentoDoDocumento>> {
+    return {
+      ...anterior,
+      ...(parte === 'ocupacao' && { regraDeOcupacao: calculado.regraDeOcupacao, ordemDeOcupacao: calculado.ordemDeOcupacao }),
+      ...(parte === 'quadro' && { regraDoQuadroDeRemanejamento: calculado.regraDoQuadroDeRemanejamento, quadroDeRemanejamento: calculado.quadroDeRemanejamento }),
+      ...(parte === 'momento' && { regraDoMomentoDoRemanejamento: calculado.regraDoMomentoDoRemanejamento }),
+    };
   }
 
   private guardarEscolha(
@@ -107,8 +125,7 @@ export class PreenchimentoDasVagasDaRetificacao {
     escolha: PreenchimentoEscolhido,
     parte?: Parte,
   ): void {
-    const anterior = this.andamento();
-    const explicitas = anterior?.revisao === this.edicao.revisaoDaEdicao() ? anterior.explicitas : [];
+    const explicitas = this.escolhasExplicitas();
     const perdidas = this.escolhasPerdidas(explicitas, proposta, escolha);
     if (perdidas.length) this.anunciar();
     this.andamento.set({
@@ -116,6 +133,11 @@ export class PreenchimentoDasVagasDaRetificacao {
       escolha,
       explicitas: this.explicitasRestantes(explicitas, perdidas, escolha, parte),
     });
+  }
+
+  private escolhasExplicitas(): readonly Parte[] {
+    const anterior = this.andamento();
+    return anterior?.revisao === this.edicao.revisaoDaEdicao() ? anterior.explicitas : [];
   }
 
   private escolhasPerdidas(

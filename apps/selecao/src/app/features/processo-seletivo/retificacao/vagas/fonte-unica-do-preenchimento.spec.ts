@@ -84,6 +84,43 @@ beforeEach(() => {
   });
 });
 
+it('ao trocar o momento preserva a ordem e o quadro gravados', () => {
+  const momento = {
+    codigo: 'M',
+    versao: '1',
+    tipo: { codigo: TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO },
+  } as RegraCatalogoDto;
+  regras.set([ocupacao, quadro, momento]);
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  const gravado = {
+    ...bloco,
+    ordemDeOcupacao: ['B'],
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'B', destinos: [] }],
+  };
+  abrir(edicao, { ...documento, preenchimentoDasVagas: gravado } as DocumentoDaConfiguracao);
+  const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
+  expect(servico.escolher('momento', { codigo: 'M', versao: '1' })).toBe(true);
+  expect(edicao.documento()?.preenchimentoDasVagas).toEqual({
+    ...gravado,
+    regraDoMomentoDoRemanejamento: { codigo: 'M', versao: '1' },
+  });
+});
+
+it.each(['ocupacao', 'quadro'] as const)(
+  'ao trocar %s recalcula somente os dados dependentes',
+  (parte) => {
+    regras.set([ocupacao, outraOcupacao, quadro, outroQuadro]);
+    const edicao = TestBed.inject(RetificacaoEmEdicao);
+    const gravado = { ...bloco, ordemDeOcupacao: ['B'], quadroDeRemanejamento: [{ modalidadeCodigo: 'B', destinos: [] }] };
+    abrir(edicao, { ...documento, preenchimentoDasVagas: gravado } as DocumentoDaConfiguracao);
+    const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
+    servico.escolher(parte, { codigo: parte === 'ocupacao' ? 'P' : 'R', versao: '1' });
+    const resultado = edicao.documento()?.preenchimentoDasVagas;
+    expect(resultado?.ordemDeOcupacao).toEqual(parte === 'ocupacao' ? ['A'] : ['B']);
+    expect(resultado?.quadroDeRemanejamento).toEqual(parte === 'quadro' ? bloco.quadroDeRemanejamento : gravado.quadroDeRemanejamento);
+  },
+);
+
 it('mantém a escolha do documento quando a escolha não forma bloco', () => {
   regras.set([ocupacao, quadro, outroQuadro]);
   const edicao = TestBed.inject(RetificacaoEmEdicao);
