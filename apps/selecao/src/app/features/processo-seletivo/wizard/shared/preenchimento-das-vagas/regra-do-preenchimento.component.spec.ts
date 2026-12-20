@@ -1,0 +1,88 @@
+import { TestBed } from '@angular/core/testing';
+import { ɵresolveComponentResources as resolverRecursos } from '@angular/core';
+import { TipoRegraCodigo, type RegraCatalogoDto } from '@uniplus/shared-data/selecao';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RegraDoPreenchimentoComponent } from './regra-do-preenchimento.component';
+import template from './regra-do-preenchimento.component.html?raw';
+
+const regra: RegraCatalogoDto = {
+  codigo: 'A',
+  versao: '1',
+  rotulo: 'Regra A',
+  baseLegal: 'Lei A',
+  hash: '',
+  tipo: { codigo: TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, rotulo: '' },
+  declaracaoDaRegra: {},
+  invariantes: {},
+  modalidadesAdmitidas: null,
+  ramoDaDistribuicao: null,
+};
+const outra = { ...regra, versao: '2', rotulo: '' };
+
+function montar(opcoes: readonly RegraCatalogoDto[] = []) {
+  const f = TestBed.createComponent(RegraDoPreenchimentoComponent);
+  f.componentRef.setInput('legenda', 'Regra de ocupação');
+  f.componentRef.setInput('opcoes', opcoes);
+  f.detectChanges();
+  return f;
+}
+
+describe('RegraDoPreenchimentoComponent', () => {
+  beforeEach(async () => {
+    await resolverRecursos(() => Promise.resolve(template));
+    await TestBed.configureTestingModule({
+      imports: [RegraDoPreenchimentoComponent],
+    }).compileComponents();
+  });
+  it('avisa quando não há regra', () => {
+    const f = montar();
+    expect(f.nativeElement.textContent).toContain('Nenhuma regra do catálogo serve');
+  });
+  it('mostra a opção única sem emitir escolha', () => {
+    const f = montar([regra]);
+    const receber = vi.fn();
+    f.componentInstance.escolher.subscribe(receber);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Regra A — versão 1');
+    expect(f.nativeElement.textContent).toContain('Lei A');
+    expect(f.nativeElement.querySelector('input')).toBeNull();
+    expect(receber).not.toHaveBeenCalled();
+  });
+  it('mostra versões distintas e emite a escolha', () => {
+    const f = montar([regra, outra]);
+    const receber = vi.fn();
+    f.componentInstance.escolher.subscribe(receber);
+    const campos: NodeListOf<HTMLInputElement> = f.nativeElement.querySelectorAll('input');
+    expect(campos.length).toBe(2);
+    expect(f.nativeElement.textContent).toContain('A — versão 2');
+    campos[1].click();
+    expect(receber).toHaveBeenCalledWith({ codigo: 'A', versao: '2' });
+  });
+  it('oferece e emite ausência de regra para o momento', () => {
+    const f = montar([regra, outra]);
+    f.componentRef.setInput('aceitaSemRegra', true);
+    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '1' });
+    f.detectChanges();
+    const receber = vi.fn();
+    f.componentInstance.escolher.subscribe(receber);
+    expect(f.nativeElement.textContent).toContain('Sem regra de momento');
+    f.nativeElement.querySelectorAll('input')[2].click();
+    expect(receber).toHaveBeenCalledWith(null);
+  });
+  it('mostra a escolha em texto na leitura', () => {
+    const f = montar([regra, outra]);
+    f.componentRef.setInput('somenteLeitura', true);
+    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '2' });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('A — versão 2');
+    expect(f.nativeElement.querySelector('input')).toBeNull();
+  });
+  it('mostra a recusa junto ao grupo', () => {
+    const f = montar([regra, outra]);
+    f.componentRef.setInput('recusas', [
+      { codigo: 'erro', mensagem: 'Regra recusada.', pagina: null },
+    ]);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Regra recusada.');
+  });
+});
