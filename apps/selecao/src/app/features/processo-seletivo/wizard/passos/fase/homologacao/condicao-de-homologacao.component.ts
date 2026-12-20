@@ -94,9 +94,10 @@ export class CondicaoDeHomologacaoComponent {
     return this.regra.problemaLocal(this.campo(controle));
   }
 
-  /** O que descreve o controle: o problema local, as recusas do servidor e o aviso que o acompanha. */
+  /** O motivo da indisponibilidade, o problema local, as recusas e o aviso do controle. */
   protected descritoPor(controle: ControleDaCondicao, aviso: string | null): string | null {
     return idsDeDescricao(
+      this.regra.idDoMotivo(),
       this.problemaDoControle(controle) === null ? null : this.idDoProblema(controle),
       this.recusasDoControle(controle).length === 0 ? null : this.idDaRecusa(controle),
       aviso,
