@@ -47,6 +47,7 @@
       [situacao]="catalogo.situacao()"
       [erro]="catalogo.erro()"
       [desabilitado]="!cronograma.edicaoLiberada()"
+      [idDoMotivo]="cronograma.idDoMotivo()"
       (repetir)="catalogo.repetir()"
       (formaChange)="
         grupos.trocarForma(grupo.identificadorNoRascunho, $event);
