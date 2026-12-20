@@ -82,6 +82,27 @@ function conferirRecusaVinculada(tela: HTMLElement, elemento: Element | null): v
   expect(recusa?.querySelector('a')?.textContent).toContain('Entenda a recusa');
 }
 
+function prepararBuscaParada() {
+  const fixture = preparar([MARABA]);
+  fixture.componentRef.setInput('desabilitado', true);
+  fixture.componentRef.setInput('motivo', 'motivo');
+  fixture.detectChanges();
+  return fixture;
+}
+
+function prepararParaEdicao(desabilitado: boolean) {
+  const fixture = prepararBuscaParada();
+  const campo = (fixture.nativeElement as HTMLElement).querySelector('input');
+  expect(campo?.getAttribute('aria-describedby')).toContain('motivo');
+  if (!desabilitado) {
+    fixture.componentRef.setInput('desabilitado', false);
+    fixture.componentRef.setInput('motivo', null);
+    fixture.detectChanges();
+    expect(campo?.getAttribute('aria-describedby')).not.toContain('motivo');
+  }
+  return fixture;
+}
+
 describe('MunicipiosDeProvaComponent', () => {
   it('permite buscar pelo nome e escolher pelo teclado', async () => {
     const fixture = preparar([]);
@@ -138,5 +159,43 @@ describe('MunicipiosDeProvaComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('município de código 1504208 (PA)');
     expect(fixture.nativeElement.querySelector('input')).toBeNull();
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+  it.each([true, false])('a busca só adiciona com edição habilitada: %s', (desabilitado) => {
+    const fixture = prepararParaEdicao(desabilitado);
+    TestBed.inject(NomesDeMunicipios).lembrar([BELEM]);
+    const adicionado = observarAdicoes(fixture);
+    const removido = vi.fn();
+    fixture.componentInstance.municipioRemovido.subscribe(removido);
+    buscaDeMunicipio(fixture).valuesChange.emit([MARABA.codigoIbge, BELEM.codigoIbge]);
+    expect(removido).not.toHaveBeenCalled();
+    expect(adicionado).toHaveBeenCalledTimes(desabilitado ? 0 : 1);
+    if (!desabilitado) expect(adicionado).toHaveBeenCalledWith(BELEM);
+  });
+
+  it.each([true, false])('a busca só remove com edição habilitada: %s', (desabilitado) => {
+    const fixture = prepararParaEdicao(desabilitado);
+    const removido = vi.fn();
+    const adicionado = observarAdicoes(fixture);
+    fixture.componentInstance.municipioRemovido.subscribe(removido);
+    buscaDeMunicipio(fixture).valuesChange.emit([]);
+    expect(adicionado).not.toHaveBeenCalled();
+    expect(removido).toHaveBeenCalledTimes(desabilitado ? 0 : 1);
+    if (!desabilitado) expect(removido).toHaveBeenCalledWith(MARABA.codigoIbge);
+  });
+
+  it('mantém o foco e não remove município quando a edição está parada', () => {
+    const fixture = prepararBuscaParada();
+    document.body.appendChild(fixture.nativeElement);
+    const removido = vi.fn();
+    fixture.componentInstance.municipioRemovido.subscribe(removido);
+    const botao = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    botao.focus();
+    botao.click();
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.getAttribute('aria-describedby')).toBe('motivo');
+    expect(botao.disabled).toBe(false);
+    expect(removido).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(botao);
+    fixture.nativeElement.remove();
   });
 });

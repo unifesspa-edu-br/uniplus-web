@@ -42,6 +42,7 @@ O componente é controlado: `valor` diz qual opção está marcada e `escolhido`
 | `instrucao`                                    | O que a pessoa precisa saber antes de escolher. Descreve todas as opções.   |
 | `opcoes`                                       | Lista de `{codigo, rotulo, descricao?}`, na ordem em que a API entrega.     |
 | `valor`                                        | Código da opção marcada; vazio quando nenhuma está.                         |
+| `descritoPor`                                  | IDs externos que descrevem o grupo, antes da falta e das recusas.           |
 | `recusas`                                      | Recusas do campo que ainda valem.                                           |
 | `recusasAConferir` e `notaDasRecusasAConferir` | Recusas já tocadas pela pessoa e a nota que diz isso.                       |
 | `textoDeObrigatoriedade`                       | Texto ao fim da legenda. Nulo quando a escolha não é obrigatória.           |

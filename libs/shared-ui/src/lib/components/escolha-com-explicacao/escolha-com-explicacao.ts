@@ -97,6 +97,8 @@ export class EscolhaComExplicacaoComponent {
   readonly textoDeObrigatoriedade = input<string | null>(null);
   /** A pessoa não pode escolher agora, como num processo que não aceita edição. */
   readonly desabilitado = input(false);
+  /** Identificadores externos que descrevem o grupo. */
+  readonly descritoPor = input<string | null>(null);
   readonly situacao = input<SituacaoDasOpcoes>('pronta');
   /** O que o parágrafo de situação diz quando a lista chega vazia. */
   readonly textoSemOpcoes = input('Nenhuma opção disponível.');
@@ -133,6 +135,7 @@ export class EscolhaComExplicacaoComponent {
   );
   protected readonly descritaPeloCampo = computed(() =>
     idsDeDescricao(
+      this.descritoPor(),
       this.falta() ? this.idDaFalta() : null,
       ...idsDasRecusasDoCampo(
         this.recusasDesenhadas(),

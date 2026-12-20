@@ -46,4 +46,12 @@ describe('descrição da escolha', () => {
     expect(grupo?.getAttribute('aria-describedby')).toBeNull();
     expect(situacao?.getAttribute('aria-describedby')).toBeNull();
   });
+  it('coloca a descrição externa antes da falta e das recusas', () => {
+    fixture.componentRef.setInput('descritoPor', 'motivo');
+    aplicar(fixture, { falta: 'Escolha.', recusas: [RECUSA] });
+    const grupo = (fixture.nativeElement as HTMLElement).querySelector('fieldset');
+    expect(grupo?.getAttribute('aria-describedby')).toBe(
+      `motivo grupo-falta grupo-recusa-${RECUSA.codigo}`,
+    );
+  });
 });
