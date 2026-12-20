@@ -57,13 +57,17 @@
       />
     </div>
   </div>
-  @if (store.cadastroInicialCongelado()) {
-    <p class="alert alert--info" role="status">
+  @if (store.processoSeletivoId() !== null) {
+    <p class="alert alert--info" role="status" [id]="idDoAvisoJaCriado">
       O cadastro inicial já foi criado com este tipo. Para usar outro tipo, cadastre um novo
       processo seletivo.
     </p>
   }
-  <fieldset class="type-grid" [disabled]="store.cadastroInicialCongelado()">
+  <fieldset
+    class="type-grid"
+    [disabled]="store.cadastroInicialCongelado()"
+    [attr.aria-describedby]="motivo()"
+  >
     <legend class="sr-only">Tipo do processo seletivo</legend>
     @for (option of filteredOptions(); track option.value) {
       <sel-type-card
