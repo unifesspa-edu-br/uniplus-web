@@ -1,12 +1,17 @@
-<h2 class="form-section__title">Acrescentar fase</h2>
-<div class="escolher-e-acrescentar">
+<h2 class="form-section__title" id="cr-nova-fase-titulo">Acrescentar fase</h2>
+<div
+  class="escolher-e-acrescentar"
+  role="group"
+  aria-labelledby="cr-nova-fase-titulo"
+  [attr.aria-describedby]="idDoMotivo()"
+>
   <div class="form-field">
     <label class="label" for="cr-nova-fase">Fase do catálogo</label>
     <select
       class="input"
       id="cr-nova-fase"
       formControlName="faseAAcrescentar"
-      [attr.aria-describedby]="idsDeDescricao('cr-nova-fase-ajuda', idDoMotivo())"
+      aria-describedby="cr-nova-fase-ajuda"
     >
       <option value="">Selecione a fase…</option>
       @for (fase of fasesDisponiveis(); track fase.id) {

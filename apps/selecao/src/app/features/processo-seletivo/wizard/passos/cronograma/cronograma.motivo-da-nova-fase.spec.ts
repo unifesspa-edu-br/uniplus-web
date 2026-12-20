@@ -40,8 +40,12 @@ describe('Motivo da nova fase', () => {
     expect(botao().getAttribute('aria-describedby')).toBe('motivo-da-acao-em-andamento');
     const select = tela.nativo.querySelector('#cr-nova-fase') as HTMLSelectElement;
     expect(select.disabled).toBe(true);
-    expect(select.getAttribute('aria-describedby')).toBe(
-      'cr-nova-fase-ajuda motivo-da-acao-em-andamento',
+    expect(select.getAttribute('aria-describedby')).toBe('cr-nova-fase-ajuda');
+    const grupo = select.closest('[role=group]');
+    expect(grupo?.getAttribute('aria-labelledby')).toBe('cr-nova-fase-titulo');
+    expect(grupo?.getAttribute('aria-describedby')).toBe('motivo-da-acao-em-andamento');
+    expect(tela.nativo.querySelector('#cr-nova-fase-titulo')?.textContent?.trim()).toBe(
+      'Acrescentar fase',
     );
     recusar();
   });

@@ -41,9 +41,7 @@ describe('Identificadores da página do cronograma', () => {
     }
   }
 
-  it('mantém identificadores únicos e descrições existentes com a edição parada e liberada', () => {
-    montar();
-    // O auxiliar monta apenas o passo; o motivo normalmente pertence à página que o contém.
+  function pararEdicao(): void {
     const motivo = document.createElement('p');
     motivo.id = 'motivo-da-acao-em-andamento';
     motivo.textContent = 'Ação em andamento.';
@@ -51,41 +49,40 @@ describe('Identificadores da página do cronograma', () => {
     tela.motivoAtual.set(motivo.id);
     tela.store.salvando.set(true);
     tela.detectar();
+  }
 
-    const conferirIds = (): Map<string, Element[]> => {
-      const encontrados = new Map<string, Element[]>();
-      for (const elemento of tela.nativo.querySelectorAll('[id]')) {
-        const lista = encontrados.get(elemento.id) ?? [];
-        lista.push(elemento);
-        encontrados.set(elemento.id, lista);
-      }
-      for (const [id, elementos] of encontrados) expect(elementos, `id ${id}`).toHaveLength(1);
-      return encontrados;
-    };
-    const ids = conferirIds();
-    const controles = tela.nativo.querySelectorAll(
-      'button, input, select, textarea, [role="group"], fieldset',
+  function idsDuplicados(): string[] {
+    const ids = [...tela.nativo.querySelectorAll('[id]')].map((elemento) => elemento.id);
+    return ids.filter((id, indice) => ids.indexOf(id) !== indice);
+  }
+
+  function descricoesQuebradas(): string[] {
+    const ids = new Set([...tela.nativo.querySelectorAll('[id]')].map((elemento) => elemento.id));
+    return [...tela.nativo.querySelectorAll('[aria-describedby], [aria-labelledby]')].flatMap(
+      (elemento) =>
+        ['aria-describedby', 'aria-labelledby'].flatMap((atributo) =>
+          (elemento.getAttribute(atributo) ?? '').split(/\s+/).filter((id) => id && !ids.has(id)),
+        ),
     );
-    let citacoesDoMotivo = 0;
-    for (const controle of controles) {
-      const descricoes = (controle.getAttribute('aria-describedby') ?? '')
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
-      for (const id of descricoes)
-        expect(ids.get(id) ?? [], `descrição ${id} em ${controle.outerHTML}`).toHaveLength(1);
-      if (
-        controle.matches('[aria-disabled="true"], [disabled]') &&
-        descricoes.includes(motivo.id)
-      ) {
-        citacoesDoMotivo++;
-        expect(ids.get(motivo.id)?.[0].textContent).toBe('Ação em andamento.');
-      }
-    }
-    expect(citacoesDoMotivo).toBeGreaterThan(0);
-    tela.store.salvando.set(false);
-    tela.motivoAtual.set(null);
-    tela.detectar();
-    conferirIds();
+  }
+
+  it('mantém ids únicos e referências existentes com edição liberada', () => {
+    montar();
+    expect(idsDuplicados()).toEqual([]);
+    expect(descricoesQuebradas()).toEqual([]);
+  });
+
+  it('mantém ids únicos e referências existentes com edição parada', () => {
+    montar();
+    pararEdicao();
+    expect(idsDuplicados()).toEqual([]);
+    expect(descricoesQuebradas()).toEqual([]);
+    const citacoes = tela.nativo.querySelectorAll(
+      '[aria-describedby~="motivo-da-acao-em-andamento"]',
+    );
+    expect(citacoes.length).toBeGreaterThan(0);
+    expect(tela.nativo.querySelector('#motivo-da-acao-em-andamento')?.textContent).toBe(
+      'Ação em andamento.',
+    );
   });
 });
