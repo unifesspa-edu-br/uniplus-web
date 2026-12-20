@@ -1,4 +1,3 @@
-import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
 import { ChangeDetectionStrategy, Component, computed, inject, Injector } from '@angular/core';
 import { ControlContainer, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -106,7 +105,7 @@ export class PublicacoesDaFaseComponent {
 
   private motivoDoPapel(posicao: number): string | null {
     return primeiroMotivoAtivo([
-      razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
+      this.cronograma.razaoDeEdicaoParada,
       {
         ativa: () => this.produtos[posicao]?.atoCodigo === '',
         valor: this.idDaFase(`produto-${posicao}-papel-sem-ato`),
