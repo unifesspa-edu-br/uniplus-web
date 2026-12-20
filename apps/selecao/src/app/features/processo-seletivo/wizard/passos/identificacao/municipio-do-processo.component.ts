@@ -51,6 +51,7 @@ export class MunicipioDoProcessoComponent {
   }
 
   protected trocar(): void {
+    if (this.bloqueado()) return;
     this.store.patchObjectSection('identificacao', { localidade: null });
     this.gravacao.retirarRecusa('localidade');
     focarAposRenderizar(this.injector, () => this.campoDoMunicipio()?.campoId() ?? null);
