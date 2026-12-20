@@ -19,6 +19,7 @@ import {
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
 import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import { normalizarIdentificadorLegivel } from '../../../shared/identificador-legivel';
+import { motivosDaIdentificacao } from '../motivos-da-identificacao';
 import {
   CAMPOS_NA_ORDEM_DA_TELA,
   type CampoDaIdentificacao,
@@ -75,6 +76,7 @@ export class GravacaoDaIdentificacao {
   private readonly municipio = inject(GravacaoDoMunicipio);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly injector = inject(Injector);
+  private readonly motivo = motivosDaIdentificacao();
 
   /** Resumo da recusa da criação, exibido no passo: uma mensagem por recusa, na ordem recebida. */
   readonly errosDaCriacao = signal<readonly string[]>([]);
@@ -128,7 +130,11 @@ export class GravacaoDaIdentificacao {
 
   /** Os ids que descrevem o campo: a recusa dele, quando há, e a dica que ele já tinha. */
   descritoPor(campo: CampoDaIdentificacao, dica: string | null = null): string | null {
-    return idsDeDescricao(this.erroDoCampo(campo) === null ? null : idDaRecusaDoCampo(campo), dica);
+    return idsDeDescricao(
+      this.motivo.doCampo(campo),
+      this.erroDoCampo(campo) === null ? null : idDaRecusaDoCampo(campo),
+      dica,
+    );
   }
 
   /**
