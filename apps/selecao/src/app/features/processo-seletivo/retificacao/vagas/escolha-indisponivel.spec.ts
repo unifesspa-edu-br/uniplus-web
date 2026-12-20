@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ModalidadesApi } from '@uniplus/shared-data/configuracao';
 import { AppConfigService } from '@uniplus/shared-data/config';
+import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 import {
   TipoRegraCodigo,
   type DocumentoDaConfiguracao,
@@ -16,7 +17,11 @@ import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
 
-it('mostra aviso e preserva o bloco quando a regra gravada não está no catálogo', () => {
+it.each([
+  ['a regra gravada não está no catálogo', false],
+  ['a regra escolhida tem ordem aberta', true],
+])('mostra aviso e preserva o bloco quando %s', (_motivo, ordemAberta) => {
+  const anunciar = vi.fn();
   const regra = (codigo: string, tipo: TipoRegraCodigo) =>
     ({
       codigo,
@@ -27,6 +32,7 @@ it('mostra aviso e preserva o bloco quando a regra gravada não está no catálo
   TestBed.configureTestingModule({
     providers: [
       RetificacaoEmEdicao,
+      { provide: AnuncioDaConclusao, useValue: { anunciar } },
       { provide: ModalidadesApi, useValue: { listar: () => of([]) } },
       { provide: AppConfigService, useValue: { config: () => ({}) } },
     ],
@@ -40,7 +46,20 @@ it('mostra aviso e preserva o bloco quando a regra gravada não está no catálo
           useValue: {
             regras: signal([
               regra('O', TipoRegraCodigo.REGRA_OCUPACAO_VAGAS),
-              regra('P', TipoRegraCodigo.REGRA_OCUPACAO_VAGAS),
+              ordemAberta
+                ? {
+                    ...regra('P', TipoRegraCodigo.REGRA_OCUPACAO_VAGAS),
+                    ordemDeOcupacao: undefined,
+                  }
+                : regra('P', TipoRegraCodigo.REGRA_OCUPACAO_VAGAS),
+              ...(ordemAberta
+                ? [
+                    {
+                      ...regra('Q', TipoRegraCodigo.REGRA_QUADRO_REMANEJAMENTO),
+                      quadroDeRemanejamento: [],
+                    },
+                  ]
+                : []),
             ]),
             situacao: signal('pronta'),
             carregar: vi.fn(),
@@ -60,7 +79,7 @@ it('mostra aviso e preserva o bloco quando a regra gravada não está no catálo
   const edicao = TestBed.inject(RetificacaoEmEdicao);
   const bloco = {
     regraDeOcupacao: { codigo: 'O', versao: '1' },
-    regraDoQuadroDeRemanejamento: { codigo: 'AUSENTE', versao: '1' },
+    regraDoQuadroDeRemanejamento: { codigo: ordemAberta ? 'Q' : 'AUSENTE', versao: '1' },
     ordemDeOcupacao: ['A'],
     quadroDeRemanejamento: [],
   };
@@ -80,7 +99,8 @@ it('mostra aviso e preserva o bloco quando a regra gravada não está no catálo
     .componentInstance.escolher.emit({ codigo: 'P', versao: '1' });
   fixture.detectChanges();
   expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
-    'Esta escolha não pôde ser gravada: a regra gravada no processo não vale mais para estas modalidades.',
+    'Esta escolha não pôde ser gravada: com as regras que o processo já tem, ela não forma um preenchimento válido para estas modalidades.',
   );
+  expect(anunciar).not.toHaveBeenCalled();
   expect(edicao.documento()?.preenchimentoDasVagas).toEqual(bloco);
 });
