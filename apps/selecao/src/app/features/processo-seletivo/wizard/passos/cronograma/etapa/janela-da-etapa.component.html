@@ -9,12 +9,7 @@
 @if (notaDoEnem) {
   <p class="field__hint">Acontece na janela da fase.</p>
 } @else {
-  <div
-    class="form-grid"
-    role="group"
-    [attr.aria-labelledby]="'cr-etapa-janela-titulo-' + posicao"
-    [attr.aria-describedby]="idDoMotivo()"
-  >
+  <div class="form-grid" role="group" [attr.aria-labelledby]="'cr-etapa-janela-titulo-' + posicao">
     <div class="form-field">
       <label class="label" [attr.for]="'cr-etapa-ini-' + posicao">Início</label>
       <input

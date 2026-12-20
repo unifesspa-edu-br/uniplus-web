@@ -39,7 +39,7 @@ describe('Motivo no editor da etapa', () => {
     expect(grupo.getAttribute('aria-describedby')).toBe('motivo-da-acao-em-andamento');
   });
 
-  it('descreve o grupo do período e mantém os campos desabilitados', () => {
+  it('não repete o motivo no grupo do período e mantém os campos desabilitados', () => {
     abrirEtapa();
     bloquear();
     const janela = elemento('sel-janela-da-etapa');
@@ -48,10 +48,29 @@ describe('Motivo no editor da etapa', () => {
     expect(grupo).not.toBeNull();
     expect(grupo?.getAttribute('aria-labelledby')).toBe(titulo.id);
     expect(titulo.id).toBeTruthy();
-    expect(grupo?.getAttribute('aria-describedby')).toContain('motivo-da-acao-em-andamento');
+    expect(grupo?.getAttribute('aria-describedby')?.split(' ') ?? []).not.toContain(
+      'motivo-da-acao-em-andamento',
+    );
     for (const id of ['cr-etapa-ini-0', 'cr-etapa-fim-0']) {
       expect(tela.nativo.querySelector<HTMLInputElement>('#' + id)?.disabled).toBe(true);
     }
+  });
+
+  it('mantém as descrições dos selects sem repetir o motivo', () => {
+    abrirEtapa();
+    const selects = ['cr-etapa-tipo-0', 'cr-etapa-carater-0'].map((id) => elemento('#' + id));
+    const descricoes = selects.map((select) => select.getAttribute('aria-describedby'));
+    bloquear();
+    expect(elemento('#cr-etapa-corpo-0').getAttribute('aria-describedby')).toBe(
+      'motivo-da-acao-em-andamento',
+    );
+    selects.forEach((select, indice) => {
+      expect((select as HTMLSelectElement).disabled).toBe(true);
+      expect(select.getAttribute('aria-describedby')).toBe(descricoes[indice]);
+      expect(select.getAttribute('aria-describedby')?.split(' ') ?? []).not.toContain(
+        'motivo-da-acao-em-andamento',
+      );
+    });
   });
 
   it('mantém as descrições existentes da forma e da regra junto ao motivo', () => {
