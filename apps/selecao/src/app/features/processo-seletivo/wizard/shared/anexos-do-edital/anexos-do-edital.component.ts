@@ -26,7 +26,6 @@ import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
-import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
@@ -131,11 +130,7 @@ export class AnexosDoEditalComponent {
   readonly guardados = computed(() => anexosGuardados(this.anexos()));
 
   readonly semProcesso = computed(() => this.store.processoSeletivoId() === null);
-  private readonly bloqueio = motivoDoBloqueioDosAnexos(
-    this.store,
-    this.lista,
-    inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO),
-  );
+  private readonly bloqueio = motivoDoBloqueioDosAnexos(this.store, this.lista);
   readonly bloqueado = this.bloqueio.bloqueado;
   readonly motivoDoBloqueio = this.bloqueio.motivo;
   readonly idsDoMotivo = IDS_DO_MOTIVO_DOS_ANEXOS;

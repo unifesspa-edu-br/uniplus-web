@@ -12,7 +12,10 @@ import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.servi
 import { AnexosDoEditalComponent } from './anexos-do-edital.component';
 import { anexoDoServidor } from './anexos-do-edital.component.testing';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
-import { IDS_DO_MOTIVO_DOS_ANEXOS } from './motivo-do-bloqueio-dos-anexos';
+import {
+  motivoDoBloqueioDosAnexos,
+  IDS_DO_MOTIVO_DOS_ANEXOS,
+} from './motivo-do-bloqueio-dos-anexos';
 import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 
 describe('Motivo do bloqueio dos anexos do edital', () => {
@@ -165,5 +168,13 @@ describe('Motivo do bloqueio dos anexos do edital', () => {
     detectar();
     const ids = Array.from(host.querySelectorAll('[id]'), (elemento) => elemento.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('omite o motivo em consulta e o informa fora dela', () => {
+    const lista = TestBed.inject(ListaDeAnexosDoRascunho);
+    const bloqueio = TestBed.runInInjectionContext(() => motivoDoBloqueioDosAnexos(store, lista));
+    store.salvando.set(true);
+    expect(bloqueio.motivo()).toBe('edicao-parada');
+    store.publicacaoNaoConfirmada.set(true);
+    expect(bloqueio.motivo()).toBeNull();
   });
 });

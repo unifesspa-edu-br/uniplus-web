@@ -14,7 +14,6 @@ import { UploadItem } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { soFaltaConfirmar } from '../envio-de-arquivo';
 import { EnvioDoEdital } from '../envio-do-edital.service';
-import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { comSituacaoConsultada, estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 import { motivoDoBloqueioDoEdital } from './motivo-do-bloqueio-do-edital';
 import {
@@ -88,11 +87,7 @@ export class EtapasDoEnvioDoEdital {
     () => this.store.draft().identificacao.uploads[0],
   );
   private readonly anexoConfirmado = computed(() => this.anexo()?.fase === 'confirmado');
-  readonly bloqueio = motivoDoBloqueioDoEdital(
-    this.store,
-    this.anexo,
-    inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO),
-  );
+  readonly bloqueio = motivoDoBloqueioDoEdital(this.store, this.anexo);
   readonly anexoBloqueado = this.bloqueio.bloqueado;
 
   /** A retomada precisa do processo e de algo a repetir: o arquivo na memória, ou o PUT já feito. */

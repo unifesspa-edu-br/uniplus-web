@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
+import { motivoDoBloqueioDoEdital } from './motivo-do-bloqueio-do-edital';
 import { AnexoEditalComponent } from './anexo-edital.component';
 import { configurarAnexoEdital, DOIS_DOCUMENTOS_CONFIRMADOS } from './anexo-edital.testing';
 import {
@@ -102,5 +103,14 @@ describe('Motivo do bloqueio do edital', () => {
     detectar();
     const ids = Array.from(host.querySelectorAll('[id]'), (elemento) => elemento.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('omite o motivo em consulta e o informa fora dela', () => {
+    const bloqueio = TestBed.runInInjectionContext(() =>
+      motivoDoBloqueioDoEdital(store, signal(undefined)),
+    );
+    store.salvando.set(true);
+    expect(bloqueio.motivo()).toBe('edicao-parada');
+    store.publicacaoNaoConfirmada.set(true);
+    expect(bloqueio.motivo()).toBeNull();
   });
 });
