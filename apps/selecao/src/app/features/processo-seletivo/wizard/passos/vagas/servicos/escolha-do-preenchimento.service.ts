@@ -131,10 +131,13 @@ export class EscolhaDoPreenchimento {
     effect(() => {
       const geracao = this.store.geracao();
       const consulta = this.store.emConsulta();
+      const aceitaEdicao = this.store.aceitaEdicao();
       const pronta = this.catalogo.situacao() === 'pronta' && !this.catalogos.carregando();
       const ofertas = this.estado.distribuicoes();
       const opcoes = this.opcoes();
-      untracked(() => this.atualizar(geracao, consulta, pronta && ofertas.length > 0, opcoes));
+      untracked(() =>
+        this.atualizar(geracao, consulta || !aceitaEdicao, pronta && ofertas.length > 0, opcoes),
+      );
     });
   }
 

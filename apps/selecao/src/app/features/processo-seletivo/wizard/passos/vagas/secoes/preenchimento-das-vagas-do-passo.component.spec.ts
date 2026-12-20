@@ -76,6 +76,24 @@ function montar() {
 }
 
 describe('Preenchimento das vagas', () => {
+  it.each(['falhou', 'carregando'] as const)(
+    'desabilita a recarga do catálogo em %s durante a gravação e habilita ao terminar',
+    (situacao) => {
+      const p = montar();
+      const catalogo = TestBed.inject(CatalogoDasRegrasDoPreenchimento);
+      vi.spyOn(catalogo, 'situacao').mockReturnValue(situacao);
+      p.store.aceitaEdicao.set(false);
+      p.fixture.detectChanges();
+      const botao = p.tela.querySelector<HTMLButtonElement>('button');
+      expect(botao?.textContent).toContain(
+        situacao === 'falhou' ? 'Tentar de novo' : 'Carregar de novo',
+      );
+      expect(botao?.disabled).toBe(true);
+      p.store.aceitaEdicao.set(true);
+      p.fixture.detectChanges();
+      expect(botao?.disabled).toBe(false);
+    },
+  );
   it('desabilita as regras durante a gravação e habilita ao terminar', () => {
     const p = montar();
     const opcoes = [regra, { ...regra, codigo: 'S' }];
