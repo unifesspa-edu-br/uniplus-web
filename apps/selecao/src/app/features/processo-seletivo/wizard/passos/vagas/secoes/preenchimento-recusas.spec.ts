@@ -47,7 +47,11 @@ function configurar(escolha: object) {
     providers: [
       {
         provide: ProcessoSeletivoStore,
-        useValue: { emConsulta: signal(false), remoteSnapshot: signal(null) },
+        useValue: {
+          emConsulta: signal(false),
+          aceitaEdicao: signal(true),
+          remoteSnapshot: signal(null),
+        },
       },
       { provide: EstadoDoPassoDeVagas, useValue: { distribuicoes: signal([{}]) } },
       { provide: EscolhaDoPreenchimento, useValue: escolha },

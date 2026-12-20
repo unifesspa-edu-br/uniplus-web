@@ -40,6 +40,7 @@
       <sel-regra-do-preenchimento
         legenda="Regra de ocupação das vagas"
         [opcoes]="escolha.opcoes().ocupacao"
+        [desabilitado]="!store.aceitaEdicao()"
         [escolhida]="escolha.escolha().regraDeOcupacao"
         [recusas]="converter(escolha.recusasDe('ocupacao'))"
         (escolher)="escolha.escolher('ocupacao', $event)"
@@ -60,6 +61,7 @@
       <sel-regra-do-preenchimento
         legenda="Regra do quadro de remanejamento"
         [opcoes]="escolha.opcoes().quadro"
+        [desabilitado]="!store.aceitaEdicao()"
         [escolhida]="escolha.escolha().regraDoQuadro"
         [recusas]="converter(escolha.recusasDe('regra-do-quadro'))"
         (escolher)="escolha.escolher('quadro', $event)"
@@ -85,6 +87,7 @@
         <sel-regra-do-preenchimento
           legenda="Momento do remanejamento"
           [opcoes]="escolha.opcoes().momento"
+          [desabilitado]="!store.aceitaEdicao()"
           [escolhida]="escolha.escolha().regraDoMomento"
           [aceitaSemRegra]="true"
           [recusas]="converter(escolha.recusasDe('momento'))"

@@ -129,6 +129,19 @@ describe('escolha do preenchimento', () => {
     expect(servico.escolha().regraDeOcupacao?.codigo).toBe('outra');
   });
 
+  it('mantém a escolha e o bloco quando a edição está bloqueada', () => {
+    regras.set([...regras(), regra(TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, 'outra', ['A'])]);
+    ofertas.set([oferta()]);
+    TestBed.flushEffects();
+    servico.escolher('ocupacao', { codigo: 'ocup', versao: '1' });
+    const escolha = servico.escolha();
+    const bloco = servico.bloco();
+    vi.spyOn(store, 'aceitaEdicao').mockReturnValue(false);
+    servico.escolher('ocupacao', { codigo: 'outra', versao: '1' });
+    expect(servico.escolha()).toEqual(escolha);
+    expect(servico.bloco()).toEqual(bloco);
+  });
+
   it('guarda todas as causas nos grupos e nas linhas indicadas', () => {
     const campos = [
       'regraDeOcupacao.codigo',
