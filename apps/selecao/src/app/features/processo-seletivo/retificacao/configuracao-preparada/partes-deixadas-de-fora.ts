@@ -12,6 +12,7 @@ const PARTES: readonly [Parte, string][] = [
   ['opcoesDeCurso', 'Opções de curso'],
   ['distribuicaoVagas', 'Distribuição de vagas'],
   ['ordemDeRemanejamento', 'Ordem de remanejamento'],
+  ['preenchimentoDasVagas', 'Preenchimento das vagas'],
   ['taxaDeInscricao', 'Taxa de inscrição'],
   ['divulgacao', 'Divulgação'],
   ['classificacao', 'Classificação'],

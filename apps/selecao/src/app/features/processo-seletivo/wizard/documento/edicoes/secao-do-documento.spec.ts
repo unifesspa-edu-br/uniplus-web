@@ -8,6 +8,7 @@ import {
   comLista,
   comSecao,
   emSequencia,
+  naSecao,
 } from './secao-do-documento';
 
 interface Item {
@@ -54,6 +55,12 @@ describe('edição de campo', () => {
 });
 
 describe('edição de seção', () => {
+  it('edita a seção de preenchimento a partir de um documento sem ela', () => {
+    const resultado = naSecao(documentoSemNada(), 'preenchimentoDasVagas', () => ({
+      ordemDeOcupacao: ['AC'],
+    }));
+    expect(resultado.preenchimentoDasVagas).toEqual({ ordemDeOcupacao: ['AC'] });
+  });
   it('não cria a seção quando ela continua sem campos', () => {
     const documento = documentoSemNada();
 

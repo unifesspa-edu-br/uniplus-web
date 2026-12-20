@@ -7,6 +7,7 @@ export type NomeDaSecao =
   | 'identificacao'
   | 'opcoesDeCurso'
   | 'ordemDeRemanejamento'
+  | 'preenchimentoDasVagas'
   | 'taxaDeInscricao'
   | 'classificacao'
   | 'atendimento'
@@ -104,6 +105,7 @@ const SECAO_SEM_CAMPOS: { readonly [S in NomeDaSecao]: SecaoDoDocumento<S> } = {
   identificacao: {},
   opcoesDeCurso: {},
   ordemDeRemanejamento: {},
+  preenchimentoDasVagas: {},
   taxaDeInscricao: {},
   classificacao: {},
   atendimento: {},
