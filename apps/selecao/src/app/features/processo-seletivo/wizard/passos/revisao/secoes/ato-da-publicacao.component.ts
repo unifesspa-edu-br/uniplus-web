@@ -22,6 +22,7 @@ import { RecusasDaPublicacao } from '../../../shared/recusas/recusas-da-publicac
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../../shared/recusas/ordem-das-recusas';
 import { CatalogoDeFases } from '../../cronograma/catalogos/catalogo-de-fases.service';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../../shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { faltaDoAnoDoAto } from '../comando-de-publicacao';
 import { itensDoAto, rotuloDoTipoDeAto } from '../itens-do-ato';
 import { janelaDaInscricao, temFaseDeColetaInscricao } from '../periodo-de-inscricao';
@@ -57,6 +58,10 @@ import { PublicacaoDoProcesso } from '../servicos/publicacao-do-processo.service
 export class AtoDaPublicacaoComponent {
   readonly comAtalhoParaOPasso = input(true);
   protected readonly store = inject(ProcessoSeletivoStore);
+  private readonly motivoAtual = inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO);
+  protected readonly idDoMotivo = computed(() =>
+    this.store.aceitaEdicao() ? null : this.motivoAtual(),
+  );
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly publicacao = inject(PublicacaoDoProcesso);
