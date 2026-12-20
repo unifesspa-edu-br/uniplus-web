@@ -13,6 +13,18 @@ describe('FiltrosDasDecisoesComponent', () => {
     fixture.componentRef.setInput('erroDoNumero', '');
     fixture.detectChanges();
   });
+  it('explica que os filtros estão no estado inicial e não emite ao limpar', () => {
+    const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
+    const botao = fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement;
+    expect(botao.hasAttribute('disabled')).toBe(false);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.getAttribute('aria-describedby')).toBe('sem-filtro-a-limpar');
+    expect(fixture.nativeElement.querySelector('#sem-filtro-a-limpar').textContent).toBe(
+      'Os filtros já estão no estado inicial; não há o que limpar.',
+    );
+    botao.click();
+    expect(emitir).not.toHaveBeenCalled();
+  });
   it('emite só o campo alterado', () => {
     const emitir = vi.spyOn(fixture.componentInstance.filtroMudou, 'emit');
     const selects = fixture.nativeElement.querySelectorAll(
@@ -56,7 +68,11 @@ describe('FiltrosDasDecisoesComponent', () => {
       numeroDaInscricao: '123',
     });
     fixture.detectChanges();
-    (fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement).click();
+    const botao = fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement;
+    expect(botao.hasAttribute('aria-disabled')).toBe(false);
+    expect(botao.hasAttribute('aria-describedby')).toBe(false);
+    botao.click();
+    expect(campo.value).toBe('');
     expect(emitir).toHaveBeenLastCalledWith(FILTRO_PADRAO_DAS_DECISOES);
   });
   it('associa o erro ao campo', () => {

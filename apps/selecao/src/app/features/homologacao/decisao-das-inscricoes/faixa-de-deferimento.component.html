@@ -2,9 +2,9 @@
   <button
     type="button"
     class="btn"
-    [disabled]="carregando() || quantidadeNaPagina() === 0"
-    [attr.aria-describedby]="quantidadeNaPagina() === 0 ? 'nenhuma-decisao-na-pagina' : null"
-    (click)="deferirPagina.emit()"
+    [attr.aria-disabled]="bloqueioDaPagina.bloqueado() ? 'true' : null"
+    [attr.aria-describedby]="bloqueioDaPagina.motivo()"
+    (click)="pedirDeferirPagina()"
   >
     Deferir as desta página ({{ formatar(quantidadeNaPagina()) }})
   </button>
@@ -16,8 +16,9 @@
       <button
         type="button"
         class="btn btn--secondary"
-        [disabled]="carregando()"
-        (click)="deferirTodas.emit()"
+        [attr.aria-disabled]="bloqueioDeTodas.bloqueado() ? 'true' : null"
+        [attr.aria-describedby]="bloqueioDeTodas.motivo()"
+        (click)="pedirDeferirTodas()"
       >
         Deferir {{ formatar(total) }} {{ total === 1 ? 'inscrição' : 'inscrições' }} do filtro
       </button>

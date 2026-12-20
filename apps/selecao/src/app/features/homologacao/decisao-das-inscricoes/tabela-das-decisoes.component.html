@@ -18,6 +18,7 @@
         </thead>
         <tbody>
           @for (linha of linhas(); track linha.inscricao.id; let indice = $index) {
+            @let bloqueio = bloqueioDaLinha(linha, indice);
             <tr>
               <td data-label="Inscrição">
                 {{
@@ -53,12 +54,9 @@
                       type="button"
                       class="btn btn--sm"
                       [attr.aria-label]="'Deferir ' + linha.nomeAcessivel"
-                      [disabled]="carregando()"
-                      [attr.aria-disabled]="!linha.podeDeferir ? 'true' : null"
-                      [attr.aria-describedby]="
-                        !linha.podeDeferir ? 'bloqueio-decisao-' + indice : null
-                      "
-                      (click)="aoDeferir(linha)"
+                      [attr.aria-disabled]="bloqueio.bloqueado ? 'true' : null"
+                      [attr.aria-describedby]="bloqueio.motivo"
+                      (click)="aoDeferir(linha, indice)"
                     >
                       Deferir
                     </button>
@@ -72,8 +70,9 @@
                       type="button"
                       class="btn btn--secondary btn--sm"
                       [attr.aria-label]="'Indeferir ' + linha.nomeAcessivel"
-                      [disabled]="carregando()"
-                      (click)="indeferir.emit(linha)"
+                      [attr.aria-disabled]="carregando() ? 'true' : null"
+                      [attr.aria-describedby]="carregando() ? idDoEstado() : null"
+                      (click)="aoIndeferir(linha)"
                     >
                       Indeferir
                     </button>

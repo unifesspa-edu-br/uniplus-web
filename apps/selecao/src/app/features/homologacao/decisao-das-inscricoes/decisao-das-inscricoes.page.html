@@ -7,7 +7,7 @@
   </div>
   }
 </ui-page-header>
-<p class="sr-only" role="status" aria-live="polite">
+<p [id]="idDoEstado" class="sr-only" role="status" aria-live="polite">
   {{ estado.lista.carregando() ? 'Carregando inscrições' : resultado() }}
 </p>
 @switch (estado.acesso()) { @case ('verificando') {
@@ -49,6 +49,7 @@
 </ui-alert>
 } @if (estado.podeAgir()) {
 <sel-faixa-de-deferimento
+  [idDoEstado]="idDoEstado"
   [quantidadeNaPagina]="estado.quantidadeParaDeferirNaPagina()"
   [totalDoFiltro]="estado.total()"
   [filtroPermiteTodas]="estado.filtroPermiteTodas()"
@@ -64,6 +65,7 @@
 @if (local(); as local) {
 <div [attr.aria-busy]="estado.lista.carregando() ? 'true' : null">
   <sel-tabela-das-decisoes
+    [idDoEstado]="idDoEstado"
     [linhas]="estado.linhas()"
     [carregando]="estado.lista.carregando()"
     [podeAgir]="estado.podeAgir()"

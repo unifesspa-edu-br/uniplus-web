@@ -87,9 +87,11 @@ describe('DecisaoDasInscricoesPage: filtro', () => {
       sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
     });
     await atualizar(fixture);
-    expect(fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').disabled).toBe(
-      true,
+    const botaoEmCarregamento = fixture.nativeElement.querySelector(
+      'sel-faixa-de-deferimento button',
     );
+    expect(botaoEmCarregamento.getAttribute('aria-disabled')).toBe('true');
+    expect(botaoEmCarregamento.hasAttribute('disabled')).toBe(false);
     lista(http, url).flush([], { headers: { 'X-Total-Count': '3' } });
     await atualizar(fixture);
     const faixaAtual = fixture.nativeElement.querySelector('sel-faixa-de-deferimento');

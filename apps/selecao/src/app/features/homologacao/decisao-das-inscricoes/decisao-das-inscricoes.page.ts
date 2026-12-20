@@ -58,6 +58,7 @@ import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
   styleUrl: './decisao-das-inscricoes.page.css',
 })
 export class DecisaoDasInscricoesPage {
+  protected readonly idDoEstado = 'estado-da-lista-de-decisoes';
   private readonly rota = inject(ActivatedRoute);
   private readonly parametros = toSignal(this.rota.paramMap, {
     requireSync: true,
