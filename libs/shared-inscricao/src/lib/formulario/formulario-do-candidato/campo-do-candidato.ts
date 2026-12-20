@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { digitosDoTelefone, formatarTelefone } from '@uniplus/shared-utils';
+import { digitosDoTelefone, formatarTelefone, idsDeDescricao } from '@uniplus/shared-utils';
 
 import { DadoRevelavelComponent } from '@uniplus/shared-ui/components';
 import { ValorDeMunicipioComponent } from '@uniplus/shared-ui/components';
@@ -52,12 +52,12 @@ import { problemasDasEscolhas } from './validacao-das-escolhas';
     '[attr.tabindex]': 'nomeSocialFixo() ? -1 : null',
     '[attr.role]': "nomeSocialFixo() ? 'group' : null",
     '[attr.aria-labelledby]': "nomeSocialFixo() ? id() + '-rotulo' : null",
-    '[attr.aria-describedby]':
-      "nomeSocialFixo() ? (descritoPor() ? descritoPor() + ' ' : '') + id() : null",
+    '[attr.aria-describedby]': 'nomeSocialFixo() ? idsDeDescricao(descritoPor(), id()) : null',
   },
   templateUrl: './campo-do-candidato.html',
 })
 export class CampoDoCandidatoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly noPasso = input.required<CampoNoPasso>();
   readonly resposta = input<ValorJson | undefined>(undefined);
   /** A resposta à UF de que o campo de município depende. */
@@ -245,18 +245,15 @@ export class CampoDoCandidatoComponent {
     ...this.problemasDasEscolhas(),
   ]);
 
-  protected readonly descritoPor = computed(
-    () =>
-      [
-        this.apresentacao().ajuda ? `${this.id()}-ajuda` : null,
-        this.controle() === 'fixa' ? `${this.id()}-fixa` : null,
-        this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,
-        this.dicaDaData() ? `${this.id()}-faixa` : null,
-        this.dicaDasEscolhas() ? `${this.id()}-escolhas` : null,
-        this.problemas().length > 0 ? `${this.id()}-erro` : null,
-      ]
-        .filter((id) => id !== null)
-        .join(' ') || null,
+  protected readonly descritoPor = computed(() =>
+    idsDeDescricao(
+      this.apresentacao().ajuda ? `${this.id()}-ajuda` : null,
+      this.controle() === 'fixa' ? `${this.id()}-fixa` : null,
+      this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,
+      this.dicaDaData() ? `${this.id()}-faixa` : null,
+      this.dicaDasEscolhas() ? `${this.id()}-escolhas` : null,
+      this.problemas().length > 0 ? `${this.id()}-erro` : null,
+    ),
   );
 
   /** A última resposta que o endereço deu, para reconhecer a que volta dela. */
@@ -301,11 +298,7 @@ export class CampoDoCandidatoComponent {
   }
 
   protected descricaoDaOpcao(codigo: string, orientacao: string | null | undefined): string | null {
-    return (
-      [this.descritoPor(), orientacao ? this.idDaOrientacao(codigo) : null]
-        .filter(Boolean)
-        .join(' ') || null
-    );
+    return idsDeDescricao(this.descritoPor(), orientacao ? this.idDaOrientacao(codigo) : null);
   }
 
   protected escolhido(codigo: string): boolean {

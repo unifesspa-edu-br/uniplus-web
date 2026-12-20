@@ -25,6 +25,7 @@ import {
 } from './condicoes/valor-da-condicao';
 import { comparaComLista } from '../formulario-do-candidato/interpretador/predicado';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 /**
  * Uma condição sobre um dado do candidato: o dado, a comparação e o valor.
@@ -325,13 +326,12 @@ export class CondicaoDeDadoComponent {
   });
 
   /** Os ids das notas que descrevem o controle de valor — só as que existem na tela. */
-  protected readonly ligacoes = computed(() => {
-    const ids = [
-      this.alcance() !== '' ? this.idDe('alcance') : '',
-      this.erro() !== '' ? this.idDe('erro') : '',
-    ].filter((id) => id !== '');
-    return ids.length > 0 ? ids.join(' ') : null;
-  });
+  protected readonly ligacoes = computed(() =>
+    idsDeDescricao(
+      this.alcance() !== '' ? this.idDe('alcance') : null,
+      this.erro() !== '' ? this.idDe('erro') : null,
+    ),
+  );
 
   protected idDe(parte: string): string {
     return `${this.idBase()}-${parte}`;
