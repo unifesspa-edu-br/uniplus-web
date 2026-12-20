@@ -2,7 +2,7 @@
   <section aria-labelledby="retificacao-preenchimento-titulo">
     <h2 id="retificacao-preenchimento-titulo">Preenchimento das vagas</h2>
     @if (grupos().semCampo.length) {
-      <div role="alert">
+      <div role="alert" tabindex="-1" [attr.data-ordem-da-recusa]="grupos().semCampo[0]?.ordem">
         <sel-recusas-do-campo id="retificacao-preenchimento-geral" [recusas]="grupos().semCampo" />
       </div>
     }
@@ -28,6 +28,7 @@
       <fieldset class="step-card">
         <legend>Preenchimento das vagas</legend>
         <div
+          tabindex="-1"
           [attr.aria-invalid]="grupos().ocupacao.length ? 'true' : null"
           [attr.aria-describedby]="grupos().ocupacao.length ? 'retificacao-recusa-ocupacao' : null"
           [attr.data-ordem-da-recusa]="grupos().ocupacao[0]?.ordem"
@@ -39,7 +40,7 @@
             [escolhida]="escolha.escolha().regraDeOcupacao"
             [mostraOpcaoUnica]="false"
             [somenteLeitura]="distribuicao.temOfertaAberta()"
-            (escolher)="escolha.escolher('ocupacao', $event)"
+            (escolher)="escolha.escolher('ocupacao', $event); regraAlterada.emit('ocupacao')"
           />
           <sel-recusas-do-campo id="retificacao-recusa-ocupacao" [recusas]="grupos().ocupacao" />
         </div>
@@ -48,10 +49,13 @@
             [ordem]="bloco.ordemDeOcupacao ?? []"
             [rotulos]="rotulos()"
             [recusasDoBloco]="grupos().ordem"
+            [ordemDaRecusaDoBloco]="grupos().ordem[0]?.ordem"
             [detalhesDasRecusas]="linhasDaOrdem()"
+            [ordensDasRecusas]="linhasDaOrdem()"
           />
         }
         <div
+          tabindex="-1"
           [attr.aria-invalid]="grupos().quadro.length ? 'true' : null"
           [attr.aria-describedby]="grupos().quadro.length ? 'retificacao-recusa-quadro' : null"
           [attr.data-ordem-da-recusa]="grupos().quadro[0]?.ordem"
@@ -63,7 +67,7 @@
             [escolhida]="escolha.escolha().regraDoQuadro"
             [mostraOpcaoUnica]="false"
             [somenteLeitura]="distribuicao.temOfertaAberta()"
-            (escolher)="escolha.escolher('quadro', $event)"
+            (escolher)="escolha.escolher('quadro', $event); regraAlterada.emit('quadro')"
           />
           <sel-recusas-do-campo id="retificacao-recusa-quadro" [recusas]="grupos().quadro" />
         </div>
@@ -72,7 +76,9 @@
             [linhas]="normalizarLinhasDoQuadro(bloco.quadroDeRemanejamento ?? [])"
             [rotulos]="rotulos()"
             [recusas]="grupos().blocoQuadro"
+            [ordemDaRecusaDoBloco]="grupos().blocoQuadro[0]?.ordem"
             [recusasPorLinha]="linhasDoQuadro()"
+            [ordensDasRecusas]="linhasDoQuadro()"
           />
         }
         @if (
@@ -81,6 +87,7 @@
           grupos().momento.length
         ) {
           <div
+            tabindex="-1"
             [attr.aria-invalid]="grupos().momento.length ? 'true' : null"
             [attr.aria-describedby]="grupos().momento.length ? 'retificacao-recusa-momento' : null"
             [attr.data-ordem-da-recusa]="grupos().momento[0]?.ordem"
@@ -93,7 +100,7 @@
               [mostraOpcaoUnica]="false"
               [aceitaSemRegra]="true"
               [somenteLeitura]="distribuicao.temOfertaAberta()"
-              (escolher)="escolha.escolher('momento', $event)"
+              (escolher)="escolha.escolher('momento', $event); regraAlterada.emit('momento')"
             />
             <sel-recusas-do-campo id="retificacao-recusa-momento" [recusas]="grupos().momento" />
           </div>

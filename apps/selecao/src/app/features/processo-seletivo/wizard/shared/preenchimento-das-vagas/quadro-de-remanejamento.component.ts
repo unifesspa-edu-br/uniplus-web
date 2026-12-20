@@ -17,7 +17,9 @@ export class QuadroDeRemanejamentoComponent {
   readonly definidoNoCadastro = input(false);
   readonly ligacoes = input<readonly { modalidadeCodigo: string; id: string }[]>([]);
   readonly recusas = input<readonly RecusaDoCampo[]>([]);
+  readonly ordemDaRecusaDoBloco = input<number | undefined>();
   readonly recusasPorLinha = input<Readonly<Record<number, readonly RecusaDoCampo[]>>>({});
+  readonly ordensDasRecusas = input<Readonly<Record<number, readonly { ordem: number }[]>>>({});
 
   nome(codigo: string): string {
     const nome = this.rotulos()[codigo];

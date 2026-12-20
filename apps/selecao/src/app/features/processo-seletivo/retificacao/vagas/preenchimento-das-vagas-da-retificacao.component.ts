@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  output,
   Injector,
   DestroyRef,
   signal,
@@ -44,6 +45,7 @@ import { normalizarLinhasDoQuadro } from './normalizar-linhas-do-quadro';
 })
 export class PreenchimentoDasVagasDaRetificacaoComponent {
   protected readonly normalizarLinhasDoQuadro = normalizarLinhasDoQuadro;
+  readonly regraAlterada = output<'ocupacao' | 'quadro' | 'momento'>();
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   protected readonly grupos = computed(() => recusasPorGrupoDoPreenchimento(this.recusas()));
   protected readonly linhasDaOrdem = computed(() =>

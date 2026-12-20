@@ -13,5 +13,7 @@ export class OrdemDeOcupacaoComponent {
   readonly ordem = input<readonly string[]>([]);
   readonly rotulos = input<Readonly<Record<string, string>>>({});
   readonly detalhesDasRecusas = input<Readonly<Record<number, readonly RecusaDoCampo[]>>>({});
+  readonly ordensDasRecusas = input<Readonly<Record<number, readonly { ordem: number }[]>>>({});
   readonly recusasDoBloco = input<readonly RecusaDoCampo[]>([]);
+  readonly ordemDaRecusaDoBloco = input<number | undefined>();
 }

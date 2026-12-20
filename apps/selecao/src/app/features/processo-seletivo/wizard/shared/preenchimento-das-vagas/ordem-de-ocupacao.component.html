@@ -1,9 +1,11 @@
-<ui-recusa-do-campo [recusas]="recusasDoBloco()" />
+<div tabindex="-1" [attr.data-ordem-da-recusa]="ordemDaRecusaDoBloco()">
+  <ui-recusa-do-campo [recusas]="recusasDoBloco()" />
+</div>
 <ol>
   @for (codigo of ordem(); track codigo; let indice = $index) {
-    <li>
+    <li tabindex="-1" [attr.data-ordem-da-recusa]="ordensDasRecusas()[indice]?.[0]?.ordem">
       {{ codigo }}{{ rotulos()[codigo] ? ' — ' + rotulos()[codigo] : '' }}
-      <ui-recusa-do-campo [recusas]="detalhesDasRecusas()[indice] ?? []" />
+      <ui-recusa-do-campo [recusas]="detalhesDasRecusas()[indice]" />
     </li>
   }
 </ol>
