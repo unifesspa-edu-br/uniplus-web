@@ -26,6 +26,7 @@ export class RegraDoPreenchimentoComponent {
   readonly aceitaSemRegra = input(false);
   readonly recusas = input<readonly RecusaDoCampo[]>([]);
   readonly somenteLeitura = input(false);
+  readonly mostraOpcaoUnica = input(true);
   readonly desabilitado = input(false);
   readonly escolher = output<RegraEscolhida | null>();
   protected readonly id = `regra-preenchimento-${++proximoId}`;
@@ -35,7 +36,9 @@ export class RegraDoPreenchimentoComponent {
     ),
   );
   protected readonly exibida = computed(() =>
-    this.opcoes().length === 1 && !this.aceitaSemRegra() ? this.opcoes()[0] : this.selecionada(),
+    this.mostraOpcaoUnica() && !this.aceitaSemRegra() && this.opcoes().length === 1
+      ? this.opcoes()[0]
+      : this.selecionada(),
   );
   protected readonly explicada = computed(() => explicarRegra(this.exibida()));
   protected readonly valor = computed(() => {

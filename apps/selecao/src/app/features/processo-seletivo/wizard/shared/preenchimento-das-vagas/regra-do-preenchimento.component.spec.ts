@@ -65,6 +65,16 @@ describe('RegraDoPreenchimentoComponent', () => {
     expect(f.nativeElement.querySelector('input')).toBeNull();
     expect(receber).not.toHaveBeenCalled();
   });
+  it('não apresenta a opção única como escolhida quando essa exibição está desativada', () => {
+    const f = montar([regra]);
+    f.componentRef.setInput('mostraOpcaoUnica', false);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Não informada');
+    expect(f.nativeElement.textContent).not.toContain('Regra A — versão 1');
+    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '1' });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Regra A — versão 1');
+  });
   it('mostra versões distintas e emite a escolha', () => {
     const f = montar([regra, outra]);
     const receber = vi.fn();
