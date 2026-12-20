@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   Injector,
   DestroyRef,
   signal,
@@ -19,6 +20,9 @@ import { QuadroDeRemanejamentoComponent } from '../../wizard/shared/preenchiment
 import { RegraDoPreenchimentoComponent } from '../../wizard/shared/preenchimento-das-vagas/regra-do-preenchimento.component';
 import { PreenchimentoDasVagasDaRetificacao } from './preenchimento-das-vagas-da-retificacao.service';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
+import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
+import { recusasPorGrupoDoPreenchimento } from './recusas-por-grupo-do-preenchimento';
 import { normalizarLinhasDoQuadro } from './normalizar-linhas-do-quadro';
 
 @Component({
@@ -28,6 +32,7 @@ import { normalizarLinhasDoQuadro } from './normalizar-linhas-do-quadro';
     OrdemDeOcupacaoComponent,
     QuadroDeRemanejamentoComponent,
     RegraDoPreenchimentoComponent,
+    RecusasDoCampoComponent,
   ],
   providers: [
     PreenchimentoDasVagasDaRetificacao,
@@ -39,6 +44,14 @@ import { normalizarLinhasDoQuadro } from './normalizar-linhas-do-quadro';
 })
 export class PreenchimentoDasVagasDaRetificacaoComponent {
   protected readonly normalizarLinhasDoQuadro = normalizarLinhasDoQuadro;
+  readonly recusas = input<readonly RecusaOrdenada[]>([]);
+  protected readonly grupos = computed(() => recusasPorGrupoDoPreenchimento(this.recusas()));
+  protected readonly linhasDaOrdem = computed(() =>
+    Object.fromEntries(this.grupos().linhasDaOrdem),
+  );
+  protected readonly linhasDoQuadro = computed(() =>
+    Object.fromEntries(this.grupos().linhasDoQuadro),
+  );
   protected readonly escolha = inject(PreenchimentoDasVagasDaRetificacao);
   protected readonly distribuicao = inject(RegrasDeDistribuicaoDoDocumento);
   private readonly catalogo = inject(CatalogoDasRegrasDoPreenchimento);

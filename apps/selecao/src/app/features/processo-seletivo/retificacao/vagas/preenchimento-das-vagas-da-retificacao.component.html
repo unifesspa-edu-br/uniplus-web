@@ -1,6 +1,11 @@
 @if (escolha.conjunto().length) {
   <section aria-labelledby="retificacao-preenchimento-titulo">
     <h2 id="retificacao-preenchimento-titulo">Preenchimento das vagas</h2>
+    @if (grupos().semCampo.length) {
+      <div role="alert">
+        <sel-recusas-do-campo id="retificacao-preenchimento-geral" [recusas]="grupos().semCampo" />
+      </div>
+    }
     @if (situacao() !== 'pronta') {
       <p>
         {{
@@ -22,44 +27,76 @@
       }
       <fieldset class="step-card">
         <legend>Preenchimento das vagas</legend>
-        <sel-regra-do-preenchimento
-          data-grupo-foco="ocupacao"
-          legenda="Regra de ocupação das vagas"
-          [opcoes]="escolha.opcoes().ocupacao"
-          [escolhida]="escolha.escolha().regraDeOcupacao"
-          [mostraOpcaoUnica]="false"
-          [somenteLeitura]="distribuicao.temOfertaAberta()"
-          (escolher)="escolha.escolher('ocupacao', $event)"
-        />
+        <div
+          [attr.aria-invalid]="grupos().ocupacao.length ? 'true' : null"
+          [attr.aria-describedby]="grupos().ocupacao.length ? 'retificacao-recusa-ocupacao' : null"
+          [attr.data-ordem-da-recusa]="grupos().ocupacao[0]?.ordem"
+        >
+          <sel-regra-do-preenchimento
+            data-grupo-foco="ocupacao"
+            legenda="Regra de ocupação das vagas"
+            [opcoes]="escolha.opcoes().ocupacao"
+            [escolhida]="escolha.escolha().regraDeOcupacao"
+            [mostraOpcaoUnica]="false"
+            [somenteLeitura]="distribuicao.temOfertaAberta()"
+            (escolher)="escolha.escolher('ocupacao', $event)"
+          />
+          <sel-recusas-do-campo id="retificacao-recusa-ocupacao" [recusas]="grupos().ocupacao" />
+        </div>
         @if (escolha.bloco(); as bloco) {
-          <sel-ordem-de-ocupacao [ordem]="bloco.ordemDeOcupacao ?? []" [rotulos]="rotulos()" />
+          <sel-ordem-de-ocupacao
+            [ordem]="bloco.ordemDeOcupacao ?? []"
+            [rotulos]="rotulos()"
+            [recusasDoBloco]="grupos().ordem"
+            [detalhesDasRecusas]="linhasDaOrdem()"
+          />
         }
-        <sel-regra-do-preenchimento
-          data-grupo-foco="quadro"
-          legenda="Regra do quadro de remanejamento"
-          [opcoes]="escolha.opcoes().quadro"
-          [escolhida]="escolha.escolha().regraDoQuadro"
-          [mostraOpcaoUnica]="false"
-          [somenteLeitura]="distribuicao.temOfertaAberta()"
-          (escolher)="escolha.escolher('quadro', $event)"
-        />
+        <div
+          [attr.aria-invalid]="grupos().quadro.length ? 'true' : null"
+          [attr.aria-describedby]="grupos().quadro.length ? 'retificacao-recusa-quadro' : null"
+          [attr.data-ordem-da-recusa]="grupos().quadro[0]?.ordem"
+        >
+          <sel-regra-do-preenchimento
+            data-grupo-foco="quadro"
+            legenda="Regra do quadro de remanejamento"
+            [opcoes]="escolha.opcoes().quadro"
+            [escolhida]="escolha.escolha().regraDoQuadro"
+            [mostraOpcaoUnica]="false"
+            [somenteLeitura]="distribuicao.temOfertaAberta()"
+            (escolher)="escolha.escolher('quadro', $event)"
+          />
+          <sel-recusas-do-campo id="retificacao-recusa-quadro" [recusas]="grupos().quadro" />
+        </div>
         @if (escolha.bloco(); as bloco) {
           <sel-quadro-de-remanejamento
             [linhas]="normalizarLinhasDoQuadro(bloco.quadroDeRemanejamento ?? [])"
             [rotulos]="rotulos()"
+            [recusas]="grupos().blocoQuadro"
+            [recusasPorLinha]="linhasDoQuadro()"
           />
         }
-        @if (escolha.opcoes().momento.length || escolha.escolha().regraDoMomento) {
-          <sel-regra-do-preenchimento
-            data-grupo-foco="momento"
-            legenda="Momento do remanejamento"
-            [opcoes]="escolha.opcoes().momento"
-            [escolhida]="escolha.escolha().regraDoMomento"
-            [mostraOpcaoUnica]="false"
-            [aceitaSemRegra]="true"
-            [somenteLeitura]="distribuicao.temOfertaAberta()"
-            (escolher)="escolha.escolher('momento', $event)"
-          />
+        @if (
+          escolha.opcoes().momento.length ||
+          escolha.escolha().regraDoMomento ||
+          grupos().momento.length
+        ) {
+          <div
+            [attr.aria-invalid]="grupos().momento.length ? 'true' : null"
+            [attr.aria-describedby]="grupos().momento.length ? 'retificacao-recusa-momento' : null"
+            [attr.data-ordem-da-recusa]="grupos().momento[0]?.ordem"
+          >
+            <sel-regra-do-preenchimento
+              data-grupo-foco="momento"
+              legenda="Momento do remanejamento"
+              [opcoes]="escolha.opcoes().momento"
+              [escolhida]="escolha.escolha().regraDoMomento"
+              [mostraOpcaoUnica]="false"
+              [aceitaSemRegra]="true"
+              [somenteLeitura]="distribuicao.temOfertaAberta()"
+              (escolher)="escolha.escolher('momento', $event)"
+            />
+            <sel-recusas-do-campo id="retificacao-recusa-momento" [recusas]="grupos().momento" />
+          </div>
         }
         @if (escolha.aviso(); as aviso) {
           <p role="status">{{ aviso }}</p>
