@@ -7,6 +7,9 @@
   }
 </p>
 @if (!store.emConsulta()) {
+  @if (catalogos.carregando()) {
+    <span class="sr-only" id="desemp-catalogos-carregando">{{ textoDoCarregamento }}</span>
+  }
   <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.leitura" />
 }
 
@@ -119,6 +122,7 @@
       class="step-section"
       role="group"
       [attr.aria-label]="'Critério de desempate ' + (indice + 1)"
+      [attr.aria-describedby]="paradaDaEdicao.idDoMotivo()"
       [indice]="indice"
       [criterio]="criterio"
       [ultimo]="last"
@@ -144,7 +148,8 @@
     class="btn btn--outline btn--sm"
     type="button"
     id="desempate-acrescentar"
-    [disabled]="!store.aceitaEdicao()"
+    [attr.aria-disabled]="paradaDaEdicao.parada() ? 'true' : null"
+    [attr.aria-describedby]="paradaDaEdicao.idDoMotivo()"
     (click)="edicao.acrescentar()"
   >
     + Acrescentar critério
