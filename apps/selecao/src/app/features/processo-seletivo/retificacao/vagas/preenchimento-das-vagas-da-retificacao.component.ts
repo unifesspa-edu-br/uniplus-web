@@ -54,7 +54,12 @@ export class PreenchimentoDasVagasDaRetificacaoComponent {
   ): void {
     if (this.escolha.escolher(parte, regra)) this.regraAlterada.emit(parte);
   }
-  protected readonly grupos = computed(() => recusasPorGrupoDoPreenchimento(this.recusas()));
+  protected readonly grupos = computed(() =>
+    recusasPorGrupoDoPreenchimento(this.recusas(), {
+      regras: this.escolha.conjunto().length > 0 && this.situacao() === 'pronta',
+      bloco: this.escolha.bloco() !== null,
+    }),
+  );
   protected readonly linhasDaOrdem = computed(() =>
     Object.fromEntries(this.grupos().linhasDaOrdem),
   );

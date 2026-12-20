@@ -59,6 +59,11 @@ function recusa(campo: string) {
   };
 }
 
+function abrirSemBloco(temModalidade: boolean): void {
+  const documento = temModalidade ? { distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }] } : {};
+  TestBed.inject(RetificacaoEmEdicao).abrir({ id: 'p', versao: 1, etag: 'v', documento: documento as DocumentoDaConfiguracao });
+}
+
 it.each([
   ['ordemDeOcupacao/0', 'sel-ordem-de-ocupacao li'],
   ['quadroDeRemanejamento/0', 'tbody td div'],
@@ -87,5 +92,23 @@ it('foca o alerta geral quando não há modalidades', () => {
   expect(focarPrimeiraRecusa(tela)).toBe(true);
   expect(document.activeElement).toBe(tela.querySelector('[role="alert"]'));
   expect(tela.querySelector('fieldset')).toBeNull();
+  tela.remove();
+});
+
+it.each([
+  ['regraDeOcupacao', false],
+  ['ordemDeOcupacao/1', true],
+  ['quadroDeRemanejamento/0', true],
+])('foca o alerta para %s quando o destino está ausente', (campo, temModalidade) => {
+  abrirSemBloco(temModalidade);
+  const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+  fixture.componentRef.setInput('recusas', [recusa(campo)]);
+  fixture.detectChanges();
+  const tela = fixture.nativeElement as HTMLElement;
+  document.body.appendChild(tela);
+  expect(tela.querySelector('[role="alert"]')?.textContent).toContain('Recusa');
+  expect(focarPrimeiraRecusa(tela)).toBe(true);
+  expect(document.activeElement).toBe(tela.querySelector('[role="alert"]'));
+  if (!temModalidade) expect(tela.querySelector('fieldset')).toBeNull();
   tela.remove();
 });

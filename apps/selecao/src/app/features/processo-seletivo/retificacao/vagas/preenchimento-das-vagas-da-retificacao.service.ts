@@ -42,7 +42,11 @@ export class PreenchimentoDasVagasDaRetificacao {
     escolha: PreenchimentoEscolhido;
     explicitas: readonly Parte[];
   } | null>(null);
-  readonly aviso = signal<string | null>(null);
+  private readonly avisoInterno = signal<{ revisao: number; texto: string } | null>(null);
+  readonly aviso = computed(() => {
+    const aviso = this.avisoInterno();
+    return aviso?.revisao === this.edicao.revisaoDaEdicao() ? aviso.texto : null;
+  });
   readonly bloco = computed(() => {
     const documento = this.edicao.documento();
     return documento ? preenchimentoDoDocumento(documento) : null;
@@ -95,6 +99,7 @@ export class PreenchimentoDasVagasDaRetificacao {
   private propor(proposta: PreenchimentoEscolhido, parte?: Parte): boolean {
     if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return false;
     const escolha = this.bloco() ? proposta : refazerEscolhas(proposta, this.opcoes()).escolha;
+    this.anunciarPerda(proposta, escolha);
     const calculado = blocoDoPreenchimento(escolha, this.opcoes());
     const anterior = this.bloco();
     if (!calculado) {
@@ -107,17 +112,31 @@ export class PreenchimentoDasVagasDaRetificacao {
     return true;
   }
 
+  private anunciarPerda(proposta: PreenchimentoEscolhido, escolha: PreenchimentoEscolhido): void {
+    if (!this.bloco() && this.escolhasPerdidas(this.escolhasExplicitas(), proposta, escolha).length)
+      this.anunciar();
+  }
+
   private atualizarParte(
     anterior: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>,
     calculado: NonNullable<ReturnType<typeof blocoDoPreenchimento>>,
     parte: Parte,
   ): NonNullable<ReturnType<typeof preenchimentoDoDocumento>> {
-    return {
-      ...anterior,
-      ...(parte === 'ocupacao' && { regraDeOcupacao: calculado.regraDeOcupacao, ordemDeOcupacao: calculado.ordemDeOcupacao }),
-      ...(parte === 'quadro' && { regraDoQuadroDeRemanejamento: calculado.regraDoQuadroDeRemanejamento, quadroDeRemanejamento: calculado.quadroDeRemanejamento }),
-      ...(parte === 'momento' && { regraDoMomentoDoRemanejamento: calculado.regraDoMomentoDoRemanejamento }),
-    };
+    if (parte === 'ocupacao')
+      return {
+        ...anterior,
+        regraDeOcupacao: calculado.regraDeOcupacao,
+        ordemDeOcupacao: calculado.ordemDeOcupacao,
+      };
+    if (parte === 'quadro') return this.atualizarQuadro(anterior, calculado);
+    return { ...anterior, regraDoMomentoDoRemanejamento: calculado.regraDoMomentoDoRemanejamento };
+  }
+
+  private atualizarQuadro(
+    anterior: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>,
+    calculado: NonNullable<ReturnType<typeof blocoDoPreenchimento>>,
+  ): NonNullable<ReturnType<typeof preenchimentoDoDocumento>> {
+    return { ...anterior, regraDoQuadroDeRemanejamento: calculado.regraDoQuadroDeRemanejamento, quadroDeRemanejamento: calculado.quadroDeRemanejamento };
   }
 
   private guardarEscolha(
@@ -127,7 +146,6 @@ export class PreenchimentoDasVagasDaRetificacao {
   ): void {
     const explicitas = this.escolhasExplicitas();
     const perdidas = this.escolhasPerdidas(explicitas, proposta, escolha);
-    if (perdidas.length) this.anunciar();
     this.andamento.set({
       revisao: this.edicao.revisaoDaEdicao(),
       escolha,
@@ -151,7 +169,7 @@ export class PreenchimentoDasVagasDaRetificacao {
   }
 
   private anunciar(): void {
-    this.aviso.set(AVISO);
+    this.avisoInterno.set({ revisao: this.edicao.revisaoDaEdicao(), texto: AVISO });
     this.anuncio.anunciar(AVISO);
   }
 
