@@ -20,18 +20,18 @@ describe('Cronograma: foco ao mover fase', () => {
     tela.detectar();
   }
 
-  it('ao subir a segunda fase, foca Descer da mesma fase', async () => {
+  it('ao subir a segunda fase até o topo, mantém o foco em Subir', async () => {
     tela.comFases(ID_INSCRICAO, ID_AVALIACAO, ID_RESULTADO);
     await mover('subir', 1);
     expect(tela.cronograma.fases.at(0).controls.codigo.value).toBe('AVALIACAO');
-    expect(document.activeElement?.id).toBe('cr-fase-descer-0');
+    expect(document.activeElement?.id).toBe('cr-fase-subir-0');
   });
 
-  it('ao descer a penúltima fase, foca Subir da mesma fase', async () => {
+  it('ao descer a penúltima fase até o fim, mantém o foco em Descer', async () => {
     tela.comFases(ID_INSCRICAO, ID_AVALIACAO, ID_RESULTADO);
     await mover('descer', 1);
     expect(tela.cronograma.fases.at(2).controls.codigo.value).toBe('AVALIACAO');
-    expect(document.activeElement?.id).toBe('cr-fase-subir-2');
+    expect(document.activeElement?.id).toBe('cr-fase-descer-2');
   });
 
   it('mantém o foco no botão acionado ao mover para uma posição intermediária', async () => {
@@ -42,10 +42,10 @@ describe('Cronograma: foco ao mover fase', () => {
     expect(document.activeElement?.id).toBe('cr-fase-descer-1');
   });
 
-  it('com duas fases, subir a segunda foca o botão Descer dela na primeira posição', async () => {
+  it('com duas fases, subir a segunda mantém o foco em Subir na primeira posição', async () => {
     tela.comFases(ID_INSCRICAO, ID_AVALIACAO);
     await mover('subir', 1);
     expect(tela.cronograma.fases.at(0).controls.codigo.value).toBe('AVALIACAO');
-    expect(document.activeElement?.id).toBe('cr-fase-descer-0');
+    expect(document.activeElement?.id).toBe('cr-fase-subir-0');
   });
 });

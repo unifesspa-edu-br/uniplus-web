@@ -48,6 +48,17 @@ describe('Formulário do cronograma com edição parada', () => {
     expect(estado()).toEqual(antes);
   });
 
+  it.each([
+    ['não move fase quando a edição está parada', true],
+    ['move fase quando a edição está liberada', false],
+  ])('%s', (_nome, parada) => {
+    tela.comFases(ID_AVALIACAO, ID_RESULTADO);
+    tela.store.salvando.set(parada);
+    const fases = tela.cronograma.fases.controls.slice();
+    tela.cronograma.moverFase(0, 1);
+    expect(tela.cronograma.fases.controls).toEqual(parada ? fases : [fases[1], fases[0]]);
+  });
+
   it('acrescenta etapa quando a edição está liberada', () => {
     prepararCronograma();
     expect(tela.cronograma.edicaoLiberada()).toBe(true);
