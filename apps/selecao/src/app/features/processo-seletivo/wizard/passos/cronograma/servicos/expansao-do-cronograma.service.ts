@@ -171,8 +171,7 @@ export class ExpansaoDoCronograma {
   }
 
   confirmarRemocaoDaFase(indice: number): void {
-    if (!this.cronograma.edicaoLiberada()) return;
-    if (this.cronograma.dependentesDaFase(indice).referencias.length > 0) return;
+    if (this.bloqueadaARemocao(indice)) return;
     this.remocaoAConfirmar.set(null);
     this.cronograma.removerFase(indice);
   }
