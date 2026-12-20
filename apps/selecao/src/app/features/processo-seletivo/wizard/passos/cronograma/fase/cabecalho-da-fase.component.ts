@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core';
 
+import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import { ExpansaoDoCronograma } from '../servicos/expansao-do-cronograma.service';
 import {
   FormularioDoCronograma,
@@ -26,6 +27,7 @@ export class CabecalhoDaFaseComponent {
   protected readonly leitura = inject(LeituraDaLinhaDoTempo);
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
+  protected readonly idDoMotivo = this.cronograma.idDoMotivo;
   protected readonly linhaDoTempo = this.cronograma.linhaDoTempo;
   protected subir(): void {
     this.mover(-1);
@@ -35,9 +37,22 @@ export class CabecalhoDaFaseComponent {
     this.mover(1);
   }
 
+  protected motivoDoMovimento(direcao: -1 | 1): string | null {
+    const indice = this.fase().indice;
+    return primeiroMotivoAtivo([
+      { ativa: () => this.idDoMotivo() !== null, valor: this.idDoMotivo() },
+      { ativa: () => direcao === -1 && indice === 0, valor: `cr-fase-subir-motivo-${indice}` },
+      {
+        ativa: () => direcao === 1 && indice === this.linhaDoTempo().length - 1,
+        valor: `cr-fase-descer-motivo-${indice}`,
+      },
+    ]);
+  }
+
   private mover(direcao: -1 | 1): void {
+    if (!this.edicaoLiberada()) return;
     const { indice, grupo } = this.fase();
-    this.cronograma.sequencia.mover(indice, direcao);
+    this.cronograma.moverFase(indice, direcao);
     const destino = indice + direcao;
     if (destino !== 0 && destino !== this.linhaDoTempo().length - 1) return;
     afterNextRender(

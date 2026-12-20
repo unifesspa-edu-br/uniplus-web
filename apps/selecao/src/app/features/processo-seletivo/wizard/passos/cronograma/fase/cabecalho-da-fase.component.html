@@ -26,7 +26,8 @@
     type="button"
     [id]="'cr-fase-subir-' + item.indice"
     (click)="subir()"
-    [disabled]="!edicaoLiberada() || item.indice === 0"
+    [attr.aria-disabled]="!edicaoLiberada() || item.indice === 0 || null"
+    [attr.aria-describedby]="motivoDoMovimento(-1)"
     [attr.aria-label]="'Subir ' + item.nome"
   >
     Subir
@@ -36,7 +37,8 @@
     type="button"
     [id]="'cr-fase-descer-' + item.indice"
     (click)="descer()"
-    [disabled]="!edicaoLiberada() || item.indice === linhaDoTempo().length - 1"
+    [attr.aria-disabled]="!edicaoLiberada() || item.indice === linhaDoTempo().length - 1 || null"
+    [attr.aria-describedby]="motivoDoMovimento(1)"
     [attr.aria-label]="'Descer ' + item.nome"
   >
     Descer
@@ -45,9 +47,21 @@
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="expansao.pedirRemocaoDaFase(item.indice)"
-    [disabled]="!edicaoLiberada()"
+    [attr.aria-disabled]="!edicaoLiberada() || null"
+    [attr.aria-describedby]="idDoMotivo()"
     [attr.aria-label]="'Remover ' + item.nome"
   >
     Remover
   </button>
 </div>
+
+@if (item.indice === 0) {
+  <span class="sr-only" [id]="'cr-fase-subir-motivo-' + item.indice"
+    >Esta já é a primeira fase da linha do tempo.</span
+  >
+}
+@if (item.indice === linhaDoTempo().length - 1) {
+  <span class="sr-only" [id]="'cr-fase-descer-motivo-' + item.indice"
+    >Esta já é a última fase da linha do tempo.</span
+  >
+}

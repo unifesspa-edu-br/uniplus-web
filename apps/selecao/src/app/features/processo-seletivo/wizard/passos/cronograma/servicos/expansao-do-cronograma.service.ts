@@ -135,6 +135,7 @@ export class ExpansaoDoCronograma {
   }
 
   pedirRemocaoDaFase(indice: number): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     // Fase sem nada pendurado não precisa de confirmação: não há o que avisar.
     const dependentes = this.cronograma.dependentesDaFase(indice);
     if (
@@ -146,7 +147,6 @@ export class ExpansaoDoCronograma {
       this.cronograma.removerFase(indice);
       return;
     }
-
     this.remocaoAConfirmar.set(indice);
   }
 
