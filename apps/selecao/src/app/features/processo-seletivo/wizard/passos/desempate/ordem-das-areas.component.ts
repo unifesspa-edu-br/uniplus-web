@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
+import { idsDeDescricao } from '@uniplus/shared-utils';
+
 import type { CriterioDesempateConfigurado } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AreasDoDesempate } from './areas-do-desempate.service';
@@ -48,11 +50,10 @@ export class OrdemDasAreasComponent {
 
   /** Os textos que descrevem a lista e o seletor: a recusa, quando há, e a dica da origem. */
   protected readonly descricao = computed(() => {
-    const ids = [
+    return idsDeDescricao(
       this.recusa() === null ? null : `desemp-areas-erro-${this.indice()}`,
       this.dicaDaOrigem() === null ? null : `desemp-areas-dica-${this.indice()}`,
-    ].filter((id) => id !== null);
-    return ids.length === 0 ? null : ids.join(' ');
+    );
   });
 
   protected rotuloDaArea(codigo: string): string {

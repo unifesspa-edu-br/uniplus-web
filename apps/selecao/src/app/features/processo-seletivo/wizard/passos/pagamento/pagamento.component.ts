@@ -26,6 +26,7 @@ import {
   ValorEmConsultaComponent,
   ValorLegivelDirective,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ValidacaoDoPasso, WizardDraft } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -87,6 +88,7 @@ export class PagamentoPassoComponent {
     });
   }
 
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly fundamentos = signal<readonly FundamentoOferecivel[]>([]);
   readonly fundamentosErro = signal<string | null>(null);
   readonly fundamentosCarregando = signal(true);

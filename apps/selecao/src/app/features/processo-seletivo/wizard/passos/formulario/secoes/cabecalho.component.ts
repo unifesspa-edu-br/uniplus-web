@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 import { AjudaDaOpcaoComponent, ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
@@ -47,6 +48,7 @@ export class CabecalhoDoFormularioComponent {
   readonly consequenciaMudou = output<string | null>();
 
   protected readonly limite = LIMITE_DO_CODIGO_DO_FORMULARIO;
+  protected readonly idsDeDescricao = idsDeDescricao;
 
   /** O que está digitado no código: só vale para o formulário quando passa na conferência. */
   protected readonly texto = linkedSignal(() => this.aba().codigo);

@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ModalidadeDto } from '@uniplus/shared-data/configuracao';
-import { codigoComNome } from '@uniplus/shared-utils';
+import { codigoComNome, idsDeDescricao } from '@uniplus/shared-utils';
 
 import { DistribuicaoDeVagas } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -56,6 +56,7 @@ export class OfertaPropriaComponent {
   /** Do aplicativo, e não do componente: este é destruído antes de o foco poder ser devolvido. */
   private readonly injetorDoAplicativo = inject(EnvironmentInjector);
   protected readonly codigoComNome = codigoComNome;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly avisoDaTrocaDeRegra = AVISO_DA_TROCA_DE_REGRA;
 
   protected readonly rotulo = computed(() =>
