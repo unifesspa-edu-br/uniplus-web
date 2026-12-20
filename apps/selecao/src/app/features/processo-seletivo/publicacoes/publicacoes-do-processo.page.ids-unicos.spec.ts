@@ -247,9 +247,23 @@ describe('Identificadores e descrições da página', () => {
     pagina.host.querySelector<HTMLButtonElement>('sel-botao-abrir-documento button')?.click();
     pagina.fixture.detectChanges();
     conferirBotao(pagina, null);
+    conferirMotivoDaAbertura(pagina);
     pagina.controller
       .expectOne((requisicao) => requisicao.url.endsWith('/acesso'))
       .flush({ url: 'https://example.com/documento' });
     await tick();
   });
 });
+
+function conferirMotivoDaAbertura(pagina: PaginaDePublicacoes): void {
+  const identificador = 'pub-page-espera-da-abertura';
+  expect(document.querySelectorAll(`#${identificador}`)).toHaveLength(1);
+  for (const seletor of [
+    'sel-previstos-no-edital',
+    'sel-atos-do-processo',
+    'sel-arquivos-do-ato',
+  ]) {
+    const botao = pagina.host.querySelector(`${seletor} sel-botao-abrir-documento button`);
+    expect(botao?.getAttribute('aria-describedby')).toBe(identificador);
+  }
+}
