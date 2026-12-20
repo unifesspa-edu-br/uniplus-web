@@ -46,9 +46,11 @@
   Conclua a publicação do processo para começar.
 </ui-alert>
 } @else { @if (abrindo() !== null) {
-<span class="sr-only"
-  ><sel-motivo-da-indisponibilidade [identificador]="espera.id" [texto]="espera.texto"
-/></span>
+<sel-motivo-da-indisponibilidade
+  class="sr-only"
+  [identificador]="espera.id"
+  [texto]="espera.texto"
+/>
 }
 <ui-falha-de-leitura
   [idMensagem]="ids.tiposFalha"

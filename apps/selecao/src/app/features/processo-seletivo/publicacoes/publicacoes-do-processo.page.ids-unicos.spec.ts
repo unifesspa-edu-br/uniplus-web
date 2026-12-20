@@ -1,28 +1,64 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { documentoConfirmado } from '../wizard/shared/anexo-edital/anexo-edital.testing';
 import { verificacaoTermina } from '../wizard/shared/verificacao.testing';
-import { ato, botao, item, PaginaDePublicacoes, previstos, PROCESSO_ID, ROTA_ATOS, tick } from './publicacoes-do-processo.page.testing';
+
+import {
+  ato,
+  botao,
+  item,
+  PaginaDePublicacoes,
+  previstos,
+  PROCESSO_ID,
+  ROTA_ATOS,
+  tick,
+} from './publicacoes-do-processo.page.testing';
 
 function escolherArquivo(seletor: string): void {
   const entrada = document.querySelector<HTMLInputElement>(seletor);
   if (!entrada) throw new Error('Campo de arquivo não encontrado');
-  Object.defineProperty(entrada, 'files', { value: [new File([new Uint8Array(2048).fill(37)], 'arquivo.pdf')], configurable: true });
+  Object.defineProperty(entrada, 'files', {
+    value: [new File([new Uint8Array(2048).fill(37)], 'arquivo.pdf')],
+    configurable: true,
+  });
   entrada.dispatchEvent(new Event('change'));
 }
 
-async function enviarArquivo(pagina: PaginaDePublicacoes, seletor: string, identificador: string): Promise<void> {
+async function enviarArquivo(
+  pagina: PaginaDePublicacoes,
+  seletor: string,
+  identificador: string,
+): Promise<void> {
   escolherArquivo(seletor);
   await tick();
-  const rota = `http://localhost:5000/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar`;
+  await responderEnvio(pagina, identificador);
+  await tick();
+  pagina.fixture.detectChanges();
+}
+
+const rotaDosDocumentos = `http://localhost:5000/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar`;
+
+async function responderEnvio(pagina: PaginaDePublicacoes, identificador: string): Promise<void> {
   const endereco = `http://localhost:9000/uniplus-selecao/atos/${identificador}?X-Amz-Signature=a`;
-  pagina.controller.expectOne(rota).flush({ documentoAPublicarId: identificador, urlUpload: endereco, contentTypeExigido: 'application/pdf', expiraEm: new Date(Date.now() + 900000).toISOString() });
+  pagina.controller.expectOne(rotaDosDocumentos).flush({
+    documentoAPublicarId: identificador,
+    urlUpload: endereco,
+    contentTypeExigido: 'application/pdf',
+    expiraEm: new Date(Date.now() + 900000).toISOString(),
+  });
   await tick();
   pagina.controller.expectOne(endereco).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
   await tick();
-  await verificacaoTermina(pagina.controller, pagina.controller.expectOne(`${rota}/${identificador}/confirmacao`), documentoConfirmado(identificador, 'a'.repeat(64), '2026-08-20T12:05:00Z'));
-  await tick();
-  pagina.fixture.detectChanges();
+  await confirmarEnvio(pagina, identificador);
+}
+
+async function confirmarEnvio(pagina: PaginaDePublicacoes, identificador: string): Promise<void> {
+  await verificacaoTermina(
+    pagina.controller,
+    pagina.controller.expectOne(`${rotaDosDocumentos}/${identificador}/confirmacao`),
+    documentoConfirmado(identificador, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
+  );
 }
 
 function idsRepetidos(raiz: Document): string[] {
@@ -76,10 +112,77 @@ function conferirBotao(pagina: PaginaDePublicacoes, identificador: string | null
   conferirDocumento();
 }
 
+async function prepararFormularioComArquivos(pagina: PaginaDePublicacoes): Promise<void> {
+  const assinante = document.querySelector<HTMLInputElement>('#pub-assinante');
+  if (!assinante) throw new Error('Campo de assinante não encontrado');
+  assinante.value = 'Pró-reitoria de Ensino';
+  assinante.dispatchEvent(new Event('input'));
+  pagina.fixture.detectChanges();
+  await enviarArquivo(pagina, '#pub-principal', '01960000-0000-7000-0000-0000000005d1');
+  await enviarArquivo(pagina, '#pub-anexos', '01960000-0000-7000-0000-0000000005d2');
+}
+
+function confirmarPublicacao(pagina: PaginaDePublicacoes): void {
+  document.querySelector<HTMLInputElement>('#pub-politica')?.click();
+  pagina.fixture.detectChanges();
+  document
+    .querySelector<HTMLButtonElement>('sel-publicar-documento button[type="submit"]')
+    ?.click();
+  pagina.fixture.detectChanges();
+  document.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
+  pagina.fixture.detectChanges();
+}
+
+function conferirPoliticaEAnexo(): void {
+  expect(document.querySelector('[aria-labelledby="pub-politica-titulo"]')).not.toBeNull();
+  expect(document.body.textContent).toContain('Nome do anexo');
+}
+
+function conferirFormularioDurantePublicacao(pagina: PaginaDePublicacoes): void {
+  expect(document.querySelector('sel-publicar-documento')).not.toBeNull();
+  expect(document.querySelectorAll('input[id^="pub-anexo-nome-"]')).toHaveLength(1);
+  expect(document.getElementById('pub-form-espera-da-publicacao')).not.toBeNull();
+  conferirBotao(pagina, null);
+}
+
+async function prepararTresLocais(pagina: PaginaDePublicacoes): Promise<void> {
+  const publicado = ato('aviso');
+  const comAnexo = ato('outro', { anexos: [ato('anexo').documentoPrincipal] });
+  await pagina.abrir(
+    SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
+    [publicado, comAnexo],
+    previstos(item('previsto', { ato: publicado })),
+  );
+  conferirTresLocais(pagina);
+}
+
+function conferirTresLocais(pagina: PaginaDePublicacoes): void {
+  for (const seletor of [
+    'sel-previstos-no-edital',
+    'sel-atos-do-processo',
+    'sel-arquivos-do-ato',
+  ]) {
+    expect(pagina.host.querySelector(`${seletor} sel-botao-abrir-documento button`)).not.toBeNull();
+  }
+}
+
+async function prepararFalhaDoProcesso(pagina: PaginaDePublicacoes): Promise<void> {
+  pagina.iniciar();
+  pagina.falharProcesso();
+  pagina.controller.expectOne(ROTA_ATOS).flush([]);
+  pagina.responderTipos();
+  await pagina.estabilizar();
+}
+
 describe('Identificadores e descrições da página', () => {
   let pagina: PaginaDePublicacoes;
-  beforeEach(() => { pagina = new PaginaDePublicacoes(); });
-  afterEach(() => { pagina.controller.verify(); vi.restoreAllMocks(); });
+  beforeEach(() => {
+    pagina = new PaginaDePublicacoes();
+  });
+  afterEach(() => {
+    pagina.controller.verify();
+    vi.restoreAllMocks();
+  });
 
   it('verifica carregamento e rascunho', async () => {
     pagina.iniciar();
@@ -92,11 +195,7 @@ describe('Identificadores e descrições da página', () => {
   });
 
   it('verifica falha, nova tentativa e leitura', async () => {
-    pagina.iniciar();
-    pagina.falharProcesso();
-    pagina.controller.expectOne(ROTA_ATOS).flush([]);
-    pagina.responderTipos();
-    await pagina.estabilizar();
+    await prepararFalhaDoProcesso(pagina);
     conferirBotao(pagina, 'pub-page-processo-falha');
     pagina.botaoDe('Tentar novamente')?.click();
     pagina.fixture.detectChanges();
@@ -130,44 +229,26 @@ describe('Identificadores e descrições da página', () => {
     await pagina.abrir(SituacaoDoProcessoSeletivoCodigo.PUBLICADO, [], previstos(item('previsto')));
     botao(pagina.linhasDosPrevistos()[0], 'Publicar')?.click();
     pagina.fixture.detectChanges();
-    const assinante = document.querySelector<HTMLInputElement>('#pub-assinante');
-    if (!assinante) throw new Error('Campo de assinante não encontrado');
-    assinante.value = 'Pró-reitoria de Ensino';
-    assinante.dispatchEvent(new Event('input'));
-    pagina.fixture.detectChanges();
-    await enviarArquivo(pagina, '#pub-principal', '01960000-0000-7000-0000-0000000005d1');
-    await enviarArquivo(pagina, '#pub-anexos', '01960000-0000-7000-0000-0000000005d2');
-    expect(document.querySelector('[aria-labelledby="pub-politica-titulo"]')).not.toBeNull();
-    expect(document.body.textContent).toContain('Nome do anexo');
-    document.querySelector<HTMLInputElement>('#pub-politica')?.click();
-    pagina.fixture.detectChanges();
-    document.querySelector<HTMLButtonElement>('sel-publicar-documento button[type="submit"]')?.click();
-    pagina.fixture.detectChanges();
-    document.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
-    pagina.fixture.detectChanges();
-    const requisicao = pagina.controller.expectOne((pedido) => pedido.url.endsWith('/produtos-previstos/previsto/publicacoes'));
-    expect(document.querySelector('sel-publicar-documento')).not.toBeNull();
-    expect(document.querySelectorAll('input[id^="pub-anexo-nome-"]')).toHaveLength(1);
-    expect(document.getElementById('pub-form-espera-da-publicacao')).not.toBeNull();
-    conferirBotao(pagina, null);
+    await prepararFormularioComArquivos(pagina);
+    conferirPoliticaEAnexo();
+    confirmarPublicacao(pagina);
+    const requisicao = pagina.controller.expectOne((pedido) =>
+      pedido.url.endsWith('/produtos-previstos/previsto/publicacoes'),
+    );
+    conferirFormularioDurantePublicacao(pagina);
     requisicao.flush({}, { status: 422, statusText: 'Dados inválidos' });
     await tick();
   });
 
   it('verifica os três locais durante a abertura de documento', async () => {
-    const publicado = ato('aviso');
-    const comAnexo = ato('outro', { anexos: [ato('anexo').documentoPrincipal] });
-    await pagina.abrir(SituacaoDoProcessoSeletivoCodigo.PUBLICADO, [publicado, comAnexo],
-      previstos(item('previsto', { ato: publicado })));
-    for (const seletor of ['sel-previstos-no-edital', 'sel-atos-do-processo', 'sel-arquivos-do-ato']) {
-      expect(pagina.host.querySelector(`${seletor} sel-botao-abrir-documento button`)).not.toBeNull();
-    }
+    await prepararTresLocais(pagina);
     const aba = { close: vi.fn(), location: { href: '' }, opener: {} } as unknown as Window;
     vi.spyOn(window, 'open').mockReturnValue(aba);
     pagina.host.querySelector<HTMLButtonElement>('sel-botao-abrir-documento button')?.click();
     pagina.fixture.detectChanges();
     conferirBotao(pagina, null);
-    pagina.controller.expectOne((requisicao) => requisicao.url.endsWith('/acesso'))
+    pagina.controller
+      .expectOne((requisicao) => requisicao.url.endsWith('/acesso'))
       .flush({ url: 'https://example.com/documento' });
     await tick();
   });
