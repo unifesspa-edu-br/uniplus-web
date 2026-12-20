@@ -58,6 +58,10 @@ import {
 } from '../wizard/passos/revisao/leitura-da-prontidao';
 import { MENSAGEM_DE_RASCUNHO_DESATUALIZADO } from './mensagem-de-rascunho-desatualizado';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
+import {
+  IDS_DO_MOTIVO_DA_PUBLICACAO,
+  motivoDaPublicacaoImpedida,
+} from './motivo-da-publicacao-impedida';
 
 const AVISO_DE_PUBLICACAO_NAO_CONFIRMADA =
   'A publicação deste processo importado ainda não foi confirmada. Se sair, não será possível repetir este envio; confira se o processo foi publicado antes de publicar de novo.';
@@ -101,6 +105,7 @@ const AVISO_DE_CADASTRO_NAO_CONFIRMADO =
   templateUrl: './rascunho-importado.page.html',
 })
 export class RascunhoImportadoPage {
+  protected readonly idsDoMotivoDaPublicacao = IDS_DO_MOTIVO_DA_PUBLICACAO;
   protected readonly textoDoServidorPodeSerExibido = textoDoServidorPodeSerExibido;
   protected readonly tituloDaFalhaDaProntidao = TITULO_DA_FALHA_DA_PRONTIDAO;
   protected readonly mensagemDeRascunhoDesatualizado = MENSAGEM_DE_RASCUNHO_DESATUALIZADO;
@@ -123,15 +128,9 @@ export class RascunhoImportadoPage {
   protected readonly esquemas = signal<EsquemasDoDocumento | null>(null);
   protected readonly falhaDosEsquemas = signal(false);
   protected readonly documentoCorrigido = signal(false);
-  protected readonly publicacaoImpedida = computed(
-    () =>
-      !this.esquemas() ||
-      this.leitura.atualizando() ||
-      this.leitura.revisaoDivergente() ||
-      this.documentoGuardado.lendo() ||
-      this.catalogo.carregando() ||
-      !!this.catalogo.erro() ||
-      this.fases().codigosDesconhecidos.length > 0,
+  protected readonly motivoDaPublicacao = motivoDaPublicacaoImpedida(
+    computed(() => !!this.esquemas()),
+    computed(() => this.fases().codigosDesconhecidos.length > 0),
   );
   private readonly erroDaLeitura = computed(() => {
     const estado = this.leitura.estado();

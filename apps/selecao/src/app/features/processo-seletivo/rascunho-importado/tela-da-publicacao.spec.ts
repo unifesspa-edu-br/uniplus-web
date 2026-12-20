@@ -26,7 +26,7 @@ describe('publicação do rascunho pela tela', () => {
   it('falha do detalhe mantém aceita e bloqueia outro envio', async () => {
     const tela = await prepararPublicacao();
     await aceitar(tela, await enviar(tela), false);
-    expect(botao(tela, 'Publicar').disabled).toBe(true);
+    expect(botao(tela, 'Publicar').getAttribute('aria-disabled')).toBe('true');
     expect(botao(tela, 'Conferir publicação').disabled).toBe(false);
     expect(tela.elemento.textContent).toContain('publicação foi aceita');
     expect(tela.elemento.textContent).toContain(
@@ -69,6 +69,6 @@ describe('publicação do rascunho pela tela', () => {
     responderDetalhe(tela, false);
     await atualizar(tela);
     expect(tela.elemento.textContent).toContain('Falha do detalhe');
-    expect(botao(tela, 'Publicar').disabled).toBe(true);
+    expect(botao(tela, 'Publicar').getAttribute('aria-disabled')).toBe('true');
   });
 });

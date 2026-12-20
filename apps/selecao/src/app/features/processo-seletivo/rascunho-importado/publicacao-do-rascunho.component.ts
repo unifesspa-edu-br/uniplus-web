@@ -44,7 +44,7 @@ type Estado =
 })
 export class PublicacaoDoRascunhoComponent {
   protected readonly textoDoServidorPodeSerExibido = textoDoServidorPodeSerExibido;
-  readonly impedido = input(false);
+  readonly motivoDoImpedimento = input<string | null>(null);
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly permissoes = inject(PermissoesService);
   private readonly envio = inject(EnvioDoEdital);
