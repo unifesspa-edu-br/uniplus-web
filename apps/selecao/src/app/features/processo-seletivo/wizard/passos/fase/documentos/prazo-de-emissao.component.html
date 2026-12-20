@@ -1,5 +1,4 @@
 <fieldset
-  [disabled]="desabilitado()"
   [attr.aria-describedby]="idsDeDescricao(idBase() + '-ajuda', idBase() + '-escolha-recusas')"
 >
   <legend>Prazo de emissão</legend>
@@ -10,6 +9,7 @@
       <label class="radio">
         <input
           type="radio"
+          [disabled]="desabilitado()"
           [name]="idBase() + '-escolha'"
           [id]="idBase() + '-' + opcao.codigo"
           [checked]="prazo()?.escolha === opcao.codigo"
@@ -27,6 +27,7 @@
       <input
         class="input"
         type="number"
+        [disabled]="desabilitado()"
         min="1"
         step="1"
         [id]="idBase() + '-valor'"
@@ -46,6 +47,7 @@
       <label [for]="idBase() + '-unidade'">Unidade do prazo</label>
       <select
         class="select"
+        [disabled]="desabilitado()"
         [id]="idBase() + '-unidade'"
         [value]="prazo()?.unidade ?? ''"
         [attr.aria-invalid]="recusasDoCampo('unidade').length ? 'true' : null"
@@ -70,12 +72,14 @@
       [caminho]="caminho + '.referencia'"
       [idBase]="idBase() + '-referencia'"
       [desabilitado]="desabilitado()"
+      [idDoMotivo]="idDoMotivo()"
       (referenciaChange)="definirReferencia($event)"
     />
     <div class="form-field">
       <label [for]="idBase() + '-efeito'">Efeito fora do prazo</label>
       <select
         class="select"
+        [disabled]="desabilitado()"
         [id]="idBase() + '-efeito'"
         [value]="prazo()?.efeitoForaDoPrazo ?? ''"
         [attr.aria-invalid]="recusasDoCampo('efeitoForaDoPrazo').length ? 'true' : null"
