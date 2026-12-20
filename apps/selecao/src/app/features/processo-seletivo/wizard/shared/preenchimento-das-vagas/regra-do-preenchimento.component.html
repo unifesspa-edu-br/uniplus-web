@@ -1,0 +1,41 @@
+@if (somenteLeitura() || opcoes().length === 1) {
+  <section [attr.aria-labelledby]="id + '-legenda'">
+    <p [id]="id + '-legenda'">
+      <strong>{{ legenda() }}</strong>
+    </p>
+    @if (exibida(); as regra) {
+      <p>{{ nome(regra) }} — versão {{ regra.versao }}</p>
+      <p>{{ regra.baseLegal }}</p>
+      @if (explicada(); as detalhe) {
+        <details
+          selRegraExplicada
+          [regra]="detalhe"
+          titulo="Entenda a regra"
+          rotuloDasGarantias="Garantias"
+        ></details>
+      }
+    } @else if (escolhida(); as regra) {
+      <p>{{ regra.codigo }} — versão {{ regra.versao }}</p>
+    } @else {
+      <p>{{ aceitaSemRegra() ? 'Sem regra de momento' : 'Não informada' }}</p>
+    }
+    <ui-recusa-do-campo [recusas]="recusas()" />
+  </section>
+} @else if (opcoes().length === 0) {
+  <section [attr.aria-labelledby]="id + '-legenda'">
+    <p [id]="id + '-legenda'">
+      <strong>{{ legenda() }}</strong>
+    </p>
+    <p>Nenhuma regra do catálogo serve a este conjunto de modalidades.</p>
+    <ui-recusa-do-campo [recusas]="recusas()" />
+  </section>
+} @else {
+  <ui-escolha-com-explicacao
+    [prefixoDoId]="id"
+    [legenda]="legenda()"
+    [opcoes]="alternativas()"
+    [valor]="valor()"
+    [recusas]="recusas()"
+    (escolhido)="trocar($event)"
+  />
+}
