@@ -230,6 +230,14 @@ npx nx affected --target=build --configuration=production
 
 Todos os comandos acima devem passar antes de abrir o PR.
 
+Quando a saída do `nx` é enviada a outro programa (por exemplo, `npx nx ... | tee log.txt`), por SSH ou por uma ferramenta que captura a saída, o resumo e as falhas dos testes podem sumir. Os scripts `test:all` e `affected:*` do `package.json` já evitam isso. A CI usa o mesmo arquivo, definido na variável `NODE_OPTIONS` dos passos de lint, verificação e testes, que podem produzir muita saída. Ao digitar `npx nx` nesses casos, na raiz do repositório, use:
+
+```bash
+NODE_OPTIONS="--require \"$(pwd)/tools/nx/saida-sem-perda.cjs\"" npx nx affected --target=test | tee log.txt
+```
+
+Ou envie a saída para um arquivo (`> log.txt`).
+
 Quem muda contrato (copiar um `openapi.<módulo>.json` da API, regerar o cliente ou ajustar a tela a um campo novo da API) roda também, antes de abrir o PR:
 
 ```bash

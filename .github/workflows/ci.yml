@@ -159,6 +159,7 @@ jobs:
               - 'docker/**'
               - 'tools/e2e-docker/**'
               - 'tools/eslint/**'
+              - 'tools/nx/**'
               - 'tools/workspace-generators/**'
               - 'tools/test-nginx-base-href.sh'
               - '.github/workflows/ci.yml'
@@ -243,6 +244,8 @@ jobs:
           ALVO: ${{ matrix.alvo }}
           EVENTO: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
+          # Impede que o nx perca a saída pendente ao terminar (ver tools/nx/saida-sem-perda.cjs).
+          NODE_OPTIONS: '--require "${{ github.workspace }}/tools/nx/saida-sem-perda.cjs"'
         run: |
           if [[ "$EVENTO" == "pull_request" ]]; then
             npx nx affected -t "$ALVO" --base="origin/$BASE" --head=HEAD --nxBail --outputStyle=static
@@ -271,6 +274,8 @@ jobs:
       - name: Rodar os testes do projeto
         env:
           PROJETO: ${{ matrix.projeto }}
+          # Impede que o nx perca a saída pendente ao terminar (ver tools/nx/saida-sem-perda.cjs).
+          NODE_OPTIONS: '--require "${{ github.workspace }}/tools/nx/saida-sem-perda.cjs"'
         run: npx nx run "$PROJETO:test" --outputStyle=static
 
   # Check exigido pela proteção da `main` (nome contratual, ver CONTRIBUTING.md § Required CI checks).
