@@ -19,8 +19,10 @@ function encontrar(
 function escolher(
   atual: RegraEscolhida | null,
   opcoes: readonly RegraCatalogoDto[],
+  obrigatoria = true,
 ): RegraEscolhida | null {
-  const regra = encontrar(atual, opcoes) ?? (opcoes.length === 1 ? opcoes[0] : undefined);
+  const regra =
+    encontrar(atual, opcoes) ?? (obrigatoria && opcoes.length === 1 ? opcoes[0] : undefined);
   return regra ? { codigo: regra.codigo, versao: regra.versao } : null;
 }
 
@@ -48,7 +50,7 @@ export function refazerEscolhas(
 ): { escolha: PreenchimentoEscolhido; mudou: boolean } {
   const regraDeOcupacao = escolher(atual.regraDeOcupacao, opcoes.ocupacao);
   const regraDoQuadro = escolher(atual.regraDoQuadro, opcoes.quadro);
-  const regraDoMomento = escolher(atual.regraDoMomento, opcoes.momento);
+  const regraDoMomento = escolher(atual.regraDoMomento, opcoes.momento, false);
   const ocupacao = encontrar(regraDeOcupacao, opcoes.ocupacao);
   const ordemDeOcupacao =
     ocupacao && ocupacao.ordemDeOcupacao == null

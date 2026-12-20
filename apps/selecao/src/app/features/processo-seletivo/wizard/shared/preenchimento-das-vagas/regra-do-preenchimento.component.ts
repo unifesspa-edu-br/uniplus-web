@@ -35,7 +35,7 @@ export class RegraDoPreenchimentoComponent {
     ),
   );
   protected readonly exibida = computed(() =>
-    this.opcoes().length === 1 ? this.opcoes()[0] : this.selecionada(),
+    this.opcoes().length === 1 && !this.aceitaSemRegra() ? this.opcoes()[0] : this.selecionada(),
   );
   protected readonly explicada = computed(() => explicarRegra(this.exibida()));
   protected readonly valor = computed(() => {

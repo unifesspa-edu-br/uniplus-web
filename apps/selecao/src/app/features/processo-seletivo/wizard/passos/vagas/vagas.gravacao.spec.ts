@@ -80,6 +80,23 @@ describe('VagasPassoComponent — gravação da distribuição', () => {
     await expect(comReleitura(controller, gravacao)).resolves.toEqual({ valid: true });
   });
 
+  it('não envia momento quando há uma regra disponível e nenhuma escolhida', async () => {
+    carregarRegras();
+    const catalogo = fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
+    catalogo.regras.update((regras) => [
+      ...regras,
+      regra(TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO, 'momento'),
+    ]);
+    fixture.detectChanges();
+    const gravacao = componente.persistir();
+    controller.expectOne(ROTA_DISTRIBUICAO).flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const pedido = controller.expectOne((req) => req.url.endsWith('/preenchimento-das-vagas'));
+    expect(pedido.request.body).not.toHaveProperty('regraDoMomentoDoRemanejamento');
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await expect(comReleitura(controller, gravacao)).resolves.toEqual({ valid: true });
+  });
+
   it('impede avançar quando falta escolher a regra de ocupação', () => {
     carregarRegras();
     const catalogo = fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
