@@ -176,6 +176,15 @@ function responderCatalogos(controller: HttpTestingController): void {
   }
 }
 
+function carregarCatalogos(
+  fixture: ComponentFixture<DesempatePassoComponent>,
+  controller: HttpTestingController,
+): void {
+  fixture.detectChanges();
+  responderCatalogos(controller);
+  fixture.detectChanges();
+}
+
 /** Monta o passo com o catálogo de dados já respondido e a etapa pontuada gravada. */
 export async function montarPassoDeDesempate(
   provedores: Provider[] = [],
@@ -185,9 +194,7 @@ export async function montarPassoDeDesempate(
   const store = TestBed.inject(ProcessoSeletivoStore);
   const controller = TestBed.inject(HttpTestingController);
 
-  fixture.detectChanges();
-  responderCatalogos(controller);
-  fixture.detectChanges();
+  carregarCatalogos(fixture, controller);
 
   store.processoSeletivoId.set(PROCESSO_ID);
   store.patchObjectSection('cronograma', { etapas: [ETAPA_PERSISTIDA] });

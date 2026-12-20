@@ -31,13 +31,16 @@ const TIPO_REGRA = {
   rotulo: 'Regra de cálculo',
 };
 
+function versaoDaRegra(codigo: string): string {
+  return codigo === 'PRECISAO_TRUNCAR' || codigo === 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA'
+    ? 'v1'
+    : '1.0';
+}
+
 export function regra(codigo: string): RegraCatalogoDto {
   return {
     codigo,
-    versao:
-      codigo === 'PRECISAO_TRUNCAR' || codigo === 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA'
-        ? 'v1'
-        : '1.0',
+    versao: versaoDaRegra(codigo),
     tipo: TIPO_REGRA,
     declaracaoDaRegra: {},
     invariantes: {},
