@@ -7,6 +7,7 @@ import { RecusaDoCampoComponent, type RecusaDoCampo } from '@uniplus/shared-ui/c
   standalone: true,
   imports: [RecusaDoCampoComponent],
   templateUrl: './quadro-de-remanejamento.component.html',
+  styleUrl: './quadro-de-remanejamento.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuadroDeRemanejamentoComponent {

@@ -53,5 +53,5 @@ it('permite reiniciar o carregamento das regras', () => {
   );
   expect(botao).toBeDefined();
   botao?.click();
-  expect(carregar).toHaveBeenCalledWith(false);
+  expect(carregar).toHaveBeenCalledWith();
 });

@@ -41,6 +41,8 @@ function criarEscolha() {
     aviso: signal<string | null>(null),
     escolher: vi.fn(),
     mudarOrdem: vi.fn(),
+    recusasDe: () => [],
+    recusasDaLinha: () => [],
   };
 }
 
@@ -53,7 +55,7 @@ function configurar(escolha: ReturnType<typeof criarEscolha>, store: object, est
       { provide: CatalogoDasRegrasDoPreenchimento, useValue: { situacao: signal('pronta') } },
       {
         provide: CatalogosDeDistribuicao,
-        useValue: { modalidades: signal([{ codigo: 'A', id: '1' }]) },
+        useValue: { modalidades: signal([{ codigo: 'A', id: '1', nome: 'Ampla' }]) },
       },
       { provide: AppConfigService, useValue: { config: () => ({}) } },
     ],
@@ -79,17 +81,24 @@ describe('Preenchimento das vagas', () => {
     expect(p.tela.textContent).toContain('B');
   });
 
-  it('permite ordenar o conjunto aberto e aponta o cadastro de cada modalidade', () => {
+  it('mostra o nome da modalidade na ordem e no quadro', () => {
+    const p = montar();
+    p.fixture.detectChanges();
+    expect(p.tela.querySelector('ol')?.textContent).toContain('A — Ampla');
+    expect(p.tela.querySelector('table')?.textContent).toContain('A — Ampla');
+  });
+
+  it('mostra a ordem do conjunto aberto e aponta o cadastro de cada modalidade', () => {
     const p = montar();
     const aberta = { ...regra, ordemDeOcupacao: null, quadroDeRemanejamento: null };
     p.escolha.opcoes.set({ ocupacao: [aberta], quadro: [aberta], momento: [] });
     p.escolha.temOfertaAberta.set(true);
     p.escolha.bloco.set(null);
     p.fixture.detectChanges();
-    expect(p.tela.querySelector('input[type="number"]')).not.toBeNull();
+    expect(p.tela.querySelector('input[type="number"]')).toBeNull();
     expect(p.tela.textContent).toContain('Definido no cadastro da modalidade');
     expect(p.tela.textContent).toContain(
-      'O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas pelo processo (regra «Distribuição institucional»). Sem ele, a publicação do processo é recusada. Para publicar agora, escolha uma regra de distribuição que já determina as modalidades, ou aguarde a próxima versão desta tela.',
+      'O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas pelo processo (regra «Distribuição institucional»). Sem ele, a publicação do processo é recusada. Para publicar agora, escolha uma regra de distribuição que já determina as modalidades.',
     );
     expect(p.tela.querySelector('a')?.getAttribute('href')).toContain('/modalidades/1');
     expect(p.tela.textContent).toContain('B');

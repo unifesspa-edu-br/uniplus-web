@@ -1,5 +1,4 @@
 import { provaPresencialDe } from './shared/hidratacao/hidratacao-da-prova-presencial';
-import { preenchimentoDe } from './shared/hidratacao/hidratacao-das-vagas';
 import { reiniciarAuxiliaresDosPassos } from './reiniciar-auxiliares-dos-passos';
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import type { DocumentoAPublicarDto, ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
@@ -93,7 +92,6 @@ export class ProcessoSeletivoStore {
   );
   readonly provaPresencialGravada = signal<ReturnType<typeof provaPresencialDe> | null>(null);
   readonly opcoesDeCursoGravadas = signal<number | null>(null);
-  readonly preenchimentoGravado = signal<ReturnType<typeof preenchimentoDe>>(null);
   /** Uma gravação ficou sem resposta conclusiva: o que o servidor tem só uma releitura diz. */
   readonly vagasGravadasDefasadas = signal(false);
   /** Leitura do detalhe em curso — a tela não mostra wizard nem erro ainda. */

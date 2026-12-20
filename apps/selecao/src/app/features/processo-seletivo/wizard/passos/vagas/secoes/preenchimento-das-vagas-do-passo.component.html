@@ -1,7 +1,7 @@
 @if (estado.distribuicoes().length > 0) {
   <fieldset class="step-card">
     <legend>Preenchimento das vagas</legend>
-    @for (recusa of escolha.recusasDe?.('geral') ?? []; track $index) {
+    @for (recusa of escolha.recusasDe('geral'); track $index) {
       <div class="alert alert--error" role="alert">{{ recusa.texto }}</div>
     }
     @if (store.emConsulta()) {
@@ -11,13 +11,16 @@
           [somenteLeitura]="true"
           [escolhida]="preenchimento.regraDeOcupacao"
         />
-        <sel-ordem-de-ocupacao [ordem]="preenchimento.ordemDeOcupacao" />
+        <sel-ordem-de-ocupacao [ordem]="preenchimento.ordemDeOcupacao" [rotulos]="rotulos()" />
         <sel-regra-do-preenchimento
           legenda="Regra do quadro de remanejamento"
           [somenteLeitura]="true"
           [escolhida]="preenchimento.regraDoQuadroDeRemanejamento"
         />
-        <sel-quadro-de-remanejamento [linhas]="preenchimento.quadroDeRemanejamento" />
+        <sel-quadro-de-remanejamento
+          [linhas]="preenchimento.quadroDeRemanejamento"
+          [rotulos]="rotulos()"
+        />
         @if (preenchimento.regraDoMomentoDoRemanejamento) {
           <sel-regra-do-preenchimento
             legenda="Momento do remanejamento"
@@ -30,51 +33,46 @@
       }
     } @else {
       @if (catalogo.situacao() === 'falhou') {
-        <button type="button" (click)="catalogo.carregar(store.emConsulta())">
-          Tentar de novo
-        </button>
+        <button type="button" (click)="catalogo.carregar()">Tentar de novo</button>
       } @else if (catalogo.situacao() === 'carregando') {
-        <button type="button" (click)="catalogo.carregar(store.emConsulta())">
-          Carregar de novo
-        </button>
+        <button type="button" (click)="catalogo.carregar()">Carregar de novo</button>
       }
       <sel-regra-do-preenchimento
         legenda="Regra de ocupação das vagas"
         [opcoes]="escolha.opcoes().ocupacao"
         [escolhida]="escolha.escolha().regraDeOcupacao"
-        [recusas]="converter(escolha.recusasDe?.('ocupacao') ?? [])"
+        [recusas]="converter(escolha.recusasDe('ocupacao'))"
         (escolher)="escolha.escolher('ocupacao', $event)"
       />
       @if (ocupacao(); as regra) {
         <sel-ordem-de-ocupacao
           [ordem]="regra.ordemDeOcupacao ?? escolha.escolha().ordemDeOcupacao"
-          [editavel]="regra.ordemDeOcupacao === null || regra.ordemDeOcupacao === undefined"
-          [recusasDoBloco]="converter(escolha.recusasDe?.('ordem') ?? [])"
+          [rotulos]="rotulos()"
+          [recusasDoBloco]="converter(escolha.recusasDe('ordem'))"
           [detalhesDasRecusas]="
             recusasPorLinha(
               'ordem',
               (regra.ordemDeOcupacao ?? escolha.escolha().ordemDeOcupacao).length
             )
           "
-          (mover)="escolha.mudarOrdem($event.codigo, $event.sentido)"
-          (posicionar)="escolha.mudarOrdem($event.codigo, $event.posicao)"
         />
       }
       <sel-regra-do-preenchimento
         legenda="Regra do quadro de remanejamento"
         [opcoes]="escolha.opcoes().quadro"
         [escolhida]="escolha.escolha().regraDoQuadro"
-        [recusas]="recusasDoQuadro(true)"
+        [recusas]="converter(escolha.recusasDe('regra-do-quadro'))"
         (escolher)="escolha.escolher('quadro', $event)"
       />
       @if (quadro(); as regra) {
         <sel-quadro-de-remanejamento
           [linhas]="regra.quadroDeRemanejamento ?? []"
+          [rotulos]="rotulos()"
           [definidoNoCadastro]="
             regra.quadroDeRemanejamento === null || regra.quadroDeRemanejamento === undefined
           "
           [ligacoes]="ligacoes()"
-          [recusas]="recusasDoQuadro(false)"
+          [recusas]="converter(escolha.recusasDe('quadro'))"
           [recusasPorLinha]="recusasPorLinha('quadro', (regra.quadroDeRemanejamento ?? []).length)"
         />
         @if (regra.quadroDeRemanejamento === null || regra.quadroDeRemanejamento === undefined) {
@@ -89,7 +87,7 @@
           [opcoes]="escolha.opcoes().momento"
           [escolhida]="escolha.escolha().regraDoMomento"
           [aceitaSemRegra]="true"
-          [recusas]="converter(escolha.recusasDe?.('momento') ?? [])"
+          [recusas]="converter(escolha.recusasDe('momento'))"
           (escolher)="escolha.escolher('momento', $event)"
         />
       }
@@ -98,7 +96,7 @@
           O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas
           pelo processo (regra «Distribuição institucional»). Sem ele, a publicação do processo é
           recusada. Para publicar agora, escolha uma regra de distribuição que já determina as
-          modalidades, ou aguarde a próxima versão desta tela.
+          modalidades.
         </p>
       }
       @if (escolha.aviso(); as aviso) {

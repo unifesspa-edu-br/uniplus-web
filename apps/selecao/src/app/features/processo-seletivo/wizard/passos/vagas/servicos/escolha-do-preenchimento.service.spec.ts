@@ -129,23 +129,13 @@ describe('escolha do preenchimento', () => {
     expect(servico.escolha().regraDeOcupacao?.codigo).toBe('outra');
   });
 
-  it('altera a ordem aberta por posição e por direção', () => {
-    distribuicao.set([regra(TipoRegraCodigo.REGRA_DISTRIBUICAO_VAGAS, 'dist', null)]);
-    regras.set([regra(TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, 'aberta', null)]);
-    ofertas.set([oferta('A'), oferta('B')]);
-    TestBed.flushEffects();
-    servico.mudarOrdem('B', 'subir');
-    expect(servico.escolha().ordemDeOcupacao).toEqual(['B', 'A']);
-    servico.mudarOrdem('B', 2);
-    expect(servico.escolha().ordemDeOcupacao).toEqual(['A', 'B']);
-  });
-
   it('guarda todas as causas nos grupos e nas linhas indicadas', () => {
     const campos = [
       'regraDeOcupacao.codigo',
       'ordemDeOcupacao',
       'ordemDeOcupacao[1]',
       'regraDoQuadroDeRemanejamento.codigo',
+      'quadroDeRemanejamento',
       'quadroDeRemanejamento[2].destinos',
       'regraDoMomentoDoRemanejamento',
       'preenchimentoDasVagas',
@@ -153,7 +143,14 @@ describe('escolha do preenchimento', () => {
     servico.receberRecusas(
       campos.map((field, indice) => ({ field, code: String(indice), message: field })),
     );
-    for (const grupo of ['ocupacao', 'ordem', 'quadro', 'momento', 'geral'] as const) {
+    for (const grupo of [
+      'ocupacao',
+      'ordem',
+      'quadro',
+      'regra-do-quadro',
+      'momento',
+      'geral',
+    ] as const) {
       expect(servico.recusasDe(grupo)).toHaveLength(1);
     }
     expect(servico.recusasDaLinha('ordem', 1)[0]).toEqual({
@@ -174,23 +171,24 @@ describe('escolha do preenchimento', () => {
         { field: 'regraDoMomentoDoRemanejamento', code: 'c', message: 'C' },
       ]);
       servico.escolher(grupo, null);
-      expect(servico.recusasDe(grupo)).toEqual([]);
+      expect(servico.recusasDe(grupo === 'quadro' ? 'regra-do-quadro' : grupo)).toEqual([]);
       expect(
         ['ocupacao', 'quadro', 'momento']
           .filter((outro) => outro !== grupo)
-          .every((outro) => servico.recusasDe(outro as typeof grupo).length === 1),
+          .every(
+            (outro) =>
+              servico.recusasDe(outro === 'quadro' ? 'regra-do-quadro' : (outro as typeof grupo))
+                .length === 1,
+          ),
       ).toBe(true);
     },
   );
 
-  it('limpa recusas da ordem ao mudar sua posição e mantém as demais', () => {
+  it('limpa todas as recusas quando solicitado', () => {
     servico.receberRecusas([
       { field: 'ordemDeOcupacao[0]', code: 'a', message: 'A' },
       { field: 'regraDeOcupacao', code: 'b', message: 'B' },
     ]);
-    servico.mudarOrdem('A', 1);
-    expect(servico.recusasDaLinha('ordem', 0)).toEqual([]);
-    expect(servico.recusasDe('ocupacao')).toHaveLength(1);
     servico.limparRecusas();
     expect(servico.recusas().size).toBe(0);
   });
