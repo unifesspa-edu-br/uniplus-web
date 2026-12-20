@@ -30,10 +30,13 @@ describe('Fase embutida: bloqueio da releitura', () => {
     const documento = campo('sel-documentos-da-fase .campo-com-acao button');
     const busca = campo('sel-documentos-da-fase ui-combobox input');
     expect(tela.componente.formulario()?.disabled).toBe(true);
-    for (const controle of [banca, publicacao, recurso, documento, busca]) {
+    for (const controle of [banca, recurso, documento, busca]) {
       expect(controle.disabled).toBe(true);
       controle.click();
     }
+    expect(publicacao.disabled).toBe(false);
+    expect(publicacao.getAttribute('aria-disabled')).toBe('true');
+    publicacao.click();
     expect(tela.store.draft().cronograma.fases[0].bancasRequeridas).toHaveLength(0);
     expect(tela.store.draft().cronograma.fases[0].produtos).toHaveLength(0);
     expect(tela.documentos().resumos()).toHaveLength(0);
@@ -43,9 +46,10 @@ describe('Fase embutida: bloqueio da releitura', () => {
     await proximoPasso();
     tela.detectar();
     expect(tela.componente.formulario()?.enabled).toBe(true);
-    for (const controle of [banca, publicacao, recurso, documento, busca]) {
+    for (const controle of [banca, recurso, documento, busca]) {
       expect(controle.disabled).toBe(false);
     }
+    expect(publicacao.hasAttribute('aria-disabled')).toBe(false);
     const tipo = tela.nativo.querySelector<HTMLSelectElement>('sel-lista-de-bancas select');
     if (tipo === null) throw new Error('Seletor de tipo ausente');
     tipo.value = tipo.options[1].value;

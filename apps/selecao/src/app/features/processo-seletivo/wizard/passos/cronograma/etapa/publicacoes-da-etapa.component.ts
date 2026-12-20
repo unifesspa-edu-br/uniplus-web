@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { FormGroup } from '@angular/forms';
 
 import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import { TEXTO_DO_PAPEL_SEM_ATO } from '../../../shared/motivo-da-indisponibilidade/texto-do-papel-sem-ato';
 import { CatalogoDeAtos } from '../catalogos/catalogo-de-atos.service';
 import type { EtapaForm } from '../cronograma-form';
 import { EdicaoDaEtapa } from '../servicos/edicao-da-etapa.service';
@@ -20,6 +21,7 @@ export class PublicacoesDaEtapaComponent {
   protected readonly edicao = inject(EdicaoDaEtapa);
   protected readonly expansao = inject(ExpansaoDoCronograma);
   protected readonly cronograma = inject(FormularioDoCronograma);
+  protected readonly textoDoPapelSemAto = TEXTO_DO_PAPEL_SEM_ATO;
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
   protected readonly idDoMotivo = this.cronograma.idDoMotivo;
 

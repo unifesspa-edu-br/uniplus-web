@@ -47,7 +47,7 @@
           [attr.id]="idDaFase('produto-papel-' + $index)"
           [ngModel]="produto.papel ?? ''"
           [ngModelOptions]="{ standalone: true }"
-          [disabled]="!store.aceitaEdicao() || !aceitaPapel(produto.atoCodigo)"
+          [disabled]="!cronograma.edicaoLiberada() || !aceitaPapel(produto.atoCodigo)"
           [attr.aria-describedby]="idsQueDescrevemOPapel($index)"
           [attr.aria-invalid]="papelRecusado($index) ? 'true' : null"
           (ngModelChange)="escolherPapel($index, $event)"
@@ -56,12 +56,18 @@
             <option [value]="papel.valor">{{ papel.rotulo }}</option>
           }
         </select>
+        @if (produto.atoCodigo === '') {
+          <span class="sr-only" [attr.id]="idDaFase('produto-' + $index + '-papel-sem-ato')">
+            {{ textoDoPapelSemAto }}
+          </span>
+        }
       </div>
       <div class="form-field">
         <button
           class="btn btn--tertiary"
           type="button"
-          [disabled]="!cronograma.edicaoLiberada()"
+          [attr.aria-disabled]="!cronograma.edicaoLiberada() || null"
+          [attr.aria-describedby]="cronograma.idDoMotivo()"
           [attr.aria-label]="'Remover a publicação ' + ($index + 1) + ' desta fase'"
           (click)="removerProduto($index)"
         >
@@ -98,7 +104,9 @@
   <button
     class="btn btn--secondary"
     type="button"
-    [disabled]="!cronograma.edicaoLiberada()"
+    [attr.id]="idDaFase('produto-acrescentar')"
+    [attr.aria-disabled]="!cronograma.edicaoLiberada() || null"
+    [attr.aria-describedby]="cronograma.idDoMotivo()"
     (click)="acrescentarProduto()"
   >
     Acrescentar publicação
