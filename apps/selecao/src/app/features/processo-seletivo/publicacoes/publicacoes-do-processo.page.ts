@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { ProblemI18nService, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
 import {
@@ -25,11 +24,16 @@ import {
   PageHeaderComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { firstValueFrom } from 'rxjs';
 
-import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
-import * as motivosDePublicar from './bloqueio-de-publicar-documento';
 import { estaLendo, mensagemDaFalha } from '../leitura';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AtosDoProcessoComponent } from './atos-do-processo.component';
+import {
+  bloqueioDePublicarDocumento,
+  ESPERA_DOS_TIPOS,
+  IDS_DO_MOTIVO_DE_PUBLICAR,
+} from './bloqueio-de-publicar-documento';
 import type { ModoDaPublicacao } from './modo-da-publicacao';
 import { ESPERA_DA_ABERTURA } from './motivos-de-espera';
 import { PrevistosNoEditalComponent } from './previstos-no-edital.component';
@@ -129,8 +133,9 @@ export class PublicacoesDoProcessoPage {
   );
 
   protected readonly espera = ESPERA_DA_ABERTURA;
-  protected readonly motivosDePublicar = motivosDePublicar;
-  protected readonly bloqueioDePublicar = motivosDePublicar.bloqueioDePublicarDocumento(
+  protected readonly ids = IDS_DO_MOTIVO_DE_PUBLICAR;
+  protected readonly esperaDosTipos = ESPERA_DOS_TIPOS;
+  protected readonly bloqueioDePublicar = bloqueioDePublicarDocumento(
     this.publicacoes,
     this.emRascunho,
   );
