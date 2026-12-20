@@ -32,11 +32,11 @@ describe('CronogramaPassoComponent: unidade inicial da fase', () => {
         const catalogos = TestBed.inject(CatalogoDeUnidadesDoCadastro);
         cronograma.formulario.controls.faseAAcrescentar.setValue(ID_AVALIACAO);
         comUnidadesNoCadastro();
-        expect(botaoAcrescentar().disabled).toBe(false);
+        expect(botaoAcrescentar().getAttribute('aria-disabled')).toBeNull();
 
         catalogos.carregando.set(true);
         detectar();
-        expect(botaoAcrescentar().disabled).toBe(true);
+        expect(botaoAcrescentar().getAttribute('aria-disabled')).toBe('true');
       });
 
       it('mostra o erro e bloqueia acrescentar fase enquanto a carga das unidades falha', () => {
@@ -47,13 +47,13 @@ describe('CronogramaPassoComponent: unidade inicial da fase', () => {
         cronograma.formulario.controls.faseAAcrescentar.setValue(ID_AVALIACAO);
         detectar();
 
-        expect(botaoAcrescentar().disabled).toBe(true);
+        expect(botaoAcrescentar().getAttribute('aria-disabled')).toBe('true');
         expect(nativo.querySelector('[role="alert"]')?.textContent).toContain('falhou');
 
         catalogos.erro.set(null);
         catalogos.carregando.set(false);
         detectar();
-        expect(botaoAcrescentar().disabled).toBe(false);
+        expect(botaoAcrescentar().getAttribute('aria-disabled')).toBeNull();
       });
 
       describe('falha das unidades com várias fases abertas', () => {
