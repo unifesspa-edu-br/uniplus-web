@@ -6,7 +6,7 @@
       class="input"
       id="cr-nova-fase"
       formControlName="faseAAcrescentar"
-      aria-describedby="cr-nova-fase-ajuda"
+      [attr.aria-describedby]="idsDeDescricao('cr-nova-fase-ajuda', idDoMotivo())"
     >
       <option value="">Selecione a fase…</option>
       @for (fase of fasesDisponiveis(); track fase.id) {
@@ -17,13 +17,9 @@
   <button
     class="btn btn--secondary"
     type="button"
-    [attr.aria-describedby]="unidadesSemLista() ? 'cr-nova-fase-sem-unidades' : null"
-    (click)="cronograma.acrescentarFase()"
-    [disabled]="
-      !edicaoLiberada() ||
-      !catalogoDeUnidades.carregada() ||
-      formulario.controls.faseAAcrescentar.value === ''
-    "
+    [attr.aria-disabled]="bloqueio.bloqueado() || null"
+    [attr.aria-describedby]="bloqueio.motivo()"
+    (click)="acrescentar()"
   >
     Acrescentar à linha do tempo
   </button>
@@ -33,7 +29,19 @@
     As unidades não carregaram, e sem elas não é possível acrescentar fase.
   </p>
 } @else if (catalogoDeUnidades.carregando()) {
-  <p class="field__hint" role="status">Carregando unidades…</p>
+  <p class="field__hint" role="status" id="cr-nova-fase-carregando-unidades">
+    Carregando unidades…
+  </p>
+}
+@if (semFasesDisponiveis()) {
+  <span class="sr-only" id="cr-nova-fase-sem-fases-disponiveis"
+    >Todas as fases do catálogo já estão na linha do tempo.</span
+  >
+}
+@if (semEscolha()) {
+  <span class="sr-only" id="cr-nova-fase-sem-escolha"
+    >Escolha uma fase do catálogo para acrescentá-la.</span
+  >
 }
 <p class="field__hint escolher-e-acrescentar__ajuda" id="cr-nova-fase-ajuda">
   As fases aparecem na ordem que as precedências do cadastro sugerem. Uma fase entra uma vez só, e o
