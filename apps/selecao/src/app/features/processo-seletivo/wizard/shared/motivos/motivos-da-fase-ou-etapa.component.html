@@ -39,7 +39,7 @@
       [valor]="textosLidosPorTipo().get(grupo.tipoDeDecisaoCodigo) ?? []"
     />
   } @else {
-    <fieldset class="field">
+    <fieldset class="field" [attr.aria-describedby]="bloqueio.motivo()">
       <legend class="field__label">{{ grupo.rotulo || 'Decisão que a API não descreve' }}</legend>
       @if (grupo.motivos.length === 0 && catalogoCarregado()) {
         <p class="field__hint">Nenhum motivo deste tipo no cadastro.</p>
@@ -52,7 +52,7 @@
               type="checkbox"
               [attr.id]="idDoMotivo(motivo)"
               [checked]="motivo.escolhido"
-              [disabled]="modo() === 'bloqueado'"
+              [disabled]="bloqueio.bloqueado()"
               [attr.aria-invalid]="temRecusa(motivo) ? 'true' : null"
               [attr.aria-describedby]="descritoPor(grupo, motivo)"
               (change)="alternar(caixa, motivo)"

@@ -17,6 +17,9 @@ import {
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { bloqueioComMotivo } from '../../../shared/bloqueio-com-motivo';
+import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import type { ModoDaSecao } from '../../../shared/modo-da-secao';
 import type {
   IdentidadeDoMotivo,
@@ -24,6 +27,7 @@ import type {
 } from '../../../shared/motivos/motivo-no-documento';
 import { FasesNoServidor } from '../../cronograma/servicos/fases-no-servidor.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
+import { idsDoBloqueioDosMotivos } from './ids-do-bloqueio-dos-motivos';
 import {
   comoMotivoNoDocumento,
   ehDesfavoravelDaHomologacao,
@@ -55,6 +59,7 @@ export class MotivosDaFaseStore {
   private readonly cadastroApi = inject(MotivosDeDecisaoApi);
   private readonly permissoes = inject(PermissoesService);
   private readonly textos = inject(ProblemI18nService);
+  private readonly parada = paradaDaEdicaoDoPasso();
 
   private readonly escolhaDoProcesso = signal<readonly MotivoDeDecisaoDoProcessoDto[]>([]);
   private readonly pedidoSemResposta = signal<PedidoDeEscolha | null>(null);
@@ -96,15 +101,23 @@ export class MotivosDaFaseStore {
   /** O servidor estava ocupado e não atendeu o último pedido: a pessoa pode pedir de novo. */
   readonly podeTentarDeNovo = computed(() => this.pedidoSemResposta() !== null);
 
+  readonly idBase = computed(() => this.faseEmEdicao.idDaFase('motivos'));
+  readonly idsDoBloqueio = computed(() => idsDoBloqueioDosMotivos(this.idBase()));
+  private readonly bloqueio = bloqueioComMotivo([
+    razaoDaEdicaoParada(this.parada.parada, this.parada.idDoMotivo),
+    { ativa: this.gravando, valor: () => this.idsDoBloqueio().gravando },
+    {
+      ativa: () => Boolean(this.escolhaFalhou()),
+      valor: () => this.idsDoBloqueio().falhaDeLeitura,
+    },
+    { ativa: () => !this.faseGravada(), valor: () => this.idsDoBloqueio().aguardaOCronograma },
+    { ativa: () => !this.permissoes.tem(PERMISSAO.selecao.processosConfigurar), valor: null },
+  ]);
+  readonly idDoAviso = computed(() => (this.processo.emConsulta() ? null : this.bloqueio.motivo()));
   readonly modo = computed<ModoDaSecao>(() => {
     if (this.processo.emConsulta()) return 'consulta';
-    const liberada =
-      this.faseGravada() &&
-      !this.gravando() &&
-      !this.escolhaFalhou() &&
-      this.processo.aceitaEdicao() &&
-      this.permissoes.tem(PERMISSAO.selecao.processosConfigurar);
-    return liberada ? 'edicao' : 'bloqueado';
+    if (this.bloqueio.bloqueado()) return 'bloqueado';
+    return 'edicao';
   });
 
   /** Lê o cadastro e a escolha do processo, uma vez; `recarregar()` repete depois de uma falha. */

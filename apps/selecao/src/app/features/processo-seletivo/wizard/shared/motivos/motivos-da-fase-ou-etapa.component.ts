@@ -14,6 +14,8 @@ import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { focarAposRenderizarSeSemFoco } from '../foco-apos-renderizar';
+import { bloqueioComMotivo } from '../bloqueio-com-motivo';
+import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import type { ModoDaSecao } from '../modo-da-secao';
 import type { RecusaDaEscolha } from './escolha-dos-motivos';
 import {
@@ -74,6 +76,7 @@ export class MotivosDaFaseOuEtapaComponent {
   readonly rotuloDoTipoLido = input.required<(codigo: string) => string>();
   readonly recusas = input<readonly RecusaDaEscolha[]>([]);
   readonly modo = input<ModoDaSecao>('edicao');
+  readonly idDoAvisoDaIndisponibilidade = input<string | null>(null);
   readonly idBase = input.required<string>();
   /** O nível do título na hierarquia de quem mostra a seção: 3 numa seção da fase, 4 dentro de uma etapa. */
   readonly nivelDoTitulo = input<3 | 4>(4);
@@ -86,6 +89,9 @@ export class MotivosDaFaseOuEtapaComponent {
   protected readonly detalheDoMotivo = detalheDoMotivo;
 
   protected readonly emConsulta = computed(() => this.modo() === 'consulta');
+  protected readonly bloqueio = bloqueioComMotivo([
+    razaoDaEdicaoParada(() => this.modo() === 'bloqueado', this.idDoAvisoDaIndisponibilidade),
+  ]);
 
   private readonly tiposLidos = computed(() => {
     const rotulo = this.rotuloDoTipoLido();

@@ -8,6 +8,8 @@ import {
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { rotuloDoTipoDeDecisaoLido } from '../../../shared/hidratacao/rotulo-do-tipo-de-decisao-lido';
 import { MotivosDaFaseOuEtapaComponent } from '../../../shared/motivos/motivos-da-fase-ou-etapa.component';
+import { MotivoDaIndisponibilidadeComponent } from '../../../shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../../shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { MotivosDaFaseStore } from '../motivos/motivos-da-fase.store';
 
@@ -18,7 +20,12 @@ import { MotivosDaFaseStore } from '../motivos/motivos-da-fase.store';
  */
 @Component({
   selector: 'sel-motivos-da-fase',
-  imports: [FalhaDeLeituraComponent, MotivosDaFaseOuEtapaComponent, RecusaDoCampoComponent],
+  imports: [
+    FalhaDeLeituraComponent,
+    MotivosDaFaseOuEtapaComponent,
+    RecusaDoCampoComponent,
+    MotivoDaIndisponibilidadeComponent,
+  ],
   templateUrl: './motivos-da-fase.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ':host { display: block; }',
@@ -35,7 +42,8 @@ export class MotivosDaFaseComponent {
     rotuloDoTipoDeDecisaoLido(this.store.remoteSnapshot()),
   );
   protected readonly nomeDaFase = this.faseEmEdicao.nomeDaFaseAberta;
-  protected readonly idBase = computed(() => this.faseEmEdicao.idDaFase('motivos'));
+  protected readonly idBase = this.motivos.idBase;
+  protected readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
 
   protected readonly aguardaOCronograma = computed(
     () => this.motivos.modo() !== 'consulta' && !this.motivos.faseGravada(),
