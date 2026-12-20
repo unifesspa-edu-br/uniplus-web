@@ -16,7 +16,12 @@
 } @else if (erroParaEditar()) {
   <!-- A falha e a nova tentativa ficam no aviso acima. -->
 } @else {
-  <div class="step-card">
+  <div
+    class="step-card"
+    role="group"
+    aria-label="Padrão do edital para as vagas"
+    [attr.aria-describedby]="parada.idDoMotivo()"
+  >
     @if (
       estado.distribuicoes().length > 0 &&
       estado.ofertasProprias().length === estado.distribuicoes().length
@@ -118,7 +123,7 @@
         />
       } @else {
         @if (estado.rolDaRegraEscolhida(); as rol) {
-          <p class="field__hint">
+          <p class="field__hint" id="f-modalidades-regra-hint">
             A regra escolhida determina estas {{ rol.length }} modalidades — não há escolha a fazer
             aqui. Para compor livremente, escolha «{{ nomeDaRegraInstitucional() }}».
           </p>
@@ -131,7 +136,8 @@
               class="btn btn--tertiary btn--sm"
               type="button"
               (click)="reaplicarRolDaRegra()"
-              [disabled]="!store.aceitaEdicao()"
+              [attr.aria-disabled]="parada.parada() ? 'true' : null"
+              [attr.aria-describedby]="parada.idDoMotivo()"
             >
               Recompor pelo rol da regra atual
             </button>
@@ -150,7 +156,17 @@
           </div>
         }
 
-        <div class="checkbox-grid">
+        <div
+          class="checkbox-grid"
+          role="group"
+          aria-labelledby="f-modalidades-titulo"
+          [attr.aria-describedby]="
+            idsDeDescricao(
+              parada.idDoMotivo(),
+              estado.rolDaRegraEscolhida() !== null ? 'f-modalidades-regra-hint' : null
+            )
+          "
+        >
           @for (modalidade of estado.modalidadesOferecidas(); track modalidade.id) {
             <label class="check-item">
               <input
@@ -226,8 +242,8 @@
           <button
             class="btn btn--outline btn--sm"
             type="button"
-            (click)="simulacao.simular()"
-            [disabled]="simulacao.simulando() || estado.distribuicoes().length === 0"
+            (click)="simular()"
+            [attr.aria-disabled]="simulacao.simulando() ? 'true' : null"
           >
             {{ simulacao.simulando() ? 'Simulando…' : 'Simular o quadro' }}
           </button>
