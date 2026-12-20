@@ -9,6 +9,7 @@ import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-
 import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import {
   blocoDoPreenchimento,
+  mesmaRegra,
   refazerEscolhas,
   type PreenchimentoEscolhido,
 } from '../../wizard/shared/preenchimento-das-vagas/escolha-do-preenchimento';
@@ -128,6 +129,13 @@ export class PreenchimentoDasVagasDaRetificacao {
 
   escolher(parte: Parte, regra: RegraEscolhida | null): Parte[] {
     if (!this.edicao.base() || this.distribuicao.temOfertaAberta()) return [];
+    const bloco = this.bloco();
+    if (
+      bloco &&
+      !this.temEscolhaEmAndamento() &&
+      mesmaRegra(escolhaDoBloco(bloco)[CAMPOS[parte]], regra)
+    )
+      return [];
     return this.propor({ ...this.escolha(), [CAMPOS[parte]]: regra }, parte);
   }
 

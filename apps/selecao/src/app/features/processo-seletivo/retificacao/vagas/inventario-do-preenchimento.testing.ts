@@ -181,10 +181,10 @@ export function montarTelaComPublicacao(estados: Estados, extra?: Parte) {
       providers: provedoresDaTela(regrasDaTela(estados, extra)),
     },
   });
-  abrir(blocoInicial(estados));
+  const edicao = abrir(blocoInicial(estados));
   const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
   fixture.detectChanges();
-  return { fixture, publicacao: TestBed.inject(PublicacaoDaRetificacao) };
+  return { fixture, edicao, publicacao: TestBed.inject(PublicacaoDaRetificacao) };
 }
 
 export function montarTela(estados: Estados, extra?: Parte) {
