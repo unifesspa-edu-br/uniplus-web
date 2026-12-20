@@ -25,12 +25,17 @@ import { EscolhaDeDocumentoComponent } from '../importacao-de-documento/escolha-
 import { RecusaDoDocumentoEnviadoComponent } from '../recusas-do-documento/recusa-do-documento-enviado.component';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { gravarNoPasso, respostaFoiDescartada } from '../wizard/shared/gravacao/gravacao-no-passo';
+import { idsDeDescricao } from '@uniplus/shared-utils';
+import { MotivoDoBotaoComponent } from '../wizard/shared/motivo-do-botao/motivo-do-botao.component';
 import { AcoesDaRecusaNoRascunhoComponent } from './acoes-da-recusa-no-rascunho.component';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { ItensDoDiagnosticoComponent } from './itens-do-diagnostico.component';
-import { outraAcaoEmAndamento } from './outra-acao-em-andamento';
+import { motivoDaIndisponibilidade, outraAcaoEmAndamento } from './outra-acao-em-andamento';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
+
+const IDENTIFICADOR_DA_DESCRICAO = 'descricao-da-importacao-corrigida';
+const IDENTIFICADOR_DO_AVISO = 'importacao-corrigida-outra-acao';
 
 type EstadoDaImportacaoCorrigida =
   | { tipo: 'parado' | 'enviando' | 'relendo' }
@@ -58,6 +63,7 @@ function recusaPermiteReenviarOMesmoArquivo(problema: ProblemDetails): boolean {
     RecusaDoDocumentoEnviadoComponent,
     AcoesDaRecusaNoRascunhoComponent,
     ItensDoDiagnosticoComponent,
+    MotivoDoBotaoComponent,
   ],
   templateUrl: './importacao-do-documento-corrigido.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -86,6 +92,18 @@ export class ImportacaoDoDocumentoCorrigidoComponent {
   );
   protected readonly indisponivel = computed(
     () => this.outraAcao() || this.estado().tipo === 'enviando',
+  );
+  protected readonly identificadorDaDescricao = IDENTIFICADOR_DA_DESCRICAO;
+  protected readonly identificadorDoAviso = IDENTIFICADOR_DO_AVISO;
+  protected readonly motivo = motivoDaIndisponibilidade(
+    this.store,
+    this.leitura,
+    this.operacoes,
+    this.documentoGuardado,
+  );
+  protected readonly idDoMotivo = computed(() => (this.motivo() ? IDENTIFICADOR_DO_AVISO : null));
+  protected readonly descricaoDoBotao = computed(() =>
+    idsDeDescricao(IDENTIFICADOR_DA_DESCRICAO, this.idDoMotivo()),
   );
 
   constructor() {

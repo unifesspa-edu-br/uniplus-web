@@ -10,6 +10,7 @@
         <sel-acoes-da-recusa-no-rascunho
           [problema]="atual.problema"
           [indisponivel]="indisponivel()"
+          [descricao]="idDoMotivo()"
           [id]="id()"
           rotuloDeRepetir="Repetir o envio"
           (recarregar)="recarregar.emit()"
@@ -29,6 +30,7 @@
       class="btn btn--secondary"
       type="button"
       [attr.aria-disabled]="indisponivel()"
+      [attr.aria-describedby]="idDoMotivo()"
       (click)="enviar()"
     >
       Enviar o arquivo guardado
@@ -37,6 +39,7 @@
       class="btn btn--secondary"
       type="button"
       [attr.aria-disabled]="indisponivel()"
+      [attr.aria-describedby]="idDoMotivo()"
       (click)="descartarArquivo()"
     >
       Descartar o arquivo
@@ -64,7 +67,10 @@
     <sel-itens-do-diagnostico [diagnosticos]="atual.diagnosticos" />
   }
 }
-<p id="descricao-da-importacao-corrigida">
+@if (motivo(); as texto) {
+  <sel-motivo-do-botao [identificador]="identificadorDoAviso" [texto]="texto" />
+}
+<p [id]="identificadorDaDescricao">
   Substitui por inteiro o documento do processo importado; o que não estiver no arquivo é removido.
   Não publica.
 </p>
@@ -72,7 +78,7 @@
   rotulo="Importar documento corrigido"
   [bloqueada]="false"
   [indisponivel]="indisponivel()"
-  descricao="descricao-da-importacao-corrigida"
+  [descricao]="descricaoDoBotao()"
   (iniciada)="iniciarLeitura()"
   (lido)="receberDocumento($event)"
   (arquivoRecusado)="recusarArquivo($event)"
