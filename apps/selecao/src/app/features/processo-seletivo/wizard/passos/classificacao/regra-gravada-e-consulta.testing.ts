@@ -139,7 +139,7 @@ export function semControles(host: HTMLElement): string[] {
 
 export function controlesEditaveis(host: HTMLElement, seletor: string): string[] {
   return Array.from(host.querySelectorAll<HTMLInputElement>(seletor))
-    .filter((controle) => !controle.disabled)
+    .filter((controle) => !controle.disabled && controle.getAttribute('aria-disabled') !== 'true')
     .map((controle) => controle.id || controle.textContent?.trim() || controle.tagName);
 }
 

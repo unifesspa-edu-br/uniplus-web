@@ -132,8 +132,9 @@
     type="button"
     [id]="'elim-remover-' + indice()"
     [attr.aria-label]="'Remover regra de eliminação ' + (indice() + 1)"
-    [disabled]="!store.aceitaEdicao()"
-    (click)="remover.emit()"
+    [attr.aria-disabled]="paradaDaEdicao.parada() ? 'true' : null"
+    [attr.aria-describedby]="paradaDaEdicao.idDoMotivo()"
+    (click)="solicitarRemocao()"
   >
     <svg
       width="14"

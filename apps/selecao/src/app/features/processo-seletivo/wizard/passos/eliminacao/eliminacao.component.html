@@ -96,6 +96,7 @@
           class="step-section"
           role="group"
           [attr.aria-label]="'Regra de eliminação ' + (indice + 1)"
+          [attr.aria-describedby]="paradaDaEdicao.idDoMotivo()"
           [indice]="indice"
           [etapas]="etapasReferenciaveis()"
           [quadro]="quadro()"
@@ -108,7 +109,8 @@
       class="btn btn--outline btn--sm"
       type="button"
       id="eliminacao-acrescentar"
-      [disabled]="!store.aceitaEdicao()"
+      [attr.aria-disabled]="paradaDaEdicao.parada() ? 'true' : null"
+      [attr.aria-describedby]="paradaDaEdicao.idDoMotivo()"
       (click)="acrescentarRegra()"
     >
       + Acrescentar regra de eliminação
