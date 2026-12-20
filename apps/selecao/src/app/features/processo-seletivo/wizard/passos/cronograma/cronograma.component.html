@@ -132,12 +132,8 @@
                 <button
                   class="btn btn--danger btn--sm"
                   type="button"
-                  [disabled]="expansao.referenciasDaFase(item.indice).length > 0"
-                  [attr.aria-describedby]="
-                    expansao.referenciasDaFase(item.indice).length > 0
-                      ? 'cr-orientacao-remocao-' + item.indice
-                      : null
-                  "
+                  [attr.aria-disabled]="expansao.bloqueadaARemocao(item.indice) || null"
+                  [attr.aria-describedby]="expansao.motivoDaRemocao(item.indice)"
                   (click)="expansao.confirmarRemocaoDaFase(item.indice)"
                 >
                   Remover assim mesmo
