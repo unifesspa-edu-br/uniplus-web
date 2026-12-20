@@ -10,6 +10,10 @@ import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { razaoDaEdicaoParada } from '../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
+import { TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS } from '../../shared/motivo-da-indisponibilidade/texto-do-carregamento-dos-catalogos-de-regras';
+import { bloqueiosDaFormula, IDS_DOS_MOTIVOS_DA_FORMULA } from './razoes-da-formula';
 import { leituraDoCampoDecimal } from '../../shared/numero-do-campo';
 import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-de-pesos.service';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
@@ -89,6 +93,13 @@ export class FormulaPassoComponent {
   readonly gravaAClassificacao = true as const;
   readonly store = inject(ProcessoSeletivoStore);
   readonly catalogos = inject(CatalogosDeClassificacao);
+  private readonly parada = paradaDaEdicaoDoPasso();
+  readonly idsDosMotivos = IDS_DOS_MOTIVOS_DA_FORMULA;
+  readonly bloqueios = bloqueiosDaFormula({
+    edicaoParada: razaoDaEdicaoParada(this.parada.parada, this.parada.idDoMotivo),
+    catalogosCarregando: this.catalogos.carregando,
+  });
+  readonly textoDoCarregamentoDosCatalogos = TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS;
   readonly invalidFields = signal<ReadonlySet<string>>(new Set());
 
   readonly idDoCampoEscala = ID_DO_CAMPO_ESCALA;
