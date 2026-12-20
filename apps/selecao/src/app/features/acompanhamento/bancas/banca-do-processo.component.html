@@ -40,6 +40,7 @@
       }
       @case ('lida') {
         <sel-integrantes-da-banca
+          [idBase]="idBase()"
           [composicao]="situacao.composicao"
           [nomeDaBanca]="banca().nome"
           [podeDesignar]="podeDesignar()"

@@ -7,6 +7,8 @@ import type {
 import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
 import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
+import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
 import { opcoesDeQuemSeSubstitui } from './opcoes-da-substituicao';
 import {
@@ -38,6 +40,7 @@ const VARIANTE_DO_ESTADO: Readonly<Record<EstadoDaDesignacaoNaBancaCodigo, UiTag
   styleUrl: './integrantes-da-banca.component.css',
 })
 export class IntegrantesDaBancaComponent {
+  readonly idBase = input.required<string>();
   readonly composicao = input.required<ComposicaoDaBancaDto>();
   /** O nome da banca, para o título acessível das tabelas. */
   readonly nomeDaBanca = input.required<string>();
@@ -69,9 +72,43 @@ export class IntegrantesDaBancaComponent {
   protected readonly podeSubstituir = computed(
     () => opcoesDeQuemSeSubstitui(this.composicao()).length > 0,
   );
+  protected readonly bloqueioConfirmacao = bloqueioComMotivo([
+    { ativa: () => this.emMontagem() === 0, valor: 'Não há ninguém em montagem para confirmar.' },
+  ]);
+  protected readonly bloqueioSubstituicao = bloqueioComMotivo([
+    {
+      ativa: () => !this.integrantes().some(estaDesignada),
+      valor: 'Confirme a composição da banca antes de registrar a substituição da presidência.',
+    },
+    {
+      ativa: () => !this.podeSubstituir(),
+      valor: 'Não há presidência titular com designação confirmada para ser substituída.',
+    },
+  ]);
+  protected readonly textoOcupada = TEXTO_DA_ACAO_EM_ANDAMENTO;
   protected readonly semNome = PESSOA_SEM_NOME;
   protected readonly estaEmMontagem = estaEmMontagem;
   protected readonly estaDesignada = estaDesignada;
+
+  protected confirmarComposicao(): void {
+    if (!this.bloqueioConfirmacao.bloqueado()) this.confirmar.emit();
+  }
+
+  protected registrarSubstituicao(): void {
+    if (!this.bloqueioSubstituicao.bloqueado()) this.substituir.emit();
+  }
+
+  protected retirarIntegrante(id: string): void {
+    if (!this.ocupada()) this.retirar.emit(id);
+  }
+
+  protected revogarDesignacao(designacao: DesignacaoDaComposicaoDto): void {
+    if (!this.ocupada()) this.revogar.emit(designacao);
+  }
+
+  protected encerrarSubstituicao(substituicao: SubstituicaoNaBancaDto): void {
+    if (!this.ocupada()) this.anteciparFim.emit(substituicao);
+  }
 
   /** A substituição ainda não terminou na hora da consulta, então pode ser encerrada antes. */
   protected aindaNaoTerminou(substituicao: SubstituicaoNaBancaDto): boolean {

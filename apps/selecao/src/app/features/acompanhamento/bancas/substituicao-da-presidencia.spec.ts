@@ -59,8 +59,10 @@ describe('BancaDoProcessoComponent — substituição da presidência', () => {
     const botao = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
     ).find((item) => item.textContent?.includes('Registrar substituição da presidência'));
-    expect(botao?.disabled).toBe(true);
-    expect(textoDe(fixture)).toContain('só pode ser registrada depois de confirmar a composição');
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(textoDe(fixture)).toContain(
+      'Confirme a composição da banca antes de registrar a substituição da presidência.',
+    );
   });
 
   it('pede confirmação antes de encerrar a substituição, e não envia se a pessoa cancelar', async () => {
