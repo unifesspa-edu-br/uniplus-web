@@ -1,5 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
+/**
+ * Frase para quem lê a tela quando a lista está ocupada. Mesmo texto de
+ * `outra-acao-em-andamento.ts` (aplicativo `selecao`), que o `shared-ui` não
+ * pode importar. Quem mudar uma das duas frases muda a outra.
+ */
+const ACAO_EM_ANDAMENTO = 'Aguarde a ação em andamento terminar.';
+const PRIMEIRA_PAGINA = 'Você já está na primeira página.';
+const ULTIMA_PAGINA = 'Você já está na última página.';
+
+let proximaInstancia = 0;
+
 @Component({
   selector: 'ui-pager',
   standalone: true,
@@ -14,6 +25,8 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
 
       Indisponível = aria-disabled + recusa no handler, não disabled: ao chegar
       na última página o botão acionado não pode perder o foco do teclado.
+      O motivo vem por aria-describedby, de frase só para leitor de tela que
+      existe enquanto a razão vale.
     -->
     <nav class="pager" [attr.aria-label]="navigationLabel()">
       <button
@@ -21,10 +34,14 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
         class="pager__btn"
         data-pager="prev"
         [attr.aria-disabled]="anteriorIndisponivel() ? 'true' : null"
+        [attr.aria-describedby]="motivoDoAnterior()"
         (click)="acionarAnterior()"
       >
         Anterior
       </button>
+      @if (!isDisabled() && !hasPrevious()) {
+        <span class="sr-only" [id]="idDaPrimeiraPagina">{{ primeiraPagina }}</span>
+      }
       @if (pageSizeOptions().length > 0) {
         <span class="pager__status">
           <label class="pager__per-page">
@@ -33,6 +50,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
               data-pager="page-size"
               [value]="limiteExibido()"
               [attr.aria-disabled]="isDisabled() ? 'true' : null"
+              [attr.aria-describedby]="motivoDaOperacao()"
               [attr.aria-label]="pageSizeLabel()"
               (change)="aoTrocarLimite($event)"
             >
@@ -52,10 +70,17 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
         class="pager__btn"
         data-pager="next"
         [attr.aria-disabled]="proximoIndisponivel() ? 'true' : null"
+        [attr.aria-describedby]="motivoDoProximo()"
         (click)="acionarProximo()"
       >
         Próximo
       </button>
+      @if (!isDisabled() && !hasNext()) {
+        <span class="sr-only" [id]="idDaUltimaPagina">{{ ultimaPagina }}</span>
+      }
+      @if (frasePropriaDaOperacao()) {
+        <span class="sr-only" [id]="idDaOperacao">{{ acaoEmAndamento }}</span>
+      }
     </nav>
   `,
 })
@@ -65,6 +90,12 @@ export class PagerComponent {
   readonly hasPrevious = input<boolean>(false);
   readonly hasNext = input<boolean>(false);
   readonly isDisabled = input<boolean>(false);
+  /**
+   * Id da frase da tela que diz por que a lista está ocupada. Só vale com
+   * `isDisabled` ligado, e o nó apontado precisa existir enquanto durar a
+   * operação. Sem ele, o próprio pager diz que há uma ação em andamento.
+   */
+  readonly descritoPor = input<string | null>(null);
   /**
    * Opções de "itens por página". Vazio (padrão) mantém o rodapé só com o texto
    * de status; com opções, o texto dá lugar a um seletor de limite (anatomia
@@ -87,10 +118,35 @@ export class PagerComponent {
     const atual = this.pageSize();
     return atual !== null && opcoes.includes(atual) ? atual : opcoes[0];
   });
+  private readonly instancia = `ui-pager-${++proximaInstancia}`;
+  protected readonly idDaPrimeiraPagina = `${this.instancia}-primeira-pagina`;
+  protected readonly idDaUltimaPagina = `${this.instancia}-ultima-pagina`;
+  protected readonly idDaOperacao = `${this.instancia}-acao-em-andamento`;
+  protected readonly primeiraPagina = PRIMEIRA_PAGINA;
+  protected readonly ultimaPagina = ULTIMA_PAGINA;
+  protected readonly acaoEmAndamento = ACAO_EM_ANDAMENTO;
+  protected readonly frasePropriaDaOperacao = computed(
+    () => this.isDisabled() && !this.descritoPor(),
+  );
+  protected readonly motivoDaOperacao = computed(() =>
+    this.isDisabled() ? this.descritoPor() || this.idDaOperacao : null,
+  );
+  protected readonly motivoDoAnterior = computed(() =>
+    this.motivoDoControle(this.hasPrevious(), this.idDaPrimeiraPagina),
+  );
+  protected readonly motivoDoProximo = computed(() =>
+    this.motivoDoControle(this.hasNext(), this.idDaUltimaPagina),
+  );
   protected readonly anteriorIndisponivel = computed(
     () => !this.hasPrevious() || this.isDisabled(),
   );
   protected readonly proximoIndisponivel = computed(() => !this.hasNext() || this.isDisabled());
+
+  /** A operação em andamento vence o motivo de borda: uma só razão por controle. */
+  private motivoDoControle(haPagina: boolean, idDaBorda: string): string | null {
+    if (this.isDisabled()) return this.motivoDaOperacao();
+    return haPagina ? null : idDaBorda;
+  }
 
   protected acionarAnterior(): void {
     if (!this.anteriorIndisponivel()) this.previous.emit();

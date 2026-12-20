@@ -30,6 +30,7 @@ export const DEFAULT_PAGE_SIZE = 25;
         [hasPrevious]="hasPrevious()"
         [hasNext]="hasNext()"
         [isDisabled]="isDisabled()"
+        [descritoPor]="descritoPor()"
         (pageSizeChange)="pageSize.set($event)"
         (previous)="previous.emit()"
         (next)="next.emit()"
@@ -46,6 +47,8 @@ export class ListFooterComponent {
   readonly hasPrevious = input<boolean>(false);
   readonly hasNext = input<boolean>(false);
   readonly isDisabled = input<boolean>(false);
+  /** Id da frase da tela que diz por que a lista está ocupada (ver `ui-pager`). */
+  readonly descritoPor = input<string | null>(null);
   readonly navigationLabel = input<string>('Paginação');
   readonly statusText = input<string>('Navegação por páginas');
   /** Vazio = rodapé só com Anterior/Próximo; com opções, mostra o seletor. */
