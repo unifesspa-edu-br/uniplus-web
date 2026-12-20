@@ -15,12 +15,15 @@
           form().controls.nome.invalid && form().controls.nome.touched ? 'true' : null
         "
         [attr.aria-describedby]="
-          'cfg-mod-nome-ajuda cfg-mod-nome-erro' +
-          (form().controls.nome.invalid &&
-          form().controls.nome.touched &&
-          recusas('nome').length === 0
-            ? ' cfg-mod-nome-obrigatorio'
-            : '')
+          idsDeDescricao(
+            'cfg-mod-nome-ajuda',
+            'cfg-mod-nome-erro',
+            form().controls.nome.invalid &&
+              form().controls.nome.touched &&
+              recusas('nome').length === 0
+              ? 'cfg-mod-nome-obrigatorio'
+              : null
+          )
         "
       />
       <span id="cfg-mod-nome-ajuda">{{ form().controls.nome.value.length }}/200 caracteres</span>

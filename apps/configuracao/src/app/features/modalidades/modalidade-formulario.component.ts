@@ -10,6 +10,7 @@ import {
   output,
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import {
   AlertComponent,
   RecusaDoCampoComponent,
@@ -33,6 +34,7 @@ import type { ModalidadeForm } from './modalidade-form';
   styles: [':host { display: block; }'],
 })
 export class ModalidadeFormularioComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 

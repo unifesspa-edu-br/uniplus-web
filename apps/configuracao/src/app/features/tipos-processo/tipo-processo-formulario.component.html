@@ -34,9 +34,11 @@
               [readonly]="modo() === 'editar'"
               [attr.aria-invalid]="erroCampoCodigo ? 'true' : null"
               [attr.aria-describedby]="
-                (erroCampoCodigo
-                  ? 'cfg-tproc-codigo-dica cfg-tproc-codigo-erro'
-                  : 'cfg-tproc-codigo-dica') + (avisoDoNome() ? ' cfg-tproc-codigo-aviso' : '')
+                idsDeDescricao(
+                  'cfg-tproc-codigo-dica',
+                  erroCampoCodigo ? 'cfg-tproc-codigo-erro' : null,
+                  avisoDoNome() ? 'cfg-tproc-codigo-aviso' : null
+                )
               "
             />
             <span class="field__hint" id="cfg-tproc-codigo-dica"

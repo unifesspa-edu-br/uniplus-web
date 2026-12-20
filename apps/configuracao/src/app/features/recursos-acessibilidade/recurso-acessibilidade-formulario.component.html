@@ -50,8 +50,11 @@
             formControlName="codigo"
             [attr.aria-invalid]="erroCampoCodigo ? 'true' : null"
             [attr.aria-describedby]="
-              (erroCampoCodigo ? 'cfg-ra-codigo-dica cfg-ra-codigo-erro' : 'cfg-ra-codigo-dica') +
-              (avisoDoNome() ? ' cfg-ra-codigo-aviso' : '')
+              idsDeDescricao(
+                'cfg-ra-codigo-dica',
+                erroCampoCodigo ? 'cfg-ra-codigo-erro' : null,
+                avisoDoNome() ? 'cfg-ra-codigo-aviso' : null
+              )
             "
           />
           <span class="field__hint" id="cfg-ra-codigo-dica"
