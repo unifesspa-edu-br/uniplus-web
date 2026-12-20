@@ -46,6 +46,7 @@ import { recusaSegura } from './recusa-segura';
 import { prepararRecusaDaPublicacao } from './bancas/preparar-recusa-da-publicacao';
 import { configuracaoDoEnvio } from './configuracao-do-envio';
 import { grupoDaRecusaDoPreenchimento } from './vagas/recusas-do-preenchimento-na-retificacao';
+import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-vagas-da-retificacao.service';
 import {
   CODIGO_FORMULARIO_OBRIGATORIO,
   recusasDeFormularioObrigatorio,
@@ -57,6 +58,7 @@ import {
 
 @Injectable()
 export class PublicacaoDaRetificacao {
+  private readonly preenchimento = inject(PreenchimentoDasVagasDaRetificacao, { optional: true });
   readonly edicao = inject(RetificacaoEmEdicao);
   private readonly catalogo = inject(CatalogoDeDocumentos);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
@@ -99,12 +101,24 @@ export class PublicacaoDaRetificacao {
     const corpo = this.corpoDaAnalise();
     return !!base && !!corpo && this.analise.corresponde(base.id, corpo, base.etag);
   });
+  private readonly faltaDoPreenchimento = computed<readonly FaltaDoCampo[]>(() =>
+    this.preenchimento?.bloco() && this.preenchimento.temEscolhaEmAndamento()
+      ? [
+          {
+            campo: 'preenchimentoDasVagas',
+            mensagem: 'Conclua a escolha das regras de preenchimento das vagas.',
+            mostraAntesDoEnvio: true,
+          },
+        ]
+      : [],
+  );
   readonly faltas = computed<readonly FaltaDoCampo[]>(() => [
     ...this.edicao.faltasDasDatas(),
     ...this.conversao.faltas(),
     ...this.ato.faltas(),
     ...(this.exigirPeriodo() ? this.ato.faltasDoPeriodo() : []),
     ...this.arquivos.faltas(),
+    ...this.faltaDoPreenchimento(),
   ]);
   private readonly recusaDaAnalise = signal<{
     estado: ReturnType<EnvioDaRetificacao['estado']>;

@@ -32,6 +32,24 @@ const CAMPOS = {
 } as const;
 type Parte = keyof typeof CAMPOS;
 
+function disponivel(
+  regra: RegraEscolhida | null,
+  lista: ReturnType<typeof opcoesDoPreenchimento>['ocupacao'],
+): boolean {
+  return lista.some((item) => item.codigo === regra?.codigo && item.versao === regra.versao);
+}
+
+function escolhaDoBloco(
+  bloco: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>,
+): PreenchimentoEscolhido {
+  return {
+    regraDeOcupacao: regraEscolhida(bloco.regraDeOcupacao),
+    regraDoQuadro: regraEscolhida(bloco.regraDoQuadroDeRemanejamento),
+    regraDoMomento: regraEscolhida(bloco.regraDoMomentoDoRemanejamento),
+    ordemDeOcupacao: bloco.ordemDeOcupacao ?? [],
+  };
+}
+
 @Injectable()
 export class PreenchimentoDasVagasDaRetificacao {
   private readonly edicao = inject(RetificacaoEmEdicao);
@@ -47,7 +65,6 @@ export class PreenchimentoDasVagasDaRetificacao {
   readonly temEscolhaEmAndamento = computed(() => {
     const andamento = this.andamento();
     return (
-      !this.bloco() &&
       !this.distribuicao.temOfertaAberta() &&
       andamento?.revisao === this.edicao.revisaoDaEdicao() &&
       [
@@ -67,19 +84,15 @@ export class PreenchimentoDasVagasDaRetificacao {
   });
   readonly conjunto = this.distribuicao.conjunto;
   readonly escolha = computed(() => {
-    const bloco = this.bloco();
-    if (bloco)
-      return {
-        regraDeOcupacao: regraEscolhida(bloco.regraDeOcupacao),
-        regraDoQuadro: regraEscolhida(bloco.regraDoQuadroDeRemanejamento),
-        regraDoMomento: regraEscolhida(bloco.regraDoMomentoDoRemanejamento),
-        ordemDeOcupacao: bloco.ordemDeOcupacao ?? [],
-      };
     const andamento = this.andamento();
-    return !this.distribuicao.temOfertaAberta() &&
+    if (
+      !this.distribuicao.temOfertaAberta() &&
       andamento?.revisao === this.edicao.revisaoDaEdicao()
-      ? andamento.escolha
-      : VAZIA;
+    )
+      return andamento.escolha;
+    const bloco = this.bloco();
+    if (bloco) return escolhaDoBloco(bloco);
+    return VAZIA;
   });
   readonly opcoes = computed(
     () =>
@@ -114,10 +127,18 @@ export class PreenchimentoDasVagasDaRetificacao {
     const calculado = blocoDoPreenchimento(escolha, this.opcoes());
     if (!calculado) return this.tratarEscolhaIncompleta(proposta, escolha, parte);
     const anterior = this.bloco();
-    const bloco = anterior && parte ? this.atualizarParte(anterior, calculado, parte) : calculado;
+    const bloco =
+      anterior && parte && !this.temEscolhaEmAndamento()
+        ? this.atualizarParte(anterior, calculado, parte)
+        : calculado;
     if (!versoesDiferentes(bloco, anterior)) return false;
-    this.edicao.aplicar((doc) => definirPreenchimentoDasVagas(doc, bloco));
+    this.gravar(bloco);
     return true;
+  }
+
+  private gravar(bloco: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>): void {
+    this.edicao.aplicar((doc) => definirPreenchimentoDasVagas(doc, bloco));
+    this.andamento.set(null);
   }
 
   private tratarEscolhaIncompleta(
@@ -125,10 +146,37 @@ export class PreenchimentoDasVagasDaRetificacao {
     escolha: PreenchimentoEscolhido,
     parte?: Parte,
   ): false {
-    if (!this.bloco()) this.guardarEscolha(proposta, escolha, parte);
+    if (!this.bloco() || this.podeGuardarParcial(escolha, parte))
+      this.guardarEscolha(proposta, escolha, parte);
     else if (parte)
       this.avisoInterno.set({ revisao: this.edicao.revisaoDaEdicao(), texto: AVISO_DE_FALHA });
     return false;
+  }
+
+  private podeGuardarParcial(escolha: PreenchimentoEscolhido, parte?: Parte): boolean {
+    if (parte !== 'ocupacao' && parte !== 'quadro') return false;
+    const opcoes = this.opcoes();
+    const bloco = this.bloco();
+    if (!bloco) return false;
+    if (disponivel(regraEscolhida(bloco.regraDeOcupacao), opcoes.ocupacao)) return false;
+    if (disponivel(regraEscolhida(bloco.regraDoQuadroDeRemanejamento), opcoes.quadro)) return false;
+    return this.escolhaParcialValida(escolha, parte);
+  }
+
+  private escolhaParcialValida(
+    escolha: PreenchimentoEscolhido,
+    parte: 'ocupacao' | 'quadro',
+  ): boolean {
+    const opcoes = this.opcoes();
+    const escolhida = parte === 'ocupacao' ? escolha.regraDeOcupacao : escolha.regraDoQuadro;
+    const outra = parte === 'ocupacao' ? escolha.regraDoQuadro : escolha.regraDeOcupacao;
+    const lista = parte === 'ocupacao' ? opcoes.ocupacao : opcoes.quadro;
+    const outraLista = parte === 'ocupacao' ? opcoes.quadro : opcoes.ocupacao;
+    const regra = lista.find(
+      (item) => item.codigo === escolhida?.codigo && item.versao === escolhida.versao,
+    );
+    const fechada = parte === 'ocupacao' ? regra?.ordemDeOcupacao : regra?.quadroDeRemanejamento;
+    return !!fechada && !!outra && !disponivel(outra, outraLista);
   }
 
   private anunciarPerda(proposta: PreenchimentoEscolhido, escolha: PreenchimentoEscolhido): void {
