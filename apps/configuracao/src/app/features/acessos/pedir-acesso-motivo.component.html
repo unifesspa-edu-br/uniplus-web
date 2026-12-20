@@ -28,8 +28,10 @@
         [min]="hoje()"
         [attr.aria-invalid]="invalidoPrazo() ? 'true' : null"
         [attr.aria-describedby]="
-          'cfg-pedir-validaAteSugerida-dica' +
-          (invalidoPrazo() ? ' cfg-pedir-validaAteSugerida-erro' : '')
+          idsDeDescricao(
+            'cfg-pedir-validaAteSugerida-dica',
+            invalidoPrazo() ? 'cfg-pedir-validaAteSugerida-erro' : null
+          )
         "
       />
       <span class="field__hint" id="cfg-pedir-validaAteSugerida-dica"

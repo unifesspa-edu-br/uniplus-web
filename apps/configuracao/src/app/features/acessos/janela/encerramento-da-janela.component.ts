@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { focarPrimeiroCampoInvalido } from '../../../shared/foco';
 import { mensagemDeErroDoControle } from '../../../shared/formulario';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
@@ -27,6 +28,7 @@ const ID_DO_ERRO = 'cfg-encerramento-erro';
   templateUrl: './encerramento-da-janela.component.html',
 })
 export class EncerramentoDaJanelaComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly perfilId = input.required<string>();
 
   protected readonly encerramento = inject(EncerramentoDaJanela);

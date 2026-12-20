@@ -36,7 +36,10 @@
           [attr.maxlength]="limite"
           [attr.aria-invalid]="motivoInvalido() ? 'true' : null"
           [attr.aria-describedby]="
-            'cfg-encerramento-ajuda' + (motivoInvalido() ? ' cfg-encerramento-motivo-erro' : '')
+            idsDeDescricao(
+              'cfg-encerramento-ajuda',
+              motivoInvalido() ? 'cfg-encerramento-motivo-erro' : null
+            )
           "
         ></textarea>
         <span id="cfg-encerramento-ajuda" class="field__hint"

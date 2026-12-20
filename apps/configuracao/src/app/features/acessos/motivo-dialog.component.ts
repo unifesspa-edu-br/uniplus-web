@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 
 let proximoSufixo = 0;
@@ -126,8 +127,8 @@ export class MotivoDialogComponent {
     return this.tentou() && this.motivo().invalid;
   }
 
-  protected descritoPor(): string {
-    return this.comErro() ? `${this.idDaAjuda} ${this.idDoErro}` : this.idDaAjuda;
+  protected descritoPor(): string | null {
+    return idsDeDescricao(this.idDaAjuda, this.comErro() ? this.idDoErro : null);
   }
 
   protected confirmar(evento: Event): void {
