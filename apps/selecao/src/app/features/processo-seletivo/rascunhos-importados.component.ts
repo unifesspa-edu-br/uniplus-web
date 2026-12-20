@@ -33,6 +33,11 @@ import {
   TagComponent,
 } from '@uniplus/shared-ui/components';
 import { chaveDaRecusa } from './chave-da-recusa';
+import {
+  MOTIVO_DA_LEITURA_DOS_PROCESSOS_IMPORTADOS,
+  MOTIVO_DA_CARGA_DOS_PROCESSOS_IMPORTADOS,
+} from './motivos-dos-processos-importados';
+import { MotivoDaIndisponibilidadeComponent } from './wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
 import { FalhaDaApiComponent } from './recusas-do-documento/falha-da-api.component';
 import { instanteLegivel } from './wizard/shared/fuso-institucional';
@@ -50,6 +55,7 @@ function semAvisosRepetidos(falhas: readonly ProblemDetails[]): readonly Problem
   standalone: true,
   imports: [
     RouterLink,
+    MotivoDaIndisponibilidadeComponent,
     ListFooterComponent,
     TagComponent,
     FalhaDaApiComponent,
@@ -65,6 +71,8 @@ export class RascunhosImportadosComponent {
   private readonly botaoTentarDeNovo =
     viewChild<ElementRef<HTMLButtonElement>>('botaoTentarDeNovo');
   private readonly elemento = inject(ElementRef<HTMLElement>);
+  protected readonly motivoDaLeitura = MOTIVO_DA_LEITURA_DOS_PROCESSOS_IMPORTADOS;
+  protected readonly motivoDaCarga = MOTIVO_DA_CARGA_DOS_PROCESSOS_IMPORTADOS;
   protected readonly paginacao = new PaginacaoPorCursor();
   protected readonly itens = signal<readonly RascunhoDeProcessoSeletivoResumoDto[]>([]);
   protected readonly unidades = signal<ReadonlyMap<string, UnidadeDto>>(new Map());
