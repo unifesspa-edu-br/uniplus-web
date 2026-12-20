@@ -210,7 +210,9 @@
       <ui-file-upload
         idDoCampo="pub-principal"
         nomeDaLista="Documento principal"
-        descritoPor="pub-principal-titulo pub-principal-dica"
+        [descritoPor]="
+          idsDeDescricao('pub-principal-titulo', 'pub-principal-dica', descritoPelaEspera)
+        "
         acceptedFileTypes=".pdf"
         [allowedMimeTypes]="apenasPdf"
         [validarSoPelaExtensao]="true"

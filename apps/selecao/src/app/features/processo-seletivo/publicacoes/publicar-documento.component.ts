@@ -41,6 +41,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import {
   TAMANHO_MAXIMO_DO_ANEXO_MB,
@@ -50,10 +51,10 @@ import {
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
-import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
 import { rotuloDoAto } from './apresentacao-do-ato';
 import { mensagemDoErroDoCampo, type CampoDoFormulario } from './campos-da-publicacao';
+import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
 import { EnviosDeArquivos, type DependenciasDosEnvios } from './envios-de-arquivos';
 import {
   ajustarObrigatoriedade,
@@ -62,6 +63,7 @@ import {
   esvaziar,
   marcarRecusasDoServidor,
 } from './formulario-da-publicacao';
+import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
 import {
   atoDaCorrecao,
   escolheOTipo,
@@ -70,8 +72,7 @@ import {
   tituloDa,
   type ModoDaPublicacao,
 } from './modo-da-publicacao';
-import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
-import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
+import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
 
@@ -126,6 +127,7 @@ export class PublicarDocumentoComponent {
   /** O ato foi publicado pelo servidor. */
   readonly publicado = output<void>();
 
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly espera = ESPERA_DA_PUBLICACAO;
   protected readonly tamanhoMaximoDoPrincipalMb = TAMANHO_MAXIMO_DO_PRINCIPAL_MB;
   protected readonly apenasPdf: readonly string[] = [TIPO_DE_MIDIA_DO_PRINCIPAL];
