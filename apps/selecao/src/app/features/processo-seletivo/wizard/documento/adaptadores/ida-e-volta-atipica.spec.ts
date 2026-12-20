@@ -5,7 +5,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { catalogoPorCodigo } from '../catalogos-por-codigo';
-import { documentoSemNada } from '../exemplos.testing';
+import { documentoSemNada, exemploDoContrato } from '../exemplos.testing';
 import { comPedidoDaListaExplicito } from './lista-de-espera.testing';
 import * as atendimento from './atendimento.adaptador';
 import * as fada from './fada.adaptador';
@@ -14,6 +14,9 @@ import * as identificacao from './identificacao.adaptador';
 import * as pagamento from './pagamento.adaptador';
 import * as tipo from './tipo-processo.adaptador';
 import * as vagas from './vagas.adaptador';
+import * as desempate from './desempate.adaptador';
+import * as eliminacao from './eliminacao.adaptador';
+import * as formulario from './formulario.adaptador';
 
 const SEM_CATALOGO = catalogoPorCodigo([]);
 
@@ -37,6 +40,40 @@ const ATENDIMENTO: IdaEVolta = (d) =>
     }),
   )(d);
 const FORMULA: IdaEVolta = (d) => formula.edicaoDoPasso(formula.valoresDoFormulario(d))(d);
+const PASSOS: readonly [string, IdaEVolta][] = [
+  ['tipo', TIPO],
+  ['identificação', IDENTIFICACAO],
+  ['pagamento', PAGAMENTO],
+  ['vagas', VAGAS],
+  ['FADA', FADA],
+  ['atendimento', ATENDIMENTO],
+  ['fórmula', FORMULA],
+  [
+    'eliminação',
+    (d) => eliminacao.edicaoDoPasso(eliminacao.valoresDoFormulario(d, SEM_CATALOGO))(d),
+  ],
+  ['desempate', (d) => desempate.edicaoDoPasso(desempate.valoresDoFormulario(d, SEM_CATALOGO))(d)],
+  [
+    'formulário',
+    (d) => {
+      const valores = formulario.valoresDoFormulario(d, 'INSCRICAO');
+      if (!valores) throw new Error('Formulário de inscrição ausente');
+      return formulario.edicaoDoPasso('INSCRICAO', valores)(d);
+    },
+  ],
+];
+
+it.each(PASSOS)(
+  'a gravação de qualquer passo não altera o preenchimento das vagas já declarado: %s',
+  (_nome, editar) => {
+    const documento = exemploDoContrato('inscricao-pelo-sistema');
+    expect(documento.preenchimentoDasVagas).toBeDefined();
+    const preenchimento = structuredClone(documento.preenchimentoDasVagas);
+    const resultado = editar(documento);
+    expect(resultado.preenchimentoDasVagas).toEqual(preenchimento);
+    expect(resultado).not.toHaveProperty('ordemDeRemanejamento');
+  },
+);
 
 function comSecao(secao: Partial<DocumentoDaConfiguracao>): DocumentoDaConfiguracao {
   return { ...documentoSemNada(), ...secao };
