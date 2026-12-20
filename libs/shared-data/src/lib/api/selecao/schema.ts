@@ -3036,11 +3036,19 @@ export interface components {
             readonly usaNomeSocial: boolean;
             readonly cpfMascarado: string;
         };
+        readonly CandidatoDoConflitoDto: {
+            /** Format: uuid */
+            readonly inscricaoId: string;
+            readonly numeroDeInscricao: null | string;
+            readonly nome?: null | string;
+            readonly cpfMascarado?: null | string;
+        };
         readonly CapacidadesNaBancaDto: {
             readonly gerarEnvioAoInep: boolean;
             readonly importarRetornoDoInep: boolean;
             readonly consultarRetornoDoInep: boolean;
             readonly consultarEnviosDoInep: boolean;
+            readonly resolverConflitoDoInep: boolean;
             readonly decidirHomologacao: boolean;
             readonly bancasDeHomologacao: readonly components["schemas"]["BancaDeHomologacaoDto"][];
         };
@@ -3390,10 +3398,9 @@ export interface components {
             /** Format: uuid */
             readonly ocorrenciaId: string;
             /** Format: uuid */
-            readonly inscricaoId: string;
-            readonly numeroDeInscricao: null | string;
-            readonly vigente: boolean;
-            readonly pendente: boolean;
+            readonly loteId: string;
+            readonly candidato: components["schemas"]["CandidatoDoConflitoDto"];
+            readonly situacao: components["schemas"]["SituacaoDoConflitoDto"];
             readonly linhas: readonly components["schemas"]["LinhaDoConflitoDto"][];
             readonly cursos: readonly components["schemas"]["CursoDoConflitoDto"][];
         };
@@ -3576,8 +3583,7 @@ export interface components {
             readonly grau: string;
         };
         readonly CursoDoConflitoDto: {
-            /** Format: uuid */
-            readonly ofertaCursoId: string;
+            readonly oferta: components["schemas"]["OfertaEscolhidaDto"];
             readonly valoresDasLinhas: readonly components["schemas"]["ValorDaLinhaDoConflitoDto"][];
             /** Format: int32 */
             readonly linhaIndicada: null | number;
@@ -9720,6 +9726,11 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoCertameCodigo: SituacaoDoCertameCodigo;
+        readonly SituacaoDoConflitoDto: {
+            readonly vigente: boolean;
+            readonly pendente: boolean;
+            readonly editavel: boolean;
+        };
         readonly SituacaoDoDocumento: {
             readonly codigo: components["schemas"]["SituacaoDoDocumentoCodigo"];
             readonly rotulo: string;
@@ -10293,6 +10304,7 @@ export interface components {
             readonly numeroDaLinha: number;
             /** Format: double */
             readonly valorNaPrecisao: number;
+            readonly eliminada: boolean;
         };
         readonly ValorSelecionavel: {
             readonly codigo: string;
