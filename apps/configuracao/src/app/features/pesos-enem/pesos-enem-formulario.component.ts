@@ -15,13 +15,8 @@ import { NumeroDigitadoValidoDirective } from './numero-digitado-valido.directiv
 import { mensagemDoCampoNumerico } from './pesos-enem-campo-numerico';
 import { AreaForm, PesoLoteForm } from './pesos-enem-form';
 import { CORTE_MAXIMO, PESO_MAXIMO, type CampoDaArea } from './pesos-enem-limites';
-import {
-  descritoPor,
-  idDrawer,
-  rotuloDaArea,
-  rotuloDoCampo,
-  rotuloDoGrupo,
-} from './pesos-enem-rotulos';
+import { idsDeDescricao } from '@uniplus/shared-utils';
+import { idDrawer, rotuloDaArea, rotuloDoCampo, rotuloDoGrupo } from './pesos-enem-rotulos';
 
 /** O drawer de cadastro de uma nova resolução: um bloco de pesos e base legal por grupo de curso. */
 @Component({
@@ -55,7 +50,7 @@ export class PesosEnemFormularioComponent {
   protected readonly PESO_MAXIMO = PESO_MAXIMO;
   protected readonly CORTE_MAXIMO = CORTE_MAXIMO;
   protected readonly idDrawer = idDrawer;
-  protected readonly descritoPor = descritoPor;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly rotuloDoGrupo = rotuloDoGrupo;
   protected readonly rotuloDoBotao = computed(() =>
     this.salvando() ? 'Salvando...' : 'Criar resolução',

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import {
   FalhaDeLeituraDoCampoComponent,
   IndicadorDaLeituraDirective,
@@ -74,6 +75,6 @@ export class DadoProtecaoDaDefinicaoComponent {
       this.leituraDasHipoteses().leitura.visivel() ? idDaFalha : null,
       this.descritor('hipotese'),
     ];
-    return ids.filter(Boolean).join(' ') || null;
+    return idsDeDescricao(...ids);
   }
 }

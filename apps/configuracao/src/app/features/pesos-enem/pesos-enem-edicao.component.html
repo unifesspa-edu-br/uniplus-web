@@ -39,7 +39,7 @@
             formControlName="peso"
             cfgNumeroDigitadoValido
             aria-required="true"
-            [attr.aria-describedby]="descritoPor(erroPeso ? idPeso + '-erro' : null)"
+            [attr.aria-describedby]="idsDeDescricao(erroPeso ? idPeso + '-erro' : null)"
             [attr.aria-invalid]="erroPeso ? 'true' : null"
           />
           @if (erroPeso) {
@@ -59,7 +59,7 @@
             formControlName="corte"
             cfgNumeroDigitadoValido
             [attr.aria-describedby]="
-              descritoPor(idCorte + '-dica', erroCorte ? idCorte + '-erro' : null)
+              idsDeDescricao(idCorte + '-dica', erroCorte ? idCorte + '-erro' : null)
             "
             [attr.aria-invalid]="erroCorte ? 'true' : null"
           />
