@@ -1,8 +1,9 @@
 @let atual = estado();
 <ui-dialog
+  #dialogo
   class="janela-de-aceite"
   [visible]="atual.tipo !== 'fechada'"
-  [dismissible]="atual.tipo !== 'apresentando' || !atual.enviando"
+  [operacaoEmCurso]="operacaoEmCurso()"
   heading="Termo de Confidencialidade e Responsabilidade"
   (visibleChange)="mudouVisibilidade($event)"
 >
@@ -51,8 +52,9 @@
       <button
         type="button"
         class="btn"
-        [disabled]="atual.enviando"
-        [attr.aria-busy]="atual.enviando || null"
+        [attr.aria-disabled]="enviando() ? 'true' : null"
+        [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+        [attr.aria-busy]="enviando() || null"
         (click)="confirmar()"
       >
         Aceitar e continuar
@@ -61,8 +63,9 @@
     <button
       type="button"
       class="btn btn--secondary btn--quebrar-linha"
-      [disabled]="atual.tipo === 'apresentando' && atual.enviando"
-      (click)="continuarSem.emit()"
+      [attr.aria-disabled]="enviando() ? 'true' : null"
+      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      (click)="continuarSemEnvio()"
     >
       Continuar sem as ações do perfil protegido
     </button>

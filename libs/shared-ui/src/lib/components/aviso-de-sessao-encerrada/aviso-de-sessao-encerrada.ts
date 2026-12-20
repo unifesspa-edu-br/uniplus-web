@@ -24,7 +24,7 @@ import { DialogComponent } from '../dialog/dialog';
       [visible]="aberto()"
       heading="Sua sessão foi encerrada"
       describedBy="aviso-de-sessao-encerrada-texto"
-      [dismissible]="false"
+      [saidaSoPeloRodape]="true"
     >
       <div id="aviso-de-sessao-encerrada-texto">
         <p>Por segurança, o acesso termina depois de um tempo.</p>

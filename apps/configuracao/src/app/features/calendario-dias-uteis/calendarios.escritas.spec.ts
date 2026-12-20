@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CALENDARIO_ANTERIOR,
@@ -64,10 +65,7 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
       const del = await p.confirmarRemocao();
 
       expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
-      expect(
-        p.dialogo('remocao').querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')
-          ?.disabled,
-      ).toBe(true);
+      esperarFecharIndisponivel(p.dialogo('remocao'));
       p.dialogo('remocao').dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();
       await p.propagar();

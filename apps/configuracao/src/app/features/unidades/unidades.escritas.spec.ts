@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { UnidadeFormularioComponent } from './unidade-formulario.component';
@@ -197,9 +198,7 @@ describe('UnidadesPage — escritas pela interface', () => {
       const dialogo = p.elemento<HTMLDialogElement>('cfg-confirmacao-de-remocao dialog');
 
       expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
-      expect(
-        dialogo.querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')?.disabled,
-      ).toBe(true);
+      esperarFecharIndisponivel(dialogo);
       dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();
       await p.propagar();

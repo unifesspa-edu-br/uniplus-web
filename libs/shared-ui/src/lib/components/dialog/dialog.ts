@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   effect,
   input,
   model,
@@ -27,27 +28,38 @@ let dialogIdSeed = 0;
       aria-modal="true"
       [attr.aria-labelledby]="headingId"
       [attr.aria-describedby]="describedBy()"
-      [attr.closedby]="dismissible() ? null : 'none'"
+      [attr.closedby]="permiteSair() ? null : 'none'"
       (cancel)="close($event)"
       (close)="fechamento.tratarAvisoDeFechamento()"
     >
       <div class="uni-dialog__panel">
         <div class="uni-dialog__header">
           <h3 [id]="headingId" class="uni-dialog__title">{{ heading() }}</h3>
-          <button
-            #closeButton
-            type="button"
-            class="btn btn--tertiary btn--icon-only btn--rect"
-            aria-label="Fechar"
-            [disabled]="!dismissible()"
-            (click)="close()"
-          >
-            &times;
-          </button>
+          @if (!saidaSoPeloRodape()) {
+            <button
+              #closeButton
+              type="button"
+              class="btn btn--tertiary btn--icon-only btn--rect"
+              aria-label="Fechar"
+              [attr.aria-disabled]="permiteSair() ? null : 'true'"
+              [attr.aria-describedby]="operacaoEmCurso() ? idDaOperacao : null"
+              (click)="close()"
+            >
+              &times;
+            </button>
+          }
         </div>
         <div class="uni-dialog__body" [uiRolagemFocavel]="headingId">
           <ng-content />
         </div>
+        <!-- Sem role para não disputar buscas com o status do conteúdo projetado. -->
+        <p
+          class="sr-only"
+          aria-live="polite"
+          aria-atomic="true"
+          [id]="idDaOperacao"
+          [textContent]="operacaoEmCurso() ?? ''"
+        ></p>
         @if (hasFooter()) {
           <div class="uni-dialog__footer">
             <ng-content select="[uiDialogFooter]" />
@@ -70,14 +82,28 @@ export class DialogComponent {
   readonly size = input<'padrao' | 'largo'>('padrao');
 
   /**
-   * Se o diálogo pode ser dispensado por quem o vê. `false` fecha os três
-   * caminhos de saída — Esc, o botão de fechar e o clique fora — para as
-   * situações em que sair não é uma opção real: uma operação irreversível já
-   * em curso, por exemplo, em que o diálogo é a única coisa na tela dizendo
-   * que ela está acontecendo. Quem o abre continua responsável por fechá-lo
-   * pelo `visible`.
+   * Quando falso, impede o fechamento pelo botão, por Esc e pelo clique fora. O botão permanece
+   * focável e informa que está indisponível, salvo se `saidaSoPeloRodape` o ocultar.
    */
   readonly dismissible = input<boolean>(true);
+  /**
+   * Frase que anuncia a operação em andamento. Enquanto houver uma frase não vazia, o diálogo
+   * a anuncia e impede o fechamento pelo botão, por Esc e pelo clique fora.
+   *
+   * O diálogo não altera o rodapé projetado. Durante a operação, quem usa deve manter
+   * o botão principal com aria-busy e aria-disabled, os demais com aria-disabled,
+   * sem disabled nativo, e todos com aria-describedby apontando para
+   * `<ui-dialog #dialogo>.idDaOperacao`; seus cliques devem recusar a repetição.
+   */
+  readonly operacaoEmCurso = input<string | null>(null);
+  /**
+   * Quando verdadeiro, oculta o botão de fechar e impede Esc e clique fora. Quem usa deve
+   * oferecer uma ação de saída no rodapé.
+   */
+  readonly saidaSoPeloRodape = input<boolean>(false);
+  protected readonly permiteSair = computed(
+    () => this.dismissible() && !this.saidaSoPeloRodape() && !this.operacaoEmCurso(),
+  );
 
   /**
    * Se o foco volta, ao fechar, para o elemento que abriu o diálogo. É o certo
@@ -96,6 +122,11 @@ export class DialogComponent {
   );
   private lastFocusedElement: HTMLElement | null = null;
   protected readonly headingId = `ui-dialog-heading-${++dialogIdSeed}`;
+  /**
+   * Identificador da mensagem de andamento; use-o em `aria-describedby` nos controles do rodapé
+   * durante a operação.
+   */
+  readonly idDaOperacao = `ui-dialog-operacao-${dialogIdSeed}`;
 
   constructor() {
     this.acompanharVisibilidade();
@@ -115,7 +146,7 @@ export class DialogComponent {
     // sozinho: sem isso o Esc fecharia no nível do elemento, antes de qualquer
     // decisão deste componente.
     event?.preventDefault();
-    if (!this.dismissible()) return;
+    if (!this.permiteSair()) return;
     this.visible.set(false);
   }
 

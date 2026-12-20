@@ -118,6 +118,18 @@ describe('AvisoDeSessaoPertoDeVencerComponent', () => {
     expect([continuar, entrar, dispensar].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
   });
 
+  it('só permite sair pelas ações do rodapé', () => {
+    mostrar(true);
+    const dialogo = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const escape = new Event('cancel', { cancelable: true });
+    dialogo.dispatchEvent(escape);
+    fixture.detectChanges();
+    expect(dialogo.querySelector('button[aria-label="Fechar"]')).toBeNull();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(dialogo.open).toBe(true);
+    expect(dialogo.getAttribute('closedby')).toBe('none');
+  });
+
   it('não tem violação de acessibilidade', async () => {
     mostrar(true);
 

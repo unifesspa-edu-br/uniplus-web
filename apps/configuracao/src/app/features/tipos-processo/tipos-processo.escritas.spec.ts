@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TipoProcessoFormularioComponent } from './tipo-processo-formulario.component';
@@ -222,10 +223,7 @@ describe('TiposProcessoPage — escritas pela interface', () => {
       const del = await p.confirmarDesativacao(sisu);
 
       expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
-      expect(
-        dialogoDe('desativar').querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')
-          ?.disabled,
-      ).toBe(true);
+      esperarFecharIndisponivel(dialogoDe('desativar'));
       dialogoDe('desativar').dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();
       await p.propagar();

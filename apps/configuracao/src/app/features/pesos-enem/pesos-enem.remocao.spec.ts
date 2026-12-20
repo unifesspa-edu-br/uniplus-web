@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { TestRequest } from '@angular/common/http/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,9 +69,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
     const envios = await confirmarRemocao(RES_966);
 
     expect(cancelar().matches(':disabled')).toBe(true);
-    expect(
-      dialogo().querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')?.disabled,
-    ).toBe(true);
+    esperarFecharIndisponivel(dialogo());
     dialogo().dispatchEvent(new Event('cancel', { cancelable: true }));
     confirmar().click();
     await t.propagar();

@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
@@ -106,7 +107,7 @@ describe('TiposBancaPage — recusas e foco', () => {
       expect(confirmar().getAttribute('aria-disabled')).toBe('true');
       expect(confirmar().getAttribute('aria-busy')).toBe('true');
       expect(botaoDoDialogo('Cancelar').matches(':disabled')).toBe(true);
-      expect(botaoDoDialogo('Fechar').matches(':disabled')).toBe(true);
+      esperarFecharIndisponivel(dialogo());
       elemento('cfg-confirmacao-de-remocao dialog').dispatchEvent(
         new Event('cancel', { cancelable: true }),
       );

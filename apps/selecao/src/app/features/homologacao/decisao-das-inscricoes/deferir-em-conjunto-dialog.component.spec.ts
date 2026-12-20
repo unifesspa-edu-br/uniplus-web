@@ -6,6 +6,7 @@ import {
   DecisoesDaHomologacaoApi,
   IdentificadoresDaApuracaoApi,
 } from '@uniplus/shared-data/selecao';
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as focoDaRecusa from '../../../envio-de-comando/foco-da-recusa';
@@ -162,7 +163,7 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     );
     elemento<HTMLButtonElement>('button.btn--primary').click();
     expect(decidir).toHaveBeenCalledTimes(1);
-    expect(elemento<HTMLButtonElement>('button[aria-label="Fechar"]').disabled).toBe(true);
+    esperarFecharIndisponivel(elemento('dialog'));
     const cancel = new Event('cancel', { cancelable: true });
     elemento('dialog').dispatchEvent(cancel);
     expect(cancel.defaultPrevented).toBe(true);

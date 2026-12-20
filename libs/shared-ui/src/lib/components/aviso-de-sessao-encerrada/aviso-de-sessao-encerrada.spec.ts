@@ -80,6 +80,18 @@ describe('AvisoDeSessaoEncerradaComponent', () => {
     expect(dialogo.open).toBe(true);
   });
 
+  it('só permite sair pelas ações do rodapé', () => {
+    mostrar(true);
+    const dialogo = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const escape = new Event('cancel', { cancelable: true });
+    dialogo.dispatchEvent(escape);
+    fixture.detectChanges();
+    expect(dialogo.querySelector('button[aria-label="Fechar"]')).toBeNull();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(dialogo.open).toBe(true);
+    expect(dialogo.getAttribute('closedby')).toBe('none');
+  });
+
   it('não tem violação de acessibilidade WCAG 2.1 AA', async () => {
     mostrar(true);
 

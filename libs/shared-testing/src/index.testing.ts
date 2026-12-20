@@ -1,3 +1,4 @@
+export { esperarFecharIndisponivel } from './lib/botao-fechar-do-dialogo.testing';
 export {
   esperarUmTurno,
   ligarRelogioControlado,

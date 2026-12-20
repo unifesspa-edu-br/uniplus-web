@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   assentar,
@@ -174,7 +175,7 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
     expect(andamento?.matches('p[role="status"][aria-live]')).toBe(true);
     expect(descrito(cancelar(fixture))).toBe(andamento);
     expect(descrito(grupo(fixture))).toBe(andamento);
-    expect(elemento(fixture, 'button[aria-label="Fechar"]').hasAttribute('disabled')).toBe(true);
+    esperarFecharIndisponivel(elemento(fixture, 'dialog'));
     expect(
       [principal(fixture), cancelar(fixture)].every((botao) => !botao.hasAttribute('disabled')),
     ).toBe(true);

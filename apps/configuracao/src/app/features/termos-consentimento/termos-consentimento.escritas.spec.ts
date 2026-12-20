@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ADMIN,
@@ -234,7 +235,7 @@ describe('remoção — escritas pela interface', () => {
     );
     expect(confirmar.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(confirmar);
-    expect(dialogo.querySelector('[aria-label="Fechar"]')?.matches(':disabled')).toBe(true);
+    esperarFecharIndisponivel(dialogo);
     expect(
       dialogo.querySelector('[data-testid="confirm-dialog-cancel"]')?.matches(':disabled'),
     ).toBe(true);

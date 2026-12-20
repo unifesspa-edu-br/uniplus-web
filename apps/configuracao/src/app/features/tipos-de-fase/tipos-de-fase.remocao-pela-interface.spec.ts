@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -34,9 +35,7 @@ describe('TiposDeFasePage — remoção pela interface', () => {
     expect(botaoSalvar(cena).textContent).toContain('Salvar tipo de fase');
     expect(elemento(cena, 'td[data-label="Código"]').textContent).toContain('Removendo...');
     const dialogo = elemento<HTMLDialogElement>(cena, 'cfg-confirmacao-de-remocao dialog');
-    expect(dialogo.querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')?.disabled).toBe(
-      true,
-    );
+    esperarFecharIndisponivel(dialogo);
     dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
     await propagarRenderizando(cena);
     expect(cena.edicao.confirmando()).toBe(true);
