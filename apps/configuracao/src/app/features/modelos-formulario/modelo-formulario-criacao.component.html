@@ -50,8 +50,11 @@
             formControlName="codigo"
             [attr.aria-invalid]="erro('codigo') ? 'true' : null"
             [attr.aria-describedby]="
-              'cfg-modelo-codigo-nota cfg-modelo-codigo-erro' +
-              (avisoDoNome() ? ' cfg-modelo-codigo-aviso' : '')
+              idsDeDescricao(
+                'cfg-modelo-codigo-nota',
+                'cfg-modelo-codigo-erro',
+                avisoDoNome() ? 'cfg-modelo-codigo-aviso' : null
+              )
             "
           />
           <span class="field__hint" id="cfg-modelo-codigo-nota"

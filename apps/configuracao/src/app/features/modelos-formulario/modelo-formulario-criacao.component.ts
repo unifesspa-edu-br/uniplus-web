@@ -1,4 +1,4 @@
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ModeloFormularioView, TipoProcessoDto } from '@uniplus/shared-data/configuracao';
@@ -31,6 +31,7 @@ import {
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
 })
 export class ModeloFormularioCriacaoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly ajudaDoCodigo = textoDoFormatoDoCodigo(
     LIMITE_DO_CODIGO_DO_MODELO_DE_FORMULARIO,
   );
