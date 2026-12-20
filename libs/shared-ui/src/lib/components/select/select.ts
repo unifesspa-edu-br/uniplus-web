@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { AjudaDaOpcaoComponent } from '../ajuda-da-opcao/ajuda-da-opcao';
 
 export interface UiSelectOption<T extends string = string> {
@@ -112,13 +113,12 @@ export class SelectComponent<T extends string = string> implements ControlValueA
     () => this.choices().find((option) => option.value === this.value())?.description ?? '',
   );
   protected readonly describedBy = computed(() => {
-    const ids = [
+    return idsDeDescricao(
       this.descritoPor(),
       this.hint() ? this.hintId() : null,
       this.selectedDescription() ? this.descriptionId() : null,
       this.errorMessage() ? this.errorId() : null,
-    ].filter((id) => id !== null);
-    return ids.length > 0 ? ids.join(' ') : null;
+    );
   });
 
   protected onChange: (value: string) => void = () => undefined;

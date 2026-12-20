@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 let textareaIdSeed = 0;
 
@@ -83,9 +84,9 @@ export class TextareaComponent implements ControlValueAccessor {
   }
 
   protected describedBy(): string | null {
-    const ids: string[] = [];
-    if (this.hint()) ids.push(this.hintId);
-    if (this.errorMessage()) ids.push(this.errorId);
-    return ids.length > 0 ? ids.join(' ') : null;
+    return idsDeDescricao(
+      this.hint() ? this.hintId : null,
+      this.errorMessage() ? this.errorId : null,
+    );
   }
 }
