@@ -189,6 +189,9 @@ export class NotasDoEnemDoProcesso {
     const envios = this.enviosDoRetorno();
     return envios.estado === 'lido' ? ultimoEnvio(envios.dados) : null;
   });
+  readonly nenhumEnvioGerado = computed(
+    () => this.enviosDoRetorno().estado === 'lido' && this.envioAtualDoRetorno() === null,
+  );
   /** O escopo completo para as rotas do envio, quando processo, etapa e edição estão definidos. */
   readonly escolhidoDeEnvio = this.historicoDeEnvios.escolhido;
   /** O mesmo para a importação, que tem a própria edição. */

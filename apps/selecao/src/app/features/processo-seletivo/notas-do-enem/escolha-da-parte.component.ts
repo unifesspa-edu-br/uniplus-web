@@ -79,10 +79,7 @@ export class EscolhaDaParteComponent {
   });
 
   /** Envios lidos e nenhum gerado: quem usa explica o que falta, e este bloco não ocupa a linha. */
-  protected readonly semNadaAMostrar = computed(
-    () =>
-      this.notas.enviosDoRetorno().estado === 'lido' && this.notas.envioAtualDoRetorno() === null,
-  );
+  protected readonly semNadaAMostrar = this.notas.nenhumEnvioGerado;
 
   private readonly idDoEnvioEmTela = computed(() => this.notas.envioAtualDoRetorno()?.id ?? null);
 
