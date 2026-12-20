@@ -36,6 +36,11 @@ const quadro = {
   tipo: { codigo: TipoRegraCodigo.REGRA_QUADRO_REMANEJAMENTO },
   quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
 } as unknown as RegraCatalogoDto;
+const momento = {
+  codigo: 'M',
+  versao: '1',
+  tipo: { codigo: TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO },
+} as unknown as RegraCatalogoDto;
 const antigo = {
   regraDeOcupacao: { codigo: 'X', versao: '1' },
   regraDoQuadroDeRemanejamento: { codigo: 'Y', versao: '1' },
@@ -64,7 +69,7 @@ const providers = [
   { provide: CiclosNovosDaRetificacao, useValue: { marcados: () => [] } },
   {
     provide: CatalogoDasRegrasDoPreenchimento,
-    useValue: { regras: signal([ocupacao, quadro]), situacao: signal('pronta') },
+    useValue: { regras: signal([ocupacao, quadro, momento]), situacao: signal('pronta') },
   },
   {
     provide: RegrasDeDistribuicaoDoDocumento,
@@ -76,8 +81,12 @@ const providers = [
   },
 ];
 
-function preparar() {
+function preparar(semQuadro = false) {
   TestBed.configureTestingModule({ providers });
+  if (semQuadro)
+    TestBed.overrideProvider(CatalogoDasRegrasDoPreenchimento, {
+      useValue: { regras: signal([ocupacao, momento]), situacao: signal('pronta') },
+    });
   const edicao = TestBed.inject(RetificacaoEmEdicao);
   const documento = { preenchimentoDasVagas: antigo } as unknown as DocumentoDaConfiguracao;
   edicao.abrir({ id: 'processo', versao: 1, etag: 'v', documento });
@@ -161,4 +170,120 @@ it('troca diretamente quando apenas uma regra gravada está fora do catálogo', 
   expect(servico.escolher('ocupacao', { codigo: 'O', versao: '1' })).toBe(true);
   expect(edicao.documento()?.preenchimentoDasVagas?.regraDeOcupacao?.codigo).toBe('O');
   expect(servico.temEscolhaEmAndamento()).toBe(false);
+});
+
+const campos = {
+  ocupacao: 'regraDeOcupacao',
+  quadro: 'regraDoQuadroDeRemanejamento',
+  momento: 'regraDoMomentoDoRemanejamento',
+} as const;
+type Parte = keyof typeof campos;
+const novas = {
+  ocupacao: { codigo: 'O', versao: '1' },
+  quadro: { codigo: 'Q', versao: '1' },
+  momento: null,
+};
+
+function blocoComPartesIndisponiveis(partes: readonly Parte[]) {
+  const bloco = {
+    ...antigo,
+    regraDeOcupacao: novas.ocupacao,
+    regraDoQuadroDeRemanejamento: novas.quadro,
+    regraDoMomentoDoRemanejamento: { codigo: 'M', versao: '1' },
+  };
+  for (const parte of partes)
+    Object.assign(bloco, { [campos[parte]]: { codigo: 'X', versao: '1' } });
+  return bloco;
+}
+
+function abrirComPartesIndisponiveis(partes: readonly Parte[], semQuadro = false) {
+  const contexto = preparar(semQuadro);
+  const bloco = blocoComPartesIndisponiveis(partes);
+  contexto.edicao.abrir({
+    id: 'processo',
+    versao: 1,
+    etag: 'v',
+    documento: { preenchimentoDasVagas: bloco } as unknown as DocumentoDaConfiguracao,
+  });
+  return { ...contexto, bloco };
+}
+
+it.each([[['ocupacao', 'quadro']], [['ocupacao', 'quadro', 'momento']]] as const)(
+  'recusa a troca quando não há substituta para o quadro: %s',
+  (partes) => {
+    const contexto = abrirComPartesIndisponiveis(partes, true);
+    expect(contexto.servico.escolher('ocupacao', novas.ocupacao)).toBe(false);
+    expect(contexto.servico.aviso()).toContain('não pôde ser gravada');
+    expect(contexto.servico.temEscolhaEmAndamento()).toBe(false);
+    expect(contexto.edicao.documento()?.preenchimentoDasVagas).toEqual(contexto.bloco);
+  },
+);
+
+function verificarParcial(contexto: ReturnType<typeof abrirComPartesIndisponiveis>) {
+  expect(contexto.edicao.documento()?.preenchimentoDasVagas).toEqual(contexto.bloco);
+  expect(contexto.servico.temEscolhaEmAndamento()).toBe(true);
+  expect(TestBed.inject(SaidaDaRetificacao).preenchido()).toBe(true);
+  expect(
+    TestBed.inject(PublicacaoDaRetificacao)
+      .faltas()
+      .some((f) => f.campo === 'preenchimentoDasVagas'),
+  ).toBe(true);
+}
+
+function verificarConclusao(
+  contexto: ReturnType<typeof abrirComPartesIndisponiveis>,
+  partes: readonly Parte[],
+) {
+  const resultado = contexto.edicao.documento()?.preenchimentoDasVagas;
+  expect(resultado?.regraDeOcupacao).toEqual(novas.ocupacao);
+  expect(resultado?.regraDoQuadroDeRemanejamento).toEqual(novas.quadro);
+  expect(resultado?.regraDoMomentoDoRemanejamento ?? null).toEqual(
+    partes.includes('momento') ? null : contexto.bloco.regraDoMomentoDoRemanejamento,
+  );
+  expect(contexto.servico.temEscolhaEmAndamento()).toBe(false);
+  expect(
+    TestBed.inject(PublicacaoDaRetificacao)
+      .faltas()
+      .some((f) => f.campo === 'preenchimentoDasVagas'),
+  ).toBe(false);
+}
+
+it.each([
+  ['ocupacao', 'quadro'],
+  ['quadro', 'ocupacao'],
+  ['ocupacao', 'momento'],
+  ['momento', 'ocupacao'],
+  ['quadro', 'momento'],
+  ['momento', 'quadro'],
+  ['ocupacao', 'quadro', 'momento'],
+  ['momento', 'ocupacao', 'quadro'],
+  ['quadro', 'momento', 'ocupacao'],
+] as const)('guarda as trocas em ordem %s %s', (...partes) => {
+  const contexto = abrirComPartesIndisponiveis(partes);
+  for (const parte of partes.slice(0, -1)) {
+    contexto.servico.escolher(parte, novas[parte]);
+    verificarParcial(contexto);
+  }
+  const ultima: Parte = partes[partes.length - 1];
+  contexto.servico.escolher(ultima, novas[ultima]);
+  verificarConclusao(contexto, partes);
+});
+
+it('recusa regra não oferecida quando há outras partes indisponíveis', () => {
+  const contexto = abrirComPartesIndisponiveis(['ocupacao', 'momento']);
+  expect(contexto.servico.escolher('ocupacao', { codigo: 'inexistente', versao: '1' })).toBe(false);
+  expect(contexto.edicao.documento()?.preenchimentoDasVagas).toEqual(contexto.bloco);
+  expect(contexto.servico.temEscolhaEmAndamento()).toBe(false);
+  expect(contexto.servico.aviso()).toContain('não pôde ser gravada');
+});
+
+it('guarda a regra de momento oferecida até trocar a ocupação indisponível', () => {
+  const contexto = abrirComPartesIndisponiveis(['ocupacao', 'momento']);
+  contexto.servico.escolher('momento', { codigo: 'M', versao: '1' });
+  verificarParcial(contexto);
+  contexto.servico.escolher('ocupacao', novas.ocupacao);
+  expect(contexto.edicao.documento()?.preenchimentoDasVagas?.regraDoMomentoDoRemanejamento).toEqual(
+    { codigo: 'M', versao: '1' },
+  );
+  expect(contexto.servico.temEscolhaEmAndamento()).toBe(false);
 });

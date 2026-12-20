@@ -146,37 +146,38 @@ export class PreenchimentoDasVagasDaRetificacao {
     escolha: PreenchimentoEscolhido,
     parte?: Parte,
   ): false {
-    if (!this.bloco() || this.podeGuardarParcial(escolha, parte))
+    if (!this.bloco() || this.podeGuardarEscolha(escolha, parte))
       this.guardarEscolha(proposta, escolha, parte);
     else if (parte)
       this.avisoInterno.set({ revisao: this.edicao.revisaoDaEdicao(), texto: AVISO_DE_FALHA });
     return false;
   }
 
-  private podeGuardarParcial(escolha: PreenchimentoEscolhido, parte?: Parte): boolean {
-    if (parte !== 'ocupacao' && parte !== 'quadro') return false;
-    const opcoes = this.opcoes();
+  private podeGuardarEscolha(escolha: PreenchimentoEscolhido, parte?: Parte): boolean {
     const bloco = this.bloco();
-    if (!bloco) return false;
-    if (disponivel(regraEscolhida(bloco.regraDeOcupacao), opcoes.ocupacao)) return false;
-    if (disponivel(regraEscolhida(bloco.regraDoQuadroDeRemanejamento), opcoes.quadro)) return false;
-    return this.escolhaParcialValida(escolha, parte);
+    if (!bloco || !parte) return false;
+    const opcoes = this.opcoes();
+    const valida = (item: Parte, valor: PreenchimentoEscolhido) =>
+      (item === 'momento' && !valor[CAMPOS[item]]) || disponivel(valor[CAMPOS[item]], opcoes[item]);
+    const gravada = escolhaDoBloco(bloco);
+    return (
+      valida(parte, escolha) &&
+      this.temSubstitutas(gravada, parte) &&
+      (Object.keys(CAMPOS) as Parte[]).some(
+        (item) => item !== parte && !valida(item, gravada) && !valida(item, escolha),
+      )
+    );
   }
 
-  private escolhaParcialValida(
-    escolha: PreenchimentoEscolhido,
-    parte: 'ocupacao' | 'quadro',
-  ): boolean {
+  private temSubstitutas(gravada: PreenchimentoEscolhido, parte: Parte): boolean {
     const opcoes = this.opcoes();
-    const escolhida = parte === 'ocupacao' ? escolha.regraDeOcupacao : escolha.regraDoQuadro;
-    const outra = parte === 'ocupacao' ? escolha.regraDoQuadro : escolha.regraDeOcupacao;
-    const lista = parte === 'ocupacao' ? opcoes.ocupacao : opcoes.quadro;
-    const outraLista = parte === 'ocupacao' ? opcoes.quadro : opcoes.ocupacao;
-    const regra = lista.find(
-      (item) => item.codigo === escolhida?.codigo && item.versao === escolhida.versao,
+    return (Object.keys(CAMPOS) as Parte[]).every(
+      (item) =>
+        item === parte ||
+        item === 'momento' ||
+        disponivel(gravada[CAMPOS[item]], opcoes[item]) ||
+        opcoes[item].length > 0,
     );
-    const fechada = parte === 'ocupacao' ? regra?.ordemDeOcupacao : regra?.quadroDeRemanejamento;
-    return !!fechada && !!outra && !disponivel(outra, outraLista);
   }
 
   private anunciarPerda(proposta: PreenchimentoEscolhido, escolha: PreenchimentoEscolhido): void {
