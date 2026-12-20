@@ -20,7 +20,38 @@ import {
   VagasDoProcessoApi,
 } from '@uniplus/shared-data/selecao';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
+import { errorResult, mockProblemDetails } from '@uniplus/shared-testing';
+import { vi } from 'vitest';
+import { RepeticaoDaGravacao } from './editor/repeticao-da-gravacao.service';
+import { GravacaoDoProcesso } from './wizard/shared/gravacao/gravacao-do-processo';
 import type { CriterioDesempateConfigurado } from './wizard/processo-seletivo.models';
+
+export type Montagem = ReturnType<typeof montarPagina>;
+
+export function elementoDoMotivo(pagina: HTMLElement, id: string | null): HTMLElement | null {
+  return id === null ? null : pagina.querySelector<HTMLElement>(`[id="${id}"]`);
+}
+
+export function idsRepetidos(pagina: HTMLElement): string[] {
+  const ids = [...pagina.querySelectorAll('[id]')].map((elemento) => elemento.id);
+  return ids.filter((id, indice) => ids.indexOf(id) !== indice);
+}
+
+export async function gravarSemResposta(montagem: Montagem): Promise<void> {
+  const injetor = montagem.fixture.debugElement.injector;
+  vi.spyOn(injetor.get(RepeticaoDaGravacao)['releitura'], 'reler').mockResolvedValue('falhou');
+  const falha = errorResult(mockProblemDetails({ status: 503, code: 'erro' }));
+  let tentativas = 0;
+  await injetor
+    .get(GravacaoDoProcesso)
+    .gravarPasso(
+      'taxa',
+      { valor: 1 },
+      () => of(++tentativas === 1 ? falha : apiOk(undefined, 204, new HttpHeaders())),
+      'Pagamento',
+    );
+  montagem.fixture.detectChanges();
+}
 
 export const CRITERIO_POR_AREA: CriterioDesempateConfigurado = {
   regraCodigo: 'DESEMPATE_MAIOR_NOTA_AREA_ENEM',

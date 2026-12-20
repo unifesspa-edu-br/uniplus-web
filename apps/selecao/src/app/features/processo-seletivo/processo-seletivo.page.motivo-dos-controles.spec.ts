@@ -1,19 +1,20 @@
-import { HttpHeaders } from '@angular/common/http';
-import { apiOk } from '@uniplus/shared-core/http';
-import { errorResult, mockProblemDetails } from '@uniplus/shared-testing';
-import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
 import { RepeticaoDaGravacao } from './editor/repeticao-da-gravacao.service';
 import { IDS_DO_MOTIVO_DA_EDICAO } from './editor/motivos-da-edicao-do-processo';
 import { MotivoDaEdicaoDoProcesso } from './editor/motivo-da-edicao-do-processo.service';
-import { configurarPagina, montarPagina } from './processo-seletivo.page.testing';
+import {
+  configurarPagina,
+  montarPagina,
+  elementoDoMotivo,
+  idsRepetidos,
+  gravarSemResposta,
+  type Montagem,
+} from './processo-seletivo.page.testing';
 import { GravacaoDoProcesso } from './wizard/shared/gravacao/gravacao-do-processo';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from './wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from './wizard/shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { ReleituraDosIdentificadores } from './wizard/passos/cronograma/servicos/releitura-dos-identificadores.service';
-
-type Montagem = ReturnType<typeof montarPagina>;
 
 function rodape(montagem: Montagem): HTMLElement {
   return (montagem.fixture.nativeElement as HTMLElement).querySelector(
@@ -30,35 +31,6 @@ function botao(montagem: Montagem, rotulo: string): HTMLButtonElement {
 /** O botão de avançar, seja qual for o rótulo que o passo dá a ele. */
 function botaoDeAvanco(montagem: Montagem): HTMLButtonElement {
   return rodape(montagem).querySelector('.btn--primary') as HTMLButtonElement;
-}
-
-function elementoDoMotivo(montagem: Montagem, id: string | null): HTMLElement | null {
-  const pagina = montagem.fixture.nativeElement as HTMLElement;
-  return id === null ? null : pagina.querySelector<HTMLElement>(`[id="${id}"]`);
-}
-
-function idsRepetidos(montagem: Montagem): string[] {
-  const ids = [...(montagem.fixture.nativeElement as HTMLElement).querySelectorAll('[id]')].map(
-    (elemento) => elemento.id,
-  );
-  return ids.filter((id, indice) => ids.indexOf(id) !== indice);
-}
-
-/** A gravação fica sem resposta; a nova leitura do processo, se houver, falha. */
-async function gravarSemResposta(montagem: Montagem): Promise<void> {
-  const injetor = montagem.fixture.debugElement.injector;
-  vi.spyOn(injetor.get(RepeticaoDaGravacao)['releitura'], 'reler').mockResolvedValue('falhou');
-  const falha = errorResult(mockProblemDetails({ status: 503, code: 'erro' }));
-  let tentativas = 0;
-  await injetor
-    .get(GravacaoDoProcesso)
-    .gravarPasso(
-      'taxa',
-      { valor: 1 },
-      () => of(++tentativas === 1 ? falha : apiOk(undefined, 204, new HttpHeaders())),
-      'Pagamento',
-    );
-  montagem.fixture.detectChanges();
 }
 
 describe('Motivo dos controles do assistente', () => {
@@ -100,7 +72,10 @@ describe('Motivo dos controles do assistente', () => {
 
     it('o motivo é o texto único da ação em andamento, só para leitor de tela e sem região viva', () => {
       const montagem = emAndamento();
-      const motivo = elementoDoMotivo(montagem, IDS_DO_MOTIVO_DA_EDICAO.acaoEmAndamento);
+      const motivo = elementoDoMotivo(
+        montagem.fixture.nativeElement as HTMLElement,
+        IDS_DO_MOTIVO_DA_EDICAO.acaoEmAndamento,
+      );
       expect(motivo?.textContent).toBe(TEXTO_DA_ACAO_EM_ANDAMENTO);
       expect(motivo?.closest('.sr-only')).not.toBeNull();
       expect(motivo?.closest('[role]')).toBeNull();
@@ -123,7 +98,12 @@ describe('Motivo dos controles do assistente', () => {
         expect(controle.hasAttribute('aria-disabled')).toBe(false);
         expect(controle.hasAttribute('aria-describedby')).toBe(false);
       }
-      expect(elementoDoMotivo(montagem, IDS_DO_MOTIVO_DA_EDICAO.acaoEmAndamento)).toBeNull();
+      expect(
+        elementoDoMotivo(
+          montagem.fixture.nativeElement as HTMLElement,
+          IDS_DO_MOTIVO_DA_EDICAO.acaoEmAndamento,
+        ),
+      ).toBeNull();
     });
 
     it('avançar recusa o pedido enquanto a regra de deliberação está indisponível', async () => {
@@ -222,7 +202,10 @@ describe('Motivo dos controles do assistente', () => {
       await gravarSemResposta(montagem);
       const motivo = montagem.fixture.debugElement.injector.get(MotivoDaEdicaoDoProcesso);
       expect(motivo.idDoMotivo()).toBe(IDS_DO_MOTIVO_DA_EDICAO.gravacaoSemResposta);
-      const aviso = elementoDoMotivo(montagem, motivo.idDoMotivo());
+      const aviso = elementoDoMotivo(
+        montagem.fixture.nativeElement as HTMLElement,
+        motivo.idDoMotivo(),
+      );
       expect(aviso?.textContent).toContain(
         'Não foi possível confirmar se a gravação foi registrada',
       );
@@ -240,7 +223,12 @@ describe('Motivo dos controles do assistente', () => {
       montagem.fixture.detectChanges();
       const motivo = montagem.fixture.debugElement.injector.get(MotivoDaEdicaoDoProcesso);
       expect(motivo.idDoMotivo()).toBe(IDS_DO_MOTIVO_DA_EDICAO.leituraPendente);
-      expect(elementoDoMotivo(montagem, motivo.idDoMotivo())?.textContent?.trim()).not.toBe('');
+      expect(
+        elementoDoMotivo(
+          montagem.fixture.nativeElement as HTMLElement,
+          motivo.idDoMotivo(),
+        )?.textContent?.trim(),
+      ).not.toBe('');
     });
   });
 
@@ -252,7 +240,10 @@ describe('Motivo dos controles do assistente', () => {
       montagem.fixture.detectChanges();
       const motivo = injetor.get(MotivoDaEdicaoDoProcesso);
       expect(motivo.idDoMotivo()).toBe(injetor.get(ReleituraDosIdentificadores).idDoAviso);
-      const aviso = elementoDoMotivo(montagem, motivo.idDoMotivo());
+      const aviso = elementoDoMotivo(
+        montagem.fixture.nativeElement as HTMLElement,
+        motivo.idDoMotivo(),
+      );
       expect(aviso?.textContent).toContain('não conseguiu confirmar as bancas');
     });
   });
@@ -271,7 +262,7 @@ describe('Motivo dos controles do assistente', () => {
     montagem.store.salvando.set(true);
     montagem.fixture.detectChanges();
     expect(motivo.idDoMotivo()).toBe(IDS_DO_MOTIVO_DA_EDICAO.acaoEmAndamento);
-    expect(idsRepetidos(montagem)).toEqual([]);
+    expect(idsRepetidos(montagem.fixture.nativeElement as HTMLElement)).toEqual([]);
   });
 
   it('toda razão que bloqueia a edição tem motivo com texto na página', async () => {
@@ -288,7 +279,12 @@ describe('Motivo dos controles do assistente', () => {
       await vi.waitFor(() => expect(montagem.store.salvando()).toBe(preparar === situacoes[0]));
       montagem.fixture.detectChanges();
       expect(montagem.store.aceitaEdicao()).toBe(false);
-      expect(elementoDoMotivo(montagem, motivo.idDoMotivo())?.textContent?.trim()).not.toBe('');
+      expect(
+        elementoDoMotivo(
+          montagem.fixture.nativeElement as HTMLElement,
+          motivo.idDoMotivo(),
+        )?.textContent?.trim(),
+      ).not.toBe('');
     }
   });
 });
