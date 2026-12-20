@@ -59,13 +59,16 @@ let semente = 0;
           novo e confirmar a composição.
         </p>
       </div>
-      <p role="status" class="sr-only">{{ envio().enviando() ? 'Revogando a designação…' : '' }}</p>
+      <p role="status" class="sr-only" [id]="idDoCorpo + '-andamento'">
+        {{ envio().enviando() ? 'Revogando a designação…' : '' }}
+      </p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="envio().enviando()"
-          (click)="designacao.set(null)"
+          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+          (click)="cancelar()"
         >
           Cancelar
         </button>
@@ -74,10 +77,11 @@ let semente = 0;
           class="btn btn--danger"
           [attr.aria-disabled]="envio().enviando() ? 'true' : null"
           [attr.aria-busy]="envio().enviando() ? 'true' : null"
+          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
           (click)="revogar()"
         >
           @if (envio().enviando()) {
-            <ui-spinner spinnerSize="sm" />
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
           }
           {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Revogar designação' }}
         </button>
@@ -132,6 +136,10 @@ export class RevogarDesignacaoDialogComponent {
 
   protected fechar(aberto: boolean): void {
     if (!aberto) this.designacao.set(null);
+  }
+
+  protected cancelar(): void {
+    if (!this.envio().enviando()) this.designacao.set(null);
   }
 
   protected async revogar(): Promise<void> {
