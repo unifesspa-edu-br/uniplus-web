@@ -157,6 +157,7 @@ export class EdicaoDaEtapa {
   }
 
   escolherFormaDeAvaliacao(grupo: FormGroup<EtapaForm>, forma: string): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     trocarFormaDeAvaliacao(grupo, forma);
     this.versaoDoFormulario.update((versao) => versao + 1);
   }
@@ -174,6 +175,7 @@ export class EdicaoDaEtapa {
   );
 
   escolherRegraDeConsolidacao(grupo: FormGroup<EtapaForm>, codigo: string, versao: string): void {
+    if (!this.cronograma.edicaoLiberada()) return;
     trocarRegraDeConsolidacao(grupo, codigo, versao);
     this.versaoDoFormulario.update((atual) => atual + 1);
   }

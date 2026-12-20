@@ -165,7 +165,9 @@
       @let daForma = recusas.recusasDoCampo(etapa, 'formaDeAvaliacao');
       <fieldset
         class="field form-grid__full"
-        [attr.aria-describedby]="daForma.length > 0 ? 'cr-etapa-forma-erro-' + posicao : null"
+        [attr.aria-describedby]="
+          idsDeDescricao(daForma.length > 0 ? 'cr-etapa-forma-erro-' + posicao : null, idDoMotivo())
+        "
       >
         <legend class="field__label">Forma de avaliação</legend>
         @for (forma of edicao.formasDeAvaliacao; track forma.valor) {
@@ -197,7 +199,9 @@
       @let daRegra = recusas.recusasDoCampo(etapa, 'regraConsolidacao');
       <fieldset
         class="field form-grid__full"
-        [attr.aria-describedby]="daRegra.length > 0 ? 'cr-etapa-regra-erro-' + posicao : null"
+        [attr.aria-describedby]="
+          idsDeDescricao(daRegra.length > 0 ? 'cr-etapa-regra-erro-' + posicao : null, idDoMotivo())
+        "
       >
         <legend class="field__label">Regra de consolidação das notas</legend>
         @for (regra of edicao.regrasDeConsolidacao(); track regra.codigo + regra.versao) {
