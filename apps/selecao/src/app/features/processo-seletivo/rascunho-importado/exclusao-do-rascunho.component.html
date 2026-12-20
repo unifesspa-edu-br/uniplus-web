@@ -5,6 +5,7 @@
         <sel-acoes-da-recusa-no-rascunho
           [problema]="atual.problema"
           [indisponivel]="indisponivel()"
+          [descricao]="idDoMotivo()"
           [id]="id()"
           rotuloDeRepetir="Repetir a exclusão"
           (recarregar)="recarregar.emit()"
@@ -15,11 +16,15 @@
   }
 }
 <div role="status">{{ excluindo() ? 'Excluindo o processo importado…' : '' }}</div>
+@if (motivo(); as texto) {
+  <sel-motivo-do-botao [identificador]="identificadorDoAviso" [texto]="texto" />
+}
 <button
   #botaoExcluir
   class="btn btn--danger"
   type="button"
   [attr.aria-disabled]="indisponivel()"
+  [attr.aria-describedby]="idDoMotivo()"
   (click)="pedirConfirmacao()"
 >
   Excluir

@@ -8,6 +8,7 @@
     class="btn btn--secondary"
     type="button"
     [attr.aria-disabled]="indisponivel()"
+    [attr.aria-describedby]="descricao()"
     (click)="pedirRepeticao()"
   >
     {{ rotuloDeRepetir() }}

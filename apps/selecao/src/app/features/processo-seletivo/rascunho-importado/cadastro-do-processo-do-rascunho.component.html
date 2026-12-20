@@ -12,6 +12,7 @@
             class="btn btn--secondary"
             type="button"
             [attr.aria-disabled]="indisponivel()"
+            [attr.aria-describedby]="idDoMotivo()"
             (click)="repetir(botaoCadastrar)"
           >
             Repetir o cadastro
@@ -26,6 +27,7 @@
             <sel-acoes-da-recusa-no-rascunho
               [problema]="problema"
               [indisponivel]="indisponivel()"
+              [descricao]="idDoMotivo()"
               [id]="id()"
               rotuloDeRepetir="Repetir o cadastro"
               (recarregar)="recarregar.emit()"
@@ -39,8 +41,8 @@
       }
     }
   }
-  @if (outraAcao()) {
-    <p id="cadastro-outra-acao">Aguarde a outra ação terminar.</p>
+  @if (motivo(); as texto) {
+    <sel-motivo-do-botao [identificador]="identificadorDoAviso" [texto]="texto" />
   }
   <div role="status" [attr.aria-busy]="cadastrando()">
     {{ cadastrando() ? 'Cadastrando o processo…' : '' }}
@@ -50,7 +52,7 @@
     class="btn btn--primary"
     type="button"
     [attr.aria-disabled]="indisponivel()"
-    [attr.aria-describedby]="outraAcao() ? 'cadastro-outra-acao' : null"
+    [attr.aria-describedby]="idDoMotivo()"
     (click)="pedirConfirmacao()"
   >
     Cadastrar processo

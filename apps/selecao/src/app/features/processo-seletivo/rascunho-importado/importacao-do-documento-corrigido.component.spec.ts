@@ -14,13 +14,13 @@ import { ImportacaoDoDocumentoCorrigidoComponent } from './importacao-do-documen
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
-
 const documento = { formato: 'uniplus.selecao.configuracao', versaoFormato: 1 };
 const estado = signal({ tipo: 'aberto', documento, etag: '"7"' });
 const divergente = signal(false);
 const atualizando = signal(false);
 const operacao = signal(false);
 const aguardaPublicacao = signal(false);
+const envio = signal({ tipo: 'nao-enviada' });
 const geracao = signal(0);
 const draft = signal({
   identificacao: { uploads: [] as { fase: string }[] },
@@ -35,7 +35,6 @@ const causasDaRecusa = [
   'Nome inválido',
   'Você não configura processos',
 ];
-
 function iniciarOutraAcao(causa: string) {
   if (causa === 'publicação') aguardaPublicacao.set(true);
   if (causa === 'exclusão') operacao.set(true);
@@ -43,7 +42,6 @@ function iniciarOutraAcao(causa: string) {
   if (causa === 'anexo')
     draft.update((atual) => ({ ...atual, publicacao: { anexos: [{ fase: 'enviando' }] } }));
 }
-
 function configurar() {
   TestBed.configureTestingModule({
     providers: [
@@ -74,7 +72,7 @@ function configurar() {
       },
       {
         provide: OperacoesDePublicacaoDoRascunho,
-        useValue: { aguardaConfirmacao: aguardaPublicacao, publicar },
+        useValue: { aguardaConfirmacao: aguardaPublicacao, publicar, envio },
       },
       { provide: NotificationService, useValue: { success: sucesso } },
     ],

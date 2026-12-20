@@ -47,7 +47,7 @@ function configurar(code: string) {
       },
       {
         provide: OperacoesDePublicacaoDoRascunho,
-        useValue: { aguardaConfirmacao: signal(false) },
+        useValue: { aguardaConfirmacao: signal(false), envio: signal({ tipo: 'nao-enviada' }) },
       },
       {
         provide: RascunhosDeProcessosSeletivosApi,

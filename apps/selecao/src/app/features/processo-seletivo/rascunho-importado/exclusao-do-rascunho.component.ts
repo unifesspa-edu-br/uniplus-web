@@ -18,11 +18,14 @@ import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
 import { gravarNoPasso, respostaFoiDescartada } from '../wizard/shared/gravacao/gravacao-no-passo';
+import { MotivoDoBotaoComponent } from '../wizard/shared/motivo-do-botao/motivo-do-botao.component';
 import { AcoesDaRecusaNoRascunhoComponent } from './acoes-da-recusa-no-rascunho.component';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
-import { outraAcaoEmAndamento } from './outra-acao-em-andamento';
+import { motivoDaIndisponibilidade, outraAcaoEmAndamento } from './outra-acao-em-andamento';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
+
+const IDENTIFICADOR_DO_AVISO = 'exclusao-outra-acao';
 
 type Estado =
   | { tipo: 'parado' | 'confirmando' | 'excluindo' | 'excluido' }
@@ -30,7 +33,12 @@ type Estado =
 
 @Component({
   selector: 'sel-exclusao-do-rascunho',
-  imports: [ConfirmDialogComponent, FalhaDaApiComponent, AcoesDaRecusaNoRascunhoComponent],
+  imports: [
+    ConfirmDialogComponent,
+    FalhaDaApiComponent,
+    AcoesDaRecusaNoRascunhoComponent,
+    MotivoDoBotaoComponent,
+  ],
   templateUrl: './exclusao-do-rascunho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -53,6 +61,14 @@ export class ExclusaoDoRascunhoComponent {
     this.operacoes,
     this.documentoGuardado,
   );
+  protected readonly identificadorDoAviso = IDENTIFICADOR_DO_AVISO;
+  protected readonly motivo = motivoDaIndisponibilidade(
+    this.store,
+    this.leitura,
+    this.operacoes,
+    this.documentoGuardado,
+  );
+  protected readonly idDoMotivo = computed(() => (this.motivo() ? IDENTIFICADOR_DO_AVISO : null));
 
   protected pedirConfirmacao(): void {
     if (!this.indisponivel()) this.estado.set({ tipo: 'confirmando' });
