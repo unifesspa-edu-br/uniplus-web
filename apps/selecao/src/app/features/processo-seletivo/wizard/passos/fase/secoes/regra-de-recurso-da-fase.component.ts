@@ -66,6 +66,7 @@ function regraDeRecursoLida(recurso: RecursoDaFase): string | null {
 export class RegraDeRecursoDaFaseComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly cronograma = inject(FormularioDoCronograma);
+  protected readonly idsDeDescricao = idsDeDescricao;
   private readonly catalogoDeAtos = inject(CatalogoDeAtos);
   private readonly catalogoDeRegras = inject(CatalogoDeRegras);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
@@ -151,11 +152,11 @@ export class RegraDeRecursoDaFaseComponent {
     return codigo ? (this.catalogoDeAtos.rotuloDoAto().get(codigo) ?? codigo) : null;
   }
 
-  /** O que descreve o controle além da ajuda: o problema local do campo e as recusas do servidor a ele. */
-  private idsDoErro(campo: CampoDaRecusaDaFase, idDoProblema: string): string[] {
+  /** O motivo da edição parada, o problema local e as recusas do servidor ao campo. */
+  private idsDoErro(campo: CampoDaRecusaDaFase, idDoProblema: string): (string | null)[] {
     const problema = this.problemaLocal(campo) === null ? [] : [this.idDaFase(idDoProblema)];
     const recusas = this.recusasDoCampo(campo).length === 0 ? [] : [this.idDaRecusa(campo)];
-    return [...problema, ...recusas];
+    return [this.cronograma.idDoMotivo(), ...problema, ...recusas];
   }
 
   protected idDaRecusa(campo: CampoDaRecusaDaFase): string {

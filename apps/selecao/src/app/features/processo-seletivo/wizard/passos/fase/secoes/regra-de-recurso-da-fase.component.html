@@ -36,7 +36,7 @@
       type="checkbox"
       [attr.id]="idDaFase('admite-recurso')"
       formControlName="admiteRecurso"
-      [attr.aria-describedby]="idDaFase('recurso-ajuda')"
+      [attr.aria-describedby]="idsDeDescricao(cronograma.idDoMotivo(), idDaFase('recurso-ajuda'))"
     />
     <span class="checkbox__box" aria-hidden="true"></span>
     Cabe recurso do que esta fase publica
