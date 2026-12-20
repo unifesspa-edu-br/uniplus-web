@@ -1,4 +1,3 @@
-import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { FileUploadComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
@@ -12,6 +11,7 @@ import {
   recusaDoNomeDoAnexo,
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import type { ArquivoDoAto, EnviosDeArquivos } from './envios-de-arquivos';
+import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 
 /**
  * Os anexos opcionais do documento: o envio dos arquivos e, para cada um já selado, o campo do
