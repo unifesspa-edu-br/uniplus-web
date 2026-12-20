@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CatalogoDeRegras } from './catalogos/catalogo-de-regras.service';
 import { baseLegalDaConvencao, invariantesDaConvencao } from './convencao-de-contagem';
@@ -20,6 +21,8 @@ export class ConvencaoDeContagemComponent {
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly gravacao = inject(GravacaoDoCronograma);
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
+  protected readonly idDoMotivo = this.cronograma.idDoMotivo;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly formulario = this.cronograma.formulario;
   protected readonly algoritmoDeclaradoNoServidor = this.gravacao.algoritmoDeclaradoNoServidor;
 

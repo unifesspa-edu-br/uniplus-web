@@ -13,5 +13,6 @@ export class EtapasOrfasComponent {
   protected readonly leitura = inject(LeituraDaLinhaDoTempo);
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
+  protected readonly idDoMotivo = this.cronograma.idDoMotivo;
   protected readonly etapas = this.cronograma.etapas;
 }
