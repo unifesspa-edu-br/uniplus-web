@@ -114,8 +114,8 @@ test.describe('Vagas — matriz DS @ds', () => {
             .filter((elemento) => elemento.checkVisibility())
             .map((elemento) => elemento.textContent?.trim() ?? elemento.tagName),
         );
-      // Em consulta, a única ação é repetir a leitura que falhou; nada de edição.
-      expect(controles).toEqual(['Tentar novamente']);
+      // Em consulta, lê apenas o gravado, sem ações de edição ou releitura.
+      expect(controles).toEqual([]);
     });
 
     test('não viola WCAG 2.1 AA', async ({ page }) => {
