@@ -25,6 +25,13 @@
         permissão.
       </ui-alert>
     }
+    @if (podeImportar && importando()) {
+      <sel-motivo-da-indisponibilidade
+        class="field__hint"
+        [identificador]="motivoDaImportacaoEmAndamento.id"
+        [texto]="motivoDaImportacaoEmAndamento.texto"
+      />
+    }
     <div class="notas__linha-topo">
       @if (podeImportar || notas.capacidades().consultarRetornoDoInep) {
         <sel-seletor-de-edicao
@@ -53,7 +60,13 @@
           [leitura]="leituraDosLeiautes"
         />
 
-        <div #zonaDeArquivo class="notas__arquivo">
+        <div
+          #zonaDeArquivo
+          class="notas__arquivo"
+          [attr.role]="importando() ? 'group' : null"
+          [attr.aria-label]="importando() ? 'Arquivo de texto do INEP (.txt ou .csv)' : null"
+          [attr.aria-describedby]="importando() ? motivoDaImportacaoEmAndamento.id : null"
+        >
           <ui-file-upload
             acceptedFileTypes=".txt,.csv"
             acceptLabel="Arquivo de texto do INEP (.txt ou .csv)"
@@ -73,8 +86,10 @@
             <button
               type="button"
               class="btn btn--primary"
-              [attr.aria-disabled]="importarIndisponivel() ? 'true' : null"
-              [attr.aria-describedby]="motivoDaImportacao()"
+              [attr.aria-disabled]="importarIndisponivel() || importando() ? 'true' : null"
+              [attr.aria-describedby]="
+                importando() ? motivoDaImportacaoEmAndamento.id : motivoDaImportacao()
+              "
               [attr.aria-busy]="importando() ? 'true' : null"
               (click)="importar()"
             >
@@ -86,11 +101,11 @@
     </div>
 
     @if (podeImportar) {
-      @if (motivoDaImportacao(); as motivo) {
+      @if (!importando() && motivoEmTela(); as motivo) {
         <sel-motivo-da-indisponibilidade
           class="field__hint"
-          [identificador]="motivo"
-          [texto]="textosDosMotivos[motivo]"
+          [identificador]="motivo.id"
+          [texto]="motivo.texto"
         />
       }
 

@@ -43,7 +43,7 @@ import { fraseDoUltimoEnvio, rotuloDaParte } from './rotulos-do-envio';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './escolha-da-parte.component.html',
   styleUrl: './compartilhado.css',
-  host: { class: 'notas__parte', '[class.notas__sem-campo]': 'semNadaAMostrar()' },
+  host: { class: 'notas__parte', '[class.notas__sem-campo]': 'notas.nenhumEnvioGerado()' },
 })
 export class EscolhaDaParteComponent {
   readonly idDoCampo = input.required<string>();
@@ -77,9 +77,6 @@ export class EscolhaDaParteComponent {
       this.recusas().length > 0 ? `${id}-recusa` : null,
     );
   });
-
-  /** Envios lidos e nenhum gerado: quem usa explica o que falta, e este bloco não ocupa a linha. */
-  protected readonly semNadaAMostrar = this.notas.nenhumEnvioGerado;
 
   private readonly idDoEnvioEmTela = computed(() => this.notas.envioAtualDoRetorno()?.id ?? null);
 
