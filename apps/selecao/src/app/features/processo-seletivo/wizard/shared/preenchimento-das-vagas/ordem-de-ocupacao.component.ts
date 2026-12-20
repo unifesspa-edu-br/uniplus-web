@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, Injector, input, output } from '@angular/core';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
+import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 import { focarAposRenderizarSeSemFoco } from '../foco-apos-renderizar';
 import { rotuloDoBotao } from './ordem-de-ocupacao';
 
@@ -18,6 +19,8 @@ export class OrdemDeOcupacaoComponent {
   readonly editavel = input(false);
   readonly rotulos = input<Readonly<Record<string, string>>>({});
   readonly recusas = input<Readonly<Record<number, string>>>({});
+  readonly detalhesDasRecusas = input<Readonly<Record<number, readonly RecusaDoCampo[]>>>({});
+  readonly recusasDoBloco = input<readonly RecusaDoCampo[]>([]);
   readonly mover = output<{ codigo: string; sentido: Sentido }>();
   readonly posicionar = output<{ codigo: string; posicao: number }>();
   readonly rotuloDoBotao = rotuloDoBotao;

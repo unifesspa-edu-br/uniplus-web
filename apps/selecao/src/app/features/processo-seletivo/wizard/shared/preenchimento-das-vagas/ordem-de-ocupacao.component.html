@@ -1,11 +1,10 @@
+<ui-recusa-do-campo [recusas]="recusasDoBloco()" />
 @if (!editavel()) {
   <ol>
-    @for (codigo of ordem(); track codigo) {
+    @for (codigo of ordem(); track codigo; let indice = $index) {
       <li>
-        {{ codigo }}
-        @if (rotulos()[codigo]) {
-          — {{ rotulos()[codigo] }}
-        }
+        {{ codigo }}{{ rotulos()[codigo] ? ' — ' + rotulos()[codigo] : '' }}
+        <ui-recusa-do-campo [recusas]="detalhesDasRecusas()[indice] ?? []" />
       </li>
     }
   </ol>
@@ -39,7 +38,11 @@
               min="1"
               [max]="ordem().length"
               [value]="indice + 1"
-              [attr.aria-describedby]="recusas()[indice] ? id(codigo, 'recusa') : null"
+              [attr.aria-describedby]="
+                recusas()[indice] || detalhesDasRecusas()[indice]?.length
+                  ? id(codigo, 'recusa')
+                  : null
+              "
               (blur)="confirmar(codigo, campo)"
               (change)="confirmar(codigo, campo)"
               (keydown.enter)="confirmar(codigo, campo)"
@@ -48,6 +51,12 @@
               <ui-recusa-do-campo
                 [id]="id(codigo, 'recusa')"
                 [recusas]="[{ codigo: '', mensagem: recusa, pagina: null }]"
+              />
+            }
+            @if (detalhesDasRecusas()[indice]?.length) {
+              <ui-recusa-do-campo
+                [id]="id(codigo, 'recusa')"
+                [recusas]="detalhesDasRecusas()[indice]"
               />
             }
           </td>

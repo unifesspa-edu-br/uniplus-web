@@ -1,6 +1,9 @@
 @if (estado.distribuicoes().length > 0) {
   <fieldset class="step-card">
     <legend>Preenchimento das vagas</legend>
+    @for (recusa of escolha.recusasDe?.('geral') ?? []; track $index) {
+      <div class="alert alert--error" role="alert">{{ recusa.texto }}</div>
+    }
     @if (store.emConsulta()) {
       @if (gravado(); as preenchimento) {
         <sel-regra-do-preenchimento
@@ -26,16 +29,33 @@
         <p>Preenchimento das vagas não informado.</p>
       }
     } @else {
+      @if (catalogo.situacao() === 'falhou') {
+        <button type="button" (click)="catalogo.carregar(store.emConsulta())">
+          Tentar de novo
+        </button>
+      } @else if (catalogo.situacao() === 'carregando') {
+        <button type="button" (click)="catalogo.carregar(store.emConsulta())">
+          Carregar de novo
+        </button>
+      }
       <sel-regra-do-preenchimento
         legenda="Regra de ocupação das vagas"
         [opcoes]="escolha.opcoes().ocupacao"
         [escolhida]="escolha.escolha().regraDeOcupacao"
+        [recusas]="converter(escolha.recusasDe?.('ocupacao') ?? [])"
         (escolher)="escolha.escolher('ocupacao', $event)"
       />
       @if (ocupacao(); as regra) {
         <sel-ordem-de-ocupacao
           [ordem]="regra.ordemDeOcupacao ?? escolha.escolha().ordemDeOcupacao"
-          [editavel]="regra.ordemDeOcupacao == null"
+          [editavel]="regra.ordemDeOcupacao === null || regra.ordemDeOcupacao === undefined"
+          [recusasDoBloco]="converter(escolha.recusasDe?.('ordem') ?? [])"
+          [detalhesDasRecusas]="
+            recusasPorLinha(
+              'ordem',
+              (regra.ordemDeOcupacao ?? escolha.escolha().ordemDeOcupacao).length
+            )
+          "
           (mover)="escolha.mudarOrdem($event.codigo, $event.sentido)"
           (posicionar)="escolha.mudarOrdem($event.codigo, $event.posicao)"
         />
@@ -44,15 +64,20 @@
         legenda="Regra do quadro de remanejamento"
         [opcoes]="escolha.opcoes().quadro"
         [escolhida]="escolha.escolha().regraDoQuadro"
+        [recusas]="recusasDoQuadro(true)"
         (escolher)="escolha.escolher('quadro', $event)"
       />
       @if (quadro(); as regra) {
         <sel-quadro-de-remanejamento
           [linhas]="regra.quadroDeRemanejamento ?? []"
-          [definidoNoCadastro]="regra.quadroDeRemanejamento == null"
+          [definidoNoCadastro]="
+            regra.quadroDeRemanejamento === null || regra.quadroDeRemanejamento === undefined
+          "
           [ligacoes]="ligacoes()"
+          [recusas]="recusasDoQuadro(false)"
+          [recusasPorLinha]="recusasPorLinha('quadro', (regra.quadroDeRemanejamento ?? []).length)"
         />
-        @if (regra.quadroDeRemanejamento == null) {
+        @if (regra.quadroDeRemanejamento === null || regra.quadroDeRemanejamento === undefined) {
           @for (codigo of semCadastro(); track codigo) {
             <p>{{ codigo }}</p>
           }
@@ -64,11 +89,17 @@
           [opcoes]="escolha.opcoes().momento"
           [escolhida]="escolha.escolha().regraDoMomento"
           [aceitaSemRegra]="true"
+          [recusas]="converter(escolha.recusasDe?.('momento') ?? [])"
           (escolher)="escolha.escolher('momento', $event)"
         />
       }
       @if (gravacaoAbertaIndisponivel()) {
-        <p>A gravação do conjunto aberto ainda não está disponível.</p>
+        <p>
+          O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas
+          pelo processo (regra «Distribuição institucional»). Sem ele, a publicação do processo é
+          recusada. Para publicar agora, escolha uma regra de distribuição que já determina as
+          modalidades, ou aguarde a próxima versão desta tela.
+        </p>
       }
       @if (escolha.aviso(); as aviso) {
         <p role="status">{{ aviso }}</p>

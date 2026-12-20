@@ -1,10 +1,19 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
+import {
+  paginaDoErro,
+  type ProblemDetails,
+  type ProblemValidationError,
+} from '@uniplus/shared-core/http';
 
 import type { RegraEscolhida } from '../../../documento/regra-escolhida';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { regraPorChave } from '../../../shared/regra-por-chave';
 import { CatalogoDasRegrasDoPreenchimento } from '../../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
+import {
+  campoDaRecusa,
+  type CampoDoPreenchimento,
+} from '../../../shared/preenchimento-das-vagas/campo-da-recusa-do-preenchimento';
 import {
   blocoDoPreenchimento,
   refazerEscolhas,
@@ -28,6 +37,24 @@ const VAZIA: PreenchimentoEscolhido = {
 };
 const AVISO = 'As escolhas do preenchimento das vagas foram refeitas porque a distribuição mudou.';
 
+export interface RecusaDoCampo {
+  readonly texto: string;
+  readonly codigo: string;
+  readonly referencia?: string;
+  readonly pagina?: string | null;
+}
+
+type Grupo = Extract<CampoDoPreenchimento, string>;
+
+function recusaDaCausa(causa: ProblemValidationError, problema?: ProblemDetails): RecusaDoCampo {
+  return {
+    texto: causa.message,
+    codigo: causa.code,
+    referencia: causa.field,
+    ...(problema ? { pagina: paginaDoErro(problema, causa.code) } : {}),
+  };
+}
+
 @Injectable()
 export class EscolhaDoPreenchimento {
   private readonly store = inject(ProcessoSeletivoStore);
@@ -39,6 +66,44 @@ export class EscolhaDoPreenchimento {
   private carregouDoServidor = false;
 
   readonly aviso = signal<string | null>(null);
+  readonly recusas = signal<ReadonlyMap<Grupo, readonly RecusaDoCampo[]>>(new Map());
+
+  receberRecusas(causas: readonly ProblemValidationError[], problema?: ProblemDetails): void {
+    const grupos = new Map<Grupo, RecusaDoCampo[]>();
+    for (const causa of causas) {
+      const campo = campoDaRecusa(causa.field ?? '');
+      const grupo = typeof campo === 'string' ? campo : campo.linha;
+      const lista = grupos.get(grupo) ?? [];
+      lista.push(recusaDaCausa(causa, problema));
+      grupos.set(grupo, lista);
+    }
+    this.recusas.set(grupos);
+  }
+
+  recusasDe(campo: Grupo): readonly RecusaDoCampo[] {
+    return (this.recusas().get(campo) ?? []).filter(
+      (recusa) => typeof campoDaRecusa(recusa.referencia ?? '') === 'string',
+    );
+  }
+
+  recusasDaLinha(grupo: 'ordem' | 'quadro', indice: number): readonly RecusaDoCampo[] {
+    return (this.recusas().get(grupo) ?? []).filter((recusa) => {
+      const campo = campoDaRecusa(recusa.referencia ?? '');
+      return typeof campo !== 'string' && campo.indice === indice;
+    });
+  }
+
+  limparRecusas(): void {
+    this.recusas.set(new Map());
+  }
+
+  private limparGrupo(grupo: Grupo): void {
+    this.recusas.update((atuais) => {
+      const restantes = new Map(atuais);
+      restantes.delete(grupo);
+      return restantes;
+    });
+  }
   readonly conjunto = computed(() =>
     uniaoDasModalidades(PADRAO_VAZIO, this.estado.distribuicoes()).map((m) => m.codigo),
   );
@@ -79,6 +144,7 @@ export class EscolhaDoPreenchimento {
 
   escolher(parte: 'ocupacao' | 'quadro' | 'momento', regra: RegraEscolhida | null): void {
     if (this.store.emConsulta()) return;
+    this.limparGrupo(parte);
     const campo = {
       ocupacao: 'regraDeOcupacao',
       quadro: 'regraDoQuadro',
@@ -91,6 +157,7 @@ export class EscolhaDoPreenchimento {
 
   mudarOrdem(codigo: string, destino: 'subir' | 'descer' | number): void {
     if (this.store.emConsulta()) return;
+    this.limparGrupo('ordem');
     const atual = this.escolha();
     const ordem =
       typeof destino === 'number'
@@ -108,9 +175,14 @@ export class EscolhaDoPreenchimento {
     this.conferirGeracao(geracao);
     if (consulta || !pronta) return;
     const resultado = refazerEscolhas(this.escolha(), opcoes);
-    if (resultado.mudou) this.gravar(resultado.escolha);
-    if (resultado.mudou) this.anunciarMudanca();
+    if (resultado.mudou) this.aplicarEscolhasRefeitas(resultado.escolha);
     this.carregouDoServidor = true;
+  }
+
+  private aplicarEscolhasRefeitas(escolha: PreenchimentoEscolhido): void {
+    this.limparRecusas();
+    this.gravar(escolha);
+    this.anunciarMudanca();
   }
 
   private anunciarMudanca(): void {
@@ -123,6 +195,7 @@ export class EscolhaDoPreenchimento {
     if (this.geracao === geracao) return;
     this.geracao = geracao;
     this.carregouDoServidor = false;
+    this.limparRecusas();
     this.aviso.set(null);
   }
 

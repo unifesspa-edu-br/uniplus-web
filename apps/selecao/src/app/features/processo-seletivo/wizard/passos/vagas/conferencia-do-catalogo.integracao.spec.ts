@@ -42,3 +42,16 @@ it('oferece nova tentativa quando o catálogo falha', () => {
   botao?.click();
   expect(carregar).toHaveBeenCalledOnce();
 });
+
+it('permite reiniciar o carregamento das regras', () => {
+  const catalogo = passo.fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
+  catalogo.situacao.set('carregando');
+  const carregar = vi.spyOn(catalogo, 'carregar').mockImplementation(() => undefined);
+  passo.fixture.detectChanges();
+  const botao = [...passo.tela.querySelectorAll('button')].find((item) =>
+    item.textContent?.includes('Carregar de novo'),
+  );
+  expect(botao).toBeDefined();
+  botao?.click();
+  expect(carregar).toHaveBeenCalledWith(false);
+});

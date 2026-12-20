@@ -1,3 +1,4 @@
+<ui-recusa-do-campo [recusas]="recusas()" />
 @if (definidoNoCadastro()) {
   <p>Definido no cadastro da modalidade.</p>
   <ul>
@@ -21,7 +22,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (linha of linhas(); track linha.modalidadeCodigo) {
+      @for (linha of linhas(); track linha.modalidadeCodigo; let indice = $index) {
         <tr>
           <th scope="row">{{ nome(linha.modalidadeCodigo) }}</th>
           <td>
@@ -34,6 +35,7 @@
             } @else {
               Sem destino
             }
+            <ui-recusa-do-campo [recusas]="recusasPorLinha()[indice] ?? []" />
           </td>
         </tr>
       }

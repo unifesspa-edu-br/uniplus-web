@@ -89,7 +89,7 @@ describe('Preenchimento das vagas', () => {
     expect(p.tela.querySelector('input[type="number"]')).not.toBeNull();
     expect(p.tela.textContent).toContain('Definido no cadastro da modalidade');
     expect(p.tela.textContent).toContain(
-      'A gravação do conjunto aberto ainda não está disponível.',
+      'O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas pelo processo (regra «Distribuição institucional»). Sem ele, a publicação do processo é recusada. Para publicar agora, escolha uma regra de distribuição que já determina as modalidades, ou aguarde a próxima versão desta tela.',
     );
     expect(p.tela.querySelector('a')?.getAttribute('href')).toContain('/modalidades/1');
     expect(p.tela.textContent).toContain('B');
