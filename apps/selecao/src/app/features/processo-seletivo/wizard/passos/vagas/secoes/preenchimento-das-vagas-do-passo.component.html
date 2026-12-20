@@ -1,0 +1,78 @@
+@if (estado.distribuicoes().length > 0) {
+  <fieldset class="step-card">
+    <legend>Preenchimento das vagas</legend>
+    @if (store.emConsulta()) {
+      @if (gravado(); as preenchimento) {
+        <sel-regra-do-preenchimento
+          legenda="Regra de ocupação das vagas"
+          [somenteLeitura]="true"
+          [escolhida]="preenchimento.regraDeOcupacao"
+        />
+        <sel-ordem-de-ocupacao [ordem]="preenchimento.ordemDeOcupacao" />
+        <sel-regra-do-preenchimento
+          legenda="Regra do quadro de remanejamento"
+          [somenteLeitura]="true"
+          [escolhida]="preenchimento.regraDoQuadroDeRemanejamento"
+        />
+        <sel-quadro-de-remanejamento [linhas]="preenchimento.quadroDeRemanejamento" />
+        @if (preenchimento.regraDoMomentoDoRemanejamento) {
+          <sel-regra-do-preenchimento
+            legenda="Momento do remanejamento"
+            [somenteLeitura]="true"
+            [escolhida]="preenchimento.regraDoMomentoDoRemanejamento"
+          />
+        }
+      } @else {
+        <p>Preenchimento das vagas não informado.</p>
+      }
+    } @else {
+      <sel-regra-do-preenchimento
+        legenda="Regra de ocupação das vagas"
+        [opcoes]="escolha.opcoes().ocupacao"
+        [escolhida]="escolha.escolha().regraDeOcupacao"
+        (escolher)="escolha.escolher('ocupacao', $event)"
+      />
+      @if (ocupacao(); as regra) {
+        <sel-ordem-de-ocupacao
+          [ordem]="regra.ordemDeOcupacao ?? escolha.escolha().ordemDeOcupacao"
+          [editavel]="regra.ordemDeOcupacao == null"
+          (mover)="escolha.mudarOrdem($event.codigo, $event.sentido)"
+          (posicionar)="escolha.mudarOrdem($event.codigo, $event.posicao)"
+        />
+      }
+      <sel-regra-do-preenchimento
+        legenda="Regra do quadro de remanejamento"
+        [opcoes]="escolha.opcoes().quadro"
+        [escolhida]="escolha.escolha().regraDoQuadro"
+        (escolher)="escolha.escolher('quadro', $event)"
+      />
+      @if (quadro(); as regra) {
+        <sel-quadro-de-remanejamento
+          [linhas]="regra.quadroDeRemanejamento ?? []"
+          [definidoNoCadastro]="regra.quadroDeRemanejamento == null"
+          [ligacoes]="ligacoes()"
+        />
+        @if (regra.quadroDeRemanejamento == null) {
+          @for (codigo of semCadastro(); track codigo) {
+            <p>{{ codigo }}</p>
+          }
+        }
+      }
+      @if (escolha.opcoes().momento.length > 0) {
+        <sel-regra-do-preenchimento
+          legenda="Momento do remanejamento"
+          [opcoes]="escolha.opcoes().momento"
+          [escolhida]="escolha.escolha().regraDoMomento"
+          [aceitaSemRegra]="true"
+          (escolher)="escolha.escolher('momento', $event)"
+        />
+      }
+      @if (gravacaoAbertaIndisponivel()) {
+        <p>A gravação do conjunto aberto ainda não está disponível.</p>
+      }
+      @if (escolha.aviso(); as aviso) {
+        <p role="status">{{ aviso }}</p>
+      }
+    }
+  </fieldset>
+}

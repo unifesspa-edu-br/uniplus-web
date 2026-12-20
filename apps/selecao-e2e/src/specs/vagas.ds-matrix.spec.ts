@@ -5,6 +5,7 @@ import { elementosForaDoCartao } from '../support/limites-do-cartao';
 import { blocosColados } from '../support/ritmo-vertical';
 import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
 import { abrirVagas } from '../support/api-das-vagas';
+import { MODALIDADES_DA_MEDICINA } from '../fixtures/medicina/catalogos-da-medicina';
 
 /**
  * Matriz do Uni+ DS para o passo Vagas, com dez modalidades, em rascunho e consulta.
@@ -13,24 +14,21 @@ import { abrirVagas } from '../support/api-das-vagas';
  * por rota, e toda outra consulta de catálogo responde vazia.
  */
 test.describe('Vagas — matriz DS @ds', () => {
-  test('informa que o preenchimento das vagas ainda não pode ser definido', async ({
-    page,
-  }, testInfo) => {
-    await abrirVagas(page, testInfo, { status: 'rascunho' });
-    await expect(
-      page.getByText(
-        'O preenchimento das vagas (ordem de ocupação e quadro de remanejamento) será definido numa próxima versão desta tela. Sem ele, a publicação do processo é recusada.',
-      ),
-    ).toBeVisible();
-    const nome = /preenchimento das vagas|ordem de ocupação|quadro de remanejamento/i;
-    await expect(page.getByRole('button', { name: nome })).toHaveCount(0);
-    await expect(page.getByLabel(nome)).toHaveCount(0);
-  });
-
   for (const status of ['rascunho', 'publicado'] as const) {
     test.describe(`processo em ${status}`, () => {
       test.beforeEach(async ({ page }, testInfo) => {
         await abrirVagas(page, testInfo, { status });
+      });
+
+      test('mostra as regras fechadas, a ordem e o quadro sem edição', async ({ page }) => {
+        const grupo = page.getByRole('group', { name: 'Preenchimento das vagas' });
+        await expect(grupo.getByText('Regra de ocupação das vagas')).toBeVisible();
+        await expect(grupo.getByText('OCUPACAO_MEDICINA — versão 1')).toBeVisible();
+        await expect(grupo.getByText('Regra do quadro de remanejamento')).toBeVisible();
+        await expect(grupo.getByText('QUADRO_MEDICINA — versão 1')).toBeVisible();
+        await conferirOrdemEQuadro(page);
+        await expect(grupo.locator('input, select, textarea, button')).toHaveCount(0);
+        await expect(grupo.getByText('Momento do remanejamento')).toHaveCount(0);
       });
 
       /**
@@ -135,6 +133,19 @@ test.describe('Vagas — matriz DS @ds', () => {
     });
   });
 });
+
+async function conferirOrdemEQuadro(page: Page): Promise<void> {
+  const grupo = page.getByRole('group', { name: 'Preenchimento das vagas' });
+  const ordem = grupo.locator('sel-ordem-de-ocupacao > ol > li');
+  await expect(ordem).toHaveCount(10);
+  for (const [indice, modalidade] of MODALIDADES_DA_MEDICINA.entries()) {
+    await expect(ordem.nth(indice)).toContainText(modalidade.codigo);
+  }
+  const quadro = grupo.getByRole('table', { name: 'Quadro de remanejamento' });
+  await expect(quadro.locator('tbody tr')).toHaveCount(10);
+  await expect(quadro.locator('tbody tr').first()).toContainText('Sem destino');
+  await expect(quadro.locator('tbody tr').nth(1)).toContainText('AC');
+}
 
 async function abrirGarantias(page: Page): Promise<void> {
   await page.locator('.wiz-content details').evaluateAll((detalhes) => {

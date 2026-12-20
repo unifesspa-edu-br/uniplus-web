@@ -1,0 +1,138 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AppConfigService } from '@uniplus/shared-data/config';
+import { describe, expect, it, vi } from 'vitest';
+import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { CatalogoDasRegrasDoPreenchimento } from '../../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
+import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
+import { EscolhaDoPreenchimento } from '../servicos/escolha-do-preenchimento.service';
+import { EstadoDoPassoDeVagas } from '../servicos/estado-do-passo-de-vagas';
+import { PreenchimentoDasVagasDoPassoComponent } from './preenchimento-das-vagas-do-passo.component';
+
+const referencia = { codigo: 'R', versao: '1' };
+const regra = {
+  ...referencia,
+  baseLegal: '',
+  ordemDeOcupacao: ['A', 'B'],
+  quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: ['B'] }],
+};
+
+type RegraDeTeste = Omit<typeof regra, 'ordemDeOcupacao' | 'quadroDeRemanejamento'> & {
+  ordemDeOcupacao: string[] | null;
+  quadroDeRemanejamento: typeof regra.quadroDeRemanejamento | null;
+};
+
+function criarEscolha() {
+  return {
+    opcoes: signal<{ ocupacao: RegraDeTeste[]; quadro: RegraDeTeste[]; momento: RegraDeTeste[] }>({
+      ocupacao: [regra],
+      quadro: [regra],
+      momento: [],
+    }),
+    escolha: signal({
+      regraDeOcupacao: referencia,
+      regraDoQuadro: referencia,
+      regraDoMomento: null,
+      ordemDeOcupacao: ['A', 'B'],
+    }),
+    conjunto: signal(['A', 'B']),
+    temOfertaAberta: signal(false),
+    bloco: signal<object | null>({}),
+    aviso: signal<string | null>(null),
+    escolher: vi.fn(),
+    mudarOrdem: vi.fn(),
+  };
+}
+
+function configurar(escolha: ReturnType<typeof criarEscolha>, store: object, estado: object) {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: ProcessoSeletivoStore, useValue: store },
+      { provide: EstadoDoPassoDeVagas, useValue: estado },
+      { provide: EscolhaDoPreenchimento, useValue: escolha },
+      { provide: CatalogoDasRegrasDoPreenchimento, useValue: { situacao: signal('pronta') } },
+      {
+        provide: CatalogosDeDistribuicao,
+        useValue: { modalidades: signal([{ codigo: 'A', id: '1' }]) },
+      },
+      { provide: AppConfigService, useValue: { config: () => ({}) } },
+    ],
+  });
+}
+
+function montar() {
+  const escolha = criarEscolha();
+  const store = { emConsulta: signal(false), remoteSnapshot: signal<object | null>(null) };
+  const estado = { distribuicoes: signal<object[]>([{}]) };
+  configurar(escolha, store, estado);
+  const fixture = TestBed.createComponent(PreenchimentoDasVagasDoPassoComponent);
+  return { fixture, escolha, store, estado, tela: fixture.nativeElement as HTMLElement };
+}
+
+describe('Preenchimento das vagas', () => {
+  it('mostra a ordem e o quadro da regra fechada sem controles editáveis', () => {
+    const p = montar();
+    p.fixture.detectChanges();
+    expect(p.tela.querySelector('table caption')?.textContent).toContain('Quadro de remanejamento');
+    expect(p.tela.querySelector('th[scope="row"]')?.textContent).toContain('A');
+    expect(p.tela.querySelector('input')).toBeNull();
+    expect(p.tela.textContent).toContain('B');
+  });
+
+  it('permite ordenar o conjunto aberto e aponta o cadastro de cada modalidade', () => {
+    const p = montar();
+    const aberta = { ...regra, ordemDeOcupacao: null, quadroDeRemanejamento: null };
+    p.escolha.opcoes.set({ ocupacao: [aberta], quadro: [aberta], momento: [] });
+    p.escolha.temOfertaAberta.set(true);
+    p.escolha.bloco.set(null);
+    p.fixture.detectChanges();
+    expect(p.tela.querySelector('input[type="number"]')).not.toBeNull();
+    expect(p.tela.textContent).toContain('Definido no cadastro da modalidade');
+    expect(p.tela.textContent).toContain(
+      'A gravação do conjunto aberto ainda não está disponível.',
+    );
+    expect(p.tela.querySelector('a')?.getAttribute('href')).toContain('/modalidades/1');
+    expect(p.tela.textContent).toContain('B');
+  });
+
+  it('anuncia o refazimento sem mover o foco', () => {
+    const p = montar();
+    p.fixture.detectChanges();
+    const botao = document.createElement('button');
+    document.body.append(botao);
+    botao.focus();
+    p.escolha.aviso.set('As escolhas foram refeitas.');
+    p.fixture.detectChanges();
+    expect(p.tela.querySelector('[role="status"]')?.textContent).toContain('refeitas');
+    expect(document.activeElement).toBe(botao);
+    botao.remove();
+  });
+
+  it('em consulta mostra as regras e os dados gravados sem catálogo', () => {
+    const p = montar();
+    p.store.emConsulta.set(true);
+    p.store.remoteSnapshot.set({
+      preenchimentoDasVagas: {
+        regraDeOcupacao: referencia,
+        regraDoQuadroDeRemanejamento: referencia,
+        regraDoMomentoDoRemanejamento: null,
+        ordemDeOcupacao: ['C'],
+        quadroDeRemanejamento: [{ modalidadeCodigo: 'C', destinos: [] }],
+      },
+    });
+    p.escolha.opcoes.set({ ocupacao: [], quadro: [], momento: [] });
+    p.fixture.detectChanges();
+    expect(p.tela.textContent).toContain('C');
+    expect(p.tela.textContent).toContain('Sem destino');
+    expect(p.tela.querySelector('input')).toBeNull();
+  });
+
+  it('oculta o momento sem opções e toda a seção sem ofertas', () => {
+    const p = montar();
+    p.fixture.detectChanges();
+    expect(p.tela.textContent).not.toContain('Momento do remanejamento');
+    p.estado.distribuicoes.set([]);
+    p.fixture.detectChanges();
+    expect(p.tela.querySelector('fieldset')).toBeNull();
+  });
+});
