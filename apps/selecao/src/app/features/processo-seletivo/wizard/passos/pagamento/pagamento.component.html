@@ -136,9 +136,11 @@
           aria-label="Fundamentos de isenção reconhecidos"
           [attr.aria-invalid]="fundamentosInvalidos() || recusas().has('fundamentos') || null"
           [attr.aria-describedby]="
-            (fundamentosInvalidos()
-              ? 'f-fundamentos-hint f-fundamentos-erro'
-              : 'f-fundamentos-hint') + ' recusa-fundamentos'
+            idsDeDescricao(
+              'f-fundamentos-hint',
+              fundamentosInvalidos() ? 'f-fundamentos-erro' : null,
+              'recusa-fundamentos'
+            )
           "
         >
           @for (fundamento of fundamentos(); track fundamento.codigo) {
@@ -148,7 +150,9 @@
                   type="checkbox"
                   [checked]="estaSelecionado(fundamento.codigo)"
                   [disabled]="!store.aceitaEdicao()"
-                  [attr.aria-describedby]="'f-desc-' + fundamento.codigo + ' recusa-fundamentos'"
+                  [attr.aria-describedby]="
+                    idsDeDescricao('f-desc-' + fundamento.codigo, 'recusa-fundamentos')
+                  "
                   [attr.aria-invalid]="recusas().has('fundamentos') || null"
                   (change)="alternarFundamento(fundamento.codigo)"
                 />

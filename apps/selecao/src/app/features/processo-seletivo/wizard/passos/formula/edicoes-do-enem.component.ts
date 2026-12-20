@@ -18,6 +18,7 @@ import {
   DialogComponent,
   FalhaDeLeituraComponent,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
@@ -64,6 +65,7 @@ export class EdicoesDoEnemComponent {
   readonly invalido = input(false);
 
   protected readonly idDoCampo = 'f-edicao-enem';
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly rotuloDaEdicao = rotuloDaEdicao;
   protected readonly edicoes = computed(() => this.store.draft().classificacao.edicoesEnem);
   /** A lista difere da que o servidor tem; só para consulta não há gravação a avisar. */

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { RecusaDoCampoComponent, type RecusaDoCampo } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
@@ -94,11 +95,10 @@ export class RegraDeEliminacaoComponent {
 
   /** O `aria-describedby` do campo: a recusa, quando há, e a dica, quando há. */
   protected descritoPor(campo: CampoDaRegra, dica: string | null): string | null {
-    const ids = [
+    return idsDeDescricao(
       this.recusaDoCampo(campo) === null ? null : `elim-${campo}-erro-${this.indice()}`,
       dica,
-    ].filter((id): id is string => id !== null);
-    return ids.length > 0 ? ids.join(' ') : null;
+    );
   }
 
   protected escolherRegra(chave: string): void {

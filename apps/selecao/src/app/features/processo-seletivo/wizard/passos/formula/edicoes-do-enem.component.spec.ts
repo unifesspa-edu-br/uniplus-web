@@ -270,4 +270,57 @@ describe('EdicoesDoEnemComponent', () => {
     expect(document.activeElement).toBe(elemento('#edicao-recusada-0'));
     fixture.nativeElement.remove();
   });
+
+  describe('ids que descrevem o campo do ano', () => {
+    beforeEach(() => iniciar(['2026']));
+
+    function descritoPorDoCampoDoAno(): string | null {
+      const campo = (fixture.nativeElement as HTMLElement).querySelector('#f-edicao-enem');
+      expect(campo).not.toBeNull();
+      return campo?.getAttribute('aria-describedby') ?? null;
+    }
+
+    function digitarAnoInvalido(): void {
+      const campo = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        '#f-edicao-enem',
+      );
+      expect(campo).not.toBeNull();
+      if (campo === null) return;
+      campo.value = '123';
+      campo.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('button.btn--secondary')
+        ?.click();
+      fixture.detectChanges();
+    }
+
+    it('cita a ajuda e o catálogo, nessa ordem, quando não há recusa', () => {
+      expect(descritoPorDoCampoDoAno()).toBe('edicoes-enem-ajuda edicoes-catalogo');
+    });
+
+    it('acrescenta a recusa do ano depois do catálogo', () => {
+      digitarAnoInvalido();
+      expect(descritoPorDoCampoDoAno()).toBe(
+        'edicoes-enem-ajuda edicoes-catalogo edicoes-enem-recusa',
+      );
+    });
+
+    it('acrescenta a recusa do servidor depois do catálogo', () => {
+      store.classificacao.recusaDasEdicoesDoEnem.set('A edição informada não é aceita.');
+      fixture.detectChanges();
+      expect(descritoPorDoCampoDoAno()).toBe(
+        'edicoes-enem-ajuda edicoes-catalogo edicoes-enem-servidor',
+      );
+    });
+
+    it('cita a recusa do ano e depois a do servidor quando as duas existem', () => {
+      digitarAnoInvalido();
+      store.classificacao.recusaDasEdicoesDoEnem.set('A edição informada não é aceita.');
+      fixture.detectChanges();
+      expect(descritoPorDoCampoDoAno()).toBe(
+        'edicoes-enem-ajuda edicoes-catalogo edicoes-enem-recusa edicoes-enem-servidor',
+      );
+    });
+  });
 });

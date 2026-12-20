@@ -86,9 +86,7 @@
                 <!-- O botão é descrito pela pendência que resolve: vários itens podem levar
                    ao mesmo passo, e "Ir para Vagas" sozinho não diz qual. -->
                 @let descritoPor =
-                  item.orientacao
-                    ? item.idDaMensagem + ' ' + item.orientacao.id
-                    : item.idDaMensagem;
+                  idsDeDescricao(item.idDaMensagem, item.orientacao ? item.orientacao.id : null);
                 <!-- `revisao-item__go` ficaria oculto a 320px pelo CSS global; este botão é a única
                      forma de agir na pendência e precisa aparecer em qualquer largura. -->
                 <button

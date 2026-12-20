@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import type { FaseDoCronograma } from '../abas-do-formulario';
@@ -54,6 +55,7 @@ export class AcrescimoDeFormularioComponent {
   readonly acrescentou = output<FormularioAAcrescentar>();
 
   protected readonly limite = LIMITE_DO_CODIGO_DO_FORMULARIO;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly faseEscolhida = signal('');
   protected readonly codigo = signal('');
   protected readonly modeloEscolhido = signal('');

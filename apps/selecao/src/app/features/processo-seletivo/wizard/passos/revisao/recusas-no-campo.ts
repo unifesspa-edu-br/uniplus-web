@@ -1,4 +1,6 @@
 import { computed } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
+
 import type { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
 import { haRecusaAtiva, type RecusaOrdenada } from '../../shared/recusas/ordem-das-recusas';
 
@@ -56,6 +58,5 @@ export function estadoDoCampo(
 }
 
 function idsDoCampo(idBase: string, comFalta: boolean, comRecusa: boolean): string | null {
-  const ids = [...(comFalta ? [`${idBase}-falta`] : []), ...(comRecusa ? [`${idBase}-erro`] : [])];
-  return ids.length === 0 ? null : ids.join(' ');
+  return idsDeDescricao(comFalta ? `${idBase}-falta` : null, comRecusa ? `${idBase}-erro` : null);
 }

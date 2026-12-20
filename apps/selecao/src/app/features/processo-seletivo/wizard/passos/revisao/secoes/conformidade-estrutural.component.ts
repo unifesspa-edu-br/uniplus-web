@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
 import { ReferenciaAoSuporteComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { rotuloDoPassoNaTela } from '../../../shared/referencia-da-tela';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -33,6 +34,7 @@ export class ConformidadeEstruturalComponent {
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
 
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly rotuloDaDimensao = rotuloDaDimensao;
   protected readonly orientacaoDependeDoPasso = orientacaoDependeDoPasso;
   protected readonly passoDaRevisao = rotuloDoPassoNaTela('Revisão e publicação');

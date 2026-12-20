@@ -4,6 +4,7 @@ import {
   ValorEmConsultaComponent,
   ValorLegivelDirective,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
 import { provePassoDoWizard } from '../../passo-do-wizard';
@@ -147,9 +148,10 @@ export class FormulaPassoComponent {
   readonly recusaDasCasas = this.store.classificacao.recusaDasCasasArredondamento.asReadonly();
 
   readonly descricaoDaEscala = computed(() => {
-    const ids = [`${ID_DO_CAMPO_ESCALA}-dica`];
-    if (this.erroDaEscala() !== null) ids.unshift(`${ID_DO_CAMPO_ESCALA}-erro`);
-    return ids.join(' ');
+    return idsDeDescricao(
+      this.erroDaEscala() !== null ? `${ID_DO_CAMPO_ESCALA}-erro` : null,
+      `${ID_DO_CAMPO_ESCALA}-dica`,
+    );
   });
 
   readonly usaFormulaLocal = computed(() =>

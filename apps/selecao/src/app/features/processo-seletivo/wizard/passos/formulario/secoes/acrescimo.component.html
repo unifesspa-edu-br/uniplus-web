@@ -46,7 +46,10 @@
       [disabled]="!store.aceitaEdicao()"
       [attr.aria-invalid]="erroDoCodigo() !== null ? 'true' : null"
       [attr.aria-describedby]="
-        'form-novo-codigo-ajuda' + (erroDoCodigo() !== null ? ' form-novo-codigo-erro' : '')
+        idsDeDescricao(
+          'form-novo-codigo-ajuda',
+          erroDoCodigo() !== null ? 'form-novo-codigo-erro' : null
+        )
       "
       (input)="digitar($event)"
     />

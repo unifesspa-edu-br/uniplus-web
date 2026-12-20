@@ -20,6 +20,7 @@ import {
   ValorLegivelDirective,
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { PASSO_FORMULARIO } from '../../processo-seletivo.data';
 import { ValidacaoDoPasso } from '../../processo-seletivo.models';
@@ -150,8 +151,7 @@ export class FadaPassoComponent {
   /** O `aria-describedby` do campo: a recusa do servidor, quando há, e os outros textos dele. */
   protected descritoPor(campo: CampoDoFada, ...outros: readonly (string | null)[]): string | null {
     const recusa = this.recusasDoCampo(campo).length > 0 ? `f-fada-${campo}-recusa` : null;
-    const ids = [...outros, recusa].filter((id): id is string => id !== null);
-    return ids.length > 0 ? ids.join(' ') : null;
+    return idsDeDescricao(...outros, recusa);
   }
 
   /** Os campos à vista, que podem mostrar a recusa junto de si; os outros a deixam na mensagem do passo. */

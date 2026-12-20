@@ -38,9 +38,10 @@
           [disabled]="!store.aceitaEdicao()"
           [attr.aria-invalid]="erroDoCodigo() !== null ? 'true' : null"
           [attr.aria-describedby]="
-            aba_.idBase +
-            '-codigo-ajuda' +
-            (erroDoCodigo() !== null ? ' ' + aba_.idBase + '-codigo-erro' : '')
+            idsDeDescricao(
+              aba_.idBase + '-codigo-ajuda',
+              erroDoCodigo() !== null ? aba_.idBase + '-codigo-erro' : null
+            )
           "
           (input)="digitar($event)"
           (change)="confirmarCodigo()"

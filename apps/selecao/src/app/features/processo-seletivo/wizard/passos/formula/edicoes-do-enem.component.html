@@ -55,9 +55,12 @@
       [class.is-invalid]="campoInvalido()"
       [attr.aria-invalid]="campoInvalido() ? 'true' : null"
       [attr.aria-describedby]="
-        'edicoes-enem-ajuda edicoes-catalogo' +
-        (recusaDoAno() !== null ? ' edicoes-enem-recusa' : '') +
-        (store.classificacao.recusaDasEdicoesDoEnem() !== null ? ' edicoes-enem-servidor' : '')
+        idsDeDescricao(
+          'edicoes-enem-ajuda',
+          'edicoes-catalogo',
+          recusaDoAno() !== null ? 'edicoes-enem-recusa' : null,
+          store.classificacao.recusaDasEdicoesDoEnem() !== null ? 'edicoes-enem-servidor' : null
+        )
       "
       (input)="anoDaNovaEdicao.set($any($event.target).value)"
       (keydown.enter)="$event.preventDefault(); acrescentar()"

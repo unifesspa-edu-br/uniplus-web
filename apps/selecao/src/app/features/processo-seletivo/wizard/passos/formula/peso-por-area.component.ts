@@ -11,7 +11,7 @@ import {
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { AppConfigService, resolveConfiguracaoWebUrl } from '@uniplus/shared-data/config';
 import { FalhaDeLeituraComponent, ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
-import { formatarNumeroPtBr } from '@uniplus/shared-utils';
+import { formatarNumeroPtBr, idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { focarAposRenderizarSeSemFoco } from '../../shared/foco-apos-renderizar';
@@ -212,9 +212,10 @@ export class PesoPorAreaComponent {
   });
 
   protected readonly descricaoDaResolucao = computed(() => {
-    const ids = [`${ID_DO_CAMPO_RESOLUCAO}-dica`];
-    if (this.erroDaResolucao() !== null) ids.unshift(`${ID_DO_CAMPO_RESOLUCAO}-erro`);
-    return ids.join(' ');
+    return idsDeDescricao(
+      this.erroDaResolucao() !== null ? `${ID_DO_CAMPO_RESOLUCAO}-erro` : null,
+      `${ID_DO_CAMPO_RESOLUCAO}-dica`,
+    );
   });
 
   constructor() {

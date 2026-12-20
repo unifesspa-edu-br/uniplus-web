@@ -23,7 +23,10 @@
         class="input"
         [id]="idBase() + '-regra'"
         [attr.aria-describedby]="
-          idBase() + '-regra-dica' + (problemas().length ? ' ' + idBase() + '-problemas' : '')
+          idsDeDescricao(
+            idBase() + '-regra-dica',
+            problemas().length ? idBase() + '-problemas' : null
+          )
         "
         [attr.aria-invalid]="semRegra() || null"
         formControlName="regra"
@@ -46,7 +49,10 @@
           inputmode="decimal"
           [id]="idBase() + '-pr'"
           [attr.aria-describedby]="
-            idBase() + '-pr-dica' + (problemas().length ? ' ' + idBase() + '-problemas' : '')
+            idsDeDescricao(
+              idBase() + '-pr-dica',
+              problemas().length ? idBase() + '-problemas' : null
+            )
           "
           [attr.aria-invalid]="prInvalido() || null"
           formControlName="pr"

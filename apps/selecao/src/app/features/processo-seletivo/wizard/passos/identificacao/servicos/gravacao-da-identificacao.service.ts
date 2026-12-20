@@ -5,6 +5,7 @@ import { valorExigido } from '../../../shared/valor-exigido';
 import { type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ValidacaoDoPasso } from '../../../processo-seletivo.models';
 import type { LocalidadeSelecionada } from '../../../modelos/identificacao.models';
@@ -126,9 +127,8 @@ export class GravacaoDaIdentificacao {
   }
 
   /** Os ids que descrevem o campo: a recusa dele, quando há, e a dica que ele já tinha. */
-  descritoPor(campo: CampoDaIdentificacao, dica?: string): string | null {
-    const recusa = this.erroDoCampo(campo) === null ? [] : [idDaRecusaDoCampo(campo)];
-    return [...recusa, ...(dica ? [dica] : [])].join(' ') || null;
+  descritoPor(campo: CampoDaIdentificacao, dica: string | null = null): string | null {
+    return idsDeDescricao(this.erroDoCampo(campo) === null ? null : idDaRecusaDoCampo(campo), dica);
   }
 
   /**
