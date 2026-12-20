@@ -19,10 +19,10 @@ export class SequenciaDasFases {
    * que a orientação aparece, com o cronograma que a provocou à vista.
    */
   mover(indice: number, direcao: -1 | 1): void {
-    this.faseDesmarcada.set(null);
     const destino = indice + direcao;
     // Índice negativo no FormArray conta do fim.
     if (destino < 0 || destino >= this.fases.length) return;
+    this.faseDesmarcada.set(null);
     const atual = this.fases.at(indice);
     if (atual === undefined) return;
 
