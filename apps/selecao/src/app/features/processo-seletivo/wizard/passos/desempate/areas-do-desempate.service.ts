@@ -104,8 +104,8 @@ export class AreasDoDesempate {
   /** Por que o seletor do critério está vazio: as áreas que faltam nele estão em outros critérios. */
   semAreaAOferecer(criterio: CriterioDesempateConfigurado): string {
     return this.areasAceitas().every((area) => criterio.areas.includes(area.codigo))
-      ? 'Todas as áreas do quadro já estão na ordem'
-      : 'As demais áreas do quadro já estão em outros critérios';
+      ? 'Todas as áreas do quadro já estão na ordem deste critério.'
+      : 'As demais áreas do quadro já estão em outros critérios.';
   }
 
   /** De onde vêm as áreas, ou por que não há nenhuma: a mesma dica para todo critério por área. */

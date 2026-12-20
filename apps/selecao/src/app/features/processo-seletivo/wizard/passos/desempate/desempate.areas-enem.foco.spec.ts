@@ -25,8 +25,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: foco', () => {
       m.fixture.detectChanges();
       await m.fixture.whenStable();
 
-      // No topo, "para cima" fica indisponível: o foco vai para "para baixo" da mesma área.
-      expect(document.activeElement?.id).toBe('desemp-area-descer-0-0');
+      expect(document.activeElement?.id).toBe('desemp-area-subir-0-0');
     });
 
     it('retirada a primeira área, vai para a que passou a ocupar a posição dela', async () => {
@@ -82,14 +81,15 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: foco', () => {
       expect(document.activeElement?.id).toBe('desemp-regra-0');
     });
 
-    it('acrescentada a última área oferecida, vai para a área que acabou de entrar', async () => {
+    it('acrescentada a última área oferecida, mantém o foco no botão', async () => {
       const m = await montar();
       criterioPorArea(m);
       acrescentarPelaTela(m, 0, 'REDACAO');
       acrescentarPelaTela(m, 0, 'MATEMATICA');
       await m.fixture.whenStable();
 
-      expect(document.activeElement?.id).toBe('desemp-area-remover-0-1');
+      expect(botao(m, 'desemp-area-acrescentar-0').getAttribute('aria-disabled')).toBe('true');
+      expect(document.activeElement?.id).toBe('desemp-area-acrescentar-0');
     });
   });
 });

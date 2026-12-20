@@ -127,11 +127,6 @@ export class EdicaoDosCriterios {
     focarAposRenderizar(this.injector, `desemp-${delta < 0 ? 'subir' : 'descer'}-${destino}`);
   }
 
-  /** O botão que moveu fica no lugar certo do foco; no limite da lista, o foco vai ao par dele. */
-  private focarSetaDoMovido(delta: number, subir: string, descer: string): void {
-    focarAposRenderizar(this.injector, delta < 0 ? subir : descer, delta < 0 ? descer : subir);
-  }
-
   /**
    * O que mudou na lista, para quem não vê a tela. Reordenar, acrescentar e remover eram
    * mudanças silenciosas para leitor de tela.
@@ -224,16 +219,7 @@ export class EdicaoDosCriterios {
     this.anunciar(
       `Área ${this.areas.rotuloDaArea(codigo)} acrescentada ao critério ${indice + 1}, na posição ${areas.length}.`,
     );
-    this.focarAposIncluirArea(indice, areas.length - 1);
-  }
-
-  // Acrescentada a última área oferecida, o botão fica indisponível e perderia o foco.
-  private focarAposIncluirArea(indice: number, posicaoDaNova: number): void {
-    focarAposRenderizar(
-      this.injector,
-      `desemp-area-acrescentar-${indice}`,
-      `desemp-area-remover-${indice}-${posicaoDaNova}`,
-    );
+    focarAposRenderizar(this.injector, `desemp-area-acrescentar-${indice}`);
   }
 
   removerArea(indice: number, posicao: number): void {
@@ -275,8 +261,8 @@ export class EdicaoDosCriterios {
   }
 
   private focarSetaDaAreaMovida(indice: number, destino: number, delta: number): void {
-    const subir = `desemp-area-subir-${indice}-${destino}`;
-    this.focarSetaDoMovido(delta, subir, `desemp-area-descer-${indice}-${destino}`);
+    const direcao = delta < 0 ? 'subir' : 'descer';
+    focarAposRenderizar(this.injector, `desemp-area-${direcao}-${indice}-${destino}`);
   }
 
   /** Grava a alteração do critério; a recusa de cada campo alterado julgava o valor de antes e sai. */
