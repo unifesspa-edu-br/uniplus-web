@@ -21,6 +21,7 @@ import {
 
 /** Itens por página iniciais do painel; o operador troca pelo seletor do rodapé. */
 export const TAMANHO_INICIAL_DO_PAINEL = 50;
+const ID_DA_ESPERA = 'sel-painel-espera';
 
 /** Processo como o painel o apresenta: só identificador e nome. */
 export interface ProcessoDoPainel {
@@ -70,9 +71,9 @@ const MENSAGENS_DA_FALHA: Readonly<Record<FalhaDoPainel, string>> = {
           description="Você não tem permissão para acompanhar os processos seletivos."
         />
       } @else {
-        <p class="painel__espera" role="status">
+        <p class="painel__espera" role="status" [id]="ID_DA_ESPERA">
           @if (carregando()) {
-            <ui-spinner spinnerSize="sm" />
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
             Carregando processos seletivos…
           }
         </p>
@@ -87,6 +88,7 @@ const MENSAGENS_DA_FALHA: Readonly<Record<FalhaDoPainel, string>> = {
               class="btn btn--primary"
               data-acao="atualizar-lista"
               [attr.aria-disabled]="carregando() ? 'true' : null"
+              [attr.aria-describedby]="carregando() ? ID_DA_ESPERA : null"
               (click)="recuperacaoDoCursor.tentar()"
             >
               Atualizar lista
@@ -119,6 +121,7 @@ const MENSAGENS_DA_FALHA: Readonly<Record<FalhaDoPainel, string>> = {
                       class="btn btn--secondary btn--sm"
                       [attr.aria-label]="'Abrir acompanhamento de ' + processo.nome"
                       [attr.aria-disabled]="carregando() ? 'true' : null"
+                      [attr.aria-describedby]="carregando() ? ID_DA_ESPERA : null"
                       (click)="aoAbrir(processo.id)"
                     >
                       Abrir acompanhamento
@@ -140,6 +143,7 @@ const MENSAGENS_DA_FALHA: Readonly<Record<FalhaDoPainel, string>> = {
             [hasPrevious]="temAnterior()"
             [hasNext]="temProxima()"
             [isDisabled]="carregando()"
+            [descritoPor]="carregando() ? ID_DA_ESPERA : null"
             (previous)="paginaAnterior.emit()"
             (next)="proximaPagina.emit()"
           />
@@ -150,6 +154,7 @@ const MENSAGENS_DA_FALHA: Readonly<Record<FalhaDoPainel, string>> = {
   host: { class: 'painel' },
 })
 export class PainelDeProcessosComponent {
+  protected readonly ID_DA_ESPERA = ID_DA_ESPERA;
   /** Itens da página, na ordem em que o consultante os entregou. */
   readonly processos = input<readonly ProcessoDoPainel[]>([]);
   readonly carregando = input<boolean>(false);
