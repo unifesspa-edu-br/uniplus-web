@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { idsDescritivos } from '@uniplus/shared-inscricao/formulario';
 import { ComboboxComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import type { OfertaDaInscricao } from '../oferta-da-inscricao';
 
 @Component({
@@ -58,7 +58,7 @@ export class CampoDeCursoComponent {
   readonly textoNenhuma = input<string | null>(null);
   readonly escolher = output<string | null>();
   protected readonly descricao = computed(() =>
-    idsDescritivos([this.descritoPor(), this.erro() ? this.erroId() : null]),
+    idsDeDescricao(this.descritoPor(), this.erro() ? this.erroId() : null),
   );
   protected readonly nome = computed(
     () => this.ofertas().find((oferta) => oferta.id === this.escolhida())?.nome,

@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { idsDescritivos } from '@uniplus/shared-inscricao/formulario';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { CampoDeCursoComponent } from './campo-de-curso.component';
 
 import type { OfertaDaInscricao } from '../oferta-da-inscricao';
@@ -58,18 +58,18 @@ export class EscolhaDoCursoComponent {
   });
 
   protected readonly descricaoDaLista = computed(() =>
-    idsDescritivos([
+    idsDeDescricao(
       this.alternativasLista().length ? 'lista-ajuda' : null,
       this.erroLista() ? 'lista-erro' : null,
-    ]),
+    ),
   );
 
   /** Os ids da ajuda e do aviso de que a 2ª opção foi limpa. */
   protected readonly descricaoDaSegunda = computed(() =>
-    idsDescritivos([
+    idsDeDescricao(
       'inscricao-segunda-oferta-ajuda',
       this.avisoDaSegundaLimpa() ? 'inscricao-segunda-oferta-aviso' : null,
-    ]),
+    ),
   );
 
   campoPendente(): HTMLElement | null {
