@@ -7,6 +7,7 @@ import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 
 function montar(desabilitado: boolean, motivo: string | null = null, falhou = false) {
   const escrever = vi.fn();
+  const repetir = vi.fn();
   TestBed.configureTestingModule({
     providers: [
       {
@@ -28,7 +29,7 @@ function montar(desabilitado: boolean, motivo: string | null = null, falhou = fa
         provide: CatalogoDosFormatosPermitidos,
         useValue: {
           carregar: vi.fn(),
-          repetir: vi.fn(),
+          repetir,
           erro: signal(falhou ? 'Falha na leitura.' : null),
           situacao: signal(falhou ? 'falhou' : 'pronto'),
           formatos: signal([{ codigo: 'PDF', rotulo: 'PDF' }]),
@@ -42,21 +43,42 @@ function montar(desabilitado: boolean, motivo: string | null = null, falhou = fa
   tela.componentRef.setInput('desabilitado', desabilitado);
   tela.componentRef.setInput('idDoMotivo', motivo);
   tela.detectChanges();
-  return { tela, escrever, elemento: tela.nativeElement as HTMLElement };
+  return { tela, escrever, repetir, elemento: tela.nativeElement as HTMLElement };
 }
 
 describe('motivo nos formatos aceitos', () => {
-  it('mantém a nova tentativa desabilitada e a confirmação no Tab com edição parada', () => {
-    const { elemento } = montar(true, 'motivo', true);
+  it('mantém a nova tentativa no Tab e protegida com edição parada', () => {
+    const { elemento, repetir } = montar(true, 'motivo', true);
     const tentativa = elemento.querySelector<HTMLButtonElement>(
       'ui-falha-de-leitura-do-campo button',
     );
-    const confirmacao = elemento.querySelector<HTMLButtonElement>('button.btn');
     expect(tentativa).toBeTruthy();
-    expect(tentativa?.closest('fieldset')?.getAttribute('role')).toBe('none');
-    expect(tentativa?.matches(':disabled')).toBe(true);
-    expect(confirmacao?.getAttribute('aria-disabled')).toBe('true');
-    expect(confirmacao?.disabled).toBe(false);
+    expect(tentativa?.getAttribute('aria-disabled')).toBe('true');
+    expect(tentativa?.disabled).toBe(false);
+    expect(tentativa?.closest('fieldset:disabled')).toBeNull();
+    expect(tentativa?.getAttribute('aria-describedby')).toBe('motivo');
+    tentativa?.click();
+    expect(repetir).not.toHaveBeenCalled();
+  });
+
+  it('permite nova tentativa com edição liberada', () => {
+    const { elemento, repetir } = montar(false, 'motivo', true);
+    const tentativa = elemento.querySelector<HTMLButtonElement>(
+      'ui-falha-de-leitura-do-campo button',
+    );
+    expect(tentativa?.getAttribute('aria-disabled')).toBeNull();
+    expect(tentativa?.getAttribute('aria-describedby')).toBeNull();
+    tentativa?.click();
+    expect(repetir).toHaveBeenCalledOnce();
+  });
+
+  it('mantém nova tentativa indisponível sem descrição quando não há id', () => {
+    const { elemento } = montar(true, null, true);
+    const tentativa = elemento.querySelector<HTMLButtonElement>(
+      'ui-falha-de-leitura-do-campo button',
+    );
+    expect(tentativa?.getAttribute('aria-disabled')).toBe('true');
+    expect(tentativa?.getAttribute('aria-describedby')).toBeNull();
   });
   it('mantém controles ativos sem motivo', () => {
     const { elemento } = montar(false);

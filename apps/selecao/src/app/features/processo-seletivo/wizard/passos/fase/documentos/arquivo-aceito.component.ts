@@ -45,8 +45,12 @@ export class ArquivoAceitoComponent {
   private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly recusas = inject(RecusasDasExigencias, { optional: true });
   private readonly anfitriao = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly desabilitado = input(false);
+  readonly idDoMotivo = input<string | null>(null);
   protected readonly leitura = acompanharLeitura({
     falha: this.catalogo.erro,
+    indisponivel: this.desabilitado,
+    idDoMotivoDaIndisponibilidade: this.idDoMotivo,
     pendente: computed(() => this.catalogo.situacao() === 'carregando'),
     recarregar: () => this.catalogo.repetir(),
     destino: () => this.anfitriao.nativeElement.querySelector<HTMLElement>('input[type=radio]'),
@@ -55,8 +59,6 @@ export class ArquivoAceitoComponent {
   readonly documentoId = input.required<string>();
   readonly faseCodigo = input<string>();
   readonly idBase = input.required<string>();
-  readonly desabilitado = input(false);
-  readonly idDoMotivo = input<string | null>(null);
   protected readonly faltaFormatoMarcado = signal(false);
   private readonly caminho = 'documento.requisitos.formatosPermitidos';
   private readonly caminhoDoTamanho = 'documento.requisitos.tamanhoMaximoBytes';
