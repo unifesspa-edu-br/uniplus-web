@@ -34,12 +34,12 @@
     [class.is-error]="instanciaSuperiorInvalida()"
     [attr.aria-invalid]="instanciaSuperiorInvalida()"
     [attr.aria-describedby]="
-      idsDaTela.instanciaSuperior.ajuda +
-      (encerraNaPrimeiraInstancia() ? ' ' + idsDaTela.instanciaSuperior.encerra : '') +
-      (instanciaSuperiorEmAberto() ? ' ' + idsDaTela.instanciaSuperior.erro : '') +
-      (recusasDe('admiteInstanciaSuperior').length > 0
-        ? ' ' + idsDaTela.instanciaSuperior.recusas
-        : '')
+      idsDeDescricao(
+        idsDaTela.instanciaSuperior.ajuda,
+        encerraNaPrimeiraInstancia() ? idsDaTela.instanciaSuperior.encerra : null,
+        instanciaSuperiorEmAberto() ? idsDaTela.instanciaSuperior.erro : null,
+        recusasDe('admiteInstanciaSuperior').length > 0 ? idsDaTela.instanciaSuperior.recusas : null
+      )
     "
   >
     <legend class="field__label is-required">Admite instância superior? (obrigatório)</legend>
@@ -103,9 +103,10 @@
       [disabled]="desabilitado()"
       [attr.aria-invalid]="ativasDe('formularioCodigo').length ? 'true' : null"
       [attr.aria-describedby]="
-        idsDaTela.formularioCodigo +
-        '-ajuda' +
-        (recusasDe('formularioCodigo').length ? ' ' + idsDaTela.formularioCodigo + '-recusas' : '')
+        idsDeDescricao(
+          idsDaTela.formularioCodigo + '-ajuda',
+          recusasDe('formularioCodigo').length ? idsDaTela.formularioCodigo + '-recusas' : null
+        )
       "
       (change)="escolherFormulario($event)"
     >

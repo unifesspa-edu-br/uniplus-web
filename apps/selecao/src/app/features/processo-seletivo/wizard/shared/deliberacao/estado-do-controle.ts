@@ -1,3 +1,5 @@
+import { idsDeDescricao } from '@uniplus/shared-utils';
+
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 
 /** O que a tela mostra e declara a quem usa leitor de tela para um controle da regra da banca. */
@@ -17,12 +19,11 @@ function idsQueDescrevem(
   erro: boolean,
   recusas: boolean,
 ): string | null {
-  const ids = [
-    ...(dica ? [`${id}-dica`] : []),
-    ...(erro ? [`${id}-erro`] : []),
-    ...(recusas ? [`${id}-recusas`] : []),
-  ];
-  return ids.length === 0 ? null : ids.join(' ');
+  return idsDeDescricao(
+    dica ? `${id}-dica` : null,
+    erro ? `${id}-erro` : null,
+    recusas ? `${id}-recusas` : null,
+  );
 }
 
 /** Reúne o erro da tela e as recusas do servidor de um controle, ligados ao `id` dele. */

@@ -10,6 +10,8 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
+
 import type { BancaDeclarada } from '../../modelos/banca.models';
 import { novaChave } from '../chaves/chave-local';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
@@ -42,6 +44,7 @@ export interface TipoDeBancaEscolhivel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListaDeBancasComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly bancas = input.required<readonly BancaDeclarada[]>();
   readonly tipos = input.required<readonly TipoDeBancaEscolhivel[]>();
   readonly recusas = input<readonly RecusaOrdenada[]>([]);

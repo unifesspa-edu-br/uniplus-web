@@ -107,7 +107,7 @@
     [id]="idBase() + '-tipo'"
     [disabled]="!edicaoLiberada()"
     [attr.aria-describedby]="
-      idBase() + '-recurso-ajuda' + (faltaTipo() ? ' ' + idBase() + '-tipo-erro' : '')
+      idsDeDescricao(idBase() + '-recurso-ajuda', faltaTipo() ? idBase() + '-tipo-erro' : null)
     "
     [attr.aria-invalid]="faltaTipo() ? 'true' : null"
     (change)="escolherTipo(seletor.value)"
