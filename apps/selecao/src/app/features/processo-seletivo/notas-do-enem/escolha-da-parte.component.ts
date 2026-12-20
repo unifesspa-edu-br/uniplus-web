@@ -18,6 +18,7 @@ import {
   SpinnerComponent,
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { mensagemDaFalha } from '../leitura';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
@@ -70,10 +71,11 @@ export class EscolhaDaParteComponent {
   /** Os ids que descrevem o campo: o envio em tela, o aviso de falta e as recusas da API. */
   protected readonly descricaoDoCampo = computed(() => {
     const id = this.idDoCampo();
-    const ids = [`${id}-envio`];
-    if (this.erro() !== null) ids.push(`${id}-erro`);
-    if (this.recusas().length > 0) ids.push(`${id}-recusa`);
-    return ids.join(' ');
+    return idsDeDescricao(
+      `${id}-envio`,
+      this.erro() !== null ? `${id}-erro` : null,
+      this.recusas().length > 0 ? `${id}-recusa` : null,
+    );
   });
 
   /** Envios lidos e nenhum gerado: quem usa explica o que falta, e este bloco não ocupa a linha. */

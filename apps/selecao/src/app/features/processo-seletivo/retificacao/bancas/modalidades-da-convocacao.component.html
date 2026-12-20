@@ -1,6 +1,6 @@
 <fieldset
   [disabled]="desabilitada()"
-  [attr.aria-describedby]="idBase() + '-ajuda-modalidades ' + descricaoDasRecusas()"
+  [attr.aria-describedby]="idsDeDescricao(idBase() + '-ajuda-modalidades', descricaoDasRecusas())"
 >
   <legend class="label">Modalidades da convocação que a banca atende</legend>
   <p [id]="idBase() + '-ajuda-modalidades'">
@@ -29,7 +29,11 @@
   @if (atendimento() === 'algumas') {
     <fieldset
       [attr.aria-describedby]="
-        idBase() + '-ajuda-modalidades ' + idBase() + '-erro-modalidades ' + descricaoDasRecusas()
+        idsDeDescricao(
+          idBase() + '-ajuda-modalidades',
+          idBase() + '-erro-modalidades',
+          descricaoDasRecusas()
+        )
       "
     >
       <legend class="label">Modalidades marcadas</legend>

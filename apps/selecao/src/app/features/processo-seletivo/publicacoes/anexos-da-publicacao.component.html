@@ -40,10 +40,11 @@
             [disabled]="desabilitado()"
             [attr.aria-invalid]="erroDoNome !== null || recusas.length > 0 ? 'true' : null"
             [attr.aria-describedby]="
-              'pub-anexo-dica-' +
-              anexo.id +
-              (erroDoNome !== null ? ' pub-anexo-erro-' + anexo.id : '') +
-              (recusas.length ? ' pub-anexo-recusas-' + anexo.id : '')
+              idsDeDescricao(
+                'pub-anexo-dica-' + anexo.id,
+                erroDoNome !== null ? 'pub-anexo-erro-' + anexo.id : null,
+                recusas.length ? 'pub-anexo-recusas-' + anexo.id : null
+              )
             "
             (input)="renomear(anexo, $event)"
           />

@@ -19,6 +19,7 @@ import {
   FalhaDeLeituraComponent,
   RecusaDoCampoComponent,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { LeituraDeCatalogo } from '../wizard/passos/cronograma/catalogos/leitura-de-catalogo';
 import { rotuloDoTipoDeAto } from '../wizard/passos/revisao/itens-do-ato';
 import { AtoDaRetificacaoEmEdicao, LIMITE_DO_MOTIVO } from './ato-da-retificacao-em-edicao';
@@ -59,6 +60,7 @@ export class MotivoEAtoDaRetificacaoComponent {
   protected readonly identificador = identificadorDoCampo;
   protected readonly nomeDoCampoDaRetificacao = nomeDoCampoDaRetificacao;
   protected readonly limiteDoMotivo = LIMITE_DO_MOTIVO;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly edicao = inject(AtoDaRetificacaoEmEdicao);
   private readonly retificacao = inject(RetificacaoEmEdicao, { optional: true });
   private readonly api = inject(TiposAtoApi);
@@ -170,12 +172,11 @@ export class MotivoEAtoDaRetificacaoComponent {
 
   protected descricaoDoCampo(campo: Campo): string | null {
     const prefixo = `retificacao-${campo}`;
-    const descricoes = [
-      ...(campo === 'motivo' ? [`${prefixo}-contador`] : []),
-      ...(this.faltasDoCampo(campo).length ? [`${prefixo}-erros`] : []),
-      ...(this.recusasDoCampo(this.nomeDoCampo(campo)).length ? [`${prefixo}-recusas`] : []),
-    ];
-    return descricoes.length ? descricoes.join(' ') : null;
+    return idsDeDescricao(
+      campo === 'motivo' ? `${prefixo}-contador` : null,
+      this.faltasDoCampo(campo).length ? `${prefixo}-erros` : null,
+      this.recusasDoCampo(this.nomeDoCampo(campo)).length ? `${prefixo}-recusas` : null,
+    );
   }
 
   protected rotuloDoTipo(tipo: TipoAtoPublicadoDto): string {

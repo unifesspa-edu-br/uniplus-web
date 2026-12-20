@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
 import { ModalidadesApi, type ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { acompanharLeitura, FalhaDeLeituraDoCampoComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import {
   atendimentoDasModalidades,
   type AtendimentoDasModalidades,
@@ -48,6 +49,7 @@ export class ModalidadesDaConvocacaoComponent {
   private readonly entradas = entradasInvalidasDoComponente(
     inject(RetificacaoEmEdicao, { optional: true })?.entradasInvalidas,
   );
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly marcando = signal(false);
   protected readonly atendimento = computed(() =>
     this.marcando() ? 'algumas' : atendimentoDasModalidades(this.valor()),

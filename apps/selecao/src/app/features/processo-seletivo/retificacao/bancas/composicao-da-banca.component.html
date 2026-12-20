@@ -1,6 +1,6 @@
 <fieldset
   [disabled]="desabilitada()"
-  [attr.aria-describedby]="idBase() + '-ajuda ' + idBase() + '-recusas-composicao'"
+  [attr.aria-describedby]="idsDeDescricao(idBase() + '-ajuda', idBase() + '-recusas-composicao')"
 >
   <legend class="label">Composição dos titulares</legend>
   <p [id]="idBase() + '-ajuda'">A faixa é permitida em ato individual sem votação.</p>
@@ -36,7 +36,9 @@
         [id]="idIntegrantes() ?? idBase() + '-exato'"
         [value]="banca().regraDeDeliberacao?.integrantes ?? ''"
         [attr.aria-invalid]="erroExato() || recusasDoCampo('composicao').length ? 'true' : null"
-        [attr.aria-describedby]="idBase() + '-erro-exato ' + idBase() + '-recusas-composicao'"
+        [attr.aria-describedby]="
+          idsDeDescricao(idBase() + '-erro-exato', idBase() + '-recusas-composicao')
+        "
         (input)="this.exato(exato.value)"
       />
       <p class="field__erro" [id]="idBase() + '-erro-exato'">{{ erroExato() }}</p>
@@ -65,7 +67,9 @@
         [attr.aria-invalid]="
           errosDaFaixa().minimo || recusasDoCampo('composicao').length ? 'true' : null
         "
-        [attr.aria-describedby]="idBase() + '-erro-minimo ' + idBase() + '-recusas-composicao'"
+        [attr.aria-describedby]="
+          idsDeDescricao(idBase() + '-erro-minimo', idBase() + '-recusas-composicao')
+        "
         (input)="faixa('minimo', minimo.value)"
       />
       <p class="field__erro" [id]="idBase() + '-erro-minimo'">{{ errosDaFaixa().minimo }}</p>
@@ -82,7 +86,9 @@
         [attr.aria-invalid]="
           errosDaFaixa().maximo || recusasDoCampo('composicao').length ? 'true' : null
         "
-        [attr.aria-describedby]="idBase() + '-erro-maximo ' + idBase() + '-recusas-composicao'"
+        [attr.aria-describedby]="
+          idsDeDescricao(idBase() + '-erro-maximo', idBase() + '-recusas-composicao')
+        "
         (input)="faixa('maximo', maximo.value)"
       />
       <p class="field__erro" [id]="idBase() + '-erro-maximo'">{{ errosDaFaixa().maximo }}</p>
@@ -117,7 +123,9 @@
     [value]="banca().limiteDeCadastrosPorAvaliador ?? ''"
     [disabled]="desabilitada()"
     [attr.aria-invalid]="erroLimite() || recusasDoCampo('limite').length ? 'true' : null"
-    [attr.aria-describedby]="idBase() + '-erro-limite ' + idBase() + '-recusas-limite'"
+    [attr.aria-describedby]="
+      idsDeDescricao(idBase() + '-erro-limite', idBase() + '-recusas-limite')
+    "
     (input)="limite(limiteDeCadastros.value)"
   />
   <p class="field__erro" [id]="idBase() + '-erro-limite'">{{ erroLimite() }}</p>
@@ -135,7 +143,9 @@
     [id]="idBase() + '-atribuicao'"
     [value]="banca().formaDeAtribuicaoAosAvaliadores ?? ''"
     [disabled]="desabilitada()"
-    [attr.aria-describedby]="idBase() + '-ajuda-atribuicao ' + idBase() + '-recusas-atribuicao'"
+    [attr.aria-describedby]="
+      idsDeDescricao(idBase() + '-ajuda-atribuicao', idBase() + '-recusas-atribuicao')
+    "
     [attr.aria-invalid]="recusasDoCampo('atribuicao').length ? 'true' : null"
     (change)="atribuicao(forma.value)"
   >

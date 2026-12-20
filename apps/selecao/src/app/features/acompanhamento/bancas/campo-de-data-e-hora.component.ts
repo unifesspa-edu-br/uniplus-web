@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ReactiveFormsModule, type FormControl, type ValidationErrors } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 /** O que dizer quando a data ou a hora foi digitada pela metade. */
 export const MENSAGEM_DE_DATA_INCOMPLETA = 'Complete a data e a hora, ou apague o campo.';
@@ -56,7 +57,7 @@ export class CampoDeDataEHoraComponent implements OnInit, OnDestroy {
   protected readonly idDaAjuda = `${this.id}-ajuda`;
   protected readonly idDoErro = `${this.id}-erro`;
   protected readonly descritoPor = computed(() =>
-    this.erro() === '' ? this.idDaAjuda : `${this.idDaAjuda} ${this.idDoErro}`,
+    idsDeDescricao(this.idDaAjuda, this.erro() === '' ? null : this.idDoErro),
   );
 
   /** Uma data digitada pela metade chega ao controle como vazia; o erro `incompleta` a distingue de vazio. */

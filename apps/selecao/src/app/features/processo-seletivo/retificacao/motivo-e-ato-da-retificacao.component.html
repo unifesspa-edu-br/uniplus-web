@@ -66,7 +66,7 @@
               "
               [attr.aria-invalid]="temErro(campo) ? 'true' : null"
               [attr.aria-describedby]="
-                'retificacao-periodo-ajuda ' + (descricaoDoCampo(campo) ?? '')
+                idsDeDescricao('retificacao-periodo-ajuda', descricaoDoCampo(campo))
               "
               [attr.data-ordem-da-recusa]="recusasDoCampo(campo)[0]?.ordem ?? null"
             />
