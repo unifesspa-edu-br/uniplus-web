@@ -145,7 +145,7 @@ describe('FormularioPassoComponent: um formulário por código', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      expect(fixture.componentInstance.abaAtiva()).toBe('HABILITACAO');
+      expect(fixture.componentInstance.escolhaDaAba.ativa()).toBe('HABILITACAO');
       expect(document.activeElement?.id).toBe('form-aba-1');
       expect(host.querySelector('#form-anuncio')?.textContent).toContain(
         'Formulário HABILITACAO acrescentado',

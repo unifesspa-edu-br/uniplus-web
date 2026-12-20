@@ -59,7 +59,7 @@ describe('recusas anunciadas uma vez', () => {
     c.comModelosCarregados();
     c.servicoDeModelos().escolher('HABILITACAO', 'hab');
     apoio.prepararCopiaEmAberto();
-    c.fixture.componentInstance.selecionarAba('HABILITACAO');
+    c.fixture.componentInstance.escolhaDaAba.selecionar('HABILITACAO');
     c.fixture.detectChanges();
     await verificarTres(apoio.pedirModeloPeloBotao, '#form-1-recusa-modelo', COPIA_EM_ANDAMENTO);
   });
@@ -101,9 +101,9 @@ describe('recusas anunciadas uma vez', () => {
     await apoio.recusarRemocao();
     const texto = textoVisivel('#form-1-recusa-remocao');
     expect(avisos).toEqual([texto]);
-    c.fixture.componentInstance.selecionarAba('HABILITACAO');
+    c.fixture.componentInstance.escolhaDaAba.selecionar('HABILITACAO');
     await apoio.atualizar();
-    c.fixture.componentInstance.selecionarAba('INSCRICAO');
+    c.fixture.componentInstance.escolhaDaAba.selecionar('INSCRICAO');
     await apoio.atualizar();
     c.store.patchObjectSection('formulario', { ...c.store.draft().formulario });
     await apoio.atualizar();
