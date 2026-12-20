@@ -287,3 +287,74 @@ it('guarda a regra de momento oferecida até trocar a ocupação indisponível',
   );
   expect(contexto.servico.temEscolhaEmAndamento()).toBe(false);
 });
+
+it.each([
+  ['ocupacao', 'momento'],
+  ['momento', 'ocupacao'],
+] as const)('preserva o quadro gravado ao trocar %s e %s', (primeira, segunda) => {
+  const contexto = abrirComPartesIndisponiveis(['ocupacao', 'momento']);
+  const bloco = {
+    ...contexto.bloco,
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'Z', destinos: ['Z'] }],
+  };
+  contexto.edicao.abrir({
+    id: 'processo',
+    versao: 1,
+    etag: 'v',
+    documento: { preenchimentoDasVagas: bloco } as unknown as DocumentoDaConfiguracao,
+  });
+  contexto.servico.escolher(
+    primeira,
+    primeira === 'momento' ? { codigo: 'M', versao: '1' } : novas.ocupacao,
+  );
+  contexto.servico.escolher(
+    segunda,
+    segunda === 'momento' ? { codigo: 'M', versao: '1' } : novas.ocupacao,
+  );
+  const resultado = contexto.edicao.documento()?.preenchimentoDasVagas;
+  expect(resultado?.quadroDeRemanejamento).toEqual(bloco.quadroDeRemanejamento);
+  expect(resultado?.regraDoQuadroDeRemanejamento).toEqual(bloco.regraDoQuadroDeRemanejamento);
+  expect(resultado?.ordemDeOcupacao).toEqual(['A']);
+  expect(resultado?.regraDoMomentoDoRemanejamento).toEqual({ codigo: 'M', versao: '1' });
+});
+
+it('preserva o momento gravado ao trocar ocupação e quadro', () => {
+  const contexto = abrirComPartesIndisponiveis(['ocupacao', 'quadro']);
+  contexto.servico.escolher('ocupacao', novas.ocupacao);
+  contexto.servico.escolher('quadro', novas.quadro);
+  expect(contexto.edicao.documento()?.preenchimentoDasVagas?.regraDoMomentoDoRemanejamento).toEqual(
+    contexto.bloco.regraDoMomentoDoRemanejamento,
+  );
+});
+
+it('substitui todas as partes quando as três regras são trocadas', () => {
+  const contexto = abrirComPartesIndisponiveis(['ocupacao', 'quadro', 'momento']);
+  contexto.servico.escolher('ocupacao', novas.ocupacao);
+  contexto.servico.escolher('quadro', novas.quadro);
+  contexto.servico.escolher('momento', { codigo: 'M', versao: '1' });
+  expect(contexto.edicao.documento()?.preenchimentoDasVagas).toEqual({
+    regraDeOcupacao: novas.ocupacao,
+    regraDoQuadroDeRemanejamento: novas.quadro,
+    regraDoMomentoDoRemanejamento: { codigo: 'M', versao: '1' },
+    ordemDeOcupacao: ['A'],
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+  });
+});
+
+it('grava o bloco calculado inteiro quando o documento não tem bloco', () => {
+  const contexto = preparar();
+  contexto.edicao.abrir({
+    id: 'processo',
+    versao: 1,
+    etag: 'v',
+    documento: {} as DocumentoDaConfiguracao,
+  });
+  contexto.servico.escolher('ocupacao', novas.ocupacao);
+  contexto.servico.escolher('quadro', novas.quadro);
+  expect(contexto.edicao.documento()?.preenchimentoDasVagas).toMatchObject({
+    regraDeOcupacao: novas.ocupacao,
+    regraDoQuadroDeRemanejamento: novas.quadro,
+    ordemDeOcupacao: ['A'],
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+  });
+});

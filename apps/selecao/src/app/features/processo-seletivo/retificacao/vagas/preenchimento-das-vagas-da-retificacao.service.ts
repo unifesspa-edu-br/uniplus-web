@@ -127,13 +127,22 @@ export class PreenchimentoDasVagasDaRetificacao {
     const calculado = blocoDoPreenchimento(escolha, this.opcoes());
     if (!calculado) return this.tratarEscolhaIncompleta(proposta, escolha, parte);
     const anterior = this.bloco();
-    const bloco =
-      anterior && parte && !this.temEscolhaEmAndamento()
-        ? this.atualizarParte(anterior, calculado, parte)
-        : calculado;
+    const bloco = this.blocoParaGravar(anterior, calculado, escolha, parte);
     if (!versoesDiferentes(bloco, anterior)) return false;
     this.gravar(bloco);
     return true;
+  }
+
+  private blocoParaGravar(
+    anterior: ReturnType<typeof preenchimentoDoDocumento>,
+    calculado: NonNullable<ReturnType<typeof blocoDoPreenchimento>>,
+    escolha: PreenchimentoEscolhido,
+    parte?: Parte,
+  ): NonNullable<ReturnType<typeof preenchimentoDoDocumento>> {
+    if (!anterior || !parte) return calculado;
+    return this.temEscolhaEmAndamento()
+      ? this.aplicarPartesTrocadas(anterior, calculado, escolha)
+      : this.atualizarParte(anterior, calculado, parte);
   }
 
   private gravar(bloco: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>): void {
@@ -183,6 +192,21 @@ export class PreenchimentoDasVagasDaRetificacao {
   private anunciarPerda(proposta: PreenchimentoEscolhido, escolha: PreenchimentoEscolhido): void {
     if (!this.bloco() && this.escolhasPerdidas(this.escolhasExplicitas(), proposta, escolha).length)
       this.anunciar();
+  }
+
+  private aplicarPartesTrocadas(
+    anterior: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>,
+    calculado: NonNullable<ReturnType<typeof blocoDoPreenchimento>>,
+    escolha: PreenchimentoEscolhido,
+  ): NonNullable<ReturnType<typeof preenchimentoDoDocumento>> {
+    const gravada = escolhaDoBloco(anterior);
+    return (Object.keys(CAMPOS) as Parte[]).reduce(
+      (bloco, parte) =>
+        versoesDiferentes(gravada[CAMPOS[parte]], escolha[CAMPOS[parte]])
+          ? this.atualizarParte(bloco, calculado, parte)
+          : bloco,
+      anterior,
+    );
   }
 
   private atualizarParte(
