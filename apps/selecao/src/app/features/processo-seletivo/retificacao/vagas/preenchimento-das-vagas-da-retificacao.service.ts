@@ -68,7 +68,8 @@ export class PreenchimentoDasVagasDaRetificacao {
         ordemDeOcupacao: bloco.ordemDeOcupacao ?? [],
       };
     const andamento = this.andamento();
-    return andamento?.revisao === this.edicao.revisaoDaEdicao() ? andamento.escolha : VAZIA;
+    return !this.distribuicao.temOfertaAberta() && andamento?.revisao === this.edicao.revisaoDaEdicao()
+      ? andamento.escolha : VAZIA;
   });
   readonly opcoes = computed(
     () =>

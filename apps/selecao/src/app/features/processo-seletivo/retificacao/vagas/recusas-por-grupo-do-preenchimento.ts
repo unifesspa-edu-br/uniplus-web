@@ -1,9 +1,11 @@
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { campoDoPonteiroDoPreenchimento } from './recusas-do-preenchimento-na-retificacao';
 
+type Visibilidade = { regras: boolean; bloco: boolean; ordem?: number; quadro?: number };
+
 export function recusasPorGrupoDoPreenchimento(
   recusas: readonly RecusaOrdenada[],
-  visivel = { regras: true, bloco: true },
+  visivel: Visibilidade = { regras: true, bloco: true },
 ) {
   const grupos = criarGrupos();
   recusas.forEach((recusa) => agrupar(grupos, recusa, visivel));
@@ -28,7 +30,7 @@ type Grupos = ReturnType<typeof recusasPorGrupoDoPreenchimento>;
 function agrupar(
   grupos: Grupos,
   recusa: RecusaOrdenada,
-  visivel: { regras: boolean; bloco: boolean },
+  visivel: Visibilidade,
 ): void {
   if (!/^\/preenchimentoDasVagas(?:\/|$)/.test(recusa.campo)) return;
   const campo = campoDoPonteiroDoPreenchimento(recusa.campo);
@@ -51,13 +53,19 @@ function agruparLinha(
 
 function estaVisivel(
   campo: ReturnType<typeof campoDoPonteiroDoPreenchimento>,
-  visivel: { regras: boolean; bloco: boolean },
+  visivel: Visibilidade,
 ): boolean {
+  if (campo && typeof campo === 'object') return linhaVisivel(campo, visivel);
   return (
     visivel.regras &&
     (visivel.bloco ||
       (!(campo && typeof campo === 'object') && campo !== 'ordem' && campo !== 'quadro'))
   );
+}
+
+function linhaVisivel(campo: { linha: string; indice: number }, visivel: Visibilidade): boolean {
+  const tamanho = campo.linha === 'ordem' ? visivel.ordem : visivel.quadro;
+  return visivel.regras && visivel.bloco && (tamanho === undefined || campo.indice < tamanho);
 }
 
 function destino(grupos: Grupos, campo: string | null): RecusaOrdenada[] {
