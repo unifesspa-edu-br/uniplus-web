@@ -61,6 +61,7 @@
       </div>
     </fieldset>
     <sel-regra-de-deliberacao
+      [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
       [regra]="banca.regraDeDeliberacao"
       [idBase]="idDaFase('regra-' + banca.identificadorLocal)"
       [desabilitada]="!cronograma.edicaoLiberada()"
@@ -74,8 +75,8 @@
   }
   @let recusasDaLista = recusasDasBancas();
   <sel-lista-de-bancas
-    [idBase]="idDaFase('bancas')"
     [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
+    [idBase]="idDaFase('bancas')"
     [idRecusas]="idDaFase('bancas-erro')"
     [bancas]="bancas"
     [tipos]="tipos()"

@@ -9,17 +9,15 @@
     (valorChange)="alterarConsequencia(banca, $event)"
   />
 
-  <fieldset class="form-field">
-    <legend class="label">Deliberação da banca</legend>
-    <sel-regra-de-deliberacao
-      [regra]="banca.regraDeDeliberacao"
-      [idBase]="'etapa-' + indiceDaEtapa() + '-banca-' + banca.identificadorLocal"
-      [desabilitada]="!cronograma.edicaoLiberada()"
-      [erros]="errosDasRegras().get(banca.identificadorLocal) ?? {}"
-      [recusas]="recusasDasBancas().porControle.get(banca.identificadorLocal) ?? {}"
-      (regraChange)="alterarRegra(banca, $event)"
-    />
-  </fieldset>
+  <sel-regra-de-deliberacao
+    [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
+    [regra]="banca.regraDeDeliberacao"
+    [idBase]="'etapa-' + indiceDaEtapa() + '-banca-' + banca.identificadorLocal"
+    [desabilitada]="!cronograma.edicaoLiberada()"
+    [erros]="errosDasRegras().get(banca.identificadorLocal) ?? {}"
+    [recusas]="recusasDasBancas().porControle.get(banca.identificadorLocal) ?? {}"
+    (regraChange)="alterarRegra(banca, $event)"
+  />
 </ng-template>
 @let recusasDaLista = recusasDasBancas();
 <div
@@ -28,9 +26,9 @@
   [attr.aria-describedby]="
     recusasDaLista.secao.length ? 'cr-etapa-bancas-erro-' + indiceDaEtapa() : null
   "
-    [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
 >
   <sel-lista-de-bancas
+    [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
     [idBase]="'cr-etapa-bancas-' + indiceDaEtapa()"
     [idRecusas]="'cr-etapa-bancas-erro-' + indiceDaEtapa()"
     [bancas]="edicao.bancasDaEtapa(grupo())"

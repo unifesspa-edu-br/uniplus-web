@@ -1,6 +1,13 @@
-<div class="form-grid" #editor tabindex="-1">
+<div
+  class="form-grid"
+  #editor
+  tabindex="-1"
+  role="group"
+  [attr.aria-labelledby]="id('modo') + '-rotulo'"
+  [attr.aria-describedby]="bloqueio.motivo()"
+>
   @if (vocabularios.indisponivel()) {
-    <p class="form-grid__full" role="alert">
+    <p class="form-grid__full" role="alert" [id]="idDoAvisoDasOpcoes()">
       {{ vocabularios.mensagem() }}
     </p>
     <button
@@ -11,15 +18,19 @@
       Tentar de novo
     </button>
   } @else if (!vocabularios.pronta()) {
-    <p class="form-grid__full" role="status">Carregando opções da regra de deliberação.</p>
+    <p class="form-grid__full" role="status" [id]="idDoAvisoDasOpcoes()">
+      Carregando opções da regra de deliberação.
+    </p>
   }
   <div class="form-field form-grid__full">
-    <label class="label" [attr.for]="id('modo')">Deliberação da banca</label>
+    <label class="label" [attr.for]="id('modo')" [id]="id('modo') + '-rotulo'"
+      >Deliberação da banca</label
+    >
     <select
       #seletorDeModo
       class="input"
       [attr.id]="id('modo')"
-      [disabled]="desabilitada() || !vocabularios.pronta()"
+      [disabled]="bloqueio.bloqueado()"
       [attr.aria-describedby]="estadoDoModo().descritoPor"
       [attr.aria-invalid]="estadoDoModo().invalido ? 'true' : null"
       (change)="escolherModo($any($event.target).value)"
@@ -109,7 +120,7 @@
         <sel-votacao-da-banca
           [regra]="atual"
           [idBase]="idBase()"
-          [desabilitada]="desabilitada()"
+          [desabilitada]="bloqueio.bloqueado()"
           [erros]="erros()"
           [recusas]="recusas()"
           (regraChange)="regraChange.emit($event)"
@@ -120,7 +131,7 @@
           <sel-votacao-da-banca
             [regra]="atual"
             [idBase]="idBase()"
-            [desabilitada]="desabilitada()"
+            [desabilitada]="bloqueio.bloqueado()"
             [erros]="erros()"
             [recusas]="recusas()"
             (regraChange)="regraChange.emit($event)"
@@ -128,7 +139,8 @@
           <button
             type="button"
             class="btn btn--secondary"
-            [disabled]="desabilitada()"
+            [attr.aria-disabled]="bloqueioDaEdicao.bloqueado() ? 'true' : null"
+            [attr.aria-describedby]="bloqueioDaEdicao.motivo()"
             (click)="retirarVotacao(seletorDeModo)"
           >
             Retirar a votação do recurso

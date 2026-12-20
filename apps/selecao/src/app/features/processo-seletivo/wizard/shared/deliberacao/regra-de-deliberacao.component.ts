@@ -10,6 +10,8 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
+import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
+import { bloqueioComMotivo } from '../bloqueio-com-motivo';
 import { ModoDeDeliberacao } from '@uniplus/shared-data/selecao';
 
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
@@ -47,6 +49,7 @@ export class RegraDeDeliberacaoComponent implements OnInit {
   /** Prefixo dos `id` dos controles: único na tela, para ligar rótulo, ajuda e erro. */
   readonly idBase = input.required<string>();
   readonly desabilitada = input(false);
+  readonly idDoAvisoDaIndisponibilidade = input<string | null>(null);
   readonly ocultarIntegrantes = input(false);
   /** A conferência feita na tela, por campo; `regra` é a regra inteira. */
   readonly erros = input<Partial<Record<CampoDaBanca, string>>>({});
@@ -58,6 +61,16 @@ export class RegraDeDeliberacaoComponent implements OnInit {
   private readonly entradaSuplentes = entradaInteiraDaRetificacao();
   protected readonly vocabularios = inject(VocabulariosDaRegra);
   protected readonly opcoesComValorAtual = opcoesComValorAtual;
+  protected readonly idDoAvisoDasOpcoes = computed(() => this.idBase() + '-aviso-das-opcoes');
+  protected readonly razaoDaEdicao = razaoDaEdicaoParada(
+    this.desabilitada,
+    this.idDoAvisoDaIndisponibilidade,
+  );
+  protected readonly bloqueioDaEdicao = bloqueioComMotivo([this.razaoDaEdicao]);
+  protected readonly bloqueio = bloqueioComMotivo([
+    this.razaoDaEdicao,
+    { ativa: () => !this.vocabularios.pronta(), valor: () => this.idDoAvisoDasOpcoes() },
+  ]);
   protected readonly colegiada = computed(() => {
     const regra = this.regra();
     return regra !== null && ehColegiada(regra);
@@ -120,6 +133,7 @@ export class RegraDeDeliberacaoComponent implements OnInit {
   }
 
   protected retirarVotacao(seletor: HTMLSelectElement): void {
+    if (this.bloqueioDaEdicao.bloqueado()) return;
     const regra = this.regra();
     if (regra === null) return;
     this.regraChange.emit({
