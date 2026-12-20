@@ -14,6 +14,7 @@ import { ComboboxComponent } from '@uniplus/shared-ui/components';
 
 import type { DocumentoDefinicao, ExigenciaDeDocumento } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
+import { bloqueioComMotivo } from '../../../shared/bloqueio-com-motivo';
 import { descreverArquivo } from '../../../shared/documentos-exigidos';
 import { avisoDeMudancaDeAlcance } from '../../../shared/exigencias/alcance-das-exigencias';
 import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
@@ -101,6 +102,13 @@ export class DocumentosDaFaseComponent {
 
   /** O documento escolhido no seletor, ainda não acrescentado. */
   readonly documentoAAcrescentar = signal('');
+  protected readonly bloqueioDoAcrescimo = bloqueioComMotivo([
+    this.cronograma.razaoDeEdicaoParada,
+    {
+      ativa: () => this.documentoAAcrescentar() === '',
+      valor: () => this.idDaFase('doc-sem-escolha'),
+    },
+  ]);
 
   readonly documentosDisponiveis = computed(() =>
     opcoesDeDocumentosDaFase(
@@ -112,7 +120,7 @@ export class DocumentosDaFaseComponent {
   /** Acrescenta à fase o documento escolhido, e devolve o seletor ao estado neutro. */
   acrescentarDocumento(): void {
     const id = this.documentoAAcrescentar();
-    if (id === '') return;
+    if (this.bloqueioDoAcrescimo.bloqueado()) return;
     const antes = this.store.draft().documentos;
     const identificador = this.exigencias.acrescentarExigencia(id);
     if (identificador === null) return;
