@@ -77,6 +77,10 @@ export abstract class ConsultaDeLeituraDoProcesso<
     },
   });
   readonly situacao = computed<SituacaoDaConsulta<TDados>>(() => this.situacaoAtual());
+  readonly emEspera = computed(() => {
+    const estado = this.situacao().estado;
+    return estado === 'lendo' || estado === 'aguardando';
+  });
 
   protected abstract pedido(basePath: string, id: string): HttpResourceRequest;
 

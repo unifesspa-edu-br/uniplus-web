@@ -20,14 +20,16 @@
                 >Última consulta com sucesso: {{ anterior.consultadoEm }}</span
               >
             }
-            <ui-button
-              variant="secondary"
-              [isDisabled]="atual.estado === 'lendo' || atual.estado === 'aguardando'"
+            <button
+              type="button"
+              class="btn btn--secondary"
+              [attr.aria-disabled]="consulta.emEspera() ? 'true' : null"
+              [attr.aria-describedby]="consulta.emEspera() ? idDoEstado : null"
               (click)="consulta.atualizar()"
             >
               <i class="pi pi-replay" aria-hidden="true"></i>
               Atualizar
-            </ui-button>
+            </button>
           </div>
         }
       </div>
@@ -44,8 +46,8 @@
           titulo="Não foi possível carregar as distribuições."
           [leitura]="leitura"
         />
-        <p class="texto-de-apoio" role="status">
-          @if (atual.estado === 'aguardando' || atual.estado === 'lendo') {
+        <p class="texto-de-apoio" role="status" [id]="idDoEstado">
+          @if (consulta.emEspera()) {
             Carregando distribuições…
           }
         </p>

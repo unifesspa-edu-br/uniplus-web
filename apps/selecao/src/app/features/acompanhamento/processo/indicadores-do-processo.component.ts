@@ -25,6 +25,7 @@ export class IndicadoresDoProcessoComponent {
   private readonly permissoes = inject(PermissoesService);
   protected readonly consulta = inject(IndicadoresDoProcessoConsulta);
   protected readonly situacao = this.consulta.situacao;
+  protected readonly idDoEstado = 'sel-indicadores-estado';
   protected readonly dados = computed(() => {
     const situacao = this.situacao();
     if (situacao.estado === 'lido') return situacao.dados;

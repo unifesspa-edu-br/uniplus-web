@@ -57,6 +57,7 @@ export class DistribuicoesDoProcessoComponent {
   private readonly permissoes = inject(PermissoesService);
   protected readonly consulta = inject(DistribuicoesDoProcessoConsulta);
   protected readonly situacao = this.consulta.situacao;
+  protected readonly idDoEstado = 'sel-distribuicoes-estado';
   protected readonly busca = signal('');
   protected readonly tamanhoMaximoDaBusca = TAMANHO_MAXIMO_DA_BUSCA;
   protected readonly detalhesDasOfertas =
