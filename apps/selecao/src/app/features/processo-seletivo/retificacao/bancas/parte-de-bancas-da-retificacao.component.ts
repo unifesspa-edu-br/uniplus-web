@@ -126,6 +126,9 @@ export class ParteDeBancasDaRetificacaoComponent {
       FASE_SEM_NOME_INFORMADO,
   );
   protected readonly id = computed(() => `retificacao-${this.lugar().tipo}-${this.lugar().chave}`);
+  protected readonly idDoAvisoDaConsulta = computed(() =>
+    this.somenteConsulta() ? this.id() + '-aviso-da-consulta' : null,
+  );
   protected readonly bancas = computed(() =>
     (this.fase()?.bancasRequeridas ?? this.etapa()?.bancas ?? []).map(bancaParaModelo),
   );

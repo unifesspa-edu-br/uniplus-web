@@ -1,7 +1,7 @@
 <section [attr.aria-labelledby]="id() + '-titulo'">
   <h3 [id]="id() + '-titulo'">{{ lugar().tipo === 'fase' ? 'Fase' : 'Etapa' }}: {{ nome() }}</h3>
-  @if (somenteConsulta()) {
-    <p>{{ mensagemDaConsulta() }}</p>
+  @if (idDoAvisoDaConsulta(); as idDoAviso) {
+    <p [attr.id]="idDoAviso">{{ mensagemDaConsulta() }}</p>
   }
   <ng-template #detalhe let-banca>
     <div class="form-field">
@@ -79,6 +79,7 @@
       }
     }
     <sel-regra-de-deliberacao
+      [idDoAvisoDaIndisponibilidade]="idDoAvisoDaConsulta()"
       [idBase]="id() + '-regra-' + banca.identificadorLocal"
       [regra]="banca.regraDeDeliberacao"
       [recusas]="recusasDaRegra(recusasPorBanca().get(banca.identificadorLocal) ?? [])"
@@ -88,6 +89,7 @@
     />
   </ng-template>
   <sel-lista-de-bancas
+    [idDoAvisoDaIndisponibilidade]="idDoAvisoDaConsulta()"
     [idBase]="id() + '-bancas'"
     [bancas]="bancas()"
     [recusasPorBanca]="recusasDaBanca()"
@@ -122,6 +124,7 @@
   @if (fase()?.regraRecurso; as recurso) {
     <h4>Parâmetros do recurso</h4>
     <sel-parametros-do-recurso
+      [idDoAvisoDaIndisponibilidade]="idDoAvisoDaConsulta()"
       [avisarValorNaoAceito]="true"
       [manterValorInvalido]="manterValorInvalido"
       [parametros]="parametros(recurso)"
@@ -136,6 +139,7 @@
   @for (recurso of etapa()?.recursos ?? []; track $index) {
     <h4>Parâmetros do recurso {{ $index + 1 }}</h4>
     <sel-parametros-do-recurso
+      [idDoAvisoDaIndisponibilidade]="idDoAvisoDaConsulta()"
       [avisarValorNaoAceito]="true"
       [manterValorInvalido]="manterValorInvalido"
       [parametros]="parametros(recurso)"
