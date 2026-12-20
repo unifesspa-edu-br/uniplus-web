@@ -22,10 +22,14 @@ describe('AtendimentoPassoComponent — referências removidas e catálogo indis
     ({ fixture, store, controller } = await montarPassoDeAtendimento());
     componente = fixture.componentInstance;
     elemento = fixture.nativeElement as HTMLElement;
+    document.body.append(elemento);
     detectar = () => fixture.detectChanges();
   });
 
-  afterEach(() => controller.verify());
+  afterEach(() => {
+    elemento.remove();
+    controller.verify();
+  });
 
   describe.each([
     {
@@ -110,7 +114,15 @@ describe('AtendimentoPassoComponent — referências removidas e catálogo indis
       store.salvando.set(true);
       detectar();
 
-      expect(elemento.querySelector<HTMLButtonElement>(`#${prefixo}-1`)?.disabled).toBe(true);
+      const botao = elemento.querySelector<HTMLButtonElement>(`#${prefixo}-1`);
+      if (!botao) throw new Error('Botão de remoção ausente');
+      const antes = store.draft().atendimento[lista].length;
+      botao.focus();
+      botao.click();
+      expect(botao.disabled).toBe(false);
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      expect(store.draft().atendimento[lista]).toHaveLength(antes);
+      expect(document.activeElement).toBe(botao);
     });
   });
 
@@ -267,7 +279,13 @@ describe('AtendimentoPassoComponent — referências removidas e catálogo indis
     componente.catalogos.carregando.set(true);
     detectar();
     expect(botoesDeRetirada()).toHaveLength(3);
-    expect(controles().every((controle) => controle.disabled)).toBe(true);
+    expect(
+      controles().every((controle) =>
+        controle instanceof HTMLButtonElement
+          ? !controle.disabled && controle.getAttribute('aria-disabled') === 'true'
+          : controle.disabled,
+      ),
+    ).toBe(true);
 
     // Falha de carga: o rascunho gravado segue visível, mas nenhum controle o altera.
     componente.catalogos.carregando.set(false);
@@ -276,7 +294,13 @@ describe('AtendimentoPassoComponent — referências removidas e catálogo indis
     );
     detectar();
     expect(botoesDeRetirada()).toHaveLength(3);
-    expect(controles().every((controle) => controle.disabled)).toBe(true);
+    expect(
+      controles().every((controle) =>
+        controle instanceof HTMLButtonElement
+          ? !controle.disabled && controle.getAttribute('aria-disabled') === 'true'
+          : controle.disabled,
+      ),
+    ).toBe(true);
 
     // Catálogo confirmado: os controles voltam a ficar disponíveis.
     componente.catalogos.erro.set(null);

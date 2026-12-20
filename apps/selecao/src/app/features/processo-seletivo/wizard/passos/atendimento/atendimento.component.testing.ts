@@ -1,6 +1,8 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { montarPagina } from '../../../processo-seletivo.page.testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
@@ -101,4 +103,36 @@ export async function montarPassoDeAtendimento(): Promise<PassoDeAtendimento> {
 
   store.processoSeletivoId.set(PROCESSO_ID);
   return { fixture, store, controller };
+}
+
+function definirReferenciasAntigas(store: ProcessoSeletivoStore): void {
+  store.patchObjectSection('atendimento', {
+    condicoes: [{ id: 'antiga', codigo: 'PCD', nome: 'Condição antiga' }],
+    recursos: [{ id: 'antigo', nome: 'Recurso antigo' }],
+    tiposDeficiencia: [{ id: 'antigo', nome: 'Tipo antigo' }],
+  });
+}
+
+export function preparar(estado: string) {
+  const montagem = montarPagina();
+  montagem.store.goTo(9);
+  definirReferenciasAntigas(montagem.store);
+  const debug = montagem.fixture.debugElement.query(By.directive(AtendimentoPassoComponent));
+  definirEstado(estado, montagem.store, debug.componentInstance as AtendimentoPassoComponent);
+  montagem.fixture.detectChanges();
+  return {
+    ...montagem,
+    pagina: montagem.fixture.nativeElement as HTMLElement,
+    passo: debug.nativeElement as HTMLElement,
+  };
+}
+
+function definirEstado(
+  estado: string,
+  store: ProcessoSeletivoStore,
+  componente: AtendimentoPassoComponent,
+): void {
+  if (estado === 'salvando') store.salvando.set(true);
+  if (estado === 'carregando') componente.catalogos.carregando.set(true);
+  if (estado === 'erro') componente.catalogos.erro.set('Falha');
 }

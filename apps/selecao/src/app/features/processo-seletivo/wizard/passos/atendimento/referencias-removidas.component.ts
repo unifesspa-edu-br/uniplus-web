@@ -21,5 +21,10 @@ export class ReferenciasRemovidasComponent {
   readonly situacao = input.required<string>();
   readonly desabilitado = input.required<boolean>();
 
+  readonly motivo = input<string | null>(null);
   readonly retirar = output<string>();
+
+  solicitarRetirada(id: string): void {
+    if (!this.desabilitado()) this.retirar.emit(id);
+  }
 }

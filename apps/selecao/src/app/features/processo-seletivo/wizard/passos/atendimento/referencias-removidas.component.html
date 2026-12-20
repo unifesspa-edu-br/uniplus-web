@@ -7,9 +7,10 @@
       class="btn btn--tertiary btn--sm"
       type="button"
       [id]="prefixoDoId() + '-' + $index"
-      [disabled]="desabilitado()"
+      [attr.aria-disabled]="desabilitado() ? 'true' : null"
+      [attr.aria-describedby]="motivo()"
       [attr.aria-label]="'Remover definitivamente ' + item.nome"
-      (click)="retirar.emit(item.id)"
+      (click)="solicitarRetirada(item.id)"
     >
       Remover
     </button>
