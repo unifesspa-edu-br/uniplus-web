@@ -8,34 +8,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { RascunhosImportadosComponent } from './rascunhos-importados.component';
-
-const item = {
-  id: 'rascunho-1',
-  nome: null,
-  unidadeAdministradoraOrigemId: 'unidade-1',
-  revisao: 1,
-  atualizadoEm: '2026-12-10T03:00:00Z',
-  _links: { self: '/rascunho-1', conformidade: '/conformidade', conformidade_legal: '/legal' },
-};
-const sucesso = (data: readonly (typeof item)[], link = '') => ({
-  ok: true as const,
-  data,
-  status: 200,
-  headers: new HttpHeaders({ Link: link }),
-});
-const falha = (status: number, code: string) => ({
-  ok: false as const,
-  status,
-  headers: new HttpHeaders(),
-  problem: {
-    title: 'Falha na leitura',
-    detail: 'Detalhe completo',
-    status,
-    code,
-    type: `https://api.example/${code}`,
-    traceId: '',
-  },
-});
+import {
+  itemDaLista as item,
+  sucessoDaLista as sucesso,
+  falhaDaLista as falha,
+} from './rascunhos-importados.testing';
 const listar = vi.fn();
 const obter = vi.fn();
 
