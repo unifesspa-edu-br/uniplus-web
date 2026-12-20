@@ -1,6 +1,7 @@
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { apiOk, type ProblemDetails } from '@uniplus/shared-core/http';
+import { signal } from '@angular/core';
+import { apiFailure, apiOk, type ProblemDetails } from '@uniplus/shared-core/http';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
@@ -66,10 +67,12 @@ function lista(
   envio: EnvioDoAnexo,
   processoId: string | null = PROCESSO_ID,
   aoEditar: () => void = () => undefined,
+  travada?: () => boolean,
 ): EnviosDeArquivos {
   return TestBed.runInInjectionContext(
     () =>
       new EnviosDeArquivos({
+        ...(travada === undefined ? {} : { travada }),
         finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
         processoId: () => processoId,
         servicoDeAnexos: {
@@ -91,6 +94,45 @@ function lista(
 }
 
 describe('EnviosDeArquivos', () => {
+  it('permite ações quando a trava não é informada', () => {
+    const arquivos = listaComErro();
+    expect(arquivos.itens()[0]).toMatchObject({ podeRetirar: true, podeTentarDeNovo: true });
+    arquivos.retirar('a');
+    expect(arquivos.arquivos()).toEqual([]);
+  });
+
+  it('impede ações enquanto a lista está travada', async () => {
+    const arquivos = listaComErro(() => true);
+    const antes = arquivos.arquivos();
+    expect(arquivos.itens()[0]).toMatchObject({ podeRetirar: false, podeTentarDeNovo: false });
+    arquivos.retirar('a');
+    await arquivos.retomar('a');
+    expect(arquivos.arquivos()).toEqual(antes);
+  });
+
+  it('permite ações após destravar a lista', () => {
+    const trava = signal(true);
+    const arquivos = listaComErro(trava);
+    trava.set(false);
+    expect(arquivos.itens()[0]).toMatchObject({ podeRetirar: true, podeTentarDeNovo: true });
+    arquivos.retirar('a');
+    expect(arquivos.arquivos()).toEqual([]);
+  });
+
+  it('retoma o envio depois de destravar', async () => {
+    const trava = signal(true);
+    const { envio, chamadas } = envioRecusado();
+    const arquivos = lista(envio, PROCESSO_ID, () => undefined, trava);
+    arquivos.escolher([new File(['x'], 'aviso.pdf')]);
+    await tick();
+    const id = arquivos.itens()[0].id;
+    await arquivos.retomar(id);
+    expect(chamadas()).toBe(1);
+    trava.set(false);
+    await arquivos.retomar(id);
+    expect(chamadas()).toBe(2);
+  });
+
   it('só compõe o ato com o arquivo que o servidor selou', async () => {
     const { envio, liberar } = envioControlado();
     const arquivos = lista(envio);
@@ -171,3 +213,37 @@ describe('EnviosDeArquivos', () => {
     expect(arquivos.itens()[0].podeRetirar).toBe(false);
   });
 });
+
+function listaComErro(travada?: () => boolean): EnviosDeArquivos {
+  const arquivos = lista(envioControlado().envio, PROCESSO_ID, () => undefined, travada);
+  arquivos.arquivos.set([
+    {
+      id: 'a',
+      nome: 'aviso',
+      nomeArquivo: 'aviso.pdf',
+      progress: 100,
+      fase: 'erro',
+      documentoAPublicarId: DOCUMENTO_ID,
+      etag: 'etag',
+    },
+  ]);
+  return arquivos;
+}
+
+function envioRecusado() {
+  let total = 0;
+  const envio = {
+    iniciar: async () => {
+      total += 1;
+      return {
+        inconclusiva: false,
+        resultado: apiFailure(
+          { type: '', title: 'Falha', status: 500, code: '', traceId: '' },
+          500,
+          new HttpHeaders(),
+        ),
+      };
+    },
+  } as unknown as EnvioDoAnexo;
+  return { envio, chamadas: () => total };
+}

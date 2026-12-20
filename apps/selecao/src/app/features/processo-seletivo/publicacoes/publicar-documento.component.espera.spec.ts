@@ -5,6 +5,8 @@ import {
   TelaDePublicarDocumento,
   ROTA_ATOS,
   DOCUMENTO_PRINCIPAL,
+  DOCUMENTO_ANEXO,
+  ANEXOS,
   PRINCIPAL,
   tick,
   problema,
@@ -22,18 +24,34 @@ describe('espera da publicação', () => {
   });
   afterEach(() => tela.controller.verify());
 
-  it('apresenta os controles antes do envio', () => {
-    verificarEstadoInicial(tela);
-  });
-
   it('explica a espera e mantém os botões focáveis', async () => {
+    verificarFormularioInicial(tela);
     await iniciarPublicacao(tela);
     const requisicao = tela.controller.expectOne(ROTA_ATOS);
-    verificarEstadoDeEspera(tela);
+    verificarFormularioEmEspera(tela);
     verificarAcoesDuranteEspera(tela);
     const recusa = problema(422, 'uniplus.validation.failed', 'Dados inválidos');
     requisicao.flush(recusa.body, recusa.opts);
     await tick();
+  });
+
+  it('preserva o anexo durante a publicação e restaura a retirada após recusa', async () => {
+    await tela.enviar(ANEXOS, 'anexo.pdf', DOCUMENTO_ANEXO, 'application/pdf');
+    await iniciarPublicacao(tela);
+    const requisicao = tela.controller.expectOne(ROTA_ATOS);
+    const itens = verificarAnexoDurantePublicacao(tela);
+    const recusa = problema(422, 'uniplus.validation.failed', 'Dados inválidos');
+    requisicao.flush(recusa.body, recusa.opts);
+    await tick();
+    tela.fixture.detectChanges();
+    verificarAnexoAposPublicacao(tela, itens[0].id);
+  });
+
+  it('fecha após publicar com o anexo preservado', async () => {
+    await tela.enviar(ANEXOS, 'anexo.pdf', DOCUMENTO_ANEXO, 'application/pdf');
+    await iniciarPublicacao(tela);
+    verificarAnexoDurantePublicacao(tela);
+    await concluirPublicacao(tela, ROTA_ATOS);
   });
 
   it('restaura os controles e o foco depois da recusa', async () => {
@@ -43,7 +61,7 @@ describe('espera da publicação', () => {
     requisicao.flush(recusa.body, recusa.opts);
     await tick();
     tela.fixture.detectChanges();
-    await verificarEstadoAposRecusa(tela);
+    await verificarFormularioAposRecusa(tela);
   });
 });
 
@@ -140,7 +158,7 @@ function verificarPainelDuranteEnvio(tela: TelaDePublicarDocumento): void {
   expect(tela.aberto()).toBe(true);
 }
 
-function verificarEstadoInicial(tela: TelaDePublicarDocumento): void {
+function verificarFormularioInicial(tela: TelaDePublicarDocumento): void {
   expect(tela.host.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
   verificarDescricoesDosEnvios(tela, false);
   verificarBotoes(tela.host, false);
@@ -162,7 +180,7 @@ async function iniciarPublicacao(tela: TelaDePublicarDocumento): Promise<void> {
   expect(document.activeElement).toBe(publicar);
 }
 
-function verificarEstadoDeEspera(tela: TelaDePublicarDocumento): void {
+function verificarFormularioEmEspera(tela: TelaDePublicarDocumento): void {
   const status = tela.host.querySelector('[role="status"]') as HTMLElement;
   const id = 'pub-form-espera-da-publicacao';
   expect(status.querySelectorAll(`#${id}`)).toHaveLength(1);
@@ -190,7 +208,7 @@ function verificarAcoesDuranteEspera(tela: TelaDePublicarDocumento): void {
   expect(tela.aberto()).toBe(true);
 }
 
-async function verificarEstadoAposRecusa(tela: TelaDePublicarDocumento): Promise<void> {
+async function verificarFormularioAposRecusa(tela: TelaDePublicarDocumento): Promise<void> {
   expect(tela.aberto()).toBe(true);
   verificarDescricoesDosEnvios(tela, false);
   expect(tela.host.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
@@ -257,4 +275,31 @@ async function concluirPublicacao(tela: TelaDePublicarDocumento, rota: string): 
   tela.fixture.detectChanges();
   expect(tela.aberto()).toBe(false);
   expect(tela.publicados).toBe(1);
+}
+
+function verificarAnexoDurantePublicacao(tela: TelaDePublicarDocumento) {
+  const anexo = tela.fixture.debugElement.queryAll(By.directive(FileUploadComponent))[1];
+  const itens = anexo.componentInstance.itens();
+  expect(itens).toHaveLength(1);
+  expect(itens[0]).toMatchObject({ podeRetirar: false, podeTentarDeNovo: false });
+  verificarAusenciaDeAcoes(tela);
+  anexo.triggerEventHandler('itemRetirado', itens[0].id);
+  expect(anexo.componentInstance.itens()).toEqual(itens);
+  return itens;
+}
+
+function verificarAnexoAposPublicacao(tela: TelaDePublicarDocumento, id: string): void {
+  const anexo = tela.fixture.debugElement.queryAll(By.directive(FileUploadComponent))[1];
+  expect(anexo.componentInstance.itens()).toHaveLength(1);
+  expect(anexo.componentInstance.itens()[0]).toMatchObject({ id, podeRetirar: true });
+  expect(tela.host.querySelector('sel-anexos-da-publicacao')?.textContent).toContain('Remover');
+}
+
+function verificarAusenciaDeAcoes(tela: TelaDePublicarDocumento): void {
+  const botoes = tela.host.querySelector('sel-anexos-da-publicacao')?.querySelectorAll('button');
+  expect(
+    Array.from(botoes ?? []).some((botao) =>
+      /Remover|Tentar novamente/u.test(botao.textContent ?? ''),
+    ),
+  ).toBe(false);
 }

@@ -22,6 +22,8 @@ export interface ArquivoDoAto extends EstadoDoEnvio {
 }
 
 export interface DependenciasDosEnvios {
+  /** Sem esta dependência, a lista nunca está travada. */
+  readonly travada?: () => boolean;
   readonly finalidade: FinalidadeDoDocumentoCodigo;
   /** O processo em que os arquivos são enviados; `null` enquanto não houver um. */
   readonly processoId: () => string | null;
@@ -73,8 +75,8 @@ export class EnviosDeArquivos {
       fase: arquivo.fase,
       progresso: arquivo.progress,
       mensagem: arquivo.mensagem,
-      podeTentarDeNovo: this.podeRetomar(arquivo),
-      podeRetirar: !estaEmAndamento(arquivo),
+      podeTentarDeNovo: !this.estaTravada() && this.podeRetomar(arquivo),
+      podeRetirar: !this.estaTravada() && !estaEmAndamento(arquivo),
     })),
   );
 
@@ -119,6 +121,7 @@ export class EnviosDeArquivos {
    * mesma fila das escolhas: com outro arquivo enviando, as duas requisições correriam juntas.
    */
   async retomar(id: string): Promise<void> {
+    if (this.estaTravada()) return;
     const processoId = this.dependencias.processoId();
     const arquivo = this.arquivoDe(id);
     if (processoId === null || arquivo === undefined || !this.podeRetomar(arquivo)) return;
@@ -130,7 +133,7 @@ export class EnviosDeArquivos {
   /** Só sai da lista o que não está em envio; o documento já confirmado fica no servidor sem uso. */
   retirar(id: string): void {
     const arquivo = this.arquivoDe(id);
-    if (arquivo === undefined || estaEmAndamento(arquivo)) return;
+    if (this.estaTravada() || arquivo === undefined || estaEmAndamento(arquivo)) return;
 
     this.memoria.delete(id);
     this.arquivos.update((atuais) => atuais.filter((item) => item.id !== id));
@@ -152,6 +155,10 @@ export class EnviosDeArquivos {
     this.memoria.clear();
     this.arquivos.set([]);
     this.fila = Promise.resolve();
+  }
+
+  private estaTravada(): boolean {
+    return this.dependencias.travada?.() ?? false;
   }
 
   /**
