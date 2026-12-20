@@ -38,4 +38,7 @@ jobs:
       # Aceitável dado que o lint roda em ~1min; otimização para Nx Cloud
       # pode ser avaliada se o tempo crescer.
       - name: Executar lint em todos os projetos
+        env:
+          # Impede que o nx perca a saída pendente ao terminar (ver tools/nx/saida-sem-perda.cjs).
+          NODE_OPTIONS: '--require "${{ github.workspace }}/tools/nx/saida-sem-perda.cjs"'
         run: npx nx run-many --target=lint --all
