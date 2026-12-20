@@ -24,7 +24,8 @@
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="cronograma.moverEtapa(posicao, -1)"
-    [disabled]="!edicaoLiberada() || posicao === 0"
+    [attr.aria-disabled]="!edicaoLiberada() || posicao === 0 || null"
+    [attr.aria-describedby]="motivoDoMovimento(-1)"
     [attr.aria-label]="'Subir ' + rotuloDaEtapa"
   >
     Subir
@@ -33,7 +34,8 @@
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="cronograma.moverEtapa(posicao, 1)"
-    [disabled]="!edicaoLiberada() || posicao === etapas.length - 1"
+    [attr.aria-disabled]="!edicaoLiberada() || posicao === etapas.length - 1 || null"
+    [attr.aria-describedby]="motivoDoMovimento(1)"
     [attr.aria-label]="'Descer ' + rotuloDaEtapa"
   >
     Descer
@@ -42,9 +44,21 @@
     class="btn btn--tertiary btn--sm"
     type="button"
     (click)="cronograma.removerEtapa(posicao)"
-    [disabled]="!edicaoLiberada()"
+    [attr.aria-disabled]="!edicaoLiberada() || null"
+    [attr.aria-describedby]="idDoMotivo()"
     [attr.aria-label]="'Remover ' + rotuloDaEtapa"
   >
     Remover
   </button>
 </div>
+
+@if (posicao === 0) {
+  <span class="sr-only" [id]="'cr-etapa-subir-motivo-' + posicao"
+    >Esta já é a primeira etapa do processo.</span
+  >
+}
+@if (posicao === etapas.length - 1) {
+  <span class="sr-only" [id]="'cr-etapa-descer-motivo-' + posicao"
+    >Esta já é a última etapa do processo.</span
+  >
+}
