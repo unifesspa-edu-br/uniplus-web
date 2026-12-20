@@ -6,6 +6,7 @@ import { rotuloDoTipoDeDecisaoLido } from '../../../shared/hidratacao/rotulo-do-
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { TiposDeDecisaoDaFaseOuEtapaComponent } from '../../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-fase-ou-etapa.component';
 import { FaseEmEdicao } from '../fase-em-edicao';
+import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
 
 /** Os tipos de decisão que a fase toma. */
 @Component({
@@ -20,6 +21,7 @@ import { FaseEmEdicao } from '../fase-em-edicao';
 })
 export class DecisoesDaFaseComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
+  protected readonly cronograma = inject(FormularioDoCronograma);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   private readonly espelho = this.faseEmEdicao.espelho;
 

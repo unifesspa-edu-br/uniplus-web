@@ -1,6 +1,6 @@
 <fieldset
   class="field"
-  [attr.aria-describedby]="idDoGrupo() + '-ajuda'"
+  [attr.aria-describedby]="idsDeDescricao(bloqueio.motivo(), idDoGrupo() + '-ajuda')"
   [attr.aria-busy]="vocabulario.carregando() ? 'true' : null"
 >
   <legend class="field__label">{{ legenda() }}</legend>
