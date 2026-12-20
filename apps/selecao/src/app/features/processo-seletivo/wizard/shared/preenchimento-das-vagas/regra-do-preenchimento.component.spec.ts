@@ -55,6 +55,30 @@ describe('RegraDoPreenchimentoComponent', () => {
     const f = montar();
     expect(f.nativeElement.textContent).toContain('Nenhuma regra do catálogo serve');
   });
+  it('permite retirar o momento gravado indisponível sem opções', () => {
+    const f = montar();
+    f.componentRef.setInput('mostraOpcaoUnica', false);
+    f.componentRef.setInput('aceitaSemRegra', true);
+    f.componentRef.setInput('escolhida', { codigo: 'M', versao: '1' });
+    f.detectChanges();
+    const receber = vi.fn();
+    f.componentInstance.escolher.subscribe(receber);
+    const campos: NodeListOf<HTMLInputElement> = f.nativeElement.querySelectorAll('input');
+    expect(campos).toHaveLength(1);
+    expect(campos[0].checked).toBe(false);
+    expect(f.nativeElement.textContent).toContain('Sem regra de momento');
+    campos[0].click();
+    expect(receber).toHaveBeenCalledWith(null);
+  });
+  it.each([false, true])('mantém aviso sem opções com exibição única %s', (mostra) => {
+    const f = montar();
+    f.componentRef.setInput('mostraOpcaoUnica', mostra);
+    f.componentRef.setInput('aceitaSemRegra', true);
+    f.componentRef.setInput('escolhida', mostra ? { codigo: 'M', versao: '1' } : null);
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('input')).toBeNull();
+    expect(f.nativeElement.textContent).toContain('Nenhuma regra do catálogo serve');
+  });
   it('mostra a opção única sem emitir escolha', () => {
     const f = montar([regra]);
     const receber = vi.fn();

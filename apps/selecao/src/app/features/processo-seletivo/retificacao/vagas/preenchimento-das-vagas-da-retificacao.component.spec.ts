@@ -168,6 +168,61 @@ it('permite substituir a regra gravada indisponível pela única opção compat�
   expect(fixture.nativeElement.querySelector('[role="status"]')).toBeNull();
 });
 
+function blocoComMomento(indisponivel: boolean) {
+  return {
+    ...blocoComRegraIndisponivel,
+    regraDeOcupacao: indisponivel
+      ? blocoComRegraIndisponivel.regraDeOcupacao
+      : { codigo: 'O', versao: '1' },
+    regraDoMomentoDoRemanejamento: { codigo: 'M', versao: '1' },
+  };
+}
+
+function prepararMomento(indisponivel: boolean) {
+  regras.set([ocupacao, quadro]);
+  const edicao = abrirComRegraIndisponivel();
+  const bloco = blocoComMomento(indisponivel);
+  const documento = {
+    distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }],
+    preenchimentoDasVagas: bloco,
+  } as unknown as DocumentoDaConfiguracao;
+  edicao.abrir({ id: 'processo', versao: 1, etag: 'versao', documento });
+  return { edicao, bloco };
+}
+
+function clicarRegra(tela: HTMLElement, grupo: string) {
+  const radio = tela.querySelector<HTMLInputElement>(`[data-grupo-foco="${grupo}"] input`);
+  if (!radio) throw new Error('Escolha ausente');
+  radio.click();
+}
+
+function conferirMomento(
+  edicao: RetificacaoEmEdicao,
+  bloco: ReturnType<typeof prepararMomento>['bloco'],
+) {
+  const resultado = edicao.documento()?.preenchimentoDasVagas;
+  expect(resultado?.regraDoMomentoDoRemanejamento ?? null).toBeNull();
+  expect(resultado?.regraDeOcupacao).toEqual({ codigo: 'O', versao: '1' });
+  expect(resultado?.quadroDeRemanejamento).toEqual(bloco.quadroDeRemanejamento);
+}
+
+it.each([false, true])(
+  'retira o momento sem catálogo com ocupação indisponível: %s',
+  (indisponivel) => {
+    const { edicao, bloco } = prepararMomento(indisponivel);
+    const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+    fixture.detectChanges();
+    clicarRegra(fixture.nativeElement, 'momento');
+    fixture.detectChanges();
+    if (indisponivel) {
+      expect(edicao.documento()?.preenchimentoDasVagas).toEqual(bloco);
+      clicarRegra(fixture.nativeElement, 'ocupacao');
+      fixture.detectChanges();
+    }
+    conferirMomento(edicao, bloco);
+  },
+);
+
 function montar(modalidades: string[]): HTMLElement {
   const documento = {
     distribuicaoVagas: [{ modalidades: modalidades.map((codigo) => ({ codigo })) }],
