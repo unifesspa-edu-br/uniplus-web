@@ -129,21 +129,11 @@ export function declararUmaOpcaoJaGravada(store: ProcessoSeletivoStore): void {
   store.opcoesDeCursoGravadas.set(1);
 }
 
-/**
- * Cede o event loop para que a cadeia de `await` do `persistir()` avance até a
- * segunda requisição (cascata). `Promise.resolve()` sozinho não basta: a
- * cadeia passa por `firstValueFrom` e por mais de um microtask entre o flush
- * da distribuição e o disparo do PUT da cascata.
- */
-export function tick(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
 export const LB_PPI = '01960000-0000-7000-0000-0000000000c1';
 export const LB_Q = '01960000-0000-7000-0000-0000000000c2';
-export const AC_CASCATA = '01960000-0000-7000-0000-0000000000c3';
+export const AC_MODALIDADE = '01960000-0000-7000-0000-0000000000c3';
 
-export const MODALIDADES_CASCATA = [
+export const MODALIDADES_DA_OFERTA = [
   {
     id: LB_PPI,
     codigo: 'LB_PPI',
@@ -182,7 +172,7 @@ export const MODALIDADES_CASCATA = [
     remanejamentoFallback: null,
   },
   {
-    id: AC_CASCATA,
+    id: AC_MODALIDADE,
     codigo: 'AC',
     nome: 'Ampla concorrência',
     descricao: null,
@@ -199,10 +189,10 @@ export const MODALIDADES_CASCATA = [
   },
 ];
 
-export const OFERTA_CASCATA = '01960000-0000-7000-0000-0000000000f9';
-export const OFERTAS_CASCATA = [
+export const OFERTA_DA_DISTRIBUICAO = '01960000-0000-7000-0000-0000000000f9';
+export const OFERTAS_DA_DISTRIBUICAO = [
   {
-    id: OFERTA_CASCATA,
+    id: OFERTA_DA_DISTRIBUICAO,
     cursoId: 'curso-1',
     unidadeOfertante: { sigla: 'IGE' },
     programaDeOferta: { codigo: 'REGULAR', rotulo: 'Regular' },
@@ -212,34 +202,6 @@ export const OFERTAS_CASCATA = [
     vagasAnuaisAutorizadas: 100,
   },
 ];
-
-export const REGRA_CASCATA = {
-  codigo: 'REMANEJ-CASCATA-LEI-12711',
-  versao: 'v1',
-  tipo: 'CRITERIO_REMANEJAMENTO',
-  declaracaoDaRegra: {
-    destinoFinalCodigo: 'AC',
-    ordens: [{ origem: 'LB_PPI', destinos: ['LB_Q', 'AC'] }],
-  },
-  invariantes: [],
-  baseLegal: 'Portaria MEC nº 704/2025',
-  hash: 'hash-cascata-v1',
-  modalidadesAdmitidas: null,
-  ramoDaDistribuicao: null,
-};
-
-/** Regra existente no catálogo, mas com `declaracaoDaRegra` que não bate com o shape que `matrizDaRegra` reconhece. */
-export const REGRA_CASCATA_SEM_MATRIZ = {
-  codigo: 'REMANEJ-CASCATA-SEM-MATRIZ',
-  versao: 'v1',
-  tipo: 'CRITERIO_REMANEJAMENTO',
-  declaracaoDaRegra: {},
-  invariantes: [],
-  baseLegal: 'Portaria MEC nº 704/2025',
-  hash: 'hash-cascata-sem-matriz',
-  modalidadesAdmitidas: null,
-  ramoDaDistribuicao: null,
-};
 
 /** A modalidade como o snapshot a guarda; o que não interessa ao teste fica vazio. */
 export function gravadaDe(descricao: string, composicaoVagas: string): ModalidadeGravada {
@@ -254,28 +216,28 @@ export function gravadaDe(descricao: string, composicaoVagas: string): Modalidad
   };
 }
 
-const MODALIDADES_DA_CASCATA = [
+const MODALIDADES_DO_QUADRO = [
   { id: LB_PPI, codigo: 'LB_PPI', nome: '' },
   { id: LB_Q, codigo: 'LB_Q', nome: '' },
-  { id: AC_CASCATA, codigo: 'AC', nome: '' },
+  { id: AC_MODALIDADE, codigo: 'AC', nome: '' },
 ];
 
-const QUADRO_DA_CASCATA = [
+const QUADRO_DA_OFERTA = [
   { modalidadeId: LB_PPI, quantidade: '10' },
   { modalidadeId: LB_Q, quantidade: '10' },
-  { modalidadeId: AC_CASCATA, quantidade: '80' },
+  { modalidadeId: AC_MODALIDADE, quantidade: '80' },
 ];
 
 /** Oferta federal com as três modalidades: cobre fallback e o destino da origem. */
-export function distribuicaoComCascata(): DistribuicaoDeVagas {
+export function distribuicaoComModalidades(): DistribuicaoDeVagas {
   return distribuicaoFederal({
-    ofertaCursoId: OFERTA_CASCATA,
+    ofertaCursoId: OFERTA_DA_DISTRIBUICAO,
     voBase: '100',
     regraDistribuicaoVersao: 'v1',
     regraAjusteCodigo: 'AJUSTE-PADRAO',
     regraAjusteVersao: 'v1',
-    modalidades: MODALIDADES_DA_CASCATA,
-    quadro: QUADRO_DA_CASCATA,
+    modalidades: MODALIDADES_DO_QUADRO,
+    quadro: QUADRO_DA_OFERTA,
   });
 }
 

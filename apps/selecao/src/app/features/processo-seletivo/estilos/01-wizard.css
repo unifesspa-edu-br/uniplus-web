@@ -64,8 +64,7 @@
   overflow-wrap: anywhere;
 }
 
-/* No celular, a margem lateral do passo acompanha a da barra de etapas. Com 40 px de cada
-   lado, os cartões aninhados (quadro > cascata > origem) ficavam com menos de 200 px úteis. */
+/* No celular, a margem lateral acompanha a barra de etapas para ampliar o espaço útil. */
 @media (max-width: 479px) {
   .wiz-content {
     padding-inline-start: var(--space-4);

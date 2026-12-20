@@ -5,32 +5,28 @@ import { elementosForaDoCartao } from '../support/limites-do-cartao';
 import { blocosColados } from '../support/ritmo-vertical';
 import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
 import { abrirVagas } from '../support/api-das-vagas';
-import { larguraDoProjeto } from '../support/navega-passo';
-
-/** Abaixo desta largura os cartões aninhados perdem o recuo de cada nível. */
-const LARGURA_CARTAO_ANINHADO_ENXUTO = 480;
 
 /**
- * Largura que os recuos de página e de cartões podem consumir, somados, na tela estreita:
- * em 375 px sobram pelo menos 260 px para o conteúdo do cartão mais interno.
- */
-const RECUO_MAXIMO_NA_TELA_ESTREITA = 115;
-
-/**
- * Matriz do Uni+ DS para o passo Vagas, com o quadro real do processo da Medicina 2027:
- * dez modalidades e a cascata de oito origens, o volume que a tela estreita tem de
- * acomodar. Roda em rascunho e em consulta, porque o processo publicado é o que a
- * comissão confere.
+ * Matriz do Uni+ DS para o passo Vagas, com dez modalidades, em rascunho e consulta.
  *
  * O login usa o Keycloak local preparado; o processo e os catálogos são servidos
  * por rota, e toda outra consulta de catálogo responde vazia.
  */
-/** Na tabela (768 px ou mais) os destinos dividem a linha; em cartão cada um tem a sua. */
-function limiteDeLinhas(largura: number, destinos: number): number {
-  return largura >= 768 ? destinos : Number.POSITIVE_INFINITY;
-}
-
 test.describe('Vagas — matriz DS @ds', () => {
+  test('informa que o preenchimento das vagas ainda não pode ser definido', async ({
+    page,
+  }, testInfo) => {
+    await abrirVagas(page, testInfo, { status: 'rascunho' });
+    await expect(
+      page.getByText(
+        'O preenchimento das vagas (ordem de ocupação e quadro de remanejamento) será definido numa próxima versão desta tela. Sem ele, a publicação do processo é recusada.',
+      ),
+    ).toBeVisible();
+    const nome = /preenchimento das vagas|ordem de ocupação|quadro de remanejamento/i;
+    await expect(page.getByRole('button', { name: nome })).toHaveCount(0);
+    await expect(page.getByLabel(nome)).toHaveCount(0);
+  });
+
   for (const status of ['rascunho', 'publicado'] as const) {
     test.describe(`processo em ${status}`, () => {
       test.beforeEach(async ({ page }, testInfo) => {
@@ -67,73 +63,9 @@ test.describe('Vagas — matriz DS @ds', () => {
     });
   }
 
-  /**
-   * Abaixo de 768 px a matriz e o quadro viram pilhas de cartões, que é onde estes defeitos
-   * apareciam. Acima disso são tabelas, e as mesmas asserções valem para a linha da tabela.
-   */
-  test.describe('quadro e cascata', () => {
+  test.describe('quadro de vagas', () => {
     test.beforeEach(async ({ page }, testInfo) => {
       await abrirVagas(page, testInfo);
-    });
-
-    /**
-     * O código de modalidade é indivisível: "LB_/PCD" partido em duas linhas lê como dois
-     * códigos; o nome que vem depois dele pode quebrar. Um destino por linha também não serve,
-     * porque cada origem ocupava a tela.
-     */
-    test('mostra cada destino da cascata inteiro, vários por linha', async ({ page }, testInfo) => {
-      const cartoes = await page.locator('.cascata-matriz tbody tr').evaluateAll((linhas) =>
-        linhas.map((linha) => {
-          const destinos = Array.from(linha.querySelectorAll('td'));
-          const partidos = destinos.filter((destino) => {
-            const texto = destino.firstChild;
-            if (texto === null || texto.nodeType !== Node.TEXT_NODE) return false;
-            const intervalo = document.createRange();
-            const conteudo = texto.textContent ?? '';
-            const inicio = conteudo.length - conteudo.trimStart().length;
-            intervalo.setStart(texto, inicio);
-            intervalo.setEnd(texto, inicio + conteudo.trimStart().split(' — ')[0].length);
-            const linhasDoTexto = new Set(
-              Array.from(intervalo.getClientRects()).map((caixa) => Math.round(caixa.top)),
-            );
-            return linhasDoTexto.size > 1;
-          });
-          const linhasDeDestinos = new Set(
-            destinos.map((destino) => Math.round(destino.getBoundingClientRect().top)),
-          );
-          const caixas = destinos.map((destino) => destino.getBoundingClientRect());
-          const sobrepostos = caixas.filter((caixa, i) =>
-            caixas.some(
-              (outra, j) =>
-                j > i &&
-                Math.min(caixa.right, outra.right) - Math.max(caixa.left, outra.left) > 1 &&
-                Math.min(caixa.bottom, outra.bottom) - Math.max(caixa.top, outra.top) > 1,
-            ),
-          );
-          return {
-            cortados: destinos.filter((destino) => destino.scrollWidth > destino.clientWidth + 1)
-              .length,
-            sobrepostos: sobrepostos.length,
-            origem: (linha.querySelector('th')?.textContent ?? '').trim(),
-            partidos: partidos.map((destino) => (destino.textContent ?? '').trim()),
-            destinos: destinos.length,
-            linhas: linhasDeDestinos.size,
-          };
-        }),
-      );
-
-      expect(cartoes).toHaveLength(8);
-      const largura = larguraDoProjeto(testInfo);
-      for (const cartao of cartoes) {
-        expect(cartao.partidos, `destinos partidos em ${cartao.origem}`).toEqual([]);
-        // Em cartão (320 e 375 px) o nome ao lado do código faz cada destino ocupar a sua linha:
-        // o que se exige é cada destino inteiro, sem corte nem sobreposição.
-        expect(cartao.cortados, `destinos cortados em ${cartao.origem}`).toBe(0);
-        expect(cartao.sobrepostos, `destinos sobrepostos em ${cartao.origem}`).toBe(0);
-        expect(cartao.linhas, `destinos de ${cartao.origem} na mesma linha`).toBeLessThan(
-          limiteDeLinhas(largura, cartao.destinos),
-        );
-      }
     });
 
     /** Os totais fecham a pilha de cartões das ofertas, com a mesma largura e o mesmo recuo. */
@@ -150,27 +82,6 @@ test.describe('Vagas — matriz DS @ds', () => {
       expect(Math.abs(Number(rotuloDosTotais?.x) - Number(rotuloDaOferta?.x))).toBeLessThanOrEqual(
         1,
       );
-    });
-
-    /** Cartão dentro de cartão não pode deixar o conteúdo mais interno sem largura útil. */
-    test('deixa largura útil ao cartão mais interno', async ({ page }, testInfo) => {
-      const largura = larguraDoProjeto(testInfo);
-      const util = await page
-        .locator('.cascata-matriz tbody tr')
-        .first()
-        .evaluate((linha) => {
-          const estilo = getComputedStyle(linha);
-          return (
-            linha.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight)
-          );
-        });
-
-      // O recuo dos cartões aninhados só é enxugado na tela estreita.
-      expect(
-        largura >= LARGURA_CARTAO_ANINHADO_ENXUTO ||
-          util >= largura - RECUO_MAXIMO_NA_TELA_ESTREITA,
-        `largura útil de ${util} px em ${largura} px`,
-      ).toBe(true);
     });
   });
 

@@ -15,7 +15,6 @@ describe('Conferência do pedido da lista de espera', () => {
       totalPublicado: null,
       totaisPorModalidade: [],
       regraDeDistribuicao: 'Regra',
-      regraDeRemanejamento: null,
     });
     expect(confirmacao.itens).toContainEqual({
       rotulo: 'Pede o curso da lista de espera',

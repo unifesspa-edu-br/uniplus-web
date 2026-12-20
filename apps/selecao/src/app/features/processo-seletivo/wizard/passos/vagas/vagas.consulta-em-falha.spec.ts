@@ -18,13 +18,13 @@ import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { VagasPassoComponent } from './vagas.component';
 import {
-  AC_CASCATA,
+  AC_MODALIDADE,
   BASE,
   LB_PPI,
   LB_Q,
   MODALIDADES,
-  MODALIDADES_CASCATA,
-  distribuicaoComCascata,
+  MODALIDADES_DA_OFERTA,
+  distribuicaoComModalidades,
   gravadaDe,
 } from './vagas.testing';
 
@@ -68,7 +68,7 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
     tela = fixture.nativeElement as HTMLElement;
 
     store.patchObjectSection('vagas', {
-      ofertas: [{ ...distribuicaoComCascata(), referenciaReservaDemograficaId: 'ref-1' }],
+      ofertas: [{ ...distribuicaoComModalidades(), referenciaReservaDemograficaId: 'ref-1' }],
     });
     store.remoteSnapshot.set({
       situacao: {
@@ -116,9 +116,9 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
     store.patchObjectSection('vagas', {
       ofertas: [
         {
-          ...distribuicaoComCascata(),
+          ...distribuicaoComModalidades(),
           quadro: [
-            { modalidadeId: AC_CASCATA, quantidade: '80' },
+            { modalidadeId: AC_MODALIDADE, quantidade: '80' },
             { modalidadeId: LB_PPI, quantidade: '10' },
           ],
         },
@@ -156,7 +156,7 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
     store.patchObjectSection('vagas', {
       ofertas: [
         {
-          ...distribuicaoComCascata(),
+          ...distribuicaoComModalidades(),
           modalidades: [
             {
               id: LB_PPI,
@@ -165,13 +165,13 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
               gravada: gravadaDe('Baixa renda PPI', 'DENTRO_DA_RESERVA_LEGAL'),
             },
             {
-              id: AC_CASCATA,
+              id: AC_MODALIDADE,
               codigo: 'AC',
               nome: 'Ampla concorrência',
               gravada: gravadaDe('Ampla concorrência', 'RETIRADA_DE_OUTRA_MODALIDADE'),
             },
           ],
-          quadro: [{ modalidadeId: AC_CASCATA, quantidade: '80' }],
+          quadro: [{ modalidadeId: AC_MODALIDADE, quantidade: '80' }],
         },
       ],
     });
@@ -204,7 +204,7 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
     store.patchObjectSection('vagas', {
       ofertas: [
         {
-          ...distribuicaoComCascata(),
+          ...distribuicaoComModalidades(),
           regraDistribuicaoCodigo: 'DISTRIB-VAGAS-INSTITUCIONAL',
           modalidades: [
             {
@@ -263,7 +263,7 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
       },
     } as unknown as ProcessoSeletivoDto);
     store.patchObjectSection('vagas', {
-      ofertas: [{ ...distribuicaoComCascata(), modalidades: [], quadro: [] }],
+      ofertas: [{ ...distribuicaoComModalidades(), modalidades: [], quadro: [] }],
     });
     store.remoteSnapshot.set({
       situacao: {
@@ -291,7 +291,7 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
 
   it('nova tentativa que falha depois de uma carga boa mantém o que já foi lido', () => {
     const catalogos = fixture.componentInstance.catalogos;
-    catalogos.modalidades.set([{ ...MODALIDADES_CASCATA[0], nome: 'Ampla PPI' } as never]);
+    catalogos.modalidades.set([{ ...MODALIDADES_DA_OFERTA[0], nome: 'Ampla PPI' } as never]);
     fixture.detectChanges();
 
     expect(catalogos.erro()).not.toBeNull();
@@ -312,7 +312,7 @@ describe('VagasPassoComponent — consulta com o catálogo em falha', () => {
     store.patchObjectSection('vagas', {
       ofertas: [
         {
-          ...distribuicaoComCascata(),
+          ...distribuicaoComModalidades(),
           regraAjusteCodigo: null,
           regraAjusteVersao: null,
           referenciaReservaDemograficaId: null,

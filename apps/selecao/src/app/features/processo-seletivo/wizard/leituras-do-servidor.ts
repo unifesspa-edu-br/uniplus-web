@@ -40,7 +40,6 @@ export function registrarGravadoLido(store: ProcessoSeletivoStore, dto: Processo
   registrarCronogramaEFormularios(store, dto);
   store.oferta.registrarLida(dto);
   registrarVagasGravadas(store, dto);
-  store.cascataNoServidor.set(dto.cascata != null);
   store.identificadorGravado.set(dto.identificadorLegivel ?? null);
   store.localidadeGravada.set(dto.localidade);
   registrarProvaPresencial(store, dto);

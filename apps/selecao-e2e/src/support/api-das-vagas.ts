@@ -6,7 +6,6 @@ import {
   OFERTAS_DA_MEDICINA,
   REFERENCIAS_DEMOGRAFICAS_DA_MEDICINA,
   REGRAS_DE_AJUSTE_DA_MEDICINA,
-  REGRAS_DE_CASCATA_DA_MEDICINA,
   REGRAS_DE_DISTRIBUICAO_DA_MEDICINA,
 } from '../fixtures/medicina/catalogos-da-medicina';
 import { PROCESSO_DA_MEDICINA } from '../fixtures/vagas-da-medicina';
@@ -47,7 +46,6 @@ const CATALOGOS_DE_CONFIGURACAO: readonly (readonly [RegExp, readonly unknown[]]
 const REGRAS_POR_TIPO: Record<string, readonly unknown[]> = {
   REGRA_DISTRIBUICAO_VAGAS: REGRAS_DE_DISTRIBUICAO_DA_MEDICINA,
   REGRA_AJUSTE_DISTRIBUICAO_VAGAS: REGRAS_DE_AJUSTE_DA_MEDICINA,
-  CRITERIO_REMANEJAMENTO: REGRAS_DE_CASCATA_DA_MEDICINA,
 };
 
 /**
@@ -71,12 +69,10 @@ export async function abrirVagas(
 
 async function esperarOPasso(page: Page, catalogos: Catalogos): Promise<void> {
   if (catalogos === 'falha') {
-    // Sem as regras do catálogo a matriz da cascata não se monta: o que há para ler é o padrão.
     await expect(page.getByRole('heading', { name: 'Padrão desta distribuição' })).toBeVisible();
     return;
   }
-  await expect(page.getByRole('heading', { name: 'Cascata de remanejamento' })).toBeVisible();
-  await expect(page.locator('.cascata-matriz tbody tr')).toHaveCount(8);
+  await expect(page.getByRole('heading', { name: 'Padrão desta distribuição' })).toBeVisible();
 }
 
 /** A rota genérica vai primeiro: o Playwright consulta as rotas da mais recente para a mais antiga. */

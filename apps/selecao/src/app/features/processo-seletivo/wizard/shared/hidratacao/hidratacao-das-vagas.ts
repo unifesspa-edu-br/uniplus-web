@@ -1,10 +1,6 @@
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
-import type {
-  CascataSelecionada,
-  DistribuicaoDeVagas,
-  ModalidadeDaOferta,
-} from '../../processo-seletivo.models';
+import type { DistribuicaoDeVagas, ModalidadeDaOferta } from '../../processo-seletivo.models';
 import { decodificarComposicaoVagas } from '../../passos/vagas/composicao-de-vagas';
 import { comOfertasPropriasMarcadas } from '../../passos/vagas/padrao-do-edital';
 
@@ -84,19 +80,6 @@ function quadroDeclaradoDe(distribuicao: DistribuicaoGravada): DistribuicaoDeVag
           },
         ],
   );
-}
-
-/**
- * Projeta a cascata gravada só pelo par código/versão da regra. `fallbackCodigo` e `destinos[]` são
- * derivados do `declaracaoDaRegra` da regra ao montar o comando (UNI-REQ-0056); trazê-los da leitura
- * criaria uma segunda fonte que divergiria da regra se o catálogo ganhasse versão nova entre a
- * gravação e a leitura.
- */
-export function cascataDe(dto: ProcessoSeletivoDto): CascataSelecionada | null {
-  const cascata = dto.cascata;
-  if (cascata === null || cascata === undefined) return null;
-
-  return { regraCodigo: cascata.regra.codigo, regraVersao: cascata.regra.versao };
 }
 
 /**

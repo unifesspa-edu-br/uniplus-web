@@ -269,7 +269,12 @@
       }
     }
 
-    <sel-cascata-remanejamento />
+    @if (!store.emConsulta()) {
+      <div class="alert alert--info" role="status">
+        O preenchimento das vagas (ordem de ocupação e quadro de remanejamento) será definido numa
+        próxima versão desta tela. Sem ele, a publicação do processo é recusada.
+      </div>
+    }
   </div>
 }
 

@@ -87,7 +87,7 @@ const ATIPICOS: readonly [string, IdaEVolta, DocumentoDaConfiguracao][] = [
     comSecao({ taxaDeInscricao: { cobra: false, fundamentos: [] } }),
   ],
   [
-    'Vagas com referências vazias, notação científica e destinos intercalados',
+    'Vagas com referências vazias e notação científica',
     VAGAS,
     comSecao({
       distribuicaoVagas: [
@@ -100,15 +100,6 @@ const ATIPICOS: readonly [string, IdaEVolta, DocumentoDaConfiguracao][] = [
           modalidades: [{ codigo: 'AC' }, { codigo: 'LB', quantidadeDeclarada: 3 }],
         },
       ],
-      ordemDeRemanejamento: {
-        regra: {},
-        destinoFinalCodigo: ' AC ',
-        destinos: [
-          { modalidadeOrigemCodigo: 'B', modalidadeDestinoCodigo: 'AC' },
-          { modalidadeOrigemCodigo: 'A', modalidadeDestinoCodigo: 'B' },
-          { modalidadeOrigemCodigo: 'B', modalidadeDestinoCodigo: 'A' },
-        ],
-      },
     }),
   ],
   [
@@ -167,19 +158,6 @@ const ATIPICOS: readonly [string, IdaEVolta, DocumentoDaConfiguracao][] = [
           ],
         },
       ],
-    }),
-  ],
-  [
-    'Cascata com o mesmo destino repetido na mesma origem',
-    VAGAS,
-    comSecao({
-      ordemDeRemanejamento: {
-        destinos: [
-          { modalidadeOrigemCodigo: 'A', modalidadeDestinoCodigo: 'B' },
-          { modalidadeOrigemCodigo: 'A', modalidadeDestinoCodigo: 'B' },
-          { modalidadeOrigemCodigo: 'A', modalidadeDestinoCodigo: 'C' },
-        ],
-      },
     }),
   ],
   ['Atendimento com o bloco vazio', ATENDIMENTO, comSecao({ atendimento: {} })],

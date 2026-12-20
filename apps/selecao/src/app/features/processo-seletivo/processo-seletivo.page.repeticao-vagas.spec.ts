@@ -32,9 +32,7 @@ import { ProvaPresencialPassoComponent } from './wizard/passos/prova-presencial/
 import { FormularioPassoComponent } from './wizard/passos/formulario/formulario.component';
 import { RevisaoPassoComponent } from './wizard/passos/revisao/revisao.component';
 import { VagasPassoComponent } from './wizard/passos/vagas/vagas.component';
-import { CascataRemanejamentoComponent } from './wizard/passos/vagas/cascata-remanejamento.component';
 import { EstadoDoPassoDeVagas } from './wizard/passos/vagas/servicos/estado-do-passo-de-vagas';
-import { ROTA_PROCESSO_LIDO_TESTE } from './wizard/passos/vagas/vagas.cascata.testing';
 import { distribuicao, declararUmaOpcaoJaGravada } from './wizard/passos/vagas/vagas.testing';
 import {
   BASE,
@@ -67,7 +65,7 @@ function desenharSomenteOPassoDeVagas(): void {
 const DETALHE = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 const DISTRIBUICAO_URL = `${DETALHE}/distribuicao-vagas`;
 const OPCOES_URL = `${DETALHE}/opcoes-de-curso`;
-const CASCATA_URL = `${DETALHE}/cascata-remanejamento`;
+const ROTA_PROCESSO_LIDO_TESTE = DETALHE;
 const SEM_CONTEUDO = { status: 204, statusText: 'No Content' };
 const SNAPSHOT = dtoComCronograma({
   distribuicaoVagas: [
@@ -124,13 +122,10 @@ describe('Fechamento da distribuição de vagas pela página', () => {
     const componente = elemento.componentInstance as VagasPassoComponent;
     vi.spyOn(componente, 'validar').mockReturnValue({ valid: true });
     vi.spyOn(componente, 'confirmacaoDeGravacao').mockReturnValue(null);
-    const cascata = elemento.query(By.directive(CascataRemanejamentoComponent))
-      .componentInstance as CascataRemanejamentoComponent;
     return {
       fixture,
       http,
       store: fixture.componentInstance.store,
-      cascata,
       estado: elemento.injector.get(EstadoDoPassoDeVagas),
     };
   }
@@ -161,8 +156,6 @@ describe('Fechamento da distribuição de vagas pela página', () => {
       opcoes: m.store.opcoesDeCursoGravadas(),
       defasadas: m.store.vagasGravadasDefasadas(),
       recusa: m.estado.recusaDaApiNasOpcoes(),
-      recusaCascata: m.cascata.seletor.recusaDaApi(),
-      cascataNoServidor: m.cascata.existeNoServidor(),
     };
   }
 
@@ -200,7 +193,6 @@ describe('Fechamento da distribuição de vagas pela página', () => {
     m.fixture.detectChanges();
     expect(botao(m).textContent).toContain('Repetir a gravação');
     m.estado.recusaDaApiNasOpcoes.set({ numero: '1', ofertas: 1, texto: 'Recusado' });
-    m.cascata.seletor.marcarRecusa('Recusado');
     return concluir(m, pedido);
   }
 
@@ -239,50 +231,40 @@ describe('Fechamento da distribuição de vagas pela página', () => {
     segunda.http.verify();
   });
 
-  async function chegarAoRecurso(m: ReturnType<typeof montar>, recurso: 'opcoes' | 'cascata') {
-    if (recurso === 'cascata') m.cascata.existeNoServidor.set(true);
+  async function chegarAoRecurso(m: ReturnType<typeof montar>) {
     const inicio = await iniciar(m);
     inicio.pedido.flush(null, SEM_CONTEUDO);
-    const opcoes = await pedidoEsperado(m, OPCOES_URL);
-    if (recurso === 'opcoes') return { ...inicio, pedido: opcoes };
-    opcoes.flush(null, SEM_CONTEUDO);
-    const pedido = await pedidoEsperado(m, CASCATA_URL);
+    const pedido = await pedidoEsperado(m, OPCOES_URL);
     return { ...inicio, pedido };
   }
 
-  async function caminhoNormal(m: ReturnType<typeof montar>, recurso: 'opcoes' | 'cascata') {
-    const { pedido, avancar } = await chegarAoRecurso(m, recurso);
+  async function caminhoNormal(m: ReturnType<typeof montar>) {
+    const { pedido, avancar } = await chegarAoRecurso(m);
     pedido.flush(null, SEM_CONTEUDO);
     await leitura(m);
     await avancar.mock.results[0].value;
     return estado(m);
   }
 
-  async function caminhoRepetido(m: ReturnType<typeof montar>, recurso: 'opcoes' | 'cascata') {
-    const { pedido, avancar } = await chegarAoRecurso(m, recurso);
+  async function caminhoRepetido(m: ReturnType<typeof montar>) {
+    const { pedido, avancar } = await chegarAoRecurso(m);
     pedido.error(new ProgressEvent('error'));
-    if (recurso === 'cascata') await leitura(m);
     await avancar.mock.results[0].value;
     m.fixture.detectChanges();
     expect(botao(m).textContent).toContain('Repetir a gravação');
-    if (recurso === 'opcoes') m.store.opcoesDeCursoGravadas.set(null);
+    m.store.opcoesDeCursoGravadas.set(null);
     m.estado.recusaDaApiNasOpcoes.set({ numero: '1', ofertas: 1, texto: 'Recusado' });
-    m.cascata.seletor.marcarRecusa('Recusado');
     return concluir(m, pedido);
   }
 
-  it.each(['opcoes', 'cascata'] as const)(
-    'conclui %s com o estado e as recusas do caminho normal',
-    async (recurso) => {
-      const primeira = montar();
-      const esperado = await caminhoNormal(primeira, recurso);
-      expect(esperado.opcoes).toBe(1);
-      expect(esperado.cascataNoServidor).toBe(false);
-      primeira.http.verify();
-      primeira.fixture.destroy();
-      const segunda = montar();
-      expect(await caminhoRepetido(segunda, recurso)).toEqual(esperado);
-      segunda.http.verify();
-    },
-  );
+  it('conclui opções com o estado e as recusas do caminho normal', async () => {
+    const primeira = montar();
+    const esperado = await caminhoNormal(primeira);
+    expect(esperado.opcoes).toBe(1);
+    primeira.http.verify();
+    primeira.fixture.destroy();
+    const segunda = montar();
+    expect(await caminhoRepetido(segunda)).toEqual(esperado);
+    segunda.http.verify();
+  });
 });

@@ -92,12 +92,6 @@ describe('Fechamento após repetição', () => {
   });
   it.each([
     [
-      'cascata',
-      { cascata: { regraCodigo: 'REGRA', regraVersao: 'v1' } },
-      'cascataNoServidor',
-      true,
-    ],
-    [
       'identificadorLegivel',
       { identificadorLegivel: 'Edital 1' },
       'identificadorGravado',

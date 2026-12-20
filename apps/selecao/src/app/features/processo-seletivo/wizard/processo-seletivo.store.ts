@@ -83,7 +83,6 @@ export class ProcessoSeletivoStore {
    * sai a ordem das gravações do passo Vagas: o servidor recusa a distribuição com menos ofertas
    * que o número gravado. `null` é "nunca declarado".
    */
-  readonly cascataNoServidor = linkedSignal(() => this.remoteSnapshot()?.cascata != null);
   readonly identificadorGravado = linkedSignal<string | null | undefined>(
     () => this.remoteSnapshot()?.identificadorLegivel ?? null,
   );

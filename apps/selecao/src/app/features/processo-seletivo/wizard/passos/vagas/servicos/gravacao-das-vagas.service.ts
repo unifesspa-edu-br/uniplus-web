@@ -23,8 +23,6 @@ import {
   RespostaDescartada,
 } from '../../../shared/gravacao/gravacao-no-passo';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
-import { comandoDaCascata, comandoDeRemocaoDaCascata } from '../cascata-de-remanejamento';
-import type { CascataRemanejamentoComponent } from '../cascata-remanejamento.component';
 import { comoComando } from '../distribuicao-para-comando';
 import {
   CODIGO_ACIMA_DAS_OFERTAS,
@@ -34,9 +32,6 @@ import {
 } from '../opcoes-de-curso';
 import { EstadoDoPassoDeVagas } from './estado-do-passo-de-vagas';
 
-const MENSAGEM_CASCATA_INCOMPLETA =
-  'Escolha a regra de remanejamento e confirme a matriz antes de gravar as vagas.';
-
 /** Uma gravação do passo, na ordem em que o servidor a aceita, com o que diz ao concluir. */
 interface EtapaDeGravacao {
   readonly gravada: string;
@@ -45,15 +40,6 @@ interface EtapaDeGravacao {
   >;
 }
 
-/**
- * A gravação do passo: o número de opções e a distribuição, depois a cascata de remanejamento e,
- * por fim, a releitura das regras que o servidor congelou nas modalidades ofertadas.
- *
- * Até aqui o quadro vive no rascunho: com vinte ofertas, gravar célula a célula transformaria o
- * preenchimento numa sequência de idas ao servidor. A cascata referencia modalidades que só
- * existem depois de a oferta ser gravada, e as duas chamadas são independentes: a falha de uma
- * não desfaz a outra, e a mensagem diz qual parte gravou.
- */
 @Injectable()
 export class GravacaoDasVagas {
   private readonly store = inject(ProcessoSeletivoStore);
@@ -63,51 +49,23 @@ export class GravacaoDasVagas {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly camposPressupostos = inject(GravacaoDosCamposPressupostos);
 
-  gravar(
-    processoId: string,
-    cascata: CascataRemanejamentoComponent | undefined,
-  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    return gravarNoPasso(this.store, () => this.gravarVagasECascata(processoId, cascata));
+  gravar(processoId: string): Promise<ValidacaoDoPasso | RespostaDescartada> {
+    return gravarNoPasso(this.store, () => this.gravarVagas(processoId));
   }
 
-  private async gravarVagasECascata(
-    processoId: string,
-    cascata: CascataRemanejamentoComponent | undefined,
-  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
+  private async gravarVagas(processoId: string): Promise<ValidacaoDoPasso | RespostaDescartada> {
     const geracao = this.store.geracao();
-    this.limparRecusas(cascata);
+    this.limparRecusas();
     const recusa = await this.gravarOpcoesEDistribuicao(processoId, geracao);
     if (recusa !== null) return recusa;
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    const gravouACascata = await this.persistirCascata(processoId, cascata);
-    return this.acompanharAposCascata(processoId, geracao, gravouACascata);
-  }
-
-  private async acompanharAposCascata(
-    processoId: string,
-    geracao: number,
-    gravouACascata: ValidacaoDoPasso,
-  ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     const acompanhamento = await this.acompanharAsRegrasDasModalidades(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
-    if (!gravouACascata.valid) return this.cascataNaoGravada(gravouACascata);
     return acompanhamento;
   }
 
-  limparRecusas(cascata: CascataRemanejamentoComponent | undefined): void {
+  limparRecusas(): void {
     this.estado.recusaDaApiNasOpcoes.set(null);
-    cascata?.seletor.limparRecusa();
-  }
-
-  private cascataNaoGravada(resultado: ValidacaoDoPasso): ValidacaoDoPasso {
-    this.store.vagasGravadasDefasadas.set(true);
-    return {
-      ...resultado,
-      messages: [
-        `A distribuição de vagas foi gravada. A cascata de remanejamento não: ${(resultado.messages ?? []).join(' ')}`,
-      ],
-    };
   }
 
   /**
@@ -299,91 +257,5 @@ export class GravacaoDasVagas {
     return (
       this.store.draft().identificacao.origemCandidatos === OrigemCandidatosCodigo.INSCRICAO_PROPRIA
     );
-  }
-
-  /**
-   * A cascata é única por processo: só é enviada quando a seção se aplica (oferta federal com
-   * modalidade `SEGUE_CASCATA`) **e** a regra está escolhida com a matriz reconhecida. Quando deixa
-   * de se aplicar, envia a remoção **se o servidor pode ter uma cascata gravada**
-   * (`existeNoServidor()`), para não deixar cascata órfã referenciando modalidade que o quadro já
-   * não oferta. A checagem não é sobre o rascunho: limpar o seletor de regra não apaga nada no
-   * servidor.
-   */
-  private async persistirCascata(
-    processoId: string,
-    secao: CascataRemanejamentoComponent | undefined,
-  ): Promise<ValidacaoDoPasso> {
-    if (secao === undefined || !secao.precisaExibir()) {
-      return secao?.existeNoServidor() ? this.removerCascata(processoId, secao) : { valid: true };
-    }
-
-    return this.gravarCascataSePronta(processoId, secao);
-  }
-
-  private async gravarCascataSePronta(
-    processoId: string,
-    secao: CascataRemanejamentoComponent,
-  ): Promise<ValidacaoDoPasso> {
-    const cascata = this.store.draft().vagas.cascata;
-    if (cascata === null || !secao.pronta()) {
-      return { valid: false, messages: [MENSAGEM_CASCATA_INCOMPLETA] };
-    }
-
-    const matriz = secao.matriz();
-    if (matriz === null) return { valid: false, messages: [secao.mensagemDeMatrizIndisponivel()] };
-    return this.gravarCascata(processoId, secao, cascata, matriz);
-  }
-
-  private async gravarCascata(
-    processoId: string,
-    secao: CascataRemanejamentoComponent,
-    cascata: NonNullable<ReturnType<ProcessoSeletivoStore['draft']>['vagas']['cascata']>,
-    matriz: NonNullable<ReturnType<CascataRemanejamentoComponent['matriz']>>,
-  ): Promise<ValidacaoDoPasso> {
-    const resultado = await this.cadastro.definirCascataRemanejamento(
-      processoId,
-      comandoDaCascata(cascata, matriz),
-    );
-    // Uma recusa inconclusiva não prova que o servidor não aplicou o comando: marcar como presente
-    // garante que uma mudança futura que torne a cascata desnecessária dispare a remoção.
-    if (resultado.ok || resultado.inconclusiva) secao.existeNoServidor.set(true);
-    return this.validacaoDa(resultado, secao);
-  }
-
-  private async removerCascata(
-    processoId: string,
-    secao: CascataRemanejamentoComponent,
-  ): Promise<ValidacaoDoPasso> {
-    const resultado = await this.cadastro.definirCascataRemanejamento(
-      processoId,
-      comandoDeRemocaoDaCascata(),
-    );
-    if (resultado.ok) secao.existeNoServidor.set(false);
-    return this.validacaoDa(resultado, secao);
-  }
-
-  private validacaoDa(
-    resultado: { ok: true } | { ok: false; problem: ProblemDetails },
-    secao: CascataRemanejamentoComponent,
-  ): ValidacaoDoPasso {
-    if (resultado.ok) return { valid: true };
-    const texto = this.causasDaCascata(resultado.problem, secao);
-    return recusaDoServidor(
-      resultado.problem,
-      resultado.problem.errors?.length
-        ? [texto].filter(Boolean)
-        : [this.problemI18n.resolve(resultado.problem).title],
-    );
-  }
-
-  private causasDaCascata(problem: ProblemDetails, secao: CascataRemanejamentoComponent): string {
-    const { porCampo, gerais } = distribuirCausas(problem.errors, (campo) =>
-      secao.precisaExibir() && (campo === 'regraCodigo' || campo === 'regraVersao')
-        ? 'regra'
-        : null,
-    );
-    const campo = porCampo.get('regra') ?? [];
-    if (campo.length) secao.seletor.marcarRecusa(campo.map((c) => c.message).join(' '));
-    return gerais.map((c) => c.message).join(' ');
   }
 }

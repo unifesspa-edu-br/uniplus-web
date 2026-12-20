@@ -216,7 +216,6 @@ export const PROCESSO_COM_ETAPA_GRAVADA = {
   atendimentoEspecializado: null,
   distribuicaoVagas: [],
   fada: null,
-  cascata: null,
   criteriosDesempate: [],
   classificacao: null,
   cronogramaFases: [],

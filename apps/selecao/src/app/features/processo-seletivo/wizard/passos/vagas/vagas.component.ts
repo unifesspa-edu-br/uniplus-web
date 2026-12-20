@@ -24,7 +24,6 @@ import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { RegrasDasModalidadesComponent } from '../../shared/regras-das-modalidades.component';
-import { CascataRemanejamentoComponent } from './cascata-remanejamento.component';
 import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
 import { confirmacaoDasVagas } from './confirmacao-das-vagas';
 import { modalidadesDoRolAtual, perderiaQuantidadeDoQuadro } from './edicao-do-padrao';
@@ -79,7 +78,6 @@ interface DonoDaTrocaDeRegra {
     ValorEmConsultaComponent,
     FormsModule,
     ConfirmDialogComponent,
-    CascataRemanejamentoComponent,
     RegrasDasModalidadesComponent,
     OpcoesDeCursoComponent,
     RegraDaDistribuicaoComponent,
@@ -108,12 +106,6 @@ export class VagasPassoComponent {
   protected readonly conferencia = inject(ConferenciaDoQuadro);
   private readonly gravacao = inject(GravacaoDasVagas);
 
-  /**
-   * A cascata é seção deste passo, não passo próprio: lida por `viewChild` para
-   * `validar()`/`persistir()` consultarem o mesmo estado derivado que a seção já computa, sem
-   * duplicar a lógica de encaixe por oferta aqui.
-   */
-  private readonly cascataSecao = viewChild(CascataRemanejamentoComponent);
   private readonly regraDaDistribuicao = viewChild(RegraDaDistribuicaoComponent);
   private readonly ofertasPropriasEmTela = viewChildren(OfertaPropriaComponent);
 
@@ -180,17 +172,14 @@ export class VagasPassoComponent {
     inject(GravacaoDoProcesso)
       .gravacaoConfirmadaNaRepeticao.pipe(takeUntilDestroyed())
       .subscribe((aviso) => {
-        if (['distribuicao', 'opcoesDeCurso', 'cascata'].includes(aviso.recurso)) {
-          this.gravacao.limparRecusas(this.cascataSecao());
+        if (['distribuicao', 'opcoesDeCurso'].includes(aviso.recurso)) {
+          this.gravacao.limparRecusas();
         }
       });
   }
 
   validar(): ValidacaoDoPasso {
-    const mensagens = [
-      ...this.conferencia.pendenciasQueImpedemGravar(),
-      ...(this.cascataSecao()?.pendenciasParaGravar() ?? []),
-    ];
+    const mensagens = [...this.conferencia.pendenciasQueImpedemGravar()];
 
     // A tentativa de avançar é o que faz o erro aparecer no campo.
     this.estado.opcoesConferidas.set(true);
@@ -207,7 +196,7 @@ export class VagasPassoComponent {
     const conferencia = this.validar();
     if (!conferencia.valid) return conferencia;
 
-    return this.gravacao.gravar(processoId, this.cascataSecao());
+    return this.gravacao.gravar(processoId);
   }
 
   rotuloDeAvanco(): string {
@@ -231,7 +220,6 @@ export class VagasPassoComponent {
       totalPublicado: this.simulacao.totalGeralPublicadoSeSimulado(),
       totaisPorModalidade: this.totaisPorModalidade(),
       regraDeDistribuicao: `${padrao.regraDistribuicaoCodigo} (versão ${padrao.regraDistribuicaoVersao})`,
-      regraDeRemanejamento: this.resumoDaCascata(),
     });
   }
 
@@ -344,19 +332,6 @@ export class VagasPassoComponent {
       rotulo: `${codigoComNome(modalidade.codigo, modalidade.nome)} — vagas calculadas pela regra`,
       valor: String(this.simulacao.totalCalculadoDe(modalidade.id)),
     }));
-  }
-
-  /**
-   * A regra de remanejamento, quando a seção se aplica — código e versão, nunca a matriz: uma
-   * tabela de destinos não cabe num par rótulo/valor, e o que o operador precisa reconhecer
-   * aqui é qual regra vai reger o remanejamento.
-   */
-  private resumoDaCascata(): string | null {
-    const secao = this.cascataSecao();
-    if (secao === undefined || !secao.precisaExibir()) return null;
-
-    const cascata = this.store.draft().vagas.cascata;
-    return cascata === null ? null : `${cascata.regraCodigo} (versão ${cascata.regraVersao})`;
   }
 
   private modalidadesDoRol() {

@@ -31,7 +31,7 @@ describe('destino de cada pendência no painel', () => {
   it.each([
     ['taxa_inscricao_nao_declarada', 'taxa_inscricao', 'Pagamento'],
     ['distribuicao_vagas_ausente', 'distribuicao_vagas', 'Vagas'],
-    ['cascata_pendente', 'cascata_remanejamento', 'Vagas'],
+    ['preenchimento_pendente', 'preenchimento_das_vagas', 'Vagas'],
     ['cronograma_fases_ausente', 'cronograma', 'Cronograma'],
     ['algoritmo_contagem_prazo_nao_declarado', 'contagem_de_prazos', 'Cronograma'],
     ['classificacao_ausente', 'classificacao', 'Eliminação'],

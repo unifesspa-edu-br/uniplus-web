@@ -1433,7 +1433,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/selecao/processos-seletivos/{id}/cascata-remanejamento": {
+    readonly "/api/selecao/processos-seletivos/{id}/preenchimento-das-vagas": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -1441,7 +1441,7 @@ export interface paths {
             readonly cookie?: never;
         };
         readonly get?: never;
-        readonly put: operations["DefinirCascataDeRemanejamento"];
+        readonly put: operations["DefinirPreenchimentoDasVagas"];
         readonly post?: never;
         readonly delete?: never;
         readonly options?: never;
@@ -3612,12 +3612,6 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422); envie [] quando não houver nenhum. */
             readonly chamadas: readonly components["schemas"]["CadastroDeReservaInformado"][];
         };
-        readonly DefinirCascataRemanejamentoRequest: {
-            readonly regraCodigo: null | string;
-            readonly regraVersao: null | string;
-            readonly fallbackCodigo: null | string;
-            readonly destinos: null | readonly components["schemas"]["DestinoRemanejamentoInput"][];
-        };
         readonly DefinirClassificacaoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly regraCalculoCodigo: string;
@@ -3724,6 +3718,15 @@ export interface components {
              */
             readonly quantidadeMaximaDeEscolhas?: null | number;
         };
+        readonly DefinirPreenchimentoDasVagasRequest: {
+            readonly regraDeOcupacao?: null | components["schemas"]["ReferenciaRegraInput"];
+            /** @description Códigos das modalidades na ordem de ocupação. */
+            readonly ordemDeOcupacao?: null | readonly string[];
+            readonly regraDoQuadroDeRemanejamento?: null | components["schemas"]["ReferenciaRegraInput"];
+            /** @description Linhas do quadro; destinos ausentes ou vazios indicam que a linha não tem destino. */
+            readonly quadroDeRemanejamento?: null | readonly components["schemas"]["LinhaDoQuadroInput"][];
+            readonly regraDoMomentoDoRemanejamento?: null | components["schemas"]["ReferenciaRegraInput"];
+        };
         readonly DefinirProvaPresencialRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly temProvaPresencial: boolean;
@@ -3791,14 +3794,6 @@ export interface components {
             readonly modalidadeOrigemCodigo: string;
             /** Format: int32 */
             readonly ordem: number;
-            readonly modalidadeDestinoCodigo: string;
-        };
-        readonly DestinoRemanejamentoInput: {
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
-            readonly modalidadeOrigemCodigo: string;
-            /** Format: int32 */
-            readonly ordem: number;
-            /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly modalidadeDestinoCodigo: string;
         };
         readonly DistincaoDasApresentacoesDto: {
@@ -3913,6 +3908,7 @@ export interface components {
              * @description A cascata de remanejamento entre modalidades. Ausente quando o processo não tem cascata.
              */
             readonly ordemDeRemanejamento?: components["schemas"]["DocumentoDaConfiguracaoOrdemDeRemanejamento"];
+            readonly preenchimentoDasVagas?: components["schemas"]["DocumentoDaConfiguracaoPreenchimentoDasVagas"];
             readonly cronograma?: components["schemas"]["DocumentoDaConfiguracaoCronograma"];
             /**
              * Etapas
@@ -6469,6 +6465,48 @@ export interface components {
             readonly corte?: number;
         };
         /**
+         * Preenchimento das vagas
+         * @description Regras e ordem de ocupação das vagas, quadro de remanejamento entre modalidades e regra para o momento do remanejamento.
+         */
+        readonly DocumentoDaConfiguracaoPreenchimentoDasVagas: {
+            /**
+             * Regra de ocupação
+             * @description Regra do catálogo que define a ordem de ocupação das modalidades.
+             */
+            readonly regraDeOcupacao?: components["schemas"]["DocumentoDaConfiguracaoComunsReferenciaDeRegra"];
+            /**
+             * Ordem de ocupação
+             * @description Códigos das modalidades na ordem em que suas vagas são ocupadas.
+             */
+            readonly ordemDeOcupacao?: readonly components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"][];
+            /**
+             * Regra do quadro de remanejamento
+             * @description Regra do catálogo que define o quadro de remanejamento entre modalidades.
+             */
+            readonly regraDoQuadroDeRemanejamento?: components["schemas"]["DocumentoDaConfiguracaoComunsReferenciaDeRegra"];
+            /**
+             * Quadro de remanejamento
+             * @description Linhas que associam cada modalidade de origem às modalidades que podem receber suas vagas.
+             */
+            readonly quadroDeRemanejamento?: readonly {
+                /**
+                 * Modalidade de origem
+                 * @description Código da modalidade de origem das vagas na linha do quadro.
+                 */
+                readonly modalidadeCodigo: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"];
+                /**
+                 * Destinos
+                 * @description Códigos das modalidades que recebem as vagas da modalidade de origem, na ordem de remanejamento.
+                 */
+                readonly destinos?: readonly components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCadastro"][];
+            }[];
+            /**
+             * Regra do momento do remanejamento
+             * @description Regra do catálogo que define o momento do remanejamento das vagas.
+             */
+            readonly regraDoMomentoDoRemanejamento?: components["schemas"]["DocumentoDaConfiguracaoComunsReferenciaDeRegra"];
+        };
+        /**
          * Prova presencial
          * @description O que o processo declara da prova presencial: se a tem e, só então, os municípios em que a aplica. A declaração é do próprio processo, nunca deduzida do tipo de processo nem das etapas.
          */
@@ -7849,6 +7887,20 @@ export interface components {
             /** Format: int32 */
             readonly dias?: null | number;
         };
+        readonly LinhaDeRemanejamentoDto: {
+            readonly modalidadeCodigo: string;
+            readonly destinos: readonly string[];
+        };
+        readonly LinhaDoQuadroDeRemanejamento: {
+            readonly modalidadeCodigo: string;
+            readonly destinos: readonly string[];
+        };
+        readonly LinhaDoQuadroInput: {
+            /** @description Código da modalidade; ausente ou nulo é recusado pelo domínio. */
+            readonly modalidadeCodigo: null | string;
+            /** @description Destinos em ordem; ausente ou vazio indica que não há destinos. */
+            readonly destinos: null | readonly string[];
+        };
         readonly LocalidadeCertameDto: {
             readonly codigoIbge: string;
             readonly nome: string;
@@ -8635,6 +8687,13 @@ export interface components {
             readonly $tipo?: PredicadoObrigatoriedadeModalidadesMinimas$tipo;
             readonly codigos: readonly string[];
         };
+        readonly PreenchimentoDasVagasDto: {
+            readonly regraDeOcupacao: components["schemas"]["ReferenciaRegraDto"];
+            readonly ordemDeOcupacao: readonly string[];
+            readonly regraDoQuadroDeRemanejamento: components["schemas"]["ReferenciaRegraDto"];
+            readonly quadroDeRemanejamento: readonly components["schemas"]["LinhaDeRemanejamentoDto"][];
+            readonly regraDoMomentoDoRemanejamento: null | components["schemas"]["ReferenciaRegraDto"];
+        };
         readonly PressupostosDoFormulario: {
             readonly dados: readonly components["schemas"]["DadoPressuposto"][];
             readonly datasDeReferenciaDosDados: readonly components["schemas"]["DataDeReferenciaDoDado"][];
@@ -8741,6 +8800,7 @@ export interface components {
             readonly cadastroDeReserva: readonly components["schemas"]["CadastroDeReservaDaChamadaDto"][];
             readonly manifestacaoDeInteresse: null | components["schemas"]["ManifestacaoDeInteresse"];
             readonly cascata: null | components["schemas"]["ConfiguracaoCascataRemanejamentoDto"];
+            readonly preenchimentoDasVagas: null | components["schemas"]["PreenchimentoDasVagasDto"];
             readonly criteriosDesempate: readonly components["schemas"]["CriterioDesempateDto"][];
             readonly classificacao: null | components["schemas"]["ConfiguracaoClassificacaoDto"];
             readonly cronogramaFases: readonly components["schemas"]["FaseCronogramaDto"][];
@@ -9143,6 +9203,8 @@ export interface components {
             readonly modalidadesAdmitidas: null | readonly string[];
             readonly ramoDaDistribuicao: null | string;
             readonly rotulo?: null | string;
+            readonly ordemDeOcupacao?: null | readonly string[];
+            readonly quadroDeRemanejamento?: null | readonly components["schemas"]["LinhaDoQuadroDeRemanejamento"][];
             readonly _links?: null | {
                 readonly [key: string]: string;
             };
@@ -9943,6 +10005,9 @@ export interface components {
          *     - `CONVENCAO_CONTAGEM_PRAZO`: Convenção de contagem do prazo — Convenção de contagem do prazo.
          *     - `REGRA_APURACAO_AVALIACAO`: Apuração da avaliação — Apuração da avaliação.
          *     - `REGRA_PROCEDIMENTO_RECURSO`: Procedimento de recurso — Procedimento de recurso.
+         *     - `REGRA_OCUPACAO_VAGAS`: Ocupação das vagas — Ordem de ocupação das vagas.
+         *     - `REGRA_QUADRO_REMANEJAMENTO`: Quadro de remanejamento — Destinos das vagas remanejadas.
+         *     - `REGRA_MOMENTO_REMANEJAMENTO`: Momento do remanejamento — Momento em que as vagas são remanejadas.
          * @enum {string}
          */
         readonly TipoRegraCodigo: TipoRegraCodigo;
@@ -18485,7 +18550,7 @@ export interface operations {
             };
         };
     };
-    readonly DefinirCascataDeRemanejamento: {
+    readonly DefinirPreenchimentoDasVagas: {
         readonly parameters: {
             readonly query?: never;
             readonly header: {
@@ -18499,9 +18564,9 @@ export interface operations {
         };
         readonly requestBody: {
             readonly content: {
-                readonly "application/json": components["schemas"]["DefinirCascataRemanejamentoRequest"];
-                readonly "text/json": components["schemas"]["DefinirCascataRemanejamentoRequest"];
-                readonly "application/*+json": components["schemas"]["DefinirCascataRemanejamentoRequest"];
+                readonly "application/json": components["schemas"]["DefinirPreenchimentoDasVagasRequest"];
+                readonly "text/json": components["schemas"]["DefinirPreenchimentoDasVagasRequest"];
+                readonly "application/*+json": components["schemas"]["DefinirPreenchimentoDasVagasRequest"];
             };
         };
         readonly responses: {
@@ -23219,7 +23284,10 @@ export enum TipoRegraCodigo {
     REGRA_PRAZO_RECURSO = "REGRA_PRAZO_RECURSO",
     CONVENCAO_CONTAGEM_PRAZO = "CONVENCAO_CONTAGEM_PRAZO",
     REGRA_APURACAO_AVALIACAO = "REGRA_APURACAO_AVALIACAO",
-    REGRA_PROCEDIMENTO_RECURSO = "REGRA_PROCEDIMENTO_RECURSO"
+    REGRA_PROCEDIMENTO_RECURSO = "REGRA_PROCEDIMENTO_RECURSO",
+    REGRA_OCUPACAO_VAGAS = "REGRA_OCUPACAO_VAGAS",
+    REGRA_QUADRO_REMANEJAMENTO = "REGRA_QUADRO_REMANEJAMENTO",
+    REGRA_MOMENTO_REMANEJAMENTO = "REGRA_MOMENTO_REMANEJAMENTO"
 }
 export enum TipoRestricaoValorCodigo {
     FAIXA_NUMERICA = "FAIXA_NUMERICA",

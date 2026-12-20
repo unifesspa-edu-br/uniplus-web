@@ -190,7 +190,8 @@ source "$3"
 obter_token; setup_publicacoes; setup_organizacao; setup_configuracao
 criar_processo; conferir_periodo_da_inscricao
 definir_algoritmo_contagem_prazo; definir_atendimento_especializado
-definir_distribuicao_vagas; definir_opcoes_de_curso; definir_cascata_remanejamento
+definir_distribuicao_vagas; definir_opcoes_de_curso
+definir_preenchimento_das_vagas
 definir_fada; definir_criterios_desempate; definir_classificacao
 definir_edicoes_enem; definir_taxa_inscricao
 definir_cronograma_fases; escolher_motivo_da_homologacao

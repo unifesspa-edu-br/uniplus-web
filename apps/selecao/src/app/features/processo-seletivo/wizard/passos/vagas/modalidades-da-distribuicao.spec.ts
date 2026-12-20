@@ -1,7 +1,6 @@
 import { RegraRemanejamentoModalidadeCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import { distribuicaoFederal } from './cascata-remanejamento.testing';
 import {
   modalidadesDoRol,
   modalidadesGravadasPorId,
@@ -9,7 +8,7 @@ import {
   rotuloDaModalidade,
   rotulosPorCodigo,
 } from './modalidades-da-distribuicao';
-import { modalidade } from './distribuicao-de-vagas.testing';
+import { federal, modalidade } from './distribuicao-de-vagas.testing';
 
 const GRAVADA = {
   descricao: null,
@@ -26,7 +25,9 @@ describe('modalidadesGravadasPorId', () => {
     RegraRemanejamentoModalidadeCodigo.SEGUE_ORDEM_DE_REMANEJAMENTO,
   ])('reconhece a regra gravada %s', (regraRemanejamento) => {
     const gravada = { ...GRAVADA, regraRemanejamento };
-    const oferta = distribuicaoFederal([{ id: 'modalidade', codigo: 'LB_PPI', nome: '', gravada }]);
+    const oferta = federal({
+      modalidades: [{ id: 'modalidade', codigo: 'LB_PPI', nome: '', gravada }],
+    });
     const modalidades = modalidadesGravadasPorId([oferta], new Map());
     expect(modalidades.get('modalidade')?.regraRemanejamento).toBe(
       RegraRemanejamentoModalidadeCodigo.SEGUE_ORDEM_DE_REMANEJAMENTO,
@@ -90,14 +91,16 @@ describe('nome da modalidade', () => {
   });
 
   it('o catálogo completa o nome que o rascunho não tem', () => {
-    const oferta = distribuicaoFederal([
-      {
-        id: 'modalidade',
-        codigo: 'LB_PPI',
-        nome: '',
-        gravada: { ...GRAVADA, regraRemanejamento: null },
-      },
-    ]);
+    const oferta = federal({
+      modalidades: [
+        {
+          id: 'modalidade',
+          codigo: 'LB_PPI',
+          nome: '',
+          gravada: { ...GRAVADA, regraRemanejamento: null },
+        },
+      ],
+    });
     const vigente = modalidade({ id: 'modalidade', codigo: 'LB_PPI', nome: 'Nome vivo' });
 
     const modalidades = modalidadesGravadasPorId([oferta], new Map([['modalidade', vigente]]));

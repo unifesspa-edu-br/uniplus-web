@@ -7,7 +7,6 @@ import {
   CriterioDesempateInput,
   DefinirAlgoritmoContagemPrazoRequest,
   DefinirFadaRequest,
-  DefinirCascataRemanejamentoRequest,
   DefinirClassificacaoRequest,
   DefinirOpcoesDeclaradasRequest,
   DefinirAtendimentoEspecializadoRequest,
@@ -31,7 +30,6 @@ import { CadastroDeFormularios } from './cadastro-de-formularios';
 import type {
   ResultadoCriacao,
   ResultadoGravacao,
-  ResultadoGravacaoCascata,
   ResultadoGravacaoComInconclusiva,
 } from './gravacao/resultado-da-gravacao';
 
@@ -39,7 +37,6 @@ export type {
   FalhaOperacao,
   ResultadoCriacao,
   ResultadoGravacao,
-  ResultadoGravacaoCascata,
   ResultadoGravacaoComInconclusiva,
   ResultadoIniciacao,
 } from './gravacao/resultado-da-gravacao';
@@ -140,20 +137,6 @@ export class CadastroInicial extends CadastroDeFormularios {
       request,
       (corpoEnviado, contexto) =>
         this.vagasApi.definirOpcoesDeCurso(processoSeletivoId, corpoEnviado, contexto),
-      'Vagas',
-    );
-  }
-
-  /** Remove a cascata quando `request` traz os quatro campos nulos. */
-  definirCascataRemanejamento(
-    processoSeletivoId: string,
-    request: DefinirCascataRemanejamentoRequest,
-  ): Promise<ResultadoGravacaoCascata> {
-    return this.gravacao.gravarPasso(
-      'cascata',
-      request,
-      (corpoEnviado, contexto) =>
-        this.vagasApi.definirCascataRemanejamento(processoSeletivoId, corpoEnviado, contexto),
       'Vagas',
     );
   }

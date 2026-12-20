@@ -9,9 +9,7 @@ export interface EntradaDaConfirmacao {
   readonly totalPublicado: number | null;
   readonly totaisPorModalidade: readonly ItemDeConfirmacao[];
   readonly regraDeDistribuicao: string;
-  readonly regraDeRemanejamento: string | null;
 }
-
 const CABECALHO_DA_CONFIRMACAO = {
   titulo: 'Confirmar o quadro de vagas',
   aviso:
@@ -39,7 +37,6 @@ function itensDaConfirmacao(entrada: EntradaDaConfirmacao): readonly ItemDeConfi
     ...itemDoTotalPublicado(entrada),
     ...entrada.totaisPorModalidade,
     { rotulo: 'Regra de distribuição', valor: entrada.regraDeDistribuicao },
-    ...itemDaRegraDeRemanejamento(entrada),
   ];
 }
 
@@ -58,9 +55,4 @@ function itemDoTotalPublicado(entrada: EntradaDaConfirmacao): readonly ItemDeCon
       valor: String(entrada.totalPublicado),
     },
   ];
-}
-
-function itemDaRegraDeRemanejamento(entrada: EntradaDaConfirmacao): readonly ItemDeConfirmacao[] {
-  if (entrada.regraDeRemanejamento === null) return [];
-  return [{ rotulo: 'Regra de remanejamento', valor: entrada.regraDeRemanejamento }];
 }

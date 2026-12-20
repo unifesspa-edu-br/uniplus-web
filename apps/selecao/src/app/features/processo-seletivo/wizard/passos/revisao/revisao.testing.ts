@@ -104,7 +104,6 @@ export const PROCESSO_DTO_MINIMO = {
   atendimentoEspecializado: null,
   distribuicaoVagas: [],
   fada: null,
-  cascata: null,
   criteriosDesempate: [],
   classificacao: null,
   cronogramaFases: [],
