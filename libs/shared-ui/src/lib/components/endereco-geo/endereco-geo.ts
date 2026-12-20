@@ -20,7 +20,7 @@ import {
   type Validator,
 } from '@angular/forms';
 import { ProblemI18nService } from '@uniplus/shared-core/http';
-import { UNIDADES_FEDERATIVAS } from '@uniplus/shared-utils';
+import { idsDeDescricao, UNIDADES_FEDERATIVAS } from '@uniplus/shared-utils';
 import {
   NomesDeMunicipios,
   ValorDeMunicipioComponent,
@@ -112,8 +112,7 @@ export class EnderecoGeoComponent implements ControlValueAccessor, Validator {
 
   /** Ids que descrevem o grupo: o que o hospedeiro informou e a recusa externa, quando há. */
   protected readonly descricaoDoGrupo = computed(() => {
-    const ids = [this.descritoPor(), this.erroExterno() ? this.id('erro') : null];
-    return ids.filter((id) => id).join(' ') || null;
+    return idsDeDescricao(this.descritoPor(), this.erroExterno() ? this.id('erro') : null);
   });
 
   /**
@@ -137,6 +136,7 @@ export class EnderecoGeoComponent implements ControlValueAccessor, Validator {
   protected readonly urlBuscaDeCepDosCorreios = URL_BUSCA_DE_CEP_DOS_CORREIOS;
   protected readonly limiteDoComplemento = LIMITE_DO_COMPLEMENTO;
   protected readonly unidadesFederativas = UNIDADES_FEDERATIVAS;
+  protected readonly idsDeDescricao = idsDeDescricao;
 
   private onChange: (value: EnderecoEstruturado | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -167,14 +167,12 @@ export class EnderecoGeoComponent implements ControlValueAccessor, Validator {
     const geral = this.conducao.resolucao.cepGeral();
     const comErro = this.conducao.cepErro() !== null;
     const pendente = !comErro && this.conducao.resolucao.cepPendente();
-    return [
+    return idsDeDescricao(
       this.id('cep') + '-hint',
       geral ? this.id('cep') + '-geral' : null,
       comErro ? this.id('cep') + '-error' : null,
       pendente ? this.id('cep') + '-pendente' : null,
-    ]
-      .filter((id) => id !== null)
-      .join(' ');
+    );
   });
 
   writeValue(value: EnderecoEstruturado | null): void {
