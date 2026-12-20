@@ -22,12 +22,13 @@ export interface OpcoesDoPassoDeVagas {
   readonly catalogos?: Catalogos;
   /** O que o servidor devolve ao simular o quadro: uma distribuição calculada por oferta. */
   readonly simulacao?: readonly unknown[];
+  readonly recusaDoPreenchimento?: readonly { field: string; code: string; message: string }[];
 }
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, OPTIONS',
-  'access-control-allow-headers': 'authorization, accept, content-type',
+  'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+  'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key',
 };
 
 const ROTA_DE_SIMULACAO = '/distribuicao-vagas/simulacao';
@@ -129,8 +130,10 @@ async function mockarProcesso(page: Page, opcoes: OpcoesDoPassoDeVagas): Promise
 async function aoProcesso(route: Route, opcoes: OpcoesDoPassoDeVagas): Promise<void> {
   const requisicao = route.request();
   if (requisicao.method() === 'OPTIONS') {
-    await route.fulfill({ status: 204, headers: CORS_HEADERS });
-    return;
+    return route.fulfill({ status: 204, headers: CORS_HEADERS });
+  }
+  if (requisicao.method() === 'PUT' && opcoes.recusaDoPreenchimento) {
+    return responderGravacao(route, opcoes.recusaDoPreenchimento);
   }
   const corpo = corpoDoProcesso(requisicao.method(), new URL(requisicao.url()).pathname, opcoes);
   if (corpo === undefined) {
@@ -138,6 +141,32 @@ async function aoProcesso(route: Route, opcoes: OpcoesDoPassoDeVagas): Promise<v
     return;
   }
   await responderCom(route, corpo, CORS_HEADERS);
+}
+
+async function responderGravacao(
+  route: Route,
+  errors: NonNullable<OpcoesDoPassoDeVagas['recusaDoPreenchimento']>,
+): Promise<void> {
+  if (!new URL(route.request().url()).pathname.endsWith('/preenchimento-das-vagas')) {
+    await route.fulfill({ status: 204, headers: CORS_HEADERS });
+    return;
+  }
+  await route.fulfill({ status: 422, headers: CORS_HEADERS, ...problemaDoPreenchimento(errors) });
+}
+
+function problemaDoPreenchimento(
+  errors: NonNullable<OpcoesDoPassoDeVagas['recusaDoPreenchimento']>,
+) {
+  return {
+    contentType: 'application/problem+json',
+    body: JSON.stringify({
+      type: 'about:blank',
+      title: 'Recusado.',
+      status: 422,
+      code: 'uniplus.validacao',
+      errors,
+    }),
+  };
 }
 
 function corpoDoProcesso(
