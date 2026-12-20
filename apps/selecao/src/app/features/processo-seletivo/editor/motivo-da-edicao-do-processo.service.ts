@@ -20,11 +20,15 @@ export class MotivoDaEdicaoDoProcesso {
     () => this.store.operacaoEmAndamento() || this.gravacao.enviando(),
   );
 
+  readonly gravacaoOuCriacaoSemResposta = computed(
+    () => this.gravacao.gravacaoSemResposta() !== null || this.store.criacaoIndefinida(),
+  );
+
   readonly idDoMotivo = computed<string | null>(() =>
     primeiroMotivoAtivo([
       { ativa: this.acaoEmAndamento, valor: IDS_DO_MOTIVO_DA_EDICAO.acaoEmAndamento },
       {
-        ativa: () => this.gravacao.gravacaoSemResposta() !== null,
+        ativa: this.gravacaoOuCriacaoSemResposta,
         valor: IDS_DO_MOTIVO_DA_EDICAO.gravacaoSemResposta,
       },
       { ativa: this.store.releituraPendente, valor: IDS_DO_MOTIVO_DA_EDICAO.leituraPendente },

@@ -44,7 +44,7 @@ leituraDoProcesso.visivel()) {
   />
   <div class="wiz-body">
     <div class="wiz-content">
-      @if (gravacao.gravacaoSemResposta() && !gravacao.enviando()) {
+      @if (motivo.gravacaoOuCriacaoSemResposta() && !gravacao.enviando() && !store.salvando()) {
       <p role="alert" [id]="ids.gravacaoSemResposta">
         Não foi possível confirmar se a gravação foi registrada. Os campos ficam bloqueados até a
         resposta final. Use Repetir a gravação para reenviar o mesmo pedido.

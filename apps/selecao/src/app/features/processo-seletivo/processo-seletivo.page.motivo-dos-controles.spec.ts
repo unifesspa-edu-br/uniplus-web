@@ -257,6 +257,9 @@ describe('Motivo dos controles do assistente', () => {
     expect(motivo.idDoMotivo()).toBe(injetor.get(ReleituraDosIdentificadores).idDoAviso);
     montagem.store.releituraPendente.set(true);
     expect(motivo.idDoMotivo()).toBe(IDS_DO_MOTIVO_DA_EDICAO.leituraPendente);
+    montagem.store.criacaoIndefinida.set(true);
+    expect(motivo.idDoMotivo()).toBe(IDS_DO_MOTIVO_DA_EDICAO.gravacaoSemResposta);
+    montagem.store.criacaoIndefinida.set(false);
     await gravarSemResposta(montagem);
     expect(motivo.idDoMotivo()).toBe(IDS_DO_MOTIVO_DA_EDICAO.gravacaoSemResposta);
     montagem.store.salvando.set(true);
