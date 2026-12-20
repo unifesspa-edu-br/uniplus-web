@@ -45,6 +45,7 @@ import { recusasDaEtapaRetirada } from './recusas-da-etapa-de-conferencia';
 import { recusaSegura } from './recusa-segura';
 import { prepararRecusaDaPublicacao } from './bancas/preparar-recusa-da-publicacao';
 import { configuracaoDoEnvio } from './configuracao-do-envio';
+import { campoDoPonteiroDoPreenchimento } from './vagas/recusas-do-preenchimento-na-retificacao';
 import {
   CODIGO_FORMULARIO_OBRIGATORIO,
   recusasDeFormularioObrigatorio,
@@ -56,6 +57,19 @@ import {
 
 @Injectable()
 export class PublicacaoDaRetificacao {
+  retirarRecusasDoPreenchimento(grupo: 'ocupacao' | 'quadro' | 'momento'): void {
+    this.recusas.update((recusas) =>
+      recusas.filter((recusa) => {
+        if (!/^\/preenchimentoDasVagas(?:\/|$)/.test(recusa.campo)) return true;
+        const campo = campoDoPonteiroDoPreenchimento(recusa.campo);
+        if (typeof campo === 'object' && campo)
+          return campo.linha !== (grupo === 'ocupacao' ? 'ordem' : grupo);
+        if (grupo === 'ocupacao') return campo !== 'ocupacao' && campo !== 'ordem';
+        if (grupo === 'quadro') return campo !== 'regra-do-quadro' && campo !== 'quadro';
+        return campo !== 'momento';
+      }),
+    );
+  }
   readonly edicao = inject(RetificacaoEmEdicao);
   private readonly catalogo = inject(CatalogoDeDocumentos);
   private readonly catalogoDeFases = inject(CatalogoDeFases);

@@ -1,4 +1,6 @@
-<ui-recusa-do-campo [recusas]="recusas()" />
+<div tabindex="-1" [attr.data-ordem-da-recusa]="ordemDaRecusaDoBloco()">
+  <ui-recusa-do-campo [recusas]="recusas()" />
+</div>
 @if (definidoNoCadastro()) {
   <p>Definido no cadastro da modalidade.</p>
   <ul>
@@ -35,7 +37,9 @@
             } @else {
               Sem destino
             }
-            <ui-recusa-do-campo [recusas]="recusasPorLinha()[indice] ?? []" />
+            <div tabindex="-1" [attr.data-ordem-da-recusa]="ordensDasRecusas()[indice]?.[0]?.ordem">
+              <ui-recusa-do-campo [recusas]="recusasPorLinha()[indice]" />
+            </div>
           </td>
         </tr>
       }

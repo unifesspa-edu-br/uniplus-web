@@ -1,0 +1,62 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AppConfigService } from '@uniplus/shared-data/config';
+import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { focarPrimeiraRecusa } from '../foco-da-primeira-recusa';
+import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
+import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
+import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
+import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+
+const substitutos = [
+  { provide: CatalogoDasRegrasDoPreenchimento, useValue: { regras: signal([]), situacao: signal('pronta'), carregar: vi.fn() } },
+  { provide: RegrasDeDistribuicaoDoDocumento, useValue: { situacao: signal('pronta'), temOfertaAberta: signal(false) } },
+];
+
+beforeEach(() => {
+  TestBed.configureTestingModule({
+    providers: [
+      RetificacaoEmEdicao,
+      { provide: AppConfigService, useValue: { config: () => ({}) } },
+    ],
+  });
+  TestBed.overrideComponent(PreenchimentoDasVagasDaRetificacaoComponent, {
+    remove: { providers: [CatalogoDasRegrasDoPreenchimento, RegrasDeDistribuicaoDoDocumento] },
+    add: { providers: substitutos },
+  });
+});
+
+function abrirDocumento(): void {
+  const documento = {
+    distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }],
+    preenchimentoDasVagas: {
+      regraDeOcupacao: { codigo: 'O', versao: '1' },
+      regraDoQuadroDeRemanejamento: { codigo: 'Q', versao: '1' },
+      ordemDeOcupacao: ['A'],
+      quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+    },
+  } as unknown as DocumentoDaConfiguracao;
+  TestBed.inject(RetificacaoEmEdicao).abrir({ id: 'processo', versao: 1, etag: 'v', documento });
+}
+
+function recusa(campo: string) {
+  return { campo: `/preenchimentoDasVagas${campo ? '/' + campo : ''}`, codigo: 'erro', mensagem: 'Recusa', pagina: 'vagas', ordem: 0, resposta: 1, origem: 'publicacao', aConferir: false };
+}
+
+it.each([
+  ['ordemDeOcupacao/0', 'sel-ordem-de-ocupacao li'],
+  ['quadroDeRemanejamento/0', 'tbody td div'],
+  ['regraDeOcupacao', '[data-ordem-da-recusa]'],
+  ['', '[role="alert"]'],
+])('foca a recusa de %s no próprio elemento', (campo, seletor) => {
+  abrirDocumento();
+  const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+  fixture.componentRef.setInput('recusas', [recusa(campo)]);
+  fixture.detectChanges();
+  const tela = fixture.nativeElement as HTMLElement;
+  document.body.appendChild(tela);
+  expect(focarPrimeiraRecusa(tela)).toBe(true);
+  expect(document.activeElement).toBe(tela.querySelector(seletor));
+  tela.remove();
+});
