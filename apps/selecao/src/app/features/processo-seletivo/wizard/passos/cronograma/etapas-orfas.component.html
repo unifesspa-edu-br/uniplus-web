@@ -11,7 +11,8 @@
         class="btn btn--tertiary"
         type="button"
         (click)="cronograma.removerEtapa(orfa.indice)"
-        [disabled]="!edicaoLiberada()"
+        [attr.aria-disabled]="!edicaoLiberada() || null"
+        [attr.aria-describedby]="idDoMotivo()"
         [attr.aria-label]="'Remover ' + orfa.rotulo"
       >
         Remover
@@ -23,7 +24,8 @@
   class="btn btn--secondary"
   type="button"
   (click)="cronograma.removerTodasAsEtapas()"
-  [disabled]="!edicaoLiberada()"
+  [attr.aria-disabled]="!edicaoLiberada() || null"
+  [attr.aria-describedby]="idDoMotivo()"
 >
   Remover todas as etapas
 </button>

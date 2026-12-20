@@ -9,7 +9,7 @@
   <select
     class="input"
     id="cr-algoritmo-contagem"
-    aria-describedby="cr-algoritmo-ajuda"
+    [attr.aria-describedby]="idsDeDescricao('cr-algoritmo-ajuda', idDoMotivo())"
     [ngModel]="formulario.controls.algoritmoContagemCodigo.value"
     [ngModelOptions]="{ standalone: true }"
     [disabled]="!edicaoLiberada()"
