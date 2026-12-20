@@ -149,21 +149,28 @@ export interface EstadoDoNomeDoAnexo {
 export function estadoDoNomeDoAnexo(
   { id, nome, nomeArquivo }: AnexoDoEdital,
   recusas: readonly RecusaOrdenada[],
+  motivo: string | null = null,
 ): EstadoDoNomeDoAnexo {
   const erroLocal = recusaDoNomeDoAnexo(nome, nomeArquivo);
   return {
     erro: erroLocal,
     recusas,
     invalido: erroLocal !== null || haRecusaAtiva(recusas),
-    descritoPor: idsDoNome(id, erroLocal !== null, recusas.length > 0),
+    descritoPor: idsDoNome(id, erroLocal !== null, recusas.length > 0, motivo),
   };
 }
 
-function idsDoNome(id: string, comErro: boolean, comRecusa: boolean): string | null {
+function idsDoNome(
+  id: string,
+  comErro: boolean,
+  comRecusa: boolean,
+  motivo: string | null,
+): string | null {
   return idsDeDescricao(
     `anexo-nome-dica-${id}`,
     comErro ? `anexo-nome-erro-${id}` : null,
     comRecusa ? `anexo-nome-recusa-${id}` : null,
+    motivo,
   );
 }
 

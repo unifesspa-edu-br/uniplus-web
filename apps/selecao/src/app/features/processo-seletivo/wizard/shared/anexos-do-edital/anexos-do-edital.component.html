@@ -2,9 +2,15 @@
   <p class="label" id="anexos-edital-titulo" tabindex="-1">Anexos do edital</p>
 
   @if (!publicado()) {
-    <ui-falha-de-leitura titulo="Anexos do edital" [leitura]="leituraDoRascunho" />
+    <ui-falha-de-leitura
+      titulo="Anexos do edital"
+      [idMensagem]="idsDoMotivo.falha"
+      [leitura]="leituraDoRascunho"
+    />
     @if (lista.estado() === 'nao_lida' || lista.estado() === 'lendo') {
-      <p class="step-hint" [uiIndicadorDaLeitura]="leituraDoRascunho">Lendo os anexos do edital…</p>
+      <p class="step-hint" [id]="idsDoMotivo.lendo" [uiIndicadorDaLeitura]="leituraDoRascunho">
+        Lendo os anexos do edital…
+      </p>
     }
     @if (lista.estado() === 'lida' && anexos().length === 0) {
       <p class="step-hint">Nenhum anexo no edital.</p>
@@ -62,7 +68,7 @@
     </p>
 
     @if (semProcesso()) {
-      <p class="field__hint" role="status">
+      <p class="field__hint" role="status" [id]="idsDoMotivo.semProcesso">
         Conclua a identificação do processo para anexar arquivos.
       </p>
     }
@@ -70,7 +76,7 @@
     <ui-file-upload
       idDoCampo="anexos-edital-arquivo"
       nomeDaLista="Anexos do edital"
-      descritoPor="anexos-edital-titulo anexos-edital-dica"
+      [descritoPor]="descricaoDoEnvio()"
       [acceptedFileTypes]="extensoes"
       acceptLabel="PDF, DOCX ou ODT"
       [multiple]="true"
@@ -101,7 +107,8 @@
         id="guardar-nomes-anexos"
         class="btn btn--secondary btn--sm"
         type="button"
-        [disabled]="bloqueado()"
+        [attr.aria-disabled]="bloqueado() || null"
+        [attr.aria-describedby]="motivoDoBloqueio()"
         (click)="guardarNomes()"
       >
         Guardar de novo
@@ -122,7 +129,8 @@
                 autocomplete="off"
                 [id]="'anexo-nome-' + anexo.id"
                 [value]="anexo.nome"
-                [disabled]="bloqueado()"
+                [readOnly]="bloqueado()"
+                [attr.aria-disabled]="bloqueado() || null"
                 [attr.aria-invalid]="doNome.invalido ? 'true' : null"
                 [attr.aria-describedby]="doNome.descritoPor"
                 (input)="renomear(anexo.id, $event)"
