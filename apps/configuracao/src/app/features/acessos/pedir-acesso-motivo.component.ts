@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { campoInvalido, mensagemDoCampo, type FormDoPedido } from './pedir-acesso-campo';
 
 const JUSTIFICATIVA_PADRAO = 'A justificativa deve ter de 10 a 2000 caracteres.';
@@ -14,6 +15,7 @@ const JUSTIFICATIVA_PADRAO = 'A justificativa deve ter de 10 a 2000 caracteres.'
   styleUrl: '../../shared/formulario/campos-do-formulario.css',
 })
 export class PedirAcessoMotivoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly form = input.required<FormDoPedido>();
   readonly exigeDocumento = input.required<boolean>();
   readonly hoje = input.required<string>();

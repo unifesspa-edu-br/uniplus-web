@@ -16,6 +16,7 @@ import {
   SelectComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { mensagemDeErroDoControle } from '../../../shared/formulario';
 import { focarPrimeiroCampoInvalido } from '../../../shared/foco';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
@@ -42,6 +43,7 @@ const ID_DO_AVISO = 'cfg-remocao-aviso';
   templateUrl: './remocao-dialog.component.html',
 })
 export class RemocaoDialogComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly perfil = input.required<PerfilDto>();
   protected readonly remocao = inject(RemocaoDePermissoes);
   protected readonly enviando = inject(EscritaDoPerfil).removendo;

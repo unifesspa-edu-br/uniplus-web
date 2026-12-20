@@ -63,7 +63,7 @@
           [attr.maxlength]="limite"
           [attr.aria-invalid]="motivoInvalido() ? 'true' : null"
           [attr.aria-describedby]="
-            'cfg-remocao-ajuda' + (motivoInvalido() ? ' cfg-remocao-erro' : '')
+            idsDeDescricao('cfg-remocao-ajuda', motivoInvalido() ? 'cfg-remocao-erro' : null)
           "
         ></textarea>
         <span id="cfg-remocao-ajuda" class="field__hint">O motivo fica registrado na trilha.</span>

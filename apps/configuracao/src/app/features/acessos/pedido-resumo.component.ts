@@ -11,6 +11,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { PedidoDeConcessaoDto } from '@uniplus/shared-data/autorizacao';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import type { Acao } from './confirmacoes-do-pedido';
 import { PRAZO_NO_PASSADO, hojeNoFuso } from './prazo-de-vigencia';
 import { situacaoDoPedido } from './rotulos-de-acesso';
@@ -23,6 +24,7 @@ import { situacaoDoPedido } from './rotulos-de-acesso';
   templateUrl: './pedido-resumo.component.html',
 })
 export class PedidoResumoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly pedido = input.required<PedidoDeConcessaoDto>();
   readonly nomeDoEscopo = input.required<(escopo: PedidoDeConcessaoDto['escopo']) => string>();
   readonly prazo = input.required<FormControl<string>>();

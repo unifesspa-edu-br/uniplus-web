@@ -44,7 +44,10 @@
           [min]="hoje()"
           [attr.aria-invalid]="prazoInvalido() ? 'true' : null"
           [attr.aria-describedby]="
-            'cfg-pedido-prazo-dica' + (prazoInvalido() ? ' cfg-pedido-prazo-erro' : '')
+            idsDeDescricao(
+              'cfg-pedido-prazo-dica',
+              prazoInvalido() ? 'cfg-pedido-prazo-erro' : null
+            )
           "
         />
         <span class="field__hint" id="cfg-pedido-prazo-dica"

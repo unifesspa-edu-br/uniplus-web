@@ -75,6 +75,18 @@ describe('encerramento manual da revisão', () => {
     expect(host.textContent).toContain('Marque a caixa para confirmar.');
   });
 
+  it('associa a dica e acrescenta o erro ao confirmar sem motivo', async () => {
+    const { host, assentar } = await abrirJanela(REVISAO);
+    const campo = host.querySelector('textarea');
+    expect(campo).not.toBeNull();
+    expect(campo?.getAttribute('aria-describedby')).toBe('cfg-encerramento-ajuda');
+    presente(botao(host, 'Encerrar a revisão das concessões')).click();
+    await assentar();
+    expect(campo?.getAttribute('aria-describedby')).toBe(
+      'cfg-encerramento-ajuda cfg-encerramento-motivo-erro',
+    );
+  });
+
   it('com o motivo e sem a confirmação, o foco vai à caixa', async () => {
     const { host, assentar } = await abrirJanela(REVISAO);
     await preencher(host, assentar, 'Versão anterior substituída por engano.');
