@@ -87,6 +87,9 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
     'Uma das pessoas já é titular de outra banca paralela do mesmo tipo e da mesma competência. Escolha outra pessoa como titular, ou retire a designação dela na outra banca, antes de confirmar.',
 };
 
+export const TEXTO_DO_ENVIO_SEM_RESPOSTA =
+  'Não houve resposta ao envio anterior. Use «Repetir envio».';
+
 /** O que dizer quando o servidor pode ter executado o comando sem confirmar. */
 export const TEXTO_DA_RESPOSTA_INCERTA =
   'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a composição da banca.';
