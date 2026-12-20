@@ -10,6 +10,7 @@ import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchime
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacao } from './preenchimento-das-vagas-da-retificacao.service';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
 
 const ocupacao = {
   codigo: 'O',
@@ -42,7 +43,11 @@ beforeEach(() => {
       },
       {
         provide: RegrasDeDistribuicaoDoDocumento,
-        useValue: { temOfertaAberta: signal(false), situacao: signal('pronta') },
+        useFactory: () => ({
+          conjunto: conjuntoDoDocumentoParaTeste(),
+          temOfertaAberta: signal(false),
+          situacao: signal('pronta'),
+        }),
       },
     ],
   });

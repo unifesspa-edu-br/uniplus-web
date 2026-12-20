@@ -11,6 +11,7 @@ import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchime
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
 
 const regra = {
   codigo: 'O',
@@ -28,7 +29,12 @@ const provedores = [
   },
   {
     provide: RegrasDeDistribuicaoDoDocumento,
-    useValue: { situacao: signal('pronta'), temOfertaAberta: signal(false), tentarDeNovo: vi.fn() },
+    useFactory: () => ({
+      conjunto: conjuntoDoDocumentoParaTeste(),
+      situacao: signal('pronta'),
+      temOfertaAberta: signal(false),
+      tentarDeNovo: vi.fn(),
+    }),
   },
 ];
 

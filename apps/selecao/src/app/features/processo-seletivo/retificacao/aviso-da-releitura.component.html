@@ -1,7 +1,7 @@
 @if (releitura.preenchimentoDescartado()) {
-  <p role="status">
-    O preenchimento das vagas foi alterado na versão publicada; a sua edição foi descartada.
-  </p>
+  <ui-alert variant="warning">
+    O preenchimento das vagas mudou na versão publicada; vale o da versão publicada.
+  </ui-alert>
 }
 @if (releitura.identificadorDescartado(); as identificador) {
   <ui-alert variant="warning" heading="O identificador do processo mudou">

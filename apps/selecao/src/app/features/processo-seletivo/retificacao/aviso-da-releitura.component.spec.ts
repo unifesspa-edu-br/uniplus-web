@@ -16,8 +16,8 @@ describe('Aviso da releitura', () => {
     tela.componentRef.setInput('enderecoDaConsulta', ['/']);
     tela.detectChanges();
     const raiz = tela.nativeElement as HTMLElement;
-    expect(raiz.querySelector('[role="status"]')?.textContent).toContain(
-      'O preenchimento das vagas foi alterado na versão publicada; a sua edição foi descartada.',
+    expect(raiz.querySelector('ui-alert[variant="warning"] [role="alert"]')?.textContent).toContain(
+      'O preenchimento das vagas mudou na versão publicada; vale o da versão publicada.',
     );
     expect(raiz.querySelector('button')).toBeNull();
   });

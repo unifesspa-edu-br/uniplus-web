@@ -14,7 +14,6 @@ import {
 } from '../../wizard/shared/preenchimento-das-vagas/escolha-do-preenchimento';
 import { opcoesDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/opcoes-do-preenchimento';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { modalidadesDoDocumento } from './conjunto-do-documento';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
 
 const VAZIA: PreenchimentoEscolhido = {
@@ -24,6 +23,8 @@ const VAZIA: PreenchimentoEscolhido = {
   ordemDeOcupacao: [],
 };
 const AVISO = 'As escolhas do preenchimento das vagas foram refeitas porque a distribuição mudou.';
+const AVISO_DE_FALHA =
+  'Esta escolha não pôde ser gravada: a regra gravada no processo não vale mais para estas modalidades.';
 const CAMPOS = {
   ocupacao: 'regraDeOcupacao',
   quadro: 'regraDoQuadro',
@@ -51,13 +52,7 @@ export class PreenchimentoDasVagasDaRetificacao {
     const documento = this.edicao.documento();
     return documento ? preenchimentoDoDocumento(documento) : null;
   });
-  readonly conjunto = computed(
-    () => {
-      const documento = this.edicao.documento();
-      return documento ? modalidadesDoDocumento(documento) : [];
-    },
-    { equal: (a, b) => !versoesDiferentes(a, b) },
-  );
+  readonly conjunto = this.distribuicao.conjunto;
   readonly escolha = computed(() => {
     const bloco = this.bloco();
     if (bloco)
@@ -68,8 +63,10 @@ export class PreenchimentoDasVagasDaRetificacao {
         ordemDeOcupacao: bloco.ordemDeOcupacao ?? [],
       };
     const andamento = this.andamento();
-    return !this.distribuicao.temOfertaAberta() && andamento?.revisao === this.edicao.revisaoDaEdicao()
-      ? andamento.escolha : VAZIA;
+    return !this.distribuicao.temOfertaAberta() &&
+      andamento?.revisao === this.edicao.revisaoDaEdicao()
+      ? andamento.escolha
+      : VAZIA;
   });
   readonly opcoes = computed(
     () =>
@@ -102,15 +99,22 @@ export class PreenchimentoDasVagasDaRetificacao {
     const escolha = this.bloco() ? proposta : refazerEscolhas(proposta, this.opcoes()).escolha;
     this.anunciarPerda(proposta, escolha);
     const calculado = blocoDoPreenchimento(escolha, this.opcoes());
+    if (!calculado) return this.tratarEscolhaIncompleta(proposta, escolha, parte);
     const anterior = this.bloco();
-    if (!calculado) {
-      if (!anterior) this.guardarEscolha(proposta, escolha, parte);
-      return false;
-    }
     const bloco = anterior && parte ? this.atualizarParte(anterior, calculado, parte) : calculado;
     if (!versoesDiferentes(bloco, anterior)) return false;
     this.edicao.aplicar((doc) => definirPreenchimentoDasVagas(doc, bloco));
     return true;
+  }
+
+  private tratarEscolhaIncompleta(
+    proposta: PreenchimentoEscolhido,
+    escolha: PreenchimentoEscolhido,
+    parte?: Parte,
+  ): false {
+    if (!this.bloco()) this.guardarEscolha(proposta, escolha, parte);
+    else if (parte) this.anunciar(AVISO_DE_FALHA);
+    return false;
   }
 
   private anunciarPerda(proposta: PreenchimentoEscolhido, escolha: PreenchimentoEscolhido): void {
@@ -137,7 +141,11 @@ export class PreenchimentoDasVagasDaRetificacao {
     anterior: NonNullable<ReturnType<typeof preenchimentoDoDocumento>>,
     calculado: NonNullable<ReturnType<typeof blocoDoPreenchimento>>,
   ): NonNullable<ReturnType<typeof preenchimentoDoDocumento>> {
-    return { ...anterior, regraDoQuadroDeRemanejamento: calculado.regraDoQuadroDeRemanejamento, quadroDeRemanejamento: calculado.quadroDeRemanejamento };
+    return {
+      ...anterior,
+      regraDoQuadroDeRemanejamento: calculado.regraDoQuadroDeRemanejamento,
+      quadroDeRemanejamento: calculado.quadroDeRemanejamento,
+    };
   }
 
   private guardarEscolha(
@@ -169,9 +177,9 @@ export class PreenchimentoDasVagasDaRetificacao {
     );
   }
 
-  private anunciar(): void {
-    this.avisoInterno.set({ revisao: this.edicao.revisaoDaEdicao(), texto: AVISO });
-    this.anuncio.anunciar(AVISO);
+  private anunciar(texto = AVISO): void {
+    this.avisoInterno.set({ revisao: this.edicao.revisaoDaEdicao(), texto });
+    this.anuncio.anunciar(texto);
   }
 
   private explicitasRestantes(

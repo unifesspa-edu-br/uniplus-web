@@ -15,6 +15,7 @@ import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchime
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 
 const aberta = signal(false);
@@ -60,7 +61,12 @@ beforeEach(() => {
         },
         {
           provide: RegrasDeDistribuicaoDoDocumento,
-          useValue: { situacao: signal('pronta'), temOfertaAberta: aberta, tentarDeNovo: vi.fn() },
+          useFactory: () => ({
+            conjunto: conjuntoDoDocumentoParaTeste(),
+            situacao: signal('pronta'),
+            temOfertaAberta: aberta,
+            tentarDeNovo: vi.fn(),
+          }),
         },
       ],
     },
@@ -166,6 +172,19 @@ it.each([
 ])('mostra a recusa de %s no local correspondente', (campo, seletor) => {
   const tela = telaComRecusas([novaRecusa(`/preenchimentoDasVagas${campo ? '/' + campo : ''}`)]);
   expect(tela.querySelector(seletor)?.textContent).toContain('Mensagem da recusa');
+});
+
+it.each([
+  ['regraDeOcupacao', 'Regra de ocupação das vagas', 'retificacao-recusa-ocupacao'],
+  ['regraDoQuadroDeRemanejamento', 'Regra do quadro de remanejamento', 'retificacao-recusa-quadro'],
+  ['regraDoMomentoDoRemanejamento', 'Momento do remanejamento', 'retificacao-recusa-momento'],
+])('associa a recusa de %s ao grupo com nome e foco', (campo, nome, id) => {
+  const tela = telaComRecusas([novaRecusa(`/preenchimentoDasVagas/${campo}`)]);
+  const grupo = tela.querySelector(`[role="group"][aria-label="${nome}"]`);
+  expect(grupo?.getAttribute('tabindex')).toBe('-1');
+  expect(grupo?.getAttribute('aria-invalid')).toBe('true');
+  expect(grupo?.getAttribute('aria-describedby')).toBe(id);
+  expect(grupo?.querySelector(`#${id}`)?.textContent).toContain('Mensagem da recusa');
 });
 
 it.each([
