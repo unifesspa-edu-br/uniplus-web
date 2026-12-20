@@ -11,6 +11,7 @@ import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchime
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacao } from './preenchimento-das-vagas-da-retificacao.service';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
 
 const ocupacao = {
   codigo: 'O',
@@ -78,7 +79,11 @@ beforeEach(() => {
       },
       {
         provide: RegrasDeDistribuicaoDoDocumento,
-        useValue: { temOfertaAberta: aberta, situacao: signal('pronta') },
+        useFactory: () => ({
+          conjunto: conjuntoDoDocumentoParaTeste(),
+          temOfertaAberta: aberta,
+          situacao: signal('pronta'),
+        }),
       },
     ],
   });
@@ -111,13 +116,19 @@ it.each(['ocupacao', 'quadro'] as const)(
   (parte) => {
     regras.set([ocupacao, outraOcupacao, quadro, outroQuadro]);
     const edicao = TestBed.inject(RetificacaoEmEdicao);
-    const gravado = { ...bloco, ordemDeOcupacao: ['B'], quadroDeRemanejamento: [{ modalidadeCodigo: 'B', destinos: [] }] };
+    const gravado = {
+      ...bloco,
+      ordemDeOcupacao: ['B'],
+      quadroDeRemanejamento: [{ modalidadeCodigo: 'B', destinos: [] }],
+    };
     abrir(edicao, { ...documento, preenchimentoDasVagas: gravado } as DocumentoDaConfiguracao);
     const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
     servico.escolher(parte, { codigo: parte === 'ocupacao' ? 'P' : 'R', versao: '1' });
     const resultado = edicao.documento()?.preenchimentoDasVagas;
     expect(resultado?.ordemDeOcupacao).toEqual(parte === 'ocupacao' ? ['A'] : ['B']);
-    expect(resultado?.quadroDeRemanejamento).toEqual(parte === 'quadro' ? bloco.quadroDeRemanejamento : gravado.quadroDeRemanejamento);
+    expect(resultado?.quadroDeRemanejamento).toEqual(
+      parte === 'quadro' ? bloco.quadroDeRemanejamento : gravado.quadroDeRemanejamento,
+    );
   },
 );
 
@@ -186,7 +197,10 @@ it('remove a escolha explícita indisponível e anuncia uma vez', () => {
   expect(anuncio).toHaveBeenCalledOnce();
 });
 
-function escolherOcupacaoInicial(): { edicao: RetificacaoEmEdicao; servico: PreenchimentoDasVagasDaRetificacao } {
+function escolherOcupacaoInicial(): {
+  edicao: RetificacaoEmEdicao;
+  servico: PreenchimentoDasVagasDaRetificacao;
+} {
   regras.set([ocupacao, outraOcupacao]);
   const edicao = TestBed.inject(RetificacaoEmEdicao);
   abrir(edicao, documento);
@@ -199,7 +213,10 @@ function escolherOcupacaoInicial(): { edicao: RetificacaoEmEdicao; servico: Pree
 it('anuncia uma escolha explícita perdida mesmo quando a substituição forma bloco', () => {
   const anuncio = vi.spyOn(TestBed.inject(AnuncioDaConclusao), 'anunciar');
   const { edicao, servico } = escolherOcupacaoInicial();
-  regras.set([ocupacaoB, { ...quadro, quadroDeRemanejamento: [{ modalidadeCodigo: 'B', destinos: [] }] }]);
+  regras.set([
+    ocupacaoB,
+    { ...quadro, quadroDeRemanejamento: [{ modalidadeCodigo: 'B', destinos: [] }] },
+  ]);
   edicao.aplicar(() => documentoB());
   TestBed.tick();
   expect(edicao.documento()?.preenchimentoDasVagas?.regraDeOcupacao?.codigo).toBe('B');

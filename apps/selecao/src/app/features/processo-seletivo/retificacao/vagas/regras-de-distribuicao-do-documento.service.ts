@@ -17,7 +17,7 @@ export class RegrasDeDistribuicaoDoDocumento {
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly destroyRef = inject(DestroyRef);
   private leitura?: Subscription;
-  private readonly conjunto = computed(
+  readonly conjunto = computed(
     () => {
       const documento = this.edicao.documento();
       return documento ? modalidadesDoDocumento(documento).sort() : [];

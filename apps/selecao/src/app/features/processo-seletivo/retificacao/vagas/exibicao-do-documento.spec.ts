@@ -11,6 +11,7 @@ import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchime
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
 
 const ocupacao = {
   codigo: 'O',
@@ -52,11 +53,12 @@ beforeEach(() => {
         },
         {
           provide: RegrasDeDistribuicaoDoDocumento,
-          useValue: {
+          useFactory: () => ({
+            conjunto: conjuntoDoDocumentoParaTeste(),
             situacao: signal('pronta'),
             temOfertaAberta: signal(false),
             tentarDeNovo: vi.fn(),
-          },
+          }),
         },
       ],
     },
@@ -114,23 +116,30 @@ it.each([
   );
 });
 
-it.each([true, false])('ao clicar em outra regra só emite alteração quando grava: %s', (formaBloco) => {
-  regras.set([ocupacao, { ...ocupacao, codigo: 'P' }, quadro]);
-  const bloco = {
-    regraDeOcupacao: { codigo: 'O', versao: '1' },
-    regraDoQuadroDeRemanejamento: { codigo: formaBloco ? 'Q' : 'ausente', versao: '1' },
-    ordemDeOcupacao: ['A'],
-    quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
-  };
-  const edicao = abrir({ ...documento, preenchimentoDasVagas: bloco } as DocumentoDaConfiguracao);
-  const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
-  const emitido = vi.fn();
-  fixture.componentInstance.regraAlterada.subscribe(emitido);
-  fixture.detectChanges();
-  const radios = fixture.nativeElement.querySelectorAll('[data-grupo-foco="ocupacao"] input[type="radio"]');
-  expect(radios.length).toBe(2);
-  radios[1].click();
-  fixture.detectChanges();
-  expect(emitido).toHaveBeenCalledTimes(formaBloco ? 1 : 0);
-  expect(edicao.documento()?.preenchimentoDasVagas?.regraDeOcupacao?.codigo).toBe(formaBloco ? 'P' : 'O');
-});
+it.each([true, false])(
+  'ao clicar em outra regra só emite alteração quando grava: %s',
+  (formaBloco) => {
+    regras.set([ocupacao, { ...ocupacao, codigo: 'P' }, quadro]);
+    const bloco = {
+      regraDeOcupacao: { codigo: 'O', versao: '1' },
+      regraDoQuadroDeRemanejamento: { codigo: formaBloco ? 'Q' : 'ausente', versao: '1' },
+      ordemDeOcupacao: ['A'],
+      quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+    };
+    const edicao = abrir({ ...documento, preenchimentoDasVagas: bloco } as DocumentoDaConfiguracao);
+    const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+    const emitido = vi.fn();
+    fixture.componentInstance.regraAlterada.subscribe(emitido);
+    fixture.detectChanges();
+    const radios = fixture.nativeElement.querySelectorAll(
+      '[data-grupo-foco="ocupacao"] input[type="radio"]',
+    );
+    expect(radios.length).toBe(2);
+    radios[1].click();
+    fixture.detectChanges();
+    expect(emitido).toHaveBeenCalledTimes(formaBloco ? 1 : 0);
+    expect(edicao.documento()?.preenchimentoDasVagas?.regraDeOcupacao?.codigo).toBe(
+      formaBloco ? 'P' : 'O',
+    );
+  },
+);

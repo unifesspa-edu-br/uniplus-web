@@ -1,5 +1,8 @@
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
-import { campoDoPonteiroDoPreenchimento } from './recusas-do-preenchimento-na-retificacao';
+import {
+  campoDoPonteiroDoPreenchimento,
+  grupoDaRecusaDoPreenchimento,
+} from './recusas-do-preenchimento-na-retificacao';
 
 type Visibilidade = { regras: boolean; bloco: boolean; ordem?: number; quadro?: number };
 
@@ -27,19 +30,16 @@ function criarGrupos() {
 
 type Grupos = ReturnType<typeof recusasPorGrupoDoPreenchimento>;
 
-function agrupar(
-  grupos: Grupos,
-  recusa: RecusaOrdenada,
-  visivel: Visibilidade,
-): void {
-  if (!/^\/preenchimentoDasVagas(?:\/|$)/.test(recusa.campo)) return;
+function agrupar(grupos: Grupos, recusa: RecusaOrdenada, visivel: Visibilidade): void {
+  const grupo = grupoDaRecusaDoPreenchimento(recusa.campo);
+  if (!grupo) return;
   const campo = campoDoPonteiroDoPreenchimento(recusa.campo);
   if (!estaVisivel(campo, visivel)) {
     grupos.semCampo.push(recusa);
     return;
   }
   if (typeof campo === 'object' && campo) return agruparLinha(grupos, campo, recusa);
-  destino(grupos, campo).push(recusa);
+  destino(grupos, campo, grupo).push(recusa);
 }
 
 function agruparLinha(
@@ -56,11 +56,7 @@ function estaVisivel(
   visivel: Visibilidade,
 ): boolean {
   if (campo && typeof campo === 'object') return linhaVisivel(campo, visivel);
-  return (
-    visivel.regras &&
-    (visivel.bloco ||
-      (!(campo && typeof campo === 'object') && campo !== 'ordem' && campo !== 'quadro'))
-  );
+  return visivel.regras && (visivel.bloco || (campo !== 'ordem' && campo !== 'quadro'));
 }
 
 function linhaVisivel(campo: { linha: string; indice: number }, visivel: Visibilidade): boolean {
@@ -68,13 +64,14 @@ function linhaVisivel(campo: { linha: string; indice: number }, visivel: Visibil
   return visivel.regras && visivel.bloco && (tamanho === undefined || campo.indice < tamanho);
 }
 
-function destino(grupos: Grupos, campo: string | null): RecusaOrdenada[] {
+function destino(
+  grupos: Grupos,
+  campo: string | null,
+  grupo: 'ocupacao' | 'quadro' | 'momento' | 'geral',
+): RecusaOrdenada[] {
   const destinos: Record<string, RecusaOrdenada[]> = {
-    ocupacao: grupos.ocupacao,
-    'regra-do-quadro': grupos.quadro,
-    momento: grupos.momento,
     ordem: grupos.ordem,
     quadro: grupos.blocoQuadro,
   };
-  return destinos[campo ?? ''] ?? grupos.semCampo;
+  return destinos[campo ?? ''] ?? (grupo === 'geral' ? grupos.semCampo : grupos[grupo]);
 }

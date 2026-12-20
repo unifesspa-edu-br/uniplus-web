@@ -8,6 +8,7 @@ import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
+import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
 
 const substitutos = [
   {
@@ -16,7 +17,11 @@ const substitutos = [
   },
   {
     provide: RegrasDeDistribuicaoDoDocumento,
-    useValue: { situacao: signal('pronta'), temOfertaAberta: signal(false) },
+    useFactory: () => ({
+      conjunto: conjuntoDoDocumentoParaTeste(),
+      situacao: signal('pronta'),
+      temOfertaAberta: signal(false),
+    }),
   },
 ];
 
@@ -60,8 +65,15 @@ function recusa(campo: string) {
 }
 
 function abrirSemBloco(temModalidade: boolean): void {
-  const documento = temModalidade ? { distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }] } : {};
-  TestBed.inject(RetificacaoEmEdicao).abrir({ id: 'p', versao: 1, etag: 'v', documento: documento as DocumentoDaConfiguracao });
+  const documento = temModalidade
+    ? { distribuicaoVagas: [{ modalidades: [{ codigo: 'A' }] }] }
+    : {};
+  TestBed.inject(RetificacaoEmEdicao).abrir({
+    id: 'p',
+    versao: 1,
+    etag: 'v',
+    documento: documento as DocumentoDaConfiguracao,
+  });
 }
 
 it.each([
@@ -101,14 +113,22 @@ const documentoComDuasLinhas = {
     regraDeOcupacao: { codigo: 'O', versao: '1' },
     regraDoQuadroDeRemanejamento: { codigo: 'Q', versao: '1' },
     ordemDeOcupacao: ['A', 'B'],
-    quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }, { modalidadeCodigo: 'B', destinos: [] }],
+    quadroDeRemanejamento: [
+      { modalidadeCodigo: 'A', destinos: [] },
+      { modalidadeCodigo: 'B', destinos: [] },
+    ],
   },
 } as unknown as DocumentoDaConfiguracao;
 
 it.each(['ordemDeOcupacao', 'quadroDeRemanejamento'])(
   'mostra e foca no alerta a recusa de índice inexistente em %s',
   (campo) => {
-    TestBed.inject(RetificacaoEmEdicao).abrir({ id: 'p', versao: 1, etag: 'v', documento: documentoComDuasLinhas });
+    TestBed.inject(RetificacaoEmEdicao).abrir({
+      id: 'p',
+      versao: 1,
+      etag: 'v',
+      documento: documentoComDuasLinhas,
+    });
     const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
     fixture.componentRef.setInput('recusas', [recusa(`${campo}/99`)]);
     fixture.detectChanges();

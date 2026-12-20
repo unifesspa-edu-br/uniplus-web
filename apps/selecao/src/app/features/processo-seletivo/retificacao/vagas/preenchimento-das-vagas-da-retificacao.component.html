@@ -6,8 +6,7 @@
         <sel-recusas-do-campo id="retificacao-preenchimento-geral" [recusas]="grupos().semCampo" />
       </div>
     }
-    @if (!escolha.conjunto().length) {
-    } @else if (situacao() !== 'pronta') {
+    @if (escolha.conjunto().length && situacao() !== 'pronta') {
       <p>
         {{
           situacao() === 'falhou'
@@ -18,7 +17,7 @@
       <button type="button" class="btn btn--secondary" (click)="tentarDeNovo()">
         Carregar de novo
       </button>
-    } @else {
+    } @else if (escolha.conjunto().length) {
       @if (distribuicao.temOfertaAberta()) {
         <p>
           O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas
@@ -27,8 +26,10 @@
         </p>
       }
       <fieldset class="step-card">
-        <legend>Preenchimento das vagas</legend>
+        <legend>Regras de preenchimento</legend>
         <div
+          role="group"
+          aria-label="Regra de ocupação das vagas"
           tabindex="-1"
           [attr.aria-invalid]="grupos().ocupacao.length ? 'true' : null"
           [attr.aria-describedby]="grupos().ocupacao.length ? 'retificacao-recusa-ocupacao' : null"
@@ -56,6 +57,8 @@
           />
         }
         <div
+          role="group"
+          aria-label="Regra do quadro de remanejamento"
           tabindex="-1"
           [attr.aria-invalid]="grupos().quadro.length ? 'true' : null"
           [attr.aria-describedby]="grupos().quadro.length ? 'retificacao-recusa-quadro' : null"
@@ -88,6 +91,8 @@
           grupos().momento.length
         ) {
           <div
+            role="group"
+            aria-label="Momento do remanejamento"
             tabindex="-1"
             [attr.aria-invalid]="grupos().momento.length ? 'true' : null"
             [attr.aria-describedby]="grupos().momento.length ? 'retificacao-recusa-momento' : null"
@@ -98,7 +103,6 @@
               legenda="Momento do remanejamento"
               [opcoes]="escolha.opcoes().momento"
               [escolhida]="escolha.escolha().regraDoMomento"
-              [mostraOpcaoUnica]="false"
               [aceitaSemRegra]="true"
               [somenteLeitura]="distribuicao.temOfertaAberta()"
               (escolher)="alterarRegra('momento', $event)"
