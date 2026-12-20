@@ -244,9 +244,10 @@
             formControlName="passoDoLancamento"
             [attr.aria-invalid]="haRecusaAtiva(doPasso) ? 'true' : null"
             [attr.aria-describedby]="
-              'cr-etapa-passo-ajuda-' +
-              posicao +
-              (doPasso.length > 0 ? ' cr-etapa-passo-erro-' + posicao : '')
+              idsDeDescricao(
+                'cr-etapa-passo-ajuda-' + posicao,
+                doPasso.length > 0 ? 'cr-etapa-passo-erro-' + posicao : null
+              )
             "
           />
           <p class="field__hint" [id]="'cr-etapa-passo-ajuda-' + posicao">

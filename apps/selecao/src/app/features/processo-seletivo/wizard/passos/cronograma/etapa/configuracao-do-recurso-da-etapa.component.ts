@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { RecursoDaEtapa } from '../../../processo-seletivo.models';
 import { algumaBancaEncerraORecurso } from '../../../shared/bancas/lista-de-bancas';
@@ -113,9 +114,8 @@ export class ConfiguracaoDoRecursoDaEtapaComponent {
 
   /** Os `id` que descrevem o controle: o que ele já tinha (`''` não conta) e as recusas dele, só dele. */
   protected descritoPor(controle: ControleComRecusa, ...outros: readonly string[]): string | null {
-    const recusas = this.recusasDe(controle).length > 0 ? [this.idDaRecusa(controle)] : [];
-    const ids = [...outros, ...recusas].filter((id) => id !== '');
-    return ids.length === 0 ? null : ids.join(' ');
+    const recusa = this.recusasDe(controle).length > 0 ? this.idDaRecusa(controle) : null;
+    return idsDeDescricao(...outros, recusa);
   }
 
   protected alterarParametro(alteracao: AlteracaoDosParametros): void {

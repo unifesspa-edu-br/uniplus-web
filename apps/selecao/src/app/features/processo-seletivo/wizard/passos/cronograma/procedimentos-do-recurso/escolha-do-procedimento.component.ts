@@ -16,6 +16,7 @@ import {
   RecusaDoCampoComponent,
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { RegraEscolhida } from '../../../documento/regra-escolhida';
 import { chaveDaRegra, regrasEscolhiveis } from '../../classificacao/regra-escolhivel';
@@ -119,14 +120,13 @@ export class EscolhaDoProcedimentoComponent {
   }
 
   protected descritoPor(): string | null {
-    const ids = [
+    return idsDeDescricao(
       this.idDoAvisoDoTipo(),
       this.linha().foraDoOferecido ? this.id('fora') : null,
       this.linha().ocorrencia > 0 ? this.id('repetido') : null,
       this.sugestaoEmTexto() === null ? null : this.id('sugestao'),
       this.comRecusa() ? this.id('recusa') : null,
-    ].filter((id) => id !== null);
-    return ids.length === 0 ? null : ids.join(' ');
+    );
   }
 
   protected id(parte: string): string {

@@ -1,10 +1,11 @@
 <fieldset
   class="field"
   [attr.aria-describedby]="
-    sufixo() +
-    '-itens-ajuda' +
-    (recusasDaLista('itensDeAvaliacao').length > 0 ? ' ' + sufixo() + '-itens-erro' : '') +
-    (somaForaDaNotaMaxima() ? ' ' + sufixo() + '-soma-erro' : '')
+    idsDeDescricao(
+      sufixo() + '-itens-ajuda',
+      recusasDaLista('itensDeAvaliacao').length > 0 ? sufixo() + '-itens-erro' : null,
+      somaForaDaNotaMaxima() ? sufixo() + '-soma-erro' : null
+    )
   "
 >
   <legend class="field__label">Itens de avaliação</legend>
@@ -120,7 +121,10 @@
   <fieldset
     class="field"
     [attr.aria-describedby]="
-      sufixo() + '-escala-ajuda' + (daEscala.length > 0 ? ' ' + sufixo() + '-escala-erro' : '')
+      idsDeDescricao(
+        sufixo() + '-escala-ajuda',
+        daEscala.length > 0 ? sufixo() + '-escala-erro' : null
+      )
     "
   >
     <legend class="field__label">Escala de atendimento</legend>

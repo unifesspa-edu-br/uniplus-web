@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import type { FormGroup } from '@angular/forms';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type {
   ItemDeAvaliacaoDaEtapa,
@@ -44,6 +45,7 @@ export class ItensDeAvaliacaoDaEtapaComponent {
   private readonly injector = inject(Injector);
   private readonly recusasDaEtapa = inject(RecusasDoServidorNasEtapas);
   protected readonly haRecusaAtiva = haRecusaAtiva;
+  protected readonly idsDeDescricao = idsDeDescricao;
 
   readonly grupo = input.required<FormGroup<EtapaForm>>();
   readonly posicao = input.required<number>();
@@ -126,11 +128,10 @@ export class ItensDeAvaliacaoDaEtapaComponent {
     recusas: readonly RecusaOrdenada[],
     falta: string | null,
   ): string | null {
-    const ids = [
-      ...(falta === null ? [] : [`${idDoCampo}-falta`]),
-      ...(recusas.length > 0 ? [`${idDoCampo}-erro`] : []),
-    ];
-    return ids.length === 0 ? null : ids.join(' ');
+    return idsDeDescricao(
+      falta === null ? null : `${idDoCampo}-falta`,
+      recusas.length > 0 ? `${idDoCampo}-erro` : null,
+    );
   }
 
   /** O nome do item para quem não o vê: o rótulo, ou a posição enquanto ele não tem rótulo. */
