@@ -33,6 +33,7 @@ export class ConformidadeEstruturalComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly prontidao = inject(ProntidaoDaPublicacao);
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
+  protected readonly idDoAviso = 'aviso-de-atualizacao-do-checklist';
 
   protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly rotuloDaDimensao = rotuloDaDimensao;
