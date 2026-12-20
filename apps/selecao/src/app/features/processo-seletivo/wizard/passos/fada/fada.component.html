@@ -17,7 +17,7 @@
       [valor]="leitura().aplicacao"
     />
   } @else {
-    <fieldset class="form-field">
+    <fieldset class="form-field" [attr.aria-describedby]="parada.idDoMotivo()">
       <legend class="label">
         Este processo seletivo aplica o Fator de Atenuação das Desigualdades de Acesso?
       </legend>
@@ -73,12 +73,16 @@
             ><select
               class="input"
               id="f-fada-regra"
-              [disabled]="catalogos.carregando() || !store.aceitaEdicao()"
+              [disabled]="bloqueios.regra.bloqueado()"
               [attr.aria-invalid]="
                 regraSemEscolha() || recusasDoCampo('regra').length > 0 ? 'true' : null
               "
               [attr.aria-describedby]="
-                descritoPor('regra', regraSemEscolha() ? 'f-fada-regra-falta' : null)
+                descritoPor(
+                  'regra',
+                  bloqueios.regra.motivo(),
+                  regraSemEscolha() ? 'f-fada-regra-falta' : null
+                )
               "
               (change)="escolherRegra($any($event.target).value)"
             >
@@ -91,6 +95,14 @@
                 </option>
               }
             </select>
+            @if (catalogos.carregando()) {
+              <span
+                class="field__hint"
+                [id]="ids.regrasCarregando"
+                [uiIndicadorDaLeitura]="catalogos.leitura"
+                >{{ textoDasRegras }}</span
+              >
+            }
             @if (regraSemEscolha()) {
               <span class="field__erro" role="alert" id="f-fada-regra-falta">{{
                 mensagemDaRegraSemEscolha
@@ -111,9 +123,9 @@
               step="0.0001"
               placeholder="1.20"
               [value]="store.draft().fada.fator"
-              [disabled]="!store.aceitaEdicao()"
+              [disabled]="parada.parada()"
               [attr.aria-invalid]="recusasDoCampo('fator').length > 0 ? 'true' : null"
-              [attr.aria-describedby]="descritoPor('fator')"
+              [attr.aria-describedby]="descritoPor('fator', parada.idDoMotivo())"
               (input)="alterarFator($any($event.target).value)"
             /><span class="field-hint">Ex.: 1.20 multiplica a nota final por 1,20.</span>
             @if (recusasDoCampo('fator').length > 0) {
@@ -127,9 +139,9 @@
             ><select
               class="input"
               id="f-fada-base-legal"
-              [disabled]="basesLegais.carregando() || !store.aceitaEdicao()"
+              [disabled]="bloqueios.baseLegal.bloqueado()"
               [attr.aria-invalid]="recusasDoCampo('baseLegal').length > 0 ? 'true' : null"
-              [attr.aria-describedby]="descritoPor('baseLegal')"
+              [attr.aria-describedby]="descritoPor('baseLegal', bloqueios.baseLegal.motivo())"
               (change)="escolherBaseLegal($any($event.target).value)"
             >
               <option value="" [selected]="store.draft().fada.baseLegalDoFadaId === ''">
@@ -144,6 +156,14 @@
                 </option>
               }
             </select>
+            @if (basesLegais.carregando()) {
+              <span
+                class="field__hint"
+                [id]="ids.basesLegaisCarregando"
+                [uiIndicadorDaLeitura]="basesLegais.leituraDasBasesLegais"
+                >{{ textoDasBasesLegais }}</span
+              >
+            }
             <!-- O que a norma diz, fora do seletor: dentro da opção, o texto se repetiria em
                  cada linha da lista. É por ele que se distinguem duas portarias parecidas. -->
             @if (basesLegais.descricaoDaSelecionada(); as descricao) {
@@ -167,9 +187,9 @@
               max="99.9999"
               step="0.0001"
               [value]="store.draft().fada.teto"
-              [disabled]="!store.aceitaEdicao()"
+              [disabled]="parada.parada()"
               [attr.aria-invalid]="recusasDoCampo('teto').length > 0 ? 'true' : null"
-              [attr.aria-describedby]="descritoPor('teto')"
+              [attr.aria-describedby]="descritoPor('teto', parada.idDoMotivo())"
               (input)="alterarTeto($any($event.target).value)"
             />
             @if (recusasDoCampo('teto').length > 0) {
@@ -186,6 +206,7 @@
               [attr.aria-describedby]="
                 descritoPor(
                   'dadoElegibilidade',
+                  parada.idDoMotivo(),
                   'f-fada-elegibilidade-ajuda',
                   dadoEscolhidoForaDoFormulario() !== null ? 'f-fada-elegibilidade-erro' : null
                 )
@@ -196,7 +217,7 @@
                   ? 'true'
                   : null
               "
-              [disabled]="!store.aceitaEdicao()"
+              [disabled]="parada.parada()"
               (change)="escolherDadoDeElegibilidade($any($event.target).value)"
             >
               <option value="" [selected]="store.draft().fada.dadoElegibilidadeCodigo === ''">
@@ -220,7 +241,7 @@
               processo deriva assim, sem depender do que só o formulário de isenção coleta. A
               publicação exige a escolha.
             </span>
-            @if (dadosDeElegibilidade().length === 0 && store.aceitaEdicao()) {
+            @if (dadosDeElegibilidade().length === 0) {
               <div class="alert alert--info" role="status" id="f-fada-elegibilidade-vazia">
                 @if (formularioMontado()) {
                   <p>
@@ -239,6 +260,8 @@
                   type="button"
                   class="btn btn--secondary btn--sm"
                   id="f-fada-ir-formularios"
+                  [attr.aria-disabled]="navegacao.bloqueado() || null"
+                  [attr.aria-describedby]="navegacao.motivo()"
                   (click)="irParaFormularios()"
                 >
                   Ir para o passo Formulários

@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
+  IndicadorDaLeituraDirective,
   FalhaDeLeituraComponent,
   FalhaDeLeituraDoCampoComponent,
   RecusaDoCampoComponent,
@@ -27,6 +28,14 @@ import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
 import { provePassoDoWizard } from '../../passo-do-wizard';
+import { bloqueioComMotivo } from '../../shared/bloqueio-com-motivo';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS } from '../../shared/motivo-da-indisponibilidade/texto-do-carregamento-dos-catalogos-de-regras';
+import {
+  bloqueiosDosCatalogosDoFada,
+  IDS_DO_MOTIVO_DO_FADA,
+  TEXTO_DAS_BASES_LEGAIS_CARREGANDO,
+} from './motivo-do-bloqueio-do-fada';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { gravarNoPasso, RESPOSTA_DESCARTADA } from '../../shared/gravacao/gravacao-no-passo';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
@@ -66,6 +75,7 @@ const MENSAGEM_SEM_CADASTRO =
   selector: 'sel-step-fada',
   standalone: true,
   imports: [
+    IndicadorDaLeituraDirective,
     FalhaDeLeituraComponent,
     FalhaDeLeituraDoCampoComponent,
     RecusaDoCampoComponent,
@@ -84,6 +94,18 @@ export class FadaPassoComponent {
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   private readonly catalogoDeDados = inject(CatalogoDeDados);
   protected readonly basesLegais = inject(BasesLegaisDoFada);
+  protected readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly bloqueios = bloqueiosDosCatalogosDoFada(
+    this.parada,
+    this.catalogos,
+    this.basesLegais,
+  );
+  protected readonly navegacao = bloqueioComMotivo([
+    { ativa: this.store.operacaoEmAndamento, valor: this.parada.idDoMotivo },
+  ]);
+  protected readonly ids = IDS_DO_MOTIVO_DO_FADA;
+  protected readonly textoDasRegras = TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS;
+  protected readonly textoDasBasesLegais = TEXTO_DAS_BASES_LEGAIS_CARREGANDO;
   private readonly destroyRef = inject(DestroyRef);
   private readonly cadastro = inject(CadastroInicial);
   private readonly problemI18n = inject(ProblemI18nService);
@@ -106,7 +128,7 @@ export class FadaPassoComponent {
     effect(() => {
       const aplica = this.store.draft().fada.aplica;
       if (this.aplica.value !== aplica) this.aplica.setValue(aplica, { emitEvent: false });
-      const editavel = this.store.aceitaEdicao();
+      const editavel = !this.parada.parada();
       if (editavel && this.aplica.disabled) this.aplica.enable({ emitEvent: false });
       if (!editavel && this.aplica.enabled) this.aplica.disable({ emitEvent: false });
     });
