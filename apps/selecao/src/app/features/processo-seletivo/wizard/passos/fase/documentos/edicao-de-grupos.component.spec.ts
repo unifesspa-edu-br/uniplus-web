@@ -304,8 +304,8 @@ describe('Edição de grupos de documentos', () => {
       liberada.set(false);
       fixture.detectChanges();
       expect(grupo(draft)).toBeDefined();
-      expect(botao(tela, 'Incluir documento')?.disabled).toBe(true);
-      expect(botao(tela, 'Retirar do grupo')?.disabled).toBe(true);
+      expect(botao(tela, 'Incluir documento')?.getAttribute('aria-disabled')).toBe('true');
+      expect(botao(tela, 'Retirar do grupo')?.getAttribute('aria-disabled')).toBe('true');
     });
 
     it('troca a quantidade mínima e avisa', () => {

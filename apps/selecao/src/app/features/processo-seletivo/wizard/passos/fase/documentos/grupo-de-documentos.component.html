@@ -1,6 +1,17 @@
-<fieldset>
+<fieldset [attr.aria-describedby]="idDoMotivo()">
   <legend>{{ resumo() }}</legend>
-  <fieldset [disabled]="desabilitado() || situacao() !== 'pronto'">
+  <fieldset
+    [disabled]="desabilitado() || situacao() !== 'pronto'"
+    [attr.aria-describedby]="
+      desabilitado()
+        ? null
+        : situacao() === 'carregando'
+          ? idDoGrupo() + '-carregando'
+          : situacao() === 'falhou'
+            ? falha.id
+            : null
+    "
+  >
     <legend>Como os documentos são combinados</legend>
     @for (forma of formasDoGrupo(); track forma.codigo) {
       <label class="radio">
@@ -17,9 +28,11 @@
     }
   </fieldset>
   @if (situacao() === 'carregando') {
-    <p role="status" [uiIndicadorDaLeitura]="leitura">Carregando as formas de comprovação.</p>
+    <p role="status" [id]="idDoGrupo() + '-carregando'" [uiIndicadorDaLeitura]="leitura">
+      Carregando as formas de comprovação.
+    </p>
   }
-  <ui-falha-de-leitura-do-campo [leitura]="leitura" />
+  <ui-falha-de-leitura-do-campo #falha [leitura]="leitura" />
   @if (grupo().forma === 'QUANTIDADE_MINIMA_DE_ITENS') {
     <div class="form-field">
       <label class="label" [attr.for]="'quantidade-' + grupo().identificadorNoRascunho"
@@ -64,15 +77,21 @@
         <button
           type="button"
           class="btn btn--tertiary"
-          [disabled]="desabilitado() || itens().length <= 1"
+          [attr.aria-disabled]="bloqueioDeRetirada.bloqueado() ? 'true' : null"
+          [attr.aria-describedby]="bloqueioDeRetirada.motivo()"
           [attr.aria-label]="'Retirar do grupo: ' + item.nome"
-          (click)="retirar.emit(item.identificador)"
+          (click)="retirarDocumento(item.identificador)"
         >
           Retirar do grupo
         </button>
       </li>
     }
   </ul>
+  @if (itens().length <= 1) {
+    <p class="field__hint" [id]="idDoGrupo() + '-minimo'">
+      Um grupo precisa manter pelo menos um documento.
+    </p>
+  }
   <label class="label" [attr.for]="'incluir-' + grupo().identificadorNoRascunho"
     >Documento a incluir</label
   >
@@ -80,6 +99,7 @@
     class="select"
     [id]="'incluir-' + grupo().identificadorNoRascunho"
     [disabled]="desabilitado() || disponiveis().length === 0"
+    [attr.aria-describedby]="disponiveis().length === 0 ? idDoGrupo() + '-indisponiveis' : null"
     [value]="documentoEscolhido()"
     (change)="documentoEscolhido.set($any($event.target).value)"
   >
@@ -88,13 +108,25 @@
       <option [value]="item.identificador">{{ item.nome }}</option>
     }
   </select>
+  @if (disponiveis().length === 0) {
+    <p class="field__hint" [id]="idDoGrupo() + '-indisponiveis'">
+      Não há outro documento fora de grupo, da mesma etapa e do mesmo formulário, para incluir neste
+      grupo.
+    </p>
+  }
   <button
     type="button"
     class="btn btn--secondary"
-    [disabled]="desabilitado() || documentoEscolhido() === ''"
+    [attr.aria-disabled]="bloqueioDeInclusao.bloqueado() ? 'true' : null"
+    [attr.aria-describedby]="bloqueioDeInclusao.motivo()"
     (click)="incluirEscolhido()"
   >
     Incluir documento
   </button>
+  @if (documentoEscolhido() === '') {
+    <span class="sr-only" [id]="idDoGrupo() + '-escolha'"
+      >Escolha um documento antes de incluí-lo no grupo.</span
+    >
+  }
   <ng-content></ng-content>
 </fieldset>

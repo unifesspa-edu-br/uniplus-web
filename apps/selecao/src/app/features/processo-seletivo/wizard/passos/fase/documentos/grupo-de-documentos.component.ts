@@ -19,6 +19,9 @@ import type { FormaDeComprovacaoDto } from '@uniplus/shared-data/selecao';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { RegraDeComprovacao } from '../../../processo-seletivo.models';
+import { bloqueioComMotivo } from '../../../shared/bloqueio-com-motivo';
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
+import { FaseEmEdicao } from '../fase-em-edicao';
 
 export interface DocumentoDoGrupo {
   readonly identificador: string;
@@ -34,6 +37,7 @@ type FormaDoGrupo = 'TODOS_OS_ITENS' | 'QUANTIDADE_MINIMA_DE_ITENS';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GrupoDeDocumentosComponent {
+  private readonly fase = inject(FaseEmEdicao, { optional: true });
   protected readonly idsDeDescricao = idsDeDescricao;
   readonly grupo = input.required<RegraDeComprovacao>();
   readonly recusasDaQuantidade = input<readonly RecusaDoCampo[]>([]);
@@ -43,6 +47,7 @@ export class GrupoDeDocumentosComponent {
   readonly situacao = input.required<'carregando' | 'pronto' | 'falhou'>();
   readonly erro = input<string | null>(null);
   readonly desabilitado = input(false);
+  readonly idDoMotivo = input<string | null>(null);
   readonly formaChange = output<FormaDoGrupo>();
   readonly quantidadeChange = output<number>();
   readonly retirar = output<string>();
@@ -57,6 +62,26 @@ export class GrupoDeDocumentosComponent {
     assunto: 'as formas de comprovação',
   });
   readonly documentoEscolhido = signal('');
+  readonly idDoGrupo = computed(() => {
+    const id = this.grupo().identificadorNoRascunho;
+    return this.fase?.idDaFase(`grupo-${id}`) ?? `grupo-${id}`;
+  });
+  readonly motivoDaEdicao = razaoDaEdicaoParada(
+    () => this.desabilitado(),
+    () => this.idDoMotivo(),
+  );
+  readonly bloqueioDeRetirada = bloqueioComMotivo([
+    this.motivoDaEdicao,
+    { ativa: () => this.itens().length <= 1, valor: () => this.idDoGrupo() + '-minimo' },
+  ]);
+  readonly bloqueioDeInclusao = bloqueioComMotivo([
+    this.motivoDaEdicao,
+    {
+      ativa: () => this.disponiveis().length === 0,
+      valor: () => this.idDoGrupo() + '-indisponiveis',
+    },
+    { ativa: () => this.documentoEscolhido() === '', valor: () => this.idDoGrupo() + '-escolha' },
+  ]);
   readonly quantidadeDigitada = signal<string | null>(null);
   readonly formasDoGrupo = computed(() =>
     this.formas().filter((forma) => forma.codigo !== 'DOCUMENTO'),
@@ -99,9 +124,15 @@ export class GrupoDeDocumentosComponent {
   }
 
   incluirEscolhido(): void {
+    if (this.bloqueioDeInclusao.bloqueado()) return;
     const identificador = this.documentoEscolhido();
     if (identificador === '') return;
     this.incluir.emit(identificador);
     this.documentoEscolhido.set('');
+  }
+
+  retirarDocumento(identificador: string): void {
+    if (this.bloqueioDeRetirada.bloqueado()) return;
+    this.retirar.emit(identificador);
   }
 }
