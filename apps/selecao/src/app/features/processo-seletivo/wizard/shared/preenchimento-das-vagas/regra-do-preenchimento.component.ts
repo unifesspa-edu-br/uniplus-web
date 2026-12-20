@@ -26,6 +26,7 @@ export class RegraDoPreenchimentoComponent {
   readonly aceitaSemRegra = input(false);
   readonly recusas = input<readonly RecusaDoCampo[]>([]);
   readonly somenteLeitura = input(false);
+  readonly desabilitado = input(false);
   readonly escolher = output<RegraEscolhida | null>();
   protected readonly id = `regra-preenchimento-${++proximoId}`;
   protected readonly selecionada = computed(() =>

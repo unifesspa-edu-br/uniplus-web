@@ -64,7 +64,11 @@ function configurar(escolha: ReturnType<typeof criarEscolha>, store: object, est
 
 function montar() {
   const escolha = criarEscolha();
-  const store = { emConsulta: signal(false), remoteSnapshot: signal<object | null>(null) };
+  const store = {
+    emConsulta: signal(false),
+    aceitaEdicao: signal(true),
+    remoteSnapshot: signal<object | null>(null),
+  };
   const estado = { distribuicoes: signal<object[]>([{}]) };
   configurar(escolha, store, estado);
   const fixture = TestBed.createComponent(PreenchimentoDasVagasDoPassoComponent);
@@ -72,6 +76,19 @@ function montar() {
 }
 
 describe('Preenchimento das vagas', () => {
+  it('desabilita as regras durante a gravação e habilita ao terminar', () => {
+    const p = montar();
+    const opcoes = [regra, { ...regra, codigo: 'S' }];
+    p.escolha.opcoes.set({ ocupacao: opcoes, quadro: opcoes, momento: opcoes });
+    p.store.aceitaEdicao.set(false);
+    p.fixture.detectChanges();
+    const radios = Array.from(p.tela.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(radios.length).toBe(7);
+    expect(radios.every((radio) => radio.disabled)).toBe(true);
+    p.store.aceitaEdicao.set(true);
+    p.fixture.detectChanges();
+    expect(radios.every((radio) => !radio.disabled)).toBe(true);
+  });
   it('mostra a ordem e o quadro da regra fechada sem controles editáveis', () => {
     const p = montar();
     p.fixture.detectChanges();
