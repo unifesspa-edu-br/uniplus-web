@@ -25,6 +25,13 @@ import {
 } from './decisao-das-inscricoes.testing';
 import { proverVocabulariosDaApuracao } from './vocabularios-da-apuracao.testing';
 
+// O limite real estoura o prazo ao desenhar todas as linhas; 1.000, 1.001 e 2.400
+// inscrições são verificadas sem tabela em pedido-de-deferimento.spec.ts e deferimento-em-conjunto.spec.ts.
+vi.mock('@uniplus/shared-data/selecao', async (original) => ({
+  ...(await original<typeof import('@uniplus/shared-data/selecao')>()),
+  INSCRICOES_POR_PEDIDO: 20,
+}));
+
 const url =
   '/api/selecao/processos-seletivos/processo/fases/fase/bancas/banca/apuracao-da-homologacao';
 const capacidades = {
