@@ -4,6 +4,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -75,6 +76,13 @@ export class JanelaDeAceiteComponent {
   readonly aceitar = output<void>();
   readonly continuarSem = output<void>();
   readonly tentarNovamente = output<void>();
+  protected readonly enviando = computed(() => {
+    const estado = this.estado();
+    return estado.tipo === 'apresentando' && estado.enviando;
+  });
+  protected readonly operacaoEmCurso = computed(() => {
+    return this.enviando() ? 'Aguarde o registro do aceite do termo terminar.' : null;
+  });
   protected readonly controle = new FormControl(false, { nonNullable: true });
   protected readonly tentou = signal(false);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -99,6 +107,7 @@ export class JanelaDeAceiteComponent {
   }
 
   protected confirmar(): void {
+    if (this.enviando()) return;
     if (this.controle.value) return this.aceitar.emit();
     this.tentou.set(true);
     const caixa =
@@ -108,6 +117,11 @@ export class JanelaDeAceiteComponent {
       () => caixa?.closest('.ui-versao-do-texto__aceite')?.scrollIntoView?.({ block: 'end' }),
       { injector: this.injector },
     );
+  }
+
+  protected continuarSemEnvio(): void {
+    if (this.enviando()) return;
+    this.continuarSem.emit();
   }
 
   protected mudouVisibilidade(visivel: boolean): void {

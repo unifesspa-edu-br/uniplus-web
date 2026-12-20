@@ -108,15 +108,44 @@ describe('JanelaDeAceiteComponent', () => {
       'O termo mudou',
     );
     expect(aviso.querySelector('[role=alert]')).toBeNull();
+  });
+
+  it('associa os botões à mensagem durante o envio', () => {
+    const { host } = montar({ ...apresentando, enviando: true });
     const botao = exigir(host.querySelector<HTMLButtonElement>('[aria-busy=true]'));
-    expect(botao.disabled).toBe(true);
-    expect(exigir(host.querySelector<HTMLButtonElement>('[aria-label="Fechar"]')).disabled).toBe(
-      true,
+    expect(botao.disabled).toBe(false);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    const fechar = exigir(host.querySelector<HTMLButtonElement>('[aria-label="Fechar"]'));
+    expect(fechar.getAttribute('aria-disabled')).toBe('true');
+    expect(host.querySelector('#' + fechar.getAttribute('aria-describedby'))?.textContent).toBe(
+      'Aguarde o registro do aceite do termo terminar.',
     );
-    const continuar = Array.from(host.querySelectorAll('button')).find((elemento) =>
-      elemento.textContent?.includes('Continuar sem'),
+    const continuar = exigir(host.querySelector<HTMLButtonElement>('.btn--quebrar-linha'));
+    expect(continuar.disabled).toBe(false);
+    expect(continuar.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
+    expect(continuar.getAttribute('aria-describedby')).toBe(
+      fechar.getAttribute('aria-describedby'),
     );
-    expect(exigir(continuar).disabled).toBe(true);
+  });
+
+  it('recusa os cliques no rodapé durante o envio', () => {
+    const { fixture, host } = montar();
+    const aceitar = vi.fn();
+    const continuar = vi.fn();
+    fixture.componentInstance.aceitar.subscribe(aceitar);
+    fixture.componentInstance.continuarSem.subscribe(continuar);
+    exigir(host.querySelector<HTMLInputElement>('input[type=checkbox]')).click();
+    fixture.componentRef.setInput('estado', { ...apresentando, enviando: true });
+    fixture.detectChanges();
+    const botao = exigir(host.querySelector<HTMLButtonElement>('[aria-busy=true]'));
+    const secundario = exigir(host.querySelector<HTMLButtonElement>('.btn--quebrar-linha'));
+    expect(botao.disabled).toBe(false);
+    expect(secundario.disabled).toBe(false);
+    botao.click();
+    secundario.click();
+    expect(aceitar).not.toHaveBeenCalled();
+    expect(continuar).not.toHaveBeenCalled();
   });
 
   it('identifica os perfis protegidos', () => {

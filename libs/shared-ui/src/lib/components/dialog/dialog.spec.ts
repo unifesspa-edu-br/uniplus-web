@@ -105,21 +105,90 @@ describe('DialogComponent', () => {
     expect(componente.visible()).toBe(false);
   });
 
-  /**
-   * Sem isto, sair fecharia o diálogo por um caminho que quem o abriu não vê:
-   * o estado do pai continuaria dizendo "aberto" enquanto a tela já não o
-   * mostra — e a operação que o diálogo anuncia segue correndo sem aviso.
-   */
-  it('recusa Esc e desabilita o botão quando não é dispensável', () => {
-    fixture.componentRef.setInput('dismissible', false);
-    componente.visible.set(true);
-    fixture.detectChanges();
+  it('mantém o botão acessível e descreve a operação', () => {
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
+    abrir();
+    const regiao = elementoDialogo().querySelector('.sr-only[aria-live]');
+    expect(botaoFechar().disabled).toBe(false);
+    expect(botaoFechar().tabIndex).toBeGreaterThanOrEqual(0);
+    expect(botaoFechar().getAttribute('aria-disabled')).toBe('true');
+    expect(botaoFechar().getAttribute('aria-describedby')).toBe(regiao?.id);
+    expect(regiao?.textContent).toBe('Aguarde.');
+    expect(regiao?.getAttribute('aria-live')).toBe('polite');
+    expect(regiao?.getAttribute('aria-atomic')).toBe('true');
+    expect(regiao?.hasAttribute('role')).toBe(false);
+    expect(elementoDialogo().querySelector('[role="status"]')).toBeNull();
+  });
 
-    const evento = esc();
-
-    expect(evento.defaultPrevented).toBe(true);
+  it('recusa clique no botão durante a operação', () => {
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
+    abrir();
+    botaoFechar().click();
     expect(componente.visible()).toBe(true);
-    expect(botaoFechar().disabled).toBe(true);
+  });
+
+  it('recusa Esc e impede fechamento nativo durante a operação', () => {
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
+    abrir();
+    expect(esc().defaultPrevented).toBe(true);
+    expect(componente.visible()).toBe(true);
+    expect(elementoDialogo().getAttribute('closedby')).toBe('none');
+    fixture.componentRef.setInput('operacaoEmCurso', null);
+    fixture.detectChanges();
+    expect(elementoDialogo().hasAttribute('closedby')).toBe(false);
+  });
+
+  it('mantém a região e atualiza a frase da operação', () => {
+    abrir();
+    const regiao = elementoDialogo().querySelector('.sr-only[aria-live]');
+    expect(regiao).not.toBeNull();
+    expect(regiao?.textContent).toBe('');
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
+    fixture.detectChanges();
+    expect(regiao?.textContent).toBe('Aguarde.');
+    fixture.componentRef.setInput('operacaoEmCurso', null);
+    fixture.detectChanges();
+    expect(regiao?.textContent).toBe('');
+  });
+
+  it('restaura o fechamento após a operação', () => {
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
+    abrir();
+    fixture.componentRef.setInput('operacaoEmCurso', null);
+    fixture.detectChanges();
+    expect(botaoFechar().hasAttribute('aria-disabled')).toBe(false);
+    expect(botaoFechar().hasAttribute('aria-describedby')).toBe(false);
+    botaoFechar().click();
+    expect(componente.visible()).toBe(false);
+  });
+
+  it('recusa clique e Esc quando não é dispensável', () => {
+    fixture.componentRef.setInput('dismissible', false);
+    abrir();
+    expect(botaoFechar().getAttribute('aria-disabled')).toBe('true');
+    expect(botaoFechar().tabIndex).toBeGreaterThanOrEqual(0);
+    expect(botaoFechar().hasAttribute('aria-describedby')).toBe(false);
+    botaoFechar().click();
+    expect(esc().defaultPrevented).toBe(true);
+    expect(componente.visible()).toBe(true);
+  });
+
+  it('permite saída apenas pelo rodapé ou pelo controle de visibilidade', () => {
+    fixture.componentRef.setInput('saidaSoPeloRodape', true);
+    abrir();
+    expect(elementoDialogo().querySelector('[aria-label="Fechar"]')).toBeNull();
+    expect(esc().defaultPrevented).toBe(true);
+    expect(elementoDialogo().getAttribute('closedby')).toBe('none');
+    componente.visible.set(false);
+    fixture.detectChanges();
+    expect(elementoDialogo().open).toBe(false);
+  });
+
+  it('focaliza o botão ao abrir durante a operação', async () => {
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
+    abrir();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(botaoFechar());
   });
 
   /** Sem isto, o Esc tardio fecha o elemento sem passar pelo `cancel`: o navegador não o recusa. */

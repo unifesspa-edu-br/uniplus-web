@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { MotivoDialogComponent } from './motivo-dialog.component';
 import { marcarRecusaDoServidor } from '../../shared/formulario';
 
@@ -109,7 +110,10 @@ describe('MotivoDialogComponent', () => {
     expect(botao.getAttribute('aria-disabled')).toBe('true');
     expect(botao.getAttribute('aria-busy')).toBe('true');
     expect(host.querySelector('[role="status"]')?.textContent).toContain('Enviando decisão');
-    expect((host.querySelector('.btn--tertiary') as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (host.querySelector('.uni-dialog__footer .btn--tertiary') as HTMLButtonElement).disabled,
+    ).toBe(true);
+    esperarFecharIndisponivel(host.querySelector('dialog') as HTMLDialogElement);
     botao.click();
     (host.querySelector('dialog') as HTMLDialogElement).dispatchEvent(
       new Event('cancel', { cancelable: true }),

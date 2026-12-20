@@ -39,7 +39,7 @@ export function descreverTempoRestante(segundos: number): string {
       [visible]="aberto()"
       heading="Sua sessão está perto de acabar"
       describedBy="aviso-de-sessao-perto-de-vencer-texto"
-      [dismissible]="false"
+      [saidaSoPeloRodape]="true"
     >
       <div id="aviso-de-sessao-perto-de-vencer-texto">
         <p role="status">A sessão acaba em {{ tempoRestante() }}.</p>

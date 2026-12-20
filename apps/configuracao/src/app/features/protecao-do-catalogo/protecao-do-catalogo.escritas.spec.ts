@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
@@ -149,7 +150,7 @@ describe('ProtecaoDoCatalogoPage — escritas pela interface', () => {
     expect(botao('ui-dialog dialog button', 'Cancelar').disabled).toBe(true);
     const dialogo = elemento<HTMLDialogElement>('ui-dialog dialog');
     const fechar = elemento<HTMLButtonElement>('ui-dialog button[aria-label="Fechar"]');
-    expect(fechar.disabled).toBe(true);
+    esperarFecharIndisponivel(dialogo);
     fechar.click();
     dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
     confirmar.click();

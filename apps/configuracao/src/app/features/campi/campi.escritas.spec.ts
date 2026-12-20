@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { LISTA_URL, ESCRITA_URL, campusSeed, PaginaDeCampi } from './campi.testing';
 import {
   situacaoDoBotao,
@@ -90,9 +91,7 @@ describe('CampiPage — escritas pela interface', () => {
     expect(confirmar.getAttribute('aria-disabled')).toBe('true');
     expect(confirmar.getAttribute('aria-busy')).toBe('true');
     const dialogo = pagina.elemento<HTMLDialogElement>('cfg-confirmacao-de-remocao dialog');
-    expect(dialogo.querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')?.disabled).toBe(
-      true,
-    );
+    esperarFecharIndisponivel(dialogo);
     dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
     await pagina.propagar();
     expect(pagina.edicao.confirmando()).toBe(true);

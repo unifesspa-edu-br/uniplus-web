@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import {
   ESCRITA,
   ID,
@@ -66,10 +67,7 @@ describe('InstituicaoPage — escritas pela interface', () => {
       expect(p.confirmar().getAttribute('aria-busy')).toBe('true');
       expect(document.activeElement).toBe(p.confirmar());
       expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
-      expect(
-        p.dialogoDeRemocao().querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')
-          ?.disabled,
-      ).toBe(true);
+      esperarFecharIndisponivel(p.dialogoDeRemocao());
       expect(p.remover().matches(':disabled')).toBe(true);
       p.dialogoDeRemocao().dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();

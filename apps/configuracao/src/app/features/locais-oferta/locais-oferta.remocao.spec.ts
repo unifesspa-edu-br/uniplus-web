@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { TestBed } from '@angular/core/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -48,9 +49,7 @@ describe('Remoção de locais de oferta', () => {
     expect(confirmarRemocao().getAttribute('aria-disabled')).toBe('true');
     expect(confirmarRemocao().getAttribute('aria-busy')).toBe('true');
     expect(document.activeElement).toBe(confirmarRemocao());
-    expect(
-      dialogoDaRemocao().querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')?.disabled,
-    ).toBe(true);
+    esperarFecharIndisponivel(dialogoDaRemocao());
     expect(indisponivel(pagina, '[data-testid="confirm-dialog-cancel"]')).toBe(true);
     dialogoDaRemocao().dispatchEvent(new Event('cancel', { cancelable: true }));
     await propagar();

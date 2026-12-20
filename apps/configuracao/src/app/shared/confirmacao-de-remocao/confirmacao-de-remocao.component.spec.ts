@@ -1,3 +1,4 @@
+import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ConfirmacaoDeRemocaoComponent } from './confirmacao-de-remocao.component';
@@ -60,9 +61,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
     expect(confirmar().getAttribute('aria-disabled')).toBe('true');
     expect(confirmar().getAttribute('aria-busy')).toBe('true');
     expect(cancelar().disabled).toBe(true);
-    expect(raiz().querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')?.disabled).toBe(
-      true,
-    );
+    esperarFecharIndisponivel(raiz());
   });
 
   it('mostra a recusa e o botão volta a aceitar a confirmação', () => {
