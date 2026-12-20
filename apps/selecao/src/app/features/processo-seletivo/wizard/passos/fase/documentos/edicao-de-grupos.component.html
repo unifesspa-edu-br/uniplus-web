@@ -68,6 +68,7 @@
         (criterioChange)="grupos.trocarCriterio(grupo.identificadorNoRascunho, $event)"
       />
       <sel-consequencia-e-normas
+        [idDoMotivo]="cronograma.idDoMotivo()"
         referenciaDaNorma="Norma que exige o grupo"
         [idDaConsequencia]="'consequencia-' + grupo.identificadorNoRascunho"
         [idDasNormas]="'normas-' + grupo.identificadorNoRascunho"

@@ -48,6 +48,13 @@ export class ConsequenciaENormasComponent {
   );
   readonly obrigatorio = input(true);
   readonly desabilitado = input(false);
+  readonly idDoMotivo = input<string | null>(null);
+  protected readonly idsDaDescricaoDasNormas = computed(() =>
+    idsDeDescricao(
+      this.recusasDasNormas().length ? this.idDasNormas() + '-recusas' : null,
+      this.desabilitado() ? this.idDoMotivo() : null,
+    ),
+  );
   readonly referenciaDaNorma = input('Norma que exige o documento');
   readonly consequenciaChange = output<string>();
   readonly basesChange = output<readonly BaseLegalConfig[]>();

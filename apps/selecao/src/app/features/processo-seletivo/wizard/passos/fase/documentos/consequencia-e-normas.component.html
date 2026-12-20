@@ -32,7 +32,7 @@
   tabindex="-1"
   [id]="idDasNormas() + '-grupo'"
   aria-label="Normas"
-  [attr.aria-describedby]="recusasDasNormas().length ? idDasNormas() + '-recusas' : null"
+  [attr.aria-describedby]="idsDaDescricaoDasNormas()"
 >
   <ui-recusa-do-campo [id]="idDasNormas() + '-recusas'" [recusas]="recusasDasNormas()" />
   <insc-normas-do-documento
@@ -40,6 +40,7 @@
     [bases]="bases()"
     [idBase]="idDasNormas()"
     [disabled]="desabilitado()"
+    [idDoMotivo]="idDoMotivo()"
     [minimo]="1"
     [textos]="textos()"
     [referenciaObrigatoria]="false"
