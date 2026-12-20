@@ -13,7 +13,9 @@ import {
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { BancaDeclarada } from '../../modelos/banca.models';
+import { bloqueioComMotivo } from '../bloqueio-com-motivo';
 import { novaChave } from '../chaves/chave-local';
+import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
 import { bancaDoCampo } from './campo-da-banca';
@@ -53,6 +55,10 @@ export class ListaDeBancasComponent {
   readonly idBase = input.required<string>();
   readonly idRecusas = input<string>();
   readonly edicaoLiberada = input(true);
+  readonly idDoAvisoDaIndisponibilidade = input<string | null>(null);
+  protected readonly bloqueio = bloqueioComMotivo([
+    razaoDaEdicaoParada(() => !this.edicaoLiberada(), this.idDoAvisoDaIndisponibilidade),
+  ]);
   readonly chavesReservadas = input<ReadonlySet<string>>(new Set());
   readonly permiteReordenar = input(true);
   readonly textoDoGrupo = input('Bancas do mesmo tipo julgam em paralelo.');
@@ -92,6 +98,7 @@ export class ListaDeBancasComponent {
   }
 
   protected acrescentar(): void {
+    if (this.bloqueio.bloqueado()) return;
     const tipoBancaId = this.tipoSelecionado();
     if (!tipoBancaId) {
       this.faltaTipo.set(true);

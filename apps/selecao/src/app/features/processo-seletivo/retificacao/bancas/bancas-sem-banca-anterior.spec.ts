@@ -76,7 +76,8 @@ describe('Primeira banca de fase ou etapa publicada', () => {
       const anterior = structuredClone(edicao.documento());
       expect(secaoDaParte.textContent).toContain('Fase concluída: só consulta.');
       expect(seletor.disabled).toBe(true);
-      expect(botao.disabled).toBe(true);
+      expect(botao.disabled).toBe(false);
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
       botao.click();
       expect(edicao.documento()).toEqual(anterior);
     },
@@ -89,7 +90,8 @@ describe('Primeira banca de fase ou etapa publicada', () => {
     const { botao } = controles(secaoDaFase);
     const anterior = structuredClone(edicao.documento());
     expect(secaoDaFase.textContent).toContain('Andamento da fase indisponível: só consulta.');
-    expect(botao.disabled).toBe(true);
+    expect(botao.disabled).toBe(false);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
     botao.click();
     expect(edicao.documento()).toEqual(anterior);
   });
