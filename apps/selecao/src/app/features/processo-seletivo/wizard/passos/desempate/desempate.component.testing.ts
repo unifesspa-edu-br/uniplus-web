@@ -13,6 +13,7 @@ import {
 } from '../../shared/valores-do-catalogo.testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
@@ -158,10 +159,10 @@ const PROVEDORES = [
   { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
 ];
 
-async function configurarModulo(): Promise<void> {
+async function configurarModulo(provedores: Provider[]): Promise<void> {
   await TestBed.configureTestingModule({
     imports: [DesempatePassoComponent],
-    providers: PROVEDORES,
+    providers: [...PROVEDORES, ...provedores],
   }).compileComponents();
 }
 
@@ -176,8 +177,10 @@ function responderCatalogos(controller: HttpTestingController): void {
 }
 
 /** Monta o passo com o catálogo de dados já respondido e a etapa pontuada gravada. */
-export async function montarPassoDeDesempate(): Promise<PassoDeDesempate> {
-  await configurarModulo();
+export async function montarPassoDeDesempate(
+  provedores: Provider[] = [],
+): Promise<PassoDeDesempate> {
+  await configurarModulo(provedores);
   const fixture = TestBed.createComponent(DesempatePassoComponent);
   const store = TestBed.inject(ProcessoSeletivoStore);
   const controller = TestBed.inject(HttpTestingController);

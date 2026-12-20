@@ -85,11 +85,13 @@ export class EdicaoDosCriterios {
   }
 
   acrescentar(): void {
+    if (!this.store.aceitaEdicao()) return;
     this.gravarNoRascunho([...this.criterios(), CRITERIO_VAZIO]);
     this.anunciar(`Critério ${this.criterios().length} acrescentado ao fim da lista.`);
   }
 
   remover(indice: number): void {
+    if (!this.store.aceitaEdicao()) return;
     this.gravarNoRascunho(this.criterios().filter((_, item) => item !== indice));
     this.remapearPosicoes((anterior) =>
       anterior === indice ? null : anterior > indice ? anterior - 1 : anterior,
@@ -110,9 +112,10 @@ export class EdicaoDosCriterios {
    *
    * O foco acompanha o critério movido, e não a posição: as linhas são reusadas por posição, e
    * sem isto o botão que continuava focado passava a operar OUTRO critério, sem nada anunciar.
-   * No topo e no fim o botão correspondente fica indisponível, e o foco vai para o par dele.
+   * No topo e no fim o botão correspondente permanece no foco.
    */
   mover(indice: number, delta: number): void {
+    if (!this.store.aceitaEdicao()) return;
     const ordem = [...this.criterios()];
     const destino = indice + delta;
     if (destino < 0 || destino >= ordem.length) return;
@@ -121,7 +124,7 @@ export class EdicaoDosCriterios {
     this.gravarNoRascunho(ordem);
     this.remapearPosicoes((anterior) => posicaoAposATroca(anterior, indice, destino));
     this.anunciar(`Critério movido para a posição ${destino + 1} de ${ordem.length}.`);
-    this.focarSetaDoMovido(delta, `desemp-subir-${destino}`, `desemp-descer-${destino}`);
+    focarAposRenderizar(this.injector, `desemp-${delta < 0 ? 'subir' : 'descer'}-${destino}`);
   }
 
   /** O botão que moveu fica no lugar certo do foco; no limite da lista, o foco vai ao par dele. */

@@ -1,3 +1,5 @@
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS } from '../../shared/motivo-da-indisponibilidade/texto-do-carregamento-dos-catalogos-de-regras';
 import { ChangeDetectionStrategy, Component, computed, inject, Injector } from '@angular/core';
 import { FalhaDeLeituraComponent } from '@uniplus/shared-ui/components';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
@@ -44,6 +46,8 @@ import { mensagensDoDesempate } from './validacao-do-desempate';
   ],
 })
 export class DesempatePassoComponent {
+  protected readonly paradaDaEdicao = paradaDaEdicaoDoPasso();
+  protected readonly textoDoCarregamento = TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS;
   readonly store = inject(ProcessoSeletivoStore);
   readonly catalogos = inject(CatalogosDeClassificacao);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
