@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { problemasDasOcorrencias } from '../modelo/problemas-das-ocorrencias';
-import { idsDescritivos } from '../ids';
 import { type GrupoDoFormulario } from '../modelo/tipos';
 
 export type Contagem = 'minimo' | 'maximo';
@@ -98,26 +98,26 @@ export class OcorrenciasDoGrupoComponent {
   protected readonly problemas = computed(() => problemasDasOcorrencias(this.grupo().ocorrencias));
 
   protected readonly descricaoDoMinimo = computed(() =>
-    idsDescritivos([
+    idsDeDescricao(
       this.grupo().ocorrencias.incluiCandidato ? this.idDe('candidato-nota') : null,
       this.problemas().minimo === null ? null : this.idDe('minimo-erro'),
-    ]),
+    ),
   );
 
   protected readonly descricaoDoMaximo = computed(() =>
-    idsDescritivos([
+    idsDeDescricao(
       this.idDe('maximo-nota'),
       this.problemas().maximo === null ? null : this.idDe('maximo-erro'),
       this.problemas().relacao === null ? null : this.idDe('ocorrencias-erro'),
-    ]),
+    ),
   );
 
   protected readonly descricao = computed(() =>
-    idsDescritivos([
+    idsDeDescricao(
       this.problemas().minimo === null ? null : this.idDe('minimo-erro'),
       this.problemas().maximo === null ? null : this.idDe('maximo-erro'),
       this.problemas().relacao === null ? null : this.idDe('ocorrencias-erro'),
-    ]),
+    ),
   );
 
   protected idDe(parte: string): string {
