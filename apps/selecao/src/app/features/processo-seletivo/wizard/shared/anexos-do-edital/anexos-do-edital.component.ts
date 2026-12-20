@@ -20,11 +20,17 @@ import {
   type ArquivoEmEnvio,
 } from '@uniplus/shared-ui/components';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
+import {
+  IDS_DO_MOTIVO_DOS_ANEXOS,
+  motivoDoBloqueioDosAnexos,
+} from './motivo-do-bloqueio-dos-anexos';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
 import {
@@ -120,12 +126,16 @@ export class AnexosDoEditalComponent {
   readonly guardados = computed(() => anexosGuardados(this.anexos()));
 
   readonly semProcesso = computed(() => this.store.processoSeletivoId() === null);
-  readonly bloqueado = computed(
-    () =>
-      this.semProcesso() ||
-      !this.store.aceitaEdicao() ||
-      this.lista.estado() !== 'lida' ||
-      !this.lista.podePublicar(),
+  private readonly bloqueio = motivoDoBloqueioDosAnexos(
+    this.store,
+    this.lista,
+    inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO),
+  );
+  readonly bloqueado = this.bloqueio.bloqueado;
+  readonly motivoDoBloqueio = this.bloqueio.motivo;
+  readonly idsDoMotivo = IDS_DO_MOTIVO_DOS_ANEXOS;
+  readonly descricaoDoEnvio = computed(() =>
+    idsDeDescricao('anexos-edital-titulo', 'anexos-edital-dica', this.motivoDoBloqueio()),
   );
 
   readonly itens = computed<readonly ArquivoEmEnvio[]>(() =>
@@ -312,6 +322,7 @@ export class AnexosDoEditalComponent {
   }
 
   renomear(id: string, evento: Event): void {
+    if (this.bloqueado()) return;
     const nome = (evento.target as HTMLInputElement).value;
     this.alterarAnexo(id, (anexo) => ({ ...anexo, nome }));
   }
@@ -329,7 +340,7 @@ export class AnexosDoEditalComponent {
           });
     const gravacao =
       this.alteracoes.recusasPorDocumento().get(anexo.documentoAPublicarId ?? '') ?? [];
-    return estadoDoNomeDoAnexo(anexo, [...publicacao, ...gravacao]);
+    return estadoDoNomeDoAnexo(anexo, [...publicacao, ...gravacao], this.motivoDoBloqueio());
   }
 
   nomeBaixado(anexo: AnexoDoEdital): string {

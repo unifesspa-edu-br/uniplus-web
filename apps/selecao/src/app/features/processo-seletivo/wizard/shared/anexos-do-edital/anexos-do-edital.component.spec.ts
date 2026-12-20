@@ -389,7 +389,9 @@ describe('AnexosDoEditalComponent', () => {
       await comAnexoConfirmado();
       store.salvando.set(true);
       fixture.detectChanges();
-      expect(campo().disabled).toBe(true);
+      expect(campo().readOnly).toBe(true);
+      expect(campo().getAttribute('aria-disabled')).toBe('true');
+      expect(campo().disabled).toBe(false);
     });
   });
 });
