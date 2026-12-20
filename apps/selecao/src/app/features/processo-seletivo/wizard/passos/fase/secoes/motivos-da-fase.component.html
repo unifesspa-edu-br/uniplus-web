@@ -1,4 +1,16 @@
-<ui-falha-de-leitura titulo="Motivos de decisão da fase" [leitura]="leitura" />
+<ui-falha-de-leitura
+  titulo="Motivos de decisão da fase"
+  [leitura]="leitura"
+  [idMensagem]="motivos.idsDoBloqueio().falhaDeLeitura"
+/>
+
+@if (motivos.gravando()) {
+  <sel-motivo-da-indisponibilidade
+    class="sr-only"
+    [identificador]="motivos.idsDoBloqueio().gravando"
+    [texto]="textoDaAcaoEmAndamento"
+  />
+}
 
 <sel-motivos-da-fase-ou-etapa
   [faseOuEtapa]="faseOuEtapa()"
@@ -9,6 +21,7 @@
   [tiposDeclarados]="tiposDeclarados()"
   [rotuloDoTipoLido]="rotuloDoTipoLido()"
   [modo]="motivos.modo()"
+  [idDoAvisoDaIndisponibilidade]="motivos.idDoAviso()"
   [idBase]="idBase()"
   [nivelDoTitulo]="3"
   (escolher)="motivos.escolher($event)"
@@ -16,7 +29,7 @@
 />
 
 @if (aguardaOCronograma()) {
-  <p class="field__hint" [attr.id]="idBase() + '-aguarda-o-cronograma'">
+  <p class="field__hint" [attr.id]="motivos.idsDoBloqueio().aguardaOCronograma">
     Grave o cronograma para escolher os motivos desta fase.
   </p>
 }

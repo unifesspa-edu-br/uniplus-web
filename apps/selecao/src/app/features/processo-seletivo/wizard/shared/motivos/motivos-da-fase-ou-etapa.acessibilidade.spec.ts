@@ -57,6 +57,18 @@ describe('MotivosDaFaseOuEtapaComponent: acessibilidade', () => {
     expect(await violacoes(fixture)).toEqual([]);
   });
 
+  it('não tem violações com a descrição do bloqueio resolvida', async () => {
+    const fixture = await comCenario({
+      modo: 'bloqueado',
+      idDoAvisoDaIndisponibilidade: 'aviso-resolvido',
+    });
+    const aviso = document.createElement('p');
+    aviso.id = 'aviso-resolvido';
+    aviso.textContent = 'Aguarde a gravação.';
+    fixture.nativeElement.appendChild(aviso);
+    expect(await violacoes(fixture)).toEqual([]);
+  });
+
   it('não tem violações na consulta', async () => {
     const fixture = await comCenario({ modo: 'consulta' });
 

@@ -21,6 +21,7 @@ export interface EntradasDosMotivos {
   readonly rotuloDoTipoLido: (codigo: string) => string;
   readonly recusas: readonly RecusaDaEscolha[];
   readonly modo: ModoDaSecao;
+  readonly idDoAvisoDaIndisponibilidade: string | null;
   readonly idBase: string;
 }
 
@@ -34,6 +35,7 @@ const ENTRADAS_PADRAO: EntradasDosMotivos = {
   rotuloDoTipoLido: () => '',
   recusas: [],
   modo: 'edicao',
+  idDoAvisoDaIndisponibilidade: null,
   idBase: 'motivos',
 };
 
