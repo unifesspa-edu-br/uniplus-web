@@ -21,9 +21,10 @@ export class SequenciaDasFases {
   mover(indice: number, direcao: -1 | 1): void {
     this.faseDesmarcada.set(null);
     const destino = indice + direcao;
+    // Índice negativo no FormArray conta do fim.
+    if (destino < 0 || destino >= this.fases.length) return;
     const atual = this.fases.at(indice);
-    const vizinha = this.fases.at(destino);
-    if (atual === undefined || vizinha === undefined) return;
+    if (atual === undefined) return;
 
     const primeiraAntes = this.fases.at(0);
     this.fases.removeAt(indice, { emitEvent: false });

@@ -15,8 +15,10 @@ export class SequenciaDasEtapas {
    */
   mover(indice: number, direcao: -1 | 1): void {
     const destino = indice + direcao;
+    // Índice negativo no FormArray conta do fim.
+    if (destino < 0 || destino >= this.etapas.length) return;
     const atual = this.etapas.at(indice);
-    if (atual === undefined || this.etapas.at(destino) === undefined) return;
+    if (atual === undefined) return;
 
     this.etapas.removeAt(indice, { emitEvent: false });
     this.etapas.insert(destino, atual, { emitEvent: false });

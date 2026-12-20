@@ -64,6 +64,16 @@ describe('Motivos dos botões das fases', () => {
     expect(tela.cronograma.etapas.length).toBe(etapas);
   });
 
+  it('não muda a ordem das fases ao subir a primeira nem ao descer a última', () => {
+    abrir();
+    const codigos = tela.cronograma.linhaDoTempo().map((item) => item.grupo.controls.codigo.value);
+    botao('#cr-fase-subir-0').click();
+    botao('#cr-fase-descer-2').click();
+    expect(tela.cronograma.linhaDoTempo().map((item) => item.grupo.controls.codigo.value)).toEqual(
+      codigos,
+    );
+  });
+
   it('mantém o foco ao tentar subir a primeira fase', async () => {
     abrir();
     document.body.appendChild(tela.nativo);
