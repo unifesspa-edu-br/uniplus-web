@@ -8,6 +8,9 @@
 @if (store.emConsulta()) {
   <ui-valor-em-consulta rotulo="Resolução de Peso por Área" [valor]="resolucaoEscolhida()" />
 } @else {
+  @if (catalogos.pesosCarregando()) {
+    <p class="field__hint" [id]="idsDosMotivos.carregando">{{ textoDaListaCarregando }}</p>
+  }
   <div class="escolher-e-acrescentar">
     <div class="form-field">
       <label class="label" [for]="idDoCampo">Resolução de Peso por Área</label
@@ -18,10 +21,7 @@
         [attr.aria-invalid]="erroDaResolucao() !== null ? 'true' : null"
         [attr.aria-describedby]="descricaoDaResolucao()"
         [attr.aria-busy]="catalogos.pesosCarregando() ? 'true' : null"
-        [disabled]="
-          !store.aceitaEdicao() ||
-          (catalogos.pesosCarregando() && catalogos.pesosAreaEnem().length === 0)
-        "
+        [disabled]="bloqueios.seletor.bloqueado()"
         (change)="aoEscolherResolucao($event)"
       >
         <!-- [selected] em cada opção, e não [value] no select: as opções nascem depois do
@@ -38,7 +38,8 @@
       <button
         type="button"
         class="btn btn--secondary"
-        [attr.aria-disabled]="catalogos.pesosCarregando() ? 'true' : null"
+        [attr.aria-disabled]="bloqueios.atualizar.bloqueado() || null"
+        [attr.aria-describedby]="bloqueios.atualizar.motivo()"
         (click)="atualizarListaDePesos()"
       >
         Atualizar lista
