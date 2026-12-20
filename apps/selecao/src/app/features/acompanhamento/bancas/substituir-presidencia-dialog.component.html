@@ -14,11 +14,21 @@
       Durante o período, quem substitui responde pela presidência da banca. Quem substitui precisa
       ter designação confirmada.
     </p>
+    @if (envio().incerta()) {
+      <p class="field__hint" [id]="idDoCorpo + '-sem-resposta'">{{ textoSemResposta }}</p>
+    }
     <fieldset
-      role="none"
+      [attr.aria-describedby]="
+        envio().enviando()
+          ? idDoCorpo + '-andamento'
+          : envio().incerta()
+            ? idDoCorpo + '-sem-resposta'
+            : null
+      "
       [disabled]="envio().enviando() || envio().incerta()"
       style="border: 0; margin: 0; padding: 0; min-width: 0"
     >
+      <legend class="sr-only">Dados da substituição da presidência</legend>
       <ui-select
         fieldLabel="Quem será substituído"
         placeholderText="Escolha a pessoa"
@@ -59,13 +69,16 @@
       />
     </fieldset>
   </div>
-  <p role="status" class="sr-only">{{ envio().enviando() ? 'Registrando a substituição…' : '' }}</p>
+  <p role="status" class="sr-only" [id]="idDoCorpo + '-andamento'">
+    {{ envio().enviando() ? 'Registrando a substituição…' : '' }}
+  </p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="envio().enviando()"
-      (click)="aberto.set(false)"
+      [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+      [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+      (click)="cancelar()"
     >
       Cancelar
     </button>
@@ -74,10 +87,11 @@
       class="btn btn--primary"
       [attr.aria-disabled]="envio().enviando() ? 'true' : null"
       [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
       (click)="registrar()"
     >
       @if (envio().enviando()) {
-        <ui-spinner spinnerSize="sm" />
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
       }
       {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Registrar substituição' }}
     </button>

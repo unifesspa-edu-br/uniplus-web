@@ -36,7 +36,12 @@ import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-subs
 import { pedidoDeSubstituicao } from './pedidos-da-composicao';
 import type { RetidoDaSubstituicao } from './pedidos-incertos-da-composicao';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
-import { TEXTO_DA_RESPOSTA_INCERTA, erroDoCampo, recusaVista } from './recusas-da-composicao';
+import {
+  TEXTO_DA_RESPOSTA_INCERTA,
+  TEXTO_DO_ENVIO_SEM_RESPOSTA,
+  erroDoCampo,
+  recusaVista,
+} from './recusas-da-composicao';
 import { LIMITE_DO_MOTIVO, textoDoLimite } from './situacao-da-composicao';
 
 type CampoDoFormulario = 'substituida' | 'substituta' | 'inicio' | 'fim' | 'motivo';
@@ -81,6 +86,7 @@ let semente = 0;
   templateUrl: './substituir-presidencia-dialog.component.html',
 })
 export class SubstituirPresidenciaDialogComponent {
+  protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 
   readonly local = input.required<LocalDaBanca>();
@@ -140,6 +146,10 @@ export class SubstituirPresidenciaDialogComponent {
     const local =
       this.conferido() && this.form.controls[campo].invalid ? this.erroLocal(campo) : '';
     return erroDoCampo(this.recusa(), campo, local);
+  }
+
+  protected cancelar(): void {
+    if (!this.envio().enviando()) this.aberto.set(false);
   }
 
   protected async registrar(): Promise<void> {
