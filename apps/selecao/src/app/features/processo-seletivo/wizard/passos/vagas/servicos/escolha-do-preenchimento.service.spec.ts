@@ -129,6 +129,22 @@ describe('escolha do preenchimento', () => {
     expect(servico.escolha().regraDeOcupacao?.codigo).toBe('outra');
   });
 
+  it('limpa as recusas da ordem ao trocar a regra de ocupação e preserva a do momento', () => {
+    regras.set([...regras(), regra(TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, 'outra', ['A'])]);
+    ofertas.set([oferta()]);
+    TestBed.flushEffects();
+    servico.escolher('ocupacao', { codigo: 'ocup', versao: '1' });
+    servico.receberRecusas([
+      { field: 'ordemDeOcupacao', code: 'a', message: 'A' },
+      { field: 'ordemDeOcupacao[1]', code: 'b', message: 'B' },
+      { field: 'regraDoMomentoDoRemanejamento', code: 'c', message: 'C' },
+    ]);
+    servico.escolher('ocupacao', { codigo: 'outra', versao: '1' });
+    expect(servico.recusasDe('ordem')).toEqual([]);
+    expect(servico.recusasDaLinha('ordem', 1)).toEqual([]);
+    expect(servico.recusasDe('momento')).toHaveLength(1);
+  });
+
   it('mantém a escolha e o bloco quando a edição está bloqueada', () => {
     regras.set([...regras(), regra(TipoRegraCodigo.REGRA_OCUPACAO_VAGAS, 'outra', ['A'])]);
     ofertas.set([oferta()]);
