@@ -108,6 +108,15 @@ describe('motivo da indisponibilidade das condições', () => {
     return apoio;
   }
 
+  it('liga o editor de condições ao motivo da edição parada', async () => {
+    await abrir();
+    parar();
+    const editor = tela.nativo.querySelector('insc-editor-de-condicoes fieldset');
+    expect(editor).not.toBeNull();
+    expect(editor?.getAttribute('aria-describedby')).toBe('motivo-da-edicao');
+    expect(tela.nativo.querySelectorAll('#motivo-da-edicao')).toHaveLength(1);
+  });
+
   it('explica o tipo durante a gravação e retira o motivo ao liberar', async () => {
     await abrir();
     parar();

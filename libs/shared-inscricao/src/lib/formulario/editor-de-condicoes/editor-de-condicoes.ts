@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CondicaoDeDadoComponent } from './condicao-de-dado';
 import {
@@ -12,6 +13,7 @@ import {
 } from './condicoes/condicoes-em-clausulas';
 import { type DadoEscolhivel } from './condicoes/dados-escolhiveis';
 import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
+import { TEXTO_SEM_DADO_ESCOLHIVEL } from './texto-sem-dado-escolhivel';
 
 /**
  * O editor de um predicado sobre dados do candidato em forma normal disjuntiva.
@@ -36,11 +38,13 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'editor-de-condicoes' },
   template: `
-    <fieldset class="editor-condicoes">
+    <fieldset class="editor-condicoes" [attr.aria-describedby]="motivoDaParada()">
       <legend class="label">{{ legenda() }}</legend>
 
-      @if (dados().length === 0) {
-        <p class="field__hint">{{ textoSemDados() }}</p>
+      @if (semDadoEscolhivel()) {
+        <p class="field__hint" [id]="idDoSemDado()">
+          {{ dados().length === 0 ? textoSemDados() : textoSemDadoEscolhivel }}
+        </p>
       }
 
       @for (clausula of clausulas(); track clausula.numero) {
@@ -69,7 +73,9 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
                   <button
                     class="btn btn--tertiary btn--sm"
                     type="button"
-                    [disabled]="disabled()"
+                    [disabled]="desabilitadoSemMotivo()"
+                    [attr.aria-disabled]="motivoDaParada() !== null || null"
+                    [attr.aria-describedby]="motivoDaParada()"
                     [attr.aria-label]="'Remover a condição sobre ' + posicionada.condicao.dado"
                     (click)="removerCondicao(posicionada.indice)"
                   >
@@ -84,7 +90,9 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
             <button
               class="btn btn--tertiary btn--sm"
               type="button"
-              [disabled]="disabled() || disponiveis().length === 0"
+              [disabled]="desabilitadoSemMotivo()"
+              [attr.aria-disabled]="acrescentarIndisponivel() || null"
+              [attr.aria-describedby]="descricaoDoAcrescentar()"
               (click)="acrescentarCondicao(clausula.numero)"
             >
               Acrescentar condição que também precisa valer
@@ -93,7 +101,9 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
               <button
                 class="btn btn--tertiary btn--sm"
                 type="button"
-                [disabled]="disabled()"
+                [disabled]="desabilitadoSemMotivo()"
+                [attr.aria-disabled]="motivoDaParada() !== null || null"
+                [attr.aria-describedby]="motivoDaParada()"
                 (click)="removerAlternativa(clausula.numero)"
               >
                 Remover esta alternativa
@@ -108,7 +118,9 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
       <button
         class="btn btn--tertiary btn--sm"
         type="button"
-        [disabled]="disabled() || disponiveis().length === 0"
+        [disabled]="desabilitadoSemMotivo()"
+        [attr.aria-disabled]="acrescentarIndisponivel() || null"
+        [attr.aria-describedby]="descricaoDoAcrescentar()"
         (click)="acrescentarAlternativa()"
       >
         Acrescentar alternativa
@@ -117,6 +129,7 @@ import { type CondicaoDeDado } from './condicoes/valor-da-condicao';
   `,
 })
 export class EditorDeCondicoesComponent {
+  protected readonly textoSemDadoEscolhivel = TEXTO_SEM_DADO_ESCOLHIVEL;
   /** Busca recalcular o dado guardado de cada condição após uma remoção, a partir dela mesma. */
   protected readonly remocoesFeitas = signal(0);
 
@@ -130,6 +143,7 @@ export class EditorDeCondicoesComponent {
   /** Prefixo dos ids dos controles — único na tela, para os rótulos apontarem para eles. */
   readonly idBase = input.required<string>();
   readonly disabled = input<boolean>(false);
+  readonly idDoMotivo = input<string | null>(null);
   readonly legenda = input<string>('Condições');
   /** O dado que outro controle escreve; vazio quando não há controle externo. */
   readonly dadoDoControleExterno = input<string>('');
@@ -140,6 +154,19 @@ export class EditorDeCondicoesComponent {
   readonly textoSemCondicao = input<string>('Nenhuma condição declarada.');
   /** O que impede cada condição de ser gravada, pela posição dela em `condicoes`. */
   readonly erros = input<Readonly<Record<number, string | undefined>>>({});
+
+  protected readonly motivoDaParada = computed(() => (this.disabled() ? this.idDoMotivo() : null));
+  protected readonly desabilitadoSemMotivo = computed(
+    () => this.disabled() && this.motivoDaParada() === null,
+  );
+  protected readonly idDoSemDado = computed(() => this.idBase() + '-sem-dado');
+  protected readonly semDadoEscolhivel = computed(() => this.disponiveis().length === 0);
+  protected readonly descricaoDoAcrescentar = computed(() =>
+    idsDeDescricao(this.motivoDaParada(), this.semDadoEscolhivel() ? this.idDoSemDado() : null),
+  );
+  protected readonly acrescentarIndisponivel = computed(
+    () => this.motivoDaParada() !== null || this.semDadoEscolhivel(),
+  );
 
   readonly condicoesChange = output<readonly CondicaoEmClausula[]>();
 
@@ -158,6 +185,7 @@ export class EditorDeCondicoesComponent {
 
   /** Acrescenta uma condição à alternativa — ela precisa valer JUNTO com as outras de lá. */
   protected acrescentarCondicao(clausula: number): void {
+    if (this.disabled()) return;
     const [primeiro] = this.disponiveis();
     if (primeiro === undefined) return;
 
@@ -169,6 +197,7 @@ export class EditorDeCondicoesComponent {
    * combinação.
    */
   protected acrescentarAlternativa(): void {
+    if (this.disabled()) return;
     const [primeiro] = this.disponiveis();
     if (primeiro === undefined) return;
 
@@ -178,11 +207,13 @@ export class EditorDeCondicoesComponent {
   }
 
   protected removerCondicao(indice: number): void {
+    if (this.disabled()) return;
     this.remocoesFeitas.update((total) => total + 1);
     this.condicoesChange.emit(semCondicaoEm(this.condicoes(), indice));
   }
 
   protected removerAlternativa(numero: number): void {
+    if (this.disabled()) return;
     this.remocoesFeitas.update((total) => total + 1);
     this.condicoesChange.emit(semClausulaEm(this.condicoes(), numero));
   }

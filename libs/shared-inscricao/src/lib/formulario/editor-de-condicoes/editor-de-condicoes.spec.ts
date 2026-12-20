@@ -380,6 +380,9 @@ describe('EditorDeCondicoesComponent', () => {
     fixture.detectChanges();
 
     expect(raiz.textContent).toContain('catálogo de dados do candidato não foi carregado');
-    expect(botao('Acrescentar alternativa').disabled).toBe(true);
+    expect(botao('Acrescentar alternativa').getAttribute('aria-disabled')).toBe('true');
+    const anteriores = fixture.componentInstance.condicoes();
+    botao('Acrescentar alternativa').click();
+    expect(fixture.componentInstance.condicoes()).toEqual(anteriores);
   });
 });
