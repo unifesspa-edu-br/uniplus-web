@@ -7,6 +7,7 @@ export const IDS_DO_MOTIVO_DOS_ANEXOS = {
   semProcesso: 'anexos-edital-sem-processo',
   lendo: 'anexos-edital-lendo',
   falha: 'anexos-edital-falha',
+  troca: 'anexos-edital-troca-de-ordem',
 } as const;
 
 function razoesDaEdicao(store: ProcessoSeletivoStore, motivoDaEdicao: Signal<string | null>) {
