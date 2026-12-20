@@ -14,6 +14,7 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-de-pesos.service';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
 import {
@@ -57,6 +58,7 @@ const MENSAGEM_DIVISOR_INVALIDO =
 export class EliminacaoPassoComponent {
   readonly gravaAClassificacao = true as const;
   readonly store = inject(ProcessoSeletivoStore);
+  protected readonly paradaDaEdicao = paradaDaEdicaoDoPasso();
   readonly catalogos = inject(CatalogosDeClassificacao);
   private readonly cadastroDePesos = inject(LeituraDoCadastroDePesos);
   private readonly catalogoDeTiposDeEtapa = inject(CatalogoDeTiposDeEtapa);
@@ -125,6 +127,7 @@ export class EliminacaoPassoComponent {
   private readonly injector = inject(Injector);
 
   acrescentarRegra(): void {
+    if (this.paradaDaEdicao.parada()) return;
     this.store.patchObjectSection('classificacao', {
       regrasEliminacao: [...this.regras(), REGRA_ELIMINACAO_VAZIA],
     });
@@ -132,6 +135,7 @@ export class EliminacaoPassoComponent {
   }
 
   removerRegra(indice: number): void {
+    if (this.paradaDaEdicao.parada()) return;
     // As posições seguintes mudam: as recusas guardadas por índice descem com elas.
     this.gravacao.removerRecusasDaRegraDeEliminacao(indice);
     this.store.patchObjectSection('classificacao', {

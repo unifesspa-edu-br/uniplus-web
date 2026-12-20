@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal, type WritableSignal } from '@angular/core';
+import { signal, type Provider, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -159,16 +159,16 @@ export let controller: HttpTestingController;
 export let tipoEtapaPorId: WritableSignal<ReadonlyMap<string, TipoEtapaDto>>;
 
 /** Monta o passo de Eliminação antes de cada teste e confere, no fim, que nenhum pedido sobrou. */
-export function montarEliminacao(): void {
-  beforeEach(prepararPassoDeEliminacao);
+export function montarEliminacao(provedores: Provider[] = []): void {
+  beforeEach(() => prepararPassoDeEliminacao(provedores));
   afterEach(() => controller.verify());
 }
 
-async function prepararPassoDeEliminacao(): Promise<void> {
+async function prepararPassoDeEliminacao(provedores: Provider[]): Promise<void> {
   tipoEtapaPorId = signal(new Map());
   await TestBed.configureTestingModule({
     imports: [EliminacaoPassoComponent],
-    providers: provedoresDaEliminacao(),
+    providers: [...provedoresDaEliminacao(), ...provedores],
   }).compileComponents();
   fixture = TestBed.createComponent(EliminacaoPassoComponent);
   componente = fixture.componentInstance;

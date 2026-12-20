@@ -4,6 +4,7 @@ import { RecusaDoCampoComponent, type RecusaDoCampo } from '@uniplus/shared-ui/c
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
 import type { RegraEliminacaoConfigurada } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -41,6 +42,7 @@ import {
 })
 export class RegraDeEliminacaoComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
+  protected readonly paradaDaEdicao = paradaDaEdicaoDoPasso();
   protected readonly nomeDoPassoDaFormula = NOME_DO_PASSO_DA_FORMULA;
   private readonly catalogos = inject(CatalogosDeClassificacao);
   private readonly gravacao = inject(GravacaoDaClassificacao);
@@ -53,6 +55,11 @@ export class RegraDeEliminacaoComponent {
   readonly quadro = input.required<QuadroDoCorte>();
   /** O operador pediu para remover a regra. */
   readonly remover = output();
+
+  protected solicitarRemocao(): void {
+    if (this.paradaDaEdicao.parada()) return;
+    this.remover.emit();
+  }
 
   private readonly regras = computed(() => this.store.draft().classificacao.regrasEliminacao);
   protected readonly regra = computed(() => this.regras()[this.indice()]);
