@@ -35,13 +35,13 @@ describe('PagamentoPassoComponent: ids que descrevem os campos', () => {
   });
 
   it('descreve a lista de fundamentos pela dica e pelo bloco das recusas', () => {
-    expect(descritoPor('ul.pagamento-fundamentos')).toBe('f-fundamentos-hint recusa-fundamentos');
+    expect(descritoPor('div[role="group"]')).toBe('f-fundamentos-hint recusa-fundamentos');
   });
 
   it('acrescenta o erro da falta de fundamento entre a dica e o bloco das recusas', () => {
     componente.fundamentosInvalidos.set(true);
     detectar();
-    expect(descritoPor('ul.pagamento-fundamentos')).toBe(
+    expect(descritoPor('div[role="group"]')).toBe(
       'f-fundamentos-hint f-fundamentos-erro recusa-fundamentos',
     );
   });
