@@ -1,3 +1,8 @@
+@if (releitura.preenchimentoDescartado()) {
+  <p role="status">
+    O preenchimento das vagas foi alterado na versão publicada; a sua edição foi descartada.
+  </p>
+}
 @if (releitura.identificadorDescartado(); as identificador) {
   <ui-alert variant="warning" heading="O identificador do processo mudou">
     A versão atual já tem um identificador. O valor que você informou ({{ identificador }}) não foi

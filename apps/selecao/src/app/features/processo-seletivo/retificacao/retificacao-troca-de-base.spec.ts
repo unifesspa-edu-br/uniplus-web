@@ -129,7 +129,11 @@ describe('Troca da base da retificação', () => {
     edicao.abrir(baseComFases());
     informar('primeira');
     const nova = baseComFases(informado);
-    expect(edicao.trocarBase(nova)).toEqual({ datas: [], inclusoesEmConflito: [] });
+    expect(edicao.trocarBase(nova)).toEqual({
+      datas: [],
+      inclusoesEmConflito: [],
+      preenchimentoDescartado: false,
+    });
     expect(edicao.documento()).toBe(nova.documento);
     expect(edicao.alterada()).toBe(false);
   });

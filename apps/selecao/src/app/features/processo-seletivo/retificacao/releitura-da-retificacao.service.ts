@@ -23,6 +23,7 @@ export class ReleituraDaRetificacao {
   readonly falhaDaInclusao = signal<InclusaoEmConflito | null>(null);
   readonly datasQueMudaram = signal<readonly DataQueMudouNaBase[]>([]);
   readonly anexosSubstituidos = signal(false);
+  readonly preenchimentoDescartado = signal(false);
   readonly identificadorDescartado = signal<string | null>(null);
   readonly anexosNaoLidosAposEdicao = signal(false);
   readonly naoSeRetificaMais = signal(false);
@@ -40,6 +41,7 @@ export class ReleituraDaRetificacao {
     this.ciente();
     this.datasQueMudaram.set([]);
     this.anexosSubstituidos.set(false);
+    this.preenchimentoDescartado.set(false);
     this.identificadorDescartado.set(null);
     this.anexosNaoLidosAposEdicao.set(false);
     this.falha.set(null);
@@ -121,11 +123,20 @@ export class ReleituraDaRetificacao {
     if (resultado.resultado === 'falha') this.falha.set(resultado.problema);
     if (resultado.resultado === 'naoSeRetificaMais') this.naoSeRetificaMais.set(true);
     if (resultado.resultado === 'versaoTrocada') {
-      this.datasQueMudaram.set(resultado.datas);
-      this.identificadorDescartado.set(resultado.identificadorDescartado ?? null);
-      this.acumularInclusoes(resultado.inclusoesEmConflito);
+      this.registrarTroca(resultado);
       await this.relerAnexos(id, atual);
     }
+  }
+
+  private registrarTroca(
+    resultado: Extract<ResultadoDaReleitura, { resultado: 'versaoTrocada' }>,
+  ): void {
+    this.datasQueMudaram.set(resultado.datas);
+    this.preenchimentoDescartado.update(
+      (anterior) => anterior || resultado.preenchimentoDescartado === true,
+    );
+    this.identificadorDescartado.set(resultado.identificadorDescartado ?? null);
+    this.acumularInclusoes(resultado.inclusoesEmConflito);
   }
 
   private acumularInclusoes(inclusoes: readonly InclusaoEmConflito[]): void {

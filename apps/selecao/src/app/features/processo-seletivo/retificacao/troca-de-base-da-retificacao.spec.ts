@@ -21,7 +21,11 @@ describe('Preparação da troca de base', () => {
   it('reúne os resultados sem registrar conflito quando não há edição anterior', () => {
     const documento = baseDaRetificacao().documento;
     const edicoes = prepararEdicoes(undefined, documento, null);
-    expect(prepararTroca([], [], edicoes)).toEqual({ datas: [], inclusoesEmConflito: [] });
+    expect(prepararTroca([], [], edicoes)).toEqual({
+      datas: [],
+      inclusoesEmConflito: [],
+      preenchimentoDescartado: false,
+    });
     expect(edicoes.aplicar(documento)).toEqual(documento);
   });
 });
