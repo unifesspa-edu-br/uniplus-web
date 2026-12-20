@@ -14,7 +14,9 @@ import { UploadItem } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { soFaltaConfirmar } from '../envio-de-arquivo';
 import { EnvioDoEdital } from '../envio-do-edital.service';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { comSituacaoConsultada, estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
+import { motivoDoBloqueioDoEdital } from './motivo-do-bloqueio-do-edital';
 import {
   ENVIO_EM_ANDAMENTO,
   EDITAL_JA_ANEXADO,
@@ -86,29 +88,12 @@ export class EtapasDoEnvioDoEdital {
     () => this.store.draft().identificacao.uploads[0],
   );
   private readonly anexoConfirmado = computed(() => this.anexo()?.fase === 'confirmado');
-  private readonly anexoEmCurso = computed(() => editalEmEnvio(this.anexo()));
-
-  /**
-   * O anexo fica indisponível enquanto qualquer gravação está em curso, depois de confirmado, e
-   * também quando a confirmação ficou sem resposta: o documento pode já estar selado no servidor, e
-   * substituí-lo criaria um segundo edital imutável.
-   */
-  readonly anexoBloqueado = computed(
-    () => this.anexo()?.confirmacaoIndefinida === true || this.travadoSalvoConfirmacaoIndefinida(),
+  readonly bloqueio = motivoDoBloqueioDoEdital(
+    this.store,
+    this.anexo,
+    inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO),
   );
-
-  /** O que trava o anexo além da confirmação sem resposta, que é justamente o que a retomada resolve. */
-  private readonly travadoSalvoConfirmacaoIndefinida = computed(
-    () =>
-      this.anexoEmCurso() ||
-      this.anexoConfirmado() ||
-      // Anexar é escrita, e o servidor recusa a de processo fora de rascunho.
-      !this.store.aceitaEdicao() ||
-      // Enviar outro durante a escolha entre confirmados criaria um terceiro documento imutável.
-      this.store.documentosParaEscolha().length > 0 ||
-      // Sem saber se já há edital confirmado, anexar é apostar: a API aceita um segundo.
-      this.store.avisoDocumentos() !== null,
-  );
+  readonly anexoBloqueado = this.bloqueio.bloqueado;
 
   /** A retomada precisa do processo e de algo a repetir: o arquivo na memória, ou o PUT já feito. */
   readonly podeRetomar = computed(() => {
@@ -116,7 +101,7 @@ export class EtapasDoEnvioDoEdital {
     return (
       item !== undefined &&
       this.store.processoSeletivoId() !== null &&
-      !this.travadoSalvoConfirmacaoIndefinida() &&
+      !this.bloqueio.travadoSalvoConfirmacaoIndefinida() &&
       (this.arquivoSelecionado() !== null || soFaltaConfirmar(item))
     );
   });
@@ -172,7 +157,7 @@ export class EtapasDoEnvioDoEdital {
 
   /** Só antes da confirmação: o documento confirmado é imutável no backend. */
   remover(): void {
-    if (this.anexoBloqueado()) return;
+    if (this.bloqueio.bloqueado()) return;
     this.uploadError.set(null);
     this.arquivoEmMemoria.set(null);
     this.store.patchObjectSection('identificacao', { uploads: [] });
