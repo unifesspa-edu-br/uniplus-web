@@ -79,16 +79,22 @@ export class GravacaoDasVagas {
     bloco: DefinirPreenchimentoDasVagasRequest | null,
     geracao: number,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    const resultado =
-      bloco === null
-        ? { ok: true as const }
-        : await this.cadastro.definirPreenchimentoDasVagas(processoId, bloco);
+    const resultado = await this.gravarPreenchimento(processoId, bloco);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusaDoPreenchimento(resultado);
     this.escolha.limparRecusas();
     const acompanhamento = await this.acompanharAsRegrasDasModalidades(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     return acompanhamento;
+  }
+
+  private gravarPreenchimento(
+    processoId: string,
+    bloco: DefinirPreenchimentoDasVagasRequest | null,
+  ) {
+    return bloco === null
+      ? Promise.resolve({ ok: true as const })
+      : this.cadastro.definirPreenchimentoDasVagas(processoId, bloco);
   }
 
   private recusaDoPreenchimento(falha: {
