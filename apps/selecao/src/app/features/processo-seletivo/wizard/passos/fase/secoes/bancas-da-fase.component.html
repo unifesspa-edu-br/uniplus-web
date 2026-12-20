@@ -75,6 +75,7 @@
   @let recusasDaLista = recusasDasBancas();
   <sel-lista-de-bancas
     [idBase]="idDaFase('bancas')"
+    [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
     [idRecusas]="idDaFase('bancas-erro')"
     [bancas]="bancas"
     [tipos]="tipos()"

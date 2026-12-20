@@ -28,6 +28,7 @@
   [attr.aria-describedby]="
     recusasDaLista.secao.length ? 'cr-etapa-bancas-erro-' + indiceDaEtapa() : null
   "
+    [idDoAvisoDaIndisponibilidade]="cronograma.idDoMotivo()"
 >
   <sel-lista-de-bancas
     [idBase]="'cr-etapa-bancas-' + indiceDaEtapa()"
