@@ -27,6 +27,9 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
 import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
+import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../motivo-da-indisponibilidade/texto-da-acao-em-andamento';
+import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
 import {
   IDS_DO_MOTIVO_DOS_ANEXOS,
   motivoDoBloqueioDosAnexos,
@@ -66,6 +69,7 @@ import {
     IndicadorDaLeituraDirective,
     RecusasDoCampoComponent,
     OrdemDoAnexoComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   templateUrl: './anexos-do-edital.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +78,7 @@ import {
 export class AnexosDoEditalComponent {
   readonly store = inject(ProcessoSeletivoStore);
   readonly lista = inject(ListaDeAnexosDoRascunho);
+  readonly troca = inject(TrocaDeOrdemDosAnexos, { optional: true });
   readonly alteracoes = inject(AlteracoesDaListaDeAnexos);
   private readonly injector = inject(Injector);
   private readonly anuncio = inject(AnuncioDaConclusao);
@@ -134,6 +139,7 @@ export class AnexosDoEditalComponent {
   readonly bloqueado = this.bloqueio.bloqueado;
   readonly motivoDoBloqueio = this.bloqueio.motivo;
   readonly idsDoMotivo = IDS_DO_MOTIVO_DOS_ANEXOS;
+  readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
   readonly descricaoDoEnvio = computed(() =>
     idsDeDescricao('anexos-edital-titulo', 'anexos-edital-dica', this.motivoDoBloqueio()),
   );
