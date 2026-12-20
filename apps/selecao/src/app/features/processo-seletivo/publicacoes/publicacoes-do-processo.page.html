@@ -12,7 +12,8 @@
     <button
       type="button"
       class="btn btn--primary"
-      [disabled]="!podePublicar()"
+      [attr.aria-disabled]="bloqueioDePublicar.bloqueado() ? 'true' : null"
+      [attr.aria-describedby]="bloqueioDePublicar.motivo()"
       (click)="publicarDocumento()"
     >
       Publicar documento
@@ -23,29 +24,45 @@
 
 @let processo = publicacoes.processo();
 <ui-falha-de-leitura
+  [idMensagem]="motivosDePublicar.ID_PROCESSO_FALHA"
   titulo="Não foi possível carregar o processo seletivo"
   [leitura]="leituraDoProcesso"
 />
 @if (processo.estado === 'falha') {
 <!-- A falha e a nova tentativa ficam no aviso acima. -->
 } @else if (processo.estado === 'lendo') {
-<p class="pub-page__lendo" [uiIndicadorDaLeitura]="leituraDoProcesso">
+<p
+  class="pub-page__lendo"
+  [id]="motivosDePublicar.ID_PROCESSO_LENDO"
+  [uiIndicadorDaLeitura]="leituraDoProcesso"
+>
   <ui-spinner spinnerSize="sm" [decorativo]="true" />
   Carregando o processo seletivo…
 </p>
 } @else if (emRascunho()) {
-<ui-alert variant="info" heading="O processo ainda não foi publicado" [dynamic]="false">
+<ui-alert
+  [id]="motivosDePublicar.ID_RASCUNHO"
+  variant="info"
+  heading="O processo ainda não foi publicado"
+  [dynamic]="false"
+>
   Os documentos são publicados depois do edital de abertura, que cria a página pública do processo.
   Conclua a publicação do processo para começar.
 </ui-alert>
 } @else {
 <ui-falha-de-leitura
+  [idMensagem]="motivosDePublicar.ID_TIPOS_FALHA"
   titulo="Não foi possível carregar os tipos de documento"
   variante="warning"
   [leitura]="leituraDosTipos"
 />
-
-@if (erroDeAbertura(); as erro) {
+@if (publicacoes.tipos().estado === 'lendo') {
+<span class="sr-only"
+  ><sel-motivo-da-indisponibilidade
+    [identificador]="motivosDePublicar.ID_TIPOS_LENDO"
+    [texto]="motivosDePublicar.TEXTO_TIPOS_LENDO"
+/></span>
+} @if (erroDeAbertura(); as erro) {
 <ui-alert variant="danger" heading="Não foi possível abrir o documento">{{ erro }}</ui-alert>
 }
 
