@@ -1,4 +1,4 @@
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, DrawerComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
@@ -17,6 +17,7 @@ import {
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
 })
 export class TipoProcessoFormularioComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly ajudaDoCodigo = textoDoFormatoDoCodigo(LIMITE_DO_CODIGO_DO_TIPO_DE_PROCESSO);
   readonly aberto = model.required<boolean>();
   readonly avisoDoNome = input('');
