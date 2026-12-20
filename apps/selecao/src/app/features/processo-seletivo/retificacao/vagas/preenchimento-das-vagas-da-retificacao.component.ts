@@ -47,7 +47,7 @@ export class PreenchimentoDasVagasDaRetificacaoComponent {
     parte: 'ocupacao' | 'quadro' | 'momento',
     regra: RegraEscolhida | null,
   ): void {
-    if (this.escolha.escolher(parte, regra)) this.regraAlterada.emit(parte);
+    for (const alterada of this.escolha.escolher(parte, regra)) this.regraAlterada.emit(alterada);
   }
   protected readonly grupos = computed(() =>
     recusasPorGrupoDoPreenchimento(this.recusas(), {

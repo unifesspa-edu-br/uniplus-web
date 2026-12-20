@@ -308,6 +308,36 @@ function novaRecusa(campo: string, codigo = 'erro'): RecusaOrdenada {
   };
 }
 
+function prepararDuasRegrasIndisponiveis() {
+  regras.set([ocupacao, quadro]);
+  const edicao = abrirComRegraIndisponivel();
+  edicao.aplicar((doc) => ({
+    ...doc,
+    preenchimentoDasVagas: {
+      ...blocoComRegraIndisponivel,
+      regraDoQuadroDeRemanejamento: { codigo: 'ANTIGA', versao: '1' },
+    },
+  }));
+  const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
+  fixture.componentRef.setInput('recusas', [
+    novaRecusa('/preenchimentoDasVagas/regraDeOcupacao'),
+    novaRecusa('/preenchimentoDasVagas/regraDoQuadroDeRemanejamento'),
+  ]);
+  return fixture;
+}
+
+it('emite cada regra gravada ao concluir duas escolhas pendentes', () => {
+  const fixture = prepararDuasRegrasIndisponiveis();
+  const emitido = vi.fn();
+  fixture.componentInstance.regraAlterada.subscribe(emitido);
+  fixture.detectChanges();
+  clicarRegra(fixture.nativeElement, 'ocupacao');
+  fixture.detectChanges();
+  expect(emitido).not.toHaveBeenCalled();
+  clicarRegra(fixture.nativeElement, 'quadro');
+  expect(emitido.mock.calls.map(([parte]) => parte).sort()).toEqual(['ocupacao', 'quadro']);
+});
+
 function telaComRecusas(recusas: RecusaOrdenada[]): HTMLElement {
   regras.set([ocupacao, quadro]);
   const documento = {

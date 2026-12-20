@@ -167,7 +167,7 @@ it('troca diretamente quando apenas uma regra gravada está fora do catálogo', 
     etag: 'v',
     documento: { preenchimentoDasVagas: bloco } as unknown as DocumentoDaConfiguracao,
   });
-  expect(servico.escolher('ocupacao', { codigo: 'O', versao: '1' })).toBe(true);
+  expect(servico.escolher('ocupacao', { codigo: 'O', versao: '1' })).toEqual(['ocupacao']);
   expect(edicao.documento()?.preenchimentoDasVagas?.regraDeOcupacao?.codigo).toBe('O');
   expect(servico.temEscolhaEmAndamento()).toBe(false);
 });
@@ -212,7 +212,7 @@ it.each([[['ocupacao', 'quadro']], [['ocupacao', 'quadro', 'momento']]] as const
   'recusa a troca quando não há substituta para o quadro: %s',
   (partes) => {
     const contexto = abrirComPartesIndisponiveis(partes, true);
-    expect(contexto.servico.escolher('ocupacao', novas.ocupacao)).toBe(false);
+    expect(contexto.servico.escolher('ocupacao', novas.ocupacao)).toEqual([]);
     expect(contexto.servico.aviso()).toContain('não pôde ser gravada');
     expect(contexto.servico.temEscolhaEmAndamento()).toBe(false);
     expect(contexto.edicao.documento()?.preenchimentoDasVagas).toEqual(contexto.bloco);
@@ -271,7 +271,7 @@ it.each([
 
 it('recusa regra não oferecida quando há outras partes indisponíveis', () => {
   const contexto = abrirComPartesIndisponiveis(['ocupacao', 'momento']);
-  expect(contexto.servico.escolher('ocupacao', { codigo: 'inexistente', versao: '1' })).toBe(false);
+  expect(contexto.servico.escolher('ocupacao', { codigo: 'inexistente', versao: '1' })).toEqual([]);
   expect(contexto.edicao.documento()?.preenchimentoDasVagas).toEqual(contexto.bloco);
   expect(contexto.servico.temEscolhaEmAndamento()).toBe(false);
   expect(contexto.servico.aviso()).toContain('não pôde ser gravada');
@@ -325,6 +325,39 @@ it('preserva o momento gravado ao trocar ocupação e quadro', () => {
   expect(contexto.edicao.documento()?.preenchimentoDasVagas?.regraDoMomentoDoRemanejamento).toEqual(
     contexto.bloco.regraDoMomentoDoRemanejamento,
   );
+});
+
+it('informa as duas regras gravadas ao concluir escolhas pendentes', () => {
+  const contexto = abrirComPartesIndisponiveis(['ocupacao', 'quadro']);
+  expect(contexto.servico.escolher('ocupacao', novas.ocupacao)).toEqual([]);
+  expect(contexto.servico.escolher('quadro', novas.quadro).sort()).toEqual(['ocupacao', 'quadro']);
+});
+
+function carregarRecusas(publicacao: PublicacaoDaRetificacao): void {
+  publicacao.recusas.set(
+    ['regraDeOcupacao', 'regraDoQuadroDeRemanejamento'].map((campo, ordem) => ({
+      campo: `/preenchimentoDasVagas/${campo}`,
+      ordem,
+      codigo: 'erro',
+      mensagem: 'Recusa',
+      pagina: null,
+      identificadores: [],
+    })),
+  );
+}
+
+it('retira as recusas dos dois grupos ao gravar as duas regras', () => {
+  const contexto = abrirComPartesIndisponiveis(['ocupacao', 'quadro']);
+  const publicacao = TestBed.inject(PublicacaoDaRetificacao);
+  carregarRecusas(publicacao);
+  contexto.servico
+    .escolher('ocupacao', novas.ocupacao)
+    .forEach((parte) => publicacao.retirarRecusasDoPreenchimento(parte));
+  expect(publicacao.recusasDoPreenchimento()).toHaveLength(2);
+  contexto.servico
+    .escolher('quadro', novas.quadro)
+    .forEach((parte) => publicacao.retirarRecusasDoPreenchimento(parte));
+  expect(publicacao.recusasDoPreenchimento()).toHaveLength(0);
 });
 
 it('substitui todas as partes quando as três regras são trocadas', () => {

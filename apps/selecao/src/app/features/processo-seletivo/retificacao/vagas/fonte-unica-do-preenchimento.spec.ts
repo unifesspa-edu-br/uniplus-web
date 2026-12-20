@@ -104,7 +104,7 @@ it('ao trocar o momento preserva a ordem e o quadro gravados', () => {
   };
   abrir(edicao, { ...documento, preenchimentoDasVagas: gravado } as DocumentoDaConfiguracao);
   const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
-  expect(servico.escolher('momento', { codigo: 'M', versao: '1' })).toBe(true);
+  expect(servico.escolher('momento', { codigo: 'M', versao: '1' })).toEqual(['momento']);
   expect(edicao.documento()?.preenchimentoDasVagas).toEqual({
     ...gravado,
     regraDoMomentoDoRemanejamento: { codigo: 'M', versao: '1' },
