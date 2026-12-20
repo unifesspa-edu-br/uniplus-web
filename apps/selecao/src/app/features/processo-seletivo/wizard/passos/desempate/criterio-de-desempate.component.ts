@@ -1,9 +1,7 @@
-import { primeiroMotivoAtivo } from '../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
-import { idsDeDescricao } from '@uniplus/shared-utils';
-import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { CondicaoDeDadoComponent } from '@uniplus/shared-inscricao/formulario';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { CriterioDesempateConfigurado, EtapaPontuada } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -17,6 +15,9 @@ import {
   type CondicaoDeDado,
   type DadoEscolhivel,
 } from '../../shared/gatilho-de-exigencia';
+import { descricaoDaIndisponibilidade } from '../../shared/motivo-da-indisponibilidade/descricao-da-indisponibilidade';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { ID_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS } from '../../shared/motivo-da-indisponibilidade/texto-do-carregamento-dos-catalogos-de-regras';
 import { leituraDoCampoDecimal } from '../../shared/numero-do-campo';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
 import { regrasEscolhiveis, rotuloDaRegraEscolhida } from '../classificacao/regra-escolhivel';
@@ -53,7 +54,12 @@ import type { CampoDoCriterio, RecusasDoCriterio } from './recusas-do-desempate'
 })
 export class CriterioDeDesempateComponent {
   protected readonly paradaDaEdicao = paradaDaEdicaoDoPasso();
-  protected readonly idsDeDescricao = idsDeDescricao;
+  protected readonly descricaoDaRegra = computed(() =>
+    idsDeDescricao(
+      this.idDaRecusa('regra'),
+      this.catalogos.carregando() ? ID_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS : null,
+    ),
+  );
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly catalogos = inject(CatalogosDeClassificacao);
   protected readonly areas = inject(AreasDoDesempate);
@@ -159,20 +165,15 @@ export class CriterioDeDesempateComponent {
     return { rotuloDoValor: 'Valor', valor: escalar };
   }
 
-  protected motivoDoLimite(limite: boolean, direcao: string): string | null {
-    return primeiroMotivoAtivo([
-      { ativa: this.paradaDaEdicao.parada, valor: this.paradaDaEdicao.idDoMotivo },
-      { ativa: () => limite, valor: `desemp-${direcao}-motivo-${this.indice()}` },
-    ]);
+  protected idDoMotivoDoLimite(direcao: 'subir' | 'descer'): string {
+    return `desemp-${direcao}-motivo-${this.indice()}`;
   }
 
-  protected moverSePermitido(delta: number): void {
-    if (this.paradaDaEdicao.parada() || (delta < 0 ? this.indice() === 0 : this.ultimo())) return;
-    this.mover.emit(delta);
-  }
-
-  protected removerSePermitido(): void {
-    if (!this.paradaDaEdicao.parada()) this.remover.emit();
+  protected motivoDoLimite(limite: boolean, direcao: 'subir' | 'descer'): string | null {
+    return descricaoDaIndisponibilidade(
+      this.paradaDaEdicao,
+      limite ? this.idDoMotivoDoLimite(direcao) : null,
+    );
   }
 
   protected recusaDe(campo: CampoDoCriterio): string | null {

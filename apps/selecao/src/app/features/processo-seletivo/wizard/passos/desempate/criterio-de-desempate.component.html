@@ -41,12 +41,7 @@
           [id]="'desemp-regra-' + indice()"
           [class.is-invalid]="recusaDe('regra') !== null"
           [attr.aria-invalid]="recusaDe('regra') !== null ? 'true' : null"
-          [attr.aria-describedby]="
-            idsDeDescricao(
-              idDaRecusa('regra'),
-              catalogos.carregando() ? 'desemp-catalogos-carregando' : null
-            )
-          "
+          [attr.aria-describedby]="descricaoDaRegra()"
           [disabled]="catalogos.carregando() || !store.aceitaEdicao()"
           (change)="regraEscolhida.emit($any($event.target).value)"
         >
@@ -139,12 +134,12 @@
   @if (!store.emConsulta()) {
     <div class="desempate-actions">
       @if (indice() === 0) {
-        <span class="sr-only" [id]="'desemp-subir-motivo-' + indice()"
+        <span class="sr-only" [id]="idDoMotivoDoLimite('subir')"
           >Este já é o primeiro critério da lista.</span
         >
       }
       @if (ultimo()) {
-        <span class="sr-only" [id]="'desemp-descer-motivo-' + indice()"
+        <span class="sr-only" [id]="idDoMotivoDoLimite('descer')"
           >Este já é o último critério da lista.</span
         >
       }
@@ -155,7 +150,7 @@
         [attr.aria-label]="'Mover o critério ' + (indice() + 1) + ' para cima'"
         [attr.aria-disabled]="indice() === 0 || paradaDaEdicao.parada() ? 'true' : null"
         [attr.aria-describedby]="motivoDoLimite(indice() === 0, 'subir')"
-        (click)="moverSePermitido(-1)"
+        (click)="mover.emit(-1)"
       >
         <svg
           width="14"
@@ -175,7 +170,7 @@
         [attr.aria-label]="'Mover o critério ' + (indice() + 1) + ' para baixo'"
         [attr.aria-disabled]="ultimo() || paradaDaEdicao.parada() ? 'true' : null"
         [attr.aria-describedby]="motivoDoLimite(ultimo(), 'descer')"
-        (click)="moverSePermitido(1)"
+        (click)="mover.emit(1)"
       >
         <svg
           width="14"
@@ -195,7 +190,7 @@
         [attr.aria-label]="'Remover critério de desempate ' + (indice() + 1)"
         [attr.aria-disabled]="paradaDaEdicao.parada() ? 'true' : null"
         [attr.aria-describedby]="paradaDaEdicao.idDoMotivo()"
-        (click)="removerSePermitido()"
+        (click)="remover.emit()"
       >
         <svg
           width="14"

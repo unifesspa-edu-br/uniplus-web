@@ -56,11 +56,6 @@ export class RegraDeEliminacaoComponent {
   /** O operador pediu para remover a regra. */
   readonly remover = output();
 
-  protected solicitarRemocao(): void {
-    if (this.paradaDaEdicao.parada()) return;
-    this.remover.emit();
-  }
-
   private readonly regras = computed(() => this.store.draft().classificacao.regrasEliminacao);
   protected readonly regra = computed(() => this.regras()[this.indice()]);
 

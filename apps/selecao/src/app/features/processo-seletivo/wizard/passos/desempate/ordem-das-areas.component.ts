@@ -4,8 +4,8 @@ import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { CriterioDesempateConfigurado } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { descricaoDaIndisponibilidade } from '../../shared/motivo-da-indisponibilidade/descricao-da-indisponibilidade';
 import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
-import { primeiroMotivoAtivo } from '../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import { AreasDoDesempate } from './areas-do-desempate.service';
 import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
 
@@ -59,36 +59,25 @@ export class OrdemDasAreasComponent {
     );
   });
 
-  protected motivoDoLimite(limite: boolean, direcao: string, posicao: number): string | null {
-    return primeiroMotivoAtivo([
-      { ativa: this.paradaDaEdicao.parada, valor: this.paradaDaEdicao.idDoMotivo },
-      { ativa: () => limite, valor: `desemp-area-${direcao}-motivo-${this.indice()}-${posicao}` },
-    ]);
+  protected idDoMotivoDoLimite(direcao: 'subir' | 'descer', posicao: number): string {
+    return `desemp-area-${direcao}-motivo-${this.indice()}-${posicao}`;
+  }
+
+  protected motivoDoLimite(
+    limite: boolean,
+    direcao: 'subir' | 'descer',
+    posicao: number,
+  ): string | null {
+    return descricaoDaIndisponibilidade(
+      this.paradaDaEdicao,
+      limite ? this.idDoMotivoDoLimite(direcao, posicao) : null,
+    );
   }
 
   protected motivoDaFaltaDeArea(): string | null {
-    return primeiroMotivoAtivo([
-      { ativa: this.paradaDaEdicao.parada, valor: this.paradaDaEdicao.idDoMotivo },
-      {
-        ativa: () => this.areasOferecidas().length === 0,
-        valor: `desemp-area-sem-oferta-${this.indice()}`,
-      },
-    ]);
-  }
-
-  protected moverSePermitido(posicao: number, delta: number): void {
-    const destino = posicao + delta;
-    if (this.paradaDaEdicao.parada() || destino < 0 || destino >= this.criterio().areas.length)
-      return;
-    this.mover.emit({ posicao, delta });
-  }
-
-  protected removerSePermitido(posicao: number): void {
-    if (!this.paradaDaEdicao.parada()) this.remover.emit(posicao);
-  }
-
-  protected acrescentarSePermitido(): void {
-    if (!this.paradaDaEdicao.parada() && this.areasOferecidas().length > 0) this.acrescentar.emit();
+    const limite =
+      this.areasOferecidas().length === 0 ? `desemp-area-sem-oferta-${this.indice()}` : null;
+    return descricaoDaIndisponibilidade(this.paradaDaEdicao, limite);
   }
 
   protected rotuloDaArea(codigo: string): string {
