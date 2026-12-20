@@ -123,7 +123,7 @@ describe('modalidades oferecidas nas condições', () => {
     const { botao, emitidas } = prepararEditorComCondicao(dados, condicao);
     expect(dados[0].valores).toEqual(['AC']);
     expect(dados[0].soSeMantemOndeJaCitado).toBe('DOMINIO_DINAMICO_VAZIO');
-    expect(botao?.disabled).toBe(true);
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
     botao?.click();
     expect(emitidas).toEqual([]);
   });

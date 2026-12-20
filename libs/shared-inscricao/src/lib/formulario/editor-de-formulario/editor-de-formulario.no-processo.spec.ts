@@ -60,7 +60,13 @@ describe('EditorDeFormularioComponent: no processo', () => {
       'insc-editor-de-condicoes:last-of-type button:last-of-type',
     ) as HTMLButtonElement;
 
-    expect(alternativa.disabled, 'só o dado de membro viria antes, e ele não é citável').toBe(true);
+    expect(
+      alternativa.getAttribute('aria-disabled'),
+      'só o dado de membro viria antes, e ele não é citável',
+    ).toBe('true');
+    const emitidosAntes = cenario.emitidos.length;
+    alternativa.click();
+    expect(cenario.emitidos).toHaveLength(emitidosAntes);
 
     const grupoNovo = [
       ...((cenario.tela.querySelector('#f-pagina-S1-grupo-campo') as HTMLSelectElement | null)
@@ -82,7 +88,13 @@ describe('EditorDeFormularioComponent: no processo', () => {
       'insc-editor-de-condicoes:last-of-type button:last-of-type',
     ) as HTMLButtonElement;
 
-    expect(alternativa.disabled, 'nada vem antes do primeiro campo da inscrição').toBe(true);
+    expect(
+      alternativa.getAttribute('aria-disabled'),
+      'nada vem antes do primeiro campo da inscrição',
+    ).toBe('true');
+    const emitidosAntes = cenario.emitidos.length;
+    alternativa.click();
+    expect(cenario.emitidos).toHaveLength(emitidosAntes);
   });
 
   it('o campo citado por negação noutro formulário fica obrigatório também aqui', () => {

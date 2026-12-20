@@ -83,6 +83,7 @@
 
   @if (!gatilho.ehExigidoDeTodos(identificador)) {
     <insc-editor-de-condicoes
+      [idDoMotivo]="cronograma.idDoMotivo()"
       class="doc-item__gatilho"
       legenda="Condições para este documento ser cobrado"
       [condicoes]="exigencias.exigenciaDoDocumento(identificador).condicoes"

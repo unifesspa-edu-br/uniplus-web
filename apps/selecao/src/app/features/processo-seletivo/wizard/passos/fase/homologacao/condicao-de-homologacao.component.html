@@ -106,6 +106,7 @@
   </div>
 
   <insc-editor-de-condicoes
+    [idDoMotivo]="regra.idDoMotivo()"
     legenda="Para quem a condição vale (opcional)"
     textoSemCondicao="Sem restrição: a condição vale para toda inscrição."
     [condicoes]="condicao().enquadramento"
