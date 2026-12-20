@@ -15,6 +15,8 @@ import { formatarNumeroPtBr, idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { focarAposRenderizarSeSemFoco } from '../../shared/foco-apos-renderizar';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { razaoDaEdicaoParada } from '../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { avisoDaReleitura } from '../../shared/motivo-da-releitura';
 import {
   baseLegalComum,
@@ -37,6 +39,12 @@ import {
   pendenciaDaResolucao,
 } from '../classificacao/classificacao-para-comando';
 
+import {
+  bloqueiosDoPesoPorArea,
+  IDS_DOS_MOTIVOS_DO_PESO,
+  TEXTO_DA_LISTA_CARREGANDO,
+} from './razoes-do-peso-por-area';
+
 /** Uma opção do seletor de resolução — o valor é o que o servidor recebe. */
 interface ResolucaoEscolhivel {
   readonly valor: string;
@@ -57,6 +65,7 @@ const ID_DO_TITULO_DA_SECAO = 'peso-area-titulo';
  */
 @Component({
   selector: 'sel-peso-por-area',
+  host: { '[attr.aria-describedby]': 'bloqueios.secao.motivo()' },
   imports: [FalhaDeLeituraComponent, ValorEmConsultaComponent],
   templateUrl: './peso-por-area.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +79,14 @@ export class PesoPorAreaComponent {
   private readonly permissoes = inject(PermissoesService);
   private readonly injector = inject(Injector);
   private destruida = false;
+  private readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly idsDosMotivos = IDS_DOS_MOTIVOS_DO_PESO;
+  protected readonly bloqueios = bloqueiosDoPesoPorArea({
+    edicaoParada: razaoDaEdicaoParada(this.parada.parada, this.parada.idDoMotivo),
+    listaCarregando: () => this.catalogos.pesosCarregando(),
+    listaVazia: () => this.catalogos.pesosAreaEnem().length === 0,
+  });
+  protected readonly textoDaListaCarregando = TEXTO_DA_LISTA_CARREGANDO;
 
   /** O passo recusou a falta ou a saída da resolução: o campo mostra a pendência. */
   readonly invalido = input(false);
@@ -251,7 +268,7 @@ export class PesoPorAreaComponent {
    * aba, e voltou. O anúncio diz que a lista foi atualizada, sem mover o foco.
    */
   protected atualizarListaDePesos(): void {
-    if (this.catalogos.pesosCarregando()) return;
+    if (this.bloqueios.atualizar.bloqueado()) return;
     this.avisoDaLista.set(null);
     this.cadastroDePesos.relerCadastroAPedido(() =>
       this.avisoDaLista.set('Lista de resoluções de Peso por Área atualizada.'),
