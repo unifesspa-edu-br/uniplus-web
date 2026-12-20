@@ -31,6 +31,7 @@ import {
   FalhaDeLeituraComponent,
 } from '@uniplus/shared-ui/components';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../wizard/shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
 import { GravacaoDoProcesso } from '../wizard/shared/gravacao/gravacao-do-processo';
 import { NumeracaoDasRespostasRecusadas } from '../wizard/shared/recusas/numeracao-das-respostas-recusadas';
@@ -59,6 +60,7 @@ import {
 import { MENSAGEM_DE_RASCUNHO_DESATUALIZADO } from './mensagem-de-rascunho-desatualizado';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
 import {
+  ID_DO_MOTIVO_DA_PUBLICACAO,
   IDS_DO_MOTIVO_DA_PUBLICACAO,
   motivoDaPublicacaoImpedida,
 } from './motivo-da-publicacao-impedida';
@@ -92,6 +94,13 @@ const AVISO_DE_CADASTRO_NAO_CONFIRMADO =
     DocumentoCorrigidoGuardado,
     EnvioDoEdital,
     ProcessoSeletivoStore,
+    {
+      provide: MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO,
+      useFactory: () => {
+        const store = inject(ProcessoSeletivoStore);
+        return computed(() => (store.salvando() ? ID_DO_MOTIVO_DA_PUBLICACAO : null));
+      },
+    },
     CadastroInicial,
     GravacaoDoProcesso,
     NumeracaoDasRespostasRecusadas,
