@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 import { PASSOS, RotuloDePasso } from '../../processo-seletivo.data';
 import { nomeDoPasso } from './destino-das-pendencias';
-import { agruparPorDimensao, comoGruposDaRevisao, rotuloDaDimensao } from './grupos-da-revisao';
+import {
+  agruparPorDimensao,
+  comoAvisosDaRevisao,
+  comoGruposDaRevisao,
+  rotuloDaDimensao,
+} from './grupos-da-revisao';
 
 describe('destino de cada pendência no painel', () => {
   /** A pendência como o painel a mostra, pela API pública do módulo. */
@@ -31,7 +36,6 @@ describe('destino de cada pendência no painel', () => {
   it.each([
     ['taxa_inscricao_nao_declarada', 'taxa_inscricao', 'Pagamento'],
     ['distribuicao_vagas_ausente', 'distribuicao_vagas', 'Vagas'],
-    ['preenchimento_pendente', 'preenchimento_das_vagas', 'Vagas'],
     ['cronograma_fases_ausente', 'cronograma', 'Cronograma'],
     ['algoritmo_contagem_prazo_nao_declarado', 'contagem_de_prazos', 'Cronograma'],
     ['classificacao_ausente', 'classificacao', 'Eliminação'],
@@ -39,6 +43,30 @@ describe('destino de cada pendência no painel', () => {
     ['atendimento_especializado_ausente', 'atendimento_especializado', 'Atend. especial'],
   ])('leva a pendência %s da dimensão %s ao passo %s', (codigo, dimensao, rotulo) => {
     expect(rotuloDoItem(codigo, dimensao)).toBe(rotulo);
+  });
+
+  it.each([
+    'uniplus.selecao.preenchimento_das_vagas.nao_declarado:preenchimentoDasVagas',
+    'uniplus.selecao.preenchimento_das_vagas.regra_de_conjunto_aberto_sem_oferta_aberta:preenchimentoDasVagas.regraDeOcupacao',
+    'uniplus.selecao.preenchimento_das_vagas.modalidade_ofertada_sem_posicao:preenchimentoDasVagas.ordemDeOcupacao',
+    'uniplus.selecao.preenchimento_das_vagas.modalidade_ofertada_sem_linha:preenchimentoDasVagas.quadroDeRemanejamento',
+    'uniplus.selecao.preenchimento_das_vagas.modalidade_nao_ofertada:preenchimentoDasVagas.ordemDeOcupacao[1]',
+    'uniplus.selecao.preenchimento_das_vagas.destino_fora_do_conjunto:preenchimentoDasVagas.quadroDeRemanejamento[1].destinos[0]',
+    'uniplus.selecao.preenchimento_das_vagas.linha_diverge_do_cadastro_da_modalidade:preenchimentoDasVagas.quadroDeRemanejamento[1].destinos',
+    'regra_citada_preenchimentoDasVagas.regraDoMomentoDoRemanejamento',
+  ])('leva a pendência de preenchimento das vagas %s ao passo Vagas', (codigo) => {
+    expect(rotuloDoItem(codigo, 'preenchimento_das_vagas')).toBe('Vagas');
+  });
+
+  it('leva o aviso de preenchimento das vagas ao passo Vagas', () => {
+    const [aviso] = comoAvisosDaRevisao([
+      {
+        codigo: 'uniplus.selecao.preenchimento_das_vagas.nao_declarado:preenchimentoDasVagas',
+        dimensao: 'preenchimento_das_vagas',
+        mensagem: 'Confira o preenchimento das vagas.',
+      },
+    ]);
+    expect(aviso.passo === null ? null : PASSOS[aviso.passo.indice].rotulo).toBe('Vagas');
   });
 
   /** A nota máxima da etapa é declarada na própria etapa, no passo do cronograma. */

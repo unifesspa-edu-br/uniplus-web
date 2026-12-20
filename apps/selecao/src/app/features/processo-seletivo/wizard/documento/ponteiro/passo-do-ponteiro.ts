@@ -43,6 +43,7 @@ const RESOLUCAO_POR_SECAO: ReadonlyMap<string, Resolucao> = new Map<string, Reso
   ['opcoesDeCurso', noPasso('Vagas')],
   ['distribuicaoVagas', noPasso('Vagas')],
   ['ordemDeRemanejamento', noPasso('Vagas')],
+  ['preenchimentoDasVagas', noPasso('Vagas')],
   ['cronograma', doBlocoDoCronograma],
   ['etapas', noPasso('Cronograma', 'etapa')],
   ['documentosExigidos', noPasso('Cronograma', 'documentos')],
