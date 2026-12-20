@@ -54,7 +54,7 @@ describe('RegraDoPreenchimentoComponent', () => {
     f.componentInstance.escolher.subscribe(receber);
     const campos: NodeListOf<HTMLInputElement> = f.nativeElement.querySelectorAll('input');
     expect(campos.length).toBe(2);
-    expect(f.nativeElement.textContent).toContain('A — versão 2');
+    expect(f.nativeElement.textContent).toContain('A · versão 2');
     campos[1].click();
     expect(receber).toHaveBeenCalledWith({ codigo: 'A', versao: '2' });
   });

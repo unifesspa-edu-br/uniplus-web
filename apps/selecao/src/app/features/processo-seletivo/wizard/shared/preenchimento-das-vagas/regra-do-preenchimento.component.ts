@@ -6,6 +6,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 import type { RegraEscolhida } from '../../documento/regra-escolhida';
+import { nomeDaRegra } from '../nome-da-regra';
 import { RegraExplicadaComponent } from '../regra-explicada/regra-explicada.component';
 import { explicarRegra } from '../regra-explicada/regra-em-linguagem-clara';
 
@@ -43,15 +44,13 @@ export class RegraDoPreenchimentoComponent {
   protected readonly alternativas = computed(() => [
     ...this.opcoes().map((r, i) => ({
       codigo: String(i),
-      rotulo: `${this.nome(r)} — versão ${r.versao}`,
+      rotulo: `${nomeDaRegra(r)} · versão ${r.versao}`,
       descricao: r.baseLegal,
     })),
     ...(this.aceitaSemRegra() ? [{ codigo: 'sem', rotulo: 'Sem regra de momento' }] : []),
   ]);
 
-  protected nome(regra: RegraCatalogoDto): string {
-    return regra.rotulo?.trim() || regra.codigo;
-  }
+  protected readonly nome = nomeDaRegra;
 
   protected trocar(valor: string): void {
     if (valor === 'sem' && this.aceitaSemRegra()) return this.escolher.emit(null);

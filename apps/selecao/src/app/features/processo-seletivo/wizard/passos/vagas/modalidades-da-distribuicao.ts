@@ -100,7 +100,7 @@ function modalidadeGravada(modalidade: ModalidadeGravada, vigente?: ModalidadeDo
  * As modalidades do catálogo que o rol admitido de uma regra reconhece.
  *
  * A regra determina o rol — não filtra uma escolha do operador dentro dele.
- * `null` é rol aberto (`DISTRIB-VAGAS-INSTITUCIONAL`, ou nenhuma regra ainda
+ * `null` é rol aberto (`DISTRIBUICAO_INSTITUCIONAL`, ou nenhuma regra ainda
  * escolhida): devolve o catálogo inteiro, mantendo a seleção livre.
  */
 export function modalidadesDoRol<T extends { readonly codigo: string }>(

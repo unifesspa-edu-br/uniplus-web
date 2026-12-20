@@ -24,6 +24,7 @@ import { ValidacaoDoPasso } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { RegrasDasModalidadesComponent } from '../../shared/regras-das-modalidades.component';
+import { nomeDaRegra } from '../../shared/nome-da-regra';
 import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
 import { confirmacaoDasVagas } from './confirmacao-das-vagas';
@@ -144,6 +145,12 @@ export class VagasPassoComponent {
   );
 
   protected readonly codigoComNome = codigoComNome;
+  protected readonly nomeDaRegraInstitucional = computed(() => {
+    const regra = this.catalogos
+      .regrasDistribuicao()
+      .find((item) => item.codigo === 'DISTRIBUICAO_INSTITUCIONAL');
+    return regra ? nomeDaRegra(regra) : 'Distribuição institucional';
+  });
   protected readonly avisoDoReaplicarRol =
     'Recompor pelo rol da regra atual pode remover do quadro quantidades já preenchidas — de modalidade que sai da seleção, ou de modalidade que fica mas cuja quantidade a regra atual não aceita mais como declarada. O processo só muda quando o passo for gravado.';
 

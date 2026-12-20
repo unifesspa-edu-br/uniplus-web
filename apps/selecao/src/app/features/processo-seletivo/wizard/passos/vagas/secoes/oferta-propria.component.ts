@@ -17,6 +17,7 @@ import { DistribuicaoDeVagas } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import { regraPorChave } from '../../../shared/regra-por-chave';
+import { nomeDaRegra } from '../../../shared/nome-da-regra';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
 import {
   problemasDeModalidadeForaDoCatalogo,
@@ -46,6 +47,7 @@ function definirSeDiferente(controle: FormControl<string>, valor: string): void 
   styles: ':host { display: block; }',
 })
 export class OfertaPropriaComponent {
+  protected readonly nomeDaRegra = nomeDaRegra;
   readonly oferta = input.required<DistribuicaoDeVagas>();
 
   protected readonly store = inject(ProcessoSeletivoStore);

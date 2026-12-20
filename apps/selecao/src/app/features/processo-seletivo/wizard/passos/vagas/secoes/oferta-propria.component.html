@@ -34,7 +34,7 @@
         <option value="|">Selecione a regra…</option>
         @for (regra of catalogos.regrasDistribuicao(); track regra.codigo + regra.versao) {
           <option [value]="regra.codigo + '|' + regra.versao">
-            {{ regra.codigo }} · versão {{ regra.versao }}
+            {{ nomeDaRegra(regra) }} · versão {{ regra.versao }}
           </option>
         }
       </select>
