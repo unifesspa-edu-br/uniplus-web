@@ -16,11 +16,9 @@ import {
   editarData,
   encontrarParte,
   listarDatas,
-  mesmaData,
   valoresIguais,
   type DataAlterada,
   type DatasDaParte,
-  type IdentificacaoDaData,
 } from './datas-da-retificacao';
 import { FormularioDasDatas } from './formulario-das-datas';
 import {
@@ -30,12 +28,10 @@ import {
 import { documentoComAsExigencias } from './exigencias/documento-com-as-exigencias';
 import { contextoDosNomes } from './contexto-dos-nomes-da-retificacao';
 import { documentoComCarga } from './configuracao-preparada/documento-com-carga';
-import { reaplicarEdicoesDeBancasERecursos } from './configuracao-preparada/reaplicacao-de-bancas-e-recursos';
-import { reaplicarEdicoesDaConferencia } from './configuracao-preparada/reaplicacao-da-conferencia';
 import { reaplicarInclusoes } from './configuracao-preparada/reaplicacao-das-inclusoes';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import { recuperarInclusao } from './configuracao-preparada/recuperacao-de-inclusao';
-import { identificadorSubstituido, reaplicarIdentificador } from './reaplicacao-do-identificador';
+import { compararDatas, prepararEdicoes, prepararTroca } from './troca-de-base-da-retificacao';
 import type { VersaoBaseDaRetificacao } from './versao-base-da-retificacao';
 
 export interface DataQueMudouNaBase {
@@ -136,23 +132,16 @@ export class RetificacaoEmEdicao {
     novaBase: VersaoBaseDaRetificacao,
     faseAberta?: (chave: string) => boolean,
   ): ResultadoDaTrocaDeBase {
-    const troca = this.prepararTroca(novaBase, faseAberta);
-    this.concluirTrocaDeBase(troca.edicoes.aplicar, troca.alteracoes);
-    return troca.resultado;
-  }
-  private prepararTroca(
-    novaBase: VersaoBaseDaRetificacao,
-    faseAberta?: (chave: string) => boolean,
-  ) {
     const alteracoes = this.alteracoes();
     const datas = this.compararDatasDaNovaBase(novaBase, alteracoes);
-    const edicoes = this.prepararEdicoes(novaBase);
+    const edicoes = this.edicoesParaNovaBase(novaBase);
     const inclusoesEmConflito = this.registrarInclusoes(novaBase, faseAberta, edicoes.conflitos);
-    return {
-      edicoes,
-      alteracoes,
-      resultado: { datas, inclusoesEmConflito, ...edicoes.identificador },
-    };
+    const resultado = prepararTroca(datas, inclusoesEmConflito, edicoes);
+    this.concluirTrocaDeBase(edicoes.aplicar, alteracoes);
+    return resultado;
+  }
+  private edicoesParaNovaBase(base: VersaoBaseDaRetificacao) {
+    return prepararEdicoes(this.base()?.documento, base.documento, this.documentoInterno());
   }
   private registrarInclusoes(
     base: VersaoBaseDaRetificacao,
@@ -180,19 +169,6 @@ export class RetificacaoEmEdicao {
     const incompletas = documento ? this.datas.incompletas(listarDatas(documento)) : [];
     return compararDatas(this.base(), alteracoes, incompletas, listarDatas(base.documento));
   }
-  private prepararEdicoes(novaBase: VersaoBaseDaRetificacao) {
-    const base = this.base()?.documento;
-    const editado = this.documentoInterno();
-    const bancas = reaplicarEdicoesDeBancasERecursos(base, novaBase.documento, editado);
-    const conferencia = reaplicarEdicoesDaConferencia(base, novaBase.documento, editado);
-    return {
-      identificador: identificadorSubstituido(base, novaBase.documento, editado),
-      conflitos: [...bancas.conflitos, ...conferencia.conflitos],
-      aplicar: (documento: DocumentoDaConfiguracao) =>
-        reaplicarIdentificador(conferencia.aplicar(bancas.aplicar(documento)), base, editado),
-    };
-  }
-
   private reaplicarInclusoes(
     novaBase: VersaoBaseDaRetificacao,
     faseAberta?: (chave: string) => boolean,
@@ -317,80 +293,4 @@ export class RetificacaoEmEdicao {
 
 function reservasDaBase(base: VersaoBaseDaRetificacao): ReservasDeChaves {
   return { original: base.documento, criadas: [] };
-}
-
-function mudancaDaDataAlterada(
-  alteracao: DataAlterada,
-  partes: readonly DatasDaParte[],
-): DataQueMudouNaBase[] {
-  const parte = encontrarParte(alteracao, partes);
-  const agora = parte?.[alteracao.campo];
-  if (parte && (valoresIguais(alteracao.antes, agora) || valoresIguais(alteracao.depois, agora)))
-    return [];
-  return [descreverMudanca(alteracao, parte)];
-}
-
-function mudancaDaDataIncompleta(
-  alteracao: DataAlterada,
-  partes: readonly DatasDaParte[],
-): DataQueMudouNaBase[] {
-  const parte = encontrarParte(alteracao, partes);
-  if (parte && valoresIguais(alteracao.antes, parte[alteracao.campo])) return [];
-  return [{ ...descreverMudanca(alteracao, parte), incompleta: true }];
-}
-
-function descreverMudanca(
-  alteracao: DataAlterada,
-  parte: DatasDaParte | undefined,
-): DataQueMudouNaBase {
-  return {
-    parte: alteracao.parte,
-    chave: alteracao.chave,
-    nome: parte?.nome ?? alteracao.nome,
-    campo: alteracao.campo,
-    aoAbrirEra: alteracao.antes,
-    agoraE: parte?.[alteracao.campo],
-    voceInformou: alteracao.depois,
-    retirada: !parte,
-  };
-}
-
-function compararDatas(
-  base: VersaoBaseDaRetificacao | null,
-  alteracoes: readonly DataAlterada[],
-  incompletas: readonly IdentificacaoDaData[],
-  partes: readonly DatasDaParte[],
-): DataQueMudouNaBase[] {
-  const datasIncompletas = prepararDatasIncompletas(base, incompletas);
-  const completas = excluirDatasIncompletas(alteracoes, datasIncompletas);
-  return [
-    ...completas.flatMap((alteracao) => mudancaDaDataAlterada(alteracao, partes)),
-    ...datasIncompletas.flatMap((alteracao) => mudancaDaDataIncompleta(alteracao, partes)),
-  ];
-}
-
-function prepararDatasIncompletas(
-  base: VersaoBaseDaRetificacao | null,
-  incompletas: readonly IdentificacaoDaData[],
-): DataAlterada[] {
-  const anteriores = base ? listarDatas(base.documento) : [];
-  return incompletas.flatMap(({ parte, campo }) => {
-    const anterior = encontrarParte(parte, anteriores);
-    return anterior ? [{ ...anterior, campo, antes: anterior[campo], depois: undefined }] : [];
-  });
-}
-
-function excluirDatasIncompletas(
-  alteracoes: readonly DataAlterada[],
-  incompletas: readonly DataAlterada[],
-): readonly DataAlterada[] {
-  return alteracoes.filter(
-    (alteracao) =>
-      !incompletas.some((incompleta) =>
-        mesmaData(
-          { parte: alteracao, campo: alteracao.campo },
-          { parte: incompleta, campo: incompleta.campo },
-        ),
-      ),
-  );
 }
