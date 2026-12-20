@@ -7,6 +7,7 @@ import { focarPrimeiraRecusa } from '../foco-da-primeira-recusa';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './preenchimento-das-vagas-da-retificacao.component';
+import { PreenchimentoDasVagasDaRetificacao } from './preenchimento-das-vagas-da-retificacao.service';
 import { RegrasDeDistribuicaoDoDocumento } from './regras-de-distribuicao-do-documento.service';
 import { conjuntoDoDocumentoParaTeste } from './conjunto-do-documento.testing';
 
@@ -34,7 +35,7 @@ beforeEach(() => {
   });
   TestBed.overrideComponent(PreenchimentoDasVagasDaRetificacaoComponent, {
     remove: { providers: [CatalogoDasRegrasDoPreenchimento, RegrasDeDistribuicaoDoDocumento] },
-    add: { providers: substitutos },
+    add: { providers: [PreenchimentoDasVagasDaRetificacao, ...substitutos] },
   });
 });
 

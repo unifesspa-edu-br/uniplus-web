@@ -14,6 +14,7 @@ import { definirNome } from '../wizard/documento/edicoes/identificacao.edicao';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
+import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-vagas-da-retificacao.service';
 import {
   ERRO_503,
   OUTRO_PROCESSO_ID,
@@ -135,6 +136,17 @@ describe('RetificacaoDoProcessoPage', () => {
     fixture.detectChanges();
 
     expect(host().textContent).toContain('Há alterações não enviadas');
+    expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('false');
+  });
+
+  it('disponibiliza o descarte quando há escolha de preenchimento em andamento', async () => {
+    await responder(PROCESSO_ID, PUBLICADO, 'Medicina 2027');
+    const escolha = fixture.debugElement.injector.get(PreenchimentoDasVagasDaRetificacao);
+    vi.spyOn(escolha, 'temEscolhaEmAndamento').mockReturnValue(true);
+    edicao().aplicar((d) => definirNome(d, 'Medicina 2028'));
+    fixture.detectChanges();
+    edicao().descartar();
+    fixture.detectChanges();
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('false');
   });
 
