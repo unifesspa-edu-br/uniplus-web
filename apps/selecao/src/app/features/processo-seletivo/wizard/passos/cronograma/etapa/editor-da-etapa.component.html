@@ -17,7 +17,14 @@
 ></sel-cabecalho-da-etapa>
 
 @if (etapaAberta) {
-  <div class="form-grid etapa-linha" [formGroup]="etapa" [attr.id]="'cr-etapa-corpo-' + posicao">
+  <div
+    class="form-grid etapa-linha"
+    [formGroup]="etapa"
+    [attr.id]="'cr-etapa-corpo-' + posicao"
+    role="group"
+    [attr.aria-label]="nomeDoGrupo()"
+    [attr.aria-describedby]="idDoMotivo()"
+  >
     <div class="form-field">
       <label class="label" [attr.for]="'cr-etapa-nome-' + posicao">Nome</label>
       <input

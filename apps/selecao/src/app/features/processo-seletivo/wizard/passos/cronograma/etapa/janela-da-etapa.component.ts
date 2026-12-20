@@ -5,7 +5,10 @@ import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 import { pisoDeData, type EtapaForm } from '../cronograma-form';
 import { FORMULARIO_DO_PAI } from '../formulario-do-pai';
 import { EdicaoDaEtapa } from '../servicos/edicao-da-etapa.service';
-import type { FaseNaLinhaDoTempo } from '../servicos/formulario-do-cronograma.service';
+import {
+  FormularioDoCronograma,
+  type FaseNaLinhaDoTempo,
+} from '../servicos/formulario-do-cronograma.service';
 
 @Component({
   selector: 'sel-janela-da-etapa',
@@ -20,4 +23,5 @@ export class JanelaDaEtapaComponent {
   readonly fase = input.required<FaseNaLinhaDoTempo>();
   protected readonly edicao = inject(EdicaoDaEtapa);
   protected readonly pisoDeData = pisoDeData;
+  protected readonly idDoMotivo = inject(FormularioDoCronograma).idDoMotivo;
 }
