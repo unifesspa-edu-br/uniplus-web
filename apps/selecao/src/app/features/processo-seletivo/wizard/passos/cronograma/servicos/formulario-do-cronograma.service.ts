@@ -8,6 +8,7 @@ import { versoesDiferentes } from '../../../shared/comparacao-de-versoes-do-proc
 import { descreverFase, renumerar, type DescricaoDaFase } from '../../../shared/descricao-da-fase';
 import { exigenciasDaFase } from '../../../shared/exigencias/consulta-das-exigencias';
 import { semAEtapa, semAFase } from '../../../shared/exigencias/exigencias-documentais';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../../shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { CatalogoDeFases } from '../catalogos/catalogo-de-fases.service';
 import { CatalogoDeTiposDeEtapa } from '../catalogos/catalogo-de-tipos-de-etapa.service';
 import {
@@ -26,6 +27,7 @@ import { etapaComOQueDeclara } from '../regras-da-etapa';
 import { documentosQueReferenciamAFase, type DependentesDaFase } from './referencias-do-prazo';
 import { espelharFasesNoFormulario } from './espelho-das-fases-no-formulario';
 import { RecusasDoServidorNasFases } from './recusas-do-servidor-nas-fases.service';
+import { SequenciaDasEtapas } from './sequencia-das-etapas';
 import { SequenciaDasFases } from './sequencia-das-fases';
 import { ReleituraDosIdentificadores } from './releitura-dos-identificadores.service';
 import { UnidadesResponsaveisDasFases } from './unidades-responsaveis-das-fases.service';
@@ -45,6 +47,7 @@ export interface FaseNaLinhaDoTempo extends DescricaoDaFase {
 @Injectable()
 export class FormularioDoCronograma {
   private readonly store = inject(ProcessoSeletivoStore);
+  private readonly motivoAtual = inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   private readonly catalogoDeTiposDeEtapa = inject(CatalogoDeTiposDeEtapa);
   private readonly unidades = inject(UnidadesResponsaveisDasFases);
@@ -71,6 +74,7 @@ export class FormularioDoCronograma {
   readonly fases = this.formulario.controls.fases;
   readonly sequencia = new SequenciaDasFases(this.fases);
   readonly etapas = this.formulario.controls.etapas;
+  readonly sequenciaDasEtapas = new SequenciaDasEtapas(this.etapas);
 
   /**
    * O que a tela aceita editar: o que o wizard já permite, menos o intervalo em
@@ -80,6 +84,9 @@ export class FormularioDoCronograma {
   readonly edicaoLiberada = computed(
     () => this.store.aceitaEdicao() && this.releituraDosIdentificadores.pendente() === null,
   );
+
+  // A tela aponta os controles bloqueados para o aviso da página só enquanto a edição está parada.
+  readonly idDoMotivo = computed(() => (this.edicaoLiberada() ? null : this.motivoAtual()));
 
   /**
    * A fase como a tela precisa dela, pela mesma resolução que a conferência
@@ -124,6 +131,7 @@ export class FormularioDoCronograma {
   }
 
   acrescentarFase(): void {
+    if (!this.edicaoLiberada()) return;
     const escolhida = this.formulario.controls.faseAAcrescentar.value;
     if (escolhida === '') return;
 
@@ -138,15 +146,17 @@ export class FormularioDoCronograma {
   }
 
   acrescentarEtapa(faseCodigo = ''): void {
+    if (!this.edicaoLiberada()) return;
     this.etapas.push(
       grupoDaEtapa(etapaRecemAcrescentada({ ordem: this.etapas.length + 1, faseCodigo })),
     );
   }
 
   removerEtapa(indice: number): void {
+    if (!this.edicaoLiberada()) return;
     const removida = this.etapas.at(indice).controls.chave.value;
     this.etapas.removeAt(indice, { emitEvent: false });
-    this.renumerarEtapas();
+    this.sequenciaDasEtapas.renumerar();
     this.desvincularDocumentosDaEtapa(removida);
   }
 
@@ -168,38 +178,13 @@ export class FormularioDoCronograma {
    * e remover uma a uma é o caminho longo para a mesma decisão.
    */
   removerTodasAsEtapas(): void {
+    if (!this.edicaoLiberada()) return;
     this.etapas.clear();
   }
 
-  /**
-   * Troca a etapa de lugar, movendo o grupo inteiro.
-   *
-   * Move o controle em vez de trocar os valores entre dois: é o `id` que
-   * critério de desempate e regra de eliminação referenciam, e recriar a etapa
-   * numa posição diferente lhe daria outro identificador no servidor, deixando
-   * essas regras apontando para uma etapa que deixou de existir.
-   */
   moverEtapa(indice: number, direcao: -1 | 1): void {
-    const destino = indice + direcao;
-    const atual = this.etapas.at(indice);
-    if (atual === undefined || this.etapas.at(destino) === undefined) return;
-
-    this.etapas.removeAt(indice, { emitEvent: false });
-    this.etapas.insert(destino, atual, { emitEvent: false });
-    this.renumerarEtapas();
-  }
-
-  /** Reescreve a posição das etapas de 1 a N, sem tocar nos identificadores. */
-  private renumerarEtapas(): void {
-    this.numerarEtapas();
-    this.etapas.updateValueAndValidity();
-  }
-
-  /** Numera sem emitir: a remoção da fase emite uma só vez, depois de tirar tudo o que era dela. */
-  private numerarEtapas(): void {
-    for (const [posicao, grupo] of this.etapas.controls.entries()) {
-      grupo.controls.ordem.setValue(posicao + 1, { emitEvent: false });
-    }
+    if (!this.edicaoLiberada()) return;
+    this.sequenciaDasEtapas.mover(indice, direcao);
   }
 
   /**
@@ -229,6 +214,7 @@ export class FormularioDoCronograma {
    * ficarem apontando para uma fase que não existe mais.
    */
   removerFase(indice: number): void {
+    if (!this.edicaoLiberada()) return;
     const removida = this.fases.at(indice);
     if (removida === undefined) return;
 
@@ -270,7 +256,7 @@ export class FormularioDoCronograma {
         this.etapas.removeAt(posicao, { emitEvent: false });
       }
     }
-    this.numerarEtapas();
+    this.sequenciaDasEtapas.numerar();
   }
 
   private jaEspelha(cronograma: WizardDraft['cronograma']): boolean {
