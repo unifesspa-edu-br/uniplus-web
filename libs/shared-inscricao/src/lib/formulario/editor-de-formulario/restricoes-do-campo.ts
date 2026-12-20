@@ -1,5 +1,6 @@
 import { camposNaParte, type CamposEditadosDoFormulario } from './modelo/campos-editados';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { type DadoEscolhivel } from '../editor-de-condicoes/condicoes/dados-escolhiveis';
 import { GrupoDeOpcoesComponent } from './grupo-de-opcoes';
 import {
@@ -155,12 +156,11 @@ export class RestricoesDoCampoComponent {
   }
 
   protected descricaoDa(restricao: RestricaoDeValor): string | null {
-    const ids = [
+    return idsDeDescricao(
       this.orientaRetirada(restricao) ? `${this.idDe(restricao)}-fora-da-lista` : null,
       this.problema(restricao) === null ? null : `${this.idDe(restricao)}-erro`,
       this.recusasDaRestricao(restricao).length > 0 ? `${this.idDe(restricao)}-recusas` : null,
-    ];
-    return ids.filter((id) => id !== null).join(' ') || null;
+    );
   }
 
   protected fontesDaRestricao(restricao: RestricaoDeValor): readonly CampoCitavel[] {

@@ -7,6 +7,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { EditorDeCondicoesComponent } from '../editor-de-condicoes/editor-de-condicoes';
 import { type CondicaoEmClausula } from '../editor-de-condicoes/condicoes/condicoes-em-clausulas';
@@ -124,13 +125,12 @@ export class GrupoDeOpcoesComponent {
     ...this.valoresConhecidos(),
     ...this.entrada().valores.filter((valor) => !this.valoresConhecidos().includes(valor)),
   ]);
-  protected readonly descricao = computed(() => {
-    const ids = [
+  protected readonly descricao = computed(() =>
+    idsDeDescricao(
       this.problema() === null ? null : `${this.idBase()}-erro`,
       this.recusas().length > 0 ? `${this.idBase()}-recusas` : null,
-    ];
-    return ids.filter((id) => id !== null).join(' ') || null;
-  });
+    ),
+  );
 
   protected trocarCondicoes(condicoes: readonly CondicaoEmClausula[]): void {
     this.condicoes.set(condicoes);

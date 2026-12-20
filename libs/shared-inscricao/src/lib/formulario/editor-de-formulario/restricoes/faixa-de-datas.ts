@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { problemaDaRestricao } from '../modelo/problemas-da-restricao';
 import { type LimiteDeDataNoWire, type RestricaoDeValor } from '../modelo/tipos';
@@ -82,12 +83,11 @@ export class FaixaDeDatasComponent {
    * (`restricoes[i]`), sem dizer o limite: o problema e a recusa da faixa valem para os dois limites.
    */
   protected descricaoDoLimite(limite: NomeDoLimiteDeData): string | null {
-    const ids = [
+    return idsDeDescricao(
       `${this.idBase()}-dica`,
       problemaDoLimite(this.limiteDe(limite)) === null ? null : `${this.idBase()}-${limite}-erro`,
       this.problema() === null ? null : `${this.idBase()}-erro`,
       this.recusas().length > 0 ? `${this.idBase()}-recusas` : null,
-    ];
-    return ids.filter((id) => id !== null).join(' ');
+    );
   }
 }
