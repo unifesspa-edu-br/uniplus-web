@@ -17,6 +17,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
 import { ImportacaoDeDocumentoComponent } from './importacao-de-documento.component';
+import { escolher } from './importacao-de-documento.testing';
 
 const endereco = 'http://localhost/api/selecao/rascunhos-de-processos-seletivos';
 const texto = '{"numero":9007199254740993,"valor":1.50,"valor":2}';
@@ -45,16 +46,6 @@ function configurarTeste(solicitar: ReturnType<typeof vi.fn>, success: ReturnTyp
       { provide: NotificationService, useValue: { success } },
     ],
   });
-}
-
-function escolher(fixture: Fixture, conteudo = texto) {
-  const entrada = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-  Object.defineProperty(entrada, 'files', {
-    configurable: true,
-    value: [new File([conteudo], 'arquivo.json')],
-  });
-  entrada.dispatchEvent(new Event('change'));
-  fixture.detectChanges();
 }
 
 async function esperarPedido(http: HttpTestingController): Promise<TestRequest> {
@@ -130,14 +121,14 @@ describe('importação de documento', () => {
     ['uniplus.selecao.erro', 'Recusado'],
   ])('escolhe o texto da importação: %s', async (code, esperado) => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     responderComProblema(await esperarPedido(http), 503, code);
     await esperarTexto(fixture, esperado);
   });
 
   it.each([422, 503])('anuncia a recusa %i em uma única região', async (status) => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     responderComProblema(await esperarPedido(http), status, 'uniplus.selecao.erro');
     await esperarTexto(fixture, 'Recusado');
     const raiz = fixture.nativeElement as HTMLElement;
@@ -162,7 +153,7 @@ describe('importação de documento', () => {
 
   it('envia a string exata com os cabeçalhos JSON e chave', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const pedido = await esperarPedido(http);
     expect(pedido.request.body).toBe(texto);
     expect(pedido.request.headers.get('Content-Type')).toBe('application/json');
@@ -188,7 +179,7 @@ describe('importação de documento', () => {
     ],
   ])('mantém corpo e chave após %s', async (_falha, responder) => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const pedido = await esperarPedido(http);
     const chave = pedido.request.headers.get('Idempotency-Key');
     responder(pedido);
@@ -202,7 +193,7 @@ describe('importação de documento', () => {
 
   it('mostra a falha junto da mensagem de envio incerto', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     responderComProblema(await esperarPedido(http), 503, 'uniplus.selecao.indisponivel');
     await esperarTexto(fixture, 'Não foi possível saber se o processo foi importado');
     expect(fixture.nativeElement.textContent).toContain('Tentar de novo');
@@ -212,7 +203,7 @@ describe('importação de documento', () => {
 
   it('solicita aceite pendente e mostra a recusa sem navegar', async () => {
     const { fixture, http, solicitar, navegar, success } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const codigo = 'uniplus.auth.aceite_do_termo_de_confidencialidade_pendente';
     responderComProblema(await esperarPedido(http), 403, codigo);
     await esperarFimDoEnvio(fixture);
@@ -225,7 +216,7 @@ describe('importação de documento', () => {
 
   it('mostra a recusa de unidade sem solicitar aceite', async () => {
     const { fixture, http, solicitar } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     responderComProblema(
       await esperarPedido(http),
       403,
@@ -238,7 +229,7 @@ describe('importação de documento', () => {
 
   it('leva todos os diagnósticos à navegação', async () => {
     const { fixture, http, navegar, success } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const diagnosticos = [
       { field: '/primeiro', code: 'UM', message: 'Primeiro' },
       { field: '/segundo', code: 'DOIS', message: 'Segundo' },
@@ -253,7 +244,7 @@ describe('importação de documento', () => {
 
   it('não navega quando o componente é destruído durante o envio', async () => {
     const { fixture, http, navegar } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const pedido = await esperarPedido(http);
     fixture.destroy();
     responderComRascunhoCriado(pedido);
@@ -263,7 +254,7 @@ describe('importação de documento', () => {
 
   it('apresenta as três causas na ordem com seus códigos e páginas', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const errors = criarCausas();
     responderComProblema(await esperarPedido(http), 422, 'uniplus.selecao.recusado', errors);
     await esperarTexto(fixture, 'Erro tres');
@@ -279,7 +270,7 @@ describe('importação de documento', () => {
 
   it('apresenta o código e a página da recusa de arquivo grande', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     responderComProblema(await esperarPedido(http), 413, 'uniplus.selecao.arquivo_grande');
     await esperarTexto(fixture, 'uniplus.selecao.arquivo_grande');
     expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe(
@@ -289,7 +280,7 @@ describe('importação de documento', () => {
 
   it('ignora outra escolha enquanto o envio está em andamento', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const pedido = await esperarPedido(http);
     escolher(fixture, '{"outro":true}');
     http.expectNone(endereco);
@@ -311,12 +302,12 @@ describe('importação de documento', () => {
 
   it('troca a chave após recusa 422', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const pedido = await esperarPedido(http);
     const chave = pedido.request.headers.get('Idempotency-Key');
     responderComProblema(pedido, 422, 'recusa');
     await esperarTexto(fixture, 'O documento não foi importado.');
-    escolher(fixture);
+    escolher(fixture, texto);
     const repeticao = await esperarPedido(http);
     expect(repeticao.request.headers.get('Idempotency-Key')).not.toBe(chave);
     responderComRascunhoCriado(repeticao);
@@ -324,13 +315,13 @@ describe('importação de documento', () => {
 
   it('não aceita outro arquivo com o envio incerto', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     const pedido = await esperarPedido(http);
     pedido.error(new ProgressEvent('error'));
     await esperarTexto(fixture, 'Tentar de novo');
-    expect((fixture.nativeElement.querySelector('button') as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    const botao = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.disabled).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('recarregue a página e confira antes');
     escolher(fixture, '{"outro":true}');
     http.expectNone(endereco);
@@ -338,7 +329,7 @@ describe('importação de documento', () => {
 
   it('ignora duplo clique em Tentar de novo', async () => {
     const { fixture, http } = montar();
-    escolher(fixture);
+    escolher(fixture, texto);
     (await esperarPedido(http)).error(new ProgressEvent('error'));
     await esperarTexto(fixture, 'Tentar de novo');
     clicarEmTentarNovamente(fixture);

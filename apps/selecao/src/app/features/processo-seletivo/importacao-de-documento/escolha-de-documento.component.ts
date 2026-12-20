@@ -34,7 +34,7 @@ import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
 export class EscolhaDeDocumentoComponent {
   private readonly destruicao = inject(DestroyRef);
   readonly rotulo = input.required<string>();
-  readonly bloqueada = input.required<boolean>();
+  readonly bloqueada = input(false);
   readonly indisponivel = input(false);
   readonly descricao = input<string | null>(null);
   readonly iniciada = output<void>();

@@ -29,6 +29,9 @@ import { RecusaDoDocumentoEnviadoComponent } from '../recusas-do-documento/recus
 import { ItensDoDiagnosticoComponent } from '../rascunho-importado/itens-do-diagnostico.component';
 import type { ImportacaoConcluida } from '../rascunho-importado/importacao-concluida';
 import { EscolhaDeDocumentoComponent } from './escolha-de-documento.component';
+import { bloqueioComMotivo } from '../wizard/shared/bloqueio-com-motivo';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { ENVIO_DO_DOCUMENTO, IMPORTACAO_SEM_RESPOSTA } from './motivo-da-importacao-do-documento';
 
 type EstadoDaImportacao =
   | { tipo: 'parada' | 'enviando' }
@@ -45,6 +48,7 @@ type EstadoDaImportacao =
     RecusaDoDocumentoEnviadoComponent,
     ItensDoDiagnosticoComponent,
     EscolhaDeDocumentoComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './importacao-de-documento.component.html',
@@ -58,10 +62,23 @@ export class ImportacaoDeDocumentoComponent {
   private texto = '';
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('tituloResultado');
   protected readonly estado = signal<EstadoDaImportacao>({ tipo: 'parada' });
-  protected readonly escolhaBloqueada = computed(() => {
-    const estado = this.estado();
-    return estado.tipo === 'enviando' || (estado.tipo === 'recusada' && estado.semResposta);
-  });
+  protected readonly envioDoDocumento = ENVIO_DO_DOCUMENTO;
+  protected readonly importacaoSemResposta = IMPORTACAO_SEM_RESPOSTA;
+  private readonly bloqueioDaEscolha = bloqueioComMotivo([
+    {
+      ativa: computed(() => this.estado().tipo === 'enviando'),
+      valor: ENVIO_DO_DOCUMENTO.id,
+    },
+    {
+      ativa: computed(() => {
+        const estado = this.estado();
+        return estado.tipo === 'recusada' && estado.semResposta;
+      }),
+      valor: IMPORTACAO_SEM_RESPOSTA,
+    },
+  ]);
+  protected readonly escolhaIndisponivel = this.bloqueioDaEscolha.bloqueado;
+  protected readonly motivoDaEscolha = this.bloqueioDaEscolha.motivo;
 
   constructor() {
     effect(() => this.titulo()?.nativeElement.focus());
