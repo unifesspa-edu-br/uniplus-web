@@ -23,12 +23,17 @@
       class="form-field"
       [attr.id]="idDasCategorias(banca)"
       tabindex="-1"
-      [attr.aria-describedby]="dasCategorias.length ? idDasCategorias(banca) + '-recusas' : null"
+      [attr.aria-describedby]="
+        idsDeDescricao(
+          cronograma.idDoMotivo(),
+          dasCategorias.length ? idDasRecusasDasCategorias(banca) : null
+        )
+      "
     >
       <legend class="label">Candidatos atendidos</legend>
       @if (dasCategorias.length) {
         <sel-recusas-do-campo
-          [attr.id]="idDasCategorias(banca) + '-recusas'"
+          [attr.id]="idDasRecusasDasCategorias(banca)"
           [recusas]="dasCategorias"
         />
       }
