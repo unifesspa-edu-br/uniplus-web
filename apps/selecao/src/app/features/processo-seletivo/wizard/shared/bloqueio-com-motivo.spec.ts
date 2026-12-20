@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
-import { bloqueioComMotivo } from './bloqueio-com-motivo';
+import { bloqueioComMotivo, bloqueioDoMomento } from './bloqueio-com-motivo';
 
 describe('bloqueioComMotivo', () => {
   it('não bloqueia sem razões ativas', () => {
@@ -32,5 +32,30 @@ describe('bloqueioComMotivo', () => {
     const bloqueio = bloqueioComMotivo([{ ativa: () => true, valor: null }]);
     expect(bloqueio.bloqueado()).toBe(true);
     expect(bloqueio.motivo()).toBeNull();
+  });
+});
+
+describe('bloqueioDoMomento', () => {
+  it('não bloqueia sem razão ativa', () => {
+    expect(bloqueioDoMomento([{ ativa: () => false, valor: 'aviso' }])).toEqual({
+      bloqueado: false,
+      motivo: null,
+    });
+  });
+
+  it('usa a primeira razão ativa', () => {
+    expect(
+      bloqueioDoMomento([
+        { ativa: () => true, valor: 'primeira' },
+        { ativa: () => true, valor: 'segunda' },
+      ]),
+    ).toEqual({ bloqueado: true, motivo: 'primeira' });
+  });
+
+  it('bloqueia com motivo nulo', () => {
+    expect(bloqueioDoMomento([{ ativa: () => true, valor: null }])).toEqual({
+      bloqueado: true,
+      motivo: null,
+    });
   });
 });

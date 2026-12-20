@@ -27,12 +27,9 @@ export class RecursosDaEtapaComponent {
     () => !this.situacao.carregando() && !this.situacao.erro() && !this.edicao.temRegraDeRecurso(),
   );
   private razaoDaRegra() {
-    const posicao = this.indiceDaEtapa;
     return {
       ativa: () => this.semRegra(),
-      get valor() {
-        return `cr-recurso-sem-regra-${posicao()}`;
-      },
+      valor: () => `cr-recurso-sem-regra-${this.indiceDaEtapa()}`,
     };
   }
   protected readonly bloqueio = bloqueioComMotivo([
