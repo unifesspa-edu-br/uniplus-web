@@ -49,6 +49,8 @@ import {
   tipoDeMidiaDoAnexo,
 } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
 import { rotuloDoAto } from './apresentacao-do-ato';
 import { mensagemDoErroDoCampo, type CampoDoFormulario } from './campos-da-publicacao';
@@ -97,6 +99,7 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
     FileUploadComponent,
     SpinnerComponent,
     AnexosDaPublicacaoComponent,
+    MotivoDaIndisponibilidadeComponent,
   ],
   providers: [AnexosDoEdital],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -123,6 +126,7 @@ export class PublicarDocumentoComponent {
   /** O ato foi publicado pelo servidor. */
   readonly publicado = output<void>();
 
+  protected readonly espera = ESPERA_DA_PUBLICACAO;
   protected readonly tamanhoMaximoDoPrincipalMb = TAMANHO_MAXIMO_DO_PRINCIPAL_MB;
   protected readonly apenasPdf: readonly string[] = [TIPO_DE_MIDIA_DO_PRINCIPAL];
   protected readonly rotuloDoAto = rotuloDoAto;
@@ -217,6 +221,7 @@ export class PublicarDocumentoComponent {
   }
 
   protected fechar(): void {
+    if (this.publicando()) return;
     this.aberto.set(false);
   }
 

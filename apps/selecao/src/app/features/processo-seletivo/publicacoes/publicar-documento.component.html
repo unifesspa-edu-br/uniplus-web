@@ -34,6 +34,13 @@
     </ui-alert>
   }
 
+  @let descritoPelaEspera = publicando() ? espera.id : null;
+  <div role="status">
+    @if (publicando()) {
+      <sel-motivo-da-indisponibilidade [identificador]="espera.id" [texto]="espera.texto" />
+    }
+  </div>
+
   <form
     id="pub-form"
     class="form-drawer__form"
@@ -62,7 +69,7 @@
       </section>
     }
 
-    <section aria-labelledby="pub-identificacao">
+    <section aria-labelledby="pub-identificacao" [attr.aria-describedby]="descritoPelaEspera">
       <h3 id="pub-identificacao" class="form-section__title">Identificação</h3>
       <div class="form-grid form-grid--1col">
         @if (escolheOTipo()) {
@@ -141,7 +148,7 @@
     </section>
 
     @if (corrige()) {
-      <section aria-labelledby="pub-correcao">
+      <section aria-labelledby="pub-correcao" [attr.aria-describedby]="descritoPelaEspera">
         <h3 id="pub-correcao" class="form-section__title">Correção</h3>
         <div class="form-grid form-grid--1col">
           @if (escolheOAtoCorrigido()) {
@@ -195,7 +202,7 @@
       </section>
     }
 
-    <section aria-labelledby="pub-principal-titulo">
+    <section aria-labelledby="pub-principal-titulo" [attr.aria-describedby]="descritoPelaEspera">
       <h3 id="pub-principal-titulo" class="form-section__title">Documento principal</h3>
       <p class="field__hint" id="pub-principal-dica">
         O arquivo em PDF que a pessoa lê, de até {{ tamanhoMaximoDoPrincipalMb }} MB.
@@ -221,7 +228,7 @@
     <sel-anexos-da-publicacao [envios]="anexos" [desabilitado]="publicando()" />
 
     @if (politica(); as politicaDoCertame) {
-      <section aria-labelledby="pub-politica-titulo">
+      <section aria-labelledby="pub-politica-titulo" [attr.aria-describedby]="descritoPelaEspera">
         <h3 id="pub-politica-titulo" class="form-section__title">
           Política de divulgação do certame
         </h3>
@@ -269,12 +276,19 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="publicando()"
+      [attr.aria-disabled]="publicando() ? 'true' : null"
+      [attr.aria-describedby]="descritoPelaEspera"
       (click)="fechar()"
     >
       Cancelar
     </button>
-    <button type="submit" form="pub-form" class="btn btn--primary" [disabled]="publicando()">
+    <button
+      type="submit"
+      form="pub-form"
+      class="btn btn--primary"
+      [attr.aria-disabled]="publicando() ? 'true' : null"
+      [attr.aria-describedby]="descritoPelaEspera"
+    >
       @if (publicando()) {
         <ui-spinner spinnerSize="sm" />
       }
