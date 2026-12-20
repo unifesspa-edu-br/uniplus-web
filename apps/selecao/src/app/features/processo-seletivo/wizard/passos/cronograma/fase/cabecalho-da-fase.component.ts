@@ -7,7 +7,6 @@ import {
   input,
 } from '@angular/core';
 
-import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { bloqueioDoMomento } from '../../../shared/bloqueio-com-motivo';
 import { idDoMotivoDoLimiteDaOrdem } from '../id-do-motivo-do-limite-da-ordem';
 import { ExpansaoDoCronograma } from '../servicos/expansao-do-cronograma.service';
@@ -43,7 +42,7 @@ export class CabecalhoDaFaseComponent {
   protected bloqueioDoMovimento(direcao: -1 | 1) {
     const posicao = this.fase().indice;
     return bloqueioDoMomento([
-      razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
+      this.cronograma.razaoDeEdicaoParada,
       {
         ativa: () => (direcao === -1 ? posicao === 0 : posicao === this.linhaDoTempo().length - 1),
         valor: idDoMotivoDoLimiteDaOrdem('fase', direcao, posicao),

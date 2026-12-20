@@ -1,3 +1,4 @@
+import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import { describe, expect, it } from 'vitest';
 import { ID_AVALIACAO, ID_RESULTADO } from '../cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from '../cronograma-passo.testing';
@@ -30,6 +31,21 @@ describe('Formulário do cronograma com edição parada', () => {
     expect(idDoMotivo?.()).toBeNull();
     tela.store.salvando.set(true);
     expect(idDoMotivo?.()).toBe('motivo-da-acao-em-andamento');
+  });
+
+  it('acompanha a edição e lê o motivo atual', () => {
+    const razao = tela.cronograma.razaoDeEdicaoParada;
+    expect(razao.ativa()).toBe(!tela.cronograma.edicaoLiberada());
+    expect(primeiroMotivoAtivo([razao])).toBeNull();
+    tela.motivoAtual.set('primeiro-motivo');
+    tela.store.salvando.set(true);
+    expect(razao.ativa()).toBe(!tela.cronograma.edicaoLiberada());
+    expect(primeiroMotivoAtivo([razao])).toBe('primeiro-motivo');
+    tela.motivoAtual.set('outro-motivo');
+    expect(primeiroMotivoAtivo([razao])).toBe('outro-motivo');
+    tela.store.salvando.set(false);
+    expect(razao.ativa()).toBe(!tela.cronograma.edicaoLiberada());
+    expect(primeiroMotivoAtivo([razao])).toBeNull();
   });
 
   it.each([
