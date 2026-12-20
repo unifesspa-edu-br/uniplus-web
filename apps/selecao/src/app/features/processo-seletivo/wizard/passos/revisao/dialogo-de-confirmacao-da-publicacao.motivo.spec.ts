@@ -5,14 +5,19 @@ import { DialogoDeConfirmacaoDaPublicacaoComponent } from './dialogo-de-confirma
 
 const identificador = 'motivo-da-confirmacao-da-publicacao';
 
-function criarDialogo(salvando: boolean) {
+function criarDialogo(salvando: boolean, aberto = true) {
   const tela = TestBed.createComponent(DialogoDeConfirmacaoDaPublicacaoComponent);
-  tela.componentRef.setInput('confirmacao', {
-    titulo: 'Confirmar publicação',
-    aviso: 'Confira os dados.',
-    itens: [{ rotulo: 'Documento', valor: 'Edital' }],
-    rotuloDeConfirmar: 'Publicar',
-  });
+  tela.componentRef.setInput(
+    'confirmacao',
+    aberto
+      ? {
+          titulo: 'Confirmar publicação',
+          aviso: 'Confira os dados.',
+          itens: [{ rotulo: 'Documento', valor: 'Edital' }],
+          rotuloDeConfirmar: 'Publicar',
+        }
+      : null,
+  );
   tela.componentRef.setInput('salvando', salvando);
   tela.detectChanges();
   return tela;
@@ -29,6 +34,32 @@ function botaoDeVoltar(): HTMLButtonElement {
 }
 
 describe('Motivo da indisponibilidade no diálogo de publicação', () => {
+  it.each([
+    ['aberto e gravando', true, true],
+    ['aberto e não gravando', true, false],
+    ['fechado e gravando', false, true],
+    ['fechado e não gravando', false, false],
+  ])('mantém as referências válidas: %s', (_rotulo, aberto, salvando) => {
+    const tela = criarDialogo(salvando, aberto);
+    const elementos: NodeListOf<HTMLElement> =
+      tela.nativeElement.querySelectorAll('[aria-describedby]');
+    elementos.forEach((elemento) =>
+      elemento
+        .getAttribute('aria-describedby')
+        ?.split(/\s+/)
+        .forEach((id) => expect(document.getElementById(id)).not.toBeNull()),
+    );
+    const botoes: NodeListOf<HTMLButtonElement> = tela.nativeElement.querySelectorAll(
+      '.uni-dialog__footer button',
+    );
+    const botao = botoes[0];
+    expect(botao.getAttribute('aria-disabled')).toBe(salvando ? 'true' : null);
+    expect(botao.hasAttribute('disabled')).toBe(false);
+    expect(botao.getAttribute('aria-describedby')).toBe(aberto && salvando ? identificador : null);
+    expect(document.getElementById(identificador)?.textContent ?? null).toBe(
+      aberto && salvando ? TEXTO_DA_ACAO_EM_ANDAMENTO : null,
+    );
+  });
   it('mantém o botão focalizável e associado ao motivo durante a gravação', () => {
     criarDialogo(true);
     const botao = botaoDeVoltar();
