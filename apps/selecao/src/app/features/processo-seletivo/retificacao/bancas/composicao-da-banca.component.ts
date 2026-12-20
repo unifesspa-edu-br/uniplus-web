@@ -15,6 +15,7 @@ import type {
   DocumentoDaConfiguracaoBanca,
   FormaDeAtribuicaoAosAvaliadores,
 } from '@uniplus/shared-data/selecao';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { ModalidadesDaConvocacaoComponent } from './modalidades-da-convocacao.component';
 import { RecusasDoCampoComponent } from '../../wizard/shared/recusas/recusas-do-campo.component';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
@@ -45,6 +46,7 @@ export class ComposicaoDaBancaComponent {
   readonly alterada = output<Edicao>();
   private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
   private readonly entradas = entradasInvalidasDoComponente(this.edicao?.entradasInvalidas);
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly erroExato = signal('');
   protected readonly erroLimite = signal('');
   protected readonly errosDaFaixa = signal({ minimo: '', maximo: '' });

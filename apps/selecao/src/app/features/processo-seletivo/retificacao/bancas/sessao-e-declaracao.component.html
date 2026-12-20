@@ -65,7 +65,10 @@
         [id]="identificadorBase() + '-endereco'"
         [value]="banca().formaDaSessao?.enderecoInstitucional ?? ''"
         [attr.aria-describedby]="
-          identificadorBase() + '-ajuda-endereco ' + identificadorBase() + '-recusas-forma'
+          idsDeDescricao(
+            identificadorBase() + '-ajuda-endereco',
+            identificadorBase() + '-recusas-forma'
+          )
         "
         [attr.aria-invalid]="recusasDoCampo('forma').length ? 'true' : null"
         (input)="dado('enderecoInstitucional', endereco.value)"
@@ -95,12 +98,11 @@
     [formControl]="data"
     [id]="identificadorBase() + '-liberacao'"
     [attr.aria-describedby]="
-      identificadorBase() +
-      '-ajuda-liberacao ' +
-      identificadorBase() +
-      '-erro-liberacao ' +
-      identificadorBase() +
-      '-recusas-liberacao'
+      idsDeDescricao(
+        identificadorBase() + '-ajuda-liberacao',
+        identificadorBase() + '-erro-liberacao',
+        identificadorBase() + '-recusas-liberacao'
+      )
     "
     [attr.aria-invalid]="erroData() || recusasDoCampo('liberacao').length ? 'true' : null"
   />

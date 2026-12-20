@@ -15,6 +15,7 @@ import {
   FormaDaSessaoDaBanca,
   type DocumentoDaConfiguracaoBanca,
 } from '@uniplus/shared-data/selecao';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { DataDigitadaDirective, type DataDigitada } from '../data-digitada.directive';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { instanteEmUtc } from '../../wizard/documento/instante-em-utc';
@@ -45,6 +46,7 @@ export class SessaoEDeclaracaoComponent {
   private readonly edicao = inject(RetificacaoEmEdicao, { optional: true });
   private readonly entradas = entradasInvalidasDoComponente(this.edicao?.entradasInvalidas);
   protected readonly formas = FormaDaSessaoDaBanca;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly erroData = signal('');
   protected readonly data = new FormControl<DataDigitada>(
     { texto: '', incompleta: false },

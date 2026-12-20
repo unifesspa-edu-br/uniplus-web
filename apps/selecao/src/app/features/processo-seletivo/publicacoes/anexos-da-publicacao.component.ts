@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { FileUploadComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import {
   EXTENSOES_DO_ANEXO,
@@ -31,6 +32,7 @@ export class AnexosDaPublicacaoComponent {
   readonly recusasPorDocumento = input<ReadonlyMap<string, readonly RecusaDoProblema[]>>(new Map());
 
   protected readonly extensoesDoAnexo = EXTENSOES_DO_ANEXO;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected recusasDoArquivo(arquivo: ArquivoDoAto): readonly RecusaDoProblema[] {
     return this.recusasPorDocumento().get(arquivo.documentoAPublicarId ?? '') ?? [];
   }
