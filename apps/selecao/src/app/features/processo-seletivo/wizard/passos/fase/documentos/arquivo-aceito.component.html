@@ -1,8 +1,10 @@
 <fieldset
   [disabled]="desabilitado()"
   [attr.aria-describedby]="
-    (listaVazia() || faltaFormatoMarcado() ? idBase() + '-formatos-erro ' : '') +
-    (recusasDaLista().length ? idBase() + '-formatos-recusas' : '')
+    idsDeDescricao(
+      listaVazia() || faltaFormatoMarcado() ? idBase() + '-formatos-erro' : null,
+      recusasDaLista().length ? idBase() + '-formatos-recusas' : null
+    )
   "
 >
   <legend>Formatos aceitos</legend>
@@ -78,12 +80,13 @@
             [id]="idBase() + '-' + opcao.codigo"
             [value]="emMegabytes(tamanhoDoFormato(opcao.codigo))"
             [attr.aria-describedby]="
-              idBase() +
-              '-ajuda' +
-              (tamanhoInvalido(opcao.codigo) ? ' ' + idBase() + '-' + opcao.codigo + '-erro' : '') +
-              (recusasDoFormato(opcao.codigo).length
-                ? ' ' + idBase() + '-' + opcao.codigo + '-recusas'
-                : '')
+              idsDeDescricao(
+                idBase() + '-ajuda',
+                tamanhoInvalido(opcao.codigo) ? idBase() + '-' + opcao.codigo + '-erro' : null,
+                recusasDoFormato(opcao.codigo).length
+                  ? idBase() + '-' + opcao.codigo + '-recusas'
+                  : null
+              )
             "
             [attr.aria-invalid]="
               tamanhoInvalido(opcao.codigo) || recusasDoFormato(opcao.codigo).length ? 'true' : null
@@ -126,10 +129,11 @@
       [id]="idBase() + '-tamanho'"
       [value]="emMegabytes(tamanho())"
       [attr.aria-describedby]="
-        idBase() +
-        '-ajuda' +
-        (tamanhoDaExigenciaInvalido() ? ' ' + idBase() + '-tamanho-erro' : '') +
-        (recusasDoTamanho().length ? ' ' + idBase() + '-tamanho-recusas' : '')
+        idsDeDescricao(
+          idBase() + '-ajuda',
+          tamanhoDaExigenciaInvalido() ? idBase() + '-tamanho-erro' : null,
+          recusasDoTamanho().length ? idBase() + '-tamanho-recusas' : null
+        )
       "
       [attr.aria-invalid]="
         tamanhoDaExigenciaInvalido() || recusasDoTamanho().length ? 'true' : null

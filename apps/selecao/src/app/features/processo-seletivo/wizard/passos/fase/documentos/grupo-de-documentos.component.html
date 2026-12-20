@@ -35,10 +35,11 @@
         [disabled]="desabilitado()"
         [attr.aria-invalid]="quantidadeInvalida() || recusasDaQuantidade().length > 0"
         [attr.aria-describedby]="
-          'ajuda-' +
-          grupo().identificadorNoRascunho +
-          (quantidadeInvalida() ? ' erro-' + grupo().identificadorNoRascunho : '') +
-          (recusasDaQuantidade().length ? ' recusas-' + grupo().identificadorNoRascunho : '')
+          idsDeDescricao(
+            'ajuda-' + grupo().identificadorNoRascunho,
+            quantidadeInvalida() ? 'erro-' + grupo().identificadorNoRascunho : null,
+            recusasDaQuantidade().length ? 'recusas-' + grupo().identificadorNoRascunho : null
+          )
         "
         (input)="escolherQuantidade($any($event.target).value)"
       />

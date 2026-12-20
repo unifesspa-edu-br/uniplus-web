@@ -11,6 +11,7 @@ import {
   FalhaDeLeituraDoCampoComponent,
   RecusaDoCampoComponent,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import type { ReferenciaDoDocumento, ValidadeDoDocumento } from '../../../processo-seletivo.models';
 import {
   escolherValidade,
@@ -30,6 +31,7 @@ import { ReferenciaDeDataComponent } from './referencia-de-data.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ValidadeDoDocumentoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly escolhas = inject(CatalogoDasEscolhasDaValidade);
   protected readonly efeitos = inject(CatalogoDosEfeitosNaAnaliseDoDocumento);
   private readonly exigencias = inject(ExigenciasDaFaseStore);

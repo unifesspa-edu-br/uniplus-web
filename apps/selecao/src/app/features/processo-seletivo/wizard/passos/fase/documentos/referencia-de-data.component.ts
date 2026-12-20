@@ -12,6 +12,7 @@ import {
   FalhaDeLeituraDoCampoComponent,
   RecusaDoCampoComponent,
 } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import type { ReferenciaDoDocumento } from '../../../processo-seletivo.models';
 import {
   escolherTipoDeReferencia,
@@ -29,6 +30,7 @@ import { RecusasDasExigencias } from './recusas-das-exigencias.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReferenciaDeDataComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly catalogo = inject(CatalogoDosTiposDaDataDeReferencia);
   protected readonly cronograma = inject(FormularioDoCronograma);
   private readonly recusas = inject(RecusasDasExigencias, { optional: true });

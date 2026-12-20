@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { EditorDeCondicoesComponent } from '@uniplus/shared-inscricao/formulario';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { CondicaoDeHomologacao } from '../../../modelos/homologacao.models';
 import type { PosicaoDaCondicao } from '../../../shared/homologacao/regra-de-homologacao';
@@ -95,12 +96,11 @@ export class CondicaoDeHomologacaoComponent {
 
   /** O que descreve o controle: o problema local, as recusas do servidor e o aviso que o acompanha. */
   protected descritoPor(controle: ControleDaCondicao, aviso: string | null): string | null {
-    const ids = [
-      ...(this.problemaDoControle(controle) === null ? [] : [this.idDoProblema(controle)]),
-      ...(this.recusasDoControle(controle).length === 0 ? [] : [this.idDaRecusa(controle)]),
-      ...(aviso === null ? [] : [aviso]),
-    ];
-    return ids.length === 0 ? null : ids.join(' ');
+    return idsDeDescricao(
+      this.problemaDoControle(controle) === null ? null : this.idDoProblema(controle),
+      this.recusasDoControle(controle).length === 0 ? null : this.idDaRecusa(controle),
+      aviso,
+    );
   }
 
   protected invalido(controle: ControleDaCondicao): 'true' | null {

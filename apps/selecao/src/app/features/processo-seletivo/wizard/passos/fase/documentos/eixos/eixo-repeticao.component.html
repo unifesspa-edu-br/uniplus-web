@@ -22,11 +22,10 @@
     [disabled]="!cronograma.edicaoLiberada()"
     [attr.aria-invalid]="repeticaoDoDoc.erro !== null ? 'true' : null"
     [attr.aria-describedby]="
-      repeticaoDoDoc.erro !== null
-        ? idDaFase('doc-repeticao-erro-' + documentoId()) +
-          ' ' +
-          idDaFase('doc-repeticao-ajuda-' + documentoId())
-        : idDaFase('doc-repeticao-ajuda-' + documentoId())
+      idsDeDescricao(
+        repeticaoDoDoc.erro !== null ? idDaFase('doc-repeticao-erro-' + documentoId()) : null,
+        idDaFase('doc-repeticao-ajuda-' + documentoId())
+      )
     "
     (change)="gatilho.escolherRepeticao(documentoId(), $any($event.target).value)"
   >

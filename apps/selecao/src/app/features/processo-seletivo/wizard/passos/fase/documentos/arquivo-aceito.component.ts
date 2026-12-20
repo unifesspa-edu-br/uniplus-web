@@ -1,4 +1,8 @@
-import { BYTES_POR_MEGABYTE, mensagemDoLimiteDeDocumento } from '@uniplus/shared-utils';
+import {
+  BYTES_POR_MEGABYTE,
+  idsDeDescricao,
+  mensagemDoLimiteDeDocumento,
+} from '@uniplus/shared-utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,6 +40,7 @@ import { RecusasDasExigencias } from './recusas-das-exigencias.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArquivoAceitoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly catalogo = inject(CatalogoDosFormatosPermitidos);
   private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly recusas = inject(RecusasDasExigencias, { optional: true });

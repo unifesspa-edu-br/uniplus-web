@@ -1,6 +1,6 @@
 <fieldset
   [disabled]="desabilitado()"
-  [attr.aria-describedby]="idBase() + '-ajuda ' + idBase() + '-escolha-recusas'"
+  [attr.aria-describedby]="idsDeDescricao(idBase() + '-ajuda', idBase() + '-escolha-recusas')"
 >
   <legend>Validade do documento</legend>
   <p class="field__hint" [id]="idBase() + '-ajuda'">A escolha é obrigatória antes de publicar.</p>

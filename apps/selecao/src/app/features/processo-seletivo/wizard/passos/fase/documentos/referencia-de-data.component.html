@@ -7,9 +7,10 @@
     [value]="referencia()?.tipo ?? ''"
     [attr.aria-invalid]="recusasDoCampo('tipo').length > 0 ? 'true' : null"
     [attr.aria-describedby]="
-      idBase() +
-      '-tipo-recusas' +
-      (referencia()?.tipo === 'FIM_DAS_INSCRICOES' ? ' ' + idBase() + '-tipo-ajuda' : '')
+      idsDeDescricao(
+        idBase() + '-tipo-recusas',
+        referencia()?.tipo === 'FIM_DAS_INSCRICOES' ? idBase() + '-tipo-ajuda' : null
+      )
     "
     (change)="escolherTipo($event)"
   >

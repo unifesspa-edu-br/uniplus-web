@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ControlContainer, type FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ValorEmConsultaComponent, ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { ParametrosDoRecursoEmConsultaComponent } from '../../../shared/configuracao-do-recurso/parametros-do-recurso-em-consulta.component';
@@ -162,17 +163,15 @@ export class RegraDeRecursoDaFaseComponent {
   }
 
   protected descritoPorErro(campo: CampoDaRecusaDaFase, idDoProblema: string): string | null {
-    const ids = this.idsDoErro(campo, idDoProblema);
-    return ids.length === 0 ? null : ids.join(' ');
+    return idsDeDescricao(...this.idsDoErro(campo, idDoProblema));
   }
 
   protected descritoPor(
     campo: CampoDaRecusaDaFase,
     idDoProblema: string,
     idDaAjuda: string,
-  ): string {
-    const ids = this.idsDoErro(campo, idDoProblema);
-    return [...ids, this.idDaFase(idDaAjuda)].join(' ');
+  ): string | null {
+    return idsDeDescricao(...this.idsDoErro(campo, idDoProblema), this.idDaFase(idDaAjuda));
   }
 
   protected alterarParametro(alteracao: AlteracaoDosParametros): void {

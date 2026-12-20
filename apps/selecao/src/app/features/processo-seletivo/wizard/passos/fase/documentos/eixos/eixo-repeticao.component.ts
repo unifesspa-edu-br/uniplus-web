@@ -1,5 +1,6 @@
 import { FormularioDoCronograma } from '../../../cronograma/servicos/formulario-do-cronograma.service';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../../../processo-seletivo.store';
 import { ExigenciasDaFaseStore } from '../exigencias-da-fase.store';
@@ -21,5 +22,6 @@ export class EixoRepeticaoComponent {
   readonly documentoId = input.required<string>();
 
   protected readonly idDaFase = this.faseEmEdicao.idDaFase;
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly gatilho = inject(GatilhoDasExigenciasStore);
 }

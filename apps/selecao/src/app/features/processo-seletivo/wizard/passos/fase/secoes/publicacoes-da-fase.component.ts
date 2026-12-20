@@ -2,6 +2,7 @@ import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ControlContainer, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ValorEmConsultaComponent, ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { ProdutoDaFase } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -80,27 +81,30 @@ export class PublicacoesDaFaseComponent {
   }
 
   /** O que descreve a "Publicação" da linha: a recusa dela, a da lista, a ajuda e a orientação do definitivo. */
-  protected idsQueDescrevemAPublicacao(posicao: number): string {
+  protected idsQueDescrevemAPublicacao(posicao: number): string | null {
     const daLinha =
       this.recusasDaPublicacao(posicao).length > 0
-        ? [this.idDaFase(`produto-${posicao}-publicacao-erro`)]
-        : [];
+        ? this.idDaFase(`produto-${posicao}-publicacao-erro`)
+        : null;
     return this.comAAjudaDaLista(daLinha);
   }
 
   /** O que descreve o "Papel" da linha: a recusa dele, a da lista, a ajuda e a orientação do definitivo. */
-  protected idsQueDescrevemOPapel(posicao: number): string {
+  protected idsQueDescrevemOPapel(posicao: number): string | null {
     const doPapel =
       this.recusasDoPapel(posicao).length > 0
-        ? [this.idDaFase(`produto-${posicao}-papel-erro`)]
-        : [];
+        ? this.idDaFase(`produto-${posicao}-papel-erro`)
+        : null;
     return this.comAAjudaDaLista(doPapel);
   }
 
-  private comAAjudaDaLista(daLinha: readonly string[]): string {
-    const daLista = this.temMensagemNaLista() ? [this.idDaFase('produtos-erro')] : [];
-    const orientacao = this.publicaPreliminar() ? [this.idDaFase('produtos-definitivo')] : [];
-    return [...daLinha, ...daLista, this.idDaFase('produtos-ajuda'), ...orientacao].join(' ');
+  private comAAjudaDaLista(daLinha: string | null): string | null {
+    return idsDeDescricao(
+      daLinha,
+      this.temMensagemNaLista() ? this.idDaFase('produtos-erro') : null,
+      this.idDaFase('produtos-ajuda'),
+      this.publicaPreliminar() ? this.idDaFase('produtos-definitivo') : null,
+    );
   }
 
   /** A leitura da consulta: cada publicação em texto, sem o controle que a edita. */
