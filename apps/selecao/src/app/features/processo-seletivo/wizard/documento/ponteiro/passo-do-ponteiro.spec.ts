@@ -17,6 +17,7 @@ describe('passoDoPonteiro', () => {
     ['/preenchimentoDasVagas', { passo: 'Vagas' }],
     ['/preenchimentoDasVagas/ordemDeOcupacao/1', { passo: 'Vagas' }],
     ['/preenchimentoDasVagas/quadroDeRemanejamento/1/destinos/0', { passo: 'Vagas' }],
+    ['/preenchimentoDasVagas/quadroDeRemanejamento/0/destinos', { passo: 'Vagas' }],
     ['/cronograma/fases/1/inicio', { passo: 'Cronograma', detalhe: 'fase' }],
     ['/cronograma', { passo: 'Cronograma' }],
     ['/etapas/0/peso', { passo: 'Cronograma', detalhe: 'etapa' }],
