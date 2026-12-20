@@ -1,5 +1,14 @@
+<div role="status">
+  @if (haOutroArquivo()) {
+    <sel-motivo-da-indisponibilidade
+      [identificador]="prefixo + '-aguarde-o-outro'"
+      [texto]="aguardeOutroArquivo"
+    />
+  }
+</div>
 <ul class="insc-arquivos" role="list">
-  @for (arquivo of arquivos(); track arquivo.id) {
+  @for (arquivo of arquivos(); track arquivo.id; let indice = $index) {
+    @let bloqueio = bloqueioDaLinha(arquivo, indice);
     <li class="insc-arquivos__item">
       <div class="insc-arquivos__cabeca">
         <div>
@@ -13,12 +22,21 @@
           type="button"
           class="btn btn--secondary btn--sm"
           [attr.aria-label]="arquivo.nomeDoAbrir"
-          [attr.aria-disabled]="abrindo() !== null ? 'true' : null"
+          [attr.aria-disabled]="bloqueio.bloqueado ? 'true' : null"
+          [attr.aria-describedby]="bloqueio.motivo"
           [attr.aria-busy]="abrindo() === arquivo.id ? 'true' : null"
-          (click)="pedirParaAbrir(arquivo.id)"
+          (click)="pedirParaAbrir(arquivo, indice)"
         >
           Abrir
         </button>
+      </div>
+      <div role="status">
+        @if (abrindo() === arquivo.id) {
+          <sel-motivo-da-indisponibilidade
+            [identificador]="prefixo + '-aguarde-' + indice"
+            [texto]="aguardeArquivo"
+          />
+        }
       </div>
       @if (recusa(); as recusada) {
         @if (recusada.arquivoId === arquivo.id) {
