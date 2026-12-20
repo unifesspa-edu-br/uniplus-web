@@ -20,8 +20,16 @@ import {
 } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
+import {
+  bloqueiosDasEdicoesDoEnem,
+  IDS_DOS_MOTIVOS_DAS_EDICOES,
+} from './razoes-das-edicoes-do-enem';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
+import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { razaoDaEdicaoParada } from '../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
+import { MotivoDaIndisponibilidadeComponent } from '../../shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import {
   anoDaEdicao,
   comEdicao,
@@ -35,7 +43,7 @@ import {
 @Component({
   selector: 'sel-edicoes-do-enem',
   templateUrl: './edicoes-do-enem.component.html',
-  imports: [DialogComponent, FalhaDeLeituraComponent],
+  imports: [DialogComponent, FalhaDeLeituraComponent, MotivoDaIndisponibilidadeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ':host { display: block; }',
 })
@@ -59,6 +67,18 @@ export class EdicoesDoEnemComponent {
     destino: () => this.elemento.nativeElement.querySelector<HTMLElement>('#f-edicao-enem'),
   });
   protected readonly gravacao = inject(GravacaoDasEdicoes);
+  private readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly idsDosMotivos = IDS_DOS_MOTIVOS_DAS_EDICOES;
+  protected readonly classificacaoBaseadaEmEnemNaoGravada = computed(
+    () => !this.store.classificacao.baseadaEmEnemGravada(),
+  );
+  protected readonly bloqueios = bloqueiosDasEdicoesDoEnem({
+    edicaoParada: razaoDaEdicaoParada(this.parada.parada, this.parada.idDoMotivo),
+    gravando: () => this.gravacao.gravando(),
+    catalogoIndisponivel: () => this.catalogo().estado !== 'lido',
+    classificacaoNaoGravada: this.classificacaoBaseadaEmEnemNaoGravada,
+  });
+  protected readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
   protected readonly confirmacaoVisivel = signal(false);
 
   /** O passo recusou a lista vazia: o campo do ano é marcado como inválido. */
@@ -112,8 +132,14 @@ export class EdicoesDoEnemComponent {
     this.gravacao.limpar();
   }
 
+  protected pedirConfirmacao(): void {
+    if (this.bloqueios.gravar.bloqueado()) return;
+    this.confirmacaoVisivel.set(true);
+  }
+
   protected async confirmar(): Promise<void> {
     this.confirmacaoVisivel.set(false);
+    if (this.bloqueios.gravar.bloqueado()) return;
     await this.gravacao.gravar();
     if (this.gravacao.recusasDosAnos().size) {
       const indice = this.gravacao.recusasDosAnos().keys().next().value;
@@ -125,6 +151,7 @@ export class EdicoesDoEnemComponent {
   }
 
   protected acrescentar(): void {
+    if (this.bloqueios.acrescentar.bloqueado()) return;
     const catalogo = this.catalogo();
     if (catalogo.estado !== 'lido') return;
     const lido = anoDaEdicao(this.anoDaNovaEdicao(), this.edicoes(), catalogo.dados);
@@ -146,6 +173,7 @@ export class EdicoesDoEnemComponent {
   }
 
   protected remover(ano: string): void {
+    if (this.bloqueios.campos.bloqueado()) return;
     this.store.patchObjectSection('classificacao', {
       edicoesEnem: this.edicoes().filter((e) => e !== ano),
     });

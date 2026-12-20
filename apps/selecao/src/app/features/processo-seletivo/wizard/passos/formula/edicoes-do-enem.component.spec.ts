@@ -197,12 +197,12 @@ describe('EdicoesDoEnemComponent', () => {
       ).find((elemento) =>
         elemento.textContent?.includes('Gravar edições do ENEM'),
       ) as HTMLButtonElement;
-    expect(botao().disabled).toBe(true);
+    expect(botao().matches('[disabled], :not([aria-disabled="true"])')).toBe(false);
     expect(botao().getAttribute('aria-describedby')).toBe('edicoes-indisponivel');
     expect(elemento('#edicoes-indisponivel')?.textContent).toContain('Grave uma classificação');
     store.classificacao.baseadaEmEnemGravada.set(true);
     fixture.detectChanges();
-    expect(botao().disabled).toBe(false);
+    expect(botao().hasAttribute('aria-disabled')).toBe(false);
   });
 
   function prepararEnvioPendente() {
@@ -224,7 +224,7 @@ describe('EdicoesDoEnemComponent', () => {
     const gravacao = fixture.debugElement.injector.get(GravacaoDasEdicoes);
     const botao = elemento('button.btn--primary') as HTMLButtonElement;
     expect(botao.textContent).toContain('Gravando');
-    expect(botao.disabled).toBe(true);
+    expect(botao.matches('[disabled], :not([aria-disabled="true"])')).toBe(false);
     await gravacao.gravar();
     expect(pendente.definir).toHaveBeenCalledTimes(1);
     pendente.concluir();

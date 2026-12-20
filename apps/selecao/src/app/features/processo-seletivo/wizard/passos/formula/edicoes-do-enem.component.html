@@ -1,5 +1,16 @@
-<fieldset class="form-section" style="margin-top: var(--space-5)">
+<fieldset
+  class="form-section"
+  style="margin-top: var(--space-5)"
+  [attr.aria-describedby]="bloqueios.campos.motivo()"
+>
   <legend class="form-section__title">Edições do ENEM aceitas</legend>
+  @if (gravacao.gravando()) {
+    <sel-motivo-da-indisponibilidade
+      class="sr-only"
+      [identificador]="idsDosMotivos.gravando"
+      [texto]="textoDaAcaoEmAndamento"
+    />
+  }
   <p class="field__hint" id="edicoes-enem-ajuda">
     Cada candidato escolhe ao menos uma edição na inscrição.
   </p>
@@ -14,7 +25,8 @@
           <button
             type="button"
             class="btn btn--tertiary btn--sm"
-            [disabled]="!store.aceitaEdicao() || gravacao.gravando()"
+            [attr.aria-disabled]="bloqueios.campos.bloqueado() || null"
+            [attr.aria-describedby]="bloqueios.campos.motivo()"
             [attr.aria-label]="'Remover ' + rotuloDaEdicao(ano)"
             (click)="remover(ano)"
           >
@@ -34,7 +46,7 @@
     }
   </div>
   @let leituraDoCatalogo = catalogo();
-  <div id="edicoes-catalogo" role="status">
+  <div [id]="idsDosMotivos.catalogo" role="status">
     @if (catalogo().estado === 'carregando') {
       <p>Carregando os leiautes de retorno…</p>
     } @else if (leituraDoCatalogo.estado === 'lido' && leituraDoCatalogo.dados.length === 0) {
@@ -51,13 +63,13 @@
       autocomplete="off"
       [id]="idDoCampo"
       [value]="anoDaNovaEdicao()"
-      [disabled]="!store.aceitaEdicao() || gravacao.gravando()"
+      [disabled]="bloqueios.campos.bloqueado()"
       [class.is-invalid]="campoInvalido()"
       [attr.aria-invalid]="campoInvalido() ? 'true' : null"
       [attr.aria-describedby]="
         idsDeDescricao(
           'edicoes-enem-ajuda',
-          'edicoes-catalogo',
+          idsDosMotivos.catalogo,
           recusaDoAno() !== null ? 'edicoes-enem-recusa' : null,
           store.classificacao.recusaDasEdicoesDoEnem() !== null ? 'edicoes-enem-servidor' : null
         )
@@ -75,7 +87,8 @@
   <button
     type="button"
     class="btn btn--secondary btn--sm"
-    [disabled]="!store.aceitaEdicao() || gravacao.gravando() || catalogo().estado !== 'lido'"
+    [attr.aria-disabled]="bloqueios.acrescentar.bloqueado() || null"
+    [attr.aria-describedby]="bloqueios.acrescentar.motivo()"
     (click)="acrescentar()"
   >
     Acrescentar edição
@@ -89,7 +102,7 @@
       min="1"
       step="1"
       [value]="store.draft().classificacao.quantidadeMaximaDeEdicoesEnem ?? ''"
-      [disabled]="!store.aceitaEdicao() || gravacao.gravando()"
+      [disabled]="bloqueios.campos.bloqueado()"
       aria-describedby="maximo-edicoes-ajuda maximo-edicoes-recusa"
       [attr.aria-invalid]="gravacao.recusasDoMaximo().length ? 'true' : null"
       (input)="alterarMaximo($any($event.target).value)"
@@ -108,21 +121,17 @@
       <p class="field__error">{{ recusa }}</p>
     }
   </div>
-  @if (!store.classificacao.baseadaEmEnemGravada()) {
-    <p class="field__hint" id="edicoes-indisponivel">
+  @if (classificacaoBaseadaEmEnemNaoGravada()) {
+    <p class="field__hint" [id]="idsDosMotivos.indisponivel">
       Grave uma classificação baseada no ENEM para gravar as edições.
     </p>
   }
   <button
     type="button"
     class="btn btn--primary"
-    [disabled]="
-      !store.aceitaEdicao() || !store.classificacao.baseadaEmEnemGravada() || gravacao.gravando()
-    "
-    [attr.aria-describedby]="
-      !store.classificacao.baseadaEmEnemGravada() ? 'edicoes-indisponivel' : null
-    "
-    (click)="confirmacaoVisivel.set(true)"
+    [attr.aria-disabled]="bloqueios.gravar.bloqueado() || null"
+    [attr.aria-describedby]="bloqueios.gravar.motivo()"
+    (click)="pedirConfirmacao()"
   >
     {{ gravacao.gravando() ? 'Gravando edições…' : 'Gravar edições do ENEM' }}
   </button>
