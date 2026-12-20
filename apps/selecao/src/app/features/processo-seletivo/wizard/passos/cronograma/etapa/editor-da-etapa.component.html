@@ -38,7 +38,10 @@
       <select
         class="input"
         [attr.id]="'cr-etapa-tipo-' + posicao"
-        [attr.aria-describedby]="notaDoEnem ? 'cr-etapa-enem-' + posicao : null"
+        [disabled]="!edicaoLiberada()"
+        [attr.aria-describedby]="
+          idsDeDescricao(notaDoEnem ? 'cr-etapa-enem-' + posicao : null, idDoMotivo())
+        "
         [value]="etapa.controls.tipoEtapaOrigemId.value"
         (change)="edicao.escolherTipoEtapa(etapa, $any($event.target).value)"
       >
@@ -75,6 +78,8 @@
       <select
         class="input"
         [attr.id]="'cr-etapa-carater-' + posicao"
+        [disabled]="!edicaoLiberada()"
+        [attr.aria-describedby]="idsDeDescricao(idDoMotivo())"
         [value]="etapa.controls.carater.value"
         (change)="edicao.escolherCarater(etapa, $any($event.target).value)"
       >

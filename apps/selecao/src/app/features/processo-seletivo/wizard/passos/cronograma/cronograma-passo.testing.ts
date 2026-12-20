@@ -4,6 +4,7 @@ import {
   provideHttpClientTesting,
   type TestRequest,
 } from '@angular/common/http/testing';
+import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -20,6 +21,7 @@ import type {
   ProdutoDaFase,
 } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { NumeracaoDasRespostasRecusadas } from '../../shared/recusas/numeracao-das-respostas-recusadas';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
 import { umaFaseDoCronograma } from '../../shared/fase-do-cronograma.testing';
@@ -68,6 +70,7 @@ const INICIO_DA_FASE = '2026-03-01T08:00:00-03:00';
 const FIM_DA_FASE = '2026-03-10T18:00:00-03:00';
 
 const PROVEDORES = [
+  { provide: MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO, useFactory: () => signal<string | null>(null) },
   fornecerVocabulariosDaRegra(),
   ProcessoSeletivoStore,
   NumeracaoDasRespostasRecusadas,
@@ -167,6 +170,9 @@ function responderOsCatalogos(controller: HttpTestingController): void {
  * funções de seta ou valores prontos para serem desestruturados no `beforeEach` do cenário.
  */
 export class ContextoDoCronograma {
+  readonly motivoAtual = TestBed.inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO) as WritableSignal<
+    string | null
+  >;
   readonly controller = TestBed.inject(HttpTestingController);
   readonly store = TestBed.inject(ProcessoSeletivoStore);
   private readonly fixture = TestBed.createComponent(CronogramaPassoComponent);

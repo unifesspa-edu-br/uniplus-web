@@ -1,5 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach } from 'vitest';
@@ -10,6 +11,7 @@ import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import { CaraterEtapaCodigo, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { NumeracaoDasRespostasRecusadas } from '../../shared/recusas/numeracao-das-respostas-recusadas';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
 import { RecusasDaPublicacaoNoCronograma } from '../cronograma/servicos/recusas-da-publicacao-no-cronograma.service';
@@ -227,6 +229,7 @@ const ETAPA_GRAVADA = {
 };
 
 const PROVEDORES = [
+  { provide: MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO, useFactory: () => signal<string | null>(null) },
   ProcessoSeletivoStore,
   NumeracaoDasRespostasRecusadas,
   RecusasDaPublicacao,

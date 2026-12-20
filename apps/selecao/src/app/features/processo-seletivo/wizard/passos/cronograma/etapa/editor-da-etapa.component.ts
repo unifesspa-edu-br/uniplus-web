@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
+import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../../shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { haRecusaAtiva } from '../../../shared/recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
 import { TiposDeDecisaoDaFaseOuEtapaComponent } from '../../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-fase-ou-etapa.component';
@@ -50,6 +51,10 @@ export class EditorDaEtapaComponent {
   protected readonly recusas = inject(RecusasDoServidorNasEtapas);
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
+  private readonly motivoAtual = inject(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO);
+  protected readonly idDoMotivo = computed(() =>
+    this.edicaoLiberada() ? null : this.motivoAtual(),
+  );
   protected readonly haRecusaAtiva = haRecusaAtiva;
   protected readonly topoDaEtapa = NO_TOPO_DA_ETAPA;
 }
