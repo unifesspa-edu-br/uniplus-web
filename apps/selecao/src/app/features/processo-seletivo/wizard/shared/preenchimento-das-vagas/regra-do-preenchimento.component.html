@@ -5,8 +5,8 @@
     </p>
     @if (substituivel() && escolhida(); as gravada) {
       <p>
-        Regra gravada no processo, que o catálogo não oferece: {{ gravada.codigo }} — versão
-        {{ gravada.versao }}
+        Regra atual do processo, que não está mais entre as opções: {{ gravada.codigo }}, versão
+        {{ gravada.versao }}.
       </p>
     }
     @if (exibida(); as regra) {
@@ -36,8 +36,8 @@
     </p>
     @if (substituivel() && escolhida(); as gravada) {
       <p>
-        Regra gravada no processo, que o catálogo não oferece: {{ gravada.codigo }} — versão
-        {{ gravada.versao }}
+        Regra atual do processo, que não está mais entre as opções: {{ gravada.codigo }}, versão
+        {{ gravada.versao }}.
       </p>
     }
     <p>Nenhuma regra do catálogo serve a este conjunto de modalidades.</p>
@@ -47,8 +47,8 @@
   <section [attr.aria-label]="legenda()">
     @if (substituivel() && escolhida(); as gravada) {
       <p>
-        Regra gravada no processo, que o catálogo não oferece: {{ gravada.codigo }} — versão
-        {{ gravada.versao }}
+        Regra atual do processo, que não está mais entre as opções: {{ gravada.codigo }}, versão
+        {{ gravada.versao }}.
       </p>
     }
     <ui-escolha-com-explicacao

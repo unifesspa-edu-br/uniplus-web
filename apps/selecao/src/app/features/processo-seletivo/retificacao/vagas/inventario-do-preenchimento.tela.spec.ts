@@ -30,7 +30,7 @@ function esperado(parte: Parte, estado: Estado, extra = false) {
   const radio =
     extra || (parte === 'momento' ? estado !== 'SEM_REGRA' : estado === 'FORA_COM_SUBSTITUTA');
   const texto = estado.startsWith('FORA_')
-    ? 'Regra gravada no processo, que o catálogo não oferece: X — versão 1'
+    ? 'Regra atual do processo, que não está mais entre as opções: X, versão 1.'
     : estado === 'SEM_REGRA'
       ? 'Sem regra de momento'
       : radio
@@ -68,7 +68,7 @@ it('mostra a regra de momento gravada e somente a opção sem regra quando o cat
   expect(grupo?.querySelectorAll('input[type="radio"]')).toHaveLength(1);
   expect(grupo?.textContent).toContain('Sem regra de momento');
   expect(grupo?.textContent).toContain(
-    'Regra gravada no processo, que o catálogo não oferece: X — versão 1',
+    'Regra atual do processo, que não está mais entre as opções: X, versão 1.',
   );
 });
 
