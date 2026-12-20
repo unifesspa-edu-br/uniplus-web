@@ -25,7 +25,10 @@
             rows="6"
             formControlName="texto"
             [attr.aria-describedby]="
-              'termo-novo-texto-dica' + (erroDoCampo('texto') ? ' termo-novo-texto-erro' : '')
+              idsDeDescricao(
+                'termo-novo-texto-dica',
+                erroDoCampo('texto') ? 'termo-novo-texto-erro' : null
+              )
             "
             [attr.aria-invalid]="erroDoCampo('texto') ? 'true' : null"
           ></textarea>
