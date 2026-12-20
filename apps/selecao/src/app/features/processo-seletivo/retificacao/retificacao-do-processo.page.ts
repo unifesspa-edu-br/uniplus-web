@@ -1,4 +1,3 @@
-import { destinoDaRecusa } from './bancas/destino-do-campo-da-banca';
 import { IdentificadorDaRetificacaoComponent } from './identificador-da-retificacao.component';
 import { EntradasInvalidasDaRetificacao } from './entradas-invalidas-da-retificacao';
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
@@ -62,11 +61,7 @@ import { CiclosNovosDaRetificacao } from './ciclos-novos-da-retificacao';
 import { CiclosNovosDaRetificacaoComponent } from './ciclos-novos-da-retificacao.component';
 import { SaidaDaRetificacao } from './saida-da-retificacao.guard';
 import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-a-janela';
-import {
-  eRecusaLocalDaConferencia,
-  focarPrimeiraRecusa,
-  focarRecusaDeFormulario,
-} from './foco-da-primeira-recusa';
+import { FocoDaRetificacao } from './foco-da-retificacao.service';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
@@ -111,6 +106,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     AvisoDaReleituraComponent,
   ],
   providers: [
+    FocoDaRetificacao,
     LeituraDosPreliminaresAbertos,
     SaidaDaRetificacao,
     CiclosNovosDaRetificacao,
@@ -145,17 +141,8 @@ export class RetificacaoDoProcessoPage {
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injetor = inject(Injector);
-  protected readonly focoDeBancaTradicional = computed(() => {
-    const primeira = this.publicacao.recusas().find((item) => item.ordem === 0);
-    if (!primeira || destinoDaRecusa(primeira.campo) === 'tipo') return false;
-    if (primeira.campo.includes('/itensDeConferencia/')) return false;
-    return (
-      [...this.publicacao.recusasDasBancas().values()].some(
-        (recusas) => recusas[0]?.ordem === primeira.ordem,
-      ) &&
-      !this.publicacao.recusasDasBancasRetiradas().some((recusa) => recusa.ordem === primeira.ordem)
-    );
-  });
+  private readonly foco = inject(FocoDaRetificacao);
+  protected readonly focoDeBancaTradicional = this.foco.focoDeBancaTradicional;
   protected readonly leitura = inject(LeituraDaVersaoVigente);
   protected readonly edicao = inject(RetificacaoEmEdicao);
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
@@ -209,7 +196,6 @@ export class RetificacaoDoProcessoPage {
     recarregar: () => this.preliminares.tentarDeNovo(),
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
-  private readonly focoDoCicloPendente = signal(false);
   protected readonly processo = computed(() => {
     const estado = this.leitura.estado();
     return estado.estado === 'aberta' ? estado.processo : null;
@@ -227,23 +213,9 @@ export class RetificacaoDoProcessoPage {
     });
     avisarAoFecharAJanelaEnquanto(this.saida.pendente);
     this.acompanharEnvio();
-    this.acompanharPreliminares();
+    this.foco.acompanharPreliminares();
     this.acompanharCatalogo();
     effect(() => this.publicacao.arquivos.somenteConsulta.set(!this.permissao.podeEnviar()));
-  }
-  private acompanharPreliminares(): void {
-    effect(() => {
-      if (this.focoDoCicloPendente() && this.preliminares.conferida())
-        queueMicrotask(() => this.focarListaPendente());
-    });
-  }
-  private focarListaPendente(): void {
-    if (!this.focoDoCicloPendente()) return;
-    const lista = this.host.nativeElement.querySelector<HTMLElement>('#retificacao-ciclos-novos');
-    if (lista) {
-      this.focoDoCicloPendente.set(false);
-      lista.focus();
-    }
   }
   private acompanharCatalogo(): void {
     effect(() => {
@@ -269,7 +241,7 @@ export class RetificacaoDoProcessoPage {
   private limparAoTrocarProcesso(): void {
     this.publicacao.reiniciar();
     this.envioConcluido.set(false);
-    this.focoDoCicloPendente.set(false);
+    this.foco.cicloPendente.set(false);
     this.preliminares.limpar();
     this.mostrarFaltas.set(false);
     this.confirmacaoVisivel.set(false);
@@ -284,7 +256,7 @@ export class RetificacaoDoProcessoPage {
     if (this.publicacao.envio.estado().estado === 'versaoMudou') this.publicacao.limpar();
     else this.publicacao.reiniciar();
     this.preliminares.marcasRetiradas.set(false);
-    this.focoDoCicloPendente.set(false);
+    this.foco.cicloPendente.set(false);
     this.releitura.limparAvisos();
     this.mostrarFaltas.set(false);
   }
@@ -309,33 +281,10 @@ export class RetificacaoDoProcessoPage {
     const recusaDoCiclo = envio.estado === 'recusado' && cicloNovoNaoDeclarado(envio.problema);
     const recusaSoDaLista =
       envio.estado === 'recusado' && recusaSoDaListaDeCiclosNovos(envio.problema);
-    this.focoDoCicloPendente.set(recusaSoDaLista);
+    this.foco.cicloPendente.set(recusaSoDaLista);
     if (recusaDoCiclo) untracked(() => this.preliminares.tentarDeNovo());
     if (untracked(() => this.focoDeBancaTradicional())) return;
-    afterNextRender(() => this.focarAposARecusa(recusaSoDaLista), { injector: this.injetor });
-  }
-  private focarAposARecusa(recusaSoDaLista: boolean): void {
-    const estado = this.publicacao.envio.estado();
-    const problema = 'problema' in estado ? estado.problema : null;
-    if (focarRecusaDeFormulario(problema, this.publicacao.recusasDeFormulario())) return;
-    const primeira = this.host.nativeElement.querySelector('[data-ordem-da-recusa="0"]');
-    if (!primeira && this.focarCampoDaPrimeiraRecusa(eRecusaLocalDaConferencia(problema))) return;
-    if (!primeira || !focarPrimeiraRecusa(this.host.nativeElement))
-      this.focarRecusa(recusaSoDaLista);
-  }
-  private focarCampoDaPrimeiraRecusa(recusaLocal: boolean): boolean {
-    const recusa = this.publicacao.recusas()[0];
-    const dados = recusa && this.publicacao.dadosDoCampo(recusa.campo);
-    const campo = dados && this.host.nativeElement.querySelector<HTMLElement>(`#${dados.id}`);
-    if (!campo || (!recusaLocal && !campo.matches('input, select, textarea'))) return false;
-    campo.focus();
-    return document.activeElement === campo;
-  }
-  private focarRecusa(recusaSoDaLista: boolean): void {
-    if (recusaSoDaLista && !this.focoDoCicloPendente()) return;
-    if (recusaSoDaLista) this.focarListaPendente();
-    if (!recusaSoDaLista || this.focoDoCicloPendente())
-      this.host.nativeElement.querySelector<HTMLElement>('#resumo-da-falha')?.focus();
+    afterNextRender(() => this.foco.focarAposARecusa(recusaSoDaLista), { injector: this.injetor });
   }
   protected tentarPublicar(): void {
     if (!this.podeTentarPublicar()) return;
@@ -350,19 +299,7 @@ export class RetificacaoDoProcessoPage {
     void this.conferirAntesDePublicar();
   }
   private focarEntradaInvalida(): boolean {
-    const entrada = this.edicao.entradasInvalidas.primeira();
-    if (!entrada) return false;
-    const campo = this.host.nativeElement.ownerDocument.getElementById(entrada.id);
-    if (campo && !campo.closest('[hidden]')) campo.focus();
-    else if (/^retificacao-(fase|etapa)-\d+-(inicio|fim)$/.test(entrada.id))
-      afterNextRender(
-        () => this.host.nativeElement.ownerDocument.getElementById(entrada.id)?.focus(),
-        {
-          injector: this.injetor,
-        },
-      );
-    else this.bancas()?.focarEntrada(entrada.id);
-    return true;
+    return this.foco.focarEntradaInvalida((id) => this.bancas()?.focarEntrada(id));
   }
   private async conferirAntesDePublicar(): Promise<void> {
     const corpo = this.publicacao.corpoDaAnalise();
