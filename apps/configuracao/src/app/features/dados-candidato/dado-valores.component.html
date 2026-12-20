@@ -52,11 +52,10 @@
                               [attr.aria-required]="declarado() ? 'true' : null"
                               [attr.aria-invalid]="erroDescricao ? 'true' : null"
                               [attr.aria-describedby]="
-                                erroDescricao
-                                  ? idDoValor(valor.codigo, 'aviso') +
-                                    ' ' +
-                                    idDoValor(valor.codigo, 'descricao-erro')
-                                  : idDoValor(valor.codigo, 'aviso')
+                                idsDeDescricao(
+                                  idDoValor(valor.codigo, 'aviso'),
+                                  erroDescricao ? idDoValor(valor.codigo, 'descricao-erro') : null
+                                )
                               "
                             />
                             @if (erroDescricao) {

@@ -1,4 +1,4 @@
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ID_DO_TIPO_DE_DADO_DA_CRIACAO } from './ids-do-dado';
 import { acompanharTiposDoDado } from './leituras-do-dado';
 import { VOCABULARIO_DE_TIPOS_DO_DADO } from '@uniplus/shared-data/configuracao';
@@ -46,6 +46,7 @@ import { lerCatalogoDeDados, lerTiposDeFase } from './leituras-do-dado';
   styleUrl: './dado-drawer.css',
 })
 export class DadoCriacaoComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly ajudaDoCodigo = textoDoFormatoDoCodigo(LIMITE_DO_CODIGO_DO_DADO);
   protected readonly tiposDoDado = inject(VOCABULARIO_DE_TIPOS_DO_DADO);
   protected readonly leituraDosTipos = acompanharTiposDoDado(ID_DO_TIPO_DE_DADO_DA_CRIACAO);

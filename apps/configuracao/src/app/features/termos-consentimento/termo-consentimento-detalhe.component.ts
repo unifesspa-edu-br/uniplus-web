@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TermoConsentimentoDto } from '@uniplus/shared-data/configuracao';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
-import { formatarDataBr } from '@uniplus/shared-utils';
+import { formatarDataBr, idsDeDescricao } from '@uniplus/shared-utils';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { AcaoTermo, RascunhoForm, TEXTO_MAX } from './termo-consentimento-form';
@@ -18,6 +18,7 @@ const MOTIVO_DA_LEITURA_DEFASADA =
   templateUrl: './termo-consentimento-detalhe.component.html',
 })
 export class TermoConsentimentoDetalheComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly form = input.required<FormGroup<RascunhoForm>>();
   readonly termo = input.required<TermoConsentimentoDto | null>();
   readonly processando = input.required<boolean>();

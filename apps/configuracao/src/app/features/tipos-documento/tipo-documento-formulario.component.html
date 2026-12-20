@@ -33,9 +33,11 @@
             aria-required="true"
             [attr.aria-invalid]="erroCampoCodigo ? 'true' : null"
             [attr.aria-describedby]="
-              (erroCampoCodigo
-                ? 'cfg-tdoc-codigo-dica cfg-tdoc-codigo-erro'
-                : 'cfg-tdoc-codigo-dica') + (avisoDoNome() ? ' cfg-tdoc-codigo-aviso' : '')
+              idsDeDescricao(
+                'cfg-tdoc-codigo-dica',
+                erroCampoCodigo ? 'cfg-tdoc-codigo-erro' : null,
+                avisoDoNome() ? 'cfg-tdoc-codigo-aviso' : null
+              )
             "
           />
           <span class="field__hint" id="cfg-tdoc-codigo-dica"

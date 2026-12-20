@@ -56,8 +56,11 @@
           aria-required="true"
           [attr.aria-invalid]="erroCodigo ? 'true' : null"
           [attr.aria-describedby]="
-            (erroCodigo ? 'cfg-dado-codigo-dica cfg-dado-codigo-erro' : 'cfg-dado-codigo-dica') +
-            (avisoDoNome() ? ' cfg-dado-codigo-aviso' : '')
+            idsDeDescricao(
+              'cfg-dado-codigo-dica',
+              erroCodigo ? 'cfg-dado-codigo-erro' : null,
+              avisoDoNome() ? 'cfg-dado-codigo-aviso' : null
+            )
           "
         />
         <span class="field__hint" id="cfg-dado-codigo-dica"

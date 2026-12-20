@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SpinnerComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { CriarForm, TEXTO_MAX } from './termo-consentimento-form';
@@ -13,6 +14,7 @@ import { CriarForm, TEXTO_MAX } from './termo-consentimento-form';
   templateUrl: './termo-consentimento-formulario.component.html',
 })
 export class TermoConsentimentoFormularioComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   readonly form = input.required<FormGroup<CriarForm>>();
   readonly criando = input.required<boolean>();
   readonly salvar = output<void>();

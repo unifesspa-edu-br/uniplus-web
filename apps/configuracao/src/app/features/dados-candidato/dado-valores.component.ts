@@ -4,7 +4,7 @@ import { FonteValoresDadoCodigo, OrigemDadoCodigo } from '@uniplus/shared-data/c
 import { RecolhivelComponent, TagComponent } from '@uniplus/shared-ui/components';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { mensagemDeErroDoCampoComFormato } from '../../shared/formulario';
-import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { bloquearEnvio } from './bloquear-envio';
 import { EdicaoDoDado } from './edicao-do-dado';
 import { idDaAcaoDoValor, idDoValor } from './ids-do-dado';
@@ -20,6 +20,7 @@ type CampoDoValor = 'descricao' | 'orientacao';
   styleUrl: './dado-edicao.css',
 })
 export class DadoValoresComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly edicao = inject(EdicaoDoDado);
 
   protected readonly dado = this.edicao.leitura.dado;

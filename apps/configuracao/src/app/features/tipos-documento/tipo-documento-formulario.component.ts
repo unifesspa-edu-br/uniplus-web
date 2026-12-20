@@ -1,4 +1,8 @@
-import { TAMANHO_MAXIMO_DE_DOCUMENTO_MB, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import {
+  TAMANHO_MAXIMO_DE_DOCUMENTO_MB,
+  idsDeDescricao,
+  textoDoFormatoDoCodigo,
+} from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { AprovacaoDaProtecaoDto } from '@uniplus/shared-data/configuracao';
@@ -40,6 +44,7 @@ import {
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
 })
 export class TipoDocumentoFormularioComponent {
+  protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly ajudaDoCodigo = textoDoFormatoDoCodigo(LIMITE_DO_CODIGO_DO_TIPO_DE_DOCUMENTO);
   readonly aberto = model.required<boolean>();
   readonly avisoDoNome = input('');
