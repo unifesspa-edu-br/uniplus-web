@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import {
   problemaDoLimiteDeData,
   problemaDosAnos,
@@ -127,7 +128,7 @@ export class LimiteDeDataComponent {
     problema: string | null,
   ): string | null {
     const proprio = problema === null ? null : this.idDoErro(parte);
-    return [proprio, this.descricao()].filter((id) => id !== null).join(' ') || null;
+    return idsDeDescricao(proprio, this.descricao());
   }
 
   protected trocarAReferencia(evento: Event): void {
