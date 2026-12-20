@@ -57,7 +57,6 @@ export class ConfiguracaoDoRecursoDaEtapaComponent {
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
   protected readonly idDoMotivo = this.cronograma.idDoMotivo;
-  protected readonly idsDeDescricao = idsDeDescricao;
   private readonly recusas = inject(RecusasDoServidorNasEtapas);
 
   protected readonly formulariosDaFase = computed(() => {

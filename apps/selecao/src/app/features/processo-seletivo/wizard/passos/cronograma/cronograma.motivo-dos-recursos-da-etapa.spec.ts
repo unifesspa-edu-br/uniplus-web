@@ -62,9 +62,11 @@ describe('Motivo dos recursos da etapa', () => {
       expect(etapa.controls.recursos.value).toHaveLength(1);
     }
     expect(select.disabled).toBe(true);
-    expect(select.getAttribute('aria-describedby')).toBe(
-      `${descricaoAnterior} motivo-da-acao-em-andamento`,
-    );
+    expect(select.getAttribute('aria-describedby')).toBe(descricaoAnterior);
+    const grupo = select.closest('sel-configuracao-do-recurso-da-etapa');
+    expect(grupo?.getAttribute('role')).toBe('group');
+    expect(grupo?.getAttribute('aria-label')).toBe('Recurso 1 da etapa');
+    expect(grupo?.getAttribute('aria-describedby')).toBe('motivo-da-acao-em-andamento');
   });
 
   it('explica a falta de regra carregada e recusa o clique', () => {

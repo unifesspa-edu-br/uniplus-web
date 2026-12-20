@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
-import { idsDeDescricao } from '@uniplus/shared-utils';
 import { startWith } from 'rxjs';
 
 import { bloqueioComMotivo } from '../../../shared/bloqueio-com-motivo';
@@ -30,7 +29,6 @@ export class NovaFaseComponent {
   protected readonly formulario = this.cronograma.formulario;
   protected readonly fasesDisponiveis = this.cronograma.fasesDisponiveis;
   protected readonly idDoMotivo = this.cronograma.idDoMotivo;
-  protected readonly idsDeDescricao = idsDeDescricao;
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   private readonly escolha = toSignal(
     this.formulario.controls.faseAAcrescentar.valueChanges.pipe(

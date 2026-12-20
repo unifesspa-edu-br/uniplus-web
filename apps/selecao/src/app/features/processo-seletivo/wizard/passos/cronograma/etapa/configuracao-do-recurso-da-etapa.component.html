@@ -30,13 +30,10 @@
     [attr.id]="'cr-rec-ato-' + posicao + '-' + indice"
     [attr.aria-invalid]="faltaNaPublicacao ? 'true' : invalido('ancora')"
     [attr.aria-describedby]="
-      idsDeDescricao(
-        descritoPor(
-          'ancora',
-          preliminares.length === 0 ? dicaSemPreliminar : '',
-          faltaNaPublicacao ? erroDaPublicacao : ''
-        ),
-        idDoMotivo()
+      descritoPor(
+        'ancora',
+        preliminares.length === 0 ? dicaSemPreliminar : '',
+        faltaNaPublicacao ? erroDaPublicacao : ''
       )
     "
     [disabled]="!edicaoLiberada()"

@@ -21,6 +21,9 @@
     @for (recurso of edicao.recursosDaEtapa(etapa); track $index) {
       <sel-configuracao-do-recurso-da-etapa
         class="form-grid"
+        role="group"
+        [attr.aria-label]="'Recurso ' + ($index + 1) + ' da etapa'"
+        [attr.aria-describedby]="cronograma.idDoMotivo()"
         [grupo]="etapa"
         [indiceDaEtapa]="posicao"
         [recursoDaEtapa]="recurso"
