@@ -301,6 +301,7 @@ export class PublicarDocumentoComponent {
   ): EnviosDeArquivos {
     return new EnviosDeArquivos({
       ...formato,
+      travada: () => this.publicando(),
       finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
       processoId: () => this.processoId(),
       servicoDeAnexos: this.envios,
