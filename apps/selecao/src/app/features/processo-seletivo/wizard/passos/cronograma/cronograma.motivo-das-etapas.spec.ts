@@ -1,3 +1,4 @@
+import { primeiroMotivoAtivo } from '../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import { describe, expect, it } from 'vitest';
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
@@ -37,6 +38,18 @@ describe('Motivos dos botões das etapas', () => {
       elemento.click();
     }
     expect(tela.cronograma.etapas.controls).toEqual(etapas);
+  });
+
+  it('acompanha a razão de edição parada do cronograma', () => {
+    abrir();
+    tela.store.salvando.set(true);
+    for (const motivo of ['primeiro-motivo', 'outro-motivo']) {
+      tela.motivoAtual.set(motivo);
+      tela.detectar();
+      expect(botao(1, 'Subir').getAttribute('aria-describedby')).toBe(
+        primeiroMotivoAtivo([tela.cronograma.razaoDeEdicaoParada]),
+      );
+    }
   });
 
   it('mantém os movimentos indisponíveis sem motivo da página', () => {

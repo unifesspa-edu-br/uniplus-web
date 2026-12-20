@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 
 import { primeiroMotivoAtivo } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
-import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 import { CatalogoDeDocumentos } from '../catalogos/catalogo-de-documentos.service';
@@ -154,7 +153,7 @@ export class ExpansaoDoCronograma {
 
   private razoesDaRemocao(indice: number) {
     return [
-      razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
+      this.cronograma.razaoDeEdicaoParada,
       {
         ativa: () => this.referenciasDaFase(indice).length > 0,
         valor: 'cr-orientacao-remocao-' + indice,

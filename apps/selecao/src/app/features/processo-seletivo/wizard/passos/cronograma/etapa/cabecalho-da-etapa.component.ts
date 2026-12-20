@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
-import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { bloqueioDoMomento } from '../../../shared/bloqueio-com-motivo';
 import { idDoMotivoDoLimiteDaOrdem } from '../id-do-motivo-do-limite-da-ordem';
 import type { EtapaForm } from '../cronograma-form';
@@ -28,7 +27,7 @@ export class CabecalhoDaEtapaComponent {
   protected bloqueioDoMovimento(direcao: -1 | 1) {
     const posicao = this.indiceDaEtapa();
     return bloqueioDoMomento([
-      razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
+      this.cronograma.razaoDeEdicaoParada,
       {
         ativa: () => (direcao === -1 ? posicao === 0 : posicao === this.etapas.length - 1),
         valor: idDoMotivoDoLimiteDaOrdem('etapa', direcao, posicao),

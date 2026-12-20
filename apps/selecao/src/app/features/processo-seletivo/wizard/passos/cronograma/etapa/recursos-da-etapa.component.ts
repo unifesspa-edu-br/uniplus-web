@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
-import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { bloqueioComMotivo } from '../../../shared/bloqueio-com-motivo';
 import { SituacaoDosCatalogosDoCronograma } from '../catalogos/situacao-dos-catalogos-do-cronograma.service';
 import type { EtapaForm } from '../cronograma-form';
@@ -33,7 +32,7 @@ export class RecursosDaEtapaComponent {
     };
   }
   protected readonly bloqueio = bloqueioComMotivo([
-    razaoDaEdicaoParada(() => !this.cronograma.edicaoLiberada(), this.cronograma.idDoMotivo),
+    this.cronograma.razaoDeEdicaoParada,
     this.razaoDaRegra(),
   ]);
 }

@@ -9,6 +9,8 @@ import { descreverFase, renumerar, type DescricaoDaFase } from '../../../shared/
 import { exigenciasDaFase } from '../../../shared/exigencias/consulta-das-exigencias';
 import { semAEtapa, semAFase } from '../../../shared/exigencias/exigencias-documentais';
 import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../../shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
+import type { RazaoDaIndisponibilidade } from '../../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import { razaoDaEdicaoParada } from '../../../shared/motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { CatalogoDeFases } from '../catalogos/catalogo-de-fases.service';
 import { CatalogoDeTiposDeEtapa } from '../catalogos/catalogo-de-tipos-de-etapa.service';
 import {
@@ -87,6 +89,10 @@ export class FormularioDoCronograma {
 
   /** A tela aponta os controles bloqueados para o aviso da página só enquanto a edição está parada. */
   readonly idDoMotivo = computed(() => (this.edicaoLiberada() ? null : this.motivoAtual()));
+  readonly razaoDeEdicaoParada: RazaoDaIndisponibilidade = razaoDaEdicaoParada(
+    () => !this.edicaoLiberada(),
+    this.idDoMotivo,
+  );
 
   /**
    * A fase como a tela precisa dela, pela mesma resolução que a conferência

@@ -1,3 +1,4 @@
+import { primeiroMotivoAtivo } from '../../shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ID_AVALIACAO, ID_INSCRICAO, ID_RESULTADO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
@@ -41,6 +42,18 @@ describe('Motivos dos botões das fases', () => {
       expect(elemento.getAttribute('aria-disabled')).toBe('true');
       expect(elemento.hasAttribute('disabled')).toBe(false);
       expect(elemento.getAttribute('aria-describedby')).toContain('motivo-da-acao-em-andamento');
+    }
+  });
+
+  it('acompanha a razão de edição parada do cronograma', () => {
+    abrir();
+    tela.store.salvando.set(true);
+    for (const motivo of ['primeiro-motivo', 'outro-motivo']) {
+      tela.motivoAtual.set(motivo);
+      tela.detectar();
+      expect(botao('#cr-fase-subir-1').getAttribute('aria-describedby')).toBe(
+        primeiroMotivoAtivo([tela.cronograma.razaoDeEdicaoParada]),
+      );
     }
   });
 
