@@ -26,9 +26,10 @@ export function identificadoresDasRazoes(prefixo: string): IdentificadoresDasRaz
 export function razoesDoBotaoDoParecer(
   estado: EstadoDasRazoesDoParecer,
   identificadores: IdentificadoresDasRazoesDoParecer,
+  idDaOperacao: () => string | null,
 ): RazaoDaIndisponibilidade[] {
   return [
-    { ativa: estado.enviando, valor: identificadores.andamento },
+    { ativa: estado.enviando, valor: idDaOperacao },
     { ativa: estado.carregandoOsMotivos, valor: identificadores.carregando },
     { ativa: estado.semMotivoCadastrado, valor: identificadores.semMotivo },
   ];
@@ -37,9 +38,10 @@ export function razoesDoBotaoDoParecer(
 export function razoesDoCampoDoParecer(
   estado: EstadoDasRazoesDoParecer,
   identificadores: IdentificadoresDasRazoesDoParecer,
+  idDaOperacao: () => string | null,
 ): RazaoDaIndisponibilidade[] {
   return [
-    { ativa: estado.enviando, valor: identificadores.andamento },
+    { ativa: estado.enviando, valor: idDaOperacao },
     { ativa: estado.incerta, valor: identificadores.aviso },
     { ativa: estado.carregandoOsMotivos, valor: identificadores.carregando },
   ];

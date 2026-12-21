@@ -121,10 +121,18 @@ export class IndeferirDialogComponent {
     semMotivoCadastrado: () => !this.pedidoIncerto.retido() && this.semMotivoCadastrado(),
   };
   protected readonly bloqueioDoBotao = bloqueioComMotivo(
-    razoesDoBotaoDoParecer(this.estadoDasRazoes, this.identificadores),
+    razoesDoBotaoDoParecer(
+      this.estadoDasRazoes,
+      this.identificadores,
+      () => this.identificadores.andamento,
+    ),
   );
   protected readonly bloqueioDoCampo = bloqueioComMotivo(
-    razoesDoCampoDoParecer(this.estadoDasRazoes, this.identificadores),
+    razoesDoCampoDoParecer(
+      this.estadoDasRazoes,
+      this.identificadores,
+      () => this.identificadores.andamento,
+    ),
   );
 
   constructor() {

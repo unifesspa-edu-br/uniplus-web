@@ -109,7 +109,12 @@ describe('motivos da indisponibilidade do deferimento', () => {
     ).find((item) => item.textContent?.trim() === 'Cancelar') as HTMLButtonElement;
     for (const item of [botao(fixture), cancelar]) {
       expect(item.getAttribute('aria-disabled')).toBe('true');
-      expect(descrito(item)?.textContent).toContain('Registrando o parecer…');
+      expect(item.getAttribute('aria-describedby')).toBe(
+        fixture.nativeElement
+          .querySelector('[aria-label="Fechar"]')
+          .getAttribute('aria-describedby'),
+      );
+      expect(descrito(item)?.textContent).toContain('Aguarde o deferimento da inscrição terminar.');
       item.click();
     }
     expect(fixture.componentInstance.aberto()).toBe(true);
@@ -135,17 +140,19 @@ describe('motivos da indisponibilidade do deferimento', () => {
 
   it('prioriza o envio sobre o carregamento no botão', () => {
     abrir();
-    expect(bloqueioDoMomento(razoesDoBotaoDoParecer(estado, identificadores)).motivo).toBe(
-      'andamento',
-    );
+    expect(
+      bloqueioDoMomento(razoesDoBotaoDoParecer(estado, identificadores, () => 'id-da-operacao'))
+        .motivo,
+    ).toBe('id-da-operacao');
     responderMotivos();
   });
 
   it('prioriza o envio sobre o carregamento no grupo', () => {
     abrir();
-    expect(bloqueioDoMomento(razoesDoCampoDoParecer(estado, identificadores)).motivo).toBe(
-      'andamento',
-    );
+    expect(
+      bloqueioDoMomento(razoesDoCampoDoParecer(estado, identificadores, () => 'id-da-operacao'))
+        .motivo,
+    ).toBe('id-da-operacao');
     responderMotivos();
   });
 
