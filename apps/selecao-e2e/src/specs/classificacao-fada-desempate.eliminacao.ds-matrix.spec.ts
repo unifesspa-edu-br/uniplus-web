@@ -7,6 +7,7 @@ import {
   PROCESSO_AUSENCIA_ID,
 } from '../fixtures/processo-classificado';
 import { CORS_DE_LEITURA } from '../support/processo-mockado';
+import { conferirCaixaDaRecusa } from '../support/caixa-da-recusa-do-passo';
 import {
   abrirProcessoDoCenario,
   abrirProcessoNovo,
@@ -147,6 +148,7 @@ test.describe('Eliminação por ausência na etapa em edição — matriz DS @ds
           await route.fulfill({ status: 204, headers: cabecalhos });
           return;
         }
+        if (route.request().method() !== 'PUT') return route.fallback();
         await route.fulfill({
           status: 422,
           contentType: 'application/problem+json',
@@ -178,5 +180,12 @@ test.describe('Eliminação por ausência na etapa em edição — matriz DS @ds
     await expect(etapa).toHaveAttribute('aria-invalid', 'true');
     await expect(etapa).toHaveAttribute('aria-describedby', /elim-etapa-erro-0/);
     await expect(page.locator('#elim-etapa-erro-0')).toContainText('só pode ser declarada uma vez');
+    const caixa = page.locator('.step-error');
+    await expect(caixa).toHaveAttribute('role', 'group');
+    await expect(caixa).toContainText('Há 1 erro no formulário');
+    await expect(caixa.getByRole('listitem')).toHaveText([
+      'Regra de eliminação 1: A eliminação por ausência só pode ser declarada uma vez para cada etapa. (código uniplus.selecao.configuracao_classificacao.ausencia_na_etapa_repetida)',
+    ]);
+    await conferirCaixaDaRecusa(caixa);
   });
 });
