@@ -17,7 +17,11 @@ import {
   type DesignacaoDaComposicaoDto,
   type LocalDaBanca,
 } from '@uniplus/shared-data/selecao';
-import { DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  DialogComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 
 import { PedidoIncerto } from '../../../envio-de-comando/pedido-incerto';
 import { EnviosDasBancas } from './envios-das-bancas';
@@ -37,7 +41,12 @@ let semente = 0;
 @Component({
   selector: 'sel-revogar-designacao-dialog',
   standalone: true,
-  imports: [DialogComponent, RecusaNoDialogoComponent, SpinnerComponent],
+  imports: [
+    IndisponivelPeloMotivoDirective,
+    DialogComponent,
+    RecusaNoDialogoComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-dialog
@@ -64,8 +73,7 @@ let semente = 0;
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -73,9 +81,8 @@ let semente = 0;
         <button
           type="button"
           class="btn btn--danger"
-          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+          [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
           [attr.aria-busy]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="revogar()"
         >
           @if (envio().enviando()) {

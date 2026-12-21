@@ -35,6 +35,7 @@ import {
   AlertComponent,
   CpfInputComponent,
   DialogComponent,
+  IndisponivelPeloMotivoDirective,
   SelectComponent,
   SpinnerComponent,
   ValorEmConsultaComponent,
@@ -100,6 +101,7 @@ function cpfComDigitosValidos(controle: AbstractControl<string>): ValidationErro
   selector: 'sel-incluir-integrante-dialog',
   standalone: true,
   imports: [
+    IndisponivelPeloMotivoDirective,
     ReactiveFormsModule,
     AlertComponent,
     CampoDeDataEHoraComponent,

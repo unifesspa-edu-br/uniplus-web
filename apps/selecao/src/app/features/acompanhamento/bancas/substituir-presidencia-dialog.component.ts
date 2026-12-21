@@ -21,6 +21,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
+  IndisponivelPeloMotivoDirective,
   SelectComponent,
   SpinnerComponent,
   TextareaComponent,
@@ -74,6 +75,7 @@ let semente = 0;
   selector: 'sel-substituir-presidencia-dialog',
   standalone: true,
   imports: [
+    IndisponivelPeloMotivoDirective,
     ReactiveFormsModule,
     CampoDeDataEHoraComponent,
     DialogComponent,

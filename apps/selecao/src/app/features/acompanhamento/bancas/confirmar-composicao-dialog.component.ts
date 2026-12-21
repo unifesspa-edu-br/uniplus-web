@@ -17,6 +17,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ComposicaoDasBancasApi, type LocalDaBanca } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
+  IndisponivelPeloMotivoDirective,
   SpinnerComponent,
   TextInputComponent,
 } from '@uniplus/shared-ui/components';
@@ -45,6 +46,7 @@ let semente = 0;
   selector: 'sel-confirmar-composicao-dialog',
   standalone: true,
   imports: [
+    IndisponivelPeloMotivoDirective,
     ReactiveFormsModule,
     DialogComponent,
     RecusaNoDialogoComponent,
@@ -97,8 +99,7 @@ let semente = 0;
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -106,9 +107,8 @@ let semente = 0;
         <button
           type="button"
           class="btn btn--primary"
-          [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+          [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
           [attr.aria-busy]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar()"
         >
           @if (envio().enviando()) {
