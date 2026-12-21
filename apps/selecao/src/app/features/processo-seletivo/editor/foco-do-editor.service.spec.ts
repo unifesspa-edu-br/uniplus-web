@@ -211,6 +211,74 @@ describe('FocoDoEditor, aviso de pendências', () => {
   });
 });
 
+describe('FocoDoEditor, recusa da gravação', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.replaceChildren();
+    TestBed.resetTestingModule();
+  });
+
+  async function revelarRecusa(valida: () => boolean = () => true): Promise<void> {
+    TestBed.inject(FocoDoEditor).revelarRecusaDaGravacao(valida);
+    TestBed.tick();
+    await Promise.resolve();
+  }
+
+  it('foca a caixa e não o campo inválido visível', async () => {
+    const editor = montar(`<div class="step-error">Recusa</div><div class="step-pane">
+      <input aria-invalid="true"></div>`);
+    const campo = editor.querySelector('input');
+    campo?.focus();
+    await revelarRecusa();
+    expect(document.activeElement).toBe(avisoDe(editor));
+    expect(document.activeElement).not.toBe(campo);
+  });
+
+  it('não pede ao passo que revele o campo inválido', async () => {
+    montar('<div class="step-error">Recusa</div>');
+    const revelarCampoInvalido = vi.fn();
+    const passo = { revelarCampoInvalido };
+    await revelarRecusa(() => Boolean(passo));
+    expect(revelarCampoInvalido).not.toHaveBeenCalled();
+  });
+
+  it('não muda o foco quando a caixa não existe', async () => {
+    const editor = montar('<input aria-invalid="true">');
+    const campo = editor.querySelector('input');
+    campo?.focus();
+    await revelarRecusa();
+    expect(document.activeElement).toBe(campo);
+  });
+
+  it('não muda o foco quando a recusa deixou de ser válida antes do foco', async () => {
+    const editor = montar('<div class="step-error">Recusa</div><input>');
+    const campo = editor.querySelector('input');
+    campo?.focus();
+    let valida = true;
+    TestBed.inject(FocoDoEditor).revelarRecusaDaGravacao(() => valida);
+    TestBed.tick();
+    valida = false;
+    await Promise.resolve();
+    expect(document.activeElement).toBe(campo);
+  });
+
+  it('desconta a reserva do topo e rola imediatamente com movimento reduzido', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true })),
+    );
+    const editor = montar('<div class="step-error">Recusa</div>', true);
+    const pagina = paginaDe(editor);
+    pagina.scrollTo = vi.fn();
+    pagina.style.scrollPaddingTop = '40px';
+    vi.spyOn(avisoDe(editor), 'getBoundingClientRect').mockReturnValue({ top: 300 } as DOMRect);
+    vi.spyOn(pagina, 'getBoundingClientRect').mockReturnValue({ top: 100 } as DOMRect);
+    await revelarRecusa();
+    expect(pagina.scrollTo).toHaveBeenCalledWith({ top: 160, behavior: 'auto' });
+    expect(document.activeElement).toBe(avisoDe(editor));
+  });
+});
+
 describe('FocoDoEditor, reservas de rolagem', () => {
   const observados: HTMLElement[] = [];
   let desconectou = false;

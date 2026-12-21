@@ -51,7 +51,10 @@ describe('gravação em curso entre passos', () => {
         ConducaoDoWizard,
         GravacaoDoProcesso,
         { provide: ReleituraDoSnapshot, useValue: { reler } },
-        { provide: FocoDoEditor, useValue: { revelarErro: vi.fn() } },
+        {
+          provide: FocoDoEditor,
+          useValue: { revelarErro: vi.fn(), revelarRecusaDaGravacao: vi.fn() },
+        },
         { provide: PermissoesService, useValue: { tem: () => true } },
       ],
     });

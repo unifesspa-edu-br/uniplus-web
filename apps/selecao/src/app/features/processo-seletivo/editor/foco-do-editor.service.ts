@@ -1,4 +1,4 @@
-import { ElementRef, Injectable, effect, inject } from '@angular/core';
+import { ElementRef, Injectable, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { prefereMovimentoReduzido } from '@uniplus/shared-ui/components';
 
 import type { PassoDoWizard } from '../wizard/passo-do-wizard';
@@ -45,6 +45,22 @@ function acompanharReservas(
 @Injectable()
 export class FocoDoEditor {
   private readonly elementoDoEditor = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  revelarRecusaDaGravacao(valida: () => boolean): void {
+    afterNextRender(
+      () => {
+        queueMicrotask(() => {
+          if (!valida()) return;
+          const alerta = this.elementoDoEditor.querySelector<HTMLElement>('.step-error');
+          if (!alerta) return;
+          alerta.setAttribute('tabindex', '-1');
+          this.focarOAviso(alerta);
+        });
+      },
+      { injector: this.injector },
+    );
+  }
 
   focarResultadoDaGravacao(): void {
     setTimeout(() =>
@@ -105,6 +121,10 @@ export class FocoDoEditor {
     alerta.setAttribute('tabindex', '-1');
     if (await passoAtual()?.revelarCampoInvalido?.()) return;
     if (this.focarCampoInvalido()) return;
+    this.focarOAviso(alerta);
+  }
+
+  private focarOAviso(alerta: HTMLElement): void {
     this.rolarAteOAviso(alerta);
     alerta.focus({ preventScroll: true });
   }
