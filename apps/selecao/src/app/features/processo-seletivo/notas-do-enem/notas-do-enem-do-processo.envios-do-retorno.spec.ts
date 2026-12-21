@@ -45,19 +45,14 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
   });
 
-  it.each([false, true])(
-    'consulta os envios do retorno conforme a capacidade %s',
-    async (permitido) => {
-      capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: permitido });
-      const escolha = notas.escolherEdicaoDeRetorno('2025');
-      controller.expectOne(ROTA_LOTES).flush([]);
-      controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
-      if (permitido) controller.expectOne(ROTA_ENVIOS).flush([]);
-      else controller.expectNone(ROTA_ENVIOS);
-      await escolha;
-      expect(notas.enviosDoRetorno().estado).toBe(permitido ? 'lido' : 'lendo');
-    },
-  );
+  it('consulta os envios do retorno com acesso', async () => {
+    const escolha = notas.escolherEdicaoDeRetorno('2025');
+    controller.expectOne(ROTA_LOTES).flush([]);
+    controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
+    controller.expectOne(ROTA_ENVIOS).flush([]);
+    await escolha;
+    expect(notas.enviosDoRetorno().estado).toBe('lido');
+  });
 
   async function escolherEdicaoDeRetorno(envios: readonly object[]): Promise<void> {
     const escolha = notas.escolherEdicaoDeRetorno('2025');

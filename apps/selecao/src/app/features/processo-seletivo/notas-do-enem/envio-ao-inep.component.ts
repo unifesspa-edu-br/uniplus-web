@@ -30,7 +30,6 @@ import {
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { HistoricoDeEnviosComponent } from './historico-de-envios.component';
 import { OrientacoesDoEnemComponent } from './orientacoes-do-enem.component';
-import { PartesDoEnvioComponent } from './partes-do-envio.component';
 import { SeletorDeEdicaoComponent } from './seletor-de-edicao.component';
 import { acompanharLeiautes, leiauteDaChave } from './leiautes';
 import { NotasDoEnemDoProcesso, mesmoEscopo } from './notas-do-enem-do-processo.service';
@@ -46,7 +45,7 @@ function identificarPedido(escolhido: EscopoDaEdicaoDoEnem, leiaute: LeiauteEsco
 
 /**
  * Gera o envio ao INEP: a API divide os CPFs da edição em partes e a tela só recebe as contagens.
- * O texto de cada parte, a única saída do sistema com CPF, é baixado à parte, em `sel-partes-do-envio`.
+ * O texto de cada parte, a única saída do sistema com CPF, é baixado à parte, no histórico de envios.
  * Repetir a geração depois de uma falha incerta usa a mesma chave de idempotência, para não
  * registrar dois envios, mesmo que o operador tenha feito outra geração no meio.
  */
@@ -58,7 +57,6 @@ function identificarPedido(escolhido: EscopoDaEdicaoDoEnem, leiaute: LeiauteEsco
     HistoricoDeEnviosComponent,
     MotivoDaIndisponibilidadeComponent,
     OrientacoesDoEnemComponent,
-    PartesDoEnvioComponent,
     SeletorDeEdicaoComponent,
     SeletorDeLeiauteComponent,
   ],

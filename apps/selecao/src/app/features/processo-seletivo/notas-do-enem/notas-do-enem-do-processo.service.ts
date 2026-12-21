@@ -63,7 +63,8 @@ export class HistoricoDaEdicao<T> {
     escopoDa: (edicao: string) => EscopoDaEdicaoDoEnem | null,
     private readonly listar: (escolhido: EscopoDaEdicaoDoEnem) => Observable<ApiResult<T>>,
     private readonly comoLeitura: (resultado: ApiResult<T>) => LeituraDoHistorico<T>,
-    private readonly podeConsultar: () => boolean,
+    // Sem guarda: lê sempre que há edição escolhida.
+    private readonly podeConsultar: () => boolean = () => true,
   ) {
     this.escolhido = computed(() => escopoDa(this.edicao()));
   }
@@ -167,7 +168,6 @@ export class NotasDoEnemDoProcesso {
     (edicao) => this.escopoDa(edicao),
     ({ processoId, etapaId, edicao }) => this.api.listarEnvios(processoId, etapaId, edicao),
     (resultado) => this.comoLeitura(resultado),
-    () => this.capacidades().consultarEnviosDoInep,
   );
   private readonly historicoDeLotes = new HistoricoDaEdicao<readonly LoteDeNotasDoEnemDto[]>(
     (edicao) => this.escopoDa(edicao),
@@ -179,7 +179,6 @@ export class NotasDoEnemDoProcesso {
     (edicao) => this.escopoDa(edicao),
     ({ processoId, etapaId, edicao }) => this.api.listarEnvios(processoId, etapaId, edicao),
     (resultado) => this.comoLeitura(resultado),
-    () => this.capacidades().consultarEnviosDoInep,
   );
 
   readonly conflitosDaEdicao = new HistoricoDaEdicao<readonly ConflitoDoRetornoDoInepDto[]>(
