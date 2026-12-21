@@ -158,7 +158,7 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     ]);
   });
 
-  it('lista no resumo, na ordem recebida, a causa geral intercalada e a mensagem repetida uma só vez', async () => {
+  it('lista no resumo as causas gerais de mensagens diferentes na ordem recebida', async () => {
     const geral: Causa = { code: 'validacao.geral', message: 'Revise os dados do processo.' };
     const repetidaDoNome: Causa = { code: 'validacao.geral', message: MENSAGEM_DO_NOME };
     const resultado = await criarRecusado(422, [NOME, geral, ORIGEM, repetidaDoNome]);
@@ -167,6 +167,7 @@ describe('Recusas da criação do processo junto de cada campo', () => {
       `Nome do processo seletivo: ${MENSAGEM_DO_NOME} (código ${NOME.code})`,
       `${geral.message} (código ${geral.code})`,
       `Origem dos candidatos: ${MENSAGEM_DA_ORIGEM} (código ${ORIGEM.code})`,
+      `${repetidaDoNome.message} (código ${repetidaDoNome.code})`,
     ]);
     expect(recusaDoCampo('f-nome')).toBe(MENSAGEM_DO_NOME);
   });

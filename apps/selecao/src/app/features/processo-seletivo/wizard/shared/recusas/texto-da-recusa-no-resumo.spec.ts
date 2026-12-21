@@ -93,8 +93,20 @@ describe('resumo das causas', () => {
     ]);
   });
 
-  it('mostra uma vez o mesmo campo e código', () => {
-    expect(resumoDasCausas(problema([campo, { ...campo, message: 'Outro texto.' }]))).toEqual([
+  it('mantém na ordem as mensagens diferentes de causas gerais com o mesmo código', () => {
+    expect(resumoDasCausas(problema([geral, { ...geral, message: 'Outra causa geral.' }]))).toEqual(
+      [texto('Causa geral.', 'uniplus.y'), texto('Outra causa geral.', 'uniplus.y')],
+    );
+  });
+
+  it('mantém mensagens diferentes para o mesmo campo e código', () => {
+    expect(
+      resumoDasCausas(problema([campo, { ...campo, message: 'Outro nome inválido.' }])),
+    ).toEqual([texto('Nome inválido.', 'uniplus.x'), texto('Outro nome inválido.', 'uniplus.x')]);
+  });
+
+  it('mostra uma vez a causa com mesmo campo, código e mensagem', () => {
+    expect(resumoDasCausas(problema([campo, { ...campo }]))).toEqual([
       texto('Nome inválido.', 'uniplus.x'),
     ]);
   });
