@@ -74,6 +74,10 @@ export class AcaoDePublicarRascunhoComponent {
   protected readonly publicacaoImpedida = computed(() => this.motivoDoImpedimento() !== null);
   protected readonly verificando = signal(false);
   protected readonly emAndamento = computed(() => this.verificando() || this.store.salvando());
+  // A publicação confirmada segue em curso enquanto a resposta é aceita e a página ainda navega.
+  protected readonly publicacaoEmCurso = computed(
+    () => this.store.salvando() || this.operacoes.aguardaConfirmacao(),
+  );
   protected readonly motivoEmAndamento = computed(
     () => this.emAndamento() || this.motivoDoImpedimento() === ID_DO_MOTIVO_DA_PUBLICACAO,
   );
@@ -109,7 +113,7 @@ export class AcaoDePublicarRascunhoComponent {
   }
 
   protected cancelar(): void {
-    if (!this.store.salvando()) this.confirmacao.set(null);
+    if (!this.publicacaoEmCurso()) this.confirmacao.set(null);
   }
 
   protected async confirmar(): Promise<void> {
