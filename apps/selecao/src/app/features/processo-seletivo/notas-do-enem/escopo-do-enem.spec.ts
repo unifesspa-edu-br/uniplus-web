@@ -1,48 +1,51 @@
 import { describe, expect, it } from 'vitest';
+import { escopoDoEnem, etapaDoEnemPublicada } from './escopo-do-enem';
 
-import { escopoDoEnem } from './escopo-do-enem';
+describe('etapaDoEnemPublicada', () => {
+  it('escolhe a etapa cuja nota vem do ENEM', () => {
+    expect(
+      etapaDoEnemPublicada({
+        etapas: [
+          { id: 'a', nome: 'Etapa a', tipoEtapa: { notaDeOrigemNoEnem: false } },
+          { id: 'b', nome: 'Etapa b', tipoEtapa: { notaDeOrigemNoEnem: true } },
+        ],
+      }),
+    ).toEqual({ id: 'b', nome: 'Etapa b' });
+  });
 
-function etapa(id: string, notaDeOrigemNoEnem: boolean) {
-  return { id, nome: `Etapa ${id}`, tipoEtapa: { notaDeOrigemNoEnem } };
-}
-
-function configuracao(etapas: ReturnType<typeof etapa>[], edicoes: readonly string[]): unknown {
-  return {
-    etapas,
-    opcoesDosDados: [
-      { dadoCodigo: 'OUTRO_DADO', opcoes: [{ codigo: 'x', rotulo: 'x' }] },
-      {
-        dadoCodigo: 'EDICOES_DO_ENEM',
-        opcoes: edicoes.map((codigo) => ({ codigo, rotulo: codigo })),
-        quantidadeMinimaDeEscolhas: 1,
-        quantidadeMaximaDeEscolhas: null,
-      },
-    ],
-  };
-}
+  it.each([
+    null,
+    [],
+    {},
+    { etapas: [{}] },
+    { etapas: [{ id: 'a', nome: 'Etapa' }] },
+    { etapas: [{ nome: 'Etapa', tipoEtapa: { notaDeOrigemNoEnem: true } }] },
+    { etapas: [{ id: 'a', tipoEtapa: { notaDeOrigemNoEnem: true } }] },
+    { etapas: [{ id: 'a', nome: 'Etapa', tipoEtapa: { notaDeOrigemNoEnem: false } }] },
+  ])('não encontra etapa válida em %s', (configuracao) => {
+    expect(etapaDoEnemPublicada(configuracao)).toBeNull();
+  });
+});
 
 describe('escopoDoEnem', () => {
-  it('toma como etapa a que recebe a nota do ENEM e preserva a ordem das edições congeladas', () => {
-    const escopo = escopoDoEnem(
-      configuracao([etapa('a', false), etapa('b', true)], ['2026', '2025']),
-    );
-
-    expect(escopo).toEqual({
-      situacao: 'pronto',
-      etapa: { id: 'b', nome: 'Etapa b' },
-      edicoes: ['2026', '2025'],
+  it('informa ausência de etapa', () => {
+    expect(escopoDoEnem(null, null)).toEqual({ situacao: 'semEtapa' });
+    expect(escopoDoEnem(null, [])).toEqual({ situacao: 'semEtapa' });
+  });
+  it('informa falta de acesso às edições', () => {
+    expect(escopoDoEnem({ id: 'b', nome: 'Etapa b' }, null)).toEqual({
+      situacao: 'semAcessoAsEdicoes',
     });
   });
-
-  it('sem etapa de nota do ENEM, não há onde importar', () => {
-    expect(escopoDoEnem(configuracao([etapa('a', false)], ['2025'])).situacao).toBe('semEtapa');
+  it('informa ausência de edições', () => {
+    expect(escopoDoEnem({ id: 'b', nome: 'Etapa b' }, [])).toEqual({ situacao: 'semEdicoes' });
   });
-
-  it('sem edições congeladas, não há o que escolher', () => {
-    expect(escopoDoEnem(configuracao([etapa('b', true)], [])).situacao).toBe('semEdicoes');
-  });
-
-  it('uma configuração que não é objeto não tem etapa', () => {
-    expect(escopoDoEnem(null).situacao).toBe('semEtapa');
+  it('preserva a ordem das edições', () => {
+    const etapa = { id: 'b', nome: 'Etapa b' };
+    expect(escopoDoEnem(etapa, ['2026', '2025'])).toEqual({
+      situacao: 'pronto',
+      etapa,
+      edicoes: ['2026', '2025'],
+    });
   });
 });
