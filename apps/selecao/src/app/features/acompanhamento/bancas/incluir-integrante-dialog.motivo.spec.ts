@@ -65,7 +65,12 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     const cancelar = botao(fixture, 'Cancelar');
     expect(cancelar.disabled).toBe(false);
     expect(cancelar.getAttribute('aria-disabled')).toBe('true');
-    expect(descricao(cancelar)).toContain('Incluindo a pessoa…');
+    expect(descricao(cancelar)).toContain('Aguarde a inclusão da pessoa na composição terminar.');
+    expect(cancelar.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement as HTMLElement, '[aria-label="Fechar"]').getAttribute(
+        'aria-describedby',
+      ),
+    );
     cancelar.click();
     expect(fixture.componentInstance.aberto()).toBe(true);
   });
@@ -86,7 +91,12 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     await preencherInclusao(fixture, http);
     await clicar(fixture, 'Incluir pessoa');
     http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/designacoes`);
-    expect(descricao(principal)).toContain('Incluindo a pessoa…');
+    expect(descricao(principal)).toContain('Aguarde a inclusão da pessoa na composição terminar.');
+    expect(principal.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement as HTMLElement, '[aria-label="Fechar"]').getAttribute(
+        'aria-describedby',
+      ),
+    );
   });
 
   it('nomeia e descreve o grupo durante o envio', async () => {
@@ -94,7 +104,12 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     const grupo = elemento<HTMLFieldSetElement>(fixture.nativeElement as HTMLElement, 'fieldset');
     expect(grupo.getAttribute('role')).not.toBe('none');
     expect(grupo.querySelector('legend')?.textContent).toBe('Dados da pessoa a incluir na banca');
-    expect(descricao(grupo)).toContain('Incluindo a pessoa…');
+    expect(descricao(grupo)).toContain('Aguarde a inclusão da pessoa na composição terminar.');
+    expect(grupo.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement as HTMLElement, '[aria-label="Fechar"]').getAttribute(
+        'aria-describedby',
+      ),
+    );
   });
 
   it('explica a resposta incerta antes do grupo', async () => {
@@ -142,7 +157,12 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/designacoes`);
     const principal = botao(fixture, 'Incluir pessoa');
     expect(principal.getAttribute('aria-disabled')).toBe('true');
-    expect(descricao(principal)).toContain('Incluindo a pessoa…');
+    expect(descricao(principal)).toContain('Aguarde a inclusão da pessoa na composição terminar.');
+    expect(principal.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement as HTMLElement, '[aria-label="Fechar"]').getAttribute(
+        'aria-describedby',
+      ),
+    );
   });
 
   it('descreve a consulta em andamento', async () => {
@@ -151,6 +171,7 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     http.expectOne(ROTA_DA_CONSULTA);
     const consultar = botao(fixture, 'Consultar conta');
     expect(consultar.getAttribute('aria-disabled')).toBe('true');
+    expect(consultar.getAttribute('aria-describedby')).toMatch(/-consulta$/);
     expect(descricao(consultar)).toContain('Consultando a conta…');
   });
 

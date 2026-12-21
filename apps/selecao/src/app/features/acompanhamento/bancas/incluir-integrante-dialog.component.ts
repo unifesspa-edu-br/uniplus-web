@@ -115,6 +115,7 @@ function cpfComDigitosValidos(controle: AbstractControl<string>): ValidationErro
   styleUrl: './incluir-integrante-dialog.component.css',
 })
 export class IncluirIntegranteDialogComponent {
+  protected readonly fraseDaOperacao = 'Aguarde a inclusão da pessoa na composição terminar.';
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 
@@ -260,7 +261,6 @@ export class IncluirIntegranteDialogComponent {
   }
 
   private textoDoAnuncio(): string {
-    if (this.envio().enviando()) return 'Incluindo a pessoa…';
     if (this.consulta.consultando()) return 'Consultando a conta…';
     const conta = this.consulta.conta();
     return conta === null ? '' : `Conta encontrada: ${conta.nomeParaExibicao}`;
