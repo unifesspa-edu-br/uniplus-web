@@ -141,7 +141,7 @@ export class RascunhoImportadoPage {
     computed(() => !!this.esquemas()),
     computed(() => this.fases().codigosDesconhecidos.length > 0),
   );
-  private readonly erroDaLeitura = computed(() => {
+  protected readonly erroDaLeitura = computed(() => {
     const estado = this.leitura.estado();
     return estado.tipo === 'falha' && estado.status !== 403 && estado.status !== 404
       ? 'Tente carregar o processo importado novamente.'
