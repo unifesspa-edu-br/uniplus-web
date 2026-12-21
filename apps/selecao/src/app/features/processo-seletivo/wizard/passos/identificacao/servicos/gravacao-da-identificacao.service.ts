@@ -2,7 +2,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
 import { computed, inject, Injectable, Injector, signal } from '@angular/core';
 import { valorExigido } from '../../../shared/valor-exigido';
-import { type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import { motivoDaRecusa, type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
@@ -279,7 +279,7 @@ export class GravacaoDaIdentificacao {
 
   /** Cada recusa, uma vez, na ordem recebida — inclusive a que não aponta campo deste passo. */
   private resumoDaRecusa(problem: ProblemDetails): string[] {
-    return resumoDasRecusas(problem, this.problemI18n.resolve(problem).title);
+    return resumoDasRecusas(problem, motivoDaRecusa(problem));
   }
 
   /** Há o que gravar num processo já criado. */
@@ -369,14 +369,14 @@ export class GravacaoDaIdentificacao {
     if (resultado.inconclusiva) this.identificadorGravado.set(undefined);
     this.acrescentarRecusas(
       recusas,
-      recusasDosCampos(resultado.problem, this.problemI18n.resolve(resultado.problem).title),
+      recusasDosCampos(resultado.problem, motivoDaRecusa(resultado.problem)),
     );
     return recusaDoServidor(resultado.problem, this.resumoDaRecusa(resultado.problem));
   }
 
   /** Cada recusa que aponta um campo do passo vai para junto dele, e o foco vai ao primeiro. */
   private apontarRecusasDosCampos(problem: ProblemDetails): void {
-    const erros = recusasDosCampos(problem, this.problemI18n.resolve(problem).title);
+    const erros = recusasDosCampos(problem, motivoDaRecusa(problem));
     this.apontar(erros);
   }
 

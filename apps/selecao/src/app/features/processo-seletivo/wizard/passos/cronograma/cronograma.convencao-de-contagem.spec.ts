@@ -299,4 +299,43 @@ describe('CronogramaPassoComponent: convenção de contagem', () => {
       identificadorDoPedido: '00000000000000000000000000000005',
     });
   });
+
+  async function recusarAConvencaoCom(extras: Record<string, unknown>) {
+    store.processoSeletivoId.set(PROCESSO_ID);
+    comFases(ID_INSCRICAO);
+    convencao().escolherAlgoritmo('CONTAGEM-PRAZO-EXCLUI-DIA-INICIAL');
+    detectar();
+    const gravacao = componente.persistir();
+    controller.expectOne(ROTA_FASES).flush(null, { status: 204, statusText: 'No Content' });
+    await proximoPasso();
+    await gravouEtapas();
+    await gravouExigencias();
+    controller.expectOne(ROTA_ALGORITMO).flush(
+      {
+        type: 'about:blank',
+        title: 'Convenção recusada',
+        detail: 'Escolha outra convenção de contagem.',
+        status: 422,
+        code: 'uniplus.selecao.processo_seletivo.algoritmo_contagem_prazo_nao_encontrado',
+        traceId: '00000000000000000000000000000007',
+        ...extras,
+      },
+      { status: 422, statusText: 'Unprocessable Content', headers: PROBLEM_JSON },
+    );
+    await proximoPasso();
+    return gravacao;
+  }
+
+  it('mostra o detalhe da recusa da convenção quando a resposta não traz causas', async () => {
+    const resultado = await recusarAConvencaoCom({});
+    expect(resultado.messages?.[0]).toContain('Escolha outra convenção de contagem.');
+  });
+
+  it('mostra o título da recusa da convenção quando a resposta traz causas', async () => {
+    const resultado = await recusarAConvencaoCom({
+      errors: [{ code: 'teste', message: 'Escolha outra convenção de contagem.' }],
+    });
+    expect(resultado.messages?.[0]).toContain('Convenção recusada');
+    expect(resultado.messages?.[0]).not.toContain('Escolha outra convenção de contagem.');
+  });
 });
