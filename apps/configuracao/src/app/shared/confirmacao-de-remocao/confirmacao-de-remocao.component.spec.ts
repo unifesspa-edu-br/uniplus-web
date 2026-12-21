@@ -30,13 +30,13 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
     raiz().querySelector('[data-testid="confirm-dialog-cancel"]') as HTMLButtonElement;
 
   it('confirma uma vez, mantém o foco no botão e, com a remoção em curso, o clique é cancelado', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
     confirmar().click();
     expect(confirmacoes).toBe(1);
     expect(document.activeElement).toBe(confirmar());
 
-    fixture.componentRef.setInput('removendo', true);
+    fixture.componentRef.setInput('operacaoEmCurso', true);
     fixture.detectChanges();
     const clique = new MouseEvent('click', { bubbles: true, cancelable: true });
     confirmar().dispatchEvent(clique);
@@ -48,7 +48,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   it('avisa que o diálogo fechou só quando ele termina de fechar', () => {
     let fechamentos = 0;
     fixture.componentInstance.fechado.subscribe(() => (fechamentos += 1));
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
     expect(fechamentos).toBe(0);
 
@@ -59,7 +59,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   });
 
   it('durante a remoção, o botão fica ocupado e o diálogo não pode ser fechado', () => {
-    fixture.componentRef.setInput('removendo', true);
+    fixture.componentRef.setInput('operacaoEmCurso', true);
     fixture.detectChanges();
 
     expect(confirmar().getAttribute('aria-disabled')).toBe('true');
@@ -75,7 +75,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
 
   it('associa os três botões à frase escolhida e impede o fechamento e a confirmação', () => {
     fixture.componentRef.setInput('fraseDaOperacao', 'Aguarde a reativação terminar.');
-    fixture.componentRef.setInput('removendo', true);
+    fixture.componentRef.setInput('operacaoEmCurso', true);
     fixture.detectChanges();
     const dialogo = raiz().querySelector('dialog') as HTMLDialogElement;
     esperarOperacaoEmCurso(dialogo, 'Aguarde a reativação terminar.');
@@ -94,17 +94,17 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
 
   it('anuncia somente a recusa após o fim da operação', () => {
     fixture.componentRef.setInput('anuncio', 'Cadastro em uso');
-    fixture.componentRef.setInput('removendo', true);
+    fixture.componentRef.setInput('operacaoEmCurso', true);
     fixture.detectChanges();
     const status = raiz().querySelector('[role="status"]');
     expect(status?.textContent).toBe('');
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
     expect(status?.textContent).toBe('Cadastro em uso');
   });
 
   it('mostra a recusa e o botão volta a aceitar a confirmação', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.componentRef.setInput('erro', 'Cadastro em uso');
     fixture.detectChanges();
 
@@ -118,7 +118,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   });
 
   it('nomeia o item em negrito, com o código quando houver', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.componentRef.setInput('item', {
       abertura: 'Você está prestes a remover o campus',
       nome: 'Marabá',
@@ -136,14 +136,14 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   });
 
   it('sem item, só a mensagem aparece', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
 
     expect(raiz().querySelector('strong')).toBeNull();
   });
 
   it('a mensagem descreve o diálogo para o leitor de tela', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
 
     const idDaDescricao = raiz().querySelector('dialog')?.getAttribute('aria-describedby');
@@ -154,7 +154,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   });
 
   it('o título do diálogo vem de quem o usa', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.componentRef.setInput('titulo', 'Remover campus');
     fixture.detectChanges();
 
@@ -163,7 +163,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   });
 
   it('o botão de confirmação leva o rótulo de quem o usa, e "Remover" por padrão', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
     expect(confirmar().textContent?.trim()).toBe('Remover');
 
@@ -173,7 +173,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   });
 
   it('o botão de confirmação é de perigo por padrão e segue a variante de quem o usa', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
     expect(confirmar().classList.contains('btn--danger')).toBe(true);
     expect(confirmar().classList.contains('btn--primary')).toBe(false);
@@ -185,7 +185,7 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
   });
 
   it('Cancelar fecha o diálogo sem confirmar', () => {
-    fixture.componentRef.setInput('removendo', false);
+    fixture.componentRef.setInput('operacaoEmCurso', false);
     fixture.detectChanges();
 
     cancelar().click();

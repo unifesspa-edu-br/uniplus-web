@@ -16,7 +16,7 @@
     </p>
   }
   <p [id]="idDaMensagem">{{ mensagem() }}</p>
-  <span class="sr-only" role="status">{{ removendo() ? '' : anuncio() }}</span>
+  <span class="sr-only" role="status">{{ operacaoEmCurso() ? '' : anuncio() }}</span>
   @if (erro()) {
     <p class="field__error">{{ erro() }}</p>
   }
@@ -25,8 +25,8 @@
       type="button"
       class="btn btn--tertiary"
       data-testid="confirm-dialog-cancel"
-      [attr.aria-disabled]="removendo() ? 'true' : null"
-      [attr.aria-describedby]="removendo() ? dialogo.idDaOperacao : null"
+      [attr.aria-disabled]="operacaoEmCurso() ? 'true' : null"
+      [attr.aria-describedby]="operacaoEmCurso() ? dialogo.idDaOperacao : null"
       (click)="cancelar()"
     >
       Cancelar
@@ -37,9 +37,9 @@
       [class.btn--danger]="variante() === 'danger'"
       [class.btn--primary]="variante() === 'primary'"
       data-testid="confirm-dialog-confirm"
-      [attr.aria-disabled]="removendo() ? 'true' : null"
-      [attr.aria-busy]="removendo() ? 'true' : null"
-      [attr.aria-describedby]="removendo() ? dialogo.idDaOperacao : null"
+      [attr.aria-disabled]="operacaoEmCurso() ? 'true' : null"
+      [attr.aria-busy]="operacaoEmCurso() ? 'true' : null"
+      [attr.aria-describedby]="operacaoEmCurso() ? dialogo.idDaOperacao : null"
       (click)="aoConfirmar($event)"
     >
       {{ rotulo() }}
