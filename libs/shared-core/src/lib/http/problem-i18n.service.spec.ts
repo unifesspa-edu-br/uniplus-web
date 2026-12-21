@@ -3,7 +3,7 @@ import { apiFailure } from './api-result';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockProblemDetails } from './api-result.testing';
-import { ehFalhaDoCliente, ProblemI18nService } from './problem-i18n.service';
+import { ehFalhaDoCliente, motivoDaRecusa, ProblemI18nService } from './problem-i18n.service';
 
 describe('ProblemI18nService', () => {
   let service: ProblemI18nService;
@@ -75,5 +75,50 @@ describe('ProblemI18nService', () => {
   it('usa mensagem padrão para erro não HTTP', () => {
     expect(service.mensagemDaFalha(new Error('Detalhe privado'))).toBe(service.semResposta().title);
     expect(service.mensagemDaFalha({ ok: false, problem: {} })).toBe(service.semResposta().title);
+  });
+});
+
+describe('motivoDaRecusa', () => {
+  it('prefere o detalhe sem espaços ao redor ao título', () => {
+    const problem = mockProblemDetails({
+      status: 422,
+      title: 'Recusa',
+      detail: '  Corrija o campo.  ',
+    });
+    expect(motivoDaRecusa(problem)).toBe('Corrija o campo.');
+  });
+
+  it.each(['', '   '])('usa o título quando o detalhe é vazio: %j', (detail) => {
+    expect(motivoDaRecusa(mockProblemDetails({ status: 422, title: 'Recusa', detail }))).toBe(
+      'Recusa',
+    );
+  });
+
+  it('usa o título quando o detalhe está ausente', () => {
+    const problem = mockProblemDetails({ status: 422, title: 'Recusa', detail: undefined });
+    expect(motivoDaRecusa(problem)).toBe('Recusa');
+  });
+
+  it('usa o título quando a resposta traz causas, que a tela mostra à parte', () => {
+    const problem = mockProblemDetails({
+      status: 422,
+      title: 'Recusa',
+      detail: 'Detalhe da primeira causa',
+      errors: [{ code: 'teste', message: 'Detalhe da primeira causa' }],
+    });
+    expect(motivoDaRecusa(problem)).toBe('Recusa');
+  });
+
+  it.each([500, 503])('não expõe o detalhe da falha do servidor %s', (status) => {
+    const problem = mockProblemDetails({ status, title: 'Falha', detail: 'Detalhe interno' });
+    expect(motivoDaRecusa(problem)).toBe('Falha');
+  });
+
+  it.each([
+    [0, 'recusa'],
+    [503, 'uniplus.client.unexpected_response'],
+  ])('usa a mensagem de sem resposta para falha do cliente %s', (status, code) => {
+    const problem = mockProblemDetails({ status, code, title: 'Falha', detail: 'Detalhe' });
+    expect(motivoDaRecusa(problem)).toBe(new ProblemI18nService().semResposta().title);
   });
 });
