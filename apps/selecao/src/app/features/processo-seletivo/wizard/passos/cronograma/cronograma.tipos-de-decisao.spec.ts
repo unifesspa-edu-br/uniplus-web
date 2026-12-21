@@ -181,7 +181,9 @@ describe('CronogramaPassoComponent: tipos de decisão da etapa', () => {
 
     expect(topoDaEtapa()).toContain('detalhe do servidor');
     expect(topoDaEtapa()).toContain(CODIGO_TIPO_INVALIDO);
-    expect(resultado.messages).toEqual([`detalhe do servidor (código ${CODIGO_TIPO_INVALIDO})`]);
+    expect(resultado.messages).toEqual([
+      `Etapa 1: detalhe do servidor (código ${CODIGO_TIPO_INVALIDO})`,
+    ]);
   });
 
   it('mostra no topo da etapa que o mesmo tipo foi enviado mais de uma vez', async () => {
@@ -203,7 +205,7 @@ describe('CronogramaPassoComponent: tipos de decisão da etapa', () => {
     ]);
 
     expect(resultado.messages).toEqual([
-      `detalhe do servidor (código ${CODIGO_PROCEDIMENTO_DA_ETAPA})`,
+      `Etapa 1 — Recurso 1: detalhe do servidor (código ${CODIGO_PROCEDIMENTO_DA_ETAPA})`,
     ]);
   });
 });

@@ -102,14 +102,14 @@
           <ui-valor-em-consulta rotulo="Peso" [valor]="etapa.peso" />
         }
         @if (etapa.notaMinima !== null) {
-          <ui-valor-em-consulta rotulo="Nota mínima" [valor]="etapa.notaMinima" />
+          <ui-valor-em-consulta [rotulo]="nome.notaMinima" [valor]="etapa.notaMinima" />
         }
         @if (etapa.notaMaxima !== null) {
-          <ui-valor-em-consulta rotulo="Nota máxima" [valor]="etapa.notaMaxima" />
+          <ui-valor-em-consulta [rotulo]="nome.notaMaxima" [valor]="etapa.notaMaxima" />
         }
         @if (etapa.formaDeAvaliacao !== null) {
           <ui-valor-em-consulta
-            rotulo="Forma de avaliação"
+            [rotulo]="nome.formaDeAvaliacao"
             seVazio="Ainda não declarada"
             [valor]="etapa.formaDeAvaliacao"
           />
@@ -123,7 +123,7 @@
         }
         @if (etapa.passoDoLancamento !== null) {
           <ui-valor-em-consulta
-            rotulo="Passo do lançamento"
+            [rotulo]="nome.passoDoLancamento"
             seVazio="Ainda não declarado"
             [valor]="etapa.passoDoLancamento"
           />
@@ -131,7 +131,7 @@
         @if (etapa.itensDeAvaliacao !== null) {
           <ui-valor-em-consulta
             class="form-grid__full"
-            rotulo="Itens de avaliação"
+            [rotulo]="nome.itensDeAvaliacao"
             seVazio="Nenhum item"
             [valor]="etapa.itensDeAvaliacao.linhas"
           />
@@ -142,7 +142,7 @@
         @if (etapa.escalaDeAtendimento !== null) {
           <ui-valor-em-consulta
             class="form-grid__full"
-            rotulo="Escala de atendimento"
+            [rotulo]="nome.escalaDeAtendimento"
             [valor]="etapa.escalaDeAtendimento"
           />
         }

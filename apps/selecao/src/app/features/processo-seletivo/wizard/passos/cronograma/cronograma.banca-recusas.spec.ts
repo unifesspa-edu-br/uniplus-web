@@ -157,7 +157,7 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     const resultado = await recusar('etapas[0].bancas[0].regraDeDeliberacao.criterio', CRITERIO);
 
     expect(resultado.messages).toEqual([
-      `Detalhe de etapas[0].bancas[0].regraDeDeliberacao.criterio. (código ${CRITERIO}; entenda a recusa em ${PAGINAS_DE_ERRO}${CRITERIO})`,
+      `Etapa 1: Detalhe de etapas[0].bancas[0].regraDeDeliberacao.criterio. (código ${CRITERIO}; entenda a recusa em ${PAGINAS_DE_ERRO}${CRITERIO})`,
     ]);
   });
 
@@ -196,7 +196,7 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     expect(vezes(valor)).toBe(0);
     expect(controle(2, 'modo')?.textContent).toContain('Valor não reconhecido');
     expect(resultado.messages).toEqual([
-      `${mensagem} (código ${codigo}; entenda a recusa em ${PAGINAS_DE_ERRO}${codigo})`,
+      `Etapa 1: ${mensagem} (código ${codigo}; entenda a recusa em ${PAGINAS_DE_ERRO}${codigo})`,
     ]);
     expect(document.activeElement).toBe(controle(2, 'modo'));
   });

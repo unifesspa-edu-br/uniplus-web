@@ -52,7 +52,7 @@ describe('CronogramaPassoComponent: etapa com resultado preliminar sem o definit
     expect(ajudantes.bloco('cr-etapa-recusas-0')).toBeNull();
     expect(cabecalhoDaEtapa(1)).not.toContain(MENSAGEM);
     expect(resultado.messages).toEqual([
-      `${MENSAGEM} (código ${CODIGO}; entenda a recusa em ${PAGINAS_DE_ERRO}${CODIGO})`,
+      `Etapa 2: ${MENSAGEM} (código ${CODIGO}; entenda a recusa em ${PAGINAS_DE_ERRO}${CODIGO})`,
     ]);
   });
 });

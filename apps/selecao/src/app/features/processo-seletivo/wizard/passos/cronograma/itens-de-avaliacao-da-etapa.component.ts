@@ -1,3 +1,4 @@
+import { NOME_DO_CAMPO_DA_ETAPA, nomeDaPosicao } from './nome-do-campo-da-etapa';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -43,6 +44,8 @@ import { RecusasDoServidorNasEtapas } from './servicos/recusas-do-servidor-nas-e
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItensDeAvaliacaoDaEtapaComponent {
+  protected readonly nome = NOME_DO_CAMPO_DA_ETAPA;
+  protected readonly nomeDaPosicao = nomeDaPosicao;
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly edicaoLiberada = this.cronograma.edicaoLiberada;
   protected readonly idDoMotivo = this.cronograma.idDoMotivo;

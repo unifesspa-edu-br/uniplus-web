@@ -1,8 +1,7 @@
 @let etapa = grupo();
 @let posicao = indiceDaEtapa();
 @let etapaAberta = expansao.etapaAberta(posicao);
-@let rotuloDaEtapa =
-  etapa.controls.nome.value === '' ? 'etapa ' + (posicao + 1) : etapa.controls.nome.value;
+@let rotuloDaEtapa = nomeDaEtapa(etapa.controls.nome.value, posicao);
 
 <button
   class="etapa-resumo"
