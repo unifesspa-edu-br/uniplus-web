@@ -240,3 +240,41 @@ describe('atualização da comparação', () => {
     fixture.destroy();
   });
 });
+
+it('reinicia o detalhe ao abrir outro conflito', async () => {
+  const fixture = montar();
+  const raiz = fixture.nativeElement as HTMLElement;
+  const lote = fixture.componentInstance.lote();
+  const primeira = lote.ocorrencias?.[0];
+  if (!primeira) throw new Error('Ocorrência ausente');
+  const segundo = umConflito({
+    ocorrenciaId: 'outro',
+    candidato: { ...umConflito().candidato, inscricaoId: 'outra', numeroDeInscricao: '9999999999' },
+  });
+  fixture.componentRef.setInput('lote', {
+    ...lote,
+    ocorrencias: [primeira, { ...primeira, inscricaoId: 'outra', numeroDeInscricao: '9999999999' }],
+  });
+  fixture.componentRef.setInput('conflitos', [umConflito(), segundo]);
+  fixture.componentRef.setInput('podeResolver', true);
+  fixture.componentRef.setInput('escopo', {
+    processoId: 'processo',
+    etapaId: 'etapa',
+    edicao: '2025',
+  });
+  fixture.detectChanges();
+  raiz.querySelectorAll<HTMLButtonElement>('tbody button')[0].click();
+  fixture.detectChanges();
+  const campo = raiz.querySelector('textarea') as HTMLTextAreaElement;
+  campo.value = 'Justificativa do primeiro';
+  campo.dispatchEvent(new Event('input', { bubbles: true }));
+  raiz.querySelectorAll<HTMLButtonElement>('tbody button')[1].click();
+  fixture.detectChanges();
+  await fixture.whenStable();
+  expect(raiz.querySelector('textarea')?.value).toBe('');
+  expect(raiz.querySelector('sel-alerta-de-recusa')).toBeNull();
+  expect(raiz.textContent).not.toContain('Decisão registrada');
+  expect(document.activeElement).toBe(raiz.querySelector('h3'));
+  fixture.destroy();
+  raiz.remove();
+});
