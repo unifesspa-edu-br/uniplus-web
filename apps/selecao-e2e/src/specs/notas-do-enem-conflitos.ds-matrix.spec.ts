@@ -1,5 +1,5 @@
 import { problemaComPagina } from '../fixtures/problema-com-pagina';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { cenarioDeConflitos } from '../fixtures/cenario-de-conflitos-do-enem';
 import { FERNANDA, HELENA, KEVIN, retornoComConflito } from '../fixtures/arquivo-do-inep-sintetico';
@@ -16,6 +16,7 @@ import {
   transbordo,
 } from '../support/medicoes-da-tela-de-notas';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
+import { ampliarPara200PorCento } from '../support/ampliacao';
 
 async function abrirOcorrencias(page: Page, cenario: Cenario = {}) {
   await abrirComEdicao(page, {
@@ -59,13 +60,72 @@ async function medir(page: Page) {
   expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
 }
 
+async function medirElementos(formulario: Locator) {
+  return formulario.evaluate((elemento) => {
+    const secao = elemento.closest('section');
+    if (!secao) throw new Error('Formulário sem seção de curso');
+    const limites = secao.getBoundingClientRect();
+    return [elemento, ...elemento.querySelectorAll('*')]
+      .filter((item) => item.checkVisibility({ visibilityProperty: true }))
+      .map((item) => ({
+        nome: `${item.tagName.toLowerCase()}.${Array.from(item.classList).join('.')}`,
+        esquerda: item.getBoundingClientRect().left - limites.left,
+        direita: limites.right - item.getBoundingClientRect().right,
+        largura: limites.width - item.getBoundingClientRect().width,
+      }));
+  });
+}
+
+function conferirMedida(valor: number, nome: string, elemento: string, descricao: string) {
+  expect(valor, `${nome}: ${elemento} ${descricao}`).toBeGreaterThanOrEqual(-1);
+}
+
+async function conferirElementos(page: Page, nome: string) {
+  const formulario = page.getByRole('region', { name: nome }).locator('.decisao__formulario');
+  await expect(formulario).toBeVisible();
+  const medidas = await medirElementos(formulario);
+  for (const item of medidas) {
+    conferirMedida(item.esquerda, nome, item.nome, 'passou da borda esquerda');
+    conferirMedida(item.direita, nome, item.nome, 'passou da borda direita');
+    conferirMedida(item.largura, nome, item.nome, 'é mais largo que a seção');
+  }
+}
+
+async function conferirFormulario(page: Page, nome: string, texto: string) {
+  const botao = page.getByRole('region', { name: nome }).getByRole('button', { name: texto });
+  await expect(botao).toBeVisible();
+  await conferirElementos(page, nome);
+  const cabe = await botao.evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth + 1);
+  expect(cabe, `${nome}: o texto do botão ${texto} está cortado`).toBe(true);
+}
+
+async function conferirFormularios(page: Page) {
+  await conferirFormulario(page, '1ª opção — Medicina', 'Confirmar a linha 12');
+  await conferirFormulario(page, '2ª opção — Enfermagem', 'Trocar a decisão para a linha 14');
+  expect(await transbordo(page)).toBe(false);
+}
+
 test.describe('Conflitos do retorno do INEP — matriz DS @ds', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     await instalarPreferencia(page, temaDoProject(testInfo.project.name));
   });
 
+  test('os formulários cabem nas seções dos cursos', async ({ page }) => {
+    await abrirComparacao(page);
+    await expect(page.locator('.decisao__formulario')).toHaveCount(2);
+    await conferirFormularios(page);
+  });
+
+  test('os formulários cabem nas seções dos cursos com ampliação de 200%', async ({ page }) => {
+    await abrirComparacao(page);
+    await ampliarPara200PorCento(page);
+    await expect(page.locator('.decisao__formulario')).toHaveCount(2);
+    await conferirFormularios(page);
+  });
+
   test('a comparação aberta não transborda e não viola WCAG 2.1 AA', async ({ page }) => {
     await abrirComparacao(page);
+    await expect(page.locator('.decisao__formulario')).toHaveCount(2);
     await medir(page);
   });
 
