@@ -14,6 +14,7 @@ import {
 import {
   ROTA_EDICAO,
   abrirTela,
+  atenderConflitos,
   escolherEdicao,
   providersDaTela,
   tick,
@@ -34,9 +35,7 @@ describe('ImportacaoDeNotasComponent', () => {
   });
 
   afterEach(() => {
-    controller
-      .match((pedido) => pedido.url.endsWith('/conflitos'))
-      .forEach((pedido) => pedido.flush([]));
+    atenderConflitos(controller);
     controller.verify();
   });
 
