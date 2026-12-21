@@ -135,6 +135,15 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     expect(host.querySelector('sel-envio-ao-inep')).toBeNull();
   });
 
+  it('quem só resolve vê o cartão sem formulários nem consulta de lotes', async () => {
+    const { host } = await abrirCom({ resolverConflitoDoInep: true });
+    expect(host.querySelector('sel-importacao-de-notas')).not.toBeNull();
+    expect(host.querySelector('sel-envio-ao-inep')).toBeNull();
+    expect(host.querySelector('ui-file-upload')).toBeNull();
+    expect(host.querySelector('sel-seletor-de-leiaute')).toBeNull();
+    controller.expectNone(`${ROTA_EDICAO}/lotes-de-notas`);
+  });
+
   it('quem só gera o envio não vê o cartão da importação', async () => {
     const { host } = await abrirCom({ gerarEnvioAoInep: true });
 

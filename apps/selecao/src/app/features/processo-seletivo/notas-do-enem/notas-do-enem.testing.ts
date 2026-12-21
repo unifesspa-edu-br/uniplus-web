@@ -34,6 +34,7 @@ export const TODAS_AS_CAPACIDADES: CapacidadesNaBanca = {
   importarRetornoDoInep: true,
   consultarRetornoDoInep: true,
   consultarEnviosDoInep: true,
+  resolverConflitoDoInep: false,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
 };

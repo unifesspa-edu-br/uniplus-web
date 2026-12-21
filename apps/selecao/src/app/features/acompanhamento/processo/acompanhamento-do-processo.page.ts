@@ -17,6 +17,7 @@ import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import {
   podeAgirNasNotasDoEnem,
+  podeResolverConflitoDoInep,
   podeDecidirAHomologacao,
 } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
@@ -182,7 +183,9 @@ export class AcompanhamentoDoProcessoPage {
       leitura?.estado === 'lida' && podeDecidirAHomologacao(leitura.capacidades)
         ? leitura.capacidades.bancasDeHomologacao
         : [];
-    return { configurar, notasDoEnem, decisoesDaHomologacao };
+    const conflitosDoInep =
+      leitura?.estado === 'lida' && podeResolverConflitoDoInep(leitura.capacidades);
+    return { configurar, notasDoEnem, conflitosDoInep, decisoesDaHomologacao };
   }
 
   /** Computed, para a trilha não ser regravada a cada novo objeto de situação com o mesmo nome. */

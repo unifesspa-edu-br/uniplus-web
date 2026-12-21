@@ -5,6 +5,7 @@ import {
   podeAgirNasNotasDoEnem,
   podeDecidirAHomologacao,
   podeEntrarNasNotasDoEnem,
+  podeResolverConflitoDoInep,
 } from './capacidades-na-banca';
 
 const com = (campos: Partial<CapacidadesNaBanca>): CapacidadesNaBanca => ({
@@ -33,6 +34,15 @@ describe('regras das capacidades na banca', () => {
       expect(podeEntrarNasNotasDoEnem(com({ [campo]: true }))).toBe(true);
     },
   );
+
+  it('permite entrar somente com capacidade de resolver e falha fechada', () => {
+    const capacidades = com({ resolverConflitoDoInep: true });
+    expect(podeResolverConflitoDoInep(capacidades)).toBe(true);
+    expect(podeResolverConflitoDoInep(SEM_CAPACIDADES)).toBe(false);
+    expect(podeResolverConflitoDoInep({} as CapacidadesNaBanca)).toBe(false);
+    expect(podeAgirNasNotasDoEnem(capacidades)).toBe(false);
+    expect(podeEntrarNasNotasDoEnem(capacidades)).toBe(true);
+  });
 
   it('representa a ausência de bancas e decide pela capacidade', () => {
     expect(SEM_CAPACIDADES.bancasDeHomologacao).toEqual([]);

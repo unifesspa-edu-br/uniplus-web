@@ -10,6 +10,7 @@ const com = (status: string) => ({
 const NADA: PermissoesDosAtalhos = {
   configurar: false,
   notasDoEnem: false,
+  conflitosDoInep: false,
   decisoesDaHomologacao: [],
 };
 const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true };
@@ -18,6 +19,17 @@ const rotulos = (status: string, pode: PermissoesDosAtalhos) =>
   atalhosDoAcompanhamento(com(status), pode).map((a) => a.rotulo);
 
 describe('atalhosDoAcompanhamento', () => {
+  it('oferece conflitos somente quando não age nas notas', () => {
+    const pode = { ...NADA, conflitosDoInep: true };
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      {
+        rotulo: 'Conflitos do retorno do INEP',
+        destino: ['/processo-seletivo', 'p1', 'notas-do-enem'],
+      },
+    ]);
+    expect(rotulos('PUBLICADO', { ...pode, notasDoEnem: true })).toEqual(['Notas do ENEM']);
+  });
+
   it('oferece um destino para cada banca somente após publicação', () => {
     const bancas = [
       { faseId: 'f1', bancaId: 'b1', nome: 'Banca 1' },

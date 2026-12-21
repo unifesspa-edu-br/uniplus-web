@@ -10,7 +10,6 @@ import { HttpHeaders } from '@angular/common/http';
 import { of } from 'rxjs';
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from './acesso/permissoes-das-telas';
 import { appRoutes } from './app.routes';
-
 const telaVazia = vi.hoisted(() => async () => {
   const { Component } = await import('@angular/core');
   return Component({ template: '', standalone: true })(class {});
@@ -71,6 +70,7 @@ const NENHUMA_CAPACIDADE: CapacidadesNaBancaDto = {
   importarRetornoDoInep: false,
   consultarRetornoDoInep: false,
   consultarEnviosDoInep: false,
+  resolverConflitoDoInep: false,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
 };
@@ -295,6 +295,7 @@ describe('appRoutes — permissões efetivas', () => {
       ['gera o envio', { gerarEnvioAoInep: true }],
       ['importa o retorno', { importarRetornoDoInep: true }],
       ['consulta o retorno', { consultarRetornoDoInep: true }],
+      ['resolve conflito', { resolverConflitoDoInep: true }],
       ['consulta os envios', { consultarEnviosDoInep: true }],
     ] as const)('abre a quem %s, sem nenhuma permissão de configurar', async (_caso, campos) => {
       permissoes.set([]);

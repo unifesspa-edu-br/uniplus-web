@@ -11,6 +11,7 @@ export interface CapacidadesNaBancaDto {
   readonly importarRetornoDoInep: boolean;
   readonly consultarRetornoDoInep: boolean;
   readonly consultarEnviosDoInep: boolean;
+  readonly resolverConflitoDoInep: boolean;
   readonly decidirHomologacao: boolean;
   readonly bancasDeHomologacao: readonly BancaDeHomologacaoDto[];
 }

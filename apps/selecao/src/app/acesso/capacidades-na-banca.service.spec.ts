@@ -24,6 +24,7 @@ const DTO: CapacidadesNaBancaDto = {
   importarRetornoDoInep: false,
   consultarRetornoDoInep: true,
   consultarEnviosDoInep: false,
+  resolverConflitoDoInep: true,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
 };
