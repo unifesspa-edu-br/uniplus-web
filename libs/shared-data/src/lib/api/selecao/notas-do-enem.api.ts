@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import {
   ApiResult,
   JanelaDaPagina,
+  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
   janelaDaPagina,
   withVendorMime,
 } from '@uniplus/shared-core/http';
@@ -187,7 +188,7 @@ export class NotasDoEnemApi {
     return this.http.post<ApiResult<DecisaoVigenteDoConflitoDto>>(
       `${rotaDoEscopo(this.basePath, escopo)}/conflitos/${ocorrencia}/cursos/${curso}/decisoes`,
       corpo,
-      { context: contextoComChave(chave, 'decisao-do-conflito-do-retorno-do-inep', 1) },
+      { context: contextoDaDecisao(chave) },
     );
   }
 
@@ -243,4 +244,11 @@ function formularioDoRetorno({ arquivo, leiaute, parte }: RetornoDoInep): FormDa
   formulario.append('envioId', parte.envioId);
   formulario.append('numeroDaParte', String(parte.numeroDaParte));
   return formulario;
+}
+
+function contextoDaDecisao(chave: HttpContext): HttpContext {
+  return contextoComChave(chave, 'decisao-do-conflito-do-retorno-do-inep', 1).set(
+    RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
+    true,
+  );
 }
