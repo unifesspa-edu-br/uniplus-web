@@ -13,6 +13,7 @@ import { importacao, problemaDaImportacao } from './importacao-de-notas.testing'
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
   abrirTela,
+  atenderConflitos,
   escolherEdicao,
   providersDaTela,
   ROTA_EDICAO,
@@ -69,6 +70,7 @@ describe('Arquivo durante a importação', () => {
     await tick();
     controller.expectOne(ROTA_LOTES).flush([]);
     controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush([envioAoInep()]);
+    atenderConflitos(controller);
     tela.fixture.detectChanges();
     await tick();
     controller

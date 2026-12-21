@@ -232,6 +232,12 @@ export async function escolherEdicao(
   await aguardarATela(fixture);
 }
 
+export function atenderConflitos(controller: HttpTestingController): void {
+  controller
+    .match((pedido) => pedido.url.endsWith('/conflitos'))
+    .forEach((pedido) => pedido.flush([]));
+}
+
 async function aguardarATela(fixture: ComponentFixture<NotasDoEnemPage>): Promise<void> {
   await fixture.whenStable();
   fixture.detectChanges();
@@ -243,7 +249,10 @@ function responderEnviosDoRetorno(
   rota: string,
   envios: readonly object[],
 ): void {
-  if (card === 'retorno') controller.expectOne(`${rota}/envios-ao-inep`).flush(envios);
+  if (card === 'retorno') {
+    controller.expectOne(`${rota}/envios-ao-inep`).flush(envios);
+    atenderConflitos(controller);
+  }
 }
 
 async function responderInscricoes(controller: HttpTestingController, rota: string): Promise<void> {

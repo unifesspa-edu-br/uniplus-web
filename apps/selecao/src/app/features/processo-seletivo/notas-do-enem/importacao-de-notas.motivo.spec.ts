@@ -7,6 +7,7 @@ import { botaoDeImportar, secaoDaImportacao } from './importacao-de-notas.tela.t
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
   abrirTela,
+  atenderConflitos,
   escolherEdicao,
   providersDaTela,
   ROTA_EDICAO,
@@ -55,6 +56,7 @@ describe('Motivo da importação', () => {
 
   async function concluirLeitura(comFalha: boolean): Promise<void> {
     controller.expectOne(`${ROTA_EDICAO}/lotes-de-notas`).flush([]);
+    atenderConflitos(controller);
     const pedido = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
     if (comFalha) pedido.flush(null, { status: 503, statusText: 'Service Unavailable' });
     else pedido.flush([]);
