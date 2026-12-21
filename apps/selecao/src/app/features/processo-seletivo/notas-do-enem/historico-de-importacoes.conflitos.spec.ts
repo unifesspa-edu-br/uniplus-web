@@ -170,10 +170,49 @@ describe('conflitos no histórico', () => {
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
     await tela.fixture.whenStable();
+    const texto = 'Justificativa de teste';
+    expect(JSON.stringify(localStorage)).not.toContain(texto);
+    expect(JSON.stringify(sessionStorage)).not.toContain(texto);
+    expect(
+      [...document.querySelectorAll('[href], [id]')].every(
+        (el) => !el.getAttribute('href')?.includes(texto) && !el.id.includes(texto),
+      ),
+    ).toBe(true);
     expect(tela.api.decidirConflito).toHaveBeenCalledOnce();
     expect(tela.ler).toHaveBeenCalledOnce();
     expect(tela.raiz.textContent).toContain('Decidido');
     expect(document.activeElement?.textContent).toContain('Decisão vigente');
     limpar(tela);
   });
+});
+
+it('troca a decisão vigente após a releitura', async () => {
+  const tela = preparar();
+  const valoresDasLinhas = [
+    { numeroDaLinha: 12, valorNaPrecisao: 500, eliminada: false },
+    { numeroDaLinha: 13, valorNaPrecisao: 600, eliminada: false },
+  ];
+  const comDecisao = (numeroDaLinha: number) =>
+    umConflito({
+      cursos: [umCurso({ valoresDasLinhas, decisaoVigente: { ...vigente, numeroDaLinha } })],
+    });
+  tela.leitura.set({ estado: 'lido', dados: [comDecisao(12)] });
+  tela.ler.mockImplementation(async () => {
+    tela.leitura.set({ estado: 'lido', dados: [comDecisao(13)] });
+  });
+  await abrir(tela);
+  comparar(tela);
+  const radios = tela.raiz.querySelectorAll<HTMLInputElement>('input[type=radio]');
+  radios[1].click();
+  const campo = tela.raiz.querySelector('textarea') as HTMLTextAreaElement;
+  campo.value = 'Nova justificativa';
+  campo.dispatchEvent(new Event('input', { bubbles: true }));
+  tela.raiz.querySelector<HTMLButtonElement>('sel-decisao-do-curso button')?.click();
+  await tela.fixture.whenStable();
+  tela.fixture.detectChanges();
+  expect(tela.api.decidirConflito).toHaveBeenCalledOnce();
+  expect(tela.ler).toHaveBeenCalledOnce();
+  expect(tela.raiz.textContent).toContain('Decisão vigente: linha 13');
+  expect(tela.raiz.textContent).toContain('Trocar a decisão para a linha 13');
+  limpar(tela);
 });
