@@ -5,7 +5,7 @@ import {
   garantirPerfil,
   unidadeDoCertame,
 } from '@uniplus/shared-e2e';
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/auth.fixture';
 import {
   ERICK,
@@ -15,7 +15,6 @@ import {
   linhaDe23Campos,
 } from '../fixtures/arquivo-do-inep-sintetico';
 import { designarTitularNaBancaDeImportacao } from '../fixtures/designacao-da-banca-do-inep';
-import { cpfMascarado } from '../fixtures/notas-do-enem';
 import { lotesDeNotasDoEnem, processoDasNotasDoEnem } from '../fixtures/processo-das-notas-do-enem';
 import { escolherParteDeRetorno } from '../support/passos-da-tela-de-notas-do-enem';
 
@@ -86,9 +85,7 @@ test.describe('Notas do ENEM contra a API real', () => {
     await designarTitularNaBancaDeImportacao(processoId, OPERADOR);
   });
 
-  test('gera o envio, baixa a parte, importa o retorno dela e recusa o arquivo fora do leiaute', async ({
-    browser,
-  }) => {
+  test('gera o envio, importa o retorno e recusa arquivos inválidos', async ({ browser }) => {
     const page = await entrarComoPersona(
       browser,
       APP,
@@ -98,97 +95,122 @@ test.describe('Notas do ENEM contra a API real', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Notas do ENEM' })).toBeVisible();
     const envio = page.getByRole('region', { name: 'Enviar CPFs ao INEP' });
     const importacao = page.getByRole('region', { name: 'Importar o retorno do INEP' });
-
-    await expect(
-      envio.getByLabel('Edição do ENEM').locator(`option[value="${EDICAO}"]`),
-    ).toHaveCount(1);
-    await expect(
-      importacao.getByLabel('Edição do ENEM').locator(`option[value="${EDICAO}"]`),
-    ).toHaveCount(1);
-
-    // Envio: gerar só registra as partes; o arquivo de cada parte traz os CPFs das inscrições da
-    // edição, um por linha, sem repetir. O retorno que segue é o da primeira parte.
-    await envio.getByLabel('Edição do ENEM').selectOption(EDICAO);
-    await escolherLeiauteSeHouverOpcoes(envio, 'Leiaute do arquivo de envio');
-    await envio.getByRole('button', { name: 'Gerar envio' }).click();
-    await expect(envio.getByText('Envio gerado:')).toBeVisible();
-    const download = page.waitForEvent('download');
-    await envio.getByRole('button', { name: 'Baixar parte 1' }).click();
-    const arquivo = await download;
-    expect(arquivo.suggestedFilename()).toMatch(
-      new RegExp(`-envio-${EDICAO}-parte-1-de-\\d+\\.txt$`),
-    );
-    const cpfs = (await readFile(await arquivo.path(), 'utf-8')).trim().split('\n');
-    expect(cpfs.length).toBeGreaterThan(0);
-    expect(cpfs.every((cpf) => /^\d{11}$/.test(cpf))).toBe(true);
-    expect(new Set(cpfs).size).toBe(cpfs.length);
-    // A linha sem inscrito precisa de alguém que não se inscreveu nesta edição.
-    expect(cpfs).not.toContain(ERICK.cpf);
-
-    // Retorno: todos os CPFs do envio presentes e uma pessoa não inscrita, que vira linha sem inscrito.
-    // O número de inscrição no ENEM muda para produzir um arquivo inédito a cada importação.
+    const cpfs = await gerarEnvioEBaixarCpfs(page, envio, importacao);
     const lotesAntes = await lotesDeNotasDoEnem(processoId, EDICAO);
-    const sequenciaDaImportacao = lotesAntes.length + 1;
-    const presentes = cpfs.map((cpf, indice) =>
-      linha(FERNANDA, indice + 1, cpf, sequenciaDaImportacao),
+    const linhas = cpfs.map((cpf, indice) =>
+      linha(FERNANDA, indice + 1, cpf, lotesAntes.length + 1),
     );
-    const linhaDoErick = presentes.length + 1;
-    const linhas = [...presentes, linha(ERICK, linhaDoErick, ERICK.cpf, sequenciaDaImportacao)];
     await importacao.getByLabel('Edição do ENEM').selectOption(EDICAO);
     await escolherParteDeRetorno(page, 1);
     await escolherLeiauteSeHouverOpcoes(importacao, 'Leiaute do arquivo de retorno');
-    await importacao.locator('input[type="file"]').setInputFiles({
-      name: 'retorno-inep-sintetico.txt',
-      mimeType: 'text/plain',
-      buffer: arquivoDeRetorno(linhas),
-    });
-    await importacao.getByRole('button', { name: 'Importar notas' }).click();
-    await expect(
-      importacao.getByRole('heading', { name: 'Resultado da importação' }),
-    ).toBeVisible();
-    // A importação tem identificador e hash diferentes dos anteriores.
-    const lotesDepois = await lotesDeNotasDoEnem(processoId, EDICAO);
-    expect(lotesDepois).toHaveLength(lotesAntes.length + 1);
-    const novo = importacaoMaisRecente(lotesDepois);
-    expect(lotesAntes.map((lote) => lote.id)).not.toContain(novo.id);
-    expect(lotesAntes.map((lote) => lote.arquivoHash)).not.toContain(novo.arquivoHash);
-    expect(novo.totalDeLinhas).toBe(linhas.length);
-    const totalAtualizado = novo.totalDeInscritosAtualizados;
-    await expect(importacao.getByText(fraseDosCpfsAtualizados(totalAtualizado))).toBeVisible();
-    const historico = importacao.getByRole('region', { name: 'Importações de notas, com rolagem' });
-    const linhasDoHistorico = historico.getByRole('row');
-    await expect(linhasDoHistorico).toHaveCount(lotesDepois.length + 1);
-    await expect(linhasDoHistorico.nth(1).getByRole('cell').nth(1)).toHaveText(
-      String(totalAtualizado),
-    );
-    await expect(importacao.getByText('Nenhuma inscrição sem linha nesta edição')).toBeVisible();
-    await importacao
-      .getByRole('button', { name: /^Ver ocorrências/ })
-      .first()
-      .click();
-    await importacao.getByRole('tab', { name: /Linhas sem inscrito/ }).click();
-    const linhaSemInscrito = importacao.getByRole('tabpanel').getByRole('row').nth(1);
-    await expect(linhaSemInscrito).toContainText(String(linhaDoErick));
-    await expect(linhaSemInscrito).toContainText(ERICK.nome);
-    await expect(linhaSemInscrito).toContainText('Masculino');
-    await expect(linhaSemInscrito).toContainText(cpfMascarado(ERICK.cpf));
-    await expect(importacao.getByText(ERICK.cpf)).toHaveCount(0);
-
-    // Arquivo de 23 campos com o leiaute de 20: recusado inteiro, nada gravado.
-    await importacao.locator('input[type="file"]').setInputFiles({
-      name: 'retorno-inep-23-campos.txt',
-      mimeType: 'text/plain',
-      buffer: arquivoDeRetorno(
-        cpfs.map((cpf, indice) => linhaDe23Campos(FERNANDA, indice + 1, cpf)),
-      ),
-    });
-    await importacao.getByRole('button', { name: 'Importar notas' }).click();
-    const alerta = importacao.getByRole('alert').filter({ hasText: 'Arquivo recusado' });
-    await expect(alerta).toContainText('nenhuma nota foi gravada');
-    await expect(alerta).toContainText('Envie o arquivo exatamente como o INEP o devolveu');
+    await importarArquivo(importacao, 'retorno-inep-sintetico.txt', linhas);
+    const lotesDepois = await conferirImportacao(importacao, processoId, cpfs.length, lotesAntes);
+    await recusarArquivoDe23Campos(importacao, cpfs);
+    expect(await lotesDeNotasDoEnem(processoId, EDICAO)).toEqual(lotesDepois);
+    await recusarArquivoDeOutraParte(importacao, cpfs, lotesAntes.length + 1);
     expect(await lotesDeNotasDoEnem(processoId, EDICAO)).toEqual(lotesDepois);
   });
 });
+
+async function gerarEnvioEBaixarCpfs(
+  page: Page,
+  envio: Locator,
+  importacao: Locator,
+): Promise<string[]> {
+  for (const regiao of [envio, importacao]) {
+    await expect(
+      regiao.getByLabel('Edição do ENEM').locator(`option[value="${EDICAO}"]`),
+    ).toHaveCount(1);
+  }
+  await envio.getByLabel('Edição do ENEM').selectOption(EDICAO);
+  await escolherLeiauteSeHouverOpcoes(envio, 'Leiaute do arquivo de envio');
+  await envio.getByRole('button', { name: 'Gerar envio' }).click();
+  await expect(envio.getByText('Envio gerado:')).toBeVisible();
+  return baixarCpfs(page, envio);
+}
+
+async function baixarCpfs(page: Page, envio: Locator): Promise<string[]> {
+  const download = page.waitForEvent('download');
+  await envio.getByRole('button', { name: 'Baixar parte 1' }).click();
+  const arquivo = await download;
+  expect(arquivo.suggestedFilename()).toMatch(
+    new RegExp(`-envio-${EDICAO}-parte-1-de-\\d+\\.txt$`),
+  );
+  const cpfs = (await readFile(await arquivo.path(), 'utf-8')).trim().split('\n');
+  conferirCpfsDoEnvio(cpfs);
+  return cpfs;
+}
+
+function conferirCpfsDoEnvio(cpfs: string[]): void {
+  expect(cpfs.length).toBeGreaterThan(0);
+  expect(cpfs.every((cpf) => /^\d{11}$/.test(cpf))).toBe(true);
+  expect(new Set(cpfs).size).toBe(cpfs.length);
+  expect(cpfs).not.toContain(ERICK.cpf);
+}
+
+async function importarArquivo(importacao: Locator, nome: string, linhas: string[]): Promise<void> {
+  await importacao.locator('input[type="file"]').setInputFiles({
+    name: nome,
+    mimeType: 'text/plain',
+    buffer: arquivoDeRetorno(linhas),
+  });
+  await importacao.getByRole('button', { name: 'Importar notas' }).click();
+}
+
+async function conferirImportacao(
+  importacao: Locator,
+  processoId: string,
+  total: number,
+  anteriores: LotesDaEdicao,
+): Promise<LotesDaEdicao> {
+  await expect(importacao.getByRole('heading', { name: 'Resultado da importação' })).toBeVisible();
+  const posteriores = await lotesDeNotasDoEnem(processoId, EDICAO);
+  expect(posteriores).toHaveLength(anteriores.length + 1);
+  const novo = importacaoMaisRecente(posteriores);
+  expect(anteriores.map((item) => item.id)).not.toContain(novo.id);
+  expect(anteriores.map((item) => item.arquivoHash)).not.toContain(novo.arquivoHash);
+  expect(novo.totalDeLinhas).toBe(total);
+  await conferirHistorico(importacao, posteriores.length, novo.totalDeInscritosAtualizados);
+  await expect(
+    importacao.getByRole('heading', { name: 'Nenhuma inscrição sem linha nesta edição' }),
+  ).toBeVisible();
+  return posteriores;
+}
+
+async function conferirHistorico(
+  importacao: Locator,
+  total: number,
+  atualizados: number,
+): Promise<void> {
+  await expect(importacao.getByText(fraseDosCpfsAtualizados(atualizados))).toBeVisible();
+  const historico = importacao.getByRole('region', { name: 'Importações de notas, com rolagem' });
+  const linhas = historico.getByRole('row');
+  await expect(linhas).toHaveCount(total + 1);
+  await expect(linhas.nth(1).getByRole('cell').nth(1)).toHaveText(String(atualizados));
+}
+
+async function recusarArquivoDe23Campos(importacao: Locator, cpfs: string[]): Promise<void> {
+  const linhas = cpfs.map((cpf, indice) => linhaDe23Campos(FERNANDA, indice + 1, cpf));
+  await importarArquivo(importacao, 'retorno-inep-23-campos.txt', linhas);
+  const alerta = importacao.getByRole('alert').filter({ hasText: 'Arquivo recusado' });
+  await expect(alerta).toContainText('nenhuma nota foi gravada');
+  await expect(alerta).toContainText('Envie o arquivo exatamente como o INEP o devolveu');
+}
+
+async function recusarArquivoDeOutraParte(
+  importacao: Locator,
+  cpfs: string[],
+  sequencia: number,
+): Promise<void> {
+  const substituidos = [...cpfs.slice(0, -1), ERICK.cpf];
+  const linhas = substituidos.map((cpf, indice) => linha(FERNANDA, indice + 1, cpf, sequencia));
+  await importarArquivo(importacao, 'retorno-inep-outra-parte.txt', linhas);
+  const alerta = importacao.getByRole('alert').filter({ hasText: 'Arquivo recusado' });
+  await expect(alerta).toContainText('nenhuma nota foi gravada');
+  await expect(alerta).toContainText('O arquivo não corresponde à parte informada');
+  const codigo = 'uniplus.selecao.notas_do_enem.retorno_nao_corresponde_a_parte';
+  await expect(importacao.locator('code').filter({ hasText: codigo })).toBeVisible();
+}
 
 /** Com um só leiaute ativo a tela já o escolhe e o mostra como texto; com mais, escolhe o primeiro. */
 async function escolherLeiauteSeHouverOpcoes(card: Locator, rotulo: string): Promise<void> {
