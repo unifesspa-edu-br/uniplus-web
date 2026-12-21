@@ -2,6 +2,7 @@ import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models
 import { inteiroDoCampo } from '../numero-do-campo';
 import {
   ehColegiada,
+  modoConhecido,
   pedeDesempate,
   pedeResultadoSemUnanimidade,
   quorumSegueOsIntegrantes,
@@ -25,6 +26,8 @@ const MENSAGEM: Readonly<Record<string, string>> = {
   semUnanimidade: 'Diga o que vale quando não há unanimidade.',
 };
 
+const MENSAGEM_DUAS_FORMAS = 'Declare só o número de titulares ou só a faixa, não os dois.';
+
 type Conferencia = readonly [falha: boolean, campo: CampoDaRegra];
 
 /** Os campos cuja conferência falhou, cada um com a orientação que lhe cabe. */
@@ -36,12 +39,20 @@ const falhas = (...conferencias: readonly Conferencia[]): readonly ProblemaDaReg
 const quantidadeAceitaPelaApi = (quantidade: number | null): quantidade is number =>
   quantidade !== null && quantidade <= MAIOR_QUANTIDADE_DA_API;
 
-function problemasDaComposicao(regra: RegraDeDeliberacaoDaBanca): readonly ProblemaDaRegra[] {
+function problemasDosTitulares(regra: RegraDeDeliberacaoDaBanca): readonly ProblemaDaRegra[] {
+  if (regra.faixaDeIntegrantes && regra.integrantes !== '') {
+    return [{ campo: 'integrantes', mensagem: MENSAGEM_DUAS_FORMAS }];
+  }
+  if (regra.faixaDeIntegrantes && !ehColegiada(regra)) return [];
   const integrantes = inteiroDoCampo(regra.integrantes);
-  return falhas(
-    [!quantidadeAceitaPelaApi(integrantes) || integrantes < 1, 'integrantes'],
-    [!quantidadeAceitaPelaApi(inteiroDoCampo(regra.suplentes)), 'suplentes'],
-  );
+  return falhas([!quantidadeAceitaPelaApi(integrantes) || integrantes < 1, 'integrantes']);
+}
+
+function problemasDaComposicao(regra: RegraDeDeliberacaoDaBanca): readonly ProblemaDaRegra[] {
+  return [
+    ...problemasDosTitulares(regra),
+    ...falhas([!quantidadeAceitaPelaApi(inteiroDoCampo(regra.suplentes)), 'suplentes']),
+  ];
 }
 
 function quorumForaDoIntervalo(regra: RegraDeDeliberacaoDaBanca): boolean {
@@ -63,8 +74,11 @@ function problemasDaVotacao(regra: RegraDeDeliberacaoDaBanca): readonly Problema
 
 /** Os campos da regra declarada que a API recusaria; a regra ausente não é problema do rascunho. */
 export function problemasDaRegra(regra: RegraDeDeliberacaoDaBanca): readonly ProblemaDaRegra[] {
-  if (!ehColegiada(regra)) return [];
-  return [...problemasDaComposicao(regra), ...problemasDaVotacao(regra)];
+  if (!modoConhecido(regra)) return [];
+  return [
+    ...problemasDaComposicao(regra),
+    ...(ehColegiada(regra) ? problemasDaVotacao(regra) : []),
+  ];
 }
 
 /** O que a conferência acusa, por campo; a regra ausente não acusa nada. */

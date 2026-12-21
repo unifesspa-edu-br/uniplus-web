@@ -5,6 +5,12 @@ import { TestBed } from '@angular/core/testing';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { umaBancaRequeridaDaFase } from '../bancas/banca-declarada.testing';
+import { recusasDasBancas } from '../bancas/recusas-das-bancas';
+import { umaFaseDoCronograma } from '../fase-do-cronograma.testing';
+import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { RecusasDoServidorNasFases } from '../../passos/cronograma/servicos/recusas-do-servidor-nas-fases.service';
+import { SEM_RECUSAS_DA_PUBLICACAO } from '../../passos/cronograma/servicos/recusas-da-publicacao-no-cronograma.testing';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import type { RecusasDaBancaPorCampo } from './recusas-da-regra';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
@@ -12,6 +18,14 @@ import { COLEGIADA, comRegra } from './regra-de-deliberacao.testing';
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
 
 const ID = 'banca';
+const RECUSA_DA_FAIXA = {
+  campo: 'fases[0].bancasRequeridas[0].regraDeDeliberacao.faixaDeIntegrantes',
+  codigo: 'uniplus.validacao',
+  mensagem: 'Confira a faixa.',
+  pagina: null,
+  ordem: 0,
+  identificadores: [],
+};
 
 function recusa(campo: string, mensagem: string, aConferir = false): RecusaOrdenada {
   return {
@@ -48,9 +62,28 @@ describe('RegraDeDeliberacaoComponent: recusas do servidor', () => {
     fixture.detectChanges();
   };
 
+  function recusasDaFaixaDeIntegrantesDevolvidasParaABanca(): RecusasDaBancaPorCampo {
+    const banca = umaBancaRequeridaDaFase({ identificadorLocal: 'banca-1' });
+    const fase = umaFaseDoCronograma({ tipoFaseId: 'fase-a', bancasRequeridas: [banca] });
+    TestBed.inject(ProcessoSeletivoStore).patchObjectSection('cronograma', { fases: [fase] });
+    const servico = TestBed.inject(RecusasDoServidorNasFases);
+    servico.registrar(1, [fase], [RECUSA_DA_FAIXA], () => true);
+    return (
+      recusasDasBancas(servico.recusasDaFase('fase-a'), 'bancasRequeridas', [
+        banca,
+      ]).porControle.get('banca-1') ?? {}
+    );
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [fornecerVocabulariosDaRegra(), proverVocabulariosDaDeliberacao()],
+      providers: [
+        fornecerVocabulariosDaRegra(),
+        proverVocabulariosDaDeliberacao(),
+        ProcessoSeletivoStore,
+        RecusasDoServidorNasFases,
+        SEM_RECUSAS_DA_PUBLICACAO,
+      ],
       imports: [RegraDeDeliberacaoComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(RegraDeDeliberacaoComponent);
@@ -126,6 +159,12 @@ describe('RegraDeDeliberacaoComponent: recusas do servidor', () => {
 
     expect(elemento('modo-recusas')?.textContent).toContain('Declare a regra.');
     expect(elemento('modo-recusas')?.textContent).toContain('Quórum.');
+  });
+
+  it('mostra a recusa da faixa enviada pela API sob o modo', () => {
+    const recusas = recusasDaFaixaDeIntegrantesDevolvidasParaABanca();
+    exibe(COLEGIADA, recusas);
+    expect(elemento('modo-recusas')?.textContent).toContain('Confira a faixa.');
   });
 
   it('mostra o controle com a recusa dele, e não sob o modo, quando a tela o mostra', () => {
