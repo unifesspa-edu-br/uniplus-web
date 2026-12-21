@@ -82,15 +82,23 @@ export class DecisaoDoCursoComponent {
     if (this.enviando() || !this.validar()) return;
     this.enviando.set(true);
     try {
-      const resultado = await this.registro.registrar({
-        escopo: this.escopo(),
-        alvo: { ocorrenciaId: this.conflito().ocorrenciaId, ofertaCursoId: this.curso().oferta.id },
-        numeroDaLinha: Number(this.escolha()),
-        justificativa: this.justificativa.value.trim(),
-      });
-      this.aplicar(resultado);
+      await this.registrar();
     } finally {
       this.enviando.set(false);
+    }
+  }
+  private async registrar(): Promise<void> {
+    const ocorrenciaId = this.conflito().ocorrenciaId;
+    const ofertaId = this.curso().oferta.id;
+    const texto = this.justificativa.value;
+    const resultado = await this.registro.registrar({
+      escopo: this.escopo(),
+      alvo: { ocorrenciaId, ofertaCursoId: ofertaId },
+      numeroDaLinha: Number(this.escolha()),
+      justificativa: texto.trim(),
+    });
+    if (ocorrenciaId === this.conflito().ocorrenciaId && ofertaId === this.curso().oferta.id) {
+      this.aplicar(resultado, texto);
     }
   }
   private validar(): boolean {
@@ -107,14 +115,14 @@ export class DecisaoDoCursoComponent {
     });
     return false;
   }
-  private aplicar(resultado: ResultadoDaDecisao): void {
+  private aplicar(resultado: ResultadoDaDecisao, texto: string): void {
     if (resultado.estado === 'ignorada') return;
     if (resultado.estado === 'recusada') {
       this.recusa.set(resultado.recusa);
       afterNextRender(() => this.alerta()?.focar(), { injector: this.injector });
       return;
     }
-    this.justificativa.reset();
+    if (this.justificativa.value === texto) this.justificativa.reset();
     this.recusa.set(null);
     this.registrada.set(resultado.decisao.numeroDaLinha);
     afterNextRender(() => this.tituloVigente()?.nativeElement.focus(), { injector: this.injector });
