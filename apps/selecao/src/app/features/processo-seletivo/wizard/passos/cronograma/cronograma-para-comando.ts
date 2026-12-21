@@ -122,6 +122,7 @@ function comoComandoDeBancaRequerida(banca: BancaRequeridaDaFase): BancaRequerid
     consequenciaDaAusencia: banca.consequenciaDaAusencia?.codigo ?? null,
     regraDeDeliberacao: regraComoInput(banca.regraDeDeliberacao),
     ...declaracoesDaBancaParaComando(banca),
+    modalidadesDaConvocacao: banca.modalidadesDaConvocacao ?? [],
   };
 }
 
@@ -241,10 +242,10 @@ export function comoComandoDeEtapa(etapa: EtapaPontuada): EtapaProcessoInput {
 function comoComandoDoQueAEtapaSoCarrega(etapa: EtapaPontuada) {
   return {
     ...semValoresAusentes({
-      condicaoDoPublico: etapa.condicaoDoPublico,
       regraDeDivisaoDeVotos: etapa.regraDeDivisaoDeVotos,
     }),
     ...semValoresAusentes(etapa.vinculosDaPreAnalise ?? {}),
+    condicaoDoPublico: etapa.condicaoDoPublico ?? [],
   };
 }
 
@@ -293,6 +294,7 @@ function comoComandoDeBancaDaEtapa(banca: BancaDaEtapa): BancaDaEtapaInput {
     consequenciaDaAusencia: banca.consequenciaDaAusencia?.codigo ?? null,
     regraDeDeliberacao: regraComoInput(banca.regraDeDeliberacao),
     ...declaracoesDaBancaParaComando(banca),
+    modalidadesDaConvocacao: banca.modalidadesDaConvocacao ?? [],
   };
 }
 

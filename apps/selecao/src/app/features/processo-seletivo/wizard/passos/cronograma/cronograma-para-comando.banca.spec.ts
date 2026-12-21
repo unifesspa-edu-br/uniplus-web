@@ -111,18 +111,21 @@ describe('regra de deliberação da banca no comando da etapa', () => {
         id: null,
         tipoBancaId: 'tipo-banca-1',
         consequenciaDaAusencia: null,
+        modalidadesDaConvocacao: [],
         regraDeDeliberacao: expect.objectContaining({ integrantes: 5 }),
       },
       {
         id: null,
         tipoBancaId: 'tipo-banca-2',
         consequenciaDaAusencia: null,
+        modalidadesDaConvocacao: [],
         regraDeDeliberacao: null,
       },
       {
         id: null,
         tipoBancaId: 'tipo-banca-3',
         consequenciaDaAusencia: null,
+        modalidadesDaConvocacao: [],
         regraDeDeliberacao: atoIndividualSemVotacao,
       },
     ]);

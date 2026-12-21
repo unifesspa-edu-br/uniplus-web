@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import {
   ABERTURA,
   CONDICAO,
@@ -10,7 +11,7 @@ import { hidratarDraft } from '../../shared/hidratacao';
 import { DRAFT, dtoComCronograma } from '../../shared/hidratacao.testing';
 import { comoComandoDeEtapa, comoComandoDeFase } from './cronograma-para-comando';
 
-function cronograma(etapa = etapaCompletaDoServidor()) {
+function cronograma(etapa: ProcessoSeletivoDto['etapas'][number] = etapaCompletaDoServidor()) {
   return hidratarDraft(
     DRAFT,
     dtoComCronograma({ cronogramaFases: [faseCompletaDoServidor()], etapas: [etapa] }),
@@ -32,6 +33,13 @@ const casos = [
 ] as const;
 
 describe('declarações da fase e da etapa', () => {
+  it.each([undefined, null])(
+    'envia público vazio quando a leitura traz %s',
+    (condicaoDoPublico) => {
+      const etapa = { ...etapaCompletaDoServidor(), condicaoDoPublico };
+      expect(comoComandoDeEtapa(cronograma(etapa).etapas[0]).condicaoDoPublico).toEqual([]);
+    },
+  );
   it('lê a etapa de pré-análise da fase', () => {
     expect(cronograma().fases[0]).toMatchObject({ etapaDePreAnaliseChave: 'conferencia' });
   });
