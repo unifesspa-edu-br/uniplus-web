@@ -57,8 +57,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [attr.aria-disabled]="envio.enviando() ? 'true' : null"
-      [attr.aria-describedby]="envio.enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="envio.enviando() ? dialogo.idDaOperacao : null"
       (click)="cancelar()"
     >
       Cancelar
