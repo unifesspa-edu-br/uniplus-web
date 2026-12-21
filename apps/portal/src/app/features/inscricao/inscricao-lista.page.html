@@ -139,8 +139,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--md"
-      [attr.aria-disabled]="executando() ? 'true' : null"
-      [attr.aria-describedby]="executando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="executando() ? dialogo.idDaOperacao : null"
       (click)="voltar()"
     >
       <span>Voltar</span>
@@ -149,8 +148,7 @@
       type="button"
       class="btn btn--danger btn--md"
       [attr.aria-busy]="executando() ? 'true' : null"
-      [attr.aria-disabled]="executando() ? 'true' : null"
-      [attr.aria-describedby]="executando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="executando() ? dialogo.idDaOperacao : null"
       (click)="confirmar()"
     >
       <span
