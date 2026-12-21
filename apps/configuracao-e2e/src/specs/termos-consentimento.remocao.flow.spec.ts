@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import {
   ERRO_INTERNO,
   ID,
   REMOCAO_BLOQUEADA,
-  TERMO,
   mockTermosConsentimento,
   type OpcoesDoMock,
 } from '../support/termos-consentimento-api';
@@ -41,7 +41,7 @@ test.describe('Termo de consentimento — remoção e lista', () => {
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText(`Removendo o termo ${TERMO.nome}.`);
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');

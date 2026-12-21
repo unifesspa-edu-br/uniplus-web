@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { expect, test } from '@playwright/test';
 import { ERRO_INTERNO } from '../support/escritas-retidas';
 import {
@@ -24,9 +25,7 @@ test.describe('Recurso de acessibilidade — escritas', () => {
     const { dialogo, confirmar } = await pedirRemocao(page);
     await confirmar.click();
     await expect(dialogo).toBeVisible();
-    await expect(dialogo.locator('.sr-only[role="status"]')).toHaveText(
-      'Removendo o recurso de acessibilidade Ledor.',
-    );
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');

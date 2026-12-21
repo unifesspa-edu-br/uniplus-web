@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { ERRO_INTERNO } from '../support/escritas-retidas';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 import {
@@ -24,9 +25,7 @@ test.describe('Reserva demográfica — escritas', () => {
     const { dialogo, confirmar } = await pedirRemocao(page);
     await confirmar.click();
     await expect(dialogo).toBeVisible();
-    await expect(dialogo.locator('.sr-only[role="status"]')).toHaveText(
-      'Removendo a referência do Censo 2022.',
-    );
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');

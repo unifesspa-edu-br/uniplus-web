@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import {
   ATRASO_DA_RECARGA_EM_MS,
   ERRO_INTERNO,
@@ -182,9 +183,7 @@ test.describe('Dado do candidato — escritas', () => {
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-    await expect(
-      dialogo.locator('[role="status"]').filter({ hasText: 'Gravando o dado TRABALHA' }),
-    ).toHaveCount(1);
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a desativação terminar.');
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(dialogo).toBeVisible();

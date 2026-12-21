@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { tipoFase } from '../support/api-de-tipos-de-fase';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
@@ -202,7 +203,7 @@ test.describe('Tipo de fase — escritas', () => {
     await expect(remover).toBeFocused();
     await expect(remover).toHaveAttribute('aria-disabled', 'true');
     await expect(remover).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText('Removendo o tipo de fase AVALIACAO.');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { ERRO_INTERNO } from '../support/escritas-retidas';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 import {
@@ -30,7 +31,7 @@ test.describe('Tipo de processo — escritas', () => {
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText('Desativando');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a desativação terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');

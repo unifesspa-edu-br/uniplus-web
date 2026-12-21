@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { expect, test } from '@playwright/test';
 import {
   PROBLEMA_500,
@@ -24,7 +25,7 @@ test.describe('Peso por Área — remoção', () => {
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status').filter({ hasText: 'Removendo' })).toHaveCount(1);
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar', exact: true })).toBeDisabled();
     await page.keyboard.press('Escape');

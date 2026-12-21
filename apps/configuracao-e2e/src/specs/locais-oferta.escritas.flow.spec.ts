@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 import {
   LOCAL_COM_TIPO_ALTERADO,
@@ -261,7 +262,7 @@ test.describe('Local de oferta — escritas', () => {
     const { dialogo, confirmar } = await pedirRemocao(page);
     await confirmar.click();
     await expect(dialogo).toBeVisible();
-    await expect(dialogo.getByRole('status')).toHaveText('Removendo o local de oferta.');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');

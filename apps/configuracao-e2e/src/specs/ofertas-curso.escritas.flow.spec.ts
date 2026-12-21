@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import {
   CURSO,
@@ -298,9 +299,7 @@ test.describe('Oferta de curso — escritas', () => {
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.locator('[role="status"]')).toContainText(
-      'Removendo a oferta de curso ENG_CIV — Engenharia Civil.',
-    );
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');

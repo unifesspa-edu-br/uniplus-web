@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { TIPO_DE_BANCA_ENTREVISTA } from '../support/api-de-tipos-banca';
 import { mockarVocabularioDeTiposDeDecisao } from '../support/api-do-vocabulario-de-tipos-de-decisao';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
@@ -272,7 +273,7 @@ test.describe('Tipo de banca — escritas', () => {
     await expect(remover).toHaveAttribute('aria-disabled', 'true');
     await expect(remover).toHaveAttribute('aria-busy', 'true');
     await expect(remover).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText('Removendo');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');
