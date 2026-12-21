@@ -52,7 +52,6 @@
 .sel-processo .btn {
   max-width: 100%;
   white-space: normal;
-  line-height: var(--leading-snug);
 }
 
 .sel-processo fieldset {

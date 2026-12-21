@@ -28,7 +28,7 @@
   font-family: inherit;
   font-size: var(--btn-fs);
   font-weight: var(--weight-medium);
-  line-height: 1;
+  line-height: var(--leading-snug);
   color: var(--btn-fg);
   background: var(--btn-bg);
   border: 1px solid var(--btn-bd);
@@ -131,7 +131,6 @@ a.btn--tertiary:not(.btn--icon-only):not(:has(i, svg, img)) {
 .btn--quebrar-linha {
   max-width: 100%;
   padding-block: var(--space-2);
-  line-height: var(--leading-snug);
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
