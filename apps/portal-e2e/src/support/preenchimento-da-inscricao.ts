@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { assertDocumentoSemRolagemVertical } from '@uniplus/shared-e2e';
+import { esperarListaCarregada } from './lista-carregada';
 import {
   EDICAO_DO_ENEM,
   MUNICIPIO_DO_FATOR,
@@ -339,7 +340,7 @@ async function conferirModalidades(page: Page): Promise<void> {
       .getByRole('list', { name: 'Modalidades em que você concorre' })
       .getByRole('listitem'),
   ).toHaveText([/^AC — Ampla concorrência$/i]);
-  await expect(modalidades).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
+  await esperarListaCarregada(modalidades);
 }
 
 export async function conferirExigenciaDeComprovanteDeResidencia(
@@ -348,7 +349,7 @@ export async function conferirExigenciaDeComprovanteDeResidencia(
 ): Promise<void> {
   await irParaSecao(page, 'Documentos');
   const documentos = page.locator('insc-documentos-da-inscricao');
-  await expect(documentos).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
+  await esperarListaCarregada(documentos);
   if (exigeComprovante) {
     await expect(documentos).toContainText(/comprovante de residência/i);
   } else {

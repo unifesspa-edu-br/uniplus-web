@@ -11,6 +11,7 @@ import {
 } from '@uniplus/shared-e2e';
 
 export const ROTA = '/modelos-documento';
+export const ESPERA_DO_ARQUIVO_ENVIADO_MS = 120_000;
 const ADMIN = '/api/configuracao/admin';
 const APP = process.env['BASE_URL'] ?? 'http://localhost:4203';
 const PERSONA = OPERADOR_DO_ROTEIRO;
@@ -42,17 +43,21 @@ export async function criarTipoDoModelo(): Promise<CenarioDoModelo> {
   const tipo = `Tipo E2E ${sufixo}`;
   const categoria = await primeiraCategoria();
   const criado = await chamarApi<string>(PERSONA, 'POST', `${ADMIN}/tipos-documento`, {
-    corpo: {
-      codigo: `E2E_${sufixo.toUpperCase()}`,
-      nome: tipo,
-      categoria,
-      formatosAceitos: ['PDF', 'DOCX'],
-      tamanhoMaximoBytes: 10 * 1024 * 1024,
-      ...PROTECAO_DO_TIPO,
-    },
+    corpo: corpoDoTipoDeDocumentoDeTeste(sufixo, tipo, categoria),
   });
   expect(criado.status, JSON.stringify(criado.corpo)).toBe(201);
   return { nome, tipo, tipoId: criado.corpo };
+}
+
+function corpoDoTipoDeDocumentoDeTeste(sufixo: string, tipo: string, categoria: string) {
+  return {
+    codigo: `E2E_${sufixo.toUpperCase()}`,
+    nome: tipo,
+    categoria,
+    formatosAceitos: ['PDF', 'DOCX'],
+    tamanhoMaximoBytes: 10 * 1024 * 1024,
+    ...PROTECAO_DO_TIPO,
+  };
 }
 
 async function primeiraCategoria(): Promise<string> {
@@ -113,7 +118,7 @@ async function esperarArquivoConfirmado(pagina: Page): Promise<void> {
     pagina.getByRole('heading', { name: 'Modelo de documento', exact: true }),
   ).toBeVisible();
   await expect(pagina.getByRole('button', { name: 'Abrir arquivo PDF' })).toBeVisible({
-    timeout: 120_000,
+    timeout: ESPERA_DO_ARQUIVO_ENVIADO_MS,
   });
 }
 
