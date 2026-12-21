@@ -52,8 +52,7 @@
       <button
         type="button"
         class="btn"
-        [attr.aria-disabled]="enviando() ? 'true' : null"
-        [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+        [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
         [attr.aria-busy]="enviando() || null"
         (click)="confirmar()"
       >
@@ -63,8 +62,7 @@
     <button
       type="button"
       class="btn btn--secondary btn--quebrar-linha"
-      [attr.aria-disabled]="enviando() ? 'true' : null"
-      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
       (click)="continuarSemEnvio()"
     >
       Continuar sem as ações do perfil protegido

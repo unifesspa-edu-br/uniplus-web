@@ -15,6 +15,7 @@ import {
 import { FormControl } from '@angular/forms';
 import { AlertComponent } from '../alert/alert';
 import { DialogComponent } from '../dialog/dialog';
+import { IndisponivelPeloMotivoDirective } from '../indisponivel-pelo-motivo/indisponivel-pelo-motivo.directive';
 import { VersaoDoTextoComponent } from '../versao-do-texto/versao-do-texto.component';
 
 export type EstadoDaJanelaDeAceite =
@@ -39,7 +40,12 @@ export type EstadoDaJanelaDeAceite =
 @Component({
   selector: 'ui-janela-de-aceite',
   standalone: true,
-  imports: [AlertComponent, DialogComponent, VersaoDoTextoComponent],
+  imports: [
+    AlertComponent,
+    DialogComponent,
+    IndisponivelPeloMotivoDirective,
+    VersaoDoTextoComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './janela-de-aceite.component.html',
   styles: `
