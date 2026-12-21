@@ -44,10 +44,10 @@
                   <th scope="col">Inscrição</th>
                 }
                 @if (col.nome) {
-                  <th scope="col">Nome</th>
+                  <th id="inscricoes-sem-linha-nome" scope="col">Nome</th>
                 }
                 @if (col.cpf) {
-                  <th scope="col">CPF</th>
+                  <th id="inscricoes-sem-linha-cpf" scope="col">CPF</th>
                 }
                 @if (col.ofertas) {
                   <th scope="col">Cursos</th>
@@ -56,21 +56,34 @@
             </thead>
             <tbody>
               @for (linha of linhas(); track linha.id) {
+                @let identificacao = identificar(linha.nome, linha.cpf);
                 <tr>
                   @if (col.numero) {
                     <td [attr.data-label]="linha.numero !== null ? 'Inscrição' : null">
                       {{ linha.numero }}
                     </td>
                   }
-                  @if (col.nome) {
-                    <td [attr.data-label]="linha.nome !== null ? 'Nome' : null">
-                      {{ linha.nome }}
+                  @if (col.nome && identificacao.aviso) {
+                    <td
+                      [attr.colspan]="col.cpf ? 2 : 1"
+                      data-label="Nome e CPF"
+                      [attr.headers]="
+                        col.cpf
+                          ? 'inscricoes-sem-linha-nome inscricoes-sem-linha-cpf'
+                          : 'inscricoes-sem-linha-nome'
+                      "
+                    >
+                      {{ identificacao.aviso }}
                     </td>
-                  }
-                  @if (col.cpf) {
-                    <td [attr.data-label]="linha.cpf !== null ? 'CPF' : null">
-                      <span class="insc-page__cpf">{{ linha.cpf }}</span>
-                    </td>
+                  } @else {
+                    @if (col.nome) {
+                      <td data-label="Nome">{{ identificacao.nome }}</td>
+                    }
+                    @if (col.cpf) {
+                      <td [attr.data-label]="identificacao.cpf !== null ? 'CPF' : null">
+                        <span class="insc-page__cpf">{{ identificacao.cpf }}</span>
+                      </td>
+                    }
                   }
                   @if (col.ofertas) {
                     <td [attr.data-label]="linha.ofertas !== null ? 'Cursos' : null">

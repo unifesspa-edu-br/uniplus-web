@@ -18,6 +18,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 import { colunasDaInscricao, linhaDaInscricao } from '../../inscricoes/campos-da-inscricao';
+import { identificacaoNaLista, valorInformado } from '../../inscricoes/identificacao-da-pessoa';
 import { ListaDeInscricoesPorCursor } from '../../inscricoes/lista-de-inscricoes-por-cursor';
 import { OfertasEscolhidasComponent } from '../../inscricoes/ofertas-escolhidas.component';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
@@ -63,7 +64,16 @@ export class InscricoesAindaSemLinhaComponent {
       : 'negado';
   });
   protected readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaInscricao));
-  protected readonly colunas = computed(() => colunasDaInscricao(this.linhas()));
+  protected readonly colunas = computed(() => {
+    const linhas = this.linhas().map((linha) => ({
+      ...linha,
+      nome: valorInformado(linha.nome),
+      cpf: valorInformado(linha.cpf),
+    }));
+    const base = colunasDaInscricao(linhas);
+    return { ...base, nome: base.nome || base.cpf };
+  });
+  protected readonly identificar = identificacaoNaLista;
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => {

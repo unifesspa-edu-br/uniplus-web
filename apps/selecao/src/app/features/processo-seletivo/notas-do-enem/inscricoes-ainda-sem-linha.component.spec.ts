@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { FERNANDA } from '../../inscricoes/inscricoes-do-processo.testing';
+import { DIREITO, FERNANDA, MEDICINA } from '../../inscricoes/inscricoes-do-processo.testing';
 import { atualizar, conferirColunas, configurar, ROTA } from './inscricoes-ainda-sem-linha.testing';
 
 describe('Inscrições ainda sem linha', () => {
@@ -62,7 +62,7 @@ describe('Inscrições ainda sem linha', () => {
   it.each([
     ['número', { numeroInscricao: FERNANDA.numeroInscricao }, ['Inscrição']],
     ['nome', { nome: FERNANDA.nome }, ['Nome']],
-    ['CPF', { cpf: FERNANDA.cpf }, ['CPF']],
+    ['CPF', { cpf: FERNANDA.cpf }, ['Nome', 'CPF']],
     ['cursos', { ofertas: FERNANDA.ofertas }, ['Cursos']],
     ['nome e CPF', { nome: FERNANDA.nome, cpf: FERNANDA.cpf }, ['Nome', 'CPF']],
     ['nenhuma coluna', {}, []],
@@ -75,7 +75,13 @@ describe('Inscrições ainda sem linha', () => {
         headers: { 'X-Total-Count': '1' },
       });
     await atualizar(fixture);
-    conferirColunas(fixture.nativeElement as HTMLElement, cabecalhos);
+    const textos = cabecalhos.map((coluna) => {
+      if (coluna === 'Nome') return 'nome' in campos ? FERNANDA.nome?.valor : 'Nome não informado';
+      if (coluna === 'CPF') return FERNANDA.cpf?.valor;
+      if (coluna === 'Inscrição') return FERNANDA.numeroInscricao;
+      return `${MEDICINA}${DIREITO}`;
+    });
+    conferirColunas(fixture.nativeElement as HTMLElement, cabecalhos, textos as string[]);
     controller.verify();
   });
 
@@ -85,7 +91,9 @@ describe('Inscrições ainda sem linha', () => {
     controller.expectOne((r) => r.url === ROTA).flush([{ id: FERNANDA.id, cpf: FERNANDA.cpf }]);
     await atualizar(fixture);
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('tbody td')?.textContent?.trim()).toBe(FERNANDA.cpf?.valor);
+    expect(host.querySelector('tbody td[data-label=CPF]')?.textContent?.trim()).toBe(
+      FERNANDA.cpf?.valor,
+    );
     expect(host.querySelector('ui-dado-revelavel')).toBeNull();
     expect(
       Array.from(host.querySelectorAll('button')).some((botao) =>

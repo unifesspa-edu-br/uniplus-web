@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
 import { FERNANDA, HELENA } from '../fixtures/arquivo-do-inep-sintetico';
-import { inscricoesSemLinha } from '../fixtures/inscricoes-sem-linha-do-enem';
+import {
+  inscricoesSemLinha,
+  inscricoesSemLinhaComIdentificacaoVariada,
+} from '../fixtures/inscricoes-sem-linha-do-enem';
 import {
   CAPACIDADES_PADRAO,
   cpfMascarado,
@@ -52,6 +57,36 @@ test('omite nome e CPF sem deixar colunas ou células vazias', async ({ page }) 
   await expect(secao).not.toContainText('Nome');
   await expect(secao).not.toContainText('CPF');
   await expect(secao).not.toContainText('oculto');
+});
+
+test('apresenta identificações disponíveis na página mista', async ({ page }) => {
+  await abrirLista(page, { inscricoesSemLinha: json(inscricoesSemLinhaComIdentificacaoVariada()) });
+  const tabela = page.locator('sel-inscricoes-ainda-sem-linha table');
+  await expect(tabela.getByRole('columnheader')).toHaveText(['Inscrição', 'Nome', 'CPF']);
+  const linhas = tabela.locator('tbody tr');
+  await expect(linhas.nth(0).locator('[data-label="Nome"]')).toHaveText(FERNANDA.nome);
+  await expect(linhas.nth(1).locator('[data-label="Nome"]')).toHaveText('Nome não informado');
+  await expect(linhas.nth(1).locator('[data-label="CPF"]')).toHaveText(cpfMascarado(HELENA.cpf));
+  const aviso = linhas.nth(2).locator('[data-label="Nome e CPF"]');
+  await expect(aviso).toHaveText('Nome e CPF não informados');
+  await expect(aviso).toHaveAttribute('colspan', '2');
+  await expect(aviso).toHaveAttribute(
+    'headers',
+    'inscricoes-sem-linha-nome inscricoes-sem-linha-cpf',
+  );
+  await expect(tabela).not.toContainText('Sem permissão');
+});
+
+test('a página mista é acessível e não transborda em 320 pixels', async ({ page }) => {
+  await abrirLista(page, { inscricoesSemLinha: json(inscricoesSemLinhaComIdentificacaoVariada()) });
+  await expect(page.locator('sel-inscricoes-ainda-sem-linha table')).toBeVisible();
+  expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 720 });
+  expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+  expect(await transbordo(page)).toBe(false);
+  const aviso = page.locator('sel-inscricoes-ainda-sem-linha [data-label="Nome e CPF"]');
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toHaveText('Nome e CPF não informados');
 });
 
 test('sem a capacidade de consultar o retorno a lista não aparece nem é consultada', async ({

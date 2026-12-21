@@ -53,12 +53,14 @@ export async function atualizar(fixture: ReturnType<typeof configurar>['fixture'
   fixture.detectChanges();
 }
 
-export function conferirColunas(host: HTMLElement, cabecalhos: string[]): void {
-  expect(Array.from(host.querySelectorAll('th'), (celula) => celula.textContent?.trim())).toEqual(
-    cabecalhos,
-  );
-  conferirCelulas(host, cabecalhos.length);
-  expect(host.textContent).not.toMatch(/oculto|omitido|não informado/i);
+export function conferirColunas(host: HTMLElement, cabecalhos: string[], textos: string[]): void {
+  expect(
+    Array.from(host.querySelectorAll('th'), (celula) =>
+      celula.textContent?.replace(/\s+/g, ' ').trim(),
+    ),
+  ).toEqual(cabecalhos);
+  conferirCelulas(host, textos);
+  expect(host.textContent).not.toMatch(/oculto|omitido|sem permissão/i);
   expect(host.textContent).toContain('Total de inscrições: 1');
   if (cabecalhos.length === 0) {
     expect(host.querySelector('table')).toBeNull();
@@ -66,11 +68,12 @@ export function conferirColunas(host: HTMLElement, cabecalhos: string[]): void {
   } else expect(host.querySelectorAll('tbody tr')).toHaveLength(1);
 }
 
-function conferirCelulas(host: HTMLElement, quantidadeDeColunas: number): void {
+function conferirCelulas(host: HTMLElement, textos: string[]): void {
   for (const linha of host.querySelectorAll('tbody tr')) {
     const celulas = Array.from(linha.querySelectorAll('td'));
-    expect(celulas).toHaveLength(quantidadeDeColunas);
-    expect(celulas.every((celula) => celula.textContent?.trim())).toBe(true);
+    expect(celulas.map((celula) => celula.textContent?.replace(/\s+/g, ' ').trim())).toEqual(
+      textos,
+    );
   }
 }
 
