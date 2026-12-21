@@ -1,10 +1,11 @@
 <ui-dialog
+  #dialogo
   [visible]="confirmacao() !== null"
   [heading]="confirmacao()?.titulo ?? ''"
-  [dismissible]="!salvando()"
+  [operacaoEmCurso]="fraseDaOperacao()"
   [describedBy]="confirmacao() ? 'confirmacao-gravacao-aviso' : null"
   [restoreFocus]="restaurarFoco()"
-  (closed)="cancelar.emit()"
+  (closed)="voltar()"
 >
   @if (confirmacao(); as confirmacao) {
     <div class="alert alert--warning" role="status">
@@ -22,33 +23,28 @@
         </div>
       }
     </dl>
-    @if (gravandoComODialogoAberto()) {
-      <sel-motivo-da-indisponibilidade
-        [identificador]="idDoMotivo"
-        [texto]="textoDaAcaoEmAndamento"
-      />
-    }
   }
   <ng-container uiDialogFooter>
     <button
       class="btn btn--tertiary"
       type="button"
-      [attr.aria-disabled]="salvando() || null"
-      [attr.aria-describedby]="gravandoComODialogoAberto() ? idDoMotivo : null"
+      [attr.aria-disabled]="gravandoComODialogoAberto() ? 'true' : null"
+      [attr.aria-describedby]="gravandoComODialogoAberto() ? dialogo.idDaOperacao : null"
       (click)="voltar()"
     >
       Voltar e corrigir
     </button>
-    <!-- Mantém um controle focalizável durante a gravação; quem recebe a confirmação impede repetições. -->
+    <!-- Os controles permanecem focalizáveis; as ações de fechamento recusam cliques durante a operação. -->
     <button
       class="btn btn--primary"
       type="button"
-      [attr.aria-busy]="salvando() || null"
-      [attr.aria-disabled]="salvando() || null"
-      (click)="confirmar.emit()"
+      [attr.aria-busy]="gravandoComODialogoAberto() ? 'true' : null"
+      [attr.aria-disabled]="gravandoComODialogoAberto() ? 'true' : null"
+      [attr.aria-describedby]="gravandoComODialogoAberto() ? dialogo.idDaOperacao : null"
+      (click)="aoConfirmar($event)"
     >
-      @if (salvando()) {
-        Gravando…
+      @if (gravandoComODialogoAberto()) {
+        {{ textoDoBotaoEmOperacao() }}
       } @else {
         {{ confirmacao()?.rotuloDeConfirmar }}
       }
