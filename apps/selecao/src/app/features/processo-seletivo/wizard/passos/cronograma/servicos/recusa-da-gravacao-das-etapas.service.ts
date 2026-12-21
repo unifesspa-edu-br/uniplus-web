@@ -1,6 +1,6 @@
 import { inject, Injectable, Injector } from '@angular/core';
 import {
-  ProblemI18nService,
+  motivoDaRecusa,
   type RecusaDoProblema,
   recusasDoProblema,
 } from '@uniplus/shared-core/http';
@@ -41,7 +41,6 @@ export class RecusaDaGravacaoDasEtapas {
   private readonly numeracao = inject(NumeracaoDasRespostasRecusadas);
   private readonly tiposDeEtapa = inject(CatalogoDeTiposDeEtapa);
   private readonly catalogoDeRegras = inject(CatalogoDeRegras);
-  private readonly problemI18n = inject(ProblemI18nService);
   private readonly injetor = inject(Injector);
 
   recusar(conteudo: ConteudoDaGravacao, problema: ProblemaDaGravacao): ValidacaoDoPasso {
@@ -61,7 +60,7 @@ export class RecusaDaGravacaoDasEtapas {
   private resumo(problema: ProblemaDaGravacao, semLugar: readonly RecusaDoProblema[]): string[] {
     return resumoDaGravacaoRecusada(problema, semLugar, {
       doCodigo: recusaDaEtapaDeNotaDoEnem(problema.code),
-      titulo: () => this.problemI18n.resolve(problema).title,
+      titulo: () => motivoDaRecusa(problema),
     });
   }
 

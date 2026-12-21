@@ -3,7 +3,7 @@ import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-process
 import { RecusasDasExigencias } from '../../fase/documentos/recusas-das-exigencias.service';
 import { inject, Injectable, Injector } from '@angular/core';
 import {
-  ProblemI18nService,
+  motivoDaRecusa,
   recusasDoProblema,
   type RecusaDoProblema,
 } from '@uniplus/shared-core/http';
@@ -79,7 +79,6 @@ export class GravacaoDoCronograma {
   private readonly vocabularios = inject(VocabulariosDaRegra);
   private readonly catalogoDeUnidades = inject(CatalogoDeUnidadesDoCadastro);
   private readonly cadastro = inject(CadastroInicial);
-  private readonly problemI18n = inject(ProblemI18nService);
   private readonly exigencias = inject(GravacaoDasExigenciasDocumentais);
   private readonly cronograma = inject(FormularioDoCronograma);
   private readonly conferencia = inject(ConferenciaDoCronograma);
@@ -255,7 +254,7 @@ export class GravacaoDoCronograma {
   ): string[] {
     return resumoDaGravacaoRecusada(problema, semLugar, {
       doCodigo: problema.code === PERMUTACAO_DE_ORDEM ? ORIENTACAO_DE_PERMUTACAO : null,
-      titulo: () => this.problemI18n.resolve(problema).title,
+      titulo: () => motivoDaRecusa(problema),
     });
   }
 
@@ -358,9 +357,9 @@ export class GravacaoDoCronograma {
   }
 
   private recusarAConvencao(problema: ProblemaDaGravacao): ValidacaoDoPasso {
-    const titulo = this.problemI18n.resolve(problema).title;
+    const motivo = motivoDaRecusa(problema);
     return recusaDoServidor(problema, [
-      `As etapas e o cronograma de fases foram gravados. ${titulo}`,
+      `As etapas e o cronograma de fases foram gravados. ${motivo}`,
     ]);
   }
 }
