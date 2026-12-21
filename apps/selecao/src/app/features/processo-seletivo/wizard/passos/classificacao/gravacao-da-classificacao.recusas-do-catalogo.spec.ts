@@ -252,7 +252,7 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     expect(servico().recusasDoControle('regraCalculo')).toEqual([]);
   });
 
-  it('o campo com caminho prefixado vai ao controle da regra, fora do resumo', async () => {
+  it('o campo com caminho prefixado vai ao controle da regra e ao resumo', async () => {
     prepararClassificacaoLocal();
     comRegrasDeEliminacao(NOTA_MINIMA, NOTA_MINIMA, NOTA_MINIMA, NOTA_MINIMA);
     const prefixada = {
@@ -266,7 +266,7 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
       'Mensagem inventada.',
     );
     expect(resultado.messages).toEqual([
-      'O servidor recusou as regras de eliminação. Corrija os campos marcados.',
+      `Regra de eliminação 4: Mensagem inventada. (código ${prefixada.code})`,
     ]);
   });
 
@@ -359,7 +359,7 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     expect(recusas.size).toBe(0);
   });
 
-  it('a recusa com controle fica no controle; no resumo da Eliminação, só a do outro passo, com o nome dele', async () => {
+  it('a recusa com controle fica no controle; o resumo da Eliminação traz as duas causas', async () => {
     prepararClassificacaoLocal();
     comRegrasDeEliminacao(NOTA_MINIMA, NOTA_MINIMA);
 
@@ -369,7 +369,8 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
     ]);
 
     expect(resultado.messages).toEqual([
-      `Regra de cálculo, no passo ${NOME_DO_PASSO_DA_FORMULA}: Mensagem inventada da regra.`,
+      `Regra de cálculo, no passo ${NOME_DO_PASSO_DA_FORMULA}: Mensagem inventada da regra. (código uniplus.selecao.configuracao_classificacao.regra_nao_encontrada)`,
+      `Regra de eliminação 2: Mensagem inventada da eliminação. (código uniplus.selecao.regra_eliminacao.regra_tipo_invalido)`,
     ]);
     expect(servico().recusasDoControle('regraCalculo')[0].mensagem).toBe(
       'Mensagem inventada da regra.',
@@ -391,6 +392,8 @@ describe('recusas do catálogo guardadas pela gravação da classificação', ()
       { field: 'regrasEliminacao[2]', code: `${ELIM}.${sufixo}`, message: 'Texto da API.' },
     ]);
 
-    expect(resultado.messages).toEqual(['Regra de eliminação 3: Texto da API.']);
+    expect(resultado.messages).toEqual([
+      `Regra de eliminação 3: Texto da API. (código ${ELIM}.${sufixo})`,
+    ]);
   });
 });

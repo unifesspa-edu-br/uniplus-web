@@ -290,9 +290,9 @@ function juntarPorCampo(
 }
 
 /**
- * O texto no resumo da causa que a tela não mostra junto de um campo: a mensagem da API, com a
- * posição do critério quando o caminho a aponta; sem mensagem, o texto que a tela tem para o
- * código.
+ * O texto no resumo: para um campo reconhecido, a explicação da tela pelo código pode substituir
+ * a mensagem da API. Nos demais casos, usa a mensagem com a posição do critério quando conhecida;
+ * sem mensagem, usa a explicação da tela quando houver.
  */
 export function recusaNoResumoDoDesempate(
   erro: { readonly field: string; readonly code: string; readonly message: string },
@@ -300,6 +300,10 @@ export function recusaNoResumoDoDesempate(
   rotuloDaArea: (codigo: string) => string,
 ): string | null {
   if (!erro.message.trim()) return recusaAoGravarODesempate(erro, criterios, rotuloDaArea);
+  if (campoDaRecusaNaTela(erro.field, criterios) !== null) {
+    const explicacao = recusaAoGravarODesempate(erro, criterios, rotuloDaArea);
+    if (explicacao !== null) return explicacao;
+  }
   const [, posicao] = CAMINHO_NO_CRITERIO.exec(erro.field) ?? [];
   return posicao === undefined
     ? erro.message

@@ -77,7 +77,7 @@ export function recusasDaFormula(
   };
 }
 
-function ehCampoDoEnem(campo: string): boolean {
+export function ehCampoDoEnem(campo: string): boolean {
   return (campo.split('.').at(-1) ?? campo).toLowerCase() === 'baseadoemenem';
 }
 
