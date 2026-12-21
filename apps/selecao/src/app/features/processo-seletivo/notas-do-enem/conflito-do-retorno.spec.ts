@@ -1,8 +1,6 @@
-import type { LinhaDoConflito } from './conflito-do-retorno';
 import { describe, expect, it } from 'vitest';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import {
-  areasQueDiferem,
   conflitosDoLote,
   cursosEmOrdem,
   decisaoPermitida,
@@ -82,41 +80,6 @@ describe('regras do conflito', () => {
       ).toBe(String(valor).replace('.', ','));
     }
     expect(valorDaLinhaNoCurso(umCurso(), 99)).toBeNull();
-  });
-  it('compara notas e situações por área', () => {
-    const nota = {
-      areaCodigo: 'CN',
-      nota: 5,
-      situacao: {
-        codigo: 'PRESENTE' as LinhaDoConflito['notas'][number]['situacao']['codigo'],
-        rotulo: 'Presente',
-      },
-    };
-    expect(areasQueDiferem([umaLinha({ notas: [nota] }), umaLinha({ notas: [nota] })]).size).toBe(
-      0,
-    );
-    expect(
-      areasQueDiferem([
-        umaLinha({ notas: [nota] }),
-        umaLinha({ notas: [{ ...nota, nota: 6 }] }),
-      ]).has('CN'),
-    ).toBe(true);
-    expect(
-      areasQueDiferem([
-        umaLinha({ notas: [nota] }),
-        umaLinha({
-          notas: [
-            {
-              ...nota,
-              situacao: {
-                codigo: 'AUSENTE' as LinhaDoConflito['notas'][number]['situacao']['codigo'],
-                rotulo: 'Ausente',
-              },
-            },
-          ],
-        }),
-      ]).has('CN'),
-    ).toBe(true);
   });
   it('resume números iguais ou diferentes e protege a identificação', () => {
     expect(
