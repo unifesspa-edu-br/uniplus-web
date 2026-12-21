@@ -33,6 +33,7 @@ const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
 const PERSONA = 'helena.rezende';
 const PROCESSOS = '/api/selecao/processos-seletivos';
 const MARABA = '1504208';
+const ESPERA_DA_PAGINA_DO_PROCESSO_MS = 20_000;
 
 type Municipio = { codigoIbge: string; uf: string; nome: string };
 type Detalhe = { provaPresencial: { temProvaPresencial: boolean; municipios: Municipio[] } | null };
@@ -76,7 +77,9 @@ test.describe('Prova presencial contra o backend real', () => {
       municipios: [{ ...municipio, nome: null }],
     });
     await processo.page.goto(`/processo-seletivo/${processo.id}`);
-    await expect(processo.page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
+    await expect(processo.page.getByRole('heading', { level: 1 })).toBeVisible({
+      timeout: ESPERA_DA_PAGINA_DO_PROCESSO_MS,
+    });
     await irAoPasso(processo.page, 'Prova presencial', info);
     await expect(lista(processo.page)).toContainText(`${municipio.nome} (${municipio.uf})`);
   });

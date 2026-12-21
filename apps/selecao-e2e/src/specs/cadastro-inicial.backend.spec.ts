@@ -10,6 +10,7 @@ import {
   avancarParaIdentificacao,
   enviarArquivoInvalido,
   escolherTipoDoProcesso,
+  ESPERA_DOS_TIPOS_DE_PROCESSO_NA_TELA_MS,
   gravarProcesso,
   preencherIdentificacaoDoProcesso,
   verificarCamposAposGravacao,
@@ -101,7 +102,9 @@ test.describe('Cadastro inicial do processo seletivo', () => {
   test('recusa arquivo que não é PDF antes de qualquer requisição', async ({ browser }) => {
     const page = await entrarComoPersona(browser, APP, PERSONA, '/processo-seletivo/novo');
     const requisicoesDeDocumento = registrarRequisicoesDeDocumento(page);
-    await expect(page.locator('.type-card').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.type-card').first()).toBeVisible({
+      timeout: ESPERA_DOS_TIPOS_DE_PROCESSO_NA_TELA_MS,
+    });
     await avancarParaIdentificacao(page);
     await enviarArquivoInvalido(page);
     expect(requisicoesDeDocumento).toEqual([]);
