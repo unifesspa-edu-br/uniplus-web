@@ -51,6 +51,14 @@ export interface ErroDaApi {
   readonly identificadores?: readonly { lista: string; identificador: string }[];
 }
 
+/** A recusa que a API daria à gravação sem apontar nenhum campo: só o título e o detalhe. */
+export interface RecusaSemCausas {
+  readonly status: number;
+  readonly code: string;
+  readonly title: string;
+  readonly detail: string;
+}
+
 /** O que o servidor simulado guarda e o que a tela lhe enviou. */
 export interface ServidorDasBancas {
   fase: FaseCronogramaDto;
@@ -58,7 +66,11 @@ export interface ServidorDasBancas {
   situacao: 'rascunho' | 'publicado';
   catalogo: readonly TipoDeBancaDoCatalogo[];
   /** Enquanto houver erros aqui, a gravação do escopo é recusada com eles e nada é guardado. */
-  recusaDaGravacao: { fases: readonly ErroDaApi[]; etapas: readonly ErroDaApi[] };
+  recusaDaGravacao: {
+    fases: readonly ErroDaApi[];
+    etapas: readonly ErroDaApi[];
+    fasesSemCausas: RecusaSemCausas | null;
+  };
   /** Lida a cada publicação: com erros, a publicação é recusada; sem, é aceita. */
   recusaDaPublicacao: (() => readonly ErroDaApi[]) | null;
   gravadas: number;
@@ -87,7 +99,7 @@ export function novoServidorDasBancas(cenario: CenarioDasBancas = {}): ServidorD
     etapa: comBancasNaEtapa(cenario.etapa ?? etapa, cenario.bancasDaEtapa ?? []),
     situacao: cenario.situacao ?? 'rascunho',
     catalogo: cenario.catalogo ?? TIPOS_DE_BANCA,
-    recusaDaGravacao: { fases: [], etapas: [] },
+    recusaDaGravacao: { fases: [], etapas: [], fasesSemCausas: null },
     recusaDaPublicacao: null,
     gravadas: 0,
     fasesEnviadas: [],
@@ -241,12 +253,20 @@ async function recusouAGravacao(route: Route, erros: readonly ErroDaApi[]): Prom
   return true;
 }
 
+async function recusouSemCausas(route: Route, recusa: RecusaSemCausas | null): Promise<boolean> {
+  if (recusa === null) return false;
+  const corpo = { ...problema(recusa.status, recusa.code, recusa.title), detail: recusa.detail };
+  await recusar(route, corpo, recusa.status);
+  return true;
+}
+
 async function gravarFases(
   route: Route,
   servidor: ServidorDasBancas,
   corpo: FaseCronogramaInput[],
 ): Promise<void> {
   servidor.fasesEnviadas.push(corpo);
+  if (await recusouSemCausas(route, servidor.recusaDaGravacao.fasesSemCausas)) return;
   if (await recusouAGravacao(route, servidor.recusaDaGravacao.fases)) return;
   const bancas = bancasDaFaseGravadas(servidor, corpo[0].bancasRequeridas);
   servidor.fase = comBancasNaFase(servidor.fase, bancas);

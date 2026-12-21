@@ -77,9 +77,9 @@ export function problema(status: number, code: string, title: string, errors?: u
   };
 }
 
-export async function recusar(route: Route, corpo: unknown): Promise<void> {
+export async function recusar(route: Route, corpo: unknown, status = 422): Promise<void> {
   await route.fulfill({
-    status: 422,
+    status,
     contentType: PROBLEM_JSON,
     headers: CORS,
     body: JSON.stringify(corpo),

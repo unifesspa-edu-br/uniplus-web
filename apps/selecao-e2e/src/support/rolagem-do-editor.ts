@@ -233,7 +233,7 @@ async function escolherCampoQueAlcancaAFaixa(page: Page, faixa: Faixa): Promise<
 /**
  * Quanto o campo invade o rodapé: positivo quando a base dele passa do topo do rodapé.
  */
-async function invasaoDoRodape(campo: CampoDoPasso): Promise<number> {
+export async function invasaoDoRodape(campo: CampoDoPasso): Promise<number> {
   return campo.evaluate((elemento) => {
     const rodape = document.querySelector('.wiz-footer');
     if (!rodape) {
@@ -247,7 +247,7 @@ async function invasaoDoRodape(campo: CampoDoPasso): Promise<number> {
  * Quanto o campo invade a barra de etapas. A barra visível fica presa ao topo da área rolada:
  * fora dele, ela deixou de ser fixa.
  */
-async function invasaoDaBarraDeEtapas(campo: CampoDoPasso): Promise<number> {
+export async function invasaoDaBarraDeEtapas(campo: CampoDoPasso): Promise<number> {
   return campo.evaluate((elemento) => {
     const area = document.querySelector('main.page');
     const barra = document.querySelector('.step-bar');
