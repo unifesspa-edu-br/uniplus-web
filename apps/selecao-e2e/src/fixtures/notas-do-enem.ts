@@ -1,3 +1,4 @@
+import { responderConsultaDeEdicoes } from './edicoes-do-enem';
 import {
   ROTA_DO_ARQUIVO_DA_PARTE,
   envio,
@@ -90,11 +91,9 @@ export function processo(sobrescritas: { status?: string } = {}): unknown {
   };
 }
 
-/** O snapshot vigente: a configuração congelada na publicação, da qual a API resolve etapa e edições. */
-export function snapshotVigente(
-  sobrescritas: { etapaDoEnem?: boolean; edicoes?: readonly string[] } = {},
-): unknown {
-  const { etapaDoEnem = true, edicoes = ['2024', '2025'] } = sobrescritas;
+/** A configuração publicada que a banca recebe, sem as opções dos dados. */
+export function snapshotVigente(sobrescritas: { etapaDoEnem?: boolean } = {}): unknown {
+  const { etapaDoEnem = true } = sobrescritas;
   return {
     snapshotPublicacaoId: '01960000-0000-7000-0000-0000000005ee',
     atoId: '01960000-0000-7000-0000-0000000005ff',
@@ -102,21 +101,7 @@ export function snapshotVigente(
     algoritmoHash: 'sha256',
     hashConfiguracao: 'c'.repeat(64),
     hashEdital: 'e'.repeat(64),
-    configuracao: configuracaoDoEnem(etapaDoEnem, edicoes),
-  };
-}
-
-function configuracaoDoEnem(etapaDoEnem: boolean, edicoes: readonly string[]) {
-  return {
-    etapas: etapasDaConfiguracao(etapaDoEnem),
-    opcoesDosDados: [
-      {
-        dadoCodigo: 'EDICOES_DO_ENEM',
-        quantidadeMinimaDeEscolhas: 1,
-        quantidadeMaximaDeEscolhas: null,
-        opcoes: edicoes.map((codigo) => ({ codigo, rotulo: `ENEM ${codigo}` })),
-      },
-    ],
+    configuracao: { etapas: etapasDaConfiguracao(etapaDoEnem) },
   };
 }
 
@@ -246,6 +231,8 @@ function ausentesDoLote() {
 }
 
 export interface Cenario {
+  readonly edicoes?: readonly string[];
+  readonly respostaDasEdicoes?: RespostaSimulada;
   readonly conflitos?: unknown;
   readonly decisao?: RespostaSimulada;
   readonly capacidades?: CapacidadesNaBancaDto;
@@ -277,11 +264,12 @@ export interface Registro {
   /** O número e o `Accept` de cada download de parte, em ordem. */
   readonly partes: { readonly numero: number; readonly accept: string }[];
   readonly listas: string[];
+  readonly consultasDeEdicoes: string[];
 }
 
 /** Instala a API simulada e devolve o que a tela enviou a ela. */
 export async function simularApi(page: Page, cenario: Cenario = {}): Promise<Registro> {
-  const registro: Registro = { envios: [], importacoes: [], partes: [], listas: [] };
+  const registro = criarRegistro();
   const edicao = '2025';
   const escopo = `/api/selecao/processos-seletivos/${PROCESSO_ID}/etapas/${ETAPA_ID}/edicoes-do-enem/${edicao}`;
 
@@ -291,6 +279,10 @@ export async function simularApi(page: Page, cenario: Cenario = {}): Promise<Reg
   );
   await mockPermissoesEfetivas(page, cenario.permissoes ?? PERMISSOES_DAS_NOTAS_DO_ENEM);
   return registro;
+}
+
+function criarRegistro(): Registro {
+  return { envios: [], importacoes: [], partes: [], listas: [], consultasDeEdicoes: [] };
 }
 
 async function atenderRequisicao(
@@ -355,6 +347,8 @@ function responder(
   registro: Registro,
 ): RespostaSimulada {
   const { pathname } = new URL(requisicao.url());
+  const edicoes = responderConsultaDeEdicoes(requisicao, escopo, cenario, registro);
+  if (edicoes) return edicoes;
   if (ROTA_DE_CAPACIDADES.test(pathname)) return json(cenario.capacidades ?? CAPACIDADES_PADRAO);
   if (ROTA_DO_ARQUIVO_DA_PARTE.test(pathname)) {
     return responderArquivoDaParte(requisicao, cenario, registro);
