@@ -15,6 +15,7 @@ export {
   type ResourceDoCatalogoDto,
   type SituacaoDoAcessoDoPerfilDto,
   type UltimaVersaoEncerradaSemVigorDto,
+  type TotaisDasFilasDeAcessoDto,
 } from './perfis.api';
 export {
   ContencaoDoPerfilApi,
