@@ -8,10 +8,22 @@ import {
   inject,
   input,
   linkedSignal,
+  viewChild,
 } from '@angular/core';
-import type { LoteDeNotasDoEnemDto } from '@uniplus/shared-data/selecao';
+import type {
+  ConflitoDoRetornoDoInepDto,
+  EscopoDaEdicaoDoEnem,
+  LoteDeNotasDoEnemDto,
+} from '@uniplus/shared-data/selecao';
 import { formatarNumeroPtBr } from '@uniplus/shared-utils';
 
+import { ConflitoDoRetornoComponent } from './conflito-do-retorno.component';
+import {
+  conflitosDoLote,
+  pendentesDoLote,
+  resumoDosPendentes,
+  situacaoDoConflito,
+} from './conflito-do-retorno';
 import {
   agruparOcorrencias,
   listaDeLinhas,
@@ -42,6 +54,7 @@ function abaDestinadaPelaTecla(tecla: string, indice: number, total: number): nu
 @Component({
   selector: 'sel-lote-de-notas',
   standalone: true,
+  imports: [ConflitoDoRetornoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lote-de-notas.component.html',
   styleUrls: ['./compartilhado.css', './lote-de-notas.component.css'],
@@ -52,6 +65,44 @@ export class LoteDeNotasComponent {
   protected readonly prefixo = `lote-${proximaInstancia++}`;
 
   readonly lote = input.required<LoteDeNotasDoEnemDto>();
+  readonly conflitos = input<readonly ConflitoDoRetornoDoInepDto[]>([]);
+  readonly escopo = input<EscopoDaEdicaoDoEnem | null>(null);
+  readonly podeResolver = input(false);
+  protected readonly escopoInerte = { processoId: '', etapaId: '', edicao: '' };
+  protected readonly conflitosDoLoteAberto = computed(() =>
+    conflitosDoLote(this.conflitos(), this.lote().id),
+  );
+  protected readonly pendentesDoLote = pendentesDoLote;
+  protected readonly resumoDosPendentes = resumoDosPendentes;
+  protected readonly situacaoDoConflito = situacaoDoConflito;
+  private readonly detalhe = viewChild(ConflitoDoRetornoComponent);
+  private botaoDeOrigem: HTMLButtonElement | null = null;
+  private readonly detalheAberto = linkedSignal({
+    source: () => ({ lote: this.lote().id, aba: this.ativa()?.tipo }),
+    computation: (): string | null => null,
+  });
+  protected readonly conflitoAberto = computed(
+    () =>
+      this.conflitosDoLoteAberto().find((item) => item.ocorrenciaId === this.detalheAberto()) ??
+      null,
+  );
+
+  protected conflitoDaInscricao(
+    inscricaoId: string | null | undefined,
+  ): ConflitoDoRetornoDoInepDto | undefined {
+    return this.conflitosDoLoteAberto().find((item) => item.candidato.inscricaoId === inscricaoId);
+  }
+
+  protected abrirDetalhe(conflito: ConflitoDoRetornoDoInepDto, evento: Event): void {
+    this.botaoDeOrigem = evento.currentTarget as HTMLButtonElement;
+    this.detalheAberto.set(conflito.ocorrenciaId);
+    afterNextRender(() => this.detalhe()?.focarTitulo(), { injector: this.injector });
+  }
+
+  protected fecharDetalhe(): void {
+    this.detalheAberto.set(null);
+    this.botaoDeOrigem?.focus();
+  }
 
   protected readonly itensPorPagina = ITENS_POR_PAGINA;
   protected readonly quantidade = formatarNumeroPtBr;
