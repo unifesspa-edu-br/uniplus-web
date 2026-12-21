@@ -77,6 +77,12 @@
   color: var(--text-secondary);
   line-height: var(--leading-normal);
 }
+.uni-dialog__operacao {
+  margin: var(--space-3) var(--space-5) 0;
+}
+.uni-dialog__operacao:last-child {
+  margin-bottom: var(--space-5);
+}
 .uni-dialog__footer {
   display: flex;
   flex-direction: column-reverse;
