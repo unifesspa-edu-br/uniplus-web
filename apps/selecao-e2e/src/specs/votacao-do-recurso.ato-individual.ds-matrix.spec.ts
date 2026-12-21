@@ -189,7 +189,7 @@ test.describe('Votação do recurso na banca de ato individual — matriz DS @ds
     });
   });
 
-  test('a votação declarada pela metade é recusada ao salvar, junto do critério', async ({
+  test('a votação incompleta é recusada junto do critério e no resumo', async ({
     page,
   }, testInfo) => {
     const mensagem =
@@ -215,7 +215,23 @@ test.describe('Votação do recurso na banca de ato individual — matriz DS @ds
     await expect.poll(() => servidor.fasesEnviadas.length).toBeGreaterThan(0);
     await expect(criterioDaVotacao(banca)).toHaveAttribute('aria-invalid', 'true');
     await expect(criterioDaVotacao(banca)).toHaveAccessibleDescription(new RegExp(mensagem));
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await expect(banca.locator('sel-recusas-do-campo').getByText(mensagem)).toBeVisible();
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toBeVisible();
+    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+      'uniplus.selecao.banca.votacao_do_recurso_incompleta',
+    );
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toContainText('uniplus.selecao.banca.votacao_do_recurso_incompleta');
+    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 

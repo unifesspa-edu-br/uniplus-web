@@ -30,8 +30,8 @@ import { quorumDaVotacao, REGRA_COLEGIADA } from '../support/regra-da-banca';
 
 /**
  * As recusas que a API devolve às bancas, de ponta a ponta na tela: na gravação, pela posição da
- * banca no que foi enviado; na publicação, pelo identificador que a API deu. A recusa aparece uma
- * vez só, junto do controle ou da banca que aponta; a de banca que saiu da tela vai ao bloco da
+ * banca no que foi enviado; na publicação, pelo identificador que a API deu. A recusa aparece
+ * junto do controle ou da banca que aponta; a de banca que saiu da tela vai ao bloco da
  * seção, com a nota que diz isso.
  *
  * O login usa o Keycloak local preparado; as recusas são servidas por rota, com o texto que
@@ -75,7 +75,7 @@ function analisesDaFase(): BancaDaFaseLida[] {
 }
 
 test.describe('Recusas da API às bancas — matriz DS @ds', () => {
-  test('a recusa da gravação a uma banca da etapa fica no controle dela, uma vez só', async ({
+  test('a recusa da gravação aparece no controle da banca da etapa e no resumo', async ({
     page,
   }, testInfo) => {
     const mensagem = 'O quórum não pode ser maior que o número de integrantes titulares.';
@@ -108,11 +108,26 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
       'aria-describedby',
       new RegExp(`(?:^|\\s)${idDaMensagem}(?:\\s|$)`),
     );
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toBeVisible();
+    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+      'uniplus.selecao.banca.quorum_fora_do_intervalo',
+    );
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toContainText('uniplus.selecao.banca.quorum_fora_do_intervalo');
+    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 
-  test('a definição parcial dos candidatos atendidos é recusada na banca que não os definiu', async ({
+  test('candidatos atendidos definidos só em parte geram recusa no campo da banca que não os definiu e no resumo', async ({
     page,
   }, testInfo) => {
     const mensagem =
@@ -142,14 +157,30 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     const segunda = bancaDaLista(lista, 'Banca de análise documental 2');
     await expect(segunda.getByRole('group', { name: 'Candidatos atendidos' })).toBeFocused();
     await expect(segunda.getByText(mensagem)).toBeVisible();
+    await expect(segunda.locator('sel-recusas-do-campo').getByText(mensagem)).toBeVisible();
     await expect(
       bancaDaLista(lista, 'Banca de análise documental 1').getByText(mensagem),
     ).toHaveCount(0);
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toBeVisible();
+    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+      'uniplus.selecao.banca_requerida.candidatos_atendidos_obrigatorios',
+    );
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toContainText('uniplus.selecao.banca_requerida.candidatos_atendidos_obrigatorios');
+    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 
-  test('a recusa da gravação a uma banca que saiu da tela vai ao bloco da seção, com a nota', async ({
+  test('a recusa da gravação a uma banca ausente aparece na seção e no resumo', async ({
     page,
   }, testInfo) => {
     const mensagem =
@@ -169,8 +200,24 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     await page.getByRole('button', { name: /Gravar e avançar/ }).click();
 
     await expect(lista.getByText(mensagem)).toBeVisible();
+    await expect(lista.locator('sel-recusas-do-campo').getByText(mensagem)).toBeVisible();
     await expect(lista.getByText(NOTA_DA_BANCA_AUSENTE)).toBeVisible();
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toBeVisible();
+    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+      'uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada',
+    );
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: mensagem }),
+    ).toContainText('uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada');
+    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 
