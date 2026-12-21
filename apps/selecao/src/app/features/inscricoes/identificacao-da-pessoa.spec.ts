@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { identificacaoDaPessoa, identificacaoNaLista } from './identificacao-da-pessoa';
+import {
+  identificacaoDaPessoa,
+  identificacaoNaLista,
+  valorInformado,
+} from './identificacao-da-pessoa';
 
 describe.each([
   [identificacaoDaPessoa, 'Sem permissão para ver o nome e o CPF'],
@@ -22,5 +26,14 @@ describe.each([
     expect(identificar(ausente, ausente)).toEqual({ nome: null, cpf: null, aviso });
     expect(identificar(ausente, 'cpf').nome).toBe('Nome não informado');
     expect(identificar('nome', ausente).cpf).toBeNull();
+  });
+});
+
+describe('valor informado', () => {
+  it.each([null, undefined, '', '   '])('considera %s ausente', (valor) => {
+    expect(valorInformado(valor)).toBeNull();
+  });
+  it('preserva o valor presente', () => {
+    expect(valorInformado('  Pessoa de Teste  ')).toBe('  Pessoa de Teste  ');
   });
 });

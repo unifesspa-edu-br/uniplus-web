@@ -21,6 +21,15 @@ export function inscricoesSemLinha(comDadosPessoais = true): Record<string, unkn
   }));
 }
 
+export function inscricoesSemLinhaComIdentificacaoVariada(): Record<string, unknown>[] {
+  const [fernanda, helena] = inscricoesSemLinha();
+  return [
+    fernanda,
+    { ...helena, nome: null },
+    { ...helena, id: 'sem-identificacao', nome: null, cpf: null },
+  ];
+}
+
 export function responderInscricoesSemLinha(
   requisicao: Request,
   cenario: Cenario,
