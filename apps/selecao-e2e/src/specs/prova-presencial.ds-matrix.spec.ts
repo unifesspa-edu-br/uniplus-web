@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { PROCESSO_PUBLICADO_DA_MEDICINA } from '../fixtures/consulta-da-medicina';
 import { ApiDaProvaPresencial, MARABA, PALMAS } from '../support/api-da-prova-presencial';
@@ -55,6 +55,18 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     await gravar(page);
     await confirmarRemocao(page, api);
     await expect.poll(() => api.puts).toEqual([{ temProvaPresencial: false, municipios: [] }]);
+  });
+
+  test('mantém o foco na caixa após recusar a gravação confirmada', async ({ page }, info) => {
+    await recusarRemocaoConfirmada(page, info);
+    const botao = page.getByRole('button', { name: 'Gravar e avançar' });
+    const caixa = page
+      .locator('.step-error')
+      .and(page.getByRole('group', { name: 'Há 1 erro no formulário' }));
+    await expect(caixa).toBeFocused();
+    await esperarRolagem(caixa);
+    await expect(caixa).toBeFocused();
+    await expect(botao).not.toBeFocused();
   });
 
   for (const codigo of [
@@ -262,4 +274,32 @@ function campoDaRecusa(page: Page, codigo: string) {
   return codigo === 'MunicipioRepetido'
     ? lista(page).getByRole('listitem')
     : page.locator('sel-municipios-de-prova');
+}
+
+async function esperarRolagem(caixa: Locator): Promise<void> {
+  let posicaoAnterior = '';
+  let repeticoes = 0;
+  await expect
+    .poll(
+      async () => {
+        const posicao = JSON.stringify(await caixa.boundingBox());
+        repeticoes = posicao === posicaoAnterior ? repeticoes + 1 : 0;
+        posicaoAnterior = posicao;
+        return repeticoes;
+      },
+      { intervals: [100] },
+    )
+    .toBeGreaterThanOrEqual(3);
+}
+
+async function recusarRemocaoConfirmada(page: Page, info: TestInfo): Promise<void> {
+  const api = new ApiDaProvaPresencial();
+  api.declaracao = { temProvaPresencial: true, municipios: [MARABA] };
+  recusar(api, 'MunicipiosSemProvaPresencial');
+  await abrir(page, info, api);
+  await escolher(page, 'Sem prova presencial');
+  await page.getByRole('button', { name: 'Gravar e avançar' }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Município de prova será removido' });
+  await dialogo.getByRole('button', { name: 'Confirmar e gravar' }).click();
+  await expect(dialogo).toBeHidden();
 }
