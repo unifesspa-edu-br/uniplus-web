@@ -1,8 +1,8 @@
 import { paginaDoErro, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
-/** A recusa que o resumo diz, com o `field` que a API deu quando ela veio de um campo. */
-export type RecusaNoResumo = RecusaDoCampo & { readonly campo?: string; readonly lugar?: string };
+/** A recusa apresentada no resumo. */
+export type RecusaNoResumo = RecusaDoCampo & { readonly lugar?: string };
 
 export function textoDaRecusaNoResumo(recusa: RecusaNoResumo): string {
   const mensagem =
@@ -12,15 +12,9 @@ export function textoDaRecusaNoResumo(recusa: RecusaNoResumo): string {
   return `${recusa.lugar ? `${recusa.lugar}: ` : ''}${mensagem}${codigo}`;
 }
 
-/** O mesmo campo, código e mensagem é uma recusa só; a primeira da lista vale. */
-function semRepeticao(recusas: readonly RecusaNoResumo[]): RecusaNoResumo[] {
-  const vistas = new Set<string>();
-  return recusas.filter((recusa) => {
-    const chave = `${recusa.campo ?? ''}\u0000${recusa.codigo}\u0000${recusa.mensagem}`;
-    if (vistas.has(chave)) return false;
-    vistas.add(chave);
-    return true;
-  });
+/** Mantém a primeira ocorrência de cada linha. */
+export function linhasSemRepeticao(linhas: readonly string[]): string[] {
+  return [...new Set(linhas)];
 }
 
 /** O nome visível do lugar que o `field` de uma causa aponta, quando a tela o conhece. */
@@ -35,10 +29,9 @@ export function resumoDasCausas(
     codigo: causa.code,
     mensagem: causa.message,
     pagina: paginaDoErro(problema, causa.code),
-    campo: causa.field,
     lugar: causa.field === undefined ? undefined : lugarDoCampo(causa.field, causa.code),
   }));
-  return semRepeticao(recusas).map(textoDaRecusaNoResumo);
+  return linhasSemRepeticao(recusas.map(textoDaRecusaNoResumo));
 }
 
 /** O que a recusa diz da gravação como um todo, a partir do `code` da resposta. */
