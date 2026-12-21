@@ -157,6 +157,7 @@ describe('regras da decisão', () => {
       alvo: { ocorrenciaId: umConflito().ocorrenciaId, ofertaCursoId: umCurso().oferta.id },
       numeroDaLinha: 12,
       justificativa: 'motivo',
+      aoAceitar: expect.any(Function),
     });
   });
   it('impede novo envio enquanto o registro está pendente', async () => {
@@ -214,7 +215,10 @@ describe('regras da decisão', () => {
 
 describe('resultado do registro', () => {
   it('anuncia a decisão registrada, limpa a justificativa e foca a decisão vigente', async () => {
-    registrar.mockResolvedValue({ estado: 'registrada', decisao: vigente });
+    registrar.mockImplementation(async (pedido) => {
+      pedido.aoAceitar(12);
+      return { estado: 'registrada' };
+    });
     const fixture = montar();
     const raiz = fixture.nativeElement as HTMLElement;
     document.body.append(raiz);
@@ -222,6 +226,8 @@ describe('resultado do registro', () => {
     fixture.detectChanges();
     confirmar(raiz);
     fixture.componentRef.setInput('curso', umCurso({ decisaoVigente: vigente }));
+    fixture.componentRef.setInput('conflito', umConflito());
+    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     await fixture.whenStable();

@@ -6,16 +6,19 @@
   @if (curso().linhaIndicada !== null) {
     <p>Linha indicada pelo sistema: {{ curso().linhaIndicada }}.</p>
   }
+  @if (!desatualizada() && curso().decisaoVigente; as decisao) {
+    <p #tituloVigente [id]="prefixoDoId() + '-decisao-vigente'" tabindex="-1">
+      Decisão vigente: linha {{ decisao.numeroDaLinha }}, por
+      {{ decisao.decididoPorNome || 'autor não informado' }}, em
+      {{ decisao.decididoEm | dateBr: 'datetime' }}.
+    </p>
+    @if (decisao.justificativa) {
+      <ui-valor-em-consulta rotulo="Justificativa" [valor]="decisao.justificativa" />
+    }
+  }
   @if (linhasEscolhiveis(curso()).length === 0) {
     <p>Nenhuma linha concorre neste curso. Não há o que decidir aqui.</p>
   } @else {
-    @if (curso().decisaoVigente; as decisao) {
-      <p #tituloVigente [id]="prefixoDoId() + '-decisao-vigente'" tabindex="-1">
-        Decisão vigente: linha {{ decisao.numeroDaLinha }}, por
-        {{ decisao.decididoPorNome || 'autor não informado' }}, em
-        {{ decisao.decididoEm | dateBr: 'datetime' }}.
-      </p>
-    }
     @if (podeResolver() && conflito().situacao.editavel) {
       <div #formulario class="decisao__formulario">
         <ui-escolha-com-explicacao
@@ -61,11 +64,17 @@
     } @else if (podeResolver() && !conflito().situacao.editavel) {
       <p>O período da fase da banca está fechado: a decisão só pode ser lida, não alterada.</p>
     }
-    @if (registrada() !== null) {
-      <p role="status">Decisão registrada: linha {{ registrada() }}.</p>
-    }
-    @if (recusa(); as recusaAtual) {
-      <sel-alerta-de-recusa [recusa]="recusaAtual" />
-    }
+  }
+  @if (registroNaTela(); as registro) {
+    <p #status role="status" tabindex="-1">
+      {{
+        'Decisão registrada: linha ' +
+          registro.numeroDaLinha +
+          (desatualizada() ? '. A tela ainda não mostra a consulta atualizada.' : '.')
+      }}
+    </p>
+  }
+  @if (recusa(); as recusaAtual) {
+    <sel-alerta-de-recusa [recusa]="recusaAtual" />
   }
 </section>
