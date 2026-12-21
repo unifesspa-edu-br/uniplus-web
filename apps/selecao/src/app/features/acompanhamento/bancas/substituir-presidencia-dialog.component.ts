@@ -86,6 +86,8 @@ let semente = 0;
   templateUrl: './substituir-presidencia-dialog.component.html',
 })
 export class SubstituirPresidenciaDialogComponent {
+  protected readonly fraseDaOperacao =
+    'Aguarde o registro da substituição da presidência terminar.';
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 

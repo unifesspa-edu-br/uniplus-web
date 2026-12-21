@@ -1,8 +1,9 @@
 <ui-dialog
+  #dialogo
   [(visible)]="aberto"
   heading="Registrar substituição da presidência"
   size="largo"
-  [dismissible]="!envio().enviando()"
+  [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
 >
   <div [id]="idDoCorpo">
     <sel-recusa-no-dialogo
@@ -20,7 +21,7 @@
     <fieldset
       [attr.aria-describedby]="
         envio().enviando()
-          ? idDoCorpo + '-andamento'
+          ? dialogo.idDaOperacao
           : envio().incerta()
             ? idDoCorpo + '-sem-resposta'
             : null
@@ -69,15 +70,12 @@
       />
     </fieldset>
   </div>
-  <p role="status" class="sr-only" [id]="idDoCorpo + '-andamento'">
-    {{ envio().enviando() ? 'Registrando a substituição…' : '' }}
-  </p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
       [attr.aria-disabled]="envio().enviando() ? 'true' : null"
-      [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+      [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
       (click)="cancelar()"
     >
       Cancelar
@@ -87,7 +85,7 @@
       class="btn btn--primary"
       [attr.aria-disabled]="envio().enviando() ? 'true' : null"
       [attr.aria-busy]="envio().enviando() ? 'true' : null"
-      [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+      [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
       (click)="registrar()"
     >
       @if (envio().enviando()) {
