@@ -4,6 +4,7 @@ import type { CertameNaVitrineDto } from '@uniplus/shared-data/selecao';
 import { TagComponent } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
+import { CopiarLinkPublicacoesComponent } from './copiar-link-publicacoes';
 import { CertamePublicacoesComponent } from '../publicacoes/certame-publicacoes';
 import type { PublicacoesDoItem } from './publicacoes-da-vitrine';
 import {
@@ -20,7 +21,13 @@ import {
 @Component({
   selector: 'li[ptlCertameEmLinha]',
   standalone: true,
-  imports: [RouterLink, DateBrPipe, TagComponent, CertamePublicacoesComponent],
+  imports: [
+    RouterLink,
+    DateBrPipe,
+    TagComponent,
+    CertamePublicacoesComponent,
+    CopiarLinkPublicacoesComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'edital-row' },
   templateUrl: './certame-em-linha.component.html',

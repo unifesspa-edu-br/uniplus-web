@@ -6,7 +6,7 @@ import {
   computed,
   input,
   output,
-  signal,
+  linkedSignal,
   viewChild,
 } from '@angular/core';
 import {
@@ -56,13 +56,17 @@ export class CertamePublicacoesComponent {
   readonly certameId = input.required<string>();
   /** Nome do certame — some no nome acessível do botão e da região, pra distinguir um item do outro (WCAG 2.4.9). */
   readonly certameNome = input('');
+  readonly abertoInicialmente = input(false);
   readonly publicacoes = input<PublicacoesDoCertame | undefined>(undefined);
   readonly carregando = input(false);
   readonly erro = input(false);
   /** Pede de novo as publicações; quem as lê ligou `carregando` e `erro` antes de a espera começar. */
   readonly recarregar = output<void>();
 
-  protected readonly aberto = signal(false);
+  protected readonly aberto = linkedSignal({
+    source: () => [this.certameId(), this.abertoInicialmente()] as const,
+    computation: ([, aberto]) => aberto,
+  });
   private readonly botao = viewChild<ElementRef<HTMLButtonElement>>('botao');
 
   /**

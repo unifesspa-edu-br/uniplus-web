@@ -4,7 +4,7 @@ import { CertamePublicacoesComponent } from './certame-publicacoes';
 import { medicina } from './certame-publicacoes.testing';
 
 describe('apresentações de publicações', () => {
-  it('distingue os ids e as referências de duas listas de publicações do mesmo processo', () => {
+  it('abre o painel solicitado, fecha ao clicar e distingue IDs e referências do mesmo certame', () => {
     TestBed.configureTestingModule({ imports: [CertamePublicacoesComponent] });
     const primeira = TestBed.createComponent(CertamePublicacoesComponent);
     const segunda = TestBed.createComponent(CertamePublicacoesComponent);
@@ -13,14 +13,11 @@ describe('apresentações de publicações', () => {
       [segunda, 'lista'],
     ] as const) {
       fixture.componentRef.setInput('certameId', id + '-certame');
+      fixture.componentRef.setInput('abertoInicialmente', true);
       fixture.componentRef.setInput('publicacoes', medicina);
     }
     primeira.detectChanges();
     segunda.detectChanges();
-    for (const fixture of [primeira, segunda]) {
-      (fixture.nativeElement as HTMLElement).querySelector('button')?.click();
-      fixture.detectChanges();
-    }
     const hosts = [primeira.nativeElement as HTMLElement, segunda.nativeElement as HTMLElement];
     const ids = hosts.map((host) =>
       Array.from(host.querySelectorAll('[id]'), (elemento) => elemento.id),
@@ -33,5 +30,13 @@ describe('apresentações de publicações', () => {
         expect(host.querySelector(`[id="${id}"]`)).not.toBeNull();
       }
     }
+    const botao = hosts[0].querySelector<HTMLButtonElement>('button') as HTMLButtonElement;
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+    botao.click();
+    primeira.detectChanges();
+    expect(botao.getAttribute('aria-expanded')).toBe('false');
+    primeira.componentRef.setInput('certameId', 'outro');
+    primeira.detectChanges();
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
   });
 });

@@ -1,0 +1,19 @@
+<section class="card" aria-labelledby="processo-compartilhado-titulo">
+  <h2 class="card__title" #titulo id="processo-compartilhado-titulo" tabindex="-1">
+    {{ consulta.data()?.nome ?? 'Publicações do processo' }}
+  </h2>
+  <div role="status" aria-live="polite" [attr.aria-busy]="consulta.isLoading()">
+    @if (consulta.isLoading()) { Carregando processo… } @else if (consulta.problem()?.status ===
+    404) { Processo indisponível. }
+  </div>
+  <ui-falha-de-leitura titulo="Não foi possível carregar o processo" [leitura]="leitura" />
+  @if (consulta.data(); as certame) {
+  <ptl-copiar-link-publicacoes [identificador]="certame.identificador" [nome]="certame.nome" />
+  <ptl-certame-publicacoes
+    [certameId]="'link-' + certame.identificador"
+    [certameNome]="certame.nome"
+    [publicacoes]="publicacoes()"
+    [abertoInicialmente]="true"
+  />
+  }
+</section>

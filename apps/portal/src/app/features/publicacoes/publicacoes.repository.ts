@@ -55,7 +55,7 @@ export class PublicacoesRepository {
   }
 }
 
-function paraPublicacoes(certame: CertamePublicoResponse): PublicacoesDoCertame {
+export function paraPublicacoes(certame: CertamePublicoResponse): PublicacoesDoCertame {
   return {
     ...(certame.documentoEditalUrl ? { documentoEditalUrl: certame.documentoEditalUrl } : {}),
     ...(certame.aviso ? { aviso: certame.aviso } : {}),
