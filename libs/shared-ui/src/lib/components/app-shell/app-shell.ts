@@ -15,6 +15,7 @@ export interface UiShellNavItem {
   routerLink?: string | readonly unknown[];
   exact?: boolean;
   disabled?: boolean;
+  badge?: number;
 }
 
 export interface UiShellNavGroup {
@@ -82,11 +83,29 @@ let shellIdSeed = 0;
                       <i [class]="'pi ' + item.icon" aria-hidden="true"></i>
                     }
                     <span>{{ item.label }}</span>
+                    @if (item.badge !== undefined && item.badge > 0) {
+                      <span
+                        class="sidebar__badge"
+                        [attr.aria-label]="
+                          item.badge + (item.badge === 1 ? ' pendência' : ' pendências')
+                        "
+                        >{{ item.badge }}</span
+                      >
+                    }
                   </a>
                 } @else {
                   <span class="sidebar__link is-disabled" aria-disabled="true">
                     <i [class]="'pi ' + (item.icon ?? 'pi-circle')" aria-hidden="true"></i>
                     <span>{{ item.label }}</span>
+                    @if (item.badge !== undefined && item.badge > 0) {
+                      <span
+                        class="sidebar__badge"
+                        [attr.aria-label]="
+                          item.badge + (item.badge === 1 ? ' pendência' : ' pendências')
+                        "
+                        >{{ item.badge }}</span
+                      >
+                    }
                   </span>
                 }
               }

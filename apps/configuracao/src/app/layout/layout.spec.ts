@@ -8,6 +8,7 @@ import {
   PermissoesService,
   UserContextService,
   type EstadoDosPerfis,
+  AUTORIZACAO_BASE_PATH,
 } from '@uniplus/shared-auth/bootstrap';
 import { LayoutComponent } from './layout';
 
@@ -69,6 +70,7 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
         { provide: PerfisDeAcessoService, useValue: perfisStub },
         { provide: UserContextService, useValue: userContextStub },
         { provide: PermissoesService, useValue: permissoesStub },
+        { provide: AUTORIZACAO_BASE_PATH, useValue: 'http://api.test' },
       ],
     }).compileComponents();
   });

@@ -169,6 +169,19 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.sidebar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-warning-500);
+  color: #111827;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
+}
 @media (min-width: 1024px) {
   /* A quebra de linha só vale com o menu aberto e estável: durante a troca de largura e com o
      menu recolhido o rótulo fica numa linha só, senão quebra letra a letra. */
