@@ -18,6 +18,7 @@ export type ResourceDoCatalogoDto = components['schemas']['ResourceDoCatalogoRes
 export type ModuloDoCatalogoDto = components['schemas']['ModuloDoCatalogoResponse'];
 export type DadosDaVersaoRequest = components['schemas']['DadosDaVersaoRequest'];
 export type RemoverPermissoesRequest = components['schemas']['RemoverPermissoesRequest'];
+export type TotaisDasFilasDeAcessoDto = components['schemas']['TotaisDasFilasDeAcessoDto'];
 
 /** Cliente dos perfis de acesso: leitura, criação, remoção de permissões. */
 @Injectable({ providedIn: 'root' })
