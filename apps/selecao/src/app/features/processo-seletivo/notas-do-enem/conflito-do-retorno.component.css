@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.conflito {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.conflito__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.conflito dl,
+.conflito p,
+.conflito h3 {
+  margin: 0;
+}
+.conflito dt {
+  font-weight: var(--weight-semibold);
+}
+.conflito dd {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
