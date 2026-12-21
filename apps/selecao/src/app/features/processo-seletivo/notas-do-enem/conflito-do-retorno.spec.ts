@@ -12,11 +12,29 @@ import {
   nomeDoCurso,
   pendentesDoLote,
   resumoDoNumeroDoEnem,
+  resumoDosPendentes,
+  situacaoDoConflito,
   valorDaLinhaNoCurso,
 } from './conflito-do-retorno';
 import { umConflito, umCurso, umaLinha } from './conflito-do-retorno.testing';
 
 describe('regras do conflito', () => {
+  it('descreve a situação e resume os pendentes', () => {
+    expect(situacaoDoConflito(umConflito())).toBe('Pendente de decisão');
+    expect(
+      situacaoDoConflito(
+        umConflito({ situacao: { vigente: true, pendente: false, editavel: false } }),
+      ),
+    ).toBe('Decidido');
+    expect(
+      situacaoDoConflito(
+        umConflito({ situacao: { vigente: false, pendente: true, editavel: false } }),
+      ),
+    ).toBe('Importação que já não vale');
+    expect(resumoDosPendentes(0, 1)).toBe('Nenhum conflito pendente de 1.');
+    expect(resumoDosPendentes(1, 1)).toBe('1 conflito pendente de 1.');
+    expect(resumoDosPendentes(1234, 2000)).toBe('1.234 conflitos pendentes de 2.000.');
+  });
   it('ordena pendentes e inscrições e conta pendentes', () => {
     const primeiro = umConflito();
     const ultimo = umConflito({

@@ -2,6 +2,7 @@ import {
   OFERTA_NAO_IDENTIFICADA,
   type ConflitoDoRetornoDoInepDto,
 } from '@uniplus/shared-data/selecao';
+import { formatarNumeroPtBr } from '@uniplus/shared-utils';
 import {
   podeResolverConflitoDoInep,
   type CapacidadesNaBanca,
@@ -26,6 +27,15 @@ export function conflitosDoLote(
 }
 export function pendentesDoLote(conflitos: readonly ConflitoDoRetornoDoInepDto[]): number {
   return conflitos.filter((conflito) => conflito.situacao.pendente).length;
+}
+export function situacaoDoConflito(conflito: ConflitoDoRetornoDoInepDto): string {
+  if (!conflito.situacao.vigente) return 'Importação que já não vale';
+  return conflito.situacao.pendente ? 'Pendente de decisão' : 'Decidido';
+}
+export function resumoDosPendentes(pendentes: number, total: number): string {
+  const quantidade = pendentes === 0 ? 'Nenhum' : formatarNumeroPtBr(pendentes);
+  const nome = pendentes <= 1 ? 'conflito pendente' : 'conflitos pendentes';
+  return `${quantidade} ${nome} de ${formatarNumeroPtBr(total)}.`;
 }
 export function cursosEmOrdem(conflito: ConflitoDoRetornoDoInepDto): CursoDoConflito[] {
   return [...conflito.cursos].sort(

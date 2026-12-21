@@ -23,6 +23,7 @@ export type TipoDeGrupo = 'ausente' | 'linhaSemInscrito' | 'conflito' | 'outras'
 
 /** Quem o lote aponta: o inscrito (nulo na linha sem inscrito) e as linhas do arquivo em que aparece. */
 export interface LinhaDeOcorrencia {
+  readonly inscricaoId: string | null;
   readonly inscricao: string | null;
   readonly candidato: string | null;
   readonly cpf: string | null;
@@ -60,7 +61,7 @@ const DESCRICAO: Readonly<Record<TipoDeGrupo, { rotulo: string; texto: string }>
   conflito: {
     rotulo: 'Conflitos',
     texto:
-      'O inscrito tem mais de uma linha diferente no arquivo e fica sem nota até o CEPS conferir.',
+      'O inscrito tem mais de uma linha diferente no arquivo e fica sem nota até a banca de importação das notas do INEP decidir qual linha vale em cada curso.',
   },
   outras: {
     rotulo: 'Outras ocorrências',
@@ -106,6 +107,7 @@ function rotuloDoSexo(codigo: string | null | undefined): string | null {
 
 function daOcorrencia(ocorrencia: OcorrenciaDoLoteDto): LinhaDeOcorrencia {
   return {
+    inscricaoId: ocorrencia.inscricaoId ?? null,
     inscricao: ocorrencia.numeroDeInscricao,
     candidato: ocorrencia.nomeDoCandidato,
     cpf: ocorrencia.cpfMascarado,
@@ -118,6 +120,7 @@ function daOcorrencia(ocorrencia: OcorrenciaDoLoteDto): LinhaDeOcorrencia {
 
 function doAusente(ausente: AusenteDoLoteDto): LinhaDeOcorrencia {
   return {
+    inscricaoId: ausente.inscricaoId ?? null,
     inscricao: ausente.numeroDeInscricao,
     candidato: ausente.nomeDoCandidato,
     cpf: ausente.cpfMascarado,
