@@ -34,12 +34,21 @@ function fasesEnviadas(): Fase[] {
   return JSON.parse(readFileSync(join(diretorio, 'saida'), 'utf8')) as Fase[];
 }
 
+function executarComClassificacao(): Fase[] {
+  const resultado = executar({
+    fimDaInscricaoEmMinutos: 5,
+    faseDeClassificacaoAbertaPorHoras: 2,
+  });
+  expect(resultado.status).toBe(0);
+  return fasesEnviadas();
+}
+
 describe('ajustes do roteiro da API', () => {
   beforeEach(() => {
     diretorio = mkdtempSync(join(tmpdir(), 'roteiro-api-'));
     writeFileSync(
       join(diretorio, 'roteiro.sh'),
-      `api_get() { :; }
+      `api_get() { echo 'Desvio para documentos exigidos' >&2; return 1; }
 api() { printf '%s' "$3" > "$SAIDA"; }
 main() { api PUT /cronograma-fases '${JSON.stringify(fases)}'; echo PROCESSO_ID=12345678-1234-1234-1234-123456789abc; }
 `,
@@ -47,24 +56,46 @@ main() { api PUT /cronograma-fases '${JSON.stringify(fases)}'; echo PROCESSO_ID=
   });
   afterEach(() => rmSync(diretorio, { recursive: true, force: true }));
 
-  it('ajusta a inscrição e a fase de classificação', () => {
+  it('encerra a inscrição daqui a cinco minutos', () => {
     const antes = Date.now();
-    const resultado = executar({
-      fimDaInscricaoEmMinutos: 5,
-      faseDeClassificacaoAbertaPorHoras: 2,
-    });
+    const enviadas = executarComClassificacao();
     const depois = Date.now();
-    expect(resultado.status).toBe(0);
-    const enviadas = fasesEnviadas();
-    expect(enviadas[0].fim).toMatch(/-03:00$/);
-    expect(enviadas[1].inicio).toMatch(/-03:00$/);
-    expect(enviadas[1].fim).toMatch(/-03:00$/);
     const fim = Date.parse(enviadas[0].fim);
     expect(fim).toBeGreaterThanOrEqual(antes + 300_000 - 1000);
     expect(fim).toBeLessThanOrEqual(depois + 300_000);
-    expect(Date.parse(enviadas[1].inicio) - fim).toBe(1000);
-    expect(Date.parse(enviadas[1].fim) - fim).toBe(7_200_000);
-    expect(enviadas[2]).toEqual(fases[2]);
+  });
+
+  it('inicia a classificação um segundo após o fim da inscrição', () => {
+    const enviadas = executarComClassificacao();
+    expect(Date.parse(enviadas[1].inicio) - Date.parse(enviadas[0].fim)).toBe(1000);
+  });
+
+  it('encerra a classificação duas horas após o fim da inscrição', () => {
+    const enviadas = executarComClassificacao();
+    expect(Date.parse(enviadas[1].fim) - Date.parse(enviadas[0].fim)).toBe(7_200_000);
+  });
+
+  it('preserva a fase restante', () => {
+    expect(executarComClassificacao()[2]).toEqual(fases[2]);
+  });
+
+  it('envia as datas ajustadas com fuso -03:00', () => {
+    const enviadas = executarComClassificacao();
+    const dataIso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-03:00$/;
+    expect(enviadas[0].fim).toMatch(dataIso);
+    expect(enviadas[1].inicio).toMatch(dataIso);
+    expect(enviadas[1].fim).toMatch(dataIso);
+  });
+
+  it('preserva o cronograma quando só documentos exigidos são ajustados', () => {
+    const resultado = executar({
+      documentosExigidos: [
+        { codigoDoTipo: 'RG', formularioCodigo: 'INSCRICAO', faseCodigo: 'INSCRICAO' },
+      ],
+    });
+    expect(resultado.status).toBe(0);
+    expect(resultado.stderr).not.toContain('Desvio para documentos exigidos');
+    expect(fasesEnviadas()).toEqual(fases);
   });
 
   it('preserva a classificação quando o ajuste não foi pedido', () => {
