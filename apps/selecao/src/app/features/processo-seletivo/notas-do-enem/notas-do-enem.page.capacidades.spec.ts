@@ -11,6 +11,7 @@ import {
   escolherEdicao,
   providersDaTela,
   ROTA_EDICAO,
+  ROTA_EDICOES,
   selecionarEdicao,
   tick,
 } from './notas-do-enem.testing';
@@ -40,6 +41,13 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
 
   const titulos = (host: HTMLElement): string[] =>
     Array.from(host.querySelectorAll('h2'), (titulo) => titulo.textContent?.trim() ?? '');
+
+  function verificarFaltaDeAcesso(host: HTMLElement): void {
+    expect(host.textContent).toContain('Sem acesso às edições do ENEM neste processo');
+    expect(host.querySelector('sel-envio-ao-inep')).toBeNull();
+    expect(host.querySelector('sel-importacao-de-notas')).toBeNull();
+    controller.expectNone(ROTA_EDICOES);
+  }
 
   async function escolherRetorno(tela: Awaited<ReturnType<typeof abrirTela>>, envios: boolean) {
     selecionarEdicao(tela.host, 'retorno', '2025');
@@ -79,19 +87,14 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     expect(tela.host.querySelector('sel-historico-de-importacoes')).toBeNull();
   });
 
-  it('mostra o aviso e o histórico quando não pode consultar envios', async () => {
-    const tela = await abrirCom({ importarRetornoDoInep: true, consultarRetornoDoInep: true });
-    await escolherRetorno(tela, false);
-    expect(tela.host.textContent).toContain('Importação indisponível para o seu acesso');
-    expect(tela.host.querySelector('ui-file-upload')).toBeNull();
-    expect(tela.host.querySelector('sel-historico-de-importacoes')).not.toBeNull();
+  it('informa a falta de acesso às edições para quem importa e consulta retornos', async () => {
+    const { host } = await abrirCom({ importarRetornoDoInep: true, consultarRetornoDoInep: true });
+    verificarFaltaDeAcesso(host);
   });
 
-  it('mostra apenas o aviso quando só pode importar', async () => {
+  it('informa a falta de acesso às edições para quem só pode importar', async () => {
     const { host } = await abrirCom({ importarRetornoDoInep: true });
-    expect(host.textContent).toContain('Importação indisponível para o seu acesso');
-    expect(host.querySelector('sel-seletor-de-edicao')).toBeNull();
-    expect(host.querySelector('ui-file-upload')).toBeNull();
+    verificarFaltaDeAcesso(host);
   });
 
   it('não apresenta importação para quem só consulta envios', async () => {
@@ -99,15 +102,25 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     expect(host.querySelector('sel-importacao-de-notas')).toBeNull();
   });
 
-  it('a presidência vê o envio e a importação com tudo o que opera, sem os históricos', async () => {
+  it('informa a falta de acesso às edições para quem gera e importa', async () => {
     const { host } = await abrirCom({ gerarEnvioAoInep: true, importarRetornoDoInep: true });
+    verificarFaltaDeAcesso(host);
+  });
 
-    expect(titulos(host)).toEqual(['Enviar CPFs ao INEP', 'Importar o retorno do INEP']);
-    expect(host.textContent).toContain('Gerar envio');
-    expect(host.textContent).not.toContain('Importar notas');
-    expect(host.textContent).toContain('Importação indisponível para o seu acesso');
-    expect(host.querySelector('sel-historico-de-envios')).toBeNull();
-    expect(host.querySelector('sel-historico-de-importacoes')).toBeNull();
+  it('permite gerar e importar com consulta de envios, sem histórico de importações', async () => {
+    const tela = await abrirCom({
+      gerarEnvioAoInep: true,
+      importarRetornoDoInep: true,
+      consultarEnviosDoInep: true,
+    });
+    await escolherEdicao(controller, tela, 'envio');
+    expect(titulos(tela.host)).toEqual(['Enviar CPFs ao INEP', 'Importar o retorno do INEP']);
+    expect(tela.host.querySelector('sel-envio-ao-inep button.btn--primary')?.textContent).toContain(
+      'Gerar envio',
+    );
+    expect(tela.host.textContent).not.toContain('Importação indisponível para o seu acesso');
+    expect(tela.host.querySelector('sel-historico-de-envios')).not.toBeNull();
+    expect(tela.host.querySelector('sel-historico-de-importacoes')).toBeNull();
   });
 
   it('quem só consulta vê os históricos, sem leiaute, arquivo nem botões que operam', async () => {
@@ -128,30 +141,19 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     expect(host.querySelector('sel-orientacoes-do-enem')).toBeNull();
   });
 
-  it('quem só consulta o retorno não vê o cartão do envio', async () => {
-    const tela = await abrirCom({ consultarRetornoDoInep: true });
-    await escolherRetorno(tela, false);
-    const { host } = tela;
-
-    expect(titulos(host)).toEqual(['Retorno do INEP importado']);
-    expect(host.textContent).not.toContain('Importação indisponível para o seu acesso');
-    expect(host.querySelector('sel-envio-ao-inep')).toBeNull();
+  it('informa a falta de acesso às edições para quem só consulta o retorno', async () => {
+    const { host } = await abrirCom({ consultarRetornoDoInep: true });
+    verificarFaltaDeAcesso(host);
   });
 
-  it('quem só resolve vê o cartão sem formulários nem consulta de lotes', async () => {
+  it('informa a falta de acesso às edições para quem só resolve conflitos', async () => {
     const { host } = await abrirCom({ resolverConflitoDoInep: true });
-    expect(host.querySelector('sel-importacao-de-notas')).not.toBeNull();
-    expect(host.querySelector('sel-envio-ao-inep')).toBeNull();
-    expect(host.querySelector('ui-file-upload')).toBeNull();
-    expect(host.querySelector('sel-seletor-de-leiaute')).toBeNull();
-    controller.expectNone(`${ROTA_EDICAO}/lotes-de-notas`);
+    verificarFaltaDeAcesso(host);
   });
 
-  it('quem só gera o envio não vê o cartão da importação', async () => {
+  it('informa a falta de acesso às edições para quem só gera o envio', async () => {
     const { host } = await abrirCom({ gerarEnvioAoInep: true });
-
-    expect(titulos(host)).toEqual(['Enviar CPFs ao INEP']);
-    expect(host.querySelector('sel-importacao-de-notas')).toBeNull();
+    verificarFaltaDeAcesso(host);
   });
 
   it('sem nenhuma capacidade, nenhum cartão aparece', async () => {

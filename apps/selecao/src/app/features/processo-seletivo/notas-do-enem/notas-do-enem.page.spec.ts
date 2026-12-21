@@ -7,6 +7,11 @@ import { NotasDoEnemPage } from './notas-do-enem.page';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
 import {
   ROTA_EDICAO,
+  ROTA_EDICOES,
+  ROTA_SNAPSHOT,
+  TODAS_AS_CAPACIDADES,
+  capacidadesDaTela,
+  edicaoDoEnem,
   ROTA_LEIAUTES,
   ROTA_PROCESSO,
   abrirTela,
@@ -26,6 +31,7 @@ describe('NotasDoEnemPage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [NotasDoEnemPage], providers: providersDaTela() });
     controller = TestBed.inject(HttpTestingController);
+    capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
   });
 
   afterEach(() => {
@@ -38,8 +44,9 @@ describe('NotasDoEnemPage', () => {
   async function abrir(
     lido: ReturnType<typeof processo>,
     publicada: ReturnType<typeof snapshotVigente> | null = snapshotVigente(),
+    resposta: { edicoes?: readonly string[]; falha?: boolean } = {},
   ): Promise<void> {
-    ({ fixture, host } = await abrirTela(controller, lido, {}, publicada));
+    ({ fixture, host } = await abrirTela(controller, lido, {}, publicada, resposta));
   }
 
   const texto = (): string => host.textContent ?? '';
@@ -67,7 +74,7 @@ describe('NotasDoEnemPage', () => {
   });
 
   it('o processo sem edições declaradas diz que não há o que escolher', async () => {
-    await abrir(processo(), snapshotVigente({ edicoes: [] }));
+    await abrir(processo(), snapshotVigente(), { edicoes: [] });
 
     expect(texto()).toContain('O processo não declara edições do ENEM');
   });
@@ -80,9 +87,71 @@ describe('NotasDoEnemPage', () => {
 
   it('uma configuração que removeu a edição depois da publicação não tira a edição publicada da tela', async () => {
     // A configuração administrativa já não declara a edição 2025; a publicada ainda a declara.
-    await abrir(processo(), snapshotVigente({ edicoes: ['2025'] }));
+    await abrir(processo(), snapshotVigente(), { edicoes: ['2025'] });
 
     expect(Array.from(seletor().options).map((o) => o.value)).toEqual(['', '2025']);
+  });
+
+  it('mostra as edições recebidas da banca quando a configuração não traz opções', async () => {
+    expect('opcoesDosDados' in snapshotVigente().configuracao).toBe(false);
+    await abrir(processo(), snapshotVigente(), { edicoes: ['2022', '2023'] });
+    expect(Array.from(seletor().options).map((opcao) => opcao.value)).toEqual(['', '2022', '2023']);
+    expect(texto()).not.toContain('O processo não declara edições do ENEM');
+  });
+
+  it('sem acesso à consulta informa que não há acesso às edições', async () => {
+    capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: false });
+    await abrir(processo());
+    expect(texto()).toContain('Sem acesso às edições do ENEM neste processo');
+    expect(texto()).not.toContain('O processo não declara edições do ENEM');
+    expect(host.querySelector('sel-seletor-de-edicao')).toBeNull();
+  });
+
+  it('sem etapa do ENEM a ausência de etapa prevalece sobre a falta de acesso', async () => {
+    capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: false });
+    await abrir(processo(), snapshotVigente({ etapaDoEnem: false }));
+    expect(texto()).toContain('Este processo não tem etapa de nota do ENEM');
+  });
+
+  it('pede a lista vazia com o tipo de mídia das edições', async () => {
+    fixture = TestBed.createComponent(NotasDoEnemPage);
+    host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    controller.expectOne(ROTA_PROCESSO).flush(processo());
+    controller
+      .match((pedido) => pedido.url === ROTA_LEIAUTES)
+      .forEach((pedido) => pedido.flush([]));
+    await tick();
+    controller.expectOne(ROTA_SNAPSHOT).flush(snapshotVigente());
+    await tick();
+    const pedido = controller.expectOne(ROTA_EDICOES);
+    expect(pedido.request.headers.get('Accept')).toBe(
+      'application/vnd.uniplus.edicao-do-enem.v1+json',
+    );
+    pedido.flush([]);
+    await tick();
+    controller.expectNone(ROTA_EDICOES);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(texto()).toContain('O processo não declara edições do ENEM');
+  });
+
+  it('a falha das edições permite reler o processo, a configuração e as edições', async () => {
+    await abrir(processo(), snapshotVigente(), { falha: true });
+    expect(texto()).toContain('Não foi possível carregar o processo seletivo');
+    Array.from(host.querySelectorAll('button'))
+      .find((botao) => botao.textContent?.trim() === 'Tentar novamente')
+      ?.click();
+    fixture.detectChanges();
+    controller.expectOne(ROTA_PROCESSO).flush(processo());
+    await tick();
+    controller.expectOne(ROTA_SNAPSHOT).flush(snapshotVigente());
+    await tick();
+    controller.expectOne(ROTA_EDICOES).flush([edicaoDoEnem('2025')]);
+    await tick();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(Array.from(seletor().options).map((opcao) => opcao.value)).toEqual(['', '2025']);
   });
 
   it('cada card tem a própria edição e lê só o histórico dela', async () => {
