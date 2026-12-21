@@ -161,10 +161,11 @@ describe('Recusas dos documentos exigidos no cronograma', () => {
     expect(recusa?.textContent).toContain(MENSAGEM);
   });
 
-  it('mantém a recusa sem identificação apenas na mensagem geral', async () => {
+  it('mostra o motivo da recusa sem identificação', async () => {
     preparar();
     const resultado = await gravar();
-    expect(resultado.messages?.join(' ')).toContain('Recusa geral');
-    expect(resultado.messages?.join(' ')).toContain(MENSAGEM);
+    expect(resultado.messages).toEqual([
+      'As etapas e o cronograma foram gravados. Formato recusado pelo servidor (código formato)',
+    ]);
   });
 });

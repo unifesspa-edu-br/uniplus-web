@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  caminhoDaRecusaDasExigencias,
-  identificarRecusaDaExigencia,
-} from './caminho-da-recusa-das-exigencias';
+import { caminhoDaRecusaDasExigencias } from './caminho-da-recusa-das-exigencias';
+import { resolverDestinoDaRecusa } from './resumo-das-recusas-das-exigencias';
 
 const origens = [
   { identificadorDaRegra: 'grupo', itens: [{ identificadorDaRegra: 'documento', itens: [] }] },
@@ -23,7 +21,8 @@ describe('caminho da recusa das exigências', () => {
 
   it('identifica um item pelo ponteiro enviado', () => {
     expect(
-      identificarRecusaDaExigencia('/regrasDeComprovacao/0/itens/0/documento/formato', origens),
+      resolverDestinoDaRecusa('/regrasDeComprovacao/0/itens/0/documento/formato', origens)
+        .identificacao,
     ).toEqual({ identificadorDaRegra: 'documento', campo: 'documento.formato' });
   });
 
@@ -31,7 +30,7 @@ describe('caminho da recusa das exigências', () => {
     expect(caminhoDaRecusaDasExigencias('outras[0].documento')).toBeNull();
     expect(caminhoDaRecusaDasExigencias('regrasDeComprovacao[0].itens[x].documento')).toBeNull();
     expect(
-      identificarRecusaDaExigencia('regrasDeComprovacao[0].itens[2].forma', origens),
+      resolverDestinoDaRecusa('regrasDeComprovacao[0].itens[2].forma', origens).identificacao,
     ).toBeNull();
   });
 });

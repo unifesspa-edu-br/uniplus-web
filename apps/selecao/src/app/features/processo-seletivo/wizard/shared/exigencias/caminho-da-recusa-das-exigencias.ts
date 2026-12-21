@@ -8,6 +8,7 @@ export interface CaminhoDaRecusaDasExigencias {
 
 export interface IdentificacaoDaRecusaDaExigencia {
   readonly identificadorDaRegra: string;
+  readonly identificadorDaExigenciaDeOrigem?: string;
   readonly faseCodigo?: string;
   readonly campo: string;
 }
@@ -35,18 +36,25 @@ export function caminhoDaRecusaDasExigencias(caminho: string): CaminhoDaRecusaDa
   };
 }
 
-export function identificarRecusaDaExigencia(
-  caminho: string,
+export function identificacaoNoCaminho(
+  local: CaminhoDaRecusaDasExigencias,
   origens: readonly OrigemDaRegraEnviada[],
 ): IdentificacaoDaRecusaDaExigencia | null {
-  const local = caminhoDaRecusaDasExigencias(caminho);
-  if (local === null) return null;
-  let origem = origens[local.indiceDaRegra];
-  for (const indice of local.indicesDosItens) origem = origem?.itens[indice];
+  const origem = origemNoCaminho(local, origens);
   if (origem === undefined) return null;
   return {
     identificadorDaRegra: origem.identificadorDaRegra,
+    identificadorDaExigenciaDeOrigem: origem.identificadorDaExigenciaDeOrigem,
     campo: local.campo,
-    ...(origem.faseCodigo ? { faseCodigo: origem.faseCodigo } : {}),
+    faseCodigo: origem.faseCodigo,
   };
+}
+
+function origemNoCaminho(
+  caminho: CaminhoDaRecusaDasExigencias,
+  origens: readonly OrigemDaRegraEnviada[],
+): OrigemDaRegraEnviada | undefined {
+  let origem = origens[caminho.indiceDaRegra];
+  for (const indice of caminho.indicesDosItens) origem = origem?.itens[indice];
+  return origem;
 }

@@ -1,3 +1,6 @@
+import { confirmarNaPrimeiraCausa } from '../recusas/confirmacao-da-gravacao';
+import { linhasSemRepeticao } from '../recusas/texto-da-recusa-no-resumo';
+import { mensagemDaRecusaDaExigencia } from './mensagem-da-recusa-da-exigencia';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GravacaoDoProcesso } from '../gravacao/gravacao-do-processo';
 import { inject, Injectable } from '@angular/core';
@@ -25,7 +28,13 @@ import {
 } from '../campos-pressupostos.service';
 import { recusaDoServidor } from '../gravacao/recusa-do-servidor';
 import { recusaDaExigenciaDoServidor } from '../orientacao-da-recusa-do-dado';
-import { identificarRecusaDaExigencia } from './caminho-da-recusa-das-exigencias';
+import {
+  resumoDasRecusasDasExigencias,
+  resolverDestinoDaRecusa,
+  type DestinoDaRecusa,
+} from './resumo-das-recusas-das-exigencias';
+import { CatalogoDeFases } from '../../passos/cronograma/catalogos/catalogo-de-fases.service';
+import { CatalogoDeDocumentos } from '../../passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { todasAsExigencias } from './consulta-das-exigencias';
 import { algumDocumentoSemFase, MENSAGEM_DOCUMENTO_SEM_FASE } from './documentos-sem-fase';
 import {
@@ -53,17 +62,14 @@ export interface ResultadoDaGravacaoDasExigencias extends ValidacaoDoPasso {
   readonly recusas?: readonly RecusaDaExigencia[];
 }
 
-function traduzirRecusa(
-  erro: ProblemValidationError,
-  origens: readonly OrigemDaRegraEnviada[],
-): RecusaDaExigencia {
-  const identificacao = identificarRecusaDaExigencia(erro.field ?? '', origens);
+function traduzirRecusa(erro: ProblemValidationError, destino: DestinoDaRecusa): RecusaDaExigencia {
+  const { identificacao } = destino;
   return {
     identificadorDaRegra: identificacao?.identificadorDaRegra ?? null,
     faseCodigo: identificacao?.faseCodigo,
     campo: identificacao?.campo ?? erro.field ?? '',
     codigo: erro.code ?? '',
-    mensagem: recusaDaExigenciaDoServidor({ code: erro.code }) ?? erro.message,
+    mensagem: mensagemDaRecusaDaExigencia(erro),
   };
 }
 
@@ -110,8 +116,7 @@ function dizendoOQueFoiGravado(
   jaGravado: string,
 ): ResultadoDaGravacaoDasExigencias {
   if (resultado.valid || !resultado.messages?.length) return resultado;
-  const [primeira, ...demais] = resultado.messages;
-  return { ...resultado, messages: [`${jaGravado} ${primeira}`, ...demais] };
+  return { ...resultado, messages: confirmarNaPrimeiraCausa(jaGravado, resultado.messages) };
 }
 
 /** A última gravação do passo Cronograma e a que fecha o passo Formulários: os documentos que cada fase exige. */
@@ -130,6 +135,8 @@ export class GravacaoDasExigenciasDocumentais {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly api = inject(ProcessosSeletivosApi);
   private readonly camposPressupostos = inject(GravacaoDosCamposPressupostos);
+  private readonly catalogo = inject(CatalogoDeDocumentos, { optional: true });
+  private readonly catalogoDeFases = inject(CatalogoDeFases, { optional: true });
 
   /**
    * Grava os documentos que cada fase exige. `jaGravado` diz ao operador, numa recusa, o que o
@@ -244,15 +251,31 @@ export class GravacaoDasExigenciasDocumentais {
     problema: ProblemDetails,
     origens: readonly OrigemDaRegraEnviada[],
   ): ResultadoDaGravacaoDasExigencias {
-    const motivo =
-      recusaDaExigenciaDoServidor(problema) ?? this.problemI18n.resolve(problema).title;
+    const destinos = (problema.errors ?? []).map((erro) =>
+      resolverDestinoDaRecusa(erro.field ?? '', origens),
+    );
+    const mensagens = this.mensagensDaRecusa(problema, destinos);
     return {
-      ...recusaDoServidor(problema, [
-        motivo,
-        ...(problema.errors ?? []).map((erro) => erro.message),
-      ]),
-      recusas: (problema.errors ?? []).map((erro) => traduzirRecusa(erro, origens)),
+      ...recusaDoServidor(problema, mensagens),
+      recusas: (problema.errors ?? []).map((erro, indice) =>
+        traduzirRecusa(erro, destinos[indice]),
+      ),
     };
+  }
+
+  private mensagensDaRecusa(
+    problema: ProblemDetails,
+    destinos: readonly DestinoDaRecusa[],
+  ): string[] {
+    if (problema.status >= 500)
+      return linhasSemRepeticao([
+        recusaDaExigenciaDoServidor(problema) ?? this.problemI18n.resolve(problema).title,
+        ...(problema.errors ?? []).map((erro) => erro.message),
+      ]);
+    return resumoDasRecusasDasExigencias(problema, destinos, this.store.draft().documentos, {
+      tipos: this.catalogo?.tipoDocumentoPorId() ?? new Map(),
+      nomeDaFase: this.catalogoDeFases?.nomeDaFase() ?? ((codigo) => codigo),
+    });
   }
 
   /**

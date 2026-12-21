@@ -289,10 +289,9 @@ describe('CronogramaPassoComponent: convenção de contagem', () => {
 
     const resultado = await gravacao;
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.[0]).toContain('etapas e o cronograma de fases foram gravados');
-    expect(resultado.messages?.[0]).toContain(
-      'Algoritmo de contagem não encontrado no catálogo de regras',
-    );
+    expect(resultado.messages).toEqual([
+      'As etapas e o cronograma de fases foram gravados. Algoritmo de contagem não encontrado no catálogo de regras',
+    ]);
     expect(resultado.referenciaAoSuporte).toEqual({
       origem: 'servidor',
       codigoDoErro: 'uniplus.selecao.processo_seletivo.algoritmo_contagem_prazo_nao_encontrado',
@@ -328,14 +327,38 @@ describe('CronogramaPassoComponent: convenção de contagem', () => {
 
   it('mostra o detalhe da recusa da convenção quando a resposta não traz causas', async () => {
     const resultado = await recusarAConvencaoCom({});
-    expect(resultado.messages?.[0]).toContain('Escolha outra convenção de contagem.');
+    expect(resultado.messages).toEqual([
+      'As etapas e o cronograma de fases foram gravados. Escolha outra convenção de contagem.',
+    ]);
   });
 
-  it('mostra o título da recusa da convenção quando a resposta traz causas', async () => {
+  it('conta uma única causa como um erro', async () => {
     const resultado = await recusarAConvencaoCom({
-      errors: [{ code: 'teste', message: 'Escolha outra convenção de contagem.' }],
+      errors: [{ field: 'algoritmo', code: 'erro', message: 'Escolha outra convenção.' }],
     });
-    expect(resultado.messages?.[0]).toContain('Convenção recusada');
-    expect(resultado.messages?.[0]).not.toContain('Escolha outra convenção de contagem.');
+    expect(resultado.messages).toEqual([
+      'As etapas e o cronograma de fases foram gravados. Convenção de contagem: Escolha outra convenção. (código erro)',
+    ]);
+  });
+
+  it('mostra todas as causas da recusa da convenção sem repetir linhas', async () => {
+    const resultado = await recusarAConvencaoCom({
+      errors: [
+        { field: 'algoritmo', code: 'primeiro', message: 'Escolha outra convenção.' },
+        { code: 'segundo', message: 'Versão indisponível.' },
+        { field: '', code: 'terceiro', message: 'Campo vazio.' },
+        { field: 'algoritmo', code: 'primeiro', message: 'Escolha outra convenção.' },
+      ],
+    });
+    expect(resultado.messages).toEqual([
+      'As etapas e o cronograma de fases foram gravados. Convenção de contagem: Escolha outra convenção. (código primeiro)',
+      'Versão indisponível. (código segundo)',
+      'Convenção de contagem: Campo vazio. (código terceiro)',
+    ]);
+    expect(resultado.referenciaAoSuporte).toEqual({
+      origem: 'servidor',
+      codigoDoErro: 'uniplus.selecao.processo_seletivo.algoritmo_contagem_prazo_nao_encontrado',
+      identificadorDoPedido: '00000000000000000000000000000007',
+    });
   });
 });

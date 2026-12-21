@@ -103,6 +103,22 @@ describe('resumo das causas', () => {
     ]);
   });
 
+  it('preserva campos diferentes e remove apenas repetições exatas quando solicitado', () => {
+    const causas = [campo, { ...campo, field: 'etapas[1].nome' }, { ...campo }];
+    expect(resumoDasCausas(problema(causas), () => 'Fase', 'causas recebidas')).toEqual([
+      `Fase: ${texto('Nome inválido.', 'uniplus.x')}`,
+      `Fase: ${texto('Nome inválido.', 'uniplus.x')}`,
+    ]);
+  });
+
+  it('distingue campo ausente de campo vazio quando solicitado', () => {
+    const causas = [geral, { ...geral, field: '' }, { ...geral }];
+    expect(resumoDasCausas(problema(causas), () => undefined, 'causas recebidas')).toEqual([
+      texto('Causa geral.', 'uniplus.y'),
+      texto('Causa geral.', 'uniplus.y'),
+    ]);
+  });
+
   it('mostra o nome do lugar quando conhecido', () => {
     expect(resumoDasCausas(problema([campo, geral]), () => 'Etapa 1')).toEqual([
       `Etapa 1: ${texto('Nome inválido.', 'uniplus.x')}`,

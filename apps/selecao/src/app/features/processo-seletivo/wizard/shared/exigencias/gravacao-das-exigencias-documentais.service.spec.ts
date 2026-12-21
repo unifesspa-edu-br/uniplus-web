@@ -74,7 +74,7 @@ describe('gravação das exigências documentais', () => {
       'Cronograma',
     );
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.[0]).toContain('Falha');
+    expect(resultado.messages).toEqual(['Gravado. Falha']);
     expect(garantirCampos).not.toHaveBeenCalled();
   });
 
@@ -87,7 +87,9 @@ describe('gravação das exigências documentais', () => {
       'Cronograma',
     );
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.[0]).toContain('Acrescente a fase de inscrição');
+    expect(resultado.messages).toEqual([
+      'Gravado. Uma exigência documental depende de um dado que o formulário de inscrição precisa coletar, e o cronograma não tem fase em que a inscrição é respondida. Acrescente a fase de inscrição.',
+    ]);
     expect(resultado.referenciaAoSuporte).toBeUndefined();
     expect(definirDocumentosExigidos).not.toHaveBeenCalled();
   });
@@ -100,7 +102,7 @@ describe('gravação das exigências documentais', () => {
       'Cronograma',
     );
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.[0]).toContain('Escolha a fase em que o documento é exigido');
+    expect(resultado.messages).toEqual(['Gravado. Escolha a fase em que o documento é exigido.']);
     expect(garantirCampos).not.toHaveBeenCalled();
     expect(definirDocumentosExigidos).not.toHaveBeenCalled();
   });
@@ -131,7 +133,7 @@ describe('gravação das exigências documentais', () => {
       'Cronograma',
     );
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages?.[0]).toContain('Escolha a data de referência');
+    expect(resultado.messages).toEqual(['Gravado. Escolha a data de referência.']);
     expect(resultado.recusas?.map((recusa) => recusa.campo)).toEqual([
       'documento.requisitos.prazoDeEmissao.referencia.tipo',
       'documento.requisitos.validade.referencia.tipo',
@@ -187,11 +189,49 @@ describe('gravação das exigências documentais', () => {
 
     it('diz o que o passo de quem chama já gravou quando o servidor recusa o conjunto', async () => {
       obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
-      definirDocumentosExigidos.mockResolvedValue({ ok: false, problem: { code: '', errors: [] } });
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: { code: '', title: 'Recusa', errors: [] },
+      });
       const resultado = await gravar();
       expect(resultado.valid).toBe(false);
-      expect(resultado.messages?.[0]).toMatch(/^Gravado\. /);
+      expect(resultado.messages).toEqual(['Gravado. Recusa']);
       expect(aguardando()).toBe(false);
+    });
+
+    it('mostra o detalhe da recusa quando não há causas', async () => {
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: { status: 422, code: '', title: 'Recusa', detail: 'Confira os documentos.' },
+      });
+      const resultado = await gravar();
+      expect(resultado.messages).toEqual(['Gravado. Confira os documentos.']);
+    });
+
+    it('mostra causas de campo e gerais na ordem, sem repetir linhas', async () => {
+      documentos = rascunho(exigencia({ tipoDocumentoNome: 'Identidade' }));
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      const campo = {
+        field: 'regrasDeComprovacao[0].documento.indeferimento.obrigatorio',
+        code: 'CAMPO',
+        message: 'Confira a entrega.',
+      };
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: {
+          status: 422,
+          code: '',
+          errors: [campo, { code: 'GERAL', message: 'Confira os documentos.' }, campo],
+        },
+      });
+      const resultado = await gravar();
+      expect(resultado.messages).toEqual([
+        'Gravado. Identidade — Entrega: Confira a entrega. (código CAMPO)',
+        'Confira os documentos. (código GERAL)',
+      ]);
+      expect(resultado.recusas).toHaveLength(3);
+      expect(resultado.recusas?.[0].campo).toBe('documento.indeferimento.obrigatorio');
     });
 
     it('associa a recusa à segunda exigência do mesmo tipo', async () => {
@@ -216,12 +256,104 @@ describe('gravação das exigências documentais', () => {
       );
     });
 
+    it('mostra as duas exigências do mesmo tipo com suas posições', async () => {
+      documentos = rascunho(
+        exigencia({ tipoDocumentoNome: 'Identidade' }),
+        exigencia({ tipoDocumentoNome: 'Identidade' }),
+      );
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      const errors = [0, 1].map((indice) => ({
+        field: `regrasDeComprovacao[${indice}].documento.requisitos.prazoDeEmissao.referencia`,
+        code: 'CAMPO',
+        message: 'Confira o prazo.',
+      }));
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: { status: 422, code: '', errors },
+      });
+      const resultado = await gravar();
+      expect(resultado.messages).toEqual([
+        'Gravado. Identidade (1º de 2) — HABILITACAO — Prazo de emissão: Confira o prazo. (código CAMPO)',
+        'Identidade (2º de 2) — HABILITACAO — Prazo de emissão: Confira o prazo. (código CAMPO)',
+      ]);
+      expect(resultado.recusas).toHaveLength(2);
+    });
+
+    it('apresenta a orientação do código na linha da causa', async () => {
+      documentos = rascunho(exigencia({ tipoDocumentoNome: 'Identidade' }));
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      const code = 'uniplus.selecao.documento_exigido.tipo_documento_com_protecao_pendente';
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: {
+          status: 422,
+          code: '',
+          errors: [
+            {
+              field: 'regrasDeComprovacao[0].documento.indeferimento.obrigatorio',
+              code,
+              message: 'Mensagem da API',
+            },
+          ],
+        },
+      });
+      const resultado = await gravar();
+      expect(resultado.messages).toEqual([
+        `Gravado. Identidade — Entrega: Um documento exigido é de um tipo que aguarda a aprovação da proteção de dados e não aceita vínculo novo. Retire o documento da lista, ou espere a proteção de dados aprovar o tipo ou o administrador do catálogo aceitar a recomendação dela. (código ${code})`,
+      ]);
+    });
+
+    it('apresenta a orientação da raiz sem causas quando o código é conhecido', async () => {
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      const code = 'uniplus.selecao.documento_exigido.tipo_documento_com_protecao_pendente';
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: { status: 422, code, title: 'Recusa', detail: 'Detalhe da recusa.' },
+      });
+      const resultado = await gravar();
+      expect(resultado.messages).toEqual([
+        'Gravado. Um documento exigido é de um tipo que aguarda a aprovação da proteção de dados e não aceita vínculo novo. Retire o documento da lista, ou espere a proteção de dados aprovar o tipo ou o administrador do catálogo aceitar a recomendação dela.',
+      ]);
+    });
+
+    it('apresenta o detalhe da raiz sem causas quando o código é desconhecido', async () => {
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: {
+          status: 422,
+          code: 'DESCONHECIDO',
+          title: 'Recusa',
+          detail: 'Detalhe da recusa.',
+        },
+      });
+      const resultado = await gravar();
+      expect(resultado.messages).toEqual(['Gravado. Detalhe da recusa.']);
+    });
+
+    it('não repete mensagens iguais na falha do servidor', async () => {
+      obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
+      definirDocumentosExigidos.mockResolvedValue({
+        ok: false,
+        problem: {
+          status: 503,
+          code: '',
+          errors: [
+            { code: 'ERRO', message: 'Falha' },
+            { code: 'ERRO', message: 'Falha' },
+          ],
+        },
+      });
+      const resultado = await gravar();
+      expect(resultado.messages).toEqual(['Gravado. Falha']);
+    });
+
     it('preserva a referência da recusa do servidor ao dizer o que já foi gravado', async () => {
       obter.mockReturnValue(of(apiOk(processoComFormularioNaFase(['HABILITACAO']), 200, headers)));
       const recusa = recusaComReferencia(422, 'Recusa').corpo;
       definirDocumentosExigidos.mockResolvedValue({ ok: false, problem: recusa });
       const resultado = await gravar();
-      expect(resultado.messages?.[0]).toMatch(/^Gravado\. /);
+      expect(resultado.messages).toEqual(['Gravado. Recusa']);
       expect(resultado.referenciaAoSuporte).toEqual(REFERENCIA_DA_RECUSA_DE_TESTE);
     });
 
