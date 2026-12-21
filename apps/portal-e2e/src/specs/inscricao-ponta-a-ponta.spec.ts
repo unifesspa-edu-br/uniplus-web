@@ -37,6 +37,7 @@ import {
   abrirInscricaoComo,
   abrirVitrineDo,
   ancestraisQueCortamOComprovante,
+  botaoDeEnvio,
   comJanelaDeAltura,
   comprovante,
   conferirRgCompletoNoComprovante,
@@ -215,7 +216,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await irParaSecao(page, 'Dados do candidato');
       await expect(campo(page, 'Telefone')).toHaveValue(PERSONA.celular);
       await campo(page, 'Telefone').fill(PERSONA.fixo);
-      await enviarPeloTeclado(page);
+      await enviarPeloTeclado(page, 'reenvio-com-alteracao');
       await esperarComprovanteDoEnvio(page);
     });
     await test.step('o envio abre o comprovante novo, que traz a correção; o anterior continua igual', async () => {
@@ -298,20 +299,20 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
         'Deseja concorrer às vagas para quem cursou o ensino médio em escola pública',
         'Não',
       );
-      await enviarPeloTeclado(page);
+      await enviarPeloTeclado(page, 'reenvio-com-alteracao');
       await esperarComprovanteDoEnvio(page);
       await expect(comprovante(page)).toContainText(MUNICIPIO_DE_RESIDENCIA_DO_FATOR);
       await esperarSemCodigoInternoForaDasModalidades(page);
     });
   });
 
-  test('Enter e Espaço em Enviar inscrição durante a gravação não geram segunda requisição', async ({
+  test('Enter e Espaço em Reenviar inscrição durante a gravação não geram segunda requisição', async ({
     page,
   }) => {
     const gravacao = await segurarGravacao(page, 'inscricao/envio', 'POST');
     await abrirInscricaoComo(page, PERSONA.usuario);
-    await irAoUltimoPasso(page);
-    const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
+    await irAoUltimoPasso(page, 'reenvio');
+    const enviar = botaoDeEnvio(page, 'reenvio');
     await expect(enviar).not.toHaveAttribute('aria-disabled', 'true');
     await enviar.focus();
 

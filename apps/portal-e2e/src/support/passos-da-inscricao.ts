@@ -9,17 +9,36 @@ import { aguardarLiberacao } from './aguardar-liberacao';
 import { keycloakLogin } from './keycloak-login';
 import { API_URL, PERSONA, PROCESSO_ID, somenteDigitos } from './persona-da-inscricao';
 
-export async function irAoUltimoPasso(page: Page): Promise<void> {
+/** O botão muda após o primeiro envio e conforme a pessoa alterou algo na tela. */
+export type EnvioDaInscricao = 'primeiro' | 'reenvio' | 'reenvio-com-alteracao';
+
+const nomesDoBotaoDeEnvio: Record<EnvioDaInscricao, string> = {
+  primeiro: 'Enviar inscrição',
+  reenvio: 'Reenviar inscrição',
+  'reenvio-com-alteracao': 'Enviar as alterações',
+};
+
+export function botaoDeEnvio(page: Page, envio: EnvioDaInscricao = 'primeiro'): Locator {
+  return page.getByRole('button', { name: nomesDoBotaoDeEnvio[envio], exact: true });
+}
+
+export async function irAoUltimoPasso(
+  page: Page,
+  envio: EnvioDaInscricao = 'primeiro',
+): Promise<void> {
   const formularios = page.getByRole('navigation', { name: 'Formulários da inscrição' });
   if (await formularios.isVisible()) await formularios.getByRole('button').last().click();
   const passos = page.getByRole('navigation', { name: /Passos da inscrição|Seções do formulário/ });
   await passos.getByRole('button').last().click();
-  await expect(page.getByRole('button', { name: 'Enviar inscrição' })).toBeVisible();
+  await expect(botaoDeEnvio(page, envio)).toBeVisible();
 }
 
-export async function enviarPeloTeclado(page: Page): Promise<void> {
-  await irAoUltimoPasso(page);
-  const enviar = page.getByRole('button', { name: 'Enviar inscrição' });
+export async function enviarPeloTeclado(
+  page: Page,
+  envio: EnvioDaInscricao = 'primeiro',
+): Promise<void> {
+  await irAoUltimoPasso(page, envio);
+  const enviar = botaoDeEnvio(page, envio);
   // O botão só se ativa com o formulário válido; o foco só se fixa nele depois disso.
   await expect(enviar).toBeEnabled();
   await enviar.focus();
