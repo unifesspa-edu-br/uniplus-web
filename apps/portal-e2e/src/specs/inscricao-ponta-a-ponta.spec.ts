@@ -39,6 +39,7 @@ import {
   ancestraisQueCortamOComprovante,
   comJanelaDeAltura,
   comprovante,
+  conferirRgCompletoNoComprovante,
   conferirRecusaDoCampo,
   conferirTeclasDuranteGravacao,
   enviarPeloTeclado,
@@ -120,7 +121,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await enviarPeloTeclado(page);
       await esperarComprovanteDoEnvio(page);
     });
-    await test.step('o comprovante mostra o nome social, o CPF mascarado, o município e a edição', async () => {
+    await test.step('o comprovante mostra o nome social, o CPF mascarado, o RG, o município e a edição', async () => {
       await expect(comprovante(page)).toContainText('Válido');
       await expect(comprovante(page)).toContainText('Envio 1 de 1');
       await expect(comprovante(page)).toContainText('horário de Belém (PA)');
@@ -129,7 +130,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await expect(comprovante(page)).toContainText(PERSONA.nome);
       await expect(comprovante(page)).toContainText(PERSONA.cpfMascarado);
       await expect(comprovante(page)).toContainText(somenteDigitos(PERSONA.celular));
-      await expect(comprovante(page)).not.toContainText(PERSONA.rg);
+      await conferirRgCompletoNoComprovante(page, PERSONA.rg);
       // Município pelo nome, e nenhum código de dado ou IBGE cru na tela.
       await expect(
         comprovante(page).locator('dl > div', {

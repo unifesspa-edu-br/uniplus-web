@@ -12,7 +12,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { verificarInscricaoAnterior } from '../support/inscricao-anterior-no-processo';
-import { PROCESSO_ID, type Persona } from '../support/persona-da-inscricao';
+import { PROCESSO_ID, somenteDigitos, type Persona } from '../support/persona-da-inscricao';
 import {
   escolher,
   irParaSecao,
@@ -22,6 +22,8 @@ import {
 } from '../support/preenchimento-da-inscricao';
 import {
   comprovante,
+  conferirRgCompletoNoComprovante,
+  digitosDoComprovante,
   enviarPeloTeclado,
   esperarComprovanteDoEnvio,
   modalidadesDoComprovante,
@@ -246,28 +248,13 @@ async function conferirValidadeECpfMascarado(page: Page, caso: Caso): Promise<vo
     .toBe(true);
 }
 
-async function verificarSigiloDosDocumentos(
-  page: Page,
-  caso: Caso,
-): Promise<{ contemCpf: boolean; contemRg: boolean }> {
-  const digitosDoComprovante = await comprovante(page).evaluate((elemento) =>
-    (elemento.textContent ?? '').replace(/\D/g, ''),
-  );
-  const contemCpf = digitosDoComprovante.includes(caso.persona.cpf.replace(/\D/g, ''));
-  const contemRg = digitosDoComprovante.includes(caso.persona.rg.replace(/\D/g, ''));
-  return { contemCpf, contemRg };
-}
-
 function exigirProcessoNovoParaInscricao(): void {
   if (!PROCESSO_ID.trim()) {
     throw new Error('Informe E2E_PROCESSO_ID com o ID de um processo novo para esta execução.');
   }
 }
 
-async function inscreverCandidato(
-  page: Page,
-  caso: Caso,
-): Promise<{ contemCpf: boolean; contemRg: boolean }> {
+async function inscreverCandidato(page: Page, caso: Caso): Promise<void> {
   exigirProcessoNovoParaInscricao();
   await verificarInscricaoAnterior(page, caso.persona);
   await page.goto(`/inscricao/${PROCESSO_ID}`);
@@ -275,7 +262,14 @@ async function inscreverCandidato(
   await preencherEEnviarInscricao(page, caso);
   await conferirModalidadesDoComprovante(page, caso);
   await conferirValidadeECpfMascarado(page, caso);
-  return verificarSigiloDosDocumentos(page, caso);
+}
+
+async function conferirDocumentosDoComprovante(page: Page, caso: Caso): Promise<void> {
+  expect(
+    await digitosDoComprovante(page),
+    'O comprovante não deve exibir CPF integral.',
+  ).not.toContain(somenteDigitos(caso.persona.cpf));
+  await conferirRgCompletoNoComprovante(page, caso.persona.rg);
 }
 
 test.describe('Inscrição de quatro candidatos em modalidades diferentes', () => {
@@ -283,9 +277,8 @@ test.describe('Inscrição de quatro candidatos em modalidades diferentes', () =
   test.setTimeout(180_000);
   for (const caso of casos) {
     test(`${caso.descricao}`, async ({ page }) => {
-      const { contemCpf, contemRg } = await inscreverCandidato(page, caso);
-      expect(contemCpf, 'O comprovante não deve exibir CPF integral.').toBe(false);
-      expect(contemRg, 'O comprovante não deve exibir RG integral.').toBe(false);
+      await inscreverCandidato(page, caso);
+      await conferirDocumentosDoComprovante(page, caso);
     });
   }
 });

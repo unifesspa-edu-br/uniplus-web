@@ -7,7 +7,7 @@ import {
 } from '@playwright/test';
 import { aguardarLiberacao } from './aguardar-liberacao';
 import { keycloakLogin } from './keycloak-login';
-import { API_URL, PERSONA, PROCESSO_ID } from './persona-da-inscricao';
+import { API_URL, PERSONA, PROCESSO_ID, somenteDigitos } from './persona-da-inscricao';
 
 export async function irAoUltimoPasso(page: Page): Promise<void> {
   const formularios = page.getByRole('navigation', { name: 'Formulários da inscrição' });
@@ -79,6 +79,26 @@ export async function esperarComprovanteDoEnvio(page: Page): Promise<void> {
 
 /** O documento do comprovante fica no conteúdo principal da página. */
 export const comprovante = (page: Page): Locator => page.getByRole('main');
+
+/** O documento pode ter pontuação; os dígitos só provam ausência, pois podem vir de outro campo. */
+export async function digitosDoComprovante(page: Page): Promise<string> {
+  return somenteDigitos((await comprovante(page).textContent()) ?? '');
+}
+
+/** Confere o valor da linha do RG, sem considerar o texto dos outros campos. */
+export async function conferirRgCompletoNoComprovante(page: Page, rg: string): Promise<void> {
+  expect(
+    somenteDigitos(await valorDaLinhaDoComprovante(page, 'Número do RG')),
+    'O comprovante do próprio candidato deve exibir o RG completo.',
+  ).toBe(somenteDigitos(rg));
+}
+
+async function valorDaLinhaDoComprovante(page: Page, rotulo: string): Promise<string> {
+  return comprovante(page)
+    .locator('dl > div', { has: page.getByText(rotulo, { exact: true }) })
+    .locator('dd')
+    .innerText();
+}
 
 export const secaoDoComprovante = (page: Page, titulo: string): Locator =>
   comprovante(page).locator('ui-secao-de-documento', {
