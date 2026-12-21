@@ -28,8 +28,7 @@
     <button
       class="btn btn--tertiary"
       type="button"
-      [attr.aria-disabled]="gravandoComODialogoAberto() ? 'true' : null"
-      [attr.aria-describedby]="gravandoComODialogoAberto() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="gravandoComODialogoAberto() ? dialogo.idDaOperacao : null"
       (click)="voltar()"
     >
       Voltar e corrigir
@@ -39,8 +38,7 @@
       class="btn btn--primary"
       type="button"
       [attr.aria-busy]="gravandoComODialogoAberto() ? 'true' : null"
-      [attr.aria-disabled]="gravandoComODialogoAberto() ? 'true' : null"
-      [attr.aria-describedby]="gravandoComODialogoAberto() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="gravandoComODialogoAberto() ? dialogo.idDaOperacao : null"
       (click)="aoConfirmar($event)"
     >
       @if (gravandoComODialogoAberto()) {

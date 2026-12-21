@@ -134,8 +134,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [attr.aria-disabled]="ocupado() ? 'true' : null"
-      [attr.aria-describedby]="ocupado() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="ocupado() ? dialogo.idDaOperacao : null"
       (click)="fechar()"
     >
       {{ servico.etapa() === 'interrompido' && !servico.incerta() ? 'Fechar' : 'Cancelar' }}
@@ -144,8 +143,7 @@
       <button
         type="button"
         class="btn btn--primary"
-        [attr.aria-disabled]="ocupado() ? 'true' : null"
-        [attr.aria-describedby]="ocupado() ? dialogo.idDaOperacao : null"
+        [uiIndisponivelPeloMotivo]="ocupado() ? dialogo.idDaOperacao : null"
         (click)="repetir()"
       >
         Repetir

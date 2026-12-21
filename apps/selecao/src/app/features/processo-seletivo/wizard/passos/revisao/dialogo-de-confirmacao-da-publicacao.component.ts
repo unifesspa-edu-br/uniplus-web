@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { DialogComponent } from '@uniplus/shared-ui/components';
+import { DialogComponent, IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import type { ConfirmacaoDeGravacao, OperacaoDaConfirmacao } from '../../passo-do-wizard';
 
 const OPERACOES: Record<OperacaoDaConfirmacao, { frase: string; texto: string }> = {
@@ -9,7 +9,7 @@ const OPERACOES: Record<OperacaoDaConfirmacao, { frase: string; texto: string }>
 
 @Component({
   selector: 'sel-dialogo-de-confirmacao-da-publicacao',
-  imports: [DialogComponent],
+  imports: [DialogComponent, IndisponivelPeloMotivoDirective],
   templateUrl: './dialogo-de-confirmacao-da-publicacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

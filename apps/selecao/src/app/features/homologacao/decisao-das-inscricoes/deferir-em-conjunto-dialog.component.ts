@@ -20,6 +20,7 @@ import {
   acompanharLeitura,
   AlertComponent,
   DialogComponent,
+  IndisponivelPeloMotivoDirective,
   FalhaDeLeituraComponent,
   SelectComponent,
 } from '@uniplus/shared-ui/components';
@@ -56,6 +57,7 @@ let semente = 0;
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,
+    IndisponivelPeloMotivoDirective,
     FalhaDeLeituraComponent,
     SelectComponent,
     RecusaNoDialogoComponent,
