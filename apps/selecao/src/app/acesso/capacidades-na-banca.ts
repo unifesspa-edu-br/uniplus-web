@@ -9,6 +9,7 @@ export interface CapacidadesNaBanca {
   readonly importarRetornoDoInep: boolean;
   readonly consultarRetornoDoInep: boolean;
   readonly consultarEnviosDoInep: boolean;
+  readonly resolverConflitoDoInep: boolean;
   readonly decidirHomologacao: boolean;
   readonly bancasDeHomologacao: readonly BancaDeHomologacaoDto[];
 }
@@ -19,6 +20,7 @@ export const SEM_CAPACIDADES: CapacidadesNaBanca = {
   importarRetornoDoInep: false,
   consultarRetornoDoInep: false,
   consultarEnviosDoInep: false,
+  resolverConflitoDoInep: false,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
 };
@@ -28,10 +30,15 @@ export function podeAgirNasNotasDoEnem(capacidades: CapacidadesNaBanca): boolean
   return capacidades.gerarEnvioAoInep || capacidades.importarRetornoDoInep;
 }
 
+export function podeResolverConflitoDoInep(capacidades: CapacidadesNaBanca): boolean {
+  return capacidades.resolverConflitoDoInep === true;
+}
+
 /** Quem só consulta chega pelo endereço e vê os históricos: qualquer ato do INEP abre a tela. */
 export function podeEntrarNasNotasDoEnem(capacidades: CapacidadesNaBanca): boolean {
   return (
     podeAgirNasNotasDoEnem(capacidades) ||
+    podeResolverConflitoDoInep(capacidades) ||
     capacidades.consultarRetornoDoInep ||
     capacidades.consultarEnviosDoInep
   );

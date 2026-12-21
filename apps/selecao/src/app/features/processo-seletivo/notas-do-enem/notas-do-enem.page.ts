@@ -11,6 +11,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 
+import { podeResolverConflitoDoInep } from '../../../acesso/capacidades-na-banca';
 import { rotaDoAcompanhamento } from '../../acompanhamento/processo/aba-do-processo';
 import { EnvioAoInepComponent } from './envio-ao-inep.component';
 import { ImportacaoDeNotasComponent } from './importacao-de-notas.component';
@@ -47,6 +48,7 @@ export class NotasDoEnemPage {
   private readonly rota = inject(ActivatedRoute);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly notas = inject(NotasDoEnemDoProcesso);
+  protected readonly podeResolverConflitoDoInep = podeResolverConflitoDoInep;
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly leituraDoProcesso = acompanharLeitura({
     falha: computed(() => {

@@ -24,6 +24,7 @@ export interface PermissoesDosAtalhos {
   readonly configurar: boolean;
   /** Gera o envio ou importa o retorno do INEP pela banca em que está designada. */
   readonly notasDoEnem: boolean;
+  readonly conflitosDoInep: boolean;
   readonly decisoesDaHomologacao: readonly BancaDeHomologacaoDto[];
 }
 
@@ -42,6 +43,9 @@ function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
   return [
     ...(pode.configurar ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
     ...(pode.notasDoEnem ? [{ rotulo: 'Notas do ENEM', destino: [...base, 'notas-do-enem'] }] : []),
+    ...(!pode.notasDoEnem && pode.conflitosDoInep
+      ? [{ rotulo: 'Conflitos do retorno do INEP', destino: [...base, 'notas-do-enem'] }]
+      : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
   ];
 }

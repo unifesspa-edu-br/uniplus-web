@@ -45,6 +45,7 @@
 } @else if (notas.escopoPronto()) { @let capacidades = notas.capacidades(); @if
 (capacidades.gerarEnvioAoInep || capacidades.consultarEnviosDoInep) {
 <sel-envio-ao-inep />
-} @if (capacidades.importarRetornoDoInep || capacidades.consultarRetornoDoInep) {
+} @if (capacidades.importarRetornoDoInep || capacidades.consultarRetornoDoInep ||
+podeResolverConflitoDoInep(capacidades)) {
 <sel-importacao-de-notas />
 } } }
