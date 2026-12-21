@@ -61,6 +61,7 @@ test.describe('Etapa da nota do ENEM com bancas — matriz DS @ds', () => {
       {
         id: null,
         tipoBancaId: ID_DO_TIPO_IMPORTACAO_DAS_NOTAS,
+        modalidadesDaConvocacao: [],
         regraDeDeliberacao: null,
         consequenciaDaAusencia: null,
       },

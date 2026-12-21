@@ -106,12 +106,14 @@ test.describe('Várias bancas do mesmo tipo na etapa — matriz DS @ds', () => {
       {
         id: null,
         tipoBancaId: ID_DO_TIPO_ENTREVISTA,
+        modalidadesDaConvocacao: [],
         regraDeDeliberacao: null,
         consequenciaDaAusencia: null,
       },
       {
         id: null,
         tipoBancaId: ID_DO_TIPO_ENTREVISTA,
+        modalidadesDaConvocacao: [],
         regraDeDeliberacao: null,
         consequenciaDaAusencia: null,
       },
