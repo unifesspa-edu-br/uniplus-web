@@ -23,6 +23,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 
+import { podeResolverConflitoDoInep } from '../../../acesso/capacidades-na-banca';
 import { mensagemDaFalha } from '../leitura';
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { LoteDeNotasComponent } from './lote-de-notas.component';
@@ -66,6 +67,21 @@ export class HistoricoDeImportacoesComponent {
   private readonly injector = inject(Injector);
   protected readonly notas = inject(NotasDoEnemDoProcesso);
   protected readonly total = formatarTotal;
+  protected readonly conflitos = computed(() => {
+    const leitura = this.notas.conflitosDaEdicao.leitura();
+    return this.notas.capacidades().consultarRetornoDoInep && leitura.estado === 'lido'
+      ? leitura.dados
+      : [];
+  });
+  protected readonly escopo = computed(() => this.notas.escolhidoDeRetorno());
+  protected readonly podeResolver = computed(() =>
+    podeResolverConflitoDoInep(this.notas.capacidades()),
+  );
+  protected readonly falhaDosConflitos = computed(() =>
+    this.notas.capacidades().consultarRetornoDoInep
+      ? mensagemDaFalha(this.notas.conflitosDaEdicao.leitura())
+      : null,
+  );
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => mensagemDaFalha(this.notas.lotes())),
     pendente: this.notas.relendoLotes,

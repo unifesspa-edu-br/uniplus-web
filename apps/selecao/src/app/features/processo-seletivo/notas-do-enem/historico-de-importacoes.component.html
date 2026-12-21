@@ -133,7 +133,23 @@
             <sel-alerta-de-recusa [recusa]="aberto.recusa" />
           }
           @case ('lido') {
-            <sel-lote-de-notas [lote]="aberto.importacao" />
+            @if (falhaDosConflitos(); as falha) {
+              <p role="alert">Não foi possível carregar os conflitos desta edição: {{ falha }}.</p>
+              <button
+                type="button"
+                class="btn btn--tertiary btn--sm"
+                [disabled]="notas.conflitosDaEdicao.relendo()"
+                (click)="notas.conflitosDaEdicao.ler()"
+              >
+                Tentar de novo
+              </button>
+            }
+            <sel-lote-de-notas
+              [lote]="aberto.importacao"
+              [conflitos]="conflitos()"
+              [escopo]="escopo()"
+              [podeResolver]="podeResolver()"
+            />
           }
         }
       </section>
