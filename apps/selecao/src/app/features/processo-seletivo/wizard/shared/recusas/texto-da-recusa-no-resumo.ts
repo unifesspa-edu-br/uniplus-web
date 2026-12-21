@@ -1,34 +1,15 @@
 import { paginaDoErro, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
-import { posicaoDaPublicacao } from '../../passos/fase/campo-da-fase';
-import { localDaRecusa } from './local-da-recusa';
-
 /** A recusa que o resumo diz, com o `field` que a API deu quando ela veio de um campo. */
 export type RecusaNoResumo = RecusaDoCampo & { readonly campo?: string; readonly lugar?: string };
-
-/**
- * `Publicação 2: ` para a recusa à segunda linha da lista de publicações. O resumo não tem a
- * linha onde a recusa apareceria, e sem a posição duas recusas iguais a linhas diferentes
- * pareceriam uma só.
- */
-function prefixoDaPublicacao(campo: string | undefined): string {
-  const caminho = campo === undefined ? null : (localDaRecusa(campo)?.caminho ?? null);
-  const posicao = caminho === null ? null : posicaoDaPublicacao(caminho);
-  return posicao === null ? '' : `Publicação ${posicao + 1}: `;
-}
-
-/** O nome do lugar quando a tela o sabe; sem ele, só a posição da publicação, quando há. */
-function prefixoDoLugar(recusa: RecusaNoResumo): string {
-  return recusa.lugar ? `${recusa.lugar}: ` : prefixoDaPublicacao(recusa.campo);
-}
 
 export function textoDaRecusaNoResumo(recusa: RecusaNoResumo): string {
   const mensagem =
     recusa.mensagem || 'Não foi possível aceitar esta alteração. Confira os dados e tente de novo.';
   const pagina = recusa.pagina === null ? '' : `; entenda a recusa em ${recusa.pagina}`;
   const codigo = recusa.codigo ? ` (código ${recusa.codigo}${pagina})` : '';
-  return `${prefixoDoLugar(recusa)}${mensagem}${codigo}`;
+  return `${recusa.lugar ? `${recusa.lugar}: ` : ''}${mensagem}${codigo}`;
 }
 
 /** O mesmo campo com o mesmo código é uma recusa só; a primeira da lista vale. */

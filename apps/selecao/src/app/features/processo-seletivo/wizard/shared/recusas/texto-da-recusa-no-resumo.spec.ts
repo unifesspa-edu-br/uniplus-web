@@ -46,15 +46,16 @@ describe('textoDaRecusaNoResumo', () => {
     );
   });
 
-  it('começa pela posição da publicação, contada de um, quando a recusa é a uma linha da lista', () => {
+  it('usa o lugar informado para identificar a publicação', () => {
     const texto = textoDaRecusaNoResumo({
       campo: 'fases[5].produtos[1].atoCodigo',
+      lugar: 'Fase — Publicação 2',
       mensagem: 'Sem ato.',
       codigo: 'uniplus.x',
       pagina: null,
     });
 
-    expect(texto).toBe('Publicação 2: Sem ato. (código uniplus.x)');
+    expect(texto).toBe('Fase — Publicação 2: Sem ato. (código uniplus.x)');
   });
 
   it.each(['fases[5].produtos', 'fases[5].fim', 'fases[5].bancasRequeridas[1]'])(

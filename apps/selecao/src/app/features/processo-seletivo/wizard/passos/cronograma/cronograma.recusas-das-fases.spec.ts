@@ -74,7 +74,9 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('fase-AVALIACAO-recusas')).toContain('Tipo desconhecido.');
-    expect(resultado.messages).toEqual([textoNoResumo('Tipo desconhecido.', TIPO_INVALIDO)]);
+    expect(resultado.messages).toEqual([
+      textoNoResumo('1. Avaliação: Tipo desconhecido.', TIPO_INVALIDO),
+    ]);
   });
 
   it('mostra no topo da fase as recusas de dois tipos de decisão com o mesmo código', async () => {
@@ -101,8 +103,8 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
 
     expect(bloco('fase-AVALIACAO-recusas')).toBeNull();
     expect(resultado.messages).toEqual([
-      textoNoResumo('Campo sem lugar.', TIPO_INVALIDO),
-      textoNoResumo('Banca sem lugar.', QUORUM),
+      textoNoResumo('1. Avaliação: Campo sem lugar.', TIPO_INVALIDO),
+      textoNoResumo('1. Avaliação: Banca sem lugar.', QUORUM),
     ]);
   });
 
@@ -136,7 +138,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(resultado.messages).toEqual([
-      `Publicação 1: Sem ato. (código ${SEM_PRODUTO}; entenda a recusa em ${PAGINAS_DE_ERRO}${SEM_PRODUTO})`,
+      `Sem ato. (código ${SEM_PRODUTO}; entenda a recusa em ${PAGINAS_DE_ERRO}${SEM_PRODUTO})`,
     ]);
   });
 
@@ -151,8 +153,8 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
 
     expect(bloco('fase-AVALIACAO-produtos-erro')).toContain('Sem ato.');
     expect(resultado.messages).toEqual([
-      textoNoResumo('Publicação 1: Sem ato.', SEM_PRODUTO),
-      textoNoResumo('Início inválido.', 'uniplus.x'),
+      textoNoResumo('1. Avaliação — Publicação 1: Sem ato.', SEM_PRODUTO),
+      textoNoResumo('1. Avaliação — Início: Início inválido.', 'uniplus.x'),
     ]);
   });
 
@@ -196,8 +198,8 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
 
     expect(bloco('fase-AVALIACAO-produtos-erro')).toContain('Sem ato.');
     expect(resultado.messages).toEqual([
-      textoNoResumo('Publicação 1: Sem ato.', SEM_PRODUTO),
-      textoNoResumo('Publicação 1: Fase que o envio não tinha.', SEM_PRODUTO),
+      textoNoResumo('1. Avaliação — Publicação 1: Sem ato.', SEM_PRODUTO),
+      textoNoResumo('Fase que o envio não tinha.', SEM_PRODUTO),
       textoNoResumo('O processo deve ter ao menos uma fase no cronograma.', GERAL),
     ]);
   });
@@ -211,7 +213,9 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('cr-inicio-erro-0')).toContain('Início inválido.');
-    expect(resultado.messages).toEqual([textoNoResumo('Início inválido.', 'uniplus.x')]);
+    expect(resultado.messages).toEqual([
+      textoNoResumo('1. Resultado final — Início: Início inválido.', 'uniplus.x'),
+    ]);
   });
 
   it('mostra no campo o fim recusado, mesmo quando o período da fase não é obrigatório', async () => {
@@ -223,7 +227,9 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('cr-fim-erro-0')).toContain('Fim inválido.');
-    expect(resultado.messages).toEqual([textoNoResumo('Fim inválido.', 'uniplus.y')]);
+    expect(resultado.messages).toEqual([
+      textoNoResumo('1. Resultado final — Fim: Fim inválido.', 'uniplus.y'),
+    ]);
   });
 
   it('resume a unidade recusada quando a tela não mostra o que a fase exige', async () => {
@@ -234,7 +240,9 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('cr-unidade-erro-0')).toBeNull();
-    expect(resultado.messages).toEqual([textoNoResumo('Unidade inválida.', 'uniplus.x')]);
+    expect(resultado.messages).toEqual([
+      textoNoResumo('1. — Unidade responsável: Unidade inválida.', 'uniplus.x'),
+    ]);
   });
 
   it('continua mostrando no campo o início recusado quando o período é obrigatório', async () => {
@@ -246,6 +254,8 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('cr-inicio-erro-0')).toContain('Início inválido.');
-    expect(resultado.messages).toEqual([textoNoResumo('Início inválido.', 'uniplus.x')]);
+    expect(resultado.messages).toEqual([
+      textoNoResumo('1. Avaliação — Início: Início inválido.', 'uniplus.x'),
+    ]);
   });
 });

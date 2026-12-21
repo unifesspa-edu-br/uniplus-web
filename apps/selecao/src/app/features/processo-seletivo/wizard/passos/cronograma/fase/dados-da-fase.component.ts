@@ -1,3 +1,4 @@
+import { NOME_DO_CAMPO_DA_FASE } from '../../fase/nome-do-campo-da-fase';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +35,7 @@ import { UnidadesResponsaveisDasFases } from '../servicos/unidades-responsaveis-
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DadosDaFaseComponent {
+  protected readonly nome = NOME_DO_CAMPO_DA_FASE;
   readonly fase = input.required<FaseNaLinhaDoTempo>();
   private readonly situacao = inject(SituacaoDosCatalogosDoCronograma);
   protected readonly unidades = inject(UnidadesResponsaveisDasFases);
@@ -93,8 +95,8 @@ export class DadosDaFaseComponent {
   /** O nome do campo traz a indicação de que a publicação exige o Fim; gravar o rascunho não exige. */
   protected rotuloDoFim(): string {
     return this.fase().exigencias?.fimObrigatorio === true
-      ? 'Fim (obrigatório para publicar)'
-      : 'Fim';
+      ? `${this.nome.fim} (obrigatório para publicar)`
+      : this.nome.fim;
   }
 
   /** O fuso, o aviso de datas opcionais e a recusa do campo, quando presentes. */

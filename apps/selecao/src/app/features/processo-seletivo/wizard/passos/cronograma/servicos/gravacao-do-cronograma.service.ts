@@ -18,6 +18,8 @@ import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
 import { resumoDaGravacaoRecusada } from '../../../shared/recusas/texto-da-recusa-no-resumo';
 import { CatalogoDeUnidadesDoCadastro } from '../catalogos/catalogo-de-unidades-do-cadastro.service';
 import { alvosDaRecusaDaFase } from '../../fase/alvo-da-recusa-da-fase';
+import { lugarDaRecusaNaFase } from '../../fase/lugar-da-recusa-na-fase';
+import { nomeDaFase } from '../../fase/nome-do-campo-da-fase';
 import { campoNaTela } from '../../fase/campo-da-fase';
 import { etapaDoFormulario, faseDoFormulario } from '../cronograma-form';
 import { comoComandoDeEtapa } from '../cronograma-para-comando';
@@ -215,7 +217,7 @@ export class GravacaoDoCronograma {
     problema: ProblemaDaGravacao,
   ): ValidacaoDoPasso {
     if (!semCausas(problema)) return this.recusarFases(conteudo, problema);
-    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema));
+    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema, conteudo.fases));
   }
 
   private recusarFases(
@@ -231,7 +233,7 @@ export class GravacaoDoCronograma {
       this.controleNaTela(),
     );
     this.mostrarAsRecusasDasFases(conteudo, deCampo, [...porFase.keys()]);
-    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema));
+    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema, conteudo.fases));
   }
 
   /** O que a linha do tempo mostra de cada fase agora, para a recusa não apontar controle que não existe. */
@@ -245,13 +247,32 @@ export class GravacaoDoCronograma {
   }
 
   /**
-   * O resumo lista as causas e orienta sobre a permutação de ordem.
+   * O resumo lista as causas, cada uma com o nome da fase e do campo, e orienta sobre a permutação
+   * de ordem.
    */
-  private resumoDaRecusaDasFases(problema: ProblemaDaGravacao): string[] {
-    return resumoDaGravacaoRecusada(problema, {
-      doCodigo: problema.code === PERMUTACAO_DE_ORDEM ? ORIENTACAO_DE_PERMUTACAO : null,
-      motivo: () => motivoDaRecusa(problema),
-    });
+  private resumoDaRecusaDasFases(
+    problema: ProblemaDaGravacao,
+    fases: readonly FaseDoCronograma[],
+  ): string[] {
+    const nomeDaFaseEnviada = this.nomeDaFaseEnviada();
+    return resumoDaGravacaoRecusada(
+      problema,
+      {
+        doCodigo: problema.code === PERMUTACAO_DE_ORDEM ? ORIENTACAO_DE_PERMUTACAO : null,
+        motivo: () => motivoDaRecusa(problema),
+      },
+      (campo) => lugarDaRecusaNaFase(campo, fases, nomeDaFaseEnviada),
+    );
+  }
+
+  /** O nome que a linha do tempo mostra hoje para a fase enviada, o mesmo do cabeçalho dela. */
+  private nomeDaFaseEnviada(): (fase: FaseDoCronograma) => string {
+    const nomes = new Map(
+      this.cronograma
+        .linhaDoTempo()
+        .map((item) => [item.grupo.controls.tipoFaseId.value, item.nome]),
+    );
+    return (fase) => nomeDaFase(fase.ordem, nomes.get(fase.tipoFaseId));
   }
 
   /**

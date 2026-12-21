@@ -2,7 +2,9 @@
 
 @if (campoNaTela('unidadeResponsavelId', item.exigencias)) {
   <div class="form-field form-grid__full">
-    <label class="label" [attr.for]="'cr-unidade-' + item.indice">Unidade responsável</label>
+    <label class="label" [attr.for]="'cr-unidade-' + item.indice">{{
+      nome.unidadeResponsavelId
+    }}</label>
     @let daUnidade = recusasDoCampo(item, 'unidadeResponsavelId');
     @let unidadeInvalida = item.unidade === null || haRecusaAtiva(daUnidade);
     <select
@@ -64,7 +66,7 @@
         [attr.aria-invalid]="haRecusaAtiva(daMarca) ? 'true' : null"
       />
       <span class="checkbox__box" aria-hidden="true"></span>
-      No mesmo momento da anterior
+      {{ nome.noMesmoMomentoDaAnterior }}
     </label>
     <p class="field__hint" [attr.id]="'cr-mesmo-momento-ajuda-' + item.indice">
       As fases marcadas em sequência ocupam o mesmo momento na ordem do cronograma: a fase seguinte
@@ -87,7 +89,7 @@
 @if (comInicio) {
   @let doInicio = recusasDoCampo(item, 'inicio');
   <div class="form-field">
-    <label class="label" [attr.for]="'cr-inicio-' + item.indice">Início</label>
+    <label class="label" [attr.for]="'cr-inicio-' + item.indice">{{ nome.inicio }}</label>
     <input
       class="input"
       type="datetime-local"
