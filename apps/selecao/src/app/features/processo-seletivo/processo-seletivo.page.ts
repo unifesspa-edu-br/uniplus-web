@@ -174,6 +174,7 @@ export class ProcessoSeletivoPage {
   readonly passoCorrente = computed(() => PASSOS[this.store.passoAtual()]);
   readonly podePublicar = this.conducao.podePublicar;
   readonly confirmacaoPendente = this.conducao.confirmacaoPendente;
+  readonly gravacaoConfirmadaEmCurso = this.conducao.gravacaoConfirmadaEmCurso;
   readonly restaurarFocoAoFechar = this.conducao.restaurarFocoAoFechar;
   readonly atoDigitadoPendente = this.endereco.atoDigitadoPendente;
 

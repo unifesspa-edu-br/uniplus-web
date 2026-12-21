@@ -49,6 +49,9 @@ export class ConducaoDoWizard {
    */
   readonly confirmacaoPendente = signal<ConfirmacaoDeGravacao | null>(null);
 
+  /** Permanece ligado durante toda a gravação confirmada, inclusive entre gravações. */
+  readonly gravacaoConfirmadaEmCurso = signal(false);
+
   /**
    * Se o diálogo devolve o foco ao botão que o abriu. Só é desligado quando a confirmação levou a
    * um avanço de passo, porque aí a tela por trás mudou e o destino certo é o título do passo novo.
@@ -147,11 +150,18 @@ export class ConducaoDoWizard {
    * partida por toda a espera.
    */
   async confirmarGravacao(): Promise<void> {
-    if (this.confirmacaoPendente() === null || this.store.salvando()) return;
+    if (
+      this.confirmacaoPendente() === null ||
+      this.store.salvando() ||
+      this.gravacaoConfirmadaEmCurso()
+    )
+      return;
+    this.gravacaoConfirmadaEmCurso.set(true);
     try {
       await this.gravarConfirmada();
     } finally {
       this.confirmacaoPendente.set(null);
+      this.gravacaoConfirmadaEmCurso.set(false);
     }
   }
 
@@ -177,7 +187,7 @@ export class ConducaoDoWizard {
    * comando já saiu, e fechar só tiraria da tela o aviso de que ela está acontecendo.
    */
   cancelarGravacao(): void {
-    if (this.store.salvando()) return;
+    if (this.store.salvando() || this.gravacaoConfirmadaEmCurso()) return;
     this.confirmacaoPendente.set(null);
   }
 
