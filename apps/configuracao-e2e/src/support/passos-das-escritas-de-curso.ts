@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 const BLOQUEIO = 'Não é possível remover um curso referenciado por uma oferta de curso ativa';
 const formulario = (page: Page) => page.getByRole('dialog', { name: 'Formulário de curso' });
 const confirmacao = (page: Page) => page.getByRole('dialog', { name: 'Remover curso' });
@@ -48,7 +49,7 @@ async function estadoDaRemocao(page: Page): Promise<void> {
   await expect(confirmar).toBeFocused();
   await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
   await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-  await expect(dialogo.locator('[role="status"]')).toContainText('Removendo o curso ENG_CIV');
+  await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
   await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
   await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
 }

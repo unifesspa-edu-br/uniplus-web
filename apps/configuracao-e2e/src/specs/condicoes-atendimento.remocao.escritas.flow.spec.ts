@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { ERRO_INTERNO } from '../support/escritas-retidas';
 import {
   PROBLEMA_409,
@@ -24,9 +25,7 @@ test.describe('Condição de atendimento — escritas', () => {
     const { dialogo, confirmar } = await pedirRemocao(page);
     await confirmar.click();
     await expect(dialogo).toBeVisible();
-    await expect(dialogo.getByRole('status')).toHaveText(
-      'Removendo a condição de atendimento Ledor.',
-    );
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');

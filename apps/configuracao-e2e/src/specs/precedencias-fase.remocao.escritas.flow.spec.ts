@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { expect, test } from '@playwright/test';
 import {
   PROBLEMA_403_REMOCAO,
@@ -27,7 +28,7 @@ test.describe('Precedência de fase — remoção', () => {
     await expect(remover).toHaveAttribute('aria-disabled', 'true');
     await expect(remover).toHaveAttribute('aria-busy', 'true');
     await expect(remover).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText('Removendo');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');

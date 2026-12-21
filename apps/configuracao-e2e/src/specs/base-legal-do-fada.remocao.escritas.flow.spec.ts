@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { mockApi, PROBLEMA_404, PROBLEMA_500, SALVO } from '../support/api-da-base-legal-do-fada';
 import { abrirRemocao, lixeira, titulo } from '../support/passos-da-base-legal-do-fada';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
@@ -18,7 +19,7 @@ test.describe('Base legal do Fator de Atenuação — escritas', () => {
     await expect(remover).toHaveAttribute('aria-disabled', 'true');
     await expect(remover).toHaveAttribute('aria-busy', 'true');
     await expect(remover).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText('Removendo');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');

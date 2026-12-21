@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { ERRO_INTERNO } from '../support/escritas-retidas';
 import {
   PROBLEMA_404,
@@ -24,9 +25,7 @@ test.describe('Tipo de deficiência — escritas', () => {
     const { dialogo, confirmar } = await pedirRemocao(page);
     await confirmar.click();
     await expect(dialogo).toBeVisible();
-    await expect(dialogo.locator('.sr-only[role="status"]')).toHaveText(
-      'Removendo o tipo de deficiência Visual.',
-    );
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');

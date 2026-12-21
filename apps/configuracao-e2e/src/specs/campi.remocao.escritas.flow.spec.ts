@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import {
   ERRO_INTERNO,
   REMOCAO_BLOQUEADA,
@@ -24,7 +25,7 @@ test.describe('Campus — escritas', () => {
     await expect(remover).toHaveAttribute('aria-disabled', 'true');
     await expect(remover).toHaveAttribute('aria-busy', 'true');
     await expect(remover).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText('Removendo o campus MARABA.');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await page.keyboard.press('Escape');

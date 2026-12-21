@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 import { PROBLEMA_409_PROCESSANDO } from '../support/mock-de-lista-com-escritas';
 import {
@@ -25,7 +26,7 @@ test.describe('Tipo de processo — escritas', () => {
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-    await expect(dialogo.getByRole('status')).toContainText('Reativando');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a reativação terminar.');
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(dialogo).toBeVisible();

@@ -1,5 +1,8 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
+
+const FRASE_DE_MARCACAO = 'Aguarde a marcação do calendário como vigente terminar.';
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -157,7 +160,7 @@ test.describe('Calendário de dias úteis — lista, escritas', () => {
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
     await expect(confirmar).toHaveAttribute('aria-busy', 'true');
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-    await expect(regiaoDeStatus(dialogo, 'Removendo o calendário 2025.2.')).toBeVisible();
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await page.keyboard.press('Escape');
@@ -277,9 +280,7 @@ test.describe('Calendário de dias úteis — lista, escritas', () => {
     await confirmar.click();
     await expect(confirmar).toBeFocused();
     await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
-    await expect(
-      regiaoDeStatus(dialogo, 'Marcando como vigente o calendário 2025.2.'),
-    ).toBeVisible();
+    await esperarOperacaoEmCurso(dialogo, FRASE_DE_MARCACAO);
     await page.keyboard.press('Escape');
     await expect(dialogo).toBeVisible();
     await confirmar.dispatchEvent('click');
