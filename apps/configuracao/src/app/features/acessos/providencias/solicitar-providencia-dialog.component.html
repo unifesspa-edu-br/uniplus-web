@@ -71,8 +71,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [attr.aria-disabled]="solicitacao.enviando() ? 'true' : null"
-      [attr.aria-describedby]="solicitacao.enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="solicitacao.enviando() ? dialogo.idDaOperacao : null"
       (click)="solicitacao.fechar()"
     >
       Cancelar
@@ -80,9 +79,8 @@
     <button
       type="button"
       class="btn btn--primary"
-      [attr.aria-disabled]="solicitacao.enviando() ? 'true' : null"
       [attr.aria-busy]="solicitacao.enviando() ? 'true' : null"
-      [attr.aria-describedby]="solicitacao.enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="solicitacao.enviando() ? dialogo.idDaOperacao : null"
       (click)="solicitacao.confirmar()"
     >
       @if (solicitacao.enviando()) {

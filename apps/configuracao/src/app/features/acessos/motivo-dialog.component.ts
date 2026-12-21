@@ -13,7 +13,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DialogComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 
@@ -29,7 +34,13 @@ export const LIMITE_DO_MOTIVO = 500;
 @Component({
   selector: 'cfg-motivo-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, DialogComponent, SpinnerComponent],
+  imports: [
+    ReactiveFormsModule,
+    AlertComponent,
+    DialogComponent,
+    IndisponivelPeloMotivoDirective,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
   template: `
@@ -70,8 +81,7 @@ export const LIMITE_DO_MOTIVO = 500;
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -81,9 +91,8 @@ export const LIMITE_DO_MOTIVO = 500;
           class="btn"
           [class.btn--danger]="confirmVariant() === 'danger'"
           [class.btn--primary]="confirmVariant() === 'primary'"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
           [attr.aria-busy]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar($event)"
         >
           @if (enviando()) {

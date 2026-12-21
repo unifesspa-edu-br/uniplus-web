@@ -13,6 +13,7 @@ import type { PerfilDto } from '@uniplus/shared-data/autorizacao';
 import {
   AlertComponent,
   DialogComponent,
+  IndisponivelPeloMotivoDirective,
   SelectComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
@@ -35,6 +36,7 @@ const ID_DO_AVISO = 'cfg-remocao-aviso';
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,
+    IndisponivelPeloMotivoDirective,
     SelectComponent,
     SpinnerComponent,
   ],
