@@ -1,12 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { cenarioDeConflitos } from '../fixtures/cenario-de-conflitos-do-enem';
 import { FERNANDA, HELENA, KEVIN, retornoComConflito } from '../fixtures/arquivo-do-inep-sintetico';
-import {
-  conflitoFechado,
-  conflitoPendente,
-  conflitoSemIdentificacao,
-} from '../fixtures/conflitos-do-inep';
-import { CAPACIDADES_PADRAO, lote, problema, type Cenario } from '../fixtures/notas-do-enem';
+import { conflitoFechado, conflitoSemIdentificacao } from '../fixtures/conflitos-do-inep';
+import { CAPACIDADES_PADRAO, problema, type Cenario } from '../fixtures/notas-do-enem';
 import {
   abrirComEdicao,
   escolherLeiauteDeRetorno,
@@ -15,24 +12,9 @@ import {
 } from '../support/medicoes-da-tela-de-notas';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
-function loteComConflito() {
-  const inscricaoId = conflitoPendente().candidato.inscricaoId;
-  return lote({
-    ocorrencias: [
-      {
-        tipo: { codigo: 'CONFLITO', rotulo: 'Conflito' },
-        inscricaoId,
-        numeroDeInscricao: 'INS-0004',
-        numerosDasLinhas: [12, 14],
-      },
-    ],
-  });
-}
-
 async function abrirOcorrencias(page: Page, cenario: Cenario = {}) {
   await abrirComEdicao(page, {
-    conflitos: [conflitoPendente()],
-    lotePorId: loteComConflito(),
+    ...cenarioDeConflitos(),
     ...cenario,
   });
   await importarArquivo(page);
