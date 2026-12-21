@@ -11,7 +11,8 @@ import type {
   ConflitoDoRetornoDoInepDto,
   EscopoDaEdicaoDoEnem,
 } from '@uniplus/shared-data/selecao';
-import { cursosEmOrdem, identificacaoDoCandidato, nomeDoCurso } from './conflito-do-retorno';
+import { identificacaoDaPessoa } from '../../inscricoes/identificacao-da-pessoa';
+import { cursosEmOrdem, nomeDoCurso } from './conflito-do-retorno';
 import { DecisaoDoCursoComponent } from './decisao-do-curso.component';
 import { QuadroDasLinhasComponent } from './quadro-das-linhas.component';
 
@@ -31,7 +32,7 @@ export class ConflitoDoRetornoComponent {
   readonly fechar = output<void>();
   protected readonly cursos = computed(() => cursosEmOrdem(this.conflito()));
   protected readonly identificacao = computed(() =>
-    identificacaoDoCandidato(this.conflito().candidato),
+    identificacaoDaPessoa(this.conflito().candidato.nome, this.conflito().candidato.cpfMascarado),
   );
   protected readonly nomeDoCurso = nomeDoCurso;
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');

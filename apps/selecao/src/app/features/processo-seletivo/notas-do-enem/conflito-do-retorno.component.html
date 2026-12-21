@@ -8,10 +8,17 @@
     </button>
   </div>
   <dl>
-    <dt>Nome</dt>
-    <dd>{{ identificacao().nome }}</dd>
-    <dt>CPF</dt>
-    <dd>{{ identificacao().cpf }}</dd>
+    @if (identificacao().aviso; as aviso) {
+      <dt>Nome e CPF</dt>
+      <dd>{{ aviso }}</dd>
+    } @else {
+      <dt>Nome</dt>
+      <dd>{{ identificacao().nome }}</dd>
+      @if (identificacao().cpf; as cpf) {
+        <dt>CPF</dt>
+        <dd>{{ cpf }}</dd>
+      }
+    }
     <dt>Cursos, por ordem de preferência</dt>
     <dd>
       <ol>

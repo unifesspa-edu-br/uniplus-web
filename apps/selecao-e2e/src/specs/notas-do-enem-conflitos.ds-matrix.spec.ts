@@ -3,7 +3,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { cenarioDeConflitos } from '../fixtures/cenario-de-conflitos-do-enem';
 import { FERNANDA, HELENA, KEVIN, retornoComConflito } from '../fixtures/arquivo-do-inep-sintetico';
-import { conflitoFechado, conflitoSemIdentificacao } from '../fixtures/conflitos-do-inep';
+import {
+  conflitoFechado,
+  conflitoSemIdentificacao,
+  conflitoSemNome,
+} from '../fixtures/conflitos-do-inep';
 import { CAPACIDADES_PADRAO, type Cenario } from '../fixtures/notas-do-enem';
 import {
   abrirComEdicao,
@@ -101,7 +105,14 @@ test.describe('Conflitos do retorno do INEP — matriz DS @ds', () => {
 
   test('o detalhe sem permissão de identificar não viola WCAG 2.1 AA', async ({ page }) => {
     await abrirComparacao(page, { conflitos: [conflitoSemIdentificacao()] });
-    await expect(page.getByText(/sem permissão para ver/).first()).toBeVisible();
+    await expect(page.getByText('Sem permissão para ver o nome e o CPF')).toHaveCount(1);
+    await medir(page);
+  });
+
+  test('o detalhe sem nome apresenta o CPF e não viola WCAG 2.1 AA', async ({ page }) => {
+    await abrirComparacao(page, { conflitos: [conflitoSemNome()] });
+    await expect(page.getByText('Nome não informado')).toBeVisible();
+    await expect(page.getByText('***.999.999-**')).toBeVisible();
     await medir(page);
   });
 

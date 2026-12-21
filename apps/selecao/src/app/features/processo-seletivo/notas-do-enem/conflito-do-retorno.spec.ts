@@ -4,7 +4,6 @@ import {
   conflitosDoLote,
   cursosEmOrdem,
   decisaoPermitida,
-  identificacaoDoCandidato,
   linhaEstaEliminada,
   linhasEscolhiveis,
   nomeDoCurso,
@@ -81,7 +80,7 @@ describe('regras do conflito', () => {
     }
     expect(valorDaLinhaNoCurso(umCurso(), 99)).toBeNull();
   });
-  it('resume números iguais ou diferentes e protege a identificação', () => {
+  it('resume números iguais ou diferentes', () => {
     expect(
       resumoDoNumeroDoEnem([
         umaLinha(),
@@ -91,10 +90,5 @@ describe('regras do conflito', () => {
     expect(
       resumoDoNumeroDoEnem([umaLinha(), umaLinha({ numeroDaLinha: 13, mesmoNumeroDoEnemQue: [] })]),
     ).toContain('diferentes');
-    expect(identificacaoDoCandidato({ inscricaoId: '1', numeroDeInscricao: null })).toEqual({
-      nome: 'sem permissão para ver',
-      cpf: 'sem permissão para ver',
-      semPermissao: true,
-    });
   });
 });
