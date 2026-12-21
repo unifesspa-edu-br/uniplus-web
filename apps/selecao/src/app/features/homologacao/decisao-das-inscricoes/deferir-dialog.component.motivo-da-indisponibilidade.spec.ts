@@ -50,7 +50,6 @@ describe('motivos da indisponibilidade do deferimento', () => {
     semMotivoCadastrado: () => false,
   };
   const identificadores = {
-    andamento: 'andamento',
     aviso: 'aviso',
     carregando: 'carregando',
     semMotivo: 'sem-motivo',

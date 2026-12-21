@@ -1,4 +1,9 @@
-<ui-dialog [(visible)]="aberto" heading="Deferir inscrições" [dismissible]="!ocupado()">
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  heading="Deferir inscrições"
+  [operacaoEmCurso]="ocupado() ? fraseDaOperacao : null"
+>
   <div [id]="idDoCorpo">
     <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
     @if (contagemExibida() === 0) {
@@ -99,7 +104,7 @@
         [errorMessage]="erroDeMotivo()"
       />
     </fieldset>
-    <p role="status" aria-live="polite" [id]="identificadores.andamento">
+    <p role="status" aria-live="polite" [id]="identificadores.progresso">
       @if (servico.etapa() === 'lendo') {
         Lendo as inscrições…
       }
@@ -130,7 +135,7 @@
       type="button"
       class="btn btn--tertiary btn--rect"
       [attr.aria-disabled]="ocupado() ? 'true' : null"
-      [attr.aria-describedby]="ocupado() ? identificadores.andamento : null"
+      [attr.aria-describedby]="ocupado() ? dialogo.idDaOperacao : null"
       (click)="fechar()"
     >
       {{ servico.etapa() === 'interrompido' && !servico.incerta() ? 'Fechar' : 'Cancelar' }}
@@ -140,7 +145,7 @@
         type="button"
         class="btn btn--primary"
         [attr.aria-disabled]="ocupado() ? 'true' : null"
-        [attr.aria-describedby]="ocupado() ? identificadores.andamento : null"
+        [attr.aria-describedby]="ocupado() ? dialogo.idDaOperacao : null"
         (click)="repetir()"
       >
         Repetir
