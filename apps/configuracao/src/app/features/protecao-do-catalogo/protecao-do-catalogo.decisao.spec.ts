@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import {
   type MockInstance,
   afterEach,
@@ -88,7 +89,10 @@ describe('ProtecaoDoCatalogoPage — decisão, recusas e foco', () => {
     expect(aprovar.getAttribute('aria-disabled')).toBe('true');
     expect(aprovar.getAttribute('aria-busy')).toBe('true');
     expect(document.activeElement).toBe(aprovar);
-    expect(botaoPorTexto(dialogoDaDecisao(), 'Cancelar').disabled).toBe(true);
+    esperarOperacaoEmCurso(dialogoDaDecisao(), 'Aguarde o registro da decisão terminar.');
+    const cancelar = botaoPorTexto(dialogoDaDecisao(), 'Cancelar');
+    expect(cancelar.getAttribute('aria-disabled')).toBe('true');
+    expect(cancelar.hasAttribute('disabled')).toBe(false);
     dialogoDaDecisao()
       .querySelector('dialog')
       ?.dispatchEvent(new Event('cancel', { cancelable: true }));
@@ -113,7 +117,7 @@ describe('ProtecaoDoCatalogoPage — decisão, recusas e foco', () => {
 
     expect(avisoDeErro).toHaveBeenCalledTimes(1);
     expect(avisoDeSucesso).not.toHaveBeenCalled();
-    expect(aprovar.getAttribute('aria-disabled')).toBe('false');
+    expect(aprovar.getAttribute('aria-disabled')).toBeNull();
     expect(document.activeElement).toBe(aprovar);
     expect(dialogoDaDecisao().textContent).toContain('Erro interno');
 
@@ -277,7 +281,7 @@ describe('ProtecaoDoCatalogoPage — decisão, recusas e foco', () => {
 
     expect(dialogoDaDecisao().querySelector('dialog')?.hasAttribute('open')).toBe(true);
     expect(dialogoDaDecisao().textContent).toContain('A decisão ainda está em processamento');
-    expect(confirmar.getAttribute('aria-disabled')).toBe('false');
+    expect(confirmar.getAttribute('aria-disabled')).toBeNull();
     expect(document.activeElement).toBe(confirmar);
     pagina.controller.expectNone((r) => r.method === 'GET' && r.url === URL_DA_FILA);
 

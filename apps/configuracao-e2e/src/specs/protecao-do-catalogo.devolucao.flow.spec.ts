@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import {
   ATRASO_DA_RECARGA_EM_MS,
   CONCORRENCIA,
@@ -35,7 +36,7 @@ test.describe('Proteção de dados do catálogo — devolução e nova tentativa
     await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
     await expect(campo).toBeDisabled();
     await expect(campo).toHaveValue('Falta a base legal.');
-    await expect(dialogo.locator('.sr-only[role="status"]')).toContainText('Registrando decisão');
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde o registro da decisão terminar.');
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await page.keyboard.press('Escape');

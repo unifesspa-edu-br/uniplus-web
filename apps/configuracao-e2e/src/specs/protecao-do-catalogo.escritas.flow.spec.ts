@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import {
   CONCORRENCIA,
   ERRO_INTERNO,
@@ -25,9 +26,7 @@ test.describe('Proteção de dados do catálogo — decisões e foco', () => {
     await expect(aprovar).toHaveAttribute('aria-disabled', 'true');
     await expect(aprovar).toHaveAttribute('aria-busy', 'true');
     await expect(aprovar).toHaveCSS('cursor', 'not-allowed');
-    await expect(
-      dialogo.getByRole('status').filter({ hasText: 'Registrando decisão' }),
-    ).toBeAttached();
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde o registro da decisão terminar.');
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(dialogo).toBeVisible();

@@ -1,8 +1,9 @@
 <ui-dialog
+  #dialogo
   heading="Adicionar novo feriado ao calendário"
   [(visible)]="aberto"
   [hasFooter]="true"
-  [dismissible]="!salvando()"
+  [operacaoEmCurso]="salvando() ? 'Aguarde a inclusão do feriado terminar.' : null"
   (closed)="fechado.emit()"
 >
   @if (aberto()) {
@@ -37,7 +38,8 @@
     <button
       type="button"
       class="btn btn--tertiary"
-      [disabled]="salvando()"
+      [attr.aria-disabled]="salvando() ? 'true' : null"
+      [attr.aria-describedby]="salvando() ? dialogo.idDaOperacao : null"
       (click)="cancelar.emit()"
     >
       Cancelar
@@ -48,6 +50,7 @@
       class="btn btn--primary"
       [attr.aria-disabled]="salvando() ? 'true' : null"
       [attr.aria-busy]="salvando() ? 'true' : null"
+      [attr.aria-describedby]="salvando() ? dialogo.idDaOperacao : null"
       (click)="aoClicarEmSalvar($event)"
     >
       @if (salvando()) {

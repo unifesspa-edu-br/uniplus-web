@@ -1,8 +1,9 @@
 <ui-dialog
+  #dialogo
   [visible]="aberto()"
   (visibleChange)="!$event && fechar.emit()"
   [heading]="textos().titulo"
-  [dismissible]="!decidindo()"
+  [operacaoEmCurso]="decidindo() ? 'Aguarde o registro da decisão terminar.' : null"
   [describedBy]="detalhe() ? 'cfg-decisao-item-descricao' : null"
 >
   @if (detalhe(); as d) {
@@ -93,12 +94,12 @@
       </label>
     </fieldset>
   }
-  <span class="sr-only" role="status">{{ decidindo() ? 'Registrando decisão.' : '' }}</span>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="decidindo()"
+      [attr.aria-disabled]="decidindo() ? 'true' : null"
+      [attr.aria-describedby]="decidindo() ? dialogo.idDaOperacao : null"
       (click)="fechar.emit()"
     >
       Cancelar
@@ -108,8 +109,9 @@
       class="btn"
       [class.btn--danger]="decisao() === decisoes.DEVOLUCAO"
       [class.btn--primary]="decisao() !== decisoes.DEVOLUCAO"
-      [attr.aria-disabled]="decidindo()"
-      [attr.aria-busy]="decidindo()"
+      [attr.aria-disabled]="decidindo() ? 'true' : null"
+      [attr.aria-busy]="decidindo() ? 'true' : null"
+      [attr.aria-describedby]="decidindo() ? dialogo.idDaOperacao : null"
       (click)="decidindo() ? $event.preventDefault() : enviar()"
     >
       @if (decidindo()) {

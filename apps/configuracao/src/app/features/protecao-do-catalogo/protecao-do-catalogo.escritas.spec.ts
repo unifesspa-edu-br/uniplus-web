@@ -1,4 +1,4 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import { esperarFecharIndisponivel, esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { FormatoDoTipoDeDocumentoCodigo as Formato } from '@uniplus/shared-data/configuracao';
 import { SituacaoDaAprovacaoCodigo } from '@uniplus/shared-data/configuracao';
 import {
@@ -128,6 +128,65 @@ describe('ProtecaoDoCatalogoPage — escritas pela interface', () => {
     await propagar();
   }
 
+  function botoesDaDecisao() {
+    const raiz = elemento<HTMLDialogElement>('ui-dialog dialog');
+    const fechar = elemento<HTMLButtonElement>('ui-dialog button[aria-label="Fechar"]');
+    const cancelar = botao('ui-dialog dialog button', 'Cancelar');
+    const principal = elemento<HTMLButtonElement>(
+      'ui-dialog .uni-dialog__footer .btn:not(.btn--tertiary)',
+    );
+    return { raiz, fechar, cancelar, principal };
+  }
+
+  async function iniciarDecisao() {
+    await abrirDialogo();
+    edicao.justificativa.setValue('Falta a base legal.');
+    botoesDaDecisao().principal.click();
+    const pedido = controller.expectOne((r) => r.url === URL && r.method === 'POST');
+    await propagar();
+    return pedido;
+  }
+
+  it('associa os botões ao registro da decisão em andamento', async () => {
+    const pedido = await iniciarDecisao();
+    const { raiz, fechar, cancelar, principal } = botoesDaDecisao();
+    esperarOperacaoEmCurso(raiz, 'Aguarde o registro da decisão terminar.');
+    expect(cancelar.hasAttribute('disabled')).toBe(false);
+    for (const botao of [cancelar, principal]) {
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      expect(botao.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
+    }
+    expect(principal.getAttribute('aria-busy')).toBe('true');
+    pedido.flush(null, { status: 500, statusText: 'Erro' });
+    await propagar();
+  });
+
+  it('recusa cancelar, Esc e nova decisão durante o envio', async () => {
+    const pedido = await iniciarDecisao();
+    const { raiz, cancelar, principal } = botoesDaDecisao();
+    cancelar.click();
+    raiz.dispatchEvent(new Event('cancel', { cancelable: true }));
+    principal.click();
+    await propagar();
+    expect(edicao.decisaoAberta()).toBe(true);
+    controller.expectNone((r) => r.url === URL && r.method === 'POST');
+    pedido.flush(null, { status: 500, statusText: 'Erro' });
+    await propagar();
+  });
+
+  it('permite cancelar fora da decisão sem atributos de operação', async () => {
+    await abrirDialogo();
+    const { fechar, cancelar, principal } = botoesDaDecisao();
+    for (const botao of [fechar, cancelar, principal]) {
+      for (const atributo of ['aria-disabled', 'aria-busy', 'aria-describedby']) {
+        expect(botao.hasAttribute(atributo)).toBe(false);
+      }
+    }
+    cancelar.click();
+    await propagar();
+    expect(edicao.decisaoAberta()).toBe(false);
+  });
+
   it('durante a decisão conserva os valores, anuncia o envio e bloqueia fechamento e nova ativação', async () => {
     await abrirDialogo();
     const campo = elemento<HTMLTextAreaElement>('cfg-decisao-da-protecao-dialogo textarea');
@@ -146,8 +205,8 @@ describe('ProtecaoDoCatalogoPage — escritas pela interface', () => {
     expect(confirmar.getAttribute('aria-disabled')).toBe('true');
     expect(confirmar.getAttribute('aria-busy')).toBe('true');
     expect(document.activeElement).toBe(confirmar);
-    expect(elemento('ui-dialog [role="status"]').textContent?.trim()).toBe('Registrando decisão.');
-    expect(botao('ui-dialog dialog button', 'Cancelar').disabled).toBe(true);
+    esperarOperacaoEmCurso(elemento('ui-dialog dialog'), 'Aguarde o registro da decisão terminar.');
+    expect(botao('ui-dialog dialog button', 'Cancelar').getAttribute('aria-disabled')).toBe('true');
     const dialogo = elemento<HTMLDialogElement>('ui-dialog dialog');
     const fechar = elemento<HTMLButtonElement>('ui-dialog button[aria-label="Fechar"]');
     esperarFecharIndisponivel(dialogo);

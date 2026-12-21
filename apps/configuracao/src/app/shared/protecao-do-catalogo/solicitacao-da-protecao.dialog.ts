@@ -51,11 +51,14 @@ const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${i
   styleUrls: ['../sobreposicao/sobreposicao.css', './solicitacao-da-protecao.dialog.css'],
   template: `
     <ui-dialog
+      #dialogo
       [(visible)]="visible"
       heading="Enviar solicitação de aprovação"
       size="largo"
       describedBy="cfg-solicitacao-descricao"
-      [dismissible]="!enviando()"
+      [operacaoEmCurso]="
+        enviando() ? 'Aguarde o envio da solicitação de aprovação terminar.' : null
+      "
     >
       @if (erro()) {
         <ui-alert variant="danger" heading="Não foi possível enviar a solicitação">{{
@@ -142,15 +145,19 @@ const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${i
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="enviando()"
-          (click)="visible.set(false)"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          (click)="cancelar()"
         >
           Cancelar
         </button>
         <button
           type="button"
           class="btn btn--primary"
-          [disabled]="enviando() || marcados().length === 0"
+          [disabled]="!enviando() && marcados().length === 0"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
+          [attr.aria-busy]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
           (click)="enviar()"
         >
           @if (enviando()) {
@@ -249,6 +256,10 @@ export class SolicitacaoDaProtecaoDialogComponent {
 
   protected classificacao(item: ItemDaProtecaoDoCatalogoDto): string {
     return item.classificacaoProtecao.rotulo;
+  }
+
+  protected cancelar(): void {
+    if (!this.enviando()) this.visible.set(false);
   }
 
   protected enviar(): void {

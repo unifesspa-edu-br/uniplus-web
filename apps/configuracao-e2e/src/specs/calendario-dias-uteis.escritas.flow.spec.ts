@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
 const CORS_HEADERS = {
@@ -258,9 +259,7 @@ test.describe('Calendário de dias úteis — escritas', () => {
     await expect(salvar).toHaveAttribute('aria-disabled', 'true');
     await expect(salvar).toHaveAttribute('aria-busy', 'true');
     await expect(salvar).toHaveCSS('cursor', 'not-allowed');
-    await expect(
-      dialogo.locator('[role="status"]').filter({ hasText: 'Adicionando o dia não útil.' }),
-    ).toBeVisible();
+    await esperarOperacaoEmCurso(dialogo, 'Aguarde a inclusão do feriado terminar.');
     await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeDisabled();
     await page.keyboard.press('Escape');
