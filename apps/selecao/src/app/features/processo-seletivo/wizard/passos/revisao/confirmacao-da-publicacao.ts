@@ -18,6 +18,7 @@ function periodoDeInscricao(
 }
 
 const CABECALHO_DA_CONFIRMACAO = {
+  operacao: 'publicacao',
   titulo: 'Confirmar a publicação do processo seletivo',
   aviso:
     'Depois de publicado, este processo vira somente leitura nesta jornada — não é possível desfazer aqui.',

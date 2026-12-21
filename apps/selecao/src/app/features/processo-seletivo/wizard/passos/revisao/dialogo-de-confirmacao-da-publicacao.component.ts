@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DialogComponent } from '@uniplus/shared-ui/components';
-import { MotivoDaIndisponibilidadeComponent } from '../../shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
-import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
-import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
+import type { ConfirmacaoDeGravacao, OperacaoDaConfirmacao } from '../../passo-do-wizard';
 
-export const ID_DO_MOTIVO_DO_DIALOGO = 'motivo-da-confirmacao-da-publicacao';
+const OPERACOES: Record<OperacaoDaConfirmacao, { frase: string; texto: string }> = {
+  gravacao: { frase: 'Aguarde a gravação terminar.', texto: 'Gravando…' },
+  publicacao: { frase: 'Aguarde a publicação do processo terminar.', texto: 'Publicando…' },
+};
 
 @Component({
   selector: 'sel-dialogo-de-confirmacao-da-publicacao',
-  imports: [DialogComponent, MotivoDaIndisponibilidadeComponent],
+  imports: [DialogComponent],
   templateUrl: './dialogo-de-confirmacao-da-publicacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -18,12 +19,23 @@ export class DialogoDeConfirmacaoDaPublicacaoComponent {
   readonly restaurarFoco = input(true);
   readonly cancelar = output<void>();
   readonly confirmar = output<void>();
-  protected readonly idDoMotivo = ID_DO_MOTIVO_DO_DIALOGO;
-  protected readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
-  /** O motivo só aparece e é apontado com o diálogo aberto durante a gravação. */
   protected readonly gravandoComODialogoAberto = computed(
     () => this.confirmacao() !== null && this.salvando(),
   );
+  protected readonly operacao = computed(() => this.confirmacao()?.operacao ?? 'gravacao');
+  protected readonly fraseDaOperacao = computed(() =>
+    this.gravandoComODialogoAberto() ? OPERACOES[this.operacao()].frase : null,
+  );
+  protected readonly textoDoBotaoEmOperacao = computed(() => OPERACOES[this.operacao()].texto);
+
+  protected aoConfirmar(evento: Event): void {
+    if (this.salvando()) {
+      evento.preventDefault();
+      return;
+    }
+    (evento.currentTarget as HTMLElement).focus();
+    this.confirmar.emit();
+  }
 
   protected voltar(): void {
     if (this.salvando()) {

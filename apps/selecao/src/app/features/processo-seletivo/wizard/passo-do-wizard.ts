@@ -2,11 +2,15 @@ import { InjectionToken, Provider, Type, forwardRef } from '@angular/core';
 
 import { ValidacaoDoPasso } from './processo-seletivo.models';
 
+export type OperacaoDaConfirmacao = 'gravacao' | 'publicacao';
+
 /**
  * Resumo do que será gravado, exibido antes de qualquer requisição.
  * Declarado pelo passo que grava, porque é ele que conhece os campos.
  */
 export interface ConfirmacaoDeGravacao {
+  /** Sem o campo, a confirmação é de gravação. */
+  readonly operacao?: OperacaoDaConfirmacao;
   readonly titulo: string;
   readonly aviso: string;
   readonly itens: readonly ItemDeConfirmacao[];
