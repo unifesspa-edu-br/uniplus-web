@@ -57,7 +57,6 @@
   flex: 0 1 auto;
   max-width: 100%;
   white-space: normal;
-  line-height: var(--leading-snug);
 }
 
 /* O campo que abriga a própria ação não tem teto: quem o tem é o controle dentro dele. */

@@ -108,7 +108,6 @@
 
 .inscricao-acoes .btn {
   max-width: 100%;
-  line-height: var(--leading-snug);
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
