@@ -11,7 +11,7 @@
     @if (leitura.admiteRecurso) {
       <ui-valor-em-consulta
         class="form-grid__full"
-        rotulo="Regra de contagem"
+        [rotulo]="nome.regra"
         [valor]="leitura.regraDeRecurso"
       />
       <ui-valor-em-consulta

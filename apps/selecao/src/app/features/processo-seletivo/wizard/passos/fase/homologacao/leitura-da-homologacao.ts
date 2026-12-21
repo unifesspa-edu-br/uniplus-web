@@ -1,6 +1,7 @@
 import type { DadoEscolhivel } from '@uniplus/shared-inscricao/formulario';
 
 import type { RegraDeHomologacao } from '../../../modelos/homologacao.models';
+import { nomeDaAlternativa, nomeDaCondicao } from './nome-do-controle-da-homologacao';
 import {
   descricaoDaCondicaoDeHomologacao,
   type RotuloDaEdicao,
@@ -29,7 +30,8 @@ export function linhasDaRegraDeHomologacao(
       const descricao = descricaoDaCondicaoDeHomologacao(condicao, nomes.dados, nomes.edicao);
       const codigo = condicao.motivoDesfavoravelCodigo;
       const motivo = codigo === null ? MOTIVO_NAO_APONTADO : nomes.motivo(codigo);
-      return `Alternativa ${daAlternativa + 1}, condição ${daCondicao + 1}: ${descricao}. Motivo desfavorável: ${motivo}.`;
+      const lugar = `${nomeDaAlternativa(daAlternativa)}, ${nomeDaCondicao(daCondicao).toLowerCase()}`;
+      return `${lugar}: ${descricao}. Motivo desfavorável: ${motivo}.`;
     }),
   );
 }
