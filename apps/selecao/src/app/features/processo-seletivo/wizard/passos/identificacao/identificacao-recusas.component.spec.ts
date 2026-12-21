@@ -4,6 +4,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { ID_DO_CAMPO, ROTULO_DO_CAMPO, type CampoDaIdentificacao } from './recusas-da-criacao';
 import { tick } from './identificacao-identificador.testing';
 import {
   type CenarioDeRecusas,
@@ -43,6 +44,14 @@ describe('Recusas da criação do processo junto de cada campo', () => {
   const criarRecusado = (...args: Parameters<CenarioDeRecusas['criarRecusado']>) =>
     cenario.criarRecusado(...args);
 
+  it.each(Object.keys(ROTULO_DO_CAMPO) as CampoDaIdentificacao[])(
+    'mostra o rótulo do campo %s conforme a tabela',
+    (campo) => {
+      const rotulo = cenario.host.querySelector(`label[for="${ID_DO_CAMPO[campo]}"]`);
+      expect(rotulo?.textContent?.trim()).toBe(ROTULO_DO_CAMPO[campo]);
+    },
+  );
+
   it('mostra duas recusas cada uma junto do seu campo e as duas no resumo', async () => {
     const resultado = await criarRecusado(422, [NOME, ORIGEM]);
 
@@ -53,7 +62,10 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     expect(ligadoAoCampo('f-nome')).toBe(true);
     expect(ligadoAoCampo('f-origem')).toBe(true);
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages).toEqual([MENSAGEM_DO_NOME, MENSAGEM_DA_ORIGEM]);
+    expect(resultado.messages).toEqual([
+      `Nome do processo seletivo: ${MENSAGEM_DO_NOME} (código ${NOME.code})`,
+      `Origem dos candidatos: ${MENSAGEM_DA_ORIGEM} (código ${ORIGEM.code})`,
+    ]);
     expect(campo('f-unidade').getAttribute('aria-invalid')).toBeNull();
   });
 
@@ -75,7 +87,14 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     expect(ligadoAoCampo('f-localidade')).toBe(true);
     expect(campo('f-localidade').getAttribute('aria-invalid')).toBe('true');
     expect(campo('f-localidade').classList).toContain('is-invalid');
-    expect(resultado.messages).toEqual(lista.map((c) => c.message));
+    expect(resultado.messages).toEqual([
+      `Nome do processo seletivo: ${NOME.message} (código ${NOME.code})`,
+      `Origem dos candidatos: ${ORIGEM.message} (código ${ORIGEM.code})`,
+      `Identificador legível: ${IDENTIFICADOR.message} (código ${IDENTIFICADOR.code})`,
+      `Unidade administradora: ${UNIDADE.message} (código ${UNIDADE.code})`,
+      `Município que rege os prazos: ${LOCALIDADE.message} (código ${LOCALIDADE.code})`,
+      `${TIPO.message} (código ${TIPO.code})`,
+    ]);
     expect(cenario.gravacao.camposInvalidos().has('tipoProcessoOrigemId')).toBe(false);
     expect([...cenario.gravacao.camposInvalidos()].sort()).toEqual(
       [
@@ -91,7 +110,7 @@ describe('Recusas da criação do processo junto de cada campo', () => {
   it('mostra a recusa de um dado de outro passo só no resumo', async () => {
     const resultado = await criarRecusado(422, [TIPO]);
 
-    expect(resultado.messages).toEqual([MENSAGEM_DO_TIPO]);
+    expect(resultado.messages).toEqual([`${MENSAGEM_DO_TIPO} (código ${TIPO.code})`]);
     expect(cenario.gravacao.camposInvalidos().size).toBe(0);
     expect(cenario.gravacao.errosDosCampos().size).toBe(0);
     expect(cenario.host.querySelector('[aria-invalid="true"]')).toBeNull();
@@ -101,7 +120,9 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     const resultado = await criarRecusado(422, [NOME]);
 
     expect(recusaDoCampo('f-nome')).toBe(MENSAGEM_DO_NOME);
-    expect(resultado.messages).toEqual([MENSAGEM_DO_NOME]);
+    expect(resultado.messages).toEqual([
+      `Nome do processo seletivo: ${MENSAGEM_DO_NOME} (código ${NOME.code})`,
+    ]);
   });
 
   it('mostra o uso do identificador, como única recusa, junto do campo dele', async () => {
@@ -110,14 +131,20 @@ describe('Recusas da criação do processo junto de cada campo', () => {
 
     expect(recusaDoCampo('f-identificador')).toBe(uso.message);
     expect(campo('f-identificador').getAttribute('aria-invalid')).toBe('true');
-    expect(resultado.messages).toEqual([uso.message]);
+    expect(resultado.messages).toEqual([
+      `Identificador legível: ${uso.message} (código ${uso.code})`,
+    ]);
   });
 
-  it('mostra junto do campo cada código da mesma mensagem e no resumo a mensagem uma só vez', async () => {
+  it('mostra cada código da mesma mensagem no campo e no resumo', async () => {
     const repetida: Causa = { ...NOME, code: 'validacao.tamanho' };
     const resultado = await criarRecusado(422, [NOME, repetida, ORIGEM]);
 
-    expect(resultado.messages).toEqual([MENSAGEM_DO_NOME, MENSAGEM_DA_ORIGEM]);
+    expect(resultado.messages).toEqual([
+      `Nome do processo seletivo: ${MENSAGEM_DO_NOME} (código ${NOME.code})`,
+      `Nome do processo seletivo: ${repetida.message} (código ${repetida.code})`,
+      `Origem dos candidatos: ${MENSAGEM_DA_ORIGEM} (código ${ORIGEM.code})`,
+    ]);
     expect(recusaDoCampo('f-nome')).toBe(`${MENSAGEM_DO_NOME} ${MENSAGEM_DO_NOME}`);
     expect(cenario.codigosDoCampo('f-nome')).toEqual([NOME.code, repetida.code]);
   });
@@ -126,7 +153,9 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     const resultado = await criarRecusado(422, [NOME, { ...NOME }]);
 
     expect(cenario.codigosDoCampo('f-nome')).toEqual([NOME.code]);
-    expect(resultado.messages).toEqual([MENSAGEM_DO_NOME]);
+    expect(resultado.messages).toEqual([
+      `Nome do processo seletivo: ${MENSAGEM_DO_NOME} (código ${NOME.code})`,
+    ]);
   });
 
   it('lista no resumo, na ordem recebida, a causa geral intercalada e a mensagem repetida uma só vez', async () => {
@@ -134,7 +163,11 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     const repetidaDoNome: Causa = { code: 'validacao.geral', message: MENSAGEM_DO_NOME };
     const resultado = await criarRecusado(422, [NOME, geral, ORIGEM, repetidaDoNome]);
 
-    expect(resultado.messages).toEqual([MENSAGEM_DO_NOME, geral.message, MENSAGEM_DA_ORIGEM]);
+    expect(resultado.messages).toEqual([
+      `Nome do processo seletivo: ${MENSAGEM_DO_NOME} (código ${NOME.code})`,
+      `${geral.message} (código ${geral.code})`,
+      `Origem dos candidatos: ${MENSAGEM_DA_ORIGEM} (código ${ORIGEM.code})`,
+    ]);
     expect(recusaDoCampo('f-nome')).toBe(MENSAGEM_DO_NOME);
   });
 
@@ -146,7 +179,10 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     expect(campo('f-identificador').getAttribute('aria-invalid')).toBe('true');
     expect(ligadoAoCampo('f-identificador')).toBe(true);
     expect(recusaDoCampo('f-nome')).toBe(MENSAGEM_DO_NOME);
-    expect(resultado.messages).toEqual([MENSAGEM_DO_NOME, semCampo.message]);
+    expect(resultado.messages).toEqual([
+      `Nome do processo seletivo: ${MENSAGEM_DO_NOME} (código ${NOME.code})`,
+      `${semCampo.message} (código ${semCampo.code})`,
+    ]);
   });
 
   it('leva o foco ao identificador quando a causa sem campo é a única do passo', async () => {
@@ -208,7 +244,9 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     expect(recusaDoCampo('f-unidade')).toBe(MENSAGEM_DA_UNIDADE);
     expect(recusaDoCampo('f-origem')).toBe('');
     expect(campo('f-origem').getAttribute('aria-invalid')).toBeNull();
-    expect(resultado.messages).toEqual([MENSAGEM_DA_UNIDADE]);
+    expect(resultado.messages).toEqual([
+      `Unidade administradora: ${MENSAGEM_DA_UNIDADE} (código ${UNIDADE.code})`,
+    ]);
   });
 
   it('retira a recusa do servidor quando a repetição é aceita sem editar o campo', async () => {

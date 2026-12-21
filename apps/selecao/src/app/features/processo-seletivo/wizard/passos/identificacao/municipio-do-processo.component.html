@@ -1,6 +1,6 @@
-<label class="label" [attr.for]="campoDoMunicipio()?.campoId() ?? 'f-localidade'"
-  >Município que rege os prazos</label
->
+<label class="label" [attr.for]="campoDoMunicipio()?.campoId() ?? 'f-localidade'">{{
+  rotulo.localidade
+}}</label>
 @if (store.draft().identificacao.localidade; as localidade) {
   <div class="input-group">
     <input

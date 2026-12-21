@@ -1,4 +1,5 @@
 import {
+  motivoDaRecusa,
   paginaDoErro,
   paginaDoProblema,
   type ProblemDetails,
@@ -10,6 +11,7 @@ import {
   ehCausaDoIdentificadorLegivel,
   ehRecusaDoIdentificadorLegivel,
 } from '../../shared/identificador-legivel';
+import { resumoDasCausas } from '../../shared/recusas/texto-da-recusa-no-resumo';
 import { acrescentarRecusaDoControle } from '../../shared/recusas-por-controle';
 
 /** Os campos do passo que a recusa da criação pode apontar, com o nome que a tela dá a cada um. */
@@ -37,6 +39,14 @@ export const ID_DO_CAMPO: Readonly<Record<CampoDaIdentificacao, string>> = {
   origemCandidatos: 'f-origem',
 };
 
+export const ROTULO_DO_CAMPO: Readonly<Record<CampoDaIdentificacao, string>> = {
+  nome: 'Nome do processo seletivo',
+  identificadorLegivel: 'Identificador legível',
+  unidadeAdministradoraId: 'Unidade administradora',
+  localidade: 'Município que rege os prazos',
+  origemCandidatos: 'Origem dos candidatos',
+};
+
 /** O elemento que mostra a recusa do campo e que o campo referencia como descrição. */
 export function idDaRecusaDoCampo(campo: CampoDaIdentificacao): string {
   return `${ID_DO_CAMPO[campo]}-erro`;
@@ -47,6 +57,7 @@ const CAMPO_DA_TELA: ReadonlyMap<string, CampoDaIdentificacao> = new Map([
   ['nome', 'nome'],
   ['origemCandidatos', 'origemCandidatos'],
   ['unidadeAdministradoraOrigemId', 'unidadeAdministradoraId'],
+  ['localidade', 'localidade'],
   ['localidadeCodigoIbge', 'localidade'],
   ['localidadeNome', 'localidade'],
   ['localidadeUf', 'localidade'],
@@ -141,11 +152,11 @@ export function recusasDoMunicipio(
   return recusas.length === 0 ? new Map() : new Map([['localidade', recusas]]);
 }
 
-/**
- * O resumo do passo: a mensagem de cada causa, na ordem recebida, cada uma uma só vez no
- * conjunto — com ou sem campo. Sem lista, o título da recusa.
- */
-export function resumoDasRecusas(problema: ProblemDetails, titulo: string): string[] {
-  const causas = problema.errors ?? [];
-  return causas.length === 0 ? [titulo] : [...new Set(causas.map((causa) => causa.message))];
+/** O resumo apresenta cada causa com o nome do campo conhecido na tela. */
+export function resumoDasRecusas(problema: ProblemDetails): string[] {
+  if (!problema.errors?.length) return [motivoDaRecusa(problema)];
+  return resumoDasCausas(problema, (field, code) => {
+    const campo = campoDaTela({ field, code });
+    return campo === undefined ? undefined : ROTULO_DO_CAMPO[campo];
+  });
 }

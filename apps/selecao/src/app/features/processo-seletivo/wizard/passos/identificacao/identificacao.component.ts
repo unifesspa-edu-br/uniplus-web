@@ -31,7 +31,7 @@ import { MunicipioDoProcessoComponent } from './municipio-do-processo.component'
 import { CatalogoDeUnidades } from './servicos/catalogo-de-unidades.service';
 import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.service';
 import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
-import type { CampoDaIdentificacao } from './recusas-da-criacao';
+import { type CampoDaIdentificacao, ROTULO_DO_CAMPO } from './recusas-da-criacao';
 import { validarIdentificacao } from './validacao-da-identificacao';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 
@@ -71,6 +71,7 @@ export const ORIGENS_CANDIDATOS: readonly {
   ],
 })
 export class IdentificacaoPassoComponent {
+  protected readonly rotulo = ROTULO_DO_CAMPO;
   readonly store = inject(ProcessoSeletivoStore);
   protected readonly unidades = inject(CatalogoDeUnidades);
   protected readonly gravacao = inject(GravacaoDaIdentificacao);

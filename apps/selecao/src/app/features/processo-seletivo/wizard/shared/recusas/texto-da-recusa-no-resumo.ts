@@ -42,7 +42,8 @@ function semRepeticao(recusas: readonly RecusaNoResumo[]): RecusaNoResumo[] {
   });
 }
 
-export type LugarDoCampo = (campo: string) => string | undefined;
+/** O nome visível do lugar que o `field` de uma causa aponta, quando a tela o conhece. */
+export type LugarDoCampo = (campo: string, codigo: string) => string | undefined;
 
 /** Lista as causas na ordem recebida, sem repetir o mesmo campo e código. */
 export function resumoDasCausas(
@@ -54,7 +55,7 @@ export function resumoDasCausas(
     mensagem: causa.message,
     pagina: paginaDoErro(problema, causa.code),
     campo: causa.field,
-    lugar: causa.field === undefined ? undefined : lugarDoCampo(causa.field),
+    lugar: causa.field === undefined ? undefined : lugarDoCampo(causa.field, causa.code),
   }));
   return semRepeticao(recusas).map(textoDaRecusaNoResumo);
 }

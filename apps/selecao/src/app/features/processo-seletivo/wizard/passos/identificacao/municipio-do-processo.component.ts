@@ -16,6 +16,7 @@ import {
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
 import { ErroDoCampoComponent } from './erro-do-campo.component';
+import { ROTULO_DO_CAMPO } from './recusas-da-criacao';
 import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.service';
 import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
 
@@ -28,6 +29,7 @@ import { GravacaoDoMunicipio } from './servicos/gravacao-do-municipio.service';
   styles: ':host { display: block; }',
 })
 export class MunicipioDoProcessoComponent {
+  protected readonly rotulo = ROTULO_DO_CAMPO;
   protected readonly store = inject(ProcessoSeletivoStore);
   private readonly nomes = inject(NomesDeMunicipios);
   private readonly injector = inject(Injector);
