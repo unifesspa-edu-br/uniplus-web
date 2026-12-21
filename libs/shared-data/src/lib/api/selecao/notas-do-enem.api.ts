@@ -22,6 +22,20 @@ export type LoteDeNotasDoEnemDto = components['schemas']['LoteDeNotasDoEnemDto']
 export type ImportacaoDeNotasDto = components['schemas']['ImportacaoDeNotasDto'];
 export type RecebimentoDoRetornoDto = components['schemas']['RecebimentoDoRetornoDto'];
 
+export type ConflitoDoRetornoDoInepDto = components['schemas']['ConflitoDoRetornoDoInepDto'];
+export type LinhaDoConflitoDto = components['schemas']['LinhaDoConflitoDto'];
+export type NotaDoConflitoDto = components['schemas']['NotaDoConflitoDto'];
+export type CursoDoConflitoDto = components['schemas']['CursoDoConflitoDto'];
+export type ValorDaLinhaDoConflitoDto = components['schemas']['ValorDaLinhaDoConflitoDto'];
+export type DecisaoVigenteDoConflitoDto = components['schemas']['DecisaoVigenteDoConflitoDto'];
+export type DecidirConflitoDoRetornoDoInepRequest =
+  components['schemas']['DecidirConflitoDoRetornoDoInepRequest'];
+
+export interface AlvoDaDecisao {
+  readonly ocorrenciaId: string;
+  readonly ofertaCursoId: string;
+}
+
 export interface EscopoDaEdicaoDoEnem {
   readonly processoId: string;
   readonly etapaId: string;
@@ -94,7 +108,7 @@ export class NotasDoEnemApi {
     return this.http.post<ApiResult<GeracaoDeEnvioDto>>(
       `${rotaDoEscopo(this.basePath, escopo)}/envios-ao-inep`,
       leiaute,
-      { context: contextoDoEnvio(chave) },
+      { context: contextoComChave(chave, 'envio-ao-inep', 1) },
     );
   }
 
@@ -153,6 +167,30 @@ export class NotasDoEnemApi {
     );
   }
 
+  listarConflitos(
+    escopo: EscopoDaEdicaoDoEnem,
+  ): Observable<ApiResult<readonly ConflitoDoRetornoDoInepDto[]>> {
+    return this.http.get<ApiResult<readonly ConflitoDoRetornoDoInepDto[]>>(
+      `${rotaDoEscopo(this.basePath, escopo)}/conflitos`,
+      { context: withVendorMime('conflito-do-retorno-do-inep', 1) },
+    );
+  }
+
+  decidirConflito(
+    escopo: EscopoDaEdicaoDoEnem,
+    alvo: AlvoDaDecisao,
+    corpo: DecidirConflitoDoRetornoDoInepRequest,
+    chave: HttpContext,
+  ): Observable<ApiResult<DecisaoVigenteDoConflitoDto>> {
+    const ocorrencia = encodeURIComponent(alvo.ocorrenciaId);
+    const curso = encodeURIComponent(alvo.ofertaCursoId);
+    return this.http.post<ApiResult<DecisaoVigenteDoConflitoDto>>(
+      `${rotaDoEscopo(this.basePath, escopo)}/conflitos/${ocorrencia}/cursos/${curso}/decisoes`,
+      corpo,
+      { context: contextoComChave(chave, 'decisao-do-conflito-do-retorno-do-inep', 1) },
+    );
+  }
+
   /** GET `…/lotes-de-notas` — os lotes da edição, sem as ocorrências. */
   listarLotes(
     processoSeletivoId: string,
@@ -190,9 +228,8 @@ function rotaDoEscopo(basePath: string, escopo: EscopoDaEdicaoDoEnem): string {
   return rota(basePath, escopo.processoId, escopo.etapaId, escopo.edicao);
 }
 
-/** O envio pede o tipo próprio do recurso e leva a chave de idempotência de quem chama. */
-function contextoDoEnvio(chave: HttpContext): HttpContext {
-  return withVendorMime('envio-ao-inep', 1).set(
+function contextoComChave(chave: HttpContext, recurso: string, versao: number): HttpContext {
+  return withVendorMime(recurso, versao).set(
     IDEMPOTENCY_KEY_TOKEN,
     chave.get(IDEMPOTENCY_KEY_TOKEN),
   );

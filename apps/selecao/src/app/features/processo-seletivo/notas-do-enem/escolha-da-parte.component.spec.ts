@@ -41,7 +41,12 @@ describe('EscolhaDaParteComponent', () => {
     controller = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => controller.verify());
+  afterEach(() => {
+    controller
+      .match((pedido) => pedido.url.endsWith('/conflitos'))
+      .forEach((pedido) => pedido.flush([]));
+    controller.verify();
+  });
 
   const textoDaSecao = (): string => secaoDaImportacao(tela).textContent ?? '';
 

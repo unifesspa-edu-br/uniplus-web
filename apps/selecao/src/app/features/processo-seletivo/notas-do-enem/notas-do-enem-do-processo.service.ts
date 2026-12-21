@@ -11,6 +11,7 @@ import {
   ProcessosSeletivosApi,
   PublicacaoDoProcessoApi,
   type GeracaoDeEnvioDto,
+  type ConflitoDoRetornoDoInepDto,
   type EscopoDaEdicaoDoEnem,
   type LeiauteDoInepDto,
   type LoteDeNotasDoEnemDto,
@@ -42,7 +43,7 @@ export function mesmoEscopo(
  * A edição escolhida num card e o histórico dela. O contador distingue a leitura mais recente das
  * que ficaram para trás: toda leitura, inclusive a de recarga, invalida as anteriores.
  */
-class HistoricoDaEdicao<T> {
+export class HistoricoDaEdicao<T> {
   private readonly leituras = new LeiturasEmOrdem();
   readonly edicao = signal('');
   readonly leitura = signal<Leitura<T>>(LENDO);
@@ -115,6 +116,7 @@ export class NotasDoEnemDoProcesso {
    * processo carrega: voltar a um pedido de resultado incerto repete a chave dele.
    */
   readonly pedidosDoEnvio = new PedidosComChave();
+  readonly pedidosDeDecisao = new PedidosComChave();
 
   readonly processoId = signal<string | null>(null);
   readonly processo = signal<Leitura<ProcessoSeletivoDto>>(LENDO);
@@ -172,6 +174,13 @@ export class NotasDoEnemDoProcesso {
     () => this.capacidades().consultarEnviosDoInep,
   );
 
+  readonly conflitosDaEdicao = new HistoricoDaEdicao<readonly ConflitoDoRetornoDoInepDto[]>(
+    (edicao) => this.escopoDa(edicao),
+    (escopo) => this.api.listarConflitos(escopo),
+    (resultado) => this.comoLeitura(resultado),
+    () => this.capacidades().consultarRetornoDoInep,
+  );
+
   readonly edicaoDeEnvio = this.historicoDeEnvios.edicao.asReadonly();
   readonly edicaoDeRetorno = this.historicoDeLotes.edicao.asReadonly();
   readonly envios = this.historicoDeEnvios.leitura.asReadonly();
@@ -197,9 +206,7 @@ export class NotasDoEnemDoProcesso {
   /** Lê o processo e o catálogo de leiautes, para o processo indicado. */
   async abrir(processoId: string): Promise<void> {
     const aindaVale = this.ordemDoProcesso.iniciar();
-    this.historicoDeEnvios.reiniciar();
-    this.historicoDeLotes.reiniciar();
-    this.historicoDeEnviosDoRetorno.reiniciar();
+    this.reiniciarHistoricos();
     this.processoId.set(processoId);
     this.processo.set(LENDO);
     this.escopoLido.set(null);
@@ -209,6 +216,13 @@ export class NotasDoEnemDoProcesso {
       this.recarregarLeiautes('ENVIO'),
       this.recarregarLeiautes('RETORNO'),
     ]);
+  }
+
+  private reiniciarHistoricos(): void {
+    this.historicoDeEnvios.reiniciar();
+    this.historicoDeLotes.reiniciar();
+    this.conflitosDaEdicao.reiniciar();
+    this.historicoDeEnviosDoRetorno.reiniciar();
   }
 
   async recarregarProcesso(): Promise<void> {
@@ -238,6 +252,7 @@ export class NotasDoEnemDoProcesso {
   async escolherEdicaoDeRetorno(edicao: string): Promise<void> {
     await Promise.all([
       this.historicoDeLotes.escolher(edicao),
+      this.conflitosDaEdicao.escolher(edicao),
       this.historicoDeEnviosDoRetorno.escolher(edicao),
     ]);
   }
@@ -262,7 +277,11 @@ export class NotasDoEnemDoProcesso {
    * também os envios do card de envio quando ele mostra a mesma edição.
    */
   async aposImportarRetorno(): Promise<void> {
-    const leituras = [this.recarregarLotes(), this.recarregarEnviosDoRetorno()];
+    const leituras = [
+      this.recarregarLotes(),
+      this.recarregarEnviosDoRetorno(),
+      this.conflitosDaEdicao.ler(),
+    ];
     const mesmaEdicaoNosDoisCards =
       this.edicaoDeEnvio() !== '' && this.edicaoDeEnvio() === this.edicaoDeRetorno();
     if (mesmaEdicaoNosDoisCards) leituras.push(this.recarregarEnvios());

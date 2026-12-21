@@ -33,7 +33,12 @@ describe('ImportacaoDeNotasComponent', () => {
     controller = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => controller.verify());
+  afterEach(() => {
+    controller
+      .match((pedido) => pedido.url.endsWith('/conflitos'))
+      .forEach((pedido) => pedido.flush([]));
+    controller.verify();
+  });
 
   const secao = (): HTMLElement => {
     const el = tela.host.querySelector<HTMLElement>('sel-importacao-de-notas');
