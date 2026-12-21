@@ -87,15 +87,15 @@ function conferirDestino(): void {
   });
 }
 
-describe('Recusas da banca de importação das notas do INEP', () => {
+describe('Recusas da banca de importação das notas do ENEM', () => {
   it.each([
     [
       'nota_do_enem_sem_banca_de_importacao',
-      'A etapa da nota do ENEM não tem a banca de importação das notas do INEP na etapa nem na fase dela. Acrescente essa banca.',
+      'A etapa da nota do ENEM não tem a banca de importação das notas do ENEM na etapa nem na fase dela. Acrescente essa banca.',
     ],
     [
       'banca_da_consulta_do_inep_ambigua',
-      'Duas ou mais bancas de importação das notas do INEP servem à mesma etapa. Deixe uma.',
+      'Duas ou mais bancas de importação das notas do ENEM servem à mesma etapa. Deixe uma.',
     ],
   ])('mostra e encaminha a recusa %s', async (sufixo, mensagem) => {
     const codigo = `uniplus.selecao.processo_seletivo.${sufixo}`;

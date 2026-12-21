@@ -102,7 +102,7 @@ describe('agruparOcorrencias', () => {
 
     expect(grupo.itens[0]).toMatchObject({ inscricao: 'INS-1', linhas: [3, 9] });
     expect(grupo.texto).toContain(
-      'até a banca de importação das notas do INEP decidir qual linha vale em cada curso.',
+      'até a banca de importação das notas do ENEM decidir qual linha vale em cada curso.',
     );
   });
 

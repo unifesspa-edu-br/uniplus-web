@@ -50,9 +50,9 @@ test.describe('Etapa da nota do ENEM com bancas — matriz DS @ds', () => {
     await expect(page.getByRole('heading', { name: 'Quem julga esta etapa' })).toBeVisible();
     await expect(page.getByText(/A nota desta etapa é calculada pelo sistema/)).toBeVisible();
 
-    await acrescentarBanca(lista, 'Banca de importação das notas do INEP');
+    await acrescentarBanca(lista, 'Banca de importação das notas do ENEM');
 
-    await expect(bancaDaLista(lista, 'Banca de importação das notas do INEP 1')).toBeVisible();
+    await expect(bancaDaLista(lista, 'Banca de importação das notas do ENEM 1')).toBeVisible();
     await expect(lista.getByRole('alert')).toHaveCount(0);
     await conferirATela(page, lista);
 
