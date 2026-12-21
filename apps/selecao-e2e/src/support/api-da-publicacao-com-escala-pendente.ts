@@ -13,6 +13,7 @@ import { CORS_HEADERS, mockarTiposAto } from './api-da-revisao';
 import { formulariosNaFase } from './formularios-na-fase';
 import { leituraDoProcessoCompleto } from './leituras-do-processo-completo';
 import { PERMISSOES_DO_LEANDRO } from './permissoes';
+import { mockarRegrasDoCatalogoDasVagas } from './regras-do-catalogo-das-vagas';
 import {
   ROTA_DO_VOCABULARIO_DE_TIPOS_DE_DECISAO,
   VOCABULARIO_DE_TIPOS_DE_DECISAO,
@@ -119,6 +120,7 @@ async function servir(page: Page, rota: RegExp, corpo: unknown): Promise<void> {
 
 async function mockarCatalogos(page: Page): Promise<void> {
   await servir(page, /\/api\//, []);
+  await mockarRegrasDoCatalogoDasVagas(page);
   await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
   await servir(page, /\/api\/configuracao\/tipos-processo(\?.*)?$/, TIPOS_DE_PROCESSO);
   await servir(
