@@ -213,6 +213,14 @@ export class InscricaoListaPage {
   protected readonly dialogoAberto = signal(false);
   protected readonly motivo = signal('');
   protected readonly executando = signal(false);
+  protected readonly operacaoEmCurso = computed(() => {
+    if (!this.executando()) return null;
+    const frases: Record<TipoDeAcaoDestrutiva, string> = {
+      cancelar: 'Aguarde o cancelamento da inscrição terminar.',
+      descartar: 'Aguarde o descarte do rascunho terminar.',
+    };
+    return frases[this.confirmacao()?.tipo ?? 'cancelar'];
+  });
   protected readonly erroDaAcao = signal<string | null>(null);
   /** O resultado da última ação, na região viva: a inscrição some ou muda e o leitor de tela precisa saber. */
   protected readonly aviso = signal<string | null>(null);
@@ -279,6 +287,10 @@ export class InscricaoListaPage {
     this.comandoDa(atual)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultado) => this.aoTerminarAAcao(resultado, atual));
+  }
+
+  protected voltar(): void {
+    if (!this.executando()) this.dialogoAberto.set(false);
   }
 
   protected aoFecharDialogo(): void {

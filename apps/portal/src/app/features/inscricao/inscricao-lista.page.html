@@ -105,9 +105,10 @@
 }
 
 <ui-dialog
+  #dialogo
   [heading]="confirmacao()?.tipo === 'cancelar' ? 'Cancelar inscrição' : 'Descartar rascunho'"
   [(visible)]="dialogoAberto"
-  [dismissible]="!executando()"
+  [operacaoEmCurso]="operacaoEmCurso()"
   [describedBy]="confirmacao() ? 'inscricao-dialogo-descricao' : null"
   [restoreFocus]="devolveFocoAoGatilho()"
   (closed)="aoFecharDialogo()"
@@ -133,12 +134,28 @@
   <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro }}</ui-alert>
   } }
   <div uiDialogFooter class="inscricao-dialogo__rodape">
-    <ui-button variant="tertiary" [isDisabled]="executando()" (click)="dialogoAberto.set(false)">
-      Voltar
-    </ui-button>
-    <ui-button variant="danger" [isDisabled]="executando()" (click)="confirmar()">
-      {{ confirmacao()?.tipo === 'cancelar' ? 'Cancelar inscrição' : 'Descartar rascunho' }}
-    </ui-button>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--md"
+      [attr.aria-disabled]="executando() ? 'true' : null"
+      [attr.aria-describedby]="executando() ? dialogo.idDaOperacao : null"
+      (click)="voltar()"
+    >
+      <span>Voltar</span>
+    </button>
+    <button
+      type="button"
+      class="btn btn--danger btn--md"
+      [attr.aria-busy]="executando() ? 'true' : null"
+      [attr.aria-disabled]="executando() ? 'true' : null"
+      [attr.aria-describedby]="executando() ? dialogo.idDaOperacao : null"
+      (click)="confirmar()"
+    >
+      <span
+        >{{ confirmacao()?.tipo === 'cancelar' ? 'Cancelar inscrição' : 'Descartar rascunho'
+        }}</span
+      >
+    </button>
   </div>
 </ui-dialog>
 
