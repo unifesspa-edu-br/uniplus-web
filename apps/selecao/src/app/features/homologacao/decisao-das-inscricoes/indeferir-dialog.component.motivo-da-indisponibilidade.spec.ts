@@ -114,10 +114,15 @@ describe('motivos da indisponibilidade do indeferimento', () => {
   });
 
   it('explica a indisponibilidade dos botões durante o envio', async () => {
-    const { fixture, pedido, confirmar, cancelar } = await enviar();
+    const { fixture, pedido, confirmar, cancelar, raiz } = await enviar();
     for (const botao of [confirmar, cancelar]) {
       expect(botao.getAttribute('aria-disabled')).toBe('true');
-      expect(descrito(botao)?.textContent).toContain('Registrando o parecer…');
+      expect(botao.getAttribute('aria-describedby')).toBe(
+        raiz.querySelector('[aria-label="Fechar"]')?.getAttribute('aria-describedby'),
+      );
+      expect(descrito(botao)?.textContent).toContain(
+        'Aguarde o indeferimento da inscrição terminar.',
+      );
     }
     recusar(pedido, 503);
     await assentar(fixture);
