@@ -20,6 +20,8 @@ import {
   type ImportacaoDeNotasDto,
 } from './notas-do-enem.api';
 import { SELECAO_BASE_PATH } from './tokens';
+import { SituacaoDaConsultaAoInepDto } from './schema';
+import type { EdicaoDoEnemDto } from './notas-do-enem.api';
 
 const BASE = 'http://localhost:5000';
 const ESCOPO = `${BASE}/api/selecao/processos-seletivos/p-1/etapas/e-1/edicoes-do-enem/2025`;
@@ -63,6 +65,50 @@ describe('NotasDoEnemApi', () => {
   });
 
   afterEach(() => controller.verify());
+
+  describe('listarEdicoes', () => {
+    const rota = `${BASE}/api/selecao/processos-seletivos/p-1/etapas/e-1/edicoes-do-enem`;
+    const edicao: EdicaoDoEnemDto = {
+      edicao: '2025',
+      totalDeInscricoes: 3,
+      encerramentoDasInscricoes: null,
+      situacao: SituacaoDaConsultaAoInepDto.POR_FAZER,
+      ultimoEnvio: null,
+      partesRecebidas: 0,
+      totalDeOcorrencias: 0,
+      conflitosPendentes: 0,
+    };
+
+    it('pede a rota com o tipo de mídia das edições', async () => {
+      const resultado = firstValueFrom(api.listarEdicoes('p-1', 'e-1'));
+      const pedido = controller.expectOne(rota);
+      expect(pedido.request.method).toBe('GET');
+      expect(pedido.request.headers.get('Accept')).toBe(buildVendorMimeAccept('edicao-do-enem', 1));
+      pedido.flush([]);
+      await resultado;
+    });
+
+    it('devolve a lista recebida', async () => {
+      const promessa = firstValueFrom(api.listarEdicoes('p-1', 'e-1'));
+      controller.expectOne(rota).flush([edicao]);
+      const resultado = await promessa;
+      expect(isApiOk(resultado) && resultado.data).toEqual([edicao]);
+    });
+
+    it('preserva a recusa 404', async () => {
+      const promessa = firstValueFrom(api.listarEdicoes('p-1', 'e-1'));
+      controller.expectOne(rota).flush(
+        { title: 'Não encontrado', status: 404 },
+        {
+          status: 404,
+          statusText: 'Not Found',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+      const resultado = await promessa;
+      expect(isApiFailure(resultado) && resultado.status).toBe(404);
+    });
+  });
 
   it('pede o catálogo pelo tipo, com o vendor MIME do leiaute', async () => {
     const promessa = firstValueFrom(api.listarLeiautes('RETORNO'));

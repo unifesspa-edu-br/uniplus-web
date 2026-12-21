@@ -1,5 +1,3 @@
-import { DADO_DAS_EDICOES_DO_ENEM } from '../wizard/passos/classificacao/edicoes-do-enem';
-
 /** A etapa cuja nota vem do ENEM: o domínio admite no máximo uma por processo. */
 export interface EtapaDoEnem {
   readonly id: string;
@@ -13,6 +11,8 @@ export interface EtapaDoEnem {
 export type EscopoDoEnem =
   | { readonly situacao: 'rascunho' }
   | { readonly situacao: 'semEtapa' }
+  /** A conta não pode consultar as edições; isso não informa se o processo declara edições. */
+  | { readonly situacao: 'semAcessoAsEdicoes' }
   | { readonly situacao: 'semEdicoes' }
   | {
       readonly situacao: 'pronto';
@@ -45,26 +45,18 @@ function etapaDoEnemDe(configuracao: Objeto): EtapaDoEnem | null {
   return typeof id === 'string' && typeof nome === 'string' ? { id, nome } : null;
 }
 
-function edicoesDaVersaoPublicada(configuracao: Objeto): readonly string[] {
-  const dado = objetosDe(configuracao['opcoesDosDados']).find(
-    (item) => item['dadoCodigo'] === DADO_DAS_EDICOES_DO_ENEM,
-  );
-  return objetosDe(dado?.['opcoes']).flatMap((opcao) =>
-    typeof opcao['codigo'] === 'string' ? [opcao['codigo']] : [],
-  );
+/** A etapa vem da configuração publicada; as edições vêm da API da banca. */
+export function etapaDoEnemPublicada(configuracao: unknown): EtapaDoEnem | null {
+  return ehObjeto(configuracao) ? etapaDoEnemDe(configuracao) : null;
 }
 
-/**
- * O escopo da versão publicada, lido da configuração congelada no snapshot vigente: é por ela que
- * a API resolve a etapa e as edições, e não pela configuração administrativa, que muda depois da
- * publicação.
- */
-export function escopoDoEnem(configuracao: unknown): EscopoDoEnem {
-  const etapa = ehObjeto(configuracao) ? etapaDoEnemDe(configuracao) : null;
-  if (!ehObjeto(configuracao) || etapa === null) return { situacao: 'semEtapa' };
-
-  const edicoes = edicoesDaVersaoPublicada(configuracao);
+/** Reúne a etapa publicada e as edições disponíveis para a banca. */
+export function escopoDoEnem(
+  etapa: EtapaDoEnem | null,
+  edicoes: readonly string[] | null,
+): EscopoDoEnem {
+  if (etapa === null) return { situacao: 'semEtapa' };
+  if (edicoes === null) return { situacao: 'semAcessoAsEdicoes' };
   if (edicoes.length === 0) return { situacao: 'semEdicoes' };
-
   return { situacao: 'pronto', etapa, edicoes };
 }

@@ -23,7 +23,13 @@ import {
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { LENDO, LeiturasEmOrdem, type Leitura } from '../leitura';
-import { ESCOPO_DE_RASCUNHO, escopoDoEnem, type EscopoDoEnem } from './escopo-do-enem';
+import {
+  ESCOPO_DE_RASCUNHO,
+  escopoDoEnem,
+  etapaDoEnemPublicada,
+  type EscopoDoEnem,
+  type EtapaDoEnem,
+} from './escopo-do-enem';
 import { ultimoEnvio } from './situacao-do-envio';
 import { PedidosComChave } from './pedidos-com-chave';
 
@@ -138,8 +144,8 @@ export class NotasDoEnemDoProcesso {
   });
 
   /**
-   * Como o processo se presta à tela; nulo enquanto ele não foi lido. Vem da versão publicada, a
-   * mesma que a API usa para resolver a etapa e as edições.
+   * Como o processo se presta à tela; nulo enquanto ele não foi lido. A etapa vem da versão
+   * publicada; as edições vêm da API da banca.
    */
   readonly escopo = this.escopoLido.asReadonly();
 
@@ -340,10 +346,24 @@ export class NotasDoEnemDoProcesso {
   ): Promise<EscopoDoEnem | ApiFailure> {
     if (processo.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.RASCUNHO)
       return ESCOPO_DE_RASCUNHO;
+    const registroDaConfiguracao = await firstValueFrom(
+      this.publicacaoApi.obterSnapshotVigente(processoId),
+    );
+    if (!isApiOk(registroDaConfiguracao))
+      return registroDaConfiguracao.status === 404 ? ESCOPO_DE_RASCUNHO : registroDaConfiguracao;
+    const etapa = etapaDoEnemPublicada(registroDaConfiguracao.data.configuracao);
+    const edicoes = await this.lerEdicoes(processoId, etapa);
+    return edicoes !== null && 'ok' in edicoes ? edicoes : escopoDoEnem(etapa, edicoes);
+  }
 
-    const snapshot = await firstValueFrom(this.publicacaoApi.obterSnapshotVigente(processoId));
-    if (isApiOk(snapshot)) return escopoDoEnem(snapshot.data.configuracao);
-    return snapshot.status === 404 ? ESCOPO_DE_RASCUNHO : snapshot;
+  private async lerEdicoes(
+    processoId: string,
+    etapa: EtapaDoEnem | null,
+  ): Promise<readonly string[] | null | ApiFailure> {
+    // A consulta exige permissão para consultar os envios ao INEP.
+    if (etapa === null || !this.capacidades().consultarEnviosDoInep) return null;
+    const resultado = await firstValueFrom(this.api.listarEdicoes(processoId, etapa.id));
+    return isApiOk(resultado) ? resultado.data.map((item) => item.edicao) : resultado;
   }
 
   private escopoDa(edicao: string): EscopoDaEdicaoDoEnem | null {

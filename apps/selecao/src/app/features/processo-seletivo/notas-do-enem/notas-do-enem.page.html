@@ -37,6 +37,11 @@
   heading="Este processo não tem etapa de nota do ENEM"
   description="Só uma etapa cuja nota vem do ENEM recebe o arquivo de retorno do INEP. Revise a configuração das etapas numa retificação."
 />
+} @else if (escopo?.situacao === 'semAcessoAsEdicoes') {
+<ui-empty-state
+  heading="Sem acesso às edições do ENEM neste processo"
+  description="Sua conta não tem permissão para consultar as edições do ENEM e os envios ao INEP. Para ter acesso, peça ao setor responsável pelos acessos do Uni+ o perfil “Intercâmbio de dados com o INEP”."
+/>
 } @else if (escopo?.situacao === 'semEdicoes') {
 <ui-empty-state
   heading="O processo não declara edições do ENEM"

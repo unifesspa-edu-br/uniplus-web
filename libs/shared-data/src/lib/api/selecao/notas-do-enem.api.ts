@@ -12,6 +12,7 @@ import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
+export type EdicaoDoEnemDto = components['schemas']['EdicaoDoEnemDto'];
 export type LeiauteDoInepDto = components['schemas']['LeiauteDoInepDto'];
 export type GeracaoDeEnvioDto = components['schemas']['GeracaoDeEnvioDto'];
 export type ParteDoEnvioDto = components['schemas']['ParteDoEnvioDto'];
@@ -82,6 +83,17 @@ export type TipoDeLeiaute = 'ENVIO' | 'RETORNO';
 export class NotasDoEnemApi {
   private readonly http = inject(HttpClient);
   private readonly basePath = inject(SELECAO_BASE_PATH);
+
+  /** GET `…/edicoes-do-enem` — as edições disponíveis para a banca. */
+  listarEdicoes(
+    processoSeletivoId: string,
+    etapaId: string,
+  ): Observable<ApiResult<readonly EdicaoDoEnemDto[]>> {
+    return this.http.get<ApiResult<readonly EdicaoDoEnemDto[]>>(
+      rotaDasEdicoes(this.basePath, processoSeletivoId, etapaId),
+      { context: withVendorMime('edicao-do-enem', 1) },
+    );
+  }
 
   /** GET `/api/selecao/leiautes-de-arquivo-do-inep` — o catálogo de leiautes ativos do tipo. */
   listarLeiautes(tipo: TipoDeLeiaute): Observable<ApiResult<readonly LeiauteDoInepDto[]>> {
@@ -218,11 +230,15 @@ export class NotasDoEnemApi {
   }
 }
 
-function rota(basePath: string, processoId: string, etapaId: string, edicao: string): string {
+function rotaDasEdicoes(basePath: string, processoId: string, etapaId: string): string {
   return (
     `${basePath}/api/selecao/processos-seletivos/${encodeURIComponent(processoId)}` +
-    `/etapas/${encodeURIComponent(etapaId)}/edicoes-do-enem/${encodeURIComponent(edicao)}`
+    `/etapas/${encodeURIComponent(etapaId)}/edicoes-do-enem`
   );
+}
+
+function rota(basePath: string, processoId: string, etapaId: string, edicao: string): string {
+  return `${rotaDasEdicoes(basePath, processoId, etapaId)}/${encodeURIComponent(edicao)}`;
 }
 
 function rotaDoEscopo(basePath: string, escopo: EscopoDaEdicaoDoEnem): string {
