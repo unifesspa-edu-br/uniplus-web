@@ -33,6 +33,7 @@ export interface RespostaDaApi<T = unknown> {
 }
 
 interface IdentidadeDoToken {
+  readonly iss: string;
   readonly sub: string;
   readonly email: string;
   readonly name?: string;

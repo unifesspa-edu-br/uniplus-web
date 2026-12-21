@@ -14,6 +14,7 @@ import {
   linha,
   linhaDe23Campos,
 } from '../fixtures/arquivo-do-inep-sintetico';
+import { designarTitularNaBancaDeImportacao } from '../fixtures/designacao-da-banca-do-inep';
 import { cpfMascarado } from '../fixtures/notas-do-enem';
 import { lotesDeNotasDoEnem, processoDasNotasDoEnem } from '../fixtures/processo-das-notas-do-enem';
 import { escolherParteDeRetorno } from '../support/passos-da-tela-de-notas-do-enem';
@@ -34,16 +35,17 @@ const EDICAO = process.env['E2E_EDICAO'] ?? '2025';
 const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
 
 /**
- * Quem opera o envio e a importação precisa das permissões na unidade dona do certame e não pode
- * estar inscrito no processo. Diogo é servidor, não candidato, e os perfis são só desta spec. O
- * catálogo de leiautes do INEP é institucional, e um perfil não mistura os dois alcances.
+ * Quem opera o envio e a importação precisa de perfil na unidade do certame e de designação
+ * como titular da banca de importação. Diogo é servidor e não está inscrito no processo.
+ * O catálogo de leiautes do INEP é institucional e exige perfil de alcance próprio.
  */
 const OPERADOR = 'diogo.souza';
 const PERFIS_DO_OPERADOR = [
   {
     nome: 'E2E notas do ENEM — operação do envio e da importação',
     permissoes: [
-      'selecao:processos:configurar',
+      'selecao:envios-inep:consultar',
+      'selecao:lotes-notas-enem:consultar',
       'selecao:envios-inep:gerar',
       'selecao:notas-enem:importar',
     ],
@@ -81,6 +83,7 @@ test.describe('Notas do ENEM contra a API real', () => {
       await garantirConcessao(OPERADOR, perfilId, await unidadeDoCertame());
     }
     processoId = await processoDasNotasDoEnem();
+    await designarTitularNaBancaDeImportacao(processoId, OPERADOR);
   });
 
   test('gera o envio, baixa a parte, importa o retorno dela e recusa o arquivo fora do leiaute', async ({
@@ -95,6 +98,13 @@ test.describe('Notas do ENEM contra a API real', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Notas do ENEM' })).toBeVisible();
     const envio = page.getByRole('region', { name: 'Enviar CPFs ao INEP' });
     const importacao = page.getByRole('region', { name: 'Importar o retorno do INEP' });
+
+    await expect(
+      envio.getByLabel('Edição do ENEM').locator(`option[value="${EDICAO}"]`),
+    ).toHaveCount(1);
+    await expect(
+      importacao.getByLabel('Edição do ENEM').locator(`option[value="${EDICAO}"]`),
+    ).toHaveCount(1);
 
     // Envio: gerar só registra as partes; o arquivo de cada parte traz os CPFs das inscrições da
     // edição, um por linha, sem repetir. O retorno que segue é o da primeira parte.
