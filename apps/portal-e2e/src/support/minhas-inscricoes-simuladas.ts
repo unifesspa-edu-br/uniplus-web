@@ -21,7 +21,7 @@ export interface RascunhoSemContinuar {
   readonly cursos: readonly CursoEscolhido[];
 }
 
-const SEM_ACOES: MinhaInscricaoDto['acoes'] = {
+export const SEM_ACOES: MinhaInscricaoDto['acoes'] = {
   podeContinuar: false,
   podeCorrigir: false,
   podeCancelar: false,
