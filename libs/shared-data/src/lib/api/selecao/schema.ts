@@ -9984,7 +9984,7 @@ export interface components {
          *     - `BANCA_HETEROIDENTIFICACAO`: Banca de heteroidentificação
          *     - `BANCA_BIOPSICOSSOCIAL`: Banca de avaliação biopsicossocial
          *     - `BANCA_HOMOLOGACAO_INSCRICOES`: Banca de homologação das inscrições
-         *     - `BANCA_IMPORTACAO_NOTAS_INEP`: Banca de importação das notas do INEP
+         *     - `BANCA_IMPORTACAO_NOTAS_INEP`: Banca de importação das notas do ENEM
          *     - `BANCA_IMPORTACAO_CANDIDATOS`: Banca de importação de candidatos
          *     - `BANCA_ANALISE_RECURSOS_SEGUNDA_INSTANCIA`: Banca de análise de recursos de 2ª instância
          *     - `BANCA_PRE_ANALISE_DOCUMENTAL`: Banca de pré-análise documental

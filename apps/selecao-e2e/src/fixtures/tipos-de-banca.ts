@@ -114,7 +114,7 @@ export const TIPOS_DE_BANCA: readonly TipoDeBancaDoCatalogo[] = [
   tipoDeBanca({
     id: ID_DO_TIPO_IMPORTACAO_DAS_NOTAS,
     codigo: 'BANCA_IMPORTACAO_NOTAS_INEP' as TipoDeBancaCodigo,
-    rotulo: 'Banca de importação das notas do INEP',
+    rotulo: 'Banca de importação das notas do ENEM',
     papel: 'IMPORTA_AS_NOTAS_DO_INEP' as PapelDaBancaCodigo,
   }),
 ];

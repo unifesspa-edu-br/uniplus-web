@@ -61,7 +61,7 @@ const DESCRICAO: Readonly<Record<TipoDeGrupo, { rotulo: string; texto: string }>
   conflito: {
     rotulo: 'Conflitos',
     texto:
-      'O inscrito tem mais de uma linha diferente no arquivo e fica sem nota até a banca de importação das notas do INEP decidir qual linha vale em cada curso.',
+      'O inscrito tem mais de uma linha diferente no arquivo e fica sem nota até a banca de importação das notas do ENEM decidir qual linha vale em cada curso.',
   },
   outras: {
     rotulo: 'Outras ocorrências',
