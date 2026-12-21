@@ -195,7 +195,7 @@ test.describe('Conflitos do retorno do INEP por teclado', () => {
     await expect(alerta).toContainText(
       'Para trocar a decisão, escolha outra linha ou escreva outra justificativa.',
     );
-    await expect(alerta.getByRole('link', { name: 'Detalhes do erro' })).toHaveAttribute(
+    await expect(curso(page).getByRole('link', { name: /Detalhes do erro/ })).toHaveAttribute(
       'href',
       /\/uniplus\.selecao\.notas_do_enem\.escolha_repetida$/,
     );
