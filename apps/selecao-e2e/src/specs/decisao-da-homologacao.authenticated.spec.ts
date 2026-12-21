@@ -2,14 +2,19 @@ import { expect, test, type Page } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { ID_DO_PROCESSO_COMPLETO } from '../fixtures/processo-publicado-completo';
 import { mockarDecisaoDaHomologacao } from '../support/api-da-decisao-da-homologacao';
+import {
+  abrir,
+  abrirIndividual,
+  abrirConjunto,
+  FASE,
+  BANCA,
+  FAVORAVEL,
+  URL,
+} from '../support/decisao-da-homologacao-acessivel';
 
-const FASE = '00000000-0000-4000-8000-000000000020';
-const BANCA = '00000000-0000-4000-8000-000000000021';
 const ID = '00000000-0000-4000-8000-000000000001';
 const ID_4 = '00000000-0000-4000-8000-000000000004';
-const FAVORAVEL = '00000000-0000-4000-8000-000000000011';
 const DESFAVORAVEL = '00000000-0000-4000-8000-000000000012';
-const URL = `/processo-seletivo/${ID_DO_PROCESSO_COMPLETO}/fases/${FASE}/bancas/${BANCA}/decisao-da-homologacao`;
 
 test('a consulta usa tipos de resposta aceitos pelo contrato', async ({ page }) => {
   const recusas: string[] = [];
@@ -22,31 +27,6 @@ test('a consulta usa tipos de resposta aceitos pelo contrato', async ({ page }) 
   await expect(page.getByRole('table')).toBeVisible();
   expect(recusas).toEqual([]);
 });
-
-async function abrir(page: Page, recusarPost = false) {
-  const envios = await mockarDecisaoDaHomologacao(page, {
-    faseId: FASE,
-    bancaId: BANCA,
-    recusarPost,
-  });
-  await page.goto(URL);
-  await expect(page.getByRole('table')).toBeVisible();
-  return envios;
-}
-
-async function abrirIndividual(page: Page, acao: 'Deferir' | 'Indeferir') {
-  await page.getByRole('button', { name: `${acao} inscrição 2027000001`, exact: true }).click();
-  return page.getByRole('dialog', { name: `${acao} inscrição`, exact: true });
-}
-
-async function abrirConjunto(page: Page) {
-  await page.getByLabel('Sugestão da apuração').selectOption({ label: 'Sugere deferir' });
-  await page.getByLabel('Parecer registrado').selectOption({ label: 'Sem parecer' });
-  await expect(page.getByLabel('Sugestão da apuração')).toHaveValue('DEFERIR');
-  await expect(page.getByLabel('Parecer registrado')).toHaveValue('SEM_PARECER');
-  await page.getByRole('button', { name: 'Deferir 2 inscrições do filtro', exact: true }).click();
-  return page.getByRole('dialog', { name: 'Deferir inscrições', exact: true });
-}
 
 function contarLeituras(page: Page) {
   const leituras: string[] = [];

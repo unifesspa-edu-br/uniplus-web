@@ -10,6 +10,7 @@ export interface OpcoesDaDecisao {
   readonly bancaId: string;
   readonly negarCapacidade?: boolean;
   readonly recusarPost?: boolean;
+  readonly segurarEnvio?: Promise<void>;
   readonly resultadoPublicado?: boolean;
   readonly recusasPorAccept?: string[];
 }
@@ -93,10 +94,15 @@ async function recusarDecisao(route: Route): Promise<void> {
   });
 }
 
-async function decidir(route: Route, envios: EnvioDaDecisao[], recusar: boolean): Promise<void> {
+async function decidir(
+  route: Route,
+  envios: EnvioDaDecisao[],
+  opcoes: OpcoesDaDecisao,
+): Promise<void> {
   const corpo: PedidoDeParecer = route.request().postDataJSON();
   envios.push({ corpo, chave: route.request().headers()['idempotency-key'] });
-  if (recusar) return recusarDecisao(route);
+  if (opcoes.segurarEnvio) await opcoes.segurarEnvio;
+  if (opcoes.recusarPost) return recusarDecisao(route);
   await responderCom(
     route,
     { quantidadeDeDecisoes: corpo.inscricaoIds.length, decididoEm: '2026-12-18T02:50:00Z' },
@@ -219,7 +225,7 @@ async function mockarEnvio(
     conferindoAccept(recusas, (route) =>
       route.request().method() === 'OPTIONS'
         ? route.fulfill(SEM_CONTEUDO)
-        : decidir(route, envios, !!opcoes.recusarPost),
+        : decidir(route, envios, opcoes),
     ),
   );
 }
