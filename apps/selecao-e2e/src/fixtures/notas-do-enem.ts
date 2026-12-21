@@ -5,6 +5,7 @@ import {
   respostaDaGeracao,
   responderArquivoDaParte,
 } from './envio-em-partes-do-enem';
+import { simularConflitos } from './conflitos-do-inep';
 import { responderInscricoesSemLinha } from './inscricoes-sem-linha-do-enem';
 import type { Page, Request, Route } from '@playwright/test';
 import type { CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
@@ -31,6 +32,7 @@ const CORS = {
 const NS = 'uniplus.selecao.notas_do_enem.';
 const ROTA_DE_CAPACIDADES = /^\/api\/selecao\/processos-seletivos\/[^/]+\/capacidades-na-banca$/;
 export const CAPACIDADES_PADRAO: CapacidadesNaBancaDto = {
+  resolverConflitoDoInep: true,
   gerarEnvioAoInep: true,
   importarRetornoDoInep: true,
   consultarRetornoDoInep: true,
@@ -244,6 +246,8 @@ function ausentesDoLote() {
 }
 
 export interface Cenario {
+  readonly conflitos?: unknown;
+  readonly decisao?: RespostaSimulada;
   readonly capacidades?: CapacidadesNaBancaDto;
   readonly processo?: unknown;
   /** O snapshot vigente; `null` é o processo sem versão publicada (404). */
@@ -281,8 +285,9 @@ export async function simularApi(page: Page, cenario: Cenario = {}): Promise<Reg
   const edicao = '2025';
   const escopo = `/api/selecao/processos-seletivos/${PROCESSO_ID}/etapas/${ETAPA_ID}/edicoes-do-enem/${edicao}`;
 
+  const conflitos = simularConflitos(cenario, escopo);
   await page.route(/\/api\//, (route: Route) =>
-    atenderRequisicao(route, escopo, cenario, registro),
+    atenderRequisicao(route, escopo, cenario, { registro, conflitos }),
   );
   await mockPermissoesEfetivas(page, cenario.permissoes ?? PERMISSOES_DAS_NOTAS_DO_ENEM);
   return registro;
@@ -292,13 +297,14 @@ async function atenderRequisicao(
   route: Route,
   escopo: string,
   cenario: Cenario,
-  registro: Registro,
+  estado: { registro: Registro; conflitos: (requisicao: Request) => RespostaSimulada | undefined },
 ): Promise<void> {
   const requisicao = route.request();
   if (requisicao.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
   if (cenario.semApi && !ROTA_DE_CAPACIDADES.test(new URL(requisicao.url()).pathname))
     return route.abort('connectionrefused');
-  const resposta = responder(requisicao, escopo, cenario, registro);
+  const resposta =
+    estado.conflitos(requisicao) ?? responder(requisicao, escopo, cenario, estado.registro);
   await route.fulfill({ ...resposta, headers: { ...CORS, ...resposta.headers } });
 }
 
