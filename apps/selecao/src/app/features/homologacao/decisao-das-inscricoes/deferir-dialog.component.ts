@@ -11,6 +11,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -92,6 +93,7 @@ export class DeferirDialogComponent {
     nome: null,
   });
   protected readonly idDoCorpo = `sel-deferir-${++semente}`;
+  protected readonly fraseDaOperacao = 'Aguarde o deferimento da inscrição terminar.';
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO;
   protected readonly motivo = new FormControl('', {
     nonNullable: true,
@@ -114,11 +116,13 @@ export class DeferirDialogComponent {
     carregandoOsMotivos: this.catalogo.carregando,
     semMotivoCadastrado: () => !this.pedidoIncerto.retido() && this.semMotivoCadastrado(),
   };
+  private readonly dialogo = viewChild(DialogComponent);
+  private readonly idDaOperacao = (): string | null => this.dialogo()?.idDaOperacao ?? null;
   protected readonly bloqueioDoBotao = bloqueioComMotivo(
-    razoesDoBotaoDoParecer(this.estadoDasRazoes, this.identificadores),
+    razoesDoBotaoDoParecer(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
   );
   protected readonly bloqueioDoCampo = bloqueioComMotivo(
-    razoesDoCampoDoParecer(this.estadoDasRazoes, this.identificadores),
+    razoesDoCampoDoParecer(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
   );
 
   constructor() {

@@ -157,15 +157,19 @@ describe('motivos da indisponibilidade do indeferimento', () => {
   });
 
   it('prioriza o envio sobre o carregamento no botão', () => {
-    expect(bloqueioDoMomento(razoesDoBotaoDoParecer(estado, identificadores)).motivo).toBe(
-      'andamento',
-    );
+    expect(
+      bloqueioDoMomento(
+        razoesDoBotaoDoParecer(estado, identificadores, () => identificadores.andamento),
+      ).motivo,
+    ).toBe('andamento');
   });
 
   it('prioriza o envio sobre o carregamento no grupo', () => {
-    expect(bloqueioDoMomento(razoesDoCampoDoParecer(estado, identificadores)).motivo).toBe(
-      'andamento',
-    );
+    expect(
+      bloqueioDoMomento(
+        razoesDoCampoDoParecer(estado, identificadores, () => identificadores.andamento),
+      ).motivo,
+    ).toBe('andamento');
   });
 
   it('nomeia o grupo de motivo e texto complementar', async () => {
