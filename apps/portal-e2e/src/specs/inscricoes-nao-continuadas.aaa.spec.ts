@@ -9,14 +9,14 @@ import {
   conferirCardSemCorteHorizontal,
   conferirOrdemNaArvoreDeAcessibilidade,
 } from '../support/conferencias-dos-cartoes';
-import { keycloakLogin, resetPasswords } from '../support/keycloak-login';
+import { resetPasswords } from '../support/keycloak-login';
+import { entrarNaListaDeInscricoes } from '../support/entrada-na-lista-de-inscricoes';
 import {
   rascunhoSemContinuar,
   simularMinhasInscricoes,
 } from '../support/minhas-inscricoes-simuladas';
 import { inscricaoNaLista } from '../support/passos-da-inscricao';
 import {
-  conferirPreferenciaAplicada,
   instalarPreferencia,
   preferenciaDoProjeto,
   type PreferenciaDaMatriz,
@@ -65,7 +65,7 @@ test.describe('Minhas inscrições — rascunho que não pode continuar @aaa', (
     preferencia = preferenciaDoProjeto(testInfo.project.name);
     await instalarPreferencia(page, preferencia);
     await simularMinhasInscricoes(page, [RASCUNHO_ENCERRADO, RASCUNHO_NAO_INICIADO]);
-    await entrarNaListaDeInscricoes(page, preferencia);
+    await entrarNaListaDeInscricoes(page, USUARIO_CANDIDATO, preferencia);
   });
 
   test('prazo encerrado aparece como "Não enviada", sem ações, e passa em WCAG 2.1 AA', async ({
@@ -119,21 +119,6 @@ test.describe('Minhas inscrições — rascunho que não pode continuar @aaa', (
     ]);
   });
 });
-
-async function entrarNaListaDeInscricoes(
-  page: Page,
-  preferencia: PreferenciaDaMatriz,
-): Promise<void> {
-  await page.goto('/inscricao');
-  await keycloakLogin(page, USUARIO_CANDIDATO, SENHA_DAS_PERSONAS, {
-    expectRedirectTo: /^https?:\/\/[^/]+\/inscricao(?:[?#]|$)/,
-  });
-  await conferirPreferenciaAplicada(page, preferencia);
-  await expect(page.getByRole('heading', { level: 1, name: /^Olá, / })).toBeVisible();
-  await expect(page.getByText('Carregando inscrições...')).toHaveCount(0);
-  // Simulação que não casa deixaria a lista vazia ou em erro, e a medição passaria por engano.
-  await expect(page.getByRole('alert')).toHaveCount(0);
-}
 
 /** A API não permite continuar nem descartar: o card não oferece botão nem link nenhum. */
 async function conferirSemAcoes(card: Locator): Promise<void> {
