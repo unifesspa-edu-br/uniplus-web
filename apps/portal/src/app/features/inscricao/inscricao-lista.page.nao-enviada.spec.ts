@@ -84,7 +84,9 @@ describe('InscricaoListaPage — rascunho que a API não permite continuar', () 
     cartao.querySelector('ui-tag')?.textContent?.trim();
 
   const paragrafosDe = (cartao: Element): string[] =>
-    Array.from(cartao.querySelectorAll('p:not(.ptl-meta)')).map((p) => p.textContent?.trim() ?? '');
+    Array.from(cartao.querySelectorAll('p:not(.u-body-sm)')).map(
+      (p) => p.textContent?.trim() ?? '',
+    );
 
   describe.each(CASOS)('com $descricao', ({ motivo, status, mensagem }) => {
     it('mostra o status e a mensagem do motivo', async () => {
@@ -172,7 +174,7 @@ describe('InscricaoListaPage — rascunho que a API não permite continuar', () 
       const partes = [
         ['nome', 'h2'],
         ['status', 'ui-tag'],
-        ['mensagem', 'p:not(.ptl-meta)'],
+        ['mensagem', 'p:not(.u-body-sm)'],
         ['cursos', '.inscricao-curso'],
       ];
       return partes
