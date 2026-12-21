@@ -11,7 +11,15 @@
 } @case ("falha") {
 <h1 #titulo tabindex="-1">Processo importado</h1>
 @if (!documentoCorrigido()) {
-<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" /> }
+<sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" /> } @if
+(erroDaLeitura()) {
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar o processo importado"
+  [leitura]="leituraDoDocumento"
+>
+  <sel-falha-da-api [problema]="estado.problema" />
+</ui-falha-de-leitura>
+} @else {
 <ui-alert variant="danger">
   @if (estado.status === 404 && textoDoServidorPodeSerExibido(estado.problema)) {
   <span>Processo importado não encontrado. Se já foi publicado, está na lista de processos.</span
@@ -21,11 +29,7 @@
 
   <sel-falha-da-api [problema]="estado.problema" />
 </ui-alert>
-<ui-falha-de-leitura
-  titulo="Não foi possível carregar o processo importado"
-  [leitura]="leituraDoDocumento"
-/>
-} @case ("aberto") {
+} } @case ("aberto") {
 <h1 #titulo tabindex="-1">{{ estado.documento.identificacao?.nome || "Processo seletivo" }}</h1>
 @if (!documentoCorrigido()) {
 <sel-diagnostico-da-importacao [rascunhoId]="store.processoSeletivoId() ?? ''" /> }

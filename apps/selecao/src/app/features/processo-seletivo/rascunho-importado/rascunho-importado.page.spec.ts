@@ -1,7 +1,8 @@
 import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { signal } from '@angular/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
+import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { montarPagina } from './rascunho-importado.testing';
 
 const documento = {
@@ -59,13 +60,16 @@ describe('falhas de leitura', () => {
     expect(elemento.textContent).toContain(esperado ? problema.title : MENSAGEM_SEM_RESPOSTA);
   });
 
-  it.each([404, 403, 500, 0])('apresenta a recusa %s', (status) => {
+  it.each([404, 403, 500, 0])('anuncia uma só vez a recusa %s', (status) => {
     const problema = problemaDeLeitura(status);
     const estado = signal({ tipo: 'falha', status, problema });
     const tela = montarPagina(estado);
     const elemento = tela.nativeElement as HTMLElement;
     expect(document.activeElement).toBe(elemento.querySelector('h1'));
-    expect(elemento.textContent).toContain('Detalhe completo');
+    const anunciados = elemento.querySelectorAll('[role="alert"]');
+    expect(anunciados).toHaveLength(1);
+    expect(anunciados[0].textContent).toContain(problema.title);
+    expect(anunciados[0].textContent).toContain('Detalhe completo');
     expect(elemento.textContent).toContain('codigo');
     expect(
       elemento.querySelector('a[href="https://exemplo.test/uniplus.selecao.codigo"]'),
@@ -74,6 +78,25 @@ describe('falhas de leitura', () => {
     if (status !== 403 && status !== 404)
       expect(elemento.querySelector('button')?.textContent).toContain('Tentar novamente');
     else expect(elemento.querySelector('button')).toBeNull();
+  });
+
+  it('leva o foco ao título quando a nova tentativa dá certo', async () => {
+    const problema = problemaDeLeitura(500);
+    const estado = signal<unknown>({ tipo: 'falha', status: 500, problema });
+    const tela = montarPagina(estado);
+    const elemento = tela.nativeElement as HTMLElement;
+    const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
+    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+
+    elemento.querySelector('button')?.focus();
+    elemento.querySelector('button')?.click();
+    tela.detectChanges();
+    estado.set({ tipo: 'aberto', documento, etag: '"1"' });
+    tela.detectChanges();
+    await tela.whenStable();
+
+    expect(elemento.querySelector('[role="alert"]')).toBeNull();
+    expect(document.activeElement).toBe(elemento.querySelector('h1'));
   });
 });
 
