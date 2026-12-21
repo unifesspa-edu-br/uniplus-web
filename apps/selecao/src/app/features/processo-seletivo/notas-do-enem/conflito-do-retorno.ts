@@ -59,18 +59,6 @@ export function valorDaLinhaNoCurso(curso: CursoDoConflito, numeroDaLinha: numbe
   const valor = curso.valoresDasLinhas.find((item) => item.numeroDaLinha === numeroDaLinha);
   return valor ? String(valor.valorNaPrecisao).replace('.', ',') : null;
 }
-export function areasQueDiferem(linhas: readonly LinhaDoConflito[]): Set<string> {
-  const areas = new Set(linhas.flatMap((linha) => linha.notas.map((nota) => nota.areaCodigo)));
-  return new Set(
-    [...areas].filter((area) => {
-      const notas = linhas.map((linha) => linha.notas.find((nota) => nota.areaCodigo === area));
-      return notas.some(
-        (nota) =>
-          nota?.nota !== notas[0]?.nota || nota?.situacao.codigo !== notas[0]?.situacao.codigo,
-      );
-    }),
-  );
-}
 export function resumoDoNumeroDoEnem(linhas: readonly LinhaDoConflito[]): string {
   const iguais =
     linhas.length > 1 &&

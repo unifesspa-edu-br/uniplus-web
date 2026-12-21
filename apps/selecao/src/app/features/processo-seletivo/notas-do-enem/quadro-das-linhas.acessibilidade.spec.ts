@@ -56,3 +56,38 @@ describe('QuadroDasLinhasComponent: acessibilidade', () => {
     expect(montar().querySelector('td.quadro__diferenca')?.textContent).toContain('difere');
   });
 });
+
+it('explica valores iguais e diferentes em três linhas acessíveis', async () => {
+  const fixture = TestBed.createComponent(QuadroDasLinhasComponent);
+  fixture.componentRef.setInput('linhas', [
+    umaLinha({ numeroDaLinha: 1, mesmoNumeroDoEnemQue: [2], notas: [{ ...nota, nota: 500 }] }),
+    umaLinha({ numeroDaLinha: 2, mesmoNumeroDoEnemQue: [1], notas: [{ ...nota, nota: 500 }] }),
+    umaLinha({
+      numeroDaLinha: 3,
+      mesmoNumeroDoEnemQue: [],
+      numeroDeInscricaoNoEnemMascarado: '********5678',
+      notas: [{ ...nota, nota: 600 }],
+    }),
+  ]);
+  fixture.componentRef.setInput('cursos', [
+    umCurso({
+      valoresDasLinhas: [
+        { numeroDaLinha: 1, valorNaPrecisao: 500, eliminada: false },
+        { numeroDaLinha: 2, valorNaPrecisao: 500, eliminada: false },
+        { numeroDaLinha: 3, valorNaPrecisao: 600, eliminada: false },
+      ],
+    }),
+  ]);
+  fixture.componentRef.setInput('prefixoDoId', 'teste');
+  fixture.detectChanges();
+  const raiz = fixture.nativeElement as HTMLElement;
+  document.body.append(raiz);
+  for (const linha of raiz.querySelectorAll('tbody tr')) {
+    const celulas = linha.querySelectorAll('td');
+    expect(celulas[1].textContent).toContain('igual à linha 1');
+    expect(celulas[2].textContent).toContain('difere das demais');
+  }
+  const resultado = await axe.run(raiz, { rules: { region: { enabled: false } } });
+  expect(resultado.violations).toEqual([]);
+  raiz.remove();
+});

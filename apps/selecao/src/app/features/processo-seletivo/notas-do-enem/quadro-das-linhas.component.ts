@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { formatarNumeroPtBr } from '@uniplus/shared-utils';
 import {
-  areasQueDiferem,
   linhaEstaEliminada,
   nomeDoCurso,
   resumoDoNumeroDoEnem,
@@ -25,13 +24,29 @@ export class QuadroDasLinhasComponent {
   protected readonly areas = computed(() => [
     ...new Set(this.linhas().flatMap((linha) => linha.notas.map((nota) => nota.areaCodigo))),
   ]);
-  protected readonly diferencas = computed(() => areasQueDiferem(this.linhas()));
   protected readonly resumo = computed(() => resumoDoNumeroDoEnem(this.linhas()));
   protected readonly nomeDaArea = nomeCurtoDaArea;
   protected readonly nomeDoCurso = nomeDoCurso;
   protected readonly valorNoCurso = valorDaLinhaNoCurso;
   protected readonly eliminada = linhaEstaEliminada;
   protected readonly formatarNota = (valor: number) => formatarNumeroPtBr(valor, 20);
+  protected descricao(linha: LinhaDoConflito, valor: (item: LinhaDoConflito) => unknown): string {
+    const linhas = this.linhas();
+    const iguais = linhas.filter((item) => item !== linha && valor(item) === valor(linha));
+    if (iguais.length === linhas.length - 1) return '';
+    if (!iguais.length) return linhas.length === 2 ? 'difere da outra linha' : 'difere das demais';
+    const numeros = iguais.map((item) => item.numeroDaLinha).join(' e ');
+    return iguais.length === 1 ? `igual à linha ${numeros}` : `igual às linhas ${numeros}`;
+  }
+  protected descricaoNota(linha: LinhaDoConflito, area: string): string {
+    return this.descricao(linha, (item) => JSON.stringify(this.notaDaArea(item, area) ?? null));
+  }
+  protected descricaoInscricao(linha: LinhaDoConflito): string {
+    return this.descricao(linha, (item) => item.numeroDeInscricaoNoEnemMascarado);
+  }
+  protected descricaoMedia(linha: LinhaDoConflito, curso: CursoDoConflito): string {
+    return this.descricao(linha, (item) => this.valorNoCurso(curso, item.numeroDaLinha));
+  }
   protected notaDaArea(
     linha: LinhaDoConflito,
     area: string,

@@ -21,24 +21,27 @@
       <tr>
         <th scope="row">Nº de inscrição no ENEM</th>
         @for (linha of linhas(); track linha.numeroDaLinha) {
-          <td>{{ linha.numeroDeInscricaoNoEnemMascarado ?? 'não informado' }}</td>
+          <td [class.quadro__diferenca]="descricaoInscricao(linha)">
+            {{ linha.numeroDeInscricaoNoEnemMascarado ?? 'não informado' }}
+            @if (descricaoInscricao(linha); as descricao) {
+              <span class="quadro__detalhe">{{ descricao }}</span>
+            }
+          </td>
         }
       </tr>
       @for (area of areas(); track area) {
         <tr>
           <th scope="row">{{ nomeDaArea(area) }}</th>
           @for (linha of linhas(); track linha.numeroDaLinha) {
-            <td [class.quadro__diferenca]="diferencas().has(area)">
+            <td [class.quadro__diferenca]="descricaoNota(linha, area)">
               @if (notaDaArea(linha, area); as nota) {
                 {{ formatarNota(nota.nota) }} ·
                 {{ nota.situacao.rotulo }}
               } @else {
                 sem nota
               }
-              @if (diferencas().has(area)) {
-                <span class="quadro__detalhe"
-                  >difere {{ linhas().length > 2 ? 'das outras linhas' : 'da outra linha' }}</span
-                >
+              @if (descricaoNota(linha, area); as descricao) {
+                <span class="quadro__detalhe">{{ descricao }}</span>
               }
             </td>
           }
@@ -50,8 +53,11 @@
             Média no curso: {{ curso.oferta.ordem }}ª opção — {{ nomeDoCurso(curso) }}
           </th>
           @for (linha of linhas(); track linha.numeroDaLinha) {
-            <td>
+            <td [class.quadro__diferenca]="descricaoMedia(linha, curso)">
               {{ valorNoCurso(curso, linha.numeroDaLinha) ?? 'não concorre' }}
+              @if (descricaoMedia(linha, curso); as descricao) {
+                <span class="quadro__detalhe">{{ descricao }}</span>
+              }
               @if (curso.linhaIndicada === linha.numeroDaLinha) {
                 <span class="quadro__detalhe">Indicada pelo sistema</span>
               }

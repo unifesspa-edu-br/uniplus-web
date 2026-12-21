@@ -57,7 +57,9 @@ describe('QuadroDasLinhasComponent', () => {
   });
   it('indica diferenças e omite o texto para notas iguais', () => {
     expect(montar().textContent).toContain('difere da outra linha');
-    expect(montar(2, true).querySelector('td.quadro__diferenca')).toBeNull();
+    expect(
+      montar(2, true).querySelectorAll('tbody tr')[1].querySelector('td.quadro__diferenca'),
+    ).toBeNull();
   });
   it('mostra média, indicação, eliminação e ausência no curso', () => {
     const texto = montar(3).textContent ?? '';
@@ -74,9 +76,25 @@ describe('QuadroDasLinhasComponent', () => {
     expect(montar(3).textContent).toContain('sem nota');
   });
   it('descreve diferenças entre três linhas', () => {
-    expect(montar(3).textContent).toContain('difere das outras linhas');
+    expect(montar(3).textContent).toContain('difere das demais');
   });
   it('mostra três colunas de linhas', () => {
     expect(montar(3).querySelectorAll('thead th')).toHaveLength(4);
   });
+});
+
+it('descreve as notas iguais e a nota distinta em três linhas', () => {
+  const fixture = TestBed.createComponent(QuadroDasLinhasComponent);
+  fixture.componentRef.setInput('linhas', [
+    umaLinha({ numeroDaLinha: 12, notas: [{ ...nota, nota: 500 }] }),
+    umaLinha({ numeroDaLinha: 13, notas: [{ ...nota, nota: 500 }] }),
+    umaLinha({ numeroDaLinha: 14, notas: [{ ...nota, nota: 600 }] }),
+  ]);
+  fixture.componentRef.setInput('cursos', []);
+  fixture.componentRef.setInput('prefixoDoId', 'teste');
+  fixture.detectChanges();
+  const celulas = fixture.nativeElement.querySelectorAll('tbody tr')[1].querySelectorAll('td');
+  expect(celulas[0].textContent).toContain('igual à linha 13');
+  expect(celulas[1].textContent).toContain('igual à linha 12');
+  expect(celulas[2].textContent).toContain('difere das demais');
 });
