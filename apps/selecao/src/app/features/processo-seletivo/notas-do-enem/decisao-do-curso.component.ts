@@ -9,6 +9,7 @@ import {
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -45,7 +46,18 @@ export class DecisaoDoCursoComponent {
   readonly escopo = input.required<EscopoDaEdicaoDoEnem>();
   readonly podeResolver = input.required<boolean>();
   readonly prefixoDoId = input.required<string>();
-  protected readonly escolha = linkedSignal(() => linhaPreMarcada(this.curso())?.toString() ?? '');
+  private readonly chaveDoCurso = computed(() =>
+    JSON.stringify([
+      this.conflito().ocorrenciaId,
+      this.curso().oferta.id,
+      this.curso().decisaoVigente?.numeroDaLinha,
+      this.curso().linhaIndicada,
+    ]),
+  );
+  protected readonly escolha = linkedSignal({
+    source: this.chaveDoCurso,
+    computation: () => linhaPreMarcada(untracked(this.curso))?.toString() ?? '',
+  });
   protected readonly opcoes = computed(() =>
     opcoesDaEscolha(this.curso()).map((opcao) => ({
       codigo: String(opcao.valor),

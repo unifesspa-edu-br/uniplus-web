@@ -113,7 +113,7 @@ describe('regras da decisão', () => {
       'Confirmar a linha 12',
     );
   });
-  it('pré-marca a vigente antes da indicada e restaura ao mudar o curso', () => {
+  it('pré-marca a vigente antes da indicada e mantém a escolha ao atualizar o curso', () => {
     const curso = umCurso({
       decisaoVigente: { ...vigente, numeroDaLinha: 13 },
       valoresDasLinhas: [
@@ -129,7 +129,7 @@ describe('regras da decisão', () => {
     radios[0].click();
     fixture.componentRef.setInput('curso', { ...curso });
     fixture.detectChanges();
-    expect(radios[1].checked).toBe(true);
+    expect(radios[0].checked).toBe(true);
     expect(
       (montar().nativeElement.querySelector('input[type=radio]') as HTMLInputElement).checked,
     ).toBe(true);
