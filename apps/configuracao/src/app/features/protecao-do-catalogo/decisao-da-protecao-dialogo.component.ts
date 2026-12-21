@@ -6,7 +6,12 @@ import {
   type DetalheDaProtecaoDoCatalogoDto,
   type ManifestacaoDaProtecaoDto,
 } from '@uniplus/shared-data/configuracao';
-import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DialogComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDasRecusasDoServidor } from '../../shared/formulario';
 import {
@@ -43,6 +48,7 @@ const TEXTOS: Readonly<Record<DecisaoDaProtecao, TextosDaDecisao>> = {
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,
+    IndisponivelPeloMotivoDirective,
     ManifestacoesDaProtecaoComponent,
     SpinnerComponent,
   ],

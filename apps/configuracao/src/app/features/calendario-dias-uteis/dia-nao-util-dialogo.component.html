@@ -38,8 +38,7 @@
     <button
       type="button"
       class="btn btn--tertiary"
-      [attr.aria-disabled]="salvando() ? 'true' : null"
-      [attr.aria-describedby]="salvando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="salvando() ? dialogo.idDaOperacao : null"
       (click)="cancelar.emit()"
     >
       Cancelar
@@ -48,9 +47,8 @@
       type="submit"
       form="cfg-calendario-dias-uteis-form"
       class="btn btn--primary"
-      [attr.aria-disabled]="salvando() ? 'true' : null"
+      [uiIndisponivelPeloMotivo]="salvando() ? dialogo.idDaOperacao : null"
       [attr.aria-busy]="salvando() ? 'true' : null"
-      [attr.aria-describedby]="salvando() ? dialogo.idDaOperacao : null"
       (click)="aoClicarEmSalvar($event)"
     >
       @if (salvando()) {
