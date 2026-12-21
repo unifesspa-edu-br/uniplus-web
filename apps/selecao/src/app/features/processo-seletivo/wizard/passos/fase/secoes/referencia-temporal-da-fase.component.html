@@ -1,11 +1,11 @@
 <h3 class="form-section__title">Data de referência dos dados</h3>
 @if (emConsulta()) {
-  <ui-valor-em-consulta rotulo="Data de referência dos dados desta fase" [valor]="leitura()" />
+  <ui-valor-em-consulta [rotulo]="nome.referenciaTemporalDosDados" [valor]="leitura()" />
 } @else {
   <div class="form-grid">
     <div class="form-field form-grid__full">
       <label class="label" [attr.for]="id('referencia-tipo')">
-        Data de referência dos dados desta fase
+        {{ nome.referenciaTemporalDosDados }}
       </label>
       <select
         #tipo

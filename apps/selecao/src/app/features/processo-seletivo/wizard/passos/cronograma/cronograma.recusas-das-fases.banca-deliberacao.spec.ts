@@ -60,7 +60,7 @@ describe('CronogramaPassoComponent: recusas da gravação à regra de deliberaç
     expect(campo('criterio')?.getAttribute('aria-invalid')).toBeNull();
     expect(campo('quorum-erro')).toBeNull();
     expect(resultado.messages).toEqual([
-      `${DO_QUORUM.message} (código ${DO_QUORUM.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${DO_QUORUM.code})`,
+      `1. Avaliação: ${DO_QUORUM.message} (código ${DO_QUORUM.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${DO_QUORUM.code})`,
     ]);
   });
 

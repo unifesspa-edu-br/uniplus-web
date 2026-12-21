@@ -9,7 +9,7 @@
     (click)="expansao.alternarFase(item.indice)"
   >
     <span class="etapa-resumo__seta" aria-hidden="true"></span>
-    <span>{{ item.grupo.controls.ordem.value }}. {{ item.nome }}</span>
+    <span>{{ nomeDaFase(item.grupo.controls.ordem.value, item.nome) }}</span>
     <span class="etapa-resumo__marcas">
       @for (marca of leitura.marcasDaFase(item.indice); track marca) {
         <span class="etapa-resumo__marca">{{ marca }}</span>

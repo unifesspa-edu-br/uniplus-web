@@ -1,3 +1,4 @@
+import { NOME_DO_CAMPO_DA_FASE } from '../nome-do-campo-da-fase';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
@@ -31,6 +32,7 @@ import {
   styles: ':host { display: block; }',
 })
 export class ReferenciaTemporalDaFaseComponent {
+  protected readonly nome = NOME_DO_CAMPO_DA_FASE;
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly cronograma = inject(FormularioDoCronograma);
   private readonly faseEmEdicao = inject(FaseEmEdicao);

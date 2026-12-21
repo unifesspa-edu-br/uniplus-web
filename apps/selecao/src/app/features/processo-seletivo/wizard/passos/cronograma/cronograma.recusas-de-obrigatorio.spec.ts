@@ -47,7 +47,7 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
     expect(resultado.messages).toEqual(
       causas.map(
         (causa, posicao) =>
-          `Publicação ${posicao + 1}: ${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
+          `1. Avaliação — Publicação ${posicao + 1}: ${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
       ),
     );
   });
@@ -76,7 +76,7 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
     expect(resultado.messages).toEqual(
       causas.map(
         (causa) =>
-          `${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
+          `1. Avaliação — Regra de contagem: ${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
       ),
     );
   });
@@ -101,7 +101,7 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
     expect(resultado.messages).toEqual(
       causas.map(
         (causa, posicao) =>
-          `${posicao === 0 ? 'Publicação 1: ' : ''}${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
+          `${['1. Avaliação — Publicação 1: ', '1. Avaliação — Regra de contagem: ', '1. Avaliação — Prazo de interposição (valor): '][posicao]}${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
       ),
     );
   });

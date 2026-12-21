@@ -1,3 +1,4 @@
+import { NOME_DO_CAMPO_DA_FASE } from '../nome-do-campo-da-fase';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
 import { ChangeDetectionStrategy, Component, computed, inject, Injector } from '@angular/core';
 import { ControlContainer, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -35,6 +36,7 @@ import { FaseEmEdicao } from '../fase-em-edicao';
   ],
 })
 export class PublicacoesDaFaseComponent {
+  protected readonly nome = NOME_DO_CAMPO_DA_FASE;
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly textoDoPapelSemAto = TEXTO_DO_PAPEL_SEM_ATO;

@@ -23,7 +23,9 @@
   @for (produto of produtos; track $index) {
     <div class="form-grid">
       <div class="form-field">
-        <label class="label" [attr.for]="idDaFase('produto-ato-' + $index)">Publicação</label>
+        <label class="label" [attr.for]="idDaFase('produto-ato-' + $index)">{{
+          nome.atoCodigo
+        }}</label>
         <select
           class="input"
           [attr.id]="idDaFase('produto-ato-' + $index)"
@@ -41,7 +43,9 @@
         </select>
       </div>
       <div class="form-field">
-        <label class="label" [attr.for]="idDaFase('produto-papel-' + $index)">Papel</label>
+        <label class="label" [attr.for]="idDaFase('produto-papel-' + $index)">{{
+          nome.papel
+        }}</label>
         <select
           class="input"
           [attr.id]="idDaFase('produto-papel-' + $index)"

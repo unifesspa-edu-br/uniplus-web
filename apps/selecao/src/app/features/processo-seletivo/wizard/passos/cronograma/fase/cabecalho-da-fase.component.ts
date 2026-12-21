@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core';
 
+import { nomeDaFase } from '../../fase/nome-do-campo-da-fase';
 import { bloqueioDoMomento } from '../../../shared/bloqueio-com-motivo';
 import { idDoMotivoDoLimiteDaOrdem } from '../id-do-motivo-do-limite-da-ordem';
 import { ExpansaoDoCronograma } from '../servicos/expansao-do-cronograma.service';
@@ -24,6 +25,7 @@ import { LeituraDaLinhaDoTempo } from '../servicos/leitura-da-linha-do-tempo.ser
 export class CabecalhoDaFaseComponent {
   private readonly injector = inject(Injector);
   readonly fase = input.required<FaseNaLinhaDoTempo>();
+  protected readonly nomeDaFase = nomeDaFase;
   protected readonly expansao = inject(ExpansaoDoCronograma);
   protected readonly leitura = inject(LeituraDaLinhaDoTempo);
   protected readonly cronograma = inject(FormularioDoCronograma);
