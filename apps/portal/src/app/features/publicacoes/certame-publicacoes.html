@@ -67,13 +67,16 @@
         <div class="publicacao-documentos">
           @if (publicacao.documentos.principal; as principal) {
           <section class="publicacao-documentos__grupo">
-            <p class="publicacao-documentos__titulo" [id]="'documento-principal-' + publicacao.id">
+            <p
+              class="publicacao-documentos__titulo"
+              [id]="'documento-principal-' + certameId() + '-' + publicacao.id"
+            >
               Documento principal
             </p>
             <ul
               class="publicacao-documentos__lista"
               role="list"
-              [attr.aria-labelledby]="'documento-principal-' + publicacao.id"
+              [attr.aria-labelledby]="'documento-principal-' + certameId() + '-' + publicacao.id"
             >
               <li>
                 <ng-container
@@ -84,13 +87,16 @@
           </section>
           } @if (publicacao.documentos.anexos.length > 0) {
           <section class="publicacao-documentos__grupo">
-            <p class="publicacao-documentos__titulo" [id]="'anexos-' + publicacao.id">
+            <p
+              class="publicacao-documentos__titulo"
+              [id]="'anexos-' + certameId() + '-' + publicacao.id"
+            >
               Anexos ({{ publicacao.documentos.anexos.length }})
             </p>
             <ul
               class="publicacao-documentos__lista"
               role="list"
-              [attr.aria-labelledby]="'anexos-' + publicacao.id"
+              [attr.aria-labelledby]="'anexos-' + certameId() + '-' + publicacao.id"
             >
               @for (anexo of publicacao.documentos.anexos; track $index) {
               <li>
