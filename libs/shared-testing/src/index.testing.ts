@@ -1,4 +1,5 @@
 export { esperarFecharIndisponivel } from './lib/botao-fechar-do-dialogo.testing';
+export { esperarBotaoDoRodapeEmOperacao } from './lib/botao-do-rodape-em-operacao.testing';
 export { esperarOperacaoEmCurso } from './lib/operacao-em-curso-do-dialogo.testing';
 export {
   esperarUmTurno,
