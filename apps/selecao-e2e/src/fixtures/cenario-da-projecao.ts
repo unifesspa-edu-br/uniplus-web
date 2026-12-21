@@ -31,6 +31,7 @@ import { inscreverPersona, type InscricaoCriada } from './inscricoes-reais';
  * garante que o cenário nasça com o catálogo vigente: reaproveitar um processo publicado antes de
  * uma reclassificação devolveria respostas de outra classe que a do catálogo que as specs leem.
  */
+const PRAZO_DO_ROTEIRO_DE_PROCESSO_MS = 600_000;
 const GERACAO = 'v3';
 const NOME_COM_PROVA = `Processo Seletivo Medicina 2027 (simulação da projeção, com prova, ${GERACAO})`;
 const NOME_SEM_INSCRICAO = 'E2E Processo Seletivo Medicina 2027 (sem inscrição)';
@@ -63,7 +64,7 @@ async function garantirProcesso(
     caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO'),
     [],
     ambienteDoProcesso(nome, identificadorNovo(identificador), modelo),
-    600_000,
+    PRAZO_DO_ROTEIRO_DE_PROCESSO_MS,
   );
 }
 
@@ -197,6 +198,18 @@ definir_edicoes_enem; definir_taxa_inscricao
 definir_cronograma_fases; escolher_motivo_da_homologacao
 echo "PROCESSO_ID=$PROCESSO_ID"`;
 
+const SNIPPET_DO_RASCUNHO_COM_ETAPA = SNIPPET_DO_RASCUNHO_PARA_A_TELA.replace(
+  'criar_processo; conferir_periodo_da_inscricao',
+  'obter_fase_classificacao; criar_processo; conferir_periodo_da_inscricao',
+).replace(
+  'escolher_motivo_da_homologacao',
+  'escolher_motivo_da_homologacao; definir_etapa_nota_do_enem',
+);
+
+export function novoRascunhoComEtapa(nome: string): Promise<string> {
+  return criarRascunho(nome, SNIPPET_DO_RASCUNHO_COM_ETAPA);
+}
+
 /** O processo em rascunho onde a configuração das exigências é testada, reaproveitado se já existe. */
 export async function rascunhoParaConfiguracao(): Promise<{
   readonly processoId: string;
@@ -228,7 +241,7 @@ function criarRascunho(
     caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO'),
     SENHA_DAS_PERSONAS,
   ];
-  return rodarRoteiroDeProcesso('bash', argumentos, process.env, 600_000);
+  return rodarRoteiroDeProcesso('bash', argumentos, process.env, PRAZO_DO_ROTEIRO_DE_PROCESSO_MS);
 }
 
 /**
