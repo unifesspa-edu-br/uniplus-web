@@ -1,9 +1,10 @@
+import { problemaComPagina } from '../fixtures/problema-com-pagina';
 import { expect, test, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { cenarioDeConflitos } from '../fixtures/cenario-de-conflitos-do-enem';
 import { FERNANDA, HELENA, KEVIN, retornoComConflito } from '../fixtures/arquivo-do-inep-sintetico';
 import { conflitoFechado, conflitoSemIdentificacao } from '../fixtures/conflitos-do-inep';
-import { CAPACIDADES_PADRAO, problema, type Cenario } from '../fixtures/notas-do-enem';
+import { CAPACIDADES_PADRAO, type Cenario } from '../fixtures/notas-do-enem';
 import {
   abrirComEdicao,
   escolherLeiauteDeRetorno,
@@ -36,7 +37,7 @@ async function importarArquivo(page: Page) {
 async function abrirComparacao(page: Page, cenario: Cenario = {}) {
   await abrirOcorrencias(page, cenario);
   await page
-    .getByRole('button', { name: /^(Comparar e decidir o conflito|Ver a comparação do conflito)/ })
+    .getByRole('button', { name: /^(Comparar e decidir o conflito|Ver comparação do conflito)/ })
     .click();
   await expect(
     page.getByRole('table', { name: 'Comparação das linhas do arquivo para esta pessoa' }),
@@ -65,11 +66,17 @@ test.describe('Conflitos do retorno do INEP — matriz DS @ds', () => {
   });
 
   test('a recusa escolha repetida não transborda e não viola WCAG 2.1 AA', async ({ page }) => {
-    await abrirComparacao(page, { decisao: problema(409, 'escolha_repetida', 'Escolha repetida') });
+    await abrirComparacao(page, {
+      decisao: problemaComPagina(422, 'escolha_repetida', 'Escolha repetida'),
+    });
     await confirmar(page);
     await expect(
       page.getByText('Para trocar a decisão, escolha outra linha ou escreva outra justificativa.'),
     ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Detalhes do erro' })).toHaveAttribute(
+      'href',
+      /\/uniplus\.selecao\.notas_do_enem\.escolha_repetida$/,
+    );
     await medir(page);
   });
 
@@ -102,7 +109,7 @@ test.describe('Conflitos do retorno do INEP — matriz DS @ds', () => {
     await abrirOcorrencias(page, {
       capacidades: { ...CAPACIDADES_PADRAO, resolverConflitoDoInep: false },
     });
-    const botao = page.getByRole('button', { name: /^Ver a comparação do conflito/ });
+    const botao = page.getByRole('button', { name: /^Ver comparação do conflito/ });
     await expect(botao).toHaveText('Ver comparação');
     await botao.click();
     await expect(
