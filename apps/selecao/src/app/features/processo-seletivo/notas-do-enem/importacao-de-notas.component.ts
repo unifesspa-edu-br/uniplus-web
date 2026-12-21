@@ -118,14 +118,7 @@ export class ImportacaoDeNotasComponent {
   protected readonly motivoDaImportacaoEmAndamento = MOTIVO_DA_IMPORTACAO_EM_ANDAMENTO;
   protected readonly recusa = signal<RecusaExplicada | null>(null);
   protected readonly resultado = signal<ImportacaoDeNotasDto | null>(null);
-  protected readonly podeImportar = computed(() => {
-    const capacidades = this.notas.capacidades();
-    return capacidades.importarRetornoDoInep && capacidades.consultarEnviosDoInep;
-  });
-  protected readonly semAcessoAosEnvios = computed(() => {
-    const capacidades = this.notas.capacidades();
-    return capacidades.importarRetornoDoInep && !capacidades.consultarEnviosDoInep;
-  });
+  protected readonly podeImportar = computed(() => this.notas.capacidades().importarRetornoDoInep);
 
   private readonly bloqueio = bloqueioComMotivo([
     {

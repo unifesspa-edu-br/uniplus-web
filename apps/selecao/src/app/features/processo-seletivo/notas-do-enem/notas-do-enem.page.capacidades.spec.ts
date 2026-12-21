@@ -49,11 +49,10 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     controller.expectNone(ROTA_EDICOES);
   }
 
-  async function escolherRetorno(tela: Awaited<ReturnType<typeof abrirTela>>, envios: boolean) {
+  async function escolherRetorno(tela: Awaited<ReturnType<typeof abrirTela>>) {
     selecionarEdicao(tela.host, 'retorno', '2025');
     controller.expectOne(`${ROTA_EDICAO}/lotes-de-notas`).flush([]);
-    if (envios) controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush([envioAoInep()]);
-    else controller.expectNone(`${ROTA_EDICAO}/envios-ao-inep`);
+    controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush([envioAoInep()]);
     tela.fixture.detectChanges();
     await tick();
     controller.expectOne((r) => r.url === `${ROTA_EDICAO}/inscricoes-ainda-sem-linha`).flush([]);
@@ -67,7 +66,7 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
       consultarEnviosDoInep: true,
       consultarRetornoDoInep: true,
     });
-    await escolherRetorno(tela, true);
+    await escolherRetorno(tela);
     expect(
       tela.host
         .querySelector<HTMLButtonElement>('sel-importacao-de-notas button.btn--primary')
@@ -118,7 +117,6 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     expect(tela.host.querySelector('sel-envio-ao-inep button.btn--primary')?.textContent).toContain(
       'Gerar envio',
     );
-    expect(tela.host.textContent).not.toContain('Importação indisponível para o seu acesso');
     expect(tela.host.querySelector('sel-historico-de-envios')).not.toBeNull();
     expect(tela.host.querySelector('sel-historico-de-importacoes')).toBeNull();
   });
@@ -132,7 +130,6 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
     await escolherEdicao(controller, { host, fixture }, 'retorno');
 
     expect(titulos(host)).toEqual(['Envios ao INEP', 'Retorno do INEP importado']);
-    expect(host.textContent).not.toContain('Importação indisponível para o seu acesso');
     expect(host.querySelector('sel-historico-de-envios')).not.toBeNull();
     expect(host.querySelector('sel-historico-de-importacoes')).not.toBeNull();
     expect(host.querySelector('sel-seletor-de-leiaute')).toBeNull();

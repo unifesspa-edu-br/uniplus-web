@@ -116,15 +116,8 @@ export class PartesDoEnvioComponent {
   ): void {
     if (!mesmoEscopo(this.notas.escolhidoDeEnvio(), escolhido)) return;
     if (this.envio().id !== envioId) return;
-    this.recusa.set(this.explicar(problema));
+    this.recusa.set(explicarRecusa(problema, 'parte'));
     afterNextRender(() => this.alerta()?.focar(), { injector: this.injector });
     if (pedeRelerEnvios(problema)) void this.notas.recarregarEnvios();
-  }
-
-  private explicar(problema: ProblemDetails): RecusaExplicada {
-    const recusa = explicarRecusa(problema, 'parte');
-    return pedeRelerEnvios(problema) && !this.notas.capacidades().consultarEnviosDoInep
-      ? { ...recusa, orientacao: 'Se persistir, acione a equipe responsável.' }
-      : recusa;
   }
 }

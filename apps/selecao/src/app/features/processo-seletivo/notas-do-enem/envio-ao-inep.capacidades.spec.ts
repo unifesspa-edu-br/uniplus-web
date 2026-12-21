@@ -13,14 +13,12 @@ import {
   capacidadesDaTela,
   escolherEdicao,
   providersDaTela,
-  selecionarEdicao,
   tick,
   type TelaAberta,
 } from './notas-do-enem.testing';
 
 const ENVIO = envioAoInep();
 const ROTA = `${ROTA_EDICAO}/envios-ao-inep`;
-const PARTE = `${ROTA}/${ENVIO.id}/partes/1/arquivo`;
 
 describe('Partes do envio e capacidades', () => {
   let controller: HttpTestingController;
@@ -37,7 +35,7 @@ describe('Partes do envio e capacidades', () => {
     vi.restoreAllMocks();
   });
 
-  async function gerarEnvio(consultar: boolean): Promise<TestRequest> {
+  async function gerarEnvio(): Promise<TestRequest> {
     capacidadesDaTela.set({
       ...SEM_CAPACIDADES,
       gerarEnvioAoInep: true,
@@ -47,45 +45,25 @@ describe('Partes do envio e capacidades', () => {
     capacidadesDaTela.set({
       ...SEM_CAPACIDADES,
       gerarEnvioAoInep: true,
-      consultarEnviosDoInep: consultar,
+      consultarEnviosDoInep: true,
     });
-    if (consultar) await escolherEdicao(controller, tela, 'envio');
-    else selecionarEdicao(tela.host, 'envio', '2025');
+    await escolherEdicao(controller, tela, 'envio');
     tela.fixture.detectChanges();
     tela.host.querySelector<HTMLButtonElement>('sel-envio-ao-inep button.btn--primary')?.click();
     return controller.expectOne(ROTA);
   }
 
-  async function abrirGeracao(consultar: boolean): Promise<void> {
-    const pedido = await gerarEnvio(consultar);
+  async function abrirGeracao(): Promise<void> {
+    const pedido = await gerarEnvio();
     pedido.flush(ENVIO, { status: 201, statusText: 'Created' });
     await tick();
-    if (consultar) controller.expectOne(ROTA).flush([ENVIO]);
+    controller.expectOne(ROTA).flush([ENVIO]);
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
   }
 
-  function baixar(): void {
-    const botao = tela.host.querySelector<HTMLButtonElement>('sel-partes-do-envio button');
-    expect(botao).not.toBeNull();
-    botao?.click();
-  }
-
-  it('gera sem consulta e baixa a parte sem ler os envios', async () => {
-    await abrirGeracao(false);
-    expect(tela.host.querySelector('sel-historico-de-envios')).toBeNull();
-    expect(tela.host.querySelectorAll('sel-partes-do-envio')).toHaveLength(1);
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:parte');
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    baixar();
-    controller.expectOne(PARTE).flush('');
-    await tick();
-    controller.expectNone(ROTA);
-  });
-
   it('gera com consulta e mostra as partes somente no histórico', async () => {
-    await abrirGeracao(true);
+    await abrirGeracao();
     expect(tela.host.querySelectorAll('sel-partes-do-envio')).toHaveLength(1);
     expect(tela.host.querySelector('sel-historico-de-envios sel-partes-do-envio')).not.toBeNull();
   });
@@ -103,7 +81,7 @@ describe('Partes do envio e capacidades', () => {
   });
 
   it('mostra a recusa de falta de permissão ao gerar o envio', async () => {
-    const pedido = await gerarEnvio(true);
+    const pedido = await gerarEnvio();
     const [corpo, opcoes] = respostaDeProblema(403, {
       type: 'about:blank',
       title: 'Recusa',
@@ -119,30 +97,6 @@ describe('Partes do envio e capacidades', () => {
     expect(document.activeElement).toBe(alerta);
     expect(tela.host.querySelector('sel-partes-do-envio')).toBeNull();
     expect(tela.host.textContent).not.toContain('Envio gerado');
-    controller.expectNone(ROTA);
-  });
-
-  it('mostra a recusa sem consultar os envios', async () => {
-    await abrirGeracao(false);
-    baixar();
-    controller.expectOne(PARTE).flush(
-      JSON.stringify({
-        type: 'about:blank',
-        title: 'Recusa',
-        status: 404,
-        code: 'uniplus.selecao.notas_do_enem.parte_do_envio_nao_encontrada',
-      }),
-      {
-        status: 404,
-        statusText: 'Not Found',
-        headers: { 'Content-Type': 'application/problem+json' },
-      },
-    );
-    await tick();
-    tela.fixture.detectChanges();
-    expect(tela.host.querySelector('sel-partes-do-envio [role="alert"]')?.textContent).toContain(
-      'equipe responsável',
-    );
     controller.expectNone(ROTA);
   });
 });

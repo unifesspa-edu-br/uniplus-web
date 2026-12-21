@@ -11,7 +11,6 @@ import {
   capacidadesDaTela,
   escolherEdicao,
   providersDaTela,
-  selecionarEdicao,
   tick,
   type TelaAberta,
 } from './notas-do-enem.testing';
@@ -37,24 +36,10 @@ describe('Motivo da baixa das partes', () => {
     controller.verify();
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
   });
-  async function abrir(consultar: boolean): Promise<void> {
+  async function abrir(): Promise<void> {
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
     tela = await abrirTela(controller);
-    capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: consultar });
-    if (consultar) await escolherEdicao(controller, tela, 'envio', '2025', [ENVIO]);
-    else await gerar();
-  }
-  async function gerar(): Promise<void> {
-    selecionarEdicao(tela.host, 'envio', '2025');
-    tela.fixture.detectChanges();
-    const botao = tela.host.querySelector<HTMLButtonElement>(
-      'sel-envio-ao-inep button.btn--primary',
-    );
-    if (!botao) throw new Error('Botão não encontrado.');
-    botao.click();
-    controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`).flush(ENVIO);
-    await tick();
-    tela.fixture.detectChanges();
+    await escolherEdicao(controller, tela, 'envio', '2025', [ENVIO]);
   }
   function iniciar(): void {
     botoes()[0].click();
@@ -76,32 +61,30 @@ describe('Motivo da baixa das partes', () => {
       'Aguarde terminar de baixar a parte em andamento.',
     );
   }
-  for (const consultar of [false, true]) {
-    it(`descreve a espera com consulta ${consultar}`, async () => {
-      await abrir(consultar);
-      expect(
-        partes().closest(consultar ? 'sel-historico-de-envios' : 'sel-envio-ao-inep'),
-      ).not.toBeNull();
+  {
+    it('descreve a espera com consulta', async () => {
+      await abrir();
+      expect(partes().closest('sel-historico-de-envios')).not.toBeNull();
       iniciar();
       conferirMotivo();
       await terminar();
     });
-    it(`recusa o clique em outra parte com consulta ${consultar}`, async () => {
-      await abrir(consultar);
+    it('recusa o clique em outra parte com consulta', async () => {
+      await abrir();
       iniciar();
       botoes()[1].click();
       controller.expectNone(`${ROTA_EDICAO}/envios-ao-inep/${ENVIO.id}/partes/2/arquivo`);
       await terminar();
     });
-    it(`remove o motivo após a baixa com consulta ${consultar}`, async () => {
-      await abrir(consultar);
+    it('remove o motivo após a baixa com consulta', async () => {
+      await abrir();
       iniciar();
       await terminar();
       expect(partes().querySelector('sel-motivo-da-indisponibilidade')).toBeNull();
     });
   }
   it('não apresenta violações de acessibilidade durante a baixa', async () => {
-    await abrir(true);
+    await abrir();
     iniciar();
     const resultado = await axe.run(partes(), { rules: { region: { enabled: false } } });
     expect(resultado.violations).toEqual([]);

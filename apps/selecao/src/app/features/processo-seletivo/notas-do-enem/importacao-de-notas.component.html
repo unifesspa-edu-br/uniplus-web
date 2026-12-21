@@ -13,18 +13,6 @@
   </div>
 
   <div class="notas__corpo">
-    @if (semAcessoAosEnvios()) {
-      <ui-alert
-        variant="info"
-        [dynamic]="false"
-        heading="Importação indisponível para o seu acesso"
-      >
-        Para importar o retorno, é preciso escolher a parte do envio a que o arquivo responde, e a
-        lista de envios exige a permissão de consultar os envios ao INEP. Seu acesso permite
-        importar, mas não consultar os envios. Peça à coordenação da banca para incluir essa
-        permissão.
-      </ui-alert>
-    }
     @if (podeImportar && importando()) {
       <sel-motivo-da-indisponibilidade
         class="field__hint"
