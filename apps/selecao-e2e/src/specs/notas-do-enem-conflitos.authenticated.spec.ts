@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { cenarioDeConflitos } from '../fixtures/cenario-de-conflitos-do-enem';
 import { FERNANDA, HELENA, KEVIN, retornoComConflito } from '../fixtures/arquivo-do-inep-sintetico';
-import { conflitoFechado, conflitoPendente } from '../fixtures/conflitos-do-inep';
-import { CAPACIDADES_PADRAO, lote, problema, type Cenario } from '../fixtures/notas-do-enem';
+import { conflitoFechado } from '../fixtures/conflitos-do-inep';
+import { CAPACIDADES_PADRAO, problema, type Cenario } from '../fixtures/notas-do-enem';
 import {
   abrirComEdicao,
   escolherLeiauteDeRetorno,
@@ -11,23 +12,9 @@ import {
 /** Tela de notas do ENEM do processo (UNI-REQ-0174), com a API simulada e o
  * Keycloak do ambiente local preparado. Os arquivos são gerados das personas fictícias do portal. */
 
-function loteComConflito() {
-  return lote({
-    ocorrencias: [
-      {
-        tipo: { codigo: 'CONFLITO', rotulo: 'Conflito' },
-        inscricaoId: conflitoPendente().candidato.inscricaoId,
-        numeroDeInscricao: 'INS-0004',
-        numerosDasLinhas: [12, 14],
-      },
-    ],
-  });
-}
-
 async function abrirAba(page: Page, cenario: Cenario = {}) {
   await abrirComEdicao(page, {
-    conflitos: [conflitoPendente()],
-    lotePorId: loteComConflito(),
+    ...cenarioDeConflitos(),
     ...cenario,
   });
   await importar(page);
