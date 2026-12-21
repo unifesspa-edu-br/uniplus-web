@@ -65,7 +65,12 @@ export { SignedUploadClient } from './signed-upload';
 export { STATUS_HTTP, ehRecusaDefinitiva } from './status-http';
 export type { StatusHttp } from './status-http';
 
-export { ehFalhaDoCliente, ehFalhaDoServidor, ProblemI18nService } from './problem-i18n.service';
+export {
+  ehFalhaDoCliente,
+  ehFalhaDoServidor,
+  motivoDaRecusa,
+  ProblemI18nService,
+} from './problem-i18n.service';
 export type { ProblemMessage } from './problem-i18n.service';
 
 export { useApiResource } from './use-api-resource';

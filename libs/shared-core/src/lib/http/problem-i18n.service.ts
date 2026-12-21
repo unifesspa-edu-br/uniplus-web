@@ -35,6 +35,14 @@ export function ehFalhaDoCliente(problem: ProblemDetails): boolean {
   );
 }
 
+export function motivoDaRecusa(problem: ProblemDetails): string {
+  if (ehFalhaDoCliente(problem)) return MENSAGEM_SEM_RESPOSTA;
+  // O detalhe da API orienta a pessoa, mas falhas do servidor não o expõem. Com causas, o detalhe
+  // da raiz repete o da primeira causa, e quem mostra as causas não o repete.
+  if (ehFalhaDoServidor(problem.status) || (problem.errors?.length ?? 0) > 0) return problem.title;
+  return problem.detail?.trim() || problem.title;
+}
+
 export function ehFalhaDoServidor(status: number): boolean {
   return status >= 500;
 }
