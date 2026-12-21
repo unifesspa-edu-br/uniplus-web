@@ -1,0 +1,67 @@
+<p class="quadro__resumo" [id]="prefixoDoId() + '-resumo'">{{ resumo() }}</p>
+<div
+  class="table-responsive quadro__rolagem"
+  role="region"
+  aria-label="Comparação das linhas, com rolagem"
+  tabindex="0"
+>
+  <table class="quadro__tabela" [attr.aria-describedby]="prefixoDoId() + '-resumo'">
+    <caption>
+      Comparação das linhas do arquivo para esta pessoa
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Dados</th>
+        @for (linha of linhas(); track linha.numeroDaLinha) {
+          <th scope="col">Linha {{ linha.numeroDaLinha }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Nº de inscrição no ENEM</th>
+        @for (linha of linhas(); track linha.numeroDaLinha) {
+          <td>{{ linha.numeroDeInscricaoNoEnemMascarado ?? 'não informado' }}</td>
+        }
+      </tr>
+      @for (area of areas(); track area) {
+        <tr>
+          <th scope="row">{{ nomeDaArea(area) }}</th>
+          @for (linha of linhas(); track linha.numeroDaLinha) {
+            <td [class.quadro__diferenca]="diferencas().has(area)">
+              @if (notaDaArea(linha, area); as nota) {
+                {{ formatarNota(nota.nota) }} ·
+                {{ nota.situacao.rotulo }}
+              } @else {
+                sem nota
+              }
+              @if (diferencas().has(area)) {
+                <span class="quadro__detalhe"
+                  >difere {{ linhas().length > 2 ? 'das outras linhas' : 'da outra linha' }}</span
+                >
+              }
+            </td>
+          }
+        </tr>
+      }
+      @for (curso of cursos(); track curso.oferta.id) {
+        <tr>
+          <th scope="row">
+            Média no curso: {{ curso.oferta.ordem }}ª opção — {{ nomeDoCurso(curso) }}
+          </th>
+          @for (linha of linhas(); track linha.numeroDaLinha) {
+            <td>
+              {{ valorNoCurso(curso, linha.numeroDaLinha) ?? 'não concorre' }}
+              @if (curso.linhaIndicada === linha.numeroDaLinha) {
+                <span class="quadro__detalhe">Indicada pelo sistema</span>
+              }
+              @if (eliminada(curso, linha.numeroDaLinha)) {
+                <span class="quadro__detalhe">Eliminada neste curso</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
