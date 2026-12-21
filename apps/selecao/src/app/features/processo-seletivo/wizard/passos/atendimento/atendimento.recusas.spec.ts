@@ -30,8 +30,18 @@ const recusaPorStatus = [
   { status: 409, causas: false, mensagens: ['Título exclusivo.'], campo: undefined },
   { status: 422, causas: false, mensagens: ['Título exclusivo.'], campo: undefined },
   { status: 500, causas: false, mensagens: ['Título exclusivo.'], campo: undefined },
-  { status: 409, causas: true, mensagens: ['Causa geral.'], campo: ['Causa do campo.'] },
-  { status: 422, causas: true, mensagens: ['Causa geral.'], campo: ['Causa do campo.'] },
+  {
+    status: 409,
+    causas: true,
+    mensagens: ['Condições aceitas: Causa do campo. (código x)', 'Causa geral. (código y)'],
+    campo: ['Causa do campo.'],
+  },
+  {
+    status: 422,
+    causas: true,
+    mensagens: ['Condições aceitas: Causa do campo. (código x)', 'Causa geral. (código y)'],
+    campo: ['Causa do campo.'],
+  },
   { status: 500, causas: true, mensagens: ['Título exclusivo.'], campo: undefined },
 ];
 
@@ -108,6 +118,41 @@ describe('AtendimentoPassoComponent', () => {
     expect(componente.recusas().get('condicaoids')).toEqual(['Primeira causa.', 'Outra causa.']);
     expect(elemento.querySelector('#recusa-condicaoids')?.textContent).toContain('Outra causa.');
     expect(elemento.querySelector('#recusa-recursoids')?.textContent).toContain('Segunda causa.');
-    expect(resultado.messages).toEqual(['Causa geral.', 'Campo desconhecido.']);
+    expect(resultado.messages).toEqual([
+      'Condições aceitas: Primeira causa. (código a)',
+      'Condições aceitas: Primeira causa. (código duplicada)',
+      'Condições aceitas: Outra causa. (código b)',
+      'Recursos de acessibilidade oferecidos: Segunda causa. (código c)',
+      'Causa geral. (código d)',
+      'Causa geral. (código outro)',
+      'Campo desconhecido. (código e)',
+    ]);
+  });
+  it('mostra no resumo a causa que também aparece no campo', async () => {
+    const promessa = componente.persistir();
+    const recusa = recusaComReferencia(422, 'Título');
+    const errors = [{ code: 'x', field: 'condicaoIds', message: 'Causa do campo.' }];
+    controller.expectOne(ROTA_ATENDIMENTO).flush({ ...recusa.corpo, errors }, recusa.opcoes);
+    expect((await promessa).messages).toEqual(['Condições aceitas: Causa do campo. (código x)']);
+    expect(componente.recusas().get('condicaoids')).toEqual(['Causa do campo.']);
+  });
+
+  it('usa o detalhe como motivo quando não há causas', async () => {
+    const promessa = componente.persistir();
+    const recusa = recusaComReferencia(422, 'Título');
+    controller
+      .expectOne(ROTA_ATENDIMENTO)
+      .flush({ ...recusa.corpo, detail: 'Motivo da recusa.' }, recusa.opcoes);
+    expect((await promessa).messages).toEqual(['Motivo da recusa.']);
+  });
+
+  it('mostra apenas o motivo da raiz em falha do servidor', async () => {
+    const promessa = componente.persistir();
+    const recusa = recusaComReferencia(500, 'Falha do servidor.');
+    controller
+      .expectOne(ROTA_ATENDIMENTO)
+      .flush({ ...recusa.corpo, errors: causasPorStatus }, recusa.opcoes);
+    expect((await promessa).messages).toEqual(['Falha do servidor.']);
+    expect(componente.recusas().size).toBe(0);
   });
 });

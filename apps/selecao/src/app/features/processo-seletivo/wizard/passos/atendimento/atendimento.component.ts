@@ -9,11 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  type ProblemDetails,
-  distribuirCausas,
-  ProblemI18nService,
-} from '@uniplus/shared-core/http';
+import { type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
@@ -37,11 +33,13 @@ import {
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { gravarNoPasso, RESPOSTA_DESCARTADA } from '../../shared/gravacao/gravacao-no-passo';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { recusaNosCampos } from '../../shared/recusas/recusa-nos-campos';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
 import { camposSemValoresOfertados } from '../formulario/problemas-do-formulario';
 import { anunciarRemocao, type RemocaoAnunciada } from './anuncio-de-remocao';
 import { CatalogosDeAtendimento } from './catalogos-de-atendimento.service';
 import {
+  LUGARES_DA_RECUSA,
   aposMarcarCondicao,
   aposMarcarTodas,
   aposRemover,
@@ -376,18 +374,17 @@ export class AtendimentoPassoComponent {
   }
 
   private apresentarRecusa(problema: ProblemDetails): ValidacaoDoPasso {
-    // Na falha do servidor (5xx) as causas não descrevem o que a pessoa preencheu.
-    const causas = problema.status >= 500 ? [] : (problema.errors ?? []);
-    const { porCampo, gerais } = distribuirCausas(causas, campoDaRecusa);
-    this.recusas.set(
-      new Map(
-        [...porCampo].map(([campo, causas]) => [campo, [...new Set(causas.map((c) => c.message))]]),
-      ),
+    const recusa = recusaNosCampos(
+      problema,
+      campoDaRecusa,
+      (campo) => {
+        const nome = campoDaRecusa(campo);
+        return nome === null ? undefined : LUGARES_DA_RECUSA[nome];
+      },
+      this.problemI18n.resolve(problema).title,
     );
-    const mensagens = [...new Set(gerais.map((c) => c.message))];
-    if (!causas.length) mensagens.push(this.problemI18n.resolve(problema).title);
-    this.erroDeGravacao.set(mensagens.join(' ') || null);
-    if (!mensagens.length) mensagens.push('Confira os campos indicados.');
-    return recusaDoServidor(problema, mensagens);
+    this.recusas.set(recusa.campos);
+    this.erroDeGravacao.set(recusa.erro);
+    return recusaDoServidor(problema, recusa.mensagens);
   }
 }

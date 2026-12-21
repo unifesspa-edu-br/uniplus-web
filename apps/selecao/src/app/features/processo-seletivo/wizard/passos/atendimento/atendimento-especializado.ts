@@ -121,3 +121,9 @@ export function pedeAoMenosUmItem(
     !oferta.tiposDeficiencia.length
   );
 }
+
+export const LUGARES_DA_RECUSA: Record<string, string> = {
+  condicaoids: 'Condições aceitas',
+  recursoids: 'Recursos de acessibilidade oferecidos',
+  tipodeficienciaids: 'Tipos de deficiência reconhecidos',
+};
