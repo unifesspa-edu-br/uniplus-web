@@ -87,6 +87,7 @@ const POR_CODIGO: Readonly<Record<string, Texto>> = {
   },
   [`${PREFIXO}fora_do_periodo_da_fase`]: {
     orientacao: 'A decisão só pode ser trocada enquanto o período da fase estiver aberto.',
+    relerConflitos: true,
   },
   [`${PREFIXO}arquivo_fora_do_leiaute`]: {
     orientacao:

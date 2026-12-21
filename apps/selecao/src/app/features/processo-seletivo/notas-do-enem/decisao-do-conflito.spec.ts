@@ -59,6 +59,7 @@ describe('registro da decisão', () => {
   });
   it.each([
     ['escolha_repetida', true],
+    ['fora_do_periodo_da_fase', true],
     ['justificativa_da_escolha_invalida', false],
   ])('explica %s', async (nome, releitura) => {
     decidir.mockReturnValue(of(falha(422, codigo(nome))));
