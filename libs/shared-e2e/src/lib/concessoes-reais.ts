@@ -13,6 +13,7 @@ import {
   type RespostaDaApi,
 } from './backend-real';
 import { PDF_MINIMO, enviarPelaUrlAssinada } from './envio-de-arquivo';
+import { ESPERA_DA_VERIFICACAO_MS, INTERVALO_DA_SONDAGEM_MS } from './prazos-da-api-real';
 import type { ValorDoContrato } from './valor-do-contrato';
 
 interface ConcessaoExistente {
@@ -210,7 +211,6 @@ const ETAPAS_POR_SITUACAO: Readonly<Partial<Record<SituacaoDoPedidoCodigo, Etapa
 };
 
 const ROTA_DOS_PEDIDOS = '/api/autorizacao/pedidos-de-concessao';
-const ESPERA_DA_VERIFICACAO_MS = 60_000;
 const JUSTIFICATIVA = 'Acesso para a simulação ponta a ponta da projeção por proteção.';
 
 async function pedirEAprovarConcessao(pedido: PedidoDeConcessao): Promise<void> {
@@ -285,7 +285,7 @@ async function aguardarSairDe(
     const atual = (await lerPedido(pedido, base)).situacao.codigo;
     if (atual !== situacao) return atual;
     if (Date.now() > limite) return null;
-    await new Promise((resolver) => setTimeout(resolver, 1_000));
+    await new Promise((resolver) => setTimeout(resolver, INTERVALO_DA_SONDAGEM_MS));
   }
 }
 

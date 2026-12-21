@@ -10,13 +10,13 @@ import {
   type RespostaDaApi,
 } from './backend-real';
 import { garantirRepresentantes } from './concessoes-reais';
+import { ESPERA_DA_VERIFICACAO_MS, INTERVALO_DA_SONDAGEM_MS } from './prazos-da-api-real';
 import type { ValorDoContrato } from './valor-do-contrato';
 import { PDF_MINIMO, enviarPelaUrlAssinada } from './envio-de-arquivo';
 
 /** Quem propõe as versões da simulação; quem aprova é sempre outra pessoa. */
 export const AUTOR_DAS_VERSOES = SEGUNDO_GESTOR_DE_ACESSOS;
 
-const ESPERA_DA_VERIFICACAO_MS = 60_000;
 const RAIZ = '/api/autorizacao/perfis';
 type CategoriaDaRemocao = 'INCIDENTE' | 'ERRO_DE_COMPOSICAO' | 'MUDANCA_DE_FUNCAO';
 
@@ -132,7 +132,7 @@ export async function aguardarDocumentoVerificado(perfilId: string): Promise<Ver
     if (versaoPendente?.situacaoDoDocumento.codigo === 'RECUSADO' || Date.now() > limite) {
       throw new Error(`O documento da versão pendente do perfil ${perfilId} não foi verificado.`);
     }
-    await new Promise((resolver) => setTimeout(resolver, 1_000));
+    await new Promise((resolver) => setTimeout(resolver, INTERVALO_DA_SONDAGEM_MS));
   }
 }
 

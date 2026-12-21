@@ -95,3 +95,9 @@ export {
   periodoDaClassificacao,
   faseAbertaComFolga,
 } from './lib/fim-da-inscricao';
+
+export {
+  ESPERA_DA_VERIFICACAO_MS,
+  PRAZO_DA_RESPOSTA_DA_API_REAL_MS,
+  INTERVALO_DA_SONDAGEM_MS,
+} from './lib/prazos-da-api-real';
