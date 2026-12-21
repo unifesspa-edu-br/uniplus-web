@@ -65,7 +65,6 @@ describe('motivos da indisponibilidade do indeferimento', () => {
     semMotivoCadastrado: () => false,
   };
   const identificadores = {
-    andamento: 'andamento',
     aviso: 'aviso',
     carregando: 'carregando',
     semMotivo: 'sem-motivo',
@@ -163,17 +162,13 @@ describe('motivos da indisponibilidade do indeferimento', () => {
 
   it('prioriza o envio sobre o carregamento no botão', () => {
     expect(
-      bloqueioDoMomento(
-        razoesDoBotaoDoParecer(estado, identificadores, () => identificadores.andamento),
-      ).motivo,
+      bloqueioDoMomento(razoesDoBotaoDoParecer(estado, identificadores, () => 'andamento')).motivo,
     ).toBe('andamento');
   });
 
   it('prioriza o envio sobre o carregamento no grupo', () => {
     expect(
-      bloqueioDoMomento(
-        razoesDoCampoDoParecer(estado, identificadores, () => identificadores.andamento),
-      ).motivo,
+      bloqueioDoMomento(razoesDoCampoDoParecer(estado, identificadores, () => 'andamento')).motivo,
     ).toBe('andamento');
   });
 

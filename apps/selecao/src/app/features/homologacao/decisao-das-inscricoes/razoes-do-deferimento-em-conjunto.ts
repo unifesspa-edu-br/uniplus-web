@@ -12,6 +12,7 @@ export interface EstadoDasRazoesDoDeferimentoEmConjunto {
 }
 
 export type IdentificadoresDasRazoesDoDeferimentoEmConjunto = IdentificadoresDasRazoesDoParecer & {
+  progresso: string;
   falha: string;
   escolhaOMotivo: string;
   interrompido: string;
@@ -20,9 +21,10 @@ export type IdentificadoresDasRazoesDoDeferimentoEmConjunto = IdentificadoresDas
 export function razoesDoBotaoEmConjunto(
   estado: EstadoDasRazoesDoDeferimentoEmConjunto,
   identificadores: IdentificadoresDasRazoesDoDeferimentoEmConjunto,
+  idDaOperacao: () => string | null,
 ): RazaoDaIndisponibilidade[] {
   return [
-    { ativa: estado.ocupado, valor: identificadores.andamento },
+    { ativa: estado.ocupado, valor: idDaOperacao },
     { ativa: estado.carregando, valor: identificadores.carregando },
     { ativa: estado.falhaNaLeitura, valor: identificadores.falha },
     { ativa: estado.semMotivo, valor: identificadores.semMotivo },
@@ -33,9 +35,10 @@ export function razoesDoBotaoEmConjunto(
 export function razoesDoCampoEmConjunto(
   estado: EstadoDasRazoesDoDeferimentoEmConjunto,
   identificadores: IdentificadoresDasRazoesDoDeferimentoEmConjunto,
+  idDaOperacao: () => string | null,
 ): RazaoDaIndisponibilidade[] {
   return [
-    { ativa: estado.ocupado, valor: identificadores.andamento },
+    { ativa: estado.ocupado, valor: idDaOperacao },
     { ativa: estado.incerta, valor: identificadores.aviso },
     { ativa: estado.interrompidoSemIncerteza, valor: identificadores.interrompido },
     { ativa: estado.carregando, valor: identificadores.carregando },

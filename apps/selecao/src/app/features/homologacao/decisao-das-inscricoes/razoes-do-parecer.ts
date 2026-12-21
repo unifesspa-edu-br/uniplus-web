@@ -8,7 +8,6 @@ export interface EstadoDasRazoesDoParecer {
 }
 
 export interface IdentificadoresDasRazoesDoParecer {
-  andamento: string;
   aviso: string;
   carregando: string;
   semMotivo: string;
@@ -16,7 +15,6 @@ export interface IdentificadoresDasRazoesDoParecer {
 
 export function identificadoresDasRazoes(prefixo: string): IdentificadoresDasRazoesDoParecer {
   return {
-    andamento: `${prefixo}-andamento`,
     aviso: `${prefixo}-aviso`,
     carregando: `${prefixo}-carregando`,
     semMotivo: `${prefixo}-sem-motivo`,

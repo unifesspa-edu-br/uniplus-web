@@ -11,6 +11,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -85,6 +86,7 @@ export class DeferirEmConjuntoDialogComponent {
   });
   protected readonly servico = inject(DeferimentoEmConjunto);
   protected readonly idDoCorpo = `sel-deferir-conjunto-${++semente}`;
+  protected readonly fraseDaOperacao = 'Aguarde o deferimento das inscrições terminar.';
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO;
   protected readonly motivo = new FormControl('', {
     nonNullable: true,
@@ -116,6 +118,7 @@ export class DeferirEmConjuntoDialogComponent {
   protected readonly confirmacao = computed(() => textoDaConfirmacao(this.contagemExibida()));
   protected readonly identificadores = {
     ...identificadoresDasRazoes(this.idDoCorpo),
+    progresso: `${this.idDoCorpo}-progresso`,
     falha: `${this.idDoCorpo}-falha`,
     escolhaOMotivo: `${this.idDoCorpo}-escolha-o-motivo`,
     interrompido: `${this.idDoCorpo}-interrompido`,
@@ -143,11 +146,13 @@ export class DeferirEmConjuntoDialogComponent {
       this.contagem() > 0 &&
       !this.valorDoMotivo(),
   };
+  private readonly dialogo = viewChild(DialogComponent);
+  private readonly idDaOperacao = (): string | null => this.dialogo()?.idDaOperacao ?? null;
   protected readonly bloqueioDoBotao = bloqueioComMotivo(
-    razoesDoBotaoEmConjunto(this.estadoDasRazoes, this.identificadores),
+    razoesDoBotaoEmConjunto(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
   );
   protected readonly bloqueioDoCampo = bloqueioComMotivo(
-    razoesDoCampoEmConjunto(this.estadoDasRazoes, this.identificadores),
+    razoesDoCampoEmConjunto(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
   );
 
   constructor() {

@@ -81,7 +81,7 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
     };
   }
   const ids = {
-    andamento: 'andamento',
+    progresso: 'progresso',
     aviso: 'aviso',
     carregando: 'carregando',
     semMotivo: 'semMotivo',
@@ -94,22 +94,26 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
   it('não indica falha quando ela não foi informada', () => {
     abrir();
     responder();
-    expect(bloqueioDoMomento(razoesDoBotaoEmConjunto(estado(), ids)).motivo).toBeNull();
+    expect(
+      bloqueioDoMomento(razoesDoBotaoEmConjunto(estado(), ids, () => 'operacao')).motivo,
+    ).toBeNull();
   });
   it('indica falha no botão quando informada', () => {
     abrir();
     responder();
     expect(
-      bloqueioDoMomento(razoesDoBotaoEmConjunto({ ...estado(), falhaNaLeitura: () => true }, ids))
-        .motivo,
+      bloqueioDoMomento(
+        razoesDoBotaoEmConjunto({ ...estado(), falhaNaLeitura: () => true }, ids, () => 'operacao'),
+      ).motivo,
     ).toBe('falha');
   });
   it('não bloqueia o campo por falha na leitura', () => {
     abrir();
     responder();
     expect(
-      bloqueioDoMomento(razoesDoCampoEmConjunto({ ...estado(), falhaNaLeitura: () => true }, ids))
-        .motivo,
+      bloqueioDoMomento(
+        razoesDoCampoEmConjunto({ ...estado(), falhaNaLeitura: () => true }, ids, () => 'operacao'),
+      ).motivo,
     ).toBeNull();
   });
   it('explica o carregamento e mantém o botão focável', async () => {
@@ -172,7 +176,11 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
   it.each(['lendo', 'enviando'] as const)('prioriza o andamento ao estar %s', async (etapa) => {
     const fixture = await ocupado(etapa);
     const andamento = descrito(principal(fixture));
-    expect(andamento?.matches('p[role="status"][aria-live]')).toBe(true);
+    expect(andamento?.matches('.sr-only[aria-live]')).toBe(true);
+    expect(andamento?.textContent).toContain('Aguarde o deferimento das inscrições terminar.');
+    expect(andamento?.id).toBe(
+      elemento(fixture, 'button[aria-label="Fechar"]').getAttribute('aria-describedby'),
+    );
     expect(descrito(cancelar(fixture))).toBe(andamento);
     expect(descrito(grupo(fixture))).toBe(andamento);
     esperarFecharIndisponivel(elemento(fixture, 'dialog'));
@@ -225,7 +233,13 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
     const pedido = http.expectOne((r) => r.method === 'POST');
     await assentar(fixture);
     expect(repetir.getAttribute('aria-disabled')).toBe('true');
-    expect(descrito(repetir)?.matches('p[role="status"][aria-live]')).toBe(true);
+    expect(descrito(repetir)?.matches('.sr-only[aria-live]')).toBe(true);
+    expect(descrito(repetir)?.textContent).toContain(
+      'Aguarde o deferimento das inscrições terminar.',
+    );
+    expect(descrito(repetir)?.id).toBe(
+      elemento(fixture, 'button[aria-label="Fechar"]').getAttribute('aria-describedby'),
+    );
     repetir.click();
     http.expectNone((r) => r.method === 'POST');
     pedido.flush({}, { status: 503, statusText: 'Erro' });
