@@ -33,6 +33,10 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
   function elemento(fixture: Fixture, seletor: string): HTMLButtonElement {
     return fixture.nativeElement.querySelector(seletor) as HTMLButtonElement;
   }
+  function verificarFraseVisivelDaOperacao(frase: Element | null) {
+    expect(frase?.matches('.uni-dialog__operacao[aria-live="polite"]')).toBe(true);
+    expect(frase?.matches('.sr-only')).toBe(false);
+  }
   function principal(fixture: Fixture) {
     return elemento(fixture, 'button.btn--primary');
   }
@@ -176,7 +180,7 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
   it.each(['lendo', 'enviando'] as const)('prioriza o andamento ao estar %s', async (etapa) => {
     const fixture = await ocupado(etapa);
     const andamento = descrito(principal(fixture));
-    expect(andamento?.matches('.sr-only[aria-live]')).toBe(true);
+    verificarFraseVisivelDaOperacao(andamento);
     expect(andamento?.textContent).toContain('Aguarde o deferimento das inscrições terminar.');
     expect(andamento?.id).toBe(
       elemento(fixture, 'button[aria-label="Fechar"]').getAttribute('aria-describedby'),
@@ -233,7 +237,7 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
     const pedido = http.expectOne((r) => r.method === 'POST');
     await assentar(fixture);
     expect(repetir.getAttribute('aria-disabled')).toBe('true');
-    expect(descrito(repetir)?.matches('.sr-only[aria-live]')).toBe(true);
+    verificarFraseVisivelDaOperacao(descrito(repetir));
     expect(descrito(repetir)?.textContent).toContain(
       'Aguarde o deferimento das inscrições terminar.',
     );

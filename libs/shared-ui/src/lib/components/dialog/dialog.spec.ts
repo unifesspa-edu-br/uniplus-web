@@ -105,16 +105,23 @@ describe('DialogComponent', () => {
     expect(componente.visible()).toBe(false);
   });
 
+  function conferirClassesDaOperacao(regiao: Element | null): void {
+    expect(regiao?.classList.contains('uni-dialog__operacao')).toBe(true);
+    expect(regiao?.classList.contains('alert')).toBe(true);
+    expect(regiao?.classList.contains('sr-only')).toBe(false);
+  }
+
   it('mantém o botão acessível e descreve a operação', () => {
     fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
     abrir();
-    const regiao = elementoDialogo().querySelector('.sr-only[aria-live]');
+    const regiao = elementoDialogo().querySelector('[aria-live="polite"]');
     expect(botaoFechar().disabled).toBe(false);
     expect(botaoFechar().tabIndex).toBeGreaterThanOrEqual(0);
     expect(botaoFechar().getAttribute('aria-disabled')).toBe('true');
     expect(botaoFechar().getAttribute('aria-describedby')).toBe(regiao?.id);
     expect(regiao?.textContent).toBe('Aguarde.');
-    expect(regiao?.getAttribute('aria-live')).toBe('polite');
+    conferirClassesDaOperacao(regiao);
+    expect(elementoDialogo().querySelectorAll('[aria-live]')).toHaveLength(1);
     expect(regiao?.getAttribute('aria-atomic')).toBe('true');
     expect(regiao?.hasAttribute('role')).toBe(false);
     expect(elementoDialogo().querySelector('[role="status"]')).toBeNull();
@@ -140,15 +147,32 @@ describe('DialogComponent', () => {
 
   it('mantém a região e atualiza a frase da operação', () => {
     abrir();
-    const regiao = elementoDialogo().querySelector('.sr-only[aria-live]');
+    const regiao = elementoDialogo().querySelector('[aria-live="polite"]');
     expect(regiao).not.toBeNull();
-    expect(regiao?.textContent).toBe('');
+    expect(regiao?.classList.contains('sr-only')).toBe(true);
     fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
     fixture.detectChanges();
+    expect(elementoDialogo().querySelector('[aria-live="polite"]')).toBe(regiao);
     expect(regiao?.textContent).toBe('Aguarde.');
+    conferirClassesDaOperacao(regiao);
     fixture.componentRef.setInput('operacaoEmCurso', null);
     fixture.detectChanges();
+    expect(elementoDialogo().querySelector('[aria-live="polite"]')).toBe(regiao);
+    expect(regiao?.classList.contains('sr-only')).toBe(true);
+    expect(regiao?.classList.contains('uni-dialog__operacao')).toBe(false);
     expect(regiao?.textContent).toBe('');
+  });
+
+  it('mantém a frase na mesma região sem rodapé', () => {
+    fixture.componentRef.setInput('hasFooter', false);
+    abrir();
+    const regiao = elementoDialogo().querySelector('[aria-live="polite"]');
+    expect(regiao).not.toBeNull();
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
+    fixture.detectChanges();
+    expect(elementoDialogo().querySelector('[aria-live="polite"]')).toBe(regiao);
+    expect(regiao?.textContent).toBe('Aguarde.');
+    conferirClassesDaOperacao(regiao);
   });
 
   it('restaura o fechamento após a operação', () => {

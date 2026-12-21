@@ -54,7 +54,7 @@ let dialogIdSeed = 0;
         </div>
         <!-- Sem role para não disputar buscas com o status do conteúdo projetado. -->
         <p
-          class="sr-only"
+          [class]="classeDaFraseDaOperacao()"
           aria-live="polite"
           aria-atomic="true"
           [id]="idDaOperacao"
@@ -82,8 +82,8 @@ export class DialogComponent {
   readonly size = input<'padrao' | 'largo'>('padrao');
 
   /**
-   * Frase que anuncia a operação em andamento. Enquanto houver uma frase não vazia, o diálogo
-   * a anuncia e impede o fechamento pelo botão, por Esc e pelo clique fora.
+   * Frase escrita no diálogo, à vista de todos e lida uma vez só pelo leitor de tela.
+   * Enquanto não estiver vazia, impede o fechamento pelo botão, por Esc e pelo clique fora.
    *
    * O diálogo não altera o rodapé projetado. Durante a operação, quem usa deve manter
    * o botão principal com aria-busy e usar `uiIndisponivelPeloMotivo` nos botões,
@@ -91,6 +91,9 @@ export class DialogComponent {
    * O próprio componente deve recusar os cliques que repetiriam a operação.
    */
   readonly operacaoEmCurso = input<string | null>(null);
+  protected readonly classeDaFraseDaOperacao = computed(() =>
+    this.operacaoEmCurso() ? 'alert alert--info uni-dialog__operacao' : 'sr-only',
+  );
   /**
    * Quando verdadeiro, oculta o botão de fechar e impede Esc e clique fora. Quem usa deve
    * oferecer uma ação de saída no rodapé.
