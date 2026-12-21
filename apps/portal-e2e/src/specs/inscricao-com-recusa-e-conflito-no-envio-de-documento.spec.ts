@@ -1,13 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { criarProcessoComDocumentosNaInscricao } from '@uniplus/shared-e2e';
-import { obterAutorizacao } from '../support/passos-da-inscricao';
+import {
+  conferirGravacaoDoRascunhoConcluida,
+  esperarAGravacaoDoRascunho,
+  obterAutorizacao,
+  regiaoDeAvisoDaPagina,
+} from '../support/passos-da-inscricao';
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import {
   expect,
   test,
   type APIRequestContext,
   type APIResponse,
-  type Locator,
   type Page,
   type Response,
 } from '@playwright/test';
@@ -68,19 +72,6 @@ async function segurarGravacaoDoRascunho(page: Page): Promise<() => void> {
   return liberarGravacaoDoRascunho;
 }
 
-function eGravacaoDoRascunho(respostaDaGravacao: Response): boolean {
-  return (
-    respostaDaGravacao.url().endsWith(`/processos-seletivos/${processoId}/inscricao`) &&
-    respostaDaGravacao.request().method() === 'PUT'
-  );
-}
-
-function regiaoDeAvisoDaPagina(page: Page): Locator {
-  return page.locator(
-    'ptl-inscricao-do-candidato-page > ui-regiao-de-aviso.sr-only[aria-live="polite"]',
-  );
-}
-
 async function conferirGravacaoDoRascunhoEmAndamento(page: Page): Promise<void> {
   await expect(
     page.getByRole('button', { name: 'Salvando o rascunho…', exact: true }),
@@ -88,18 +79,9 @@ async function conferirGravacaoDoRascunhoEmAndamento(page: Page): Promise<void> 
   await expect(regiaoDeAvisoDaPagina(page)).toBeEmpty();
 }
 
-async function conferirGravacaoDoRascunhoConcluida(
-  page: Page,
-  respostaDaGravacao: Response,
-): Promise<void> {
-  expect(respostaDaGravacao.status(), 'A gravação do rascunho deve ser aceita.').toBe(200);
-  await expect(page.getByRole('button', { name: 'Salvar rascunho', exact: true })).toBeVisible();
-  await expect(regiaoDeAvisoDaPagina(page)).toHaveText('Rascunho salvo.');
-}
-
 async function salvarRascunhoDaInscricao(page: Page): Promise<Response> {
   const liberarGravacaoDoRascunho = await segurarGravacaoDoRascunho(page);
-  const esperaDaRespostaDaGravacao = page.waitForResponse((r) => eGravacaoDoRascunho(r));
+  const esperaDaRespostaDaGravacao = esperarAGravacaoDoRascunho(page, processoId);
   await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
   await conferirGravacaoDoRascunhoEmAndamento(page);
   liberarGravacaoDoRascunho();

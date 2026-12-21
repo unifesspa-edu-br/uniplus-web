@@ -153,12 +153,39 @@ export async function partirDaContaSemNomeSocial(page: Page): Promise<void> {
   await expect(acao).toBeHidden();
 }
 
+function eGravacaoDoRascunho(respostaDaGravacao: Response, processoId: string): boolean {
+  return (
+    respostaDaGravacao.url().endsWith(`/processos-seletivos/${processoId}/inscricao`) &&
+    respostaDaGravacao.request().method() === 'PUT'
+  );
+}
+
+export function regiaoDeAvisoDaPagina(page: Page): Locator {
+  return page.locator(
+    'ptl-inscricao-do-candidato-page > ui-regiao-de-aviso.sr-only[aria-live="polite"]',
+  );
+}
+
+export function esperarAGravacaoDoRascunho(page: Page, processoId: string): Promise<Response> {
+  return page.waitForResponse((resposta) => eGravacaoDoRascunho(resposta, processoId));
+}
+
+export async function conferirGravacaoDoRascunhoConcluida(
+  page: Page,
+  respostaDaGravacao: Response,
+): Promise<void> {
+  expect(respostaDaGravacao.status(), 'A gravação do rascunho deve ser aceita.').toBe(200);
+  await expect(page.getByRole('button', { name: 'Salvar rascunho', exact: true })).toBeVisible();
+  await expect(regiaoDeAvisoDaPagina(page)).toHaveText('Rascunho salvo.');
+}
+
 /** Só o rascunho se salva: a inscrição já enviada muda apenas por um novo envio. */
 export async function salvarRascunhoSeHouver(page: Page): Promise<void> {
   const salvar = page.getByRole('button', { name: 'Salvar rascunho', exact: true });
   if (!(await salvar.isVisible())) return;
+  const gravacao = esperarAGravacaoDoRascunho(page, PROCESSO_ID);
   await salvar.click();
-  await expect(page.getByText(/rascunho/i).first()).toBeVisible();
+  await conferirGravacaoDoRascunhoConcluida(page, await gravacao);
 }
 
 /**
