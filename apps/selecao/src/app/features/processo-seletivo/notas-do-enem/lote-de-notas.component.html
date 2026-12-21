@@ -28,6 +28,16 @@
     tabindex="0"
   >
     <p class="notas__texto">{{ aba.texto }}</p>
+    @if (aba.tipo === 'conflito' && conflitosDoLoteAberto().length) {
+      <p class="notas__texto" role="status">
+        {{
+          resumoDosPendentes(
+            pendentesDoLote(conflitosDoLoteAberto()),
+            conflitosDoLoteAberto().length
+          )
+        }}
+      </p>
+    }
     <div
       class="table-responsive lote__tabela notas__rolagem"
       role="region"
@@ -67,6 +77,10 @@
                 }
                 @if (aba.tipo === 'conflito') {
                   <th scope="col">Linhas</th>
+                  @if (conflitosDoLoteAberto().length) {
+                    <th scope="col">Situação</th>
+                    <th scope="col">Ação</th>
+                  }
                 }
               }
             }
@@ -140,6 +154,46 @@
                   }
                   @if (aba.tipo === 'conflito') {
                     <td data-label="Linhas">{{ linhas(item.linhas) }}</td>
+                    @if (conflitosDoLoteAberto().length) {
+                      @if (conflitoDaInscricao(item.inscricaoId); as conflito) {
+                        <td data-label="Situação">{{ situacaoDoConflito(conflito) }}</td>
+                        <td data-label="Ação">
+                          <button
+                            type="button"
+                            class="btn btn--secondary btn--sm"
+                            [attr.aria-label]="
+                              (podeResolver() && conflito.situacao.editavel
+                                ? 'Comparar e decidir o conflito da inscrição '
+                                : 'Ver a comparação do conflito da inscrição ') + item.inscricao
+                            "
+                            [attr.aria-expanded]="
+                              conflitoAberto()?.ocorrenciaId === conflito.ocorrenciaId
+                            "
+                            [attr.aria-controls]="
+                              conflitoAberto()?.ocorrenciaId === conflito.ocorrenciaId
+                                ? prefixo + '-detalhe'
+                                : null
+                            "
+                            (click)="abrirDetalhe(conflito, $event)"
+                          >
+                            {{
+                              podeResolver() && conflito.situacao.editavel
+                                ? 'Comparar e decidir'
+                                : 'Ver comparação'
+                            }}
+                          </button>
+                        </td>
+                      } @else {
+                        <td data-label="Situação">
+                          <span aria-hidden="true">—</span
+                          ><span class="sr-only">sem comparação disponível</span>
+                        </td>
+                        <td data-label="Ação">
+                          <span aria-hidden="true">—</span
+                          ><span class="sr-only">sem comparação disponível</span>
+                        </td>
+                      }
+                    }
                   }
                 }
               }
@@ -148,6 +202,17 @@
         </tbody>
       </table>
     </div>
+    @if (conflitoAberto(); as conflito) {
+      <div [id]="prefixo + '-detalhe'">
+        <sel-conflito-do-retorno
+          [conflito]="conflito"
+          [escopo]="escopo() ?? escopoInerte"
+          [podeResolver]="podeResolver() && escopo() !== null"
+          [prefixoDoId]="prefixo + '-comparacao'"
+          (fechar)="fecharDetalhe()"
+        />
+      </div>
+    }
     @if (aba.itens.length > itensPorPagina) {
       <div class="lote__rodape">
         <p class="notas__texto notas__ajuda" role="status">
