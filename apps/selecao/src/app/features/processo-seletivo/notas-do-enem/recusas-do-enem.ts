@@ -11,7 +11,7 @@ import { IDEMPOTENCY_PROBLEM_CODES } from '@uniplus/shared-core/idempotency';
  * De onde a recusa veio: a geração do envio, o download de uma parte dele, a importação do retorno
  * ou a abertura de um lote.
  */
-export type ContextoDaRecusa = 'envio' | 'parte' | 'importacao' | 'lote';
+export type ContextoDaRecusa = 'envio' | 'parte' | 'importacao' | 'lote' | 'decisao';
 
 /** O que a tela mostra de uma recusa: o que houve, o que fazer e quanto dela se sabe. */
 export interface RecusaExplicada {
@@ -25,6 +25,7 @@ export interface RecusaExplicada {
   readonly detalhe: string | null;
   /** O catálogo de leiautes mudou: a tela precisa relê-lo e limpar a escolha. */
   readonly recarregarCatalogo: boolean;
+  readonly relerConflitos: boolean;
   /** O código do erro e o identificador do pedido que a resposta traz; nulo sem resposta ou fora do formato da API. */
   readonly referencia: ReferenciaAoSuporte | null;
   readonly pagina: ReturnType<typeof paginaDoProblema>;
@@ -39,12 +40,14 @@ const TITULOS: Readonly<Record<ContextoDaRecusa, string>> = {
   parte: 'Não foi possível baixar a parte.',
   importacao: TITULO_DA_IMPORTACAO,
   lote: 'Não foi possível abrir o lote.',
+  decisao: 'Não foi possível registrar a decisão.',
 };
 
 interface Texto {
   readonly orientacao: string;
   readonly nivel?: 'warning';
   readonly recarregarCatalogo?: true;
+  readonly relerConflitos?: true;
 }
 
 /** Com um só leiaute no catálogo não há o que conferir na escolha: o texto fala só do arquivo. */
@@ -58,6 +61,33 @@ export interface OpcoesDaRecusa {
 }
 
 const POR_CODIGO: Readonly<Record<string, Texto>> = {
+  [`${PREFIXO}escolha_repetida`]: {
+    orientacao: 'Para trocar a decisão, escolha outra linha ou escreva outra justificativa.',
+    relerConflitos: true,
+  },
+  [`${PREFIXO}conflito_de_importacao_que_nao_vale`]: {
+    orientacao:
+      'Este conflito é de uma importação que já não vale para a inscrição. Abra a importação vigente.',
+    relerConflitos: true,
+  },
+  [`${PREFIXO}linha_fora_do_conflito`]: {
+    orientacao: 'Escolha uma das linhas mostradas para este curso.',
+    relerConflitos: true,
+  },
+  [`${PREFIXO}linha_eliminada_no_curso`]: {
+    orientacao: 'Escolha outra linha: esta não concorre neste curso.',
+    relerConflitos: true,
+  },
+  [`${PREFIXO}conflito_nao_encontrado`]: {
+    orientacao: 'Releia a lista de conflitos da importação.',
+    relerConflitos: true,
+  },
+  [`${PREFIXO}justificativa_da_escolha_invalida`]: {
+    orientacao: 'Escreva a justificativa, com até 500 caracteres.',
+  },
+  [`${PREFIXO}fora_do_periodo_da_fase`]: {
+    orientacao: 'A decisão só pode ser trocada enquanto o período da fase estiver aberto.',
+  },
   [`${PREFIXO}arquivo_fora_do_leiaute`]: {
     orientacao:
       'Confira se o leiaute selecionado é o do arquivo e envie o arquivo exatamente como o INEP o devolveu. Não o edite para fazê-lo passar.',
@@ -145,6 +175,8 @@ const ORIENTACAO_DA_INCERTEZA: Readonly<Record<ContextoDaRecusa, string>> = {
     'Cada geração fica registrada no histórico de envios. Confira-o antes de gerar outro arquivo.',
   parte: 'Baixar não altera nada: tente de novo.',
   lote: '',
+  decisao:
+    'Não é possível afirmar se a decisão foi registrada. Releia a lista de conflitos antes de tentar novamente.',
 };
 
 /**
@@ -194,6 +226,7 @@ function referenciaDoPedido(problem: ProblemDetails): ReferenciaAoSuporte | null
 
 function detalhesDaRecusa(problem: ProblemDetails) {
   return {
+    relerConflitos: false,
     referencia: referenciaDoPedido(problem),
     pagina: problem.status === 0 ? null : paginaDoProblema(problem),
   };
@@ -250,6 +283,7 @@ function montar(
     detalhe: posicaoNoArquivo(problem),
     recarregarCatalogo: texto.recarregarCatalogo === true,
     ...detalhesDaRecusa(problem),
+    relerConflitos: texto.relerConflitos === true,
   };
 }
 

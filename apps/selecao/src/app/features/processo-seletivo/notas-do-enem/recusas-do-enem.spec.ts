@@ -283,3 +283,49 @@ describe('referência ao suporte da recusa', () => {
     }
   });
 });
+
+describe('explicarRecusa na decisão', () => {
+  it.each([
+    [
+      'escolha_repetida',
+      'Para trocar a decisão, escolha outra linha ou escreva outra justificativa.',
+      true,
+    ],
+    [
+      'conflito_de_importacao_que_nao_vale',
+      'Este conflito é de uma importação que já não vale para a inscrição. Abra a importação vigente.',
+      true,
+    ],
+    ['linha_fora_do_conflito', 'Escolha uma das linhas mostradas para este curso.', true],
+    ['linha_eliminada_no_curso', 'Escolha outra linha: esta não concorre neste curso.', true],
+    ['conflito_nao_encontrado', 'Releia a lista de conflitos da importação.', true],
+    [
+      'justificativa_da_escolha_invalida',
+      'Escreva a justificativa, com até 500 caracteres.',
+      false,
+    ],
+    [
+      'fora_do_periodo_da_fase',
+      'A decisão só pode ser trocada enquanto o período da fase estiver aberto.',
+      false,
+    ],
+  ])('%s orienta a decisão e indica se é preciso reler', (codigo, orientacao, reler) => {
+    const pagina = `https://api.exemplo.test/erros/${NS}${codigo}`;
+    const recusa = explicarRecusa(problema(422, `${NS}${codigo}`, { type: pagina }), 'decisao');
+
+    expect(recusa.titulo).toBe('Não foi possível registrar a decisão.');
+    expect(recusa.explicacao).toBe('Título do servidor');
+    expect(recusa.orientacao).toBe(orientacao);
+    expect(recusa.relerConflitos).toBe(reler);
+    expect(recusa.pagina).toBe(pagina);
+  });
+
+  it('sem resposta orienta a conferir a decisão antes de tentar novamente', () => {
+    const recusa = explicarRecusa(problema(0, CLIENT_PROBLEM_CODES.NETWORK_ERROR), 'decisao');
+
+    expect(recusa.titulo).toBe('Não foi possível concluir a operação.');
+    expect(recusa.orientacao).toContain('Releia a lista de conflitos');
+    expect(recusa.relerConflitos).toBe(false);
+    expect(recusa.pagina).toBeNull();
+  });
+});
