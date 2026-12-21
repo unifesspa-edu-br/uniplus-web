@@ -84,6 +84,15 @@ describe('variações dos conflitos', () => {
     ]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('tbody button').textContent).toContain(texto);
+    const botoes = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+      'td[data-label="Ação"] button',
+    );
+    expect(botoes.length).toBeGreaterThan(0);
+    for (const botao of botoes) {
+      expect(botao.getAttribute('aria-label')).toMatch(
+        new RegExp(`^${botao.textContent?.trim()} `),
+      );
+    }
     fixture.nativeElement.remove();
     fixture.destroy();
   });
