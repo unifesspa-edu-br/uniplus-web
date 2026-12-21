@@ -307,7 +307,7 @@ describe('explicarRecusa na decisão', () => {
     [
       'fora_do_periodo_da_fase',
       'A decisão só pode ser trocada enquanto o período da fase estiver aberto.',
-      false,
+      true,
     ],
   ])('%s orienta a decisão e indica se é preciso reler', (codigo, orientacao, reler) => {
     const pagina = `https://api.exemplo.test/erros/${NS}${codigo}`;
