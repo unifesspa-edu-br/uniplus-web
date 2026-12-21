@@ -81,7 +81,7 @@ test.describe('Unidade responsável da fase no cronograma', () => {
     expect(capturado.cronogramas.at(-1)?.[0]?.unidadeResponsavelId).toBe(UNIDADE_CGA.id);
   });
 
-  test('a unidade recusada na gravação aparece no campo da fase', async ({ page }) => {
+  test('a unidade recusada na gravação aparece no campo da fase e no resumo', async ({ page }) => {
     const capturado = novoCapturado(UNIDADE_RESPONSAVEL_DA_FASE);
     capturado.recusaDeUnidade = true;
     await mockarApi(page, capturado);
@@ -95,8 +95,27 @@ test.describe('Unidade responsável da fase no cronograma', () => {
     await expect(unidade).toHaveAttribute('aria-invalid', 'true');
     await expect(unidade).toHaveAccessibleDescription(/não está mais no cadastro/);
     await expect(
-      page.getByText('A unidade responsável da fase não está mais no cadastro.'),
+      page
+        .locator('sel-recusas-do-campo')
+        .getByText('A unidade responsável da fase não está mais no cadastro.'),
     ).toBeVisible();
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: 'A unidade responsável da fase não está mais no cadastro.' }),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator('sel-recusas-do-campo')
+        .filter({ hasText: 'A unidade responsável da fase não está mais no cadastro.' }),
+    ).toContainText('uniplus.selecao.fase_cronograma.unidade_responsavel_nao_encontrada');
+    await expect(
+      page
+        .getByRole('group', { name: 'Há 1 erro no formulário' })
+        .getByRole('listitem')
+        .filter({ hasText: 'A unidade responsável da fase não está mais no cadastro.' }),
+    ).toContainText('uniplus.selecao.fase_cronograma.unidade_responsavel_nao_encontrada');
     expect(await runAxeWcagAA(page).then((r) => r.violations.map((v) => v.id))).toEqual([]);
   });
 
