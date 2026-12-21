@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { conferirCaixaDaRecusa } from '../support/caixa-da-recusa-do-passo';
 import { PROCESSO_PUBLICADO_DA_MEDICINA } from '../fixtures/consulta-da-medicina';
 import {
   mockarFormularioDoProcesso,
@@ -97,6 +98,11 @@ test.describe('Formulários — gravação dos campos na forma do contrato', () 
     await gravarEAvancar(page);
 
     await conferirRecusaNoCampoDaPcd(page);
+    const caixa = page.locator('.step-error');
+    await expect(caixa.getByRole('listitem')).toHaveText([
+      'Formulário "Inscrição — Processo Seletivo de Medicina 2027" — Dados do certame — Você tem deficiência?: O rótulo passou do tamanho permitido. (código uniplus.item_formulario.rotulo_tamanho)',
+    ]);
+    await conferirCaixaDaRecusa(caixa);
     await expect(page.getByRole('heading', { level: 1, name: /Formulários/ })).toBeVisible();
   });
 });
