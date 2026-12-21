@@ -1,3 +1,8 @@
+import {
+  LEGENDA_DO_PRAZO_DE_INTERPOSICAO,
+  LEGENDA_DO_PRAZO_DA_SEGUNDA_INSTANCIA,
+  NOME_DO_CONTROLE_DO_RECURSO,
+} from '../recusas/nome-do-controle-do-recurso';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 
@@ -15,24 +20,21 @@ import type { LeituraDoRecurso, ParametrosDoRecurso } from './parametros-do-recu
   template: `
     @let lido = texto();
     <div class="form-grid">
-      <ui-valor-em-consulta rotulo="Prazo de interposição" [valor]="lido.prazo" />
+      <ui-valor-em-consulta [rotulo]="legendaDoPrazo" [valor]="lido.prazo" />
       <ui-valor-em-consulta
         rotulo="Admite instância superior"
         [valor]="lido.admiteInstanciaSuperior"
       />
+      <ui-valor-em-consulta [rotulo]="nome.efeitoSuspensivo" [valor]="lido.efeitoSuspensivo" />
+      <ui-valor-em-consulta [rotulo]="nome.quemPodeRecorrer" [valor]="lido.quemPodeRecorrer" />
       <ui-valor-em-consulta
-        rotulo="Efeito suspensivo na 1ª instância"
-        [valor]="lido.efeitoSuspensivo"
-      />
-      <ui-valor-em-consulta rotulo="Quem pode recorrer" [valor]="lido.quemPodeRecorrer" />
-      <ui-valor-em-consulta
-        rotulo="Formulário que o candidato preenche para recorrer"
+        [rotulo]="nome.formularioCodigo"
         [valor]="parametros().formularioCodigo"
       />
-      <ui-valor-em-consulta rotulo="Guarda da vaga em disputa" [valor]="lido.guardaDaVaga" />
+      <ui-valor-em-consulta [rotulo]="nome.guardaDaVaga" [valor]="lido.guardaDaVaga" />
       @if (lido.prazoDaSegundaInstancia !== null) {
         <ui-valor-em-consulta
-          rotulo="Prazo para recorrer em 2ª instância"
+          [rotulo]="legendaDoPrazoDaSegundaInstancia"
           [valor]="lido.prazoDaSegundaInstancia"
         />
       }
@@ -42,6 +44,9 @@ import type { LeituraDoRecurso, ParametrosDoRecurso } from './parametros-do-recu
   styles: ':host { display: block; }',
 })
 export class ParametrosDoRecursoEmConsultaComponent {
+  protected readonly nome = NOME_DO_CONTROLE_DO_RECURSO;
+  protected readonly legendaDoPrazo = LEGENDA_DO_PRAZO_DE_INTERPOSICAO;
+  protected readonly legendaDoPrazoDaSegundaInstancia = LEGENDA_DO_PRAZO_DA_SEGUNDA_INSTANCIA;
   readonly parametros = input.required<ParametrosDoRecurso>();
   readonly leitura = input.required<LeituraDoRecurso>();
 

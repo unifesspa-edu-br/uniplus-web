@@ -1,4 +1,9 @@
 import {
+  LEGENDA_DO_PRAZO_DE_INTERPOSICAO,
+  LEGENDA_DO_PRAZO_DA_SEGUNDA_INSTANCIA,
+  NOME_DO_CONTROLE_DO_RECURSO,
+} from '../recusas/nome-do-controle-do-recurso';
+import {
   ChangeDetectionStrategy,
   Component,
   Injector,
@@ -69,6 +74,9 @@ const AVISO_SEM_OPCAO = 'Nenhuma opção disponível.';
   styles: ':host { display: block; }',
 })
 export class ParametrosDoRecursoComponent {
+  protected readonly nome = NOME_DO_CONTROLE_DO_RECURSO;
+  protected readonly legendaDoPrazo = LEGENDA_DO_PRAZO_DE_INTERPOSICAO;
+  protected readonly legendaDoPrazoDaSegundaInstancia = LEGENDA_DO_PRAZO_DA_SEGUNDA_INSTANCIA;
   private readonly catalogo = inject(CatalogoDasOpcoesDoRecurso);
   private readonly injetor = inject(Injector);
   protected readonly idsDeDescricao = idsDeDescricao;

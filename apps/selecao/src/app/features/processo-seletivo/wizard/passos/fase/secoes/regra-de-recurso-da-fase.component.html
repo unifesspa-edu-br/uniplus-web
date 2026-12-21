@@ -69,7 +69,7 @@
       </ng-template>
 
       <div class="form-field form-grid__full">
-        <label class="label" [attr.for]="idDaFase('regra')">Regra de contagem</label>
+        <label class="label" [attr.for]="idDaFase('regra')">{{ nome.regra }}</label>
         <select
           class="input"
           [attr.id]="idDaFase('regra')"
@@ -96,7 +96,7 @@
       </div>
 
       <div class="form-field form-grid__full">
-        <label class="label" [attr.for]="idDaFase('ancora')">Publicação de que o prazo corre</label>
+        <label class="label" [attr.for]="idDaFase('ancora')">{{ nome.ancora }}</label>
         <select
           class="input"
           [attr.id]="idDaFase('ancora')"

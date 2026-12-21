@@ -1,3 +1,4 @@
+import { NOME_DO_CONTROLE_DO_RECURSO } from '../../../shared/recusas/nome-do-controle-do-recurso';
 import { FormularioDoCronograma } from '../../cronograma/servicos/formulario-do-cronograma.service';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
@@ -64,6 +65,7 @@ function regraDeRecursoLida(recurso: RecursoDaFase): string | null {
   ],
 })
 export class RegraDeRecursoDaFaseComponent {
+  protected readonly nome = NOME_DO_CONTROLE_DO_RECURSO;
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly idsDeDescricao = idsDeDescricao;
