@@ -82,10 +82,20 @@ test.describe('Decisões da fase e da etapa — matriz DS @ds', () => {
     await expect(grupoDaFase(page).getByLabel('Tipo de decisão não identificado')).toBeChecked();
     await page.getByRole('button', { name: /Gravar e avançar/ }).click();
 
+    const mensagem = 'Um tipo de decisão enviado não é reconhecido pelo servidor.';
+    const resumo = page.getByRole('group', { name: 'Há 1 erro no formulário' });
+    const item = resumo.getByRole('listitem').filter({ hasText: mensagem });
     await expect(
-      page.getByText('Um tipo de decisão enviado não é reconhecido pelo servidor.'),
+      page.locator('sel-recusas-do-campo').getByText(mensagem, { exact: true }),
     ).toBeVisible();
-    await expect(page.getByText('uniplus.selecao.motivo_de_decisao.tipo_invalido')).toBeVisible();
+    await expect(
+      page
+        .locator('sel-recusas-do-campo')
+        .filter({ hasText: mensagem })
+        .getByText('uniplus.selecao.motivo_de_decisao.tipo_invalido', { exact: true }),
+    ).toBeVisible();
+    await expect(item).toBeVisible();
+    await expect(item).toContainText('uniplus.selecao.motivo_de_decisao.tipo_invalido');
     await expect(page.getByText(TIPO_RECUSADO.codigo)).toHaveCount(0);
   });
 

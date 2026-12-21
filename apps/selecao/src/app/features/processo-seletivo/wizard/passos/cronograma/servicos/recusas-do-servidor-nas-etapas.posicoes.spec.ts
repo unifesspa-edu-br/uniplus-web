@@ -202,14 +202,14 @@ describe('RecusasDoServidorNasEtapas: a recusa segue o item, não a posição', 
     const enviadas = { grupos, etapasNoFormulario: grupos.map(etapaDoFormulario) };
     etapa.controls.itensDeAvaliacao.setValue([itens[1]]);
 
-    const { semLugar } = servico.registrar(
+    const { porEtapa } = servico.registrar(
       1,
       enviadas,
       [recusa('etapas[0].itensDeAvaliacao[0].rotulo')],
       TUDO_NA_TELA,
     );
 
-    expect(semLugar).toHaveLength(1);
+    expect(porEtapa.size).toBe(0);
     expect(mensagens('itensDeAvaliacao.0.rotulo')).toEqual([]);
   });
 
@@ -218,13 +218,13 @@ describe('RecusasDoServidorNasEtapas: a recusa segue o item, não a posição', 
     const enviadas = { grupos, etapasNoFormulario: grupos.map(etapaDoFormulario) };
     remover(0);
 
-    const { semLugar } = servico.registrar(
+    const { porEtapa } = servico.registrar(
       1,
       enviadas,
       [recusa('etapas[0].recursos[0].prazoValor')],
       TUDO_NA_TELA,
     );
 
-    expect(semLugar).toHaveLength(1);
+    expect(porEtapa.size).toBe(0);
   });
 });

@@ -1,9 +1,5 @@
 import { inject, Injectable, Injector } from '@angular/core';
-import {
-  motivoDaRecusa,
-  type RecusaDoProblema,
-  recusasDoProblema,
-} from '@uniplus/shared-core/http';
+import { motivoDaRecusa, recusasDoProblema } from '@uniplus/shared-core/http';
 
 import type { ValidacaoDoPasso } from '../../../processo-seletivo.models';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
@@ -45,7 +41,7 @@ export class RecusaDaGravacaoDasEtapas {
 
   recusar(conteudo: ConteudoDaGravacao, problema: ProblemaDaGravacao): ValidacaoDoPasso {
     const { deCampo } = recusasDoProblema(problema);
-    const { porEtapa, semLugar } = this.recusas.registrar(
+    const { porEtapa } = this.recusas.registrar(
       this.numeracao.proxima(),
       conteudo,
       deCampo,
@@ -53,14 +49,14 @@ export class RecusaDaGravacaoDasEtapas {
     );
     this.abrirAsEtapas(porEtapa);
     this.focarAPrimeiraRecusa();
-    return recusaDoServidor(problema, this.resumo(problema, semLugar));
+    return recusaDoServidor(problema, this.resumo(problema));
   }
 
-  /** O que o resumo do passo diz: o texto do código da resposta e o que não achou campo. */
-  private resumo(problema: ProblemaDaGravacao, semLugar: readonly RecusaDoProblema[]): string[] {
-    return resumoDaGravacaoRecusada(problema, semLugar, {
+  /** O que o resumo do passo diz: o texto do código da resposta e todas as causas. */
+  private resumo(problema: ProblemaDaGravacao): string[] {
+    return resumoDaGravacaoRecusada(problema, {
       doCodigo: recusaDaEtapaDeNotaDoEnem(problema.code),
-      titulo: () => motivoDaRecusa(problema),
+      motivo: () => motivoDaRecusa(problema),
     });
   }
 

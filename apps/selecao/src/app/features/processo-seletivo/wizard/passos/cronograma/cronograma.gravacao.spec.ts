@@ -167,7 +167,7 @@ describe('CronogramaPassoComponent: gravação', () => {
     expect(resultado.messages).toEqual(['Recusa da API à banca da etapa']);
   });
 
-  it('mantém o texto da recusa do ENEM da elementoDaTela e remete aos campos que trazem os erros', async () => {
+  it('mantém o texto da recusa do ENEM e inclui a causa no resumo', async () => {
     store.processoSeletivoId.set(PROCESSO_ID);
     comFases(ID_AVALIACAO);
     comUmaEtapa();
@@ -197,7 +197,9 @@ describe('CronogramaPassoComponent: gravação', () => {
     const resultado = await gravacao;
     const texto = resultado.messages?.join(' ');
     expect(texto).toContain('compõe a média');
-    expect(texto).toContain('A mensagem de cada recusa está no campo a que ela se refere');
+    expect(resultado.messages?.[1]).toBe(
+      'x (código uniplus.selecao.etapa_processo.nota_maxima_invalida)',
+    );
     expect(texto).not.toContain('A nota máxima precisa ser maior que zero');
   });
 

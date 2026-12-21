@@ -2,7 +2,6 @@ import { UnidadePrazoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
-import { RECUSA_MOSTRADA_NOS_CAMPOS } from '../../shared/recusas/texto-da-recusa-no-resumo';
 import { PAGINAS_DE_ERRO } from './cronograma-recusas-das-fases.testing';
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
@@ -259,12 +258,15 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     expect(resultado.messages?.[0]).toContain('Recusa de etapas[0].passoDoLancamento.');
   });
 
-  it('não deixa o resumo vazio quando toda recusa achou o campo dela', async () => {
+  it('mostra no resumo a causa que encontrou seu campo', async () => {
     etapaFechadaComRecurso();
 
-    const resultado = await recusarEtapas([recusaDaEtapa('etapas[0].notaMaxima')]);
+    const causa = recusaDaEtapa('etapas[0].notaMaxima');
+    const resultado = await recusarEtapas([causa]);
 
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([
+      `${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
+    ]);
   });
 });
