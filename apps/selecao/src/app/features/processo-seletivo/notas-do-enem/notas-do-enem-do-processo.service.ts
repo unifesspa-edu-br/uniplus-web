@@ -43,10 +43,12 @@ export function mesmoEscopo(
  * A edição escolhida num card e o histórico dela. O contador distingue a leitura mais recente das
  * que ficaram para trás: toda leitura, inclusive a de recarga, invalida as anteriores.
  */
+type LeituraDoHistorico<T> = Leitura<T> | { estado: 'lido'; dados: T; falhaDaReleitura: string };
+
 export class HistoricoDaEdicao<T> {
   private readonly leituras = new LeiturasEmOrdem();
   readonly edicao = signal('');
-  readonly leitura = signal<Leitura<T>>(LENDO);
+  readonly leitura = signal<LeituraDoHistorico<T>>(LENDO);
   /** Uma leitura corre: a recarga mantém a falha à vista, e este sinal é o que diz que há espera. */
   readonly relendo = signal(false);
   readonly escolhido: Signal<EscopoDaEdicaoDoEnem | null>;
@@ -54,7 +56,7 @@ export class HistoricoDaEdicao<T> {
   constructor(
     escopoDa: (edicao: string) => EscopoDaEdicaoDoEnem | null,
     private readonly listar: (escolhido: EscopoDaEdicaoDoEnem) => Observable<ApiResult<T>>,
-    private readonly comoLeitura: (resultado: ApiResult<T>) => Leitura<T>,
+    private readonly comoLeitura: (resultado: ApiResult<T>) => LeituraDoHistorico<T>,
     private readonly podeConsultar: () => boolean,
   ) {
     this.escolhido = computed(() => escopoDa(this.edicao()));
@@ -177,7 +179,7 @@ export class NotasDoEnemDoProcesso {
   readonly conflitosDaEdicao = new HistoricoDaEdicao<readonly ConflitoDoRetornoDoInepDto[]>(
     (edicao) => this.escopoDa(edicao),
     (escopo) => this.api.listarConflitos(escopo),
-    (resultado) => this.comoLeitura(resultado),
+    (resultado) => this.comoLeituraDosConflitos(resultado),
     () => this.capacidades().consultarRetornoDoInep,
   );
 
@@ -349,6 +351,20 @@ export class NotasDoEnemDoProcesso {
     const processoId = this.processoId();
     if (escopo === null || processoId === null || edicao === '') return null;
     return { processoId, etapaId: escopo.etapa.id, edicao };
+  }
+
+  private comoLeituraDosConflitos(
+    resultado: ApiResult<readonly ConflitoDoRetornoDoInepDto[]>,
+  ): LeituraDoHistorico<readonly ConflitoDoRetornoDoInepDto[]> {
+    const anterior = this.conflitosDaEdicao.leitura();
+    if (!isApiOk(resultado) && anterior.estado === 'lido') {
+      return {
+        estado: 'lido',
+        dados: anterior.dados,
+        falhaDaReleitura: this.mensagemDaFalha(resultado),
+      };
+    }
+    return this.comoLeitura(resultado);
   }
 
   private comoLeitura<T>(resultado: ApiResult<T>): Leitura<T> {

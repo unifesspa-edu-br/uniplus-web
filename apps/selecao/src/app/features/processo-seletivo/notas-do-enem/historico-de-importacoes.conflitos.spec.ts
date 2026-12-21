@@ -56,7 +56,10 @@ function criarNotas() {
     consultarRetornoDoInep: true,
     resolverConflitoDoInep: true,
   });
-  const leitura = signal<Leitura<readonly ConflitoDoRetornoDoInepDto[]>>({
+  const leitura = signal<
+    | Leitura<readonly ConflitoDoRetornoDoInepDto[]>
+    | { estado: 'lido'; dados: readonly ConflitoDoRetornoDoInepDto[]; falhaDaReleitura: string }
+  >({
     estado: 'lido',
     dados: [conflito],
   });
@@ -156,6 +159,29 @@ describe('conflitos no histórico', () => {
       .find((botao) => botao.textContent?.includes('Tentar de novo'))
       ?.click();
     expect(tela.ler).toHaveBeenCalledOnce();
+    limpar(tela);
+  });
+  it('preserva o rascunho e permite recuperar uma releitura que falhou', async () => {
+    const tela = preparar();
+    await abrir(tela);
+    comparar(tela);
+    const escolha = tela.raiz.querySelector<HTMLInputElement>('input[type=radio]');
+    escolha?.click();
+    const campo = tela.raiz.querySelector('textarea') as HTMLTextAreaElement;
+    campo.value = 'Justificativa preservada';
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+    tela.leitura.set({ estado: 'lido', dados: [conflito], falhaDaReleitura: 'Erro de releitura' });
+    tela.fixture.detectChanges();
+    expect(tela.raiz.querySelector('textarea')?.value).toBe('Justificativa preservada');
+    expect(tela.raiz.querySelector<HTMLInputElement>('input[type=radio]')?.checked).toBe(true);
+    expect(tela.raiz.textContent).toContain('Erro de releitura');
+    [...tela.raiz.querySelectorAll('button')]
+      .find((botao) => botao.textContent?.includes('Tentar de novo'))
+      ?.click();
+    await tela.fixture.whenStable();
+    tela.fixture.detectChanges();
+    expect(tela.ler).toHaveBeenCalledOnce();
+    expect(tela.raiz.textContent).not.toContain('Erro de releitura');
     limpar(tela);
   });
   it('atualiza o detalhe e foca a decisão vigente após registrar', async () => {

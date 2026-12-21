@@ -78,9 +78,7 @@ export class HistoricoDeImportacoesComponent {
     podeResolverConflitoDoInep(this.notas.capacidades()),
   );
   protected readonly falhaDosConflitos = computed(() =>
-    this.notas.capacidades().consultarRetornoDoInep
-      ? mensagemDaFalha(this.notas.conflitosDaEdicao.leitura())
-      : null,
+    this.notas.capacidades().consultarRetornoDoInep ? this.mensagemDosConflitos() : null,
   );
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => mensagemDaFalha(this.notas.lotes())),
@@ -88,6 +86,11 @@ export class HistoricoDeImportacoesComponent {
     recarregar: () => void this.notas.recarregarLotes(),
     destino: () => this.elemento.nativeElement.querySelector('h3'),
   });
+
+  private mensagemDosConflitos(): string | null {
+    const leitura = this.notas.conflitosDaEdicao.leitura();
+    return 'falhaDaReleitura' in leitura ? leitura.falhaDaReleitura : mensagemDaFalha(leitura);
+  }
 
   /** A contagem de um tipo de problema só pede atenção quando passa de zero. */
   protected readonly temOcorrencia = (valor: number): boolean => valor > 0;

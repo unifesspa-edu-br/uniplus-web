@@ -86,6 +86,37 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
     expect(notas.conflitosDaEdicao.leitura().estado).toBe('lido');
   });
 
+  it('preserva conflitos na falha da releitura e limpa ao recuperar ou trocar de edição', async () => {
+    const escolha = notas.escolherEdicaoDeRetorno('2025');
+    controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([]);
+    controller.expectOne(`${ROTA_EDICAO}/conflitos`).flush(null, { status: 503, statusText: 'x' });
+    await escolha;
+    expect(notas.conflitosDaEdicao.leitura().estado).toBe('falha');
+    const primeira = notas.conflitosDaEdicao.ler();
+    controller.expectOne(`${ROTA_EDICAO}/conflitos`).flush([]);
+    await primeira;
+    const anterior = notas.conflitosDaEdicao.leitura();
+    if (anterior.estado !== 'lido') throw new Error('Leitura ausente');
+    const falha = notas.conflitosDaEdicao.ler();
+    controller.expectOne(`${ROTA_EDICAO}/conflitos`).flush(null, { status: 503, statusText: 'x' });
+    await falha;
+    expect(notas.conflitosDaEdicao.leitura()).toMatchObject({
+      estado: 'lido',
+      dados: anterior.dados,
+      falhaDaReleitura: expect.any(String),
+    });
+    const preservada = notas.conflitosDaEdicao.leitura();
+    if (preservada.estado !== 'lido') throw new Error('Leitura ausente');
+    expect(preservada.dados).toBe(anterior.dados);
+    const recuperacao = notas.conflitosDaEdicao.ler();
+    controller.expectOne(`${ROTA_EDICAO}/conflitos`).flush([]);
+    await recuperacao;
+    expect(notas.conflitosDaEdicao.leitura()).toEqual({ estado: 'lido', dados: [] });
+    await notas.escolherEdicaoDeRetorno('');
+    expect(notas.conflitosDaEdicao.leitura().estado).toBe('lendo');
+  });
+
   it('não consulta conflitos sem capacidade', async () => {
     capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarRetornoDoInep: false });
     const escolha = notas.escolherEdicaoDeRetorno('2025');
