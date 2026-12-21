@@ -86,9 +86,9 @@ export class DialogComponent {
    * a anuncia e impede o fechamento pelo botão, por Esc e pelo clique fora.
    *
    * O diálogo não altera o rodapé projetado. Durante a operação, quem usa deve manter
-   * o botão principal com aria-busy e aria-disabled, os demais com aria-disabled,
-   * sem disabled nativo, e todos com aria-describedby apontando para
-   * `<ui-dialog #dialogo>.idDaOperacao`; seus cliques devem recusar a repetição.
+   * o botão principal com aria-busy e usar `uiIndisponivelPeloMotivo` nos botões,
+   * passando `dialogo.idDaOperacao` durante a operação, sem disabled nativo.
+   * O próprio componente deve recusar os cliques que repetiriam a operação.
    */
   readonly operacaoEmCurso = input<string | null>(null);
   /**
@@ -118,8 +118,9 @@ export class DialogComponent {
   private lastFocusedElement: HTMLElement | null = null;
   protected readonly headingId = `ui-dialog-heading-${++dialogIdSeed}`;
   /**
-   * Identificador da mensagem de andamento; use-o em `aria-describedby` nos controles do rodapé
-   * durante a operação.
+   * Identificador da mensagem de andamento; passe `dialogo.idDaOperacao` para
+   * `uiIndisponivelPeloMotivo` nos botões do rodapé durante a operação. O próprio
+   * componente deve recusar seus cliques durante a operação.
    */
   readonly idDaOperacao = `ui-dialog-operacao-${dialogIdSeed}`;
 

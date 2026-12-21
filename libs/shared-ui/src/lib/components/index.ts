@@ -71,6 +71,7 @@ export { PagerComponent } from './pager/pager';
 export { RecusaDoCampoComponent, type RecusaDoCampo } from './recusa-do-campo/recusa-do-campo';
 export { RecolhivelComponent } from './recolhivel/recolhivel';
 export { RolagemFocavelDirective } from './rolagem-focavel/rolagem-focavel.directive';
+export { IndisponivelPeloMotivoDirective } from './indisponivel-pelo-motivo/indisponivel-pelo-motivo.directive';
 export { ValorLegivelDirective } from './valor-legivel/valor-legivel.directive';
 export { SegmentedComponent, type UiSegmentedOption } from './segmented/segmented';
 export type { CodigoComRotulo } from './codigo-com-rotulo';
