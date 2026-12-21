@@ -1,0 +1,8 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.decisao__formulario {
+  display: grid;
+  gap: var(--space-4);
+}

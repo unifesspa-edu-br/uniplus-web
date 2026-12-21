@@ -1,0 +1,71 @@
+<section [attr.aria-labelledby]="prefixoDoId() + '-titulo'">
+  <h4 [id]="prefixoDoId() + '-titulo'">
+    {{ curso().oferta.ordem }}ª opção — {{ nomeDoCurso(curso()) }}
+  </h4>
+  <p>{{ fraseDoMotivo(curso()) }}</p>
+  @if (curso().linhaIndicada !== null) {
+    <p>Linha indicada pelo sistema: {{ curso().linhaIndicada }}.</p>
+  }
+  @if (linhasEscolhiveis(curso()).length === 0) {
+    <p>Nenhuma linha concorre neste curso. Não há o que decidir aqui.</p>
+  } @else {
+    @if (curso().decisaoVigente; as decisao) {
+      <p #tituloVigente [id]="prefixoDoId() + '-decisao-vigente'" tabindex="-1">
+        Decisão vigente: linha {{ decisao.numeroDaLinha }}, por
+        {{ decisao.decididoPorNome || 'autor não informado' }}, em
+        {{ decisao.decididoEm | dateBr: 'datetime' }}.
+      </p>
+    }
+    @if (podeResolver() && conflito().situacao.editavel) {
+      <div #formulario class="decisao__formulario">
+        <ui-escolha-com-explicacao
+          [prefixoDoId]="prefixoDoId() + '-escolha'"
+          legenda="Linha que vale para este curso"
+          [opcoes]="opcoes()"
+          [valor]="escolha()"
+          [falta]="erroEscolha() ? 'Escolha a linha que vale para este curso.' : null"
+          (escolhido)="escolher($event)"
+        />
+        <ui-textarea
+          fieldLabel="Justificativa"
+          [isRequired]="true"
+          [formControl]="justificativa"
+          [hint]="justificativa.value.length + ' de 500 caracteres'"
+          [invalid]="erroJustificativa()"
+          [errorMessage]="
+            erroJustificativa() ? 'Escreva a justificativa, com até 500 caracteres.' : ''
+          "
+          (input)="alterouJustificativa()"
+        />
+        <p [id]="prefixoDoId() + '-aviso'">
+          A linha escolhida passa a valer para o cálculo da nota desta pessoa neste curso. O arquivo
+          do INEP não é alterado.
+        </p>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="enviando()"
+          [attr.aria-busy]="enviando()"
+          [attr.aria-describedby]="prefixoDoId() + '-aviso'"
+          (click)="confirmar()"
+        >
+          @if (!escolha()) {
+            Confirmar a decisão
+          } @else if (curso().decisaoVigente) {
+            Trocar a decisão para a linha {{ escolha() }}
+          } @else {
+            Confirmar a linha {{ escolha() }}
+          }
+        </button>
+      </div>
+    } @else if (podeResolver() && !conflito().situacao.editavel) {
+      <p>O período da fase da banca está fechado: a decisão só pode ser lida, não alterada.</p>
+    }
+    @if (registrada() !== null) {
+      <p role="status">Decisão registrada: linha {{ registrada() }}.</p>
+    }
+    @if (recusa(); as recusaAtual) {
+      <sel-alerta-de-recusa [recusa]="recusaAtual" />
+    }
+  }
+</section>
