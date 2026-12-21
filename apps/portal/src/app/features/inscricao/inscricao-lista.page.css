@@ -181,6 +181,13 @@
   overflow-wrap: anywhere;
 }
 
+.inscricao-dialogo__campos {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .inscricao-dialogo__rodape {
   display: flex;
   flex-wrap: wrap;

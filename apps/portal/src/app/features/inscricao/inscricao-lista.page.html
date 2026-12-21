@@ -120,12 +120,14 @@
     Para voltar a participar, você precisará fazer uma nova inscrição, preenchendo novamente todas
     as informações necessárias ao processo seletivo.
   </p>
-  <ui-textarea
-    fieldLabel="Motivo do cancelamento (opcional)"
-    [visibleRows]="3"
-    [ngModel]="motivo()"
-    (ngModelChange)="motivo.set($event)"
-  />
+  <fieldset class="inscricao-dialogo__campos" role="none" [disabled]="executando()">
+    <ui-textarea
+      fieldLabel="Motivo do cancelamento (opcional)"
+      [visibleRows]="3"
+      [ngModel]="motivo()"
+      (ngModelChange)="motivo.set($event)"
+    />
+  </fieldset>
   } @else {
   <p id="inscricao-dialogo-descricao">
     O rascunho e tudo o que você preencheu nele serão apagados. Esta ação não pode ser desfeita.
