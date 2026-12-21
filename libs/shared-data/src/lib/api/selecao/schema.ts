@@ -3682,6 +3682,7 @@ export interface components {
             readonly decididoPorNome: null | string;
             /** Format: date-time */
             readonly decididoEm: string;
+            readonly justificativa?: null | string;
         };
         readonly DeclaracaoDeParticipacaoDto: {
             readonly liberacao: null | components["schemas"]["LiberacaoDaDeclaracaoDto"];
