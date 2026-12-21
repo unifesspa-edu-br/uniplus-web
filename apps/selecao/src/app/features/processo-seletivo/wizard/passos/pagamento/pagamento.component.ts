@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { type ProblemDetails, distribuirCausas, isApiOk } from '@uniplus/shared-core/http';
+import { type ProblemDetails, isApiOk } from '@uniplus/shared-core/http';
 import {
   FundamentoIsencao,
   FundamentoIsencaoCodigo,
@@ -35,6 +35,7 @@ import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { gravarNoPasso, respostaFoiDescartada } from '../../shared/gravacao/gravacao-no-passo';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { recusaNosCampos } from '../../shared/recusas/recusa-nos-campos';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
 import {
   analisarValorEmReais,
@@ -56,6 +57,12 @@ import {
  * cronograma e interposição, respectivamente, e o contrato não os recebe neste
  * recurso (UNI-REQ-0106).
  */
+const LUGARES_DA_RECUSA: Record<string, string> = {
+  cobra: 'Cobrança da taxa de inscrição',
+  valor: 'Valor da taxa',
+  fundamentos: 'Fundamentos de isenção',
+};
+
 @Component({
   selector: 'sel-step-pagamento',
   standalone: true,
@@ -312,19 +319,18 @@ export class PagamentoPassoComponent {
   }
 
   private apresentarRecusa(problema: ProblemDetails): ValidacaoDoPasso {
-    // Na falha do servidor (5xx) as causas não descrevem o que a pessoa preencheu.
-    const causas = problema.status >= 500 ? [] : (problema.errors ?? []);
-    const { porCampo, gerais } = distribuirCausas(causas, (c) => this.campoDaRecusa(c));
-    this.recusas.set(
-      new Map(
-        [...porCampo].map(([campo, causas]) => [campo, [...new Set(causas.map((c) => c.message))]]),
-      ),
+    const recusa = recusaNosCampos(
+      problema,
+      (campo) => this.campoDaRecusa(campo),
+      (campo) => {
+        const nome = this.campoDaRecusa(campo);
+        return nome === null ? undefined : LUGARES_DA_RECUSA[nome];
+      },
+      this.problemI18n.resolve(problema).title,
     );
-    const mensagens = [...new Set(gerais.map((c) => c.message))];
-    if (!causas.length) mensagens.push(this.problemI18n.resolve(problema).title);
-    this.erroDeGravacao.set(mensagens.join(' ') || null);
-    if (!mensagens.length) mensagens.push('Confira os campos indicados.');
-    return recusaDoServidor(problema, mensagens);
+    this.recusas.set(recusa.campos);
+    this.erroDeGravacao.set(recusa.erro);
+    return recusaDoServidor(problema, recusa.mensagens);
   }
 
   private campoDaRecusa(campo: string): string | null {

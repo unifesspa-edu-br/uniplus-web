@@ -30,8 +30,24 @@ const recusaPorStatus = [
   { status: 409, causas: false, mensagens: ['Título exclusivo.'], campo: undefined },
   { status: 422, causas: false, mensagens: ['Título exclusivo.'], campo: undefined },
   { status: 500, causas: false, mensagens: ['Título exclusivo.'], campo: undefined },
-  { status: 409, causas: true, mensagens: ['Causa geral.'], campo: ['Causa do campo.'] },
-  { status: 422, causas: true, mensagens: ['Causa geral.'], campo: ['Causa do campo.'] },
+  {
+    status: 409,
+    causas: true,
+    mensagens: [
+      'Cobrança da taxa de inscrição: Causa do campo. (código x)',
+      'Causa geral. (código y)',
+    ],
+    campo: ['Causa do campo.'],
+  },
+  {
+    status: 422,
+    causas: true,
+    mensagens: [
+      'Cobrança da taxa de inscrição: Causa do campo. (código x)',
+      'Causa geral. (código y)',
+    ],
+    campo: ['Causa do campo.'],
+  },
   { status: 500, causas: true, mensagens: ['Título exclusivo.'], campo: undefined },
 ];
 
@@ -99,6 +115,57 @@ describe('PagamentoPassoComponent', () => {
     expect(componente.recusas().get('cobra')).toEqual(['Primeira causa.', 'Outra causa.']);
     expect(host.querySelector('#recusa-cobra')?.textContent).toContain('Outra causa.');
     expect(host.querySelector('#recusa-valor')?.textContent).toContain('Segunda causa.');
-    expect(resultado.messages).toEqual(['Causa geral.', 'Campo desconhecido.']);
+    expect(resultado.messages).toEqual([
+      'Cobrança da taxa de inscrição: Primeira causa. (código a)',
+      'Cobrança da taxa de inscrição: Primeira causa. (código duplicada)',
+      'Cobrança da taxa de inscrição: Outra causa. (código b)',
+      'Valor da taxa: Segunda causa. (código c)',
+      'Causa geral. (código d)',
+      'Causa geral. (código outro)',
+      'Campo desconhecido. (código e)',
+    ]);
+  });
+  it('mostra no resumo a causa que também aparece no campo', async () => {
+    store.patchObjectSection('pagamento', { cobra: false });
+    const promessa = componente.persistir();
+    const recusa = recusaComReferencia(422, 'Título');
+    const errors = [{ code: 'x', field: 'cobra', message: 'Causa do campo.' }];
+    controller.expectOne(ROTA_TAXA).flush({ ...recusa.corpo, errors }, recusa.opcoes);
+    expect((await promessa).messages).toEqual([
+      'Cobrança da taxa de inscrição: Causa do campo. (código x)',
+    ]);
+    expect(componente.recusas().get('cobra')).toEqual(['Causa do campo.']);
+  });
+
+  it('identifica fundamentos no resumo quando a taxa é cobrada', async () => {
+    store.patchObjectSection('pagamento', pagamentoComTaxa);
+    const promessa = componente.persistir();
+    const recusa = recusaComReferencia(422, 'Título');
+    const errors = [{ code: 'x', field: 'fundamentos[0]', message: 'Confira o fundamento.' }];
+    controller.expectOne(ROTA_TAXA).flush({ ...recusa.corpo, errors }, recusa.opcoes);
+    expect((await promessa).messages).toEqual([
+      'Fundamentos de isenção: Confira o fundamento. (código x)',
+    ]);
+  });
+
+  it('usa o detalhe como motivo quando não há causas', async () => {
+    store.patchObjectSection('pagamento', { cobra: false });
+    const promessa = componente.persistir();
+    const recusa = recusaComReferencia(422, 'Título');
+    controller
+      .expectOne(ROTA_TAXA)
+      .flush({ ...recusa.corpo, detail: 'Motivo da recusa.' }, recusa.opcoes);
+    expect((await promessa).messages).toEqual(['Motivo da recusa.']);
+  });
+
+  it('mostra apenas o motivo da raiz em falha do servidor', async () => {
+    store.patchObjectSection('pagamento', { cobra: false });
+    const promessa = componente.persistir();
+    const recusa = recusaComReferencia(500, 'Falha do servidor.');
+    controller
+      .expectOne(ROTA_TAXA)
+      .flush({ ...recusa.corpo, errors: causasPorStatus }, recusa.opcoes);
+    expect((await promessa).messages).toEqual(['Falha do servidor.']);
+    expect(componente.recusas().size).toBe(0);
   });
 });
