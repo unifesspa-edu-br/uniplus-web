@@ -238,8 +238,8 @@ describe('ProtecaoDoCatalogoPage — recomendar ajuste e devolver', () => {
       expect(botao.getAttribute('aria-disabled')).toBe('true');
       expect(botao.getAttribute('aria-busy')).toBe('true');
       expect(document.activeElement).toBe(botao);
-      expect(dialogo(tela)?.querySelector('[role="status"]')?.textContent).toContain(
-        'Registrando decisão',
+      expect(dialogo(tela)?.querySelector('[aria-live="polite"]')?.textContent).toContain(
+        'Aguarde o registro da decisão terminar.',
       );
       botao.click();
       controller.expectNone((r) => r.url === URL && r.method === 'POST');

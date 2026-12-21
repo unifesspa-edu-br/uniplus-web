@@ -64,10 +64,8 @@ export class EdicaoDosDiasNaoUteis {
   /** Um envio por dia do calendário aberto: reabrir o mesmo dia retoma o envio sem desfecho. */
   private readonly envio = new EnvioPendente<DadosDoDia>();
 
-  /** Dentro do diálogo: o andamento e a recusa, que só fazem sentido com ele aberto. */
-  readonly anuncio = computed(() =>
-    this.salvando() ? 'Adicionando o dia não útil.' : this.recusa(),
-  );
+  /** Dentro do diálogo: a recusa. */
+  readonly anuncio = this.recusa.asReadonly();
 
   constructor() {
     // A recusa vale para o que foi enviado: editar o formulário a tira da tela.

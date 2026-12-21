@@ -1,4 +1,4 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { ligarRelogioControlado } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -71,9 +71,9 @@ describe('CalendarioDiasUteisDetalhePage — inclusão de dia não útil', () =>
       expect(botao.textContent).toContain('Salvando...');
       expect(botao.querySelector('ui-spinner')).not.toBeNull();
       expect(document.activeElement).toBe(botao);
-      expect(p.dialogo().querySelector('[role="status"]')?.textContent).toContain('Adicionando');
-      esperarFecharIndisponivel(p.dialogo());
-      expect(cancelar().matches(':disabled')).toBe(true);
+      esperarOperacaoEmCurso(p.dialogo(), 'Aguarde a inclusão do feriado terminar.');
+      expect(cancelar().getAttribute('aria-disabled')).toBe('true');
+      expect(cancelar().hasAttribute('disabled')).toBe(false);
       p.dialogo().dispatchEvent(new Event('cancel', { cancelable: true }));
       await p.propagar();
       expect(p.edicao.aberto()).toBe(true);

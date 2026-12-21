@@ -1,4 +1,4 @@
-import { ligarRelogioControlado } from '@uniplus/shared-testing';
+import { esperarOperacaoEmCurso, ligarRelogioControlado } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CORPO_DO_PEDIDO_EM_PROCESSAMENTO,
@@ -35,6 +35,57 @@ describe('CalendarioDiasUteisDetalhePage — envio sem desfecho', () => {
     p.escrever(p.campo('descricao') as HTMLTextAreaElement, 'Data nova');
     await p.propagar();
   }
+
+  function botoes() {
+    const raiz = p.dialogo();
+    const fechar = p.elemento<HTMLButtonElement>('cfg-dia-nao-util-dialogo [aria-label="Fechar"]');
+    const cancelar = p.elemento<HTMLButtonElement>(
+      'cfg-dia-nao-util-dialogo .uni-dialog__footer .btn--tertiary',
+    );
+    return { raiz, fechar, cancelar, principal: p.salvar() };
+  }
+
+  it('associa os botões à inclusão em andamento', async () => {
+    await preencher();
+    const pedido = await p.enviar();
+    const { raiz, fechar, cancelar, principal } = botoes();
+    esperarOperacaoEmCurso(raiz, 'Aguarde a inclusão do feriado terminar.');
+    expect(cancelar.hasAttribute('disabled')).toBe(false);
+    for (const botao of [cancelar, principal]) {
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      expect(botao.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
+    }
+    expect(principal.getAttribute('aria-busy')).toBe('true');
+    pedido.flush(...problema(500));
+    await p.propagar();
+  });
+
+  it('recusa cancelar, Esc e novo envio durante a inclusão', async () => {
+    await preencher();
+    const pedido = await p.enviar();
+    const { raiz, cancelar, principal } = botoes();
+    cancelar.click();
+    raiz.dispatchEvent(new Event('cancel', { cancelable: true }));
+    principal.click();
+    await p.propagar();
+    expect(raiz.open).toBe(true);
+    p.http.expectNone(pedido.request.url);
+    pedido.flush(...problema(500));
+    await p.propagar();
+  });
+
+  it('permite cancelar fora da inclusão sem atributos de operação', async () => {
+    await preencher();
+    const { raiz, fechar, cancelar, principal } = botoes();
+    for (const botao of [fechar, cancelar, principal]) {
+      for (const atributo of ['aria-disabled', 'aria-busy', 'aria-describedby']) {
+        expect(botao.hasAttribute(atributo)).toBe(false);
+      }
+    }
+    cancelar.click();
+    await p.propagar();
+    expect(raiz.open).toBe(false);
+  });
 
   it('pedido em processamento: reabrir o mesmo dia trava os dados e reenvia com a mesma chave', async () => {
     const reenvio = await reenviarDepoisDoProcessamento({
