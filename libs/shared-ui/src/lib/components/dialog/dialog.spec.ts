@@ -92,7 +92,7 @@ describe('DialogComponent', () => {
     expect(fechamentos).toBe(1);
   });
 
-  it('fecha por Esc e pelo botão quando é dispensável', () => {
+  it('fecha por Esc e pelo botão quando não há operação em curso', () => {
     componente.visible.set(true);
     fixture.detectChanges();
 
@@ -162,17 +162,6 @@ describe('DialogComponent', () => {
     expect(componente.visible()).toBe(false);
   });
 
-  it('recusa clique e Esc quando não é dispensável', () => {
-    fixture.componentRef.setInput('dismissible', false);
-    abrir();
-    expect(botaoFechar().getAttribute('aria-disabled')).toBe('true');
-    expect(botaoFechar().tabIndex).toBeGreaterThanOrEqual(0);
-    expect(botaoFechar().hasAttribute('aria-describedby')).toBe(false);
-    botaoFechar().click();
-    expect(esc().defaultPrevented).toBe(true);
-    expect(componente.visible()).toBe(true);
-  });
-
   it('permite saída apenas pelo rodapé ou pelo controle de visibilidade', () => {
     fixture.componentRef.setInput('saidaSoPeloRodape', true);
     abrir();
@@ -191,20 +180,6 @@ describe('DialogComponent', () => {
     expect(document.activeElement).toBe(botaoFechar());
   });
 
-  /** Sem isto, o Esc tardio fecha o elemento sem passar pelo `cancel`: o navegador não o recusa. */
-  it('pede ao navegador que não o feche quando não é dispensável', () => {
-    fixture.detectChanges();
-    expect(elementoDialogo().hasAttribute('closedby')).toBe(false);
-
-    fixture.componentRef.setInput('dismissible', false);
-    fixture.detectChanges();
-    expect(elementoDialogo().getAttribute('closedby')).toBe('none');
-
-    fixture.componentRef.setInput('dismissible', true);
-    fixture.detectChanges();
-    expect(elementoDialogo().hasAttribute('closedby')).toBe(false);
-  });
-
   it('associa o texto de descrição por aria-describedby', () => {
     fixture.detectChanges();
     expect(elementoDialogo().getAttribute('aria-describedby')).toBeNull();
@@ -215,8 +190,8 @@ describe('DialogComponent', () => {
   });
 
   /** Quem abriu continua no controle: fechar pelo `visible` sempre funciona. */
-  it('fecha pelo visible mesmo quando não é dispensável', () => {
-    fixture.componentRef.setInput('dismissible', false);
+  it('fecha pelo visible mesmo durante a operação', () => {
+    fixture.componentRef.setInput('operacaoEmCurso', 'Aguarde.');
     componente.visible.set(true);
     fixture.detectChanges();
 
