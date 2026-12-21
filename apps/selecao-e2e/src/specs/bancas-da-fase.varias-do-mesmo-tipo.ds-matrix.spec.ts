@@ -63,6 +63,7 @@ const novaBanca = (tipoBancaId: string, categoriasDocumentoIds: string[]) => ({
   id: null,
   tipoBancaId,
   categoriasDocumentoIds,
+  modalidadesDaConvocacao: [],
   regraDeDeliberacao: null,
   consequenciaDaAusencia: null,
 });
