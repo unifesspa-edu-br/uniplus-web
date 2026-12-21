@@ -112,9 +112,6 @@ describe('recusas da API para cortes por área', () => {
     message: 'esta área não consta no quadro dos pesos',
   };
 
-  const CORRIJA_OS_CAMPOS =
-    'O servidor recusou as regras de eliminação. Corrija os campos marcados.';
-
   it('anuncia a recusa da área pela região viva montada desde antes da gravação', async () => {
     comCadastroLido();
     const corte = { ...CORTE, areaCodigo: 'REDACAO', minimo: '400' };
@@ -130,14 +127,17 @@ describe('recusas da API para cortes por área', () => {
     expect(regiao?.textContent?.trim()).toBe(FORA_DO_QUADRO.message);
   });
 
-  it('leva a recusa do servidor ao corte fora do quadro ao campo da área, fora do resumo', async () => {
+  it('leva a recusa do corte fora do quadro ao campo da área e ao resumo', async () => {
     comCadastroLido();
     const corte = { ...CORTE, areaCodigo: 'REDACAO', minimo: '400' };
     store.patchObjectSection('classificacao', { regrasEliminacao: [corte] });
 
     const resultado = await gravarComRecusa([FORA_DO_QUADRO]);
 
-    expect(resultado).toMatchObject({ valid: false, messages: [CORRIJA_OS_CAMPOS] });
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages).toEqual([
+      `Regra de eliminação 1: ${FORA_DO_QUADRO.message} (código ${FORA_DO_QUADRO.code})`,
+    ]);
     const naArea = store.classificacao.recusasPorCampoDaEliminacao().get('0.area');
     expect(naArea).toBe(FORA_DO_QUADRO.message);
   });
@@ -151,7 +151,7 @@ describe('recusas da API para cortes por área', () => {
       { field: 'regrasEliminacao[0].etapaRef', code: 'outro', message: 'Etapa recusada.' },
     ]);
 
-    expect(resultado.messages).toEqual(['Regra de eliminação 1: Etapa recusada.']);
+    expect(resultado.messages).toEqual(['Regra de eliminação 1: Etapa recusada. (código outro)']);
     expect(store.classificacao.recusasPorCampoDaEliminacao().size).toBe(0);
   });
 });

@@ -22,10 +22,11 @@ import {
 } from './recusas-da-classificacao';
 import {
   controleDoCatalogo,
+  ROTULO_NA_FORMULA,
   recusaDaRegraDaFormula,
   type ControleDoCatalogo,
 } from './recusas-do-catalogo';
-import { ficaNaRecusaPeloDesempate } from './recusas-da-formula';
+import { ehCampoDoEnem, ficaNaRecusaPeloDesempate } from './recusas-da-formula';
 
 /** O passo que grava a classificação inteira e cujo resumo mostra a recusa. */
 export type PassoDaClassificacao = 'formula' | 'eliminacao';
@@ -44,6 +45,9 @@ interface CampoDaFormula {
   readonly apareceNaTela: (classificacao: Classificacao) => boolean;
 }
 
+const ROTULO_DO_ENEM = 'Classificação baseada em provas e notas do ENEM';
+const ROTULO_DA_RESOLUCAO = 'Resolução de Peso por Área';
+
 const CAMPOS_DA_FORMULA: readonly CampoDaFormula[] = [
   {
     ehOCampo: ehCampoDaEscala,
@@ -53,13 +57,13 @@ const CAMPOS_DA_FORMULA: readonly CampoDaFormula[] = [
   },
   {
     ehOCampo: ehCampoDaResolucao,
-    rotulo: 'Resolução de Peso por Área',
+    rotulo: ROTULO_DA_RESOLUCAO,
     texto: mensagemDaRecusaDaResolucao,
     apareceNaTela: exigeResolucaoPesoAreaEnem,
   },
   {
     ehOCampo: ehCampoDasCasas,
-    rotulo: 'Casas de arredondamento',
+    rotulo: 'Casas decimais',
     texto: mensagemDaRecusaDasCasas,
     apareceNaTela: usaFormulaLocal,
   },
@@ -90,7 +94,7 @@ function passoDoCampo(
   // Sem causa nenhuma, a raiz só é explicada no resumo: não há recusa guardada em campo.
   if (!problema.errors?.length) return null;
   if (campoDaRegraNaRecusa(erro, classificacao.regrasEliminacao) !== undefined) return 'eliminacao';
-  const controle = julgaOCatalogo(problema) ? controleDoCatalogo(erro.field) : undefined;
+  const controle = controleDoCatalogo(erro.field);
   if (controle !== undefined) return passoDoControle(controle, classificacao);
   if (ficaNaRecusaPeloDesempate(erro, classificacao)) return 'formula';
   return campoDaFormula(erro)?.apareceNaTela(classificacao) ? 'formula' : null;
@@ -107,16 +111,6 @@ function passoDoControle(
   return controle !== 'regraArredondamento' || usaFormulaLocal(classificacao) ? 'formula' : null;
 }
 
-/** A causa fica junto do campo dela, sem entrar no resumo, só no passo que gravou. */
-export function ficaNoCampoDoPasso(
-  erro: CausaDeCampo,
-  problema: ProblemDetails,
-  passo: PassoDaClassificacao,
-  classificacao: Classificacao,
-): boolean {
-  return passoDoCampo(erro, problema, classificacao) === passo;
-}
-
 /**
  * O texto da causa no resumo do passo que gravou: a que fica num campo do outro passo vem com o
  * nome do campo e do passo onde corrigi-la; as demais, com o texto da tela que as explica, ou
@@ -129,17 +123,32 @@ export function textoNoResumo(
   classificacao: Classificacao,
 ): string | null {
   const doCampo = passoDoCampo(erro, problema, classificacao);
+  if (passo === 'formula') {
+    const daFormula = textoDosControlesDaFormula(erro, classificacao, problema.title);
+    if (daFormula !== null) return daFormula;
+  }
   if (doCampo === null || doCampo === passo) return textoDaRecusa(erro);
-  return doCampo === 'formula'
-    ? textoNoPassoDaFormula(erro, classificacao)
-    : recusaDaEliminacaoNoPasso(erro);
+  if (doCampo === 'formula') return textoNoPassoDaFormula(erro, classificacao);
+  return recusaDaEliminacaoNoPasso(erro);
+}
+
+function textoDosControlesDaFormula(
+  erro: CausaDeCampo,
+  classificacao: Classificacao,
+  titulo: string,
+): string | null {
+  const explicacao =
+    recusaDaClassificacaoPeloDesempate(erro) ?? (erro.message?.trim() ? erro.message : titulo);
+  if (ehCampoDoEnem(erro.field)) return `${ROTULO_DO_ENEM}: ${explicacao}`;
+  if (controleDoCatalogo(erro.field) === 'regraCalculo')
+    return `${ROTULO_NA_FORMULA.regraCalculo}: ${explicacao}`;
+  if (!ficaNaRecusaPeloDesempate(erro, classificacao)) return null;
+  return `${rotuloDoDesempate(classificacao)}: ${explicacao}`;
 }
 
 /** Com a resolução exigida, a recusa pelo desempate aparece sob ela; sem, sob a escolha do ENEM. */
 function rotuloDoDesempate(classificacao: Classificacao): string {
-  return exigeResolucaoPesoAreaEnem(classificacao)
-    ? 'Resolução de Peso por Área'
-    : 'Classificação baseada em provas e notas do ENEM';
+  return exigeResolucaoPesoAreaEnem(classificacao) ? ROTULO_DA_RESOLUCAO : ROTULO_DO_ENEM;
 }
 
 function textoNoPassoDaFormula(erro: CausaDeCampo, classificacao: Classificacao): string | null {

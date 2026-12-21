@@ -16,14 +16,9 @@ import {
 } from '../../shared/gravacao/gravacao-no-passo';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
 import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
-import {
-  resumoDaFalhaDoServidor,
-  resumoDaRecusa,
-  resumoOuAvisoDosCampos,
-} from '../../shared/resumo-da-recusa';
+import { resumoDaFalhaDoServidor, resumoDaRecusa } from '../../shared/resumo-da-recusa';
 import { comoComandoDeCriteriosDesempate } from './desempate-para-comando';
 import {
-  campoDaRecusaNaTela,
   recusaAoGravarODesempate,
   recusaNoResumoDoDesempate,
   recusasNosCampos,
@@ -33,10 +28,6 @@ import {
 
 const SEM_RECUSA: RecusasDoCriterio = new Map();
 
-/** O resumo quando todas as causas ficaram junto dos campos. */
-const CORRIJA_OS_CAMPOS_MARCADOS =
-  'O servidor recusou os critérios de desempate. Corrija os campos marcados.';
-
 const RECUSA_SEM_CADASTRO_CONCLUIDO: ValidacaoDoPasso = {
   valid: false,
   messages: ['O cadastro do processo precisa estar concluído antes de configurar o desempate.'],
@@ -45,7 +36,7 @@ const RECUSA_SEM_CADASTRO_CONCLUIDO: ValidacaoDoPasso = {
 /**
  * A gravação da coleção inteira de critérios, na ordem em que está na tela, e o que ela diz ao
  * responder: os critérios que o servidor passou a ter, as recusas junto dos campos dos critérios e
- * o resumo do resto.
+ * o resumo de todas as causas.
  */
 @Injectable()
 export class GravacaoDoDesempate {
@@ -162,12 +153,6 @@ export class GravacaoDoDesempate {
     }
   }
 
-  /**
-   * As causas que apontam um campo dos critérios na tela ficam junto dele; o resumo traz as demais
-   * com a mensagem da API e o critério que apontam. Sem causa nenhuma, a raiz é explicada pelo
-   * código. Na falha do servidor (status 500 ou mais) nenhuma causa marca campo: o resumo explica
-   * todas, só pelo código, sem a mensagem da API para o dado do critério.
-   */
   private mensagensDaRecusa(
     problema: ProblemDetails,
     criterios: readonly CriterioDesempateConfigurado[],
@@ -175,7 +160,7 @@ export class GravacaoDoDesempate {
   ): string[] {
     if (problema.status < 500) {
       this.marcarOsCampos(problema, criterios, rotuloDaArea);
-      return this.resumoForaDosCampos(problema, criterios, rotuloDaArea);
+      return this.resumoDasCausas(problema, criterios, rotuloDaArea);
     }
     return resumoDaFalhaDoServidor(
       problema,
@@ -193,20 +178,17 @@ export class GravacaoDoDesempate {
     this.recusas.set(recusasNosCampos(deCampo, criterios, rotuloDaArea));
   }
 
-  /** O resumo das causas que não ficaram nos campos; com todas lá, o aviso que os aponta. */
-  private resumoForaDosCampos(
+  private resumoDasCausas(
     problema: ProblemDetails,
     criterios: readonly CriterioDesempateConfigurado[],
     rotuloDaArea: (codigo: string) => string,
   ): string[] {
     const explicar = problema.errors?.length ? recusaNoResumoDoDesempate : recusaAoGravarODesempate;
-    const resumo = resumoDaRecusa(
+    return resumoDaRecusa(
       problema,
       (erro) => explicar(erro, criterios, rotuloDaArea),
-      (erro) => campoDaRecusaNaTela(erro.field, criterios) !== null,
       () => this.tituloDa(problema),
     );
-    return resumoOuAvisoDosCampos(resumo, CORRIJA_OS_CAMPOS_MARCADOS);
   }
 
   private tituloDa(problema: ProblemDetails): string {

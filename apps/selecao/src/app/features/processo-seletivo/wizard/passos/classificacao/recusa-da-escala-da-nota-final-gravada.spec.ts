@@ -43,7 +43,9 @@ describe('recusa da escala da nota final na gravação da classificação', () =
 
     const resultado = await recusada;
     const esperada = 'A escala deve ser maior que zero.';
-    expect(resultado.messages).toEqual([naFormula('Escala da nota final', esperada)]);
+    expect(resultado.messages).toEqual([
+      naFormula('Escala da nota final', `${esperada} (código ${codigo})`),
+    ]);
     expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBe(esperada);
 
     store.patchObjectSection('classificacao', { escalaNotaFinal: '100' });
@@ -66,7 +68,9 @@ describe('recusa da escala da nota final na gravação da classificação', () =
 
     const resultado = await gravacao;
     expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBeNull();
-    expect(resultado.messages).toEqual([`Regra de eliminação 1: ${CAUSA_DO_CORTE.message}`]);
+    expect(resultado.messages).toEqual([
+      `Regra de eliminação 1: ${CAUSA_DO_CORTE.message} (código ${CAUSA_DO_CORTE.code})`,
+    ]);
   });
 
   it('guarda as duas causas da escala no campo e leva ao resumo da Eliminação as três, sem o título', async () => {
@@ -76,9 +80,9 @@ describe('recusa da escala da nota final na gravação da classificação', () =
     const resultado = await gravacao;
     expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBe('Primeira. Segunda.');
     expect(resultado.messages).toEqual([
-      naFormula('Escala da nota final', 'Primeira.'),
-      naFormula('Escala da nota final', 'Segunda.'),
-      'Outra.',
+      naFormula('Escala da nota final', 'Primeira. (código Primeira.)'),
+      naFormula('Escala da nota final', 'Segunda. (código Segunda.)'),
+      'Outra. (código Outra.)',
     ]);
   });
 });

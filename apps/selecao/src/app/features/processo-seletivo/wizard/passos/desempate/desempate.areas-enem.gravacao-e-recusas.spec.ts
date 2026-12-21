@@ -28,8 +28,6 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
     const SEM_QUADRO = 'uniplus.selecao.processo_seletivo.desempate_area_enem_sem_quadro';
     const NAO_COMUM = 'não é comum a todos os grupos da resolução de Peso por Área';
     const JA_CITADA = 'já é citada por outro critério de desempate';
-    const CORRIJA_OS_CAMPOS =
-      'O servidor recusou os critérios de desempate. Corrija os campos marcados.';
 
     function recusaNaTela(m: Montagem, id: string): string | undefined {
       m.fixture.detectChanges();
@@ -50,6 +48,7 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
           {
             type: 'about:blank',
             title: 'Título genérico da raiz.',
+            detail: 'Detalhe da recusa.',
             status: 422,
             code: codigo,
             traceId: IDENTIFICADOR_DO_PEDIDO_DE_TESTE,
@@ -108,7 +107,11 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
 
       const resultado = await gravarComRecusa(m, FORA_DO_QUADRO, FORA_E_CITADA);
 
-      expect(resultado).toMatchObject({ valid: false, messages: [CORRIJA_OS_CAMPOS] });
+      expect(resultado.valid).toBe(false);
+      expect(resultado.messages).toEqual([
+        `Critério de desempate 2: a área Matemática ${NAO_COMUM}. (código ${FORA_DO_QUADRO})`,
+        `Critério de desempate 1: a área Redação ${JA_CITADA}. (código ${CITADA_POR_OUTRO})`,
+      ]);
       const [daSegunda, daPrimeira] = ['desemp-areas-erro-1', 'desemp-areas-erro-0'];
       expect(recusaNaTela(m, daSegunda)).toBe(`A área Matemática ${NAO_COMUM}.`);
       expect(recusaNaTela(m, daPrimeira)).toBe(`A área Redação ${JA_CITADA}.`);
@@ -122,14 +125,17 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
       },
     ];
 
-    it('com a única causa na idade mínima, mostra-a no campo e o resumo aponta os campos', async () => {
+    it('com a única causa na idade mínima, mostra-a no campo e no resumo', async () => {
       const m = await montar();
       const idoso = { regraCodigo: 'DESEMPATE_IDOSO', regraVersao: '1.0', idadeMinima: '60' };
       m.store.patchSection('desempate', [{ ...criterio([]), ...idoso }]);
 
       const resultado = await gravarComRecusa(m, 'uniplus.validacao', SO_DA_IDADE);
 
-      expect(resultado).toMatchObject({ valid: false, messages: [CORRIJA_OS_CAMPOS] });
+      expect(resultado.valid).toBe(false);
+      expect(resultado.messages).toEqual([
+        'Critério de desempate 1: A idade mínima precisa ser maior que zero. (código outro)',
+      ]);
       expect(recusaNaTela(m, 'desemp-idade-erro-0')).toBe(
         'A idade mínima precisa ser maior que zero.',
       );
@@ -139,19 +145,24 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
 
     const DA_REGRA_E_FORA_DA_TELA = [
       { field: 'criterios[0].regraCodigo', code: SEM_QUADRO, message: 'x' },
+      { code: 'geral', message: 'Recusa geral.' },
       { field: 'criterios[0].regraVersao', code: 'outro', message: 'Versão recusada.' },
       { field: 'criterios[0].parametros.etapaRef', code: SEM_QUADRO, message: 'Etapa recusada.' },
       { code: 'geral', message: 'Recusa geral.' },
     ];
 
-    it('junta na regra as causas dela e leva ao resumo, com a mensagem da API, as que a tela não mostra', async () => {
+    it('mantém a ordem das causas e não repete a causa geral', async () => {
       const m = await montar();
       m.store.patchSection('desempate', [criterio(['REDACAO'])]);
 
       const resultado = await gravarComRecusa(m, SEM_QUADRO, DA_REGRA_E_FORA_DA_TELA);
 
-      const daEtapa = 'Critério de desempate 1: Etapa recusada.';
-      expect(resultado).toMatchObject({ messages: [daEtapa, 'Recusa geral.'] });
+      expect(resultado.messages).toEqual([
+        `Critério de desempate 1: a classificação gravada não tem o quadro de Peso por Área; escolha a resolução no passo ${NOME_DO_PASSO_DA_FORMULA}, se ainda não escolheu, e grave a classificação. (código ${SEM_QUADRO})`,
+        'Recusa geral. (código geral)',
+        'Critério de desempate 1: Versão recusada. (código outro)',
+        `Critério de desempate 1: Etapa recusada. (código ${SEM_QUADRO})`,
+      ]);
       expect(recusaNaTela(m, 'desemp-regra-erro-0')).toBe(
         `A classificação gravada não tem o quadro de Peso por Área; escolha a resolução no passo ${NOME_DO_PASSO_DA_FORMULA}, se ainda não escolheu, e grave a classificação. Versão recusada.`,
       );
@@ -241,7 +252,13 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
 
       const resultado = await gravarComRecusa(m, `${PREFIXO}area_repetida`, DAS_AREAS);
 
-      expect(resultado).toMatchObject({ valid: false, messages: [CORRIJA_OS_CAMPOS] });
+      expect(resultado.valid).toBe(false);
+      expect(resultado.messages).toEqual([
+        `Critério de desempate 1: a área Redação aparece mais de uma vez na ordem de desempate. (código ${PREFIXO}area_repetida)`,
+        `Critério de desempate 2: a área Matemática não é uma área do ENEM. (código ${PREFIXO}area_invalida)`,
+        `Critério de desempate 2: acrescente ao menos uma área do ENEM. (código ${PREFIXO}areas_obrigatorias)`,
+        `Critério de desempate 1: o critério cita mais áreas do que o desempate admite. (código ${PREFIXO}areas_em_excesso)`,
+      ]);
       expect(recusaNaTela(m, 'desemp-areas-erro-0')).toBe(
         'A área Redação aparece mais de uma vez na ordem de desempate. O critério cita mais áreas do que o desempate admite.',
       );
@@ -291,11 +308,11 @@ describe('DesempatePassoComponent — ordem das áreas do ENEM: gravação e rec
         expect(recusaNaTela(m, 'desemp-areas-erro-1')).toBe('Da primeira.');
       });
 
-      it('sai no reenvio; a recusa sem causas dá o título', async () => {
+      it('sai no reenvio; a recusa sem causas mostra o detalhe', async () => {
         const m = await recusarAsDuas();
         expect(recusaNaTela(m, 'desemp-areas-erro-0')).toBe('Da primeira.');
         const resultado = await gravarComRecusa(m, 'uniplus.validacao', []);
-        expect(resultado.messages).toEqual(['Título genérico da raiz.']);
+        expect(resultado.messages).toEqual(['Detalhe da recusa.']);
         expect(recusaNaTela(m, 'desemp-areas-erro-0')).toBe('');
       });
 

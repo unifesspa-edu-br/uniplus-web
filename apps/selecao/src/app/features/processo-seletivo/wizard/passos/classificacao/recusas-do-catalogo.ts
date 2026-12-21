@@ -20,7 +20,7 @@ const CONTROLE_DA_FORMULA: ReadonlyMap<string, ControleDoCatalogo> = new Map([
   ['regraordemalocacaocodigo', 'regraOrdemAlocacao'],
 ]);
 
-const ROTULO_NA_FORMULA: Readonly<Partial<Record<ControleDoCatalogo, string>>> = {
+export const ROTULO_NA_FORMULA: Readonly<Partial<Record<ControleDoCatalogo, string>>> = {
   regraCalculo: 'Regra de cálculo',
   regraArredondamento: 'Regra de arredondamento',
   regraOrdemAlocacao: 'Ordem de alocação',

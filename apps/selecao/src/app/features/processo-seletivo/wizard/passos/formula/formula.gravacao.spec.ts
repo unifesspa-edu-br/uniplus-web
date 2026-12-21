@@ -142,7 +142,7 @@ describe('Fórmula e precisão — gravar e avançar', () => {
     const FORA_DO_QUADRO = 'uniplus.selecao.processo_seletivo.desempate_area_enem_fora_do_quadro';
     const MENSAGEM_DA_API = 'Mensagem inventada sobre o critério de desempate na ordem 2.';
 
-    it('recusa da resolução por critério de desempate gravado: recusa sob o campo, fora do resumo, e valores mantidos', async () => {
+    it('recusa da resolução por critério de desempate gravado: recusa sob o campo e no resumo, com valores mantidos', async () => {
       prepararClassificacaoLocal();
       store.patchObjectSection('classificacao', {
         baseadoEmEnem: true,
@@ -161,7 +161,7 @@ describe('Fórmula e precisão — gravar e avançar', () => {
 
       expect(resultado.valid).toBe(false);
       expect(resultado.messages).toEqual([
-        'O servidor recusou a fórmula e a precisão. Corrija os campos marcados.',
+        `Resolução de Peso por Área: ${MENSAGEM_DA_API} (código ${FORA_DO_QUADRO})`,
       ]);
       expect(store.classificacao.recusaPeloDesempatePorArea()).toBe(MENSAGEM_DA_API);
       expect(store.draft().classificacao.resolucaoPesoAreaEnem).toBe('R');
@@ -217,11 +217,59 @@ describe('Fórmula e precisão — gravar e avançar', () => {
       recusarGravacao({ title: 'Recusada.', code: 'uniplus.validacao', errors: [CAUSA_DA_ETAPA] });
 
       expect((await gravacao).messages).toEqual([
-        `Regra de eliminação 1, no passo ${NOME_DO_PASSO_DA_ELIMINACAO}: ${CAUSA_DA_ETAPA.message}`,
+        `Regra de eliminação 1, no passo ${NOME_DO_PASSO_DA_ELIMINACAO}: ${CAUSA_DA_ETAPA.message} (código ${CAUSA_DA_ETAPA.code})`,
       ]);
     });
 
     const SEM_QUADRO = 'uniplus.selecao.processo_seletivo.desempate_area_enem_sem_quadro';
+    const EDICAO_REFERENCIADA = 'uniplus.selecao.opcoes_do_dado.opcao_ainda_referenciada';
+
+    it('identifica o controle do ENEM quando uma edição ainda está referenciada', async () => {
+      prepararClassificacaoLocal();
+      const gravacao = formula.persistir();
+      recusarGravacao({
+        title: 'Recusada.',
+        code: EDICAO_REFERENCIADA,
+        errors: [{ field: 'baseadoEmEnem', code: EDICAO_REFERENCIADA, message: 'Edição em uso.' }],
+      });
+      expect((await gravacao).messages).toEqual([
+        `Classificação baseada em provas e notas do ENEM: Edição em uso. (código ${EDICAO_REFERENCIADA})`,
+      ]);
+    });
+
+    it('distingue os campos do ENEM e da regra com a mesma causa, na ordem recebida', async () => {
+      prepararClassificacaoLocal();
+      const gravacao = formula.persistir();
+      recusarGravacao({
+        title: 'Recusada.',
+        code: EDICAO_REFERENCIADA,
+        errors: [
+          { field: 'baseadoEmEnem', code: EDICAO_REFERENCIADA, message: 'Edição em uso.' },
+          { field: 'regraCalculoCodigo', code: EDICAO_REFERENCIADA, message: 'Edição em uso.' },
+        ],
+      });
+      expect((await gravacao).messages).toEqual([
+        `Classificação baseada em provas e notas do ENEM: Edição em uso. (código ${EDICAO_REFERENCIADA})`,
+        `Regra de cálculo: Edição em uso. (código ${EDICAO_REFERENCIADA})`,
+      ]);
+    });
+
+    it('distingue os controles recusados com a mesma mensagem', async () => {
+      prepararClassificacaoLocal();
+      const gravacao = formula.persistir();
+      recusarGravacao({
+        title: 'Recusada.',
+        code: SEM_QUADRO,
+        errors: [
+          { field: 'baseadoEmEnem', code: SEM_QUADRO, message: 'Mensagem.' },
+          { field: 'regraCalculoCodigo', code: SEM_QUADRO, message: 'Mensagem.' },
+        ],
+      });
+      expect((await gravacao).messages).toEqual([
+        `Classificação baseada em provas e notas do ENEM: Mensagem. (código ${SEM_QUADRO})`,
+        `Regra de cálculo: Mensagem. (código ${SEM_QUADRO})`,
+      ]);
+    });
     const PELO_DESEMPATE = [
       { field: 'regrasEliminacao[0].etapaRef', code: SEM_QUADRO, message: 'Na etapa da regra.' },
       { field: 'campoDesconhecido', code: SEM_QUADRO, message: 'Em campo desconhecido.' },
@@ -236,9 +284,9 @@ describe('Fórmula e precisão — gravar e avançar', () => {
       recusarGravacao({ title: 'Recusada.', code: SEM_QUADRO, errors: PELO_DESEMPATE });
 
       expect((await gravacao).messages).toEqual([
-        `Regra de eliminação 1, no passo ${NOME_DO_PASSO_DA_ELIMINACAO}: Na etapa da regra.`,
-        'Em campo desconhecido.',
-        'Resolução de Peso por Área: Na resolução fora da tela.',
+        `Regra de eliminação 1, no passo ${NOME_DO_PASSO_DA_ELIMINACAO}: Na etapa da regra. (código ${SEM_QUADRO})`,
+        `Em campo desconhecido. (código ${SEM_QUADRO})`,
+        `Resolução de Peso por Área: Na resolução fora da tela. (código ${SEM_QUADRO})`,
       ]);
       expect(store.classificacao.recusaPeloDesempatePorArea()).toBeNull();
     });

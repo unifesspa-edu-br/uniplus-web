@@ -18,11 +18,7 @@ import {
 import type { ResultadoGravacaoComInconclusiva } from '../../shared/gravacao/resultado-da-gravacao';
 import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
-import {
-  resumoDaFalhaDoServidor,
-  resumoDaRecusa,
-  resumoOuAvisoDosCampos,
-} from '../../shared/resumo-da-recusa';
+import { resumoDaFalhaDoServidor, resumoDaRecusa } from '../../shared/resumo-da-recusa';
 import {
   conferirDesempateGravado,
   type PendenciaDoCriterioGravado,
@@ -47,19 +43,8 @@ import {
   recusasDaFormulaNaFalhaDoServidor,
   textoNaFalhaDoServidor,
 } from './recusas-na-falha-do-servidor';
-import {
-  ficaNoCampoDoPasso,
-  julgaOCatalogo,
-  textoNoResumo,
-  type PassoDaClassificacao,
-} from './recusas-por-passo';
+import { julgaOCatalogo, textoNoResumo, type PassoDaClassificacao } from './recusas-por-passo';
 import { recusaPorCriterioGravadoSemQuadro } from '../desempate/recusas-do-desempate';
-
-/** O resumo de cada passo quando todas as causas ficaram junto dos campos dele. */
-const CORRIJA_OS_CAMPOS_MARCADOS: Readonly<Record<PassoDaClassificacao, string>> = {
-  formula: 'O servidor recusou a fórmula e a precisão. Corrija os campos marcados.',
-  eliminacao: 'O servidor recusou as regras de eliminação. Corrija os campos marcados.',
-};
 
 const MENSAGEM_SEM_CADASTRO_DO_PROCESSO =
   'O cadastro do processo precisa estar concluído antes de configurar a classificação.';
@@ -270,24 +255,17 @@ export class GravacaoDaClassificacao {
     this.store.classificacao.baseadaEmEnemGravada.set(comando.baseadoEmEnem);
   }
 
-  /**
-   * O resumo da recusa no passo que gravou: as causas que os passos Fórmula e precisão e
-   * Eliminação mostram junto do campo ficam lá, guardadas por `guardarRecusas`, e as do outro passo
-   * também entram no resumo, com o nome dele; as demais vêm com o texto da tela, quando ela as
-   * explica, ou com a mensagem da API. Com todas no campo, o resumo traz o aviso que os aponta. Na
-   * falha do servidor (status 500 ou mais) o resumo explica todas as causas, nos dois passos.
-   */
   private resumo(problema: ProblemDetails, passo: PassoDaClassificacao): string[] {
     this.guardarRecusas(problema);
     if (problema.status >= 500) return this.resumoDaFalha(problema);
     const classificacao = this.classificacao();
-    const resumo = resumoDaRecusa(
+    const titulo = this.problemI18n.resolve(problema).title;
+    const problemaComTitulo = { ...problema, title: titulo };
+    return resumoDaRecusa(
       problema,
-      (erro) => textoNoResumo(erro, problema, passo, classificacao),
-      (erro) => ficaNoCampoDoPasso(erro, problema, passo, classificacao),
-      () => this.problemI18n.resolve(problema).title,
+      (erro) => textoNoResumo(erro, problemaComTitulo, passo, classificacao),
+      () => titulo,
     );
-    return resumoOuAvisoDosCampos(resumo, CORRIJA_OS_CAMPOS_MARCADOS[passo]);
   }
 
   private resumoDaFalha(problema: ProblemDetails): string[] {

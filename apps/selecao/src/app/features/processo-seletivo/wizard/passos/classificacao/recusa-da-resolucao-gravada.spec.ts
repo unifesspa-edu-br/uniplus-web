@@ -61,7 +61,9 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
     const resultado = await gravacao;
     expect(resultado.valid).toBe(false);
     // O texto é o `message` do servidor, como veio, sob o campo e no resumo do outro passo.
-    expect(resultado.messages).toEqual([naResolucao(MENSAGEM_DA_API)]);
+    expect(resultado.messages).toEqual([
+      `${naResolucao(MENSAGEM_DA_API)} (código ${CODIGO_INCOMPLETA})`,
+    ]);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(MENSAGEM_DA_API);
   });
 
@@ -94,7 +96,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
     },
   ];
 
-  it('uma recusa da resolução e outra da eliminação vão cada uma ao seu campo, e só a da resolução ao resumo da Eliminação', async () => {
+  it('mostra no resumo as recusas da resolução e da eliminação, mantendo cada campo marcado', async () => {
     prepararClassificacaoLocalComResolucao();
     comRegrasDeEliminacao('ELIMINACAO_CORTE_EM_AREA');
 
@@ -105,7 +107,10 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
       errors: DA_RESOLUCAO_E_DO_CORTE,
     });
 
-    expect((await gravacao).messages).toEqual([naResolucao('Mensagem inventada da resolução')]);
+    expect((await gravacao).messages).toEqual([
+      `${naResolucao('Mensagem inventada da resolução')} (código ${CODIGO_INCOMPLETA})`,
+      `Regra de eliminação 1: Mensagem inventada do corte (código ${RECUSA_DE_OUTRO_CAMPO.code})`,
+    ]);
     const naTela = store.classificacao;
     expect(naTela.recusaDaResolucaoPesoAreaEnem()).toBe('Mensagem inventada da resolução');
     expect(naTela.recusasPorCampoDaEliminacao().get('0.area')).toBe('Mensagem inventada do corte');
@@ -121,7 +126,9 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
       errors: [{ field: 'resolucaoPesoAreaEnem', code: CODIGO_INCOMPLETA, message: '  ' }],
     });
 
-    expect((await gravacao).messages).toEqual([naResolucao(TEXTO_GENERICO)]);
+    expect((await gravacao).messages).toEqual([
+      `${naResolucao(TEXTO_GENERICO)} (código ${CODIGO_INCOMPLETA})`,
+    ]);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(TEXTO_GENERICO);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).not.toContain(RESOLUCAO);
   });
@@ -141,7 +148,7 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
       errors: [recusa, { ...recusa, field: '$.resolucaoPesoAreaEnem' }],
     });
 
-    expect((await gravacao).messages).toEqual([naResolucao('x')]);
+    expect((await gravacao).messages).toEqual([`${naResolucao('x')} (código ${recusa.code})`]);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe('x');
   });
 
@@ -158,7 +165,9 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
 
     const resultado = await gravacao;
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBeNull();
-    expect(resultado.messages).toEqual([`Regra de eliminação 1: ${RECUSA_DE_OUTRO_CAMPO.message}`]);
+    expect(resultado.messages).toEqual([
+      `Regra de eliminação 1: ${RECUSA_DE_OUTRO_CAMPO.message} (código ${RECUSA_DE_OUTRO_CAMPO.code})`,
+    ]);
   });
 
   it('com a recusa da resolução, o resumo da Eliminação traz as duas', async () => {
@@ -171,8 +180,8 @@ describe('recusa da resolução de Peso por Área na gravação da classificaç�
     });
 
     expect((await gravacao).messages).toEqual([
-      naResolucao(MENSAGEM_DA_API),
-      `Regra de eliminação 1: ${RECUSA_DE_OUTRO_CAMPO.message}`,
+      `${naResolucao(MENSAGEM_DA_API)} (código ${CODIGO_INCOMPLETA})`,
+      `Regra de eliminação 1: ${RECUSA_DE_OUTRO_CAMPO.message} (código ${RECUSA_DE_OUTRO_CAMPO.code})`,
     ]);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBe(MENSAGEM_DA_API);
   });

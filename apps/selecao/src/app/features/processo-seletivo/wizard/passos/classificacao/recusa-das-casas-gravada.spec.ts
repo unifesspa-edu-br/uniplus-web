@@ -39,7 +39,10 @@ describe('recusa das casas de arredondamento na gravação da classificação', 
     const resultado = await recusar('Mensagem inventada sobre as casas.');
 
     expect(resultado.messages).toEqual([
-      naFormula('Casas de arredondamento', 'Mensagem inventada sobre as casas.'),
+      naFormula(
+        'Casas decimais',
+        `Mensagem inventada sobre as casas. (código ${CODIGO_DAS_CASAS})`,
+      ),
     ]);
     expect(store.classificacao.recusaDasCasasArredondamento()).toBe(
       'Mensagem inventada sobre as casas.',

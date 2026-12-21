@@ -68,7 +68,9 @@ describe('recusa por um critério de desempate já gravado', () => {
       { field: 'resolucaoPesoAreaEnem', code: FORA_DO_QUADRO, message: MENSAGEM_FORA_DO_QUADRO },
     ]);
 
-    expect(resultado.messages).toEqual([naResolucao(MENSAGEM_FORA_DO_QUADRO)]);
+    expect(resultado.messages).toEqual([
+      naResolucao(`${MENSAGEM_FORA_DO_QUADRO} (código ${FORA_DO_QUADRO})`),
+    ]);
     // Guardada à parte da recusa da resolução, e mostrada sob o mesmo campo.
     expect(store.classificacao.recusaPeloDesempatePorArea()).toBe(MENSAGEM_FORA_DO_QUADRO);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBeNull();
@@ -90,7 +92,9 @@ describe('recusa por um critério de desempate já gravado', () => {
       { field: 'resolucaoPesoAreaEnem', code: SEM_QUADRO, message: MENSAGEM_SEM_QUADRO },
     ]);
 
-    expect(resultado.messages).toEqual([naResolucao(MENSAGEM_SEM_QUADRO)]);
+    expect(resultado.messages).toEqual([
+      naResolucao(`${MENSAGEM_SEM_QUADRO} (código ${SEM_QUADRO})`),
+    ]);
     expect(store.classificacao.recusaPeloDesempatePorArea()).toBe(MENSAGEM_SEM_QUADRO);
   });
 
@@ -118,10 +122,36 @@ describe('recusa por um critério de desempate já gravado', () => {
       { field: 'baseadoEmEnem', code: SEM_QUADRO, message: MENSAGEM_SEM_QUADRO },
     ]);
 
-    expect(resultado.messages).toEqual([naResolucao(MENSAGEM_SEM_QUADRO)]);
+    expect(resultado.messages).toEqual([
+      naResolucao(`${MENSAGEM_SEM_QUADRO} (código ${SEM_QUADRO})`),
+    ]);
     expect(store.classificacao.recusaPeloDesempatePorArea()).toBe(MENSAGEM_SEM_QUADRO);
     expect(store.classificacao.recusaDaResolucaoPesoAreaEnem()).toBeNull();
   });
+
+  it.each(['formula', 'eliminacao'] as const)(
+    'sem causas e sem explicação, mostra o detalhe no passo %s',
+    async (passo) => {
+      prepararClassificacaoLocalComResolucao();
+      const gravacao = TestBed.inject(GravacaoDaClassificacao).gravar(passo);
+      controller
+        .expectOne((requisicao) => requisicao.url.endsWith('/classificacao'))
+        .flush(
+          {
+            title: 'Título da recusa.',
+            detail: 'Detalhe da recusa.',
+            code: 'desconhecido',
+            status: 422,
+          },
+          {
+            status: 422,
+            statusText: 'Unprocessable Entity',
+            headers: { 'content-type': 'application/problem+json' },
+          },
+        );
+      expect((await gravacao).messages).toEqual(['Detalhe da recusa.']);
+    },
+  );
 
   it('sem causa de campo, só a raiz, mostra o texto genérico e não o título da raiz', async () => {
     const resultado = await recusar(SEM_QUADRO, []);
@@ -160,7 +190,10 @@ describe('recusa por um critério de desempate já gravado', () => {
       { field: 'nomeDoProcesso', code: 'outro', message: 'Outro.' },
     ]);
 
-    expect(resultado.messages).toEqual([naResolucao(MENSAGEM_SEM_QUADRO), 'Outro.']);
+    expect(resultado.messages).toEqual([
+      naResolucao(`${MENSAGEM_SEM_QUADRO} (código ${SEM_QUADRO})`),
+      'Outro. (código outro)',
+    ]);
   });
 
   describe('o reenvio limpa as recusas anteriores', () => {
@@ -237,8 +270,8 @@ describe('recusa por um critério de desempate já gravado', () => {
 
       const naEscala = `Escala da nota final, no passo ${NOME_DO_PASSO_DA_FORMULA}`;
       expect(resultado.messages).toEqual([
-        `${naEscala}: ${MENSAGEM_SEM_QUADRO}`,
-        `${naEscala}: Mensagem inventada da escala.`,
+        `${naEscala}: ${MENSAGEM_SEM_QUADRO} (código ${SEM_QUADRO})`,
+        `${naEscala}: Mensagem inventada da escala. (código outra)`,
       ]);
       const daEscala = `${MENSAGEM_SEM_QUADRO} Mensagem inventada da escala.`;
       expect(store.classificacao.recusaDaEscalaDaNotaFinal()).toBe(daEscala);
