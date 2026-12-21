@@ -41,10 +41,11 @@ let semente = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-dialog
+      #dialogo
       [visible]="designacao() !== null"
       (visibleChange)="fechar($event)"
       heading="Revogar a designação"
-      [dismissible]="!envio().enviando()"
+      [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
     >
       <div [id]="idDoCorpo">
         <sel-recusa-no-dialogo
@@ -59,15 +60,12 @@ let semente = 0;
           novo e confirmar a composição.
         </p>
       </div>
-      <p role="status" class="sr-only" [id]="idDoCorpo + '-andamento'">
-        {{ envio().enviando() ? 'Revogando a designação…' : '' }}
-      </p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
           [attr.aria-disabled]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -77,7 +75,7 @@ let semente = 0;
           class="btn btn--danger"
           [attr.aria-disabled]="envio().enviando() ? 'true' : null"
           [attr.aria-busy]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="revogar()"
         >
           @if (envio().enviando()) {
@@ -90,6 +88,7 @@ let semente = 0;
   `,
 })
 export class RevogarDesignacaoDialogComponent {
+  protected readonly fraseDaOperacao = 'Aguarde a revogação da designação terminar.';
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 
   readonly local = input.required<LocalDaBanca>();
