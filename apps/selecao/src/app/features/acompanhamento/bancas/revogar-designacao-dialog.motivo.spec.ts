@@ -60,7 +60,12 @@ describe('Motivos de indisponibilidade na revogação', () => {
     expect(cancelar.disabled).toBe(false);
     expect(cancelar.getAttribute('aria-disabled')).toBe('true');
     const descricao = document.getElementById(cancelar.getAttribute('aria-describedby') ?? '');
-    expect(descricao?.textContent?.trim()).toBe('Revogando a designação…');
+    expect(descricao?.id).toBe(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[aria-label="Fechar"]')
+        ?.getAttribute('aria-describedby'),
+    );
+    expect(descricao?.textContent?.trim()).toBe('Aguarde a revogação da designação terminar.');
     cancelar.click();
     expect(fixture.componentInstance.designacao()).not.toBeNull();
   });
@@ -83,7 +88,12 @@ describe('Motivos de indisponibilidade na revogação', () => {
     expect(id).toBeTruthy();
     const descricao = document.getElementById(id ?? '');
     expect(descricao?.id).toBe(id);
-    expect(descricao?.textContent?.trim()).toBe('Revogando a designação…');
+    expect(id).toBe(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[aria-label="Fechar"]')
+        ?.getAttribute('aria-describedby'),
+    );
+    expect(descricao?.textContent?.trim()).toBe('Aguarde a revogação da designação terminar.');
   });
 
   it('permite cancelar ou repetir após resposta incerta', async () => {
