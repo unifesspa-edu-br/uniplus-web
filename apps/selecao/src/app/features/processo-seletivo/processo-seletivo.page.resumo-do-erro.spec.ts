@@ -44,6 +44,6 @@ describe('ProcessoSeletivoPage — resumo do erro do passo', () => {
     expect(referencia.textContent).toContain('uniplus.selecao.exemplo');
     expect(referencia.closest('[role="alert"]')).toBeNull();
     expect(referencia.closest('.step-error')).not.toBeNull();
-    expect(tela.querySelector('.step-error')?.hasAttribute('role')).toBe(false);
+    expect(tela.querySelector('.step-error')?.getAttribute('role')).toBe('group');
   });
 });

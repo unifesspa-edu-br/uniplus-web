@@ -86,6 +86,15 @@
   margin-bottom: var(--space-5);
 }
 
+.step-error:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.step-error__list li {
+  overflow-wrap: anywhere;
+}
+
 .step-error i {
   flex-shrink: 0;
   margin-top: 2px;

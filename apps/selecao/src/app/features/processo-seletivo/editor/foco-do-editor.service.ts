@@ -1,4 +1,5 @@
 import { ElementRef, Injectable, effect, inject } from '@angular/core';
+import { prefereMovimentoReduzido } from '@uniplus/shared-ui/components';
 
 import type { PassoDoWizard } from '../wizard/passo-do-wizard';
 import { IDS_DO_MOTIVO_DA_EDICAO } from './motivos-da-edicao-do-processo';
@@ -127,7 +128,7 @@ export class FocoDoEditor {
       const topoScroller = scroller.getBoundingClientRect().top;
       scroller.scrollTo({
         top: scroller.scrollTop + (topoAlerta - topoScroller) - reservaTopo,
-        behavior: 'smooth',
+        behavior: prefereMovimentoReduzido() ? 'auto' : 'smooth',
       });
     } catch {
       // jsdom não implementa scrollTo(options); o foco não pode ser bloqueado.
