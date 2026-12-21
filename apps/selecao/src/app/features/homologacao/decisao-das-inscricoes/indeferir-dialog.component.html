@@ -1,4 +1,9 @@
-<ui-dialog [(visible)]="aberto" heading="Indeferir inscrição" [dismissible]="!envio.enviando()">
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  heading="Indeferir inscrição"
+  [operacaoEmCurso]="envio.enviando() ? fraseDaOperacao : null"
+>
   <div [id]="idDoCorpo">
     <sel-recusa-no-dialogo
       [id]="identificadores.aviso"
@@ -48,15 +53,12 @@
       />
     </fieldset>
   </div>
-  <p role="status" class="sr-only" [id]="identificadores.andamento">
-    {{ envio.enviando() ? 'Registrando o parecer…' : '' }}
-  </p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
       [attr.aria-disabled]="envio.enviando() ? 'true' : null"
-      [attr.aria-describedby]="envio.enviando() ? identificadores.andamento : null"
+      [attr.aria-describedby]="envio.enviando() ? dialogo.idDaOperacao : null"
       (click)="cancelar()"
     >
       Cancelar
