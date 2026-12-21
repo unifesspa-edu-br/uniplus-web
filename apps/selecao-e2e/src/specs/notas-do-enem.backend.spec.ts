@@ -111,7 +111,7 @@ test.describe('Notas do ENEM contra a API real', () => {
     await envio.getByLabel('Edição do ENEM').selectOption(EDICAO);
     await escolherLeiauteSeHouverOpcoes(envio, 'Leiaute do arquivo de envio');
     await envio.getByRole('button', { name: 'Gerar envio' }).click();
-    await expect(envio.getByText(/^Envio gerado:/)).toBeVisible();
+    await expect(envio.getByText('Envio gerado:')).toBeVisible();
     const download = page.waitForEvent('download');
     await envio.getByRole('button', { name: 'Baixar parte 1' }).click();
     const arquivo = await download;
