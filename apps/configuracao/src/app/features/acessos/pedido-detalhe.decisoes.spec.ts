@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { signal } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -68,8 +69,9 @@ describe('PedidoDetalhePage — decisões', () => {
 
     expect(confirmar.getAttribute('aria-busy')).toBe('true');
     expect(confirmar.getAttribute('aria-disabled')).toBe('true');
-    expect(dialogo.querySelector('[role="status"]')?.textContent).toContain('Enviando');
-    expect(botao(dialogo, 'Voltar')?.disabled).toBe(true);
+    esperarOperacaoEmCurso(dialogo, 'Aguarde o envio da decisão terminar.');
+    expect(botao(dialogo, 'Voltar')?.getAttribute('aria-disabled')).toBe('true');
+    expect(botao(dialogo, 'Voltar')?.disabled).toBe(false);
     confirmar.click();
     expect(api.aprovar).toHaveBeenCalledTimes(1);
 
@@ -239,8 +241,9 @@ describe('PedidoDetalhePage — decisões', () => {
     const botao = host.querySelector<HTMLButtonElement>('cfg-motivo-dialog .btn--danger');
     expect(campo?.matches(':disabled')).toBe(true);
     expect(botao?.getAttribute('aria-disabled')).toBe('true');
-    expect(host.querySelector('cfg-motivo-dialog [role="status"]')?.textContent).toContain(
-      'Enviando decisão',
+    esperarOperacaoEmCurso(
+      dialogoDeMotivo(host) as Element,
+      'Aguarde o envio da decisão terminar.',
     );
     botao?.click();
     void edicao.recusar(signal(true));

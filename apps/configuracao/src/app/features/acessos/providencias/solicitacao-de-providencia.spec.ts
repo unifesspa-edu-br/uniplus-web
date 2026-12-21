@@ -1,4 +1,5 @@
 import { TipoDaProvidencia } from '@uniplus/shared-data/autorizacao';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -90,6 +91,71 @@ describe('Solicitar providência a partir da concessão', () => {
       .find((b) => b.textContent?.trim() === 'Solicitar providência')
       ?.click();
   }
+
+  function controles() {
+    const raiz = dialogo();
+    const fechar = raiz.querySelector<HTMLButtonElement>(
+      '[aria-label="Fechar"]',
+    ) as HTMLButtonElement;
+    const cancelar = raiz.querySelector<HTMLButtonElement>(
+      '.uni-dialog__footer .btn--tertiary',
+    ) as HTMLButtonElement;
+    const principal = raiz.querySelector<HTMLButtonElement>(
+      '.uni-dialog__footer .btn--primary',
+    ) as HTMLButtonElement;
+    return { raiz, fechar, cancelar, principal };
+  }
+
+  async function iniciarEnvio() {
+    await abrir([CONSULTAR, SOLICITAR]);
+    await preencher('Retirada do acesso', FUNDAMENTO);
+    confirmar();
+    await assentar();
+    return tela.http.expectOne(ROTA);
+  }
+
+  it('associa os botões à descrição durante o envio', async () => {
+    const envio = await iniciarEnvio();
+    const { raiz, fechar, cancelar, principal } = controles();
+    esperarOperacaoEmCurso(raiz, 'Aguarde o envio da solicitação de providência terminar.');
+    expect(cancelar.hasAttribute('disabled')).toBe(false);
+    expect(cancelar.getAttribute('aria-disabled')).toBe('true');
+    expect(principal.getAttribute('aria-disabled')).toBe('true');
+    expect(principal.getAttribute('aria-busy')).toBe('true');
+    expect(cancelar.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
+    expect(principal.getAttribute('aria-describedby')).toBe(
+      fechar.getAttribute('aria-describedby'),
+    );
+    envio.flush(...problema(409, 'uniplus.autorizacao.providencia.ja_ha_aberta'));
+    await assentar();
+  });
+
+  it('impede o fechamento e a repetição durante o envio', async () => {
+    const envio = await iniciarEnvio();
+    const { raiz, cancelar, principal } = controles();
+    cancelar.click();
+    raiz.querySelector('dialog')?.dispatchEvent(new Event('cancel', { cancelable: true }));
+    principal.click();
+    await assentar();
+    expect(raiz.querySelector('dialog')?.hasAttribute('open')).toBe(true);
+    tela.http.expectNone(ROTA);
+    envio.flush(...problema(409, 'uniplus.autorizacao.providencia.ja_ha_aberta'));
+    await assentar();
+  });
+
+  it('permite cancelar fora do envio sem atributos de operação', async () => {
+    await abrir([CONSULTAR, SOLICITAR]);
+    await preencher(null, '');
+    const { raiz, fechar, cancelar, principal } = controles();
+    for (const controle of [fechar, cancelar, principal]) {
+      for (const atributo of ['aria-disabled', 'aria-busy', 'aria-describedby']) {
+        expect(controle.hasAttribute(atributo)).toBe(false);
+      }
+    }
+    cancelar.click();
+    await assentar();
+    expect(raiz.querySelector('dialog')?.hasAttribute('open')).toBe(false);
+  });
 
   it('só quem tem a permissão de solicitar vê o botão, e só na concessão ativa', async () => {
     await abrir([CONSULTAR]);

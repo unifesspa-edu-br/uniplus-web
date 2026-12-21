@@ -28,7 +28,12 @@ let proximoId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../../shared/sobreposicao/sobreposicao.css',
   template: `
-    <ui-dialog [(visible)]="visible" [heading]="heading()" [dismissible]="!enviando()">
+    <ui-dialog
+      #dialogo
+      [(visible)]="visible"
+      [heading]="heading()"
+      [operacaoEmCurso]="enviando() ? 'Aguarde o envio da decisão terminar.' : null"
+    >
       @if (erro()) {
         <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
       }
@@ -52,13 +57,13 @@ let proximoId = 0;
       @if (tentou() && !marcada()) {
         <span class="field__error" [id]="idDoErro">Marque a caixa para confirmar.</span>
       }
-      <p role="status" class="sr-only">{{ enviando() ? 'Enviando decisão…' : '' }}</p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="enviando()"
-          (click)="visible.set(false)"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          (click)="cancelar()"
         >
           Cancelar
         </button>
@@ -67,6 +72,7 @@ let proximoId = 0;
           class="btn btn--danger"
           [attr.aria-disabled]="enviando() ? 'true' : null"
           [attr.aria-busy]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar($event)"
         >
           @if (enviando()) {
@@ -104,6 +110,10 @@ export class ExclusaoDialogComponent {
         this.tentou.set(false);
       });
     });
+  }
+
+  protected cancelar(): void {
+    if (!this.enviando()) this.visible.set(false);
   }
 
   protected confirmar(evento: Event): void {

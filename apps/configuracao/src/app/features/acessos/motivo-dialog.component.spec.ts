@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import { esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { MotivoDialogComponent } from './motivo-dialog.component';
 import { marcarRecusaDoServidor } from '../../shared/formulario';
 
@@ -109,11 +109,15 @@ describe('MotivoDialogComponent', () => {
     expect(campo.matches(':disabled')).toBe(true);
     expect(botao.getAttribute('aria-disabled')).toBe('true');
     expect(botao.getAttribute('aria-busy')).toBe('true');
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('Enviando decisão');
-    expect(
-      (host.querySelector('.uni-dialog__footer .btn--tertiary') as HTMLButtonElement).disabled,
-    ).toBe(true);
-    esperarFecharIndisponivel(host.querySelector('dialog') as HTMLDialogElement);
+    esperarOperacaoEmCurso(host, 'Aguarde o envio da decisão terminar.');
+    const cancelar = host.querySelector('.uni-dialog__footer .btn--tertiary') as HTMLButtonElement;
+    expect(cancelar.disabled).toBe(false);
+    expect(cancelar.getAttribute('aria-disabled')).toBe('true');
+    expect(cancelar.getAttribute('aria-describedby')).toBe(
+      host.querySelector('[aria-label=Fechar]')?.getAttribute('aria-describedby'),
+    );
+    cancelar.click();
+    expect(fixture.componentInstance.aberto()).toBe(true);
     botao.click();
     (host.querySelector('dialog') as HTMLDialogElement).dispatchEvent(
       new Event('cancel', { cancelable: true }),
@@ -121,5 +125,34 @@ describe('MotivoDialogComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.aberto()).toBe(true);
     expect(fixture.componentInstance.motivos).toEqual([]);
+  });
+
+  it('associa os botões à descrição do envio em curso', () => {
+    const { fixture, host, botao } = montar();
+    fixture.componentInstance.enviando.set(true);
+    fixture.detectChanges();
+    esperarOperacaoEmCurso(host, 'Aguarde o envio da decisão terminar.');
+    const fechar = host.querySelector('[aria-label=Fechar]') as HTMLButtonElement;
+    const cancelar = host.querySelector('.uni-dialog__footer .btn--tertiary') as HTMLButtonElement;
+    expect(cancelar.disabled).toBe(false);
+    expect(cancelar.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.getAttribute('aria-busy')).toBe('true');
+    expect(cancelar.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
+    expect(botao.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
+  });
+
+  it('permite cancelar e remove os atributos de operação fora do envio', () => {
+    const { fixture, host, botao } = montar();
+    const fechar = host.querySelector('[aria-label=Fechar]') as HTMLButtonElement;
+    const cancelar = host.querySelector('.uni-dialog__footer .btn--tertiary') as HTMLButtonElement;
+    for (const controle of [fechar, cancelar, botao]) {
+      expect(controle.hasAttribute('aria-disabled')).toBe(false);
+      expect(controle.hasAttribute('aria-describedby')).toBe(false);
+      expect(controle.hasAttribute('aria-busy')).toBe(false);
+    }
+    cancelar.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.aberto()).toBe(false);
   });
 });
