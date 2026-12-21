@@ -37,11 +37,11 @@ export class ConfirmacaoDeRemocaoComponent {
   /** A cor do botão de confirmação: `danger` para o que apaga, `primary` para o que restaura. */
   readonly variante = input<'danger' | 'primary'>('danger');
   /** A operação desta confirmação está em curso. */
-  readonly removendo = input.required<boolean>();
+  readonly operacaoEmCurso = input.required<boolean>();
   /** Frase que o leitor de tela ouve enquanto a operação está em curso. */
   readonly fraseDaOperacao = input<FraseDaOperacao>('Aguarde a remoção terminar.');
   protected readonly fraseDoDialogo = computed(() =>
-    this.removendo() ? this.fraseDaOperacao() : null,
+    this.operacaoEmCurso() ? this.fraseDaOperacao() : null,
   );
   /** O cadastro nomeado antes da mensagem; ausente, só a mensagem aparece. */
   readonly item = input<ItemDaConfirmacao | null>(null);
@@ -56,7 +56,7 @@ export class ConfirmacaoDeRemocaoComponent {
   protected readonly idDaMensagem = `cfg-confirmacao-de-remocao-mensagem-${(sementeDoId += 1)}`;
 
   protected cancelar(): void {
-    if (!this.removendo()) this.aberto.set(false);
+    if (!this.operacaoEmCurso()) this.aberto.set(false);
   }
 
   /**
@@ -64,7 +64,7 @@ export class ConfirmacaoDeRemocaoComponent {
    * Ao confirmar, o foco fica no botão, pois nem todo navegador o dá ao clique.
    */
   protected aoConfirmar(evento: Event): void {
-    if (this.removendo()) {
+    if (this.operacaoEmCurso()) {
       evento.preventDefault();
       return;
     }

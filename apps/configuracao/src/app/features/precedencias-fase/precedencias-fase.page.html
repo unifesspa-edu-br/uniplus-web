@@ -64,7 +64,7 @@
   rotulo="Remover"
   [(aberto)]="edicao.confirmando"
   [mensagem]="edicao.mensagemDaConfirmacao()"
-  [removendo]="edicao.gravando()"
+  [operacaoEmCurso]="edicao.gravando()"
   [erro]="edicao.erroRemocao()"
   [anuncio]="edicao.anuncioDaRemocao()"
   (confirmar)="edicao.removerConfirmado()"

@@ -77,7 +77,7 @@
   titulo="Remover termo de consentimento"
   [(aberto)]="edicao.confirmRemoverAberto"
   [mensagem]="mensagemDaRemocao()"
-  [removendo]="edicao.removendo()"
+  [operacaoEmCurso]="edicao.removendo()"
   [erro]="edicao.acaoErro()"
   [anuncio]="edicao.anuncioDaRemocao()"
   (confirmar)="edicao.removerConfirmado()"

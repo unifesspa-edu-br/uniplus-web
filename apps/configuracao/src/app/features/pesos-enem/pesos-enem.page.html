@@ -107,7 +107,7 @@ emEdicao = edicao.emEdicao() === resolucao;
   rotulo="Confirmar remoção"
   [(aberto)]="remocao.confirmando"
   [mensagem]="remocao.mensagem()"
-  [removendo]="gravacao.gravando()"
+  [operacaoEmCurso]="gravacao.gravando()"
   [erro]="remocao.erro()"
   [anuncio]="remocao.anuncio()"
   (abertoChange)="aoMudarConfirmacao($event)"

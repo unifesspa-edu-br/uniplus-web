@@ -52,7 +52,7 @@
   titulo="Remover instituição"
   [(aberto)]="edicao.confirmando"
   mensagem="Você está removendo a Instituição desta plataforma. Esta operação preserva o histórico de auditoria e libera o cadastro de uma nova Instituição. Confirma a remoção?"
-  [removendo]="edicao.removendo()"
+  [operacaoEmCurso]="edicao.removendo()"
   [erro]="edicao.erroDaRemocao()"
   [anuncio]="edicao.anuncioDaRemocao()"
   (confirmar)="edicao.removerConfirmado()"
