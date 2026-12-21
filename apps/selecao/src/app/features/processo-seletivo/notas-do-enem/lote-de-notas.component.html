@@ -203,15 +203,17 @@
       </table>
     </div>
     @if (conflitoAberto(); as conflito) {
-      <div [id]="prefixo + '-detalhe'">
-        <sel-conflito-do-retorno
-          [conflito]="conflito"
-          [escopo]="escopo() ?? escopoInerte"
-          [podeResolver]="podeResolver() && escopo() !== null"
-          [prefixoDoId]="prefixo + '-comparacao'"
-          (fechar)="fecharDetalhe()"
-        />
-      </div>
+      @for (aberto of [conflito]; track aberto.ocorrenciaId) {
+        <div [id]="prefixo + '-detalhe'">
+          <sel-conflito-do-retorno
+            [conflito]="aberto"
+            [escopo]="escopo() ?? escopoInerte"
+            [podeResolver]="podeResolver() && escopo() !== null"
+            [prefixoDoId]="prefixo + '-comparacao'"
+            (fechar)="fecharDetalhe()"
+          />
+        </div>
+      }
     }
     @if (aba.itens.length > itensPorPagina) {
       <div class="lote__rodape">
