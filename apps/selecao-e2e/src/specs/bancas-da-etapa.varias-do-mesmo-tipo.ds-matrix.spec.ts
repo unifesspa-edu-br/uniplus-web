@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { regraComFaixaDeTitulares } from '../fixtures/regra-com-faixa-de-titulares';
 import { CONSEQUENCIAS_DO_DESCUMPRIMENTO } from '../fixtures/vocabularios-da-comprovacao';
 import { bancaDaEtapaDoServidor, idDaBancaGravada } from '../fixtures/cronograma-do-servidor';
 import {
@@ -18,6 +19,8 @@ import {
   botaoDeMover,
   botaoDeRetirar,
   conferirATela,
+  conferirFaixaDeTitulares,
+  DESCRICAO_DA_FAIXA_DE_TITULARES,
   gravarOCronograma,
   reabrirOCronograma,
   listaDaEtapa,
@@ -44,9 +47,27 @@ function entrevistaGravada(ordem: number, posicao: number): BancaDaEtapaLida {
   });
 }
 
+function servidorComFaixaDeTitulares() {
+  return novoServidorDasBancas({
+    bancasDaEtapa: [
+      bancaDaEtapaDoServidor(ENTREVISTA, { regraDeDeliberacao: regraComFaixaDeTitulares() }),
+    ],
+  });
+}
+
 const CODIGO = CONSEQUENCIAS_DO_DESCUMPRIMENTO[0].codigo;
 
 test.describe('Várias bancas do mesmo tipo na etapa — matriz DS @ds', () => {
+  test('explica que um número fixo substitui a faixa de titulares', async ({ page }, testInfo) => {
+    const servidor = servidorComFaixaDeTitulares();
+    await abrirOCronogramaDasBancas(page, testInfo, servidor);
+    await abrirAFase(page);
+    await abrirAEtapa(page);
+    await expect(
+      listaDaEtapa(page).getByLabel('Integrantes titulares'),
+    ).toHaveAccessibleDescription(DESCRICAO_DA_FAIXA_DE_TITULARES);
+    await conferirFaixaDeTitulares(page, listaDaEtapa(page));
+  });
   test('grava e relê a consequência da ausência', async ({ page }, testInfo) => {
     const servidor = novoServidorDasBancas();
     await abrirOCronogramaDasBancas(page, testInfo, servidor);

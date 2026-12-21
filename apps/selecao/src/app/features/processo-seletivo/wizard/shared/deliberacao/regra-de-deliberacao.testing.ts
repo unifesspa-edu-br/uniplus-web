@@ -1,3 +1,4 @@
+import { expect } from 'vitest';
 import { signal } from '@angular/core';
 import { VocabulariosDaDeliberacaoService } from './vocabularios-da-deliberacao.service';
 import {
@@ -85,4 +86,41 @@ export function proverVocabulariosDaDeliberacao() {
       erro: signal(false),
     },
   };
+}
+
+export const REGRA_COM_FAIXA = {
+  ...ATO_INDIVIDUAL,
+  integrantes: '',
+  faixaDeIntegrantes: { minimo: 2, maximo: 4 },
+};
+
+export function conferirDica(elemento: HTMLElement, temFaixa: boolean): void {
+  const campo = elemento.querySelector<HTMLInputElement>('input[id$="-integrantes"]');
+  const dica = elemento.querySelector<HTMLElement>('[id$="-integrantes-dica"]');
+  expect(Boolean(dica)).toBe(temFaixa);
+  if (temFaixa) {
+    expect(dica?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Hoje esta banca tem de 2 a 4 titulares. Um número fixo digitado aqui substitui essa faixa.',
+    );
+    expect(campo?.getAttribute('aria-describedby')).toContain(dica?.id);
+  } else {
+    expect(campo?.getAttribute('aria-describedby')).toBeNull();
+  }
+}
+
+export function digitarEApagar(campo: HTMLInputElement, detectar: () => void): void {
+  campo.value = '3';
+  campo.dispatchEvent(new Event('input'));
+  detectar();
+  campo.value = '';
+  campo.dispatchEvent(new Event('input'));
+  detectar();
+}
+
+export function conferirErroDeTitulares(elemento: HTMLElement, campo: HTMLInputElement): void {
+  expect(elemento.querySelector(`[id="${campo.id}-erro"]`)?.textContent?.trim()).toBe(
+    'Informe quantos titulares a banca tem: um número inteiro, de 1 até 2.147.483.647.',
+  );
+  expect(campo.getAttribute('aria-invalid')).toBe('true');
+  expect(campo.getAttribute('aria-describedby')).toContain(campo.id + '-erro');
 }

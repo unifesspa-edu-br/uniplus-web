@@ -74,6 +74,12 @@
             [attr.aria-invalid]="doIntegrantes.invalido ? 'true' : null"
             (input)="alterar('integrantes', $any($event.target).value)"
           />
+          @if (atual.faixaDeIntegrantes; as faixa) {
+            <p class="field__hint" [attr.id]="id('integrantes') + '-dica'">
+              Hoje esta banca tem de {{ faixa.minimo }} a {{ faixa.maximo }} titulares. Um número
+              fixo digitado aqui substitui essa faixa.
+            </p>
+          }
           @if (doIntegrantes.erro; as mensagem) {
             <p class="field__erro" [attr.id]="id('integrantes') + '-erro'" role="alert">
               {{ mensagem }}
