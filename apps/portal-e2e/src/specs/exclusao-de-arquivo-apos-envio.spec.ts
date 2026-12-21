@@ -122,7 +122,7 @@ test('retira um arquivo após o envio e emite comprovante da correção', async 
     await page.goto(primeiroComprovante);
     await expect(comprovante(page)).toContainText('Envio 1 de 1');
     await page.goto(`/inscricao/${processoId}`);
-    await enviarPeloTeclado(page);
+    await enviarPeloTeclado(page, 'reenvio');
     await esperarComprovanteDoEnvio(page);
     expect(page.url()).not.toBe(primeiroComprovante);
     await expect(comprovante(page)).toContainText('Envio 2 de 2');
