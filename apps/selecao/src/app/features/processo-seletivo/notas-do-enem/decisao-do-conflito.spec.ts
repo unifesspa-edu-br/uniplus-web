@@ -17,6 +17,7 @@ const pedido = {
   alvo: { ocorrenciaId: conflito.ocorrenciaId, ofertaCursoId: conflito.cursos[0].oferta.id },
   numeroDaLinha: 12,
   justificativa: 'Texto reservado',
+  aoAceitar: vi.fn(),
 };
 const decisao = {} as DecisaoVigenteDoConflitoDto;
 const sucesso = apiOk(decisao, 200, new HttpHeaders());
@@ -54,7 +55,7 @@ beforeEach(() => {
 describe('registro da decisão', () => {
   it('relê os conflitos ao registrar', async () => {
     decidir.mockReturnValue(of(sucesso));
-    expect(await registrar.registrar(pedido)).toEqual({ estado: 'registrada', decisao });
+    expect(await registrar.registrar(pedido)).toEqual({ estado: 'registrada' });
     expect(ler).toHaveBeenCalledOnce();
   });
   it.each([

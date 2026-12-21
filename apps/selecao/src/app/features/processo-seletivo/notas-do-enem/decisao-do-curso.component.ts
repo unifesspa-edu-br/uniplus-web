@@ -17,7 +17,11 @@ import type {
   ConflitoDoRetornoDoInepDto,
   EscopoDaEdicaoDoEnem,
 } from '@uniplus/shared-data/selecao';
-import { EscolhaComExplicacaoComponent, TextareaComponent } from '@uniplus/shared-ui/components';
+import {
+  EscolhaComExplicacaoComponent,
+  TextareaComponent,
+  ValorEmConsultaComponent,
+} from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { linhasEscolhiveis, nomeDoCurso, type CursoDoConflito } from './conflito-do-retorno';
@@ -32,6 +36,7 @@ import type { RecusaExplicada } from './recusas-do-enem';
     ReactiveFormsModule,
     EscolhaComExplicacaoComponent,
     TextareaComponent,
+    ValorEmConsultaComponent,
     DateBrPipe,
     AlertaDeRecusaComponent,
   ],
@@ -70,7 +75,18 @@ export class DecisaoDoCursoComponent {
   protected readonly erroJustificativa = signal(false);
   protected readonly enviando = signal(false);
   protected readonly recusa = signal<RecusaExplicada | null>(null);
-  protected readonly registrada = signal<number | null>(null);
+  protected readonly registrada = signal<{
+    ocorrenciaId: string;
+    numeroDaLinha: number;
+    conflitoNaTela: ConflitoDoRetornoDoInepDto;
+  } | null>(null);
+  protected readonly registroNaTela = computed(() => {
+    const registro = this.registrada();
+    return registro?.ocorrenciaId === this.conflito().ocorrenciaId ? registro : null;
+  });
+  protected readonly desatualizada = computed(
+    () => this.registroNaTela()?.conflitoNaTela === this.conflito(),
+  );
   protected readonly nomeDoCurso = nomeDoCurso;
   protected readonly fraseDoMotivo = fraseDoMotivo;
   protected readonly linhasEscolhiveis = linhasEscolhiveis;
@@ -79,6 +95,7 @@ export class DecisaoDoCursoComponent {
   private readonly escolhaCampo = viewChild(EscolhaComExplicacaoComponent);
   private readonly alerta = viewChild(AlertaDeRecusaComponent);
   private readonly tituloVigente = viewChild<ElementRef<HTMLElement>>('tituloVigente');
+  private readonly status = viewChild<ElementRef<HTMLElement>>('status');
   private readonly formulario = viewChild<ElementRef<HTMLElement>>('formulario');
 
   protected escolher(valor: string): void {
@@ -108,9 +125,15 @@ export class DecisaoDoCursoComponent {
       alvo: { ocorrenciaId, ofertaCursoId: ofertaId },
       numeroDaLinha: Number(this.escolha()),
       justificativa: texto.trim(),
+      aoAceitar: (numeroDaLinha) => this.aceitar(ocorrenciaId, ofertaId, numeroDaLinha),
     });
     if (ocorrenciaId === this.conflito().ocorrenciaId && ofertaId === this.curso().oferta.id) {
       this.aplicar(resultado, texto);
+    }
+  }
+  private aceitar(ocorrenciaId: string, ofertaId: string, numeroDaLinha: number): void {
+    if (ocorrenciaId === this.conflito().ocorrenciaId && ofertaId === this.curso().oferta.id) {
+      this.registrada.set({ ocorrenciaId, numeroDaLinha, conflitoNaTela: this.conflito() });
     }
   }
   private validar(): boolean {
@@ -136,7 +159,8 @@ export class DecisaoDoCursoComponent {
     }
     if (this.justificativa.value === texto) this.justificativa.reset();
     this.recusa.set(null);
-    this.registrada.set(resultado.decisao.numeroDaLinha);
-    afterNextRender(() => this.tituloVigente()?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => (this.tituloVigente() ?? this.status())?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 }

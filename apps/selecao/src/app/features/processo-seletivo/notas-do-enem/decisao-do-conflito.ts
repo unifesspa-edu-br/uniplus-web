@@ -16,10 +16,11 @@ export interface PedidoDeDecisao {
   readonly alvo: AlvoDaDecisao;
   readonly numeroDaLinha: number;
   readonly justificativa: string | null;
+  readonly aoAceitar: (numeroDaLinha: number) => void;
 }
 
 export type ResultadoDaDecisao =
-  | { estado: 'registrada'; decisao: DecisaoVigenteDoConflitoDto }
+  | { estado: 'registrada' }
   | { estado: 'recusada'; recusa: RecusaExplicada }
   | { estado: 'ignorada' };
 
@@ -48,17 +49,18 @@ export class DecisaoDoConflito {
       this.api.decidirConflito(pedido.escopo, pedido.alvo, corpo, chave.contexto()),
     );
     this.notas.pedidosDeDecisao.concluir(id, resultado, corpo);
-    return this.aplicar(pedido.escopo, resultado);
+    return this.aplicar(pedido, resultado);
   }
 
   private async aplicar(
-    escopo: EscopoDaEdicaoDoEnem,
+    pedido: PedidoDeDecisao,
     resultado: ApiResult<DecisaoVigenteDoConflitoDto>,
   ): Promise<ResultadoDaDecisao> {
-    if (!mesmoEscopo(this.notas.escolhidoDeRetorno(), escopo)) return { estado: 'ignorada' };
+    if (!mesmoEscopo(this.notas.escolhidoDeRetorno(), pedido.escopo)) return { estado: 'ignorada' };
     if (isApiOk(resultado)) {
+      pedido.aoAceitar(resultado.data.numeroDaLinha);
       await this.notas.conflitosDaEdicao.ler();
-      return { estado: 'registrada', decisao: resultado.data };
+      return { estado: 'registrada' };
     }
     const recusa = explicarRecusa(resultado.problem, 'decisao');
     if (recusa.relerConflitos || falhaIncerta(resultado.problem))
