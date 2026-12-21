@@ -21,7 +21,6 @@ import {
   type LeiauteEscolhido,
 } from '@uniplus/shared-data/selecao';
 
-import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
 import { bloqueioComMotivo } from '../wizard/shared/bloqueio-com-motivo';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import {
@@ -172,14 +171,11 @@ export class EnvioAoInepComponent {
     leiaute: LeiauteEscolhido,
   ): Promise<void> {
     const pedido = identificarPedido(escolhido, leiaute);
-    // Um pedido por vez para cada geração, mesmo que o card tenha saído da tela e voltado: dois
-    // pedidos com a mesma chave em voo disputariam o que fazer com ela ao concluir.
-    if (this.notas.pedidosDeEnvioEmVoo.has(pedido)) return;
-    this.notas.pedidosDeEnvioEmVoo.add(pedido);
+    if (!this.notas.pedidosDoEnvio.iniciar(pedido)) return;
     try {
       await this.pedirEnvio(pedido, escolhido, leiaute);
     } finally {
-      this.notas.pedidosDeEnvioEmVoo.delete(pedido);
+      this.notas.pedidosDoEnvio.liberar(pedido);
     }
   }
 
@@ -188,12 +184,11 @@ export class EnvioAoInepComponent {
     escolhido: EscopoDaEdicaoDoEnem,
     leiaute: LeiauteEscolhido,
   ): Promise<void> {
-    const chave = this.chaveDoPedido(pedido);
+    const chave = this.notas.pedidosDoEnvio.chaveDe(pedido);
     const resultado = await firstValueFrom(
       this.api.gerarEnvio(escolhido, leiaute, chave.contexto()),
     );
-    chave.concluir(resultado);
-    if (!chave.pendente) this.notas.chavesDeEnvioPendentes.delete(pedido);
+    this.notas.pedidosDoEnvio.concluir(pedido, resultado);
     this.aplicarResultado(resultado, escolhido);
   }
 
@@ -206,14 +201,6 @@ export class EnvioAoInepComponent {
     } else if (mesmoEscopo(this.notas.escolhidoDeEnvio(), escolhido)) {
       this.tratarFalhaDoEnvio(resultado.problem);
     }
-  }
-
-  private chaveDoPedido(pedido: string): ChaveRetida {
-    const existente = this.notas.chavesDeEnvioPendentes.get(pedido);
-    if (existente !== undefined) return existente;
-    const nova = new ChaveRetida();
-    this.notas.chavesDeEnvioPendentes.set(pedido, nova);
-    return nova;
   }
 
   private registrarEnvio(envio: GeracaoDeEnvioDto, escolhido: EscopoDaEdicaoDoEnem): void {

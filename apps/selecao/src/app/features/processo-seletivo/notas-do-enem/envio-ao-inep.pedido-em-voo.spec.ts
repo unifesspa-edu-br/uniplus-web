@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
@@ -38,17 +38,18 @@ describe('EnvioAoInepComponent: pedido de geração em voo', () => {
     await escolherEdicao(controller, tela, 'envio');
     const notas = tela.fixture.debugElement.injector.get(NotasDoEnemDoProcesso);
 
+    const iniciar = vi.spyOn(notas.pedidosDoEnvio, 'iniciar');
     botao().click();
     const pedido = controller.expectOne(`${ROTA_EDICAO}/envios-ao-inep`);
-    const emVoo = [...notas.pedidosDeEnvioEmVoo];
-    expect(emVoo).toHaveLength(1);
+    const identificador = iniciar.mock.calls[0][0];
+    expect(notas.pedidosDoEnvio.emAndamento(identificador)).toBe(true);
     pedido.flush(null, { status: 503, statusText: 'Service Unavailable' });
     await tick();
     controller.expectOne((r) => r.method === 'GET').flush([]);
     await tela.fixture.whenStable();
-    expect(notas.pedidosDeEnvioEmVoo.size).toBe(0);
+    expect(notas.pedidosDoEnvio.emAndamento(identificador)).toBe(false);
 
-    notas.pedidosDeEnvioEmVoo.add(emVoo[0]);
+    notas.pedidosDoEnvio.iniciar(identificador);
     botao().click();
     await tick();
 

@@ -19,12 +19,12 @@ import {
   type TipoDeLeiaute,
 } from '@uniplus/shared-data/selecao';
 
-import { ChaveRetida } from '../wizard/shared/gravacao/chave-retida';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { LENDO, LeiturasEmOrdem, type Leitura } from '../leitura';
 import { ESCOPO_DE_RASCUNHO, escopoDoEnem, type EscopoDoEnem } from './escopo-do-enem';
 import { ultimoEnvio } from './situacao-do-envio';
+import { PedidosComChave } from './pedidos-com-chave';
 
 /** O pedido ainda é do escopo em tela: a resposta de um escopo trocado não se aplica ao novo. */
 export function mesmoEscopo(
@@ -114,10 +114,7 @@ export class NotasDoEnemDoProcesso {
    * processo, etapa, edição e leiaute. Ficam aqui, e não no card, que sai da tela enquanto outro
    * processo carrega: voltar a um pedido de resultado incerto repete a chave dele.
    */
-  readonly chavesDeEnvioPendentes = new Map<string, ChaveRetida>();
-
-  /** As gerações de envio com pedido em voo, no mesmo formato de chave das pendentes. */
-  readonly pedidosDeEnvioEmVoo = new Set<string>();
+  readonly pedidosDoEnvio = new PedidosComChave();
 
   readonly processoId = signal<string | null>(null);
   readonly processo = signal<Leitura<ProcessoSeletivoDto>>(LENDO);
