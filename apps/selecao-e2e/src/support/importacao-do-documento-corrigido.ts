@@ -3,6 +3,7 @@ import { arquivoComTexto } from './arquivo-da-importacao';
 import { rascunhos } from '../fixtures/publicacao-do-rascunho';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { CORS_HEADERS } from './api-da-revisao';
+import { prepararSeletorDeArquivo } from './seletor-de-arquivo';
 
 export const botaoImportarDocumentoCorrigido = (pagina: Page) =>
   pagina.getByRole('button', { name: 'Importar documento corrigido', exact: true });
@@ -18,9 +19,9 @@ export function documentoCorrigido(texto: string, nome: string): string {
 }
 
 export async function escolherDocumentoCorrigido(pagina: Page, texto: string): Promise<void> {
+  const escolha = prepararSeletorDeArquivo(pagina);
   const importar = botaoImportarDocumentoCorrigido(pagina);
   await expect(importar).toBeEnabled();
-  const escolha = pagina.waitForEvent('filechooser');
   await importar.click();
   await (await escolha).setFiles(arquivoComTexto(texto));
 }

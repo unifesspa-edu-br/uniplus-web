@@ -19,6 +19,7 @@ import {
 } from '../fixtures/publicacao-do-rascunho';
 import { acharNaListagem, chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
+import { prepararSeletorDeArquivo } from '../support/seletor-de-arquivo';
 
 const PESSOA = 'betina.neves';
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
@@ -32,10 +33,10 @@ function documentoForaDoFormato(texto: string): string {
 }
 
 async function escolherArquivoPeloTeclado(pagina: Page, texto: string): Promise<Response> {
+  const escolha = prepararSeletorDeArquivo(pagina);
   const botao = pagina.getByRole('button', { name: 'Importar documento' });
   await botao.focus();
   await expect(botao).toBeFocused();
-  const escolha = pagina.waitForEvent('filechooser');
   const resposta = pagina.waitForResponse(respostaDaImportacao);
   await pagina.keyboard.press('Enter');
   await (await escolha).setFiles(arquivoComTexto(texto));
