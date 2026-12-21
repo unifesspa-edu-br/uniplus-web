@@ -66,7 +66,16 @@ function conteudo(caminho: string, pendencias: boolean): unknown {
   return Object.entries(respostas).find(([final]) => caminho.endsWith(final))?.[1];
 }
 
-type OpcoesDaApi = { pendencias: boolean; statusPublicacao: number; importar: boolean };
+type OpcoesDePreparacao = {
+  statusPublicacao?: number;
+  importar?: boolean;
+  segurarPublicacao?: Promise<void>;
+};
+type OpcoesDaApi = OpcoesDePreparacao & {
+  pendencias: boolean;
+  statusPublicacao: number;
+  importar: boolean;
+};
 
 async function responderEnvio(route: Route, corpo: unknown, status: number): Promise<void> {
   await route.fulfill({
@@ -87,6 +96,7 @@ async function atenderEnvio(route: Route, opcoes: OpcoesDaApi): Promise<void> {
   if (opcoes.importar && importacao) {
     return responderEnvio(route, { id: PROCESSO_ID, revisao: 1, diagnosticos: CAUSAS }, 201);
   }
+  if (publicacao) await opcoes.segurarPublicacao;
   const status = publicacao ? opcoes.statusPublicacao : 422;
   const corpo = status === 503 ? { title: 'Serviço indisponível', status } : recusa;
   return responderEnvio(route, corpo, status);
@@ -102,12 +112,10 @@ async function atender(route: Route, opcoes: OpcoesDaApi): Promise<void> {
   return responderCom(route, corpo, CABECALHOS);
 }
 
-function configurarApi(
-  pendencias: boolean,
-  opcoes: { statusPublicacao?: number; importar?: boolean },
-): OpcoesDaApi {
+function configurarApi(pendencias: boolean, opcoes: OpcoesDePreparacao): OpcoesDaApi {
   return {
     pendencias,
+    segurarPublicacao: opcoes.segurarPublicacao,
     statusPublicacao: opcoes.statusPublicacao ?? 422,
     importar: opcoes.importar ?? false,
   };
@@ -121,7 +129,7 @@ export async function prepararRascunho(
   page: Page,
   projeto: string,
   pendencias = false,
-  opcoes: { statusPublicacao?: number; importar?: boolean } = {},
+  opcoes: OpcoesDePreparacao = {},
 ): Promise<void> {
   await prepararARevisao(page, projeto);
   const configuracao = configurarApi(pendencias, opcoes);
