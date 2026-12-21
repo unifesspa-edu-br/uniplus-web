@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
-import { DialogComponent } from '@uniplus/shared-ui/components';
+import { DialogComponent, IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 
 /** O cadastro que a confirmação nomeia: a frase de abertura, o nome em negrito e, se houver, o código. */
 export interface ItemDaConfirmacao {
@@ -24,7 +24,7 @@ let sementeDoId = 0;
 @Component({
   selector: 'cfg-confirmacao-de-remocao',
   standalone: true,
-  imports: [DialogComponent],
+  imports: [DialogComponent, IndisponivelPeloMotivoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './confirmacao-de-remocao.component.html',
   styleUrl: '../sobreposicao/sobreposicao.css',

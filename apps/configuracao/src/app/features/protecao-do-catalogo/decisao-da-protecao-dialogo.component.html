@@ -98,8 +98,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [attr.aria-disabled]="decidindo() ? 'true' : null"
-      [attr.aria-describedby]="decidindo() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="decidindo() ? dialogo.idDaOperacao : null"
       (click)="fechar.emit()"
     >
       Cancelar
@@ -109,9 +108,8 @@
       class="btn"
       [class.btn--danger]="decisao() === decisoes.DEVOLUCAO"
       [class.btn--primary]="decisao() !== decisoes.DEVOLUCAO"
-      [attr.aria-disabled]="decidindo() ? 'true' : null"
+      [uiIndisponivelPeloMotivo]="decidindo() ? dialogo.idDaOperacao : null"
       [attr.aria-busy]="decidindo() ? 'true' : null"
-      [attr.aria-describedby]="decidindo() ? dialogo.idDaOperacao : null"
       (click)="decidindo() ? $event.preventDefault() : enviar()"
     >
       @if (decidindo()) {

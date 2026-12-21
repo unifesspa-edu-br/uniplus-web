@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DialogComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import type { DiaNaoUtilFormGroup } from './calendario-dias-uteis.util';
 import { DiaNaoUtilCamposComponent } from './dia-nao-util-campos.component';
@@ -13,6 +18,7 @@ import { DiaNaoUtilCamposComponent } from './dia-nao-util-campos.component';
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,
+    IndisponivelPeloMotivoDirective,
     SpinnerComponent,
     DiaNaoUtilCamposComponent,
   ],

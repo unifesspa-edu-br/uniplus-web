@@ -30,7 +30,12 @@ import {
   type ItemDaProtecaoDoCatalogoDto,
   type SolicitacaoDaProtecaoDto,
 } from '@uniplus/shared-data/configuracao';
-import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DialogComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 import { temCausasDeRecusa } from '../formulario';
 import { nomeDoCadastro } from './protecao-de-dados';
 
@@ -46,7 +51,7 @@ const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${i
 @Component({
   selector: 'cfg-solicitacao-da-protecao-dialog',
   standalone: true,
-  imports: [AlertComponent, DialogComponent, SpinnerComponent],
+  imports: [AlertComponent, DialogComponent, IndisponivelPeloMotivoDirective, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../sobreposicao/sobreposicao.css', './solicitacao-da-protecao.dialog.css'],
   template: `
@@ -145,8 +150,7 @@ const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${i
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -155,9 +159,8 @@ const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${i
           type="button"
           class="btn btn--primary"
           [disabled]="!enviando() && marcados().length === 0"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           [attr.aria-busy]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
           (click)="enviar()"
         >
           @if (enviando()) {
