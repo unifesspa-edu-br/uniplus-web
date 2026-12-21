@@ -101,4 +101,5 @@ export { NomeSocialPipe } from './pipes/nome-social.pipe';
 // Directives
 export { CpfMaskDirective } from './directives/cpf-mask.directive';
 export { RolagemFocavelDirective } from './components/rolagem-focavel/rolagem-focavel.directive';
+export { IndisponivelPeloMotivoDirective } from './components/indisponivel-pelo-motivo/indisponivel-pelo-motivo.directive';
 export { ValorLegivelDirective } from './components/valor-legivel/valor-legivel.directive';
