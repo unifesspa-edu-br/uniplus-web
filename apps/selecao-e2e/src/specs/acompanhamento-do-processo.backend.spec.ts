@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
+  PRAZO_DA_RESPOSTA_DA_API_REAL_MS,
   entrarComoPersona,
   garantirConcessao,
   assertReflowContract,
@@ -17,10 +18,13 @@ const QUEM_CONFIGURA = 'thiago.silva';
 const QUEM_SO_ACOMPANHA = 'vera.pereira';
 const QUEM_NAO_TEM_PERMISSAO = 'sergio.dias';
 const INEXISTENTE = '99999999-9999-4999-8999-999999999999';
-const AVISO = 'Não há informações de acompanhamento disponíveis no momento';
+const AVISO_PROVISORIO = 'Não há informações de acompanhamento disponíveis no momento';
 
 const PERFIS = [
-  { persona: QUEM_CONFIGURA, permissoes: ['selecao:processos:configurar'] },
+  {
+    persona: QUEM_CONFIGURA,
+    permissoes: ['selecao:processos:configurar', 'selecao:processos:acompanhar'],
+  },
   { persona: QUEM_SO_ACOMPANHA, permissoes: ['selecao:processos:acompanhar'] },
 ] as const;
 
@@ -31,7 +35,6 @@ async function nomeAcessivelDoProcesso(botao: Locator): Promise<string> {
 }
 
 async function verificarIdentificacaoEAbas(pagina: Page, nomeDoProcesso: string): Promise<void> {
-  await expect(pagina.getByRole('heading', { level: 1, name: nomeDoProcesso })).toBeVisible();
   await expect(pagina.getByRole('tab', { name: 'Acompanhamento' })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -40,12 +43,27 @@ async function verificarIdentificacaoEAbas(pagina: Page, nomeDoProcesso: string)
     'Acompanhamento',
     'Inscrições',
     'Homologação',
+    'Bancas',
     'Notas',
     'Relatórios',
   ]);
   const trilha = pagina.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(trilha).toContainText('Painel de processos');
   await expect(trilha).toContainText(nomeDoProcesso);
+}
+
+async function verificarConteudoDoAcompanhamento(pagina: Page): Promise<void> {
+  await expect(
+    pagina.getByRole('region', { name: 'Indicadores do processo seletivo', exact: true }),
+  ).toBeVisible({ timeout: PRAZO_DA_RESPOSTA_DA_API_REAL_MS });
+  const secao = pagina.getByRole('region', { name: 'Distribuição das inscrições', exact: true });
+  await expect(
+    secao.getByRole('heading', { level: 2, name: 'Distribuição das inscrições', exact: true }),
+  ).toBeVisible();
+  await expect(secao.getByText(/^Consultado em /)).toBeVisible({
+    timeout: PRAZO_DA_RESPOSTA_DA_API_REAL_MS,
+  });
+  await expect(pagina.getByText(AVISO_PROVISORIO)).toHaveCount(0);
 }
 
 async function verificarNavegacaoAteRelatoriosEmTelaEstreita(pagina: Page): Promise<void> {
@@ -83,7 +101,10 @@ test.describe('Acompanhamento do processo seletivo', () => {
     const pagina = await entrarComoPersona(browser, APP, QUEM_SO_ACOMPANHA, url);
 
     for (let vez = 0; vez < 2; vez++) {
-      await expect(pagina.getByText(AVISO)).toBeVisible();
+      await verificarConteudoDoAcompanhamento(pagina);
+      await expect(
+        pagina.getByRole('heading', { level: 1, name: cenario.nomeDoProcesso }),
+      ).toBeVisible();
       await verificarIdentificacaoEAbas(pagina, cenario.nomeDoProcesso);
       await pagina.reload();
     }
@@ -94,7 +115,7 @@ test.describe('Acompanhamento do processo seletivo', () => {
   }) => {
     const pagina = await entrarComoPersona(browser, APP, QUEM_SO_ACOMPANHA, url);
 
-    await expect(pagina.getByText(AVISO)).toBeVisible();
+    await verificarConteudoDoAcompanhamento(pagina);
     await expect(pagina.getByRole('link', { name: 'Editar processo' })).toHaveCount(0);
     await expect(pagina.getByRole('link', { name: 'Publicações' })).toHaveCount(0);
   });
@@ -104,7 +125,7 @@ test.describe('Acompanhamento do processo seletivo', () => {
   }) => {
     const pagina = await entrarComoPersona(browser, APP, QUEM_CONFIGURA, url);
 
-    await expect(pagina.getByText(AVISO)).toBeVisible();
+    await verificarConteudoDoAcompanhamento(pagina);
     await expect(pagina.getByRole('link', { name: 'Editar processo' })).toHaveAttribute(
       'href',
       `/processo-seletivo/${cenario.processoId}`,
@@ -143,12 +164,13 @@ test.describe('Acompanhamento do processo seletivo', () => {
     await expect(
       pagina.getByRole('heading', { name: 'Processo seletivo não encontrado' }),
     ).toBeVisible();
-    await expect(pagina.getByText(AVISO)).toHaveCount(0);
+    await expect(pagina.getByRole('tab')).toHaveCount(0);
 
     await pagina.goto('/acompanhamento/processos/nao-e-um-uuid');
     await expect(
       pagina.getByRole('heading', { name: 'Processo seletivo não encontrado' }),
     ).toBeVisible();
+    await expect(pagina.getByRole('tab')).toHaveCount(0);
     await pagina.getByRole('link', { name: 'Voltar ao painel' }).click();
     await expect(pagina).toHaveURL(/\/dashboard$/);
   });
@@ -177,7 +199,7 @@ test.describe('Acompanhamento do processo seletivo', () => {
     browser,
   }) => {
     const pagina = await entrarComoPersona(browser, APP, QUEM_CONFIGURA, url);
-    await expect(pagina.getByText(AVISO)).toBeVisible();
+    await verificarConteudoDoAcompanhamento(pagina);
 
     expect((await runAxeWcagAA(pagina)).violations).toEqual([]);
 
@@ -212,7 +234,7 @@ test.describe('Acompanhamento do processo seletivo', () => {
     browser,
   }) => {
     const pagina = await entrarComoPersona(browser, APP, QUEM_CONFIGURA, url);
-    await expect(pagina.getByText(AVISO)).toBeVisible();
+    await verificarConteudoDoAcompanhamento(pagina);
 
     await pagina.evaluate(() =>
       window.localStorage.setItem(
@@ -221,7 +243,7 @@ test.describe('Acompanhamento do processo seletivo', () => {
       ),
     );
     await pagina.reload();
-    await expect(pagina.getByText(AVISO)).toBeVisible();
+    await verificarConteudoDoAcompanhamento(pagina);
     await expect(pagina.locator('html')).toHaveAttribute('data-theme', 'contrast');
 
     expect((await runAxeWcagAAAApplicable(pagina)).violations).toEqual([]);
