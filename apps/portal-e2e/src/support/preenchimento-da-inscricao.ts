@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { assertDocumentoSemRolagemVertical } from '@uniplus/shared-e2e';
 import { esperarListaCarregada } from './lista-carregada';
+import { conferirNomeSocialDaConta } from './nome-social-da-conta';
 import {
   EDICAO_DO_ENEM,
   MUNICIPIO_DO_FATOR,
@@ -70,10 +71,7 @@ async function conferirNomesDaConta(page: Page, persona: Persona): Promise<void>
   await expect(nome).toHaveValue(persona.nome);
   await expect(nome).not.toBeEditable();
   await escolher(page, 'Deseja usar nome social', 'Sim');
-  const nomeSocial = campo(page, 'Nome social');
-  await expect(nomeSocial).toHaveValue(persona.nomeSocial ?? '');
-  await expect(nomeSocial).not.toBeEditable();
-  await expect(page.getByText(/^Vem da sua conta e não pode ser alterado aqui\./)).toBeVisible();
+  await conferirNomeSocialDaConta(page, persona.nomeSocial);
 }
 
 async function preencherOrgaoEmissorDoRg(page: Page): Promise<void> {

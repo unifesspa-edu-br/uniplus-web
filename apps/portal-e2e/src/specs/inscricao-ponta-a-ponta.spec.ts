@@ -8,6 +8,7 @@ import {
 } from '../support/leiaute-do-comprovante';
 import { verificarInscricoesAnteriores } from '../support/inscricao-anterior-no-processo';
 import { keycloakLogin } from '../support/keycloak-login';
+import { conferirNomeSocialDaConta, nomeSocialDaConta } from '../support/nome-social-da-conta';
 import {
   conferirEnvioRecusadoComObrigatoriosEmBranco,
   conferirEnvioRecusadoSemONomeDaMae,
@@ -348,7 +349,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     const recusa =
       'Você marcou que deseja usar nome social, mas sua conta não tem nome social cadastrado.';
 
-    await test.step('entra sem nome social na conta e escolhe usá-lo: o campo fica vazio e travado, com a orientação', async () => {
+    await test.step('entra sem nome social na conta e escolhe usá-lo: aparece que não há nome social cadastrado, com a orientação', async () => {
       await page.goto(`/inscricao/${PROCESSO_ID}`);
       await keycloakLogin(page, HELENA.usuario, HELENA.senha, {
         expectRedirectTo: new RegExp(`/inscricao/${PROCESSO_ID}`),
@@ -361,7 +362,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     await test.step('o envio é recusado no campo "Nome social", com o caminho para resolver', async () => {
       await enviarPeloTeclado(page);
       await irParaSecao(page, 'Dados do candidato');
-      await conferirRecusaDoCampo(page, campo(page, 'Nome social'), 'Nome social', recusa);
+      await conferirRecusaDoCampo(page, nomeSocialDaConta(page), 'Nome social', recusa);
       // Só o rascunho se salva: a inscrição já enviada muda apenas por um novo envio.
       await salvarRascunhoSeHouver(page);
     });
@@ -369,9 +370,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     await test.step('cadastra o nome social em Meu perfil e volta à inscrição com ele, sem novo login', async () => {
       await gravarNomeSocialNaConta(page, NOME_SOCIAL_DA_HELENA);
       await irParaSecao(page, 'Dados do candidato');
-      const nomeSocial = campo(page, 'Nome social');
-      await expect(nomeSocial).toHaveValue(NOME_SOCIAL_DA_HELENA);
-      await expect(nomeSocial).not.toBeEditable();
+      await conferirNomeSocialDaConta(page, NOME_SOCIAL_DA_HELENA);
     });
 
     await test.step('o envio sai, e o comprovante registra o uso do nome social da conta', async () => {
