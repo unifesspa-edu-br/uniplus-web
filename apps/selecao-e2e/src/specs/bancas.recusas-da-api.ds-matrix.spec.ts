@@ -95,7 +95,8 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     await page.getByRole('button', { name: /Gravar e avançar/ }).click();
 
     const segunda = bancaDaLista(lista, 'Banca de entrevista 2');
-    await expect(quorumDaVotacao(segunda)).toBeFocused();
+    await expect(page.getByRole('group', { name: 'Há 1 erro no formulário' })).toBeFocused();
+    await expect(quorumDaVotacao(segunda)).not.toBeFocused();
     await expect(quorumDaVotacao(segunda)).toHaveAttribute('aria-invalid', 'true');
     await expect(quorumDaVotacao(bancaDaLista(lista, 'Banca de entrevista 1'))).not.toHaveAttribute(
       'aria-invalid',
@@ -155,7 +156,8 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
         .bancasRequeridas.map((banca) => banca.categoriasDocumentoIds),
     ).toEqual([[RENDA.id], []]);
     const segunda = bancaDaLista(lista, 'Banca de análise documental 2');
-    await expect(segunda.getByRole('group', { name: 'Candidatos atendidos' })).toBeFocused();
+    await expect(page.getByRole('group', { name: 'Há 1 erro no formulário' })).toBeFocused();
+    await expect(segunda.getByRole('group', { name: 'Candidatos atendidos' })).not.toBeFocused();
     await expect(segunda.getByText(mensagem)).toBeVisible();
     await expect(segunda.locator('sel-recusas-do-campo').getByText(mensagem)).toBeVisible();
     await expect(
