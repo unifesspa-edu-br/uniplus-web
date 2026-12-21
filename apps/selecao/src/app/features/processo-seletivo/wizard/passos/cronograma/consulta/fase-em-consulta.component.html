@@ -6,7 +6,7 @@
 
 @if (item.indice > 0 || item.grupo.controls.noMesmoMomentoDaAnterior.value) {
   <ui-valor-em-consulta
-    rotulo="No mesmo momento da anterior"
+    [rotulo]="nomeDoCampoDaFase.noMesmoMomentoDaAnterior"
     [valor]="item.grupo.controls.noMesmoMomentoDaAnterior.value ? 'Sim' : 'Não'"
   />
 }
@@ -39,7 +39,7 @@
   <div class="form-grid">
     <ui-valor-em-consulta
       class="form-grid__full"
-      rotulo="Unidade responsável"
+      [rotulo]="nomeDoCampoDaFase.unidadeResponsavelId"
       seVazio="Sem unidade responsável"
       [valor]="item.unidade"
     />

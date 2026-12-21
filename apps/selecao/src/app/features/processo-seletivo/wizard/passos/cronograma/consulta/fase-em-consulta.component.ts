@@ -1,3 +1,4 @@
+import { NOME_DO_CAMPO_DA_FASE } from '../../fase/nome-do-campo-da-fase';
 import { NOME_DO_CAMPO_DA_ETAPA } from '../nome-do-campo-da-etapa';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
@@ -18,6 +19,7 @@ import { LeituraDaLinhaDoTempo } from '../servicos/leitura-da-linha-do-tempo.ser
 })
 export class FaseEmConsultaComponent {
   protected readonly nome = NOME_DO_CAMPO_DA_ETAPA;
+  protected readonly nomeDoCampoDaFase = NOME_DO_CAMPO_DA_FASE;
   readonly fase = input.required<FaseNaLinhaDoTempo>();
   protected readonly edicao = inject(EdicaoDaEtapa);
   protected readonly leitura = inject(LeituraDaLinhaDoTempo);

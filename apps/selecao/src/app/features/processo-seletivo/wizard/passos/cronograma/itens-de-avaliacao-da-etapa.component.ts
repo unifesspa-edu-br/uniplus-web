@@ -143,12 +143,12 @@ export class ItensDeAvaliacaoDaEtapaComponent {
   /** O nome do item para quem não o vê: o rótulo, ou a posição enquanto ele não tem rótulo. */
   nomeDoItem(item: ItemDeAvaliacaoDaEtapa, indice: number): string {
     const rotulo = item.rotulo.trim();
-    return rotulo === '' ? `Item ${indice + 1}` : rotulo;
+    return rotulo === '' ? nomeDaPosicao('Item', indice) : rotulo;
   }
 
   nomeDoNivel(nivel: NivelDeAtendimentoDaEtapa, indice: number): string {
     const rotulo = nivel.rotulo.trim();
-    return rotulo === '' ? `Nível ${indice + 1}` : rotulo;
+    return rotulo === '' ? nomeDaPosicao('Nível', indice) : rotulo;
   }
 
   acrescentarItem(): void {
