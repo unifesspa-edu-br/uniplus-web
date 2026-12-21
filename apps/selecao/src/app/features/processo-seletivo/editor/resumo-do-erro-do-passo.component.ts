@@ -14,11 +14,11 @@ import type { ErroDoPasso } from '../wizard/processo-seletivo.models';
   imports: [ReferenciaAoSuporteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="step-error">
+    <div class="step-error" role="group" aria-labelledby="resumo-do-erro-do-passo-titulo">
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       <div class="step-error__content">
         <div class="step-error__alerta" role="alert">
-          <strong class="step-error__summary">
+          <strong class="step-error__summary" id="resumo-do-erro-do-passo-titulo">
             @if (erro().mensagens.length === 1) {
               Há 1 erro no formulário
             } @else {

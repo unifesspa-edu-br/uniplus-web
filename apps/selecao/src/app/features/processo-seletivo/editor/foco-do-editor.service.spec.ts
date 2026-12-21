@@ -128,6 +128,19 @@ describe('FocoDoEditor, aviso de pendências', () => {
     await vi.runAllTimersAsync();
   }
 
+  it('respeita a preferência por movimento reduzido ao rolar até o aviso', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true })),
+    );
+    const editor = montar('<div class="step-error"></div>', true);
+    const pagina = paginaDe(editor);
+    pagina.scrollTo = vi.fn();
+    await revelar();
+    expect(pagina.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    vi.unstubAllGlobals();
+  });
+
   it('não faz nada quando não há aviso', async () => {
     montar('<div class="step-pane"><input aria-invalid="true" /></div>');
     await revelar();

@@ -33,6 +33,20 @@ describe('ResumoDoErroDoPassoComponent', () => {
     expect(tela.querySelectorAll('li')).toHaveLength(2);
   });
 
+  it.each([
+    [['Uma.'], 'Há 1 erro no formulário'],
+    [['Uma.', 'Duas.'], 'Há 2 erros no formulário'],
+  ])('associa o nome do grupo ao resumo e anuncia somente a lista', (mensagens, nome) => {
+    const tela = montar({ mensagens, referencias: [] });
+    const grupo = tela.querySelector<HTMLElement>('.step-error');
+    const titulo = tela.querySelector<HTMLElement>('.step-error__summary');
+    expect(grupo?.getAttribute('role')).toBe('group');
+    expect(grupo?.getAttribute('aria-labelledby')).toBe(titulo?.id);
+    expect(titulo?.textContent?.trim()).toBe(nome);
+    expect(tela.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(tela.querySelector('[role="alert"]')).toBe(tela.querySelector('.step-error__alerta'));
+  });
+
   it('sem referência, não mostra o bloco de suporte', () => {
     const tela = montar({ mensagens: ['Falta preencher.'], referencias: [] });
 

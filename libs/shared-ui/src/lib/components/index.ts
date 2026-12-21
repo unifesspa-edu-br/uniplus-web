@@ -19,6 +19,7 @@ export {
 export { BackToTopComponent } from './back-to-top/back-to-top';
 export { BackToTopContainerDirective } from './back-to-top/back-to-top-container.directive';
 export { BackToTopScrollService } from './back-to-top/back-to-top.service';
+export { prefereMovimentoReduzido } from './back-to-top/foco-ao-topo';
 export { BreadcrumbComponent, type UiBreadcrumbItem } from './breadcrumb/breadcrumb';
 export {
   ButtonComponent,
