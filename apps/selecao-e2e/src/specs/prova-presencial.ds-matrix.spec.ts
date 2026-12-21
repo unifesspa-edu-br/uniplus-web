@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { PROCESSO_PUBLICADO_DA_MEDICINA } from '../fixtures/consulta-da-medicina';
 import { ApiDaProvaPresencial, MARABA, PALMAS } from '../support/api-da-prova-presencial';
+import { conferirCaixaDaRecusa } from '../support/caixa-da-recusa-do-passo';
 import { irAoPasso } from '../support/navega-passo';
 import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
@@ -63,9 +64,7 @@ test.describe('Prova presencial — matriz DS @ds', () => {
     const caixa = page
       .locator('.step-error')
       .and(page.getByRole('group', { name: 'Há 1 erro no formulário' }));
-    await expect(caixa).toBeFocused();
-    await esperarRolagem(caixa);
-    await expect(caixa).toBeFocused();
+    await conferirCaixaDaRecusa(caixa);
     await expect(botao).not.toBeFocused();
   });
 
@@ -81,6 +80,10 @@ test.describe('Prova presencial — matriz DS @ds', () => {
       await escolher(page, 'Com prova presencial');
       await adicionar(page, MARABA.nome, 'Marabá (PA)');
       await gravar(page);
+      const lugar = codigo === 'MunicipioRepetido' ? 'Marabá' : 'Municípios de prova';
+      await expect(page.locator('.step-error')).toContainText(
+        `${lugar}: Confira os municípios de prova. (código ProvaPresencial.${codigo}`,
+      );
       const campo = campoDaRecusa(page, codigo);
       await expect(campo).toContainText(`ProvaPresencial.${codigo}`);
       await expect(campo.getByRole('link', { name: /Entenda a recusa/ })).toHaveAttribute(
@@ -89,6 +92,42 @@ test.describe('Prova presencial — matriz DS @ds', () => {
       );
     });
   }
+
+  test('mostra todas as causas na ordem, inclusive a UF e a declaração', async ({ page }, info) => {
+    const api = new ApiDaProvaPresencial();
+    api.recusas = [
+      {
+        field: '/provaPresencial/municipios/0/uf',
+        code: 'ProvaPresencial.Uf',
+        message: 'Confira a UF.',
+      },
+      {
+        field: '/provaPresencial/municipios/0/codigoIbge',
+        code: 'ProvaPresencial.Municipio',
+        message: 'Confira o município.',
+      },
+      {
+        field: '/provaPresencial',
+        code: 'ProvaPresencial.Declaracao',
+        message: 'Confira a declaração.',
+      },
+    ];
+    await abrir(page, info, api);
+    await escolher(page, 'Com prova presencial');
+    await adicionar(page, MARABA.nome, 'Marabá (PA)');
+    await gravar(page);
+    const caixa = page.locator('.step-error');
+    await expect(caixa.getByRole('listitem')).toHaveText([
+      'UF de Marabá: Confira a UF. (código ProvaPresencial.Uf; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.Uf)',
+      'Marabá: Confira o município. (código ProvaPresencial.Municipio; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.Municipio)',
+      'O processo tem prova presencial?: Confira a declaração. (código ProvaPresencial.Declaracao; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.Declaracao)',
+    ]);
+    await conferirCaixaDaRecusa(caixa);
+    await conferirCamposDaRecusa(page);
+    await expect(caixa).not.toContainText(
+      'A mensagem de cada recusa está no campo a que ela se refere.',
+    );
+  });
 
   test('preserva município escolhido quando a busca falha', async ({ page }, info) => {
     const api = new ApiDaProvaPresencial();
@@ -276,22 +315,6 @@ function campoDaRecusa(page: Page, codigo: string) {
     : page.locator('sel-municipios-de-prova');
 }
 
-async function esperarRolagem(caixa: Locator): Promise<void> {
-  let posicaoAnterior = '';
-  let repeticoes = 0;
-  await expect
-    .poll(
-      async () => {
-        const posicao = JSON.stringify(await caixa.boundingBox());
-        repeticoes = posicao === posicaoAnterior ? repeticoes + 1 : 0;
-        posicaoAnterior = posicao;
-        return repeticoes;
-      },
-      { intervals: [100] },
-    )
-    .toBeGreaterThanOrEqual(3);
-}
-
 async function recusarRemocaoConfirmada(page: Page, info: TestInfo): Promise<void> {
   const api = new ApiDaProvaPresencial();
   api.declaracao = { temProvaPresencial: true, municipios: [MARABA] };
@@ -302,4 +325,19 @@ async function recusarRemocaoConfirmada(page: Page, info: TestInfo): Promise<voi
   const dialogo = page.getByRole('dialog', { name: 'Município de prova será removido' });
   await dialogo.getByRole('button', { name: 'Confirmar e gravar' }).click();
   await expect(dialogo).toBeHidden();
+}
+
+async function conferirCamposDaRecusa(page: Page): Promise<void> {
+  const municipio = lista(page).getByRole('listitem');
+  await expect(municipio.getByRole('button', { name: 'Remover Marabá (PA)' })).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await expect(municipio).toContainText('Confira a UF.');
+  await expect(municipio).toContainText('Confira o município.');
+  await expect(page.getByRole('radio', { name: /Com prova presencial/ })).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await expect(page.locator('ui-escolha-com-explicacao')).toContainText('Confira a declaração.');
 }

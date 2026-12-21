@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { conferirCaixaDaRecusa } from '../support/caixa-da-recusa-do-passo';
 import {
   abrirCronograma,
   CODIGO,
@@ -6,23 +7,6 @@ import {
   MENSAGEM,
   TIPO,
 } from '../support/recusa-da-referencia-temporal';
-
-async function esperarRetanguloEstavel(caixa: Locator): Promise<void> {
-  let anterior = '';
-  let repeticoes = 0;
-  await expect
-    .poll(
-      async () => {
-        const retangulo = await caixa.boundingBox();
-        const atual = JSON.stringify(retangulo);
-        repeticoes = atual === anterior ? repeticoes + 1 : 0;
-        anterior = atual;
-        return repeticoes;
-      },
-      { intervals: [100] },
-    )
-    .toBeGreaterThanOrEqual(3);
-}
 
 test.describe('Foco na recusa da gravação do cronograma — matriz DS @ds', () => {
   test.beforeEach(async ({ page }, testInfo) => {
@@ -59,24 +43,6 @@ test.describe('Foco na recusa da gravação do cronograma — matriz DS @ds', ()
 
   test('a caixa fica visível depois da rolagem', async ({ page }) => {
     const caixa = page.locator('.step-error');
-    await esperarRetanguloEstavel(caixa);
-    const posicao = await caixa.evaluate((elemento) => {
-      const retangulo = elemento.getBoundingClientRect();
-      const barra = document.querySelector('.step-bar')?.getBoundingClientRect();
-      const limite = barra && barra.height > 0 ? Math.max(0, barra.bottom) : 0;
-      return {
-        topo: retangulo.top,
-        base: retangulo.bottom,
-        limite,
-        alturaDaTela: window.innerHeight,
-        baseMaxima:
-          retangulo.height <= window.innerHeight - limite
-            ? window.innerHeight + 1
-            : Number.POSITIVE_INFINITY,
-      };
-    });
-    expect(posicao.topo).toBeGreaterThanOrEqual(posicao.limite - 1);
-    expect(posicao.topo).toBeLessThan(posicao.alturaDaTela);
-    expect(posicao.base).toBeLessThanOrEqual(posicao.baseMaxima);
+    await conferirCaixaDaRecusa(caixa);
   });
 });
