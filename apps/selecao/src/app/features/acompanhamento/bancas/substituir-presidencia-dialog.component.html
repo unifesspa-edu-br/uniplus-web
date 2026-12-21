@@ -74,8 +74,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [attr.aria-disabled]="envio().enviando() ? 'true' : null"
-      [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
       (click)="cancelar()"
     >
       Cancelar
@@ -83,9 +82,8 @@
     <button
       type="button"
       class="btn btn--primary"
-      [attr.aria-disabled]="envio().enviando() ? 'true' : null"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
       [attr.aria-busy]="envio().enviando() ? 'true' : null"
-      [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
       (click)="registrar()"
     >
       @if (envio().enviando()) {
