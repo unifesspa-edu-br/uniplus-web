@@ -95,3 +95,10 @@
   background: var(--surface-disabled);
   color: var(--text-muted);
 }
+
+.pager__operacao {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}

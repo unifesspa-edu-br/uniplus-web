@@ -1,11 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
-/**
- * Frase para quem lê a tela quando a lista está ocupada. Mesmo texto de
- * `outra-acao-em-andamento.ts` (aplicativo `selecao`), que o `shared-ui` não
- * pode importar. Quem mudar uma das duas frases muda a outra.
- */
-const ACAO_EM_ANDAMENTO = 'Aguarde a ação em andamento terminar.';
+import { TEXTO_DA_ACAO_EM_ANDAMENTO } from './texto-da-acao-em-andamento';
+
 const PRIMEIRA_PAGINA = 'Você já está na primeira página.';
 const ULTIMA_PAGINA = 'Você já está na última página.';
 
@@ -25,8 +21,9 @@ let proximaInstancia = 0;
 
       Indisponível = aria-disabled + recusa no handler, não disabled: ao chegar
       na última página o botão acionado não pode perder o foco do teclado.
-      O motivo vem por aria-describedby, de frase só para leitor de tela que
-      existe enquanto a razão vale.
+      O motivo vem por aria-describedby. A frase da operação aparece na tela
+      enquanto vale e fica escondida e vazia no resto do tempo; as frases de
+      borda ficam disponíveis só para leitor de tela.
     -->
     <nav class="pager" [attr.aria-label]="navigationLabel()">
       <button
@@ -78,9 +75,15 @@ let proximaInstancia = 0;
       @if (!isDisabled() && !hasNext()) {
         <span class="sr-only" [id]="idDaUltimaPagina">{{ ultimaPagina }}</span>
       }
-      @if (frasePropriaDaOperacao()) {
-        <span class="sr-only" [id]="idDaOperacao">{{ acaoEmAndamento }}</span>
-      }
+      <!-- A região permanente permite anunciar mudanças no motivo. -->
+      <p
+        [class]="classeDaFraseDaOperacao()"
+        aria-live="polite"
+        aria-atomic="true"
+        [id]="idDaOperacao"
+      >
+        {{ fraseDaOperacao() }}
+      </p>
     </nav>
   `,
 })
@@ -124,9 +127,14 @@ export class PagerComponent {
   protected readonly idDaOperacao = `${this.instancia}-acao-em-andamento`;
   protected readonly primeiraPagina = PRIMEIRA_PAGINA;
   protected readonly ultimaPagina = ULTIMA_PAGINA;
-  protected readonly acaoEmAndamento = ACAO_EM_ANDAMENTO;
   protected readonly frasePropriaDaOperacao = computed(
     () => this.isDisabled() && !this.descritoPor(),
+  );
+  protected readonly classeDaFraseDaOperacao = computed(() =>
+    this.frasePropriaDaOperacao() ? 'alert alert--info pager__operacao' : 'sr-only',
+  );
+  protected readonly fraseDaOperacao = computed(() =>
+    this.frasePropriaDaOperacao() ? TEXTO_DA_ACAO_EM_ANDAMENTO : '',
   );
   protected readonly motivoDaOperacao = computed(() =>
     this.isDisabled() ? this.descritoPor() || this.idDaOperacao : null,

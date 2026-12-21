@@ -69,6 +69,7 @@ export {
   ListFooterComponent,
 } from './list-footer/list-footer';
 export { PagerComponent } from './pager/pager';
+export { TEXTO_DA_ACAO_EM_ANDAMENTO } from './pager/texto-da-acao-em-andamento';
 export { RecusaDoCampoComponent, type RecusaDoCampo } from './recusa-do-campo/recusa-do-campo';
 export { RecolhivelComponent } from './recolhivel/recolhivel';
 export { RolagemFocavelDirective } from './rolagem-focavel/rolagem-focavel.directive';
