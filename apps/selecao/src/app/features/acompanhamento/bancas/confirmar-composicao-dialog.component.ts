@@ -54,9 +54,10 @@ let semente = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-dialog
+      #dialogo
       [(visible)]="aberto"
       heading="Confirmar a composição da banca"
-      [dismissible]="!envio().enviando()"
+      [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
     >
       <div [id]="idDoCorpo">
         <sel-recusa-no-dialogo
@@ -75,7 +76,7 @@ let semente = 0;
           style="border: 0; margin: 0; padding: 0; min-width: 0"
           [attr.aria-describedby]="
             envio().enviando()
-              ? idDoCorpo + '-andamento'
+              ? dialogo.idDaOperacao
               : envio().incerta()
                 ? idDoCorpo + '-sem-resposta'
                 : null
@@ -92,15 +93,12 @@ let semente = 0;
           />
         </fieldset>
       </div>
-      <p role="status" class="sr-only" [id]="idDoCorpo + '-andamento'">
-        {{ envio().enviando() ? 'Confirmando a composição…' : '' }}
-      </p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
           [attr.aria-disabled]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -110,7 +108,7 @@ let semente = 0;
           class="btn btn--primary"
           [attr.aria-disabled]="envio().enviando() ? 'true' : null"
           [attr.aria-busy]="envio().enviando() ? 'true' : null"
-          [attr.aria-describedby]="envio().enviando() ? idDoCorpo + '-andamento' : null"
+          [attr.aria-describedby]="envio().enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar()"
         >
           @if (envio().enviando()) {
@@ -123,6 +121,7 @@ let semente = 0;
   `,
 })
 export class ConfirmarComposicaoDialogComponent {
+  protected readonly fraseDaOperacao = 'Aguarde a confirmação da composição terminar.';
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 

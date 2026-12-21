@@ -74,7 +74,10 @@ describe('Motivos de indisponibilidade na confirmação', () => {
     const cancelar = botao(fixture, 'Cancelar');
     expect(cancelar.disabled).toBe(false);
     expect(cancelar.getAttribute('aria-disabled')).toBe('true');
-    expect(descricao(cancelar)).toBe('Confirmando a composição…');
+    expect(descricao(cancelar)).toBe('Aguarde a confirmação da composição terminar.');
+    expect(cancelar.getAttribute('aria-describedby')).toBe(
+      elemento(fixture, '[aria-label="Fechar"]').getAttribute('aria-describedby'),
+    );
     cancelar.click();
     expect(fixture.componentInstance.aberto()).toBe(true);
   });
@@ -94,7 +97,10 @@ describe('Motivos de indisponibilidade na confirmação', () => {
     expect(principal.hasAttribute('aria-describedby')).toBe(false);
     await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await enviar(fixture, http);
-    expect(descricao(principal)).toBe('Confirmando a composição…');
+    expect(descricao(principal)).toBe('Aguarde a confirmação da composição terminar.');
+    expect(principal.getAttribute('aria-describedby')).toBe(
+      elemento(fixture, '[aria-label="Fechar"]').getAttribute('aria-describedby'),
+    );
   });
 
   it('nomeia e descreve o grupo durante o envio', async () => {
@@ -104,7 +110,10 @@ describe('Motivos de indisponibilidade na confirmação', () => {
     expect(grupo.querySelector('legend')?.textContent).toBe(
       'Dados da confirmação da composição da banca',
     );
-    expect(descricao(grupo)).toBe('Confirmando a composição…');
+    expect(descricao(grupo)).toBe('Aguarde a confirmação da composição terminar.');
+    expect(grupo.getAttribute('aria-describedby')).toBe(
+      elemento(fixture, '[aria-label="Fechar"]').getAttribute('aria-describedby'),
+    );
   });
 
   it('explica a resposta incerta antes do grupo', async () => {
@@ -142,7 +151,10 @@ describe('Motivos de indisponibilidade na confirmação', () => {
     expect(repetido.request.body).toEqual(req.request.body);
     const principal = botao(fixture, 'Confirmar composição');
     expect(principal.getAttribute('aria-disabled')).toBe('true');
-    expect(descricao(principal)).toBe('Confirmando a composição…');
+    expect(descricao(principal)).toBe('Aguarde a confirmação da composição terminar.');
+    expect(principal.getAttribute('aria-describedby')).toBe(
+      elemento(fixture, '[aria-label="Fechar"]').getAttribute('aria-describedby'),
+    );
   });
 
   it('leva o foco ao aviso geral após recusa', async () => {
