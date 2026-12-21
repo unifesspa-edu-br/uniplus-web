@@ -5,12 +5,17 @@ import {
   MODALIDADES_DA_MEDICINA,
   OFERTAS_DA_MEDICINA,
   REFERENCIAS_DEMOGRAFICAS_DA_MEDICINA,
-  REGRAS_DE_AJUSTE_DA_MEDICINA,
-  REGRAS_DE_DISTRIBUICAO_DA_MEDICINA,
 } from '../fixtures/medicina/catalogos-da-medicina';
 import { PROCESSO_DA_MEDICINA } from '../fixtures/vagas-da-medicina';
 import { PERMISSOES_DO_LEANDRO } from './permissoes';
 import { irAoPasso } from './navega-passo';
+import {
+  mockarRegrasDoCatalogoDasVagas,
+  ORDEM,
+  QUADRO,
+  REGRA_OCUPACAO,
+  REGRA_QUADRO,
+} from './regras-do-catalogo-das-vagas';
 import { responder, responderCom } from './responder';
 import { instalarPreferencia, temaDoProject } from './tema';
 
@@ -33,13 +38,6 @@ const CORS_HEADERS = {
 
 const ROTA_DE_SIMULACAO = '/distribuicao-vagas/simulacao';
 
-const ORDEM = MODALIDADES_DA_MEDICINA.map((modalidade) => modalidade.codigo);
-const QUADRO = ORDEM.map((modalidadeCodigo, indice) => ({
-  modalidadeCodigo,
-  destinos: indice === 0 ? [] : [ORDEM[0]],
-}));
-const REGRA_OCUPACAO = 'OCUPACAO_MEDICINA';
-const REGRA_QUADRO = 'QUADRO_MEDICINA';
 const PREENCHIMENTO = {
   regraDeOcupacao: { codigo: REGRA_OCUPACAO, versao: '1' },
   regraDoQuadroDeRemanejamento: { codigo: REGRA_QUADRO, versao: '1' },
@@ -47,22 +45,6 @@ const PREENCHIMENTO = {
   ordemDeOcupacao: ORDEM,
   quadroDeRemanejamento: QUADRO,
 };
-
-function regraFechada(codigo: string, tipo: string) {
-  return {
-    codigo,
-    versao: '1',
-    tipo: { codigo: tipo, rotulo: '' },
-    declaracaoDaRegra: {},
-    invariantes: {},
-    baseLegal: '',
-    hash: '',
-    modalidadesAdmitidas: ORDEM,
-    ramoDaDistribuicao: null,
-    ordemDeOcupacao: ORDEM,
-    quadroDeRemanejamento: QUADRO,
-  };
-}
 
 const CATALOGOS_DE_CONFIGURACAO: readonly (readonly [RegExp, readonly unknown[]])[] = [
   [/\/api\/configuracao\/ofertas-curso(\?.*)?$/, OFERTAS_DA_MEDICINA],
@@ -73,15 +55,6 @@ const CATALOGOS_DE_CONFIGURACAO: readonly (readonly [RegExp, readonly unknown[]]
     REFERENCIAS_DEMOGRAFICAS_DA_MEDICINA,
   ],
 ];
-
-/** Cada regra do catálogo é lida pelo tipo; devolver a mesma lista a qualquer tipo mascararia um filtro quebrado. */
-const REGRAS_POR_TIPO: Record<string, readonly unknown[]> = {
-  REGRA_DISTRIBUICAO_VAGAS: REGRAS_DE_DISTRIBUICAO_DA_MEDICINA,
-  REGRA_AJUSTE_DISTRIBUICAO_VAGAS: REGRAS_DE_AJUSTE_DA_MEDICINA,
-  REGRA_OCUPACAO_VAGAS: [regraFechada(REGRA_OCUPACAO, 'REGRA_OCUPACAO_VAGAS')],
-  REGRA_QUADRO_REMANEJAMENTO: [regraFechada(REGRA_QUADRO, 'REGRA_QUADRO_REMANEJAMENTO')],
-  REGRA_MOMENTO_REMANEJAMENTO: [],
-};
 
 /**
  * Abre o passo Vagas do processo da Medicina 2027. O login usa o Keycloak local preparado;
@@ -117,7 +90,7 @@ async function mockarApi(page: Page, opcoes: OpcoesDoPassoDeVagas): Promise<void
   for (const [rota, corpo] of CATALOGOS_DE_CONFIGURACAO) {
     await responder(page, rota, corpo, CORS_HEADERS);
   }
-  await mockarRegrasCatalogo(page);
+  await mockarRegrasDoCatalogoDasVagas(page);
   if (opcoes.catalogos === 'falha') await falharCatalogos(page);
   await mockarProcesso(page, opcoes);
 }
@@ -189,17 +162,6 @@ function processoDaMedicinaComSituacao(status: string) {
       rotulo: status === 'rascunho' ? 'Rascunho' : 'Publicado',
     },
   };
-}
-
-async function mockarRegrasCatalogo(page: Page): Promise<void> {
-  await page.route(/\/api\/selecao\/regras-catalogo(\?.*)?$/, async (route: Route) => {
-    if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: CORS_HEADERS });
-      return;
-    }
-    const tipo = new URL(route.request().url()).searchParams.get('tipo') ?? '';
-    await responderCom(route, REGRAS_POR_TIPO[tipo] ?? [], CORS_HEADERS);
-  });
 }
 
 const CATALOGOS_EM_FALHA =
