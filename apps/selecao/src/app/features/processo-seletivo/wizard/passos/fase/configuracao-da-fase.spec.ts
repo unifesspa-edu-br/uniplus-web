@@ -248,6 +248,25 @@ describe('bancas requeridas e o recorte de competência', () => {
       expect(comRegra(banca(COLEGIADA), banca(ATO_INDIVIDUAL, 'banca-redacao'))).toEqual([]);
     });
 
+    it('cobra titulares ausentes na posição da banca de ato individual', () => {
+      const problemas = comRegra(
+        banca(COLEGIADA),
+        banca({ ...ATO_INDIVIDUAL, integrantes: '' }, 'banca-redacao'),
+      );
+      expect(problemas.map((problema) => problema.campo)).toEqual([
+        'bancasRequeridas.1.integrantes',
+      ]);
+    });
+
+    it('aceita faixa sem número de titulares na banca de ato individual', () => {
+      const regra = {
+        ...ATO_INDIVIDUAL,
+        integrantes: '',
+        faixaDeIntegrantes: { minimo: 3, maximo: 7 },
+      };
+      expect(comRegra(banca(regra))).toEqual([]);
+    });
+
     it('cobra o campo da regra sob a posição da banca que o tem em branco', () => {
       const problemas = comRegra(
         banca(COLEGIADA),

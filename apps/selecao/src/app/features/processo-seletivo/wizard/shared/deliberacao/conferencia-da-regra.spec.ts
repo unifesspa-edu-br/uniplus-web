@@ -1,6 +1,7 @@
 import { CRITERIOS, ENCERRAMENTOS, RESULTADOS } from './regra-de-deliberacao.testing';
 import { describe, expect, it } from 'vitest';
 
+import { alterarRegra } from './regra-de-deliberacao';
 import { problemasDaRegra, problemasDaRegraPorCampo } from './conferencia-da-regra';
 import { ATO_INDIVIDUAL, COLEGIADA, comRegra } from './regra-de-deliberacao.testing';
 
@@ -13,10 +14,100 @@ describe('problemasDaRegra', () => {
     expect(problemasDaRegra(ATO_INDIVIDUAL)).toEqual([]);
   });
 
-  it('não confere localmente o ato individual com composição e votação incompletas', () => {
+  it.each(['1', '2147483647'])('aceita o ato individual com %s titulares', (integrantes) => {
+    expect(campos(comRegra({ integrantes }, ATO_INDIVIDUAL))).toEqual([]);
+  });
+
+  it.each(['', '0', '2,5', '2147483648'])(
+    'cobra titulares inválidos no ato individual: %s',
+    (integrantes) => {
+      expect(problemasDaRegra(comRegra({ integrantes }, ATO_INDIVIDUAL))).toEqual([
+        {
+          campo: 'integrantes',
+          mensagem:
+            'Informe quantos titulares a banca tem: um número inteiro, de 1 até 2.147.483.647.',
+        },
+      ]);
+    },
+  );
+
+  it('aceita faixa sem número de titulares no ato individual', () => {
+    const regra = comRegra(
+      { integrantes: '', faixaDeIntegrantes: { minimo: 3, maximo: 7 } },
+      ATO_INDIVIDUAL,
+    );
+    expect(campos(regra)).toEqual([]);
+  });
+
+  it('cobra número de titulares na colegiada mesmo com faixa', () => {
+    const regra = comRegra(
+      { integrantes: '', faixaDeIntegrantes: { minimo: 3, maximo: 7 } },
+      COLEGIADA,
+    );
+    expect(campos(regra)).toEqual(['integrantes', 'quorum']);
+  });
+
+  it.each([ATO_INDIVIDUAL, COLEGIADA])('trata espaços com faixa como duas formas', (modo) => {
+    const regra = comRegra(
+      { integrantes: '   ', faixaDeIntegrantes: { minimo: 3, maximo: 7 } },
+      modo,
+    );
+    expect(problemasDaRegra(regra).filter((problema) => problema.campo === 'integrantes')).toEqual([
+      {
+        campo: 'integrantes',
+        mensagem: 'Declare só o número de titulares ou só a faixa, não os dois.',
+      },
+    ]);
+  });
+
+  it.each([ATO_INDIVIDUAL, COLEGIADA])('recusa faixa e número de titulares juntos', (modo) => {
+    const regra = comRegra(
+      { integrantes: '3', faixaDeIntegrantes: { minimo: 3, maximo: 7 }, quorum: '3' },
+      modo,
+    );
+    expect(problemasDaRegra(regra)).toEqual([
+      {
+        campo: 'integrantes',
+        mensagem: 'Declare só o número de titulares ou só a faixa, não os dois.',
+      },
+    ]);
+    expect(campos(alterarRegra(regra, 'integrantes', '3'))).toEqual([]);
+  });
+
+  it.each([ATO_INDIVIDUAL, COLEGIADA])('cobra suplentes nos dois modos', (modo) => {
+    expect(campos(comRegra({ suplentes: '' }, modo))).toEqual(['suplentes']);
+    expect(campos(comRegra({ suplentes: '0' }, modo))).toEqual([]);
+    expect(campos(comRegra({ suplentes: '2147483648' }, modo))).toEqual(['suplentes']);
+  });
+
+  it('acumula as recusas de titulares e suplentes no ato individual', () => {
+    expect(campos(comRegra({ integrantes: '', suplentes: '' }, ATO_INDIVIDUAL))).toEqual([
+      'integrantes',
+      'suplentes',
+    ]);
+  });
+
+  it.each(['', '999'])('não cobra votação no ato individual com quórum %s', (quorum) => {
     expect(
-      problemasDaRegra(comRegra({ integrantes: '', suplentes: '', quorum: '2' }, ATO_INDIVIDUAL)),
+      campos(
+        comRegra(
+          { criterio: '', encerramento: '', quorum, desempate: '', semUnanimidade: '' },
+          ATO_INDIVIDUAL,
+        ),
+      ),
     ).toEqual([]);
+  });
+
+  it('não cobra composição nem votação quando o modo é desconhecido', () => {
+    const regra = comRegra({
+      modo: 'DESCONHECIDO' as never,
+      integrantes: '',
+      suplentes: '',
+      criterio: '',
+      encerramento: '',
+      quorum: '',
+    });
+    expect(campos(regra)).toEqual([]);
   });
 
   it('cobra os integrantes quando faltam, são zero ou não são inteiros', () => {

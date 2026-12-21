@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { EtapaPontuada } from '../../processo-seletivo.models';
-import { COLEGIADA } from '../../shared/deliberacao/regra-de-deliberacao.testing';
+import { ATO_INDIVIDUAL, COLEGIADA } from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import {
   catalogoDeFases,
   etapa,
@@ -49,5 +49,20 @@ describe('regra de deliberação das bancas da etapa', () => {
     expect(problemasDaRegra({ ...COLEGIADA, criterio: '' })).toEqual([
       'A regra de deliberação de uma banca da etapa "Entrevista" está incompleta: corrija os campos marcados.',
     ]);
+  });
+  it('cobra titulares ausentes no ato individual da etapa', () => {
+    expect(problemasDaRegra({ ...ATO_INDIVIDUAL, integrantes: '' })).toEqual([
+      'A regra de deliberação de uma banca da etapa "Entrevista" está incompleta: corrija os campos marcados.',
+    ]);
+  });
+
+  it('aceita a faixa sem número de titulares no ato individual da etapa', () => {
+    expect(
+      problemasDaRegra({
+        ...ATO_INDIVIDUAL,
+        integrantes: '',
+        faixaDeIntegrantes: { minimo: 3, maximo: 7 },
+      }),
+    ).toEqual([]);
   });
 });

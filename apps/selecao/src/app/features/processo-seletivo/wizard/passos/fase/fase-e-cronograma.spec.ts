@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { alterarRegra } from '../../shared/deliberacao/regra-de-deliberacao';
+import { ATO_INDIVIDUAL } from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import { faseDoServidor } from '../../shared/cronograma-do-servidor.testing';
 import {
   type ContextoDoCertame,
@@ -203,6 +205,81 @@ describe('a linha do tempo e a superfície da fase sobre o mesmo cronograma', ()
     controller.expectNone(ROTA_FASES);
     controller.expectNone(ROTA_ETAPAS);
   });
+
+  function definirBancaIndividual(regra: typeof ATO_INDIVIDUAL): void {
+    superficie.formulario()?.controls.bancasRequeridas.setValue([
+      {
+        id: null,
+        identificadorLocal: 'banca-1',
+        consequenciaDaAusencia: null,
+        copiaDoTipo: null,
+        tipoBancaId: ID_BANCA_HETERO,
+        categoriasDocumentoIds: [],
+        regraDeDeliberacao: regra,
+      },
+    ]);
+    detectar();
+  }
+
+  it('bloqueia a gravação sem titulares e envia após a correção', async () => {
+    store.processoSeletivoId.set(PROCESSO_ID);
+    comCertame();
+    definirBancaIndividual({ ...ATO_INDIVIDUAL, integrantes: '' });
+    const resultado = await cronograma.persistir();
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages?.join(' ')).toContain('titulares');
+    controller.expectNone(ROTA_FASES);
+    definirBancaIndividual(ATO_INDIVIDUAL);
+    const gravacao = cronograma.persistir();
+    controller.expectOne(ROTA_FASES).flush({}, { status: 500, statusText: 'Erro' });
+    await gravacao;
+  });
+
+  async function conferirConflito(): Promise<void> {
+    const resultado = await cronograma.persistir();
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages?.join(' ')).toContain(
+      'Declare só o número de titulares ou só a faixa, não os dois.',
+    );
+    controller.expectNone(ROTA_FASES);
+    controller.expectNone(ROTA_ETAPAS);
+  }
+
+  async function conferirFormaEnviada(esperado: unknown[]): Promise<void> {
+    const gravacao = cronograma.persistir();
+    const requisicao = controller.expectOne(ROTA_FASES);
+    const corpo = requisicao.request.body as {
+      bancasRequeridas: { regraDeDeliberacao: Record<string, unknown> }[];
+    }[];
+    const enviada = corpo[0].bancasRequeridas[0].regraDeDeliberacao;
+    expect([
+      enviada['integrantes'],
+      enviada['faixaDeIntegrantes'],
+      Object.hasOwn(enviada, 'faixaDeIntegrantes'),
+    ]).toEqual(esperado);
+    requisicao.flush({}, { status: 500, statusText: 'Erro' });
+    await gravacao;
+  }
+
+  it.each([
+    ['3', [3, undefined, false]],
+    ['', [null, { minimo: 2, maximo: 4 }, true]],
+  ])(
+    'bloqueia formas simultâneas e grava após editar titulares para %s',
+    async (valor, esperado) => {
+      store.processoSeletivoId.set(PROCESSO_ID);
+      comCertame();
+      const regra = {
+        ...ATO_INDIVIDUAL,
+        integrantes: '3',
+        faixaDeIntegrantes: { minimo: 2, maximo: 4 },
+      };
+      definirBancaIndividual(regra);
+      await conferirConflito();
+      definirBancaIndividual(alterarRegra(regra, 'integrantes', valor));
+      await conferirFormaEnviada(esperado);
+    },
+  );
 
   it('recusa gravar pela linha do tempo a banca que a fase deixou sem tipo', async () => {
     store.processoSeletivoId.set(PROCESSO_ID);
