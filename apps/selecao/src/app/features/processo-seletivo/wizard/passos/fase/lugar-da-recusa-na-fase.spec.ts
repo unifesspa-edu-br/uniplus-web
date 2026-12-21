@@ -25,6 +25,30 @@ describe('lugar da recusa na fase', () => {
     ['fases[0].produtos[1]', '2. inscricao — Publicação 2'],
     ['fases[0].regraRecurso.prazoValor', '2. inscricao — Prazo de interposição (valor)'],
     ['fases[0].produtos[1].papel', '2. inscricao — Publicação 2 — Papel'],
+    [
+      'fases[0].regraDeHomologacao.resultadoAtoCodigo',
+      '2. inscricao — Resultado que publica a lista de inscrições homologadas',
+    ],
+    ['fases[0].regraDeHomologacao.alternativas[1]', '2. inscricao — Alternativa 2'],
+    [
+      'fases[0].regraDeHomologacao.alternativas[1].condicoes[0].tipo',
+      '2. inscricao — Alternativa 2 — Condição 1 — Tipo da condição',
+    ],
+    ['fases[0].regraDeHomologacao.alternativas[1].condicoes', '2. inscricao'],
+    ['fases[0].regraDeHomologacao.alternativas[9]', '2. inscricao — Alternativa 10'],
+    [
+      'fases[0].regraDeHomologacao.alternativas[1].condicoes[0].edicaoDoExame',
+      '2. inscricao — Alternativa 2 — Condição 1 — Edição do exame',
+    ],
+    [
+      'fases[0].regraDeHomologacao.alternativas[1].condicoes[0].motivoDesfavoravelCodigo',
+      '2. inscricao — Alternativa 2 — Condição 1 — Motivo desfavorável',
+    ],
+    [
+      'fases[0].regraDeHomologacao.alternativas[1].condicoes[0].enquadramento',
+      '2. inscricao — Alternativa 2 — Condição 1 — Para quem a condição vale (opcional)',
+    ],
+    ['fases[0].regraDeHomologacao.alternativas', '2. inscricao'],
     ['fases[0].regraDeHomologacao', '2. inscricao'],
     ['fases[0].bancasRequeridas', '2. inscricao'],
     ['fases[0].produtos', '2. inscricao'],

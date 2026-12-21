@@ -4,6 +4,7 @@ import type { AlternativaDeHomologacao } from '../../../modelos/homologacao.mode
 import { RecusasDoCampoComponent } from '../../../shared/recusas/recusas-do-campo.component';
 import { CondicaoDeHomologacaoComponent } from './condicao-de-homologacao.component';
 import { sufixoDaRecusaDaHomologacao, sufixoDoBotaoDeIncluirCondicao } from './ids-da-homologacao';
+import { nomeDaAlternativa } from './nome-do-controle-da-homologacao';
 import { RegraDeHomologacaoDaFase } from './regra-de-homologacao-da-fase';
 
 /**
@@ -35,6 +36,7 @@ export class AlternativaDeHomologacaoComponent {
   readonly posicao = input.required<number>();
   readonly alternativa = input.required<AlternativaDeHomologacao>();
 
+  protected readonly nomeDaAlternativa = nomeDaAlternativa;
   protected readonly regra = inject(RegraDeHomologacaoDaFase);
 
   /** O campo que a recusa à alternativa inteira nomeia. */
