@@ -6,6 +6,12 @@ import { NotasDoEnemPage } from './notas-do-enem.page';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
 import {
   PROCESSO_ID,
+  ROTA_PROCESSO,
+  ROTA_SNAPSHOT,
+  ROTA_EDICOES,
+  edicaoDoEnem,
+  snapshotVigente,
+  tick,
   ROTA_EDICAO,
   ROTA_LEIAUTES,
   abrirTela,
@@ -111,6 +117,56 @@ describe('NotasDoEnemDoProcesso: leitura em curso do histórico', () => {
 
     await responderALeituraInicial(controller, processo());
     await abertura;
+  });
+
+  const PROCESSO_NOVO_ID = '01960000-0000-7000-0000-0000000005dd';
+
+  async function deixarEdicoesPendentes() {
+    controller.expectOne(ROTA_PROCESSO).flush(processo());
+    await tick();
+    controller.expectOne(ROTA_SNAPSHOT).flush(snapshotVigente());
+    await tick();
+    return controller.expectOne(ROTA_EDICOES);
+  }
+
+  async function responderProcessoNovo() {
+    controller.expectOne(ROTA_PROCESSO.replace(PROCESSO_ID, PROCESSO_NOVO_ID)).flush({
+      ...processo(),
+      id: PROCESSO_NOVO_ID,
+      nome: 'Processo novo',
+    });
+    controller
+      .match((pedido) => pedido.url === ROTA_LEIAUTES)
+      .forEach((pedido) => pedido.flush([]));
+    await tick();
+    controller
+      .expectOne(ROTA_SNAPSHOT.replace(PROCESSO_ID, PROCESSO_NOVO_ID))
+      .flush(snapshotVigente());
+    await tick();
+    controller
+      .expectOne(ROTA_EDICOES.replace(PROCESSO_ID, PROCESSO_NOVO_ID))
+      .flush([edicaoDoEnem('2024')]);
+  }
+
+  function verificarProcessoNovo() {
+    expect(notas.escopo()?.situacao).toBe('pronto');
+    expect(notas.edicoes()).toEqual(['2024']);
+    expect(notas.processoId()).toBe(PROCESSO_NOVO_ID);
+    expect(notas.nomeDoProcesso()).toBe('Processo novo');
+  }
+
+  it('mantém o processo novo quando as edições do processo anterior chegam depois', async () => {
+    const antiga = notas.abrir(PROCESSO_ID);
+    const edicoesAntigas = await deixarEdicoesPendentes();
+    const recente = notas.abrir(PROCESSO_NOVO_ID);
+    await responderProcessoNovo();
+    await recente;
+    verificarProcessoNovo();
+    const escopo = notas.escopo();
+    edicoesAntigas.flush([edicaoDoEnem('2023')]);
+    await antiga;
+    expect(notas.escopo()).toEqual(escopo);
+    verificarProcessoNovo();
   });
 
   it('o histórico de lotes tem a própria marca', async () => {

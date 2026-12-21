@@ -41,9 +41,14 @@ describe('Partes do envio e capacidades', () => {
     capacidadesDaTela.set({
       ...SEM_CAPACIDADES,
       gerarEnvioAoInep: true,
-      consultarEnviosDoInep: consultar,
+      consultarEnviosDoInep: true,
     });
     tela = await abrirTela(controller);
+    capacidadesDaTela.set({
+      ...SEM_CAPACIDADES,
+      gerarEnvioAoInep: true,
+      consultarEnviosDoInep: consultar,
+    });
     if (consultar) await escolherEdicao(controller, tela, 'envio');
     else selecionarEdicao(tela.host, 'envio', '2025');
     tela.fixture.detectChanges();

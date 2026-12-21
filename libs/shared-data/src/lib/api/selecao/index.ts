@@ -1,3 +1,4 @@
+export { SituacaoDaConsultaAoInepDto } from './schema';
 export { DocumentoDaConfiguracaoBancasFormaDaSessaoForma as FormaDaSessaoDaBanca } from './schema';
 export * from './valores-do-documento-da-configuracao';
 export {

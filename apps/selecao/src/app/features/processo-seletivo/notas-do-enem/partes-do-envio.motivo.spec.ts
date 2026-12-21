@@ -38,8 +38,9 @@ describe('Motivo da baixa das partes', () => {
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
   });
   async function abrir(consultar: boolean): Promise<void> {
-    capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: consultar });
+    capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
     tela = await abrirTela(controller);
+    capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: consultar });
     if (consultar) await escolherEdicao(controller, tela, 'envio', '2025', [ENVIO]);
     else await gerar();
   }
