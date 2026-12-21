@@ -62,6 +62,7 @@ npx markdownlint-cli2 'docs/adrs/**/*.md'
 | [0031](0031-recusa-da-api-junto-ao-campo.md)                       | Recusa da API junto ao campo, com código e página do erro                                                             | accepted               | 2026-11-17 |
 | [0032](0032-apoio-de-teste-unitario-em-lib-restrita-aos-testes.md) | Apoio de teste unitário em lib restrita aos testes                                                                    | accepted               | 2026-11-17 |
 | [0033](0033-conferencia-dos-testes-com-o-contrato-da-api.md)       | Conferência dos testes com o contrato da API                                                                          | proposed               | 2026-11-25 |
+| [0034](0034-botao-indisponivel-com-aria-disabled-e-motivo.md)      | Botão indisponível com aria-disabled e motivo                                                                         | accepted               | 2026-12-21 |
 
 ## Como adicionar um novo ADR
 
