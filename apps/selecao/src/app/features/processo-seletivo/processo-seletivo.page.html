@@ -226,7 +226,7 @@ leituraDoProcesso.visivel()) {
 }
 <sel-dialogo-de-confirmacao-da-publicacao
   [confirmacao]="confirmacaoPendente()"
-  [salvando]="store.salvando()"
+  [salvando]="gravacaoConfirmadaEmCurso() || store.salvando()"
   [restaurarFoco]="restaurarFocoAoFechar()"
   (cancelar)="cancelarGravacao()"
   (confirmar)="confirmarGravacao()"
