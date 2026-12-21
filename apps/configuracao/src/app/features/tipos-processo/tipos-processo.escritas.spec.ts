@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TipoProcessoFormularioComponent } from './tipo-processo-formulario.component';
@@ -194,9 +198,7 @@ describe('TiposProcessoPage — escritas pela interface', () => {
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.salvando()).toBe(false);
       expect(p.fixture.nativeElement.textContent).toContain('Desativando...');
-      expect(p.confirmacao('desativar').querySelector('[role="status"]')?.textContent).toContain(
-        'Desativando o tipo de processo SISU.',
-      );
+      esperarOperacaoEmCurso(dialogoDe('desativar'), 'Aguarde a desativação terminar.');
       for (const botao of [p.novo(), p.editar(sisu), p.desativar(sisu), p.reativar(vestibular)]) {
         expect(botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true').toBe(
           true,
@@ -222,7 +224,7 @@ describe('TiposProcessoPage — escritas pela interface', () => {
     it('não fecha por Cancelar, X nem Esc, e o segundo clique não envia', async () => {
       const del = await p.confirmarDesativacao(sisu);
 
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(dialogoDe('desativar'));
       dialogoDe('desativar').dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();
@@ -252,6 +254,20 @@ describe('TiposProcessoPage — escritas pela interface', () => {
     });
   });
 
+  it('anuncia a desativação em curso', async () => {
+    const requisicao = await p.confirmarDesativacao(sisu);
+    esperarOperacaoEmCurso(dialogoDe('desativar'), 'Aguarde a desativação terminar.');
+    requisicao.flush(...sucesso());
+    await p.recarregarCom([vestibular]);
+  });
+
+  it('anuncia a reativação em curso', async () => {
+    const requisicao = await p.confirmarReativacao(vestibular);
+    esperarOperacaoEmCurso(dialogoDe('reativar'), 'Aguarde a reativação terminar.');
+    requisicao.flush(...sucesso());
+    await p.recarregarCom([sisu, { ...vestibular, ativo: true }]);
+  });
+
   describe('cor dos botões de confirmação', () => {
     it('desativar confirma em perigo, não em primário', async () => {
       await p.confirmarDesativacao(sisu);
@@ -273,9 +289,7 @@ describe('TiposProcessoPage — escritas pela interface', () => {
       expect(p.edicao.reativando()).toBe(true);
       expect(p.edicao.removendo()).toBe(false);
       expect(p.fixture.nativeElement.textContent).toContain('Reativando...');
-      expect(p.confirmacao('reativar').querySelector('[role="status"]')?.textContent).toContain(
-        'Reativando o tipo de processo VESTIBULAR_TRAD.',
-      );
+      esperarOperacaoEmCurso(dialogoDe('reativar'), 'Aguarde a reativação terminar.');
       expect(p.confirmar('reativar').getAttribute('aria-busy')).toBe('true');
       expect(document.activeElement).toBe(p.confirmar('reativar'));
       expect(p.editar(sisu).matches(':disabled')).toBe(true);
@@ -288,7 +302,7 @@ describe('TiposProcessoPage — escritas pela interface', () => {
     it('não fecha por Cancelar nem Esc e o segundo clique não envia', async () => {
       const post = await p.confirmarReativacao(vestibular);
 
-      expect(p.cancelarDaConfirmacao('reativar').matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao('reativar'));
       dialogoDe('reativar').dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar('reativar').click();
       await p.propagar();

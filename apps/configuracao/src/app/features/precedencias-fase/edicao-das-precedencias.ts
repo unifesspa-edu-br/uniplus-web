@@ -97,11 +97,10 @@ export class EdicaoDasPrecedencias {
   readonly tituloDoFormulario = computed(() =>
     this.modo() === 'criar' ? 'Nova precedência' : 'Editar precedência',
   );
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const precedencia = this.precedenciaParaRemover();
     if (!precedencia) return '';
-    if (this.removendo()) return `Removendo a precedência ${descreverPrecedencia(precedencia)}.`;
     const motivo = this.erroRemocao();
     return motivo
       ? `Não foi possível remover a precedência ${descreverPrecedencia(precedencia)}. ${motivo}`

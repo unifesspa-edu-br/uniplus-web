@@ -1,3 +1,4 @@
+import { esperarBotaoDoRodapeEmOperacao, esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import {
   falhaInterna,
   LISTA,
@@ -41,8 +42,9 @@ describe('Tipos de deficiência — escritas pela interface', () => {
       const delecao = pagina.controller.expectOne(URL_VISUAL);
       expect(pagina.edicao.removendo()).toBe(true);
       expect(pagina.edicao.salvando()).toBe(false);
-      expect(pagina.elemento('ui-dialog [role="status"]').textContent).toContain(
-        'Removendo o tipo de deficiência Visual.',
+      esperarOperacaoEmCurso(
+        pagina.elemento('cfg-confirmacao-de-remocao'),
+        'Aguarde a remoção terminar.',
       );
       expect(pagina.confirmar().getAttribute('aria-disabled')).toBe('true');
       expect(pagina.confirmar().getAttribute('aria-busy')).toBe('true');
@@ -55,7 +57,7 @@ describe('Tipos de deficiência — escritas pela interface', () => {
         .querySelectorAll<HTMLButtonElement>('cfg-tipos-deficiencia-lista button')) {
         expect(botao.matches(':disabled'), botao.textContent ?? '').toBe(true);
       }
-      expect(pagina.indisponivel('[data-testid="confirm-dialog-cancel"]')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(pagina.elemento('[data-testid="confirm-dialog-cancel"]'));
       pagina.novo().click();
       expect(pagina.edicao.aberto()).toBe(false);
       delecao.flush(...semConteudo);

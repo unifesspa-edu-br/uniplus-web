@@ -75,7 +75,6 @@ export class EdicaoDosTiposDocumento {
   readonly gravando = computed(() => this.escrita() !== null || this.recarga.aguardando());
   readonly salvando = computed(() => this.escrita() === 'salvando');
   readonly removendo = computed(() => this.escrita() === 'removendo');
-  readonly aceitando = computed(() => this.escrita() === 'aceitando');
 
   readonly aberto = signal(false);
   readonly formatosLegados = signal<readonly string[]>([]);
@@ -138,16 +137,10 @@ export class EdicaoDosTiposDocumento {
     return mensagemDoAceite(tipo, situacao?.classificacaoRecomendada?.rotulo);
   });
   readonly anuncioDaRemocao = computed(() =>
-    anuncioDaConfirmacao(this.tipoParaRemover(), this.removendo(), this.erroRemocao(), {
-      andamento: 'Removendo',
-      recusa: 'remover',
-    }),
+    anuncioDaConfirmacao(this.tipoParaRemover(), this.erroRemocao(), 'remover'),
   );
   readonly anuncioDoAceite = computed(() =>
-    anuncioDaConfirmacao(this.tipoParaAceitar(), this.aceitando(), this.erroAceite(), {
-      andamento: 'Aceitando a recomendação para',
-      recusa: 'aceitar a recomendação para',
-    }),
+    anuncioDaConfirmacao(this.tipoParaAceitar(), this.erroAceite(), 'aceitar a recomendação para'),
   );
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

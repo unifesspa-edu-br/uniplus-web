@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -25,15 +29,16 @@ describe('TiposBancaPage — remoção com recusa e foco', () => {
       expect(document.activeElement).toBe(p.confirmar());
       expect(p.confirmar().getAttribute('aria-disabled')).toBe('true');
       expect(p.confirmar().getAttribute('aria-busy')).toBe('true');
-      expect(p.botaoDoDialogo('Cancelar').matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.botaoDoDialogo('Cancelar'));
       esperarFecharIndisponivel(p.elemento('cfg-confirmacao-de-remocao'));
       p.elemento('cfg-confirmacao-de-remocao dialog').dispatchEvent(
         new Event('cancel', { cancelable: true }),
       );
       await p.propagar();
       expect(p.edicao.confirmando()).toBe(true);
-      expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo',
+      esperarOperacaoEmCurso(
+        p.elemento('cfg-confirmacao-de-remocao'),
+        'Aguarde a remoção terminar.',
       );
       p.confirmar().click();
       p.controller.expectNone(ESCRITA);

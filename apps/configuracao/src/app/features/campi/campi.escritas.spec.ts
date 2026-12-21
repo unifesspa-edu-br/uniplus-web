@@ -1,4 +1,4 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import { esperarFecharIndisponivel, esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { LISTA_URL, ESCRITA_URL, campusSeed, PaginaDeCampi } from './campi.testing';
 import {
   situacaoDoBotao,
@@ -84,8 +84,9 @@ describe('CampiPage — escritas pela interface', () => {
     await pagina.propagar();
 
     expect(pagina.elemento('.panel-head').textContent).toContain('Removendo');
-    expect(pagina.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent?.trim()).toBe(
-      'Removendo o campus MARABA.',
+    esperarOperacaoEmCurso(
+      pagina.elemento('cfg-confirmacao-de-remocao dialog'),
+      'Aguarde a remoção terminar.',
     );
     const confirmar = pagina.elemento<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]');
     expect(confirmar.getAttribute('aria-disabled')).toBe('true');

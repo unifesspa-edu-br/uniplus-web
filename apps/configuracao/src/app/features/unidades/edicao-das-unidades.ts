@@ -111,15 +111,14 @@ export class EdicaoDasUnidades {
       ? `Deseja remover ${unidade.sigla}? A remoção respeita as regras do backend para unidades subordinadas.`
       : 'Deseja remover esta unidade?';
   });
-  /** Dentro do diálogo: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const unidade = this.unidadeParaRemover();
     if (unidade === null) return '';
-    if (this.removendo()) return `Removendo a unidade ${unidade.sigla}.`;
     const motivo = this.erroDaRemocao();
     return motivo ? `Não foi possível remover a unidade ${unidade.sigla}. ${motivo}` : '';
   });
-  /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do drawer: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>
     this.salvando() ? 'Salvando unidade.' : this.recusaDoSalvamento(),
   );

@@ -92,15 +92,14 @@ export class EdicaoDosTiposEtapa {
   readonly tituloDoFormulario = computed(() =>
     this.modo() === 'criar' ? 'Novo tipo de etapa' : 'Editar tipo de etapa',
   );
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const tipo = this.tipoParaRemover();
     if (!tipo) return '';
-    if (this.removendo()) return `Removendo o tipo de etapa ${tipo.codigo}.`;
     const motivo = this.erroRemocao();
     return motivo ? `Não foi possível remover o tipo de etapa ${tipo.codigo}. ${motivo}` : '';
   });
-  /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do drawer: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>
     this.salvando() ? 'Salvando tipo de etapa.' : this.recusaDoSalvamento(),
   );

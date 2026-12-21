@@ -1,3 +1,4 @@
+import { esperarBotaoDoRodapeEmOperacao, esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import {
   falhaInterna,
   LISTA,
@@ -40,8 +41,9 @@ describe('Recursos de acessibilidade — escritas pela interface', () => {
       const delecao = pagina.controller.expectOne(URL_LEDOR);
       expect(pagina.edicao.removendo()).toBe(true);
       expect(pagina.edicao.salvando()).toBe(false);
-      expect(pagina.elemento('ui-dialog [role="status"]').textContent).toContain(
-        'Removendo o recurso de acessibilidade Ledor.',
+      esperarOperacaoEmCurso(
+        pagina.elemento('cfg-confirmacao-de-remocao dialog'),
+        'Aguarde a remoção terminar.',
       );
       expect(pagina.confirmar().getAttribute('aria-disabled')).toBe('true');
       expect(pagina.confirmar().getAttribute('aria-busy')).toBe('true');
@@ -54,7 +56,7 @@ describe('Recursos de acessibilidade — escritas pela interface', () => {
         .querySelectorAll<HTMLButtonElement>('cfg-recursos-acessibilidade-lista button')) {
         expect(botao.matches(':disabled'), botao.textContent ?? '').toBe(true);
       }
-      expect(pagina.indisponivel('[data-testid="confirm-dialog-cancel"]')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(pagina.elemento('[data-testid="confirm-dialog-cancel"]'));
       pagina.novo().click();
       expect(pagina.edicao.aberto()).toBe(false);
       delecao.flush(...semConteudo);

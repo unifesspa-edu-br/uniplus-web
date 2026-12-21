@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ConfirmacaoDeRemocaoComponent } from './confirmacao-de-remocao.component';
@@ -60,8 +64,43 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
 
     expect(confirmar().getAttribute('aria-disabled')).toBe('true');
     expect(confirmar().getAttribute('aria-busy')).toBe('true');
-    expect(cancelar().disabled).toBe(true);
-    esperarFecharIndisponivel(raiz());
+    esperarBotaoDoRodapeEmOperacao(cancelar());
+    const dialogo = raiz().querySelector('dialog') as HTMLDialogElement;
+    esperarFecharIndisponivel(dialogo);
+    esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
+    expect(confirmar().getAttribute('aria-describedby')).toBe(
+      cancelar().getAttribute('aria-describedby'),
+    );
+  });
+
+  it('associa os três botões à frase escolhida e impede o fechamento e a confirmação', () => {
+    fixture.componentRef.setInput('fraseDaOperacao', 'Aguarde a reativação terminar.');
+    fixture.componentRef.setInput('removendo', true);
+    fixture.detectChanges();
+    const dialogo = raiz().querySelector('dialog') as HTMLDialogElement;
+    esperarOperacaoEmCurso(dialogo, 'Aguarde a reativação terminar.');
+    esperarBotaoDoRodapeEmOperacao(cancelar());
+    const fechar = dialogo.querySelector('[aria-label="Fechar"]') as HTMLButtonElement;
+    const id = fechar.getAttribute('aria-describedby');
+    expect(cancelar().getAttribute('aria-describedby')).toBe(id);
+    expect(confirmar().getAttribute('aria-describedby')).toBe(id);
+    expect(dialogo.querySelector(`#${id}`)?.textContent).toBe('Aguarde a reativação terminar.');
+    cancelar().click();
+    confirmar().click();
+    dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(fixture.componentInstance.aberto()).toBe(true);
+    expect(confirmacoes).toBe(0);
+  });
+
+  it('anuncia somente a recusa após o fim da operação', () => {
+    fixture.componentRef.setInput('anuncio', 'Cadastro em uso');
+    fixture.componentRef.setInput('removendo', true);
+    fixture.detectChanges();
+    const status = raiz().querySelector('[role="status"]');
+    expect(status?.textContent).toBe('');
+    fixture.componentRef.setInput('removendo', false);
+    fixture.detectChanges();
+    expect(status?.textContent).toBe('Cadastro em uso');
   });
 
   it('mostra a recusa e o botão volta a aceitar a confirmação', () => {
@@ -71,7 +110,11 @@ describe('ConfirmacaoDeRemocaoComponent', () => {
 
     expect(raiz().querySelector('.field__error')?.textContent).toBe('Cadastro em uso');
     expect(confirmar().getAttribute('aria-disabled')).toBeNull();
-    expect(cancelar().disabled).toBe(false);
+    for (const botao of [cancelar(), confirmar()]) {
+      expect(botao.hasAttribute('aria-disabled')).toBe(false);
+      expect(botao.hasAttribute('aria-describedby')).toBe(false);
+      expect(botao.hasAttribute('aria-busy')).toBe(false);
+    }
   });
 
   it('nomeia o item em negrito, com o código quando houver', () => {

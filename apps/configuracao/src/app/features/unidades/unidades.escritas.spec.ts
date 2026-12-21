@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { UnidadeFormularioComponent } from './unidade-formulario.component';
@@ -168,8 +172,9 @@ describe('UnidadesPage — escritas pela interface', () => {
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.salvando()).toBe(false);
       expect(p.fixture.nativeElement.textContent).toContain('Removendo');
-      expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo a unidade REIT.',
+      esperarOperacaoEmCurso(
+        p.elemento('cfg-confirmacao-de-remocao dialog'),
+        'Aguarde a remoção terminar.',
       );
       const acionadores = [p.novo(), p.editar(reitoria), p.remover(reitoria)];
       for (const botao of acionadores) {
@@ -197,7 +202,7 @@ describe('UnidadesPage — escritas pela interface', () => {
       const del = await p.confirmarRemocao(reitoria);
       const dialogo = p.elemento<HTMLDialogElement>('cfg-confirmacao-de-remocao dialog');
 
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(dialogo);
       dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();

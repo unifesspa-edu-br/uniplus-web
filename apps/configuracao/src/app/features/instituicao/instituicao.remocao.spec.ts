@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import {
   ESCRITA,
   ID,
@@ -60,13 +64,11 @@ describe('InstituicaoPage — escritas pela interface', () => {
 
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.salvando()).toBe(false);
-      expect(p.confirmacao().querySelector('[role="status"]')?.textContent).toContain(
-        'Removendo a instituição Unifesspa.',
-      );
+      esperarOperacaoEmCurso(p.dialogoDeRemocao(), 'Aguarde a remoção terminar.');
       expect(p.confirmar().getAttribute('aria-disabled')).toBe('true');
       expect(p.confirmar().getAttribute('aria-busy')).toBe('true');
       expect(document.activeElement).toBe(p.confirmar());
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(p.dialogoDeRemocao());
       expect(p.remover().matches(':disabled')).toBe(true);
       p.dialogoDeRemocao().dispatchEvent(new Event('cancel', { cancelable: true }));

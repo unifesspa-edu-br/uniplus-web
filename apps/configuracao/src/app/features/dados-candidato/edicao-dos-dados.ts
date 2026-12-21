@@ -16,6 +16,7 @@ import {
 } from '@uniplus/shared-data/configuracao';
 import { ligarCodigoDeCadastro } from '../../shared/codigo-de-cadastro';
 import { aguardarRecarga } from '../../shared/foco';
+import type { FraseDaOperacao } from '../../shared/confirmacao-de-remocao/confirmacao-de-remocao.component';
 import { CODIGO_JA_EXISTE, ehConflitoDeConcorrencia } from './conflitos-do-dado';
 import { EdicaoDoDado } from './edicao-do-dado';
 import {
@@ -90,8 +91,6 @@ export class EdicaoDosDados {
     () => this.escrita() !== null || this.recarga.aguardando() || this.editor.aguardandoLista(),
   );
   readonly criando = computed(() => this.escrita() === 'criando');
-  readonly ativando = computed(() => this.escrita() === 'ativando');
-  readonly aceitando = computed(() => this.escrita() === 'aceitando');
   /** A espera é desta classe (escrita própria ou a recarga que a segue), e não da edição do dado aberto. */
   private readonly esperaPropria = computed(
     () => this.escrita() !== null || this.recarga.aguardando(),
@@ -122,6 +121,11 @@ export class EdicaoDosDados {
       ? 'Reativar dado do candidato'
       : 'Desativar dado do candidato',
   );
+  readonly fraseDaConfirmacao = computed<FraseDaOperacao>(() =>
+    this.pedido()?.acao === 'REATIVAR'
+      ? 'Aguarde a reativação terminar.'
+      : 'Aguarde a desativação terminar.',
+  );
   readonly mensagemDaConfirmacao = computed(() => {
     const pedido = this.pedido();
     if (pedido === null) return '';
@@ -140,22 +144,12 @@ export class EdicaoDosDados {
       : 'Aceitar a classificação recomendada pela proteção de dados?';
   });
   readonly anuncioDaAtivacao = computed(() =>
-    anuncioDaConfirmacao(
-      this.pedido()?.dado.codigo,
-      this.ativando(),
-      this.erroDaAtivacao(),
-      'dado',
-    ),
+    anuncioDaConfirmacao(this.pedido()?.dado.codigo, this.erroDaAtivacao(), 'dado'),
   );
   readonly anuncioDoAceite = computed(() =>
-    anuncioDaConfirmacao(
-      this.dadoParaAceitar()?.codigo,
-      this.aceitando(),
-      this.erroDoAceite(),
-      'aceite',
-    ),
+    anuncioDaConfirmacao(this.dadoParaAceitar()?.codigo, this.erroDoAceite(), 'aceite'),
   );
-  /** Dentro do drawer de criação: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do drawer de criação: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaCriacao = computed(() =>
     this.criando() ? 'Criando dado do candidato.' : (this.erro() ?? ''),
   );
@@ -371,15 +365,13 @@ export class EdicaoDosDados {
   }
 }
 
-/** O que o diálogo de confirmação anuncia: o andamento e a recusa, que só fazem sentido com ele aberto. */
+/** O que o diálogo de confirmação anuncia: a recusa, que só faz sentido com ele aberto. */
 function anuncioDaConfirmacao(
   codigo: string | undefined,
-  emCurso: boolean,
   motivo: string | null,
   objeto: 'dado' | 'aceite',
 ): string {
   if (codigo === undefined) return '';
   const alvo = objeto === 'dado' ? `o dado ${codigo}` : `a recomendação do dado ${codigo}`;
-  if (emCurso) return `Gravando ${alvo}.`;
   return motivo ? `Não foi possível concluir a ação sobre ${alvo}. ${motivo}` : '';
 }

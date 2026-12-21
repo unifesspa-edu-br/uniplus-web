@@ -71,11 +71,10 @@ export class EdicaoDosTiposDeFase {
     ReturnType<EdicaoDosTiposDeFase['form']['getRawValue']>
   >();
 
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const fase = this.faseParaRemover();
     if (!fase) return '';
-    if (this.removendo()) return `Removendo o tipo de fase ${fase.codigo}.`;
     const motivo = this.erroRemocao();
     return motivo ? `Não foi possível remover o tipo de fase ${fase.codigo}. ${motivo}` : '';
   });

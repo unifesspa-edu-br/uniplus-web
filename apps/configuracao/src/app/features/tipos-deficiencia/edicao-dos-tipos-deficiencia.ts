@@ -107,11 +107,10 @@ export class EdicaoDosTiposDeficiencia {
       ? 'A remoção impede novos editais de utilizá-lo, mas não altera ofertas já congeladas — a cópia por valor de cada processo permanece íntegra.'
       : 'Deseja remover este tipo de deficiência?',
   );
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const tipo = this.tipoParaRemover();
     if (tipo === null) return '';
-    if (this.removendo()) return `Removendo o tipo de deficiência ${tipo.nome}.`;
     const motivo = this.erroDaRemocao();
     return motivo ? `Não foi possível remover o tipo de deficiência ${tipo.nome}. ${motivo}` : '';
   });

@@ -83,11 +83,10 @@ export class EdicaoDasReservasDemograficas {
       ? `Deseja remover a referência demográfica do Censo ${referencia.censoReferencia}? A referência é removida (soft-delete) e mantida na trilha de auditoria. Edições e remoções não afetam processos já publicados — cópias congeladas em quadros de vagas (snapshot) permanecem.`
       : 'Confirma a remoção desta referência demográfica?';
   });
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const referencia = this.referenciaParaRemover();
     if (referencia === null) return '';
-    if (this.removendo()) return `Removendo a referência do Censo ${referencia.censoReferencia}.`;
     const motivo = this.erroDaRemocao();
     return motivo
       ? `Não foi possível remover a referência do Censo ${referencia.censoReferencia}. ${motivo}`

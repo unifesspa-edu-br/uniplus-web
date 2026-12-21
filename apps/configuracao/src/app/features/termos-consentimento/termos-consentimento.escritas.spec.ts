@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ADMIN,
@@ -230,15 +234,13 @@ describe('remoção — escritas pela interface', () => {
     const confirmar = await abrirEConfirmar();
     const requisicao = cena.controller.expectOne(REMOVER);
     const dialogo = cena.elemento<HTMLDialogElement>('dialog');
-    expect(dialogo.querySelector('[role="status"]')?.textContent).toContain(
-      'Removendo o termo Declaração de veracidade.',
-    );
+    esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     expect(confirmar.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(confirmar);
     esperarFecharIndisponivel(dialogo);
-    expect(
-      dialogo.querySelector('[data-testid="confirm-dialog-cancel"]')?.matches(':disabled'),
-    ).toBe(true);
+    esperarBotaoDoRodapeEmOperacao(
+      cena.elemento<HTMLButtonElement>('[data-testid="confirm-dialog-cancel"]'),
+    );
     cena.edicao.salvarRascunho();
     cena.edicao.marcarRevisado();
     confirmar.click();
@@ -284,7 +286,7 @@ describe('remoção — escritas pela interface', () => {
     confirmar.click();
     await cena.propagar();
     const dialogo = cena.elemento<HTMLDialogElement>('dialog');
-    expect(dialogo.querySelector('[role="status"]')?.textContent).toContain('Removendo');
+    esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     recusar(cena.controller.expectOne(REMOVER), 409, CODIGOS.remocaoBloqueada, 'Remoção bloqueada');
     await cena.propagar();
     cena.elemento<HTMLButtonElement>('[data-testid="confirm-dialog-cancel"]').click();

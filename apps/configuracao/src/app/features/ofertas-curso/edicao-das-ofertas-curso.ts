@@ -90,16 +90,13 @@ export class EdicaoDasOfertasCurso {
   private readonly resultadoDaRemocao = signal('');
   private readonly envio = new EnvioPendente<ReturnType<typeof valoresDaOferta>>();
 
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const oferta = this.ofertaParaRemover();
     if (oferta === null) {
       return '';
     }
     const nome = this.vinculos.rotuloCompletoDoCurso(oferta.cursoId);
-    if (this.removendo()) {
-      return `Removendo a oferta de curso ${nome}.`;
-    }
     const motivo = this.erroDaRemocao();
     return motivo ? `Não foi possível remover a oferta de curso ${nome}. ${motivo}` : '';
   });

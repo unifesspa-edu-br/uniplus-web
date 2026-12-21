@@ -110,10 +110,9 @@ export class EdicaoDosTermosConsentimento {
     const escrita = this.escrita();
     return escrita === null || escrita === 'remover' ? '' : ANUNCIO_DO_ANDAMENTO[escrita];
   });
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const nome = this.termo()?.nome ?? '';
-    if (this.removendo()) return `Removendo o termo ${nome}.`;
     const motivo = this.acaoErro();
     return motivo && this.confirmRemoverAberto()
       ? `Não foi possível remover o termo ${nome}. ${motivo}`

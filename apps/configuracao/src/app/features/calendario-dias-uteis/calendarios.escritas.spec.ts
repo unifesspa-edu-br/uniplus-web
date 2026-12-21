@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CALENDARIO_ANTERIOR,
@@ -47,7 +51,7 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.marcando()).toBe(false);
       expect(p.fixture.nativeElement.textContent).toContain('Removendo...');
-      expect(anuncioDoDialogo('remocao')).toContain('Removendo o calendário 2025.2.');
+      esperarOperacaoEmCurso(p.dialogo('remocao'), 'Aguarde a remoção terminar.');
       expect(acionadoresDaPagina().length).toBeGreaterThanOrEqual(5);
       expect(acionadoresDaPagina().filter((item) => !indisponivel(item))).toEqual([]);
       expect(p.confirmar().getAttribute('aria-disabled')).toBe('true');
@@ -64,7 +68,7 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
     it('não fecha por Cancelar, X nem Esc, e o segundo clique não envia', async () => {
       const del = await p.confirmarRemocao();
 
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(p.dialogo('remocao'));
       p.dialogo('remocao').dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();
@@ -101,7 +105,10 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
       expect(p.edicao.marcando()).toBe(true);
       expect(p.edicao.removendo()).toBe(false);
       expect(p.fixture.nativeElement.textContent).toContain('Marcando como vigente...');
-      expect(anuncioDoDialogo('vigencia')).toContain('Marcando como vigente o calendário 2025.2.');
+      esperarOperacaoEmCurso(
+        p.dialogo('vigencia'),
+        'Aguarde a marcação do calendário como vigente terminar.',
+      );
       expect(p.confirmar('vigencia').getAttribute('aria-busy')).toBe('true');
       expect(document.activeElement).toBe(p.confirmar('vigencia'));
       expect(acionadoresDaPagina().filter((item) => !indisponivel(item))).toEqual([]);
@@ -114,7 +121,7 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
     it('não fecha por Cancelar nem Esc e o segundo clique não envia', async () => {
       const post = await p.confirmarVigencia();
 
-      expect(p.cancelarDaConfirmacao('vigencia').matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao('vigencia'));
       p.dialogo('vigencia').dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar('vigencia').click();
       await p.propagar();

@@ -1,7 +1,8 @@
 <ui-dialog
+  #dialogo
   [heading]="titulo()"
   [(visible)]="aberto"
-  [dismissible]="!removendo()"
+  [operacaoEmCurso]="fraseDoDialogo()"
   [describedBy]="idDaMensagem"
   (closed)="fechado.emit()"
 >
@@ -15,7 +16,7 @@
     </p>
   }
   <p [id]="idDaMensagem">{{ mensagem() }}</p>
-  <span class="sr-only" role="status">{{ anuncio() }}</span>
+  <span class="sr-only" role="status">{{ removendo() ? '' : anuncio() }}</span>
   @if (erro()) {
     <p class="field__error">{{ erro() }}</p>
   }
@@ -24,8 +25,9 @@
       type="button"
       class="btn btn--tertiary"
       data-testid="confirm-dialog-cancel"
-      [disabled]="removendo()"
-      (click)="aberto.set(false)"
+      [attr.aria-disabled]="removendo() ? 'true' : null"
+      [attr.aria-describedby]="removendo() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
     >
       Cancelar
     </button>
@@ -37,6 +39,7 @@
       data-testid="confirm-dialog-confirm"
       [attr.aria-disabled]="removendo() ? 'true' : null"
       [attr.aria-busy]="removendo() ? 'true' : null"
+      [attr.aria-describedby]="removendo() ? dialogo.idDaOperacao : null"
       (click)="aoConfirmar($event)"
     >
       {{ rotulo() }}

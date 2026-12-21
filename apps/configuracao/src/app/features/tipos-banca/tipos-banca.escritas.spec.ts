@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
@@ -226,10 +227,10 @@ describe('TiposBancaPage — escritas', () => {
     );
     await propagate();
     fixture.detectChanges();
-    const statusDoDialogo = fixture.nativeElement.querySelector(
-      'cfg-confirmacao-de-remocao [role="status"]',
+    const dialogo = fixture.nativeElement.querySelector(
+      'cfg-confirmacao-de-remocao',
     ) as HTMLElement;
-    expect(statusDoDialogo.textContent).toContain('Removendo o tipo de banca BANCA_ENTREVISTA');
+    esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     expect(edicao.salvando()).toBe(false);
     expect(
       (

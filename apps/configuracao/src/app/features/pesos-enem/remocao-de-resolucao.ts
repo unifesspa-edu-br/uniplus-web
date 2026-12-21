@@ -51,14 +51,11 @@ export class RemocaoDeResolucao {
           'pesos por valor no snapshot de classificação — a remoção não altera o que já foi ' +
           'congelado nem é bloqueada por processos que a referenciaram.';
   });
-  /** O andamento e a recusa, que só fazem sentido com o diálogo aberto. */
+  /** A recusa, que só faz sentido com o diálogo aberto. */
   readonly anuncio = computed(() => {
     const resolucao = this.alvo();
     if (resolucao === null) {
       return '';
-    }
-    if (this.gravacao.removendo()) {
-      return `Removendo a resolução ${resolucao}.`;
     }
     const motivo = this.erro();
     return motivo ? `Não foi possível remover a resolução ${resolucao}. ${motivo}` : '';

@@ -79,11 +79,10 @@ export class EdicaoDosTiposAto {
       ? `Deseja remover a vigência de ${ato.codigo} iniciada em ${formatIsoDateBr(ato.vigenciaInicio)}? Atos já publicados não são afetados — eles copiaram por valor o que precisavam.`
       : 'Deseja remover esta vigência?';
   });
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const ato = this.atoParaRemover();
     if (ato === null) return '';
-    if (this.removendo()) return `Removendo a vigência ${descricaoDaVigencia(ato)}.`;
     const motivo = this.erroRemocao();
     return motivo
       ? `Não foi possível remover a vigência ${descricaoDaVigencia(ato)}. ${motivo}`

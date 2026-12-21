@@ -1,3 +1,4 @@
+import { esperarBotaoDoRodapeEmOperacao } from '@uniplus/shared-testing';
 import { afterEach, describe, expect, it, beforeAll } from 'vitest';
 import { atenderHistoricosDoDrawer } from '../../shared/protecao-do-catalogo/historicos-do-drawer.testing';
 import {
@@ -102,7 +103,7 @@ describe('DadosCandidatoPage — desativar e reativar', () => {
       await p.propagar();
 
       expect(clique.defaultPrevented).toBe(true);
-      expect(p.elemento(CANCELAR).matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.elemento(CANCELAR));
       const pedidos = p.http.match((r) => r.method === 'DELETE');
       expect(pedidos).toHaveLength(1);
       pedidos[0].flush(...sucesso());
@@ -186,7 +187,7 @@ describe('DadosCandidatoPage — desativar e reativar', () => {
       expect(p.texto('dialog[open] .field__error')).toBe(recusa);
       p.http.expectNone((r) => r.method === 'DELETE');
       expect(p.elemento(CONFIRMAR).getAttribute('aria-disabled')).toBe('true');
-      expect(p.elemento(CANCELAR).matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.elemento(CANCELAR));
       await p.recarregarCom([trabalha]);
       expect(p.texto('dialog[open] .field__error')).toBe(recusa);
       expect(p.elemento(CONFIRMAR).getAttribute('aria-disabled')).toBeNull();
@@ -206,7 +207,7 @@ describe('DadosCandidatoPage — desativar e reativar', () => {
           }),
         );
       await p.propagar();
-      expect(p.elemento(CANCELAR).matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.elemento(CANCELAR));
 
       p.pedidoDaLista().flush(...problema(500, { code: 'uniplus.internal.unexpected' }));
       p.atenderPendencias();
@@ -259,7 +260,7 @@ describe('DadosCandidatoPage — desativar e reativar', () => {
       expect(p.texto('dialog[open] .field__error')).toBe(recusa);
       p.http.expectNone((r) => r.method === 'POST' && r.url.endsWith('/aceite-da-recomendacao'));
       expect(p.elemento(CONFIRMAR).getAttribute('aria-disabled')).toBe('true');
-      expect(p.elemento(CANCELAR).matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.elemento(CANCELAR));
       await p.recarregarCom([ajuste]);
       expect(p.elemento(CONFIRMAR).getAttribute('aria-disabled')).toBeNull();
     });

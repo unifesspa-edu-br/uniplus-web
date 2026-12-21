@@ -104,11 +104,10 @@ export class EdicaoDosRecursosAcessibilidade {
       ? 'A remoção impede novos editais de utilizá-lo, mas não altera ofertas já congeladas — a cópia por valor de cada processo permanece íntegra.'
       : 'Deseja remover este recurso de acessibilidade?',
   );
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const recurso = this.recursoParaRemover();
     if (recurso === null) return '';
-    if (this.removendo()) return `Removendo o recurso de acessibilidade ${recurso.nome}.`;
     const motivo = this.erroDaRemocao();
     return motivo
       ? `Não foi possível remover o recurso de acessibilidade ${recurso.nome}. ${motivo}`

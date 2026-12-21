@@ -60,14 +60,11 @@ export class EdicaoDosCampi {
   readonly salvando = computed(() => this.escrita() === 'salvando');
   /** Uma remoção está em curso; o formulário não foi enviado. */
   readonly removendo = computed(() => this.escrita() === 'removendo');
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const campus = this.campusParaRemover();
     if (campus === null) {
       return '';
-    }
-    if (this.removendo()) {
-      return `Removendo o campus ${campus.sigla}.`;
     }
     const motivo = this.erroDaRemocao();
     return motivo ? `Não foi possível remover o campus ${campus.sigla}. ${motivo}` : '';
