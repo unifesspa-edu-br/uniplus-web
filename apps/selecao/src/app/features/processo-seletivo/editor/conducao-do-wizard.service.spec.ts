@@ -36,13 +36,153 @@ describe('ConducaoDoWizard', () => {
         ConducaoDoWizard,
         GravacaoDoProcesso,
         { provide: ReleituraDoSnapshot, useValue: { reler: vi.fn(async () => 'lida' as const) } },
-        { provide: FocoDoEditor, useValue: { revelarErro: vi.fn() } },
+        {
+          provide: FocoDoEditor,
+          useValue: {
+            revelarErro: vi.fn(),
+            revelarRecusaDaGravacao: vi.fn(),
+            focarNovaTentativaDaLeitura: vi.fn(),
+          },
+        },
         { provide: PermissoesService, useValue: { tem: () => true } },
       ],
     });
     store = TestBed.inject(ProcessoSeletivoStore);
     conducao = TestBed.inject(ConducaoDoWizard);
     conducao.conectar(signal([passoComum, passoDoDesempate, passoComum]));
+  });
+
+  it('restaura o foco quando a gravação confirmada falha sem mostrar recusa', async () => {
+    conducao.conectar(
+      signal([
+        {
+          validar: () => ({ valid: true }),
+          persistir: async () => ({ valid: false, messages: [] }),
+        },
+      ]),
+    );
+    conducao.pedirConfirmacao({} as never);
+    conducao.restaurarFocoAoFechar.set(false);
+
+    await conducao.confirmarGravacao();
+
+    expect(conducao.restaurarFocoAoFechar()).toBe(true);
+  });
+
+  it('leva a recusa da gravação à caixa enquanto o erro e o passo permanecem', async () => {
+    const foco = TestBed.inject(FocoDoEditor);
+    await conducao.gravarEAvancar({
+      validar: () => ({ valid: true }),
+      persistir: async () => ({ valid: false, messages: ['Recusada.'] }),
+    });
+    expect(foco.revelarRecusaDaGravacao).toHaveBeenCalledOnce();
+    expect(foco.revelarErro).not.toHaveBeenCalled();
+    const valida = vi.mocked(foco.revelarRecusaDaGravacao).mock.calls[0][0];
+    expect(valida()).toBe(true);
+    store.definirErroDoPasso(null);
+    expect(valida()).toBe(false);
+  });
+
+  it('não leva o foco à recusa após a troca de passo', async () => {
+    const foco = TestBed.inject(FocoDoEditor);
+    await conducao.gravarEAvancar({
+      validar: () => ({ valid: true }),
+      persistir: async () => ({ valid: false, messages: ['Recusada.'] }),
+    });
+    const valida = vi.mocked(foco.revelarRecusaDaGravacao).mock.calls[0][0];
+    store.goTo(1);
+    expect(valida()).toBe(false);
+  });
+
+  it('não leva o foco à recusa após mudar a geração', async () => {
+    const foco = TestBed.inject(FocoDoEditor);
+    await conducao.gravarEAvancar({
+      validar: () => ({ valid: true }),
+      persistir: async () => ({ valid: false, messages: ['Recusada.'] }),
+    });
+    const valida = vi.mocked(foco.revelarRecusaDaGravacao).mock.calls[0][0];
+    store.geracao.update((geracao) => geracao + 1);
+    expect(valida()).toBe(false);
+  });
+
+  it('não move o foco quando a resposta foi descartada', async () => {
+    const foco = TestBed.inject(FocoDoEditor);
+    await conducao.gravarEAvancar({
+      validar: () => ({ valid: true }),
+      persistir: async () => ({ valid: false, messages: [] }),
+    });
+    expect(foco.revelarRecusaDaGravacao).not.toHaveBeenCalled();
+    expect(foco.revelarErro).not.toHaveBeenCalled();
+  });
+
+  it('leva a validação local ao campo inválido', async () => {
+    const foco = TestBed.inject(FocoDoEditor);
+    conducao.conectar(
+      signal([{ validar: () => ({ valid: false, messages: ['Falta preencher.'] }) }]),
+    );
+    await conducao.avancar();
+    expect(foco.revelarErro).toHaveBeenCalledOnce();
+    expect(foco.revelarRecusaDaGravacao).not.toHaveBeenCalled();
+  });
+
+  it('leva a recusa do desempate à caixa do passo correspondente', async () => {
+    const foco = TestBed.inject(FocoDoEditor);
+    vi.spyOn(conducao, 'gravarDesempatePendente').mockResolvedValue({
+      indice: 1,
+      mensagens: ['Recusada.'],
+    });
+    await conducao.gravarEAvancar({
+      validar: () => ({ valid: true }),
+      persistir: async () => ({ valid: true }),
+    });
+    expect(store.passoAtual()).toBe(1);
+    expect(foco.revelarRecusaDaGravacao).toHaveBeenCalledOnce();
+    expect(foco.revelarErro).not.toHaveBeenCalled();
+  });
+
+  it('deixa a caixa como destino após recusa de gravação confirmada', async () => {
+    conducao.conectar(
+      signal([
+        {
+          validar: () => ({ valid: true }),
+          persistir: async () => ({ valid: false, messages: ['Recusada.'] }),
+        },
+      ]),
+    );
+    conducao.pedirConfirmacao({} as never);
+    await conducao.confirmarGravacao();
+    expect(conducao.restaurarFocoAoFechar()).toBe(false);
+  });
+
+  it('não restaura o foco após gravação confirmada com sucesso', async () => {
+    conducao.pedirConfirmacao({} as never);
+    await conducao.confirmarGravacao();
+    expect(conducao.restaurarFocoAoFechar()).toBe(false);
+  });
+
+  it('restaura o foco ao cancelar a confirmação', () => {
+    conducao.pedirConfirmacao({} as never);
+    conducao.cancelarGravacao();
+    expect(conducao.restaurarFocoAoFechar()).toBe(true);
+  });
+
+  it('restaura o foco e procura a nova tentativa após falha de leitura', async () => {
+    const foco = TestBed.inject(FocoDoEditor);
+    conducao.conectar(
+      signal([
+        {
+          validar: () => ({ valid: true }),
+          persistir: async () => {
+            store.falhaDeLeitura.set({ motivo: 'falhaTemporaria', mensagem: 'Falha temporária' });
+            return { valid: false, messages: [] };
+          },
+        },
+      ]),
+    );
+    conducao.pedirConfirmacao({} as never);
+    await conducao.confirmarGravacao();
+    expect(conducao.restaurarFocoAoFechar()).toBe(true);
+    expect(foco.focarNovaTentativaDaLeitura).toHaveBeenCalledOnce();
   });
 
   it('acha o passo que grava após a classificação sem conhecer o componente', () => {

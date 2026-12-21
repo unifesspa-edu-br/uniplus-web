@@ -176,8 +176,10 @@ export class ConducaoDoWizard {
    */
   private async gravarConfirmada(): Promise<void> {
     const passo = this.passoNo(this.store.passoAtual());
+    const erroAnterior = this.store.erroDoPasso();
     const sucesso = await this.gravarEAvancar(passo, { confirmadaPeloOperador: true });
-    this.restaurarFocoAoFechar.set(!sucesso);
+    const erroAtual = this.store.erroDoPasso();
+    this.restaurarFocoAoFechar.set(!sucesso && (erroAtual === null || erroAtual === erroAnterior));
     if (sucesso && this.store.isLast()) this.foco.focarConfirmacaoDePublicacao();
     else if (this.store.falhaDeLeitura() !== null) this.foco.focarNovaTentativaDaLeitura();
   }
@@ -252,7 +254,20 @@ export class ConducaoDoWizard {
     this.store.definirErroDoPasso(
       this.erroDoPassoNo(indice, mensagensDe(resultadoDaGravacao), referenciaAoSuporte),
     );
-    this.revelarErro();
+    this.revelarRecusaDaGravacao();
+  }
+
+  private revelarRecusaDaGravacao(): void {
+    const geracao = this.store.geracao();
+    const passo = this.store.passoAtual();
+    const recusa = this.store.erroDoPasso();
+    this.foco.revelarRecusaDaGravacao(
+      () =>
+        geracao === this.store.geracao() &&
+        passo === this.store.passoAtual() &&
+        recusa !== null &&
+        recusa === this.store.erroDoPasso(),
+    );
   }
 
   /** A classificação ficou gravada; a recusa é dos critérios, e é no passo deles que se corrige. */
@@ -264,7 +279,7 @@ export class ConducaoDoWizard {
       this.store.definirErroDoPasso(
         this.erroDoPassoNo(recusa.indice, recusa.mensagens, recusa.referencia),
       );
-      this.revelarErro();
+      this.revelarRecusaDaGravacao();
     }
     return false;
   }
