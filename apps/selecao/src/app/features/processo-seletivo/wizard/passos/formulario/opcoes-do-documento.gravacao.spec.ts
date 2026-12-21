@@ -140,6 +140,14 @@ const problemaDoTermo = {
   errors: [{ field: 'termos[0].codigo', code: 'recusado', message: 'Termo recusado.' }],
 };
 
+const formularioParaResumo = {
+  ...formulario,
+  codigo: 'F',
+  nome: 'inscrição',
+  fase: 'INSCRICAO',
+  daInscricao: true,
+};
+
 describe('gravação das opções do documento', () => {
   it('omite a seção e seus itens quando nada mudou', () => {
     expect(cabecalhoParaEnvio(formulario)).toEqual(cabecalho);
@@ -165,7 +173,11 @@ describe('gravação das opções do documento', () => {
       { ...formulario, conteudo: reorganizado },
     );
     if (resultado.ok) throw new Error('Esperava recusa.');
-    const recusa = distribuirRecusasDaGravacao('inscrição', problema, resultado.corpoEnviado);
+    const recusa = distribuirRecusasDaGravacao(
+      formularioParaResumo,
+      problema,
+      resultado.corpoEnviado,
+    );
     expect(recusa?.recusas.porItem).toEqual(new Map([['OUTRO', ['Recusado.']]]));
     expect(resultado.corpoEnviado).toEqual(itensParaEnvioSemSecao(reorganizado));
   });
@@ -174,7 +186,7 @@ describe('gravação das opções do documento', () => {
     if (resultado.ok) throw new Error('Esperava recusa.');
     expect(resultado.corpoEnviado).toEqual({ termos: termosEmOrdemDeEnvio });
     const recusa = distribuirRecusasDaGravacao(
-      'inscrição',
+      formularioParaResumo,
       problemaDoTermo,
       resultado.corpoEnviado,
     );

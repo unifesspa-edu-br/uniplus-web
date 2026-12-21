@@ -37,7 +37,6 @@ describe('FormularioPassoComponent: gravação', () => {
           ) ?? [],
       }),
     );
-
     const gravacao = fixture.componentInstance.persistir();
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO);
     await proximoPasso();
@@ -109,7 +108,6 @@ describe('FormularioPassoComponent: gravação', () => {
           ) ?? [],
       }),
     );
-
     const gravacao = fixture.componentInstance.persistir();
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO);
     await proximoPasso();
@@ -348,16 +346,20 @@ describe('FormularioPassoComponent: gravação', () => {
     expect(resultado.valid).toBe(false);
     const mensagens = resultado.valid ? [] : (resultado.messages ?? []);
     expect(mensagens).toHaveLength(3);
-    expect(mensagens[0]).toContain('Renda familiar per capita');
-    expect(mensagens[1]).toContain('Cor ou raça');
+    expect(mensagens[0]).toBe(
+      "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador. (código uniplus.vinculo_catalogo.dado_com_protecao_pendente)",
+    );
+    expect(mensagens[1]).toBe(
+      "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador. (código uniplus.vinculo_catalogo.dado_com_protecao_pendente)",
+    );
     expect(mensagens).toEqual([
-      "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador.",
-      "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador.",
-      'DADO_NOVO — Dado novo',
+      "O dado do candidato 'Renda familiar per capita' aguarda a aprovação do Representante do controlador. (código uniplus.vinculo_catalogo.dado_com_protecao_pendente)",
+      "O dado do candidato 'Cor ou raça' aguarda a aprovação do Representante do controlador. (código uniplus.vinculo_catalogo.dado_com_protecao_pendente)",
+      'DADO_NOVO — Dado novo (código dado.fora_do_alcance)',
     ]);
   });
 
-  it('a recusa por dado que aguarda a proteção de dados, sem causa apontada, mostra o título da API', async () => {
+  it('a recusa sem causas mostra o detalhe da API', async () => {
     const conteudo = conteudoDaInscricao(store.draft().formulario, INSCRICOES);
     store.patchObjectSection(
       'formulario',
@@ -371,7 +373,6 @@ describe('FormularioPassoComponent: gravação', () => {
           ) ?? [],
       }),
     );
-
     const gravacao = fixture.componentInstance.persistir();
     controller.expectOne(ROTA_PROCESSO).flush(PROCESSO);
     await proximoPasso();
@@ -382,6 +383,7 @@ describe('FormularioPassoComponent: gravação', () => {
           'O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
         status: 422,
         code: 'uniplus.vinculo_catalogo.dado_com_protecao_pendente',
+        detail: 'Aguarde a aprovação do dado.',
         traceId: '00000000000000000000000000000005',
       },
       { status: 422, statusText: 'Unprocessable Entity', headers: PROBLEM_JSON },
@@ -392,7 +394,7 @@ describe('FormularioPassoComponent: gravação', () => {
     const resultado = await gravacao;
     expect(resultado.valid).toBe(false);
     expect(resultado.valid ? [] : resultado.messages).toEqual([
-      'O formulário "Inscrição — Medicina 2027" não foi gravado. O dado do candidato aguarda a aprovação do Representante do controlador e não aceita vínculo novo',
+      'O formulário "Inscrição — Medicina 2027" não foi gravado. Aguarde a aprovação do dado.',
     ]);
   });
 });

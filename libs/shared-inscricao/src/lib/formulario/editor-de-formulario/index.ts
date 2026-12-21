@@ -87,6 +87,7 @@ export {
 export {
   type RecusaDaRestricao,
   type RecusasDoConteudo,
+  destinoDaRecusa,
   distribuirRecusas,
   recusasDaRestricao,
   recusasDoGrupoDeOpcoes,

@@ -14,6 +14,10 @@ interface ElementoEnviado {
   readonly codigo: string;
 }
 
+interface TermoEnviado extends ElementoEnviado {
+  readonly titulo?: string | null;
+}
+
 interface CampoEnviado {
   readonly dadoCodigo: string;
   readonly regras: { readonly restricoes?: readonly RestricaoEnviada[] | null };
@@ -26,7 +30,7 @@ export interface ConteudoEnviadoParaRecusas {
   readonly itens?: readonly CampoEnviado[] | null;
   readonly grupos?: readonly GrupoEnviado[] | null;
   readonly paginas?: readonly ElementoEnviado[] | null;
-  readonly termos?: readonly ElementoEnviado[] | null;
+  readonly termos?: readonly TermoEnviado[] | null;
 }
 
 /**
@@ -59,21 +63,26 @@ export interface RecusasDoConteudo {
 export function distribuirRecusas(
   recusas: readonly Recusa[],
   enviado: ConteudoEnviadoParaRecusas,
+  resolver: (campo: string) => DestinoDaRecusa = (campo) => destinoDaRecusa(campo, enviado),
 ): RecusasDoConteudo {
   const distribuicao = new DistribuicaoDasRecusas();
   for (const recusa of recusas) {
-    distribuicao.receber(destinoDaRecusa(recusa.field, enviado), recusa);
+    distribuicao.receber(resolver(recusa.field), recusa);
   }
   return distribuicao.recusas();
 }
 
 type DestinoDaRecusa =
   | { readonly tipo: 'campo'; readonly campo: CampoEnviado }
-  | { readonly tipo: 'grupo' | 'pagina' | 'termo'; readonly codigo: string }
+  | { readonly tipo: 'grupo' | 'pagina'; readonly codigo: string }
+  | { readonly tipo: 'termo'; readonly codigo: string; readonly titulo?: string | null }
   | { readonly tipo: 'geral' };
 
 /** Onde a tela mostra a recusa, pelo índice que a API apontou na lista enviada. */
-function destinoDaRecusa(campo: string, enviado: ConteudoEnviadoParaRecusas): DestinoDaRecusa {
+export function destinoDaRecusa(
+  campo: string,
+  enviado: ConteudoEnviadoParaRecusas,
+): DestinoDaRecusa {
   const noGrupo = destinoNoGrupo(campo, enviado);
   if (noGrupo !== undefined) return noGrupo;
   const item = elementoApontado(campo, 'itens', enviado.itens ?? []);
@@ -81,7 +90,9 @@ function destinoDaRecusa(campo: string, enviado: ConteudoEnviadoParaRecusas): De
   const pagina = elementoApontado(campo, 'paginas', enviado.paginas ?? []);
   if (pagina !== undefined) return { tipo: 'pagina', codigo: pagina.codigo };
   const termo = elementoApontado(campo, 'termos', enviado.termos ?? []);
-  return termo === undefined ? { tipo: 'geral' } : { tipo: 'termo', codigo: termo.codigo };
+  return termo === undefined
+    ? { tipo: 'geral' }
+    : { tipo: 'termo', codigo: termo.codigo, titulo: termo.titulo };
 }
 
 function destinoNoGrupo(
