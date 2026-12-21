@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BaseLegalDoFadaFormularioComponent } from './base-legal-do-fada-formulario.component';
@@ -235,8 +239,9 @@ describe('BaseLegalDoFadaPage — escritas pela interface', () => {
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.salvando()).toBe(false);
       expect(p.elemento('cfg-base-legal-do-fada-lista').textContent).toContain('Removendo');
-      expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo a base legal Portaria Unifesspa nº 2514/2023.',
+      esperarOperacaoEmCurso(
+        p.elemento('cfg-confirmacao-de-remocao dialog'),
+        'Aguarde a remoção terminar.',
       );
       for (const botao of [p.novo(), p.editar(portaria), p.remover(portaria)]) {
         expect(botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true').toBe(
@@ -263,7 +268,7 @@ describe('BaseLegalDoFadaPage — escritas pela interface', () => {
       const del = await p.confirmarRemocao(portaria);
       const dialogo = p.elemento<HTMLDialogElement>('cfg-confirmacao-de-remocao dialog');
 
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(dialogo);
       dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();

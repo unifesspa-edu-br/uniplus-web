@@ -51,17 +51,13 @@ const ROTULO_DA_ESCRITA: Readonly<Record<Escrita, string>> = {
   reativando: 'Reativando...',
 };
 
-/** O que o diálogo de confirmação anuncia: o andamento e a recusa, que só fazem sentido com ele aberto. */
+/** A recusa anunciada pelo diálogo de confirmação. */
 function anuncioDaConfirmacao(
   tipo: TipoProcessoDto | null,
-  emCurso: boolean,
   motivo: string | null,
   verbo: Verbo,
 ): string {
   if (tipo === null) return '';
-  if (emCurso) {
-    return `${verbo === 'desativar' ? 'Desativando' : 'Reativando'} o tipo de processo ${tipo.codigo}.`;
-  }
   return motivo ? `Não foi possível ${verbo} o tipo de processo ${tipo.codigo}. ${motivo}` : '';
 }
 
@@ -130,15 +126,10 @@ export class EdicaoDosTiposProcesso {
       : 'Deseja reativar este tipo de processo?';
   });
   readonly anuncioDaRemocao = computed(() =>
-    anuncioDaConfirmacao(this.tipoParaRemover(), this.removendo(), this.erroRemocao(), 'desativar'),
+    anuncioDaConfirmacao(this.tipoParaRemover(), this.erroRemocao(), 'desativar'),
   );
   readonly anuncioDaReativacao = computed(() =>
-    anuncioDaConfirmacao(
-      this.tipoParaReativar(),
-      this.reativando(),
-      this.erroReativacao(),
-      'reativar',
-    ),
+    anuncioDaConfirmacao(this.tipoParaReativar(), this.erroReativacao(), 'reativar'),
   );
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

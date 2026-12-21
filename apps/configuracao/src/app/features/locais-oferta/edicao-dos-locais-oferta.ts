@@ -53,11 +53,10 @@ export class EdicaoDosLocaisOferta {
   readonly saving = computed(() => this.escrita() === 'salvando');
   readonly removendo = computed(() => this.escrita() === 'removendo');
   readonly localAfetadoId = signal<string | null>(null);
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const local = this.localParaRemover();
     if (local === null) return '';
-    if (this.removendo()) return 'Removendo o local de oferta.';
     const motivo = this.erroDaRemocao();
     return motivo ? `Não foi possível remover o local de oferta. ${motivo}` : '';
   });

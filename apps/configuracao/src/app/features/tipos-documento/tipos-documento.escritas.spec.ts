@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { esperarBotaoDoRodapeEmOperacao, esperarOperacaoEmCurso } from '@uniplus/shared-testing';
+import { apoioDaProtecao } from './tipos-documento.protecao.testing';
 import {
   ESCRITA,
   LISTA,
@@ -226,6 +228,46 @@ describe('TiposDocumentoPage — escritas', () => {
       del.flush(...sucesso());
       await p.recarregarCom([]);
     });
+  });
+
+  const iniciarAceite = async (): Promise<HTMLElement> => {
+    const { abrirDetalhe, botao, ajuste } = apoioDaProtecao(() => p);
+    p = await montarPagina([laudo], { pendencias: [ajuste()] });
+    await abrirDetalhe(laudo);
+    botao('Aceitar recomendação')?.click();
+    await p.propagar();
+    p.http.match(`${ESCRITA}/${laudo.id}/protecao/atos`);
+    const dialogo = [
+      ...p.fixture.nativeElement.querySelectorAll('cfg-confirmacao-de-remocao'),
+    ].find((elemento: HTMLElement) =>
+      elemento.textContent?.includes('Aceitar a recomendação'),
+    ) as HTMLElement;
+    dialogo.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
+    await p.propagar();
+    return dialogo;
+  };
+
+  const verificarDescricaoDoCancelar = (dialogo: HTMLElement): void => {
+    const cancelar = dialogo.querySelector(
+      '[data-testid="confirm-dialog-cancel"]',
+    ) as HTMLButtonElement;
+    esperarBotaoDoRodapeEmOperacao(cancelar);
+    const descricao = dialogo.querySelector<HTMLElement>(
+      `#${cancelar.getAttribute('aria-describedby')}`,
+    );
+    expect(descricao?.textContent).toBe('Aguarde a aceitação da recomendação terminar.');
+    cancelar.click();
+  };
+
+  it('descreve a operação no fechar e no cancelar durante o aceite', async () => {
+    const dialogo = await iniciarAceite();
+    const post = p.http.expectOne(`${ESCRITA}/${laudo.id}/aceite-da-recomendacao`);
+    esperarOperacaoEmCurso(dialogo, 'Aguarde a aceitação da recomendação terminar.');
+    verificarDescricaoDoCancelar(dialogo);
+    await p.propagar();
+    expect(p.edicao.confirmandoAceite()).toBe(true);
+    post.flush(...sucesso());
+    await p.recarregarCom([laudo]);
   });
 
   describe('campo desabilitado por regra de negócio', () => {

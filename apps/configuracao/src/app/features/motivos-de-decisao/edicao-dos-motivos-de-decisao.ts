@@ -7,6 +7,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { MotivoDeDecisaoDto, MotivosDeDecisaoApi } from '@uniplus/shared-data/selecao';
 import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '@uniplus/shared-data/configuracao';
 import { ItemDaConfirmacao } from '../../shared/confirmacao-de-remocao';
+import type { FraseDaOperacao } from '../../shared/confirmacao-de-remocao/confirmacao-de-remocao.component';
 import { aguardarRecarga } from '../../shared/foco';
 import { EnvioPendente, type AndamentoDaEscrita } from '../../shared/escrita';
 import {
@@ -122,6 +123,9 @@ export class EdicaoDosMotivosDeDecisao {
   readonly tituloDaConfirmacao = computed(() =>
     this.ativando() ? 'Reativar motivo de decisão?' : 'Desativar motivo de decisão?',
   );
+  readonly fraseDaConfirmacao = computed<FraseDaOperacao>(() =>
+    this.ativando() ? 'Aguarde a reativação terminar.' : 'Aguarde a desativação terminar.',
+  );
   readonly itemDaConfirmacao = computed<ItemDaConfirmacao | null>(() => {
     const pendente = this.mudanca();
     if (pendente === null) return null;
@@ -133,11 +137,10 @@ export class EdicaoDosMotivosDeDecisao {
       ? 'O motivo volta a poder ser escolhido nas novas publicações.'
       : 'O motivo deixa de entrar em novas publicações. Ele permanece onde já foi disponibilizado, inclusive nas decisões já proferidas.',
   );
-  /** Dentro do diálogo: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaConfirmacao = computed(() => {
     const pendente = this.mudanca();
     if (pendente === null) return '';
-    if (this.mudandoSituacao()) return `Gravando o motivo ${pendente.motivo.codigo}.`;
     const motivo = this.erroDaConfirmacao();
     return motivo ? `Não foi possível alterar o motivo ${pendente.motivo.codigo}. ${motivo}` : '';
   });

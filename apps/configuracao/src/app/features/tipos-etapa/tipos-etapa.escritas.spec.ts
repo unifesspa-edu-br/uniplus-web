@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TipoEtapaFormularioComponent } from './tipo-etapa-formulario.component';
@@ -168,8 +172,9 @@ describe('TiposEtapaPage — escritas pela interface', () => {
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.salvando()).toBe(false);
       expect(p.fixture.nativeElement.textContent).toContain('Removendo...');
-      expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo o tipo de etapa PROVA.',
+      esperarOperacaoEmCurso(
+        p.elemento('cfg-confirmacao-de-remocao dialog'),
+        'Aguarde a remoção terminar.',
       );
       for (const botao of [p.novo(), p.editar(prova), p.remover(prova)]) {
         expect(botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true').toBe(
@@ -196,7 +201,7 @@ describe('TiposEtapaPage — escritas pela interface', () => {
       const del = await p.confirmarRemocao(prova);
       const dialogo = p.elemento<HTMLDialogElement>('cfg-confirmacao-de-remocao dialog');
 
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(dialogo);
       dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();

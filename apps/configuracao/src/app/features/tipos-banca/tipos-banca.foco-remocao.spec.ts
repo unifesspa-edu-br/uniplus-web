@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
@@ -106,16 +110,14 @@ describe('TiposBancaPage — recusas e foco', () => {
       expect(document.activeElement).toBe(confirmar());
       expect(confirmar().getAttribute('aria-disabled')).toBe('true');
       expect(confirmar().getAttribute('aria-busy')).toBe('true');
-      expect(botaoDoDialogo('Cancelar').matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(botaoDoDialogo('Cancelar'));
       esperarFecharIndisponivel(dialogo());
       elemento('cfg-confirmacao-de-remocao dialog').dispatchEvent(
         new Event('cancel', { cancelable: true }),
       );
       await propagar();
       expect(edicao.confirmando()).toBe(true);
-      expect(elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo',
-      );
+      esperarOperacaoEmCurso(dialogo(), 'Aguarde a remoção terminar.');
       confirmar().click();
       controller.expectNone(ESCRITA);
       requisicao.flush(...sucesso());

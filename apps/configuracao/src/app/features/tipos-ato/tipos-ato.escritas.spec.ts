@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TipoAtoFormularioComponent } from './tipo-ato-formulario.component';
@@ -182,8 +186,9 @@ describe('TiposAtoPage — escritas pela interface', () => {
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.salvando()).toBe(false);
       expect(p.elemento('cfg-tipos-ato-lista').textContent).toContain('Removendo');
-      expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo a vigência RESULTADO_PRELIMINAR_INSCRICAO iniciada em 01/01/2026.',
+      esperarOperacaoEmCurso(
+        p.elemento('cfg-confirmacao-de-remocao dialog'),
+        'Aguarde a remoção terminar.',
       );
       for (const botao of [p.novo(), p.editar(preliminar), p.remover(preliminar)]) {
         expect(botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true').toBe(
@@ -210,7 +215,7 @@ describe('TiposAtoPage — escritas pela interface', () => {
       const del = await p.confirmarRemocao(preliminar);
       const dialogo = p.elemento<HTMLDialogElement>('cfg-confirmacao-de-remocao dialog');
 
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(dialogo);
       dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();

@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { TestRequest } from '@angular/common/http/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,9 +50,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
     expect(confirmar().getAttribute('aria-disabled')).toBe('true');
     expect(confirmar().getAttribute('aria-busy')).toBe('true');
     expect(document.activeElement).toBe(confirmar());
-    expect(t.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-      `Removendo a resolução ${RES_966}.`,
-    );
+    esperarOperacaoEmCurso(dialogo(), 'Aguarde a remoção terminar.');
     for (const botao of [
       t.botao('Editar parâmetros'),
       remover(RES_750),
@@ -68,7 +70,7 @@ describe('PesosEnemPage — remoção pela interface', () => {
   it('não fecha por Cancelar, X nem Esc, e o segundo clique não envia', async () => {
     const envios = await confirmarRemocao(RES_966);
 
-    expect(cancelar().matches(':disabled')).toBe(true);
+    esperarBotaoDoRodapeEmOperacao(cancelar());
     esperarFecharIndisponivel(dialogo());
     dialogo().dispatchEvent(new Event('cancel', { cancelable: true }));
     confirmar().click();
@@ -110,9 +112,6 @@ describe('PesosEnemPage — remoção pela interface', () => {
 
     expect(t.remocao.confirmando()).toBe(true);
     expect(dialogo().textContent).toContain('Falha');
-    expect(t.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-      'Não foi possível remover',
-    );
     expect(erros).not.toHaveBeenCalled();
     // A recarga não apaga a recusa nem libera o botão enquanto não chega.
     expect(t.gravacao.gravando()).toBe(true);
@@ -120,6 +119,9 @@ describe('PesosEnemPage — remoção pela interface', () => {
     expect(dialogo().textContent).toContain('Falha');
 
     await t.recarregarCom(linhas750);
+    expect(t.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
+      'Não foi possível remover',
+    );
     await t.acionar(cancelar());
     await t.propagar();
 

@@ -49,13 +49,11 @@ function listaDesatualizada(problem: ProblemDetails): boolean {
 
 interface Verbo {
   readonly infinitivo: string;
-  readonly gerundio: string;
 }
 
-const VERBO_REMOVER: Verbo = { infinitivo: 'remover', gerundio: 'Removendo' };
+const VERBO_REMOVER: Verbo = { infinitivo: 'remover' };
 const VERBO_MARCAR: Verbo = {
   infinitivo: 'marcar como vigente',
-  gerundio: 'Marcando como vigente',
 };
 
 function itemDaConfirmacao(
@@ -65,16 +63,14 @@ function itemDaConfirmacao(
   return calendario ? { abertura, nome: calendario.versaoDoCalendario } : null;
 }
 
-/** O que o diálogo anuncia: o andamento e a recusa, que só fazem sentido com ele aberto. */
+/** A recusa só faz sentido com o diálogo aberto. */
 function anuncioDaConfirmacao(
   calendario: CalendarioDiasUteisResumoDto | null,
-  emCurso: boolean,
   motivo: string | null,
   verbo: Verbo,
 ): string {
   if (calendario === null) return '';
   const versao = calendario.versaoDoCalendario;
-  if (emCurso) return `${verbo.gerundio} o calendário ${versao}.`;
   return motivo ? `Não foi possível ${verbo.infinitivo} o calendário ${versao}. ${motivo}` : '';
 }
 
@@ -120,10 +116,10 @@ export class EdicaoDosCalendarios {
     itemDaConfirmacao(this.paraMarcar(), 'Você está prestes a marcar como vigente o calendário'),
   );
   readonly anuncioDaRemocao = computed(() =>
-    anuncioDaConfirmacao(this.paraRemover(), this.removendo(), this.erroRemocao(), VERBO_REMOVER),
+    anuncioDaConfirmacao(this.paraRemover(), this.erroRemocao(), VERBO_REMOVER),
   );
   readonly anuncioDaVigencia = computed(() =>
-    anuncioDaConfirmacao(this.paraMarcar(), this.marcando(), this.erroVigencia(), VERBO_MARCAR),
+    anuncioDaConfirmacao(this.paraMarcar(), this.erroVigencia(), VERBO_MARCAR),
   );
   /** Na página: o desfecho, anunciado quando nenhum diálogo está aberto para dizê-lo. */
   readonly anuncioDaPagina = computed(() =>

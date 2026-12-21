@@ -50,6 +50,7 @@
 <cfg-dado-drawer />
 <cfg-confirmacao-de-remocao
   [titulo]="edicao.tituloDaConfirmacao()"
+  [fraseDaOperacao]="edicao.fraseDaConfirmacao()"
   [rotulo]="edicao.pedido()?.acao === 'REATIVAR' ? 'Reativar' : 'Desativar'"
   [variante]="edicao.pedido()?.acao === 'REATIVAR' ? 'primary' : 'danger'"
   [(aberto)]="edicao.confirmando"
@@ -61,6 +62,7 @@
 />
 <cfg-confirmacao-de-remocao
   titulo="Aceitar a recomendação"
+  fraseDaOperacao="Aguarde a aceitação da recomendação terminar."
   rotulo="Aceitar recomendação"
   variante="primary"
   [(aberto)]="edicao.confirmandoAceite"

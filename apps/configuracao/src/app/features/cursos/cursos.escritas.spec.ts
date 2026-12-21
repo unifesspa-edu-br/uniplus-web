@@ -1,4 +1,8 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import {
+  esperarBotaoDoRodapeEmOperacao,
+  esperarFecharIndisponivel,
+  esperarOperacaoEmCurso,
+} from '@uniplus/shared-testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CursoFormularioComponent } from './curso-formulario.component';
@@ -155,8 +159,9 @@ describe('CursosPage — escritas pela interface', () => {
       expect(p.edicao.removendo()).toBe(true);
       expect(p.edicao.salvando()).toBe(false);
       expect(p.elemento('.panel-head').textContent).toContain('Removendo');
-      expect(p.elemento('cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-        'Removendo o curso ENG_CIV.',
+      esperarOperacaoEmCurso(
+        p.elemento('cfg-confirmacao-de-remocao dialog'),
+        'Aguarde a remoção terminar.',
       );
       for (const botao of [p.novo(), p.editar(engCiv), p.remover(engCiv), p.verOfertas(engCiv)]) {
         expect(botao.matches(':disabled') || botao.getAttribute('aria-disabled') === 'true').toBe(
@@ -170,7 +175,6 @@ describe('CursosPage — escritas pela interface', () => {
       expect(p.confirmar().getAttribute('aria-disabled')).toBe('true');
       expect(p.confirmar().getAttribute('aria-busy')).toBe('true');
       expect(document.activeElement).toBe(p.confirmar());
-
       del.flush(...sucesso());
       await p.propagar();
       expect(p.edicao.gravando()).toBe(true);
@@ -184,7 +188,7 @@ describe('CursosPage — escritas pela interface', () => {
       const del = await p.confirmarRemocao(engCiv);
       const dialogo = p.elemento<HTMLDialogElement>('cfg-confirmacao-de-remocao dialog');
 
-      expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(true);
+      esperarBotaoDoRodapeEmOperacao(p.cancelarDaConfirmacao());
       esperarFecharIndisponivel(dialogo);
       dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
       p.confirmar().click();

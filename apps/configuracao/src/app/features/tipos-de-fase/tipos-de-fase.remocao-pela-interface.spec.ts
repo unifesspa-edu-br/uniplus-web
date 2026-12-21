@@ -1,4 +1,4 @@
-import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
+import { esperarFecharIndisponivel, esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
@@ -39,9 +39,7 @@ describe('TiposDeFasePage — remoção pela interface', () => {
     dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
     await propagarRenderizando(cena);
     expect(cena.edicao.confirmando()).toBe(true);
-    expect(elemento(cena, 'cfg-confirmacao-de-remocao [role="status"]').textContent).toContain(
-      'Removendo o tipo de fase AVALIACAO.',
-    );
+    esperarOperacaoEmCurso(dialogo, 'Aguarde a remoção terminar.');
     const editar = elemento<HTMLButtonElement>(
       cena,
       'button[aria-label="Editar tipo de fase AVALIACAO"]',

@@ -97,11 +97,10 @@ export class EdicaoDasBasesLegais {
       ? `Tem certeza que deseja remover "${base.identificacao}"? Processos que já a referenciam mantêm a cópia congelada.`
       : 'Tem certeza que deseja remover esta base legal?';
   });
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const base = this.baseParaRemover();
     if (base === null) return '';
-    if (this.removendo()) return `Removendo a base legal ${base.identificacao}.`;
     const motivo = this.erroRemocao();
     return motivo ? `Não foi possível remover a base legal ${base.identificacao}. ${motivo}` : '';
   });

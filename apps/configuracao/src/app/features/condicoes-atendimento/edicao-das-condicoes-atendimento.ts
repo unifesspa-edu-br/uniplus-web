@@ -86,11 +86,10 @@ export class EdicaoDasCondicoesAtendimento {
       ? 'A remoção impede novos editais de utilizá-la, mas não altera ofertas já congeladas — a cópia por valor de cada processo permanece íntegra.'
       : 'Deseja remover esta condição de atendimento?',
   );
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const condicao = this.condicaoParaRemover();
     if (condicao === null) return '';
-    if (this.removendo()) return `Removendo a condição de atendimento ${condicao.nome}.`;
     const motivo = this.erroDaRemocao();
     return motivo
       ? `Não foi possível remover a condição de atendimento ${condicao.nome}. ${motivo}`

@@ -74,11 +74,10 @@ export class EdicaoDosTiposBanca {
   private readonly envio = new EnvioPendente<
     ReturnType<EdicaoDosTiposBanca['form']['getRawValue']>
   >();
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const banca = this.bancaParaRemover();
     if (!banca) return '';
-    if (this.removendo()) return `Removendo o tipo de banca ${banca.codigo.codigo}.`;
     const motivo = this.erroRemocao();
     return motivo
       ? `Não foi possível remover o tipo de banca ${banca.codigo.codigo}. ${motivo}`

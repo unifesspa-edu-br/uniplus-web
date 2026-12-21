@@ -80,14 +80,11 @@ export class EdicaoDosCursos {
   private readonly resultadoDoSalvamento = signal('');
   private readonly resultadoDaRemocao = signal('');
 
-  /** Dentro do diálogo de remoção: o andamento e a recusa, que só fazem sentido com ele aberto. */
+  /** Dentro do diálogo de remoção: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDaRemocao = computed(() => {
     const curso = this.cursoParaRemover();
     if (curso === null) {
       return '';
-    }
-    if (this.removendo()) {
-      return `Removendo o curso ${curso.codigo}.`;
     }
     const motivo = this.erroDaRemocao();
     return motivo ? `Não foi possível remover o curso ${curso.codigo}. ${motivo}` : '';

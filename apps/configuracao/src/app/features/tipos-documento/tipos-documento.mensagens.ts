@@ -2,16 +2,14 @@ import type { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
 
 const nomeDoTipo = (tipo: TipoDocumentoDto): string => `o tipo de documento ${tipo.codigo}`;
 
-/** O que a confirmação anuncia: o andamento e a recusa, que só fazem sentido com ela aberta. */
+/** A recusa que só faz sentido com a confirmação aberta. */
 export function anuncioDaConfirmacao(
   tipo: TipoDocumentoDto | null,
-  emCurso: boolean,
   motivo: string | null,
-  verbos: { readonly andamento: string; readonly recusa: string },
+  recusa: string,
 ): string {
   if (tipo === null) return '';
-  if (emCurso) return `${verbos.andamento} ${nomeDoTipo(tipo)}.`;
-  return motivo ? `Não foi possível ${verbos.recusa} ${nomeDoTipo(tipo)}. ${motivo}` : '';
+  return motivo ? `Não foi possível ${recusa} ${nomeDoTipo(tipo)}. ${motivo}` : '';
 }
 
 export function mensagemDaRemocao(tipo: TipoDocumentoDto | null): string {
