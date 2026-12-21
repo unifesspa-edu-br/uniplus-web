@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises';
+import type { CertamePublicadoDto } from '@uniplus/shared-data/selecao';
 import {
   aguardarFimDaInscricao,
-  fimDaInscricao,
+  lerCertame,
+  periodoDaClassificacao,
+  faseAbertaComFolga,
   chamarApi,
   aprovarCatalogoInicial,
   prepararAcessosDaSimulacao,
@@ -22,7 +25,8 @@ import { inscricoesDoProcesso, processosPublicadosComNome } from './processos-da
  * O envio e a importação só existem depois do encerramento das inscrições, e a inscrição só
  * aceita envio com o período aberto. O roteiro abre o período por um mês; aqui ele encerra minutos
  * depois da publicação, e a fixture espera o encerramento. O roteiro não é alterado: a chamada que
- * grava o cronograma é interceptada e só o fim da fase de inscrição muda.
+ * grava o cronograma é interceptada: mudam o fim da inscrição e o período da classificação,
+ * pois a API só gera envio durante a classificação.
  *
  * O banco é compartilhado, então o processo tem nome próprio, com o prefixo `E2E`, e é reaproveitado
  * quando já existe publicado e com todas as inscrições: o roteiro inscreve dezenas de personas e leva minutos.
@@ -31,6 +35,11 @@ const NOME_DO_PROCESSO = 'E2E Processo Seletivo Medicina 2027 (notas do ENEM)';
 
 /** Quanto o período de inscrição dura a partir da gravação do cronograma: cabem a publicação e as 56 inscrições. */
 const MINUTOS_DE_INSCRICAO_ABERTA = 8;
+
+/** A classificação permanece aberta para a execução da spec, que leva até 30 minutos. */
+const HORAS_DE_CLASSIFICACAO_ABERTA = 4;
+/** Evita reutilizar um processo cuja classificação está prestes a vencer. */
+const FOLGA_DA_CLASSIFICACAO_EM_MINUTOS = 30;
 
 interface Pessoa {
   readonly username: string;
@@ -50,13 +59,28 @@ async function definirSenhaDasCandidatas(): Promise<void> {
 /** O roteiro inscreve as 56 candidatas do portal (todas menos uma); menos que isso é execução interrompida. */
 const INSCRICOES_DO_ROTEIRO = 56;
 
+function classificacaoComFolga(certame: CertamePublicadoDto): boolean {
+  const periodo = periodoDaClassificacao(certame);
+  return (
+    periodo !== undefined &&
+    faseAbertaComFolga(periodo, Date.now(), FOLGA_DA_CLASSIFICACAO_EM_MINUTOS)
+  );
+}
+
+async function processoEstaCompleto(processoId: string): Promise<boolean> {
+  const certame = await lerCertame(processoId);
+  const feitoAqui =
+    Date.parse(certame.periodo.fim) < Date.now() + 2 * MINUTOS_DE_INSCRICAO_ABERTA * 60_000;
+  return (
+    feitoAqui &&
+    classificacaoComFolga(certame) &&
+    (await inscricoesDoProcesso(processoId)) >= INSCRICOES_DO_ROTEIRO
+  );
+}
+
 async function acharCompleto(): Promise<string | undefined> {
   for (const processo of await processosPublicadosComNome(NOME_DO_PROCESSO)) {
-    const feitoAqui =
-      (await fimDaInscricao(processo.id)) < Date.now() + 2 * MINUTOS_DE_INSCRICAO_ABERTA * 60_000;
-    if (feitoAqui && (await inscricoesDoProcesso(processo.id)) >= INSCRICOES_DO_ROTEIRO) {
-      return processo.id;
-    }
+    if (await processoEstaCompleto(processo.id)) return processo.id;
   }
   return undefined;
 }
@@ -78,7 +102,10 @@ async function criarProcessoDasNotasDoEnem(): Promise<string> {
   const identificador = `e2e-psm-2027-notas-do-enem-${Date.now()}`;
   return rodarRoteiroComAjustes(
     caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM'),
-    { fimDaInscricaoEmMinutos: MINUTOS_DE_INSCRICAO_ABERTA },
+    {
+      fimDaInscricaoEmMinutos: MINUTOS_DE_INSCRICAO_ABERTA,
+      faseDeClassificacaoAbertaPorHoras: HORAS_DE_CLASSIFICACAO_ABERTA,
+    },
     ambienteDoProcessoDasNotas(identificador),
     1_500_000,
   );
