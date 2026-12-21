@@ -1,3 +1,5 @@
+import { declaracoesDaBancaParaComando } from '../../shared/bancas/declaracoes-da-banca-no-contrato';
+import { semValoresAusentes } from '../../shared/sem-valores-ausentes';
 import { codigoExigidoDoContrato, respostaExigida } from '@uniplus/shared-data/utils';
 import {
   type EtapaProcessoInput,
@@ -59,7 +61,11 @@ export function recursoResolvido(recurso: {
  * bancas que ela requer e o recurso com prazo que corre do que ela publica.
  */
 export function comoComandoDeFase(fase: FaseDoCronograma): FaseCronogramaInput {
-  return { ...comoComandoDaAgendaDaFase(fase), ...comoComandoDoQueAFaseDeclara(fase) };
+  return {
+    ...comoComandoDaAgendaDaFase(fase),
+    ...comoComandoDoQueAFaseDeclara(fase),
+    ...semValoresAusentes({ etapaDePreAnaliseChave: fase.etapaDePreAnaliseChave }),
+  };
 }
 
 type AgendaDaFaseInput = Pick<
@@ -115,6 +121,7 @@ function comoComandoDeBancaRequerida(banca: BancaRequeridaDaFase): BancaRequerid
     categoriasDocumentoIds: [...banca.categoriasDocumentoIds],
     consequenciaDaAusencia: banca.consequenciaDaAusencia?.codigo ?? null,
     regraDeDeliberacao: regraComoInput(banca.regraDeDeliberacao),
+    ...declaracoesDaBancaParaComando(banca),
   };
 }
 
@@ -139,6 +146,7 @@ type ParametrosDoRecursoInput = Pick<
   | 'quemPodeRecorrer'
   | 'formularioCodigo'
   | 'guardaDaVaga'
+  | 'formaDeAberturaDoRecurso'
 >;
 
 /**
@@ -151,6 +159,7 @@ type ParametrosDoRecursoInput = Pick<
 export function parametrosParaComando(parametros: ParametrosDoRecurso): ParametrosDoRecursoInput {
   return {
     ...parametrosExigidos(parametros),
+    ...semValoresAusentes({ formaDeAberturaDoRecurso: parametros.formaDeAberturaDoRecurso }),
     formularioCodigo: codigoOuNulo(parametros.formularioCodigo),
     prazoSegundaInstanciaValor: decimalDoCampo(parametros.prazoSegundaInstanciaValor),
     prazoSegundaInstanciaUnidade: codigoOuNulo(parametros.prazoSegundaInstanciaUnidade),
@@ -218,6 +227,7 @@ function comoComandoDoProcedimento(
 export function comoComandoDeEtapa(etapa: EtapaPontuada): EtapaProcessoInput {
   return {
     ...(etapa.id === null ? {} : { id: etapa.id }),
+    ...comoComandoDoQueAEtapaSoCarrega(etapa),
     nome: etapa.nome.trim(),
     carater: etapa.carater as EtapaProcessoInput['carater'],
     tipoEtapaOrigemId: etapa.tipoEtapaOrigemId,
@@ -225,6 +235,16 @@ export function comoComandoDeEtapa(etapa: EtapaPontuada): EtapaProcessoInput {
     ...comoComandoDaAvaliacaoDaEtapa(etapa),
     ...comoComandoDaAgendaDaEtapa(etapa),
     ...comoComandoDoQueAEtapaDeclara(etapa),
+  };
+}
+
+function comoComandoDoQueAEtapaSoCarrega(etapa: EtapaPontuada) {
+  return {
+    ...semValoresAusentes({
+      condicaoDoPublico: etapa.condicaoDoPublico,
+      regraDeDivisaoDeVotos: etapa.regraDeDivisaoDeVotos,
+    }),
+    ...semValoresAusentes(etapa.vinculosDaPreAnalise ?? {}),
   };
 }
 
@@ -272,6 +292,7 @@ function comoComandoDeBancaDaEtapa(banca: BancaDaEtapa): BancaDaEtapaInput {
     tipoBancaId: banca.tipoBancaId,
     consequenciaDaAusencia: banca.consequenciaDaAusencia?.codigo ?? null,
     regraDeDeliberacao: regraComoInput(banca.regraDeDeliberacao),
+    ...declaracoesDaBancaParaComando(banca),
   };
 }
 
@@ -307,16 +328,20 @@ function comoComandoDaAvaliacaoDaEtapa(etapa: EtapaPontuada): AvaliacaoDaEtapaIn
   };
 }
 
-function comoComandoDosItensDaAvaliacao(
-  etapa: EtapaPontuada,
-): Pick<AvaliacaoDaEtapaInput, 'itensDeAvaliacao' | 'escalaDeAtendimento'> {
+type ItensDaAvaliacaoInput = Pick<
+  AvaliacaoDaEtapaInput,
+  'itensDeAvaliacao' | 'escalaDeAtendimento'
+>;
+
+function comoComandoDosItensDaAvaliacao(etapa: EtapaPontuada): ItensDaAvaliacaoInput {
   return {
-    itensDeAvaliacao: (etapa.itensDeAvaliacao ?? []).map((item) => ({
-      id: item.id,
-      rotulo: item.rotulo.trim(),
-      pontuacaoMaxima: decimalDoCampo(item.pontuacaoMaxima) ?? 0,
+    itensDeAvaliacao: (etapa.itensDeAvaliacao ?? []).map(({ id, rotulo, pontuacaoMaxima }) => ({
+      id,
+      rotulo: rotulo.trim(),
+      pontuacaoMaxima: decimalDoCampo(pontuacaoMaxima) ?? 0,
     })),
     escalaDeAtendimento: (etapa.escalaDeAtendimento ?? []).map((nivel) => ({
+      ...semValoresAusentes({ chave: nivel.chave }),
       rotulo: nivel.rotulo.trim(),
       fracao: fracaoDoPercentual(nivel.percentual) ?? 0,
     })),

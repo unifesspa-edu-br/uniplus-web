@@ -1,3 +1,4 @@
+import { semValoresAusentes } from '../sem-valores-ausentes';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import type {
@@ -83,6 +84,7 @@ function produtosDe(
 
 function faseDe(fase: FaseDoDto): FaseDoCronograma {
   return {
+    ...semValoresAusentes({ etapaDePreAnaliseChave: fase.etapaDePreAnaliseChave }),
     ...identificacaoDaFaseDe(fase),
     ...agendaDaFaseDe(fase.cronograma),
     ...publicacoesDaFaseDe(fase.publicacoes),
@@ -191,7 +193,9 @@ export function parametrosDaLeitura(parametros: ParametrosDoDto): {
 }
 
 function parametrosDe(parametros: ParametrosDoDto): ParametrosDoRecurso {
+  const formaDeAberturaDoRecurso = parametros.formaDeAberturaDoRecurso?.codigo;
   return {
+    ...semValoresAusentes({ formaDeAberturaDoRecurso }),
     prazoValor: comoTexto(parametros.prazoValor),
     prazoUnidade: parametros.prazoUnidade.codigo,
     admiteInstanciaSuperior: parametros.admiteInstanciaSuperior,
@@ -241,10 +245,25 @@ function etapaDe(etapa: EtapaDoDto): EtapaPontuada {
   return {
     id: etapa.id,
     chave: etapa.chave,
+    ...declaracoesDaEtapaDe(etapa),
     ...identificacaoDaEtapaDe(etapa.identificacao),
     ...avaliacaoDaEtapaDe(etapa),
     ...agendaDaEtapaDe(etapa),
   };
+}
+
+function declaracoesDaEtapaDe(etapa: EtapaDoDto): Partial<EtapaPontuada> {
+  const { faseProdutoraChave, etapaProdutoraChave, etapaDePreAnaliseChave } = etapa.identificacao;
+  const vinculos = semValoresAusentes({
+    faseProdutoraChave,
+    etapaProdutoraChave,
+    etapaDePreAnaliseChave,
+  });
+  return semValoresAusentes({
+    condicaoDoPublico: etapa.condicaoDoPublico,
+    regraDeDivisaoDeVotos: etapa.regraDeDivisaoDeVotos?.codigo,
+    vinculosDaPreAnalise: Object.keys(vinculos).length ? vinculos : undefined,
+  });
 }
 
 function identificacaoDaEtapaDe(
@@ -300,7 +319,7 @@ function itemDeAvaliacaoDe(
 function nivelDeAtendimentoDe(
   nivel: NonNullable<EtapaDoDto['avaliacao']['escalaDeAtendimento']>[number],
 ): NivelDeAtendimentoDaEtapa {
-  return { rotulo: nivel.rotulo, percentual: percentualDaFracao(nivel.fracao) };
+  return { chave: nivel.chave, rotulo: nivel.rotulo, percentual: percentualDaFracao(nivel.fracao) };
 }
 
 type AgendaDaEtapa = Pick<

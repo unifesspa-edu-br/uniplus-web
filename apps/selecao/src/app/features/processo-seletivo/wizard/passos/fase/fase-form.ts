@@ -1,3 +1,7 @@
+import {
+  faseSemDeclaracoesAusentes,
+  recursoSemDeclaracoesAusentes,
+} from '../../shared/declaracoes-opcionais-do-cronograma';
 import { FormControl, FormGroup } from '@angular/forms';
 
 import type {
@@ -30,6 +34,9 @@ import type { RegraDeHomologacao } from '../../modelos/homologacao.models';
 export interface RecursoForm {
   readonly regraCodigo: FormControl<string>;
   readonly regraVersao: FormControl<string>;
+  readonly formaDeAberturaDoRecurso: FormControl<NonNullable<
+    ParametrosDoRecurso['formaDeAberturaDoRecurso']
+  > | null>;
   readonly prazoValor: FormControl<string>;
   /** Unidade ainda não escolhida é `''` — o valor que o seletor mostra vazio. */
   readonly prazoUnidade: FormControl<UnidadePrazoCodigo | ''>;
@@ -81,6 +88,9 @@ export interface FaseConfigForm {
   readonly regraDeHomologacao: FormControl<RegraDeHomologacao | null>;
   readonly assinantes: FormControl<readonly string[]>;
   readonly referenciaTemporalDosDados: FormControl<FaseDoCronograma['referenciaTemporalDosDados']>;
+  readonly etapaDePreAnaliseChave: FormControl<NonNullable<
+    FaseDoCronograma['etapaDePreAnaliseChave']
+  > | null>;
   readonly admiteRecurso: FormControl<boolean>;
   readonly recurso: FormGroup<RecursoForm>;
   readonly congelados: FormControl<AtributosCongeladosDaFase | null>;
@@ -110,7 +120,8 @@ type IdentificacaoEPeriodoDaFase = Pick<
 export function grupoDaConfiguracaoDaFase(fase: FaseDoCronograma): FormGroup<FaseConfigForm> {
   return new FormGroup<FaseConfigForm>({
     ...controlesDeIdentificacaoEPeriodo(fase),
-    ...controlesDoQueAFaseDeclara(fase),
+    ...controlesQueAFaseCarrega(fase),
+    ...controlesDoRecursoDaFase(fase),
   });
 }
 
@@ -126,9 +137,9 @@ function controlesDeIdentificacaoEPeriodo(fase: FaseDoCronograma): Identificacao
   };
 }
 
-function controlesDoQueAFaseDeclara(
+function controlesQueAFaseCarrega(
   fase: FaseDoCronograma,
-): Omit<FaseConfigForm, keyof IdentificacaoEPeriodoDaFase> {
+): Omit<FaseConfigForm, keyof IdentificacaoEPeriodoDaFase | 'admiteRecurso' | 'recurso'> {
   return {
     produtos: controle<readonly ProdutoDaFase[]>(fase.produtos),
     bancasRequeridas: controle<readonly BancaRequeridaDaFase[]>(fase.bancasRequeridas),
@@ -136,9 +147,17 @@ function controlesDoQueAFaseDeclara(
     regraDeHomologacao: controle<RegraDeHomologacao | null>(fase.regraDeHomologacao),
     referenciaTemporalDosDados: controle(fase.referenciaTemporalDosDados),
     assinantes: controle<readonly string[]>(fase.assinantes ?? []),
+    etapaDePreAnaliseChave: controle(fase.etapaDePreAnaliseChave ?? null),
+    congelados: controle<AtributosCongeladosDaFase | null>(fase.congelados),
+  };
+}
+
+function controlesDoRecursoDaFase(
+  fase: FaseDoCronograma,
+): Pick<FaseConfigForm, 'admiteRecurso' | 'recurso'> {
+  return {
     admiteRecurso: controle(fase.regraRecurso !== null),
     recurso: grupoDoRecurso(fase.regraRecurso ?? RECURSO_EM_BRANCO),
-    congelados: controle<AtributosCongeladosDaFase | null>(fase.congelados),
   };
 }
 
@@ -147,25 +166,48 @@ function grupoDoRecurso(recurso: RecursoDaFase): FormGroup<RecursoForm> {
     regraCodigo: controle(recurso.regraCodigo),
     regraVersao: controle(recurso.regraVersao),
     atoAncoraCodigo: controle(recurso.atoAncoraCodigo),
-    ...controlesDosParametros(recurso),
+    ...controlesDoPrazoDoRecurso(recurso),
+    ...controlesDeComoSeRecorre(recurso),
     leitura: controle(recurso.leitura),
     procedimentos: controle<readonly ProcedimentoDeRecurso[]>(recurso.procedimentos),
   });
 }
 
-function controlesDosParametros(
-  recurso: ParametrosDoRecurso,
-): Pick<RecursoForm, keyof ParametrosDoRecurso> {
+type ControlesDoPrazo = Pick<
+  RecursoForm,
+  | 'prazoValor'
+  | 'prazoUnidade'
+  | 'prazoSegundaInstanciaValor'
+  | 'prazoSegundaInstanciaUnidade'
+  | 'admiteInstanciaSuperior'
+>;
+
+function controlesDoPrazoDoRecurso(recurso: ParametrosDoRecurso): ControlesDoPrazo {
   return {
     prazoValor: controle(recurso.prazoValor),
     prazoUnidade: controle(recurso.prazoUnidade),
+    prazoSegundaInstanciaValor: controle(recurso.prazoSegundaInstanciaValor),
+    prazoSegundaInstanciaUnidade: controle(recurso.prazoSegundaInstanciaUnidade),
     admiteInstanciaSuperior: controle(recurso.admiteInstanciaSuperior),
+  };
+}
+
+type ControlesDeComoSeRecorre = Pick<
+  RecursoForm,
+  | 'efeitoSuspensivo'
+  | 'quemPodeRecorrer'
+  | 'formularioCodigo'
+  | 'guardaDaVaga'
+  | 'formaDeAberturaDoRecurso'
+>;
+
+function controlesDeComoSeRecorre(recurso: ParametrosDoRecurso): ControlesDeComoSeRecorre {
+  return {
     efeitoSuspensivo: controle(recurso.efeitoSuspensivo),
     quemPodeRecorrer: controle(recurso.quemPodeRecorrer),
     formularioCodigo: controle(recurso.formularioCodigo),
     guardaDaVaga: controle(recurso.guardaDaVaga),
-    prazoSegundaInstanciaValor: controle(recurso.prazoSegundaInstanciaValor),
-    prazoSegundaInstanciaUnidade: controle(recurso.prazoSegundaInstanciaUnidade),
+    formaDeAberturaDoRecurso: controle(recurso.formaDeAberturaDoRecurso ?? null),
   };
 }
 
@@ -174,8 +216,8 @@ export function faseDaConfiguracao(grupo: FormGroup<FaseConfigForm>): FaseDoCron
   const { admiteRecurso, recurso, ...inalterados } = grupo.getRawValue();
 
   return {
-    ...inalterados,
-    regraRecurso: admiteRecurso ? recurso : null,
+    ...faseSemDeclaracoesAusentes(inalterados),
+    regraRecurso: admiteRecurso ? recursoSemDeclaracoesAusentes(recurso) : null,
   };
 }
 
