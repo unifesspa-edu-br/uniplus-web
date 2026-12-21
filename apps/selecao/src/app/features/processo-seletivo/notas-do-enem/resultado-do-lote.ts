@@ -83,7 +83,7 @@ export function nomeCurtoDaArea(codigo: string): string {
   return AREAS_CURTAS[codigo] ?? codigo;
 }
 
-const comparaInscricao = (a: string | null, b: string | null): number => {
+export const comparaInscricao = (a: string | null, b: string | null): number => {
   if (a === null) return b === null ? 0 : 1;
   if (b === null) return -1;
   return a.localeCompare(b, 'pt-BR', { numeric: true });
