@@ -243,6 +243,7 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
         categoriasDocumentoIds: [ID_CATEGORIA_RACA],
         regraDeDeliberacao: null,
         consequenciaDaAusencia: null,
+        modalidadesDaConvocacao: [],
       },
       {
         id: null,
@@ -250,6 +251,7 @@ describe('CronogramaPassoComponent: etapas sem fase e reenvio', () => {
         categoriasDocumentoIds: [ID_CATEGORIA_RENDA],
         regraDeDeliberacao: null,
         consequenciaDaAusencia: null,
+        modalidadesDaConvocacao: [],
       },
     ]);
 

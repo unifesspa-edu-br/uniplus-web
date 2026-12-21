@@ -62,6 +62,7 @@ const ETAPAS = [
     regraConsolidacaoVersao: null,
     itensDeAvaliacao: [],
     escalaDeAtendimento: [],
+    condicaoDoPublico: [],
     bancas: [],
     tiposDeDecisao: [],
     produtos: [{ atoCodigo: 'RESULTADO_PRELIMINAR', papel: 'PRELIMINAR' }],

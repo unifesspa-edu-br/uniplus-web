@@ -9,6 +9,7 @@ import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import {
   CaraterEtapaCodigo,
   EfeitoSuspensivoCodigo,
+  OperadorCodigo,
   QuemPodeRecorrerCodigo,
   UnidadePrazoCodigo,
 } from './index';
@@ -44,6 +45,7 @@ const FASES_COM_PERIODO: readonly FaseCronogramaInput[] = [
       {
         tipoBancaId: '01960000-0000-7000-0000-0000000006b1',
         categoriasDocumentoIds: ['01960000-0000-7000-0000-0000000006c1'],
+        modalidadesDaConvocacao: ['AC'],
       },
     ],
     regraRecurso: {
@@ -115,6 +117,9 @@ describe('CronogramaDoProcessoApi', () => {
       {
         id: '01960000-0000-7000-0000-0000000005e1',
         nome: 'Prova Objetiva',
+        condicaoDoPublico: [
+          [{ dado: 'MODALIDADE_CONVOCACAO', operador: OperadorCodigo.ALGUM_DE, valor: ['AC'] }],
+        ],
         carater: CaraterEtapaCodigo.CLASSIFICATORIA,
         tipoEtapaOrigemId: '01960000-0000-7000-0000-0000000005f1',
         peso: 2,
@@ -126,6 +131,9 @@ describe('CronogramaDoProcessoApi', () => {
       },
       {
         nome: 'Redação',
+        condicaoDoPublico: [
+          [{ dado: 'MODALIDADE_CONVOCACAO', operador: OperadorCodigo.ALGUM_DE, valor: ['AC'] }],
+        ],
         carater: CaraterEtapaCodigo.AMBAS,
         tipoEtapaOrigemId: '01960000-0000-7000-0000-0000000005f2',
         peso: 1,
