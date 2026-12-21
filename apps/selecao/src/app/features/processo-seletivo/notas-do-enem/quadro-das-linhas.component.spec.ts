@@ -70,6 +70,12 @@ describe('QuadroDasLinhasComponent', () => {
     ])
       expect(texto).toContain(esperado);
   });
+  it('mostra sem nota quando falta uma área em uma linha', () => {
+    expect(montar(3).textContent).toContain('sem nota');
+  });
+  it('descreve diferenças entre três linhas', () => {
+    expect(montar(3).textContent).toContain('difere das outras linhas');
+  });
   it('mostra três colunas de linhas', () => {
     expect(montar(3).querySelectorAll('thead th')).toHaveLength(4);
   });

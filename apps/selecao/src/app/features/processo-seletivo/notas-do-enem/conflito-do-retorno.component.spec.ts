@@ -72,7 +72,7 @@ describe('detalhe do conflito', () => {
   it('explica a alternativa sem campo numérico', () => {
     const raiz = montar().nativeElement as HTMLElement;
     expect(raiz.textContent).toContain('Esta tela não permite informar nota.');
-    expect(raiz.querySelector('input[type=number]')).toBeNull();
+    expect(raiz.querySelector('input[type=number], input[name*=nota]')).toBeNull();
   });
   it('emite fechamento pelo botão', () => {
     const fixture = montar();

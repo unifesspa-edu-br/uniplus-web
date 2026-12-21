@@ -69,3 +69,174 @@ describe('conflitos do lote', () => {
     raiz.remove();
   });
 });
+
+describe('variações dos conflitos', () => {
+  it.each([
+    [true, true, 'Comparar e decidir'],
+    [true, false, 'Ver comparação'],
+    [false, true, 'Ver comparação'],
+    [false, false, 'Ver comparação'],
+  ])('apresenta a ação conforme permissão %s e edição %s', (podeResolver, editavel, texto) => {
+    const fixture = montar();
+    fixture.componentRef.setInput('podeResolver', podeResolver);
+    fixture.componentRef.setInput('conflitos', [
+      umConflito({ situacao: { vigente: true, pendente: true, editavel } }),
+    ]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('tbody button').textContent).toContain(texto);
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+  it('identifica importação que já não vale', () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('conflitos', [
+      umConflito({ situacao: { vigente: false, pendente: false, editavel: false } }),
+    ]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Importação que já não vale');
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+  it('exclui conflito de outro lote do resumo e da tabela', () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('conflitos', [umConflito(), umConflito({ loteId: 'outro' })]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role=status]').textContent).toContain(
+      '1 conflito pendente de 1',
+    );
+    expect(fixture.nativeElement.querySelectorAll('tbody button')).toHaveLength(1);
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+  it('abre o detalhe sem formulário quando o escopo é nulo', () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('podeResolver', true);
+    fixture.nativeElement.querySelector('tbody button').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('sel-conflito-do-retorno')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('textarea')).toBeNull();
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+  it('mantém as colunas originais quando não há conflitos', () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('conflitos', []);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect([...raiz.querySelectorAll('thead th')].map((item) => item.textContent?.trim())).toEqual([
+      'Nº de inscrição',
+      'Candidato',
+      'Curso',
+      'CPF',
+      'Linhas',
+    ]);
+    expect(raiz.querySelector('[role=status]')).toBeNull();
+    raiz.remove();
+    fixture.destroy();
+  });
+});
+
+describe('atualização da comparação', () => {
+  it('mostra marcador acessível nas duas colunas sem conflito correspondente', () => {
+    const fixture = montar();
+    const lote = fixture.componentInstance.lote();
+    const ocorrencia = lote.ocorrencias?.[0];
+    if (!ocorrencia) throw new Error('Ocorrência ausente');
+    fixture.componentRef.setInput('lote', {
+      ...lote,
+      ocorrencias: [
+        ocorrencia,
+        {
+          ...ocorrencia,
+          inscricaoId: 'outra',
+          numeroDeInscricao: '9999999999',
+        },
+      ],
+    });
+    fixture.detectChanges();
+    const celulas = fixture.nativeElement.querySelectorAll(
+      'tbody tr:nth-child(2) td[data-label="Situação"], tbody tr:nth-child(2) td[data-label="Ação"]',
+    ) as NodeListOf<HTMLElement>;
+    expect(celulas).toHaveLength(2);
+    for (const celula of celulas) {
+      expect(celula.querySelector('[aria-hidden=true]')?.textContent).toBe('—');
+      expect(celula.querySelector('.sr-only')?.textContent).toBe('sem comparação disponível');
+    }
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+  it('fecha o detalhe ao trocar de lote', () => {
+    const fixture = montar();
+    fixture.nativeElement.querySelector('tbody button').click();
+    fixture.detectChanges();
+    fixture.componentRef.setInput('lote', { ...fixture.componentInstance.lote(), id: 'outro' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('sel-conflito-do-retorno')).toBeNull();
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+  it('fecha o detalhe ao trocar de aba', () => {
+    const fixture = montar();
+    const lote = fixture.componentInstance.lote();
+    const ocorrencia = lote.ocorrencias?.[0];
+    if (!ocorrencia) throw new Error('Ocorrência ausente');
+    fixture.componentRef.setInput('lote', {
+      ...lote,
+      ocorrencias: [
+        ocorrencia,
+        {
+          ...ocorrencia,
+          tipo: { codigo: TipoDeOcorrenciaDoLoteCodigo.LINHA_SEM_INSCRITO, rotulo: 'Linha' },
+        },
+      ],
+    });
+    fixture.detectChanges();
+    const abas = fixture.nativeElement.querySelectorAll(
+      '[role=tab]',
+    ) as NodeListOf<HTMLButtonElement>;
+    abas[1].click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('tbody button').click();
+    fixture.detectChanges();
+    abas[0].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('sel-conflito-do-retorno')).toBeNull();
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+  it('atualiza situação, resumo e detalhe quando chega uma decisão', () => {
+    const fixture = montar();
+    fixture.nativeElement.querySelector('tbody button').click();
+    fixture.detectChanges();
+    const conflito = umConflito();
+    fixture.componentRef.setInput('conflitos', [
+      {
+        ...conflito,
+        situacao: { vigente: true, pendente: false, editavel: true },
+        cursos: [
+          {
+            ...conflito.cursos[0],
+            decisaoVigente: {
+              id: '1',
+              numeroDaLinha: 12,
+              decididoPorNome: 'Pessoa Exemplo',
+              decididoEm: '2027-01-01',
+            },
+          },
+        ],
+      },
+    ]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('td[data-label="Situação"]').textContent).toContain(
+      'Decidido',
+    );
+    expect(fixture.nativeElement.querySelector('[role=status]').textContent).toContain(
+      'Nenhum conflito pendente',
+    );
+    expect(fixture.nativeElement.querySelector('sel-conflito-do-retorno').textContent).toContain(
+      'Decisão vigente: linha 12',
+    );
+    fixture.nativeElement.remove();
+    fixture.destroy();
+  });
+});

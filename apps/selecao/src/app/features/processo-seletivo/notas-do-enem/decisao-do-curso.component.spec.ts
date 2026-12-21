@@ -261,3 +261,34 @@ describe('resultado do registro', () => {
     raiz.remove();
   });
 });
+
+it('remove a recusa ao mudar a linha escolhida', async () => {
+  const recusa = explicarRecusa(
+    {
+      type: '',
+      title: '',
+      status: 422,
+      code: 'uniplus.selecao.notas_do_enem.escolha_repetida',
+      traceId: '',
+    },
+    'decisao',
+  );
+  registrar.mockResolvedValue({ estado: 'recusada', recusa });
+  const fixture = montar(
+    umCurso({
+      valoresDasLinhas: [
+        { numeroDaLinha: 12, valorNaPrecisao: 1, eliminada: false },
+        { numeroDaLinha: 13, valorNaPrecisao: 2, eliminada: false },
+      ],
+    }),
+  );
+  const raiz = fixture.nativeElement as HTMLElement;
+  preencher(raiz);
+  confirmar(raiz);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(raiz.querySelector('sel-alerta-de-recusa')).not.toBeNull();
+  (raiz.querySelectorAll('input[type=radio]')[1] as HTMLInputElement).click();
+  fixture.detectChanges();
+  expect(raiz.querySelector('sel-alerta-de-recusa')).toBeNull();
+});
