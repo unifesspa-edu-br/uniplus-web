@@ -9,6 +9,7 @@ import {
   isApiFailure,
   isApiOk,
   VENDOR_MIME_TOKEN,
+  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
 } from '@uniplus/shared-core/http';
 import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 
@@ -139,21 +140,26 @@ describe('NotasDoEnemApi', () => {
       expect(isApiOk(await resultado)).toBe(true);
     });
 
-    it.each(['rota', 'mídia', 'chave', 'corpo'])('envia a decisão: %s', async (regra) => {
-      const resultado = firstValueFrom(
-        api.decidirConflito(escopo, alvo, corpo, withIdempotencyKey('chave')),
-      );
-      const pedido = controller.expectOne(rota);
-      if (regra === 'rota') expect(pedido.request.method).toBe('POST');
-      if (regra === 'mídia')
-        expect(pedido.request.headers.get('Accept')).toBe(
-          buildVendorMimeAccept('decisao-do-conflito-do-retorno-do-inep', 1),
+    it.each(['rota', 'mídia', 'chave', 'corpo', 'permissão'])(
+      'envia a decisão: %s',
+      async (regra) => {
+        const resultado = firstValueFrom(
+          api.decidirConflito(escopo, alvo, corpo, withIdempotencyKey('chave')),
         );
-      if (regra === 'chave') expect(pedido.request.headers.get('Idempotency-Key')).toBe('chave');
-      if (regra === 'corpo') expect(pedido.request.body).toEqual(corpo);
-      pedido.flush({});
-      await resultado;
-    });
+        const pedido = controller.expectOne(rota);
+        if (regra === 'rota') expect(pedido.request.method).toBe('POST');
+        if (regra === 'mídia')
+          expect(pedido.request.headers.get('Accept')).toBe(
+            buildVendorMimeAccept('decisao-do-conflito-do-retorno-do-inep', 1),
+          );
+        if (regra === 'chave') expect(pedido.request.headers.get('Idempotency-Key')).toBe('chave');
+        if (regra === 'corpo') expect(pedido.request.body).toEqual(corpo);
+        if (regra === 'permissão')
+          expect(pedido.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+        pedido.flush({});
+        await resultado;
+      },
+    );
   });
 
   describe('baixarParteDoEnvio', () => {
