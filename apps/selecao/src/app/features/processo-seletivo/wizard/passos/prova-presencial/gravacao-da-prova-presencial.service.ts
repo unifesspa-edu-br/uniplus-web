@@ -4,6 +4,7 @@ import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import {
   distribuirCausas,
   isApiOk,
+  motivoDaRecusa,
   paginaDoErro,
   ProblemI18nService,
   type ProblemDetails,
@@ -21,6 +22,7 @@ import {
 import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
 import { provaPresencialDe } from '../../shared/hidratacao/hidratacao-da-prova-presencial';
 import { NumeracaoDasRespostasRecusadas } from '../../shared/recusas/numeracao-das-respostas-recusadas';
+import { resumoDaGravacaoRecusada } from '../../shared/recusas/texto-da-recusa-no-resumo';
 import type { RecusaOrdenada } from '../../shared/recusas/ordem-das-recusas';
 import {
   pedidoDaDeclaracao,
@@ -29,18 +31,16 @@ import {
 import {
   eRecusaDeCampoDaProvaPresencial,
   recusasDaProvaPresencial,
+  lugarDaRecusaDaProvaPresencial,
   recusasQueSobramDaEdicao,
 } from './recusas-da-prova-presencial';
 import type { DefinirProvaPresencialRequest } from '@uniplus/shared-data/selecao';
-
 const AVISO_CONFLITO =
   'O processo foi alterado por outra pessoa enquanto você editava. O que você preencheu foi mantido; confira e salve de novo.';
 const AVISO_CONFLITO_SEM_RELEITURA =
   'O processo foi alterado por outra pessoa enquanto você editava e não foi possível reler o que está gravado. O que você preencheu foi mantido; recarregue a página antes de salvar de novo.';
 const ERRO_LOCALIDADES =
   'O serviço de localidades não respondeu. Nada foi alterado; tente salvar de novo mais tarde.';
-const RECUSA_MOSTRADA_NOS_CAMPOS =
-  'A gravação da prova presencial foi recusada. A mensagem de cada recusa está no campo a que ela se refere.';
 
 @Injectable()
 export class GravacaoDaProvaPresencialService {
@@ -180,23 +180,23 @@ export class GravacaoDaProvaPresencialService {
     geracao: number,
   ): Promise<ValidacaoDoPasso> {
     // Na falha do servidor (5xx) as causas não descrevem o que a pessoa preencheu.
-    const recusas = problema.status >= 500 ? [] : this.registrarRecusas(problema, declaracao);
+    if (problema.status < 500) this.registrarRecusas(problema, declaracao);
     if (problema.status === 409) await this.registrarConflito(processoId, geracao);
     if (!this.mesmoProcesso(processoId, geracao)) return RESPOSTA_DESCARTADA;
-    return recusaDoServidor(problema, this.resumoDaRecusa(problema, recusas));
+    return recusaDoServidor(problema, this.resumoDaRecusa(problema, declaracao));
   }
 
-  /**
-   * O que o resumo do passo diz: as causas que nenhum campo do passo mostra, com o texto da API;
-   * o título só quando a resposta não trouxe causa nenhuma.
-   */
-  private resumoDaRecusa(problema: ProblemDetails, recusas: readonly RecusaOrdenada[]): string[] {
-    const causas = problema.status >= 500 ? [] : causasSemRepeticao(problema);
-    if (causas.length === 0 && problema.status === 503) return [ERRO_LOCALIDADES];
-    if (causas.length === 0) return [this.problemI18n.resolve(problema).title];
-    const foraDosCampos = recusas.filter((recusa) => !eRecusaDeCampoDaProvaPresencial(recusa));
-    if (foraDosCampos.length === 0) return [RECUSA_MOSTRADA_NOS_CAMPOS];
-    return foraDosCampos.map((recusa) => recusa.mensagem);
+  private resumoDaRecusa(
+    problema: ProblemDetails,
+    declaracao: DeclaracaoDaProvaPresencial,
+  ): string[] {
+    if (problema.status === 503) return [ERRO_LOCALIDADES];
+    if (problema.status >= 500) return [motivoDaRecusa(problema)];
+    return resumoDaGravacaoRecusada(
+      problema,
+      { doCodigo: null, motivo: () => motivoDaRecusa(problema) },
+      (campo) => lugarDaRecusaDaProvaPresencial(campo, declaracao.municipios),
+    );
   }
 
   private registrarRecusas(

@@ -23,12 +23,26 @@ function campoNormalizado(campo: string): string {
     .replace(/\[(\d+)\]/g, '.$1');
 }
 
-function codigoDoMunicipio(
+function municipioDoCampo(
+  campo: string,
+  municipios: readonly MunicipioDeProva[],
+): { municipio: MunicipioDeProva; parte: string | undefined } | undefined {
+  const partes = /^provaPresencial\.municipios\.(\d+)(?:\.(codigoIbge|uf))?$/i.exec(campo);
+  const municipio = partes === null ? undefined : municipios[Number(partes[1])];
+  return municipio ? { municipio, parte: partes?.[2] } : undefined;
+}
+
+export function lugarDaRecusaDaProvaPresencial(
   campo: string,
   municipios: readonly MunicipioDeProva[],
 ): string | undefined {
-  const partes = /^provaPresencial\.municipios\.(\d+)(?:\.(?:codigoIbge|uf))?$/i.exec(campo);
-  return partes === null ? undefined : municipios[Number(partes[1])]?.codigoIbge;
+  const normalizado = campoNormalizado(campo);
+  if (/^provaPresencial$/i.test(normalizado)) return 'O processo tem prova presencial?';
+  if (!/^provaPresencial\.municipios(?:\.|$)/i.test(normalizado)) return undefined;
+  const resultado = municipioDoCampo(normalizado, municipios);
+  const nome = resultado?.municipio.nome;
+  if (!nome) return 'Municípios de prova';
+  return resultado.parte?.toLowerCase() === 'uf' ? `UF de ${nome}` : nome;
 }
 
 function destinoDaRecusa(recusa: RecusaOrdenada): 'escolha' | 'lista' | 'outro' {
@@ -47,7 +61,8 @@ function repartirRecusasDaLista(
   const lista: RecusaOrdenada[] = [];
   const porMunicipio = new Map<string, RecusaOrdenada[]>();
   for (const recusa of recusas) {
-    const codigo = codigoDoMunicipio(campoNormalizado(recusa.campo), municipiosEnviados);
+    const codigo = municipioDoCampo(campoNormalizado(recusa.campo), municipiosEnviados)?.municipio
+      .codigoIbge;
     if (codigo === undefined) lista.push(recusa);
     else porMunicipio.set(codigo, [...(porMunicipio.get(codigo) ?? []), recusa]);
   }
