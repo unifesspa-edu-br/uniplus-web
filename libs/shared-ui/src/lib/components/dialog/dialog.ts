@@ -82,11 +82,6 @@ export class DialogComponent {
   readonly size = input<'padrao' | 'largo'>('padrao');
 
   /**
-   * Quando falso, impede o fechamento pelo botão, por Esc e pelo clique fora. O botão permanece
-   * focável e informa que está indisponível, salvo se `saidaSoPeloRodape` o ocultar.
-   */
-  readonly dismissible = input<boolean>(true);
-  /**
    * Frase que anuncia a operação em andamento. Enquanto houver uma frase não vazia, o diálogo
    * a anuncia e impede o fechamento pelo botão, por Esc e pelo clique fora.
    *
@@ -102,7 +97,7 @@ export class DialogComponent {
    */
   readonly saidaSoPeloRodape = input<boolean>(false);
   protected readonly permiteSair = computed(
-    () => this.dismissible() && !this.saidaSoPeloRodape() && !this.operacaoEmCurso(),
+    () => !this.saidaSoPeloRodape() && !this.operacaoEmCurso(),
   );
 
   /**
