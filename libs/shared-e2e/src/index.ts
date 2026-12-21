@@ -88,4 +88,10 @@ export { mascararDocumentos } from './lib/mascarar-resultados';
 
 export { exigirEtag } from './lib/envio-de-arquivo';
 
-export { aguardarFimDaInscricao, fimDaInscricao } from './lib/fim-da-inscricao';
+export {
+  aguardarFimDaInscricao,
+  fimDaInscricao,
+  lerCertame,
+  periodoDaClassificacao,
+  faseAbertaComFolga,
+} from './lib/fim-da-inscricao';
