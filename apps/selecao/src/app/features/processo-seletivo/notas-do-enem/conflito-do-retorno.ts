@@ -11,7 +11,6 @@ import { comparaInscricao, listaDeLinhas } from './resultado-do-lote';
 
 export type CursoDoConflito = ConflitoDoRetornoDoInepDto['cursos'][number];
 export type LinhaDoConflito = ConflitoDoRetornoDoInepDto['linhas'][number];
-export type CandidatoDoConflito = ConflitoDoRetornoDoInepDto['candidato'];
 
 export function conflitosDoLote(
   conflitos: readonly ConflitoDoRetornoDoInepDto[],
@@ -70,17 +69,6 @@ export function resumoDoNumeroDoEnem(linhas: readonly LinhaDoConflito[]): string
   return iguais
     ? `Mesmo número de inscrição no ENEM nas linhas ${listaDeLinhas(linhas.map((linha) => linha.numeroDaLinha))}`
     : 'Números de inscrição no ENEM diferentes entre as linhas';
-}
-export function identificacaoDoCandidato(candidato: CandidatoDoConflito): {
-  nome: string;
-  cpf: string;
-  semPermissao: boolean;
-} {
-  return {
-    nome: candidato.nome ?? 'sem permissão para ver',
-    cpf: candidato.cpfMascarado ?? 'sem permissão para ver',
-    semPermissao: !candidato.nome && !candidato.cpfMascarado,
-  };
 }
 export function decisaoPermitida(
   capacidades: CapacidadesNaBanca,

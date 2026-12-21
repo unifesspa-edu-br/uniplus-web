@@ -18,6 +18,14 @@ function montar(conflito = umConflito()) {
   fixture.detectChanges();
   return fixture;
 }
+function paresDeIdentificacao(raiz: HTMLElement): string[][] {
+  return Array.from(raiz.querySelectorAll('dl dt'))
+    .filter((termo) => ['Nome', 'CPF', 'Nome e CPF'].includes(termo.textContent?.trim() ?? ''))
+    .map((termo) => [
+      termo.textContent?.trim() ?? '',
+      termo.nextElementSibling?.textContent?.trim() ?? '',
+    ]);
+}
 beforeEach(() => {
   TestBed.overrideComponent(DecisaoDoCursoComponent, {
     set: { providers: [{ provide: DecisaoDoConflito, useValue: { registrar: vi.fn() } }] },
@@ -34,19 +42,33 @@ describe('detalhe do conflito', () => {
       'não informado',
     );
   });
-  it('mostra nome e CPF mascarado', () => {
-    const texto = montar().nativeElement.textContent;
-    expect(texto).toContain('Pessoa Candidata de Teste');
-    expect(texto).toContain('***.456.789-**');
-  });
-  it('indica dados sem permissão', () => {
+  it.each([
+    [
+      'Pessoa Candidata de Teste',
+      '***.456.789-**',
+      [
+        ['Nome', 'Pessoa Candidata de Teste'],
+        ['CPF', '***.456.789-**'],
+      ],
+    ],
+    [
+      null,
+      '***.456.789-**',
+      [
+        ['Nome', 'Nome não informado'],
+        ['CPF', '***.456.789-**'],
+      ],
+    ],
+    [null, null, [['Nome e CPF', 'Sem permissão para ver o nome e o CPF']]],
+    ['Pessoa Candidata de Teste', null, [['Nome', 'Pessoa Candidata de Teste']]],
+  ])('apresenta a identificação com nome %s e CPF %s', (nome, cpfMascarado, esperado) => {
     const conflito = umConflito();
-    const semDados = umConflito({
-      candidato: { ...conflito.candidato, nome: null, cpfMascarado: null },
-    });
-    expect(
-      montar(semDados).nativeElement.textContent.match(/sem permissão para ver/g),
-    ).toHaveLength(2);
+    const raiz = montar(umConflito({ candidato: { ...conflito.candidato, nome, cpfMascarado } }))
+      .nativeElement as HTMLElement;
+    expect(paresDeIdentificacao(raiz)).toEqual(esperado);
+    if (!nome && !cpfMascarado) {
+      expect(raiz.textContent?.match(/Sem permissão para ver o nome e o CPF/g)).toHaveLength(1);
+    }
   });
   it('ordena cursos pela preferência', () => {
     const segundo = umCurso({ oferta: { id: '2', nome: 'Segundo', ordem: 2 } });

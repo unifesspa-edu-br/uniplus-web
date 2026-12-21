@@ -98,6 +98,11 @@ export function conflitoSemIdentificacao(): ConflitoDoRetornoDoInepDto {
   };
 }
 
+export function conflitoSemNome(): ConflitoDoRetornoDoInepDto {
+  const conflito = conflitoSemIdentificacao();
+  return { ...conflito, candidato: { ...conflito.candidato, cpfMascarado: '***.999.999-**' } };
+}
+
 export function simularConflitos(cenario: Cenario, escopo: string) {
   let conflitos = cenario.conflitos;
   return (requisicao: Request): RespostaSimulada | undefined => {
