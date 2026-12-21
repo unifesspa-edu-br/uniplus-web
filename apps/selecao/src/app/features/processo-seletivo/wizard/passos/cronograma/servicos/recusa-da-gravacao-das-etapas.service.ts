@@ -8,6 +8,7 @@ import { NumeracaoDasRespostasRecusadas } from '../../../shared/recusas/numeraca
 import { resumoDaGravacaoRecusada } from '../../../shared/recusas/texto-da-recusa-no-resumo';
 import { CatalogoDeRegras } from '../catalogos/catalogo-de-regras.service';
 import { CatalogoDeTiposDeEtapa } from '../catalogos/catalogo-de-tipos-de-etapa.service';
+import { lugarDaRecusaNaEtapa } from '../lugar-da-recusa-na-etapa';
 import { campoNaTelaDaEtapa } from '../campo-da-etapa';
 import { etapaDoFormulario } from '../cronograma-form';
 import { alvosDaRecusaDaEtapa } from '../etapa/alvo-da-recusa-da-etapa';
@@ -49,15 +50,19 @@ export class RecusaDaGravacaoDasEtapas {
     );
     this.abrirAsEtapas(porEtapa);
     this.focarAPrimeiraRecusa();
-    return recusaDoServidor(problema, this.resumo(problema));
+    return recusaDoServidor(problema, this.resumo(problema, conteudo));
   }
 
   /** O que o resumo do passo diz: o texto do código da resposta e todas as causas. */
-  private resumo(problema: ProblemaDaGravacao): string[] {
-    return resumoDaGravacaoRecusada(problema, {
-      doCodigo: recusaDaEtapaDeNotaDoEnem(problema.code),
-      motivo: () => motivoDaRecusa(problema),
-    });
+  private resumo(problema: ProblemaDaGravacao, conteudo: ConteudoDaGravacao): string[] {
+    return resumoDaGravacaoRecusada(
+      problema,
+      {
+        doCodigo: recusaDaEtapaDeNotaDoEnem(problema.code),
+        motivo: () => motivoDaRecusa(problema),
+      },
+      (campo) => lugarDaRecusaNaEtapa(campo, conteudo.etapas),
+    );
   }
 
   /** A etapa tem controle para o campo agora, com o que ela declara hoje e o catálogo de tipos. */

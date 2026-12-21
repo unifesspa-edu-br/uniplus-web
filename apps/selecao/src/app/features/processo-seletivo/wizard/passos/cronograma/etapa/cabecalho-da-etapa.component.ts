@@ -1,3 +1,4 @@
+import { nomeDaEtapa } from '../nome-do-campo-da-etapa';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
@@ -14,6 +15,7 @@ import { FormularioDoCronograma } from '../servicos/formulario-do-cronograma.ser
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CabecalhoDaEtapaComponent {
+  protected readonly nomeDaEtapa = nomeDaEtapa;
   readonly grupo = input.required<FormGroup<EtapaForm>>();
   readonly indiceDaEtapa = input.required<number>();
   protected readonly edicao = inject(EdicaoDaEtapa);

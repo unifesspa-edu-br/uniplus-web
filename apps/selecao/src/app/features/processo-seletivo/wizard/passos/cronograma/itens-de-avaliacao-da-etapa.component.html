@@ -9,7 +9,7 @@
     )
   "
 >
-  <legend class="field__label">Itens de avaliação</legend>
+  <legend class="field__label">{{ nome.itensDeAvaliacao }}</legend>
   <p class="field__hint" [id]="sufixo() + '-itens-ajuda'">
     Os critérios ou blocos em que a nota da etapa se divide. A soma das pontuações máximas deve ser
     igual à nota máxima da etapa.
@@ -17,12 +17,12 @@
 
   @for (item of itens(); track $index) {
     <fieldset class="field form-grid" [attr.data-teste]="'item-de-avaliacao'">
-      <legend class="field__label">Item {{ $index + 1 }}</legend>
+      <legend class="field__label">{{ nomeDaPosicao('Item', $index) }}</legend>
       @let doRotulo = recusasDoItem($index, 'rotulo');
       @let faltaDoRotulo = haRecusaAtiva(doRotulo) ? null : faltaDoRotuloDoItem(item, $index);
       <div class="form-field">
         <label class="label" [attr.for]="sufixo() + '-item-' + $index + '-rotulo'"
-          >Rótulo<span class="sr-only"> do item {{ $index + 1 }}</span></label
+          >{{ nome.rotuloDoItem }}<span class="sr-only"> do item {{ $index + 1 }}</span></label
         >
         <input
           class="input"
@@ -57,7 +57,8 @@
       @let daPontuacao = recusasDoItem($index, 'pontuacaoMaxima');
       <div class="form-field">
         <label class="label" [attr.for]="sufixo() + '-item-' + $index + '-pontuacao'"
-          >Pontuação máxima<span class="sr-only"> do item {{ $index + 1 }}</span></label
+          >{{ nome.pontuacaoMaximaDoItem
+          }}<span class="sr-only"> do item {{ $index + 1 }}</span></label
         >
         <input
           class="input"
@@ -131,7 +132,7 @@
       )
     "
   >
-    <legend class="field__label">Escala de atendimento</legend>
+    <legend class="field__label">{{ nome.escalaDeAtendimento }}</legend>
     <p class="field__hint" [id]="sufixo() + '-escala-ajuda'">
       Os níveis entre os quais a banca escolhe em cada item, com o percentual da pontuação do item
       que cada um vale. Precisa haver um nível de 100%. Com escala, a banca não digita a nota e a
@@ -140,13 +141,13 @@
 
     @for (nivel of escala(); track $index) {
       <fieldset class="field form-grid">
-        <legend class="field__label">Nível {{ $index + 1 }}</legend>
+        <legend class="field__label">{{ nomeDaPosicao('Nível', $index) }}</legend>
         @let doRotuloDoNivel = recusasDoNivel($index, 'rotulo');
         @let faltaNivel =
           haRecusaAtiva(doRotuloDoNivel) ? null : faltaDoRotuloDoNivel(nivel, $index);
         <div class="form-field">
           <label class="label" [attr.for]="sufixo() + '-nivel-' + $index + '-rotulo'"
-            >Rótulo<span class="sr-only"> do nível {{ $index + 1 }}</span></label
+            >{{ nome.rotuloDoNivel }}<span class="sr-only"> do nível {{ $index + 1 }}</span></label
           >
           <input
             class="input"
@@ -181,7 +182,7 @@
         @let doPercentual = recusasDoNivel($index, 'fracao');
         <div class="form-field">
           <label class="label" [attr.for]="sufixo() + '-nivel-' + $index + '-percentual'"
-            >Percentual da pontuação<span class="sr-only"> do nível {{ $index + 1 }}</span></label
+            >{{ nome.fracaoDoNivel }}<span class="sr-only"> do nível {{ $index + 1 }}</span></label
           >
           <input
             class="input"

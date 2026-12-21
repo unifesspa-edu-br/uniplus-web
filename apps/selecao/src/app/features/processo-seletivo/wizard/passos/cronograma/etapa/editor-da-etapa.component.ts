@@ -1,3 +1,4 @@
+import { NOME_DO_CAMPO_DA_ETAPA } from '../nome-do-campo-da-etapa';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
@@ -41,6 +42,7 @@ import { RecursosDaEtapaComponent } from './recursos-da-etapa.component';
   styles: ':host { display: block; }',
 })
 export class EditorDaEtapaComponent {
+  protected readonly nome = NOME_DO_CAMPO_DA_ETAPA;
   readonly grupo = input.required<FormGroup<EtapaForm>>();
   readonly indiceDaEtapa = input.required<number>();
   readonly fase = input.required<FaseNaLinhaDoTempo>();

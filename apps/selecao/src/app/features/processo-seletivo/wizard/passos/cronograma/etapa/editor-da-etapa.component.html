@@ -122,7 +122,7 @@
     @if (edicao.etapaElimina(etapa)) {
       @let daNotaMinima = recusas.recusasDoCampo(etapa, 'notaMinima');
       <div class="form-field">
-        <label class="label" [attr.for]="'cr-etapa-nota-' + posicao">Nota mínima</label>
+        <label class="label" [attr.for]="'cr-etapa-nota-' + posicao">{{ nome.notaMinima }}</label>
         <input
           class="input"
           type="text"
@@ -144,7 +144,9 @@
     @if (edicao.etapaDeclaraNotaMaxima(etapa)) {
       @let daNotaMaxima = recusas.recusasDoCampo(etapa, 'notaMaxima');
       <div class="form-field">
-        <label class="label" [attr.for]="'cr-etapa-nota-maxima-' + posicao">Nota máxima</label>
+        <label class="label" [attr.for]="'cr-etapa-nota-maxima-' + posicao">{{
+          nome.notaMaxima
+        }}</label>
         <input
           class="input"
           type="text"
@@ -173,7 +175,7 @@
           idsDeDescricao(daForma.length > 0 ? 'cr-etapa-forma-erro-' + posicao : null, idDoMotivo())
         "
       >
-        <legend class="field__label">Forma de avaliação</legend>
+        <legend class="field__label">{{ nome.formaDeAvaliacao }}</legend>
         @for (forma of edicao.formasDeAvaliacao; track forma.valor) {
           <label class="radio">
             <input
@@ -207,7 +209,7 @@
           idsDeDescricao(daRegra.length > 0 ? 'cr-etapa-regra-erro-' + posicao : null, idDoMotivo())
         "
       >
-        <legend class="field__label">Regra de consolidação das notas</legend>
+        <legend class="field__label">{{ nome.regraConsolidacao }}</legend>
         @for (regra of edicao.regrasDeConsolidacao(); track regra.codigo + regra.versao) {
           <label class="radio">
             <input
@@ -248,7 +250,9 @@
       @if (!edicao.etapaUsaEscalaDeAtendimento(etapa)) {
         @let doPasso = recusas.recusasDoCampo(etapa, 'passoDoLancamento');
         <div class="form-field">
-          <label class="label" [attr.for]="'cr-etapa-passo-' + posicao">Passo do lançamento</label>
+          <label class="label" [attr.for]="'cr-etapa-passo-' + posicao">{{
+            nome.passoDoLancamento
+          }}</label>
           <input
             class="input"
             type="text"

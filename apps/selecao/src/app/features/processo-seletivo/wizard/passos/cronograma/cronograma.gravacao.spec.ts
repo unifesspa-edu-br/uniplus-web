@@ -198,7 +198,7 @@ describe('CronogramaPassoComponent: gravação', () => {
     const texto = resultado.messages?.join(' ');
     expect(texto).toContain('compõe a média');
     expect(resultado.messages?.[1]).toBe(
-      'x (código uniplus.selecao.etapa_processo.nota_maxima_invalida)',
+      'Prova objetiva — Nota máxima: x (código uniplus.selecao.etapa_processo.nota_maxima_invalida)',
     );
     expect(texto).not.toContain('A nota máxima precisa ser maior que zero');
   });
