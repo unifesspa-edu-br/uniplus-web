@@ -4,6 +4,7 @@ import type { ConcessaoDto } from '@uniplus/shared-data/autorizacao';
 import {
   AlertComponent,
   DialogComponent,
+  IndisponivelPeloMotivoDirective,
   FalhaDeLeituraComponent,
   SpinnerComponent,
   type LeituraAcompanhada,
@@ -33,6 +34,7 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,
+    IndisponivelPeloMotivoDirective,
     FalhaDeLeituraComponent,
     SpinnerComponent,
     DateBrPipe,
@@ -139,8 +141,7 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -149,9 +150,8 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
           type="button"
           class="btn btn--danger"
           [disabled]="!concessaoPronta() || (!enviando() && !email().value.trim())"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
           [attr.aria-busy]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar($event)"
         >
           @if (enviando()) {

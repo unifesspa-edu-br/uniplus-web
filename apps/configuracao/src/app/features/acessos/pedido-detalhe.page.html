@@ -85,8 +85,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [attr.aria-disabled]="enviando() ? 'true' : null"
-      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
       (click)="cancelarConfirmacao()"
     >
       Voltar
@@ -96,9 +95,8 @@
       class="btn"
       [class.btn--danger]="acaoPendente() === 'cancelar'"
       [class.btn--primary]="acaoPendente() !== 'cancelar'"
-      [attr.aria-disabled]="enviando() ? 'true' : null"
       [attr.aria-busy]="enviando() ? 'true' : null"
-      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
       (click)="executar()"
     >
       @if (enviando()) { <ui-spinner spinnerSize="sm" /> } {{ confirmacao().rotulo }}

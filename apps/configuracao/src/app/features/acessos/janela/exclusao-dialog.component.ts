@@ -13,7 +13,12 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DialogComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 
 let proximoId = 0;
 
@@ -24,7 +29,7 @@ let proximoId = 0;
 @Component({
   selector: 'cfg-exclusao-dialog',
   standalone: true,
-  imports: [AlertComponent, DialogComponent, SpinnerComponent],
+  imports: [AlertComponent, DialogComponent, IndisponivelPeloMotivoDirective, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../../shared/sobreposicao/sobreposicao.css',
   template: `
@@ -61,8 +66,7 @@ let proximoId = 0;
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           (click)="cancelar()"
         >
           Cancelar
@@ -70,9 +74,8 @@ let proximoId = 0;
         <button
           type="button"
           class="btn btn--danger"
-          [attr.aria-disabled]="enviando() ? 'true' : null"
           [attr.aria-busy]="enviando() ? 'true' : null"
-          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar($event)"
         >
           @if (enviando()) {

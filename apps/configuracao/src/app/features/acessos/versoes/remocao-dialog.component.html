@@ -87,8 +87,7 @@
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [attr.aria-disabled]="enviando() ? 'true' : null"
-      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
       (click)="cancelar()"
     >
       Cancelar
@@ -96,9 +95,8 @@
     <button
       type="button"
       class="btn btn--danger"
-      [attr.aria-disabled]="enviando() ? 'true' : null"
       [attr.aria-busy]="enviando() ? 'true' : null"
-      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
       (click)="confirmar($event)"
     >
       @if (enviando()) {

@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { map } from 'rxjs';
-import { AlertComponent, DialogComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DialogComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 import { mensagemDeErroDoControle } from '../../../shared/formulario';
 import { TIPOS_DA_PROVIDENCIA } from './rotulos-da-providencia';
 import {
@@ -16,7 +21,13 @@ import {
 @Component({
   selector: 'cfg-solicitar-providencia-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, DialogComponent, SpinnerComponent],
+  imports: [
+    ReactiveFormsModule,
+    AlertComponent,
+    DialogComponent,
+    IndisponivelPeloMotivoDirective,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../../shared/sobreposicao/sobreposicao.css',
   templateUrl: './solicitar-providencia-dialog.component.html',
