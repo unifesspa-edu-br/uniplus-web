@@ -4,6 +4,7 @@ import type {
   LeituraDoRecurso,
   ParametrosDoRecurso,
   AlteracaoDosParametros,
+  CampoDosParametros,
 } from '../../wizard/shared/configuracao-do-recurso/parametros-do-recurso';
 import {
   parametrosAlterados,
@@ -73,7 +74,7 @@ function aplicarDiferencas(
   depois: ParametrosDoRecurso,
 ): Recurso {
   let resultado = recurso;
-  for (const campo of Object.keys(antes) as (keyof ParametrosDoRecurso)[]) {
+  for (const campo of Object.keys(antes) as CampoDosParametros[]) {
     if (antes[campo] === depois[campo]) continue;
     resultado = comCampo(resultado, campo, valorDoCampo(campo, depois[campo]) as never);
     resultado = retirarRotuloAnterior(resultado, campo);
@@ -81,7 +82,7 @@ function aplicarDiferencas(
   return resultado;
 }
 
-function retirarRotuloAnterior(recurso: Recurso, campo: keyof ParametrosDoRecurso): Recurso {
+function retirarRotuloAnterior(recurso: Recurso, campo: CampoDosParametros): Recurso {
   const campos = [
     'prazoUnidade',
     'prazoSegundaInstanciaUnidade',
@@ -93,7 +94,7 @@ function retirarRotuloAnterior(recurso: Recurso, campo: keyof ParametrosDoRecurs
   return encontrado ? comCampo(recurso, `${encontrado}Rotulo`, undefined) : recurso;
 }
 
-function valorDoCampo(campo: keyof ParametrosDoRecurso, valor: string | boolean | null) {
+function valorDoCampo(campo: CampoDosParametros, valor: string | boolean | null) {
   const numero = campo === 'prazoValor' || campo === 'prazoSegundaInstanciaValor';
   if (numero && typeof valor === 'string') return numeroDoPrazo(valor);
   return valor === '' || valor === null ? undefined : valor;

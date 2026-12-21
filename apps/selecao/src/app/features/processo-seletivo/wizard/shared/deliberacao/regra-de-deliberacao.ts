@@ -102,5 +102,14 @@ export function alterarRegra(
   campo: CampoDaRegra,
   valor: string,
 ): RegraDeDeliberacaoDaBanca {
-  return normalizarRegra({ ...regra, [campo]: valor });
+  const atualizada = { ...regra, [campo]: valor };
+  return normalizarRegra(
+    campo === 'integrantes' && valor !== '' ? semFaixaDeIntegrantes(atualizada) : atualizada,
+  );
+}
+
+function semFaixaDeIntegrantes(regra: RegraDeDeliberacaoDaBanca): RegraDeDeliberacaoDaBanca {
+  const restante = { ...regra };
+  delete restante.faixaDeIntegrantes;
+  return restante;
 }

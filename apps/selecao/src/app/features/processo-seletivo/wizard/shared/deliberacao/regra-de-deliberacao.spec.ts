@@ -97,6 +97,46 @@ describe('normalizarRegra', () => {
 });
 
 describe('alterarRegra', () => {
+  const comFaixa = () =>
+    comRegra({
+      integrantes: '',
+      faixaDeIntegrantes: { minimo: 3, maximo: 7 },
+      temVicePresidente: true,
+    });
+
+  it('número digitado substitui a faixa e preserva a vice-presidência', () => {
+    const regra = alterarRegra(comFaixa(), 'integrantes', '5');
+    expect(regra.integrantes).toBe('5');
+    expect(regra).not.toHaveProperty('faixaDeIntegrantes');
+    expect(regra.temVicePresidente).toBe(true);
+  });
+
+  it('entrada vazia mantém a faixa', () => {
+    expect(alterarRegra(comFaixa(), 'integrantes', '').faixaDeIntegrantes).toEqual({
+      minimo: 3,
+      maximo: 7,
+    });
+  });
+
+  it('editar outro campo mantém a faixa', () => {
+    expect(alterarRegra(comFaixa(), 'suplentes', '2').faixaDeIntegrantes).toEqual({
+      minimo: 3,
+      maximo: 7,
+    });
+  });
+
+  it('apagar o número depois de digitá-lo não traz a faixa de volta', () => {
+    const regra = alterarRegra(comFaixa(), 'integrantes', '5');
+    expect(alterarRegra(regra, 'integrantes', '')).not.toHaveProperty('faixaDeIntegrantes');
+  });
+
+  it('o quórum acompanha os titulares digitados', () => {
+    const regra = { ...comFaixa(), encerramento: ENCERRAMENTOS.todosOsTitulares.codigo };
+    const editada = alterarRegra(regra, 'integrantes', '5');
+    expect(editada.quorum).toBe('5');
+    expect(editada).not.toHaveProperty('faixaDeIntegrantes');
+  });
+
   it('troca o critério e já descarta o desempate que ele não admite', () => {
     const regra = alterarRegra(COLEGIADA, 'criterio', CRITERIOS.unanimidade.codigo);
 

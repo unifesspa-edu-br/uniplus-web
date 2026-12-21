@@ -15,6 +15,15 @@ import type {
   RecursoDaFase,
   TipoCongeladoDaEtapa,
 } from '../../processo-seletivo.models';
+import {
+  etapaSemDeclaracoesAusentes,
+  faseSemDeclaracoesAusentes,
+} from '../../shared/declaracoes-opcionais-do-cronograma';
+import type {
+  CondicaoDoPublicoDaEtapa,
+  RegraDeDivisaoDeVotosDaEtapa,
+  VinculosDaPreAnalise,
+} from '../../modelos/cronograma.models';
 import type { RegraDeHomologacao } from '../../modelos/homologacao.models';
 import {
   campoDoInstante,
@@ -60,22 +69,23 @@ export interface FaseForm {
    * daqui a apagaria a cada mudança de data.
    */
   readonly regraRecurso: FormControl<RecursoDaFase | null>;
-  /** Também não editado aqui, e carregado pela mesma razão de `produtos`. */
   readonly tiposDeDecisao: FormControl<readonly string[]>;
-  /** Também não editada aqui, e carregada pela mesma razão de `produtos`. */
   readonly regraDeHomologacao: FormControl<RegraDeHomologacao | null>;
   readonly referenciaTemporalDosDados: FormControl<FaseDoCronograma['referenciaTemporalDosDados']>;
-  /** Também não editados aqui, e carregados pela mesma razão de `produtos`. */
   readonly assinantes: FormControl<readonly string[]>;
   /**
    * O que a fase congelou do catálogo. Também não é editado — viaja para que a
    * tela continue sabendo o que a fase exige quando o catálogo já não a tem.
    */
+  readonly etapaDePreAnaliseChave: FormControl<string | null>;
   readonly congelados: FormControl<AtributosCongeladosDaFase | null>;
 }
 
 /** Uma etapa pontuada como o formulário a guarda. */
 export interface EtapaForm {
+  readonly condicaoDoPublico: FormControl<CondicaoDoPublicoDaEtapa | null>;
+  readonly regraDeDivisaoDeVotos: FormControl<RegraDeDivisaoDeVotosDaEtapa | null>;
+  readonly vinculosDaPreAnalise: FormControl<VinculosDaPreAnalise | null>;
   readonly id: FormControl<string | null>;
   readonly chave: FormControl<string | null>;
   readonly nome: FormControl<string>;
@@ -176,6 +186,7 @@ function controlesCarregadosDaFase(fase: FaseDoCronograma): ControlesCarregadosD
     regraDeHomologacao: controle<RegraDeHomologacao | null>(fase.regraDeHomologacao),
     referenciaTemporalDosDados: controle(fase.referenciaTemporalDosDados),
     assinantes: controle<readonly string[]>(fase.assinantes ?? []),
+    etapaDePreAnaliseChave: controle(fase.etapaDePreAnaliseChave ?? null),
     congelados: controle<AtributosCongeladosDaFase | null>(fase.congelados),
   };
 }
@@ -232,6 +243,7 @@ export function grupoDaEtapa(etapa: EtapaPontuada): FormGroup<EtapaForm> {
     ...controlesDaIdentidadeDaEtapa(etapa),
     ...controlesDaAvaliacaoDaEtapa(etapa),
     ...controlesDoQueAEtapaDeclara(etapa),
+    ...controlesQueAEtapaCarrega(etapa),
   });
 }
 
@@ -318,9 +330,21 @@ function controlesDoQueAEtapaDeclara(etapa: EtapaPontuada): ControlesDoQueAEtapa
   };
 }
 
+function controlesQueAEtapaCarrega(
+  etapa: EtapaPontuada,
+): Pick<EtapaForm, 'condicaoDoPublico' | 'regraDeDivisaoDeVotos' | 'vinculosDaPreAnalise'> {
+  return {
+    condicaoDoPublico: controle(etapa.condicaoDoPublico ?? null),
+    regraDeDivisaoDeVotos: controle(etapa.regraDeDivisaoDeVotos ?? null),
+    vinculosDaPreAnalise: controle(etapa.vinculosDaPreAnalise ?? null),
+  };
+}
+
 /** A fase como o rascunho a guarda: a hora de parede vira o instante do certame. */
 export function faseDoFormulario(grupo: FormGroup<FaseForm>): FaseDoCronograma {
-  const { inicio, fim, unidadeResponsavelId, ...inalterados } = grupo.getRawValue();
+  const { inicio, fim, unidadeResponsavelId, ...inalterados } = faseSemDeclaracoesAusentes(
+    grupo.getRawValue(),
+  );
   return {
     ...inalterados,
     inicio: inicio === '' ? null : instanteDoCampo(inicio),
@@ -330,7 +354,7 @@ export function faseDoFormulario(grupo: FormGroup<FaseForm>): FaseDoCronograma {
 }
 
 export function etapaDoFormulario(grupo: FormGroup<EtapaForm>): EtapaPontuada {
-  return grupo.getRawValue();
+  return etapaSemDeclaracoesAusentes(grupo.getRawValue());
 }
 
 /**

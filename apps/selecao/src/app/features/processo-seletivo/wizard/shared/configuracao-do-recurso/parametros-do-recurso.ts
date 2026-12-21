@@ -19,6 +19,7 @@ type RecursoDaEtapaInput = NonNullable<EtapaProcessoInput['recursos']>[number];
  * instância superior ainda não respondida é `null`: a API não tem padrão para ela.
  */
 export interface ParametrosDoRecurso {
+  readonly formaDeAberturaDoRecurso?: RegraDeRecursoDaFaseInput['formaDeAberturaDoRecurso'];
   readonly prazoValor: string;
   readonly prazoUnidade: UnidadePrazoCodigo | '';
   readonly admiteInstanciaSuperior: boolean | null;
@@ -32,7 +33,7 @@ export interface ParametrosDoRecurso {
 
 /** Os campos dos parâmetros, presos por tipo aos que a fase e a etapa enviam em comum. */
 export type CampoDosParametros = Extract<
-  keyof ParametrosDoRecurso,
+  Exclude<keyof ParametrosDoRecurso, 'formaDeAberturaDoRecurso'>,
   keyof RegraDeRecursoDaFaseInput & keyof RecursoDaEtapaInput
 >;
 

@@ -122,3 +122,37 @@ describe('regraComoInput', () => {
     expect(regraComoInput(regraDoDto(DTO_COLEGIADA))).toEqual(INPUT_COLEGIADA);
   });
 });
+
+const DTO_COM_FAIXA: RegraDeDeliberacaoDto = {
+  ...DTO_COLEGIADA,
+  integrantes: null,
+  faixaDeIntegrantes: { minimo: 3, maximo: 7 },
+  temVicePresidente: true,
+};
+
+describe('declarações da regra de deliberação', () => {
+  it('lê a faixa de integrantes declarada pela banca', () => {
+    expect(regraDoDto(DTO_COM_FAIXA)).toMatchObject({
+      faixaDeIntegrantes: { minimo: 3, maximo: 7 },
+    });
+  });
+
+  it('lê a declaração de vice-presidência da banca', () => {
+    expect(regraDoDto(DTO_COM_FAIXA)).toMatchObject({ temVicePresidente: true });
+  });
+
+  it('envia a faixa de integrantes com integrantes nulo', () => {
+    const regra = comRegra({ integrantes: '', faixaDeIntegrantes: { minimo: 3, maximo: 7 } });
+
+    expect(regraComoInput(regra)).toMatchObject({
+      integrantes: null,
+      faixaDeIntegrantes: { minimo: 3, maximo: 7 },
+    });
+  });
+
+  it('envia a declaração de vice-presidência da banca', () => {
+    expect(regraComoInput(comRegra({ temVicePresidente: true }))).toMatchObject({
+      temVicePresidente: true,
+    });
+  });
+});

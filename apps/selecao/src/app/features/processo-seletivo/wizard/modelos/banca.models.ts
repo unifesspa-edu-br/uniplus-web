@@ -1,8 +1,11 @@
 import type {
+  EtapaProcessoInput,
   ConsequenciaDoDescumprimentoCodigo,
   DocumentoDaConfiguracaoBanca,
 } from '@uniplus/shared-data/selecao';
 import type { RegraDeDeliberacaoDaBanca } from './deliberacao.models';
+
+type BancaDaEtapaInput = NonNullable<EtapaProcessoInput['bancas']>[number];
 
 export interface BancaDeclarada
   extends Pick<
@@ -13,6 +16,8 @@ export interface BancaDeclarada
     | 'formaDaSessao'
     | 'declaracaoDeParticipacao'
   > {
+  readonly impedeQuemAvaliouDeJulgarORecurso?: BancaDaEtapaInput['impedeQuemAvaliouDeJulgarORecurso'];
+  readonly itensDeConferencia?: BancaDaEtapaInput['itensDeConferencia'];
   readonly id: string | null;
   readonly identificadorLocal: string;
   readonly tipoBancaId: string;

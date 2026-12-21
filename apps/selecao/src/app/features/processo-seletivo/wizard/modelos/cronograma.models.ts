@@ -1,4 +1,8 @@
-import type { CaraterEtapaCodigo, FaseCronogramaInput } from '@uniplus/shared-data/selecao';
+import type {
+  CaraterEtapaCodigo,
+  EtapaProcessoInput,
+  FaseCronogramaInput,
+} from '@uniplus/shared-data/selecao';
 
 import type {
   LeituraDoRecurso,
@@ -18,6 +22,7 @@ export type { BancaRequeridaDaFase } from './banca.models';
  * do seguinte.
  */
 export interface FaseDoCronograma {
+  readonly etapaDePreAnaliseChave?: string;
   readonly tipoFaseId: string;
   readonly codigo: string;
   readonly ordem: number;
@@ -142,6 +147,7 @@ export interface ItemDeAvaliacaoDaEtapa {
 
 /** Um nível da escala de atendimento; o operador digita o percentual, o comando envia a fração. */
 export interface NivelDeAtendimentoDaEtapa {
+  readonly chave?: string;
   readonly rotulo: string;
   readonly percentual: string;
 }
@@ -151,11 +157,23 @@ export interface NivelDeAtendimentoDaEtapa {
  * fase que a agrupa. O `id` é reenviado quando a etapa existe, porque desempate e eliminação o
  * referenciam e perdê-lo ao reordenar os deixaria apontando para uma etapa que não existe mais.
  */
+export interface VinculosDaPreAnalise {
+  readonly faseProdutoraChave?: string;
+  readonly etapaProdutoraChave?: string;
+  readonly etapaDePreAnaliseChave?: string;
+}
+
+export type CondicaoDoPublicoDaEtapa = NonNullable<EtapaProcessoInput['condicaoDoPublico']>;
+export type RegraDeDivisaoDeVotosDaEtapa = NonNullable<EtapaProcessoInput['regraDeDivisaoDeVotos']>;
+
 export interface EtapaPontuada {
   /** Devolvido pela API; `null` enquanto a etapa é nova. */
   readonly id: string | null;
   /** Chave local da etapa, devolvida pela API; `null` enquanto a etapa é nova. */
   readonly chave: string | null;
+  readonly condicaoDoPublico?: CondicaoDoPublicoDaEtapa;
+  readonly regraDeDivisaoDeVotos?: RegraDeDivisaoDeVotosDaEtapa;
+  readonly vinculosDaPreAnalise?: VinculosDaPreAnalise;
   readonly nome: string;
   readonly carater: CaraterEtapaCodigo | '';
   readonly tipoEtapaOrigemId: string;

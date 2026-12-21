@@ -17,7 +17,12 @@ function rotulosDoDto(dto: RegraDeDeliberacaoDto): RegraDeDeliberacaoDaBanca['ro
 }
 
 function composicaoDoDto(dto: RegraDeDeliberacaoDto) {
-  return { integrantes: comoTexto(dto.integrantes), suplentes: comoTexto(dto.suplentes) };
+  return {
+    integrantes: comoTexto(dto.integrantes),
+    suplentes: comoTexto(dto.suplentes),
+    ...(dto.faixaDeIntegrantes != null && { faixaDeIntegrantes: dto.faixaDeIntegrantes }),
+    ...(dto.temVicePresidente != null && { temVicePresidente: dto.temVicePresidente }),
+  };
 }
 
 /** A regra que a API devolveu, no formato do rascunho; banca sem regra volta `null`. */
@@ -48,6 +53,15 @@ function votacaoDaRegra(regra: RegraDeDeliberacaoDaBanca): Partial<RegraDeDelibe
   };
 }
 
+function composicaoComoInput(regra: RegraDeDeliberacaoDaBanca) {
+  return {
+    integrantes: regra.faixaDeIntegrantes != null ? null : (inteiroDoCampo(regra.integrantes) ?? 0),
+    ...(regra.faixaDeIntegrantes != null && { faixaDeIntegrantes: regra.faixaDeIntegrantes }),
+    ...(regra.temVicePresidente != null && { temVicePresidente: regra.temVicePresidente }),
+    suplentes: inteiroDoCampo(regra.suplentes) ?? 0,
+  };
+}
+
 /** A regra no comando; um número que não é inteiro viaja como zero, e a conferência já o apontou. */
 export function regraComoInput(
   regra: RegraDeDeliberacaoDaBanca | null,
@@ -55,8 +69,7 @@ export function regraComoInput(
   if (regra === null) return null;
   return {
     modo: regra.modo,
-    integrantes: inteiroDoCampo(regra.integrantes) ?? 0,
-    suplentes: inteiroDoCampo(regra.suplentes) ?? 0,
+    ...composicaoComoInput(regra),
     ...votacaoDaRegra(regra),
   };
 }
