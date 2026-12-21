@@ -5,6 +5,7 @@ import {
   garantirConcessao,
   garantirPerfil,
   identidadeDoToken,
+  INTERVALO_DA_SONDAGEM_MS,
   lerTopicoDoKafka,
   type MensagemDecodificada,
   tokenDaPersona,
@@ -22,6 +23,7 @@ const QUEM_REVELA = 'gustavo.vieira';
 const QUEM_SO_CONSULTA_IDENTIFICADOR = 'vicente.sales';
 const QUEM_NAO_CONSULTA_IDENTIFICADOR = 'esther.peixoto';
 const TOPICO = 'autorizacao_registros_de_acesso';
+const ESPERA_DA_MENSAGEM_NO_TOPICO_MS = 90_000;
 
 interface RegistroDeAcesso {
   readonly instante: number;
@@ -255,7 +257,7 @@ test.describe('Revelação de identificadores', () => {
           mensagens = await lerTopicoDoKafka(TOPICO);
           return achados(mensagens);
         },
-        { timeout: 90_000, intervals: [1_000] },
+        { timeout: ESPERA_DA_MENSAGEM_NO_TOPICO_MS, intervals: [INTERVALO_DA_SONDAGEM_MS] },
       )
       .toEqual({ listagem: true, detalhe: true, revelacao: true });
 

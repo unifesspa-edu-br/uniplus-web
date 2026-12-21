@@ -16,6 +16,9 @@ const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
 const QUEM_CONSULTA_TODOS_OS_DADOS = 'victor.almada';
 const QUEM_NAO_CONSULTA_DOCUMENTOS_SENSIVEIS = 'lucas.viana';
 const QUEM_AVALIA_SEM_IDENTIFICACAO = 'luiza.pinto';
+const RESPOSTA_DO_ARMAZENAMENTO_ASSINADO_MS = 20_000;
+// O prazo é curto de propósito para provar que não houve pedido.
+const ESPERA_PARA_PROVAR_QUE_NAO_HOUVE_PEDIDO_MS = 3_000;
 
 test.describe('Detalhe da inscrição e comprovantes enviados', () => {
   let cenario: CenarioDaProjecao;
@@ -71,7 +74,7 @@ test.describe('Detalhe da inscrição e comprovantes enviados', () => {
     // baixa ou exibe: o que se confere é o pedido ao armazenamento e a resposta dele.
     const resposta = pagina.context().waitForEvent('response', {
       predicate: (r) => /localhost:9000\/.*X-Amz-Signature=/.test(r.url()),
-      timeout: 20_000,
+      timeout: RESPOSTA_DO_ARMAZENAMENTO_ASSINADO_MS,
     });
     await abrir.click();
 
@@ -192,11 +195,11 @@ test.describe('Detalhe da inscrição e comprovantes enviados', () => {
     await expect(linha).toBeVisible();
     await linha.hover();
     await linha.getByRole('link').first().focus();
-    // A página já estava ociosa antes da interação: provar a ausência exige observar a rede por uma período depois dela;
-    // o que sair durante a interação fica com o listener acima.
+    // A página já estava ociosa antes da interação: provar a ausência exige observar a rede por um período depois dela;
+    // as requisições durante a interação são registradas pelo observador acima.
     const preCarregou = await pagina
       .waitForRequest((req) => req.url().includes(`/inscricoes/${cenario.fernanda.inscricaoId}`), {
-        timeout: 3_000,
+        timeout: ESPERA_PARA_PROVAR_QUE_NAO_HOUVE_PEDIDO_MS,
       })
       .then(
         () => true,

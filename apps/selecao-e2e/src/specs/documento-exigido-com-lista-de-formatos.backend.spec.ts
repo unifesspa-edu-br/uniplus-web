@@ -4,6 +4,7 @@ import {
   criarProcessoComDocumentosNaInscricao,
   entrarComoPersona,
   OPERADOR_DO_ROTEIRO,
+  PRAZO_DA_RESPOSTA_DA_API_REAL_MS,
   prepararAcessosDaSimulacao,
   type DocumentoExigidoAjustado,
 } from '@uniplus/shared-e2e';
@@ -151,7 +152,7 @@ async function gravarSemAlterar(page: Page, id: string): Promise<void> {
     (r) =>
       r.request().method() === 'PUT' &&
       new URL(r.url()).pathname === `/api/selecao/processos-seletivos/${id}/documentos-exigidos`,
-    { timeout: 30_000 },
+    { timeout: PRAZO_DA_RESPOSTA_DA_API_REAL_MS },
   );
   await gravarEAvancar(page);
   const gravacao = await resposta;

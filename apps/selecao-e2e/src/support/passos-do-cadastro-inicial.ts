@@ -2,10 +2,12 @@ import { type Page } from '@playwright/test';
 import { PDF_MINIMO } from '@uniplus/shared-e2e';
 import { expect } from '../fixtures/auth.fixture';
 
+export const ESPERA_DOS_TIPOS_DE_PROCESSO_NA_TELA_MS = 15_000;
+
 export async function escolherTipoDoProcesso(page: Page): Promise<void> {
   // Passo 1 — o tipo vem do catálogo de Configuração; o rascunho guarda o UUID.
   const primeiroTipo = page.locator('.type-card').first();
-  await expect(primeiroTipo).toBeVisible({ timeout: 15_000 });
+  await expect(primeiroTipo).toBeVisible({ timeout: ESPERA_DOS_TIPOS_DE_PROCESSO_NA_TELA_MS });
   await primeiroTipo.click();
   await expect(primeiroTipo).toHaveClass(/is-selected/);
   await page.getByRole('button', { name: 'Próximo' }).click();
