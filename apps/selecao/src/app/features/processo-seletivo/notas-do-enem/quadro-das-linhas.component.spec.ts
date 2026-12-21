@@ -98,3 +98,32 @@ it('descreve as notas iguais e a nota distinta em três linhas', () => {
   expect(celulas[1].textContent).toContain('igual à linha 12');
   expect(celulas[2].textContent).toContain('difere das demais');
 });
+
+function celulasDeInscricao(linhas: LinhaDoConflito[]): NodeListOf<HTMLTableCellElement> {
+  const fixture = TestBed.createComponent(QuadroDasLinhasComponent);
+  fixture.componentRef.setInput('linhas', linhas);
+  fixture.componentRef.setInput('cursos', []);
+  fixture.componentRef.setInput('prefixoDoId', 'teste');
+  fixture.detectChanges();
+  return fixture.nativeElement.querySelector('tbody tr').querySelectorAll('td');
+}
+
+it('distingue inscrições com a mesma máscara quando não são relacionadas', () => {
+  const celulas = celulasDeInscricao([
+    umaLinha({ numeroDaLinha: 12, mesmoNumeroDoEnemQue: [] }),
+    umaLinha({ numeroDaLinha: 13, mesmoNumeroDoEnemQue: [] }),
+  ]);
+  expect(celulas[0].textContent).toContain('difere da outra linha');
+  expect(celulas[1].textContent).toContain('difere da outra linha');
+});
+
+it('descreve como iguais apenas as inscrições relacionadas pela API', () => {
+  const celulas = celulasDeInscricao([
+    umaLinha({ numeroDaLinha: 12, mesmoNumeroDoEnemQue: [13] }),
+    umaLinha({ numeroDaLinha: 13, mesmoNumeroDoEnemQue: [12] }),
+    umaLinha({ numeroDaLinha: 14, mesmoNumeroDoEnemQue: [] }),
+  ]);
+  expect(celulas[0].textContent).toContain('igual à linha 13');
+  expect(celulas[1].textContent).toContain('igual à linha 12');
+  expect(celulas[2].textContent).toContain('difere das demais');
+});

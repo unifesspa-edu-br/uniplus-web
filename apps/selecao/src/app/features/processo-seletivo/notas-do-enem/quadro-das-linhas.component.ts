@@ -31,8 +31,14 @@ export class QuadroDasLinhasComponent {
   protected readonly eliminada = linhaEstaEliminada;
   protected readonly formatarNota = (valor: number) => formatarNumeroPtBr(valor, 20);
   protected descricao(linha: LinhaDoConflito, valor: (item: LinhaDoConflito) => unknown): string {
+    return this.descreverIguais(linha, (item) => valor(item) === valor(linha));
+  }
+  private descreverIguais(
+    linha: LinhaDoConflito,
+    igual: (item: LinhaDoConflito) => boolean,
+  ): string {
     const linhas = this.linhas();
-    const iguais = linhas.filter((item) => item !== linha && valor(item) === valor(linha));
+    const iguais = linhas.filter((item) => item !== linha && igual(item));
     if (iguais.length === linhas.length - 1) return '';
     if (!iguais.length) return linhas.length === 2 ? 'difere da outra linha' : 'difere das demais';
     const numeros = iguais.map((item) => item.numeroDaLinha).join(' e ');
@@ -42,7 +48,9 @@ export class QuadroDasLinhasComponent {
     return this.descricao(linha, (item) => JSON.stringify(this.notaDaArea(item, area) ?? null));
   }
   protected descricaoInscricao(linha: LinhaDoConflito): string {
-    return this.descricao(linha, (item) => item.numeroDeInscricaoNoEnemMascarado);
+    return this.descreverIguais(linha, (item) =>
+      linha.mesmoNumeroDoEnemQue.includes(item.numeroDaLinha),
+    );
   }
   protected descricaoMedia(linha: LinhaDoConflito, curso: CursoDoConflito): string {
     return this.descricao(linha, (item) => this.valorNoCurso(curso, item.numeroDaLinha));
