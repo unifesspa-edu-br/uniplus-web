@@ -1,5 +1,5 @@
 import { MENU_LATERAL, type ItemDoMenu } from './menu-lateral';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
@@ -11,6 +11,11 @@ import {
   UiShellNavGroup,
 } from '@uniplus/shared-ui/shell';
 import type { CodigoDePermissao } from '@uniplus/shared-auth/bootstrap';
+import {
+  AUTORIZACAO_BASE_PATH,
+  type TotaisDasFilasDeAcessoDto,
+} from '@uniplus/shared-data/autorizacao';
+import { useApiResource, withVendorMime } from '@uniplus/shared-core/http';
 import { CaminhoDeTela, PERMISSOES_DAS_TELAS } from '../acesso/permissoes-das-telas';
 
 @Component({
@@ -44,13 +49,23 @@ import { CaminhoDeTela, PERMISSOES_DAS_TELAS } from '../acesso/permissoes-das-te
   `,
 })
 export class LayoutComponent {
+  private readonly autorizacaoBasePath = inject(AUTORIZACAO_BASE_PATH);
   private readonly permissoes = inject(PermissoesService);
   private readonly router = inject(Router);
   protected readonly userContext = inject(UserContextService);
+  private readonly revisaoDosTotais = signal(0);
+  private readonly totais = useApiResource<TotaisDasFilasDeAcessoDto>(() => {
+    this.revisaoDosTotais();
+    return {
+      url: `${this.autorizacaoBasePath}/api/autorizacao/filas-de-acesso/totais`,
+      context: withVendorMime('totais-das-filas-de-acesso', 1),
+    };
+  });
 
   protected readonly breadcrumb = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
+      map(() => this.revisaoDosTotais.update((valor) => valor + 1)),
       startWith(null),
       map(() => this.breadcrumbDaRotaAtiva()),
     ),
@@ -62,7 +77,12 @@ export class LayoutComponent {
   protected readonly navGroups = computed<readonly UiShellNavGroup[]>(() =>
     MENU_LATERAL.map((grupo) => ({
       ...grupo,
-      items: grupo.items.filter((item) => this.permitido(item)),
+      items: grupo.items
+        .filter((item) => this.permitido(item))
+        .map((item) => ({
+          ...item,
+          badge: this.totalDaFila(item.routerLink),
+        })),
     })).filter((grupo) => grupo.items.length > 0),
   );
 
@@ -71,6 +91,28 @@ export class LayoutComponent {
     if (caminho === undefined) return true;
     const exigidas: readonly CodigoDePermissao[] = PERMISSOES_DAS_TELAS[caminho];
     return exigidas.length === 0 || this.permissoes.temAlguma(...exigidas);
+  }
+
+  private totalDaFila(destino: string | undefined): number | undefined {
+    const totais = this.totalOuNull();
+    if (!totais) return undefined;
+    switch (destino) {
+      case '/acessos/providencias':
+        return totais.providencias ?? undefined;
+      case '/acessos/fila-do-gestor':
+        return totais.gestaoDeAcessos ?? undefined;
+      case '/acessos/fila-da-protecao-de-dados':
+        return totais.representanteDoControlador ?? undefined;
+      default:
+        return undefined;
+    }
+  }
+
+  private totalOuNull() {
+    if (this.totais.isLoading() || this.totais.error() || this.totais.problem()) return undefined;
+    const totais = this.totais.value();
+    if (!totais || !totais?.ok) return undefined;
+    return totais.data;
   }
 
   private breadcrumbDaRotaAtiva(): UiShellBreadcrumbItem[] {
