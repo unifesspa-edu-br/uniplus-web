@@ -8,6 +8,13 @@ import {
   SENHA_DAS_PERSONAS,
   type ClienteDeSessaoCurta,
 } from '@uniplus/shared-e2e';
+import {
+  ACESSO_EM_SEGUNDOS,
+  MARGEM_DO_FIM_DO_PERIODO_EM_SEGUNDOS,
+  PERIODO_MAXIMO_EM_SEGUNDOS,
+  TITULO_DO_AVISO_DE_SESSAO_ENCERRADA,
+  TITULO_DO_AVISO_DE_SESSAO_PERTO_DE_ACABAR,
+} from '../support/prazos-da-sessao-curta';
 
 /**
  * Contra o provedor de login real: com a aba parada, a sessão acaba no prazo de ociosidade, sem a
@@ -17,13 +24,11 @@ import {
  * fim do período máximo, e o aviso oferece "Continuar".
  */
 const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
-const ACESSO_EM_SEGUNDOS = 20;
 const OCIOSIDADE_EM_SEGUNDOS = 45;
-const PERIODO_MAXIMO_EM_SEGUNDOS = 300;
-const MARGEM_DA_REGRA_EM_SEGUNDOS = 120;
 const CONFERENCIA_ANTES_DA_OCIOSIDADE_EM_SEGUNDOS = 25;
-const AVISO = 'Sua sessão está perto de acabar';
-const ENCERRADA = 'Sua sessão foi encerrada';
+const ESPERA_DO_AVISO_DA_SESSAO_MS = 15_000;
+// Faltam 20 s (45 − 25) para a ociosidade, mais 20 s de folga para o diálogo aparecer.
+const ESPERA_DO_ENCERRAMENTO_POR_OCIOSIDADE_MS = 40_000;
 
 test.describe('Sessão parada, com o provedor de login real', () => {
   let cliente: ClienteDeSessaoCurta;
@@ -59,17 +64,17 @@ test.describe('Sessão parada, com o provedor de login real', () => {
       expectRedirectTo: new RegExp(APP.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
     });
 
-    const aviso = page.getByRole('dialog', { name: AVISO });
+    const aviso = page.getByRole('dialog', { name: TITULO_DO_AVISO_DE_SESSAO_PERTO_DE_ACABAR });
     const continuar = aviso.getByRole('button', { name: 'Continuar' });
-    await expect(aviso).toBeVisible({ timeout: 15_000 });
+    await expect(aviso).toBeVisible({ timeout: ESPERA_DO_AVISO_DA_SESSAO_MS });
     await expect(continuar).toBeVisible();
 
     await page.reload();
-    await expect(aviso).toBeVisible({ timeout: 15_000 });
+    await expect(aviso).toBeVisible({ timeout: ESPERA_DO_AVISO_DA_SESSAO_MS });
     await expect(continuar).toBeVisible();
     const { autenticadoEm, fimDoPeriodo } = sessoes[sessoes.length - 1];
     expect(fimDoPeriodo).toBeLessThan(
-      autenticadoEm + PERIODO_MAXIMO_EM_SEGUNDOS - MARGEM_DA_REGRA_EM_SEGUNDOS,
+      autenticadoEm + PERIODO_MAXIMO_EM_SEGUNDOS - MARGEM_DO_FIM_DO_PERIODO_EM_SEGUNDOS,
     );
 
     const renovacoesAceitas: string[] = [];
@@ -80,10 +85,16 @@ test.describe('Sessão parada, com o provedor de login real', () => {
     });
 
     await esperarAteOInstante(Date.now() + CONFERENCIA_ANTES_DA_OCIOSIDADE_EM_SEGUNDOS * 1000);
-    await expect(page.getByRole('dialog', { name: ENCERRADA })).toBeHidden();
+    await expect(
+      page.getByRole('dialog', { name: TITULO_DO_AVISO_DE_SESSAO_ENCERRADA }),
+    ).toBeHidden();
 
-    await expect(page.getByRole('dialog', { name: ENCERRADA })).toBeVisible({ timeout: 40_000 });
-    await expect(page.getByRole('dialog', { name: AVISO })).toBeHidden();
+    await expect(
+      page.getByRole('dialog', { name: TITULO_DO_AVISO_DE_SESSAO_ENCERRADA }),
+    ).toBeVisible({ timeout: ESPERA_DO_ENCERRAMENTO_POR_OCIOSIDADE_MS });
+    await expect(
+      page.getByRole('dialog', { name: TITULO_DO_AVISO_DE_SESSAO_PERTO_DE_ACABAR }),
+    ).toBeHidden();
     expect(renovacoesAceitas).toEqual([]);
     await contexto.close();
   });

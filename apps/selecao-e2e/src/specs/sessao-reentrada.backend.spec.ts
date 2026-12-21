@@ -8,6 +8,13 @@ import {
   SENHA_DAS_PERSONAS,
   type ClienteDeSessaoCurta,
 } from '@uniplus/shared-e2e';
+import {
+  ACESSO_EM_SEGUNDOS,
+  MARGEM_DO_FIM_DO_PERIODO_EM_SEGUNDOS,
+  PERIODO_MAXIMO_EM_SEGUNDOS,
+  TITULO_DO_AVISO_DE_SESSAO_ENCERRADA,
+  TITULO_DO_AVISO_DE_SESSAO_PERTO_DE_ACABAR,
+} from '../support/prazos-da-sessao-curta';
 
 /**
  * Contra o provedor de login real: no fim do período máximo, "Entrar de novo agora" encerra a
@@ -20,12 +27,13 @@ import {
  */
 const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
 const ROTA = '/dashboard';
-const PERIODO_MAXIMO_EM_SEGUNDOS = 300;
 const RECARGA_APOS_A_AUTENTICACAO_EM_SEGUNDOS = 260;
-const ACESSO_EM_SEGUNDOS = 20;
-const MARGEM_DA_REGRA_EM_SEGUNDOS = 120;
 const FOLGA_DO_VENCIMENTO_EM_SEGUNDOS = 10;
-const AVISO = 'Sua sessão está perto de acabar';
+const OCIOSIDADE_LONGA_EM_SEGUNDOS = 1800;
+// Faltam 180 s (300 − 120) para o aviso, mais 60 s de folga.
+const ESPERA_DO_AVISO_DO_FIM_DO_PERIODO_MS = 240_000;
+const ESPERA_DO_AVISO_APOS_A_RECARGA_MS = 30_000;
+const ESPERA_DA_SESSAO_NOVA_MS = 15_000;
 
 test.describe('Entrar de novo no fim do período máximo, com o provedor de login real', () => {
   let cliente: ClienteDeSessaoCurta;
@@ -33,7 +41,7 @@ test.describe('Entrar de novo no fim do período máximo, com o provedor de logi
   test.beforeAll(async () => {
     cliente = await criarClienteDeSessaoCurta(APP, {
       acessoEmSegundos: ACESSO_EM_SEGUNDOS,
-      ociosidadeEmSegundos: 1800,
+      ociosidadeEmSegundos: OCIOSIDADE_LONGA_EM_SEGUNDOS,
       periodoMaximoEmSegundos: PERIODO_MAXIMO_EM_SEGUNDOS,
     });
   });
@@ -61,14 +69,14 @@ test.describe('Entrar de novo no fim do período máximo, com o provedor de logi
       expectRedirectTo: new RegExp(APP.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
     });
 
-    const aviso = page.getByRole('dialog', { name: AVISO });
+    const aviso = page.getByRole('dialog', { name: TITULO_DO_AVISO_DE_SESSAO_PERTO_DE_ACABAR });
     const continuar = aviso.getByRole('button', { name: 'Continuar' });
     const entrarDeNovo = aviso.getByRole('button', { name: 'Entrar de novo agora' });
-    await expect(entrarDeNovo).toBeVisible({ timeout: 240_000 });
+    await expect(entrarDeNovo).toBeVisible({ timeout: ESPERA_DO_AVISO_DO_FIM_DO_PERIODO_MS });
     const renovacoesAoAbrir = renovacoes();
     const { autenticadoEm, fimDoPeriodo } = sessoes[0];
     expect(fimDoPeriodo).toBeGreaterThanOrEqual(
-      autenticadoEm + PERIODO_MAXIMO_EM_SEGUNDOS - MARGEM_DA_REGRA_EM_SEGUNDOS,
+      autenticadoEm + PERIODO_MAXIMO_EM_SEGUNDOS - MARGEM_DO_FIM_DO_PERIODO_EM_SEGUNDOS,
     );
     expect(fimDoPeriodo).toBeLessThanOrEqual(
       autenticadoEm + PERIODO_MAXIMO_EM_SEGUNDOS + FOLGA_DO_VENCIMENTO_EM_SEGUNDOS,
@@ -77,7 +85,7 @@ test.describe('Entrar de novo no fim do período máximo, com o provedor de logi
     const recarregarEm = (autenticadoEm + RECARGA_APOS_A_AUTENTICACAO_EM_SEGUNDOS) * 1000;
     await esperarAteOInstante(recarregarEm);
     await page.reload();
-    await expect(entrarDeNovo).toBeVisible({ timeout: 30_000 });
+    await expect(entrarDeNovo).toBeVisible({ timeout: ESPERA_DO_AVISO_APOS_A_RECARGA_MS });
     await expect(continuar).toBeHidden();
     await expect(aviso).toContainText('encerra a sessão em todas as páginas do Uni+');
     const antes = sessoes[sessoes.length - 1];
@@ -89,14 +97,16 @@ test.describe('Entrar de novo no fim do período máximo, com o provedor de logi
     });
 
     await expect
-      .poll(() => sessoes[sessoes.length - 1].sid, { timeout: 15_000 })
+      .poll(() => sessoes[sessoes.length - 1].sid, { timeout: ESPERA_DA_SESSAO_NOVA_MS })
       .not.toBe(antes.sid);
     const depois = sessoes[sessoes.length - 1];
     expect(depois.fimDoPeriodo).toBeGreaterThan(antes.fimDoPeriodo);
     const destino = new URL(page.url());
     expect(destino.pathname).toBe(ROTA);
     expect(destino.searchParams.has('entrarDeNovo')).toBe(false);
-    await expect(page.getByRole('dialog', { name: 'Sua sessão foi encerrada' })).toBeHidden();
+    await expect(
+      page.getByRole('dialog', { name: TITULO_DO_AVISO_DE_SESSAO_ENCERRADA }),
+    ).toBeHidden();
     await contexto.close();
   });
 });
