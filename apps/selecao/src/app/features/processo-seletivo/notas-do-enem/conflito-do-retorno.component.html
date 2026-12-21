@@ -1,0 +1,45 @@
+<section class="conflito" [attr.aria-labelledby]="prefixoDoId() + '-titulo'">
+  <div class="conflito__cabecalho">
+    <h3 #titulo [id]="prefixoDoId() + '-titulo'" tabindex="-1">
+      Conflito da inscrição {{ conflito().candidato.numeroDeInscricao || 'não informado' }}
+    </h3>
+    <button type="button" class="btn btn--tertiary btn--sm" (click)="fechar.emit()">
+      Fechar a comparação
+    </button>
+  </div>
+  <dl>
+    <dt>Nome</dt>
+    <dd>{{ identificacao().nome }}</dd>
+    <dt>CPF</dt>
+    <dd>{{ identificacao().cpf }}</dd>
+    <dt>Cursos, por ordem de preferência</dt>
+    <dd>
+      <ol>
+        @for (curso of cursos(); track curso.oferta.id) {
+          <li>{{ curso.oferta.ordem }}ª opção — {{ nomeDoCurso(curso) }}</li>
+        }
+      </ol>
+    </dd>
+  </dl>
+  @if (!conflito().situacao.vigente) {
+    <p>Esta importação já não vale para esta inscrição: o conflito é só para consulta.</p>
+  }
+  <sel-quadro-das-linhas
+    [linhas]="conflito().linhas"
+    [cursos]="cursos()"
+    [prefixoDoId]="prefixoDoId() + '-quadro'"
+  />
+  @for (curso of cursos(); track curso.oferta.id) {
+    <sel-decisao-do-curso
+      [conflito]="conflito()"
+      [curso]="curso"
+      [escopo]="escopo()"
+      [podeResolver]="podeResolver()"
+      [prefixoDoId]="prefixoDoId() + '-curso-' + curso.oferta.id"
+    />
+  }
+  <p>
+    Se nenhuma das linhas serve, a saída é gerar de novo o arquivo com os CPFs, enviá-lo à
+    plataforma do INEP e importar o retorno. Esta tela não permite informar nota.
+  </p>
+</section>
