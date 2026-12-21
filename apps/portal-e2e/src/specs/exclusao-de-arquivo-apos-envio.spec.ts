@@ -21,6 +21,8 @@ import {
   obterAutorizacao,
 } from '../support/passos-da-inscricao';
 
+const TEXTO_DO_ARQUIVO_RETIRADO = 'Retirado: continua valendo até você enviar a inscrição de novo.';
+
 let processoId: string;
 let arquivoRestante: string;
 
@@ -67,7 +69,7 @@ async function enviarArquivo(page: Page, nome: string, quantidade: number): Prom
   });
 }
 
-test('retira um arquivo após o envio e emite comprovante da correção', async ({ page }) => {
+test('retira um arquivo após o envio e emite o comprovante do reenvio', async ({ page }) => {
   test.setTimeout(180_000);
   const primeiroComprovante =
     await test.step('Preencher e enviar a inscrição com dois arquivos', async () => {
@@ -103,22 +105,18 @@ test('retira um arquivo após o envio e emite comprovante da correção', async 
       has: page.getByRole('button', { name: /^Remover / }),
     });
     await expect(lista.getByRole('listitem')).toHaveCount(2);
-    await expect(retirado).toContainText(
-      'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.',
-    );
+    await expect(retirado).toContainText(TEXTO_DO_ARQUIVO_RETIRADO);
     await expect(retirado.getByRole('button', { name: /^Remover / })).toHaveCount(0);
     await expect(restante).toHaveCount(1);
     arquivoRestante = valorObrigatorio(await restante.getAttribute('data-arquivo'));
     await page.reload();
     await irParaSecao(page, 'Documentos');
     await expect(lista.getByRole('listitem')).toHaveCount(2);
-    await expect(retirado).toContainText(
-      'Retirado nesta correção. Deixa a inscrição quando você enviar a correção.',
-    );
+    await expect(retirado).toContainText(TEXTO_DO_ARQUIVO_RETIRADO);
     await expect(retirado.getByRole('button', { name: /^Remover / })).toHaveCount(0);
     await expect(restante).toHaveCount(1);
   });
-  await test.step('Conferir o comprovante anterior e enviar a correção', async () => {
+  await test.step('Conferir o comprovante anterior e reenviar a inscrição', async () => {
     await page.goto(primeiroComprovante);
     await expect(comprovante(page)).toContainText('Envio 1 de 1');
     await page.goto(`/inscricao/${processoId}`);
