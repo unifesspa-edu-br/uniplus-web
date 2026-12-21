@@ -189,7 +189,7 @@ export function ehDesktop(testInfo: TestInfo): boolean {
 }
 
 /** Roda no navegador antes do app: grava o tema do projeto nas preferências de acessibilidade. */
-function gravarPreferencias(valor: VisualTheme): void {
+export function gravarPreferencias(valor: VisualTheme): void {
   const preferencias = {
     theme: valor === 'contrast' ? 'auto' : valor,
     contrast: valor === 'contrast',
