@@ -12,11 +12,11 @@ export function textoDaRecusaNoResumo(recusa: RecusaNoResumo): string {
   return `${recusa.lugar ? `${recusa.lugar}: ` : ''}${mensagem}${codigo}`;
 }
 
-/** O mesmo campo com o mesmo código é uma recusa só; a primeira da lista vale. */
+/** O mesmo campo, código e mensagem é uma recusa só; a primeira da lista vale. */
 function semRepeticao(recusas: readonly RecusaNoResumo[]): RecusaNoResumo[] {
   const vistas = new Set<string>();
   return recusas.filter((recusa) => {
-    const chave = `${recusa.campo ?? ''}\u0000${recusa.codigo}`;
+    const chave = `${recusa.campo ?? ''}\u0000${recusa.codigo}\u0000${recusa.mensagem}`;
     if (vistas.has(chave)) return false;
     vistas.add(chave);
     return true;
@@ -26,7 +26,7 @@ function semRepeticao(recusas: readonly RecusaNoResumo[]): RecusaNoResumo[] {
 /** O nome visível do lugar que o `field` de uma causa aponta, quando a tela o conhece. */
 export type LugarDoCampo = (campo: string, codigo: string) => string | undefined;
 
-/** Lista as causas na ordem recebida, sem repetir o mesmo campo e código. */
+/** Lista as causas na ordem recebida, sem repetir a mesma recusa. */
 export function resumoDasCausas(
   problema: ProblemDetails,
   lugarDoCampo: LugarDoCampo = () => undefined,
