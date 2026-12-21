@@ -32,6 +32,7 @@
       <span class="sr-only"> em {{ item.nome }}</span>
     </a>
   }
+  <ptl-copiar-link-publicacoes [identificador]="item.identificadorLegivel" [nome]="item.nome" />
 </div>
 <ptl-certame-publicacoes
   class="edital-row__publicacoes"

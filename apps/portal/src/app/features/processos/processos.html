@@ -9,7 +9,9 @@
   [level]="1"
 />
 
-@if (vitrine.destaque(); as certameDestaque) {
+@if (identificadorCompartilhado(); as identificador) {
+<ptl-processo-compartilhado [identificador]="identificador" />
+} @if (vitrine.destaque(); as certameDestaque) {
 <ptl-destaque-do-certame [certame]="certameDestaque" [abertura]="aberturaDe(certameDestaque)" />
 }
 
@@ -43,7 +45,8 @@
   ariaLabel="Buscar certames"
   searchPlaceholder="Buscar por edital ou título..."
   searchAriaLabel="Buscar por edital ou título"
-  [(searchValue)]="vitrine.termoBusca"
+  [searchValue]="vitrine.termoBusca()"
+  (searchValueChange)="vitrine.termoBusca.set($event); removerCompartilhado()"
   [filtrosAtivos]="vitrine.filtrosAtivos()"
   secondaryRole="group"
   secondaryAriaLabel="Filtrar certames"
@@ -53,7 +56,7 @@
     type="button"
     class="btn btn--tertiary btn--sm"
     [attr.aria-disabled]="vitrine.temFiltrosAtivos() ? null : 'true'"
-    (click)="vitrine.limparFiltros()"
+    (click)="limparFiltros()"
   >
     Limpar filtros
   </button>
@@ -63,7 +66,8 @@
       <ui-filter-chips
         ariaLabel="Filtrar por situação"
         [options]="vitrine.statusChips()"
-        [(selected)]="vitrine.situacaoSelecionada"
+        [selected]="vitrine.situacaoSelecionada()"
+        (selectedChange)="vitrine.situacaoSelecionada.set($event); removerCompartilhado()"
       />
     </div>
   </ng-container>
@@ -108,17 +112,15 @@
   [hasPrevious]="vitrine.hasPrevious()"
   [hasNext]="vitrine.hasNext()"
   [isDisabled]="vitrine.carregando()"
-  (previous)="vitrine.paginaAnterior()"
-  (next)="vitrine.proximaPagina()"
+  (previous)="mudarPagina('anterior')"
+  (next)="mudarPagina('proxima')"
 />
 } @else if (vitrine.temFiltrosAtivos()) {
 <ui-empty-state
   heading="Nenhum certame encontrado"
   description="Ajuste a busca ou limpe os filtros para ver todos os certames."
 >
-  <button type="button" class="btn btn--secondary" (click)="vitrine.limparFiltros()">
-    Limpar filtros
-  </button>
+  <button type="button" class="btn btn--secondary" (click)="limparFiltros()">Limpar filtros</button>
 </ui-empty-state>
 } @else {
 <ui-empty-state

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { RELOGIO } from '@uniplus/shared-core/relogio';
 import type { CertameNaVitrineDto } from '@uniplus/shared-data/selecao';
 import {
@@ -19,6 +21,7 @@ import { CertameEmCardComponent } from './certame-em-card.component';
 import { CertameEmLinhaComponent } from './certame-em-linha.component';
 import { ComoFuncionaComponent } from './como-funciona.component';
 import { DestaqueDoCertameComponent } from './destaque-do-certame.component';
+import { ProcessoCompartilhadoComponent } from './processo-compartilhado';
 import { PublicacoesDaVitrine } from './publicacoes-da-vitrine';
 import { aberturaDoCertame } from './situacao-do-certame';
 import { VisaoDosCertames, OPCOES_DE_VISAO } from './visao-dos-certames';
@@ -35,6 +38,7 @@ import { VitrineDeCertames } from './vitrine-de-certames';
   standalone: true,
   imports: [
     RouterOutlet,
+    ProcessoCompartilhadoComponent,
     CertameEmCardComponent,
     CertameEmLinhaComponent,
     ComoFuncionaComponent,
@@ -55,6 +59,12 @@ import { VitrineDeCertames } from './vitrine-de-certames';
   templateUrl: './processos.html',
 })
 export class ProcessosComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  protected readonly identificadorCompartilhado = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('publicacoes'))),
+    { initialValue: this.route.snapshot.queryParamMap.get('publicacoes') },
+  );
   private readonly relogio = inject(RELOGIO);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -68,6 +78,29 @@ export class ProcessosComponent {
     recarregar: () => this.vitrine.recarregar(),
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
+
+  protected removerCompartilhado(): void {
+    if (!this.identificadorCompartilhado()) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { publicacoes: null },
+      queryParamsHandling: 'merge',
+      preserveFragment: true,
+      replaceUrl: true,
+    });
+  }
+
+  protected limparFiltros(): void {
+    if (!this.vitrine.temFiltrosAtivos()) return;
+    this.vitrine.limparFiltros();
+    this.removerCompartilhado();
+  }
+
+  protected mudarPagina(direcao: 'anterior' | 'proxima'): void {
+    if (direcao === 'anterior') this.vitrine.paginaAnterior();
+    else this.vitrine.proximaPagina();
+    this.removerCompartilhado();
+  }
 
   protected aberturaDe(certame: CertameNaVitrineDto): string | null {
     return aberturaDoCertame(certame, this.relogio());
