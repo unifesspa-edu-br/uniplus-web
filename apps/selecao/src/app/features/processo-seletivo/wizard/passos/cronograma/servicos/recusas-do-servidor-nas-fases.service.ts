@@ -8,7 +8,6 @@ import { descartarAsRecusasAoSairDoPasso } from '../../../shared/recusas/descart
 import {
   comEstadoDaConferencia,
   emOrdem,
-  primeiraRecusaAtiva,
   type RecusaOrdenada,
 } from '../../../shared/recusas/ordem-das-recusas';
 import type { CampoDaRecusaDaFase } from '../../fase/campo-da-fase';
@@ -21,12 +20,6 @@ import {
   type RecusaDaFaseGuardada,
 } from './distribuicao-das-recusas-das-fases';
 import { RecusasDaPublicacaoNoCronograma } from './recusas-da-publicacao-no-cronograma.service';
-
-/** A recusa que a pessoa ainda precisa tratar, e a fase a que ela pertence. */
-export interface RecusaAtivaNaFase {
-  readonly tipoFaseId: string;
-  readonly recusa: RecusaOrdenada;
-}
 
 /** A parte de uma fase, como chave do que já foi alterado. */
 function chaveDaParte(tipoFaseId: string, parte: ParteDaFase): string {
@@ -145,13 +138,5 @@ export class RecusasDoServidorNasFases {
   /** As recusas da fase a um campo, na ordem em que se leem. */
   recusasDoCampo(tipoFaseId: string, campo: CampoDaRecusaDaFase): readonly RecusaOrdenada[] {
     return emOrdem(this.recusasDaFase(tipoFaseId).filter((recusa) => recusa.campo === campo));
-  }
-
-  /** A primeira recusa ativa do passo: a da resposta mais recente, na ordem em que a API a deu. */
-  primeiraRecusaAtiva(): RecusaAtivaNaFase | null {
-    const candidatas = [...this.vigentes()].flatMap(([tipoFaseId, recusas]) =>
-      recusas.map((recusa) => ({ tipoFaseId, recusa })),
-    );
-    return primeiraRecusaAtiva(candidatas);
   }
 }

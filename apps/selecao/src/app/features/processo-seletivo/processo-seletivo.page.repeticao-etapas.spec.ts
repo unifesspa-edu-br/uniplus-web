@@ -19,6 +19,7 @@ import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
 import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
+import { FormularioDoCronograma } from './wizard/passos/cronograma/servicos/formulario-do-cronograma.service';
 import { GravacaoDoCronograma } from './wizard/passos/cronograma/servicos/gravacao-do-cronograma.service';
 import { RecusasDoServidorNasEtapas } from './wizard/passos/cronograma/servicos/recusas-do-servidor-nas-etapas.service';
 import { GravacaoDosCamposPressupostos } from './wizard/shared/campos-pressupostos.service';
@@ -137,7 +138,14 @@ async function semearRecusa(m: ReturnType<typeof montar>) {
   });
   await resultado;
   m.fixture.detectChanges();
-  expect(m.injetor.get(RecusasDoServidorNasEtapas).primeiraRecusaAtiva()).not.toBeNull();
+  expect(recusasDoNome(m)).toEqual(
+    expect.arrayContaining([expect.objectContaining({ aConferir: false })]),
+  );
+}
+
+function recusasDoNome(m: ReturnType<typeof montar>) {
+  const etapa = m.injetor.get(FormularioDoCronograma).etapas.at(0);
+  return m.injetor.get(RecusasDoServidorNasEtapas).recusasDoCampo(etapa, '');
 }
 
 async function ler(m: ReturnType<typeof montar>) {
@@ -150,7 +158,7 @@ function estado(m: ReturnType<typeof montar>) {
   return {
     etapa: etapa.id,
     banca: etapa.bancas[0].id,
-    recusa: m.injetor.get(RecusasDoServidorNasEtapas).primeiraRecusaAtiva(),
+    recusa: recusasDoNome(m),
     edicao: m.store.aceitaEdicao(),
   };
 }
@@ -221,7 +229,7 @@ function conferirEstado(esperado: ReturnType<typeof estado>) {
   expect(esperado).toEqual({
     etapa: ETAPA.id,
     banca: 'snapshot-banca',
-    recusa: null,
+    recusa: [],
     edicao: true,
   });
 }

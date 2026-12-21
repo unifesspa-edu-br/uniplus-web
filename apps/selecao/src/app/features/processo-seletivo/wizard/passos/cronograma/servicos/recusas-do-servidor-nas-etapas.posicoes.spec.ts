@@ -97,7 +97,6 @@ describe('RecusasDoServidorNasEtapas: a recusa segue o item, não a posição', 
     remover(0);
 
     expect(mensagens('recursos.0.prazoValor')).toEqual([]);
-    expect(servico.primeiraRecusaAtiva()).toBeNull();
   });
 
   it('mantém a recusa do recurso quando um posterior sai', () => {

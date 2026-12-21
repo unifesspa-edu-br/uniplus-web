@@ -1,5 +1,5 @@
 import { UnidadePrazoCodigo } from '@uniplus/shared-data/selecao';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { PAGINAS_DE_ERRO } from './cronograma-recusas-das-fases.testing';
@@ -36,7 +36,10 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     detectar();
   }
 
+  afterEach(() => nativo.remove());
+
   const focoDepoisDeRecusar = async (...campos: string[]): Promise<string | undefined> => {
+    document.body.append(nativo);
     await recusarEtapas(campos.map((campo) => recusaDaEtapa(campo)));
     await proximoPasso();
     detectar();
@@ -79,22 +82,30 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     expect(minima?.getAttribute('aria-describedby') ?? '').not.toContain('cr-etapa-nota-maxima');
   });
 
-  it('leva o foco ao controle da primeira recusa que a API deu, não ao mais alto da tela', async () => {
+  it('abre a etapa e marca as notas recusadas sem focar a primeira', async () => {
     etapaFechadaComRecurso();
 
     const foco = await focoDepoisDeRecusar('etapas[0].notaMaxima', 'etapas[0].notaMinima');
 
-    expect(foco).toBe('cr-etapa-nota-maxima-0');
+    expect(expansao.etapaAberta(0)).toBe(true);
+    expect(invalido('cr-etapa-nota-maxima-0')).toBe('true');
+    expect(descricaoDe('cr-etapa-nota-maxima-0')).toContain('cr-etapa-nota-maxima-erro-0');
+    expect(bloco('cr-etapa-nota-maxima-erro-0')).toContain('Recusa de etapas[0].notaMaxima.');
+    expect(bloco('cr-etapa-nota-maxima-erro-0')).toContain('uniplus.selecao.etapa_processo');
+    expect(foco).not.toBe('cr-etapa-nota-maxima-0');
   });
 
-  it('abre o bloco dos recursos e leva o foco ao controle do recurso recusado', async () => {
+  it('abre o bloco dos recursos e marca o prazo recusado sem focá-lo', async () => {
     etapaFechadaComRecurso();
     expect(expansao.blocoAberto(0, 'recursos')).toBe(false);
 
     const foco = await focoDepoisDeRecusar('etapas[0].recursos[0].prazoValor');
 
     expect(expansao.blocoAberto(0, 'recursos')).toBe(true);
-    expect(foco).toBe('cr-rec-0-0-prazo-interposicao-valor');
+    expect(invalido(ID_VALOR)).toBe('true');
+    expect(descricaoDe(ID_VALOR)).toContain(RECUSAS_DO_VALOR);
+    expect(bloco(RECUSAS_DO_VALOR)).toContain('uniplus.selecao.etapa_processo');
+    expect(foco).not.toBe(ID_VALOR);
     expect(bloco('cr-rec-0-0-prazo-interposicao-recusas-valor')).toContain(
       'Recusa de etapas[0].recursos[0].prazoValor.',
     );
@@ -165,15 +176,20 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     expect(invalido('cr-rec-0-0-prazo-segunda-valor')).not.toBe('true');
   });
 
-  it('leva o foco ao controle recusado do par, e não ao primeiro dele', async () => {
+  it('abre os recursos e marca a unidade recusada sem focá-la', async () => {
     etapaFechadaComRecurso();
 
     const foco = await focoDepoisDeRecusar('etapas[0].recursos[0].prazoUnidade');
 
-    expect(foco).toBe('cr-rec-0-0-prazo-interposicao-unidade');
+    expect(expansao.blocoAberto(0, 'recursos')).toBe(true);
+    expect(invalido(ID_UNIDADE)).toBe('true');
+    expect(descricaoDe(ID_UNIDADE)).toContain(RECUSAS_DA_UNIDADE);
+    expect(bloco(RECUSAS_DA_UNIDADE)).toContain('Recusa de etapas[0].recursos[0].prazoUnidade.');
+    expect(bloco(RECUSAS_DA_UNIDADE)).toContain('uniplus.selecao.etapa_processo');
+    expect(foco).not.toBe(ID_UNIDADE);
   });
 
-  it('leva o foco à primeira regra de consolidação oferecida quando nenhuma está marcada', async () => {
+  it('marca a regra de consolidação recusada sem focar a primeira opção', async () => {
     etapaFechadaComRecurso();
     cronograma.etapas.at(0).controls.formaDeAvaliacao.setValue('HUMANA');
     detectar();
@@ -184,8 +200,14 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     const foco = await focoDepoisDeRecusar('etapas[0].regraConsolidacao');
 
     expect(primeira).not.toBeNull();
-    expect(foco).toBe(primeira?.id);
-    expect(foco).toMatch(/^cr-etapa-regra-opcao-0-/);
+    expect(expansao.etapaAberta(0)).toBe(true);
+    expect(primeira?.getAttribute('aria-invalid')).toBe('true');
+    expect(primeira?.closest('fieldset')?.getAttribute('aria-describedby')).toContain(
+      'cr-etapa-regra-erro-0',
+    );
+    expect(bloco('cr-etapa-regra-erro-0')).toContain('Recusa de etapas[0].regraConsolidacao.');
+    expect(bloco('cr-etapa-regra-erro-0')).toContain('uniplus.selecao.etapa_processo');
+    expect(foco).not.toBe(primeira?.id);
   });
 
   it('leva ao resumo a recusa do campo que a etapa não conhece, com mensagem, código e página', async () => {
@@ -210,12 +232,15 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     expect(bloco('cr-rec-recusa-recurso-0-0')).toBeNull();
   });
 
-  it('leva o foco ao bloco das recusas do recurso quando a recusa é do recurso inteiro', async () => {
+  it('abre os recursos e mostra a recusa do recurso inteiro sem focar o bloco', async () => {
     etapaFechadaComRecurso();
 
     const foco = await focoDepoisDeRecusar('etapas[0].recursos[0]');
 
-    expect(foco).toBe('cr-rec-recusa-recurso-0-0');
+    expect(expansao.blocoAberto(0, 'recursos')).toBe(true);
+    expect(bloco('cr-rec-recusa-recurso-0-0')).toContain('Recusa de etapas[0].recursos[0].');
+    expect(bloco('cr-rec-recusa-recurso-0-0')).toContain('uniplus.selecao.etapa_processo');
+    expect(foco).not.toBe('cr-rec-recusa-recurso-0-0');
   });
 
   it('mostra no topo da etapa o campo dela que não tem controle na tela', async () => {
@@ -224,7 +249,9 @@ describe('CronogramaPassoComponent: recusas das etapas no campo', () => {
     const foco = await focoDepoisDeRecusar('etapas[0].peso');
 
     expect(bloco('cr-etapa-recusas-0')).toContain('Recusa de etapas[0].peso.');
-    expect(foco).toBe('cr-etapa-recusas-0');
+    expect(expansao.etapaAberta(0)).toBe(true);
+    expect(bloco('cr-etapa-recusas-0')).toContain('uniplus.selecao.etapa_processo');
+    expect(foco).not.toBe('cr-etapa-recusas-0');
   });
 
   it('leva ao resumo a recusa do recurso que a etapa não tem, com mensagem e código', async () => {

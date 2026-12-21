@@ -138,7 +138,9 @@ describe('Fechamento do cronograma pela página', () => {
     });
     await resultado;
     m.fixture.detectChanges();
-    expect(m.injetor.get(RecusasDoServidorNasFases).primeiraRecusaAtiva()).not.toBeNull();
+    expect(m.injetor.get(RecusasDoServidorNasFases).recusasDoCampo(ID_FASE, '')).toEqual(
+      expect.arrayContaining([expect.objectContaining({ aConferir: false })]),
+    );
   }
 
   async function ler(m: ReturnType<typeof montar>) {

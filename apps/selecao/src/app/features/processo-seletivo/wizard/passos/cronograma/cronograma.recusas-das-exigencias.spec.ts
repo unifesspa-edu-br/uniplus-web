@@ -113,13 +113,16 @@ describe('Recusas dos documentos exigidos no cronograma', () => {
     expect(campo?.closest('fieldset')?.textContent).toContain(MENSAGEM);
   });
 
-  it('leva o foco ao primeiro campo recusado', async () => {
+  it('abre a fase recusada sem levar o foco ao campo', async () => {
     const regras = preparar();
     document.body.append(tela.nativo);
     await gravar(`regrasDeComprovacao[1].${CAMPO}`);
     const id = regras[1].identificadorNoRascunho;
     const campo = tela.nativo.querySelector(`[id$="doc-arquivo-${id}-qualquer"]`);
-    expect(document.activeElement).toBe(campo);
+    expect(campo).not.toBeNull();
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(campo?.closest('fieldset')?.textContent).toContain(MENSAGEM);
+    expect(document.activeElement).not.toBe(campo);
     tela.nativo.remove();
   });
 

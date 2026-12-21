@@ -341,20 +341,6 @@ describe('RecusasDoServidorNasEtapas: a conferir de novo', () => {
     expect(estados()).toEqual([false, true]);
   });
 
-  it('escolhe a primeira recusa ativa e ignora as que estão a conferir', () => {
-    etapa.controls.notaMaxima.setValue('20');
-
-    expect(recusasNasEtapas.primeiraRecusaAtiva()?.recusa.campo).toBe('recursos.0.prazoValor');
-  });
-
-  it('não tem primeira recusa ativa quando todas estão a conferir ou não há nenhuma', () => {
-    etapa.controls.notaMaxima.setValue('20');
-    mudarRecurso('5');
-    expect(recusasNasEtapas.primeiraRecusaAtiva()).toBeNull();
-    recusasNasEtapas.limpar();
-    expect(recusasNasEtapas.primeiraRecusaAtiva()).toBeNull();
-  });
-
   it('volta a valer a recusa que a resposta seguinte traz, mesmo depois de alterada e desfeita', () => {
     etapa.controls.notaMaxima.setValue('20');
     etapa.controls.notaMaxima.setValue('10');

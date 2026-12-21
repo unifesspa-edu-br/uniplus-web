@@ -161,16 +161,26 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     ]);
   });
 
-  it('leva o foco ao controle da banca recusada', async () => {
+  it('abre a etapa e mostra a recusa sem focar o controle da banca', async () => {
     comDuasBancasDoMesmoTipo();
 
     await recusar('etapas[0].bancas[1].regraDeDeliberacao.quorum');
     await tela.proximoPasso();
 
-    expect(document.activeElement).toBe(controle(2, 'quorum'));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(tela.nativo.querySelector('#cr-etapa-corpo-0')).not.toBeNull();
+    expect(controle(2, 'quorum')?.getAttribute('aria-invalid')).toBe('true');
+    expect(controle(2, 'quorum')?.getAttribute('aria-describedby')).toBe(
+      'etapa-0-banca-banca_2-quorum-recusas',
+    );
+    expect(doControle(2, 'quorum')).toContain(QUORUM);
+    expect(doControle(2, 'quorum')).toContain(
+      'Detalhe de etapas[0].bancas[1].regraDeDeliberacao.quorum.',
+    );
+    expect(document.activeElement).not.toBe(controle(2, 'quorum'));
   });
 
-  it('mostra a recusa de código desconhecido uma vez junto do campo e leva o foco a ele', async () => {
+  it('mostra a recusa de código desconhecido uma vez sem focar o campo', async () => {
     const etapa = comDuasBancasDoMesmoTipo();
     const valor = 'modoDesconhecido';
     declararRegraNaBanca(
@@ -198,10 +208,17 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     expect(resultado.messages).toEqual([
       `Etapa 1: ${mensagem} (código ${codigo}; entenda a recusa em ${PAGINAS_DE_ERRO}${codigo})`,
     ]);
-    expect(document.activeElement).toBe(controle(2, 'modo'));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(tela.nativo.querySelector('#cr-etapa-corpo-0')).not.toBeNull();
+    expect(controle(2, 'modo')?.getAttribute('aria-invalid')).toBe('true');
+    expect(controle(2, 'modo')?.getAttribute('aria-describedby')).toContain(
+      'etapa-0-banca-banca_2-modo-recusas',
+    );
+    expect(doControle(2, 'modo')).toContain('uniplus.selecao.banca.');
+    expect(document.activeElement).not.toBe(controle(2, 'modo'));
   });
 
-  it('leva o foco ao modo quando o controle recusado não está à vista', async () => {
+  it('mostra a recusa no modo quando o controle recusado não está à vista', async () => {
     const etapa = comDuasBancasDoMesmoTipo();
     declararRegraNaBanca(
       tela.edicao,
@@ -218,16 +235,28 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     await recusar('etapas[0].bancas[1].regraDeDeliberacao.desempate');
     await tela.proximoPasso();
 
-    expect(document.activeElement).toBe(controle(2, 'modo'));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(tela.nativo.querySelector('#cr-etapa-corpo-0')).not.toBeNull();
+    expect(controle(2, 'modo')?.getAttribute('aria-invalid')).toBe('true');
+    expect(controle(2, 'modo')?.getAttribute('aria-describedby')).toContain(
+      'etapa-0-banca-banca_2-modo-recusas',
+    );
+    expect(doControle(2, 'modo')).toContain('uniplus.selecao.banca.');
+    expect(document.activeElement).not.toBe(controle(2, 'modo'));
   });
 
-  it('leva o foco ao grupo da banca quando a recusa não aponta um controle dela', async () => {
+  it('mostra a recusa da banca inteira sem focar o grupo', async () => {
     comDuasBancasDoMesmoTipo();
 
     await recusar('etapas[0].bancas[1]');
     await tela.proximoPasso();
 
-    expect(document.activeElement).toBe(grupo(2));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(tela.nativo.querySelector('#cr-etapa-corpo-0')).not.toBeNull();
+    expect(grupo(2)?.getAttribute('aria-describedby')).toBe('cr-etapa-bancas-0-banca_2-recusas');
+    expect(daBanca(2)).toContain('Detalhe de etapas[0].bancas[1].');
+    expect(daBanca(2)).toContain(QUORUM);
+    expect(document.activeElement).not.toBe(grupo(2));
   });
 
   it('deixa na seção, sem nota, a recusa que não aponta banca', async () => {
@@ -263,13 +292,13 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
   it('passa a conferir de novo quando a etapa muda, sem receber o foco nem marcar o controle', async () => {
     const etapa = comDuasBancasDoMesmoTipo();
     await recusar('etapas[0].bancas[1].regraDeDeliberacao.quorum');
-    expect(tela.recusas.primeiraRecusaAtiva()).not.toBeNull();
+    expect(tela.recusas.recusasDoCampo(etapa, 'bancas.banca_2.quorum')[0]?.aConferir).toBe(false);
 
     etapa.controls.notaMaxima.setValue('10');
     etapa.controls.notaMaxima.setValue('');
     tela.detectar();
 
-    expect(tela.recusas.primeiraRecusaAtiva()).toBeNull();
+    expect(tela.recusas.recusasDoCampo(etapa, 'bancas.banca_2.quorum')[0]?.aConferir).toBe(true);
     expect(doControle(2, 'quorum')).toContain('conferida de novo');
     expect(controle(2, 'quorum')?.getAttribute('aria-invalid')).toBeNull();
     expect(controle(2, 'quorum')?.getAttribute('aria-describedby')).toBe(

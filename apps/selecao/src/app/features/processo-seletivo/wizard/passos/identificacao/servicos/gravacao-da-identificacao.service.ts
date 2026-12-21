@@ -1,6 +1,6 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
-import { computed, inject, Injectable, Injector, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { valorExigido } from '../../../shared/valor-exigido';
 import { motivoDaRecusa, type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
@@ -17,13 +17,10 @@ import {
   respostaFoiDescartada,
 } from '../../../shared/gravacao/gravacao-no-passo';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
-import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import { normalizarIdentificadorLegivel } from '../../../shared/identificador-legivel';
 import { motivosDaIdentificacao } from '../motivos-da-identificacao';
 import {
-  CAMPOS_NA_ORDEM_DA_TELA,
   type CampoDaIdentificacao,
-  ID_DO_CAMPO,
   idDaRecusaDoCampo,
   recusasDosCampos,
   recusasDoMunicipio,
@@ -75,7 +72,6 @@ export class GravacaoDaIdentificacao {
   private readonly cadastro = inject(CadastroInicial);
   private readonly municipio = inject(GravacaoDoMunicipio);
   private readonly problemI18n = inject(ProblemI18nService);
-  private readonly injector = inject(Injector);
   private readonly motivo = motivosDaIdentificacao();
 
   /** Resumo da recusa da criação, exibido no passo: uma mensagem por recusa, na ordem recebida. */
@@ -298,7 +294,7 @@ export class GravacaoDaIdentificacao {
   private async gravarEmOrdem(processoId: string): Promise<ValidacaoDoPasso> {
     const recusas = new Map<CampoDaIdentificacao, readonly RecusaDoCampo[]>();
     const resultado = await this.gravarCampos(processoId, recusas);
-    if (!respostaFoiDescartada(resultado)) this.apontar(recusas);
+    if (!respostaFoiDescartada(resultado)) this.recusasDoServidor.set(recusas);
     return resultado;
   }
 
@@ -374,10 +370,10 @@ export class GravacaoDaIdentificacao {
     return recusaDoServidor(resultado.problem, this.resumoDaRecusa(resultado.problem));
   }
 
-  /** Cada recusa que aponta um campo do passo vai para junto dele, e o foco vai ao primeiro. */
+  /** Mostra cada recusa junto do campo indicado. */
   private apontarRecusasDosCampos(problem: ProblemDetails): void {
     const erros = recusasDosCampos(problem, motivoDaRecusa(problem));
-    this.apontar(erros);
+    this.recusasDoServidor.set(erros);
   }
 
   private acrescentarRecusas(
@@ -387,11 +383,5 @@ export class GravacaoDaIdentificacao {
     for (const [campo, recusas] of novas) {
       destino.set(campo, [...(destino.get(campo) ?? []), ...recusas]);
     }
-  }
-
-  private apontar(erros: ReadonlyMap<CampoDaIdentificacao, readonly RecusaDoCampo[]>): void {
-    this.recusasDoServidor.set(erros);
-    const primeiro = CAMPOS_NA_ORDEM_DA_TELA.find((campo) => this.recusasDoServidor().has(campo));
-    if (primeiro !== undefined) focarAposRenderizar(this.injector, ID_DO_CAMPO[primeiro]);
   }
 }

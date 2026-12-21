@@ -117,7 +117,7 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da fase', () 
     expect(grupo(1)?.getAttribute('aria-invalid')).toBeNull();
   });
 
-  it('mostra sob o modo, e leva o foco a ele, a recusa do controle que a regra atual não mostra', async () => {
+  it('mostra sob o modo a recusa do controle que a regra atual não mostra, sem focá-lo', async () => {
     comBancas('banca-1');
     const [fase] = tela.store.draft().cronograma.fases;
     const regra = comRegra({
@@ -140,10 +140,16 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da fase', () 
     expect(controle(1, 'desempate')).toBeNull();
     expect(doControle(1, 'modo')).toContain('Detalhe de fases[0].bancasRequeridas[0]');
     await tela.proximoPasso();
-    expect(document.activeElement).toBe(controle(1, 'modo'));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(controle(1, 'modo')?.getAttribute('aria-invalid')).toBe('true');
+    expect(controle(1, 'modo')?.getAttribute('aria-describedby')).toContain(
+      'fase-AVALIACAO-regra-banca-1-modo-recusas',
+    );
+    expect(doControle(1, 'modo')).toContain(QUORUM);
+    expect(document.activeElement).not.toBe(controle(1, 'modo'));
   });
 
-  it('mostra a recusa das categorias no conjunto delas, sem marcar as caixas, e leva o foco a ele', async () => {
+  it('mostra a recusa das categorias no conjunto delas, sem marcar nem focar as caixas', async () => {
     comBancas('banca-1', 'banca-2');
 
     await recusar('fases[0].bancasRequeridas[1].categoriasDocumentoIds');
@@ -158,19 +164,34 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da fase', () 
     expect(daBanca(2)).toBeNull();
     expect(categorias(2)?.querySelector('[aria-invalid]')).toBeNull();
     await tela.proximoPasso();
-    expect(document.activeElement).toBe(categorias(2));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(bloco).toContain(QUORUM);
+    expect(document.activeElement).not.toBe(categorias(2));
   });
 
-  it('leva o foco ao controle da banca recusada e, sem controle, ao grupo dela', async () => {
+  it('abre a fase e mostra as recusas sem focar o controle nem o grupo da banca', async () => {
     comBancas('banca-1', 'banca-2');
 
     await recusar('fases[0].bancasRequeridas[1].regraDeDeliberacao.quorum');
     await tela.proximoPasso();
-    expect(document.activeElement).toBe(controle(2, 'quorum'));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(controle(2, 'quorum')?.getAttribute('aria-invalid')).toBe('true');
+    expect(controle(2, 'quorum')?.getAttribute('aria-describedby')).toBe(
+      'fase-AVALIACAO-regra-banca-2-quorum-recusas',
+    );
+    expect(doControle(2, 'quorum')).toContain('Detalhe de fases[0].bancasRequeridas[1]');
+    expect(doControle(2, 'quorum')).toContain(QUORUM);
+    expect(document.activeElement).not.toBe(controle(2, 'quorum'));
 
     await recusar('fases[0].bancasRequeridas[0]');
     await tela.proximoPasso();
-    expect(document.activeElement).toBe(grupo(1));
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(grupo(1)?.getAttribute('aria-describedby')).toBe(
+      'fase-AVALIACAO-bancas-banca-1-recusas',
+    );
+    expect(daBanca(1)).toContain('Detalhe de fases[0].bancasRequeridas[0].');
+    expect(daBanca(1)).toContain(QUORUM);
+    expect(document.activeElement).not.toBe(grupo(1));
   });
 
   it('deixa na seção, sem nota, a recusa que não aponta banca', async () => {

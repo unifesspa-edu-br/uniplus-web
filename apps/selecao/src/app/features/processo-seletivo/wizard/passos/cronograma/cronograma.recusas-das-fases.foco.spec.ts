@@ -17,78 +17,62 @@ const recusaDoRecurso = (campo: string): ErroDaFase => ({
   message: `Recusa de ${campo || 'regra'}.`,
 });
 
-describe('CronogramaPassoComponent: foco na primeira recusa sem tratamento próprio da regra de recurso', () => {
-  let detectar: ContextoDoCronograma['detectar'];
-  let comFases: ContextoDoCronograma['comFases'];
-  let comUmaEtapa: ContextoDoCronograma['comUmaEtapa'];
-  let proximoPasso: ContextoDoCronograma['proximoPasso'];
-  let recusarFases: AjudantesDeRecusasDasFases['recusarFases'];
-  let declararRegraDeRecurso: AjudantesDeRecusasDasFases['declararRegraDeRecurso'];
+describe('CronogramaPassoComponent: recusas da regra de recurso', () => {
+  let tela: ContextoDoCronograma;
+  let ajudantes: AjudantesDeRecusasDasFases;
 
-  usarCronograma((tela) => {
-    ({ detectar, comFases, comUmaEtapa, proximoPasso } = tela);
-    ({ recusarFases, declararRegraDeRecurso } = new AjudantesDeRecusasDasFases(tela));
+  usarCronograma((contexto) => {
+    tela = contexto;
+    ajudantes = new AjudantesDeRecusasDasFases(contexto);
   });
 
-  const focoDepoisDeRecusar = async (...erros: ErroDaFase[]): Promise<string | undefined> => {
-    comFases(ID_AVALIACAO);
-    comUmaEtapa();
-    declararRegraDeRecurso(REGRA_DO_RECURSO);
-    await recusarFases(erros);
-    await proximoPasso();
-    detectar();
-    return document.activeElement?.id;
-  };
+  async function recusar(...erros: ErroDaFase[]): Promise<void> {
+    tela.comFases(ID_AVALIACAO);
+    tela.comUmaEtapa();
+    ajudantes.declararRegraDeRecurso(REGRA_DO_RECURSO);
+    await ajudantes.recusarFases(erros);
+    await tela.proximoPasso();
+    tela.detectar();
+  }
 
-  it('leva o foco ao controle da primeira recusa que a API deu, não ao mais alto da tela', async () => {
-    const foco = await focoDepoisDeRecusar(
-      recusaDoRecurso('.prazoValor'),
-      recusaDoRecurso('.regraCodigo'),
-    );
-
-    expect(foco).toBe(`${PARAMETROS}-prazo-interposicao-valor`);
-  });
-
-  it('leva o foco ao seletor da regra quando a API a deu primeiro', async () => {
-    const foco = await focoDepoisDeRecusar(
-      recusaDoRecurso('.regraCodigo'),
-      recusaDoRecurso('.prazoValor'),
-    );
-
-    expect(foco).toBe('fase-AVALIACAO-regra');
-  });
-
-  it('leva o foco à publicação de que o prazo corre', async () => {
-    expect(await focoDepoisDeRecusar(recusaDoRecurso('.atoAncoraCodigo'))).toBe(
-      'fase-AVALIACAO-ancora',
-    );
-  });
-
-  it('leva o foco à opção marcada da instância superior', async () => {
-    expect(await focoDepoisDeRecusar(recusaDoRecurso('.admiteInstanciaSuperior'))).toBe(
-      `${PARAMETROS}-superior-nao`,
-    );
-  });
-
-  it('leva o foco ao bloco das recusas quando a recusa não tem controle próprio', async () => {
-    expect(await focoDepoisDeRecusar(recusaDoRecurso(''))).toBe('fase-AVALIACAO-recurso-recusa');
-  });
-
-  it('leva o foco ao bloco das recusas quando o prazo da 2ª instância não existe na tela', async () => {
-    expect(await focoDepoisDeRecusar(recusaDoRecurso('.prazoSegundaInstanciaValor'))).toBe(
-      'fase-AVALIACAO-recurso-recusa',
-    );
-  });
+  function conferirRecusa(identificador: string, campo: string): void {
+    const elemento = tela.nativo.querySelector(`#${identificador}`);
+    expect(elemento).not.toBeNull();
+    expect(tela.expansao.faseExpandida(0)).toBe(true);
+    expect(elemento?.getAttribute('aria-invalid')).toBe('true');
+    const descrito = elemento?.closest('[role="radiogroup"]') ?? elemento;
+    const descricoes = descrito?.getAttribute('aria-describedby')?.split(' ') ?? [];
+    const textos = descricoes
+      .map((id) => tela.nativo.querySelector(`[id="${id}"]`)?.textContent)
+      .join(' ');
+    expect(textos).toContain(`Recusa de ${campo}.`);
+    expect(textos).toContain(recusaDoRecurso(campo).code);
+    expect(elemento?.contains(document.activeElement)).toBe(false);
+  }
 
   it.each([
-    ['.prazoUnidade', 'prazo-interposicao-unidade'],
-    ['.efeitoSuspensivo', 'efeito-opcao-SEM_EFEITO_SUSPENSIVO'],
-    ['.quemPodeRecorrer', 'quem-pode-recorrer-opcao-CADA_UM_CONTRA_O_PROPRIO_RESULTADO'],
-    ['.guardaDaVaga', 'guarda-opcao-ATE_O_RESULTADO_DEFINITIVO'],
-  ])(
-    'leva o foco ao controle de %s dos parâmetros, na opção marcada quando é uma escolha',
-    async (campo, sufixo) => {
-      expect(await focoDepoisDeRecusar(recusaDoRecurso(campo))).toBe(`${PARAMETROS}-${sufixo}`);
+    ['.prazoValor', `${PARAMETROS}-prazo-interposicao-valor`],
+    ['.regraCodigo', 'fase-AVALIACAO-regra'],
+    ['.atoAncoraCodigo', 'fase-AVALIACAO-ancora'],
+    ['.admiteInstanciaSuperior', `${PARAMETROS}-superior-nao`],
+    ['.prazoUnidade', `${PARAMETROS}-prazo-interposicao-unidade`],
+    ['.efeitoSuspensivo', `${PARAMETROS}-efeito-grupo`],
+    ['.quemPodeRecorrer', `${PARAMETROS}-quem-pode-recorrer-grupo`],
+    ['.guardaDaVaga', `${PARAMETROS}-guarda-grupo`],
+  ])('abre a fase e mostra a recusa de %s sem focar o campo', async (campo, identificador) => {
+    await recusar(recusaDoRecurso(campo));
+    conferirRecusa(identificador, campo);
+  });
+
+  it.each(['', '.prazoSegundaInstanciaValor'])(
+    'mostra a recusa de %s sem focar o bloco quando não há campo',
+    async (campo) => {
+      await recusar(recusaDoRecurso(campo));
+      const bloco = tela.nativo.querySelector('#fase-AVALIACAO-recurso-recusa');
+      expect(tela.expansao.faseExpandida(0)).toBe(true);
+      expect(bloco?.textContent).toContain(`Recusa de ${campo || 'regra'}.`);
+      expect(bloco?.textContent).toContain(recusaDoRecurso(campo).code);
+      expect(document.activeElement).not.toBe(bloco);
     },
   );
 });

@@ -53,17 +53,6 @@ describe('CronogramaPassoComponent: ciclo de vida das recusas das fases', () => 
     ({ recusarFases, bloco } = new AjudantesDeRecusasDasFases(tela));
   });
 
-  it('leva o foco ao alvo da primeira recusa que a API deu', async () => {
-    comFases(ID_AVALIACAO, ID_RESULTADO);
-    comUmaEtapa();
-
-    await recusarFases([doProduto(1), daBanca(0)]);
-    await proximoPasso();
-    detectar();
-
-    expect(document.activeElement?.id).toBe('fase-RESULTADO_FINAL-produtos-erro');
-  });
-
   it('segue a fase pelo identificador quando a ordem muda depois da recusa', async () => {
     comFases(ID_AVALIACAO, ID_RESULTADO);
     comUmaEtapa();

@@ -54,19 +54,6 @@ describe('CronogramaPassoComponent: ciclo de vida das recusas das etapas', () =>
     detectar();
   }
 
-  it('leva o foco ao alvo da primeira recusa que a API deu, na etapa que a recebeu', async () => {
-    etapasAbertas(2);
-
-    await recusarEtapas([
-      recusaDaEtapa('etapas[1].notaMaxima'),
-      recusaDaEtapa('etapas[0].notaMaxima'),
-    ]);
-    await proximoPasso();
-    detectar();
-
-    expect(document.activeElement?.id).toBe('cr-etapa-nota-maxima-1');
-  });
-
   it('segue a etapa pelo formulário quando a ordem muda depois da recusa', async () => {
     etapasAbertas(2);
     await recusarEtapas([recusaDaEtapa('etapas[1].notaMaxima', 'Nota da segunda.')]);

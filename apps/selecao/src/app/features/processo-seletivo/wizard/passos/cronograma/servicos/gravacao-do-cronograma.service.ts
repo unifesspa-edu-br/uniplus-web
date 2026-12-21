@@ -1,7 +1,7 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
 import { RecusasDasExigencias } from '../../fase/documentos/recusas-das-exigencias.service';
-import { inject, Injectable, Injector } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   motivoDaRecusa,
   recusasDoProblema,
@@ -12,12 +12,10 @@ import type { FaseDoCronograma, ValidacaoDoPasso } from '../../../processo-selet
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
 import { VocabulariosDaRegra } from '../../../shared/deliberacao/vocabularios-da-regra.service';
-import { focarAposRenderizar } from '../../../shared/foco-apos-renderizar';
 import { NumeracaoDasRespostasRecusadas } from '../../../shared/recusas/numeracao-das-respostas-recusadas';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
 import { resumoDaGravacaoRecusada } from '../../../shared/recusas/texto-da-recusa-no-resumo';
 import { CatalogoDeUnidadesDoCadastro } from '../catalogos/catalogo-de-unidades-do-cadastro.service';
-import { alvosDaRecusaDaFase } from '../../fase/alvo-da-recusa-da-fase';
 import { lugarDaRecusaNaFase } from '../../fase/lugar-da-recusa-na-fase';
 import { nomeDaFase } from '../../fase/nome-do-campo-da-fase';
 import { campoNaTela } from '../../fase/campo-da-fase';
@@ -91,7 +89,6 @@ export class GravacaoDoCronograma {
   private readonly recusasDasExigencias = inject(RecusasDasExigencias);
   private readonly apresentacaoDasRecusas = inject(ApresentacaoDasRecusasDasExigencias);
   private readonly numeracao = inject(NumeracaoDasRespostasRecusadas);
-  private readonly injetor = inject(Injector);
   private readonly expansao = inject(ExpansaoDoCronograma);
   private readonly fasesNoServidor = inject(FasesNoServidor);
 
@@ -277,7 +274,7 @@ export class GravacaoDoCronograma {
 
   /**
    * Abre as fases que receberam recusa, recarrega as unidades quando o servidor não encontrou a
-   * escolhida e leva o foco ao alvo da primeira recusa que a pessoa ainda precisa tratar.
+   * escolhida.
    */
   private mostrarAsRecusasDasFases(
     conteudo: ConteudoDaGravacao,
@@ -291,15 +288,6 @@ export class GravacaoDoCronograma {
     if (recusas.some((recusa) => recusa.codigo === UNIDADE_RESPONSAVEL_NAO_ENCONTRADA)) {
       this.catalogoDeUnidades.recarregar();
     }
-    this.focarAPrimeiraRecusa(conteudo);
-  }
-
-  private focarAPrimeiraRecusa(conteudo: ConteudoDaGravacao): void {
-    const primeira = this.recusasDasFases.primeiraRecusaAtiva();
-    const indice = conteudo.fases.findIndex((fase) => fase.tipoFaseId === primeira?.tipoFaseId);
-    if (primeira === null || indice < 0) return;
-    const alvos = alvosDaRecusaDaFase(primeira.recusa.campo, conteudo.fases[indice], indice);
-    focarAposRenderizar(this.injetor, ...alvos);
   }
 
   private async gravarEtapas(conteudo: ConteudoDaGravacao): Promise<ValidacaoDoPasso | null> {
@@ -348,7 +336,7 @@ export class GravacaoDoCronograma {
     );
     if (this.superada(conteudo)) return GRAVACAO_SUPERADA;
     this.recusasDasExigencias.registrar(exigencias.recusas ?? []);
-    if (!exigencias.valid) this.apresentacaoDasRecusas.apresentar();
+    if (!exigencias.valid) this.apresentacaoDasRecusas.abrirFasesRecusadas();
     return exigencias.valid ? null : exigencias;
   }
 
