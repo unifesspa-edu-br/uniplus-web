@@ -1,0 +1,5 @@
+export const ESPERA_DA_VERIFICACAO_MS = 60_000;
+
+export const PRAZO_DA_RESPOSTA_DA_API_REAL_MS = 30_000;
+
+export const INTERVALO_DA_SONDAGEM_MS = 1_000;
