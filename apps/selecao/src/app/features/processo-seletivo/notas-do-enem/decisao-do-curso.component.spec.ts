@@ -292,3 +292,69 @@ it('remove a recusa ao mudar a linha escolhida', async () => {
   fixture.detectChanges();
   expect(raiz.querySelector('sel-alerta-de-recusa')).toBeNull();
 });
+
+it('aceita justificativa de 500 caracteres com linha indicada pré-marcada', async () => {
+  const fixture = montar();
+  preencher(fixture.nativeElement, 'a'.repeat(500));
+  confirmar(fixture.nativeElement);
+  await fixture.whenStable();
+  expect(registrar).toHaveBeenCalledWith(
+    expect.objectContaining({ numeroDaLinha: 12, justificativa: 'a'.repeat(500) }),
+  );
+});
+
+it('preserva edição feita enquanto o registro está pendente', async () => {
+  let resolver!: (resultado: { estado: 'registrada'; decisao: typeof vigente }) => void;
+  registrar.mockReturnValue(
+    new Promise((resolve) => {
+      resolver = resolve;
+    }),
+  );
+  const fixture = montar();
+  const raiz = fixture.nativeElement as HTMLElement;
+  preencher(raiz, 'primeira');
+  confirmar(raiz);
+  preencher(raiz, 'segunda');
+  resolver({ estado: 'registrada', decisao: vigente });
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(raiz.querySelector('textarea')?.value).toBe('segunda');
+});
+
+it('não anuncia registro quando o conflito mudou durante o pedido', async () => {
+  let resolver!: (resultado: { estado: 'registrada'; decisao: typeof vigente }) => void;
+  registrar.mockReturnValue(
+    new Promise((resolve) => {
+      resolver = resolve;
+    }),
+  );
+  const fixture = montar();
+  const raiz = fixture.nativeElement as HTMLElement;
+  preencher(raiz);
+  confirmar(raiz);
+  fixture.componentRef.setInput('conflito', umConflito({ ocorrenciaId: 'outro' }));
+  fixture.detectChanges();
+  resolver({ estado: 'registrada', decisao: vigente });
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(raiz.textContent).not.toContain('Decisão registrada');
+});
+
+it('não anuncia registro quando o curso mudou durante o pedido', async () => {
+  let resolver!: (resultado: { estado: 'registrada'; decisao: typeof vigente }) => void;
+  registrar.mockReturnValue(
+    new Promise((resolve) => {
+      resolver = resolve;
+    }),
+  );
+  const fixture = montar();
+  const raiz = fixture.nativeElement as HTMLElement;
+  preencher(raiz);
+  confirmar(raiz);
+  fixture.componentRef.setInput('curso', umCurso({ oferta: { ...umCurso().oferta, id: 'outro' } }));
+  fixture.detectChanges();
+  resolver({ estado: 'registrada', decisao: vigente });
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(raiz.textContent).not.toContain('Decisão registrada');
+});
