@@ -86,7 +86,12 @@ describe('Motivos de indisponibilidade na substituição', () => {
     const cancelar = botao(fixture, 'Cancelar');
     expect(cancelar.disabled).toBe(false);
     expect(cancelar.getAttribute('aria-disabled')).toBe('true');
-    expect(descricao(cancelar)).toContain('Registrando a substituição…');
+    expect(cancelar.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
+    );
+    expect(descricao(cancelar)).toContain(
+      'Aguarde o registro da substituição da presidência terminar.',
+    );
     cancelar.click();
     expect(fixture.componentInstance.aberto()).toBe(true);
   });
@@ -107,7 +112,12 @@ describe('Motivos de indisponibilidade na substituição', () => {
     await preencherInclusao(fixture, http);
     await clicar(fixture, 'Registrar substituição');
     http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/substituicoes`);
-    expect(descricao(principal)).toContain('Registrando a substituição…');
+    expect(principal.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
+    );
+    expect(descricao(principal)).toContain(
+      'Aguarde o registro da substituição da presidência terminar.',
+    );
   });
 
   it('nomeia e descreve o grupo durante o envio', async () => {
@@ -115,7 +125,12 @@ describe('Motivos de indisponibilidade na substituição', () => {
     const grupo = elemento<HTMLFieldSetElement>(fixture.nativeElement as HTMLElement, 'fieldset');
     expect(grupo.getAttribute('role')).not.toBe('none');
     expect(grupo.querySelector('legend')?.textContent).toBe('Dados da substituição da presidência');
-    expect(descricao(grupo)).toContain('Registrando a substituição…');
+    expect(grupo.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
+    );
+    expect(descricao(grupo)).toContain(
+      'Aguarde o registro da substituição da presidência terminar.',
+    );
   });
 
   it('explica a resposta incerta antes do grupo', async () => {
@@ -165,7 +180,12 @@ describe('Motivos de indisponibilidade na substituição', () => {
     http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/substituicoes`);
     const principal = botao(fixture, 'Registrar substituição');
     expect(principal.getAttribute('aria-disabled')).toBe('true');
-    expect(descricao(principal)).toContain('Registrando a substituição…');
+    expect(principal.getAttribute('aria-describedby')).toBe(
+      elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
+    );
+    expect(descricao(principal)).toContain(
+      'Aguarde o registro da substituição da presidência terminar.',
+    );
   });
 
   it('preserva a identidade e o foco do botão durante o envio', async () => {
