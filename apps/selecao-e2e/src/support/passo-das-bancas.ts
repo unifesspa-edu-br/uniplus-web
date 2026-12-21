@@ -1,5 +1,10 @@
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { assertOrdemDeFocoSegueOLeiaute, runAxeWcagAA } from '@uniplus/shared-e2e';
+import {
+  assertOrdemDeFocoSegueOLeiaute,
+  conferirFraseVisivelNaTela,
+  runAxeWcagAA,
+} from '@uniplus/shared-e2e';
+import { ampliarPara200PorCento } from './ampliacao';
 import { mockarServidorDasBancas, type ServidorDasBancas } from './api-das-bancas';
 import { identificadoresDe, medirTransbordo } from './medicoes-do-passo';
 import { irAoPasso } from './navega-passo';
@@ -95,6 +100,20 @@ export async function conferirOrdemDeFoco(page: Page, lista: Locator): Promise<v
 export async function conferirATela(page: Page, lista: Locator): Promise<void> {
   await conferirAcessibilidadeDaTela(page);
   await conferirOrdemDeFoco(page, lista);
+}
+
+export const DESCRICAO_DA_FAIXA_DE_TITULARES =
+  'Hoje esta banca tem de 2 a 4 titulares. Um número fixo digitado aqui substitui essa faixa.';
+
+export async function conferirFaixaDeTitulares(page: Page, lista: Locator): Promise<void> {
+  const dica = lista.getByText('Hoje esta banca tem de 2 a 4 titulares.');
+  for (const ampliada of [false, true]) {
+    if (ampliada) await ampliarPara200PorCento(page);
+    await dica.scrollIntoViewIfNeeded();
+    await expect(dica).toBeVisible();
+    await conferirFraseVisivelNaTela(lista, DESCRICAO_DA_FAIXA_DE_TITULARES);
+    await conferirATela(page, lista);
+  }
 }
 
 /** Os identificadores que a API manda junto da causa de uma banca da fase: a fase e a banca. */

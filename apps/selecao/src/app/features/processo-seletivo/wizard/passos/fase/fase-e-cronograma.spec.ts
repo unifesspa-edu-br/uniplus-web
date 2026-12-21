@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest';
 import { alterarRegra } from '../../shared/deliberacao/regra-de-deliberacao';
-import { ATO_INDIVIDUAL } from '../../shared/deliberacao/regra-de-deliberacao.testing';
+import {
+  ATO_INDIVIDUAL,
+  REGRA_COM_FAIXA,
+  conferirErroDeTitulares,
+  digitarEApagar,
+} from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import { faseDoServidor } from '../../shared/cronograma-do-servidor.testing';
 import {
   type ContextoDoCertame,
@@ -233,6 +238,26 @@ describe('a linha do tempo e a superfície da fase sobre o mesmo cronograma', ()
     const gravacao = cronograma.persistir();
     controller.expectOne(ROTA_FASES).flush({}, { status: 500, statusText: 'Erro' });
     await gravacao;
+  });
+
+  function montarTitularesApagados(): HTMLInputElement {
+    definirBancaIndividual(REGRA_COM_FAIXA);
+    const campo = nativo.querySelector<HTMLInputElement>('input[id$="-integrantes"]');
+    if (!campo) throw new Error('Campo de titulares ausente.');
+    digitarEApagar(campo, detectar);
+    return campo;
+  }
+
+  it('recusa titulares vazios depois de substituir a faixa e apagar o número', async () => {
+    store.processoSeletivoId.set(PROCESSO_ID);
+    comCertame();
+    const campo = montarTitularesApagados();
+    expect(nativo.querySelector('[id$="-integrantes-dica"]')).toBeNull();
+    const resultado = await cronograma.persistir();
+    detectar();
+    conferirErroDeTitulares(nativo, campo);
+    expect(resultado.valid).toBe(false);
+    controller.expectNone(ROTA_FASES);
   });
 
   async function conferirConflito(): Promise<void> {

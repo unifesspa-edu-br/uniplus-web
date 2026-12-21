@@ -109,6 +109,7 @@ export class RegraDeDeliberacaoComponent implements OnInit {
       this.id(campo),
       (campo === 'suplentes' ? this.entradaSuplentes.erro() : '') || this.erros()[campo],
       this.recusas()[campo] ?? [],
+      campo === 'integrantes' && this.regra()?.faixaDeIntegrantes != null,
     );
   }
 
