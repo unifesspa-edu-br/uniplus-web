@@ -12,10 +12,10 @@
   <p class="field__hint">e também</p>
 }
 <fieldset class="form-field">
-  <legend class="label">Condição {{ posicao() + 1 }}</legend>
+  <legend class="label">{{ nomeDaCondicao(posicao()) }}</legend>
   <div class="form-grid">
     <div class="form-field">
-      <label class="label" [attr.for]="idDoControle('tipo')">Tipo da condição</label>
+      <label class="label" [attr.for]="idDoControle('tipo')">{{ nome.tipo }}</label>
       <select
         #tipo
         class="input"
@@ -38,7 +38,9 @@
     </div>
 
     <div class="form-field">
-      <label class="label" [attr.for]="idDoControle('edicaoDoExame')">Edição do exame</label>
+      <label class="label" [attr.for]="idDoControle('edicaoDoExame')">{{
+        nome.edicaoDoExame
+      }}</label>
       <select
         #edicao
         class="input"
@@ -62,7 +64,7 @@
 
     <div class="form-field form-grid__full">
       <label class="label" [attr.for]="idDoControle('motivoDesfavoravelCodigo')">
-        Motivo desfavorável
+        {{ nome.motivoDesfavoravelCodigo }}
       </label>
       <select
         #motivo
@@ -107,7 +109,7 @@
 
   <insc-editor-de-condicoes
     [idDoMotivo]="regra.idDoMotivo()"
-    legenda="Para quem a condição vale (opcional)"
+    [legenda]="nome.enquadramento"
     textoSemCondicao="Sem restrição: a condição vale para toda inscrição."
     [condicoes]="condicao().enquadramento"
     [dados]="dados()"

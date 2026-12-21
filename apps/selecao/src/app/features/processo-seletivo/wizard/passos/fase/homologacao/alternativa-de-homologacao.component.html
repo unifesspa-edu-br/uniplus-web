@@ -8,7 +8,7 @@
   [attr.id]="idDaAlternativa()"
   [attr.aria-describedby]="recusas.length > 0 ? idDaRecusa() : null"
 >
-  <legend class="label">Alternativa {{ posicao() + 1 }}</legend>
+  <legend class="label">{{ nomeDaAlternativa(posicao()) }}</legend>
   @if (recusas.length > 0) {
     <sel-recusas-do-campo [attr.id]="idDaRecusa()" tabindex="-1" [recusas]="recusas" />
   }

@@ -19,6 +19,7 @@ import {
   sufixoDoProblemaDaHomologacao,
   SUFIXO_DOS_AVISOS_DAS_EDICOES,
 } from './ids-da-homologacao';
+import { NOME_DO_CONTROLE_DA_HOMOLOGACAO, nomeDaCondicao } from './nome-do-controle-da-homologacao';
 import { OfertasDaHomologacao } from './ofertas-da-homologacao';
 import { opcoesDoMotivo } from './opcoes-da-homologacao';
 import { RegraDeHomologacaoDaFase } from './regra-de-homologacao-da-fase';
@@ -43,6 +44,8 @@ export class CondicaoDeHomologacaoComponent {
   protected readonly regra = inject(RegraDeHomologacaoDaFase);
   private readonly ofertas = inject(OfertasDaHomologacao);
 
+  protected readonly nome = NOME_DO_CONTROLE_DA_HOMOLOGACAO;
+  protected readonly nomeDaCondicao = nomeDaCondicao;
   protected readonly tipos = TIPOS_DE_CONDICAO_DE_HOMOLOGACAO;
   protected readonly dados = this.ofertas.dadosDoEnquadramento;
   protected readonly avisoDasEdicoes = SUFIXO_DOS_AVISOS_DAS_EDICOES;

@@ -2,6 +2,7 @@ import type { FaseDoCronograma } from '../../processo-seletivo.models';
 import { localDaRecusa } from '../../shared/recusas/local-da-recusa';
 import { NOME_DO_CONTROLE_DO_RECURSO } from '../../shared/recusas/nome-do-controle-do-recurso';
 import type { ControleDoRecurso } from '../../shared/recusas/controle-do-recurso';
+import { lugarDaRecusaNaHomologacao } from './homologacao/lugar-da-recusa-na-homologacao';
 import { campoDaRecusaDaFase } from './campo-da-fase';
 import { NOME_DO_CAMPO_DA_FASE, nomeDaPublicacao } from './nome-do-campo-da-fase';
 
@@ -12,6 +13,7 @@ function nomeDaLinhaDePublicacao(indice: string, controle: string | undefined): 
 
 function nomeDoCampo(campo: string): string | undefined {
   const [grupo, indice, controle] = campo.split('.');
+  if (grupo === 'homologacao') return lugarDaRecusaNaHomologacao(campo);
   if (grupo === 'recurso') return NOME_DO_CONTROLE_DO_RECURSO[indice as ControleDoRecurso];
   if (grupo === 'produtos' && indice !== undefined) {
     return nomeDaLinhaDePublicacao(indice, controle);
@@ -33,6 +35,7 @@ export function lugarDaRecusaNaFase(
   const fase = enviadas[local.indice];
   if (fase === undefined) return undefined;
   const titulo = nomeDaFase(fase, local.indice);
+  if (/\.condicoes$/i.test(campo)) return titulo;
   const controle = campoDaRecusaDaFase(local);
   const nome = controle === null ? undefined : nomeDoCampo(controle);
   return nome === undefined ? titulo : `${titulo} — ${nome}`;

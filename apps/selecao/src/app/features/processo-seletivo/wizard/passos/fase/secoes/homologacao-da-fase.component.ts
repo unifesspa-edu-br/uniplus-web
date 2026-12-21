@@ -19,6 +19,7 @@ import {
   SUFIXO_DOS_AVISOS_DAS_EDICOES,
 } from '../homologacao/ids-da-homologacao';
 import { linhasDaRegraDeHomologacao } from '../homologacao/leitura-da-homologacao';
+import { NOME_DO_CONTROLE_DA_HOMOLOGACAO } from '../homologacao/nome-do-controle-da-homologacao';
 import { OfertasDaHomologacao } from '../homologacao/ofertas-da-homologacao';
 import { opcoesDoResultado } from '../homologacao/opcoes-da-homologacao';
 import {
@@ -55,6 +56,7 @@ const ROTULO_DO_PASSO_DA_FORMULA: RotuloDePasso = 'Fórmula e precisão';
   `,
 })
 export class HomologacaoDaFaseComponent {
+  protected readonly nome = NOME_DO_CONTROLE_DA_HOMOLOGACAO;
   protected readonly regra = inject(RegraDeHomologacaoDaFase);
   protected readonly idsDeDescricao = idsDeDescricao;
   private readonly ofertas = inject(OfertasDaHomologacao);
