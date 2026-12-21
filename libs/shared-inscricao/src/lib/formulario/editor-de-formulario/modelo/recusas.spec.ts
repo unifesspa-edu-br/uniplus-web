@@ -9,6 +9,7 @@ import {
 } from './conteudos-de-exemplo.testing';
 import type { RestricaoDeValor } from './tipos';
 import {
+  destinoDaRecusa,
   distribuirRecusas,
   recusasDaRestricao,
   recusasDoGrupoDeOpcoes,
@@ -220,5 +221,54 @@ describe('recusa da API à restrição da faixa de datas', () => {
     expect(recusasDaRestricao(recusas.porRestricao.get('FILHO') ?? [], 'FAIXA_DE_DATA')).toEqual([
       'A faixa de data precisa de ao menos um limite.',
     ]);
+  });
+});
+
+describe('destino da recusa', () => {
+  it('identifica o item apontado', () => {
+    const campo = { dadoCodigo: 'NOME', regras: {} };
+    expect(destinoDaRecusa('itens[0].rotulo', { itens: [campo] })).toEqual({
+      tipo: 'campo',
+      campo,
+    });
+  });
+
+  it('identifica o campo da restrição apontada', () => {
+    const campo = { dadoCodigo: 'IDADE', regras: { restricoes: [{ tipo: 'LIMITE' }] } };
+    expect(destinoDaRecusa('itens[0].restricoes[0]', { itens: [campo] })).toEqual({
+      tipo: 'campo',
+      campo,
+    });
+  });
+
+  it('identifica a página apontada', () => {
+    expect(destinoDaRecusa('paginas[0].titulo', { paginas: [{ codigo: 'P' }] })).toEqual({
+      tipo: 'pagina',
+      codigo: 'P',
+    });
+  });
+
+  it('identifica o grupo apontado', () => {
+    expect(
+      destinoDaRecusa('grupos[0].rotulo', { grupos: [{ codigo: 'G', subitens: [] }] }),
+    ).toEqual({ tipo: 'grupo', codigo: 'G' });
+  });
+
+  it('inclui o título do termo apontado', () => {
+    expect(
+      destinoDaRecusa('termos[0].codigo', { termos: [{ codigo: 'T', titulo: 'Consentimento' }] }),
+    ).toEqual({ tipo: 'termo', codigo: 'T', titulo: 'Consentimento' });
+  });
+
+  it('identifica o termo sem título', () => {
+    expect(destinoDaRecusa('termos[0].codigo', { termos: [{ codigo: 'T' }] })).toEqual({
+      tipo: 'termo',
+      codigo: 'T',
+      titulo: undefined,
+    });
+  });
+
+  it('envia ao resumo o índice sem destino', () => {
+    expect(destinoDaRecusa('itens[1].rotulo', { itens: [] })).toEqual({ tipo: 'geral' });
   });
 });

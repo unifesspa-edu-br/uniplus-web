@@ -1,8 +1,14 @@
+import { confirmarNaPrimeiraCausa } from '../../../shared/recusas/confirmacao-da-gravacao';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
 import type { CorpoEnviado } from '../../../shared/gravacao/resultado-da-gravacao';
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { isApiOk, type ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  isApiOk,
+  motivoDaRecusa,
+  type ProblemDetails,
+  ProblemI18nService,
+} from '@uniplus/shared-core/http';
 import { type RecusasDoConteudo } from '@uniplus/shared-inscricao/formulario';
 
 import type { FormularioDto, ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
@@ -30,6 +36,7 @@ import { comOQueOServidorTem, comOsFormulariosGravados } from '../formularios-do
 import { ordemDeGravacao } from '../ordem-de-gravacao';
 import { LeituraDoProcessoNoFormulario } from './leitura-do-processo-no-formulario.service';
 import { distribuirRecusasDaGravacao } from './recusas-da-gravacao';
+import { causasDaPoliticaDaIdade } from './recusa-da-politica-da-idade';
 import { semChave } from './sem-chave';
 
 /** O que a gravação de um formulário precisa: o código, a fase, a obrigatoriedade e o conteúdo desejado. */
@@ -206,28 +213,28 @@ export class GravacaoDosFormularios {
   }
 
   private recusaDaPoliticaDaIdade(problem: ProblemDetails): ValidacaoDoPasso {
-    return recusaDoServidor(problem, [
-      `Os formulários foram gravados. ${this.problemI18n.resolve(problem).title}`,
-    ]);
+    if (problem.status >= 500) {
+      return recusaDoServidor(problem, [
+        `Os formulários foram gravados. ${this.problemI18n.resolve(problem).title}`,
+      ]);
+    }
+    const causas = causasDaPoliticaDaIdade(problem);
+    return recusaDoServidor(
+      problem,
+      confirmarNaPrimeiraCausa(OS_FORMULARIOS_FORAM_GRAVADOS, causas),
+    );
   }
 
-  /**
-   * A recusa que aponta um item, uma página, um grupo ou um termo vai para ele no editor da aba; o
-   * resto — a do grafo, que só cita o dado na mensagem — volta como mensagem do passo.
-   */
   private aplicarRecusa(desfecho: DesfechoComRecusa): readonly string[] {
     const { recusada: formulario, problem, corpoEnviado } = desfecho;
-    const resultado = distribuirRecusasDaGravacao(formulario.nome, problem, corpoEnviado);
+    const resultado = distribuirRecusasDaGravacao(formulario, problem, corpoEnviado);
     this.recusas.set(resultado ? new Map([[formulario.codigo, resultado.recusas]]) : new Map());
     if (resultado) return resultado.mensagens;
-    const titulo = this.problemI18n.resolve(problem).title;
-    return [`O formulário ${formulario.nome} não foi gravado. ${titulo}`];
+    const motivo =
+      problem.status >= 500 ? this.problemI18n.resolve(problem).title : motivoDaRecusa(problem);
+    return [`O formulário ${formulario.nome} não foi gravado. ${motivo}`];
   }
 
-  /**
-   * Os que já gravaram antes da recusa e o recusado cujo cabeçalho o servidor aceitou existem lá: ficam
-   * gravados, com o conteúdo da tela, mesmo sem reler o processo.
-   */
   private marcarComoGravados(desfecho: DesfechoComRecusa): void {
     const { recusada, cabecalhoAceito, gravadas } = desfecho;
     const codigos = cabecalhoAceito ? [...gravadas, recusada.codigo] : gravadas;
@@ -237,12 +244,6 @@ export class GravacaoDosFormularios {
     );
   }
 
-  /**
-   * Relê o processo e projeta no rascunho o que o servidor tem dos formulários. Depois de gravar
-   * tudo, todos — a API repõe os dados básicos e pode deslocar a ordem. Depois de uma recusa, só os
-   * que gravaram antes dela: o conteúdo dos outros, na tela, é o que o operador quer, e a próxima
-   * tentativa se compara com a releitura que fizer.
-   */
   private async reconciliarComOServidor(
     processoId: string,
     geracao: number,
@@ -256,7 +257,6 @@ export class GravacaoDosFormularios {
 }
 
 const OS_FORMULARIOS_FORAM_GRAVADOS = 'Os formulários foram gravados.';
-
 const CORRIJA_NO_CRONOGRAMA =
   'Corrija a exigência na fase indicada, no passo Cronograma, e grave os formulários de novo.';
 
