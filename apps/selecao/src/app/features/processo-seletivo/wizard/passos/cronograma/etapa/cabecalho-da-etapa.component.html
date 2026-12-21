@@ -13,7 +13,7 @@
   <span class="etapa-resumo__seta" aria-hidden="true"></span>
   <span class="etapa-resumo__nome">{{ edicao.nomeDaEtapa(etapa) }}</span>
   <span class="etapa-resumo__marcas">
-    @for (marca of edicao.marcasDaEtapa(etapa); track marca) {
+    @for (marca of edicao.marcasDaEtapa(etapa); track $index) {
       <span class="etapa-resumo__marca">{{ marca }}</span>
     }
   </span>

@@ -45,7 +45,7 @@
     </summary>
 
     <ul class="regra-explicada__invariantes u-list">
-      @for (invariante of invariantesDaContagem(); track invariante) {
+      @for (invariante of invariantesDaContagem(); track $index) {
         <li>{{ invariante }}</li>
       }
     </ul>

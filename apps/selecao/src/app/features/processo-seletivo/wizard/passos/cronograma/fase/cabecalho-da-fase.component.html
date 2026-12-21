@@ -11,7 +11,7 @@
     <span class="etapa-resumo__seta" aria-hidden="true"></span>
     <span>{{ nomeDaFase(item.grupo.controls.ordem.value, item.nome) }}</span>
     <span class="etapa-resumo__marcas">
-      @for (marca of leitura.marcasDaFase(item.indice); track marca) {
+      @for (marca of leitura.marcasDaFase(item.indice); track $index) {
         <span class="etapa-resumo__marca">{{ marca }}</span>
       }
       @if (item.unidade === null) {
