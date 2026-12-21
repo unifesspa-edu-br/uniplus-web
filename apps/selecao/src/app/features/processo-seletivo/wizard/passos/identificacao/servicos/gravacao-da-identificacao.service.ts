@@ -279,7 +279,7 @@ export class GravacaoDaIdentificacao {
 
   /** Cada recusa, uma vez, na ordem recebida — inclusive a que não aponta campo deste passo. */
   private resumoDaRecusa(problem: ProblemDetails): string[] {
-    return resumoDasRecusas(problem, motivoDaRecusa(problem));
+    return resumoDasRecusas(problem);
   }
 
   /** Há o que gravar num processo já criado. */

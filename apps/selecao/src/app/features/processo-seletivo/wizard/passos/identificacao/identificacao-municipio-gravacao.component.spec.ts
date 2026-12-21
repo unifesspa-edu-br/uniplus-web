@@ -134,7 +134,9 @@ describe('Correção do município de um processo em rascunho', () => {
     const resultado = await gravacao;
     detectar();
     expect(resultado.valid).toBe(false);
-    expect(resultado.messages).toContain('Município indisponível.');
+    expect(resultado.messages).toContain(
+      'Município que rege os prazos: Município indisponível. (código uniplus.teste.localidade)',
+    );
     expect(host.querySelector('#f-localidade-erro')?.textContent?.trim()).toBe('');
     expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBeNull();
   });
@@ -193,7 +195,7 @@ describe('Correção do município de um processo em rascunho', () => {
 
     const resultado = await gravacao;
     detectar();
-    expect(resultado.messages).toContain('Operação recusada.');
+    expect(resultado.messages).toContain('Operação recusada. (código uniplus.teste.geral)');
     expect(host.querySelector('#f-localidade-erro')?.textContent?.trim()).toBe('');
     expect(host.querySelector('#f-localidade')?.getAttribute('aria-invalid')).toBeNull();
   });

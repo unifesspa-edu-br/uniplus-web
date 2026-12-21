@@ -32,7 +32,7 @@ describe('Motivo da recusa da identificação', () => {
   });
   it('mostra a causa quando ela existe', async () => {
     expect((await recusar(422, [{ code: 'teste', message: 'Causa da recusa' }])).messages).toEqual([
-      'Causa da recusa',
+      'Causa da recusa (código teste)',
     ]);
   });
 });

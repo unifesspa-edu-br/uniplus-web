@@ -11,36 +11,36 @@
     <div class="form-grid">
       <ui-valor-em-consulta
         class="form-grid__full"
-        rotulo="Nome do processo seletivo"
+        [rotulo]="rotulo.nome"
         [valor]="leitura().nome"
       />
       <ui-valor-em-consulta
         class="form-grid__full"
-        rotulo="Identificador legível"
+        [rotulo]="rotulo.identificadorLegivel"
         dica="É o endereço público do certame no portal."
         [valor]="leitura().identificadorLegivel"
       />
       <ui-valor-em-consulta
         class="form-grid__full"
-        rotulo="Unidade administradora"
+        [rotulo]="rotulo.unidadeAdministradoraId"
         [valor]="leitura().unidade"
       />
       <ui-valor-em-consulta
         class="form-grid__full"
-        rotulo="Município que rege os prazos"
+        [rotulo]="rotulo.localidade"
         dica="Determina quais feriados municipais e estaduais entram na contagem dos prazos de recurso."
         [valor]="leitura().municipio"
       />
       <ui-valor-em-consulta
         class="form-grid__full"
-        rotulo="Origem dos candidatos"
+        [rotulo]="rotulo.origemCandidatos"
         [valor]="leitura().origem"
       />
     </div>
   } @else {
     <form class="form-grid" [formGroup]="form">
       <div class="form-field form-grid__full">
-        <label class="label" for="f-nome">Nome do processo seletivo</label>
+        <label class="label" for="f-nome">{{ rotulo.nome }}</label>
         <input
           class="input"
           id="f-nome"
@@ -58,7 +58,7 @@
         [invalido]="gravacao.camposInvalidos().has('identificadorLegivel')"
       ></sel-identificador-legivel>
       <div class="form-field form-grid__full">
-        <label class="label" for="f-unidade">Unidade administradora</label>
+        <label class="label" for="f-unidade">{{ rotulo.unidadeAdministradoraId }}</label>
         <ui-falha-de-leitura-do-campo [leitura]="unidades.leitura" />
         <select
           class="input"
@@ -87,7 +87,7 @@
         [invalido]="gravacao.camposInvalidos().has('localidade')"
       ></sel-municipio-do-processo>
       <div class="form-field form-grid__full">
-        <label class="label" for="f-origem">Origem dos candidatos</label>
+        <label class="label" for="f-origem">{{ rotulo.origemCandidatos }}</label>
         <select
           class="input"
           id="f-origem"
