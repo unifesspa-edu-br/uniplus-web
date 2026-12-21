@@ -21,9 +21,10 @@ import { comExigenciaSemGrupo, exigenciaNova, regraDeDocumento } from './exigenc
 export function comAlcanceDeTodasAsFases(
   exigencias: ExigenciasDoRascunho,
   fasesVivas: readonly string[],
+  origensDasCopias?: Map<string, string>,
 ): ExigenciasDoRascunho {
   return exigencias.emTodasAsFases.reduce(
-    (resultado, id) => materializarDocumento(resultado, id, fasesVivas),
+    (resultado, id) => materializarDocumento(resultado, id, fasesVivas, origensDasCopias),
     exigencias,
   );
 }
@@ -58,27 +59,36 @@ function materializarDocumento(
   exigencias: ExigenciasDoRascunho,
   id: string,
   fases: readonly string[],
+  origensDasCopias?: Map<string, string>,
 ): ExigenciasDoRascunho {
   const modelo = exigencias.regrasDeComprovacao.find(
     (regra) => regra.forma === 'DOCUMENTO' && regra.documento?.tipoDocumentoId === id,
   );
   if (modelo?.documento == null) return exigencias;
-  return fases.reduce((resultado, fase) => materializarNaFase(resultado, modelo, fase), exigencias);
+  return fases.reduce(
+    (resultado, fase) => materializarNaFase(resultado, modelo, fase, origensDasCopias),
+    exigencias,
+  );
 }
 
 function materializarNaFase(
   exigencias: ExigenciasDoRascunho,
   modelo: Regra,
   faseCodigo: string,
+  origensDasCopias?: Map<string, string>,
 ): ExigenciasDoRascunho {
   const documento = modelo.documento;
   if (documento === null) return exigencias;
-  const existe = exigenciasSemGrupo(exigencias).some(
-    (item) => item.tipoDocumentoId === documento.tipoDocumentoId && item.faseCodigo === faseCodigo,
-  );
-  if (existe) return exigencias;
+  if (existeNaFase(exigencias, documento.tipoDocumentoId, faseCodigo)) return exigencias;
   const regra = copiaNaFase(modelo, documento, faseCodigo);
+  origensDasCopias?.set(regra.identificadorNoRascunho, modelo.identificadorNoRascunho);
   return { ...exigencias, regrasDeComprovacao: [...exigencias.regrasDeComprovacao, regra] };
+}
+
+function existeNaFase(exigencias: ExigenciasDoRascunho, tipo: string, fase: string): boolean {
+  return exigenciasSemGrupo(exigencias).some(
+    (item) => item.tipoDocumentoId === tipo && item.faseCodigo === fase,
+  );
 }
 
 /**

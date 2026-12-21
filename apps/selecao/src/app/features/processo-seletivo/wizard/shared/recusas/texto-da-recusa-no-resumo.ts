@@ -1,3 +1,4 @@
+import { causasSemRepeticaoExata } from './causas-sem-repeticao-exata';
 import { paginaDoErro, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
@@ -20,18 +21,29 @@ export function linhasSemRepeticao(linhas: readonly string[]): string[] {
 /** O nome visível do lugar que o `field` de uma causa aponta, quando a tela o conhece. */
 export type LugarDoCampo = (campo: string, codigo: string) => string | undefined;
 
+export type ComparacaoDasRecusas = 'causas recebidas' | 'linhas exibidas';
+
 /** Lista as causas na ordem recebida, sem repetir a mesma recusa. */
 export function resumoDasCausas(
   problema: ProblemDetails,
   lugarDoCampo: LugarDoCampo = () => undefined,
+  comparacao: ComparacaoDasRecusas = 'linhas exibidas',
 ): string[] {
-  const recusas = (problema.errors ?? []).map((causa) => ({
+  const causas = causasParaResumo(problema, comparacao);
+  const recusas = causas.map((causa) => ({
     codigo: causa.code,
     mensagem: causa.message,
     pagina: paginaDoErro(problema, causa.code),
     lugar: causa.field === undefined ? undefined : lugarDoCampo(causa.field, causa.code),
   }));
-  return linhasSemRepeticao(recusas.map(textoDaRecusaNoResumo));
+  const linhas = recusas.map(textoDaRecusaNoResumo);
+  return comparacao === 'causas recebidas' ? linhas : linhasSemRepeticao(linhas);
+}
+
+function causasParaResumo(problema: ProblemDetails, comparacao: ComparacaoDasRecusas) {
+  return comparacao === 'causas recebidas'
+    ? causasSemRepeticaoExata(problema)
+    : (problema.errors ?? []);
 }
 
 /** O que a recusa diz da gravação como um todo, a partir do `code` da resposta. */
@@ -51,8 +63,9 @@ export function resumoDaGravacaoRecusada(
   problema: ProblemDetails,
   raiz: ExplicacaoDaRaiz,
   lugarDoCampo?: LugarDoCampo,
+  comparacao: ComparacaoDasRecusas = 'linhas exibidas',
 ): string[] {
   if (!problema.errors?.length) return [raiz.doCodigo ?? raiz.motivo()];
   const doCodigo = raiz.doCodigo === null ? [] : [raiz.doCodigo];
-  return [...doCodigo, ...resumoDasCausas(problema, lugarDoCampo)];
+  return [...doCodigo, ...resumoDasCausas(problema, lugarDoCampo, comparacao)];
 }

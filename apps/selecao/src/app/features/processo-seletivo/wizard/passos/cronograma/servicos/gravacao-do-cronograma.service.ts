@@ -1,3 +1,4 @@
+import { confirmarNaPrimeiraCausa } from '../../../shared/recusas/confirmacao-da-gravacao';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GravacaoDoProcesso } from '../../../shared/gravacao/gravacao-do-processo';
 import { RecusasDasExigencias } from '../../fase/documentos/recusas-das-exigencias.service';
@@ -14,7 +15,10 @@ import { CadastroInicial } from '../../../shared/cadastro-inicial.service';
 import { VocabulariosDaRegra } from '../../../shared/deliberacao/vocabularios-da-regra.service';
 import { NumeracaoDasRespostasRecusadas } from '../../../shared/recusas/numeracao-das-respostas-recusadas';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
-import { resumoDaGravacaoRecusada } from '../../../shared/recusas/texto-da-recusa-no-resumo';
+import {
+  resumoDaGravacaoRecusada,
+  resumoDasCausas,
+} from '../../../shared/recusas/texto-da-recusa-no-resumo';
 import { CatalogoDeUnidadesDoCadastro } from '../catalogos/catalogo-de-unidades-do-cadastro.service';
 import { lugarDaRecusaNaFase } from '../../fase/lugar-da-recusa-na-fase';
 import { nomeDaFase } from '../../fase/nome-do-campo-da-fase';
@@ -362,9 +366,11 @@ export class GravacaoDoCronograma {
   }
 
   private recusarAConvencao(problema: ProblemaDaGravacao): ValidacaoDoPasso {
-    const motivo = motivoDaRecusa(problema);
-    return recusaDoServidor(problema, [
-      `As etapas e o cronograma de fases foram gravados. ${motivo}`,
-    ]);
+    const aviso = 'As etapas e o cronograma de fases foram gravados.';
+    if (problema.status >= 500 || semCausas(problema)) {
+      return recusaDoServidor(problema, [`${aviso} ${motivoDaRecusa(problema)}`]);
+    }
+    const causas = resumoDasCausas(problema, () => 'Convenção de contagem', 'causas recebidas');
+    return recusaDoServidor(problema, confirmarNaPrimeiraCausa(aviso, causas));
   }
 }

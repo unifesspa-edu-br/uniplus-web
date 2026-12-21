@@ -35,6 +35,7 @@ import {
 export interface OrigemDaRegraEnviada {
   readonly identificadorDaRegra: string;
   readonly faseCodigo?: string;
+  readonly identificadorDaExigenciaDeOrigem?: string;
   readonly itens: readonly OrigemDaRegraEnviada[];
 }
 
@@ -47,40 +48,52 @@ export function regrasDeComprovacaoParaEnvio(
   exigencias: ExigenciasDoRascunho,
   processo: ProcessoVivoDasExigencias,
 ): ExigenciasParaEnvio {
-  const completas = comAlcanceDeTodasAsFases(exigencias, [...processo.faseIdPorCodigo.keys()]);
+  const origensDasCopias = new Map<string, string>();
+  const fases = [...processo.faseIdPorCodigo.keys()];
+  const completas = comAlcanceDeTodasAsFases(exigencias, fases, origensDasCopias);
   const preparadas = completas.regrasDeComprovacao.flatMap((regra) =>
     prepararExigenciasParaEnvio([regra], processo, formularioHerdadoDaRegra(regra, processo)),
   );
   return {
     regras: preparadas.map((item) => item.regra),
-    origens: origensParaApresentacao(preparadas, completas, exigencias),
+    origens: origensParaApresentacao(preparadas, completas, origensDasCopias),
   };
 }
 
 function origensParaApresentacao(
   preparadas: readonly RegraPreparada[],
   completas: ExigenciasDoRascunho,
-  exigencias: ExigenciasDoRascunho,
+  origensDasCopias: ReadonlyMap<string, string>,
 ): OrigemDaRegraEnviada[] {
-  const existentes = new Set(
-    exigencias.regrasDeComprovacao.map((regra) => regra.identificadorNoRascunho),
+  return preparadas.map(({ origem }) =>
+    origemParaApresentacao(origem, completas, origensDasCopias),
   );
-  return preparadas.map((item) => origemDaRegra(item.origem, completas, existentes));
 }
 
-function origemDaRegra(
+function origemParaApresentacao(
   origem: OrigemDaRegraEnviada,
   completas: ExigenciasDoRascunho,
-  existentes: ReadonlySet<string>,
+  origensDasCopias: ReadonlyMap<string, string>,
 ): OrigemDaRegraEnviada {
+  const identificador = origensDasCopias.get(origem.identificadorDaRegra);
+  if (!identificador) return origem;
   const regra = completas.regrasDeComprovacao.find(
     (item) => item.identificadorNoRascunho === origem.identificadorDaRegra,
   );
-  if (!regra || existentes.has(regra.identificadorNoRascunho) || !regra.documento) return origem;
+  if (!regra?.documento) return origem;
+  return origemDaCopia(origem, regra.documento, identificador);
+}
+
+function origemDaCopia(
+  origem: OrigemDaRegraEnviada,
+  documento: ExigenciaDeDocumento,
+  identificador: string,
+): OrigemDaRegraEnviada {
   return {
     ...origem,
-    identificadorDaRegra: regra.documento.tipoDocumentoId,
-    faseCodigo: regra.documento.faseCodigo,
+    identificadorDaExigenciaDeOrigem: identificador,
+    identificadorDaRegra: documento.tipoDocumentoId,
+    faseCodigo: documento.faseCodigo,
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { identificarRecusaDaExigencia } from './caminho-da-recusa-das-exigencias';
+import { resolverDestinoDaRecusa } from './resumo-das-recusas-das-exigencias';
 import { exigencia, rascunho, ID_RG } from './exigencias.testing';
 import { regrasDeComprovacaoParaEnvio } from './gravacao-das-exigencias';
 
@@ -27,7 +27,15 @@ describe('Origem da exigência herdada', () => {
       emTodasAsFases: [ID_RG],
     };
     const envio = regrasDeComprovacaoParaEnvio(exigencias, PROCESSO);
-    const recusa = identificarRecusaDaExigencia(`regrasDeComprovacao[1].${CAMPO}`, envio.origens);
-    expect(recusa).toEqual({ identificadorDaRegra: ID_RG, faseCodigo: 'AVALIACAO', campo: CAMPO });
+    const recusa = resolverDestinoDaRecusa(
+      `regrasDeComprovacao[1].${CAMPO}`,
+      envio.origens,
+    ).identificacao;
+    expect(recusa).toEqual({
+      identificadorDaRegra: ID_RG,
+      identificadorDaExigenciaDeOrigem: exigencias.regrasDeComprovacao[0].identificadorNoRascunho,
+      faseCodigo: 'AVALIACAO',
+      campo: CAMPO,
+    });
   });
 });
