@@ -81,6 +81,10 @@ export class RemocaoDialogComponent {
     return mensagemDeErroDoControle(this.remocao.form.controls.categoria) ?? '';
   }
 
+  protected cancelar(): void {
+    if (!this.enviando()) this.remocao.aberto.set(false);
+  }
+
   protected confirmar(evento: Event): void {
     if (this.enviando()) {
       evento.preventDefault();

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
+import { esperarOperacaoEmCurso, mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import { PERMISSOES_DO_DIOGO } from '../support/permissoes';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 import { mockConcessoes } from '../support/api-de-concessoes-escritas';
@@ -50,9 +50,7 @@ test.describe('Acessos — escritas', () => {
       await expect(confirmar).toHaveAttribute('aria-disabled', 'true');
       await expect(confirmar).toHaveAttribute('aria-busy', 'true');
       await expect(confirmar).toHaveCSS('cursor', 'not-allowed');
-      await expect(
-        caixa.getByRole('status').filter({ hasText: 'Revogando concessão' }),
-      ).toContainText('Revogando concessão');
+      await esperarOperacaoEmCurso(caixa, 'Aguarde a revogação da concessão terminar.');
       await expect(caixa.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
       await expect(caixa.getByRole('button', { name: 'Fechar' })).toBeDisabled();
       await page.keyboard.press('Escape');

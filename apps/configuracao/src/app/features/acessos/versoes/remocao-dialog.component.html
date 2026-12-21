@@ -1,8 +1,9 @@
 <ui-dialog
+  #dialogo
   [(visible)]="remocao.aberto"
   heading="Remover permissões"
   size="largo"
-  [dismissible]="!enviando()"
+  [operacaoEmCurso]="enviando() ? 'Aguarde a remoção das permissões terminar.' : null"
 >
   <div [id]="idDoCorpo">
     @if (remocao.erro()) {
@@ -82,13 +83,13 @@
       />
     </fieldset>
   </div>
-  <p role="status" class="sr-only">{{ enviando() ? 'Removendo as permissões…' : '' }}</p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="enviando()"
-      (click)="remocao.aberto.set(false)"
+      [attr.aria-disabled]="enviando() ? 'true' : null"
+      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
     >
       Cancelar
     </button>
@@ -97,6 +98,7 @@
       class="btn btn--danger"
       [attr.aria-disabled]="enviando() ? 'true' : null"
       [attr.aria-busy]="enviando() ? 'true' : null"
+      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
       (click)="confirmar($event)"
     >
       @if (enviando()) {

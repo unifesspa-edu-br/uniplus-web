@@ -1,8 +1,11 @@
 <ui-dialog
+  #dialogo
   [visible]="solicitacao.aberto()"
   (visibleChange)="visibilidade($event)"
   heading="Solicitar providência sobre a concessão"
-  [dismissible]="!solicitacao.enviando()"
+  [operacaoEmCurso]="
+    solicitacao.enviando() ? 'Aguarde o envio da solicitação de providência terminar.' : null
+  "
 >
   <div class="cfg-dialog-form">
     @if (solicitacao.erro(); as erro) {
@@ -64,14 +67,12 @@
       </label>
     </fieldset>
   </div>
-  <p role="status" class="sr-only">
-    {{ solicitacao.enviando() ? 'Solicitando providência…' : '' }}
-  </p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="solicitacao.enviando()"
+      [attr.aria-disabled]="solicitacao.enviando() ? 'true' : null"
+      [attr.aria-describedby]="solicitacao.enviando() ? dialogo.idDaOperacao : null"
       (click)="solicitacao.fechar()"
     >
       Cancelar
@@ -80,7 +81,8 @@
       type="button"
       class="btn btn--primary"
       [attr.aria-disabled]="solicitacao.enviando() ? 'true' : null"
-      [attr.aria-busy]="solicitacao.enviando()"
+      [attr.aria-busy]="solicitacao.enviando() ? 'true' : null"
+      [attr.aria-describedby]="solicitacao.enviando() ? dialogo.idDaOperacao : null"
       (click)="solicitacao.confirmar()"
     >
       @if (solicitacao.enviando()) {

@@ -43,7 +43,12 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
     './revogar-concessao-dialog.component.css',
   ],
   template: `
-    <ui-dialog [(visible)]="visible" heading="Revogar a concessão" [dismissible]="!enviando()">
+    <ui-dialog
+      #dialogo
+      [(visible)]="visible"
+      heading="Revogar a concessão"
+      [operacaoEmCurso]="enviando() ? 'Aguarde a revogação da concessão terminar.' : null"
+    >
       <div class="cfg-dialog-form">
         @if (erro()) {
           <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
@@ -130,13 +135,13 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
           </label>
         </fieldset>
       </div>
-      <p role="status" class="sr-only">{{ enviando() ? 'Revogando concessão…' : '' }}</p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="enviando()"
-          (click)="visible.set(false)"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          (click)="cancelar()"
         >
           Cancelar
         </button>
@@ -145,7 +150,8 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
           class="btn btn--danger"
           [disabled]="!concessaoPronta() || (!enviando() && !email().value.trim())"
           [attr.aria-disabled]="enviando() ? 'true' : null"
-          [attr.aria-busy]="enviando()"
+          [attr.aria-busy]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar($event)"
         >
           @if (enviando()) {
@@ -176,6 +182,10 @@ export class RevogarConcessaoDialogComponent {
   protected readonly mensagem = mensagemDeErroDoControle;
   protected pessoa(concessao: ConcessaoParaRevogacao): string {
     return autorDoEvento(concessao.beneficiario);
+  }
+
+  protected cancelar(): void {
+    if (!this.enviando()) this.visible.set(false);
   }
 
   protected confirmar(evento: Event): void {

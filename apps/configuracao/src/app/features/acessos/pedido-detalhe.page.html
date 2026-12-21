@@ -71,22 +71,23 @@
 }
 
 <ui-dialog
+  #dialogo
   [(visible)]="confirmando"
   [heading]="confirmacao().titulo"
-  [dismissible]="!enviando()"
+  [operacaoEmCurso]="enviando() ? 'Aguarde o envio da decisão terminar.' : null"
   describedBy="cfg-pedido-confirmacao-mensagem"
 >
   @if (erro()) {
   <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
   }
   <p id="cfg-pedido-confirmacao-mensagem">{{ confirmacao().mensagem }}</p>
-  <p role="status" class="sr-only">{{ enviando() ? 'Enviando decisão…' : '' }}</p>
   <ng-container uiDialogFooter>
     <button
       type="button"
       class="btn btn--tertiary btn--rect"
-      [disabled]="enviando()"
-      (click)="confirmando.set(false)"
+      [attr.aria-disabled]="enviando() ? 'true' : null"
+      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelarConfirmacao()"
     >
       Voltar
     </button>
@@ -97,6 +98,7 @@
       [class.btn--primary]="acaoPendente() !== 'cancelar'"
       [attr.aria-disabled]="enviando() ? 'true' : null"
       [attr.aria-busy]="enviando() ? 'true' : null"
+      [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
       (click)="executar()"
     >
       @if (enviando()) { <ui-spinner spinnerSize="sm" /> } {{ confirmacao().rotulo }}

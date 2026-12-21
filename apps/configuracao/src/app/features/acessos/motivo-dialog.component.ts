@@ -33,7 +33,12 @@ export const LIMITE_DO_MOTIVO = 500;
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
   template: `
-    <ui-dialog [(visible)]="visible" [heading]="heading()" [dismissible]="!enviando()">
+    <ui-dialog
+      #dialogo
+      [(visible)]="visible"
+      [heading]="heading()"
+      [operacaoEmCurso]="enviando() ? 'Aguarde o envio da decisão terminar.' : null"
+    >
       @if (erro()) {
         <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
       }
@@ -61,13 +66,13 @@ export const LIMITE_DO_MOTIVO = 500;
           }
         </label>
       </fieldset>
-      <p role="status" class="sr-only">{{ enviando() ? 'Enviando decisão…' : '' }}</p>
       <ng-container uiDialogFooter>
         <button
           type="button"
           class="btn btn--tertiary btn--rect"
-          [disabled]="enviando()"
-          (click)="visible.set(false)"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
+          (click)="cancelar()"
         >
           Cancelar
         </button>
@@ -77,7 +82,8 @@ export const LIMITE_DO_MOTIVO = 500;
           [class.btn--danger]="confirmVariant() === 'danger'"
           [class.btn--primary]="confirmVariant() === 'primary'"
           [attr.aria-disabled]="enviando() ? 'true' : null"
-          [attr.aria-busy]="enviando()"
+          [attr.aria-busy]="enviando() ? 'true' : null"
+          [attr.aria-describedby]="enviando() ? dialogo.idDaOperacao : null"
           (click)="confirmar($event)"
         >
           @if (enviando()) {
@@ -129,6 +135,10 @@ export class MotivoDialogComponent {
 
   protected descritoPor(): string | null {
     return idsDeDescricao(this.idDaAjuda, this.comErro() ? this.idDoErro : null);
+  }
+
+  protected cancelar(): void {
+    if (!this.enviando()) this.visible.set(false);
   }
 
   protected confirmar(evento: Event): void {

@@ -1,3 +1,4 @@
+import { esperarOperacaoEmCurso } from '@uniplus/shared-testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Subject, of } from 'rxjs';
@@ -151,7 +152,10 @@ describe('ConcessoesPage — revogação e suas recusas', () => {
     await atualizar();
     expect(host.querySelector('fieldset')?.disabled).toBe(true);
     expect(botao?.getAttribute('aria-disabled')).toBe('true');
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('Revogando concessão');
+    esperarOperacaoEmCurso(
+      host.querySelector('cfg-revogar-concessao-dialog') as HTMLElement,
+      'Aguarde a revogação da concessão terminar.',
+    );
     botao?.click();
     edicao.confirmar();
     expect(api.revogar).toHaveBeenCalledTimes(1);

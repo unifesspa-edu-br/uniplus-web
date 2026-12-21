@@ -327,6 +327,10 @@ export class PedidoDetalhePage {
     }
   }
 
+  protected cancelarConfirmacao(): void {
+    if (!this.enviando()) this.confirmando.set(false);
+  }
+
   protected pedirConfirmacao(acao: Acao, campo?: HTMLInputElement): void {
     if (!this.acaoPermitida(acao) || this.faltaOAceiteDoTermo(acao)) return;
     this.edicao.pedirConfirmacao(acao, this.informaPrazo(), campo);
