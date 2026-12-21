@@ -155,3 +155,21 @@ describe('AlertaDeRecusaComponent: referência ao suporte', () => {
     expect(bloco(raiz)?.textContent).toContain(`${NS}arquivo_vazio`);
   });
 });
+
+describe('AlertaDeRecusaComponent: detalhes do erro', () => {
+  it('mostra o link da página da recusa', () => {
+    const codigo = `${NS}arquivo_vazio`;
+    const pagina = `https://api.exemplo.test/erros/${codigo}`;
+    const raiz = renderizar(explicarRecusa(problema(422, codigo, { type: pagina }), 'importacao'));
+    const link = raiz.querySelector('ui-link-detalhes-do-erro a');
+
+    expect(link?.getAttribute('href')).toBe(pagina);
+    expect(link?.textContent).toBe('Detalhes do erro, abre em nova aba');
+  });
+
+  it('não mostra o link quando não há página', () => {
+    const raiz = renderizar(explicarRecusa(problema(422, `${NS}arquivo_vazio`), 'importacao'));
+
+    expect(raiz.querySelector('ui-link-detalhes-do-erro')).toBeNull();
+  });
+});

@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
-import { ReferenciaAoSuporteComponent } from '@uniplus/shared-ui/components';
+import {
+  LinkDetalhesDoErroComponent,
+  ReferenciaAoSuporteComponent,
+} from '@uniplus/shared-ui/components';
 
 import type { RecusaExplicada } from './recusas-do-enem';
 
@@ -7,7 +10,7 @@ import type { RecusaExplicada } from './recusas-do-enem';
 @Component({
   selector: 'sel-alerta-de-recusa',
   standalone: true,
-  imports: [ReferenciaAoSuporteComponent],
+  imports: [LinkDetalhesDoErroComponent, ReferenciaAoSuporteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let r = recusa();
@@ -32,6 +35,9 @@ import type { RecusaExplicada } from './recusas-do-enem';
         <p class="alert__msg">{{ r.orientacao }}</p>
       </div>
     </div>
+    @if (r.pagina; as pagina) {
+      <ui-link-detalhes-do-erro [pagina]="pagina" />
+    }
     @if (r.referencia; as referencia) {
       <ui-referencia-ao-suporte [referencia]="referencia" />
     }

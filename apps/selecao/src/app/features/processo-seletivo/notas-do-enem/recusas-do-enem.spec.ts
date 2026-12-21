@@ -234,6 +234,14 @@ describe('referência ao suporte da recusa', () => {
     });
   });
 
+  it('leva a página da recusa ao alerta', () => {
+    const codigo = `${NS}arquivo_vazio`;
+    const pagina = `https://api.exemplo.test/erros/${codigo}`;
+    const recusa = explicarRecusa(problema(422, codigo, { type: pagina }), 'importacao');
+
+    expect(recusa.pagina).toBe(pagina);
+  });
+
   it('sem resposta da API não há o que levar ao suporte', () => {
     const recusa = explicarRecusa(
       problema(0, CLIENT_PROBLEM_CODES.NETWORK_ERROR, { traceId: '' }),
@@ -241,6 +249,7 @@ describe('referência ao suporte da recusa', () => {
     );
 
     expect(recusa.referencia).toBeNull();
+    expect(recusa.pagina).toBeNull();
   });
 
   it('identificador fora do formato da API não vai ao suporte', () => {

@@ -1,5 +1,6 @@
 import {
   ProblemI18nService,
+  paginaDoProblema,
   referenciaDaRecusa,
   type ProblemDetails,
   type ReferenciaAoSuporte,
@@ -26,6 +27,7 @@ export interface RecusaExplicada {
   readonly recarregarCatalogo: boolean;
   /** O código do erro e o identificador do pedido que a resposta traz; nulo sem resposta ou fora do formato da API. */
   readonly referencia: ReferenciaAoSuporte | null;
+  readonly pagina: ReturnType<typeof paginaDoProblema>;
 }
 
 const PREFIXO = 'uniplus.selecao.notas_do_enem.';
@@ -190,6 +192,13 @@ function referenciaDoPedido(problem: ProblemDetails): ReferenciaAoSuporte | null
   return problem.status === 0 ? null : referenciaDaRecusa(problem);
 }
 
+function detalhesDaRecusa(problem: ProblemDetails) {
+  return {
+    referencia: referenciaDoPedido(problem),
+    pagina: problem.status === 0 ? null : paginaDoProblema(problem),
+  };
+}
+
 function recusaDeFalhaIncerta(
   problem: ProblemDetails,
   contexto: ContextoDaRecusa,
@@ -202,7 +211,7 @@ function recusaDeFalhaIncerta(
     nivel: 'danger',
     detalhe: null,
     recarregarCatalogo: false,
-    referencia: referenciaDoPedido(problem),
+    ...detalhesDaRecusa(problem),
   };
 }
 
@@ -240,7 +249,7 @@ function montar(
     nivel: texto.nivel ?? 'danger',
     detalhe: posicaoNoArquivo(problem),
     recarregarCatalogo: texto.recarregarCatalogo === true,
-    referencia: referenciaDoPedido(problem),
+    ...detalhesDaRecusa(problem),
   };
 }
 
