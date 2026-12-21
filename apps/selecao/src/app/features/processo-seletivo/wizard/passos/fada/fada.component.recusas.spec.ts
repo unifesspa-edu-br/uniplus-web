@@ -66,8 +66,11 @@ describe('FadaPassoComponent — recusa da gravação', () => {
   it('leva as demais causas à mensagem do passo', async () => {
     const { mensagens } = await gravarComRecusa(RECUSA_COM_TRES_CAUSAS);
 
-    expect(mensagens.some((texto) => texto.includes('Município repetido.'))).toBe(true);
-    expect(mensagens.some((texto) => texto.includes('O processo já foi publicado.'))).toBe(true);
+    expect(mensagens).toEqual([
+      'Multiplicador da nota: Fator inválido. (código fator_invalido)',
+      'Município repetido. (código municipio_repetido)',
+      'O processo já foi publicado. (código processo_publicado)',
+    ]);
   });
 
   it('editar o campo tira a recusa dele e mantém a dos outros', async () => {

@@ -48,7 +48,6 @@ describe('textoDaRecusaNoResumo', () => {
 
   it('usa o lugar informado para identificar a publicação', () => {
     const texto = textoDaRecusaNoResumo({
-      campo: 'fases[5].produtos[1].atoCodigo',
       lugar: 'Fase — Publicação 2',
       mensagem: 'Sem ato.',
       codigo: 'uniplus.x',
@@ -57,20 +56,6 @@ describe('textoDaRecusaNoResumo', () => {
 
     expect(texto).toBe('Fase — Publicação 2: Sem ato. (código uniplus.x)');
   });
-
-  it.each(['fases[5].produtos', 'fases[5].fim', 'fases[5].bancasRequeridas[1]'])(
-    'não põe posição na recusa de %s, que não é a uma linha da lista de publicações',
-    (campo) => {
-      const texto = textoDaRecusaNoResumo({
-        campo,
-        mensagem: 'Recusada.',
-        codigo: 'uniplus.x',
-        pagina: null,
-      });
-
-      expect(texto).toBe('Recusada. (código uniplus.x)');
-    },
-  );
 });
 
 describe('resumo das causas', () => {
@@ -86,10 +71,17 @@ describe('resumo das causas', () => {
     ]);
   });
 
-  it('mantém causas iguais em campos diferentes', () => {
+  it('mostra uma vez a mesma linha de campos sem lugar conhecido', () => {
     expect(resumoDasCausas(problema([campo, { ...campo, field: 'etapas[1].nome' }]))).toEqual([
       texto('Nome inválido.', 'uniplus.x'),
-      texto('Nome inválido.', 'uniplus.x'),
+    ]);
+  });
+
+  it('mantém as linhas quando os lugares são diferentes', () => {
+    const causas = [campo, { ...campo, field: 'etapas[1].nome' }];
+    expect(resumoDasCausas(problema(causas), (field) => field)).toEqual([
+      `etapas[0].nome: ${texto('Nome inválido.', 'uniplus.x')}`,
+      `etapas[1].nome: ${texto('Nome inválido.', 'uniplus.x')}`,
     ]);
   });
 
