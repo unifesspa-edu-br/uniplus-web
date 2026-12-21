@@ -18,6 +18,7 @@ import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
 import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { haRecusaAtiva, type RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
+import { ROTULO_DO_VALOR, ROTULO_DA_UNIDADE } from '../recusas/nome-do-controle-do-recurso';
 import { numeroDoPrazo } from './numero-do-prazo';
 import { opcoesParaEscolha, type OpcaoDoVocabulario } from './parametros-do-recurso';
 
@@ -62,6 +63,8 @@ const SUFIXO_DA_OPCAO_FORA_DO_VOCABULARIO = 'não é mais oferecida';
   styles: ':host { display: block; }',
 })
 export class PrazoDoRecursoComponent {
+  protected readonly rotuloDoValor = ROTULO_DO_VALOR;
+  protected readonly rotuloDaUnidade = ROTULO_DA_UNIDADE;
   private readonly injetor = inject(Injector);
 
   readonly legenda = input.required<string>();

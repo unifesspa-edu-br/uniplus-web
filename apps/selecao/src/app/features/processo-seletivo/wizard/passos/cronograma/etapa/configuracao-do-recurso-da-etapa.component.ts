@@ -1,3 +1,4 @@
+import { PUBLICACAO_DO_RECURSO_DA_ETAPA } from '../../../shared/recusas/nome-do-controle-do-recurso';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
@@ -47,6 +48,7 @@ type ControleComRecusa = ControleDoRecurso | 'recurso';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfiguracaoDoRecursoDaEtapaComponent {
+  protected readonly publicacaoDoRecurso = PUBLICACAO_DO_RECURSO_DA_ETAPA;
   readonly grupo = input.required<FormGroup<EtapaForm>>();
   readonly indiceDaEtapa = input.required<number>();
   readonly recursoDaEtapa = input.required<RecursoDaEtapa>();
