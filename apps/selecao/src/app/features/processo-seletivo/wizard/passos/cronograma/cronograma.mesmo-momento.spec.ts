@@ -105,12 +105,21 @@ describe('Cronograma: marca do mesmo momento', () => {
     expect(tela.cronograma.fases.at(2).controls.noMesmoMomentoDaAnterior.value).toBe(true);
     expect(tela.nativo.querySelector('[role="status"].field__hint')?.textContent?.trim()).toBe('');
   });
-  it('foca a caixa ao recusar a gravação', async () => {
+  it('abre a fase e mantém a marca recusada sem receber foco', async () => {
     tela.comFases(ID_INSCRICAO);
     await recusas.recusarFases([RECUSA]);
     await tela.proximoPasso();
     tela.detectar();
-    expect(document.activeElement?.id).toBe('cr-mesmo-momento-0');
+    expect(caixa(0)).not.toBeNull();
+    expect(caixa(0)?.getAttribute('aria-invalid')).toBe('true');
+    expect(caixa(0)?.getAttribute('aria-describedby')).toContain('cr-mesmo-momento-erro-0');
+    expect(tela.nativo.querySelector('#cr-mesmo-momento-erro-0')?.textContent).toContain(
+      RECUSA.message,
+    );
+    expect(tela.nativo.querySelector('#cr-mesmo-momento-erro-0')?.textContent).toContain(
+      RECUSA.code,
+    );
+    expect(document.activeElement).not.toBe(caixa(0));
   });
 
   it('mantém a recusa de precedência ao corrigir outra fase', async () => {

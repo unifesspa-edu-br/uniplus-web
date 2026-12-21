@@ -26,6 +26,7 @@ const SEM_UNANIMIDADE = {
 };
 
 describe('CronogramaPassoComponent: recusas da gravação à regra de deliberação das bancas da fase', () => {
+  let expansao: ContextoDoCronograma['expansao'];
   let nativo: ContextoDoCronograma['nativo'];
   let detectar: ContextoDoCronograma['detectar'];
   let comFases: ContextoDoCronograma['comFases'];
@@ -36,7 +37,7 @@ describe('CronogramaPassoComponent: recusas da gravação à regra de deliberaç
   let bloco: AjudantesDeRecusasDasFases['bloco'];
 
   usarCronograma((tela) => {
-    ({ nativo, detectar, comFases, comUmaEtapa, proximoPasso } = tela);
+    ({ expansao, nativo, detectar, comFases, comUmaEtapa, proximoPasso } = tela);
     ({ recusarFases, requererBanca, bloco } = new AjudantesDeRecusasDasFases(tela));
   });
 
@@ -135,23 +136,33 @@ describe('CronogramaPassoComponent: recusas da gravação à regra de deliberaç
     expect(campo('quorum')?.getAttribute('aria-invalid')).toBeNull();
   });
 
-  it('leva o foco ao Quórum quando a recusa a ele é a primeira do passo', async () => {
+  it('abre a fase e mostra a recusa ao Quórum sem focar o campo', async () => {
     comBanca();
     await recusarFases([DO_QUORUM]);
 
     await proximoPasso();
     detectar();
 
-    expect(document.activeElement?.id).toBe(`${REGRA}-quorum`);
+    expect(expansao.faseExpandida(0)).toBe(true);
+    expect(campo('quorum')?.getAttribute('aria-invalid')).toBe('true');
+    expect(campo('quorum')?.getAttribute('aria-describedby')).toContain(`${REGRA}-quorum-recusas`);
+    expect(bloco(`${REGRA}-quorum-recusas`)).toContain(DO_QUORUM.message);
+    expect(bloco(`${REGRA}-quorum-recusas`)).toContain(QUORUM);
+    expect(document.activeElement).not.toBe(campo('quorum'));
   });
 
-  it('leva o foco ao modo quando a recusa é a um campo que a tela não mostra', async () => {
+  it('abre a fase e mostra no modo a recusa a um campo oculto sem focar o modo', async () => {
     comBanca();
     await recusarFases([SEM_UNANIMIDADE]);
 
     await proximoPasso();
     detectar();
 
-    expect(document.activeElement?.id).toBe(`${REGRA}-modo`);
+    expect(expansao.faseExpandida(0)).toBe(true);
+    expect(campo('modo')?.getAttribute('aria-invalid')).toBe('true');
+    expect(campo('modo')?.getAttribute('aria-describedby')).toContain(`${REGRA}-modo-recusas`);
+    expect(bloco(`${REGRA}-modo-recusas`)).toContain(SEM_UNANIMIDADE.message);
+    expect(bloco(`${REGRA}-modo-recusas`)).toContain(QUORUM);
+    expect(document.activeElement).not.toBe(campo('modo'));
   });
 });

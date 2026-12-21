@@ -22,15 +22,6 @@ export type CampoDaIdentificacao =
   | 'localidade'
   | 'origemCandidatos';
 
-/** Na ordem em que os campos aparecem na tela: o primeiro recusado recebe o foco. */
-export const CAMPOS_NA_ORDEM_DA_TELA: readonly CampoDaIdentificacao[] = [
-  'nome',
-  'identificadorLegivel',
-  'unidadeAdministradoraId',
-  'localidade',
-  'origemCandidatos',
-];
-
 export const ID_DO_CAMPO: Readonly<Record<CampoDaIdentificacao, string>> = {
   nome: 'f-nome',
   identificadorLegivel: 'f-identificador',

@@ -101,6 +101,26 @@ async function avancarGravacao(tela: ContextoDoCronograma): Promise<void> {
   await tela.proximoPasso();
 }
 
+function conferirRecusa(tela: ContextoDoCronograma, seletor: HTMLSelectElement | null): void {
+  expect(seletor?.parentElement?.textContent).toContain('Informe a data de referência.');
+  expect(seletor?.getAttribute('aria-invalid')).toBe('true');
+  expect(tela.expansao.faseExpandida(0)).toBe(true);
+  expect(
+    tela.nativo.querySelector('.doc-conferencia__alternar')?.getAttribute('aria-expanded'),
+  ).toBe('true');
+  const descricao = seletor?.getAttribute('aria-describedby');
+  expect(descricao).toBeTruthy();
+  const textoDaDescricao = descricao
+    ?.split(' ')
+    .map(
+      (identificadorDaDescricao) => document.getElementById(identificadorDaDescricao)?.textContent,
+    )
+    .join(' ');
+  expect(textoDaDescricao).toContain('Informe a data de referência.');
+  expect(textoDaDescricao).toContain('data_de_referencia_do_documento.ausente');
+  expect(document.activeElement).not.toBe(seletor);
+}
+
 const REQUISITOS_CONFIGURADOS = {
   prazoDeEmissao: {
     escolha: 'COM_PRAZO',
@@ -191,9 +211,7 @@ describe('edição do prazo e da validade no cronograma', () => {
     const seletor = tela.nativo.querySelector<HTMLSelectElement>(
       `[id$="-${identificador}-${id}-referencia-tipo"]`,
     );
-    expect(seletor?.parentElement?.textContent).toContain('Informe a data de referência.');
-    expect(seletor?.getAttribute('aria-invalid')).toBe('true');
-    expect(document.activeElement).toBe(seletor);
+    conferirRecusa(tela, seletor);
     seletor?.dispatchEvent(new Event('change'));
     tela.detectar();
     expect(seletor?.parentElement?.textContent).not.toContain('Informe a data de referência.');

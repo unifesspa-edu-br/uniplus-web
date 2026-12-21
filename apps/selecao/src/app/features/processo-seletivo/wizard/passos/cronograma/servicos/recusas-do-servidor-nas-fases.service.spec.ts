@@ -326,19 +326,6 @@ describe('RecusasDoServidorNasFases: a conferir de novo', () => {
     expect(estado('produtos')).toBe(false);
   });
 
-  it('escolhe a primeira recusa ativa e ignora as que estão a conferir', () => {
-    alterar({ ...COM_REGRA, fim: '2026-04-01T18:00:00-03:00' });
-
-    expect(recusasNasFases.primeiraRecusaAtiva()?.recusa.campo).toBe('recurso.prazoValor');
-  });
-
-  it('não tem primeira recusa ativa quando todas estão a conferir ou não há nenhuma', () => {
-    alterar({ ...COM_REGRA, fim: '2026-04-01T18:00:00-03:00', regraRecurso: null });
-    expect(recusasNasFases.primeiraRecusaAtiva()).toBeNull();
-    recusasNasFases.limpar();
-    expect(recusasNasFases.primeiraRecusaAtiva()).toBeNull();
-  });
-
   it('mantém a recusa da fase a conferir mesmo ao desfazer a alteração antes do próximo ciclo', () => {
     alterar({ ...COM_REGRA, fim: '2026-04-01T18:00:00-03:00' });
 

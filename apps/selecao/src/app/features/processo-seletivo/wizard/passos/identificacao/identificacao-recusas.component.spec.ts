@@ -186,10 +186,14 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     ]);
   });
 
-  it('leva o foco ao identificador quando a causa sem campo é a única do passo', async () => {
+  it('mantém a recusa sem campo junto ao identificador sem mover o foco', async () => {
     await criarRecusado(422, [{ code: EM_USO, message: 'O identificador legível já é usado.' }]);
 
-    expect(document.activeElement).toBe(campo('f-identificador'));
+    expect(campo('f-identificador').getAttribute('aria-invalid')).toBe('true');
+    expect(ligadoAoCampo('f-identificador')).toBe(true);
+    expect(recusaDoCampo('f-identificador')).toBe('O identificador legível já é usado.');
+    expect(cenario.codigosDoCampo('f-identificador')).toEqual([EM_USO]);
+    expect(document.activeElement).not.toBe(campo('f-identificador'));
   });
 
   it('anuncia a recusa na região viva que já estava montada', async () => {
@@ -203,10 +207,27 @@ describe('Recusas da criação do processo junto de cada campo', () => {
     expect(regiao.textContent).toContain(MENSAGEM_DO_NOME);
   });
 
-  it('leva o foco ao primeiro campo recusado na ordem da tela', async () => {
+  it('mantém as recusas junto aos campos sem mover o foco para o primeiro', async () => {
     await criarRecusado(422, [ORIGEM, NOME]);
 
-    expect(document.activeElement).toBe(campo('f-nome'));
+    expect(campo('f-nome').getAttribute('aria-invalid')).toBe('true');
+    expect(ligadoAoCampo('f-nome')).toBe(true);
+    expect(recusaDoCampo('f-nome')).toBe(MENSAGEM_DO_NOME);
+    expect(cenario.codigosDoCampo('f-nome')).toEqual([NOME.code]);
+    expect(document.activeElement).not.toBe(campo('f-nome'));
+  });
+
+  it('preserva o foco existente ao mostrar a recusa do nome', async () => {
+    campo('f-identificador').focus();
+
+    await criarRecusado(422, [NOME]);
+
+    expect(campo('f-nome').getAttribute('aria-invalid')).toBe('true');
+    expect(ligadoAoCampo('f-nome')).toBe(true);
+    expect(recusaDoCampo('f-nome')).toBe(MENSAGEM_DO_NOME);
+    expect(cenario.codigosDoCampo('f-nome')).toEqual([NOME.code]);
+    expect(document.activeElement).not.toBe(campo('f-nome'));
+    expect(document.activeElement).toBe(campo('f-identificador'));
   });
 
   it('corrigir o nome retira só a recusa dele', async () => {

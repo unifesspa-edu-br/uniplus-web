@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
@@ -17,6 +17,7 @@ const daLinha = (posicao: number, campo: string, mensagem = 'Sem ato.'): ErroDaF
 
 describe('CronogramaPassoComponent: recusas da gravação às linhas da lista de publicações', () => {
   let nativo: ContextoDoCronograma['nativo'];
+  let expansao: ContextoDoCronograma['expansao'];
   let detectar: ContextoDoCronograma['detectar'];
   let comFases: ContextoDoCronograma['comFases'];
   let comUmaEtapa: ContextoDoCronograma['comUmaEtapa'];
@@ -27,7 +28,7 @@ describe('CronogramaPassoComponent: recusas da gravação às linhas da lista de
   let bloco: AjudantesDeRecusasDasFases['bloco'];
 
   usarCronograma((tela) => {
-    ({ nativo, detectar, comFases, comUmaEtapa, proximoPasso, cronograma } = tela);
+    ({ nativo, expansao, detectar, comFases, comUmaEtapa, proximoPasso, cronograma } = tela);
     ({ recusarFases, declararRegraDeRecurso, bloco } = new AjudantesDeRecusasDasFases(tela));
   });
 
@@ -46,7 +47,10 @@ describe('CronogramaPassoComponent: recusas da gravação às linhas da lista de
       nativo.querySelector(`#fase-AVALIACAO-${sufixo}`)?.getAttribute('aria-describedby') ?? ''
     ).split(' ');
 
+  afterEach(() => nativo.remove());
+
   const focoDepoisDeRecusar = async (...erros: ErroDaFase[]): Promise<string | undefined> => {
+    document.body.append(nativo);
     await recusar(...erros);
     await proximoPasso();
     detectar();
@@ -134,14 +138,18 @@ describe('CronogramaPassoComponent: recusas da gravação às linhas da lista de
     expect(bloco('fase-AVALIACAO-produto-1-erro')).toContain('Sem ato.');
   });
 
-  it('leva o foco à publicação da linha recusada, e não à primeira', async () => {
-    expect(await focoDepoisDeRecusar(daLinha(1, '.atoCodigo'))).toBe(
-      'fase-AVALIACAO-produto-ato-1',
-    );
-  });
+  it.each([
+    { campo: '.atoCodigo', sufixo: 'produto-ato-1', erro: 'publicacao' },
+    { campo: '.papel', sufixo: 'produto-papel-1', erro: 'papel' },
+  ])('abre a fase e marca o campo recusado $campo sem focá-lo', async ({ campo, sufixo, erro }) => {
+    const foco = await focoDepoisDeRecusar(daLinha(1, campo));
 
-  it('leva o foco ao papel da linha recusada', async () => {
-    expect(await focoDepoisDeRecusar(daLinha(1, '.papel'))).toBe('fase-AVALIACAO-produto-papel-1');
+    expect(expansao.faseExpandida(0)).toBe(true);
+    expect(invalido(sufixo)).toBe('true');
+    expect(descrito(sufixo)).toContain(`fase-AVALIACAO-produto-1-${erro}-erro`);
+    expect(bloco(`fase-AVALIACAO-produto-1-${erro}-erro`)).toContain('Sem ato.');
+    expect(bloco(`fase-AVALIACAO-produto-1-${erro}-erro`)).toContain(SEM_ATO);
+    expect(foco).not.toBe(`fase-AVALIACAO-${sufixo}`);
   });
 
   it('põe na lista a recusa à linha que a fase enviada não tinha', async () => {

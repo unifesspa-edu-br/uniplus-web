@@ -11,7 +11,6 @@ import { descartarAsRecusasAoSairDoPasso } from '../../../shared/recusas/descart
 import {
   comEstadoDaConferencia,
   emOrdem,
-  primeiraRecusaAtiva,
   type RecusaOrdenada,
 } from '../../../shared/recusas/ordem-das-recusas';
 import type { CampoDaRecusaDaEtapa } from '../campo-da-etapa';
@@ -35,12 +34,6 @@ import { FormularioDoCronograma } from './formulario-do-cronograma.service';
 import { RecusasDaPublicacaoNoCronograma } from './recusas-da-publicacao-no-cronograma.service';
 
 type GuardadasPorEtapa = ReadonlyMap<FormGroup<EtapaForm>, readonly RecusaDaEtapaGuardada[]>;
-
-/** A recusa que a pessoa ainda precisa tratar, e a etapa a que ela pertence. */
-export interface RecusaAtivaNaEtapa {
-  readonly grupo: FormGroup<EtapaForm>;
-  readonly recusa: RecusaOrdenada;
-}
 
 /** A parte da etapa que a recusa aponta já não tem o conteúdo que foi enviado. */
 function foiAlterada(grupo: FormGroup<EtapaForm>, recusa: RecusaDaEtapaGuardada): boolean {
@@ -184,13 +177,5 @@ export class RecusasDoServidorNasEtapas {
   recusasDoRecurso(grupo: FormGroup<EtapaForm>, indice: number): readonly RecusaOrdenada[] {
     const prefixo = `recursos.${indice}.`;
     return emOrdem(this.recusasDaEtapa(grupo).filter((recusa) => recusa.campo.startsWith(prefixo)));
-  }
-
-  /** A primeira recusa ativa do passo: a da resposta mais recente, na ordem em que a API a deu. */
-  primeiraRecusaAtiva(): RecusaAtivaNaEtapa | null {
-    const candidatas = [...this.vigentes()].flatMap(([grupo, recusas]) =>
-      recusas.map((recusa) => ({ grupo, recusa })),
-    );
-    return primeiraRecusaAtiva(candidatas);
   }
 }
