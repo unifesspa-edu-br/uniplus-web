@@ -27,8 +27,6 @@ export interface RecusaDaEtapaGuardada extends Omit<RecusaOrdenada, 'aConferir'>
 export interface DistribuicaoDasRecusasDasEtapas {
   /** As recusas que acharam lugar, pelo formulário da etapa enviada. */
   readonly porEtapa: ReadonlyMap<FormGroup<EtapaForm>, readonly RecusaDaEtapaGuardada[]>;
-  /** As que não nomeiam etapa, nomeiam uma posição que a gravação não enviou ou um campo sem controle na tela. */
-  readonly semLugar: readonly RecusaDoProblema[];
 }
 
 /** O que foi enviado de cada etapa: o formulário dela e o que ele valia. */
@@ -121,8 +119,7 @@ function lugarDaRecusa(
 /**
  * Distribui as recusas de uma resposta pelas etapas enviadas. A posição `etapas[i]` vale para o
  * conteúdo que produziu a resposta, e é nele que ela vira o formulário da etapa: depois da
- * resposta a etapa pode ter mudado de lugar, ou saído. A recusa sem lugar vai para o resumo do
- * passo, e assim nunca some.
+ * resposta a etapa pode ter mudado de lugar, ou saído.
  */
 export function distribuirRecusasDasEtapas(
   resposta: number,
@@ -131,13 +128,11 @@ export function distribuirRecusasDasEtapas(
   controleNaTela: ControleNaTelaDaEtapa,
 ): DistribuicaoDasRecusasDasEtapas {
   const porEtapa = new Map<FormGroup<EtapaForm>, RecusaDaEtapaGuardada[]>();
-  const semLugar: RecusaDoProblema[] = [];
   for (const recusa of recusas) {
     const lugar = lugarDaRecusa(recusa, enviadas, controleNaTela);
-    if (lugar === null) semLugar.push(recusa);
-    else acrescentar(porEtapa, lugar.grupo, guardar(recusa, resposta, lugar));
+    if (lugar !== null) acrescentar(porEtapa, lugar.grupo, guardar(recusa, resposta, lugar));
   }
-  return { porEtapa, semLugar };
+  return { porEtapa };
 }
 
 function acrescentar(

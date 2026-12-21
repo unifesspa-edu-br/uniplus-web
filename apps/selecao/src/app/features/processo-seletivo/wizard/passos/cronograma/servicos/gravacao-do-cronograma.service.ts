@@ -215,7 +215,7 @@ export class GravacaoDoCronograma {
     problema: ProblemaDaGravacao,
   ): ValidacaoDoPasso {
     if (!semCausas(problema)) return this.recusarFases(conteudo, problema);
-    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema, []));
+    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema));
   }
 
   private recusarFases(
@@ -224,14 +224,14 @@ export class GravacaoDoCronograma {
   ): ValidacaoDoPasso {
     const { deCampo } = recusasDoProblema(problema);
     const resposta = this.numeracao.proxima();
-    const { porFase, semLugar } = this.recusasDasFases.registrar(
+    const { porFase } = this.recusasDasFases.registrar(
       resposta,
       conteudo.fases,
       deCampo,
       this.controleNaTela(),
     );
     this.mostrarAsRecusasDasFases(conteudo, deCampo, [...porFase.keys()]);
-    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema, semLugar));
+    return recusaDoServidor(problema, this.resumoDaRecusaDasFases(problema));
   }
 
   /** O que a linha do tempo mostra de cada fase agora, para a recusa não apontar controle que não existe. */
@@ -245,16 +245,12 @@ export class GravacaoDoCronograma {
   }
 
   /**
-   * O resumo traz só o que não achou campo; se tudo achou, uma frase diz que a gravação foi
-   * recusada e onde ver. A recusa de permutação de ordem leva a orientação do que fazer.
+   * O resumo lista as causas e orienta sobre a permutação de ordem.
    */
-  private resumoDaRecusaDasFases(
-    problema: ProblemaDaGravacao,
-    semLugar: readonly RecusaDoProblema[],
-  ): string[] {
-    return resumoDaGravacaoRecusada(problema, semLugar, {
+  private resumoDaRecusaDasFases(problema: ProblemaDaGravacao): string[] {
+    return resumoDaGravacaoRecusada(problema, {
       doCodigo: problema.code === PERMUTACAO_DE_ORDEM ? ORIENTACAO_DE_PERMUTACAO : null,
-      titulo: () => motivoDaRecusa(problema),
+      motivo: () => motivoDaRecusa(problema),
     });
   }
 

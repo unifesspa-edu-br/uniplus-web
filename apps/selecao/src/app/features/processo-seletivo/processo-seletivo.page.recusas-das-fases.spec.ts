@@ -88,8 +88,7 @@ function conduzirComARevisao(
 const pendenciaDaGravacaoRecusada = (pendencias: readonly string[]): boolean =>
   pendencias.some(
     (pendencia) =>
-      pendencia.startsWith(`Passo ${PASSO_DO_CRONOGRAMA + 1}`) &&
-      pendencia.includes('A gravação do cronograma foi recusada'),
+      pendencia.startsWith(`Passo ${PASSO_DO_CRONOGRAMA + 1}`) && pendencia.includes('Sem ato.'),
   );
 
 describe('ProcessoSeletivoPage: recusas da gravação das fases ao sair do passo Cronograma', () => {

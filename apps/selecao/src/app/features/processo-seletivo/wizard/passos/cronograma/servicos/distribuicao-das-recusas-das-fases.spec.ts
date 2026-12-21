@@ -64,14 +64,13 @@ describe('distribuirRecusasDasFases: recusa a um assinante da fase', () => {
   };
 
   it('fica no topo da fase da posição recusada, e não no resumo do passo', () => {
-    const { porFase, semLugar } = distribuirRecusasDasFases(
+    const { porFase } = distribuirRecusasDasFases(
       1,
       [COM_UMA_BANCA, SEGUNDA],
       [NAO_CADASTRADO],
       () => true,
     );
 
-    expect(semLugar).toEqual([]);
     expect(porFase.get('fase-1')).toBeUndefined();
     expect(porFase.get('fase-2')?.map((guardada) => guardada.campo)).toEqual([NO_TOPO_DA_FASE]);
   });

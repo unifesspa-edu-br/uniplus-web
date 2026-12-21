@@ -88,8 +88,7 @@ export class RecusasDoServidorNasEtapas {
 
   /**
    * Substitui as recusas pelas da resposta que acabou de chegar, numerada por `resposta`.
-   * Devolve como elas se distribuíram: as que acharam etapa e as que não acharam lugar, estas
-   * para o resumo do passo.
+   * Devolve as recusas que acharam etapa.
    */
   registrar(
     resposta: number,

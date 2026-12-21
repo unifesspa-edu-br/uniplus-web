@@ -73,52 +73,49 @@ describe('RecusasDoServidorNasFases', () => {
     expect(recusasNasFases.recusasDoCampo('fase-a', 'produtos')).toHaveLength(0);
   });
 
-  it('devolve as recusas que não acharam fase, para o resumo', () => {
-    const { semLugar } = registrar(
+  it('guarda somente as recusas que acharam fase', () => {
+    registrar(
       recusasNasFases,
       1,
       [PRIMEIRA],
       [recusa('fases[4].produtos'), recusa('etapas[0].nome'), recusa('fases[0].produtos')],
     );
 
-    expect(semLugar.map((r) => r.campo)).toEqual(['fases[4].produtos', 'etapas[0].nome']);
+    expect(recusasNasFases.recusasDaFase('fase-a').map((r) => r.campo)).toEqual(['produtos']);
   });
 
-  it('devolve ao resumo a recusa de campo cujo controle a tela não mostra, sem guardá-la', () => {
+  it('não guarda a recusa de campo cujo controle a tela não mostra, sem guardá-la', () => {
     const semControle: ControleNaTela = (_fase, campo) => campo !== 'inicio' && campo !== 'fim';
 
-    const { semLugar } = recusasNasFases.registrar(
+    recusasNasFases.registrar(
       1,
       [PRIMEIRA],
       [recusa('fases[0].inicio'), recusa('fases[0].fim', 1), recusa('fases[0].produtos', 2)],
       semControle,
     );
 
-    expect(semLugar.map((r) => r.campo)).toEqual(['fases[0].inicio', 'fases[0].fim']);
     expect(recusasNasFases.recusasDaFase('fase-a').map((r) => r.campo)).toEqual(['produtos']);
   });
 
   it.each(['fases[0].codigo', 'fases[0].bancas[x]', 'fases[0].regraRecurso.campoQueNaoExiste'])(
-    'devolve ao resumo a recusa de %s, que a fase não conhece, sem guardá-la',
+    'não guarda a recusa de %s, que a fase não conhece, sem guardá-la',
     (field) => {
-      const { semLugar } = registrar(recusasNasFases, 1, [PRIMEIRA], [recusa(field)]);
+      registrar(recusasNasFases, 1, [PRIMEIRA], [recusa(field)]);
 
-      expect(semLugar.map((r) => r.campo)).toEqual([field]);
       expect(recusasNasFases.recusasDaFase('fase-a')).toEqual([]);
     },
   );
 
-  it('devolve ao resumo a recusa da fase que já saiu do rascunho, sem guardá-la', () => {
+  it('não guarda a recusa da fase que já saiu do rascunho, sem guardá-la', () => {
     noRascunho(PRIMEIRA);
 
-    const { semLugar } = registrar(
+    registrar(
       recusasNasFases,
       1,
       [PRIMEIRA, SEGUNDA],
       [recusa('fases[1].produtos'), recusa('fases[0].produtos', 1)],
     );
 
-    expect(semLugar.map((r) => r.campo)).toEqual(['fases[1].produtos']);
     expect(recusasNasFases.recusasDaFase('fase-b')).toEqual([]);
     expect(recusasNasFases.recusasDaFase('fase-a')).toHaveLength(1);
   });

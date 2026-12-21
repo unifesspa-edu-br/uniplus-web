@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { PRELIMINAR_DO_RECURSO, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
-import { RECUSA_MOSTRADA_NOS_CAMPOS } from '../../shared/recusas/texto-da-recusa-no-resumo';
+import { PAGINAS_DE_ERRO } from './cronograma-recusas-das-fases.testing';
 import { ID_AVALIACAO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import { AjudantesDeRecusasDasEtapas } from './cronograma-recusas-das-etapas.testing';
 
+const CODIGO = 'uniplus.selecao.processo_seletivo.etapa_com_preliminar_sem_definitivo';
 const MENSAGEM = 'A etapa publica resultado preliminar sem o definitivo do mesmo tipo de ato.';
 
 /**
@@ -36,13 +37,13 @@ describe('CronogramaPassoComponent: etapa com resultado preliminar sem o definit
   const cabecalhoDaEtapa = (posicao: number) =>
     tela.nativo.querySelectorAll('sel-cabecalho-da-etapa')[posicao]?.textContent ?? '';
 
-  it('mostra a causa na segunda etapa, e não na primeira, no cabeçalho nem no resumo', async () => {
+  it('mostra a causa na segunda etapa e no resumo, sem levá-la à primeira ou ao cabeçalho', async () => {
     duasEtapasComRecursoNaSegunda();
 
     const resultado = await ajudantes.recusarEtapas([
       {
         field: 'etapas[1].produtos',
-        code: 'uniplus.selecao.processo_seletivo.etapa_com_preliminar_sem_definitivo',
+        code: CODIGO,
         message: MENSAGEM,
       },
     ]);
@@ -50,6 +51,8 @@ describe('CronogramaPassoComponent: etapa com resultado preliminar sem o definit
     expect(ajudantes.bloco('cr-etapa-recusas-1')).toContain(MENSAGEM);
     expect(ajudantes.bloco('cr-etapa-recusas-0')).toBeNull();
     expect(cabecalhoDaEtapa(1)).not.toContain(MENSAGEM);
-    expect(resultado.messages).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([
+      `${MENSAGEM} (código ${CODIGO}; entenda a recusa em ${PAGINAS_DE_ERRO}${CODIGO})`,
+    ]);
   });
 });

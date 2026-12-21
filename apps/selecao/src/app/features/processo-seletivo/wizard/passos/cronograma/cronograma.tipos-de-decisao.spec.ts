@@ -10,7 +10,6 @@ import {
   ROTA_FASES,
   ROTA_PROCESSO,
 } from './cronograma.testing';
-import { RECUSA_MOSTRADA_NOS_CAMPOS } from '../../shared/recusas/texto-da-recusa-no-resumo';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 
 const CODIGO_TIPO_INVALIDO = 'uniplus.selecao.motivo_de_decisao.tipo_invalido';
@@ -182,7 +181,7 @@ describe('CronogramaPassoComponent: tipos de decisão da etapa', () => {
 
     expect(topoDaEtapa()).toContain('detalhe do servidor');
     expect(topoDaEtapa()).toContain(CODIGO_TIPO_INVALIDO);
-    expect(resultado.messages).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([`detalhe do servidor (código ${CODIGO_TIPO_INVALIDO})`]);
   });
 
   it('mostra no topo da etapa que o mesmo tipo foi enviado mais de uma vez', async () => {

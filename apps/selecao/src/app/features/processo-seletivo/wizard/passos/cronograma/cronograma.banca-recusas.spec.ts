@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { NOTA_DA_BANCA_AUSENTE } from '../../shared/bancas/recusas-das-bancas';
 import { COLEGIADA, comRegra } from '../../shared/deliberacao/regra-de-deliberacao.testing';
-import { RECUSA_MOSTRADA_NOS_CAMPOS } from '../../shared/recusas/texto-da-recusa-no-resumo';
+import { PAGINAS_DE_ERRO } from './cronograma-recusas-das-fases.testing';
 import {
   acrescentarBancaNaEtapa,
   declararRegraNaBanca,
@@ -151,12 +151,14 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     expect(controle(2, 'modo')?.getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('não repete no resumo da gravação a mensagem que já está junto da banca', async () => {
+  it('mostra no resumo a recusa que também está junto da banca', async () => {
     comDuasBancasDoMesmoTipo();
 
     const resultado = await recusar('etapas[0].bancas[0].regraDeDeliberacao.criterio', CRITERIO);
 
-    expect(resultado.messages).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([
+      `Detalhe de etapas[0].bancas[0].regraDeDeliberacao.criterio. (código ${CRITERIO}; entenda a recusa em ${PAGINAS_DE_ERRO}${CRITERIO})`,
+    ]);
   });
 
   it('leva o foco ao controle da banca recusada', async () => {
@@ -193,7 +195,9 @@ describe('CronogramaPassoComponent: recusas do servidor às bancas da etapa', ()
     expect(doControle(2, 'modo')).not.toContain(valor);
     expect(vezes(valor)).toBe(0);
     expect(controle(2, 'modo')?.textContent).toContain('Valor não reconhecido');
-    expect(resultado.messages).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([
+      `${mensagem} (código ${codigo}; entenda a recusa em ${PAGINAS_DE_ERRO}${codigo})`,
+    ]);
     expect(document.activeElement).toBe(controle(2, 'modo'));
   });
 

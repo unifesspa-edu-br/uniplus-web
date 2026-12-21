@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 
 import {
-  RECUSA_MOSTRADA_NOS_CAMPOS,
   resumoDaGravacaoRecusada,
-  resumoDasRecusasSemLugar,
+  resumoDasCausas,
   textoDaRecusaNoResumo,
 } from './texto-da-recusa-no-resumo';
 
@@ -71,96 +70,60 @@ describe('textoDaRecusaNoResumo', () => {
       expect(texto).toBe('Recusada. (código uniplus.x)');
     },
   );
-
-  describe('resumoDasRecusasSemLugar', () => {
-    it('mantém no resumo a mesma recusa a duas linhas da lista, cada uma com a sua posição', () => {
-      const daLinha = (posicao: number) => ({
-        campo: `fases[5].produtos[${posicao}].atoCodigo`,
-        mensagem: 'Sem ato.',
-        codigo: 'uniplus.x',
-        pagina: null,
-      });
-
-      expect(resumoDasRecusasSemLugar(problema([]), [daLinha(0), daLinha(1)])).toEqual([
-        'Publicação 1: Sem ato. (código uniplus.x)',
-        'Publicação 2: Sem ato. (código uniplus.x)',
-      ]);
-    });
-
-    it('mantém a mesma mensagem em campos diferentes e junta a repetição do mesmo campo e código', () => {
-      const doCampo = (campo: string, mensagem = 'Nome inválido.') => ({
-        campo,
-        mensagem,
-        codigo: 'uniplus.x',
-        pagina: null,
-      });
-      const semLugar = [
-        doCampo('etapas[7].nome'),
-        doCampo('etapas[8].nome'),
-        doCampo('etapas[7].nome', 'Outro texto da mesma recusa.'),
-      ];
-
-      expect(resumoDasRecusasSemLugar(problema([]), semLugar)).toEqual([
-        'Nome inválido. (código uniplus.x)',
-        'Nome inválido. (código uniplus.x)',
-      ]);
-    });
-
-    it('fica vazio quando nenhuma recusa ficou sem lugar e não há causa geral', () => {
-      expect(resumoDasRecusasSemLugar(problema([]), [])).toEqual([]);
-    });
-
-    it('diz a causa geral com mensagem, código e página, uma vez só', () => {
-      const geral = { code: 'uniplus.x', message: 'Algo geral.' };
-
-      expect(resumoDasRecusasSemLugar(problema([geral, geral]), [])).toEqual([
-        `Algo geral. (código uniplus.x; entenda a recusa em ${PAGINAS}uniplus.x)`,
-      ]);
-    });
-
-    it('põe a recusa sem lugar antes da causa geral', () => {
-      const semLugar = { codigo: 'uniplus.y', mensagem: 'Sem lugar.', pagina: null };
-
-      expect(
-        resumoDasRecusasSemLugar(problema([{ code: 'uniplus.x', message: 'Geral.' }]), [semLugar]),
-      ).toEqual([
-        'Sem lugar. (código uniplus.y)',
-        `Geral. (código uniplus.x; entenda a recusa em ${PAGINAS}uniplus.x)`,
-      ]);
-    });
-  });
 });
 
-describe('resumoDaGravacaoRecusada', () => {
-  const titulo = () => 'Título da API.';
-  const campo = { field: 'etapas[0].nome', code: 'uniplus.x', message: 'Do campo.' };
+describe('resumo das causas', () => {
+  const campo = { field: 'etapas[0].nome', code: 'uniplus.x', message: 'Nome inválido.' };
+  const geral = { code: 'uniplus.y', message: 'Causa geral.' };
+  const texto = (mensagem: string, codigo: string) =>
+    `${mensagem} (código ${codigo}; entenda a recusa em ${PAGINAS}${codigo})`;
 
-  it('explica pelo título a recusa da raiz sem causa nenhuma', () => {
-    expect(resumoDaGravacaoRecusada(problema([]), [], { doCodigo: null, titulo })).toEqual([
-      'Título da API.',
+  it('mantém a ordem recebida entre causas gerais e de campo', () => {
+    expect(resumoDasCausas(problema([geral, campo]))).toEqual([
+      texto('Causa geral.', 'uniplus.y'),
+      texto('Nome inválido.', 'uniplus.x'),
     ]);
   });
 
-  it('explica pelo texto do código a recusa da raiz sem causa nenhuma', () => {
-    const raiz = { doCodigo: 'Faça assim.', titulo };
-
-    expect(resumoDaGravacaoRecusada(problema([]), [], raiz)).toEqual(['Faça assim.']);
+  it('mantém causas iguais em campos diferentes', () => {
+    expect(resumoDasCausas(problema([campo, { ...campo, field: 'etapas[1].nome' }]))).toEqual([
+      texto('Nome inválido.', 'uniplus.x'),
+      texto('Nome inválido.', 'uniplus.x'),
+    ]);
   });
 
-  it('diz onde ver quando toda causa achou o campo dela, nunca devolve lista vazia', () => {
-    const resumo = resumoDaGravacaoRecusada(problema([campo]), [], { doCodigo: null, titulo });
-
-    expect(resumo).toEqual([RECUSA_MOSTRADA_NOS_CAMPOS]);
+  it('mostra uma vez o mesmo campo e código', () => {
+    expect(resumoDasCausas(problema([campo, { ...campo, message: 'Outro texto.' }]))).toEqual([
+      texto('Nome inválido.', 'uniplus.x'),
+    ]);
   });
 
-  it('põe o texto do código antes do que não achou campo', () => {
-    const semLugar = { codigo: 'uniplus.y', mensagem: 'Sem lugar.', pagina: null };
+  it('mostra o nome do lugar quando conhecido', () => {
+    expect(resumoDasCausas(problema([campo, geral]), () => 'Etapa 1')).toEqual([
+      `Etapa 1: ${texto('Nome inválido.', 'uniplus.x')}`,
+      texto('Causa geral.', 'uniplus.y'),
+    ]);
+  });
 
-    const resumo = resumoDaGravacaoRecusada(problema([campo]), [semLugar], {
-      doCodigo: 'Do código.',
-      titulo,
-    });
+  it('usa o motivo quando não há causas', () => {
+    expect(
+      resumoDaGravacaoRecusada(problema([]), { doCodigo: null, motivo: () => 'Motivo.' }),
+    ).toEqual(['Motivo.']);
+  });
 
-    expect(resumo).toEqual(['Do código.', 'Sem lugar. (código uniplus.y)']);
+  it('prefere o texto do código quando não há causas', () => {
+    expect(
+      resumoDaGravacaoRecusada(problema(undefined), {
+        doCodigo: 'Código.',
+        motivo: () => 'Motivo.',
+      }),
+    ).toEqual(['Código.']);
+  });
+
+  it('lista as causas após o texto do código sem usar o detalhe da raiz', () => {
+    const resposta = { ...problema([campo]), detail: 'Detalhe da raiz.' };
+    expect(
+      resumoDaGravacaoRecusada(resposta, { doCodigo: 'Código.', motivo: () => 'Motivo.' }),
+    ).toEqual(['Código.', texto('Nome inválido.', 'uniplus.x')]);
   });
 });

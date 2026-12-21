@@ -7,8 +7,6 @@ import {
   PAGINAS_DE_ERRO,
 } from './cronograma-recusas-das-fases.testing';
 
-const RECUSADA_NOS_CAMPOS =
-  'A gravação do cronograma foi recusada. A mensagem de cada recusa está no campo a que ela se refere.';
 const QUORUM = 'uniplus.selecao.banca.quorum_fora_do_intervalo';
 const REGRA_OBRIGATORIA = 'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria';
 const CAMINHO = 'fases[0].bancasRequeridas[0].regraDeDeliberacao';
@@ -61,7 +59,9 @@ describe('CronogramaPassoComponent: recusas da gravação à regra de deliberaç
     expect(campo('quorum')?.getAttribute('aria-describedby')).toContain(`${REGRA}-quorum-recusas`);
     expect(campo('criterio')?.getAttribute('aria-invalid')).toBeNull();
     expect(campo('quorum-erro')).toBeNull();
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([
+      `${DO_QUORUM.message} (código ${DO_QUORUM.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${DO_QUORUM.code})`,
+    ]);
   });
 
   it('não repete no bloco "Quem julga" a recusa que está sob o Quórum', async () => {

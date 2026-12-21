@@ -22,8 +22,6 @@ export interface RecusaDaFaseGuardada extends Omit<RecusaOrdenada, 'aConferir'> 
 export interface DistribuicaoDasRecusas {
   /** As recusas que acharam lugar, pelo identificador do tipo de fase enviado. */
   readonly porFase: ReadonlyMap<string, readonly RecusaDaFaseGuardada[]>;
-  /** As que não nomeiam fase, nomeiam uma posição que a gravação não enviou ou um campo sem controle na tela. */
-  readonly semLugar: readonly RecusaDoProblema[];
 }
 
 /** A fase tem, na tela, controle para o campo: o que não tem a recusa não pode apontar. */
@@ -82,8 +80,7 @@ function lugarNaFase(
 /**
  * Distribui as recusas de uma resposta pelas fases enviadas. A posição `fases[i]` vale para o
  * conteúdo que produziu a resposta, e é nele que ela vira o identificador da fase: depois da
- * resposta a fase pode ter mudado de lugar, ou saído. A recusa sem lugar vai para o resumo do
- * passo, e assim nunca some.
+ * resposta a fase pode ter mudado de lugar, ou saído.
  */
 export function distribuirRecusasDasFases(
   resposta: number,
@@ -92,13 +89,11 @@ export function distribuirRecusasDasFases(
   controleNaTela: ControleNaTela,
 ): DistribuicaoDasRecusas {
   const porFase = new Map<string, RecusaDaFaseGuardada[]>();
-  const semLugar: RecusaDoProblema[] = [];
   for (const recusa of recusas) {
     const lugar = lugarNaFase(recusa, enviadas, controleNaTela);
-    if (lugar === null) semLugar.push(recusa);
-    else acrescentar(porFase, lugar.fase, guardar(recusa, resposta, lugar));
+    if (lugar !== null) acrescentar(porFase, lugar.fase, guardar(recusa, resposta, lugar));
   }
-  return { porFase, semLugar };
+  return { porFase };
 }
 
 function acrescentar(

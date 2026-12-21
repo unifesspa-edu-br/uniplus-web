@@ -26,7 +26,7 @@ import type { ErroDoPasso } from '../wizard/processo-seletivo.models';
             }
           </strong>
           <ul class="step-error__list u-list">
-            @for (mensagem of erro().mensagens; track mensagem) {
+            @for (mensagem of erro().mensagens; track $index) {
               <li>{{ mensagem }}</li>
             }
           </ul>

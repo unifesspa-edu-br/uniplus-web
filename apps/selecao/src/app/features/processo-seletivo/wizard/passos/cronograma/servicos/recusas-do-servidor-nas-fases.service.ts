@@ -112,8 +112,7 @@ export class RecusasDoServidorNasFases {
 
   /**
    * Substitui as recusas pelas da resposta que acabou de chegar, numerada por `resposta`.
-   * Devolve como elas se distribuíram: as que acharam fase e as que não acharam lugar, estas
-   * para o resumo do passo. A recusa de uma fase que já saiu do rascunho não acha lugar.
+   * Devolve as recusas que acharam fase. A recusa de uma fase que já saiu do rascunho não acha lugar.
    */
   registrar(
     resposta: number,

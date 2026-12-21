@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { ID_AVALIACAO } from './cronograma.testing';
 
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
-import { AjudantesDeRecusasDasFases } from './cronograma-recusas-das-fases.testing';
+import {
+  PAGINAS_DE_ERRO,
+  AjudantesDeRecusasDasFases,
+} from './cronograma-recusas-das-fases.testing';
 
 const OBRIGATORIO = 'uniplus.validacao.obrigatorio';
-const RECUSADA_NOS_CAMPOS =
-  'A gravação do cronograma foi recusada. A mensagem de cada recusa está no campo a que ela se refere.';
 
 describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou', () => {
   let comFases: ContextoDoCronograma['comFases'];
@@ -26,7 +27,7 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
     comEtapasEmFases(['AVALIACAO']);
     declararRegraDeRecurso();
 
-    const resultado = await recusarFases([
+    const causas = [
       {
         field: 'fases[0].produtos[0].atoCodigo',
         code: OBRIGATORIO,
@@ -37,12 +38,18 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
         code: OBRIGATORIO,
         message: 'Informe o código do ato da segunda publicação.',
       },
-    ]);
+    ];
+    const resultado = await recusarFases(causas);
 
     expect(bloco('fase-AVALIACAO-produto-0-erro')).toContain('primeira publicação');
     expect(bloco('fase-AVALIACAO-produto-0-erro')).not.toContain('segunda publicação');
     expect(bloco('fase-AVALIACAO-produto-1-erro')).toContain('segunda publicação');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual(
+      causas.map(
+        (causa, posicao) =>
+          `Publicação ${posicao + 1}: ${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
+      ),
+    );
   });
 
   it('põe no recurso da fase a regra de contagem que o pedido não levou', async () => {
@@ -50,7 +57,7 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
     comEtapasEmFases(['AVALIACAO']);
     declararRegraDeRecurso();
 
-    const resultado = await recusarFases([
+    const causas = [
       {
         field: 'fases[0].regraRecurso.regraCodigo',
         code: OBRIGATORIO,
@@ -61,11 +68,17 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
         code: OBRIGATORIO,
         message: 'Informe a versão da regra.',
       },
-    ]);
+    ];
+    const resultado = await recusarFases(causas);
 
     expect(bloco('fase-AVALIACAO-recusa-recurso-regra')).toContain('Escolha a regra');
     expect(bloco('fase-AVALIACAO-recusa-recurso-regra')).toContain('Informe a versão');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual(
+      causas.map(
+        (causa) =>
+          `${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
+      ),
+    );
   });
 
   it('soma as recusas de publicação e de regra de recurso, cada uma no seu campo', async () => {
@@ -73,17 +86,23 @@ describe('CronogramaPassoComponent: texto obrigatório que o pedido não levou',
     comEtapasEmFases(['AVALIACAO']);
     declararRegraDeRecurso();
 
-    const resultado = await recusarFases([
+    const causas = [
       { field: 'fases[0].produtos[0].atoCodigo', code: OBRIGATORIO, message: 'Falta o ato.' },
       { field: 'fases[0].regraRecurso.regraCodigo', code: OBRIGATORIO, message: 'Falta a regra.' },
       { field: 'fases[0].regraRecurso.prazoValor', code: OBRIGATORIO, message: 'Falta o prazo.' },
-    ]);
+    ];
+    const resultado = await recusarFases(causas);
 
     expect(bloco('fase-AVALIACAO-produto-0-erro')).toContain('Falta o ato.');
     expect(bloco('fase-AVALIACAO-recusa-recurso-regra')).toContain('Falta a regra.');
     expect(
       document.querySelector('[id$="prazo-interposicao-recusas-valor"]')?.textContent,
     ).toContain('Falta o prazo.');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual(
+      causas.map(
+        (causa, posicao) =>
+          `${posicao === 0 ? 'Publicação 1: ' : ''}${causa.message} (código ${causa.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${causa.code})`,
+      ),
+    );
   });
 });

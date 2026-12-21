@@ -85,26 +85,26 @@ describe('RecusasDoServidorNasEtapas', () => {
     expect(recusasNasEtapas.recusasDoCampo(primeira, 'notaMaxima')).toHaveLength(0);
   });
 
-  it('devolve as recusas que não acharam etapa, para o resumo', () => {
-    const { semLugar } = registrar(1, [
+  it('guarda somente as recusas que acharam etapa', () => {
+    const { porEtapa } = registrar(1, [
       recusa('etapas[4].notaMaxima'),
       recusa('fases[0].produtos'),
       recusa('etapas[0].notaMaxima'),
     ]);
 
-    expect(semLugar.map((r) => r.campo)).toEqual(['etapas[4].notaMaxima', 'fases[0].produtos']);
+    expect(porEtapa.size).toBe(1);
   });
 
-  it('devolve ao resumo a recusa de campo cujo controle a tela não mostra, sem guardá-la', () => {
+  it('não guarda a recusa de campo cujo controle a tela não mostra, sem guardá-la', () => {
     const semNota: ControleNaTelaDaEtapa = (_grupo, campo) => campo !== 'notaMinima';
 
-    const { semLugar } = registrar(
+    const { porEtapa } = registrar(
       1,
       [recusa('etapas[0].notaMinima'), recusa('etapas[0].bancas[0]', 1)],
       semNota,
     );
 
-    expect(semLugar.map((r) => r.campo)).toEqual(['etapas[0].notaMinima']);
+    expect(porEtapa.size).toBe(1);
     expect(campos(primeira, 'bancas')).toEqual(['bancas']);
   });
 
@@ -160,30 +160,29 @@ describe('RecusasDoServidorNasEtapas', () => {
     expect(campos(primeira, 'recursos.2.prazoValor')).toEqual(['recursos.2.prazoValor']);
   });
 
-  it('manda ao resumo a recusa do recurso que o envio não levou', () => {
+  it('não guarda a recusa do recurso que o envio não levou', () => {
     primeira.controls.recursos.setValue([umRecursoDaEtapa()]);
 
-    const { semLugar } = registrar(1, [recusa('etapas[0].recursos[3].prazoValor')]);
+    const { porEtapa } = registrar(1, [recusa('etapas[0].recursos[3].prazoValor')]);
 
-    expect(semLugar).toHaveLength(1);
+    expect(porEtapa.size).toBe(0);
   });
 
   it.each(['etapas[0].id', 'etapas[0].campoQueNaoExiste', 'etapas[0].bancas[x]'])(
-    'manda ao resumo a recusa de %s, que a etapa não conhece',
+    'não guarda a recusa de %s, que a etapa não conhece',
     (field) => {
-      const { semLugar, porEtapa } = registrar(1, [recusa(field)]);
+      const { porEtapa } = registrar(1, [recusa(field)]);
 
-      expect(semLugar.map((r) => r.campo)).toEqual([field]);
       expect(porEtapa.size).toBe(0);
     },
   );
 
-  it('manda ao resumo a recusa de um campo que o recurso não conhece', () => {
+  it('não guarda a recusa de um campo que o recurso não conhece', () => {
     primeira.controls.recursos.setValue([umRecursoDaEtapa()]);
 
-    const { semLugar } = registrar(1, [recusa('etapas[0].recursos[0].campoQueNaoExiste')]);
+    const { porEtapa } = registrar(1, [recusa('etapas[0].recursos[0].campoQueNaoExiste')]);
 
-    expect(semLugar).toHaveLength(1);
+    expect(porEtapa.size).toBe(0);
   });
 
   it.each(['etapas[0]', 'etapas[0].nome', 'etapas[0].tiposDeDecisao[1]'])(

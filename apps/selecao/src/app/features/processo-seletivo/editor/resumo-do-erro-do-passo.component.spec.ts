@@ -33,6 +33,15 @@ describe('ResumoDoErroDoPassoComponent', () => {
     expect(tela.querySelectorAll('li')).toHaveLength(2);
   });
 
+  it('mostra duas mensagens iguais', () => {
+    const tela = montar({ mensagens: ['Recusada.', 'Recusada.'], referencias: [] });
+
+    expect([...tela.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
+      'Recusada.',
+      'Recusada.',
+    ]);
+  });
+
   it.each([
     [['Uma.'], 'Há 1 erro no formulário'],
     [['Uma.', 'Duas.'], 'Há 2 erros no formulário'],

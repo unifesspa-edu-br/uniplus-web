@@ -9,8 +9,6 @@ import {
 } from './cronograma-recusas-das-fases.testing';
 
 const FASE_FORA_DO_CATALOGO = '01960000-0000-7000-0000-0000000000aa';
-const RECUSADA_NOS_CAMPOS =
-  'A gravação do cronograma foi recusada. A mensagem de cada recusa está no campo a que ela se refere.';
 const QUORUM = 'uniplus.selecao.banca.quorum_fora_do_intervalo';
 const RECORTE = 'uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada';
 const TIPO_INVALIDO = 'uniplus.selecao.motivo_de_decisao.tipo_invalido';
@@ -76,7 +74,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('fase-AVALIACAO-recusas')).toContain('Tipo desconhecido.');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([textoNoResumo('Tipo desconhecido.', TIPO_INVALIDO)]);
   });
 
   it('mostra no topo da fase as recusas de dois tipos de decisão com o mesmo código', async () => {
@@ -142,7 +140,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
   });
 
-  it('diz só que a gravação foi recusada quando toda recusa achou o campo dela', async () => {
+  it('resume as causas que encontraram seus campos na ordem recebida', async () => {
     comFases(ID_AVALIACAO);
     comEtapasEmFases(['AVALIACAO']);
 
@@ -152,7 +150,10 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('fase-AVALIACAO-produtos-erro')).toContain('Sem ato.');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([
+      textoNoResumo('Publicação 1: Sem ato.', SEM_PRODUTO),
+      textoNoResumo('Início inválido.', 'uniplus.x'),
+    ]);
   });
 
   it('leva ao suporte o código e o identificador do pedido que a API recusou', async () => {
@@ -183,7 +184,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
   });
 
-  it('resume só a recusa sem lugar e a causa geral quando a resposta traz também recusa de campo', async () => {
+  it('resume as recusas de campo, de fase ausente e a causa geral na ordem recebida', async () => {
     comFases(ID_AVALIACAO);
     comEtapasEmFases(['AVALIACAO']);
 
@@ -195,6 +196,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
 
     expect(bloco('fase-AVALIACAO-produtos-erro')).toContain('Sem ato.');
     expect(resultado.messages).toEqual([
+      textoNoResumo('Publicação 1: Sem ato.', SEM_PRODUTO),
       textoNoResumo('Publicação 1: Fase que o envio não tinha.', SEM_PRODUTO),
       textoNoResumo('O processo deve ter ao menos uma fase no cronograma.', GERAL),
     ]);
@@ -209,7 +211,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('cr-inicio-erro-0')).toContain('Início inválido.');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([textoNoResumo('Início inválido.', 'uniplus.x')]);
   });
 
   it('mostra no campo o fim recusado, mesmo quando o período da fase não é obrigatório', async () => {
@@ -221,7 +223,7 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('cr-fim-erro-0')).toContain('Fim inválido.');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([textoNoResumo('Fim inválido.', 'uniplus.y')]);
   });
 
   it('resume a unidade recusada quando a tela não mostra o que a fase exige', async () => {
@@ -244,6 +246,6 @@ describe('CronogramaPassoComponent: recusas da gravação das fases', () => {
     ]);
 
     expect(bloco('cr-inicio-erro-0')).toContain('Início inválido.');
-    expect(resultado.messages).toEqual([RECUSADA_NOS_CAMPOS]);
+    expect(resultado.messages).toEqual([textoNoResumo('Início inválido.', 'uniplus.x')]);
   });
 });
