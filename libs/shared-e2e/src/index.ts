@@ -70,6 +70,7 @@ export type { MensagemDecodificada } from './lib/decodificar-avro';
 export { LARGURAS_DA_JANELA_DE_ACEITE } from './lib/larguras-da-janela-de-aceite';
 export { elementosCobertos, elementosNaAlturaDosBotoes } from './lib/elementos-cobertos';
 export { focoForaDaPaginaPorTras } from './lib/foco-em-dialogo';
+export { esperarOperacaoEmCurso } from './lib/operacao-em-curso-do-dialogo';
 
 export {
   caminhoDoRoteiro,
