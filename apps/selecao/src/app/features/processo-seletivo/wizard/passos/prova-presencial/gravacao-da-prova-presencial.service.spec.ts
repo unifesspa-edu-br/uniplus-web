@@ -148,7 +148,10 @@ describe('GravacaoDaProvaPresencialService', () => {
   it('leva ao resumo a causa de outro passo, sem repetir a causa da lista nem dar o título', async () => {
     recusarComErros([ERRO_LISTA, ERRO_DE_OUTRO_PASSO, { ...ERRO_LISTA }]);
     const resultado = await servico.gravar('processo', declaracao);
-    expect(resultado.messages).toEqual(['Corrija o período de inscrição.']);
+    expect(resultado.messages).toEqual([
+      'Municípios de prova: Informe. (código ProvaPresencial.SemMunicipio; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.SemMunicipio)',
+      'Corrija o período de inscrição. (código Cronograma.PeriodoInvalido; entenda a recusa em https://exemplo.org/erros/Cronograma.PeriodoInvalido)',
+    ]);
     expect(servico.recusasDaGravacao().lista.map((recusa) => recusa.mensagem)).toEqual([
       'Informe.',
     ]);
@@ -159,7 +162,10 @@ describe('GravacaoDaProvaPresencialService', () => {
     const desconhecido = { ...ERRO_LISTA, field: '/provaPresencial/outro', message: 'Outro.' };
     recusarComErros([semCampo, desconhecido]);
     const resultado = await servico.gravar('processo', declaracao);
-    expect(resultado.messages).toEqual(['Declare a prova.', 'Outro.']);
+    expect(resultado.messages).toEqual([
+      'Declare a prova. (código ProvaPresencial.PorDeclarar; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.PorDeclarar)',
+      'Outro. (código ProvaPresencial.SemMunicipio; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.SemMunicipio)',
+    ]);
     expect(servico.recusasDaGravacao().escolha).toEqual([]);
     expect(servico.recusasDaGravacao().lista).toEqual([]);
   });
@@ -174,7 +180,7 @@ describe('GravacaoDaProvaPresencialService', () => {
       'Declare.',
     ]);
     expect(resultado.messages).toEqual([
-      'A gravação da prova presencial foi recusada. A mensagem de cada recusa está no campo a que ela se refere.',
+      'O processo tem prova presencial?: Declare. (código ProvaPresencial.PorDeclarar; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.PorDeclarar)',
     ]);
   });
 
@@ -202,16 +208,40 @@ describe('GravacaoDaProvaPresencialService', () => {
     },
   );
 
-  it('com toda causa nos campos, o resumo diz que elas estão nos campos, sem o título', async () => {
+  it('com toda causa nos campos, o resumo mostra o motivo', async () => {
     recusarComErros([ERRO_ESCOLHA]);
     expect((await servico.gravar('processo', declaracao)).messages).toEqual([
-      'A gravação da prova presencial foi recusada. A mensagem de cada recusa está no campo a que ela se refere.',
+      'O processo tem prova presencial?: Declare. (código ProvaPresencial.PorDeclarar; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.PorDeclarar)',
     ]);
   });
 
   it('dá o título só à recusa 422 sem causa nenhuma', async () => {
     recusarComErros([]);
     expect((await servico.gravar('processo', declaracao)).messages).toEqual(['Recusa']);
+  });
+
+  it('mostra os municípios e a UF na ordem recebida', async () => {
+    const declaracaoNomeada = { ...declaracao, municipios: [{ ...municipio, nome: 'Marabá' }] };
+    recusarComErros([
+      { ...ERRO_DO_MUNICIPIO, field: '/provaPresencial/municipios/0/uf' },
+      ERRO_DO_MUNICIPIO,
+      ERRO_ESCOLHA,
+    ]);
+    expect((await servico.gravar('processo', declaracaoNomeada)).messages).toEqual([
+      'UF de Marabá: Confira. (código ProvaPresencial.MunicipioNaoConferidoNoGeo; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.MunicipioNaoConferidoNoGeo)',
+      'Marabá: Confira. (código ProvaPresencial.MunicipioNaoConferidoNoGeo; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.MunicipioNaoConferidoNoGeo)',
+      'O processo tem prova presencial?: Declare. (código ProvaPresencial.PorDeclarar; entenda a recusa em https://exemplo.org/erros/ProvaPresencial.PorDeclarar)',
+    ]);
+  });
+
+  it('sem causas, mostra o detalhe da recusa em vez do título', async () => {
+    cadastro.definirProvaPresencial.mockResolvedValue({
+      ok: false,
+      problem: { ...problema(422), detail: 'Confira a declaração.' },
+    });
+    expect((await servico.gravar('processo', declaracao)).messages).toEqual([
+      'Confira a declaração.',
+    ]);
   });
 
   it('ao escolher sem prova, tira as recusas da escolha e dos municípios', async () => {

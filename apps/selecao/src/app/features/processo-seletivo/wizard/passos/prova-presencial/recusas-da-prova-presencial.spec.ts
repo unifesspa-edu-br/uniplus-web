@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { RecusaOrdenada } from '../../shared/recusas/ordem-das-recusas';
 import {
   eRecusaDeCampoDaProvaPresencial,
+  lugarDaRecusaDaProvaPresencial,
   recusasDaProvaPresencial,
   recusasQueSobramDaEdicao,
 } from './recusas-da-prova-presencial';
@@ -54,6 +55,17 @@ describe('recusas da prova presencial', () => {
     const item = recusa('provaPresencial.municipios[2].codigoIbge');
     expect(recusasDaProvaPresencial([item], municipios).lista).toEqual([item]);
     expect(recusasDaProvaPresencial([item], []).lista).toEqual([item]);
+  });
+  it('mostra a lista quando a posição do município não existe', () => {
+    expect(lugarDaRecusaDaProvaPresencial('provaPresencial.municipios[2].uf', municipios)).toBe(
+      'Municípios de prova',
+    );
+  });
+  it('identifica a UF pelo nome do município', () => {
+    const cidades = [{ codigoIbge: '1', uf: 'PA', nome: 'Cidade fictícia' }];
+    expect(lugarDaRecusaDaProvaPresencial('provaPresencial.municipios[0].uf', cidades)).toBe(
+      'UF de Cidade fictícia',
+    );
   });
   it('usa código somente quando não há ponteiro', () => {
     const escolha = recusa('', 'ProvaPresencial.PorDeclarar');
