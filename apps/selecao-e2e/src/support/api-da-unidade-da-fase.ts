@@ -21,6 +21,7 @@ import {
 import { formulariosNaFase } from './formularios-na-fase';
 import { leituraDoProcessoCompleto } from './leituras-do-processo-completo';
 import { PERMISSOES_DO_LEANDRO } from './permissoes';
+import { mockarRegrasDoCatalogoDasVagas } from './regras-do-catalogo-das-vagas';
 import { responder, responderCatalogos, responderCom } from './responder';
 import { TIPOS_DE_DECISAO_DA_API } from './vocabulario-de-tipos-de-decisao';
 
@@ -88,6 +89,7 @@ export async function recusar(route: Route, corpo: unknown): Promise<void> {
 export async function mockarCatalogos(page: Page): Promise<void> {
   const unidades = [UNIDADE_CEPS, UNIDADE_CGA, UNIDADE_ADMINISTRADORA];
   await responder(page, /\/api\//, [], CORS);
+  await mockarRegrasDoCatalogoDasVagas(page);
   await mockPermissoesEfetivas(page, PERMISSOES_DO_LEANDRO);
   await responder(page, /\/api\/configuracao\/tipos-processo(\?.*)?$/, TIPOS_DE_PROCESSO, CORS);
   await responder(page, /\/api\/configuracao\/tipos-de-fase(\?.*)?$/, FASES_DO_CATALOGO, CORS);
