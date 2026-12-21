@@ -19,6 +19,8 @@ import { comPagina, lerOpcoesDoVocabulario, lerVocabulario } from '../support/vo
  */
 const EXECUCAO = randomUUID().replaceAll('-', '').toUpperCase();
 
+const ESPERA_DAS_OPCOES_DA_API_NA_TELA_MS = 20_000;
+
 test.beforeAll(async () => {
   test.setTimeout(600_000);
   await garantirOperadorDoRoteiro();
@@ -33,7 +35,7 @@ test.describe('Opções dos enums nas telas de configuração', () => {
           const vocabulario = await lerVocabulario(campo.vocabulario);
           await expect
             .poll(() => lerOpcoesDoVocabulario(campo.localizar(pagina), vocabulario, campo.ler), {
-              timeout: 20_000,
+              timeout: ESPERA_DAS_OPCOES_DA_API_NA_TELA_MS,
               message: 'As opções da tela devem ser as que a API devolve',
             })
             .toEqual(vocabulario.map(({ codigo, rotulo }) => ({ valor: codigo, texto: rotulo })));

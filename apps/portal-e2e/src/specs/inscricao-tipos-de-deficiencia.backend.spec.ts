@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { FormularioApresentadoDoProcessoDto } from '@uniplus/shared-data/selecao';
 import { verificarInscricaoAnterior } from '../support/inscricao-anterior-no-processo';
+import { esperarListaCarregada } from '../support/lista-carregada';
 import {
   comprovante,
   enviarPeloTeclado,
@@ -102,7 +103,7 @@ async function conferirOpcoesPeloTeclado(page: Page, tipos: TiposOferecidos): Pr
 
 async function conferirAmplaConcorrencia(page: Page): Promise<void> {
   const modalidades = page.locator('insc-modalidades-da-inscricao');
-  await expect(modalidades).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
+  await esperarListaCarregada(modalidades);
   const lista = modalidades.getByRole('list', { name: 'Modalidades em que você concorre' });
   await expect(
     lista.getByRole('listitem').filter({ hasText: /^AC — Ampla concorrência$/i }),

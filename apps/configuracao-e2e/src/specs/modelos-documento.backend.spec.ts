@@ -4,6 +4,7 @@ import {
   cadastrarModelo,
   prepararCenarioDoModelo,
   confirmarDialogo,
+  ESPERA_DO_ARQUIVO_ENVIADO_MS,
   enviarArquivo,
   escolherArquivo,
   lerModelo,
@@ -53,7 +54,7 @@ test.describe('Modelos de documento na API real', () => {
       await escolherArquivo(pagina, 'Acrescentar arquivo', PDF_DE_TESTE);
       await enviarArquivo(pagina);
       await expect(pagina.getByRole('button', { name: 'Abrir arquivo PDF' })).toBeVisible({
-        timeout: 120_000,
+        timeout: ESPERA_DO_ARQUIVO_ENVIADO_MS,
       });
       await pagina.getByRole('button', { name: 'Ativar modelo' }).click();
       await confirmarDialogo(pagina, 'Ativar modelo', 'Ativar');
