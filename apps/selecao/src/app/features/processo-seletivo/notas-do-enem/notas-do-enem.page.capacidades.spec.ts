@@ -159,5 +159,6 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
 
     expect(host.querySelector('sel-envio-ao-inep')).toBeNull();
     expect(host.querySelector('sel-importacao-de-notas')).toBeNull();
+    controller.expectNone((pedido) => /\/(conflitos|lotes-de-notas)(\/|$)/.test(pedido.url));
   });
 });
