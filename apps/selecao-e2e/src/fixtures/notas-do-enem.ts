@@ -66,7 +66,7 @@ export function problema(
   return { status, contentType: 'application/problem+json', body: JSON.stringify(corpo) };
 }
 
-function corpoDoProblema(status: number, codigo: string, title: string, detail?: string) {
+export function corpoDoProblema(status: number, codigo: string, title: string, detail?: string) {
   return {
     type: 'about:blank',
     title,

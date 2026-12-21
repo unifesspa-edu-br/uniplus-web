@@ -1,8 +1,9 @@
+import { problemaComPagina } from '../fixtures/problema-com-pagina';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { cenarioDeConflitos } from '../fixtures/cenario-de-conflitos-do-enem';
 import { FERNANDA, HELENA, KEVIN, retornoComConflito } from '../fixtures/arquivo-do-inep-sintetico';
 import { conflitoFechado } from '../fixtures/conflitos-do-inep';
-import { CAPACIDADES_PADRAO, problema, type Cenario } from '../fixtures/notas-do-enem';
+import { CAPACIDADES_PADRAO, type Cenario } from '../fixtures/notas-do-enem';
 import {
   abrirComEdicao,
   escolherLeiauteDeRetorno,
@@ -35,7 +36,7 @@ async function importar(page: Page) {
 
 function botaoDaLinha(page: Page): Locator {
   return page.getByRole('button', {
-    name: /^(Comparar e decidir o conflito|Ver a comparação do conflito)/,
+    name: /^(Comparar e decidir o conflito|Ver comparação do conflito)/,
   });
 }
 
@@ -186,13 +187,18 @@ test.describe('Conflitos do retorno do INEP por teclado', () => {
   });
 
   test('recusa escolha repetida com detalhes e foco no alerta', async ({ page }) => {
-    await abrirDetalhe(page, { decisao: problema(409, 'escolha_repetida', 'Escolha repetida') });
+    await abrirDetalhe(page, {
+      decisao: problemaComPagina(422, 'escolha_repetida', 'Escolha repetida'),
+    });
     await enviar(page, 'Justificativa da decisão.');
     const alerta = curso(page).getByRole('alert');
     await expect(alerta).toContainText(
       'Para trocar a decisão, escolha outra linha ou escreva outra justificativa.',
     );
-    await expect(alerta.getByRole('link', { name: 'Detalhes do erro' })).toBeVisible();
+    await expect(alerta.getByRole('link', { name: 'Detalhes do erro' })).toHaveAttribute(
+      'href',
+      /\/uniplus\.selecao\.notas_do_enem\.escolha_repetida$/,
+    );
     await expect(alerta).toBeFocused();
   });
 
