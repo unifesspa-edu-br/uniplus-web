@@ -84,6 +84,8 @@ export interface DocumentoExigidoAjustado {
 
 export interface AjustesDoRoteiro {
   readonly fimDaInscricaoEmMinutos?: number;
+  /** Mantém a classificação aberta para os testes após o encerramento da inscrição. */
+  readonly faseDeClassificacaoAbertaPorHoras?: number;
   readonly documentosExigidos?: readonly DocumentoExigidoAjustado[];
 }
 
@@ -94,7 +96,7 @@ export interface OpcoesDoProcessoComDocumentos {
   readonly documentos: readonly DocumentoExigidoAjustado[];
 }
 
-const EXECUCAO_COM_AJUSTES = `set -euo pipefail
+export const EXECUCAO_COM_AJUSTES = `set -euo pipefail
 source "$1"
 eval "$(declare -f api | sed '1s/^api /api_do_roteiro /')"
 api() {
@@ -102,7 +104,17 @@ api() {
         local fim_curto minutos
         minutos=$(jq -r '.fimDaInscricaoEmMinutos' <<< "$AJUSTES_DO_ROTEIRO")
         fim_curto=$(TZ=America/Belem date -d "+$minutos minutes" +%Y-%m-%dT%H:%M:%S-03:00)
-        set -- "$1" "$2" "$(jq -c --arg fim "$fim_curto" '.[0].fim = $fim' <<< "$3")"
+        if jq -e '.faseDeClassificacaoAbertaPorHoras != null' <<< "$AJUSTES_DO_ROTEIRO" >/dev/null; then
+            local inicio_classificacao fim_classificacao horas cronograma
+            [ -n "\${FASE_CLASSIFICACAO_ID:-}" ] || { echo "ID da fase de classificação não informado." >&2; return 1; }
+            horas=$(jq -r '.faseDeClassificacaoAbertaPorHoras' <<< "$AJUSTES_DO_ROTEIRO")
+            inicio_classificacao=$(TZ=America/Belem date -d "$fim_curto + 1 second" +%Y-%m-%dT%H:%M:%S-03:00)
+            fim_classificacao=$(TZ=America/Belem date -d "$fim_curto + $horas hours" +%Y-%m-%dT%H:%M:%S-03:00)
+            cronograma=$(jq -ce --arg fim "$fim_curto" --arg id "$FASE_CLASSIFICACAO_ID" --arg inicio "$inicio_classificacao" --arg fim_classificacao "$fim_classificacao" 'if any(.[]; .tipoFaseId == $id) then .[0].fim = $fim | map(if .tipoFaseId == $id then .inicio = $inicio | .fim = $fim_classificacao else . end) else error("Fase de classificação não encontrada") end' <<< "$3") || return 1
+            set -- "$1" "$2" "$cronograma"
+        else
+            set -- "$1" "$2" "$(jq -c --arg fim "$fim_curto" '.[0].fim = $fim' <<< "$3")"
+        fi
     fi
     if [ "$1" = PUT ] && [[ "$2" == */documentos-exigidos ]] && jq -e '.documentosExigidos != null and (.documentosExigidos | length > 0)' <<< "$AJUSTES_DO_ROTEIRO" >/dev/null; then
         local fases tipos regras
@@ -119,20 +131,26 @@ api() {
 }
 main`;
 
+function validarAjustes(ajustes: AjustesDoRoteiro): void {
+  if (
+    ajustes.faseDeClassificacaoAbertaPorHoras !== undefined &&
+    ajustes.fimDaInscricaoEmMinutos === undefined
+  )
+    throw new Error('O ajuste da classificação exige o fim da inscrição em minutos.');
+}
+
 export function rodarRoteiroComAjustes(
   caminho: string,
   ajustes: AjustesDoRoteiro,
   env: NodeJS.ProcessEnv,
   timeoutMs: number,
 ): Promise<string> {
+  validarAjustes(ajustes);
   if (ajustes.fimDaInscricaoEmMinutos === undefined && !ajustes.documentosExigidos?.length)
     return rodarRoteiroDeProcesso('bash', [caminho], env, timeoutMs);
-  return rodarRoteiroDeProcesso(
-    'bash',
-    ['-c', EXECUCAO_COM_AJUSTES, 'bash', caminho],
-    { ...env, AJUSTES_DO_ROTEIRO: JSON.stringify(ajustes) },
-    timeoutMs,
-  );
+  const argumentos = ['-c', EXECUCAO_COM_AJUSTES, 'bash', caminho];
+  const ambiente = { ...env, AJUSTES_DO_ROTEIRO: JSON.stringify(ajustes) };
+  return rodarRoteiroDeProcesso('bash', argumentos, ambiente, timeoutMs);
 }
 
 function ambienteDoProcesso(
