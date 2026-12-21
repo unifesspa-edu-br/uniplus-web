@@ -49,6 +49,9 @@ describe('EscolhaDaParteComponent: ids que descrevem o campo da parte', () => {
 
   afterEach(() => {
     tela.host.remove();
+    controller
+      .match((pedido) => pedido.url.endsWith('/conflitos'))
+      .forEach((pedido) => pedido.flush([]));
     controller.verify();
   });
 

@@ -28,7 +28,12 @@ describe('NotasDoEnemPage', () => {
     controller = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => controller.verify());
+  afterEach(() => {
+    controller
+      .match((pedido) => pedido.url.endsWith('/conflitos'))
+      .forEach((pedido) => pedido.flush([]));
+    controller.verify();
+  });
 
   async function abrir(
     lido: ReturnType<typeof processo>,

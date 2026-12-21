@@ -1,8 +1,14 @@
 export { DocumentoDaConfiguracaoBancasFormaDaSessaoForma as FormaDaSessaoDaBanca } from './schema';
-export { StatusArquivoEnviadoCodigo, TipoDeOcorrenciaDoLoteCodigo } from './schema';
-export { SugestaoNaApuracaoCodigo, SugestaoDaHomologacaoCodigo } from './schema';
 export * from './valores-do-documento-da-configuracao';
 export {
+  DesempateDaVotacaoCodigo,
+  ResultadoSemUnanimidadeCodigo,
+  AplicabilidadeCodigo,
+  RegraRemanejamentoModalidadeCodigo,
+  StatusArquivoEnviadoCodigo,
+  TipoDeOcorrenciaDoLoteCodigo,
+  SugestaoNaApuracaoCodigo,
+  SugestaoDaHomologacaoCodigo,
   FormatoDoArquivoDoModeloCodigo,
   BlocoSistemaCodigo,
   EscolhaDoPrazoDeEmissaoCodigo,
@@ -67,21 +73,7 @@ export {
   inscricoesDoProcessoRequest,
   type InscricoesDoProcessoQuery,
 } from './inscricoes-do-processo.request';
-export {
-  NotasDoEnemApi,
-  inscricoesAindaSemLinhaRequest,
-  type EscopoDaEdicaoDoEnem,
-  type ImportacaoDeNotasDto,
-  type GeracaoDeEnvioDto,
-  type LeiauteDoInepDto,
-  type LeiauteEscolhido,
-  type RetornoDoInep,
-  type LoteDeNotasDoEnemDto,
-  type OcorrenciaDoLoteDto,
-  type AusenteDoLoteDto,
-  type OfertaEscolhidaDto,
-  type TipoDeLeiaute,
-} from './notas-do-enem.api';
+export * from './notas-do-enem.api';
 export * from './tipos-do-envio-em-partes';
 export type {
   AceiteDeTermoInput,
@@ -351,7 +343,6 @@ export type ValidadeDoDocumentoDto = components['schemas']['ValidadeDoDocumentoD
 export type RequisitosDoDocumentoDto = components['schemas']['RequisitosDoDocumentoDto'];
 export type RequisitosDoDocumentoInput = components['schemas']['RequisitosDoDocumentoInput'];
 export { VocabulariosDoPrazoEDaValidadeApi } from './vocabularios-do-prazo-e-da-validade.api';
-export { AplicabilidadeCodigo, RegraRemanejamentoModalidadeCodigo } from './schema';
 export { VocabulariosDaDeliberacaoApi } from './vocabularios-da-deliberacao.api';
 export { CriterioDeVotacaoCodigo, EncerramentoDaVotacaoCodigo } from './schema';
 export type {
@@ -361,9 +352,6 @@ export type {
   EncerramentoDaVotacaoDto,
   ResultadoSemUnanimidadeDto,
 } from './vocabularios-da-deliberacao.api';
-
-export { DesempateDaVotacaoCodigo, ResultadoSemUnanimidadeCodigo } from './schema';
-
 export {
   RascunhosDeProcessosSeletivosApi,
   type ProcessoCadastradoDoRascunhoResponse,
@@ -379,12 +367,10 @@ export {
   type EsquemaDoDocumento,
   type EsquemasDoDocumento,
 } from './esquemas-do-documento';
-
 export type {
   AnaliseDaRetificacaoRequest,
   AnaliseDaRetificacaoResponse,
 } from './retificacao-do-processo.api';
-
 export type ProblemDetails = components['schemas']['ProblemDetails'];
 export { indicadoresDoProcessoRequest } from './indicadores-do-processo.request';
 export { distribuicoesDoProcessoRequest } from './distribuicoes-do-processo.request';

@@ -116,6 +116,7 @@ describe('NotasDoEnemDoProcesso: leitura em curso do histórico', () => {
   it('o histórico de lotes tem a própria marca', async () => {
     const escolha = notas.escolherEdicaoDeRetorno('2025');
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
     controller.expectOne(ROTA_ENVIOS).flush([]);
     await escolha;
 
@@ -123,6 +124,7 @@ describe('NotasDoEnemDoProcesso: leitura em curso do histórico', () => {
     expect(notas.relendoLotes()).toBe(true);
     expect(notas.relendoEnvios()).toBe(false);
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
     await recarga;
 
     expect(notas.relendoLotes()).toBe(false);

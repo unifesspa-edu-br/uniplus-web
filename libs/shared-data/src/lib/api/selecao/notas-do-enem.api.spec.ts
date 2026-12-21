@@ -122,6 +122,40 @@ describe('NotasDoEnemApi', () => {
     });
   });
 
+  describe('conflitos', () => {
+    const escopo = { processoId: 'p-1', etapaId: 'e-1', edicao: '2025' };
+    const alvo = { ocorrenciaId: 'o/1', ofertaCursoId: 'c 1' };
+    const corpo = { numeroDaLinha: 1, justificativa: 'Justificativa' };
+    const rota = `${ESCOPO}/conflitos/o%2F1/cursos/c%201/decisoes`;
+
+    it('lista os conflitos na rota e mídia próprias', async () => {
+      const resultado = firstValueFrom(api.listarConflitos(escopo));
+      const pedido = controller.expectOne(`${ESCOPO}/conflitos`);
+      expect(pedido.request.method).toBe('GET');
+      expect(pedido.request.headers.get('Accept')).toBe(
+        buildVendorMimeAccept('conflito-do-retorno-do-inep', 1),
+      );
+      pedido.flush([]);
+      expect(isApiOk(await resultado)).toBe(true);
+    });
+
+    it.each(['rota', 'mídia', 'chave', 'corpo'])('envia a decisão: %s', async (regra) => {
+      const resultado = firstValueFrom(
+        api.decidirConflito(escopo, alvo, corpo, withIdempotencyKey('chave')),
+      );
+      const pedido = controller.expectOne(rota);
+      if (regra === 'rota') expect(pedido.request.method).toBe('POST');
+      if (regra === 'mídia')
+        expect(pedido.request.headers.get('Accept')).toBe(
+          buildVendorMimeAccept('decisao-do-conflito-do-retorno-do-inep', 1),
+        );
+      if (regra === 'chave') expect(pedido.request.headers.get('Idempotency-Key')).toBe('chave');
+      if (regra === 'corpo') expect(pedido.request.body).toEqual(corpo);
+      pedido.flush({});
+      await resultado;
+    });
+  });
+
   describe('baixarParteDoEnvio', () => {
     const escopo = { processoId: 'p-1', etapaId: 'e-1', edicao: '2025' };
     const rotaDaParte = `${ESCOPO}/envios-ao-inep/${PARTE.envioId}/partes/2/arquivo`;

@@ -49,6 +49,9 @@ describe('EscolhaDaParteComponent: acessibilidade', () => {
 
   afterEach(() => {
     tela.host.remove();
+    controller
+      .match((pedido) => pedido.url.endsWith('/conflitos'))
+      .forEach((pedido) => pedido.flush([]));
     controller.verify();
   });
 

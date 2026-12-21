@@ -51,6 +51,7 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
       capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarEnviosDoInep: permitido });
       const escolha = notas.escolherEdicaoDeRetorno('2025');
       controller.expectOne(ROTA_LOTES).flush([]);
+      controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
       if (permitido) controller.expectOne(ROTA_ENVIOS).flush([]);
       else controller.expectNone(ROTA_ENVIOS);
       await escolha;
@@ -61,6 +62,7 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
   async function escolherEdicaoDeRetorno(envios: readonly object[]): Promise<void> {
     const escolha = notas.escolherEdicaoDeRetorno('2025');
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
     controller.expectOne(ROTA_ENVIOS).flush(envios);
     await escolha;
   }
@@ -71,6 +73,37 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
     expect(notas.lotes().estado).toBe('lido');
     expect(notas.enviosDoRetorno().estado).toBe('lido');
     expect(notas.envios().estado).toBe('lendo');
+  });
+
+  it('lê conflitos ao escolher a edição e depois da importação', async () => {
+    await escolherEdicaoDeRetorno([]);
+    expect(notas.conflitosDaEdicao.leitura()).toEqual({ estado: 'lido', dados: [] });
+    const leitura = notas.aposImportarRetorno();
+    controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([]);
+    controller.expectOne(`${ROTA_EDICAO}/conflitos`).flush([]);
+    await leitura;
+    expect(notas.conflitosDaEdicao.leitura().estado).toBe('lido');
+  });
+
+  it('não consulta conflitos sem capacidade', async () => {
+    capacidadesDaTela.set({ ...TODAS_AS_CAPACIDADES, consultarRetornoDoInep: false });
+    const escolha = notas.escolherEdicaoDeRetorno('2025');
+    controller.expectOne(ROTA_ENVIOS).flush([]);
+    controller.expectNone(`${ROTA_EDICAO}/conflitos`);
+    await escolha;
+    expect(notas.conflitosDaEdicao.leitura().estado).toBe('lendo');
+  });
+
+  it('descarta conflitos da edição anterior', async () => {
+    const antiga = notas.escolherEdicaoDeRetorno('2025');
+    controller.expectOne(ROTA_LOTES).flush([]);
+    controller.expectOne(ROTA_ENVIOS).flush([]);
+    const pedido = controller.expectOne(`${ROTA_EDICAO}/conflitos`);
+    await notas.escolherEdicaoDeRetorno('');
+    pedido.flush([]);
+    await antiga;
+    expect(notas.conflitosDaEdicao.leitura().estado).toBe('lendo');
   });
 
   it('o envio atual da importação é o gerado por último, qualquer que seja a ordem', async () => {
@@ -88,6 +121,7 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
   it('a falha ao ler os envios deixa a edição sem envio atual', async () => {
     const escolha = notas.escolherEdicaoDeRetorno('2025');
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
     controller.expectOne(ROTA_ENVIOS).flush(null, { status: 503, statusText: 'x' });
     await escolha;
 
@@ -124,6 +158,7 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
 
     const leitura = notas.aposImportarRetorno();
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
     controller.expectOne(ROTA_ENVIOS).flush([ENVIO_ATUAL]);
     await leitura;
 
@@ -138,6 +173,7 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
 
     const leitura = notas.aposImportarRetorno();
     controller.expectOne(ROTA_LOTES).flush([]);
+    controller.match(`${ROTA_EDICAO}/conflitos`).forEach((pedido) => pedido.flush([]));
     const pedidosDeEnvios = controller.match(ROTA_ENVIOS);
     pedidosDeEnvios.forEach((pedido) => pedido.flush([ENVIO_ATUAL]));
     await leitura;

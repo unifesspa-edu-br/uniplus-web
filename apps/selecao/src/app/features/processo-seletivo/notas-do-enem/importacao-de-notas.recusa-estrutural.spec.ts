@@ -12,7 +12,12 @@ describe('ImportacaoDeNotasComponent: recusa estrutural', () => {
     TestBed.configureTestingModule({ imports: [NotasDoEnemPage], providers: providersDaTela() });
     controller = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => controller.verify());
+  afterEach(() => {
+    controller
+      .match((pedido) => pedido.url.endsWith('/conflitos'))
+      .forEach((pedido) => pedido.flush([]));
+    controller.verify();
+  });
 
   it.each([
     ['arquivo_fora_do_leiaute', { linha: 12, coluna: 7 }, 'Linha 12, coluna 7.'],

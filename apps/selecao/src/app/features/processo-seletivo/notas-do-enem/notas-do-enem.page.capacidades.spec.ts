@@ -26,6 +26,9 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
   });
 
   afterEach(() => {
+    controller
+      .match((pedido) => pedido.url.endsWith('/conflitos'))
+      .forEach((pedido) => pedido.flush([]));
     controller.verify();
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
   });
