@@ -31,7 +31,7 @@ export function notaDaConferencia(origem: OrigemDaRecusa): string {
     <ui-recusa-do-campo [recusas]="ativas()" />
     @if (aConferir().length > 0) {
       <ui-recusa-do-campo [recusas]="aConferir()" />
-      @for (nota of notas(); track nota) {
+      @for (nota of notas(); track $index) {
         <p class="field__hint">{{ nota }}</p>
       }
     }
