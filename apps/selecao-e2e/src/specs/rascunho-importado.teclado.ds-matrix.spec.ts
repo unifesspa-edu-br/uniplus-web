@@ -1,4 +1,5 @@
 import { arquivoComTexto } from '../support/arquivo-da-importacao';
+import { prepararSeletorDeArquivo } from '../support/seletor-de-arquivo';
 import {
   botaoImportarDocumentoCorrigido,
   simularImportacaoCorrigida,
@@ -86,6 +87,7 @@ test('abre e cancela a exclusão usando somente o teclado @ds', async ({ page },
 });
 
 async function escolherDocumentoCorrigidoPeloTeclado(page: Page) {
+  const escolha = prepararSeletorDeArquivo(page);
   const importar = botaoImportarDocumentoCorrigido(page);
   await expect(importar).toBeEnabled();
   await tabularAte(page, importar);
@@ -94,7 +96,6 @@ async function escolherDocumentoCorrigidoPeloTeclado(page: Page) {
   await expect(botaoExcluir(page)).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(importar).toBeFocused();
-  const escolha = page.waitForEvent('filechooser');
   await page.keyboard.press('Enter');
   await (await escolha).setFiles(arquivoComTexto('{}'));
   await conferirResultadoDaImportacaoCorrigida(page);
