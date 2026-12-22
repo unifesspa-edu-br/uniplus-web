@@ -113,3 +113,8 @@ export {
   prepararVlibras,
 } from './lib/vlibras';
 export { registrarAnuncios } from './lib/anuncios-do-estado-vazio';
+export {
+  aceitarConviteDeAssinante,
+  referenciaDoConviteDaPersona,
+} from './lib/convite-de-assinante';
+export type { BuscaDoConvite } from './lib/convite-de-assinante';
