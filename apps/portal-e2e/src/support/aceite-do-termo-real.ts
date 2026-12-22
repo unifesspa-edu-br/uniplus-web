@@ -1,6 +1,5 @@
 import { expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import * as path from 'node:path';
 import {
   chamarApi,
   garantirConcessao,
@@ -9,15 +8,13 @@ import {
   tokenDaPersona,
 } from '@uniplus/shared-e2e';
 import type { AceitePendente, AceiteRegistrado } from '@uniplus/shared-auth/bootstrap';
+import { ARQUIVO_DE_PESSOAS } from './catalogo-de-pessoas';
 
 const TERMO = '/api/autorizacao/termos-de-responsabilidade';
 const PENDENCIAS = '/api/autorizacao/aceites-pendentes';
 const REPRESENTANTE = '019a0000-0000-7000-8000-000000000002';
 const MIDIA = 'application/vnd.uniplus.aceite-pendente.v1+json';
 const ATO = 'Portaria fictícia de teste do termo';
-const ARQUIVO_DE_PESSOAS =
-  process.env['E2E_FAKE_PEOPLE'] ??
-  path.resolve(__dirname, '../../../../../uniplus-developers/src/data/fake-people.json');
 const OPERADORES = [GESTOR_DE_ACESSOS, SEGUNDO_GESTOR_DE_ACESSOS, 'betina.neves', 'caroline.jesus'];
 const TEXTO =
   '## Finalidade\n\nOs dados pessoais devem ser usados somente para as atividades institucionais autorizadas. ' +
