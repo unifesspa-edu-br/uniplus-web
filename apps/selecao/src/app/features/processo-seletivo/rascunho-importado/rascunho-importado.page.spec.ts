@@ -88,9 +88,13 @@ describe('falhas de leitura', () => {
     const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
     vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
 
-    elemento.querySelector('button')?.focus();
-    elemento.querySelector('button')?.click();
+    vi.mocked(leitura.carregar).mockClear();
+    const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
+    tentarNovamente.focus();
+
+    tentarNovamente.click();
     tela.detectChanges();
+    expect(leitura.carregar).toHaveBeenCalledOnce();
     estado.set({ tipo: 'aberto', documento, etag: '"1"' });
     tela.detectChanges();
     await tela.whenStable();
