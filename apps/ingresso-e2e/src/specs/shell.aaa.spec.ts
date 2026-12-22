@@ -1,11 +1,13 @@
 import {
   mockPermissoesEfetivas,
+  registrarAnuncios,
   assertAaaVisualContract,
   assertReflowContract,
   assertTextSpacingResilience,
   runAxeWcagAAAApplicable,
 } from '@uniplus/shared-e2e';
 import { test, expect, type Page } from '@playwright/test';
+import { conferirPainelEmPreparacao } from '../fixtures/painel';
 
 type AaaTheme = 'light' | 'dark' | 'contrast';
 type AaaFontMode = 'default' | 'legible';
@@ -20,6 +22,7 @@ test.describe('Ingresso — gate AAA aplicável @aaa', () => {
   test('shell autenticado /dashboard passa AAA aplicável', async ({ page }, testInfo) => {
     const { theme, fontMode } = settingsFromProjectName(testInfo.project.name);
 
+    const anuncios = await registrarAnuncios(page);
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/dashboard/);
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -28,7 +31,7 @@ test.describe('Ingresso — gate AAA aplicável @aaa', () => {
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-    await expect(page.getByText('Painel em preparação')).toBeVisible();
+    await conferirPainelEmPreparacao(page, anuncios);
     await expect(page.locator('.institutional-bar')).toBeVisible();
     await expect(page.locator('.gov-bar')).toHaveCount(0);
 
