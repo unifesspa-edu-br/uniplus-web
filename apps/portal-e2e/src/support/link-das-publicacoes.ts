@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 const cabecalhos = {
   'access-control-allow-origin': '*',
@@ -98,4 +98,9 @@ export async function simularFalhaComTentativa(page: Page): Promise<void> {
       ? route.fulfill({ status: 503, headers: cabecalhos })
       : route.fulfill({ status: 200, headers: cabecalhos, json: processo });
   });
+}
+
+/** Só o Chromium tem a permissão de escrever na área de transferência; os outros recusam o pedido. */
+export async function permitirCopia(context: BrowserContext, navegador: string): Promise<void> {
+  if (navegador === 'chromium') await context.grantPermissions(['clipboard-write']);
 }
