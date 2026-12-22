@@ -27,6 +27,13 @@ function cpfFicticio(): string {
   return digitos.join('');
 }
 
+/** Pessoa fictícia nova a cada execução. */
+const pessoaFicticia = () => ({
+  nome: `Pessoa Fictícia ${randomUUID().slice(0, 8)}`,
+  cpf: cpfFicticio(),
+  email: `assinante.${randomUUID().slice(0, 8)}@example.org`,
+});
+
 const rota = (unidadeId: string): string => `/api/configuracao/unidades/${unidadeId}/assinantes`;
 
 /** Uma unidade em que a persona tem perfil, mas não a permissão do cadastro. */
@@ -78,11 +85,7 @@ test.describe('Cadastro de assinantes na API real', () => {
     browser,
   }) => {
     test.setTimeout(180_000);
-    const jaCadastrada = {
-      nome: `Pessoa Fictícia ${randomUUID().slice(0, 8)}`,
-      cpf: cpfFicticio(),
-      email: `assinante.${randomUUID().slice(0, 8)}@example.org`,
-    };
+    const jaCadastrada = pessoaFicticia();
     const idJaCadastrada = await garantirAssinante(unidade, jaCadastrada, PERSONA);
     const pagina = await entrarComoPersona(browser, APP, PERSONA, '/assinantes');
     try {
@@ -142,6 +145,84 @@ test.describe('Cadastro de assinantes na API real', () => {
         pagina.getByText('Não foi possível abrir o cadastro nesta unidade'),
       ).toBeVisible();
       await expect(pagina.getByRole('button', { name: 'Novo assinante' })).toHaveCount(0);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+
+  test('mostra os contatos, altera, desativa, reativa, transfere e remove', async ({ browser }) => {
+    test.setTimeout(240_000);
+    const pessoa = pessoaFicticia();
+    const engano = pessoaFicticia();
+    const id = await garantirAssinante(unidade, pessoa, PERSONA);
+    await garantirAssinante(unidade, engano, PERSONA);
+    const destino = await chamarApi<{ sigla: string; nome: string }>(
+      SEGUNDO_GESTOR_DE_ACESSOS,
+      'GET',
+      `/api/organizacao/unidades/${outraUnidade}`,
+    );
+    const pagina = await entrarComoPersona(browser, APP, PERSONA, '/assinantes');
+    try {
+      await pagina.getByLabel('Unidade', { exact: true }).selectOption(unidade);
+      const linha = pagina.locator(`tr[data-assinante-id="${id}"]`);
+      const acionar = (acao: string) =>
+        linha.getByRole('button', { name: `${acao} ${pessoa.nome}` }).click();
+
+      await expect(pagina.locator('body')).not.toContainText(pessoa.email);
+      await acionar('Ver contatos de');
+      const contatos = pagina.getByRole('dialog', { name: `Contatos de ${pessoa.nome}` });
+      await expect(contatos).toContainText(pessoa.email);
+      await contatos.getByRole('button', { name: 'Fechar' }).last().click();
+      await expect(pagina.locator('body')).not.toContainText(pessoa.email);
+
+      await acionar('Editar');
+      const painel = pagina.getByRole('dialog', { name: 'Formulário de assinante' });
+      await expect(painel.getByLabel('Telefone com DDD')).toHaveValue('(94) 99123-4567');
+      expect((await runAxeWcagAA(pagina)).violations).toEqual([]);
+
+      // Outra pessoa altera o cadastro com o painel aberto: o envio leva a versão antiga.
+      const atual = await chamarApi<{ versaoDoCadastro: number }>(
+        PERSONA,
+        'GET',
+        `${rota(unidade)}/${id}`,
+      );
+      await chamarApi(PERSONA, 'PATCH', `${rota(unidade)}/${id}`, {
+        corpo: { telefone: '9433334444' },
+        cabecalhos: { 'if-match': `"${atual.corpo.versaoDoCadastro}"` },
+      });
+      pessoa.nome = `${pessoa.nome} Alterada`;
+      await painel.getByLabel('Nome').fill(pessoa.nome);
+      const recusada = respostaDe(pagina, 'PATCH', `/${id}`);
+      await painel.getByRole('button', { name: 'Salvar alterações' }).click();
+      expect((await recusada).status()).toBe(412);
+      await expect(painel.getByLabel('Telefone com DDD')).toHaveValue('(94) 3333-4444');
+      await expect(painel.getByLabel('Nome')).toHaveValue(pessoa.nome);
+      const aceita = respostaDe(pagina, 'PATCH', `/${id}`);
+      await painel.getByRole('button', { name: 'Salvar alterações' }).click();
+      expect((await aceita).status()).toBe(200);
+      await expect(linha).toContainText(pessoa.nome);
+
+      await acionar('Desativar');
+      await pagina.getByTestId('confirm-dialog-confirm').click();
+      await expect(linha).toContainText('Inativa');
+      await acionar('Reativar');
+      await pagina.getByTestId('confirm-dialog-confirm').click();
+      await expect(linha.getByRole('cell', { name: 'Ativa', exact: true })).toBeVisible();
+
+      await acionar('Transferir');
+      const transferencia = pagina.getByRole('dialog', { name: 'Transferir assinante' });
+      await transferencia.getByRole('combobox', { name: 'Unidade de destino' }).click();
+      await transferencia
+        .getByRole('option', { name: `${destino.corpo.sigla} — ${destino.corpo.nome}` })
+        .click();
+      const transferida = respostaDe(pagina, 'POST', `/${id}/transferencia`);
+      await transferencia.getByRole('button', { name: 'Transferir' }).click();
+      expect((await transferida).status()).toBe(200);
+      await expect(linha).toHaveCount(0);
+
+      await pagina.getByRole('button', { name: `Remover ${engano.nome}` }).click();
+      await pagina.getByTestId('confirm-dialog-confirm').click();
+      await expect(pagina.getByRole('cell', { name: engano.nome })).toHaveCount(0);
     } finally {
       await pagina.context().close();
     }
