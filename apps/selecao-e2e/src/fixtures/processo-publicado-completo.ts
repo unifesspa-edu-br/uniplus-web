@@ -159,7 +159,7 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
         recursos: [
           {
             id: '01a0d640-0000-7000-8000-0000000000f3',
-            regra: referencia('RECURSO-PRAZO-ANCORADO-EM-ATO'),
+            regra: referencia('RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO'),
             parametros: PARAMETROS_DO_RECURSO,
             produtoAncoraId: PRODUTO_ID,
             atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
@@ -195,7 +195,7 @@ export const PROCESSO_PUBLICADO_COMPLETO = {
         regraRecurso: {
           id: '01a0d640-0000-7000-8000-0000000000c5',
           produtoAncoraId: PRODUTO_ID,
-          regra: referencia('RECURSO-PRAZO-ANCORADO-EM-ATO'),
+          regra: referencia('RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO'),
           parametros: PARAMETROS_DO_RECURSO,
           procedimentos: [],
         },

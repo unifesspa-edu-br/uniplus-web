@@ -49,7 +49,7 @@ const FASES_COM_PERIODO: readonly FaseCronogramaInput[] = [
       },
     ],
     regraRecurso: {
-      regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+      regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
       regraVersao: 'v1',
       prazoValor: 2,
       prazoUnidade: UnidadePrazoCodigo.DIAS_UTEIS,

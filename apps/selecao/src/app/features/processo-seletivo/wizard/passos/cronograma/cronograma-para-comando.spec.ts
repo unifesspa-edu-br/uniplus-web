@@ -158,8 +158,8 @@ describe('avaliação da etapa no ida-e-volta', () => {
 
 /** O recurso de `detalheComRecursoDaEtapa` como o comando da etapa o envia. */
 const RECURSO_DA_ETAPA_ENVIADO = {
-  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-  regraVersao: '1.0.0',
+  regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
+  regraVersao: 'v1',
   atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
   prazoValor: 2,
   prazoUnidade: 'DIAS_UTEIS',
@@ -239,7 +239,7 @@ describe('recurso da etapa no ida-e-volta', () => {
 });
 
 const PARAMETROS_DA_FASE: RecursoDaFase = {
-  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+  regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
   regraVersao: 'v1',
   atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
   ...PARAMETROS_COM_INSTANCIA_SUPERIOR,
@@ -289,7 +289,7 @@ const REGRA_DA_FASE_ENVIADA = {
 
 describe('fase no comando', () => {
   const regraRecurso: RecursoDaFase = {
-    regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+    regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
     regraVersao: 'v1',
     atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
     ...PARAMETROS_COM_INSTANCIA_SUPERIOR,

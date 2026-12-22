@@ -14,8 +14,8 @@ import {
 } from './cronograma-do-certame.testing';
 
 const RECURSO: RecursoDaEtapa = {
-  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-  regraVersao: '1.0.0',
+  regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
+  regraVersao: 'v1',
   ...PARAMETROS_COM_INSTANCIA_SUPERIOR,
   atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
   leitura: umaLeituraDoRecurso(),

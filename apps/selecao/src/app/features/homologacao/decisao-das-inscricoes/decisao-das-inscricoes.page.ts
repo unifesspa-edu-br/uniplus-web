@@ -16,7 +16,6 @@ import {
   acompanharLeitura,
   AlertComponent,
   DEFAULT_PAGE_SIZE_OPTIONS,
-  EmptyStateComponent,
   FalhaDeLeituraComponent,
   ListFooterComponent,
   PageHeaderComponent,
@@ -40,7 +39,6 @@ import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
   imports: [
     RouterLink,
     AlertComponent,
-    EmptyStateComponent,
     FalhaDeLeituraComponent,
     ListFooterComponent,
     PageHeaderComponent,

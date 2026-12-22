@@ -15,7 +15,7 @@ export const CATALOGO: ReadonlyMap<string, AtoDoCatalogo> = new Map([
 export { umaFaseDoCronograma as fase } from '../../shared/fase-do-cronograma.testing';
 
 const RECURSO_PADRAO: RecursoDaFase = {
-  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+  regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
   regraVersao: 'v1',
   ...PARAMETROS_COM_INSTANCIA_SUPERIOR,
   atoAncoraCodigo: 'RESULTADO_PRELIMINAR',

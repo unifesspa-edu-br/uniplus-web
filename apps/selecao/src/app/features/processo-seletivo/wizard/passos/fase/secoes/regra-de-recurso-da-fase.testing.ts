@@ -10,7 +10,7 @@ import { prefixoDoRecursoDaFase } from '../ids-da-fase';
 export const PREFIXO = prefixoDoRecursoDaFase(ID_AVALIACAO);
 
 export const REGRA: RecursoDaFase = {
-  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+  regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
   regraVersao: 'v1',
   atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
   ...PARAMETROS_COM_INSTANCIA_SUPERIOR,

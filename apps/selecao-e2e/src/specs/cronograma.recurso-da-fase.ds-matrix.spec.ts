@@ -25,22 +25,22 @@ const PRODUTO = {
 };
 
 const REGRA_DO_RECURSO = {
-  codigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-  versao: '1.0',
+  codigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
+  versao: 'v1',
   hash: 'hash-r1',
 };
 
 const PROCEDIMENTO_COM_SUGESTAO = {
   tipoDeDecisao: { codigo: 'CLASSIFICACAO', rotulo: 'Classificação' },
   alvo: null,
-  regra: { codigo: 'RECURSO-NOTA-RECALCULADA', versao: '1.0', hash: 'hash-p1' },
+  regra: { codigo: 'RECURSO-NOTA-RECALCULADA', versao: 'v1', hash: 'hash-p1' },
   sugestao: 'RECURSO-NOTA-RECALCULADA-PELA-BANCA',
 };
 
 const PROCEDIMENTO_SEM_SUGESTAO = {
   tipoDeDecisao: { codigo: 'NOTA_DA_ETAPA', rotulo: 'Nota da etapa' },
   alvo: null,
-  regra: { codigo: 'RECURSO-MANTEM-NOTA', versao: '1.0', hash: 'hash-p2' },
+  regra: { codigo: 'RECURSO-MANTEM-NOTA', versao: 'v1', hash: 'hash-p2' },
   sugestao: null,
 };
 
