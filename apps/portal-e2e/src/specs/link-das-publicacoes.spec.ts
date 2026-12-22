@@ -57,9 +57,14 @@ test('permite nova tentativa após falha de comunicação', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Processo fora da página' })).toBeVisible();
 });
 
-test('mantém o conteúdo acessível com zoom e confirma a cópia', async ({ page, context }) => {
+test('mantém o conteúdo acessível com zoom e confirma a cópia', async ({
+  page,
+  context,
+  browserName,
+}) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await context.grantPermissions(['clipboard-write']);
+  // Só o Chromium pede permissão para escrever na área de transferência; os outros recusam o pedido.
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-write']);
   await simularListaDeProcessos(page);
   await simularProcessoCompartilhado(page, true);
   await page.goto('/processos?publicacoes=fora-da-pagina#certames-lista');
