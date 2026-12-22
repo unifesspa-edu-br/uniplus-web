@@ -19,6 +19,9 @@ describe('CalendarioMensalComponent', () => {
     );
     fixture.componentRef.setInput('previa', null);
     fixture.componentInstance.diaEscolhido.subscribe((celula) => escolhidos.push(celula));
+    fixture.componentInstance.previaChange.subscribe((data) =>
+      fixture.componentRef.setInput('previa', data),
+    );
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -63,7 +66,7 @@ describe('CalendarioMensalComponent', () => {
     expect(fixture.componentInstance.previa()).toBe('2026-04-05');
 
     dia.blur();
-    fixture.componentInstance.previa.set('2026-04-05');
+    fixture.componentRef.setInput('previa', '2026-04-05');
     dia.dispatchEvent(new MouseEvent('mouseleave'));
     expect(fixture.componentInstance.previa()).toBeNull();
   });

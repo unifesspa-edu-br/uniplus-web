@@ -1,100 +1,15 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
+import { expect, test, type Page } from '@playwright/test';
 import { assertSemViolacoesGraves } from '../support/a11y';
-
-type VisualTheme = 'light' | 'dark' | 'contrast';
-
-const CALENDARIO_ID = '019ff7ee-3c00-7976-860c-eb2f61c9b3d1';
-
-const CORS_HEADERS = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-  'access-control-allow-headers': 'authorization, content-type, accept, idempotency-key',
-};
-
-/**
- * Dataset cruzando dois anos, com um dia de múltiplas ocorrências (CA-09) —
- * cobre a grade mensal e o drawer introduzidos pela #525.
- */
-const CALENDARIO = {
-  id: CALENDARIO_ID,
-  versaoDoCalendario: '2026.1',
-  inicioDaCobertura: '2026-01-01',
-  fimDaCobertura: '2027-12-31',
-  vigente: true,
-  criadoEm: '2026-08-13T12:00:00Z',
-  diasNaoUteis: [
-    {
-      id: '019ff7ee-3c00-7976-860c-eb2f61c9b301',
-      abrangencia: { codigo: 'MUNICIPAL', rotulo: 'Municipal' },
-      municipioIbge: '1504208',
-      municipioNome: 'Marabá',
-      municipioUf: 'PA',
-      uf: null,
-      data: '2026-04-05',
-      descricao: 'Aniversário de Marabá',
-    },
-    {
-      id: '019ff7ee-3c00-7976-860c-eb2f61c9b302',
-      abrangencia: { codigo: 'NACIONAL', rotulo: 'Nacional' },
-      municipioIbge: null,
-      municipioNome: null,
-      municipioUf: null,
-      uf: null,
-      data: '2026-11-15',
-      descricao: 'Proclamação da República',
-    },
-    {
-      id: '019ff7ee-3c00-7976-860c-eb2f61c9b303',
-      abrangencia: { codigo: 'INSTITUCIONAL', rotulo: 'Institucional' },
-      municipioIbge: null,
-      municipioNome: null,
-      municipioUf: null,
-      uf: null,
-      data: '2026-11-15',
-      descricao: 'Aniversário da Unifesspa',
-    },
-    {
-      id: '019ff7ee-3c00-7976-860c-eb2f61c9b304',
-      abrangencia: { codigo: 'NACIONAL', rotulo: 'Nacional' },
-      municipioIbge: null,
-      municipioNome: null,
-      municipioUf: null,
-      uf: null,
-      data: '2027-01-01',
-      descricao: 'Confraternização Universal',
-    },
-    {
-      id: '019ff7ee-3c00-7976-860c-eb2f61c9b305',
-      abrangencia: { codigo: 'INSTITUCIONAL', rotulo: 'Institucional' },
-      municipioIbge: null,
-      municipioNome: null,
-      municipioUf: null,
-      uf: null,
-      data: '2026-06-17',
-      // Token único sem espaço, até o limite de 200 caracteres aceito pelo
-      // formulário de criação — prova que a prévia quebra a linha em vez de
-      // vazar do max-width (CA-06/CA-12).
-      descricao: 'A'.repeat(180),
-    },
-  ],
-} as const;
+import {
+  CALENDARIO,
+  CALENDARIO_ID,
+  CORS_HEADERS,
+  prepararCalendarioSimulado,
+} from '../support/calendario-simulado';
 
 test.describe('Calendário de dias úteis — visualização mensal e drawer (#525)', () => {
   test.beforeEach(async ({ page }, testInfo) => {
-    const theme = metadataTheme(testInfo);
-    await mockConfiguracaoRuntimeConfig(page);
-    await page.addInitScript((dsTheme: VisualTheme) => {
-      window.localStorage.setItem(
-        'uniplus.a11y',
-        JSON.stringify({
-          theme: dsTheme === 'contrast' ? 'auto' : dsTheme,
-          contrast: dsTheme === 'contrast',
-          fontMode: 'default',
-        }),
-      );
-    }, theme);
-    await mockCalendarioApi(page);
+    await prepararCalendarioSimulado(page, testInfo);
   });
 
   test('exibe os 12 meses de cada ano do dataset, em ordem cronológica de janeiro a dezembro (CA-01, CA-02, CA-03, CA-05)', async ({
@@ -360,36 +275,10 @@ test.describe('Calendário de dias úteis — visualização mensal e drawer (#5
   });
 });
 
-async function mockCalendarioApi(page: Page): Promise<void> {
-  await page.route(
-    /\/api\/configuracao\/calendarios-dias-uteis\/[^/?]+$/,
-    async (route, request) => {
-      if (request.method() === 'OPTIONS') {
-        await route.fulfill({ status: 204, headers: CORS_HEADERS });
-        return;
-      }
-      if (request.method() !== 'GET') {
-        await route.continue();
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
-        body: JSON.stringify(CALENDARIO),
-      });
-    },
-  );
-}
-
 async function assertNoHorizontalOverflow(page: Page): Promise<void> {
   const viewport = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
   }));
   expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
-}
-
-function metadataTheme(testInfo: TestInfo): VisualTheme {
-  const theme = testInfo.project.metadata['theme'];
-  return theme === 'dark' || theme === 'contrast' ? theme : 'light';
 }
