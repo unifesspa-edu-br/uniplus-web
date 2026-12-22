@@ -5,7 +5,7 @@ import {
   HttpResourceRequest,
   httpResource,
 } from '@angular/common/http';
-import { ResourceStatus, Signal, computed } from '@angular/core';
+import { ResourceStatus, Signal, WritableSignal, computed, signal } from '@angular/core';
 import { ApiResult } from './api-result';
 import { ProblemDetails } from './problem-details';
 
@@ -87,9 +87,16 @@ export interface UseApiResourceRef<T> {
   hasValue(): boolean;
   /**
    * Força nova execução do `requestFn` atual (mesma URL/dependências
-   * reativas). Útil pós-mutação (ex.: refetch após `POST publicar`).
+   * reativas). Com uma leitura em andamento, devolve `false` e não faz nada;
+   * depois de uma mutação, use `reler()`.
    */
   reload(): boolean;
+  /**
+   * Consulta de novo mesmo com uma leitura em andamento, que é cancelada: ela
+   * pode ter partido antes do que acabou de ser gravado. Sem leitura em
+   * andamento, mantém o valor atual até a resposta chegar.
+   */
+  reler(): void;
   /** Cleanup manual; o `DestroyRef` do contexto de injeção faz isto sozinho. */
   destroy(): void;
 }
@@ -155,8 +162,24 @@ export function useApiResource<T>(
   request: () => string | HttpResourceRequest | undefined,
   options?: Omit<HttpResourceOptions<ApiResult<T>, unknown>, 'defaultValue' | 'parse'>,
 ): UseApiResourceRef<T> {
-  const resource = httpResource<ApiResult<T>>(() => comoRequisicao(request()), options);
-  return { ...sinaisDoEnvelope(resource), ...repasseDoResource(resource) };
+  const releiturasPedidas = signal(0);
+  const resource = httpResource<ApiResult<T>>(() => {
+    releiturasPedidas();
+    return comoRequisicao(request());
+  }, options);
+  return {
+    ...sinaisDoEnvelope(resource),
+    ...repasseDoResource(resource),
+    reler: () => relerRecurso(resource, releiturasPedidas),
+  };
+}
+
+/** `reload()` mantém o valor; só quando ele é recusado é que um pedido novo cancela o anterior. */
+function relerRecurso(
+  resource: HttpResourceRef<unknown>,
+  releiturasPedidas: WritableSignal<number>,
+): void {
+  if (!resource.reload()) releiturasPedidas.update((quantidade) => quantidade + 1);
 }
 
 function comoRequisicao(
@@ -167,7 +190,7 @@ function comoRequisicao(
 
 function repasseDoResource<T>(
   resource: HttpResourceRef<ApiResult<T> | undefined>,
-): Omit<UseApiResourceRef<T>, 'value' | 'data' | 'problem'> {
+): Omit<UseApiResourceRef<T>, 'value' | 'data' | 'problem' | 'reler'> {
   return {
     isLoading: resource.isLoading,
     status: resource.status,
