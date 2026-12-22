@@ -1,3 +1,4 @@
+import { campoDasVagasNaRecusa } from '../vagas/ida-ao-campo-das-vagas';
 import { passoDaRecusaDasEdicoes } from './destino-das-pendencias';
 import { describe, expect, it } from 'vitest';
 
@@ -56,6 +57,38 @@ describe('destino de cada pendência no painel', () => {
     'regra_citada_preenchimentoDasVagas.regraDoMomentoDoRemanejamento',
   ])('leva a pendência de preenchimento das vagas %s ao passo Vagas', (codigo) => {
     expect(rotuloDoItem(codigo, 'preenchimento_das_vagas')).toBe('Vagas');
+  });
+
+  it.each([
+    ['uniplus.selecao.preenchimento_das_vagas.regra_do_momento_obrigatoria', 'momento'],
+    [
+      'uniplus.selecao.preenchimento_das_vagas.regra_do_momento_obrigatoria:preenchimentoDasVagas',
+      'momento',
+    ],
+    ['regra_citada_preenchimentoDasVagas.regraDoMomentoDoRemanejamento', 'momento'],
+    [
+      'uniplus.selecao.preenchimento_das_vagas.nao_declarado:preenchimentoDasVagas',
+      'preenchimento',
+    ],
+  ])('a pendência %s leva ao campo %s do passo Vagas', (codigo, campo) => {
+    expect(pendente(codigo, 'preenchimento_das_vagas').campoDasVagas).toBe(campo);
+  });
+
+  it('a pendência de outra dimensão não leva a campo do preenchimento das vagas', () => {
+    expect(
+      pendente('distribuicao_vagas_ausente', 'distribuicao_vagas').campoDasVagas,
+    ).toBeUndefined();
+  });
+
+  it.each([
+    ['/preenchimentoDasVagas/regraDoMomentoDoRemanejamento', 'momento'],
+    ['preenchimentoDasVagas.regraDoMomentoDoRemanejamento', 'momento'],
+    ['/preenchimentoDasVagas', 'preenchimento'],
+    ['preenchimentoDasVagas.ordemDeOcupacao[1]', 'preenchimento'],
+    ['/distribuicaoVagas/0', null],
+    ['', null],
+  ])('a recusa do campo "%s" leva ao campo %s', (campo, destino) => {
+    expect(campoDasVagasNaRecusa(campo)).toBe(destino);
   });
 
   it('leva o aviso de preenchimento das vagas ao passo Vagas', () => {

@@ -9,6 +9,7 @@ import { orientacaoDependeDoPasso } from '../destino-das-pendencias';
 import { rotuloDaDimensao } from '../grupos-da-revisao';
 import { ProntidaoDaPublicacao } from '../prontidao-da-publicacao.service';
 import { ConferenciaDaPublicacao } from '../servicos/conferencia-da-publicacao.service';
+import { irAoCampoDasVagas, type CampoDasVagas } from '../../vagas/ida-ao-campo-das-vagas';
 
 /** O checklist estrutural da publicação, agrupado por dimensão, com o atalho para o passo que resolve cada pendência. */
 @Component({
@@ -39,6 +40,11 @@ export class ConformidadeEstruturalComponent {
   protected readonly rotuloDaDimensao = rotuloDaDimensao;
   protected readonly orientacaoDependeDoPasso = orientacaoDependeDoPasso;
   protected readonly passoDaRevisao = rotuloDoPassoNaTela('Revisão e publicação');
+
+  protected resolver(passo: number, campoDasVagas?: CampoDasVagas): void {
+    if (campoDasVagas) return irAoCampoDasVagas(this.store, campoDasVagas);
+    this.store.goTo(passo);
+  }
 
   /** Dois cliques seguidos pedem a mesma leitura: o segundo espera a primeira. */
   protected atualizar(): void {

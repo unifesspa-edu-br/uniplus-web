@@ -1,6 +1,12 @@
 @if (estado.distribuicoes().length > 0) {
-  <fieldset class="step-card" [attr.aria-describedby]="parada.idDoMotivo()">
+  <fieldset
+    class="step-card"
+    id="preenchimento-das-vagas"
+    tabindex="-1"
+    [attr.aria-describedby]="descricaoDaSecao()"
+  >
     <legend>Preenchimento das vagas</legend>
+    <ui-recusa-do-campo id="preenchimento-recusa" [recusas]="recusasDoBloco()" />
     @for (recusa of escolha.recusasDe('geral'); track $index) {
       <div class="alert alert--error" role="alert">{{ recusa.texto }}</div>
     }
@@ -97,20 +103,22 @@
           }
         }
       }
-      @if (escolha.opcoes().momento.length > 0) {
+      @if (momentoNaTela()) {
         <sel-regra-do-preenchimento
           legenda="Momento do remanejamento"
+          prefixoDoId="preenchimento-momento"
+          textoSemOpcoes="O catálogo não tem regra do momento do remanejamento. Ela precisa ser cadastrada antes da publicação."
           [opcoes]="escolha.opcoes().momento"
           [instrucao]="avisoDoMomento()"
           [desabilitado]="parada.parada()"
           [escolhida]="escolha.escolha().regraDoMomento"
-          [aceitaSemRegra]="true"
-          [recusas]="converter(escolha.recusasDe('momento'))"
+          [pedeEscolhaComOpcaoUnica]="true"
+          [recusas]="recusasDoMomento()"
           (escolher)="escolha.escolher('momento', $event)"
         />
       }
       @if (gravacaoAbertaIndisponivel()) {
-        <p>
+        <p id="preenchimento-limitacao" tabindex="-1" [attr.aria-describedby]="idDaRecusaDoBloco()">
           O preenchimento das vagas ainda não pode ser gravado quando as modalidades são escolhidas
           pelo processo (regra «Distribuição institucional»). Sem ele, a publicação do processo é
           recusada. Para publicar agora, escolha uma regra de distribuição que já determina as

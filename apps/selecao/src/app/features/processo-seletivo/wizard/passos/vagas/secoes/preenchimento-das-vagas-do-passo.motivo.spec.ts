@@ -79,6 +79,7 @@ function montar() {
     emConsulta: signal(false),
     aceitaEdicao: signal(true),
     remoteSnapshot: signal<object | null>(null),
+    campoDasVagasEmFoco: signal(null),
   };
   const estado = { distribuicoes: signal<object[]>([{}]) };
   configurar(escolha, store, estado);
@@ -136,7 +137,7 @@ describe('Motivo da indisponibilidade', () => {
       'motivo-teste',
     );
     const radios = p.tela.querySelectorAll<HTMLInputElement>('input[type="radio"]');
-    expect(radios).toHaveLength(7);
+    expect(radios).toHaveLength(6);
     expect(Array.from(radios).every((radio) => radio.disabled)).toBe(true);
   });
 });

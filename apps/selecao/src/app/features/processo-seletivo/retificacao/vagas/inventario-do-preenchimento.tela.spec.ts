@@ -27,15 +27,14 @@ const casos = documentos.flatMap((estados) =>
 );
 
 function esperado(parte: Parte, estado: Estado, extra = false) {
-  const radio =
-    extra || (parte === 'momento' ? estado !== 'SEM_REGRA' : estado === 'FORA_COM_SUBSTITUTA');
+  const momentoComOpcao =
+    parte === 'momento' && estado !== 'SEM_REGRA' && estado !== 'FORA_SEM_SUBSTITUTA';
+  const radio = extra || momentoComOpcao || estado === 'FORA_COM_SUBSTITUTA';
   const texto = estado.startsWith('FORA_')
     ? 'Regra atual do processo, que não está mais entre as opções: X, versão 1.'
-    : estado === 'SEM_REGRA'
-      ? 'Sem regra de momento'
-      : radio
-        ? ''
-        : `ANTIGA_${parte} — versão 1`;
+    : radio
+      ? ''
+      : `ANTIGA_${parte} — versão 1`;
   return { radio, texto, semOpcoes: parte !== 'momento' && estado === 'FORA_SEM_SUBSTITUTA' };
 }
 
@@ -58,15 +57,15 @@ it.each(casos)('$nome', ({ estados, parte }) => {
   conferir(montarTela(estados), parte, estados[parte]);
 });
 
-it('mostra a regra de momento gravada e somente a opção sem regra quando o catálogo está vazio', () => {
+it('mostra a regra de momento gravada sem controle quando o catálogo está vazio', () => {
   const tela = montarTela({
     ocupacao: 'DISPONIVEL',
     quadro: 'DISPONIVEL',
     momento: 'FORA_SEM_SUBSTITUTA',
   });
   const grupo = tela.querySelector('[data-grupo-foco="momento"]');
-  expect(grupo?.querySelectorAll('input[type="radio"]')).toHaveLength(1);
-  expect(grupo?.textContent).toContain('Sem regra de momento');
+  expect(grupo?.querySelector('input[type="radio"]')).toBeNull();
+  expect(grupo?.textContent).toContain('O catálogo não tem regra do momento do remanejamento.');
   expect(grupo?.textContent).toContain(
     'Regra atual do processo, que não está mais entre as opções: X, versão 1.',
   );

@@ -196,30 +196,19 @@ function clicarRegra(tela: HTMLElement, grupo: string) {
   radio.click();
 }
 
-function conferirMomento(
-  edicao: RetificacaoEmEdicao,
-  bloco: ReturnType<typeof prepararMomento>['bloco'],
-) {
-  const resultado = edicao.documento()?.preenchimentoDasVagas;
-  expect(resultado?.regraDoMomentoDoRemanejamento ?? null).toBeNull();
-  expect(resultado?.regraDeOcupacao).toEqual({ codigo: 'O', versao: '1' });
-  expect(resultado?.quadroDeRemanejamento).toEqual(bloco.quadroDeRemanejamento);
-}
-
 it.each([false, true])(
-  'retira o momento sem catálogo com ocupação indisponível: %s',
+  'não oferece retirar o momento sem regra no catálogo, com ocupação indisponível: %s',
   (indisponivel) => {
     const { edicao, bloco } = prepararMomento(indisponivel);
     const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
     fixture.detectChanges();
-    clicarRegra(fixture.nativeElement, 'momento');
-    fixture.detectChanges();
-    if (indisponivel) {
-      expect(edicao.documento()?.preenchimentoDasVagas).toEqual(bloco);
-      clicarRegra(fixture.nativeElement, 'ocupacao');
-      fixture.detectChanges();
-    }
-    conferirMomento(edicao, bloco);
+    const grupo = fixture.nativeElement.querySelector('[data-grupo-foco="momento"]');
+    expect(grupo.querySelector('input')).toBeNull();
+    expect(grupo.textContent).toContain('não está mais entre as opções');
+    expect(grupo.textContent).toContain(
+      'O catálogo não tem regra do momento do remanejamento. Ela precisa ser cadastrada antes da publicação.',
+    );
+    expect(edicao.documento()?.preenchimentoDasVagas).toEqual(bloco);
   },
 );
 
@@ -288,6 +277,19 @@ it.each([
   const tela = telaComRecusas([novaRecusa('/preenchimentoDasVagas', codigo)]);
   expect(tela.querySelector('[role="alert"]')?.textContent).toContain('Mensagem da recusa');
 });
+
+it.each([
+  ['/preenchimentoDasVagas', 'preenchimento_das_vagas.nao_declarado'],
+  ['/preenchimentoDasVagas/regraDoMomentoDoRemanejamento', 'regra_do_momento_obrigatoria'],
+])(
+  'com modalidades escolhidas pelo processo, mostra a recusa de %s junto da limitação',
+  (campo, codigo) => {
+    aberta.set(true);
+    const tela = telaComRecusas([novaRecusa(campo, codigo)]);
+    expect(tela.textContent).toContain('Mensagem da recusa');
+    expect(tela.textContent).toContain('pelo processo (regra «Distribuição institucional»)');
+  },
+);
 
 it('não mostra recusas de outra seção', () => {
   expect(telaComRecusas([novaRecusa('/datas/inicio')]).textContent).not.toContain(

@@ -21,7 +21,7 @@ export function avisoDaRegraDoMomento(
   opcoesDeMomento: readonly RegraCatalogoDto[],
 ): string | null {
   return opcoesDeMomento.length > 0 && !encontrar(regraEscolhida, opcoesDeMomento)
-    ? 'Escolha a regra do momento do remanejamento.'
+    ? 'Escolha a regra do momento do remanejamento. Ela é necessária para publicar.'
     : null;
 }
 

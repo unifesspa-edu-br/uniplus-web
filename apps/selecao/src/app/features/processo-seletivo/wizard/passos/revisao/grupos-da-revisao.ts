@@ -1,6 +1,7 @@
 import type { ReferenciaAoSuporte } from '@uniplus/shared-core/http';
 import type { AvisoConformidadeDto, ItemConformidadeDto } from '@uniplus/shared-data/selecao';
 
+import { campoDasVagasNaPendencia, type CampoDasVagas } from '../vagas/ida-ao-campo-das-vagas';
 import { destinoDoItem, passoPeloRotulo } from './destino-das-pendencias';
 
 /** Item de conformidade agrupado por `dimensao`: a navegação da Revisão é por este campo, nunca por texto. */
@@ -22,6 +23,8 @@ export interface ItemDaRevisao {
   readonly passo: { readonly indice: number; readonly nome: string } | null;
   /** O código que a pessoa informa ao suporte; `null` quando o item não depende só dele. */
   readonly referencia: ReferenciaAoSuporte | null;
+  /** O campo do passo Vagas a que o botão leva; ausente quando o botão só abre o passo. */
+  readonly campoDasVagas?: CampoDasVagas;
 }
 
 export interface GrupoDaRevisao {
@@ -118,19 +121,25 @@ function idDoItem(codigo: string, parte: 'mensagem' | 'orientacao'): string {
 }
 
 function comoItemDaRevisao(item: ItemConformidadeDto): ItemDaRevisao {
-  const { codigo, mensagem, ok } = item;
-  const idDaMensagem = idDoItem(codigo, 'mensagem');
-  if (ok) {
-    return { codigo, mensagem, ok, idDaMensagem, orientacao: null, passo: null, referencia: null };
-  }
+  const { codigo, mensagem, ok, dimensao } = item;
+  const base = { codigo, mensagem, ok, idDaMensagem: idDoItem(codigo, 'mensagem') };
+  if (ok) return { ...base, orientacao: null, passo: null, referencia: null };
+  const campoDasVagas = campoDasVagasNaPendencia(codigo, dimensao) ?? undefined;
+  return { ...base, ...saidaDaPendencia(codigo, dimensao), campoDasVagas };
+}
 
-  const destino = destinoDoItem(codigo, item.dimensao);
+/** O que o painel oferece para resolver a pendência: orientação, passo e referência ao suporte. */
+function saidaDaPendencia(
+  codigo: string,
+  dimensao: string,
+): Pick<ItemDaRevisao, 'orientacao' | 'passo' | 'referencia'> {
+  const destino = destinoDoItem(codigo, dimensao);
   const texto = destino?.orientacao;
   const orientacao = texto === undefined ? null : { id: idDoItem(codigo, 'orientacao'), texto };
   const passo = destino?.passo == null ? null : passoPeloRotulo(destino.passo);
   const referencia: ReferenciaAoSuporte | null =
     destino !== null && 'paraOSuporte' in destino ? { origem: 'tela', codigo } : null;
-  return { codigo, mensagem, ok, idDaMensagem, orientacao, passo, referencia };
+  return { orientacao, passo, referencia };
 }
 
 /** Os grupos do checklist com o que o painel mostra de cada item, calculado uma vez. */

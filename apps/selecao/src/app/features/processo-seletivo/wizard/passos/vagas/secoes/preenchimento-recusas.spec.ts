@@ -51,6 +51,7 @@ function configurar(escolha: object) {
           emConsulta: signal(false),
           aceitaEdicao: signal(true),
           remoteSnapshot: signal(null),
+          campoDasVagasEmFoco: signal(null),
         },
       },
       { provide: EstadoDoPassoDeVagas, useValue: { distribuicoes: signal([{}]) } },

@@ -2,6 +2,7 @@ import { nomeDoIrAoCampo } from '../../../shared/recusas/nome-do-ir-ao-campo';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 
+import type { WizardDraft } from '../../../modelos/rascunho.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { lugarDaRecusaDaPublicacao } from '../../../shared/recusas/lugar-da-recusa-da-publicacao';
 import {
@@ -10,8 +11,22 @@ import {
   type RecusaDaPublicacao,
 } from '../../../shared/recusas/recusas-da-publicacao.service';
 import { eRecusaDaProvaPresencial } from '../../prova-presencial/recusas-da-publicacao-na-prova-presencial.service';
+import { campoDasVagasNaRecusa, irAoCampoDasVagas } from '../../vagas/ida-ao-campo-das-vagas';
 import { passoDaRecusaDasEdicoes, passoPeloRotulo } from '../destino-das-pendencias';
 import { ondeCorrigirARecusaDoPedido } from '../onde-corrigir-a-recusa';
+
+function temCampoNaTela(
+  recusa: RecusaDaPublicacao,
+  cronograma: WizardDraft['cronograma'],
+): boolean {
+  const lugar = lugarDaRecusaDaPublicacao(recusa, cronograma);
+  return (
+    passoDaRecusaDasEdicoes(recusa.codigo, recusa.campo) !== null ||
+    eRecusaDaProvaPresencial(recusa) ||
+    campoDasVagasNaRecusa(recusa.campo) !== null ||
+    (lugar !== null && lugar.tipo !== 'passo')
+  );
+}
 
 /**
  * As causas (`errors[]`) da última publicação recusada, na ordem em que a API as deu, cada uma com
@@ -45,20 +60,18 @@ export class RecusasDaPublicacaoComponent {
   protected readonly itens = computed(() => {
     const cronograma = this.store.draft().cronograma;
     return this.recusasDoServidor.recusas().map((recusa) => {
-      const lugar = lugarDaRecusaDaPublicacao(recusa, cronograma);
       return {
         recusa,
         passoDasEdicoes: passoDaRecusaDasEdicoes(recusa.codigo, recusa.campo),
         ondeCorrigir: ondeCorrigirARecusaDoPedido(recusa.campo),
-        comCampo:
-          passoDaRecusaDasEdicoes(recusa.codigo, recusa.campo) !== null ||
-          eRecusaDaProvaPresencial(recusa) ||
-          (lugar !== null && lugar.tipo !== 'passo'),
+        comCampo: temCampoNaTela(recusa, cronograma),
       };
     });
   });
 
   protected irAoCampo(recusa: RecusaDaPublicacao): void {
+    const campoDasVagas = campoDasVagasNaRecusa(recusa.campo);
+    if (campoDasVagas !== null) return irAoCampoDasVagas(this.store, campoDasVagas);
     const passoDasEdicoes = passoDaRecusaDasEdicoes(recusa.codigo, recusa.campo);
     if (passoDasEdicoes === null) this.recusasDoServidor.destino.set(recusa);
     const passo =

@@ -12,6 +12,7 @@ export function reiniciarAuxiliaresDosPassos(store: ProcessoSeletivoStore): void
   store.aplicacoesDeModeloEmAberto.set(new Map());
   store.avisoDocumentos.set(null);
   store.documentosExigidosAguardandoFormulario.set(false);
+  store.campoDasVagasEmFoco.set(null);
 }
 
 /** O que o servidor tem dos campos gravados um a um. */

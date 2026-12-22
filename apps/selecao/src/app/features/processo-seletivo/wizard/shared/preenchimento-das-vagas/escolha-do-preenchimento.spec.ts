@@ -104,7 +104,7 @@ describe('escolhas do preenchimento', () => {
 
 describe('aviso da regra do momento', () => {
   it('avisa quando há opção e falta uma versão disponível', () => {
-    const aviso = 'Escolha a regra do momento do remanejamento.';
+    const aviso = 'Escolha a regra do momento do remanejamento. Ela é necessária para publicar.';
     expect(avisoDaRegraDoMomento(null, [momento])).toBe(aviso);
     expect(avisoDaRegraDoMomento(undefined, [momento])).toBe(aviso);
     expect(avisoDaRegraDoMomento({ codigo: 'momento', versao: '2' }, [momento])).toBe(aviso);
