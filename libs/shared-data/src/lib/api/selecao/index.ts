@@ -65,6 +65,8 @@ export {
 export { rotuloDoSentido, SENTIDOS_DE_DECISAO, type SentidoDeDecisao } from './sentidos-de-decisao';
 export { OFERTA_NAO_IDENTIFICADA, ofertasEmOrdem, type OfertaExibida } from './ofertas-escolhidas';
 export { InscricoesApi } from './inscricoes.api';
+export { RecursosDaInscricaoApi, type IdentificacaoDoRecurso } from './recursos.api';
+export type * from './recursos.contrato';
 export { formulariosDaInscricaoRequest } from './formularios-da-inscricao.request';
 export { ArquivosDaInscricaoDoProcessoApi } from './arquivos-da-inscricao-do-processo.api';
 export { CamposDaInscricaoDoProcessoApi } from './campos-da-inscricao-do-processo.api';
