@@ -18,6 +18,12 @@ const PARAGRAFOS =
   'Peço a revisão da classificação.\n\nA nota da redação não confere com o boletim.';
 const PARAGRAFOS_ALTERADOS = `${PARAGRAFOS}\n\nAcrescento o pedido de recontagem.`;
 
+/** Emoji conta dois caracteres e quebra de linha conta um, na tela e no servidor. */
+const COMECO_COM_EMOJI = 'Nota \u{1F600}\n\n';
+/** O texto com o tamanho pedido pela regra, entre espaços e quebras que ela não conta. */
+const textoDoTamanho = (tamanho: number): string =>
+  `  \n${COMECO_COM_EMOJI}${'x'.repeat(tamanho - COMECO_COM_EMOJI.length)}\n `;
+
 const enderecoDoRecurso = ({ processoId, prazoId }: ProcessoDeRecurso) =>
   `/inscricao/${processoId}/recursos/${prazoId}`;
 
@@ -100,6 +106,20 @@ test.describe('recurso contra a API real', () => {
     await conferirComprovante(page, 2, PARAGRAFOS_ALTERADOS);
     await conferirSemViolacaoDeAcessibilidade(page);
   });
+
+  for (const [limite, tamanho, restantes] of [
+    ['mínimo', 20, '4.980'],
+    ['máximo', 5000, '0'],
+  ] as const) {
+    test(`o servidor aceita o texto que a tela conta no ${limite}`, async ({ page }) => {
+      await entrarComo(page, 'fernanda.drumond', enderecoDoRecurso(aberto));
+      await marcarAClassificacao(page);
+      await campoDaJustificativa(page).fill(textoDoTamanho(tamanho));
+      await expect(page.getByText(`Caracteres restantes: ${restantes} de 5.000.`)).toBeVisible();
+      await enviar(page);
+      await expect(page).toHaveURL(/\/versoes\/\d+$/);
+    });
+  }
 
   test('a segunda aba com versão antiga é recusada e não perde o texto', async ({
     page,
