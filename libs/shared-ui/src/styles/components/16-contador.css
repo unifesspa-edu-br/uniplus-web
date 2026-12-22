@@ -10,6 +10,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  flex-shrink: 0;
+  white-space: nowrap;
   min-width: 1.5rem;
   height: 1.5rem;
   padding-inline: var(--space-2);

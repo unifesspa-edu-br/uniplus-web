@@ -105,6 +105,7 @@ body.ui-overlay-open {
 }
 .uni-drawer__nav a,
 .uni-drawer__account a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
