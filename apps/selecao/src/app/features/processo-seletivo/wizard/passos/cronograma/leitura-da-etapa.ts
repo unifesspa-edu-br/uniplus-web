@@ -12,7 +12,7 @@ import { rotuloDaFormaDeAvaliacao } from '../../shared/forma-de-avaliacao';
 import { decimalLido, textoDaSoma } from '../../shared/itens-de-avaliacao';
 import { leituraDoCampoDecimal } from '../../shared/numero-do-campo';
 import { identificacaoDaBanca } from '../../shared/bancas/lista-de-bancas';
-import { descricaoDaBanca } from '../../shared/deliberacao/descricao-da-regra';
+import { bancaLida, type BancaLida } from '../../shared/bancas/banca-lida';
 import { parametrosEmTexto } from '../../shared/configuracao-do-recurso/leitura-dos-parametros';
 import type { CatalogoDeAtos } from './catalogos/catalogo-de-atos.service';
 import type { CatalogoDeTiposDeEtapa } from './catalogos/catalogo-de-tipos-de-etapa.service';
@@ -172,11 +172,9 @@ function avaliacaoLida(grupo: FormGroup<EtapaForm>, tipos: TiposDeEtapa) {
   };
 }
 
-function bancasLidas(controles: EtapaForm): readonly string[] {
+function bancasLidas(controles: EtapaForm): readonly BancaLida[] {
   const bancas = controles.bancas.value;
-  return bancas.map(
-    (banca) => `${identificacaoDaBanca(bancas, banca, '')} — ${descricaoDaBanca(banca)}`,
-  );
+  return bancas.map((banca) => bancaLida(identificacaoDaBanca(bancas, banca, ''), banca));
 }
 
 function publicacoesLidas(

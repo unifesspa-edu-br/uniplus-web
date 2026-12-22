@@ -1,7 +1,6 @@
 import { ConsequenciaDaAusenciaComponent } from '../../../shared/bancas/consequencia-da-ausencia.component';
 import type { BancaDeclarada } from '../../../modelos/banca.models';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 import type {
   BancaRequeridaDaFase,
@@ -14,7 +13,8 @@ import {
   identificacaoDaBanca,
 } from '../../../shared/bancas/lista-de-bancas';
 import type { RecusasDasBancas } from '../../../shared/bancas/recusas-das-bancas';
-import { descricaoDaBanca } from '../../../shared/deliberacao/descricao-da-regra';
+import { bancaLida, type BancaLida } from '../../../shared/bancas/banca-lida';
+import { BancasEmConsultaComponent } from '../../../shared/bancas/bancas-em-consulta.component';
 import { errosDaBancaPorCampo } from '../../../shared/deliberacao/recusas-da-regra';
 import { RegraDeDeliberacaoComponent } from '../../../shared/deliberacao/regra-de-deliberacao.component';
 import type { RecusaOrdenada } from '../../../shared/recusas/ordem-das-recusas';
@@ -30,7 +30,7 @@ import { FaseEmEdicao } from '../fase-em-edicao';
     ConsequenciaDaAusenciaComponent,
     ListaDeBancasComponent,
     RecusasDoCampoComponent,
-    ValorEmConsultaComponent,
+    BancasEmConsultaComponent,
     RegraDeDeliberacaoComponent,
   ],
   templateUrl: './bancas-da-fase.component.html',
@@ -62,13 +62,13 @@ export class BancasDaFaseComponent {
     return { bancas: this.bancas.map((banca) => this.descreverBanca(banca)) };
   }
 
-  private descreverBanca(banca: BancaRequeridaDaFase): string {
+  private descreverBanca(banca: BancaRequeridaDaFase): BancaLida {
     const nomes = banca.categoriasDocumentoIds.map(
       (id) => this.categorias().find((categoria) => categoria.id === id)?.nome ?? id,
     );
     const nome = identificacaoDaBanca(this.bancas, banca, '');
     const candidatos = nomes.length === 0 ? nome : `${nome} — julga ${nomes.join(', ')}`;
-    return `${candidatos} — ${descricaoDaBanca(banca)}`;
+    return bancaLida(candidatos, banca);
   }
 
   get bancas(): readonly BancaRequeridaDaFase[] {

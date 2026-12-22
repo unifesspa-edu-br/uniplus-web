@@ -152,12 +152,14 @@
             [valor]="etapa.periodo"
           />
         }
-        <ui-valor-em-consulta
-          class="form-grid__full"
-          rotulo="Quem julga esta etapa"
-          seVazio="Nenhuma banca"
-          [valor]="etapa.bancas"
-        />
+        <div class="form-grid__full">
+          <h4 class="label" [attr.id]="'cr-bancas-etapa-' + linha.indice">Quem julga esta etapa</h4>
+          <sel-bancas-em-consulta
+            [rotuladoPor]="'cr-bancas-etapa-' + linha.indice"
+            seVazio="Nenhuma banca"
+            [bancas]="etapa.bancas"
+          />
+        </div>
         @if (!etapa.notaDoEnem) {
           <ui-valor-em-consulta
             class="form-grid__full"

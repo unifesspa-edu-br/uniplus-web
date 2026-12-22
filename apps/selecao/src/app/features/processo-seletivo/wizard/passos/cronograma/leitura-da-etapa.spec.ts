@@ -281,7 +281,7 @@ describe('etapa lida na consulta', () => {
       ],
     });
 
-    expect(bancas).toEqual([
+    expect(bancas.map((banca) => banca.descricao)).toEqual([
       'Banca de entrevista 1 — 5 titulares, 2 suplentes; Colegiada, com votação; quórum 3; Maioria simples; ' +
         'encerra: A presidência encerra ao atingir o quórum; desempate: Voto da presidência',
     ]);
@@ -305,7 +305,7 @@ describe('etapa lida na consulta', () => {
       ],
     });
 
-    expect(bancas).toEqual([
+    expect(bancas.map((banca) => banca.descricao)).toEqual([
       'Banca de entrevista 1 — Sem regra de deliberação declarada',
       'Banca de redação 1 — Sem regra de deliberação declarada',
       'Banca de entrevista 2 — Sem regra de deliberação declarada',
