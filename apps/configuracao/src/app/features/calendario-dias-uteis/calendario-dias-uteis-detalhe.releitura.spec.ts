@@ -3,6 +3,7 @@ import { ligarRelogioControlado } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DIA_ESTADUAL,
+  ESCRITA_DO_CALENDARIO,
   ESCRITA_DO_DIA,
   LEITURA,
   PaginaDoDetalhe,
@@ -15,6 +16,10 @@ const MOTIVO = 'Aguarde a atualização do calendário terminar.';
 const AVISO = '[data-testid="aviso-da-atualizacao"]';
 const ADICIONAR = 'cfg-ocorrencias-do-dia .btn--primary';
 const DIA = '16 de setembro de 2026';
+const OUTRO_ID = '019f41cf-69fd-759a-ac6d-09acabc1b200';
+const LEITURA_DO_OUTRO = LEITURA.replace(/[^/]+$/, OUTRO_ID);
+const ESCRITA_NO_OUTRO = `${ESCRITA_DO_CALENDARIO}/${OUTRO_ID}/dias-nao-uteis`;
+const OUTRO_CALENDARIO = { ...calendarioCom([]), id: OUTRO_ID };
 
 describe('CalendarioDiasUteisDetalhePage — releitura depois de incluir', () => {
   let p: PaginaDoDetalhe;
@@ -106,6 +111,58 @@ describe('CalendarioDiasUteisDetalhePage — releitura depois de incluir', () =>
     await responder(p.http.expectOne(LEITURA));
     await abrirODia();
     expect(adicionar().getAttribute('aria-disabled')).toBeNull();
+  });
+
+  describe('ao trocar de calendário com a releitura pendente', () => {
+    async function trocarDeCalendario(): Promise<TestRequest> {
+      const releituraDoAnterior = await incluir();
+      p.parametros.next({ id: OUTRO_ID });
+      await p.propagar();
+      expect(releituraDoAnterior.cancelled).toBe(true);
+      expect(aviso()).toBe('Atualizando o calendário');
+      return p.http.expectOne(LEITURA_DO_OUTRO);
+    }
+
+    async function incluirNoOutro(): Promise<void> {
+      await p.abrirCadastro(DIA);
+      p.escrever(p.campo('descricao') as HTMLTextAreaElement, 'Data do outro');
+      await p.propagar();
+      p.salvar().click();
+      await p.propagar();
+      p.http.expectOne(ESCRITA_NO_OUTRO).flush(OUTRO_CALENDARIO);
+      await p.propagar();
+      p.http.expectOne(LEITURA_DO_OUTRO).flush(OUTRO_CALENDARIO);
+      await p.propagar();
+    }
+
+    function esperarEsperaLiberada(): void {
+      expect(aviso()).toBe('');
+      expect(p.edicao.gravando()).toBe(false);
+    }
+
+    it('a resposta do outro calendário libera a inclusão nele', async () => {
+      const leitura = await trocarDeCalendario();
+
+      leitura.flush(OUTRO_CALENDARIO);
+      await p.propagar();
+
+      esperarEsperaLiberada();
+      await incluirNoOutro();
+    });
+
+    it('a falha na leitura do outro calendário também libera a espera', async () => {
+      const leitura = await trocarDeCalendario();
+
+      leitura.flush(...problema(503));
+      await p.propagar();
+
+      esperarEsperaLiberada();
+      p.store.tentarNovamente();
+      await p.propagar();
+      p.http.expectOne(LEITURA_DO_OUTRO).flush(OUTRO_CALENDARIO);
+      await p.propagar();
+      await incluirNoOutro();
+    });
   });
 
   it('a consulta que não segue uma inclusão não avisa', async () => {
