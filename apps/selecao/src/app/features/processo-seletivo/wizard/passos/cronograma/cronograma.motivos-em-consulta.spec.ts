@@ -37,13 +37,16 @@ function processoPublicado(): ProcessoSeletivoDto {
   } as unknown as ProcessoSeletivoDto;
 }
 
-/** Duas fases, com a análise documental declarada na primeira e na etapa dela. */
-function publicarComEtapa(tela: ContextoDoCronograma): void {
+/** Duas fases, a primeira com uma etapa que declara análise documental. */
+function publicarComEtapa(
+  tela: ContextoDoCronograma,
+  tipoDaFase: TipoMotivoDeDecisaoCodigo = TIPO,
+): void {
   tela.comFases(ID_AVALIACAO, ID_INSCRICAO);
   tela.comEtapasEmFases(['AVALIACAO']);
   const { fases, etapas } = tela.store.draft().cronograma;
   tela.store.patchObjectSection('cronograma', {
-    fases: fases.map((fase, i) => (i === 0 ? { ...fase, tiposDeDecisao: [TIPO] } : fase)),
+    fases: fases.map((fase, i) => (i === 0 ? { ...fase, tiposDeDecisao: [tipoDaFase] } : fase)),
     etapas: etapas.map((etapa) => ({ ...etapa, id: ETAPA_ID, tiposDeDecisao: [TIPO] })),
   });
   tela.store.processoSeletivoId.set(PROCESSO_ID);
@@ -108,6 +111,15 @@ describe('Motivos de decisão na consulta do cronograma', () => {
 
     expect(textoDaFase()).toContain('Motivos escolhidos nas etapas desta fase');
     expect(textoDaFase()).not.toContain('Nenhum motivo escolhido');
+  });
+
+  it('diz o mesmo do tipo de decisão que só a etapa declara', async () => {
+    publicarComEtapa(tela, TipoMotivoDeDecisaoCodigo.HOMOLOGACAO_DAS_INSCRICOES);
+
+    await responder([MOTIVO_DA_ETAPA]);
+
+    expect(textoDaFase()).toContain('Análise documental');
+    expect(textoDaFase()).toContain('Motivos escolhidos nas etapas desta fase');
   });
 
   it('diz que nenhum motivo foi escolhido quando nem a fase nem a etapa o têm', async () => {

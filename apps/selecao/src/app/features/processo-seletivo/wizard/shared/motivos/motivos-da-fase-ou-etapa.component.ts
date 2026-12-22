@@ -98,10 +98,15 @@ export class MotivosDaFaseOuEtapaComponent {
     razaoDaEdicaoParada(() => this.modo() === 'bloqueado', this.idDoAvisoDaIndisponibilidade),
   ]);
 
+  /** Os declarados e, na consulta da fase, os que só as etapas dela têm motivo. */
+  private readonly tiposMostrados = computed(() => [
+    ...new Set([...this.tiposDeclarados(), ...this.tiposComMotivoNasEtapas()]),
+  ]);
+
   private readonly tiposLidos = computed(() => {
     const rotulo = this.rotuloDoTipoLido();
     const codigos = [
-      ...this.tiposDeclarados(),
+      ...this.tiposMostrados(),
       ...this.escolhidos().map((m) => m.tipoDeDecisaoCodigo),
     ];
     const vocabulario = this.vocabulario.itens();
@@ -125,7 +130,7 @@ export class MotivosDaFaseOuEtapaComponent {
     agruparPorTipo(
       this.emConsulta() ? [] : this.catalogo(),
       this.escolhidos(),
-      this.tiposDeclarados(),
+      this.tiposMostrados(),
       this.tiposDeDecisao(),
     ),
   );
