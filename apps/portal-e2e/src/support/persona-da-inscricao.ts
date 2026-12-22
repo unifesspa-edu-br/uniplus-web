@@ -128,6 +128,68 @@ export const BARBARA: Persona = {
   cidade: 'Manaus',
 };
 
+/** Usada só pelo caso que envia a inscrição no teste do endereço: o outro caso salva rascunho. */
+export const BRUNA: Persona = {
+  usuario: 'bruna.peixoto',
+  senha: SENHA_DAS_PERSONAS,
+  nome: 'Bruna Isis Peixoto',
+  nomeSocial: null,
+  cpfMascarado: '***.327.614-**',
+  nascimento: '1978-02-22',
+  rg: '17.302.357-5',
+  mae: 'Alessandra Amanda',
+  pai: 'Joaquim André Felipe Peixoto',
+  email: 'brunaisispeixoto@digitalsj.com.br',
+  celular: '(98) 98662-1893',
+  fixo: '(98) 2563-8261',
+  cep: '65059834',
+  numero: '816',
+  uf: 'Maranhão',
+  cidade: 'São Luís',
+};
+
+/**
+ * Com LARA, usada só pelo teste dos tipos de deficiência, que envia uma inscrição por pessoa. A conta
+ * tem nome social; documento, filiação e endereço são dados fictícios do teste.
+ */
+export const PAULA: Persona = {
+  usuario: 'paulo.rodrigues',
+  senha: SENHA_DAS_PERSONAS,
+  nome: 'Paulo Luís Rodrigues',
+  nomeSocial: 'Paula Rodrigues',
+  cpfMascarado: '***.754.468-**',
+  nascimento: '1992-03-13',
+  rg: '28.771.581-4',
+  mae: 'Sophia Adriana Juliana',
+  pai: 'Thomas Caio Almeida',
+  email: 'paulo.rodrigues-uniplus-dev@unifesspa.edu.br',
+  celular: '(96) 99974-3350',
+  fixo: '(96) 2756-9430',
+  cep: '68929544',
+  numero: '195',
+  uf: 'Amapá',
+  cidade: 'Santana',
+};
+
+export const LARA: Persona = {
+  usuario: 'lara.aragao',
+  senha: SENHA_DAS_PERSONAS,
+  nome: 'Lara Isadora Aragão',
+  nomeSocial: null,
+  cpfMascarado: '***.002.016-**',
+  nascimento: '1992-03-21',
+  rg: '44.270.376-4',
+  mae: 'Patrícia Rayssa',
+  pai: 'Sebastião Caleb José Aragão',
+  email: 'laraisadoraaragao@example.com',
+  celular: '(21) 99344-8673',
+  fixo: '(21) 2735-3182',
+  cep: '25545061',
+  numero: '598',
+  uf: 'Rio de Janeiro',
+  cidade: 'São João de Meriti',
+};
+
 /** O nome social que a Helena cadastra em Meu perfil durante o teste e remove ao final. */
 export const NOME_SOCIAL_DA_HELENA = 'Helena Rezende';
 
