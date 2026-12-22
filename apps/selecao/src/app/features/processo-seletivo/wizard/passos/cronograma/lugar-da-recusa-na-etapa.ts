@@ -35,10 +35,21 @@ function nomeDoCampo(campo: string): string | undefined {
   return NOME_DO_CAMPO_DA_ETAPA[campo as keyof typeof NOME_DO_CAMPO_DA_ETAPA];
 }
 
+/** O nome da etapa que abre a linha do resumo, com a posição contada de 0. */
+export function tituloDaEtapa(etapa: EtapaPontuada, posicao: number): string {
+  const nome = nomeDaEtapa(etapa.nome, posicao);
+  return etapa.nome === '' ? nome.charAt(0).toUpperCase() + nome.slice(1) : nome;
+}
+
+/** «{etapa} — {campo}», ou só «{etapa}» quando o controle não tem nome na tela. */
+export function lugarNaEtapaComControle(titulo: string, controle: string | null): string {
+  const lugar = controle === null ? undefined : nomeDoCampo(controle);
+  return lugar === undefined ? titulo : `${titulo} — ${lugar}`;
+}
+
 /**
- * O lugar que o resumo da recusa diz para o `field`: «{etapa} — {campo}», só «{etapa}» quando o
- * campo não tem nome na tela, ou `undefined` quando o `field` não aponta uma etapa que a gravação
- * enviou.
+ * O lugar que o resumo da recusa diz para o `field`, ou `undefined` quando o `field` não aponta uma
+ * etapa que a gravação enviou.
  */
 export function lugarDaRecusaNaEtapa(
   campo: string,
@@ -48,9 +59,6 @@ export function lugarDaRecusaNaEtapa(
   if (local === null || local.dono !== 'etapa') return undefined;
   const etapa = enviadas[local.indice];
   if (etapa === undefined) return undefined;
-  const nome = nomeDaEtapa(etapa.nome, local.indice);
-  const titulo = etapa.nome === '' ? nome.charAt(0).toUpperCase() + nome.slice(1) : nome;
-  const controle = campoDaRecusaDaEtapa(local);
-  const lugar = controle === null ? undefined : nomeDoCampo(controle);
-  return lugar === undefined ? titulo : `${titulo} — ${lugar}`;
+  const titulo = tituloDaEtapa(etapa, local.indice);
+  return lugarNaEtapaComControle(titulo, campoDaRecusaDaEtapa(local));
 }

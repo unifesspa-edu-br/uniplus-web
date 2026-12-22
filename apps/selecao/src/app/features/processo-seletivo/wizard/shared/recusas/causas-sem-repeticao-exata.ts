@@ -8,6 +8,7 @@ export function causasSemRepeticaoExata(problema: ProblemDetails) {
       causa.field,
       causa.code,
       causa.message,
+      causa.identificadores,
     ]);
     if (vistos.has(identidade)) return false;
     vistos.add(identidade);

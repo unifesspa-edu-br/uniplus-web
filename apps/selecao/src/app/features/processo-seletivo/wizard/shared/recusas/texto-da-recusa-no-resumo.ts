@@ -1,5 +1,9 @@
 import { causasSemRepeticaoExata } from './causas-sem-repeticao-exata';
-import { paginaDoErro, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  paginaDoErro,
+  type ProblemDetails,
+  type ProblemValidationError,
+} from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
 /** A recusa apresentada no resumo. */
@@ -19,7 +23,11 @@ export function linhasSemRepeticao(linhas: readonly string[]): string[] {
 }
 
 /** O nome visível do lugar que o `field` de uma causa aponta, quando a tela o conhece. */
-export type LugarDoCampo = (campo: string, codigo: string) => string | undefined;
+export type LugarDoCampo = (
+  campo: string,
+  codigo: string,
+  causa: ProblemValidationError,
+) => string | undefined;
 
 export type ComparacaoDasRecusas = 'causas recebidas' | 'linhas exibidas';
 
@@ -34,7 +42,7 @@ export function resumoDasCausas(
     codigo: causa.code,
     mensagem: causa.message,
     pagina: paginaDoErro(problema, causa.code),
-    lugar: causa.field === undefined ? undefined : lugarDoCampo(causa.field, causa.code),
+    lugar: causa.field === undefined ? undefined : lugarDoCampo(causa.field, causa.code, causa),
   }));
   const linhas = recusas.map(textoDaRecusaNoResumo);
   return comparacao === 'causas recebidas' ? linhas : linhasSemRepeticao(linhas);
