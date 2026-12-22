@@ -101,7 +101,12 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain(
       'Opções recusadas. Número recusado.',
     );
-    expect(resultado.messages).toEqual(['Oferta recusada. Recusa geral.']);
+    expect(resultado.messages).toEqual([
+      'Número de opções de curso: Opções recusadas. (código uniplus.selecao.processo_seletivo.opcoes_de_curso_acima_das_ofertas)',
+      'Número de opções de curso: Número recusado. (código numero_invalido)',
+      'Distribuição de vagas: Oferta recusada. (código outro)',
+      'Recusa geral. (código geral)',
+    ]);
   });
 
   it('a causa sem campo com o texto de uma causa do número também vai ao resumo', async () => {
@@ -115,7 +120,10 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     const resultado = await gravacao;
     fixture.detectChanges();
     expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain('Número recusado.');
-    expect(resultado.messages).toEqual(['Número recusado.']);
+    expect(resultado.messages).toEqual([
+      'Número de opções de curso: Número recusado. (código numero_invalido)',
+      'Número recusado. (código numero_invalido)',
+    ]);
   });
 
   it('limpa a recusa de opções ao reenviar sem editar', async () => {
@@ -143,10 +151,10 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     await recusarNumeroAposGravarDistribuicao();
     const resultado = await gravacao;
     fixture.detectChanges();
-    expect(resultado).toMatchObject({
-      valid: false,
-      messages: ['A distribuição de vagas foi gravada.'],
-    });
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages).toEqual([
+      `A distribuição de vagas foi gravada. O número de opções de curso não foi gravado. ${TEXTO}`,
+    ]);
     expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain(TEXTO);
   });
 
@@ -184,8 +192,56 @@ describe('VagasPassoComponent — recusas e consulta do número de opções de c
     const resultado = await gravacao;
     fixture.detectChanges();
 
-    expect(resultado.messages).toEqual(['O número de opções de curso foi gravado.']);
+    expect(resultado.messages).toEqual([
+      `O número de opções de curso foi gravado. A distribuição de vagas não foi gravada. ${TEXTO}`,
+    ]);
     expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain(TEXTO);
+  });
+
+  async function recusarDistribuicao(
+    resposta: object,
+    status: number,
+  ): Promise<readonly string[] | undefined> {
+    gravado(1);
+    ofertas(OFERTA, OUTRA_OFERTA);
+    escolherNumero('2');
+    const gravacao = componente.persistir();
+    const { body, opts } = recusa422('uniplus.validation');
+    controller
+      .expectOne(ROTA_DISTRIBUICAO)
+      .flush({ ...body, status, ...resposta }, { ...opts, status });
+    const resultado = await gravacao;
+    fixture.detectChanges();
+    return resultado.messages;
+  }
+
+  it('nomeia a oferta pela posição no envio, com o campo dela quando a tela o tem', async () => {
+    const oferta = 'Letras · Licenciatura · IGE · REGULAR · NOTURNO';
+    const errors = [
+      { field: 'distribuicaoVagas[1].vagasOfertadasBase', code: 'total', message: 'Total.' },
+      { field: 'distribuicaoVagas[1].ofertaCursoId', code: 'oferta', message: 'Oferta.' },
+      { field: 'distribuicaoVagas[5].quadro', code: 'quadro', message: 'Quadro.' },
+    ];
+
+    await expect(recusarDistribuicao({ errors }, 422)).resolves.toEqual([
+      `${oferta} — Total de vagas: Total. (código total)`,
+      `${oferta}: Oferta. (código oferta)`,
+      'Distribuição de vagas: Quadro. (código quadro)',
+    ]);
+  });
+
+  it('explica na caixa e no campo o número acima das ofertas recusado sem lista de causas', async () => {
+    const code = 'uniplus.selecao.processo_seletivo.opcoes_de_curso_acima_das_ofertas';
+
+    await expect(recusarDistribuicao({ code }, 422)).resolves.toEqual([TEXTO]);
+    expect(tela.querySelector('#f-opcoes-curso-erro')?.textContent).toContain(TEXTO);
+  });
+
+  it('numa falha do servidor, mostra o título, sem causas e sem marcar o campo', async () => {
+    const resposta = { title: 'Falha no servidor.', errors: [CAUSAS[1]] };
+
+    await expect(recusarDistribuicao(resposta, 500)).resolves.toEqual(['Falha no servidor.']);
+    expect(tela.querySelector('#f-opcoes-curso-erro')).toBeNull();
   });
 
   async function falharReleituraAposGravacao(): Promise<void> {
