@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { rotasDeDemonstracao } from './rotas-de-demonstracao';
 import { AccessDeniedComponent } from '@uniplus/shared-auth/components';
-import { acessoNegadoGuard, authGuard } from '@uniplus/shared-auth/guards';
+import { acessoNegadoGuard, authGuard, exigeSessao } from '@uniplus/shared-auth/guards';
 
 export const appRoutes: Routes = [
   {
@@ -37,6 +37,14 @@ export const appRoutes: Routes = [
           import('./features/modelos-de-documentos/modelos-de-documentos.page').then(
             (m) => m.ModelosDeDocumentosPage,
           ),
+      },
+      {
+        // Só exige conta. A volta do login é fixa: a referência do convite nunca vai ao endereço.
+        path: 'assinantes/aceite',
+        title: 'Aceite do papel de assinante',
+        canActivate: [exigeSessao(() => '/assinantes/aceite')],
+        loadComponent: () =>
+          import('./features/assinantes/aceite-do-convite.page').then((m) => m.AceiteDoConvitePage),
       },
       {
         // Consulta pública de processos seletivos — sem autenticação. Traz o

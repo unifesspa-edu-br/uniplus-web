@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, type CanActivateFn } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
   AuthService,
@@ -70,6 +70,31 @@ describe('appRoutes do Portal', () => {
     expect(pagina?.canActivate).toBeUndefined();
     expect(pagina?.title).toBe('Modelos de documentos');
     expect(pagina?.loadComponent).toBeDefined();
+  });
+
+  it('sem sessão, o convite de assinante volta do login a um endereço fixo', async () => {
+    const login = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(appRoutes),
+        {
+          provide: AuthService,
+          useValue: { login, authenticated: () => false, sessaoEncerrada: () => false },
+        },
+      ],
+    });
+    const shell = appRoutes.find((rota) =>
+      rota.children?.some((filha) => filha.path === 'processos'),
+    );
+    const pagina = shell?.children?.find((rota) => rota.path === 'assinantes/aceite');
+    const guarda = pagina?.canActivate?.[0] as CanActivateFn;
+
+    const liberada = TestBed.runInInjectionContext(() =>
+      guarda({} as never, { url: '/assinantes/aceite#referencia=segredo' } as never),
+    );
+
+    expect(liberada).toBe(false);
+    expect(login).toHaveBeenCalledExactlyOnceWith('/assinantes/aceite');
   });
 
   it('não registra mais a rota /perfil — o perfil é o modal do menu do avatar', () => {
