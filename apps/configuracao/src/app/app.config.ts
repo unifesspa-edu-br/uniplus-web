@@ -6,6 +6,7 @@ import { authErrorInterceptor, tokenInterceptor } from '@uniplus/shared-auth/int
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { loadingInterceptor } from '@uniplus/shared-core/interceptors';
 import { provideRuntimeConfig } from '@uniplus/shared-data/config';
+import { alteracoesDeAcessoInterceptor } from './acesso/alteracoes-de-acesso.interceptor';
 import { appRoutes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -17,6 +18,7 @@ export const appConfig: ApplicationConfig = {
         tokenInterceptor,
         loadingInterceptor,
         authErrorInterceptor,
+        alteracoesDeAcessoInterceptor,
         apiResultInterceptor,
       ]),
     ),

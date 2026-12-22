@@ -1,3 +1,5 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -10,6 +12,7 @@ import {
   type EstadoDosPerfis,
   AUTORIZACAO_BASE_PATH,
 } from '@uniplus/shared-auth/bootstrap';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { LayoutComponent } from './layout';
 
 const concedidas = signal<readonly string[]>([]);
@@ -66,6 +69,8 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
       providers: [
         { provide: AceitesPendentes, useValue: { reabrir: vi.fn() } },
         provideRouter([]),
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
         { provide: AuthService, useValue: { logout: () => undefined } },
         { provide: PerfisDeAcessoService, useValue: perfisStub },
         { provide: UserContextService, useValue: userContextStub },
@@ -246,5 +251,70 @@ describe('LayoutComponent — menu pelas permissões efetivas', () => {
 
     const barra = (fixture.nativeElement as HTMLElement).querySelector('.sidebar__user-info');
     expect(barra?.querySelector('auth-perfis-da-barra')?.textContent?.trim()).toBe('@leandro');
+  });
+
+  async function menuComTotais(totais: object, status = 200): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(LayoutComponent);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('http://api.test/api/autorizacao/filas-de-acesso/totais')
+      .flush(totais, { status, statusText: 'Resposta' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelector('.sidebar nav') as HTMLElement;
+  }
+
+  function totaisExibidos(menu: HTMLElement): Record<string, string> {
+    const comTotal = Array.from(menu.querySelectorAll('a')).filter((link) =>
+      link.querySelector('.count-badge'),
+    );
+    return Object.fromEntries(
+      comTotal.map((link) => [
+        link.getAttribute('href') ?? '',
+        link.querySelector('.count-badge')?.textContent?.trim() ?? '',
+      ]),
+    );
+  }
+
+  it('mostra o total de cada uma das três filas, sem mudar o destino do link', async () => {
+    concedidas.set(PERMISSOES_DA_ADMINISTRACAO);
+
+    const menu = await menuComTotais({
+      providencias: 3,
+      gestaoDeAcessos: 1,
+      representanteDoControlador: 12,
+    });
+
+    expect(totaisExibidos(menu)).toEqual({
+      '/acessos/providencias': '3',
+      '/acessos/fila-do-gestor': '1',
+      '/acessos/fila-da-protecao-de-dados': '12',
+    });
+  });
+
+  it('não mostra total zero nem a fila sem acesso, mesmo que a resposta traga número', async () => {
+    concedidas.set(['autorizacao:providencias:solicitar', 'autorizacao:pedidos:aprovar-funcional']);
+
+    const menu = await menuComTotais({
+      providencias: 3,
+      gestaoDeAcessos: 0,
+      representanteDoControlador: 7,
+    });
+
+    expect(totaisExibidos(menu)).toEqual({ '/acessos/providencias': '3' });
+    expect(menu.querySelector('a[href="/acessos/fila-do-gestor"]')).not.toBeNull();
+    expect(menu.querySelector('a[href="/acessos/fila-da-protecao-de-dados"]')).toBeNull();
+  });
+
+  it.each([
+    ['o total vem nulo', { providencias: null }, 200],
+    ['a consulta falha', {}, 500],
+  ])('mantém o menu sem total quando %s', async (_caso, totais, status) => {
+    concedidas.set(['autorizacao:providencias:solicitar']);
+
+    const menu = await menuComTotais(totais, status);
+
+    expect(totaisExibidos(menu)).toEqual({});
+    expect(menu.querySelector('a[href="/acessos/providencias"]')).not.toBeNull();
   });
 });

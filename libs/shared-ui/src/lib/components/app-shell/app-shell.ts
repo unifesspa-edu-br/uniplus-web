@@ -15,7 +15,8 @@ export interface UiShellNavItem {
   routerLink?: string | readonly unknown[];
   exact?: boolean;
   disabled?: boolean;
-  badge?: number;
+  /** Pendências da tela do item; o número aparece ao lado do nome quando maior que zero. */
+  pendencias?: number;
 }
 
 export interface UiShellNavGroup {
@@ -83,29 +84,15 @@ let shellIdSeed = 0;
                       <i [class]="'pi ' + item.icon" aria-hidden="true"></i>
                     }
                     <span>{{ item.label }}</span>
-                    @if (item.badge !== undefined && item.badge > 0) {
-                      <span
-                        class="sidebar__badge"
-                        [attr.aria-label]="
-                          item.badge + (item.badge === 1 ? ' pendência' : ' pendências')
-                        "
-                        >{{ item.badge }}</span
-                      >
-                    }
+                    <ng-container
+                      [ngTemplateOutlet]="totalDePendencias"
+                      [ngTemplateOutletContext]="{ $implicit: item.pendencias }"
+                    />
                   </a>
                 } @else {
                   <span class="sidebar__link is-disabled" aria-disabled="true">
                     <i [class]="'pi ' + (item.icon ?? 'pi-circle')" aria-hidden="true"></i>
                     <span>{{ item.label }}</span>
-                    @if (item.badge !== undefined && item.badge > 0) {
-                      <span
-                        class="sidebar__badge"
-                        [attr.aria-label]="
-                          item.badge + (item.badge === 1 ? ' pendência' : ' pendências')
-                        "
-                        >{{ item.badge }}</span
-                      >
-                    }
                   </span>
                 }
               }
@@ -173,6 +160,15 @@ let shellIdSeed = 0;
 
       <ng-template #usuario><ng-content select="[uiShellUser]" /></ng-template>
 
+      <ng-template #totalDePendencias let-total>
+        @if (total > 0) {
+          <span class="count-badge" aria-hidden="true">{{ total }}</span>
+          <span class="sr-only"
+            >&ngsp;{{ total }} {{ total === 1 ? 'pendência' : 'pendências' }}</span
+          >
+        }
+      </ng-template>
+
       <ui-back-to-top [defaultContainer]="conteudoPrincipal" />
 
       <!-- Drawer mobile (contrato DS: <dialog class="uni-drawer">) — só montado quando aberto
@@ -202,6 +198,10 @@ let shellIdSeed = 0;
                       <i [class]="'pi ' + item.icon" aria-hidden="true"></i>
                     }
                     <span>{{ item.label }}</span>
+                    <ng-container
+                      [ngTemplateOutlet]="totalDePendencias"
+                      [ngTemplateOutletContext]="{ $implicit: item.pendencias }"
+                    />
                   </a>
                 } @else {
                   <span class="sidebar__link is-disabled" aria-disabled="true">
