@@ -210,14 +210,15 @@ describe('EnvioDoRecurso: recusas', () => {
       expect(cenario.envio.aceitaEnvio()).toBe(false);
     });
 
-    it('sem nada gravado no servidor, diz que nenhum foi enviado', async () => {
+    it('sem nada no servidor, diz que nada consta até agora e onde conferir', async () => {
       await apresentarSemRespostaEReenviarForaDoPrazo();
       cenario.responderLista(naLista(PRAZO_TERMINADO));
       await esperarUmTurno();
 
-      expect(cenario.envio.aviso()?.texto).toBe(
-        `O prazo do recurso terminou. Nenhum recurso foi enviado. ${NAO_ENVIADO}`,
-      );
+      const aviso = cenario.envio.aviso();
+      expect(aviso?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(aviso?.texto).toContain('Nenhum recurso consta como recebido até agora');
+      expect(aviso?.texto).not.toContain('não foi enviado');
     });
   });
 
@@ -237,6 +238,51 @@ describe('EnvioDoRecurso: recusas', () => {
       expect(recusa?.titulo).toBe('Não conseguimos confirmar o envio');
       expect(recusa?.texto).toContain('Um envio anterior ficou sem resposta');
       expect(cenario.envio.anuncio.aviso().texto).not.toContain('não foi enviado');
+    });
+  });
+
+  describe('o envio sem resposta continua em aberto', () => {
+    async function perderAResposta(): Promise<void> {
+      void cenario.envio.enviar(preenchimento('Primeiro texto.'));
+      cenario.pedidoDeEnvio().error(new ProgressEvent('error'));
+      await esperarUmTurno();
+    }
+
+    it('a recusa só de campo também diz onde conferir', async () => {
+      cenario.abrirParaApresentar();
+      await perderAResposta();
+      await enviarERecusar(422, 'resposta_invalida', {
+        errors: [mockValidationError({ field: JUSTIFICATIVA, message: 'Explique melhor.' })],
+      });
+
+      const recusa = cenario.envio.recusaGeral();
+      expect(recusa?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(recusa?.texto).toContain('confira nos recursos da inscrição');
+      expect(cenario.envio.errosDoServidor()).toHaveLength(1);
+    });
+
+    it('com a conferência sem versão nova, não diz que o recurso não foi enviado', async () => {
+      cenario.abrirParaAlterar(1);
+      await perderAResposta();
+      await enviarERecusar(409, 'conflito_de_concorrencia');
+      await cenario.responderConferencia(naListaComRecurso(1), recursoGravado(1));
+
+      const aviso = cenario.envio.aviso();
+      expect(aviso?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(aviso?.texto).toContain('Confira o comprovante dela');
+      expect(aviso?.texto).not.toContain('ainda não foi enviado');
+    });
+
+    it('com a conferência sem recurso, diz onde conferir', async () => {
+      cenario.abrirParaApresentar();
+      await perderAResposta();
+      await enviarERecusar(409, 'conflito_de_concorrencia');
+      cenario.responderLista(naLista());
+      await esperarUmTurno();
+
+      const recusa = cenario.envio.recusaGeral();
+      expect(recusa?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(recusa?.texto).toContain('confira nos recursos da inscrição');
     });
   });
 

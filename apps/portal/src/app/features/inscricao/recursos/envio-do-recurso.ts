@@ -32,6 +32,8 @@ import {
 import {
   AVISO_SEM_CONFERENCIA,
   CONFIRA_A_VERSAO_GRAVADA,
+  CONFIRA_O_QUE_FOI_INDICADO,
+  NADA_RECEBIDO_ATE_AGORA,
   PRAZO_SEM_CONFERENCIA,
   type EnvioRecebido,
   RECUSA_POR_OUTRA_OPERACAO,
@@ -40,7 +42,6 @@ import {
   anuncioDasRecusas,
   avisoDaVersaoEncontrada,
   comRessalvaDoEnvioAnterior,
-  podeSerDoEnvioSemResposta,
   recusaComMotivo,
   recusaSemConfirmacao,
   textoDoEnvioRecebido,
@@ -226,12 +227,19 @@ export class EnvioDoRecurso {
   private async mostrarRecusas(recusas: RecusasDoRecurso): Promise<void> {
     if (recusas.foraDoPrazo) return this.encerrarPorPrazo(recusas.emTexto);
     const motivo = juntarTextos(recusas.gerais);
-    const geral = motivo === null ? null : this.ressalvada(recusaComMotivo(motivo));
+    const geral = this.recusaGeralDoEnvio(motivo);
     this.errosDoServidor.set(recusas.doFormulario);
     this.recusasDasDecisoes.set(recusas.dasDecisoes);
     this.recusaGeral.set(geral);
     const quantidade = recusas.doFormulario.length + recusas.dasDecisoes.length;
     this.anuncio.dizer(anuncioDasRecusas(quantidade, geral));
+  }
+
+  /** Com um envio sem resposta, até a recusa só de campos diz onde conferir o que foi recebido. */
+  private recusaGeralDoEnvio(motivo: string | null): RecusaGeral | null {
+    if (this.envioSemResposta)
+      return this.ressalvada(recusaComMotivo(motivo ?? CONFIRA_O_QUE_FOI_INDICADO));
+    return motivo === null ? null : recusaComMotivo(motivo);
   }
 
   private ressalvada(recusa: RecusaGeral): RecusaGeral {
@@ -270,13 +278,13 @@ export class EnvioDoRecurso {
   private avisarVersaoGravada(conhecida: number | null): void {
     if (this.leitura.modo() === 'soLeitura') return this.avisarEncerramento([]);
     const atual = this.leitura.versaoGravada();
-    if (atual === null) return this.mostrarRecusaGeral(RECUSA_SEM_RECURSO_GRAVADO);
+    if (atual === null) return this.mostrarRecusaGeral(this.ressalvada(RECUSA_SEM_RECURSO_GRAVADO));
     const mudou = atual.numero !== conhecida;
     const podeSerDestaPagina = this.envioSemResposta;
-    this.envioSemResposta = false;
-    const encontrada = { atual, mudou, podeSerDestaPagina };
-    const titulo = tituloDoAviso(podeSerDoEnvioSemResposta(encontrada));
-    const texto = avisoDaVersaoEncontrada(encontrada);
+    // Só a versão nova esclarece o envio sem resposta; sem ela, ele ainda pode ser gravado.
+    if (mudou) this.envioSemResposta = false;
+    const titulo = tituloDoAviso(podeSerDestaPagina);
+    const texto = avisoDaVersaoEncontrada({ atual, mudou, podeSerDestaPagina });
     this.avisar({ tipo: 'versaoGravada', titulo, texto, versao: atual.numero });
   }
 
@@ -285,16 +293,23 @@ export class EnvioDoRecurso {
    * ler, e um anúncio repetiria o texto.
    */
   private avisarEncerramento(outrasRecusas: readonly string[], conferida = true): void {
-    const haVersao = !conferida || this.leitura.versaoGravada() !== null;
-    const podeTerSidoGravado = this.envioSemResposta && haVersao;
-    const texto = conferida ? this.textoDoEncerramento(podeTerSidoGravado) : PRAZO_SEM_CONFERENCIA;
-    const titulo = tituloDoAviso(podeTerSidoGravado);
+    const texto = conferida ? this.textoDoEncerramento() : PRAZO_SEM_CONFERENCIA;
+    const titulo = tituloDoAviso(this.envioSemResposta);
     this.aviso.set({ tipo: 'encerrado', titulo, texto, outrasRecusas });
   }
 
-  private textoDoEncerramento(podeTerSidoGravado: boolean): string {
-    const ressalva = podeTerSidoGravado ? CONFIRA_A_VERSAO_GRAVADA : TEXTO_NAO_ENVIADO;
+  private textoDoEncerramento(): string {
+    if (this.envioSemResposta && this.leitura.versaoGravada() === null)
+      return this.semNadaAteAgora();
+    const ressalva = this.envioSemResposta ? CONFIRA_A_VERSAO_GRAVADA : TEXTO_NAO_ENVIADO;
     return juntarTextos([this.leitura.avisoDeSoLeitura(), ressalva]) ?? ressalva;
+  }
+
+  private semNadaAteAgora(): string {
+    const porque = this.leitura.prazoEncerrado()
+      ? 'O prazo do recurso terminou.'
+      : 'Este recurso não pode mais ser enviado.';
+    return `${porque} ${NADA_RECEBIDO_ATE_AGORA}`;
   }
 
   private avisar(aviso: AvisoDoEnvio): void {

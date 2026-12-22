@@ -33,6 +33,13 @@ export const AVISO_SEM_CONFERENCIA =
 export const CONFIRA_A_VERSAO_GRAVADA =
   'Um envio anterior ficou sem resposta: confira no comprovante se a versão que vale traz o que você escreveu. Se precisar do texto desta página, copie-o antes de sair.';
 
+/** A consulta não achou recurso, e o envio sem resposta ainda pode ser gravado depois dela. */
+export const NADA_RECEBIDO_ATE_AGORA =
+  'Nenhum recurso consta como recebido até agora, mas um envio anterior ficou sem resposta: confira mais tarde nos recursos da inscrição. Se precisar do texto desta página, copie-o antes de sair.';
+
+/** Para a recusa que só aponta campos, quando um envio anterior ficou sem resposta. */
+export const CONFIRA_O_QUE_FOI_INDICADO = 'Confira o que foi indicado e envie de novo.';
+
 export const PRAZO_SEM_CONFERENCIA =
   'O prazo do recurso terminou. Um envio anterior ficou sem resposta, e não conseguimos conferir se ele foi recebido: veja nos recursos da inscrição o que está gravado. Se precisar do texto desta página, copie-o antes de sair.';
 
@@ -47,9 +54,10 @@ export const TEXTO_NAO_ENVIADO =
 /** O que a tela diz quando não há como saber se o envio foi gravado; repeti-lo igual não o duplica. */
 export function recusaSemConfirmacao(codigo: string | null): RecusaGeral {
   const emProcessamento = codigo === IDEMPOTENCY_PROBLEM_CODES.PROCESSING_CONFLICT;
-  const texto = emProcessamento
+  const oQueFazer = emProcessamento
     ? 'O envio anterior ainda está sendo processado. Espere um pouco e envie de novo sem mudar o texto.'
     : 'Seu texto continua aqui. Envie de novo sem mudar o texto para repetir o mesmo envio.';
+  const texto = `${oQueFazer} Nos recursos da inscrição você vê o que já foi recebido.`;
   return { titulo: TITULO_SEM_CONFIRMACAO, texto };
 }
 
@@ -77,21 +85,13 @@ export function anuncioDasRecusas(quantidadeDeCampos: number, geral: RecusaGeral
 export interface VersaoEncontrada {
   readonly atual: VersaoGravada;
   readonly mudou: boolean;
-  /** Um envio desta página ficou sem resposta: a versão nova pode ser dele. */
+  /** Um envio desta página ficou sem resposta: ele pode ter sido gravado. */
   readonly podeSerDestaPagina: boolean;
-}
-
-/** A versão nova pode ser a do envio desta página que ficou sem resposta. */
-export function podeSerDoEnvioSemResposta({
-  mudou,
-  podeSerDestaPagina,
-}: VersaoEncontrada): boolean {
-  return mudou && podeSerDestaPagina;
 }
 
 export function avisoDaVersaoEncontrada(encontrada: VersaoEncontrada): string {
   const { numero } = encontrada.atual;
-  const sobreOTexto = podeSerDoEnvioSemResposta(encontrada)
+  const sobreOTexto = encontrada.podeSerDestaPagina
     ? 'Confira o comprovante dela antes de enviar de novo. Seu texto continua aqui'
     : 'Seu texto continua aqui e ainda não foi enviado';
   return `${origemDaVersao(encontrada)} ${sobreOTexto}; se enviar, ele substitui a versão ${numero}.`;
