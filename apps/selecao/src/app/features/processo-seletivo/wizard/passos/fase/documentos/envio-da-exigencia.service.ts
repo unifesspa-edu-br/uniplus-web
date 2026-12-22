@@ -11,11 +11,18 @@ import {
   type SituacaoDoEnvio,
 } from '../../../shared/exigencias/envio-em-outra-exigencia';
 import { formularioDaExigencia } from '../../../shared/exigencias/formulario-da-exigencia';
-import { NOME_DO_DOCUMENTO_FORA_DO_CADASTRO } from '../../../shared/exigencias/nome-do-tipo-de-documento';
+import { nomeDoTipoDeDocumento } from '../../../shared/exigencias/nome-do-tipo-de-documento';
+import { CatalogoDeDocumentos } from '../../cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../../cronograma/catalogos/catalogo-de-fases.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { declaracaoDaExigencia } from './declaracoes-da-fase';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
+
+/** Uma exigência que não está no rascunho e pode receber o arquivo de uma que está. */
+export interface ExigenciaForaDoRascunho {
+  readonly item: ExigenciaCobrada;
+  readonly nome: string;
+}
 
 /** As exigências entre as quais o arquivo de uma pode ser compartilhado. */
 export interface ExigenciasDoEnvio {
@@ -25,12 +32,13 @@ export interface ExigenciasDoEnvio {
 }
 
 /**
- * De onde a inclusão da retificação lê as exigências: o documento da configuração, que tem as já
- * publicadas além das incluídas. Sem ela, são as do rascunho.
+ * As exigências já publicadas, que a inclusão da retificação também pode indicar. Sem elas, a
+ * escolha é entre as do rascunho, pela chave; com elas, as do rascunho ainda não têm chave e são
+ * indicadas pelo identificador da regra.
  */
-export const ORIGEM_DAS_EXIGENCIAS_DO_ENVIO = new InjectionToken<
-  (identificador: string) => ExigenciasDoEnvio | null
->('Origem das exigências do envio');
+export const EXIGENCIAS_JA_PUBLICADAS = new InjectionToken<
+  () => readonly ExigenciaForaDoRascunho[]
+>('Exigências já publicadas');
 
 export interface ArquivoDeOutraExigencia {
   readonly nome: string;
@@ -43,33 +51,64 @@ export class EnvioDaExigenciaNaFase {
   private readonly exigencias = inject(ExigenciasDaFaseStore);
   private readonly fase = inject(FaseEmEdicao);
   private readonly tiposDeFase = inject(CatalogoDeFases);
-  private readonly origem = inject(ORIGEM_DAS_EXIGENCIAS_DO_ENVIO, { optional: true });
+  private readonly documentos = inject(CatalogoDeDocumentos);
+  private readonly publicadas = inject(EXIGENCIAS_JA_PUBLICADAS, { optional: true });
 
   private lidas(id: string): ExigenciasDoEnvio | null {
-    return this.origem ? this.origem(id) : this.doRascunho(id);
-  }
-
-  private doRascunho(id: string): ExigenciasDoEnvio | null {
     const declarada = declaracaoDaExigencia(this.exigencias.declaracoesDaFase(), id);
-    const lista = exigenciasCobradas(this.store.draft().documentos);
-    const dependente = lista.find(
+    const doRascunho = this.doRascunho();
+    const dependente = doRascunho.find(
       (item) => item.identificadorNoRascunho === declarada?.identificadorNoRascunho,
     );
     if (dependente === undefined) return null;
-    const nomes = this.exigencias.nomesDasExigencias();
-    const nomeDe = (item: ExigenciaCobrada) =>
-      nomes.get(item.identificadorNoRascunho) ?? NOME_DO_DOCUMENTO_FORA_DO_CADASTRO;
-    return { dependente, lista, nomeDe };
+    const publicadas = this.publicadas?.() ?? [];
+    const lista = [...publicadas.map(({ item }) => item), ...doRascunho];
+    return { dependente, lista, nomeDe: this.nomeador(publicadas) };
+  }
+
+  private doRascunho(): readonly ExigenciaCobrada[] {
+    const rascunho = this.store.draft().documentos;
+    return this.publicadas
+      ? exigenciasCobradas(rascunho, (regra) => regra.identificadorNoRascunho)
+      : exigenciasCobradas(rascunho);
+  }
+
+  /** O nome de qualquer exigência do rascunho: a de outra fase leva o nome da fase. */
+  nomeNoRascunho(item: ExigenciaCobrada): string {
+    const daFase = this.exigencias.nomesDasExigencias().get(item.identificadorNoRascunho);
+    if (daFase !== undefined) return daFase;
+    const { tipoDocumentoId, tipoDocumentoNome, faseCodigo } = item.documento;
+    const tipo = nomeDoTipoDeDocumento(
+      this.documentos.tipoDocumentoPorId().get(tipoDocumentoId)?.nome,
+      tipoDocumentoNome,
+    );
+    const fase = this.fase.fasesNoSeletor().find(({ codigo }) => codigo === faseCodigo);
+    return `${tipo} da fase ${fase?.nome ?? faseCodigo}`;
+  }
+
+  private nomeador(publicadas: readonly ExigenciaForaDoRascunho[]) {
+    const dePublicada = new Map(
+      publicadas.map(({ item, nome }) => [item.identificadorNoRascunho, nome]),
+    );
+    return (item: ExigenciaCobrada) =>
+      dePublicada.get(item.identificadorNoRascunho) ?? this.nomeNoRascunho(item);
   }
 
   private envio({ dependente, lista }: ExigenciasDoEnvio): EnvioPossivel {
-    const codigos = this.fase.codigosDaFaseAberta();
     return {
       dependente,
       lista,
       coletaInscricao: this.coletaInscricao(),
-      formularioDe: (documento) => formularioEfetivo(documento, codigos),
+      formularioDe: (documento) => this.formularioDe(documento),
     };
+  }
+
+  /** O de outra fase é o que ela declarou: os formulários daqui são só os da fase aberta. */
+  private formularioDe(documento: ExigenciaDeDocumento): string | null {
+    if (documento.faseCodigo !== this.fase.faseDoRascunho()?.codigo) {
+      return documento.formularioCodigo;
+    }
+    return formularioEfetivo(documento, this.fase.codigosDaFaseAberta());
   }
 
   private coletaInscricao(): boolean {

@@ -23,7 +23,11 @@ import { DocumentosDaFaseComponent } from '../../wizard/passos/fase/documentos/d
 import { ExigenciasDaFaseStore } from '../../wizard/passos/fase/documentos/exigencias-da-fase.store';
 import { GatilhoDasExigenciasStore } from '../../wizard/passos/fase/documentos/gatilho-das-exigencias.store';
 import { InclusaoNaRetificacao } from '../../wizard/passos/fase/documentos/inclusao-na-retificacao';
-import { EnvioDaExigenciaNaFase } from '../../wizard/passos/fase/documentos/envio-da-exigencia.service';
+import {
+  EnvioDaExigenciaNaFase,
+  EXIGENCIAS_JA_PUBLICADAS,
+} from '../../wizard/passos/fase/documentos/envio-da-exigencia.service';
+import { fornecerExigenciasJaPublicadas } from './exigencias-ja-publicadas';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { faseEmConsulta, mensagemDaFaseEmConsulta } from '../consulta-da-fase';
@@ -53,6 +57,7 @@ import type { FaseDoCronograma } from '../../wizard/processo-seletivo.models';
     NumeracaoDasRespostasRecusadas,
     RecusasDaPublicacaoNoCronograma,
     { provide: InclusaoNaRetificacao, useValue: true },
+    { provide: EXIGENCIAS_JA_PUBLICADAS, useFactory: fornecerExigenciasJaPublicadas },
   ],
   templateUrl: './exigencias-novas-da-retificacao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

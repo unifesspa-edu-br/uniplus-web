@@ -10,6 +10,7 @@ import {
   exigenciasCobradas,
   usamOArquivoDe,
 } from '../../../shared/exigencias/envio-em-outra-exigencia';
+import { EnvioDaExigenciaNaFase } from './envio-da-exigencia.service';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { NOME_DO_DOCUMENTO_FORA_DO_CADASTRO } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 
@@ -17,6 +18,7 @@ import { NOME_DO_DOCUMENTO_FORA_DO_CADASTRO } from '../../../shared/exigencias/n
 export class ConfirmacaoDaRemocaoStore {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly exigencias = inject(ExigenciasDaFaseStore);
+  private readonly envio = inject(EnvioDaExigenciaNaFase);
   readonly aberta = signal(false);
   readonly texto = signal('');
   documento = '';
@@ -34,11 +36,8 @@ export class ConfirmacaoDaRemocaoStore {
     const lista = exigenciasCobradas(this.store.draft().documentos);
     const removida = lista.find((item) => item.identificadorNoRascunho === id);
     if (removida === undefined) return '';
-    const nomes = this.exigencias.nomesDasExigencias();
     return avisoDasQueUsamOArquivo(
-      usamOArquivoDe(removida, lista).map(
-        (item) => nomes.get(item.identificadorNoRascunho) ?? NOME_DO_DOCUMENTO_FORA_DO_CADASTRO,
-      ),
+      usamOArquivoDe(removida, lista).map((item) => this.envio.nomeNoRascunho(item)),
     );
   }
 

@@ -7,7 +7,7 @@ import { DialogComponent } from '@uniplus/shared-ui/components';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-dialog
-      heading="Remover documento"
+      [heading]="heading()"
       [(visible)]="visivel"
       [describedBy]="descricaoId()"
       (closed)="aoFechar()"
@@ -17,13 +17,15 @@ import { DialogComponent } from '@uniplus/shared-ui/components';
         <button type="button" class="btn btn--secondary" (click)="visivel.set(false)">
           Cancelar
         </button>
-        <button type="button" class="btn btn--danger" (click)="confirmar()">Remover</button>
+        <button type="button" class="btn btn--danger" (click)="confirmar()">{{ acao() }}</button>
       </div>
     </ui-dialog>
   `,
 })
 export class ConfirmacaoDaRemocaoDoDocumentoComponent {
   readonly visivel = model(false);
+  readonly heading = input('Remover documento');
+  readonly acao = input('Remover');
   readonly texto = input.required<string>();
   readonly descricaoId = input.required<string>();
   readonly confirmada = output<void>();

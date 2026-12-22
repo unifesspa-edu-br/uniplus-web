@@ -133,19 +133,25 @@ export function haOutraDoMesmoTipo({ dependente, lista }: EnvioPossivel): boolea
 }
 
 /**
- * As exigências cujo arquivo a dependente pode usar, para oferecer só o que o servidor aceita.
- * Quem decide a gravação é ele; a lista aqui é ajuda à escolha.
+ * As exigências que o servidor aceita como a que recebe o arquivo, em qualquer fase. Quem decide
+ * a gravação é ele; isto é ajuda à escolha.
  */
-export function podemReceberOArquivo(envio: EnvioPossivel): readonly ExigenciaCobrada[] {
+function aceitasPeloServidor(envio: EnvioPossivel): readonly ExigenciaCobrada[] {
   const { dependente, lista, coletaInscricao } = envio;
   if (coletaInscricao || dependente.repete) return [];
   if (usamOArquivoDe(dependente, lista).length > 0) return [];
   return lista.filter(
     (outra) =>
       recebeOProprioArquivo(outra, dependente) &&
-      mesmoLugar(outra, envio) &&
+      mesmoDocumentoEFormulario(outra, envio) &&
       alcancaEGarante(outra, dependente),
   );
+}
+
+/** As que a escolha oferece: as aceitas da mesma fase. */
+export function podemReceberOArquivo(envio: EnvioPossivel): readonly ExigenciaCobrada[] {
+  const { faseCodigo } = envio.dependente.documento;
+  return aceitasPeloServidor(envio).filter((outra) => outra.documento.faseCodigo === faseCodigo);
 }
 
 function recebeOProprioArquivo(outra: ExigenciaCobrada, dependente: ExigenciaCobrada): boolean {
@@ -156,14 +162,13 @@ function recebeOProprioArquivo(outra: ExigenciaCobrada, dependente: ExigenciaCob
   );
 }
 
-function mesmoLugar(
+function mesmoDocumentoEFormulario(
   { documento }: ExigenciaCobrada,
   { dependente, formularioDe }: EnvioPossivel,
 ): boolean {
   const formulario = formularioDe(documento);
   return (
     documento.tipoDocumentoId === dependente.documento.tipoDocumentoId &&
-    documento.faseCodigo === dependente.documento.faseCodigo &&
     formulario !== null &&
     formulario === formularioDe(dependente.documento)
   );
@@ -186,6 +191,8 @@ export interface SituacaoDoEnvio {
   /** O que o campo guarda; vazio no envio próprio. */
   readonly valor: string;
   readonly indicada: ExigenciaCobrada | null;
+  /** Se a indicada atende ao servidor, inclusive a de outra fase, que a tela não oferece. */
+  readonly indicadaAceita: boolean;
   readonly candidatas: readonly ExigenciaCobrada[];
   readonly dependentes: readonly ExigenciaCobrada[];
   readonly haOutraDoMesmoTipo: boolean;
@@ -193,9 +200,11 @@ export interface SituacaoDoEnvio {
 }
 
 export function situacaoDoEnvio(envio: EnvioPossivel, valor: string | null): SituacaoDoEnvio {
+  const indicada = valor === null ? null : exigenciaIndicada(valor, envio.lista);
   return {
     valor: valor ?? '',
-    indicada: valor === null ? null : exigenciaIndicada(valor, envio.lista),
+    indicada,
+    indicadaAceita: indicada !== null && aceitasPeloServidor(envio).includes(indicada),
     candidatas: podemReceberOArquivo(envio),
     dependentes: usamOArquivoDe(envio.dependente, envio.lista),
     haOutraDoMesmoTipo: haOutraDoMesmoTipo(envio),
@@ -219,14 +228,11 @@ export function ajudaDoEnvio(situacao: SituacaoDoEnvio, nomeDaIndicada: string):
   );
 }
 
-function ajudaDoVinculo({ indicada, candidatas }: SituacaoDoEnvio, nome: string): string {
+function ajudaDoVinculo({ indicada, indicadaAceita }: SituacaoDoEnvio, nome: string): string {
   if (indicada === null) {
     return 'A exigência que recebia o arquivo não está mais na lista. Escolha outra opção.';
   }
-  const aceita = candidatas.some(
-    (item) => item.identificadorNoRascunho === indicada.identificadorNoRascunho,
-  );
-  return aceita
+  return indicadaAceita
     ? `A pessoa não envia outro arquivo: o enviado em ${nome} vale para as duas exigências, ` +
         'e cada uma tem a própria decisão.'
     : `Confira: ${nome} não atende às condições para receber o arquivo desta exigência.`;

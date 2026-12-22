@@ -36,12 +36,20 @@ export function exigenciasNovasNoDocumento(
   const mapa = chavesDisponiveis(rascunho, dados);
   const convertido = converter(rascunho, dados, mapa);
   const regras = convertido.documentosExigidos?.regrasDeComprovacao ?? [];
-  return {
-    rascunho,
-    exigencias: convertido.documentosExigidos?.exigencias ?? [],
-    regras,
-    chavePorIdentificador: chavesDasInclusoes(rascunho.regrasDeComprovacao, regras),
-  };
+  const chavePorIdentificador = chavesDasInclusoes(rascunho.regrasDeComprovacao, regras);
+  const exigencias = comChavesDoEnvio(convertido, chavePorIdentificador);
+  return { rascunho, exigencias, regras, chavePorIdentificador };
+}
+
+/** Entre duas incluídas, o rascunho indica a que recebe pela regra; o documento, pela chave. */
+function comChavesDoEnvio(
+  convertido: ReturnType<typeof converter>,
+  chavePorIdentificador: ReadonlyMap<string, string>,
+): NovasExigencias['exigencias'] {
+  return (convertido.documentosExigidos?.exigencias ?? []).map((exigencia) => {
+    const chave = chavePorIdentificador.get(exigencia.exigenciaDeEnvioChave ?? '');
+    return chave === undefined ? exigencia : { ...exigencia, exigenciaDeEnvioChave: chave };
+  });
 }
 
 function converter(

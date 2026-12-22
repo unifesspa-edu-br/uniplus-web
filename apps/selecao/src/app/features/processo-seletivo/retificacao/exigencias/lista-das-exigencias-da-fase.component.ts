@@ -43,11 +43,13 @@ import {
 } from './alteracoes-das-exigencias';
 import type { ExigenciaRestauravel } from './exigencias-retiradas-antes';
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
+import { ConfirmacaoDaRemocaoDoDocumentoComponent } from '../../wizard/passos/fase/documentos/confirmacao-da-remocao-do-documento.component';
+import { avisoDaRetirada, resumoDoEnvio, usamOArquivo } from './envio-na-lista';
 import { identificadorDaExigencia, type RecusaPorExigencia } from './recusas-por-exigencia';
 
 @Component({
   selector: 'sel-lista-das-exigencias-da-fase',
-  imports: [RecusaDoCampoComponent],
+  imports: [RecusaDoCampoComponent, ConfirmacaoDaRemocaoDoDocumentoComponent],
   templateUrl: './lista-das-exigencias-da-fase.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -156,6 +158,51 @@ export class ListaDasExigenciasDaFaseComponent {
       .alteracoesDasExigencias()
       .restauracoes.some((atual) => mesmaRestauracao(atual, item.restauracao));
   }
+  private readonly naRetificacao = computed(
+    () => this.edicao.documento()?.documentosExigidos?.exigencias ?? [],
+  );
+  private readonly conhecidas = computed(() => [
+    ...(this.edicao.base()?.documento.documentosExigidos?.exigencias ?? []),
+    ...this.edicao.alteracoesDasExigencias().novas.exigencias,
+  ]);
+  protected envio(exigencia: DocumentoDaConfiguracaoExigencia): string {
+    const todas = exigencia.exigenciaDeEnvioChave ? this.conhecidas() : this.naRetificacao();
+    return resumoDoEnvio(exigencia, todas, (outra) => this.nomeVistoDe(exigencia, outra));
+  }
+
+  /** A exigência de outra fase leva o nome da fase, para se saber qual é. */
+  private nomeVistoDe(
+    exigencia: DocumentoDaConfiguracaoExigencia,
+    outra: DocumentoDaConfiguracaoExigencia,
+  ): string {
+    return outra.faseChave === exigencia.faseChave ? this.nome(outra) : this.nomeCompleto(outra);
+  }
+
+  protected readonly confirmacaoVisivel = signal(false);
+  protected readonly avisoDaConfirmacao = signal('');
+  private aRetirar: DocumentoDaConfiguracaoExigencia | null = null;
+
+  /** A retirada da que recebe o arquivo de outras pede confirmação; as demais são imediatas. */
+  protected pedirRetirada(exigencia: DocumentoDaConfiguracaoExigencia): void {
+    const dependentes = usamOArquivo(exigencia.chave, this.naRetificacao());
+    if (this.retirada(exigencia.chave) || dependentes.length === 0) {
+      this.alternarRetirada(exigencia);
+      return;
+    }
+    this.aRetirar = exigencia;
+    this.avisoDaConfirmacao.set(
+      avisoDaRetirada(
+        this.nome(exigencia),
+        dependentes.map((outra) => this.nomeVistoDe(exigencia, outra)),
+      ),
+    );
+    this.confirmacaoVisivel.set(true);
+  }
+
+  protected confirmarRetirada(): void {
+    if (this.aRetirar) this.alternarRetirada(this.aRetirar);
+  }
+
   protected alternarRetirada(exigencia: DocumentoDaConfiguracaoExigencia): void {
     if (!this.permissao.podeEnviar() || this.somenteConsultaDaExigencia(exigencia)) return;
     const retirada = this.retirada(exigencia.chave);
