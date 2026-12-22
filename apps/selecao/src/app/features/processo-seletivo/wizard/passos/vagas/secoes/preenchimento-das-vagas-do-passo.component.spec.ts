@@ -32,7 +32,7 @@ function criarEscolha() {
     escolha: signal({
       regraDeOcupacao: referencia,
       regraDoQuadro: referencia,
-      regraDoMomento: null,
+      regraDoMomento: null as typeof referencia | null,
       ordemDeOcupacao: ['A', 'B'],
     }),
     conjunto: signal(['A', 'B']),
@@ -169,6 +169,29 @@ describe('Preenchimento das vagas', () => {
     expect(p.tela.textContent).toContain('C');
     expect(p.tela.textContent).toContain('Sem destino');
     expect(p.tela.querySelector('input')).toBeNull();
+  });
+
+  it('mostra a instrução no grupo e a retira ao escolher', () => {
+    const p = montar();
+    p.escolha.opcoes.update((opcoes) => ({ ...opcoes, momento: [regra] }));
+    p.fixture.detectChanges();
+    const grupo = p.tela.querySelector('sel-regra-do-preenchimento:last-of-type');
+    expect(grupo?.textContent).toContain('Escolha a regra do momento do remanejamento.');
+    p.escolha.escolha.update((atual) => ({ ...atual, regraDoMomento: referencia }));
+    p.fixture.detectChanges();
+    expect(grupo?.textContent).not.toContain('Escolha a regra do momento do remanejamento.');
+  });
+
+  it('não avisa em oferta aberta nem sem distribuição', () => {
+    const p = montar();
+    p.escolha.opcoes.update((opcoes) => ({ ...opcoes, momento: [regra] }));
+    p.escolha.temOfertaAberta.set(true);
+    p.fixture.detectChanges();
+    expect(p.tela.textContent).not.toContain('Escolha a regra do momento do remanejamento.');
+    p.escolha.temOfertaAberta.set(false);
+    p.estado.distribuicoes.set([]);
+    p.fixture.detectChanges();
+    expect(p.tela.textContent).not.toContain('Escolha a regra do momento do remanejamento.');
   });
 
   it('oculta o momento sem opções e toda a seção sem ofertas', () => {

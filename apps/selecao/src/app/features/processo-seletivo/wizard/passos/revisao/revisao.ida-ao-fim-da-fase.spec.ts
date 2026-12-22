@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk } from '@uniplus/shared-core/http';
 import { AtosApi, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
+import { RegrasCatalogoApi } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -49,6 +50,10 @@ describe('Publicação recusada com ponteiro e identificador', () => {
     TestBed.configureTestingModule({
       providers: [
         EnvioDoEdital,
+        {
+          provide: RegrasCatalogoApi,
+          useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
+        },
         { provide: PermissoesService, useValue: { tem: () => true } },
         { provide: AtosApi, useValue: {} },
         {

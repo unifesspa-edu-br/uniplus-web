@@ -10,10 +10,19 @@ export interface PreenchimentoEscolhido {
 }
 
 function encontrar(
-  regra: RegraEscolhida | null,
+  regra: RegraEscolhida | null | undefined,
   opcoes: readonly RegraCatalogoDto[],
 ): RegraCatalogoDto | undefined {
   return opcoes.find((r) => r.codigo === regra?.codigo && r.versao === regra.versao);
+}
+
+export function avisoDaRegraDoMomento(
+  regraEscolhida: RegraEscolhida | null | undefined,
+  opcoesDeMomento: readonly RegraCatalogoDto[],
+): string | null {
+  return opcoesDeMomento.length > 0 && !encontrar(regraEscolhida, opcoesDeMomento)
+    ? 'Escolha a regra do momento do remanejamento.'
+    : null;
 }
 
 function escolher(

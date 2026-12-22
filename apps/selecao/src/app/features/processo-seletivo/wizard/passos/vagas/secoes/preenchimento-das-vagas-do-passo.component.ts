@@ -1,3 +1,4 @@
+import { avisoDaRegraDoMomento } from '../../../shared/preenchimento-das-vagas/escolha-do-preenchimento';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { paradaDaEdicaoDoPasso } from '../../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
@@ -30,6 +31,11 @@ export class PreenchimentoDasVagasDoPassoComponent {
   protected readonly escolha = inject(EscolhaDoPreenchimento);
   protected readonly catalogo = inject(CatalogoDasRegrasDoPreenchimento);
   protected readonly parada = paradaDaEdicaoDoPasso();
+  protected readonly avisoDoMomento = computed(() =>
+    this.escolha.temOfertaAberta()
+      ? null
+      : avisoDaRegraDoMomento(this.escolha.escolha().regraDoMomento, this.escolha.opcoes().momento),
+  );
 
   protected recarregarCatalogo(): void {
     if (this.parada.parada()) return;

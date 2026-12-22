@@ -39,12 +39,16 @@ function aceitaQuadro(r: RegraCatalogoDto, entrada: Entrada): boolean {
   );
 }
 
+export function opcoesDoMomento(regras: readonly RegraCatalogoDto[]): readonly RegraCatalogoDto[] {
+  return regras.filter((r) => r.tipo.codigo === TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO);
+}
+
 export function opcoesDoPreenchimento(entrada: Entrada): OpcoesDoPreenchimento {
   const { regras, conjunto } = entrada;
   return {
     conjunto,
     ocupacao: regras.filter((r) => aceitaOcupacao(r, entrada)),
     quadro: regras.filter((r) => aceitaQuadro(r, entrada)),
-    momento: regras.filter((r) => r.tipo.codigo === TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO),
+    momento: opcoesDoMomento(regras),
   };
 }

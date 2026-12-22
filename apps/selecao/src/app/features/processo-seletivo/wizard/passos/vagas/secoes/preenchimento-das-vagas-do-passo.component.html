@@ -101,6 +101,7 @@
         <sel-regra-do-preenchimento
           legenda="Momento do remanejamento"
           [opcoes]="escolha.opcoes().momento"
+          [instrucao]="avisoDoMomento()"
           [desabilitado]="parada.parada()"
           [escolhida]="escolha.escolha().regraDoMomento"
           [aceitaSemRegra]="true"

@@ -1,10 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import type { AxeResults } from 'axe-core';
 import { elementosForaDoCartao } from '../support/limites-do-cartao';
 import { blocosColados } from '../support/ritmo-vertical';
 import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
 import { abrirVagas } from '../support/api-das-vagas';
+import { irAoPasso } from '../support/navega-passo';
 import { MODALIDADES_DA_MEDICINA } from '../fixtures/medicina/catalogos-da-medicina';
 
 /**
@@ -17,7 +18,7 @@ test.describe('Vagas — matriz DS @ds', () => {
   for (const status of ['rascunho', 'publicado'] as const) {
     test.describe(`processo em ${status}`, () => {
       test.beforeEach(async ({ page }, testInfo) => {
-        await abrirVagas(page, testInfo, { status });
+        await abrirVagas(page, testInfo, { status, semRegraDoMomento: true });
       });
 
       test('mostra as regras fechadas, a ordem e o quadro sem edição', async ({ page }) => {
@@ -27,8 +28,7 @@ test.describe('Vagas — matriz DS @ds', () => {
         await expect(grupo.getByText('Regra do quadro de remanejamento')).toBeVisible();
         await expect(grupo.getByText('QUADRO_MEDICINA — versão 1')).toBeVisible();
         await conferirOrdemEQuadro(page);
-        await expect(grupo.locator('input, select, textarea, button')).toHaveCount(0);
-        await expect(grupo.getByText('Momento do remanejamento')).toHaveCount(0);
+        await conferirControlesDoMomento(grupo, status);
       });
 
       /**
@@ -60,6 +60,14 @@ test.describe('Vagas — matriz DS @ds', () => {
       });
     });
   }
+
+  test('avisa sobre o momento e permite gravar sem escolhê-lo', async ({ page }, info) => {
+    await abrirVagas(page, info, { status: 'rascunho', semRegraDoMomento: true });
+    const grupo = page.getByRole('radiogroup', { name: /^Momento do remanejamento(?:\s|$)/ });
+    await expect(grupo.getByText('Escolha a regra do momento do remanejamento.')).toBeVisible();
+    await gravarQuadroPeloDialogo(page);
+    await conferirAvisoNaRevisao(page, info);
+  });
 
   test.describe('quadro de vagas', () => {
     test.beforeEach(async ({ page }, testInfo) => {
@@ -134,6 +142,34 @@ test.describe('Vagas — matriz DS @ds', () => {
   });
 });
 
+async function gravarQuadroPeloDialogo(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Gravar e avançar' }).click();
+  const gravacao = page.waitForResponse(
+    (resposta) =>
+      resposta.url().endsWith('/preenchimento-das-vagas') && resposta.request().method() === 'PUT',
+  );
+  const releitura = page.waitForResponse(
+    (r) =>
+      r.request().method() === 'GET' &&
+      /processos-seletivos\/[^/]+$/.test(new URL(r.url()).pathname),
+  );
+  await page.getByRole('dialog').getByRole('button', { name: 'Gravar quadro de vagas' }).click();
+  const resposta = await gravacao;
+  expect(resposta.status()).toBe(204);
+  expect(resposta.request().postDataJSON()).not.toHaveProperty('regraDoMomentoDoRemanejamento');
+  const processo = await (await releitura).json();
+  expect(processo.preenchimentoDasVagas.regraDoMomentoDoRemanejamento).toBeNull();
+}
+
+async function conferirAvisoNaRevisao(page: Page, info: TestInfo): Promise<void> {
+  await irAoPasso(page, 'Revisão e publicação', info);
+  await expect(
+    page.getByRole('status').filter({
+      hasText: 'Escolha a regra do momento do remanejamento. Grave a escolha no passo Vagas.',
+    }),
+  ).toBeVisible();
+}
+
 async function conferirOrdemEQuadro(page: Page): Promise<void> {
   const grupo = page.getByRole('group', { name: 'Preenchimento das vagas' });
   const ordem = grupo.locator('sel-ordem-de-ocupacao > ol > li');
@@ -158,4 +194,22 @@ async function abrirGarantias(page: Page): Promise<void> {
 /** Falhar por id diz qual regra caiu; a coleção crua não. */
 function identificadoresDe(resultado: AxeResults): string[] {
   return resultado.violations.map((violacao) => violacao.id);
+}
+
+async function conferirControlesDoMomento(
+  grupo: Locator,
+  status: 'rascunho' | 'publicado',
+): Promise<void> {
+  const momento = grupo.getByRole('radiogroup', { name: /^Momento do remanejamento(?:\s|$)/ });
+  const controles = grupo.locator('input, select, textarea, button');
+  if (status === 'publicado') {
+    await expect(controles).toHaveCount(0);
+    await expect(momento).toHaveCount(0);
+    return;
+  }
+  await expect(momento).toBeVisible();
+  await expect(momento.locator('input').first()).toBeVisible();
+  await expect(controles).toHaveCount(
+    await momento.locator('input, select, textarea, button').count(),
+  );
 }

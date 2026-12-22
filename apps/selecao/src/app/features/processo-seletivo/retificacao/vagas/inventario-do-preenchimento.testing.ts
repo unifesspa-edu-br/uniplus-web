@@ -173,8 +173,16 @@ function provedoresDaTela(regras: RegraCatalogoDto[]) {
   ];
 }
 
-export function montarTelaComPublicacao(estados: Estados, extra?: Parte) {
+function usarEnvioReal(): void {
+  TestBed.overrideProvider(EnvioDaRetificacao, {
+    useFactory: () => new EnvioDaRetificacao(),
+    deps: [],
+  });
+}
+
+export function montarTelaComPublicacao(estados: Estados, extra?: Parte, envioReal = false) {
   configurar(estados);
+  if (envioReal) usarEnvioReal();
   TestBed.overrideComponent(PreenchimentoDasVagasDaRetificacaoComponent, {
     remove: { providers: [CatalogoDasRegrasDoPreenchimento, RegrasDeDistribuicaoDoDocumento] },
     add: {
