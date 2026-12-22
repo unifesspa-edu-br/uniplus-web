@@ -44,6 +44,25 @@ describe('OfertasCursoPage — recusas somadas por campo', () => {
     expect(erroDe('[formcontrolname="codigo"]')).toBe('Outra oferta viva usa este código.');
   });
 
+  it('as vagas anuais abaixo da soma das turmas são recusadas no campo das vagas anuais', async () => {
+    const codigo = `${CODIGO}vagas_anuais_abaixo_das_turmas`;
+    const mensagem =
+      'As vagas anuais autorizadas não podem ficar abaixo da soma das vagas das turmas de ingresso de um ano.';
+    await p.abrirEdicao();
+    p.preencher('vagasAnuaisAutorizadas', '20');
+    (await p.enviar(`${ESCRITA}/${oferta.id}`)).flush(
+      ...problema(422, {
+        code: codigo,
+        title: 'Vagas anuais abaixo das turmas',
+        errors: [{ field: 'vagasAnuaisAutorizadas', code: codigo, message: mensagem }],
+      }),
+    );
+    await p.propagar();
+
+    expect(erroDe('[formcontrolname="vagasAnuaisAutorizadas"]')).toBe(mensagem);
+    expect(p.edicao.aberto()).toBe(true);
+  });
+
   it('na atualização, o 422 com lista mostra cada recusa no seu campo, com o código por último', async () => {
     await p.abrirEdicao();
     (await p.enviar(`${ESCRITA}/${oferta.id}`)).flush(
