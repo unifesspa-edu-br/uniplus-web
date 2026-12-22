@@ -44,6 +44,43 @@ describe('ComboboxComponent com a busca do hospedeiro', () => {
   });
 });
 
+describe('ComboboxComponent com lista local', () => {
+  it('mantém a contagem inicial quando não há busca externa', async () => {
+    await TestBed.configureTestingModule({ imports: [ComboboxComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(ComboboxComponent);
+    fixture.componentRef.setInput('rotulo', 'Municípios');
+    fixture.componentRef.setInput('grupos', [
+      { label: '', options: [{ value: '1504208', label: 'Marabá (PA)' }] },
+    ]);
+    fixture.componentRef.setInput('textoSemBusca', 'Digite o nome do município para buscar.');
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[role="status"]')?.textContent?.trim(),
+    ).toBe('1 opção disponível.');
+  });
+
+  it('mantém a contagem inicial quando há busca externa', async () => {
+    await TestBed.configureTestingModule({ imports: [ComboboxComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(ComboboxComponent);
+    fixture.componentRef.setInput('buscaExterna', true);
+    fixture.componentRef.setInput('rotulo', 'Municípios');
+    fixture.componentRef.setInput('grupos', [
+      { label: '', options: [{ value: '1504208', label: 'Marabá (PA)' }] },
+    ]);
+    fixture.componentRef.setInput('textoSemBusca', 'Digite o nome do município para buscar.');
+    fixture.detectChanges();
+    const nativo = fixture.nativeElement as HTMLElement;
+    const status = nativo.querySelector('[role="status"]');
+    expect(status?.textContent?.trim()).toBe('Digite o nome do município para buscar.');
+    const campo = nativo.querySelector('input[role="combobox"]') as HTMLInputElement;
+    campo.value = 'Marabá';
+    campo.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(status?.textContent?.trim()).toBe('1 opção casa com “Marabá”.');
+  });
+});
 @Component({
   standalone: true,
   imports: [ComboboxComponent],

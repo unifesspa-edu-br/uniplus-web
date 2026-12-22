@@ -89,6 +89,7 @@ export function montarSolto(entradas: {
   contagemVisivel?: boolean;
   buscaExterna?: boolean;
   textoSemResultado?: string;
+  textoSemBusca?: string;
 }) {
   const fixture = TestBed.createComponent(ComboboxComponent);
   for (const [nome, valor] of Object.entries(entradas)) fixture.componentRef.setInput(nome, valor);

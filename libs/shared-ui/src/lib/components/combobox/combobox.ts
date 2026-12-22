@@ -85,6 +85,8 @@ export class ComboboxComponent {
   );
   /** O que dizer quando a busca não alcança nada — o assunto é de quem usa o campo. */
   readonly textoSemResultado = input<string>('Nada encontrado.');
+  /** Orientação antes da primeira consulta quando as opções dependem do servidor. */
+  readonly textoSemBusca = input<string>('');
 
   /**
    * Aceita mais de uma escolha. Neste modo a lista não fecha ao escolher — quem marca três
@@ -199,6 +201,9 @@ export class ComboboxComponent {
   );
 
   protected readonly contagem = computed(() => {
+    if (this.buscaExterna() && (this.busca() ?? '') === '' && this.textoSemBusca() !== '') {
+      return this.textoSemBusca();
+    }
     if (this.semOpcoes()) return this.textoSemResultado();
     const estado = this.estadoDaBuscaComTermo();
     if (estado !== null) return estado;
