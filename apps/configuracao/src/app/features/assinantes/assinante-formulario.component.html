@@ -1,0 +1,136 @@
+<ui-drawer
+  class="form-drawer"
+  [(visible)]="aberto"
+  [closable]="!salvando()"
+  heading="Novo assinante"
+  ariaLabel="Formulário de assinante"
+  position="right"
+  (closed)="aoCancelar()"
+>
+  <span class="sr-only" role="status">{{ salvando() ? 'Cadastrando o assinante.' : '' }}</span>
+  @if (erro()) {
+    <ui-alert variant="danger" heading="Não foi possível cadastrar">{{ erro() }}</ui-alert>
+  }
+
+  <form
+    [formGroup]="form()"
+    id="cfg-assinante-form"
+    (ngSubmit)="aoEnviar()"
+    novalidate
+    class="form-drawer__form"
+  >
+    <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">
+      <div class="form-grid">
+        <div class="field" [class.is-error]="erroDoCampo('nome')">
+          <label class="field__label is-required" for="cfg-assinante-nome">Nome</label>
+          <input
+            id="cfg-assinante-nome"
+            class="input"
+            type="text"
+            autocomplete="off"
+            formControlName="nome"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('nome') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('nome', 'cfg-assinante-nome-ajuda')"
+          />
+          <span class="field__hint" id="cfg-assinante-nome-ajuda">
+            O nome que aparecerá no documento assinado.
+          </span>
+          @if (recusasDoCampo('nome').length > 0) {
+            <ui-recusa-do-campo id="cfg-assinante-nome-erro" [recusas]="recusasDoCampo('nome')" />
+          } @else if (erroDoCampo('nome')) {
+            <span class="field__error" id="cfg-assinante-nome-erro">{{ erroDoCampo('nome') }}</span>
+          }
+        </div>
+        <div>
+          <ui-cpf-input
+            inputId="cfg-assinante-cpf"
+            fieldLabel="CPF"
+            formControlName="cpf"
+            [isRequired]="true"
+            [invalid]="!!erroDoCampo('cpf')"
+            [errorMessage]="recusasDoCampo('cpf').length > 0 ? '' : (erroDoCampo('cpf') ?? '')"
+          />
+          @if (recusasDoCampo('cpf').length > 0) {
+            <ui-recusa-do-campo id="cfg-assinante-cpf-error" [recusas]="recusasDoCampo('cpf')" />
+          }
+        </div>
+        <div class="field" [class.is-error]="erroDoCampo('email')">
+          <label class="field__label is-required" for="cfg-assinante-email">E-mail</label>
+          <input
+            id="cfg-assinante-email"
+            class="input"
+            type="email"
+            autocomplete="off"
+            formControlName="email"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('email') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('email', 'cfg-assinante-email-ajuda')"
+          />
+          <span class="field__hint" id="cfg-assinante-email-ajuda">
+            O convite para aceitar o papel vai para este endereço.
+          </span>
+          @if (recusasDoCampo('email').length > 0) {
+            <ui-recusa-do-campo id="cfg-assinante-email-erro" [recusas]="recusasDoCampo('email')" />
+          } @else if (erroDoCampo('email')) {
+            <span class="field__error" id="cfg-assinante-email-erro">{{
+              erroDoCampo('email')
+            }}</span>
+          }
+        </div>
+        <div class="field" [class.is-error]="erroDoCampo('telefone')">
+          <label class="field__label is-required" for="cfg-assinante-telefone"
+            >Telefone com DDD</label
+          >
+          <input
+            id="cfg-assinante-telefone"
+            class="input"
+            type="tel"
+            autocomplete="off"
+            formControlName="telefone"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('telefone') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('telefone')"
+          />
+          @if (recusasDoCampo('telefone').length > 0) {
+            <ui-recusa-do-campo
+              id="cfg-assinante-telefone-erro"
+              [recusas]="recusasDoCampo('telefone')"
+            />
+          } @else if (erroDoCampo('telefone')) {
+            <span class="field__error" id="cfg-assinante-telefone-erro">{{
+              erroDoCampo('telefone')
+            }}</span>
+          }
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+  @if (salvando()) {
+    <p class="field__hint" id="cfg-assinante-motivo">Aguarde: o assinante está sendo cadastrado.</p>
+  }
+  <div class="form-drawer__footer">
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="idDoMotivo()"
+      (click)="aoCancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      form="cfg-assinante-form"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="idDoMotivo()"
+      [attr.aria-busy]="salvando() ? 'true' : null"
+      (click)="aoClicarEmSalvar($event)"
+    >
+      @if (salvando()) {
+        <ui-spinner spinnerSize="sm" />
+      }
+      {{ salvando() ? 'Cadastrando...' : 'Cadastrar assinante' }}
+    </button>
+  </div>
+</ui-drawer>

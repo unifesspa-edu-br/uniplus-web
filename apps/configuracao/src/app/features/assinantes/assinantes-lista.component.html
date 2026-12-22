@@ -1,0 +1,69 @@
+<section class="panel" [attr.aria-labelledby]="idDoTitulo">
+  <div class="panel-head">
+    <div class="panel-head__title">
+      <h2 [id]="idDoTitulo" tabindex="-1">Assinantes da unidade</h2>
+      @if (motivo()) {
+        <span class="list-state__loading" id="cfg-assinantes-motivo">
+          <ui-spinner spinnerSize="sm" /> {{ motivo() }}
+        </span>
+      }
+    </div>
+    <button
+      type="button"
+      [id]="idDoCadastro"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="indisponivel() ? 'cfg-assinantes-motivo' : null"
+      (click)="acionarCadastro()"
+    >
+      <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
+      Novo assinante
+    </button>
+  </div>
+
+  @if (assinantes().length > 0) {
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Tabela de assinantes">
+      <table>
+        <caption class="sr-only">
+          Pessoas que podem assinar documentos pela unidade, com nome, CPF, situação e aceite
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">CPF</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Aceite do papel</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (assinante of assinantes(); track assinante.id) {
+            <tr [attr.data-assinante-id]="assinante.id">
+              <td data-label="Nome">{{ assinante.nome }}</td>
+              <td data-label="CPF">{{ assinante.cpfMascarado }}</td>
+              <td data-label="Situação">{{ assinante.situacao.rotulo }}</td>
+              <td data-label="Aceite do papel">{{ aceite(assinante) }}</td>
+              <td class="table-responsive__actions" data-label="Ações">
+                @if (aguardaAceite(assinante)) {
+                  <ui-icon-button
+                    icon="pi-replay"
+                    [accessibleName]="'Reenviar convite para ' + assinante.nome"
+                    tooltip="Reenviar convite"
+                    [ariaDisabled]="indisponivel() ? true : null"
+                    [description]="motivo()"
+                    (triggered)="acionarReenvio(assinante)"
+                  />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <ui-empty-state
+      [level]="3"
+      heading="Nenhum assinante cadastrado nesta unidade"
+      description="Cadastre quem pode assinar documentos pela unidade."
+    />
+  }
+</section>

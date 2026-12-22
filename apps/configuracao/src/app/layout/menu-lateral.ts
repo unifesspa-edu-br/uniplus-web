@@ -18,6 +18,7 @@ export const MENU_LATERAL: readonly GrupoDoMenu[] = [
       { label: 'Local de oferta', icon: 'pi-map', routerLink: '/locais-oferta', exact: true },
       { label: 'Instituição', icon: 'pi-warehouse', routerLink: '/instituicao', exact: true },
       { label: 'Unidade', icon: 'pi-sitemap', routerLink: '/unidades', exact: true },
+      { label: 'Assinante', icon: 'pi-pencil', routerLink: '/assinantes', exact: true },
       { label: 'Curso', icon: 'pi-book', routerLink: '/cursos', exact: true },
       {
         label: 'Oferta de curso',
