@@ -1,3 +1,5 @@
+import { motivoDaRecusa, type ProblemDetails } from '@uniplus/shared-core/http';
+
 import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 
 export const CAMPO_CICLOS_NOVOS = 'ciclosNovos';
@@ -42,11 +44,11 @@ export function recusaSoDaListaDeCiclosNovos(problema: FalhaDaPublicacao): boole
   );
 }
 
-function recusaSemCampo(problema: FalhaDaPublicacao) {
+function recusaSemCampo(problema: ProblemDetails) {
   return {
     field: CAMPO_CICLOS_NOVOS,
     code: CICLO_NOVO_NAO_DECLARADO,
-    message: problema.detail ?? problema.title,
+    message: motivoDaRecusa(problema),
   };
 }
 

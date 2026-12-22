@@ -187,4 +187,20 @@ describe('Leitura dos resultados na página', () => {
     expect(tela.textContent).not.toContain('Falha na consulta');
     limpar(pagina, tela, http);
   });
+  it('numa falha do servidor mostra o título e não o detalhe técnico', async () => {
+    const problema = {
+      type: 'about:blank',
+      title: 'Falha na consulta',
+      status: 500,
+      code: 'uniplus.internal',
+      traceId: '',
+      detail: 'NullReferenceException em LeitorDePublicacoes.',
+    };
+    const obter = vi.fn().mockReturnValue(of(apiFailure(problema, 500, headers)));
+    const { pagina, http, tela } = await abrir(obter);
+
+    expect(tela.textContent).toContain('Falha na consulta');
+    expect(tela.textContent).not.toContain('NullReferenceException');
+    limpar(pagina, tela, http);
+  });
 });
