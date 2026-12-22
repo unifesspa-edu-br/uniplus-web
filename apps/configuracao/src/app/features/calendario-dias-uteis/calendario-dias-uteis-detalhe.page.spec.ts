@@ -99,6 +99,19 @@ describe('CalendarioDiasUteisDetalhePage — leitura', () => {
       expect(p.selecao.previa()).toBeNull();
     });
 
+    it('não deixa a prévia na grade quando o foco volta ao dia durante o fechamento', async () => {
+      const botao = botaoDoDia(DIA_MUNICIPAL.data);
+      botao.click();
+      await p.propagar();
+
+      // O navegador devolve o foco dentro do `close()`, antes de a tela se atualizar.
+      botao.dispatchEvent(new FocusEvent('focus'));
+      p.selecao.aoFecharPainel();
+      await p.propagar();
+
+      expect(p.fixture.nativeElement.querySelector('.cfg-calendario-mensal__preview')).toBeNull();
+    });
+
     it('a prévia aparece com o mouse e o Esc a dispensa', async () => {
       const botao = botaoDoDia(DIA_MUNICIPAL.data);
 

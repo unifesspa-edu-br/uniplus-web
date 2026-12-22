@@ -35,11 +35,11 @@
                         [attr.data-dia]="celula.data"
                         [attr.aria-label]="rotuloDoDia(celula)"
                         (click)="diaEscolhido.emit(celula)"
-                        (mouseenter)="previa.set(celula.data)"
+                        (mouseenter)="previaChange.emit(celula.data)"
                         (mouseleave)="aoSairComMouse($event)"
-                        (focus)="previa.set(celula.data)"
+                        (focus)="previaChange.emit(celula.data)"
                         (blur)="aoPerderOFoco($event)"
-                        (keydown.escape)="previa.set(null)"
+                        (keydown.escape)="previaChange.emit(null)"
                       >
                         <span aria-hidden="true">{{ celula.dia }}</span>
                         <span class="cfg-calendario-mensal__marcador" aria-hidden="true"></span>
