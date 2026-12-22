@@ -5,6 +5,13 @@ import { dtoCom } from './shared/hidratacao.testing';
 
 const derivacoes = [{ codigoDado: 'MODALIDADE', regras: [] }];
 const dto = { ...dtoCom([]), derivacoesDaOferta: derivacoes };
+const aceito = {
+  regraDeOcupacao: { codigo: 'ocupacao', versao: '1' },
+  ordemDeOcupacao: ['AC'],
+  regraDoQuadroDeRemanejamento: { codigo: 'quadro', versao: '1' },
+  quadroDeRemanejamento: [{ modalidadeCodigo: 'AC', destinos: null }],
+  regraDoMomentoDoRemanejamento: { codigo: 'anterior', versao: '1' },
+};
 
 describe('oferta lida do servidor', () => {
   it('registra as regras das modalidades e as derivações da oferta', () => {
@@ -52,7 +59,7 @@ describe('oferta lida do servidor', () => {
     ['gravado com a regra', comModalidade, comRegra, { regra: { codigo: 'momento', versao: '1' } }],
   ])('registra o momento do remanejamento %s', (_caso, distribuicao, preenchimento, esperado) => {
     const oferta = new OfertaNoServidor();
-    oferta.registrarMomentoGravado({ codigo: 'anterior', versao: '1' });
+    oferta.registrarPreenchimentoGravado(aceito);
 
     oferta.registrarLida({
       ...dtoCom(distribuicao),
@@ -62,12 +69,40 @@ describe('oferta lida do servidor', () => {
     expect(oferta.momentoDoRemanejamento()).toEqual(esperado);
   });
 
-  it('reinicia o momento do remanejamento', () => {
+  it('guarda o preenchimento que o servidor aceitou, com as três regras', () => {
     const oferta = new OfertaNoServidor();
-    oferta.registrarMomentoGravado(null);
+
+    oferta.registrarPreenchimentoGravado(aceito);
+
+    expect(oferta.preenchimento()).toEqual({
+      ...aceito,
+      quadroDeRemanejamento: [{ modalidadeCodigo: 'AC', destinos: [] }],
+    });
+    expect(oferta.momentoDoRemanejamento()).toEqual({
+      regra: aceito.regraDoMomentoDoRemanejamento,
+    });
+  });
+
+  it('substitui o preenchimento aceito pelo da leitura seguinte', () => {
+    const oferta = new OfertaNoServidor();
+    oferta.registrarPreenchimentoGravado(aceito);
+
+    oferta.registrarLida({
+      ...dtoCom([]),
+      preenchimentoDasVagas: { ordemDeOcupacao: ['LIDA'] },
+    } as unknown as ProcessoSeletivoDto);
+
+    expect(oferta.preenchimento()?.ordemDeOcupacao).toEqual(['LIDA']);
+    expect(oferta.preenchimento()?.regraDeOcupacao).toBeNull();
+  });
+
+  it('reinicia o preenchimento e o momento do remanejamento', () => {
+    const oferta = new OfertaNoServidor();
+    oferta.registrarPreenchimentoGravado(aceito);
 
     oferta.reiniciar();
 
+    expect(oferta.preenchimento()).toBeNull();
     expect(oferta.momentoDoRemanejamento()).toBeNull();
   });
 });

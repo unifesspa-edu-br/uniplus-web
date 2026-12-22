@@ -78,7 +78,7 @@ function montar() {
   const store = {
     emConsulta: signal(false),
     aceitaEdicao: signal(true),
-    remoteSnapshot: signal<object | null>(null),
+    oferta: { preenchimento: signal(null) },
     campoDasVagasEmFoco: signal(null),
   };
   const estado = { distribuicoes: signal<object[]>([{}]) };

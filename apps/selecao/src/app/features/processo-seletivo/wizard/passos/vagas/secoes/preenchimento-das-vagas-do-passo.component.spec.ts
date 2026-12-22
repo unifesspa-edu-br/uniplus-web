@@ -67,7 +67,7 @@ function montar() {
   const store = {
     emConsulta: signal(false),
     aceitaEdicao: signal(true),
-    remoteSnapshot: signal<object | null>(null),
+    oferta: { preenchimento: signal<object | null>(null) },
     campoDasVagasEmFoco: signal(null),
   };
   const estado = { distribuicoes: signal<object[]>([{}]) };
@@ -156,14 +156,12 @@ describe('Preenchimento das vagas', () => {
   it('em consulta mostra as regras e os dados gravados sem catálogo', () => {
     const p = montar();
     p.store.emConsulta.set(true);
-    p.store.remoteSnapshot.set({
-      preenchimentoDasVagas: {
-        regraDeOcupacao: referencia,
-        regraDoQuadroDeRemanejamento: referencia,
-        regraDoMomentoDoRemanejamento: null,
-        ordemDeOcupacao: ['C'],
-        quadroDeRemanejamento: [{ modalidadeCodigo: 'C', destinos: [] }],
-      },
+    p.store.oferta.preenchimento.set({
+      regraDeOcupacao: referencia,
+      regraDoQuadroDeRemanejamento: referencia,
+      regraDoMomentoDoRemanejamento: null,
+      ordemDeOcupacao: ['C'],
+      quadroDeRemanejamento: [{ modalidadeCodigo: 'C', destinos: [] }],
     });
     p.escolha.opcoes.set({ ocupacao: [], quadro: [], momento: [] });
     p.fixture.detectChanges();
