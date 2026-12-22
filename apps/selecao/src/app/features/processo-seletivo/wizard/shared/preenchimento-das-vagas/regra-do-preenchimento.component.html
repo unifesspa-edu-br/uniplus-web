@@ -54,6 +54,7 @@
     <ui-escolha-com-explicacao
       [prefixoDoId]="id"
       [legenda]="legenda()"
+      [instrucao]="instrucao() ?? ''"
       [opcoes]="alternativas()"
       [valor]="valor()"
       [recusas]="recusas()"
@@ -65,6 +66,7 @@
   <ui-escolha-com-explicacao
     [prefixoDoId]="id"
     [legenda]="legenda()"
+    [instrucao]="instrucao() ?? ''"
     [opcoes]="alternativas()"
     [valor]="valor()"
     [recusas]="recusas()"

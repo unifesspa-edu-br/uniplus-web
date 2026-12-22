@@ -88,6 +88,7 @@ describe('VagasPassoComponent — gravação da distribuição', () => {
       regra(TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO, 'momento'),
     ]);
     fixture.detectChanges();
+    expect(componente.validar().valid).toBe(true);
     const gravacao = componente.persistir();
     controller.expectOne(ROTA_DISTRIBUICAO).flush(null, { status: 204, statusText: 'No Content' });
     await new Promise((resolve) => setTimeout(resolve, 0));

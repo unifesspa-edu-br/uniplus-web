@@ -1,6 +1,7 @@
 import { TipoRegraCodigo, type RegraCatalogoDto } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import {
+  avisoDaRegraDoMomento,
   blocoDoPreenchimento,
   refazerEscolhas,
   type PreenchimentoEscolhido,
@@ -98,5 +99,16 @@ describe('escolhas do preenchimento', () => {
     expect(
       blocoDoPreenchimento(refazerEscolhas(vazia, opcoes(regras)).escolha, opcoes(regras)),
     ).toBeNull();
+  });
+});
+
+describe('aviso da regra do momento', () => {
+  it('avisa quando há opção e falta uma versão disponível', () => {
+    const aviso = 'Escolha a regra do momento do remanejamento.';
+    expect(avisoDaRegraDoMomento(null, [momento])).toBe(aviso);
+    expect(avisoDaRegraDoMomento(undefined, [momento])).toBe(aviso);
+    expect(avisoDaRegraDoMomento({ codigo: 'momento', versao: '2' }, [momento])).toBe(aviso);
+    expect(avisoDaRegraDoMomento({ codigo: 'momento', versao: '1' }, [momento])).toBeNull();
+    expect(avisoDaRegraDoMomento(null, [])).toBeNull();
   });
 });

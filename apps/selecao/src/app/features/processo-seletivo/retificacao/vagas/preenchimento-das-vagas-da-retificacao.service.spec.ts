@@ -110,3 +110,32 @@ it('descarta a escolha em andamento ao trocar de base e fechar', () => {
   edicao.fechar();
   expect(servico.escolha().regraDeOcupacao).toBeNull();
 });
+
+it('ao escolher o momento preserva o restante do bloco publicado', () => {
+  const momento = {
+    codigo: 'M',
+    versao: '1',
+    tipo: { codigo: TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO },
+  } as unknown as RegraCatalogoDto;
+  regras.set([ocupacao, quadro, momento]);
+  const edicao = TestBed.inject(RetificacaoEmEdicao);
+  const bloco = {
+    regraDeOcupacao: { codigo: 'O', versao: '1' },
+    regraDoQuadroDeRemanejamento: { codigo: 'Q', versao: '1' },
+    ordemDeOcupacao: ['A'],
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'A', destinos: [] }],
+  };
+  edicao.abrir({
+    id: 'processo',
+    versao: 1,
+    etag: 'v',
+    documento: { ...documento, preenchimentoDasVagas: bloco },
+  });
+  const servico = TestBed.inject(PreenchimentoDasVagasDaRetificacao);
+  TestBed.tick();
+  servico.escolher('momento', { codigo: 'M', versao: '1' });
+  expect(edicao.documento()?.preenchimentoDasVagas).toEqual({
+    ...bloco,
+    regraDoMomentoDoRemanejamento: { codigo: 'M', versao: '1' },
+  });
+});

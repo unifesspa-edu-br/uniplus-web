@@ -51,6 +51,16 @@
 
 <!-- As orientações de preenchimento só valem para quem ainda pode anexar e escolher. -->
 @if (!store.emConsulta()) {
+  <p
+    role="status"
+    [style.margin]="avisoDoMomento() ? null : '0'"
+    [class.alert]="avisoDoMomento()"
+    [class.alert--info]="avisoDoMomento()"
+  >
+    @if (avisoDoMomento(); as aviso) {
+      {{ aviso }} Grave a escolha no passo Vagas.
+    }
+  </p>
   @if (conferencia.precisaEscolherDocumento()) {
     <p class="alert alert--info" role="status">
       Há mais de um documento confirmado. Escolha o oficial abaixo antes de publicar.

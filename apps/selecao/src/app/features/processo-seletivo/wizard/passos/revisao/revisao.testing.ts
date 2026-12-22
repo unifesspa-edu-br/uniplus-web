@@ -8,6 +8,7 @@ import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
+  RegrasCatalogoApi,
   SituacaoDoProcessoSeletivoCodigo,
   type AnexoDoEditalDto,
   type AtoDoProcessoDto,
@@ -217,6 +218,7 @@ const PROVEDORES_DA_PAGINA: (Provider | EnvironmentProviders)[] = [
   provideHttpClient(withInterceptors([apiResultInterceptor])),
   provideHttpClientTesting(),
   { provide: SELECAO_BASE_PATH, useValue: BASE },
+  { provide: RegrasCatalogoApi, useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) } },
   {
     provide: TiposAtoApi,
     useValue: { listar: () => of(apiOk([TIPO_ATO_DTO], 200, new HttpHeaders())) },
@@ -256,11 +258,11 @@ function montarOComponente(apoio: ApoioDoCenario): CenarioDaRevisao {
   return montada;
 }
 
-export async function montarOCenario(): Promise<CenarioDaRevisao> {
+export async function montarOCenario(provedores: Provider[] = []): Promise<CenarioDaRevisao> {
   const apoio = apoioDoCenario();
   await TestBed.configureTestingModule({
     imports: [RevisaoPassoComponent],
-    providers: [...PROVEDORES_DA_PAGINA, ...doblesDoCenario(apoio)],
+    providers: [...PROVEDORES_DA_PAGINA, ...doblesDoCenario(apoio), ...provedores],
   }).compileComponents();
   return montarOComponente(apoio);
 }

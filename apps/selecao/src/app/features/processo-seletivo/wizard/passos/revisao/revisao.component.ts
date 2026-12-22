@@ -20,6 +20,9 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AnexoEditalComponent } from '../../shared/anexo-edital/anexo-edital.component';
 import { ListaDeAnexosDoRascunho } from '../../shared/anexos-do-edital/lista-de-anexos-do-rascunho.service';
 import { AnexosDoEditalComponent } from '../../shared/anexos-do-edital/anexos-do-edital.component';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
+import { avisoDaRegraDoMomento } from '../../shared/preenchimento-das-vagas/escolha-do-preenchimento';
+import { opcoesDoMomento } from '../../shared/preenchimento-das-vagas/opcoes-do-preenchimento';
 import { documentosPorFase } from '../../shared/documentos-exigidos';
 import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.service';
 import { RegrasDasModalidadesComponent } from '../../shared/regras-das-modalidades.component';
@@ -73,7 +76,11 @@ function contagemEmTexto(quantidade: number, singular: string, plural: string): 
   ],
   templateUrl: './revisao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provePassoDoWizard(RevisaoPassoComponent), ...PROVIDERS_DA_PUBLICACAO],
+  providers: [
+    provePassoDoWizard(RevisaoPassoComponent),
+    ...PROVIDERS_DA_PUBLICACAO,
+    CatalogoDasRegrasDoPreenchimento,
+  ],
 })
 export class RevisaoPassoComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
@@ -81,6 +88,7 @@ export class RevisaoPassoComponent {
   protected readonly conferencia = inject(ConferenciaDaPublicacao);
   protected readonly publicacao = inject(PublicacaoDoProcesso);
   protected readonly recusasDoServidor = inject(RecusasDaPublicacao);
+  private readonly catalogoDoPreenchimento = inject(CatalogoDasRegrasDoPreenchimento);
   private readonly listaDeAnexos = inject(ListaDeAnexosDoRascunho);
   private readonly permissoes = inject(PermissoesService);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
@@ -100,6 +108,17 @@ export class RevisaoPassoComponent {
   protected readonly haOfertasPropriasNoQuadro = computed(() =>
     haOfertaForaDoPadrao(this.store.draft().vagas.ofertas),
   );
+
+  protected readonly avisoDoMomento = computed(() => {
+    const gravado = this.store.remoteSnapshot();
+    const preenchimento = gravado?.preenchimentoDasVagas;
+    if (!preenchimento || !gravado?.distribuicaoVagas?.length) return null;
+    if (this.catalogoDoPreenchimento.situacao() !== 'pronta') return null;
+    return avisoDaRegraDoMomento(
+      preenchimento.regraDoMomentoDoRemanejamento,
+      opcoesDoMomento(this.catalogoDoPreenchimento.regras()),
+    );
+  });
 
   protected readonly podePublicar = computed(() => this.permissoes.tem(this.permissaoDePublicar));
 
@@ -144,6 +163,7 @@ export class RevisaoPassoComponent {
       if (id === null || !this.store.isLast()) return;
       untracked(() => {
         void this.prontidao.recarregar(id, this.conferencia.dataReferenciaLegal());
+        if (!this.store.emConsulta()) this.catalogoDoPreenchimento.carregar();
       });
     });
   }

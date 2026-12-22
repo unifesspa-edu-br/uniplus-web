@@ -21,6 +21,7 @@ let proximoId = 0;
 })
 export class RegraDoPreenchimentoComponent {
   readonly legenda = input.required<string>();
+  readonly instrucao = input<string | null>(null);
   readonly opcoes = input<readonly RegraCatalogoDto[]>([]);
   readonly escolhida = input<RegraEscolhida | null>(null);
   readonly aceitaSemRegra = input(false);
