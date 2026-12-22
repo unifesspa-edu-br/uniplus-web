@@ -4,7 +4,7 @@
 @if (leituraEmLista()) {
   @if (linhas().length > 0) {
     <p class="label" [attr.id]="idDoTitulo()">Procedimentos declarados para este recurso</p>
-    <ul class="u-list" [attr.aria-labelledby]="idDoTitulo()">
+    <ul class="u-list wrap-anywhere" [attr.aria-labelledby]="idDoTitulo()">
       @for (linha of linhas(); track $index) {
         <li>
           {{ linha.tipoDeDecisao }}
@@ -35,7 +35,7 @@
   }
 
   @if (linhasAntigas().length > 0) {
-    <ul class="u-list" [attr.aria-labelledby]="idDoTitulo()">
+    <ul class="u-list wrap-anywhere" [attr.aria-labelledby]="idDoTitulo()">
       @for (linha of linhasAntigas(); track $index) {
         <li>
           {{ linha.tipoDeDecisao }}
