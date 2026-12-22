@@ -1,3 +1,4 @@
+import { CaraterEtapaCodigo } from '@uniplus/shared-data/selecao';
 import { computed, inject, Injectable } from '@angular/core';
 import type { FormGroup } from '@angular/forms';
 
@@ -125,6 +126,12 @@ export class EdicaoDaEtapa {
     if (!this.cronograma.edicaoLiberada()) return;
     trocarTipoDaEtapa(grupo, tipoEtapaOrigemId, this.catalogoDeTiposDeEtapa.tipoEtapaPorId());
     this.versaoDoFormulario.update((versao) => versao + 1);
+  }
+
+  /** A etapa de conferência não tem nota nem período próprio. */
+  etapaDeConferencia(grupo: FormGroup<EtapaForm>): boolean {
+    this.versaoDoFormulario();
+    return grupo.controls.carater.value === CaraterEtapaCodigo.CONFERENCIA;
   }
 
   etapaDeNotaDoEnem(grupo: FormGroup<EtapaForm>): boolean {

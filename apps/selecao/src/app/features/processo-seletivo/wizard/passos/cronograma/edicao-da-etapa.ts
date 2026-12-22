@@ -1,3 +1,4 @@
+import { CaraterEtapaCodigo } from '@uniplus/shared-data/selecao';
 import type { FormGroup } from '@angular/forms';
 
 import { FORMA_HUMANA } from '../../shared/forma-de-avaliacao';
@@ -10,15 +11,14 @@ import type { CaraterEscolhido, EtapaForm } from './cronograma-form';
 import { eliminaPorCarater, pontuaPorCarater } from './regras-da-etapa';
 
 /**
- * Publicação, janela própria e recurso somem da tela da etapa de nota do ENEM. Ficar com o que
+ * Publicação, período próprio e recurso somem da tela da etapa de nota do ENEM. Ficar com o que
  * já estava declarado seria mandar ao servidor, a cada gravação, o que ninguém vê e ele recusa.
  * A banca continua na tela e no rascunho.
  */
 function descartarOQueANotaDoEnemNaoTem(grupo: FormGroup<EtapaForm>): void {
   descartarEscalaEAvaliacao(grupo);
   grupo.controls.produtos.setValue([]);
-  grupo.controls.inicio.setValue('');
-  grupo.controls.fim.setValue('');
+  descartarPeriodo(grupo);
   grupo.controls.recursos.setValue([]);
 }
 
@@ -92,4 +92,11 @@ export function trocarCaraterDaEtapa(
   if (!pontuaPorCarater(carater)) grupo.controls.peso.setValue('');
   if (!eliminaPorCarater(carater)) grupo.controls.notaMinima.setValue('');
   if (!etapaDeclaraNotaMaxima(grupo, tipos)) descartarEscalaEAvaliacao(grupo);
+  if (carater === CaraterEtapaCodigo.CONFERENCIA) descartarPeriodo(grupo);
+}
+
+/** A etapa de conferência não tem período próprio: o prazo vem dos formulários que ela confere. */
+function descartarPeriodo(grupo: FormGroup<EtapaForm>): void {
+  grupo.controls.inicio.setValue('');
+  grupo.controls.fim.setValue('');
 }

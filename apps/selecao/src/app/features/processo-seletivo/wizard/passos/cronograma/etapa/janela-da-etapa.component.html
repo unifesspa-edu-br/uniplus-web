@@ -7,7 +7,9 @@
   Quando acontece e o que devolve
 </h4>
 @if (notaDoEnem) {
-  <p class="field__hint">Acontece na janela da fase.</p>
+  <p class="field__hint">Acontece no período da fase.</p>
+} @else if (edicao.etapaDeConferencia(etapa)) {
+  <p class="field__hint">O prazo desta etapa vem dos formulários cujos dados ela confere.</p>
 } @else {
   <div class="form-grid" role="group" [attr.aria-labelledby]="'cr-etapa-janela-titulo-' + posicao">
     <div class="form-field">
@@ -40,7 +42,7 @@
     </div>
   </div>
   <p class="field__hint">
-    Em branco, a etapa acontece na janela da fase. Declare só quando ela tem data própria — a prova
+    Em branco, a etapa acontece no período da fase. Declare só quando ela tem data própria — a prova
     e a entrevista não caem no mesmo dia.
   </p>
 }
