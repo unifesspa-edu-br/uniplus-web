@@ -57,6 +57,7 @@ export const PERMISSOES_DA_PROVIDENCIA = [
  */
 export const PERMISSOES_DAS_TELAS = {
   unidades: [organizacao.unidadesManter],
+  assinantes: [configuracao.assinantesManter],
   instituicao: [organizacao.instituicaoManter],
   campi: [configuracao.campiManter],
   'locais-oferta': [configuracao.locaisOfertaManter],

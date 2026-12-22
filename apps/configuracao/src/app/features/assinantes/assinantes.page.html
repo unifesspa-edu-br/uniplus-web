@@ -1,0 +1,65 @@
+<div class="page-header page-header--form">
+  <div class="page-header__content">
+    <h1 #tituloDaPagina id="cfg-assinantes-titulo" class="page-header__title" tabindex="-1">
+      Assinantes
+    </h1>
+    <p>Quem pode assinar documentos dos processos pela unidade.</p>
+  </div>
+</div>
+
+<ui-falha-de-leitura
+  titulo="Não foi possível consultar suas unidades"
+  [leitura]="leituraDosPerfis"
+/>
+
+@if (store.unidades().length === 0) { @if (store.estadoDosPerfis() === 'carregada') {
+<ui-alert variant="info" heading="Nenhuma unidade disponível">
+  <p>Você não tem perfil de acesso em nenhuma unidade.</p>
+</ui-alert>
+} @else if (store.estadoDosPerfis() !== 'indisponivel') {
+<div class="cfg-form__loading" [uiIndicadorDaLeitura]="leituraDosPerfis">
+  <ui-spinner spinnerSize="md" /> Carregando suas unidades...
+</div>
+} } @else {
+<div class="field">
+  <label class="field__label" for="cfg-assinantes-unidade">Unidade</label>
+  <select id="cfg-assinantes-unidade" class="select" (change)="escolherUnidade($event)">
+    <option value="" [selected]="store.unidadeId() === null">Selecione a unidade</option>
+    @for (unidade of store.unidades(); track unidade.id) {
+    <option [value]="unidade.id" [selected]="unidade.id === store.unidadeId()">
+      {{ unidade.rotulo }}
+    </option>
+    }
+  </select>
+</div>
+}
+
+<ui-falha-de-leitura titulo="Não foi possível carregar os assinantes" [leitura]="leitura" />
+
+@if (store.semAcesso()) {
+<ui-alert variant="warning" heading="Não foi possível abrir o cadastro nesta unidade">
+  <p>Escolha outra unidade.</p>
+</ui-alert>
+} @if (store.carregando()) {
+<div class="cfg-form__loading" [uiIndicadorDaLeitura]="leitura">
+  <ui-spinner spinnerSize="md" /> Carregando assinantes...
+</div>
+} @if (store.assinantes(); as assinantes) {
+<cfg-assinantes-lista
+  [assinantes]="assinantes"
+  [gravando]="escrita.gravando()"
+  [carregando]="store.carregando()"
+  (cadastrar)="cadastrar()"
+  (reenviar)="reenviar($event)"
+/>
+}
+
+<span class="sr-only" role="status">{{ cadastro.aberto() ? '' : escrita.anuncio() }}</span>
+<cfg-assinante-formulario
+  [(aberto)]="cadastro.aberto"
+  [form]="cadastro.form"
+  [erro]="cadastro.erro()"
+  [salvando]="escrita.escrevendo()"
+  (salvar)="cadastro.salvar()"
+  (cancelar)="cadastro.fechar()"
+/>

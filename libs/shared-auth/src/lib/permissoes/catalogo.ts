@@ -21,6 +21,7 @@ export const PERMISSAO = {
     termosPublicar: 'autorizacao:termos:publicar',
   },
   configuracao: {
+    assinantesManter: 'configuracao:assinantes:manter',
     baseLegalDoFadaManter: 'configuracao:base-legal-do-fada:manter',
     calendariosDiasUteisManter: 'configuracao:calendarios-dias-uteis:manter',
     campiManter: 'configuracao:campi:manter',
