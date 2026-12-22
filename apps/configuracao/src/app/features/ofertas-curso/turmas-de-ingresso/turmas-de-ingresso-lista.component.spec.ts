@@ -65,6 +65,14 @@ describe('TurmasDeIngressoListaComponent', () => {
     ).toEqual(textos(raiz, 'th[scope="col"]'));
   });
 
+  it('a tabela que rola na horizontal é alcançável pelo teclado e tem nome', () => {
+    const regiao = montar([PRIMEIRA_TURMA]).querySelector('.table-responsive');
+
+    expect(regiao?.getAttribute('role')).toBe('region');
+    expect(regiao?.getAttribute('tabindex')).toBe('0');
+    expect(regiao?.getAttribute('aria-label')).toBe('Turmas cadastradas');
+  });
+
   it('só de consulta, não tem botão algum', () => {
     const raiz = montar([PRIMEIRA_TURMA]);
 
