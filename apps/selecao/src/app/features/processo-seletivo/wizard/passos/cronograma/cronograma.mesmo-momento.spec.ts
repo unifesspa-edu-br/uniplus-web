@@ -151,4 +151,19 @@ describe('Cronograma: marca do mesmo momento', () => {
     expect(texto).toContain('No mesmo momento da anterior');
     expect(texto).toContain('Sim');
   });
+
+  it('diz a marca uma vez só em cada fase da consulta', () => {
+    tela.comFases(ID_AVALIACAO, ID_INSCRICAO);
+    tela.store.remoteSnapshot.set({
+      situacao: {
+        codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
+        rotulo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
+      },
+    } as unknown as ProcessoSeletivoDto);
+    tela.expansao.abrirFases([0, 1]);
+    tela.detectar();
+
+    const segunda = [...tela.nativo.querySelectorAll('sel-fase-em-consulta')][1];
+    expect((segunda.textContent ?? '').match(/No mesmo momento da/g)).toHaveLength(1);
+  });
 });
