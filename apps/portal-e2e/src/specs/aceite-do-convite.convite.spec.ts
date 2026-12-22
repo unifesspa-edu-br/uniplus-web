@@ -27,7 +27,8 @@ test.beforeAll(async ({ browserName }) => {
 });
 
 async function abrirSemSessao(page: Page, username: string): Promise<void> {
-  await page.goto(`${ROTA}#referencia=${cadastro.referencia}`);
+  // O Portal recarrega a página no endereço limpo, então esperar o carregamento dela falharia.
+  await page.goto(`${ROTA}#referencia=${cadastro.referencia}`, { waitUntil: 'commit' });
   await keycloakLogin(page, username, SENHA_DAS_PERSONAS, {
     expectRedirectTo: /\/assinantes\/aceite/,
   });
@@ -182,7 +183,8 @@ test('com o armazenamento da aba bloqueado, pede para abrir o link de novo', asy
 
   await esperarConvite(page);
   expect(page.url()).not.toContain(cadastro.referencia);
-  vigia.conferir(cadastro.referencia);
+  // Sem onde guardar, a página não recarrega, e o aviso do navegador cita o endereço de carga.
+  vigia.conferirPedidos(cadastro.referencia);
 });
 
 test('a tela do convite cumpre a acessibilidade: temas, zoom, 320 px e teclado', async ({

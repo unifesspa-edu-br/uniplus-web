@@ -16,6 +16,18 @@ function irPara(endereco: string): void {
   window.history.replaceState({ navigationId: 7 }, '', endereco);
 }
 
+/** O jsdom não recarrega a página: este navegador registra o pedido de recarregar. */
+function navegadorCarregadoCom(hash: string): { navegador: Window; recarregar: () => void } {
+  const recarregar = vi.fn();
+  const navegador = {
+    location: { hash, pathname: PAGINA, search: '', reload: recarregar },
+    history: window.history,
+    sessionStorage: window.sessionStorage,
+    addEventListener: vi.fn(),
+  };
+  return { navegador: navegador as unknown as Window, recarregar };
+}
+
 describe('referência do convite de assinante', () => {
   beforeEach(() => {
     window.sessionStorage.clear();
@@ -72,6 +84,31 @@ describe('referência do convite de assinante', () => {
 
     esquecerReferencia(window, SEGUNDA);
     expect(referenciaDoConvite(window)).toBeNull();
+  });
+
+  it('recarrega a página no endereço limpo antes de a aplicação começar', () => {
+    const { navegador, recarregar } = navegadorCarregadoCom(`#referencia=${PRIMEIRA}`);
+
+    expect(receberConvitesPeloEndereco(navegador)).toBe(true);
+
+    expect(recarregar).toHaveBeenCalledOnce();
+    expect(window.location.href).not.toContain(PRIMEIRA);
+    expect(window.sessionStorage.length).toBe(1);
+  });
+
+  it('não recarrega quando o convite não sobreviveria, nem quando o link não traz um', () => {
+    const semConvite = navegadorCarregadoCom('');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('sem espaço', 'QuotaExceededError');
+    });
+    const semGravar = navegadorCarregadoCom(`#referencia=${PRIMEIRA}`);
+
+    expect(receberConvitesPeloEndereco(semConvite.navegador)).toBe(false);
+    expect(receberConvitesPeloEndereco(semGravar.navegador)).toBe(false);
+
+    expect(semConvite.recarregar).not.toHaveBeenCalled();
+    expect(semGravar.recarregar).not.toHaveBeenCalled();
+    expect(referenciaDoConvite(window)).toBe(PRIMEIRA);
   });
 
   it('retira a referência de um link que chega na mesma aba, antes dos ouvintes seguintes', () => {
