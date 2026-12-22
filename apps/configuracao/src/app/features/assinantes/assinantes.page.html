@@ -51,10 +51,16 @@
   [carregando]="store.carregando()"
   (cadastrar)="cadastrar()"
   (reenviar)="reenviar($event)"
+  (verContatos)="verContatos($event)"
+  (editar)="editar($event)"
+  (transferir)="transferir($event)"
+  (confirmar)="pedirConfirmacao($event)"
 />
 }
 
-<span class="sr-only" role="status">{{ cadastro.aberto() ? '' : escrita.anuncio() }}</span>
+<span class="sr-only" role="status"
+  >{{ cadastro.aberto() || alteracao.aberto() ? '' : escrita.anuncio() }}</span
+>
 <cfg-assinante-formulario
   [(aberto)]="cadastro.aberto"
   [form]="cadastro.form"
@@ -62,4 +68,34 @@
   [salvando]="escrita.escrevendo()"
   (salvar)="cadastro.salvar()"
   (cancelar)="cadastro.fechar()"
+/>
+<cfg-assinante-formulario
+  modo="editar"
+  [(aberto)]="alteracao.aberto"
+  [form]="alteracao.form"
+  [erro]="alteracao.erro()"
+  [salvando]="escrita.escrevendo()"
+  [pronta]="alteracao.pronta()"
+  [cpfMascarado]="alteracao.cpfMascarado()"
+  [avisoDoConvite]="alteracao.avisoDoConvite()"
+  [falhaDaLeitura]="alteracao.falhaDaLeitura()"
+  [lendo]="alteracao.lendo()"
+  (lerDeNovo)="alteracao.lerDeNovo()"
+  (salvar)="alteracao.salvar()"
+  (cancelar)="alteracao.fechar()"
+/>
+<cfg-contatos-do-assinante [(assinante)]="contatosDe" [unidadeId]="store.unidadeId()" />
+<cfg-transferencia-de-assinante />
+<cfg-confirmacao-de-remocao
+  [(aberto)]="acoes.confirmando"
+  [titulo]="acoes.confirmacao().titulo"
+  [rotulo]="acoes.confirmacao().rotulo"
+  [variante]="acoes.confirmacao().variante"
+  [fraseDaOperacao]="acoes.confirmacao().fraseDaOperacao"
+  [item]="acoes.itemDaConfirmacao()"
+  [mensagem]="acoes.confirmacao().mensagem"
+  [operacaoEmCurso]="escrita.escrevendo()"
+  [erro]="null"
+  anuncio=""
+  (confirmar)="acoes.confirmar()"
 />

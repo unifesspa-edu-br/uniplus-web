@@ -43,6 +43,22 @@
               <td data-label="Situação">{{ assinante.situacao.rotulo }}</td>
               <td data-label="Aceite do papel">{{ aceite(assinante) }}</td>
               <td class="table-responsive__actions" data-label="Ações">
+                <ui-icon-button
+                  icon="pi-id-card"
+                  [accessibleName]="'Ver contatos de ' + assinante.nome"
+                  tooltip="Ver contatos"
+                  [ariaDisabled]="indisponivel() ? true : null"
+                  [description]="motivo()"
+                  (triggered)="acionar(verContatos, assinante)"
+                />
+                <ui-icon-button
+                  icon="pi-pencil"
+                  [accessibleName]="'Editar ' + assinante.nome"
+                  tooltip="Editar"
+                  [ariaDisabled]="indisponivel() ? true : null"
+                  [description]="motivo()"
+                  (triggered)="acionar(editar, assinante)"
+                />
                 @if (aguardaAceite(assinante)) {
                   <ui-icon-button
                     icon="pi-replay"
@@ -50,7 +66,44 @@
                     tooltip="Reenviar convite"
                     [ariaDisabled]="indisponivel() ? true : null"
                     [description]="motivo()"
-                    (triggered)="acionarReenvio(assinante)"
+                    (triggered)="acionar(reenviar, assinante)"
+                  />
+                }
+                <ui-icon-button
+                  icon="pi-sitemap"
+                  [accessibleName]="'Transferir ' + assinante.nome"
+                  tooltip="Transferir de unidade"
+                  [ariaDisabled]="indisponivel() ? true : null"
+                  [description]="motivo()"
+                  (triggered)="acionar(transferir, assinante)"
+                />
+                @if (estaAtivo(assinante)) {
+                  <ui-icon-button
+                    icon="pi-ban"
+                    [accessibleName]="'Desativar ' + assinante.nome"
+                    tooltip="Desativar"
+                    [ariaDisabled]="indisponivel() ? true : null"
+                    [description]="motivo()"
+                    (triggered)="pedir('desativar', assinante)"
+                  />
+                } @else {
+                  <ui-icon-button
+                    icon="pi-undo"
+                    [accessibleName]="'Reativar ' + assinante.nome"
+                    tooltip="Reativar"
+                    [ariaDisabled]="indisponivel() ? true : null"
+                    [description]="motivo()"
+                    (triggered)="pedir('reativar', assinante)"
+                  />
+                }
+                @if (nuncaAceitou(assinante)) {
+                  <ui-icon-button
+                    icon="pi-trash"
+                    [accessibleName]="'Remover ' + assinante.nome"
+                    tooltip="Remover"
+                    [ariaDisabled]="indisponivel() ? true : null"
+                    [description]="motivo()"
+                    (triggered)="pedir('remover', assinante)"
                   />
                 }
               </td>
