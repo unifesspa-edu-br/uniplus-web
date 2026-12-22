@@ -125,7 +125,7 @@ describe('MotivosDaFaseStore: leitura', () => {
     montagem = montarOStoreDosMotivos();
     await carregarComOServidor(montagem, CADASTRO, [SEM_RESULTADO_ESCOLHIDO]);
 
-    void montagem.store.reler();
+    void montagem.doProcesso.reler();
     montagem.controller
       .expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO)
       .flush(null, { status: 500, statusText: 'Erro' });
@@ -140,7 +140,7 @@ describe('MotivosDaFaseStore: leitura', () => {
   it('mostra o título da API quando a releitura é recusada', async () => {
     montagem = montarOStoreDosMotivos();
     await carregarComOServidor(montagem, CADASTRO, [SEM_RESULTADO_ESCOLHIDO]);
-    void montagem.store.reler();
+    void montagem.doProcesso.reler();
     const corpo = { ...corpoDoProblema(500, 'falha'), title: 'Falha informada pela API' };
     montagem.controller.expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO).flush(corpo, {
       status: 500,
@@ -156,7 +156,7 @@ describe('MotivosDaFaseStore: leitura', () => {
     await carregarComOServidor(montagem, CADASTRO, [SEM_RESULTADO_ESCOLHIDO]);
     expect(montagem.store.modo()).toBe('edicao');
 
-    void montagem.store.reler();
+    void montagem.doProcesso.reler();
     montagem.controller
       .expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO)
       .flush(null, { status: 500, statusText: 'Erro' });
@@ -169,8 +169,8 @@ describe('MotivosDaFaseStore: leitura', () => {
     montagem = montarOStoreDosMotivos();
     await carregarComOServidor(montagem, CADASTRO, []);
 
-    void montagem.store.reler();
-    void montagem.store.reler();
+    void montagem.doProcesso.reler();
+    void montagem.doProcesso.reler();
     const [antiga, nova] = montagem.controller.match(ROTA_DA_ESCOLHA_DO_PROCESSO);
     nova.flush([]);
     antiga.flush([SEM_RESULTADO_ESCOLHIDO]);

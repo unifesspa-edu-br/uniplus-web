@@ -31,6 +31,7 @@ import {
   type IdentidadeDoMotivo,
   type MotivoNoDocumento,
 } from './motivo-no-documento';
+import type { SituacaoDaLeituraDosMotivos } from './situacao-da-leitura-dos-motivos';
 import { detalheDoMotivo, textoDoMotivoLido } from './texto-do-motivo';
 
 /**
@@ -76,6 +77,10 @@ export class MotivosDaFaseOuEtapaComponent {
   readonly rotuloDoTipoLido = input.required<(codigo: string) => string>();
   readonly recusas = input<readonly RecusaDaEscolha[]>([]);
   readonly modo = input<ModoDaSecao>('edicao');
+  /** Na consulta, se a escolha já chegou: sem ela a tela não afirma que um motivo falta. */
+  readonly situacaoDaLeitura = input<SituacaoDaLeituraDosMotivos>('lida');
+  /** Os tipos de decisão que têm motivo nas etapas da fase mostrada. */
+  readonly tiposComMotivoNasEtapas = input<readonly string[]>([]);
   readonly idDoAvisoDaIndisponibilidade = input<string | null>(null);
   readonly idBase = input.required<string>();
   /** O nível do título na hierarquia de quem mostra a seção: 3 numa seção da fase, 4 dentro de uma etapa. */
@@ -145,6 +150,15 @@ export class MotivosDaFaseOuEtapaComponent {
         ]),
       ),
   );
+
+  /** O que a consulta escreve no tipo sem motivo nesta fase ou etapa; sem tipo, na seção toda. */
+  protected textoSemMotivo(tipo?: string): string {
+    if (this.situacaoDaLeitura() === 'falhou') return 'Motivos não carregados';
+    if (this.situacaoDaLeitura() === 'lendo') return 'Carregando os motivos';
+    const nasEtapas = this.tiposComMotivoNasEtapas();
+    const haNasEtapas = tipo === undefined ? nasEtapas.length > 0 : nasEtapas.includes(tipo);
+    return haNasEtapas ? 'Motivos escolhidos nas etapas desta fase' : 'Nenhum motivo escolhido';
+  }
 
   protected temEscolhidoSemDeclaracao(grupo: GrupoDeMotivos): boolean {
     return this.tiposEscolhidosSemDeclaracao().has(grupo.tipoDeDecisaoCodigo);

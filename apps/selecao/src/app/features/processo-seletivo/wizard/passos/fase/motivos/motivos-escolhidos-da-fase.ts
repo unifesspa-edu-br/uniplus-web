@@ -6,6 +6,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import type {
+  FaseOuEtapaDoMotivo,
   IdentidadeDoMotivo,
   MotivoNoDocumento,
 } from '../../../shared/motivos/motivo-no-documento';
@@ -21,13 +22,30 @@ export function escolhidosDaFase(
   return escolha.filter((motivo) => motivo.lugar.tipoFaseOrigemId === tipoFaseId);
 }
 
-/** O motivo escolhido como o componente de motivos o entende: a fase pela chave e a cópia lida. */
+/** Os motivos que o processo escolheu e que são da etapa, na ordem em que o servidor os devolve. */
+export function escolhidosDaEtapa(
+  escolha: readonly MotivoDeDecisaoDoProcessoDto[],
+  etapaId: string,
+): readonly MotivoDeDecisaoDoProcessoDto[] {
+  return escolha.filter((motivo) => motivo.lugar.etapaId === etapaId);
+}
+
+/** Os tipos de decisão que têm motivo escolhido em alguma das etapas. */
+export function tiposComMotivoNasEtapas(
+  escolha: readonly MotivoDeDecisaoDoProcessoDto[],
+  etapaIds: readonly string[],
+): readonly string[] {
+  const nasEtapas = etapaIds.flatMap((etapaId) => escolhidosDaEtapa(escolha, etapaId));
+  return [...new Set(nasEtapas.map((motivo) => motivo.tipo.codigo))];
+}
+
+/** O motivo escolhido como o componente de motivos o entende: o lugar pela chave e a cópia lida. */
 export function comoMotivoNoDocumento(
   escolhido: MotivoDeDecisaoDoProcessoDto,
-  faseChave: string,
+  lugar: FaseOuEtapaDoMotivo,
 ): MotivoNoDocumento {
   return {
-    faseChave,
+    ...lugar,
     tipoDeDecisaoCodigo: escolhido.tipo.codigo,
     codigo: escolhido.codigo,
     descricao: escolhido.descricao,

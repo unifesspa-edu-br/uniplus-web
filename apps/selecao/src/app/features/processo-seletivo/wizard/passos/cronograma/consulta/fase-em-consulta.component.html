@@ -84,10 +84,7 @@
   </div>
 
   <h3 class="form-section__title">Etapas desta fase</h3>
-  @for (
-    linha of leitura.etapasDaFase(item.grupo.controls.codigo.value, item.exigencias.agrupaEtapas);
-    track linha.indice
-  ) {
+  @for (linha of etapas(); track linha.indice) {
     @let etapa = edicao.etapaLida(linha.grupo);
     <div
       class="etapa-bloco"
@@ -178,6 +175,13 @@
           seVazio="Nenhuma decisão declarada"
           [valor]="etapa.tiposDeDecisao"
         />
+        @if (linha.grupo.controls.id.value; as etapaId) {
+          <sel-motivos-da-etapa-em-consulta
+            [etapaId]="etapaId"
+            [nomeDaEtapa]="etapa.nome"
+            [tiposDeclarados]="linha.grupo.controls.tiposDeDecisao.value"
+          />
+        }
         <ui-valor-em-consulta
           class="form-grid__full"
           rotulo="Recursos que esta etapa admite"
@@ -188,5 +192,8 @@
     </div>
   }
 
-  <sel-step-fase [faseFixada]="item.grupo.controls.tipoFaseId.value" />
+  <sel-step-fase
+    [faseFixada]="item.grupo.controls.tipoFaseId.value"
+    [idsDasEtapas]="idsDasEtapas()"
+  />
 }

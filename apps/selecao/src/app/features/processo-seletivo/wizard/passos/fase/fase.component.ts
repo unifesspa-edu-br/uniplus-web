@@ -71,6 +71,8 @@ export class FasePassoComponent {
 
   /** A fase a que a configuração pertence: o Cronograma embute um bloco destes em cada fase. */
   readonly faseFixada = input.required<string>();
+  /** As etapas da fase, que a consulta usa para dizer onde estão os motivos. */
+  readonly idsDasEtapas = input<readonly string[]>([]);
 
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   protected readonly exigencias = inject(ExigenciasDaFaseStore);

@@ -1,8 +1,11 @@
-<ui-falha-de-leitura
-  titulo="Motivos de decisão da fase"
-  [leitura]="leitura"
-  [idMensagem]="motivos.idsDoBloqueio().falhaDeLeitura"
-/>
+<!-- Na consulta a falha tem um aviso só para o Cronograma inteiro. -->
+@if (!emConsulta()) {
+  <ui-falha-de-leitura
+    titulo="Motivos de decisão da fase"
+    [leitura]="leitura"
+    [idMensagem]="motivos.idsDoBloqueio().falhaDeLeitura"
+  />
+}
 
 @if (motivos.gravando()) {
   <sel-motivo-da-indisponibilidade
@@ -21,6 +24,8 @@
   [tiposDeclarados]="tiposDeclarados()"
   [rotuloDoTipoLido]="rotuloDoTipoLido()"
   [modo]="motivos.modo()"
+  [situacaoDaLeitura]="situacaoDaLeitura()"
+  [tiposComMotivoNasEtapas]="tiposComMotivoNasEtapas()"
   [idDoAvisoDaIndisponibilidade]="motivos.idDoAviso()"
   [idBase]="idBase()"
   [nivelDoTitulo]="3"

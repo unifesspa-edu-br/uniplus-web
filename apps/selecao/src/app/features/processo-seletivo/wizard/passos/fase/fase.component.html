@@ -20,7 +20,7 @@
     <sel-decisoes-da-fase class="step-card"></sel-decisoes-da-fase>
 
     <!-- Motivos de decisão -->
-    <sel-motivos-da-fase class="step-card"></sel-motivos-da-fase>
+    <sel-motivos-da-fase class="step-card" [idsDasEtapas]="idsDasEtapas()" />
 
     <!-- Homologação das inscrições: só com a decisão declarada ou a regra existente -->
     @if (homologacao.tipoDeclarado() || homologacao.regra() !== null) {

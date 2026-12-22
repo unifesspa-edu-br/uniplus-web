@@ -34,7 +34,7 @@ describe('aviso do bloqueio dos motivos da fase', () => {
 
   it('prioriza gravação e falha de releitura sobre fase não gravada', async () => {
     const montagem = montarOStoreDosMotivos({ faseGravada: false });
-    const leitura = montagem.store.reler();
+    const leitura = montagem.doProcesso.reler();
     montagem.controller
       .expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO)
       .flush(null, { status: 500, statusText: 'Erro' });
