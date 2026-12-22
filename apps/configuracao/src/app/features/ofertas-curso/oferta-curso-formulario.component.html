@@ -268,6 +268,39 @@
           </label>
         </div>
         <div class="form-grid form-grid--1col">
+          <div
+            class="field"
+            [class.is-error]="erroDoCampo('identificadorDoCursoNoSistemaAcademico')"
+          >
+            <label class="field__label" for="cfg-oferta-identificador-do-curso">
+              Identificador do curso no sistema acadêmico
+            </label>
+            <input
+              class="input"
+              type="text"
+              id="cfg-oferta-identificador-do-curso"
+              formControlName="identificadorDoCursoNoSistemaAcademico"
+              [attr.aria-invalid]="
+                erroDoCampo('identificadorDoCursoNoSistemaAcademico') ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                descritoPor(
+                  'identificadorDoCursoNoSistemaAcademico',
+                  'cfg-oferta-identificador-do-curso-dica'
+                )
+              "
+            />
+            <span class="field__hint" id="cfg-oferta-identificador-do-curso-dica">
+              É o identificador que o SIGAA usa para este curso no envio dos novos alunos.
+            </span>
+            @if (erroDoCampo('identificadorDoCursoNoSistemaAcademico')) {
+              <span
+                class="field__error"
+                [id]="idDoErro('identificadorDoCursoNoSistemaAcademico')"
+                >{{ erroDoCampo('identificadorDoCursoNoSistemaAcademico') }}</span
+              >
+            }
+          </div>
           <label class="field" [class.is-error]="erroDoCampo('atoAutorizacaoMec')">
             <span class="field__label">Ato de autorização (e-MEC)</span>
             <input
