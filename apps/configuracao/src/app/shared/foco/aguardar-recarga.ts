@@ -3,6 +3,11 @@ import { Signal, effect, signal, untracked } from '@angular/core';
 /** O motivo das ações indisponíveis enquanto a lista é relida. */
 export const MOTIVO_DA_ATUALIZACAO_DA_LISTA = 'Aguarde a atualização da lista terminar.';
 
+/** Por que as ações da lista estão indisponíveis: a escrita em curso ou a leitura da lista. */
+export function motivoDasAcoesDaLista(gravando: boolean, atualizando: boolean): string {
+  return gravando && !atualizando ? 'Aguarde a gravação terminar.' : MOTIVO_DA_ATUALIZACAO_DA_LISTA;
+}
+
 /** A espera pela recarga da lista que segue uma escrita. */
 export interface EsperaDeRecarga {
   /** `true` do pedido de recarga até a lista terminar de ser lida, com sucesso ou falha. */

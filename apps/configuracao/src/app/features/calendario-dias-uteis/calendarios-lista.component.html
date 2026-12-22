@@ -32,7 +32,7 @@
     </a>
   </div>
   @if (gravando()) {
-    <span class="sr-only" [id]="idDoMotivo">{{ motivo }}</span>
+    <span class="sr-only" [id]="idDoMotivo">{{ motivo() }}</span>
   }
 
   @if (calendarios().length > 0) {
@@ -99,7 +99,7 @@
                   [link]="['/calendario-dias-uteis/novo']"
                   [queryParams]="parametrosDaOrigem(calendario.id)"
                   [isDisabled]="gravando()"
-                  [description]="gravando() ? motivo : ''"
+                  [description]="gravando() ? motivo() : ''"
                 />
                 <ui-icon-button
                   icon="pi-eye"
@@ -107,7 +107,7 @@
                   tooltip="Visualizar calendário"
                   [link]="[calendario.id]"
                   [isDisabled]="gravando()"
-                  [description]="gravando() ? motivo : ''"
+                  [description]="gravando() ? motivo() : ''"
                 />
                 <ui-icon-button
                   icon="pi-check-circle"

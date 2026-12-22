@@ -7,7 +7,7 @@ import {
   PagerComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
-import { MOTIVO_DA_ATUALIZACAO_DA_LISTA, devolverFocoDaLista } from '../../shared/foco';
+import { devolverFocoDaLista, motivoDasAcoesDaLista } from '../../shared/foco';
 
 type Acao = 'editar' | 'remover';
 
@@ -48,7 +48,9 @@ export class CampiListaComponent {
   readonly proximo = output<void>();
 
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
-  protected readonly motivo = MOTIVO_DA_ATUALIZACAO_DA_LISTA;
+  protected readonly motivo = computed(() =>
+    motivoDasAcoesDaLista(this.gravando(), this.atualizando()),
+  );
   protected readonly idDoMotivo = 'cfg-campi-motivo-da-atualizacao';
 
   private readonly foco = devolverFocoDaLista({

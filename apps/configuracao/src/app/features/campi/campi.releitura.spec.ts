@@ -99,6 +99,22 @@ describe('CampiPage — «Novo campus» durante a releitura depois de gravar', (
     p = await PaginaDeCampi.montar();
   });
 
+  it('enquanto grava, o motivo fala da gravação; depois, da atualização da lista', async () => {
+    botao(NOVO).focus();
+    await p.preencherNovoCampus();
+    p.enviarFormulario();
+    await p.propagar();
+    const escrita = p.controller.expectOne(ESCRITA_URL);
+    expect(motivoDe(botao(EDITAR))).toBe('Aguarde a gravação terminar.');
+    expect(motivoDe(botao(NOVO))).toBe('Aguarde a gravação terminar.');
+
+    escrita.flush('id-novo', { status: 201, statusText: 'Created' });
+    await assentar();
+    expect(motivoDe(botao(EDITAR))).toBe(MOTIVO);
+    leitura().flush([campusSeed, campusNovo]);
+    await assentar();
+  });
+
   it('fica indisponível com o motivo, mantém o foco e o clique não abre nada', async () => {
     const releitura = await criar();
 
