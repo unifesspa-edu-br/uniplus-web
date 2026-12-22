@@ -31,7 +31,7 @@ describe('RecursosDaInscricaoPage', () => {
     expect(prazo).toContain('Classificação (Resultado Final)');
     expect(prazo).toContain('Você ainda não enviou recurso');
     expect(textoDe(cenario.acao('Apresentar recurso'))).toBe(
-      'Apresentar recurso: Resultado da classificação',
+      'Apresentar recurso: Resultado da classificação publicado em 26/01/2027, 18:00, horário de Belém',
     );
   });
 

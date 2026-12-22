@@ -32,7 +32,9 @@
     <div class="recursos-lista__acoes">
       @for (acao of prazo.acoes; track acao.texto) {
       <a class="btn" [class.btn--secondary]="!acao.principal" [routerLink]="acao.caminho"
-        >{{ acao.texto }}<span class="sr-only">: {{ prazo.resultado }}</span></a
+        >{{ acao.texto }}<span class="sr-only"
+          >: {{ prazo.resultado }} publicado em {{ prazo.publicadoEm }}</span
+        ></a
       >
       }
     </div>
