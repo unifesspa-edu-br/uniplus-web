@@ -11,6 +11,7 @@ import {
   separarMunicipiosGravados,
 } from '@uniplus/shared-inscricao/formulario';
 
+import { termosAceitosNoFormulario } from '../corpo-do-formulario';
 import { type ContaDoCandidato, respostasIniciaisDoNomeSocial } from './respostas-da-conta';
 
 type Ocorrencias = NonNullable<SimulacaoDoFormulario['grupos']>;
@@ -69,15 +70,6 @@ function partidaDoFormulario(
   });
 }
 
-function termosAceitosDe(
-  formulario: FormularioApresentadoDoProcessoDto,
-  inscricao: InscricaoDto,
-): string[] {
-  return inscricao.formulario.aceites
-    .filter((aceite) => aceite.formularioCodigo === formulario.codigo)
-    .map((aceite) => aceite.codigo);
-}
-
 /** O formulário da lista com a partida que a inscrição gravada dá a ele, e só a dele. */
 export function formularioCarregado(
   formulario: FormularioApresentadoDoProcessoDto,
@@ -96,7 +88,7 @@ export function formularioCarregado(
 }
 
 function termosDaCarga(formulario: FormularioApresentadoDoProcessoDto, inscricao: InscricaoDto) {
-  const termos = termosAceitosDe(formulario, inscricao);
+  const termos = termosAceitosNoFormulario(formulario.codigo, inscricao.formulario.aceites);
   return { termosGravados: termos, termosAceitos: termos };
 }
 

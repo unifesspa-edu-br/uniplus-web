@@ -1,20 +1,24 @@
 import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
 import {
   type AvaliacaoDaInscricaoRequest,
-  type FormularioApresentadoDoProcessoDto,
   type InscricaoDto,
   type InscricaoRequest,
   SituacaoInscricaoCodigo,
 } from '@uniplus/shared-data/selecao';
 import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
+import {
+  type FormularioDosTermos,
+  type OcorrenciasDosGrupos,
+  aceitesDosTermos,
+  ocorrenciasDosGrupos,
+} from '../corpo-do-formulario';
+
 /** As ofertas de curso escolhidas na tela: a 2ª só existe com a 1ª. */
 export interface OfertasEscolhidas {
   readonly ofertaCursoId: string | null;
   readonly ofertaCursoSegundaOpcaoId: string | null;
 }
-
-type GruposDoCorpo = Record<string, { id: string; respostas: Record<string, unknown> }[]>;
 
 /**
  * As respostas como o servidor as mescla ao gravado. A resposta que o candidato apagou vai como
@@ -41,13 +45,11 @@ function respostasDoCorpo(
  * como lista vazia: ausente do corpo, o servidor manteria as ocorrências gravadas; enviado, ele as
  * substitui.
  */
-function gruposDoCorpo(inscricao: InscricaoDto, simulacao: SimulacaoDoFormulario): GruposDoCorpo {
-  const grupos: GruposDoCorpo = Object.fromEntries(
-    Object.entries(simulacao.grupos ?? {}).map(([codigo, ocorrencias]) => [
-      codigo,
-      (ocorrencias ?? []).map((o) => ({ id: o.id, respostas: o.respostas ?? {} })),
-    ]),
-  );
+function gruposDoCorpo(
+  inscricao: InscricaoDto,
+  simulacao: SimulacaoDoFormulario,
+): OcorrenciasDosGrupos {
+  const grupos = ocorrenciasDosGrupos(simulacao);
   for (const codigo of Object.keys(inscricao.formulario.grupos)) {
     if (simulacao.grupos?.[codigo] == null) grupos[codigo] = [];
   }
@@ -65,34 +67,6 @@ export function corpoDaAvaliacao(
     grupos: gruposDoCorpo(inscricao, simulacao),
     ...ofertas,
   };
-}
-
-type AceiteDoTermo = NonNullable<InscricaoRequest['aceites']>[number];
-type FormularioDosTermos = Pick<FormularioApresentadoDoProcessoDto, 'codigo' | 'formulario'>;
-
-type TermoDoFormulario = FormularioDosTermos['formulario']['termos'][number];
-
-function aceiteDoTermo(formularioCodigo: string, termo: TermoDoFormulario): AceiteDoTermo {
-  return {
-    formularioCodigo,
-    codigo: termo.codigo,
-    versaoId: termo.versaoId,
-    hashVersao: termo.conteudo.hashVersao,
-  };
-}
-
-/** Cada aceite leva o código do formulário que publica o termo. */
-function aceitesDosTermos(
-  termosAceitos: ReadonlyMap<string, readonly string[]>,
-  formularios: readonly FormularioDosTermos[],
-): InscricaoRequest['aceites'] {
-  return formularios.flatMap((formulario) => {
-    const termos = new Map(formulario.formulario.termos.map((t) => [t.codigo, t]));
-    return (termosAceitos.get(formulario.codigo) ?? []).flatMap((codigo) => {
-      const termo = termos.get(codigo);
-      return termo ? [aceiteDoTermo(formulario.codigo, termo)] : [];
-    });
-  });
 }
 
 /**
