@@ -127,6 +127,7 @@ test.describe('Revelação de identificadores', () => {
     await expect(pagina.getByText('CPF', { exact: true })).toHaveCount(0);
     await expect(pagina.getByRole('button', { name: /Revelar/ })).toHaveCount(0);
     await expect(pagina.locator('main')).not.toContainText(/\*\*\*\.598/);
+    await expect(pagina.locator('main')).not.toContainText(/Fernanda Laura|Drumond/);
   });
 
   test('o valor revelado não aparece ao abrir outra inscrição', async ({ browser }) => {
@@ -191,10 +192,24 @@ test.describe('Revelação de identificadores', () => {
     const naoIdentificador = await chamarApi<{ code: string }>(
       QUEM_REVELA,
       'POST',
+      caminho('DATA_NASCIMENTO'),
+    );
+    // Nome é identificador: quem não pode revelar o CPF também não revela o nome.
+    const nomeSemRevelar = await chamarApi<{ code: string }>(
+      QUEM_SO_CONSULTA_IDENTIFICADOR,
+      'POST',
       caminho('NOME'),
     );
+    const nomeSemConsultar = await chamarApi<{ code: string }>(
+      QUEM_NAO_CONSULTA_IDENTIFICADOR,
+      'POST',
+      caminho('NOME'),
+    );
+    const nomeRevelado = await chamarApi(QUEM_REVELA, 'POST', caminho('NOME'));
 
-    for (const recusa of [semPermissao, semAcesso, inexistente, naoIdentificador]) {
+    expect(nomeRevelado.status).toBe(200);
+    const recusas = [semPermissao, semAcesso, inexistente, naoIdentificador];
+    for (const recusa of [...recusas, nomeSemRevelar, nomeSemConsultar]) {
       expect(recusa.status).toBe(404);
       expect(typeof recusa.corpo.code === 'string' && recusa.corpo.code !== '').toBe(true);
       expect(recusa.corpo.code).toBe(inexistente.corpo.code);

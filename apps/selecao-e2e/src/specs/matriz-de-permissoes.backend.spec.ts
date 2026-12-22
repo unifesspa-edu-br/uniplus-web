@@ -280,11 +280,12 @@ test.describe('Matriz de permissões de dado e de arquivo', () => {
       (l) => l.id === cenario.erick.inscricaoId,
     );
 
-    expect(pessoal?.nome?.valor).toBe('Erick Isaac Ramos');
+    // O nome é identificador (ADR-0153 da API, emenda de 21/12/2026).
+    expect(pessoal?.nome).toBeUndefined();
     expect(pessoal?.cpf).toBeUndefined();
     expect(identificador?.cpf?.valor).toBe('***.342.259-**');
     expect(identificador?.cpf?.podeRevelar).toBe(false);
-    expect(identificador?.nome).toBeUndefined();
+    expect(identificador?.nome?.valor).toBe('Erick Isaac Ramos');
   });
 
   test('o id e o processo da linha vêm com o acesso, mesmo para quem tem só dados internos', async () => {

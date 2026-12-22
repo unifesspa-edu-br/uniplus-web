@@ -88,7 +88,7 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
     await expect(pagina.getByRole('row', { name: /Ariel Drumond/ })).toBeVisible();
   });
 
-  test('quem consulta o identificador vê o CPF mascarado e nenhuma outra coluna', async ({
+  test('quem consulta o identificador vê o nome, o CPF mascarado e nenhuma outra coluna', async ({
     browser,
   }) => {
     const pagina = await entrarComoPersona(
@@ -101,12 +101,15 @@ test.describe('Inscrições do processo seletivo (listagem)', () => {
     await expect(
       pagina.getByRole('heading', { level: 2, name: 'Inscrições enviadas' }),
     ).toBeVisible();
+    // Nome e nome social são identificadores (ADR-0153 da API, emenda de 21/12/2026).
+    await expect(pagina.getByRole('columnheader', { name: 'Nome' })).toBeVisible();
     await expect(pagina.getByRole('columnheader', { name: 'CPF' })).toBeVisible();
-    for (const coluna of ['Nome', 'Ofertas', 'Situação']) {
+    for (const coluna of ['Ofertas', 'Situação']) {
       await expect(pagina.getByRole('columnheader', { name: coluna })).toHaveCount(0);
     }
-    await expect(pagina.getByRole('row').filter({ hasText: '***.342.259-**' })).toHaveCount(1);
-    await expect(pagina.getByRole('row').filter({ hasText: '***.598.363-**' })).toHaveCount(1);
+    const linhas = pagina.getByRole('row');
+    await expect(linhas.filter({ hasText: '***.342.259-**' })).toContainText('Erick Isaac Ramos');
+    await expect(linhas.filter({ hasText: '***.598.363-**' })).toContainText('Ariel Drumond');
     await expect(pagina.getByText(cenario.erick.cpf)).toHaveCount(0);
     await expect(pagina.getByRole('button', { name: /Revelar/ })).toHaveCount(0);
   });
