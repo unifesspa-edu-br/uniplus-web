@@ -12,6 +12,7 @@ function montar(gravando = false) {
     carregando: false,
     gravando,
     removendo: false,
+    atualizando: false,
     andamento: null,
     erro: null,
     temAnterior: false,

@@ -9,7 +9,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
-import { devolverFocoDaLista } from '../../shared/foco';
+import { MOTIVO_DA_ATUALIZACAO_DA_LISTA, devolverFocoDaLista } from '../../shared/foco';
 import type { AndamentoDaEscrita } from '../../shared/escrita';
 import { CoberturaDoCalendarioComponent } from './cobertura-do-calendario.component';
 import { coberturaDe, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
@@ -37,6 +37,8 @@ export class CalendariosListaComponent {
   readonly carregando = input.required<boolean>();
   readonly gravando = input.required<boolean>();
   readonly removendo = input.required<boolean>();
+  /** A lista está sendo relida depois de uma gravação ou de uma recusa. */
+  readonly atualizando = input.required<boolean>();
   readonly andamento = input.required<AndamentoDaEscrita | null>();
   readonly erro = input.required<string | null>();
   readonly temAnterior = input.required<boolean>();
@@ -47,6 +49,8 @@ export class CalendariosListaComponent {
   readonly proximo = output<void>();
 
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
+  protected readonly motivo = MOTIVO_DA_ATUALIZACAO_DA_LISTA;
+  protected readonly idDoMotivo = 'cfg-calendarios-motivo-da-atualizacao';
   protected readonly coberturaDe = coberturaDe;
   protected readonly orientacaoSemCobertura = ORIENTACAO_SEM_COBERTURA;
   protected readonly calendarioVigenteSemCobertura = computed(
@@ -63,6 +67,17 @@ export class CalendariosListaComponent {
     return coberturaDe(calendario) ? null : ORIENTACAO_SEM_COBERTURA;
   }
 
+  /** O vigente mantém a própria dica, que vale antes e depois da releitura. */
+  protected descricaoDoMarcarVigente(calendario: CalendarioDiasUteisResumoDto): string {
+    if (!calendario.vigente && this.indisponivel()) return this.motivo;
+    return this.dicaDoMarcarVigente(calendario) ?? '';
+  }
+
+  protected descricaoDaRemocao(calendario: CalendarioDiasUteisResumoDto): string {
+    if (calendario.vigente) return this.dicaDaRemocaoDoVigente;
+    return this.indisponivel() ? this.motivo : '';
+  }
+
   private readonly foco = devolverFocoDaLista({
     gravando: this.gravando,
     carregando: this.carregando,
@@ -71,13 +86,14 @@ export class CalendariosListaComponent {
   });
 
   protected acionarRemover(calendario: CalendarioDiasUteisResumoDto): void {
+    if (this.indisponivel()) return;
     this.foco.registrar({ acao: 'remover', id: calendario.id });
     this.remover.emit(calendario);
   }
 
   /** O nome da ação não começa por "Ativar ", "Desativar " nem "Reativar ": a devolução de foco leva ao título. */
   protected acionarMarcarVigente(calendario: CalendarioDiasUteisResumoDto): void {
-    if (this.dicaDoMarcarVigente(calendario) !== null) return;
+    if (this.indisponivel() || this.dicaDoMarcarVigente(calendario) !== null) return;
     this.foco.registrar({ acao: 'situacao', id: calendario.id });
     this.marcarVigente.emit(calendario);
   }

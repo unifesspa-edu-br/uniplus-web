@@ -49,22 +49,25 @@ export class ConfirmacaoDeRemocaoComponent {
   readonly erro = input.required<string | null>();
   /** A região de status lê só a recusa; o andamento é lido pelo diálogo. */
   readonly anuncio = input.required<string>();
+  /** Por que o botão de confirmação não pode ser acionado agora; cancelar segue disponível. */
+  readonly motivoDaEspera = input<string | null>(null);
   readonly confirmar = output<void>();
   /** O diálogo terminou de fechar e já devolveu o foco a quem o abriu. */
   readonly fechado = output<void>();
   /** O texto da mensagem, que o leitor de tela lê depois do título ao abrir o diálogo. */
   protected readonly idDaMensagem = `cfg-confirmacao-de-remocao-mensagem-${(sementeDoId += 1)}`;
+  protected readonly idDaEspera = `${this.idDaMensagem}-espera`;
 
   protected cancelar(): void {
     if (!this.operacaoEmCurso()) this.aberto.set(false);
   }
 
   /**
-   * Enquanto remove, o botão está indisponível: o clique (e Enter ou Espaço) não remove de novo.
-   * Ao confirmar, o foco fica no botão, pois nem todo navegador o dá ao clique.
+   * Com o botão indisponível, o clique (e Enter ou Espaço) não confirma. Ao confirmar, o foco fica
+   * no botão, pois nem todo navegador o dá ao clique.
    */
   protected aoConfirmar(evento: Event): void {
-    if (this.operacaoEmCurso()) {
+    if (this.operacaoEmCurso() || this.motivoDaEspera()) {
       evento.preventDefault();
       return;
     }

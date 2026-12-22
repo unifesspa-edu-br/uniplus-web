@@ -15,6 +15,10 @@ const SELETOR_DA_ACAO: Readonly<Record<AcaoDaLinha, string>> = {
 /** O valor como literal entre aspas duplas de um seletor de atributo. */
 const entreAspas = (valor: string): string => valor.replace(/["\\]/g, '\\$&');
 
+/** O botão que passou a `disabled` não segura o foco: quem estava nele o perdeu. */
+const focoEmBotaoDesabilitado = (): boolean =>
+  document.activeElement?.matches('button:disabled') ?? false;
+
 /** De onde a pessoa acionou a escrita: uma ação sobre a linha `id`, ou `null` para o cadastro. */
 export type AcionadorDaLista = { readonly acao: AcaoDaLinha; readonly id: string } | null;
 
@@ -81,7 +85,7 @@ class DevolucaoDeFocoDaLista implements DevolucaoDeFoco {
   }
 
   private devolver(acionador: AcionadorDaLista): void {
-    if (!focoEstaLivre()) {
+    if (!focoEstaLivre() && !focoEmBotaoDesabilitado()) {
       return;
     }
     const titulo = this.raiz.querySelector<HTMLElement>(`#${this.opcoes.idDoTitulo}`);

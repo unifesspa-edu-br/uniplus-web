@@ -152,12 +152,12 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
       );
       expect(p.erros).not.toHaveBeenCalled();
       expect(p.sucessos).not.toHaveBeenCalled();
-      expect(p.confirmar().getAttribute('aria-disabled')).toBeNull();
       expect(p.cancelarDaConfirmacao().matches(':disabled')).toBe(false);
       await p.recarregarCom([
         { ...CALENDARIO_VIGENTE, vigente: false },
         { ...CALENDARIO_ANTERIOR, vigente: true },
       ]);
+      expect(p.confirmar().getAttribute('aria-disabled')).toBeNull();
       expect(p.edicao.confirmandoRemocao()).toBe(true);
     });
 
@@ -173,26 +173,6 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
       expect(textoDoDialogo('remocao')).toContain('Recusado pelo servidor');
       expect(p.erros).not.toHaveBeenCalled();
       await p.recarregarCom([CALENDARIO_VIGENTE]);
-    });
-
-    it('enquanto a leitura pedida pela recusa corre, o diálogo aceita confirmar de novo', async () => {
-      const del = await p.confirmarRemocao();
-      del.flush(...problema(409, { code: CONFLITO_DE_CONCORRENCIA, title: 'Conflito' }));
-      await p.propagar();
-      expect(p.edicao.gravando()).toBe(true);
-
-      p.confirmar().click();
-      await p.propagar();
-      p.http.expectOne(REMOCAO).flush(...semConteudo());
-      await p.propagar();
-
-      const leituras = p.http
-        .match((r) => r.url === LISTA && r.method === 'GET')
-        .filter((leitura) => !leitura.cancelled);
-      expect(leituras).toHaveLength(1);
-      leituras[0].flush([CALENDARIO_VIGENTE]);
-      await p.propagar();
-      expect(p.edicao.confirmandoRemocao()).toBe(false);
     });
 
     it('a falha do servidor fica no diálogo, avisa por toast e não relê a lista', async () => {
@@ -360,10 +340,10 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
 
       expect(p.edicao.removendo()).toBe(false);
       expect(p.edicao.gravando()).toBe(true);
-      expect(p.remover(CALENDARIO_ANTERIOR).matches(':disabled')).toBe(true);
+      expect(p.remover(CALENDARIO_ANTERIOR).getAttribute('aria-disabled')).toBe('true');
       await p.recarregarCom([CALENDARIO_VIGENTE, CALENDARIO_ANTERIOR]);
       expect(p.edicao.gravando()).toBe(false);
-      expect(p.remover(CALENDARIO_ANTERIOR).matches(':disabled')).toBe(false);
+      expect(p.remover(CALENDARIO_ANTERIOR).getAttribute('aria-disabled')).toBeNull();
     });
 
     it.each(['remover', 'marcar'] as const)(
