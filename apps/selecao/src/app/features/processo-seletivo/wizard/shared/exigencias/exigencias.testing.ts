@@ -117,6 +117,7 @@ export type FormatosPermitidosDaResposta =
 
 export interface AlteracoesDoDocumentoDaApi {
   readonly chave?: string;
+  readonly exigenciaDeEnvioChave?: string | null;
   readonly dadosComprovados?: readonly string[];
   readonly faseId?: string;
   readonly etapaId?: string | null;
@@ -185,6 +186,7 @@ function documentoDaApi(alteracoes: AlteracoesDoDocumentoDaApi): DocumentoExigid
   return {
     id: 'doc-1',
     chave: alteracoes.chave ?? 'exigencia_rg',
+    exigenciaDeEnvioChave: alteracoes.exigenciaDeEnvioChave ?? null,
     tipoDocumento: TIPO_RG,
     momento: momentoDaApi(alteracoes),
     aplicabilidade: alteracoes.aplicabilidade ?? APLICABILIDADE_GERAL,

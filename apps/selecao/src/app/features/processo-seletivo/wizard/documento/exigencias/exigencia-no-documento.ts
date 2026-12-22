@@ -61,6 +61,10 @@ const APLICACOES: readonly Aplicacoes[] = [
     aplicar: (d, a) => comCampo(d, 'formularioCodigo', a.formularioCodigo ?? undefined),
   },
   {
+    campo: 'exigenciaDeEnvioChave',
+    aplicar: (d, a) => comCampo(d, 'exigenciaDeEnvioChave', a.exigenciaDeEnvioChave ?? undefined),
+  },
+  {
     campo: 'aplicabilidade',
     aplicar: (d, a) =>
       comCodigo(d, 'aplicabilidade', codigoOuAusente(a.aplicabilidade), ['aplicabilidadeRotulo']),

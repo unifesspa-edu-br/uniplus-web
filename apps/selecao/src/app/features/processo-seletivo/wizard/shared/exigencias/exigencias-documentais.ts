@@ -59,6 +59,7 @@ export function exigenciaNova(
     faseCodigo,
     etapaChave: null,
     formularioCodigo: null,
+    exigenciaDeEnvioChave: null,
     ...regraInicialDaExigencia(),
     ...criteriosIniciaisDoComprovante(restricao),
   };

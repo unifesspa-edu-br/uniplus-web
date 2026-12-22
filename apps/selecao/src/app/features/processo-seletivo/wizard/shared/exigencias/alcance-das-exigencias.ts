@@ -98,7 +98,12 @@ function existeNaFase(exigencias: ExigenciasDoRascunho, tipo: string, fase: stri
 type DeclaracaoDaFase = Required<
   Pick<
     ExigenciaDeDocumento,
-    'chave' | 'faseCodigo' | 'faseIdLido' | 'etapaChave' | 'formularioCodigo'
+    | 'chave'
+    | 'faseCodigo'
+    | 'faseIdLido'
+    | 'etapaChave'
+    | 'formularioCodigo'
+    | 'exigenciaDeEnvioChave'
   >
 >;
 
@@ -123,6 +128,7 @@ export function exigenciaCopiadaParaFase(
     faseIdLido: null,
     etapaChave: null,
     formularioCodigo: null,
+    exigenciaDeEnvioChave: null,
   });
 }
 
@@ -182,9 +188,9 @@ export function valendoEmTodasAsFases(
  * declarações que já divergiam deixava a tela anunciando uma coisa e a gravação enviando
  * outra, e a releitura ao reabrir o processo perdia a marca porque as declarações não batem.
  *
- * Fase (inclusive a lida), etapa e formulário ficam como estão: são próprios de cada declaração
- * — cada fase responde os seus formulários —, e é por isso que a comparação que relê a intenção
- * também os ignora.
+ * Fase (inclusive a lida), etapa, formulário e a exigência que recebe o arquivo ficam como estão:
+ * são próprios de cada declaração — cada fase responde os seus formulários, e o envio só se
+ * compartilha dentro de um deles.
  */
 function alinhadoAFaseAberta(
   exigencias: ExigenciasDoRascunho,
@@ -218,6 +224,7 @@ function modeloNaFase(
     faseIdLido: atual.faseIdLido ?? null,
     etapaChave: atual.etapaChave,
     formularioCodigo: atual.formularioCodigo,
+    exigenciaDeEnvioChave: atual.exigenciaDeEnvioChave,
   });
 }
 
