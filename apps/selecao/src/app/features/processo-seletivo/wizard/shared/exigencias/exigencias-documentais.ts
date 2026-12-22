@@ -17,6 +17,8 @@ import type {
 
 import { criarIdentificadorDaRegra } from './identificador-da-regra';
 
+import { semVinculoComAsRemovidas } from './composicao-das-regras';
+
 export { semAFase, semAEtapa } from './composicao-das-regras';
 
 import { limitesDoArquivo, type RestricaoDeArquivo } from './arquivo-da-exigencia';
@@ -233,7 +235,10 @@ export function semAExigencia(
 ): ExigenciasDoRascunho {
   return {
     ...exigencias,
-    regrasDeComprovacao: removerRegra(exigencias.regrasDeComprovacao, identificadorNoRascunho),
+    regrasDeComprovacao: semVinculoComAsRemovidas(
+      exigencias.regrasDeComprovacao,
+      removerRegra(exigencias.regrasDeComprovacao, identificadorNoRascunho),
+    ),
   };
 }
 

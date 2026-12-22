@@ -47,13 +47,43 @@ function coubeNoGrupo(quantidadeMinima: number | null, itens: number): number | 
   return Math.min(quantidadeMinima, itens);
 }
 
+/** Como o campo do envio pode nomear cada exigência: pela chave ou pelo identificador da regra. */
+function nomesNoCampoDoEnvio(regras: readonly RegraDeComprovacao[]): string[] {
+  return regras.flatMap((regra) => {
+    if (regra.forma !== 'DOCUMENTO') return nomesNoCampoDoEnvio(regra.itens ?? []);
+    if (regra.documento === null) return [];
+    const { chave } = regra.documento;
+    return chave === null
+      ? [regra.identificadorNoRascunho]
+      : [regra.identificadorNoRascunho, chave];
+  });
+}
+
+/**
+ * As regras sem o vínculo com as exigências que foram removidas delas. Só o vínculo que apontava
+ * para uma removida sai; o que já estava quebrado fica, para o servidor apontar.
+ */
+export function semVinculoComAsRemovidas(
+  antes: readonly RegraDeComprovacao[],
+  depois: readonly RegraDeComprovacao[],
+): readonly RegraDeComprovacao[] {
+  const ficaram = new Set(nomesNoCampoDoEnvio(depois));
+  const removidas = new Set(nomesNoCampoDoEnvio(antes).filter((nome) => !ficaram.has(nome)));
+  return transformar(depois, (documento) => {
+    const indicada = documento.exigenciaDeEnvioChave;
+    if (indicada === null || !removidas.has(indicada)) return documento;
+    return { ...documento, exigenciaDeEnvioChave: null };
+  });
+}
+
 export function semAFase(
   exigencias: ExigenciasDoRascunho,
   faseCodigo: string,
 ): ExigenciasDoRascunho {
-  const regrasDeComprovacao = transformar(exigencias.regrasDeComprovacao, (documento) =>
+  const restantes = transformar(exigencias.regrasDeComprovacao, (documento) =>
     documento.faseCodigo === faseCodigo ? null : documento,
   );
+  const regrasDeComprovacao = semVinculoComAsRemovidas(exigencias.regrasDeComprovacao, restantes);
   const tiposSemGrupo = tiposDeDocumentoSemGrupo(regrasDeComprovacao);
   return {
     regrasDeComprovacao,
