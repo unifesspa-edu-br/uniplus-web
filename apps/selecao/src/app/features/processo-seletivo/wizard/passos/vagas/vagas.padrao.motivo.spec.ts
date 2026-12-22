@@ -12,6 +12,7 @@ import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
+import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
@@ -44,6 +45,7 @@ describe('VagasPassoComponent — regra determina o rol de modalidades', () => {
       providers: [
         ProcessoSeletivoStore,
         CadastroInicial,
+        ReleituraDoSnapshot,
         GravacaoDoProcesso,
         CatalogoDeDados,
         GravacaoDosCamposPressupostos,

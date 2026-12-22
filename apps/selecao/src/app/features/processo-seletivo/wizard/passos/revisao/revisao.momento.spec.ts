@@ -29,7 +29,7 @@ const processoEmRascunho = {
 /** O processo em rascunho com o preenchimento das vagas gravado sem a regra do momento. */
 function gravarSemARegra(cenario: CenarioDaRevisao): void {
   cenario.store.remoteSnapshot.set(processoEmRascunho as never);
-  cenario.store.oferta.registrarMomentoGravado(null);
+  cenario.store.oferta.registrarPreenchimentoGravado({});
 }
 
 describe('aviso do momento na Revisão', () => {
@@ -53,7 +53,9 @@ describe('aviso do momento na Revisão', () => {
     expect(texto()).toContain(aviso);
   });
   it('não mostra quando a regra está gravada', () => {
-    cenario.store.oferta.registrarMomentoGravado({ codigo: 'momento', versao: '1' });
+    cenario.store.oferta.registrarPreenchimentoGravado({
+      regraDoMomentoDoRemanejamento: { codigo: 'momento', versao: '1' },
+    });
     expect(texto()).not.toContain(aviso);
   });
   it('não mostra sem opção no catálogo', () => {

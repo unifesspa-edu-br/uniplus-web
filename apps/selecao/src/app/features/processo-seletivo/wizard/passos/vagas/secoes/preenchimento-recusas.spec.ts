@@ -50,7 +50,7 @@ function configurar(escolha: object) {
         useValue: {
           emConsulta: signal(false),
           aceitaEdicao: signal(true),
-          remoteSnapshot: signal(null),
+          oferta: { preenchimento: signal(null) },
           campoDasVagasEmFoco: signal(null),
         },
       },

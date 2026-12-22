@@ -29,7 +29,7 @@ import {
   RespostaDescartada,
 } from '../../../shared/gravacao/gravacao-no-passo';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
-import { regraEscolhida } from '../../../documento/regra-escolhida';
+import { ReleituraDoSnapshot } from '../../../shared/releitura-do-snapshot.service';
 import { confirmarNaPrimeiraCausa } from '../../../shared/recusas/confirmacao-da-gravacao';
 import { resumoDaGravacaoRecusada } from '../../../shared/recusas/texto-da-recusa-no-resumo';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
@@ -74,12 +74,15 @@ export class GravacaoDasVagas {
   private readonly camposPressupostos = inject(GravacaoDosCamposPressupostos);
   private readonly escolha = inject(EscolhaDoPreenchimento);
   private readonly catalogos = inject(CatalogosDeDistribuicao);
+  private readonly releitura = inject(ReleituraDoSnapshot);
 
   gravar(
     processoId: string,
     bloco: DefinirPreenchimentoDasVagasRequest | null = null,
   ): Promise<ValidacaoDoPasso | RespostaDescartada> {
-    return gravarNoPasso(this.store, () => this.gravarVagas(processoId, bloco));
+    return gravarNoPasso(this.store, () =>
+      this.releitura.gravandoERefazendoALeitura(() => this.gravarVagas(processoId, bloco)),
+    );
   }
 
   private async gravarVagas(
@@ -103,7 +106,7 @@ export class GravacaoDasVagas {
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusaDoPreenchimento(resultado);
     this.escolha.limparRecusas();
-    this.registrarMomentoAceito(bloco);
+    if (bloco !== null) this.store.oferta.registrarPreenchimentoGravado(bloco);
     const acompanhamento = await this.acompanharAsRegrasDasModalidades(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     return acompanhamento;
@@ -116,12 +119,6 @@ export class GravacaoDasVagas {
     return bloco === null
       ? Promise.resolve({ ok: true as const })
       : this.cadastro.definirPreenchimentoDasVagas(processoId, bloco);
-  }
-
-  private registrarMomentoAceito(bloco: DefinirPreenchimentoDasVagasRequest | null): void {
-    if (bloco === null) return;
-    const regra = regraEscolhida(bloco.regraDoMomentoDoRemanejamento);
-    this.store.oferta.registrarMomentoGravado(regra);
   }
 
   private recusaDoPreenchimento(falha: {

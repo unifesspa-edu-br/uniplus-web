@@ -19,6 +19,12 @@ import { GravacaoDoProcesso } from './gravacao/gravacao-do-processo';
  */
 export type ResultadoDaLeituraDoSnapshot = 'lida' | 'superada' | 'falhou';
 
+/** O detalhe lido ou, quando a leitura não deu certo, a mensagem da falha. */
+interface LeituraDoDetalhe {
+  readonly detalhe: ProcessoSeletivoDto | null;
+  readonly mensagem: string | null;
+}
+
 @Injectable()
 export class ReleituraDoSnapshot {
   private readonly i18n = inject(ProblemI18nService);
@@ -27,6 +33,8 @@ export class ReleituraDoSnapshot {
   private readonly cadastro = inject(CadastroInicial);
   private readonly gravacao = inject(GravacaoDoProcesso, { optional: true });
   private ultimaLeitura = 0;
+  /** O processo da leitura sem resposta, pela geração do store; `null` quando não há nenhuma. */
+  private geracaoDaLeituraEmCurso: number | null = null;
 
   /** Distingue a leitura concluída, a superada e a que falhou. */
   async reler(): Promise<ResultadoDaLeituraDoSnapshot> {
@@ -35,19 +43,22 @@ export class ReleituraDoSnapshot {
 
     const leitura = ++this.ultimaLeitura;
     const geracao = this.store.geracao();
-    const superada = (): boolean =>
-      leitura !== this.ultimaLeitura || geracao !== this.store.geracao();
+    this.geracaoDaLeituraEmCurso = geracao;
     const lido = await this.lerDetalhe(processoId);
-    if (superada()) return 'superada';
+    if (leitura !== this.ultimaLeitura) return 'superada';
+    this.geracaoDaLeituraEmCurso = null;
+    return geracao === this.store.geracao() ? this.registrar(lido) : 'superada';
+  }
+
+  private registrar(lido: LeituraDoDetalhe): ResultadoDaLeituraDoSnapshot {
     this.mensagemDaFalha.set(lido.mensagem);
-    if (lido.detalhe !== null) this.store.registrarGravadoLido(lido.detalhe);
-    return lido.detalhe !== null ? 'lida' : 'falhou';
+    if (lido.detalhe === null) return 'falhou';
+    this.store.registrarGravadoLido(lido.detalhe);
+    return 'lida';
   }
 
   /** O detalhe gravado, ou `null` quando a leitura recusa ou lança: o que se sabia continua sabido. */
-  private async lerDetalhe(
-    processoId: string,
-  ): Promise<{ detalhe: ProcessoSeletivoDto | null; mensagem: string | null }> {
+  private async lerDetalhe(processoId: string): Promise<LeituraDoDetalhe> {
     try {
       const detalhe = await this.cadastro.obterDetalhe(processoId);
       return isApiOk(detalhe)
@@ -63,6 +74,7 @@ export class ReleituraDoSnapshot {
    */
   descartarLeiturasEmCurso(): void {
     this.ultimaLeitura++;
+    this.geracaoDaLeituraEmCurso = null;
   }
 
   /**
@@ -75,13 +87,32 @@ export class ReleituraDoSnapshot {
   async gravando<T>(gravar: () => Promise<T>): Promise<T> {
     const geracao = this.store.geracao();
     const jaPendente = this.gravacao?.gravacaoSemResposta() != null;
+    return this.descartandoALeitura(gravar, () => !jaPendente && this.deveReler(geracao));
+  }
+
+  /**
+   * Para a gravação que muda o que uma leitura em curso traz, fora da classificação: quem pediu a
+   * leitura continua sem a resposta, então ela é refeita depois, qualquer que seja o desfecho.
+   * Sem leitura em curso, nada se relê.
+   */
+  async gravandoERefazendoALeitura<T>(gravar: () => Promise<T>): Promise<T> {
+    const geracao = this.store.geracao();
+    const haviaLeitura = this.geracaoDaLeituraEmCurso === geracao;
+    return this.descartandoALeitura(
+      gravar,
+      () => haviaLeitura && geracao === this.store.geracao() && !this.edicoesSemResposta(),
+    );
+  }
+
+  private async descartandoALeitura<T>(
+    gravar: () => Promise<T>,
+    deveRefazer: () => boolean,
+  ): Promise<T> {
     this.descartarLeiturasEmCurso();
     try {
       return await gravar();
     } finally {
-      if (!jaPendente && this.deveReler(geracao)) {
-        await this.reler();
-      }
+      if (deveRefazer()) await this.reler();
     }
   }
 

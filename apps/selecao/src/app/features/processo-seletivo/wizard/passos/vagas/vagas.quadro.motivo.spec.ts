@@ -17,6 +17,7 @@ import {
 import { IDS_DO_MOTIVO_DA_EDICAO } from '../../../editor/motivos-da-edicao-do-processo';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
+import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
@@ -49,6 +50,7 @@ describe('Motivo no quadro de vagas', () => {
       providers: [
         ProcessoSeletivoStore,
         CadastroInicial,
+        ReleituraDoSnapshot,
         GravacaoDoProcesso,
         CatalogoDeDados,
         GravacaoDosCamposPressupostos,

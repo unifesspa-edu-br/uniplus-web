@@ -135,7 +135,7 @@ export class PreenchimentoDasVagasDoPassoComponent {
   }
   private readonly catalogos = inject(CatalogosDeDistribuicao);
   protected readonly rotulos = computed(() => rotulosDasModalidades(this.catalogos.modalidades()));
-  protected readonly gravado = computed(() => this.store.remoteSnapshot()?.preenchimentoDasVagas);
+  protected readonly gravado = computed(() => this.store.oferta.preenchimento());
   protected readonly ocupacao = computed(() => {
     const regra = this.escolha.escolha().regraDeOcupacao;
     return regraPorChave(
