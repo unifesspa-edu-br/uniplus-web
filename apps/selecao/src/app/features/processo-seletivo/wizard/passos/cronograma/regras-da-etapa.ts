@@ -151,7 +151,7 @@ function caraterAdmitido(
   const { admitePontuacao, admiteEliminacao, admiteConferencia } = avaliacao;
   if (carater === CaraterEtapaCodigo.CLASSIFICATORIA) return admitePontuacao;
   if (carater === CaraterEtapaCodigo.ELIMINATORIA) return admiteEliminacao && !notaDoEnem;
-  if (carater === CaraterEtapaCodigo.CONFERENCIA) return admiteConferencia && !notaDoEnem;
+  if (carater === CaraterEtapaCodigo.CONFERENCIA) return admiteConferencia;
   return admitePontuacao && admiteEliminacao;
 }
 

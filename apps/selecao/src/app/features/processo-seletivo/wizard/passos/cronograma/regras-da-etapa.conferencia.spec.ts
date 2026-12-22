@@ -40,10 +40,10 @@ describe('etapa de conferência', () => {
     expect(rotulos(false)).toEqual(['Eliminatória', 'Conferência (não mais admitido)']);
   });
 
-  it('não admite conferência na etapa que traz a nota do ENEM', () => {
+  it('admite conferência pelo que o cadastro diz, também no tipo com nota do ENEM', () => {
     const opcoes = caracteresAdmitidos(tipo(true), true, '');
 
-    expect(opcoes.map((opcao) => opcao.valor)).not.toContain(CONFERENCIA);
+    expect(opcoes.map((opcao) => opcao.valor)).toContain(CONFERENCIA);
   });
 
   it('não declara nota máxima, porque não recebe nota', () => {
