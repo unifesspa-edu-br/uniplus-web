@@ -7,13 +7,19 @@ import { fimDaFaseNaTela } from '../../fase/campo-da-fase';
 import { FasePassoComponent } from '../../fase/fase.component';
 import { EdicaoDaEtapa } from '../servicos/edicao-da-etapa.service';
 import type { FaseNaLinhaDoTempo } from '../servicos/formulario-do-cronograma.service';
+import { BancasEmConsultaComponent } from '../../../shared/bancas/bancas-em-consulta.component';
 import { MotivosDaEtapaEmConsultaComponent } from './motivos-da-etapa-em-consulta.component';
 import { LeituraDaLinhaDoTempo } from '../servicos/leitura-da-linha-do-tempo.service';
 
 /** A fase de um processo que só se lê: cada declaração em texto, sem campo nem ação de edição. */
 @Component({
   selector: 'sel-fase-em-consulta',
-  imports: [ValorEmConsultaComponent, FasePassoComponent, MotivosDaEtapaEmConsultaComponent],
+  imports: [
+    ValorEmConsultaComponent,
+    FasePassoComponent,
+    BancasEmConsultaComponent,
+    MotivosDaEtapaEmConsultaComponent,
+  ],
   templateUrl: './fase-em-consulta.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ':host { display: block; }',

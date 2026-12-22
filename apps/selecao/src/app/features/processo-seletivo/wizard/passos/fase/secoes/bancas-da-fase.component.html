@@ -3,10 +3,10 @@
 </h3>
 @if (store.emConsulta()) {
   @if (faseLida(); as leitura) {
-    <ui-valor-em-consulta
+    <sel-bancas-em-consulta
       [rotuladoPor]="idDaFase('bancas-titulo')"
       seVazio="Esta fase não requer banca alguma"
-      [valor]="leitura.bancas"
+      [bancas]="leitura.bancas"
     />
   }
 } @else {
