@@ -15,5 +15,6 @@ export { focoEstaLivre } from './foco-livre';
 export {
   MOTIVO_DA_ATUALIZACAO_DA_LISTA,
   aguardarRecarga,
+  motivoDasAcoesDaLista,
   type EsperaDeRecarga,
 } from './aguardar-recarga';

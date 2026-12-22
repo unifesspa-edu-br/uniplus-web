@@ -30,7 +30,7 @@
     </button>
   </div>
   @if (gravando()) {
-    <span class="sr-only" [id]="idDoMotivo">{{ motivo }}</span>
+    <span class="sr-only" [id]="idDoMotivo">{{ motivo() }}</span>
   }
 
   @if (campi().length > 0) {
@@ -63,7 +63,7 @@
                   [accessibleName]="nomeDaAcao('editar', campus.sigla)"
                   tooltip="Editar campus"
                   [ariaDisabled]="indisponivel() ? true : null"
-                  [description]="indisponivel() ? motivo : ''"
+                  [description]="indisponivel() ? motivo() : ''"
                   (triggered)="acionar('editar', campus)"
                 />
                 <ui-icon-button
@@ -71,7 +71,7 @@
                   [accessibleName]="nomeDaAcao('remover', campus.sigla)"
                   tooltip="Remover campus"
                   [ariaDisabled]="indisponivel() ? true : null"
-                  [description]="indisponivel() ? motivo : ''"
+                  [description]="indisponivel() ? motivo() : ''"
                   (triggered)="acionar('remover', campus)"
                 />
               </td>

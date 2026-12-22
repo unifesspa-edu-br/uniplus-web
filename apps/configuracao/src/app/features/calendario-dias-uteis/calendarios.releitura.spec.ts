@@ -82,6 +82,16 @@ beforeEach(async () => {
 afterEach(() => p.http.verify());
 
 describe.each(confirmacoes)('Calendários — confirmação de %s durante a releitura', (qual) => {
+  it('enquanto grava, o motivo da linha fala da gravação; depois, da atualização', async () => {
+    const escrita = await confirmar(qual);
+    expect(motivoDe(botaoDaLinha('remocao'))).toBe('Aguarde a gravação terminar.');
+
+    escrita.flush(...semConteudo());
+    await assentar();
+    expect(motivoDe(botaoDaLinha('remocao'))).toBe(MOTIVO);
+    await responder(leitura());
+  });
+
   it('Confirmar fica indisponível com o motivo, a recusa continua e o clique não envia', async () => {
     const releitura = await recusarPorConflito(qual);
     const botao = p.confirmar(qual);
