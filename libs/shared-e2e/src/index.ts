@@ -102,3 +102,13 @@ export {
   PRAZO_DA_RESPOSTA_DA_API_REAL_MS,
   INTERVALO_DA_SONDAGEM_MS,
 } from './lib/prazos-da-api-real';
+
+export {
+  abrirVlibras,
+  acionarPeloInteragir,
+  acompanharArquivosDoVlibras,
+  botaoInteragirDoVlibras,
+  conferirTraducaoDoTexto,
+  fecharVlibras,
+  prepararVlibras,
+} from './lib/vlibras';

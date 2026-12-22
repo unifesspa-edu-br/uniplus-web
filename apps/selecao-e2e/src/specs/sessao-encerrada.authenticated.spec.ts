@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 import { mockarCatalogos } from '../fixtures/catalogos-do-cronograma';
+import { levaAPessoaAoLogin } from '../support/sessao-encerrada';
 
 /**
  * Quando o servidor recusa um pedido por falta de sessão, a pessoa vê o aviso de que a sessão
@@ -23,15 +24,6 @@ async function credenciaisNoArmazenamento(page: Page): Promise<string[]> {
         .filter(([chave, valor]) => /token/i.test(chave) || valor.includes('eyJ'))
         .map(([chave]) => chave),
     ),
-  );
-}
-
-/** A conferência silenciosa da sessão usa o mesmo endereço do login, com `prompt=none`. */
-function levaAPessoaAoLogin(endereco: string): boolean {
-  const url = new URL(endereco);
-  return (
-    url.pathname.endsWith('/protocol/openid-connect/auth') &&
-    url.searchParams.get('prompt') !== 'none'
   );
 }
 
