@@ -14,6 +14,7 @@ import {
   type DecisaoContestavelDto,
   ExibicaoDoValorDoItemCodigo,
   FormaDoValorDoItemCodigo,
+  FormatoTextoCodigo,
   type FormularioApresentadoDoProcessoDto,
   type IdentificacaoDoRecurso,
   type ReciboDoRecursoDto,
@@ -21,6 +22,7 @@ import {
   type RecursoDto,
   SELECAO_BASE_PATH,
   TipoDeCampoCodigo,
+  TipoRestricaoValorCodigo,
 } from '@uniplus/shared-data/selecao';
 import {
   BUSCA_DE_CEP,
@@ -53,10 +55,30 @@ const RECURSO = `${LISTA}/${PRAZO}`;
 export const JUSTIFICATIVA = 'JUSTIFICATIVA_RECURSO_CLASSIFICACAO';
 export const TERMO = FORMULARIO_DE_INSCRICAO_MOCK.formulario.termos[0];
 
+/** A justificativa como o recurso a pede: texto livre, de 20 a 5.000 caracteres. */
+function regraDaJustificativa() {
+  const regra = item(JUSTIFICATIVA, FormatoTextoCodigo.LIVRE);
+  const tamanho = {
+    tipo: TipoRestricaoValorCodigo.TAMANHO_TEXTO,
+    minimo: 20,
+    maximo: 5000,
+    entradas: null,
+    dados: null,
+    dataMinima: null,
+    dataMaxima: null,
+  };
+  return { ...regra, regras: { ...regra.regras, restricoes: [tamanho] } };
+}
+
+function justificativaColetada() {
+  const formato = FormatoTextoCodigo.LIVRE;
+  return campoColetado(JUSTIFICATIVA, 'Justificativa', TipoDeCampoCodigo.TEXTO, { formato });
+}
+
 function formularioDoRecurso(): FormularioApresentadoDoProcessoDto {
   const { coleta, regras, paginas, ...resto } = FORMULARIO_DE_INSCRICAO_MOCK.formulario;
-  const pagina = { codigo: DADOS, exibicao: null, grupos: [], itens: [item(JUSTIFICATIVA)] };
-  const itens = [campoColetado(JUSTIFICATIVA, 'Justificativa', TipoDeCampoCodigo.TEXTO)];
+  const pagina = { codigo: DADOS, exibicao: null, grupos: [], itens: [regraDaJustificativa()] };
+  const itens = [justificativaColetada()];
   return {
     ...FORMULARIO_DE_INSCRICAO_MOCK,
     codigo: 'RECURSO_RESULTADO_FINAL_PRELIMINAR',

@@ -137,6 +137,22 @@
   [obrigatorio]="obrigatorio()"
   [descritoPor]="descritoPor()"
 />
+} @case ('texto-em-varias-linhas') {
+<label class="field__label" [class.is-required]="obrigatorio()" [for]="id()"
+  >{{ apresentacao().rotulo }}</label
+>
+<textarea
+  class="textarea"
+  rows="8"
+  [id]="id()"
+  [attr.required]="obrigatorio() ? '' : null"
+  [attr.aria-required]="obrigatorio() ? 'true' : null"
+  [value]="texto()"
+  [attr.aria-invalid]="problemas().length > 0 ? 'true' : null"
+  [attr.aria-describedby]="descritoPor()"
+  (input)="digitar(valorDe($event))"
+  (blur)="sair()"
+></textarea>
 } @default {
 <label class="field__label" [class.is-required]="obrigatorio()" [for]="id()"
   >{{ apresentacao().rotulo }}</label
@@ -189,6 +205,8 @@
 <span class="field__hint" [id]="id() + '-faixa'">{{ dica }}</span>
 } @if (dicaDasEscolhas(); as dica) {
 <span class="field__hint" [id]="id() + '-escolhas'">{{ dica }}</span>
+} @if (caracteresRestantes(); as restantes) {
+<span class="field__hint" [id]="id() + '-restantes'">{{ restantes }}</span>
 }
 <span [class.field__error]="problemas().length > 0" [id]="id() + '-erro'" aria-live="polite">
   @for (problema of problemas(); track problema) { {{ problema }} }

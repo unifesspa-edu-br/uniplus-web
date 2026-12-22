@@ -101,9 +101,9 @@ export class CenarioDasPaginas extends ApiDoRecursoSimulada {
     await this.atualizar();
   }
 
-  get justificativa(): HTMLInputElement {
-    const campo = this.tela.querySelector<HTMLInputElement>(
-      `[data-campo="${JUSTIFICATIVA}"] input`,
+  get justificativa(): HTMLTextAreaElement {
+    const campo = this.tela.querySelector<HTMLTextAreaElement>(
+      `[data-campo="${JUSTIFICATIVA}"] textarea`,
     );
     if (!campo) throw new Error('o formulário não mostra a justificativa');
     return campo;

@@ -46,6 +46,21 @@ describe('RecursoPage: abertura', () => {
     expect(posicao & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('a justificativa é uma área de várias linhas, em que Enter não envia', async () => {
+    await cenario.abrirParaApresentar();
+    await cenario.escrever(TEXTO);
+    await cenario.irAoEnvio();
+    await cenario.clicar('Voltar para');
+    const tecla = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+    cenario.justificativa.dispatchEvent(tecla);
+    await cenario.atualizar();
+
+    expect(cenario.justificativa.rows).toBe(8);
+    expect(tecla.defaultPrevented).toBe(false);
+    cenario.api.expectNone(({ method }) => method !== 'GET');
+  });
+
   it('não diz que nenhum documento é exigido', async () => {
     await cenario.abrirParaApresentar();
 

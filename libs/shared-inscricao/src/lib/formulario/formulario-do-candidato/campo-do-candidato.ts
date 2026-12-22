@@ -22,9 +22,18 @@ import { enderecoDa, respostaDoEndereco } from './endereco-do-campo';
 import { problemasDoCampo } from './problemas-do-campo';
 import { entradaDoCampo, numeroNaoReconhecido, respostaDoTexto, textoDa } from './texto-do-campo';
 import { type CampoNoPasso } from './passos-do-formulario';
-import { type ControleDoCampo, controleDoTipo } from './controle-do-campo';
+import {
+  type ApresentacaoDoTextoLivre,
+  type ControleDoCampo,
+  controleDaApresentacao,
+  controleDoTipo,
+} from './controle-do-campo';
 import { dadoDaUf } from './regras-do-campo';
-import { limitesDaFaixaDeData, textoDosLimitesDeData } from './mensagens-das-restricoes';
+import {
+  limitesDaFaixaDeData,
+  textoDosCaracteresRestantes,
+  textoDosLimitesDeData,
+} from './mensagens-das-restricoes';
 import { opcoesDoCampo, semValoresConhecidos, type OpcaoDoCampo } from './opcoes-do-campo';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import { type RespostaFixa } from './formulario-do-candidato.model';
@@ -76,6 +85,7 @@ export class CampoDoCandidatoComponent {
   readonly erroLogradouro = input<string | null>(null);
   /** O dia do envio, `AAAA-MM-DD`, contra o qual contam os limites de data; nulo quando não se sabe. */
   readonly diaDoEnvio = input<string | null>(null);
+  readonly apresentacaoDoTextoLivre = input<ApresentacaoDoTextoLivre>('uma-linha');
 
   /** O que o candidato digitou na confirmação, quando o campo a pede; quem hospeda a guarda. */
   readonly confirmacao = input<string>('');
@@ -127,14 +137,14 @@ export class CampoDoCandidatoComponent {
   });
 
   /** O controle pelo tipo de renderização; a escolha sem valores conhecidos vira entrada de código. */
-  protected readonly controle = computed<ControleDoCampo>(() =>
-    this.fixa()
-      ? 'fixa'
-      : controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
-          semValoresConhecidos: this.semValoresConhecidos(),
-          opcoes: this.opcoes().length,
-        }),
-  );
+  protected readonly controle = computed<ControleDoCampo>(() => {
+    if (this.fixa()) return 'fixa';
+    const peloTipo = controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
+      semValoresConhecidos: this.semValoresConhecidos(),
+      opcoes: this.opcoes().length,
+    });
+    return controleDaApresentacao(peloTipo, this.campo(), this.apresentacaoDoTextoLivre());
+  });
 
   /**
    * O que o controle de texto mostra: o que se digitou enquanto ele corresponde à resposta — o número
@@ -148,6 +158,12 @@ export class CampoDoCandidatoComponent {
         ? anterior.value
         : this.textoDaResposta(resposta),
   });
+  /** Só a área de várias linhas conta: ela não corta o texto colado que passa do máximo. */
+  protected readonly caracteresRestantes = computed(() =>
+    this.controle() === 'texto-em-varias-linhas'
+      ? textoDosCaracteresRestantes(this.noPasso().regra, this.texto())
+      : null,
+  );
   /** O número digitado que não se reconhece: não vira resposta. */
   private readonly numeroInvalido = signal(false);
   /** O endereço do campo de endereço: composto no Geo, pelo CEP ou pela cidade. */
@@ -252,6 +268,7 @@ export class CampoDoCandidatoComponent {
       this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,
       this.dicaDaData() ? `${this.id()}-faixa` : null,
       this.dicaDasEscolhas() ? `${this.id()}-escolhas` : null,
+      this.caracteresRestantes() ? `${this.id()}-restantes` : null,
       this.problemas().length > 0 ? `${this.id()}-erro` : null,
     ),
   );

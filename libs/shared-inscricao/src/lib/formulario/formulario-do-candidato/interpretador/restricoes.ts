@@ -76,6 +76,8 @@ export class FaixaNumerica implements Restricao {
 }
 
 /** O tamanho conta sem os espaços das pontas. */
+export const tamanhoDoTexto = (texto: string): number => texto.trim().length;
+
 export class TamanhoDeTexto implements Restricao {
   readonly tipo = TAMANHO_TEXTO;
   readonly dadosCitados: readonly string[] = [];
@@ -87,7 +89,7 @@ export class TamanhoDeTexto implements Restricao {
 
   avaliar(resposta: ValorJson): Ternario {
     if (typeof resposta !== 'string') return FALSO;
-    const tamanho = resposta.trim().length;
+    const tamanho = tamanhoDoTexto(resposta);
     return comoTernario(
       (this.minimo === null || tamanho >= this.minimo) &&
         (this.maximo === null || tamanho <= this.maximo),

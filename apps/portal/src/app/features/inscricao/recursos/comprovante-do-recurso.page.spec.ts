@@ -42,6 +42,17 @@ describe('ComprovanteDoRecursoPage', () => {
     expect(document.activeElement).toBe(cenario.tela.querySelector('h1'));
   });
 
+  it('mostra a justificativa com as linhas em que foi escrita', async () => {
+    const texto = 'Primeiro parágrafo.\n\nSegundo parágrafo.';
+    const [secao] = comprovante(1).secoes;
+    const itens = secao.itens.map((item) => ({ ...item, valor: texto }));
+
+    await abrir(1, { secoes: [{ ...secao, itens }] });
+
+    const valores = [...cenario.tela.querySelectorAll('.dado__valor')];
+    expect(valores.map((valor) => valor.textContent?.trim())).toContain(texto);
+  });
+
   it('aberto pelo endereço, não confirma envio algum', async () => {
     await abrir(1);
 

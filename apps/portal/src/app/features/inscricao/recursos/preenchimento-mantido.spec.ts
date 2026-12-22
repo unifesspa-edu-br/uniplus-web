@@ -24,6 +24,7 @@ const TEXTO = 'Peço a revisão da nota de redação usada no cálculo.';
   template: `
     @if (leitura.partida(); as partida) {
       <insc-formulario-do-candidato
+        apresentacaoDoTextoLivre="varias-linhas"
         [formulario]="partida.formulario.formulario"
         [noProcesso]="partida.formulario"
         [inicial]="partida.inicial"
@@ -57,7 +58,8 @@ describe('o que a pessoa escreveu continua na tela depois de o envio não ser gr
 
   function escreverEAceitar(): void {
     fixture.detectChanges();
-    const campo = tela().querySelector<HTMLInputElement>(`[data-campo="${JUSTIFICATIVA}"] input`);
+    const seletor = `[data-campo="${JUSTIFICATIVA}"] textarea`;
+    const campo = tela().querySelector<HTMLTextAreaElement>(seletor);
     if (!campo) throw new Error('o formulário não mostrou a justificativa');
     campo.value = TEXTO;
     campo.dispatchEvent(new Event('input'));
