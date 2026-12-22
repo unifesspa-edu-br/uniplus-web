@@ -2,7 +2,24 @@
   <div class="panel-head">
     <div class="panel-head__title">
       <h2 id="cfg-turmas-list-title">Turmas cadastradas</h2>
+      @if (motivo()) {
+        <span class="list-state__loading" id="cfg-turmas-motivo">
+          <ui-spinner spinnerSize="sm" /> {{ motivo() }}
+        </span>
+      }
     </div>
+    @if (podeManter()) {
+      <button
+        type="button"
+        [id]="idDoCadastro"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="indisponivel() ? 'cfg-turmas-motivo' : null"
+        (click)="acionarCadastro()"
+      >
+        <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
+        Nova turma
+      </button>
+    }
   </div>
 
   @if (turmas().length > 0) {
@@ -20,6 +37,9 @@
             <th scope="col">Período de ingresso</th>
             <th scope="col">Total de vagas</th>
             <th scope="col">Currículo no SIGAA</th>
+            @if (podeManter()) {
+              <th scope="col"><span class="sr-only">Ações</span></th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -33,6 +53,18 @@
               <td data-label="Currículo no SIGAA">
                 <code>{{ turma.identificadorDoCurriculoNoSistemaAcademico }}</code>
               </td>
+              @if (podeManter()) {
+                <td class="table-responsive__actions" data-label="Ações">
+                  <ui-icon-button
+                    icon="pi-pencil"
+                    [accessibleName]="'Editar turma ' + turma.numero + ' de ' + turma.anoDeIngresso"
+                    tooltip="Editar turma"
+                    [ariaDisabled]="indisponivel() ? true : null"
+                    [description]="motivo()"
+                    (triggered)="acionarEditar(turma)"
+                  />
+                </td>
+              }
             </tr>
           }
         </tbody>

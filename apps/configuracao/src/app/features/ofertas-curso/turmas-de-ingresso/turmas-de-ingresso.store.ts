@@ -17,7 +17,7 @@ import {
 export class TurmasDeIngressoStore {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
-  private readonly ofertaId = inject(ActivatedRoute).snapshot.paramMap.get('ofertaId') ?? '';
+  readonly ofertaId = inject(ActivatedRoute).snapshot.paramMap.get('ofertaId') ?? '';
   private readonly urlDaOferta = `${this.basePath}/api/configuracao/ofertas-curso/${encodeURIComponent(this.ofertaId)}`;
 
   private readonly leituraDaOferta = useApiResource<OfertaCursoDto>(() => ({
@@ -41,9 +41,12 @@ export class TurmasDeIngressoStore {
   readonly falha = computed(() => (this.inexistente() ? null : this.mensagemDaFalha()));
 
   tentarNovamente(): void {
-    if (!this.carregando()) {
-      this.leituras.forEach((leitura) => leitura.reload());
-    }
+    if (!this.carregando()) this.recarregar();
+  }
+
+  /** Relê a oferta junto: uma escrita pode ter descoberto que ela não existe mais. */
+  recarregar(): void {
+    this.leituras.forEach((leitura) => leitura.reload());
   }
 
   private mensagemDaFalha(): string | null {

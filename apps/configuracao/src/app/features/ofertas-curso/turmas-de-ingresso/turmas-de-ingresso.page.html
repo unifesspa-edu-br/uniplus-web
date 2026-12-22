@@ -1,11 +1,15 @@
-<div class="page-header--form">
+<div class="page-header page-header--form">
   @if (podeManter()) {
   <a class="btn btn--tertiary btn--sm cfg-voltar" routerLink="/ofertas-curso">
     <i class="pi pi-arrow-left btn__icon" aria-hidden="true"></i>
     Voltar às ofertas
   </a>
   }
-  <ui-page-header heading="Turmas de ingresso" />
+  <div class="page-header__content">
+    <h1 #tituloDaPagina id="cfg-turmas-titulo" class="page-header__title" tabindex="-1">
+      Turmas de ingresso
+    </h1>
+  </div>
 </div>
 
 <ui-falha-de-leitura titulo="Não foi possível carregar as turmas de ingresso" [leitura]="leitura" />
@@ -34,5 +38,28 @@
   </ui-lista-de-dados>
 </section>
 } @if (store.turmas(); as turmas) {
-<cfg-turmas-de-ingresso-lista [turmas]="turmas" />
+<cfg-turmas-de-ingresso-lista
+  [turmas]="turmas"
+  [podeManter]="podeAlterar()"
+  [gravando]="edicao.gravando()"
+  [carregando]="store.carregando()"
+  (cadastrar)="cadastrar()"
+  (editar)="editar($event)"
+/>
 } }
+
+<span class="sr-only" role="status">{{ edicao.anuncioDaPagina() }}</span>
+@if (podeAlterar()) {
+<cfg-turma-de-ingresso-formulario
+  [(aberto)]="edicao.aberto"
+  [form]="edicao.form"
+  [modo]="edicao.modo()"
+  [titulo]="edicao.titulo()"
+  [vagasAnuais]="store.oferta()?.vagasAnuaisAutorizadas ?? null"
+  [erro]="edicao.erro()"
+  [anuncio]="edicao.anuncioDoSalvamento()"
+  [salvando]="edicao.salvando()"
+  (salvar)="edicao.salvar()"
+  (cancelar)="edicao.fechar()"
+/>
+}

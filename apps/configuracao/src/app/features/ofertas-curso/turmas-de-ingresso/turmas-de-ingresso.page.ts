@@ -9,25 +9,33 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { TurmaDeIngressoDto } from '@uniplus/shared-data/configuracao';
 import {
   AlertComponent,
   DadoDirective,
   FalhaDeLeituraComponent,
   IndicadorDaLeituraDirective,
   ListaDeDadosComponent,
-  PageHeaderComponent,
   SpinnerComponent,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
+import { devolverFocoDaLista } from '../../../shared/foco';
 import { rotularUnidade, rotuloDoPrograma, rotuloDosTurnos } from '../rotulos-da-oferta';
-import { TurmasDeIngressoListaComponent } from './turmas-de-ingresso-lista.component';
+import { EdicaoDasTurmas } from './edicao-das-turmas';
+import { TurmaDeIngressoFormularioComponent } from './turma-de-ingresso-formulario.component';
+import {
+  ID_DO_CADASTRO_DE_TURMA,
+  TurmasDeIngressoListaComponent,
+} from './turmas-de-ingresso-lista.component';
 import { TurmasDeIngressoStore } from './turmas-de-ingresso.store';
 
-/** As turmas de ingresso de uma oferta de curso, em consulta. */
+const ID_DO_TITULO = 'cfg-turmas-titulo';
+
+/** As turmas de ingresso de uma oferta de curso; alterá-las exige manter ofertas. */
 @Component({
   selector: 'cfg-turmas-de-ingresso-page',
   standalone: true,
-  providers: [TurmasDeIngressoStore],
+  providers: [TurmasDeIngressoStore, EdicaoDasTurmas],
   imports: [
     RouterLink,
     AlertComponent,
@@ -35,8 +43,8 @@ import { TurmasDeIngressoStore } from './turmas-de-ingresso.store';
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     ListaDeDadosComponent,
-    PageHeaderComponent,
     SpinnerComponent,
+    TurmaDeIngressoFormularioComponent,
     TurmasDeIngressoListaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,26 +53,48 @@ import { TurmasDeIngressoStore } from './turmas-de-ingresso.store';
 })
 export class TurmasDeIngressoPage {
   protected readonly store = inject(TurmasDeIngressoStore);
+  protected readonly edicao = inject(EdicaoDasTurmas);
   private readonly permissoes = inject(PermissoesService);
-  private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly cabecalho = viewChild.required(PageHeaderComponent);
+  private readonly titulo = viewChild.required<ElementRef<HTMLHeadingElement>>('tituloDaPagina');
 
   /** A lista de ofertas exige a permissão de mantê-las: sem ela não há para onde voltar. */
   protected readonly podeManter = computed(() =>
     this.permissoes.tem(PERMISSAO.configuracao.ofertasCursoManter),
+  );
+  /** O formulário diz quanto a soma das turmas pode alcançar: sem a oferta lida, não se abre. */
+  protected readonly podeAlterar = computed(
+    () => this.podeManter() && this.store.oferta() !== null,
   );
   protected readonly leitura = acompanharLeitura({
     falha: this.store.falha,
     pendente: this.store.carregando,
     recusada: this.store.inexistente,
     recarregar: () => this.store.tentarNovamente(),
-    destino: () => this.raiz.querySelector('h1'),
+    destino: () => this.titulo().nativeElement,
   });
   protected readonly unidade = rotularUnidade;
   protected readonly programa = rotuloDoPrograma;
   protected readonly turnos = rotuloDosTurnos;
+  /** É da página: a lista sai da tela se a oferta deixa de existir ou a releitura falha. */
+  private readonly foco = devolverFocoDaLista({
+    gravando: this.edicao.gravando,
+    carregando: this.store.carregando,
+    atributoDaLinha: 'data-turma-id',
+    idDoTitulo: ID_DO_TITULO,
+    idDoCadastro: ID_DO_CADASTRO_DE_TURMA,
+  });
 
   constructor() {
-    afterNextRender(() => this.cabecalho().focar());
+    afterNextRender(() => this.titulo().nativeElement.focus());
+  }
+
+  protected cadastrar(): void {
+    this.foco.registrar(null);
+    this.edicao.abrirCadastro();
+  }
+
+  protected editar(turma: TurmaDeIngressoDto): void {
+    this.foco.registrar({ acao: 'editar', id: turma.id });
+    this.edicao.abrirEdicao(turma);
   }
 }

@@ -57,6 +57,25 @@ describe('TurmasDeIngressoPage', () => {
     expect(voltar(pagina)?.getAttribute('href')).toBe('/ofertas-curso');
   });
 
+  it('quem mantém ofertas cadastra e edita turmas', async () => {
+    pagina = await abrirTurmas();
+    await pagina.responder();
+
+    expect(pagina.nova().textContent?.trim()).toBe('Nova turma');
+    expect(pagina.editar(1)).toBeTruthy();
+    expect(pagina.editar(2)).toBeTruthy();
+  });
+
+  it('sem a oferta lida, não oferece cadastrar nem editar', async () => {
+    pagina = await abrirTurmas();
+    pagina.http.expectOne(URL_DA_OFERTA).flush(...problema(500));
+    pagina.http.expectOne(URL_DAS_TURMAS).flush([]);
+    await pagina.propagar();
+
+    expect(pagina.raiz.querySelector('#cfg-turmas-nova')).toBeNull();
+    expect(pagina.raiz.querySelector('cfg-turma-de-ingresso-formulario')).toBeNull();
+  });
+
   it('quem não mantém ofertas vê as turmas, sem a volta à lista e sem ações', async () => {
     pagina = await abrirTurmas([]);
     await pagina.responder();

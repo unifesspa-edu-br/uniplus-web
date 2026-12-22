@@ -1,0 +1,212 @@
+<ui-drawer
+  class="form-drawer"
+  [(visible)]="aberto"
+  [closable]="!salvando()"
+  [heading]="titulo()"
+  ariaLabel="Formulário de turma de ingresso"
+  position="right"
+>
+  <span class="sr-only" role="status">{{ anuncio() }}</span>
+  @if (erro()) {
+    <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
+  }
+
+  <form
+    [formGroup]="form()"
+    id="cfg-turma-form"
+    (ngSubmit)="aoEnviar()"
+    novalidate
+    class="form-drawer__form"
+  >
+    <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">
+      <div class="form-grid">
+        <div class="field" [class.is-error]="erroDoCampo('numero')">
+          <label class="field__label is-required" for="cfg-turma-numero">Número da turma</label>
+          <input
+            id="cfg-turma-numero"
+            class="input"
+            type="text"
+            inputmode="numeric"
+            formControlName="numero"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('numero') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('numero')"
+          />
+          @if (recusasDoCampo('numero').length > 0) {
+            <ui-recusa-do-campo id="cfg-turma-numero-erro" [recusas]="recusasDoCampo('numero')" />
+          } @else if (erroDoCampo('numero')) {
+            <span class="field__error" id="cfg-turma-numero-erro">{{ erroDoCampo('numero') }}</span>
+          }
+        </div>
+
+        <div class="field" [class.is-error]="erroDoCampo('totalDeVagas')">
+          <label class="field__label is-required" for="cfg-turma-totalDeVagas">
+            Total de vagas
+          </label>
+          <input
+            id="cfg-turma-totalDeVagas"
+            class="input"
+            type="text"
+            inputmode="numeric"
+            formControlName="totalDeVagas"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('totalDeVagas') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('totalDeVagas', 'cfg-turma-totalDeVagas-ajuda')"
+          />
+          <span class="field__hint" id="cfg-turma-totalDeVagas-ajuda">{{ dicaDasVagas() }}</span>
+          @if (recusasDoCampo('totalDeVagas').length > 0) {
+            <ui-recusa-do-campo
+              id="cfg-turma-totalDeVagas-erro"
+              [recusas]="recusasDoCampo('totalDeVagas')"
+            />
+          } @else if (erroDoCampo('totalDeVagas')) {
+            <span class="field__error" id="cfg-turma-totalDeVagas-erro">{{
+              erroDoCampo('totalDeVagas')
+            }}</span>
+          }
+        </div>
+
+        <div class="field form-grid__full" [class.is-error]="erroDoCampo('nome')">
+          <label class="field__label is-required" for="cfg-turma-nome">Nome</label>
+          <input
+            id="cfg-turma-nome"
+            class="input"
+            type="text"
+            formControlName="nome"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('nome') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('nome')"
+          />
+          @if (recusasDoCampo('nome').length > 0) {
+            <ui-recusa-do-campo id="cfg-turma-nome-erro" [recusas]="recusasDoCampo('nome')" />
+          } @else if (erroDoCampo('nome')) {
+            <span class="field__error" id="cfg-turma-nome-erro">{{ erroDoCampo('nome') }}</span>
+          }
+        </div>
+
+        <div class="field" [class.is-error]="erroDoCampo('anoDeIngresso')">
+          <label class="field__label is-required" for="cfg-turma-anoDeIngresso">
+            Ano de ingresso
+          </label>
+          <input
+            id="cfg-turma-anoDeIngresso"
+            class="input"
+            type="text"
+            inputmode="numeric"
+            formControlName="anoDeIngresso"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('anoDeIngresso') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('anoDeIngresso')"
+          />
+          @if (recusasDoCampo('anoDeIngresso').length > 0) {
+            <ui-recusa-do-campo
+              id="cfg-turma-anoDeIngresso-erro"
+              [recusas]="recusasDoCampo('anoDeIngresso')"
+            />
+          } @else if (erroDoCampo('anoDeIngresso')) {
+            <span class="field__error" id="cfg-turma-anoDeIngresso-erro">{{
+              erroDoCampo('anoDeIngresso')
+            }}</span>
+          }
+        </div>
+
+        <div class="field" [class.is-error]="erroDoCampo('periodoDeIngresso')">
+          <label class="field__label is-required" for="cfg-turma-periodoDeIngresso">
+            Período de ingresso
+          </label>
+          <select
+            id="cfg-turma-periodoDeIngresso"
+            class="select"
+            formControlName="periodoDeIngresso"
+            aria-required="true"
+            [attr.aria-invalid]="erroDoCampo('periodoDeIngresso') ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('periodoDeIngresso')"
+          >
+            <option value="">Selecione o período</option>
+            @for (periodo of periodos; track periodo.valor) {
+              <option value="{{ periodo.valor }}">{{ periodo.rotulo }}</option>
+            }
+          </select>
+          @if (recusasDoCampo('periodoDeIngresso').length > 0) {
+            <ui-recusa-do-campo
+              id="cfg-turma-periodoDeIngresso-erro"
+              [recusas]="recusasDoCampo('periodoDeIngresso')"
+            />
+          } @else if (erroDoCampo('periodoDeIngresso')) {
+            <span class="field__error" id="cfg-turma-periodoDeIngresso-erro">{{
+              erroDoCampo('periodoDeIngresso')
+            }}</span>
+          }
+        </div>
+
+        <div
+          class="field form-grid__full"
+          [class.is-error]="erroDoCampo('identificadorDoCurriculoNoSistemaAcademico')"
+        >
+          <label
+            class="field__label is-required"
+            for="cfg-turma-identificadorDoCurriculoNoSistemaAcademico"
+          >
+            Currículo no SIGAA
+          </label>
+          <input
+            id="cfg-turma-identificadorDoCurriculoNoSistemaAcademico"
+            class="input"
+            type="text"
+            formControlName="identificadorDoCurriculoNoSistemaAcademico"
+            aria-required="true"
+            [attr.aria-invalid]="
+              erroDoCampo('identificadorDoCurriculoNoSistemaAcademico') ? 'true' : null
+            "
+            [attr.aria-describedby]="
+              descritoPor('identificadorDoCurriculoNoSistemaAcademico', 'cfg-turma-curriculo-ajuda')
+            "
+          />
+          <span class="field__hint" id="cfg-turma-curriculo-ajuda">
+            Informe o identificador que o SIGAA usa para o currículo desta turma. Ele não é
+            conferido aqui.
+          </span>
+          @if (recusasDoCampo('identificadorDoCurriculoNoSistemaAcademico').length > 0) {
+            <ui-recusa-do-campo
+              id="cfg-turma-identificadorDoCurriculoNoSistemaAcademico-erro"
+              [recusas]="recusasDoCampo('identificadorDoCurriculoNoSistemaAcademico')"
+            />
+          } @else if (erroDoCampo('identificadorDoCurriculoNoSistemaAcademico')) {
+            <span
+              class="field__error"
+              id="cfg-turma-identificadorDoCurriculoNoSistemaAcademico-erro"
+              >{{ erroDoCampo('identificadorDoCurriculoNoSistemaAcademico') }}</span
+            >
+          }
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+  @if (salvando()) {
+    <p class="field__hint" id="cfg-turma-motivo">Aguarde: a turma está sendo salva.</p>
+  }
+  <div class="form-drawer__footer">
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="idDoMotivo()"
+      (click)="aoCancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      form="cfg-turma-form"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="idDoMotivo()"
+      [attr.aria-busy]="salvando() ? 'true' : null"
+      (click)="aoClicarEmSalvar($event)"
+    >
+      @if (salvando()) {
+        <ui-spinner spinnerSize="sm" />
+      }
+      {{ salvando() ? 'Salvando...' : modo() === 'criar' ? 'Cadastrar turma' : 'Salvar turma' }}
+    </button>
+  </div>
+</ui-drawer>

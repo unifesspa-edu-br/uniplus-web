@@ -1,5 +1,9 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { ApplicationRef, EnvironmentProviders, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -12,6 +16,7 @@ import {
   TurmaDeIngressoDto,
 } from '@uniplus/shared-data/configuracao';
 import { LISTA, mesmaOferta } from '../ofertas-curso.testing';
+import { CampoDaTurma, ValoresDaTurma } from './turma-de-ingresso-form';
 import { TurmasDeIngressoPage } from './turmas-de-ingresso.page';
 
 export const BASE = 'http://localhost:5000';
@@ -46,6 +51,7 @@ export const TURMAS_DE_MEDICINA: readonly TurmaDeIngressoDto[] = [PRIMEIRA_TURMA
 
 export const URL_DA_OFERTA = `${LISTA}/${MEDICINA.id}`;
 export const URL_DAS_TURMAS = `${URL_DA_OFERTA}/turmas`;
+export const URL_DA_ESCRITA = `${BASE}/api/configuracao/admin/ofertas-curso/${MEDICINA.id}/turmas`;
 
 /** O que a leitura das turmas precisa para falar com a API de teste. */
 export const PROVEDORES_DA_API: readonly (Provider | EnvironmentProviders)[] = [
@@ -84,6 +90,50 @@ export class PaginaDasTurmas {
     await Promise.resolve();
     this.app.tick();
     this.harness.detectChanges();
+  }
+
+  elemento<T extends HTMLElement = HTMLElement>(seletor: string): T {
+    const encontrado = this.raiz.querySelector<T>(seletor);
+    if (encontrado === null) throw new Error(`Elemento ausente: ${seletor}.`);
+    return encontrado;
+  }
+
+  nova = (): HTMLButtonElement => this.elemento('#cfg-turmas-nova');
+  editar = (numero: number): HTMLButtonElement =>
+    this.elemento(`button[aria-label="Editar turma ${numero} de 2027"]`);
+  salvar = (): HTMLButtonElement => this.elemento('button[form="cfg-turma-form"]');
+  cancelar = (): HTMLButtonElement => this.elemento('.form-drawer__footer button[type="button"]');
+  campo = (nome: CampoDaTurma): HTMLInputElement => this.elemento(`#cfg-turma-${nome}`);
+  drawer = (): HTMLDialogElement => this.elemento('ui-drawer dialog');
+  alertaDoFormulario = (): string =>
+    this.raiz.querySelector('ui-drawer ui-alert')?.textContent?.replace(/\s+/g, ' ') ?? '';
+  anuncioDaPagina = (): string =>
+    this.elemento(':scope > span.sr-only[role="status"]').textContent ?? '';
+
+  erroDe(nome: CampoDaTurma): string {
+    const erro = this.raiz.querySelector(`#cfg-turma-${nome}-erro`);
+    return (erro?.querySelector('span') ?? erro)?.textContent?.trim() ?? '';
+  }
+
+  async clicar(botao: HTMLButtonElement): Promise<void> {
+    botao.focus();
+    botao.click();
+    await this.propagar();
+  }
+
+  async preencher(valores: Partial<ValoresDaTurma>): Promise<void> {
+    for (const [nome, valor] of Object.entries(valores)) {
+      const campo = this.campo(nome as CampoDaTurma);
+      campo.value = valor;
+      campo.dispatchEvent(new Event(campo.tagName === 'SELECT' ? 'change' : 'input'));
+    }
+    await this.propagar();
+  }
+
+  /** Clica em salvar e devolve a escrita que partiu. */
+  async enviar(url: string): Promise<TestRequest> {
+    await this.clicar(this.salvar());
+    return this.http.expectOne(url);
   }
 }
 

@@ -11,8 +11,14 @@ describe('TurmasDeIngressoListaComponent', () => {
     fixture = TestBed.createComponent(TurmasDeIngressoListaComponent);
   });
 
-  function montar(turmas: readonly TurmaDeIngressoDto[]): HTMLElement {
-    fixture.componentRef.setInput('turmas', turmas);
+  function montar(
+    turmas: readonly TurmaDeIngressoDto[],
+    entradas: Record<string, boolean> = {},
+  ): HTMLElement {
+    const padrao = { podeManter: false, gravando: false, carregando: false };
+    for (const [nome, valor] of Object.entries({ turmas, ...padrao, ...entradas })) {
+      fixture.componentRef.setInput(nome, valor);
+    }
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -57,6 +63,45 @@ describe('TurmasDeIngressoListaComponent', () => {
     expect(
       Array.from(raiz.querySelectorAll('tbody td'), (celula) => celula.getAttribute('data-label')),
     ).toEqual(textos(raiz, 'th[scope="col"]'));
+  });
+
+  it('só de consulta, não tem botão algum', () => {
+    const raiz = montar([PRIMEIRA_TURMA]);
+
+    expect(raiz.querySelectorAll('button')).toHaveLength(0);
+  });
+
+  it('quem mantém ofertas cadastra pela lista e edita pela linha', () => {
+    const raiz = montar([PRIMEIRA_TURMA, SEGUNDA_TURMA], { podeManter: true });
+    const pedidos: (string | null)[] = [];
+    fixture.componentInstance.cadastrar.subscribe(() => pedidos.push(null));
+    fixture.componentInstance.editar.subscribe((turma) => pedidos.push(turma.id));
+
+    raiz.querySelector<HTMLButtonElement>('#cfg-turmas-nova')?.click();
+    raiz.querySelector<HTMLButtonElement>('[aria-label="Editar turma 2 de 2027"]')?.click();
+
+    expect(pedidos).toEqual([null, SEGUNDA_TURMA.id]);
+    expect(textos(raiz, 'th[scope="col"]').at(-1)).toBe('Ações');
+  });
+
+  it('com a lista sendo gravada, recusa o cadastro e a edição e diz o motivo', () => {
+    const raiz = montar([PRIMEIRA_TURMA], { podeManter: true, gravando: true });
+    let pedidos = 0;
+    fixture.componentInstance.cadastrar.subscribe(() => (pedidos += 1));
+    fixture.componentInstance.editar.subscribe(() => (pedidos += 1));
+    const nova = raiz.querySelector<HTMLButtonElement>('#cfg-turmas-nova');
+    const editar = raiz.querySelector<HTMLButtonElement>('[aria-label="Editar turma 1 de 2027"]');
+
+    nova?.click();
+    editar?.click();
+
+    for (const botao of [nova, editar]) {
+      expect(botao?.getAttribute('aria-disabled')).toBe('true');
+      expect(botao?.disabled).toBe(false);
+      const motivo = raiz.querySelector(`#${botao?.getAttribute('aria-describedby')}`);
+      expect(motivo?.textContent).toContain('A lista de turmas está sendo atualizada.');
+    }
+    expect(pedidos).toBe(0);
   });
 
   it('sem turmas, diz que a oferta ainda não tem nenhuma, sem tabela', () => {
