@@ -32,6 +32,7 @@ describe('CalendariosListaComponent', () => {
       carregando: false,
       gravando: false,
       removendo: false,
+      atualizando: false,
       andamento: null,
       erro: null,
       temAnterior: true,
@@ -120,7 +121,7 @@ describe('CalendariosListaComponent', () => {
     expect(raiz().querySelector('ui-empty-state a')?.getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('desabilita no DOM as ações da linha durante a carga e recusa o acionamento', () => {
+  it('durante a carga as ações da linha ficam indisponíveis, seguem focáveis e recusam o acionamento', () => {
     montar([CALENDARIO_ANTERIOR], { carregando: true });
     const removidos: CalendarioDiasUteisResumoDto[] = [];
     const marcados: CalendarioDiasUteisResumoDto[] = [];
@@ -128,7 +129,8 @@ describe('CalendariosListaComponent', () => {
     fixture.componentInstance.marcarVigente.subscribe((item) => marcados.push(item));
 
     for (const botao of [marcarVigente(), remover()]) {
-      expect(botao.matches(':disabled')).toBe(true);
+      expect(botao.matches(':disabled')).toBe(false);
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
       botao.click();
     }
     expect([removidos, marcados]).toEqual([[], []]);

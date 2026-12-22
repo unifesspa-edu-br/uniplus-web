@@ -20,6 +20,9 @@
   @if (erro()) {
     <p class="field__error">{{ erro() }}</p>
   }
+  <p [id]="idDaEspera" aria-live="polite" aria-atomic="true" [class.sr-only]="!motivoDaEspera()">
+    {{ motivoDaEspera() }}
+  </p>
   <ng-container uiDialogFooter>
     <button
       type="button"
@@ -36,7 +39,9 @@
       [class.btn--danger]="variante() === 'danger'"
       [class.btn--primary]="variante() === 'primary'"
       data-testid="confirm-dialog-confirm"
-      [uiIndisponivelPeloMotivo]="operacaoEmCurso() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="
+        operacaoEmCurso() ? dialogo.idDaOperacao : motivoDaEspera() ? idDaEspera : null
+      "
       [attr.aria-busy]="operacaoEmCurso() ? 'true' : null"
       (click)="aoConfirmar($event)"
     >
