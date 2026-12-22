@@ -23,6 +23,7 @@ const OPCOES = [
   { nome: 'Editais', destino: '/processos' },
   { nome: 'Modelos de documentos', destino: '/modelos-de-documentos' },
   { nome: 'Minhas inscrições', destino: '/inscricao' },
+  { nome: 'Meus agendamentos', destino: '/meus-agendamentos' },
 ] as const;
 type Opcao = (typeof OPCOES)[number];
 

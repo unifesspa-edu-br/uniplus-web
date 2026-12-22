@@ -97,6 +97,36 @@ describe('appRoutes do Portal', () => {
     expect(login).toHaveBeenCalledExactlyOnceWith('/assinantes/aceite');
   });
 
+  const paginaDeAgendamentos = () =>
+    appRoutes
+      .find((rota) => rota.children?.some((filha) => filha.path === 'processos'))
+      ?.children?.find((rota) => rota.path === 'meus-agendamentos');
+
+  it('publica no shell público o endereço público da página', async () => {
+    const pagina = paginaDeAgendamentos();
+
+    expect(pagina?.title).toBe('Meus agendamentos');
+    expect(await pagina?.loadComponent?.()).toBe(
+      (await import('./features/agendamentos/meus-agendamentos.page')).MeusAgendamentosPage,
+    );
+  });
+
+  it('sem sessão, leva ao login e volta a Meus agendamentos', () => {
+    const login = vi.fn();
+    const semSessao = { login, authenticated: () => false, sessaoEncerrada: () => false };
+    TestBed.configureTestingModule({
+      providers: [provideRouter(appRoutes), { provide: AuthService, useValue: semSessao }],
+    });
+    const guarda = paginaDeAgendamentos()?.canActivate?.[0] as CanActivateFn;
+
+    const liberada = TestBed.runInInjectionContext(() =>
+      guarda({} as never, { url: '/meus-agendamentos' } as never),
+    );
+
+    expect(liberada).toBe(false);
+    expect(login).toHaveBeenCalledExactlyOnceWith('/meus-agendamentos');
+  });
+
   it('não registra mais a rota /perfil — o perfil é o modal do menu do avatar', () => {
     const caminhos = appRoutes.flatMap((rota) => [
       rota.path,
