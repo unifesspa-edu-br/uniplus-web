@@ -68,6 +68,12 @@
               <td data-label="Vagas e-MEC">{{ oferta.vagasAnuaisAutorizadas ?? '—' }}</td>
               <td class="table-responsive__actions" data-label="Ações">
                 <ui-icon-button
+                  icon="pi-users"
+                  [accessibleName]="'Turmas de ingresso da oferta de curso ' + linha.identificador"
+                  tooltip="Turmas de ingresso"
+                  [link]="['/ofertas-curso', oferta.id, 'turmas']"
+                />
+                <ui-icon-button
                   icon="pi-pencil"
                   [accessibleName]="'Editar oferta de curso ' + linha.identificador"
                   tooltip="Editar oferta de curso"

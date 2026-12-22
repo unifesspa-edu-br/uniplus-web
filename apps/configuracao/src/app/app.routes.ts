@@ -73,6 +73,16 @@ export const appRoutes: Routes = [
         loadChildren: () => import('./features/cursos/cursos.routes').then((m) => m.CURSOS_ROUTES),
       },
       {
+        // Antes de `ofertas-curso` e sem a permissão dela: a consulta das turmas é de quem entrou.
+        path: 'ofertas-curso/:ofertaId/turmas',
+        canActivate: [authGuard],
+        data: { breadcrumb: 'Turmas de ingresso' },
+        loadComponent: () =>
+          import('./features/ofertas-curso/turmas-de-ingresso/turmas-de-ingresso.page').then(
+            (m) => m.TurmasDeIngressoPage,
+          ),
+      },
+      {
         path: 'ofertas-curso',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['ofertas-curso'])],
         data: { breadcrumb: 'Oferta de curso' },

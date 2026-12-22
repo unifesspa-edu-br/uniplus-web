@@ -108,6 +108,19 @@ describe('appRoutes — acesso pelas permissões efetivas', () => {
     expect(await ir('/modalidades/exemplo')).toBe('/modalidades/exemplo');
   });
 
+  it('abre as turmas de ingresso sem permissão alguma, ao contrário da lista de ofertas', async () => {
+    expect(await ir('/ofertas-curso/exemplo/turmas')).toBe('/ofertas-curso/exemplo/turmas');
+    expect(await ir('/ofertas-curso')).toBe('/acesso-negado');
+  });
+
+  it('manda ao login quem abre as turmas de ingresso sem sessão', async () => {
+    autenticado.set(false);
+
+    await router.navigateByUrl('/ofertas-curso/exemplo/turmas');
+
+    expect(login).toHaveBeenCalledWith('/ofertas-curso/exemplo/turmas');
+  });
+
   it('não usa modalidades como destino de entrada', async () => {
     concedidas.set(['configuracao:modalidades:manter']);
     expect(await ir('/')).toBe('/acesso-negado');
