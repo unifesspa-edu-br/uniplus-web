@@ -33,6 +33,7 @@ export interface OfertaCursoForm {
   turnos: FormControl<readonly TurnoOfertaCodigo[]>;
   codigoEmec: FormControl<string>;
   codigoNoSistemaAcademico: FormControl<string>;
+  identificadorDoCursoNoSistemaAcademico: FormControl<string>;
   vagasAnuaisAutorizadas: FormControl<number | null>;
   baseLegal: FormControl<string>;
   atoAutorizacaoMec: FormControl<string>;
@@ -52,6 +53,7 @@ export const OFERTA_EM_BRANCO: ValoresDaOferta = {
   turnos: [],
   codigoEmec: '',
   codigoNoSistemaAcademico: '',
+  identificadorDoCursoNoSistemaAcademico: '',
   vagasAnuaisAutorizadas: null,
   baseLegal: '',
   atoAutorizacaoMec: '',
@@ -71,6 +73,7 @@ const CAMPOS: ReadonlySet<string> = new Set<keyof OfertaCursoForm>([
   'turnos',
   'codigoEmec',
   'codigoNoSistemaAcademico',
+  'identificadorDoCursoNoSistemaAcademico',
   'vagasAnuaisAutorizadas',
   'baseLegal',
   'atoAutorizacaoMec',
@@ -148,6 +151,7 @@ function controlesComplementares() {
   return {
     codigoEmec: opcional(20),
     codigoNoSistemaAcademico: opcional(30),
+    identificadorDoCursoNoSistemaAcademico: opcional(50),
     vagasAnuaisAutorizadas: new FormControl<number | null>(null, {
       validators: [Validators.min(0)],
     }),
@@ -165,6 +169,7 @@ export function valoresDaOferta(oferta: OfertaCursoDto): ValoresDaOferta {
     ...valoresDoRegime(oferta),
     codigoEmec: oferta.codigoEmec ?? '',
     codigoNoSistemaAcademico: oferta.codigoNoSistemaAcademico ?? '',
+    identificadorDoCursoNoSistemaAcademico: oferta.identificadorDoCursoNoSistemaAcademico ?? '',
     vagasAnuaisAutorizadas: oferta.vagasAnuaisAutorizadas,
     baseLegal: oferta.baseLegal ?? '',
     atoAutorizacaoMec: oferta.atoAutorizacaoMec ?? '',
@@ -194,15 +199,27 @@ export function controleDoCodigoDoServidor(code: string | undefined): keyof Ofer
   return CONTROLE_DO_CODIGO.get(code.slice(PREFIXO_DO_CODIGO.length)) ?? null;
 }
 
-function camposDaOferta(valores: ValoresDaOferta) {
+/** Tudo o que a alteração grava: ela substitui o cadastro inteiro, e o campo omitido é apagado. */
+type CamposDaOferta = Required<Omit<AtualizarOfertaCursoCommand, 'id'>>;
+
+function codigosExternosDaOferta(valores: ValoresDaOferta) {
+  return {
+    codigoEmec: nullIfBlank(valores.codigoEmec),
+    codigoNoSistemaAcademico: nullIfBlank(valores.codigoNoSistemaAcademico),
+    identificadorDoCursoNoSistemaAcademico: nullIfBlank(
+      valores.identificadorDoCursoNoSistemaAcademico,
+    ),
+  };
+}
+
+function camposDaOferta(valores: ValoresDaOferta): CamposDaOferta {
   return {
     codigo: valores.codigo,
     programaDeOferta: valores.programaDeOferta,
     formatoPedagogico: valores.formatoPedagogico,
     regimeDeTurno: valores.regimeDeTurno,
     turnos: ordenarTurnos(valores.turnos),
-    codigoEmec: nullIfBlank(valores.codigoEmec),
-    codigoNoSistemaAcademico: nullIfBlank(valores.codigoNoSistemaAcademico),
+    ...codigosExternosDaOferta(valores),
     vagasAnuaisAutorizadas: valores.vagasAnuaisAutorizadas,
     baseLegal: nullIfBlank(valores.baseLegal),
     atoAutorizacaoMec: nullIfBlank(valores.atoAutorizacaoMec),

@@ -46,6 +46,7 @@ describe('formulário de oferta de curso', () => {
   it.each([
     ['codigoEmec', 20],
     ['codigoNoSistemaAcademico', 30],
+    ['identificadorDoCursoNoSistemaAcademico', 50],
     ['baseLegal', 500],
     ['atoAutorizacaoMec', 300],
   ] as const)('respeita o tamanho máximo de %s (%i)', (campo, maximo) => {
@@ -176,6 +177,16 @@ describe('formulário de oferta de curso', () => {
     const atualizacao = comandoDeAtualizacao('o1', valores);
     expect(atualizacao).toMatchObject({ id: 'o1', codigo: oferta.codigo, codigoEmec: null });
     expect(Object.keys(atualizacao)).not.toContain('cursoId');
+  });
+
+  it('o identificador do curso vai sem espaços nas pontas, na criação e na alteração', () => {
+    const valores = {
+      ...valoresDaOferta(oferta),
+      identificadorDoCursoNoSistemaAcademico: ' 2876500 ',
+    };
+    const esperado = { identificadorDoCursoNoSistemaAcademico: '2876500' };
+    expect(comandoDeCriacao(valores)).toMatchObject(esperado);
+    expect(comandoDeAtualizacao('o1', valores)).toMatchObject(esperado);
   });
 
   it('o campo do servidor vira o controle do formulário, inclusive com caminho, e o desconhecido, nulo', () => {
