@@ -71,31 +71,37 @@ describe('TurmasDeIngressoListaComponent', () => {
     expect(raiz.querySelectorAll('button')).toHaveLength(0);
   });
 
-  it('quem mantém ofertas cadastra pela lista e edita pela linha', () => {
+  it('quem mantém ofertas cadastra pela lista, e edita e remove pela linha', () => {
     const raiz = montar([PRIMEIRA_TURMA, SEGUNDA_TURMA], { podeManter: true });
     const pedidos: (string | null)[] = [];
     fixture.componentInstance.cadastrar.subscribe(() => pedidos.push(null));
     fixture.componentInstance.editar.subscribe((turma) => pedidos.push(turma.id));
+    fixture.componentInstance.remover.subscribe((turma) => pedidos.push(`remover ${turma.id}`));
 
     raiz.querySelector<HTMLButtonElement>('#cfg-turmas-nova')?.click();
     raiz.querySelector<HTMLButtonElement>('[aria-label="Editar turma 2 de 2027"]')?.click();
+    raiz.querySelector<HTMLButtonElement>('[aria-label="Remover turma 1 de 2027"]')?.click();
 
-    expect(pedidos).toEqual([null, SEGUNDA_TURMA.id]);
+    expect(pedidos).toEqual([null, SEGUNDA_TURMA.id, `remover ${PRIMEIRA_TURMA.id}`]);
     expect(textos(raiz, 'th[scope="col"]').at(-1)).toBe('Ações');
   });
 
-  it('com a lista sendo gravada, recusa o cadastro e a edição e diz o motivo', () => {
+  it('com a lista sendo gravada, recusa cadastro, edição e remoção e diz o motivo', () => {
     const raiz = montar([PRIMEIRA_TURMA], { podeManter: true, gravando: true });
     let pedidos = 0;
     fixture.componentInstance.cadastrar.subscribe(() => (pedidos += 1));
     fixture.componentInstance.editar.subscribe(() => (pedidos += 1));
+    fixture.componentInstance.remover.subscribe(() => (pedidos += 1));
     const nova = raiz.querySelector<HTMLButtonElement>('#cfg-turmas-nova');
     const editar = raiz.querySelector<HTMLButtonElement>('[aria-label="Editar turma 1 de 2027"]');
 
+    const remover = raiz.querySelector<HTMLButtonElement>('[aria-label="Remover turma 1 de 2027"]');
+
     nova?.click();
     editar?.click();
+    remover?.click();
 
-    for (const botao of [nova, editar]) {
+    for (const botao of [nova, editar, remover]) {
       expect(botao?.getAttribute('aria-disabled')).toBe('true');
       expect(botao?.disabled).toBe(false);
       const motivo = raiz.querySelector(`#${botao?.getAttribute('aria-describedby')}`);

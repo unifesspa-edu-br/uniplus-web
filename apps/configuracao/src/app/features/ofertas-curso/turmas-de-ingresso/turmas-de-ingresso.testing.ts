@@ -101,6 +101,11 @@ export class PaginaDasTurmas {
   nova = (): HTMLButtonElement => this.elemento('#cfg-turmas-nova');
   editar = (numero: number): HTMLButtonElement =>
     this.elemento(`button[aria-label="Editar turma ${numero} de 2027"]`);
+  remover = (numero: number): HTMLButtonElement =>
+    this.elemento(`button[aria-label="Remover turma ${numero} de 2027"]`);
+  confirmacao = (): HTMLDialogElement => this.elemento('cfg-confirmacao-de-remocao dialog');
+  confirmar = (): HTMLButtonElement => this.elemento('[data-testid="confirm-dialog-confirm"]');
+  desistir = (): HTMLButtonElement => this.elemento('[data-testid="confirm-dialog-cancel"]');
   salvar = (): HTMLButtonElement => this.elemento('button[form="cfg-turma-form"]');
   cancelar = (): HTMLButtonElement => this.elemento('.form-drawer__footer button[type="button"]');
   campo = (nome: CampoDaTurma): HTMLInputElement => this.elemento(`#cfg-turma-${nome}`);
@@ -133,6 +138,13 @@ export class PaginaDasTurmas {
   /** Clica em salvar e devolve a escrita que partiu. */
   async enviar(url: string): Promise<TestRequest> {
     await this.clicar(this.salvar());
+    return this.http.expectOne(url);
+  }
+
+  /** Abre a confirmação pela linha, confirma e devolve a remoção que partiu. */
+  async confirmarRemocao(numero: number, url: string): Promise<TestRequest> {
+    await this.clicar(this.remover(numero));
+    await this.clicar(this.confirmar());
     return this.http.expectOne(url);
   }
 }

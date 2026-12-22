@@ -19,6 +19,7 @@ import {
   SpinnerComponent,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
+import { ConfirmacaoDeRemocaoComponent } from '../../../shared/confirmacao-de-remocao';
 import { devolverFocoDaLista } from '../../../shared/foco';
 import { rotularUnidade, rotuloDoPrograma, rotuloDosTurnos } from '../rotulos-da-oferta';
 import { EdicaoDasTurmas } from './edicao-das-turmas';
@@ -39,6 +40,7 @@ const ID_DO_TITULO = 'cfg-turmas-titulo';
   imports: [
     RouterLink,
     AlertComponent,
+    ConfirmacaoDeRemocaoComponent,
     DadoDirective,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
@@ -96,5 +98,10 @@ export class TurmasDeIngressoPage {
   protected editar(turma: TurmaDeIngressoDto): void {
     this.foco.registrar({ acao: 'editar', id: turma.id });
     this.edicao.abrirEdicao(turma);
+  }
+
+  protected remover(turma: TurmaDeIngressoDto): void {
+    this.foco.registrar({ acao: 'remover', id: turma.id });
+    this.edicao.pedirRemocao(turma);
   }
 }
