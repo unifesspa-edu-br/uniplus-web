@@ -126,9 +126,11 @@ function documentoNaFase(
   };
 }
 
-function identidadeDoDocumentoLida({ chave, tipoDocumento }: DocumentoExigidoDto) {
+function identidadeDoDocumentoLida(dto: DocumentoExigidoDto) {
+  const { chave, tipoDocumento } = dto;
   return {
     chave,
+    exigenciaDeEnvioChave: dto.exigenciaDeEnvioChave ?? null,
     tipoDocumentoId: tipoDocumento.id,
     tipoDocumentoCodigo: tipoDocumento.codigo,
     tipoDocumentoNome: tipoDocumento.nome,

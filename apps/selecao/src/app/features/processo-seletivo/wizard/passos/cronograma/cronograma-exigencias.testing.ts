@@ -8,6 +8,7 @@ const DOCUMENTO_GERAL_E_OBRIGATORIO = {
   tipoDocumentoId: '01960000-0000-7000-0000-0000000000d9',
   etapaChave: null,
   formularioCodigo: null,
+  exigenciaDeEnvioChave: null,
   aplicabilidade: 'GERAL',
   obrigatorio: true,
   consequenciaIndeferimento: '',

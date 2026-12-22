@@ -38,6 +38,7 @@ const NOMES_DOS_CAMPOS: Readonly<Record<string, string>> = {
   'indeferimento.consequenciaDoDescumprimento': 'Se não for entregue',
   'indeferimento.basesLegais': 'Normas',
   itens: 'Documentos',
+  'documento.exigenciaDeEnvioChave': 'Envio do arquivo',
   'documento.indeferimento.obrigatorio': 'Entrega',
   'documento.indeferimento.consequenciaDoDescumprimento': 'Se não for entregue',
   'documento.indeferimento.basesLegais': 'Normas',

@@ -45,6 +45,7 @@ function identidadeNoEditor(exigencia: Exigencia, fases: Fases) {
     dadosComprovados: exigencia.dadosComprovados ?? [],
     etapaChave: exigencia.etapaChave ?? null,
     formularioCodigo: exigencia.formularioCodigo ?? null,
+    exigenciaDeEnvioChave: exigencia.exigenciaDeEnvioChave ?? null,
   };
 }
 

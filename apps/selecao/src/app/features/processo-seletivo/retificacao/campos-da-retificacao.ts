@@ -87,6 +87,7 @@ const NOMES_DAS_EXIGENCIAS: Record<string, string> = {
   tipoDocumentoCodigo: 'tipo de documento',
   faseChave: 'fase',
   formularioCodigo: 'formulário',
+  exigenciaDeEnvioChave: 'envio do arquivo',
   regrasDeComprovacao: 'regra de comprovação',
   chave: 'identificação do documento',
   tipoDocumentoNome: 'nome do tipo de documento',

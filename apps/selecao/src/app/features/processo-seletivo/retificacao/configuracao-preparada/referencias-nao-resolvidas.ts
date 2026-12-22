@@ -5,13 +5,15 @@ type Documento = DocumentoDaConfiguracao;
 type Referencias = Readonly<Record<string, ReadonlySet<string>>>;
 
 function chavesDisponiveis(documento: Documento): Referencias {
+  const exigencias = new Set(
+    (documento.documentosExigidos?.exigencias ?? []).map((item) => item.chave),
+  );
   return {
     faseChave: new Set((documento.cronograma?.fases ?? []).map((item) => item.chave)),
     etapaChave: new Set((documento.etapas ?? []).map((item) => item.chave)),
     formularioCodigo: new Set((documento.formularios ?? []).map((item) => item.codigo)),
-    exigenciaChave: new Set(
-      (documento.documentosExigidos?.exigencias ?? []).map((item) => item.chave),
-    ),
+    exigenciaChave: exigencias,
+    exigenciaDeEnvioChave: exigencias,
   };
 }
 
@@ -20,6 +22,8 @@ function referenciasAusentes(valor: unknown, referencias: Referencias): number {
     return valor.reduce((total, item) => total + referenciasAusentes(item, referencias), 0);
   if (valor === null || typeof valor !== 'object') return 0;
   return Object.entries(valor).reduce((total, [nome, filho]) => {
+    // A exigência que pede o próprio envio pode declarar o campo vazio.
+    if (nome === 'exigenciaDeEnvioChave' && filho === null) return total;
     const disponiveis = referencias[nome];
     if (disponiveis) return total + Number(typeof filho !== 'string' || !disponiveis.has(filho));
     return total + referenciasAusentes(filho, referencias);

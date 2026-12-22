@@ -121,6 +121,7 @@ const EXIGENCIA_PADRAO: ExigenciaDeDocumento = {
   faseCodigo: 'INSCRICAO',
   etapaChave: null,
   formularioCodigo: null,
+  exigenciaDeEnvioChave: null,
   aplicabilidade: 'CONDICIONAL',
   obrigatorio: true,
   consequenciaIndeferimento: '',

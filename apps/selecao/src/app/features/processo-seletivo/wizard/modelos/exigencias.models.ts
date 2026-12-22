@@ -119,6 +119,13 @@ export interface ExigenciaDeDocumento extends RegraDaExigenciaDeDocumento, Crite
    * nunca troca o declarado por outro.
    */
   readonly formularioCodigo: string | null;
+  /**
+   * A exigência em que o candidato envia o arquivo que vale também para esta; `null` quando ela
+   * pede o próprio envio. Guarda a chave da indicada. Na inclusão da retificação, a indicada que
+   * também é incluída ainda não tem chave: o campo guarda o `identificadorNoRascunho` da regra
+   * dela, que a conversão para o documento troca pela chave.
+   */
+  readonly exigenciaDeEnvioChave: string | null;
 }
 
 /** Preserva as regras que a tela não edita, pois o envio substitui todas as regras. */

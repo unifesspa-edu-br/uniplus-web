@@ -11,6 +11,7 @@ const SEM_NORMA = {
   tipoDocumentoNome: 'Documento de identidade',
   etapaChave: null,
   formularioCodigo: null,
+  exigenciaDeEnvioChave: null,
   aplicabilidade: 'GERAL',
   obrigatorio: true,
   consequenciaIndeferimento: '',
