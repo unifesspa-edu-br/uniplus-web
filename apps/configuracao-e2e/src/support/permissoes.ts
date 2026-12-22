@@ -31,6 +31,7 @@ export const TODAS_AS_PERMISSOES_DA_CONFIGURACAO = [
   'configuracao:tipos-deficiencia:manter',
   'configuracao:termos-consentimento:manter',
   'configuracao:calendarios-dias-uteis:manter',
+  'configuracao:assinantes:manter',
 ] as const;
 
 /** Leandro mantém campi, unidades e tipos de processo. */
