@@ -119,3 +119,44 @@ function entrarNaRevisao(cenario: CenarioDaRevisao): void {
   cenario.store.passoAtual.set(cenario.store.totalDePassos - 1);
   cenario.fixture.detectChanges();
 }
+
+describe('aviso do momento depois de gravar o passo Vagas', () => {
+  const comDistribuicao = { ...processoEmRascunho, distribuicaoVagas: [{ modalidades: [] }] };
+  let cenario: CenarioDaRevisao;
+
+  beforeEach(async () => {
+    cenario = await montarOCenario();
+    const catalogo = cenario.fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
+    gravarSemARegra(cenario);
+    catalogo.regras.set([regra]);
+    catalogo.situacao.set('pronta');
+  });
+
+  function texto(): string {
+    cenario.fixture.detectChanges();
+    return (cenario.fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+
+  it('tira o aviso quando a gravação traz a regra, sem trocar a cópia do processo', () => {
+    expect(texto()).toContain(aviso);
+    cenario.store.registrarVagasGravadas({
+      ...comDistribuicao,
+      preenchimentoDasVagas: { regraDoMomentoDoRemanejamento: { codigo: 'momento', versao: '1' } },
+    } as never);
+    expect(texto()).not.toContain(aviso);
+    expect(cenario.store.remoteSnapshot()).toBe(processoEmRascunho);
+  });
+
+  it('põe o aviso quando o preenchimento é gravado sem a regra', () => {
+    cenario.store.registrarVagasGravadas({
+      ...comDistribuicao,
+      preenchimentoDasVagas: null,
+    } as never);
+    expect(texto()).not.toContain(aviso);
+    cenario.store.registrarVagasGravadas({
+      ...comDistribuicao,
+      preenchimentoDasVagas: {},
+    } as never);
+    expect(texto()).toContain(aviso);
+  });
+});
