@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { registrarAnuncios, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { tipoFase } from '../support/api-de-tipos-de-fase';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
@@ -152,10 +152,21 @@ test.describe('Tipo de fase — sem criação pela interface (#698)', () => {
   test('CA-02 / CA-16: estado vazio informa sem sugerir cadastrar a primeira fase', async ({
     page,
   }) => {
+    const anuncios = await registrarAnuncios(page);
     await mockApi(page, novoCapturado(), []);
     await abrirPagina(page);
 
-    await expect(page.getByText('catálogo de fases é definido pela instituição')).toBeVisible();
+    const listaVazia = page.locator('ui-empty-state');
+    await expect(listaVazia.locator('.empty-state__desc')).toBeVisible();
+    await expect(listaVazia.locator('.empty-state__desc')).toContainText(
+      'catálogo de fases é definido pela instituição',
+    );
+    await expect(listaVazia.getByRole('status')).toBeAttached();
+    await expect
+      .poll(anuncios)
+      .toEqual([
+        expect.stringMatching(/^Nenhum tipo de fase disponível\. .*definido pela instituição/),
+      ]);
     await expect(page.getByRole('button', { name: 'Novo tipo de fase' })).toHaveCount(0);
   });
 

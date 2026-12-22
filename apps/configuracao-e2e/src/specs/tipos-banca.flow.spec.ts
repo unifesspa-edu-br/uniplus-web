@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { registrarAnuncios } from '@uniplus/shared-e2e';
 import { ID_DO_TIPO_DE_BANCA, TIPO_DE_BANCA_ENTREVISTA } from '../support/api-de-tipos-banca';
 import { mockarVocabularioDeTiposDeDecisao } from '../support/api-do-vocabulario-de-tipos-de-decisao';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
@@ -127,12 +128,21 @@ test.describe('Tipo de banca — sem criação pela interface (#713)', () => {
   test('CA-02 / CA-16: estado vazio informa sem sugerir cadastrar o primeiro tipo', async ({
     page,
   }) => {
+    const anuncios = await registrarAnuncios(page);
     await mockApi(page, novoCapturado(), []);
     await abrirPagina(page);
 
-    await expect(
-      page.getByText('catálogo de tipos de banca é definido institucionalmente'),
-    ).toBeVisible();
+    const listaVazia = page.locator('ui-empty-state');
+    await expect(listaVazia.locator('.empty-state__desc')).toBeVisible();
+    await expect(listaVazia.locator('.empty-state__desc')).toContainText(
+      'catálogo de tipos de banca é definido institucionalmente',
+    );
+    await expect(listaVazia.getByRole('status')).toBeAttached();
+    await expect
+      .poll(anuncios)
+      .toEqual([
+        expect.stringMatching(/^Nenhum tipo de banca disponível\. .*definido institucionalmente/),
+      ]);
     await expect(page.getByRole('button', { name: 'Novo tipo de banca' })).toHaveCount(0);
   });
 
