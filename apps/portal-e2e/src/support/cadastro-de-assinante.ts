@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-import * as path from 'node:path';
 import {
   chamarApi,
   descricaoDoErroDaApi,
@@ -8,6 +7,7 @@ import {
   referenciaDoConviteDaPersona,
   type RespostaDaApi,
 } from '@uniplus/shared-e2e';
+import { ARQUIVO_DE_PESSOAS } from './catalogo-de-pessoas';
 
 /**
  * O cadastro de quem pode assinar, feito pela API real por quem tem a permissão na unidade, com
@@ -15,10 +15,6 @@ import {
  */
 
 const OPERADORA = 'kevin.carvalho';
-const ARQUIVO_DE_PESSOAS =
-  process.env['E2E_FAKE_PEOPLE'] ??
-  process.env['FAKE_PEOPLE'] ??
-  path.resolve(__dirname, '../../../../../uniplus-developers/src/data/fake-people.json');
 
 export interface PessoaDeTeste {
   readonly username: string;
