@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import {
@@ -121,6 +121,14 @@ export class EdicaoDasTurmas {
       : 'Deseja remover esta turma?';
   });
 
+  constructor() {
+    // O que foi aberto numa oferta não pode ser gravado em outra.
+    effect(() => {
+      this.store.ofertaId();
+      untracked(() => this.descartarEscritaAberta());
+    });
+  }
+
   abrirCadastro(): void {
     this.abrir(null, valoresEmBrancoDaTurma());
   }
@@ -157,6 +165,13 @@ export class EdicaoDasTurmas {
     this.gravar('removendo', this.api.excluir(this.store.ofertaId(), turma.id), (result) =>
       this.concluirRemocao(result, turma),
     );
+  }
+
+  private descartarEscritaAberta(): void {
+    this.aberto.set(false);
+    this.confirmando.set(false);
+    this.turmaParaRemover.set(null);
+    this.resultado.set('');
   }
 
   private abrir(turma: TurmaDeIngressoDto | null, valores: ValoresDaTurma): void {
