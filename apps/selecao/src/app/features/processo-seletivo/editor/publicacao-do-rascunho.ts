@@ -137,7 +137,19 @@ async function passosAnterioresGravados(
   if (store.classificacao.gravadoPorReler()) await conducao.reler();
   if (geracao !== store.geracao()) return false;
   if (falhas.length === 0) acrescentarDesempateAindaPendente(conducao, falhas);
-  return !barradaPelasPendencias(conducao, erroDasPendencias(conducao, falhas));
+  return !barradaPelaGravacao(conducao, falhas);
+}
+
+/** Com recusa de gravação o foco vai à caixa; só com conferência local, segue o erro do passo. */
+function barradaPelaGravacao(
+  conducao: ConducaoDoWizard,
+  falhas: readonly PendenciaDoPasso[],
+): boolean {
+  if (falhas.length === 0) return false;
+  conducao.store.definirErroDoPasso(erroDasPendencias(conducao, falhas));
+  if (falhas.some((falha) => falha.daGravacao)) conducao.revelarRecusaDaGravacao();
+  else conducao.revelarErro();
+  return true;
 }
 
 /** Critérios que ainda esperam a classificação não podem ficar para trás: publicar seguiria com os que o servidor tinha antes. */
@@ -147,7 +159,8 @@ function acrescentarDesempateAindaPendente(
 ): void {
   const indiceDoDesempate = conducao.indiceDoPassoPosClassificacao();
   if (conducao.store.classificacao.desempatePendenteDeGravacao() && indiceDoDesempate >= 0) {
-    falhas.push(pendenciaDoPasso(conducao, indiceDoDesempate, [DESEMPATE_AINDA_PENDENTE]));
+    const mensagens = [DESEMPATE_AINDA_PENDENTE];
+    falhas.push({ indice: indiceDoDesempate, mensagens, daGravacao: false });
   }
 }
 
@@ -193,22 +206,23 @@ async function gravarPassosAnteriores(conducao: ConducaoDoWizard): Promise<Pende
 
 /**
  * A classificação é conferida contra os critérios que o servidor tem: com os critérios recusados,
- * gravá-la só repetiria a recusa como se fosse falha dela. `null` quando o operador trocou de
- * processo no meio da varredura.
+ * gravá-la só repetiria a recusa como se fosse falha dela. Cada passo fica com a sua pendência mais
+ * nova, porque os critérios adiados são tentados depois de cada passo aceito. `null` quando o
+ * operador trocou de processo no meio da varredura.
  */
 async function gravarNaOrdem(conducao: ConducaoDoWizard): Promise<PendenciaDoPasso[] | null> {
   const geracao = conducao.store.geracao();
   const dosCriterios = conducao.indiceDoPassoPosClassificacao();
-  const pendencias: PendenciaDoPasso[] = [];
+  const pendencias = new Map<number, PendenciaDoPasso>();
   let criteriosRecusados = false;
   for (const index of ordemDeGravacao(conducao)) {
     if (criteriosRecusados && conducao.passoNo(index)?.gravaAClassificacao) continue;
     const novas = await gravarPasso(conducao, index);
     if (geracao !== conducao.store.geracao()) return null;
-    pendencias.push(...novas);
+    for (const nova of novas) pendencias.set(nova.indice, nova);
     criteriosRecusados ||= index === dosCriterios && novas.length > 0;
   }
-  return pendencias;
+  return [...pendencias.values()];
 }
 
 /**
@@ -221,7 +235,9 @@ async function gravarPasso(conducao: ConducaoDoWizard, index: number): Promise<P
   if (validator === undefined) return [];
 
   const conferencia = validator.validar();
-  if (!conferencia.valid) return [pendenciaDoPasso(conducao, index, mensagensDe(conferencia))];
+  if (!conferencia.valid) {
+    return [{ indice: index, mensagens: mensagensDe(conferencia), daGravacao: false }];
+  }
 
   if (!validator.persistir) return [];
 
@@ -249,39 +265,34 @@ async function pendenciasDaGravacao(
   commit: ValidacaoDoPasso,
 ): Promise<PendenciaDoPasso[]> {
   if (commit.valid) return gravarDesempatePendente(conducao);
-  return commit.messages?.length === 0
-    ? []
-    : [pendenciaDoPasso(conducao, index, mensagensDe(commit), commit.referenciaAoSuporte)];
+  if (commit.messages?.length === 0) return [];
+  const referencia = commit.referenciaAoSuporte;
+  return [{ indice: index, mensagens: mensagensDe(commit), referencia, daGravacao: true }];
 }
 
 async function gravarDesempatePendente(conducao: ConducaoDoWizard): Promise<PendenciaDoPasso[]> {
   const recusa = await conducao.gravarDesempatePendente();
   if (recusa === null || recusa.mensagens.length === 0) return [];
-  return [pendenciaDoPasso(conducao, recusa.indice, recusa.mensagens, recusa.referencia)];
+  return [{ ...recusa, daGravacao: true }];
 }
 
-/** O índice acompanha o texto para a varredura, que grava fora da ordem da tela, listar na ordem dela. */
+/** O índice acompanha as causas para a varredura, que grava fora da ordem da tela, listar na ordem dela. */
 interface PendenciaDoPasso {
   readonly indice: number;
-  readonly texto: string;
+  readonly mensagens: readonly string[];
   readonly referencia?: ReferenciaAoSuporte;
+  readonly daGravacao: boolean;
 }
 
-function pendenciaDoPasso(
-  conducao: ConducaoDoWizard,
-  indice: number,
-  mensagens: readonly string[],
-  referencia?: ReferenciaAoSuporte,
-): PendenciaDoPasso {
-  return { indice, texto: conducao.pendenciaDoPasso(indice, mensagens), referencia };
-}
-
+/** Uma linha por causa, cada uma com o passo, e uma referência por passo. */
 function erroDasPendencias(
   conducao: ConducaoDoWizard,
   pendencias: readonly PendenciaDoPasso[],
 ): ErroDoPasso {
   return {
-    mensagens: pendencias.map((pendencia) => pendencia.texto),
+    mensagens: pendencias.flatMap(({ indice, mensagens }) =>
+      mensagens.map((mensagem) => conducao.pendenciaDoPasso(indice, [mensagem])),
+    ),
     referencias: pendencias.flatMap((pendencia) =>
       conducao.referenciasDoPasso(pendencia.indice, pendencia.referencia),
     ),

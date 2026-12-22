@@ -260,7 +260,7 @@ export class ConducaoDoWizard {
     this.revelarRecusaDaGravacao();
   }
 
-  private revelarRecusaDaGravacao(): void {
+  revelarRecusaDaGravacao(): void {
     const geracao = this.store.geracao();
     const passo = this.store.passoAtual();
     const recusa = this.store.erroDoPasso();

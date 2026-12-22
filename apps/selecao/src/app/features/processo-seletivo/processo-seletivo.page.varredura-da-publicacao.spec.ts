@@ -1,5 +1,8 @@
+import { referenciaDaRecusa } from '@uniplus/shared-core/http';
+import { mockProblemDetails } from '@uniplus/shared-testing';
 import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
 import { configurarPagina, montarPagina } from './processo-seletivo.page.testing';
+import type { PassoDoWizard } from './wizard/passo-do-wizard';
 import { ReleituraDoSnapshot } from './wizard/shared/releitura-do-snapshot.service';
 
 describe('ProcessoSeletivoPage — publicação: varredura dos passos', () => {
@@ -88,28 +91,70 @@ describe('ProcessoSeletivoPage — publicação: varredura dos passos', () => {
     expect(persistir).toHaveBeenCalledTimes(1);
   });
 
-  it('recusa publicar e nomeia o passo quando a gravação de um passo anterior falha', async () => {
+  it('recusa publicar com uma linha por causa, uma referência por passo e o foco na caixa', async () => {
     const { fixture, page, store } = montarPagina();
+    document.body.appendChild(fixture.nativeElement);
     const stubSemPersistir = { validar: () => ({ valid: true }) };
-    const stubComFalha = {
-      validar: () => ({ valid: true }),
-      persistir: vi
-        .fn()
-        .mockResolvedValue({ valid: false, messages: ['Falha ao gravar de novo.'] }),
-    };
-
+    const recusando = (...messages: string[]) => ({
+      ...stubSemPersistir,
+      persistir: async () => ({
+        valid: false,
+        messages,
+        referenciaAoSuporte: referenciaDaRecusa(mockProblemDetails()) ?? undefined,
+      }),
+    });
+    // A Revisão diz ter campo inválido: com recusa do servidor, o foco fica na caixa assim mesmo.
+    const stubRevisao = { ...stubSemPersistir, revelarCampoInvalido: vi.fn(async () => true) };
+    const stubs = new Map<number, PassoDoWizard>([
+      [2, recusando('Primeira causa.', 'Segunda causa.')],
+      [3, recusando('Causa do passo seguinte.')],
+      [store.totalDePassos - 1, stubRevisao],
+    ]);
     vi.spyOn(fixture.debugElement.injector.get(ConducaoDoWizard), 'passoNo').mockImplementation(
-      (index: number) => (index === 2 ? stubComFalha : stubSemPersistir),
+      (index: number) => stubs.get(index) ?? stubSemPersistir,
     );
 
     store.goTo(store.totalDePassos - 1);
     fixture.detectChanges();
     await page.nextOrPublish();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 30));
 
-    const erros = store.erroDoPasso()?.mensagens ?? [];
-    expect(
-      erros.some((erro) => erro.includes('Passo 3') && erro.includes('Falha ao gravar de novo.')),
-    ).toBe(true);
+    const passo = (indice: number) => `Passo ${indice + 1} — ${store.labels[indice]}`;
+    expect(store.erroDoPasso()?.mensagens).toEqual([
+      `${passo(2)}: Primeira causa.`,
+      `${passo(2)}: Segunda causa.`,
+      `${passo(3)}: Causa do passo seguinte.`,
+    ]);
+    expect(store.erroDoPasso()?.referencias.map((item) => item.passo)).toEqual([
+      passo(2),
+      passo(3),
+    ]);
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.step-error'));
+    expect(stubRevisao.revelarCampoInvalido).not.toHaveBeenCalled();
+    fixture.nativeElement.remove();
+  });
+
+  it('não repete a recusa dos critérios adiados, tentados depois de cada passo aceito', async () => {
+    const { fixture, page, store } = montarPagina();
+    const conducao = fixture.debugElement.injector.get(ConducaoDoWizard);
+    const stubSemPersistir = { validar: () => ({ valid: true }) };
+    const stubAceito = { ...stubSemPersistir, persistir: async () => ({ valid: true }) };
+    vi.spyOn(conducao, 'passoNo').mockImplementation((index: number) =>
+      index === 1 || index === 2 ? stubAceito : stubSemPersistir,
+    );
+    const criterios = vi
+      .spyOn(conducao, 'gravarDesempatePendente')
+      .mockResolvedValue({ indice: 3, mensagens: ['Critério recusado.'] });
+
+    store.goTo(store.totalDePassos - 1);
+    fixture.detectChanges();
+    await page.nextOrPublish();
+
+    expect(criterios).toHaveBeenCalledTimes(2);
+    expect(store.erroDoPasso()?.mensagens).toEqual([
+      `Passo 4 — ${store.labels[3]}: Critério recusado.`,
+    ]);
   });
 
   /**
