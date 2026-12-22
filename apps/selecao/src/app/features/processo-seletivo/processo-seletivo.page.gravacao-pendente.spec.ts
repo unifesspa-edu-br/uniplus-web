@@ -155,14 +155,13 @@ describe('Repetição da gravação no assistente', () => {
   }
 
   it('informa as partes gravadas antes da recusa final', async () => {
-    const { fixture } = await prepararRecusaComPartes();
+    const { fixture, store } = await prepararRecusaComPartes();
     fixture.detectChanges();
     await clicarEEsperar(fixture);
     fixture.detectChanges();
-    const texto = fixture.nativeElement.textContent as string;
-    expect(texto).toContain('Já foi gravado: A distribuição de vagas');
-    expect(texto).toContain('Dados inválidos.');
-    expect(texto).toContain('Grave novamente o passo Vagas');
+    expect(store.erroDoPasso()?.mensagens).toEqual([
+      'Já foi gravado: A distribuição de vagas. Foi recusada a gravação: As opções de curso. Grave novamente o passo Vagas para concluir o restante. Dados inválidos.',
+    ]);
   });
 
   function prepararDesempatePendente(montagem: ReturnType<typeof montarPagina>): void {
@@ -220,12 +219,12 @@ describe('Repetição da gravação no assistente', () => {
   }
 
   it('informa a classificação gravada quando a repetição do desempate é recusada', async () => {
-    const { fixture } = await prepararRecusaDoDesempate();
+    const { fixture, store } = await prepararRecusaDoDesempate();
     fixture.detectChanges();
     await clicarEEsperar(fixture);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Já foi gravado: A classificação');
-    expect(fixture.nativeElement.textContent).toContain('Critérios inválidos.');
+    expect(store.erroDoPasso()?.mensagens).toEqual([
+      'Já foi gravado: A classificação. Foi recusada a gravação: Os critérios de desempate. Grave novamente o passo Fórmula e precisão para concluir o restante. Critérios inválidos.',
+    ]);
   });
 
   async function prepararRecusa() {
@@ -248,20 +247,16 @@ describe('Repetição da gravação no assistente', () => {
     return { fixture, store };
   }
 
-  it('mostra o motivo da recusa e limpa o resultado ao trocar de processo', async () => {
+  it('mostra o motivo da recusa e limpa a caixa ao trocar de processo', async () => {
     const { fixture, store } = await prepararRecusa();
     fixture.detectChanges();
     await clicarEEsperar(fixture);
     fixture.detectChanges();
-    const resultado = (fixture.nativeElement as HTMLElement).querySelector(
-      `#${IDS_DO_MOTIVO_DA_EDICAO.leituraPendente}`,
-    );
-    expect(resultado?.getAttribute('role')).toBe('alert');
-    expect(resultado?.textContent).toContain('Valor inválido.');
-    expect(resultado?.textContent).toContain('Grave novamente o passo Pagamento');
+    expect(store.erroDoPasso()?.mensagens).toEqual([
+      'Foi recusada a gravação: A taxa de inscrição. Grave novamente o passo Pagamento para concluir o restante. Valor inválido.',
+    ]);
     store.reset();
     fixture.detectChanges();
-    expect(resultado?.textContent).toBe('');
-    expect(resultado?.getAttribute('role')).toBe('status');
+    expect(store.erroDoPasso()).toBeNull();
   });
 });

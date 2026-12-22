@@ -78,6 +78,24 @@ describe('GravacaoDasEdicoes', () => {
   });
 
   it.each([
+    ['opcoesDosDados', null],
+    ['classificacao', ['Recusa da repetição.']],
+  ] as const)(
+    'na edição seguinte à repetição recusada de %s, a caixa fica %j',
+    (recurso, restante) => {
+      store.definirErroDoPasso({ mensagens: ['Recusa da repetição.'], referencias: [] });
+      TestBed.inject(GravacaoDoProcesso).recusarRepeticao({
+        recurso,
+        passo: 'Fórmula e precisão',
+      });
+
+      gravacao.limpar();
+
+      expect(caixa()).toEqual(restante);
+    },
+  );
+
+  it.each([
     [
       'uniplus.selecao.opcoes_do_dado.quantidade_maxima_invalida',
       'quantidadeMaximaDeEscolhas',
