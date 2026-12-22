@@ -234,6 +234,74 @@ describe('ReleituraDoSnapshot.gravando', () => {
   });
 });
 
+describe('ReleituraDoSnapshot.gravandoERefazendoALeitura', () => {
+  function comLeituraEmCurso() {
+    const antiga = leituraPendente();
+    const nova = leituraPendente();
+    const { store, releitura } = montar([antiga.promessa, nova.promessa]);
+    const pedida = releitura.reler();
+    const obter = vi.spyOn(TestBed.inject(CadastroInicial), 'obterDetalhe');
+    nova.responder(detalheCom('Resolução nova'));
+    return { store, releitura, antiga, pedida, obter };
+  }
+
+  it.each([
+    ['aceita', () => Promise.resolve()],
+    ['que lança', () => Promise.reject(new Error('falha'))],
+  ])('descarta a leitura em curso e relê depois da gravação %s', async (_desfecho, gravar) => {
+    const { store, releitura, antiga, pedida } = comLeituraEmCurso();
+
+    await releitura.gravandoERefazendoALeitura(gravar).catch(() => undefined);
+    antiga.responder(detalheCom('Resolução antiga'));
+
+    await expect(pedida).resolves.toBe('superada');
+    expect(store.classificacao.copiaCongeladaEmVigor()?.resolucao).toBe('Resolução nova');
+  });
+
+  it('relê também na varredura da publicação', async () => {
+    const { store, releitura, obter } = comLeituraEmCurso();
+    store.travamentoDeOrquestracao.set(true);
+
+    await releitura.gravandoERefazendoALeitura(async () => undefined);
+
+    expect(obter).toHaveBeenCalledOnce();
+  });
+
+  it('depois de uma troca de processo não relê', async () => {
+    const { store, releitura, obter } = comLeituraEmCurso();
+
+    await releitura.gravandoERefazendoALeitura(async () =>
+      store.geracao.update((valor) => valor + 1),
+    );
+
+    expect(obter).not.toHaveBeenCalled();
+  });
+
+  it('com a leitura sem resposta de outro processo, não relê', async () => {
+    const { store, releitura, obter } = comLeituraEmCurso();
+    store.geracao.update((valor) => valor + 1);
+
+    await releitura.gravandoERefazendoALeitura(async () => undefined);
+
+    expect(obter).not.toHaveBeenCalled();
+  });
+
+  it.each(['nunca pedida', 'já respondida'])('com leitura %s, não relê', async (situacao) => {
+    const leitura = leituraPendente();
+    const { releitura } = montar([leitura.promessa]);
+    if (situacao === 'já respondida') {
+      const pedida = releitura.reler();
+      leitura.responder(detalheCom('Resolução'));
+      await pedida;
+    }
+    const obter = vi.spyOn(TestBed.inject(CadastroInicial), 'obterDetalhe');
+
+    await releitura.gravandoERefazendoALeitura(async () => undefined);
+
+    expect(obter).not.toHaveBeenCalled();
+  });
+});
+
 describe('relerProcessoAPedido', () => {
   it('liga o sinal enquanto a releitura corre e não começa outra antes de ela acabar', async () => {
     let terminar!: (decidiu: 'lida') => void;
