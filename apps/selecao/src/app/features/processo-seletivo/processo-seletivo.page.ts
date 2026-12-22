@@ -44,6 +44,8 @@ import { GravacaoDosCamposPressupostos } from './wizard/shared/campos-pressupost
 import { ReleituraDoSnapshot } from './wizard/shared/releitura-do-snapshot.service';
 import { NumeracaoDasRespostasRecusadas } from './wizard/shared/recusas/numeracao-das-respostas-recusadas';
 import { RecusasDaPublicacao } from './wizard/shared/recusas/recusas-da-publicacao.service';
+import { MOSTRAR_RECUSA_DO_PASSO } from './wizard/shared/recusas/mostrar-recusa-do-passo';
+import type { ValidacaoDoPasso } from './wizard/processo-seletivo.models';
 import { TipoProcessoPassoComponent } from './wizard/passos/tipo-processo/tipo-processo.component';
 import { IdentificacaoPassoComponent } from './wizard/passos/identificacao/identificacao.component';
 import { PagamentoPassoComponent } from './wizard/passos/pagamento/pagamento.component';
@@ -104,6 +106,13 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     ProcessoSeletivoStore,
     FocoDoEditor,
     ConducaoDoWizard,
+    {
+      provide: MOSTRAR_RECUSA_DO_PASSO,
+      useFactory: (): ((resultado: ValidacaoDoPasso) => void) => {
+        const conducao = inject(ConducaoDoWizard);
+        return (resultado) => conducao.mostrarRecusaDoPasso(resultado);
+      },
+    },
     RepeticaoDaGravacao,
     LeituraDoProcesso,
     MotivoDaEdicaoDoProcesso,

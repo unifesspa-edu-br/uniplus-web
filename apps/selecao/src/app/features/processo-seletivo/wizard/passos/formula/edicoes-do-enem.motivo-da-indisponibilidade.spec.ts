@@ -14,6 +14,7 @@ import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../shared/motivo-da-indis
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
+import { MOSTRAR_RECUSA_DO_PASSO } from '../../shared/recusas/mostrar-recusa-do-passo';
 import { EdicoesDoEnemComponent } from './edicoes-do-enem.component';
 
 let fixture: ComponentFixture<EdicoesDoEnemComponent>;
@@ -78,6 +79,7 @@ function configurarDependencias(): void {
       { provide: ReleituraDoSnapshot, useValue: releituraDasEdicoes() },
       { provide: NotasDoEnemApi, useValue: leituraDosLeiautes() },
       { provide: CadastroInicial, useValue: {} },
+      { provide: MOSTRAR_RECUSA_DO_PASSO, useValue: () => undefined },
       { provide: ProblemI18nService, useValue: {} },
     ],
   });

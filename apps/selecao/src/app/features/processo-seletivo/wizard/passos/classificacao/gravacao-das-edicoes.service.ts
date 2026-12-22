@@ -1,17 +1,30 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { Injectable, inject, signal } from '@angular/core';
-import { ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  distribuirCausas,
+  ehFalhaDoServidor,
+  motivoDaRecusa,
+  ProblemI18nService,
+  type ProblemDetails,
+  type ProblemValidationError,
+} from '@uniplus/shared-core/http';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import type { ErroDoPasso, ValidacaoDoPasso } from '../../processo-seletivo.models';
+import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { gravarNoPasso, RESPOSTA_DESCARTADA } from '../../shared/gravacao/gravacao-no-passo';
+import { recusaDoServidor } from '../../shared/gravacao/recusa-do-servidor';
+import { MOSTRAR_RECUSA_DO_PASSO } from '../../shared/recusas/mostrar-recusa-do-passo';
+import { resumoDaGravacaoRecusada } from '../../shared/recusas/texto-da-recusa-no-resumo';
 import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import type { ResultadoGravacaoComInconclusiva } from '../../shared/gravacao/resultado-da-gravacao';
-import { DADO_DAS_EDICOES_DO_ENEM, comoOpcoesDasEdicoes } from './edicoes-do-enem';
+import { DADO_DAS_EDICOES_DO_ENEM, comoOpcoesDasEdicoes, rotuloDaEdicao } from './edicoes-do-enem';
 
 @Injectable()
 export class GravacaoDasEdicoes {
   private readonly gravacaoDoProcesso = inject(GravacaoDoProcesso, { optional: true });
   private pendentes: { edicoes: readonly string[]; maximo: number | null } | null = null;
+  private recusaNaCaixa: ErroDoPasso | null = null;
 
   constructor() {
     this.gravacaoDoProcesso?.gravacaoConfirmadaNaRepeticao
@@ -28,10 +41,10 @@ export class GravacaoDasEdicoes {
   private readonly cadastro = inject(CadastroInicial);
   private readonly releitura = inject(ReleituraDoSnapshot);
   private readonly i18n = inject(ProblemI18nService);
+  private readonly mostrarRecusaDoPasso = inject(MOSTRAR_RECUSA_DO_PASSO);
   readonly gravando = signal(false);
   readonly recusasDosAnos = signal<ReadonlyMap<number, readonly string[]>>(new Map());
   readonly recusasDoMaximo = signal<readonly string[]>([]);
-  readonly recusasGerais = signal<readonly string[]>([]);
   readonly sucesso = signal(false);
 
   async gravar(): Promise<void> {
@@ -40,36 +53,40 @@ export class GravacaoDasEdicoes {
       return;
     this.gravando.set(true);
     this.limpar();
-    try {
-      await this.releitura.gravando(() => this.enviar(processoId));
-    } finally {
-      this.gravando.set(false);
-    }
+    const envio = gravarNoPasso(this.store, () =>
+      this.releitura
+        .gravando(() => this.enviar(processoId))
+        .catch((erro: unknown) => this.falha(erro)),
+    );
+    this.apresentar(await envio.finally(() => this.gravando.set(false)));
   }
 
-  private async enviar(processoId: string): Promise<void> {
+  private async enviar(processoId: string): Promise<ValidacaoDoPasso> {
     const geracao = this.store.geracao();
-    const { edicoesEnem, quantidadeMaximaDeEdicoesEnem } = this.store.draft().classificacao;
+    const { edicoesEnem, quantidadeMaximaDeEdicoesEnem: maximo } = this.store.draft().classificacao;
     if (!this.gravacaoDoProcesso?.gravacaoSemResposta())
-      this.pendentes = { edicoes: [...edicoesEnem], maximo: quantidadeMaximaDeEdicoesEnem };
+      this.pendentes = { edicoes: [...edicoesEnem], maximo };
     const resposta = await this.cadastro.definirOpcoesDeclaradas(
       processoId,
       DADO_DAS_EDICOES_DO_ENEM,
-      corpoDasEdicoes(edicoesEnem, quantidadeMaximaDeEdicoesEnem),
+      { opcoes: comoOpcoesDasEdicoes(edicoesEnem), quantidadeMaximaDeEscolhas: maximo },
     );
-    if (geracao !== this.store.geracao()) return;
-    this.registrarResposta(resposta, edicoesEnem, quantidadeMaximaDeEdicoesEnem);
+    if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
+    return this.registrarResposta(resposta, edicoesEnem, maximo);
   }
 
   private registrarResposta(
     resposta: ResultadoGravacaoComInconclusiva,
     edicoes: readonly string[],
     maximo: number | null,
-  ): void {
+  ): ValidacaoDoPasso {
     this.releitura.descartarLeiturasEmCurso();
-    if (resposta.ok) return this.registrarAceitas(edicoes, maximo);
+    if (resposta.ok) {
+      this.registrarAceitas(edicoes, maximo);
+      return { valid: true };
+    }
     if (resposta.inconclusiva) this.store.classificacao.edicoesGravadas.set(null);
-    this.distribuir(resposta.problem);
+    return this.recusar(resposta.problem, edicoes);
   }
 
   private registrarAceitas(edicoes: readonly string[], maximo: number | null): void {
@@ -78,39 +95,64 @@ export class GravacaoDasEdicoes {
     this.sucesso.set(true);
   }
 
+  private falha(erro: unknown): ValidacaoDoPasso {
+    return { valid: false, messages: [this.i18n.mensagemDaFalha(erro)] };
+  }
+
+  /** As causas de uma falha do servidor não são do que a pessoa informou: nenhuma é mostrada. */
+  private recusar(problema: ProblemDetails, edicoes: readonly string[]): ValidacaoDoPasso {
+    const causas = ehFalhaDoServidor(problema.status) ? [] : (problema.errors ?? []);
+    this.marcarCampos(causas);
+    const mensagens = resumoDaGravacaoRecusada(
+      { ...problema, errors: causas },
+      { doCodigo: null, motivo: () => motivoDaRecusa(problema) },
+      (campo) => lugarDaCausa(campo, edicoes),
+      'causas recebidas',
+    );
+    return recusaDoServidor(problema, mensagens);
+  }
+
+  private marcarCampos(causas: readonly ProblemValidationError[]): void {
+    const anos = new Map<number, readonly string[]>();
+    const maximo: string[] = [];
+    for (const [campo, lista] of distribuirCausas(causas, campoNaTela).porCampo) {
+      const textos = lista.map((causa) => causa.message);
+      if (campo === 'maximo') maximo.push(...textos);
+      else anos.set(campo, textos);
+    }
+    this.recusasDosAnos.set(anos);
+    this.recusasDoMaximo.set(maximo);
+  }
+
+  private apresentar(resultado: ValidacaoDoPasso): void {
+    if (resultado.valid || resultado.messages?.length === 0) return;
+    this.mostrarRecusaDoPasso(resultado);
+    this.recusaNaCaixa = this.store.erroDoPasso();
+  }
+
+  /** Tira da caixa só a recusa destas edições: a de outra gravação continua à vista. */
   limpar(): void {
     this.sucesso.set(false);
     this.recusasDosAnos.set(new Map());
     this.recusasDoMaximo.set([]);
-    this.recusasGerais.set([]);
-  }
-
-  private distribuir(problema: ProblemDetails): void {
-    const erros = problema.errors ?? [];
-    const { porAno, maximo, gerais } = separarRecusas(erros);
-    this.recusasDosAnos.set(porAno);
-    this.recusasDoMaximo.set(maximo);
-    this.recusasGerais.set(
-      erros.length ? gerais : [problema.detail ?? this.i18n.resolve(problema).title],
-    );
+    if (this.store.erroDoPasso() === this.recusaNaCaixa) this.store.definirErroDoPasso(null);
   }
 }
 
-function separarRecusas(erros: NonNullable<ProblemDetails['errors']>) {
-  const porAno = new Map<number, string[]>();
-  const maximo: string[] = [];
-  const gerais: string[] = [];
-  for (const erro of erros) {
-    const indice = /^opcoes\[(\d+)\]\.codigo$/i.exec(erro.field ?? '');
-    if (indice) {
-      const posicao = Number(indice[1]);
-      porAno.set(posicao, [...(porAno.get(posicao) ?? []), erro.message]);
-    } else if (/^quantidadeMaximaDeEscolhas$/i.test(erro.field ?? '')) maximo.push(erro.message);
-    else gerais.push(erro.message);
-  }
-  return { porAno, maximo, gerais };
+/** O campo da tela que mostra a causa junto de si: a posição da edição na lista ou o máximo. */
+function campoNaTela(campo: string): number | 'maximo' | null {
+  const edicao = /^opcoes\[(\d+)\]\.codigo$/i.exec(campo);
+  if (edicao) return Number(edicao[1]);
+  return /^quantidadeMaximaDeEscolhas$/i.test(campo) ? 'maximo' : null;
 }
 
-function corpoDasEdicoes(edicoes: readonly string[], maximo: number | null) {
-  return { opcoes: comoOpcoesDasEdicoes(edicoes), quantidadeMaximaDeEscolhas: maximo };
+/** O nome com que a caixa apresenta o campo da causa, sobre a lista que foi enviada. */
+function lugarDaCausa(campo: string, edicoes: readonly string[]): string | undefined {
+  const posicao = /^opcoes\[(\d+)\](\.|$)/i.exec(campo);
+  if (posicao) {
+    const ano = edicoes[Number(posicao[1])];
+    return ano === undefined ? undefined : rotuloDaEdicao(ano);
+  }
+  if (/^quantidadeMaximaDeEscolhas$/i.test(campo)) return 'Quantidade máxima de edições';
+  return /^opcoes$/i.test(campo) ? 'Edições do ENEM aceitas' : undefined;
 }

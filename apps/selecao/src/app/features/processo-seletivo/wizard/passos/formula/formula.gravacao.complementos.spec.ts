@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
 import { OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { MOSTRAR_RECUSA_DO_PASSO } from '../../shared/recusas/mostrar-recusa-do-passo';
 
 import {
   PROCESSO_ID,
@@ -28,7 +29,7 @@ const CRITERIO_POR_AREA = {
 };
 
 describe('Fórmula e precisão — o que acompanha a gravação', () => {
-  montarEliminacao();
+  montarEliminacao([{ provide: MOSTRAR_RECUSA_DO_PASSO, useValue: () => undefined }]);
   let formula: FormulaPassoComponent;
 
   beforeEach(() => {

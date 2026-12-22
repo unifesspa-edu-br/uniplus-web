@@ -141,13 +141,6 @@ export class EdicoesDoEnemComponent {
     this.confirmacaoVisivel.set(false);
     if (this.bloqueios.gravar.bloqueado()) return;
     await this.gravacao.gravar();
-    if (this.gravacao.recusasDosAnos().size) {
-      const indice = this.gravacao.recusasDosAnos().keys().next().value;
-      focarAposRenderizar(this.injector, `edicao-recusada-${indice}`);
-    } else if (this.gravacao.recusasDoMaximo().length)
-      focarAposRenderizar(this.injector, 'f-maximo-edicoes');
-    else if (this.gravacao.recusasGerais().length)
-      focarAposRenderizar(this.injector, 'edicoes-recusas-gerais');
   }
 
   protected acrescentar(): void {

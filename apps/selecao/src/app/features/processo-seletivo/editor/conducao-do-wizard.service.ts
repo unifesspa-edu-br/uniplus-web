@@ -247,7 +247,7 @@ export class ConducaoDoWizard {
    * Lista de mensagens vazia é descarte deliberado: o resultado pertence a um editor que já não
    * está em tela, e anunciá-lo colocaria erro num rascunho que ninguém tentou gravar.
    */
-  private mostrarRecusaDoPasso(resultadoDaGravacao: ValidacaoDoPasso): void {
+  mostrarRecusaDoPasso(resultadoDaGravacao: ValidacaoDoPasso): void {
     if (resultadoDaGravacao.messages?.length === 0) return;
     const indice = this.store.passoAtual();
     const { referenciaAoSuporte } = resultadoDaGravacao;
