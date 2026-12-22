@@ -42,7 +42,7 @@ describe('ComprovanteDoRecursoPage', () => {
     expect(document.activeElement).toBe(cenario.tela.querySelector('h1'));
   });
 
-  it('mostra a justificativa com as linhas em que foi escrita', async () => {
+  it('entrega a justificativa ao comprovante sem retirar as quebras de linha', async () => {
     const texto = 'Primeiro parágrafo.\n\nSegundo parágrafo.';
     const [secao] = comprovante(1).secoes;
     const itens = secao.itens.map((item) => ({ ...item, valor: texto }));

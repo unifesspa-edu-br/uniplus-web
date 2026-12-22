@@ -170,6 +170,21 @@ describe('texto livre em várias linhas', () => {
     expect(restantes()?.hasAttribute('aria-live')).toBe(false);
   });
 
+  it('passar do máximo é anunciado enquanto se digita, uma vez só', () => {
+    cenario.montar(formularioCom(textoLivre(), 2000), EM_VARIAS_LINHAS);
+    const erro = (): Element | null => cenario.tela.querySelector('[id$="-erro"]');
+    expect(erro()?.getAttribute('aria-live')).toBe('polite');
+
+    escrever('a'.repeat(2000));
+    expect(erro()?.textContent?.trim()).toBe('');
+    escrever('a'.repeat(2001));
+    const anunciado = erro()?.textContent;
+    escrever('a'.repeat(2005));
+
+    expect(anunciado).toContain('no máximo 2000 caracteres');
+    expect(erro()?.textContent).toBe(anunciado);
+  });
+
   it('a pendência leva o foco à área', async () => {
     const tela = cenario.montar(formularioCom(textoLivre()), EM_VARIAS_LINHAS);
     document.body.appendChild(tela);
