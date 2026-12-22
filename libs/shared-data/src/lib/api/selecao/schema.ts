@@ -3035,6 +3035,8 @@ export interface components {
             readonly nomeSocial: null | string;
             readonly usaNomeSocial: boolean;
             readonly cpfMascarado: string;
+            /** @description O CPF com os 11 dígitos, sem pontuação. Só o dono da inscrição o recebe, no próprio comprovante; no comprovante emitido pela unidade o campo não vem. */
+            readonly cpfCompleto?: null | string;
         };
         readonly CandidatoDoConflitoDto: {
             /** Format: uuid */
