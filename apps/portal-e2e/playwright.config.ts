@@ -23,7 +23,7 @@ const isGithubActions = !!process.env['GITHUB_ACTIONS'];
  */
 const RODAR_ACEITE_REAL = process.env['E2E_ACEITE_REAL'] === '1';
 
-const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo|termo-real|backend)\.spec\.ts$/;
+const EXCLUDED_FROM_DEFAULT_PROJECTS = /.*\.(aaa|termo|termo-real|backend|convite)\.spec\.ts$/;
 const DEMONSTRACAO_DO_TEXTO_FORMATADO =
   /(termo-institucional-longo|editor-de-texto-formatado).*\.spec\.ts$/;
 
@@ -47,6 +47,23 @@ const SOMENTE_NO_CHROMIUM = [
   INSCRICOES_COM_PROCESSO_PUBLICADO,
   INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO,
 ];
+
+/**
+ * O convite de assinante cadastra a pessoa e lê o e-mail na API real, e a referência não pode
+ * sair do navegador em nenhum dos três: rode com `E2E_BACKEND_REAL=1` e `--workers=1`.
+ */
+const CONVITE_DE_ASSINANTE_PROJECTS = (
+  [
+    ['chromium', 'Desktop Chrome'],
+    ['firefox', 'Desktop Firefox'],
+    ['webkit', 'Desktop Safari'],
+  ] as const
+).map(([navegador, dispositivo]) => ({
+  name: `convite-de-assinante-${navegador}`,
+  testMatch: /.*\.convite\.spec\.ts$/,
+  workers: 1,
+  use: { ...devices[dispositivo] },
+}));
 
 const AAA_VIEWPORTS = [
   { name: '320', viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
@@ -163,6 +180,7 @@ export default defineConfig({
           },
         ]
       : []),
+    ...(process.env['E2E_BACKEND_REAL'] === '1' ? CONVITE_DE_ASSINANTE_PROJECTS : []),
     ...AAA_PROJECTS,
     ...LARGURAS_DA_JANELA_DE_ACEITE.map(({ largura, altura, celular }) => ({
       name: `aceite-do-termo-${largura}`,

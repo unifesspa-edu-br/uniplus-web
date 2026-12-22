@@ -36,6 +36,7 @@ export {
   REPRESENTANTE_DO_CONTROLADOR,
   SEGUNDO_GESTOR_DE_ACESSOS,
   chamarApi,
+  descricaoDoErroDaApi,
   entrarComoPersona,
   identidadeDoToken,
   tokenDaPersona,
