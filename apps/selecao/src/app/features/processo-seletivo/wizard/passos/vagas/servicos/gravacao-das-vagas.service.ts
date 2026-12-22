@@ -29,6 +29,7 @@ import {
   RespostaDescartada,
 } from '../../../shared/gravacao/gravacao-no-passo';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
+import { regraEscolhida } from '../../../documento/regra-escolhida';
 import { confirmarNaPrimeiraCausa } from '../../../shared/recusas/confirmacao-da-gravacao';
 import { resumoDaGravacaoRecusada } from '../../../shared/recusas/texto-da-recusa-no-resumo';
 import { CatalogosDeDistribuicao } from '../catalogos-de-distribuicao.service';
@@ -102,6 +103,7 @@ export class GravacaoDasVagas {
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     if (!resultado.ok) return this.recusaDoPreenchimento(resultado);
     this.escolha.limparRecusas();
+    this.registrarMomentoAceito(bloco);
     const acompanhamento = await this.acompanharAsRegrasDasModalidades(processoId);
     if (geracao !== this.store.geracao()) return RESPOSTA_DESCARTADA;
     return acompanhamento;
@@ -114,6 +116,12 @@ export class GravacaoDasVagas {
     return bloco === null
       ? Promise.resolve({ ok: true as const })
       : this.cadastro.definirPreenchimentoDasVagas(processoId, bloco);
+  }
+
+  private registrarMomentoAceito(bloco: DefinirPreenchimentoDasVagasRequest | null): void {
+    if (bloco === null) return;
+    const regra = regraEscolhida(bloco.regraDoMomentoDoRemanejamento);
+    this.store.oferta.registrarMomentoGravado(regra);
   }
 
   private recusaDoPreenchimento(falha: {
@@ -281,7 +289,6 @@ export class GravacaoDasVagas {
     if (geracao !== this.store.geracao()) return { valid: true };
 
     if (!isApiOk(detalhe)) return this.falhaAoRelerModalidades(detalhe.problem);
-    this.store.oferta.registrarLida(detalhe.data);
     this.store.registrarVagasGravadas(detalhe.data);
     if (!this.derivaAModalidade()) return { valid: true };
 
