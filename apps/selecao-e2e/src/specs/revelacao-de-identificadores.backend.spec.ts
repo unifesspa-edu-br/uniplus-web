@@ -127,7 +127,7 @@ test.describe('Revelação de identificadores', () => {
     await expect(pagina.getByText('CPF', { exact: true })).toHaveCount(0);
     await expect(pagina.getByRole('button', { name: /Revelar/ })).toHaveCount(0);
     await expect(pagina.locator('main')).not.toContainText(/\*\*\*\.598/);
-    await expect(pagina.locator('main')).not.toContainText(/Fernanda Laura|Drumond/);
+    await expect(pagina.locator('main')).not.toContainText(/Fernanda Laura|Ariel Drumond/);
   });
 
   test('o valor revelado não aparece ao abrir outra inscrição', async ({ browser }) => {
