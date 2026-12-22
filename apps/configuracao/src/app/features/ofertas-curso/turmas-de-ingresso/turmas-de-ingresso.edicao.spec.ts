@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AVISO_DO_ENVIO_PENDENTE } from '../../../shared/escrita';
@@ -251,5 +252,22 @@ describe('turmas de ingresso — cadastro e alteração', () => {
     expect(pagina.alertaDoFormulario()).toContain('Endereço inexistente');
     pagina.http.expectNone(URL_DA_OFERTA);
     pagina.http.expectNone(URL_DAS_TURMAS);
+  });
+
+  it.each([
+    ['o formulário aberto', () => pagina.nova(), () => pagina.drawer()],
+    ['a confirmação aberta', () => pagina.remover(1), () => pagina.confirmacao()],
+  ])('passar para outra oferta fecha %s na anterior', async (_nome, acionar, sobreposicao) => {
+    await pagina.clicar(acionar());
+    expect(sobreposicao().open).toBe(true);
+
+    await TestBed.inject(Router).navigateByUrl('/ofertas-curso/outra/turmas');
+    await pagina.propagar();
+    const urlDaOutra = URL_DA_OFERTA.replace(MEDICINA.id, 'outra');
+    pagina.http.expectOne(urlDaOutra).flush({ ...MEDICINA, id: 'outra' });
+    pagina.http.expectOne(`${urlDaOutra}/turmas`).flush([]);
+    await pagina.propagar();
+
+    expect(sobreposicao().open).toBe(false);
   });
 });
