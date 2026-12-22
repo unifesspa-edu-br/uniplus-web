@@ -16,6 +16,7 @@ import {
 import type { ItemDaLista } from './inscricao-lista.model';
 import { InscricaoListaPage } from './inscricao-lista.page';
 import { MinhasInscricoesService } from './minhas-inscricoes.service';
+import { PROVEDORES_DO_RECURSO } from './recursos/recurso.testing';
 
 export const CHAVE_DA_VISAO = 'uniplus.portal.inscricao-lista-visao';
 
@@ -296,6 +297,8 @@ export class CenarioDaListaDeInscricoes {
     TestBed.configureTestingModule({
       imports: [InscricaoListaPage],
       providers: [
+        // O recurso de cada inscrição enviada é lido da API simulada, que só responde quando o teste manda.
+        PROVEDORES_DO_RECURSO,
         provideRouter([]),
         { provide: MinhasInscricoesService, useValue: this.listagem },
         { provide: UserContextService, useValue: { displayName: this.nomeDaPessoa } },

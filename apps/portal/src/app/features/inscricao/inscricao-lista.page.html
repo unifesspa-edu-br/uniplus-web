@@ -65,6 +65,7 @@
       <p>{{ inscricao.mensagem }}</p>
       }
       <ng-container *ngTemplateOutlet="cursosDaInscricao; context: { $implicit: inscricao }" />
+      <ng-container *ngTemplateOutlet="recursoDaInscricao; context: { $implicit: inscricao }" />
     </div>
     @if (acoesDe(inscricao).length > 0) {
     <div class="inscricao-lista-item__rodape">
@@ -84,6 +85,7 @@
     <p>{{ inscricao.mensagem }}</p>
     }
     <ng-container *ngTemplateOutlet="cursosDaInscricao; context: { $implicit: inscricao }" />
+    <ng-container *ngTemplateOutlet="recursoDaInscricao; context: { $implicit: inscricao }" />
     @if (acoesDe(inscricao).length > 0) {
     <div class="card__footer inscricao-card__rodape">
       <ng-container *ngTemplateOutlet="acoesDaInscricao; context: { $implicit: inscricao }" />
@@ -184,6 +186,15 @@
   </ul>
   } @else {
   <p class="u-body-sm">Curso ainda não escolhido</p>
+  }
+</ng-template>
+
+<ng-template #recursoDaInscricao let-inscricao>
+  @if (inscricao.enviada) {
+  <ptl-recurso-na-inscricao
+    [processoId]="inscricao.processoId"
+    [nomeDaInscricao]="inscricao.nome"
+  />
   }
 </ng-template>
 

@@ -1,0 +1,31 @@
+<span class="sr-only" aria-live="polite" aria-atomic="true">{{ anuncio() }}</span>
+@if (consulta.value(); as lida) {
+  @if (lida.falhou) {
+    <div class="recurso-na-inscricao">
+      <p>Não foi possível consultar o prazo de recurso.</p>
+      <a class="btn btn--secondary btn--sm" [routerLink]="caminhoDosRecursos()"
+        >Ver recursos<span class="sr-only">: inscrição em {{ nomeDaInscricao() }}</span></a
+      >
+    </div>
+  } @else if (lida.prazos.length > 0) {
+    <ul class="recurso-na-inscricao" role="list">
+      @for (prazo of lida.prazos; track prazo.id) {
+        <li>
+          <p class="recurso-na-inscricao__resultado">{{ prazo.resultado }}</p>
+          <p>{{ prazo.texto }}</p>
+          @if (prazo.envio; as envio) {
+            <p>{{ envio }}</p>
+          }
+          @if (prazo.acao; as acao) {
+            <a class="btn btn--secondary btn--sm" [routerLink]="acao.caminho"
+              >{{ acao.texto
+              }}<span class="sr-only"
+                >: {{ prazo.resultado }}, inscrição em {{ nomeDaInscricao() }}</span
+              ></a
+            >
+          }
+        </li>
+      }
+    </ul>
+  }
+}

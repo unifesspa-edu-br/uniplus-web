@@ -1,0 +1,28 @@
+/* Sem prazo a mostrar, o componente não ocupa espaço no item da lista. */
+:host {
+  display: contents;
+}
+
+.recurso-na-inscricao,
+.recurso-na-inscricao li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.recurso-na-inscricao {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recurso-na-inscricao p {
+  margin: 0;
+}
+
+.recurso-na-inscricao__resultado {
+  font-weight: var(--weight-medium);
+  color: var(--text-heading);
+}

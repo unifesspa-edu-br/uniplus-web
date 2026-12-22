@@ -30,10 +30,13 @@ export class RecursosDaInscricaoApi {
   private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
 
   /** GET `…/inscricao/recursos` — os prazos de recurso da pessoa e o que ela pode fazer em cada um. */
-  listar(processoSeletivoId: string): Observable<ApiResult<readonly RecursoDaInscricaoDto[]>> {
+  listar(
+    processoSeletivoId: string,
+    context?: HttpContext,
+  ): Observable<ApiResult<readonly RecursoDaInscricaoDto[]>> {
     return this.http.get<ApiResult<readonly RecursoDaInscricaoDto[]>>(
       this.rotas.doProcesso(processoSeletivoId, 'inscricao', 'recursos'),
-      { context: withVendorMime('recursos-da-inscricao', 1) },
+      { context: withVendorMime('recursos-da-inscricao', 1, context) },
     );
   }
 

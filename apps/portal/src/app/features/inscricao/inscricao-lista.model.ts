@@ -16,6 +16,8 @@ export interface ItemDaLista {
   readonly rotuloDaSituacao: string;
   /** O rascunho que ficou sem envio porque a API informa que o período de inscrições encerrou. */
   readonly naoEnviada: boolean;
+  /** Só a inscrição enviada recorre: a cancelada divide o processo com a que a substituiu. */
+  readonly enviada: boolean;
   readonly nome: string;
   /** Só a inscrição enviada ou cancelada tem número. */
   readonly numero: string | null;
@@ -117,6 +119,7 @@ export function itemDaLista(inscricao: MinhaInscricaoDto): ItemDaLista {
     id: inscricao.inscricaoId,
     processoId: inscricao.processoSeletivoId,
     ...situacaoDoItem(inscricao),
+    enviada: inscricao.situacao.codigo === SituacaoInscricaoCodigo.ENVIADA,
     nome: inscricao.nomeDoProcesso ?? 'Processo seletivo',
     numero: inscricao.numeroInscricao,
     mensagem: mensagemDa(inscricao),

@@ -45,6 +45,7 @@ import {
   permiteEnviar,
 } from './inscricao-lista.model';
 import { MinhasInscricoesService } from './minhas-inscricoes.service';
+import { RecursoNaInscricaoComponent } from './recursos/recurso-na-inscricao.component';
 
 /** Abaixo desta largura a lista é a forma oficial (decisão do design system). */
 const COMPACT_MEDIA_QUERY = '(max-width: 599.98px)';
@@ -151,6 +152,7 @@ function caminhoDaAcao(
     IndicadorDaLeituraDirective,
     IndisponivelPeloMotivoDirective,
     NgTemplateOutlet,
+    RecursoNaInscricaoComponent,
     SegmentedComponent,
     SpinnerComponent,
     TagComponent,
