@@ -101,7 +101,7 @@ export const comprovante = (page: Page): Locator => page.getByRole('main');
 
 /** O documento pode ter pontuação; os dígitos só provam ausência, pois podem vir de outro campo. */
 export async function digitosDoComprovante(page: Page): Promise<string> {
-  return somenteDigitos((await comprovante(page).textContent()) ?? '');
+  return somenteDigitos(await comprovante(page).innerText());
 }
 
 /** Confere o valor da linha do RG, sem considerar o texto dos outros campos. */

@@ -7,7 +7,6 @@ import type {
   FormaDoValorDoItemCodigo,
   ComprovanteDaInscricaoDto,
 } from '@uniplus/shared-data/selecao';
-import { cpfRevelavel } from '@uniplus/shared-utils';
 
 import { ComprovanteDaInscricaoComponent } from './comprovante-da-inscricao.component';
 import { comprovanteBase, FUSO } from './comprovante-da-inscricao.testing';
@@ -16,18 +15,13 @@ import { comprovanteBase, FUSO } from './comprovante-da-inscricao.testing';
   standalone: true,
   imports: [ComprovanteDaInscricaoComponent],
   template: `
-    <insc-comprovante-da-inscricao
-      [comprovante]="comprovante()"
-      [cpf]="cpf()"
-      [rotaDoEnvio]="rotaDoEnvio"
-    >
+    <insc-comprovante-da-inscricao [comprovante]="comprovante()" [rotaDoEnvio]="rotaDoEnvio">
       <a inscAcaoDaCorrecao href="#corrigir">Corrigir dados</a>
     </insc-comprovante-da-inscricao>
   `,
 })
 class Hospedeiro {
   readonly comprovante = signal(comprovanteBase());
-  readonly cpf = signal<ReturnType<typeof cpfRevelavel> | null>(null);
   readonly rotaDoEnvio = (numero: number): readonly unknown[] => ['/envio', numero];
 }
 
@@ -187,19 +181,55 @@ describe('ComprovanteDaInscricaoComponent', () => {
     expect(links).toEqual(['/envio/1']);
   });
 
-  it('mostra o CPF mascarado da API sem o revelável', () => {
+  it('sem o CPF completo da API, mostra e imprime só o mascarado, sem botão', () => {
     const { tela } = montar();
 
     expect(tela.textContent).toContain('***.598.363-**');
     expect(tela.querySelector('ui-dado-revelavel')).toBeNull();
   });
 
-  it('com o CPF revelável, usa o componente que deixa o titular conferir', () => {
+  it('com o CPF completo da API, abre mascarado na tela e sai completo no papel', () => {
     const { fixture, tela } = montar();
-    fixture.componentInstance.cpf.set(cpfRevelavel('69959836371'));
+    const base = comprovanteBase();
+    fixture.componentInstance.comprovante.set({
+      ...base,
+      candidato: { ...base.candidato, cpfCompleto: '69959836371' },
+    });
     fixture.detectChanges();
 
-    expect(tela.querySelector('ui-dado-revelavel')).not.toBeNull();
+    expect(tela.querySelector('.dado-revelavel__tela')?.textContent).not.toContain('699');
+    expect(tela.querySelector('button[aria-label="Mostrar CPF"]')).not.toBeNull();
+    expect(tela.querySelector('.dado-revelavel__papel')?.textContent).toBe('699.598.363-71');
+  });
+
+  it('com a escolha «Não», não mostra o nome social, mesmo que a API o mande', () => {
+    const { fixture, tela } = montar();
+    const base = comprovanteBase();
+    fixture.componentInstance.comprovante.set({
+      ...base,
+      candidato: { ...base.candidato, usaNomeSocial: false, nomeSocial: 'Ariel Drumond' },
+    });
+    fixture.detectChanges();
+
+    expect(tela.textContent).not.toContain('Ariel Drumond');
+  });
+
+  it.each([
+    [false, 'Não'],
+    [true, 'Sim'],
+  ])('registra a escolha do nome social (%s) como «%s»', (usaNomeSocial, escolha) => {
+    const { fixture, tela } = montar();
+    const base = comprovanteBase();
+    fixture.componentInstance.comprovante.set({
+      ...base,
+      candidato: { ...base.candidato, usaNomeSocial },
+    });
+    fixture.detectChanges();
+
+    const rotulo = [...tela.querySelectorAll('dt')].find(
+      (dt) => dt.textContent?.trim() === 'Uso do nome social',
+    );
+    expect(rotulo?.nextElementSibling?.textContent?.trim()).toBe(escolha);
   });
 
   it('projeta a ação da correção só com o prazo aberto', () => {

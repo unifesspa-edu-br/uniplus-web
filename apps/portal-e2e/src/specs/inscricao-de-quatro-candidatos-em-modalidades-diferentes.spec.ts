@@ -264,21 +264,22 @@ async function inscreverCandidato(page: Page, caso: Caso): Promise<void> {
   await conferirValidadeECpfMascarado(page, caso);
 }
 
-async function conferirDocumentosDoComprovante(page: Page, caso: Caso): Promise<void> {
-  expect(
-    await digitosDoComprovante(page),
-    'O comprovante não deve exibir CPF integral.',
-  ).not.toContain(somenteDigitos(caso.persona.cpf));
-  await conferirRgCompletoNoComprovante(page, caso.persona.rg);
-}
-
 test.describe('Inscrição de quatro candidatos em modalidades diferentes', () => {
   test.describe.configure({ retries: 0 });
   test.setTimeout(180_000);
   for (const caso of casos) {
     test(`${caso.descricao}`, async ({ page }) => {
       await inscreverCandidato(page, caso);
-      await conferirDocumentosDoComprovante(page, caso);
+      await conferirRgCompletoNoComprovante(page, caso.persona.rg);
+
+      const cpf = somenteDigitos(caso.persona.cpf);
+      expect(await digitosDoComprovante(page), 'A tela não abre com o CPF integral.').not.toContain(
+        cpf,
+      );
+      await page.emulateMedia({ media: 'print' });
+      expect(await digitosDoComprovante(page), 'O papel do titular traz o CPF integral.').toContain(
+        cpf,
+      );
     });
   }
 });

@@ -44,11 +44,7 @@
     }
     @case ('pronto') {
       @if (comprovante(); as c) {
-        <insc-comprovante-da-inscricao
-          [comprovante]="c"
-          [cpf]="cpfConferido()"
-          [rotaDoEnvio]="rotaDoEnvio()"
-        >
+        <insc-comprovante-da-inscricao [comprovante]="c" [rotaDoEnvio]="rotaDoEnvio()">
           <ng-container ngProjectAs="[inscAcaoDaCorrecao]">
             @if (acaoDaCorrecao(); as acao) {
               <ng-container *ngTemplateOutlet="acao.modelo; context: { $implicit: c }" />

@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type ApiResult, apiFailure, apiOk } from '@uniplus/shared-core/http';
 import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
-import { cpfRevelavel } from '@uniplus/shared-utils';
 
 import { AcaoDaCorrecaoDirective } from './acao-da-correcao.directive';
 import {
@@ -90,7 +89,6 @@ const falha = (status: number): ApiResult<ComprovanteDaInscricaoDto> =>
       [numero]="numero()"
       [recusas]="recusas"
       [rotaDoEnvio]="rotaDoEnvio"
-      [cpf]="cpf()"
     >
       <a inscAcaoDoDocumento href="#volta">Voltar de teste</a>
       <ng-template inscAcaoDaCorrecao let-c
@@ -102,7 +100,6 @@ const falha = (status: number): ApiResult<ComprovanteDaInscricaoDto> =>
 class Hospedeiro {
   readonly fonte = signal<FonteDoComprovante>(() => of(ok()));
   readonly numero = signal('2');
-  readonly cpf = signal<ReturnType<typeof cpfRevelavel> | null>(null);
   readonly recusas = RECUSAS;
   readonly rotaDoEnvio = (numero: number): readonly unknown[] => ['/envio', numero];
 }
@@ -315,25 +312,6 @@ describe('ComprovanteDoEnvioComponent', () => {
       expect(texto()).toContain('Sem acesso');
       expect(botaoDeTentar()).toBeUndefined();
       expect(anunciar).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('CPF', () => {
-    it('revela para o titular quando o CPF do login confere com o mascarado do comprovante', async () => {
-      const pagina = await abrir();
-      pagina.cpf.set(cpfRevelavel('69959836371'));
-      await atualizar();
-
-      expect(tela().querySelector('ui-dado-revelavel')).not.toBeNull();
-    });
-
-    it('mantém o mascarado quando o CPF é de outra pessoa', async () => {
-      const pagina = await abrir();
-      pagina.cpf.set(cpfRevelavel('11144477735'));
-      await atualizar();
-
-      expect(tela().querySelector('ui-dado-revelavel')).toBeNull();
-      expect(texto()).toContain('***.598.363-**');
     });
   });
 });

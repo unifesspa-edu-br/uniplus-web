@@ -17,14 +17,12 @@ import {
 } from '@uniplus/shared-ui/components';
 import type { ReciboDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import type { EnvioConfirmado } from '../envio-confirmado';
-import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import {
   AcaoDaCorrecaoDirective,
   ComprovanteDoEnvioComponent,
   type FonteDoComprovante,
   type RecusasDoComprovante,
 } from '@uniplus/shared-inscricao/comprovante';
-import { cpfRevelavel } from '@uniplus/shared-utils';
 
 import { MinhasInscricoesService } from '../minhas-inscricoes.service';
 import { COMPROVANTE_NAO_ENCONTRADO, recusaDoComprovante } from './recusas-do-comprovante';
@@ -54,7 +52,6 @@ const RECUSAS: RecusasDoComprovante = {
 })
 export class ComprovanteDaInscricaoPage {
   private readonly servico = inject(MinhasInscricoesService);
-  private readonly usuario = inject(UserContextService);
   private readonly injector = inject(Injector);
   private readonly info = inject(Router).currentNavigation()?.extras.info as
     | EnvioConfirmado
@@ -95,11 +92,6 @@ export class ComprovanteDaInscricaoPage {
     this.inscricaoId(),
     numero,
   ];
-  /**
-   * O CPF que o titular revela vem do login, sem consulta; só quando confere com o do comprovante,
-   * que chega mascarado.
-   */
-  protected readonly cpf = computed(() => cpfRevelavel(this.usuario.user()?.cpf));
   private anunciarConfirmacao(): void {
     if (!this.primeiraLeitura) return;
     this.primeiraLeitura = false;

@@ -1,10 +1,8 @@
 import { HttpHeaders } from '@angular/common/http';
-import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { type Observable, of } from 'rxjs';
 import { vi } from 'vitest';
-import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { type ApiResult, apiFailure, apiOk } from '@uniplus/shared-core/http';
 import {
   ExibicaoDoValorDoItemCodigo,
@@ -31,9 +29,6 @@ export const INSCRICAO_ID = '0199e000-0000-7000-8000-0000000000e1';
 export const PROCESSO = '0199e000-0000-7000-8000-0000000000d1';
 export const HASH = 'f0e1d2c3b4a5968778695a4b3c2d1e0f00112233445566778899aabbccddeeff';
 export const FUSO = { id: 'America/Belem', nome: 'Belém (PA)' };
-
-/** Fernanda Drumond, persona fictícia do portal de documentação. */
-export const CPF_DA_CONTA = '69959836371';
 
 /** O envio 2 de 2 (o que vale) de Fernanda Drumond, que prefere o nome social. */
 export const COMPROVANTE_BASE: ComprovanteDaInscricaoDto = {
@@ -64,6 +59,7 @@ export const COMPROVANTE_BASE: ComprovanteDaInscricaoDto = {
     nomeSocial: 'Ariel Drumond',
     usaNomeSocial: true,
     cpfMascarado: '***.598.363-**',
+    cpfCompleto: '69959836371',
   },
   escolhasDeCurso: {
     numeroDeOpcoesDeCurso: 1,
@@ -207,11 +203,10 @@ export interface AlteracoesDoComprovante {
   readonly formulario?: Partial<ComprovanteDaInscricaoDto['formulario']>;
 }
 
-/** A página do comprovante aberta com o serviço de leitura e a conta do titular simulados. */
+/** A página do comprovante aberta com o serviço de leitura simulado. */
 export class CenarioDoComprovante {
   /** O que cada teste muda no comprovante-base devolvido pelo serviço. */
   alteracoes: AlteracoesDoComprovante = {};
-  readonly cpfDoLogin = signal(CPF_DA_CONTA);
   readonly servico = {
     comprovante: (_: string, numero: number): Observable<ApiResult<ComprovanteDaInscricaoDto>> =>
       of(apiOk(this.comprovante(numero), 200, SEM_CABECALHOS)),
@@ -269,11 +264,7 @@ export class CenarioDoComprovante {
   private configurar(): void {
     TestBed.configureTestingModule({
       imports: [ComprovanteDaInscricaoPage],
-      providers: [
-        provideRouter([]),
-        { provide: MinhasInscricoesService, useValue: this.servico },
-        { provide: UserContextService, useValue: { user: () => ({ cpf: this.cpfDoLogin() }) } },
-      ],
+      providers: [provideRouter([]), { provide: MinhasInscricoesService, useValue: this.servico }],
     });
   }
 }
