@@ -1,4 +1,5 @@
 export { CONFIGURACAO_BASE_PATH } from './tokens';
+export { AssinantesApi, type AssinanteDto, type CadastrarAssinanteRequest } from './assinantes.api';
 export {
   AtualizarCursoCommandGrupoAreaEnem,
   CriarCursoCommandGrupoAreaEnem,
@@ -7,6 +8,7 @@ export {
   FormatoDoArquivoDoModeloCodigo,
   SituacaoDaAprovacaoCodigo,
   SituacaoDoArquivoDoModeloCodigo,
+  SituacaoDoCadastroDeAssinanteCodigo,
   SituacaoDoModeloDeDocumentoCodigo,
 } from './schema';
 export {
