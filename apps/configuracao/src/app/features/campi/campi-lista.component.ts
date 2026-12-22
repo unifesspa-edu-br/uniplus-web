@@ -3,10 +3,11 @@ import { CampusDto } from '@uniplus/shared-data/configuracao';
 import {
   EmptyStateComponent,
   IconButtonComponent,
+  IndisponivelPeloMotivoDirective,
   PagerComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
-import { devolverFocoDaLista } from '../../shared/foco';
+import { MOTIVO_DA_ATUALIZACAO_DA_LISTA, devolverFocoDaLista } from '../../shared/foco';
 
 type Acao = 'editar' | 'remover';
 
@@ -16,7 +17,13 @@ const VERBO_DA_ACAO: Readonly<Record<Acao, string>> = { editar: 'Editar', remove
 @Component({
   selector: 'cfg-campi-lista',
   standalone: true,
-  imports: [EmptyStateComponent, IconButtonComponent, PagerComponent, SpinnerComponent],
+  imports: [
+    EmptyStateComponent,
+    IconButtonComponent,
+    IndisponivelPeloMotivoDirective,
+    PagerComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './campi-lista.component.html',
 })
@@ -26,6 +33,8 @@ export class CampiListaComponent {
   /** Há escrita em curso, de qualquer tipo. */
   readonly gravando = input.required<boolean>();
   readonly removendo = input.required<boolean>();
+  /** A lista está sendo relida depois de uma gravação. */
+  readonly atualizando = input.required<boolean>();
   /** Texto da região de status: o resultado da remoção, que o diálogo já não está aberto para dizer. */
   readonly anuncioDoResultado = input.required<string>();
   readonly mensagemDeErro = input.required<string | null>();
@@ -38,7 +47,9 @@ export class CampiListaComponent {
   readonly anterior = output<void>();
   readonly proximo = output<void>();
 
-  protected readonly indisponivel = computed(() => this.carregando() || this.removendo());
+  protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
+  protected readonly motivo = MOTIVO_DA_ATUALIZACAO_DA_LISTA;
+  protected readonly idDoMotivo = 'cfg-campi-motivo-da-atualizacao';
 
   private readonly foco = devolverFocoDaLista({
     gravando: this.gravando,
@@ -48,11 +59,13 @@ export class CampiListaComponent {
   });
 
   protected pedirCadastro(): void {
+    if (this.gravando()) return;
     this.foco.registrar(null);
     this.cadastrar.emit();
   }
 
   protected acionar(acao: Acao, campus: CampusDto): void {
+    if (this.indisponivel()) return;
     this.foco.registrar({ acao, id: campus.id });
     (acao === 'editar' ? this.editar : this.remover).emit(campus);
   }

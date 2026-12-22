@@ -87,7 +87,7 @@ export class CampiStore {
   /** Volta à primeira página, para a lista refletir o que acabou de ser gravado. */
   recarregar(): void {
     if (this.pagina() === undefined) {
-      this.lista.reload();
+      this.lista.reler();
     } else {
       this.pagina.set(undefined);
     }

@@ -29,7 +29,7 @@ export class CampiPage {
   protected readonly leitura = acompanharLeitura({
     falha: this.store.mensagemDeErro,
     pendente: this.store.carregando,
-    indisponivel: this.edicao.removendo,
+    indisponivel: this.edicao.gravando,
     recarregar: () => this.store.tentarNovamente(),
     destino: () => document.getElementById('cfg-campi-list-title'),
   });

@@ -1,5 +1,8 @@
 import { Signal, effect, signal, untracked } from '@angular/core';
 
+/** O motivo das ações indisponíveis enquanto a lista é relida. */
+export const MOTIVO_DA_ATUALIZACAO_DA_LISTA = 'Aguarde a atualização da lista terminar.';
+
 /** A espera pela recarga da lista que segue uma escrita. */
 export interface EsperaDeRecarga {
   /** `true` do pedido de recarga até a lista terminar de ser lida, com sucesso ou falha. */

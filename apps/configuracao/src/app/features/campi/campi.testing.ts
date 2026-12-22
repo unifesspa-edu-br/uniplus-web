@@ -100,9 +100,15 @@ export class PaginaDeCampi {
   }
 
   static async montar(): Promise<PaginaDeCampi> {
+    const pagina = PaginaDeCampi.montarSemResposta();
+    await pagina.responderLista();
+    return pagina;
+  }
+
+  /** A página criada com a primeira consulta da lista ainda em andamento. */
+  static montarSemResposta(): PaginaDeCampi {
     const pagina = new PaginaDeCampi();
     pagina.fixture.detectChanges();
-    await pagina.responderLista();
     return pagina;
   }
 

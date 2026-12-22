@@ -46,9 +46,9 @@ test.describe('Campus — escritas', () => {
     await dialogo.getByRole('button', { name: 'Remover', exact: true }).click();
     liberar();
     await expect(dialogo).toBeHidden();
-    await expect(page.locator('.panel-head .sr-only[role="status"]')).toHaveText(
-      'Campus MARABA removido.',
-    );
+    await expect(
+      page.locator('.panel-head .sr-only[role="status"]').filter({ hasText: 'removido' }),
+    ).toHaveText('Campus MARABA removido.');
     await expect(titulo(page)).toBeFocused();
   });
 

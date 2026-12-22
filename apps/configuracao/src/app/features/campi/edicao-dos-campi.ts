@@ -34,6 +34,7 @@ import {
   abrirNoFormulario,
   travarEnquantoAguardaReenvio,
 } from '../../shared/escrita';
+import { aguardarRecarga } from '../../shared/foco';
 
 type ModoFormulario = 'criar' | 'editar';
 
@@ -54,8 +55,14 @@ export class EdicaoDosCampi {
 
   readonly form = criarFormularioDeCampus();
   private readonly escrita = signal<Escrita | null>(null);
-  /** Há escrita em curso, de qualquer tipo: enquanto durar, outra não parte. */
-  readonly gravando = computed(() => this.escrita() !== null);
+  private readonly recarga = aguardarRecarga(
+    this.store.carregando,
+    computed(() => this.store.mensagemDeErro() !== null),
+  );
+  /** Há escrita em curso ou a lista ainda não refletiu o que foi gravado: outra não parte. */
+  readonly gravando = computed(() => this.escrita() !== null || this.recarga.aguardando());
+  /** A lista está sendo relida depois de uma gravação. */
+  readonly atualizando = this.recarga.aguardando;
   /** O formulário está sendo enviado. */
   readonly salvando = computed(() => this.escrita() === 'salvando');
   /** Uma remoção está em curso; o formulário não foi enviado. */
@@ -100,12 +107,18 @@ export class EdicaoDosCampi {
   }
 
   abrirCadastro(): void {
+    if (this.gravando()) {
+      return;
+    }
     this.modo.set('criar');
     this.campusEmEdicaoId.set(null);
     this.abrir('novo', CAMPUS_EM_BRANCO);
   }
 
   abrirEdicao(campus: CampusDto): void {
+    if (this.gravando()) {
+      return;
+    }
     this.modo.set('editar');
     this.campusEmEdicaoId.set(campus.id);
     this.abrir(campus.id, valoresDoCampus(campus));
@@ -126,6 +139,9 @@ export class EdicaoDosCampi {
   }
 
   pedirRemocao(campus: CampusDto): void {
+    if (this.gravando()) {
+      return;
+    }
     this.resultadoDaRemocao.set('');
     this.erroDaRemocao.set(null);
     this.campusParaRemover.set(campus);
@@ -156,6 +172,11 @@ export class EdicaoDosCampi {
     this.notifications.success('Campus removido', campus.sigla);
     this.confirmando.set(false);
     this.campusParaRemover.set(null);
+    this.recarregar();
+  }
+
+  private recarregar(): void {
+    this.recarga.iniciar();
     this.store.recarregar();
   }
 
@@ -169,8 +190,8 @@ export class EdicaoDosCampi {
     }
     this.escrita.set(tipo);
     operacao.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
-      this.escrita.set(null);
       aoConcluir(result);
+      this.escrita.set(null);
     });
   }
 
@@ -211,7 +232,7 @@ export class EdicaoDosCampi {
     this.notifications.success(this.modo() === 'criar' ? 'Campus criado' : 'Campus atualizado');
     this.aberto.set(false);
     this.erroDoEndereco.set(null);
-    this.store.recarregar();
+    this.recarregar();
   }
 
   private aplicarFalha(problem: ProblemDetails): void {
