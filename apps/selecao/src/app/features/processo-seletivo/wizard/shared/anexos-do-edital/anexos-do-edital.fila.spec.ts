@@ -1,3 +1,5 @@
+import { SELECAO_BASE_PATH as BASE_DA_LEITURA } from '@uniplus/shared-data/selecao';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -55,6 +57,8 @@ describe('AnexosDoEditalComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AnexosDoEditalComponent],
       providers: [
+        LeituraDoAtoPublicado,
+        { provide: BASE_DA_LEITURA, useValue: 'http://localhost:5000' },
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,

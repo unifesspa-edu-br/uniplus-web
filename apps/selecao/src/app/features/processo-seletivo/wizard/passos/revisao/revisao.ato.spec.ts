@@ -65,6 +65,20 @@ describe('RevisaoPassoComponent — ato e período', () => {
       await flushProntidaoVerde(cenario);
       fixture.detectChanges();
 
+      controller.expectOne(ROTA_SNAPSHOT).flush(
+        {
+          status: 422,
+          title: 'Versão ausente',
+          code: 'uniplus.selecao.snapshot.vigente_ausente',
+        },
+        {
+          status: 422,
+          statusText: 'Versão ausente',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+      await flushMicrotasks();
+
       expect(valorDaLinha('Número do ato')).toBe('Não informado');
       expect(valorDaLinha('Tipo de ato')).toBe('Portaria (PORTARIA)');
     });
@@ -74,7 +88,7 @@ describe('RevisaoPassoComponent — ato e período', () => {
       store.remoteSnapshot.set(PROCESSO_DTO_MINIMO as never);
       await criarProcesso(cenario);
       await flushProntidaoVerde(cenario);
-      controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+      controller.match(ROTA_SNAPSHOT).forEach((pedido) => pedido.flush(SNAPSHOT_DTO));
       await flushMicrotasks();
       fixture.detectChanges();
       controller.expectOne(ROTA_ATOS).flush([]);

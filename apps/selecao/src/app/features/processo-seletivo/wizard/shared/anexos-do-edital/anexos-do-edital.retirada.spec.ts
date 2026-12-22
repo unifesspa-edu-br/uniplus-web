@@ -1,3 +1,5 @@
+import { SELECAO_BASE_PATH as BASE_DA_LEITURA } from '@uniplus/shared-data/selecao';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -36,6 +38,8 @@ beforeEach(() => {
   TestBed.configureTestingModule({
     imports: [AnexosDoEditalComponent],
     providers: [
+      LeituraDoAtoPublicado,
+      { provide: BASE_DA_LEITURA, useValue: 'http://localhost:5000' },
       ProcessoSeletivoStore,
       provideHttpClient(),
       { provide: PermissoesService, useValue: { tem: () => true } },
@@ -108,6 +112,8 @@ describe('retirada guardada no servidor', () => {
     TestBed.configureTestingModule({
       imports: [AnexosDoEditalComponent],
       providers: [
+        LeituraDoAtoPublicado,
+        { provide: BASE_DA_LEITURA, useValue: 'http://localhost:5000' },
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,

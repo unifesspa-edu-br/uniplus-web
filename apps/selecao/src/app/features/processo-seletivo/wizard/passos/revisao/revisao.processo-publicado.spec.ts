@@ -55,6 +55,12 @@ describe('RevisaoPassoComponent', () => {
       return (fixture.nativeElement as HTMLElement).textContent ?? '';
     }
 
+    function responderDuasLeituras(): void {
+      const pedidos = controller.match(ROTA_SNAPSHOT);
+      expect(pedidos).toHaveLength(2);
+      pedidos.forEach((pedido) => pedido.flush(SNAPSHOT_DTO));
+    }
+
     /** Responde a consulta dos atos do processo, de onde vêm os anexos que a versão publicou. */
     async function responderAtos(anexos: readonly DocumentoDoAtoDto[] = []): Promise<void> {
       controller
@@ -66,7 +72,7 @@ describe('RevisaoPassoComponent', () => {
 
     it('lê o ato vigente pelo snapshot e o mostra como texto, sem o formulário', async () => {
       await abrirPublicado();
-      controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+      responderDuasLeituras();
       await flushMicrotasks();
       fixture.detectChanges();
 
@@ -85,7 +91,7 @@ describe('RevisaoPassoComponent', () => {
     it('mostra a falha da leitura com "Tentar novamente", que lê de novo', async () => {
       cenario.respostaDoAto = of(errorResult(mockProblemDetails({ status: 503 })));
       await abrirPublicado();
-      controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+      responderDuasLeituras();
       await flushMicrotasks();
       fixture.detectChanges();
 
@@ -106,7 +112,7 @@ describe('RevisaoPassoComponent', () => {
 
     it('mostra para leitura os anexos que o ato da versão vigente publicou', async () => {
       await abrirPublicado();
-      controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+      responderDuasLeituras();
       await flushMicrotasks();
       fixture.detectChanges();
       await responderAtos([
@@ -141,7 +147,8 @@ describe('RevisaoPassoComponent', () => {
       fixture.detectChanges();
       await flushMicrotasks();
 
-      controller.expectNone(ROTA_SNAPSHOT);
+      controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+      await flushMicrotasks();
       expect(cenario.atosLidos).toEqual([SNAPSHOT_DTO.atoId]);
       await responderAtos();
     });
@@ -161,7 +168,23 @@ describe('RevisaoPassoComponent', () => {
       await flushProntidaoVerde(cenario);
       fixture.detectChanges();
 
-      controller.expectNone(ROTA_SNAPSHOT);
+      if (status === SituacaoDoProcessoSeletivoCodigo.RASCUNHO) {
+        controller.expectNone(ROTA_SNAPSHOT);
+      } else {
+        controller.expectOne(ROTA_SNAPSHOT).flush(
+          {
+            status: 422,
+            title: 'Versão ausente',
+            code: 'uniplus.selecao.snapshot.vigente_ausente',
+          },
+          {
+            status: 422,
+            statusText: 'Versão ausente',
+            headers: { 'Content-Type': 'application/problem+json' },
+          },
+        );
+        await flushMicrotasks();
+      }
       expect(cenario.atosLidos).toEqual([]);
       const tela = fixture.nativeElement as HTMLElement;
       // Rascunho a edita; cancelado e encerrado a leem como texto, sem campo.

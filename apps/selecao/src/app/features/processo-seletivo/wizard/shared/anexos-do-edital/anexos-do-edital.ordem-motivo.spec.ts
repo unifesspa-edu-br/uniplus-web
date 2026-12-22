@@ -1,3 +1,5 @@
+import { SELECAO_BASE_PATH as BASE_DA_LEITURA } from '@uniplus/shared-data/selecao';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -58,6 +60,8 @@ describe('motivos da indisponibilidade da ordem dos anexos', () => {
     await TestBed.configureTestingModule({
       imports: [AnexosDoEditalComponent],
       providers: [
+        LeituraDoAtoPublicado,
+        { provide: BASE_DA_LEITURA, useValue: 'http://localhost:5000' },
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,

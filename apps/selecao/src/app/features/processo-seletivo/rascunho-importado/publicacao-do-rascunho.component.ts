@@ -24,6 +24,7 @@ import { PublicacaoDoProcesso } from '../wizard/passos/revisao/servicos/publicac
 import { AtoDaPublicacaoComponent } from '../wizard/passos/revisao/secoes/ato-da-publicacao.component';
 import { AcaoDePublicarRascunhoComponent } from './acao-de-publicar-rascunho.component';
 import { RecusasDaPublicacaoComponent } from '../wizard/passos/revisao/secoes/recusas-da-publicacao.component';
+import { LeituraDoAtoPublicado } from '../wizard/shared/leitura-do-ato-publicado';
 
 type Estado =
   | { tipo: 'carregando' | 'permitido' | 'sem_permissao' | 'falha' }
@@ -40,6 +41,7 @@ type Estado =
     AcaoDePublicarRascunhoComponent,
   ],
   templateUrl: './publicacao-do-rascunho.component.html',
+  providers: [LeituraDoAtoPublicado],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicacaoDoRascunhoComponent {

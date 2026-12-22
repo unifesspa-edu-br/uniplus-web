@@ -154,6 +154,13 @@ export const ATO_DO_PROCESSO: AtoDoProcessoDto = {
   anexos: [],
 };
 
+export async function responderEditalPublicado(controller: HttpTestingController): Promise<void> {
+  controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
+  await flushMicrotasks();
+  controller.expectOne(ROTA_ATOS).flush([ATO_DO_PROCESSO]);
+  await flushMicrotasks();
+}
+
 export const ATO_PUBLICADO: AtoNormativoDto = {
   id: SNAPSHOT_DTO.atoId,
   orgao: 'CEPS/Unifesspa',

@@ -1,7 +1,7 @@
 <div class="step-card upload-section anexos-edital">
   <p class="label" id="anexos-edital-titulo" tabindex="-1">Anexos do edital</p>
 
-  @if (!publicado()) {
+  @if (usaRascunho()) {
     <ui-falha-de-leitura
       titulo="Anexos do edital"
       [idMensagem]="idsDoMotivo.falha"
@@ -12,16 +12,28 @@
         Lendo os anexos do edital…
       </p>
     }
-    @if (lista.estado() === 'lida' && anexos().length === 0) {
+    @if (
+      lista.estado() === 'lida' &&
+      anexos().length === 0 &&
+      !(store.emConsulta() && publicados()?.estado === 'naoConfirmada')
+    ) {
       <p class="step-hint">Nenhum anexo no edital.</p>
     }
   }
   @if (store.emConsulta()) {
-    @if (publicado()) {
-      <ui-falha-de-leitura titulo="Anexos publicados" [leitura]="leituraDosPublicados" />
+    @if (publicados()?.estado === 'naoConfirmada') {
+      <p class="step-hint">
+        A publicação ainda não pôde ser confirmada. Recarregue a página para conferir os anexos do
+        edital.
+      </p>
+      @if (listaDeConsulta().length > 0) {
+        <p class="step-hint">A lista abaixo é a dos anexos enviados nesta tela.</p>
+      }
+    }
+    @if (!usaRascunho()) {
       @switch (publicados()?.estado) {
         @case ('lendo') {
-          <p class="step-hint" [uiIndicadorDaLeitura]="leituraDosPublicados">
+          <p class="step-hint" aria-busy="true" [uiIndicadorDaLeitura]="leituraDosPublicados">
             Lendo os anexos publicados…
           </p>
         }
@@ -29,9 +41,6 @@
           @if (listaDeConsulta().length === 0) {
             <p class="step-hint">A versão vigente do edital não tem anexos.</p>
           }
-        }
-        @case (undefined) {
-          <p class="step-hint" role="status">Os anexos aparecem quando o ato publicado for lido.</p>
         }
       }
     }

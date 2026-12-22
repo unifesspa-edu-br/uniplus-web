@@ -42,6 +42,7 @@ import { ConferenciaDaPublicacao } from './servicos/conferencia-da-publicacao.se
 import { PublicacaoDoProcesso } from './servicos/publicacao-do-processo.service';
 import { PROVIDERS_DA_PUBLICACAO } from './providers-da-publicacao';
 import { envioEmAndamento } from '../../shared/anexos-do-edital/anexos-do-edital';
+import { LeituraDoAtoPublicado } from '../../shared/leitura-do-ato-publicado';
 
 const TAMANHO_DO_HASH_ABREVIADO = 12;
 
@@ -80,6 +81,7 @@ function contagemEmTexto(quantidade: number, singular: string, plural: string): 
     provePassoDoWizard(RevisaoPassoComponent),
     ...PROVIDERS_DA_PUBLICACAO,
     CatalogoDasRegrasDoPreenchimento,
+    LeituraDoAtoPublicado,
   ],
 })
 export class RevisaoPassoComponent {

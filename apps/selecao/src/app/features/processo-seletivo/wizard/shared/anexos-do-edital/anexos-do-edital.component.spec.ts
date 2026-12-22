@@ -1,9 +1,8 @@
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
+import { ATO_DO_PROCESSO } from '../../passos/revisao/revisao.testing';
+import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-  type TestRequest,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
@@ -18,57 +17,24 @@ import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respost
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { documentoConfirmado } from '../anexo-edital/anexo-edital.testing';
 import { AnexosDoEditalComponent } from './anexos-do-edital.component';
-import { anexoDoServidor } from './anexos-do-edital.component.testing';
-const BASE = 'http://localhost:5000';
-const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
-const DOCUMENTO_A = '01960000-0000-7000-0000-0000000005d1';
-const DOCUMENTO_B = '01960000-0000-7000-0000-0000000005d2';
-const URL_A = 'http://localhost:9000/uniplus-selecao/anexos/a?X-Amz-Signature=a';
-const URL_B = 'http://localhost:9000/uniplus-selecao/anexos/b?X-Amz-Signature=b';
-const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-const ATO_ID = '01960000-0000-7000-0000-0000000005e1';
-const ATO_DA_RETIFICACAO = '01960000-0000-7000-0000-0000000005e2';
-const ROTA_ATOS = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/atos`;
-const ROTA_DOCUMENTOS = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar`;
-function arquivo(nome: string): File {
-  return new File([new Uint8Array(2048).fill(37)], nome);
-}
-function tick(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
-}
-function problema(status: number, code: string, title: string) {
-  return {
-    body: { type: 'about:blank', title, status, code, traceId: 'trace-1' },
-    opts: {
-      status,
-      statusText: title,
-      headers: { 'Content-Type': 'application/problem+json' },
-    },
-  };
-}
-function iniciacao(documentoAPublicarId: string, urlUpload: string, contentTypeExigido: string) {
-  return {
-    documentoAPublicarId,
-    urlUpload,
-    contentTypeExigido,
-    expiraEm: new Date(Date.now() + 900_000).toISOString(),
-  };
-}
-function registrarNoServidor(confirmacao: TestRequest, nomeArquivo: string): void {
-  const documentoId = confirmacao.request.url.split('/').at(-2) ?? '';
-  servidor.push(anexoDoServidor(documentoId, nomeArquivo, servidor.length + 1));
-}
-async function confirmarAnexo(
-  controller: HttpTestingController,
-  confirmacao: TestRequest,
-  documento: ReturnType<typeof documentoConfirmado>,
-  nomeArquivo: string,
-): Promise<void> {
-  registrarNoServidor(confirmacao, nomeArquivo);
-  confirmacao.flush(documento);
-  await tick();
-  controller.expectNone((r) => r.method === 'GET' && r.url === ROTA_DOCUMENTOS);
-}
+import {
+  BASE,
+  PROCESSO_ID,
+  DOCUMENTO_A,
+  DOCUMENTO_B,
+  URL_A,
+  URL_B,
+  DOCX,
+  ATO_ID,
+  ATO_DA_RETIFICACAO,
+  ROTA_ATOS,
+  ROTA_DOCUMENTOS,
+  arquivo,
+  tick,
+  problema,
+  iniciacao,
+  confirmarAnexo,
+} from './anexos-do-edital.component.testing';
 let servidor: AnexoDoEditalDto[] = [];
 describe('AnexosDoEditalComponent', () => {
   let fixture: ComponentFixture<AnexosDoEditalComponent>;
@@ -82,6 +48,7 @@ describe('AnexosDoEditalComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AnexosDoEditalComponent],
       providers: [
+        LeituraDoAtoPublicado,
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,
@@ -160,7 +127,7 @@ describe('AnexosDoEditalComponent', () => {
     await tick();
     controller.expectNone(ROTA_DOCUMENTOS);
     await confirmarAnexo(
-      controller,
+      { servidor, controller },
       controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_A}/confirmacao`),
       documentoConfirmado(DOCUMENTO_A, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
       'cronograma.pdf',
@@ -176,7 +143,7 @@ describe('AnexosDoEditalComponent', () => {
     controller.expectOne(URL_B).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
     await confirmarAnexo(
-      controller,
+      { servidor, controller },
       controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_B}/confirmacao`),
       documentoConfirmado(DOCUMENTO_B, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
       'modelo.docx',
@@ -240,7 +207,7 @@ describe('AnexosDoEditalComponent', () => {
     controller.expectOne(URL_B).flush(null, { headers: { ETag: 'etag-do-arquivo' } });
     await tick();
     await confirmarAnexo(
-      controller,
+      { servidor, controller },
       controller.expectOne(`${ROTA_DOCUMENTOS}/${DOCUMENTO_B}/confirmacao`),
       documentoConfirmado(DOCUMENTO_B, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
       'b.pdf',
@@ -262,7 +229,7 @@ describe('AnexosDoEditalComponent', () => {
     await tick();
     controller.expectNone(ROTA_DOCUMENTOS);
     await confirmarAnexo(
-      controller,
+      { servidor, controller },
       controller.expectOne(confirmacao),
       documentoConfirmado(DOCUMENTO_A, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
       'a.pdf',
@@ -311,16 +278,23 @@ describe('AnexosDoEditalComponent', () => {
     expect(anexos()).toEqual([]);
   });
   it('fica com a resposta da leitura mais nova quando a antiga chega depois', async () => {
-    fixture.componentRef.setInput('publicado', true);
-    fixture.componentRef.setInput('atoId', ATO_ID);
+    store.remoteSnapshot.set({
+      situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO },
+    } as never);
     fixture.detectChanges();
+    controller
+      .expectOne(`${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/snapshot-vigente`)
+      .flush({ atoId: ATO_ID });
     await tick();
     const primeira = controller.expectOne(ROTA_ATOS);
-    fixture.componentRef.setInput('atoId', ATO_DA_RETIFICACAO);
+    store.geracao.update((valor) => valor + 1);
     fixture.detectChanges();
+    controller
+      .expectOne(`${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/snapshot-vigente`)
+      .flush({ atoId: ATO_DA_RETIFICACAO });
     await tick();
     const segunda = controller.expectOne(ROTA_ATOS);
-    segunda.flush([{ id: ATO_DA_RETIFICACAO, anexos: [] }]);
+    segunda.flush([{ ...ATO_DO_PROCESSO, id: ATO_DA_RETIFICACAO, anexos: [] }]);
     await tick();
     expect(componente.publicados()?.estado).toBe('lido');
     primeira.flush(null, { status: 500, statusText: 'x' });
@@ -328,9 +302,13 @@ describe('AnexosDoEditalComponent', () => {
     expect(componente.publicados()?.estado).toBe('lido');
   });
   it('sobe a espera dos anexos publicados antes da resposta e a derruba junto da falha', async () => {
-    fixture.componentRef.setInput('publicado', true);
-    fixture.componentRef.setInput('atoId', ATO_ID);
+    store.remoteSnapshot.set({
+      situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO },
+    } as never);
     fixture.detectChanges();
+    controller
+      .expectOne(`${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/snapshot-vigente`)
+      .flush({ atoId: ATO_ID });
     await tick();
     expect(componente.leituraDosPublicados.pendente()).toBe(true);
     controller.expectOne(ROTA_ATOS).flush(null, { status: 500, statusText: 'x' });
@@ -345,7 +323,7 @@ describe('AnexosDoEditalComponent', () => {
       await tick();
       const { confirmacao } = await iniciarEEnviar(DOCUMENTO_A, URL_A, 'application/pdf');
       await confirmarAnexo(
-        controller,
+        { servidor, controller },
         controller.expectOne(confirmacao),
         documentoConfirmado(DOCUMENTO_A, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
         'cronograma.pdf',
