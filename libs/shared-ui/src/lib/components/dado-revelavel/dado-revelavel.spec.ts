@@ -86,18 +86,48 @@ describe('DadoRevelavelComponent', () => {
     expect(anuncio(host)).toBe('');
   });
 
-  it('o papel recebe o dado mascarado mesmo quando revelado na tela', () => {
+  it('por padrão o papel sai mascarado mesmo quando revelado na tela', () => {
     const host = render({});
     alternar(host);
 
     const papel = host.querySelector('.dado-revelavel__papel');
     expect(papel?.textContent).toBe('***.598.363-**');
-    expect(papel?.getAttribute('aria-hidden')).toBe('true');
+    expect(papel?.getAttribute('aria-hidden')).toBeNull();
     expect(papel?.classList.contains('u-print-only')).toBe(true);
     expect(host.querySelector('.dado-revelavel__tela')?.classList.contains('u-no-print')).toBe(
       true,
     );
     expect(botao(host)?.classList.contains('u-no-print')).toBe(true);
+  });
+
+  it.each(['texto', 'campo'])(
+    'na aparência %s, o que o leitor de tela ouve na tela não vai para o papel',
+    (aparencia) => {
+      const host = render({ aparencia });
+      alternar(host);
+      alternar(host);
+
+      const soDaTela = [...host.querySelectorAll('.sr-only')];
+      expect(soDaTela.length).toBeGreaterThan(0);
+      expect(soDaTela.every((elemento) => elemento.closest('.u-no-print') !== null)).toBe(true);
+    },
+  );
+
+  it('com o papel completo, imprime o dado inteiro, revelado ou não na tela', () => {
+    const host = render({ papel: 'completo' });
+    const papel = (): string => host.querySelector('.dado-revelavel__papel')?.textContent ?? '';
+
+    expect(tela(host)).not.toContain('699');
+    expect(papel()).toBe('699.598.363-71');
+    alternar(host);
+    alternar(host);
+    expect(papel()).toBe('699.598.363-71');
+  });
+
+  it('com o papel completo e o dado sem os 11 dígitos, imprime tudo oculto', () => {
+    const host = render({ papel: 'completo', dado: cpfRevelavel('6995983637') });
+
+    expect(host.querySelector('.dado-revelavel__papel')?.textContent).toBe('***.***.***-**');
   });
 
   it('sem os 11 dígitos, oculta tudo e não oferece o botão', () => {
