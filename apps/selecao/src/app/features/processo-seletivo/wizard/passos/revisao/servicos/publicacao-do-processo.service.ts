@@ -39,8 +39,10 @@ import {
   RespostaDescartada,
 } from '../../../shared/gravacao/gravacao-no-passo';
 import { recusaDoServidor } from '../../../shared/gravacao/recusa-do-servidor';
+import { resumoDaGravacaoRecusada } from '../../../shared/recusas/texto-da-recusa-no-resumo';
 import { CatalogoDeFases } from '../../cronograma/catalogos/catalogo-de-fases.service';
 import { comoComandoDePublicacao } from '../comando-de-publicacao';
+import { lugarDaCausaNaPublicacao } from '../lugar-da-causa-na-publicacao';
 import { ConferenciaDaPublicacao } from './conferencia-da-publicacao.service';
 
 /**
@@ -256,8 +258,20 @@ export class PublicacaoDoProcesso {
     this.store.publicacaoNaoConfirmada.set(semResposta);
     if (ehGeoIndisponivel(problem)) return recusaDoServidor(problem, [MENSAGEM_GEO_INDISPONIVEL]);
     const titulo = tituloDaFalhaParaExibir(problem);
-    if (!semResposta) this.registrarRecusaConclusiva(problem, titulo);
-    return recusaDoServidor(problem, [titulo]);
+    if (semResposta) return recusaDoServidor(problem, [titulo]);
+    this.registrarRecusaConclusiva(problem, titulo);
+    return recusaDoServidor(problem, this.linhasDaRecusa(problem, titulo));
+  }
+
+  /** Uma linha por causa; o título fica sozinho quando o texto do servidor não pode ser exibido. */
+  private linhasDaRecusa(problem: ProblemDetails, titulo: string): string[] {
+    if (!textoDoServidorPodeSerExibido(problem)) return [titulo];
+    const lugar = lugarDaCausaNaPublicacao(
+      this.store.draft().cronograma,
+      (tipoFaseId) => this.catalogoDeFases.fasePorId().get(tipoFaseId)?.nome,
+    );
+    const raiz = { doCodigo: null, motivo: () => titulo };
+    return resumoDaGravacaoRecusada(problem, raiz, lugar, 'causas recebidas');
   }
 
   /**

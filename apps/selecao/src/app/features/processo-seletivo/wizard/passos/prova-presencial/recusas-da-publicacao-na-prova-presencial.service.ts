@@ -21,7 +21,9 @@ function eCampoDaProvaPresencial(campoOriginal: string): boolean {
   return campo.toLowerCase().startsWith('provapresencial');
 }
 
-export function eRecusaDaProvaPresencial(recusa: RecusaDaPublicacao): boolean {
+export function eRecusaDaProvaPresencial(
+  recusa: Pick<RecusaDaPublicacao, 'campo' | 'codigo'>,
+): boolean {
   return eCampoDaProvaPresencial(recusa.campo) || recusa.codigo.startsWith('ProvaPresencial.');
 }
 

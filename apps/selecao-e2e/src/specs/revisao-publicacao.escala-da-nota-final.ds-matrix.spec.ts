@@ -7,6 +7,7 @@ import {
   mockarPublicacaoComEscalaPendente,
 } from '../support/api-da-publicacao-com-escala-pendente';
 import { mockarProcesso, prepararARevisao } from '../support/api-da-revisao';
+import { conferirCaixaDaRecusa } from '../support/caixa-da-recusa-do-passo';
 import { identificadoresDe } from '../support/medicoes-do-passo';
 import { irAoPasso } from '../support/navega-passo';
 
@@ -87,6 +88,11 @@ test.describe('Revisão e publicação — escala da nota final, matriz DS @ds',
     await page.getByRole('button', { name: 'Publicar' }).click();
     await confirmarAPublicacao(page);
 
+    const caixa = page.locator('.step-error');
+    await expect(caixa.getByRole('listitem')).toHaveText([
+      `${CAUSA_DA_ESCALA_PENDENTE.message} (código ${CAUSA_DA_ESCALA_PENDENTE.code})`,
+    ]);
+    await conferirCaixaDaRecusa(caixa);
     // O checklist da primeira leitura não trazia pendência: o item vem da releitura depois da recusa.
     await expect(
       page.locator('.revisao-list').getByText('Escala da nota final (fórmula local)'),
