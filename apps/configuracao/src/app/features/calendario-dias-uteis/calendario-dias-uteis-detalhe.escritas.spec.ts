@@ -288,7 +288,7 @@ describe('CalendarioDiasUteisDetalhePage — inclusão de dia não útil', () =>
       expect(p.sucessos).toHaveBeenCalledWith('Dia não útil adicionado');
       expect(p.edicao.aberto()).toBe(false);
       expect(p.selecao.painelAberto()).toBe(false);
-      expect(p.fixture.nativeElement.querySelector('.list-state__loading')).toBeNull();
+      expect(p.fixture.nativeElement.textContent).not.toContain('Carregando calendário');
       expect(
         p.fixture.nativeElement.querySelectorAll('button.cfg-calendario-mensal__dia').length,
       ).toBe(diasAntes);
