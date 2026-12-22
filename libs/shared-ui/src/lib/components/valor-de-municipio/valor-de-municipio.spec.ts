@@ -7,7 +7,7 @@ import type { ApiResult } from '@uniplus/shared-core/http';
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
 
 import { ComboboxComponent, type UiComboboxGroup } from '../combobox/combobox';
-import { MARABA } from './valor-de-municipio.testing';
+import { MARABA, montarCampoDeMunicipio } from './valor-de-municipio.testing';
 import {
   BUSCA_DE_MUNICIPIOS,
   ESPERA_DA_DIGITACAO_MS,
@@ -228,5 +228,23 @@ describe('os grupos que o campo de município entrega à lista', () => {
       opcaoDe(SALVADOR, 'Salvador da Bahia (BA)'),
       opcaoDe(MARABA),
     ]);
+  });
+});
+
+describe('o campo de município antes da busca', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: BUSCA_DE_MUNICIPIOS, useValue: () => of({ ok: true as const, data: [] }) },
+      ],
+    }),
+  );
+
+  it.each([false, true])('pede o nome do município, sem contagem (vários: %s)', (multiplo) => {
+    const { nativo } = montarCampoDeMunicipio(multiplo);
+
+    expect(nativo.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      'Digite o nome do município para buscar.',
+    );
   });
 });

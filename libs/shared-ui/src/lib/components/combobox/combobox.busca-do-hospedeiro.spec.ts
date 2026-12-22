@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ComboboxComponent, type UiComboboxGroup } from './combobox';
+import { digitar, montarSolto } from './combobox.setup';
 
 @Component({
   standalone: true,
@@ -44,43 +45,46 @@ describe('ComboboxComponent com a busca do hospedeiro', () => {
   });
 });
 
-describe('ComboboxComponent com lista local', () => {
-  it('mantém a contagem inicial quando não há busca externa', async () => {
-    await TestBed.configureTestingModule({ imports: [ComboboxComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(ComboboxComponent);
-    fixture.componentRef.setInput('rotulo', 'Municípios');
-    fixture.componentRef.setInput('grupos', [
-      { label: '', options: [{ value: '1504208', label: 'Marabá (PA)' }] },
-    ]);
-    fixture.componentRef.setInput('textoSemBusca', 'Digite o nome do município para buscar.');
-    fixture.detectChanges();
+const ORIENTACAO = 'Digite o nome do município para buscar.';
+const UM_MUNICIPIO: readonly UiComboboxGroup[] = [
+  { label: '', options: [{ value: '1504208', label: 'Marabá (PA)' }] },
+];
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('[role="status"]')?.textContent?.trim(),
-    ).toBe('1 opção disponível.');
+async function montarComOrientacao(buscaExterna: boolean) {
+  await TestBed.configureTestingModule({ imports: [ComboboxComponent] }).compileComponents();
+  const fixture = montarSolto({
+    rotulo: 'Municípios',
+    grupos: UM_MUNICIPIO,
+    textoSemBusca: ORIENTACAO,
+    buscaExterna,
+  });
+  const nativo = fixture.nativeElement as HTMLElement;
+  const contagem = () => nativo.querySelector('[role="status"]')?.textContent?.trim();
+  return { fixture, contagem };
+}
+
+describe('a contagem do ComboboxComponent antes e depois da digitação', () => {
+  it.each([
+    ['na busca externa, orienta a digitar', true, ORIENTACAO],
+    ['na lista local, conta as opções', false, '1 opção disponível.'],
+  ])('sem termo, %s', async (_caso, buscaExterna, esperado) => {
+    const { contagem } = await montarComOrientacao(buscaExterna);
+
+    expect(contagem()).toBe(esperado);
   });
 
-  it('mantém a contagem inicial quando há busca externa', async () => {
-    await TestBed.configureTestingModule({ imports: [ComboboxComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(ComboboxComponent);
-    fixture.componentRef.setInput('buscaExterna', true);
-    fixture.componentRef.setInput('rotulo', 'Municípios');
-    fixture.componentRef.setInput('grupos', [
-      { label: '', options: [{ value: '1504208', label: 'Marabá (PA)' }] },
-    ]);
-    fixture.componentRef.setInput('textoSemBusca', 'Digite o nome do município para buscar.');
-    fixture.detectChanges();
-    const nativo = fixture.nativeElement as HTMLElement;
-    const status = nativo.querySelector('[role="status"]');
-    expect(status?.textContent?.trim()).toBe('Digite o nome do município para buscar.');
-    const campo = nativo.querySelector('input[role="combobox"]') as HTMLInputElement;
-    campo.value = 'Marabá';
-    campo.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
+  it.each([
+    ['na busca externa', true],
+    ['na lista local', false],
+  ])('com termo, %s, conta o que casa com ele', async (_caso, buscaExterna) => {
+    const { fixture, contagem } = await montarComOrientacao(buscaExterna);
 
-    expect(status?.textContent?.trim()).toBe('1 opção casa com “Marabá”.');
+    digitar(fixture, 'Marabá');
+
+    expect(contagem()).toBe('1 opção casa com “Marabá”.');
   });
 });
+
 @Component({
   standalone: true,
   imports: [ComboboxComponent],
