@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { esperarOperacaoEmCurso } from '@uniplus/shared-e2e';
+import { acionarPeloTeclado, reterAReleitura } from '../support/releitura-retida';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
 const FRASE_DE_MARCACAO = 'Aguarde a marcação do calendário como vigente terminar.';
@@ -29,6 +30,9 @@ const ANTERIOR = {
 
 /** Atraso da recarga da lista após a escrita: o botão da linha ainda está indisponível quando o diálogo fecha. */
 const ATRASO_DA_RECARGA_EM_MS = 1500;
+
+const LISTA = /\/api\/configuracao\/calendarios-dias-uteis(\?.*)?$/;
+const MOTIVO_DA_RELEITURA = 'Aguarde a atualização da lista terminar.';
 
 const CODIGOS = 'uniplus.configuracao.calendario_dias_uteis';
 const problema = (status: number, code: string, title: string) => ({
@@ -81,7 +85,7 @@ async function mockApi(
   let retida = new Promise<void>((resolve) => (liberar = resolve));
   const envios: { metodo: string; chave: string | undefined }[] = [];
   let consultas = 0;
-  await page.route(/\/api\/configuracao\/calendarios-dias-uteis(\?.*)?$/, async (route) => {
+  await page.route(LISTA, async (route) => {
     if (route.request().method() === 'OPTIONS') {
       await responder(route, 204);
       return;
@@ -318,6 +322,56 @@ test.describe('Calendário de dias úteis — lista, escritas', () => {
     expect(segunda).not.toBe(primeira);
     expect(terceira).toBe(segunda);
   });
+
+  test('durante a releitura, Enter e Espaço nos botões da linha não abrem nada', async ({
+    page,
+  }) => {
+    const { liberar, envios } = await mockApi(page, [{ status: 204 }], 'com-o-anterior');
+    const { dialogo, confirmar } = await abrirRemocao(page);
+    const liberarReleitura = await reterAReleitura(page, LISTA);
+    await confirmar.click();
+    liberar();
+    await expect(dialogo).toBeHidden();
+    await expect(removerDoAnterior(page)).toBeFocused();
+    const controles = [removerDoAnterior(page), marcarDoAnterior(page)];
+    for (const controle of controles) {
+      await acionarPeloTeclado(controle, MOTIVO_DA_RELEITURA);
+    }
+
+    liberarReleitura();
+    for (const controle of controles) await expect(controle).toBeEnabled();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(envios).toHaveLength(1);
+    await marcarDoAnterior(page).press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  for (const [acao, abrir, recusa] of [
+    ['remoção', abrirRemocao, NAO_REMOVE_VIGENTE],
+    ['marcação como vigente', abrirVigencia, JA_VIGENTE],
+  ] as const) {
+    test(`${acao} recusada por conflito: Enter e Espaço no Confirmar não enviam durante a releitura`, async ({
+      page,
+    }) => {
+      const respostas = [{ status: 409, corpo: recusa }, { status: 204 }];
+      const { liberar, envios } = await mockApi(page, respostas, 'com-o-anterior');
+      const { dialogo, confirmar } = await abrir(page);
+      const liberarReleitura = await reterAReleitura(page, LISTA);
+      await confirmar.click();
+      liberar();
+      await expect(dialogo.getByText(recusa.title).first()).toBeVisible();
+      await acionarPeloTeclado(confirmar, MOTIVO_DA_RELEITURA);
+
+      liberarReleitura();
+      await expect(confirmar).toBeEnabled();
+      await expect(dialogo.getByText(recusa.title).first()).toBeVisible();
+      expect(envios).toHaveLength(1);
+      await confirmar.press('Enter');
+      liberar();
+      await expect(dialogo).toBeHidden();
+      expect(envios).toHaveLength(2);
+    });
+  }
 
   test('"Tentar novamente" fica focado e indisponível durante a carga e leva o foco ao título', async ({
     page,
