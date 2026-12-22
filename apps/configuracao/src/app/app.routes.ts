@@ -29,6 +29,13 @@ export const appRoutes: Routes = [
           import('./features/unidades/unidades.routes').then((m) => m.UNIDADES_ROUTES),
       },
       {
+        path: 'assinantes',
+        canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['assinantes'])],
+        data: { breadcrumb: 'Assinante' },
+        loadComponent: () =>
+          import('./features/assinantes/assinantes.page').then((m) => m.AssinantesPage),
+      },
+      {
         path: 'instituicao',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['instituicao'])],
         data: { breadcrumb: 'Instituição' },

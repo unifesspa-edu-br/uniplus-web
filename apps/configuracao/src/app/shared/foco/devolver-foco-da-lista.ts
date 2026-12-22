@@ -1,13 +1,14 @@
 import { ElementRef, Injector, Signal, afterNextRender, effect, inject } from '@angular/core';
 import { focoEstaLivre } from './foco-livre';
 
-type AcaoDaLinha = 'editar' | 'remover' | 'revogar' | 'situacao';
+type AcaoDaLinha = 'editar' | 'remover' | 'revogar' | 'situacao' | 'reenviar';
 
 /** O botão de cada ação dentro da linha; o da situação troca de rótulo ao ser acionado. */
 const SELETOR_DA_ACAO: Readonly<Record<AcaoDaLinha, string>> = {
   editar: 'button[aria-label^="Editar "]',
   remover: 'button[aria-label^="Remover "]',
   revogar: 'button[aria-label^="Revogar "]',
+  reenviar: 'button[aria-label^="Reenviar "]',
   situacao:
     ':is(button[aria-label^="Ativar "], button[aria-label^="Desativar "], button[aria-label^="Reativar "])',
 };
