@@ -63,6 +63,16 @@
                     [description]="motivo()"
                     (triggered)="acionarEditar(turma)"
                   />
+                  <ui-icon-button
+                    icon="pi-trash"
+                    [accessibleName]="
+                      'Remover turma ' + turma.numero + ' de ' + turma.anoDeIngresso
+                    "
+                    tooltip="Remover turma"
+                    [ariaDisabled]="indisponivel() ? true : null"
+                    [description]="motivo()"
+                    (triggered)="acionarRemover(turma)"
+                  />
                 </td>
               }
             </tr>

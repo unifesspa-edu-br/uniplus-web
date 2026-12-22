@@ -34,6 +34,7 @@ export class TurmasDeIngressoListaComponent {
 
   readonly cadastrar = output<void>();
   readonly editar = output<TurmaDeIngressoDto>();
+  readonly remover = output<TurmaDeIngressoDto>();
 
   protected readonly periodo = rotuloDoPeriodoDeIngresso;
   protected readonly idDoCadastro = ID_DO_CADASTRO_DE_TURMA;
@@ -48,5 +49,10 @@ export class TurmasDeIngressoListaComponent {
   protected acionarEditar(turma: TurmaDeIngressoDto): void {
     if (this.indisponivel()) return;
     this.editar.emit(turma);
+  }
+
+  protected acionarRemover(turma: TurmaDeIngressoDto): void {
+    if (this.indisponivel()) return;
+    this.remover.emit(turma);
   }
 }

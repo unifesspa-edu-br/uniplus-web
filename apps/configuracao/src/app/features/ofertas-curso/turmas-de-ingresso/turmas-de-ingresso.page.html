@@ -45,6 +45,7 @@
   [carregando]="store.carregando()"
   (cadastrar)="cadastrar()"
   (editar)="editar($event)"
+  (remover)="remover($event)"
 />
 } }
 
@@ -61,5 +62,14 @@
   [salvando]="edicao.salvando()"
   (salvar)="edicao.salvar()"
   (cancelar)="edicao.fechar()"
+/>
+<cfg-confirmacao-de-remocao
+  titulo="Remover turma"
+  [(aberto)]="edicao.confirmando"
+  [mensagem]="edicao.mensagemDaConfirmacao()"
+  [operacaoEmCurso]="edicao.removendo()"
+  [erro]="edicao.erroDaRemocao()"
+  [anuncio]="edicao.anuncioDaRemocao()"
+  (confirmar)="edicao.removerConfirmado()"
 />
 }
