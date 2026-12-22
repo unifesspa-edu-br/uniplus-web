@@ -1,6 +1,7 @@
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
+import { buscarCepNaApi } from '../support/busca-de-cep';
 import { BRUNA, CAMILA, PERSONA } from '../support/persona-da-inscricao';
 import { abrirPendencias } from '../support/pendencias-da-inscricao';
 import {
@@ -88,8 +89,7 @@ async function buscarCep(page: Page): Promise<void> {
   if (await grupo.getByRole('button', { name: 'Trocar CEP' }).isVisible()) {
     await grupo.getByRole('button', { name: 'Trocar CEP' }).click();
   }
-  await grupo.getByRole('textbox', { name: 'CEP' }).fill(PERSONA.cep);
-  await grupo.getByRole('button', { name: 'Buscar CEP' }).click();
+  await buscarCepNaApi(page, grupo, PERSONA.cep);
   await expect(grupo.getByRole('textbox', { name: 'Cidade' })).toHaveValue(PERSONA.cidade);
 }
 
