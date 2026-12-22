@@ -5667,7 +5667,7 @@ export interface components {
             readonly temVicePresidente?: boolean;
             /**
              * Suplentes
-             * @description Número de suplentes da banca.
+             * @description Número de suplentes da banca. Ausente equivale a 0.
              */
             readonly suplentes?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
@@ -6014,7 +6014,7 @@ export interface components {
             readonly publicacaoDeReferenciaAtoCodigo?: string;
             /**
              * Admite instância superior
-             * @description Se cabe recurso à instância superior.
+             * @description Se cabe recurso à instância superior. Ausente equivale a falso.
              */
             readonly admiteInstanciaSuperior?: boolean;
             /**
@@ -6062,7 +6062,7 @@ export interface components {
             readonly quemPodeRecorrerRotulo?: string;
             /**
              * Guarda da vaga
-             * @description Se a vaga em disputa fica guardada enquanto o recurso corre: até o resultado definitivo (ATE_O_RESULTADO_DEFINITIVO) ou não guarda (NAO_GUARDA). Quando ausente, vale guardar até o resultado definitivo. Com instância superior, a vaga fica guardada até o resultado definitivo.
+             * @description Se a vaga em disputa fica guardada enquanto o recurso corre: até o resultado definitivo (ATE_O_RESULTADO_DEFINITIVO) ou não guarda (NAO_GUARDA). Ausente equivale a guardar até o resultado definitivo (ATE_O_RESULTADO_DEFINITIVO). Com instância superior, a vaga fica guardada até o resultado definitivo.
              * @enum {unknown}
              */
             readonly guardaDaVaga?: DocumentoDaConfiguracaoComunsPropriedadesDoRecursoGuardaDaVaga;
@@ -6294,7 +6294,7 @@ export interface components {
             readonly tipoFaseNome?: string;
             /**
              * No mesmo momento da fase anterior
-             * @description A fase acontece no mesmo momento da fase que a antecede na lista. Não vale na primeira fase.
+             * @description A fase acontece no mesmo momento da fase que a antecede na lista. Não vale na primeira fase. Ausente equivale a falso.
              * @default false
              */
             readonly noMesmoMomentoDaAnterior: boolean;
@@ -6573,7 +6573,7 @@ export interface components {
         };
         /**
          * Política de divulgação
-         * @description Quais dados do candidato aparecem nas listas públicas de resultado. Bloco ausente significa que a política ainda não foi preenchida.
+         * @description Quais dados do candidato aparecem nas listas públicas de resultado. Ausente equivale a divulgar só o número de inscrição (NUMERO_INSCRICAO).
          */
         readonly DocumentoDaConfiguracaoDivulgacao: {
             /**
@@ -7082,7 +7082,7 @@ export interface components {
         readonly DocumentoDaConfiguracaoExigenciasFormatosPermitidos: {
             /**
              * Qualquer formato
-             * @description Verdadeiro quando o documento aceita qualquer formato.
+             * @description Verdadeiro quando o documento aceita qualquer formato. Ausente equivale a falso.
              */
             readonly qualquer?: boolean;
             /**
@@ -7687,7 +7687,7 @@ export interface components {
             readonly ajuda?: string;
             /**
              * Pedir confirmação
-             * @description Se o candidato deve digitar a resposta duas vezes.
+             * @description Se o candidato deve digitar a resposta duas vezes. Ausente equivale a falso.
              */
             readonly pedirConfirmacao?: boolean;
             /**
@@ -8009,7 +8009,7 @@ export interface components {
             readonly exigenciaChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
             /**
              * Quantidade mínima
-             * @description Na regra de documento, quantidade de apresentações exigidas, até 366; no grupo, quantidade mínima de itens cumpridos.
+             * @description Na regra de documento, quantidade de apresentações exigidas, até 366; no grupo, quantidade mínima de itens cumpridos. Ausente equivale a 1; o grupo que exige todos os itens não a declara.
              */
             readonly quantidadeMinima?: components["schemas"]["DocumentoDaConfiguracaoComunsInteiroDe32Bits"];
             /**
@@ -8137,12 +8137,12 @@ export interface components {
             readonly data?: string;
             /**
              * Anos
-             * @description Deslocamento em anos a partir do envio, de -150 a 150. Negativo indica antes do envio; por exemplo, -120 indica 120 anos antes. Usado com ENVIO.
+             * @description Deslocamento em anos a partir do envio, de -150 a 150. Negativo indica antes do envio; por exemplo, -120 indica 120 anos antes. Usado com ENVIO. Ausente equivale a 0.
              */
             readonly anos?: number;
             /**
              * Dias
-             * @description Deslocamento em dias a partir do envio, de -54900 a 54900. Negativo indica antes do envio; por exemplo, -120 indica 120 dias antes. Usado com ENVIO.
+             * @description Deslocamento em dias a partir do envio, de -54900 a 54900. Negativo indica antes do envio; por exemplo, -120 indica 120 dias antes. Usado com ENVIO. Ausente equivale a 0.
              */
             readonly dias?: number;
         };

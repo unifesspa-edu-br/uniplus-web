@@ -14,7 +14,8 @@ import {
 const CATALOGOS: CatalogosDoAtendimento = {
   condicoes: catalogoPorCodigo([
     { codigo: 'MOBILIDADE_REDUZIDA', rotulo: 'Mobilidade reduzida (catálogo)' },
-    { codigo: 'PCD', rotulo: 'Pessoa com deficiência' },
+    { codigo: 'PCD', rotulo: 'Pessoa com deficiência (catálogo)' },
+    { codigo: 'LACTANTE', rotulo: 'Lactante' },
   ]),
   recursos: catalogoPorCodigo([{ codigo: 'LEDOR', rotulo: 'Ledor' }]),
   tiposDeficiencia: catalogoPorCodigo([{ codigo: 'VISUAL', rotulo: 'Deficiência visual' }]),
@@ -43,7 +44,8 @@ describe('adaptador do passo Atendimento especializado', () => {
 
     expect(valores.declarado).toBe(true);
     expect(valores.condicoes).toEqual([
-      { codigo: 'MOBILIDADE_REDUZIDA', nome: 'Mobilidade reduzida', origem: 0 },
+      { codigo: 'PCD', nome: 'Pessoa com deficiência', origem: 0 },
+      { codigo: 'MOBILIDADE_REDUZIDA', nome: 'Mobilidade reduzida', origem: 1 },
     ]);
   });
 
@@ -91,13 +93,17 @@ describe('adaptador do passo Atendimento especializado', () => {
   it('item novo entra só com o código, sem nome gravado', () => {
     const documento = exemploDoContrato('inscricao-pelo-sistema');
     const valores = valoresDoFormulario(documento, CATALOGOS);
-    const comPcd = { ...valores, condicoes: [...valores.condicoes, { codigo: 'PCD', nome: '' }] };
+    const comLactante = {
+      ...valores,
+      condicoes: [...valores.condicoes, { codigo: 'LACTANTE', nome: '' }],
+    };
 
-    const condicoes = edicaoDoPasso(comPcd)(documento).atendimento?.condicoes;
+    const condicoes = edicaoDoPasso(comLactante)(documento).atendimento?.condicoes;
 
     expect(condicoes).toEqual([
+      { condicaoCodigo: 'PCD', condicaoNome: 'Pessoa com deficiência' },
       { condicaoCodigo: 'MOBILIDADE_REDUZIDA', condicaoNome: 'Mobilidade reduzida' },
-      { condicaoCodigo: 'PCD' },
+      { condicaoCodigo: 'LACTANTE' },
     ]);
   });
 
@@ -109,7 +115,7 @@ describe('adaptador do passo Atendimento especializado', () => {
     })(documentoSemNada());
 
     expect(valoresDoFormulario(documento, CATALOGOS).condicoes).toEqual([
-      { codigo: 'PCD', nome: 'Pessoa com deficiência', origem: 0 },
+      { codigo: 'PCD', nome: 'Pessoa com deficiência (catálogo)', origem: 0 },
     ]);
   });
 
