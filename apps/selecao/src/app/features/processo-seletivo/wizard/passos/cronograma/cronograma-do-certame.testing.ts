@@ -26,7 +26,12 @@ export const nomeDaBanca = (id: string): string => id;
  */
 export const tipoQueAdmiteTudo = (): TipoDeEtapaDoCatalogo => ({
   nome: 'Prova objetiva',
-  avaliacao: { admitePontuacao: true, admiteEliminacao: true, notaDeOrigemNoEnem: false },
+  avaliacao: {
+    admitePontuacao: true,
+    admiteEliminacao: true,
+    notaDeOrigemNoEnem: false,
+    admiteConferencia: false,
+  },
 });
 
 /** Os catálogos da conferência: fases do teste, sem precedência nem ato, e tipo de etapa que admite tudo. */
@@ -154,7 +159,12 @@ export const AVISO: ProdutoDaFase = { atoCodigo: 'COMUNICADO', papel: null };
 
 export const tipoDoEnem = (): TipoDeEtapaDoCatalogo => ({
   nome: 'Nota do ENEM',
-  avaliacao: { admitePontuacao: true, admiteEliminacao: true, notaDeOrigemNoEnem: true },
+  avaliacao: {
+    admitePontuacao: true,
+    admiteEliminacao: true,
+    notaDeOrigemNoEnem: true,
+    admiteConferencia: false,
+  },
 });
 
 export const AVALIACAO = tipoFase({

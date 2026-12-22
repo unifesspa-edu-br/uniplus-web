@@ -146,13 +146,17 @@
         @if (etapa.notaDoEnem) {
           <p class="form-grid__full field__hint">
             A nota desta etapa é calculada pelo sistema a partir da nota do ENEM do candidato.
-            Acontece na janela da fase.
+            Acontece no período da fase.
+          </p>
+        } @else if (etapa.conferencia) {
+          <p class="form-grid__full field__hint">
+            O prazo desta etapa vem dos formulários cujos dados ela confere.
           </p>
         } @else {
           <ui-valor-em-consulta
-            rotulo="Janela própria"
-            seVazio="Acontece na janela da fase"
-            [valor]="etapa.janela"
+            rotulo="Período próprio"
+            seVazio="Acontece no período da fase"
+            [valor]="etapa.periodo"
           />
         }
         <ui-valor-em-consulta

@@ -187,9 +187,12 @@ function problemasDoCaraterDaEtapa(
   const nome = etapa.nome.trim();
   const pontuaSemPoder = pontuaPorCarater(etapa.carater) && !tipo.avaliacao.admitePontuacao;
   const eliminaSemPoder = eliminaPorCarater(etapa.carater) && !tipo.avaliacao.admiteEliminacao;
+  const confereSemPoder =
+    etapa.carater === CaraterEtapaCodigo.CONFERENCIA && !tipo.avaliacao.admiteConferencia;
   return [
     ...(pontuaSemPoder ? [mensagemDoTipoQueNaoPontua(tipo, nome)] : []),
     ...(eliminaSemPoder ? [mensagemDoTipoQueNaoElimina(tipo, nome)] : []),
+    ...(confereSemPoder ? [mensagemDoTipoQueNaoConfere(tipo, nome)] : []),
   ];
 }
 
@@ -198,6 +201,9 @@ const mensagemDoTipoQueNaoPontua = (tipo: TipoDeEtapaDoCatalogo, nome: string): 
 
 const mensagemDoTipoQueNaoElimina = (tipo: TipoDeEtapaDoCatalogo, nome: string): string =>
   `O tipo ${tipo.nome} não elimina candidato: a etapa "${nome}" não pode ter caráter que reprova.`;
+
+const mensagemDoTipoQueNaoConfere = (tipo: TipoDeEtapaDoCatalogo, nome: string): string =>
+  `O tipo ${tipo.nome} não admite conferência: a etapa "${nome}" não pode ter caráter de conferência.`;
 
 // Texto que não converte vira `null` no comando, e `null` é o valor legítimo
 // de "não declarado": sem esta conferência, `7,5,` digitado na nota mínima

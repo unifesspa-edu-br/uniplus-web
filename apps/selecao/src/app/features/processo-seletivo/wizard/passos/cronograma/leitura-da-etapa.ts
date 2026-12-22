@@ -1,6 +1,7 @@
 import type { Signal } from '@angular/core';
 import type { FormGroup } from '@angular/forms';
 
+import { CaraterEtapaCodigo } from '@uniplus/shared-data/selecao';
 import {
   PAPEL_DEFINITIVO,
   PAPEL_PRELIMINAR,
@@ -23,7 +24,7 @@ import {
   nomeDoTipoDaEtapaNoFormulario,
   etapaUsaEscalaDeAtendimento,
 } from './declaracoes-da-etapa';
-import { caracteresAdmitidos, eliminaPorCarater, pontuaPorCarater } from './regras-da-etapa';
+import { eliminaPorCarater, pontuaPorCarater, rotuloDoCarater } from './regras-da-etapa';
 
 /** O que a consulta da etapa lê dos catálogos, para nomear ato e tipo (a banca vem da cópia guardada). */
 export type CatalogosDaLeitura = Pick<CatalogoDeAtos, 'rotuloDoAto'> &
@@ -112,16 +113,6 @@ function regraDeConsolidacaoLida(controles: EtapaForm): string {
   return codigo ? `${codigo} (${controles.regraConsolidacaoVersao.value})` : '';
 }
 
-function caraterLido(grupo: FormGroup<EtapaForm>, tipos: TiposDeEtapa): string {
-  const atual = grupo.controls.carater.value;
-  const opcoes = caracteresAdmitidos(
-    tipos.get(grupo.controls.tipoEtapaOrigemId.value),
-    etapaDeNotaDoEnem(grupo, tipos),
-    atual,
-  );
-  return opcoes.find((opcao) => opcao.valor === atual)?.rotulo ?? '';
-}
-
 /** Quem é a etapa e como o caráter a pontua: tipo, caráter, peso, nota mínima e período. */
 function identificacaoLida(grupo: FormGroup<EtapaForm>, tipos: TiposDeEtapa) {
   const controles = grupo.controls;
@@ -130,10 +121,11 @@ function identificacaoLida(grupo: FormGroup<EtapaForm>, tipos: TiposDeEtapa) {
   return {
     nome: nomeDaEtapa(grupo),
     tipo: nomeDoTipoDaEtapaNoFormulario(grupo, tipos) ?? '',
-    carater: caraterLido(grupo, tipos),
+    carater: rotuloDoCarater(caraterAtual),
+    conferencia: caraterAtual === CaraterEtapaCodigo.CONFERENCIA,
     peso: pontuaPorCarater(caraterAtual) ? controles.peso.value : null,
     notaMinima: eliminaPorCarater(caraterAtual) ? controles.notaMinima.value : null,
-    janela: periodoLido(controles),
+    periodo: periodoLido(controles),
   };
 }
 

@@ -182,7 +182,12 @@ describe('campoNaTelaDaEtapa', () => {
     const doEnem = umaEtapaDoCronograma({ tipoEtapaOrigemId: 'enem' });
     const tipoEnem = {
       nome: 'ENEM',
-      avaliacao: { admitePontuacao: true, admiteEliminacao: false, notaDeOrigemNoEnem: true },
+      avaliacao: {
+        admitePontuacao: true,
+        admiteEliminacao: false,
+        notaDeOrigemNoEnem: true,
+        admiteConferencia: false,
+      },
     };
 
     expect(campoNaTelaDaEtapa('notaMaxima', umaEtapaDoCronograma({ carater: '' }), undefined)).toBe(
@@ -195,7 +200,12 @@ describe('campoNaTelaDaEtapa', () => {
     const doEnem = umaEtapaDoCronograma({ tipoEtapaOrigemId: 'enem' });
     const tipoEnem = {
       nome: 'ENEM',
-      avaliacao: { admitePontuacao: true, admiteEliminacao: false, notaDeOrigemNoEnem: true },
+      avaliacao: {
+        admitePontuacao: true,
+        admiteEliminacao: false,
+        notaDeOrigemNoEnem: true,
+        admiteConferencia: false,
+      },
     };
 
     expect(campoNaTelaDaEtapa('bancas', doEnem, tipoEnem)).toBe(true);
@@ -205,7 +215,12 @@ describe('campoNaTelaDaEtapa', () => {
     const doEnem = umaEtapaDoCronograma({ tipoEtapaOrigemId: 'enem' });
     const tipoEnem = {
       nome: 'ENEM',
-      avaliacao: { admitePontuacao: true, admiteEliminacao: false, notaDeOrigemNoEnem: true },
+      avaliacao: {
+        admitePontuacao: true,
+        admiteEliminacao: false,
+        notaDeOrigemNoEnem: true,
+        admiteConferencia: false,
+      },
     };
 
     expect(campoNaTelaDaEtapa('bancas.banca-1.quorum', doEnem, tipoEnem)).toBe(true);
