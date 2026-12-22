@@ -42,8 +42,9 @@
 } @else if (situacao.tipo === 'indisponivel') {
 <ui-alert variant="warning" [dynamic]="false">
   <span id="aceite-mensagem">
-    Este convite não está disponível. Confira se você entrou com a sua própria conta. Se precisar de
-    ajuda, fale com a unidade que enviou o convite.
+    Este convite não está disponível. Ele pode já ter sido aceito ou ter sido enviado a outra
+    pessoa. Confira se você entrou com a sua própria conta e abra de novo o link recebido por
+    e-mail. Se precisar de ajuda, fale com a unidade que enviou o convite.
   </span>
 </ui-alert>
 } @else if (situacao.tipo === 'sem-armazenamento') {
