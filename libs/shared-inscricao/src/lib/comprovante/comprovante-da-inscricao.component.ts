@@ -9,7 +9,7 @@ import {
   SecaoDeDocumentoComponent,
   TagComponent,
 } from '@uniplus/shared-ui/components';
-import { type DadoRevelavel, formatarDataBr, formatarDataComFuso } from '@uniplus/shared-utils';
+import { cpfRevelavel, formatarDataBr, formatarDataComFuso } from '@uniplus/shared-utils';
 
 import { formatarPrazoDaCorrecao } from './prazo-da-correcao';
 import { documentosExibidos } from './documentos-do-comprovante';
@@ -20,8 +20,9 @@ import {
 } from './opcoes-de-curso-do-comprovante';
 
 /**
- * O corpo do comprovante de um envio da inscrição, como a API o emitiu: sem número de documento, com
- * o CPF mascarado e o código que prova que não mudou. Só exibe; texto, seções e prazo vêm prontos.
+ * O corpo do comprovante de um envio da inscrição, como a API o emitiu, com o código que prova que
+ * não mudou. Só exibe; texto, seções e prazo vêm prontos, e o CPF completo só existe quando a API o
+ * entrega, ou seja, ao próprio titular.
  * Vai dentro de um `ui-documento`, cujas seções ele contribui ao corpo.
  *
  * O que é de quem o hospeda entra por projeção: `[inscAcaoDaCorrecao]` fica em "Prazo para correção",
@@ -51,11 +52,14 @@ import {
 })
 export class ComprovanteDaInscricaoComponent {
   readonly comprovante = input.required<ComprovanteDaInscricaoDto>();
-  /** O CPF que o titular pode revelar para conferir; nulo mostra o mascarado que a API entregou. */
-  readonly cpf = input<DadoRevelavel | null>(null);
   /** O destino do comprovante de outro envio da mesma inscrição, a partir do número dele. */
   readonly rotaDoEnvio = input.required<(numero: number) => readonly unknown[]>();
 
+  /** Abre mascarado na tela e sai completo na impressão; nulo mostra o mascarado que a API entregou. */
+  protected readonly cpf = computed(() => {
+    const cpf = cpfRevelavel(this.comprovante().candidato.cpfCompleto);
+    return cpf.revelado ? cpf : null;
+  });
   protected readonly enviadoEm = computed(() => {
     const { enviadoEm, fusoHorario } = this.comprovante().inscricao.envio;
     return formatarDataComFuso(enviadoEm, fusoHorario);

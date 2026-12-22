@@ -6,6 +6,7 @@ import {
   conferirTelaEstreita,
   conferirQuebraDasRespostas,
 } from '../support/leiaute-do-comprovante';
+import { conferirCpfDoTitular, conferirUsoDoNomeSocial } from '../support/candidato-no-comprovante';
 import { verificarInscricoesAnteriores } from '../support/inscricao-anterior-no-processo';
 import { keycloakLogin } from '../support/keycloak-login';
 import { conferirNomeSocialDaConta, nomeSocialDaConta } from '../support/nome-social-da-conta';
@@ -122,14 +123,14 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
       await enviarPeloTeclado(page);
       await esperarComprovanteDoEnvio(page);
     });
-    await test.step('o comprovante mostra o nome social, o CPF mascarado, o RG, o município e a edição', async () => {
+    await test.step('o comprovante mostra o nome social, o CPF, o RG, o município e a edição', async () => {
       await expect(comprovante(page)).toContainText('Válido');
       await expect(comprovante(page)).toContainText('Envio 1 de 1');
       await expect(comprovante(page)).toContainText('horário de Belém (PA)');
-      await expect(comprovante(page)).toContainText('Uso do nome social');
+      await conferirUsoDoNomeSocial(page, 'Sim');
       await expect(comprovante(page)).toContainText(PERSONA.nomeSocial);
       await expect(comprovante(page)).toContainText(PERSONA.nome);
-      await expect(comprovante(page)).toContainText(PERSONA.cpfMascarado);
+      await conferirCpfDoTitular(page, PERSONA);
       await expect(comprovante(page)).toContainText(somenteDigitos(PERSONA.celular));
       await conferirRgCompletoNoComprovante(page, PERSONA.rg);
       // Município pelo nome, e nenhum código de dado ou IBGE cru na tela.
@@ -378,7 +379,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
     await test.step('o envio sai, e o comprovante registra o uso do nome social da conta', async () => {
       await enviarPeloTeclado(page);
       await esperarComprovanteDoEnvio(page);
-      await expect(comprovante(page)).toContainText('Uso do nome social');
+      await conferirUsoDoNomeSocial(page, 'Sim');
       await expect(comprovante(page)).toContainText(NOME_SOCIAL_DA_HELENA);
       await expect(comprovante(page)).toContainText(HELENA.nome);
     });

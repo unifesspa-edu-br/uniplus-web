@@ -25,7 +25,6 @@ import {
   IndicadorDaLeituraDirective,
   SkeletonComponent,
 } from '@uniplus/shared-ui/components';
-import { type DadoRevelavel, textoMascarado } from '@uniplus/shared-utils';
 
 import { AcaoDaCorrecaoDirective } from './acao-da-correcao.directive';
 import { ComprovanteDaInscricaoComponent } from './comprovante-da-inscricao.component';
@@ -83,8 +82,6 @@ export class ComprovanteDoEnvioComponent {
   readonly rotaDoEnvio = input.required<(numero: number) => readonly unknown[]>();
   readonly titulo = input.required<string>();
   readonly descricao = input.required<string>();
-  /** O CPF de quem está logado, revelável; só vale se confere com o do comprovante. */
-  readonly cpf = input<DadoRevelavel | null>(null);
 
   protected readonly estado = signal<Estado>('carregando');
   protected readonly erro = signal<string | null>(null);
@@ -102,13 +99,6 @@ export class ComprovanteDoEnvioComponent {
   protected readonly aviso = computed(() =>
     this.estado() === 'pronto' ? (this.comprovante()?.inscricao.cancelamento?.aviso ?? null) : null,
   );
-
-  /** O titular confere o próprio CPF; para qualquer outra pessoa, fica o mascarado que a API entregou. */
-  protected readonly cpfConferido = computed(() => {
-    const doLogin = this.cpf();
-    const mascarado = this.comprovante()?.candidato.cpfMascarado;
-    return doLogin?.revelado && textoMascarado(doLogin) === mascarado ? doLogin : null;
-  });
 
   constructor() {
     // A rota reaproveita a página quando só o número muda: a leitura segue as entradas.

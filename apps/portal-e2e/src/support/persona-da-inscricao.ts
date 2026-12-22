@@ -10,6 +10,8 @@ export interface Persona {
   readonly nome: string;
   /** O nome social da conta; nulo quando a conta não tem. */
   readonly nomeSocial: string | null;
+  /** Os 11 dígitos, sem pontuação; só quem confere o CPF completo do titular precisa dele. */
+  readonly cpf?: string;
   readonly cpfMascarado: string;
   readonly nascimento: string;
   readonly rg: string;
@@ -35,6 +37,7 @@ export const PERSONA = {
   senha: SENHA_DAS_PERSONAS,
   nome: 'Fernanda Laura Nicole Drumond',
   nomeSocial: 'Ariel Drumond',
+  cpf: '69959836371',
   cpfMascarado: '***.598.363-**',
   nascimento: '1970-02-02',
   rg: '12.868.927-4',

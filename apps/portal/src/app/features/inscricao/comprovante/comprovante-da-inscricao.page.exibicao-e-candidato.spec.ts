@@ -167,7 +167,7 @@ describe('ComprovanteDaInscricaoPage', () => {
   });
 
   describe('candidato', () => {
-    it('o titular revela o CPF do login para conferir, sem nova leitura', async () => {
+    it('o titular revela o CPF completo que a API entregou, sem nova leitura', async () => {
       const tela = await cenario.abrir();
       const ler = vi.spyOn(cenario.servico, 'comprovante');
 
@@ -180,14 +180,29 @@ describe('ComprovanteDaInscricaoPage', () => {
       expect(ler).not.toHaveBeenCalled();
     });
 
-    it('sem conferir com o CPF do comprovante, o do login não se revela', async () => {
-      // Kevin Carvalho, outra persona fictícia.
-      cenario.cpfDoLogin.set('33257350376');
+    it('o papel sai com o CPF completo, sem ter clicado e depois de mostrar e ocultar', async () => {
+      const tela = await cenario.abrir();
+      const papel = (): string => tela.querySelector('.dado-revelavel__papel')?.textContent ?? '';
+      const botao = tela.querySelector('button[aria-label="Mostrar CPF"]') as HTMLButtonElement;
+
+      expect(papel()).toBe('699.598.363-71');
+      botao.click();
+      botao.click();
+      await cenario.atualizar();
+
+      expect(botao.getAttribute('aria-pressed')).toBe('false');
+      expect(papel()).toBe('699.598.363-71');
+    });
+
+    it('com a API que não entrega o CPF completo, a página abre com o mascarado', async () => {
+      cenario.alteracoes = {
+        candidato: { ...COMPROVANTE_BASE.candidato, cpfCompleto: undefined },
+      };
       const tela = await cenario.abrir();
 
       expect(tela.querySelector('button[aria-label="Mostrar CPF"]')).toBeNull();
       expect(tela.textContent).toContain('***.598.363-**');
-      expect(tela.textContent).not.toContain('332.573.503-76');
+      expect(tela.textContent).not.toContain('699');
     });
 
     it('com nome social, ele vem em destaque e o nome civil em seguida', async () => {
@@ -206,7 +221,7 @@ describe('ComprovanteDaInscricaoPage', () => {
       const tela = await cenario.abrir();
 
       expect(dado(tela, 'Nome')).toBe('Fernanda Laura Nicole Drumond');
-      expect(dado(tela, 'Uso do nome social')).toBeNull();
+      expect(dado(tela, 'Uso do nome social')).toBe('Não');
       expect(tela.textContent).not.toContain('Ariel Drumond');
     });
   });

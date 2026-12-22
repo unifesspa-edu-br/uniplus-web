@@ -1,10 +1,12 @@
 @let c = comprovante();
 <ui-secao-de-documento titulo="Candidato" largura="inteira">
   <ui-lista-de-dados variante="em-linha">
-    @if (c.candidato.usaNomeSocial) {
-      <ng-template uiDado rotulo="Uso do nome social" valor="Sim"></ng-template>
-    }
-    @if (c.candidato.nomeSocial; as social) {
+    <ng-template
+      uiDado
+      rotulo="Uso do nome social"
+      [valor]="c.candidato.usaNomeSocial ? 'Sim' : 'Não'"
+    ></ng-template>
+    @if (c.candidato.usaNomeSocial && c.candidato.nomeSocial; as social) {
       <ng-template uiDado rotulo="Nome social" [valor]="social"></ng-template>
       <ng-template uiDado rotulo="Nome civil" [valor]="c.candidato.nomeCivil"></ng-template>
     } @else {
@@ -12,7 +14,7 @@
     }
     <ng-template uiDado rotulo="CPF">
       @if (cpf(); as revelavel) {
-        <ui-dado-revelavel rotulo="CPF" [dado]="revelavel" />
+        <ui-dado-revelavel rotulo="CPF" [dado]="revelavel" papel="completo" />
       } @else {
         {{ c.candidato.cpfMascarado }}
       }

@@ -131,6 +131,11 @@ test.describe('Comprovante da inscrição emitido pela unidade', () => {
 
     await pagina.emulateMedia({ media: 'print' });
 
+    await expect(
+      pagina.locator('main dl > div', { has: pagina.getByText('CPF', { exact: true }) }),
+      'a unidade imprime o CPF só mascarado',
+    ).toHaveText(/^\s*CPF\s*\*{3}\.\d{3}\.\d{3}-\*{2}\s*$/, { useInnerText: true });
+
     // Elemento fixo é repetido pelo navegador em todas as folhas.
     const marca = pagina.locator('.documento__aviso-marca');
     await expect(marca).toHaveText(aviso);
