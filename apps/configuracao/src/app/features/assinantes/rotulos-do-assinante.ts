@@ -7,6 +7,11 @@ import { formatarDataBr } from '@uniplus/shared-utils';
 const inativo = ({ situacao }: AssinanteDto): boolean =>
   situacao.codigo === SituacaoDoCadastroDeAssinanteCodigo.INATIVA;
 
+export const estaAtivo = (assinante: AssinanteDto): boolean => !inativo(assinante);
+
+/** Quem nunca aceitou pode ser removido: o cadastro foi feito por engano. */
+export const nuncaAceitou = ({ primeiroAceiteEm }: AssinanteDto): boolean => !primeiroAceiteEm;
+
 /** Só se reenvia o convite de quem está ativo e ainda não aceitou. */
 export function aguardaAceite(assinante: AssinanteDto): boolean {
   return !inativo(assinante) && !assinante.aceiteVigente;

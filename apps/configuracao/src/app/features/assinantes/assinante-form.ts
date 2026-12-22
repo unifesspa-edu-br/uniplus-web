@@ -5,9 +5,12 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import type { CadastrarAssinanteRequest } from '@uniplus/shared-data/configuracao';
+import type {
+  AlterarAssinanteRequest,
+  CadastrarAssinanteRequest,
+} from '@uniplus/shared-data/configuracao';
 import { isValidCpf } from '@uniplus/shared-data/utils';
-import { digitosDoTelefone } from '@uniplus/shared-utils';
+import { digitosDoTelefone, formatarTelefone } from '@uniplus/shared-utils';
 import {
   ateCaracteres,
   controlNameFromBackendField,
@@ -62,6 +65,40 @@ export function dadosDoCadastro(valores: ValoresDoAssinante): CadastrarAssinante
     email: valores.email.trim(),
     telefone: digitosDoTelefone(valores.telefone) ?? valores.telefone.trim(),
   };
+}
+
+const CAMPOS_DA_ALTERACAO = ['nome', 'email', 'telefone'] as const;
+export type ValoresDaAlteracao = Pick<ValoresDoAssinante, (typeof CAMPOS_DA_ALTERACAO)[number]>;
+
+/**
+ * Leva ao formulário o que foi lido, sem sobrescrever o que a pessoa já mudou em relação à leitura
+ * anterior. Devolve a leitura no formato do formulário.
+ */
+export function aplicarValoresLidos(
+  form: FormGroup<AssinanteForm>,
+  lidos: ValoresDaAlteracao,
+  anteriores: ValoresDaAlteracao | null,
+): ValoresDaAlteracao {
+  const atuais = { ...lidos, telefone: formatarTelefone(lidos.telefone) };
+  for (const campo of CAMPOS_DA_ALTERACAO) {
+    const controle = form.controls[campo];
+    if (anteriores === null || controle.value === anteriores[campo]) {
+      controle.setValue(atuais[campo]);
+    }
+  }
+  return { nome: atuais.nome, email: atuais.email, telefone: atuais.telefone };
+}
+
+/** Só os campos que mudaram, como a API os recebe; `null` quando nada mudou. */
+export function alteracaoDosDados(
+  valores: ValoresDoAssinante,
+  lidos: ValoresDaAlteracao,
+): AlterarAssinanteRequest | null {
+  const antes = dadosDoCadastro({ ...lidos, cpf: '' });
+  const depois = dadosDoCadastro(valores);
+  const mudados = CAMPOS_DA_ALTERACAO.filter((campo) => depois[campo] !== antes[campo]);
+  if (mudados.length === 0) return null;
+  return Object.fromEntries(mudados.map((campo) => [campo, depois[campo]]));
 }
 
 export function controleDoCampoDoAssinante(campo: string): CampoDoAssinante | null {

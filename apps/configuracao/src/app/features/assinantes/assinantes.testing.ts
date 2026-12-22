@@ -17,6 +17,7 @@ import {
   CONFIGURACAO_BASE_PATH,
   SituacaoDoCadastroDeAssinanteCodigo,
 } from '@uniplus/shared-data/configuracao';
+import { ORGANIZACAO_BASE_PATH } from '@uniplus/shared-data/organizacao';
 import { vi } from 'vitest';
 import { CampoDoAssinante, ValoresDoAssinante } from './assinante-form';
 import { AssinantesPage } from './assinantes.page';
@@ -28,6 +29,11 @@ export const CEPS = '01960000-0000-7000-0000-0000000000c2';
 
 export const urlDaUnidade = (unidadeId: string): string =>
   `${BASE}/api/configuracao/unidades/${unidadeId}/assinantes`;
+
+export const urlDoAssinante = (assinanteId: string): string =>
+  `${urlDaUnidade(CTIC)}/${assinanteId}`;
+
+export const URL_DAS_UNIDADES = `${BASE}/api/organizacao/unidades`;
 
 export function perfilNaUnidade(unidadeId: string, sigla: string): PerfilConcedido {
   return {
@@ -131,6 +137,17 @@ export class PaginaDeAssinantes {
     return encontrado;
   }
 
+  salvarAlteracao = 'cfg-assinante-formulario[modo="editar"] button[type="submit"]';
+  campoDaAlteracao = (nome: CampoDoAssinante): HTMLInputElement =>
+    this.elemento(`#cfg-assinante-alteracao-${nome}`);
+
+  async preencherAlteracao(nome: CampoDoAssinante, valor: string): Promise<void> {
+    const campo = this.campoDaAlteracao(nome);
+    campo.value = valor;
+    campo.dispatchEvent(new Event('input'));
+    await this.propagar();
+  }
+
   async responder(assinantes: readonly AssinanteDto[], unidadeId = CTIC): Promise<void> {
     this.http.expectOne(urlDaUnidade(unidadeId)).flush(assinantes);
     await this.propagar();
@@ -189,6 +206,7 @@ function configurarPagina(perfis: ReturnType<typeof perfisDeTeste>): void {
       provideHttpClient(withInterceptors([apiResultInterceptor])),
       provideHttpClientTesting(),
       { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
+      { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },
       { provide: PerfisDeAcessoService, useValue: perfis },
     ],
   });

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OutputEmitterRef,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 import { AssinanteDto } from '@uniplus/shared-data/configuracao';
 import {
   EmptyStateComponent,
@@ -6,7 +13,8 @@ import {
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
-import { aguardaAceite, rotuloDoAceite } from './rotulos-do-assinante';
+import { AcaoComConfirmacao } from './confirmacoes-das-acoes';
+import { aguardaAceite, estaAtivo, nuncaAceitou, rotuloDoAceite } from './rotulos-do-assinante';
 
 export const ID_DO_CADASTRO_DE_ASSINANTE = 'cfg-assinantes-novo';
 export const ID_DO_TITULO_DA_LISTA = 'cfg-assinantes-list-title';
@@ -33,9 +41,15 @@ export class AssinantesListaComponent {
 
   readonly cadastrar = output<void>();
   readonly reenviar = output<AssinanteDto>();
+  readonly verContatos = output<AssinanteDto>();
+  readonly editar = output<AssinanteDto>();
+  readonly transferir = output<AssinanteDto>();
+  readonly confirmar = output<{ acao: AcaoComConfirmacao; assinante: AssinanteDto }>();
 
   protected readonly aceite = rotuloDoAceite;
   protected readonly aguardaAceite = aguardaAceite;
+  protected readonly estaAtivo = estaAtivo;
+  protected readonly nuncaAceitou = nuncaAceitou;
   protected readonly idDoCadastro = ID_DO_CADASTRO_DE_ASSINANTE;
   protected readonly idDoTitulo = ID_DO_TITULO_DA_LISTA;
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
@@ -45,7 +59,12 @@ export class AssinantesListaComponent {
     if (!this.indisponivel()) this.cadastrar.emit();
   }
 
-  protected acionarReenvio(assinante: AssinanteDto): void {
-    if (!this.indisponivel()) this.reenviar.emit(assinante);
+  /** Uma ação só parte com a lista em dia: ela vai sobre a versão lida. */
+  protected acionar(saida: OutputEmitterRef<AssinanteDto>, assinante: AssinanteDto): void {
+    if (!this.indisponivel()) saida.emit(assinante);
+  }
+
+  protected pedir(acao: AcaoComConfirmacao, assinante: AssinanteDto): void {
+    if (!this.indisponivel()) this.confirmar.emit({ acao, assinante });
   }
 }

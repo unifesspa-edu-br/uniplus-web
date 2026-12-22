@@ -1,0 +1,26 @@
+<ui-dialog
+  [heading]="'Contatos de ' + (assinante()?.nome ?? '')"
+  [visible]="aberto()"
+  (closed)="fechar()"
+>
+  <p>Cada consulta dos contatos fica registrada.</p>
+  <div #conteudo tabindex="-1">
+    <ui-falha-de-leitura titulo="Não foi possível consultar os contatos" [leitura]="leitura" />
+    @if (carregando()) {
+      <div class="cfg-form__loading" [uiIndicadorDaLeitura]="leitura">
+        <ui-spinner spinnerSize="md" /> Carregando os contatos...
+      </div>
+    }
+    @if (contatos(); as lidos) {
+      <dl>
+        <dt>E-mail</dt>
+        <dd>{{ lidos.email }}</dd>
+        <dt>Telefone</dt>
+        <dd>{{ telefone() }}</dd>
+      </dl>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button type="button" class="btn btn--tertiary" (click)="fechar()">Fechar</button>
+  </ng-container>
+</ui-dialog>

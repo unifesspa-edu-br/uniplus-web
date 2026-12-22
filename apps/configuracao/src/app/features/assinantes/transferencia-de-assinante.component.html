@@ -1,0 +1,57 @@
+<ui-dialog
+  #dialogo
+  heading="Transferir assinante"
+  [visible]="aberto()"
+  [operacaoEmCurso]="transferindo() ? 'Aguarde a transferência terminar.' : null"
+  (closed)="transferencia.fechar()"
+>
+  <p>
+    Você vai transferir <strong>{{ transferencia.assinante()?.nome }}</strong> desta unidade.
+    @if (convite()) {
+      A pessoa recebe um novo convite e só pode ser escolhida na unidade de destino depois de
+      aceitar de novo.
+    }
+  </p>
+  <div #conteudo tabindex="-1">
+    <ui-falha-de-leitura titulo="Não foi possível carregar as unidades" [leitura]="leitura" />
+    <div class="field" [class.is-error]="transferencia.erro()">
+      <label class="field__label is-required" [for]="destino.campoId">Unidade de destino</label>
+      <ui-combobox
+        #destino
+        rotulo="Unidade de destino"
+        placeholder="Busque pela sigla ou pelo nome"
+        [grupos]="grupos()"
+        [value]="transferencia.destino()"
+        [obrigatorio]="true"
+        [invalido]="!!transferencia.erro()"
+        [descritoPor]="transferencia.erro() ? 'cfg-assinante-destino-erro' : null"
+        [disabled]="transferindo() || transferencia.carregandoUnidades()"
+        (valueChange)="transferencia.escolher($event)"
+      />
+      @if (transferencia.erro()) {
+        <span class="field__error" id="cfg-assinante-destino-erro">{{ transferencia.erro() }}</span>
+      }
+    </div>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      data-testid="transferencia-cancelar"
+      [uiIndisponivelPeloMotivo]="transferindo() ? dialogo.idDaOperacao : null"
+      (click)="transferencia.fechar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      data-testid="transferencia-confirmar"
+      [uiIndisponivelPeloMotivo]="transferindo() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="transferindo() ? 'true' : null"
+      (click)="aoConfirmar($event)"
+    >
+      Transferir
+    </button>
+  </ng-container>
+</ui-dialog>

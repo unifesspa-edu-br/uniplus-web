@@ -55,10 +55,11 @@ describe('AssinantesPage', () => {
     pagina = await abrirAssinantes();
     await pagina.responder([BETINA, DAVI, LIA]);
 
-    const acoes = Array.from(pagina.raiz.querySelectorAll('tbody button'), (botao) =>
-      botao.getAttribute('aria-label'),
+    const reenvios = Array.from(
+      pagina.raiz.querySelectorAll('tbody button[aria-label^="Reenviar "]'),
+      (botao) => botao.getAttribute('aria-label'),
     );
-    expect(acoes).toEqual(['Reenviar convite para Betina Neves']);
+    expect(reenvios).toEqual(['Reenviar convite para Betina Neves']);
   });
 
   it('com mais de uma unidade, espera a escolha, sem repetir as opções', async () => {
