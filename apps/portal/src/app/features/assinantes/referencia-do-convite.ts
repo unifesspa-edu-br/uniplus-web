@@ -16,9 +16,21 @@ let naMemoria: string | null = null;
 /**
  * Retira a referência do endereço que abriu a aplicação e dos que chegarem depois na mesma aba.
  * Chamar antes de `bootstrapApplication`: os ouvintes precisam vir antes dos do roteador.
+ *
+ * Devolve `true` quando a página vai ser recarregada e a aplicação não deve começar. Tirar da
+ * barra não basta no carregamento: o navegador guarda o endereço com que carregou a página e o
+ * cita nos avisos do console.
  */
-export function receberConvitesPeloEndereco(navegador: Window): void {
-  retirarReferenciaDoEndereco(navegador);
+export function receberConvitesPeloEndereco(navegador: Window): boolean {
+  if (retirarReferenciaDoEndereco(navegador) && ficouNaAba(navegador)) {
+    navegador.location.reload();
+    return true;
+  }
+  ouvirConvitesNaMesmaAba(navegador);
+  return false;
+}
+
+function ouvirConvitesNaMesmaAba(navegador: Window): void {
   const receber = (): void => {
     if (retirarReferenciaDoEndereco(navegador)) {
       navegador.dispatchEvent(new Event(EVENTO_DE_CONVITE_RECEBIDO));
@@ -26,6 +38,12 @@ export function receberConvitesPeloEndereco(navegador: Window): void {
   };
   navegador.addEventListener('popstate', receber, true);
   navegador.addEventListener('hashchange', receber, true);
+}
+
+/** Recarregar só é possível quando o convite sobrevive ao recarregamento. */
+function ficouNaAba(navegador: Window): boolean {
+  const leitura = noArmazenamento(navegador, (armazenamento) => armazenamento.getItem(CHAVE));
+  return leitura.feito && leitura.valor !== null;
 }
 
 /** Devolve `false` quando o endereço não traz referência. O resto do fragmento fica como está. */
