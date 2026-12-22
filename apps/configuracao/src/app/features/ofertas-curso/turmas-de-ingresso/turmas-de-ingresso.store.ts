@@ -1,5 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { map } from 'rxjs';
 import {
   ProblemI18nService,
   STATUS_HTTP,
@@ -17,15 +19,21 @@ import {
 export class TurmasDeIngressoStore {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly basePath = inject(CONFIGURACAO_BASE_PATH);
-  readonly ofertaId = inject(ActivatedRoute).snapshot.paramMap.get('ofertaId') ?? '';
-  private readonly urlDaOferta = `${this.basePath}/api/configuracao/ofertas-curso/${encodeURIComponent(this.ofertaId)}`;
+  private readonly rota = inject(ActivatedRoute);
+  /** O Router reaproveita a página entre duas ofertas, então o identificador acompanha a rota. */
+  readonly ofertaId = toSignal(this.rota.params.pipe(map((params) => params['ofertaId'] ?? '')), {
+    initialValue: this.rota.snapshot.paramMap.get('ofertaId') ?? '',
+  });
+  private readonly urlDaOferta = computed(
+    () => `${this.basePath}/api/configuracao/ofertas-curso/${encodeURIComponent(this.ofertaId())}`,
+  );
 
   private readonly leituraDaOferta = useApiResource<OfertaCursoDto>(() => ({
-    url: this.urlDaOferta,
+    url: this.urlDaOferta(),
     context: withVendorMime('oferta-curso', 1),
   }));
   private readonly leituraDasTurmas = useApiResource<readonly TurmaDeIngressoDto[]>(() => ({
-    url: `${this.urlDaOferta}/turmas`,
+    url: `${this.urlDaOferta()}/turmas`,
     context: withVendorMime('turma-de-ingresso', 1),
   }));
   private readonly leituras = [this.leituraDaOferta, this.leituraDasTurmas] as const;
@@ -34,8 +42,9 @@ export class TurmasDeIngressoStore {
   /** `null` enquanto não foram lidas: lista vazia só existe quando a API a devolve. */
   readonly turmas = this.leituraDasTurmas.data;
   readonly carregando = computed(() => this.leituras.some((leitura) => leitura.isLoading()));
-  readonly inexistente = computed(() =>
-    this.leituras.some((leitura) => leitura.problem()?.status === STATUS_HTTP.NAO_ENCONTRADO),
+  /** Quem diz que a oferta não existe é a leitura dela: a das turmas pode falhar por outro motivo. */
+  readonly inexistente = computed(
+    () => this.leituraDaOferta.problem()?.status === STATUS_HTTP.NAO_ENCONTRADO,
   );
   /** A falha que a nova tentativa pode resolver: a oferta inexistente tem o próprio aviso. */
   readonly falha = computed(() => (this.inexistente() ? null : this.mensagemDaFalha()));

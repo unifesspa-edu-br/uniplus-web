@@ -154,7 +154,7 @@ export class EdicaoDasTurmas {
     const turma = this.turmaParaRemover();
     if (turma === null) return;
     this.erroDaRemocao.set(null);
-    this.gravar('removendo', this.api.excluir(this.store.ofertaId, turma.id), (result) =>
+    this.gravar('removendo', this.api.excluir(this.store.ofertaId(), turma.id), (result) =>
       this.concluirRemocao(result, turma),
     );
   }
@@ -163,7 +163,7 @@ export class EdicaoDasTurmas {
     if (this.gravando()) return;
     this.resultado.set('');
     this.turmaEmEdicao.set(turma);
-    const alvo = `${this.store.ofertaId}|${turma?.id ?? 'nova'}`;
+    const alvo = `${this.store.ofertaId()}|${turma?.id ?? 'nova'}`;
     abrirNoFormulario(this.form, this.envio, alvo, valores);
     this.erro.set(comAvisoDoEnvioPendente(null, this.envio));
     this.aberto.set(true);
@@ -190,7 +190,7 @@ export class EdicaoDasTurmas {
   private requisicao(dados: DadosDaTurmaDeIngresso): Observable<ApiResult<string | void>> {
     const contexto = this.envio.contexto(this.form.getRawValue());
     const turma = this.turmaEmEdicao();
-    const { ofertaId } = this.store;
+    const ofertaId = this.store.ofertaId();
     return turma === null
       ? this.api.cadastrar(ofertaId, dados, contexto)
       : this.api.alterar(ofertaId, turma.id, dados, contexto);
