@@ -24,6 +24,7 @@ export class MotivosEscolhidosPeloProcesso {
   private readonly jaLida = signal(false);
   private readonly emAndamento = signal(false);
   private ultimaLeitura = 0;
+  private leituraMaisRecente = Promise.resolve();
   private processoPedido: string | null = null;
 
   readonly escolha = this.lista.asReadonly();
@@ -50,18 +51,27 @@ export class MotivosEscolhidosPeloProcesso {
     this.processoPedido = pedido;
     this.lista.set([]);
     this.jaLida.set(false);
+    this.mensagemDaFalha.set(null);
     void this.reler();
   }
 
-  /** Só a leitura mais recente vale; a que falha mantém a lista que já se tinha. */
-  async reler(): Promise<void> {
+  /**
+   * Só a leitura mais recente vale, e quem pediu uma que ela substituiu espera por ela: ao
+   * terminar a espera, a lista é a que o servidor tem agora. A que falha mantém a lista anterior.
+   */
+  reler(): Promise<void> {
+    this.leituraMaisRecente = this.lerDoServidor();
+    return this.leituraMaisRecente;
+  }
+
+  private async lerDoServidor(): Promise<void> {
     const processoId = this.processo.processoSeletivoId();
     if (processoId === null) return;
     const leitura = ++this.ultimaLeitura;
     const geracao = this.processo.geracao();
     this.emAndamento.set(true);
     const resultado = await firstValueFrom(this.api.listar(processoId));
-    if (leitura !== this.ultimaLeitura) return;
+    if (leitura !== this.ultimaLeitura) return this.leituraMaisRecente;
     this.emAndamento.set(false);
     if (geracao === this.processo.geracao()) this.registrar(resultado);
   }
