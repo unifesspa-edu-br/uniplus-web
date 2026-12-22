@@ -112,12 +112,10 @@ export class RevisaoPassoComponent {
   );
 
   protected readonly avisoDoMomento = computed(() => {
-    const gravado = this.store.remoteSnapshot();
-    const preenchimento = gravado?.preenchimentoDasVagas;
-    if (!preenchimento || !gravado?.distribuicaoVagas?.length) return null;
-    if (this.catalogoDoPreenchimento.situacao() !== 'pronta') return null;
+    const gravado = this.store.oferta.momentoDoRemanejamento();
+    if (gravado === null || this.catalogoDoPreenchimento.situacao() !== 'pronta') return null;
     return avisoDaRegraDoMomento(
-      preenchimento.regraDoMomentoDoRemanejamento,
+      gravado.regra,
       opcoesDoMomento(this.catalogoDoPreenchimento.regras()),
     );
   });

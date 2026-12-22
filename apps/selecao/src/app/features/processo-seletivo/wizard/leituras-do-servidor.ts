@@ -38,7 +38,6 @@ export function registrarGravadoLido(store: ProcessoSeletivoStore, dto: Processo
   store.classificacao.quantidadeMaximaDeEdicoesGravada.set(maximoDeEdicoesDoEnemDe(dto));
   store.classificacao.criteriosDesempateGravados.set(desempateDe(dto));
   registrarCronogramaEFormularios(store, dto);
-  store.oferta.registrarLida(dto);
   registrarVagasGravadas(store, dto);
   store.identificadorGravado.set(dto.identificadorLegivel ?? null);
   store.localidadeGravada.set(dto.localidade);
@@ -85,6 +84,7 @@ export function registrarVagasGravadas(
   store: ProcessoSeletivoStore,
   dto: ProcessoSeletivoDto,
 ): void {
+  store.oferta.registrarLida(dto);
   store.opcoesDeCursoGravadas.set(dto.opcoesDeCurso?.numero ?? null);
   store.vagasGravadasDefasadas.set(false);
 }

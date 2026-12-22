@@ -27,6 +27,8 @@ export interface OpcoesDoPassoDeVagas {
   readonly status?: Status;
   readonly catalogos?: Catalogos;
   readonly semRegraDoMomento?: boolean;
+  /** O processo ainda não tem o preenchimento das vagas gravado. */
+  readonly semPreenchimento?: boolean;
   /** O que o servidor devolve ao simular o quadro: uma distribuição calculada por oferta. */
   readonly simulacao?: readonly unknown[];
   readonly recusaDoPreenchimento?: readonly { field: string; code: string; message: string }[];
@@ -85,6 +87,9 @@ async function esperarOPasso(page: Page, catalogos: Catalogos): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Padrão desta distribuição' })).toBeVisible();
 }
 
+/** O que a gravação aceita do preenchimento muda na leitura seguinte do processo. */
+type ProcessoNoServidor = { -readonly [K in keyof OpcoesDoPassoDeVagas]: OpcoesDoPassoDeVagas[K] };
+
 /** A rota genérica vai primeiro: o Playwright consulta as rotas da mais recente para a mais antiga. */
 async function mockarApi(page: Page, opcoes: OpcoesDoPassoDeVagas): Promise<void> {
   await responder(page, /\/api\//, [], CORS_HEADERS);
@@ -99,15 +104,16 @@ async function mockarApi(page: Page, opcoes: OpcoesDoPassoDeVagas): Promise<void
 
 async function mockarProcesso(page: Page, opcoes: OpcoesDoPassoDeVagas): Promise<void> {
   const processo = new RegExp(`/api/selecao/processos-seletivos/${PROCESSO_DA_MEDICINA.id}`);
-  await page.route(processo, (route) => aoProcesso(route, opcoes));
+  const noServidor: ProcessoNoServidor = { ...opcoes };
+  await page.route(processo, (route) => aoProcesso(route, noServidor));
 }
 
-async function aoProcesso(route: Route, opcoes: OpcoesDoPassoDeVagas): Promise<void> {
+async function aoProcesso(route: Route, opcoes: ProcessoNoServidor): Promise<void> {
   const requisicao = route.request();
   if (requisicao.method() === 'OPTIONS') {
     return route.fulfill({ status: 204, headers: CORS_HEADERS });
   }
-  if (requisicao.method() === 'PUT') return responderGravacao(route, opcoes.recusaDoPreenchimento);
+  if (requisicao.method() === 'PUT') return responderGravacao(route, opcoes);
   const corpo = corpoDoProcesso(requisicao.method(), new URL(requisicao.url()).pathname, opcoes);
   if (corpo === undefined) {
     await route.fulfill({ status: 404, headers: CORS_HEADERS });
@@ -116,20 +122,26 @@ async function aoProcesso(route: Route, opcoes: OpcoesDoPassoDeVagas): Promise<v
   await responderCom(route, corpo, CORS_HEADERS);
 }
 
-async function responderGravacao(
-  route: Route,
-  errors: OpcoesDoPassoDeVagas['recusaDoPreenchimento'],
-): Promise<void> {
+async function responderGravacao(route: Route, noServidor: ProcessoNoServidor): Promise<void> {
+  const errors = noServidor.recusaDoPreenchimento;
   const caminho = new URL(route.request().url()).pathname;
   if (!rotaDeGravacao(caminho)) {
     await route.fulfill({ status: 404, headers: CORS_HEADERS });
     return;
   }
-  if (!caminho.endsWith('/preenchimento-das-vagas') || !errors) {
+  const doPreenchimento = caminho.endsWith('/preenchimento-das-vagas');
+  if (doPreenchimento && !errors) guardarPreenchimento(route, noServidor);
+  if (!doPreenchimento || !errors) {
     await route.fulfill({ status: 204, headers: CORS_HEADERS });
     return;
   }
   await route.fulfill({ status: 422, headers: CORS_HEADERS, ...problemaDoPreenchimento(errors) });
+}
+
+function guardarPreenchimento(route: Route, noServidor: ProcessoNoServidor): void {
+  const corpo = route.request().postDataJSON();
+  noServidor.semPreenchimento = false;
+  noServidor.semRegraDoMomento = !corpo.regraDoMomentoDoRemanejamento;
 }
 
 function rotaDeGravacao(caminho: string): boolean {
@@ -153,27 +165,25 @@ function problemaDoPreenchimento(
   };
 }
 
-function corpoDoProcesso(
-  metodo: string,
-  caminho: string,
-  { status = 'publicado', simulacao = [], semRegraDoMomento = false }: OpcoesDoPassoDeVagas,
-): unknown {
+function corpoDoProcesso(metodo: string, caminho: string, opcoes: OpcoesDoPassoDeVagas): unknown {
+  const { status = 'publicado', simulacao = [] } = opcoes;
   if (caminho.endsWith(PROCESSO_DA_MEDICINA.id))
-    return processoDaMedicinaComSituacao(status, semRegraDoMomento);
+    return processoDaMedicinaComSituacao(status, opcoes);
   if (caminho.endsWith('/documentos-a-publicar')) return [];
   if (metodo === 'POST' && caminho.endsWith(ROTA_DE_SIMULACAO)) return simulacao;
   return undefined;
 }
 
-function processoDaMedicinaComSituacao(status: string, semRegraDoMomento: boolean) {
+function preenchimentoNoServidor({ semPreenchimento, semRegraDoMomento }: OpcoesDoPassoDeVagas) {
+  if (semPreenchimento) return null;
+  if (!semRegraDoMomento) return PREENCHIMENTO;
+  return { ...PREENCHIMENTO, regraDoMomentoDoRemanejamento: null };
+}
+
+function processoDaMedicinaComSituacao(status: string, opcoes: OpcoesDoPassoDeVagas) {
   return {
     ...PROCESSO_DA_MEDICINA,
-    preenchimentoDasVagas: {
-      ...PREENCHIMENTO,
-      regraDoMomentoDoRemanejamento: semRegraDoMomento
-        ? null
-        : PREENCHIMENTO.regraDoMomentoDoRemanejamento,
-    },
+    preenchimentoDasVagas: preenchimentoNoServidor(opcoes),
     situacao: {
       codigo: status.toUpperCase(),
       rotulo: status === 'rascunho' ? 'Rascunho' : 'Publicado',
