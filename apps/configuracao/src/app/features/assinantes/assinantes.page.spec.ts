@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   conferirAcessibilidade,
   simularGeometriaDoDocumento,
@@ -197,6 +198,38 @@ describe('AssinantesPage', () => {
     pagina.http.expectOne(`${urlDaUnidade(CEPS)}/${BETINA.id}/reenvio-do-convite`).flush(BETINA);
     await pagina.propagar();
     await pagina.responder([], CEPS);
+  });
+
+  it('o desfecho que chega com outra unidade na tela diz de qual é, no sucesso e na recusa', async () => {
+    pagina = await abrirAssinantes(DUAS_UNIDADES);
+    const sucesso = vi.spyOn(TestBed.inject(NotificationService), 'success');
+    const recusado = vi.spyOn(TestBed.inject(NotificationService), 'warning');
+    for (const resposta of [null, recusa(412, PRECONDICAO, 'O cadastro mudou')]) {
+      await pagina.escolher(CTIC);
+      await pagina.responder([BETINA]);
+      await pagina.clicar(pagina.reenvio('Betina Neves'));
+      const reenvio = pagina.http.expectOne(REENVIO);
+      await pagina.escolher(CEPS);
+      await pagina.responder([], CEPS);
+      if (resposta === null) reenvio.flush(BETINA);
+      else reenvio.flush(...resposta);
+      await pagina.propagar();
+    }
+
+    expect(sucesso).toHaveBeenCalledWith('Unidade CTIC: convite reenviado.');
+    expect(recusado).toHaveBeenCalledWith('Unidade CTIC: o cadastro mudou');
+  });
+
+  it('na mesma unidade o aviso não muda', async () => {
+    pagina = await abrirAssinantes();
+    const sucesso = vi.spyOn(TestBed.inject(NotificationService), 'success');
+    await pagina.responder([BETINA]);
+    await pagina.clicar(pagina.reenvio('Betina Neves'));
+    pagina.http.expectOne(REENVIO).flush(BETINA);
+    await pagina.propagar();
+    await pagina.responder([BETINA]);
+
+    expect(sucesso).toHaveBeenCalledWith('Convite reenviado.');
   });
 
   it('a lista não tem violação de acessibilidade detectável', async () => {

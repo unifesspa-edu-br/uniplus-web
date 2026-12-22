@@ -3,6 +3,8 @@ import { escopoDoPerfil, type PerfilConcedido } from '@uniplus/shared-auth/boots
 export interface OpcaoDeUnidade {
   readonly id: string;
   readonly rotulo: string;
+  /** Como a unidade é citada numa frase: a sigla, ou o rótulo quando não há sigla. */
+  readonly sigla: string;
 }
 
 function rotuloDaUnidade(perfil: PerfilConcedido): string {
@@ -15,7 +17,9 @@ export function unidadesDosPerfis(perfis: readonly PerfilConcedido[]): readonly 
   const porId = new Map<string, OpcaoDeUnidade>();
   perfis.forEach((perfil) => {
     if (perfil.unidadeId !== null) {
-      porId.set(perfil.unidadeId, { id: perfil.unidadeId, rotulo: rotuloDaUnidade(perfil) });
+      const rotulo = rotuloDaUnidade(perfil);
+      const sigla = perfil.unidadeSigla?.trim() || rotulo;
+      porId.set(perfil.unidadeId, { id: perfil.unidadeId, rotulo, sigla });
     }
   });
   return [...porId.values()];

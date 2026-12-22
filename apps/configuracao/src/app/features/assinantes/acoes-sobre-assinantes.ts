@@ -27,12 +27,12 @@ export class AcoesSobreAssinantes {
   /** Toda resposta relê a lista: recusa, versão antiga ou falha deixam a tela desatualizada. */
   private concluir(result: ApiResult<AssinanteDto>, feito: string): void {
     if (result.ok) {
-      this.notifications.success(feito);
+      this.notifications.success(this.escrita.aviso(feito));
       this.escrita.relerLista(feito);
       return;
     }
     const aviso = this.avisoDaRecusa(result);
-    this.notifications.warning(aviso);
+    this.notifications.warning(this.escrita.aviso(aviso));
     this.escrita.relerLista(aviso);
   }
 
