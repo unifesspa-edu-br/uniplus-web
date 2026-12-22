@@ -6,6 +6,7 @@ import {
   textoDaRecusaOuTitulo,
   ProblemI18nService,
 } from '@uniplus/shared-core/http';
+import { NotificationService } from '@uniplus/shared-core/notifications';
 import { AssinanteDto, AssinantesApi } from '@uniplus/shared-data/configuracao';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { AcoesSobreAssinantes } from './acoes-sobre-assinantes';
@@ -28,6 +29,7 @@ export class TransferenciaDeAssinante {
   private readonly escrita = inject(EscritaDosAssinantes);
   private readonly acoes = inject(AcoesSobreAssinantes);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly notifications = inject(NotificationService);
   private readonly unidades = lookupCompleto(
     (cursor) => this.unidadesApi.listar({ cursor, direction: 'next', limit: API_MAX_PAGE_SIZE }),
     inject(DestroyRef),
@@ -85,10 +87,15 @@ export class TransferenciaDeAssinante {
   private concluir(result: ApiResult<AssinanteDto>): void {
     if (!result.ok && RECUSAS_DO_DESTINO.has(result.problem.code)) {
       const titulo = this.problemI18n.resolve(result.problem).title;
-      this.erro.set(textoDaRecusaOuTitulo(result.problem, titulo));
-      return;
+      return this.recusarDestino(textoDaRecusaOuTitulo(result.problem, titulo));
     }
     this.assinante.set(null);
     this.acoes.concluir(result, 'Assinante transferido.');
+  }
+
+  /** Com o diálogo já fechado pela troca de unidade, a recusa só chega pelo aviso. */
+  private recusarDestino(texto: string): void {
+    if (this.assinante() !== null) return this.erro.set(texto);
+    this.notifications.warning(this.escrita.aviso(texto));
   }
 }

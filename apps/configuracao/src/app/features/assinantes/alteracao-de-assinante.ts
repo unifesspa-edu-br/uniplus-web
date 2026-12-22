@@ -25,6 +25,7 @@ import { aguardaAceite } from './rotulos-do-assinante';
 
 const RELER = 'O que você digitou foi mantido. Confira os dados antes de salvar.';
 const NAO_CONFIRMADA = 'Não foi possível confirmar se a alteração foi feita.';
+const SEM_ALTERACAO = 'Não foi possível alterar o assinante';
 
 /** A alteração do nome e dos contatos de um assinante; o CPF não muda. */
 @Injectable()
@@ -130,7 +131,7 @@ export class AlteracaoDeAssinante {
 
   private concluir(result: ApiResult<AssinanteDto>): void {
     if (result.ok) {
-      this.notifications.success('Assinante alterado');
+      this.notifications.success(this.escrita.aviso('Assinante alterado'));
       this.encerrar('Assinante alterado.');
       return;
     }
@@ -139,16 +140,24 @@ export class AlteracaoDeAssinante {
 
   private aplicarRecusa(problema: ProblemDetails): void {
     const titulo = this.problemI18n.resolve(problema).title;
-    if (problema.status === STATUS_HTTP.NAO_ENCONTRADO) {
-      this.notifications.warning('Não foi possível alterar o assinante', titulo);
-      this.encerrar(`Não foi possível alterar o assinante. ${titulo}`);
-      return;
-    }
-    const texto = textoDaRecusaOuTitulo(problema, titulo);
-    if (desfechoIncerto(problema)) return this.relerAntesDeRepetir(NAO_CONFIRMADA);
-    if ([409, 412].includes(problema.status)) return this.relerAntesDeRepetir(texto);
+    if (problema.status === STATUS_HTTP.NAO_ENCONTRADO) return this.encerrarSemAcesso(titulo);
+    const incerto = desfechoIncerto(problema);
+    const texto = incerto ? NAO_CONFIRMADA : textoDaRecusaOuTitulo(problema, titulo);
+    if (!this.aberto()) return this.avisarSemPainel(texto);
+    if (incerto || [409, 412].includes(problema.status)) return this.relerAntesDeRepetir(texto);
     aplicarRecusasDoProblema(problema, this.form, controleDoCampoDoAssinante);
     this.erro.set(texto);
+  }
+
+  private encerrarSemAcesso(titulo: string): void {
+    this.notifications.warning(this.escrita.aviso(SEM_ALTERACAO), titulo);
+    this.encerrar(`${SEM_ALTERACAO}. ${titulo}`);
+  }
+
+  /** Com o painel já fechado, pela troca de unidade ou à mão, a recusa só chega pelo aviso. */
+  private avisarSemPainel(texto: string): void {
+    this.notifications.warning(this.escrita.aviso(texto));
+    this.escrita.relerLista(texto);
   }
 
   /** O cadastro mudou, ou a escrita pode ter sido feita: o envio seguinte vai sobre o que há. */
