@@ -70,6 +70,19 @@ describe('etapa de conferência', () => {
     ]);
   });
 
+  it('é lida com o aviso quando o tipo deixou de admitir conferência', () => {
+    const catalogos = {
+      rotuloDoAto: signal(new Map()),
+      tipoEtapaPorId: signal(new Map([['tipo-1', tipo(false)]])),
+      rotuloDoTipoDeDecisao: signal(rotuloDaApi),
+    } as unknown as CatalogosDaLeitura;
+    const gravada = etapa({ carater: CONFERENCIA, tipoEtapaOrigemId: 'tipo-1' });
+
+    const lida = etapaLida(grupoDaEtapa(gravada), catalogos);
+
+    expect(lida.carater).toBe('Conferência (não mais admitido)');
+  });
+
   it('é recusada antes de gravar no tipo que não admite conferência', () => {
     const problemas = problemasDoCronograma({
       fases: [faseDeAvaliacao],
