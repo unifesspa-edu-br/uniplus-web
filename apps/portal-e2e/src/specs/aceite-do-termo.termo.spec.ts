@@ -72,7 +72,9 @@ test('reapresenta a versão alterada sem marcar o aceite', async ({ page }, info
   const simulacao = await simularAceiteDoTermo(page, 'alterado');
   await entrar(page);
   await aceitar(page);
-  await expect(janela(page).locator('[aria-live]')).toContainText('O termo mudou');
+  await expect(janela(page).locator('.uni-dialog__body [aria-live]')).toContainText(
+    'O termo mudou',
+  );
   await expect(janela(page).getByRole('checkbox')).not.toBeChecked();
   await expect(janela(page).getByRole('region', { name: /versão 2/ })).toBeVisible();
   await capturar(page, info, 'versao-alterada-com-aviso');
