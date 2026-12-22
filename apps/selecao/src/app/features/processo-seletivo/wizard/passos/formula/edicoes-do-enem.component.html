@@ -18,7 +18,7 @@
     <ul aria-label="Edições do ENEM aceitas">
       @for (ano of edicoes(); track ano; let i = $index) {
         <li>
-          <span [id]="'edicao-recusada-' + i" tabindex="-1">{{ rotuloDaEdicao(ano) }}</span>
+          <span>{{ rotuloDaEdicao(ano) }}</span>
           @for (recusa of gravacao.recusasDosAnos().get(i) ?? []; track $index) {
             <p class="field__error" role="alert">{{ recusa }}</p>
           }
@@ -115,11 +115,6 @@
         <p class="field__error">{{ recusa }}</p>
       }
     </div>
-  </div>
-  <div id="edicoes-recusas-gerais" tabindex="-1" aria-live="assertive">
-    @for (recusa of gravacao.recusasGerais(); track $index) {
-      <p class="field__error">{{ recusa }}</p>
-    }
   </div>
   @if (classificacaoBaseadaEmEnemNaoGravada()) {
     <p class="field__hint" [id]="idsDosMotivos.indisponivel">

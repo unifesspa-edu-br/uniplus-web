@@ -8,6 +8,8 @@ import { HttpHeaders } from '@angular/common/http';
 import { leiaute } from '../../../notas-do-enem/notas-do-enem.testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
+import { respostaRecusada } from '../classificacao/gravacao-das-edicoes.testing';
+import { MOSTRAR_RECUSA_DO_PASSO } from '../../shared/recusas/mostrar-recusa-do-passo';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EdicoesDoEnemComponent } from './edicoes-do-enem.component';
@@ -15,6 +17,7 @@ import { EdicoesDoEnemComponent } from './edicoes-do-enem.component';
 describe('EdicoesDoEnemComponent', () => {
   let fixture: ComponentFixture<EdicoesDoEnemComponent>;
   let store: ProcessoSeletivoStore;
+  const mostrarRecusa = vi.fn();
 
   const elemento = (seletor: string): HTMLElement | null =>
     (fixture.nativeElement as HTMLElement).querySelector(seletor);
@@ -33,6 +36,7 @@ describe('EdicoesDoEnemComponent', () => {
   }
 
   beforeEach(() => {
+    mostrarRecusa.mockReset();
     TestBed.configureTestingModule({
       providers: [
         ProcessoSeletivoStore,
@@ -58,6 +62,7 @@ describe('EdicoesDoEnemComponent', () => {
           },
         },
         { provide: CadastroInicial, useValue: {} },
+        { provide: MOSTRAR_RECUSA_DO_PASSO, useValue: mostrarRecusa },
         { provide: ProblemI18nService, useValue: {} },
       ],
     });
@@ -239,36 +244,54 @@ describe('EdicoesDoEnemComponent', () => {
     fixture.detectChanges();
     expect(aviso()).not.toBeNull();
   });
-  it('associa rótulos e anuncia recusas com foco no primeiro campo recusado', async () => {
-    iniciarInscricaoPropria(['2024']);
+  function clicar(texto: string): void {
+    Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find((botao) => botao.textContent?.trim() === texto)
+      ?.click();
+    fixture.detectChanges();
+  }
+
+  async function gravarRecusada(): Promise<void> {
+    const definir = vi.fn().mockResolvedValue(
+      respostaRecusada({
+        errors: [
+          { code: 'ano', field: 'opcoes[0].codigo', message: 'Ano recusado' },
+          { code: 'maximo', field: 'quantidadeMaximaDeEscolhas', message: 'Máximo recusado' },
+          { code: 'geral', message: 'Recusa geral' },
+        ],
+      }),
+    );
+    Object.assign(TestBed.inject(CadastroInicial), { definirOpcoesDeclaradas: definir });
+    store.processoSeletivoId.set('processo');
     store.classificacao.baseadaEmEnemGravada.set(true);
-    const gravacao = fixture.debugElement.injector.get(GravacaoDasEdicoes);
-    vi.spyOn(gravacao, 'gravar').mockImplementation(async () => {
-      gravacao.recusasDosAnos.set(new Map([[0, ['Ano recusado']]]));
-      gravacao.recusasDoMaximo.set(['Máximo recusado']);
-      gravacao.recusasGerais.set(['Recusa geral']);
-    });
-    document.body.appendChild(fixture.nativeElement);
+    iniciarInscricaoPropria(['2024']);
+    clicar('Gravar edições do ENEM');
+    clicar('Gravar edições');
+    await vi.waitFor(() => expect(mostrarRecusa).toHaveBeenCalled());
     fixture.detectChanges();
-    const botoes = () =>
-      Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>);
-    botoes()
-      .find((botao) => botao.textContent?.trim() === 'Gravar edições do ENEM')
-      ?.click();
-    fixture.detectChanges();
-    botoes()
-      .find((botao) => botao.textContent?.trim() === 'Gravar edições')
-      ?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    await fixture.whenStable();
+  }
+
+  it('marca os campos recusados e entrega a lista completa à caixa do passo', async () => {
+    await gravarRecusada();
+
+    expect(mostrarRecusa.mock.calls[0][0].messages).toEqual([
+      'ENEM 2024: Ano recusado (código ano)',
+      'Quantidade máxima de edições: Máximo recusado (código maximo)',
+      'Recusa geral (código geral)',
+    ]);
+    const item = elemento('li') as HTMLElement;
+    expect(item.textContent).toContain('Ano recusado');
+    expect(elemento('#maximo-edicoes-recusa')?.textContent?.trim()).toBe('Máximo recusado');
+    expect(elemento('#f-maximo-edicoes')?.getAttribute('aria-invalid')).toBe('true');
+    expect(fixture.nativeElement.textContent).not.toContain('Recusa geral');
+  });
+
+  it('associa um rótulo a cada campo', () => {
+    iniciarInscricaoPropria(['2024']);
+
     expect(elemento('label[for="f-edicao-enem"]')).not.toBeNull();
     expect(elemento('label[for="f-maximo-edicoes"]')).not.toBeNull();
-    expect(elemento('#edicao-recusada-0')?.parentElement?.textContent).toContain('Ano recusado');
     expect(elemento('#maximo-edicoes-recusa')?.getAttribute('role')).toBe('alert');
-    expect(elemento('#edicoes-recusas-gerais')?.textContent).toContain('Recusa geral');
-    expect(document.activeElement).toBe(elemento('#edicao-recusada-0'));
-    fixture.nativeElement.remove();
   });
 
   describe('ids que descrevem o campo do ano', () => {

@@ -10,6 +10,7 @@ import {
 import { MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO } from '../../shared/motivo-da-indisponibilidade/motivo-atual-da-edicao-do-processo';
 import { detalhe } from '../../../processo-seletivo.retomada.testing';
 import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
+import { MOSTRAR_RECUSA_DO_PASSO } from '../../shared/recusas/mostrar-recusa-do-passo';
 import { FormulaPassoComponent } from './formula.component';
 import { catalogos, encerrarMontagem, montar, type MontagemDe } from './peso-por-area.testing';
 
@@ -27,6 +28,7 @@ async function montarFormula(): Promise<Montagem> {
   TestBed.overrideProvider(MOTIVO_ATUAL_DA_EDICAO_DO_PROCESSO, {
     useValue: signal<string | null>('um-id-da-pagina'),
   });
+  TestBed.overrideProvider(MOSTRAR_RECUSA_DO_PASSO, { useValue: () => undefined });
   TestBed.overrideProvider(GravacaoDasEdicoes, { useFactory: () => new GravacaoDasEdicoes() });
   const montagem = await montar(FormulaPassoComponent);
   montagem.componente.escolherRegraCalculo('FORMULA_MEDIA_PONDERADA|1.0');

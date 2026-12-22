@@ -1,41 +1,32 @@
 import { HttpHeaders } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
 import { apiOk } from '@uniplus/shared-core/http';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
-import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
-import { TestBed } from '@angular/core/testing';
-import { ProblemI18nService } from '@uniplus/shared-core/http';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-import { CadastroInicial } from '../../shared/cadastro-inicial.service';
-import { GravacaoDasEdicoes } from './gravacao-das-edicoes.service';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
+import { montarGravacaoDasEdicoes, respostaRecusada } from './gravacao-das-edicoes.testing';
+
+const LUGARES: Readonly<Record<string, string>> = {
+  'opcoes[1].codigo': 'ENEM 2025: ',
+  'opcoes[1].rotulo': 'ENEM 2025: ',
+  quantidadeMaximaDeEscolhas: 'Quantidade máxima de edições: ',
+  opcoes: 'Edições do ENEM aceitas: ',
+};
+
+function lugarEsperado(campo: string): string {
+  return LUGARES[campo] ?? '';
+}
 
 describe('GravacaoDasEdicoes', () => {
-  const definir = vi.fn();
-  const obterDetalhe = vi.fn();
-  let store: ProcessoSeletivoStore;
-  let gravacao: GravacaoDasEdicoes;
+  let definir: ReturnType<typeof montarGravacaoDasEdicoes>['definir'];
+  let obterDetalhe: ReturnType<typeof montarGravacaoDasEdicoes>['obterDetalhe'];
+  let store: ReturnType<typeof montarGravacaoDasEdicoes>['store'];
+  let gravacao: ReturnType<typeof montarGravacaoDasEdicoes>['gravacao'];
+  let caixa: ReturnType<typeof montarGravacaoDasEdicoes>['caixa'];
 
   beforeEach(() => {
-    definir.mockReset();
-    obterDetalhe.mockReset();
-    TestBed.configureTestingModule({
-      providers: [
-        ProcessoSeletivoStore,
-        GravacaoDasEdicoes,
-        GravacaoDoProcesso,
-        ReleituraDoSnapshot,
-        { provide: CadastroInicial, useValue: { definirOpcoesDeclaradas: definir, obterDetalhe } },
-        { provide: ProblemI18nService, useValue: { resolve: () => ({ title: 'Recusado' }) } },
-      ],
-    });
-    store = TestBed.inject(ProcessoSeletivoStore);
-    gravacao = TestBed.inject(GravacaoDasEdicoes);
-    store.processoSeletivoId.set('processo');
-    store.patchObjectSection('classificacao', {
-      edicoesEnem: ['2024', '2025'],
-      quantidadeMaximaDeEdicoesEnem: 2,
-    });
+    ({ definir, obterDetalhe, store, gravacao, caixa } = montarGravacaoDasEdicoes());
   });
 
   it('exige classificação gravada baseada no ENEM', async () => {
@@ -61,12 +52,14 @@ describe('GravacaoDasEdicoes', () => {
   it('fecha a repetição das edições com os valores enviados e limpa as recusas', async () => {
     store.classificacao.baseadaEmEnemGravada.set(true);
     store.travamentoDeOrquestracao.set(true);
-    definir.mockResolvedValue({
-      ok: false,
-      inconclusiva: true,
-      problem: { errors: [{ field: 'opcoes[0].codigo', message: 'Recusa' }] },
-    });
+    definir.mockResolvedValue(
+      respostaRecusada(
+        { errors: [{ code: 'ano', field: 'opcoes[0].codigo', message: 'Recusa' }] },
+        true,
+      ),
+    );
     await gravacao.gravar();
+    expect(caixa()).toEqual(['ENEM 2024: Recusa (código ano)']);
     store.patchObjectSection('classificacao', { edicoesEnem: ['2026'] });
     TestBed.inject(GravacaoDoProcesso).confirmarRepeticao({
       recurso: 'classificacao',
@@ -80,28 +73,8 @@ describe('GravacaoDasEdicoes', () => {
     expect(store.classificacao.edicoesGravadas()).toEqual(['2024', '2025']);
     expect(store.classificacao.quantidadeMaximaDeEdicoesGravada()).toBe(2);
     expect(gravacao.recusasDosAnos().size).toBe(0);
+    expect(caixa()).toBeNull();
     expect(gravacao.sucesso()).toBe(true);
-  });
-
-  it('distribui todas as recusas e preserva o rascunho', async () => {
-    store.classificacao.baseadaEmEnemGravada.set(true);
-    definir.mockResolvedValue({
-      ok: false,
-      inconclusiva: false,
-      problem: {
-        errors: [
-          { field: 'opcoes[0].codigo', message: 'Ano recusado' },
-          { field: 'quantidadeMaximaDeEscolhas', message: 'Máximo recusado' },
-          { message: 'Recusa geral' },
-        ],
-      },
-    });
-    await gravacao.gravar();
-    expect(gravacao.recusasDosAnos().get(0)).toEqual(['Ano recusado']);
-    expect(gravacao.recusasDoMaximo()).toEqual(['Máximo recusado']);
-    expect(gravacao.recusasGerais()).toEqual(['Recusa geral']);
-    expect(gravacao.sucesso()).toBe(false);
-    expect(store.draft().classificacao.edicoesEnem).toEqual(['2024', '2025']);
   });
 
   it.each([
@@ -147,17 +120,11 @@ describe('GravacaoDasEdicoes', () => {
     ['uniplus.selecao.processo_seletivo.mutacao_fora_de_estado_editavel', '', 'geral'],
   ])('encaminha %s', async (code, field, destino) => {
     store.classificacao.baseadaEmEnemGravada.set(true);
-    definir.mockResolvedValue({
-      ok: false,
-      inconclusiva: false,
-      problem: {
-        errors: [{ code, field, message: 'Recusa' }],
-      },
-    });
+    definir.mockResolvedValue(respostaRecusada({ errors: [{ code, field, message: 'Recusa' }] }));
     await gravacao.gravar();
     expect(gravacao.recusasDosAnos().get(1) ?? []).toEqual(destino === 'ano' ? ['Recusa'] : []);
     expect(gravacao.recusasDoMaximo()).toEqual(destino === 'maximo' ? ['Recusa'] : []);
-    expect(gravacao.recusasGerais()).toEqual(destino === 'geral' ? ['Recusa'] : []);
+    expect(caixa()).toEqual([`${lugarEsperado(field)}Recusa (código ${code})`]);
   });
 
   it('descarta releitura iniciada antes da gravação aceita', async () => {
@@ -198,7 +165,7 @@ describe('GravacaoDasEdicoes', () => {
   });
 
   it('descarta releitura anterior à resposta inconclusiva e aceita uma posterior', async () => {
-    let concluir!: (valor: { ok: false; inconclusiva: true; problem: object }) => void;
+    let concluir!: (valor: ReturnType<typeof respostaRecusada>) => void;
     let responder!: (valor: ReturnType<typeof apiOk<ProcessoSeletivoDto>>) => void;
     definir.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
     obterDetalhe.mockReturnValueOnce(new Promise((resolve) => (responder = resolve)));
@@ -207,7 +174,7 @@ describe('GravacaoDasEdicoes', () => {
     const envio = gravacao.gravar();
     const releitura = TestBed.inject(ReleituraDoSnapshot);
     const leituraAnterior = releitura.reler();
-    concluir({ ok: false, inconclusiva: true, problem: {} });
+    concluir(respostaRecusada({ status: 503 }, true));
     await envio;
     responder(
       apiOk({ opcoesDosDados: [] } as unknown as ProcessoSeletivoDto, 200, new HttpHeaders()),

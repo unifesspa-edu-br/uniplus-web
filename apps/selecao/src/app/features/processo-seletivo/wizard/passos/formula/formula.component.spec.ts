@@ -20,6 +20,7 @@ import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service'
 import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-de-pesos.service';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
 import { GravacaoDasEdicoes } from '../classificacao/gravacao-das-edicoes.service';
+import { MOSTRAR_RECUSA_DO_PASSO } from '../../shared/recusas/mostrar-recusa-do-passo';
 import { GravacaoDaClassificacao } from '../classificacao/gravacao-da-classificacao.service';
 import { FormulaPassoComponent } from './formula.component';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -61,6 +62,7 @@ describe('FormulaPassoComponent', () => {
         CatalogosDeClassificacao,
         GravacaoDaClassificacao,
         GravacaoDasEdicoes,
+        { provide: MOSTRAR_RECUSA_DO_PASSO, useValue: () => undefined },
         CadastroInicial,
         GravacaoDoProcesso,
         LeituraDoCadastroDePesos,

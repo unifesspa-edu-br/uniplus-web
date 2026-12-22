@@ -115,6 +115,32 @@ describe('ConducaoDoWizard', () => {
     expect(foco.revelarErro).not.toHaveBeenCalled();
   });
 
+  it('a recusa de uma ação do próprio passo enche a caixa e pede o foco', () => {
+    const foco = TestBed.inject(FocoDoEditor);
+
+    conducao.mostrarRecusaDoPasso({
+      valid: false,
+      messages: ['Recusada.', 'Outra recusa.'],
+      referenciaAoSuporte: REFERENCIA,
+    });
+
+    expect(store.erroDoPasso()).toEqual({
+      mensagens: ['Recusada.', 'Outra recusa.'],
+      referencias: [{ passo: conducao.rotuloDoPasso(0), referencia: REFERENCIA }],
+    });
+    expect(foco.revelarRecusaDaGravacao).toHaveBeenCalledOnce();
+  });
+
+  it('a recusa sem mensagem de uma ação do passo não mexe na caixa nem no foco', () => {
+    const anterior = { mensagens: ['Anterior.'], referencias: [] };
+    store.definirErroDoPasso(anterior);
+
+    conducao.mostrarRecusaDoPasso({ valid: false, messages: [] });
+
+    expect(store.erroDoPasso()).toBe(anterior);
+    expect(TestBed.inject(FocoDoEditor).revelarRecusaDaGravacao).not.toHaveBeenCalled();
+  });
+
   it('leva a validação local ao campo inválido', async () => {
     const foco = TestBed.inject(FocoDoEditor);
     conducao.conectar(

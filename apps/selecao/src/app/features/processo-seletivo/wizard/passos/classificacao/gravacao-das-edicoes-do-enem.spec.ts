@@ -4,6 +4,7 @@ import { edicoesPorGravar } from './edicoes-do-enem';
 import { TestBed } from '@angular/core/testing';
 import { GravacaoDasEdicoes } from './gravacao-das-edicoes.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { MOSTRAR_RECUSA_DO_PASSO } from '../../shared/recusas/mostrar-recusa-do-passo';
 import { OrigemCandidatosSelecionada } from '../../processo-seletivo.models';
 import { falharPorRede, recusarGravacao } from './recusa-da-gravacao.testing';
 import {
@@ -18,7 +19,7 @@ import {
 } from '../eliminacao/eliminacao.testing';
 
 describe('gravação da classificação', () => {
-  montarEliminacao();
+  montarEliminacao([{ provide: MOSTRAR_RECUSA_DO_PASSO, useValue: () => undefined }]);
 
   describe('edições do ENEM aceitas', () => {
     const ROTA_EDICOES = `${ROTA_DETALHE}/dados/EDICOES_DO_ENEM/opcoes`;
