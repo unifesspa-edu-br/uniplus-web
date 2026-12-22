@@ -61,6 +61,6 @@ export class CalendarioStore {
   }
 
   recarregar(): void {
-    this.recurso.reload();
+    this.recurso.reler();
   }
 }

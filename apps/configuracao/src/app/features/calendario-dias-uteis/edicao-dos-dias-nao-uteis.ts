@@ -28,6 +28,8 @@ import {
 
 type DadosDoDia = ReturnType<GrupoDoDia['getRawValue']>;
 
+const MOTIVO_DA_ATUALIZACAO_DO_CALENDARIO = 'Aguarde a atualização do calendário terminar.';
+
 const ORIENTACAO_DA_DUPLICIDADE =
   'Escolha outra abrangência ou região, ou cancele para manter o que já está cadastrado.';
 
@@ -46,10 +48,6 @@ export class EdicaoDosDiasNaoUteis {
 
   readonly form = criarGrupoDeDiaNaoUtil();
   readonly aberto = signal(false);
-  readonly bloqueio = computed(() => {
-    const dia = this.selecao.dia();
-    return dia ? motivoParaNaoIncluirDia(this.store.cobertura(), dia.data) : null;
-  });
   private readonly escrita = signal(false);
   readonly salvando = this.escrita.asReadonly();
   private readonly recarga = aguardarRecarga(
@@ -58,6 +56,14 @@ export class EdicaoDosDiasNaoUteis {
   );
   /** Inclui a espera pela recarga: o calendário só reflete a inclusão quando ela termina. */
   readonly gravando = computed(() => this.escrita() || this.recarga.aguardando());
+  /** O calendário está sendo relido depois de uma inclusão. */
+  readonly atualizando = this.recarga.aguardando;
+  /** Por que não incluir no dia escolhido: a cobertura do calendário ou a releitura em andamento. */
+  readonly bloqueio = computed(() => {
+    const dia = this.selecao.dia();
+    const daCobertura = dia ? motivoParaNaoIncluirDia(this.store.cobertura(), dia.data) : null;
+    return daCobertura ?? (this.atualizando() ? MOTIVO_DA_ATUALIZACAO_DO_CALENDARIO : null);
+  });
   /** A recusa que vale para o formulário inteiro, sem campo próprio onde caber. */
   readonly erro = signal<string | null>(null);
   private readonly recusa = signal('');
@@ -140,7 +146,7 @@ export class EdicaoDosDiasNaoUteis {
   }
 
   private gravar(operacao: Observable<ApiResult<CalendarioDiasUteisDto | void>>): void {
-    if (this.escrita()) {
+    if (this.gravando()) {
       return;
     }
     this.escrita.set(true);

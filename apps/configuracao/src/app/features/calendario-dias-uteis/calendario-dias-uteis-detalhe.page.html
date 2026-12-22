@@ -10,6 +10,13 @@
   </div>
 </div>
 <ui-falha-de-leitura titulo="Não foi possível carregar o calendário" [leitura]="leitura" />
+<div role="status" data-testid="aviso-da-atualizacao" [class.sr-only]="!edicao.atualizando()">
+  @if (edicao.atualizando()) {
+  <span class="list-state__loading"
+    ><ui-spinner spinnerSize="sm" [decorativo]="true" /> Atualizando o calendário</span
+  >
+  }
+</div>
 @if (store.naoEncontrado()) {
 <ui-alert variant="danger" heading="Calendário não encontrado">
   Este endereço não leva a um calendário de dias úteis. Escolha um calendário na lista.
