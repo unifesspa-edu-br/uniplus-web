@@ -7,10 +7,12 @@ import {
   SEGUNDO_GESTOR_DE_ACESSOS,
   acharNaListagem,
   chamarApi,
+  chaveDaBase,
   type RespostaDaApi,
 } from './backend-real';
 import { garantirRepresentantes } from './concessoes-reais';
 import { ESPERA_DA_VERIFICACAO_MS, INTERVALO_DA_SONDAGEM_MS } from './prazos-da-api-real';
+import { comTrava } from './trava-entre-processos';
 import type { ValorDoContrato } from './valor-do-contrato';
 import { PDF_MINIMO, enviarPelaUrlAssinada } from './envio-de-arquivo';
 
@@ -249,7 +251,16 @@ async function proporEAprovar(
  * versão, levando o motivo e a categoria se também houver retirada, e a aprova pelas etapas que
  * ela exige. Pode rodar de novo sobre a mesma base, inclusive com composição divergente.
  */
-export async function garantirPerfil(
+export function garantirPerfil(
+  nome: string,
+  descricao: string,
+  permissoes: readonly string[],
+): Promise<string> {
+  // Da busca à versão em vigor: quem esperou acha o perfil do outro e só o confere.
+  return comTrava(chaveDaBase('perfil', nome), () => criarOuRecompor(nome, descricao, permissoes));
+}
+
+async function criarOuRecompor(
   nome: string,
   descricao: string,
   permissoes: readonly string[],

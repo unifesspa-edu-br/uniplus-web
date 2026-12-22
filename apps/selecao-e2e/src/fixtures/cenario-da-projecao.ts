@@ -1,9 +1,8 @@
-import { spawn } from 'node:child_process';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import {
   aprovarCatalogoInicial,
   chamarApi,
+  chaveDaBase,
+  comTrava,
   OPERADOR_DO_ROTEIRO,
   prepararAcessosDaSimulacao,
   SENHA_DAS_PERSONAS,
@@ -117,40 +116,13 @@ let guardado: Promise<CenarioDaProjecao> | undefined;
 
 export function cenarioDaProjecao(): Promise<CenarioDaProjecao> {
   caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO');
-  guardado ??= comTravaDePreparacao(prepararCenarioDaProjecao).catch((erro: unknown) => {
-    guardado = undefined;
-    throw erro;
-  });
-  return guardado;
-}
-
-/** Serializa a preparação entre workers; o processo libera a trava também se o worker morrer. */
-async function comTravaDePreparacao<T>(preparar: () => Promise<T>): Promise<T> {
-  const trava = iniciarTravaDePreparacao();
-  try {
-    await new Promise<void>((resolve, reject) => {
-      trava.once('error', reject);
-      trava.once('exit', (codigo) => reject(new Error(`Trava da preparação terminou: ${codigo}`)));
-      trava.stdout.once('data', () => resolve());
-    });
-    return await preparar();
-  } finally {
-    trava.stdin.end();
-  }
-}
-
-function iniciarTravaDePreparacao() {
-  return spawn(
-    'flock',
-    [
-      '-x',
-      join(tmpdir(), 'uniplus-e2e-cenario-projecao.lock'),
-      'sh',
-      '-c',
-      'printf "pronto\\n"; cat >/dev/null',
-    ],
-    { stdio: ['pipe', 'pipe', 'ignore'] },
+  guardado ??= comTrava(chaveDaBase('cenario-da-projecao'), prepararCenarioDaProjecao).catch(
+    (erro: unknown) => {
+      guardado = undefined;
+      throw erro;
+    },
   );
+  return guardado;
 }
 
 async function inscreverFernanda(processoId: string): Promise<InscricaoCriada> {
