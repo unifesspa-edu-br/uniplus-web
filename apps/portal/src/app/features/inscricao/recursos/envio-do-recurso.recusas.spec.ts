@@ -48,7 +48,8 @@ describe('EnvioDoRecurso: recusas', () => {
 
       const texto =
         'Outra aba enviou a versão 2. Seu texto continua aqui e ainda não foi enviado; se enviar, ele substitui a versão 2.';
-      expect(cenario.envio.aviso()).toEqual({ tipo: 'versaoGravada', texto, versao: 2 });
+      const titulo = 'O recurso não foi enviado';
+      expect(cenario.envio.aviso()).toEqual({ tipo: 'versaoGravada', titulo, texto, versao: 2 });
       expect(cenario.envio.anuncio.aviso().texto).toBe(texto);
       expect(cenario.envio.motivoDaIndisponibilidade()).toBeNull();
       expect(cenario.leitura.eTag()).toBe('"2"');
@@ -103,7 +104,11 @@ describe('EnvioDoRecurso: recusas', () => {
       await enviarERecusar(409, 'ja_apresentado');
       await cenario.responderConferencia(naListaComRecurso(1), recursoGravado(1));
 
-      expect(cenario.envio.aviso()?.texto).toContain('pode ser do seu envio anterior');
+      const aviso = cenario.envio.aviso();
+      expect(aviso?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(aviso?.texto).toContain('pode ser do seu envio anterior');
+      expect(aviso?.texto).toContain('Confira o comprovante dela antes de enviar de novo.');
+      expect(aviso?.texto).not.toContain('ainda não foi enviado');
     });
 
     it('sem conseguir conferir, bloqueia o envio até a nova tentativa dar certo', async () => {
@@ -134,6 +139,7 @@ describe('EnvioDoRecurso: recusas', () => {
       expect(cenario.envio.aceitaEnvio()).toBe(false);
       expect(cenario.envio.aviso()).toEqual({
         tipo: 'encerrado',
+        titulo: 'O recurso não foi enviado',
         texto: `O prazo do recurso terminou. Vale a versão 2, enviada em 27/01/2027, 11:05, horário de Belém. ${NAO_ENVIADO}`,
         outrasRecusas: [],
       });
@@ -167,6 +173,70 @@ describe('EnvioDoRecurso: recusas', () => {
         outrasRecusas: ['Justificativa: Escreva por que você discorda.'],
       });
       expect(cenario.envio.errosDoServidor()).toEqual([]);
+    });
+  });
+
+  describe('fim do prazo depois de um envio sem resposta', () => {
+    async function apresentarSemRespostaEReenviarForaDoPrazo(): Promise<void> {
+      cenario.abrirParaApresentar();
+      void cenario.envio.enviar(preenchimento('Primeiro texto.'));
+      cenario.pedidoDeEnvio().error(new ProgressEvent('error'));
+      await esperarUmTurno();
+      await enviarERecusar(422, 'fora_do_prazo');
+    }
+
+    it('confere o servidor antes de afirmar o que vale', async () => {
+      await apresentarSemRespostaEReenviarForaDoPrazo();
+      await cenario.responderConferencia(
+        naListaComRecurso(1, PRAZO_TERMINADO),
+        recursoGravado(1, { podeAlterar: false }),
+      );
+
+      const aviso = cenario.envio.aviso();
+      expect(aviso?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(aviso?.texto).toContain('Vale a versão 1,');
+      expect(aviso?.texto).toContain('confira no comprovante');
+      expect(aviso?.texto).not.toContain('Nenhum recurso foi enviado');
+    });
+
+    it('sem conseguir conferir, não afirma que nada foi enviado', async () => {
+      await apresentarSemRespostaEReenviarForaDoPrazo();
+      cenario.pedidoDaLista().error(new ProgressEvent('error'));
+      await esperarUmTurno();
+
+      const aviso = cenario.envio.aviso();
+      expect(aviso?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(aviso?.texto).toContain('não conseguimos conferir se ele foi recebido');
+      expect(cenario.envio.aceitaEnvio()).toBe(false);
+    });
+
+    it('sem nada gravado no servidor, diz que nenhum foi enviado', async () => {
+      await apresentarSemRespostaEReenviarForaDoPrazo();
+      cenario.responderLista(naLista(PRAZO_TERMINADO));
+      await esperarUmTurno();
+
+      expect(cenario.envio.aviso()?.texto).toBe(
+        `O prazo do recurso terminou. Nenhum recurso foi enviado. ${NAO_ENVIADO}`,
+      );
+    });
+  });
+
+  describe('recusa depois de um envio sem resposta', () => {
+    it.each([
+      [401, 'sessao_encerrada'],
+      [409, 'inscricao_cancelada'],
+    ])('%i: não diz que o recurso não foi enviado', async (status, codigo) => {
+      cenario.abrirParaApresentar();
+      void cenario.envio.enviar(preenchimento('Primeiro texto.'));
+      cenario.pedidoDeEnvio().error(new ProgressEvent('error'));
+      await esperarUmTurno();
+
+      await enviarERecusar(status, codigo);
+
+      const recusa = cenario.envio.recusaGeral();
+      expect(recusa?.titulo).toBe('Não conseguimos confirmar o envio');
+      expect(recusa?.texto).toContain('Um envio anterior ficou sem resposta');
+      expect(cenario.envio.anuncio.aviso().texto).not.toContain('não foi enviado');
     });
   });
 

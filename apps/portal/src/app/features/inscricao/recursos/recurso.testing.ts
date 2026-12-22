@@ -9,8 +9,11 @@ import { of } from 'rxjs';
 import { type ProblemDetails, apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   type AceiteDeTermoInput,
+  type ComprovanteDoRecursoDto,
   type DecisaoContestadaDto,
   type DecisaoContestavelDto,
+  ExibicaoDoValorDoItemCodigo,
+  FormaDoValorDoItemCodigo,
   type FormularioApresentadoDoProcessoDto,
   type IdentificacaoDoRecurso,
   type ReciboDoRecursoDto,
@@ -92,7 +95,7 @@ export function contestavel(tipoDeDecisao: string, descricao: string): DecisaoCo
 }
 
 export const CLASSIFICACAO = contestavel('CLASSIFICACAO', 'Classificação');
-export const NOTA = contestavel('NOTA', 'Nota da etapa');
+export const NOTA = contestavel('NOTA_DA_ETAPA', 'Nota da etapa');
 
 /** O prazo em que a pessoa ainda não recorreu e pode recorrer. */
 export function naLista(mudancas: Partial<RecursoDaInscricaoDto> = {}): RecursoDaInscricaoDto {
@@ -170,6 +173,43 @@ export function recibo(versao: number): ReciboDoRecursoDto {
   };
 }
 
+const SECOES: ComprovanteDoRecursoDto['secoes'] = [
+  {
+    codigo: DADOS,
+    titulo: 'Justificativa do recurso',
+    grupos: [],
+    itens: [
+      {
+        rotulo: 'Justificativa',
+        descricao: '',
+        tipo: { codigo: FormaDoValorDoItemCodigo.TEXTO, rotulo: 'Texto' },
+        componente: { codigo: ExibicaoDoValorDoItemCodigo.PADRAO, rotulo: 'Padrão' },
+        valor: 'Peço a revisão da nota de redação.',
+      },
+    ],
+  },
+];
+
+const COMPROVANTE: Omit<ComprovanteDoRecursoDto, 'versao'> = {
+  numeroInscricao: '2027000123',
+  nome: 'Fernanda Laura Nicole Drumond',
+  processo: 'Medicina 2027',
+  resultado: 'Resultado da classificação',
+  vale: true,
+  apresentadaEm: ENVIADA_EM,
+  codigoDeVerificacao: 'a'.repeat(64),
+  decisoes: ['Classificação (Resultado Final)'],
+  secoes: SECOES,
+  termos: [{ ...ACEITE, nome: 'Declaração de veracidade' }],
+};
+
+export function comprovante(
+  versao: number,
+  mudancas: Partial<ComprovanteDoRecursoDto> = {},
+): ComprovanteDoRecursoDto {
+  return { ...COMPROVANTE, versao, ...mudancas };
+}
+
 export function preenchimento(
   texto: string,
   mudancas: Partial<PreenchimentoDoRecurso> = {},
@@ -192,40 +232,32 @@ export function recusar(pedido: TestRequest, mudancas: Partial<ProblemDetails>):
   });
 }
 
-/** A leitura e o envio do recurso com a API simulada: cada resposta é dada pelo teste. */
-export class CenarioDoRecurso {
-  readonly leitura = TestBed.inject(LeituraDoRecurso);
-  readonly envio = TestBed.inject(EnvioDoRecurso);
+/** Os provedores de que a leitura, o envio e as páginas do recurso precisam. */
+export const PROVEDORES_DO_RECURSO = [
+  provideHttpClient(withInterceptors([apiResultInterceptor])),
+  provideHttpClientTesting(),
+  { provide: SELECAO_BASE_PATH, useValue: BASE },
+  { provide: BUSCA_DE_CEP, useValue: () => of({ ok: false }) },
+  { provide: BUSCA_DE_MUNICIPIOS, useValue: () => of(okResult([])) },
+  { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useValue: () => of({ ok: false }) },
+];
+
+/** A API do recurso simulada: cada resposta é dada pelo teste. */
+export class ApiDoRecursoSimulada {
   readonly api = TestBed.inject(HttpTestingController);
 
-  static preparar(): CenarioDoRecurso {
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(withInterceptors([apiResultInterceptor])),
-        provideHttpClientTesting(),
-        { provide: SELECAO_BASE_PATH, useValue: BASE },
-        { provide: BUSCA_DE_CEP, useValue: () => of({ ok: false }) },
-        { provide: BUSCA_DE_MUNICIPIOS, useValue: () => of(okResult([])) },
-        { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useValue: () => of({ ok: false }) },
-        LeituraDoRecurso,
-        EnvioDoRecurso,
-      ],
-    });
-    return new CenarioDoRecurso();
-  }
-
-  abrirParaApresentar(situacao: RecursoDaInscricaoDto = naLista()): void {
-    this.leitura.carregar(IDENTIFICACAO);
+  /** Responde às leituras de quem abre o recurso para apresentar. */
+  responderAberturaParaApresentar(situacao: RecursoDaInscricaoDto = naLista()): void {
     this.responderLista(situacao);
     this.responderFormulario();
   }
 
-  abrirParaAlterar(
+  /** Responde às leituras de quem abre o recurso para alterar. */
+  responderAberturaParaAlterar(
     versao: number,
     situacao = naListaComRecurso(versao),
     gravado = recursoGravado(versao),
   ): void {
-    this.leitura.carregar(IDENTIFICACAO);
     this.responderLista(situacao);
     this.responderRecurso(gravado);
     this.responderFormulario();
@@ -256,6 +288,14 @@ export class CenarioDoRecurso {
     return this.api.expectOne({ method: 'GET', url: RECURSO });
   }
 
+  pedidoDasVersoes(): TestRequest {
+    return this.api.expectOne(`${RECURSO}/versoes`);
+  }
+
+  pedidoDoComprovante(versao: number): TestRequest {
+    return this.api.expectOne(`${RECURSO}/versoes/${versao}`);
+  }
+
   pedidoDeEnvio(): TestRequest {
     return this.api.expectOne(({ method, url }) => method !== 'GET' && url === RECURSO);
   }
@@ -276,5 +316,28 @@ export class CenarioDoRecurso {
     this.responderLista(situacao);
     this.responderRecurso(recurso);
     await esperarUmTurno();
+  }
+}
+
+/** A leitura e o envio do recurso com a API simulada. */
+export class CenarioDoRecurso extends ApiDoRecursoSimulada {
+  readonly leitura = TestBed.inject(LeituraDoRecurso);
+  readonly envio = TestBed.inject(EnvioDoRecurso);
+
+  static preparar(): CenarioDoRecurso {
+    TestBed.configureTestingModule({
+      providers: [PROVEDORES_DO_RECURSO, LeituraDoRecurso, EnvioDoRecurso],
+    });
+    return new CenarioDoRecurso();
+  }
+
+  abrirParaApresentar(situacao?: RecursoDaInscricaoDto): void {
+    this.leitura.carregar(IDENTIFICACAO);
+    this.responderAberturaParaApresentar(situacao);
+  }
+
+  abrirParaAlterar(versao: number, situacao?: RecursoDaInscricaoDto, gravado?: RecursoDto): void {
+    this.leitura.carregar(IDENTIFICACAO);
+    this.responderAberturaParaAlterar(versao, situacao, gravado);
   }
 }

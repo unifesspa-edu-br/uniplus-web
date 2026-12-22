@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { TipoDeCampoCodigo } from '@uniplus/shared-data/selecao';
 
 import { campoColetado, comCampoColetado } from '../formulario/inscricao-do-candidato.testing';
-import { partidaDoRecurso } from './partida-do-recurso';
-import { ACEITE, FORMULARIO_DO_RECURSO, TERMO, recursoGravado } from './recurso.testing';
+import { mudouDesdeAPartida, partidaDoRecurso } from './partida-do-recurso';
+import {
+  ACEITE,
+  CLASSIFICACAO,
+  FORMULARIO_DO_RECURSO,
+  JUSTIFICATIVA,
+  TERMO,
+  recursoGravado,
+} from './recurso.testing';
 
 const COM_MUNICIPIO = comCampoColetado(
   FORMULARIO_DO_RECURSO,
@@ -42,5 +49,26 @@ describe('partidaDoRecurso', () => {
     expect(partidaDoRecurso(FORMULARIO_DO_RECURSO, recurso, []).termosAceitos).toEqual([
       TERMO.codigo,
     ]);
+  });
+});
+
+describe('mudouDesdeAPartida', () => {
+  const partida = partidaDoRecurso(FORMULARIO_DO_RECURSO, recursoGravado(1), []);
+  const igual = {
+    simulacao: { ...partida.inicial, paginasConcluidas: ['QUALQUER'] },
+    termosAceitos: partida.termosAceitos,
+    decisoesMarcadas: partida.decisoesMarcadas,
+  };
+
+  it('andar pelas seções não é mudança', () => {
+    expect(mudouDesdeAPartida(partida, igual)).toBe(false);
+  });
+
+  it.each([
+    ['o texto', { simulacao: { respostas: { [JUSTIFICATIVA]: 'Outro texto.' } } }],
+    ['o aceite', { termosAceitos: [] }],
+    ['a decisão marcada', { decisoesMarcadas: [CLASSIFICACAO.decisao] }],
+  ])('%s diferente é mudança', (_, mudanca) => {
+    expect(mudouDesdeAPartida(partida, { ...igual, ...mudanca })).toBe(true);
   });
 });

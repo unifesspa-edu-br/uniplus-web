@@ -1,6 +1,7 @@
 import { type Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import {
   type ApiFailure,
+  type ApiResult,
   MENSAGEM_SEM_RESPOSTA,
   ehRecusaDefinitiva,
   motivoDaRecusa,
@@ -47,6 +48,11 @@ function lido<T>(dado: T): DesfechoDaLeitura<T> {
 function naoLido({ problem }: ApiFailure): DesfechoDaLeitura<never> {
   const definitiva = ehRecusaDefinitiva(problem);
   return { ok: false, falha: { mensagem: motivoDaRecusa(problem), definitiva } };
+}
+
+/** O desfecho de uma leitura cuja resposta serve como veio. */
+export function desfechoDe<T>(resultado: ApiResult<T>): DesfechoDaLeitura<T> {
+  return resultado.ok ? lido(resultado.data) : naoLido(resultado);
 }
 
 function lerNaLista(

@@ -31,15 +31,20 @@ import {
 } from './recusas-do-recurso';
 import {
   AVISO_SEM_CONFERENCIA,
+  CONFIRA_A_VERSAO_GRAVADA,
+  PRAZO_SEM_CONFERENCIA,
   type EnvioRecebido,
   RECUSA_POR_OUTRA_OPERACAO,
   RECUSA_SEM_RECURSO_GRAVADO,
   TEXTO_NAO_ENVIADO,
   anuncioDasRecusas,
   avisoDaVersaoEncontrada,
+  comRessalvaDoEnvioAnterior,
+  podeSerDoEnvioSemResposta,
   recusaComMotivo,
   recusaSemConfirmacao,
   textoDoEnvioRecebido,
+  tituloDoAviso,
 } from './textos-do-envio-do-recurso';
 
 export type OperacaoDoRecurso = 'enviando' | 'conferindo';
@@ -49,10 +54,16 @@ export type OperacaoDoRecurso = 'enviando' | 'conferindo';
  * há outra versão gravada; não deu para conferir qual é a última; ou não cabe mais envio.
  */
 export type AvisoDoEnvio =
-  | { readonly tipo: 'versaoGravada'; readonly texto: string; readonly versao: number }
-  | { readonly tipo: 'semConferencia'; readonly texto: string }
+  | {
+      readonly tipo: 'versaoGravada';
+      readonly titulo: string;
+      readonly texto: string;
+      readonly versao: number;
+    }
+  | { readonly tipo: 'semConferencia'; readonly titulo: string; readonly texto: string }
   | {
       readonly tipo: 'encerrado';
+      readonly titulo: string;
       readonly texto: string;
       readonly outrasRecusas: readonly string[];
     };
@@ -92,6 +103,8 @@ export class EnvioDoRecurso {
   readonly recusasDasDecisoes = signal<readonly string[]>([]);
   readonly errosDoServidor = signal<readonly ErroDoServidor[]>([]);
   readonly recebido = signal<EnvioRecebido | null>(null);
+  /** A última versão que a página conhece pode não ser mais a última que a API recebeu. */
+  readonly versaoPorConferir = signal(false);
 
   /** Se cabe mostrar o botão de enviar. Ele pode estar indisponível por um motivo passageiro. */
   readonly aceitaEnvio = computed(
@@ -188,6 +201,7 @@ export class EnvioDoRecurso {
     const efeito = eTag === null ? 'apresentado' : mesmaVersao ? 'semMudanca' : 'alterado';
     const recebido: EnvioRecebido = { recibo, efeito };
     this.envioSemResposta = false;
+    this.versaoPorConferir.set(false);
     this.operacao.set(null);
     this.recebido.set(recebido);
     this.anuncio.dizer(textoDoEnvioRecebido(recebido));
@@ -195,6 +209,7 @@ export class EnvioDoRecurso {
 
   private tratarFaltaDeResposta(codigo: string | null): void {
     this.envioSemResposta = true;
+    this.versaoPorConferir.set(true);
     this.operacao.set(null);
     this.mostrarRecusaGeral(recusaSemConfirmacao(codigo));
   }
@@ -204,22 +219,23 @@ export class EnvioDoRecurso {
     // O formulário volta a aceitar foco antes de as recusas o levarem ao campo recusado.
     this.operacao.set(null);
     if (falha.problem.code === CODIGO_ESPERA_ESGOTADA)
-      return this.mostrarRecusaGeral(RECUSA_POR_OUTRA_OPERACAO);
-    this.mostrarRecusas(recusasDoRecurso(falha.problem, enviado));
+      return this.mostrarRecusaGeral(this.ressalvada(RECUSA_POR_OUTRA_OPERACAO));
+    await this.mostrarRecusas(recusasDoRecurso(falha.problem, enviado));
   }
 
-  private mostrarRecusas(recusas: RecusasDoRecurso): void {
-    if (recusas.foraDoPrazo) {
-      this.leitura.encerrarPrazo();
-      return this.avisarEncerramento(recusas.emTexto);
-    }
+  private async mostrarRecusas(recusas: RecusasDoRecurso): Promise<void> {
+    if (recusas.foraDoPrazo) return this.encerrarPorPrazo(recusas.emTexto);
     const motivo = juntarTextos(recusas.gerais);
-    const geral = motivo === null ? null : recusaComMotivo(motivo);
+    const geral = motivo === null ? null : this.ressalvada(recusaComMotivo(motivo));
     this.errosDoServidor.set(recusas.doFormulario);
     this.recusasDasDecisoes.set(recusas.dasDecisoes);
     this.recusaGeral.set(geral);
     const quantidade = recusas.doFormulario.length + recusas.dasDecisoes.length;
     this.anuncio.dizer(anuncioDasRecusas(quantidade, geral));
+  }
+
+  private ressalvada(recusa: RecusaGeral): RecusaGeral {
+    return this.envioSemResposta ? comRessalvaDoEnvioAnterior(recusa) : recusa;
   }
 
   private mostrarRecusaGeral(recusa: RecusaGeral): void {
@@ -229,12 +245,26 @@ export class EnvioDoRecurso {
 
   private async conferirVersaoGravada(): Promise<void> {
     const conhecida = this.leitura.versaoGravada()?.numero ?? null;
+    if (await this.relerGravado()) return this.avisarVersaoGravada(conhecida);
+    const titulo = tituloDoAviso(this.envioSemResposta);
+    this.avisar({ tipo: 'semConferencia', titulo, texto: AVISO_SEM_CONFERENCIA });
+  }
+
+  /** Lê o que está gravado; o envio espera enquanto isso. */
+  private async relerGravado(): Promise<boolean> {
     this.operacao.set('conferindo');
     this.aviso.set(null);
     const conferida = await this.leitura.relerGravado();
+    this.versaoPorConferir.set(!conferida);
     this.operacao.set(null);
-    if (conferida) this.avisarVersaoGravada(conhecida);
-    else this.avisar({ tipo: 'semConferencia', texto: AVISO_SEM_CONFERENCIA });
+    return conferida;
+  }
+
+  /** Com um envio anterior sem resposta, só o servidor sabe o que vale: confere antes de afirmar. */
+  private async encerrarPorPrazo(outrasRecusas: readonly string[]): Promise<void> {
+    this.leitura.encerrarPrazo();
+    const conferida = !this.envioSemResposta || (await this.relerGravado());
+    this.avisarEncerramento(outrasRecusas, conferida);
   }
 
   private avisarVersaoGravada(conhecida: number | null): void {
@@ -244,17 +274,27 @@ export class EnvioDoRecurso {
     const mudou = atual.numero !== conhecida;
     const podeSerDestaPagina = this.envioSemResposta;
     this.envioSemResposta = false;
-    const texto = avisoDaVersaoEncontrada({ atual, mudou, podeSerDestaPagina });
-    this.avisar({ tipo: 'versaoGravada', texto, versao: atual.numero });
+    const encontrada = { atual, mudou, podeSerDestaPagina };
+    const titulo = tituloDoAviso(podeSerDoEnvioSemResposta(encontrada));
+    const texto = avisoDaVersaoEncontrada(encontrada);
+    this.avisar({ tipo: 'versaoGravada', titulo, texto, versao: atual.numero });
   }
 
   /**
    * O botão de enviar sai da tela, e a página leva o foco ao aviso: é o foco que faz o leitor de tela o
    * ler, e um anúncio repetiria o texto.
    */
-  private avisarEncerramento(outrasRecusas: readonly string[]): void {
-    const texto = juntarTextos([this.leitura.avisoDeSoLeitura(), TEXTO_NAO_ENVIADO]);
-    this.aviso.set({ tipo: 'encerrado', texto: texto ?? TEXTO_NAO_ENVIADO, outrasRecusas });
+  private avisarEncerramento(outrasRecusas: readonly string[], conferida = true): void {
+    const haVersao = !conferida || this.leitura.versaoGravada() !== null;
+    const podeTerSidoGravado = this.envioSemResposta && haVersao;
+    const texto = conferida ? this.textoDoEncerramento(podeTerSidoGravado) : PRAZO_SEM_CONFERENCIA;
+    const titulo = tituloDoAviso(podeTerSidoGravado);
+    this.aviso.set({ tipo: 'encerrado', titulo, texto, outrasRecusas });
+  }
+
+  private textoDoEncerramento(podeTerSidoGravado: boolean): string {
+    const ressalva = podeTerSidoGravado ? CONFIRA_A_VERSAO_GRAVADA : TEXTO_NAO_ENVIADO;
+    return juntarTextos([this.leitura.avisoDeSoLeitura(), ressalva]) ?? ressalva;
   }
 
   private avisar(aviso: AvisoDoEnvio): void {

@@ -1,0 +1,45 @@
+:host {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.recurso-formulario {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.recurso-formulario__titulo {
+  margin: 0;
+  color: var(--text-heading);
+  font-size: var(--text-xl);
+}
+
+.recurso-envio {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.recurso-envio__botao {
+  justify-self: start;
+}
+
+@media (max-width: 479px) {
+  .recurso-envio {
+    padding: var(--space-2);
+  }
+
+  .recurso-envio__botao {
+    justify-self: stretch;
+  }
+}

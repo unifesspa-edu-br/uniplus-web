@@ -13,7 +13,7 @@ export interface EnvioRecebido {
   readonly efeito: EfeitoDoEnvio;
 }
 
-const TITULO_NAO_ENVIADO = 'O recurso não foi enviado';
+export const TITULO_NAO_ENVIADO = 'O recurso não foi enviado';
 const TITULO_SEM_CONFIRMACAO = 'Não conseguimos confirmar o envio';
 
 export const RECUSA_POR_OUTRA_OPERACAO: RecusaGeral = {
@@ -28,7 +28,18 @@ export const RECUSA_SEM_RECURSO_GRAVADO: RecusaGeral = {
 };
 
 export const AVISO_SEM_CONFERENCIA =
-  'Não conseguimos conferir a última versão enviada. Seu texto continua aqui e ainda não foi enviado. Tente de novo.';
+  'Não conseguimos conferir a última versão enviada. Seu texto continua aqui. Tente de novo.';
+
+export const CONFIRA_A_VERSAO_GRAVADA =
+  'Um envio anterior ficou sem resposta: confira no comprovante se a versão que vale traz o que você escreveu. Se precisar do texto desta página, copie-o antes de sair.';
+
+export const PRAZO_SEM_CONFERENCIA =
+  'O prazo do recurso terminou. Um envio anterior ficou sem resposta, e não conseguimos conferir se ele foi recebido: veja nos recursos da inscrição o que está gravado. Se precisar do texto desta página, copie-o antes de sair.';
+
+/** Com um envio que pode ter sido gravado, a tela não afirma que o recurso não foi enviado. */
+export function tituloDoAviso(podeTerSidoGravado: boolean): string {
+  return podeTerSidoGravado ? TITULO_SEM_CONFIRMACAO : TITULO_NAO_ENVIADO;
+}
 
 export const TEXTO_NAO_ENVIADO =
   'O texto que está nesta página não foi enviado. Se precisar dele, copie-o antes de sair.';
@@ -40,6 +51,13 @@ export function recusaSemConfirmacao(codigo: string | null): RecusaGeral {
     ? 'O envio anterior ainda está sendo processado. Espere um pouco e envie de novo sem mudar o texto.'
     : 'Seu texto continua aqui. Envie de novo sem mudar o texto para repetir o mesmo envio.';
   return { titulo: TITULO_SEM_CONFIRMACAO, texto };
+}
+
+/** A recusa deste envio não diz o que aconteceu com um anterior que ficou sem resposta. */
+export function comRessalvaDoEnvioAnterior({ texto }: RecusaGeral): RecusaGeral {
+  const ressalva =
+    'Um envio anterior ficou sem resposta: confira nos recursos da inscrição o que foi recebido.';
+  return { titulo: TITULO_SEM_CONFIRMACAO, texto: `${texto} ${ressalva}` };
 }
 
 export function recusaComMotivo(motivo: string): RecusaGeral {
@@ -63,9 +81,20 @@ export interface VersaoEncontrada {
   readonly podeSerDestaPagina: boolean;
 }
 
+/** A versão nova pode ser a do envio desta página que ficou sem resposta. */
+export function podeSerDoEnvioSemResposta({
+  mudou,
+  podeSerDestaPagina,
+}: VersaoEncontrada): boolean {
+  return mudou && podeSerDestaPagina;
+}
+
 export function avisoDaVersaoEncontrada(encontrada: VersaoEncontrada): string {
   const { numero } = encontrada.atual;
-  return `${origemDaVersao(encontrada)} Seu texto continua aqui e ainda não foi enviado; se enviar, ele substitui a versão ${numero}.`;
+  const sobreOTexto = podeSerDoEnvioSemResposta(encontrada)
+    ? 'Confira o comprovante dela antes de enviar de novo. Seu texto continua aqui'
+    : 'Seu texto continua aqui e ainda não foi enviado';
+  return `${origemDaVersao(encontrada)} ${sobreOTexto}; se enviar, ele substitui a versão ${numero}.`;
 }
 
 function origemDaVersao({ atual, mudou, podeSerDestaPagina }: VersaoEncontrada): string {
@@ -75,11 +104,14 @@ function origemDaVersao({ atual, mudou, podeSerDestaPagina }: VersaoEncontrada):
     : `Outra aba enviou a versão ${atual.numero}.`;
 }
 
-/** A confirmação do envio, na tela e para o leitor de tela. */
+/**
+ * A confirmação do envio, na tela e para o leitor de tela. O recibo prova que a versão foi recebida, não
+ * que ela ainda é a última: a repetição de um envio devolve o recibo antigo.
+ */
 export function textoDoEnvioRecebido({ recibo, efeito }: EnvioRecebido): string {
   const { versao, apresentadaEm } = recibo;
   if (efeito === 'semMudanca')
-    return `O conteúdo enviado é igual ao da versão ${versao}, que continua valendo. Nenhuma versão nova foi criada.`;
+    return `O conteúdo enviado é igual ao da versão ${versao}, já recebida. Nenhuma versão nova foi criada.`;
   const feito = efeito === 'apresentado' ? 'Recurso apresentado.' : 'Alteração enviada.';
-  return `${feito} Vale a versão ${versao}, recebida em ${dataDoEnvioPorExtenso(apresentadaEm)}.`;
+  return `${feito} Recebemos a versão ${versao} em ${dataDoEnvioPorExtenso(apresentadaEm)}.`;
 }

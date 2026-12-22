@@ -1,0 +1,56 @@
+<h2 class="decisoes__titulo">Decisões que você contesta</h2>
+@if (recusas().length > 0) {
+  <div
+    #avisoDaRecusa
+    id="recurso-decisoes-recusas"
+    class="alert alert--danger"
+    role="group"
+    aria-label="Decisões recusadas"
+    aria-describedby="recurso-decisoes-motivos"
+    tabindex="-1"
+  >
+    <span class="alert__icon" aria-hidden="true">!</span>
+    <div class="alert__body">
+      <p class="alert__title">Confira as decisões</p>
+      <ul id="recurso-decisoes-motivos" class="u-list alert__msg">
+        @for (recusa of recusas(); track $index) {
+          <li>{{ recusa }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+}
+@if (jaContestadas().length > 0) {
+  <p id="recurso-ja-contestadas">Já contestadas, não podem ser retiradas:</p>
+  <ul class="u-list" aria-labelledby="recurso-ja-contestadas">
+    @for (contestada of jaContestadas(); track $index) {
+      <li>{{ contestada.descricao }} ({{ contestada.lugar }})</li>
+    }
+  </ul>
+}
+@if (opcoes().length > 0) {
+  <fieldset
+    class="decisoes__opcoes"
+    [disabled]="bloqueadas()"
+    [attr.aria-describedby]="recusas().length > 0 ? 'recurso-decisoes-motivos' : null"
+  >
+    <legend class="field__label">
+      {{
+        jaContestadas().length > 0
+          ? 'Se quiser, marque outra decisão para contestar. Depois do envio, ela não pode ser retirada.'
+          : 'Marque o que você quer contestar. Depois do envio, a decisão não pode ser retirada.'
+      }}
+    </legend>
+    @for (opcao of opcoes(); track $index) {
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [checked]="opcao.marcada"
+          (change)="alternar(opcao.decisao, $event)"
+        />
+        <span class="checkbox__box" aria-hidden="true"></span>
+        {{ opcao.descricao }} ({{ opcao.lugar }})
+      </label>
+    }
+  </fieldset>
+}

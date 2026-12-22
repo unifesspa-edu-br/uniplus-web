@@ -55,7 +55,7 @@ describe('EnvioDoRecurso: envio e recibo', () => {
     });
     expect(cenario.envio.recebido()).toEqual({ recibo: recibo(1), efeito: 'apresentado' });
     expect(cenario.envio.anuncio.aviso().texto).toBe(
-      'Recurso apresentado. Vale a versão 1, recebida em 27/01/2027, 11:05, horário de Belém.',
+      'Recurso apresentado. Recebemos a versão 1 em 27/01/2027, 11:05, horário de Belém.',
     );
   });
 
@@ -82,7 +82,7 @@ describe('EnvioDoRecurso: envio e recibo', () => {
 
     expect(cenario.envio.recebido()?.efeito).toBe('semMudanca');
     expect(cenario.envio.anuncio.aviso().texto).toBe(
-      'O conteúdo enviado é igual ao da versão 2, que continua valendo. Nenhuma versão nova foi criada.',
+      'O conteúdo enviado é igual ao da versão 2, já recebida. Nenhuma versão nova foi criada.',
     );
   });
 
