@@ -78,15 +78,11 @@ export class TiposDocumentoStore {
     computation: () => undefined,
   });
 
-  private readonly releituraPedida = signal(0);
-  private readonly lista = useApiResource<readonly TipoDocumentoDto[]>(() => {
-    this.releituraPedida();
-    return {
-      url: `${this.basePath}/api/configuracao/tipos-documento`,
-      params: this.montarParams(),
-      context: withVendorMime('tipo-documento', 1),
-    };
-  });
+  private readonly lista = useApiResource<readonly TipoDocumentoDto[]>(() => ({
+    url: `${this.basePath}/api/configuracao/tipos-documento`,
+    params: this.montarParams(),
+    context: withVendorMime('tipo-documento', 1),
+  }));
 
   private readonly navegacao = navegacaoPorCursor(this.lista, this.pagina);
 
@@ -234,7 +230,7 @@ export class TiposDocumentoStore {
 
   /** Pede outra consulta mesmo com uma em curso, que pode ter partido antes do que foi gravado. */
   recarregarPaginaAtual(): void {
-    this.releituraPedida.update((valor) => valor + 1);
+    this.lista.reler();
   }
 
   /**

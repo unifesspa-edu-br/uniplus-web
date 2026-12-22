@@ -258,6 +258,77 @@ describe('useApiResource', () => {
   });
 });
 
+describe('useApiResource — reler()', () => {
+  let env: ReturnType<typeof setup>;
+
+  beforeEach(() => {
+    env = setup();
+  });
+
+  afterEach(() => env.controller.verify());
+
+  function iniciar(requestFn: () => string | undefined): UseApiResourceRef<Edital> {
+    const resource = env.create<Edital>(requestFn);
+    env.tickEffects();
+    return resource;
+  }
+
+  const relerEDisparar = (resource: UseApiResourceRef<Edital>): void => {
+    resource.reler();
+    env.tickEffects();
+  };
+
+  async function concluir(resource: UseApiResourceRef<Edital>, numero: number): Promise<void> {
+    env.controller.expectOne(URL_EDITAL).flush({ id: 'edt-1', numero }, RESPOSTA_OK);
+    await env.stable();
+    expect(resource.data()?.numero).toBe(numero);
+  }
+
+  it('na carga inicial, cancela a leitura em andamento e parte outra sem deixar de carregar', async () => {
+    const resource = iniciar(() => URL_EDITAL);
+    const antiga = env.controller.expectOne(URL_EDITAL);
+
+    relerEDisparar(resource);
+
+    expect(antiga.cancelled).toBe(true);
+    expect(resource.isLoading()).toBe(true);
+    await concluir(resource, 2);
+  });
+
+  it('durante outra releitura, cancela a antiga e parte uma nova', async () => {
+    const resource = iniciar(() => URL_EDITAL);
+    await concluir(resource, 1);
+    relerEDisparar(resource);
+    const antiga = env.controller.expectOne(URL_EDITAL);
+
+    relerEDisparar(resource);
+
+    expect(antiga.cancelled).toBe(true);
+    expect(resource.isLoading()).toBe(true);
+    await concluir(resource, 3);
+  });
+
+  it('sem leitura em andamento, consulta de novo mantendo o dado na tela', async () => {
+    const resource = iniciar(() => URL_EDITAL);
+    await concluir(resource, 1);
+
+    relerEDisparar(resource);
+
+    expect(resource.status()).toBe('reloading');
+    expect(resource.data()?.numero).toBe(1);
+    await concluir(resource, 2);
+  });
+
+  it('com o pedido undefined, não consulta', () => {
+    const resource = iniciar(() => undefined);
+
+    relerEDisparar(resource);
+
+    expect(resource.status()).toBe('idle');
+    env.controller.expectNone(URL_EDITAL);
+  });
+});
+
 /**
  * Cenário isolado em describe próprio porque exige um interceptor adicional que
  * faz o `Resource.value()` nativo do Angular lançar `ResourceValueError`. O
