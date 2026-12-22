@@ -98,6 +98,25 @@ describe('PortalShellComponent — navegação por autenticação', () => {
     expect(footer?.textContent).toContain('Minhas inscrições');
   });
 
+  it.each([
+    ['de quem não entrou, em lugar nenhum', false, []],
+    ['de quem entrou, no topo e no rodapé', true, ['nav', 'footer']],
+  ])('oferece "Meus agendamentos": %s', (_caso, autenticada, lugares) => {
+    isAuthenticated.set(autenticada);
+    const fixture = TestBed.createComponent(PortalShellComponent);
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+
+    const ligados = Array.from(tela.querySelectorAll('a[href="/meus-agendamentos"]'));
+
+    expect(ligados.map((link) => link.textContent?.trim())).toEqual(
+      lugares.map(() => 'Meus agendamentos'),
+    );
+    expect(ligados.map((link) => link.closest('nav, footer')?.tagName.toLowerCase())).toEqual(
+      lugares,
+    );
+  });
+
   it('liga a declaração no rodapé e mantém mapa e privacidade indisponíveis', () => {
     const fixture = TestBed.createComponent(PortalShellComponent);
     fixture.detectChanges();

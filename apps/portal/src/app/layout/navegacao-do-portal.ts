@@ -14,4 +14,10 @@ export const NAVEGACAO_DO_PORTAL: readonly ItemDaNavegacao[] = [
     routerLink: '/inscricao',
     requiresAuth: true,
   },
+  {
+    label: 'Meus agendamentos',
+    icon: 'pi-clock',
+    routerLink: '/meus-agendamentos',
+    requiresAuth: true,
+  },
 ];

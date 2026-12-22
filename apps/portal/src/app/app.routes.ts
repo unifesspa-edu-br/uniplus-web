@@ -63,6 +63,16 @@ export const appRoutes: Routes = [
           import('./features/inscricao/inscricao.routes').then((m) => m.INSCRICAO_ROUTES),
       },
       {
+        // Endereço público das sessões das bancas: não muda.
+        path: 'meus-agendamentos',
+        title: 'Meus agendamentos',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/agendamentos/meus-agendamentos.page').then(
+            (m) => m.MeusAgendamentosPage,
+          ),
+      },
+      {
         path: 'acompanhamento',
         canActivate: [authGuard],
         loadChildren: () =>

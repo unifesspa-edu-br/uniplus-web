@@ -189,6 +189,7 @@ export class PortalShellComponent {
       links: [
         { label: 'Editais', routerLink: '/processos' },
         { label: 'Minhas inscrições', routerLink: '/inscricao', requiresAuth: true },
+        { label: 'Meus agendamentos', routerLink: '/meus-agendamentos', requiresAuth: true },
       ],
     },
     {
