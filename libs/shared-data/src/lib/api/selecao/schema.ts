@@ -5674,6 +5674,11 @@ export interface components {
              */
             readonly formularioCodigo?: components["schemas"]["DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"];
             /**
+             * Exigência em que o arquivo é enviado
+             * @description Chave da exigência cujo arquivo esta usa: a pessoa envia uma vez, e cada exigência mantém a própria decisão. A indicada é geral, do mesmo formulário e do mesmo tipo de documento, está fora de grupo de quantidade mínima e não se repete. Ausente, a exigência recebe o próprio envio.
+             */
+            readonly exigenciaDeEnvioChave?: components["schemas"]["DocumentoDaConfiguracaoComunsChave"];
+            /**
              * Aplicabilidade
              * @description GERAL vale para todos os candidatos; CONDICIONAL vale só quando a condição de gatilho é verdadeira.
              * @enum {unknown}
@@ -6907,6 +6912,7 @@ export interface components {
             readonly requisitos: components["schemas"]["RequisitosDoDocumentoDto"];
             readonly dadosComprovados: readonly string[];
             readonly chave: string;
+            readonly exigenciaDeEnvioChave: null | string;
         };
         readonly DocumentosDaInscricaoDto: {
             readonly fases: readonly components["schemas"]["FaseDosDocumentosDto"][];
@@ -7926,6 +7932,8 @@ export interface components {
             readonly requisitos: components["schemas"]["RequisitosDoDocumentoInput"];
             readonly dadosComprovados?: null | readonly string[];
             readonly chave?: null | string;
+            /** @description Chave da exigência cujo arquivo esta usa; a indicada é uma exigência já gravada e presente no pedido. Na substituição integral, omitir retira a declaração, e a exigência passa a receber o próprio envio. */
+            readonly exigenciaDeEnvioChave?: null | string;
         };
         readonly ItemPortavel: {
             readonly dadoCodigo: string;
