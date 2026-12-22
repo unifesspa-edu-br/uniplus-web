@@ -21,12 +21,16 @@ const regra = {
   versao: '1',
   tipo: { codigo: TipoRegraCodigo.REGRA_MOMENTO_REMANEJAMENTO },
 } as RegraCatalogoDto;
-const processoGravado = {
+const processoEmRascunho = {
   ...PROCESSO_DTO_MINIMO,
   situacao: { codigo: 'RASCUNHO', rotulo: 'Rascunho' },
-  distribuicaoVagas: [{}],
-  preenchimentoDasVagas: { regraDoMomentoDoRemanejamento: null },
 };
+
+/** O processo em rascunho com o preenchimento das vagas gravado sem a regra do momento. */
+function gravarSemARegra(cenario: CenarioDaRevisao): void {
+  cenario.store.remoteSnapshot.set(processoEmRascunho as never);
+  cenario.store.oferta.registrarMomentoGravado(null);
+}
 
 describe('aviso do momento na Revisão', () => {
   let cenario: CenarioDaRevisao;
@@ -35,7 +39,7 @@ describe('aviso do momento na Revisão', () => {
   beforeEach(async () => {
     cenario = await montarOCenario();
     catalogo = cenario.fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
-    cenario.store.remoteSnapshot.set(processoGravado as never);
+    gravarSemARegra(cenario);
     catalogo.regras.set([regra]);
     catalogo.situacao.set('pronta');
   });
@@ -45,33 +49,19 @@ describe('aviso do momento na Revisão', () => {
     return (cenario.fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 
-  it('mostra a orientação com preenchimento e distribuição gravados', () => {
+  it('mostra a orientação com preenchimento gravado sem a regra', () => {
     expect(texto()).toContain(aviso);
   });
   it('não mostra quando a regra está gravada', () => {
-    cenario.store.remoteSnapshot.set({
-      ...processoGravado,
-      preenchimentoDasVagas: { regraDoMomentoDoRemanejamento: { codigo: 'momento', versao: '1' } },
-    } as never);
+    cenario.store.oferta.registrarMomentoGravado({ codigo: 'momento', versao: '1' });
     expect(texto()).not.toContain(aviso);
   });
   it('não mostra sem opção no catálogo', () => {
     catalogo.regras.set([]);
     expect(texto()).not.toContain(aviso);
   });
-  it('não mostra sem preenchimento gravado', () => {
-    cenario.store.remoteSnapshot.set({ ...processoGravado, preenchimentoDasVagas: null } as never);
-    expect(texto()).not.toContain(aviso);
-  });
-  it('não mostra sem distribuição gravada', () => {
-    cenario.store.remoteSnapshot.set({ ...processoGravado, distribuicaoVagas: [] } as never);
-    expect(texto()).not.toContain(aviso);
-  });
   it('não mostra em consulta', () => {
-    cenario.store.remoteSnapshot.set({
-      ...processoGravado,
-      situacao: PROCESSO_DTO_MINIMO.situacao,
-    } as never);
+    cenario.store.remoteSnapshot.set(PROCESSO_DTO_MINIMO as never);
     expect(texto()).not.toContain(aviso);
   });
   it.each(['carregando', 'falhou'] as const)('não mostra com catálogo %s', (situacao) => {
@@ -85,7 +75,7 @@ describe('leitura do catálogo na Revisão', () => {
     const resposta = new Subject<ReturnType<typeof apiOk<readonly RegraCatalogoDto[]>>>();
     const listar = vi.fn(() => resposta.asObservable());
     const cenario = await montarOCenario([{ provide: RegrasCatalogoApi, useValue: { listar } }]);
-    cenario.store.remoteSnapshot.set(processoGravado as never);
+    gravarSemARegra(cenario);
     entrarNaRevisao(cenario);
     const regiao = (cenario.fixture.nativeElement as HTMLElement).querySelector(
       'p[role="status"]:not([class])',
@@ -102,7 +92,7 @@ describe('leitura do catálogo na Revisão', () => {
   it('relê ao voltar à Revisão', async () => {
     const listar = vi.fn(() => throwError(() => new Error('falha')));
     const cenario = await montarOCenario([{ provide: RegrasCatalogoApi, useValue: { listar } }]);
-    cenario.store.remoteSnapshot.set(processoGravado as never);
+    gravarSemARegra(cenario);
     entrarNaRevisao(cenario);
     expect(listar).toHaveBeenCalledTimes(3);
     cenario.store.passoAtual.set(0);

@@ -14,6 +14,15 @@ import { MODALIDADES_DA_MEDICINA } from '../fixtures/medicina/catalogos-da-medic
  * O login usa o Keycloak local preparado; o processo e os catálogos são servidos
  * por rota, e toda outra consulta de catálogo responde vazia.
  */
+/** A marca some se a página for recarregada: o aviso tem de mudar sem isso. */
+async function marcarAPaginaAberta(page: Page): Promise<void> {
+  await page.evaluate(() => Object.assign(window, { paginaAberta: true }));
+}
+
+function paginaContinuaAberta(page: Page): Promise<boolean> {
+  return page.evaluate(() => 'paginaAberta' in window);
+}
+
 test.describe('Vagas — matriz DS @ds', () => {
   for (const status of ['rascunho', 'publicado'] as const) {
     test.describe(`processo em ${status}`, () => {
@@ -71,6 +80,45 @@ test.describe('Vagas — matriz DS @ds', () => {
     ).toBeVisible();
     await gravarQuadroPeloDialogo(page);
     await conferirAvisoNaRevisao(page, info);
+  });
+
+  test('avisa sobre o momento na Revisão depois da primeira gravação sem a regra', async ({
+    page,
+  }, info) => {
+    await abrirVagas(page, info, { status: 'rascunho', semPreenchimento: true });
+    await marcarAPaginaAberta(page);
+    await gravarQuadroPeloDialogo(page);
+    await irAoPasso(page, 'Revisão e publicação', info);
+    expect(await paginaContinuaAberta(page)).toBe(true);
+
+    await expect(
+      page.getByRole('status').filter({
+        hasText:
+          'Escolha a regra do momento do remanejamento. Ela é necessária para publicar. Grave a escolha no passo Vagas.',
+      }),
+    ).toBeVisible();
+  });
+
+  test('não avisa sobre o momento na Revisão depois de gravar com a regra', async ({
+    page,
+  }, info) => {
+    await abrirVagas(page, info, { status: 'rascunho', semRegraDoMomento: true });
+    const grupo = page.getByRole('radiogroup', { name: /^Momento do remanejamento(?:\s|$)/ });
+    // O desenho do botão de opção cobre o campo: o clique é no rótulo.
+    await marcarAPaginaAberta(page);
+    await grupo.locator('label').first().click();
+    await expect(grupo.getByRole('radio').first()).toBeChecked();
+    await gravarQuadroComARegra(page);
+    const catalogoDaRevisao = page.waitForResponse((resposta) =>
+      resposta.url().includes('tipo=REGRA_MOMENTO_REMANEJAMENTO'),
+    );
+    await irAoPasso(page, 'Revisão e publicação', info);
+    await catalogoDaRevisao;
+    expect(await paginaContinuaAberta(page)).toBe(true);
+
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Grave a escolha no passo Vagas.' }),
+    ).toHaveCount(0);
   });
 
   test.describe('quadro de vagas', () => {
@@ -163,6 +211,18 @@ async function gravarQuadroPeloDialogo(page: Page): Promise<void> {
   expect(resposta.request().postDataJSON()).not.toHaveProperty('regraDoMomentoDoRemanejamento');
   const processo = await (await releitura).json();
   expect(processo.preenchimentoDasVagas.regraDoMomentoDoRemanejamento).toBeNull();
+}
+
+async function gravarQuadroComARegra(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Gravar e avançar' }).click();
+  const releitura = page.waitForResponse(
+    (r) =>
+      r.request().method() === 'GET' &&
+      /processos-seletivos\/[^/]+$/.test(new URL(r.url()).pathname),
+  );
+  await page.getByRole('dialog').getByRole('button', { name: 'Gravar quadro de vagas' }).click();
+  const processo = await (await releitura).json();
+  expect(processo.preenchimentoDasVagas.regraDoMomentoDoRemanejamento).not.toBeNull();
 }
 
 async function conferirAvisoNaRevisao(page: Page, info: TestInfo): Promise<void> {
