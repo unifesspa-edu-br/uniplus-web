@@ -15,6 +15,7 @@ import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
+import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
@@ -41,6 +42,7 @@ function servicosDoPasso(): Provider[] {
   return [
     ProcessoSeletivoStore,
     CadastroInicial,
+    ReleituraDoSnapshot,
     GravacaoDoProcesso,
     CatalogoDeDados,
     GravacaoDosCamposPressupostos,

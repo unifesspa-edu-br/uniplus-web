@@ -19,6 +19,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
+import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import {
   campoDoServidor,
@@ -70,6 +71,7 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
       providers: [
         ProcessoSeletivoStore,
         CadastroInicial,
+        ReleituraDoSnapshot,
         GravacaoDoProcesso,
         CatalogoDeDados,
         GravacaoDosCamposPressupostos,
