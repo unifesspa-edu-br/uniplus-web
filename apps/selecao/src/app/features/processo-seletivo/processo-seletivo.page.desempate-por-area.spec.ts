@@ -297,9 +297,9 @@ describe('ProcessoSeletivoPage — publicação: critérios de desempate por ár
       store.goTo(store.totalDePassos - 1);
       await page.nextOrPublish();
 
-      expect(store.erroDoPasso()?.mensagens).toContain(
+      expect(store.erroDoPasso()?.mensagens).toEqual([
         `Passo ${INDICE_DO_DESEMPATE + 1} — Desempate: recusado.`,
-      );
+      ]);
     });
   });
 });
