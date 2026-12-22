@@ -53,10 +53,11 @@ export class GravacaoDasEdicoes {
       return;
     this.gravando.set(true);
     this.limpar();
+    const geracao = this.store.geracao();
     const envio = gravarNoPasso(this.store, () =>
-      this.releitura
-        .gravando(() => this.enviar(processoId))
-        .catch((erro: unknown) => this.falha(erro)),
+      this.releitura.gravando(() =>
+        this.enviar(processoId).catch((erro: unknown) => this.falha(erro, geracao)),
+      ),
     );
     this.apresentar(await envio.finally(() => this.gravando.set(false)));
   }
@@ -95,7 +96,12 @@ export class GravacaoDasEdicoes {
     this.sucesso.set(true);
   }
 
-  private falha(erro: unknown): ValidacaoDoPasso {
+  /** Sem resposta, não se sabe o que o servidor gravou: nada é dado como gravado. */
+  private falha(erro: unknown, geracao: number): ValidacaoDoPasso {
+    if (geracao === this.store.geracao()) {
+      this.releitura.descartarLeiturasEmCurso();
+      this.store.classificacao.edicoesGravadas.set(null);
+    }
     return { valid: false, messages: [this.i18n.mensagemDaFalha(erro)] };
   }
 
