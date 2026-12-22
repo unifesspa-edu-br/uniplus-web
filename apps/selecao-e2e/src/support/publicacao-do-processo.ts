@@ -15,7 +15,7 @@ async function preencherOAto(page: Page): Promise<void> {
   await page.getByLabel('Série').fill('Edital de abertura');
   await page.getByLabel('Ano').fill('2027');
   await page.getByLabel('Data do ato').fill('2027-01-15');
-  await page.getByLabel('Assinante').fill('Reitor da Unifesspa');
+  await page.getByLabel('Assinante', { exact: true }).fill('Reitor da Unifesspa');
 }
 
 /** Vai à Revisão, preenche o ato e confirma a publicação; a resposta do servidor fica para o teste. */

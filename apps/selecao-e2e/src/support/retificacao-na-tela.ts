@@ -50,7 +50,7 @@ export async function preencherAto(pagina: Page): Promise<void> {
   await pagina.getByLabel('Série').fill(ato.serie);
   await pagina.getByLabel('Ano', { exact: true }).fill(String(ato.ano));
   await pagina.getByLabel('Data do ato').fill(ato.dataDoAto);
-  await pagina.getByLabel('Assinante').fill(ato.assinante);
+  await pagina.getByLabel('Assinante', { exact: true }).fill(ato.assinante);
   await enviarEdital(pagina);
 }
 async function enviarEdital(pagina: Page): Promise<void> {
@@ -73,7 +73,7 @@ export async function conferirAtoPreservado(pagina: Page): Promise<void> {
   await expect(pagina.getByLabel('Série')).toHaveValue(ato.serie);
   await expect(pagina.getByLabel('Ano', { exact: true })).toHaveValue(String(ato.ano));
   await expect(pagina.getByLabel('Data do ato')).toHaveValue(ato.dataDoAto);
-  await expect(pagina.getByLabel('Assinante')).toHaveValue(ato.assinante);
+  await expect(pagina.getByLabel('Assinante', { exact: true })).toHaveValue(ato.assinante);
   await expect(editalEnviado(pagina)).toBeVisible();
 }
 export async function analisar(pagina: Page): Promise<void> {

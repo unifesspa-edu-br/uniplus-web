@@ -2,10 +2,7 @@ import { expect, test } from '@playwright/test';
 import { chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
 import { rascunhos } from '../fixtures/publicacao-do-rascunho';
 import { escolherArquivo, prepararDocumento } from '../support/documento-da-importacao';
-import {
-  botaoCadastrarProcesso,
-  dialogoDeCadastro,
-} from '../support/cadastro-do-processo-do-rascunho';
+import { cadastrarOProcesso } from '../support/cadastro-do-processo-do-rascunho';
 
 const PESSOA = 'betina.neves';
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
@@ -19,15 +16,7 @@ test('cadastra o processo importado e abre o assistente sem publicar', async ({ 
     expect(resposta.status()).toBe(201);
     const { id } = (await resposta.json()) as { id: string };
     await expect(pagina).toHaveURL(new RegExp(`/processo-seletivo/rascunhos/${id}$`));
-    await botaoCadastrarProcesso(pagina).click();
-    const cadastro = pagina.waitForResponse(
-      (item) =>
-        new URL(item.url()).pathname === `${rascunhos}/${id}/cadastro` &&
-        item.request().method() === 'POST',
-    );
-    await dialogoDeCadastro(pagina).getByRole('button', { name: 'Cadastrar', exact: true }).click();
-    const resultado = await cadastro;
-    expect(resultado.status(), await resultado.text()).toBe(201);
+    const resultado = await cadastrarOProcesso(pagina, id);
     expect(resultado.request().headers()['if-match']).toBeTruthy();
     expect(resultado.request().headers()['idempotency-key']).toBeTruthy();
     const processo = (await resultado.json()) as { id: string };
