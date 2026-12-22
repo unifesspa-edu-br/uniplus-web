@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { buscarCepNaApi } from './busca-de-cep';
 import { assertDocumentoSemRolagemVertical } from '@uniplus/shared-e2e';
 import { esperarListaCarregada } from './lista-carregada';
 import { conferirNomeSocialDaConta } from './nome-social-da-conta';
@@ -156,8 +157,7 @@ async function buscarEndereco(
   const trocarCep = endereco.getByRole('button', { name: 'Trocar CEP' });
   if (substituirCep && (await trocarCep.isVisible())) await trocarCep.click();
   if (!(await trocarCep.isVisible())) {
-    await endereco.getByRole('textbox', { name: 'CEP' }).fill(persona.cep);
-    await endereco.getByRole('button', { name: 'Buscar CEP' }).click();
+    await buscarCepNaApi(page, endereco, persona.cep);
     await expect(trocarCep).toBeVisible();
   }
   return endereco;
