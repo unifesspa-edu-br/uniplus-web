@@ -103,13 +103,13 @@ describe('CampiPage — escritas pela interface', () => {
     pagina.controller.expectNone(`${ESCRITA_URL}/${campusSeed.id}`);
     expect(pagina.edicao.salvando()).toBe(false);
     expect(pagina.edicao.removendo()).toBe(true);
-    expect(pagina.elemento('.panel-head .btn--primary').matches(':disabled')).toBe(true);
-    expect(pagina.elemento('button[aria-label="Editar campus MARABA"]').matches(':disabled')).toBe(
-      true,
-    );
-    expect(pagina.elemento('button[aria-label="Remover campus MARABA"]').matches(':disabled')).toBe(
-      true,
-    );
+    for (const seletor of [
+      '.panel-head .btn--primary',
+      'button[aria-label="Editar campus MARABA"]',
+      'button[aria-label="Remover campus MARABA"]',
+    ]) {
+      expect(pagina.elemento(seletor).getAttribute('aria-disabled')).toBe('true');
+    }
 
     remocao.flush(null, { status: 204, statusText: 'No Content' });
     await pagina.propagar();
@@ -118,7 +118,7 @@ describe('CampiPage — escritas pela interface', () => {
     expect(pagina.elemento('.panel-head [role="status"]').textContent?.trim()).toBe(
       'Campus MARABA removido.',
     );
-    expect(pagina.elemento('.panel-head .btn--primary').matches(':disabled')).toBe(false);
+    expect(pagina.elemento('.panel-head .btn--primary').getAttribute('aria-disabled')).toBeNull();
   });
 
   it('com remoção pendente e a listagem falhando, o "Tentar novamente" da página fica indisponível', async () => {

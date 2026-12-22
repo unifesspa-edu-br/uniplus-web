@@ -37,6 +37,7 @@ describe('CampiListaComponent — remoção em curso', () => {
       carregando,
       gravando: removendo,
       removendo,
+      atualizando: false,
       anuncioDoResultado: '',
       mensagemDeErro: null,
       temAnterior: paginas,
@@ -66,7 +67,7 @@ describe('CampiListaComponent — remoção em curso', () => {
 
     const cadastros = botoes().filter((b) => b.textContent?.includes('Novo campus'));
     expect(cadastros).toHaveLength(2);
-    expect(cadastros.every((b) => b.matches(':disabled'))).toBe(true);
+    expect(cadastros.every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
   });
 
   it('sem remoção em curso os acionadores seguem disponíveis', () => {
@@ -125,7 +126,7 @@ describe('CampiListaComponent — remoção em curso', () => {
       fixture.componentRef.setInput('gravando', true);
       fixture.componentRef.setInput('removendo', true);
       fixture.detectChanges();
-      expect(botaoDaLinha().matches(':disabled')).toBe(true);
+      expect(botaoDaLinha().getAttribute('aria-disabled')).toBe('true');
       fixture.componentRef.setInput('gravando', false);
       fixture.componentRef.setInput('removendo', false);
       fixture.componentRef.setInput('campi', camposDepois);

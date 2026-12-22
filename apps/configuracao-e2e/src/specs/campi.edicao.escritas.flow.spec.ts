@@ -116,6 +116,7 @@ test.describe('Campus — escritas', () => {
     liberar();
     await expect(formulario).toBeHidden();
     await expect(acionador).toBeDisabled();
+    await expect(acionador).toBeFocused();
     await expect(acionador).toBeEnabled();
     await expect(acionador).toBeFocused();
   });

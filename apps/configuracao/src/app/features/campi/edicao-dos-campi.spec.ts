@@ -4,6 +4,7 @@ import {
   TestRequest,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
@@ -47,7 +48,10 @@ describe('EdicaoDosCampi', () => {
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: CONFIGURACAO_BASE_PATH, useValue: 'http://localhost:5000' },
-        { provide: CampiStore, useValue: { recarregar } },
+        {
+          provide: CampiStore,
+          useValue: { recarregar, carregando: signal(false), mensagemDeErro: signal(null) },
+        },
         {
           provide: NotificationService,
           useValue: { success: vi.fn(), errorFromProblem: vi.fn() },
