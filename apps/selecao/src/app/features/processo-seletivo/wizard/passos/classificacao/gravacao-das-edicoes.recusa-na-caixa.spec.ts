@@ -1,3 +1,6 @@
+import { HttpHeaders } from '@angular/common/http';
+import { apiOk } from '@uniplus/shared-core/http';
+import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -86,6 +89,7 @@ describe('GravacaoDasEdicoes — recusa na caixa do passo', () => {
   });
 
   it('quando o envio lança, mostra o motivo na caixa e libera a tela', async () => {
+    montagem.store.classificacao.edicoesGravadas.set(['2024']);
     montagem.definir.mockRejectedValueOnce(new Error('falha'));
 
     await montagem.gravacao.gravar();
@@ -93,6 +97,22 @@ describe('GravacaoDasEdicoes — recusa na caixa do passo', () => {
     expect(montagem.caixa()).toEqual([MENSAGEM_SEM_RESPOSTA]);
     expect(montagem.gravacao.gravando()).toBe(false);
     expect(montagem.store.salvando()).toBe(false);
+    // Sem resposta, não se sabe o que o servidor gravou.
+    expect(montagem.store.classificacao.edicoesGravadas()).toBeNull();
+  });
+
+  it('quando o envio lança, a releitura que vem depois decide o que está gravado', async () => {
+    // Com os critérios de desempate por reler, a gravação relê o processo ao terminar.
+    montagem.store.classificacao.criteriosDesempateGravados.set(null);
+    montagem.definir.mockRejectedValueOnce(new Error('falha'));
+    montagem.obterDetalhe.mockResolvedValue(
+      apiOk({ opcoesDosDados: [] } as unknown as ProcessoSeletivoDto, 200, new HttpHeaders()),
+    );
+
+    await montagem.gravacao.gravar();
+
+    expect(montagem.obterDetalhe).toHaveBeenCalled();
+    expect(montagem.store.classificacao.edicoesGravadas()).toEqual([]);
   });
 
   it('descarta a recusa que chega depois da troca de processo', async () => {
