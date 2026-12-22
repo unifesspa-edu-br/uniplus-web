@@ -82,16 +82,50 @@ describe('gravação do preenchimento no passo Vagas', () => {
     ];
     passo.controller.expectOne(rota).flush({ ...body, errors }, opts);
     const resultado = await gravacao;
-    expect(resultado).toMatchObject({
-      valid: false,
-      messages: [
-        'A distribuição de vagas foi gravada. O preenchimento das vagas não: Ordem inválida.',
-      ],
-    });
+    expect(resultado.valid).toBe(false);
+    expect(resultado.messages).toEqual([
+      'A distribuição de vagas foi gravada. O preenchimento das vagas não foi gravado. Ordem de ocupação: Ordem inválida. (código ordem_invalida)',
+    ]);
     expect(servico.recusasDe('ordem')).toEqual([
       expect.objectContaining({ texto: 'Ordem inválida.' }),
     ]);
     expect(passo.store.vagasGravadasDefasadas()).toBe(true);
     passo.controller.expectNone(ROTA_PROCESSO_RELIDO);
+  });
+
+  async function recusarPreenchimento(status: number, errors: readonly object[]) {
+    const gravacao = passo.fixture.debugElement.injector
+      .get(GravacaoDasVagas)
+      .gravar(PROCESSO_ID, bloco);
+    await gravarDistribuicaoEOpcoes();
+    const { body, opts } = recusa422('invalido');
+    passo.controller.expectOne(rota).flush({ ...body, status, errors }, { ...opts, status });
+    return (await gravacao).messages;
+  }
+
+  it('lista uma linha por causa, na ordem recebida, com a parte e a linha da tela', async () => {
+    const errors = [
+      { field: 'ordemDeOcupacao[1]', code: 'a', message: 'Posição.' },
+      { field: 'quadroDeRemanejamento[0].destinos', code: 'b', message: 'Destino.' },
+      { field: 'regraDoMomentoDoRemanejamento.codigo', code: 'c', message: 'Momento.' },
+      { code: 'd', message: 'Geral.' },
+    ];
+
+    await expect(recusarPreenchimento(422, errors)).resolves.toEqual([
+      'A distribuição de vagas foi gravada. O preenchimento das vagas não foi gravado. Ordem de ocupação, linha 2: Posição. (código a)',
+      'Quadro de remanejamento, linha 1: Destino. (código b)',
+      'Momento do remanejamento: Momento. (código c)',
+      'Geral. (código d)',
+    ]);
+  });
+
+  it('numa falha do servidor, não lista causas nem marca o campo', async () => {
+    const errors = [{ field: 'ordemDeOcupacao', code: 'a', message: 'Falha interna.' }];
+
+    await expect(recusarPreenchimento(500, errors)).resolves.toEqual([
+      'A distribuição de vagas foi gravada. Não foi possível confirmar se o preenchimento das vagas foi gravado; confira ao reabrir o passo.',
+    ]);
+    const escolha = passo.fixture.debugElement.injector.get(EscolhaDoPreenchimento);
+    expect(escolha.recusasDe('ordem')).toEqual([]);
   });
 });
