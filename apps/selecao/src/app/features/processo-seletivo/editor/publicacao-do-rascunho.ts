@@ -207,8 +207,9 @@ async function gravarPassosAnteriores(conducao: ConducaoDoWizard): Promise<Pende
 /**
  * A classificação é conferida contra os critérios que o servidor tem: com os critérios recusados,
  * gravá-la só repetiria a recusa como se fosse falha dela. Cada passo fica com a sua pendência mais
- * nova, porque os critérios adiados são tentados depois de cada passo aceito. `null` quando o
- * operador trocou de processo no meio da varredura.
+ * nova, porque os critérios adiados são tentados depois de cada passo aceito; gravados numa
+ * tentativa posterior, a recusa anterior sai. `null` quando o operador trocou de processo no meio
+ * da varredura.
  */
 async function gravarNaOrdem(conducao: ConducaoDoWizard): Promise<PendenciaDoPasso[] | null> {
   const geracao = conducao.store.geracao();
@@ -222,7 +223,17 @@ async function gravarNaOrdem(conducao: ConducaoDoWizard): Promise<PendenciaDoPas
     for (const nova of novas) pendencias.set(nova.indice, nova);
     criteriosRecusados ||= index === dosCriterios && novas.length > 0;
   }
+  if (!criteriosRecusados) retirarRecusaDosCriteriosGravados(conducao, pendencias);
   return [...pendencias.values()];
+}
+
+/** Só a gravação aceita encerra o adiamento: a recusa de uma tentativa anterior deixa de valer. */
+function retirarRecusaDosCriteriosGravados(
+  conducao: ConducaoDoWizard,
+  pendencias: Map<number, PendenciaDoPasso>,
+): void {
+  if (conducao.store.classificacao.desempatePendenteDeGravacao()) return;
+  pendencias.delete(conducao.indiceDoPassoPosClassificacao());
 }
 
 /**
