@@ -97,7 +97,7 @@ describe('MotivosDaFaseComponent: aviso do bloqueio', () => {
 
   it('aponta para a mensagem da falha de releitura', async () => {
     await montarASecao();
-    const leitura = montagem.store.reler();
+    const leitura = montagem.doProcesso.reler();
     montagem.controller
       .expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO)
       .flush(null, { status: 500, statusText: 'Erro' });

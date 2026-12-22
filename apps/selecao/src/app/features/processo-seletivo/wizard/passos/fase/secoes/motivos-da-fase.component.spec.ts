@@ -35,7 +35,7 @@ async function assentar(): Promise<void> {
   await esperar();
 }
 
-/** A seção montada no documento, com o servidor já tendo respondido às duas leituras. */
+/** A seção montada no documento, com o servidor já tendo respondido às leituras; a consulta não lê o cadastro. */
 async function montarASecao(
   opcoes: OpcoesDaMontagem = {},
   escolhidos = [escolhidoPeloProcesso(SEM_RESULTADO_NO_CADASTRO)],
@@ -47,7 +47,9 @@ async function montarASecao(
   tela = TestBed.createComponent(MotivosDaFaseComponent);
   document.body.appendChild(tela.nativeElement);
   await assentar();
-  montagem.controller.expectOne((req) => req.url === ROTA_DO_CADASTRO).flush(CADASTRO);
+  const cadastro = montagem.controller.match((req) => req.url === ROTA_DO_CADASTRO);
+  expect(cadastro).toHaveLength(montagem.processo.emConsulta() ? 0 : 1);
+  cadastro.forEach((leitura) => leitura.flush(CADASTRO));
   montagem.controller.expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO).flush(escolhidos);
   await assentar();
 }

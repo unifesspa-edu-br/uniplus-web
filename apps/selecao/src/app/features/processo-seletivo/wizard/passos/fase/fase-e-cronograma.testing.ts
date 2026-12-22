@@ -22,6 +22,7 @@ import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.
 import { CATALOGOS_DO_CRONOGRAMA } from '../cronograma/catalogos/catalogos-do-cronograma';
 import { CronogramaPassoComponent } from '../cronograma/cronograma.component';
 import { FasesNoServidor } from '../cronograma/servicos/fases-no-servidor.service';
+import { MotivosEscolhidosPeloProcesso } from '../cronograma/servicos/motivos-escolhidos-pelo-processo.service';
 import { FormularioDoCronograma } from '../cronograma/servicos/formulario-do-cronograma.service';
 import { FasePassoComponent } from './fase.component';
 import {
@@ -236,6 +237,7 @@ const PROVEDORES = [
   RecusasDaPublicacaoNoCronograma,
   RecusasDoServidorNasFases,
   FasesNoServidor,
+  MotivosEscolhidosPeloProcesso,
   SEM_PERMISSAO_PARA_OS_MOTIVOS,
   CadastroInicial,
   GravacaoDoProcesso,

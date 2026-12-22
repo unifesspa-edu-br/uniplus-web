@@ -5,6 +5,7 @@ import {
   Injector,
   computed,
   inject,
+  input,
 } from '@angular/core';
 import {
   FalhaDeLeituraComponent,
@@ -27,6 +28,8 @@ import { MotivoDaIndisponibilidadeComponent } from '../../../shared/motivo-da-in
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../../shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { MotivosDaFaseStore } from '../motivos/motivos-da-fase.store';
+import { tiposComMotivoNasEtapas } from '../motivos/motivos-escolhidos-da-fase';
+import { MotivosEscolhidosPeloProcesso } from '../../cronograma/servicos/motivos-escolhidos-pelo-processo.service';
 
 /**
  * Os motivos de decisão que a fase escolhe. Repassa ao componente comum o que o servidor tem e
@@ -48,6 +51,9 @@ import { MotivosDaFaseStore } from '../motivos/motivos-da-fase.store';
 export class MotivosDaFaseComponent {
   protected readonly motivos = inject(MotivosDaFaseStore);
   private readonly store = inject(ProcessoSeletivoStore);
+  private readonly doProcesso = inject(MotivosEscolhidosPeloProcesso);
+  /** As etapas da fase mostrada, para dizer quando os motivos estão nelas. */
+  readonly idsDasEtapas = input<readonly string[]>([]);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   private readonly espelho = this.faseEmEdicao.espelho;
   private readonly injector = inject(Injector);
@@ -61,8 +67,16 @@ export class MotivosDaFaseComponent {
   protected readonly idBase = this.motivos.idBase;
   protected readonly textoDaAcaoEmAndamento = TEXTO_DA_ACAO_EM_ANDAMENTO;
 
+  protected readonly emConsulta = computed(() => this.motivos.modo() === 'consulta');
+  protected readonly situacaoDaLeitura = computed(() =>
+    this.emConsulta() ? this.doProcesso.situacao() : 'lida',
+  );
+  protected readonly tiposComMotivoNasEtapas = computed(() =>
+    tiposComMotivoNasEtapas(this.doProcesso.escolha(), this.idsDasEtapas()),
+  );
+
   protected readonly aguardaOCronograma = computed(
-    () => this.motivos.modo() !== 'consulta' && !this.motivos.faseGravada(),
+    () => !this.emConsulta() && !this.motivos.faseGravada(),
   );
 
   /** Os tipos de decisão que a fase declara agora no formulário, ainda que não gravados. */

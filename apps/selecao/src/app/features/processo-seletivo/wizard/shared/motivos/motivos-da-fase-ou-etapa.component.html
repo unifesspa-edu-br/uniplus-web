@@ -35,7 +35,7 @@
   @if (emConsulta()) {
     <ui-valor-em-consulta
       [rotulo]="grupo.rotulo || 'Decisão que a API não descreve'"
-      seVazio="Nenhum motivo escolhido"
+      [seVazio]="textoSemMotivo(grupo.tipoDeDecisaoCodigo)"
       [valor]="textosLidosPorTipo().get(grupo.tipoDeDecisaoCodigo) ?? []"
     />
   } @else {
@@ -77,6 +77,6 @@
   @if (!emConsulta() && catalogoCarregado()) {
     <p class="field__hint">Nenhum motivo no cadastro.</p>
   } @else if (emConsulta()) {
-    <p class="field__hint">Nenhum motivo escolhido.</p>
+    <p class="field__hint">{{ textoSemMotivo() }}.</p>
   }
 }

@@ -26,6 +26,7 @@ import type {
   MotivoNoDocumento,
 } from '../../../shared/motivos/motivo-no-documento';
 import { FasesNoServidor } from '../../cronograma/servicos/fases-no-servidor.service';
+import { MotivosEscolhidosPeloProcesso } from '../../cronograma/servicos/motivos-escolhidos-pelo-processo.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { idsDoBloqueioDosMotivos } from './ids-do-bloqueio-dos-motivos';
 import {
@@ -60,12 +61,10 @@ export class MotivosDaFaseStore {
   private readonly permissoes = inject(PermissoesService);
   private readonly textos = inject(ProblemI18nService);
   private readonly parada = paradaDaEdicaoDoPasso();
+  private readonly doProcesso = inject(MotivosEscolhidosPeloProcesso);
 
-  private readonly escolhaDoProcesso = signal<readonly MotivoDeDecisaoDoProcessoDto[]>([]);
   private readonly pedidoSemResposta = signal<PedidoDeEscolha | null>(null);
   private readonly cadastroFalhou = signal<string | null>(null);
-  private readonly escolhaFalhou = signal<string | null>(null);
-  private ultimaLeitura = 0;
   private iniciada = false;
 
   /** Os motivos de homologação das inscrições do cadastro, desativados inclusive. */
@@ -78,7 +77,7 @@ export class MotivosDaFaseStore {
   /** A recusa da última gravação, com a mensagem, o código e a página dele. */
   readonly recusa = signal<RecusaDoCampo | null>(null);
 
-  readonly falhaDeLeitura = computed(() => this.cadastroFalhou() ?? this.escolhaFalhou());
+  readonly falhaDeLeitura = computed(() => this.cadastroFalhou() ?? this.doProcesso.falha());
 
   /** A fase aberta já existe no servidor: só então a escolha de motivo tem onde gravar. */
   readonly faseGravada = computed(() => {
@@ -88,8 +87,8 @@ export class MotivosDaFaseStore {
   /** Os motivos que a fase escolheu, como o servidor os tem. */
   readonly escolhidos = computed<readonly MotivoNoDocumento[]>(() => {
     const aberta = this.faseEmEdicao.faseAberta();
-    return escolhidosDaFase(this.escolhaDoProcesso(), aberta).map((motivo) =>
-      comoMotivoNoDocumento(motivo, aberta),
+    return escolhidosDaFase(this.doProcesso.escolha(), aberta).map((motivo) =>
+      comoMotivoNoDocumento(motivo, { faseChave: aberta }),
     );
   });
 
@@ -107,7 +106,7 @@ export class MotivosDaFaseStore {
     razaoDaEdicaoParada(this.parada.parada, this.parada.idDoMotivo),
     { ativa: this.gravando, valor: () => this.idsDoBloqueio().gravando },
     {
-      ativa: () => Boolean(this.escolhaFalhou()),
+      ativa: () => Boolean(this.doProcesso.falha()),
       valor: () => this.idsDoBloqueio().falhaDeLeitura,
     },
     { ativa: () => !this.faseGravada(), valor: () => this.idsDoBloqueio().aguardaOCronograma },
@@ -120,17 +119,20 @@ export class MotivosDaFaseStore {
     return 'edicao';
   });
 
-  /** Lê o cadastro e a escolha do processo, uma vez; `recarregar()` repete depois de uma falha. */
+  /**
+   * Lê o cadastro e a escolha do processo, uma vez; `recarregar()` repete depois de uma falha.
+   * A consulta mostra a cópia gravada no processo e dispensa o cadastro.
+   */
   carregar(): void {
-    if (this.iniciada) return;
-    void this.recarregar();
+    if (this.processo.emConsulta()) this.doProcesso.carregar();
+    else if (!this.iniciada) void this.recarregar();
   }
 
   async recarregar(): Promise<void> {
     this.iniciada = true;
     this.lendo.set(true);
     try {
-      await Promise.all([this.lerOCadastro(), this.reler()]);
+      await Promise.all([this.lerOCadastro(), this.doProcesso.reler()]);
     } finally {
       this.lendo.set(false);
     }
@@ -152,22 +154,8 @@ export class MotivosDaFaseStore {
     if (pedido !== null) await this.gravar(pedido);
   }
 
-  /** Lê a escolha do processo. Só a leitura mais recente vale; a que falha mantém a lista que já se tinha. */
-  async reler(): Promise<void> {
-    const processoId = this.processo.processoSeletivoId();
-    if (processoId === null) return;
-    const leitura = ++this.ultimaLeitura;
-    const geracao = this.processo.geracao();
-    const resultado = await firstValueFrom(this.escolhaApi.listar(processoId));
-    if (leitura !== this.ultimaLeitura || geracao !== this.processo.geracao()) return;
-    if (isApiOk(resultado)) this.escolhaDoProcesso.set(resultado.data);
-    this.escolhaFalhou.set(
-      isApiOk(resultado) ? null : this.textos.resolve(resultado.problem).title,
-    );
-  }
-
   private escolhaDaFase(): readonly MotivoDeDecisaoDoProcessoDto[] {
-    return escolhidosDaFase(this.escolhaDoProcesso(), this.faseEmEdicao.faseAberta());
+    return escolhidosDaFase(this.doProcesso.escolha(), this.faseEmEdicao.faseAberta());
   }
 
   private async lerOCadastro(): Promise<void> {
@@ -194,7 +182,7 @@ export class MotivosDaFaseStore {
       const resultado = await firstValueFrom(this.enviar(processoId, pedido));
       if (geracao !== this.processo.geracao()) return;
       this.registrarAResposta(resultado, pedido);
-      await this.reler();
+      await this.doProcesso.reler();
     } finally {
       if (geracao === this.processo.geracao()) this.gravando.set(false);
     }

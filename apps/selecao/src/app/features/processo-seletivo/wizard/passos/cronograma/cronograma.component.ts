@@ -26,6 +26,7 @@ import { ApresentacaoDasRecusasDasExigencias } from './servicos/apresentacao-das
 import { EdicaoDaEtapa } from './servicos/edicao-da-etapa.service';
 import { ExpansaoDoCronograma } from './servicos/expansao-do-cronograma.service';
 import { FasesNoServidor } from './servicos/fases-no-servidor.service';
+import { MotivosEscolhidosPeloProcesso } from './servicos/motivos-escolhidos-pelo-processo.service';
 import { FormularioDoCronograma } from './servicos/formulario-do-cronograma.service';
 import { GravacaoDasExigenciasDocumentais } from '../../shared/exigencias/gravacao-das-exigencias-documentais.service';
 import { GravacaoDoCronograma } from './servicos/gravacao-do-cronograma.service';
@@ -73,6 +74,7 @@ import { EtapasDaFaseComponent } from './fase/etapas-da-fase.component';
     UnidadesResponsaveisDasFases,
     FormularioDoCronograma,
     FasesNoServidor,
+    MotivosEscolhidosPeloProcesso,
     RecusasDoServidorNasEtapas,
     RecusaDaGravacaoDasEtapas,
     RecusasDoServidorNasFases,
@@ -89,6 +91,7 @@ import { EtapasDaFaseComponent } from './fase/etapas-da-fase.component';
 export class CronogramaPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
   readonly situacao = inject(SituacaoDosCatalogosDoCronograma);
+  protected readonly motivosEscolhidos = inject(MotivosEscolhidosPeloProcesso);
   protected readonly releituraDosIdentificadores = inject(ReleituraDosIdentificadores);
   protected readonly cronograma = inject(FormularioDoCronograma);
   protected readonly conferencia = inject(ConferenciaDoCronograma);

@@ -19,6 +19,7 @@ import { faseDoServidor } from '../../../shared/cronograma-do-servidor.testing';
 import { dtoComCronograma } from '../../../shared/hidratacao.testing';
 import { umMotivoDoCadastro } from '../../../shared/motivos/motivos.testing';
 import { FasesNoServidor } from '../../cronograma/servicos/fases-no-servidor.service';
+import { MotivosEscolhidosPeloProcesso } from '../../cronograma/servicos/motivos-escolhidos-pelo-processo.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { MotivosDaFaseStore } from './motivos-da-fase.store';
 
@@ -120,6 +121,7 @@ function faseEmEdicaoDeTeste(tiposDeclarados: readonly string[]): FaseEmEdicao {
 
 export interface Montagem {
   readonly store: MotivosDaFaseStore;
+  readonly doProcesso: MotivosEscolhidosPeloProcesso;
   readonly processo: ProcessoSeletivoStore;
   readonly controller: HttpTestingController;
 }
@@ -133,6 +135,7 @@ function provedoresDoStore(opcoes: OpcoesDaMontagem): readonly (Provider | Envir
   return [
     MotivosDaFaseStore,
     FasesNoServidor,
+    MotivosEscolhidosPeloProcesso,
     ProcessoSeletivoStore,
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
@@ -153,6 +156,7 @@ export function montarOStoreDosMotivos(
   processo.remoteSnapshot.set(processoLido(opcoes));
   return {
     store: TestBed.inject(MotivosDaFaseStore),
+    doProcesso: TestBed.inject(MotivosEscolhidosPeloProcesso),
     processo,
     controller: TestBed.inject(HttpTestingController),
   };
