@@ -8,11 +8,12 @@ import {
 } from '../support/recurso-respostas-simuladas';
 import { simularApiDoRecurso, type RecusaDoEnvio } from '../support/recurso-api-simulada';
 import {
-  CAMINHO_DOS_RECURSOS,
-  CAMINHO_DO_RECURSO,
   botaoDeEnviar,
+  CAMINHO_DO_RECURSO,
+  CAMINHO_DOS_RECURSOS,
   campoDaJustificativa,
   capturar,
+  conferirFocoVisivel,
   conferirSemViolacaoDeAcessibilidade,
   conferirTextoSoNaTela,
   entrarEm,
@@ -50,7 +51,9 @@ async function abrirPreenchido(page: Page, recusas: RecusaDoEnvio[] = []) {
   const api = await simularApiDoRecurso(page, prazoDaLista());
   api.recusas.push(...recusas);
   await entrarEm(page, CAMINHO_DO_RECURSO);
-  await page.getByRole('checkbox', { name: NOME_DA_CLASSIFICACAO }).check();
+  // O quadro desenhado pelo design system cobre o campo: quem usa a tela clica no rótulo.
+  await page.locator('label').filter({ hasText: NOME_DA_CLASSIFICACAO }).click();
+  await expect(page.getByRole('checkbox', { name: NOME_DA_CLASSIFICACAO })).toBeChecked();
   await campoDaJustificativa(page).fill(TEXTO);
   return api;
 }
@@ -246,7 +249,12 @@ test('sessão encerrada: ao fechar o diálogo, o foco vai à orientação', asyn
 
   const dialogo = page.getByRole('dialog', { name: 'Sua sessão foi encerrada' });
   await expect(dialogo).toBeVisible();
-  await tabularAte(page, dialogo.getByRole('button', { name: 'Agora não' }));
+  // O foco abre no último botão: avançar dali sairia da página no Firefox.
+  await expect(dialogo.getByRole('button', { name: 'Entrar novamente' })).toBeFocused();
+  const agoraNao = dialogo.getByRole('button', { name: 'Agora não' });
+  await page.keyboard.press('Shift+Tab');
+  await expect(agoraNao).toBeFocused();
+  await conferirFocoVisivel(agoraNao);
   await page.keyboard.press('Enter');
   await expect(dialogo).toBeHidden();
   const orientacao = page.getByRole('group', { name: 'Sua sessão terminou' });
