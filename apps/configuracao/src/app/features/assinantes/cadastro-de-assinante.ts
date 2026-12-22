@@ -100,7 +100,10 @@ export class CadastroDeAssinante {
     this.envio.concluir(result);
     travarEnquantoAguardaReenvio(this.form, this.envio);
     if (result.ok) {
-      this.notifications.success('Assinante cadastrado', 'O convite foi enviado por e-mail.');
+      this.notifications.success(
+        this.escrita.aviso('Assinante cadastrado'),
+        'O convite foi enviado por e-mail.',
+      );
       this.encerrar('Assinante cadastrado. O convite foi enviado por e-mail.');
       return;
     }
@@ -110,16 +113,22 @@ export class CadastroDeAssinante {
   private aplicarRecusa(problema: ProblemDetails): void {
     const titulo = this.problemI18n.resolve(problema).title;
     if (problema.status === STATUS_HTTP.NAO_ENCONTRADO) {
-      this.notifications.warning(SEM_ACESSO, titulo);
+      this.notifications.warning(this.escrita.aviso(SEM_ACESSO), titulo);
       this.encerrar(`${SEM_ACESSO}. ${titulo}`);
       return;
     }
     const texto = textoDaRecusaOuTitulo(problema, titulo);
+    if (!this.escrita.naUnidadeDeOrigem()) return this.avisarForaDaUnidade(texto);
     if (!marcarConflitoNoCampo(problema, texto, this.form, CAMPO_DO_CONFLITO)) {
       aplicarRecusasDoProblema(problema, this.form, controleDoCampoDoAssinante);
     }
     this.erro.set(comAvisoDoEnvioPendente(texto, this.envio));
     if (problema.status >= 500) this.notifications.errorFromProblem(problema);
+  }
+
+  /** Com outra unidade na tela o formulário já foi descartado: a recusa só chega pelo aviso. */
+  private avisarForaDaUnidade(texto: string): void {
+    this.notifications.warning(this.escrita.aviso(texto));
   }
 
   private encerrar(anuncio: string): void {

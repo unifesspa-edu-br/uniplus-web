@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { NotificationService } from '@uniplus/shared-core/notifications';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   conferirAcessibilidade,
   simularGeometriaDoDocumento,
@@ -145,6 +146,18 @@ describe('Cadastro de assinante', () => {
 
     expect(pagina.drawer().open).toBe(false);
     expect(pagina.campo('nome').value).toBe('');
+    expect(pagina.campo('cpf').value).toBe('');
+  });
+
+  it('a recusa que chega com outra unidade na tela avisa e diz de qual é', async () => {
+    const recusado = vi.spyOn(TestBed.inject(NotificationService), 'warning');
+    const cadastro = await pagina.cadastrar();
+    await pagina.escolher(CEPS);
+    await pagina.responder([], CEPS);
+    cadastro.flush(...recusa(409, `${CODIGO}.cpf_ja_cadastrado`, 'Já existe um cadastro'));
+    await pagina.propagar();
+
+    expect(recusado).toHaveBeenCalledWith('Unidade CTIC: já existe um cadastro');
     expect(pagina.campo('cpf').value).toBe('');
   });
 
