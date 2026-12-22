@@ -25,6 +25,14 @@ export const SEGUNDO_GESTOR_DE_ACESSOS = 'diogo.souza';
 /** Representante do controlador titular, que decide a segunda etapa. */
 export const REPRESENTANTE_DO_CONTROLADOR = 'betina.neves';
 export const SOLICITANTE_DE_PEDIDOS = 'manoel.aparicio';
+/** O substituto do Representante, que decide a segunda etapa quando o titular é o beneficiário. */
+export const SUBSTITUTO_DO_REPRESENTANTE = 'caroline.jesus';
+export const PERFIL_DO_REPRESENTANTE = '019a0000-0000-7000-8000-000000000002';
+
+/** A chave de uma trava da preparação: bases diferentes na mesma máquina não esperam uma à outra. */
+export function chaveDaBase(...partes: readonly string[]): string {
+  return [API_URL, ...partes].join('|');
+}
 
 export interface RespostaDaApi<T = unknown> {
   readonly status: number;
