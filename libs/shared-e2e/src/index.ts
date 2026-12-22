@@ -40,6 +40,7 @@ export {
   entrarComoPersona,
   identidadeDoToken,
   tokenDaPersona,
+  chaveDaBase,
 } from './lib/backend-real';
 export {
   AUTOR_DAS_VERSOES,
@@ -56,6 +57,7 @@ export {
 export { garantirConcessao } from './lib/concessoes-reais';
 export { garantirAssinante, garantirGestaoDeAssinantes } from './lib/assinantes-reais';
 export type { AssinanteDeTeste } from './lib/assinantes-reais';
+export { comTrava } from './lib/trava-entre-processos';
 export { PDF_MINIMO, enviarPelaUrlAssinada, ErroEnvioArquivo } from './lib/envio-de-arquivo';
 export { SENHA_DAS_PERSONAS } from './lib/credenciais';
 export type { RespostaDaApi } from './lib/backend-real';
