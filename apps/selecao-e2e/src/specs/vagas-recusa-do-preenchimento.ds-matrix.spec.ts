@@ -1,11 +1,32 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import { abrirVagas } from '../support/api-das-vagas';
+import { conferirCaixaDaRecusa } from '../support/caixa-da-recusa-do-passo';
+
+const NAO_GRAVADO =
+  'A distribuição de vagas foi gravada. O preenchimento das vagas não foi gravado.';
+
+function linhaDaCaixa(lugar: string, mensagem: string): string {
+  return `${lugar}: ${mensagem} (código preenchimento_invalido)`;
+}
+
+/** A primeira causa abre com o que ficou e o que não ficou gravado. */
+function primeiraLinhaDaCaixa(lugar: string, mensagem: string): string {
+  return `${NAO_GRAVADO} ${linhaDaCaixa(lugar, mensagem)}`;
+}
 
 async function recusar(page: Page, info: TestInfo, field: string, message: string): Promise<void> {
+  await recusarCausas(page, info, [{ field, message }]);
+}
+
+async function recusarCausas(
+  page: Page,
+  info: TestInfo,
+  causas: readonly { field: string; message: string }[],
+): Promise<void> {
   await abrirVagas(page, info, {
     status: 'rascunho',
-    recusaDoPreenchimento: [{ field, code: 'preenchimento_invalido', message }],
+    recusaDoPreenchimento: causas.map((causa) => ({ ...causa, code: 'preenchimento_invalido' })),
   });
   await page.getByRole('button', { name: 'Gravar e avançar' }).click();
   const resposta = page.waitForResponse(
@@ -32,6 +53,11 @@ test('mostra a recusa na linha do quadro', async ({ page }, info) => {
   await expect(alertas.filter({ hasText: mensagem })).toHaveCount(
     await linha.getByRole('alert').filter({ hasText: mensagem }).count(),
   );
+  const caixa = page.locator('.step-error');
+  await expect(caixa.getByRole('listitem')).toHaveText([
+    primeiraLinhaDaCaixa('Quadro de remanejamento, linha 2', mensagem),
+  ]);
+  await conferirCaixaDaRecusa(caixa);
   expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
 });
 
@@ -46,6 +72,11 @@ test('mostra a recusa na linha da ordem', async ({ page }, info) => {
   await expect(alertas.filter({ hasText: mensagem })).toHaveCount(
     await linha.getByRole('alert').filter({ hasText: mensagem }).count(),
   );
+  const caixa = page.locator('.step-error');
+  await expect(caixa.getByRole('listitem')).toHaveText([
+    primeiraLinhaDaCaixa('Ordem de ocupação, linha 2', mensagem),
+  ]);
+  await conferirCaixaDaRecusa(caixa);
   expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
 });
 
@@ -60,5 +91,25 @@ test('mostra a recusa junto à regra de ocupação', async ({ page }, info) => {
   await expect(alertas.filter({ hasText: mensagem })).toHaveCount(
     await grupo.getByRole('alert').filter({ hasText: mensagem }).count(),
   );
+  const caixa = page.locator('.step-error');
+  await expect(caixa.getByRole('listitem')).toHaveText([
+    primeiraLinhaDaCaixa('Regra de ocupação das vagas', mensagem),
+  ]);
+  await conferirCaixaDaRecusa(caixa);
+  expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
+});
+
+test('lista na caixa do passo uma linha por causa, na ordem recebida', async ({ page }, info) => {
+  await recusarCausas(page, info, [
+    { field: 'quadroDeRemanejamento[1]', message: 'Destino recusado pela API.' },
+    { field: 'ordemDeOcupacao[0]', message: 'Posição recusada pela API.' },
+  ]);
+  const caixa = page.locator('.step-error');
+
+  await expect(caixa.getByRole('listitem')).toHaveText([
+    primeiraLinhaDaCaixa('Quadro de remanejamento, linha 2', 'Destino recusado pela API.'),
+    linhaDaCaixa('Ordem de ocupação, linha 1', 'Posição recusada pela API.'),
+  ]);
+  await conferirCaixaDaRecusa(caixa);
   expect((await runAxeWcagAA(page)).violations.map((violacao) => violacao.id)).toEqual([]);
 });
