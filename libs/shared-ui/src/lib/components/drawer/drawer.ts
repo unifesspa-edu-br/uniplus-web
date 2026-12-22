@@ -58,7 +58,7 @@ export class DrawerComponent implements OnDestroy {
   readonly ariaLabel = input<string>('Painel lateral');
   readonly position = input<'left' | 'right'>('right');
   /**
-   * `false` recusa fechar pelo X, por Esc ou por um clique fora — usado por telas com uma
+   * `false` recusa fechar pelo X ou por Esc — usado por telas com uma
    * mutação em voo, onde fechar perderia o resultado dela (a resposta chegaria com o
    * formulário já desmontado). O consumidor ainda fecha programaticamente via `visible`.
    */
