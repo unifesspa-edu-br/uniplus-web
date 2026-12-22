@@ -19,32 +19,18 @@ import {
   flushProntidaoVerde,
   prepararCamposLocais,
   responderLeituraDosAnexos,
+  responderEditalPublicado,
   CenarioDaRevisao,
 } from './revisao.testing';
-const PAGINAS = 'https://erros.exemplo.unifesspa.edu.br/erros/';
-const SEM_FIM = 'uniplus.selecao.processo_seletivo.fase_sem_definitivo_sem_data_final';
-const PRELIMINAR = 'uniplus.selecao.processo_seletivo.fase_com_preliminar_sem_definitivo';
-const GERAL = 'uniplus.selecao.processo_seletivo.cronograma_fases_vazio';
-interface Erro {
-  readonly field?: string;
-  readonly code: string;
-  readonly message: string;
-  readonly identificadores?: readonly { lista: string; identificador: string }[];
-}
-const FIM_DA_FASE: Erro = {
-  field: '/cronograma/fases/0/fim',
-  code: SEM_FIM,
-  message: 'A fase Classificação não publica resultado definitivo e não declara a data final.',
-};
-const PRODUTOS_DA_FASE: Erro = {
-  field: '/cronograma/fases/1/produtos',
-  code: PRELIMINAR,
-  message: 'A fase Resultado publica o preliminar sem o definitivo.',
-};
-const CAUSA_GERAL: Erro = {
-  code: GERAL,
-  message: 'O processo deve ter ao menos uma fase no cronograma.',
-};
+import {
+  PAGINAS,
+  SEM_FIM,
+  PRELIMINAR,
+  FIM_DA_FASE,
+  PRODUTOS_DA_FASE,
+  CAUSA_GERAL,
+  type Erro,
+} from './revisao.recusas-da-publicacao.testing';
 describe('RevisaoPassoComponent: recusas da publicação', () => {
   let cenario: CenarioDaRevisao;
   let fixture: ComponentFixture<RevisaoPassoComponent>;
@@ -137,6 +123,7 @@ describe('RevisaoPassoComponent: recusas da publicação', () => {
     controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
     await gravacao;
     fixture.detectChanges();
+    await responderEditalPublicado(controller);
   }
 
   it('mostra a recusa do Fim com a mensagem, o código e a página, sem "Ir ao campo"', async () => {

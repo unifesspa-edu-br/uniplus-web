@@ -1,3 +1,5 @@
+import { SELECAO_BASE_PATH as BASE_DA_LEITURA } from '@uniplus/shared-data/selecao';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -38,6 +40,8 @@ beforeEach(() => {
   TestBed.configureTestingModule({
     imports: [AnexosDoEditalComponent],
     providers: [
+      LeituraDoAtoPublicado,
+      { provide: BASE_DA_LEITURA, useValue: 'http://localhost:5000' },
       ProcessoSeletivoStore,
       provideHttpClient(),
       { provide: PermissoesService, useValue: { tem: () => true } },
@@ -254,6 +258,8 @@ describe('leitura da lista do servidor', () => {
     TestBed.configureTestingModule({
       imports: [AnexosDoEditalComponent],
       providers: [
+        LeituraDoAtoPublicado,
+        { provide: BASE_DA_LEITURA, useValue: 'http://localhost:5000' },
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,
@@ -315,7 +321,8 @@ describe('leitura da lista do servidor', () => {
     c.fixture.detectChanges();
     await tick();
     c.fixture.detectChanges();
-    expect(c.host.textContent).toContain('Nenhum anexo no edital.');
+    if (consulta) expect(c.host.textContent).not.toContain('Nenhum anexo no edital.');
+    else expect(c.host.textContent).toContain('Nenhum anexo no edital.');
     expect(c.host.textContent).not.toContain('O servidor não está respondendo no momento.');
     expect(document.activeElement?.id).toBe('anexos-edital-titulo');
   });

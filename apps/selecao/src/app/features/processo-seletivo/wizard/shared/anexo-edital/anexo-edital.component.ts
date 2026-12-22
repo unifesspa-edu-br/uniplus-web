@@ -1,6 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
+  FalhaDeLeituraComponent,
   FileUploadComponent,
+  IndicadorDaLeituraDirective,
+  IndisponivelPeloMotivoDirective,
   ValorEmConsultaComponent,
   type ArquivoEmEnvio,
 } from '@uniplus/shared-ui/components';
@@ -17,6 +21,7 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDoEdital } from '../envio-do-edital.service';
 import { classificarDocumentos, descreverDocumento, uploadItemDe } from '../hidratacao';
 import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { EtapasDoEnvioDoEdital } from './etapas-do-envio-do-edital';
 import { IDS_DO_MOTIVO_DO_EDITAL } from './motivo-do-bloqueio-do-edital';
 import {
@@ -46,12 +51,21 @@ const TAMANHO_MAXIMO_MB = 20;
  */
 @Component({
   selector: 'sel-anexo-edital',
-  imports: [FileUploadComponent, ValorEmConsultaComponent, MotivoDaIndisponibilidadeComponent],
+  imports: [
+    NgTemplateOutlet,
+    IndisponivelPeloMotivoDirective,
+    FileUploadComponent,
+    ValorEmConsultaComponent,
+    MotivoDaIndisponibilidadeComponent,
+    FalhaDeLeituraComponent,
+    IndicadorDaLeituraDirective,
+  ],
   templateUrl: './anexo-edital.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [EtapasDoEnvioDoEdital],
 })
 export class AnexoEditalComponent {
+  protected readonly leitura = inject(LeituraDoAtoPublicado);
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly etapas = inject(EtapasDoEnvioDoEdital);
   private readonly envioDoEdital = inject(EnvioDoEdital);
@@ -101,6 +115,7 @@ export class AnexoEditalComponent {
    */
   async abrirDocumento(documentoAPublicarId: string): Promise<void> {
     const processoId = this.store.processoSeletivoId();
+    // Evita pedidos simultâneos, pois aria-disabled não impede o clique.
     if (processoId === null || this.abrindoDocumento() !== null) return;
 
     this.abrindoDocumento.set(documentoAPublicarId);

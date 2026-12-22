@@ -32,7 +32,14 @@ describe('publicação do rascunho pela tela', () => {
     expect(tela.elemento.textContent).toContain(
       'Confira a publicação para acompanhar a confirmação.',
     );
-    expect(tela.elemento.textContent).not.toContain('Recarregue a página');
+    const avisoDaPublicacao = Array.from(tela.elemento.querySelectorAll('[role="alert"]')).find(
+      (aviso) => aviso.textContent?.includes('A publicação foi aceita.'),
+    );
+    expect(avisoDaPublicacao).toBeDefined();
+    expect(avisoDaPublicacao?.textContent).not.toContain('Recarregue a página');
+    expect(tela.elemento.querySelector('sel-anexo-edital')?.textContent).toContain(
+      'A publicação ainda não pôde ser confirmada.',
+    );
     expect(tela.elemento.textContent).not.toContain('Repetir a publicação');
     expect(tela.elemento.querySelector('#pendencias-da-publicacao')).toBeNull();
     botao(tela, 'Publicar').click();

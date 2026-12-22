@@ -1,3 +1,5 @@
+import { SELECAO_BASE_PATH as BASE_DA_LEITURA } from '@uniplus/shared-data/selecao';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { HttpHeaders, provideHttpClient } from '@angular/common/http';
 import { apiFailure } from '@uniplus/shared-core/http';
 import { TestBed } from '@angular/core/testing';
@@ -65,6 +67,8 @@ describe('ordem dos anexos do edital', () => {
     TestBed.configureTestingModule({
       imports: [AnexosDoEditalComponent],
       providers: [
+        LeituraDoAtoPublicado,
+        { provide: BASE_DA_LEITURA, useValue: 'http://localhost:5000' },
         ProcessoSeletivoStore,
         ListaDeAnexosDoRascunho,
         AlteracoesDaListaDeAnexos,

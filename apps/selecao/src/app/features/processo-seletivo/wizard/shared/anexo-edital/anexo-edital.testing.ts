@@ -13,6 +13,7 @@ import { expect } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDoEdital } from '../envio-do-edital.service';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { GravacaoDoProcesso } from '../gravacao/gravacao-do-processo';
 import { AnexoEditalComponent } from './anexo-edital.component';
 import { EtapasDoEnvioDoEdital } from './etapas-do-envio-do-edital';
@@ -32,6 +33,7 @@ export async function configurarAnexoEdital(): Promise<void> {
     imports: [AnexoEditalComponent],
     providers: [
       ProcessoSeletivoStore,
+      LeituraDoAtoPublicado,
       EnvioDoEdital,
       GravacaoDoProcesso,
       provideHttpClient(withInterceptors([apiResultInterceptor])),

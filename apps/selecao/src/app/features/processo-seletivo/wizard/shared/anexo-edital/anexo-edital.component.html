@@ -1,22 +1,67 @@
 @if (store.emConsulta()) {
   <div class="step-card upload-section">
-    <p class="label" id="anexo-edital-titulo">Edital de abertura</p>
-    @if (etapas.anexo(); as file) {
-      <ui-valor-em-consulta rotuladoPor="anexo-edital-titulo" [valor]="file.name" />
-      @if (file.fase === 'confirmado' && file.documentoAPublicarId; as documentoId) {
-        <button
-          class="btn btn--tertiary btn--sm"
-          type="button"
-          [disabled]="abrindoDocumento() !== null"
-          [attr.aria-busy]="abrindoDocumento() === documentoId || null"
-          (click)="abrirDocumento(documentoId)"
-        >
-          {{ abrindoDocumento() === documentoId ? 'Abrindo…' : 'Abrir o edital' }}
-        </button>
+    <p class="label" id="anexo-edital-titulo" tabindex="-1">Edital de abertura</p>
+    <ui-falha-de-leitura titulo="Edital e anexos publicados" [leitura]="leitura.acompanhamento" />
+    @let publicado = leitura.estado();
+    @switch (publicado?.estado) {
+      @case ('lido') {
+        @if (leitura.ato(); as ato) {
+          <ui-valor-em-consulta
+            rotuladoPor="anexo-edital-titulo"
+            [valor]="ato.documentoPrincipal.nomeArquivo"
+          />
+          <ng-container
+            [ngTemplateOutlet]="botaoDeConsulta"
+            [ngTemplateOutletContext]="{
+              $implicit: ato.documentoPrincipal.documentoAPublicarId,
+            }"
+          />
+        }
       }
-    } @else {
-      <ui-valor-em-consulta rotuladoPor="anexo-edital-titulo" seVazio="Nenhum edital anexado" />
+      @case ('lendo') {
+        <p class="step-hint" aria-busy="true" [uiIndicadorDaLeitura]="leitura.acompanhamento">
+          Lendo o edital publicado…
+        </p>
+      }
+      @case ('naoConfirmada') {
+        <p class="step-hint">
+          A publicação ainda não pôde ser confirmada. Recarregue a página para conferir o edital.
+        </p>
+      }
+      @case ('semVersao') {
+        @if (store.avisoDocumentos(); as aviso) {
+          <p class="step-hint">{{ aviso }}</p>
+        } @else if (etapas.anexo(); as file) {
+          <ui-valor-em-consulta rotuladoPor="anexo-edital-titulo" [valor]="file.name" />
+          @if (file.fase === 'confirmado' && file.documentoAPublicarId; as documentoId) {
+            <ng-container
+              [ngTemplateOutlet]="botaoDeConsulta"
+              [ngTemplateOutletContext]="{ $implicit: documentoId }"
+            />
+          }
+        } @else if (store.documentosParaEscolha().length > 0) {
+          <p class="step-hint">
+            Há mais de um documento de edital confirmado e não foi possível identificar o oficial.
+          </p>
+        } @else {
+          <ui-valor-em-consulta rotuladoPor="anexo-edital-titulo" seVazio="Nenhum edital anexado" />
+        }
+      }
     }
+    <ng-template #botaoDeConsulta let-documentoId>
+      <button
+        class="btn btn--tertiary btn--sm mt-1"
+        type="button"
+        [uiIndisponivelPeloMotivo]="abrindoDocumento() !== null ? 'anexo-edital-abrindo' : null"
+        [attr.aria-busy]="abrindoDocumento() === documentoId || null"
+        (click)="abrirDocumento(documentoId)"
+      >
+        {{ abrindoDocumento() === documentoId ? 'Abrindo…' : 'Abrir o edital' }}
+      </button>
+      @if (abrindoDocumento() !== null) {
+        <p class="step-hint" id="anexo-edital-abrindo">Aguarde o documento ser aberto.</p>
+      }
+    </ng-template>
     @if (erroDeAbertura(); as erro) {
       <p class="field__erro" role="alert">{{ erro }}</p>
     }

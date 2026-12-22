@@ -1,3 +1,4 @@
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -15,6 +16,7 @@ async function configurarTeste() {
   await TestBed.configureTestingModule({
     imports: [AnexoEditalComponent],
     providers: [
+      LeituraDoAtoPublicado,
       ProcessoSeletivoStore,
       EnvioDoEdital,
       GravacaoDoProcesso,

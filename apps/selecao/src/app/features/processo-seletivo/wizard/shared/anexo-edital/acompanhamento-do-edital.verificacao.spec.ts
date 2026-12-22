@@ -1,3 +1,4 @@
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -39,6 +40,7 @@ describe('acompanhamento do edital na tela', () => {
     TestBed.configureTestingModule({
       imports: [AnexoEditalComponent],
       providers: [
+        LeituraDoAtoPublicado,
         ProcessoSeletivoStore,
         ConferenciaDaPublicacao,
         { provide: ListaDeAnexosDoRascunho, useValue: {} },

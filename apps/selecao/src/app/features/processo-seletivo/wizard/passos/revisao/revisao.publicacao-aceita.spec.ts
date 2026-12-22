@@ -21,6 +21,7 @@ import {
   flushProntidaoVerde,
   prepararCamposLocais,
   responderLeituraDosAnexos,
+  responderEditalPublicado,
   publicacaoDe,
   textoDaTela,
   CenarioDaRevisao,
@@ -137,6 +138,7 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
       expect(resultado).toEqual({ valid: true });
       expect(store.remoteSnapshot()?.situacao).toEqual(detalhePublicado.situacao);
       fixture.detectChanges();
+      await responderEditalPublicado(controller);
       expect(textoDaTela(cenario)).toContain('status confirmado em Rótulo da API');
       expect(publicacaoDe(cenario).snapshotConfirmado()?.snapshotPublicacaoId).toBe(
         SNAPSHOT_DTO.snapshotPublicacaoId,
@@ -300,11 +302,13 @@ describe('RevisaoPassoComponent — publicação aceita pelo servidor', () => {
     controller.expectOne(ROTA_SNAPSHOT).flush(SNAPSHOT_DTO);
     await gravacao;
     fixture.detectChanges();
+    await responderEditalPublicado(controller);
     expect(textoDaTela(cenario)).toContain('Snapshot da publicação');
 
     store.geracao.update((geracao) => geracao + 1);
     await flushMicrotasks();
     fixture.detectChanges();
+    await responderEditalPublicado(controller);
 
     expect(textoDaTela(cenario)).not.toContain('Snapshot da publicação');
   });

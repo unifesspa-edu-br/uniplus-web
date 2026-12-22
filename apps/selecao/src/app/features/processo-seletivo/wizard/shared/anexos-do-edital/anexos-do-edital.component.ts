@@ -52,11 +52,8 @@ import { detalheDoItem, formatoESituacao, mensagemDoItem } from './apresentacao-
 import { anexosGuardados } from './reconciliar-anexos';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
-import {
-  LeituraDosAnexosPublicados,
-  comoAnexoPublicado,
-  type AnexoEmConsulta,
-} from './leitura-dos-anexos-publicados';
+import { comoAnexoPublicado, type AnexoEmConsulta } from './leitura-dos-anexos-publicados';
+import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 
 @Component({
   selector: 'sel-anexos-do-edital',
@@ -84,10 +81,6 @@ export class AnexosDoEditalComponent {
   private readonly servico = inject(AnexosDoEdital);
   private readonly problemI18n = inject(ProblemI18nService);
 
-  /** O processo já foi publicado: a consulta lê os anexos do ato da versão vigente. */
-  readonly publicado = input(false);
-  /** O ato da versão vigente, quando já foi lido. */
-  readonly atoId = input<string | null>(null);
   /** As recusas da última publicação; as de `anexos[n].nome` aparecem sob o nome do anexo. */
   readonly recusas = input<readonly RecusaOrdenada[]>([]);
   readonly idsDosAnexosNaRecusa = input<readonly string[]>([]);
@@ -107,14 +100,15 @@ export class AnexosDoEditalComponent {
   readonly recusa = signal<string | null>(null);
   readonly abrindo = signal<string | null>(null);
   readonly erroDeAbertura = signal<string | null>(null);
-  private readonly leitura = new LeituraDosAnexosPublicados(
-    this.store,
-    this.servico,
-    this.publicado,
-    this.atoId,
-  );
-  readonly publicados = this.leitura.publicados;
+  private readonly leitura = inject(LeituraDoAtoPublicado);
+  readonly publicados = this.leitura.estado;
   readonly leituraDosPublicados = this.leitura.acompanhamento;
+  readonly usaRascunho = computed(
+    () =>
+      !this.store.emConsulta() ||
+      this.publicados()?.estado === 'semVersao' ||
+      this.publicados()?.estado === 'naoConfirmada',
+  );
 
   private readonly memoria = new Map<string, EnvioDeArquivo>();
 
@@ -153,9 +147,9 @@ export class AnexosDoEditalComponent {
   );
 
   readonly listaDeConsulta = computed<readonly AnexoEmConsulta[]>(() => {
-    if (this.publicado()) {
+    if (!this.usaRascunho()) {
       const lidos = this.publicados();
-      return lidos?.estado === 'lido' ? lidos.anexos.map(comoAnexoPublicado) : [];
+      return lidos?.estado === 'lido' ? lidos.ato.anexos.map(comoAnexoPublicado) : [];
     }
     return this.anexos().map((anexo) => ({
       chave: anexo.id,

@@ -8,9 +8,11 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { ATO_DO_PROCESSO, SNAPSHOT_DTO } from '../../passos/revisao/revisao.testing';
 import { AnexoEditalComponent } from './anexo-edital.component';
 import {
   DOCUMENTO_ID,
+  BASE,
   DOIS_DOCUMENTOS_CONFIRMADOS,
   PROCESSO_ID,
   ROTA_DOCUMENTOS,
@@ -174,6 +176,22 @@ describe('AnexoEditalComponent', () => {
         rotulo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
       },
     } as unknown as ProcessoSeletivoDto);
+    detectar();
+
+    controller
+      .expectOne(`${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/snapshot-vigente`)
+      .flush(SNAPSHOT_DTO);
+    await tick();
+    controller.expectOne(`${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}/atos`).flush([
+      {
+        ...ATO_DO_PROCESSO,
+        documentoPrincipal: {
+          ...ATO_DO_PROCESSO.documentoPrincipal,
+          nomeArquivo: 'edital-de-abertura-do-processo-seletivo-de-medicina-2027.pdf',
+        },
+      },
+    ]);
+    await tick();
     detectar();
 
     expect(host.textContent).toContain(

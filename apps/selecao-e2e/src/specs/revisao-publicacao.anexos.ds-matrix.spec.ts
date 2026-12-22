@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { PROCESSO_ID, FASE_DE_COLETA } from '../fixtures/processo-da-revisao';
+import { PROCESSO_ID, FASE_DE_COLETA, atoDoProcesso } from '../fixtures/processo-da-revisao';
 import { mockarProcesso, mockarAtoPublicado, prepararARevisao } from '../support/api-da-revisao';
 import { EnvioDeAnexosMockado } from '../support/envio-de-anexos';
 import { semViolacaoNemTransbordo } from '../support/medicoes-do-passo';
@@ -145,10 +145,22 @@ test.describe('Revisão e publicação — anexos do ato, matriz DS @ds', () => 
   }, testInfo) => {
     await mockarAtoPublicado(page);
     await mockarProcesso(page, { status: 'publicado', cronogramaFases: [FASE_DE_COLETA] });
+    const ato = atoDoProcesso();
+    await page.route(/\/atos(\?.*)?$/, (route) =>
+      route.fulfill({
+        json: [
+          {
+            ...ato,
+            documentoPrincipal: { ...ato.documentoPrincipal, nomeArquivo: 'edital-publicado.pdf' },
+          },
+        ],
+      }),
+    );
     await page.goto(`/processo-seletivo/${PROCESSO_ID}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await irAoPasso(page, 'Revisão e publicação', testInfo);
 
+    await expect(page.locator('sel-anexo-edital').getByText('edital-publicado.pdf')).toBeVisible();
     const anexos = page.locator('sel-anexos-do-edital');
     await expect(anexos.getByText('Cronograma detalhado.pdf')).toBeVisible();
     await expect(anexos.getByText('modelo-de-recurso.pdf', { exact: false }).first()).toBeVisible();
