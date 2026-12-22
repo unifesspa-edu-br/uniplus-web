@@ -24,7 +24,14 @@ import {
   publicar,
 } from '../support/retificacao-na-tela';
 
+interface RegraCitada {
+  codigo: string;
+  versao: string;
+}
+
 interface Bloco {
+  regraDeOcupacao: RegraCitada;
+  regraDoMomentoDoRemanejamento: RegraCitada;
   ordemDeOcupacao: string[];
   quadroDeRemanejamento: { modalidadeCodigo: string; destinos?: string[] }[];
 }
@@ -45,6 +52,19 @@ async function conferirQuadro(pagina: Page, bloco: Bloco): Promise<void> {
     await expect(exibida).toContainText(linha.modalidadeCodigo);
     for (const destino of linha.destinos ?? []) await expect(exibida).toContainText(destino);
     if (!linha.destinos?.length) await expect(exibida).toContainText('Sem destino');
+  }
+}
+
+/** Nos grupos com mais de uma opção, a tela marca a versão da regra que o processo publicou. */
+async function conferirRegrasMarcadas(pagina: Page, bloco: Bloco): Promise<void> {
+  const secao = pagina.getByRole('region', { name: 'Preenchimento das vagas' });
+  const publicadas = [
+    ['Regra de ocupação das vagas', bloco.regraDeOcupacao],
+    ['Momento do remanejamento', bloco.regraDoMomentoDoRemanejamento],
+  ] as const;
+  for (const [grupo, regra] of publicadas) {
+    const marcada = secao.getByRole('group', { name: grupo }).getByRole('radio', { checked: true });
+    await expect(marcada).toHaveAccessibleName(new RegExp(`versão ${regra.versao}$`));
   }
 }
 
@@ -145,9 +165,7 @@ test.describe('Preenchimento na retificação com a API', () => {
     expect(anterior.documento['preenchimentoDasVagas']).toBeTruthy();
     const pagina = await abrirRetificacao(browser, processoId);
     await prepararMudanca(pagina, anterior);
-    await expect(
-      pagina.getByRole('region', { name: 'Preenchimento das vagas' }).getByRole('radio'),
-    ).toHaveCount(0);
+    await conferirRegrasMarcadas(pagina, anterior.documento['preenchimentoDasVagas'] as Bloco);
     await publicar(pagina);
     const atual = (await api.versao()).documento;
     expect(atual.versao).toBeGreaterThan(anterior.documento.versao);
