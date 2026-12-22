@@ -129,15 +129,20 @@ export class CenarioDaPaginaDeUnidades {
     itens: readonly UnidadeDto[] = [reitoria, instituto],
     resposta: { headers?: Record<string, string> } = {},
   ): Promise<CenarioDaPaginaDeUnidades> {
+    const cenario = CenarioDaPaginaDeUnidades.abrirSemResposta();
+    cenario.primeiraConsulta.flush(itens, resposta);
+    await cenario.propagar();
+    return cenario;
+  }
+
+  /** A página criada com a primeira consulta da lista ainda em andamento. */
+  static abrirSemResposta(): CenarioDaPaginaDeUnidades {
     const geo: GeoSimulado = { listarCidades: vi.fn().mockReturnValue(of(okResult([]))) };
     TestBed.configureTestingModule({
       imports: [UnidadesPage],
       providers: provedoresDaPagina(geo),
     });
-    const cenario = new CenarioDaPaginaDeUnidades(TestBed.createComponent(UnidadesPage), geo);
-    cenario.primeiraConsulta.flush(itens, resposta);
-    await cenario.propagar();
-    return cenario;
+    return new CenarioDaPaginaDeUnidades(TestBed.createComponent(UnidadesPage), geo);
   }
 
   private constructor(
