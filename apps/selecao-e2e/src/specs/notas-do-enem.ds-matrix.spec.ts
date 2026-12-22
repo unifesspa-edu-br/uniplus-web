@@ -17,6 +17,22 @@ import {
 } from '../support/medicoes-da-tela-de-notas';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 import { inscricoesSemLinha } from '../fixtures/inscricoes-sem-linha-do-enem';
+import { cartaoDeImportacao } from '../support/passos-da-tela-de-notas-do-enem';
+
+function retornoDoEnem(versao: string, quantidadeDeCampos: number, descricao: string) {
+  const codigo = 'INEP_ENEM_RETORNO';
+  return { codigo, versao, tipo: 'RETORNO', descricao, quantidadeDeCampos, hash: 'h'.repeat(64) };
+}
+
+/** Os dois formatos de retorno que a API oferece a partir do ENEM de 2024, com os nomes dela. */
+const RETORNOS_DO_ENEM = [
+  retornoDoEnem('v1', 20, 'Retorno do INEP com 20 campos, a partir da edição de 2024 do ENEM'),
+  retornoDoEnem(
+    'v2',
+    16,
+    'Retorno do INEP com 16 campos, sem data de nascimento, sexo, UF e município, a partir da edição de 2024 do ENEM',
+  ),
+];
 
 /**
  * Matriz do Uni+ DS para a tela de notas do ENEM, de 320 px a TV e nos temas claro, escuro e de
@@ -31,6 +47,28 @@ test.describe('Notas do ENEM — matriz DS @ds', () => {
 
   test('o estado inicial não transborda e não viola WCAG 2.1 AA', async ({ page }) => {
     await abrirComEdicao(page);
+
+    expect(await transbordo(page)).toBe(false);
+    expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+  });
+
+  test('os dois formatos de retorno do ENEM não transbordam e não violam WCAG 2.1 AA', async ({
+    page,
+  }) => {
+    await abrirComEdicao(page, { leiautes: { retorno: RETORNOS_DO_ENEM } });
+    const importacao = cartaoDeImportacao(page);
+    const campo = importacao.getByLabel('Leiaute do arquivo de retorno');
+    await expect(campo).toHaveValue('');
+    await expect(campo.locator('option')).toHaveText([
+      'Selecione o leiaute',
+      ...RETORNOS_DO_ENEM.map(({ descricao, versao }) => `${descricao} (${versao})`),
+    ]);
+
+    await campo.selectOption('INEP_ENEM_RETORNO|v2');
+    await importacao.getByText('Orientações').click();
+    for (const { descricao } of RETORNOS_DO_ENEM) {
+      await expect(importacao.getByText(descricao, { exact: true })).toBeVisible();
+    }
 
     expect(await transbordo(page)).toBe(false);
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
