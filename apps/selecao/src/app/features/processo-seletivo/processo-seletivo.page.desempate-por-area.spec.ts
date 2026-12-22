@@ -56,7 +56,12 @@ describe('ProcessoSeletivoPage — publicação: critérios de desempate por ár
       {
         releituraFalha = false,
         trocaDeProcesso = false,
-      }: { readonly releituraFalha?: boolean; readonly trocaDeProcesso?: boolean } = {},
+        releiturasQueFalham = 0,
+      }: {
+        readonly releituraFalha?: boolean;
+        readonly trocaDeProcesso?: boolean;
+        readonly releiturasQueFalham?: number;
+      } = {},
     ) {
       const montagem = montarPagina();
       const { fixture, page, store } = montagem;
@@ -64,9 +69,10 @@ describe('ProcessoSeletivoPage — publicação: critérios de desempate por ár
       vi.spyOn(fixture.debugElement.injector.get(ReleituraDoSnapshot), 'reler').mockImplementation(
         async () => {
           ordem.push('releitura');
+          const falha = releituraFalha || releiturasQueFalham-- > 0;
           if (trocaDeProcesso) store.geracao.update((valor) => valor + 1);
-          else if (!releituraFalha) store.registrarGravadoLido(DETALHE_COM_QUADRO);
-          return releituraFalha ? 'falhou' : 'lida';
+          else if (!falha) store.registrarGravadoLido(DETALHE_COM_QUADRO);
+          return falha ? 'falhou' : 'lida';
         },
       );
       const passos = (page as unknown as { passos: () => readonly unknown[] }).passos();
@@ -96,17 +102,21 @@ describe('ProcessoSeletivoPage — publicação: critérios de desempate por ár
           return { valid: true };
         }),
       };
-      const stubSemPersistir = { validar: () => ({ valid: true }) };
+      const recarregarChecklist = vi.fn(async () => undefined);
+      const stubSemPersistir = { validar: () => ({ valid: true }), recarregarChecklist };
+      const stubAceito = { ...stubSemPersistir, persistir: vi.fn(async () => ({ valid: true })) };
       vi.spyOn(fixture.debugElement.injector.get(ConducaoDoWizard), 'passoNo').mockImplementation(
         (index: number) =>
           index === INDICE_DO_DESEMPATE
             ? stubDoDesempate
             : index === INDICE_DA_ELIMINACAO
               ? stubDaEliminacao
-              : stubSemPersistir,
+              : index === INDICE_DA_ELIMINACAO + 1
+                ? stubAceito
+                : stubSemPersistir,
       );
       fixture.detectChanges();
-      return { ...montagem, ordem };
+      return { ...montagem, ordem, stubDoDesempate, stubDaEliminacao, recarregarChecklist };
     }
 
     it('avançando do Desempate à Eliminação, grava a classificação e depois os critérios', async () => {
@@ -289,6 +299,47 @@ describe('ProcessoSeletivoPage — publicação: critérios de desempate por ár
       expect(JSON.stringify(store.erroDoPasso())).toContain(
         `Passo ${INDICE_DO_DESEMPATE + 1} — Desempate: Os critérios de desempate por área não foram gravados`,
       );
+    });
+
+    it('na varredura, os critérios gravados numa nova tentativa não deixam a recusa anterior', async () => {
+      const { page, store, ordem, recarregarChecklist } = montarFluxo(null, {
+        releiturasQueFalham: 1,
+      });
+
+      store.goTo(store.totalDePassos - 1);
+      await page.nextOrPublish();
+
+      expect(ordem).toEqual([
+        'critérios adiados',
+        'classificação',
+        'releitura',
+        'releitura',
+        'critérios',
+      ]);
+      expect(store.classificacao.desempatePendenteDeGravacao()).toBe(false);
+      expect(store.erroDoPasso()).toBeNull();
+      // A varredura segue adiante: a publicação relê o checklist da Revisão.
+      expect(recarregarChecklist).toHaveBeenCalled();
+    });
+
+    it('recusado o próprio Desempate, a classificação pulada continua barrando a publicação', async () => {
+      const { page, store, ordem, stubDoDesempate, stubDaEliminacao } = montarFluxo();
+      store.registrarGravadoLido(DETALHE_COM_QUADRO);
+      store.classificacao.desempatePendenteDeGravacao.set(true);
+      stubDoDesempate.persistir.mockResolvedValue({
+        valid: false,
+        messages: ['recusado.'],
+      } as never);
+      Object.assign(stubDaEliminacao, { gravaAClassificacao: true });
+
+      store.goTo(store.totalDePassos - 1);
+      await page.nextOrPublish();
+
+      expect(ordem).toContain('critérios');
+      expect(ordem).not.toContain('classificação');
+      expect(store.erroDoPasso()?.mensagens).toEqual([
+        `Passo ${INDICE_DO_DESEMPATE + 1} — Desempate: recusado.`,
+      ]);
     });
 
     it('na varredura, a recusa dos critérios é dita no passo Desempate', async () => {
