@@ -207,8 +207,7 @@ function prepararDocumentoParaEnvio(
   processo: ProcessoVivoDasExigencias,
 ): ItemDocumentoExigidoInput {
   return {
-    ...(documento.chave === null ? {} : { chave: documento.chave }),
-    ...envioEmOutraParaEnvio(documento),
+    ...chavesParaEnvio(documento),
     tipoDocumento: { id: documento.tipoDocumentoId },
     dadosComprovados: documento.dadosComprovados ?? [],
     momento,
@@ -218,9 +217,12 @@ function prepararDocumentoParaEnvio(
   };
 }
 
-/** O envio substitui a lista inteira: omitir o campo desfaz o vínculo já gravado. */
-function envioEmOutraParaEnvio({ exigenciaDeEnvioChave }: ExigenciaDeDocumento) {
-  return exigenciaDeEnvioChave === null ? {} : { exigenciaDeEnvioChave };
+/** O envio substitui a lista inteira: omitir o campo do arquivo desfaz o vínculo já gravado. */
+function chavesParaEnvio({ chave, exigenciaDeEnvioChave }: ExigenciaDeDocumento) {
+  return {
+    ...(chave === null ? {} : { chave }),
+    ...(exigenciaDeEnvioChave === null ? {} : { exigenciaDeEnvioChave }),
+  };
 }
 
 function aplicabilidadeParaEnvio(

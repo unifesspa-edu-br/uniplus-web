@@ -184,9 +184,7 @@ const APLICABILIDADE_GERAL = {
 
 function documentoDaApi(alteracoes: AlteracoesDoDocumentoDaApi): DocumentoExigidoDto {
   return {
-    id: 'doc-1',
-    chave: alteracoes.chave ?? 'exigencia_rg',
-    exigenciaDeEnvioChave: alteracoes.exigenciaDeEnvioChave ?? null,
+    ...identidadeDaApi(alteracoes),
     tipoDocumento: TIPO_RG,
     momento: momentoDaApi(alteracoes),
     aplicabilidade: alteracoes.aplicabilidade ?? APLICABILIDADE_GERAL,
@@ -196,6 +194,14 @@ function documentoDaApi(alteracoes: AlteracoesDoDocumentoDaApi): DocumentoExigid
       ...alteracoes.requisitos,
     } as unknown as DocumentoExigidoDto['requisitos'],
     dadosComprovados: alteracoes.dadosComprovados ?? [],
+  };
+}
+
+function identidadeDaApi(alteracoes: AlteracoesDoDocumentoDaApi) {
+  return {
+    id: 'doc-1',
+    chave: alteracoes.chave ?? 'exigencia_rg',
+    exigenciaDeEnvioChave: alteracoes.exigenciaDeEnvioChave ?? null,
   };
 }
 

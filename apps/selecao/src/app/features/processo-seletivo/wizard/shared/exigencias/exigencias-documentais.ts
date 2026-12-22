@@ -56,16 +56,18 @@ export function exigenciaNova(
   restricao?: RestricaoDeArquivo,
 ): ExigenciaDeDocumento {
   return {
-    chave: null,
+    ...SEM_CHAVES,
     tipoDocumentoId,
     faseCodigo,
     etapaChave: null,
     formularioCodigo: null,
-    exigenciaDeEnvioChave: null,
     ...regraInicialDaExigencia(),
     ...criteriosIniciaisDoComprovante(restricao),
   };
 }
+
+/** A exigência ainda não gravada não tem chave, e a nova pede o próprio arquivo. */
+const SEM_CHAVES = { chave: null, exigenciaDeEnvioChave: null };
 
 function regraInicialDaExigencia(): RegraDaExigenciaDeDocumento {
   return {

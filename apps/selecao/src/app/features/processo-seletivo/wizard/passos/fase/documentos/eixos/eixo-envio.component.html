@@ -1,0 +1,30 @@
+@if (visao(); as envio) {
+  @if (envio.dependentes !== '') {
+    <span class="label">Como a pessoa envia este documento?</span>
+    <p class="field__hint">
+      Envia um arquivo para esta exigência, e o mesmo arquivo vale também para:
+      {{ envio.dependentes }}.
+    </p>
+  } @else {
+    <label class="label" [attr.for]="idBase()">Como a pessoa envia este documento?</label>
+    <select
+      class="select"
+      [attr.id]="idBase()"
+      [disabled]="!cronograma.edicaoLiberada()"
+      [attr.aria-describedby]="
+        idsDeDescricao(idBase() + '-ajuda', recusas().length ? idBase() + '-recusas' : null)
+      "
+      [attr.aria-invalid]="recusas().length ? 'true' : null"
+      (change)="escolher($any($event.target).value)"
+    >
+      <option value="" [selected]="envio.valor === ''">Envia um arquivo para esta exigência</option>
+      @for (opcao of envio.opcoes; track opcao.valor) {
+        <option [value]="opcao.valor" [selected]="opcao.valor === envio.valor">
+          Usa o arquivo enviado em {{ opcao.nome }}
+        </option>
+      }
+    </select>
+    <span class="field__hint" [id]="idBase() + '-ajuda'">{{ envio.ajuda }}</span>
+  }
+  <ui-recusa-do-campo [id]="idBase() + '-recusas'" [recusas]="recusas()" />
+}

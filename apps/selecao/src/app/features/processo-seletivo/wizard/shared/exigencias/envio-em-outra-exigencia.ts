@@ -180,3 +180,54 @@ function alcancaEGarante(outra: ExigenciaCobrada, dependente: ExigenciaCobrada):
     (dependente.distincao === null || dependente.distincao === outra.distincao)
   );
 }
+
+/** O que a tela mostra do envio de uma exigência. */
+export interface SituacaoDoEnvio {
+  /** O que o campo guarda; vazio no envio próprio. */
+  readonly valor: string;
+  readonly indicada: ExigenciaCobrada | null;
+  readonly candidatas: readonly ExigenciaCobrada[];
+  readonly dependentes: readonly ExigenciaCobrada[];
+  readonly haOutraDoMesmoTipo: boolean;
+  readonly coletaInscricao: boolean;
+}
+
+export function situacaoDoEnvio(envio: EnvioPossivel, valor: string | null): SituacaoDoEnvio {
+  return {
+    valor: valor ?? '',
+    indicada: valor === null ? null : exigenciaIndicada(valor, envio.lista),
+    candidatas: podemReceberOArquivo(envio),
+    dependentes: usamOArquivoDe(envio.dependente, envio.lista),
+    haOutraDoMesmoTipo: haOutraDoMesmoTipo(envio),
+    coletaInscricao: envio.coletaInscricao,
+  };
+}
+
+/** A explicação sob a escolha do envio, conforme o que está escolhido e o que há para escolher. */
+export function ajudaDoEnvio(situacao: SituacaoDoEnvio, nomeDaIndicada: string): string {
+  if (situacao.valor !== '') return ajudaDoVinculo(situacao, nomeDaIndicada);
+  if (situacao.coletaInscricao) {
+    return 'Na fase que coleta a inscrição, cada exigência pede o próprio arquivo.';
+  }
+  if (situacao.candidatas.length > 0) {
+    return 'Se outra exigência já pede este mesmo arquivo, a pessoa o envia uma vez só.';
+  }
+  return (
+    'Nenhuma outra exigência pode receber o arquivo desta. A que recebe precisa estar gravada, ' +
+    'ser do mesmo documento e formulário, ser exigida de todo candidato, sem repetição, e pedir ' +
+    'pelo menos a mesma quantidade de arquivos.'
+  );
+}
+
+function ajudaDoVinculo({ indicada, candidatas }: SituacaoDoEnvio, nome: string): string {
+  if (indicada === null) {
+    return 'A exigência que recebia o arquivo não está mais na lista. Escolha outra opção.';
+  }
+  const aceita = candidatas.some(
+    (item) => item.identificadorNoRascunho === indicada.identificadorNoRascunho,
+  );
+  return aceita
+    ? `A pessoa não envia outro arquivo: o enviado em ${nome} vale para as duas exigências, ` +
+        'e cada uma tem a própria decisão.'
+    : `Confira: ${nome} não atende às condições para receber o arquivo desta exigência.`;
+}

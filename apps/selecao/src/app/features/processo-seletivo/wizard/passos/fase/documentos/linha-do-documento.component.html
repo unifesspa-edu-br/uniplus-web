@@ -30,6 +30,9 @@
 </td>
 <td data-label="Entrega">
   {{ resumo().entrega }}
+  @if (envio.resumo(resumo().id); as compartilhado) {
+    <span class="doc-conferencia__meta">{{ compartilhado }}</span>
+  }
   @if (resumo().composicao !== '') {
     <span class="doc-conferencia__meta">{{ resumo().composicao }}</span>
   }

@@ -67,6 +67,8 @@
 
   <sel-eixo-repeticao class="form-field" [documentoId]="identificador"></sel-eixo-repeticao>
 
+  <sel-eixo-envio class="form-field" [documentoId]="identificador"></sel-eixo-envio>
+
   <div class="form-field">
     <label class="label" [attr.for]="idDaFase('doc-exigido-de-' + identificador)">
       Exigido de
@@ -131,13 +133,22 @@
     }
   </div>
 
-  <sel-arquivo-aceito
-    [documentoId]="identificador"
-    [faseCodigo]="faseCodigo()"
-    [idBase]="idDaFase('doc-arquivo-' + identificador)"
-    [desabilitado]="!cronograma.edicaoLiberada()"
-    [idDoMotivo]="cronograma.idDoMotivo()"
-  />
+  @if (arquivoDeOutraExigencia(identificador); as arquivo) {
+    <div class="form-field">
+      <span class="label">Arquivo aceito</span>
+      <p class="field__hint">
+        Formatos, tamanho e quantidade são os de {{ arquivo.nome }}: {{ arquivo.descricao }}.
+      </p>
+    </div>
+  } @else {
+    <sel-arquivo-aceito
+      [documentoId]="identificador"
+      [faseCodigo]="faseCodigo()"
+      [idBase]="idDaFase('doc-arquivo-' + identificador)"
+      [desabilitado]="!cronograma.edicaoLiberada()"
+      [idDoMotivo]="cronograma.idDoMotivo()"
+    />
+  }
 
   <sel-prazo-de-emissao
     [documentoId]="identificador"

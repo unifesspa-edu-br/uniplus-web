@@ -45,6 +45,7 @@ import { ConfirmacaoDaRemocaoDoDocumentoComponent } from './confirmacao-da-remoc
 import { DetalheDoDocumentoComponent } from './detalhe-do-documento.component';
 import { EditorDaExigenciaComponent } from './editor-da-exigencia.component';
 import { EdicaoDeGruposComponent } from './edicao-de-grupos.component';
+import { EnvioDaExigenciaNaFase } from './envio-da-exigencia.service';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { GatilhoDasExigenciasStore } from './gatilho-das-exigencias.store';
 import { LinhaDoDocumentoComponent } from './linha-do-documento.component';
@@ -89,6 +90,7 @@ export class DocumentosDaFaseComponent {
   protected readonly confirmacao = inject(ConfirmacaoDaRemocaoStore);
   private readonly gatilho = inject(GatilhoDasExigenciasStore);
   private readonly edicao = inject(DocumentosEmEdicao);
+  private readonly envio = inject(EnvioDaExigenciaNaFase);
   private readonly catalogoDeConsequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
 
   constructor() {
@@ -232,7 +234,7 @@ export class DocumentosDaFaseComponent {
 
   /** O arquivo que a exigência gravou aceitar, escrito como o formulário e a revisão o escrevem. */
   arquivoPublicadoDoDocumento(id: string): string {
-    const exigencia = this.exigencias.exigenciaDoDocumento(id);
+    const exigencia = this.envio.exigenciaDoArquivo(id);
     return descreverArquivo(exigencia.formatosPermitidos, exigencia.tamanhoMaximoBytes);
   }
 
