@@ -7,10 +7,13 @@ import { CONFIGURACAO_BASE_PATH } from './tokens';
 
 export type AssinanteDto = components['schemas']['AssinanteDto'];
 export type CadastrarAssinanteRequest = components['schemas']['CadastrarAssinanteRequest'];
+export type AlterarAssinanteRequest = components['schemas']['AlterarAssinanteRequest'];
+export type ContatosDoAssinanteDto = components['schemas']['ContatosDoAssinanteDto'];
 
 /**
- * Escritas do cadastro de assinantes de uma unidade. A leitura da lista é reativa e fica com a tela
- * (`useApiResource`), no tipo de mídia `assinante` v1.
+ * Escritas do cadastro de assinantes de uma unidade. As leituras são reativas e ficam com a tela
+ * (`useApiResource`): a lista e o cadastro no tipo de mídia `assinante` v1, e os contatos, cuja
+ * leitura a API registra, em `contatos-de-assinante` v1.
  */
 @Injectable({ providedIn: 'root' })
 export class AssinantesApi {
@@ -35,11 +38,62 @@ export class AssinantesApi {
     assinanteId: string,
     versao: number,
   ): Observable<ApiResult<AssinanteDto>> {
-    return this.http.post<ApiResult<AssinanteDto>>(
+    return this.executarAcao(
       `${this.urlDoAssinante(unidadeId, assinanteId)}/reenvio-do-convite`,
-      null,
+      versao,
+    );
+  }
+
+  /** Altera só o que foi enviado; o que fica de fora se mantém. */
+  alterar(
+    unidadeId: string,
+    assinanteId: string,
+    versao: number,
+    dados: AlterarAssinanteRequest,
+  ): Observable<ApiResult<AssinanteDto>> {
+    return this.http.patch<ApiResult<AssinanteDto>>(
+      this.urlDoAssinante(unidadeId, assinanteId),
+      dados,
       { headers: comVersao(versao) },
     );
+  }
+
+  transferir(
+    unidadeId: string,
+    assinanteId: string,
+    versao: number,
+    unidadeDeDestinoId: string,
+  ): Observable<ApiResult<AssinanteDto>> {
+    return this.executarAcao(
+      `${this.urlDoAssinante(unidadeId, assinanteId)}/transferencia`,
+      versao,
+      {
+        unidadeDeDestinoId,
+      },
+    );
+  }
+
+  desativar(
+    unidadeId: string,
+    assinanteId: string,
+    versao: number,
+  ): Observable<ApiResult<AssinanteDto>> {
+    return this.executarAcao(`${this.urlDoAssinante(unidadeId, assinanteId)}/desativacao`, versao);
+  }
+
+  reativar(
+    unidadeId: string,
+    assinanteId: string,
+    versao: number,
+  ): Observable<ApiResult<AssinanteDto>> {
+    return this.executarAcao(`${this.urlDoAssinante(unidadeId, assinanteId)}/reativacao`, versao);
+  }
+
+  /** Só se remove quem nunca aceitou. */
+  remover(unidadeId: string, assinanteId: string, versao: number): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(this.urlDoAssinante(unidadeId, assinanteId), {
+      headers: comVersao(versao),
+    });
   }
 
   /** O endereço da lista de uma unidade, o mesmo que o cadastro recebe. */
@@ -47,8 +101,16 @@ export class AssinantesApi {
     return `${this.basePath}/api/configuracao/unidades/${encodeURIComponent(unidadeId)}/assinantes`;
   }
 
-  private urlDoAssinante(unidadeId: string, assinanteId: string): string {
+  urlDoAssinante(unidadeId: string, assinanteId: string): string {
     return `${this.urlDaUnidade(unidadeId)}/${encodeURIComponent(assinanteId)}`;
+  }
+
+  private executarAcao(
+    endereco: string,
+    versao: number,
+    corpo: object | null = null,
+  ): Observable<ApiResult<AssinanteDto>> {
+    return this.http.post<ApiResult<AssinanteDto>>(endereco, corpo, { headers: comVersao(versao) });
   }
 }
 
