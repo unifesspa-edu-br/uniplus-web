@@ -54,4 +54,14 @@ describe('descricaoDaRegra', () => {
       '1 titular, 1 suplente;',
     );
   });
+
+  it('diz o mínimo e o máximo na banca que admite uma faixa de titulares', () => {
+    const regra = comRegra({
+      integrantes: '',
+      suplentes: '0',
+      faixaDeIntegrantes: { minimo: 1, maximo: 100 },
+    });
+
+    expect(descricaoDaRegra(comRotulos(regra))).toContain('de 1 a 100 titulares, sem suplentes;');
+  });
 });

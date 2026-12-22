@@ -18,8 +18,13 @@ const quantidade = (valor: string, singular: string, plural: string): string =>
 const suplentes = (valor: string): string =>
   valor === '0' ? 'sem suplentes' : quantidade(valor, 'suplente', 'suplentes');
 
+function titulares({ faixaDeIntegrantes, integrantes }: RegraDeDeliberacaoDaBanca): string {
+  if (!faixaDeIntegrantes) return quantidade(integrantes, 'titular', 'titulares');
+  return `de ${faixaDeIntegrantes.minimo} a ${faixaDeIntegrantes.maximo} titulares`;
+}
+
 function composicao(regra: RegraDeDeliberacaoDaBanca): string {
-  return `${quantidade(regra.integrantes, 'titular', 'titulares')}, ${suplentes(regra.suplentes)}`;
+  return `${titulares(regra)}, ${suplentes(regra.suplentes)}`;
 }
 
 function votacao(regra: RegraDeDeliberacaoDaBanca): readonly string[] {
