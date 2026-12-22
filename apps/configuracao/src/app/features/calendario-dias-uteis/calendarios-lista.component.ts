@@ -9,7 +9,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
-import { MOTIVO_DA_ATUALIZACAO_DA_LISTA, devolverFocoDaLista } from '../../shared/foco';
+import { devolverFocoDaLista, motivoDasAcoesDaLista } from '../../shared/foco';
 import type { AndamentoDaEscrita } from '../../shared/escrita';
 import { CoberturaDoCalendarioComponent } from './cobertura-do-calendario.component';
 import { coberturaDe, ORIENTACAO_SEM_COBERTURA } from './cobertura-do-calendario';
@@ -49,7 +49,9 @@ export class CalendariosListaComponent {
   readonly proximo = output<void>();
 
   protected readonly indisponivel = computed(() => this.carregando() || this.gravando());
-  protected readonly motivo = MOTIVO_DA_ATUALIZACAO_DA_LISTA;
+  protected readonly motivo = computed(() =>
+    motivoDasAcoesDaLista(this.gravando(), this.atualizando()),
+  );
   protected readonly idDoMotivo = 'cfg-calendarios-motivo-da-atualizacao';
   protected readonly coberturaDe = coberturaDe;
   protected readonly orientacaoSemCobertura = ORIENTACAO_SEM_COBERTURA;
@@ -69,13 +71,13 @@ export class CalendariosListaComponent {
 
   /** O vigente mantém a própria dica, que vale antes e depois da releitura. */
   protected descricaoDoMarcarVigente(calendario: CalendarioDiasUteisResumoDto): string {
-    if (!calendario.vigente && this.indisponivel()) return this.motivo;
+    if (!calendario.vigente && this.indisponivel()) return this.motivo();
     return this.dicaDoMarcarVigente(calendario) ?? '';
   }
 
   protected descricaoDaRemocao(calendario: CalendarioDiasUteisResumoDto): string {
     if (calendario.vigente) return this.dicaDaRemocaoDoVigente;
-    return this.indisponivel() ? this.motivo : '';
+    return this.indisponivel() ? this.motivo() : '';
   }
 
   private readonly foco = devolverFocoDaLista({
