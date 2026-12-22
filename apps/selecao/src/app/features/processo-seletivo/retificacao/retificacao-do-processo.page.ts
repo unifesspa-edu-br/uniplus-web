@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { motivoDaRecusa } from '@uniplus/shared-core/http';
 import {
   AlertComponent,
   ConfirmDialogComponent,
@@ -197,9 +198,10 @@ export class RetificacaoDoProcessoPage {
     recusada: computed(() => this.recusa() !== null),
   });
   protected readonly leituraDosPreliminares = acompanharLeitura({
-    falha: computed(
-      () => this.preliminares.falha()?.detail ?? this.preliminares.falha()?.title ?? null,
-    ),
+    falha: computed(() => {
+      const falha = this.preliminares.falha();
+      return falha === null ? null : motivoDaRecusa(falha);
+    }),
     pendente: this.preliminares.lendo,
     recarregar: () => this.preliminares.tentarDeNovo(),
     destino: () => this.host.nativeElement.querySelector('h1'),
