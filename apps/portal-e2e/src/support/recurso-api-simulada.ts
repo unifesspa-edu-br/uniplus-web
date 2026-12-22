@@ -1,5 +1,9 @@
 import type { Page, Request, Route } from '@playwright/test';
-import type { RecursoDaInscricaoDto, RecursoRequest } from '@uniplus/shared-data/selecao';
+import type {
+  ReciboDoRecursoDto,
+  RecursoDaInscricaoDto,
+  RecursoRequest,
+} from '@uniplus/shared-data/selecao';
 import {
   FORMULARIO_DO_RECURSO,
   comprovanteDoRecurso,
@@ -31,6 +35,12 @@ export interface ApiSimuladaDoRecurso {
   respostaDoComprovante: string;
   readonly recusas: RecusaDoEnvio[];
   readonly envios: EnvioObservado[];
+  /** Quantas respostas de envio se perdem: a API grava a versão e a tela não fica sabendo. */
+  respostasAPerder: number;
+  /** O recibo de cada chave de repetição já atendida. */
+  readonly recibos: Map<string, ReciboDoRecursoDto>;
+  /** O corpo da última versão recebida, para reconhecer o envio sem mudança. */
+  corpoGravado: string | null;
 }
 
 const ROTAS_DO_RECURSO =
@@ -65,20 +75,22 @@ function recusar(rota: Route, recusa: RecusaDoEnvio): Promise<void> {
   });
 }
 
-function registrarEnvio(api: ApiSimuladaDoRecurso, pedido: Request): void {
-  api.envios.push({
+function registrarEnvio(api: ApiSimuladaDoRecurso, pedido: Request): EnvioObservado {
+  const envio: EnvioObservado = {
     metodo: pedido.method(),
     ifMatch: pedido.headers()['if-match'] ?? null,
     chave: pedido.headers()['idempotency-key'] ?? null,
     corpo: pedido.postDataJSON() as RecursoRequest,
-  });
+  };
+  api.envios.push(envio);
+  return envio;
 }
 
-/** O envio aceito vira a versão seguinte; a justificativa enviada é a que o comprovante mostra. */
-function receber(api: ApiSimuladaDoRecurso, rota: Route): Promise<void> {
+function novaVersao(api: ApiSimuladaDoRecurso, corpo: RecursoRequest): ReciboDoRecursoDto {
   const versao = versaoEnviada(api) + 1;
-  const [resposta] = Object.values(api.envios.at(-1)?.corpo.respostas ?? {});
+  const [resposta] = Object.values(corpo.respostas ?? {});
   api.respostaDoComprovante = String(resposta ?? api.respostaDoComprovante);
+  api.corpoGravado = JSON.stringify(corpo);
   const instante = recibo(versao).apresentadaEm;
   api.situacao = {
     ...api.situacao,
@@ -86,15 +98,48 @@ function receber(api: ApiSimuladaDoRecurso, rota: Route): Promise<void> {
     podeApresentar: false,
     podeAlterar: true,
   };
-  return responderJson(rota, recibo(versao));
+  return recibo(versao);
 }
 
+/** A alteração com o mesmo conteúdo devolve a versão que já valia. */
+function gravar(api: ApiSimuladaDoRecurso, envio: EnvioObservado): ReciboDoRecursoDto {
+  const semMudanca = api.corpoGravado === JSON.stringify(envio.corpo);
+  return semMudanca ? recibo(versaoEnviada(api)) : novaVersao(api, envio.corpo);
+}
+
+function recusaDe(status: number, codigo: string): RecusaDoEnvio {
+  return { status, code: `uniplus.selecao.recurso.${codigo}`, detail: 'Envio recusado.' };
+}
+
+/** O que a API recusa por si: apresentar duas vezes e alterar sem a marca da última versão. */
+function recusaDaVersao(
+  api: ApiSimuladaDoRecurso,
+  { metodo, ifMatch }: EnvioObservado,
+): RecusaDoEnvio | null {
+  const versao = versaoEnviada(api);
+  if (metodo === 'POST') return versao === 0 ? null : recusaDe(409, 'ja_apresentado');
+  if (ifMatch === null) return recusaDe(428, 'precondicao_requerida');
+  return ifMatch === `"${versao}"` ? null : recusaDe(412, 'precondicao_falhou');
+}
+
+function entregar(api: ApiSimuladaDoRecurso, rota: Route, gravado: ReciboDoRecursoDto) {
+  if (api.respostasAPerder === 0) return responderJson(rota, gravado);
+  api.respostasAPerder -= 1;
+  return rota.abort('failed');
+}
+
+/** A repetição com a mesma chave devolve o recibo guardado, sem olhar a versão atual. */
 function responderEnvio(api: ApiSimuladaDoRecurso, rota: Route): Promise<void> {
-  registrarEnvio(api, rota.request());
-  const recusa = api.recusas.shift();
-  if (!recusa) return receber(api, rota);
-  api.situacao = recusa.passaAInformar ?? api.situacao;
-  return recusar(rota, recusa);
+  const envio = registrarEnvio(api, rota.request());
+  const jaAtendido = api.recibos.get(envio.chave ?? '');
+  if (jaAtendido) return entregar(api, rota, jaAtendido);
+  const forcada = api.recusas.shift();
+  api.situacao = forcada?.passaAInformar ?? api.situacao;
+  const recusa = forcada ?? recusaDaVersao(api, envio);
+  if (recusa) return recusar(rota, recusa);
+  const gravado = gravar(api, envio);
+  api.recibos.set(envio.chave ?? '', gravado);
+  return entregar(api, rota, gravado);
 }
 
 /** Só a última versão é a que vale; o conteúdo digitado no teste é o dela. */
@@ -123,17 +168,25 @@ function responder(api: ApiSimuladaDoRecurso, rota: Route): Promise<void> {
   return responderLeitura(api, rota, resto.split('/').filter(Boolean));
 }
 
+/** A API antes de qualquer envio do teste. */
+function apiSemEnvios(situacao: RecursoDaInscricaoDto): ApiSimuladaDoRecurso {
+  return {
+    situacao,
+    respostaDoComprovante: 'Peço a revisão da nota de redação.',
+    recusas: [],
+    envios: [],
+    respostasAPerder: 0,
+    recibos: new Map(),
+    corpoGravado: null,
+  };
+}
+
 /** Simula as rotas do recurso; o login e o resto seguem para a pilha real. */
 export async function simularApiDoRecurso(
   page: Page,
   situacao: RecursoDaInscricaoDto,
 ): Promise<ApiSimuladaDoRecurso> {
-  const api: ApiSimuladaDoRecurso = {
-    situacao,
-    respostaDoComprovante: 'Peço a revisão da nota de redação.',
-    recusas: [],
-    envios: [],
-  };
+  const api = apiSemEnvios(situacao);
   await page.route(ROTAS_DO_RECURSO, (rota) => responder(api, rota));
   return api;
 }

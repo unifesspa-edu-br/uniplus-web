@@ -122,6 +122,50 @@ test('envio recusado mantém o texto e leva o foco ao campo recusado', async ({ 
   await capturar(page, 'envio-recusado');
 });
 
+test('resposta perdida: repetir o mesmo envio não cria outra versão', async ({ page }) => {
+  const api = await abrirPreenchido(page);
+  api.respostasAPerder = 1;
+  await enviarPeloTeclado(page);
+
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Não conseguimos confirmar o envio');
+  await expect(main).not.toContainText('O recurso não foi enviado');
+  await expect(campoDaJustificativa(page)).toHaveValue(TEXTO);
+  await conferirSemViolacaoDeAcessibilidade(page);
+  await capturar(page, 'resposta-perdida');
+
+  await enviarPeloTeclado(page);
+  await expect(page).toHaveURL(new RegExp(`${CAMINHO_DO_RECURSO}/versoes/1$`));
+  await expect(main).toContainText('Recurso apresentado. Recebemos a versão 1 em ');
+  expect(api.envios).toHaveLength(2);
+  expect(api.envios[1].chave).toBe(api.envios[0].chave);
+});
+
+test('resposta perdida e texto mudado: confere o que foi recebido antes de enviar', async ({
+  page,
+}) => {
+  const api = await abrirPreenchido(page);
+  api.respostasAPerder = 1;
+  await enviarPeloTeclado(page);
+  await expect(page.getByRole('main')).toContainText('Não conseguimos confirmar o envio');
+
+  await campoDaJustificativa(page).fill(`${TEXTO} Acrescento o número da questão.`);
+  await enviarPeloTeclado(page);
+
+  const main = page.getByRole('main');
+  await expect(main).toContainText('ela pode ser do seu envio anterior, que ficou sem resposta');
+  await expect(main).not.toContainText('ainda não foi enviado');
+  await capturar(page, 'resposta-perdida-conferida');
+
+  await enviarPeloTeclado(page);
+  await expect(page).toHaveURL(new RegExp(`${CAMINHO_DO_RECURSO}/versoes/2$`));
+  expect(api.envios.map((envio) => [envio.metodo, envio.ifMatch])).toEqual([
+    ['POST', null],
+    ['POST', null],
+    ['PUT', '"1"'],
+  ]);
+});
+
 test('conflito de versão avisa, mantém o texto e envia sobre a versão nova', async ({ page }) => {
   const api = await simularApiDoRecurso(page, prazoDaLista(1));
   api.recusas.push({
