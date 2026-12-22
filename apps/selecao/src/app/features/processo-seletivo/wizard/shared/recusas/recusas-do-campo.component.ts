@@ -35,7 +35,7 @@ export function notaDaConferencia(origem: OrigemDaRecusa): string {
         <p class="field__hint">{{ nota }}</p>
       }
     }
-    @for (nota of notasDaOrigem(); track nota) {
+    @for (nota of notasDaOrigem(); track $index) {
       <p class="field__hint">{{ nota }}</p>
     }
   `,
