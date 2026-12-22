@@ -218,6 +218,8 @@ async function lerOuPublicarTermo(): Promise<string> {
     `${ROTA_DO_TERMO}/vigente`,
   );
   if (vigente.status === 200) return vigente.corpo.id;
+  // Só o 404 diz que não há versão publicada: outra recusa não vira publicação.
+  expect(vigente.status, `ler o termo vigente: ${JSON.stringify(vigente.corpo)}`).toBe(404);
   const publicada = await postar(GESTOR_DE_ACESSOS, `${ROTA_DO_TERMO}/versoes`, VERSAO_INICIAL);
   expect(publicada.status, `publicar o termo: ${JSON.stringify(publicada.corpo)}`).toBe(201);
   return (publicada.corpo as { id: string }).id;

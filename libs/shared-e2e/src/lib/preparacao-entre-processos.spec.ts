@@ -37,7 +37,10 @@ const respondeu = (status: number, corpo: unknown) => ({
 /** O que outro processo já fez quando este consegue a trava. */
 let feitoPorOutro = false;
 
-function simularApi(recusaDaEscrita = respondeu(409, { code: 'recusa' })): void {
+function simularApi(
+  recusaDaEscrita = respondeu(409, { code: 'recusa' }),
+  termoVigente = respondeu(200, { id: 'termo-1' }),
+): void {
   vi.mocked(acharNaListagem).mockImplementation(async (_quem, caminho) => {
     if (caminho.includes('perfis-para-pedido'))
       return { id: PERFIL.id, escopo: { codigo: 'GLOBAL' } };
@@ -47,7 +50,7 @@ function simularApi(recusaDaEscrita = respondeu(409, { code: 'recusa' })): void 
     if (metodo === 'POST') return recusaDaEscrita as never;
     if (caminho.includes('/concessoes?'))
       return respondeu(200, feitoPorOutro ? [CONCESSAO] : []) as never;
-    if (caminho.endsWith('/vigente')) return respondeu(200, { id: 'termo-1' }) as never;
+    if (caminho.endsWith('/vigente')) return termoVigente as never;
     const permissoes = PEDIDAS.map((codigo) => ({ codigo }));
     return respondeu(200, {
       ...PERFIL,
@@ -96,6 +99,14 @@ describe('preparação feita por dois processos ao mesmo tempo', () => {
     travaDepoisDoOutro(false);
 
     await expect(garantirPerfil(NOME, 'Descrição.', PEDIDAS)).rejects.toThrow('propor a versão');
+  });
+
+  it('a recusa da leitura do termo derruba o teste, sem publicar outro', async () => {
+    travaDepoisDoOutro(false);
+    simularApi(respondeu(201, { id: 'termo-2' }), respondeu(403, { code: 'sem.permissao' }));
+
+    await expect(conceder()).rejects.toThrow('ler o termo vigente');
+    expect(escritas()).toHaveLength(0);
   });
 
   it('a recusa do pedido de concessão derruba o teste', async () => {
