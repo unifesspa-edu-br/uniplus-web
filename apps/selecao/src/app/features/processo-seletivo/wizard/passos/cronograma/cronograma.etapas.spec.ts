@@ -164,7 +164,7 @@ describe('CronogramaPassoComponent: etapas', () => {
       etapa.controls.recursos.setValue(
         etapa.controls.recursos.value.map((recurso) => ({
           ...recurso,
-          regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+          regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
           regraVersao: 'v1',
         })),
       );

@@ -38,8 +38,8 @@ const PARAMETROS_LIDOS = {
 /** O recurso da etapa de `recursoDaEtapaDoServidor`, com o Id dado, como a tela o recebe. */
 const RECURSO_DA_ETAPA_LIDO = {
   id: 'recurso-lido',
-  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
-  regraVersao: '1.0.0',
+  regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
+  regraVersao: 'v1',
   atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
   ...PARAMETROS_LIDOS,
   leitura: umaLeituraDoRecurso({ rotulos: ROTULOS_LIDOS }),
@@ -48,7 +48,7 @@ const RECURSO_DA_ETAPA_LIDO = {
 
 /** A regra de recurso de `RECURSO_DA_FASE` como a tela a recebe; sem o hash da referência. */
 const REGRA_DA_FASE_LIDA = {
-  regraCodigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+  regraCodigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
   regraVersao: 'v1',
   atoAncoraCodigo: 'RESULTADO_HOMOLOGACAO',
   ...PARAMETROS_LIDOS,

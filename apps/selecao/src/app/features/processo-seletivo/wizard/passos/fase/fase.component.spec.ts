@@ -117,7 +117,9 @@ describe('FasePassoComponent', () => {
       await proximoPasso();
       detectar();
 
-      expect(selecionado('fase-AVALIACAO-regra')).toBe('RECURSO-PRAZO-ANCORADO-EM-ATO');
+      expect(selecionado('fase-AVALIACAO-regra')).toBe(
+        'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
+      );
       expect(selecionado('fase-AVALIACAO-ancora')).toBe('RESULTADO_PRELIMINAR');
     });
   });

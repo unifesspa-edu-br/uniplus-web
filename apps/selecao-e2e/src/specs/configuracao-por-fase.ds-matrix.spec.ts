@@ -103,7 +103,7 @@ const TIPOS_ATO = [
 
 const REGRAS_RECURSO = [
   {
-    codigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO',
+    codigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO',
     versao: 'v1',
     tipo: 'REGRA_PRAZO_RECURSO',
     declaracaoDaRegra: {},

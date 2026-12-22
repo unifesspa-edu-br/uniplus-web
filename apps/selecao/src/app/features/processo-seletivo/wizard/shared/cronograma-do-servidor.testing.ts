@@ -76,7 +76,7 @@ export const PARAMETROS_DO_RECURSO: RecursoDaFaseDoServidor['parametros'] = {
 export const RECURSO_DA_FASE: RecursoDaFaseDoServidor = {
   id: 'snapshot-recurso',
   produtoAncoraId: 'produto-preliminar',
-  regra: { codigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO', versao: 'v1', hash: 'abc123' },
+  regra: { codigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO', versao: 'v1', hash: 'abc123' },
   parametros: PARAMETROS_DO_RECURSO,
   procedimentos: [],
 };
@@ -210,7 +210,7 @@ export function recursoDaEtapaDoServidor(
 ): RecursoDaEtapaDoServidor {
   return {
     id: 'recurso-da-etapa-1',
-    regra: { codigo: 'RECURSO-PRAZO-ANCORADO-EM-ATO', versao: '1.0.0', hash: 'abc123' },
+    regra: { codigo: 'RECURSO_PRAZO_CONTADO_DA_PUBLICACAO_DO_ATO', versao: 'v1', hash: 'abc123' },
     parametros: PARAMETROS_DO_RECURSO,
     produtoAncoraId: 'produto-da-etapa-1',
     atoAncoraCodigo: 'RESULTADO_PRELIMINAR',
