@@ -53,7 +53,7 @@ leituraDoProcesso.visivel()) {
       <p
         [id]="ids.leituraPendente"
         tabindex="-1"
-        [attr.role]="recusaDaGravacao() ? 'alert' : 'status'"
+        [attr.role]="releituraFalhou() ? 'alert' : 'status'"
         aria-live="polite"
       >
         @if (mensagemDaGravacao(); as mensagem) { {{ mensagem }} }
