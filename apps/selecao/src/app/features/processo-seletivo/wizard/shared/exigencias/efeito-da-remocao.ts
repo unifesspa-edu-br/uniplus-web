@@ -79,6 +79,15 @@ function efeitoDaQuantidade(
     : { tipo: 'semEfeitoNoGrupo', documentos };
 }
 
+/** O que a retirada faz com as exigências que usam o arquivo da removida; vazio sem nenhuma. */
+export function avisoDasQueUsamOArquivo(nomes: readonly string[]): string {
+  if (nomes.length === 0) return '';
+  const lista = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(nomes);
+  const verbos = nomes.length > 1 ? 'usam' : 'usa';
+  const depois = nomes.length > 1 ? 'cada uma passará' : 'ela passará';
+  return ` ${lista} ${verbos} o arquivo enviado nesta exigência; ${depois} a pedir o próprio arquivo.`;
+}
+
 export function textoDoEfeito(
   efeito: EfeitoDaRemocao,
   nome: string,

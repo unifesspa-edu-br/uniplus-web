@@ -1,10 +1,15 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import {
+  avisoDasQueUsamOArquivo,
   efeitoDaRemocao,
   textoDoEfeito,
   type EfeitoDaRemocao,
 } from '../../../shared/exigencias/efeito-da-remocao';
+import {
+  exigenciasCobradas,
+  usamOArquivoDe,
+} from '../../../shared/exigencias/envio-em-outra-exigencia';
 import { ExigenciasDaFaseStore } from './exigencias-da-fase.store';
 import { NOME_DO_DOCUMENTO_FORA_DO_CADASTRO } from '../../../shared/exigencias/nome-do-tipo-de-documento';
 
@@ -20,11 +25,23 @@ export class ConfirmacaoDaRemocaoStore {
   solicitar(id: string, nome: string, destino: HTMLElement): void {
     const efeito = efeitoDaRemocao(this.store.draft().documentos, id);
     const nomes = this.nomesDosDocumentos(efeito);
-    this.texto.set(textoDoEfeito(efeito, nome, nomes));
+    this.texto.set(textoDoEfeito(efeito, nome, nomes) + this.avisoDoArquivo(id));
     this.documento = id;
     this.destino = destino;
     this.aberta.set(true);
   }
+  private avisoDoArquivo(id: string): string {
+    const lista = exigenciasCobradas(this.store.draft().documentos);
+    const removida = lista.find((item) => item.identificadorNoRascunho === id);
+    if (removida === undefined) return '';
+    const nomes = this.exigencias.nomesDasExigencias();
+    return avisoDasQueUsamOArquivo(
+      usamOArquivoDe(removida, lista).map(
+        (item) => nomes.get(item.identificadorNoRascunho) ?? NOME_DO_DOCUMENTO_FORA_DO_CADASTRO,
+      ),
+    );
+  }
+
   private nomesDosDocumentos(efeito: EfeitoDaRemocao): string {
     const identificadores =
       efeito.tipo === 'grupoComUmDocumento'
