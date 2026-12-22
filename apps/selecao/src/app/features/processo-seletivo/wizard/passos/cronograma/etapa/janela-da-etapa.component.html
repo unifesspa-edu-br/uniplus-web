@@ -6,10 +6,10 @@
 <h4 class="form-section__title" [attr.id]="'cr-etapa-janela-titulo-' + posicao">
   Quando acontece e o que devolve
 </h4>
-@if (notaDoEnem) {
-  <p class="field__hint">Acontece no período da fase.</p>
-} @else if (edicao.etapaDeConferencia(etapa)) {
+@if (edicao.etapaDeConferencia(etapa)) {
   <p class="field__hint">O prazo desta etapa vem dos formulários cujos dados ela confere.</p>
+} @else if (notaDoEnem) {
+  <p class="field__hint">Acontece no período da fase.</p>
 } @else {
   <div class="form-grid" role="group" [attr.aria-labelledby]="'cr-etapa-janela-titulo-' + posicao">
     <div class="form-field">
