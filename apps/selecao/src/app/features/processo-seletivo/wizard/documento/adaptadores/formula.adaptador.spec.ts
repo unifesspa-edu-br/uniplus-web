@@ -55,11 +55,11 @@ describe('adaptador do passo Fórmula e precisão', () => {
     const valores = valoresDoFormulario(exemploDoContrato('inscricao-pelo-sistema'));
 
     expect(valores).toMatchObject({
-      regraDeCalculo: { codigo: 'CALCULO-MEDIA-PONDERADA', versao: 'v1' },
-      regraDeArredondamento: { codigo: 'ARREDONDAMENTO-MEIO-ACIMA', versao: 'v1' },
+      regraDeCalculo: { codigo: 'FORMULA_MEDIA_PONDERADA', versao: 'v1' },
+      regraDeArredondamento: { codigo: 'PRECISAO_ARREDONDAR_A_PARTIR_DE_CINCO', versao: 'v1' },
       casasDeArredondamento: '2',
       escalaDaNotaFinal: '100',
-      regraDeOrdemDeAlocacao: { codigo: 'ORDEM-ALOCACAO-POR-NOTA', versao: 'v1' },
+      regraDeOrdemDeAlocacao: { codigo: 'ALOCACAO_PRIMEIRA_OPCAO_PRIORITARIA', versao: 'v1' },
       baseadoEmEnem: false,
     });
   });
@@ -134,13 +134,15 @@ describe('adaptador do passo Fórmula e precisão', () => {
     const valores = {
       ...valoresDoFormulario(documento),
       regraDeCalculo: null,
-      regraDeArredondamento: { codigo: 'ARREDONDAMENTO-MEIO-ACIMA', versao: '' },
+      regraDeArredondamento: { codigo: 'PRECISAO_ARREDONDAR_A_PARTIR_DE_CINCO', versao: '' },
     };
 
     const classificacao = edicaoDoPasso(valores)(documento).classificacao;
 
     expect(classificacao).not.toHaveProperty('regraCalculo');
-    expect(classificacao?.regraArredondamento).toEqual({ codigo: 'ARREDONDAMENTO-MEIO-ACIMA' });
+    expect(classificacao?.regraArredondamento).toEqual({
+      codigo: 'PRECISAO_ARREDONDAR_A_PARTIR_DE_CINCO',
+    });
   });
 
   it('trocar a regra de cálculo não apaga a precisão: o que ficar incoerente volta no diagnóstico', () => {
