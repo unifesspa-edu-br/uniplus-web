@@ -20,6 +20,7 @@ export interface Fase {
   tipoFaseNome?: string;
   inicio: string;
   fim: string;
+  assinantes?: string[];
 }
 export interface Configuracao {
   versao: number;

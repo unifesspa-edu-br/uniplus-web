@@ -12,14 +12,14 @@ async function conferirPeriodoDoCronograma(pagina: Page): Promise<void> {
   await expect(pagina.getByText('O período de inscrição segue as datas da fase')).toBeVisible();
 }
 
-async function preencherAto(pagina: Page): Promise<void> {
+export async function preencherAto(pagina: Page): Promise<void> {
   await expect(pagina.locator('#rev-tipo-ato option[value="EDITAL_ABERTURA"]')).toHaveCount(1);
   await pagina.getByLabel('Tipo de ato').selectOption('EDITAL_ABERTURA');
   await pagina.getByLabel('Órgão', { exact: true }).fill('CEPS');
   await pagina.getByLabel('Série').fill('EDITAL');
   await pagina.getByLabel('Ano', { exact: true }).fill('2026');
   await pagina.getByLabel('Data do ato').fill('2026-12-08');
-  await pagina.getByLabel('Assinante').fill('Reitoria de teste');
+  await pagina.getByLabel('Assinante', { exact: true }).fill('Reitoria de teste');
   await pagina.getByLabel('Número do ato (opcional)').fill('50');
   await conferirPeriodoDoCronograma(pagina);
 }
@@ -52,7 +52,7 @@ async function enviarEdital(pagina: Page): Promise<void> {
   });
 }
 
-async function publicar(pagina: Page, id: string): Promise<void> {
+export async function publicar(pagina: Page, id: string): Promise<void> {
   const botao = pagina.getByRole('button', { name: 'Publicar', exact: true });
   await expect(botao).toBeEnabled();
   await botao.click();
