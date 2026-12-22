@@ -17,7 +17,7 @@ import {
   preencherEnemEEnsinoMedio,
   preencherFator,
 } from '../support/preenchimento-da-inscricao';
-import { HELENA, PERSONA, PROCESSO_ID, type Persona } from '../support/persona-da-inscricao';
+import { LARA, PAULA, PROCESSO_ID, type Persona } from '../support/persona-da-inscricao';
 
 interface TiposOferecidos {
   rotulo: string;
@@ -53,7 +53,7 @@ async function prepararInscricao(page: Page, pessoa: Persona): Promise<TiposOfer
   await page.clock.install({ time: new Date('2026-12-05T12:00:00Z') });
   await verificarInscricaoAnterior(page, pessoa);
   const tipos = await obterOpcoes(page);
-  await preencherDadosDoCandidato(page, pessoa, pessoa === PERSONA);
+  await preencherDadosDoCandidato(page, pessoa, pessoa === PAULA);
   await preencherEnemEEnsinoMedio(page);
   await preencherFator(page);
   await irParaSecao(page, 'Reserva de vagas');
@@ -142,13 +142,13 @@ async function enviarComTipos(
 }
 
 test('a inscrição com dois tipos confirma auditiva e visual', async ({ page }) => {
-  await enviarComTipos(page, PERSONA, ['Deficiência auditiva', 'Deficiência visual']);
+  await enviarComTipos(page, PAULA, ['Deficiência auditiva', 'Deficiência visual']);
   await expect(comprovante(page)).toContainText('Deficiência auditiva');
   await expect(comprovante(page)).toContainText('Deficiência visual');
 });
 
 test('a inscrição com deficiência auditiva continua sendo aceita', async ({ page }) => {
-  await enviarComTipos(page, HELENA, ['Deficiência auditiva']);
+  await enviarComTipos(page, LARA, ['Deficiência auditiva']);
   await expect(comprovante(page)).toContainText('Deficiência auditiva');
   await expect(comprovante(page)).not.toContainText('Deficiência visual');
 });

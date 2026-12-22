@@ -1,7 +1,7 @@
 import { avancarParaProximaSecao } from '../support/navegacao-das-secoes';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
-import { CAMILA, PERSONA } from '../support/persona-da-inscricao';
+import { BRUNA, CAMILA, PERSONA } from '../support/persona-da-inscricao';
 import { abrirPendencias } from '../support/pendencias-da-inscricao';
 import {
   escolher,
@@ -102,8 +102,8 @@ async function conferirEdicao(page: Page, nome: string, valor: string): Promise<
 }
 
 async function prepararSemNumero(page: Page): Promise<void> {
-  await abrirInscricaoComo(page, CAMILA.usuario);
-  await preencherDadosDoCandidato(page, CAMILA);
+  await abrirInscricaoComo(page, BRUNA.usuario);
+  await preencherDadosDoCandidato(page, BRUNA);
   await escolher(page, 'Deseja usar nome social', 'Não');
   await parte(page, 'Bairro').fill('Bairro Exemplo');
   await parte(page, 'Logradouro').fill('Rua Exemplo');
