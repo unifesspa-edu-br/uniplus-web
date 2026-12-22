@@ -48,6 +48,11 @@ export {
 } from './cursos.api';
 export { GruposAreaEnemApi, type GrupoAreaEnemDto } from './grupos-area-enem.api';
 export {
+  TurmasDeIngressoApi,
+  type DadosDaTurmaDeIngresso,
+  type TurmaDeIngressoDto,
+} from './turmas-de-ingresso.api';
+export {
   OfertasCursoApi,
   FORMATOS_PEDAGOGICOS,
   PROGRAMA_DE_OFERTA_REGULAR,
