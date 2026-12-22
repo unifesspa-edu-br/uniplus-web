@@ -14,6 +14,7 @@ import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { SituacaoDosCatalogosDoCronograma } from '../cronograma/catalogos/situacao-dos-catalogos-do-cronograma.service';
 import { DocumentosDaFaseComponent } from './documentos/documentos-da-fase.component';
 import { ExigenciasDaFaseStore } from './documentos/exigencias-da-fase.store';
+import { EnvioDaExigenciaNaFase } from './documentos/envio-da-exigencia.service';
 import { GatilhoDasExigenciasStore } from './documentos/gatilho-das-exigencias.store';
 import { RecusasDoCampoComponent } from '../../shared/recusas/recusas-do-campo.component';
 import { FaseEmEdicao } from './fase-em-edicao';
@@ -57,6 +58,7 @@ import { PublicacoesDaFaseComponent } from './secoes/publicacoes-da-fase.compone
   providers: [
     FaseEmEdicao,
     ExigenciasDaFaseStore,
+    EnvioDaExigenciaNaFase,
     GatilhoDasExigenciasStore,
     MotivosDaFaseStore,
     OfertasDaHomologacao,

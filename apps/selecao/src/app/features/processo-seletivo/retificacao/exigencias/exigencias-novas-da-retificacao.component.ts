@@ -23,6 +23,7 @@ import { DocumentosDaFaseComponent } from '../../wizard/passos/fase/documentos/d
 import { ExigenciasDaFaseStore } from '../../wizard/passos/fase/documentos/exigencias-da-fase.store';
 import { GatilhoDasExigenciasStore } from '../../wizard/passos/fase/documentos/gatilho-das-exigencias.store';
 import { InclusaoNaRetificacao } from '../../wizard/passos/fase/documentos/inclusao-na-retificacao';
+import { EnvioDaExigenciaNaFase } from '../../wizard/passos/fase/documentos/envio-da-exigencia.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import { faseEmConsulta, mensagemDaFaseEmConsulta } from '../consulta-da-fase';
@@ -46,6 +47,7 @@ import type { FaseDoCronograma } from '../../wizard/processo-seletivo.models';
     FormularioDoCronograma,
     FaseEmEdicao,
     ExigenciasDaFaseStore,
+    EnvioDaExigenciaNaFase,
     GatilhoDasExigenciasStore,
     RecusasDaPublicacao,
     NumeracaoDasRespostasRecusadas,

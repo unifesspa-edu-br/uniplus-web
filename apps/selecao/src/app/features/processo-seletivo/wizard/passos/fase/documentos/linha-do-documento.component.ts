@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 
 import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import { RecusasDasExigencias } from './recusas-das-exigencias.service';
+import { EnvioDaExigenciaNaFase } from './envio-da-exigencia.service';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { FaseEmEdicao } from '../fase-em-edicao';
@@ -18,6 +19,7 @@ export class LinhaDoDocumentoComponent {
   protected readonly recusas = inject(RecusasDasExigencias, { optional: true });
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly idDaFase = inject(FaseEmEdicao).idDaFase;
+  protected readonly envio = inject(EnvioDaExigenciaNaFase);
 
   protected recusasDaLinha() {
     return (this.recusas?.daRegraSemCampo(this.resumo().id) ?? []).map((recusa) => ({

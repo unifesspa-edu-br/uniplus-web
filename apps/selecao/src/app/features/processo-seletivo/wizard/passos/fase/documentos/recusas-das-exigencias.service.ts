@@ -8,6 +8,7 @@ const CAMPOS_EXIBIDOS = [
   'documento.requisitos.prazoDeEmissao',
   'documento.requisitos.validade',
   'documento.indeferimento.consequencia',
+  'documento.exigenciaDeEnvioChave',
 ];
 
 @Injectable()

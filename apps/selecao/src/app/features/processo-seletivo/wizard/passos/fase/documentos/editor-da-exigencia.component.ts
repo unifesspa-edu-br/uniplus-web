@@ -17,6 +17,8 @@ import { RecusasDasExigencias } from './recusas-das-exigencias.service';
 import { ConsequenciaENormasComponent } from './consequencia-e-normas.component';
 import type { ResumoDoDocumento } from '../tipos-da-conferencia';
 import { EixoAlcanceComponent } from './eixos/eixo-alcance.component';
+import { EixoEnvioComponent } from './eixos/eixo-envio.component';
+import { EnvioDaExigenciaNaFase } from './envio-da-exigencia.service';
 import { EixoEtapaComponent } from './eixos/eixo-etapa.component';
 import { EixoFormularioComponent } from './eixos/eixo-formulario.component';
 import { EixoRepeticaoComponent } from './eixos/eixo-repeticao.component';
@@ -33,6 +35,7 @@ import { GatilhoDasExigenciasStore } from './gatilho-das-exigencias.store';
     ComboboxComponent,
     EditorDeCondicoesComponent,
     EixoAlcanceComponent,
+    EixoEnvioComponent,
     EixoEtapaComponent,
     EixoFormularioComponent,
     EixoRepeticaoComponent,
@@ -50,6 +53,7 @@ export class EditorDaExigenciaComponent {
   protected readonly exigencias = inject(ExigenciasDaFaseStore);
   protected readonly gatilho = inject(GatilhoDasExigenciasStore);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
+  private readonly envio = inject(EnvioDaExigenciaNaFase);
   private readonly catalogoDeConsequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   protected readonly recusas = inject(RecusasDasExigencias, { optional: true });
 
@@ -76,6 +80,15 @@ export class EditorDaExigenciaComponent {
    */
   escolherObrigatoriedade(id: string, valor: string): void {
     this.exigencias.escreverExigencia(id, { obrigatorio: valor === 'sim' });
+  }
+
+  /**
+   * O arquivo aceito que vem da exigência que o recebe. `null` mantém os campos próprios: no
+   * envio próprio e quando há recusa neles, para a causa não ficar escondida.
+   */
+  arquivoDeOutraExigencia(id: string) {
+    const recusados = this.recusas?.doCampo(id, 'documento.requisitos', this.faseCodigo()) ?? [];
+    return recusados.length > 0 ? null : this.envio.arquivoDeOutra(id);
   }
 
   recusasDaConsequencia(id: string) {
