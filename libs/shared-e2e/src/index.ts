@@ -112,3 +112,4 @@ export {
   fecharVlibras,
   prepararVlibras,
 } from './lib/vlibras';
+export { registrarAnuncios } from './lib/anuncios-do-estado-vazio';
