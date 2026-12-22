@@ -2,6 +2,7 @@ import { simularAutenticacao, simularServicos } from '../support/autenticacao';
 import { expect, test } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import {
+  permitirCopia,
   simularFalhaComTentativa,
   simularProcessoCompartilhado,
   simularListaDeProcessos,
@@ -63,8 +64,7 @@ test('mantém o conteúdo acessível com zoom e confirma a cópia', async ({
   browserName,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  // Só o Chromium pede permissão para escrever na área de transferência; os outros recusam o pedido.
-  if (browserName === 'chromium') await context.grantPermissions(['clipboard-write']);
+  await permitirCopia(context, browserName);
   await simularListaDeProcessos(page);
   await simularProcessoCompartilhado(page, true);
   await page.goto('/processos?publicacoes=fora-da-pagina#certames-lista');
