@@ -44,7 +44,7 @@ function resolveAssetPath(relativePath: string): string {
 export class VlibrasLoaderComponent {
   readonly stylesheetHref = input<string>(resolveAssetPath('assets/shared-ui/vlibras/vlibras.css'));
   readonly scriptSrc = input<string>(
-    resolveAssetPath('assets/shared-ui/vlibras/vlibras-plugin.js'),
+    resolveAssetPath('assets/shared-ui/vlibras/vlibras-plugin.js?v=2'),
   );
   readonly rootPath = input<string | undefined>(resolveAssetPath('assets/shared-ui/vlibras'));
   readonly assetMirrorSrc = input<string>(resolveAssetPath('assets/shared-ui/vlibras/assets/'));

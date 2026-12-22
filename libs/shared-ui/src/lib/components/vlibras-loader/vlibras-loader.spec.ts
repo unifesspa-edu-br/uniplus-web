@@ -60,7 +60,7 @@ describe('VlibrasLoaderComponent', () => {
     );
     expect(stylesheet?.rel).toBe('stylesheet');
     expect(script?.getAttribute('src')).toBe(
-      new URL('assets/shared-ui/vlibras/vlibras-plugin.js', document.baseURI).toString(),
+      new URL('assets/shared-ui/vlibras/vlibras-plugin.js?v=2', document.baseURI).toString(),
     );
 
     script?.dispatchEvent(new Event('load'));
@@ -141,7 +141,7 @@ describe('VlibrasLoaderComponent', () => {
         'http://localhost:3000/portal/assets/shared-ui/vlibras/vlibras.css',
       );
       expect(script?.getAttribute('src')).toBe(
-        'http://localhost:3000/portal/assets/shared-ui/vlibras/vlibras-plugin.js',
+        'http://localhost:3000/portal/assets/shared-ui/vlibras/vlibras-plugin.js?v=2',
       );
 
       script?.dispatchEvent(new Event('load'));
