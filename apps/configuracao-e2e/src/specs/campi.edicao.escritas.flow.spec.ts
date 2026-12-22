@@ -8,6 +8,7 @@ import {
   mockApi,
   titulo,
 } from '../support/escritas-dos-campi';
+import { acionarPeloTeclado, reterAReleitura } from '../support/releitura-retida';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 
 test.describe('Campus — escritas', () => {
@@ -119,6 +120,33 @@ test.describe('Campus — escritas', () => {
     await expect(acionador).toBeFocused();
     await expect(acionador).toBeEnabled();
     await expect(acionador).toBeFocused();
+  });
+
+  test('durante a releitura, Enter e Espaço nos botões da linha e em «Novo campus» não abrem nada', async ({
+    page,
+  }) => {
+    const { liberar, envios } = await mockApi(page, [{ status: 204 }]);
+    const { acionador, formulario } = await abrirEdicao(page);
+    const liberarReleitura = await reterAReleitura(page, /\/api\/configuracao\/campi(\?.*)?$/);
+    await formulario.getByRole('button', { name: 'Salvar campus' }).click();
+    liberar();
+    await expect(formulario).toBeHidden();
+    await expect(acionador).toBeFocused();
+    const controles = [
+      acionador,
+      page.getByRole('button', { name: 'Remover campus MARABA' }),
+      page.getByRole('button', { name: 'Novo campus' }),
+    ];
+    for (const controle of controles) {
+      await acionarPeloTeclado(controle, 'Aguarde a atualização da lista terminar.');
+    }
+
+    liberarReleitura();
+    for (const controle of controles) await expect(controle).toBeEnabled();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(envios).toEqual(['PUT']);
+    await acionador.press('Enter');
+    await expect(formulario).toBeVisible();
   });
 
   test('edição concluída, com falha na recarga, leva o foco ao título da lista', async ({
