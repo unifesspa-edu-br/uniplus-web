@@ -51,13 +51,14 @@ export class CalendarioDiasUteisListPage {
     }
   }
 
-  /** O botão da linha, se a releitura o manteve habilitado; senão o título da lista. */
+  /** O botão da linha, se está disponível; senão o título da lista. */
   private focarAposRecusa(acionador: AcionadorDaConfirmacao): void {
     const linha = `tr[data-calendario-id="${acionador.id.replace(/["\\]/g, '\\$&')}"]`;
     const botao = this.raiz.querySelector<HTMLButtonElement>(
       `${linha} button[aria-label^="${PREFIXO_DA_ACAO[acionador.acao]}"]`,
     );
-    const alvo = botao !== null && !botao.disabled ? botao : null;
+    const disponivel = !botao?.disabled && botao?.getAttribute('aria-disabled') !== 'true';
+    const alvo = disponivel ? botao : null;
     (alvo ?? this.raiz.querySelector<HTMLElement>(`#${ID_DO_TITULO}`))?.focus();
   }
 }

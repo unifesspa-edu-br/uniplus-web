@@ -20,7 +20,7 @@ import {
   CalendarioDiasUteisResumoDto,
 } from '@uniplus/shared-data/configuracao';
 import type { ItemDaConfirmacao } from '../../shared/confirmacao-de-remocao';
-import { aguardarRecarga } from '../../shared/foco';
+import { MOTIVO_DA_ATUALIZACAO_DA_LISTA, aguardarRecarga } from '../../shared/foco';
 import { CalendariosStore } from './calendarios.store';
 import type { AndamentoDaEscrita } from '../../shared/escrita';
 
@@ -97,6 +97,12 @@ export class EdicaoDosCalendarios {
   readonly removendo = computed(() => this.escrita() === 'removendo');
   readonly marcando = computed(() => this.escrita() === 'marcando');
   readonly andamento = computed(() => (this.gravando() ? this.emAndamento() : null));
+  /** A lista está sendo relida depois de uma gravação ou de uma recusa. */
+  readonly atualizando = this.recarga.aguardando;
+  /** Por que a confirmação aberta não pode ser enviada de novo agora. */
+  readonly motivoDaEspera = computed(() =>
+    this.atualizando() ? MOTIVO_DA_ATUALIZACAO_DA_LISTA : null,
+  );
 
   readonly confirmandoRemocao = signal(false);
   readonly erroRemocao = signal<string | null>(null);
@@ -157,7 +163,7 @@ export class EdicaoDosCalendarios {
 
   removerConfirmado(): void {
     const calendario = this.paraRemover();
-    if (calendario === null) return;
+    if (calendario === null || this.gravando()) return;
     this.erroRemocao.set(null);
     this.gravar('removendo', calendario.id, this.api.remover(calendario.id), (result) =>
       this.concluirRemocao(calendario, result),
@@ -166,7 +172,7 @@ export class EdicaoDosCalendarios {
 
   marcarConfirmado(): void {
     const calendario = this.paraMarcar();
-    if (calendario === null) return;
+    if (calendario === null || this.gravando()) return;
     this.erroVigencia.set(null);
     const contexto = withIdempotencyKey(this.chaveDaVigencia());
     this.gravar(
@@ -183,7 +189,6 @@ export class EdicaoDosCalendarios {
     operacao: Observable<ApiResult<void>>,
     concluir: (result: ApiResult<void>) => void,
   ): void {
-    if (this.escrita() !== null) return;
     this.escrita.set(tipo);
     this.emAndamento.set({ id, rotulo: ROTULO_DA_ESCRITA[tipo] });
     operacao.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {

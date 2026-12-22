@@ -2,11 +2,18 @@
   <div class="panel-head">
     <div class="panel-head__title">
       <h2 id="cfg-calendario-dias-uteis-list-title" tabindex="-1">Calendários</h2>
-      @if (carregando() || removendo()) {
+      @if ((carregando() && !atualizando()) || removendo()) {
         <span class="list-state__loading"
           ><ui-spinner spinnerSize="sm" /> {{ removendo() ? 'Removendo' : 'Carregando' }}</span
         >
       }
+      <span role="status" data-testid="aviso-da-atualizacao" [class.sr-only]="!atualizando()">
+        @if (atualizando()) {
+          <span class="list-state__loading"
+            ><ui-spinner spinnerSize="sm" [decorativo]="true" /> Atualizando a lista…</span
+          >
+        }
+      </span>
       <span aria-label="Total de calendários carregados" class="list-count">
         {{ calendarios().length }}</span
       >
@@ -17,12 +24,16 @@
       [attr.aria-disabled]="gravando() ? 'true' : null"
       [attr.role]="gravando() ? 'link' : null"
       [attr.tabindex]="gravando() ? 0 : null"
+      [attr.aria-describedby]="gravando() ? idDoMotivo : null"
       (click)="recusarSeIndisponivel($event)"
     >
       <i aria-hidden="true" class="pi pi-plus btn__icon"></i>
       Novo dataset
     </a>
   </div>
+  @if (gravando()) {
+    <span class="sr-only" [id]="idDoMotivo">{{ motivo }}</span>
+  }
 
   @if (calendarios().length > 0) {
     @if (calendarioVigenteSemCobertura(); as vigente) {
@@ -36,6 +47,7 @@
             [attr.aria-disabled]="gravando() ? 'true' : null"
             [attr.role]="gravando() ? 'link' : null"
             [attr.tabindex]="gravando() ? 0 : null"
+            [attr.aria-describedby]="gravando() ? idDoMotivo : null"
             (click)="recusarSeIndisponivel($event)"
             >Criar a partir do calendário vigente</a
           >
@@ -87,6 +99,7 @@
                   [link]="['/calendario-dias-uteis/novo']"
                   [queryParams]="parametrosDaOrigem(calendario.id)"
                   [isDisabled]="gravando()"
+                  [description]="gravando() ? motivo : ''"
                 />
                 <ui-icon-button
                   icon="pi-eye"
@@ -94,22 +107,24 @@
                   tooltip="Visualizar calendário"
                   [link]="[calendario.id]"
                   [isDisabled]="gravando()"
+                  [description]="gravando() ? motivo : ''"
                 />
                 <ui-icon-button
                   icon="pi-check-circle"
                   [accessibleName]="'Marcar vigente ' + calendario.versaoDoCalendario"
                   [tooltip]="dicaDeMarcarVigente ?? 'Marcar vigente'"
-                  [description]="dicaDeMarcarVigente ?? ''"
-                  [isDisabled]="indisponivel() || calendario.vigente"
-                  [ariaDisabled]="dicaDeMarcarVigente !== null ? true : null"
+                  [description]="descricaoDoMarcarVigente(calendario)"
+                  [isDisabled]="calendario.vigente"
+                  [ariaDisabled]="indisponivel() || dicaDeMarcarVigente !== null ? true : null"
                   (triggered)="acionarMarcarVigente(calendario)"
                 />
                 <ui-icon-button
                   icon="pi-trash"
                   [accessibleName]="'Remover calendário ' + calendario.versaoDoCalendario"
                   [tooltip]="calendario.vigente ? dicaDaRemocaoDoVigente : 'Remover calendário'"
-                  [description]="calendario.vigente ? dicaDaRemocaoDoVigente : ''"
-                  [isDisabled]="indisponivel() || calendario.vigente"
+                  [description]="descricaoDaRemocao(calendario)"
+                  [isDisabled]="calendario.vigente"
+                  [ariaDisabled]="indisponivel() ? true : null"
                   (triggered)="acionarRemover(calendario)"
                 />
               </td>
@@ -129,6 +144,7 @@
         [attr.aria-disabled]="gravando() ? 'true' : null"
         [attr.role]="gravando() ? 'link' : null"
         [attr.tabindex]="gravando() ? 0 : null"
+        [attr.aria-describedby]="gravando() ? idDoMotivo : null"
         (click)="recusarSeIndisponivel($event)"
       >
         <i aria-hidden="true" class="pi pi-plus btn__icon"></i>
