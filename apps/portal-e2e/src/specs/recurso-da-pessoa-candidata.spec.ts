@@ -22,6 +22,10 @@ import {
 
 const TEXTO = 'Peço a revisão da classificação porque a nota da redação está menor que a devida.';
 const NOME_DA_CLASSIFICACAO = 'Classificação (Resultado Final)';
+const PRIMEIRO_PARAGRAFO = 'Peço a revisão da classificação.';
+const SEGUNDO_PARAGRAFO = 'A nota da redação está menor que a devida.';
+/** A expressão compara as quebras de linha, que a comparação por texto trataria como espaço. */
+const COM_AS_LINHAS = /classificação\.\n\nA nota da redação/;
 
 async function conferirLista(page: Page) {
   await expect(page.getByRole('heading', { name: 'Recursos da inscrição' })).toBeVisible();
@@ -108,6 +112,37 @@ test('apresenta o recurso só pelo teclado e mostra o comprovante com a confirma
   await conferirTextoSoNaTela(page, TEXTO);
   await conferirSemViolacaoDeAcessibilidade(page);
   await capturar(page, 'comprovante');
+});
+
+test('Enter quebra a linha sem enviar, e os parágrafos voltam no comprovante e na alteração', async ({
+  page,
+}) => {
+  const paragrafos = `${PRIMEIRO_PARAGRAFO}\n\n${SEGUNDO_PARAGRAFO}`;
+  const api = await abrirPreenchido(page);
+  const campo = campoDaJustificativa(page);
+  await campo.fill(PRIMEIRO_PARAGRAFO);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type(SEGUNDO_PARAGRAFO);
+  await expect(campo).toHaveValue(paragrafos);
+  await expect(campo).toHaveAccessibleDescription(/Caracteres restantes: .+ de 5\.000\./);
+  expect(api.envios).toEqual([]);
+  await enviarPeloTeclado(page);
+
+  await expect(page).toHaveURL(new RegExp(`${CAMINHO_DO_RECURSO}/versoes/1$`));
+  expect(api.envios[0].corpo.respostas).toEqual({ [DADO_JUSTIFICATIVA]: paragrafos });
+  const resposta = page.locator('.dado__valor').filter({ hasText: SEGUNDO_PARAGRAFO });
+  await expect(resposta).toHaveCSS('white-space', 'pre-line');
+  await expect(resposta).toHaveText(COM_AS_LINHAS, { useInnerText: true });
+  await page.emulateMedia({ media: 'print' });
+  await expect(resposta).toHaveCSS('white-space', 'pre-line');
+  await expect(resposta).toHaveText(COM_AS_LINHAS, { useInnerText: true });
+  await capturar(page, 'comprovante-paragrafos-impressao');
+
+  await page.emulateMedia({ media: null });
+  await page.getByRole('link', { name: 'Voltar aos recursos' }).click();
+  await page.getByRole('link', { name: /^Alterar recurso/ }).click();
+  await expect(campoDaJustificativa(page)).toHaveValue(paragrafos);
 });
 
 test('envio recusado mantém o texto e leva o foco ao campo recusado', async ({ page }) => {

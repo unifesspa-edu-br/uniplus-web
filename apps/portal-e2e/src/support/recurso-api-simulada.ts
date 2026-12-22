@@ -41,6 +41,8 @@ export interface ApiSimuladaDoRecurso {
   readonly recibos: Map<string, ReciboDoRecursoDto>;
   /** O corpo da última versão recebida, para reconhecer o envio sem mudança. */
   corpoGravado: string | null;
+  /** As respostas da última versão recebida, que a leitura do recurso devolve; nulo antes dela. */
+  respostasRecebidas: RecursoRequest['respostas'] | null;
 }
 
 const ROTAS_DO_RECURSO =
@@ -91,6 +93,7 @@ function novaVersao(api: ApiSimuladaDoRecurso, corpo: RecursoRequest): ReciboDoR
   const [resposta] = Object.values(corpo.respostas ?? {});
   api.respostaDoComprovante = String(resposta ?? api.respostaDoComprovante);
   api.corpoGravado = JSON.stringify(corpo);
+  api.respostasRecebidas = corpo.respostas;
   const instante = recibo(versao).apresentadaEm;
   api.situacao = {
     ...api.situacao,
@@ -155,8 +158,14 @@ function responderLeitura(api: ApiSimuladaDoRecurso, rota: Route, partes: string
   if (recurso === 'formulario') return responderJson(rota, FORMULARIO_DO_RECURSO);
   if (recurso === 'versoes' && numero) return responderComprovante(api, rota, Number(numero));
   if (recurso === 'versoes') return responderJson(rota, versoes(versaoEnviada(api)));
+  return responderRecursoGravado(api, rota);
+}
+
+function responderRecursoGravado(api: ApiSimuladaDoRecurso, rota: Route) {
   const versao = versaoEnviada(api);
-  return responderJson(rota, recursoGravado(versao), { ETag: `"${versao}"` });
+  const gravado = recursoGravado(versao);
+  const respostas = api.respostasRecebidas ?? gravado.respostas;
+  return responderJson(rota, { ...gravado, respostas }, { ETag: `"${versao}"` });
 }
 
 function responder(api: ApiSimuladaDoRecurso, rota: Route): Promise<void> {
@@ -178,6 +187,7 @@ function apiSemEnvios(situacao: RecursoDaInscricaoDto): ApiSimuladaDoRecurso {
     respostasAPerder: 0,
     recibos: new Map(),
     corpoGravado: null,
+    respostasRecebidas: null,
   };
 }
 

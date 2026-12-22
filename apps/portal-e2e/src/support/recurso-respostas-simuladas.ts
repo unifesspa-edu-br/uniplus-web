@@ -164,6 +164,19 @@ type ItemColetado = Formulario['coleta']['itens'][number];
 type ItemDasRegras = Formulario['regras']['paginas'][number]['itens'][number];
 type Obrigatoriedade = NonNullable<ItemDasRegras['regras']['obrigatoriedade']>['tipo'];
 
+type FormatoDoCampo = NonNullable<ItemColetado['formato']>['codigo'];
+type Restricao = NonNullable<ItemDasRegras['regras']['restricoes']>[number];
+
+const TAMANHO_DA_JUSTIFICATIVA: Restricao = {
+  tipo: 'TAMANHO_TEXTO' as Restricao['tipo'],
+  minimo: 20,
+  maximo: 5000,
+  entradas: null,
+  dados: null,
+  dataMinima: null,
+  dataMaxima: null,
+};
+
 const PAGINA: Formulario['paginas'][number] = {
   codigo: 'DADOS',
   codigoNasRegras: 'Recurso:DADOS',
@@ -177,7 +190,7 @@ const CAMPO: ItemColetado = {
   dadoCodigo: DADO_JUSTIFICATIVA,
   ordem: 0,
   paginaCodigo: 'Recurso:DADOS',
-  formato: null,
+  formato: { codigo: 'LIVRE' as FormatoDoCampo, rotulo: 'Livre' },
   valoresSelecionaveis: null,
   apresentacao: {
     rotulo: 'Justificativa',
@@ -193,11 +206,11 @@ const CAMPO: ItemColetado = {
 const REGRA_DO_CAMPO: ItemDasRegras = {
   dadoCodigo: DADO_JUSTIFICATIVA,
   oferta: null,
-  formato: null,
+  formato: 'LIVRE' as ItemDasRegras['formato'],
   regras: {
     exibicao: null,
     obrigatoriedade: { tipo: 'SEMPRE' as Obrigatoriedade, predicado: null },
-    restricoes: [],
+    restricoes: [TAMANHO_DA_JUSTIFICATIVA],
     impedimento: null,
   },
 };
