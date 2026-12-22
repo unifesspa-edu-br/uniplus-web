@@ -53,6 +53,8 @@ export {
   proporVersao,
 } from './lib/versoes-de-perfil-reais';
 export { garantirConcessao } from './lib/concessoes-reais';
+export { garantirAssinante, garantirGestaoDeAssinantes } from './lib/assinantes-reais';
+export type { AssinanteDeTeste } from './lib/assinantes-reais';
 export { PDF_MINIMO, enviarPelaUrlAssinada, ErroEnvioArquivo } from './lib/envio-de-arquivo';
 export { SENHA_DAS_PERSONAS } from './lib/credenciais';
 export type { RespostaDaApi } from './lib/backend-real';
