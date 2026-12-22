@@ -39,6 +39,8 @@ const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
  * O catálogo de leiautes do INEP é institucional e exige perfil de alcance próprio.
  */
 const OPERADOR = 'diogo.souza';
+/** O código e a versão do formato de retorno de 20 campos no catálogo da API. */
+const RETORNO_DE_20_CAMPOS = 'INEP_ENEM_RETORNO|v1';
 const PERFIS_DO_OPERADOR = [
   {
     nome: 'E2E notas do ENEM — operação do envio e da importação',
@@ -102,7 +104,11 @@ test.describe('Notas do ENEM contra a API real', () => {
     );
     await importacao.getByLabel('Edição do ENEM').selectOption(EDICAO);
     await escolherParteDeRetorno(page, 1);
-    await escolherLeiauteSeHouverOpcoes(importacao, 'Leiaute do arquivo de retorno');
+    await escolherLeiauteSeHouverOpcoes(
+      importacao,
+      'Leiaute do arquivo de retorno',
+      RETORNO_DE_20_CAMPOS,
+    );
     await importarArquivo(importacao, 'retorno-inep-sintetico.txt', linhas);
     const lotesDepois = await conferirImportacao(importacao, processoId, cpfs.length, lotesAntes);
     await recusarArquivoDe23Campos(importacao, cpfs);
@@ -194,7 +200,8 @@ async function recusarArquivoDe23Campos(importacao: Locator, cpfs: string[]): Pr
   await importarArquivo(importacao, 'retorno-inep-23-campos.txt', linhas);
   const alerta = importacao.getByRole('alert').filter({ hasText: 'Arquivo recusado' });
   await expect(alerta).toContainText('nenhuma nota foi gravada');
-  await expect(alerta).toContainText('Envie o arquivo exatamente como o INEP o devolveu');
+  await expect(alerta).toContainText('o arquivo tem 23 campos e o leiaute escolhido espera 20');
+  await expect(alerta).toContainText('o arquivo exatamente como o INEP o devolveu');
 }
 
 async function recusarArquivoDeOutraParte(
@@ -212,8 +219,12 @@ async function recusarArquivoDeOutraParte(
   await expect(importacao.locator('code').filter({ hasText: codigo })).toBeVisible();
 }
 
-/** Com um só leiaute ativo a tela já o escolhe e o mostra como texto; com mais, escolhe o primeiro. */
-async function escolherLeiauteSeHouverOpcoes(card: Locator, rotulo: string): Promise<void> {
+/** Com um só leiaute ativo a tela já o escolhe e não mostra o campo; com mais, o teste escolhe. */
+async function escolherLeiauteSeHouverOpcoes(
+  card: Locator,
+  rotulo: string,
+  opcao: string | { index: number } = { index: 1 },
+): Promise<void> {
   const campo = card.getByLabel(rotulo);
-  if ((await campo.count()) > 0) await campo.selectOption({ index: 1 });
+  if ((await campo.count()) > 0) await campo.selectOption(opcao);
 }
