@@ -1706,6 +1706,10 @@
         "title": "Formulário da exigência",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoItemDoFormularioCodigoLocal"
       },
+      "exigenciaDeEnvioChave": {
+        "title": "Exigência em que o arquivo é enviado",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"
+      },
       "aplicabilidade": {
         "title": "Aplicabilidade"
       },

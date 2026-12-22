@@ -72,6 +72,7 @@ function documentoDaRegra(regra: DocumentoDaRegra): DocumentoDaExigencia {
   return {
     id: `${regra.id}-doc`,
     chave: `${regra.id}-doc`,
+    exigenciaDeEnvioChave: null,
     tipoDocumento: tipoDoDocumento(regra),
     momento: { faseId: regra.faseId, etapaId: null, formularioCodigo: 'INSCRICAO' },
     aplicabilidade: aplicabilidadeDoDocumento(regra),
