@@ -38,7 +38,12 @@ const catalogos = {
         'tipo-1',
         {
           nome: 'Prova objetiva',
-          avaliacao: { admitePontuacao: true, admiteEliminacao: true, notaDeOrigemNoEnem: false },
+          avaliacao: {
+            admitePontuacao: true,
+            admiteEliminacao: true,
+            notaDeOrigemNoEnem: false,
+            admiteConferencia: false,
+          },
         },
       ],
     ]),
@@ -100,8 +105,8 @@ describe('etapa lida na consulta', () => {
   });
 
   it('descreve o período próprio com travessão para a ponta que falta', () => {
-    expect(lida({}).janela).toBe('');
-    expect(lida({ inicio: '2026-03-01T08:00' }).janela).toBe('01/03/2026 08:00 até —');
+    expect(lida({}).periodo).toBe('');
+    expect(lida({ inicio: '2026-03-01T08:00' }).periodo).toBe('01/03/2026 08:00 até —');
   });
 
   it('não declara nota nem forma na etapa sem caráter', () => {

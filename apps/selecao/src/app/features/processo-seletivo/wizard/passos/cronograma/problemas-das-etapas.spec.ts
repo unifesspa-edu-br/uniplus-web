@@ -22,6 +22,7 @@ import {
   etapaValida,
   faseDeAvaliacao,
   catalogosDeTeste,
+  tipoQueAdmiteTudo,
 } from './cronograma-do-certame.testing';
 import {
   PARAMETROS_COM_INSTANCIA_SUPERIOR,
@@ -75,7 +76,7 @@ describe('problemas das etapas', () => {
       catalogos: catalogosDeTeste({
         tipoDaEtapa: () => ({
           nome: 'Análise Documental',
-          avaliacao: { admitePontuacao: false, admiteEliminacao: true, notaDeOrigemNoEnem: false },
+          avaliacao: { ...tipoQueAdmiteTudo().avaliacao, admitePontuacao: false },
         }),
       }),
     });

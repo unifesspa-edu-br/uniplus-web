@@ -338,7 +338,7 @@ describe('CronogramaPassoComponent: formulário e fases', () => {
   });
 
   /** Sem tipo escolhido o cadastro não tem o que restringir — a etapa ainda não se declarou. */
-  it('sem tipo escolhido, oferece os três caracteres', () => {
+  it('sem tipo escolhido, oferece os quatro caracteres', () => {
     comFases(ID_AVALIACAO);
     comUmaEtapa();
     const etapa = cronograma.etapas.at(0);
@@ -346,6 +346,6 @@ describe('CronogramaPassoComponent: formulário e fases', () => {
     edicao.escolherTipoEtapa(etapa, '');
     detectar();
 
-    expect(edicao.caracteresPara(etapa)).toHaveLength(3);
+    expect(edicao.caracteresPara(etapa)).toHaveLength(4);
   });
 });

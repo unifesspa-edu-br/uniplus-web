@@ -20,7 +20,7 @@ export interface TipoDeEtapaDoCatalogo {
   readonly nome: string;
   readonly avaliacao: Pick<
     TipoEtapaDto['avaliacao'],
-    'admitePontuacao' | 'admiteEliminacao' | 'notaDeOrigemNoEnem'
+    'admitePontuacao' | 'admiteEliminacao' | 'admiteConferencia' | 'notaDeOrigemNoEnem'
   >;
 }
 
@@ -65,13 +65,14 @@ function tipoCongeladoVigente(
 /**
  * A etapa declara como a nota é obtida (forma de avaliação) e em que escala (nota máxima) quando
  * tem nota lançada — compõe a média ou corta por nota mínima, o que o caráter diz — e não é do
- * ENEM, cuja nota e escala vêm do INEP.
+ * ENEM, cuja nota e escala vêm do INEP. A de conferência não recebe nota.
  */
 export function declaraNotaMaxima(
   etapa: Pick<EtapaPontuada, 'carater' | 'tipoEtapaOrigemId' | 'tipoCongelado'>,
   tipoDoCadastro: TipoDeEtapaDoCatalogo | undefined,
 ): boolean {
-  return etapa.carater !== '' && !declaraNotaDoEnem(etapa, tipoDoCadastro);
+  const temNota = pontuaPorCarater(etapa.carater) || eliminaPorCarater(etapa.carater);
+  return temNota && !declaraNotaDoEnem(etapa, tipoDoCadastro);
 }
 
 /**
@@ -134,16 +135,23 @@ export const CARATERES = [
   { valor: CaraterEtapaCodigo.CLASSIFICATORIA, rotulo: 'Classificatória' },
   { valor: CaraterEtapaCodigo.ELIMINATORIA, rotulo: 'Eliminatória' },
   { valor: CaraterEtapaCodigo.AMBAS, rotulo: 'Classificatória e eliminatória' },
+  { valor: CaraterEtapaCodigo.CONFERENCIA, rotulo: 'Conferência' },
 ] as const;
+
+/** O rótulo do caráter como a etapa o declara; o código desconhecido aparece como veio. */
+export function rotuloDoCarater(codigo: string): string {
+  return CARATERES.find((opcao) => opcao.valor === codigo)?.rotulo ?? codigo;
+}
 
 function caraterAdmitido(
   carater: string,
   { avaliacao }: TipoDeEtapaDoCatalogo,
   notaDoEnem: boolean,
 ): boolean {
-  const { admitePontuacao, admiteEliminacao } = avaliacao;
+  const { admitePontuacao, admiteEliminacao, admiteConferencia } = avaliacao;
   if (carater === CaraterEtapaCodigo.CLASSIFICATORIA) return admitePontuacao;
   if (carater === CaraterEtapaCodigo.ELIMINATORIA) return admiteEliminacao && !notaDoEnem;
+  if (carater === CaraterEtapaCodigo.CONFERENCIA) return admiteConferencia && !notaDoEnem;
   return admitePontuacao && admiteEliminacao;
 }
 
@@ -182,6 +190,6 @@ function comCaraterJaGravado(
   // Caráter que o cadastro deixou de admitir depois de a etapa ter sido gravada: continua na
   // lista, nomeado. Sumir seria o formulário mentindo sobre o que está gravado, e a gravação
   // seguinte recusaria sem que ninguém tivesse visto o quê.
-  const rotulo = CARATERES.find((opcao) => opcao.valor === escolhido)?.rotulo ?? escolhido;
-  return [...admitidos, { valor: escolhido, rotulo: `${rotulo} (não mais admitido)` }];
+  const rotulo = `${rotuloDoCarater(escolhido)} (não mais admitido)`;
+  return [...admitidos, { valor: escolhido, rotulo }];
 }
