@@ -10,7 +10,7 @@ export function unidadesDeDestino(
   unidades: readonly UnidadeDto[],
   unidadeAtual: string | null,
   agora: Date = new Date(),
-): readonly OpcaoDeUnidade[] {
+): readonly Omit<OpcaoDeUnidade, 'sigla'>[] {
   const dia = diaNoFuso(agora);
   return unidades
     .filter(({ id, vigenciaInicio, vigenciaFim }) => {
