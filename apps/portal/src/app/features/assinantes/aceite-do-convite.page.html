@@ -1,0 +1,55 @@
+@let situacao = aceite.situacao();
+<ui-page-header heading="Aceite do papel de assinante" [level]="1" [descritoPor]="idDaMensagem()" />
+<p class="sr-only" role="status" aria-atomic="true">{{ anuncio() }}</p>
+<ui-falha-de-leitura titulo="Não foi possível concluir" [leitura]="leitura" />
+
+@if (situacao.tipo === 'carregando') {
+<p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando o convite…</p>
+} @else if (situacao.tipo === 'convite') { @if (situacao.dadosMudaram) {
+<ui-alert variant="warning" [dynamic]="false">
+  Os dados do convite mudaram. Confira a unidade e aceite de novo.
+</ui-alert>
+}
+<p>
+  A unidade {{ situacao.convite.nomeDaUnidade }} cadastrou você para assinar documentos dos
+  processos.
+</p>
+<ui-lista-de-dados>
+  <ng-template uiDado rotulo="Nome no cadastro" [valor]="situacao.convite.nome" />
+  <ng-template uiDado rotulo="Unidade" [valor]="situacao.convite.nomeDaUnidade" />
+</ui-lista-de-dados>
+<p>
+  O aceite confirma um papel funcional: com ele, você poderá ser escolhido para assinar documentos.
+  O aceite não dá acesso a outras telas do sistema.
+</p>
+<button
+  type="button"
+  class="btn btn--primary"
+  [uiIndisponivelPeloMotivo]="aceite.enviando() ? 'aceite-em-envio' : null"
+  (click)="aceite.aceitar()"
+>
+  Aceitar o papel de assinante
+</button>
+@if (aceite.enviando()) {
+<p id="aceite-em-envio"><ui-spinner spinnerSize="sm" [decorativo]="true" /> Enviando o aceite…</p>
+} } @else if (situacao.tipo === 'aceito') {
+<ui-alert variant="success" [dynamic]="false">
+  <span id="aceite-mensagem">
+    Aceite registrado. Você já pode ser escolhido como assinante pela unidade {{
+    situacao.nomeDaUnidade }}.
+  </span>
+</ui-alert>
+} @else if (situacao.tipo === 'indisponivel') {
+<ui-alert variant="warning" [dynamic]="false">
+  <span id="aceite-mensagem">
+    Este convite não está disponível. Confira se você entrou com a sua própria conta. Se precisar de
+    ajuda, fale com a unidade que enviou o convite.
+  </span>
+</ui-alert>
+} @else if (situacao.tipo === 'sem-armazenamento') {
+<ui-alert variant="warning" [dynamic]="false">
+  <span id="aceite-mensagem">
+    Este navegador não deixou guardar o convite. Abra de novo o link recebido por e-mail.
+  </span>
+</ui-alert>
+}
