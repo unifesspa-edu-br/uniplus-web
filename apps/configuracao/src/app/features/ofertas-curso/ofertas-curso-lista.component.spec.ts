@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { OfertaCursoDto } from '@uniplus/shared-data/configuracao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { LinhaDaOferta } from './linhas-da-oferta';
@@ -28,7 +29,10 @@ describe('OfertasCursoListaComponent', () => {
   let fixture: ComponentFixture<OfertasCursoListaComponent>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [OfertasCursoListaComponent] });
+    TestBed.configureTestingModule({
+      imports: [OfertasCursoListaComponent],
+      providers: [provideRouter([])],
+    });
     fixture = TestBed.createComponent(OfertasCursoListaComponent);
   });
 
@@ -141,6 +145,23 @@ describe('OfertasCursoListaComponent', () => {
     novo().focus();
     expect(document.activeElement).toBe(novo());
     raiz().remove();
+  });
+
+  describe('turmas de ingresso da oferta', () => {
+    const acesso = (): HTMLAnchorElement =>
+      raiz().querySelector(
+        'a[aria-label="Turmas de ingresso da oferta de curso Engenharia Civil · IGE"]',
+      ) as HTMLAnchorElement;
+
+    it('leva, pela linha, às turmas daquela oferta', () => {
+      montar([linha]);
+      expect(acesso().getAttribute('href')).toBe(`/ofertas-curso/${oferta.id}/turmas`);
+    });
+
+    it('continua navegando enquanto a lista é gravada: ir às turmas não perde nada', () => {
+      montar([linha], { gravando: true });
+      expect(acesso().getAttribute('href')).toBe(`/ofertas-curso/${oferta.id}/turmas`);
+    });
   });
 
   it('marca o título da lista como destino de foco programático', () => {

@@ -1,0 +1,48 @@
+<section class="panel" aria-labelledby="cfg-turmas-list-title">
+  <div class="panel-head">
+    <div class="panel-head__title">
+      <h2 id="cfg-turmas-list-title">Turmas cadastradas</h2>
+    </div>
+  </div>
+
+  @if (turmas().length > 0) {
+    <div class="table-responsive">
+      <table>
+        <caption class="sr-only">
+          Turmas de ingresso, com número, nome, ano e período de ingresso, total de vagas e
+          currículo no SIGAA
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col">Nome</th>
+            <th scope="col">Ano de ingresso</th>
+            <th scope="col">Período de ingresso</th>
+            <th scope="col">Total de vagas</th>
+            <th scope="col">Currículo no SIGAA</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (turma of turmas(); track turma.id) {
+            <tr [attr.data-turma-id]="turma.id">
+              <td data-label="Número">{{ turma.numero }}</td>
+              <td data-label="Nome">{{ turma.nome }}</td>
+              <td data-label="Ano de ingresso">{{ turma.anoDeIngresso }}</td>
+              <td data-label="Período de ingresso">{{ periodo(turma.periodoDeIngresso) }}</td>
+              <td data-label="Total de vagas">{{ turma.totalDeVagas }}</td>
+              <td data-label="Currículo no SIGAA">
+                <code>{{ turma.identificadorDoCurriculoNoSistemaAcademico }}</code>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <ui-empty-state
+      [level]="3"
+      heading="Nenhuma turma de ingresso cadastrada"
+      description="Esta oferta de curso ainda não tem turmas de ingresso."
+    />
+  }
+</section>

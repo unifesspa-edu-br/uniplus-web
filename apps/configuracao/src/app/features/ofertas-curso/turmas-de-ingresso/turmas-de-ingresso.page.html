@@ -1,0 +1,38 @@
+<div class="page-header--form">
+  @if (podeManter()) {
+  <a class="btn btn--tertiary btn--sm cfg-voltar" routerLink="/ofertas-curso">
+    <i class="pi pi-arrow-left btn__icon" aria-hidden="true"></i>
+    Voltar às ofertas
+  </a>
+  }
+  <ui-page-header heading="Turmas de ingresso" />
+</div>
+
+<ui-falha-de-leitura titulo="Não foi possível carregar as turmas de ingresso" [leitura]="leitura" />
+
+@if (store.inexistente()) {
+<ui-alert variant="danger" heading="Oferta de curso não encontrada">
+  <p>Esta oferta de curso não existe ou foi removida.</p>
+</ui-alert>
+} @else { @if (store.carregando()) {
+<div class="cfg-form__loading" [uiIndicadorDaLeitura]="leitura">
+  <ui-spinner spinnerSize="md" /> Carregando turmas de ingresso...
+</div>
+} @if (store.oferta(); as oferta) {
+<section class="panel" aria-labelledby="cfg-turmas-oferta">
+  <div class="panel-head">
+    <div class="panel-head__title">
+      <h2 id="cfg-turmas-oferta">Oferta de curso</h2>
+    </div>
+  </div>
+  <ui-lista-de-dados [colunas]="2">
+    <ng-template uiDado rotulo="Código" [valor]="oferta.codigo" />
+    <ng-template uiDado rotulo="Unidade ofertante" [valor]="unidade(oferta.unidadeOfertante)" />
+    <ng-template uiDado rotulo="Programa" [valor]="programa(oferta.programaDeOferta)" />
+    <ng-template uiDado rotulo="Turnos" [valor]="turnos(oferta.turnos)" />
+    <ng-template uiDado rotulo="Vagas anuais autorizadas" [valor]="oferta.vagasAnuaisAutorizadas" />
+  </ui-lista-de-dados>
+</section>
+} @if (store.turmas(); as turmas) {
+<cfg-turmas-de-ingresso-lista [turmas]="turmas" />
+} }
