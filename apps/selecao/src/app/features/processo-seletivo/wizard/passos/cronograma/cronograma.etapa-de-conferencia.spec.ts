@@ -29,7 +29,7 @@ describe('Cronograma: etapa de conferência no editor', () => {
     const { peso, notaMinima, inicio, fim } = etapa.getRawValue();
     expect([peso, notaMinima, inicio, fim]).toEqual(['', '', '', '']);
     expect(tela.nativo.querySelector('#cr-etapa-ini-0')).toBeNull();
-    expect(tela.nativo.querySelector('sel-janela-da-etapa')?.textContent).toContain(
+    expect(tela.nativo.querySelector('.etapa-bloco')?.textContent).toContain(
       'O prazo desta etapa vem dos formulários',
     );
   });
@@ -46,7 +46,7 @@ describe('Cronograma: etapa de conferência no editor', () => {
     const texto = (seletor: string): string =>
       tela.nativo.querySelector(seletor)?.textContent ?? '';
 
-    expect(texto('sel-janela-da-etapa')).toContain('O prazo desta etapa vem dos formulários');
+    expect(texto('.etapa-bloco')).toContain('O prazo desta etapa vem dos formulários');
 
     tela.store.remoteSnapshot.set({
       situacao: {
