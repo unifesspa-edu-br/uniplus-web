@@ -74,6 +74,8 @@ export function rascunhoSemContinuar(dados: RascunhoSemContinuar): MinhaInscrica
 }
 
 const CAMINHO_DA_LISTA = /\/api\/selecao\/minhas-inscricoes(\?.*)?$/;
+/** A lista consulta o prazo de recurso de cada inscrição enviada. */
+const CAMINHO_DOS_PRAZOS_DE_RECURSO = /\/processos-seletivos\/[^/]+\/inscricao\/recursos(\?.*)?$/;
 
 /**
  * A API fica em outra origem e a requisição leva o token: a pré-checagem do navegador recebe de
@@ -89,25 +91,30 @@ function cabecalhosDeCors(pedido: Request): Record<string, string> {
 }
 
 /** Só a leitura da lista e a pré-checagem são simuladas; qualquer outro método segue à rede. */
-function responderLista(rota: Route, inscricoes: readonly MinhaInscricaoDto[]): Promise<void> {
+function responderLeitura(rota: Route, tipo: string, corpo: readonly unknown[]): Promise<void> {
   const metodo = rota.request().method();
   if (metodo !== 'GET' && metodo !== 'OPTIONS') return rota.fallback();
   const headers = cabecalhosDeCors(rota.request());
   if (metodo === 'OPTIONS') return rota.fulfill({ status: 204, headers });
   return rota.fulfill({
     status: 200,
-    contentType: 'application/vnd.uniplus.minhas-inscricoes.v1+json',
+    contentType: `application/vnd.uniplus.${tipo}.v1+json`,
     headers,
-    body: JSON.stringify(inscricoes),
+    body: JSON.stringify(corpo),
   });
 }
 
-/** Responde `GET /api/selecao/minhas-inscricoes` com as inscrições informadas. */
+/** Responde a lista com as inscrições informadas, todas sem prazo de recurso. */
 export async function simularMinhasInscricoes(
   page: Page,
   inscricoes: readonly MinhaInscricaoDto[],
 ): Promise<void> {
-  await page.route(CAMINHO_DA_LISTA, (rota) => responderLista(rota, inscricoes));
+  await page.route(CAMINHO_DA_LISTA, (rota) =>
+    responderLeitura(rota, 'minhas-inscricoes', inscricoes),
+  );
+  await page.route(CAMINHO_DOS_PRAZOS_DE_RECURSO, (rota) =>
+    responderLeitura(rota, 'recursos-da-inscricao', []),
+  );
 }
 
 export const INSCRICAO_SIMULADA_ID = '0199e000-0000-7000-8000-0000000000e1';
