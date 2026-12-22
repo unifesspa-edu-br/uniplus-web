@@ -24,13 +24,17 @@ export class RegraDoPreenchimentoComponent {
   readonly instrucao = input<string | null>(null);
   readonly opcoes = input<readonly RegraCatalogoDto[]>([]);
   readonly escolhida = input<RegraEscolhida | null>(null);
-  readonly aceitaSemRegra = input(false);
+  /** Mantém a escolha com opções, nenhuma marcada, mesmo quando o catálogo tem uma só. */
+  readonly pedeEscolhaComOpcaoUnica = input(false);
+  readonly prefixoDoId = input(`regra-preenchimento-${++proximoId}`);
+  readonly textoSemOpcoes = input(
+    'Nenhuma regra do catálogo serve a este conjunto de modalidades.',
+  );
   readonly recusas = input<readonly RecusaDoCampo[]>([]);
   readonly somenteLeitura = input(false);
   readonly mostraOpcaoUnica = input(true);
   readonly desabilitado = input(false);
   readonly escolher = output<RegraEscolhida | null>();
-  protected readonly id = `regra-preenchimento-${++proximoId}`;
   protected readonly selecionada = computed(() =>
     this.opcoes().find(
       (r) => r.codigo === this.escolhida()?.codigo && r.versao === this.escolhida()?.versao,
@@ -40,28 +44,26 @@ export class RegraDoPreenchimentoComponent {
     () => !this.mostraOpcaoUnica() && !!this.escolhida() && !this.selecionada(),
   );
   protected readonly exibida = computed(() =>
-    this.mostraOpcaoUnica() && !this.aceitaSemRegra() && this.opcoes().length === 1
+    this.mostraOpcaoUnica() && !this.pedeEscolhaComOpcaoUnica() && this.opcoes().length === 1
       ? this.opcoes()[0]
       : this.selecionada(),
   );
   protected readonly explicada = computed(() => explicarRegra(this.exibida()));
   protected readonly valor = computed(() => {
     const indice = this.opcoes().indexOf(this.selecionada() as RegraCatalogoDto);
-    return indice >= 0 ? String(indice) : this.aceitaSemRegra() && !this.escolhida() ? 'sem' : '';
+    return indice >= 0 ? String(indice) : '';
   });
-  protected readonly alternativas = computed(() => [
-    ...this.opcoes().map((r, i) => ({
+  protected readonly alternativas = computed(() =>
+    this.opcoes().map((r, i) => ({
       codigo: String(i),
       rotulo: `${nomeDaRegra(r)} · versão ${r.versao}`,
       descricao: r.baseLegal,
     })),
-    ...(this.aceitaSemRegra() ? [{ codigo: 'sem', rotulo: 'Sem regra de momento' }] : []),
-  ]);
+  );
 
   protected readonly nome = nomeDaRegra;
 
   protected trocar(valor: string): void {
-    if (valor === 'sem' && this.aceitaSemRegra()) return this.escolher.emit(null);
     const regra = this.opcoes()[Number(valor)];
     if (regra) this.escolher.emit({ codigo: regra.codigo, versao: regra.versao });
   }

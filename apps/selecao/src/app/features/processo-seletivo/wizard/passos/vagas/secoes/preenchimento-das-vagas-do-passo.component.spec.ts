@@ -68,6 +68,7 @@ function montar() {
     emConsulta: signal(false),
     aceitaEdicao: signal(true),
     remoteSnapshot: signal<object | null>(null),
+    campoDasVagasEmFoco: signal(null),
   };
   const estado = { distribuicoes: signal<object[]>([{}]) };
   configurar(escolha, store, estado);
@@ -101,7 +102,7 @@ describe('Preenchimento das vagas', () => {
     p.store.aceitaEdicao.set(false);
     p.fixture.detectChanges();
     const radios = Array.from(p.tela.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
-    expect(radios.length).toBe(7);
+    expect(radios.length).toBe(6);
     expect(radios.every((radio) => radio.disabled)).toBe(true);
     p.store.aceitaEdicao.set(true);
     p.fixture.detectChanges();
@@ -194,10 +195,10 @@ describe('Preenchimento das vagas', () => {
     expect(p.tela.textContent).not.toContain('Escolha a regra do momento do remanejamento.');
   });
 
-  it('oculta o momento sem opções e toda a seção sem ofertas', () => {
+  it('mostra o momento sem opções no catálogo lido e oculta toda a seção sem ofertas', () => {
     const p = montar();
     p.fixture.detectChanges();
-    expect(p.tela.textContent).not.toContain('Momento do remanejamento');
+    expect(p.tela.textContent).toContain('O catálogo não tem regra do momento do remanejamento.');
     p.estado.distribuicoes.set([]);
     p.fixture.detectChanges();
     expect(p.tela.querySelector('fieldset')).toBeNull();

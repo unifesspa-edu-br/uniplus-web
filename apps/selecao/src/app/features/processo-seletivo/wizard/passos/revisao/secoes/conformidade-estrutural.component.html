@@ -92,7 +92,7 @@
                   class="btn btn--sm btn--ghost revisao-item__ir"
                   type="button"
                   [attr.aria-describedby]="descritoPor"
-                  (click)="store.goTo(passo.indice)"
+                  (click)="resolver(passo.indice, item.campoDasVagas)"
                 >
                   Ir para {{ passo.nome }}
                 </button>

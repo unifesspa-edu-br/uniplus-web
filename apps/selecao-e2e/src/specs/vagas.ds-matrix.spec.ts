@@ -64,7 +64,11 @@ test.describe('Vagas — matriz DS @ds', () => {
   test('avisa sobre o momento e permite gravar sem escolhê-lo', async ({ page }, info) => {
     await abrirVagas(page, info, { status: 'rascunho', semRegraDoMomento: true });
     const grupo = page.getByRole('radiogroup', { name: /^Momento do remanejamento(?:\s|$)/ });
-    await expect(grupo.getByText('Escolha a regra do momento do remanejamento.')).toBeVisible();
+    await expect(
+      grupo.getByText(
+        'Escolha a regra do momento do remanejamento. Ela é necessária para publicar.',
+      ),
+    ).toBeVisible();
     await gravarQuadroPeloDialogo(page);
     await conferirAvisoNaRevisao(page, info);
   });
@@ -165,7 +169,8 @@ async function conferirAvisoNaRevisao(page: Page, info: TestInfo): Promise<void>
   await irAoPasso(page, 'Revisão e publicação', info);
   await expect(
     page.getByRole('status').filter({
-      hasText: 'Escolha a regra do momento do remanejamento. Grave a escolha no passo Vagas.',
+      hasText:
+        'Escolha a regra do momento do remanejamento. Ela é necessária para publicar. Grave a escolha no passo Vagas.',
     }),
   ).toBeVisible();
 }

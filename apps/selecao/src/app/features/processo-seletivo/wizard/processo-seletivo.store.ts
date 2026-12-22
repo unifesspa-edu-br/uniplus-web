@@ -172,6 +172,7 @@ export class ProcessoSeletivoStore {
    * quem chega de uma recusa que cita a fase. O Cronograma o consome e o limpa.
    */
   readonly faseEmFoco = signal<string | null>(null);
+  readonly campoDasVagasEmFoco = signal<'momento' | 'preenchimento' | null>(null);
   readonly cronogramaVisivel = computed(() => this.passoAtual() === INDICE_DO_CRONOGRAMA);
   /** Leva ao passo Cronograma já na fase citada. */
   irParaFase(codigo: string): void {

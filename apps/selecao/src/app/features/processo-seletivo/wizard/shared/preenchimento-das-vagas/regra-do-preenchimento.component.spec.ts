@@ -34,46 +34,52 @@ describe('RegraDoPreenchimentoComponent', () => {
       imports: [RegraDoPreenchimentoComponent],
     }).compileComponents();
   });
-  it('permite escolher ou retirar a única regra opcional', () => {
+  it('com a escolha pedida, a única regra fica sem marcação até a pessoa escolher', () => {
     const f = montar([regra]);
-    f.componentRef.setInput('aceitaSemRegra', true);
-    f.detectChanges();
-    const receber = vi.fn();
-    f.componentInstance.escolher.subscribe(receber);
-    const campos: NodeListOf<HTMLInputElement> = f.nativeElement.querySelectorAll('input');
-    expect(campos).toHaveLength(2);
-    expect(campos[1].checked).toBe(true);
-    expect(f.nativeElement.textContent).toContain('Sem regra de momento');
-    campos[0].click();
-    expect(receber).toHaveBeenCalledWith({ codigo: 'A', versao: '1' });
-    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '1' });
-    f.detectChanges();
-    campos[1].click();
-    expect(receber).toHaveBeenCalledWith(null);
-  });
-  it('avisa quando não há regra', () => {
-    const f = montar();
-    expect(f.nativeElement.textContent).toContain('Nenhuma regra do catálogo serve');
-  });
-  it('permite retirar o momento gravado indisponível sem opções', () => {
-    const f = montar();
-    f.componentRef.setInput('mostraOpcaoUnica', false);
-    f.componentRef.setInput('aceitaSemRegra', true);
-    f.componentRef.setInput('escolhida', { codigo: 'M', versao: '1' });
+    f.componentRef.setInput('pedeEscolhaComOpcaoUnica', true);
     f.detectChanges();
     const receber = vi.fn();
     f.componentInstance.escolher.subscribe(receber);
     const campos: NodeListOf<HTMLInputElement> = f.nativeElement.querySelectorAll('input');
     expect(campos).toHaveLength(1);
     expect(campos[0].checked).toBe(false);
-    expect(f.nativeElement.textContent).toContain('Sem regra de momento');
+    expect(receber).not.toHaveBeenCalled();
     campos[0].click();
-    expect(receber).toHaveBeenCalledWith(null);
+    expect(receber).toHaveBeenCalledWith({ codigo: 'A', versao: '1' });
+  });
+  it('avisa quando não há regra', () => {
+    const f = montar();
+    expect(f.nativeElement.textContent).toContain('Nenhuma regra do catálogo serve');
+  });
+  it('sem opções, o grupo recebe o identificador e o foco, descrito pela recusa', () => {
+    const f = montar();
+    f.componentRef.setInput('prefixoDoId', 'momento');
+    f.componentRef.setInput('textoSemOpcoes', 'Cadastre a regra.');
+    f.detectChanges();
+    const grupo: HTMLElement = f.nativeElement.querySelector('#momento-grupo');
+    expect(grupo.getAttribute('tabindex')).toBe('-1');
+    expect(grupo.textContent).toContain('Cadastre a regra.');
+    expect(grupo.getAttribute('aria-describedby')).toBeNull();
+    f.componentRef.setInput('recusas', [{ codigo: 'erro', mensagem: 'Falta.', pagina: null }]);
+    f.detectChanges();
+    const recusa = grupo.querySelector('ui-recusa-do-campo');
+    expect(grupo.getAttribute('aria-describedby')).toBe(recusa?.id);
+    expect(recusa?.id).toBe('momento-recusa');
+  });
+  it('não oferece retirar o momento gravado indisponível sem opções', () => {
+    const f = montar();
+    f.componentRef.setInput('mostraOpcaoUnica', false);
+    f.componentRef.setInput('pedeEscolhaComOpcaoUnica', true);
+    f.componentRef.setInput('escolhida', { codigo: 'M', versao: '1' });
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('input')).toBeNull();
+    expect(f.nativeElement.textContent).toContain('Nenhuma regra do catálogo serve');
+    expect(f.nativeElement.textContent).toContain('não está mais entre as opções');
   });
   it.each([false, true])('mantém aviso sem opções com exibição única %s', (mostra) => {
     const f = montar();
     f.componentRef.setInput('mostraOpcaoUnica', mostra);
-    f.componentRef.setInput('aceitaSemRegra', true);
+    f.componentRef.setInput('pedeEscolhaComOpcaoUnica', true);
     f.componentRef.setInput('escolhida', mostra ? { codigo: 'M', versao: '1' } : null);
     f.detectChanges();
     expect(f.nativeElement.querySelector('input')).toBeNull();
@@ -139,16 +145,18 @@ describe('RegraDoPreenchimentoComponent', () => {
     expect(f.nativeElement.querySelector('input')).toBeNull();
     expect(f.nativeElement.textContent).toContain('Regra A — versão 1');
   });
-  it('oferece e emite ausência de regra para o momento', () => {
+  it('oferece somente as regras do catálogo, sem opção de ficar sem regra', () => {
     const f = montar([regra, outra]);
-    f.componentRef.setInput('aceitaSemRegra', true);
-    f.componentRef.setInput('escolhida', { codigo: 'A', versao: '1' });
+    f.componentRef.setInput('pedeEscolhaComOpcaoUnica', true);
     f.detectChanges();
-    const receber = vi.fn();
-    f.componentInstance.escolher.subscribe(receber);
-    expect(f.nativeElement.textContent).toContain('Sem regra de momento');
-    f.nativeElement.querySelectorAll('input')[2].click();
-    expect(receber).toHaveBeenCalledWith(null);
+    expect(f.nativeElement.querySelectorAll('input')).toHaveLength(2);
+  });
+  it('em leitura sem regra gravada, diz que não foi informada', () => {
+    const f = montar([regra]);
+    f.componentRef.setInput('pedeEscolhaComOpcaoUnica', true);
+    f.componentRef.setInput('somenteLeitura', true);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Não informada');
   });
   it('mostra a escolha em texto na leitura', () => {
     const f = montar([regra, outra]);

@@ -105,17 +105,22 @@ it('sem edição aberta nenhum controle muda a tela ou o documento', () => {
   expect(edicao.documento()).toEqual(anterior);
 });
 
-it.each([
-  ['ocupação', ocupacao, 'ocupacao', 'Não informada'],
-  ['momento', momento, 'momento', 'Sem regra de momento'],
-])('regra única de %s ausente do bloco não aparece escolhida', (_nome, regra, grupo, texto) => {
-  regras.set([regra as RegraCatalogoDto]);
+function grupoSemARegraDoBloco(regra: RegraCatalogoDto, grupo: string): HTMLElement {
+  regras.set([regra]);
   abrir({ ...documento, preenchimentoDasVagas: {} } as DocumentoDaConfiguracao);
   const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
   fixture.detectChanges();
-  expect(fixture.nativeElement.querySelector(`[data-grupo-foco="${grupo}"]`).textContent).toContain(
-    texto,
-  );
+  return fixture.nativeElement.querySelector(`[data-grupo-foco="${grupo}"]`);
+}
+
+it('regra única de ocupação ausente do bloco não aparece escolhida', () => {
+  expect(grupoSemARegraDoBloco(ocupacao, 'ocupacao').textContent).toContain('Não informada');
+});
+
+it('regra única de momento ausente do bloco aparece sem marcação', () => {
+  const radios = grupoSemARegraDoBloco(momento, 'momento').querySelectorAll('input');
+  expect(radios).toHaveLength(1);
+  expect(radios[0].checked).toBe(false);
 });
 
 it.each([true, false])(

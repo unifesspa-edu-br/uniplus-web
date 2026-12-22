@@ -1,6 +1,8 @@
-@if (somenteLeitura() || (opcoes().length === 1 && !aceitaSemRegra() && !substituivel())) {
-  <section [attr.aria-labelledby]="id + '-legenda'">
-    <p [id]="id + '-legenda'">
+@if (
+  somenteLeitura() || (opcoes().length === 1 && !pedeEscolhaComOpcaoUnica() && !substituivel())
+) {
+  <section [attr.aria-labelledby]="prefixoDoId() + '-legenda'">
+    <p [id]="prefixoDoId() + '-legenda'">
       <strong>{{ legenda() }}</strong>
     </p>
     @if (substituivel() && escolhida(); as gravada) {
@@ -25,13 +27,18 @@
         <p>{{ regra.codigo }} — versão {{ regra.versao }}</p>
       }
     } @else {
-      <p>{{ aceitaSemRegra() ? 'Sem regra de momento' : 'Não informada' }}</p>
+      <p>Não informada</p>
     }
     <ui-recusa-do-campo [recusas]="recusas()" />
   </section>
-} @else if (opcoes().length === 0 && !(substituivel() && aceitaSemRegra())) {
-  <section [attr.aria-labelledby]="id + '-legenda'">
-    <p [id]="id + '-legenda'">
+} @else if (opcoes().length === 0) {
+  <section
+    [id]="prefixoDoId() + '-grupo'"
+    tabindex="-1"
+    [attr.aria-labelledby]="prefixoDoId() + '-legenda'"
+    [attr.aria-describedby]="recusas().length ? prefixoDoId() + '-recusa' : null"
+  >
+    <p [id]="prefixoDoId() + '-legenda'">
       <strong>{{ legenda() }}</strong>
     </p>
     @if (substituivel() && escolhida(); as gravada) {
@@ -40,8 +47,8 @@
         {{ gravada.versao }}.
       </p>
     }
-    <p>Nenhuma regra do catálogo serve a este conjunto de modalidades.</p>
-    <ui-recusa-do-campo [recusas]="recusas()" />
+    <p>{{ textoSemOpcoes() }}</p>
+    <ui-recusa-do-campo [id]="prefixoDoId() + '-recusa'" [recusas]="recusas()" />
   </section>
 } @else if (substituivel()) {
   <section [attr.aria-label]="legenda()">
@@ -52,7 +59,7 @@
       </p>
     }
     <ui-escolha-com-explicacao
-      [prefixoDoId]="id"
+      [prefixoDoId]="prefixoDoId()"
       [legenda]="legenda()"
       [instrucao]="instrucao() ?? ''"
       [opcoes]="alternativas()"
@@ -64,7 +71,7 @@
   </section>
 } @else {
   <ui-escolha-com-explicacao
-    [prefixoDoId]="id"
+    [prefixoDoId]="prefixoDoId()"
     [legenda]="legenda()"
     [instrucao]="instrucao() ?? ''"
     [opcoes]="alternativas()"

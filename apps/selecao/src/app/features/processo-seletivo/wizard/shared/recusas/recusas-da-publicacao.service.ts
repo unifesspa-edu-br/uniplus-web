@@ -128,6 +128,11 @@ export class RecusasDaPublicacao {
     () => this.vigente()?.rascunho.provaPresencial ?? null,
   );
 
+  /** O preenchimento das vagas conferido pela publicação. */
+  readonly preenchimentoDaResposta = computed(
+    () => this.vigente()?.rascunho.vagas.preenchimento ?? null,
+  );
+
   /** A recusa a que a pessoa pediu "Ir ao campo" e que o Cronograma ainda não levou ao campo. */
   readonly destino = signal<RecusaDaPublicacao | null>(null);
 
