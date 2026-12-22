@@ -92,8 +92,10 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
       item.textContent?.replace(/\s+/g, ' '),
     );
 
+  const linha = (lugar: string, erro: Erro) => `${lugar}: ${erro.message} (código ${erro.code})`;
+
   /** A API devolve o código da primeira causa como código da resposta. */
-  async function publicarERecusar(erros: readonly Erro[]): Promise<void> {
+  async function publicarERecusar(erros: readonly Erro[]) {
     prepararCamposLocais(cenario);
     await criarProcesso(cenario);
     await flushProntidaoVerde(cenario);
@@ -114,11 +116,34 @@ describe('RevisaoPassoComponent: recusas do documento do edital e do tipo do ato
         headers: { 'Content-Type': 'application/problem+json' },
       },
     );
-    await gravacao;
+    const resultado = await gravacao;
     await responderLeituraDosAnexos(cenario);
     await flushProntidaoVerde(cenario);
     fixture.detectChanges();
+    return resultado;
   }
+
+  it('leva à caixa do passo uma linha por causa, com o nome do campo, na ordem da resposta', async () => {
+    const resultado = await publicarERecusar([
+      TIPO_DO_ATO,
+      DOCUMENTO_DO_EDITAL,
+      ANEXOS_EM_EXCESSO,
+      ANEXO_SEM_ARQUIVO,
+      ANEXO_SEM_NOME,
+      PERIODO_NO_PEDIDO,
+      PERIODO_DA_FASE,
+    ]);
+
+    expect(resultado.messages).toEqual([
+      linha('Tipo de ato', TIPO_DO_ATO),
+      linha('Documento do edital', DOCUMENTO_DO_EDITAL),
+      linha('Anexos do edital', ANEXOS_EM_EXCESSO),
+      linha('Anexo 2 — Arquivo', ANEXO_SEM_ARQUIVO),
+      linha('Anexo 3 — Nome de exibição', ANEXO_SEM_NOME),
+      linha('Fim do período de inscrição', PERIODO_NO_PEDIDO),
+      `${PERIODO_DA_FASE.message} (código ${PERIODO_DA_FASE.code})`,
+    ]);
+  });
 
   it('mostra as duas recusas, cada uma com a mensagem e o código, na ordem da resposta', async () => {
     await publicarERecusar([DOCUMENTO_DO_EDITAL, TIPO_DO_ATO]);

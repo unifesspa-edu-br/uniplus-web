@@ -22,8 +22,22 @@ function nomeDoCampo(campo: string): string | undefined {
 }
 
 /**
- * O lugar que o resumo da recusa diz para o `field`: «{fase} — {campo}», só «{fase}» quando o campo
- * não tem nome na tela, ou `undefined` quando o `field` não aponta uma fase que a gravação enviou.
+ * «{fase} — {campo}», ou só «{fase}» quando o controle não tem nome na tela. `campo` é o `field`
+ * recebido: a recusa das condições é da fase inteira.
+ */
+export function lugarNaFaseComControle(
+  titulo: string,
+  campo: string,
+  controle: string | null,
+): string {
+  if (/\.condicoes$/i.test(campo) || controle === null) return titulo;
+  const nome = nomeDoCampo(controle);
+  return nome === undefined ? titulo : `${titulo} — ${nome}`;
+}
+
+/**
+ * O lugar que o resumo da recusa diz para o `field`, ou `undefined` quando o `field` não aponta uma
+ * fase que a gravação enviou.
  */
 export function lugarDaRecusaNaFase(
   campo: string,
@@ -34,9 +48,5 @@ export function lugarDaRecusaNaFase(
   if (local === null || local.dono !== 'fase') return undefined;
   const fase = enviadas[local.indice];
   if (fase === undefined) return undefined;
-  const titulo = nomeDaFase(fase, local.indice);
-  if (/\.condicoes$/i.test(campo)) return titulo;
-  const controle = campoDaRecusaDaFase(local);
-  const nome = controle === null ? undefined : nomeDoCampo(controle);
-  return nome === undefined ? titulo : `${titulo} — ${nome}`;
+  return lugarNaFaseComControle(nomeDaFase(fase, local.indice), campo, campoDaRecusaDaFase(local));
 }
