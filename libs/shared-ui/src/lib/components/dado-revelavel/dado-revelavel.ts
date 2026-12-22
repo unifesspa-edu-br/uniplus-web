@@ -6,7 +6,8 @@ let dadoRevelavelIdSeed = 0;
 /**
  * Um dado sensível que abre mascarado e o titular revela para conferir. O botão tem nome fixo e
  * diz o estado por `aria-pressed`; a mudança é anunciada sem ler os dígitos. Volta a mascarar
- * quando o dado muda e sai sempre mascarado na impressão (`.u-no-print`/`.u-print-only`).
+ * quando o dado muda. Na impressão (`.u-no-print`/`.u-print-only`) quem decide é `papel`, e não o
+ * que está na tela: sai mascarado, salvo se quem usa pedir o dado completo.
  *
  * Na aparência `campo`, é o `input` somente leitura de um formulário: o `id` liga o rótulo a ele.
  */
@@ -25,7 +26,9 @@ let dadoRevelavelIdSeed = 0;
         [attr.aria-describedby]="descricaoDoCampo()"
       />
       @if (!visivel()) {
-        <span class="sr-only" [id]="idDoValor() + '-leitura'">{{ leituraMascarada() }}</span>
+        <span class="sr-only u-no-print" [id]="idDoValor() + '-leitura'">{{
+          leituraMascarada()
+        }}</span>
       }
     } @else {
       <span class="dado-revelavel__tela u-no-print" [id]="idDoValor()">
@@ -41,7 +44,7 @@ let dadoRevelavelIdSeed = 0;
         }
       </span>
     }
-    <span class="dado-revelavel__papel u-print-only" aria-hidden="true">{{ mascarado() }}</span>
+    <span class="dado-revelavel__papel u-print-only">{{ textoDoPapel() }}</span>
     @if (dado().revelado) {
       <button
         type="button"
@@ -72,7 +75,7 @@ let dadoRevelavelIdSeed = 0;
           }
         </svg>
       </button>
-      <span class="sr-only" role="status">{{ anuncio() }}</span>
+      <span class="sr-only u-no-print" role="status">{{ anuncio() }}</span>
     }
   `,
   styles: `
@@ -100,6 +103,8 @@ export class DadoRevelavelComponent {
   readonly rotulo = input.required<string>();
   readonly dado = input.required<DadoRevelavel>();
   readonly aparencia = input<'texto' | 'campo'>('texto');
+  /** Como o dado sai na impressão; `completo` é para o documento entregue ao próprio titular. */
+  readonly papel = input<'mascarado' | 'completo'>('mascarado');
   /** O id do valor; na aparência `campo`, é o do `input` que o rótulo cita. */
   readonly id = input<string | null>(null);
   /** As descrições que o campo já tem, como a ajuda e o erro. */
@@ -120,6 +125,10 @@ export class DadoRevelavelComponent {
   });
 
   protected readonly mascarado = computed(() => textoMascarado(this.dado()));
+  protected readonly textoDoPapel = computed(() => {
+    const completo = this.papel() === 'completo' ? this.dado().revelado : null;
+    return completo ?? this.mascarado();
+  });
   protected readonly leituraMascarada = computed(() => {
     const visivel = this.dado().visivel;
     return visivel ? `${this.rotulo()} parcialmente oculto: ${visivel}` : `${this.rotulo()} oculto`;
