@@ -149,7 +149,7 @@ export class ProcessoSeletivoPage {
   protected readonly gravacao = inject(GravacaoDoProcesso);
   private readonly repeticao = inject(RepeticaoDaGravacao);
   protected readonly mensagemDaGravacao = this.repeticao.mensagemDaGravacao;
-  protected readonly recusaDaGravacao = this.repeticao.recusaDaGravacao;
+  protected readonly releituraFalhou = this.repeticao.releituraFalhou;
   protected readonly vocabulariosDaRegra = inject(VocabulariosDaRegra);
   protected readonly regraIndisponivel = computed(() => {
     const { fases, etapas } = this.store.draft().cronograma;

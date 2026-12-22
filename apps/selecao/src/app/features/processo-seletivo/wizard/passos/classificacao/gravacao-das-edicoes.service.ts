@@ -27,6 +27,11 @@ export class GravacaoDasEdicoes {
   private recusaNaCaixa: ErroDoPasso | null = null;
 
   constructor() {
+    this.acompanharRepeticaoAceita();
+    this.acompanharRepeticaoRecusada();
+  }
+
+  private acompanharRepeticaoAceita(): void {
     this.gravacaoDoProcesso?.gravacaoConfirmadaNaRepeticao
       .pipe(takeUntilDestroyed())
       .subscribe(({ recurso }) => {
@@ -34,6 +39,15 @@ export class GravacaoDasEdicoes {
           this.limpar();
           this.registrarAceitas(this.pendentes.edicoes, this.pendentes.maximo);
         }
+      });
+  }
+
+  /** A recusa da repetição destas edições sai da caixa na próxima edição, como a do envio. */
+  private acompanharRepeticaoRecusada(): void {
+    this.gravacaoDoProcesso?.gravacaoRecusadaNaRepeticao
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ recurso }) => {
+        if (recurso === 'opcoesDosDados') this.recusaNaCaixa = this.store.erroDoPasso();
       });
   }
 

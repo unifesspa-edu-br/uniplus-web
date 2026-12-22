@@ -1,13 +1,37 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
+import { ehFalhaDoServidor, motivoDaRecusa, type ProblemDetails } from '@uniplus/shared-core/http';
 import { ProcessoSeletivoStore } from '../wizard/processo-seletivo.store';
+import type { ErroDoPasso } from '../wizard/processo-seletivo.models';
 import {
   GravacaoDoProcesso,
   RecursoDoProcesso,
 } from '../wizard/shared/gravacao/gravacao-do-processo';
 import { NOMES_DAS_GRAVACOES } from '../wizard/shared/gravacao/nomes-das-gravacoes';
+import { confirmarNaPrimeiraCausa } from '../wizard/shared/recusas/confirmacao-da-gravacao';
+import { recusaDoServidor } from '../wizard/shared/gravacao/recusa-do-servidor';
+import { resumoDaGravacaoRecusada } from '../wizard/shared/recusas/texto-da-recusa-no-resumo';
 import { ReleituraDoSnapshot } from '../wizard/shared/releitura-do-snapshot.service';
 import { ReleituraDosIdentificadores } from '../wizard/passos/cronograma/servicos/releitura-dos-identificadores.service';
+import { ConducaoDoWizard } from './conducao-do-wizard.service';
 import { FocoDoEditor } from './foco-do-editor.service';
+
+const RELEITURA_FALHOU =
+  'Não foi possível reler o processo. Tente novamente a leitura antes de editar.';
+
+/** O pedido repetido: o recurso, o passo de origem e o que a tela tinha antes de o enviar. */
+interface GravacaoRepetida {
+  readonly recurso: RecursoDoProcesso;
+  readonly passo: string;
+  readonly partes: readonly RecursoDoProcesso[];
+  readonly caixaAnterior: ErroDoPasso | null;
+}
+
+type RecusaDaRepeticao = GravacaoRepetida & { readonly problema: ProblemDetails };
+
+type RespostaDaRepeticao = Exclude<
+  Awaited<ReturnType<GravacaoDoProcesso['repetirGravacaoPendente']>>,
+  null
+>;
 
 @Injectable()
 export class RepeticaoDaGravacao {
@@ -16,20 +40,21 @@ export class RepeticaoDaGravacao {
   private readonly releitura = inject(ReleituraDoSnapshot);
   private readonly identificadores = inject(ReleituraDosIdentificadores);
   private readonly foco = inject(FocoDoEditor);
+  private readonly conducao = inject(ConducaoDoWizard);
   private escopoDosIdentificadores: 'fases' | 'etapas' | null = null;
   readonly mensagemDaGravacao = signal('');
-  readonly recusaDaGravacao = signal(false);
+  readonly releituraFalhou = signal(false);
   private avisoPendente: { recurso: RecursoDoProcesso; passo: string } | null = null;
-  private mensagemDaResposta = '';
-  private respostaRecusada = false;
+  private mensagemDoAceite = '';
+  private recusaAMostrar: RecusaDaRepeticao | null = null;
 
   constructor() {
     effect(() => {
       this.store.geracao();
       this.mensagemDaGravacao.set('');
-      this.recusaDaGravacao.set(false);
-      this.mensagemDaResposta = '';
-      this.respostaRecusada = false;
+      this.releituraFalhou.set(false);
+      this.mensagemDoAceite = '';
+      this.recusaAMostrar = null;
       this.escopoDosIdentificadores = null;
       this.avisoPendente = null;
     });
@@ -39,60 +64,67 @@ export class RepeticaoDaGravacao {
     const recurso = this.gravacao.gravacaoSemResposta();
     const passo = this.gravacao.passoDaGravacaoPendente();
     if (recurso === null || passo === null || this.store.operacaoEmAndamento()) return;
-    await this.executarRepeticao(recurso, passo);
+    const partes = this.gravacao.partesGravadasAntesDaPendencia();
+    const caixaAnterior = this.store.erroDoPasso();
+    await this.executarRepeticao({ recurso, passo, partes, caixaAnterior });
   }
 
-  private async executarRepeticao(recurso: RecursoDoProcesso, passo: string): Promise<void> {
-    const partes = this.gravacao.partesGravadasAntesDaPendencia();
+  private async executarRepeticao(repetida: GravacaoRepetida): Promise<void> {
     this.store.salvando.set(true);
     const geracao = this.store.geracao();
     try {
-      const resultado = await this.gravacao.repetirGravacaoPendente();
-      if (resultado === null || geracao !== this.store.geracao() || respostaInconclusiva(resultado))
+      const resposta = await this.gravacao.repetirGravacaoPendente();
+      if (resposta === null || geracao !== this.store.geracao() || respostaInconclusiva(resposta))
         return;
-      await this.concluirResposta(recurso, resultado, geracao, { passo, partes });
+      this.receberResposta(repetida, resposta);
+      await this.relerAposResposta(geracao);
     } finally {
       if (geracao === this.store.geracao()) this.store.salvando.set(false);
     }
   }
 
-  private concluirResposta(
-    recurso: RecursoDoProcesso,
-    resultado: Exclude<Awaited<ReturnType<GravacaoDoProcesso['repetirGravacaoPendente']>>, null>,
-    geracao: number,
-    contexto: { passo: string; partes: readonly RecursoDoProcesso[] },
-  ): Promise<void> {
-    this.avisoPendente = resultado.ok ? { recurso, passo: contexto.passo } : null;
-    this.escopoDosIdentificadores = resultado.ok ? escopoDoCronograma(recurso) : null;
-    const motivo = resultado.ok ? null : (resultado.problem.detail ?? resultado.problem.title);
-    return this.concluirRepeticao(recurso, motivo, geracao, contexto);
+  private receberResposta(repetida: GravacaoRepetida, resposta: RespostaDaRepeticao): void {
+    if (resposta.ok) return this.receberAceite(repetida);
+    this.avisoPendente = null;
+    this.escopoDosIdentificadores = null;
+    this.mensagemDoAceite = '';
+    this.recusaAMostrar = { ...repetida, problema: resposta.problem };
   }
 
-  private async concluirRepeticao(
-    recurso: RecursoDoProcesso,
-    motivo: string | null,
-    geracao: number,
-    contexto: { passo: string; partes: readonly RecursoDoProcesso[] },
-  ): Promise<void> {
+  private receberAceite({ recurso, passo, caixaAnterior }: GravacaoRepetida): void {
+    if (this.store.erroDoPasso() === caixaAnterior) this.store.definirErroDoPasso(null);
+    this.avisoPendente = { recurso, passo };
+    this.escopoDosIdentificadores = escopoDoCronograma(recurso);
+    this.mensagemDoAceite = `Foi concluída a gravação: ${NOMES_DAS_GRAVACOES[recurso].oQue}. Falta gravar novamente o passo ${passo} para concluir o restante.`;
+    this.recusaAMostrar = null;
+  }
+
+  private async relerAposResposta(geracao: number): Promise<void> {
     this.store.releituraPendente.set(true);
     const lido = await this.relerAposRepeticao();
     if (geracao !== this.store.geracao()) return;
     if (lido) this.emitirConfirmacao();
     this.store.releituraPendente.set(!lido);
-    this.apresentarResultado(recurso, motivo, contexto, lido);
+    this.apresentarResultado(lido);
   }
 
-  private apresentarResultado(
-    recurso: RecursoDoProcesso,
-    motivo: string | null,
-    contexto: { passo: string; partes: readonly RecursoDoProcesso[] },
-    lido: boolean,
-  ): void {
-    this.respostaRecusada = motivo !== null;
-    this.mensagemDaResposta = mensagemDaRepeticao(recurso, motivo, contexto);
-    this.recusaDaGravacao.set(motivo !== null || !lido);
-    this.mensagemDaGravacao.set(mensagemComLeitura(this.mensagemDaResposta, lido));
-    this.foco.focarResultadoDaGravacao();
+  private apresentarResultado(lido: boolean): void {
+    this.releituraFalhou.set(!lido);
+    const falha = lido ? '' : RELEITURA_FALHOU;
+    this.mensagemDaGravacao.set([this.mensagemDoAceite, falha].filter(Boolean).join(' '));
+    if (this.recusaAMostrar === null) return this.foco.focarResultadoDaGravacao();
+    this.mostrarRecusa(this.recusaAMostrar);
+    // Sem a releitura, a recusa é mostrada de novo quando ela der certo.
+    if (lido) this.recusaAMostrar = null;
+  }
+
+  private mostrarRecusa(recusa: RecusaDaRepeticao): void {
+    const indice = this.store.labels.findIndex((rotulo) => rotulo === recusa.passo);
+    this.conducao.mostrarRecusaDoPasso(
+      recusaDoServidor(recusa.problema, linhasDaRecusa(recusa)),
+      indice < 0 ? undefined : indice,
+    );
+    this.gravacao.recusarRepeticao({ recurso: recusa.recurso, passo: recusa.passo });
   }
 
   async tentarReleitura(): Promise<void> {
@@ -111,9 +143,7 @@ export class RepeticaoDaGravacao {
   private concluirReleitura(): void {
     this.emitirConfirmacao();
     this.store.releituraPendente.set(false);
-    this.mensagemDaGravacao.set(this.mensagemDaResposta);
-    this.recusaDaGravacao.set(this.respostaRecusada);
-    this.foco.focarResultadoDaGravacao();
+    this.apresentarResultado(true);
   }
 
   private emitirConfirmacao(): void {
@@ -146,25 +176,24 @@ function escopoDoCronograma(recurso: RecursoDoProcesso): 'fases' | 'etapas' | nu
   return null;
 }
 
-function mensagemDaRepeticao(
-  recurso: RecursoDoProcesso,
-  motivo: string | null,
-  contexto: { passo: string; partes: readonly RecursoDoProcesso[] },
-): string {
-  const nomes = NOMES_DAS_GRAVACOES[recurso];
-  return motivo === null
-    ? `Foi concluída a gravação: ${nomes.oQue}. Falta gravar novamente o passo ${contexto.passo} para concluir o restante.`
-    : `${mensagemDasPartesGravadas(contexto.partes)}A gravação de ${nomes.oQue} foi recusada. Motivo: ${motivo} Grave novamente o passo ${contexto.passo} para concluir o restante.`;
+/**
+ * Uma linha por causa; a primeira abre com o que já foi gravado, o que foi recusado e o passo a
+ * gravar de novo. O corpo enviado não é exposto, por isso as causas não nomeiam o campo.
+ */
+function linhasDaRecusa({ recurso, passo, partes, problema }: RecusaDaRepeticao): string[] {
+  const errors = ehFalhaDoServidor(problema.status) ? [] : problema.errors;
+  const causas = resumoDaGravacaoRecusada(
+    { ...problema, errors },
+    { doCodigo: null, motivo: () => motivoDaRecusa(problema) },
+    undefined,
+    'causas recebidas',
+  );
+  const recusada = `Foi recusada a gravação: ${NOMES_DAS_GRAVACOES[recurso].oQue}. Grave novamente o passo ${passo} para concluir o restante.`;
+  return confirmarNaPrimeiraCausa(`${mensagemDasPartesGravadas(partes)}${recusada}`, causas);
 }
 
 function mensagemDasPartesGravadas(partes: readonly RecursoDoProcesso[]): string {
   if (partes.length === 0) return '';
   const nomes = [...new Set(partes)].map((parte) => NOMES_DAS_GRAVACOES[parte].oQue);
   return `Já foi gravado: ${nomes.join(', ')}. `;
-}
-
-function mensagemComLeitura(mensagem: string, lido: boolean): string {
-  return lido
-    ? mensagem
-    : `${mensagem} Não foi possível reler o processo. Tente novamente a leitura antes de editar.`;
 }

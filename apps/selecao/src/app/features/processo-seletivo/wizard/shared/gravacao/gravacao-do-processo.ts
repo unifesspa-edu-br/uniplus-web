@@ -52,6 +52,14 @@ export class GravacaoDoProcesso implements OnDestroy {
     this.confirmacoes.next(aviso);
   }
 
+  private readonly recusas = new Subject<{ recurso: RecursoDoProcesso; passo: string }>();
+  /** Emitida com a caixa de erro do passo já preenchida com a recusa da repetição. */
+  readonly gravacaoRecusadaNaRepeticao = this.recusas.asObservable();
+
+  recusarRepeticao(aviso: { recurso: RecursoDoProcesso; passo: string }): void {
+    this.recusas.next(aviso);
+  }
+
   private readonly numeroDaGeracao = signal(0);
   readonly geracao: Signal<number> = this.numeroDaGeracao.asReadonly();
   private readonly recursoPendente = signal<RecursoDoProcesso | null>(null);

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ConducaoDoWizard } from '../../../editor/conducao-do-wizard.service';
 import { FocoDoEditor } from '../../../editor/foco-do-editor.service';
 import { RepeticaoDaGravacao } from '../../../editor/repeticao-da-gravacao.service';
 import { ReleituraDosIdentificadores } from '../cronograma/servicos/releitura-dos-identificadores.service';
@@ -26,6 +27,7 @@ describe('repetição da gravação da classificação', () => {
         RepeticaoDaGravacao,
         { provide: FocoDoEditor, useValue: { focarResultadoDaGravacao: vi.fn() } },
         { provide: ReleituraDosIdentificadores, useValue: {} },
+        { provide: ConducaoDoWizard, useValue: {} },
       ],
     }),
   );
