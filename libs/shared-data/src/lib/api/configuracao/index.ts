@@ -351,3 +351,4 @@ export {
   type ModeloPublicoDto,
   type ArquivoPublicoDto,
 } from './modelos-de-documentos.request';
+export { ConvitesDeAssinanteApi, type ConviteDeAssinanteDto } from './convites-de-assinante.api';
