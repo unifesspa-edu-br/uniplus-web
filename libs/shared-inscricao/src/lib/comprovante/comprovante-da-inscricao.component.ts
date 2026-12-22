@@ -18,6 +18,7 @@ import {
   listaDeEsperaDoComprovante,
   opcoesDeCursoExibidas,
 } from './opcoes-de-curso-do-comprovante';
+import { SecoesDoComprovanteComponent } from './secoes-do-comprovante.component';
 
 /**
  * O corpo do comprovante de um envio da inscrição, como a API o emitiu, com o código que prova que
@@ -39,6 +40,7 @@ import {
     ListaDeDadosComponent,
     RouterLink,
     SecaoDeDocumentoComponent,
+    SecoesDoComprovanteComponent,
     TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

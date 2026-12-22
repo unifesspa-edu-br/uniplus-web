@@ -126,10 +126,12 @@
   }
   .documento__corpo > * + *,
   .documento__corpo > .documento__fragmento > *,
-  .secao-de-documento__corpo > * + * {
+  .secao-de-documento__corpo > * + *,
+  .secao-de-documento__corpo > .documento__fragmento > * {
     margin-block-start: 3mm;
   }
-  .documento__corpo > .documento__fragmento:first-child > :first-child {
+  .documento__corpo > .documento__fragmento:first-child > :first-child,
+  .secao-de-documento__corpo > .documento__fragmento:first-child > :first-child {
     margin-block-start: 0;
   }
   .secao-de-documento {

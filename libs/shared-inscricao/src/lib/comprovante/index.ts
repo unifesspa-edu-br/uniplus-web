@@ -1,5 +1,6 @@
 export { ComprovanteDaInscricaoComponent } from './comprovante-da-inscricao.component';
 export { AcaoDaCorrecaoDirective } from './acao-da-correcao.directive';
+export { SecoesDoComprovanteComponent } from './secoes-do-comprovante.component';
 export {
   ComprovanteDoEnvioComponent,
   type FonteDoComprovante,
