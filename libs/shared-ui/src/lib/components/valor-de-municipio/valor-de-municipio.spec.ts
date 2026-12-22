@@ -248,3 +248,44 @@ describe('o campo de município antes da busca', () => {
     );
   });
 });
+
+describe('a contagem do campo de município durante a busca', () => {
+  beforeEach(() => {
+    ligarRelogioControlado();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: BUSCA_DE_MUNICIPIOS, useValue: () => of({ ok: true as const, data: [MARABA] }) },
+      ],
+    });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  async function buscarMar(multiplo: boolean) {
+    const { fixture, nativo, campo } = montarCampoDeMunicipio(multiplo);
+    const contagem = () => nativo.querySelector('[role="status"]')?.textContent?.trim();
+    campo.value = 'Mar';
+    campo.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(contagem()).toBe('Buscando municípios…');
+    await passarOTempo(ESPERA_DA_DIGITACAO_MS);
+    fixture.detectChanges();
+    return { fixture, nativo, contagem };
+  }
+
+  it('avisa que está buscando e depois conta o que a busca achou', async () => {
+    const { contagem } = await buscarMar(false);
+
+    expect(contagem()).toBe('1 opção casa com “Mar”.');
+  });
+
+  it('na escolha de vários, continua contando os achados depois de marcar um', async () => {
+    const { fixture, nativo, contagem } = await buscarMar(true);
+
+    nativo
+      .querySelector('[role="option"]')
+      ?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    expect(contagem()).toBe('1 opção disponível.');
+  });
+});
