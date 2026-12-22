@@ -12,4 +12,8 @@ export {
 } from './foco-do-envio';
 export { detectarFimDaOperacao } from './fim-da-operacao';
 export { focoEstaLivre } from './foco-livre';
-export { aguardarRecarga, type EsperaDeRecarga } from './aguardar-recarga';
+export {
+  MOTIVO_DA_ATUALIZACAO_DA_LISTA,
+  aguardarRecarga,
+  type EsperaDeRecarga,
+} from './aguardar-recarga';

@@ -2,7 +2,7 @@
   <div class="panel-head">
     <div class="panel-head__title">
       <h2 id="cfg-campi-list-title" tabindex="-1">Campi</h2>
-      @if (carregando()) {
+      @if (carregando() && !atualizando()) {
         <span class="list-state__loading"><ui-spinner spinnerSize="sm" /> Carregando</span>
       }
       @if (removendo()) {
@@ -11,17 +11,27 @@
         >
       }
       <span class="sr-only" role="status">{{ anuncioDoResultado() }}</span>
+      <span role="status" data-testid="aviso-da-atualizacao" [class.sr-only]="!atualizando()">
+        @if (atualizando()) {
+          <span class="list-state__loading"
+            ><ui-spinner spinnerSize="sm" [decorativo]="true" /> Atualizando a lista…</span
+          >
+        }
+      </span>
     </div>
     <button
       type="button"
       class="btn btn--primary"
-      [disabled]="removendo()"
+      [uiIndisponivelPeloMotivo]="gravando() ? idDoMotivo : null"
       (click)="pedirCadastro()"
     >
       <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
       Novo campus
     </button>
   </div>
+  @if (gravando()) {
+    <span class="sr-only" [id]="idDoMotivo">{{ motivo }}</span>
+  }
 
   @if (campi().length > 0) {
     <div class="table-responsive">
@@ -52,14 +62,16 @@
                   icon="pi-pencil"
                   [accessibleName]="nomeDaAcao('editar', campus.sigla)"
                   tooltip="Editar campus"
-                  [isDisabled]="indisponivel()"
+                  [ariaDisabled]="indisponivel() ? true : null"
+                  [description]="indisponivel() ? motivo : ''"
                   (triggered)="acionar('editar', campus)"
                 />
                 <ui-icon-button
                   icon="pi-trash"
                   [accessibleName]="nomeDaAcao('remover', campus.sigla)"
                   tooltip="Remover campus"
-                  [isDisabled]="indisponivel()"
+                  [ariaDisabled]="indisponivel() ? true : null"
+                  [description]="indisponivel() ? motivo : ''"
                   (triggered)="acionar('remover', campus)"
                 />
               </td>
@@ -76,7 +88,7 @@
       <button
         type="button"
         class="btn btn--primary"
-        [disabled]="removendo()"
+        [uiIndisponivelPeloMotivo]="gravando() ? idDoMotivo : null"
         (click)="pedirCadastro()"
       >
         Novo campus
