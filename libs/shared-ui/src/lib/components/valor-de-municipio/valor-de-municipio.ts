@@ -142,7 +142,7 @@ export function nomeComUf(nome: string, uf: string): string {
         [class.combobox-com-aviso]="leitura.visivel()"
         [rotulo]="rotulo()"
         placeholder="Digite o nome do município"
-        textoSemBusca="Digite o nome do município para buscar."
+        [textoSemBusca]="textoSemBusca()"
         [textoSemResultado]="textoSemResultado()"
         [grupos]="grupos()"
         [values]="values()"
@@ -162,7 +162,7 @@ export function nomeComUf(nome: string, uf: string): string {
         [class.combobox-com-aviso]="leitura.visivel()"
         [rotulo]="rotulo()"
         placeholder="Digite o nome do município"
-        textoSemBusca="Digite o nome do município para buscar."
+        [textoSemBusca]="textoSemBusca()"
         [textoSemResultado]="textoSemResultado()"
         [grupos]="grupos()"
         [value]="values().at(0) ?? ''"
@@ -275,6 +275,11 @@ export class ValorDeMunicipioComponent {
       );
     }
   }
+
+  /** Só antes de haver termo: com resultados na lista, o que vale é a contagem deles. */
+  protected readonly textoSemBusca = computed(() =>
+    this.termo() === '' ? 'Digite o nome do município para buscar.' : '',
+  );
 
   protected readonly textoSemResultado = computed(() => {
     if (this.falha() !== null) return '';
