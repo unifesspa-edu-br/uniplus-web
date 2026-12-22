@@ -945,6 +945,54 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{id}/inscricao/manifestacao-de-interesse": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterManifestacaoDeInteresseDoCandidato"];
+        readonly put?: never;
+        readonly post: operations["ManifestarInteresse"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{numero}/prazo-da-manifestacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterPrazoDaManifestacao"];
+        readonly put: operations["DefinirPrazoDaManifestacao"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{numero}/manifestacoes-de-interesse": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarManifestacoesDaChamada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/motivos-de-decisao": {
         readonly parameters: {
             readonly query?: never;
@@ -3154,6 +3202,16 @@ export interface components {
             readonly situacao?: null | components["schemas"]["SituacaoDoCertame"];
             readonly editaisPublicados?: null | readonly components["schemas"]["EditalPublicadoCertameDto"][];
         };
+        readonly ChamadaDaManifestacaoDoCandidatoDto: {
+            /** Format: int32 */
+            readonly numeroDaChamada: number;
+            /** Format: date-time */
+            readonly inicio: string;
+            /** Format: date-time */
+            readonly fim: string;
+            readonly situacao: components["schemas"]["SituacaoDaChamadaDoCandidato"];
+            readonly confirmacao: null | components["schemas"]["ComprovanteDaManifestacaoDto"];
+        };
         readonly CicloNovoDeclaradoRequest: {
             readonly faseChave?: null | string;
             readonly etapaChave?: null | string;
@@ -3207,6 +3265,19 @@ export interface components {
             readonly processo: components["schemas"]["ProcessoNoComprovanteDto"];
             readonly escolhasDeCurso: components["schemas"]["EscolhasDeCursoNoComprovanteDto"];
             readonly formulario: components["schemas"]["FormularioNoComprovanteDto"];
+        };
+        readonly ComprovanteDaManifestacaoDto: {
+            /** Format: uuid */
+            readonly confirmacaoId: string;
+            readonly numeroInscricao: string;
+            /** Format: uuid */
+            readonly processoSeletivoId: string;
+            readonly nomeDoProcesso: string;
+            /** Format: int32 */
+            readonly numeroDaChamada: number;
+            readonly curso: null | components["schemas"]["CursoDaManifestacaoDto"];
+            /** Format: date-time */
+            readonly confirmadaEm: string;
         };
         readonly CondicaoAtendimentoCertameDto: {
             readonly codigo: string;
@@ -3577,6 +3648,11 @@ export interface components {
             readonly fim: null | string;
             readonly unidadeResponsavel: null | components["schemas"]["UnidadeResponsavelDto"];
         };
+        readonly CursoDaManifestacaoDto: {
+            /** Format: uuid */
+            readonly ofertaCursoId: string;
+            readonly nome: null | string;
+        };
         readonly CursoDaOfertaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -3825,6 +3901,18 @@ export interface components {
              * @description Opcional; quantidade máxima de opções que o candidato escolhe. Omitida, fica sem configuração.
              */
             readonly quantidadeMaximaDeEscolhas?: null | number;
+        };
+        readonly DefinirPrazoDaManifestacaoRequest: {
+            /**
+             * Format: date-time
+             * @description Obrigatório; ausente ou nulo é recusado (422). O instante já faz parte do prazo.
+             */
+            readonly inicio: string;
+            /**
+             * Format: date-time
+             * @description Obrigatório; ausente ou nulo é recusado (422). A data-limite; o instante ainda faz parte do prazo.
+             */
+            readonly fim: string;
         };
         readonly DefinirPreenchimentoDasVagasRequest: {
             readonly regraDeOcupacao?: null | components["schemas"]["ReferenciaRegraInput"];
@@ -8073,6 +8161,14 @@ export interface components {
             /** Format: uuid */
             readonly etapaId: null | string;
         };
+        readonly ManifestacaoDaChamadaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly numeroInscricao?: null | string;
+            readonly curso?: null | components["schemas"]["CursoDaManifestacaoDto"];
+            /** Format: date-time */
+            readonly confirmadaEm?: null | string;
+        };
         readonly ManifestacaoDeInteresse: {
             readonly codigo: components["schemas"]["ManifestacaoDeInteresseCodigo"];
             readonly rotulo: string;
@@ -8087,6 +8183,18 @@ export interface components {
             readonly codigo: components["schemas"]["ManifestacaoDeInteresseCodigo"];
             readonly rotulo: string;
             readonly descricao: string;
+        };
+        readonly ManifestacaoDeInteresseDoCandidatoDto: {
+            readonly situacaoSemChamada: null | components["schemas"]["SituacaoSemChamadaComPrazo"];
+            readonly curso: null | components["schemas"]["CursoDaManifestacaoDto"];
+            readonly chamadas: readonly components["schemas"]["ChamadaDaManifestacaoDoCandidatoDto"][];
+        };
+        readonly ManifestarInteresseRequest: {
+            /**
+             * Format: int32
+             * @description Obrigatório; ausente, nulo ou menor que 1 é recusado (422). É o número de uma das chamadas que a consulta lista.
+             */
+            readonly numeroDaChamada: number;
         };
         readonly MinhaInscricaoDto: {
             /** Format: uuid */
@@ -8764,6 +8872,16 @@ export interface components {
             readonly fusoHorario: components["schemas"]["FusoHorarioDto"];
             /** @description Se o candidato pode corrigir a inscrição agora: inscrição enviada e período de inscrição aberto. */
             readonly aberto: boolean;
+        };
+        readonly PrazoDaManifestacaoDto: {
+            /** Format: int32 */
+            readonly numeroDaChamada: number;
+            /** Format: date-time */
+            readonly inicio: string;
+            /** Format: date-time */
+            readonly fim: string;
+            /** Format: date-time */
+            readonly definidoEm: string;
         };
         readonly PrazoDeEmissaoCertameDto: {
             readonly escolha: components["schemas"]["EscolhaDoPrazoDeEmissao"];
@@ -9677,6 +9795,18 @@ export interface components {
             readonly local?: null | string;
             readonly enderecoInstitucional?: null | string;
         };
+        readonly SituacaoDaChamadaDoCandidato: {
+            readonly codigo: components["schemas"]["SituacaoDaChamadaDoCandidatoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `AINDA_NAO_ABERTO`: Prazo ainda não aberto — O prazo está definido e ainda não começou.
+         *     - `ABERTO`: Prazo aberto — O candidato ainda não confirmou e pode confirmar até o fim do prazo.
+         *     - `ENCERRADO`: Prazo encerrado — O prazo terminou sem a confirmação do candidato, que perde o direito de concorrer às vagas remanescentes.
+         *     - `CONFIRMADA`: Interesse confirmado — O candidato confirmou o interesse nesta chamada. A confirmação continua disponível depois do fim do prazo.
+         * @enum {string}
+         */
+        readonly SituacaoDaChamadaDoCandidatoCodigo: SituacaoDaChamadaDoCandidatoCodigo;
         readonly SituacaoDaCondicao: {
             readonly codigo: components["schemas"]["SituacaoDaCondicaoCodigo"];
             readonly rotulo: string;
@@ -9799,6 +9929,16 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoInscricaoCodigo: SituacaoInscricaoCodigo;
+        readonly SituacaoSemChamadaComPrazo: {
+            readonly codigo: components["schemas"]["SituacaoSemChamadaComPrazoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `NAO_PREVISTA`: Não prevista — O processo seletivo não prevê manifestação de interesse. O candidato não precisa confirmar nada.
+         *     - `SEM_PRAZO_DEFINIDO`: Sem prazo definido — O processo seletivo prevê a manifestação de interesse, mas o prazo ainda não foi definido em nenhuma chamada.
+         * @enum {string}
+         */
+        readonly SituacaoSemChamadaComPrazoCodigo: SituacaoSemChamadaComPrazoCodigo;
         readonly SnapshotVigenteDto: {
             /** Format: uuid */
             readonly snapshotPublicacaoId: string;
@@ -15636,6 +15776,434 @@ export interface operations {
             };
             /** @description Not Acceptable */
             readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterManifestacaoDeInteresseDoCandidato: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.manifestacao-de-interesse-do-candidato.v1+json": components["schemas"]["ManifestacaoDeInteresseDoCandidatoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ManifestarInteresse: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ManifestarInteresseRequest"];
+                readonly "text/json": components["schemas"]["ManifestarInteresseRequest"];
+                readonly "application/*+json": components["schemas"]["ManifestarInteresseRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.comprovante-da-manifestacao-de-interesse.v1+json": components["schemas"]["ComprovanteDaManifestacaoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterPrazoDaManifestacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly numero: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.prazo-da-manifestacao-de-interesse.v1+json": components["schemas"]["PrazoDaManifestacaoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly DefinirPrazoDaManifestacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly numero: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["DefinirPrazoDaManifestacaoRequest"];
+                readonly "text/json": components["schemas"]["DefinirPrazoDaManifestacaoRequest"];
+                readonly "application/*+json": components["schemas"]["DefinirPrazoDaManifestacaoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarManifestacoesDaChamada: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasNumeroManifestacoesDeInteresseGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly numero: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.manifestacao-de-interesse-da-chamada.v1+json": readonly components["schemas"]["ManifestacaoDaChamadaDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -22995,6 +23563,10 @@ export enum PathsApiSelecaoProcessosSeletivosIdInscricoesGetParametersQueryDirec
     next = "next",
     prev = "prev"
 }
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasNumeroManifestacoesDeInteresseGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
 export enum PathsApiSelecaoMotivosDeDecisaoGetParametersQueryDirection {
     next = "next",
     prev = "prev"
@@ -23582,6 +24154,12 @@ export enum SentidoDoMotivoCodigo {
     FAVORAVEL = "FAVORAVEL",
     DESFAVORAVEL = "DESFAVORAVEL"
 }
+export enum SituacaoDaChamadaDoCandidatoCodigo {
+    AINDA_NAO_ABERTO = "AINDA_NAO_ABERTO",
+    ABERTO = "ABERTO",
+    ENCERRADO = "ENCERRADO",
+    CONFIRMADA = "CONFIRMADA"
+}
 export enum SituacaoDaCondicaoCodigo {
     CUMPRIDA = "CUMPRIDA",
     NAO_CUMPRIDA = "NAO_CUMPRIDA",
@@ -23642,6 +24220,10 @@ export enum SituacaoInscricaoCodigo {
     RASCUNHO = "RASCUNHO",
     ENVIADA = "ENVIADA",
     CANCELADA = "CANCELADA"
+}
+export enum SituacaoSemChamadaComPrazoCodigo {
+    NAO_PREVISTA = "NAO_PREVISTA",
+    SEM_PRAZO_DEFINIDO = "SEM_PRAZO_DEFINIDO"
 }
 export enum StatusArquivoEnviadoCodigo {
     PENDENTE = "PENDENTE",
