@@ -145,6 +145,13 @@ async function abrirPagina(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Oferta de curso', level: 1 })).toBeVisible();
 }
 
+/** O código da oferta é o texto do botão que abre os detalhes, na coluna «Código». */
+const codigoNaTabela = (page: Page) =>
+  page.locator('td[data-label="Código"]').getByRole('button', {
+    name: `Ver os detalhes da oferta de curso ${CODIGO_DA_OFERTA}`,
+    exact: true,
+  });
+
 test.describe('Oferta de Curso — CRUD (#389)', () => {
   test.beforeEach(async ({ page }) => {
     await mockConfiguracaoRuntimeConfig(page);
@@ -158,11 +165,15 @@ test.describe('Oferta de Curso — CRUD (#389)', () => {
     // substring, e `'IGE'` passaria também com o rótulo antigo
     // `IGE — Instituto de Geociências e Engenharias`.
     await expect(page.getByRole('columnheader', { name: 'Código' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: CODIGO_DA_OFERTA, exact: true })).toBeVisible();
+    await expect(codigoNaTabela(page)).toBeVisible();
+    await expect(codigoNaTabela(page)).toHaveText(CODIGO_DA_OFERTA);
     await expect(page.getByRole('columnheader', { name: 'Grau' })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Engenharia Civil', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Bacharelado', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'IGE', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('cell', { name: 'Campus sede — Marabá', exact: true }),
+    ).toBeVisible();
   });
 
   test('#789: exibe o total de ofertas cadastradas informado pela API', async ({ page }) => {
