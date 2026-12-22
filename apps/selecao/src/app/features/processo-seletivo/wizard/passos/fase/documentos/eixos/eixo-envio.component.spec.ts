@@ -1,14 +1,24 @@
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { formularioDoRascunho } from '../../../formulario/formulario-de-inscricao.testing';
 import { usarFase, type ContextoDaFase } from '../../fase-passo.testing';
 import { fase, ID_CPF } from '../../fase.testing';
+import { DocumentosDaFaseComponent } from '../documentos-da-fase.component';
+import { RecusasDasExigencias } from '../recusas-das-exigencias.service';
 
 const PERGUNTA = 'Como a pessoa envia este documento?';
 
 describe('escolha de como a pessoa envia o documento', () => {
   let tela: ContextoDaFase;
+  // Na aplicação quem fornece as recusas é o cronograma, que o passo da fase sozinho não monta.
+  beforeEach(() => {
+    TestBed.overrideComponent(DocumentosDaFaseComponent, {
+      add: { providers: [RecusasDasExigencias] },
+    });
+  });
   usarFase((montada) => {
     tela = montada;
   });
@@ -82,6 +92,64 @@ describe('escolha de como a pessoa envia o documento', () => {
 
     expect(texto()).toContain('O arquivo enviado nesta vale também para CPF (2º de 2)');
     expect(tela.exigencias().exigenciaDoDocumento(primeira).exigenciaDeEnvioChave).toBeNull();
+  });
+
+  function recusar(...recusas: readonly (readonly [string, string, string])[]): void {
+    tela.elementoDaTela
+      .query(By.directive(DocumentosDaFaseComponent))
+      .injector.get(RecusasDasExigencias)
+      .registrar(
+        recusas.map(([identificadorDaRegra, campo, mensagem]) => ({
+          identificadorDaRegra,
+          campo,
+          mensagem,
+          codigo: 'recusa.de.teste',
+        })),
+      );
+    tela.detectar();
+  }
+
+  const junto = (identificador: string) => {
+    const campo = escolha(identificador);
+    const ids = campo.getAttribute('aria-describedby')?.split(' ') ?? [];
+    const descricao = ids.map((id) => tela.nativo.querySelector(`#${id}`)?.textContent).join(' ');
+    return { invalido: campo.getAttribute('aria-invalid'), descricao };
+  };
+
+  it('mostra duas recusas do servidor ao mesmo tempo, cada uma na sua exigência', () => {
+    const [primeira, segunda] = preparar();
+    recusar(
+      [primeira, 'documento.exigenciaDeEnvioChave', 'Recusa da primeira.'],
+      [segunda, 'documento.exigenciaDeEnvioChave', 'Recusa da segunda.'],
+    );
+
+    expect(junto(primeira)).toMatchObject({ invalido: 'true' });
+    expect(junto(primeira).descricao).toContain('Recusa da primeira.');
+    expect(junto(segunda).descricao).toContain('Recusa da segunda.');
+    expect(junto(segunda).descricao).not.toContain('Recusa da primeira.');
+  });
+
+  it('mantém os campos do arquivo quando o servidor recusa o que está neles', () => {
+    const [, segunda] = preparar();
+    escolher(segunda, 'gravada');
+    recusar([segunda, 'documento.requisitos.tamanhoMaximoBytes', 'Tamanho recusado.']);
+
+    expect(arquivoProprio(segunda)).not.toBeNull();
+    expect(texto()).toContain('Tamanho recusado.');
+  });
+
+  it('nomeia com a fase a dependente de outra fase, ao avisar da remoção', () => {
+    const [primeira, segunda] = preparar();
+    tela.exigencias().escreverExigencia(segunda, {
+      exigenciaDeEnvioChave: 'gravada',
+      faseCodigo: 'HOMOLOGACAO_INSCRICOES',
+    });
+    tela.detectar();
+
+    tela.documentos().removerDocumento(primeira, tela.nativo);
+    tela.detectar();
+
+    expect(document.body.textContent?.replace(/\s+/g, ' ')).toContain('CPF da fase ');
   });
 
   it('avisa, antes de remover, que a dependente passa a pedir o próprio arquivo', () => {

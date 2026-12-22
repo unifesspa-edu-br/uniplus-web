@@ -179,3 +179,21 @@ describe('chaves das inclusões', () => {
     expect(edicao.alteracoesDasExigencias().novas.chavePorIdentificador.size).toBe(0);
   });
 });
+
+describe('envio entre duas incluídas', () => {
+  it('troca o identificador da regra que recebe o arquivo pela chave dela', () => {
+    const recebe = regraDeDocumento(exigenciaNova('tipo', 'INSCRICAO'));
+    const usa = regraDeDocumento({
+      ...exigenciaNova('tipo', 'INSCRICAO'),
+      exigenciaDeEnvioChave: recebe.identificadorNoRascunho,
+    });
+
+    const { exigencias } = exigenciasNovasNoDocumento(
+      { regrasDeComprovacao: [recebe, usa], emTodasAsFases: [] },
+      dados,
+    );
+
+    expect(exigencias[1].exigenciaDeEnvioChave).toBe(exigencias[0].chave);
+    expect(exigencias[0].exigenciaDeEnvioChave).toBeUndefined();
+  });
+});

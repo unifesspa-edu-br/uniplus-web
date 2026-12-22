@@ -16,6 +16,9 @@
       <p>Estado: {{ retirada(exigencia.chave) ? 'retirado' : 'publicado' }}</p>
       <p>A quem se aplica: {{ publico(exigencia) }}</p>
       <p>Arquivo: {{ arquivo(exigencia) }}</p>
+      @if (envio(exigencia); as compartilhado) {
+        <p>{{ compartilhado }}</p>
+      }
       @if (composicao(exigencia.chave)) {
         <p>{{ composicao(exigencia.chave) }}</p>
       }
@@ -40,7 +43,7 @@
             nomeParaAcao(exigencia)
           "
           [disabled]="somenteConsultaDaExigencia(exigencia)"
-          (click)="alternarRetirada(exigencia)"
+          (click)="pedirRetirada(exigencia)"
         >
           {{ retirada(exigencia.chave) ? 'Desfazer a retirada' : 'Retirar' }}
         </button>
@@ -56,6 +59,9 @@
     >
       <p>{{ nome(exigencia) }} — incluído</p>
       <p>A quem se aplica: {{ publico(exigencia) }}</p>
+      @if (envio(exigencia); as compartilhado) {
+        <p>{{ compartilhado }}</p>
+      }
       <div aria-live="polite"><ui-recusa-do-campo [recusas]="recusas(exigencia.chave)" /></div>
     </div>
   }
@@ -113,5 +119,15 @@
   }
   @if (!publicadas().length && !novas().length && !anteriores().length) {
     <p>Nenhum documento nesta fase.</p>
+  }
+  @if (avisoDaConfirmacao()) {
+    <sel-confirmacao-da-remocao-do-documento
+      heading="Retirar documento"
+      acao="Retirar"
+      [(visivel)]="confirmacaoVisivel"
+      [texto]="avisoDaConfirmacao()"
+      [descricaoId]="'retirada-do-documento-' + fase().chave"
+      (confirmada)="confirmarRetirada()"
+    />
   }
 </section>

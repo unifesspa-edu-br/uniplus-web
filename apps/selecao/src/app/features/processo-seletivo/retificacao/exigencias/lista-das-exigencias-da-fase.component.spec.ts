@@ -33,7 +33,11 @@ const grupo = {
   voltaForaDoGrupo: false,
 };
 
-function preparar(podeEnviar = true, andamento = 'EM_ANDAMENTO') {
+function preparar(
+  podeEnviar = true,
+  andamento = 'EM_ANDAMENTO',
+  publicadas: readonly object[] = [exigencia],
+) {
   TestBed.configureTestingModule({
     imports: [ListaDasExigenciasDaFaseComponent],
     providers: [
@@ -50,7 +54,7 @@ function preparar(podeEnviar = true, andamento = 'EM_ANDAMENTO') {
   const documento = {
     ...base.documento,
     cronograma: { fases: [fase] },
-    documentosExigidos: { exigencias: [exigencia], regrasDeComprovacao: [] },
+    documentosExigidos: { exigencias: publicadas, regrasDeComprovacao: [] },
   } as DocumentoDaConfiguracao;
   edicao.abrir({ ...base, documento });
   edicao.registrarExigenciasRetiradasAntes(grupo.restauracao.exigencias);
@@ -81,6 +85,25 @@ describe('Lista das exigências da fase', () => {
     await Promise.resolve();
     expect(document.activeElement).toBe(botao);
     expect(edicao.documento()).toBe(documento);
+  });
+  it('pede confirmação para retirar a exigência em que outra envia o arquivo', () => {
+    const dependente = { ...exigencia, chave: 'd', exigenciaDeEnvioChave: 'a' };
+    const { tela, edicao } = preparar(true, 'EM_ANDAMENTO', [exigencia, dependente]);
+    const elemento = tela.nativeElement as HTMLElement;
+    expect(elemento.textContent).toContain('O arquivo enviado nesta vale também para DOC');
+    expect(elemento.textContent).toContain('Usa o arquivo enviado em DOC');
+
+    elemento.querySelector<HTMLButtonElement>('button[data-exigencia="a"]')?.click();
+    tela.detectChanges();
+
+    expect(edicao.alteracoesDasExigencias().retiradas).toEqual([]);
+    expect(elemento.textContent).toContain('usa o arquivo enviado em DOC');
+    const confirmar = Array.from(elemento.querySelectorAll<HTMLButtonElement>('ui-dialog button'));
+    confirmar.find((botao) => botao.textContent?.trim() === 'Retirar')?.click();
+    tela.detectChanges();
+    elemento.querySelector('dialog')?.dispatchEvent(new Event('close'));
+
+    expect(edicao.alteracoesDasExigencias().retiradas).toEqual(['a']);
   });
   it('restaura e desfaz o grupo inteiro', () => {
     const { tela, edicao } = preparar();

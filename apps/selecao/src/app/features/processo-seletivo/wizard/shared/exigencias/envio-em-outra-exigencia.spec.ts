@@ -4,6 +4,7 @@ import type { ExigenciaDeDocumento, RegraDeComprovacao } from '../../processo-se
 import {
   exigenciasCobradas,
   podemReceberOArquivo,
+  situacaoDoEnvio,
   usamOArquivoDe,
 } from './envio-em-outra-exigencia';
 import { semVinculoComAsRemovidas } from './composicao-das-regras';
@@ -127,5 +128,28 @@ describe('Aviso da retirada', () => {
       ' Histórico (2º de 3) e Histórico (3º de 3) usam o arquivo enviado nesta exigência; ' +
         'cada uma passará a pedir o próprio arquivo.',
     );
+  });
+});
+
+describe('Vínculo com exigência de outra fase', () => {
+  const aceito = (quantidadeDaDependente: number) => {
+    const lista = exigenciasCobradas({
+      regrasDeComprovacao: [
+        regra('usa', {}, { quantidadeMinima: quantidadeDaDependente }),
+        regra('recebe', { faseCodigo: 'ISENCAO' }),
+      ],
+      emTodasAsFases: [],
+    });
+    const envio = {
+      dependente: lista[0],
+      lista,
+      coletaInscricao: false,
+      formularioDe: () => 'INSCRICAO',
+    };
+    return situacaoDoEnvio(envio, 'recebe').indicadaAceita;
+  };
+
+  it('é aceito quando só a fase difere, e deixa de ser quando outra condição falha', () => {
+    expect([aceito(1), aceito(2)]).toEqual([true, false]);
   });
 });
