@@ -1,7 +1,7 @@
 <div tabindex="-1" [attr.data-ordem-da-recusa]="ordemDaRecusaDoBloco()">
   <ui-recusa-do-campo [recusas]="recusasDoBloco()" />
 </div>
-<ol>
+<ol class="ordem u-list u-list--ordered">
   @for (codigo of ordem(); track codigo; let indice = $index) {
     <li tabindex="-1" [attr.data-ordem-da-recusa]="ordensDasRecusas()[indice]?.[0]?.ordem">
       {{ codigo }}{{ rotulos()[codigo] ? ' — ' + rotulos()[codigo] : '' }}

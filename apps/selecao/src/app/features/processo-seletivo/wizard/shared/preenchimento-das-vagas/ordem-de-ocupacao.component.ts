@@ -7,6 +7,12 @@ import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
   standalone: true,
   imports: [RecusaDoCampoComponent],
   templateUrl: './ordem-de-ocupacao.component.html',
+  styles: `
+    /* O recuo comum das listas não comporta o marcador de dois algarismos, como o «10.». */
+    .ordem {
+      padding-inline-start: var(--space-7);
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrdemDeOcupacaoComponent {
