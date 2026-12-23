@@ -43,6 +43,7 @@ const ID_DO_TITULO = 'cfg-modalidade-titulo';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './modalidade.page.html',
+  host: { class: 'cfg-page' },
 })
 export class ModalidadePage {
   protected readonly store = inject(ModalidadeStore);

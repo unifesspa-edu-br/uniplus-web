@@ -1,16 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { dadoComOperadores, type ModalidadeDto } from '@uniplus/shared-data/configuracao';
 import { dadosParaLeitura, resumoDaRegra } from '@uniplus/shared-inscricao/formulario';
-import { DadoDirective, ListaDeDadosComponent } from '@uniplus/shared-ui/components';
+import {
+  AlertComponent,
+  DadoDirective,
+  ListaDeDadosComponent,
+} from '@uniplus/shared-ui/components';
 import { condicoesDaResposta } from '../../shared/contrato';
 import { RecusaDaLeituraComponent, type RecusaDaLeitura } from '../../shared/recusa-da-leitura';
 
 @Component({
   selector: 'cfg-modalidade-estrutura',
   standalone: true,
-  imports: [DadoDirective, ListaDeDadosComponent, RecusaDaLeituraComponent],
+  imports: [DadoDirective, ListaDeDadosComponent, RecusaDaLeituraComponent, AlertComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './modalidade-estrutura.component.html',
+  host: { class: 'cfg-page' },
 })
 export class ModalidadeEstruturaComponent {
   readonly modalidade = input.required<ModalidadeDto>();

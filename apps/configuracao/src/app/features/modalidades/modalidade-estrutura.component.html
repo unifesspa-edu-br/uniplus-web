@@ -1,6 +1,8 @@
 <section class="panel" aria-labelledby="cfg-modalidade-vagas">
-  <h2 id="cfg-modalidade-vagas" tabindex="-1">Vagas</h2>
-  <ui-lista-de-dados>
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-vagas" class="panel-head__title" tabindex="-1">Vagas</h2>
+  </div>
+  <ui-lista-de-dados class="panel-body">
     <ng-template uiDado rotulo="Natureza legal" [valor]="modalidade().naturezaLegal.rotulo" />
     <ng-template
       uiDado
@@ -16,8 +18,10 @@
 </section>
 
 <section class="panel" aria-labelledby="cfg-modalidade-remanejamento">
-  <h2 id="cfg-modalidade-remanejamento">Remanejamento</h2>
-  <ui-lista-de-dados>
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-remanejamento" class="panel-head__title">Remanejamento</h2>
+  </div>
+  <ui-lista-de-dados class="panel-body">
     <ng-template
       uiDado
       rotulo="Regra"
@@ -46,19 +50,25 @@
 </section>
 
 <section class="panel" aria-labelledby="cfg-modalidade-quem-concorre">
-  <h2 id="cfg-modalidade-quem-concorre" tabindex="-1">Quem concorre</h2>
-  @if (recusaDosDados(); as recusa) {
-    <cfg-recusa-da-leitura naoEncontrado="Dados das regras não encontrados" [recusa]="recusa" />
-  } @else {
-    <ui-lista-de-dados>
-      <ng-template uiDado rotulo="Regra de aplicabilidade" [valor]="quemConcorre()" />
-    </ui-lista-de-dados>
-  }
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-quem-concorre" class="panel-head__title" tabindex="-1">Quem concorre</h2>
+  </div>
+  <div class="panel-body">
+    @if (recusaDosDados(); as recusa) {
+      <cfg-recusa-da-leitura naoEncontrado="Dados das regras não encontrados" [recusa]="recusa" />
+    } @else {
+      <ui-lista-de-dados>
+        <ng-template uiDado rotulo="Regra de aplicabilidade" [valor]="quemConcorre()" />
+      </ui-lista-de-dados>
+    }
+  </div>
 </section>
 
 <section class="panel" aria-labelledby="cfg-modalidade-enquadramento">
-  <h2 id="cfg-modalidade-enquadramento">Enquadramento</h2>
-  <ui-lista-de-dados>
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-enquadramento" class="panel-head__title">Enquadramento</h2>
+  </div>
+  <ui-lista-de-dados class="panel-body">
     <ng-template
       uiDado
       rotulo="Ação no indeferimento"
@@ -67,5 +77,7 @@
     />
   </ui-lista-de-dados>
 </section>
-
-<p>A estrutura da modalidade é definida pelo sistema e não pode ser alterada aqui.</p>
+<ui-alert
+  variant="warning"
+  heading="A estrutura da modalidade é definida pelo sistema e não pode ser alterada aqui."
+/>
