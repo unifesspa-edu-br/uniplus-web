@@ -34,11 +34,8 @@
   <div class="panel-head">
     <h2 id="cfg-pedido-trilha">Trilha</h2>
   </div>
-  @if (trilha().length === 0) {
-    <div class="panel-body">
-      <cfg-trilha-de-acesso [eventos]="trilha()" legenda="Trilha do pedido" />
-    </div>
-  } @else {
+  <!-- A tabela encosta nas bordas do quadro; só o aviso de trilha vazia ganha o espaço interno. -->
+  <div [class.panel-body]="trilha().length === 0">
     <cfg-trilha-de-acesso [eventos]="trilha()" legenda="Trilha do pedido" />
-  }
+  </div>
 </section>

@@ -15,3 +15,9 @@
   margin: 0;
   color: var(--text-secondary);
 }
+
+.bancas__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

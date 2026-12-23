@@ -48,6 +48,17 @@ function tentarNovamente(tela: HTMLElement): void {
     ?.click();
 }
 
+function montarComAListaMudada() {
+  listar
+    .mockReturnValueOnce(of(sucesso([item], '</colecao?cursor=proximo>; rel="next"')))
+    .mockReturnValueOnce(of(sucesso([])))
+    .mockReturnValue(of(sucesso([item])));
+  const fixture = montar();
+  (fixture.nativeElement.querySelector('[data-pager="next"]') as HTMLButtonElement).click();
+  fixture.detectChanges();
+  return fixture;
+}
+
 describe('RascunhosImportadosComponent', () => {
   beforeEach(() => {
     listar.mockReset().mockReturnValue(of(sucesso([])));
@@ -100,13 +111,7 @@ describe('RascunhosImportadosComponent', () => {
   });
 
   it('retorna ao início e avisa quando a próxima página fica vazia', () => {
-    listar
-      .mockReturnValueOnce(of(sucesso([item], '</colecao?cursor=proximo>; rel="next"')))
-      .mockReturnValueOnce(of(sucesso([])))
-      .mockReturnValue(of(sucesso([item])));
-    const fixture = montar();
-    (fixture.nativeElement.querySelector('[data-pager="next"]') as HTMLButtonElement).click();
-    fixture.detectChanges();
+    const fixture = montarComAListaMudada();
     expect(listar).toHaveBeenLastCalledWith({ cursor: undefined, direction: undefined, limit: 50 });
     expect(fixture.nativeElement.textContent).toContain('A lista mudou');
     expect(fixture.nativeElement.querySelector('tbody tr')).not.toBeNull();
@@ -329,5 +334,53 @@ describe('RascunhosImportadosComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('[role="alert"]')).toHaveLength(1);
     expect(fixture.nativeElement.textContent).toContain('uniplus.selecao.indisponivel');
+  });
+
+  it('sem aviso a mostrar, não põe corpo de quadro entre o cabeçalho e a tabela', () => {
+    listar.mockReturnValue(of(sucesso([item])));
+    const tela = montar().nativeElement as HTMLElement;
+
+    expect(tela.querySelector('tbody tr')).toBeTruthy();
+    expect(tela.querySelector('.panel-body')).toBeNull();
+  });
+
+  it('dá espaço interno ao aviso de que a lista mudou, e não à tabela', () => {
+    const tela = montarComAListaMudada().nativeElement as HTMLElement;
+
+    expect(tela.querySelector('.panel-body > [role="status"]')?.textContent).toContain(
+      'A lista mudou',
+    );
+    expect(tela.querySelector('.panel-body table, .panel-body ui-list-footer')).toBeNull();
+  });
+
+  it('dá espaço interno ao aviso de falha e à nova tentativa, e não à tabela', () => {
+    listar.mockReturnValue(of(sucesso([item])));
+    obter.mockReturnValue(of(falha(503, 'uniplus.unidade.indisponivel')));
+    const tela = montar().nativeElement as HTMLElement;
+
+    const corpo = tela.querySelector('.panel-body');
+    expect(corpo?.querySelector('[role="alert"]')).toBeTruthy();
+    expect(corpo?.querySelector('.list-state__retry > button')?.textContent).toContain(
+      'Tentar de novo',
+    );
+    expect(corpo?.querySelector('table, ui-list-footer')).toBeNull();
+  });
+
+  it('retira o espaço quando a falha passa, sem recriar a região da situação', async () => {
+    listar.mockReturnValue(of(sucesso([item])));
+    obter.mockReturnValue(of(falha(503, 'uniplus.unidade.indisponivel')));
+    const fixture = montar();
+    const tela = fixture.nativeElement as HTMLElement;
+    const situacao = tela.querySelector('ui-situacao-da-nova-tentativa');
+    expect(situacao?.closest('.panel-body')).toBeTruthy();
+
+    recuperarUnidades();
+    tentarNovamente(tela);
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(tela.querySelector('.panel-body')).toBeNull();
+    });
+    expect(tela.querySelector('ui-situacao-da-nova-tentativa')).toBe(situacao);
   });
 });

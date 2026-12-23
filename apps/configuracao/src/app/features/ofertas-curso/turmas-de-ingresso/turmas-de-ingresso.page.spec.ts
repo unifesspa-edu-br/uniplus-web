@@ -49,6 +49,14 @@ describe('TurmasDeIngressoPage', () => {
     ]);
   });
 
+  it('põe os dados da oferta no corpo do quadro, com o espaço interno', async () => {
+    pagina = await abrirTurmas();
+    await pagina.responder();
+
+    const quadro = pagina.raiz.querySelector('[aria-labelledby="cfg-turmas-oferta"]');
+    expect(quadro?.querySelector(':scope > .panel-body > ui-lista-de-dados dl')).toBeTruthy();
+  });
+
   it('quem mantém ofertas pode voltar à lista delas', async () => {
     pagina = await abrirTurmas();
     await pagina.responder();

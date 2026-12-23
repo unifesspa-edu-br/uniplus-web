@@ -3,14 +3,11 @@
     <h2 id="titulo-lista-modelos" tabindex="-1">Modelos de documento</h2>
     <a class="btn btn--primary" routerLink="novo">Cadastrar modelo</a>
   </div>
-  <div class="panel-body">
-    <p role="status">
-      @if (carregando()) {
-        Carregando modelos de documento.
-      } @else if (!leitura().visivel() && !modelos().length) {
-        Nenhum modelo de documento {{ temFiltro() ? 'encontrado' : 'cadastrado' }}.
-      }
-    </p>
+  <div
+    [class.panel-body]="anuncio() || leitura().visivel()"
+    [class.cfg-bloco]="anuncio() && leitura().visivel()"
+  >
+    <p role="status">{{ anuncio() }}</p>
     <ui-falha-de-leitura
       titulo="Não foi possível carregar os modelos de documento"
       [leitura]="leitura()"

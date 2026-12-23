@@ -35,6 +35,11 @@
   font-weight: var(--weight-bold);
 }
 
+/* Conteúdo do quadro que não é tabela nem paginação: o mesmo espaço lateral do cabeçalho. */
+.panel .panel-body {
+  padding: var(--space-4) var(--space-5);
+}
+
 .list-count {
   padding: 2px 10px;
   color: var(--text-secondary);
@@ -43,9 +48,4 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
-}
-
-/* Conteúdo que não é tabela nem paginação: o mesmo respiro lateral do cabeçalho. */
-.panel-body {
-  padding: var(--space-4) var(--space-5);
 }

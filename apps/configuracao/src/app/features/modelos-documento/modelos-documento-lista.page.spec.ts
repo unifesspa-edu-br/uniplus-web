@@ -27,6 +27,7 @@ describe('lista de modelos de documento', () => {
     store.filtros.set({});
     store.proximoCursor.set('cursor-2');
     store.problemaDaLista.set(null);
+    store.carregando.set(false);
     store.acessoNegado.set(false);
     tipos.erro.set(false);
     vi.clearAllMocks();
@@ -143,6 +144,45 @@ describe('lista de modelos de documento', () => {
     fixture.nativeElement.querySelector('[data-pager="prev"]').click();
     expect(store.paginaAnterior).toHaveBeenCalledOnce();
     expect(store.anteriorCursor()).toBeNull();
+  });
+
+  const quadroDaLista = (tela: HTMLElement): HTMLElement | null =>
+    tela.querySelector('[aria-labelledby="titulo-lista-modelos"]');
+
+  it('dá espaço interno ao aviso de lista vazia', async () => {
+    store.modelos.set([]);
+    const fixture = await montar(ModelosDocumentoPage);
+    const anuncio = quadroDaLista(fixture.nativeElement)?.querySelector('p[role="status"]');
+    expect(anuncio?.textContent).toContain('Nenhum modelo de documento cadastrado.');
+    expect(anuncio?.closest('.panel-body')).toBeTruthy();
+    expect(anuncio?.closest('.cfg-bloco')).toBeNull();
+  });
+
+  it('dá espaço interno ao aviso de falha da leitura', async () => {
+    store.problemaDaLista.set(problemaModelo());
+    const fixture = await montar(ModelosDocumentoPage);
+    const aviso = quadroDaLista(fixture.nativeElement)?.querySelector('ui-falha-de-leitura');
+    expect(aviso?.querySelector('[role="alert"]')).toBeTruthy();
+    expect(aviso?.closest('.panel-body')).toBeTruthy();
+    expect(aviso?.closest('.cfg-bloco')).toBeNull();
+  });
+
+  it('com o anúncio de carga e a falha juntos, usa um só corpo de quadro', async () => {
+    store.problemaDaLista.set(problemaModelo());
+    store.carregando.set(true);
+    const fixture = await montar(ModelosDocumentoPage);
+    const corpos = quadroDaLista(fixture.nativeElement)?.querySelectorAll('.panel-body');
+    expect(corpos?.length).toBe(1);
+    expect(corpos?.[0].textContent).toContain('Carregando modelos de documento.');
+    expect(corpos?.[0].querySelector('ui-falha-de-leitura [role="alert"]')).toBeTruthy();
+    expect(corpos?.[0].classList).toContain('cfg-bloco');
+  });
+
+  it('com a tabela na tela e sem aviso, não abre faixa vazia no quadro', async () => {
+    const fixture = await montar(ModelosDocumentoPage);
+    const quadro = quadroDaLista(fixture.nativeElement);
+    expect(quadro?.querySelector('table')).toBeTruthy();
+    expect(quadro?.querySelector('.panel-body')).toBeNull();
   });
 
   it('carrega as três páginas de forma preguiçosa', async () => {
