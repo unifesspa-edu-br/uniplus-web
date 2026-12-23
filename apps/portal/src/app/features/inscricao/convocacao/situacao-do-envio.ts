@@ -112,6 +112,7 @@ function encerradoSemEnvio({ fimDoEnvio }: FormularioDaConvocacaoResumoDto): Sit
   };
 }
 
+/** Data e hora no fuso da Unifesspa, com o fuso escrito. */
 export function instantePorExtenso(instante: string): string {
   return formatarDataComFuso(instante, HORARIO_DA_UNIFESSPA);
 }

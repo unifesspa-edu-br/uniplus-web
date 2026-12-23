@@ -17,6 +17,7 @@ import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { RELOGIO } from '@uniplus/shared-core/relogio';
 import {
+  type ConsultaDeVinculoDto,
   type ConvocacaoDaInscricaoDto,
   type FormularioApresentadoDoProcessoDto,
   type FormularioDaConvocacaoDto,
@@ -25,6 +26,7 @@ import {
   OperadorCodigo,
   type ReciboDaConvocacaoDto,
   SELECAO_BASE_PATH,
+  SituacaoDaConsultaDeVinculoCodigo,
   SituacaoDoPrazoDeEnvioCodigo,
   SituacaoDoPreenchimentoCodigo,
 } from '@uniplus/shared-data/selecao';
@@ -89,6 +91,32 @@ export const comEnvio = (
   aceitaRascunho: false,
   numeroDoUltimoComprovante: 1,
 });
+
+/** 22h de 29 de janeiro em Belém, já dia 30 em UTC. */
+const CONSULTADA_EM = '2027-01-30T01:00:00+00:00';
+
+const ROTULO_DO_VINCULO: Readonly<Record<SituacaoDaConsultaDeVinculoCodigo, string>> = {
+  NAO_SE_APLICA: 'Não se aplica',
+  PENDENTE: 'Ainda não verificado',
+  COM_VINCULO: 'Com vínculo',
+  SEM_VINCULO: 'Sem vínculo',
+};
+
+/** A consulta como a API a devolve; a pendente aceita a verificação, salvo ajuste. */
+export function consultaDeVinculo(
+  codigo: SituacaoDaConsultaDeVinculoCodigo,
+  ajustes: Partial<ConsultaDeVinculoDto> = {},
+): ConsultaDeVinculoDto {
+  const comResultado =
+    codigo === SituacaoDaConsultaDeVinculoCodigo.COM_VINCULO ||
+    codigo === SituacaoDaConsultaDeVinculoCodigo.SEM_VINCULO;
+  return {
+    situacao: { codigo, rotulo: ROTULO_DO_VINCULO[codigo] },
+    consultadaEm: comResultado ? CONSULTADA_EM : null,
+    podeVerificar: codigo === SituacaoDaConsultaDeVinculoCodigo.PENDENTE,
+    ...ajustes,
+  };
+}
 
 const HABILITACAO: FormularioApresentadoDoProcessoDto = {
   ...comFormulario(FORMULARIO_DE_INSCRICAO_MOCK, { titulo: 'Habilitação' }),
@@ -198,6 +226,11 @@ export class CenarioDaConvocacao {
 
   pedidoDeEnviar(convocacaoId = PEDIDO.convocacaoId): TestRequest {
     const url = `${LISTA}/${convocacaoId}/formularios/HABILITACAO/envio`;
+    return this.http.expectOne({ method: 'POST', url });
+  }
+
+  pedidoDeVerificar(convocacaoId = PEDIDO.convocacaoId): TestRequest {
+    const url = `${LISTA}/${convocacaoId}/consulta-de-vinculo`;
     return this.http.expectOne({ method: 'POST', url });
   }
 

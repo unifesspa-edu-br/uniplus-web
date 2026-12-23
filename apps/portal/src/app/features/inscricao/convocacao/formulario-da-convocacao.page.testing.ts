@@ -142,6 +142,10 @@ export class PaginaDaConvocacao {
     );
   }
 
+  avisoDoVinculo(): HTMLElement | null {
+    return this.tela.querySelector('[role="group"][aria-label="Vínculo de graduação"]');
+  }
+
   anuncios(): string {
     return [...this.tela.querySelectorAll('ui-regiao-de-aviso')].map(semEspacos).join(' ');
   }
