@@ -108,7 +108,8 @@ npx nx serve selecao > /tmp/uniplus-selecao-serve.log 2>&1 &
 SELECAO_PID=$!
 
 echo "→ Subindo Portal (porta 4202)..."
-npx nx serve portal > /tmp/uniplus-portal-serve.log 2>&1 &
+# Sem a troca de módulos a quente: a janela do termo precisa ser baixada só quando usada.
+npx nx serve portal --hmr=false > /tmp/uniplus-portal-serve.log 2>&1 &
 PORTAL_PID=$!
 
 echo -n "→ Aguardando apps ficarem prontas"
