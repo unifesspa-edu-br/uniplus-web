@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -49,7 +50,11 @@ function novoFormulario() {
     fim: new FormControl('', { nonNullable: true, validators: Validators.required }),
     motivo: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(TAMANHO_MAXIMO_DO_MOTIVO)],
+      validators: [
+        Validators.pattern(/\S/),
+        Validators.required,
+        Validators.maxLength(TAMANHO_MAXIMO_DO_MOTIVO),
+      ],
     }),
   });
 }
@@ -82,7 +87,6 @@ export class AdiarChamadaDialogComponent {
   protected readonly fraseDaOperacao = 'Aguarde o adiamento terminar.';
   protected readonly idDoCorpo = `ing-adiar-chamada-${++semente}`;
   protected readonly formulario = novoFormulario();
-  protected readonly visivel = signal(false);
   private readonly tentou = signal(false);
 
   private readonly api = inject(ChamadasApi);
@@ -91,6 +95,11 @@ export class AdiarChamadaDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly chamadaId = computed(() => this.chamada().chamadaId);
+  /** Fecha sozinho quando a chamada muda: o que está preenchido é da anterior. */
+  protected readonly visivel = linkedSignal({
+    source: () => this.chamadaId(),
+    computation: () => false,
+  });
   protected readonly pedido = computed(() => {
     this.chamadaId();
     return untracked(() => new PedidoIncerto(identificacaoDoPedido));

@@ -71,6 +71,25 @@ describe('AdiarChamadaDialogComponent', () => {
     tela.api.expectNone(ROTA_DO_ADIAMENTO);
   });
 
+  it('não aceita motivo só com espaços', async () => {
+    await preencher('2027-02-04T18:00', '   ');
+    await enviar();
+
+    expect(tela.texto()).toContain('Informe o motivo, com até 500 caracteres.');
+    tela.api.expectNone(ROTA_DO_ADIAMENTO);
+  });
+
+  it('fecha quando a tela passa a mostrar outra chamada', async () => {
+    tela.fixture.componentRef.setInput('chamada', {
+      processoSeletivoId: PROCESSO_ID,
+      faseId: FASE_ID,
+      chamadaId: 'outra',
+    });
+    await tela.propagar();
+
+    expect(tela.host.querySelector('dialog')?.hasAttribute('open')).toBe(false);
+  });
+
   it('envia o novo fim no horário de Belém, com a chave de idempotência, e avisa quem mostra', async () => {
     await preencher('2027-02-04T18:00', '  Falta de energia  ');
     await enviar();
