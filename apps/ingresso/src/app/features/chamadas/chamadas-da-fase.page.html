@@ -9,7 +9,9 @@
   [leitura]="leitura"
   naoEncontrada="Não encontramos esta fase, ou ela não está entre as que você acompanha."
 />
-@if (leitura.situacao() === 'lida') { @if (chamadas().length === 0) {
+@if (leitura.situacao() === 'lida') { @if (podePublicar) {
+<p><a class="btn btn--primary" routerLink="nova">Preparar chamada</a></p>
+} @if (chamadas().length === 0) {
 <ui-empty-state heading="Nenhuma chamada publicada" />
 } @else {
 <div class="table-responsive">

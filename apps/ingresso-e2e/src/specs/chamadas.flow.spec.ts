@@ -104,6 +104,39 @@ test.describe('chamadas do Ingresso', () => {
     await expect(page).toHaveURL(/acesso-negado/);
   });
 
+  test('prepara a chamada por teclado e mostra os totais, sem rolagem em 320 px', async ({
+    page,
+  }) => {
+    await mockPermissoesEfetivas(page, [...PERMISSOES_DA_CONSULTA, 'ingresso:chamadas:publicar']);
+    await page.goto(ENDERECO_DA_FASE);
+    await tabularAte(page, page.getByRole('link', { name: 'Preparar chamada' }));
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('heading', { name: 'Totais da 2ª chamada' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /Medicina/ })).toBeVisible();
+    await semViolacoes(page);
+
+    const numero = page.getByLabel('Número da chamada');
+    await tabularAte(page, numero);
+    await numero.fill('0');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Informe um número inteiro a partir de 1.')).toBeVisible();
+    await expect(numero).toBeFocused();
+    await numero.fill('3');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Totais da 3ª chamada' })).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 720 });
+    expect(await horizontalOverflow(page)).toEqual([]);
+  });
+
+  test('sem consultar chamadas, quem publica não abre a preparação', async ({ page }) => {
+    await mockPermissoesEfetivas(page, ['ingresso:chamadas:publicar']);
+
+    await page.goto(`${ENDERECO_DA_FASE}/nova`);
+
+    await expect(page).toHaveURL(/acesso-negado/);
+  });
+
   test('adia o fim do envio por teclado, com o pedido no horário de Belém', async ({ page }) => {
     await page.clock.setFixedTime('2027-02-03T12:00:00Z');
     await mockPermissoesEfetivas(page, [...PERMISSOES_DA_CONSULTA, 'ingresso:chamadas:publicar']);
