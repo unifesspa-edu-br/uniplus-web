@@ -1,4 +1,5 @@
 import { responderConsultaDeEdicoes } from './edicoes-do-enem';
+import { SITUACAO_DA_IMPORTACAO } from './fim-da-importacao';
 import {
   ROTA_DO_ARQUIVO_DA_PARTE,
   envio,
@@ -31,6 +32,7 @@ const CORS = {
 };
 
 const NS = 'uniplus.selecao.notas_do_enem.';
+const ROTA_DA_SITUACAO = `/api/selecao/processos-seletivos/${PROCESSO_ID}/etapas/${ETAPA_ID}/confirmacoes-da-importacao-das-notas`;
 const ROTA_DE_CAPACIDADES = /^\/api\/selecao\/processos-seletivos\/[^/]+\/capacidades-na-banca$/;
 export const CAPACIDADES_PADRAO: CapacidadesNaBancaDto = {
   resolverConflitoDoInep: true,
@@ -340,6 +342,7 @@ function rotasDeConsultaDoProcesso(requisicao: Request, cenario: Cenario) {
     [`/api/selecao/processos-seletivos/${PROCESSO_ID}/snapshot-vigente`]: () =>
       responderSnapshot(cenario),
     '/api/selecao/leiautes-de-arquivo-do-inep': () => responderLeiautes(requisicao, cenario),
+    [ROTA_DA_SITUACAO]: () => json(SITUACAO_DA_IMPORTACAO),
   };
 }
 
