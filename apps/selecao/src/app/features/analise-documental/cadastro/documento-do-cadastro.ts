@@ -18,6 +18,7 @@ export interface DocumentoDoCadastro {
   /** A situação de entrega por escrito. */
   readonly entrega: string;
   readonly semAcesso: boolean;
+  readonly soParaConferir: boolean;
   readonly arquivos: readonly ArquivoDoDocumentoDto[];
 }
 
@@ -36,6 +37,7 @@ function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
     titulo: pessoa ? `${exigencia}, ${pessoa.rotulo}` : exigencia,
     entrega: entregaPorEscrito(item),
     semAcesso: item.situacao.codigo === SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
+    soParaConferir: item.soParaConferir === true,
     arquivos: item.arquivos ?? [],
   };
 }

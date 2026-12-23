@@ -34,6 +34,11 @@ export interface ItemDoCadastroDto {
   readonly dispensada: boolean;
   /** Ainda não se sabe se a exigência vale para a pessoa. */
   readonly indefinida?: boolean;
+  /**
+   * Foto, laudo, exame ou documento ainda sem etapa: vem sem `itemId` e não se decide. Ausente
+   * enquanto a API não o informa.
+   */
+  readonly soParaConferir?: boolean;
   /** Só no documento entregue: o último envio que o trouxe, que pode ser de convocação anterior. */
   readonly envio?: { readonly enviadoEm: string };
   /** Fala da entrega, não do julgamento. */

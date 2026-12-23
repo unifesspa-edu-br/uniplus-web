@@ -131,6 +131,23 @@ describe('decisão dos documentos', () => {
     expect(tela.documento('Laudo').querySelectorAll('input')).toHaveLength(0);
   });
 
+  it('o documento só para conferir aparece à parte e não impede o parecer, mesmo sem acesso', async () => {
+    const foto = item({
+      itemId: undefined,
+      soParaConferir: true,
+      exigencia: { id: 'x4', nome: 'Foto' },
+      situacao: { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acesso' },
+      arquivos: undefined,
+    });
+    await tela.abrir(cadastroAberto({ itens: [RENDA, foto] }));
+
+    expect(grupos()[0]).toBe('Ainda não analisados (1)');
+    expect(tela.texto()).toContain('Só para conferir');
+    expect(tela.texto()).not.toContain('Exigências sem documento a decidir');
+    expect(tela.documento('Foto').querySelectorAll('input')).toHaveLength(0);
+    expect(tela.botao('Registrar parecer').getAttribute('aria-disabled')).toBeNull();
+  });
+
   it('a lista de conferência liga cada opção ao texto do item e some quando não há', async () => {
     await tela.abrir(
       cadastroAberto({ itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível' }] }),
