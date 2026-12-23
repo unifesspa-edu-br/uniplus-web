@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   aceitar,
   atualizar,
@@ -10,8 +10,19 @@ import {
   prepararPublicacao,
   rascunho,
   recusar,
+  recusarComCausas,
   repetir,
 } from './apoio-da-tela-de-publicacao.testing';
+
+const CAUSAS = [
+  { field: '/primeiro', code: 'UM', message: 'Primeira causa' },
+  { field: '/segundo', code: 'DOIS', message: 'Segunda causa' },
+];
+
+function textos(raiz: Element | null, seletor: string): string[] {
+  const itens = raiz?.querySelectorAll(seletor) ?? [];
+  return [...itens].map((item) => item.textContent?.trim() ?? '');
+}
 
 describe('publicação do rascunho pela tela', () => {
   it.each([true, false])('navega após publicação com leitura da versão %s', async (versao) => {
@@ -53,6 +64,23 @@ describe('publicação do rascunho pela tela', () => {
     recarregarRascunho(tela);
     await atualizar(tela);
     expect((tela.elemento.querySelector('#rev-numero') as HTMLInputElement).value).toBe('123');
+  });
+
+  it('recusa 422 com causas leva o foco à caixa e mostra cada uma nela e em Onde corrigir', async () => {
+    const tela = await prepararPublicacao();
+    await recusarComCausas(tela, await enviar(tela), CAUSAS);
+    const caixa = tela.elemento.querySelector('#pendencias-da-publicacao');
+    await vi.waitFor(() => expect(document.activeElement).toBe(caixa));
+    const esperadas = ['Primeira causa', 'Segunda causa'];
+    expect(textos(caixa, 'li')).toEqual([
+      'Primeira causa (código UM)',
+      'Segunda causa (código DOIS)',
+    ]);
+    const ondeCorrigir = tela.elemento.querySelector('sel-recusas-da-publicacao');
+    expect(textos(ondeCorrigir, 'li .field__error > span:first-child')).toEqual(esperadas);
+    for (const causa of esperadas) {
+      expect(tela.elemento.textContent?.split(causa)).toHaveLength(3);
+    }
   });
 
   it('repetir com 201 confirma e navega', async () => {

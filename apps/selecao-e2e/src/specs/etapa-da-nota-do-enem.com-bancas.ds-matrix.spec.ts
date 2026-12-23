@@ -8,11 +8,11 @@ import {
   abrirOCronogramaDasBancas,
   acrescentarBanca,
   bancaDaLista,
+  conferirACausaNaCaixaENoLugar,
   conferirATela,
   daEtapa,
   gravarOCronograma,
   listaDaEtapa,
-  vezesNaPagina,
 } from '../support/passo-das-bancas';
 import { publicarPelaRevisao, simularOQuadroDeVagas } from '../support/publicacao-do-processo';
 
@@ -89,9 +89,8 @@ test.describe('Etapa da nota do ENEM com bancas — matriz DS @ds', () => {
     await page.getByRole('button', { name: `Ir ao campo da causa 1: ${mensagem}` }).click();
 
     const lista = listaDaEtapa(page);
-    await expect(lista.getByText(mensagem)).toBeVisible();
     await expect(lista.locator('#cr-etapa-bancas-erro-0')).toBeFocused();
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await conferirACausaNaCaixaENoLugar(page, lista, mensagem, codigo);
     await conferirATela(page, lista);
   });
 });
