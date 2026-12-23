@@ -24,14 +24,17 @@ function mensagens(impedimentos: readonly ImpedimentoDaPreAnaliseDto[]): readonl
 }
 
 function apontaPonto(impedimento: ImpedimentoDaPreAnaliseDto): boolean {
-  return CAMPOS_DO_PONTO.some((campo) => impedimento[campo] !== undefined);
+  return CAMPOS_DO_PONTO.some((campo) => !!impedimento[campo]);
 }
 
-/** O campo que o impedimento não traz não restringe; o item da lista não é ponto de pedido. */
+/**
+ * O campo que o impedimento não traz, ausente ou nulo, não restringe; o item da lista não é ponto
+ * de pedido.
+ */
 function valeParaPonto(impedimento: ImpedimentoDaPreAnaliseDto, ponto: PontoEnviado): boolean {
-  if (impedimento.chave !== undefined) return false;
+  if (impedimento.chave) return false;
   return CAMPOS_DO_PONTO.every(
-    (campo) => impedimento[campo] === undefined || impedimento[campo] === ponto[campo],
+    (campo) => !impedimento[campo] || impedimento[campo] === ponto[campo],
   );
 }
 
@@ -50,9 +53,7 @@ export function pedidoEncerrado(pre: PreAnaliseDoCadastroDto, ponto: PontoEnviad
 
 /** Os motivos que valem para qualquer pedido do cadastro. */
 export function motivosGeraisDoPedido(pre: PreAnaliseDoCadastroDto): readonly string[] {
-  const doCadastro = pre.impedimentosDoPedido.filter(
-    (i) => !apontaPonto(i) && i.chave === undefined,
-  );
+  const doCadastro = pre.impedimentosDoPedido.filter((i) => !apontaPonto(i) && !i.chave);
   if (doCadastro.length > 0 || pre.podeRegistrarPedido) return mensagens(doCadastro);
   return pre.impedimentosDoPedido.length > 0 ? [] : [SEM_PEDIDO];
 }
@@ -73,7 +74,7 @@ export function motivosDoPonto(
 /** O item sem marcação não entra: a tela o confere com o que está marcado agora. */
 export function motivosParaNaoConcluir(pre: PreAnaliseDoCadastroDto): readonly string[] {
   if (pre.podeConcluir) return [];
-  const doAto = pre.impedimentosDaConclusao.filter((i) => i.chave === undefined);
+  const doAto = pre.impedimentosDaConclusao.filter((i) => !i.chave);
   if (doAto.length > 0) return mensagens(doAto);
   return pre.impedimentosDaConclusao.length > 0 ? [] : [SEM_CONCLUIR];
 }
