@@ -59,7 +59,7 @@ const REENVIADO: ItemDoPedidoDeReenvioDto = {
   recebidoEm: '2027-02-03T15:05:00Z',
   numeroDoComprovante: COMPROVANTE_DO_REENVIO,
 };
-const PEDIDO: PedidoDeReenvioDto = {
+export const PEDIDO: PedidoDeReenvioDto = {
   pedidoId: '0199e000-0000-7000-8000-0000000000a1',
   formularioCodigo: 'HABILITACAO',
   formularioTitulo: 'Habilitação',
@@ -67,7 +67,7 @@ const PEDIDO: PedidoDeReenvioDto = {
   fimDoPrazo: '2027-02-04T21:00:00Z',
   itens: [ITEM],
 };
-const RECIBO: ReciboDoReenvioDto = {
+export const RECIBO: ReciboDoReenvioDto = {
   pedidoId: PEDIDO.pedidoId,
   formularioCodigo: PEDIDO.formularioCodigo,
   numeroInscricao: '2027000123',
@@ -131,6 +131,19 @@ export async function simularPedidos(
 ): Promise<void> {
   await simularFormularioGuardado(page, guardado);
   await simularEnvioDeDocumentos(page, guardado);
+  await simularRespostasAosPedidos(page, guardado);
+}
+
+/** O que a API simulada diz dos pedidos e faz com o reenvio deles. */
+interface PedidosGuardados {
+  responderAosPedidos(): RespostaDaApi;
+  reenviar(rota: Route): RespostaDaApi;
+}
+
+export async function simularRespostasAosPedidos(
+  page: Page,
+  guardado: PedidosGuardados,
+): Promise<void> {
   await page.route(CAMINHO_DOS_PEDIDOS, (rota) => responder(rota, guardado.responderAosPedidos()));
   await page.route(CAMINHO_DO_REENVIO, (rota) => responder(rota, guardado.reenviar(rota)));
 }
@@ -138,11 +151,19 @@ export async function simularPedidos(
 /** Abre a página pelo endereço dela, com login real e a API simulada com um pedido em aberto. */
 export async function abrirPedidosDeReenvio(page: Page): Promise<FormularioComPedido> {
   const guardado = new FormularioComPedido();
+  await abrirPaginaDosPedidos(page, () => simularPedidos(page, guardado));
+  return guardado;
+}
+
+/** @param simular o que a API responde do formulário e dos pedidos, antes de a página pedir. */
+export async function abrirPaginaDosPedidos(
+  page: Page,
+  simular: () => Promise<void>,
+): Promise<void> {
   await simularMinhasInscricoes(page, [inscricaoSimulada(true)], [CONVOCACAO_SIMULADA]);
-  await simularPedidos(page, guardado);
+  await simular();
   await page.goto(CAMINHO_DA_PAGINA);
   await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
     expectRedirectTo: new RegExp(CAMINHO_DA_PAGINA),
   });
-  return guardado;
 }
