@@ -9,6 +9,7 @@ import type {
 
 import { reservasComAsChavesDe, type ReservasDeChaves } from '../wizard/documento/chaves-tomadas';
 import type { EdicaoDoDocumento } from '../wizard/documento/edicoes/secao-do-documento';
+import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { versoesDiferentes } from '../wizard/shared/comparacao-de-versoes-do-processo';
 import { campoDoInstante } from '../wizard/shared/fuso-institucional';
 import {
@@ -28,6 +29,7 @@ import {
 import { documentoComAsExigencias } from './exigencias/documento-com-as-exigencias';
 import { contextoDosNomes } from './contexto-dos-nomes-da-retificacao';
 import { documentoComCarga } from './configuracao-preparada/documento-com-carga';
+import { comNomesDasFases, nomesDosTiposDeFase } from './configuracao-preparada/nomes-das-fases';
 import { reaplicarInclusoes } from './configuracao-preparada/reaplicacao-das-inclusoes';
 import type { InclusaoEmConflito } from './configuracao-preparada/conflitos-com-edicao';
 import { recuperarInclusao } from './configuracao-preparada/recuperacao-de-inclusao';
@@ -61,6 +63,7 @@ export class RetificacaoEmEdicao {
   readonly entradasInvalidas =
     inject(EntradasInvalidasDaRetificacao, { optional: true }) ??
     new EntradasInvalidasDaRetificacao();
+  private readonly catalogoDeFases = inject(CatalogoDeFases, { optional: true });
   readonly revisaoDaEdicao = signal(0);
   readonly faseDasExigenciasNovas = signal('');
   readonly base = signal<VersaoBaseDaRetificacao | null>(null);
@@ -79,13 +82,24 @@ export class RetificacaoEmEdicao {
     if (!documento || this.arquivoCompleto()) return documento;
     return documentoComAsExigencias(documento, this.alteracoesDasExigencias());
   });
+  private readonly nomesDasFases = computed(() =>
+    nomesDosTiposDeFase(this.catalogoDeFases?.fases() ?? [], this.base()?.documento),
+  );
+  /** A configuração em edição com os nomes que o arquivo não traz. Nunca é a que se envia. */
+  readonly documentoParaMostrar = computed(() => {
+    const documento = this.documento();
+    return documento && this.comNomes(documento);
+  });
   private readonly exigenciasRetiradasAntes = signal<readonly DocumentoDaConfiguracaoExigencia[]>(
     [],
   );
   readonly contextoDoNomeDasExigencias = computed(() => {
     const base = this.base()?.documento;
-    return contextoDosNomes(base, this.documento(), this.exigenciasRetiradasAntes());
+    return contextoDosNomes(base, this.documentoParaMostrar(), this.exigenciasRetiradasAntes());
   });
+  comNomes(documento: DocumentoDaConfiguracao): DocumentoDaConfiguracao {
+    return this.arquivoCompleto() ? comNomesDasFases(documento, this.nomesDasFases()) : documento;
+  }
   registrarExigenciasRetiradasAntes(exigencias: readonly DocumentoDaConfiguracaoExigencia[]): void {
     this.exigenciasRetiradasAntes.set(exigencias);
   }
@@ -111,16 +125,20 @@ export class RetificacaoEmEdicao {
 
   readonly alteracoes = computed(() => {
     const base = this.base();
-    const documento = this.documento();
+    const documento = this.documentoParaMostrar();
     return base && documento ? datasAlteradas(base.documento, documento) : [];
   });
 
   /** O documento difere da base ou veio de um arquivo. Edição desfeita volta a `false`. */
-  readonly alterada = computed(() => {
+  readonly alterada = computed(
+    () => this.arquivoCompleto() || this.alteradaAlemDe((publicado) => publicado),
+  );
+
+  /** O documento difere da base depois de aplicada a ela a mudança que não conta. */
+  alteradaAlemDe(mudanca: EdicaoDoDocumento): boolean {
     const base = this.base();
-    if (base === null) return false;
-    return this.arquivoCompleto() || versoesDiferentes(this.documento(), base.documento);
-  });
+    return base !== null && versoesDiferentes(this.documento(), mudanca(base.documento));
+  }
 
   /** Começa a edição sobre uma versão lida, descartando o que havia. */
   abrir(base: VersaoBaseDaRetificacao): void {
