@@ -73,6 +73,13 @@
 .filter-bar__alternar[aria-expanded='true'] > .filter-bar__seta {
   transform: rotate(90deg);
 }
+@media (forced-colors: active) {
+  /* O contraste forçado pinta as bordas transparentes, e o triângulo viraria um retângulo. */
+  .filter-bar__seta {
+    border-top-color: Canvas;
+    border-bottom-color: Canvas;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .filter-bar__seta {
     transition: none;
