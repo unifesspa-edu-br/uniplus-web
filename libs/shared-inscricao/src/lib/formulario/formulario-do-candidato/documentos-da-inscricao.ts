@@ -1,5 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 
 import { AlertComponent } from '@uniplus/shared-ui/components';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
@@ -11,8 +19,13 @@ import {
 } from './envio-de-documentos';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
 import { ListaDeDocumentosComponent } from '../lista-de-documentos/lista-de-documentos';
-import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
-import { type DocumentoNaTela, type ItemDeComprovacao } from './regras-de-documentos';
+import { AGUARDE_A_VERIFICACAO, chaveDaExigencia } from './documentos-avaliados';
+import {
+  type DocumentoNaTela,
+  type ExigenciaPedida,
+  exigenciasPedidas,
+  type ItemDeComprovacao,
+} from './regras-de-documentos';
 import { textoDoGrupo } from './textos-das-regras-de-documentos';
 import type { AvaliacaoNaTela, PendenciaDaAvaliacao } from './modalidades-avaliadas';
 
@@ -72,6 +85,9 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
     .documentos-da-inscricao p {
       margin: 0;
     }
+    .documentos-da-inscricao__de-outro {
+      overflow-wrap: anywhere;
+    }
     .documentos-da-inscricao__itens {
       display: grid;
       gap: var(--space-3);
@@ -98,8 +114,19 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
     <ng-template #envioDoDocumento let-documento>
       @if (envioDeDocumentos(); as envio) {
         @for (exigida of documento.exigidas; track exigida.chave) {
-          @if (exigida.enviavel && pedeRascunho(exigida.ocorrenciaId)) {
-            <p class="documentos-da-inscricao__aviso">
+          @if (exigida.exigenciaDeEnvioId) {
+            <p class="documentos-da-inscricao__de-outro">
+              @if (queRecebe(exigida); as recebe) {
+                Usa o arquivo enviado em
+                <button type="button" class="link-button" (click)="irAoDocumento(recebe)">
+                  {{ recebe.texto }}<span class="sr-only">, item que recebe o arquivo</span></button
+                >.
+              } @else {
+                Usa o arquivo enviado em outro item deste formulário.
+              }
+            </p>
+          } @else if (exigida.enviavel && pedeRascunho(exigida.ocorrenciaId)) {
+            <p class="documentos-da-inscricao__aviso" [attr.data-campo]="campo(exigida)">
               Salve o rascunho para enviar o arquivo de {{ exigida.texto }}.
             </p>
           } @else if (exigida.enviavel) {
@@ -266,6 +293,11 @@ export class DocumentosDaInscricaoComponent {
 
   protected readonly SEM_ARQUIVOS: readonly ArquivoEnviado[] = [];
 
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly exigidasPorChave = computed(
+    () => new Map(exigenciasPedidas(this.regras() ?? []).map((e) => [e.chave, e])),
+  );
+
   /** Os arquivos já registrados, agrupados pela exigência e ocorrência a que pertencem. */
   protected readonly arquivosPorExigencia = computed(() => {
     const porChave = new Map<string, ArquivoEnviado[]>();
@@ -290,6 +322,24 @@ export class DocumentosDaInscricaoComponent {
 
   protected pedeRascunho(ocorrenciaId: string | null): boolean {
     return !this.gravada(ocorrenciaId) && !this.formularioJaEnviado();
+  }
+
+  /** A exigência que recebe o arquivo usado por esta, quando a lista a mostra e ela o recebe. */
+  protected queRecebe(exigida: ExigenciaPedida): ExigenciaPedida | undefined {
+    const chave = chaveDaExigencia({
+      exigenciaId: exigida.exigenciaDeEnvioId as string,
+      ocorrenciaId: exigida.ocorrenciaId,
+    });
+    const recebe = this.exigidasPorChave().get(chave);
+    return recebe?.enviavel ? recebe : undefined;
+  }
+
+  /** O foco vai ao título do cartão: o botão de envio fica desativado com o prazo encerrado. */
+  protected irAoDocumento(exigida: ExigenciaPedida): void {
+    const trecho = this.elemento.nativeElement.querySelector(
+      `[data-campo="${this.campo(exigida)}"]`,
+    );
+    trecho?.closest('li')?.querySelector<HTMLElement>('h4')?.focus();
   }
 
   protected texto(grupo: GrupoDeDocumentos): string {

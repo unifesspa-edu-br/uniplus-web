@@ -34,6 +34,8 @@ export interface DocumentoNaTela extends DocumentoExigido {
 export interface ExigenciaPedida {
   readonly chave: string;
   readonly exigenciaId: string;
+  /** A exigência cujo arquivo esta usa; nula quando recebe o próprio. */
+  readonly exigenciaDeEnvioId: string | null;
   /** A ocorrência do grupo a que a exigência se liga; nula fora de repetição. */
   readonly ocorrenciaId: string | null;
   /** Se já se sabe a que se anexa o arquivo: enquanto os integrantes não são conhecidos, não há envio. */
@@ -60,6 +62,15 @@ export type ItemDeComprovacao =
       readonly deCadaIntegrante: boolean;
       readonly itens: readonly ItemDeComprovacao[];
     };
+
+/** Todas as exigências já pedidas na estrutura de regras, as dos grupos inclusive. */
+export function exigenciasPedidas(
+  regras: readonly ItemDeComprovacao[],
+): readonly ExigenciaPedida[] {
+  return regras.flatMap((item) =>
+    item.forma === 'DOCUMENTO' ? item.documento.exigidas : exigenciasPedidas(item.itens),
+  );
+}
 
 interface GrupoEmMontagem {
   forma: typeof TODOS_OS_ITENS | typeof QUANTIDADE_MINIMA_DE_ITENS;

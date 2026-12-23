@@ -43,8 +43,8 @@
 
 /* Indisponível, o botão segue focável e lido: a cor é a do texto ao redor (que já tem contraste
  * nos três temas), e o estado se mostra pelo cursor e pelo sublinhado pontilhado, não por
- * apagar o texto. A regra vale só para este botão, o único que usa `.link-button`; a de
- * `.btn[aria-disabled]` apaga o rótulo de propósito e não serve a um botão que a pessoa ainda lê. */
+ * apagar o texto. A regra é de `.link-button`: a de `.btn[aria-disabled]` apaga o rótulo de
+ * propósito e não serve a um botão que a pessoa ainda lê. */
 .link-button[aria-disabled='true'] {
   text-decoration-style: dotted;
   cursor: not-allowed;
