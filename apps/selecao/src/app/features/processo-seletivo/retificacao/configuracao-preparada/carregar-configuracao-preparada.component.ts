@@ -14,6 +14,7 @@ import {
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { EscolhaDeDocumentoComponent } from '../../importacao-de-documento/escolha-de-documento.component';
+import { UltimaLeituraDeDocumento } from '../../importacao-de-documento/ultima-leitura-de-documento';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { configuracaoCompletaDoArquivo } from './configuracao-completa-do-arquivo';
 import {
@@ -30,6 +31,7 @@ const EDICAO_MUDOU_DURANTE_A_LEITURA =
   selector: 'sel-carregar-configuracao-preparada',
   standalone: true,
   imports: [ConfirmDialogComponent, EscolhaDeDocumentoComponent, ResumoDoArquivoComponent],
+  providers: [UltimaLeituraDeDocumento],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carregar-configuracao-preparada.component.html',
   styleUrl: './carregar-configuracao-preparada.component.css',

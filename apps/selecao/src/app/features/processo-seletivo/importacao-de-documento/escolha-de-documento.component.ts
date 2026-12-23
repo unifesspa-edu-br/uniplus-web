@@ -7,6 +7,7 @@ import {
   output,
 } from '@angular/core';
 import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
+import { UltimaLeituraDeDocumento } from './ultima-leitura-de-documento';
 
 @Component({
   selector: 'sel-escolha-de-documento',
@@ -33,6 +34,8 @@ import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
 })
 export class EscolhaDeDocumentoComponent {
   private readonly destruicao = inject(DestroyRef);
+  private readonly leituras =
+    inject(UltimaLeituraDeDocumento, { optional: true }) ?? new UltimaLeituraDeDocumento();
   readonly rotulo = input.required<string>();
   readonly bloqueada = input(false);
   readonly indisponivel = input(false);
@@ -51,8 +54,9 @@ export class EscolhaDeDocumentoComponent {
     entrada.value = '';
     if (!arquivo || this.bloqueada() || this.indisponivel()) return;
     this.iniciada.emit();
+    const aindaEhAUltima = this.leituras.iniciar();
     const leitura = await lerDocumentoEscolhido(arquivo);
-    if (this.destruicao.destroyed) return;
+    if (this.destruicao.destroyed || !aindaEhAUltima()) return;
     if (leitura.ok) this.lido.emit(leitura.texto);
     else this.arquivoRecusado.emit(leitura.mensagem);
   }
