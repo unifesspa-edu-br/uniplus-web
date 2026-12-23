@@ -21,7 +21,7 @@ vi.mock('./analise-documental.page', async () => ({ AnaliseDocumentalPage: await
 vi.mock('./cadastro/cadastro-da-banca.page', async () => ({
   CadastroDaBancaPage: await telaVazia(),
 }));
-vi.mock('./parecer/saida-com-texto-nao-enviado.guard', () => ({
+vi.mock('./saida-com-texto-nao-enviado.guard', () => ({
   saidaComTextoNaoEnviadoGuard: () => saidaPermitida(),
 }));
 

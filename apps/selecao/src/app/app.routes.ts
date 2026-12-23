@@ -16,7 +16,7 @@ import {
   podeEntrarNasNotasDoEnem,
 } from './acesso/capacidades-na-banca';
 import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
-import { saidaComTextoNaoEnviadoGuard } from './features/analise-documental/parecer/saida-com-texto-nao-enviado.guard';
+import { saidaComTextoNaoEnviadoGuard } from './features/analise-documental/saida-com-texto-nao-enviado.guard';
 
 export const appRoutes: Routes = [
   {
