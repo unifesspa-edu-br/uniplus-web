@@ -64,6 +64,7 @@ export class ListaDeInscricoesPorCursor<T = InscricaoDoProcessoDto> {
     source: this.chave,
     computation: () => undefined,
   });
+  readonly naPrimeiraPagina = computed(() => this.pagina() === undefined);
   /** A lista voltou à primeira página porque o cursor da navegação deixou de valer. */
   readonly recomecou = linkedSignal({ source: this.chave, computation: () => false });
 
