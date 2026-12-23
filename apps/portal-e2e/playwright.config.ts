@@ -43,6 +43,13 @@ const SEM_ROTEIRO_DO_PROCESSO = process.env['E2E_ROTEIRO_DO_PROCESSO']
   ? []
   : [INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO];
 
+const RECURSO_QUE_CRIA_O_PROPRIO_PROCESSO = /recurso(-na-lista)?\.backend\.spec\.ts$/;
+
+const SEM_ROTEIRO_DO_RECURSO =
+  process.env['E2E_ROTEIRO_DO_RECURSO'] && process.env['E2E_ROTEIRO_DO_PROCESSO']
+    ? []
+    : [RECURSO_QUE_CRIA_O_PROPRIO_PROCESSO];
+
 const SOMENTE_NO_CHROMIUM = [
   INSCRICOES_COM_PROCESSO_PUBLICADO,
   INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO,
@@ -175,6 +182,7 @@ export default defineConfig({
           {
             name: 'portal-backend-real',
             testMatch: /.*\.backend\.spec\.ts$/,
+            testIgnore: SEM_ROTEIRO_DO_RECURSO,
             workers: 1,
             use: { ...devices['Desktop Chrome'] },
           },

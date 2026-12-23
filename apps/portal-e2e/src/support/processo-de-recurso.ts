@@ -4,8 +4,6 @@ import * as path from 'node:path';
 const ROTEIRO_DO_RECURSO = process.env['E2E_ROTEIRO_DO_RECURSO'] ?? '';
 const ROTEIRO_DO_PROCESSO = process.env['E2E_ROTEIRO_DO_PROCESSO'] ?? '';
 
-export const HA_ROTEIRO_DO_RECURSO = ROTEIRO_DO_RECURSO !== '' && ROTEIRO_DO_PROCESSO !== '';
-
 export interface PedidoDeProcesso {
   readonly identificador: string;
   readonly nome: string;
