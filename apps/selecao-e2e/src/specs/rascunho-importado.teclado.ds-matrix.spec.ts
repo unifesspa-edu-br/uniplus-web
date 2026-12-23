@@ -11,6 +11,7 @@ import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { abrirLista } from '../support/lista-de-rascunhos';
 import { NOME, prepararRascunho } from '../support/api-do-rascunho-acessivel';
+import { conferirCausasDaPublicacaoRecusada } from '../support/publicacao-do-rascunho-acessivel';
 import {
   conferirFocoNoDialogo,
   conferirFocoVisivel,
@@ -52,7 +53,7 @@ test('abre o rascunho e recebe a recusa da publicação usando somente o teclado
   );
   await page.keyboard.press('Enter');
   expect((await pedido).headers()['if-match']).toBe('"1"');
-  await expect(page.getByText('Primeira causa')).toBeVisible();
+  await conferirCausasDaPublicacaoRecusada(page);
 });
 
 async function abrirExclusaoPeloTeclado(page: Page) {

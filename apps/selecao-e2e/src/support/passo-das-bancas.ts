@@ -79,6 +79,26 @@ export async function vezesNaPagina(page: Page, texto: string): Promise<number> 
 }
 
 /**
+ * A causa de uma recusa aparece na caixa do passo e junto do que ela aponta, com o código nos
+ * dois, e em nenhum outro lugar da tela.
+ */
+export async function conferirACausaNaCaixaENoLugar(
+  page: Page,
+  lugar: Locator,
+  mensagem: string,
+  codigo: string,
+): Promise<void> {
+  const caixa = page.getByRole('group', { name: 'Há 1 erro no formulário' });
+  const naCaixa = caixa.getByRole('listitem').filter({ hasText: mensagem });
+  const noLugar = lugar.locator('sel-recusas-do-campo').filter({ hasText: mensagem });
+  for (const causa of [naCaixa, noLugar]) {
+    await expect(causa).toBeVisible();
+    await expect(causa).toContainText(codigo);
+  }
+  expect(await vezesNaPagina(page, mensagem)).toBe(2);
+}
+
+/**
  * O que toda tela de bancas cumpre: nenhuma violação do axe (WCAG 2.1 A e AA), nada que role na
  * horizontal (reflow, medido na largura do project da matriz, 320 px entre elas) e nenhum `id`
  * repetido.
