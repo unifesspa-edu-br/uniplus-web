@@ -106,8 +106,13 @@ export class FormularioDoParecerComponent {
     const respostas = this.estado.respostas();
     return this.estado.conferencia().filter(({ chave }) => erros[chave] && !respostas[chave]);
   });
+  protected readonly soParaConferir = computed(() =>
+    documentosDoCadastro(this.cadastro()).filter((documento) => documento.soParaConferir),
+  );
   protected readonly semDecisaoPrevista = computed(() =>
-    documentosDoCadastro(this.cadastro()).filter((documento) => !seDecide(documento)),
+    documentosDoCadastro(this.cadastro()).filter(
+      (documento) => !seDecide(documento) && !documento.soParaConferir,
+    ),
   );
   protected readonly motivosFavoraveis = computed(() =>
     opcoesDosMotivos(this.estado.motivosFavoraveis()),

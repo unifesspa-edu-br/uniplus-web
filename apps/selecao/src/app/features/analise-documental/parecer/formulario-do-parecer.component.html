@@ -1,6 +1,13 @@
 <div class="form-grid form-grid--1col" [id]="id">
   <ui-recusa-no-dialogo [recusa]="resumo()" [textoIncerto]="textoIncerto" />
   <sel-documentos-por-situacao [cadastro]="arquivosDe()" [erros]="erros()" />
+  @if (soParaConferir().length > 0) {
+    <sel-documentos-do-cadastro
+      titulo="Só para conferir"
+      [documentos]="soParaConferir()"
+      [cadastro]="arquivosDe()"
+    />
+  }
   @if (semDecisaoPrevista().length > 0) {
     <sel-documentos-do-cadastro
       titulo="Exigências sem documento a decidir"
