@@ -102,6 +102,21 @@ describe('AnaliseDocumentalPage — atribuir e redistribuir', () => {
     expect(marcadas(fixture)).toEqual([]);
   });
 
+  it('entre pessoas de mesmo nome, o aviso diz qual recebeu os cadastros', async () => {
+    const fixture = await abrirCom(http, cadastros(3), resumoDeQuemConduz());
+    await marcar(fixture, 0);
+    await abrirDialogo(fixture, http, [
+      { designacaoId: 'd1', nome: 'Pessoa Exemplo', emAnalise: 0 },
+      { designacaoId: 'd2', nome: 'Pessoa Exemplo', emAnalise: 0 },
+    ]);
+    await preencher(fixture, 'd2', 'Redistribuição por afastamento.');
+    await confirmar(fixture);
+
+    await aceitar(fixture, http, pedidoDaAtribuicao(http), cadastros(3));
+
+    expect(texto(fixture)).toContain('1 cadastro atribuído a Pessoa Exemplo (2 de 2).');
+  });
+
   it('o duplo clique envia um pedido só', async () => {
     const fixture = await prontoParaEnviar();
     botaoDeConfirmar(fixture).click();

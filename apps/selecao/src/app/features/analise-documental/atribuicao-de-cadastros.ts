@@ -33,9 +33,8 @@ function identificacaoDoPedido({ cadastros, destino }: PedidoDaAtribuicao): stri
 }
 
 export function textoDaAtribuicao({ cadastros, destino }: PedidoDaAtribuicao): string {
-  const pessoa = destino.nome ? `a ${destino.nome}` : 'à pessoa escolhida';
   const atribuidos = cadastros.length === 1 ? 'atribuído' : 'atribuídos';
-  return `${quantidadeDeCadastros(cadastros.length)} ${atribuidos} ${pessoa}.`;
+  return `${quantidadeDeCadastros(cadastros.length)} ${atribuidos} ${destino.paraQuem}.`;
 }
 
 /** O envio da atribuição: um por vez, repetido com a mesma chave enquanto não houver confirmação. */

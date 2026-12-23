@@ -5,7 +5,8 @@ import { quantidadeDeCadastros } from './regras-para-assumir';
 export interface OpcaoDeDestino {
   readonly value: string;
   readonly label: string;
-  readonly nome: string | null;
+  /** Como o aviso de sucesso cita a pessoa, com a mesma numeração da escolha. */
+  readonly paraQuem: string;
 }
 
 function nomeNaLista(pessoa: DesignacaoEmExercicioNaBancaDto): string {
@@ -22,14 +23,26 @@ function carga(emAnalise: number): string {
 }
 
 /** Quem tem o mesmo nome ganha a ordem entre os homônimos, para as opções não ficarem iguais. */
-function rotulo(
+function ordemEntreHomonimas(
   pessoa: DesignacaoEmExercicioNaBancaDto,
   todas: readonly DesignacaoEmExercicioNaBancaDto[],
 ): string {
   const homonimas = todas.filter((outra) => mesmoNome(outra, pessoa));
-  const ordem =
-    homonimas.length > 1 ? ` (${homonimas.indexOf(pessoa) + 1} de ${homonimas.length})` : '';
-  return `${nomeNaLista(pessoa)}${ordem} — ${carga(pessoa.emAnalise)}`;
+  if (homonimas.length === 1) return '';
+  return ` (${homonimas.indexOf(pessoa) + 1} de ${homonimas.length})`;
+}
+
+function opcao(
+  pessoa: DesignacaoEmExercicioNaBancaDto,
+  todas: readonly DesignacaoEmExercicioNaBancaDto[],
+): OpcaoDeDestino {
+  const ordem = ordemEntreHomonimas(pessoa, todas);
+  const nome = pessoa.nome?.trim();
+  return {
+    value: pessoa.designacaoId,
+    label: `${nomeNaLista(pessoa)}${ordem} — ${carga(pessoa.emAnalise)}`,
+    paraQuem: nome ? `a ${nome}${ordem}` : `à pessoa sem nome informado${ordem}`,
+  };
 }
 
 /** Em ordem de nome, e de designação entre homônimos, para a numeração não mudar a cada leitura. */
@@ -41,9 +54,5 @@ export function opcoesDeDestino(
       nomeNaLista(a).localeCompare(nomeNaLista(b), 'pt-BR') ||
       a.designacaoId.localeCompare(b.designacaoId),
   );
-  return ordenadas.map((pessoa) => ({
-    value: pessoa.designacaoId,
-    label: rotulo(pessoa, ordenadas),
-    nome: pessoa.nome,
-  }));
+  return ordenadas.map((pessoa) => opcao(pessoa, ordenadas));
 }
