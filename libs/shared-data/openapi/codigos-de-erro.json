@@ -5182,6 +5182,51 @@
       "titulo": "A chave local é inválida"
     },
     {
+      "codigo": "uniplus.selecao.classificacao.calculo_local_nao_previsto",
+      "status": 422,
+      "titulo": "O edital não prevê o cálculo da classificação pelo sistema"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.causa_da_pendencia_invalida",
+      "status": 400,
+      "titulo": "A causa da pendência não foi informada ou não existe"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.dado_de_desempate_ausente",
+      "status": 422,
+      "titulo": "Falta o dado que o critério de desempate compara"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.homologacao_das_inscricoes_sem_calculo",
+      "status": 422,
+      "titulo": "O sistema ainda não calcula a classificação depois da homologação das inscrições"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.inscricao_sem_modalidade",
+      "status": 422,
+      "titulo": "Há inscrição sem modalidade de concorrência em um curso escolhido"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.item_sem_decisao_de_classificacao",
+      "status": 422,
+      "titulo": "O item do edital não divulga o resultado da classificação"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.nota_da_etapa_ausente",
+      "status": 422,
+      "titulo": "Há inscrição sem nota em um curso escolhido"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.nota_diverge_dos_pesos_vigentes",
+      "status": 422,
+      "titulo": "Há nota calculada com pesos diferentes dos atuais"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.regra_sem_calculo",
+      "status": 422,
+      "titulo": "O sistema não calcula uma regra declarada no edital"
+    },
+    {
       "codigo": "uniplus.selecao.condicao_gatilho.clausula_invalida",
       "status": 422,
       "titulo": "O ordinal da cláusula não pode ser negativo"
