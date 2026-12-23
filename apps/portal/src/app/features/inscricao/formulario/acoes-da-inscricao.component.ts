@@ -22,6 +22,7 @@ import type { Operacao } from './gravacao-da-inscricao.tipo';
 })
 export class AcoesDaInscricaoComponent {
   protected readonly ancoraDeEnvio = ANCORA_DE_ENVIO;
+  protected readonly idDoMotivo = 'motivo-do-bloqueio-das-acoes';
   readonly titulo = input('Concluir a inscrição');
   readonly rotuloDoEnvio = input('Enviar inscrição');
   readonly rotuloDoReenvio = input('Reenviar inscrição');
@@ -33,6 +34,8 @@ export class AcoesDaInscricaoComponent {
   protected readonly textoDoPrazo = computed(() => formatarPrazoDaCorrecao(this.prazoDaCorrecao()));
   /** Uma gravação ou releitura em andamento, ou a página que precisa ser recarregada. */
   readonly bloqueada = input(false);
+  /** Por que não é possível salvar agora, quando a tela ainda não mostra o motivo de outra forma. */
+  readonly motivoDoBloqueio = input<string | null>(null);
   readonly operacao = input<Operacao | null>(null);
 
   readonly salvar = output<void>();

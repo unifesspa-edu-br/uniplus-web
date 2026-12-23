@@ -37,6 +37,22 @@ describe('ações da inscrição', () => {
     fixture.destroy();
   });
 
+  it('diz por que não é possível salvar agora e liga o motivo aos botões', () => {
+    const motivo = 'Aguarde o fim do envio do documento.';
+    const { fixture, tela } = montar({ bloqueada: true, motivoDoBloqueio: motivo });
+    const botoes = [...tela.querySelectorAll('.inscricao-acoes button')];
+    const descricoes = botoes.map((b) =>
+      tela.querySelector(`#${b.getAttribute('aria-describedby')}`),
+    );
+    expect(descricoes.map((d) => d?.textContent)).toEqual([motivo, motivo, motivo]);
+
+    fixture.componentRef.setInput('motivoDoBloqueio', null);
+    fixture.detectChanges();
+    expect(tela.textContent).not.toContain(motivo);
+    expect(botoes.some((b) => b.hasAttribute('aria-describedby'))).toBe(false);
+    fixture.destroy();
+  });
+
   function montar(entradas: Record<string, unknown>) {
     const fixture = TestBed.createComponent(AcoesDaInscricaoComponent);
     fixture.componentRef.setInput('noUltimoPasso', true);

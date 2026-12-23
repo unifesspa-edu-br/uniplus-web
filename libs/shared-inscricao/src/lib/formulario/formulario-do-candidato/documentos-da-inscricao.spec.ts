@@ -100,6 +100,19 @@ describe('Bloco de documentos da inscrição', () => {
       );
     });
 
+    it('diz o texto de quem hospeda, no bloco e ao leitor de tela', () => {
+      const tela = tentarAvancar([emVerificacao]);
+      fixture.componentRef.setInput('avisoDaVerificacao', 'Aguarde para seguir.');
+      proximaSecao(tela).click();
+      fixture.detectChanges();
+
+      expect(bloco(tela).textContent).toContain('Aguarde para seguir.');
+      expect(tela.querySelector('ui-regiao-de-aviso')?.textContent).toContain(
+        'Aguarde para seguir.',
+      );
+      expect(tela.textContent).not.toContain(AVISO);
+    });
+
     it('avança quando o arquivo da mesma apresentação já foi verificado', () => {
       const tela = tentarAvancar(
         [emVerificacao, arquivoVerificado('a2')].map((a, i) => ({
