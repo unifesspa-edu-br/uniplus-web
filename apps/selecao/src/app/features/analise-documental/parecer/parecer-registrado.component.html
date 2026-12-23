@@ -1,0 +1,43 @@
+<section class="form-grid form-grid--1col">
+  <h2>Parecer registrado</h2>
+  <ui-valor-em-consulta rotulo="Resultado" [valor]="resultado()" />
+  <ui-valor-em-consulta rotulo="Número do parecer" [valor]="parecer().numero" />
+  <ui-valor-em-consulta rotulo="Registrado em" [valor]="registradoEm()" />
+  @if (registradoPor(); as autor) {
+    <ui-valor-em-consulta rotulo="Registrado por" [valor]="autor" />
+  }
+  @if (!soResumo()) {
+    @if (parecer().motivoFavoravelId) {
+      <ui-valor-em-consulta
+        rotulo="Motivo favorável"
+        [valor]="motivo(parecer().motivoFavoravelId)"
+      />
+    }
+    @if (parecer().textoDoAceite) {
+      <ui-valor-em-consulta rotulo="Justificativa do aceite" [valor]="parecer().textoDoAceite" />
+    }
+    @for (grupo of grupos(); track grupo.titulo) {
+      <h3>{{ grupo.titulo }} ({{ grupo.itens.length }})</h3>
+      @for (item of grupo.itens; track item.itemId) {
+        <article class="field-group form-grid form-grid--1col">
+          <h4>{{ titulo(item.itemId) }}</h4>
+          @if (item.motivoId) {
+            <ui-valor-em-consulta rotulo="Motivo" [valor]="motivo(item.motivoId)" />
+            <ui-valor-em-consulta rotulo="Texto da decisão" [valor]="item.texto" />
+            <ui-valor-em-consulta
+              rotulo="Itens do edital"
+              [valor]="item.itensDoEdital"
+              seVazio="Nenhum"
+            />
+          }
+        </article>
+      }
+    }
+    @if (marcacoes().length > 0) {
+      <h3>Lista de conferência</h3>
+      @for (marcacao of marcacoes(); track marcacao.chave) {
+        <ui-valor-em-consulta [rotulo]="marcacao.item" [valor]="marcacao.resposta" />
+      }
+    }
+  }
+</section>

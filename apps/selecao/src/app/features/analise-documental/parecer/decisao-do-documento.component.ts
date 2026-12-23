@@ -1,0 +1,51 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { ResultadoDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  CampoDeEtiquetasComponent,
+  SelectComponent,
+  TextareaComponent,
+  type UiSelectOption,
+} from '@uniplus/shared-ui/components';
+
+import type { ErrosDoDocumento } from './erros-do-parecer';
+import type { FormularioDoDocumento, ValoresDoDocumento } from './formulario-do-parecer';
+import { TAMANHO_MAXIMO_DO_TEXTO } from './pontos-a-decidir';
+
+const TAMANHO_DO_ITEM_DO_EDITAL = 20;
+
+let semente = 0;
+
+/** A decisão sobre um documento; o que o descreve chega pronto, e os arquivos entram projetados. */
+@Component({
+  selector: 'sel-decisao-do-documento',
+  standalone: true,
+  imports: [ReactiveFormsModule, CampoDeEtiquetasComponent, SelectComponent, TextareaComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './decisao-do-documento.component.html',
+})
+export class DecisaoDoDocumentoComponent {
+  readonly titulo = input.required<string>();
+  /** A pessoa da família, dita na legenda para distinguir documentos de mesmo nome. */
+  readonly pessoa = input('');
+  /** A situação de entrega por escrito. */
+  readonly situacaoDeEntrega = input('');
+  /** Quem não tem acesso ao documento não o decide. */
+  readonly semAcesso = input(false);
+  readonly formulario = input.required<FormularioDoDocumento>();
+  /** O que está digitado agora; muda a cada alteração do formulário. */
+  readonly valores = input.required<ValoresDoDocumento>();
+  readonly motivos = input.required<UiSelectOption[]>();
+  readonly erros = input<ErrosDoDocumento>({});
+  /** A opção escolhida: quem usa o componente devolve o foco a ela se o documento mudar de lugar. */
+  readonly resultadoMarcado = output<HTMLElement>();
+
+  protected readonly id = `sel-decisao-${++semente}`;
+  protected readonly codigo = ResultadoDoDocumentoCodigo;
+  protected readonly tamanhoDoItem = TAMANHO_DO_ITEM_DO_EDITAL;
+  protected readonly maximo = TAMANHO_MAXIMO_DO_TEXTO.toLocaleString('pt-BR');
+
+  protected marcar(evento: Event): void {
+    this.resultadoMarcado.emit(evento.target as HTMLElement);
+  }
+}

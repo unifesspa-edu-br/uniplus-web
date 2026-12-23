@@ -36,7 +36,7 @@ let campoDeEtiquetasIdSeed = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'aoSairDoFoco($event)' },
   template: `
-    <div class="field campo-de-etiquetas" [class.is-error]="recusas().length > 0">
+    <div class="field campo-de-etiquetas" [class.is-error]="temErro()">
       <label class="field__label" [id]="rotuloId" [for]="campoId">{{ fieldLabel() }}</label>
       <!-- Sem maxlength: o navegador cortaria o texto colado sem avisar. -->
       <input
@@ -46,7 +46,7 @@ let campoDeEtiquetasIdSeed = 0;
         autocomplete="off"
         [id]="campoId"
         [disabled]="disabled()"
-        [attr.aria-invalid]="recusas().length > 0 ? 'true' : null"
+        [attr.aria-invalid]="temErro() ? 'true' : null"
         [attr.aria-describedby]="descricoes()"
         (paste)="guardarColado($event.clipboardData)"
         (drop)="guardarColado($event.dataTransfer)"
@@ -59,6 +59,9 @@ let campoDeEtiquetasIdSeed = 0;
       <div class="field__live" aria-live="polite" [id]="recusaId">
         @for (recusa of recusas(); track $index) {
           <p class="field__error">{{ recusa }}</p>
+        }
+        @if (errorMessage()) {
+          <p class="field__error">{{ errorMessage() }}</p>
         }
       </div>
       @if (disabled() && itens().length > 0) {
@@ -107,6 +110,8 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
   readonly fieldLabel = input.required<string>();
   readonly maximoPorItem = input.required<number>();
   readonly hint = input<string>('Tecle Enter ou «;» para incluir cada item.');
+  /** Erro que vem de quem usa o campo, como a recusa da API sobre a lista. */
+  readonly errorMessage = input<string>('');
 
   /** Por que os itens não podem ser retirados enquanto o campo está desabilitado. */
   readonly motivoDaIndisponibilidade = input<string>(
@@ -159,11 +164,12 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
     return this.recusas().length > 0 ? { itensRecusados: true } : null;
   }
 
+  protected temErro(): boolean {
+    return this.recusas().length > 0 || this.errorMessage() !== '';
+  }
+
   protected descricoes(): string | null {
-    return idsDeDescricao(
-      this.hint() ? this.dicaId : null,
-      this.recusas().length > 0 ? this.recusaId : null,
-    );
+    return idsDeDescricao(this.hint() ? this.dicaId : null, this.temErro() ? this.recusaId : null);
   }
 
   protected guardarColado(dados: DataTransfer | null): void {

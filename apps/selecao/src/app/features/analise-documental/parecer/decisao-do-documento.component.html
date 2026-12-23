@@ -1,0 +1,79 @@
+<article class="field-group form-grid form-grid--1col" [attr.aria-labelledby]="id + '-titulo'">
+  <h5 [id]="id + '-titulo'">{{ titulo() }}</h5>
+  @if (situacaoDeEntrega()) {
+    <p>Situação da entrega: {{ situacaoDeEntrega() }}</p>
+  }
+  <ng-content />
+  @if (erros().geral; as erro) {
+    <p class="field__error" tabindex="-1" data-erro-do-documento>{{ erro }}</p>
+  }
+  @if (semAcesso()) {
+    <p>Você não tem acesso a este documento e por isso não decide sobre ele.</p>
+  } @else {
+    <div class="form-grid form-grid--1col" [formGroup]="formulario()">
+      <fieldset
+        class="field"
+        [attr.aria-describedby]="erros().resultado ? id + '-resultado-erro' : null"
+      >
+        <legend class="field__label is-required">
+          Decisão sobre {{ titulo() }}
+          @if (pessoa()) {
+            <span class="sr-only">, {{ pessoa() }}</span>
+          }
+        </legend>
+        <label class="radio">
+          <input
+            type="radio"
+            formControlName="resultado"
+            [attr.name]="id + '-resultado'"
+            [value]="codigo.ACEITO"
+            [attr.aria-invalid]="erros().resultado ? 'true' : null"
+            (change)="marcar($event)"
+          />
+          <span class="radio__dot" aria-hidden="true"></span>
+          Aceito
+        </label>
+        <label class="radio">
+          <input
+            type="radio"
+            formControlName="resultado"
+            [attr.name]="id + '-resultado'"
+            [value]="codigo.NAO_ACEITO"
+            [attr.aria-invalid]="erros().resultado ? 'true' : null"
+            (change)="marcar($event)"
+          />
+          <span class="radio__dot" aria-hidden="true"></span>
+          Não aceito
+        </label>
+        @if (erros().resultado; as erro) {
+          <p class="field__error" [id]="id + '-resultado-erro'">{{ erro }}</p>
+        }
+      </fieldset>
+      @if (valores().resultado === codigo.NAO_ACEITO) {
+        <ui-select
+          fieldLabel="Motivo"
+          placeholderText="Escolha o motivo"
+          formControlName="motivoId"
+          [isRequired]="true"
+          [choices]="motivos()"
+          [invalid]="!!erros().motivoId"
+          [errorMessage]="erros().motivoId ?? ''"
+        />
+        <ui-textarea
+          fieldLabel="Texto da decisão"
+          formControlName="texto"
+          [isRequired]="true"
+          [hint]="valores().texto.length + ' de ' + maximo + ' caracteres'"
+          [invalid]="!!erros().texto"
+          [errorMessage]="erros().texto ?? ''"
+        />
+        <ui-campo-de-etiquetas
+          fieldLabel="Itens do edital (opcional)"
+          formControlName="itensDoEdital"
+          [maximoPorItem]="tamanhoDoItem"
+          [errorMessage]="erros().itensDoEdital ?? ''"
+        />
+      }
+    </div>
+  }
+</article>

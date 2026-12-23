@@ -390,6 +390,7 @@ export {
   designacoesEmExercicioRequest,
   resumoDosCadastrosDaBancaRequest,
 } from './cadastros-da-banca.request';
+export * from './parecer-da-banca.api';
 export { cadastroAbertoRequest } from './cadastro-aberto.request';
 export * from './cadastro-aberto.contrato';
 export * from './limite-do-pedido';

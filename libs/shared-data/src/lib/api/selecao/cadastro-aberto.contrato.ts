@@ -4,6 +4,15 @@
 import type { CadastroDaBancaDto } from './cadastros-da-banca.contrato';
 import type { ItemDeRespostaDto } from './inscricoes.contrato';
 import type { components } from './schema';
+import type {
+  ImpedimentoDto,
+  ParecerVigenteDto,
+  UltimaDevolucaoDto,
+} from './parecer-da-banca.contrato';
+
+// O cadastro aberto traz o parecer vigente: quem usa um usa o outro.
+export * from './parecer-da-banca.contrato';
+
 export const SituacaoDaEntregaCodigo = {
   ENTREGUE: 'ENTREGUE',
   NAO_ENTREGUE: 'NAO_ENTREGUE',
@@ -101,6 +110,13 @@ export interface CadastroAbertoDto extends Omit<CadastroDaBancaDto, 'atribuidaA'
   readonly itensDeConferencia: readonly ItemDeConferenciaDto[];
   /** Só vem para quem está com o cadastro, depois da primeira gravação. */
   readonly rascunhoDaConferencia?: RascunhoDaConferenciaDto;
+  readonly parecerVigente?: ParecerVigenteDto | null;
+  readonly ultimaDevolucao?: UltimaDevolucaoDto | null;
+  readonly podeRegistrarParecer?: boolean;
+  readonly impedimentosDoParecer?: readonly ImpedimentoDto[];
+  /** Ausente para quem não conduz a banca. */
+  readonly podeDevolver?: boolean;
+  readonly impedimentosDaDevolucao?: readonly ImpedimentoDto[];
 }
 
 export interface AcessoAoArquivoDoCadastroDto {
