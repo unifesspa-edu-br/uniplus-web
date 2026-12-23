@@ -1756,6 +1756,362 @@
         }
       }
     },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/etapas/{etapaId}/confirmacoes-da-importacao-das-notas": {
+      "post": {
+        "tags": [
+          "ConfirmacoesDaImportacaoDasNotas"
+        ],
+        "operationId": "ConfirmarImportacaoDasNotas",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.confirmacao-da-importacao-das-notas.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmacaoDaImportacaoDasNotasDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.uniplus.confirmacao-da-importacao-das-notas.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmacaoDaImportacaoDasNotasDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Outra opera\u00E7\u00E3o ret\u00E9m o processo al\u00E9m do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      },
+      "get": {
+        "tags": [
+          "ConfirmacoesDaImportacaoDasNotas"
+        ],
+        "operationId": "ObterSituacaoDaImportacaoDasNotas",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.situacao-da-importacao-das-notas.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituacaoDaImportacaoDasNotasDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/etapas/{etapaId}/confirmacoes-da-importacao-das-notas/andamento-do-calculo": {
+      "get": {
+        "tags": [
+          "ConfirmacoesDaImportacaoDasNotas"
+        ],
+        "operationId": "ObterAndamentoDoCalculoDaClassificacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.andamento-do-calculo-da-classificacao.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AndamentoDoCalculoDaClassificacaoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/selecao/processos-seletivos/{processoSeletivoId}/etapas/{etapaId}/edicoes-do-enem/{edicao}/conflitos/{ocorrenciaId}/cursos/{ofertaCursoId}/decisoes": {
       "post": {
         "tags": [
@@ -19407,6 +19763,22 @@
           }
         }
       },
+      "AndamentoDoCalculoDaClassificacaoDto": {
+        "required": [
+          "emAndamento",
+          "conferidoEm"
+        ],
+        "type": "object",
+        "properties": {
+          "emAndamento": {
+            "type": "boolean"
+          },
+          "conferidoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "AndamentoFasesDto": {
         "required": [
           "numeroDaVersao",
@@ -21202,6 +21574,32 @@
           }
         }
       },
+      "CalculoDoResultadoPreliminarDto": {
+        "required": [
+          "situacao",
+          "calculoId"
+        ],
+        "type": "object",
+        "properties": {
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaClassificacaoDoItem"
+          },
+          "calculoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "produtoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "CampoApresentado": {
         "required": [
           "dadoCodigo",
@@ -21626,6 +22024,21 @@
         ],
         "type": "string",
         "description": "- \u0060EVIDENCIA_DA_INSCRICAO_NAO_LIDA\u0060: A evid\u00EAncia do retorno do INEP n\u00E3o foi lida para a inscri\u00E7\u00E3o\n- \u0060EVIDENCIA_DA_EDICAO_NAO_LIDA\u0060: A evid\u00EAncia de uma edi\u00E7\u00E3o exigida pela regra n\u00E3o foi lida\n- \u0060ENQUADRAMENTO_INDISPONIVEL\u0060: O enquadramento da inscri\u00E7\u00E3o n\u00E3o p\u00F4de ser calculado"
+      },
+      "CausaDoImpedimentoDoCalculoDto": {
+        "required": [
+          "codigo",
+          "mensagem"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "mensagem": {
+            "type": "string"
+          }
+        }
       },
       "CertameNaVitrineDto": {
         "required": [
@@ -22741,6 +23154,23 @@
             "items": {
               "$ref": "#/components/schemas/FundamentoIsencao"
             }
+          }
+        }
+      },
+      "ConfirmacaoDaImportacaoDasNotasDto": {
+        "required": [
+          "id",
+          "confirmadaEm"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirmadaEm": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -29768,6 +30198,36 @@
           }
         }
       },
+      "EdicaoNaImportacaoDasNotasDto": {
+        "required": [
+          "edicao",
+          "partesDoUltimoEnvio",
+          "partesRecebidas",
+          "consultaCompleta",
+          "conflitosSemDecisao"
+        ],
+        "type": "object",
+        "properties": {
+          "edicao": {
+            "type": "string"
+          },
+          "partesDoUltimoEnvio": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "partesRecebidas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "consultaCompleta": {
+            "type": "boolean"
+          },
+          "conflitosSemDecisao": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "EditalPublicadoCertameDto": {
         "required": [
           "atoId",
@@ -34242,6 +34702,31 @@
             "type": "string"
           }
         }
+      },
+      "MotivoDaConfirmacaoSemValor": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/MotivoDaConfirmacaoSemValorCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "MotivoDaConfirmacaoSemValorCodigo": {
+        "enum": [
+          "ARQUIVO_RECEBIDO_DEPOIS",
+          "CONFLITO_DECIDIDO_DEPOIS",
+          "ENVIO_GERADO_DEPOIS",
+          "INSCRICOES_REABERTAS"
+        ],
+        "type": "string",
+        "description": "- \u0060ARQUIVO_RECEBIDO_DEPOIS\u0060: Chegou arquivo do INEP depois da confirma\u00E7\u00E3o\n- \u0060CONFLITO_DECIDIDO_DEPOIS\u0060: Um conflito do INEP foi decidido depois da confirma\u00E7\u00E3o\n- \u0060ENVIO_GERADO_DEPOIS\u0060: Um novo envio ao INEP foi gerado depois da confirma\u00E7\u00E3o\n- \u0060INSCRICOES_REABERTAS\u0060: As inscri\u00E7\u00F5es foram reabertas depois da confirma\u00E7\u00E3o"
       },
       "MotivoDaIndicacaoDaNota": {
         "required": [
@@ -39827,6 +40312,43 @@
         "type": "string",
         "description": "- \u0060FAVORAVEL\u0060: Favor\u00E1vel\n- \u0060DESFAVORAVEL\u0060: Desfavor\u00E1vel\n- \u0060NOVA_VOTACAO\u0060: Nova vota\u00E7\u00E3o"
       },
+      "ResumoDaImportacaoDasNotasDto": {
+        "required": [
+          "inscricoes",
+          "edicoes",
+          "inscricoesSemResultadoEmNenhumaEdicao",
+          "conflitosDecididos",
+          "conflitosSemDecisao"
+        ],
+        "type": "object",
+        "properties": {
+          "inscricoes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "edicoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EdicaoNaImportacaoDasNotasDto"
+            }
+          },
+          "inscricoesSemResultadoEmNenhumaEdicao": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "conflitosDecididos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "conflitosSemDecisao": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "RetificacaoCertameDto": {
         "required": [
           "atoRetificadoId",
@@ -40062,6 +40584,33 @@
           }
         }
       },
+      "SituacaoDaClassificacaoDoItem": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/SituacaoDaClassificacaoDoItemCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "SituacaoDaClassificacaoDoItemCodigo": {
+        "enum": [
+          "CALCULADA",
+          "INTERROMPIDA_POR_EMPATE",
+          "NAO_CALCULADA",
+          "CALCULO_IMPEDIDO",
+          "EM_ANDAMENTO",
+          "NAO_CONCLUIDA"
+        ],
+        "type": "string",
+        "description": "- \u0060CALCULADA\u0060: Classifica\u00E7\u00E3o calculada\n- \u0060INTERROMPIDA_POR_EMPATE\u0060: Classifica\u00E7\u00E3o interrompida por empate na \u00FAltima vaga\n- \u0060NAO_CALCULADA\u0060: Classifica\u00E7\u00E3o ainda n\u00E3o calculada\n- \u0060CALCULO_IMPEDIDO\u0060: Classifica\u00E7\u00E3o n\u00E3o calculada: h\u00E1 pend\u00EAncias\n- \u0060EM_ANDAMENTO\u0060: Classifica\u00E7\u00E3o em c\u00E1lculo\n- \u0060NAO_CONCLUIDA\u0060: C\u00E1lculo n\u00E3o conclu\u00EDdo"
+      },
       "SituacaoDaCondicao": {
         "required": [
           "codigo",
@@ -40094,6 +40643,58 @@
           "CONCLUIDA"
         ],
         "type": "string"
+      },
+      "SituacaoDaImportacaoDasNotasDto": {
+        "required": [
+          "contaPodeConfirmar",
+          "confirmacao",
+          "impedimentos",
+          "avisos",
+          "resumo",
+          "calculo",
+          "conferidoEm"
+        ],
+        "type": "object",
+        "properties": {
+          "contaPodeConfirmar": {
+            "type": "boolean"
+          },
+          "confirmacao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UltimaConfirmacaoDaImportacaoDasNotasDto"
+              }
+            ]
+          },
+          "impedimentos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CausaDoImpedimentoDoCalculoDto"
+            }
+          },
+          "avisos": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CausaDoImpedimentoDoCalculoDto"
+            }
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaImportacaoDasNotasDto"
+          },
+          "calculo": {
+            "$ref": "#/components/schemas/CalculoDoResultadoPreliminarDto"
+          },
+          "conferidoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "SituacaoDaProvaNoEnem": {
         "required": [
@@ -41329,6 +41930,38 @@
           },
           "rotulo": {
             "type": "string"
+          }
+        }
+      },
+      "UltimaConfirmacaoDaImportacaoDasNotasDto": {
+        "required": [
+          "id",
+          "confirmadaEm",
+          "vale",
+          "motivoDeNaoValer"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirmadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vale": {
+            "type": "boolean"
+          },
+          "motivoDeNaoValer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MotivoDaConfirmacaoSemValor"
+              }
+            ]
           }
         }
       },
