@@ -56,6 +56,12 @@ export type AvaliacaoDaConvocacaoRequest = Omit<
   readonly grupos?: GruposDaInscricao | null;
 };
 
+/** O que identifica uma convocação da inscrição do dono do token. */
+export type IdentificacaoDaConvocacao = Pick<
+  IdentificacaoDoFormularioDaConvocacao,
+  'processoSeletivoId' | 'convocacaoId'
+>;
+
 /** O que identifica um formulário dentro de uma convocação da inscrição do dono do token. */
 export interface IdentificacaoDoFormularioDaConvocacao {
   readonly processoSeletivoId: string;
