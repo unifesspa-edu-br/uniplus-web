@@ -21,7 +21,12 @@ import type {
   IniciarEnvioDeDocumentoDaInscricaoDto,
   IniciarEnvioDeDocumentoDaInscricaoRequest,
 } from './inscricoes.contrato';
-import type { PedidoDeReenvioDto } from './pedidos-de-reenvio.contrato';
+import type {
+  IdentificacaoDoPedidoDeReenvio,
+  PedidoDeReenvioDto,
+  ReciboDoReenvioDto,
+  ReenvioDoPedidoRequest,
+} from './pedidos-de-reenvio.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 /**
@@ -202,6 +207,26 @@ export class ConvocacoesApi {
       `${this.urlDaConvocacao(convocacao)}/pedidos-de-reenvio`,
       { context: withVendorMime('pedidos-de-reenvio', 1) },
     );
+  }
+
+  /**
+   * POST `…/pedidos-de-reenvio/{pedidoId}/envio` — reenvia só os itens informados, com o ETag do
+   * formulário a que o pedido se refere. Havendo recusa, nada é gravado. O ETag novo vem no cabeçalho,
+   * e o formulário precisa ser relido antes de qualquer outra gravação. A Idempotency-Key vem do `context`.
+   */
+  reenviarItensPedidos(
+    pedido: IdentificacaoDoPedidoDeReenvio,
+    request: ReenvioDoPedidoRequest,
+    eTag: string,
+    context: HttpContext,
+  ): Observable<ApiResult<ReciboDoReenvioDto>> {
+    const chave = context.get(IDEMPOTENCY_KEY_TOKEN);
+    const opcoes = {
+      headers: { 'If-Match': eTag },
+      context: withVendorMime('recibo-do-reenvio', 1).set(IDEMPOTENCY_KEY_TOKEN, chave),
+    };
+    const url = `${this.urlDaConvocacao(pedido)}/pedidos-de-reenvio/${encodeURIComponent(pedido.pedidoId)}/envio`;
+    return this.http.post<ApiResult<ReciboDoReenvioDto>>(url, request, opcoes);
   }
 
   private url(processoSeletivoId: string): string {

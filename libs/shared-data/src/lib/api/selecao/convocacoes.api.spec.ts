@@ -19,6 +19,10 @@ import {
   type RascunhoDaConvocacaoRequest,
   type ReciboDaConvocacaoDto,
 } from './convocacoes.contrato';
+import {
+  type ReciboDoReenvioDto,
+  SituacaoDoItemDoPedidoCodigo,
+} from './pedidos-de-reenvio.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const BASE = 'http://localhost:5000';
@@ -110,6 +114,42 @@ describe('ConvocacoesApi', () => {
     expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('pedidos-de-reenvio', 1));
     req.flush([]);
     expect(await promessa).toMatchObject({ ok: true, data: [] });
+  });
+
+  it('reenvia os itens do pedido com o ETag do formulário e a chave dada, e devolve o recibo', async () => {
+    const recibo: ReciboDoReenvioDto = {
+      pedidoId: 'pedido/1',
+      formularioCodigo: 'HABILITACAO',
+      numeroInscricao: '2027000123',
+      recebidoEm: '2027-02-03T13:22:10Z',
+      itens: [
+        {
+          itemDoPedidoId: 'item-1',
+          situacao: {
+            codigo: SituacaoDoItemDoPedidoCodigo.EM_VERIFICACAO,
+            rotulo: 'Em verificação',
+          },
+        },
+      ],
+    };
+    const corpo = { itens: [{ itemDoPedidoId: 'item-1' }] };
+    const contexto = new HttpContext().set(IDEMPOTENCY_KEY_TOKEN, 'chave-1');
+    const promessa = firstValueFrom(
+      api.reenviarItensPedidos({ ...FORMULARIO, pedidoId: 'pedido/1' }, corpo, ETAG, contexto),
+    );
+
+    const req = controller.expectOne(
+      `${ROTA}/${FORMULARIO.convocacaoId}/pedidos-de-reenvio/pedido%2F1/envio`,
+    );
+    expect(req.request.method).toBe('POST');
+    expect(req.request.headers.get('If-Match')).toBe(ETAG);
+    expect(req.request.headers.get('Idempotency-Key')).toBe('chave-1');
+    expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('recibo-do-reenvio', 1));
+    expect(req.request.body).toEqual(corpo);
+    req.flush(recibo, { headers: { ETag: ETAG_NOVO } });
+    const resultado = await promessa;
+    expect(resultado.headers.get('ETag')).toBe(ETAG_NOVO);
+    expect(resultado).toMatchObject({ ok: true, data: recibo });
   });
 
   it('abre o formulário e entrega o ETag do cabeçalho e o do corpo', async () => {
