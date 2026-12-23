@@ -113,7 +113,7 @@ test.describe('chamadas do Ingresso', () => {
     await page.keyboard.press('Enter');
 
     await expect(page.getByRole('heading', { name: 'Totais da 2ª chamada' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: /Medicina/ })).toBeVisible();
+    await expect(page.getByRole('rowheader', { name: /Medicina/ })).toBeVisible();
     await semViolacoes(page);
 
     const numero = page.getByLabel('Número da chamada');
@@ -127,6 +127,26 @@ test.describe('chamadas do Ingresso', () => {
     await expect(page.getByRole('heading', { name: 'Totais da 3ª chamada' })).toBeVisible();
     await page.setViewportSize({ width: 320, height: 720 });
     expect(await horizontalOverflow(page)).toEqual([]);
+  });
+
+  test('confere os convocados de um curso por teclado, sem rolagem em 320 px', async ({ page }) => {
+    await mockPermissoesEfetivas(page, [...PERMISSOES_DA_CONSULTA, 'ingresso:chamadas:publicar']);
+    await page.goto(`${ENDERECO_DA_FASE}/nova`);
+    const conferir = page.getByRole('button', { name: /Conferir os convocados de MED/ });
+    await tabularAte(page, conferir);
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('heading', { name: /Convocados de MED/ })).toBeFocused();
+    await expect(page.getByRole('rowheader', { name: '2027-000101' })).toBeVisible();
+    await expect(page.getByText('Vaga remanejada de LB_Q — Quilombolas')).toBeVisible();
+    await semViolacoes(page);
+    await page.setViewportSize({ width: 320, height: 720 });
+    expect(await horizontalOverflow(page)).toEqual([]);
+    await semViolacoes(page);
+
+    await tabularAte(page, page.getByRole('button', { name: 'Fechar a lista' }));
+    await page.keyboard.press('Enter');
+    await expect(conferir).toBeFocused();
   });
 
   test('sem consultar chamadas, quem publica não abre a preparação', async ({ page }) => {
