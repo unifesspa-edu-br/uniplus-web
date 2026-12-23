@@ -30,6 +30,7 @@ import {
   type AvisosDaTela,
   tituloDasPerguntasQueFaltam,
 } from './conferencia-das-secoes';
+import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import { DocumentosDaInscricaoComponent } from './documentos-da-inscricao';
 import { type EnvioDeDocumentos } from './envio-de-documentos';
 import { FatorDeAtenuacaoDaInscricaoComponent } from './fator-de-atenuacao-da-inscricao';
@@ -122,6 +123,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly documentos = input<readonly DocumentoExigido[] | null>(null);
   /** O que o bloco de comprovação documental diz quando a lista é vazia. */
   readonly semDocumentos = input('Nenhum documento é exigido nesta fase.');
+  /** O que dizer enquanto um documento obrigatório espera a verificação. */
+  readonly avisoDaVerificacao = input(AGUARDE_A_VERIFICACAO);
   /**
    * Como o candidato envia os arquivos dos documentos exigidos; nulo, o bloco só lista, como na
    * simulação do administrador.
@@ -241,6 +244,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     passosPrefixados: this.passosPrefixados,
     exigirSecaoValida: this.exigirSecaoValida,
     aguardaVerificacaoDosDocumentos: () => this.aguardaVerificacaoDosDocumentos(),
+    avisoDaVerificacao: this.avisoDaVerificacao,
     passosComPaginasConcluidas: (paginas) => this.interpretacao.passosComPaginasConcluidas(paginas),
     avisos: this,
   });

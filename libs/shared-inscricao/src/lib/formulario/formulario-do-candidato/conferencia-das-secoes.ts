@@ -1,7 +1,6 @@
 import { computed, type Signal } from '@angular/core';
 
 import { avaliarConfirmacoes } from './confirmacao-do-campo';
-import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   type PassoPrefixado,
@@ -39,6 +38,7 @@ export interface FontesDaConferencia {
   readonly passosPrefixados: () => readonly PassoPrefixado[];
   readonly exigirSecaoValida: () => boolean;
   readonly aguardaVerificacaoDosDocumentos: () => boolean;
+  readonly avisoDaVerificacao: () => string;
   /** Os passos como ficariam com estas páginas concluídas; nulo quando as regras não se interpretam. */
   readonly passosComPaginasConcluidas: (
     paginas: ReadonlySet<string>,
@@ -257,7 +257,7 @@ export class ConferenciaDasSecoes {
     )
       return false;
     this.fontes.navegacao.irAoPasso(secao.chave);
-    this.fontes.avisos.dizer(AGUARDE_A_VERIFICACAO);
+    this.fontes.avisos.dizer(this.fontes.avisoDaVerificacao());
     return true;
   }
 

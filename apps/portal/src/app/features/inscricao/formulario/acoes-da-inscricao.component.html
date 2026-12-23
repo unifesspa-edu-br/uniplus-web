@@ -12,12 +12,16 @@
       <p>Até reenviar, vale a versão do seu comprovante.</p>
     }
   }
+  @if (motivoDoBloqueio(); as motivo) {
+    <p [id]="idDoMotivo">{{ motivo }}</p>
+  }
   <div class="inscricao-acoes">
     @if (!enviada()) {
       <button
         type="button"
         class="btn btn--secondary"
         [attr.aria-disabled]="bloqueada() ? 'true' : null"
+        [attr.aria-describedby]="motivoDoBloqueio() ? idDoMotivo : null"
         [attr.aria-busy]="salvandoORascunho() ? 'true' : null"
         (click)="pedirParaSalvar()"
       >
@@ -27,6 +31,7 @@
         type="button"
         class="btn btn--tertiary"
         [attr.aria-disabled]="bloqueada() ? 'true' : null"
+        [attr.aria-describedby]="motivoDoBloqueio() ? idDoMotivo : null"
         [attr.aria-busy]="salvandoESaindo() ? 'true' : null"
         (click)="pedirParaSalvarESair()"
       >
@@ -39,6 +44,7 @@
         [id]="ancoraDeEnvio"
         class="btn btn--primary"
         [attr.aria-disabled]="bloqueada() ? 'true' : null"
+        [attr.aria-describedby]="motivoDoBloqueio() ? idDoMotivo : null"
         [attr.aria-busy]="operacao() === 'enviando' ? 'true' : null"
         (click)="pedirParaEnviar()"
       >

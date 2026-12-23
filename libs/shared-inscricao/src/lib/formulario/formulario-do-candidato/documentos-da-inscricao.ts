@@ -194,7 +194,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
       }
 
       @if (aguardaVerificacao()) {
-        <ui-alert variant="info" [dynamic]="false">{{ aguardeAVerificacao }}</ui-alert>
+        <ui-alert variant="info" [dynamic]="false">{{ avisoDaVerificacao() }}</ui-alert>
       }
 
       @if (avaliacao().erro; as erro) {
@@ -234,8 +234,9 @@ export class DocumentosDaInscricaoComponent {
    * entrada, a tela não afirma se a exigência está atendida.
    */
   readonly situacoes = input<Readonly<Partial<Record<string, SituacaoDaExigencia>>>>({});
-  /** Há documento obrigatório em verificação: o aviso diz que a inscrição só segue depois do resultado. */
+  /** Há documento obrigatório em verificação: o aviso diz que é preciso esperar o resultado. */
   readonly aguardaVerificacao = input(false);
+  readonly avisoDaVerificacao = input(AGUARDE_A_VERIFICACAO);
   /** Enviar arquivo vale enquanto não há gravação em curso. */
   readonly podeEnviar = input(true);
   /**
@@ -257,7 +258,6 @@ export class DocumentosDaInscricaoComponent {
   /** O primeiro nível da estrutura de regras, com os documentos seguidos numa lista só. */
   protected readonly trechos = computed(() => agruparDocumentosConsecutivos(this.regras() ?? []));
 
-  protected readonly aguardeAVerificacao = AGUARDE_A_VERIFICACAO;
   protected readonly SEM_ARQUIVOS: readonly ArquivoEnviado[] = [];
 
   /** Os arquivos já registrados, agrupados pela exigência e ocorrência a que pertencem. */

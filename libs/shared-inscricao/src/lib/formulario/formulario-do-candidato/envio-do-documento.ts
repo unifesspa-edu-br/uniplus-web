@@ -12,6 +12,7 @@ import {
 import { ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   type ArquivoEmEnvio,
+  ConfirmDialogComponent,
   type RecusaDoCampo,
   FileUploadComponent,
 } from '@uniplus/shared-ui/components';
@@ -68,7 +69,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
 @Component({
   selector: 'insc-envio-do-documento',
   standalone: true,
-  imports: [FileUploadComponent, TagComponent],
+  imports: [ConfirmDialogComponent, FileUploadComponent, TagComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .envio-do-documento {
@@ -125,6 +126,18 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
         (itemRetirado)="retirar($event)"
         (itemBaixado)="baixar($event)"
       />
+      @if (envio().avisoAntesDeRemover; as aviso) {
+        <ui-confirm-dialog
+          heading="Remover o arquivo?"
+          [message]="aviso"
+          confirmLabel="Remover arquivo"
+          cancelLabel="Manter arquivo"
+          confirmVariant="danger"
+          [visible]="aConfirmar() !== null"
+          (confirmed)="confirmarRemocao()"
+          (cancelled)="aConfirmar.set(null)"
+        />
+      }
     </div>
   `,
 })
@@ -170,6 +183,8 @@ export class EnvioDoDocumentoComponent {
         ),
       ),
   });
+  /** O arquivo cuja remoção espera a confirmação da pessoa. */
+  protected readonly aConfirmar = signal<string | null>(null);
   protected readonly falhaAoRemover = signal<ReadonlyMap<string, RecusaDoCampo>>(new Map());
   protected readonly falhaAoBaixar = signal<string | null>(null);
   /** Os arquivos cujo acesso está sendo pedido: um segundo clique não dispara outro download. */
@@ -259,7 +274,14 @@ export class EnvioDoDocumentoComponent {
       this.retirarLocal(id);
       return;
     }
-    await this.retirarConfirmado(id);
+    if (this.envio().avisoAntesDeRemover) this.aConfirmar.set(id);
+    else await this.retirarConfirmado(id);
+  }
+
+  protected async confirmarRemocao(): Promise<void> {
+    const id = this.aConfirmar();
+    this.aConfirmar.set(null);
+    if (id !== null) await this.retirarConfirmado(id);
   }
 
   private async retirarConfirmado(id: string): Promise<void> {
