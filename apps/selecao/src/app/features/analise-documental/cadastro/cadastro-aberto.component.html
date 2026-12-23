@@ -28,6 +28,7 @@
       }
       <ng-content select="[avisosDoCadastro]" />
       <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" />
+      <sel-dados-calculados [dados]="cadastro.dadosCalculados" />
       @if (!cadastro.itens) {
         <p>Os documentos deste cadastro ainda não estão disponíveis para consulta.</p>
       } @else if (cadastro.itens.length === 0) {

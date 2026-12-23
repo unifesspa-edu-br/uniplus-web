@@ -25,6 +25,7 @@ import { formatarDataBr } from '@uniplus/shared-utils';
 
 import { AberturaDoArquivo } from './abertura-do-arquivo';
 import { CadastroRetiradoComponent } from './cadastro-retirado.component';
+import { DadosCalculadosComponent } from './dados-calculados.component';
 import { DadosDeclaradosComponent } from './dados-declarados.component';
 import { documentosDoCadastro } from './documento-do-cadastro';
 import { DocumentosDoCadastroComponent } from './documentos-do-cadastro.component';
@@ -45,6 +46,7 @@ import { LeituraDoCadastro, type CadastroAAbrir } from './leitura-do-cadastro';
     SpinnerComponent,
     ValorEmConsultaComponent,
     CadastroRetiradoComponent,
+    DadosCalculadosComponent,
     DadosDeclaradosComponent,
     DocumentosDoCadastroComponent,
   ],

@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import {
+  ExibicaoDoValorDoItemCodigo,
+  FormaDoValorDoItemCodigo,
+} from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -102,5 +106,58 @@ describe('página do cadastro', () => {
     expect(tela.texto()).toContain('Família na matrícula');
     expect(avisos.mock.calls.join()).not.toContain('NG0955');
     avisos.mockRestore();
+  });
+
+  it('mostra o que o sistema calculou à parte do que a pessoa declarou', async () => {
+    const calculado = (
+      dadoCodigo: string,
+      rotulo: string,
+      codigo: FormaDoValorDoItemCodigo,
+      valor: unknown,
+    ) => ({
+      dadoCodigo,
+      rotulo,
+      descricao: rotulo,
+      tipo: { codigo, rotulo: codigo },
+      componente: { codigo: ExibicaoDoValorDoItemCodigo.PADRAO, rotulo: 'Padrão' },
+      semAcesso: false,
+      valor,
+    });
+    const comCalculados = () =>
+      cadastroAberto({
+        dadosCalculados: [
+          {
+            itens: [
+              calculado('IDADE', 'Idade no dia do envio', FormaDoValorDoItemCodigo.NUMERO, '17'),
+            ],
+          },
+          {
+            pessoa: { ocorrenciaId: 'm-1', rotulo: 'Integrante 1' },
+            itens: [
+              calculado('MAIOR', 'É maior de idade', FormaDoValorDoItemCodigo.SIM_OU_NAO, true),
+            ],
+          },
+        ],
+      });
+    tela = new TelaDoCadastro(CadastroDaBancaPage, comCalculados, [
+      { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+    ]);
+
+    await tela.abrir();
+
+    const texto = tela.texto();
+    expect(texto).toContain('Calculados pelo sistema');
+    expect(texto).toMatch(/Pessoa candidata\s*Idade no dia do envio\s*17/);
+    expect(texto).toMatch(/Integrante 1\s*É maior de idade\s*Sim/);
+  });
+
+  it('sem valor calculado, não abre a seção', async () => {
+    tela = new TelaDoCadastro(CadastroDaBancaPage, () => cadastroAberto({ dadosCalculados: [] }), [
+      { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+    ]);
+
+    await tela.abrir();
+
+    expect(tela.texto()).not.toContain('Calculados pelo sistema');
   });
 });

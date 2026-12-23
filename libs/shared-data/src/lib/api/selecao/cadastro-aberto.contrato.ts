@@ -64,6 +64,13 @@ export interface SecaoDeDadosDeclaradosDto {
   readonly grupos: readonly GrupoDeDadosDto[];
 }
 
+/** Valores que o sistema calcula, como idade e maioridade; ninguém os declarou. */
+export interface DadosCalculadosDaPessoaDto {
+  /** Ausente na própria pessoa candidata. */
+  readonly pessoa?: { readonly ocorrenciaId: string; readonly rotulo: string };
+  readonly itens: readonly DadoDeclaradoDto[];
+}
+
 export const RespostaDaConferenciaCodigo = {
   ATENDIDO: 'ATENDIDO',
   NAO_ATENDIDO: 'NAO_ATENDIDO',
@@ -95,6 +102,7 @@ export interface CadastroAbertoDto extends Omit<CadastroDaBancaDto, 'atribuidaA'
   /** Ausente enquanto não há de onde lê-los, o que é diferente de vazio. */
   readonly itens?: readonly ItemDoCadastroDto[];
   readonly dadosDeclarados?: readonly SecaoDeDadosDeclaradosDto[];
+  readonly dadosCalculados?: readonly DadosCalculadosDaPessoaDto[];
   readonly motivosDeDecisao: readonly MotivoOferecidoABancaDto[];
   readonly itensDeConferencia: readonly ItemDeConferenciaDto[];
 }
