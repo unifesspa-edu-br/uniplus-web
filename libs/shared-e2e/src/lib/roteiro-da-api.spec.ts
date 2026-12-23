@@ -127,3 +127,68 @@ main() { api PUT /cronograma-fases '${JSON.stringify(fases)}'; echo PROCESSO_ID=
     ).toThrow('O ajuste da classificação exige o fim da inscrição em minutos.');
   });
 });
+
+describe('formulário acrescentado pelo ajuste do roteiro', () => {
+  const PEDIDO = {
+    codigo: 'FAMILIA',
+    faseCodigo: 'INSCRICAO',
+    formulario: { obrigatorio: true, paginas: [] },
+    itens: { itens: [], grupos: [] },
+  };
+  const DOCUMENTO = {
+    codigoDoTipo: 'RG',
+    formularioCodigo: 'FAMILIA',
+    faseCodigo: 'INSCRICAO',
+    grupoDoFormularioParaRepeticao: 'PESSOAS',
+  };
+
+  beforeEach(() => {
+    diretorio = mkdtempSync(join(tmpdir(), 'roteiro-api-'));
+    writeFileSync(
+      join(diretorio, 'roteiro.sh'),
+      `api_get() {
+  case "$1" in
+    */tipos-documento*) echo '[{"codigo":"RG","id":"tipo-rg"}]' ;;
+    *) echo '{"cronogramaFases":[{"codigo":"INSCRICAO","id":"fase-1"}]}' ;;
+  esac
+}
+api() { jq -nc --arg caminho "$2" --argjson corpo "$3" '{caminho: $caminho, corpo: $corpo}' >> "$SAIDA"; }
+main() { PROCESSO_ID=p1; api PUT /p1/documentos-exigidos '[]'; echo PROCESSO_ID=12345678-1234-1234-1234-123456789abc; }
+`,
+    );
+  });
+  afterEach(() => rmSync(diretorio, { recursive: true, force: true }));
+
+  function gravacoes(ajustes: object): { caminho: string; corpo: unknown }[] {
+    const resultado = executar(ajustes);
+    expect(resultado.status).toBe(0);
+    return readFileSync(join(diretorio, 'saida'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((linha) => JSON.parse(linha) as { caminho: string; corpo: unknown });
+  }
+
+  const RAIZ = '/api/selecao/admin/processos-seletivos/p1/formularios/FAMILIA';
+
+  it('declara o formulário na fase e grava os itens dele antes dos documentos', () => {
+    const [formulario, itens, documentos] = gravacoes({
+      formulariosAcrescentados: [PEDIDO],
+      documentosExigidos: [DOCUMENTO],
+    });
+
+    expect(formulario).toEqual({
+      caminho: RAIZ,
+      corpo: { obrigatorio: true, paginas: [], faseId: 'fase-1' },
+    });
+    expect(itens).toEqual({ caminho: `${RAIZ}/itens`, corpo: PEDIDO.itens });
+    expect(documentos.caminho).toBe('/p1/documentos-exigidos');
+  });
+
+  it('leva à regra o grupo por que o documento se repete', () => {
+    const [documentos] = gravacoes({ documentosExigidos: [DOCUMENTO] });
+
+    expect(documentos.corpo).toMatchObject([
+      { forma: 'DOCUMENTO', grupoDoFormularioParaRepeticao: 'PESSOAS' },
+    ]);
+  });
+});
