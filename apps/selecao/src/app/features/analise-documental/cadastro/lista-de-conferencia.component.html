@@ -1,0 +1,68 @@
+<section class="form-grid form-grid--1col">
+  <h2>Lista de conferência</h2>
+  <p>{{ contagem() }} {{ gravadas() }}</p>
+  <p class="field__error" role="status">{{ falha() }}</p>
+  @if (podeSaltar()) {
+    <div>
+      <button type="button" class="btn btn--secondary" (click)="irAoProximo()">
+        Ir para o próximo item sem resposta
+      </button>
+    </div>
+  }
+  @for (linha of linhas(); track linha.item.chave) {
+    <fieldset
+      #grupo
+      class="field"
+      [disabled]="desativada()"
+      [attr.aria-describedby]="linha.descritores"
+      (focusin)="visitar(linha.indice)"
+    >
+      <legend class="field__label">{{ linha.item.texto }}</legend>
+      @if (linha.aviso) {
+        <p class="field__hint" [id]="id + linha.indice + '-aviso'">{{ linha.aviso }}</p>
+      }
+      @for (opcao of opcoes; track opcao.valor) {
+        <label class="radio">
+          <input
+            type="radio"
+            [name]="id + linha.indice + '-resposta'"
+            [value]="opcao.valor"
+            [checked]="linha.resposta === opcao.valor"
+            [attr.aria-invalid]="linha.erro ? 'true' : null"
+            (change)="responder(linha.item.chave, opcao.valor)"
+          />
+          <span class="radio__dot" aria-hidden="true"></span>
+          {{ opcao.rotulo }}
+        </label>
+      }
+      @if (linha.resposta && !desativada()) {
+        <div>
+          <button
+            type="button"
+            class="btn btn--tertiary btn--sm"
+            [attr.aria-label]="'Limpar resposta: ' + linha.item.texto"
+            (click)="limpar(linha.item.chave, grupo)"
+          >
+            Limpar resposta
+          </button>
+        </div>
+      }
+      @if (linha.textoDaGravacao) {
+        <p class="field__hint" [id]="id + linha.indice + '-gravacao'">
+          {{ linha.textoDaGravacao }}
+        </p>
+      }
+      @if (linha.erro) {
+        <p class="field__error" [id]="id + linha.indice + '-erro'">{{ linha.erro }}</p>
+      }
+    </fieldset>
+  }
+  @if (podeSaltar() && itens().length > semAtalhoNoFim) {
+    <p>{{ contagem() }}</p>
+    <div>
+      <button type="button" class="btn btn--secondary" (click)="irAoProximo()">
+        Ir para o próximo item sem resposta
+      </button>
+    </div>
+  }
+</section>
