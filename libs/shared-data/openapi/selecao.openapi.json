@@ -30147,6 +30147,13 @@
           },
           "acoes": {
             "$ref": "#/components/schemas/AcoesDoDocumentoDto"
+          },
+          "exigenciaDeEnvioId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },

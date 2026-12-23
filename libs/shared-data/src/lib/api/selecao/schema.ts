@@ -6980,6 +6980,8 @@ export interface components {
             readonly quantidadeMinima: number;
             readonly arquivos: readonly components["schemas"]["ArquivoDaApresentacaoDto"][];
             readonly acoes: components["schemas"]["AcoesDoDocumentoDto"];
+            /** Format: uuid */
+            readonly exigenciaDeEnvioId?: null | string;
         };
         readonly DocumentoDoAtoCertameDto: {
             readonly papel: string;
