@@ -31,7 +31,8 @@ export interface ModalidadeDoCadastroDto {
 
 export interface ChamadaDoCadastroDto {
   readonly id: string;
-  readonly numero: number;
+  /** Ausente enquanto a API não lê a convocação. */
+  readonly numero?: number;
 }
 
 export interface PessoaComOCadastroDto {
