@@ -5,6 +5,9 @@ export function codigoDoCampoDoAviso(
   aviso: AvisoDeEdicao,
   formularios: readonly FormularioCarregado[],
 ): string {
+  if (aviso.ocorrenciaId) {
+    return [aviso.codigo, aviso.ocorrenciaId, aviso.campoDoGrupo].filter(Boolean).join('.');
+  }
   if (aviso.tipo !== 'termo') return aviso.codigo;
   return (
     formularios

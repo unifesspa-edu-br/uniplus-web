@@ -23,6 +23,7 @@ const HORARIO_DA_UNIFESSPA = { id: FUSO_INSTITUCIONAL, nome: 'Belém' };
  * servidor: o relógio do aparelho pode estar errado.
  */
 export function situacaoDoEnvio(resumo: FormularioDaConvocacaoResumoDto): SituacaoDoEnvio {
+  if (enviadoEmOutraConvocacao(resumo)) return ENVIADO_EM_OUTRA_CONVOCACAO;
   switch (resumo.situacaoDoPrazo.codigo) {
     case SituacaoDoPrazoDeEnvioCodigo.NAO_ABERTO:
       return comPrazoNaoAberto(resumo);
@@ -38,12 +39,25 @@ export function foiEnviado(resumo: FormularioDaConvocacaoResumoDto): boolean {
   return resumo.situacao?.codigo === SituacaoDoPreenchimentoCodigo.ENVIADO;
 }
 
+/** A API não aceita rascunho, arquivo nem envio nesta convocação quando outra já enviou. */
+function enviadoEmOutraConvocacao(resumo: FormularioDaConvocacaoResumoDto): boolean {
+  return resumo.jaEnviado && !foiEnviado(resumo);
+}
+
+const ENVIADO_EM_OUTRA_CONVOCACAO: SituacaoDoEnvio = {
+  variante: 'info',
+  titulo: 'Formulário enviado em outra convocação',
+  texto:
+    'Você já enviou este formulário em outra convocação sua. Nesta convocação, não é possível enviá-lo de novo.',
+  mostraFormulario: false,
+};
+
 /** De quando até quando se pode enviar, ou nulo enquanto falta uma das datas. */
 export function periodoDoEnvio(resumo: FormularioDaConvocacaoResumoDto): string | null {
   const { inicioDoEnvio, fimDoEnvio } = resumo;
   if (inicioDoEnvio === null || fimDoEnvio === null) return null;
   const inicio = formatarDataBr(inicioDoEnvio, 'datetime', FUSO_INSTITUCIONAL);
-  return `De ${inicio} até ${porExtenso(fimDoEnvio)}`;
+  return `De ${inicio} até ${instantePorExtenso(fimDoEnvio)}`;
 }
 
 const PRAZO_NAO_DEFINIDO: SituacaoDoEnvio = {
@@ -60,7 +74,7 @@ function comPrazoNaoAberto(resumo: FormularioDaConvocacaoResumoDto): SituacaoDoE
   return {
     variante: 'info',
     titulo: 'O prazo de envio ainda não começou',
-    texto: `Você poderá preencher este formulário a partir de ${porExtenso(inicioDoEnvio)}. O prazo termina em ${porExtenso(fimDoEnvio)}.`,
+    texto: `Você poderá preencher este formulário a partir de ${instantePorExtenso(inicioDoEnvio)}. O prazo termina em ${instantePorExtenso(fimDoEnvio)}.`,
     mostraFormulario: false,
   };
 }
@@ -87,6 +101,9 @@ function enviadoNoPrazo(resumo: FormularioDaConvocacaoResumoDto): SituacaoDoEnvi
   };
 }
 
+const MUDANCA_DE_DOCUMENTOS_QUE_NAO_VALE =
+  'Os documentos que você acrescentou ou retirou depois do envio não foram enviados e não valem.';
+
 function enviadoEEncerrado(resumo: FormularioDaConvocacaoResumoDto): SituacaoDoEnvio {
   return {
     variante: 'success',
@@ -95,6 +112,7 @@ function enviadoEEncerrado(resumo: FormularioDaConvocacaoResumoDto): SituacaoDoE
       fraseComData('Enviado em', resumo.enviadoEm),
       fraseComData('O prazo de envio terminou em', resumo.fimDoEnvio),
       'Vale o que você enviou, e não é mais possível alterar as respostas.',
+      resumo.alteracaoNaoEnviada ? MUDANCA_DE_DOCUMENTOS_QUE_NAO_VALE : '',
     ),
     mostraFormulario: false,
   };
@@ -112,13 +130,13 @@ function encerradoSemEnvio({ fimDoEnvio }: FormularioDaConvocacaoResumoDto): Sit
   };
 }
 
-function porExtenso(instante: string): string {
+export function instantePorExtenso(instante: string): string {
   return formatarDataComFuso(instante, HORARIO_DA_UNIFESSPA);
 }
 
 /** A frase com a data, ou nada quando a API não informa a data. */
 function fraseComData(inicio: string, instante: string | null): string {
-  return instante === null ? '' : `${inicio} ${porExtenso(instante)}.`;
+  return instante === null ? '' : `${inicio} ${instantePorExtenso(instante)}.`;
 }
 
 function juntarFrases(...frases: readonly string[]): string {

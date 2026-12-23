@@ -15,6 +15,9 @@ export type ConvocacaoDaInscricaoDto = Schemas['ConvocacaoDaInscricaoDto'];
  */
 export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'];
 
+/** O que a API confirma de um envio aceito. */
+export type ReciboDaConvocacaoDto = Schemas['ReciboDaConvocacaoDto'];
+
 export type FormularioDaConvocacaoDto = Omit<
   Schemas['FormularioDaConvocacaoDto'],
   'respostas' | 'grupos' | 'dadosConhecidos'
@@ -26,7 +29,7 @@ export type FormularioDaConvocacaoDto = Omit<
 };
 
 /**
- * O que muda no rascunho: a resposta omitida fica como está gravada, a nula é retirada e o grupo
+ * O que muda ao salvar o rascunho ou ao enviar: a resposta omitida fica como está gravada, a nula é retirada e o grupo
  * enviado substitui a lista de pessoas gravada.
  */
 export type RascunhoDaConvocacaoRequest = Omit<

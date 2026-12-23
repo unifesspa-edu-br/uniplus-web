@@ -133,18 +133,21 @@ describe('salvar o rascunho do formulário da convocação', () => {
     expect(pagina.anuncios()).toMatch(/04\/02\/2027.* Rascunho salvo\./);
   });
 
-  it.each([
-    ['enviado com o prazo aberto', comEnvio(ABERTO)],
-    [
-      'enviado em outra convocação da inscrição',
-      { ...ABERTO, jaEnviado: true, aceitaRascunho: false },
-    ],
-  ])('%s, mostra o formulário sem oferecer salvar', (_, resumo) => {
-    pagina.abrir(abertoComFamilia(1, { resumo }));
+  it('enviado com o prazo aberto, mostra o formulário sem oferecer salvar', () => {
+    pagina.abrir(abertoComFamilia(1, { resumo: comEnvio(ABERTO) }));
 
     expect(pagina.tela.querySelector('insc-formulario-do-candidato')).not.toBeNull();
     expect(pagina.botao('Salvar rascunho')).toBeUndefined();
     expect(pagina.botao('Salvar rascunho e sair')).toBeUndefined();
+  });
+
+  it('enviado em outra convocação da inscrição, diz isso, sem formulário nem envio', () => {
+    const resumo = { ...ABERTO, jaEnviado: true, aceitaRascunho: false };
+    pagina.abrir(abertoComFamilia(1, { resumo }));
+
+    expect(pagina.alerta('Formulário enviado em outra convocação')).toBeDefined();
+    expect(pagina.tela.querySelector('insc-formulario-do-candidato')).toBeNull();
+    expect(pagina.botao('Enviar formulário')).toBeUndefined();
   });
 
   it('salvar e sair volta a «Minhas inscrições» só depois de salvar', () => {
@@ -210,7 +213,7 @@ describe('salvar o rascunho do formulário da convocação', () => {
       expect(alerta(SEM_RESPOSTA)).toBeDefined();
       expect(pagina.valorDe('ESCOLA')).toBe('Escola Nova');
       expect(pagina.errosRegistrados).toHaveBeenCalledExactlyOnceWith(
-        new Error('Não foi possível ler a resposta do rascunho da convocação.'),
+        new Error('Não foi possível ler a resposta da gravação da convocação.'),
       );
     });
   });

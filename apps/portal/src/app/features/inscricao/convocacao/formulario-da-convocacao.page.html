@@ -6,8 +6,8 @@
 <ptl-confirmacao-de-saida
   titulo="Sair do formulário?"
   rotuloParaContinuar="Continuar no formulário"
-  mensagem="As alterações não salvas serão perdidas."
-  [alterada]="alterado()"
+  [mensagem]="mensagemDeSaida()"
+  [alterada]="pedeConfirmacaoAoSair()"
 />
 
 <ui-falha-de-leitura titulo="" [leitura]="acompanhamento" />
@@ -41,36 +41,19 @@
   }
 </ui-alert>
 
-@let recusa = gravacao.recusa(); @let conflito = gravacao.conflito(); @if (recusa || conflito) {
-<div
-  #resultado
-  role="group"
-  tabindex="-1"
-  [attr.aria-label]="conflito && !conflito.aoSalvar ? 'Atualização do formulário' : 'Resultado do salvamento'"
-  aria-describedby="convocacao-resultado"
->
-  <div class="convocacao-resultado__conteudo" id="convocacao-resultado">
-    @if (conflito) {
-    <ptl-avisos-do-conflito
-      [avisos]="conflito.avisos"
-      [aoSalvar]="conflito.aoSalvar"
-      [formulario]="carga.formulario"
-      [podeSalvar]="carga.aceitaRascunho"
-      (irAoAviso)="irAoAviso($event)"
-    />
-    } @if (recusa?.geral; as geral) {
-    <ui-alert variant="danger" [heading]="geral.titulo" [dynamic]="false">
-      @for (causa of geral.causas; track $index) {
-      <p>{{ causa }}</p>
-      }
-    </ui-alert>
-    }
-    <ptl-pendencias-da-inscricao
-      [recusas]="resumoDasRecusas()"
-      (irARecusa)="naTela()?.irAoCampoDaRecusa($event.campo)"
-    />
-  </div>
-</div>
+<ptl-resultado-da-gravacao
+  [carga]="carga"
+  [recusas]="resumoDasRecusas()"
+  (irAoAviso)="irAoAviso($event)"
+  (irARecusa)="naTela()?.irAoCampoDaRecusa($event.campo)"
+/>
+
+@if (naoEnviado().documentos) {
+<ptl-mudancas-nos-documentos
+  [bloqueada]="bloqueada()"
+  [releituraFalhou]="releituraFalhou()"
+  (respondido)="conferirODesfazer.set(true)"
+/>
 } @if (carga.mostraFormulario) { @if (documentosSemPessoa(); as aviso) {
 <ui-alert variant="warning" [heading]="aviso.titulo" [dynamic]="false">
   <p>{{ aviso.pedido }}</p>
@@ -79,7 +62,7 @@
 }
 <section aria-labelledby="convocacao-formulario">
   <h2 class="convocacao-formulario__titulo" id="convocacao-formulario">{{ carga.titulo }}</h2>
-  <fieldset class="convocacao-formulario" role="none" [disabled]="gravacao.salvando()">
+  <fieldset class="convocacao-formulario" role="none" [disabled]="gravacao.ocupada()">
     <insc-formulario-do-candidato
       [idBase]="'convocacao-' + carga.formulario.formulario.codigo"
       apresentacaoDosPassos="lateral"
@@ -96,8 +79,9 @@
       [envioDeDocumentos]="envioDeDocumentos()"
       [podeEnviarDocumentos]="podeEnviarDocumentos()"
       [ocorrenciasGravadas]="ocorrenciasGravadas()"
+      [formularioJaEnviado]="carga.jaEnviado"
       [errosDoServidor]="recusasDasRespostas()"
-      [identidadeDasRecusas]="recusa"
+      [identidadeDasRecusas]="gravacao.recusa()"
       [passoDaRecusa]="FOCO_NO_RESUMO"
       [concluirNaUltimaSecao]="false"
       [exigirSecaoValida]="true"
@@ -112,14 +96,19 @@
 </ui-alert>
 }
 <ui-falha-de-leitura titulo="Não foi possível atualizar o formulário" [leitura]="atualizacao" />
-@if (carga.aceitaRascunho) {
+@if (carga.situacao.mostraFormulario) {
 <ptl-acoes-da-inscricao
-  titulo="Salvar o formulário"
-  [noUltimoPasso]="false"
+  [titulo]="carga.aceitaRascunho ? 'Salvar ou enviar o formulário' : 'Enviar o formulário'"
+  rotuloDoEnvio="Enviar formulário"
+  [rotuloDoReenvio]="carga.enviado ? 'Enviar de novo' : 'Enviar formulário'"
+  [noUltimoPasso]="naUltimaSecao()"
+  [enviada]="!carga.aceitaRascunho"
+  [alterada]="alterado()"
   [bloqueada]="bloqueada()"
   [motivoDoBloqueio]="motivoDoBloqueio()"
-  [operacao]="gravacao.salvando() ? 'salvando' : null"
+  [operacao]="gravacao.operacao()"
   (salvar)="salvar()"
   (salvarESair)="salvarESair()"
+  (enviar)="enviar()"
 />
 } } }

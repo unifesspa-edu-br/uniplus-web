@@ -1,0 +1,38 @@
+<ui-alert
+  variant="warning"
+  heading="Você mudou documentos e ainda não enviou o formulário de novo"
+  [dynamic]="false"
+>
+  <p>
+    Valem os documentos do seu último envio. Para que os documentos que você acrescentou ou retirou
+    passem a valer, envie o formulário de novo dentro do prazo.
+  </p>
+  <p>
+    <button
+      type="button"
+      class="btn btn--secondary btn--quebrar-linha"
+      [attr.aria-busy]="desfazendo() ? 'true' : null"
+      [attr.aria-disabled]="espera() || desfazendo() ? 'true' : null"
+      [attr.aria-describedby]="espera() ? 'mudancas-nos-documentos-espera' : null"
+      (click)="pedirConfirmacao()"
+    >
+      {{ desfazendo() ? 'Desfazendo…' : 'Desfazer as mudanças nos documentos' }}
+    </button>
+  </p>
+  @if (espera()) {
+    <p id="mudancas-nos-documentos-espera">{{ motivoDaEspera() }}</p>
+  }
+  @if (erro(); as mensagem) {
+    <p role="alert">{{ mensagem }}</p>
+  }
+</ui-alert>
+<ui-confirm-dialog
+  [visible]="confirmando()"
+  heading="Desfazer as mudanças nos documentos?"
+  message="Os documentos que você acrescentou depois do último envio serão descartados, e os que você retirou voltam. As respostas que você alterou na tela não mudam."
+  confirmLabel="Desfazer as mudanças"
+  cancelLabel="Voltar"
+  confirmVariant="danger"
+  (confirmed)="desfazer()"
+  (cancelled)="confirmando.set(false)"
+/>

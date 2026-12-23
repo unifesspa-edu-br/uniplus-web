@@ -40,7 +40,7 @@ import {
   reaplicarFormulario,
 } from '../formulario/reaplicacao-do-formulario';
 import type { EdicaoDoFormulario } from '../formulario/tipos-das-edicoes-nao-salvas';
-import { type SituacaoDoEnvio, situacaoDoEnvio } from './situacao-do-envio';
+import { type SituacaoDoEnvio, foiEnviado, situacaoDoEnvio } from './situacao-do-envio';
 import { tituloDoFormulario } from './titulo-do-formulario';
 
 /** O que só a pessoa grava; enviar ou remover um documento não muda nada disso. */
@@ -58,6 +58,12 @@ export interface ConvocacaoCarregada {
   readonly titulo: string;
   readonly situacao: SituacaoDoEnvio;
   readonly aceitaRascunho: boolean;
+  /** Enviado nesta convocação ou em outra da mesma inscrição: não há mais rascunho. */
+  readonly jaEnviado: boolean;
+  /** Vale só o envio desta convocação, e não o de outra da mesma inscrição. */
+  readonly enviado: boolean;
+  /** Há documento acrescentado ou retirado depois do último envio. */
+  readonly alteracaoNaoEnviada: boolean;
   /** Depois de aparecer, o formulário fica na tela com o que a pessoa digitou, ainda que o prazo termine. */
   readonly mostraFormulario: boolean;
   /** De onde o formulário da tela partiu: trocá-lo recomeça o preenchimento. */
@@ -126,7 +132,7 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     return carga ? this.api.obterFormulario(carga.identificacao) : EMPTY;
   }
 
-  /** O que a API devolveu ao salvar passa a ser o gravado, e o preenchimento segue de onde está. */
+  /** O que a API tem depois de salvar ou enviar passa a ser o gravado, e o preenchimento segue de onde está. */
   adotarSalvo(aberto: FormularioDaConvocacaoDto): void {
     this.trocar({ ...doEnvio(aberto), ...daRevisao(aberto), gravado: this.formularioDe(aberto) });
   }
@@ -252,6 +258,9 @@ function doEnvio({ resumo }: FormularioDaConvocacaoDto) {
     titulo: tituloDoFormulario(resumo),
     situacao: situacaoDoEnvio(resumo),
     aceitaRascunho: resumo.aceitaRascunho,
+    jaEnviado: resumo.jaEnviado,
+    enviado: foiEnviado(resumo),
+    alteracaoNaoEnviada: resumo.alteracaoNaoEnviada,
   };
 }
 
