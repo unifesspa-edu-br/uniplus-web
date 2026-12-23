@@ -12,7 +12,11 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import {
+  PERMISSAO,
+  PermissoesService,
+  type CodigoDePermissao,
+} from '@uniplus/shared-auth/bootstrap';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
 import {
@@ -20,7 +24,10 @@ import {
   podeResolverConflitoDoInep,
   podeDecidirAHomologacao,
 } from '../../../acesso/capacidades-na-banca';
-import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
+import {
+  CapacidadesNaBancaDoProcesso,
+  type LeituraDeCapacidades,
+} from '../../../acesso/capacidades-na-banca.service';
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { BancasDoProcessoComponent } from '../bancas/bancas-do-processo.component';
@@ -37,6 +44,19 @@ import {
 } from './consulta-do-acompanhamento';
 
 const ROTA_DO_PAINEL = '/dashboard';
+
+/** Os atalhos que a designação numa banca do processo abre; sem a leitura dela, nenhum. */
+function atalhosDaBanca(leitura: LeituraDeCapacidades | null) {
+  const capacidades = leitura?.estado === 'lida' ? leitura.capacidades : null;
+  return {
+    notasDoEnem: capacidades !== null && podeAgirNasNotasDoEnem(capacidades),
+    conflitosDoInep: capacidades !== null && podeResolverConflitoDoInep(capacidades),
+    decisoesDaHomologacao:
+      capacidades !== null && podeDecidirAHomologacao(capacidades)
+        ? capacidades.bancasDeHomologacao
+        : [],
+  };
+}
 
 /**
  * Página contextual do acompanhamento: lê a rota, consulta o processo, decide os atalhos pelas
@@ -174,18 +194,15 @@ export class AcompanhamentoDoProcessoPage {
   });
 
   private permissoesDosAtalhos() {
-    const configurar =
-      this.permissoes.estado() === 'carregada' &&
-      this.permissoes.temAlguma(...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO);
-    const leitura = this.leituraDasCapacidades();
-    const notasDoEnem = leitura?.estado === 'lida' && podeAgirNasNotasDoEnem(leitura.capacidades);
-    const decisoesDaHomologacao =
-      leitura?.estado === 'lida' && podeDecidirAHomologacao(leitura.capacidades)
-        ? leitura.capacidades.bancasDeHomologacao
-        : [];
-    const conflitosDoInep =
-      leitura?.estado === 'lida' && podeResolverConflitoDoInep(leitura.capacidades);
-    return { configurar, notasDoEnem, conflitosDoInep, decisoesDaHomologacao };
+    return {
+      configurar: this.temCarregada(...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO),
+      classificacao: this.temCarregada(PERMISSAO.selecao.classificacaoConsultar),
+      ...atalhosDaBanca(this.leituraDasCapacidades()),
+    };
+  }
+
+  private temCarregada(...codigos: readonly CodigoDePermissao[]): boolean {
+    return this.permissoes.estado() === 'carregada' && this.permissoes.temAlguma(...codigos);
   }
 
   /** Computed, para a trilha não ser regravada a cada novo objeto de situação com o mesmo nome. */
