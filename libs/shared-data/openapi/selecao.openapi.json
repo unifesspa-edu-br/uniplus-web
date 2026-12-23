@@ -37506,6 +37506,11 @@
               "null",
               "string"
             ]
+          },
+          "publicacaoSemCalculoConfirmada": {
+            "type": "boolean",
+            "description": "Precisa ser true quando a exig\u00EAncia \u00E9 SEM_CALCULO_NO_SISTEMA; fica gravado quem confirmou e quando. N\u00E3o abre exce\u00E7\u00E3o quando o c\u00E1lculo \u00E9 exigido.",
+            "default": false
           }
         }
       },

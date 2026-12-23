@@ -9111,6 +9111,11 @@ export interface components {
             /** Format: uuid */
             readonly atoCorrigidoId?: null | string;
             readonly motivoDaCorrecao?: null | string;
+            /**
+             * @description Precisa ser true quando a exigência é SEM_CALCULO_NO_SISTEMA; fica gravado quem confirmou e quando. Não abre exceção quando o cálculo é exigido.
+             * @default false
+             */
+            readonly publicacaoSemCalculoConfirmada: boolean;
         };
         readonly QuadroDeVagasCertameDto: {
             /** Format: uuid */

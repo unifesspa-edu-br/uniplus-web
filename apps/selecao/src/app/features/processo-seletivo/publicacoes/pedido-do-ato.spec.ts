@@ -69,8 +69,10 @@ describe('pedidoDoItem', () => {
     motivoDaCorrecao: '',
   };
 
+  const NENHUMA = { politica: false, semCalculo: false };
+
   it('não leva o tipo, que vem do item do edital, e leva a confirmação da política', () => {
-    const pedido = pedidoDoItem(dadosDoItem, PRINCIPAL, [], true);
+    const pedido = pedidoDoItem(dadosDoItem, PRINCIPAL, [], { ...NENHUMA, politica: true });
 
     expect(pedido).toEqual({
       numero: '03/2026',
@@ -78,7 +80,14 @@ describe('pedidoDoItem', () => {
       assinante: 'Pró-reitoria de Ensino',
       documentoPrincipalId: PRINCIPAL,
       politicaDeDivulgacaoConfirmada: true,
+      publicacaoSemCalculoConfirmada: false,
     });
+  });
+
+  it('leva a confirmação de publicar sem cálculo', () => {
+    const pedido = pedidoDoItem(dadosDoItem, PRINCIPAL, [], { ...NENHUMA, semCalculo: true });
+
+    expect(pedido.publicacaoSemCalculoConfirmada).toBe(true);
   });
 
   it('leva o ato corrigido junto do motivo, como no documento avulso', () => {
@@ -86,7 +95,7 @@ describe('pedidoDoItem', () => {
       { ...dadosDoItem, atoCorrigidoId: CORRIGIDO, motivoDaCorrecao: ' Corrige a lista. ' },
       PRINCIPAL,
       [],
-      false,
+      NENHUMA,
     );
 
     expect(pedido).toMatchObject({

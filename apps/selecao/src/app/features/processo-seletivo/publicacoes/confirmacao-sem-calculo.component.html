@@ -1,0 +1,29 @@
+<h3 id="pub-sem-calculo-titulo" class="form-section__title">Resultado sem cálculo no sistema</h3>
+<p class="field__hint" id="pub-sem-calculo-dica">
+  O sistema não calculou este resultado: o documento foi preparado fora dele, e quem publica
+  responde pela conferência. As chamadas não poderão ser montadas pelo sistema. Fica registrado quem
+  confirmou e quando.
+</p>
+@if (motivos().length > 0) {
+  <ul class="pub__mensagens u-list wrap-anywhere" id="pub-sem-calculo-motivos">
+    @for (motivo of motivos(); track $index) {
+      <li>{{ motivo }}</li>
+    }
+  </ul>
+}
+<div class="field" [class.is-error]="erro()">
+  <label class="checkbox">
+    <input
+      id="pub-sem-calculo"
+      type="checkbox"
+      [formControl]="confirmacao()"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="descricaoDaCaixa()"
+    />
+    <span class="checkbox__box" aria-hidden="true"></span>
+    Conferi este resultado e respondo pela conferência ao publicá-lo sem o cálculo do sistema.
+  </label>
+  @if (erro(); as mensagem) {
+    <span class="field__error" id="pub-sem-calculo-erro">{{ mensagem }}</span>
+  }
+</div>

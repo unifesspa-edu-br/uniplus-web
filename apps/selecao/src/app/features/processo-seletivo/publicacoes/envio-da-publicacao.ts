@@ -49,12 +49,11 @@ function envioDoItem(
 }
 
 function pedidoDoItemDaOrigem(origem: OrigemDoEnvio, documentoPrincipalId: string) {
-  return pedidoDoItem(
-    dadosDoPedido(origem),
-    documentoPrincipalId,
-    origem.anexos,
-    origem.politicaExiste && origem.valores.politicaDeDivulgacaoConfirmada,
-  );
+  return pedidoDoItem(dadosDoPedido(origem), documentoPrincipalId, origem.anexos, {
+    politica: origem.politicaExiste && origem.valores.politicaDeDivulgacaoConfirmada,
+    // A caixa só aparece quando a API a pede; sem ela, o valor é sempre falso.
+    semCalculo: origem.valores.publicacaoSemCalculoConfirmada,
+  });
 }
 
 function envioDoAtoAvulso(origem: OrigemDoEnvio, documentoPrincipalId: string): EnvioDaPublicacao {

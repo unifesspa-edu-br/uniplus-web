@@ -7,7 +7,8 @@ export type CampoDoFormulario =
   | 'assinante'
   | 'atoCorrigidoId'
   | 'motivoDaCorrecao'
-  | 'politicaDeDivulgacaoConfirmada';
+  | 'politicaDeDivulgacaoConfirmada'
+  | 'publicacaoSemCalculoConfirmada';
 
 const CAMPOS: ReadonlySet<string> = new Set<CampoDoFormulario>([
   'tipoAtoCodigo',
@@ -17,6 +18,7 @@ const CAMPOS: ReadonlySet<string> = new Set<CampoDoFormulario>([
   'atoCorrigidoId',
   'motivoDaCorrecao',
   'politicaDeDivulgacaoConfirmada',
+  'publicacaoSemCalculoConfirmada',
 ]);
 
 /** O controle do formulário que o campo citado pelo servidor (`PascalCase`, às vezes com caminho) nomeia. */
@@ -36,6 +38,9 @@ export function mensagemDoErroDoCampo(campo: CampoDoFormulario, erros: Validatio
   if (doServidor !== undefined) return doServidor.mensagem;
   if (campo === 'politicaDeDivulgacaoConfirmada') {
     return 'Confirme que o documento segue a política de divulgação do certame.';
+  }
+  if (campo === 'publicacaoSemCalculoConfirmada') {
+    return 'Confirme que conferiu o resultado que será publicado sem o cálculo do sistema.';
   }
   if (erros['required']) return 'Campo obrigatório.';
   if (erros['maxlength']) return 'O texto passa do tamanho permitido.';

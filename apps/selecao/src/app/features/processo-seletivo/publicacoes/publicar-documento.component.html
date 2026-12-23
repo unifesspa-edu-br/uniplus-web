@@ -272,6 +272,15 @@
         </div>
       </section>
     }
+
+    @if (razoesSemCalculo(); as razoes) {
+      <sel-confirmacao-sem-calculo
+        [motivos]="razoes"
+        [confirmacao]="form.controls.publicacaoSemCalculoConfirmada"
+        [erro]="erroDoCampo('publicacaoSemCalculoConfirmada')"
+        [descritoPor]="descritoPelaEspera"
+      />
+    }
   </form>
 
   <div class="form-drawer__footer">

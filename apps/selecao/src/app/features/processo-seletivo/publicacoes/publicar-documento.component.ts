@@ -54,6 +54,7 @@ import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-i
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
 import { rotuloDoAto } from './apresentacao-do-ato';
 import { mensagemDoErroDoCampo, type CampoDoFormulario } from './campos-da-publicacao';
+import { ConfirmacaoSemCalculoComponent } from './confirmacao-sem-calculo.component';
 import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
 import { EnviosDeArquivos, type DependenciasDosEnvios } from './envios-de-arquivos';
 import {
@@ -62,6 +63,7 @@ import {
   descartarRecusasDoServidor,
   esvaziar,
   marcarRecusasDoServidor,
+  mudancasDosDados,
 } from './formulario-da-publicacao';
 import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
 import {
@@ -75,6 +77,7 @@ import {
 import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
+import { separarRecusaSemCalculo } from './recusa-sem-calculo';
 
 const TAMANHO_MAXIMO_DO_PRINCIPAL_MB = TAMANHO_MAXIMO_DO_ANEXO_MB;
 const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
@@ -100,6 +103,7 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
     FileUploadComponent,
     SpinnerComponent,
     AnexosDaPublicacaoComponent,
+    ConfirmacaoSemCalculoComponent,
     MotivoDaIndisponibilidadeComponent,
   ],
   providers: [AnexosDoEdital],
@@ -149,6 +153,8 @@ export class PublicarDocumentoComponent {
   protected readonly recusa = signal<readonly string[]>([]);
   protected readonly confirmando = signal(false);
   protected readonly tentouEnviar = signal(false);
+  /** As razões que a API deu ao pedir a confirmação de publicar sem cálculo; `null` sem o pedido. */
+  protected readonly razoesSemCalculo = signal<readonly string[] | null>(null);
 
   protected readonly impedimentos = computed(() =>
     this.tentouEnviar()
@@ -199,6 +205,7 @@ export class PublicarDocumentoComponent {
     atoCorrigido: this.escolheOAtoCorrigido(),
     tipoDoAto: this.escolheOTipo(),
     confirmacaoDaPolitica: this.politica() !== null,
+    confirmacaoSemCalculo: this.razoesSemCalculo() !== null,
   }));
 
   protected readonly resumoVisivel = computed(
@@ -213,6 +220,9 @@ export class PublicarDocumentoComponent {
     });
     this.acompanharObrigatoriedadeDosCampos();
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.recusa.set([]));
+    mudancasDosDados(this.form)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.desmarcarSemCalculo());
   }
 
   private acompanharObrigatoriedadeDosCampos(): void {
@@ -307,8 +317,13 @@ export class PublicarDocumentoComponent {
       servicoDeAnexos: this.envios,
       explicar: (problema) => this.problemI18n.resolve(problema).title,
       nomeInicial: nomeInicialDoAnexo,
-      aoEditar: () => this.recusa.set([]),
+      aoEditar: () => this.aoEditarOsArquivos(),
     });
+  }
+
+  private aoEditarOsArquivos(): void {
+    this.recusa.set([]);
+    this.desmarcarSemCalculo();
   }
 
   private iniciar(modo: ModoDaPublicacao | null): void {
@@ -318,6 +333,7 @@ export class PublicarDocumentoComponent {
     this.recusa.set([]);
     this.tentouEnviar.set(false);
     this.confirmando.set(false);
+    this.razoesSemCalculo.set(null);
 
     esvaziar(this.form);
 
@@ -340,7 +356,9 @@ export class PublicarDocumentoComponent {
   }
 
   private mostrarRecusa(problema: ProblemDetails, inconclusiva: boolean): void {
-    const recusa = distribuirRecusaDaPublicacao(problema, {
+    const semCalculo = separarRecusaSemCalculo(problema);
+    if (semCalculo !== null) this.pedirConfirmacaoSemCalculo(semCalculo.razoes);
+    const recusa = distribuirRecusaDaPublicacao(semCalculo?.restante ?? problema, {
       motivo: this.problemI18n.resolve(problema).title,
       exigencias: this.exigencias(),
       inconclusiva,
@@ -348,6 +366,16 @@ export class PublicarDocumentoComponent {
     marcarRecusasDoServidor(this.form, recusa.dosCampos);
     this.recusa.set(recusa.mensagens);
     this.focarDepoisDeRenderizar(() => this.resumo()?.nativeElement ?? this.primeiroInvalido());
+  }
+
+  /** A caixa passa a ser obrigatória antes de receber a recusa da API. */
+  private pedirConfirmacaoSemCalculo(razoes: readonly string[]): void {
+    this.razoesSemCalculo.set(razoes);
+    ajustarObrigatoriedade(this.form, this.exigencias());
+  }
+
+  private desmarcarSemCalculo(): void {
+    this.form.controls.publicacaoSemCalculoConfirmada.setValue(false);
   }
 
   private primeiroInvalido(): HTMLElement | null {

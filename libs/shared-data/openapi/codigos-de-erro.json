@@ -5182,6 +5182,36 @@
       "titulo": "A chave local é inválida"
     },
     {
+      "codigo": "uniplus.selecao.classificacao.apontamento_de_erro_aberto",
+      "status": 422,
+      "titulo": "Apontamento de erro sem encerramento"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.calculo_ausente",
+      "status": 422,
+      "titulo": "Classificação não calculada"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.calculo_defasado",
+      "status": 422,
+      "titulo": "Cálculo desatualizado"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.inscricoes_sem_parecer",
+      "status": 422,
+      "titulo": "Inscrições sem parecer"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.publicacao_sem_calculo_nao_confirmada",
+      "status": 422,
+      "titulo": "Publicação sem cálculo não confirmada"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.resultado_ja_publicado",
+      "status": 409,
+      "titulo": "Resultado já publicado"
+    },
+    {
       "codigo": "uniplus.selecao.condicao_gatilho.clausula_invalida",
       "status": 422,
       "titulo": "O ordinal da cláusula não pode ser negativo"

@@ -67,18 +67,22 @@ export function pedidoDoAto(
   return { tipoAtoCodigo: dados.tipoAtoCodigo, ...corpoDoAto(dados, documentoPrincipalId, anexos) };
 }
 
-/**
- * O corpo do comando de publicar um item do edital. A confirmação da política de divulgação só
- * vale quando a tela a pediu: sem a política na tela, o corpo leva `false`.
- */
+/** As confirmações que a tela pediu; a que ela não pediu vai `false`. */
+export interface ConfirmacoesDoItem {
+  readonly politica: boolean;
+  readonly semCalculo: boolean;
+}
+
+/** O corpo do comando de publicar um item do edital. */
 export function pedidoDoItem(
   dados: DadosDoItem,
   documentoPrincipalId: string,
   anexos: readonly AnexoConfirmado[],
-  politicaConfirmada: boolean,
+  confirmacoes: ConfirmacoesDoItem,
 ): PublicarProdutoDoEditalRequest {
   return {
     ...corpoDoAto(dados, documentoPrincipalId, anexos),
-    politicaDeDivulgacaoConfirmada: politicaConfirmada,
+    politicaDeDivulgacaoConfirmada: confirmacoes.politica,
+    publicacaoSemCalculoConfirmada: confirmacoes.semCalculo,
   };
 }

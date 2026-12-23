@@ -201,6 +201,7 @@ describe('DocumentosEAtosDoProcessoApi', () => {
       assinante: 'Pró-reitoria de Ensino',
       documentoPrincipalId: DOCUMENTO_ID,
       politicaDeDivulgacaoConfirmada: true,
+      publicacaoSemCalculoConfirmada: false,
     };
     const promise = firstValueFrom(
       api.publicarProdutoPrevisto(ID, TIPO_ID, request, withIdempotencyKey('produto-key')),
