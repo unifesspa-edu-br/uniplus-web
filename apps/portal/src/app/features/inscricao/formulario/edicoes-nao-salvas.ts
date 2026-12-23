@@ -52,7 +52,9 @@ function mudancasDosGrupos(
   return Object.fromEntries(porGrupo.filter(([, alteracoes]) => alteracoes.length > 0));
 }
 
-function respostasAlteradas(anterior: FormularioCarregado, tela: TelaDaInscricao) {
+type RespostasNaTela = Pick<TelaDaInscricao, 'simulacao' | 'termosAceitos'>;
+
+function respostasAlteradas(anterior: FormularioCarregado, tela: RespostasNaTela) {
   return Object.fromEntries(
     anterior.formulario.formulario.coleta.itens.flatMap(({ dadoCodigo }) => {
       const antes = anterior.gravado.respostas?.[dadoCodigo];
@@ -65,7 +67,7 @@ function respostasAlteradas(anterior: FormularioCarregado, tela: TelaDaInscricao
   );
 }
 
-function termosAlterados(anterior: FormularioCarregado, tela: TelaDaInscricao) {
+function termosAlterados(anterior: FormularioCarregado, tela: RespostasNaTela) {
   const aceitos = tela.termosAceitos.get(anterior.formulario.codigo) ?? [];
   return Object.fromEntries(
     anterior.formulario.formulario.termos.flatMap(({ codigo }) => {
@@ -76,9 +78,10 @@ function termosAlterados(anterior: FormularioCarregado, tela: TelaDaInscricao) {
   );
 }
 
-function edicaoDoFormulario(
+/** O que a tela tem de diferente do que está gravado num formulário. */
+export function edicaoDoFormulario(
   anterior: FormularioCarregado,
-  tela: TelaDaInscricao,
+  tela: RespostasNaTela,
 ): EdicaoDoFormulario {
   return {
     anterior,
@@ -166,9 +169,9 @@ function ofertasAlteradas(edicoes: EdicoesNaoSalvas, carregada: InscricaoCarrega
   );
 }
 
-function formularioAlterado(
+export function formularioAlterado(
   f: EdicaoDoFormulario,
-  fixas: Readonly<Record<string, unknown>>,
+  fixas: Readonly<Record<string, unknown>> = {},
 ): boolean {
   return (
     Object.keys(f.respostas).some((codigo) => !(codigo in fixas)) ||

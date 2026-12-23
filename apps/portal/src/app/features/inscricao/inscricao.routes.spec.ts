@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@uniplus/shared-auth/bootstrap';
@@ -36,6 +36,33 @@ describe('rota do formulário da convocação', () => {
     ).not.toBeNull();
     expect(document.title).toBe('Formulário da convocação');
     cenario.conferirPedidos();
+  });
+
+  it('com alteração não salva, fica no formulário até a pessoa confirmar a saída', async () => {
+    const cenario = new CenarioDaConvocacao();
+    TestBed.configureTestingModule({
+      providers: [
+        ...cenario.provedores(),
+        { provide: GEO_BASE_PATH, useValue: 'http://api.teste' },
+        provideRouter(
+          [
+            { path: 'inscricao', children: INSCRICAO_ROUTES },
+            { path: 'outra', children: [] },
+          ],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+    const navegador = await RouterTestingHarness.create();
+    const pagina = await navegador.navigateByUrl(ENDERECO, FormularioDaConvocacaoPage);
+    const confirmarSaida = vi.spyOn(pagina, 'confirmarSaida').mockResolvedValueOnce(false);
+    const router = TestBed.inject(Router);
+
+    expect(await router.navigateByUrl('/outra')).toBe(false);
+    expect(router.url).toBe(ENDERECO);
+
+    confirmarSaida.mockResolvedValueOnce(true);
+    expect(await router.navigateByUrl('/outra')).toBe(true);
   });
 
   it('sem sessão, não abre: pede o login', async () => {

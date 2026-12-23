@@ -3,6 +3,7 @@ import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import {
   abrirConvocacaoInexistente,
   abrirFormularioDaConvocacao,
+  abrirFormularioQueSalva,
   COM_PRAZO_ABERTO,
   COM_PRAZO_ENCERRADO,
   COM_PRAZO_NAO_ABERTO,
@@ -90,6 +91,19 @@ async function conferirAcessibilidadeELargura(page: Page): Promise<void> {
   expect(resultado.violations).toEqual([]);
 }
 
+const respostaFinal = (page: Page): Locator =>
+  page.getByRole('textbox', { name: 'Resposta final' });
+
+async function responderNaUltimaSecao(page: Page, resposta: string): Promise<void> {
+  for (const secao of TITULOS_DAS_SECOES.slice(1))
+    await page.getByRole('button', { name: `Avançar para ${secao}` }).click();
+  await respostaFinal(page).fill(resposta);
+}
+
+async function salvarRascunho(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
+}
+
 async function avancarComTabAte(page: Page, alvo: Locator): Promise<void> {
   await expect(async () => {
     await page.keyboard.press('Tab');
@@ -151,7 +165,7 @@ for (const largura of [320, 1280]) {
     await expect(tituloDaPagina(page)).toBeFocused();
 
     for (const secao of TITULOS_DAS_SECOES.slice(1)) await irASecaoSeguintePeloTeclado(page, secao);
-    const resposta = page.getByRole('textbox', { name: 'Resposta final' });
+    const resposta = respostaFinal(page);
     await avancarComTabAte(page, resposta);
     await page.keyboard.type('Resposta de exemplo');
 
@@ -159,3 +173,64 @@ for (const largura of [320, 1280]) {
     await conferirAcessibilidadeELargura(page);
   });
 }
+
+test('salva o rascunho e salva de novo com a versão que recebeu, em 320 px', async ({ page }) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  const guardado = await abrirFormularioQueSalva(page);
+  await responderNaUltimaSecao(page, 'Resposta de exemplo');
+  await salvarRascunho(page);
+
+  await expect(page.getByText('Rascunho salvo', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /enviar/i })).toHaveCount(0);
+  await conferirAcessibilidadeELargura(page);
+  expect(guardado.respostas).toMatchObject({ RESPOSTA_FINAL: 'Resposta de exemplo' });
+
+  await respostaFinal(page).fill('Resposta corrigida');
+  await salvarRascunho(page);
+  await expect
+    .poll(() => guardado.respostas)
+    .toMatchObject({ RESPOSTA_FINAL: 'Resposta corrigida' });
+});
+
+test('o formulário mudado em outra aba mantém o digitado e só salva quando a pessoa manda', async ({
+  page,
+}) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  const guardado = await abrirFormularioQueSalva(page);
+  await responderNaUltimaSecao(page, 'Resposta desta aba');
+  guardado.gravar({ RESPOSTA_FINAL: 'Resposta da outra aba' });
+  await salvarRascunho(page);
+
+  const resultado = page.getByRole('group', { name: 'Resultado do salvamento' });
+  await expect(resultado).toBeFocused();
+  await expect(resultado).toContainText('O formulário foi atualizado');
+  await expect(resultado).toContainText('Resposta da outra aba');
+  expect(guardado.respostas).toEqual({ RESPOSTA_FINAL: 'Resposta da outra aba' });
+  await conferirAcessibilidadeELargura(page);
+
+  await resultado.getByRole('button', { name: 'Resposta final' }).click();
+  await expect(respostaFinal(page)).toBeFocused();
+  await expect(respostaFinal(page)).toHaveValue('Resposta desta aba');
+  await salvarRascunho(page);
+  await expect(page.getByText('Rascunho salvo', { exact: true })).toBeVisible();
+  expect(guardado.respostas).toMatchObject({ RESPOSTA_FINAL: 'Resposta desta aba' });
+});
+
+test('sair com alteração não salva pede confirmação', async ({ page }) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO, 1280);
+  await abrirFormularioQueSalva(page);
+  await responderNaUltimaSecao(page, 'Resposta de exemplo');
+  const dialogo = page.getByRole('dialog', { name: 'Sair do formulário?' });
+
+  const minhasInscricoes = page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('link', { name: 'Minhas inscrições' });
+
+  await minhasInscricoes.click();
+  await dialogo.getByRole('button', { name: 'Continuar no formulário' }).click();
+  await expect(respostaFinal(page)).toHaveValue('Resposta de exemplo');
+
+  await minhasInscricoes.click();
+  await dialogo.getByRole('button', { name: 'Sair', exact: true }).click();
+  await expect(page).toHaveURL(/\/inscricao$/);
+});

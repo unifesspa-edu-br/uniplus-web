@@ -185,6 +185,11 @@ export class CenarioDaConvocacao {
     return this.http.expectOne(`${LISTA}/${convocacaoId}/formularios/HABILITACAO`);
   }
 
+  pedidoDeSalvar(convocacaoId = PEDIDO.convocacaoId): TestRequest {
+    const url = `${LISTA}/${convocacaoId}/formularios/HABILITACAO`;
+    return this.http.expectOne({ method: 'PUT', url });
+  }
+
   pedidoDaLista(): TestRequest {
     return this.http.expectOne(LISTA);
   }
@@ -213,7 +218,9 @@ export class CenarioDaConvocacao {
   };
 }
 
-export function recusaDaApi(status: number, title: string): Parameters<TestRequest['flush']> {
+type Flush = Parameters<TestRequest['flush']>;
+
+export function recusaDaApi(status: number, title: string, extensoes: object = {}): Flush {
   return [
     {
       type: 'https://exemplo.unifesspa.edu.br/erros/uniplus.selecao.teste',
@@ -221,6 +228,7 @@ export function recusaDaApi(status: number, title: string): Parameters<TestReque
       status,
       code: 'uniplus.selecao.teste',
       traceId: '0',
+      ...extensoes,
     },
     { status, statusText: 'Recusa', headers: { 'Content-Type': 'application/problem+json' } },
   ];

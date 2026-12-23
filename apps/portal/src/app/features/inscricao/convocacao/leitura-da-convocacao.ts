@@ -1,6 +1,7 @@
 import { ErrorHandler, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  EMPTY,
   type Observable,
   Subject,
   catchError,
@@ -32,15 +33,28 @@ import {
   type FormularioCarregado,
   formularioCarregado,
 } from '../formulario/formularios-da-inscricao';
+import {
+  type ContextoDaReaplicacao,
+  reaplicarFormulario,
+} from '../formulario/reaplicacao-do-formulario';
+import type { EdicaoDoFormulario } from '../formulario/tipos-das-edicoes-nao-salvas';
 import { type SituacaoDoEnvio, situacaoDoEnvio } from './situacao-do-envio';
 import { tituloDoFormulario } from './titulo-do-formulario';
 
 /** Um formulário da convocação como chegou do servidor, e o que se tira dele. */
 export interface ConvocacaoCarregada {
+  readonly identificacao: IdentificacaoDoFormularioDaConvocacao;
   readonly convocacao: ConvocacaoDaInscricaoDto;
   readonly titulo: string;
   readonly situacao: SituacaoDoEnvio;
+  readonly aceitaRascunho: boolean;
+  /** Depois de aparecer, o formulário fica na tela com o que a pessoa digitou, ainda que o prazo termine. */
+  readonly mostraFormulario: boolean;
+  /** De onde o formulário da tela partiu: trocá-lo recomeça o preenchimento. */
   readonly formulario: FormularioCarregado;
+  /** O que o servidor tem do formulário: contra ele se vê o que ainda não foi salvo. */
+  readonly gravado: FormularioCarregado;
+  readonly eTag: string;
   /** O que o formulário usa sem perguntar, como a modalidade; vem pronto da API. */
   readonly dadosConhecidos: Readonly<Record<string, ValorJson>>;
 }
@@ -53,10 +67,10 @@ export type EstadoDaLeitura =
   | { readonly tipo: 'falha'; readonly mensagem: string };
 
 /**
- * Lê o formulário de uma convocação e a convocação a que ele pertence, sem gravar nada. O curso, a
+ * O formulário de uma convocação e a convocação a que ele pertence, como o servidor os tem. O curso, a
  * modalidade e o número da chamada só vêm na lista, por isso as duas leituras andam juntas: sem eles,
  * quem tem duas convocações não saberia qual está preenchendo. Uma nova leitura cancela a anterior.
- * Provida pela página.
+ * Aqui nada se grava: quem grava adota a resposta. Provida pela página.
  */
 @Injectable()
 export class LeituraDaConvocacao implements CargaDosFormularios {
@@ -92,27 +106,62 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     this.pedidos.next(pedido);
   }
 
+  /** Pede de novo o formulário à API sem mexer na tela: quem pediu diz o que fazer com a resposta. */
+  reler(): Observable<ApiResult<FormularioDaConvocacaoDto>> {
+    const carga = this.carregada();
+    return carga ? this.api.obterFormulario(carga.identificacao) : EMPTY;
+  }
+
+  /** O que a API devolveu ao salvar passa a ser o gravado, e o preenchimento segue de onde está. */
+  adotarSalvo(aberto: FormularioDaConvocacaoDto): void {
+    this.trocar({ ...doEnvio(aberto), ...daRevisao(aberto), gravado: this.formularioDe(aberto) });
+  }
+
+  /**
+   * Troca só a situação do envio. A versão gravada fica a que a pessoa viu: adotar a nova sem mostrar o
+   * que mudou deixaria o próximo salvamento apagar a mudança.
+   */
+  adotarSituacao(aberto: FormularioDaConvocacaoDto): void {
+    this.trocar(doEnvio(aberto));
+  }
+
+  /**
+   * Recomeça o formulário pelo que o servidor tem agora, com o que a pessoa ainda não salvou por cima.
+   * Devolve o que não coube no formulário de agora e o que também mudou no servidor.
+   */
+  recomecarCom(
+    aberto: FormularioDaConvocacaoDto,
+    edicao: EdicaoDoFormulario,
+  ): ContextoDaReaplicacao {
+    const gravado = this.formularioDe(aberto);
+    const avisos: ContextoDaReaplicacao = { naoReaplicadas: [], divergentes: [] };
+    const formulario = reaplicarFormulario(edicao, gravado, avisos) ?? gravado;
+    this.nomearMunicipios(gravado);
+    this.trocar({ ...doEnvio(aberto), ...daRevisao(aberto), gravado, formulario });
+    return avisos;
+  }
+
   private ler(pedido: IdentificacaoDoFormularioDaConvocacao): Observable<EstadoDaLeitura> {
     return forkJoin([
       this.api.obterFormulario(pedido),
       this.api.listar(pedido.processoSeletivoId),
     ]).pipe(
-      map(([aberto, lista]) => this.estadoDe(pedido.convocacaoId, aberto, lista)),
+      map(([aberto, lista]) => this.estadoDe(pedido, aberto, lista)),
       catchError(() => of(this.respostaIlegivel())),
       startWith<EstadoDaLeitura>({ tipo: 'carregando' }),
     );
   }
 
   private estadoDe(
-    convocacaoId: string,
+    pedido: IdentificacaoDoFormularioDaConvocacao,
     aberto: ApiResult<FormularioDaConvocacaoDto>,
     lista: ApiResult<readonly ConvocacaoDaInscricaoDto[]>,
   ): EstadoDaLeitura {
     if (!aberto.ok) return this.recusa(aberto.problem);
     if (!lista.ok) return this.recusa(lista.problem);
-    const convocacao = lista.data.find((c) => c.id === convocacaoId);
+    const convocacao = lista.data.find((c) => c.id === pedido.convocacaoId);
     if (!convocacao) return this.respostaIlegivel();
-    return { tipo: 'pronto', carga: this.montar(convocacao, aberto.data) };
+    return { tipo: 'pronto', carga: this.montar(pedido, convocacao, aberto.data) };
   }
 
   private recusa(problema: ProblemDetails): EstadoDaLeitura {
@@ -129,16 +178,44 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
   }
 
   private montar(
+    identificacao: IdentificacaoDoFormularioDaConvocacao,
     convocacao: ConvocacaoDaInscricaoDto,
     aberto: FormularioDaConvocacaoDto,
   ): ConvocacaoCarregada {
-    const formulario = formularioCarregado(aberto.formulario, aberto, this.usuario.user());
-    const situacao = situacaoDoEnvio(aberto.resumo);
-    if (situacao.mostraFormulario) {
-      this.nomes.carregar(formulario.municipiosSemNome, this.lerMunicipio);
-    }
-    const titulo = tituloDoFormulario(aberto.resumo);
-    const dadosConhecidos = aberto.dadosConhecidos as ConvocacaoCarregada['dadosConhecidos'];
-    return { convocacao, titulo, situacao, formulario, dadosConhecidos };
+    const gravado = this.formularioDe(aberto);
+    const envio = doEnvio(aberto);
+    const { mostraFormulario } = envio.situacao;
+    if (mostraFormulario) this.nomearMunicipios(gravado);
+    const partida = { mostraFormulario, formulario: gravado, gravado };
+    return { identificacao, convocacao, ...envio, ...partida, ...daRevisao(aberto) };
   }
+
+  private formularioDe(aberto: FormularioDaConvocacaoDto): FormularioCarregado {
+    return formularioCarregado(aberto.formulario, aberto, this.usuario.user());
+  }
+
+  private nomearMunicipios(formulario: FormularioCarregado): void {
+    this.nomes.carregar(formulario.municipiosSemNome, this.lerMunicipio);
+  }
+
+  private trocar(mudanca: Partial<ConvocacaoCarregada>): void {
+    this.atual.update((estado) =>
+      estado.tipo === 'pronto' ? { ...estado, carga: { ...estado.carga, ...mudanca } } : estado,
+    );
+  }
+}
+
+function doEnvio({ resumo }: FormularioDaConvocacaoDto) {
+  return {
+    titulo: tituloDoFormulario(resumo),
+    situacao: situacaoDoEnvio(resumo),
+    aceitaRascunho: resumo.aceitaRascunho,
+  };
+}
+
+function daRevisao(aberto: FormularioDaConvocacaoDto) {
+  return {
+    eTag: aberto.eTag,
+    dadosConhecidos: aberto.dadosConhecidos as ConvocacaoCarregada['dadosConhecidos'],
+  };
 }
