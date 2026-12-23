@@ -387,6 +387,7 @@ export { CadastrosDaBancaApi } from './cadastros-da-banca.api';
 export * from './cadastros-da-banca.contrato';
 export {
   cadastrosDaBancaRequest,
+  designacoesEmExercicioRequest,
   resumoDosCadastrosDaBancaRequest,
 } from './cadastros-da-banca.request';
 export * from './limite-do-pedido';

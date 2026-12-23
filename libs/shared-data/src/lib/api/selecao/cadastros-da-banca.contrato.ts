@@ -75,3 +75,23 @@ export interface FiltroDosCadastros {
   readonly modalidade: string | null;
   readonly chamadaId: string | null;
 }
+
+export interface PedidoDeAtribuicaoDeCadastrosDto {
+  /** De 1 a 100, sem repetir; a posição de cada um é a que as recusas apontam. */
+  readonly avaliacaoIds: readonly string[];
+  readonly designacaoId: string;
+  /** De 1 a 500 caracteres. */
+  readonly justificativa: string;
+}
+
+export interface CadastrosAtribuidosDto {
+  readonly atribuidaEm: string;
+  readonly atribuicoes: readonly {
+    readonly avaliacaoId: string;
+    readonly atribuicaoId: string;
+  }[];
+}
+
+export interface DesignacaoEmExercicioNaBancaDto extends PessoaComOCadastroDto {
+  readonly emAnalise: number;
+}

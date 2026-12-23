@@ -1,3 +1,8 @@
+@if (marcacaoCheia()) {
+  <p [id]="idDoMaximo">
+    Você marcou o máximo de {{ maximo }} cadastros. Desmarque um para marcar outro.
+  </p>
+}
 <div
   class="table-responsive"
   role="region"
@@ -20,7 +25,25 @@
     <tbody>
       @for (linha of linhas(); track linha.avaliacaoId) {
         <tr>
-          <td data-label="Cadastro">{{ linha.identificacao }}</td>
+          <td data-label="Cadastro">
+            @if (podeMarcar()) {
+              <label class="checkbox">
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="'Marcar o cadastro da ' + linha.descricao"
+                  [checked]="marcados().has(linha.avaliacaoId)"
+                  [attr.aria-disabled]="foraDoMaximo(linha) ? 'true' : null"
+                  [attr.aria-describedby]="foraDoMaximo(linha) ? idDoMaximo : null"
+                  (click)="conferirMaximo($event, linha)"
+                  (change)="alternarMarcacao.emit(linha.avaliacaoId)"
+                />
+                <span class="checkbox__box" aria-hidden="true"></span>
+                {{ linha.identificacao }}
+              </label>
+            } @else {
+              {{ linha.identificacao }}
+            }
+          </td>
           <td data-label="Modalidade">{{ linha.modalidade }}</td>
           <td data-label="Chamada">{{ linha.chamada }}</td>
           <td data-label="Situação">{{ linha.situacao }}</td>

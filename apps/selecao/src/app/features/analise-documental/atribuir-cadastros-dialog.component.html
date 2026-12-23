@@ -1,0 +1,95 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  heading="Atribuir ou redistribuir cadastros"
+  [restoreFocus]="restaurarFoco()"
+  [operacaoEmCurso]="atribuicao.enviando() ? fraseDaOperacao : null"
+>
+  <div class="form-grid form-grid--1col" [id]="idDoCorpo">
+    <sel-recusa-no-dialogo
+      [recusa]="atribuicao.recusa()"
+      [complemento]="complemento()"
+      [textoIncerto]="textoIncerto()"
+    />
+    <p>
+      A pessoa escolhida passa a analisar os cadastros marcados. O cadastro que está em análise com
+      outra pessoa é redistribuído para ela.
+    </p>
+    @if (atribuicao.semConfirmacao(); as pendente) {
+      <ui-valor-em-consulta rotulo="Pessoa escolhida" [valor]="pendente.destino.label" />
+      <ui-valor-em-consulta rotulo="Justificativa" [valor]="pendente.justificativa" />
+    } @else {
+      <div [id]="idDasPessoas">
+        <ui-falha-de-leitura
+          titulo="Não foi possível carregar as pessoas da banca"
+          [leitura]="leitura"
+        />
+        @if (semPessoas()) {
+          <ui-alert variant="warning" heading="Ninguém em exercício nesta banca">
+            Sem uma pessoa em exercício não é possível atribuir nem redistribuir cadastros.
+          </ui-alert>
+        } @else if (opcoes().length > 0) {
+          <ui-select
+            fieldLabel="Pessoa que vai analisar"
+            placeholderText="Escolha a pessoa"
+            [idDoCampo]="idDoDestino"
+            [isRequired]="true"
+            [choices]="opcoes()"
+            [formControl]="form.controls.designacaoId"
+            [invalid]="erroDoDestino() !== ''"
+            [errorMessage]="erroDoDestino()"
+          />
+        } @else if (carregandoPessoas()) {
+          <p role="status">
+            <ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando as pessoas da banca
+          </p>
+        }
+      </div>
+      <ui-textarea
+        fieldLabel="Justificativa"
+        [isRequired]="true"
+        [formControl]="form.controls.justificativa"
+        [hint]="contador()"
+        [invalid]="erroDaJustificativa() !== ''"
+        [errorMessage]="erroDaJustificativa()"
+      />
+    }
+    <div [id]="idDaLista">
+      @if (carregandoLista() && !atribuicao.semConfirmacao()) {
+        <p>Aguarde a lista terminar de carregar.</p>
+      }
+      @if (cadastros().length > 0) {
+        <p [id]="idDaLista + '-titulo'">Cadastros marcados: {{ cadastros().length }}</p>
+        <ul [attr.aria-labelledby]="idDaLista + '-titulo'">
+          @for (cadastro of cadastros(); track cadastro.avaliacaoId) {
+            <li>{{ cadastro.descricao }}</li>
+          }
+        </ul>
+      } @else if (!carregandoLista()) {
+        <p>Nenhum dos cadastros marcados continua na lista. Feche e marque os cadastros de novo.</p>
+      }
+    </div>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="atribuicao.enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="atribuicao.enviando() ? dialogo.idDaOperacao : idDoImpedimento()"
+      [attr.aria-busy]="atribuicao.enviando() ? 'true' : null"
+      (click)="enviar()"
+    >
+      @if (atribuicao.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ atribuicao.semConfirmacao() ? 'Repetir envio' : 'Confirmar atribuição' }}
+    </button>
+  </ng-container>
+</ui-dialog>

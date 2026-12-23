@@ -32,10 +32,17 @@ import {
 import { RecusaNoDialogoComponent } from '../../envio-de-comando/recusa-no-dialogo.component';
 import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo';
 import { AssuncaoDeCadastro, type CadastroEmAssuncao } from './assuncao-de-cadastro';
+import {
+  AtribuicaoDeCadastros,
+  textoDaAtribuicao,
+  type PedidoDaAtribuicao,
+} from './atribuicao-de-cadastros';
+import { BarraDaAtribuicaoComponent } from './barra-da-atribuicao.component';
 import { EstadoDaAnalise, SEM_FILTRO } from './estado-da-analise';
 import { FiltrosDosCadastrosComponent } from './filtros-dos-cadastros.component';
 import type { LinhaDoCadastro } from './linha-do-cadastro';
 import { avisoDeListaVazia, temFiltro, todosEmAnalise } from './lista-vazia';
+import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
 import { quantidadeDeCadastros } from './regras-para-assumir';
 import { RegrasDaBancaComponent } from './regras-da-banca.component';
 import { TabelaDosCadastrosComponent } from './tabela-dos-cadastros.component';
@@ -67,11 +74,12 @@ function localDaRota(parametros: ParamMap): LocalDaBancaDeAvaliacao {
     RegiaoDeAvisoComponent,
     SpinnerComponent,
     RecusaNoDialogoComponent,
+    BarraDaAtribuicaoComponent,
     FiltrosDosCadastrosComponent,
     RegrasDaBancaComponent,
     TabelaDosCadastrosComponent,
   ],
-  providers: [EstadoDaAnalise, AssuncaoDeCadastro],
+  providers: [EstadoDaAnalise, AssuncaoDeCadastro, MarcacaoDeCadastros, AtribuicaoDeCadastros],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './analise-documental.page.html',
 })
@@ -83,6 +91,8 @@ export class AnaliseDocumentalPage {
   private readonly areaDoResultado = viewChild.required<ElementRef<HTMLElement>>('resultado');
   protected readonly estado = inject(EstadoDaAnalise);
   protected readonly assuncao = inject(AssuncaoDeCadastro);
+  protected readonly marcacao = inject(MarcacaoDeCadastros);
+  private readonly atribuicao = inject(AtribuicaoDeCadastros);
   protected readonly anunciador = new AnunciadorAoLeitorDeTela();
   protected readonly concluido = signal('');
   protected readonly idDoImpedimentoGeral = 'impedimento-para-assumir';
@@ -96,12 +106,14 @@ export class AnaliseDocumentalPage {
   });
   protected readonly semCadastroDisponivel = computed(() => this.nadaParaAssumir());
   protected readonly situacaoDaLista = computed(() => this.textoDaSituacao());
+  protected readonly podeConduzir = computed(() => this.estado.resumo()?.podeConduzir === true);
   /** Só afirma que a lista mudou depois que a releitura terminou bem. */
-  protected readonly complementoDaRecusa = computed(() => {
-    const relida =
-      !this.estado.lista.carregando() && this.estado.lista.situacao().estado === 'lido';
-    return relida && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '';
-  });
+  protected readonly listaRelida = computed(
+    () => !this.estado.lista.carregando() && this.estado.lista.situacao().estado === 'lido',
+  );
+  protected readonly complementoDaRecusa = computed(() =>
+    this.listaRelida() && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '',
+  );
   protected readonly textoIncerto = computed(
     () => `${this.assuncao.aviso()} O sistema não assume o mesmo cadastro duas vezes.`,
   );
@@ -132,11 +144,39 @@ export class AnaliseDocumentalPage {
       const acesso = this.estado.acesso();
       if (acesso === 'sem-acesso' || acesso === 'inscrito') untracked(() => this.recuperarFoco());
     });
+    // Voltar sozinha à primeira página também é trocar de página.
+    effect(() => {
+      if (this.estado.lista.recomecou()) untracked(() => this.marcacao.limpar());
+    });
   }
 
   protected filtrar(mudanca: Partial<FiltroDosCadastros>): void {
     this.concluido.set('');
+    this.marcacao.limpar();
     this.estado.filtrar(mudanca);
+  }
+
+  protected paginaAnterior(): void {
+    this.marcacao.limpar();
+    this.estado.lista.paginaAnterior();
+  }
+
+  protected proximaPagina(): void {
+    this.marcacao.limpar();
+    this.estado.lista.proximaPagina();
+  }
+
+  protected trocarLimite(limite: number | null): void {
+    if (limite === null) return;
+    this.marcacao.limpar();
+    this.estado.lista.trocarLimite(limite);
+  }
+
+  protected concluirAtribuicao(pedido: PedidoDaAtribuicao): void {
+    this.marcacao.limpar();
+    this.anunciar(textoDaAtribuicao(pedido));
+    this.estado.atualizar();
+    this.focarDepoisDeMostrar(() => this.areaDoResultado().nativeElement);
   }
 
   /** O botão some com o aviso de lista vazia: o foco vai para o primeiro filtro. */
@@ -174,13 +214,18 @@ export class AnaliseDocumentalPage {
 
   private abrir(local: LocalDaBancaDeAvaliacao): void {
     this.assuncao.descartar();
+    this.atribuicao.descartar();
+    this.marcacao.limpar();
     this.concluido.set('');
     this.anunciador.dizer('');
     this.estado.iniciar(local);
   }
 
   private confirmar(cadastro: CadastroEmAssuncao): void {
-    const texto = `Cadastro assumido: ${cadastro.descricao}. Ele está com você.`;
+    this.anunciar(`Cadastro assumido: ${cadastro.descricao}. Ele está com você.`);
+  }
+
+  private anunciar(texto: string): void {
     this.concluido.set(texto);
     this.anunciador.dizer(texto);
   }
