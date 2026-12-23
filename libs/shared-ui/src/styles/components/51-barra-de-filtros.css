@@ -48,7 +48,9 @@
   cursor: pointer;
 }
 .filter-bar__alternar:focus-visible {
-  outline: 0;
+  /* O contraste forçado apaga a sombra e pinta este contorno, transparente fora dele. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
   border-radius: var(--radius-xs, 4px);
 }

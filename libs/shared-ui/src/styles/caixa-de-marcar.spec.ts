@@ -1,8 +1,14 @@
 import { resolve } from 'node:path';
 import { declaracoesDaRegra, lerFolhaDeEstilo } from '@uniplus/shared-testing';
 
-describe('caixa de marcar e botão de rádio no contraste forçado', () => {
+describe('controles no contraste forçado', () => {
   const componentes = lerFolhaDeEstilo(resolve(__dirname, 'components.css'));
+
+  it('o foco do botão «Filtros» da barra tem contorno, que a sombra sozinha não dá', () => {
+    const foco = declaracoesDaRegra(componentes, '.filter-bar__alternar:focus-visible');
+
+    expect(foco.get('outline')).toBe('2px solid transparent');
+  });
 
   it.each([
     '.checkbox input:focus-visible ~ .checkbox__box',
