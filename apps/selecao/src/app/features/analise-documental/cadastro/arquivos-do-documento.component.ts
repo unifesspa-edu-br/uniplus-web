@@ -29,6 +29,8 @@ const AGUARDE: Readonly<Record<FormaDeEntregaDoArquivo, readonly [string, string
   ],
 };
 
+const FORMATOS_QUE_O_NAVEGADOR_MOSTRA: ReadonlySet<string> = new Set(['PDF', 'JPEG', 'PNG']);
+
 let semente = 0;
 
 @Component({
@@ -40,28 +42,30 @@ let semente = 0;
     @if (arquivos().length > 0) {
       <ul class="u-list" [attr.aria-label]="'Arquivos de ' + documento()">
         @for (arquivo of arquivos(); track arquivo.arquivoId) {
-          <li>
+          <li #linha>
             <span
               >{{ arquivo.rotulo }} ({{ arquivo.formato.rotulo }},
               {{ tamanho(arquivo.tamanhoBytes) }})</span
             >
+            @if (mostraNoNavegador(arquivo.formato.codigo)) {
+              <button
+                type="button"
+                data-forma="ParaVer"
+                class="btn btn--secondary btn--sm"
+                [attr.aria-label]="nome('ParaVer', arquivo.rotulo)"
+                [attr.aria-busy]="emCurso(arquivo.arquivoId, 'ParaVer') ? 'true' : null"
+                [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
+                (click)="pedir(arquivo.arquivoId, 'ParaVer')"
+              >
+                @if (emCurso(arquivo.arquivoId, 'ParaVer')) {
+                  <ui-spinner spinnerSize="sm" [decorativo]="true" />
+                }
+                Abrir
+              </button>
+            }
             <button
-              #botaoParaVer
               type="button"
-              class="btn btn--secondary btn--sm"
-              [attr.aria-label]="nome('ParaVer', arquivo.rotulo)"
-              [attr.aria-busy]="emCurso(arquivo.arquivoId, 'ParaVer') ? 'true' : null"
-              [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
-              (click)="pedir(arquivo.arquivoId, 'ParaVer')"
-            >
-              @if (emCurso(arquivo.arquivoId, 'ParaVer')) {
-                <ui-spinner spinnerSize="sm" [decorativo]="true" />
-              }
-              Abrir
-            </button>
-            <button
-              #botaoParaBaixar
-              type="button"
+              data-forma="ParaBaixar"
               class="btn btn--tertiary btn--sm"
               [attr.aria-label]="nome('ParaBaixar', arquivo.rotulo)"
               [attr.aria-busy]="emCurso(arquivo.arquivoId, 'ParaBaixar') ? 'true' : null"
@@ -81,10 +85,7 @@ let semente = 0;
                     <button
                       type="button"
                       class="btn btn--secondary btn--sm"
-                      (click)="
-                        (recusa.forma === 'ParaVer' ? botaoParaVer : botaoParaBaixar).focus();
-                        pedir(arquivo.arquivoId, recusa.forma)
-                      "
+                      (click)="tentarDeNovo(linha, arquivo.arquivoId, recusa.forma)"
                     >
                       Tentar de novo
                     </button>
@@ -128,6 +129,20 @@ export class ArquivosDoDocumentoComponent {
       (arquivo) => arquivo.arquivoId === abrindo.arquivoId,
     );
     return desteDocumento ? deste : doOutro;
+  }
+
+  protected mostraNoNavegador(formato: string): boolean {
+    return FORMATOS_QUE_O_NAVEGADOR_MOSTRA.has(formato);
+  }
+
+  /** O alerta some com o novo pedido: o foco vai antes para o botão que o pediu. */
+  protected tentarDeNovo(
+    linha: HTMLElement,
+    arquivoId: string,
+    forma: FormaDeEntregaDoArquivo,
+  ): void {
+    linha.querySelector<HTMLButtonElement>(`[data-forma="${forma}"]`)?.focus();
+    this.pedir(arquivoId, forma);
   }
 
   protected pedir(arquivoId: string, forma: FormaDeEntregaDoArquivo): void {

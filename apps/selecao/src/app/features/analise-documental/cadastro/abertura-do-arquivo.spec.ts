@@ -1,6 +1,7 @@
+import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CadastroNaTela, URL_DO_CADASTRO } from './cadastro.testing';
+import { ARQUIVO, CadastroNaTela, URL_DO_CADASTRO, cadastroAberto, item } from './cadastro.testing';
 
 const URL_DO_ACESSO = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=ParaVer`;
 const URL_PARA_BAIXAR = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=ParaBaixar`;
@@ -76,6 +77,17 @@ describe('abertura dos arquivos do cadastro', () => {
     expect(document.activeElement).toBe(tela.botao(BAIXAR));
     tela.http.expectOne(URL_PARA_BAIXAR).flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
     await tela.assentar();
+  });
+
+  it('o formato que o navegador não mostra só oferece baixar', async () => {
+    tela.desmontar();
+    const outro = { ...ARQUIVO, formato: { codigo: 'DOCX', rotulo: 'DOCX' } };
+    TestBed.resetTestingModule();
+    tela = new CadastroNaTela();
+    await tela.abrir(cadastroAberto({ itens: [item({ arquivos: [outro] })] }));
+
+    expect(() => tela.botao(NOME)).toThrow();
+    expect(tela.botao(BAIXAR)).toBeTruthy();
   });
 
   it('enquanto abre, o botão fica indisponível com o motivo e não repete o pedido', async () => {
