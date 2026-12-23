@@ -47,6 +47,15 @@
   }
 </ui-alert>
 
+@if (reenvio(); as acesso) {
+<ui-alert variant="warning" [heading]="HA_ITENS_PARA_CORRIGIR" [dynamic]="false">
+  <p>{{ acesso.orientacao }}</p>
+  <p>
+    <a [routerLink]="acesso.rota">{{ acesso.acao }}</a>
+  </p>
+</ui-alert>
+}
+
 <ptl-resultado-da-gravacao
   [carga]="carga"
   [recusas]="resumoDasRecusas()"

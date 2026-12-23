@@ -40,6 +40,7 @@ import { formularioAlterado } from '../formulario/edicoes-nao-salvas';
 import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edicao';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
+import { acessoAoReenvio } from './acesso-ao-reenvio';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
@@ -58,7 +59,14 @@ import { ReleituraDaConvocacao } from './releitura-da-convocacao';
 import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
 import { rotaDoComprovante } from './rota-do-comprovante';
 import { mensagemDeSaida } from './saida-do-formulario';
+import { instantePorExtenso } from './situacao-do-envio';
 
+const HA_ITENS_PARA_CORRIGIR = 'Há itens para corrigir';
+/** Na pré-análise a pessoa corrige aqui mesmo, pelo envio comum, até o fim do prazo do formulário. */
+function orientacaoDaCorrecao(fimDoEnvio: string | null): string {
+  const ate = fimDoEnvio === null ? 'o fim do prazo' : instantePorExtenso(fimDoEnvio);
+  return `Corrija os itens pedidos neste formulário e envie de novo até ${ate}.`;
+}
 const SEM_DOCUMENTOS =
   'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
 const AGUARDE_A_VERIFICACAO =
@@ -181,6 +189,13 @@ export class FormularioDaConvocacaoPage {
     const convocacao = this.leitura.carregada()?.convocacao;
     return convocacao ? codigoComNome(convocacao.modalidadeCodigo, convocacao.modalidadeNome) : '';
   });
+  /** Nulo quando não há item que a pessoa ainda possa corrigir. */
+  protected readonly reenvio = computed(() => {
+    const carga = this.leitura.carregada();
+    const acesso = carga ? acessoAoReenvio(carga.identificacao, [carga.resumo]) : null;
+    if (!carga || !acesso || acesso.itensAReenviar === 0) return null;
+    return { ...acesso, orientacao: orientacaoDaCorrecao(carga.resumo.fimDoEnvio) };
+  });
 
   private readonly rascunho = computed<RascunhoNaTela | null>(() => {
     const carga = this.leitura.carregada();
@@ -261,8 +276,12 @@ export class FormularioDaConvocacaoPage {
     const aviso = this.documentosSemPessoa();
     return aviso ? `${aviso.titulo}. ${aviso.pedido} ${aviso.orientacao}` : null;
   });
+  private readonly anuncioDoReenvio = computed(() =>
+    this.reenvio() ? `${HA_ITENS_PARA_CORRIGIR}.` : null,
+  );
 
   protected readonly rotaDoComprovante = rotaDoComprovante;
+  protected readonly HA_ITENS_PARA_CORRIGIR = HA_ITENS_PARA_CORRIGIR;
   protected readonly SEM_DOCUMENTOS = SEM_DOCUMENTOS;
   protected readonly AGUARDE_A_VERIFICACAO = AGUARDE_A_VERIFICACAO;
   /** Com ela o formulário marca as recusas sem levar o foco a um campo: ele vai ao resumo. */
@@ -323,13 +342,17 @@ export class FormularioDaConvocacaoPage {
   }
 
   /**
-   * A situação e o aviso dos documentos usam a mesma região e podem mudar juntos: com a tela pronta, os
-   * que mudaram são ditos de uma vez, para um não apagar o outro.
+   * A situação, os itens a corrigir e o aviso dos documentos usam a mesma região e podem mudar juntos:
+   * com a tela pronta, os que mudaram são ditos de uma vez, para um não apagar o outro.
    */
   private anunciarOQueMudou(): void {
     let anteriores: readonly (string | null)[] = [];
     afterRenderEffect(() => {
-      const atuais = [this.anuncioDaSituacao(), this.anuncioDosDocumentos()];
+      const atuais = [
+        this.anuncioDaSituacao(),
+        this.anuncioDoReenvio(),
+        this.anuncioDosDocumentos(),
+      ];
       const novos = atuais.filter((texto, i) => texto !== null && texto !== anteriores[i]);
       anteriores = atuais;
       if (novos.length > 0) untracked(() => this.anuncio.dizer(novos.join(' ')));
