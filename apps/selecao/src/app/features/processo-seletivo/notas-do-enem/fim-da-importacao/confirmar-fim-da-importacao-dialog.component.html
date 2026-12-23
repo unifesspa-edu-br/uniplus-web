@@ -1,0 +1,65 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  [heading]="TEXTOS.confirmar"
+  [operacaoEmCurso]="envio().enviando() ? TEXTOS.aguardeAConfirmacao : null"
+>
+  @let dados = situacao().resumo;
+  <div class="fim__dialogo" [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [complemento]="exigeConferencia() ? TEXTOS.confiraDeNovo : ''"
+    />
+    <p class="fim__texto">Inscrições: {{ dados.inscricoes }}.</p>
+    <ul class="fim__lista">
+      @for (edicao of dados.edicoes; track edicao.edicao) {
+        <li>
+          ENEM {{ edicao.edicao }}: {{ edicao.partesRecebidas }} de
+          {{ edicao.partesDoUltimoEnvio }} partes recebidas
+        </li>
+      }
+    </ul>
+    <p class="fim__texto">Conflitos decididos: {{ dados.conflitosDecididos }}.</p>
+    @if (dados.inscricoesSemResultadoEmNenhumaEdicao !== null) {
+      <p class="fim__texto">
+        Sem resultado do INEP em nenhuma edição: {{ dados.inscricoesSemResultadoEmNenhumaEdicao }}.
+      </p>
+      @if (dados.inscricoesSemResultadoEmNenhumaEdicao > 0) {
+        <p class="fim__nota">{{ TEXTOS.semResultado }}</p>
+      }
+    }
+    @if (situacao().avisos?.length) {
+      <p class="fim__texto">Há avisos na seção. {{ TEXTOS.alcanceDosAvisos }}</p>
+    }
+    <p class="fim__texto">{{ TEXTOS.aoConfirmar }}</p>
+    <p class="fim__nota" role="status" [id]="idDoAviso">
+      {{ aviso() }}
+    </p>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      {{ exigeConferencia() ? 'Fechar' : 'Cancelar' }}
+    </button>
+    @if (!exigeConferencia()) {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="
+          envio().enviando() ? dialogo.idDaOperacao : aviso() ? idDoAviso : null
+        "
+        [attr.aria-busy]="envio().enviando() ? 'true' : null"
+        (click)="confirmar()"
+      >
+        @if (envio().enviando()) {
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        }
+        {{ envio().incerta() ? 'Repetir envio' : 'Confirmar' }}
+      </button>
+    }
+  </ng-container>
+</ui-dialog>
