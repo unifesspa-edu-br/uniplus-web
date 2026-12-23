@@ -1,0 +1,29 @@
+<section aria-labelledby="ing-publicacao-titulo">
+  <h2 id="ing-publicacao-titulo">Publicar a {{ proposta().numero }}ª chamada</h2>
+  <p>A chamada publicada não se edita. Confira os totais e as listas antes.</p>
+
+  @if (!publicacao().recusa().incerta && publicacao().recusa().gerais.length > 0) {
+    <ui-alert variant="danger" heading="A chamada não foi publicada">
+      <ui-recusa-do-campo [recusas]="publicacao().recusa().gerais" />
+    </ui-alert>
+  }
+
+  <form [formGroup]="publicacao().formulario" (ngSubmit)="conferir()" novalidate>
+    <ui-campo-de-data-e-hora
+      rotulo="Início do envio, no horário de Belém"
+      [controle]="publicacao().formulario.controls.inicio"
+      [obrigatorio]="true"
+      [erro]="publicacao().erroDoCampo('inicio')"
+    />
+    <ui-campo-de-data-e-hora
+      rotulo="Fim do envio, no horário de Belém"
+      [controle]="publicacao().formulario.controls.fim"
+      [obrigatorio]="true"
+      [erro]="publicacao().erroDoCampo('fim')"
+    />
+    <ing-ato-da-chamada [publicacao]="publicacao()" />
+    <button type="submit" class="btn btn--primary">
+      {{ publicacao().pedido.retido() ? 'Repetir a publicação' : 'Publicar chamada' }}
+    </button>
+  </form>
+</section>

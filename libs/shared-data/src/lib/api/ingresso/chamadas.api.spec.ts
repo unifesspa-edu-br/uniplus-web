@@ -35,4 +35,38 @@ describe('ChamadasApi', () => {
     );
     envio.flush({});
   });
+
+  it('publica a chamada pela rota da fase', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
+        { provide: INGRESSO_BASE_PATH, useValue: 'https://api' },
+      ],
+    });
+    const pedido = {
+      numero: 2,
+      inicioDoEnvio: '2027-01-29T08:00:00-03:00',
+      fimDoEnvio: '2027-02-02T18:00:00-03:00',
+      resumoDaProposta: 'resumo',
+      ato: {
+        numero: null,
+        dataDoAto: '2027-01-29',
+        assinante: 'Marina Teste',
+        documentoPrincipalId: 'd1',
+      },
+    };
+
+    TestBed.inject(ChamadasApi)
+      .publicar({ processoSeletivoId: 'p1', faseId: 'f1' }, pedido, new HttpContext())
+      .subscribe();
+
+    const envio = TestBed.inject(HttpTestingController).expectOne(
+      'https://api/api/ingresso/processos-seletivos/p1/fases/f1/chamadas',
+    );
+    expect(envio.request.method).toBe('POST');
+    expect(envio.request.body).toEqual(pedido);
+    expect(envio.request.headers.get('Accept')).toBe('application/vnd.uniplus.chamada.v1+json');
+    envio.flush({});
+  });
 });

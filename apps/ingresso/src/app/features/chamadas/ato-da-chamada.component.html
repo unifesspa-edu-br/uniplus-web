@@ -1,0 +1,120 @@
+<div [formGroup]="ato().formulario">
+  <h3>Ato de convocação</h3>
+  <p>A chamada é publicada junto com o ato. Informe os dados dele e envie os arquivos.</p>
+  <div class="field" [class.is-error]="publicacao().erroDoAto('dataDoAto') !== ''">
+    <label class="field__label is-required" for="ing-ato-data">Data do ato</label>
+    <input
+      id="ing-ato-data"
+      class="input"
+      type="date"
+      autocomplete="off"
+      formControlName="dataDoAto"
+      aria-required="true"
+      [attr.aria-invalid]="publicacao().erroDoAto('dataDoAto') !== '' ? 'true' : null"
+      [attr.aria-describedby]="
+        publicacao().erroDoAto('dataDoAto') !== '' ? 'ing-ato-data-erro' : null
+      "
+    />
+    @if (publicacao().erroDoAto('dataDoAto'); as erro) {
+      <span class="field__error" id="ing-ato-data-erro">{{ erro }}</span>
+    }
+  </div>
+  <div class="field" [class.is-error]="publicacao().erroDoAto('assinante') !== ''">
+    <label class="field__label is-required" for="ing-ato-assinante">Quem assina</label>
+    <input
+      id="ing-ato-assinante"
+      class="input"
+      type="text"
+      autocomplete="off"
+      formControlName="assinante"
+      aria-required="true"
+      [attr.aria-invalid]="publicacao().erroDoAto('assinante') !== '' ? 'true' : null"
+      [attr.aria-describedby]="
+        publicacao().erroDoAto('assinante') !== '' ? 'ing-ato-assinante-erro' : null
+      "
+    />
+    @if (publicacao().erroDoAto('assinante'); as erro) {
+      <span class="field__error" id="ing-ato-assinante-erro">{{ erro }}</span>
+    }
+  </div>
+  <div class="field" [class.is-error]="publicacao().erroDoAto('numero') !== ''">
+    <label class="field__label" for="ing-ato-numero">Número do ato (opcional)</label>
+    <input
+      id="ing-ato-numero"
+      class="input"
+      type="text"
+      autocomplete="off"
+      formControlName="numero"
+      [attr.aria-invalid]="publicacao().erroDoAto('numero') !== '' ? 'true' : null"
+      [attr.aria-describedby]="
+        publicacao().erroDoAto('numero') !== '' ? 'ing-ato-numero-erro' : null
+      "
+    />
+    @if (publicacao().erroDoAto('numero'); as erro) {
+      <span class="field__error" id="ing-ato-numero-erro">{{ erro }}</span>
+    }
+  </div>
+
+  <h4 id="ing-principal-titulo">Documento principal</h4>
+  <p class="field__hint" id="ing-principal-dica">
+    O arquivo em PDF que a pessoa lê, de até {{ tamanhoMaximoDoPrincipalMb }} MB.
+  </p>
+  <ui-file-upload
+    idDoCampo="ing-principal"
+    nomeDaLista="Documento principal"
+    [descritoPor]="idsDeDescricao('ing-principal-titulo', 'ing-principal-dica')"
+    acceptedFileTypes=".pdf"
+    [allowedMimeTypes]="apenasPdf"
+    [validarSoPelaExtensao]="true"
+    acceptLabel="PDF"
+    [maxSizeMb]="tamanhoMaximoDoPrincipalMb"
+    [maxFiles]="1"
+    [disabled]="ato().travado()"
+    [itens]="ato().arquivos.principal.itens()"
+    (arquivosEscolhidos)="ato().arquivos.principal.escolher($event)"
+    (itemRetirado)="ato().arquivos.principal.retirar($event)"
+    (tentarDeNovo)="ato().arquivos.principal.retomar($event)"
+  />
+
+  <h4 id="ing-anexos-titulo">Anexos</h4>
+  <p class="field__hint" id="ing-anexos-dica">
+    Opcional. Arquivos em PDF, DOCX ou ODT, até {{ tamanhoMaximoDoAnexoMb }} MB cada e no máximo
+    {{ limiteDeAnexos }}. O nome de cada anexo é o que a pessoa recebe ao baixá-lo.
+  </p>
+  <ui-file-upload
+    idDoCampo="ing-anexos"
+    nomeDaLista="Anexos"
+    [descritoPor]="idsDeDescricao('ing-anexos-titulo', 'ing-anexos-dica')"
+    [acceptedFileTypes]="extensoesDoAnexo"
+    acceptLabel="PDF, DOCX ou ODT"
+    [multiple]="true"
+    [maxFiles]="limiteDeAnexos"
+    [validarSoPelaExtensao]="true"
+    [maxSizeMb]="tamanhoMaximoDoAnexoMb"
+    [disabled]="ato().travado()"
+    [itens]="ato().arquivos.anexos.itens()"
+    (arquivosEscolhidos)="ato().arquivos.anexos.escolher($event)"
+    (itemRetirado)="ato().arquivos.anexos.retirar($event)"
+    (tentarDeNovo)="ato().arquivos.anexos.retomar($event)"
+  />
+  @if (nomes().length > 0) {
+    <ui-nomes-dos-arquivos
+      prefixoDosIds="ing-anexo"
+      nomeDaLista="Nomes dos anexos"
+      rotuloDoNome="Nome do anexo"
+      [arquivos]="nomes()"
+      [desabilitado]="ato().travado()"
+      (nomeEditado)="renomear($event)"
+    />
+  }
+
+  @if (ato().impedimentos().length > 0) {
+    <ui-alert variant="danger" heading="Faltam arquivos do ato">
+      <ul>
+        @for (impedimento of ato().impedimentos(); track impedimento) {
+          <li>{{ impedimento }}</li>
+        }
+      </ul>
+    </ui-alert>
+  }
+</div>

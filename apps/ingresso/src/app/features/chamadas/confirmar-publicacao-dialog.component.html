@@ -1,0 +1,51 @@
+<ui-dialog
+  #dialogo
+  [visible]="publicacao().aConfirmar() !== null"
+  (visibleChange)="$event || fechar()"
+  heading="Publicar a chamada?"
+  [operacaoEmCurso]="publicacao().pedido.envio.enviando() ? 'Aguarde a publicação terminar.' : null"
+>
+  @if (publicacao().aConfirmar(); as pedido) {
+    <ui-recusa-no-dialogo
+      [recusa]="publicacao().recusa()"
+      [complemento]="publicacao().pedido.aviso()"
+    />
+    <p>{{ pedido.corpo.numero }}ª chamada, com {{ pedido.total }} convocados.</p>
+    <p>
+      Envio de {{ instante(pedido.corpo.inicioDoEnvio) }} a {{ instante(pedido.corpo.fimDoEnvio) }},
+      horário de Belém.
+    </p>
+    <p>
+      Ato de {{ pedido.corpo.ato.dataDoAto | dateBr: 'short' }}, assinado por
+      {{ pedido.corpo.ato.assinante }}. Documento principal: {{ pedido.documento }}. Anexos:
+      {{ pedido.anexos }}.
+    </p>
+    <p>Depois de publicada, a chamada não se edita.</p>
+  }
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="
+        publicacao().pedido.envio.enviando() ? dialogo.idDaOperacao : null
+      "
+      (click)="fechar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="
+        publicacao().pedido.envio.enviando() ? dialogo.idDaOperacao : null
+      "
+      [attr.aria-busy]="publicacao().pedido.envio.enviando() ? 'true' : null"
+      (click)="publicar()"
+    >
+      @if (publicacao().pedido.envio.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ publicacao().pedido.retido() ? 'Repetir envio' : 'Confirmar a publicação' }}
+    </button>
+  </ng-container>
+</ui-dialog>
