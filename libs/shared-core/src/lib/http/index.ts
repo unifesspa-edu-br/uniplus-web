@@ -121,6 +121,8 @@ export {
   faseDaSituacaoDoArquivo,
 } from './verificacao-do-arquivo';
 
+export * from './releitura-enquanto-processa';
+
 export { textoDoServidorPodeSerExibido, tituloDaFalhaParaExibir } from './erro-do-uniplus';
 export { MENSAGEM_SEM_RESPOSTA } from './mensagem-sem-resposta';
 export { problemaInesperado } from './leitura-do-problema';
