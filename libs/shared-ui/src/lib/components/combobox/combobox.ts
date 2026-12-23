@@ -14,6 +14,7 @@ import {
 import { idsDeDescricao, normalizarParaBusca } from '@uniplus/shared-utils';
 import { OpcaoDestacada } from './opcao-destacada';
 import { ValorLegivelDirective } from '../valor-legivel/valor-legivel.directive';
+import { confirmaComposicao } from '../teclado/confirma-composicao';
 
 /** Uma escolha da lista. `value` é o que sai; `label` é o que a pessoa lê. */
 export interface UiComboboxOption {
@@ -286,7 +287,7 @@ export class ComboboxComponent {
   }
 
   protected teclar(evento: KeyboardEvent): void {
-    if (evento.isComposing || evento.keyCode === 229) return;
+    if (confirmaComposicao(evento)) return;
     this.teclas[evento.key]?.(evento);
   }
 

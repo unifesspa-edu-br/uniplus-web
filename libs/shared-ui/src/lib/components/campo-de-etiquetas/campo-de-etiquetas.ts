@@ -22,6 +22,7 @@ import { RegiaoDeAvisoComponent } from '../aviso-ao-leitor-de-tela/regiao-de-avi
 import { IndisponivelPeloMotivoDirective } from '../indisponivel-pelo-motivo/indisponivel-pelo-motivo.directive';
 import { TagComponent } from '../tag/tag';
 import { SEPARADOR, inseriuSeparador, separarItens } from './separar-itens';
+import { confirmaComposicao } from '../teclado/confirma-composicao';
 
 let campoDeEtiquetasIdSeed = 0;
 
@@ -176,7 +177,7 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
   }
 
   protected aoTeclar(evento: KeyboardEvent): void {
-    if (evento.key !== 'Enter') return;
+    if (evento.key !== 'Enter' || confirmaComposicao(evento)) return;
     evento.preventDefault();
     this.separar();
   }
