@@ -1,9 +1,10 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { apiResultInterceptor, buildVendorMimeAccept } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 
 import { ConvocacoesApi } from './convocacoes.api';
 import {
@@ -142,6 +143,58 @@ describe('ConvocacoesApi', () => {
     expect(req.request.body).toEqual(respostas);
     req.flush({ fases: [] });
     expect(await promessa).toMatchObject({ ok: true, data: { fases: [] } });
+  });
+
+  describe('os documentos do formulário', () => {
+    const contexto = new HttpContext().set(IDEMPOTENCY_KEY_TOKEN, 'chave-1');
+
+    it('inicia o envio com a chave de quem chama e recebe para onde mandar o arquivo', async () => {
+      const pedido = {
+        exigenciaId: 'exigencia-1',
+        ocorrenciaId: 'membro-1',
+        apresentacaoId: null,
+        tipoDeMidia: 'application/pdf',
+        tamanhoBytes: 2048,
+      };
+      const promessa = firstValueFrom(api.iniciarEnvioDeDocumento(FORMULARIO, pedido, contexto));
+
+      const req = controller.expectOne(`${ROTA_DO_FORMULARIO}/documentos/envios`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(pedido);
+      expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave-1');
+      expect(req.request.headers.has('If-Match')).toBe(false);
+      req.flush({ arquivoId: 'arquivo-1' }, { status: 201, statusText: 'Created' });
+      expect(await promessa).toMatchObject({ ok: true, data: { arquivoId: 'arquivo-1' } });
+    });
+
+    it('confirma o envio com o ETag do armazenamento no corpo', async () => {
+      const pedido = { etag: '"do-armazenamento"' };
+      const promessa = firstValueFrom(
+        api.confirmarEnvioDeDocumento(FORMULARIO, 'arquivo/1', pedido, contexto),
+      );
+
+      const req = controller.expectOne(
+        `${ROTA_DO_FORMULARIO}/documentos/envios/arquivo%2F1/confirmacao`,
+      );
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(pedido);
+      expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave-1');
+      expect(req.request.headers.has('If-Match')).toBe(false);
+      req.flush({ arquivoId: 'arquivo/1' });
+      expect(await promessa).toMatchObject({ ok: true, data: { arquivoId: 'arquivo/1' } });
+    });
+
+    it('remove o arquivo com a chave de quem chama', async () => {
+      const promessa = firstValueFrom(
+        api.removerArquivoDeDocumento(FORMULARIO, 'arquivo/1', contexto),
+      );
+
+      const req = controller.expectOne(`${ROTA_DO_FORMULARIO}/documentos/arquivos/arquivo%2F1`);
+      expect(req.request.method).toBe('DELETE');
+      expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave-1');
+      req.flush(null, { status: 204, statusText: 'No Content' });
+      expect((await promessa).ok).toBe(true);
+    });
   });
 
   it('codifica no endereço cada identificador recebido', async () => {

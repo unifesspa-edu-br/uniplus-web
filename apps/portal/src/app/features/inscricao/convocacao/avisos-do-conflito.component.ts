@@ -23,14 +23,23 @@ export class AvisosDoConflitoComponent {
   readonly avisos = input.required<ContextoDaReaplicacao>();
   readonly formulario = input.required<FormularioCarregado>();
   readonly podeSalvar = input.required<boolean>();
+  /** A pessoa pediu para salvar, e a mudança impediu; senão, ela só enviou ou removeu um documento. */
+  readonly aoSalvar = input.required<boolean>();
   readonly irAoAviso = output<AvisoDeEdicao>();
 
+  protected readonly motivo = computed(() =>
+    this.aoSalvar()
+      ? 'O rascunho não foi salvo, porque o formulário mudou depois que você o abriu.'
+      : 'O formulário mudou em outra janela ou aparelho depois que você o abriu.',
+  );
   protected readonly orientacao = computed(() => {
     const mantido =
       this.avisos().naoReaplicadas.length > 0
         ? 'O restante do que você digitou continua na tela.'
         : 'O que você digitou continua na tela.';
-    return this.podeSalvar() ? `${mantido} Confira suas respostas e salve de novo.` : mantido;
+    return this.podeSalvar()
+      ? `${mantido} Confira suas respostas e ${this.aoSalvar() ? 'salve de novo' : 'salve o rascunho'}.`
+      : mantido;
   });
   protected readonly orientacaoDoAviso = orientacaoDoAviso;
 

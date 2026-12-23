@@ -27,42 +27,14 @@ import {
   detalheDoArquivoEnviado,
   regrasDoArquivo,
 } from './envio-de-documentos';
-
-/** O arquivo ainda em envio não tem posição: a API a dá ao registrá-lo. */
-const NOME_DO_ARQUIVO_EM_ENVIO = 'Arquivo em envio';
-
-const SO_VALE_NO_REENVIO = 'só vale depois que você enviar a inscrição de novo.';
+import {
+  arquivosConfirmados,
+  avisoDeQueSoValeNoReenvio,
+  faseDoArquivo,
+  novoArquivoEmEnvio,
+} from './arquivos-na-lista';
 
 let proximoId = 0;
-
-/**
- * A avaliação vem depois do envio e traz o resultado da verificação, na ordem em que a API a devolve: ela
- * prevalece sobre o que o envio guardou ao confirmar, mas não conhece, enquanto não verificado, o tamanho.
- * O que o envio confirmou e a avaliação ainda não trouxe vem em seguida.
- */
-function arquivosConfirmados(
-  avaliados: readonly ArquivoEnviado[],
-  confirmadosPeloEnvio: ReadonlyMap<string, ArquivoEnviado>,
-): ArquivoEnviado[] {
-  const doServidor = new Map<string, ArquivoEnviado>();
-  for (const arquivo of avaliados) {
-    const confirmado = confirmadosPeloEnvio.get(arquivo.arquivoId);
-    doServidor.set(arquivo.arquivoId, daAvaliacaoSobreOEnvio(arquivo, confirmado));
-  }
-  for (const [id, arquivo] of confirmadosPeloEnvio)
-    if (!doServidor.has(id)) doServidor.set(id, arquivo);
-  return [...doServidor.values()];
-}
-
-function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
-  return {
-    id,
-    nome: NOME_DO_ARQUIVO_EM_ENVIO,
-    tamanhoBytes: arquivo.size,
-    fase: 'iniciando',
-    progresso: 0,
-  };
-}
 
 /**
  * O envio dos arquivos de UMA exigência de documento: escolher por teclado ou arrastando, acompanhar o
@@ -114,7 +86,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
             [class.sr-only]="avisoJaEstaNaLista()"
             [attr.id]="idDoAviso"
           >
-            {{ avisoDoReenvio }}
+            {{ avisoDoReenvio() }}
           </p>
         }
       </div>
@@ -158,7 +130,6 @@ export class EnvioDoDocumentoComponent {
   private destruido = false;
   protected readonly idDaDica = `envio-do-documento-dica-${++proximoId}`;
   protected readonly idDoAviso = `${this.idDaDica}-reenvio`;
-  protected readonly avisoDoReenvio = `O arquivo ${SO_VALE_NO_REENVIO}`;
 
   /** A exigência a que os arquivos desta lista atendem. */
   readonly alvo = input.required<AlvoDoEnvio>();
@@ -179,6 +150,10 @@ export class EnvioDoDocumentoComponent {
   readonly podeEnviar = input(true);
   /** O arquivo é de uma ocorrência que o envio anterior não levou: a tela avisa antes de anexar. */
   readonly soValeNoReenvio = input(false);
+
+  protected readonly avisoDoReenvio = computed(
+    () => `O arquivo ${avisoDeQueSoValeNoReenvio(this.envio().oQueSeEnvia)}`,
+  );
 
   /** Com o arquivo novo mostrando isso na lista, o aviso do campo fica só na descrição dele. */
   protected readonly avisoJaEstaNaLista = computed(() =>
@@ -250,7 +225,7 @@ export class EnvioDoDocumentoComponent {
       nome: arquivo.rotulo,
       detalhe: detalheDoArquivoEnviado(arquivo),
       recusa: this.falhaAoRemover().get(arquivo.arquivoId),
-      ...faseDoArquivo(arquivo),
+      ...faseDoArquivo(arquivo, this.envio().oQueSeEnvia),
       progresso: 100,
       podeRetirar:
         arquivo.acoes.podeRemover && this.podeEnviar() && !removendo.has(arquivo.arquivoId),
@@ -367,51 +342,5 @@ export class EnvioDoDocumentoComponent {
     this.emAndamento.update((lista) =>
       lista.map((a) => (a.id === id ? { ...a, ...alteracao } : a)),
     );
-  }
-}
-
-/** O arquivo da avaliação, completado com o tamanho que o envio desta sessão já conhecia. */
-function daAvaliacaoSobreOEnvio(
-  daAvaliacao: ArquivoEnviado,
-  doEnvio: ArquivoEnviado | undefined,
-): ArquivoEnviado {
-  if (doEnvio === undefined) return daAvaliacao;
-  return {
-    ...daAvaliacao,
-    tamanhoBytes: daAvaliacao.tamanhoBytes ?? doEnvio.tamanhoBytes,
-  };
-}
-
-/** A fase e o texto com que a lista mostra a situação da verificação do arquivo. */
-type FaseDaVerificacao = Pick<ArquivoEmEnvio, 'fase' | 'mensagem' | 'podeTentarDeNovo'>;
-
-const TEXTO_DA_RETIRADA_NA_CORRECAO =
-  'Retirado: continua valendo até você enviar a inscrição de novo.';
-const TEXTO_DO_ARQUIVO_NOVO = `Novo: ${SO_VALE_NO_REENVIO}`;
-
-function faseDoArquivo(arquivo: ArquivoEnviado): FaseDaVerificacao {
-  if (arquivo.retiradoNaCorrecaoPendente) {
-    const fase = arquivo.situacao === 'VERIFICADO' ? 'confirmadoComAviso' : 'encerrado';
-    return { fase, mensagem: TEXTO_DA_RETIRADA_NA_CORRECAO };
-  }
-  if (arquivo.daCorrecaoPendente && arquivo.situacao === 'VERIFICADO') {
-    return { fase: 'confirmadoNovo', mensagem: TEXTO_DO_ARQUIVO_NOVO };
-  }
-  return faseDaVerificacao(arquivo);
-}
-
-function faseDaVerificacao(arquivo: ArquivoEnviado): FaseDaVerificacao {
-  if (arquivo.situacao === 'VERIFICADO') return { fase: 'confirmado' };
-  if (arquivo.situacao === 'PENDENTE') return { fase: 'iniciando' };
-  switch (arquivo.situacao) {
-    case 'EM_VERIFICACAO':
-      return { fase: 'verificando', mensagem: arquivo.mensagem };
-    case 'RECUSADO':
-    case 'REENVIO_NECESSARIO':
-      return { fase: 'erro', mensagem: arquivo.mensagem, podeTentarDeNovo: false };
-    case 'SUBSTITUIDO':
-      return { fase: 'encerrado', mensagem: 'O arquivo foi substituído por outro.' };
-    case 'RETIRADO':
-      return { fase: 'encerrado', mensagem: 'O arquivo foi retirado.' };
   }
 }

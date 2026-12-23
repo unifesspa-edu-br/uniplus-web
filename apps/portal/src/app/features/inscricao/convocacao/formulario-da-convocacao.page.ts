@@ -4,6 +4,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -15,7 +16,6 @@ import { Router, RouterLink } from '@angular/router';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import type { IdentificacaoDoFormularioDaConvocacao } from '@uniplus/shared-data/selecao';
 import {
-  type DocumentoExigido,
   type ErroDoServidor,
   FormularioDoCandidatoComponent,
 } from '@uniplus/shared-inscricao/formulario';
@@ -42,14 +42,26 @@ import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
 import { AvisosDoConflitoComponent } from './avisos-do-conflito.component';
 import { DiaDaConvocacao } from './dia-da-convocacao';
+import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
+import { EnvioDaConvocacao } from './envio-da-convocacao';
 import { GravacaoDoRascunho } from './gravacao-do-rascunho';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
+import { PreviaDosDocumentos } from './previa-dos-documentos';
 import { type RascunhoNaTela, rascunhoNaTela } from './rascunho-na-tela';
 import {
   recusasJuntoDasRespostas,
   recusasNoFormulario,
   resumoDasRecusas,
 } from './recusa-do-rascunho';
+import { ReleituraDaConvocacao } from './releitura-da-convocacao';
+
+const SEM_DOCUMENTOS =
+  'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
+const AGUARDE_A_VERIFICACAO =
+  'Aguarde a verificação dos documentos obrigatórios para seguir com o formulário.';
+const AGUARDE_O_DOCUMENTO =
+  'Aguarde o documento terminar de ser enviado ou removido para salvar o rascunho.';
+const ATUALIZE_ANTES_DE_SALVAR = 'Para salvar o rascunho, use antes «Tentar novamente».';
 
 /**
  * Um formulário que a convocação pede, como a habilitação: o curso e a modalidade da convocação, em que
@@ -76,7 +88,14 @@ import {
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [LeituraDaConvocacao, GravacaoDoRascunho, DiaDaConvocacao],
+  providers: [
+    LeituraDaConvocacao,
+    GravacaoDoRascunho,
+    DiaDaConvocacao,
+    EnvioDaConvocacao,
+    ReleituraDaConvocacao,
+    PreviaDosDocumentos,
+  ],
   templateUrl: './formulario-da-convocacao.page.html',
   styleUrl: './formulario-da-convocacao.page.css',
 })
@@ -92,6 +111,9 @@ export class FormularioDaConvocacaoPage {
   protected readonly leitura = inject(LeituraDaConvocacao);
   protected readonly gravacao = inject(GravacaoDoRascunho);
   protected readonly dia = inject(DiaDaConvocacao);
+  protected readonly envioDeDocumentos = inject(EnvioDaConvocacao).envio;
+  protected readonly previa = inject(PreviaDosDocumentos);
+  private readonly releitura = inject(ReleituraDaConvocacao);
   protected readonly anuncio = new AnunciadorAoLeitorDeTela();
 
   readonly processoId = input.required<string>();
@@ -114,6 +136,31 @@ export class FormularioDaConvocacaoPage {
     recusada: computed(() => this.leitura.estado().tipo === 'inexistente'),
     recarregar: () => this.leitura.abrir(this.pedido()),
     destino: () => this.host.nativeElement.querySelector('h1'),
+  });
+
+  /** A versão nova do formulário, lida depois de cada envio ou remoção de documento. */
+  protected readonly atualizacao = acompanharLeitura({
+    falha: this.releitura.falha,
+    pendente: this.releitura.relendo,
+    recarregar: () => this.releitura.reler(),
+    destino: () => {
+      const pagina = this.host.nativeElement;
+      const salvar = pagina.querySelector<HTMLElement>('ptl-acoes-da-inscricao button');
+      return salvar ?? pagina.querySelector('h1');
+    },
+  });
+  protected readonly bloqueada = computed(
+    () => this.gravacao.salvando() || this.releitura.bloqueada(),
+  );
+  protected readonly motivoDoBloqueio = computed(() => {
+    if (!this.releitura.bloqueada()) return null;
+    return this.releitura.falha() === null ? AGUARDE_O_DOCUMENTO : ATUALIZE_ANTES_DE_SALVAR;
+  });
+
+  /** Vale antes de chegar a lista de documentos nova, que traz as ações permitidas em cada um. */
+  protected readonly podeEnviarDocumentos = computed(() => {
+    const prazoAberto = this.leitura.carregada()?.situacao.mostraFormulario ?? false;
+    return prazoAberto && !this.gravacao.salvando();
   });
 
   protected readonly respostasFixas = computed(() =>
@@ -142,6 +189,23 @@ export class FormularioDaConvocacaoPage {
     return rascunho !== null && formularioAlterado(rascunho.edicao);
   });
 
+  /** As pessoas dos grupos já salvas: só delas a API aceita arquivo. */
+  protected readonly ocorrenciasGravadas = computed(() => {
+    const grupos = this.leitura.carregada()?.gravado.gravado.grupos ?? {};
+    return new Set(Object.values(grupos).flatMap((lista) => (lista ?? []).map(({ id }) => id)));
+  });
+
+  protected readonly documentosSemPessoa = avisoDeDocumentosSemPessoa({
+    abertura: this.pedido,
+    naTela: computed(() => this.naTela()?.simulacao().grupos),
+    gravadas: this.ocorrenciasGravadas,
+    formulario: computed(() => {
+      const carga = this.leitura.carregada();
+      return carga?.mostraFormulario ? carga.formulario.formulario : null;
+    }),
+    documentos: computed(() => this.previa.naTela()?.documentos ?? null),
+  });
+
   private readonly recusas = computed(() => {
     const recusa = this.gravacao.recusa();
     const carga = this.leitura.carregada();
@@ -162,15 +226,22 @@ export class FormularioDaConvocacaoPage {
     const situacao = this.leitura.carregada()?.situacao;
     return situacao ? `${situacao.titulo}. ${situacao.texto}` : null;
   });
+  private readonly anuncioDosDocumentos = computed(() => {
+    const aviso = this.documentosSemPessoa();
+    return aviso ? `${aviso.titulo}. ${aviso.pedido} ${aviso.orientacao}` : null;
+  });
 
-  protected readonly DOCUMENTOS_FORA_DA_PAGINA: readonly DocumentoExigido[] = [];
+  protected readonly SEM_DOCUMENTOS = SEM_DOCUMENTOS;
+  protected readonly AGUARDE_A_VERIFICACAO = AGUARDE_A_VERIFICACAO;
   /** Com ela o formulário marca as recusas sem levar o foco a um campo: ele vai ao resumo. */
   protected readonly FOCO_NO_RESUMO = 'resumo-das-recusas';
 
   constructor() {
     this.abrirOFormularioDoEndereco();
-    this.anunciarASituacao();
+    this.anunciarOQueMudou();
     this.focarOResultado();
+    this.releitura.acompanhar(this.rascunho);
+    this.previa.acompanhar(this.naTela);
   }
 
   confirmarSaida(): boolean | Promise<boolean> {
@@ -179,7 +250,7 @@ export class FormularioDaConvocacaoPage {
 
   protected salvar(depoisDeSalvar?: () => void): void {
     const rascunho = this.rascunho();
-    if (rascunho) this.gravacao.salvar(rascunho, depoisDeSalvar);
+    if (rascunho && !this.bloqueada()) this.gravacao.salvar(rascunho, depoisDeSalvar);
   }
 
   protected salvarESair(): void {
@@ -211,10 +282,17 @@ export class FormularioDaConvocacaoPage {
     });
   }
 
-  private anunciarASituacao(): void {
-    effect(() => {
-      const texto = this.anuncioDaSituacao();
-      if (texto !== null) untracked(() => this.anuncio.dizer(texto));
+  /**
+   * A situação e o aviso dos documentos usam a mesma região e podem mudar juntos: com a tela pronta, os
+   * que mudaram são ditos de uma vez, para um não apagar o outro.
+   */
+  private anunciarOQueMudou(): void {
+    let anteriores: readonly (string | null)[] = [];
+    afterRenderEffect(() => {
+      const atuais = [this.anuncioDaSituacao(), this.anuncioDosDocumentos()];
+      const novos = atuais.filter((texto, i) => texto !== null && texto !== anteriores[i]);
+      anteriores = atuais;
+      if (novos.length > 0) untracked(() => this.anuncio.dizer(novos.join(' ')));
     });
   }
 

@@ -21,6 +21,7 @@ const ENVIO: EnvioDeDocumentos = {
   arquivos: signal([]),
   mudancas: signal(0),
   ocupado: signal(false),
+  oQueSeEnvia: 'a inscrição' as const,
   enviar: vi.fn(),
   remover: vi.fn(),
   baixar: vi.fn(),

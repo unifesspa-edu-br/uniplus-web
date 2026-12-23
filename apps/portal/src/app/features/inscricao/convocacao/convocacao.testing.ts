@@ -169,6 +169,8 @@ export class CenarioDaConvocacao {
   /** Todo pedido feito à API, na ordem, para provar que abrir só lê. */
   readonly pedidos: HttpRequest<unknown>[] = [];
   agora = new Date('2027-02-03T15:00:00Z');
+  /** As convocações da pessoa, como a lista as devolve. */
+  convocacoes: readonly ConvocacaoDaInscricaoDto[] = [CONVOCACAO, OUTRA_CONVOCACAO];
 
   provedores(): (Provider | EnvironmentProviders)[] {
     return [
@@ -198,7 +200,7 @@ export class CenarioDaConvocacao {
 
   responder(aberto = formularioAberto(), convocacaoId = PEDIDO.convocacaoId): void {
     this.pedidoDoFormulario(convocacaoId).flush(aberto);
-    this.pedidoDaLista().flush([CONVOCACAO, OUTRA_CONVOCACAO]);
+    this.pedidoDaLista().flush([...this.convocacoes]);
   }
 
   recusar(status: number, title: string): void {

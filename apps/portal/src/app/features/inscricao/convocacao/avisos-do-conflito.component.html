@@ -1,7 +1,5 @@
 <ui-alert variant="warning" heading="O formulário foi atualizado" [dynamic]="false">
-  <p>
-    O rascunho não foi salvo, porque o formulário mudou depois que você o abriu. {{ orientacao() }}
-  </p>
+  <p>{{ motivo() }} {{ orientacao() }}</p>
   @if (avisos().naoReaplicadas.length > 0) {
     <p>Estas alterações não foram mantidas:</p>
     <ul>

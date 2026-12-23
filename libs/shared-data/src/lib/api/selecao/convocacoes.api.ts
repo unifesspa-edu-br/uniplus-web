@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, type HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
@@ -9,7 +9,13 @@ import type {
   IdentificacaoDoFormularioDaConvocacao,
   RascunhoDaConvocacaoRequest,
 } from './convocacoes.contrato';
-import type { DocumentosDaInscricaoDto } from './inscricoes.contrato';
+import type {
+  ArquivoDaApresentacaoDto,
+  ConfirmarEnvioDeDocumentoDaInscricaoRequest,
+  DocumentosDaInscricaoDto,
+  IniciarEnvioDeDocumentoDaInscricaoDto,
+  IniciarEnvioDeDocumentoDaInscricaoRequest,
+} from './inscricoes.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 /**
@@ -76,6 +82,51 @@ export class ConvocacoesApi {
     );
   }
 
+  /**
+   * POST `…/formularios/{codigo}/documentos/envios` — confere a exigência e o prazo e devolve a URL
+   * pré-assinada de PUT. A Idempotency-Key vem do `context` de quem chama.
+   */
+  iniciarEnvioDeDocumento(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    request: IniciarEnvioDeDocumentoDaInscricaoRequest,
+    context: HttpContext,
+  ): Observable<ApiResult<IniciarEnvioDeDocumentoDaInscricaoDto>> {
+    return this.http.post<ApiResult<IniciarEnvioDeDocumentoDaInscricaoDto>>(
+      `${this.urlDosDocumentos(formulario)}/envios`,
+      request,
+      { context },
+    );
+  }
+
+  /**
+   * POST `…/documentos/envios/{arquivoId}/confirmacao` — registra o arquivo com o ETag que o
+   * armazenamento devolveu no PUT, que não é o ETag do formulário, e o devolve em verificação.
+   */
+  confirmarEnvioDeDocumento(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    arquivoId: string,
+    request: ConfirmarEnvioDeDocumentoDaInscricaoRequest,
+    context: HttpContext,
+  ): Observable<ApiResult<ArquivoDaApresentacaoDto>> {
+    return this.http.post<ApiResult<ArquivoDaApresentacaoDto>>(
+      `${this.urlDosDocumentos(formulario)}/envios/${encodeURIComponent(arquivoId)}/confirmacao`,
+      request,
+      { context },
+    );
+  }
+
+  /** DELETE `…/documentos/arquivos/{arquivoId}` — remove o arquivo, em todas as convocações da inscrição. */
+  removerArquivoDeDocumento(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    arquivoId: string,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(
+      `${this.urlDosDocumentos(formulario)}/arquivos/${encodeURIComponent(arquivoId)}`,
+      { context },
+    );
+  }
+
   private url(processoSeletivoId: string): string {
     return `${this.basePath}/api/selecao/processos-seletivos/${encodeURIComponent(processoSeletivoId)}/inscricao/convocacoes`;
   }
@@ -83,5 +134,9 @@ export class ConvocacoesApi {
   private urlDoFormulario(formulario: IdentificacaoDoFormularioDaConvocacao): string {
     const { processoSeletivoId, convocacaoId, formularioCodigo } = formulario;
     return `${this.url(processoSeletivoId)}/${encodeURIComponent(convocacaoId)}/formularios/${encodeURIComponent(formularioCodigo)}`;
+  }
+
+  private urlDosDocumentos(formulario: IdentificacaoDoFormularioDaConvocacao): string {
+    return `${this.urlDoFormulario(formulario)}/documentos`;
   }
 }
