@@ -8,7 +8,6 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { SituacaoDoItemDoPedidoCodigo as Codigo } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
@@ -20,24 +19,27 @@ import {
 
 import { VerificacaoComAAbaVisivel } from '../../formulario/verificacao-com-a-aba-visivel';
 import { AtualizacaoDoFormulario } from '../atualizacao-do-formulario';
+import { DiaDaConvocacao } from '../dia-da-convocacao';
 import { EnvioDaConvocacao, O_QUE_SE_ENVIA } from '../envio-da-convocacao';
 import { LeituraDaConvocacao } from '../leitura-da-convocacao';
+import type { DadosDoReenvio } from './dados-do-reenvio';
 import {
-  type FormularioDoReenvio,
   documentoDoItem,
   documentosDoReenvio,
   itensComArquivoSemReenvio,
 } from './documentos-do-reenvio';
 import { esperaDoReenvio } from './espera-do-reenvio';
+import type { FormularioDoReenvio } from './formulario-do-reenvio';
 import { GravacaoDoReenvio, type ResultadoDoReenvio } from './gravacao-do-reenvio';
 import { LeituraDosPedidos } from './leitura-dos-pedidos';
 import { PedidoDeReenvioComponent } from './pedido-de-reenvio.component';
-import type { FormularioComPedidos } from './pedidos-por-formulario';
+import { type FormularioComPedidos, aindaSeReenvia } from './pedidos-por-formulario';
+import { RespostasDoReenvio } from './respostas-do-reenvio';
 
 /**
- * Os pedidos de um formulário e o reenvio dos documentos deles. Os pedidos dividem a versão do
- * formulário: há uma só leitura, um só envio de arquivos e um só reenvio por vez. Sem documento a
- * reenviar, o formulário nem é lido.
+ * Os pedidos de um formulário e o reenvio dos itens deles. Os pedidos dividem a versão do formulário: há
+ * uma só leitura, um só envio de arquivos e um só reenvio por vez. Sem item a reenviar, o formulário nem
+ * é lido.
  */
 @Component({
   selector: 'ptl-reenvio-do-formulario',
@@ -47,13 +49,14 @@ import type { FormularioComPedidos } from './pedidos-por-formulario';
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     PedidoDeReenvioComponent,
-    RouterLink,
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     LeituraDaConvocacao,
     EnvioDaConvocacao,
+    DiaDaConvocacao,
+    RespostasDoReenvio,
     GravacaoDoReenvio,
     { provide: O_QUE_SE_ENVIA, useValue: 'este item' },
   ],
@@ -64,6 +67,7 @@ export class ReenvioDoFormularioComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly pedidos = inject(LeituraDosPedidos);
   private readonly envio = inject(EnvioDaConvocacao).envio;
+  private readonly respostas = inject(RespostasDoReenvio);
   protected readonly leitura = inject(LeituraDaConvocacao);
   protected readonly gravacao = inject(GravacaoDoReenvio);
   private readonly atualizacao = new AtualizacaoDoFormulario(this.gravacao.concluidos, (relido) =>
@@ -74,13 +78,15 @@ export class ReenvioDoFormularioComponent {
   readonly formulario = input.required<FormularioComPedidos>();
 
   private readonly itens = computed(() => this.formulario().pedidos.flatMap((p) => p.itens));
-  protected readonly haOQueReenviar = computed(() =>
-    this.itens().some((item) => item.documentoAReenviar !== null),
-  );
+  protected readonly haOQueReenviar = computed(() => this.itens().some(aindaSeReenvia));
   private readonly lidos = computed(() => this.leitura.carregada()?.documentos ?? null);
   private readonly documentos = computed(() => {
     const lidos = this.lidos();
     return lidos ? documentosDoReenvio(lidos) : null;
+  });
+  private readonly dados = computed<DadosDoReenvio>(() => {
+    const { pedidos } = this.formulario();
+    return new Map(pedidos.flatMap(({ itens }) => [...this.respostas.dadosDo(itens)]));
   });
   private readonly reenvioAberto = computed(
     () => (this.gravacao.emCurso() ?? this.gravacao.semConfirmacao()) !== null,
@@ -89,21 +95,31 @@ export class ReenvioDoFormularioComponent {
     const envio = this.envio();
     const documentos = this.documentos();
     if (!envio || !documentos) return null;
-    const podeAnexar = !this.reenvioAberto() && !this.atualizacao.faltaRelerOEnvio();
-    return { envio, documentos, podeAnexar, comArquivoSemReenvio: this.comArquivoSemReenvio() };
+    return {
+      envio,
+      documentos,
+      dados: this.dados(),
+      podeMudar: !this.reenvioAberto() && !this.atualizacao.faltaRelerOEnvio(),
+      comArquivoSemReenvio: this.comArquivoSemReenvio(),
+      comRespostaSemReenvio: this.comRespostaSemReenvio(),
+    };
   });
-  /** Enquanto um reenvio não tem desfecho, o servidor pode ter recebido os arquivos. */
+  /** Enquanto um reenvio não tem desfecho, o servidor pode ter recebido os itens. */
   private readonly comArquivoSemReenvio = computed<ReadonlySet<string>>(() => {
     const documentos = this.documentos();
     if (!documentos || this.reenvioAberto()) return new Set();
     return itensComArquivoSemReenvio(this.itens(), documentos);
   });
+  private readonly comRespostaSemReenvio = computed<ReadonlySet<string>>(() =>
+    this.reenvioAberto() ? new Set() : this.respostas.semReenvio(this.itens()),
+  );
   private readonly doReenvio = computed(() => {
     const documentos = this.documentos();
     return documentos ? this.itens().map((item) => documentoDoItem(item, documentos)) : [];
   });
   /** Há arquivo anexado que só vale depois do reenvio. */
   readonly haArquivoNaoReenviado = computed(() => this.doReenvio().some((d) => d?.temArquivoNovo));
+  readonly haRespostaNaoReenviada = computed(() => this.respostas.haPorReenviar(this.itens()));
 
   protected readonly abertura = acompanharLeitura({
     falha: computed(() => {

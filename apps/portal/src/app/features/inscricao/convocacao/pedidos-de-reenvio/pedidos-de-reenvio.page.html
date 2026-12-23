@@ -53,6 +53,6 @@
 <ptl-confirmacao-de-saida
   titulo="Sair sem reenviar?"
   rotuloParaContinuar="Continuar nesta página"
-  mensagem="Há arquivo anexado que ainda não foi reenviado. Ele só vale se você reenviar o pedido dentro do prazo."
-  [alterada]="haArquivoNaoReenviado()"
+  [mensagem]="avisoAoSair()"
+  [alterada]="haItemNaoReenviado()"
 />

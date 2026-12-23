@@ -19,9 +19,11 @@ import { CONFLITOS } from '../../formulario/recusas-da-inscricao';
 import { EnvioDaConvocacao } from '../envio-da-convocacao';
 import { LeituraDaConvocacao } from '../leitura-da-convocacao';
 import { rotaDoComprovante } from '../rota-do-comprovante';
+import type { ItemReenviavel } from './formulario-do-reenvio';
 import { LeituraDosPedidos } from './leitura-dos-pedidos';
-import type { ItemNaTela, LinkDoPedido } from './pedidos-por-formulario';
+import { type ItemNaTela, type LinkDoPedido, aindaSeReenvia } from './pedidos-por-formulario';
 import { type RecusasDoReenvio, recusasDoReenvio } from './recusas-do-reenvio';
+import { RespostasDoReenvio } from './respostas-do-reenvio';
 
 /** Um reenvio como saiu: repeti-lo é mandar exatamente o mesmo. */
 interface Reenvio {
@@ -39,7 +41,12 @@ export type ResultadoDoReenvio = { readonly pedidoId: string } & (
       /** Nulo enquanto a verificação dos arquivos não termina. */
       readonly comprovante: LinkDoPedido | null;
     }
-  | { readonly tipo: 'recusado'; readonly recusas: RecusasDoReenvio }
+  | {
+      readonly tipo: 'recusado';
+      readonly recusas: RecusasDoReenvio;
+      /** O que foi recusado: a recusa de uma resposta não vale para a que a pessoa puser no lugar. */
+      readonly corpo: ReenvioDoPedidoRequest;
+    }
   /** O formulário mudou no servidor depois que a tela o leu. */
   | { readonly tipo: 'conflito' }
   /** Não houve resposta: o servidor pode ter recebido. */
@@ -59,6 +66,7 @@ export class GravacaoDoReenvio {
   private readonly pedidos = inject(LeituraDosPedidos);
   private readonly leitura = inject(LeituraDaConvocacao);
   private readonly envio = inject(EnvioDaConvocacao).envio;
+  private readonly respostas = inject(RespostasDoReenvio);
   private readonly problemas = inject(ProblemI18nService);
   private readonly erros = inject(ErrorHandler);
   private readonly destroyRef = inject(DestroyRef);
@@ -78,7 +86,7 @@ export class GravacaoDoReenvio {
   /** Quantos reenvios já tiveram desfecho, aceitos ou não: cada um pede uma nova leitura do formulário. */
   readonly concluidos = this.contagemDeConcluidos.asReadonly();
 
-  reenviar(pedidoId: string, itens: readonly ItemNaTela[]): void {
+  reenviar(pedidoId: string, itens: readonly ItemReenviavel[]): void {
     if (this.pedidoEmCurso() !== null) return;
     const reenvio = this.semResposta(pedidoId) ?? this.novoReenvio(pedidoId, itens);
     if (reenvio === null) return;
@@ -102,7 +110,7 @@ export class GravacaoDoReenvio {
     const itens = atuais.filter((item) => enviados.has(item.itemDoPedidoId));
     const recebido = itens.find((item) => RECEBIDO.has(item.codigoDaSituacao));
     if (recebido) this.receber(ultimo.reenvio, recebido.comprovante);
-    else if (itens.every((item) => item.documentoAReenviar === null)) this.desistir();
+    else if (!itens.some(aindaSeReenvia)) this.desistir();
   }
 
   /** O resultado já não corresponde ao que está na tela. O reenvio sem confirmação continua valendo. */
@@ -116,10 +124,11 @@ export class GravacaoDoReenvio {
     return eDestePedido ? ultimo.reenvio : null;
   }
 
-  private novoReenvio(pedidoId: string, itens: readonly ItemNaTela[]): Reenvio | null {
+  private novoReenvio(pedidoId: string, prontos: readonly ItemReenviavel[]): Reenvio | null {
     const carga = this.leitura.carregada();
-    if (carga === null || itens.length === 0) return null;
-    const corpo = { itens: itens.map(({ itemDoPedidoId }) => ({ itemDoPedidoId })) };
+    if (carga === null || prontos.length === 0) return null;
+    const itens = prontos.map(({ item }) => item);
+    const corpo = { itens: prontos.map(({ noCorpo }) => noCorpo) };
     return { pedido: { ...carga.identificacao, pedidoId }, itens, corpo, eTag: carga.eTag };
   }
 
@@ -150,10 +159,11 @@ export class GravacaoDoReenvio {
     return { nome: `Ver comprovante ${numeroDoComprovante}`, rota };
   }
 
-  /** O que a tela guardava dos arquivos era do reenvio que acabou: daqui em diante vale o que se ler. */
+  /** O que a tela guardava dos itens era do reenvio que acabou: daqui em diante vale o que se ler. */
   private receber({ pedido, itens }: Reenvio, comprovante: LinkDoPedido | null): void {
     this.chave.renovar();
     this.envio()?.esquecerOQueFoiEnviado();
+    this.respostas.receber(itens);
     this.encerrar({
       tipo: 'recebido',
       pedidoId: pedido.pedidoId,
@@ -163,10 +173,10 @@ export class GravacaoDoReenvio {
     this.pedidos.anuncio.dizer('Itens recebidos.');
   }
 
-  private recusar({ problem }: ApiFailure, { pedido, itens }: Reenvio): void {
+  private recusar({ problem }: ApiFailure, { pedido, itens, corpo }: Reenvio): void {
     const titulo = this.problemas.resolve(problem).title;
     const recusas = recusasDoReenvio(problem, titulo, itens);
-    this.encerrar({ tipo: 'recusado', pedidoId: pedido.pedidoId, recusas });
+    this.encerrar({ tipo: 'recusado', pedidoId: pedido.pedidoId, recusas, corpo });
   }
 
   /** O prazo terminou, ou outro pedido tomou o lugar deste, antes de o reenvio chegar. */

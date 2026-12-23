@@ -10,6 +10,7 @@
         [item]="item"
         [fimDoPrazo]="pedido().fimDoPrazo"
         [formulario]="formulario()"
+        [mostrarPendencia]="mostrarPendencias()"
         [recusas]="recusasDe(item)"
       />
     </li>
@@ -17,8 +18,8 @@
 </ul>
 @if (mostraReenvio()) {
   <div class="pedido__reenvio">
-    @if (ficamAbertos(); as nomes) {
-      <p>Sem arquivo novo, continuam abertos: {{ nomes }}.</p>
+    @if (ficamAbertos(); as frase) {
+      <p>{{ frase }}</p>
     }
     @if (motivo(); as motivo) {
       <p [id]="idDoMotivo()">{{ motivo }}</p>

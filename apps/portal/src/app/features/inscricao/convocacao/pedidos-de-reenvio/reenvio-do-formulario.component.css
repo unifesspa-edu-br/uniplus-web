@@ -18,7 +18,3 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
-
-.formulario__link {
-  justify-self: start;
-}

@@ -14,8 +14,15 @@
 @if (idDaRecusa(); as id) {
   <ui-recusa-do-campo [id]="id" [recusas]="recusas()" />
 }
-@if (documento() === undefined) {
-  <p>Este item não aparece mais no seu formulário. Procure o atendimento do processo seletivo.</p>
+@if (saiuDoFormulario()) {
+  @if (item().dadoAReenviar) {
+    <p>
+      Com as respostas atuais, este item não aparece no seu formulário. Se precisar de ajuda,
+      procure o atendimento do processo seletivo.
+    </p>
+  } @else {
+    <p>Este item não aparece mais no seu formulário. Procure o atendimento do processo seletivo.</p>
+  }
 }
 @if (formulario(); as formulario) {
   @if (formulario.comArquivoSemReenvio.has(item().itemDoPedidoId)) {
@@ -23,9 +30,32 @@
       Ele não vale. Vale o que você enviou antes.
     </ui-alert>
   }
-  @if (documento(); as documento) {
-    @if (alvo(); as alvo) {
-      @if (envioAberto()) {
+  @if (formulario.comRespostaSemReenvio.has(item().itemDoPedidoId)) {
+    <ui-alert variant="warning" heading="A nova resposta não foi reenviada" [dynamic]="false">
+      Ela não vale. Vale o que você enviou antes.
+    </ui-alert>
+  }
+  @if (documento() || dado()) {
+    @if (!envioAberto()) {
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm btn--quebrar-linha"
+        [attr.aria-describedby]="descricoes()"
+        (click)="abrirOEnvio()"
+      >
+        Reenviar mesmo assim<span class="sr-only"> — {{ nome() }}</span>
+      </button>
+    } @else if (dado(); as dado) {
+      <ptl-dado-pedido
+        class="item__envio"
+        [id]="idDaResposta()"
+        [dado]="dado"
+        [podeMudar]="formulario.podeMudar"
+        [mostrarPendencia]="mostrarPendencia()"
+        [descritoPor]="descricoes()"
+      />
+    } @else if (documento(); as documento) {
+      @if (alvo(); as alvo) {
         <insc-envio-do-documento
           class="item__envio"
           [alvo]="alvo"
@@ -34,28 +64,24 @@
           [quantidadeMinima]="documento.quantidadeMinima"
           [envio]="formulario.envio"
           [arquivos]="documento.arquivos"
-          [podeEnviar]="formulario.podeAnexar"
+          [podeEnviar]="formulario.podeMudar"
           [descritoPor]="descricoes()"
         />
-      } @else {
-        <button
-          type="button"
-          class="btn btn--secondary btn--sm btn--quebrar-linha"
-          [attr.aria-describedby]="descricoes()"
-          (click)="abrirOEnvio()"
-        >
-          Reenviar mesmo assim<span class="sr-only"> — {{ alvo.nome }}</span>
-        </button>
       }
     }
-    @if (documento.temArquivoNovo) {
-      <ui-alert
-        variant="warning"
-        heading="Arquivo anexado, mas ainda não reenviado"
-        [dynamic]="false"
-      >
-        Ele só vale se você reenviar este pedido até {{ fimDoPrazo() }}.
-      </ui-alert>
-    }
+  }
+  @if (documento()?.temArquivoNovo) {
+    <ui-alert
+      variant="warning"
+      heading="Arquivo anexado, mas ainda não reenviado"
+      [dynamic]="false"
+    >
+      Ele só vale se você reenviar este pedido até {{ fimDoPrazo() }}.
+    </ui-alert>
+  }
+  @if (dado()?.pronto) {
+    <ui-alert variant="warning" heading="Resposta nova, mas ainda não reenviada" [dynamic]="false">
+      Ela só vale se você reenviar este pedido até {{ fimDoPrazo() }}.
+    </ui-alert>
   }
 }

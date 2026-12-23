@@ -2,7 +2,6 @@ import type { DocumentosDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import {
   type ArquivoEnviado,
   type DocumentosAvaliados,
-  type EnvioDeDocumentos,
   chaveDaExigencia,
   formatosDaExigencia,
   situacoesEArquivosDosDocumentos,
@@ -25,16 +24,6 @@ export interface DocumentoDoReenvio {
 }
 
 export type DocumentosDoReenvio = ReadonlyMap<string, DocumentoDoReenvio>;
-
-/** O que o formulário aberto dá a cada item pedido para reenviar o documento. */
-export interface FormularioDoReenvio {
-  readonly envio: EnvioDeDocumentos;
-  readonly documentos: DocumentosDoReenvio;
-  /** Falso enquanto um reenvio corre ou espera confirmação: anexar mudaria a versão que ele leva. */
-  readonly podeAnexar: boolean;
-  /** Os itens cujo arquivo anexado ficou sem reenvio e já não se pode reenviar. */
-  readonly comArquivoSemReenvio: ReadonlySet<string>;
-}
 
 /** Os documentos do formulário pela exigência e pela pessoa da família. */
 export function documentosDoReenvio(lidos: DocumentosDaInscricaoDto): DocumentosDoReenvio {

@@ -33,10 +33,11 @@ import { ConfirmacaoDeSaidaComponent } from '../../formulario/confirmacao-de-sai
 import { VerificacaoComAAbaVisivel } from '../../formulario/verificacao-com-a-aba-visivel';
 import { LeituraDosPedidos } from './leitura-dos-pedidos';
 import { ReenvioDoFormularioComponent } from './reenvio-do-formulario.component';
+import { avisoAoSair } from './textos-do-reenvio';
 
 /**
  * O que a análise pediu que a pessoa mandasse de novo, numa convocação: os itens, o texto de quem
- * analisa, o prazo e a situação de cada um, e o reenvio dos documentos. O endereço leva só o processo e a convocação.
+ * analisa, o prazo e a situação de cada um, e o reenvio deles. O endereço leva só o processo e a convocação.
  */
 @Component({
   selector: 'ptl-pedidos-de-reenvio-page',
@@ -97,9 +98,14 @@ export class PedidosDeReenvioPage {
     destino: () => this.botaoDeAtualizar()?.nativeElement,
   });
 
-  protected readonly haArquivoNaoReenviado = computed(() =>
-    this.reenvios().some((reenvio) => reenvio.haArquivoNaoReenviado()),
+  private readonly naoReenviado = computed(() => ({
+    arquivo: this.reenvios().some((reenvio) => reenvio.haArquivoNaoReenviado()),
+    resposta: this.reenvios().some((reenvio) => reenvio.haRespostaNaoReenviada()),
+  }));
+  protected readonly haItemNaoReenviado = computed(
+    () => this.naoReenviado().arquivo || this.naoReenviado().resposta,
   );
+  protected readonly avisoAoSair = computed(() => avisoAoSair(this.naoReenviado()));
 
   private readonly haItemEmVerificacao = computed(() => {
     const estado = this.leitura.estado();

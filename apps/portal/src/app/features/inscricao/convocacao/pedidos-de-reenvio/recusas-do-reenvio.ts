@@ -8,8 +8,10 @@ import {
   recusasDoProblema,
 } from '@uniplus/shared-core/http';
 import {
+  campoEm,
   chaveDaExigencia,
   chaveDoCampoDeDocumento,
+  chaveDoLugar,
   ehCampoDeDocumento,
 } from '@uniplus/shared-inscricao/formulario';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
@@ -77,13 +79,17 @@ function naTela({ codigo, mensagem, pagina }: RecusaDoProblema): RecusaDoCampo {
   return { codigo, mensagem: TEXTOS.get(codigo) ?? mensagem, pagina };
 }
 
+/** A recusa nomeia o item do pedido ou, como no envio do formulário, o documento ou o dado dele. */
 function aponta(
   { campo }: RecusaDoProblema,
-  { itemDoPedidoId, documentoAReenviar }: ItemNaTela,
+  { itemDoPedidoId, documentoAReenviar, dadoAReenviar }: ItemNaTela,
 ): boolean {
-  if (!ehCampoDeDocumento(campo)) return campo === `${PREFIXO_DO_ITEM}${itemDoPedidoId}`;
-  return (
-    documentoAReenviar !== null &&
-    chaveDaExigencia(documentoAReenviar) === chaveDoCampoDeDocumento(campo)
-  );
+  if (ehCampoDeDocumento(campo)) {
+    return (
+      documentoAReenviar !== null &&
+      chaveDaExigencia(documentoAReenviar) === chaveDoCampoDeDocumento(campo)
+    );
+  }
+  if (campoEm(campo, `${PREFIXO_DO_ITEM}${itemDoPedidoId}`)) return true;
+  return dadoAReenviar !== null && campoEm(campo, chaveDoLugar(dadoAReenviar));
 }

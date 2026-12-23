@@ -221,7 +221,7 @@ describe('O que muda no servidor com a página dos pedidos aberta', () => {
     await tela.cairARede(tela.leituraDoFormulario());
 
     expect(tela.textos('h4')).toEqual(['Comprovante de residência']);
-    expect(tela.texto('[role="alert"]')).toContain('Envio dos arquivos: Habilitação');
+    expect(tela.texto('[role="alert"]')).toContain('Reenvio dos itens: Habilitação');
     await tela.clicar(tela.botao('Tentar novamente'));
     await tela.atender(tela.leituraDoFormulario(), abertoNaRevisao(1));
     tela.responderListas();

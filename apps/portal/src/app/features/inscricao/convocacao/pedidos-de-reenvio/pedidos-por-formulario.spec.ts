@@ -5,7 +5,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { PEDIDO } from '../convocacao.testing';
-import { avisoDoQueMudou, pedidosPorFormulario } from './pedidos-por-formulario';
+import { aindaSeReenvia, avisoDoQueMudou, pedidosPorFormulario } from './pedidos-por-formulario';
 import {
   CONVOCACAO_DOS_PEDIDOS,
   FIM_POR_EXTENSO,
@@ -22,7 +22,13 @@ const ROTA_DOS_FORMULARIOS = [
   convocacaoId,
   'formularios',
 ];
+const MARIA = { ocorrenciaId: 'membro-1', rotulo: 'Maria Marli' };
 const DADO = { documento: undefined, dado: { codigo: 'RENDA' } };
+const DADO_DE_MARIA = {
+  documento: undefined,
+  dado: { codigo: 'RENDA', grupoCodigo: 'FAMILIA' },
+  pessoa: MARIA,
+};
 const PRORROGADO = '2027-02-06T02:59:00Z';
 
 const agrupar = (...pedidos: PedidoDeReenvioDto[]) =>
@@ -69,17 +75,32 @@ describe('pedidosPorFormulario', () => {
   });
 
   it.each([Codigo.ABERTO, Codigo.ALTERADO_NO_FORMULARIO])(
-    'com um dado %s, que não se reenvia aqui, leva ao formulário daquela convocação',
+    'o documento %s se reenvia, com a pessoa a que se refere',
     (codigo) => {
-      const itens = [
-        itemEm(Codigo.REENVIADO),
-        itemEm(codigo, { ...DADO, itemDoPedidoId: 'item-2' }),
-      ];
+      const itens = [itemEm(codigo), itemEm(codigo, { pessoa: MARIA })];
 
-      expect(agrupar(umPedido({ itens }))[0].link).toEqual({
-        nome: 'Abrir o formulário: Habilitação',
-        rota: [...ROTA_DOS_FORMULARIOS, 'HABILITACAO'],
-      });
+      const naTela = agrupar(umPedido({ itens }))[0].pedidos[0].itens;
+
+      expect(naTela.map((item) => item.documentoAReenviar)).toEqual([
+        { exigenciaId: 'exigencia-1', ocorrenciaId: null },
+        { exigenciaId: 'exigencia-1', ocorrenciaId: 'membro-1' },
+      ]);
+      expect(naTela.map((item) => item.dadoAReenviar)).toEqual([null, null]);
+    },
+  );
+
+  it.each([Codigo.ABERTO, Codigo.ALTERADO_NO_FORMULARIO])(
+    'o dado %s se reenvia, com a pessoa a que se refere',
+    (codigo) => {
+      const itens = [itemEm(codigo, DADO), itemEm(codigo, DADO_DE_MARIA)];
+
+      const naTela = agrupar(umPedido({ itens }))[0].pedidos[0].itens;
+
+      expect(naTela.map((item) => item.dadoAReenviar)).toEqual([
+        { dado: 'RENDA' },
+        { dado: 'RENDA', ocorrencia: { grupo: 'FAMILIA', id: 'membro-1' } },
+      ]);
+      expect(naTela.map((item) => item.documentoAReenviar)).toEqual([null, null]);
     },
   );
 
@@ -89,37 +110,22 @@ describe('pedidosPorFormulario', () => {
     Codigo.PRAZO_ENCERRADO,
     Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO,
     'SITUACAO_NOVA' as Codigo,
-  ])('só com dado %s, não leva ao formulário', (codigo) => {
-    expect(agrupar(umPedido({ itens: [itemEm(codigo, DADO)] }))[0].link).toBeNull();
+  ])('o item %s não se reenvia', (codigo) => {
+    const itens = [itemEm(codigo), itemEm(codigo, DADO)];
+
+    const naTela = agrupar(umPedido({ itens }))[0].pedidos[0].itens;
+
+    expect(naTela.map(aindaSeReenvia)).toEqual([false, false]);
   });
 
-  it.each([Codigo.ABERTO, Codigo.ALTERADO_NO_FORMULARIO])(
-    'o documento %s se reenvia aqui, com a pessoa a que se refere, e não leva ao formulário',
+  it.each([Codigo.PRAZO_ENCERRADO, Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO])(
+    'o dado %s guarda de qual resposta era, para dizer que ela não foi reenviada',
     (codigo) => {
-      const pessoa = { ocorrenciaId: 'membro-1', rotulo: 'Maria Marli' };
-      const itens = [itemEm(codigo), itemEm(codigo, { pessoa })];
+      const [item] = agrupar(umPedido({ itens: [itemEm(codigo, DADO)] }))[0].pedidos[0].itens;
 
-      const [{ link, pedidos }] = agrupar(umPedido({ itens }));
-
-      expect(link).toBeNull();
-      expect(pedidos[0].itens.map((item) => item.documentoAReenviar)).toEqual([
-        { exigenciaId: 'exigencia-1', ocorrenciaId: null },
-        { exigenciaId: 'exigencia-1', ocorrenciaId: 'membro-1' },
-      ]);
+      expect(item.dadoSemReenvio).toEqual({ dado: 'RENDA' });
     },
   );
-
-  it.each([
-    ['documento em verificação', itemEm(Codigo.EM_VERIFICACAO)],
-    ['documento reenviado', itemEm(Codigo.REENVIADO)],
-    ['documento com o prazo encerrado', itemEm(Codigo.PRAZO_ENCERRADO)],
-    ['documento de pedido substituído', itemEm(Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO)],
-    ['dado em aberto', umItem(DADO)],
-  ])('o item que é %s não se reenvia', (_, item) => {
-    const [reenvio] = agrupar(umPedido({ itens: [item] }))[0].pedidos[0].itens;
-
-    expect(reenvio.documentoAReenviar).toBeNull();
-  });
 
   it('o item reenviado com número leva ao comprovante, com nome que o distingue', () => {
     const pessoa = { ocorrenciaId: 'membro-1', rotulo: 'Maria Marli' };

@@ -22,8 +22,7 @@ import {
 import { PedidosDeReenvioPage } from './pedidos-de-reenvio.page';
 
 const PRORROGADO = '2027-02-06T02:59:00Z';
-/** Um dado não se reenvia por aqui: a página leva ao formulário. */
-const DADO = { documento: undefined, dado: { codigo: 'RENDA' } };
+const DADO = { documento: undefined, dado: { codigo: 'DATA_NASCIMENTO' } };
 const PEDIDOS = [
   umPedido({ itens: [umItem(DADO)] }),
   umPedido({
@@ -82,7 +81,7 @@ describe('PedidosDeReenvioPage', () => {
     fixture.detectChanges();
   };
   const pedidoDaLeitura = (): TestRequest => http.expectOne(URL_DOS_PEDIDOS);
-  /** O que a página lê para o reenvio dos documentos, quando há algum a reenviar. */
+  /** O que a página lê para o reenvio, quando há item a reenviar. */
   const responderFormularios = (): void => {
     http
       .match((r) => r.url.endsWith('/formularios/HABILITACAO'))
@@ -150,14 +149,10 @@ describe('PedidosDeReenvioPage', () => {
     expect(tela.querySelector('img')).toBeNull();
   });
 
-  it('leva ao formulário que tem dado em aberto e ao comprovante do reenviado', async () => {
+  it('leva ao comprovante do item reenviado', async () => {
     await receber(...PEDIDOS);
     const formularios = `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/formularios`;
 
-    expect(link('Abrir o formulário: Habilitação')?.getAttribute('href')).toBe(
-      `${formularios}/HABILITACAO`,
-    );
-    expect(link('Abrir o formulário: Dados socioeconômicos')).toBeUndefined();
     expect(link('Ver comprovante 2: Renda da família')?.getAttribute('href')).toBe(
       `${formularios}/SOCIOECONOMICO/comprovantes/2`,
     );
@@ -265,16 +260,18 @@ describe('PedidosDeReenvioPage', () => {
     expect(document.activeElement).toBe(atualizar());
   });
 
-  it('quando a releitura tira o link que tinha o foco, o foco vai ao título da página', async () => {
+  it('quando a releitura tira o botão que tinha o foco, o foco vai ao título da página', async () => {
     await receber(umPedido({ itens: [umItem(DADO)] }));
-    link('Abrir o formulário: Habilitação')?.focus();
+    const reenviar = tela.querySelector<HTMLElement>('.pedido__reenvio button');
+    reenviar?.focus();
+    expect(document.activeElement).toBe(reenviar);
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
     fixture.detectChanges();
 
     await receber(umPedido({ itens: [itemEm(Codigo.PRAZO_ENCERRADO, DADO)] }));
 
-    expect(link('Abrir o formulário: Habilitação')).toBeUndefined();
+    expect(tela.querySelector('.pedido__reenvio button')).toBeNull();
     expect(document.activeElement).toBe(tela.querySelector('h1'));
   });
 
