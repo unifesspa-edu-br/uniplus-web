@@ -4,6 +4,7 @@ import {
   type CadastroAbertoDto,
   type ItemDoCadastroDto,
 } from '@uniplus/shared-data/selecao';
+import { formatarDataBr } from '@uniplus/shared-utils';
 
 /** Um documento do cadastro, pronto para a tela. */
 export interface DocumentoDoCadastro {
@@ -39,10 +40,16 @@ function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
   };
 }
 
-function entregaPorEscrito({ situacao, dispensada }: ItemDoCadastroDto): string {
+function entregaPorEscrito(item: ItemDoCadastroDto): string {
+  const { situacao, envio, dispensada, indefinida } = item;
   const naoEntregue = situacao.codigo === SituacaoDaEntregaCodigo.NAO_ENTREGUE;
   const entrega = naoEntregue ? 'Não apresentado' : situacao.rotulo;
-  return dispensada ? `${entrega} (exigência dispensada)` : entrega;
+  const enviado = envio ? `, enviado em ${formatarDataBr(envio.enviadoEm, 'datetime')}` : '';
+  const ressalvas = [
+    dispensada ? ' (exigência dispensada)' : '',
+    indefinida ? ' (ainda não se sabe se a exigência vale)' : '',
+  ];
+  return `${entrega}${enviado}${ressalvas.join('')}`;
 }
 
 const SEM_PESSOA = 'Documentos do cadastro';
