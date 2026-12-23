@@ -55,8 +55,8 @@
 .table-responsive__row--clickable:hover {
   background: var(--surface-page);
 }
+/* O destaque é só pelo peso: a cor primária é a dos links, e este texto não abre nada. */
 .table-responsive__primary {
-  color: var(--color-primary);
   font-weight: var(--weight-medium);
 }
 .table-responsive__meta {
