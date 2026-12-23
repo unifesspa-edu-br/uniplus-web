@@ -8,6 +8,7 @@ import type {
   ComprovanteDaConvocacaoDto,
   ConvocacaoDaInscricaoDto,
   FormularioDaConvocacaoDto,
+  IdentificacaoDaConvocacao,
   IdentificacaoDoFormularioDaConvocacao,
   RascunhoDaConvocacaoRequest,
   ReciboDaConvocacaoDto,
@@ -19,6 +20,7 @@ import type {
   IniciarEnvioDeDocumentoDaInscricaoDto,
   IniciarEnvioDeDocumentoDaInscricaoRequest,
 } from './inscricoes.contrato';
+import type { PedidoDeReenvioDto } from './pedidos-de-reenvio.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 /**
@@ -173,13 +175,29 @@ export class ConvocacoesApi {
     );
   }
 
+  /**
+   * GET `…/convocacoes/{convocacaoId}/pedidos-de-reenvio` — o que a análise pediu de volta, agrupado
+   * por pedido. Sem pedido, a lista é vazia.
+   */
+  listarPedidosDeReenvio(
+    convocacao: IdentificacaoDaConvocacao,
+  ): Observable<ApiResult<readonly PedidoDeReenvioDto[]>> {
+    return this.http.get<ApiResult<readonly PedidoDeReenvioDto[]>>(
+      `${this.urlDaConvocacao(convocacao)}/pedidos-de-reenvio`,
+      { context: withVendorMime('pedidos-de-reenvio', 1) },
+    );
+  }
+
   private url(processoSeletivoId: string): string {
     return `${this.basePath}/api/selecao/processos-seletivos/${encodeURIComponent(processoSeletivoId)}/inscricao/convocacoes`;
   }
 
+  private urlDaConvocacao(convocacao: IdentificacaoDaConvocacao): string {
+    return `${this.url(convocacao.processoSeletivoId)}/${encodeURIComponent(convocacao.convocacaoId)}`;
+  }
+
   private urlDoFormulario(formulario: IdentificacaoDoFormularioDaConvocacao): string {
-    const { processoSeletivoId, convocacaoId, formularioCodigo } = formulario;
-    return `${this.url(processoSeletivoId)}/${encodeURIComponent(convocacaoId)}/formularios/${encodeURIComponent(formularioCodigo)}`;
+    return `${this.urlDaConvocacao(formulario)}/formularios/${encodeURIComponent(formulario.formularioCodigo)}`;
   }
 
   private urlDosDocumentos(formulario: IdentificacaoDoFormularioDaConvocacao): string {
