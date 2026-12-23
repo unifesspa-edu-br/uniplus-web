@@ -76,6 +76,8 @@ export class CampoDoCandidatoComponent {
   readonly erroLogradouro = input<string | null>(null);
   /** O dia do envio, `AAAA-MM-DD`, contra o qual contam os limites de data; nulo quando não se sabe. */
   readonly diaDoEnvio = input<string | null>(null);
+  /** Os ids dos textos, na tela de quem hospeda, que também descrevem o campo. */
+  readonly descricaoDeQuemHospeda = input<string | null>(null);
 
   /** O que o candidato digitou na confirmação, quando o campo a pede; quem hospeda a guarda. */
   readonly confirmacao = input<string>('');
@@ -83,6 +85,11 @@ export class CampoDoCandidatoComponent {
   readonly problemaDaConfirmacao = input<ProblemaDaConfirmacao | null>(null);
 
   readonly respondida = output<ValorJson | undefined>();
+  /**
+   * O que está no campo ainda não forma resposta, como um número não reconhecido ou um CEP por
+   * resolver: a resposta vem indefinida sem que a pessoa a tenha apagado.
+   */
+  readonly incompleta = output<boolean>();
   readonly confirmada = output<string>();
 
   protected readonly campo = computed(() => this.noPasso().campo);
@@ -245,8 +252,16 @@ export class CampoDoCandidatoComponent {
     ...this.problemasDasEscolhas(),
   ]);
 
+  protected readonly descricaoDaConfirmacao = computed(() =>
+    idsDeDescricao(
+      this.descricaoDeQuemHospeda(),
+      this.erroDaConfirmacao() ? `${this.id()}-confirmacao-erro` : null,
+    ),
+  );
+
   protected readonly descritoPor = computed(() =>
     idsDeDescricao(
+      this.descricaoDeQuemHospeda(),
       this.apresentacao().ajuda ? `${this.id()}-ajuda` : null,
       this.controle() === 'fixa' ? `${this.id()}-fixa` : null,
       this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,
@@ -284,6 +299,7 @@ export class CampoDoCandidatoComponent {
         endereco === null || this.endereco.invalid ? undefined : respostaDoEndereco(endereco);
       this.respostaDoEnderecoDada = JSON.stringify(resposta);
       this.responder(resposta);
+      this.incompleta.emit(this.endereco.invalid);
     });
   }
 
@@ -325,7 +341,9 @@ export class CampoDoCandidatoComponent {
     this.texto.set(texto);
     this.saiu.set(false);
     this.numeroInvalido.set(this.controle() === 'numero' && numeroNaoReconhecido(texto));
-    this.responder(this.respostaDoTexto(texto));
+    const resposta = this.respostaDoTexto(texto);
+    this.responder(resposta);
+    this.incompleta.emit(resposta === undefined && texto.trim() !== '');
   }
 
   private respostaDoTexto(texto: string): ValorJson | undefined {

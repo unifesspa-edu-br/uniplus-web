@@ -171,7 +171,7 @@
   [attr.inputmode]="entrada().inputmode"
   [value]="confirmacao()"
   [attr.aria-invalid]="erroDaConfirmacao() ? 'true' : null"
-  [attr.aria-describedby]="erroDaConfirmacao() ? id() + '-confirmacao-erro' : null"
+  [attr.aria-describedby]="descricaoDaConfirmacao()"
   (input)="confirmada.emit(valorDe($event))"
 />
 @if (erroDaConfirmacao(); as erro) {

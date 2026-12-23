@@ -15,7 +15,7 @@ export type {
   ValorSelecionavel,
 } from './formulario-do-candidato.model';
 export { formularioDaResposta, type FormularioNaResposta } from './formulario-da-resposta';
-export { localizarCampo } from './formulario-do-candidato.model';
+export { campoEm, localizarCampo } from './formulario-do-candidato.model';
 export {
   CONCORRE,
   FALTA_RESPONDER,
@@ -83,6 +83,15 @@ export {
   type SituacaoDoArquivo,
 } from './envio-de-documentos';
 export { EnvioDoDocumentoComponent } from './envio-do-documento';
+export { CampoDoCandidatoComponent } from './campo-do-candidato';
+export {
+  chaveDoLugar,
+  comRespostaNoLugar,
+  respostaNoLugar,
+  type LugarDaResposta,
+} from './lugar-da-resposta';
+export { RespostasPedidas, type RespostaPedida } from './resposta-pedida';
+export { estaVazia } from './interpretador/logica';
 export { comparaComLista, ehNegacao } from './interpretador/predicado';
 
 export {

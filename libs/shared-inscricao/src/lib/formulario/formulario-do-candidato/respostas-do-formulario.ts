@@ -16,9 +16,9 @@ import { erroEm } from './formulario-do-candidato.model';
 import { atualizarRecusaDoGrupo } from './recusas-do-servidor';
 import { atualizarRecusasDaLista } from './recusas-da-lista';
 
-type Fixas = Readonly<Partial<Record<string, RespostaFixa>>>;
+export type Fixas = Readonly<Partial<Record<string, RespostaFixa>>>;
 
-function gruposDe(
+export function gruposDe(
   inicial: SimulacaoDoFormulario | null,
 ): Readonly<Record<string, readonly OcorrenciaSimulada[]>> {
   return Object.fromEntries(
@@ -26,7 +26,7 @@ function gruposDe(
   );
 }
 
-function comAsFixas(respostas: Readonly<Record<string, ValorJson>>, fixas: Fixas) {
+export function comAsFixas(respostas: Readonly<Record<string, ValorJson>>, fixas: Fixas) {
   return {
     ...respostas,
     ...Object.fromEntries(
@@ -35,7 +35,7 @@ function comAsFixas(respostas: Readonly<Record<string, ValorJson>>, fixas: Fixas
   };
 }
 
-function fixasSemResposta(fixas: Fixas): ReadonlySet<string> {
+export function fixasSemResposta(fixas: Fixas): ReadonlySet<string> {
   return new Set(
     Object.entries(fixas)
       .filter(([, fixa]) => fixa && estaVazia(fixa.valor))
