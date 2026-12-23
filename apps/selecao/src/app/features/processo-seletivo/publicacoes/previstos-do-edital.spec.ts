@@ -41,6 +41,7 @@ function ato(id: string, sobrescritas: Partial<AtoDoProcessoDto> = {}): AtoDoPro
 function item(id: string, sobrescritas: Partial<ProdutoPrevistoDto> = {}): ProdutoPrevistoDto {
   return {
     cicloNovoNaRetificacao: null,
+    prazoDeRecurso: null,
     id,
     tipoCodigo: 'RESULTADO_HOMOLOGACAO',
     tipoNome: 'Resultado da homologação',
