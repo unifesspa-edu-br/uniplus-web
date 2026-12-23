@@ -2,7 +2,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { formularioDosAnexos, grupoDoAnexo } from './formulario-dos-anexos';
-import { ProblemI18nService, type RecusaDoProblema } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  SignedUploadClient,
+  type RecusaDoProblema,
+} from '@uniplus/shared-core/http';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 
 import { EnviosDeArquivos, type ArquivoDoAto } from '../publicacoes/envios-de-arquivos';
@@ -25,6 +29,7 @@ type FormatoDoArquivo = { tipoDeMidiaDe: (nome: string) => string | null; recusa
 @Injectable()
 export class ArquivosDaRetificacao {
   private readonly servico = inject(AnexosDoEdital);
+  private readonly upload = inject(SignedUploadClient);
   private readonly leituraDosAnexos = inject(LeituraDosAnexosDaVersaoVigente);
   private readonly mensagens = inject(ProblemI18nService);
   private readonly processoId = this.leituraDosAnexos.processoId;
@@ -208,13 +213,19 @@ export class ArquivosDaRetificacao {
     formato: FormatoDoArquivo,
   ): EnviosDeArquivos {
     return new EnviosDeArquivos({
-      finalidade,
-      processoId: this.processoId,
-      servicoDeAnexos: this.servico,
+      rotas: this.rotasDe(finalidade),
+      upload: this.upload,
       ...formato,
       explicar: (problema) => this.mensagens.resolve(problema).title,
       nomeInicial: nomeInicialDoAnexo,
       aoEditar: () => undefined,
+    });
+  }
+
+  private rotasDe(finalidade: FinalidadeDoDocumentoCodigo) {
+    return computed(() => {
+      const processoId = this.processoId();
+      return processoId === null ? null : this.servico.rotasDoEnvio(processoId, finalidade);
     });
   }
 

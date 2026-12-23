@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { armazenamentoSimulado } from '../wizard/shared/rotas-do-envio.testing';
 import { ArquivosDaPublicacao } from './arquivos-da-publicacao';
 
 function arquivos(): ArquivosDaPublicacao {
   return TestBed.runInInjectionContext(
     () =>
       new ArquivosDaPublicacao({
-        processoId: () => null,
-        servicoDeAnexos: { abrirEnvio: vi.fn(), listarDocumentos: vi.fn() },
+        rotas: () => null,
+        upload: armazenamentoSimulado(),
         explicar: () => '',
         aoEditar: vi.fn(),
       }),

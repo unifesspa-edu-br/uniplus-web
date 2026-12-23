@@ -1,10 +1,9 @@
-import { HttpHeaders } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { apiOk, type RecusaDoProblema } from '@uniplus/shared-core/http';
-import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
+import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
+import { armazenamentoSimulado } from '../wizard/shared/rotas-do-envio.testing';
 import { EnviosDeArquivos } from './envios-de-arquivos';
 
 const DOCUMENTO = '01960000-0000-7000-0000-0000000005d2';
@@ -22,14 +21,8 @@ function montar(recusas: ReadonlyMap<string, readonly RecusaDoProblema[]> = new 
   const envios = TestBed.runInInjectionContext(
     () =>
       new EnviosDeArquivos({
-        finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
-        processoId: () => null,
-        servicoDeAnexos: {
-          abrirEnvio: () => {
-            throw new Error('o envio não é aberto sem processo');
-          },
-          listarDocumentos: async () => apiOk([], 200, new HttpHeaders()),
-        },
+        rotas: () => null,
+        upload: armazenamentoSimulado(),
         tipoDeMidiaDe: () => null,
         recusaDoFormato: 'Formato não aceito.',
         explicar: (problema) => problema.title,

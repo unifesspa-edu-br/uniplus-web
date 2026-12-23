@@ -2,16 +2,19 @@ import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { apiFailure, apiOk, type ProblemDetails } from '@uniplus/shared-core/http';
-import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import type { EnvioDoAnexo } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import type { PedidosDoArquivo, RotasDoEnvio } from '../wizard/shared/rotas-do-envio';
+import { armazenamentoSimulado } from '../wizard/shared/rotas-do-envio.testing';
 import { documentoEmVerificacao, aguardarVerificacao } from '../wizard/shared/verificacao.testing';
 import { documentoConfirmado } from '../wizard/shared/anexo-edital/anexo-edital.testing';
 import { EnviosDeArquivos } from './envios-de-arquivos';
 
 const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
 const DOCUMENTO_ID = '01960000-0000-7000-0000-0000000005d1';
+
+/** Os pedidos de um arquivo e, à parte, o que contar quando os bytes vão ao armazenamento. */
+type EnvioSimulado = PedidosDoArquivo & { readonly aoEnviar?: () => void };
 
 function tick(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -41,9 +44,8 @@ function envioControlado() {
         ),
       };
     },
-    enviarArquivo: async () => {
+    aoEnviar: () => {
       chamadas.enviar += 1;
-      return { ok: true as const, etag: 'etag-do-arquivo' };
     },
     confirmar: async () => {
       chamadas.confirmar += 1;
@@ -58,32 +60,32 @@ function envioControlado() {
         ),
       };
     },
-  } as unknown as EnvioDoAnexo;
+  } as unknown as EnvioSimulado;
 
   return { envio, liberar, chamadas };
 }
 
+function rotasSimuladas(envio: PedidosDoArquivo): RotasDoEnvio {
+  const selado = documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z');
+  return {
+    pedidosDe: () => envio,
+    consultarSituacao: async () => apiOk([selado], 200, new HttpHeaders()),
+  };
+}
+
 function lista(
-  envio: EnvioDoAnexo,
+  envio: EnvioSimulado,
   processoId: string | null = PROCESSO_ID,
   aoEditar: () => void = () => undefined,
   travada?: () => boolean,
 ): EnviosDeArquivos {
+  const rotas = processoId === null ? null : rotasSimuladas(envio);
   return TestBed.runInInjectionContext(
     () =>
       new EnviosDeArquivos({
         ...(travada === undefined ? {} : { travada }),
-        finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
-        processoId: () => processoId,
-        servicoDeAnexos: {
-          abrirEnvio: () => envio,
-          listarDocumentos: async () =>
-            apiOk(
-              [documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z')],
-              200,
-              new HttpHeaders(),
-            ),
-        },
+        rotas: () => rotas,
+        upload: armazenamentoSimulado('etag-do-arquivo', () => envio.aoEnviar?.()),
         tipoDeMidiaDe: () => 'application/pdf',
         recusaDoFormato: 'Formato não aceito.',
         explicar: (problema: ProblemDetails) => problema.title,
@@ -181,6 +183,31 @@ describe('EnviosDeArquivos', () => {
     expect(chamadas.iniciar).toBe(2);
   });
 
+  it('dá a cada arquivo da mesma fila os pedidos do destino dele', async () => {
+    const primeiro = envioRecusado();
+    const segundo = envioRecusado();
+    const destinos = [primeiro.envio, segundo.envio];
+    let proximo = 0;
+    const rotas = { ...rotasSimuladas(primeiro.envio), pedidosDe: () => destinos[proximo++] };
+    const arquivos = TestBed.runInInjectionContext(
+      () =>
+        new EnviosDeArquivos({
+          rotas: () => rotas,
+          upload: armazenamentoSimulado(),
+          tipoDeMidiaDe: () => 'application/pdf',
+          recusaDoFormato: 'Formato não aceito.',
+          explicar: (problema) => problema.title,
+          nomeInicial: (nome) => nome,
+          aoEditar: () => undefined,
+        }),
+    );
+
+    arquivos.escolher([new File(['x'], 'a.pdf'), new File(['y'], 'b.pdf')]);
+    await tick();
+
+    expect([primeiro.chamadas(), segundo.chamadas()]).toEqual([1, 1]);
+  });
+
   it('não envia nada enquanto não há processo', () => {
     const { envio, chamadas } = envioControlado();
     const arquivos = lista(envio, null);
@@ -249,7 +276,7 @@ function envioRecusado() {
         ),
       };
     },
-  } as unknown as EnvioDoAnexo;
+  } as unknown as EnvioSimulado;
   return { envio, chamadas: () => total };
 }
 
@@ -274,7 +301,7 @@ async function verificarAcoesPermitidas(
   expect(arquivos.arquivos()).toEqual([]);
 }
 
-async function prepararEnvioRecusado(envio: EnvioDoAnexo, travada?: () => boolean) {
+async function prepararEnvioRecusado(envio: EnvioSimulado, travada?: () => boolean) {
   const arquivos = lista(envio, PROCESSO_ID, () => undefined, travada);
   arquivos.escolher([new File(['x'], 'aviso.pdf')]);
   await tick();

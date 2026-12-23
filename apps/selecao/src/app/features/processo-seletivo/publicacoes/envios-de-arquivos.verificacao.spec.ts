@@ -1,16 +1,11 @@
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { apiFailure, apiOk } from '@uniplus/shared-core/http';
-import {
-  FinalidadeDoDocumentoCodigo,
-  StatusArquivoEnviadoCodigo,
-} from '@uniplus/shared-data/selecao';
+import { StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type {
-  AnexosDoEdital,
-  EnvioDoAnexo,
-} from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import type { RotasDoEnvio } from '../wizard/shared/rotas-do-envio';
+import { armazenamentoSimulado } from '../wizard/shared/rotas-do-envio.testing';
 import { documentoConfirmado } from '../wizard/shared/anexo-edital/anexo-edital.testing';
 import { aguardarVerificacao } from '../wizard/shared/verificacao.testing';
 import { EnviosDeArquivos, type ArquivoDoAto } from './envios-de-arquivos';
@@ -35,8 +30,7 @@ const recusado: ArquivoDoAto = {
   mensagem: 'Recusa da API.',
 };
 const dependencias = {
-  finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
-  processoId: () => 'processo',
+  upload: armazenamentoSimulado(),
   tipoDeMidiaDe: () => 'application/pdf',
   recusaDoFormato: 'Formato inválido.',
   explicar: () => 'Falha.',
@@ -50,21 +44,24 @@ const falha = apiFailure(
   new HttpHeaders(),
 );
 
+type Consulta = RotasDoEnvio['consultarSituacao'];
+
 function criarLista(
-  listarDocumentos: AnexosDoEdital['listarDocumentos'] = async () =>
-    apiOk([], 200, new HttpHeaders()),
+  consultarSituacao: Consulta = async () => apiOk([], 200, new HttpHeaders()),
 ): EnviosDeArquivos {
-  const servicoDeAnexos = { abrirEnvio: () => ({}) as EnvioDoAnexo, listarDocumentos };
+  const rotas: RotasDoEnvio = {
+    pedidosDe: () => {
+      throw new Error('nenhum arquivo é escolhido nestes casos');
+    },
+    consultarSituacao,
+  };
   return TestBed.runInInjectionContext(
-    () => new EnviosDeArquivos({ ...dependencias, servicoDeAnexos }),
+    () => new EnviosDeArquivos({ ...dependencias, rotas: () => rotas }),
   );
 }
 
 function consultaComFalha() {
-  return vi
-    .fn<AnexosDoEdital['listarDocumentos']>()
-    .mockResolvedValueOnce(falha)
-    .mockResolvedValueOnce(respostaConfirmada);
+  return vi.fn<Consulta>().mockResolvedValueOnce(falha).mockResolvedValueOnce(respostaConfirmada);
 }
 
 describe('arquivos do ato em verificação ou recusados', () => {
@@ -81,23 +78,20 @@ describe('arquivos do ato em verificação ou recusados', () => {
     ],
   ])('apresenta a mensagem da consulta para %s', async (codigo, mensagem) => {
     const resposta = { ...documento, status: { codigo, rotulo: codigo }, mensagem };
-    const listarDocumentos = vi
-      .fn<AnexosDoEdital['listarDocumentos']>()
+    const consultar = vi
+      .fn<Consulta>()
       .mockResolvedValue(apiOk([resposta], 200, new HttpHeaders()));
-    const lista = criarLista(listarDocumentos);
+    const lista = criarLista(consultar);
     await aguardarVerificacao(() => lista.arquivos.set([arquivo]));
-    expect(listarDocumentos).toHaveBeenCalledWith(
-      'processo',
-      FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
-    );
+    expect(consultar).toHaveBeenCalledWith([documento.id]);
     expect(lista.itens()[0]).toMatchObject({ fase: 'erro', mensagem, podeTentarDeNovo: false });
     expect(lista.confirmados()).toEqual([]);
     expect(lista.naoConfirmados()).toBe(1);
   });
 
   it('mantém a verificação após falha e confirma na consulta seguinte', async () => {
-    const listarDocumentos = consultaComFalha();
-    const lista = criarLista(listarDocumentos);
+    const consultar = consultaComFalha();
+    const lista = criarLista(consultar);
     vi.useFakeTimers();
     lista.arquivos.set([arquivo]);
     TestBed.tick();
@@ -105,7 +99,7 @@ describe('arquivos do ato em verificação ou recusados', () => {
     expect(lista.itens()[0].fase).toBe('verificando');
     expect(lista.confirmados()).toEqual([]);
     await vi.advanceTimersByTimeAsync(2000);
-    expect(listarDocumentos).toHaveBeenCalledTimes(2);
+    expect(consultar).toHaveBeenCalledTimes(2);
     expect(lista.confirmados()).toEqual([{ documentoAPublicarId: documento.id, nome: 'a' }]);
   });
 

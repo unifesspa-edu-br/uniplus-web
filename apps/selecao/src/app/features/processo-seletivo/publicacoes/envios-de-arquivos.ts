@@ -1,9 +1,13 @@
 import { computed, signal } from '@angular/core';
-import { acompanharVerificacao, isApiOk, type ProblemDetails } from '@uniplus/shared-core/http';
-import type { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  acompanharVerificacao,
+  isApiOk,
+  type ProblemDetails,
+  type SignedUploadClient,
+} from '@uniplus/shared-core/http';
 import type { ArquivoEmEnvio } from '@uniplus/shared-ui/components';
 
-import type { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import type { RotasDoEnvio } from '../wizard/shared/rotas-do-envio';
 import { comSituacaoConsultada } from '../wizard/shared/situacao-do-documento-a-publicar';
 import type { AnexoConfirmado } from './pedido-do-ato';
 import {
@@ -24,10 +28,9 @@ export interface ArquivoDoAto extends EstadoDoEnvio {
 export interface DependenciasDosEnvios {
   /** Sem esta dependência, a lista nunca está travada. */
   readonly travada?: () => boolean;
-  readonly finalidade: FinalidadeDoDocumentoCodigo;
-  /** O processo em que os arquivos são enviados; `null` enquanto não houver um. */
-  readonly processoId: () => string | null;
-  readonly servicoDeAnexos: Pick<AnexosDoEdital, 'abrirEnvio' | 'listarDocumentos'>;
+  /** Para onde os arquivos vão; `null` enquanto ainda não dá para enviar. */
+  readonly rotas: () => RotasDoEnvio | null;
+  readonly upload: SignedUploadClient;
   /** O tipo de mídia que o envio declara para o arquivo; `null` quando o formato não serve. */
   readonly tipoDeMidiaDe: (nomeArquivo: string) => string | null;
   readonly recusaDoFormato: string;
@@ -89,30 +92,33 @@ export class EnviosDeArquivos {
   }
 
   private async consultarSituacao(): Promise<void> {
-    const processoId = this.dependencias.processoId();
-    if (processoId === null) return;
-    const resposta = await this.dependencias.servicoDeAnexos.listarDocumentos(
-      processoId,
-      this.dependencias.finalidade,
-    );
-    if (!isApiOk(resposta) || processoId !== this.dependencias.processoId()) return;
+    const rotas = this.dependencias.rotas();
+    if (rotas === null) return;
+    const resposta = await rotas.consultarSituacao(this.idsEmVerificacao());
+    if (!isApiOk(resposta) || rotas !== this.dependencias.rotas()) return;
     this.arquivos.update((atuais) =>
       atuais.map((item) => comSituacaoConsultada(item, resposta.data)),
     );
   }
 
+  private idsEmVerificacao(): readonly string[] {
+    return this.arquivos().flatMap(({ fase, documentoAPublicarId }) =>
+      fase === 'verificando' && documentoAPublicarId !== undefined ? [documentoAPublicarId] : [],
+    );
+  }
+
   /** O ui-file-upload entrega só arquivo aprovado em formato e tamanho. */
   escolher(arquivos: readonly File[]): void {
-    const processoId = this.dependencias.processoId();
-    if (processoId === null) return;
+    const rotas = this.dependencias.rotas();
+    if (rotas === null) return;
 
-    const novos = arquivos.map((arquivo) => this.registrar(arquivo));
+    const novos = arquivos.map((arquivo) => this.registrar(arquivo, rotas));
     // A lista cresce de forma síncrona: o limite do ui-file-upload conta o que já está nela.
     this.arquivos.update((atuais) => [...atuais, ...novos]);
     this.dependencias.aoEditar();
     const ids = novos.map((novo) => novo.id);
     this.fila = this.fila.then(async () => {
-      for (const id of ids) await this.executar(processoId, id);
+      for (const id of ids) await this.executar(id);
     });
   }
 
@@ -122,11 +128,10 @@ export class EnviosDeArquivos {
    */
   async retomar(id: string): Promise<void> {
     if (this.estaTravada()) return;
-    const processoId = this.dependencias.processoId();
     const arquivo = this.arquivoDe(id);
-    if (processoId === null || arquivo === undefined || !this.podeRetomar(arquivo)) return;
+    if (arquivo === undefined || !this.podeRetomar(arquivo)) return;
 
-    this.fila = this.fila.then(() => this.executar(processoId, id));
+    this.fila = this.fila.then(() => this.executar(id));
     await this.fila;
   }
 
@@ -162,18 +167,18 @@ export class EnviosDeArquivos {
   }
 
   /**
-   * Repetir pede o processo e algo a repetir: o arquivo na memória, ou o PUT já feito (só falta
+   * Repetir pede o destino e algo a repetir: o arquivo na memória, ou o PUT já feito (só falta
    * confirmar, o que dispensa os bytes).
    */
   private podeRetomar(arquivo: ArquivoDoAto): boolean {
     return (
       arquivo.fase === 'erro' &&
-      this.dependencias.processoId() !== null &&
+      this.dependencias.rotas() !== null &&
       (this.memoria.has(arquivo.id) || soFaltaConfirmar(arquivo))
     );
   }
 
-  private registrar(arquivo: File): ArquivoDoAto {
+  private registrar(arquivo: File, rotas: RotasDoEnvio): ArquivoDoAto {
     const item: ArquivoDoAto = {
       id: crypto.randomUUID(),
       nomeArquivo: arquivo.name,
@@ -181,16 +186,16 @@ export class EnviosDeArquivos {
       progress: 0,
       fase: 'iniciando',
     };
-    this.memoria.set(item.id, this.prepararEnvio(arquivo));
+    this.memoria.set(item.id, this.prepararEnvio(arquivo, rotas));
     return item;
   }
 
-  private prepararEnvio(arquivo: File): EnvioDeArquivo {
+  private prepararEnvio(arquivo: File, rotas: RotasDoEnvio): EnvioDeArquivo {
     const geracao = this.geracao;
     return new EnvioDeArquivo({
-      envio: this.dependencias.servicoDeAnexos.abrirEnvio(),
+      pedidos: rotas.pedidosDe(arquivo),
+      upload: this.dependencias.upload,
       arquivo,
-      finalidade: this.dependencias.finalidade,
       tipoDeMidia: this.dependencias.tipoDeMidiaDe(arquivo.name),
       recusaDoFormato: this.dependencias.recusaDoFormato,
       explicar: this.dependencias.explicar,
@@ -198,11 +203,11 @@ export class EnviosDeArquivos {
     });
   }
 
-  private async executar(processoId: string, id: string): Promise<void> {
+  private async executar(id: string): Promise<void> {
     const envio = this.memoria.get(id);
     if (envio === undefined) return;
 
-    await envio.executar(processoId, {
+    await envio.executar({
       estado: () => this.arquivoDe(id),
       atualizar: (alteracao) => this.alterar(id, (arquivo) => ({ ...arquivo, ...alteracao })),
     });
