@@ -33,7 +33,6 @@ export class FocoDaRetificacao {
     });
   }
   readonly focoDeBancaTradicional = computed(() => {
-    if (this.edicao.arquivoCompleto()) return false;
     const primeira = this.publicacao.recusas().find((item) => item.ordem === 0);
     if (!primeira || destinoDaRecusa(primeira.campo) === 'tipo') return false;
     if (primeira.campo.includes('/itensDeConferencia/')) return false;

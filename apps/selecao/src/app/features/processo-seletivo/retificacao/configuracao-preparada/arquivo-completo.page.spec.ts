@@ -139,6 +139,10 @@ describe('Arquivo completo na página de retificação', () => {
     escolha.iniciada.emit();
     escolha.lido.emit(JSON.stringify(documento));
     await atualizar();
+    http
+      .match(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes/analise`)
+      .forEach((conferencia) => conferencia.flush({ partesAlteradas: [], errors: [] }));
+    await atualizar();
   }
 
   function conferirAtoEEdital(): void {

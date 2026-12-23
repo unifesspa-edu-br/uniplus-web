@@ -75,7 +75,11 @@
   <sel-carregar-configuracao-preparada
     [haAlteracoes]="saida.configuracaoAlteradaPelaPessoa()"
     (arquivoAplicado)="acompanharArquivoEmUso()"
-  />
+  >
+    @if (edicao.arquivoCompleto()) {
+    <sel-conferencia-do-arquivo />
+    }
+  </sel-carregar-configuracao-preparada>
   @if (!edicao.arquivoCompleto()) {
   <sel-identificador-da-retificacao [recusas]="publicacao.recusas()" />
   <sel-exigencias-da-retificacao [recusas]="publicacao.recusasDasExigencias()" />
@@ -138,6 +142,7 @@
 </section>
 }
 <sel-resumo-da-publicacao
+  [arquivoEmUso]="edicao.arquivoCompleto()"
   [recusasDeFormulario]="publicacao.recusasDeFormulario()"
   [recusasDasBancasRetiradas]="publicacao.recusasDasBancasRetiradas()"
   [recusasDasEtapasRetiradas]="publicacao.recusasDasEtapasRetiradas()"

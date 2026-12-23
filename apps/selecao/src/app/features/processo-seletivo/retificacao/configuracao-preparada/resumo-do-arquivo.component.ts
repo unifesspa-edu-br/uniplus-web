@@ -4,11 +4,6 @@ import {
   SpinnerComponent,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
-import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
-import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
-import { nomeDaBanca } from '../bancas/nome-da-banca';
-import { RotulosDoCatalogo } from '../bancas/rotulos-do-catalogo';
-import { nomeCompletoDaExigencia, nomeDaExigencia } from '../exigencias/nome-da-exigencia';
 import { AVISO_DO_ARQUIVO_RETIRADO } from '../exigencias/textos-das-exigencias';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { blocosAusentes, ordemPassaAoPreenchimento } from './blocos-da-configuracao';
@@ -39,9 +34,6 @@ const ITENS_A_VISTA = 10;
 })
 export class ResumoDoArquivoComponent {
   private readonly edicao = inject(RetificacaoEmEdicao);
-  private readonly rotulos = inject(RotulosDoCatalogo);
-  private readonly documentos = inject(CatalogoDeDocumentos);
-  private readonly bancas = inject(CatalogoDeBancas);
   private readonly nomes = inject(NomesDoArquivo);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly itensAVista = ITENS_A_VISTA;
@@ -55,13 +47,9 @@ export class ResumoDoArquivoComponent {
   protected readonly grupos = computed(() => {
     const publicado = this.edicao.base()?.documento;
     const arquivo = this.edicao.documentoParaMostrar();
-    if (!publicado || !arquivo) return [];
-    const contexto = this.edicao.contextoDoNomeDasExigencias();
-    const tipos = this.documentos.tiposDocumento();
-    return mudancasDoArquivo(publicado, arquivo, {
-      exigencia: (item) => nomeCompletoDaExigencia(nomeDaExigencia(item, tipos, contexto)),
-      banca: (item) => nomeDaBanca(item, this.bancas.bancas(), this.rotulos.mapa()),
-    });
+    return publicado && arquivo
+      ? mudancasDoArquivo(publicado, arquivo, this.nomes.dosCadastros())
+      : [];
   });
   protected readonly blocosQueSaem = computed(() => {
     const publicado = this.edicao.base()?.documento;

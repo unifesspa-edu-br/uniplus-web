@@ -1,0 +1,31 @@
+<div class="conferencia-do-arquivo">
+  <p><strong>Conferência do arquivo</strong></p>
+  <p role="status">{{ situacao() }}</p>
+  @if (partesAlteradas(); as partes) {
+    <p>Partes que mudam na versão publicada: {{ partes }}.</p>
+  }
+  @if (recusas(); as recusas) {
+    <sel-causas-no-documento
+      [causas]="recusas.errors ?? []"
+      [problema]="recusas"
+      [nomeDoCampo]="publicacao.nomeDoCampo"
+    />
+    @if (temRecusaDoArquivo(recusas)) {
+      <p>{{ orientacaoParaCorrigirOArquivo }}</p>
+    }
+  }
+  @if (versaoMudou()) {
+    <button
+      type="button"
+      class="btn btn--secondary btn--quebrar-linha"
+      [disabled]="releitura.relendo()"
+      (click)="releitura.carregar()"
+    >
+      Carregar a versão atual
+    </button>
+  } @else if (podeRepetir()) {
+    <button type="button" class="btn btn--secondary btn--quebrar-linha" (click)="conferir()">
+      Conferir o arquivo de novo
+    </button>
+  }
+</div>

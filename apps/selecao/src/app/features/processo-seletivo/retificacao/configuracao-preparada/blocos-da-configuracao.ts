@@ -10,6 +10,10 @@ const BLOCOS: readonly [keyof DocumentoDaConfiguracao, string][] = [
   ['motivosDeDecisao', 'Motivos de decisão'],
 ];
 
+export function nomeDoBloco(campo: string): string | null {
+  return BLOCOS.find(([bloco]) => bloco === campo)?.[1] ?? null;
+}
+
 /** Os nomes dos blocos de `documento` que faltam em `outro`, sem os que só a API preenche. */
 export function blocosAusentes(
   documento: DocumentoDaConfiguracao,
