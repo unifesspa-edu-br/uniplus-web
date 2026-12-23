@@ -29,13 +29,19 @@
       <h2 id="cfg-turmas-oferta">Oferta de curso</h2>
     </div>
   </div>
-  <ui-lista-de-dados [colunas]="2">
-    <ng-template uiDado rotulo="Código" [valor]="oferta.codigo" />
-    <ng-template uiDado rotulo="Unidade ofertante" [valor]="unidade(oferta.unidadeOfertante)" />
-    <ng-template uiDado rotulo="Programa" [valor]="programa(oferta.programaDeOferta)" />
-    <ng-template uiDado rotulo="Turnos" [valor]="turnos(oferta.turnos)" />
-    <ng-template uiDado rotulo="Vagas anuais autorizadas" [valor]="oferta.vagasAnuaisAutorizadas" />
-  </ui-lista-de-dados>
+  <div class="panel-body">
+    <ui-lista-de-dados [colunas]="2">
+      <ng-template uiDado rotulo="Código" [valor]="oferta.codigo" />
+      <ng-template uiDado rotulo="Unidade ofertante" [valor]="unidade(oferta.unidadeOfertante)" />
+      <ng-template uiDado rotulo="Programa" [valor]="programa(oferta.programaDeOferta)" />
+      <ng-template uiDado rotulo="Turnos" [valor]="turnos(oferta.turnos)" />
+      <ng-template
+        uiDado
+        rotulo="Vagas anuais autorizadas"
+        [valor]="oferta.vagasAnuaisAutorizadas"
+      />
+    </ui-lista-de-dados>
+  </div>
 </section>
 } @if (store.turmas(); as turmas) {
 <cfg-turmas-de-ingresso-lista

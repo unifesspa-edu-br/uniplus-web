@@ -1,8 +1,3 @@
-/* Conteúdo que não é tabela nem paginação: o mesmo respiro lateral do cabeçalho. */
-.panel-body {
-  padding: var(--space-4) var(--space-5);
-}
-
 /* Lista de definição (dl) de um painel: rótulo acima do valor no celular, em duas colunas a partir de 40rem. */
 .cfg-descricao {
   display: grid;
