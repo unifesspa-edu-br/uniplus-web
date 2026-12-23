@@ -49,13 +49,13 @@
 }
 
 <div class="integrantes__avisos" role="status">
-  @if (semVice()) {
+  @if (semVice(); as falta) {
     <div class="alert alert--info">
       <span class="alert__icon" aria-hidden="true">i</span>
       <div class="alert__body">
         <p class="alert__msg">
           A banca não tem vice disponível: enquanto a presidência estiver ausente, ninguém preside
-          até a unidade trocar a designação.
+          {{ prazoSemVice(falta) }}.
         </p>
       </div>
     </div>

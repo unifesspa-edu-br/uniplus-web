@@ -17,6 +17,7 @@ import {
   type LugarDoViceSemSubstituto,
   periodoSemSubstitutoDoVice,
   semViceDisponivel,
+  type BancaSemVice,
 } from './lugar-do-vice';
 import { opcoesDeQuemSeSubstitui, podeSerSubstituida } from './opcoes-da-substituicao';
 import type { DadosDaSubstituicao } from './pedidos-da-composicao';
@@ -43,6 +44,11 @@ const VARIANTE_DO_ESTADO: Readonly<Record<EstadoDaDesignacaoNaBancaCodigo, UiTag
  * pessoa em texto e em etiqueta, nunca só pela cor, quem preside na hora da consulta e o que falta
  * registrar no lugar do vice.
  */
+function prazoSemVice({ ate }: BancaSemVice): string {
+  const troca = 'até a unidade trocar a designação';
+  return ate === null ? troca : `até ${instanteLegivel(ate)}, ou ${troca}, o que vier primeiro`;
+}
+
 @Component({
   selector: 'sel-integrantes-da-banca',
   standalone: true,
@@ -81,6 +87,7 @@ export class IntegrantesDaBancaComponent {
   protected readonly varianteDoEstado = (codigo: EstadoDaDesignacaoNaBancaCodigo): UiTagVariant =>
     VARIANTE_DO_ESTADO[codigo];
   protected readonly instanteLegivel = instanteLegivel;
+  protected readonly prazoSemVice = prazoSemVice;
 
   protected readonly lugarDoVice = computed(() => periodoSemSubstitutoDoVice(this.composicao()));
   protected readonly semVice = computed(() => semViceDisponivel(this.composicao()));
