@@ -44,3 +44,8 @@
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
+
+/* Conteúdo que não é tabela nem paginação: o mesmo respiro lateral do cabeçalho. */
+.panel-body {
+  padding: var(--space-4) var(--space-5);
+}
