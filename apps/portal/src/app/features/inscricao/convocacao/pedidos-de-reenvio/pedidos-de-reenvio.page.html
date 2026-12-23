@@ -1,0 +1,60 @@
+<ui-page-header heading="Itens para reenviar" [level]="1" />
+
+<ui-regiao-de-aviso [aviso]="leitura.anuncio.aviso()" />
+
+<ui-falha-de-leitura titulo="Pedidos de reenvio" [leitura]="acompanhamento" />
+
+@let estado = leitura.estado(); @switch (estado.tipo) { @case ('carregando') {
+<div class="pedidos-carregando" [uiIndicadorDaLeitura]="acompanhamento" aria-busy="true">
+  <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando os pedidos...
+</div>
+} @case ('inexistente') {
+<ui-alert variant="warning" [heading]="estado.mensagem">
+  <a routerLink="/inscricao">Ver minhas inscrições</a>
+</ui-alert>
+} @case ('pronto') { @if (estado.formularios.length > 0) {
+<p class="pedidos__abertura">
+  Quem confere os seus documentos pediu que você corrija os itens abaixo. Confira o que foi pedido e
+  o prazo de cada um. O restante do seu envio continua valendo como está.
+</p>
+}
+<ui-falha-de-leitura titulo="Atualização dos prazos" variante="warning" [leitura]="atualizacao" />
+@if (estado.formularios.length > 0) {
+<div>
+  <button
+    #atualizar
+    type="button"
+    class="btn btn--secondary btn--sm btn--quebrar-linha"
+    [uiIndisponivelPeloMotivo]="leitura.relendo() ? 'pedidos-em-atualizacao' : null"
+    [attr.aria-busy]="leitura.relendo() ? 'true' : null"
+    (click)="leitura.reler()"
+  >
+    @if (leitura.relendo()) {
+    <span class="spinner spinner--sm" aria-hidden="true"></span>
+    } Atualizar os prazos
+  </button>
+  @if (leitura.relendo()) {
+  <p class="pedidos__motivo" id="pedidos-em-atualizacao">
+    Atualizando os prazos. Aguarde para pedir de novo.
+  </p>
+  }
+</div>
+} @for (formulario of estado.formularios; track formulario.codigo) {
+<div class="pedidos__formulario">
+  <h2 class="pedidos__titulo">{{ formulario.titulo }}</h2>
+  @for (pedido of formulario.pedidos; track pedido.pedidoId) {
+  <ptl-pedido-de-reenvio [pedido]="pedido" />
+  } @if (formulario.link; as link) {
+  <a class="btn btn--secondary btn--sm btn--quebrar-linha" [routerLink]="link.rota"
+    >{{ link.nome }}</a
+  >
+  }
+</div>
+} @empty {
+<ui-empty-state
+  heading="Nenhum pedido de reenvio"
+  description="Não há itens para reenviar nesta convocação."
+>
+  <a routerLink="/inscricao">Ver minhas inscrições</a>
+</ui-empty-state>
+} } }

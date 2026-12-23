@@ -1,3 +1,4 @@
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -9,6 +10,8 @@ import { appRoutes } from '../../app.routes';
 import { ComprovanteDaConvocacaoPage } from './convocacao/comprovante-da-convocacao.page';
 import { CenarioDaConvocacao, PEDIDO } from './convocacao/convocacao.testing';
 import { FormularioDaConvocacaoPage } from './convocacao/formulario-da-convocacao.page';
+import { URL_DOS_PEDIDOS } from './convocacao/pedidos-de-reenvio/pedidos-de-reenvio.testing';
+import { PedidosDeReenvioPage } from './convocacao/pedidos-de-reenvio/pedidos-de-reenvio.page';
 import { INSCRICAO_ROUTES } from './inscricao.routes';
 
 const ENDERECO = `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/formularios/${PEDIDO.formularioCodigo}`;
@@ -108,5 +111,38 @@ describe('rota do formulário da convocação', () => {
 
     expect(login).toHaveBeenCalledOnce();
     expect(navegador.routeNativeElement).toBeNull();
+  });
+});
+
+describe('rota dos pedidos de reenvio', () => {
+  it('abre os pedidos da convocação do endereço, sem confirmação para sair', async () => {
+    const cenario = new CenarioDaConvocacao();
+    TestBed.configureTestingModule({
+      providers: [
+        ...cenario.provedores(),
+        provideRouter(
+          [
+            { path: 'inscricao', children: INSCRICAO_ROUTES },
+            { path: 'outra', children: [] },
+          ],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+    const navegador = await RouterTestingHarness.create();
+
+    const pagina = await navegador.navigateByUrl(
+      `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/pedidos-de-reenvio`,
+      PedidosDeReenvioPage,
+    );
+    TestBed.inject(HttpTestingController).expectOne(URL_DOS_PEDIDOS).flush([]);
+
+    expect([pagina.processoId(), pagina.convocacaoId()]).toEqual([
+      PEDIDO.processoSeletivoId,
+      PEDIDO.convocacaoId,
+    ]);
+    expect(document.title).toBe('Itens para reenviar');
+    expect(await TestBed.inject(Router).navigateByUrl('/outra')).toBe(true);
+    cenario.conferirPedidos();
   });
 });
