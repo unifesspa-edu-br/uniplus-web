@@ -1,0 +1,20 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.convocacao-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.convocacao-formulario__titulo {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}

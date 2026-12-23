@@ -1,0 +1,59 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthService } from '@uniplus/shared-auth/bootstrap';
+import { GEO_BASE_PATH } from '@uniplus/shared-data/geo';
+
+import { appRoutes } from '../../app.routes';
+import { CenarioDaConvocacao, PEDIDO } from './convocacao/convocacao.testing';
+import { FormularioDaConvocacaoPage } from './convocacao/formulario-da-convocacao.page';
+import { INSCRICAO_ROUTES } from './inscricao.routes';
+
+const ENDERECO = `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/formularios/${PEDIDO.formularioCodigo}`;
+
+describe('rota do formulário da convocação', () => {
+  it('abre o formulário do endereço, com o que ele precisa para o campo de endereço', async () => {
+    const cenario = new CenarioDaConvocacao();
+    TestBed.configureTestingModule({
+      providers: [
+        ...cenario.provedores(),
+        { provide: GEO_BASE_PATH, useValue: 'http://api.teste' },
+        provideRouter(
+          [{ path: 'inscricao', children: INSCRICAO_ROUTES }],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+
+    const navegador = await RouterTestingHarness.create();
+    await navegador.navigateByUrl(ENDERECO, FormularioDaConvocacaoPage);
+    cenario.responder();
+    navegador.detectChanges();
+
+    expect(
+      navegador.routeNativeElement?.querySelector('insc-formulario-do-candidato'),
+    ).not.toBeNull();
+    expect(document.title).toBe('Formulário da convocação');
+    cenario.conferirPedidos();
+  });
+
+  it('sem sessão, não abre: pede o login', async () => {
+    const login = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(appRoutes),
+        {
+          provide: AuthService,
+          useValue: { login, authenticated: () => false, sessaoEncerrada: () => false },
+        },
+      ],
+    });
+
+    const navegador = await RouterTestingHarness.create();
+    await navegador.navigateByUrl(ENDERECO);
+
+    expect(login).toHaveBeenCalledOnce();
+    expect(navegador.routeNativeElement).toBeNull();
+  });
+});

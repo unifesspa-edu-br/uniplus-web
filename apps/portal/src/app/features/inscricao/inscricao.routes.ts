@@ -1,3 +1,4 @@
+import type { Provider } from '@angular/core';
 import { Routes } from '@angular/router';
 import {
   buscaDeCepNoGeo,
@@ -16,6 +17,13 @@ import { InscricaoDoCandidatoService } from './formulario/inscricao-do-candidato
 import { ComprovanteDaInscricaoPage } from './comprovante/comprovante-da-inscricao.page';
 import { InscricaoListaPage } from './inscricao-lista.page';
 
+/** O campo de endereço resolve o CEP e lista os municípios no Geo. */
+const ENDERECO_PELO_GEO: Provider[] = [
+  { provide: BUSCA_DE_CEP, useFactory: buscaDeCepNoGeo },
+  { provide: BUSCA_DE_MUNICIPIOS, useFactory: buscaDeMunicipiosNoGeo },
+  { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useFactory: leituraDeMunicipioNoGeo },
+];
+
 export const INSCRICAO_ROUTES: Routes = [
   { path: '', component: InscricaoListaPage },
   // O comprovante fica no chunk da feature, como a lista: separado, ele dividiria os tokens que o
@@ -33,10 +41,16 @@ export const INSCRICAO_ROUTES: Routes = [
     providers: [
       { provide: InscricaoDoCandidatoService, useClass: InscricaoDoCandidatoHttp },
       EnvioDeDocumentosDaInscricao,
-      // O endereço resolve o CEP e lista os municípios no Geo.
-      { provide: BUSCA_DE_CEP, useFactory: buscaDeCepNoGeo },
-      { provide: BUSCA_DE_MUNICIPIOS, useFactory: buscaDeMunicipiosNoGeo },
-      { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useFactory: leituraDeMunicipioNoGeo },
+      ...ENDERECO_PELO_GEO,
     ],
+  },
+  {
+    path: ':processoId/convocacoes/:convocacaoId/formularios/:codigo',
+    title: 'Formulário da convocação',
+    loadComponent: () =>
+      import('./convocacao/formulario-da-convocacao.page').then(
+        (m) => m.FormularioDaConvocacaoPage,
+      ),
+    providers: ENDERECO_PELO_GEO,
   },
 ];
