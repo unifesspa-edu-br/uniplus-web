@@ -41,6 +41,7 @@ import { formularioAlterado } from '../formulario/edicoes-nao-salvas';
 import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edicao';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
+import { acessoAoReenvio } from './acesso-ao-reenvio';
 import { AvisoDeVinculoComponent } from './aviso-de-vinculo.component';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
@@ -63,6 +64,7 @@ import { rotaDoComprovante } from './rota-do-comprovante';
 import { mensagemDeSaida } from './saida-do-formulario';
 import { VerificacaoDeVinculo } from './verificacao-de-vinculo';
 
+const HA_ITENS_PARA_REENVIAR = 'Há itens para reenviar';
 const SEM_DOCUMENTOS =
   'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
 const AGUARDE_A_VERIFICACAO =
@@ -193,6 +195,12 @@ export class FormularioDaConvocacaoPage {
     const convocacao = this.leitura.carregada()?.convocacao;
     return convocacao ? codigoComNome(convocacao.modalidadeCodigo, convocacao.modalidadeNome) : '';
   });
+  /** Nulo quando não há item que a pessoa ainda possa reenviar. */
+  protected readonly reenvio = computed(() => {
+    const carga = this.leitura.carregada();
+    const acesso = carga ? acessoAoReenvio(carga.identificacao, [carga.resumo]) : null;
+    return acesso && acesso.itensAReenviar > 0 ? acesso : null;
+  });
 
   private readonly rascunho = computed<RascunhoNaTela | null>(() => {
     const carga = this.leitura.carregada();
@@ -273,8 +281,12 @@ export class FormularioDaConvocacaoPage {
     const aviso = this.documentosSemPessoa();
     return aviso ? `${aviso.titulo}. ${aviso.pedido} ${aviso.orientacao}` : null;
   });
+  private readonly anuncioDoReenvio = computed(() =>
+    this.reenvio() ? `${HA_ITENS_PARA_REENVIAR}.` : null,
+  );
 
   protected readonly rotaDoComprovante = rotaDoComprovante;
+  protected readonly HA_ITENS_PARA_REENVIAR = HA_ITENS_PARA_REENVIAR;
   protected readonly SEM_DOCUMENTOS = SEM_DOCUMENTOS;
   protected readonly AGUARDE_A_VERIFICACAO = AGUARDE_A_VERIFICACAO;
   protected readonly SO_VALE_COM_NOVO_ENVIO = SO_VALE_COM_NOVO_ENVIO;
@@ -343,13 +355,17 @@ export class FormularioDaConvocacaoPage {
   }
 
   /**
-   * A situação e o aviso dos documentos usam a mesma região e podem mudar juntos: com a tela pronta, os
-   * que mudaram são ditos de uma vez, para um não apagar o outro.
+   * A situação, os itens a reenviar e o aviso dos documentos usam a mesma região e podem mudar juntos:
+   * com a tela pronta, os que mudaram são ditos de uma vez, para um não apagar o outro.
    */
   private anunciarOQueMudou(): void {
     let anteriores: readonly (string | null)[] = [];
     afterRenderEffect(() => {
-      const atuais = [this.anuncioDaSituacao(), this.anuncioDosDocumentos()];
+      const atuais = [
+        this.anuncioDaSituacao(),
+        this.anuncioDoReenvio(),
+        this.anuncioDosDocumentos(),
+      ];
       const novos = atuais.filter((texto, i) => texto !== null && texto !== anteriores[i]);
       anteriores = atuais;
       if (novos.length > 0) untracked(() => this.anuncio.dizer(novos.join(' ')));

@@ -43,7 +43,7 @@ describe('FormularioDaConvocacaoPage', () => {
     tela.remove();
   });
 
-  const texto = (elemento: Element | null = tela): string =>
+  const texto = (elemento: Element | null | undefined = tela): string =>
     elemento?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const formulario = (): Element | null => tela.querySelector('insc-formulario-do-candidato');
   const botao = (nome: string): HTMLButtonElement | undefined =>
@@ -229,6 +229,42 @@ describe('FormularioDaConvocacaoPage', () => {
     expect(texto(tela.querySelector('ui-regiao-de-aviso[aria-live="polite"]'))).toMatch(
       /^O prazo terminou e o formulário não foi enviado\. O prazo de envio/,
     );
+  });
+
+  describe('com itens pedidos de volta pela análise', () => {
+    const LINK = 'a[href$="/pedidos-de-reenvio"]';
+    const avisoDoReenvio = (): Element | undefined =>
+      [...tela.querySelectorAll('.alert')].find((a) =>
+        texto(a.querySelector('.alert__title')).startsWith('Há itens para reenviar'),
+      );
+    const anunciado = (): string =>
+      texto(tela.querySelector('ui-regiao-de-aviso[aria-live="polite"]'));
+
+    it.each([
+      ['aberto', ABERTO],
+      ['encerrado', ENCERRADO],
+    ])('com o prazo %s, avisa, anuncia e leva à página do reenvio', async (_, resumo) => {
+      abrirCom({ ...comEnvio(resumo), itensComPedidoDeReenvio: 2, itensAReenviar: 1 });
+
+      expect(texto(avisoDoReenvio())).toContain(
+        'Enquanto o seu cadastro estiver em análise, o formulário inteiro pode não ser aceito, mas os itens pedidos podem ser reenviados até o fim do prazo.',
+      );
+      expect(texto(tela.querySelector(LINK))).toBe('Ver e reenviar os itens pedidos');
+      expect(tela.querySelector(LINK)?.getAttribute('href')).toBe(
+        `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/pedidos-de-reenvio`,
+      );
+      expect(anunciado()).toMatch(/^Formulário enviado\. .* Há itens para reenviar\.$/);
+      const { violations } = await axe.run(tela, { rules: { region: { enabled: false } } });
+      expect(violations).toEqual([]);
+    });
+
+    it('sem item a reenviar, não avisa', () => {
+      abrirCom({ ...comEnvio(ABERTO), itensComPedidoDeReenvio: 2, itensAReenviar: 0 });
+
+      expect(formulario()).not.toBeNull();
+      expect(avisoDoReenvio()).toBeUndefined();
+      expect(anunciado()).not.toContain('reenviar');
+    });
   });
 
   it('ir para outra convocação lê de novo e devolve o foco ao título', () => {
