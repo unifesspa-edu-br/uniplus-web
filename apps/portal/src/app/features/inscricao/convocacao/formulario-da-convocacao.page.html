@@ -46,13 +46,14 @@
   #resultado
   role="group"
   tabindex="-1"
-  aria-label="Resultado do salvamento"
+  [attr.aria-label]="conflito && !conflito.aoSalvar ? 'Atualização do formulário' : 'Resultado do salvamento'"
   aria-describedby="convocacao-resultado"
 >
   <div class="convocacao-resultado__conteudo" id="convocacao-resultado">
     @if (conflito) {
     <ptl-avisos-do-conflito
-      [avisos]="conflito"
+      [avisos]="conflito.avisos"
+      [aoSalvar]="conflito.aoSalvar"
       [formulario]="carga.formulario"
       [podeSalvar]="carga.aceitaRascunho"
       (irAoAviso)="irAoAviso($event)"
@@ -70,7 +71,12 @@
     />
   </div>
 </div>
-} @if (carga.mostraFormulario) {
+} @if (carga.mostraFormulario) { @if (documentosSemPessoa(); as aviso) {
+<ui-alert variant="warning" [heading]="aviso.titulo" [dynamic]="false">
+  <p>{{ aviso.pedido }}</p>
+  <p>{{ aviso.orientacao }}</p>
+</ui-alert>
+}
 <section aria-labelledby="convocacao-formulario">
   <h2 class="convocacao-formulario__titulo" id="convocacao-formulario">{{ carga.titulo }}</h2>
   <fieldset class="convocacao-formulario" role="none" [disabled]="gravacao.salvando()">
@@ -84,14 +90,19 @@
       [termosAceitosIniciais]="carga.formulario.termosAceitos"
       [respostasFixas]="respostasFixas()"
       [pressupostos]="carga.dadosConhecidos"
-      [documentos]="DOCUMENTOS_FORA_DA_PAGINA"
-      semDocumentos="A lista dos documentos deste formulário ainda não está disponível nesta página."
+      [avaliacao]="previa.naTela()"
+      [semDocumentos]="SEM_DOCUMENTOS"
+      [avisoDaVerificacao]="AGUARDE_A_VERIFICACAO"
+      [envioDeDocumentos]="envioDeDocumentos()"
+      [podeEnviarDocumentos]="podeEnviarDocumentos()"
+      [ocorrenciasGravadas]="ocorrenciasGravadas()"
       [errosDoServidor]="recusasDasRespostas()"
       [identidadeDasRecusas]="recusa"
       [passoDaRecusa]="FOCO_NO_RESUMO"
       [concluirNaUltimaSecao]="false"
       [exigirSecaoValida]="true"
       [envio]="dia.envio()"
+      (tentarAvaliarDeNovo)="previa.pedirDeNovo()"
     />
   </fieldset>
 </section>
@@ -99,11 +110,14 @@
 <ui-alert variant="success" heading="Rascunho salvo" [dynamic]="false">
   Suas respostas foram salvas, mas o formulário ainda não foi enviado.
 </ui-alert>
-} @if (carga.aceitaRascunho) {
+}
+<ui-falha-de-leitura titulo="Não foi possível atualizar o formulário" [leitura]="atualizacao" />
+@if (carga.aceitaRascunho) {
 <ptl-acoes-da-inscricao
   titulo="Salvar o formulário"
   [noUltimoPasso]="false"
-  [bloqueada]="gravacao.salvando()"
+  [bloqueada]="bloqueada()"
+  [motivoDoBloqueio]="motivoDoBloqueio()"
   [operacao]="gravacao.salvando() ? 'salvando' : null"
   (salvar)="salvar()"
   (salvarESair)="salvarESair()"

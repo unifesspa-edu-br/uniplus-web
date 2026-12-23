@@ -17,6 +17,12 @@ import {
 
 type Resposta = ApiResult<FormularioDaConvocacaoDto>;
 
+/** O formulário mudou no servidor, visto ao salvar ou depois de enviar ou remover um documento. */
+export interface MudancaNoServidor {
+  readonly avisos: ContextoDaReaplicacao;
+  readonly aoSalvar: boolean;
+}
+
 /**
  * Salva o rascunho do formulário da convocação. Quando o servidor tem uma versão mais nova, relê e põe
  * por cima o que a pessoa não salvou, sem gravar de novo: só ela, depois de conferir, salva outra vez.
@@ -35,7 +41,7 @@ export class GravacaoDoRascunho {
   readonly salvo = signal(false);
   readonly recusa = signal<RecusaDoRascunho | null>(null);
   /** O que a pessoa precisa conferir depois de o formulário ter mudado no servidor. */
-  readonly conflito = signal<ContextoDaReaplicacao | null>(null);
+  readonly conflito = signal<MudancaNoServidor | null>(null);
   readonly anuncio = new AnunciadorAoLeitorDeTela();
 
   salvar(rascunho: RascunhoNaTela, depoisDeSalvar?: () => void): void {
@@ -49,6 +55,12 @@ export class GravacaoDoRascunho {
       .subscribe((salvou) => {
         if (salvou) depoisDeSalvar?.();
       });
+  }
+
+  /** O formulário recomeçou sem que a pessoa pedisse para salvar: ela precisa conferir o que mudou. */
+  avisarMudanca(avisos: ContextoDaReaplicacao): void {
+    this.recomecar();
+    this.conflito.set({ avisos, aoSalvar: false });
   }
 
   /** Abandona o salvamento em curso e tira da tela o resultado do anterior. */
@@ -86,11 +98,16 @@ export class GravacaoDoRascunho {
   private relerComOQueNaoFoiSalvo(rascunho: RascunhoNaTela): Observable<boolean> {
     return this.leitura.reler().pipe(
       map((relido) => {
-        if (relido.ok) this.conflito.set(this.leitura.recomecarCom(relido.data, rascunho.edicao));
+        if (relido.ok) this.recomecarCom(relido.data, rascunho);
         else this.recusar(relido.problem, rascunho);
         return false;
       }),
     );
+  }
+
+  private recomecarCom(relido: FormularioDaConvocacaoDto, { edicao }: RascunhoNaTela): void {
+    const avisos = this.leitura.recomecarCom(relido, edicao);
+    this.conflito.set({ avisos, aoSalvar: true });
   }
 
   private relerASituacao(): Observable<boolean> {

@@ -238,4 +238,26 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     expect(resultado.violations.map((v) => v.id)).toEqual([]);
     cenario.fixture.nativeElement.remove();
   });
+
+  it.each(['a inscrição', 'o formulário'] as const)(
+    'nos três textos sobre quando o arquivo vale, fala de %s',
+    (oQueSeEnvia) => {
+      envio.oQueSeEnvia = oQueSeEnvia;
+      const retirado = { ...CONFIRMADO, arquivoId: 'arquivo-2', retiradoNaCorrecaoPendente: true };
+      const tela = montar({
+        arquivos: [{ ...CONFIRMADO, daCorrecaoPendente: true }, retirado],
+        soValeNoReenvio: true,
+      });
+
+      expect(tela.textContent).toContain(
+        `Novo: só vale depois que você enviar ${oQueSeEnvia} de novo.`,
+      );
+      expect(tela.textContent).toContain(
+        `Retirado: continua valendo até você enviar ${oQueSeEnvia} de novo.`,
+      );
+      expect(tela.textContent).toContain(
+        `O arquivo só vale depois que você enviar ${oQueSeEnvia} de novo.`,
+      );
+    },
+  );
 });

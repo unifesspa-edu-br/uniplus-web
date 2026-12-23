@@ -1,7 +1,12 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
-import type { AlvoDoEnvio, ArquivoEnviado, EnvioDeDocumentos } from './envio-de-documentos';
+import type {
+  AlvoDoEnvio,
+  ArquivoEnviado,
+  EnvioDeDocumentos,
+  OQueSeEnvia,
+} from './envio-de-documentos';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
 
 export const ALVO: AlvoDoEnvio = {
@@ -53,6 +58,7 @@ function criarEnvioFalso() {
     arquivos,
     mudancas: signal(0),
     ocupado: signal(false),
+    oQueSeEnvia: 'a inscrição' as OQueSeEnvia,
     enviar: enviarArquivoFalso(arquivos),
     remover: vi.fn<EnvioDeDocumentos['remover']>().mockImplementation(async (id) => {
       arquivos.update((lista) => lista.filter((a) => a.arquivoId !== id));

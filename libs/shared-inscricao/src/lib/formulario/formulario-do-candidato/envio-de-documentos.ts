@@ -77,6 +77,8 @@ export type DesfechoDoDownload =
   | { readonly ok: true }
   | { readonly ok: false; readonly mensagem: string };
 
+export type OQueSeEnvia = 'a inscrição' | 'o formulário';
+
 /** O que o passo de documentos pede a quem hospeda para enviar e remover arquivos. */
 export interface EnvioDeDocumentos {
   /**
@@ -105,6 +107,8 @@ export interface EnvioDeDocumentos {
    * confirmação; sem ele, sai na hora.
    */
   readonly avisoAntesDeRemover?: string | null;
+  /** O nome do que a pessoa envia, com o artigo, para os textos sobre quando o arquivo vale. */
+  readonly oQueSeEnvia: OQueSeEnvia;
   /** Remove um arquivo enviado, conforme a autorização da API. */
   remover(arquivoId: string): Promise<DesfechoDaRemocao>;
   /** Baixa um arquivo verificado, em qualquer situação da inscrição. */
