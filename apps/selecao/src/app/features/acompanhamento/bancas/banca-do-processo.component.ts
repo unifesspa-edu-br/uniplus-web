@@ -48,23 +48,24 @@ function avisosDoLugarDoVice(
 ): readonly string[] {
   const seguem = substituicoesQueSeguemNoLugarDoVice(composicao, alvo);
   if (seguem.length === 0) return [];
-  const jaComecou = substituicaoEmCurso(composicao, alvo);
-  const frases = seguem.map((item) => fraseDoLugarDoVice(composicao, item, jaComecou));
+  const frases = seguem.map((item) => fraseDoLugarDoVice(composicao, item));
   const quais = seguem.length === 1 ? 'essa substituição' : 'essas substituições';
-  const finalidade = jaComecou ? 'Para que volte a atuar' : 'Para que não seja substituído';
+  const finalidade = seguem.some((item) => substituicaoEmCurso(composicao, item))
+    ? 'Para que volte a atuar'
+    : 'Para que não seja substituído';
   return [...frases, `${finalidade}, encerre também ${quais}.`];
 }
 
+/** Só quem está substituído agora deixou de atuar; a que ainda vai começar apenas está registrada. */
 function fraseDoLugarDoVice(
   composicao: ComposicaoDaBancaDto,
   item: SubstituicaoNaBancaDto,
-  jaComecou: boolean,
 ): string {
   const nome = (id: string) => nomeDaDesignacao(composicao, id, PESSOA_SEM_NOME);
   const vice = nome(item.designacaoSubstituidaId);
   const suplente = nome(item.designacaoSubstitutaId);
   const fim = instanteLegivel(item.encerradaEm);
-  return jaComecou
+  return substituicaoEmCurso(composicao, item)
     ? `${vice} continua substituído por ${suplente} até ${fim} e não atua.`
     : `A substituição de ${vice} por ${suplente}, até ${fim}, continua registrada.`;
 }
