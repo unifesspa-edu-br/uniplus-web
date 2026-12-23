@@ -1,0 +1,58 @@
+@let dados = resumo();
+<dl class="fim__totais">
+  <div>
+    <dt>Inscrições</dt>
+    <dd>{{ dados.inscricoes }}</dd>
+  </div>
+  <div>
+    <dt>Sem resultado do INEP em nenhuma edição</dt>
+    <dd>{{ dados.inscricoesSemResultadoEmNenhumaEdicao ?? TEXTOS.semContagem }}</dd>
+  </div>
+  <div>
+    <dt>Conflitos decididos</dt>
+    <dd>{{ dados.conflitosDecididos }}</dd>
+  </div>
+  <div>
+    <dt>Conflitos sem decisão</dt>
+    <dd>{{ dados.conflitosSemDecisao }}</dd>
+  </div>
+</dl>
+@if (dados.inscricoesSemResultadoEmNenhumaEdicao) {
+  <p class="fim__nota">{{ TEXTOS.semResultado }}</p>
+}
+
+<div class="table-responsive" tabindex="0" role="region" aria-label="Importação por edição do ENEM">
+  <table>
+    <caption class="sr-only">
+      Importação por edição do ENEM
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Edição</th>
+        <th scope="col">Partes recebidas</th>
+        <th scope="col">Consulta ao INEP</th>
+        <th scope="col" class="table-responsive__num">Conflitos sem decisão</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (edicao of dados.edicoes; track edicao.edicao) {
+        <tr>
+          <th scope="row" data-label="Edição">{{ edicao.edicao }}</th>
+          <td data-label="Partes recebidas">
+            @if (edicao.partesDoUltimoEnvio === 0) {
+              Nenhum envio gerado
+            } @else {
+              {{ edicao.partesRecebidas }} de {{ edicao.partesDoUltimoEnvio }}
+            }
+          </td>
+          <td data-label="Consulta ao INEP">
+            {{ edicao.consultaCompleta ? 'Completa' : 'Incompleta' }}
+          </td>
+          <td data-label="Conflitos sem decisão" class="table-responsive__num">
+            {{ edicao.conflitosSemDecisao }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

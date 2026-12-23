@@ -5,6 +5,7 @@ import { IDEMPOTENCY_KEY_TOKEN, IDEMPOTENCY_PROBLEM_CODES } from '@uniplus/share
 import { NotasDoEnemApi, type DecisaoVigenteDoConflitoDto } from '@uniplus/shared-data/selecao';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MudancasNaImportacao } from './fim-da-importacao/mudancas-na-importacao';
 import { DecisaoDoConflito } from './decisao-do-conflito';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
 import { PedidosComChave } from './pedidos-com-chave';
@@ -57,6 +58,7 @@ describe('registro da decisão', () => {
     decidir.mockReturnValue(of(sucesso));
     expect(await registrar.registrar(pedido)).toEqual({ estado: 'registrada' });
     expect(ler).toHaveBeenCalledOnce();
+    expect(TestBed.inject(MudancasNaImportacao).revisao()).toBe(1);
   });
   it.each([
     ['escolha_repetida', true],
@@ -67,6 +69,7 @@ describe('registro da decisão', () => {
     const resultado = await registrar.registrar(pedido);
     expect(resultado.estado).toBe('recusada');
     expect(ler).toHaveBeenCalledTimes(releitura ? 1 : 0);
+    expect(TestBed.inject(MudancasNaImportacao).revisao()).toBe(0);
     expect(JSON.stringify(resultado)).not.toContain(pedido.justificativa);
   });
   it.each([
@@ -86,6 +89,7 @@ describe('registro da decisão', () => {
       decidir.mock.calls[1][3].get(IDEMPOTENCY_KEY_TOKEN),
     );
     expect(ler).toHaveBeenCalledTimes(2);
+    expect(TestBed.inject(MudancasNaImportacao).revisao()).toBe(2);
   });
   it('troca a chave quando o corpo muda', async () => {
     decidir.mockReturnValue(of(falha(503, 'servidor')));

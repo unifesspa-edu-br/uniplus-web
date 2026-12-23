@@ -23,6 +23,7 @@ import {
 
 import { bloqueioComMotivo } from '../wizard/shared/bloqueio-com-motivo';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { MudancasNaImportacao } from './fim-da-importacao/mudancas-na-importacao';
 import {
   MOTIVO_DO_ENVIO_EM_ANDAMENTO,
   MOTIVO_DO_ENVIO_SEM_EDICAO,
@@ -68,6 +69,7 @@ export class EnvioAoInepComponent {
   private readonly api = inject(NotasDoEnemApi);
   private readonly injector = inject(Injector);
   protected readonly notas = inject(NotasDoEnemDoProcesso);
+  private readonly mudancas = inject(MudancasNaImportacao);
   private readonly bloqueioDoGerar = bloqueioComMotivo([
     {
       ativa: computed(() => this.notas.escolhidoDeEnvio() === null),
@@ -187,6 +189,7 @@ export class EnvioAoInepComponent {
       this.api.gerarEnvio(escolhido, leiaute, chave.contexto()),
     );
     this.notas.pedidosDoEnvio.concluir(pedido, resultado);
+    this.mudancas.registrar(resultado);
     this.aplicarResultado(resultado, escolhido);
   }
 
