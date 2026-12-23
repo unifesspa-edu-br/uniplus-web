@@ -31,6 +31,16 @@ export function resumoDosCadastrosDaBancaRequest(
   };
 }
 
+export function designacoesEmExercicioRequest(
+  basePath: string,
+  local: LocalDaBancaDeAvaliacao,
+): HttpResourceRequest {
+  return {
+    url: rotaDaBancaDeAvaliacao(basePath, local, 'designacoes-em-exercicio'),
+    context: contextoDaLeitura('designacao-em-exercicio-na-banca'),
+  };
+}
+
 export function rotaDaBancaDeAvaliacao(
   basePath: string,
   local: LocalDaBancaDeAvaliacao,

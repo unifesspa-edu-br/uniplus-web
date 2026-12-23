@@ -1,0 +1,44 @@
+@if (podeConduzir() && (temLinhas() || atribuicao.envio.semConfirmacao())) {
+  <div class="form-grid form-grid--1col">
+    <p>
+      Marque cadastros para atribuir os disponíveis ou redistribuir os que já estão em análise. É
+      possível marcar até 100 por vez.
+    </p>
+    @if (temLinhas()) {
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [checked]="marcacao.daPagina() === 'todos'"
+          [indeterminate]="marcacao.daPagina() === 'parte'"
+          (change)="marcacao.alternarPagina()"
+        />
+        <span class="checkbox__box" aria-hidden="true"></span>
+        Marcar todos da página
+      </label>
+      <p role="status" [id]="idDaContagem">{{ contagem() }}</p>
+    }
+    @if (atribuicao.envio.semConfirmacao()) {
+      <p>Há uma atribuição sem confirmação. Repita o envio para saber o resultado.</p>
+    } @else if (carregando()) {
+      <p [id]="idDaEspera">Aguarde a lista terminar de carregar.</p>
+    }
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="idDoMotivo()"
+      (click)="abrir()"
+    >
+      {{ atribuicao.envio.semConfirmacao() ? 'Repetir a atribuição' : 'Atribuir ou redistribuir' }}
+    </button>
+  </div>
+}
+@if (podeConduzir() || aberto()) {
+  <sel-atribuir-cadastros-dialog
+    [local]="local()"
+    [(aberto)]="aberto"
+    [carregandoLista]="carregando()"
+    [listaAtualizada]="listaAtualizada()"
+    (atribuido)="atribuido.emit($event)"
+    (recusado)="recusado.emit()"
+  />
+}

@@ -14,6 +14,7 @@ import { IDEMPOTENCY_KEY_TOKEN, withIdempotencyKey } from '@uniplus/shared-core/
 import { CadastrosDaBancaApi } from './cadastros-da-banca.api';
 import {
   cadastrosDaBancaRequest,
+  designacoesEmExercicioRequest,
   resumoDosCadastrosDaBancaRequest,
 } from './cadastros-da-banca.request';
 import { SELECAO_BASE_PATH } from './tokens';
@@ -54,6 +55,16 @@ describe('leituras dos cadastros da banca', () => {
     expect(pedido.context?.get(VENDOR_MIME_TOKEN)?.resource).toBe('resumo-dos-cadastros-da-banca');
     expect(pedido.context?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
   });
+
+  it('as pessoas em exercício pedem a rota e o tipo de conteúdo próprios', () => {
+    const pedido = designacoesEmExercicioRequest('', LOCAL);
+
+    expect(pedido.url).toBe(`${BANCA}/designacoes-em-exercicio`);
+    expect(pedido.context?.get(VENDOR_MIME_TOKEN)?.resource).toBe(
+      'designacao-em-exercicio-na-banca',
+    );
+    expect(pedido.context?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+  });
 });
 
 describe('CadastrosDaBancaApi', () => {
@@ -81,6 +92,23 @@ describe('CadastrosDaBancaApi', () => {
     expect(req.request.body).toBeNull();
     expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave');
     expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('cadastro-assumido', 1));
+    req.flush({}, { status: 201, statusText: 'Created' });
+
+    expect(isApiOk(await promessa)).toBe(true);
+  });
+
+  it('atribuir() envia o pedido, com a chave recebida e o tipo de conteúdo próprio', async () => {
+    const api = TestBed.inject(CadastrosDaBancaApi);
+    const pedido = { avaliacaoIds: ['a'], designacaoId: 'd', justificativa: 'Motivo' };
+    const promessa = firstValueFrom(api.atribuir(LOCAL, pedido, withIdempotencyKey('chave')));
+
+    const req = http.expectOne(`${BANCA}/atribuicoes`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(pedido);
+    expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave');
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('cadastros-atribuidos', 1),
+    );
     req.flush({}, { status: 201, statusText: 'Created' });
 
     expect(isApiOk(await promessa)).toBe(true);
