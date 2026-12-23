@@ -14,7 +14,6 @@ export interface OfertasEscolhidas {
   readonly ofertaCursoSegundaOpcaoId: string | null;
 }
 
-type FormularioGravado = InscricaoDto['formulario'];
 type GruposDoCorpo = Record<string, { id: string; respostas: Record<string, unknown> }[]>;
 
 /**
@@ -23,8 +22,8 @@ type GruposDoCorpo = Record<string, { id: string; respostas: Record<string, unkn
  * candidato escolhe usá-lo: com a recusa, a resposta vai nula, e a inscrição não guarda um nome que
  * ele não quis usar.
  */
-function respostasDoCorpo(
-  gravadas: FormularioGravado['respostas'],
+export function respostasDoCorpo(
+  gravadas: Readonly<Record<string, unknown>>,
   simulacao: SimulacaoDoFormulario,
 ): Record<string, unknown> {
   const respostas: Record<string, unknown> = { ...(simulacao.respostas ?? {}) };
@@ -42,8 +41,8 @@ function respostasDoCorpo(
  * como lista vazia: ausente do corpo, o servidor manteria as ocorrências gravadas; enviado, ele as
  * substitui.
  */
-function gruposDoCorpo(
-  gravados: FormularioGravado['grupos'],
+export function gruposDoCorpo(
+  gravados: Readonly<Record<string, unknown>>,
   simulacao: SimulacaoDoFormulario,
 ): GruposDoCorpo {
   const grupos: GruposDoCorpo = Object.fromEntries(
@@ -86,10 +85,10 @@ function aceiteDoTermo(formularioCodigo: string, termo: TermoDoFormulario): Acei
 }
 
 /** Cada aceite leva o código do formulário que publica o termo. */
-function aceitesDosTermos(
+export function aceitesDosTermos(
   termosAceitos: ReadonlyMap<string, readonly string[]>,
   formularios: readonly FormularioDosTermos[],
-): InscricaoRequest['aceites'] {
+): AceiteDoTermo[] {
   return formularios.flatMap((formulario) => {
     const termos = new Map(formulario.formulario.termos.map((t) => [t.codigo, t]));
     return (termosAceitos.get(formulario.codigo) ?? []).flatMap((codigo) => {

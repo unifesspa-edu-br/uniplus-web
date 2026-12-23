@@ -167,6 +167,35 @@ describe('ações da inscrição', () => {
     expect(botao.textContent?.trim()).toBe('Enviando…');
     fixture.destroy();
   });
+
+  function textosDaConclusao(entradas: Record<string, unknown>): readonly string[] {
+    const { fixture, tela, botao } = montar(entradas);
+    const titulo = tela.querySelector('h2')?.textContent?.trim() ?? '';
+    const envio = botao.textContent?.trim() ?? '';
+    fixture.componentRef.setInput('enviada', true);
+    fixture.detectChanges();
+    const reenvio = botao.textContent?.trim() ?? '';
+    fixture.destroy();
+    return [titulo, envio, reenvio];
+  }
+
+  it('sem dizer os textos, fala da inscrição', () => {
+    expect(textosDaConclusao({})).toEqual([
+      'Concluir a inscrição',
+      'Enviar inscrição',
+      'Reenviar inscrição',
+    ]);
+  });
+
+  it('usa os textos que a página dá', () => {
+    const textos = {
+      titulo: 'Concluir o formulário',
+      rotuloDoEnvio: 'Enviar formulário',
+      rotuloDoReenvio: 'Reenviar formulário',
+    };
+    expect(textosDaConclusao(textos)).toEqual(Object.values(textos));
+  });
+
   it('mantém as três ações em ordem antes do envio', () => {
     const { fixture, tela } = montar({ enviada: false });
     expect(

@@ -3,7 +3,7 @@
   aria-labelledby="inscricao-fechamento-titulo"
   [hidden]="enviada() && !noUltimoPasso()"
 >
-  <h2 id="inscricao-fechamento-titulo" class="sr-only">Concluir a inscrição</h2>
+  <h2 id="inscricao-fechamento-titulo" class="sr-only">{{ titulo() }}</h2>
   @if (enviada() && noUltimoPasso()) {
     @if (textoDoPrazo(); as prazo) {
       <p>Prazo para reenviar: {{ prazo }}.</p>

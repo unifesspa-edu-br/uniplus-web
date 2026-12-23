@@ -3,6 +3,48 @@ import { describe, expect, it } from 'vitest';
 import { ConfirmacaoDeSaidaComponent } from './confirmacao-de-saida.component';
 
 describe('confirmação de saída', () => {
+  function textosDoDialogo(entradas: Readonly<Record<string, string>>): readonly string[] {
+    const fixture = TestBed.createComponent(ConfirmacaoDeSaidaComponent);
+    Object.entries(entradas).forEach(([nome, texto]) => fixture.componentRef.setInput(nome, texto));
+    fixture.componentRef.setInput('alterada', true);
+    fixture.detectChanges();
+    void fixture.componentInstance.confirmar();
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+    const seletores = [
+      '.uni-dialog__title',
+      '[data-testid="confirm-dialog-cancel"]',
+      '.uni-dialog__body',
+    ];
+    const textos = seletores.map(
+      (seletor) => tela.querySelector(seletor)?.textContent?.trim() ?? '',
+    );
+    fixture.destroy();
+    return textos;
+  }
+
+  it('sem dizer os textos, fala da inscrição', () => {
+    expect(textosDoDialogo({})).toEqual([
+      'Sair da inscrição?',
+      'Continuar na inscrição',
+      'As alterações não enviadas serão perdidas.',
+    ]);
+  });
+
+  it('usa os textos que a página dá', () => {
+    expect(
+      textosDoDialogo({
+        titulo: 'Sair do formulário?',
+        rotuloParaContinuar: 'Continuar no formulário',
+        mensagem: 'As alterações não salvas serão perdidas.',
+      }),
+    ).toEqual([
+      'Sair do formulário?',
+      'Continuar no formulário',
+      'As alterações não salvas serão perdidas.',
+    ]);
+  });
+
   it('permite sair sem dado alterado', () => {
     const fixture = TestBed.createComponent(ConfirmacaoDeSaidaComponent);
     fixture.detectChanges();

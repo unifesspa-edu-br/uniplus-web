@@ -1,5 +1,5 @@
 import type { Provider } from '@angular/core';
-import { Routes } from '@angular/router';
+import type { CanDeactivateFn, Routes } from '@angular/router';
 import {
   buscaDeCepNoGeo,
   buscaDeMunicipiosNoGeo,
@@ -24,6 +24,10 @@ const ENDERECO_PELO_GEO: Provider[] = [
   { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useFactory: leituraDeMunicipioNoGeo },
 ];
 
+const confirmarSaidaDaPagina: CanDeactivateFn<{
+  confirmarSaida(): boolean | Promise<boolean>;
+}> = (pagina) => pagina.confirmarSaida();
+
 export const INSCRICAO_ROUTES: Routes = [
   { path: '', component: InscricaoListaPage },
   // O comprovante fica no chunk da feature, como a lista: separado, ele dividiria os tokens que o
@@ -35,9 +39,7 @@ export const INSCRICAO_ROUTES: Routes = [
     path: ':processoId',
     loadComponent: () =>
       import('./formulario/inscricao-do-candidato.page').then((m) => m.InscricaoDoCandidatoPage),
-    canDeactivate: [
-      (pagina: { confirmarSaida: () => boolean | Promise<boolean> }) => pagina.confirmarSaida(),
-    ],
+    canDeactivate: [confirmarSaidaDaPagina],
     providers: [
       { provide: InscricaoDoCandidatoService, useClass: InscricaoDoCandidatoHttp },
       EnvioDeDocumentosDaInscricao,
@@ -51,6 +53,7 @@ export const INSCRICAO_ROUTES: Routes = [
       import('./convocacao/formulario-da-convocacao.page').then(
         (m) => m.FormularioDaConvocacaoPage,
       ),
+    canDeactivate: [confirmarSaidaDaPagina],
     providers: ENDERECO_PELO_GEO,
   },
 ];

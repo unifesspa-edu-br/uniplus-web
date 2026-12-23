@@ -22,6 +22,9 @@ import type { Operacao } from './gravacao-da-inscricao.tipo';
 })
 export class AcoesDaInscricaoComponent {
   protected readonly ancoraDeEnvio = ANCORA_DE_ENVIO;
+  readonly titulo = input('Concluir a inscrição');
+  readonly rotuloDoEnvio = input('Enviar inscrição');
+  readonly rotuloDoReenvio = input('Reenviar inscrição');
   readonly noUltimoPasso = input.required<boolean>();
   readonly enviada = input(false);
   readonly alterada = input(false);
@@ -38,8 +41,8 @@ export class AcoesDaInscricaoComponent {
 
   protected readonly textoDoEnvio = computed(() => {
     if (this.operacao() === 'enviando') return 'Enviando…';
-    if (!this.enviada()) return 'Enviar inscrição';
-    return this.alterada() ? 'Enviar as alterações' : 'Reenviar inscrição';
+    if (!this.enviada()) return this.rotuloDoEnvio();
+    return this.alterada() ? 'Enviar as alterações' : this.rotuloDoReenvio();
   });
 
   private readonly botaoDeSalvarAcionado = signal<'rascunho' | 'rascunho-e-sair' | null>(null);
