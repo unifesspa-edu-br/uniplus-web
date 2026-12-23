@@ -2,11 +2,16 @@ import { Routes } from '@angular/router';
 import { AccessDeniedComponent } from '@uniplus/shared-auth/components';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import type { ModuloDePermissao } from '@uniplus/shared-auth/bootstrap';
-import { acessoNegadoGuard, authGuard, permissaoNoModuloGuard } from '@uniplus/shared-auth/guards';
+import {
+  acessoNegadoGuard,
+  authGuard,
+  permissaoGuard,
+  permissaoNoModuloGuard,
+} from '@uniplus/shared-auth/guards';
 
 /**
- * O catálogo ainda não tem o módulo Ingresso: o backoffice abre a quem tem permissão em algum
- * módulo e fecha a quem tem só a sessão (candidato, por exemplo).
+ * O backoffice abre a quem tem permissão em algum módulo e fecha a quem tem só a sessão
+ * (candidato, por exemplo). Cada tela do Ingresso exige a sua.
  */
 const MODULOS_DO_CATALOGO = Object.keys(PERMISSAO) as ModuloDePermissao[];
 
@@ -30,13 +35,9 @@ export const appRoutes: Routes = [
       },
       {
         path: 'chamadas',
+        canActivate: [permissaoGuard(PERMISSAO.ingresso.chamadasConsultar)],
         loadChildren: () =>
           import('./features/chamadas/chamadas.routes').then((m) => m.CHAMADAS_ROUTES),
-      },
-      {
-        path: 'convocacoes',
-        loadChildren: () =>
-          import('./features/convocacoes/convocacoes.routes').then((m) => m.CONVOCACOES_ROUTES),
       },
       {
         path: 'matriculas',

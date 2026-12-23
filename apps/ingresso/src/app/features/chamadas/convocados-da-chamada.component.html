@@ -1,0 +1,61 @@
+<section aria-labelledby="ing-convocados-titulo">
+  <h2 id="ing-convocados-titulo" tabindex="-1">Convocados</h2>
+  @if (!podeVer) {
+    <p>Sua conta não vê a lista de convocados.</p>
+  } @else {
+    <ing-estado-da-leitura [leitura]="lista.leitura" naoEncontrada="Lista não encontrada." />
+    @if (lista.lida()) {
+      @if (lista.recomecou()) {
+        <p role="status">A lista mudou e voltou ao começo.</p>
+      }
+      <div class="table-responsive">
+        <table
+          aria-labelledby="ing-convocados-titulo"
+          [attr.aria-busy]="lista.carregando() ? 'true' : null"
+        >
+          <thead>
+            <tr>
+              <th scope="col" class="table-responsive__num">Posição</th>
+              <th scope="col">Inscrição</th>
+              <th scope="col">Curso</th>
+              <th scope="col">Modalidade</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (convocacao of lista.itens(); track convocacao.id) {
+              <tr>
+                <td data-label="Posição" class="table-responsive__num">{{ convocacao.posicao }}</td>
+                <td data-label="Inscrição" class="table-responsive__primary">
+                  {{ convocacao.numeroInscricao }}
+                </td>
+                <td data-label="Curso">
+                  {{ convocacao.curso.codigo }} — {{ convocacao.curso.nome }}
+                </td>
+                <td data-label="Modalidade">
+                  {{ convocacao.modalidadeCodigo }} — {{ convocacao.modalidadeNome }}
+                </td>
+                <td data-label="Situação">{{ convocacao.situacao.rotulo }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" data-label="">Nenhum convocado nesta chamada.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (lista.temAnterior() || lista.temProxima()) {
+        <ui-pager
+          navigationLabel="Páginas de convocados"
+          [statusText]="lista.itens().length + ' convocados nesta página'"
+          [hasPrevious]="lista.temAnterior()"
+          [hasNext]="lista.temProxima()"
+          [isDisabled]="lista.carregando()"
+          (previous)="lista.voltar()"
+          (next)="lista.avancar()"
+        />
+      }
+    }
+  }
+</section>

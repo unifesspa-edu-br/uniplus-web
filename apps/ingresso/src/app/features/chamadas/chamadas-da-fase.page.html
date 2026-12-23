@@ -1,0 +1,46 @@
+<p><a routerLink="/chamadas">Voltar aos processos</a></p>
+<ui-page-header heading="Chamadas" [description]="fase.nomeDoProcesso()" />
+<ing-estado-da-leitura [leitura]="fase.leitura" naoEncontrada="Não encontramos este processo." />
+
+@if (fase.semFase()) {
+<ui-empty-state heading="Este processo não tem esta fase organizada em chamadas" />
+} @if (fase.endereco()) {
+<ing-estado-da-leitura
+  [leitura]="leitura"
+  naoEncontrada="Não encontramos esta fase, ou ela não está entre as que você acompanha."
+/>
+@if (leitura.situacao() === 'lida') { @if (chamadas().length === 0) {
+<ui-empty-state heading="Nenhuma chamada publicada" />
+} @else {
+<div class="table-responsive">
+  <table>
+    <caption>
+      Chamadas publicadas (horário de Belém)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Chamada</th>
+        <th scope="col">Publicada em</th>
+        <th scope="col">Início do envio</th>
+        <th scope="col">Fim do envio</th>
+        <th scope="col" class="table-responsive__num">Convocados</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (chamada of chamadas(); track chamada.id) {
+      <tr>
+        <td data-label="Chamada" class="table-responsive__primary">
+          <a [routerLink]="[chamada.id]">{{ chamada.numero }}ª chamada</a>
+        </td>
+        <td data-label="Publicada em">{{ instante(chamada.dataPublicacao) }}</td>
+        <td data-label="Início do envio">{{ instante(chamada.inicioDoEnvio) }}</td>
+        <td data-label="Fim do envio">{{ instante(chamada.fimDoEnvio) }}</td>
+        <td data-label="Convocados" class="table-responsive__num">
+          {{ chamada.totalDeConvocados }}
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+} } }
