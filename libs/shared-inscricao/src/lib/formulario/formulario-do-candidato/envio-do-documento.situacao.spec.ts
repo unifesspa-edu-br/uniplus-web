@@ -114,6 +114,19 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
   });
 
+  it.each([
+    ['daCorrecaoPendente', 'Novo: só vale depois que você enviar o formulário de novo.'],
+    [
+      'retiradoNaCorrecaoPendente',
+      'Retirado: continua valendo até você enviar o formulário de novo.',
+    ],
+  ])('diz o que se envia de novo como quem fornece o envio informa (%s)', (mudanca, texto) => {
+    envio.oQueSeEnvia = 'o formulário';
+    const tela = montar({ arquivos: [{ ...CONFIRMADO, [mudanca]: true }] });
+    expect(tela.textContent).toContain(texto);
+    expect(tela.textContent).not.toContain('a inscrição');
+  });
+
   it('restaura o foco ao remover um arquivo novo verificado', async () => {
     let concluir: () => void = () => undefined;
     envio.remover.mockImplementationOnce(

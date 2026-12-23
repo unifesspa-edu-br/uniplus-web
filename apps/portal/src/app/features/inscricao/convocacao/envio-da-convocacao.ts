@@ -42,7 +42,16 @@ export class EnvioDaConvocacao {
     formulario: IdentificacaoDoFormularioDaConvocacao,
     temOutraConvocacao: boolean,
   ): EnvioComDescarte {
-    const meios: MeiosDoEnvio = {
+    const meios = this.meiosDo(formulario, temOutraConvocacao);
+    return new EnvioComDescarte(meios, () => this.api.descartarAlteracoesDeArquivos(formulario));
+  }
+
+  /** Com o que o envio desta convocação fala com a API, com o armazenamento e com a pessoa. */
+  private meiosDo(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    temOutraConvocacao: boolean,
+  ): MeiosDoEnvio {
+    return {
       rotas: rotasDaConvocacao(this.api, formulario),
       upload: this.upload,
       // Baixar é a única rota comum: o acesso ao arquivo é o mesmo em toda a inscrição.
@@ -50,8 +59,8 @@ export class EnvioDaConvocacao {
         this.inscricoes.obterAcessoDoArquivo(formulario.processoSeletivoId, arquivoId),
       explicar: (problema) => this.mensagemDe(problema),
       avisoAntesDeRemover: temOutraConvocacao ? ARQUIVO_DE_TODAS_AS_CONVOCACOES : null,
+      oQueSeEnvia: 'o formulário',
     };
-    return new EnvioComDescarte(meios, () => this.api.descartarAlteracoesDeArquivos(formulario));
   }
 
   /** A API pode recusar o prazo e o arquivo no mesmo pedido: a pessoa lê todas as causas juntas. */

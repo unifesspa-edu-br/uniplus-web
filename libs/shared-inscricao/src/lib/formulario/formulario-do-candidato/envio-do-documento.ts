@@ -222,7 +222,7 @@ export class EnvioDoDocumentoComponent {
       nome: arquivo.rotulo,
       detalhe: detalheDoArquivoEnviado(arquivo),
       recusa: this.falhaAoRemover().get(arquivo.arquivoId),
-      ...faseDoArquivo(arquivo),
+      ...faseDoArquivo(arquivo, this.envio().oQueSeEnvia),
       progresso: 100,
       podeRetirar:
         arquivo.acoes.podeRemover && this.podeEnviar() && !removendo.has(arquivo.arquivoId),
@@ -357,17 +357,14 @@ function daAvaliacaoSobreOEnvio(
 /** A fase e o texto com que a lista mostra a situação da verificação do arquivo. */
 type FaseDaVerificacao = Pick<ArquivoEmEnvio, 'fase' | 'mensagem' | 'podeTentarDeNovo'>;
 
-const TEXTO_DA_RETIRADA_NA_CORRECAO =
-  'Retirado: continua valendo até você enviar a inscrição de novo.';
-const TEXTO_DO_ARQUIVO_NOVO = 'Novo: só vale depois que você enviar a inscrição de novo.';
-
-function faseDoArquivo(arquivo: ArquivoEnviado): FaseDaVerificacao {
+function faseDoArquivo(arquivo: ArquivoEnviado, oQueSeEnvia: string): FaseDaVerificacao {
   if (arquivo.retiradoNaCorrecaoPendente) {
     const fase = arquivo.situacao === 'VERIFICADO' ? 'confirmadoComAviso' : 'encerrado';
-    return { fase, mensagem: TEXTO_DA_RETIRADA_NA_CORRECAO };
+    return { fase, mensagem: `Retirado: continua valendo até você enviar ${oQueSeEnvia} de novo.` };
   }
   if (arquivo.daCorrecaoPendente && arquivo.situacao === 'VERIFICADO') {
-    return { fase: 'confirmadoNovo', mensagem: TEXTO_DO_ARQUIVO_NOVO };
+    const mensagem = `Novo: só vale depois que você enviar ${oQueSeEnvia} de novo.`;
+    return { fase: 'confirmadoNovo', mensagem };
   }
   return faseDaVerificacao(arquivo);
 }

@@ -59,6 +59,7 @@ function criarEnvioFalso() {
       return { ok: true };
     }),
     baixar: vi.fn<EnvioDeDocumentos['baixar']>().mockResolvedValue({ ok: true }),
+    oQueSeEnvia: 'a inscrição',
   } satisfies EnvioDeDocumentos;
 }
 

@@ -24,6 +24,7 @@ export class EnvioDeDocumentosDaInscricao {
       upload: this.upload,
       obterAcesso: (arquivoId) => this.api.obterAcessoDoArquivo(processoId, arquivoId),
       explicar: (problema) => this.mensagemDe(problema),
+      oQueSeEnvia: 'a inscrição',
     };
     return new EnvioComDescarte(meios, () => this.api.descartarAlteracoesDeArquivos(processoId));
   }

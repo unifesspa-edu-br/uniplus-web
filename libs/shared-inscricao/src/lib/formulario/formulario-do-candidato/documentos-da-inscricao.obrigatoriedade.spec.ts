@@ -16,6 +16,7 @@ const envio: EnvioDeDocumentos = {
   enviar: vi.fn(),
   remover: vi.fn(),
   baixar: vi.fn(),
+  oQueSeEnvia: 'a inscrição',
 };
 
 beforeEach(configurarOBloco);

@@ -105,6 +105,11 @@ export interface EnvioDeDocumentos {
    * confirmação; sem ele, sai na hora.
    */
   readonly avisoAntesDeRemover?: string | null;
+  /**
+   * O que a pessoa precisa enviar de novo para uma mudança nos arquivos passar a valer, com o artigo
+   * («a inscrição», «o formulário»): a tela completa a frase com isto.
+   */
+  readonly oQueSeEnvia: string;
   /** Remove um arquivo enviado, conforme a autorização da API. */
   remover(arquivoId: string): Promise<DesfechoDaRemocao>;
   /** Baixa um arquivo verificado, em qualquer situação da inscrição. */

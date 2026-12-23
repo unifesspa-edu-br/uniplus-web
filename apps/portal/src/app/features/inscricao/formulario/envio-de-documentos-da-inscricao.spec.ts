@@ -79,6 +79,10 @@ describe('Envio dos documentos da inscrição', () => {
     });
   });
 
+  it('diz à tela que o que se envia de novo é a inscrição', () => {
+    expect(envio().oQueSeEnvia).toBe('a inscrição');
+  });
+
   it('inicia, envia os bytes à URL assinada e confirma, nesta ordem', async () => {
     const desfecho = await envio().enviar(ALVO, laudo, andamento);
 

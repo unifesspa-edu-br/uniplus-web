@@ -1,16 +1,19 @@
 import type { TestRequest } from '@angular/common/http/testing';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type {
-  FormularioDaConvocacaoDto,
-  RascunhoDaConvocacaoRequest,
+import {
+  type FormularioDaConvocacaoDto,
+  type RascunhoDaConvocacaoRequest,
+  SituacaoDoArquivoDoCandidatoCodigo,
 } from '@uniplus/shared-data/selecao';
 
 import { ABERTO, ENCERRADO, comEnvio, recusaDaApi, reciboDoEnvio } from './convocacao.testing';
 import {
+  LAUDO,
   PaginaComDocumentos,
   RENDA,
   abertoComDocumentos,
+  arquivoNaSituacao,
   documentoPedido,
   documentosDaFase,
 } from './documentos-da-convocacao.testing';
@@ -85,6 +88,22 @@ describe('o formulário já enviado, com o prazo aberto', () => {
     const chaveDe = (pedido: TestRequest) => pedido.request.headers.get('Idempotency-Key');
     expect(chaveDe(segundo)).not.toBe(chaveDe(primeiro));
     await pagina.atender(segundo, ...recusaDaApi(422, 'Recusado'));
+  });
+
+  it.each([
+    ['daCorrecaoPendente', 'Novo: só vale depois que você enviar o formulário de novo.'],
+    [
+      'retiradoNaCorrecaoPendente',
+      'Retirado: continua valendo até você enviar o formulário de novo.',
+    ],
+  ])('no arquivo com mudança por enviar, fala em formulário (%s)', async (mudanca, texto) => {
+    const verificado = arquivoNaSituacao(SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO);
+    const arquivos = [{ ...verificado, [mudanca]: true }];
+    const documentos = documentosDaFase(documentoPedido(LAUDO, { arquivos }));
+    await abrir({ resumo: COM_MUDANCA, documentos });
+    await pagina.irAosDocumentos();
+
+    expect(semEspacos(pagina.documento(LAUDO))).toContain(texto);
   });
 
   describe('a pessoa acrescentada na família depois do envio', () => {

@@ -56,6 +56,7 @@ export interface MeiosDoEnvio {
   /** O texto que a pessoa lê sobre a recusa, ou sobre a falta de resposta quando não há problema. */
   readonly explicar: (problema?: ProblemDetails) => string;
   readonly avisoAntesDeRemover?: string | null;
+  readonly oQueSeEnvia: EnvioDeDocumentos['oQueSeEnvia'];
 }
 
 /**
@@ -94,10 +95,12 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
   private tentativas = new WeakMap<File, TentativaDeEnvio>();
   protected readonly comandos: ComandosDoEnvio;
   readonly avisoAntesDeRemover: string | null;
+  readonly oQueSeEnvia: string;
 
   constructor(private readonly meios: MeiosDoEnvio) {
     this.comandos = new ComandosDoEnvio(meios.rotas);
     this.avisoAntesDeRemover = meios.avisoAntesDeRemover ?? null;
+    this.oQueSeEnvia = meios.oQueSeEnvia;
   }
 
   enviar(alvo: AlvoDoEnvio, arquivo: File, aoAndar: AoAndar): Promise<DesfechoDoEnvio> {

@@ -41,6 +41,7 @@ describe('Bloco de documentos da inscrição — envio do arquivo exigido', () =
       enviar: vi.fn(),
       remover: vi.fn(),
       baixar: vi.fn(),
+      oQueSeEnvia: 'a inscrição',
     };
 
     it('oferece o envio só para o que as respostas já exigem', () => {
