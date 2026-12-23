@@ -69,7 +69,11 @@ export function prorrogado(pedidos: readonly PedidoDeReenvioDto[]): readonly Ped
   return pedidos.map((pedido) => ({ ...pedido, fimDoPrazo: FIM_PRORROGADO }));
 }
 
-async function simularPedidos(page: Page, guardado: PedidosGuardados): Promise<void> {
+/** Responde à página do reenvio, para quem chega a ela por dentro do portal. */
+export async function simularPedidos(
+  page: Page,
+  guardado: PedidosGuardados = { pedidos: [PEDIDO] },
+): Promise<void> {
   const contentType = 'application/vnd.uniplus.pedidos-de-reenvio.v1+json';
   await page.route(CAMINHO_DOS_PEDIDOS, (rota) =>
     responder(rota, {
