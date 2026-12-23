@@ -16,7 +16,7 @@ function temConteudo(secao: SecaoDeDadosDeclaradosDto): boolean {
   template: `
     <section class="form-grid form-grid--1col">
       <h2>Dados declarados</h2>
-      @if (secoes() === undefined) {
+      @if (!secoes()) {
         <p>Os dados declarados ainda não estão disponíveis para consulta.</p>
       } @else if (comConteudo().length === 0) {
         <p>Não há dados declarados para mostrar neste cadastro.</p>
