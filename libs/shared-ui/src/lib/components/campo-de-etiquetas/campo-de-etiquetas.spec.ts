@@ -48,6 +48,19 @@ describe('campo de etiquetas: separação dos itens', () => {
     expect(tela.campo.value).toBe('');
   });
 
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    'o Enter que confirma a composição do teclado não separa o item (%o)',
+    (composicao) => {
+      tela.escrever('casa');
+
+      const enter = tela.teclar('Enter', composicao);
+
+      expect(enter.defaultPrevented).toBe(false);
+      expect(tela.etiquetas()).toEqual([]);
+      expect(tela.campo.value).toBe('casa');
+    },
+  );
+
   it('tira os espaços das pontas e ignora itens vazios', () => {
     tela.escrever('  casa  ;   ;; rio ;', 'insertFromPaste');
 

@@ -25,6 +25,7 @@ import {
   type UiComboboxGroup,
   type UiComboboxOption,
 } from '../combobox/combobox';
+import { confirmaComposicao } from '../teclado/confirma-composicao';
 
 /** Um município achado pela busca. É estrutural: o resumo de cidade do Geo satisfaz esta forma. */
 export interface MunicipioEncontrado {
@@ -304,7 +305,7 @@ export class ValorDeMunicipioComponent {
   }
 
   protected aoApertarEnterNaBusca(evento: Event): void {
-    if (evento instanceof KeyboardEvent && (evento.isComposing || evento.keyCode === 229)) return;
+    if (evento instanceof KeyboardEvent && confirmaComposicao(evento)) return;
     if (this.multiplo() && evento.target instanceof HTMLInputElement) evento.preventDefault();
   }
 
