@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   SituacaoDoProdutoPrevistoCodigo,
   type AtoDoProcessoDto,
@@ -33,6 +34,7 @@ import type { ModoDaPublicacao } from './modo-da-publicacao';
   standalone: true,
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     ArquivosDoAtoComponent,
     DateBrPipe,
     EmptyStateComponent,
@@ -44,6 +46,9 @@ import type { ModoDaPublicacao } from './modo-da-publicacao';
 })
 export class PrevistosNoEditalComponent {
   readonly previstos = input.required<PrevistosLidos>();
+  readonly processoId = input.required<string>();
+  /** Quem publica os documentos da fase abre a conferência do resultado calculado. */
+  readonly podeConferirResultado = input(false);
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = input<string | null>(null);
   /** Sem a permissão de publicar, a linha não oferece publicar nem corrigir. */
@@ -67,6 +72,21 @@ export class PrevistosNoEditalComponent {
   /** O ato que a correção do item aponta, quando o item admite ser corrigido agora. */
   protected corrigivel(item: ProdutoPrevistoDto): AtoDoProcessoDto | null {
     return this.podePublicar() ? atoQueACorrecaoCorrige(item) : null;
+  }
+
+  /**
+   * O que a linha faz com o resultado calculado ainda por publicar: leva quem publica os documentos
+   * da fase à conferência, ou diz a quem só publica de quem é a vez. `null` no resto, que segue os
+   * botões de publicar e corrigir.
+   */
+  protected caminhoDoResultado(item: ProdutoPrevistoDto): 'conferir' | 'de-outra-pessoa' | null {
+    if (!item.decideClassificacao || item.situacao.codigo !== this.aberto) return null;
+    if (this.podeConferirResultado()) return 'conferir';
+    return this.podePublicar() && item.podePublicar ? 'de-outra-pessoa' : null;
+  }
+
+  protected rotuloDaConferencia(): string {
+    return this.podePublicar() ? 'Conferir e publicar' : 'Conferir o resultado';
   }
 
   protected publicarItem(item: ProdutoPrevistoDto): void {

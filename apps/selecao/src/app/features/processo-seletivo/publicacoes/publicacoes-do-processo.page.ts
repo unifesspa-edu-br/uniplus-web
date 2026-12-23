@@ -130,6 +130,10 @@ export class PublicacoesDoProcessoPage {
     this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
   );
 
+  protected readonly temPermissaoDeConferirResultado = computed(() =>
+    this.permissoes.tem(PERMISSAO.selecao.documentosDaFasePublicar),
+  );
+
   protected readonly esperaDaAbertura = ESPERA_DA_ABERTURA;
   protected readonly identificadoresDosMotivos = IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR;
   protected readonly esperaDosTipos = ESPERA_DOS_TIPOS;

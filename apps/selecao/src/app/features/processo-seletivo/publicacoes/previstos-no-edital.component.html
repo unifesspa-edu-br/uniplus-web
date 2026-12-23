@@ -96,7 +96,26 @@
             </td>
 
             <td class="table-responsive__actions" data-label="Ações">
-              @if (podePublicar() && item.podePublicar) {
+              @let caminho = caminhoDoResultado(item);
+              @if (caminho === 'conferir') {
+                <a
+                  class="btn btn--primary btn--sm"
+                  [routerLink]="[
+                    '/processo-seletivo',
+                    processoId(),
+                    'publicacoes',
+                    item.id,
+                    'resultado',
+                  ]"
+                  [attr.aria-label]="rotuloDaConferencia() + ': ' + nomeDoItem(item)"
+                >
+                  {{ rotuloDaConferencia() }}
+                </a>
+              } @else if (caminho === 'de-outra-pessoa') {
+                <span class="previstos__detalhe">
+                  Quem publica os documentos da fase publica este resultado.
+                </span>
+              } @else if (podePublicar() && item.podePublicar) {
                 <button
                   type="button"
                   class="btn btn--primary btn--sm"

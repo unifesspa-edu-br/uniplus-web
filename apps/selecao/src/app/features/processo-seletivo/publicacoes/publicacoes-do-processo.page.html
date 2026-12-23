@@ -93,6 +93,8 @@
   <sel-previstos-no-edital
     [previstos]="previstos.dados"
     [abrindo]="abrindo()"
+    [processoId]="publicacoes.processoId() ?? ''"
+    [podeConferirResultado]="temPermissaoDeConferirResultado()"
     [podePublicar]="temPermissaoDePublicar()"
     (publicar)="abrirFormulario($event)"
     (abrir)="abrir($event)"
