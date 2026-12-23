@@ -6,7 +6,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { codigoComNome } from '@uniplus/shared-utils';
 
-import { acessoAoReenvio, avisoDoReenvio } from './acesso-ao-reenvio';
+import { acessoAoReenvio, avisoDoReenvio, rotaDosPedidos } from './acesso-ao-reenvio';
 import { rotaDoComprovante } from './rota-do-comprovante';
 import { foiEnviado, periodoDoEnvio, situacaoDoEnvio } from './situacao-do-envio';
 import { titulosQueDistinguem } from './titulo-do-formulario';
@@ -22,7 +22,10 @@ export interface ConviteDaConvocacao {
   readonly formularios: readonly FormularioDoConvite[];
 }
 
-/** O que se pediu de volta. Os itens e as explicações só aparecem na página do reenvio. */
+/**
+ * O que a pré-análise entregou: itens pedidos de volta e parecer preliminar, que só aparecem na página
+ * dos pedidos.
+ */
 export interface ReenvioDoConvite {
   readonly itensAReenviar: number;
   /** Nulo quando não falta corrigir nada e só resta consultar os pedidos. */
@@ -80,23 +83,29 @@ function conviteDaConvocacao(
     chamada: chamadaDa(convocacao),
     curso: convocacao.nomeDoCurso,
     modalidade: modalidadeDa(convocacao),
-    reenvio: reenvioDoConvite(convocacao.formularios, destino),
+    reenvio: reenvioDoConvite(convocacao, destino),
     formularios: formulariosDoConvite(convocacao.formularios, destino),
   };
 }
 
 function reenvioDoConvite(
-  resumos: readonly FormularioDaConvocacaoResumoDto[],
+  { formularios, temParecerPreliminar }: ConvocacaoDaInscricaoDto,
   { nome, convocacao }: DestinoDaConvocacao,
 ): ReenvioDoConvite | null {
-  const acesso = acessoAoReenvio(convocacao, resumos);
-  if (!acesso) return null;
-  const { itensAReenviar, acao, rota } = acesso;
+  const acesso = acessoAoReenvio(convocacao, formularios);
+  if (!acesso && !temParecerPreliminar) return null;
+  const itensAReenviar = acesso?.itensAReenviar ?? 0;
+  const acao = acaoDosPedidos(acesso !== null, temParecerPreliminar === true);
   return {
     itensAReenviar,
     aviso: avisoDoReenvio(itensAReenviar),
-    link: { nome: `${acao} da ${nome}`, rota },
+    link: { nome: `${acao} da ${nome}`, rota: rotaDosPedidos(convocacao) },
   };
+}
+
+function acaoDosPedidos(haPedido: boolean, haParecer: boolean): string {
+  if (!haParecer) return 'Ver os pedidos de reenvio';
+  return haPedido ? 'Ver os pedidos de reenvio e o parecer preliminar' : 'Ver o parecer preliminar';
 }
 
 function formulariosDoConvite(

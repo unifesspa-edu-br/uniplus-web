@@ -15,13 +15,18 @@
 }
 
 .pedidos__abertura,
-.pedidos__titulo {
+.pedidos__titulo,
+.pedidos__impedimento {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 .pedidos__titulo {
   font-size: var(--text-lg);
+}
+
+.pedidos__impedimento {
+  font-weight: var(--weight-semibold);
 }
 
 .pedidos__motivo {

@@ -63,6 +63,17 @@ describe('fraseDaSituacao', () => {
     expect(fraseDaSituacao(itemEm(codigo), FIM)).toBe(frase);
   });
 
+  it.each([
+    [Codigo.ABERTO, 'Este item ainda precisa de correção.'],
+    [
+      Codigo.ALTERADO_NO_FORMULARIO,
+      'Você já mudou este item e enviou o formulário depois do pedido.',
+    ],
+    [Codigo.PRAZO_ENCERRADO, `O prazo terminou em ${FIM}. Vale o que você enviou antes.`],
+  ])('com o envio impedido, o item %s não manda enviar', (codigo, frase) => {
+    expect(fraseDaSituacao(itemEm(codigo), FIM, true)).toBe(frase);
+  });
+
   it.each(['SITUACAO_NOVA', 'constructor'])(
     'a situação desconhecida %s aparece com o rótulo da API',
     (codigo) => {

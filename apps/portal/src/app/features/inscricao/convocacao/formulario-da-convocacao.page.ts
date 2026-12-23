@@ -40,7 +40,7 @@ import { formularioAlterado } from '../formulario/edicoes-nao-salvas';
 import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edicao';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
-import { acessoAoReenvio } from './acesso-ao-reenvio';
+import { avisoNoFormulario } from './acesso-ao-reenvio';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
@@ -59,14 +59,8 @@ import { ReleituraDaConvocacao } from './releitura-da-convocacao';
 import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
 import { rotaDoComprovante } from './rota-do-comprovante';
 import { mensagemDeSaida } from './saida-do-formulario';
-import { instantePorExtenso } from './situacao-do-envio';
 
 const HA_ITENS_PARA_CORRIGIR = 'Há itens para corrigir';
-/** Na pré-análise a pessoa corrige aqui mesmo, pelo envio comum, até o fim do prazo do formulário. */
-function orientacaoDaCorrecao(fimDoEnvio: string | null): string {
-  const ate = fimDoEnvio === null ? 'o fim do prazo' : instantePorExtenso(fimDoEnvio);
-  return `Corrija os itens pedidos neste formulário e envie de novo até ${ate}.`;
-}
 const SEM_DOCUMENTOS =
   'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
 const AGUARDE_A_VERIFICACAO =
@@ -192,11 +186,9 @@ export class FormularioDaConvocacaoPage {
   /** Nulo quando não há item que a pessoa ainda possa corrigir. */
   protected readonly reenvio = computed(() => {
     const carga = this.leitura.carregada();
-    const acesso = carga ? acessoAoReenvio(carga.identificacao, [carga.resumo]) : null;
     // O aviso mandaria enviar de novo o que acabou de ser recusado.
     const recusado = this.gravacao.recusa()?.geral?.cadastroEmAnalise;
-    if (!carga || !acesso || acesso.itensAReenviar === 0 || recusado) return null;
-    return { ...acesso, orientacao: orientacaoDaCorrecao(carga.resumo.fimDoEnvio) };
+    return carga && !recusado ? avisoNoFormulario(carga.identificacao, carga.resumo) : null;
   });
 
   private readonly rascunho = computed<RascunhoNaTela | null>(() => {
@@ -278,9 +270,11 @@ export class FormularioDaConvocacaoPage {
     const aviso = this.documentosSemPessoa();
     return aviso ? `${aviso.titulo}. ${aviso.pedido} ${aviso.orientacao}` : null;
   });
-  private readonly anuncioDoReenvio = computed(() =>
-    this.reenvio() ? `${HA_ITENS_PARA_CORRIGIR}.` : null,
-  );
+  private readonly anuncioDoReenvio = computed(() => {
+    const aviso = this.reenvio();
+    if (!aviso) return null;
+    return [`${HA_ITENS_PARA_CORRIGIR}.`, aviso.impedimento].filter(Boolean).join(' ');
+  });
 
   protected readonly rotaDoComprovante = rotaDoComprovante;
   protected readonly HA_ITENS_PARA_CORRIGIR = HA_ITENS_PARA_CORRIGIR;

@@ -15,9 +15,10 @@
 } @case ('pronto') { @let temOQueMostrar = estado.formularios.length + estado.pareceres.length > 0;
 @if (estado.formularios.length > 0) {
 <p class="pedidos__abertura">
-  Quem confere os seus documentos pediu que você corrija os itens abaixo. Confira o que foi pedido e
-  o prazo de cada um, corrija no formulário e envie o formulário de novo. Até você enviar, vale o
-  que já enviou.
+  @if (temOQueEnviar()) { Quem confere os seus documentos pediu que você corrija os itens abaixo.
+  Confira o que foi pedido e o prazo de cada um, corrija no formulário e envie o formulário de novo.
+  Até você enviar, vale o que já enviou. } @else { Quem confere os seus documentos pediu correções.
+  Veja abaixo o que foi pedido e a situação de cada item. }
 </p>
 }
 <ui-falha-de-leitura titulo="Atualização dos prazos" variante="warning" [leitura]="atualizacao" />
@@ -44,7 +45,9 @@
 } @for (formulario of estado.formularios; track formulario.codigo) {
 <div class="pedidos__formulario">
   <h2 class="pedidos__titulo">{{ formulario.titulo }}</h2>
-  @for (pedido of formulario.pedidos; track pedido.pedidoId) {
+  @if (formulario.impedimento; as impedimento) {
+  <p class="pedidos__impedimento">{{ impedimento }}</p>
+  } @for (pedido of formulario.pedidos; track pedido.pedidoId) {
   <ptl-pedido-de-reenvio [pedido]="pedido" />
   } @if (formulario.link; as link) {
   <a class="btn btn--secondary btn--sm btn--quebrar-linha" [routerLink]="link.rota"

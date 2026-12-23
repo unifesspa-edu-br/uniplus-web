@@ -24,6 +24,12 @@ describe('prazosParaCorrigir', () => {
     ]);
   });
 
+  it('com o envio recusado sem motivo, não manda corrigir nem enviar', () => {
+    expect(de({ ...comEnvio(ABERTO), aceitaEnvio: false }).map((p) => p.frase)).toEqual([
+      'Habilitação: Agora não é possível enviar este formulário.',
+    ]);
+  });
+
   it('não inventa prazo quando a API não informa o fim', () => {
     expect(de({ ...comEnvio(ABERTO), fimDoEnvio: null })).toEqual([]);
   });

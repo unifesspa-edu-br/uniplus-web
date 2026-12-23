@@ -255,6 +255,17 @@ describe('FormularioDaConvocacaoPage', () => {
       expect(violations).toEqual([]);
     });
 
+    it('com o envio impedido, diz o impedimento sem tirar o rascunho nem o envio', () => {
+      const mensagem = 'O seu cadastro está em análise.';
+      const impedimentosDoEnvio = [{ codigo: 'uniplus.selecao.um', mensagem }];
+      abrirCom({ ...comEnvio(ABERTO), itensAReenviar: 1, impedimentosDoEnvio });
+
+      expect(texto(avisoDoReenvio())).toContain(mensagem);
+      expect(texto(avisoDoReenvio())).not.toContain('envie de novo até');
+      expect(anunciado()).toContain(`Há itens para corrigir. ${mensagem}`);
+      expect(formulario()).not.toBeNull();
+    });
+
     it('sem item a corrigir, não avisa', () => {
       abrirCom({ ...comEnvio(ABERTO), itensComPedidoDeReenvio: 2, itensAReenviar: 0 });
 

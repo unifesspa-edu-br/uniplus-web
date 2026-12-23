@@ -4,6 +4,7 @@ import {
   SituacaoDoPrazoDeEnvioCodigo as Prazo,
 } from '@uniplus/shared-data/selecao';
 
+import { motivoDeNaoEnviar } from '../impedimento-do-envio';
 import { foiEnviado, instantePorExtenso } from '../situacao-do-envio';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
 import { type LinkDoPedido, linkDoFormulario } from './link-do-formulario';
@@ -39,6 +40,7 @@ function prazoDe(
   if (situacaoDoPrazo.codigo !== Prazo.ABERTO) {
     return [{ codigo, frase: `${titulo}: o prazo de envio terminou em ${fim}.`, link: null }];
   }
-  const frase = `${titulo}: você pode corrigir e enviar de novo até ${fim}.`;
+  const impedimento = motivoDeNaoEnviar(resumo);
+  const frase = `${titulo}: ${impedimento ?? `você pode corrigir e enviar de novo até ${fim}.`}`;
   return [{ codigo, frase, link: linkDoFormulario({ convocacao, codigo }, titulo) }];
 }

@@ -25,7 +25,7 @@ export function conferenciaNaTela(
   { formularios }: ConvocacaoDaInscricaoDto,
 ): ConferenciaNaTela {
   return {
-    formularios: pedidosPorFormulario(convocacao, pedidos),
+    formularios: pedidosPorFormulario(convocacao, pedidos, formularios),
     pareceres: pareceresNaTela(pareceresPreliminares),
     prazos: prazosParaCorrigir(convocacao, formularios),
   };
