@@ -3,17 +3,19 @@
     <h2 id="titulo-lista-modelos" tabindex="-1">Modelos de documento</h2>
     <a class="btn btn--primary" routerLink="novo">Cadastrar modelo</a>
   </div>
-  <p role="status">
-    @if (carregando()) {
-      Carregando modelos de documento.
-    } @else if (!leitura().visivel() && !modelos().length) {
-      Nenhum modelo de documento {{ temFiltro() ? 'encontrado' : 'cadastrado' }}.
-    }
-  </p>
-  <ui-falha-de-leitura
-    titulo="Não foi possível carregar os modelos de documento"
-    [leitura]="leitura()"
-  />
+  <div class="panel-body">
+    <p role="status">
+      @if (carregando()) {
+        Carregando modelos de documento.
+      } @else if (!leitura().visivel() && !modelos().length) {
+        Nenhum modelo de documento {{ temFiltro() ? 'encontrado' : 'cadastrado' }}.
+      }
+    </p>
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar os modelos de documento"
+      [leitura]="leitura()"
+    />
+  </div>
   @if (!leitura().visivel() && !carregando() && modelos().length) {
     <div
       class="table-responsive table-responsive--acoes-fixas table-responsive--compacta"

@@ -34,5 +34,11 @@
   <div class="panel-head">
     <h2 id="cfg-pedido-trilha">Trilha</h2>
   </div>
-  <cfg-trilha-de-acesso [eventos]="trilha()" legenda="Trilha do pedido" />
+  @if (trilha().length === 0) {
+    <div class="panel-body">
+      <cfg-trilha-de-acesso [eventos]="trilha()" legenda="Trilha do pedido" />
+    </div>
+  } @else {
+    <cfg-trilha-de-acesso [eventos]="trilha()" legenda="Trilha do pedido" />
+  }
 </section>
