@@ -124,7 +124,11 @@ function doItem(documento: Documento, daCorrecaoPendente: boolean): Documento {
   };
 }
 
-async function simularPedidos(page: Page, guardado: FormularioComPedido): Promise<void> {
+/** Responde à página do reenvio, para quem chega a ela por dentro do portal. */
+export async function simularPedidos(
+  page: Page,
+  guardado = new FormularioComPedido(),
+): Promise<void> {
   await simularFormularioGuardado(page, guardado);
   await simularEnvioDeDocumentos(page, guardado);
   await page.route(CAMINHO_DOS_PEDIDOS, (rota) => responder(rota, guardado.responderAosPedidos()));
