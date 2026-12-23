@@ -43,7 +43,7 @@ describe('FormularioDaConvocacaoPage', () => {
     tela.remove();
   });
 
-  const texto = (elemento: Element | null = tela): string =>
+  const texto = (elemento: Element | null | undefined = tela): string =>
     elemento?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const formulario = (): Element | null => tela.querySelector('insc-formulario-do-candidato');
   const botao = (nome: string): HTMLButtonElement | undefined =>
@@ -229,6 +229,39 @@ describe('FormularioDaConvocacaoPage', () => {
     expect(texto(tela.querySelector('ui-regiao-de-aviso[aria-live="polite"]'))).toMatch(
       /^O prazo terminou e o formulário não foi enviado\. O prazo de envio/,
     );
+  });
+
+  describe('com itens pedidos de volta', () => {
+    const LINK = 'a[href$="/pedidos-de-reenvio"]';
+    const avisoDoReenvio = (): Element | undefined =>
+      [...tela.querySelectorAll('.alert')].find((a) =>
+        texto(a.querySelector('.alert__title')).startsWith('Há itens para corrigir'),
+      );
+    const anunciado = (): string =>
+      texto(tela.querySelector('ui-regiao-de-aviso[aria-live="polite"]'));
+
+    it('diz até quando corrigir, anuncia e leva aos pedidos', async () => {
+      abrirCom({ ...comEnvio(ABERTO), itensComPedidoDeReenvio: 2, itensAReenviar: 1 });
+
+      expect(texto(avisoDoReenvio())).toContain(
+        'Corrija os itens pedidos neste formulário e envie de novo até 04/02/2027, 18:00, horário de Belém.',
+      );
+      expect(texto(tela.querySelector(LINK))).toBe('Ver os pedidos de reenvio');
+      expect(tela.querySelector(LINK)?.getAttribute('href')).toBe(
+        `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/pedidos-de-reenvio`,
+      );
+      expect(anunciado()).toMatch(/^Formulário enviado\. .* Há itens para corrigir\.$/);
+      const { violations } = await axe.run(tela, { rules: { region: { enabled: false } } });
+      expect(violations).toEqual([]);
+    });
+
+    it('sem item a corrigir, não avisa', () => {
+      abrirCom({ ...comEnvio(ABERTO), itensComPedidoDeReenvio: 2, itensAReenviar: 0 });
+
+      expect(formulario()).not.toBeNull();
+      expect(avisoDoReenvio()).toBeUndefined();
+      expect(anunciado()).not.toContain('para corrigir');
+    });
   });
 
   it('ir para outra convocação lê de novo e devolve o foco ao título', () => {

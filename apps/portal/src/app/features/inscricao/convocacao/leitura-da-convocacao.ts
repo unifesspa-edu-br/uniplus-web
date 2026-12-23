@@ -24,6 +24,7 @@ import {
   ConvocacoesApi,
   type DocumentosDaInscricaoDto,
   type FormularioDaConvocacaoDto,
+  type FormularioDaConvocacaoResumoDto,
   type IdentificacaoDoFormularioDaConvocacao,
 } from '@uniplus/shared-data/selecao';
 import type { ValorJson } from '@uniplus/shared-inscricao/formulario';
@@ -56,6 +57,8 @@ export interface ConvocacaoCarregada {
   /** A pessoa foi convocada mais de uma vez: o mesmo arquivo vale para todas as convocações. */
   readonly temOutraConvocacao: boolean;
   readonly titulo: string;
+  /** O formulário como a API o resume: prazo, envio e itens pedidos de volta. */
+  readonly resumo: FormularioDaConvocacaoResumoDto;
   readonly situacao: SituacaoDoEnvio;
   readonly aceitaRascunho: boolean;
   /** Enviado nesta convocação ou em outra da mesma inscrição: não há mais rascunho. */
@@ -258,6 +261,7 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
 function doEnvio({ resumo }: FormularioDaConvocacaoDto) {
   return {
     titulo: tituloDoFormulario(resumo),
+    resumo,
     situacao: situacaoDoEnvio(resumo),
     aceitaRascunho: resumo.aceitaRascunho,
     jaEnviado: resumo.jaEnviado,
