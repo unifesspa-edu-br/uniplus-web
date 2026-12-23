@@ -28,6 +28,7 @@ const ID_DO_TITULO = 'cfg-modalidade-titulo';
 
 @Component({
   selector: 'cfg-modalidade-page',
+  host: { class: 'cfg-page' },
   standalone: true,
   providers: [ModalidadeStore, EdicaoDaModalidade],
   imports: [

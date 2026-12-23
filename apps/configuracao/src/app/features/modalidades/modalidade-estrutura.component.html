@@ -1,71 +1,87 @@
 <section class="panel" aria-labelledby="cfg-modalidade-vagas">
-  <h2 id="cfg-modalidade-vagas" tabindex="-1">Vagas</h2>
-  <ui-lista-de-dados>
-    <ng-template uiDado rotulo="Natureza legal" [valor]="modalidade().naturezaLegal.rotulo" />
-    <ng-template
-      uiDado
-      rotulo="Composição das vagas"
-      [valor]="modalidade().composicaoVagas.rotulo"
-    />
-    <ng-template
-      uiDado
-      rotulo="Origem da composição"
-      [valor]="nomeDaModalidade(modalidade().composicaoOrigem)"
-    />
-  </ui-lista-de-dados>
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-vagas" class="panel-head__title" tabindex="-1">Vagas</h2>
+  </div>
+  <div class="panel-body">
+    <ui-lista-de-dados>
+      <ng-template uiDado rotulo="Natureza legal" [valor]="modalidade().naturezaLegal.rotulo" />
+      <ng-template
+        uiDado
+        rotulo="Composição das vagas"
+        [valor]="modalidade().composicaoVagas.rotulo"
+      />
+      <ng-template
+        uiDado
+        rotulo="Origem da composição"
+        [valor]="nomeDaModalidade(modalidade().composicaoOrigem)"
+      />
+    </ui-lista-de-dados>
+  </div>
 </section>
 
 <section class="panel" aria-labelledby="cfg-modalidade-remanejamento">
-  <h2 id="cfg-modalidade-remanejamento">Remanejamento</h2>
-  <ui-lista-de-dados>
-    <ng-template
-      uiDado
-      rotulo="Regra"
-      [valor]="modalidade().remanejamento?.regra?.rotulo"
-      seVazio="Não se aplica"
-    />
-    <ng-template
-      uiDado
-      rotulo="Destino"
-      [valor]="nomeDaModalidade(modalidade().remanejamento?.destino)"
-      [seVazio]="modalidade().remanejamento ? 'Não informado' : 'Não se aplica'"
-    />
-    <ng-template
-      uiDado
-      rotulo="Par"
-      [valor]="nomeDaModalidade(modalidade().remanejamento?.par)"
-      [seVazio]="modalidade().remanejamento ? 'Não informado' : 'Não se aplica'"
-    />
-    <ng-template
-      uiDado
-      rotulo="Alternativa"
-      [valor]="nomeDaModalidade(modalidade().remanejamento?.fallback)"
-      [seVazio]="modalidade().remanejamento ? 'Não informado' : 'Não se aplica'"
-    />
-  </ui-lista-de-dados>
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-remanejamento" class="panel-head__title">Remanejamento</h2>
+  </div>
+  <div class="panel-body">
+    <ui-lista-de-dados>
+      <ng-template
+        uiDado
+        rotulo="Regra"
+        [valor]="modalidade().remanejamento?.regra?.rotulo"
+        seVazio="Não se aplica"
+      />
+      <ng-template
+        uiDado
+        rotulo="Destino"
+        [valor]="nomeDaModalidade(modalidade().remanejamento?.destino)"
+        [seVazio]="modalidade().remanejamento ? 'Não informado' : 'Não se aplica'"
+      />
+      <ng-template
+        uiDado
+        rotulo="Par"
+        [valor]="nomeDaModalidade(modalidade().remanejamento?.par)"
+        [seVazio]="modalidade().remanejamento ? 'Não informado' : 'Não se aplica'"
+      />
+      <ng-template
+        uiDado
+        rotulo="Alternativa"
+        [valor]="nomeDaModalidade(modalidade().remanejamento?.fallback)"
+        [seVazio]="modalidade().remanejamento ? 'Não informado' : 'Não se aplica'"
+      />
+    </ui-lista-de-dados>
+  </div>
 </section>
 
 <section class="panel" aria-labelledby="cfg-modalidade-quem-concorre">
-  <h2 id="cfg-modalidade-quem-concorre" tabindex="-1">Quem concorre</h2>
-  @if (recusaDosDados(); as recusa) {
-    <cfg-recusa-da-leitura naoEncontrado="Dados das regras não encontrados" [recusa]="recusa" />
-  } @else {
-    <ui-lista-de-dados>
-      <ng-template uiDado rotulo="Regra de aplicabilidade" [valor]="quemConcorre()" />
-    </ui-lista-de-dados>
-  }
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-quem-concorre" class="panel-head__title" tabindex="-1">Quem concorre</h2>
+  </div>
+  <div class="panel-body">
+    @if (recusaDosDados(); as recusa) {
+      <cfg-recusa-da-leitura naoEncontrado="Dados das regras não encontrados" [recusa]="recusa" />
+    } @else {
+      <ui-lista-de-dados>
+        <ng-template uiDado rotulo="Regra de aplicabilidade" [valor]="quemConcorre()" />
+      </ui-lista-de-dados>
+    }
+  </div>
 </section>
 
 <section class="panel" aria-labelledby="cfg-modalidade-enquadramento">
-  <h2 id="cfg-modalidade-enquadramento">Enquadramento</h2>
-  <ui-lista-de-dados>
-    <ng-template
-      uiDado
-      rotulo="Ação no indeferimento"
-      [valor]="modalidade().acaoQuandoIndeferido?.rotulo"
-      seVazio="Não se aplica"
-    />
-  </ui-lista-de-dados>
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-enquadramento" class="panel-head__title">Enquadramento</h2>
+  </div>
+  <div class="panel-body">
+    <ui-lista-de-dados>
+      <ng-template
+        uiDado
+        rotulo="Ação no indeferimento"
+        [valor]="modalidade().acaoQuandoIndeferido?.rotulo"
+        seVazio="Não se aplica"
+      />
+    </ui-lista-de-dados>
+  </div>
 </section>
 
 <p>A estrutura da modalidade é definida pelo sistema e não pode ser alterada aqui.</p>
