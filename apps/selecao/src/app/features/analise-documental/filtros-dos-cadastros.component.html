@@ -14,12 +14,14 @@
       [formControl]="modalidade"
       (escolhido)="escolherModalidade()"
     />
-    <ui-select
-      fieldLabel="Chamada"
-      placeholderText="Todas"
-      [choices]="chamadas()"
-      [formControl]="chamada"
-      (escolhido)="escolherChamada()"
-    />
+    @if (chamadas().length > 0) {
+      <ui-select
+        fieldLabel="Chamada"
+        placeholderText="Todas"
+        [choices]="chamadas()"
+        [formControl]="chamada"
+        (escolhido)="escolherChamada()"
+      />
+    }
   </div>
 </ui-filter-bar>

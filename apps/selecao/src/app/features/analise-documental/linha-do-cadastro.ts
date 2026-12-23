@@ -11,7 +11,7 @@ export interface LinhaDoCadastro {
   readonly avaliacaoId: string;
   readonly identificacao: string;
   readonly modalidade: string;
-  readonly chamada: number;
+  readonly chamada: number | string;
   readonly situacao: string;
   readonly disponivel: boolean;
   readonly reenvioParaRever: boolean;
@@ -64,14 +64,15 @@ function textosDoCadastro(
   return {
     avaliacaoId,
     modalidade: modalidade.nome,
-    chamada: chamada.numero,
+    chamada: chamada.numero ?? 'Não informada',
     situacao: situacaoEmTexto(cadastro, trabalho),
     ...nomesDaLinha(cadastro, posicao),
   };
 }
 
 function nomesDaLinha({ modalidade, chamada }: CadastroDaBancaDto, posicao: number) {
-  const descricao = `linha ${posicao}, ${modalidade.nome}, chamada ${chamada.numero}`;
+  const daChamada = chamada.numero === undefined ? '' : `, chamada ${chamada.numero}`;
+  const descricao = `linha ${posicao}, ${modalidade.nome}${daChamada}`;
   return {
     identificacao: `Linha ${posicao}`,
     descricao,
