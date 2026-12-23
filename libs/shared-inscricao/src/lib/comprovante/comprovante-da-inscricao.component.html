@@ -6,11 +6,26 @@
       rotulo="Uso do nome social"
       [valor]="c.candidato.usaNomeSocial ? 'Sim' : 'Não'"
     ></ng-template>
-    @if (c.candidato.usaNomeSocial && c.candidato.nomeSocial; as social) {
-      <ng-template uiDado rotulo="Nome social" [valor]="social"></ng-template>
-      <ng-template uiDado rotulo="Nome civil" [valor]="c.candidato.nomeCivil"></ng-template>
+    @if (c.candidato.usaNomeSocial && (c.candidato.nomeSocial || textoDoNomeAusente())) {
+      <ng-template
+        uiDado
+        rotulo="Nome social"
+        [valor]="c.candidato.nomeSocial"
+        [seVazio]="nomeVazio()"
+      ></ng-template>
+      <ng-template
+        uiDado
+        rotulo="Nome civil"
+        [valor]="c.candidato.nomeCivil"
+        [seVazio]="nomeVazio()"
+      ></ng-template>
     } @else {
-      <ng-template uiDado rotulo="Nome" [valor]="c.candidato.nomeCivil"></ng-template>
+      <ng-template
+        uiDado
+        rotulo="Nome"
+        [valor]="c.candidato.nomeCivil"
+        [seVazio]="nomeVazio()"
+      ></ng-template>
     }
     <ng-template uiDado rotulo="CPF">
       @if (cpf(); as revelavel) {

@@ -26,6 +26,7 @@ const QUEM_EMITE = 'felipe.cruz';
 const QUEM_SO_CONSULTA = 'lavinia.duarte';
 const CONSULTAR = 'selecao:inscricoes:consultar';
 const EMITIR = 'selecao:inscricoes:emitir-comprovante';
+const NOME_AUSENTE = 'Não aparece no comprovante aberto pela equipe';
 
 interface ComprovanteLido {
   readonly inscricao: {
@@ -147,6 +148,34 @@ test.describe('Comprovante da inscrição emitido pela unidade', () => {
     // A altura da folha é reduzida para o conteúdo passar de uma folha com certeza.
     const pdf = await pagina.pdf({ width: '210mm', height: '120mm', printBackground: false });
     expect(folhasDoPdf(pdf)).toBeGreaterThan(1);
+  });
+
+  test('sem o nome na resposta, a tela e o papel explicam por quê', async ({ browser }) => {
+    const pagina = await entrarComoPersona(browser, APP, QUEM_EMITE, '/dashboard');
+    // A classificação do nome varia com o cadastro do ambiente: a resposta sem ele é montada aqui.
+    await pagina.route('**/api/selecao/**/comprovantes/1', async (rota) => {
+      const resposta = await rota.fetch();
+      const corpo = await resposta.json();
+      const semNome = { nomeCivil: '', nomeSocial: null, usaNomeSocial: true };
+      await rota.fulfill({
+        response: resposta,
+        json: { ...corpo, candidato: { ...corpo.candidato, ...semNome } },
+      });
+    });
+    await pagina.goto(rotaDoComprovante);
+
+    const candidato = pagina.locator('ui-secao-de-documento', {
+      has: pagina.getByRole('heading', { name: 'Candidato', exact: true }),
+    });
+    for (const midia of ['screen', 'print'] as const) {
+      await pagina.emulateMedia({ media: midia });
+      for (const rotulo of ['Nome social', 'Nome civil']) {
+        const linha = candidato.locator('dl > div', {
+          has: pagina.getByText(rotulo, { exact: true }),
+        });
+        await expect(linha.getByText(NOME_AUSENTE)).toBeVisible();
+      }
+    }
   });
 
   test('quem só consulta as inscrições não vê a ação de emitir o comprovante', async ({
