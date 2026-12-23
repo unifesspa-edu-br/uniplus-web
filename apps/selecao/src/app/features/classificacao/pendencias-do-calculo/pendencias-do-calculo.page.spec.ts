@@ -138,15 +138,17 @@ describe('PendenciasDoCalculoPage', () => {
     expect(situacao()).toBe('');
   });
 
-  it('mostra o detalhe da recusa com uma só causa, sem lista nem paginação', async () => {
+  it('mostra o título da recusa com uma só causa, sem lista nem paginação', async () => {
     await abrir('SEM_MODALIDADE');
     await recusar(422, {
       code: 'uniplus.selecao.classificacao.inscricoes_abertas',
-      detail: 'As inscrições ainda estão abertas.',
+      title: 'Inscrições ainda abertas',
+      detail: 'O período de inscrição ainda não terminou.',
     });
 
     expect(texto()).toContain('Não é possível consultar as pendências');
-    expect(texto()).toContain('As inscrições ainda estão abertas.');
+    expect(texto()).toContain('Inscrições ainda abertas');
+    expect(texto()).not.toContain('O período de inscrição ainda não terminou.');
     expect(host().querySelector('ui-list-footer')).toBeNull();
     expect(host().querySelector('ui-falha-de-leitura [role="alert"]')).toBeNull();
   });

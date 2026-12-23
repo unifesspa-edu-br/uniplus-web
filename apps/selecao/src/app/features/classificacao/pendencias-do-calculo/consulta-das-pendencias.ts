@@ -1,9 +1,4 @@
-import {
-  STATUS_HTTP,
-  motivoDaRecusa,
-  paginaDoErro,
-  type ProblemDetails,
-} from '@uniplus/shared-core/http';
+import { STATUS_HTTP, paginaDoErro, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 
 import type { SituacaoDaLista } from '../../inscricoes/lista-de-inscricoes-por-cursor';
@@ -28,7 +23,7 @@ export function recusasDaConsulta(problema: ProblemDetails | null): readonly Rec
   if (problema?.status !== STATUS_HTTP.RECUSA_DE_NEGOCIO) return [];
   const causas = problema.errors?.length
     ? problema.errors
-    : [{ code: problema.code, message: motivoDaRecusa(problema) }];
+    : [{ code: problema.code, message: problema.title }];
   return causas.map(({ code, message }) => ({
     codigo: code,
     mensagem: message,
@@ -43,7 +38,7 @@ export function falhaDaConsulta(
 ): string | null {
   if (situacao.estado !== 'falha') return null;
   if (problema?.status === STATUS_HTTP.RECUSA_DE_NEGOCIO) return null;
-  return problema ? motivoDaRecusa(problema) : situacao.mensagem;
+  return situacao.mensagem;
 }
 
 export interface LeituraDasPendencias {
