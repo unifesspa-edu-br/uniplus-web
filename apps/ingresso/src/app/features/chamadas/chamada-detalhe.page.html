@@ -1,0 +1,21 @@
+<p><a routerLink="..">Voltar às chamadas</a></p>
+<ui-page-header [heading]="cabecalho()" [description]="fase.nomeDoProcesso()" />
+<ui-estado-da-leitura [leitura]="fase.leitura" naoEncontrada="Não encontramos este processo." />
+
+@if (fase.semFase()) {
+<p>Este processo não tem esta fase organizada em chamadas.</p>
+} @if (fase.endereco()) {
+<ui-estado-da-leitura [leitura]="leitura" naoEncontrada="Não encontramos esta chamada." />
+} @if (chamada(); as lida) {
+<dl>
+  <dt>Publicada em</dt>
+  <dd>{{ instante(lida.dataPublicacao) }}, horário de Belém</dd>
+  <dt>Envio</dt>
+  <dd>de {{ instante(lida.inicioDoEnvio) }} a {{ instante(lida.fimDoEnvio) }}, horário de Belém</dd>
+  <dt>Convocados</dt>
+  <dd>{{ lida.totalDeConvocados }}</dd>
+</dl>
+<ing-adiamentos-da-chamada [adiamentos]="lida.adiamentos" />
+@if (convocacoes(); as rota) {
+<ing-convocados-da-chamada [chamada]="rota" />
+} }

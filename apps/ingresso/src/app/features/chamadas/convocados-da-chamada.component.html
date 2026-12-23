@@ -1,0 +1,65 @@
+<section aria-labelledby="ing-convocados-titulo">
+  <h2 id="ing-convocados-titulo" tabindex="-1">Convocados</h2>
+  @if (!podeVer) {
+    <p>Sua conta não vê a lista de convocados.</p>
+  } @else {
+    <ui-estado-da-leitura [leitura]="tela.leitura" naoEncontrada="Lista não encontrada." />
+    @if (tela.exibida()) {
+      @if (lista.recomecou()) {
+        <p role="status">A lista mudou e voltou ao começo.</p>
+      }
+      <div class="table-responsive">
+        <table
+          aria-labelledby="ing-convocados-titulo"
+          [attr.aria-busy]="lista.carregando() ? 'true' : null"
+        >
+          <thead>
+            <tr>
+              <th scope="col" class="table-responsive__num">Posição</th>
+              <th scope="col">Inscrição</th>
+              <th scope="col">Curso</th>
+              <th scope="col">Modalidade</th>
+              <th scope="col">Convocado para</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (convocacao of lista.itens(); track convocacao.id) {
+              <tr>
+                <td data-label="Posição" class="table-responsive__num">{{ convocacao.posicao }}</td>
+                <td data-label="Inscrição" class="table-responsive__primary">
+                  {{ convocacao.numeroInscricao }}
+                </td>
+                <td data-label="Curso">
+                  {{ convocacao.curso.codigo }} — {{ convocacao.curso.nome }}
+                </td>
+                <td data-label="Modalidade">
+                  @if (convocacao.modalidadeCodigo) {
+                    {{ convocacao.modalidadeCodigo }} — {{ convocacao.modalidadeNome }}
+                  }
+                </td>
+                <td data-label="Convocado para">{{ convocacao.tipo.rotulo }}</td>
+                <td data-label="Situação">{{ convocacao.situacao.rotulo }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" data-label="">Nenhum convocado nesta chamada.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (tela.temAnterior() || tela.temProxima()) {
+        <ui-pager
+          navigationLabel="Páginas de convocados"
+          [statusText]="lista.itens().length + ' convocados nesta página'"
+          [hasPrevious]="tela.temAnterior()"
+          [hasNext]="tela.temProxima()"
+          [isDisabled]="lista.carregando()"
+          (previous)="lista.paginaAnterior()"
+          (next)="lista.proximaPagina()"
+        />
+      }
+    }
+  }
+</section>
