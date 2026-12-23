@@ -17,6 +17,7 @@ import {
   FileUploadComponent,
 } from '@uniplus/shared-ui/components';
 import { TagComponent } from '@uniplus/shared-ui/components';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import type { DocumentoExigido } from '../lista-de-documentos/lista-de-documentos';
 import {
   type AlvoDoEnvio,
@@ -118,7 +119,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
         [allowedMimeTypes]="regras().tiposDeMidia"
         [acceptLabel]="regras().rotulosDosFormatos.join(', ')"
         [maxSizeMb]="regras().tamanhoMaximoMb"
-        [descritoPor]="quantidadeMinima() > 1 ? idDaDica : null"
+        [descritoPor]="descricoes()"
         [permitirBaixar]="true"
         [mensagemExterna]="falhaAoBaixar() ?? erroDoServidor()"
         (arquivosEscolhidos)="enviarTodos($event)"
@@ -163,7 +164,12 @@ export class EnvioDoDocumentoComponent {
   readonly situacao = input<SituacaoDaExigencia | null>(null);
   /** Enviar vale enquanto a inscrição não está sendo enviada, inclusive na correção de uma já enviada. */
   readonly podeEnviar = input(true);
+  /** O id do texto, na tela de quem hospeda, que também descreve o envio. */
+  readonly descritoPor = input<string | null>(null);
 
+  protected readonly descricoes = computed(() =>
+    idsDeDescricao(this.descritoPor(), this.quantidadeMinima() > 1 ? this.idDaDica : null),
+  );
   protected readonly regras = computed(() =>
     regrasDoArquivo(this.formatos(), this.tamanhoMaximoBytes()),
   );

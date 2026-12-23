@@ -27,7 +27,9 @@ export {
 } from './modalidades-avaliadas';
 export {
   AGUARDE_A_VERIFICACAO,
+  chaveDaExigencia,
   documentosDoFormulario,
+  situacoesEArquivosDosDocumentos,
   type DocumentosAvaliados,
 } from './documentos-avaliados';
 export { derivadosDoSistema, type DerivadoDoSistema } from './derivados-do-sistema';
@@ -66,6 +68,7 @@ export {
   chaveDoCampoDeDocumento,
   ehCampoDeDocumento,
   detalheDoArquivoEnviado,
+  formatosDaExigencia,
   regrasDoArquivo,
   rotuloDoFormato,
   tipoDeMidiaDoArquivo,
@@ -79,6 +82,7 @@ export {
   type SituacaoDaExigencia,
   type SituacaoDoArquivo,
 } from './envio-de-documentos';
+export { EnvioDoDocumentoComponent } from './envio-do-documento';
 export { comparaComLista, ehNegacao } from './interpretador/predicado';
 
 export {

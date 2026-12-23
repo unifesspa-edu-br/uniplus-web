@@ -39,6 +39,17 @@ describe('Envio de arquivo de documento exigido', () => {
     expect(campo.getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('o texto de quem hospeda descreve o campo, junto com a quantidade pedida', () => {
+    const tela = montar({ descritoPor: 'texto-do-pedido', quantidadeMinima: 2 });
+
+    const dica = tela.querySelector('.envio-do-documento__dica') as HTMLElement;
+    const descricoes = tela
+      .querySelector('input[type="file"]')
+      ?.getAttribute('aria-describedby')
+      ?.split(' ');
+    expect(descricoes).toEqual(expect.arrayContaining(['texto-do-pedido', dica.id]));
+  });
+
   it('formato fora da lista da exigência: recusa no navegador', async () => {
     const tela = montar();
 
