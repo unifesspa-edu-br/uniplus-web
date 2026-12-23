@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -57,5 +58,24 @@ describe('página do cadastro', () => {
 
     expect(tela.texto()).toContain('Não informada');
     expect(tela.texto()).not.toContain('undefined');
+  });
+
+  it('trata como ausente a lista de documentos ou de dados que vem nula', async () => {
+    const nulos = () =>
+      cadastroAberto({ itens: null as unknown as [], dadosDeclarados: null as unknown as [] });
+    const vazios = () => cadastroAberto({ itens: undefined, dadosDeclarados: undefined });
+    const abrirCadastro = async (resposta: typeof nulos) => {
+      tela = new TelaDoCadastro(CadastroDaBancaPage, resposta, [
+        { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+      ]);
+      await tela.abrir();
+      return tela.texto();
+    };
+
+    const esperado = await abrirCadastro(vazios);
+    tela.desmontar();
+    TestBed.resetTestingModule();
+
+    expect(await abrirCadastro(nulos)).toBe(esperado);
   });
 });

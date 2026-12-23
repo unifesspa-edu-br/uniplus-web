@@ -30,7 +30,7 @@
       @if (!dadosNaAcao()) {
         <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" />
       }
-      @if (cadastro.itens === undefined) {
+      @if (!cadastro.itens) {
         <p>Os documentos deste cadastro ainda não estão disponíveis para consulta.</p>
       } @else if (cadastro.itens.length === 0) {
         <p>
