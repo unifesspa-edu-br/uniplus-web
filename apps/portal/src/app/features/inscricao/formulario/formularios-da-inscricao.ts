@@ -16,6 +16,9 @@ import { type ContaDoCandidato, respostasIniciaisDoNomeSocial } from './resposta
 type Ocorrencias = NonNullable<SimulacaoDoFormulario['grupos']>;
 type Respostas = Readonly<Record<string, ValorJson>>;
 
+/** O que o servidor já gravou do preenchimento, de todos os formulários juntos. */
+type PreenchimentoGravado = Pick<InscricaoDto['formulario'], 'respostas' | 'grupos' | 'aceites'>;
+
 /**
  * Um formulário obrigatório da inscrição como a tela o recebe: o que a API publica e o que a inscrição
  * já gravou dele. As respostas de partida são só as que ele mesmo coleta: nenhum formulário parte da
@@ -43,60 +46,63 @@ function soDosCodigos<T>(
 
 function respostasDoFormulario(
   formulario: FormularioApresentadoDoProcessoDto,
-  inscricao: InscricaoDto,
+  gravado: PreenchimentoGravado,
 ): Respostas {
   const codigos = new Set(formulario.formulario.coleta.itens.map((i) => i.dadoCodigo));
-  return soDosCodigos(inscricao.formulario.respostas as Respostas, codigos);
+  return soDosCodigos(gravado.respostas as Respostas, codigos);
 }
 
 function gruposDoFormulario(
   formulario: FormularioApresentadoDoProcessoDto,
-  inscricao: InscricaoDto,
+  gravado: PreenchimentoGravado,
 ): Ocorrencias {
   const codigos = new Set(formulario.formulario.coleta.grupos.map((g) => g.codigo));
-  return soDosCodigos(inscricao.formulario.grupos as Ocorrencias, codigos);
+  return soDosCodigos(gravado.grupos as Ocorrencias, codigos);
 }
 
 function partidaDoFormulario(
   formulario: FormularioApresentadoDoProcessoDto,
-  inscricao: InscricaoDto,
+  gravado: PreenchimentoGravado,
   conta: ContaDoCandidato | null,
 ): MunicipiosSeparados {
-  const gravadas = respostasDoFormulario(formulario, inscricao);
+  const gravadas = respostasDoFormulario(formulario, gravado);
   return separarMunicipiosGravados(formulario.formulario, {
     respostas: { ...respostasIniciaisDoNomeSocial(conta, gravadas, formulario), ...gravadas },
-    grupos: gruposDoFormulario(formulario, inscricao),
+    grupos: gruposDoFormulario(formulario, gravado),
   });
 }
 
 function termosAceitosDe(
   formulario: FormularioApresentadoDoProcessoDto,
-  inscricao: InscricaoDto,
+  gravado: PreenchimentoGravado,
 ): string[] {
-  return inscricao.formulario.aceites
+  return gravado.aceites
     .filter((aceite) => aceite.formularioCodigo === formulario.codigo)
     .map((aceite) => aceite.codigo);
 }
 
-/** O formulário da lista com a partida que a inscrição gravada dá a ele, e só a dele. */
+/** O formulário da lista com a partida que o preenchimento gravado dá a ele, e só a dele. */
 export function formularioCarregado(
   formulario: FormularioApresentadoDoProcessoDto,
-  inscricao: InscricaoDto,
+  gravado: PreenchimentoGravado,
   conta: ContaDoCandidato | null,
 ): FormularioCarregado {
-  const partida = partidaDoFormulario(formulario, inscricao, conta);
+  const partida = partidaDoFormulario(formulario, gravado, conta);
   return {
     formulario,
-    gravado: partidaDoFormulario(formulario, inscricao, null),
+    gravado: partidaDoFormulario(formulario, gravado, null),
     inicial: { respostas: partida.respostas, grupos: partida.grupos },
-    ...termosDaCarga(formulario, inscricao),
+    ...termosDaCarga(formulario, gravado),
     municipiosGravados: partida.gravados,
     municipiosSemNome: partida.semNome,
   };
 }
 
-function termosDaCarga(formulario: FormularioApresentadoDoProcessoDto, inscricao: InscricaoDto) {
-  const termos = termosAceitosDe(formulario, inscricao);
+function termosDaCarga(
+  formulario: FormularioApresentadoDoProcessoDto,
+  gravado: PreenchimentoGravado,
+) {
+  const termos = termosAceitosDe(formulario, gravado);
   return { termosGravados: termos, termosAceitos: termos };
 }
 

@@ -232,7 +232,7 @@ export class LeituraDaInscricao {
     const base = this.baseDaComparacao();
     if (!base) return;
     const formularios = base.formularios.map((f) =>
-      formularioCarregado(f.formulario, inscricao, this.usuario.user()),
+      formularioCarregado(f.formulario, inscricao.formulario, this.usuario.user()),
     );
     this.baseDaComparacao.set(inscricaoCarregada(inscricao, formularios));
   }
@@ -272,7 +272,7 @@ export class LeituraDaInscricao {
     formularios: readonly FormularioApresentadoDoProcessoDto[],
   ): void {
     const conta = this.usuario.user();
-    const carregados = formularios.map((f) => formularioCarregado(f, inscricao, conta));
+    const carregados = formularios.map((f) => formularioCarregado(f, inscricao.formulario, conta));
     const gravada = inscricaoCarregada(inscricao, carregados);
     this.baseDaComparacao.set(gravada);
     const carga = this.reaplicarEdicoesPendentes(gravada);

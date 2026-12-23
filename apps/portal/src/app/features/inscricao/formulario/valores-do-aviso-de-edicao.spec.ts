@@ -9,7 +9,7 @@ import {
   valoresDoGrupoDoAviso,
 } from './valores-do-aviso-de-edicao';
 
-const formulario = formularioCarregado(formularioComGrupo(), inscricao({}), null);
+const formulario = formularioCarregado(formularioComGrupo(), inscricao({}).formulario, null);
 const aviso: AvisoDeEdicao = {
   formularioCodigo: 'INSCRICAO',
   codigo: 'FAMILIA',
