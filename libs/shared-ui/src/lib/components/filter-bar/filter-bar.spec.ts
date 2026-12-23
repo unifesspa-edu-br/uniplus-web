@@ -36,6 +36,15 @@ describe('FilterBarComponent', () => {
     expect(() => fixture.detectChanges()).toThrow();
   });
 
+  it('sem busca, não desenha o campo de texto', () => {
+    const { fixture, getWrapperEl } = setup();
+    fixture.componentRef.setInput('ariaLabel', 'Filtrar cadastros');
+    fixture.componentRef.setInput('comBusca', false);
+    fixture.detectChanges();
+
+    expect(getWrapperEl().querySelector('input')).toBeNull();
+  });
+
   it('é publicado pelo entrypoint primário de shared-ui', () => {
     expect(PublicFilterBarComponent).toBe(FilterBarComponent);
   });
