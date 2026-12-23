@@ -390,3 +390,4 @@ export { apuracaoDaHomologacaoRequest } from './apuracao-da-homologacao.request'
 export { IdentificadoresDaApuracaoApi } from './identificadores-da-apuracao.api';
 export { CalculosDaClassificacaoApi } from './calculos-da-classificacao.api';
 export * from './calculos-da-classificacao.contrato';
+export * from './pendencias-do-calculo.request';
