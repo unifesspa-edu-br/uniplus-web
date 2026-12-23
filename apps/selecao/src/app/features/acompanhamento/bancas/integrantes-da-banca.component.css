@@ -22,3 +22,18 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* Sem aviso, a região continua na página para anunciar o próximo, sem abrir um vão na coluna. */
+.integrantes__avisos:empty {
+  position: absolute;
+}
+
+.integrantes__avisos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.integrantes__avisos .alert__msg {
+  margin: 0;
+}

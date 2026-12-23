@@ -93,8 +93,8 @@ export const casos = [
   },
   {
     nome: 'substituir',
-    abrir: 'Registrar substituição da presidência',
-    seletor: 'sel-substituir-presidencia-dialog',
+    abrir: 'Registrar substituição',
+    seletor: 'sel-registrar-substituicao-dialog',
     botao: 'Registrar substituição',
     rota: '/substituicoes',
     preencher: substituir,

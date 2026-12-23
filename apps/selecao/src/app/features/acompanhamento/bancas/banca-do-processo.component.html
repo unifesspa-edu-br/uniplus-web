@@ -49,7 +49,7 @@
           (confirmar)="confirmando.set(true)"
           (retirar)="retirar($event)"
           (revogar)="revogando.set($event)"
-          (substituir)="substituindo.set(true)"
+          (substituir)="abrirSubstituicao($event)"
           (anteciparFim)="encerrando.set($event)"
         />
       }
@@ -71,9 +71,10 @@
         [(designacao)]="revogando"
         (atualizar)="lerDeNovo()"
       />
-      <sel-substituir-presidencia-dialog
+      <sel-registrar-substituicao-dialog
         [local]="banca().local"
         [composicao]="lida"
+        [dadosIniciais]="dadosDaSubstituicao()"
         [(aberto)]="substituindo"
         (atualizar)="lerDeNovo()"
       />
@@ -82,15 +83,7 @@
         [visible]="alvo !== null"
         (visibleChange)="encerrando.set(null)"
         heading="Encerrar a substituição antes do prazo"
-        [message]="
-          alvo === null
-            ? ''
-            : 'Encerrar agora a substituição de ' +
-              nomeDe(lida, alvo.designacaoSubstituidaId) +
-              ' por ' +
-              nomeDe(lida, alvo.designacaoSubstitutaId) +
-              '? A presidência volta a quem foi substituído na hora.'
-        "
+        [message]="alvo === null ? '' : mensagemDoEncerramento(lida, alvo)"
         confirmLabel="Encerrar substituição"
         confirmVariant="danger"
         (confirmed)="encerrarAntes()"

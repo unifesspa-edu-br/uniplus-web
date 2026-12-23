@@ -22,16 +22,69 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
 import { AcoesDaComposicao } from './acoes-da-composicao';
 import type { BancaDoProcesso } from './bancas-do-processo';
 import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialog.component';
 import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
 import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
 import { LeituraDaComposicao } from './leitura-da-composicao';
+import { substituicoesQueSeguemNoLugarDoVice } from './lugar-do-vice';
+import type { DadosDaSubstituicao } from './pedidos-da-composicao';
 import { TEXTOS_DAS_RECUSAS_DA_COMPOSICAO } from './recusas-da-composicao';
 import { RevogarDesignacaoDialogComponent } from './revogar-designacao-dialog.component';
-import { SubstituirPresidenciaDialogComponent } from './substituir-presidencia-dialog.component';
-import { PESSOA_SEM_NOME, nomeDaDesignacao, quantosEmMontagem } from './situacao-da-composicao';
+import { RegistrarSubstituicaoDialogComponent } from './registrar-substituicao-dialog.component';
+import {
+  PESSOA_SEM_NOME,
+  nomeDaDesignacao,
+  quantosEmMontagem,
+  substituicaoEmCurso,
+} from './situacao-da-composicao';
+
+/** O que quem encerra antes precisa saber sobre o lugar do vice, que não se encerra junto. */
+function avisosDoLugarDoVice(
+  composicao: ComposicaoDaBancaDto,
+  alvo: SubstituicaoNaBancaDto,
+): readonly string[] {
+  const seguem = substituicoesQueSeguemNoLugarDoVice(composicao, alvo);
+  if (seguem.length === 0) return [];
+  const jaComecou = substituicaoEmCurso(composicao, alvo);
+  const frases = seguem.map((item) => fraseDoLugarDoVice(composicao, item, jaComecou));
+  const quais = seguem.length === 1 ? 'essa substituição' : 'essas substituições';
+  const finalidade = jaComecou ? 'Para que volte a atuar' : 'Para que não seja substituído';
+  return [...frases, `${finalidade}, encerre também ${quais}.`];
+}
+
+function fraseDoLugarDoVice(
+  composicao: ComposicaoDaBancaDto,
+  item: SubstituicaoNaBancaDto,
+  jaComecou: boolean,
+): string {
+  const nome = (id: string) => nomeDaDesignacao(composicao, id, PESSOA_SEM_NOME);
+  const vice = nome(item.designacaoSubstituidaId);
+  const suplente = nome(item.designacaoSubstitutaId);
+  const fim = instanteLegivel(item.encerradaEm);
+  return jaComecou
+    ? `${vice} continua substituído por ${suplente} até ${fim} e não atua.`
+    : `A substituição de ${vice} por ${suplente}, até ${fim}, continua registrada.`;
+}
+
+function mensagemDoEncerramento(
+  composicao: ComposicaoDaBancaDto,
+  alvo: SubstituicaoNaBancaDto,
+): string {
+  const nome = (id: string) => nomeDaDesignacao(composicao, id, PESSOA_SEM_NOME);
+  const substituida = nome(alvo.designacaoSubstituidaId);
+  // A que ainda não começou é cancelada: ninguém saiu da banca para voltar a ela.
+  const efeito = substituicaoEmCurso(composicao, alvo)
+    ? `${substituida} volta a atuar na banca na hora.`
+    : 'Ela ainda não começou e deixa de valer.';
+  return [
+    `Encerrar agora a substituição de ${substituida} por ${nome(alvo.designacaoSubstitutaId)}?`,
+    efeito,
+    ...avisosDoLugarDoVice(composicao, alvo),
+  ].join(' ');
+}
 
 /**
  * Uma banca do processo: o nome, o recorte e, ao abrir, a composição. A composição só é pedida
@@ -49,8 +102,8 @@ import { PESSOA_SEM_NOME, nomeDaDesignacao, quantosEmMontagem } from './situacao
     FalhaDeLeituraComponent,
     IncluirIntegranteDialogComponent,
     IntegrantesDaBancaComponent,
+    RegistrarSubstituicaoDialogComponent,
     RevogarDesignacaoDialogComponent,
-    SubstituirPresidenciaDialogComponent,
     SpinnerComponent,
   ],
   providers: [LeituraDaComposicao, AcoesDaComposicao],
@@ -70,6 +123,7 @@ export class BancaDoProcessoComponent {
   protected readonly incluindo = signal(false);
   protected readonly confirmando = signal(false);
   protected readonly substituindo = signal(false);
+  protected readonly dadosDaSubstituicao = signal<Partial<DadosDaSubstituicao>>({});
   protected readonly encerrando = signal<SubstituicaoNaBancaDto | null>(null);
   protected readonly revogando = signal<DesignacaoDaComposicaoDto | null>(null);
   private readonly permissoes = inject(PermissoesService);
@@ -119,16 +173,18 @@ export class BancaDoProcessoComponent {
   }
 
   protected readonly emMontagem = quantosEmMontagem;
+  protected readonly mensagemDoEncerramento = mensagemDoEncerramento;
+
+  protected abrirSubstituicao(dados: Partial<DadosDaSubstituicao>): void {
+    this.dadosDaSubstituicao.set(dados);
+    this.substituindo.set(true);
+  }
 
   protected async encerrarAntes(): Promise<void> {
     const alvo = this.encerrando();
     if (alvo === null) return;
     const resultado = await this.acoes.anteciparFim(this.banca().local, alvo.id);
     if (!resultado.descartado) this.lerDeNovo();
-  }
-
-  protected nomeDe(composicao: ComposicaoDaBancaDto, designacaoId: string): string {
-    return nomeDaDesignacao(composicao, designacaoId, PESSOA_SEM_NOME);
   }
 
   protected async retirar(designacaoId: string): Promise<void> {

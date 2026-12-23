@@ -23,16 +23,44 @@ function ehPresidenciaTitular(designacao: DesignacaoDaComposicaoDto): boolean {
   );
 }
 
-function substituicaoEmCurso(
+/** A designação de identificador dado, quando ela consta na composição. */
+export function designacaoDe(
   composicao: ComposicaoDaBancaDto,
-  presidencia: DesignacaoDaComposicaoDto,
-): SubstituicaoNaBancaDto | undefined {
+  designacaoId: string,
+): DesignacaoDaComposicaoDto | undefined {
+  return composicao.designacoes.find((item) => item.designacaoId === designacaoId);
+}
+
+/** A substituição vale na hora em que a API consultou. */
+export function substituicaoEmCurso(
+  composicao: ComposicaoDaBancaDto,
+  substituicao: SubstituicaoNaBancaDto,
+): boolean {
   const agora = Date.parse(composicao.consultadaEm);
+  return (
+    Date.parse(substituicao.iniciadaEm) <= agora && agora < Date.parse(substituicao.encerradaEm)
+  );
+}
+
+/**
+ * A substituição ainda produz efeito depois da consulta: não terminou nem foi cancelada antes de
+ * começar, caso em que a API a devolve com o fim igual ao início.
+ */
+export function substituicaoAindaTemEfeito(
+  composicao: ComposicaoDaBancaDto,
+  substituicao: SubstituicaoNaBancaDto,
+): boolean {
+  const fim = Date.parse(substituicao.encerradaEm);
+  return fim > Date.parse(composicao.consultadaEm) && fim > Date.parse(substituicao.iniciadaEm);
+}
+
+function substituicaoEmCursoDe(
+  composicao: ComposicaoDaBancaDto,
+  substituidaId: string,
+): SubstituicaoNaBancaDto | undefined {
   return composicao.substituicoes.find(
     (item) =>
-      item.designacaoSubstituidaId === presidencia.designacaoId &&
-      Date.parse(item.iniciadaEm) <= agora &&
-      agora < Date.parse(item.encerradaEm),
+      item.designacaoSubstituidaId === substituidaId && substituicaoEmCurso(composicao, item),
   );
 }
 
@@ -46,7 +74,7 @@ export function presidenciaNoMomento(
 ): PresidenciaNoMomento | null {
   const presidencia = composicao.designacoes.find(ehPresidenciaTitular);
   if (presidencia === undefined) return null;
-  const substituicao = substituicaoEmCurso(composicao, presidencia);
+  const substituicao = substituicaoEmCursoDe(composicao, presidencia.designacaoId);
   if (substituicao === undefined) return { nome: presidencia.nome, porSubstituicao: false };
   return {
     nome: nomeDaDesignacao(composicao, substituicao.designacaoSubstitutaId, null),
@@ -99,8 +127,7 @@ export function nomeDaDesignacao<T extends string | null>(
   designacaoId: string,
   semNome: T,
 ): string | T {
-  const designacao = composicao.designacoes.find((item) => item.designacaoId === designacaoId);
-  return designacao?.nome ?? semNome;
+  return designacaoDe(composicao, designacaoId)?.nome ?? semNome;
 }
 
 /** Quem ainda está em montagem: pode ser retirado e passa a valer com a confirmação. */

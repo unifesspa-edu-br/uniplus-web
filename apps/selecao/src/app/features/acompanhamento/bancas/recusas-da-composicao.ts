@@ -43,17 +43,16 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
   designacao_ja_registrada:
     'Esta designação já foi confirmada e não pode ser retirada. Para encerrá-la, use a revogação.',
   periodo_sobreposto:
-    'O período se sobrepõe ao de outra substituição já registrada. Escolha um período que não coincida com o dela.',
+    'Uma das duas pessoas já consta em outra substituição nesse período. Confira as substituições registradas e ajuste as datas.',
   periodo_fora_da_vigencia:
     'O período da substituição está fora da vigência da designação. Ajuste as datas de início e de fim.',
   periodo_da_substituicao_invalido:
     'O fim da substituição precisa ser posterior ao início. Corrija as datas.',
   substituida_nao_e_titular:
-    'Só se substitui a presidência de quem é titular, com designação confirmada e vigente. Escolha outra designação.',
+    'Só se substitui titular com designação confirmada. Escolha outra pessoa.',
   forma_da_substituta_invalida:
     'Indique quem substitui de uma só forma: uma designação que já existe, ou os dados de um suplente novo da portaria.',
-  substituta_nao_e_vice:
-    'Quem substitui precisa ser a vice-presidência vigente da banca. Escolha a designação da vice-presidência.',
+  substituta_nao_e_vice: 'A presidência só é substituída pelo vice com designação confirmada.',
   substituta_nao_e_suplente:
     'Quem substitui precisa ser suplente da banca, com designação confirmada e vigente. Escolha outro suplente.',
   atua_em_banca_paralela_no_periodo:

@@ -124,7 +124,9 @@ export function cpfForaDoNavegador(espioes: ReturnType<typeof vi.spyOn>[]): bool
   return ![...guardado, ...escrito].some((texto) => texto.includes(CPF_FICTICIO));
 }
 
-export async function violacoesDeAcessibilidade(fixture: DialogoDeInclusao): Promise<unknown[]> {
+export async function violacoesDeAcessibilidade(
+  fixture: ComponentFixture<unknown>,
+): Promise<unknown[]> {
   const resultado = await axe.run(fixture.nativeElement as HTMLElement, {
     rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
   });

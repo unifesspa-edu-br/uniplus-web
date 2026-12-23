@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -33,8 +34,13 @@ import {
 } from './campo-de-data-e-hora.component';
 import { EnviosDasBancas } from './envios-das-bancas';
 import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
-import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-substituicao';
-import { pedidoDeSubstituicao } from './pedidos-da-composicao';
+import {
+  dicaSemQuemSubstitua,
+  ehPresidencia,
+  opcoesDeQuemSeSubstitui,
+  opcoesDeQuemSubstitui,
+} from './opcoes-da-substituicao';
+import { type DadosDaSubstituicao, pedidoDeSubstituicao } from './pedidos-da-composicao';
 import type { RetidoDaSubstituicao } from './pedidos-incertos-da-composicao';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import {
@@ -68,11 +74,12 @@ const INFORME: Readonly<Record<CampoDoFormulario, string>> = {
 let semente = 0;
 
 /**
- * Registra a substituição da presidência por um período: durante ele, quem substitui responde pela
- * banca. A API confere quem pode substituir quem e o período, e cada recusa é dita aqui.
+ * Registra a substituição de um titular por um período: durante ele, quem substitui atua no lugar
+ * da pessoa substituída. A API confere quem pode substituir quem e o período, e cada recusa é dita
+ * aqui.
  */
 @Component({
-  selector: 'sel-substituir-presidencia-dialog',
+  selector: 'sel-registrar-substituicao-dialog',
   standalone: true,
   imports: [
     IndisponivelPeloMotivoDirective,
@@ -85,16 +92,17 @@ let semente = 0;
     TextareaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './substituir-presidencia-dialog.component.html',
+  templateUrl: './registrar-substituicao-dialog.component.html',
 })
-export class SubstituirPresidenciaDialogComponent {
-  protected readonly fraseDaOperacao =
-    'Aguarde o registro da substituição da presidência terminar.';
+export class RegistrarSubstituicaoDialogComponent {
+  protected readonly fraseDaOperacao = 'Aguarde o registro da substituição terminar.';
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
 
   readonly local = input.required<LocalDaBanca>();
   readonly composicao = input.required<ComposicaoDaBancaDto>();
+  /** O que o formulário já traz preenchido ao abrir sem pedido pendente. */
+  readonly dadosIniciais = input<Partial<DadosDaSubstituicao>>({});
   readonly aberto = model(false);
   /** A composição pode ter mudado: quem a mostra deve lê-la de novo. */
   readonly atualizar = output<void>();
@@ -107,7 +115,7 @@ export class SubstituirPresidenciaDialogComponent {
   private readonly envios = inject(EnviosDasBancas);
   protected readonly pedidoIncerto = computed(() => this.envios.daBanca(this.local()).substituicao);
   protected readonly envio = computed(() => this.pedidoIncerto().envio);
-  protected readonly idDoCorpo = `sel-substituir-presidencia-${++semente}`;
+  protected readonly idDoCorpo = `sel-registrar-substituicao-${++semente}`;
   protected readonly dicaDoMotivo = textoDoLimite(LIMITE_DO_MOTIVO);
   protected readonly conferido = signal(false);
   protected readonly recusa = computed(() => recusaVista(this.envio().recusa(), CAMPO_DA_RECUSA));
@@ -115,11 +123,6 @@ export class SubstituirPresidenciaDialogComponent {
     () =>
       this.pedidoIncerto().pendente()?.opcoesDeQuemSeSubstitui ??
       opcoesDeQuemSeSubstitui(this.composicao()),
-  );
-  protected readonly quemSubstitui = computed(
-    () =>
-      this.pedidoIncerto().pendente()?.opcoesDeQuemSubstitui ??
-      opcoesDeQuemSubstitui(this.composicao()),
   );
   protected readonly form = new FormGroup({
     substituida: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -131,6 +134,25 @@ export class SubstituirPresidenciaDialogComponent {
       validators: [Validators.required, Validators.maxLength(LIMITE_DO_MOTIVO)],
     }),
   });
+
+  private readonly substituidaId = toSignal(this.form.controls.substituida.valueChanges, {
+    initialValue: '',
+  });
+  protected readonly quemSubstitui = computed(
+    () =>
+      this.pedidoIncerto().pendente()?.opcoesDeQuemSubstitui ??
+      opcoesDeQuemSubstitui(this.composicao(), this.substituidaId()),
+  );
+  protected readonly dicaDeQuemSubstitui = computed(() =>
+    this.pedidoIncerto().pendente()
+      ? ''
+      : dicaSemQuemSubstitua(this.composicao(), this.substituidaId()),
+  );
+  protected readonly dicaDeQuemSeSubstitui = computed(() =>
+    ehPresidencia(this.composicao(), this.substituidaId())
+      ? 'Depois deste registro, registre também quem ocupa o lugar do vice.'
+      : '',
+  );
 
   constructor() {
     effect(() => {
@@ -150,6 +172,13 @@ export class SubstituirPresidenciaDialogComponent {
     const local =
       this.conferido() && this.form.controls[campo].invalid ? this.erroLocal(campo) : '';
     return erroDoCampo(this.recusa(), campo, local);
+  }
+
+  protected descartarSubstitutaQueNaoServe(): void {
+    const substituta = this.form.controls.substituta;
+    if (!this.quemSubstitui().some((opcao) => opcao.value === substituta.value)) {
+      substituta.reset();
+    }
   }
 
   protected cancelar(): void {
@@ -215,7 +244,7 @@ export class SubstituirPresidenciaDialogComponent {
   }
 
   private limpar(): void {
-    this.form.reset();
+    this.form.reset(this.dadosIniciais());
     this.conferido.set(false);
   }
 
