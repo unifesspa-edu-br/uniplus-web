@@ -71,7 +71,7 @@
       <ptl-convites-da-inscricao
         [processoId]="inscricao.processoId"
         [destinoDoFoco]="titulo"
-        (convocada)="anuncioDasConvocacoes.registrar(inscricao)"
+        (convocada)="anuncioDasConvocacoes.registrar(inscricao, $event)"
       />
       }
     </div>
@@ -97,7 +97,7 @@
     <ptl-convites-da-inscricao
       [processoId]="inscricao.processoId"
       [destinoDoFoco]="titulo"
-      (convocada)="anuncioDasConvocacoes.registrar(inscricao)"
+      (convocada)="anuncioDasConvocacoes.registrar(inscricao, $event)"
     />
     } @if (acoesDe(inscricao).length > 0) {
     <div class="card__footer inscricao-card__rodape">

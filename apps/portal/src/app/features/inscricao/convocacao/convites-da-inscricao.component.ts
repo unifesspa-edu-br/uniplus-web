@@ -14,6 +14,7 @@ import { type Observable, catchError, map, of } from 'rxjs';
 import { type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import { type ConvocacaoDaInscricaoDto, ConvocacoesApi } from '@uniplus/shared-data/selecao';
 import {
+  AlertComponent,
   DadoDirective,
   FalhaDeLeituraComponent,
   ListaDeDadosComponent,
@@ -34,7 +35,13 @@ type LeituraDosConvites =
 @Component({
   selector: 'ptl-convites-da-inscricao',
   standalone: true,
-  imports: [DadoDirective, FalhaDeLeituraComponent, ListaDeDadosComponent, RouterLink],
+  imports: [
+    AlertComponent,
+    DadoDirective,
+    FalhaDeLeituraComponent,
+    ListaDeDadosComponent,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './convites-da-inscricao.component.html',
   styleUrl: './convites-da-inscricao.component.css',
@@ -48,8 +55,11 @@ export class ConvitesDaInscricaoComponent {
   readonly processoId = input.required<string>();
   /** Recebe o foco quando a nova tentativa dá certo, porque o aviso sai da tela com o botão. */
   readonly destinoDoFoco = input.required<HTMLElement>();
-  /** A leitura trouxe convocação; quem mostra a lista é que a anuncia ao leitor de tela. */
-  readonly convocada = output<void>();
+  /**
+   * A leitura trouxe convocação, com este total de itens a corrigir; quem mostra a lista é que a
+   * anuncia ao leitor de tela.
+   */
+  readonly convocada = output<number>();
 
   private readonly leitura = rxResource({
     params: () => this.processoId(),
@@ -75,7 +85,11 @@ export class ConvitesDaInscricaoComponent {
 
   constructor() {
     effect(() => {
-      if (this.convites().length > 0) this.convocada.emit();
+      const convites = this.convites();
+      if (convites.length === 0) return;
+      const somar = (total: number, { reenvio }: ConviteDaConvocacao): number =>
+        total + (reenvio?.itensAReenviar ?? 0);
+      this.convocada.emit(convites.reduce(somar, 0));
     });
   }
 
