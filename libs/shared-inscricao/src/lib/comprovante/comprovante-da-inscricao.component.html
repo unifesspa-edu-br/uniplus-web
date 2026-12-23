@@ -1,86 +1,14 @@
 @let c = comprovante();
-<ui-secao-de-documento titulo="Candidato" largura="inteira">
-  <ui-lista-de-dados variante="em-linha">
-    <ng-template
-      uiDado
-      rotulo="Uso do nome social"
-      [valor]="c.candidato.usaNomeSocial ? 'Sim' : 'Não'"
-    ></ng-template>
-    @if (c.candidato.usaNomeSocial && (c.candidato.nomeSocial || textoDoNomeAusente())) {
-      <ng-template
-        uiDado
-        rotulo="Nome social"
-        [valor]="c.candidato.nomeSocial"
-        [seVazio]="nomeVazio()"
-      ></ng-template>
-      <ng-template
-        uiDado
-        rotulo="Nome civil"
-        [valor]="c.candidato.nomeCivil"
-        [seVazio]="nomeVazio()"
-      ></ng-template>
-    } @else {
-      <ng-template
-        uiDado
-        rotulo="Nome"
-        [valor]="c.candidato.nomeCivil"
-        [seVazio]="nomeVazio()"
-      ></ng-template>
-    }
-    <ng-template uiDado rotulo="CPF">
-      @if (cpf(); as revelavel) {
-        <ui-dado-revelavel rotulo="CPF" [dado]="revelavel" papel="completo" />
-      } @else {
-        {{ c.candidato.cpfMascarado }}
-      }
-    </ng-template>
-  </ui-lista-de-dados>
-</ui-secao-de-documento>
-<ui-secao-de-documento [titulo]="c.processo.nomeDoProcesso" largura="inteira">
-  <p class="u-body-sm u-no-print">Universidade Federal do Sul e Sudeste do Pará</p>
-  <p class="u-body-sm">
-    @if (c.processo.identificadorDoProcesso; as identificador) {
-      Processo {{ identificador }} ·
-    }
-    {{ c.processo.unidadeAdministradora }}
-  </p>
-  <ui-lista-de-dados variante="destaque">
-    <ng-template
-      uiDado
-      rotulo="Número da inscrição"
-      [valor]="c.inscricao.envio.numeroInscricao"
-    ></ng-template>
-    <ng-template uiDado rotulo="Situação">
-      @if (c.inscricao.cancelamento) {
-        <ui-tag variant="danger" [dot]="true">Inscrição cancelada</ui-tag>
-      } @else if (c.inscricao.vale) {
-        <ui-tag variant="success" [dot]="true">Válido</ui-tag>
-      } @else {
-        <ui-tag variant="neutral" [dot]="true">Substituído</ui-tag>
-      }
-    </ng-template>
-    <ng-template uiDado rotulo="Enviado em">
-      <time [attr.datetime]="c.inscricao.envio.enviadoEm">{{ enviadoEm() }}</time>
-    </ng-template>
-  </ui-lista-de-dados>
-  <nav aria-label="Envios desta inscrição">
-    <p class="u-body-sm">
-      Envio {{ c.inscricao.numero }} de {{ c.inscricao.total }}
-      @if (c.inscricao.numeroAnterior; as anterior) {
-        <span class="u-no-print">
-          ·
-          <a [routerLink]="rotaDoEnvio()(anterior)">‹ Envio anterior</a>
-        </span>
-      }
-      @if (c.inscricao.numeroSeguinte; as seguinte) {
-        <span class="u-no-print">
-          ·
-          <a [routerLink]="rotaDoEnvio()(seguinte)">Envio seguinte ›</a>
-        </span>
-      }
-    </p>
-  </nav>
-</ui-secao-de-documento>
+<insc-candidato-do-comprovante
+  [candidato]="c.candidato"
+  [textoDoNomeAusente]="textoDoNomeAusente()"
+/>
+<insc-identificacao-do-envio
+  [processo]="c.processo"
+  [inscricao]="c.inscricao"
+  [rotaDoEnvio]="rotaDoEnvio()"
+  rotuloDosEnvios="Envios desta inscrição"
+/>
 
 @if (c.inscricao.cancelamento; as cancelamento) {
   <ui-secao-de-documento titulo="Cancelamento" largura="inteira">
@@ -137,95 +65,11 @@
   }
 </ui-secao-de-documento>
 
-@if (c.formulario.secoes.length > 0 || c.formulario.derivados.length > 0) {
-  <ui-secao-de-documento titulo="Respostas da inscrição" largura="inteira">
-    @for (secao of c.formulario.secoes; track $index) {
-      <ui-secao-de-documento
-        [titulo]="secao.titulo ?? 'Outras informações'"
-        [nivel]="3"
-        quebraDePagina="permitida"
-      >
-        @if (secao.itens.length > 0) {
-          <insc-itens-do-comprovante [itens]="secao.itens" />
-        }
-        @for (grupo of secao.grupos; track grupo.codigo) {
-          <ui-secao-de-documento [titulo]="grupo.rotulo" [nivel]="4" largura="inteira">
-            @for (ocorrencia of grupo.ocorrencias; track ocorrencia.id) {
-              <ui-secao-de-documento [titulo]="ocorrencia.titulo" [nivel]="5">
-                <insc-itens-do-comprovante [itens]="ocorrencia.itens" [colunas]="1" />
-              </ui-secao-de-documento>
-            }
-          </ui-secao-de-documento>
-        }
-      </ui-secao-de-documento>
-    }
-    @if (c.formulario.derivados.length > 0) {
-      <ui-secao-de-documento titulo="Calculado pelo sistema" [nivel]="3" quebraDePagina="permitida">
-        <insc-itens-do-comprovante [itens]="c.formulario.derivados" />
-      </ui-secao-de-documento>
-    }
-  </ui-secao-de-documento>
-}
-@if (documentos().length > 0) {
-  <ui-secao-de-documento titulo="Documentos enviados" largura="inteira">
-    @for (documento of documentos(); track $index) {
-      <ui-secao-de-documento [titulo]="documento.nome" [nivel]="3">
-        <ui-lista-de-dados [colunas]="2">
-          @if (documento.integrante; as integrante) {
-            <ng-template uiDado rotulo="Refere-se a" [valor]="integrante"></ng-template>
-          }
-          <ng-template uiDado rotulo="Exigência" [valor]="documento.obrigatoriedade"></ng-template>
-          <ng-template uiDado rotulo="Situação" [valor]="documento.situacao"></ng-template>
-          @if (documento.consequenciaDoDescumprimento; as consequencia) {
-            <ng-template
-              uiDado
-              rotulo="Consequência de não atender"
-              [valor]="consequencia"
-            ></ng-template>
-          }
-        </ui-lista-de-dados>
-        @if (documento.arquivos.length > 0) {
-          <ul class="u-list">
-            @for (arquivo of documento.arquivos; track arquivo.codigo) {
-              <li>
-                {{ arquivo.formato }} · {{ arquivo.tamanho }} · Código de verificação:
-                <code class="u-no-print" [attr.title]="arquivo.codigo">{{
-                  arquivo.codigoAbreviado
-                }}</code>
-                <code class="u-print-only">{{ arquivo.codigo }}</code>
-                <details class="u-no-print">
-                  <summary>Ver o código completo</summary>
-                  <code>{{ arquivo.codigo }}</code>
-                </details>
-              </li>
-            }
-          </ul>
-        }
-      </ui-secao-de-documento>
-    }
-  </ui-secao-de-documento>
-}
-@if (c.formulario.termosAceitos.length > 0) {
-  <ui-secao-de-documento titulo="Termos aceitos" largura="inteira">
-    <ul class="u-list">
-      @for (
-        termo of c.formulario.termosAceitos;
-        track termo.formularioCodigo + ':' + termo.codigo
-      ) {
-        <li>{{ termo.nome }}</li>
-      }
-    </ul>
-    <p class="u-body-sm">Aceitos no envio de {{ aceitosEm() }}.</p>
-  </ui-secao-de-documento>
-}
-
-<ui-secao-de-documento titulo="Código de verificação" largura="inteira">
-  <ui-codigo-de-verificacao [codigo]="c.inscricao.envio.hashIntegridade" />
-  <p class="u-body-sm">
-    Este código identifica exatamente o conteúdo deste comprovante. Qualquer alteração no que foi
-    enviado gera um código diferente.
-  </p>
-</ui-secao-de-documento>
+<insc-conteudo-do-envio
+  [formulario]="c.formulario"
+  [envio]="c.inscricao.envio"
+  tituloDasRespostas="Respostas da inscrição"
+/>
 
 @if (c.inscricao.prazoDaCorrecao; as prazo) {
   <ui-secao-de-documento titulo="Prazo para correção" largura="inteira">

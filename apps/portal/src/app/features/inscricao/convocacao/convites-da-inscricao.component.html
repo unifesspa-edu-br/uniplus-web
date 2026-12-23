@@ -33,6 +33,13 @@
               link.nome
             }}</a>
           }
+          @if (formulario.comprovante; as comprovante) {
+            <a
+              class="btn btn--tertiary btn--sm btn--quebrar-linha"
+              [routerLink]="comprovante.rota"
+              >{{ comprovante.nome }}</a
+            >
+          }
         }
       </li>
     }

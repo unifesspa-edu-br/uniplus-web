@@ -21,6 +21,14 @@
               [valor]="porExtenso(enviado.recibo.instante)"
             ></ng-template>
           </ui-lista-de-dados>
+          <p>
+            <a
+              [routerLink]="
+                rotaDoComprovante(carga().identificacao, enviado.recibo.numeroDoComprovante)
+              "
+              >Ver o comprovante deste envio</a
+            >
+          </p>
         </ui-alert>
       }
       @if (gravacao.conflito(); as conflito) {

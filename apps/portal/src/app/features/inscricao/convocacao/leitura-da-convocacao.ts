@@ -62,6 +62,8 @@ export interface ConvocacaoCarregada {
   readonly jaEnviado: boolean;
   /** Vale só o envio desta convocação, e não o de outra da mesma inscrição. */
   readonly enviado: boolean;
+  /** Desta convocação; nulo se ela nunca enviou o formulário. */
+  readonly numeroDoUltimoComprovante: number | null;
   /** Há documento acrescentado ou retirado depois do último envio. */
   readonly alteracaoNaoEnviada: boolean;
   /** Depois de aparecer, o formulário fica na tela com o que a pessoa digitou, ainda que o prazo termine. */
@@ -260,6 +262,7 @@ function doEnvio({ resumo }: FormularioDaConvocacaoDto) {
     aceitaRascunho: resumo.aceitaRascunho,
     jaEnviado: resumo.jaEnviado,
     enviado: foiEnviado(resumo),
+    numeroDoUltimoComprovante: resumo.numeroDoUltimoComprovante,
     alteracaoNaoEnviada: resumo.alteracaoNaoEnviada,
   };
 }

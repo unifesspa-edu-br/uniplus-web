@@ -34,7 +34,13 @@
 
 <ui-alert [variant]="carga.situacao.variante" [heading]="carga.situacao.titulo" [dynamic]="false">
   <p>{{ carga.situacao.texto }}</p>
-  @if (!carga.situacao.mostraFormulario) { @if (carga.mostraFormulario) {
+  @if (carga.numeroDoUltimoComprovante; as numero) {
+  <p>
+    <a [routerLink]="rotaDoComprovante(carga.identificacao, numero)">
+      Ver o comprovante do último envio
+    </a>
+  </p>
+  } @if (!carga.situacao.mostraFormulario) { @if (carga.mostraFormulario) {
   <p>O que você digitou continua na tela para consulta, mas não pode mais ser salvo.</p>
   }
   <p><a routerLink="/inscricao">Ver minhas inscrições</a></p>

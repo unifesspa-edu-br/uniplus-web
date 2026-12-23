@@ -5,6 +5,7 @@ import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import type {
   AvaliacaoDaConvocacaoRequest,
+  ComprovanteDaConvocacaoDto,
   ConvocacaoDaInscricaoDto,
   FormularioDaConvocacaoDto,
   IdentificacaoDoFormularioDaConvocacao,
@@ -87,6 +88,17 @@ export class ConvocacoesApi {
     };
     const url = `${this.urlDoFormulario(formulario)}/envio`;
     return this.http.post<ApiResult<ReciboDaConvocacaoDto>>(url, request, opcoes);
+  }
+
+  /** GET `…/formularios/{codigo}/comprovantes/{numero}` — o comprovante de um envio, a contar de 1. */
+  obterComprovante(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    numero: number,
+  ): Observable<ApiResult<ComprovanteDaConvocacaoDto>> {
+    return this.http.get<ApiResult<ComprovanteDaConvocacaoDto>>(
+      `${this.urlDoFormulario(formulario)}/comprovantes/${numero}`,
+      { context: withVendorMime('comprovante-da-convocacao', 1) },
+    );
   }
 
   /**
