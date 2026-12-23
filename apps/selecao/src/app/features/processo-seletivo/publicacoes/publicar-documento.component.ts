@@ -27,7 +27,6 @@ import {
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
-  FinalidadeDoDocumentoCodigo,
   DocumentosEAtosDoProcessoApi,
   type AtoDoProcessoDto,
   type AtoPublicadoDto,
@@ -43,19 +42,14 @@ import {
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
-import {
-  TAMANHO_MAXIMO_DO_ANEXO_MB,
-  tipoDeMidiaDoPdf,
-  nomeInicialDoAnexo,
-  tipoDeMidiaDoAnexo,
-} from '../wizard/shared/anexos-do-edital/anexos-do-edital';
+import { TAMANHO_MAXIMO_DO_ANEXO_MB } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
 import { rotuloDoAto } from './apresentacao-do-ato';
+import { ArquivosDaPublicacao } from './arquivos-da-publicacao';
 import { mensagemDoErroDoCampo, type CampoDoFormulario } from './campos-da-publicacao';
 import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
-import { EnviosDeArquivos, type DependenciasDosEnvios } from './envios-de-arquivos';
 import {
   ajustarObrigatoriedade,
   criarFormularioDaPublicacao,
@@ -63,7 +57,6 @@ import {
   esvaziar,
   marcarRecusasDoServidor,
 } from './formulario-da-publicacao';
-import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
 import {
   atoDaCorrecao,
   escolheOTipo,
@@ -137,15 +130,15 @@ export class PublicarDocumentoComponent {
 
   protected readonly form = criarFormularioDaPublicacao();
 
-  protected readonly principal = this.listaDeEnvios({
-    tipoDeMidiaDe: tipoDeMidiaDoPdf,
-    recusaDoFormato: 'O documento principal precisa ser um PDF.',
+  private readonly arquivos = new ArquivosDaPublicacao({
+    travada: () => this.publicando(),
+    processoId: () => this.processoId(),
+    servicoDeAnexos: this.envios,
+    explicar: (problema) => this.problemI18n.resolve(problema).title,
+    aoEditar: () => this.recusa.set([]),
   });
-
-  protected readonly anexos = this.listaDeEnvios({
-    tipoDeMidiaDe: tipoDeMidiaDoAnexo,
-    recusaDoFormato: 'O formato do arquivo não é aceito para anexo.',
-  });
+  protected readonly principal = this.arquivos.principal;
+  protected readonly anexos = this.arquivos.anexos;
 
   protected readonly publicando = signal(false);
   protected readonly recusa = signal<readonly string[]>([]);
@@ -154,11 +147,9 @@ export class PublicarDocumentoComponent {
 
   protected readonly impedimentos = computed(() =>
     this.tentouEnviar()
-      ? impedimentosDosArquivos({
-          principal: this.principal,
-          anexos: this.anexos,
-          semAtoParaCorrigir: this.escolheOAtoCorrigido() && this.atosCorrigiveis().length === 0,
-        })
+      ? this.arquivos.impedimentos(
+          this.escolheOAtoCorrigido() && this.atosCorrigiveis().length === 0,
+        )
       : [],
   );
 
@@ -298,24 +289,8 @@ export class PublicarDocumentoComponent {
     this.publicado.emit();
   }
 
-  private listaDeEnvios(
-    formato: Pick<DependenciasDosEnvios, 'tipoDeMidiaDe' | 'recusaDoFormato'>,
-  ): EnviosDeArquivos {
-    return new EnviosDeArquivos({
-      ...formato,
-      travada: () => this.publicando(),
-      finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
-      processoId: () => this.processoId(),
-      servicoDeAnexos: this.envios,
-      explicar: (problema) => this.problemI18n.resolve(problema).title,
-      nomeInicial: nomeInicialDoAnexo,
-      aoEditar: () => this.recusa.set([]),
-    });
-  }
-
   private iniciar(modo: ModoDaPublicacao | null): void {
-    this.principal.descartar();
-    this.anexos.descartar();
+    this.arquivos.descartar();
     this.chave = new ChaveDeSubstituicao();
     this.recusa.set([]);
     this.tentouEnviar.set(false);
