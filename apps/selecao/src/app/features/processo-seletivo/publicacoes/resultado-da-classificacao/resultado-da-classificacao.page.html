@@ -1,0 +1,55 @@
+<ui-page-header
+  heading="Resultado da classificação"
+  [description]="situacao.nomeDoItem() ?? 'Item do edital que decide a classificação.'"
+>
+  <div uiPageActions>
+    @if (podeConfigurar()) {
+    <a class="btn btn--tertiary" [routerLink]="['/processo-seletivo', id(), 'publicacoes']">
+      Voltar às publicações
+    </a>
+    }
+  </div>
+</ui-page-header>
+
+<ui-falha-de-leitura
+  titulo="Não foi possível conferir o que falta para publicar"
+  [leitura]="leitura"
+/>
+
+@if (situacao.recusaDaConferencia(); as motivo) {
+<ui-alert variant="danger" heading="Não é possível conferir este item">{{ motivo }}</ui-alert>
+} @if (situacao.impedimentos(); as dados) {
+<sel-o-que-falta-para-publicar
+  [impedimentos]="dados"
+  [processoId]="id()"
+  [podeConfigurar]="podeConfigurar()"
+  [vencida]="situacao.conferenciaVencida()"
+  [conferindo]="situacao.conferindo()"
+  [ocupado]="situacao.ocupado()"
+  (conferirDeNovo)="situacao.conferir()"
+/>
+
+@if (geraDocumento()) {
+<sel-documentos-gerados
+  [documento]="situacao.documento()"
+  [porLer]="situacao.documentoPorLer()"
+  [pedindo]="situacao.pedindo()"
+  [ocupado]="situacao.ocupado()"
+  [recusa]="situacao.recusaDaGeracao()"
+  [leitura]="leituraDoDocumento"
+  [parouDeAcompanhar]="situacao.parouDeAcompanhar()"
+  [desatualizado]="desatualizado()"
+  [publicado]="publicado()"
+  [podeAbrirArquivos]="dados.contaPodeAbrirArquivos"
+  [arquivoAbrindo]="abertura.abrindo()"
+  [erroDaAbertura]="abertura.erro()"
+  (gerar)="situacao.gerar()"
+  (atualizar)="situacao.atualizarDocumento()"
+  (abrir)="abrirArquivo($event)"
+/>
+} } @else if (situacao.conferindo()) {
+<p [uiIndicadorDaLeitura]="leitura">
+  <ui-spinner spinnerSize="sm" [decorativo]="true" />
+  Conferindo o que falta para publicar. Pode levar alguns segundos…
+</p>
+}

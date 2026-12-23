@@ -1,0 +1,14 @@
+.documentos__arquivos {
+  list-style: none;
+  padding: 0;
+}
+
+.documentos__arquivos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  padding-block: var(--spacing-2);
+  overflow-wrap: anywhere;
+}

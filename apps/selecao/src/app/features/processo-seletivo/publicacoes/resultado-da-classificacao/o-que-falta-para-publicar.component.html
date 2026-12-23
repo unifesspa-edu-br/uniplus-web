@@ -1,0 +1,76 @@
+@let dados = impedimentos();
+
+<section aria-labelledby="resultado-falta-titulo">
+  <h2 id="resultado-falta-titulo" tabindex="-1">O que falta para publicar</h2>
+
+  <p class="falta__conferencia">
+    Conferido em {{ conferidoEm() }}.
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [attr.aria-disabled]="ocupado() ? 'true' : null"
+      [attr.aria-describedby]="ocupado() ? 'resultado-conferencia-anuncio' : null"
+      (click)="conferirDeNovo.emit()"
+    >
+      Conferir de novo
+    </button>
+  </p>
+
+  <p id="resultado-conferencia-anuncio" role="status">{{ anuncio() }}</p>
+
+  @switch (vista()) {
+    @case ('publicado') {
+      <ui-alert
+        variant="info"
+        heading="Este resultado já foi publicado neste ciclo"
+        [dynamic]="false"
+      >
+        @if (dados.calculoId === null) {
+          Foi publicado sem o cálculo do sistema.
+        }
+      </ui-alert>
+    }
+    @case ('configuracao-incompleta') {
+      <ui-alert variant="warning" [heading]="dados.exigencia.rotulo" [dynamic]="false">
+        Só uma retificação do edital resolve.
+        @if (podeConfigurar()) {
+          <a [routerLink]="['/processo-seletivo', processoId(), 'retificacao']"
+            >Retificar o edital</a
+          >
+        } @else {
+          Quem configura o processo faz a retificação.
+        }
+      </ui-alert>
+      <ul>
+        @for (causa of dados.causas; track causa.codigo) {
+          <li>{{ causa.mensagem }}</li>
+        }
+      </ul>
+    }
+    @case ('sem-calculo') {
+      <ui-alert variant="warning" [heading]="dados.exigencia.rotulo" [dynamic]="false">
+        O resultado é publicado com o documento preparado fora do sistema, depois de uma
+        confirmação.
+      </ui-alert>
+      <ul>
+        @for (causa of dados.causas; track causa.codigo) {
+          <li>{{ causa.mensagem }}</li>
+        }
+      </ul>
+    }
+    @case ('liberado') {
+      <ui-alert
+        variant="success"
+        heading="O cálculo e o documento não impedem a publicação"
+        [dynamic]="false"
+      />
+    }
+    @case ('falta') {
+      <ul>
+        @for (causa of dados.impedimentosDaPrimeiraPublicacao; track causa.codigo) {
+          <li>{{ causa.mensagem }}</li>
+        }
+      </ul>
+    }
+  }
+</section>

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { AccessDeniedComponent } from '@uniplus/shared-auth/components';
 import { acessoNegadoGuard, authGuard, permissaoGuard } from '@uniplus/shared-auth/guards';
 import {
@@ -79,6 +80,17 @@ export const appRoutes: Routes = [
             (m) => m.DecisaoDasInscricoesPage,
           ),
         data: { breadcrumb: 'Decisão das inscrições' },
+      },
+      {
+        // Antes de `processo-seletivo` pelo mesmo motivo: quem publica pela unidade da fase não
+        // configura o processo.
+        path: 'processo-seletivo/:id/publicacoes/:produtoId/resultado',
+        canActivate: [permissaoGuard(PERMISSAO.selecao.documentosDaFasePublicar)],
+        loadComponent: () =>
+          import(
+            './features/processo-seletivo/publicacoes/resultado-da-classificacao/resultado-da-classificacao.page'
+          ).then((m) => m.ResultadoDaClassificacaoPage),
+        data: { breadcrumb: 'Resultado da classificação' },
       },
       {
         path: 'processo-seletivo',
