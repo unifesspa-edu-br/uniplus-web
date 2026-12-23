@@ -73,7 +73,9 @@ ui-recusa-do-campo .field__error,
 .input:focus-visible,
 .select:focus-visible,
 .textarea:focus-visible {
-  outline: none;
+  /* O contraste forçado apaga a sombra e pinta este contorno, transparente fora dele. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   border-color: var(--focus-ring-color);
   box-shadow: var(--focus-ring);
 }
