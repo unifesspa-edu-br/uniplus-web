@@ -1,3 +1,4 @@
+import type { FormularioDaConvocacaoResumoDto } from './envio-da-convocacao.contrato';
 import type { GruposDaInscricao, RespostasDaInscricao } from './inscricoes.contrato';
 import type { components } from './schema';
 
@@ -7,18 +8,24 @@ type Schemas = components['schemas'];
  * Uma convocação da inscrição, com os formulários que ela pede. O nome do curso e o da modalidade
  * são os da versão do edital fixada na chamada.
  */
-export type ConvocacaoDaInscricaoDto = Schemas['ConvocacaoDaInscricaoDto'];
+export type ConvocacaoDaInscricaoDto = Omit<Schemas['ConvocacaoDaInscricaoDto'], 'formularios'> & {
+  readonly formularios: readonly FormularioDaConvocacaoResumoDto[];
+};
 
 /**
  * O prazo e a situação do envio de um formulário. A situação do prazo é a do relógio do servidor;
  * `jaEnviado` considera qualquer convocação da inscrição, e `enviadoEm`, só esta.
  */
-export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'];
+export type {
+  FormularioDaConvocacaoResumoDto,
+  ReciboDaConvocacaoDto,
+} from './envio-da-convocacao.contrato';
 
 export type FormularioDaConvocacaoDto = Omit<
   Schemas['FormularioDaConvocacaoDto'],
-  'respostas' | 'grupos' | 'dadosConhecidos'
+  'resumo' | 'respostas' | 'grupos' | 'dadosConhecidos'
 > & {
+  readonly resumo: FormularioDaConvocacaoResumoDto;
   readonly respostas: RespostasDaInscricao;
   readonly grupos: GruposDaInscricao;
   /** Os dados que o formulário usa sem perguntar, como a modalidade da convocação. */
@@ -26,7 +33,7 @@ export type FormularioDaConvocacaoDto = Omit<
 };
 
 /**
- * O que muda no rascunho: a resposta omitida fica como está gravada, a nula é retirada e o grupo
+ * O que muda ao salvar o rascunho ou ao enviar: a resposta omitida fica como está gravada, a nula é retirada e o grupo
  * enviado substitui a lista de pessoas gravada.
  */
 export type RascunhoDaConvocacaoRequest = Omit<

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
 import { DescarteDasAlteracoesDeArquivos } from './descarte-das-alteracoes-de-arquivos';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
-import { type DesfechoDoDescarte } from './envio-de-documentos-da-inscricao';
+import { type DesfechoDoDescarte } from './envio-com-descarte';
 
 describe('DescarteDasAlteracoesDeArquivos', () => {
   const bloqueada = signal(false);

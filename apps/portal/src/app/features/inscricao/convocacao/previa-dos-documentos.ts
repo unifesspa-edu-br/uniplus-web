@@ -30,7 +30,7 @@ import { apresentarDocumentos } from '../formulario/documentos-da-avaliacao';
 import { impressaoDasDependencias } from '../formulario/impressao-das-dependencias';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import { VerificacaoComAAbaVisivel } from '../formulario/verificacao-com-a-aba-visivel';
-import { GravacaoDoRascunho } from './gravacao-do-rascunho';
+import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { type ConvocacaoCarregada, LeituraDaConvocacao } from './leitura-da-convocacao';
 import { respostasDaTela } from './rascunho-na-tela';
 import { ReleituraDaConvocacao } from './releitura-da-convocacao';
@@ -55,7 +55,7 @@ export class PreviaDosDocumentos {
   private readonly api = inject(ConvocacoesApi);
   private readonly usuario = inject(UserContextService);
   private readonly leitura = inject(LeituraDaConvocacao);
-  private readonly gravacao = inject(GravacaoDoRascunho);
+  private readonly gravacao = inject(GravacaoDaConvocacao);
   private readonly releitura = inject(ReleituraDaConvocacao);
   private readonly consulta = new ConsultaDaAvaliacao<PedidoDaPrevia, DocumentosDaInscricaoDto>({
     avaliar: ({ formulario, respostas }) => this.api.avaliar(formulario, respostas),
@@ -158,9 +158,9 @@ export class PreviaDosDocumentos {
     });
   }
 
-  /** Durante um salvamento ou uma releitura, os documentos chegam com ela: a consulta espera. */
+  /** Durante uma gravação ou uma releitura, os documentos chegam com ela: a consulta espera. */
   private consultarVerificacao(): void {
-    if (this.gravacao.salvando() || this.releitura.bloqueada()) this.verificacao.adiar();
+    if (this.gravacao.ocupada() || this.releitura.bloqueada()) this.verificacao.adiar();
     else this.pedirDeNovo();
   }
 }

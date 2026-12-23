@@ -98,11 +98,15 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
     <ng-template #envioDoDocumento let-documento>
       @if (envioDeDocumentos(); as envio) {
         @for (exigida of documento.exigidas; track exigida.chave) {
-          @if (exigida.enviavel && !gravada(exigida.ocorrenciaId)) {
+          @let nova = !gravada(exigida.ocorrenciaId);
+          @if (exigida.enviavel && nova && avisoDaOcorrenciaNova() === null) {
             <p class="documentos-da-inscricao__aviso">
               Salve o rascunho para enviar o arquivo de {{ exigida.texto }}.
             </p>
           } @else if (exigida.enviavel) {
+            @if (nova) {
+              <p class="documentos-da-inscricao__aviso">{{ avisoDaOcorrenciaNova() }}</p>
+            }
             <insc-envio-do-documento
               [attr.data-campo]="campo(exigida)"
               [erroDoServidor]="erroDe(exigida)"
@@ -240,10 +244,12 @@ export class DocumentosDaInscricaoComponent {
   /** Enviar arquivo vale enquanto não há gravação em curso. */
   readonly podeEnviar = input(true);
   /**
-   * As ocorrências de grupo que a inscrição gravada já tem: a API só aceita arquivo de uma ocorrência
-   * gravada. Nulo, toda ocorrência vale.
+   * As ocorrências de grupo que a inscrição gravada já tem: enquanto há rascunho, a API só aceita arquivo
+   * de uma ocorrência gravada. Nulo, toda ocorrência vale.
    */
   readonly ocorrenciasGravadas = input<ReadonlySet<string> | null>(null);
+  /** Com ele, a ocorrência ainda não gravada também recebe arquivo, e este é o aviso junto do envio. */
+  readonly avisoDaOcorrenciaNova = input<string | null>(null);
 
   /** As recusas do servidor; a de uma exigência aparece junto do envio dela. */
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);

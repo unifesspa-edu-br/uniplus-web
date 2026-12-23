@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* Sem resultado, o componente não abre um intervalo a mais na página. */
+:host([hidden]) {
+  display: none;
+}
+
+.resultado-da-gravacao__conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}

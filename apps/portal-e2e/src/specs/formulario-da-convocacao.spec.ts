@@ -1,10 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import {
-  assertReflowContract,
-  PDF_MINIMO,
-  prepararSeletorDeArquivo,
-  runAxeWcagAA,
-} from '@uniplus/shared-e2e';
+import { PDF_MINIMO, prepararSeletorDeArquivo } from '@uniplus/shared-e2e';
 import {
   abrirConvocacaoInexistente,
   abrirFormularioDaConvocacao,
@@ -24,7 +19,14 @@ import {
   SECAO_DE_DOCUMENTOS,
   simularArmazenamento,
 } from '../support/documentos-da-convocacao-simulados';
-import { elementosAlemDaJanela } from '../support/elementos-alem-da-janela';
+import {
+  avancarComTabAte,
+  conferirAcessibilidadeELargura,
+  irASecaoSeguintePeloTeclado,
+  prepararAparelho,
+  responderNaUltimaSecao,
+  respostaFinal,
+} from '../support/formulario-da-convocacao-na-tela';
 import { TITULOS_DAS_SECOES } from '../support/inscricao-para-refluxo';
 
 const INICIO = '03/02/2027, 09:00, horário de Belém';
@@ -86,49 +88,14 @@ const formulario = (page: Page): Locator =>
 const linkDasInscricoes = (page: Page): Locator =>
   page.getByRole('main').getByRole('link', { name: 'Ver minhas inscrições' });
 
-async function prepararAparelho(page: Page, relogio: string, largura = 320): Promise<void> {
-  await page.setViewportSize({ width: largura, height: 720 });
-  await page.clock.install({ time: new Date(relogio) });
-}
-
 async function conferirSituacao(page: Page, titulo: string, texto: string): Promise<void> {
   await expect(page.getByText(titulo, { exact: true })).toBeVisible();
   await expect(page.getByText(texto, { exact: true })).toBeVisible();
   await expect(page.getByText(CURSO_DE_NOME_LONGO, { exact: true })).toBeVisible();
 }
 
-/** O portal rola por dentro e esconde o excesso, que não aparece na largura do documento. */
-async function conferirAcessibilidadeELargura(page: Page): Promise<void> {
-  await assertReflowContract(page);
-  expect(await elementosAlemDaJanela(page)).toEqual([]);
-  const resultado = await runAxeWcagAA(page, { exclude: ['vlibras-widget, [vw]'] });
-  expect(resultado.violations).toEqual([]);
-}
-
-const respostaFinal = (page: Page): Locator =>
-  page.getByRole('textbox', { name: 'Resposta final' });
-
-async function responderNaUltimaSecao(page: Page, resposta: string): Promise<void> {
-  for (const secao of TITULOS_DAS_SECOES.slice(1))
-    await page.getByRole('button', { name: `Avançar para ${secao}` }).click();
-  await respostaFinal(page).fill(resposta);
-}
-
 async function salvarRascunho(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
-}
-
-async function avancarComTabAte(page: Page, alvo: Locator): Promise<void> {
-  await expect(async () => {
-    await page.keyboard.press('Tab');
-    await expect(alvo).toBeFocused({ timeout: 100 });
-  }).toPass({ intervals: [0], timeout: 20_000 });
-}
-
-async function irASecaoSeguintePeloTeclado(page: Page, seguinte: string): Promise<void> {
-  await avancarComTabAte(page, page.getByRole('button', { name: `Avançar para ${seguinte}` }));
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 3, name: seguinte })).toBeFocused();
 }
 
 const PDF = { name: 'laudo.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO };
@@ -240,7 +207,7 @@ test('salva o rascunho e salva de novo com a versão que recebeu, em 320 px', as
   await salvarRascunho(page);
 
   await expect(page.getByText('Rascunho salvo', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /enviar/i })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Enviar formulário', exact: true })).toBeVisible();
   await conferirAcessibilidadeELargura(page);
   expect(guardado.respostas).toMatchObject({ RESPOSTA_FINAL: 'Resposta de exemplo' });
 

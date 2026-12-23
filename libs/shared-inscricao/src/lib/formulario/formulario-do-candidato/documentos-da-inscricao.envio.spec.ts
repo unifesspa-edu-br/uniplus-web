@@ -129,6 +129,22 @@ describe('Bloco de documentos da inscrição — envio do arquivo exigido', () =
       expect(bloco(tela).textContent).toContain('Salve o rascunho para enviar o arquivo');
     });
 
+    it('com o aviso dado, a ocorrência ainda não gravada também recebe arquivo, e só ela é avisada', () => {
+      const daOcorrencia = (ocorrenciaId: string) =>
+        documento('Laudo médico', { ocorrenciaId, exigenciaId: `exigencia-${ocorrenciaId}` });
+      const tela = montar(
+        naTela(nestaFase(daOcorrencia('o1'), daOcorrencia('o2'))),
+        ENVIO,
+        new Set(['o1']),
+      );
+      fixture.componentRef.setInput('avisoDaOcorrenciaNova', 'Só vale com um novo envio.');
+      fixture.detectChanges();
+
+      expect(bloco(tela).querySelectorAll('insc-envio-do-documento')).toHaveLength(2);
+      expect(bloco(tela).textContent?.split('Só vale com um novo envio.')).toHaveLength(2);
+      expect(bloco(tela).textContent).not.toContain('Salve o rascunho');
+    });
+
     it('a recusa por documento obrigatório ausente leva ao passo Documentos, ao envio da exigência, com o erro nele', async () => {
       const tela = montar(
         naTela(nestaFase(documento('Laudo médico'), documento('Atestado'))),
