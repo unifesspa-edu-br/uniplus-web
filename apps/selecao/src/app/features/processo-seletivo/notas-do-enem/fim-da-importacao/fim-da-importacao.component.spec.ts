@@ -6,51 +6,8 @@ import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FimDaImportacaoComponent } from './fim-da-importacao.component';
+import { ANDAMENTO, BASE, CONFIRMADA, ROTA, calculo, situacao } from './fim-da-importacao.testing';
 import { MudancasNaImportacao } from './mudancas-na-importacao';
-
-const BASE = 'http://localhost:5000';
-const ROTA = `${BASE}/api/selecao/processos-seletivos/processo/etapas/etapa/confirmacoes-da-importacao-das-notas`;
-const ANDAMENTO = `${ROTA}/andamento-do-calculo`;
-
-const CONFIRMADA = {
-  id: 'confirmacao',
-  confirmadaEm: '2027-01-19T15:00:00Z',
-  vale: true,
-  motivoDeNaoValer: null,
-};
-
-function situacao(parcial: Record<string, unknown> = {}) {
-  return {
-    contaPodeConfirmar: false,
-    confirmacao: null,
-    impedimentos: [],
-    avisos: [],
-    resumo: {
-      inscricoes: 120,
-      edicoes: [edicao('2025', 2, 2), edicao('2026', 1, 2)],
-      inscricoesSemResultadoEmNenhumaEdicao: 4,
-      conflitosDecididos: 3,
-      conflitosSemDecisao: 0,
-    },
-    calculo: calculo('CALCULO_IMPEDIDO', 'Classificação não calculada: há pendências'),
-    conferidoEm: '2027-01-19T15:00:05Z',
-    ...parcial,
-  };
-}
-
-function edicao(ano: string, partesRecebidas: number, partesDoUltimoEnvio: number) {
-  return {
-    edicao: ano,
-    partesDoUltimoEnvio,
-    partesRecebidas,
-    consultaCompleta: partesRecebidas === partesDoUltimoEnvio,
-    conflitosSemDecisao: 0,
-  };
-}
-
-function calculo(codigo: string, rotulo: string) {
-  return { situacao: { codigo, rotulo }, calculoId: null };
-}
 
 const CALCULANDO = situacao({
   confirmacao: CONFIRMADA,
