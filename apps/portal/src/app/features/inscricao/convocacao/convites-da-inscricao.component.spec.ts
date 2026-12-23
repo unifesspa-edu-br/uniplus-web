@@ -146,11 +146,22 @@ describe('ConvitesDaInscricaoComponent', () => {
   ])('com o prazo aberto e %s, o link leva ao formulário', async (_, resumo, verbo) => {
     await receber(convocacaoCom(resumo));
 
-    expect(links().map((link) => texto(link))).toEqual([
-      `${verbo} formulário da 1ª chamada, ${FISICA}`,
-    ]);
+    expect(texto(links()[0])).toBe(`${verbo} formulário da 1ª chamada, ${FISICA}`);
     expect(links()[0].getAttribute('href')).toBe(
       `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/formularios/HABILITACAO`,
+    );
+  });
+
+  it.each([
+    ['aberto', ABERTO],
+    ['encerrado', ENCERRADO],
+  ])('com o prazo %s, leva ao comprovante do último envio', async (_, resumo) => {
+    await receber(convocacaoCom({ ...comEnvio(resumo), numeroDoUltimoComprovante: 2 }));
+
+    const comprovante = links().at(-1);
+    expect(texto(comprovante)).toBe(`Ver comprovante da 1ª chamada, ${FISICA}`);
+    expect(comprovante?.getAttribute('href')).toMatch(
+      /\/formularios\/HABILITACAO\/comprovantes\/2$/,
     );
   });
 
@@ -165,7 +176,7 @@ describe('ConvitesDaInscricaoComponent', () => {
       'Período de envio': PERIODO,
       'Situação do envio': situacao,
     });
-    expect(links()).toEqual([]);
+    expect(links().filter((link) => texto(link).includes('formulário da'))).toEqual([]);
   });
 
   it('com o prazo ainda não definido, não promete data', async () => {

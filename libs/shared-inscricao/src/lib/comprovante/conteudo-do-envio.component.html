@@ -1,0 +1,89 @@
+@if (formulario().secoes.length > 0 || formulario().derivados.length > 0) {
+  <ui-secao-de-documento [titulo]="tituloDasRespostas()" largura="inteira">
+    @for (secao of formulario().secoes; track $index) {
+      <ui-secao-de-documento
+        [titulo]="secao.titulo ?? 'Outras informações'"
+        [nivel]="3"
+        quebraDePagina="permitida"
+      >
+        @if (secao.itens.length > 0) {
+          <insc-itens-do-comprovante [itens]="secao.itens" />
+        }
+        @for (grupo of secao.grupos; track grupo.codigo) {
+          <ui-secao-de-documento [titulo]="grupo.rotulo" [nivel]="4" largura="inteira">
+            @for (ocorrencia of grupo.ocorrencias; track ocorrencia.id) {
+              <ui-secao-de-documento [titulo]="ocorrencia.titulo" [nivel]="5">
+                <insc-itens-do-comprovante [itens]="ocorrencia.itens" [colunas]="1" />
+              </ui-secao-de-documento>
+            }
+          </ui-secao-de-documento>
+        }
+      </ui-secao-de-documento>
+    }
+    @if (formulario().derivados.length > 0) {
+      <ui-secao-de-documento titulo="Calculado pelo sistema" [nivel]="3" quebraDePagina="permitida">
+        <insc-itens-do-comprovante [itens]="formulario().derivados" />
+      </ui-secao-de-documento>
+    }
+  </ui-secao-de-documento>
+}
+@if (documentos().length > 0) {
+  <ui-secao-de-documento titulo="Documentos enviados" largura="inteira">
+    @for (documento of documentos(); track $index) {
+      <ui-secao-de-documento [titulo]="documento.nome" [nivel]="3">
+        <ui-lista-de-dados [colunas]="2">
+          @if (documento.integrante; as integrante) {
+            <ng-template uiDado rotulo="Refere-se a" [valor]="integrante"></ng-template>
+          }
+          <ng-template uiDado rotulo="Exigência" [valor]="documento.obrigatoriedade"></ng-template>
+          <ng-template uiDado rotulo="Situação" [valor]="documento.situacao"></ng-template>
+          @if (documento.consequenciaDoDescumprimento; as consequencia) {
+            <ng-template
+              uiDado
+              rotulo="Consequência de não atender"
+              [valor]="consequencia"
+            ></ng-template>
+          }
+        </ui-lista-de-dados>
+        @if (documento.arquivos.length > 0) {
+          <ul class="u-list">
+            @for (arquivo of documento.arquivos; track arquivo.codigo) {
+              <li>
+                {{ arquivo.formato }} · {{ arquivo.tamanho }} · Código de verificação:
+                <code class="u-no-print" [attr.title]="arquivo.codigo">{{
+                  arquivo.codigoAbreviado
+                }}</code>
+                <code class="u-print-only">{{ arquivo.codigo }}</code>
+                <details class="u-no-print">
+                  <summary>Ver o código completo</summary>
+                  <code>{{ arquivo.codigo }}</code>
+                </details>
+              </li>
+            }
+          </ul>
+        }
+      </ui-secao-de-documento>
+    }
+  </ui-secao-de-documento>
+}
+@if (formulario().termosAceitos.length > 0) {
+  <ui-secao-de-documento titulo="Termos aceitos" largura="inteira">
+    <ul class="u-list">
+      @for (
+        termo of formulario().termosAceitos;
+        track termo.formularioCodigo + ':' + termo.codigo
+      ) {
+        <li>{{ termo.nome }}</li>
+      }
+    </ul>
+    <p class="u-body-sm">Aceitos no envio de {{ aceitosEm() }}.</p>
+  </ui-secao-de-documento>
+}
+
+<ui-secao-de-documento titulo="Código de verificação" largura="inteira">
+  <ui-codigo-de-verificacao [codigo]="envio().hashIntegridade" />
+  <p class="u-body-sm">
+    Este código identifica exatamente o conteúdo deste comprovante. Qualquer alteração no que foi
+    enviado gera um código diferente.
+  </p>
+</ui-secao-de-documento>

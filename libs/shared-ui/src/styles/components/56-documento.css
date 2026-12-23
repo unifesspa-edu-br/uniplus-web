@@ -59,7 +59,8 @@
 }
 /*
  * Um componente que contribui seções ao corpo (como o comprovante) marca o host com este fragmento: o
- * host some da grade e as seções dele se alinham como as do próprio corpo.
+ * host some da grade e as seções dele se alinham como as do próprio corpo. Um fragmento pode ser feito
+ * de outros.
  */
 .documento__fragmento {
   display: contents;

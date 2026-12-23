@@ -63,6 +63,18 @@ describe('o formulário já enviado, com o prazo aberto', () => {
     expect(semEspacos(pagina.resultado('Resultado do envio'))).toContain('Número do comprovante 2');
   });
 
+  it.each([
+    ['aberto', ENVIADO],
+    ['encerrado', comEnvio(ENCERRADO)],
+  ])('com o prazo %s, leva ao comprovante do último envio', async (_, resumo) => {
+    await abrir({ resumo: { ...resumo, numeroDoUltimoComprovante: 3 } });
+
+    const link = [...pagina.tela.querySelectorAll('a')].find(
+      (a) => semEspacos(a) === 'Ver o comprovante do último envio',
+    );
+    expect(link?.getAttribute('href')).toMatch(/\/formularios\/HABILITACAO\/comprovantes\/3$/);
+  });
+
   it('cada novo envio tem a sua chave', async () => {
     await abrir();
     const primeiro = pagina.enviar('Enviar de novo');

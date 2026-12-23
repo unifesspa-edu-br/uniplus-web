@@ -9,10 +9,8 @@ import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 
 import { AcaoDaCorrecaoDirective } from './acao-da-correcao.directive';
-import {
-  ComprovanteDoEnvioComponent,
-  type FonteDoComprovante,
-} from './comprovante-do-envio.component';
+import { ComprovanteDoEnvioComponent } from './comprovante-do-envio.component';
+import type { FonteDoComprovante } from './leitura-do-comprovante.component';
 import type { RecusasDoComprovante } from './recusas-do-comprovante';
 
 const SEM_CABECALHOS = new HttpHeaders();
