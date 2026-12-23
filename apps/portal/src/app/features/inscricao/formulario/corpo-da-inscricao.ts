@@ -14,6 +14,7 @@ export interface OfertasEscolhidas {
   readonly ofertaCursoSegundaOpcaoId: string | null;
 }
 
+type FormularioGravado = InscricaoDto['formulario'];
 type GruposDoCorpo = Record<string, { id: string; respostas: Record<string, unknown> }[]>;
 
 /**
@@ -23,11 +24,11 @@ type GruposDoCorpo = Record<string, { id: string; respostas: Record<string, unkn
  * ele não quis usar.
  */
 function respostasDoCorpo(
-  inscricao: InscricaoDto,
+  gravadas: FormularioGravado['respostas'],
   simulacao: SimulacaoDoFormulario,
 ): Record<string, unknown> {
   const respostas: Record<string, unknown> = { ...(simulacao.respostas ?? {}) };
-  for (const dado of Object.keys(inscricao.formulario.respostas)) {
+  for (const dado of Object.keys(gravadas)) {
     if (!(dado in respostas)) respostas[dado] = null;
   }
   if ('NOME_SOCIAL' in respostas && respostas['DESEJA_NOME_SOCIAL'] !== true) {
@@ -41,14 +42,17 @@ function respostasDoCorpo(
  * como lista vazia: ausente do corpo, o servidor manteria as ocorrências gravadas; enviado, ele as
  * substitui.
  */
-function gruposDoCorpo(inscricao: InscricaoDto, simulacao: SimulacaoDoFormulario): GruposDoCorpo {
+function gruposDoCorpo(
+  gravados: FormularioGravado['grupos'],
+  simulacao: SimulacaoDoFormulario,
+): GruposDoCorpo {
   const grupos: GruposDoCorpo = Object.fromEntries(
     Object.entries(simulacao.grupos ?? {}).map(([codigo, ocorrencias]) => [
       codigo,
       (ocorrencias ?? []).map((o) => ({ id: o.id, respostas: o.respostas ?? {} })),
     ]),
   );
-  for (const codigo of Object.keys(inscricao.formulario.grupos)) {
+  for (const codigo of Object.keys(gravados)) {
     if (simulacao.grupos?.[codigo] == null) grupos[codigo] = [];
   }
   return grupos;
@@ -61,8 +65,8 @@ export function corpoDaAvaliacao(
   ofertas: OfertasEscolhidas,
 ): AvaliacaoDaInscricaoRequest {
   return {
-    respostas: respostasDoCorpo(inscricao, simulacao),
-    grupos: gruposDoCorpo(inscricao, simulacao),
+    respostas: respostasDoCorpo(inscricao.formulario.respostas, simulacao),
+    grupos: gruposDoCorpo(inscricao.formulario.grupos, simulacao),
     ...ofertas,
   };
 }

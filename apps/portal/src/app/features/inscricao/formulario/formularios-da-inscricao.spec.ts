@@ -19,7 +19,7 @@ import { inscricao } from './inscricao-do-candidato.page.testing';
 const GRAVADA = inscricao({
   ...RESPONDIDA_NOS_DOIS,
   situacao: { codigo: SituacaoInscricaoCodigo.RASCUNHO, rotulo: 'Situação de teste' },
-});
+}).formulario;
 
 describe('formularioCarregado', () => {
   it('parte só das respostas que o próprio formulário coleta', () => {
