@@ -1,15 +1,5 @@
-import { DOCUMENT } from '@angular/common';
-import {
-  DestroyRef,
-  type Signal,
-  Injectable,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
+import { DestroyRef, type Signal, Injectable, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AcompanhamentoDaVerificacao } from '@uniplus/shared-core/http';
 import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
@@ -17,6 +7,7 @@ import { corpoDaAvaliacao } from './corpo-da-inscricao';
 import { EscolhaDoCurso } from './escolha-do-curso';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
+import { VerificacaoComAAbaVisivel } from './verificacao-com-a-aba-visivel';
 
 /** O que a reavaliação lê dos formulários: as respostas da tela, juntas, e se algum arquivo espera a verificação. */
 export interface FormularioParaReavaliar {
@@ -36,11 +27,9 @@ export class ReavaliacaoDaInscricao {
   private readonly gravacao = inject(GravacaoDaInscricao);
   private readonly avaliacao = inject(AvaliacaoDaInscricaoEstado);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly documento = inject(DOCUMENT);
 
   /** Enquanto um arquivo espera a verificação, a avaliação é pedida de novo até o resultado chegar. */
-  private readonly verificacao = new AcompanhamentoDaVerificacao(() => this.consultarVerificacao());
-  private readonly abaVisivel = signal(true);
+  private readonly verificacao = new VerificacaoComAAbaVisivel(() => this.consultarVerificacao());
   /** Quantas mudanças do envio a avaliação já levou em conta; o envio nasce sem nenhuma. */
   private mudancasVistas = 0;
   private formulario: Signal<FormularioParaReavaliar | undefined> | null = null;
@@ -51,8 +40,10 @@ export class ReavaliacaoDaInscricao {
    */
   acompanhar(formulario: Signal<FormularioParaReavaliar | undefined>): void {
     this.formulario = formulario;
-    this.acompanharAVisibilidadeDaAba();
-    this.repetirEnquantoHaVerificacao(formulario);
+    this.verificacao.acompanhar(() => {
+      this.avaliacao.respondidas();
+      return formulario()?.haArquivoEmVerificacao() ?? false;
+    });
     this.reavaliarAoMudarOsDocumentos();
   }
 
@@ -81,28 +72,6 @@ export class ReavaliacaoDaInscricao {
     );
   }
 
-  private acompanharAVisibilidadeDaAba(): void {
-    const aoMudarAVisibilidade = (): void =>
-      this.abaVisivel.set(this.documento.visibilityState !== 'hidden');
-    this.documento.addEventListener('visibilitychange', aoMudarAVisibilidade);
-    this.destroyRef.onDestroy(() =>
-      this.documento.removeEventListener('visibilitychange', aoMudarAVisibilidade),
-    );
-  }
-
-  // Cada consulta que termina, com resultado ou com erro, agenda a seguinte enquanto houver arquivo em
-  // verificação na fase do formulário. Com a aba oculta ninguém vê o resultado: espera a volta.
-  private repetirEnquantoHaVerificacao(
-    formulario: Signal<FormularioParaReavaliar | undefined>,
-  ): void {
-    this.destroyRef.onDestroy(() => this.verificacao.parar());
-    effect(() => {
-      this.avaliacao.respondidas();
-      const aguardando = (formulario()?.haArquivoEmVerificacao() ?? false) && this.abaVisivel();
-      untracked(() => this.verificacao.aoReceberSituacao(aguardando));
-    });
-  }
-
   // Enviar ou remover um arquivo muda a situação dos documentos, que só a API calcula. O envio fica
   // fora do componente do passo, então a reavaliação vem dele, mesmo que a tela tenha mudado de passo.
   private reavaliarAoMudarOsDocumentos(): void {
@@ -127,7 +96,7 @@ export class ReavaliacaoDaInscricao {
    * gravação seria descartada pela revisão. Fica para a próxima espera.
    */
   private consultarVerificacao(): void {
-    if (this.gravacao.bloqueada()) this.verificacao.aoReceberSituacao(true);
+    if (this.gravacao.bloqueada()) this.verificacao.adiar();
     else this.reavaliarDocumentos();
   }
 

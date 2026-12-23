@@ -1,11 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  type ApiResult,
-  type ProblemDetails,
-  ProblemI18nService,
-  textoDasCausasOuTitulo,
-} from '@uniplus/shared-core/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import type {
   AvaliacaoDaInscricaoDto,
   AvaliacaoDaInscricaoRequest,
@@ -21,8 +14,10 @@ import type {
 import { ConsultaDaAvaliacao } from './consulta-da-avaliacao';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import { apresentarDocumentos } from './documentos-da-avaliacao';
+import { impressaoDasDependencias } from './impressao-das-dependencias';
 
 export { ESPERA_DA_CONSULTA_MS } from './consulta-da-avaliacao';
+export { impressaoDasDependencias } from './impressao-das-dependencias';
 
 /** O que a inscrição já traz para a avaliação começar sem consultar. */
 export interface InicioDaAvaliacao {
@@ -42,35 +37,33 @@ export interface InicioDaAvaliacao {
 @Injectable()
 export class AvaliacaoDaInscricaoEstado {
   private readonly servico = inject(InscricaoDoCandidatoService);
-  private readonly problemas = inject(ProblemI18nService);
-  private readonly destroyRef = inject(DestroyRef);
 
+  private readonly consulta = new ConsultaDaAvaliacao<
+    AvaliacaoDaInscricaoRequest,
+    AvaliacaoDaInscricaoDto
+  >({
+    avaliar: (corpo) => this.servico.avaliar(this.processoId, corpo),
+    aplicar: (avaliacao) => this.aplicar(avaliacao),
+  });
   private readonly modalidades = signal<ModalidadesAvaliadas | null>(null);
   private readonly modalidadesSegundaOpcao = signal<ModalidadesAvaliadas | null>(null);
   private readonly documentos = signal<DocumentosAvaliados | null>(null);
-  private readonly calculando = signal(false);
-  private readonly erro = signal<string | null>(null);
-  private readonly consultasConcluidas = signal(0);
   /**
    * Quantas consultas já terminaram, com resultado ou com erro. Quem acompanha a verificação dos arquivos
    * reage a ela: a avaliação não muda quando a consulta falha, e a próxima ainda precisa ser agendada.
    */
-  readonly respondidas = this.consultasConcluidas.asReadonly();
+  readonly respondidas = this.consulta.respondidas;
 
   /** O estado que os blocos mostram; nulo antes da primeira avaliação. */
   readonly naTela = computed<AvaliacaoNaTela | null>(() => {
     const modalidades = this.modalidades();
     const modalidadesSegundaOpcao = this.modalidadesSegundaOpcao();
     const documentos = this.documentos();
+    const calculando = this.consulta.calculando();
+    const erro = this.consulta.erro();
     const vazia = modalidades === null && documentos === null;
-    if (vazia && !this.calculando() && this.erro() === null) return null;
-    return {
-      modalidades,
-      modalidadesSegundaOpcao,
-      documentos,
-      calculando: this.calculando(),
-      erro: this.erro(),
-    };
+    if (vazia && !calculando && erro === null) return null;
+    return { modalidades, modalidadesSegundaOpcao, documentos, calculando, erro };
   });
 
   private processoId = '';
@@ -78,16 +71,6 @@ export class AvaliacaoDaInscricaoEstado {
   private impressao: string | null = null;
   private oferta: string | null = null;
   private segundaOferta: string | null = null;
-  private ultimoCorpo: AvaliacaoDaInscricaoRequest | null = null;
-  private readonly consulta = new ConsultaDaAvaliacao((corpo) =>
-    this.servico.avaliar(this.processoId, corpo),
-  );
-
-  constructor() {
-    this.consulta.respostas
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => this.adotarAResposta(resultado));
-  }
 
   /** Parte da avaliação que veio com a inscrição, sem consultar. */
   iniciar(inicio: InicioDaAvaliacao): void {
@@ -97,9 +80,7 @@ export class AvaliacaoDaInscricaoEstado {
     this.segundaOferta = segundaOferta;
     this.dependencias = dependencias ?? null;
     this.impressao = impressaoDasDependencias(simulacao, this.dependencias);
-    this.ultimoCorpo = null;
-    this.consulta.avancarRevisao();
-    this.calculando.set(false);
+    this.consulta.recomecar();
     this.aplicar(avaliacao);
   }
 
@@ -116,7 +97,7 @@ export class AvaliacaoDaInscricaoEstado {
     if (impressao === this.impressao) return;
     this.impressao = impressao;
     this.consulta.avancarRevisao();
-    this.consultar(corpo());
+    this.consulta.pedir(corpo());
   }
 
   /**
@@ -134,7 +115,7 @@ export class AvaliacaoDaInscricaoEstado {
     this.oferta = oferta;
     this.segundaOferta = segundaOferta;
     this.consulta.avancarRevisao();
-    this.consultar(corpo());
+    this.consulta.pedir(corpo());
   }
 
   /** A revisão das respostas agora — quem grava a guarda para aplicar a avaliação que voltar. */
@@ -148,12 +129,12 @@ export class AvaliacaoDaInscricaoEstado {
    */
   aplicarDaGravacao(avaliacao: AvaliacaoDaInscricaoDto, revisaoNoPedido: number): void {
     if (revisaoNoPedido !== this.consulta.revisao()) return;
-    this.calculando.set(false);
+    this.consulta.dispensar();
     this.aplicar(avaliacao);
   }
 
   tentarDeNovo(): void {
-    if (this.ultimoCorpo !== null) this.consultar(this.ultimoCorpo);
+    this.consulta.repetir();
   }
 
   /**
@@ -162,26 +143,7 @@ export class AvaliacaoDaInscricaoEstado {
    */
   reavaliar(corpo: () => AvaliacaoDaInscricaoRequest): void {
     this.consulta.avancarRevisao();
-    this.consultar(corpo());
-  }
-
-  private consultar(corpo: AvaliacaoDaInscricaoRequest): void {
-    this.ultimoCorpo = corpo;
-    this.erro.set(null);
-    this.calculando.set(true);
-    this.consulta.pedir(corpo);
-  }
-
-  private adotarAResposta(resultado: ApiResult<AvaliacaoDaInscricaoDto>): void {
-    this.calculando.set(false);
-    this.consultasConcluidas.update((n) => n + 1);
-    if (resultado.ok) this.aplicar(resultado.data);
-    else this.erro.set(this.mensagemDaFalha(resultado.problem));
-  }
-
-  private mensagemDaFalha(problem: ProblemDetails): string {
-    const titulo = this.problemas.resolve(problem).title;
-    return ehRecusaDaApi(problem) ? textoDasCausasOuTitulo(problem, titulo) : titulo;
+    this.consulta.pedir(corpo());
   }
 
   // As modalidades de uma opção cujo curso mudou não valem para o curso novo, e com duas opções elas
@@ -198,7 +160,6 @@ export class AvaliacaoDaInscricaoEstado {
   }
 
   private aplicar(avaliacao: AvaliacaoDaInscricaoDto): void {
-    this.erro.set(null);
     this.modalidades.set({
       ...avaliacao.modalidades,
       situacao: avaliacao.modalidades.situacao?.codigo ?? null,
@@ -209,35 +170,4 @@ export class AvaliacaoDaInscricaoEstado {
     );
     this.documentos.set(apresentarDocumentos(avaliacao.documentos));
   }
-}
-
-/**
- * As respostas de que a avaliação depende, numa forma comparável: os dados, os subitens das ocorrências
- * (`GRUPO.DADO`) e as ocorrências de cada grupo. Duas simulações com a mesma impressão dão a mesma
- * avaliação.
- */
-export function impressaoDasDependencias(
-  simulacao: SimulacaoDoFormulario,
-  dependencias: DependenciasDaAvaliacao | null,
-): string | null {
-  if (dependencias === null) return null;
-  const grupos = simulacao.grupos ?? {};
-  const dados = dependencias.dados.map((dado) => [dado, respostaDoDado(simulacao, dado)]);
-  const ocorrencias = dependencias.grupos.map((grupo) => [
-    grupo,
-    (grupos[grupo] ?? []).map((o) => o.id),
-  ]);
-  return JSON.stringify([dados, ocorrencias]);
-}
-
-/** A resposta de um dado direto, ou as respostas do subitem (`GRUPO.DADO`) em cada ocorrência do grupo. */
-function respostaDoDado(simulacao: SimulacaoDoFormulario, dado: string): unknown {
-  const [grupo, subitem] = dado.split('.');
-  if (subitem === undefined) return (simulacao.respostas ?? {})[dado] ?? null;
-  return ((simulacao.grupos ?? {})[grupo] ?? []).map((o) => [o.id, o.respostas?.[subitem] ?? null]);
-}
-
-/** A recusa da API (4xx), que explica o motivo; a falha do servidor e a de rede não explicam. */
-function ehRecusaDaApi(problem: ProblemDetails): boolean {
-  return problem.status >= 400 && problem.status < 500;
 }
