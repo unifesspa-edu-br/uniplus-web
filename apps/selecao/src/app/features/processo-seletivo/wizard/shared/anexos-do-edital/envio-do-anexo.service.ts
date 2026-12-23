@@ -1,67 +1,44 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import {
-  SignedUploadClient,
-  ChaveDeSubstituicao,
-  comChave,
-  type RespostaDoComando,
-  enviarAoStorage,
-  type ResultadoEnvio,
-} from '@uniplus/shared-core/http';
+import { ChaveDeSubstituicao, comChave } from '@uniplus/shared-core/http';
 import {
   DocumentosEAtosDoProcessoApi,
   type FinalidadeDoDocumentoCodigo,
-  type DocumentoAPublicarDto,
-  type IniciarEnvioDoDocumentoAPublicarDto,
-  type IniciarEnvioDoDocumentoAPublicarRequest,
 } from '@uniplus/shared-data/selecao';
 
+import type { ArquivoDeclarado, PedidosDoArquivo, RotasDoEnvio } from '../rotas-do-envio';
+
 /**
- * Os três passos do envio de UM anexo, escondendo do componente quando a `Idempotency-Key` pode
- * ser reaproveitada.
+ * Os pedidos à API do envio de UM documento a publicar, escondendo de quem envia quando a
+ * `Idempotency-Key` pode ser reaproveitada.
  *
- * Cada arquivo tem o seu: a chave segue o corpo, e dois anexos em envio ao mesmo tempo não podem
+ * Cada arquivo tem o seu: a chave segue o corpo, e dois arquivos em envio ao mesmo tempo não podem
  * dividir a chave de iniciação nem a de confirmação. Repetir a mesma iniciação ou a mesma
  * confirmação depois de uma resposta inconclusiva recebe o replay em vez de criar outro documento
  * imutável.
  */
-export class EnvioDoAnexo {
+export class PedidosDoDocumentoAPublicar implements PedidosDoArquivo {
   private readonly chaveIniciacao = new ChaveDeSubstituicao();
   private readonly chaveConfirmacao = new ChaveDeSubstituicao();
 
   constructor(
     private readonly api: DocumentosEAtosDoProcessoApi,
-    private readonly upload: SignedUploadClient,
+    private readonly processoSeletivoId: string,
+    private readonly finalidade: FinalidadeDoDocumentoCodigo,
   ) {}
 
-  /** Passo 1: o documento pendente e a URL pré-assinada. */
-  iniciar(
-    processoSeletivoId: string,
-    request: IniciarEnvioDoDocumentoAPublicarRequest,
-  ): Promise<RespostaDoComando<IniciarEnvioDoDocumentoAPublicarDto>> {
+  iniciar({ nomeArquivo, tipoDeMidia }: ArquivoDeclarado) {
+    const request = { finalidade: this.finalidade, nomeArquivo, tipoDeMidia };
     return comChave(this.chaveIniciacao, request, (contexto) =>
-      this.api.iniciarEnvioDocumentoAPublicar(processoSeletivoId, request, contexto),
+      this.api.iniciarEnvioDocumentoAPublicar(this.processoSeletivoId, request, contexto),
     );
   }
 
-  /** Passo 2: os bytes direto ao storage. */
-  enviarArquivo(
-    destino: IniciarEnvioDoDocumentoAPublicarDto,
-    arquivo: File,
-    onProgresso: (percentual: number) => void,
-  ): Promise<ResultadoEnvio> {
-    return enviarAoStorage(this.upload, destino, arquivo, onProgresso);
-  }
-
-  /** Passo 3: a API valida o conteúdo, calcula o hash e sela o documento. */
-  confirmar(
-    processoSeletivoId: string,
-    documentoAPublicarId: string,
-    etag: string,
-  ): Promise<RespostaDoComando<DocumentoAPublicarDto>> {
+  /** A API valida o conteúdo, calcula o hash e sela o documento. */
+  confirmar(documentoAPublicarId: string, etag: string) {
     return comChave(this.chaveConfirmacao, { documentoAPublicarId, etag }, (contexto) =>
       this.api.confirmarEnvioDocumentoAPublicar(
-        processoSeletivoId,
+        this.processoSeletivoId,
         documentoAPublicarId,
         etag,
         contexto,
@@ -70,19 +47,33 @@ export class EnvioDoAnexo {
   }
 }
 
-/** Abre os envios dos anexos e lê o que o processo publicou. Provido por componente. */
+/** As rotas de documentos a publicar de um processo, para os arquivos de uma finalidade. */
+export class RotasDosDocumentosAPublicar implements RotasDoEnvio {
+  constructor(
+    private readonly api: DocumentosEAtosDoProcessoApi,
+    private readonly processoSeletivoId: string,
+    private readonly finalidade: FinalidadeDoDocumentoCodigo,
+  ) {}
+
+  pedidosDe(): PedidosDoArquivo {
+    return new PedidosDoDocumentoAPublicar(this.api, this.processoSeletivoId, this.finalidade);
+  }
+
+  /** A API lista por finalidade: quem consulta procura na lista os documentos que espera. */
+  consultarSituacao() {
+    return firstValueFrom(
+      this.api.listarDocumentosAPublicar(this.processoSeletivoId, this.finalidade),
+    );
+  }
+}
+
+/** Dá as rotas dos envios e lê o que o processo publicou. Provido por componente. */
 @Injectable()
 export class AnexosDoEdital {
   private readonly api = inject(DocumentosEAtosDoProcessoApi);
-  private readonly upload = inject(SignedUploadClient);
 
-  /** Um envio novo, com as próprias chaves de idempotência. */
-  abrirEnvio(): EnvioDoAnexo {
-    return new EnvioDoAnexo(this.api, this.upload);
-  }
-
-  listarDocumentos(processoSeletivoId: string, finalidade: FinalidadeDoDocumentoCodigo) {
-    return firstValueFrom(this.api.listarDocumentosAPublicar(processoSeletivoId, finalidade));
+  rotasDoEnvio(processoSeletivoId: string, finalidade: FinalidadeDoDocumentoCodigo): RotasDoEnvio {
+    return new RotasDosDocumentosAPublicar(this.api, processoSeletivoId, finalidade);
   }
 
   /** O acesso de leitura a um anexo confirmado, emitido no pedido e com validade curta. */

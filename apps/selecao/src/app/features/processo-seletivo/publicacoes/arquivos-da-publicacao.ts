@@ -1,5 +1,3 @@
-import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
-
 import {
   nomeInicialDoAnexo,
   tipoDeMidiaDoAnexo,
@@ -11,7 +9,7 @@ import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
 /** O que os dois envios do formulário compartilham; o formato aceito é de cada um. */
 export type DependenciasDosArquivos = Omit<
   DependenciasDosEnvios,
-  'finalidade' | 'tipoDeMidiaDe' | 'recusaDoFormato' | 'nomeInicial'
+  'tipoDeMidiaDe' | 'recusaDoFormato' | 'nomeInicial'
 >;
 
 /**
@@ -55,7 +53,6 @@ function envioDeDocumentoDeAto(
   return new EnviosDeArquivos({
     ...dependencias,
     ...formato,
-    finalidade: FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO,
     nomeInicial: nomeInicialDoAnexo,
   });
 }

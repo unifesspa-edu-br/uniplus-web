@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProblemI18nService } from '@uniplus/shared-core/http';
+import { ProblemI18nService, SignedUploadClient } from '@uniplus/shared-core/http';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -26,6 +26,7 @@ import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AberturaDeDocumento } from '../abertura-de-documento';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
+import type { RotasDoEnvio } from '../rotas-do-envio';
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
 import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../motivo-da-indisponibilidade/texto-da-acao-em-andamento';
@@ -80,6 +81,7 @@ export class AnexosDoEditalComponent {
   private readonly injector = inject(Injector);
   private readonly anuncio = inject(AnuncioDaConclusao);
   private readonly servico = inject(AnexosDoEdital);
+  private readonly upload = inject(SignedUploadClient);
   private readonly problemI18n = inject(ProblemI18nService);
 
   /** As recusas da última publicação; as de `anexos[n].nome` aparecem sob o nome do anexo. */
@@ -193,17 +195,23 @@ export class AnexosDoEditalComponent {
     }
     if (this.bloqueado()) return;
     this.recusa.set(null);
-    const novos = arquivos.map((arquivo) => this.registrar(arquivo));
+    const novos = this.registrarTodos(processoId, arquivos);
     this.adicionarAnexos(novos.map(({ anexo }) => anexo));
     const ids = novos.map(({ anexo }) => anexo.id);
-    void this.enviarEmSequencia(processoId, ids, this.store.geracao());
+    void this.enviarEmSequencia(ids, this.store.geracao());
+  }
+
+  private registrarTodos(processoId: string, arquivos: readonly File[]) {
+    const finalidade = FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL;
+    const rotas = this.servico.rotasDoEnvio(processoId, finalidade);
+    return arquivos.map((arquivo) => this.registrar(arquivo, rotas));
   }
 
   private adicionarAnexos(novos: readonly AnexoDoEdital[]): void {
     this.store.patchObjectSection('publicacao', { anexos: [...this.anexos(), ...novos] });
   }
 
-  private registrar(arquivo: File): { anexo: AnexoDoEdital } {
+  private registrar(arquivo: File, rotas: RotasDoEnvio): { anexo: AnexoDoEdital } {
     const anexo: AnexoDoEdital = {
       id: crypto.randomUUID(),
       nomeArquivo: arquivo.name,
@@ -212,18 +220,18 @@ export class AnexosDoEditalComponent {
       fase: 'iniciando',
       envioEmAberto: true,
     };
-    this.guardarEnvio(anexo.id, arquivo);
+    this.guardarEnvio(anexo.id, arquivo, rotas);
     return { anexo };
   }
 
-  private guardarEnvio(id: string, arquivo: File): void {
+  private guardarEnvio(id: string, arquivo: File, rotas: RotasDoEnvio): void {
     const geracao = this.store.geracao();
     this.memoria.set(
       id,
       new EnvioDeArquivo({
-        envio: this.servico.abrirEnvio(),
+        pedidos: rotas.pedidosDe(arquivo),
+        upload: this.upload,
         arquivo,
-        finalidade: FinalidadeDoDocumentoCodigo.ANEXO_DO_EDITAL,
         tipoDeMidia: tipoDeMidiaDoAnexo(arquivo.name),
         recusaDoFormato: 'O formato do arquivo não é aceito para anexo.',
         explicar: (problema) => this.problemI18n.resolve(problema).title,
@@ -232,14 +240,10 @@ export class AnexosDoEditalComponent {
     );
   }
 
-  private async enviarEmSequencia(
-    processoId: string,
-    ids: readonly string[],
-    geracao: number,
-  ): Promise<void> {
+  private async enviarEmSequencia(ids: readonly string[], geracao: number): Promise<void> {
     for (const id of ids) {
       if (geracao !== this.store.geracao()) return;
-      await this.lista.enfileirar(() => this.enviarEReler(processoId, id, geracao));
+      await this.lista.enfileirar(() => this.enviarEReler(id, geracao));
     }
   }
 
@@ -248,15 +252,15 @@ export class AnexosDoEditalComponent {
    * mesma fila das escolhas: com outro anexo enviando, as duas requisições correriam juntas.
    */
   async retomar(id: string): Promise<void> {
-    const processoId = this.store.processoSeletivoId();
     const anexo = this.anexos().find((item) => item.id === id);
-    if (processoId === null || anexo === undefined || !this.podeRetomar(anexo)) return;
+    const semProcesso = this.store.processoSeletivoId() === null;
+    if (semProcesso || anexo === undefined || !this.podeRetomar(anexo)) return;
     const geracao = this.store.geracao();
-    await this.lista.enfileirar(() => this.enviarEReler(processoId, id, geracao));
+    await this.lista.enfileirar(() => this.enviarEReler(id, geracao));
   }
 
-  private async enviarEReler(processoId: string, id: string, geracao: number): Promise<void> {
-    await this.executar(processoId, id);
+  private async enviarEReler(id: string, geracao: number): Promise<void> {
+    await this.executar(id);
     if (geracao === this.store.geracao()) await this.lista.relerNaFila();
   }
 
@@ -273,11 +277,11 @@ export class AnexosDoEditalComponent {
     );
   }
 
-  private async executar(processoId: string, id: string): Promise<void> {
+  private async executar(id: string): Promise<void> {
     const envio = this.memoria.get(id);
     if (envio === undefined) return;
 
-    await envio.executar(processoId, this.alvoDe(id));
+    await envio.executar(this.alvoDe(id));
     if (envio.foiEntregueParaVerificacao) {
       this.memoria.delete(id);
       this.alterarAnexo(id, (anexo) => ({ ...anexo, envioEmAberto: false }));

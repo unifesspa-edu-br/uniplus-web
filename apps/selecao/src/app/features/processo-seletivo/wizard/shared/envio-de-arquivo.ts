@@ -7,14 +7,13 @@ import {
   type EnvioFalhou,
   falhaDoArmazenamento,
   ProblemI18nService,
+  enviarAoStorage,
+  type SignedUploadClient,
 } from '@uniplus/shared-core/http';
-import type {
-  FinalidadeDoDocumentoCodigo,
-  IniciarEnvioDoDocumentoAPublicarDto,
-} from '@uniplus/shared-data/selecao';
+import type { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 
 import type { UploadItem } from '../processo-seletivo.models';
-import type { EnvioDoAnexo } from './anexos-do-edital/envio-do-anexo.service';
+import type { PedidosDoArquivo } from './rotas-do-envio';
 import { estadoPelaSituacao } from './situacao-do-documento-a-publicar';
 
 /** O que o envio de um arquivo lê e escreve no item que a tela exibe. */
@@ -37,9 +36,10 @@ export interface AlvoDoEnvio {
 }
 
 export interface OpcoesDoEnvioDeArquivo {
-  readonly envio: EnvioDoAnexo;
+  readonly pedidos: PedidosDoArquivo;
+  /** Leva os bytes ao armazenamento: o PUT é igual seja qual for a rota que o autorizou. */
+  readonly upload: SignedUploadClient;
   readonly arquivo: File;
-  readonly finalidade: FinalidadeDoDocumentoCodigo;
   /** O tipo de mídia que o envio declara; `null` quando o formato não serve a este uso. */
   readonly tipoDeMidia: string | null;
   /** O que dizer quando o formato do arquivo não é aceito. */
@@ -81,35 +81,34 @@ export class EnvioDeArquivo {
     return this.opcoes.vale();
   }
 
-  async executar(processoId: string, alvo: AlvoDoEnvio): Promise<void> {
+  async executar(alvo: AlvoDoEnvio): Promise<void> {
     if (this.emCurso) return;
 
     this.emCurso = true;
     try {
-      await this.percorrer(processoId, alvo);
+      await this.percorrer(alvo);
     } finally {
       this.emCurso = false;
     }
   }
 
-  private async percorrer(processoId: string, alvo: AlvoDoEnvio): Promise<void> {
+  private async percorrer(alvo: AlvoDoEnvio): Promise<void> {
     const atual = alvo.estado();
     if (atual === undefined) return;
 
     if (soFaltaConfirmar(atual) && atual.documentoAPublicarId !== undefined) {
-      await this.confirmar(processoId, alvo, atual.documentoAPublicarId);
+      await this.confirmar(alvo, atual.documentoAPublicarId);
       return;
     }
 
-    const destino = await this.destinoVigente(processoId, alvo);
+    const destino = await this.destinoVigente(alvo);
     if (destino === null) return;
-    if (!(await this.enviarAoStorage(alvo, destino))) return;
-    await this.confirmar(processoId, alvo, destino.documentoAPublicarId);
+    if (!(await this.transferir(alvo, destino))) return;
+    await this.confirmar(alvo, destino.documentoAPublicarId);
   }
 
   /** O destino que o envio já tem ou, vencido ou ausente, um novo pedido à API; `null` quando falhou ou deixou de valer. */
   private async destinoVigente(
-    processoId: string,
     alvo: AlvoDoEnvio,
   ): Promise<IniciarEnvioDoDocumentoAPublicarDto | null> {
     const guardado = this.destino;
@@ -120,26 +119,25 @@ export class EnvioDeArquivo {
       return null;
     }
 
-    return this.iniciarEnvio(processoId, alvo, this.opcoes.tipoDeMidia);
+    return this.iniciarEnvio(alvo, this.opcoes.tipoDeMidia);
   }
 
   private async iniciarEnvio(
-    processoId: string,
     alvo: AlvoDoEnvio,
     tipoDeMidia: string,
   ): Promise<IniciarEnvioDoDocumentoAPublicarDto | null> {
     this.atualizar(alvo, { fase: 'iniciando', progress: 0, mensagem: undefined });
-    const { resultado } = await this.opcoes.envio.iniciar(
-      processoId,
-      this.dadosDoArquivo(tipoDeMidia),
-    );
+    const { resultado } = await this.opcoes.pedidos.iniciar({
+      nomeArquivo: this.opcoes.arquivo.name,
+      tipoDeMidia,
+    });
     if (!this.vale) return null;
     return this.receberDestino(alvo, resultado);
   }
 
   private receberDestino(
     alvo: AlvoDoEnvio,
-    resultado: Awaited<ReturnType<EnvioDoAnexo['iniciar']>>['resultado'],
+    resultado: Awaited<ReturnType<PedidosDoArquivo['iniciar']>>['resultado'],
   ): IniciarEnvioDoDocumentoAPublicarDto | null {
     if (!isApiOk(resultado)) {
       this.falhar(alvo, this.opcoes.explicar(resultado.problem));
@@ -147,14 +145,6 @@ export class EnvioDeArquivo {
     }
     this.guardarDestino(alvo, resultado.data);
     return resultado.data;
-  }
-
-  private dadosDoArquivo(tipoDeMidia: string) {
-    return {
-      finalidade: this.opcoes.finalidade,
-      nomeArquivo: this.opcoes.arquivo.name,
-      tipoDeMidia,
-    };
   }
 
   private guardarDestino(alvo: AlvoDoEnvio, destino: IniciarEnvioDoDocumentoAPublicarDto): void {
@@ -166,13 +156,14 @@ export class EnvioDeArquivo {
   }
 
   /** O PUT direto ao storage; `false` quando falhou ou o envio deixou de valer. */
-  private async enviarAoStorage(
+  private async transferir(
     alvo: AlvoDoEnvio,
     destino: IniciarEnvioDoDocumentoAPublicarDto,
   ): Promise<boolean> {
     this.atualizar(alvo, { fase: 'enviando' });
+    const { upload, arquivo } = this.opcoes;
     const envio = exigirEtagDoEnvio(
-      await this.opcoes.envio.enviarArquivo(destino, this.opcoes.arquivo, (progress) =>
+      await enviarAoStorage(upload, destino, arquivo, (progress) =>
         this.atualizar(alvo, { progress }),
       ),
     );
@@ -205,23 +196,18 @@ export class EnvioDeArquivo {
     this.atualizar(alvo, { documentoAPublicarId: undefined, expiraEm: undefined });
   }
 
-  private async confirmar(
-    processoId: string,
-    alvo: AlvoDoEnvio,
-    documentoAPublicarId: string,
-  ): Promise<void> {
+  private async confirmar(alvo: AlvoDoEnvio, documentoAPublicarId: string): Promise<void> {
     const etag = alvo.estado()?.etag;
     if (etag === undefined) return;
     this.atualizar(alvo, { fase: 'confirmando', progress: 100 });
-    const envio = this.opcoes.envio;
-    const resposta = await envio.confirmar(processoId, documentoAPublicarId, etag);
+    const resposta = await this.opcoes.pedidos.confirmar(documentoAPublicarId, etag);
     if (!this.vale) return;
     this.receberConfirmacao(alvo, resposta);
   }
 
   private receberConfirmacao(
     alvo: AlvoDoEnvio,
-    { resultado, inconclusiva }: Awaited<ReturnType<EnvioDoAnexo['confirmar']>>,
+    { resultado, inconclusiva }: Awaited<ReturnType<PedidosDoArquivo['confirmar']>>,
   ): void {
     if (isApiOk(resultado)) this.registrarConfirmacao(alvo, resultado.data);
     else this.informarFalhaNaConfirmacao(alvo, resultado.problem, inconclusiva);

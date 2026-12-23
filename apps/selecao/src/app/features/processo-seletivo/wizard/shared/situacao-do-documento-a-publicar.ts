@@ -1,10 +1,10 @@
 import { faseDaSituacaoDoArquivo } from '@uniplus/shared-core/http';
-import type { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 
 import type { UploadItem } from '../modelos/identificacao.models';
+import type { SituacaoDoEnvio } from './rotas-do-envio';
 
 export function estadoPelaSituacao(
-  documento: Pick<DocumentoAPublicarDto, 'status' | 'mensagem'>,
+  documento: Pick<SituacaoDoEnvio, 'status' | 'mensagem'>,
 ): Partial<UploadItem> & Pick<UploadItem, 'fase' | 'progress'> {
   return {
     fase: faseDaSituacaoDoArquivo(documento.status.codigo) ?? 'erro',
@@ -17,7 +17,7 @@ export function estadoPelaSituacao(
 
 export function comSituacaoConsultada<T extends Pick<UploadItem, 'fase' | 'documentoAPublicarId'>>(
   item: T,
-  documentos: readonly DocumentoAPublicarDto[],
+  documentos: readonly SituacaoDoEnvio[],
 ): T {
   if (item.fase !== 'verificando') return item;
   const documento = documentos.find((atual) => atual.id === item.documentoAPublicarId);

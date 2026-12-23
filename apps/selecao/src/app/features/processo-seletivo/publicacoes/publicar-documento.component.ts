@@ -23,11 +23,13 @@ import {
   ChaveDeSubstituicao,
   comChave,
   type RespostaDoComando,
+  SignedUploadClient,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
   DocumentosEAtosDoProcessoApi,
+  FinalidadeDoDocumentoCodigo,
   type AtoDoProcessoDto,
   type AtoPublicadoDto,
 } from '@uniplus/shared-data/selecao';
@@ -130,10 +132,14 @@ export class PublicarDocumentoComponent {
 
   protected readonly form = criarFormularioDaPublicacao();
 
+  private readonly rotasDoAto = computed(() =>
+    this.envios.rotasDoEnvio(this.processoId(), FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO),
+  );
+
   private readonly arquivos = new ArquivosDaPublicacao({
     travada: () => this.publicando(),
-    processoId: () => this.processoId(),
-    servicoDeAnexos: this.envios,
+    rotas: () => this.rotasDoAto(),
+    upload: inject(SignedUploadClient),
     explicar: (problema) => this.problemI18n.resolve(problema).title,
     aoEditar: () => this.recusa.set([]),
   });
