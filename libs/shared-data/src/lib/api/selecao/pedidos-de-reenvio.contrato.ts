@@ -65,3 +65,14 @@ export interface PedidosDeReenvioDto {
   readonly pedidos: readonly PedidoDeReenvioDto[];
   readonly pareceresPreliminares: readonly ParecerPreliminarDto[];
 }
+
+/**
+ * Quantos itens do formulário se pediu de volta, sem dizer quais. Ausentes enquanto a API não publica
+ * a contagem.
+ */
+export interface ReenvioNoResumoDoFormulario {
+  /** Todos os pedidos, inclusive os já atendidos e os de prazo encerrado. */
+  readonly itensComPedidoDeReenvio?: number;
+  /** Só os que a pessoa ainda pode e precisa corrigir. */
+  readonly itensAReenviar?: number;
+}
