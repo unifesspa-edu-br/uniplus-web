@@ -27,7 +27,13 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
       <h2 class="form-section__title" id="retificacao-resumo-titulo">O que muda</h2>
       <div aria-live="polite" aria-atomic="true">
         @if (alteracoes().length === 0) {
-          <p>Nenhuma data muda.</p>
+          <p>
+            @if (arquivoCompleto()) {
+              Nenhuma data muda nas fases e etapas que a versão publicada já tem.
+            } @else {
+              Nenhuma data muda.
+            }
+          </p>
         } @else {
           <ul class="u-list">
             @for (
@@ -35,9 +41,14 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
               track alteracao.parte + '-' + alteracao.posicao + '-' + alteracao.campo
             ) {
               <li>
-                <button type="button" class="ligacao" (click)="focar(alteracao, alteracao.campo)">
-                  {{ nomeDaParte(alteracao, ': ') }} — {{ nomeDaData(alteracao.campo) }}</button
-                >: {{ legivel(alteracao.antes) }} → {{ legivel(alteracao.depois) }}
+                @if (arquivoCompleto()) {
+                  {{ nomeDaParte(alteracao, ': ') }} — {{ nomeDaData(alteracao.campo) }}
+                } @else {
+                  <button type="button" class="ligacao" (click)="focar(alteracao, alteracao.campo)">
+                    {{ nomeDaParte(alteracao, ': ') }} — {{ nomeDaData(alteracao.campo) }}
+                  </button>
+                }
+                : {{ legivel(alteracao.antes) }} → {{ legivel(alteracao.depois) }}
               </li>
             }
           </ul>
@@ -56,6 +67,7 @@ export class ResumoDasDatasAlteradasComponent {
     entrada?.scrollIntoView({ block: 'nearest' });
   }
   protected readonly alteracoes = this.edicao.alteracoes;
+  protected readonly arquivoCompleto = this.edicao.arquivoCompleto;
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;

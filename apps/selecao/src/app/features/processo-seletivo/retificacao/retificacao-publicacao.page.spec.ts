@@ -236,7 +236,7 @@ describe('publicação da retificação', () => {
     expect(tela().querySelector('input, select, textarea, fieldset')).toBeNull();
     expect(publicacao().ato.formulario.controls.motivo.value).toBe('');
     expect(publicacao().edicao.base()?.versao).toBe(4);
-    expect(tela().querySelector('[role="status"]')?.textContent).toContain(
+    expect(tela().querySelector('#retificacao-enviada')?.textContent).toContain(
       'Retificação enviada. A versão nova está publicada.',
     );
     expect(tela().textContent).toContain('Publicações');

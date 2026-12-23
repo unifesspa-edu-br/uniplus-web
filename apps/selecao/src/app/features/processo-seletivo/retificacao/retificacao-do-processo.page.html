@@ -24,6 +24,11 @@
 </ui-page-header>
 
 @if (envioConcluido() && id(); as processoId) {
+<div id="retificacao-enviada" tabindex="-1">
+  <ui-alert variant="success" [dynamic]="false"
+    >Retificação enviada. A versão nova está publicada.</ui-alert
+  >
+</div>
 <a [routerLink]="['/processo-seletivo', processoId, 'publicacoes']">Ver Publicações</a>
 @if (processoAberto !== null) { <sel-consulta-da-versao-publicada /> } }
 
@@ -55,8 +60,7 @@
 </button>
 } }
 <div role="status">
-  @if (envioConcluido()) { Retificação enviada. A versão nova está publicada. } @if
-  (saida.preenchido() && !publicacao.envio.bloqueiaEdicao()) {
+  @if (saida.preenchido() && !publicacao.envio.bloqueiaEdicao()) {
   <ui-alert variant="warning" [dynamic]="false">Há alterações não enviadas</ui-alert>
   }
 </div>
@@ -69,7 +73,7 @@
 >
   <legend class="sr-only">Dados da retificação</legend>
   <sel-carregar-configuracao-preparada
-    [haAlteracoes]="saida.configuracaoAlterada()"
+    [haAlteracoes]="saida.configuracaoAlteradaPelaPessoa()"
     (arquivoAplicado)="acompanharArquivoEmUso()"
   />
   @if (!edicao.arquivoCompleto()) {

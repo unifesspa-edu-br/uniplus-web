@@ -77,7 +77,8 @@ export function valoresIguais(
   primeiro: string | null | undefined,
   segundo: string | null | undefined,
 ): boolean {
-  return (primeiro ?? null) === (segundo ?? null);
+  if (!primeiro || !segundo) return (primeiro ?? null) === (segundo ?? null);
+  return primeiro === segundo || Date.parse(primeiro) === Date.parse(segundo);
 }
 
 export function ponteiroDaParte(parte: DatasDaParte): string {

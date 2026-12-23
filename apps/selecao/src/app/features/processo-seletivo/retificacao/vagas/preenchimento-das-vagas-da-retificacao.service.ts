@@ -72,7 +72,9 @@ export class PreenchimentoDasVagasDaRetificacao {
     revisao: number;
     escolha: PreenchimentoEscolhido;
     explicitas: readonly Parte[];
+    daPessoa: boolean;
   } | null>(null);
+  private readonly blocoProposto = signal<ReturnType<typeof preenchimentoDoDocumento>>(null);
   private readonly avisoInterno = signal<{ revisao: number; texto: string } | null>(null);
   readonly temEscolhaEmAndamento = computed(() => {
     const andamento = this.andamento();
@@ -86,6 +88,10 @@ export class PreenchimentoDasVagasDaRetificacao {
       ].some(Boolean)
     );
   });
+  /** A pessoa fez alguma escolha da que está em andamento, inclusive a de ficar sem regra. */
+  readonly temEscolhaDaPessoa = computed(
+    () => this.temEscolhaEmAndamento() && !!this.andamento()?.daPessoa,
+  );
   readonly aviso = computed(() => {
     const aviso = this.avisoInterno();
     return aviso?.revisao === this.edicao.revisaoDaEdicao() ? aviso.texto : null;
@@ -93,6 +99,11 @@ export class PreenchimentoDasVagasDaRetificacao {
   readonly bloco = computed(() => {
     const documento = this.edicao.documento();
     return documento ? preenchimentoDoDocumento(documento) : null;
+  });
+  /** O preenchimento em uso, quando a tela o propôs sozinha e a pessoa não o mudou. */
+  readonly propostaDaTela = computed(() => {
+    const proposto = this.blocoProposto();
+    return proposto && !versoesDiferentes(this.bloco(), proposto) ? proposto : null;
   });
   readonly conjunto = this.distribuicao.conjunto;
   readonly escolha = computed(() => {
@@ -150,6 +161,7 @@ export class PreenchimentoDasVagasDaRetificacao {
     const bloco = this.blocoParaGravar(anterior, calculado, escolha, parte);
     if (!versoesDiferentes(bloco, anterior)) return [];
     const alteradas = partesAlteradas(anterior, bloco);
+    if (!parte && !this.temEscolhaDaPessoa()) this.blocoProposto.set(bloco);
     this.gravar(bloco);
     return alteradas;
   }
@@ -263,10 +275,12 @@ export class PreenchimentoDasVagasDaRetificacao {
   ): void {
     const explicitas = this.escolhasExplicitas();
     const perdidas = this.escolhasPerdidas(explicitas, proposta, escolha);
+    const daPessoa = !!parte || this.temEscolhaDaPessoa();
     this.andamento.set({
       revisao: this.edicao.revisaoDaEdicao(),
       escolha,
       explicitas: this.explicitasRestantes(explicitas, perdidas, escolha, parte),
+      daPessoa,
     });
   }
 

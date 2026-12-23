@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import type { ActivatedRouteSnapshot, CanDeactivateFn, Route } from '@angular/router';
+import { definirPreenchimentoDasVagas } from '../wizard/documento/edicoes/preenchimento-das-vagas.edicao';
 import { ConfirmacaoDeSaida } from '../wizard/shared/saida-com-ato-digitado.guard';
 import { PermissaoDeEnviarARetificacao } from './permissao-de-enviar-a-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
@@ -26,18 +27,25 @@ export class SaidaDaRetificacao {
   private readonly permissao = inject(PermissaoDeEnviarARetificacao);
   private readonly confirmacao = inject(ConfirmacaoDeSaida);
   private readonly preenchimento = inject(PreenchimentoDasVagasDaRetificacao);
-  /** Há mudança na configuração, inclusive a que ainda está incompleta. */
-  readonly configuracaoAlterada = computed(
+  private readonly entradaIncompleta = computed(
     () =>
-      this.publicacao.edicao.alterada() ||
-      this.preenchimento.temEscolhaEmAndamento() ||
       this.publicacao.edicao.entradasInvalidas.temAlguma() ||
       this.publicacao.edicao.faltasDasDatas().length > 0,
+  );
+  /** A pessoa mudou a configuração. O preenchimento das vagas que a tela propõe sozinha não conta. */
+  readonly configuracaoAlteradaPelaPessoa = computed(
+    () =>
+      this.entradaIncompleta() ||
+      this.preenchimento.temEscolhaDaPessoa() ||
+      this.publicacao.edicao.alteradaAlemDe((publicado) =>
+        definirPreenchimentoDasVagas(publicado, this.preenchimento.propostaDaTela()),
+      ),
   );
   /** Há algo digitado ou escolhido que se perde ao descartar ou ao sair. */
   readonly preenchido = computed(
     () =>
-      this.configuracaoAlterada() ||
+      this.publicacao.edicao.arquivoCompleto() ||
+      this.configuracaoAlteradaPelaPessoa() ||
       this.publicacao.ato.preenchido() ||
       this.publicacao.ciclos.marcados().length > 0 ||
       this.publicacao.arquivos.preenchido(),

@@ -15,7 +15,20 @@ export function blocosAusentes(
   documento: DocumentoDaConfiguracao,
   outro: DocumentoDaConfiguracao,
 ): string[] {
-  return BLOCOS.flatMap(([campo, nome]) =>
-    documento[campo] != null && outro[campo] == null ? [nome] : [],
+  return BLOCOS.flatMap(([campo, nome]) => {
+    if (campo === 'ordemDeRemanejamento' && ordemPassaAoPreenchimento(documento, outro)) return [];
+    return documento[campo] != null && outro[campo] == null ? [nome] : [];
+  });
+}
+
+/** O preenchimento das vagas já traz o quadro de remanejamento, e a API não aceita os dois juntos. */
+export function ordemPassaAoPreenchimento(
+  documento: DocumentoDaConfiguracao,
+  outro: DocumentoDaConfiguracao,
+): boolean {
+  return (
+    documento.ordemDeRemanejamento != null &&
+    outro.ordemDeRemanejamento == null &&
+    outro.preenchimentoDasVagas != null
   );
 }

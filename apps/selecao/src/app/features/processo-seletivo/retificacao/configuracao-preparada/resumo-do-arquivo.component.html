@@ -1,0 +1,47 @@
+<div class="resumo-do-arquivo" tabindex="-1">
+  <p><strong>O que o arquivo muda na versão publicada</strong></p>
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar todos os nomes deste resumo"
+    [leitura]="leituraDosNomes"
+  />
+  @if (leituraDosNomes.pendente()) {
+    <p>
+      <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      Carregando os nomes das fases, das bancas e dos documentos…
+    </p>
+  } @else {
+    @for (grupo of grupos(); track grupo.nome) {
+      <p>
+        <strong>{{ grupo.nome }}</strong>
+      </p>
+      @for (situacao of grupo.situacoes; track situacao.nome) {
+        <details [open]="situacao.itens.length <= itensAVista">
+          <summary>{{ situacao.nome }}: {{ situacao.total }}</summary>
+          <ul class="u-list">
+            @for (item of situacao.itens; track $index) {
+              <li class="quebra-palavra-longa">{{ item }}</li>
+            }
+          </ul>
+        </details>
+      }
+    } @empty {
+      <p>
+        O arquivo não inclui nem retira fases, etapas, formulários, documentos exigidos ou bancas.
+      </p>
+    }
+    @if (retiraDocumentoExigido()) {
+      <p>{{ avisoDoArquivoRetirado }}</p>
+    }
+  }
+  @if (ordemPassaAoPreenchimento()) {
+    <p>A ordem de remanejamento passa a fazer parte do preenchimento das vagas.</p>
+  }
+  @if (blocosQueSaem().length) {
+    <p>O arquivo não traz estas partes da versão publicada. Elas ficam fora da nova versão:</p>
+    <ul class="u-list">
+      @for (bloco of blocosQueSaem(); track bloco) {
+        <li>{{ bloco }}</li>
+      }
+    </ul>
+  }
+</div>

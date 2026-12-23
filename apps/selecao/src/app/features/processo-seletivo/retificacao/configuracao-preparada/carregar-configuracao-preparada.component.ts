@@ -4,7 +4,6 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
-  computed,
   effect,
   inject,
   input,
@@ -16,12 +15,12 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { EscolhaDeDocumentoComponent } from '../../importacao-de-documento/escolha-de-documento.component';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import { blocosAusentes } from './blocos-da-configuracao';
 import { configuracaoCompletaDoArquivo } from './configuracao-completa-do-arquivo';
 import {
   incorporarConfiguracaoPreparada,
   type ResultadoDaIncorporacao,
 } from './incorporar-configuracao-preparada';
+import { ResumoDoArquivoComponent } from './resumo-do-arquivo.component';
 
 const JSON_ILEGIVEL = 'Não foi possível ler o arquivo JSON. Confira o arquivo e envie novamente.';
 const EDICAO_MUDOU_DURANTE_A_LEITURA =
@@ -30,9 +29,10 @@ const EDICAO_MUDOU_DURANTE_A_LEITURA =
 @Component({
   selector: 'sel-carregar-configuracao-preparada',
   standalone: true,
-  imports: [ConfirmDialogComponent, EscolhaDeDocumentoComponent],
+  imports: [ConfirmDialogComponent, EscolhaDeDocumentoComponent, ResumoDoArquivoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carregar-configuracao-preparada.component.html',
+  styleUrl: './carregar-configuracao-preparada.component.css',
 })
 export class CarregarConfiguracaoPreparadaComponent {
   /** Há mudança na configuração que se perde quando o arquivo a substitui. */
@@ -44,11 +44,6 @@ export class CarregarConfiguracaoPreparadaComponent {
   private readonly resumo = viewChild<ElementRef<HTMLElement>>('resumo');
   protected readonly resultado = signal<ResultadoDaIncorporacao | null>(null);
   protected readonly documentoAConfirmar = signal<DocumentoDaConfiguracao | null>(null);
-  protected readonly blocosQueSaem = computed(() => {
-    const publicado = this.edicao.base()?.documento;
-    const emUso = this.edicao.documento();
-    return publicado && emUso ? blocosAusentes(publicado, emUso) : [];
-  });
   private baseDaLeitura = this.edicao.base();
   private revisaoDaLeitura = this.edicao.revisaoDaEdicao();
 

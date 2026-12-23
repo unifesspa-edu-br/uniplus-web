@@ -69,10 +69,12 @@ import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-
 import { FocoDaRetificacao } from './foco-da-retificacao.service';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
+import { NomesDoArquivo } from './configuracao-preparada/nomes-do-arquivo.service';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
 import { VersoesAnteriores } from './exigencias/versoes-anteriores.service';
 import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { CatalogoDasOpcoesDoRecurso } from '../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { CatalogoDeBancas } from '../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { BancasDaRetificacaoComponent } from './bancas/bancas-da-retificacao.component';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
@@ -127,6 +129,8 @@ const TITULO_DA_FALHA: Record<string, string> = {
     CatalogoDeDocumentos,
     CatalogoDeFases,
     CatalogoDeBancas,
+    CatalogoDasOpcoesDoRecurso,
+    NomesDoArquivo,
     LeituraDaVersaoVigente,
     AtoDaRetificacaoEmEdicao,
     ArquivosDaRetificacao,
@@ -147,7 +151,7 @@ export class RetificacaoDoProcessoPage {
   protected readonly preliminares = inject(LeituraDosPreliminaresAbertos);
   protected readonly saida = inject(SaidaDaRetificacao);
   private readonly catalogo = inject(CatalogoDeDocumentos);
-  private readonly catalogoDeBancas = inject(CatalogoDeBancas);
+  private readonly nomesDoArquivo = inject(NomesDoArquivo);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -235,11 +239,7 @@ export class RetificacaoDoProcessoPage {
         untracked(() => this.catalogo.carregar());
     });
     effect(() => {
-      if (this.edicao.arquivoCompleto())
-        untracked(() => {
-          this.catalogo.carregar();
-          this.catalogoDeBancas.carregar();
-        });
+      if (this.edicao.arquivoCompleto()) untracked(() => this.nomesDoArquivo.carregar());
     });
   }
   /** O motivo, os dados do ato, os ciclos e os arquivos enviados não dependem da configuração. */
@@ -248,12 +248,7 @@ export class RetificacaoDoProcessoPage {
     if (this.publicacao.envio.estado().estado === 'recusado') this.publicacao.envio.reiniciar();
   }
   protected focarDiferenca(diferenca: DiferencaDasBancas): void {
-    const bancas = this.bancas();
-    if (bancas) bancas.focarDiferenca(diferenca);
-    else
-      setTimeout(() =>
-        this.host.nativeElement.querySelector<HTMLElement>('#titulo-carga')?.focus(),
-      );
+    this.bancas()?.focarDiferenca(diferenca);
   }
   private abrirProcesso(id: string): void {
     if (this.id() === id) return;
@@ -308,6 +303,13 @@ export class RetificacaoDoProcessoPage {
     this.envioConcluido.set(true);
     this.publicacao.reiniciar();
     void this.leitura.recarregar();
+    afterNextRender(() => this.mostrarConclusao(), { injector: this.injetor });
+  }
+  /** O foco faz o leitor de tela dizer a conclusão; por isso ela não é também uma região viva. */
+  private mostrarConclusao(): void {
+    const conclusao = this.host.nativeElement.querySelector<HTMLElement>('#retificacao-enviada');
+    conclusao?.focus();
+    conclusao?.scrollIntoView?.({ block: 'center' });
   }
   private tratarRecusa(envio: ReturnType<PublicacaoDaRetificacao['envio']['estado']>): void {
     const recusaDoCiclo = envio.estado === 'recusado' && cicloNovoNaoDeclarado(envio.problema);

@@ -1,51 +1,52 @@
-<section aria-labelledby="titulo-carga">
-  <h2 id="titulo-carga" tabindex="-1">Carregar configuração preparada</h2>
+<section class="form-section carga" aria-labelledby="titulo-carga">
+  <h2 class="form-section__title" id="titulo-carga" tabindex="-1">
+    Carregar configuração preparada
+  </h2>
   <p>Os arquivos são JSON, de até 2 MB.</p>
-  <h3>Substituir toda a configuração</h3>
-  <p id="descricao-da-substituicao">
-    O arquivo passa a ser a nova configuração completa: o que não estiver nele será retirado. O que
-    você alterou na configuração desta tela será perdido. O motivo, os dados do ato e os arquivos
-    enviados continuam.
-  </p>
-  <sel-escolha-de-documento
-    rotulo="Escolher arquivo que substitui tudo"
-    descricao="descricao-da-substituicao"
-    (iniciada)="iniciar()"
-    (lido)="carregarParaSubstituir($event)"
-    (arquivoRecusado)="recusar($event)"
-  />
-  @if (edicao.arquivoCompleto()) {
-    <h4 id="titulo-do-arquivo-em-uso" tabindex="-1">A configuração do arquivo está em uso</h4>
-    <p>Para mudar algo, corrija o arquivo e carregue de novo, ou use “Descartar alterações”.</p>
-    @if (blocosQueSaem().length) {
-      <p>O arquivo não traz estas partes da versão publicada. Elas ficam fora da nova versão:</p>
-      <ul class="u-list">
-        @for (bloco of blocosQueSaem(); track bloco) {
-          <li>{{ bloco }}</li>
-        }
-      </ul>
-    }
-  }
-  @if (!edicao.arquivoCompleto()) {
-    <h3>Só acrescentar partes</h3>
-    <p id="descricao-do-acrescimo">
-      O que o arquivo tem de novo entra na configuração desta tela. O que já existe não muda nem é
-      retirado, e a tela mostra o que ficou de fora.
+  <div class="field-group carga__opcao">
+    <h3 class="form-section__title">Substituir toda a configuração</h3>
+    <p id="descricao-da-substituicao">
+      O arquivo passa a ser a nova configuração completa: o que não estiver nele será retirado. O
+      que você alterou na configuração desta tela será perdido. O motivo, os dados do ato e os
+      arquivos enviados continuam.
     </p>
     <sel-escolha-de-documento
-      rotulo="Escolher arquivo que só acrescenta"
-      descricao="descricao-do-acrescimo"
+      rotulo="Escolher arquivo que substitui tudo"
+      descricao="descricao-da-substituicao"
       (iniciada)="iniciar()"
-      (lido)="carregarParaAcrescentar($event)"
+      (lido)="carregarParaSubstituir($event)"
       (arquivoRecusado)="recusar($event)"
     />
+    @if (edicao.arquivoCompleto()) {
+      <h4 class="form-section__title" id="titulo-do-arquivo-em-uso" tabindex="-1">
+        A configuração do arquivo está em uso
+      </h4>
+      <p>Para mudar algo, corrija o arquivo e carregue de novo, ou use “Descartar alterações”.</p>
+      <sel-resumo-do-arquivo />
+    }
+  </div>
+  @if (!edicao.arquivoCompleto()) {
+    <div class="field-group carga__opcao">
+      <h3 class="form-section__title">Só acrescentar partes</h3>
+      <p id="descricao-do-acrescimo">
+        O que o arquivo tem de novo entra na configuração desta tela. O que já existe não muda nem é
+        retirado, e a tela mostra o que ficou de fora.
+      </p>
+      <sel-escolha-de-documento
+        rotulo="Escolher arquivo que só acrescenta"
+        descricao="descricao-do-acrescimo"
+        (iniciada)="iniciar()"
+        (lido)="carregarParaAcrescentar($event)"
+        (arquivoRecusado)="recusar($event)"
+      />
+    </div>
   }
   <div aria-live="polite" aria-atomic="true">
     @if (resultado(); as resultado) {
       @if ('recusas' in resultado) {
         <div #resumo tabindex="-1">
-          <h3>Não foi possível carregar a configuração</h3>
-          <ul>
+          <h3 class="form-section__title">Não foi possível carregar a configuração</h3>
+          <ul class="u-list">
             @for (recusa of resultado.recusas; track $index) {
               <li>{{ recusa }}</li>
             }
@@ -53,9 +54,9 @@
         </div>
       } @else {
         <div>
-          <h3>O que entrou</h3>
+          <h3 class="form-section__title">O que entrou</h3>
           @if (resultado.incorporado.length) {
-            <ul>
+            <ul class="u-list">
               @for (item of resultado.incorporado; track $index) {
                 <li>{{ item }}</li>
               }
@@ -63,9 +64,9 @@
           } @else {
             <p>Nenhuma inclusão.</p>
           }
-          <h3>O que ficou de fora</h3>
+          <h3 class="form-section__title">O que ficou de fora</h3>
           @if (resultado.deixadoDeFora.length) {
-            <ul>
+            <ul class="u-list">
               @for (item of resultado.deixadoDeFora; track $index) {
                 <li>{{ item }}</li>
               }

@@ -9,6 +9,7 @@ import { identidadeDoCiclo } from './ciclos-novos-da-retificacao';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
 import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-alteradas.component';
+import { ResumoDoArquivoComponent } from './configuracao-preparada/resumo-do-arquivo.component';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { formularioRetirado } from './formulario-retirado';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
@@ -21,6 +22,7 @@ import { ponteiroDaParte } from './datas-da-retificacao';
     ConfirmDialogComponent,
     ResumoDasExigenciasAlteradasComponent,
     ResumoDasBancasAlteradasComponent,
+    ResumoDoArquivoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -41,13 +43,17 @@ import { ponteiroDaParte } from './datas-da-retificacao';
       <ul class="u-list">
         @for (parte of partesAlteradas(); track $index) {
           <li>
-            <button
-              type="button"
-              class="btn btn--tertiary btn--quebrar-linha"
-              (click)="selecionarParte(parte.ponteiro)"
-            >
+            @if (edicao.arquivoCompleto()) {
               {{ parte.nome }}
-            </button>
+            } @else {
+              <button
+                type="button"
+                class="btn btn--tertiary btn--quebrar-linha"
+                (click)="selecionarParte(parte.ponteiro)"
+              >
+                {{ parte.nome }}
+              </button>
+            }
             @for (alteracao of parte.datas; track $index) {
               <span>
                 — {{ nomeDaParte(alteracao) }}, {{ nomeDaData(alteracao.campo) }}:
@@ -87,7 +93,9 @@ import { ponteiroDaParte } from './datas-da-retificacao';
           comprovantes e versões anteriores.
         </p>
       }
-      @if (!edicao.arquivoCompleto()) {
+      @if (edicao.arquivoCompleto()) {
+        <sel-resumo-do-arquivo />
+      } @else {
         <sel-resumo-das-exigencias-alteradas />
       }
       <sel-resumo-das-bancas-alteradas (selecionado)="selecionarBanca($event)" />
@@ -122,9 +130,7 @@ export class ConfirmacaoDaRetificacaoComponent {
     const dados = this.publicacao.dadosDoCampo(ponteiro);
     const secao = this.secaoDaParte(ponteiro);
     const destino =
-      this.documento.getElementById(dados?.id ?? secao) ??
-      this.documento.getElementById(secao) ??
-      this.documento.getElementById('titulo-carga');
+      this.documento.getElementById(dados?.id ?? secao) ?? this.documento.getElementById(secao);
     this.visivel.set(false);
     setTimeout(() => this.focarParte(destino));
   }

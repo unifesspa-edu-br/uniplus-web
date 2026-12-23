@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { EscolhaDeDocumentoComponent } from '../../importacao-de-documento/escolha-de-documento.component';
 import { PublicacaoDaRetificacao } from '../publicacao-da-retificacao';
 import { RetificacaoDoProcessoPage } from '../retificacao-do-processo.page';
+import { catalogosDosNomes } from './catalogos-dos-nomes.testing';
 import {
   PROCESSO_ID,
   documentoDaVersao,
@@ -59,7 +60,10 @@ const arquivo = {
     {
       chave: 'documental',
       faseChave: 'habilitacao',
-      bancas: Array.from({ length: 24 }, (_, posicao) => banca(`banca-${posicao}`)),
+      bancas: Array.from({ length: 24 }, (_, posicao) => ({
+        ...banca(`banca-${posicao}`),
+        limiteDeCadastrosPorAvaliador: 10,
+      })),
     },
   ],
   documentosExigidos: {
@@ -88,7 +92,7 @@ describe('Arquivo completo na página de retificação', () => {
     [...tela().querySelectorAll('button')].find((item) => item.textContent?.includes(texto));
 
   beforeEach(async () => {
-    montarPagina();
+    montarPagina(catalogosDosNomes());
     http = TestBed.inject(HttpTestingController);
     pagina = iniciarPagina(false);
     publicacao = pagina.debugElement.injector.get(PublicacaoDaRetificacao);
@@ -197,7 +201,10 @@ describe('Arquivo completo na página de retificação', () => {
     expect(tela().querySelector('sel-motivo-e-ato-da-retificacao')).not.toBeNull();
     expect(tela().querySelector('sel-arquivos-da-retificacao')).not.toBeNull();
     expect(tela().textContent).not.toContain('Nenhum documento exigido muda');
-    expect(tela().textContent).not.toContain('Nenhuma data muda');
+    expect(tela().textContent).not.toContain('Nenhuma data muda nesta retificação');
+    expect(tela().textContent).toContain(
+      'Nenhuma data muda nas fases e etapas que a versão publicada já tem.',
+    );
 
     botao('Descartar alterações')?.click();
     pagina.detectChanges();
@@ -268,12 +275,29 @@ describe('Arquivo completo na página de retificação', () => {
     expect(botao('Enviar retificação')?.disabled).toBe(true);
   });
 
-  it('leva o foco à seção do arquivo quando o campo da mudança não está na tela', async () => {
-    await carregar();
-    const titulo = tela().querySelector('#titulo-carga');
-    document.body.append(tela());
-    tela().querySelector<HTMLElement>('sel-resumo-das-bancas-alteradas button')?.click();
+  it('mostra as mudanças como texto, sem ligação para campo que não está na tela', async () => {
+    const fases = arquivo.cronograma?.fases?.map((fase) =>
+      fase.chave === 'inscricao' ? { ...fase, inicio: '2027-01-02T03:00:00Z' } : fase,
+    );
+    await carregar({ ...arquivo, cronograma: { fases } });
+    botao('Enviar retificação')?.click();
+    pagina.detectChanges();
+    http
+      .expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes/analise`)
+      .flush({ partesAlteradas: [{ nome: 'Etapas', ponteiro: '/etapas' }], errors: [] });
     await atualizar();
-    expect(document.activeElement).toBe(titulo);
+
+    const listas = [
+      'sel-resumo-das-datas-alteradas',
+      'sel-resumo-das-bancas-alteradas',
+      'sel-confirmacao-da-retificacao sel-resumo-das-bancas-alteradas',
+    ].map((seletor) => tela().querySelector(seletor));
+    for (const lista of listas) {
+      expect(lista?.querySelector('li')).not.toBeNull();
+      expect(lista?.querySelector('button, a')).toBeNull();
+    }
+    const partes = [...tela().querySelectorAll('sel-confirmacao-da-retificacao li')];
+    expect(partes[0].textContent?.trim()).toBe('Etapas');
+    expect(partes.some((parte) => parte.querySelector('button, a'))).toBe(false);
   });
 });
