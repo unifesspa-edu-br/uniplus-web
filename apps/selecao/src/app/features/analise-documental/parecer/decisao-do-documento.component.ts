@@ -48,4 +48,10 @@ export class DecisaoDoDocumentoComponent {
   protected marcar(evento: Event): void {
     this.resultadoMarcado.emit(evento.target as HTMLElement);
   }
+
+  protected guardarItemEmDigitacao(texto: string): void {
+    const campo = this.formulario().controls.itemEmDigitacao;
+    campo.markAsDirty();
+    campo.setValue(texto);
+  }
 }

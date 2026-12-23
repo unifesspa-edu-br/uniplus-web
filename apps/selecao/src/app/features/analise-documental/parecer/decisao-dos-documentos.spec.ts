@@ -1,5 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { IDENTIDADE, RENDA, item } from '../cadastro/cadastro.testing';
 import { ParecerNaTela, cadastroAberto } from './parecer.testing';
 
@@ -145,5 +147,35 @@ describe('decisão dos documentos', () => {
     await tela.abrir();
 
     expect(tela.todos('sel-lista-de-conferencia')).toHaveLength(0);
+  });
+
+  const campoDosItens = () =>
+    tela
+      .documento('Comprovante de renda')
+      .querySelector<HTMLInputElement>('ui-campo-de-etiquetas input') as HTMLInputElement;
+
+  it('o item do edital ainda não incluído faz a saída perguntar antes', async () => {
+    const confirmar = vi
+      .spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar')
+      .mockReturnValue(false);
+    await tela.abrir();
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+
+    await tela.escrever(campoDosItens(), '9.14');
+
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
+    expect(confirmar).toHaveBeenCalledOnce();
+  });
+
+  it('o item recusado continua no campo depois de aceitar e voltar atrás', async () => {
+    await tela.abrir();
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+    await tela.escrever(campoDosItens(), 'item comprido demais para a lista');
+
+    await tela.decidir('Comprovante de renda', 'Aceito');
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+
+    expect(campoDosItens().value).toBe('item comprido demais para a lista');
+    expect(campoDosItens().getAttribute('aria-invalid')).toBe('true');
   });
 });

@@ -72,6 +72,8 @@
           formControlName="itensDoEdital"
           [maximoPorItem]="tamanhoDoItem"
           [errorMessage]="erros().itensDoEdital ?? ''"
+          [textoPendente]="valores().itemEmDigitacao"
+          (textoPendenteChange)="guardarItemEmDigitacao($event)"
         />
       }
     </div>

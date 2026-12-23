@@ -43,7 +43,9 @@ export interface MudancaNosDocumentos {
 
 function textoDe(titulo: string, valores: ValoresDoDocumento | undefined): TextoDigitado | null {
   const texto = valores?.texto.trim() ?? '';
-  const itensDoEdital = valores?.itensDoEdital ?? [];
+  const emDigitacao = valores?.itemEmDigitacao.trim() ?? '';
+  const incluidos = valores?.itensDoEdital ?? [];
+  const itensDoEdital = emDigitacao === '' ? incluidos : [...incluidos, emDigitacao];
   return texto === '' && itensDoEdital.length === 0 ? null : { titulo, texto, itensDoEdital };
 }
 

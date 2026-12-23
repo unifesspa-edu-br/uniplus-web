@@ -9,7 +9,7 @@ const CONCLUIDO = cadastroAberto({
   situacao: 'CONCLUIDA',
   atribuidaAMim: false,
   parecerVigente: PARECER,
-  itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível' }],
+  itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível', resposta: 'NAO_ATENDIDO' }],
   podeDevolver: true,
   impedimentosDaDevolucao: [],
 });

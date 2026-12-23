@@ -15,6 +15,7 @@ import { CampoDeEtiquetasComponent } from './campo-de-etiquetas';
         [maximoPorItem]="10"
         [hint]="dica()"
         [errorMessage]="erro()"
+        [(textoPendente)]="pendente"
       />
       <button type="button" id="fora">Outro controle</button>
     </form>
@@ -23,6 +24,7 @@ import { CampoDeEtiquetasComponent } from './campo-de-etiquetas';
 export class AnfitriaoComponent {
   readonly dica = signal('');
   readonly erro = signal('');
+  readonly pendente = signal('');
   readonly formulario = new FormGroup({
     palavras: new FormControl<readonly string[]>([], { nonNullable: true }),
   });

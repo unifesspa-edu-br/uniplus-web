@@ -11,7 +11,7 @@ const CRIADO = { status: 201, statusText: 'Created' };
 const COM_PARECER = cadastroAberto({
   situacao: 'CONCLUIDA',
   parecerVigente: PARECER,
-  itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível' }],
+  itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível', resposta: 'NAO_ATENDIDO' }],
 });
 
 const ACEITE: ParecerVigenteDto = {
@@ -190,5 +190,17 @@ describe('alteração do parecer registrado', () => {
 
     expect(tela.texto()).toContain('Foto ilegível.');
     expect(tela.texto()).not.toContain('Falta o verso.');
+  });
+
+  it('quem recebeu o cadastro por redistribuição começa com a lista sem marcação', async () => {
+    await tela.abrir(
+      cadastroAberto({
+        parecerVigente: PARECER,
+        itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível' }],
+      }),
+    );
+
+    const marcadas = tela.todos('sel-lista-de-conferencia input:checked');
+    expect(marcadas).toHaveLength(0);
   });
 });

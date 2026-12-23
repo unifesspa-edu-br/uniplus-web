@@ -13,6 +13,7 @@ const SEM_DECISAO: ValoresDoDocumento = {
   motivoId: '',
   texto: '',
   itensDoEdital: [],
+  itemEmDigitacao: '',
 };
 
 export const SEM_PARECER: ValoresDoParecer = {
@@ -49,21 +50,16 @@ function doDocumento(
     motivoId: motivoOferecido(cadastro, motivoId),
     texto: texto ?? '',
     itensDoEdital,
+    itemEmDigitacao: '',
   };
 }
 
-/**
- * As marcações de que o formulário parte: as gravadas em cada item. Sem gravação nenhuma, as do
- * parecer vigente; havendo, o item sem resposta está sem marcação.
- */
+/** As marcações de que o formulário parte são só as que a consulta traz em cada item. */
 function conferenciaDePartida(cadastro: CadastroAbertoDto): ValoresDoParecer['conferencia'] {
-  const doParecer = cadastro.rascunhoDaConferencia ? [] : cadastro.parecerVigente?.marcacoes;
-  const marcas = new Map(doParecer?.map((marca) => [marca.chave, marca.resposta]));
   return Object.fromEntries(
-    cadastro.itensDeConferencia.flatMap(({ chave, resposta }) => {
-      const partida = resposta ?? marcas.get(chave);
-      return partida ? [[chave, partida]] : [];
-    }),
+    cadastro.itensDeConferencia.flatMap(({ chave, resposta }) =>
+      resposta ? [[chave, resposta]] : [],
+    ),
   );
 }
 
