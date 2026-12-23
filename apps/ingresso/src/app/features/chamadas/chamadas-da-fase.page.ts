@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { useApiResource } from '@uniplus/shared-core/http';
 import {
   INGRESSO_BASE_PATH,
@@ -32,6 +33,9 @@ export class ChamadasDaFasePage {
   readonly faseChave = input.required<string>();
 
   private readonly basePath = inject(INGRESSO_BASE_PATH);
+  protected readonly podePublicar = inject(PermissoesService).temAlguma(
+    PERMISSAO.ingresso.chamadasPublicar,
+  );
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly titulo = () => this.elemento.nativeElement.querySelector('h1');
 

@@ -1,0 +1,51 @@
+<section aria-labelledby="ing-totais-titulo">
+  <h2 id="ing-totais-titulo">Totais da {{ proposta().numero }}ª chamada</h2>
+  <p>Total de convocados: {{ proposta().totalDeConvocados }}. Cursos: {{ linhas().length }}.</p>
+  <div class="table-responsive">
+    <table aria-labelledby="ing-totais-titulo">
+      <thead>
+        <tr>
+          <th scope="col">Curso</th>
+          <th scope="col" class="table-responsive__num">Vagas ofertadas</th>
+          <th scope="col">Convocados por modalidade</th>
+          <th scope="col" class="table-responsive__num">Convocados</th>
+          <th scope="col" class="table-responsive__num">Vagas sem candidato</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (linha of linhas(); track linha.curso.ofertaCursoId) {
+          <tr>
+            <td data-label="Curso" class="table-responsive__primary">
+              {{ linha.curso.codigo }} — {{ linha.curso.nome }}
+              <p class="u-body-sm">
+                {{ linha.curso.grau }} · {{ linha.curso.regimeDeTurno }} ·
+                {{ linha.curso.unidadeOfertante }} · {{ linha.curso.cidade }}
+              </p>
+            </td>
+            <td data-label="Vagas ofertadas" class="table-responsive__num">
+              {{ linha.vagasOfertadas }}
+            </td>
+            <td data-label="Convocados por modalidade">
+              @if (linha.total === 0) {
+                Nenhum convocado
+              } @else {
+                <ul>
+                  @for (modalidade of linha.convocados; track modalidade.modalidadeCodigo) {
+                    <li>
+                      {{ modalidade.modalidadeCodigo }} — {{ modalidade.modalidadeNome }}:
+                      {{ modalidade.quantidade }}
+                    </li>
+                  }
+                </ul>
+              }
+            </td>
+            <td data-label="Convocados" class="table-responsive__num">{{ linha.total }}</td>
+            <td data-label="Vagas sem candidato" class="table-responsive__num">
+              {{ linha.vagasSemCandidato }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

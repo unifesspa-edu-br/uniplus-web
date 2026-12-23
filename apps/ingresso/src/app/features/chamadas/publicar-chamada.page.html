@@ -1,0 +1,61 @@
+<p><a routerLink="..">Voltar às chamadas</a></p>
+<ui-page-header heading="Preparar chamada" [description]="fase.nomeDoProcesso()" />
+<ing-estado-da-leitura [leitura]="fase.leitura" naoEncontrada="Não encontramos este processo." />
+
+@if (fase.semFase()) {
+<ui-empty-state heading="Este processo não tem esta fase organizada em chamadas" />
+} @if (fase.endereco()) {
+<ing-estado-da-leitura
+  [leitura]="consulta.lista"
+  naoEncontrada="Não encontramos esta fase, ou ela não está entre as que você acompanha."
+/>
+@if (consultavel()) {
+<p>
+  Confira quantas pessoas a chamada teria, por curso e modalidade, pelo resultado definitivo
+  publicado. A publicação da chamada ainda não está disponível nesta tela.
+</p>
+<form (submit)="consultar($event)" novalidate>
+  <div class="field" [class.is-error]="numeroComErro()">
+    <label class="field__label is-required" for="ing-numero">Número da chamada</label>
+    <input
+      #campoDoNumero
+      id="ing-numero"
+      type="number"
+      class="input"
+      min="1"
+      step="1"
+      inputmode="numeric"
+      aria-required="true"
+      aria-describedby="ing-numero-ajuda ing-numero-erro"
+      [value]="numeroDigitado()"
+      (input)="digitar($event)"
+      [attr.aria-invalid]="numeroComErro() ? 'true' : null"
+    />
+    <span class="field__hint" id="ing-numero-ajuda">
+      @if (consulta.proximo() !== null) { A próxima chamada desta fase é a {{ consulta.proximo()
+      }}ª. }
+    </span>
+    <div id="ing-numero-erro" aria-live="polite">
+      @if (numeroInvalido()) {
+      <p class="field__error">Informe um número inteiro a partir de 1.</p>
+      } @else {
+      <ui-recusa-do-campo [recusas]="recusasDoNumero()" />
+      }
+    </div>
+  </div>
+  <button type="submit" class="btn btn--secondary">Ver os totais</button>
+</form>
+<p class="sr-only" role="status">{{ anuncio() }}</p>
+
+@if (consulta.recusas().gerais.length > 0) {
+<ui-alert variant="danger" heading="Não é possível preparar esta chamada">
+  <ui-recusa-do-campo [recusas]="consulta.recusas().gerais" />
+</ui-alert>
+} @if (!consulta.recusada()) {
+<ing-estado-da-leitura
+  [leitura]="consulta.leitura"
+  naoEncontrada="Não encontramos esta fase, ou ela não está entre as que você acompanha."
+/>
+@if (consulta.leitura.situacao() === 'lida' && consulta.proposta(); as lida) {
+<ing-totais-da-proposta [proposta]="lida" />
+} } } }

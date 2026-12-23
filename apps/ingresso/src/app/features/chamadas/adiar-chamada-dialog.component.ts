@@ -32,13 +32,11 @@ import {
   recusaVista,
 } from '@uniplus/shared-ui/components';
 import { campoDoInstante, formatarDataBr, instanteDoCampo } from '@uniplus/shared-utils';
+import { TEXTOS_DA_CHAMADA } from './recusas-da-chamada';
 
 const TAMANHO_MAXIMO_DO_MOTIVO = 500;
 
 const CAMPO_DO_CODIGO = { novo_fim_invalido: 'fim', motivo_da_prorrogacao_invalido: 'motivo' };
-
-/** As recusas da chamada mostram o texto da própria API. */
-const TEXTOS = { prefixos: ['uniplus.ingresso.chamada.'], textos: {} };
 
 let semente = 0;
 
@@ -107,7 +105,7 @@ export class AdiarChamadaDialogComponent {
   });
   protected readonly envio = computed(() => this.pedido().envio);
   protected readonly recusa = computed(() =>
-    recusaVista(this.envio().recusa(), CAMPO_DO_CODIGO, TEXTOS),
+    recusaVista(this.envio().recusa(), CAMPO_DO_CODIGO, TEXTOS_DA_CHAMADA),
   );
   protected readonly instante = (valor: string) => formatarDataBr(valor, 'datetime');
 
