@@ -6,7 +6,11 @@ import {
   inject,
   untracked,
 } from '@angular/core';
-import { SELECAO_BASE_PATH, inscricoesAindaSemLinhaRequest } from '@uniplus/shared-data/selecao';
+import {
+  SELECAO_BASE_PATH,
+  inscricoesAindaSemLinhaRequest,
+  type InscricaoDoProcessoDto,
+} from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -19,7 +23,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { colunasDaInscricao, linhaDaInscricao } from '../../inscricoes/campos-da-inscricao';
 import { identificacaoNaLista, valorInformado } from '../../inscricoes/identificacao-da-pessoa';
-import { ListaDeInscricoesPorCursor } from '../../inscricoes/lista-de-inscricoes-por-cursor';
+import { ListaPorCursor } from '../../../lista-por-cursor/lista-por-cursor';
 import { OfertasEscolhidasComponent } from '../../inscricoes/ofertas-escolhidas.component';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
 
@@ -49,7 +53,7 @@ export class InscricoesAindaSemLinhaComponent {
       ? `${escolhido.processoId}|${escolhido.etapaId}|${escolhido.edicao}`
       : null;
   });
-  readonly lista = new ListaDeInscricoesPorCursor({
+  readonly lista = new ListaPorCursor<InscricaoDoProcessoDto>({
     escopo: this.escopo,
     pedido: (janela) => {
       const escolhido = this.notas.escolhidoDeRetorno();
@@ -63,7 +67,7 @@ export class InscricoesAindaSemLinhaComponent {
       ? 'concedido'
       : 'negado';
   });
-  protected readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaInscricao));
+  protected readonly linhas = computed(() => this.lista.itens().map(linhaDaInscricao));
   protected readonly colunas = computed(() => {
     const linhas = this.linhas().map((linha) => ({
       ...linha,

@@ -14,7 +14,7 @@ import {
   podeDecidirAHomologacao,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
-import { ListaDeInscricoesPorCursor } from '../../inscricoes/lista-de-inscricoes-por-cursor';
+import { ListaPorCursor } from '../../../lista-por-cursor/lista-por-cursor';
 import { FILTRO_PADRAO_DAS_DECISOES, FILTRO_SO_SEM_SUGESTAO } from './filtro-das-decisoes';
 import { linhaDaDecisao } from './linha-da-decisao';
 import { idsParaDeferirNaPagina } from './pedido-de-deferimento';
@@ -56,7 +56,7 @@ export class EstadoDaDecisao {
     const local = this.local();
     return this.acesso() === 'permitido' && local ? JSON.stringify([local, this.filtro()]) : null;
   });
-  readonly lista = new ListaDeInscricoesPorCursor<ItemDaApuracaoDto>({
+  readonly lista = new ListaPorCursor<ItemDaApuracaoDto>({
     escopo: this.escopo,
     pedido: (pagina) => {
       const local = this.local();
@@ -65,9 +65,11 @@ export class EstadoDaDecisao {
         : undefined;
     },
   });
-  readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaDecisao));
+  readonly linhas = computed(() => this.lista.itens().map(linhaDaDecisao));
   readonly resultadoPublicado = computed(
-    () => this.publicacaoDescoberta() || this.lista.resultadoPublicado(),
+    () =>
+      this.publicacaoDescoberta() ||
+      this.lista.cabecalhos()?.get('X-Resultado-Publicado') === 'true',
   );
   readonly total = this.lista.total;
   private readonly contagem = useApiResource<readonly ItemDaApuracaoDto[]>(() => {
