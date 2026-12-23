@@ -1,11 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from '../support/keycloak-login';
-import {
-  criarProcessoDeRecurso,
-  HA_ROTEIRO_DO_RECURSO,
-  type ProcessoDeRecurso,
-} from '../support/processo-de-recurso';
+import { criarProcessoDeRecurso, type ProcessoDeRecurso } from '../support/processo-de-recurso';
 import {
   conferirSemRolagemHorizontal,
   conferirSemViolacaoDeAcessibilidade,
@@ -27,16 +23,12 @@ async function abrirALista(page: Page): Promise<void> {
 function acaoDoRecurso(page: Page, { nome }: ProcessoDeRecurso): Locator {
   const literal = nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return page.getByRole('link', {
-    name: new RegExp(`^(Apresentar|Alterar) recurso: .*inscrição em ${literal}$`),
+    // O trecho só para leitor de tela entra no nome com um espaço antes dos dois-pontos.
+    name: new RegExp(`^(Apresentar|Alterar) recurso ?: .*inscrição em ${literal}$`),
   });
 }
 
 test.describe('acesso ao recurso na lista, contra a API real', () => {
-  test.skip(
-    !HA_ROTEIRO_DO_RECURSO,
-    'Precisa do roteiro que publica o processo com prazo de recurso.',
-  );
-
   let aberto: ProcessoDeRecurso;
 
   test.beforeAll(() => {
