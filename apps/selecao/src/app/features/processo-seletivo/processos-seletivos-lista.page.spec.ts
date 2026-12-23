@@ -221,4 +221,19 @@ describe('ProcessosSeletivosListaPage', () => {
 
     expect(cenario.nomesNaTabela()).toEqual(['Vestibular 2026.1', 'PSIQ 2026']);
   });
+
+  it('oferece só as publicações do processo publicado a quem publica por uma fase', async () => {
+    concedidas.set(['selecao:documentos-da-fase:publicar']);
+
+    await cenario.responderLista([
+      processo({
+        situacao: { codigo: SituacaoDoProcessoSeletivoCodigo.PUBLICADO, rotulo: 'Publicado' },
+      }),
+    ]);
+
+    const tela = cenario.tela().innerHTML;
+    expect(tela).toContain('Publicações de ');
+    expect(tela).not.toContain('Abrir processo seletivo');
+    expect(tela).not.toContain('Novo Processo');
+  });
 });

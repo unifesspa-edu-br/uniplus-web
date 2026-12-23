@@ -38,6 +38,7 @@ import {
 import { comPontoFinal } from '@uniplus/shared-utils';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
+import { PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO } from '../../acesso/permissoes-das-telas';
 import { chaveDaRecusa } from './chave-da-recusa';
 import { ImportacaoDeDocumentoComponent } from './importacao-de-documento/importacao-de-documento.component';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
@@ -189,7 +190,7 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
                           [link]="['/processo-seletivo', processo.id]"
                         />
                       }
-                      @if (foiPublicado(processo.situacao.codigo) && podeConfigurarProcesso()) {
+                      @if (foiPublicado(processo.situacao.codigo) && podeVerPublicacoes()) {
                         <ui-icon-button
                           icon="pi-file"
                           [accessibleName]="'Publicações de ' + processo.nome"
@@ -271,11 +272,15 @@ export class ProcessosSeletivosListaPage {
   protected readonly nextCursor = this.paginacao.proximo;
 
   /**
-   * As ações que configuram o processo (novo, abrir, publicações) só aparecem para
+   * As ações que configuram o processo (novo, abrir) só aparecem para
    * quem as rotas admitem — sem isso, a pessoa clicaria para cair em `/acesso-negado`.
    */
   protected readonly podeConfigurarProcesso = computed(() =>
     this.permissoes.tem(PERMISSAO.selecao.processosConfigurar),
+  );
+
+  protected readonly podeVerPublicacoes = computed(() =>
+    PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO.some((codigo) => this.permissoes.tem(codigo)),
   );
 
   constructor() {

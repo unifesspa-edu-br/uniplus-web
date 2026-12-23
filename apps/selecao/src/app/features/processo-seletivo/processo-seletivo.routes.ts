@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { permissaoGuard } from '@uniplus/shared-auth/guards';
+import { PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO } from '../../acesso/permissoes-das-telas';
 import { ROTA_REUSE_KEY } from '../../editor-route-reuse.strategy';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { ProcessosSeletivosListaPage } from './processos-seletivos-lista.page';
@@ -9,8 +10,9 @@ import { saidaComAtoDigitadoGuard } from './wizard/shared/saida-com-ato-digitado
 import { saidaDoRascunhoGuard } from './rascunho-importado/saida-do-rascunho.guard';
 
 /**
- * A lista de processos é aberta também a quem só consulta inscrições (a guarda da rota-mãe admite as
- * duas permissões); toda outra rota configura o processo e exige a permissão de configurar.
+ * A lista de processos é aberta também a quem só consulta inscrições ou publica documentos de uma
+ * fase (a guarda da rota-mãe os admite). As publicações aceitam ainda quem publica pela fase; toda
+ * outra rota configura o processo e exige a permissão de configurar.
  */
 const CONFIGURAR_PROCESSO = [permissaoGuard(PERMISSAO.selecao.processosConfigurar)];
 
@@ -60,7 +62,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     // Publicações do processo: o que ele já publicou e a publicação de documento avulso. Fora do
     // editor, porque não há ato digitado a perder.
     path: ':id/publicacoes',
-    canActivate: CONFIGURAR_PROCESSO,
+    canActivate: [permissaoGuard(...PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO)],
     loadComponent: () =>
       import('./publicacoes/publicacoes-do-processo.page').then((m) => m.PublicacoesDoProcessoPage),
     data: { breadcrumb: 'Publicações' },
