@@ -21,6 +21,7 @@ import {
 import { PendenciasDaInscricaoComponent } from '../formulario/pendencias-da-inscricao.component';
 import type { RecusaDoResumo } from '../formulario/preenchimento-dos-formularios';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
+import { acessoAoReenvio } from './acesso-ao-reenvio';
 import { AvisosDoConflitoComponent } from './avisos-do-conflito.component';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import type { ConvocacaoCarregada } from './leitura-da-convocacao';
@@ -74,6 +75,10 @@ export class ResultadoDaGravacaoComponent {
     const { aceitaRascunho, aceitaEnvio } = this.carga();
     if (aceitaRascunho) return 'salvar';
     return aceitaEnvio ? 'enviar' : null;
+  });
+  protected readonly reenvio = computed(() => {
+    const { identificacao, resumo } = this.carga();
+    return acessoAoReenvio(identificacao, [resumo]);
   });
   protected readonly porExtenso = instantePorExtenso;
   protected readonly rotaDoComprovante = rotaDoComprovante;

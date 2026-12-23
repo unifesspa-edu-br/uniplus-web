@@ -18,6 +18,8 @@ import {
 export interface AvisoGeral {
   readonly titulo: string;
   readonly causas: readonly string[];
+  /** O formulário inteiro não é aceito durante a análise, mas os itens que ela pediu são. */
+  readonly cadastroEmAnalise?: boolean;
 }
 
 /** O que a pessoa pediu e o que foi mandado: a posição de cada pessoa do grupo, na recusa, é a dele. */
@@ -39,15 +41,22 @@ const TITULO_COM_CAUSAS: Readonly<Record<Operacao, string>> = {
 const ENVIO_SEM_CONFIRMACAO =
   'Não foi possível confirmar se o formulário foi enviado. Envie de novo: se o primeiro envio tiver chegado e você não tiver mudado nada, não é gerado outro comprovante.';
 
+const CADASTRO_EM_ANALISE = 'uniplus.selecao.preenchimento_da_convocacao.cadastro_em_analise';
+
 /** Causas que só aparecem quando a situação do envio mudou depois que a página a leu. */
 const SITUACAO_DESATUALIZADA: ReadonlySet<string> = new Set([
   'uniplus.selecao.formulario_processo.envio_fora_do_prazo',
   'uniplus.selecao.preenchimento_da_convocacao.rascunho_so_antes_do_envio',
   'uniplus.selecao.preenchimento_da_convocacao.enviado_em_outra_convocacao',
+  CADASTRO_EM_ANALISE,
 ]);
 
-export function situacaoDesatualizada({ code, errors = [] }: ProblemDetails): boolean {
-  return [code, ...errors.map((causa) => causa.code)].some((c) => SITUACAO_DESATUALIZADA.has(c));
+export function situacaoDesatualizada(problema: ProblemDetails): boolean {
+  return codigosDe(problema).some((codigo) => SITUACAO_DESATUALIZADA.has(codigo));
+}
+
+function codigosDe({ code, errors = [] }: ProblemDetails): readonly string[] {
+  return [code, ...errors.map((causa) => causa.code)];
 }
 
 export function recusaDaGravacao(
@@ -56,11 +65,13 @@ export function recusaDaGravacao(
   pedido: PedidoDeGravacao,
 ): RecusaDaGravacao {
   const { porCampo, gerais } = separarRecusas(problema.errors);
+  const cadastroEmAnalise = codigosDe(problema).includes(CADASTRO_EM_ANALISE);
   if (gerais.length > 0) {
-    const geral = { titulo: TITULO_COM_CAUSAS[pedido.operacao], causas: gerais };
+    const geral = { titulo: TITULO_COM_CAUSAS[pedido.operacao], causas: gerais, cadastroEmAnalise };
     return { ...pedido, geral, dasRespostas: porCampo };
   }
-  const geral = porCampo.length > 0 ? null : { titulo, causas: detalheDe(problema, titulo) };
+  const causas = detalheDe(problema, titulo);
+  const geral = porCampo.length > 0 ? null : { titulo, causas, cadastroEmAnalise };
   return { ...pedido, geral, dasRespostas: porCampo };
 }
 

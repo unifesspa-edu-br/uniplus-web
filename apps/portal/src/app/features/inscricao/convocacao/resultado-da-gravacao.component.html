@@ -45,6 +45,11 @@
           @for (causa of geral.causas; track $index) {
             <p>{{ causa }}</p>
           }
+          @if (geral.cadastroEmAnalise && reenvio(); as acesso) {
+            <p>
+              <a [routerLink]="acesso.rota">{{ acesso.acao }}</a>
+            </p>
+          }
         </ui-alert>
       }
       <ptl-pendencias-da-inscricao [recusas]="recusas()" (irARecusa)="irARecusa.emit($event)" />
