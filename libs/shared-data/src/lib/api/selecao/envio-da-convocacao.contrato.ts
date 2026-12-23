@@ -26,8 +26,20 @@ export interface EnvioNoResumoDoFormulario {
   readonly alteracaoNaoEnviada: boolean;
 }
 
+/**
+ * Quantos itens do formulário a análise pediu de volta, sem dizer quais. Ausentes enquanto a API não
+ * publica a contagem.
+ */
+export interface ReenvioNoResumoDoFormulario {
+  /** Todos os pedidos, inclusive os já atendidos e os de prazo encerrado. */
+  readonly itensComPedidoDeReenvio?: number;
+  /** Só os que a pessoa ainda pode e precisa reenviar. */
+  readonly itensAReenviar?: number;
+}
+
 export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'] &
-  EnvioNoResumoDoFormulario;
+  EnvioNoResumoDoFormulario &
+  ReenvioNoResumoDoFormulario;
 
 /** O envio do formulário entre os envios dele nesta convocação. */
 export interface InscricaoNoComprovanteDaConvocacaoDto {
