@@ -6,7 +6,6 @@ import {
 
 function aplicarEsquema(valor: unknown, esquema: EsquemaDoDocumento | undefined): unknown {
   if (!esquema || valor === null || typeof valor !== 'object') return valor;
-  if (Array.isArray(valor)) return valor.map((item) => aplicarEsquema(item, esquema.items));
   const nome = esquema.$ref?.split('/').pop();
   const herdado = aplicarEsquema(valor, nome ? esquemas[nome] : undefined);
   const alternativas = [
@@ -15,6 +14,7 @@ function aplicarEsquema(valor: unknown, esquema: EsquemaDoDocumento | undefined)
     ...(esquema.oneOf ?? []),
   ];
   const composto = alternativas.reduce<unknown>(aplicarEsquema, herdado);
+  if (Array.isArray(composto)) return composto.map((item) => aplicarEsquema(item, esquema.items));
   return aplicarCampos(composto, esquema);
 }
 
