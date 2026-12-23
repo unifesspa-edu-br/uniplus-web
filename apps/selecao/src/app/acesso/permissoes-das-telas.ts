@@ -11,14 +11,12 @@ const { selecao } = PERMISSAO;
  * `processo-seletivo` abre a lista de processos também a quem só consulta inscrições: ler o processo
  * publicado é aberto. As telas que configuram exigem `processosConfigurar`, na rota de cada uma.
  *
- * `homologacao` e `classificacao` usam `acompanhar` porque o catálogo não tem permissão própria
- * para elas.
+ * `homologacao` usa `acompanhar` porque o catálogo não tem permissão própria para ela.
  */
 export const PERMISSOES_DAS_TELAS = {
   'processo-seletivo': [selecao.processosConfigurar, selecao.inscricoesConsultar],
   homologacao: [selecao.processosAcompanhar],
   notas: [selecao.notasEnemImportar],
-  classificacao: [selecao.processosAcompanhar],
 } as const satisfies Record<string, readonly CodigoDePermissao[]>;
 
 /**

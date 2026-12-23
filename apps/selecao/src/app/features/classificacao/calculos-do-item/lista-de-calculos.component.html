@@ -1,0 +1,69 @@
+<section aria-labelledby="calculos-registrados">
+  <h2 id="calculos-registrados">Cálculos registrados</h2>
+  @if (lista().recomecou()) {
+    <p role="status">A lista voltou à primeira página.</p>
+  }
+  <ui-estado-da-leitura
+    [leitura]="lista().leitura"
+    naoEncontrada="Item não encontrado ou sem permissão neste processo"
+  />
+  @if (lista().lida()) {
+    @if (linhas().length === 0) {
+      <ui-empty-state heading="Nenhum cálculo registrado" />
+    } @else {
+      <div class="table-responsive">
+        <table aria-labelledby="calculos-registrados">
+          <thead>
+            <tr>
+              <th scope="col">Cálculo</th>
+              <th scope="col">Data e hora</th>
+              <th scope="col">Calculado por</th>
+              <th scope="col">Situação</th>
+              <th scope="col">Totais</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (linha of linhas(); track linha.id) {
+              <tr>
+                <th scope="row" data-label="Cálculo" class="table-responsive__primary">
+                  Nº {{ linha.numeroDoCalculo }} (ciclo {{ linha.cicloDoItem }})
+                  @if (linha.vigente) {
+                    <span>— vigente</span>
+                  }
+                </th>
+                <td data-label="Data e hora">{{ linha.calculadoEm }}</td>
+                <td data-label="Calculado por">{{ linha.autor }}</td>
+                <td data-label="Situação">{{ linha.situacao.rotulo }}</td>
+                <td data-label="Totais">
+                  <button
+                    type="button"
+                    class="btn btn--secondary"
+                    [attr.aria-pressed]="linha.id === emTela()"
+                    [attr.aria-label]="
+                      'Ver totais do cálculo ' +
+                      linha.numeroDoCalculo +
+                      ', ciclo ' +
+                      linha.cicloDoItem
+                    "
+                    (click)="verTotais.emit(linha.id)"
+                  >
+                    Ver totais
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+  <ui-list-footer
+    navigationLabel="Paginação dos cálculos"
+    [hasRows]="linhas().length > 0"
+    [hasPrevious]="lista().temAnterior()"
+    [hasNext]="lista().temProxima()"
+    [isDisabled]="lista().carregando()"
+    (previous)="lista().voltar()"
+    (next)="lista().avancar()"
+  />
+</section>

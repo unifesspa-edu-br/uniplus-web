@@ -25,9 +25,6 @@ vi.mock('./features/homologacao/homologacao', async () => ({
   HomologacaoComponent: await telaVazia(),
 }));
 vi.mock('./features/notas/notas', async () => ({ NotasComponent: await telaVazia() }));
-vi.mock('./features/classificacao/classificacao', async () => ({
-  ClassificacaoComponent: await telaVazia(),
-}));
 vi.mock('./features/acompanhamento/processo/acompanhamento-do-processo.page', async () => ({
   AcompanhamentoDoProcessoPage: await telaVazia(),
 }));

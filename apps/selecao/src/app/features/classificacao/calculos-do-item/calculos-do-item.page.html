@@ -1,0 +1,43 @@
+<ui-page-header heading="Cálculo da classificação" [description]="nomeDoItem()" />
+<p>
+  <a routerLink="..">Voltar aos itens da classificação</a>
+</p>
+
+<sel-situacao-do-calculo [item]="item()" [versao]="versaoDaSituacao()" />
+
+<div id="pedido-do-calculo">
+  <sel-recusa-do-calculo [recusa]="pedido.recusa()" [item]="item()" />
+  <p role="status">{{ aviso() }}</p>
+  @if (podeCalcular()) {
+  <button
+    type="button"
+    class="btn btn--primary"
+    [attr.aria-disabled]="pedido.enviando() ? 'true' : null"
+    (click)="calcular()"
+  >
+    Calcular a classificação
+  </button>
+  }
+</div>
+
+<div #areaDaLista tabindex="-1">
+  <sel-lista-de-calculos
+    [lista]="lista"
+    [emTela]="emTela.id()"
+    (verTotais)="emTela.escolher($event)"
+  />
+</div>
+
+<div #areaDosTotais tabindex="-1">
+  @if (emTela.id() !== null) {
+  <ui-estado-da-leitura
+    [leitura]="leituraDosTotais"
+    naoEncontrada="Cálculo não encontrado ou sem permissão neste processo"
+  />
+  @if (calculo(); as detalhe) {
+  <p class="u-body-sm">
+    Cálculo nº {{ detalhe.numeroDoCalculo }}, ciclo {{ detalhe.cicloDoItem }}.
+  </p>
+  <sel-totais-do-calculo [calculo]="detalhe" />
+  } }
+</div>

@@ -100,7 +100,7 @@ export const appRoutes: Routes = [
           ),
       },
       // As entradas isoladas antigas levam ao painel; subrotas seguem para o destino e a proteção
-      // que já têm. `/inscricoes` não tem subrotas: o resto cai no coringa.
+      // que já têm. `/inscricoes` e `/classificacao` não têm subrotas: o resto cai no coringa.
       {
         path: 'inscricoes',
         pathMatch: 'full',
@@ -126,14 +126,9 @@ export const appRoutes: Routes = [
       },
       {
         path: 'classificacao',
-        canActivate: [
-          redirecionaEntradaAntigaParaPainel,
-          permissaoGuard(...PERMISSOES_DAS_TELAS.classificacao),
-        ],
-        loadChildren: () =>
-          import('./features/classificacao/classificacao.routes').then(
-            (m) => m.CLASSIFICACAO_ROUTES,
-          ),
+        pathMatch: 'full',
+        canActivate: [redirecionaEntradaAntigaParaPainel],
+        children: [],
       },
     ],
   },
