@@ -1,0 +1,32 @@
+/* ============================================================================
+ * CAMPO DE ETIQUETAS — lista de textos curtos, cada um com botão de retirar.
+ * ========================================================================== */
+.campo-de-etiquetas__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.campo-de-etiquetas__item {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.campo-de-etiquetas__item ui-tag {
+  display: contents;
+}
+.campo-de-etiquetas__item .tag {
+  min-width: 0;
+  padding-block: 0;
+  padding-inline-end: 0;
+  font-size: var(--text-sm);
+  /* Em contraste forçado o fundo some: a borda é o que mantém cada item separado. */
+  border: 1px solid var(--border-default);
+}
+.campo-de-etiquetas__texto,
+.campo-de-etiquetas .field__error {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
