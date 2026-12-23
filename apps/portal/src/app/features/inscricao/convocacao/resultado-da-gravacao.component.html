@@ -1,0 +1,45 @@
+@if (temResultado()) {
+  <div
+    #grupo
+    role="group"
+    tabindex="-1"
+    [attr.aria-label]="rotulo()"
+    aria-describedby="convocacao-resultado"
+  >
+    <div class="resultado-da-gravacao__conteudo" id="convocacao-resultado">
+      @if (gravacao.enviado(); as enviado) {
+        <ui-alert variant="success" heading="Recebemos o seu formulário" [dynamic]="false">
+          <ui-lista-de-dados [colunas]="2">
+            <ng-template
+              uiDado
+              rotulo="Número do comprovante"
+              [valor]="enviado.recibo.numeroDoComprovante"
+            ></ng-template>
+            <ng-template
+              uiDado
+              rotulo="Enviado em"
+              [valor]="porExtenso(enviado.recibo.instante)"
+            ></ng-template>
+          </ui-lista-de-dados>
+        </ui-alert>
+      }
+      @if (gravacao.conflito(); as conflito) {
+        <ptl-avisos-do-conflito
+          [avisos]="conflito.avisos"
+          [operacao]="conflito.operacao"
+          [formulario]="carga().formulario"
+          [proximoPasso]="proximoPasso()"
+          (irAoAviso)="irAoAviso.emit($event)"
+        />
+      }
+      @if (gravacao.recusa()?.geral; as geral) {
+        <ui-alert variant="danger" [heading]="geral.titulo" [dynamic]="false">
+          @for (causa of geral.causas; track $index) {
+            <p>{{ causa }}</p>
+          }
+        </ui-alert>
+      }
+      <ptl-pendencias-da-inscricao [recusas]="recusas()" (irARecusa)="irARecusa.emit($event)" />
+    </div>
+  </div>
+}

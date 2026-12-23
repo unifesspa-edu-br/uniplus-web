@@ -2,12 +2,14 @@ import { HttpClient, type HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import type {
   AvaliacaoDaConvocacaoRequest,
   ConvocacaoDaInscricaoDto,
   FormularioDaConvocacaoDto,
   IdentificacaoDoFormularioDaConvocacao,
   RascunhoDaConvocacaoRequest,
+  ReciboDaConvocacaoDto,
 } from './convocacoes.contrato';
 import type {
   ArquivoDaApresentacaoDto,
@@ -64,6 +66,38 @@ export class ConvocacoesApi {
         headers: { 'If-Match': eTag },
         context: withVendorMime('formulario-da-convocacao', 1),
       },
+    );
+  }
+
+  /**
+   * POST `…/formularios/{codigo}/envio` — envia o que está gravado com o corpo por cima e emite o
+   * comprovante. O mesmo pedido envia de novo, dentro do prazo. O ETag novo vem no cabeçalho, e o
+   * formulário precisa ser relido antes de qualquer outra gravação. A Idempotency-Key vem do `context`.
+   */
+  enviar(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    request: RascunhoDaConvocacaoRequest,
+    eTag: string,
+    context: HttpContext,
+  ): Observable<ApiResult<ReciboDaConvocacaoDto>> {
+    const chave = context.get(IDEMPOTENCY_KEY_TOKEN);
+    const opcoes = {
+      headers: { 'If-Match': eTag },
+      context: withVendorMime('recibo-da-convocacao', 1).set(IDEMPOTENCY_KEY_TOKEN, chave),
+    };
+    const url = `${this.urlDoFormulario(formulario)}/envio`;
+    return this.http.post<ApiResult<ReciboDaConvocacaoDto>>(url, request, opcoes);
+  }
+
+  /**
+   * DELETE `…/formularios/{codigo}/correcao-pendente` — desfaz os arquivos acrescentados e retirados
+   * depois do último envio.
+   */
+  descartarAlteracoesDeArquivos(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+  ): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(
+      `${this.urlDoFormulario(formulario)}/correcao-pendente`,
     );
   }
 

@@ -119,14 +119,27 @@ export class PaginaDaConvocacao {
     return this.cenario.pedidoDeSalvar();
   }
 
+  /** Vai à última seção, aciona o botão e devolve o envio que saiu, ainda sem resposta. */
+  enviar(botao = 'Enviar formulário'): TestRequest {
+    this.irAoPasso('Revisão');
+    this.clicar(botao);
+    return this.cenario.pedidoDeEnviar();
+  }
+
   responder(pedido: TestRequest, ...resposta: Parameters<TestRequest['flush']>): void {
     pedido.flush(...resposta);
     this.fixture.detectChanges();
   }
 
-  /** O nome e o texto do grupo que recebe o foco depois de o salvamento não dar certo. */
-  resultado(): HTMLElement | null {
-    return this.tela.querySelector('[role="group"][aria-label="Resultado do salvamento"]');
+  /** O grupo que recebe o foco com o resultado da gravação. */
+  resultado(nome = 'Resultado do salvamento'): HTMLElement | null {
+    return this.tela.querySelector(`[role="group"][aria-label="${nome}"]`);
+  }
+
+  alerta(titulo: string): Element | undefined {
+    return [...this.tela.querySelectorAll('.alert')].find(
+      (a) => semEspacos(a.querySelector('.alert__title')) === titulo,
+    );
   }
 
   anuncios(): string {

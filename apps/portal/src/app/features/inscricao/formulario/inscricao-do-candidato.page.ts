@@ -329,14 +329,10 @@ export class InscricaoDoCandidatoPage implements OnInit {
     }
     this.preenchimento.irAoFormulario(aviso.formularioCodigo, (formulario) => {
       if (aviso.ocorrenciaRemovida) return formulario.navegacao.irAoInicioDoGrupo(aviso.codigo);
-      return formulario.navegacao.irAoCampo(this.codigoDoDestinoDoAviso(aviso));
+      return formulario.navegacao.irAoCampo(
+        codigoDoCampoDoAviso(aviso, this.leitura.formularios()),
+      );
     });
-  }
-
-  private codigoDoDestinoDoAviso(aviso: AvisoDeEdicao): string {
-    return aviso.ocorrenciaId
-      ? [aviso.codigo, aviso.ocorrenciaId, aviso.campoDoGrupo].filter(Boolean).join('.')
-      : codigoDoCampoDoAviso(aviso, this.leitura.formularios());
   }
 
   protected readonly valoresDoGrupoDoAviso = valoresDoGrupoDoAviso;

@@ -23,6 +23,7 @@ import {
   type FormularioDaConvocacaoResumoDto,
   type IdentificacaoDoFormularioDaConvocacao,
   OperadorCodigo,
+  type ReciboDaConvocacaoDto,
   SELECAO_BASE_PATH,
   SituacaoDoPrazoDeEnvioCodigo,
   SituacaoDoPreenchimentoCodigo,
@@ -86,6 +87,7 @@ export const comEnvio = (
   enviadoEm: ENVIADO_EM,
   jaEnviado: true,
   aceitaRascunho: false,
+  numeroDoUltimoComprovante: 1,
 });
 
 const HABILITACAO: FormularioApresentadoDoProcessoDto = {
@@ -194,6 +196,11 @@ export class CenarioDaConvocacao {
     return this.http.expectOne({ method: 'PUT', url });
   }
 
+  pedidoDeEnviar(convocacaoId = PEDIDO.convocacaoId): TestRequest {
+    const url = `${LISTA}/${convocacaoId}/formularios/HABILITACAO/envio`;
+    return this.http.expectOne({ method: 'POST', url });
+  }
+
   pedidoDaLista(): TestRequest {
     return this.http.expectOne(LISTA);
   }
@@ -220,6 +227,18 @@ export class CenarioDaConvocacao {
     this.pedidos.push(pedido);
     return seguir(pedido);
   };
+}
+
+/** O que a API responde a um envio aceito, com a versão nova do formulário no cabeçalho. */
+export function reciboDoEnvio(numeroDoComprovante: number, revisao: number): Flush {
+  const recibo: ReciboDaConvocacaoDto = {
+    convocacaoId: PEDIDO.convocacaoId,
+    formularioCodigo: 'HABILITACAO',
+    numeroInscricao: '2027000123',
+    numeroDoComprovante,
+    instante: ENVIADO_EM,
+  };
+  return [recibo, { headers: { ETag: `"revisao-${revisao}"` } }];
 }
 
 type Flush = Parameters<TestRequest['flush']>;

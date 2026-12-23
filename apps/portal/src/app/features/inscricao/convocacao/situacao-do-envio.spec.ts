@@ -92,9 +92,25 @@ describe('situacaoDoEnvio: o que a API informa', () => {
     );
   });
 
-  it('o envio feito em outra convocação não conta como envio desta', () => {
-    const emOutra = { ...ENCERRADO, jaEnviado: true };
+  it.each([
+    ['com o prazo ainda por começar', NAO_ABERTO],
+    ['com o prazo aberto', ABERTO],
+    ['com o prazo encerrado', ENCERRADO],
+  ])(
+    'enviado em outra convocação, %s: diz que não há novo envio, sem o formulário',
+    (_, resumo) => {
+      const situacao = situacaoDoEnvio({ ...resumo, jaEnviado: true });
 
-    expect(situacaoDoEnvio(emOutra).titulo).toBe('O prazo terminou e o formulário não foi enviado');
+      expect(situacao.titulo).toBe('Formulário enviado em outra convocação');
+      expect(situacao.mostraFormulario).toBe(false);
+    },
+  );
+
+  it('encerrado com documento mudado depois do envio: diz que a mudança não vale', () => {
+    const mudado = { ...comEnvio(ENCERRADO), alteracaoNaoEnviada: true };
+
+    expect(situacaoDoEnvio(mudado).texto).toContain(
+      'Os documentos que você acrescentou ou retirou depois do envio não foram enviados e não valem.',
+    );
   });
 });
