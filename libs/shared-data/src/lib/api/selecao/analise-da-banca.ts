@@ -6,3 +6,5 @@ export {
   designacoesEmExercicioRequest,
   resumoDosCadastrosDaBancaRequest,
 } from './cadastros-da-banca.request';
+export { cadastroAbertoRequest } from './cadastro-aberto.request';
+export * from './cadastro-aberto.contrato';

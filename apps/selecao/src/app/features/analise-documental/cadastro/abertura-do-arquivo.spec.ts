@@ -1,0 +1,144 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ARQUIVO, CadastroNaTela, URL_DO_CADASTRO, cadastroAberto, item } from './cadastro.testing';
+
+const URL_DO_ACESSO = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=PARA_VER`;
+const URL_PARA_BAIXAR = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=PARA_BAIXAR`;
+const NOME = 'Abrir Arquivo 1 de Comprovante de renda (abre em nova aba)';
+const BAIXAR = 'Baixar Arquivo 1 de Comprovante de renda (abre em nova aba)';
+const ENDERECO = 'https://armazenamento.invalid/q1';
+
+function abaFalsa() {
+  return { opener: window, location: { href: '' }, close: vi.fn() };
+}
+
+describe('abertura dos arquivos do cadastro', () => {
+  let tela: CadastroNaTela;
+  let aba: ReturnType<typeof abaFalsa>;
+
+  beforeEach(async () => {
+    aba = abaFalsa();
+    vi.spyOn(window, 'open').mockReturnValue(aba as unknown as Window);
+    tela = await new CadastroNaTela().abrir();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    tela.desmontar();
+  });
+
+  const entregar = () =>
+    tela.http.expectOne(URL_DO_ACESSO).flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
+
+  it('mostra o rótulo, o formato e o tamanho', () => {
+    const documento = tela.documento('Comprovante de renda').textContent?.replace(/\s+/g, ' ');
+
+    expect(documento).toContain('Arquivo 1 (PDF, 470');
+  });
+
+  it('pede um endereço novo a cada abertura e não o deixa na tela', async () => {
+    await tela.clicar(NOME);
+    entregar();
+    await tela.assentar();
+    expect(aba.location.href).toBe(ENDERECO);
+    expect(aba.opener).toBeNull();
+    expect(tela.elemento.innerHTML).not.toContain(ENDERECO);
+
+    await tela.clicar(NOME);
+    entregar();
+    await tela.assentar();
+  });
+
+  it('«Baixar» pede o arquivo para baixar, também em aba nova, e um pedido por vez', async () => {
+    await tela.clicar(BAIXAR);
+
+    expect(tela.botao(NOME).getAttribute('aria-disabled')).toBe('true');
+    expect(tela.botao(BAIXAR).getAttribute('aria-busy')).toBe('true');
+    expect(tela.motivoDo(tela.botao(BAIXAR))).toBe(
+      'Aguarde: o download deste arquivo está sendo preparado.',
+    );
+    tela.botao(NOME).click();
+    tela.http.expectOne(URL_PARA_BAIXAR).flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
+    await tela.assentar();
+
+    expect(window.open).toHaveBeenCalledOnce();
+    expect(aba.location.href).toBe(ENDERECO);
+  });
+
+  it('o «Tentar de novo» repete o que se pediu e devolve o foco ao botão dele', async () => {
+    await tela.clicar(BAIXAR);
+    await tela.recusar(tela.http.expectOne(URL_PARA_BAIXAR), 503, {
+      code: 'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar',
+    });
+
+    await tela.clicar('Tentar de novo');
+
+    expect(document.activeElement).toBe(tela.botao(BAIXAR));
+    tela.http.expectOne(URL_PARA_BAIXAR).flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
+    await tela.assentar();
+  });
+
+  it('o formato que o navegador não mostra só oferece baixar', async () => {
+    tela.desmontar();
+    const outro = { ...ARQUIVO, formato: { codigo: 'DOCX', rotulo: 'DOCX' } };
+    TestBed.resetTestingModule();
+    tela = new CadastroNaTela();
+    await tela.abrir(cadastroAberto({ itens: [item({ arquivos: [outro] })] }));
+
+    expect(() => tela.botao(NOME)).toThrow();
+    expect(tela.botao(BAIXAR)).toBeTruthy();
+  });
+
+  it('enquanto abre, o botão fica indisponível com o motivo e não repete o pedido', async () => {
+    await tela.clicar(NOME);
+
+    const botao = tela.botao(NOME);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(tela.motivoDo(botao)).toBe('Aguarde: este arquivo está sendo aberto.');
+    botao.click();
+    entregar();
+    await tela.assentar();
+  });
+
+  it('o arquivo que não está disponível é dito junto dele, e o cadastro fica', async () => {
+    await tela.clicar(NOME);
+
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 404, {
+      code: 'uniplus.selecao.documento_da_inscricao.arquivo_nao_encontrado',
+    });
+
+    expect(tela.documento('Comprovante de renda').textContent).toContain('Arquivo não disponível');
+    expect(tela.texto()).not.toContain('Tentar de novo');
+    expect(aba.close).toHaveBeenCalled();
+  });
+
+  it.each([
+    [404, 'uniplus.selecao.avaliacao.nao_encontrada', 'não foi encontrado ou você não tem acesso'],
+    [404, 'uniplus.recurso.nao_encontrado', 'não foi encontrado ou você não tem acesso'],
+    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', 'não atua na análise'],
+  ])('na recusa %s %s os dados do cadastro saem da tela', async (status, code, esperado) => {
+    await tela.clicar(NOME);
+
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), status, { code });
+
+    expect(tela.texto()).toContain('Este cadastro saiu da tela');
+    expect(tela.texto()).toContain(esperado);
+    expect(tela.texto()).not.toContain('Comprovante de renda');
+    expect(aba.close).toHaveBeenCalled();
+  });
+
+  it('no 503 de registro do acesso oferece tentar de novo, com novo pedido', async () => {
+    await tela.clicar(NOME);
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 503, {
+      code: 'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar',
+    });
+
+    expect(tela.texto()).toContain('Não foi possível registrar o seu acesso ao arquivo');
+    await tela.clicar('Tentar de novo');
+    expect(document.activeElement).toBe(tela.botao(NOME));
+    entregar();
+    await tela.assentar();
+    expect(aba.location.href).toBe(ENDERECO);
+  });
+});

@@ -41,9 +41,9 @@ const SEM_CADASTRO_NO_FILTRO: AvisoDeListaVazia = {
   podeLimpar: true,
 };
 
-export function todosEmAnalise(cadastros: readonly CadastroDaBancaDto[]): boolean {
+export function nenhumDisponivel(cadastros: readonly CadastroDaBancaDto[]): boolean {
   return (
     cadastros.length > 0 &&
-    cadastros.every((cadastro) => cadastro.situacao === SituacaoDoCadastroCodigo.EM_ANALISE)
+    cadastros.every((cadastro) => cadastro.situacao !== SituacaoDoCadastroCodigo.DISPONIVEL)
   );
 }

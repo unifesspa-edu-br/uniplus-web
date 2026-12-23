@@ -74,7 +74,7 @@
 <sel-barra-da-atribuicao
   [local]="local()"
   [podeConduzir]="podeConduzir()"
-  [temLinhas]="estado.linhas().length > 0"
+  [temLinhas]="marcacao.marcaveis().length > 0"
   [carregando]="estado.lista.carregando()"
   [listaAtualizada]="listaRelida()"
   (atribuido)="concluirAtribuicao($event)"
@@ -85,6 +85,7 @@
 }
 <sel-tabela-dos-cadastros
   [linhas]="estado.linhas()"
+  [rotaDaBanca]="rotaDaBanca()"
   [idDoImpedimentoGeral]="impedimentoGeral() ? idDoImpedimentoGeral : null"
   (assumir)="pedirParaAssumir($event)"
   [podeMarcar]="podeConduzir()"

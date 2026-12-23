@@ -21,7 +21,7 @@
       @for (linha of linhas(); track linha.avaliacaoId) {
         <tr>
           <td data-label="Cadastro">
-            @if (podeMarcar()) {
+            @if (podeMarcar() && linha.marcavel) {
               <label class="checkbox">
                 <input
                   type="checkbox"
@@ -37,14 +37,26 @@
               </label>
             } @else {
               {{ linha.identificacao }}
+              @if (podeMarcar()) {
+                <p>Concluído: não se redistribui.</p>
+              }
             }
           </td>
           <td data-label="Modalidade">{{ linha.modalidade }}</td>
           <td data-label="Chamada">{{ linha.chamada }}</td>
           <td data-label="Situação">{{ linha.situacao }}</td>
           <td data-label="Ações">
-            @if (linha.disponivel) {
-              <div class="table-responsive__pilha">
+            <div class="table-responsive__pilha">
+              @if (linha.podeAbrir) {
+                <a
+                  class="btn btn--secondary btn--sm"
+                  [attr.aria-label]="'Abrir o cadastro da ' + linha.descricao"
+                  [routerLink]="[...rotaDaBanca(), linha.avaliacaoId]"
+                >
+                  Abrir
+                </a>
+              }
+              @if (linha.disponivel) {
                 <button
                   type="button"
                   class="btn btn--secondary btn--sm"
@@ -57,10 +69,10 @@
                 @if (linha.impedimento) {
                   <p [id]="'impedimento-' + linha.avaliacaoId">{{ linha.impedimento }}</p>
                 }
-              </div>
-            } @else {
-              <span>Sem ação</span>
-            }
+              } @else if (!linha.podeAbrir) {
+                <span>Sem ação</span>
+              }
+            </div>
           </td>
         </tr>
       }

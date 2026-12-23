@@ -13,10 +13,10 @@ export interface LinhaDoCadastro {
   readonly chamada: number | string;
   readonly situacao: string;
   readonly disponivel: boolean;
-  /**
-   * Como o botão e o aviso de envio sem confirmação citam o cadastro: a posição na página o
-   * distingue dos iguais.
-   */
+  readonly marcavel: boolean;
+  /** Quem está com o cadastro o abre; quem conduz a banca abre qualquer um. */
+  readonly podeAbrir: boolean;
+  /** Como o botão e as mensagens citam o cadastro: a posição na página o distingue dos iguais. */
   readonly descricao: string;
   /** Como a confirmação o cita: a releitura que vem com ela muda as posições. */
   readonly modalidadeEChamada: string;
@@ -29,6 +29,11 @@ export interface LeituraDaLinha {
   readonly agora: Date;
 }
 
+/** O cadastro concluído não se atribui nem se redistribui. */
+export function ehMarcavel(cadastro: CadastroDaBancaDto): boolean {
+  return cadastro.situacao !== SituacaoDoCadastroCodigo.CONCLUIDA;
+}
+
 export function linhaDoCadastro(
   cadastro: CadastroDaBancaDto,
   posicao: number,
@@ -38,6 +43,8 @@ export function linhaDoCadastro(
   return {
     ...textosDoCadastro(cadastro, posicao),
     disponivel,
+    marcavel: ehMarcavel(cadastro),
+    podeAbrir: cadastro.atribuidaAMim || leitura.resumo?.podeConduzir === true,
     impedimento: disponivel ? impedimentoParaAssumir(cadastro.chamada.id, leitura) : null,
   };
 }
@@ -63,7 +70,9 @@ function citacoesDoCadastro({ modalidade, chamada }: CadastroDaBancaDto, posicao
 
 function situacaoEmTexto(cadastro: CadastroDaBancaDto): string {
   if (cadastro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL) return 'Disponível';
-  if (cadastro.atribuidaAMim) return 'Em análise, com você';
-  if (!cadastro.atribuidaA) return 'Em análise';
-  return `Em análise, com ${cadastro.atribuidaA.nome ?? 'pessoa sem nome informado'}`;
+  const concluido = cadastro.situacao === SituacaoDoCadastroCodigo.CONCLUIDA;
+  const situacao = concluido ? 'Concluído' : 'Em análise';
+  if (cadastro.atribuidaAMim) return `${situacao}, com você`;
+  if (!cadastro.atribuidaA) return situacao;
+  return `${situacao}, com ${cadastro.atribuidaA.nome ?? 'pessoa sem nome informado'}`;
 }
