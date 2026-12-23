@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import type {
+  ConvocacaoDaInscricaoDto,
   FormularioDaConvocacaoDto,
   FormularioDaConvocacaoResumoDto,
   RascunhoDaConvocacaoRequest,
@@ -21,6 +22,11 @@ import {
 export const CURSO_DE_NOME_LONGO =
   'Licenciatura em Educação do Campo com Habilitação em Ciências Agrárias e da Natureza — Unidade Exemplo — São Félix do Xingu — Integral (Vespertino e Noturno)';
 
+export const OUTRA_CONVOCACAO: ConvocacaoDaInscricaoDto = {
+  ...CONVOCACAO_SIMULADA,
+  id: '0199e000-0000-7000-8000-0000000000c2',
+  numeroDaChamada: 2,
+};
 const CONVOCACAO = { ...CONVOCACAO_SIMULADA, nomeDoCurso: CURSO_DE_NOME_LONGO };
 const CAMINHO_DA_PAGINA = `/inscricao/${PROCESSO_SIMULADO_ID}/convocacoes/${CONVOCACAO.id}/formularios/HABILITACAO`;
 const CAMINHO_DO_FORMULARIO =
@@ -67,15 +73,21 @@ function formularioDaConvocacao(
   };
 }
 
-interface RespostaDaApi {
+export interface RespostaDaApi {
   readonly status: number;
   readonly contentType: string;
   readonly corpo: unknown;
 }
 
-function responder(rota: Route, { status, contentType, corpo }: RespostaDaApi): Promise<void> {
-  const headers = CABECALHOS_DA_API;
-  return rota.request().method() === 'OPTIONS'
+export function responder(
+  rota: Route,
+  { status, contentType, corpo }: RespostaDaApi,
+): Promise<void> {
+  const headers = {
+    ...CABECALHOS_DA_API,
+    'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  };
+  return rota.request().method() === 'OPTIONS' || status === 204
     ? rota.fulfill({ status: 204, headers })
     : rota.fulfill({ status, contentType, headers, body: JSON.stringify(corpo) });
 }
@@ -131,7 +143,16 @@ export class FormularioGuardado {
   /** O que outra aba da mesma pessoa grava enquanto a página está aberta. */
   gravar(respostas: Respostas): void {
     this.respostas = respostas;
+    this.criarRevisao();
+  }
+
+  protected criarRevisao(): void {
     this.revisao += 1;
+  }
+
+  protected conteudo(): FormularioDaConvocacaoDto {
+    const { eTag, respostas } = this;
+    return { ...formularioDaConvocacao(COM_PRAZO_ABERTO), eTag, respostas };
   }
 
   responder(rota: Route): RespostaDaApi {
@@ -140,8 +161,7 @@ export class FormularioGuardado {
       if (pedido.headers()['if-match'] !== this.eTag) return VERSAO_ANTIGA;
       this.gravar((pedido.postDataJSON() as RascunhoDaConvocacaoRequest).respostas ?? {});
     }
-    const { eTag, respostas } = this;
-    return formularioAberto({ ...formularioDaConvocacao(COM_PRAZO_ABERTO), eTag, respostas });
+    return formularioAberto(this.conteudo());
   }
 
   private get eTag(): string {
@@ -164,9 +184,18 @@ const VERSAO_ANTIGA: RespostaDaApi = {
 /** Abre a página com o prazo aberto e uma API simulada que guarda o que a página salva. */
 export async function abrirFormularioQueSalva(page: Page): Promise<FormularioGuardado> {
   const guardado = new FormularioGuardado();
-  await simularMinhasInscricoes(page, [inscricaoSimulada(true)], [CONVOCACAO]);
-  await abrirComResposta(page, (rota) => guardado.responder(rota));
+  await abrirFormularioGuardado(page, guardado);
   return guardado;
+}
+
+/** Abre a página com o prazo aberto e o que a API simulada guarda, para uma ou mais convocações. */
+export async function abrirFormularioGuardado(
+  page: Page,
+  guardado: FormularioGuardado,
+  outras: readonly ConvocacaoDaInscricaoDto[] = [],
+): Promise<void> {
+  await simularMinhasInscricoes(page, [inscricaoSimulada(true)], [CONVOCACAO, ...outras]);
+  await abrirComResposta(page, (rota) => guardado.responder(rota));
 }
 
 /** Abre o endereço de uma convocação que a API diz não existir para a pessoa. */
