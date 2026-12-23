@@ -191,8 +191,8 @@ export async function simularArmazenamento(page: Page, status = 200): Promise<vo
 export async function abrirFormularioComDocumentos(
   page: Page,
   outrasConvocacoes: readonly ConvocacaoDaInscricaoDto[] = [],
+  guardado = new FormularioComDocumentos(),
 ): Promise<FormularioComDocumentos> {
-  const guardado = new FormularioComDocumentos();
   await simularArmazenamento(page);
   await page.route(CAMINHO_DOS_DOCUMENTOS, (rota) =>
     responder(rota, guardado.responderAosDocumentos(rota)),

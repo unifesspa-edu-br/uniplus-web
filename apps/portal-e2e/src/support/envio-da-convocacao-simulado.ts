@@ -19,7 +19,7 @@ import { CONVOCACAO_SIMULADA } from './minhas-inscricoes-simuladas';
 import { comprovante as comprovanteDaInscricao } from './lista-de-espera-simulada';
 import { PERSONA } from './persona-da-inscricao';
 
-const CAMINHO_DO_ENVIO = /\/inscricao\/convocacoes\/[^/]+\/formularios\/[^/]+\/envio$/;
+export const CAMINHO_DO_ENVIO = /\/inscricao\/convocacoes\/[^/]+\/formularios\/[^/]+\/envio$/;
 const CAMINHO_DO_COMPROVANTE =
   /\/api\/selecao\/.*\/convocacoes\/[^/]+\/formularios\/[^/]+\/comprovantes\/\d+$/;
 
@@ -121,8 +121,10 @@ function envioNoComprovante(numero: number, total: number): InscricaoNoComprovan
 }
 
 /** Abre a página com o prazo aberto e uma API simulada que recebe o envio e emite o comprovante. */
-export async function abrirFormularioQueEnvia(page: Page): Promise<FormularioQueRecebeEnvios> {
-  const guardado = new FormularioQueRecebeEnvios();
+export async function abrirFormularioQueEnvia(
+  page: Page,
+  guardado = new FormularioQueRecebeEnvios(),
+): Promise<FormularioQueRecebeEnvios> {
   await page.route(CAMINHO_DO_ENVIO, (rota) => responder(rota, guardado.receberEnvio(rota)));
   await page.route(CAMINHO_DO_COMPROVANTE, (rota) => {
     const numero = Number(rota.request().url().split('/').at(-1));
