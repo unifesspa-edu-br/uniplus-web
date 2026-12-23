@@ -19,6 +19,7 @@
               <th scope="col">Inscrição</th>
               <th scope="col">Curso</th>
               <th scope="col">Modalidade</th>
+              <th scope="col">Convocado para</th>
               <th scope="col">Situação</th>
             </tr>
           </thead>
@@ -35,11 +36,12 @@
                 <td data-label="Modalidade">
                   {{ convocacao.modalidadeCodigo }} — {{ convocacao.modalidadeNome }}
                 </td>
+                <td data-label="Convocado para">{{ convocacao.tipo.rotulo }}</td>
                 <td data-label="Situação">{{ convocacao.situacao.rotulo }}</td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" data-label="">Nenhum convocado nesta chamada.</td>
+                <td colspan="6" data-label="">Nenhum convocado nesta chamada.</td>
               </tr>
             }
           </tbody>

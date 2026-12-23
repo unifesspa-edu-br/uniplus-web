@@ -104,6 +104,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/inscricao/convocacoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarConvocacoesDoTitular"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -184,14 +200,22 @@ export interface components {
             /** Format: int32 */
             readonly posicao: number;
             readonly situacao: components["schemas"]["StatusConvocacao"];
+            readonly tipo: components["schemas"]["TipoDaConvocacao"];
         };
-        readonly ConvocadoRequest: {
-            readonly numeroInscricao: string;
+        readonly ConvocacaoDoTitularDto: {
             /** Format: uuid */
-            readonly ofertaCursoId: string;
-            readonly modalidadeCodigo: string;
+            readonly id: string;
             /** Format: int32 */
-            readonly posicao: number;
+            readonly numeroDaChamada: number;
+            readonly curso: components["schemas"]["CursoDaConvocacaoDto"];
+            readonly modalidadeCodigo: string;
+            readonly modalidadeNome: string;
+            /** Format: date-time */
+            readonly inicioDoEnvio: string;
+            /** Format: date-time */
+            readonly fimDoEnvio: string;
+            readonly situacao: components["schemas"]["StatusConvocacao"];
+            readonly tipo: components["schemas"]["TipoDaConvocacao"];
         };
         readonly ConvocadosNaModalidadeDto: {
             readonly modalidadeCodigo: string;
@@ -299,7 +323,7 @@ export interface components {
             readonly inicioDoEnvio: string;
             /** Format: date-time */
             readonly fimDoEnvio: string;
-            readonly convocados: readonly components["schemas"]["ConvocadoRequest"][];
+            readonly resumoDaProposta: string;
         };
         readonly StatusConvocacao: {
             readonly codigo: components["schemas"]["StatusConvocacaoCodigo"];
@@ -316,6 +340,18 @@ export interface components {
          * @enum {string}
          */
         readonly StatusConvocacaoCodigo: StatusConvocacaoCodigo;
+        readonly TipoDaConvocacao: {
+            readonly codigo: components["schemas"]["TipoDaConvocacaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description Para que uma pessoa foi convocada: para ocupar uma vaga ou para o cadastro de reserva.
+         *
+         *     - `VAGA`: Vaga — A pessoa foi convocada para ocupar uma vaga.
+         *     - `CADASTRO_DE_RESERVA`: Cadastro de reserva — A pessoa foi convocada para o cadastro de reserva.
+         * @enum {string}
+         */
+        readonly TipoDaConvocacaoCodigo: TipoDaConvocacaoCodigo;
         readonly TipoDeEscopo: {
             readonly codigo: components["schemas"]["TipoDeEscopoCodigo"];
             readonly rotulo: string;
@@ -925,6 +961,55 @@ export interface operations {
             };
         };
     };
+    readonly ListarConvocacoesDoTitular: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.convocacao-do-titular.v1+json": readonly components["schemas"]["ConvocacaoDoTitularDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
 }
 export enum PathsApiIngressoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasChamadaIdConvocacoesGetParametersQueryDirection {
     next = "next",
@@ -936,6 +1021,10 @@ export enum StatusConvocacaoCodigo {
     RECUSADA = "RECUSADA",
     NAO_COMPARECEU = "NAO_COMPARECEU",
     EXPIRADA = "EXPIRADA"
+}
+export enum TipoDaConvocacaoCodigo {
+    VAGA = "VAGA",
+    CADASTRO_DE_RESERVA = "CADASTRO_DE_RESERVA"
 }
 export enum TipoDeEscopoCodigo {
     UNIDADE = "UNIDADE",

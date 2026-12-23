@@ -44,18 +44,21 @@ const CHAMADA: JsonDaApi<ChamadaDetalhadaDto> = {
   ],
 };
 
+const MEDICINA = {
+  ofertaCursoId: '01960000-0000-7000-0000-00000000aaa1',
+  codigo: 'MED',
+  nome: 'Medicina (Bacharelado) — Faculdade de Medicina',
+};
+
 function convocacao(posicao: number): JsonDaApi<ConvocacaoDaChamadaDto> {
   return {
     id: `01960000-0000-7000-0000-00000000070${posicao}`,
     numeroInscricao: `2027-00010${posicao}`,
-    curso: {
-      ofertaCursoId: '01960000-0000-7000-0000-00000000aaa1',
-      codigo: 'MED',
-      nome: 'Medicina (Bacharelado) — Faculdade de Medicina',
-    },
+    curso: MEDICINA,
     modalidadeCodigo: 'AC',
     modalidadeNome: 'Ampla concorrência',
     posicao,
+    tipo: { codigo: 'VAGA', rotulo: 'Vaga' },
     situacao: { codigo: 'PENDENTE', rotulo: 'Pendente' },
   };
 }

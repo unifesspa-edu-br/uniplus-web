@@ -3717,6 +3717,76 @@
       "titulo": "Request com a mesma Idempotency-Key ainda em processamento; tentar novamente em alguns segundos"
     },
     {
+      "codigo": "uniplus.ingresso.chamada.classificacao_nao_publicada",
+      "status": 422,
+      "titulo": "Resultado definitivo não publicado"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.classificacao_sem_calculo",
+      "status": 422,
+      "titulo": "Resultado definitivo sem cálculo da classificação"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.envio_encerrado",
+      "status": 422,
+      "titulo": "O envio desta chamada já terminou"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.fase_sem_chamadas",
+      "status": 422,
+      "titulo": "A fase não se organiza em chamadas"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.formulario_sem_prazo",
+      "status": 422,
+      "titulo": "Formulário obrigatório sem prazo de envio"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.lista_de_espera_indisponivel",
+      "status": 422,
+      "titulo": "Chamada com lista de espera indisponível"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.lista_vazia",
+      "status": 422,
+      "titulo": "A chamada não tem convocados"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.motivo_da_prorrogacao_invalido",
+      "status": 422,
+      "titulo": "Motivo do adiamento inválido"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.nao_encontrada",
+      "status": 404,
+      "titulo": "Chamada não encontrada"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.novo_fim_invalido",
+      "status": 422,
+      "titulo": "Novo fim do envio inválido"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.numero_invalido",
+      "status": 422,
+      "titulo": "Número da chamada inválido"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.numero_ja_usado",
+      "status": 409,
+      "titulo": "Já existe chamada com este número"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.periodo_invalido",
+      "status": 422,
+      "titulo": "Período de envio inválido"
+    },
+    {
+      "codigo": "uniplus.ingresso.chamada.proposta_mudou",
+      "status": 409,
+      "titulo": "A lista de convocados mudou"
+    },
+    {
       "codigo": "uniplus.internal.unexpected",
       "status": 500,
       "titulo": "Erro interno do servidor"

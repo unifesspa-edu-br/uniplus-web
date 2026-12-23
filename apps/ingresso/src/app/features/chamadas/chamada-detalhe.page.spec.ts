@@ -27,6 +27,7 @@ const CONVOCACAO = {
   modalidadeCodigo: 'AC',
   modalidadeNome: 'Ampla concorrência',
   posicao: 1,
+  tipo: { codigo: 'CADASTRO_DE_RESERVA', rotulo: 'Cadastro de reserva' },
   situacao: { codigo: 'PENDENTE', rotulo: 'Pendente' },
 };
 
@@ -56,6 +57,9 @@ describe('ChamadaDetalhePage', () => {
     expect(tela.texto()).toContain('2027-000101');
     expect(tela.texto()).toContain('MED — Medicina');
     expect(tela.texto()).toContain('AC — Ampla concorrência');
+    expect(tela.host.querySelector('td[data-label="Convocado para"]')?.textContent).toContain(
+      'Cadastro de reserva',
+    );
   });
 
   it('diz que o envio não foi adiado e que não há convocado', async () => {
