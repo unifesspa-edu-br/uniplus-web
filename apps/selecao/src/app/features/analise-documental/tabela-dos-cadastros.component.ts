@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 
 import type { LinhaDoCadastro } from './linha-do-cadastro';
@@ -7,12 +8,13 @@ import { MAXIMO_DE_MARCADOS } from './marcacao-de-cadastros';
 @Component({
   selector: 'sel-tabela-dos-cadastros',
   standalone: true,
-  imports: [IndisponivelPeloMotivoDirective],
+  imports: [IndisponivelPeloMotivoDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tabela-dos-cadastros.component.html',
 })
 export class TabelaDosCadastrosComponent {
   readonly linhas = input.required<readonly LinhaDoCadastro[]>();
+  readonly rotaDaBanca = input.required<readonly string[]>();
   /** `id` do texto que impede assumir qualquer cadastro agora; nulo quando não há. */
   readonly idDoImpedimentoGeral = input.required<string | null>();
   readonly assumir = output<LinhaDoCadastro>();

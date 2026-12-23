@@ -22,6 +22,7 @@ export class FiltrosDosCadastrosComponent {
   protected readonly situacoes = [
     { value: SituacaoDoCadastroCodigo.DISPONIVEL, label: 'Disponível' },
     { value: SituacaoDoCadastroCodigo.EM_ANALISE, label: 'Em análise' },
+    { value: SituacaoDoCadastroCodigo.CONCLUIDA, label: 'Concluído' },
   ];
   protected readonly modalidades = computed(() =>
     (this.resumo()?.modalidades ?? []).map(({ codigo, nome }) => ({ value: codigo, label: nome })),

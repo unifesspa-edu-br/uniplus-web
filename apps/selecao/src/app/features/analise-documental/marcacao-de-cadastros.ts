@@ -2,7 +2,7 @@ import { Injectable, computed, inject, linkedSignal } from '@angular/core';
 import type { CadastroDaBancaDto } from '@uniplus/shared-data/selecao';
 
 import { EstadoDaAnalise } from './estado-da-analise';
-import type { LinhaDoCadastro } from './linha-do-cadastro';
+import { ehMarcavel, type LinhaDoCadastro } from './linha-do-cadastro';
 
 /** Quantos cadastros um pedido de atribuição leva. */
 export const MAXIMO_DE_MARCADOS = 100;
@@ -26,7 +26,7 @@ export class MarcacaoDeCadastros {
   private readonly escolhidos = linkedSignal<readonly CadastroDaBancaDto[], ReadonlySet<string>>({
     source: () => this.estado.lista.itens(),
     computation: (itens, anterior) => {
-      const presentes = itens.map((item) => item.avaliacaoId);
+      const presentes = itens.filter(ehMarcavel).map((item) => item.avaliacaoId);
       return new Set(presentes.filter((id) => anterior?.value.has(id)));
     },
   });
@@ -39,10 +39,12 @@ export class MarcacaoDeCadastros {
       return [{ avaliacaoId: linha.avaliacaoId, descricao: descricaoNaLinha(linha) }];
     }),
   );
+  /** As linhas da página que aceitam marcação. */
+  readonly marcaveis = computed(() => this.estado.linhas().filter((linha) => linha.marcavel));
   readonly daPagina = computed<MarcacaoDaPagina>(() => {
     const quantidade = this.quantidade();
     if (quantidade === 0) return 'nenhum';
-    const marcaveis = Math.min(this.estado.linhas().length, MAXIMO_DE_MARCADOS);
+    const marcaveis = Math.min(this.marcaveis().length, MAXIMO_DE_MARCADOS);
     return quantidade >= marcaveis ? 'todos' : 'parte';
   });
 
@@ -59,7 +61,7 @@ export class MarcacaoDeCadastros {
       this.limpar();
       return;
     }
-    const daTela = this.estado.linhas().slice(0, MAXIMO_DE_MARCADOS);
+    const daTela = this.marcaveis().slice(0, MAXIMO_DE_MARCADOS);
     this.escolhidos.set(new Set(daTela.map((linha) => linha.avaliacaoId)));
   }
 

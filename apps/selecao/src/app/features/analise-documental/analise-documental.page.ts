@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink, type ParamMap } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { FiltroDosCadastros, LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
@@ -41,24 +41,17 @@ import { BarraDaAtribuicaoComponent } from './barra-da-atribuicao.component';
 import { EstadoDaAnalise, SEM_FILTRO } from './estado-da-analise';
 import { FiltrosDosCadastrosComponent } from './filtros-dos-cadastros.component';
 import type { LinhaDoCadastro } from './linha-do-cadastro';
-import { avisoDeListaVazia, temFiltro, todosEmAnalise } from './lista-vazia';
+import { avisoDeListaVazia, nenhumDisponivel, temFiltro } from './lista-vazia';
+import { localDaRota } from './local-da-rota';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
 import { quantidadeDeCadastros } from './regras-para-assumir';
 import { RegrasDaBancaComponent } from './regras-da-banca.component';
+import { rotaDaAnaliseDocumental } from './rota-da-analise-documental';
 import { TabelaDosCadastrosComponent } from './tabela-dos-cadastros.component';
 
 const AGUARDE_O_ENVIO = 'Aguarde o envio anterior terminar.';
 const HA_ENVIO_SEM_CONFIRMACAO =
   'Há um envio sem confirmação. Repita-o antes de assumir outro cadastro.';
-
-function localDaRota(parametros: ParamMap): LocalDaBancaDeAvaliacao {
-  return {
-    processoId: parametros.get('id') ?? '',
-    faseId: parametros.get('faseId') ?? '',
-    etapaId: parametros.get('etapaId') ?? '',
-    bancaId: parametros.get('bancaId') ?? '',
-  };
-}
 
 @Component({
   selector: 'sel-analise-documental-page',
@@ -99,6 +92,7 @@ export class AnaliseDocumentalPage {
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly local = computed(() => localDaRota(this.parametros()));
+  protected readonly rotaDaBanca = computed(() => rotaDaAnaliseDocumental(this.local()));
   protected readonly vazio = computed(() => avisoDeListaVazia(this.estado.filtro()));
   protected readonly impedimentoGeral = computed(() => {
     if (this.assuncao.enviando()) return AGUARDE_O_ENVIO;
@@ -249,7 +243,9 @@ export class AnaliseDocumentalPage {
     const { anterior, proximo } = this.estado.lista.cursores();
     const listaInteira = anterior === null && proximo === null;
     return (
-      listaInteira && !temFiltro(this.estado.filtro()) && todosEmAnalise(this.estado.lista.itens())
+      listaInteira &&
+      !temFiltro(this.estado.filtro()) &&
+      nenhumDisponivel(this.estado.lista.itens())
     );
   }
 

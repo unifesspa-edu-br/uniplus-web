@@ -95,6 +95,16 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Análise documental' },
       },
       {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental/:avaliacaoId',
+        canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/analise-documental/cadastro/cadastro-da-banca.page').then(
+            (m) => m.CadastroDaBancaPage,
+          ),
+        data: { breadcrumb: 'Cadastro para análise' },
+      },
+      {
         path: 'processo-seletivo',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['processo-seletivo'])],
         loadChildren: () =>

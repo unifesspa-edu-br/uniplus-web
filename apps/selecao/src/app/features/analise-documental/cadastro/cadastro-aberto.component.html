@@ -1,0 +1,45 @@
+<div class="form-grid form-grid--1col">
+  <ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
+  <div #resultado tabindex="-1">
+    @if (leitura.acaoConcluida(); as acao) {
+      <ui-alert variant="success" [dynamic]="false">{{ acao.aviso }}</ui-alert>
+    }
+  </div>
+  @if (leitura.retirada(); as retirada) {
+    <sel-cadastro-retirado [retirada]="retirada" />
+    <ng-content select="[aposARetirada]" />
+  } @else {
+    <ui-falha-de-leitura titulo="Não foi possível carregar o cadastro" [leitura]="acompanhamento" />
+    @if (leitura.cadastro(); as cadastro) {
+      <ui-valor-em-consulta rotulo="Modalidade" [valor]="cadastro.modalidade.nome" />
+      <ui-valor-em-consulta rotulo="Chamada" [valor]="cadastro.chamada.numero" />
+      @if (cadastro.atribuidaA; as pessoa) {
+        <ui-valor-em-consulta
+          rotulo="Com quem está"
+          [valor]="pessoa.nome ?? 'Pessoa sem nome informado'"
+        />
+      }
+      @if (cadastro.enviadoEm; as envioEm) {
+        <ui-valor-em-consulta rotulo="Documentos enviados em" [valor]="data(envioEm)" />
+      }
+      <ng-content select="[avisosDoCadastro]" />
+      <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" />
+      @if (cadastro.itens === undefined) {
+        <p>Os documentos deste cadastro ainda não estão disponíveis para consulta.</p>
+      } @else if (cadastro.itens.length === 0) {
+        <p>
+          {{
+            cadastro.enviadoEm
+              ? 'Nenhum documento deste cadastro cabe a esta banca.'
+              : 'A pessoa convocada não enviou documentos.'
+          }}
+        </p>
+      } @else if (!documentosNaAcao()) {
+        <sel-documentos-do-cadastro [documentos]="documentos()" [cadastro]="cadastroEmTela()" />
+      }
+      <ng-content />
+    } @else if (leitura.carregando()) {
+      <p role="status"><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando o cadastro</p>
+    }
+  }
+</div>

@@ -1,7 +1,12 @@
 import { HttpClient, type HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import { withVendorMime, type ApiResult } from '@uniplus/shared-core/http';
+import {
+  comRecusaDePermissaoTratadaNaChamada,
+  withVendorMime,
+  type ApiResult,
+} from '@uniplus/shared-core/http';
+import type { AcessoAoArquivoDoCadastroDto } from './cadastro-aberto.contrato';
 import type {
   CadastroAssumidoDto,
   CadastrosAtribuidosDto,
@@ -26,6 +31,26 @@ export class CadastrosDaBancaApi {
     const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
     return this.http.post<ApiResult<CadastroAssumidoDto>>(url, null, {
       context: withVendorMime('cadastro-assumido', 1, contexto),
+    });
+  }
+
+  /**
+   * O endereço de curta validade de um arquivo do cadastro, pedido a cada abertura; o acesso fica
+   * registrado na API.
+   */
+  obterAcessoAoArquivo(
+    local: LocalDaBancaDeAvaliacao,
+    avaliacaoId: string,
+    arquivoId: string,
+  ): Observable<ApiResult<AcessoAoArquivoDoCadastroDto>> {
+    const rota = ['avaliacoes', avaliacaoId, 'arquivos', arquivoId, 'acesso'];
+    const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
+    return this.http.get<ApiResult<AcessoAoArquivoDoCadastroDto>>(url, {
+      context: withVendorMime(
+        'acesso-arquivo-da-avaliacao',
+        1,
+        comRecusaDePermissaoTratadaNaChamada(),
+      ),
     });
   }
 

@@ -17,6 +17,9 @@ const telaVazia = vi.hoisted(() => async () => {
 
 vi.mock('../../layout/layout', async () => ({ LayoutComponent: await telaVazia() }));
 vi.mock('./analise-documental.page', async () => ({ AnaliseDocumentalPage: await telaVazia() }));
+vi.mock('./cadastro/cadastro-da-banca.page', async () => ({
+  CadastroDaBancaPage: await telaVazia(),
+}));
 
 const URL = '/processo-seletivo/abc/fases/f/etapas/e/bancas/b/analise-documental';
 const BANCA = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
@@ -41,6 +44,18 @@ describe('rota da análise documental', () => {
     const router = TestBed.inject(Router);
 
     await router.navigateByUrl(URL);
+
+    expect(router.url).toBe(destino);
+  });
+
+  it.each([
+    ['o cadastro aberto exige a mesma capacidade da lista', [], '/acesso-negado'],
+    ['o cadastro aberto abre para quem avalia em banca do processo', [BANCA], `${URL}/a1`],
+  ])('%s', async (_regra, bancasDeAvaliacao, destino) => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao });
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl(`${URL}/a1`);
 
     expect(router.url).toBe(destino);
   });

@@ -390,6 +390,8 @@ export {
   designacoesEmExercicioRequest,
   resumoDosCadastrosDaBancaRequest,
 } from './cadastros-da-banca.request';
+export { cadastroAbertoRequest } from './cadastro-aberto.request';
+export * from './cadastro-aberto.contrato';
 export * from './limite-do-pedido';
 export * from './apuracao-da-homologacao.contrato';
 export { VocabulariosDaApuracaoApi } from './vocabularios-da-apuracao.api';
