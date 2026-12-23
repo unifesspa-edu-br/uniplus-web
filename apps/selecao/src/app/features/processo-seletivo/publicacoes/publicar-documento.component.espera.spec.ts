@@ -134,6 +134,16 @@ describe('espera nas seções condicionais', () => {
     verificarSecaoEmEspera(tela, '[aria-labelledby="pub-politica-titulo"]');
     await concluirPublicacao(tela, ROTA_PRODUTO);
   });
+
+  it('trava a confirmação da política durante o envio e a libera na recusa', async () => {
+    await prepararPolitica(tela);
+    const caixa = tela.host.querySelector<HTMLInputElement>('#pub-politica');
+    iniciarConfirmacao(tela);
+    expect(caixa?.disabled).toBe(true);
+
+    await recusarPublicacao(tela, ROTA_PRODUTO);
+    expect(caixa?.disabled).toBe(false);
+  });
 });
 
 function verificarDescricoesDosEnvios(tela: TelaDePublicarDocumento, esperando: boolean): void {
@@ -266,6 +276,13 @@ function verificarSecaoEmEspera(tela: TelaDePublicarDocumento, seletor: string):
   verificarDescricoes(tela.host);
   verificarSecoes(tela.host, true);
   verificarControles(tela.host, true);
+}
+
+async function recusarPublicacao(tela: TelaDePublicarDocumento, rota: string): Promise<void> {
+  const recusa = problema(422, 'uniplus.validation.failed', 'Dados inválidos');
+  tela.controller.expectOne(rota).flush(recusa.body, recusa.opts);
+  await tick();
+  tela.fixture.detectChanges();
 }
 
 async function concluirPublicacao(tela: TelaDePublicarDocumento, rota: string): Promise<void> {
