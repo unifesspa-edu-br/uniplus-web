@@ -1,22 +1,32 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptors,
+  type HttpResourceRequest,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
-import {
-  inscricoesDoProcessoRequest,
-  type InscricaoDoProcessoDto,
-} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ListaPorCursor } from './lista-por-cursor';
-import { FERNANDA, PROCESSO_ID } from '../features/inscricoes/inscricoes-do-processo.testing';
 
-const ROTA = `/api/selecao/processos-seletivos/${PROCESSO_ID}/inscricoes`;
+import { apiResultInterceptor } from './api-result.interceptor';
+import { ListaPorCursor } from './lista-por-cursor';
+
+interface Item {
+  readonly id: string;
+}
+
+const FERNANDA: Item = { id: 'fernanda' };
+const ROTA = '/api/itens';
 const PROXIMO = `<${ROTA}?cursor=PROXIMO&direction=next>; rel="next"`;
 const NOS_DOIS_SENTIDOS = `${PROXIMO}, <${ROTA}?cursor=ANTERIOR&direction=prev>; rel="prev"`;
 
+function pedidoDaPagina(janela: object): HttpResourceRequest {
+  const preenchidos = Object.entries(janela).filter(([, valor]) => valor !== undefined);
+  return { url: ROTA, params: Object.fromEntries(preenchidos) };
+}
+
 describe('ListaPorCursor', () => {
-  let lista: ListaPorCursor<InscricaoDoProcessoDto>;
+  let lista: ListaPorCursor<Item>;
   let http: HttpTestingController;
   const propagar = async (): Promise<void> => {
     TestBed.tick();
@@ -35,9 +45,9 @@ describe('ListaPorCursor', () => {
     http = TestBed.inject(HttpTestingController);
     lista = TestBed.runInInjectionContext(
       () =>
-        new ListaPorCursor<InscricaoDoProcessoDto>({
+        new ListaPorCursor<Item>({
           escopo: signal('processo'),
-          pedido: (janela) => inscricoesDoProcessoRequest('', PROCESSO_ID, janela),
+          pedido: pedidoDaPagina,
         }),
     );
     await propagar();

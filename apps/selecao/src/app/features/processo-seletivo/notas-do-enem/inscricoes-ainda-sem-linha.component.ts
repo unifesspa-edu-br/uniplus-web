@@ -23,7 +23,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { colunasDaInscricao, linhaDaInscricao } from '../../inscricoes/campos-da-inscricao';
 import { identificacaoNaLista, valorInformado } from '../../inscricoes/identificacao-da-pessoa';
-import { ListaPorCursor } from '../../../lista-por-cursor/lista-por-cursor';
+import { ListaPorCursor } from '@uniplus/shared-core/http';
 import { OfertasEscolhidasComponent } from '../../inscricoes/ofertas-escolhidas.component';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
 

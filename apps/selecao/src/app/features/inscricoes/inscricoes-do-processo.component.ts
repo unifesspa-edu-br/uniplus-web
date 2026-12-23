@@ -31,7 +31,7 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import { PERMISSOES_DAS_INSCRICOES_DO_PROCESSO } from '../../acesso/permissoes-das-telas';
 import { OfertasEscolhidasComponent } from './ofertas-escolhidas.component';
-import { ListaPorCursor } from '../../lista-por-cursor/lista-por-cursor';
+import { ListaPorCursor } from '@uniplus/shared-core/http';
 import { colunasDaInscricao, linhaDaInscricao } from './campos-da-inscricao';
 
 /** Se a conta pode ver a lista: `verificando` enquanto as permissões carregam. */
