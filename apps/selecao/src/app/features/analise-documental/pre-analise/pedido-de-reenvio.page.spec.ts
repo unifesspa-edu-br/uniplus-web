@@ -216,6 +216,19 @@ describe('pedido de reenvio na pré-análise', () => {
     expect(outro.getAttribute('aria-disabled')).toBeNull();
   });
 
+  it('o prazo vencido de um documento não tira o pedido dos outros', async () => {
+    await tela.abrir(
+      cadastroEmPreAnalise({
+        preAnalise: preAnalise({
+          impedimentosDoPedido: [{ codigo: PRAZO_ENCERRADO, mensagem: 'Encerrado.', itemId: 'i1' }],
+        }),
+      }),
+    );
+
+    expect(() => tela.botao(BOTAO_DA_RENDA)).toThrow();
+    expect(tela.botao('Pedir reenvio: Renda mensal, Integrante 1')).toBeTruthy();
+  });
+
   it('perdido o acesso, tira os dados e mostra o texto que não foi registrado', async () => {
     await tela.abrir();
     await tela.pedirReenvio(BOTAO_DA_RENDA, 'Ilegível.');

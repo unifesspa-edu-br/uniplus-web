@@ -6,6 +6,7 @@ import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import type { PontoEnviado } from '../cadastro/ponto-enviado';
 import {
   deixaDeOferecer,
+  impedimentosDoPonto,
   motivosDoDocumento,
   motivosGeraisDoPedido,
 } from './impedimentos-da-pre-analise';
@@ -60,7 +61,7 @@ export class PedidosDoPontoComponent {
     const pre = this.preAnalise();
     const { formularioCodigo, itemId, dadoCodigo } = this.ponto();
     if (!pre || !formularioCodigo || !(itemId || dadoCodigo)) return false;
-    return !deixaDeOferecer(pre.impedimentosDoPedido);
+    return !deixaDeOferecer(impedimentosDoPonto(pre.impedimentosDoPedido, itemId));
   });
   protected readonly motivosProprios = computed(() => {
     const pre = this.preAnalise();

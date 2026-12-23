@@ -204,6 +204,24 @@ describe('gravação das marcações', () => {
     expect(tela.texto()).toContain('As marcações foram gravadas.');
   });
 
+  it('limpar durante um envio que fica sem resposta continua por gravar', async () => {
+    await tela.abrir();
+    await marcar(0);
+    await aguardarOEnvio();
+    const primeiro = envio();
+    await tela.clicar('Limpar resposta: Item um');
+
+    primeiro.error(new ProgressEvent('error'), { status: 0, statusText: '' });
+    await tela.assentar();
+
+    expect(gravacao().pendente()).toBe(true);
+    await tela.clicar('Gravar o que falta');
+    const repetido = envio();
+    expect(repetido.request.body.marcacoes).toEqual([{ chave: 'c1', resposta: null }]);
+    await gravado(repetido);
+    expect(gravacao().pendente()).toBe(false);
+  });
+
   it('sem resposta do servidor, mantém a escolha como não gravada e permite repetir', async () => {
     await tela.abrir();
     await marcar(0);

@@ -37,6 +37,11 @@ interface CadastroEmGravacao {
   readonly etag: string;
 }
 
+/** Sem resposta, ou com falha do servidor, não se sabe se o envio foi gravado. */
+function podeTerGravado(problema: ProblemDetails | null): boolean {
+  return problema === null || problema.status === 0 || problema.status >= 500;
+}
+
 function mesmoCadastro(atual: CadastroEmGravacao, { local, cadastro }: LeituraParaGravar): boolean {
   return atual.local.bancaId === local.bancaId && atual.avaliacaoId === cadastro.avaliacaoId;
 }
@@ -60,6 +65,8 @@ export class GravacaoDasMarcacoes {
   private suspensa = false;
   private lendo = false;
   private geracao = 0;
+  /** Itens de um envio sem resposta certa: o servidor pode tê-los gravado. */
+  private incertas: readonly string[] = [];
 
   readonly respostasGravadas = this.gravadas.asReadonly();
   readonly porGravar = this.escolhas.asReadonly();
@@ -96,7 +103,7 @@ export class GravacaoDasMarcacoes {
   marcar({ chave, resposta }: MarcacaoFeita): void {
     this.falhas.update((falhas) => somenteAsChaves(falhas, this.chavesSem(falhas, chave)));
     this.escolhas.update((atuais) =>
-      soOQueDifere({ ...atuais, [chave]: resposta }, this.gravadas(), this.emEnvio()),
+      soOQueDifere({ ...atuais, [chave]: resposta }, this.gravadas(), this.semComparacao()),
     );
     this.agendar();
   }
@@ -133,6 +140,7 @@ export class GravacaoDasMarcacoes {
     this.escolhas.set({});
     this.falhas.set({});
     this.versao = undefined;
+    this.incertas = [];
   }
 
   descartar(): void {
@@ -145,6 +153,12 @@ export class GravacaoDasMarcacoes {
     this.falhas.set({});
     this.emEnvio.set([]);
     this.ultimaRecusa.set(null);
+    this.incertas = [];
+  }
+
+  /** O que não se compara com o gravado, porque o que está no servidor não é conhecido. */
+  private semComparacao(): readonly string[] {
+    return [...this.emEnvio(), ...this.incertas];
   }
 
   private chavesSem(campos: FalhasDaGravacao, chave: string): ReadonlySet<string> {
@@ -155,6 +169,7 @@ export class GravacaoDasMarcacoes {
     const gravadas = respostasDosItens(itensDeConferencia);
     const chaves = new Set(itensDeConferencia.map((item) => item.chave));
     this.gravadas.set(gravadas);
+    this.incertas = [];
     this.escolhas.update((atuais) =>
       soOQueDifere(somenteAsChaves(atuais, chaves), gravadas, this.emEnvio()),
     );
@@ -211,14 +226,18 @@ export class GravacaoDasMarcacoes {
     this.versao = versaoDasMarcacoes;
     const enviadas = Object.fromEntries(marcacoes.map((m) => [m.chave, m.resposta]));
     this.gravadas.update((gravadas) => comAsEscolhas(gravadas, enviadas));
-    this.escolhas.update((atuais) => soOQueDifere(atuais, this.gravadas(), []));
+    this.incertas = this.incertas.filter((chave) => !(chave in enviadas));
+    this.escolhas.update((atuais) => soOQueDifere(atuais, this.gravadas(), this.incertas));
   }
 
   private recusar(
     marcacoes: readonly MarcacaoDaConferenciaDto[],
     problema: ProblemDetails | null,
   ): void {
-    this.escolhas.update((atuais) => soOQueDifere(atuais, this.gravadas(), []));
+    if (podeTerGravado(problema)) {
+      this.incertas = [...this.incertas, ...marcacoes.map((marcacao) => marcacao.chave)];
+    }
+    this.escolhas.update((atuais) => soOQueDifere(atuais, this.gravadas(), this.incertas));
     const restantes = new Set(Object.keys(this.escolhas()));
     const motivos = somenteAsChaves(motivosDaRecusa(problema, marcacoes), restantes);
     this.falhas.update((falhas) => ({ ...falhas, ...motivos }));

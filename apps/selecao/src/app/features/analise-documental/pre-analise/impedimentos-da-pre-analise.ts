@@ -14,6 +14,14 @@ export function deixaDeOferecer(impedimentos: readonly ImpedimentoDaPreAnaliseDt
   return impedimentos.some((impedimento) => impedimento.codigo === CODIGO_DE_PRAZO_ENCERRADO);
 }
 
+/** Os impedimentos que valem para um ponto: os gerais e os do próprio documento. */
+export function impedimentosDoPonto(
+  impedimentos: readonly ImpedimentoDaPreAnaliseDto[],
+  itemId: string | undefined,
+): readonly ImpedimentoDaPreAnaliseDto[] {
+  return impedimentos.filter((i) => i.itemId === undefined || i.itemId === itemId);
+}
+
 function mensagens(impedimentos: readonly ImpedimentoDaPreAnaliseDto[]): readonly string[] {
   return [...new Set(impedimentos.map((impedimento) => impedimento.mensagem))];
 }
