@@ -7,7 +7,9 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { useApiResource } from '@uniplus/shared-core/http';
+import { RELOGIO } from '@uniplus/shared-core/relogio';
 import {
   INGRESSO_BASE_PATH,
   chamadaDetalhadaRequest,
@@ -15,6 +17,7 @@ import {
 } from '@uniplus/shared-data/ingresso';
 import { formatarDataBr } from '@uniplus/shared-utils';
 import { PageHeaderComponent } from '@uniplus/shared-ui/components';
+import { AdiarChamadaDialogComponent } from './adiar-chamada-dialog.component';
 import { AdiamentosDaChamadaComponent } from './adiamentos-da-chamada.component';
 import { ConvocadosDaChamadaComponent } from './convocados-da-chamada.component';
 import { EstadoDaLeituraComponent } from './estado-da-leitura.component';
@@ -28,6 +31,7 @@ import { acompanharLeituraDaTela } from './leitura-da-tela';
   imports: [
     RouterLink,
     AdiamentosDaChamadaComponent,
+    AdiarChamadaDialogComponent,
     ConvocadosDaChamadaComponent,
     EstadoDaLeituraComponent,
     PageHeaderComponent,
@@ -43,6 +47,10 @@ export class ChamadaDetalhePage {
   private readonly basePath = inject(INGRESSO_BASE_PATH);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly titulo = () => this.elemento.nativeElement.querySelector('h1');
+  private readonly relogio = inject(RELOGIO);
+  protected readonly podeAdiar = inject(PermissoesService).temAlguma(
+    PERMISSAO.ingresso.chamadasPublicar,
+  );
 
   protected readonly fase = acharFaseDasChamadas({
     processoId: this.processoId,
@@ -63,5 +71,11 @@ export class ChamadaDetalhePage {
     const endereco = this.fase.endereco();
     return endereco && { ...endereco, chamadaId: this.chamadaId() };
   });
+  /** Terminado o envio, o fim não se adia mais. */
+  protected readonly envioEncerrado = computed(() => {
+    const lida = this.chamada();
+    return lida !== undefined && lida !== null && new Date(lida.fimDoEnvio) <= this.relogio();
+  });
+  protected readonly recarregar = () => this.recurso.reload();
   protected readonly instante = (valor: string) => formatarDataBr(valor, 'datetime');
 }

@@ -37,15 +37,47 @@ describe('ChamadaDetalhePage', () => {
   beforeEach(() => conceder('ingresso:convocacoes:consultar'));
   afterEach(() => tela.api.verify());
 
-  async function abrir(adiamentos: (typeof ADIAMENTO)[] = []): Promise<void> {
+  async function abrir(
+    adiamentos: (typeof ADIAMENTO)[] = [],
+    fimDoEnvio = CHAMADA.fimDoEnvio,
+  ): Promise<void> {
     tela = await montar(ChamadaDetalhePage, {
       processoId: PROCESSO_ID,
       faseChave: 'MATRICULA',
       chamadaId: CHAMADA_ID,
     });
     await tela.responder(ROTA_DO_PROCESSO, processo());
-    await tela.responder(ROTA_DA_CHAMADA, { ...CHAMADA, adiamentos });
+    await tela.responder(ROTA_DA_CHAMADA, { ...CHAMADA, fimDoEnvio, adiamentos });
   }
+
+  const botaoDeAdiar = () =>
+    [...tela.host.querySelectorAll('button')].find(
+      (botao) => botao.textContent?.trim() === 'Adiar o fim do envio',
+    );
+
+  it('só oferece adiar a quem publica chamadas', async () => {
+    await abrir();
+    await tela.responder(ROTA_DAS_CONVOCACOES, []);
+
+    expect(botaoDeAdiar()).toBeUndefined();
+  });
+
+  it('oferece adiar enquanto o envio não terminou', async () => {
+    conceder('ingresso:convocacoes:consultar', 'ingresso:chamadas:publicar');
+    await abrir([], '2999-01-01T12:00:00Z');
+    await tela.responder(ROTA_DAS_CONVOCACOES, []);
+
+    expect(botaoDeAdiar()).toBeDefined();
+  });
+
+  it('com o envio terminado, explica por que não se adia', async () => {
+    conceder('ingresso:convocacoes:consultar', 'ingresso:chamadas:publicar');
+    await abrir([], '2020-01-01T12:00:00Z');
+    await tela.responder(ROTA_DAS_CONVOCACOES, []);
+
+    expect(botaoDeAdiar()).toBeUndefined();
+    expect(tela.texto()).toContain('o fim não pode mais ser adiado');
+  });
 
   it('mostra o período, o histórico dos adiamentos e os convocados', async () => {
     await abrir([ADIAMENTO]);
