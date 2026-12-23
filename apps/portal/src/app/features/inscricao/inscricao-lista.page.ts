@@ -20,6 +20,7 @@ import {
   FilterBarComponent,
   IndicadorDaLeituraDirective,
   IndisponivelPeloMotivoDirective,
+  RegiaoDeAvisoComponent,
   SegmentedComponent,
   SpinnerComponent,
   TagComponent,
@@ -44,6 +45,8 @@ import {
   itemDaLista,
   permiteEnviar,
 } from './inscricao-lista.model';
+import { AnuncioDasConvocacoes } from './convocacao/anuncio-das-convocacoes';
+import { ConvitesDaInscricaoComponent } from './convocacao/convites-da-inscricao.component';
 import { MinhasInscricoesService } from './minhas-inscricoes.service';
 
 /** Abaixo desta largura a lista é a forma oficial (decisão do design system). */
@@ -143,6 +146,7 @@ function caminhoDaAcao(
   imports: [
     AlertComponent,
     ButtonComponent,
+    ConvitesDaInscricaoComponent,
     DialogComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
@@ -151,6 +155,7 @@ function caminhoDaAcao(
     IndicadorDaLeituraDirective,
     IndisponivelPeloMotivoDirective,
     NgTemplateOutlet,
+    RegiaoDeAvisoComponent,
     SegmentedComponent,
     SpinnerComponent,
     TagComponent,
@@ -226,6 +231,7 @@ export class InscricaoListaPage {
   protected readonly erroDaAcao = signal<string | null>(null);
   /** O resultado da última ação, na região viva: a inscrição some ou muda e o leitor de tela precisa saber. */
   protected readonly aviso = signal<string | null>(null);
+  protected readonly anuncioDasConvocacoes = new AnuncioDasConvocacoes();
   /**
    * Com a ação concluída o botão que abriu o diálogo já não existe; o foco vai ao título da página em
    * vez de voltar a ele.
