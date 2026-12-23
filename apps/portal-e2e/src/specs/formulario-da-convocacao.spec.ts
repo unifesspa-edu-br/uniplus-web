@@ -1,5 +1,4 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { PDF_MINIMO, prepararSeletorDeArquivo } from '@uniplus/shared-e2e';
 import {
   abrirConvocacaoInexistente,
   abrirFormularioDaConvocacao,
@@ -19,6 +18,7 @@ import {
   SECAO_DE_DOCUMENTOS,
   simularArmazenamento,
 } from '../support/documentos-da-convocacao-simulados';
+import { botaoDeEnviar, escolherArquivoPeloTeclado } from '../support/envio-pelo-teclado';
 import {
   avancarComTabAte,
   conferirAcessibilidadeELargura,
@@ -98,45 +98,12 @@ async function salvarRascunho(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
 }
 
-const PDF = { name: 'laudo.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO };
 const SECOES_ATE_OS_DOCUMENTOS = TITULOS_DAS_SECOES.slice(
   1,
   TITULOS_DAS_SECOES.indexOf(SECAO_DE_DOCUMENTOS) + 1,
 );
 const arquivosDoLaudo = (page: Page): Locator =>
   page.getByRole('list', { name: `Arquivos: ${LAUDO}` });
-const botaoDeEnviar = (page: Page, documento: string): Locator =>
-  page.getByRole('button', { name: `Enviar ${documento}` });
-
-const campoDoArquivo = (page: Page, documento: string): Locator =>
-  page
-    .locator('ui-file-upload')
-    .filter({ has: botaoDeEnviar(page, documento) })
-    .locator('input[type="file"]');
-
-/**
- * Anota no campo se o clique chegou a ele. Separa a falha da tela, que não acionou o campo,
- * da falha do navegador de teste, que não entregou a escolha do arquivo.
- */
-async function vigiarOClique(campo: Locator): Promise<void> {
-  await campo.evaluate((elemento) =>
-    elemento.addEventListener('click', () => elemento.setAttribute('data-clicado', 'sim')),
-  );
-}
-
-/** Abre o seletor de arquivos pelo botão em foco e escolhe o laudo. */
-async function escolherOLaudoPeloTeclado(page: Page): Promise<void> {
-  const seletor = prepararSeletorDeArquivo(page);
-  await avancarComTabAte(page, botaoDeEnviar(page, LAUDO));
-  const campo = campoDoArquivo(page, LAUDO);
-  await vigiarOClique(campo);
-  await page.keyboard.press('Enter');
-  await expect(campo, 'o Enter deve acionar o campo de arquivo').toHaveAttribute(
-    'data-clicado',
-    'sim',
-  );
-  await (await seletor).setFiles(PDF);
-}
 
 async function irAosDocumentos(page: Page): Promise<void> {
   for (const secao of SECOES_ATE_OS_DOCUMENTOS)
@@ -269,7 +236,7 @@ test('anexa um documento só pelo teclado e salva o rascunho em seguida, em 320 
   await expect(tituloDaPagina(page)).toBeFocused();
   for (const secao of SECOES_ATE_OS_DOCUMENTOS) await irASecaoSeguintePeloTeclado(page, secao);
 
-  await escolherOLaudoPeloTeclado(page);
+  await escolherArquivoPeloTeclado(page, LAUDO);
 
   const arquivos = arquivosDoLaudo(page);
   await expect(arquivos).toContainText('Arquivo 1');
@@ -294,7 +261,7 @@ test('com o armazenamento fora do ar, explica, e tentar de novo conclui o envio,
   await abrirFormularioComDocumentos(page);
   await irAosDocumentos(page);
   await simularArmazenamento(page, 503);
-  await escolherOLaudoPeloTeclado(page);
+  await escolherArquivoPeloTeclado(page, LAUDO);
 
   const tentarNovamente = arquivosDoLaudo(page).getByRole('button', { name: /^Tentar novamente/ });
   await expect(tentarNovamente).toBeVisible();
@@ -311,7 +278,7 @@ test('remover o arquivo de quem tem duas convocações pede confirmação, só p
   await prepararAparelho(page, DURANTE_O_PRAZO);
   await abrirFormularioComDocumentos(page, [OUTRA_CONVOCACAO]);
   await irAosDocumentos(page);
-  await escolherOLaudoPeloTeclado(page);
+  await escolherArquivoPeloTeclado(page, LAUDO);
   const remover = arquivosDoLaudo(page).getByRole('button', { name: /^Remover Arquivo 1/ });
   await expect(remover).toBeVisible();
 

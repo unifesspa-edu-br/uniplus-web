@@ -38,7 +38,7 @@ const EM_VERIFICACAO: Situacao = {
   codigo: 'EM_VERIFICACAO' as SituacaoDoArquivoDoCandidatoCodigo,
   rotulo: 'Em verificação',
 };
-const VERIFICADO: Situacao = {
+export const VERIFICADO: Situacao = {
   codigo: 'VERIFICADO' as SituacaoDoArquivoDoCandidatoCodigo,
   rotulo: 'Verificado',
 };
@@ -187,16 +187,24 @@ export async function simularArmazenamento(page: Page, status = 200): Promise<vo
   );
 }
 
+/** Põe no ar o armazenamento e as rotas de documento do formulário guardado. */
+export async function simularEnvioDeDocumentos(
+  page: Page,
+  guardado: FormularioComDocumentos,
+): Promise<void> {
+  await simularArmazenamento(page);
+  await page.route(CAMINHO_DOS_DOCUMENTOS, (rota) =>
+    responder(rota, guardado.responderAosDocumentos(rota)),
+  );
+}
+
 /** Abre a página com a seção de documentos, a API que os guarda e o armazenamento no ar. */
 export async function abrirFormularioComDocumentos(
   page: Page,
   outrasConvocacoes: readonly ConvocacaoDaInscricaoDto[] = [],
   guardado = new FormularioComDocumentos(),
 ): Promise<FormularioComDocumentos> {
-  await simularArmazenamento(page);
-  await page.route(CAMINHO_DOS_DOCUMENTOS, (rota) =>
-    responder(rota, guardado.responderAosDocumentos(rota)),
-  );
+  await simularEnvioDeDocumentos(page, guardado);
   await abrirFormularioGuardado(page, guardado, outrasConvocacoes);
   return guardado;
 }

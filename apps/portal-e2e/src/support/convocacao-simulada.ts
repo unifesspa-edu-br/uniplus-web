@@ -112,6 +112,11 @@ export function simularFormularioDaConvocacao(
   return responderAoFormulario(page, () => formularioAberto(formularioDaConvocacao(resumo)));
 }
 
+/** Responde à leitura do formulário com o que a API simulada guarda dele. */
+export function simularFormularioGuardado(page: Page, guardado: FormularioGuardado): Promise<void> {
+  return responderAoFormulario(page, (rota) => guardado.responder(rota));
+}
+
 async function abrirComResposta(
   page: Page,
   respostaPara: (rota: Route) => RespostaDaApi,
