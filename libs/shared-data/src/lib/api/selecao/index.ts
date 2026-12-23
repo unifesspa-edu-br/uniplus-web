@@ -67,6 +67,7 @@ export { OFERTA_NAO_IDENTIFICADA, ofertasEmOrdem, type OfertaExibida } from './o
 export * from './convocacoes.api';
 export * from './convocacoes.contrato';
 export * from './consulta-de-vinculo.contrato';
+export * from './pedidos-de-reenvio.contrato';
 export { InscricoesApi } from './inscricoes.api';
 export { formulariosDaInscricaoRequest } from './formularios-da-inscricao.request';
 export { ArquivosDaInscricaoDoProcessoApi } from './arquivos-da-inscricao-do-processo.api';
