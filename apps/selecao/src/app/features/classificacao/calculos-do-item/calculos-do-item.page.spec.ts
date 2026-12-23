@@ -169,7 +169,10 @@ describe('CalculosDoItemPage', () => {
     await tela.clicar('Ver totais do cálculo 1, ciclo 1');
     await tela.responder(`${CALCULOS}/c1`, detalhe(1));
 
-    expect(tela.texto()).toContain('Cálculo nº 1, ciclo 1.');
+    const anuncios = [...tela.raiz().querySelectorAll('[role="status"]')];
+    expect(anuncios.map((regiao) => regiao.textContent?.trim())).toContain(
+      'Cálculo nº 1, ciclo 1.',
+    );
   });
 
   it('segue sem o nome do item quando a lista do edital é recusada', async () => {

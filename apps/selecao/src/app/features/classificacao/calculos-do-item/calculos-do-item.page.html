@@ -29,15 +29,16 @@
 </div>
 
 <div #areaDosTotais tabindex="-1">
+  <p class="u-body-sm" role="status">
+    @if (calculo(); as detalhe) { Cálculo nº {{ detalhe.numeroDoCalculo }}, ciclo {{
+    detalhe.cicloDoItem }}. }
+  </p>
   @if (emTela.id() !== null) {
   <ui-estado-da-leitura
     [leitura]="leituraDosTotais"
     naoEncontrada="Cálculo não encontrado ou sem permissão neste processo"
   />
   @if (calculo(); as detalhe) {
-  <p class="u-body-sm">
-    Cálculo nº {{ detalhe.numeroDoCalculo }}, ciclo {{ detalhe.cicloDoItem }}.
-  </p>
   <sel-totais-do-calculo [calculo]="detalhe" />
   } }
 </div>
