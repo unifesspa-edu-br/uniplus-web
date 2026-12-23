@@ -14,6 +14,9 @@ export type ConvocacaoDaChamadaDto = components['schemas']['ConvocacaoDaChamadaD
 
 export type PropostaDaChamadaDto = components['schemas']['PropostaDaChamadaDto'];
 export type CursoDaPropostaDto = components['schemas']['CursoDaPropostaDto'];
+export type ConvocadosDaPropostaDto = components['schemas']['ConvocadosDaPropostaDto'];
+export type ConvocadoDaPropostaDto = components['schemas']['ConvocadoDaPropostaDto'];
+export type ModalidadeDaPropostaDto = components['schemas']['ModalidadeDaPropostaDto'];
 
 /** A fase do cronograma cujas chamadas se leem, pela identificação dela na versão vigente. */
 export interface FaseDeChamadas {
@@ -45,6 +48,22 @@ export function propostaDaChamadaRequest(
     url: `${rotaDasChamadas(basePath, fase)}/proposta`,
     params: new HttpParams().set('numero', numero),
     context: withVendorMime('proposta-de-chamada', 1, comRecusaDePermissaoTratadaNaChamada()),
+  };
+}
+
+/**
+ * As pessoas de um curso na lista proposta, com os campos que a conta pode ver. Cada leitura traz dado
+ * pessoal: só se pede quando alguém abre o curso.
+ */
+export function convocadosDaPropostaRequest(
+  basePath: string,
+  fase: FaseDeChamadas,
+  { numero, ofertaCursoId }: { readonly numero: number; readonly ofertaCursoId: string },
+): HttpResourceRequest {
+  return {
+    url: `${rotaDasChamadas(basePath, fase)}/proposta/convocados`,
+    params: new HttpParams().set('numero', numero).set('ofertaCursoId', ofertaCursoId),
+    context: withVendorMime('convocados-da-proposta', 1, comRecusaDePermissaoTratadaNaChamada()),
   };
 }
 
