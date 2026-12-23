@@ -7675,6 +7675,8 @@ export interface components {
          * @description - `JA_PUBLICADO`: Já publicada — A publicação prevista já foi realizada.
          *     - `PRELIMINAR_NAO_PUBLICADO`: Preliminar não publicado — O resultado preliminar ainda não foi publicado.
          *     - `TIPO_DE_ATO_NAO_VIGENTE`: Tipo de ato não vigente — O tipo de ato não tem versão vigente.
+         *     - `PRAZO_DE_RECURSO_NAO_REGISTRADO`: Prazo de recurso não registrado — O prazo de recurso contra o resultado preliminar não foi registrado.
+         *     - `PRAZO_DE_RECURSO_ABERTO`: Prazo de recurso aberto — O prazo de recurso contra o resultado preliminar ainda não terminou.
          * @enum {string}
          */
         readonly ImpedimentoDoProdutoCodigo: ImpedimentoDoProdutoCodigo;
@@ -23474,7 +23476,9 @@ export enum GuardaDaVagaCodigo {
 export enum ImpedimentoDoProdutoCodigo {
     JA_PUBLICADO = "JA_PUBLICADO",
     PRELIMINAR_NAO_PUBLICADO = "PRELIMINAR_NAO_PUBLICADO",
-    TIPO_DE_ATO_NAO_VIGENTE = "TIPO_DE_ATO_NAO_VIGENTE"
+    TIPO_DE_ATO_NAO_VIGENTE = "TIPO_DE_ATO_NAO_VIGENTE",
+    PRAZO_DE_RECURSO_NAO_REGISTRADO = "PRAZO_DE_RECURSO_NAO_REGISTRADO",
+    PRAZO_DE_RECURSO_ABERTO = "PRAZO_DE_RECURSO_ABERTO"
 }
 export enum ManifestacaoDeInteresseCodigo {
     UMA_VEZ = "UMA_VEZ",
