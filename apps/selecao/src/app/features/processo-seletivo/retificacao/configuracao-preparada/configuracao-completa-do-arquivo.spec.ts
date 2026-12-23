@@ -51,6 +51,23 @@ describe('Configuração completa do arquivo', () => {
     ]);
   });
 
+  it('recusa a chave repetida entre os itens de conferência da mesma banca', () => {
+    const item = (chave: string) => ({ chave, texto: 'Confere o documento' });
+    const banca = (chave: string, ...itensDeConferencia: object[]) => ({
+      chave,
+      itensDeConferencia,
+    });
+    const arquivo = {
+      ...configuracao(),
+      cronograma: { fases: [{ chave: 'fase', bancasRequeridas: [banca('um', item('a'))] }] },
+      etapas: [{ chave: 'etapa', bancas: [banca('dois', item('a'), item('b'), item('b'), {})] }],
+    };
+    expect(recusas(arquivo)).toEqual([
+      'Há um item sem chave no arquivo: item de conferência da banca “dois”, posição 4.',
+      'Há itens repetidos no arquivo: item de conferência da banca “dois” com a chave “b”.',
+    ]);
+  });
+
   it.each([
     ['formato', { ...configuracao(), formato: 'outro' }],
     ['versão do formato', { ...configuracao(), versaoFormato: 2 }],

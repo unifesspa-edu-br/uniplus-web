@@ -77,6 +77,8 @@ function recusasDeItemRepetido({ chaves, ...lugar }: ListaComChaves): string[] {
   );
 }
 
-function nomeDoLugar({ parte, posicaoDaEtapa }: Omit<ListaComChaves, 'chaves'>): string {
+function nomeDoLugar(lugar: Omit<ListaComChaves, 'chaves'>): string {
+  const { parte, posicaoDaEtapa, chaveDaBanca } = lugar;
+  if (chaveDaBanca) return `${parte} da banca “${chaveDaBanca}”`;
   return posicaoDaEtapa === undefined ? parte : `${parte} da etapa ${posicaoDaEtapa + 1}`;
 }

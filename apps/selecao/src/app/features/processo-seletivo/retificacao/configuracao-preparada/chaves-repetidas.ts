@@ -5,6 +5,7 @@ export interface ChaveRepetida {
   readonly parte: string;
   readonly posicao: number;
   readonly posicaoDaEtapa?: number;
+  readonly chaveDaBanca?: string;
 }
 
 /** Os itens de uma lista em que cada chave só pode aparecer uma vez. */
@@ -12,6 +13,7 @@ export interface ListaComChaves {
   readonly parte: string;
   readonly chaves: readonly string[];
   readonly posicaoDaEtapa?: number;
+  readonly chaveDaBanca?: string;
 }
 
 interface ItemComChave {
@@ -31,6 +33,13 @@ function listasDasEtapas(documento: DocumentoDaConfiguracao): ListaComChaves[] {
   );
 }
 
+function listasDasBancas(documento: DocumentoDaConfiguracao): ListaComChaves[] {
+  return bancasDoDocumento(documento).map(({ chave, itensDeConferencia }) => ({
+    ...lista(itensDeConferencia, 'item de conferência'),
+    chaveDaBanca: chave,
+  }));
+}
+
 export function listasComChaves(documento: DocumentoDaConfiguracao): ListaComChaves[] {
   const formularios = (documento.formularios ?? []).map(({ codigo }) => ({ chave: codigo }));
   return [
@@ -40,6 +49,7 @@ export function listasComChaves(documento: DocumentoDaConfiguracao): ListaComCha
     lista(formularios, 'formulário'),
     lista(documento.documentosExigidos?.exigencias, 'exigência'),
     ...listasDasEtapas(documento),
+    ...listasDasBancas(documento),
   ];
 }
 
