@@ -14,6 +14,7 @@ import {
 import {
   abrirFormularioComDocumentos,
   DECLARACAO,
+  FormularioComArquivoDeOutro,
   LAUDO,
   RESPOSTA_QUE_PEDE_A_DECLARACAO,
   SECAO_DE_DOCUMENTOS,
@@ -332,6 +333,21 @@ test('remover o arquivo de quem tem duas convocações pede confirmação, só p
   await page.keyboard.press('Enter');
   await expect(arquivosDoLaudo(page)).toHaveCount(0);
   await expect(botaoDeEnviar(page, LAUDO)).toBeFocused();
+});
+
+test('o documento que usa o arquivo de outro leva a ele pelo teclado, em 320 px', async ({
+  page,
+}) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  await abrirFormularioComDocumentos(page, [], new FormularioComArquivoDeOutro());
+  await irAosDocumentos(page);
+
+  const atalho = page.getByRole('button', { name: `${LAUDO}, item que recebe o arquivo` });
+  await avancarComTabAte(page, atalho);
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('heading', { level: 4, name: LAUDO }).first()).toBeFocused();
+  await conferirAcessibilidadeELargura(page);
 });
 
 test('a lista de documentos muda conforme a resposta, antes de salvar', async ({ page }) => {
