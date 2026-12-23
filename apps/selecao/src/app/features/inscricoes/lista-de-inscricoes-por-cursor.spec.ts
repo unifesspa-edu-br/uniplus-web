@@ -10,6 +10,7 @@ import { FERNANDA, PROCESSO_ID } from './inscricoes-do-processo.testing';
 
 const ROTA = `/api/selecao/processos-seletivos/${PROCESSO_ID}/inscricoes`;
 const PROXIMO = `<${ROTA}?cursor=PROXIMO&direction=next>; rel="next"`;
+const NOS_DOIS_SENTIDOS = `${PROXIMO}, <${ROTA}?cursor=ANTERIOR&direction=prev>; rel="prev"`;
 
 describe('ListaDeInscricoesPorCursor', () => {
   let lista: ListaDeInscricoesPorCursor;
@@ -122,5 +123,54 @@ describe('ListaDeInscricoesPorCursor', () => {
     pedido().flush([]);
     await propagar();
     expect(lista.inscricoes()).toEqual([]);
+  });
+
+  describe.each([
+    ['«Próximo»', () => lista.proximaPagina()],
+    ['«Anterior»', () => lista.paginaAnterior()],
+  ])('segundo clique em %s', (_botao, navegar) => {
+    beforeEach(async () => {
+      pedido().flush([FERNANDA], { headers: { Link: NOS_DOIS_SENTIDOS } });
+      await propagar();
+      navegar();
+      await propagar();
+    });
+
+    it('não cancela a leitura em andamento nem envia outra', async () => {
+      const emAndamento = pedido();
+
+      navegar();
+      await propagar();
+
+      expect(emAndamento.cancelled).toBe(false);
+      http.expectNone((requisicao) => requisicao.url === ROTA);
+      emAndamento.flush([FERNANDA]);
+    });
+
+    it('volta a pedir a página depois de uma falha', async () => {
+      const falhou = pedido();
+      falhou.flush({}, { status: 500, statusText: 'Erro' });
+      await propagar();
+
+      navegar();
+      await propagar();
+
+      const repetido = pedido();
+      expect(repetido.request.params.toString()).toBe(falhou.request.params.toString());
+      repetido.flush([FERNANDA]);
+    });
+
+    it('trocar a quantidade por página cancela a leitura e volta à primeira', async () => {
+      const emAndamento = pedido();
+
+      lista.trocarLimite(10);
+      await propagar();
+
+      const primeira = pedido();
+      expect(emAndamento.cancelled).toBe(true);
+      expect(primeira.request.params.has('cursor')).toBe(false);
+      expect(primeira.request.params.get('limit')).toBe('10');
+      primeira.flush([FERNANDA]);
+    });
   });
 });
