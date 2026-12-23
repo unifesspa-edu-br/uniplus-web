@@ -7,12 +7,28 @@
     <div class="panel-head">
       <h2 id="rascunhos-importados-titulo" tabindex="-1">Processos importados</h2>
     </div>
-    @if (listaMudou()) {
-      <p role="status">A lista mudou. Você voltou à primeira página.</p>
-    }
-    @for (falha of falhas(); track $index) {
-      <div role="alert">
-        <sel-falha-da-api [problema]="falha" />
+    @if (listaMudou() || falhas().length > 0 || leitura.visivel()) {
+      <div class="panel-body">
+        @if (listaMudou()) {
+          <p role="status">A lista mudou. Você voltou à primeira página.</p>
+        }
+        @for (falha of falhas(); track $index) {
+          <div role="alert">
+            <sel-falha-da-api [problema]="falha" />
+          </div>
+        }
+        @if (leitura.visivel()) {
+          <button
+            #botaoTentarDeNovo
+            type="button"
+            class="btn btn--secondary"
+            (click)="leitura.tentar()"
+            [attr.aria-disabled]="leitura.pendente() ? 'true' : null"
+            [attr.aria-describedby]="leitura.pendente() ? motivoDaLeitura.id : null"
+          >
+            Tentar de novo
+          </button>
+        }
       </div>
     }
     @if (leitura.pendente()) {
@@ -22,18 +38,6 @@
           [texto]="motivoDaLeitura.texto"
         />
       </div>
-    }
-    @if (leitura.visivel()) {
-      <button
-        #botaoTentarDeNovo
-        type="button"
-        class="btn btn--secondary"
-        (click)="leitura.tentar()"
-        [attr.aria-disabled]="leitura.pendente() ? 'true' : null"
-        [attr.aria-describedby]="leitura.pendente() ? motivoDaLeitura.id : null"
-      >
-        Tentar de novo
-      </button>
     }
     <ui-situacao-da-nova-tentativa [fase]="leitura.fase()" [assunto]="leitura.assunto" />
     @if (itens().length > 0) {

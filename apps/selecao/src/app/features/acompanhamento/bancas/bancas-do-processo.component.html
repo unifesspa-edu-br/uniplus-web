@@ -26,12 +26,14 @@
           <h3 [id]="'bancas-' + grupo.chave">{{ grupo.titulo }}</h3>
         </div>
       </div>
-      @if (grupo.unidade !== null) {
-        <p class="bancas__unidade">Unidade responsável: {{ grupo.unidade }}</p>
-      }
-      @for (banca of grupo.bancas; track banca.local.bancaId) {
-        <sel-banca-do-processo [banca]="banca" [idBase]="'banca-' + banca.local.bancaId" />
-      }
+      <div class="panel-body">
+        @if (grupo.unidade !== null) {
+          <p class="bancas__unidade">Unidade responsável: {{ grupo.unidade }}</p>
+        }
+        @for (banca of grupo.bancas; track banca.local.bancaId) {
+          <sel-banca-do-processo [banca]="banca" [idBase]="'banca-' + banca.local.bancaId" />
+        }
+      </div>
     </section>
   }
 }
