@@ -30,6 +30,8 @@ export type ArquivoDoDocumento = Omit<ArquivoEnviado, 'chave'>;
 export interface DocumentoAvaliado {
   readonly acoes: AcoesDoDocumentoDto;
   readonly exigenciaId: string;
+  /** A exigência cujo arquivo esta usa; sem ela, recebe o próprio. */
+  readonly exigenciaDeEnvioId?: string | null;
   readonly nome: string;
   readonly obrigatorio: boolean;
   /** O código do formulário em que o documento é apresentado. */

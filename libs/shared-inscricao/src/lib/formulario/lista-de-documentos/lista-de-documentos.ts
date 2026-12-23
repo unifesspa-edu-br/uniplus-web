@@ -87,7 +87,7 @@ export interface DocumentoExigido {
         @for (documento of documentos(); track documento.chave ?? $index) {
           <li class="lista-de-documentos__item">
             <div class="lista-de-documentos__cabeca">
-              <h4 class="lista-de-documentos__nome">{{ documento.rotulo }}</h4>
+              <h4 class="lista-de-documentos__nome" tabindex="-1">{{ documento.rotulo }}</h4>
               <!-- O termo para a exigência não obrigatória aguarda o PO: "Facultativo" é o que o portal já usa. -->
               <ui-tag [variant]="documento.obrigatorio ? 'warning' : 'neutral'">
                 {{ documento.obrigatorio ? 'Obrigatório' : 'Facultativo' }}
