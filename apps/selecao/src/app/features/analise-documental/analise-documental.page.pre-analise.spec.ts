@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BANCA,
   abrirCom,
+  botoes,
   cadastro,
   montar,
+  motivoDo,
   resumo,
   texto,
   type Montagem,
@@ -27,6 +29,18 @@ describe('AnaliseDocumentalPage — banca de pré-análise', () => {
     http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+  });
+
+  it('sem poder assumir, diz os dois motivos possíveis, sem data de início da análise', async () => {
+    const fixture = await abrirCom(
+      http,
+      [cadastro()],
+      resumo({ permiteAssumir: false, analiseAPartirDe: undefined }),
+    );
+
+    const botao = botoes(fixture, 'Assumir')[0];
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(motivoDo(botao)).toContain('o prazo de envio já terminou, ou nesta banca');
   });
 
   it('usa os nomes da pré-análise, marca o reenvio e abre o cadastro na tela dela', async () => {

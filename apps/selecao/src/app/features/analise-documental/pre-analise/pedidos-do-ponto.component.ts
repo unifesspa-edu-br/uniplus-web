@@ -5,10 +5,10 @@ import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import type { PontoEnviado } from '../cadastro/ponto-enviado';
 import {
-  deixaDeOferecer,
-  impedimentosDoPonto,
-  motivosDoDocumento,
+  motivosDoPonto,
   motivosGeraisDoPedido,
+  pedidoEncerrado,
+  prazoDoFormulario,
 } from './impedimentos-da-pre-analise';
 import { momentoEmBelem } from './momento';
 import { PedidoDeReenvioEmPreparo } from './pedido-de-reenvio-em-preparo';
@@ -31,6 +31,9 @@ let semente = 0;
           </li>
         }
       </ul>
+    }
+    @if (prazo(); as frase) {
+      <p class="field__hint">{{ frase }}</p>
     }
     @if (oferecido()) {
       <div>
@@ -57,15 +60,24 @@ export class PedidosDoPontoComponent {
   protected readonly momento = momentoEmBelem;
   protected readonly idProprio = `motivo-do-pedido-de-reenvio-${++semente}`;
   private readonly preAnalise = computed(() => this.leitura.cadastro()?.preAnalise);
+  protected readonly prazo = computed(() => {
+    const pre = this.preAnalise();
+    const prazo = pre && prazoDoFormulario(pre, this.ponto().formularioCodigo);
+    if (!prazo) return null;
+    const momento = momentoEmBelem(prazo.fimDoPrazo);
+    return prazo.prazoEncerrado
+      ? `O prazo para reenviar terminou em ${momento}.`
+      : `Pode ser reenviado até ${momento}.`;
+  });
   protected readonly oferecido = computed(() => {
     const pre = this.preAnalise();
-    const { formularioCodigo, itemId, dadoCodigo } = this.ponto();
-    if (!pre || !formularioCodigo || !(itemId || dadoCodigo)) return false;
-    return !deixaDeOferecer(impedimentosDoPonto(pre.impedimentosDoPedido, itemId));
+    const { formularioCodigo, exigenciaId, dadoCodigo } = this.ponto();
+    if (!pre || !formularioCodigo || !(exigenciaId || dadoCodigo)) return false;
+    return !pedidoEncerrado(pre, this.ponto());
   });
   protected readonly motivosProprios = computed(() => {
     const pre = this.preAnalise();
-    return pre ? motivosDoDocumento(pre, this.ponto().itemId) : [];
+    return pre ? motivosDoPonto(pre, this.ponto()) : [];
   });
   protected readonly idDoMotivo = computed(() => {
     if (this.motivosProprios().length > 0) return this.idProprio;
@@ -75,11 +87,7 @@ export class PedidosDoPontoComponent {
   });
 
   protected retorno({ reenviadoEm }: PedidoDeReenvioFeitoDto): string {
-    if (reenviadoEm) return `Reenviado em ${momentoEmBelem(reenviadoEm)}.`;
-    const fim = this.preAnalise()?.fimDoPrazo;
-    return fim
-      ? `Ainda sem reenvio. Prazo para reenviar: ${momentoEmBelem(fim)}.`
-      : 'Ainda sem reenvio.';
+    return reenviadoEm ? `Reenviado em ${momentoEmBelem(reenviadoEm)}.` : 'Ainda sem reenvio.';
   }
 
   protected pedir(): void {

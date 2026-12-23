@@ -3,9 +3,10 @@
 import type { RespostaDaConferencia } from './cadastro-aberto.contrato';
 
 export interface ItemDoPedidoDeReenvioDto {
-  /** Um dos dois identifica o que se pede: o documento ou o dado declarado. */
-  readonly itemId?: string;
+  /** Exatamente um dos dois identifica o que se pede: a exigência do documento ou o dado. */
+  readonly exigenciaId?: string;
   readonly dadoCodigo?: string;
+  /** Obrigatório quando a leitura o traz. */
   readonly ocorrenciaId?: string;
   /** De 1 a 500 caracteres. */
   readonly explicacao: string;

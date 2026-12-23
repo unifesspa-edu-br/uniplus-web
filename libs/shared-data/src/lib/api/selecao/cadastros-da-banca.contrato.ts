@@ -57,7 +57,8 @@ export interface CadastroDaBancaDto {
 
 export interface RegrasDaChamadaDto extends ChamadaDoCadastroDto {
   /** Instante ISO 8601 em que o prazo de envio termina. */
-  readonly analiseAPartirDe: string | null;
+  /** Ausente na pré-análise, que acontece durante o prazo de envio. */
+  readonly analiseAPartirDe?: string | null;
   /** Junta a forma da banca e o fim do prazo de envio; o limite não entra. */
   readonly permiteAssumir: boolean;
   /** Cadastros em análise por pessoa; nulo quando não há limite. */

@@ -1,8 +1,10 @@
 import type {
+  FormularioDaPreAnaliseDto,
   ImpedimentoDaPreAnaliseDto,
   PreAnaliseDoCadastroDto,
 } from '@uniplus/shared-data/selecao';
 
+import type { PontoEnviado } from '../cadastro/ponto-enviado';
 import { CODIGO_DE_PRAZO_ENCERRADO } from '../cadastro/providencia-da-recusa';
 
 const SEM_PEDIDO = 'Não é possível pedir reenvio neste cadastro agora.';
@@ -14,35 +16,55 @@ export function deixaDeOferecer(impedimentos: readonly ImpedimentoDaPreAnaliseDt
   return impedimentos.some((impedimento) => impedimento.codigo === CODIGO_DE_PRAZO_ENCERRADO);
 }
 
-/** Os impedimentos que valem para um ponto: os gerais e os do próprio documento. */
-export function impedimentosDoPonto(
-  impedimentos: readonly ImpedimentoDaPreAnaliseDto[],
-  itemId: string | undefined,
-): readonly ImpedimentoDaPreAnaliseDto[] {
-  return impedimentos.filter((i) => i.itemId === undefined || i.itemId === itemId);
-}
+/** Os campos com que um impedimento aponta documentos e dados. */
+const CAMPOS_DO_PONTO = ['formularioCodigo', 'exigenciaId', 'dadoCodigo', 'ocorrenciaId'] as const;
 
 function mensagens(impedimentos: readonly ImpedimentoDaPreAnaliseDto[]): readonly string[] {
   return [...new Set(impedimentos.map((impedimento) => impedimento.mensagem))];
 }
 
-function doCadastro(impedimentos: readonly ImpedimentoDaPreAnaliseDto[]) {
-  return impedimentos.filter(({ itemId, chave }) => itemId === undefined && chave === undefined);
+function apontaPonto(impedimento: ImpedimentoDaPreAnaliseDto): boolean {
+  return CAMPOS_DO_PONTO.some((campo) => impedimento[campo] !== undefined);
+}
+
+/** O campo que o impedimento não traz não restringe; o item da lista não é ponto de pedido. */
+function valeParaPonto(impedimento: ImpedimentoDaPreAnaliseDto, ponto: PontoEnviado): boolean {
+  if (impedimento.chave !== undefined) return false;
+  return CAMPOS_DO_PONTO.every(
+    (campo) => impedimento[campo] === undefined || impedimento[campo] === ponto[campo],
+  );
+}
+
+export function prazoDoFormulario(
+  pre: PreAnaliseDoCadastroDto,
+  formularioCodigo: string | undefined,
+): FormularioDaPreAnaliseDto | undefined {
+  return pre.formularios.find((prazo) => prazo.formularioCodigo === formularioCodigo);
+}
+
+/** Encerrado o prazo para aquele ponto, o pedido deixa de ser oferecido nele. */
+export function pedidoEncerrado(pre: PreAnaliseDoCadastroDto, ponto: PontoEnviado): boolean {
+  if (prazoDoFormulario(pre, ponto.formularioCodigo)?.prazoEncerrado) return true;
+  return deixaDeOferecer(pre.impedimentosDoPedido.filter((i) => valeParaPonto(i, ponto)));
 }
 
 /** Os motivos que valem para qualquer pedido do cadastro. */
 export function motivosGeraisDoPedido(pre: PreAnaliseDoCadastroDto): readonly string[] {
-  const gerais = mensagens(doCadastro(pre.impedimentosDoPedido));
-  if (gerais.length > 0 || pre.podeRegistrarPedido) return gerais;
+  const doCadastro = pre.impedimentosDoPedido.filter(
+    (i) => !apontaPonto(i) && i.chave === undefined,
+  );
+  if (doCadastro.length > 0 || pre.podeRegistrarPedido) return mensagens(doCadastro);
   return pre.impedimentosDoPedido.length > 0 ? [] : [SEM_PEDIDO];
 }
 
-/** Os motivos só de um documento, além dos gerais. */
-export function motivosDoDocumento(
+/** Os motivos só de um documento ou dado, além dos gerais. */
+export function motivosDoPonto(
   pre: PreAnaliseDoCadastroDto,
-  itemId: string | undefined,
+  ponto: PontoEnviado,
 ): readonly string[] {
-  const proprios = pre.impedimentosDoPedido.filter((i) => itemId && i.itemId === itemId);
+  const proprios = pre.impedimentosDoPedido.filter(
+    (i) => apontaPonto(i) && valeParaPonto(i, ponto),
+  );
   if (proprios.length > 0) return [...motivosGeraisDoPedido(pre), ...mensagens(proprios)];
   const semExplicacao = !pre.podeRegistrarPedido && motivosGeraisDoPedido(pre).length === 0;
   return semExplicacao ? [SEM_PEDIDO] : [];

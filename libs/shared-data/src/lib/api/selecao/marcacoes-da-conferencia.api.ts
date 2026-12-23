@@ -1,7 +1,11 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import { comRecusaDePermissaoTratadaNaChamada, type ApiResult } from '@uniplus/shared-core/http';
+import {
+  comRecusaDePermissaoTratadaNaChamada,
+  withVendorMime,
+  type ApiResult,
+} from '@uniplus/shared-core/http';
 import type { LocalDaBancaDeAvaliacao } from './cadastros-da-banca.contrato';
 import { rotaDaBancaDeAvaliacao } from './cadastros-da-banca.request';
 import type {
@@ -31,7 +35,11 @@ export class MarcacoesDaConferenciaApi {
     const rota = ['avaliacoes', avaliacaoId, 'marcacoes'];
     const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
     return this.http.patch<ApiResult<MarcacoesGravadasDto>>(url, pedido, {
-      context: comRecusaDePermissaoTratadaNaChamada(),
+      context: withVendorMime(
+        'marcacoes-da-conferencia',
+        1,
+        comRecusaDePermissaoTratadaNaChamada(),
+      ),
       headers: new HttpHeaders({ 'If-Match': etag }),
     });
   }

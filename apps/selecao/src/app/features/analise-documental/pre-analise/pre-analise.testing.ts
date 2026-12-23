@@ -5,6 +5,7 @@ import {
   FormaDoValorDoItemCodigo,
   type CadastroAbertoDto,
   type DadoDeclaradoDto,
+  type FormularioDaPreAnaliseDto,
   type PreAnaliseDoCadastroDto,
   type SecaoDeDadosDeclaradosDto,
 } from '@uniplus/shared-data/selecao';
@@ -38,8 +39,14 @@ const ROTA = convertToParamMap({
 
 export const confirmarSaida = vi.fn(() => true);
 
-const PRE_ANALISE: PreAnaliseDoCadastroDto = {
+export const HABILITACAO: FormularioDaPreAnaliseDto = {
+  formularioCodigo: 'HABILITACAO',
   fimDoPrazo: '2027-02-05T15:00:00Z',
+  prazoEncerrado: false,
+};
+
+const PRE_ANALISE: PreAnaliseDoCadastroDto = {
+  formularios: [HABILITACAO],
   temReenvioParaRever: false,
   podeRegistrarPedido: true,
   impedimentosDoPedido: [],

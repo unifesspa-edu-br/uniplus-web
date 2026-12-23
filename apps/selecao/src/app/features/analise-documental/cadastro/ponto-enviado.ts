@@ -6,7 +6,8 @@ export interface PontoEnviado {
   readonly titulo: string;
   /** Sem o formulário ou sem o identificador não se pede reenvio. */
   readonly formularioCodigo?: string;
-  readonly itemId?: string;
+  /** A exigência do documento, mesmo a que ainda não tem arquivo. */
+  readonly exigenciaId?: string;
   readonly dadoCodigo?: string;
   readonly ocorrenciaId?: string;
   /** Os pedidos já feitos, do mais recente ao mais antigo. */

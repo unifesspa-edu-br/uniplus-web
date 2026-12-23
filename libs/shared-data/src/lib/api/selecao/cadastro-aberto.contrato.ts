@@ -27,18 +27,32 @@ export interface PedidoDeReenvioFeitoDto {
   readonly reenviadoEm?: string;
 }
 
-/** Por que a API não aceita agora um ato da pré-análise; `itemId` e `chave` dizem a que se refere. */
+/**
+ * Por que a API não aceita agora um ato da pré-análise. Os demais campos dizem a que se refere: a um
+ * formulário, a um documento, a um dado, à pessoa da família ou a um item da lista de conferência.
+ */
 export interface ImpedimentoDaPreAnaliseDto {
   readonly codigo: string;
   readonly mensagem: string;
-  readonly itemId?: string;
+  readonly formularioCodigo?: string;
+  readonly exigenciaId?: string;
+  readonly dadoCodigo?: string;
+  readonly ocorrenciaId?: string;
   readonly chave?: string;
+}
+
+/** O prazo de um formulário que a banca confere e a pessoa candidata já enviou. */
+export interface FormularioDaPreAnaliseDto {
+  readonly formularioCodigo: string;
+  readonly titulo?: string;
+  /** Até quando a pessoa candidata pode enviar e reenviar. */
+  readonly fimDoPrazo: string;
+  readonly prazoEncerrado: boolean;
 }
 
 /** Só vem no cadastro aberto por uma banca de pré-análise. */
 export interface PreAnaliseDoCadastroDto {
-  /** Até quando a pessoa candidata pode enviar e reenviar. */
-  readonly fimDoPrazo: string;
+  readonly formularios: readonly FormularioDaPreAnaliseDto[];
   readonly concluidaEm?: string;
   readonly temReenvioParaRever: boolean;
   readonly podeRegistrarPedido: boolean;

@@ -16,9 +16,14 @@ const COMANDO = {
 const URL = '/api/selecao/processos-seletivos/p/fases/f/etapas/e/bancas/b/avaliacoes/a1';
 
 type Envio = (api: PreAnaliseDaBancaApi) => Observable<unknown>;
+const RESPOSTAS: Readonly<Record<string, string>> = {
+  'pedidos-de-reenvio': 'pedido-de-reenvio-registrado',
+  conclusoes: 'conclusao-da-pre-analise',
+  reaberturas: 'reabertura-da-pre-analise',
+};
 
 const contexto = () => withIdempotencyKey('chave');
-const PEDIDO = { formularioCodigo: 'F', itens: [{ itemId: 'i1', explicacao: 'Ilegível.' }] };
+const PEDIDO = { formularioCodigo: 'F', itens: [{ exigenciaId: 'x1', explicacao: 'Ilegível.' }] };
 
 const ENVIOS: readonly (readonly [string, object, Envio])[] = [
   [
@@ -50,6 +55,9 @@ describe('atos da banca de pré-análise', () => {
     expect(pedido.request.method).toBe('POST');
     expect(pedido.request.body).toEqual(corpo);
     expect(pedido.request.headers.get('If-Match')).toBe('"3"');
+    expect(pedido.request.headers.get('Accept')).toBe(
+      `application/vnd.uniplus.${RESPOSTAS[rota]}.v1+json`,
+    );
     expect(pedido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave');
     http.verify();
   });

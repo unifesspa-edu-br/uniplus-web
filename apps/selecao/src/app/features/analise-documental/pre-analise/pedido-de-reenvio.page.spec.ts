@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { item } from '../cadastro/cadastro.testing';
 import {
   BOTAO_DA_RENDA,
+  HABILITACAO,
   confirmarSaida,
   TelaDaPreAnalise,
   URL_DOS_PEDIDOS,
@@ -56,7 +57,7 @@ describe('pedido de reenvio na pré-análise', () => {
     expect(envio.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
     expect(envio.request.body).toEqual({
       formularioCodigo: 'HABILITACAO',
-      itens: [{ itemId: 'i1', explicacao: 'Arquivo ilegível.' }],
+      itens: [{ exigenciaId: 'x1', explicacao: 'Arquivo ilegível.' }],
     });
     await tela.aceitar(envio, REGISTRADO);
     const feito = {
@@ -73,7 +74,8 @@ describe('pedido de reenvio na pré-análise', () => {
 
     const cartao = tela.documento('Comprovante de renda').textContent;
     expect(cartao).toContain('Arquivo ilegível.');
-    expect(cartao).toContain('Ainda sem reenvio. Prazo para reenviar:');
+    expect(cartao).toContain('Ainda sem reenvio.');
+    expect(cartao).toContain('Pode ser reenviado até 05/02/2027');
     expect(tela.texto()).toContain('Pedido de reenvio registrado: Comprovante de renda.');
   });
 
@@ -91,6 +93,63 @@ describe('pedido de reenvio na pré-análise', () => {
     });
     await tela.aceitar(envio, REGISTRADO);
     await tela.responder(cadastroEmPreAnalise());
+  });
+
+  it('pede a exigência sem arquivo, com a pessoa da família a que pertence', async () => {
+    const semArquivo = item({
+      itemId: undefined,
+      pessoa: { ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' },
+      arquivos: [],
+      formularioCodigo: 'HABILITACAO',
+    });
+    await tela.abrir(cadastroEmPreAnalise({ itens: [semArquivo] }));
+
+    await tela.pedirReenvio(`${BOTAO_DA_RENDA}, Integrante 1`, 'Envie o comprovante.');
+    const envio = pedido();
+
+    expect(envio.request.body.itens).toEqual([
+      { exigenciaId: 'x1', ocorrenciaId: 'membro-2', explicacao: 'Envie o comprovante.' },
+    ]);
+    await tela.aceitar(envio, REGISTRADO);
+    await tela.responder(cadastroEmPreAnalise());
+  });
+
+  it('o prazo de cada formulário vale só para os pontos dele', async () => {
+    const socioeconomico = {
+      formularioCodigo: 'SOCIO',
+      titulo: 'Questionário',
+      fimDoPrazo: '2027-02-02T15:00:00Z',
+      prazoEncerrado: true,
+    };
+    await tela.abrir(
+      cadastroEmPreAnalise({
+        itens: [item({ formularioCodigo: 'SOCIO' })],
+        preAnalise: preAnalise({ formularios: [HABILITACAO, socioeconomico] }),
+      }),
+    );
+
+    const cartao = tela.documento('Comprovante de renda').textContent;
+    expect(cartao).toContain('O prazo para reenviar terminou em 02/02/2027');
+    expect(() => tela.botao(BOTAO_DA_RENDA)).toThrow();
+    expect(tela.botao('Pedir reenvio: Renda mensal, Integrante 1')).toBeTruthy();
+    expect(tela.texto()).toContain('Envio e reenvio encerrados em (Questionário)');
+    expect(tela.texto()).toContain('pode enviar e reenviar até (formulário 1)');
+  });
+
+  it.each([
+    ['formulário', { formularioCodigo: 'HABILITACAO' }],
+    ['dado', { dadoCodigo: 'RENDA_MEMBRO', ocorrenciaId: 'membro-2' }],
+  ])('o impedimento do %s alcança o dado a que se refere', async (_alvo, alvo) => {
+    await tela.abrir(
+      cadastroEmPreAnalise({
+        preAnalise: preAnalise({
+          impedimentosDoPedido: [{ codigo: 'x', mensagem: 'Já foi pedido.', ...alvo }],
+        }),
+      }),
+    );
+
+    const botao = tela.botao('Pedir reenvio: Renda mensal, Integrante 1');
+    expect(tela.motivoDo(botao)).toBe('Já foi pedido.');
   });
 
   it('não oferece pedido no item sem formulário', async () => {
@@ -170,12 +229,20 @@ describe('pedido de reenvio na pré-análise', () => {
     await tela.responder(
       cadastroEmPreAnalise({
         preAnalise: preAnalise({
+          formularios: [{ ...HABILITACAO, prazoEncerrado: true }],
           podeRegistrarPedido: false,
           impedimentosDoPedido: [impedimento],
         }),
       }),
     );
 
+    expect(dialogo().textContent).toContain('O prazo para reenviar terminou em 05/02/2027');
+    expect(dialogo().textContent).not.toContain('pode reenviar até');
+    const registrar = tela.botao('Registrar pedido');
+    expect(registrar.getAttribute('aria-disabled')).toBe('true');
+    expect(tela.motivoDo(registrar)).toContain('O prazo para reenviar terminou em');
+    await tela.clicar('Registrar pedido');
+    tela.http.expectNone(URL_DOS_PEDIDOS);
     expect(dialogo().textContent).toContain('O prazo terminou.');
     expect(tela.texto()).toContain('O prazo do formulário terminou.');
     expect(tela.texto()).not.toContain('Pedir reenvio: ');
@@ -206,7 +273,7 @@ describe('pedido de reenvio na pré-análise', () => {
     await tela.abrir(
       cadastroEmPreAnalise({
         preAnalise: preAnalise({
-          impedimentosDoPedido: [{ codigo: 'x', mensagem: 'Já foi pedido.', itemId: 'i1' }],
+          impedimentosDoPedido: [{ codigo: 'x', mensagem: 'Já foi pedido.', exigenciaId: 'x1' }],
         }),
       }),
     );
@@ -220,7 +287,9 @@ describe('pedido de reenvio na pré-análise', () => {
     await tela.abrir(
       cadastroEmPreAnalise({
         preAnalise: preAnalise({
-          impedimentosDoPedido: [{ codigo: PRAZO_ENCERRADO, mensagem: 'Encerrado.', itemId: 'i1' }],
+          impedimentosDoPedido: [
+            { codigo: PRAZO_ENCERRADO, mensagem: 'Encerrado.', exigenciaId: 'x1' },
+          ],
         }),
       }),
     );

@@ -37,6 +37,9 @@ describe('gravação das marcações da lista de conferência', () => {
     expect(pedido.request.method).toBe('PATCH');
     expect(pedido.request.body).toEqual(corpo);
     expect(pedido.request.headers.get('If-Match')).toBe('"7"');
+    expect(pedido.request.headers.get('Accept')).toBe(
+      'application/vnd.uniplus.marcacoes-da-conferencia.v1+json',
+    );
     expect(pedido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeNull();
     expect(pedido.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
     pedido.flush({

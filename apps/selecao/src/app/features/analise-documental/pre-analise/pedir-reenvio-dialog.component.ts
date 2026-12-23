@@ -26,15 +26,16 @@ import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import type { PontoEnviado } from '../cadastro/ponto-enviado';
 import { providenciaDaRecusa } from '../cadastro/providencia-da-recusa';
 import { cadastroDoComando, type DesfechoDoComando } from './comando-sobre-o-cadastro';
+import { prazoDoFormulario } from './impedimentos-da-pre-analise';
 import { momentoEmBelem } from './momento';
 import { LIMITE_DA_EXPLICACAO, PedidoDeReenvioEmPreparo } from './pedido-de-reenvio-em-preparo';
 import { TABELA_DA_PRE_ANALISE } from './textos-das-recusas';
 
 const CAMPOS_DA_RECUSA = { 'pedido_de_reenvio.texto_invalido': 'explicacao' };
 
-function itemDoPedido({ itemId, dadoCodigo, ocorrenciaId }: PontoEnviado, explicacao: string) {
-  if (itemId) return { itemId, explicacao };
-  return { dadoCodigo, ...(ocorrenciaId ? { ocorrenciaId } : {}), explicacao };
+function itemDoPedido({ exigenciaId, dadoCodigo, ocorrenciaId }: PontoEnviado, explicacao: string) {
+  const alvo = exigenciaId ? { exigenciaId } : { dadoCodigo };
+  return { ...alvo, ...(ocorrenciaId ? { ocorrenciaId } : {}), explicacao };
 }
 
 @Component({
@@ -63,6 +64,7 @@ export class PedirReenvioDialogComponent {
   protected readonly preparo = inject(PedidoDeReenvioEmPreparo);
   protected readonly idDoCorpo = 'sel-pedir-reenvio';
   protected readonly fraseDaOperacao = 'Aguarde o registro do pedido terminar.';
+  protected readonly idDoPrazo = 'sel-pedir-reenvio-prazo';
   private readonly conferido = signal(false);
   protected readonly recusa = computed(() =>
     recusaVista(this.preparo.comando.recusa(), CAMPOS_DA_RECUSA, TABELA_DA_PRE_ANALISE),
@@ -71,8 +73,14 @@ export class PedirReenvioDialogComponent {
     () => `${this.preparo.caracteres()} de ${LIMITE_DA_EXPLICACAO} caracteres`,
   );
   protected readonly prazo = computed(() => {
-    const fim = this.leitura.cadastro()?.preAnalise?.fimDoPrazo;
-    return fim ? momentoEmBelem(fim) : null;
+    const pre = this.leitura.cadastro()?.preAnalise;
+    const prazo = pre && prazoDoFormulario(pre, this.preparo.ponto()?.formularioCodigo);
+    if (!prazo) return null;
+    const momento = momentoEmBelem(prazo.fimDoPrazo);
+    const frase = prazo.prazoEncerrado
+      ? `O prazo para reenviar terminou em ${momento}.`
+      : `A pessoa candidata pode reenviar até ${momento}.`;
+    return { frase, encerrado: prazo.prazoEncerrado };
   });
 
   protected erroDoTexto(): string {
@@ -84,6 +92,16 @@ export class PedirReenvioDialogComponent {
     }
     const falta = this.conferido() && controle.hasError('required');
     return falta ? 'Escreva o que a pessoa candidata precisa corrigir.' : '';
+  }
+
+  /** Repetir o envio sem confirmação continua possível: é assim que se sabe o resultado dele. */
+  protected motivoParaNaoEnviar(idDaOperacao: string): string | null {
+    if (this.preparo.comando.enviando()) return idDaOperacao;
+    return this.prazoVencidoParaEnviar() ? this.idDoPrazo : null;
+  }
+
+  private prazoVencidoParaEnviar(): boolean {
+    return this.prazo()?.encerrado === true && !this.preparo.comando.semConfirmacao();
   }
 
   protected aoMudar(visivel: boolean): void {
@@ -102,7 +120,7 @@ export class PedirReenvioDialogComponent {
   }
 
   protected async enviar(): Promise<void> {
-    if (this.preparo.comando.enviando()) return;
+    if (this.preparo.comando.enviando() || this.prazoVencidoParaEnviar()) return;
     const comando = this.preparo.comando.semConfirmacao() ?? this.pedidoPreenchido();
     if (!comando) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);

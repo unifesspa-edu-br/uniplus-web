@@ -23,25 +23,23 @@ export interface TrabalhoDaBanca {
   readonly atende: (banca: BancaDeAvaliacaoDto) => boolean;
   readonly rota: (local: LocalDaBancaDeAvaliacao) => string[];
   /** Por que a chamada não permite assumir, quando a API diz que não permite. */
-  readonly motivoDeNaoPermitir: (fimDoEnvio: string | null, agora: Date) => string;
+  readonly motivoDeNaoPermitir: (fimDoEnvio: string | null | undefined, agora: Date) => string;
 }
 
 const SEM_PERMISSAO_PARA_ASSUMIR = 'Os cadastros desta chamada ainda não podem ser assumidos.';
 const SEM_ESCOLHA = 'Nesta banca quem avalia não escolhe os cadastros.';
 
 /** A análise começa depois do fim do prazo de envio. */
-function naAnalise(fimDoEnvio: string | null, agora: Date): string {
-  if (fimDoEnvio === null) return SEM_PERMISSAO_PARA_ASSUMIR;
+function naAnalise(fimDoEnvio: string | null | undefined, agora: Date): string {
+  if (!fimDoEnvio) return SEM_PERMISSAO_PARA_ASSUMIR;
   if (agora >= new Date(fimDoEnvio)) return `${SEM_ESCOLHA} Peça a atribuição à presidência.`;
   const momento = formatarDataBr(fimDoEnvio, 'datetime');
   return `O prazo de envio desta chamada ainda não terminou. Os cadastros não podem ser assumidos antes de ${momento}, horário de Belém.`;
 }
 
-/** A pré-análise acontece enquanto o prazo de envio está aberto. */
-function naPreAnalise(fimDoEnvio: string | null, agora: Date): string {
-  if (fimDoEnvio === null) return SEM_PERMISSAO_PARA_ASSUMIR;
-  if (agora < new Date(fimDoEnvio)) return SEM_ESCOLHA;
-  return 'O prazo de envio desta chamada já terminou. Os cadastros não podem mais ser assumidos para pré-análise.';
+/** Na pré-análise a API não diz qual dos dois motivos vale. */
+function naPreAnalise(): string {
+  return 'Os cadastros desta chamada não podem ser assumidos agora: ou o prazo de envio já terminou, ou nesta banca quem avalia não escolhe os cadastros.';
 }
 
 export const ANALISE_DOCUMENTAL: TrabalhoDaBanca = {

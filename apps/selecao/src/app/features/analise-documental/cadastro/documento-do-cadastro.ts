@@ -40,8 +40,13 @@ function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
   };
 }
 
-function doReenvio({ formularioCodigo, pedidosDeReenvio }: ItemDoCadastroDto) {
-  return { formularioCodigo, pedidos: pedidosDeReenvio ?? [] };
+function doReenvio({ exigencia, pessoa, formularioCodigo, pedidosDeReenvio }: ItemDoCadastroDto) {
+  return {
+    exigenciaId: exigencia.id,
+    ocorrenciaId: pessoa?.ocorrenciaId,
+    formularioCodigo,
+    pedidos: pedidosDeReenvio ?? [],
+  };
 }
 
 function entregaPorEscrito({ situacao, dispensada }: ItemDoCadastroDto): string {

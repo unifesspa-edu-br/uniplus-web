@@ -11,8 +11,8 @@
     @if (preparo.ponto(); as ponto) {
       <ui-valor-em-consulta rotulo="O que reenviar" [valor]="ponto.titulo" />
     }
-    @if (prazo(); as momento) {
-      <p>A pessoa candidata pode reenviar até {{ momento }}.</p>
+    @if (prazo(); as doPonto) {
+      <p [id]="idDoPrazo">{{ doPonto.frase }}</p>
     }
     @if (preparo.comando.semConfirmacao(); as pendente) {
       <ui-valor-em-consulta
@@ -42,7 +42,7 @@
     <button
       type="button"
       class="btn btn--primary"
-      [uiIndisponivelPeloMotivo]="preparo.comando.enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="motivoParaNaoEnviar(dialogo.idDaOperacao)"
       [attr.aria-busy]="preparo.comando.enviando() ? 'true' : null"
       (click)="enviar()"
     >

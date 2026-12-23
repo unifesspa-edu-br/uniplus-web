@@ -1,9 +1,24 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
+import {
+  SituacaoDoCadastroCodigo,
+  type FormularioDaPreAnaliseDto,
+} from '@uniplus/shared-data/selecao';
 import { AlertComponent, ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { momentoEmBelem } from './momento';
+
+function rotuloDoPrazo(
+  { titulo, prazoEncerrado }: FormularioDaPreAnaliseDto,
+  posicao: number,
+  total: number,
+): string {
+  const frase = prazoEncerrado
+    ? 'Envio e reenvio encerrados em'
+    : 'A pessoa candidata pode enviar e reenviar até';
+  const nome = titulo ?? (total > 1 ? `formulário ${posicao + 1}` : null);
+  return nome ? `${frase} (${nome})` : frase;
+}
 
 /** Em que pé está a pré-análise e até quando a pessoa candidata pode reenviar. */
 @Component({
@@ -14,10 +29,9 @@ import { momentoEmBelem } from './momento';
   template: `
     @if (preAnalise(); as pre) {
       <ui-valor-em-consulta rotulo="Situação" [valor]="situacao()" />
-      <ui-valor-em-consulta
-        rotulo="A pessoa candidata pode enviar e reenviar até"
-        [valor]="momento(pre.fimDoPrazo)"
-      />
+      @for (prazo of prazos(); track prazo.formularioCodigo) {
+        <ui-valor-em-consulta [rotulo]="prazo.rotulo" [valor]="prazo.valor" />
+      }
       @if (pre.concluidaEm; as conclusao) {
         <ui-valor-em-consulta rotulo="Concluída em" [valor]="momento(conclusao)" />
       }
@@ -36,6 +50,13 @@ export class SituacaoDaPreAnaliseComponent {
   private readonly leitura = inject(LeituraDoCadastro);
   protected readonly momento = momentoEmBelem;
   protected readonly preAnalise = computed(() => this.leitura.cadastro()?.preAnalise);
+  protected readonly prazos = computed(() =>
+    (this.preAnalise()?.formularios ?? []).map((formulario, posicao, todos) => ({
+      formularioCodigo: formulario.formularioCodigo,
+      rotulo: rotuloDoPrazo(formulario, posicao, todos.length),
+      valor: momentoEmBelem(formulario.fimDoPrazo),
+    })),
+  );
   protected readonly situacao = computed(() =>
     this.leitura.cadastro()?.situacao === SituacaoDoCadastroCodigo.CONCLUIDA
       ? 'Pré-análise concluída'
