@@ -10,6 +10,13 @@ describe('controles no contraste forçado', () => {
     expect(foco.get('outline')).toBe('2px solid transparent');
   });
 
+  it('a seta do botão «Filtros» continua triângulo, com as bordas de apoio na cor do fundo', () => {
+    const apoio = declaracoesDaRegra(componentes, '.filter-bar__seta', '(forced-colors: active)');
+
+    expect(apoio.get('border-top-color')).toBe('Canvas');
+    expect(apoio.get('border-bottom-color')).toBe('Canvas');
+  });
+
   it.each([
     '.checkbox input:focus-visible ~ .checkbox__box',
     '.radio input:focus-visible ~ .radio__dot',
