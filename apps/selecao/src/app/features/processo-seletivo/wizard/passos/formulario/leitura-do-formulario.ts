@@ -8,7 +8,7 @@ import {
   type ItemDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 
-function obrigatoriedadeDe(tipo: string | null): string {
+export function obrigatoriedadeDe(tipo: string | null): string {
   return (
     OBRIGATORIEDADES.find((opcao) => opcao.valor === tipo)?.rotulo ?? 'Opcional'
   ).toLocaleLowerCase('pt-BR');
