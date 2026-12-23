@@ -76,6 +76,7 @@ interface Resposta {
   readonly tipo: string;
   readonly corpo: unknown;
   readonly proxima?: string;
+  readonly anterior?: string;
 }
 
 function paginaDeConvocados(url: URL): Resposta {
@@ -84,6 +85,7 @@ function paginaDeConvocados(url: URL): Resposta {
     tipo: 'convocacao-da-chamada',
     corpo: [convocacao(segunda ? 2 : 1)],
     proxima: segunda ? undefined : `${url.origin}${CONVOCACOES}?cursor=p2&direction=next`,
+    anterior: segunda ? `${url.origin}${CONVOCACOES}?cursor=p1&direction=prev` : undefined,
   };
 }
 
@@ -97,6 +99,14 @@ function respostaDe(url: URL): Resposta | null {
     [PRORROGACOES]: () => ({ tipo: 'prorrogacao-da-chamada', corpo: PRORROGADA }),
   };
   return rotas[url.pathname]?.() ?? null;
+}
+
+function linksDaPagina({ proxima, anterior }: Resposta): Record<string, string> {
+  const links = [
+    proxima && `<${proxima}>; rel="next"`,
+    anterior && `<${anterior}>; rel="prev"`,
+  ].filter(Boolean);
+  return links.length > 0 ? { link: links.join(', ') } : {};
 }
 
 function cabecalhosDeOrigem(pedido: Request): Record<string, string> {
@@ -116,7 +126,7 @@ async function responder(route: Route): Promise<void> {
   if (resposta === null) return route.fulfill({ status: 404, headers });
   await route.fulfill({
     status: pedido.method() === 'POST' ? 201 : 200,
-    headers: resposta.proxima ? { ...headers, link: `<${resposta.proxima}>; rel="next"` } : headers,
+    headers: { ...headers, ...linksDaPagina(resposta) },
     contentType: `application/vnd.uniplus.${resposta.tipo}.v1+json`,
     body: JSON.stringify(resposta.corpo),
   });
