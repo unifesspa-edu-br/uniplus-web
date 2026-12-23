@@ -24,20 +24,22 @@ let sementeDaBarra = 0;
   template: `
     <div class="filter-bar" role="search" [attr.aria-label]="ariaLabel()">
       <div class="filter-bar__row">
-        <div class="input-group">
-          <span class="input-group__addon" aria-hidden="true">
-            <i class="pi pi-search"></i>
-          </span>
-          <input
-            type="search"
-            class="input"
-            [placeholder]="searchPlaceholder()"
-            [attr.aria-label]="searchAriaLabel() || null"
-            [attr.maxlength]="searchMaxLength() ?? null"
-            [value]="searchValue()"
-            (input)="searchValue.set($any($event.target).value)"
-          />
-        </div>
+        @if (comBusca()) {
+          <div class="input-group">
+            <span class="input-group__addon" aria-hidden="true">
+              <i class="pi pi-search"></i>
+            </span>
+            <input
+              type="search"
+              class="input"
+              [placeholder]="searchPlaceholder()"
+              [attr.aria-label]="searchAriaLabel() || null"
+              [attr.maxlength]="searchMaxLength() ?? null"
+              [value]="searchValue()"
+              (input)="searchValue.set($any($event.target).value)"
+            />
+          </div>
+        }
         <ng-content select="[uiFilterBarActions]" />
       </div>
       @if (recolhivel()) {
@@ -77,6 +79,8 @@ let sementeDaBarra = 0;
 })
 export class FilterBarComponent {
   readonly ariaLabel = input.required<string>();
+  /** `false` na lista que se filtra só por escolhas, sem busca por texto. */
+  readonly comBusca = input(true);
   readonly searchPlaceholder = input<string>('Buscar...');
   readonly searchAriaLabel = input<string>('');
   readonly searchValue = model<string>('');
