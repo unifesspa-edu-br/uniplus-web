@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
@@ -21,6 +22,7 @@ import {
   type ValidatorFn,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
   AlertComponent,
   EmptyStateComponent,
@@ -29,6 +31,7 @@ import {
   EstadoDaLeituraComponent,
 } from '@uniplus/shared-ui/components';
 import { consultarProposta } from './consulta-da-proposta';
+import { ConvocadosDaPropostaComponent } from './convocados-da-proposta.component';
 import { acharFaseDasChamadas } from './fase-das-chamadas';
 import { TotaisDaPropostaComponent } from './totais-da-proposta.component';
 
@@ -48,6 +51,7 @@ function novoFormulario() {
     RouterLink,
     ReactiveFormsModule,
     AlertComponent,
+    ConvocadosDaPropostaComponent,
     EmptyStateComponent,
     EstadoDaLeituraComponent,
     PageHeaderComponent,
@@ -74,6 +78,24 @@ export class PublicarChamadaPage {
   protected readonly consulta = consultarProposta({
     endereco: this.fase.endereco,
     destino: this.titulo,
+  });
+  protected readonly podeConferir = inject(PermissoesService).temAlguma(
+    PERMISSAO.ingresso.convocacoesConsultar,
+  );
+  /** O curso cuja lista está aberta. Fica só na tela, nunca no endereço. */
+  protected readonly cursoAberto = linkedSignal<number | null, string | null>({
+    source: () => this.consulta.consultado(),
+    computation: () => null,
+  });
+  protected readonly curso = computed(() => {
+    const aberto = this.cursoAberto();
+    const cursos = this.consulta.proposta()?.cursos ?? [];
+    return cursos.find(({ curso }) => curso.ofertaCursoId === aberto)?.curso ?? null;
+  });
+  /** A lista de um curso veio diferente dos totais, que foram pedidos de novo. */
+  protected readonly listaMudou = linkedSignal({
+    source: () => this.consulta.consultado(),
+    computation: () => false,
   });
   protected readonly formulario = novoFormulario();
   private readonly numeroDigitado = toSignal(this.formulario.controls.numero.valueChanges, {
@@ -112,6 +134,27 @@ export class PublicarChamadaPage {
       this.consulta.recusas();
       if (untracked(() => this.recusasDoNumero().length > 0)) this.focarONumero();
     });
+  }
+
+  protected abrirOuFechar(ofertaCursoId: string): void {
+    this.cursoAberto.update((aberto) => (aberto === ofertaCursoId ? null : ofertaCursoId));
+  }
+
+  /** O foco volta ao botão do curso que estava aberto. */
+  protected fecharALista(): void {
+    const seletor = `#ing-conferir-${this.cursoAberto()}`;
+    this.cursoAberto.set(null);
+    afterNextRender(
+      () => this.elemento.nativeElement.querySelector<HTMLElement>(seletor)?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  protected relerOsTotais(): void {
+    const numero = this.consulta.consultado();
+    if (numero === null) return;
+    this.listaMudou.set(true);
+    this.consulta.consultar(numero);
   }
 
   protected consultar(): void {

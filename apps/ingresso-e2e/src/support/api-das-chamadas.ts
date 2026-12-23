@@ -3,6 +3,7 @@ import type { JsonDaApi } from '@uniplus/shared-e2e';
 import type {
   ChamadaDetalhadaDto,
   ConvocacaoDaChamadaDto,
+  ConvocadosDaPropostaDto,
   PropostaDaChamadaDto,
 } from '@uniplus/shared-data/ingresso';
 
@@ -87,6 +88,29 @@ const PROPOSTA: JsonDaApi<PropostaDaChamadaDto> = {
   ],
 };
 
+/** Pessoa fictícia. */
+const CONVOCADOS_DA_PROPOSTA: JsonDaApi<ConvocadosDaPropostaDto> = {
+  resumoDaProposta: 'resumo-de-teste',
+  convocados: [
+    {
+      numeroInscricao: '2027-000101',
+      nome: 'Helena de Teste da Silva Albuquerque',
+      cpfMascarado: '***.999.999-**',
+      notaFinal: '800.50',
+      ordemDeClassificacao: 3,
+      ordemDePreenchimento: 1,
+      modalidadeDaConvocacao: { codigo: 'LB_PPI', nome: 'Pretos, pardos e indígenas' },
+      modalidadeDaVaga: { codigo: 'LB_Q', nome: 'Quilombolas' },
+      modalidadesConcorridas: [
+        { codigo: 'AC', nome: 'Ampla concorrência' },
+        { codigo: 'LB_PPI', nome: 'Pretos, pardos e indígenas' },
+      ],
+      tipo: { codigo: 'VAGA', rotulo: 'Vaga' },
+      solicitouFada: false,
+    },
+  ],
+};
+
 /** A chamada como a API a devolve depois do adiamento que o teste faz. */
 const CHAMADA_ADIADA: JsonDaApi<ChamadaDetalhadaDto> = {
   ...CHAMADA,
@@ -137,12 +161,22 @@ function propostaDoNumero(url: URL): Resposta {
   return { tipo: 'proposta-de-chamada', corpo: { ...PROPOSTA, numero } };
 }
 
+function rotasDaProposta(url: URL): Readonly<Record<string, () => Resposta>> {
+  return {
+    [`${CHAMADAS}/proposta`]: () => propostaDoNumero(url),
+    [`${CHAMADAS}/proposta/convocados`]: () => ({
+      tipo: 'convocados-da-proposta',
+      corpo: CONVOCADOS_DA_PROPOSTA,
+    }),
+  };
+}
+
 function respostaDe(url: URL, adiada = false): Resposta | null {
   const rotas: Readonly<Record<string, () => Resposta>> = {
     [PROCESSOS]: () => ({ tipo: 'processo-seletivo', corpo: [PROCESSO] }),
     [`${PROCESSOS}/${PROCESSO_ID}`]: () => ({ tipo: 'processo-seletivo', corpo: PROCESSO }),
     [CHAMADAS]: () => ({ tipo: 'chamada-da-fase', corpo: [CHAMADA] }),
-    [`${CHAMADAS}/proposta`]: () => propostaDoNumero(url),
+    ...rotasDaProposta(url),
     [`${CHAMADAS}/${CHAMADA_ID}`]: () => ({
       tipo: 'chamada-detalhada',
       corpo: adiada ? CHAMADA_ADIADA : CHAMADA,

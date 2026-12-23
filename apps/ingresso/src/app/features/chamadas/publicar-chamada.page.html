@@ -4,7 +4,7 @@
 
 @if (fase.semFase()) {
 <ui-empty-state heading="Este processo não tem esta fase organizada em chamadas" />
-} @if (fase.endereco()) {
+} @if (fase.endereco(); as endereco) {
 <ui-estado-da-leitura
   [leitura]="consulta.lista"
   naoEncontrada="Não encontramos esta fase, ou ela não está entre as que você acompanha."
@@ -56,5 +56,26 @@
   naoEncontrada="Não encontramos esta fase, ou ela não está entre as que você acompanha."
 />
 @if (consulta.leitura.situacao() === 'lida' && consulta.proposta(); as lida) {
-<ing-totais-da-proposta [proposta]="lida" />
-} } } }
+<ing-totais-da-proposta
+  [proposta]="lida"
+  [podeConferir]="podeConferir"
+  [aberto]="cursoAberto()"
+  (conferir)="abrirOuFechar($event)"
+/>
+<div role="status">
+  @if (listaMudou()) {
+  <p>A lista de convocados mudou. Os totais foram lidos de novo: confira outra vez.</p>
+  }
+</div>
+@if (!podeConferir) {
+<p>Sua conta não vê a lista de convocados.</p>
+} @else if (curso(); as aberto) {
+<ing-convocados-da-proposta
+  [endereco]="endereco"
+  [numero]="lida.numero"
+  [curso]="aberto"
+  [resumo]="lida.resumoDaProposta"
+  (propostaMudou)="relerOsTotais()"
+  (fechar)="fecharALista()"
+/>
+} } } } }

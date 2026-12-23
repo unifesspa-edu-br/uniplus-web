@@ -1,0 +1,72 @@
+<section aria-labelledby="ing-proposta-convocados-titulo">
+  <h3 id="ing-proposta-convocados-titulo" tabindex="-1">
+    Convocados de {{ curso().codigo }} — {{ curso().nome }}
+  </h3>
+  <button type="button" class="btn btn--ghost" (click)="fechar.emit()">Fechar a lista</button>
+  <ui-estado-da-leitura
+    [leitura]="leitura"
+    naoEncontrada="Não encontramos este curso na proposta."
+  />
+  <p class="sr-only" role="status">{{ anuncio() }}</p>
+  @if (lista(); as lida) {
+    <p>O vínculo ativo de graduação com a Unifesspa ainda não é verificado nesta lista.</p>
+    @if (!lida.comIdentificacao && lida.linhas.length > 0) {
+      <p>Sua conta não vê o nome nem o CPF dos convocados.</p>
+    }
+    <div class="table-responsive table-responsive--compacta">
+      <table aria-labelledby="ing-proposta-convocados-titulo">
+        <thead>
+          <tr>
+            <th scope="col">Inscrição</th>
+            @if (lida.comIdentificacao) {
+              <th scope="col">CPF</th>
+              <th scope="col">Nome</th>
+            }
+            <th scope="col" class="table-responsive__num">Nota</th>
+            @if (lida.comFada) {
+              <th scope="col">FADA</th>
+            }
+            <th scope="col">Concorre a</th>
+            <th scope="col">Modalidade da convocação</th>
+            <th scope="col" class="table-responsive__num">Ordem de classificação</th>
+            <th scope="col">Convocado para</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of lida.linhas; track linha.numeroInscricao) {
+            <tr>
+              <th scope="row" data-label="Inscrição" class="table-responsive__primary">
+                {{ linha.numeroInscricao }}
+              </th>
+              @if (lida.comIdentificacao) {
+                <td data-label="CPF">{{ linha.cpf }}</td>
+                <td data-label="Nome">{{ linha.nome }}</td>
+              }
+              <td data-label="Nota" class="table-responsive__num">{{ linha.nota }}</td>
+              @if (lida.comFada) {
+                <td data-label="FADA">{{ linha.fada }}</td>
+              }
+              <td data-label="Concorre a">
+                <ul>
+                  @for (modalidade of linha.concorre; track modalidade) {
+                    <li>{{ modalidade }}</li>
+                  }
+                </ul>
+              </td>
+              <td data-label="Modalidade da convocação">
+                {{ linha.convocacao }}
+                @if (linha.vagaDeOrigem) {
+                  <p class="u-body-sm">Vaga remanejada de {{ linha.vagaDeOrigem }}</p>
+                }
+              </td>
+              <td data-label="Ordem de classificação" class="table-responsive__num">
+                {{ linha.ordem }}
+              </td>
+              <td data-label="Convocado para">{{ linha.convocadoPara }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

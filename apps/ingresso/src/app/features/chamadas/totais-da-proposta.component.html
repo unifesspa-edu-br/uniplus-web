@@ -10,6 +10,9 @@
           <th scope="col">Convocados por modalidade</th>
           <th scope="col" class="table-responsive__num">Convocados</th>
           <th scope="col" class="table-responsive__num">Vagas sem candidato</th>
+          @if (podeConferir()) {
+            <th scope="col">Lista</th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -43,6 +46,23 @@
             <td data-label="Vagas sem candidato" class="table-responsive__num">
               {{ linha.vagasSemCandidato }}
             </td>
+            @if (podeConferir()) {
+              <td data-label="Lista">
+                @if (linha.total > 0) {
+                  <button
+                    type="button"
+                    class="btn btn--secondary btn--sm"
+                    [id]="'ing-conferir-' + linha.curso.ofertaCursoId"
+                    [attr.aria-expanded]="aberto() === linha.curso.ofertaCursoId"
+                    (click)="conferir.emit(linha.curso.ofertaCursoId)"
+                  >
+                    Conferir<span class="sr-only">
+                      os convocados de {{ linha.curso.codigo }} — {{ linha.curso.nome }}</span
+                    >
+                  </button>
+                }
+              </td>
+            }
           </tr>
         }
       </tbody>

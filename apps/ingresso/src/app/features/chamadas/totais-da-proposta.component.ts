@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { CursoDaPropostaDto, PropostaDaChamadaDto } from '@uniplus/shared-data/ingresso';
 
 function totalDoCurso(curso: CursoDaPropostaDto): number {
@@ -14,6 +14,11 @@ function totalDoCurso(curso: CursoDaPropostaDto): number {
 })
 export class TotaisDaPropostaComponent {
   readonly proposta = input.required<PropostaDaChamadaDto>();
+  /** A conta pode ver as pessoas convocadas. */
+  readonly podeConferir = input(false);
+  /** O curso cuja lista está aberta. */
+  readonly aberto = input<string | null>(null);
+  readonly conferir = output<string>();
 
   protected readonly linhas = computed(() =>
     this.proposta().cursos.map((curso) => ({ ...curso, total: totalDoCurso(curso) })),
