@@ -20,4 +20,11 @@ describe('caixa de marcar e botão de rádio no contraste forçado', () => {
     expect(traco.get('border-top')).toBe('2px solid var(--color-neutral-0)');
     expect(traco.has('background')).toBe(false);
   });
+
+  it('a marca do botão de rádio é borda, que o contraste forçado conserva', () => {
+    const marca = declaracoesDaRegra(componentes, '.radio input:checked ~ .radio__dot::after');
+
+    expect(marca.get('border')).toBe('5px solid var(--color-primary)');
+    expect(marca.has('background')).toBe(false);
+  });
 });

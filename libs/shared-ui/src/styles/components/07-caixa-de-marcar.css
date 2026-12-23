@@ -62,11 +62,10 @@
 .radio input:checked ~ .radio__dot {
   border-color: var(--color-primary);
 }
+/* A marca é borda, e não fundo, para continuar visível no contraste forçado. */
 .radio input:checked ~ .radio__dot::after {
   content: '';
-  width: 10px;
-  height: 10px;
-  background: var(--color-primary);
+  border: 5px solid var(--color-primary);
   border-radius: 50%;
 }
 .checkbox input:focus-visible ~ .checkbox__box,
