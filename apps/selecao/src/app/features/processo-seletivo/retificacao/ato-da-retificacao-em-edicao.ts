@@ -11,6 +11,7 @@ import {
   CAMPOS_DO_ATO,
   comoDadosDoAto,
   excessoDeComprimento,
+  faltaDoAnoDoAto,
   faltaDoCampoDoAto,
   numeroDoPedido,
 } from '../wizard/passos/revisao/comando-de-publicacao';
@@ -52,6 +53,7 @@ export class AtoDaRetificacaoEmEdicao {
     ...this.valor().ato,
     dataDoAto: this.valor().ato.dataDoAto.texto,
   }));
+  readonly faltaOAno = computed(() => faltaDoAnoDoAto(this.ato().ano) !== null);
   readonly motivoNormalizado = computed(() => normalizarMotivo(this.valor().motivo));
   readonly comprimentoDoMotivo = computed(() => this.motivoNormalizado().length);
   readonly periodoPreenchido = computed(() =>
