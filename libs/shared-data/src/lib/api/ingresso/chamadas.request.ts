@@ -18,7 +18,7 @@ export interface FaseDeChamadas {
   readonly faseId: string;
 }
 
-function rotaDasChamadas(basePath: string, fase: FaseDeChamadas): string {
+export function rotaDasChamadas(basePath: string, fase: FaseDeChamadas): string {
   const processo = encodeURIComponent(fase.processoSeletivoId);
   const idDaFase = encodeURIComponent(fase.faseId);
   return `${basePath}/api/ingresso/processos-seletivos/${processo}/fases/${idDaFase}/chamadas`;

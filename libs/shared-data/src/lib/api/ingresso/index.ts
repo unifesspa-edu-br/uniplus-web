@@ -1,3 +1,4 @@
+export { ChamadasApi, type ChamadaProrrogadaDto, type PedidoDeProrrogacao } from './chamadas.api';
 export {
   chamadaDetalhadaRequest,
   chamadasDaFaseRequest,
