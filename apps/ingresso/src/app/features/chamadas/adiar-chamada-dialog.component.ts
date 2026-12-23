@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   Injector,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -146,6 +147,8 @@ export class AdiarChamadaDialogComponent {
     const corpo = pedido.retido() ?? this.corpoDoFormulario();
     if (corpo === null || pedido.envio.enviando()) return;
     const rota = this.chamada();
+    // O que está na tela é o que foi enviado: nada muda até a resposta.
+    this.formulario.disable();
     const aceito = await pedido.enviar(corpo, corpo, (contexto) =>
       this.api.prorrogar(rota, corpo, contexto),
     );
@@ -156,8 +159,17 @@ export class AdiarChamadaDialogComponent {
     this.tentou.set(true);
     const { fim, motivo } = this.formulario.getRawValue();
     const fimDoEnvio = instanteDoCampo(fim);
-    if (this.formulario.invalid || fimDoEnvio === null) return null;
+    if (this.formulario.invalid || fimDoEnvio === null) {
+      this.focarPrimeiroInvalido();
+      return null;
+    }
     return { fimDoEnvio, motivo: motivo.trim() };
+  }
+
+  private focarPrimeiroInvalido(): void {
+    const invalido = () =>
+      document.querySelector<HTMLElement>(`#${this.idDoCorpo} [aria-invalid="true"]`);
+    afterNextRender(() => invalido()?.focus(), { injector: this.injector });
   }
 
   private concluirEnvio(aceito: boolean): void {

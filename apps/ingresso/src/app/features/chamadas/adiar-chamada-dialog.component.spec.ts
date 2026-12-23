@@ -68,7 +68,16 @@ describe('AdiarChamadaDialogComponent', () => {
 
     expect(tela.texto()).toContain('Informe a data e a hora do novo fim.');
     expect(tela.texto()).toContain('Informe o motivo, com até 500 caracteres.');
+    expect(document.activeElement).toBe(campoDoFim());
     tela.api.expectNone(ROTA_DO_ADIAMENTO);
+  });
+
+  it('não deixa mudar os campos enquanto o envio está em andamento', async () => {
+    await preencher('2027-02-04T18:00', 'Falta de energia');
+    await enviar();
+
+    expect([campoDoFim().disabled, campoDoMotivo().disabled]).toEqual([true, true]);
+    pedidoDeAdiamento().flush({}, { status: 201, statusText: 'Created' });
   });
 
   it('não aceita motivo só com espaços', async () => {

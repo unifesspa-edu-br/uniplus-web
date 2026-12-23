@@ -70,6 +70,30 @@ describe('ChamadaDetalhePage', () => {
     expect(botaoDeAdiar()).toBeDefined();
   });
 
+  it('relê a chamada depois de adiar o fim do envio', async () => {
+    conceder('ingresso:convocacoes:consultar', 'ingresso:chamadas:publicar');
+    await abrir([], '2999-01-01T12:00:00Z');
+    await tela.responder(ROTA_DAS_CONVOCACOES, []);
+    botaoDeAdiar()?.click();
+    await tela.propagar();
+    for (const [seletor, valor] of [
+      ['input[type=datetime-local]', '2999-01-02T18:00'],
+      ['textarea', 'Falta de energia'],
+    ]) {
+      const campo = tela.host.querySelector<HTMLInputElement>(seletor);
+      if (campo === null) throw new Error(`não há ${seletor} na tela`);
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+    }
+    tela.host.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await tela.propagar();
+
+    await tela.responder(`${ROTA_DA_CHAMADA}/prorrogacoes`, {}, 201);
+
+    await tela.responder(ROTA_DA_CHAMADA, { ...CHAMADA, adiamentos: [ADIAMENTO] });
+    expect(tela.texto()).toContain('Falta de energia no campus');
+  });
+
   it('com o envio terminado, explica por que não se adia', async () => {
     conceder('ingresso:convocacoes:consultar', 'ingresso:chamadas:publicar');
     await abrir([], '2020-01-01T12:00:00Z');
