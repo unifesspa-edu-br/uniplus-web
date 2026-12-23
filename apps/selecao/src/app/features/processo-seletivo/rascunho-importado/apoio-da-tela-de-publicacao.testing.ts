@@ -200,6 +200,33 @@ export async function recusar(
   await atualizar(tela);
 }
 
+type CausaDaRecusa = { field: string; code: string; message: string };
+
+function documentoRecusado(errors: readonly CausaDaRecusa[]) {
+  const code = 'uniplus.selecao.documento_da_configuracao.recusado';
+  return {
+    type: 'about:blank',
+    title: 'Documento recusado',
+    code,
+    status: 422,
+    traceId: '',
+    errors,
+  };
+}
+
+export async function recusarComCausas(
+  tela: Tela,
+  pedido: TestRequest,
+  errors: readonly CausaDaRecusa[],
+) {
+  pedido.flush(documentoRecusado(errors), {
+    status: 422,
+    statusText: 'Falha',
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+  await atualizar(tela);
+}
+
 export function responderDetalhe(tela: Tela, sucesso: boolean) {
   const resposta = tela.http.expectOne(processo);
   if (sucesso) resposta.flush({ ...PROCESSO_DTO_MINIMO, id: identificador });

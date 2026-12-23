@@ -12,12 +12,12 @@ import {
   abrirOCronogramaDasBancas,
   acrescentarBanca,
   bancaDaLista,
+  conferirACausaNaCaixaENoLugar,
   conferirATela,
   daBancaDaFase,
   gravarOCronograma,
   listaDaFase,
   reabrirOCronograma,
-  vezesNaPagina,
 } from '../support/passo-das-bancas';
 import { publicarPelaRevisao, simularOQuadroDeVagas } from '../support/publicacao-do-processo';
 import {
@@ -215,23 +215,12 @@ test.describe('Votação do recurso na banca de ato individual — matriz DS @ds
     await expect.poll(() => servidor.fasesEnviadas.length).toBeGreaterThan(0);
     await expect(criterioDaVotacao(banca)).toHaveAttribute('aria-invalid', 'true');
     await expect(criterioDaVotacao(banca)).toHaveAccessibleDescription(new RegExp(mensagem));
-    await expect(banca.locator('sel-recusas-do-campo').getByText(mensagem)).toBeVisible();
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toBeVisible();
-    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+    await conferirACausaNaCaixaENoLugar(
+      page,
+      banca,
+      mensagem,
       'uniplus.selecao.banca.votacao_do_recurso_incompleta',
     );
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toContainText('uniplus.selecao.banca.votacao_do_recurso_incompleta');
-    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 
@@ -239,13 +228,14 @@ test.describe('Votação do recurso na banca de ato individual — matriz DS @ds
     page,
   }, testInfo) => {
     const mensagem = 'Declare a votação do recurso ou acrescente uma banca de análise de recursos.';
+    const codigo = 'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria';
     const servidor = novoServidorDasBancas({
       bancasDaFase: [homologacaoGravada(SO_O_ATO_INDIVIDUAL)],
     });
     servidor.recusaDaPublicacao = () => [
       {
         field: 'fases[0].bancasRequeridas[0].regraDeDeliberacao',
-        code: 'uniplus.selecao.banca.regra_de_deliberacao_obrigatoria',
+        code: codigo,
         message: mensagem,
         identificadores: daBancaDaFase(servidor, ID_DA_BANCA),
       },
@@ -262,7 +252,7 @@ test.describe('Votação do recurso na banca de ato individual — matriz DS @ds
 
     const banca = bancaDaLista(listaDaFase(page), NOME_DA_BANCA);
     await expect(modoDaBanca(banca)).toHaveAccessibleDescription(new RegExp(mensagem));
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await conferirACausaNaCaixaENoLugar(page, banca, mensagem, codigo);
     expect(servidor.situacao).toBe('rascunho');
   });
 

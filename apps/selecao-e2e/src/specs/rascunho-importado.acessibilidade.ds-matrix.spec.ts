@@ -11,7 +11,10 @@ import { escolherArquivoDaImportacao } from '../support/arquivo-da-importacao';
 import { conferirAcessibilidade } from '../support/cenario-das-regras-de-comprovacao';
 import { abrirLista } from '../support/lista-de-rascunhos';
 import { NOME, prepararRascunho } from '../support/api-do-rascunho-acessivel';
-import { abrirConfirmacao } from '../support/publicacao-do-rascunho-acessivel';
+import {
+  abrirConfirmacao,
+  conferirCausasDaPublicacaoRecusada,
+} from '../support/publicacao-do-rascunho-acessivel';
 
 async function abrirRascunho(page: Page): Promise<void> {
   await page.goto(`/processo-seletivo/rascunhos/${PROCESSO_ID}`);
@@ -118,7 +121,7 @@ test.describe('Acessibilidade do rascunho importado — matriz DS @ds', () => {
     await abrirRascunho(page);
     await confirmarPublicacao(page);
     await expect(page.getByText('Documento recusado')).toBeVisible();
-    await conferirCausas(page);
+    await conferirCausasDaPublicacaoRecusada(page);
     await conferirAcessibilidade(page);
   });
 

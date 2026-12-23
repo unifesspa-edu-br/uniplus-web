@@ -17,13 +17,13 @@ import {
   abrirAFase,
   abrirOCronogramaDasBancas,
   bancaDaLista,
+  conferirACausaNaCaixaENoLugar,
   conferirATela,
   daBancaDaEtapa,
   daBancaDaFase,
   daEtapa,
   listaDaEtapa,
   listaDaFase,
-  vezesNaPagina,
 } from '../support/passo-das-bancas';
 import { publicarPelaRevisao, simularOQuadroDeVagas } from '../support/publicacao-do-processo';
 import { quorumDaVotacao, REGRA_COLEGIADA } from '../support/regra-da-banca';
@@ -109,22 +109,12 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
       'aria-describedby',
       new RegExp(`(?:^|\\s)${idDaMensagem}(?:\\s|$)`),
     );
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toBeVisible();
-    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+    await conferirACausaNaCaixaENoLugar(
+      page,
+      segunda,
+      mensagem,
       'uniplus.selecao.banca.quorum_fora_do_intervalo',
     );
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toContainText('uniplus.selecao.banca.quorum_fora_do_intervalo');
-    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 
@@ -158,27 +148,15 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     const segunda = bancaDaLista(lista, 'Banca de análise documental 2');
     await expect(page.getByRole('group', { name: 'Há 1 erro no formulário' })).toBeFocused();
     await expect(segunda.getByRole('group', { name: 'Candidatos atendidos' })).not.toBeFocused();
-    await expect(segunda.getByText(mensagem)).toBeVisible();
-    await expect(segunda.locator('sel-recusas-do-campo').getByText(mensagem)).toBeVisible();
     await expect(
       bancaDaLista(lista, 'Banca de análise documental 1').getByText(mensagem),
     ).toHaveCount(0);
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toBeVisible();
-    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+    await conferirACausaNaCaixaENoLugar(
+      page,
+      segunda,
+      mensagem,
       'uniplus.selecao.banca_requerida.candidatos_atendidos_obrigatorios',
     );
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toContainText('uniplus.selecao.banca_requerida.candidatos_atendidos_obrigatorios');
-    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 
@@ -201,25 +179,13 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
 
     await page.getByRole('button', { name: /Gravar e avançar/ }).click();
 
-    await expect(lista.getByText(mensagem)).toBeVisible();
-    await expect(lista.locator('sel-recusas-do-campo').getByText(mensagem)).toBeVisible();
     await expect(lista.getByText(NOTA_DA_BANCA_AUSENTE)).toBeVisible();
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toBeVisible();
-    await expect(page.locator('sel-recusas-do-campo').filter({ hasText: mensagem })).toContainText(
+    await conferirACausaNaCaixaENoLugar(
+      page,
+      lista,
+      mensagem,
       'uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada',
     );
-    await expect(
-      page
-        .getByRole('group', { name: 'Há 1 erro no formulário' })
-        .getByRole('listitem')
-        .filter({ hasText: mensagem }),
-    ).toContainText('uniplus.selecao.fase_cronograma.categoria_documento_nao_encontrada');
-    expect(await vezesNaPagina(page, mensagem)).toBe(2);
     await conferirATela(page, lista);
   });
 
@@ -247,8 +213,7 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     const lista = listaDaFase(page);
     const banca = bancaDaLista(lista, 'Banca de heteroidentificação 1');
     await expect(banca).toBeFocused();
-    await expect(banca.getByText(mensagem)).toBeVisible();
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await conferirACausaNaCaixaENoLugar(page, banca, mensagem, codigo);
     await conferirATela(page, lista);
   });
 
@@ -274,9 +239,8 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     await page.getByRole('button', { name: IR_AO_CAMPO(mensagem) }).click();
 
     const lista = listaDaFase(page);
-    await expect(lista.getByText(mensagem)).toBeVisible();
     await expect(lista.getByText(NOTA_DA_BANCA_AUSENTE)).toBeVisible();
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await conferirACausaNaCaixaENoLugar(page, lista, mensagem, codigo);
     await conferirATela(page, lista);
   });
 
@@ -302,9 +266,8 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
 
     const lista = listaDaEtapa(page);
     await expect(lista.locator('sel-recusas-do-campo').first()).toBeFocused();
-    await expect(lista.getByText(mensagem)).toBeVisible();
     await expect(lista.getByText(NOTA_DA_BANCA_AUSENTE)).toHaveCount(0);
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await conferirACausaNaCaixaENoLugar(page, lista, mensagem, codigo);
     await conferirATela(page, lista);
   });
 
@@ -329,9 +292,13 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
     await page.getByRole('button', { name: IR_AO_CAMPO(mensagem) }).click();
 
     const lista = listaDaEtapa(page);
-    await expect(bancaDaLista(lista, 'Banca de entrevista 2').getByText(mensagem)).toBeVisible();
     await expect(bancaDaLista(lista, 'Banca de entrevista 1').getByText(mensagem)).toHaveCount(0);
-    expect(await vezesNaPagina(page, mensagem)).toBe(1);
+    await conferirACausaNaCaixaENoLugar(
+      page,
+      bancaDaLista(lista, 'Banca de entrevista 2'),
+      mensagem,
+      codigo,
+    );
     await conferirATela(page, lista);
   });
 });
