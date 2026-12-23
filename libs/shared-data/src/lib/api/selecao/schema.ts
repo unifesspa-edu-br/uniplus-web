@@ -7677,6 +7677,7 @@ export interface components {
          *     - `TIPO_DE_ATO_NAO_VIGENTE`: Tipo de ato não vigente — O tipo de ato não tem versão vigente.
          *     - `PRAZO_DE_RECURSO_NAO_REGISTRADO`: Prazo de recurso não registrado — O prazo de recurso contra o resultado preliminar não foi registrado.
          *     - `PRAZO_DE_RECURSO_ABERTO`: Prazo de recurso aberto — O prazo de recurso contra o resultado preliminar ainda não terminou.
+         *     - `CHAMADA_NAO_INDICADA`: Chamada não indicada — O resultado é publicado para cada chamada da fase, e é preciso indicar a chamada.
          * @enum {string}
          */
         readonly ImpedimentoDoProdutoCodigo: ImpedimentoDoProdutoCodigo;
@@ -23478,7 +23479,8 @@ export enum ImpedimentoDoProdutoCodigo {
     PRELIMINAR_NAO_PUBLICADO = "PRELIMINAR_NAO_PUBLICADO",
     TIPO_DE_ATO_NAO_VIGENTE = "TIPO_DE_ATO_NAO_VIGENTE",
     PRAZO_DE_RECURSO_NAO_REGISTRADO = "PRAZO_DE_RECURSO_NAO_REGISTRADO",
-    PRAZO_DE_RECURSO_ABERTO = "PRAZO_DE_RECURSO_ABERTO"
+    PRAZO_DE_RECURSO_ABERTO = "PRAZO_DE_RECURSO_ABERTO",
+    CHAMADA_NAO_INDICADA = "CHAMADA_NAO_INDICADA"
 }
 export enum ManifestacaoDeInteresseCodigo {
     UMA_VEZ = "UMA_VEZ",
