@@ -54,12 +54,18 @@ export class ComprovanteDaInscricaoComponent {
   readonly comprovante = input.required<ComprovanteDaInscricaoDto>();
   /** O destino do comprovante de outro envio da mesma inscrição, a partir do número dele. */
   readonly rotaDoEnvio = input.required<(numero: number) => readonly unknown[]>();
+  /**
+   * Diz por que o nome não vem, para quem a API não o entrega. Com ele, o nome social em uso aparece
+   * também quando ausente; nulo para o titular, que sempre o recebe.
+   */
+  readonly textoDoNomeAusente = input<string | null>(null);
 
   /** Abre mascarado na tela e sai completo na impressão; nulo mostra o mascarado que a API entregou. */
   protected readonly cpf = computed(() => {
     const cpf = cpfRevelavel(this.comprovante().candidato.cpfCompleto);
     return cpf.revelado ? cpf : null;
   });
+  protected readonly nomeVazio = computed(() => this.textoDoNomeAusente() ?? 'Não informado');
   protected readonly enviadoEm = computed(() => {
     const { enviadoEm, fusoHorario } = this.comprovante().inscricao.envio;
     return formatarDataComFuso(enviadoEm, fusoHorario);

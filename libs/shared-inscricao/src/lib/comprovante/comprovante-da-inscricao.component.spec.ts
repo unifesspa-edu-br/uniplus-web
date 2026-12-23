@@ -214,6 +214,21 @@ describe('ComprovanteDaInscricaoComponent', () => {
     expect(tela.textContent).not.toContain('Ariel Drumond');
   });
 
+  it('para o titular, o nome ausente segue «Não informado», sem a linha do nome social', () => {
+    const { fixture, tela } = montar();
+    const base = comprovanteBase();
+    fixture.componentInstance.comprovante.set({
+      ...base,
+      candidato: { ...base.candidato, nomeCivil: '', nomeSocial: null, usaNomeSocial: true },
+    });
+    fixture.detectChanges();
+
+    const rotulos = [...tela.querySelectorAll('dt')].map((dt) => dt.textContent?.trim());
+    expect(rotulos).toContain('Nome');
+    expect(rotulos).not.toContain('Nome social');
+    expect(tela.textContent).toContain('Não informado');
+  });
+
   it.each([
     [false, 'Não'],
     [true, 'Sim'],
