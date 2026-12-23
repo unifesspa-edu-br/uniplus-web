@@ -7,40 +7,51 @@ export interface ChaveRepetida {
   readonly posicaoDaEtapa?: number;
 }
 
-interface ParteComChave {
+/** Os itens de uma lista em que cada chave só pode aparecer uma vez. */
+export interface ListaComChaves {
+  readonly parte: string;
+  readonly chaves: readonly string[];
+  readonly posicaoDaEtapa?: number;
+}
+
+interface ItemComChave {
   readonly chave: string;
 }
 
-function repetidas(partes: readonly ParteComChave[], parte: string): ChaveRepetida[] {
+function lista(itens: readonly ItemComChave[] | null | undefined, parte: string): ListaComChaves {
+  return { parte, chaves: (itens ?? []).map(({ chave }) => chave) };
+}
+
+function listasDasEtapas(documento: DocumentoDaConfiguracao): ListaComChaves[] {
+  return (documento.etapas ?? []).flatMap((etapa, posicaoDaEtapa) =>
+    [
+      lista(etapa.itensDeAvaliacao, 'item de avaliação'),
+      lista(etapa.escalaDeAtendimento, 'nível de atendimento'),
+    ].map((itens) => ({ ...itens, posicaoDaEtapa })),
+  );
+}
+
+export function listasComChaves(documento: DocumentoDaConfiguracao): ListaComChaves[] {
+  const formularios = (documento.formularios ?? []).map(({ codigo }) => ({ chave: codigo }));
+  return [
+    lista(documento.cronograma?.fases, 'fase'),
+    lista(documento.etapas, 'etapa'),
+    lista(bancasDoDocumento(documento), 'banca'),
+    lista(formularios, 'formulário'),
+    lista(documento.documentosExigidos?.exigencias, 'exigência'),
+    ...listasDasEtapas(documento),
+  ];
+}
+
+function repetidasNaLista({ chaves, ...lugar }: ListaComChaves): ChaveRepetida[] {
   const conhecidas = new Set<string>();
-  return partes.flatMap(({ chave }, posicao) => {
-    if (conhecidas.has(chave)) return [{ parte, posicao }];
+  return chaves.flatMap((chave, posicao) => {
+    if (conhecidas.has(chave)) return [{ ...lugar, posicao }];
     conhecidas.add(chave);
     return [];
   });
 }
 
-function repetidasNasEtapas(documento: DocumentoDaConfiguracao): ChaveRepetida[] {
-  return (documento.etapas ?? []).flatMap((etapa, posicaoDaEtapa) =>
-    [
-      ...repetidas(etapa.itensDeAvaliacao ?? [], 'item de avaliação'),
-      ...repetidas(etapa.escalaDeAtendimento ?? [], 'nível de atendimento'),
-    ].map((repetida) => ({ ...repetida, posicaoDaEtapa })),
-  );
-}
-
-function formulariosRepetidos(documento: DocumentoDaConfiguracao): ChaveRepetida[] {
-  const formularios = (documento.formularios ?? []).map(({ codigo }) => ({ chave: codigo }));
-  return repetidas(formularios, 'formulário');
-}
-
 export function chavesRepetidas(documento: DocumentoDaConfiguracao): ChaveRepetida[] {
-  return [
-    ...repetidas(documento.cronograma?.fases ?? [], 'fase'),
-    ...repetidas(documento.etapas ?? [], 'etapa'),
-    ...repetidas(bancasDoDocumento(documento), 'banca'),
-    ...formulariosRepetidos(documento),
-    ...repetidas(documento.documentosExigidos?.exigencias ?? [], 'exigência'),
-    ...repetidasNasEtapas(documento),
-  ];
+  return listasComChaves(documento).flatMap(repetidasNaLista);
 }
