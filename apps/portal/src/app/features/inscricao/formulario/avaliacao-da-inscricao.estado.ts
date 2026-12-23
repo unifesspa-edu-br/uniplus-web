@@ -1,6 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, debounceTime, map, switchMap } from 'rxjs';
 import {
   type ApiResult,
   type ProblemDetails,
@@ -19,16 +18,11 @@ import type {
   SimulacaoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
 
+import { ConsultaDaAvaliacao } from './consulta-da-avaliacao';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import { apresentarDocumentos } from './documentos-da-avaliacao';
 
-/** O tempo sem nova mudança antes de consultar: quem digita não dispara uma consulta por tecla. */
-export const ESPERA_DA_CONSULTA_MS = 400;
-
-interface Consulta {
-  readonly revisao: number;
-  readonly corpo: AvaliacaoDaInscricaoRequest;
-}
+export { ESPERA_DA_CONSULTA_MS } from './consulta-da-avaliacao';
 
 /** O que a inscrição já traz para a avaliação começar sem consultar. */
 export interface InicioDaAvaliacao {
@@ -42,7 +36,7 @@ export interface InicioDaAvaliacao {
 
 /**
  * O que a API calcula das respostas da inscrição (ADR-0143), compartilhado pelos blocos que o mostram.
- * Consulta só quando muda uma resposta de que a avaliação depende, e guarda a revisão dessas respostas:
+ * Consulta só quando muda uma resposta de que a avaliação depende, e avança a revisão dessas respostas:
  * uma avaliação calculada sobre respostas que já mudaram nunca sobrescreve a mais nova.
  */
 @Injectable()
@@ -85,21 +79,14 @@ export class AvaliacaoDaInscricaoEstado {
   private oferta: string | null = null;
   private segundaOferta: string | null = null;
   private ultimoCorpo: AvaliacaoDaInscricaoRequest | null = null;
-  private revisaoAtual = 0;
-  private readonly consultas = new Subject<Consulta>();
+  private readonly consulta = new ConsultaDaAvaliacao((corpo) =>
+    this.servico.avaliar(this.processoId, corpo),
+  );
 
   constructor() {
-    this.consultas
-      .pipe(
-        debounceTime(ESPERA_DA_CONSULTA_MS),
-        switchMap((consulta) =>
-          this.servico
-            .avaliar(this.processoId, consulta.corpo)
-            .pipe(map((resultado) => ({ consulta, resultado }))),
-        ),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(({ consulta, resultado }) => this.adotarAResposta(consulta, resultado));
+    this.consulta.respostas
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((resultado) => this.adotarAResposta(resultado));
   }
 
   /** Parte da avaliação que veio com a inscrição, sem consultar. */
@@ -111,7 +98,7 @@ export class AvaliacaoDaInscricaoEstado {
     this.dependencias = dependencias ?? null;
     this.impressao = impressaoDasDependencias(simulacao, this.dependencias);
     this.ultimoCorpo = null;
-    this.revisaoAtual++;
+    this.consulta.avancarRevisao();
     this.calculando.set(false);
     this.aplicar(avaliacao);
   }
@@ -128,7 +115,7 @@ export class AvaliacaoDaInscricaoEstado {
     const impressao = impressaoDasDependencias(simulacao, this.dependencias);
     if (impressao === this.impressao) return;
     this.impressao = impressao;
-    this.revisaoAtual++;
+    this.consulta.avancarRevisao();
     this.consultar(corpo());
   }
 
@@ -146,13 +133,13 @@ export class AvaliacaoDaInscricaoEstado {
     this.descartarModalidadesQueNaoValem(oferta, segundaOferta);
     this.oferta = oferta;
     this.segundaOferta = segundaOferta;
-    this.revisaoAtual++;
+    this.consulta.avancarRevisao();
     this.consultar(corpo());
   }
 
   /** A revisão das respostas agora — quem grava a guarda para aplicar a avaliação que voltar. */
   revisao(): number {
-    return this.revisaoAtual;
+    return this.consulta.revisao();
   }
 
   /**
@@ -160,7 +147,7 @@ export class AvaliacaoDaInscricaoEstado {
    * mudou desde que o pedido saiu: senão ela descreve respostas que o candidato já trocou.
    */
   aplicarDaGravacao(avaliacao: AvaliacaoDaInscricaoDto, revisaoNoPedido: number): void {
-    if (revisaoNoPedido !== this.revisaoAtual) return;
+    if (revisaoNoPedido !== this.consulta.revisao()) return;
     this.calculando.set(false);
     this.aplicar(avaliacao);
   }
@@ -174,7 +161,7 @@ export class AvaliacaoDaInscricaoEstado {
    * situação de cada documento vem da avaliação. Vale sobre a que está à vista, mesmo a inicial.
    */
   reavaliar(corpo: () => AvaliacaoDaInscricaoRequest): void {
-    this.revisaoAtual++;
+    this.consulta.avancarRevisao();
     this.consultar(corpo());
   }
 
@@ -182,12 +169,10 @@ export class AvaliacaoDaInscricaoEstado {
     this.ultimoCorpo = corpo;
     this.erro.set(null);
     this.calculando.set(true);
-    this.consultas.next({ revisao: this.revisaoAtual, corpo });
+    this.consulta.pedir(corpo);
   }
 
-  /** A resposta de uma consulta vale só se nenhuma resposta de que ela depende mudou desde que saiu. */
-  private adotarAResposta(consulta: Consulta, resultado: ApiResult<AvaliacaoDaInscricaoDto>): void {
-    if (consulta.revisao !== this.revisaoAtual) return;
+  private adotarAResposta(resultado: ApiResult<AvaliacaoDaInscricaoDto>): void {
     this.calculando.set(false);
     this.consultasConcluidas.update((n) => n + 1);
     if (resultado.ok) this.aplicar(resultado.data);
