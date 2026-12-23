@@ -14,8 +14,3 @@
   font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
-
-.pub__campos {
-  margin: var(--space-2) 0 var(--space-3);
-  padding-left: var(--space-5);
-}

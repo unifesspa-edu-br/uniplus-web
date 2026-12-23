@@ -1,0 +1,29 @@
+<h3 id="pub-politica-titulo" class="form-section__title">Política de divulgação do certame</h3>
+<p class="field__hint" id="pub-politica-dica">
+  Este documento é um resultado. O edital vigente permite que ele mostre apenas os dados dos
+  candidatos listados abaixo. O sistema não lê o conteúdo do PDF: a conferência é de quem publica.
+</p>
+<ul class="pub__campos u-list" aria-label="Dados dos candidatos que o documento pode mostrar">
+  @for (campo of politica().campos; track campo) {
+    <li>{{ campo }}</li>
+  }
+</ul>
+@if (politica().justificativa; as justificativa) {
+  <p class="field__hint">Justificativa registrada no edital: {{ justificativa }}</p>
+}
+<div class="field" [class.is-error]="erro()">
+  <label class="checkbox">
+    <input
+      id="pub-politica"
+      type="checkbox"
+      [formControl]="confirmacao()"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="erro() ? 'pub-politica-dica pub-politica-erro' : 'pub-politica-dica'"
+    />
+    <span class="checkbox__box" aria-hidden="true"></span>
+    Confirmo que o documento segue a política de divulgação do certame.
+  </label>
+  @if (erro(); as mensagem) {
+    <span class="field__error" id="pub-politica-erro">{{ mensagem }}</span>
+  }
+</div>
