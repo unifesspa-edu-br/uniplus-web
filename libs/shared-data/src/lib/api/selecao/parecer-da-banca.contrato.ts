@@ -63,17 +63,26 @@ export interface ImpedimentoDto {
   readonly itemId?: string;
 }
 
+/** Na leitura, o motivo e o texto vêm omitidos no documento aceito. */
+export interface ItemDoParecerRegistradoDto {
+  readonly itemId: string;
+  readonly resultado: ResultadoDoDocumento;
+  readonly motivoId?: string;
+  readonly texto?: string;
+  readonly itensDoEdital: readonly string[];
+}
+
 export interface ParecerVigenteDto {
   readonly parecerId: string;
   readonly numero: number;
   readonly resultado: ResultadoDaAnalise;
-  readonly motivoFavoravelId: string | null;
-  readonly textoDoAceite: string | null;
-  readonly itens: readonly ItemDoParecerDto[];
+  readonly motivoFavoravelId?: string;
+  readonly textoDoAceite?: string;
+  readonly itens: readonly ItemDoParecerRegistradoDto[];
   readonly marcacoes: readonly MarcacaoDoParecerDto[];
   readonly registradoEm: string;
   /** Só vem para quem conduz a banca. */
-  readonly registradoPor?: { readonly designacaoId: string; readonly nome: string | null } | null;
+  readonly registradoPor?: { readonly designacaoId: string; readonly nome?: string };
 }
 
 export interface UltimaDevolucaoDto {

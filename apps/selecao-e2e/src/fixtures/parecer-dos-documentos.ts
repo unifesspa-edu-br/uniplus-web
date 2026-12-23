@@ -5,6 +5,7 @@ import type {
   ItemDeConferenciaDto,
   ItemDoCadastroDto,
   MotivoOferecidoABancaDto,
+  ParecerVigenteDto,
   PedidoDeParecerDto,
   SecaoDeDadosDeclaradosDto,
   SituacaoDoCadastro,
@@ -167,12 +168,22 @@ const DADOS: readonly SecaoDeDadosDeclaradosDto[] = [
   { codigo: 'FAMILIA', titulo: 'Composição familiar', itens: [], grupos: [] },
 ];
 
+type CamposDoParecerLido = Pick<
+  ParecerVigenteDto,
+  'motivoFavoravelId' | 'textoDoAceite' | 'itens' | 'marcacoes'
+>;
+
+/** A API omite os campos sem valor em vez de mandá-los nulos. */
+function semNulos(dados: PedidoDeParecerDto): CamposDoParecerLido {
+  return JSON.parse(JSON.stringify(dados, (_campo, valor) => valor ?? undefined));
+}
+
 function parecerVigente({ parecer }: CadastroSimulado) {
   if (!parecer) return {};
   const recusado = parecer.itens.some((item) => item.resultado === 'NAO_ACEITO');
   return {
     parecerVigente: {
-      ...parecer,
+      ...semNulos(parecer),
       parecerId: 'parecer-1',
       numero: 1,
       resultado: recusado ? ('INDEFERIDA' as const) : ('DEFERIDA' as const),

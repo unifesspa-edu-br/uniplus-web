@@ -1,5 +1,5 @@
 import type { AbstractControl } from '@angular/forms';
-import type { CadastroAbertoDto, ItemDoParecerDto } from '@uniplus/shared-data/selecao';
+import type { CadastroAbertoDto, ItemDoParecerRegistradoDto } from '@uniplus/shared-data/selecao';
 
 import type { DocumentoDoParecer } from './documento-do-parecer';
 import type {
@@ -26,7 +26,7 @@ export const SEM_PARECER: ValoresDoParecer = {
 /** O que o parecer registrado diz e o cadastro atual já não comporta. */
 export interface DivergenciasDoParecer {
   /** As decisões sobre documentos que saíram do cadastro. */
-  readonly retirados: readonly ItemDoParecerDto[];
+  readonly retirados: readonly ItemDoParecerRegistradoDto[];
   /** Os documentos cujo motivo registrado já não é oferecido. */
   readonly semMotivo: readonly string[];
   readonly aceiteSemMotivo: boolean;
@@ -34,14 +34,14 @@ export interface DivergenciasDoParecer {
 }
 
 /** O motivo que já não é oferecido fica em branco, para a pessoa escolher outro. */
-function motivoOferecido(cadastro: CadastroAbertoDto, id: string | null | undefined): string {
+function motivoOferecido(cadastro: CadastroAbertoDto, id: string | undefined): string {
   const oferecido = cadastro.motivosDeDecisao.some((motivo) => motivo.motivoDeDecisaoId === id);
   return id && oferecido ? id : '';
 }
 
 function doDocumento(
   cadastro: CadastroAbertoDto,
-  item: ItemDoParecerDto | undefined,
+  item: ItemDoParecerRegistradoDto | undefined,
 ): ValoresDoDocumento {
   if (!item) return SEM_DECISAO;
   const { resultado, motivoId, texto, itensDoEdital } = item;
@@ -110,8 +110,8 @@ function divergenciasDasDecisoes(
   };
 }
 
-function perdeuMotivo(cadastro: CadastroAbertoDto, id: string | null): boolean {
-  return id !== null && motivoOferecido(cadastro, id) === '';
+function perdeuMotivo(cadastro: CadastroAbertoDto, id: string | undefined): boolean {
+  return !!id && motivoOferecido(cadastro, id) === '';
 }
 
 export function divergenciasDoVigente(

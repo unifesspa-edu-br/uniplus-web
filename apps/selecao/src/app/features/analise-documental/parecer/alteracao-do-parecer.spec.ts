@@ -20,8 +20,8 @@ const ACEITE: ParecerVigenteDto = {
   motivoFavoravelId: 'favoravel',
   textoDoAceite: 'Tudo comprovado.',
   itens: [
-    { itemId: 'i1', resultado: 'ACEITO', motivoId: null, texto: null, itensDoEdital: [] },
-    { itemId: 'i2', resultado: 'ACEITO', motivoId: null, texto: null, itensDoEdital: [] },
+    { itemId: 'i1', resultado: 'ACEITO', itensDoEdital: [] },
+    { itemId: 'i2', resultado: 'ACEITO', itensDoEdital: [] },
   ],
   marcacoes: [],
 };
@@ -155,6 +155,22 @@ describe('alteração do parecer registrado', () => {
     expect(aviso).toContain('já não é oferecido: Comprovante de renda.');
     expect(aviso).toContain('A lista de conferência mudou');
     expect(motivoDe('Comprovante de renda').value).toBe('');
+  });
+
+  it('os campos que a API omite não contam como motivo que deixou de existir', async () => {
+    const aceito = { resultado: 'ACEITO', itensDoEdital: [] } as const;
+    const omitidos: ParecerVigenteDto = {
+      parecerId: 'r1',
+      numero: 1,
+      resultado: 'INDEFERIDA',
+      itens: [PARECER.itens[0], { itemId: 'i2', ...aceito }],
+      marcacoes: [],
+      registradoEm: '2027-02-05T12:00:00Z',
+    };
+
+    await tela.abrir(cadastroAberto({ parecerVigente: omitidos }));
+
+    expect(tela.um('sel-aviso-do-parecer-vigente').textContent).not.toContain('já não é oferecido');
   });
 
   it('na releitura o alterado fica e o que não foi alterado acompanha o registrado', async () => {

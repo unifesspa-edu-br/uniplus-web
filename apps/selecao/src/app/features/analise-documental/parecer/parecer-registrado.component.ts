@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import {
   ResultadoDoDocumentoCodigo,
   type ItemDeConferenciaDto,
-  type ItemDoParecerDto,
+  type ItemDoParecerRegistradoDto,
   type MotivoOferecidoABancaDto,
   type ParecerVigenteDto,
 } from '@uniplus/shared-data/selecao';
@@ -52,7 +52,7 @@ export class ParecerRegistradoComponent {
     })),
   );
 
-  protected motivo(motivoId: string | null): string | null {
+  protected motivo(motivoId: string | undefined): string | null {
     const motivo = this.motivos().find((item) => item.motivoDeDecisaoId === motivoId);
     return motivo?.descricao ?? null;
   }
@@ -62,7 +62,9 @@ export class ParecerRegistradoComponent {
     return documento?.titulo ?? DOCUMENTO_FORA_DA_LISTA;
   }
 
-  private itensCom(resultado: ItemDoParecerDto['resultado']): readonly ItemDoParecerDto[] {
+  private itensCom(
+    resultado: ItemDoParecerRegistradoDto['resultado'],
+  ): readonly ItemDoParecerRegistradoDto[] {
     return this.parecer().itens.filter((item) => item.resultado === resultado);
   }
 }

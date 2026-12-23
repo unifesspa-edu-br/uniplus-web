@@ -32,8 +32,6 @@ export const PARECER: ParecerVigenteDto = {
   parecerId: 'r1',
   numero: 2,
   resultado: 'INDEFERIDA',
-  motivoFavoravelId: null,
-  textoDoAceite: null,
   itens: [
     {
       itemId: 'i1',
@@ -42,7 +40,7 @@ export const PARECER: ParecerVigenteDto = {
       texto: 'Falta o verso.',
       itensDoEdital: ['9.14'],
     },
-    { itemId: 'i2', resultado: 'ACEITO', motivoId: null, texto: null, itensDoEdital: [] },
+    { itemId: 'i2', resultado: 'ACEITO', itensDoEdital: [] },
   ],
   marcacoes: [{ chave: 'legivel', resposta: 'NAO_ATENDIDO' }],
   registradoEm: '2027-02-05T12:00:00Z',
