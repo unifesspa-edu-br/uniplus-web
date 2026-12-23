@@ -1,0 +1,224 @@
+import type {
+  BancaDeAvaliacaoDto,
+  CadastroAbertoDto,
+  CadastroDaBancaDto,
+  ItemDeConferenciaDto,
+  ItemDoCadastroDto,
+  MotivoOferecidoABancaDto,
+  PedidoDeParecerDto,
+  SecaoDeDadosDeclaradosDto,
+  SituacaoDoCadastro,
+} from '@uniplus/shared-data/selecao';
+
+export const PROCESSO = '00000000-0000-4000-8000-0000000000c1';
+export const FASE = '00000000-0000-4000-8000-0000000000c2';
+export const ETAPA = '00000000-0000-4000-8000-0000000000c3';
+export const BANCA_DE_ANALISE = '00000000-0000-4000-8000-0000000000c4';
+export const ID_DO_PRIMEIRO = '00000000-0000-4000-8000-0000000000d1';
+
+export const URL_DA_ANALISE = `/processo-seletivo/${PROCESSO}/fases/${FASE}/etapas/${ETAPA}/bancas/${BANCA_DE_ANALISE}/analise-documental`;
+export const URL_DO_CADASTRO = `${URL_DA_ANALISE}/${ID_DO_PRIMEIRO}`;
+
+export const IDENTIDADE = 'Documento de identificação';
+export const CONTRACHEQUE = 'Contracheque, Integrante 1';
+export const IMPOSTO = 'Declaração de imposto de renda, Integrante 1';
+
+export const MOTIVO_FAVORAVEL = 'A documentação atende ao edital';
+export const MOTIVO_ILEGIVEL = 'Documento ilegível';
+
+export const BANCA: BancaDeAvaliacaoDto = {
+  faseId: FASE,
+  etapaId: ETAPA,
+  bancaId: BANCA_DE_ANALISE,
+  nome: 'Banca de análise documental',
+  podeConduzir: false,
+};
+
+export const ITENS_DA_CONFERENCIA: readonly ItemDeConferenciaDto[] = [
+  { chave: 'c1', texto: 'O documento está legível' },
+  { chave: 'c2', texto: 'A renda declarada confere' },
+];
+
+/** Um cadastro da banca como o servidor simulado o guarda entre um pedido e outro. */
+export interface CadastroSimulado {
+  readonly id: string;
+  situacao: SituacaoDoCadastro;
+  meu: boolean;
+  versao: number;
+  parecer: PedidoDeParecerDto | null;
+  devolvidoCom: string | null;
+}
+
+export function cadastroSimulado(parcial: Partial<CadastroSimulado> = {}): CadastroSimulado {
+  return {
+    id: ID_DO_PRIMEIRO,
+    situacao: 'EM_ANALISE',
+    meu: true,
+    versao: 1,
+    parecer: null,
+    devolvidoCom: null,
+    ...parcial,
+  };
+}
+
+export function cadastroDisponivel(): CadastroSimulado {
+  return cadastroSimulado({ situacao: 'DISPONIVEL', meu: false });
+}
+
+/** Parecer com o contracheque não aceito, registrado por outra pessoa da banca. */
+export function cadastroConcluidoDeOutraPessoa(): CadastroSimulado {
+  const aceito = { resultado: 'ACEITO' as const, motivoId: null, texto: null, itensDoEdital: [] };
+  const recusado = { resultado: 'NAO_ACEITO' as const, motivoId: 'm-ilegivel' };
+  const itens = [
+    { itemId: 'i1', ...aceito },
+    { itemId: 'i2', ...recusado, texto: 'Não se lê o valor.', itensDoEdital: ['9.14'] },
+    { itemId: 'i3', ...aceito },
+  ];
+  const parecer = { motivoFavoravelId: null, textoDoAceite: null, itens, marcacoes: [] };
+  return cadastroSimulado({ situacao: 'CONCLUIDA', meu: false, parecer });
+}
+
+const CHAMADA = { id: 'chamada-1', numero: 1 };
+const MODALIDADE = { codigo: 'LB_EP', nome: 'Escola pública, baixa renda' };
+
+export function naLista(cadastro: CadastroSimulado): CadastroDaBancaDto {
+  return {
+    avaliacaoId: cadastro.id,
+    modalidade: MODALIDADE,
+    chamada: CHAMADA,
+    situacao: cadastro.situacao,
+    atribuidaAMim: cadastro.meu,
+  };
+}
+
+export interface RegrasDaBanca {
+  readonly limite: number | null;
+  readonly analiseAPartirDe: string | null;
+  readonly permiteAssumir: boolean;
+}
+
+export function resumoDaBanca(
+  regras: RegrasDaBanca,
+  minhasEmAnalise: number,
+  podeConduzir: boolean,
+) {
+  return {
+    minhasEmAnalise,
+    podeConduzir,
+    modalidades: [MODALIDADE],
+    chamadas: [{ ...CHAMADA, ...regras }],
+  };
+}
+
+interface DocumentoSimulado {
+  readonly itemId: string;
+  readonly nome: string;
+  readonly formato: string;
+  readonly integrante: boolean;
+}
+
+function documento({ itemId, nome, formato, integrante }: DocumentoSimulado): ItemDoCadastroDto {
+  const arquivo = { arquivoId: `arquivo-${itemId}`, rotulo: 'Arquivo 1', tamanhoBytes: 482_113 };
+  const pessoa = { ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
+  return {
+    itemId,
+    exigencia: { id: `exigencia-${itemId}`, nome },
+    ...(integrante ? { pessoa } : {}),
+    obrigatoria: true,
+    dispensada: false,
+    situacao: { codigo: 'ENTREGUE', rotulo: 'Entregue' },
+    arquivos: [{ ...arquivo, formato: { codigo: formato, rotulo: formato } }],
+  };
+}
+
+const DOCUMENTOS: readonly ItemDoCadastroDto[] = [
+  documento({ itemId: 'i1', nome: IDENTIDADE, formato: 'PDF', integrante: false }),
+  documento({ itemId: 'i2', nome: 'Contracheque', formato: 'PDF', integrante: true }),
+  documento({
+    itemId: 'i3',
+    nome: 'Declaração de imposto de renda',
+    formato: 'ZIP',
+    integrante: true,
+  }),
+];
+
+function motivo(
+  id: string,
+  descricao: string,
+  sentido: 'FAVORAVEL' | 'DESFAVORAVEL',
+): MotivoOferecidoABancaDto {
+  const codigo = sentido as MotivoOferecidoABancaDto['sentido']['codigo'];
+  return {
+    motivoDeDecisaoId: id,
+    tipo: { codigo: 'ANALISE', rotulo: 'Análise documental' },
+    codigo: id,
+    descricao,
+    sentido: { codigo, rotulo: sentido },
+  };
+}
+
+const MOTIVOS: readonly MotivoOferecidoABancaDto[] = [
+  motivo('m-favoravel', MOTIVO_FAVORAVEL, 'FAVORAVEL'),
+  motivo('m-ilegivel', MOTIVO_ILEGIVEL, 'DESFAVORAVEL'),
+  motivo('m-periodo', 'Documento fora do período pedido', 'DESFAVORAVEL'),
+];
+
+const DADOS: readonly SecaoDeDadosDeclaradosDto[] = [
+  { codigo: 'FAMILIA', titulo: 'Composição familiar', itens: [], grupos: [] },
+];
+
+function parecerVigente({ parecer }: CadastroSimulado) {
+  if (!parecer) return {};
+  const recusado = parecer.itens.some((item) => item.resultado === 'NAO_ACEITO');
+  return {
+    parecerVigente: {
+      ...parecer,
+      parecerId: 'parecer-1',
+      numero: 1,
+      resultado: recusado ? ('INDEFERIDA' as const) : ('DEFERIDA' as const),
+      registradoEm: '2027-02-03T14:20:00Z',
+    },
+  };
+}
+
+function ultimaDevolucao({ devolvidoCom }: CadastroSimulado) {
+  if (devolvidoCom === null) return {};
+  const devolvidaEm = '2027-02-04T14:20:00Z';
+  return {
+    ultimaDevolucao: { devolucaoId: 'd-1', justificativa: devolvidoCom, devolvidaEm },
+  };
+}
+
+export interface CondicoesDoCadastro {
+  readonly podeConduzir: boolean;
+  readonly conferencia: readonly ItemDeConferenciaDto[];
+}
+
+function acoes(cadastro: CadastroSimulado, podeConduzir: boolean) {
+  const registro = { podeRegistrarParecer: cadastro.meu, impedimentosDoParecer: [] };
+  if (!podeConduzir) return registro;
+  const podeDevolver = cadastro.situacao === 'CONCLUIDA';
+  return { ...registro, podeDevolver, impedimentosDaDevolucao: [] };
+}
+
+const CONTEUDO = {
+  enviadoEm: '2027-01-30T14:20:00Z',
+  itens: DOCUMENTOS,
+  dadosDeclarados: DADOS,
+  motivosDeDecisao: MOTIVOS,
+};
+
+export function aberto(
+  cadastro: CadastroSimulado,
+  { podeConduzir, conferencia }: CondicoesDoCadastro,
+): CadastroAbertoDto {
+  return {
+    ...naLista(cadastro),
+    atribuidaA: undefined,
+    ...CONTEUDO,
+    itensDeConferencia: conferencia,
+    ...acoes(cadastro, podeConduzir),
+    ...parecerVigente(cadastro),
+    ...ultimaDevolucao(cadastro),
+  };
+}
