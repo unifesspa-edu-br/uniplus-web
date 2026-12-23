@@ -17,6 +17,7 @@ export type ConvocacaoDaInscricaoDto = Omit<Schemas['ConvocacaoDaInscricaoDto'],
  * `jaEnviado` considera qualquer convocação da inscrição, e `enviadoEm`, só esta.
  */
 export type {
+  ComprovanteDaConvocacaoDto,
   FormularioDaConvocacaoResumoDto,
   ReciboDaConvocacaoDto,
 } from './envio-da-convocacao.contrato';

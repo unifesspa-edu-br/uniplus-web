@@ -56,4 +56,12 @@ export const INSCRICAO_ROUTES: Routes = [
     canDeactivate: [confirmarSaidaDaPagina],
     providers: ENDERECO_PELO_GEO,
   },
+  {
+    path: ':processoId/convocacoes/:convocacaoId/formularios/:codigo/comprovantes/:numero',
+    title: 'Comprovante do formulário da convocação',
+    loadComponent: () =>
+      import('./convocacao/comprovante-da-convocacao.page').then(
+        (m) => m.ComprovanteDaConvocacaoPage,
+      ),
+  },
 ];

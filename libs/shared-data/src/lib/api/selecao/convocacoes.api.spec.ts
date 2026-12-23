@@ -153,6 +153,18 @@ describe('ConvocacoesApi', () => {
     expect(resultado).toMatchObject({ ok: true, data: recibo });
   });
 
+  it('obtém o comprovante de um envio do formulário pelo número dele', async () => {
+    const promessa = firstValueFrom(api.obterComprovante(FORMULARIO, 2));
+
+    const req = controller.expectOne(`${ROTA_DO_FORMULARIO}/comprovantes/2`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('comprovante-da-convocacao', 1),
+    );
+    req.flush({ inscricao: { numero: 2 } });
+    expect(await promessa).toMatchObject({ ok: true, data: { inscricao: { numero: 2 } } });
+  });
+
   it('desfaz as mudanças de arquivo ainda não enviadas deste formulário', async () => {
     const promessa = firstValueFrom(api.descartarAlteracoesDeArquivos(FORMULARIO));
 

@@ -56,6 +56,7 @@ import {
 } from './recusa-da-gravacao';
 import { ReleituraDaConvocacao } from './releitura-da-convocacao';
 import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
+import { rotaDoComprovante } from './rota-do-comprovante';
 import { mensagemDeSaida } from './saida-do-formulario';
 
 const SEM_DOCUMENTOS =
@@ -262,6 +263,7 @@ export class FormularioDaConvocacaoPage {
     return aviso ? `${aviso.titulo}. ${aviso.pedido} ${aviso.orientacao}` : null;
   });
 
+  protected readonly rotaDoComprovante = rotaDoComprovante;
   protected readonly SEM_DOCUMENTOS = SEM_DOCUMENTOS;
   protected readonly AGUARDE_A_VERIFICACAO = AGUARDE_A_VERIFICACAO;
   protected readonly SO_VALE_COM_NOVO_ENVIO = SO_VALE_COM_NOVO_ENVIO;

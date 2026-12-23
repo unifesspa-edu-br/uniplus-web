@@ -1,0 +1,22 @@
+<ui-secao-de-documento titulo="Candidato" largura="inteira">
+  <ui-lista-de-dados variante="em-linha">
+    <ng-template
+      uiDado
+      rotulo="Uso do nome social"
+      [valor]="candidato().usaNomeSocial ? 'Sim' : 'Não'"
+    ></ng-template>
+    @if (candidato().usaNomeSocial && candidato().nomeSocial; as social) {
+      <ng-template uiDado rotulo="Nome social" [valor]="social"></ng-template>
+      <ng-template uiDado rotulo="Nome civil" [valor]="candidato().nomeCivil"></ng-template>
+    } @else {
+      <ng-template uiDado rotulo="Nome" [valor]="candidato().nomeCivil"></ng-template>
+    }
+    <ng-template uiDado rotulo="CPF">
+      @if (cpf(); as revelavel) {
+        <ui-dado-revelavel rotulo="CPF" [dado]="revelavel" papel="completo" />
+      } @else {
+        {{ candidato().cpfMascarado }}
+      }
+    </ng-template>
+  </ui-lista-de-dados>
+</ui-secao-de-documento>

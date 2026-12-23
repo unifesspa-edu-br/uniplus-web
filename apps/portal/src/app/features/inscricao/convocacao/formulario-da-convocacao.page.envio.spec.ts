@@ -63,6 +63,7 @@ describe('enviar o formulário da convocação', () => {
     expect(semEspacos(resultado())).toContain(
       'Número do comprovante 1 Enviado em 03/02/2027, 10:22, horário de Belém',
     );
+    expect(resultado()?.querySelector('a')?.getAttribute('href')).toMatch(/\/comprovantes\/1$/);
     expect(document.activeElement).toBe(resultado());
 
     reler(abertoComFamilia(2, { resumo: ENVIADO, respostas: { ESCOLA: 'Escola Nova' } }));

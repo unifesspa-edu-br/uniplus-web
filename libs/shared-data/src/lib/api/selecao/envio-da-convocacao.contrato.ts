@@ -1,3 +1,4 @@
+import type { ComprovanteDaInscricaoDto } from './inscricoes.contrato';
 import type { components } from './schema';
 
 type Schemas = components['schemas'];
@@ -27,3 +28,31 @@ export interface EnvioNoResumoDoFormulario {
 
 export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'] &
   EnvioNoResumoDoFormulario;
+
+/** O envio do formulário entre os envios dele nesta convocação. */
+export interface InscricaoNoComprovanteDaConvocacaoDto {
+  readonly inscricaoId: string;
+  readonly numero: number;
+  readonly total: number;
+  readonly vale: boolean;
+  readonly numeroAnterior?: number | null;
+  readonly numeroSeguinte?: number | null;
+  readonly envio: Schemas['EnvioDoComprovanteDto'];
+}
+
+export interface ConvocacaoNoComprovanteDto {
+  readonly convocacaoId: string;
+  readonly faseChave: string;
+  readonly ofertaCursoId: string;
+  readonly nomeDoCurso: string;
+  readonly modalidadeCodigo: string;
+  readonly modalidadeNome: string;
+}
+
+export interface ComprovanteDaConvocacaoDto {
+  readonly candidato: Schemas['CandidatoDoComprovanteDto'];
+  readonly inscricao: InscricaoNoComprovanteDaConvocacaoDto;
+  readonly processo: Schemas['ProcessoNoComprovanteDto'];
+  readonly convocacao: ConvocacaoNoComprovanteDto;
+  readonly formulario: ComprovanteDaInscricaoDto['formulario'];
+}
