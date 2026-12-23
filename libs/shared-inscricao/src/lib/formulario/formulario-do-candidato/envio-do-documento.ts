@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 
 import { ProblemI18nService } from '@uniplus/shared-core/http';
+import { idsDeDescricao } from '@uniplus/shared-utils';
 import {
   type ArquivoEmEnvio,
   type RecusaDoCampo,
@@ -28,6 +29,8 @@ import {
 
 /** O arquivo ainda em envio não tem posição: a API a dá ao registrá-lo. */
 const NOME_DO_ARQUIVO_EM_ENVIO = 'Arquivo em envio';
+
+const SO_VALE_NO_REENVIO = 'só vale depois que você enviar a inscrição de novo.';
 
 let proximoId = 0;
 
@@ -104,6 +107,15 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
             Envie {{ quantidadeMinima() }} arquivos para este documento.
           </p>
         }
+        @if (soValeNoReenvio()) {
+          <p
+            class="envio-do-documento__dica"
+            [class.sr-only]="avisoJaEstaNaLista()"
+            [attr.id]="idDoAviso"
+          >
+            {{ avisoDoReenvio }}
+          </p>
+        }
       </div>
       <ui-file-upload
         [isRequired]="obrigatorio()"
@@ -117,7 +129,7 @@ function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
         [allowedMimeTypes]="regras().tiposDeMidia"
         [acceptLabel]="regras().rotulosDosFormatos.join(', ')"
         [maxSizeMb]="regras().tamanhoMaximoMb"
-        [descritoPor]="quantidadeMinima() > 1 ? idDaDica : null"
+        [descritoPor]="descricoes()"
         [permitirBaixar]="true"
         [mensagemExterna]="falhaAoBaixar() ?? erroDoServidor()"
         (arquivosEscolhidos)="enviarTodos($event)"
@@ -132,6 +144,8 @@ export class EnvioDoDocumentoComponent {
   private readonly problemas = inject(ProblemI18nService);
   private destruido = false;
   protected readonly idDaDica = `envio-do-documento-dica-${++proximoId}`;
+  protected readonly idDoAviso = `${this.idDaDica}-reenvio`;
+  protected readonly avisoDoReenvio = `O arquivo ${SO_VALE_NO_REENVIO}`;
 
   /** A exigência a que os arquivos desta lista atendem. */
   readonly alvo = input.required<AlvoDoEnvio>();
@@ -150,6 +164,20 @@ export class EnvioDoDocumentoComponent {
   readonly situacao = input<SituacaoDaExigencia | null>(null);
   /** Enviar vale enquanto a inscrição não está sendo enviada, inclusive na correção de uma já enviada. */
   readonly podeEnviar = input(true);
+  /** O arquivo é de uma ocorrência que o envio anterior não levou: a tela avisa antes de anexar. */
+  readonly soValeNoReenvio = input(false);
+
+  /** Com o arquivo novo mostrando isso na lista, o aviso do campo fica só na descrição dele. */
+  protected readonly avisoJaEstaNaLista = computed(() =>
+    this.itensDaLista().some((item) => item.fase === 'confirmadoNovo'),
+  );
+
+  protected readonly descricoes = computed(() =>
+    idsDeDescricao(
+      this.quantidadeMinima() > 1 ? this.idDaDica : null,
+      this.soValeNoReenvio() ? this.idDoAviso : null,
+    ),
+  );
 
   protected readonly regras = computed(() =>
     regrasDoArquivo(this.formatos(), this.tamanhoMaximoBytes()),
@@ -337,7 +365,7 @@ type FaseDaVerificacao = Pick<ArquivoEmEnvio, 'fase' | 'mensagem' | 'podeTentarD
 
 const TEXTO_DA_RETIRADA_NA_CORRECAO =
   'Retirado: continua valendo até você enviar a inscrição de novo.';
-const TEXTO_DO_ARQUIVO_NOVO = 'Novo: só vale depois que você enviar a inscrição de novo.';
+const TEXTO_DO_ARQUIVO_NOVO = `Novo: ${SO_VALE_NO_REENVIO}`;
 
 function faseDoArquivo(arquivo: ArquivoEnviado): FaseDaVerificacao {
   if (arquivo.retiradoNaCorrecaoPendente) {
