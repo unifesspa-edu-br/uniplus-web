@@ -12,6 +12,7 @@ export const ENDERECO_DO_DETALHE = `${ENDERECO_DA_FASE}/${CHAMADA_ID}`;
 const PROCESSOS = '/api/selecao/processos-seletivos';
 const CHAMADAS = `/api/ingresso/processos-seletivos/${PROCESSO_ID}/fases/${FASE_ID}/chamadas`;
 const CONVOCACOES = `${CHAMADAS}/${CHAMADA_ID}/convocacoes`;
+export const PRORROGACOES = `${CHAMADAS}/${CHAMADA_ID}/prorrogacoes`;
 
 const PROCESSO = {
   id: PROCESSO_ID,
@@ -44,10 +45,33 @@ const CHAMADA: JsonDaApi<ChamadaDetalhadaDto> = {
   ],
 };
 
+const PRORROGADA = {
+  chamadaId: CHAMADA_ID,
+  numero: 1,
+  fimAnterior: '2027-02-04T21:00:00Z',
+  fimDoEnvio: '2027-02-06T21:00:00Z',
+  prorrogadaEm: '2027-02-03T12:00:00Z',
+};
+
 const MEDICINA = {
   ofertaCursoId: '01960000-0000-7000-0000-00000000aaa1',
   codigo: 'MED',
   nome: 'Medicina (Bacharelado) — Faculdade de Medicina',
+};
+
+/** A chamada como a API a devolve depois do adiamento que o teste faz. */
+const CHAMADA_ADIADA: JsonDaApi<ChamadaDetalhadaDto> = {
+  ...CHAMADA,
+  fimDoEnvio: '2027-02-06T21:00:00Z',
+  adiamentos: [
+    ...CHAMADA.adiamentos,
+    {
+      fimAnterior: '2027-02-04T21:00:00Z',
+      fimNovo: '2027-02-06T21:00:00Z',
+      motivo: 'Chuva forte no campus',
+      adiadoEm: '2027-02-03T12:00:00Z',
+    },
+  ],
 };
 
 function convocacao(posicao: number): JsonDaApi<ConvocacaoDaChamadaDto> {
@@ -80,13 +104,17 @@ function paginaDeConvocados(url: URL): Resposta {
   };
 }
 
-function respostaDe(url: URL): Resposta | null {
+function respostaDe(url: URL, adiada = false): Resposta | null {
   const rotas: Readonly<Record<string, () => Resposta>> = {
     [PROCESSOS]: () => ({ tipo: 'processo-seletivo', corpo: [PROCESSO] }),
     [`${PROCESSOS}/${PROCESSO_ID}`]: () => ({ tipo: 'processo-seletivo', corpo: PROCESSO }),
     [CHAMADAS]: () => ({ tipo: 'chamada-da-fase', corpo: [CHAMADA] }),
-    [`${CHAMADAS}/${CHAMADA_ID}`]: () => ({ tipo: 'chamada-detalhada', corpo: CHAMADA }),
+    [`${CHAMADAS}/${CHAMADA_ID}`]: () => ({
+      tipo: 'chamada-detalhada',
+      corpo: adiada ? CHAMADA_ADIADA : CHAMADA,
+    }),
     [CONVOCACOES]: () => paginaDeConvocados(url),
+    [PRORROGACOES]: () => ({ tipo: 'prorrogacao-da-chamada', corpo: PRORROGADA }),
   };
   return rotas[url.pathname]?.() ?? null;
 }
@@ -102,27 +130,34 @@ function linksDaPagina({ proxima, anterior }: Resposta): Record<string, string> 
 function cabecalhosDeOrigem(pedido: Request): Record<string, string> {
   return {
     'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET, OPTIONS',
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
     'access-control-allow-headers': pedido.headers()['access-control-request-headers'] ?? '*',
     'access-control-expose-headers': 'Link',
   };
 }
 
-async function responder(route: Route): Promise<void> {
+async function responder(route: Route, adiada: boolean): Promise<void> {
   const pedido = route.request();
   const headers = cabecalhosDeOrigem(pedido);
   if (pedido.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-  const resposta = respostaDe(new URL(pedido.url()));
+  const resposta = respostaDe(new URL(pedido.url()), adiada);
   if (resposta === null) return route.fulfill({ status: 404, headers });
   await route.fulfill({
-    status: 200,
+    status: pedido.method() === 'POST' ? 201 : 200,
     headers: { ...headers, ...linksDaPagina(resposta) },
     contentType: `application/vnd.uniplus.${resposta.tipo}.v1+json`,
     body: JSON.stringify(resposta.corpo),
   });
 }
 
-/** Responde às leituras das chamadas; o resto segue para os serviços no ar. */
+/** Responde às leituras e ao adiamento das chamadas; o resto segue para os serviços no ar. */
 export async function simularApiDasChamadas(page: Page): Promise<void> {
-  await page.route((url) => respostaDe(url) !== null, responder);
+  let adiada = false;
+  await page.route(
+    (url) => respostaDe(url) !== null,
+    async (route) => {
+      adiada ||= route.request().method() === 'POST';
+      await responder(route, adiada);
+    },
+  );
 }

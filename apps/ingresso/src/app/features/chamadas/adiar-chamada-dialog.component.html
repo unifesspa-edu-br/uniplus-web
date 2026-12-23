@@ -1,0 +1,48 @@
+<ui-dialog
+  #dialogo
+  [visible]="visivel()"
+  (visibleChange)="aoMudarAVisibilidade($event)"
+  heading="Adiar o fim do envio"
+  [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
+>
+  <form [id]="idDoCorpo" [formGroup]="formulario" (ngSubmit)="adiar()" novalidate>
+    <ui-recusa-no-dialogo [recusa]="recusa()" [complemento]="pedido().aviso()" />
+    <p>Fim atual do envio: {{ instante(fimAtual()) }}, horário de Belém.</p>
+    <ui-campo-de-data-e-hora
+      rotulo="Novo fim do envio"
+      [controle]="formulario.controls.fim"
+      [obrigatorio]="true"
+      [erro]="erroDoFim()"
+    />
+    <ui-textarea
+      fieldLabel="Motivo do adiamento"
+      hint="Até 500 caracteres. Não escreva dados pessoais."
+      formControlName="motivo"
+      [isRequired]="true"
+      [invalid]="erroDoMotivo() !== ''"
+      [errorMessage]="erroDoMotivo()"
+    />
+  </form>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      class="btn btn--primary"
+      [attr.form]="idDoCorpo"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedido().retido() ? 'Repetir envio' : 'Adiar' }}
+    </button>
+  </ng-container>
+</ui-dialog>

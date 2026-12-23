@@ -3,6 +3,7 @@ import { horizontalOverflow, mockPermissoesEfetivas, runAxeWcagAA } from '@unipl
 import {
   ENDERECO_DA_FASE,
   ENDERECO_DO_DETALHE,
+  PRORROGACOES,
   simularApiDasChamadas,
 } from '../support/api-das-chamadas';
 
@@ -101,5 +102,32 @@ test.describe('chamadas do Ingresso', () => {
 
     await page.goto('/chamadas');
     await expect(page).toHaveURL(/acesso-negado/);
+  });
+
+  test('adia o fim do envio por teclado, com o pedido no horário de Belém', async ({ page }) => {
+    await page.clock.setFixedTime('2027-02-03T12:00:00Z');
+    await mockPermissoesEfetivas(page, [...PERMISSOES_DA_CONSULTA, 'ingresso:chamadas:publicar']);
+    await page.goto(ENDERECO_DO_DETALHE);
+
+    await tabularAte(page, page.getByRole('button', { name: 'Adiar o fim do envio' }));
+    await page.keyboard.press('Enter');
+    const dialogo = page.getByRole('dialog', { name: 'Adiar o fim do envio' });
+    await expect(dialogo).toBeVisible();
+    await semViolacoes(page);
+    await dialogo.getByLabel('Novo fim do envio').fill('2027-02-06T18:00');
+    await dialogo.getByLabel('Motivo do adiamento').fill('Chuva forte no campus');
+    const pedido = page.waitForRequest(
+      (requisicao) => requisicao.method() === 'POST' && requisicao.url().endsWith(PRORROGACOES),
+    );
+    await tabularAte(page, dialogo.getByRole('button', { name: 'Adiar', exact: true }));
+    await page.keyboard.press('Enter');
+
+    expect((await pedido).postDataJSON()).toEqual({
+      fimDoEnvio: '2027-02-06T18:00:00-03:00',
+      motivo: 'Chuva forte no campus',
+    });
+    expect((await pedido).headers()['idempotency-key']).toBeTruthy();
+    await expect(dialogo).toBeHidden();
+    await expect(page.getByRole('cell', { name: 'Chuva forte no campus' })).toBeVisible();
   });
 });
