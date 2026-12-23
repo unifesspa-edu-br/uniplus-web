@@ -20,6 +20,15 @@ export interface CadastroDosArquivos {
   readonly avaliacaoId: string;
 }
 
+/** Por que esperar, conforme o que foi pedido e se o arquivo é deste documento. */
+const AGUARDE: Readonly<Record<FormaDeEntregaDoArquivo, readonly [string, string]>> = {
+  ParaVer: [AGUARDE_ARQUIVO, AGUARDE_OUTRO_ARQUIVO],
+  ParaBaixar: [
+    'Aguarde: o download deste arquivo está sendo preparado.',
+    'Aguarde o download do outro arquivo começar.',
+  ],
+};
+
 let semente = 0;
 
 @Component({
@@ -101,10 +110,8 @@ export class ArquivosDoDocumentoComponent {
   protected readonly tamanho = formatarTamanhoDeArquivo;
 
   protected nome(forma: FormaDeEntregaDoArquivo, arquivo: string): string {
-    const doDocumento = `${arquivo} de ${this.documento()}`;
-    return forma === 'ParaVer'
-      ? `Abrir ${doDocumento} (abre em nova aba)`
-      : `Baixar ${doDocumento}`;
+    const acao = forma === 'ParaVer' ? 'Abrir' : 'Baixar';
+    return `${acao} ${arquivo} de ${this.documento()} (abre em nova aba)`;
   }
 
   protected emCurso(arquivoId: string, forma: FormaDeEntregaDoArquivo): boolean {
@@ -114,10 +121,13 @@ export class ArquivosDoDocumentoComponent {
 
   /** Por que os botões desta lista não podem ser usados agora; nulo quando podem. */
   protected motivo(): string | null {
-    const abrindo = this.abertura.abrindo()?.arquivoId ?? null;
+    const abrindo = this.abertura.abrindo();
     if (abrindo === null) return null;
-    const desteDocumento = this.arquivos().some((arquivo) => arquivo.arquivoId === abrindo);
-    return desteDocumento ? AGUARDE_ARQUIVO : AGUARDE_OUTRO_ARQUIVO;
+    const [deste, doOutro] = AGUARDE[abrindo.forma];
+    const desteDocumento = this.arquivos().some(
+      (arquivo) => arquivo.arquivoId === abrindo.arquivoId,
+    );
+    return desteDocumento ? deste : doOutro;
   }
 
   protected pedir(arquivoId: string, forma: FormaDeEntregaDoArquivo): void {

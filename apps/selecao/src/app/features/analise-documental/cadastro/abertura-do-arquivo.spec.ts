@@ -5,7 +5,7 @@ import { CadastroNaTela, URL_DO_CADASTRO } from './cadastro.testing';
 const URL_DO_ACESSO = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=ParaVer`;
 const URL_PARA_BAIXAR = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=ParaBaixar`;
 const NOME = 'Abrir Arquivo 1 de Comprovante de renda (abre em nova aba)';
-const BAIXAR = 'Baixar Arquivo 1 de Comprovante de renda';
+const BAIXAR = 'Baixar Arquivo 1 de Comprovante de renda (abre em nova aba)';
 const ENDERECO = 'https://armazenamento.invalid/q1';
 
 function abaFalsa() {
@@ -54,6 +54,9 @@ describe('abertura dos arquivos do cadastro', () => {
 
     expect(tela.botao(NOME).getAttribute('aria-disabled')).toBe('true');
     expect(tela.botao(BAIXAR).getAttribute('aria-busy')).toBe('true');
+    expect(tela.motivoDo(tela.botao(BAIXAR))).toBe(
+      'Aguarde: o download deste arquivo está sendo preparado.',
+    );
     tela.botao(NOME).click();
     tela.http.expectOne(URL_PARA_BAIXAR).flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
     await tela.assentar();
