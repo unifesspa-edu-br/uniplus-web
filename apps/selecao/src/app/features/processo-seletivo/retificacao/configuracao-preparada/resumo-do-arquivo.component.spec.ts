@@ -92,7 +92,11 @@ describe('Resumo do arquivo', () => {
   it('mostra os nomes do cadastro, os totais e fecha só a lista longa', () => {
     const { tela, listas } = montar();
     const [fases, incluidos, retirados, bancas] = listas();
-    expect(fases).toEqual({ titulo: 'Incluídas: 1', aberta: true, itens: ['Habilitação'] });
+    expect(fases).toEqual({
+      titulo: 'Incluídas: 1',
+      aberta: true,
+      itens: ['Habilitação: sem data definida'],
+    });
     expect(incluidos.titulo).toBe('Incluídos: 11');
     expect(incluidos.aberta).toBe(false);
     expect(incluidos.itens).toHaveLength(11);
@@ -135,6 +139,28 @@ describe('Resumo do arquivo', () => {
     const semPreenchimento = montar().tela.textContent;
     expect(semPreenchimento).not.toContain(frase);
     expect(semPreenchimento).toContain('Ordem de remanejamento');
+  });
+
+  it('mostra a ordem de ocupação do arquivo com código e nome, só quando ela muda', () => {
+    const distribuicaoVagas = [{ modalidades: [{ codigo: 'AC', nome: 'Ampla concorrência' }] }];
+    const preenchimentoDasVagas = { ordemDeOcupacao: ['AC', 'NOVA'] };
+    const comOrdem = { ...arquivo, preenchimentoDasVagas } as unknown as DocumentoDaConfiguracao;
+    const abrir = (dados: object) =>
+      edicao.abrir({
+        ...baseDaRetificacao(),
+        documento: {
+          ...publicado,
+          distribuicaoVagas,
+          ...dados,
+        } as unknown as DocumentoDaConfiguracao,
+      });
+    const nomesDaOrdem = () =>
+      [...montar(comOrdem).tela.querySelectorAll('ol li')].map((item) => item.textContent?.trim());
+
+    abrir({});
+    expect(nomesDaOrdem()).toEqual(['AC — Ampla concorrência', 'NOVA']);
+    abrir({ preenchimentoDasVagas });
+    expect(nomesDaOrdem()).toEqual([]);
   });
 
   it('diz que nada entra nem sai quando o arquivo repete a versão publicada', () => {

@@ -33,6 +33,7 @@ const publicado = {
     ],
   },
 } as unknown as DocumentoDaConfiguracao;
+const formaDaSessao = { forma: 'PRESENCIAL', local: 'Prédio Exemplo, sala 1' };
 const arquivo = {
   ...publicado,
   versao: undefined,
@@ -50,7 +51,12 @@ const arquivo = {
           },
         ],
       },
-      { chave: 'chave-habilitacao', tipoFaseCodigo: 'HABILITACAO', inicio: '2027-02-01T03:00:00Z' },
+      {
+        chave: 'chave-habilitacao',
+        tipoFaseCodigo: 'HABILITACAO',
+        inicio: '2027-01-29T15:00:00Z',
+        fim: '2027-03-13T02:59:59Z',
+      },
     ],
   },
   etapas: [
@@ -59,8 +65,8 @@ const arquivo = {
       nome: 'Análise documental',
       faseChave: 'chave-habilitacao',
       bancas: [
-        { chave: 'chave-1', tipoBancaCodigo: 'BANCA_ANALISE' },
-        { chave: 'chave-2', tipoBancaCodigo: 'BANCA_ANALISE' },
+        { chave: 'chave-1', tipoBancaCodigo: 'BANCA_ANALISE', formaDaSessao },
+        { chave: 'chave-2', tipoBancaCodigo: 'BANCA_ANALISE', formaDaSessao },
       ],
     },
   ],
@@ -109,7 +115,7 @@ describe('Resumo do arquivo na página de retificação', () => {
       ...(pagina.nativeElement as HTMLElement).querySelectorAll(
         ['p', 'summary', 'li'].map((item) => `${seletor} ${item}`).join(),
       ),
-    ].map((item) => item.textContent?.trim());
+    ].map((item) => item.textContent?.trim().replace(/\s+/g, ' '));
 
   it.each(['sel-carregar-configuracao-preparada', 'sel-confirmacao-da-retificacao'])(
     'mostra em %s o que muda pelo nome',
@@ -118,16 +124,17 @@ describe('Resumo do arquivo na página de retificação', () => {
         'O que o arquivo muda na versão publicada',
         'Fases',
         'Incluídas: 1',
-        'Habilitação',
+        'Habilitação: 29/01/2027 às 12:00 a 12/03/2027',
         'Etapas',
         'Incluídas: 1',
-        'Análise documental — fase Habilitação',
+        'Análise documental — fase Habilitação, sem data própria',
         'Documentos exigidos',
         'Incluídos: 1',
         'RG — fase Habilitação',
         'Bancas',
         'Incluídas: 2',
-        'Banca de análise, etapa Análise documental: 2 incluídas',
+        'Banca de análise, etapa Análise documental: 2 incluídas Sessão presencial, local: Prédio Exemplo, sala 1',
+        'Sessão presencial, local: Prédio Exemplo, sala 1',
       ]);
     },
   );
@@ -136,7 +143,7 @@ describe('Resumo do arquivo na página de retificação', () => {
     expect(texto('sel-resumo-das-datas-alteradas')).toContain('Fase: Inscrição — fim');
     expect(linhas('sel-resumo-das-bancas-alteradas')).toContain(
       'Banca de análise, fase Inscrição: alterada: ' +
-        'modalidades da convocação de todas para somente Ampla concorrência',
+        'modalidades atendidas: antes, todas; agora, MODALIDADE_A — Ampla concorrência, a única do processo',
     );
     expect(texto('sel-resumo-das-bancas-alteradas')).not.toContain('incluída');
   });
@@ -145,7 +152,7 @@ describe('Resumo do arquivo na página de retificação', () => {
     const publicacao = pagina.debugElement.injector.get(PublicacaoDaRetificacao);
     expect(publicacao.nomeDoCampo('/cronograma/fases/1/inicio')).toBe('Fase Habilitação, início');
     expect((pagina.nativeElement as HTMLElement).textContent).not.toMatch(
-      /chave-|HABILITACAO|BANCA_ANALISE|TIPO_RG|MODALIDADE_A/,
+      /chave-|HABILITACAO|BANCA_ANALISE|TIPO_RG/,
     );
   });
 

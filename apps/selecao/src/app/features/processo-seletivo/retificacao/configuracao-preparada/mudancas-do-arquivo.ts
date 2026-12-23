@@ -3,7 +3,10 @@ import type {
   DocumentoDaConfiguracaoBanca,
   DocumentoDaConfiguracaoExigencia,
 } from '@uniplus/shared-data/selecao';
-import { diferencasDasBancas } from '../bancas/diferencas-das-bancas';
+import { descricaoDaSessao } from '../../wizard/shared/bancas/descricao-da-sessao';
+import { diferencasDasBancas, type DiferencaDasBancas } from '../bancas/diferencas-das-bancas';
+import { periodoLegivel } from '../data-legivel-da-retificacao';
+import { encontrarParte, listarDatas, type ParteDaData } from '../datas-da-retificacao';
 import { identidadeDaParte } from '../identidade-da-parte';
 import { SEM_NOME_NO_CATALOGO } from '../nome-da-fase';
 import { nomeDoFormulario } from '../nome-do-formulario';
@@ -17,6 +20,8 @@ type Etapa = NonNullable<Documento['etapas']>[number];
 export interface SituacaoNoArquivo {
   readonly nome: string;
   readonly itens: readonly string[];
+  /** O que se escreve abaixo de cada item, na mesma ordem deles. */
+  readonly detalhes?: readonly (readonly string[])[];
   /** Passa do número de linhas quando uma linha reúne várias bancas. */
   readonly total: number;
 }
@@ -28,6 +33,11 @@ export interface GrupoDeMudancas {
 export interface NomesDosCadastros {
   readonly exigencia: (exigencia: DocumentoDaConfiguracaoExigencia) => string;
   readonly banca: (banca: DocumentoDaConfiguracaoBanca | undefined) => string;
+}
+
+interface BancaNoResumo {
+  readonly nome: string;
+  readonly sessao: string | undefined;
 }
 
 interface Comparacao<T> {
@@ -73,9 +83,24 @@ function mudancasDasFases(publicado: Documento, arquivo: Documento): SituacaoNoA
       ? `Fase ${SEM_NOME_NO_CATALOGO}`
       : identidadeDaParte('fase', fase).nome;
   return [
-    situacao('Incluídas', novos(fases).map(nome)),
+    situacao('Incluídas', novos(fases).map(comPeriodo(arquivo, 'fase', nome))),
     situacao('Retiradas', retirados(fases).map(nome)),
   ];
+}
+
+/** A etapa sem data acontece dentro da fase dela, o que é comum; a fase é que precisa de data. */
+function comPeriodo<T extends { chave: string }>(
+  arquivo: Documento,
+  parte: ParteDaData,
+  nome: (item: T) => string,
+): (item: T) => string {
+  const datas = listarDatas(arquivo);
+  return (item) => {
+    const periodo = encontrarParte({ parte, chave: item.chave }, datas);
+    if (parte === 'etapa' && !periodo?.inicio && !periodo?.fim)
+      return `${nome(item)}, sem data própria`;
+    return `${nome(item)}: ${periodoLegivel(periodo?.inicio, periodo?.fim)}`;
+  };
 }
 
 function mudancasDasEtapas(publicado: Documento, arquivo: Documento): SituacaoNoArquivo[] {
@@ -87,7 +112,7 @@ function mudancasDasEtapas(publicado: Documento, arquivo: Documento): SituacaoNo
   const nome = (documento: Documento) => (etapa: Etapa) =>
     `${nomeDaEtapa(etapa)} — fase ${nomeDaFaseDaEtapa(documento, etapa)}`;
   return [
-    situacao('Incluídas', novos(etapas).map(nome(arquivo))),
+    situacao('Incluídas', novos(etapas).map(comPeriodo(arquivo, 'etapa', nome(arquivo)))),
     situacao('Retiradas', retirados(etapas).map(nome(publicado))),
     situacao('Mudam de fase', mudancasDeFase(publicado, arquivo)),
   ];
@@ -189,11 +214,10 @@ function mudancasDasBancas(
 ): SituacaoNoArquivo[] {
   const diferencas = diferencasDasBancas(publicado, arquivo);
   const lista = (procurado: 'incluida' | 'retirada') =>
-    diferencas
-      .filter(({ estado }) => estado === procurado)
-      .map(({ banca, parte }) => `${nomes.banca(banca)}, ${parte.tipo} ${parte.nome}`);
+    diferencas.flatMap((item) => (item.estado === procurado ? [bancaNoResumo(item, nomes)] : []));
+  const incluidas = lista('incluida');
   return [
-    situacaoDasBancas('Incluídas', lista('incluida')),
+    { ...situacaoDasBancas('Incluídas', incluidas), detalhes: sessoesDasBancas(incluidas) },
     situacaoDasBancas('Retiradas', lista('retirada')),
   ];
 }
@@ -202,11 +226,39 @@ function situacao(nome: string, itens: readonly string[]): SituacaoNoArquivo {
   return { nome, itens, total: itens.length };
 }
 
+function bancaNoResumo(
+  { banca, parte }: DiferencaDasBancas,
+  nomes: NomesDosCadastros,
+): BancaNoResumo {
+  const sessao = banca?.formaDaSessao;
+  return {
+    nome: `${nomes.banca(banca)}, ${parte.tipo} ${parte.nome}`,
+    sessao: sessao?.forma ? descricaoDaSessao(sessao) : undefined,
+  };
+}
+
 /** Várias bancas do mesmo tipo no mesmo lugar têm o mesmo nome: a linha sai uma vez, com o total. */
-function situacaoDasBancas(nome: string, bancas: readonly string[]): SituacaoNoArquivo {
-  const itens = [...new Set(bancas)].map((banca) => {
-    const quantidade = bancas.filter((outra) => outra === banca).length;
-    return quantidade === 1 ? banca : `${banca}: ${quantidade} ${nome.toLocaleLowerCase('pt-BR')}`;
-  });
+function situacaoDasBancas(nome: string, bancas: readonly BancaNoResumo[]): SituacaoNoArquivo {
+  const itens = porNome(bancas).map(([banca, { length }]) =>
+    length === 1 ? banca : `${banca}: ${length} ${nome.toLocaleLowerCase('pt-BR')}`,
+  );
   return { nome, itens, total: bancas.length };
+}
+
+/** A forma e o local da sessão, uma vez por local; o total só aparece quando não vale para todas. */
+function sessoesDasBancas(bancas: readonly BancaNoResumo[]): string[][] {
+  return porNome(bancas).map(([, iguais]) => {
+    const sessoes = iguais.flatMap(({ sessao }) => sessao ?? []);
+    return [...new Set(sessoes)].map((sessao) => {
+      const quantidade = sessoes.filter((outra) => outra === sessao).length;
+      const texto = sessao.charAt(0).toLocaleUpperCase('pt-BR') + sessao.slice(1);
+      if (quantidade === iguais.length) return texto;
+      return `${texto} (${quantidade} ${quantidade === 1 ? 'banca' : 'bancas'})`;
+    });
+  });
+}
+
+function porNome(bancas: readonly BancaNoResumo[]): [string, readonly BancaNoResumo[]][] {
+  const nomes = [...new Set(bancas.map(({ nome }) => nome))];
+  return nomes.map((nome) => [nome, bancas.filter((banca) => banca.nome === nome)]);
 }

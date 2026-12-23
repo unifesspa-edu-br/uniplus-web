@@ -27,7 +27,10 @@ const arquivo = {
     },
   ],
   documentosExigidos: {
-    exigencias: [{ chave: 'rg', tipoDocumentoCodigo: 'TIPO_RG', faseChave: 'habilitacao' }],
+    exigencias: [
+      { chave: 'rg', tipoDocumentoCodigo: 'TIPO_RG', faseChave: 'habilitacao' },
+      { chave: 'laudo', tipoDocumentoCodigo: 'TIPO_LAUDO', faseChave: 'fase-inexistente' },
+    ],
   },
 } as unknown as DocumentoDaConfiguracao;
 const ORIENTACAO = 'Corrija o arquivo e carregue de novo.';
@@ -39,7 +42,10 @@ describe('Recusas do envio com o arquivo em uso', () => {
     pagina = await abrirPaginaParaOArquivo(publicado, {
       fases: [{ codigo: 'HABILITACAO', nome: 'Habilitação' }],
       bancas: [{ codigo: { codigo: 'ANALISE', rotulo: 'Banca de análise' } }],
-      documentos: [{ codigo: 'TIPO_RG', nome: 'RG' }],
+      documentos: [
+        { codigo: 'TIPO_RG', nome: 'RG' },
+        { codigo: 'TIPO_LAUDO', nome: 'Laudo' },
+      ],
     });
     await pagina.carregar(arquivo);
     pagina.conferencias();
@@ -74,6 +80,18 @@ describe('Recusas do envio com o arquivo em uso', () => {
     expect(resumo.textContent).toContain(ORIENTACAO);
     expect(resumo.querySelector('button, a[href^="#"]')).toBeNull();
     expect(document.activeElement).toBe(resumo);
+  });
+
+  it('diz que a fase citada pelo documento não existe no arquivo', async () => {
+    const resumo = await recusar([
+      { field: '/documentosExigidos/exigencias/1/faseChave', code: 'f', message: 'Não encontrada' },
+    ]);
+    const nome = 'Laudo — a fase indicada não existe no arquivo';
+    expect(resumo.querySelector('li p')?.textContent?.trim()).toBe(
+      `Ponto do documento: Documento exigido: ${nome}`,
+    );
+    expect(pagina.tela.querySelector('sel-resumo-do-arquivo')?.textContent).toContain(nome);
+    expect(pagina.tela.textContent).not.toMatch(/fase-inexistente|fase sem nome/);
   });
 
   it('não pede para corrigir o arquivo quando a recusa é do que se preenche na tela', async () => {
