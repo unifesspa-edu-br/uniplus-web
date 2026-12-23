@@ -19,6 +19,7 @@
   [prazoDaAlteracaoEncerrado]="leitura.prazoDaAlteracaoEncerrado()"
   [titulosDosFormularios]="formularios()"
   [semConfirmacao]="leitura.estado() === 'pronto' && leitura.motivoDoRecarregar() === 'incerta'"
+  [focoDoLink]="leitura.aceitaEnvio() ? focoDoLink() : 'livre'"
 />
 
 <ui-falha-de-leitura titulo="Não foi possível abrir a inscrição" [leitura]="acompanhamento" />

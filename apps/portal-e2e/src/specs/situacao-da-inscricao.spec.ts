@@ -12,7 +12,7 @@ import {
   motivoInformado,
   simularMinhasInscricoes,
 } from '../support/minhas-inscricoes-simuladas';
-import { inscricao } from '../support/inscricao-para-refluxo';
+import { abrirInscricaoParaRefluxo, inscricao } from '../support/inscricao-para-refluxo';
 
 const ID = inscricaoSimulada().inscricaoId;
 const URL_DO_COMPROVANTE = `/inscricao/comprovante/${ID}/7`;
@@ -67,6 +67,20 @@ test('mostra o último envio após recarga e navegação interna sem enviar nova
     ...antes,
     local: { ...antes.local, 'uniplus.portal.inscricao-lista-visao': 'lista' },
   });
+});
+
+test('o link do envio termina no botão, e não no aviso da inscrição enviada', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await abrirInscricaoParaRefluxo(page, true);
+  // Só o fragmento muda, e o navegador não recarregaria a página sozinho.
+  await page.goto(`/inscricao/${PROCESSO_SIMULADO_ID}#enviar-inscricao`);
+  await page.reload();
+  const botao = page.getByRole('button', { name: 'Reenviar inscrição' });
+  await expect(botao).toBeFocused();
+  await expect(botao).toBeInViewport();
+  await expect(page.getByRole('group', { name: 'Situação da inscrição' })).toContainText(
+    'Inscrição enviada',
+  );
 });
 
 test('avisa que o rascunho não foi enviado após o prazo', async ({ page }) => {
