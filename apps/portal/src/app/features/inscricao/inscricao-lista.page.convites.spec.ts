@@ -8,7 +8,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { observarAvisos } from '@uniplus/shared-testing';
 
-import { CONVOCACAO, OUTRA_CONVOCACAO } from './convocacao/convocacao.testing';
+import { ABERTO, CONVOCACAO, OUTRA_CONVOCACAO } from './convocacao/convocacao.testing';
 import { CenarioDaListaDeInscricoes, INSCRICOES, inscricao } from './inscricao-lista.page.testing';
 
 const FALHA = apiFailure(
@@ -104,6 +104,28 @@ describe('InscricaoListaPage — convites da convocação', () => {
       await cenario.assentar();
 
       expect(avisos).toEqual([AVISO_DO_P3]);
+    });
+
+    const comPedidos = (convocacao: ConvocacaoDaInscricaoDto, itensAReenviar: number) => ({
+      ...convocacao,
+      formularios: [{ ...ABERTO, itensComPedidoDeReenvio: 3, itensAReenviar }],
+    });
+
+    it.each([
+      ['1 item', [comPedidos(CONVOCACAO, 1)]],
+      ['3 itens', [comPedidos(CONVOCACAO, 1), comPedidos(OUTRA_CONVOCACAO, 2)]],
+    ])('diz também que a análise pediu o reenvio de %s', async (quantidade, convocacoes) => {
+      responder('p2', convocacoes);
+      await cenario.assentar();
+
+      expect(avisos).toEqual([`${AVISO_DO_P2} A análise pediu o reenvio de ${quantidade}.`]);
+    });
+
+    it('com os pedidos já atendidos, anuncia só a convocação', async () => {
+      responder('p2', [comPedidos(CONVOCACAO, 0)]);
+      await cenario.assentar();
+
+      expect(avisos).toEqual([AVISO_DO_P2]);
     });
 
     it('quem não foi convocado não ouve nada', async () => {

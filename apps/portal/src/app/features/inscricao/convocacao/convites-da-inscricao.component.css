@@ -37,6 +37,7 @@
   border-block-start: 1px solid var(--border-subtle);
 }
 
+.convite > ui-alert,
 .convite > ui-lista-de-dados {
   inline-size: 100%;
 }
