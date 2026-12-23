@@ -18,7 +18,7 @@ const ACEITA_JSON = new HttpHeaders({ Accept: 'application/json' });
 
 /**
  * Cliente da composição de uma banca do processo publicado: ler quem a integra, montar, confirmar
- * com a portaria, revogar e registrar a substituição da presidência.
+ * com a portaria, revogar e registrar a substituição de titulares.
  *
  * Os comandos que criam ou mudam a composição recebem o contexto com a chave de idempotência; só a
  * retirada de quem ainda está em montagem não a leva.
@@ -114,7 +114,7 @@ export class ComposicaoDasBancasApi {
     );
   }
 
-  /** POST `…/substituicoes` — registra quem substitui a presidência, por período e motivo. */
+  /** POST `…/substituicoes` — registra quem substitui um titular, por período e motivo. */
   registrarSubstituicao(
     local: LocalDaBanca,
     pedido: PedidoDeSubstituicao,

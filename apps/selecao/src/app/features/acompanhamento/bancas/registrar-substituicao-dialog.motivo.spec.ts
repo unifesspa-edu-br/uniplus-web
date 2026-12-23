@@ -12,14 +12,14 @@ import {
   escrever,
   provedoresDosDialogos,
 } from './dialogos.testing';
-import { SubstituirPresidenciaDialogComponent } from './substituir-presidencia-dialog.component';
-type DialogoDeInclusao = ComponentFixture<SubstituirPresidenciaDialogComponent>;
+import { RegistrarSubstituicaoDialogComponent } from './registrar-substituicao-dialog.component';
+type DialogoDeSubstituicao = ComponentFixture<RegistrarSubstituicaoDialogComponent>;
 const COMPOSICAO = composicao([
   designacao({ designacaoId: 'a', nome: 'Betina Teste', ...PRESIDENCIA }),
   designacao({ designacaoId: 'b', nome: 'Caio Teste', ...VICE }),
 ]);
 async function criar() {
-  const fixture = TestBed.createComponent(SubstituirPresidenciaDialogComponent);
+  const fixture = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
   fixture.componentRef.setInput('local', LOCAL_DA_FASE);
   fixture.componentRef.setInput('composicao', COMPOSICAO);
   fixture.componentInstance.aberto.set(true);
@@ -27,12 +27,12 @@ async function criar() {
   await assentar(fixture);
   return fixture;
 }
-async function abrirDialogoDeInclusao() {
+async function abrirDialogoDeSubstituicao() {
   TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
   const http = TestBed.inject(HttpTestingController);
   return { fixture: await criar(), http };
 }
-async function preencherInclusao(fixture: DialogoDeInclusao, _http: HttpTestingController) {
+async function preencherSubstituicao(fixture: DialogoDeSubstituicao, _http: HttpTestingController) {
   await escolher(fixture, 'Quem será substituído', 'a');
   await escolher(fixture, 'Quem substitui', 'b');
   await escrever(fixture, 'Início da substituição', '2027-03-01T08:00');
@@ -40,7 +40,7 @@ async function preencherInclusao(fixture: DialogoDeInclusao, _http: HttpTestingC
   await escrever(fixture, 'Motivo', 'Licença');
 }
 
-function botao(fixture: DialogoDeInclusao, texto: string): HTMLButtonElement {
+function botao(fixture: DialogoDeSubstituicao, texto: string): HTMLButtonElement {
   const botoes = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
   const encontrado = botoes.find((item) => item.textContent?.includes(texto));
   if (!encontrado) throw new Error(`Botão não encontrado: ${texto}`);
@@ -65,8 +65,8 @@ function descricao(elemento: Element): string {
 }
 
 async function enviando() {
-  const dialogo = await abrirDialogoDeInclusao();
-  await preencherInclusao(dialogo.fixture, dialogo.http);
+  const dialogo = await abrirDialogoDeSubstituicao();
+  await preencherSubstituicao(dialogo.fixture, dialogo.http);
   await clicar(dialogo.fixture, 'Registrar substituição');
   const req = dialogo.http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/substituicoes`);
   return { ...dialogo, req };
@@ -89,15 +89,13 @@ describe('Motivos de indisponibilidade na substituição', () => {
     expect(cancelar.getAttribute('aria-describedby')).toBe(
       elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
     );
-    expect(descricao(cancelar)).toContain(
-      'Aguarde o registro da substituição da presidência terminar.',
-    );
+    expect(descricao(cancelar)).toContain('Aguarde o registro da substituição terminar.');
     cancelar.click();
     expect(fixture.componentInstance.aberto()).toBe(true);
   });
 
   it('permite cancelar fora do envio', async () => {
-    const { fixture } = await abrirDialogoDeInclusao();
+    const { fixture } = await abrirDialogoDeSubstituicao();
     const cancelar = botao(fixture, 'Cancelar');
     expect(cancelar.hasAttribute('aria-disabled')).toBe(false);
     expect(cancelar.hasAttribute('aria-describedby')).toBe(false);
@@ -106,31 +104,27 @@ describe('Motivos de indisponibilidade na substituição', () => {
   });
 
   it('descreve o botão principal somente enquanto ocupado', async () => {
-    const { fixture, http } = await abrirDialogoDeInclusao();
+    const { fixture, http } = await abrirDialogoDeSubstituicao();
     const principal = botao(fixture, 'Registrar substituição');
     expect(principal.hasAttribute('aria-describedby')).toBe(false);
-    await preencherInclusao(fixture, http);
+    await preencherSubstituicao(fixture, http);
     await clicar(fixture, 'Registrar substituição');
     http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/substituicoes`);
     expect(principal.getAttribute('aria-describedby')).toBe(
       elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
     );
-    expect(descricao(principal)).toContain(
-      'Aguarde o registro da substituição da presidência terminar.',
-    );
+    expect(descricao(principal)).toContain('Aguarde o registro da substituição terminar.');
   });
 
   it('nomeia e descreve o grupo durante o envio', async () => {
     const { fixture } = await enviando();
     const grupo = elemento<HTMLFieldSetElement>(fixture.nativeElement as HTMLElement, 'fieldset');
     expect(grupo.getAttribute('role')).not.toBe('none');
-    expect(grupo.querySelector('legend')?.textContent).toBe('Dados da substituição da presidência');
+    expect(grupo.querySelector('legend')?.textContent).toBe('Dados da substituição');
     expect(grupo.getAttribute('aria-describedby')).toBe(
       elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
     );
-    expect(descricao(grupo)).toContain(
-      'Aguarde o registro da substituição da presidência terminar.',
-    );
+    expect(descricao(grupo)).toContain('Aguarde o registro da substituição terminar.');
   });
 
   it('explica a resposta incerta antes do grupo', async () => {
@@ -183,14 +177,12 @@ describe('Motivos de indisponibilidade na substituição', () => {
     expect(principal.getAttribute('aria-describedby')).toBe(
       elemento(fixture.nativeElement, '[aria-label=Fechar]').getAttribute('aria-describedby'),
     );
-    expect(descricao(principal)).toContain(
-      'Aguarde o registro da substituição da presidência terminar.',
-    );
+    expect(descricao(principal)).toContain('Aguarde o registro da substituição terminar.');
   });
 
   it('preserva a identidade e o foco do botão durante o envio', async () => {
-    const { fixture, http } = await abrirDialogoDeInclusao();
-    await preencherInclusao(fixture, http);
+    const { fixture, http } = await abrirDialogoDeSubstituicao();
+    await preencherSubstituicao(fixture, http);
     const principal = botao(fixture, 'Registrar substituição');
     principal.focus();
     await clicar(fixture, 'Registrar substituição');
@@ -200,8 +192,8 @@ describe('Motivos de indisponibilidade na substituição', () => {
   });
 
   it('não repete ids com dois diálogos', async () => {
-    await abrirDialogoDeInclusao();
-    const outro = TestBed.createComponent(SubstituirPresidenciaDialogComponent);
+    await abrirDialogoDeSubstituicao();
+    const outro = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
     outro.componentRef.setInput('local', LOCAL_DA_FASE);
     outro.componentRef.setInput('composicao', COMPOSICAO);
     outro.componentInstance.aberto.set(true);

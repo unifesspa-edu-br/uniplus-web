@@ -84,3 +84,38 @@ export const PRESIDENCIA = {
 export const VICE = {
   funcao: { codigo: FuncaoNaBancaCodigo.VICE_PRESIDENCIA, rotulo: 'Vice-presidência' },
 } as const;
+
+export const SUPLENTE = {
+  titularidade: { codigo: TitularidadeNaBancaCodigo.SUPLENTE, rotulo: 'Suplente' },
+} as const;
+
+/** De 08/02 a 10/02 em Belém, período ainda por vir na hora da consulta das composições de teste. */
+export const PERIODO_DA_SUBSTITUICAO = {
+  iniciadaEm: '2027-02-08T11:00:00Z',
+  encerradaEm: '2027-02-10T21:00:00Z',
+} as const;
+
+export function substituicao(
+  id: string,
+  substituidaId: string,
+  substitutaId: string,
+  periodo: Partial<Pick<SubstituicaoNaBancaDto, 'iniciadaEm' | 'encerradaEm'>> = {},
+): SubstituicaoNaBancaDto {
+  return {
+    id,
+    designacaoSubstituidaId: substituidaId,
+    designacaoSubstitutaId: substitutaId,
+    ...PERIODO_DA_SUBSTITUICAO,
+    registradaEm: '2027-01-20T11:00:00Z',
+    ...periodo,
+  };
+}
+
+/** Marlene preside, Diogo é o vice, Renato é integrante e Isabella e Sofia são suplentes. */
+export const BANCA_COM_SUPLENTES: readonly DesignacaoDaComposicaoDto[] = [
+  designacao({ designacaoId: 'marlene', nome: 'Marlene Teste', ...PRESIDENCIA }),
+  designacao({ designacaoId: 'diogo', nome: 'Diogo Teste', ...VICE }),
+  designacao({ designacaoId: 'renato', nome: 'Renato Teste' }),
+  designacao({ designacaoId: 'isabella', nome: 'Isabella Teste', ...SUPLENTE }),
+  designacao({ designacaoId: 'sofia', nome: 'Sofia Teste', ...SUPLENTE }),
+];

@@ -23,7 +23,7 @@
       "
       (click)="registrarSubstituicao()"
     >
-      Registrar substituição da presidência
+      Registrar substituição
     </button>
   </div>
   @if (bloqueioConfirmacao.motivo(); as motivoDaConfirmacao) {
@@ -46,6 +46,40 @@
       (por substituição registrada)
     }
   </p>
+}
+
+<div class="integrantes__avisos" role="status">
+  @if (semVice()) {
+    <div class="alert alert--info">
+      <span class="alert__icon" aria-hidden="true">i</span>
+      <div class="alert__body">
+        <p class="alert__msg">
+          A banca não tem vice disponível: enquanto a presidência estiver ausente, ninguém preside
+          até a unidade trocar a designação.
+        </p>
+      </div>
+    </div>
+  }
+  @if (lugarDoVice(); as falta) {
+    <div class="alert alert--warning">
+      <span class="alert__icon" aria-hidden="true">!</span>
+      <div class="alert__body">
+        <p class="alert__msg">
+          Falta registrar quem ocupa o lugar do vice. {{ falta.vice.nome ?? semNome }} substitui a
+          presidência, e o lugar de vice está sem substituto de
+          {{ instanteLegivel(falta.inicio) }} a {{ instanteLegivel(falta.fim) }}. Sem esse registro,
+          uma pessoa a menos vota.
+        </p>
+      </div>
+    </div>
+  }
+</div>
+@if (podeDesignar() && lugarDoVice(); as falta) {
+  <div class="integrantes__acoes">
+    <button type="button" class="btn btn--secondary" (click)="registrarSubstitutoDoVice(falta)">
+      Registrar substituto do vice
+    </button>
+  </div>
 }
 
 @if (integrantes().length === 0) {
@@ -111,28 +145,43 @@
             <td data-label="Portaria">{{ integrante.portaria ?? 'Ainda sem portaria' }}</td>
             @if (podeDesignar()) {
               <td data-label="Ações">
-                @if (estaEmMontagem(integrante)) {
-                  <button
-                    type="button"
-                    class="btn btn--tertiary"
-                    [attr.aria-disabled]="ocupada() ? 'true' : null"
-                    [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
-                    (click)="retirarIntegrante(integrante.designacaoId)"
-                  >
-                    Retirar<span class="sr-only"> {{ integrante.nome }} da composição</span>
-                  </button>
-                }
-                @if (estaDesignada(integrante)) {
-                  <button
-                    type="button"
-                    class="btn btn--tertiary"
-                    [attr.aria-disabled]="ocupada() ? 'true' : null"
-                    [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
-                    (click)="revogarDesignacao(integrante)"
-                  >
-                    Revogar<span class="sr-only"> a designação de {{ integrante.nome }}</span>
-                  </button>
-                }
+                <div class="integrantes__acoes">
+                  @if (estaEmMontagem(integrante)) {
+                    <button
+                      type="button"
+                      class="btn btn--tertiary"
+                      [attr.aria-disabled]="ocupada() ? 'true' : null"
+                      [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
+                      (click)="retirarIntegrante(integrante.designacaoId)"
+                    >
+                      Retirar<span class="sr-only"> {{ integrante.nome }} da composição</span>
+                    </button>
+                  }
+                  @if (podeSerSubstituida(integrante)) {
+                    <button
+                      type="button"
+                      class="btn btn--tertiary"
+                      [attr.aria-disabled]="ocupada() ? 'true' : null"
+                      [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
+                      (click)="substituirIntegrante(integrante.designacaoId)"
+                    >
+                      Substituir<span class="sr-only">
+                        {{ integrante.nome ?? semNome }} na banca</span
+                      >
+                    </button>
+                  }
+                  @if (estaDesignada(integrante)) {
+                    <button
+                      type="button"
+                      class="btn btn--tertiary"
+                      [attr.aria-disabled]="ocupada() ? 'true' : null"
+                      [attr.aria-describedby]="ocupada() ? idBase() + '-ocupada' : null"
+                      (click)="revogarDesignacao(integrante)"
+                    >
+                      Revogar<span class="sr-only"> a designação de {{ integrante.nome }}</span>
+                    </button>
+                  }
+                </div>
               </td>
             }
           </tr>
@@ -143,16 +192,16 @@
 }
 
 @if (substituicoes().length > 0) {
-  <h4 class="integrantes__subtitulo">Substituições da presidência</h4>
+  <h4 class="integrantes__subtitulo">Substituições registradas</h4>
   <div
     class="table-responsive"
     role="region"
     tabindex="0"
-    [attr.aria-label]="'Substituições da presidência da banca ' + nomeDaBanca()"
+    [attr.aria-label]="'Substituições registradas da banca ' + nomeDaBanca()"
   >
     <table>
       <caption class="sr-only">
-        Substituições da presidência da banca
+        Substituições registradas da banca
         {{
           nomeDaBanca()
         }}
@@ -160,6 +209,7 @@
       <thead>
         <tr>
           <th scope="col">Substituída</th>
+          <th scope="col">Função</th>
           <th scope="col">Substituta</th>
           <th scope="col">Início</th>
           <th scope="col">Fim</th>
@@ -174,12 +224,13 @@
             <th scope="row" data-label="Substituída">
               {{ nomeDe(substituicao.designacaoSubstituidaId) }}
             </th>
+            <td data-label="Função">{{ funcaoDe(substituicao.designacaoSubstituidaId) }}</td>
             <td data-label="Substituta">{{ nomeDe(substituicao.designacaoSubstitutaId) }}</td>
             <td data-label="Início">{{ instanteLegivel(substituicao.iniciadaEm) }}</td>
             <td data-label="Fim">{{ instanteLegivel(substituicao.encerradaEm) }}</td>
             @if (podeDesignar()) {
               <td data-label="Ações">
-                @if (aindaNaoTerminou(substituicao)) {
+                @if (podeEncerrarAntes(substituicao)) {
                   <button
                     type="button"
                     class="btn btn--tertiary"

@@ -3,7 +3,7 @@ import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
-import { PRESIDENCIA, composicao, designacao } from './bancas.testing';
+import { PRESIDENCIA, SUPLENTE, composicao, designacao } from './bancas.testing';
 
 const montagem = designacao({
   designacaoId: 'm',
@@ -83,9 +83,9 @@ describe('Motivos das ações da banca', () => {
     expect(alvo.getAttribute('aria-disabled')).toBe('true');
     expect(alvo.hasAttribute('disabled')).toBe(false);
     expect(motivo(alvo)?.textContent).toContain(
-      'Confirme a composição da banca antes de registrar a substituição da presidência.',
+      'Confirme a composição da banca antes de registrar uma substituição.',
     );
-    expect(texto()).not.toContain('Não há presidência titular');
+    expect(texto()).not.toContain('Não há titular');
     alvo.click();
     expect(emitir).not.toHaveBeenCalled();
   });
@@ -100,29 +100,31 @@ describe('Motivos das ações da banca', () => {
       fixture.componentRef.setInput('composicao', composicao([designacaoComEstado(codigo)]));
       atualizar();
       expect(motivo(botao('Registrar substituição'))?.textContent).toContain(
-        'Confirme a composição da banca antes de registrar a substituição da presidência.',
+        'Confirme a composição da banca antes de registrar uma substituição.',
       );
     },
   );
 
-  it('explica a falta de presidência e recusa substituição', () => {
+  const suplente = designacao({ designacaoId: 'u', ...SUPLENTE });
+
+  it('explica a falta de titular e recusa substituição', () => {
     const emitir = vi.fn();
     fixture.componentInstance.substituir.subscribe(emitir);
-    fixture.componentRef.setInput('composicao', composicao([designacao({ designacaoId: 'i' })]));
+    fixture.componentRef.setInput('composicao', composicao([suplente]));
     atualizar();
     const alvo = botao('Registrar substituição');
     expect(motivo(alvo)?.textContent).toContain(
-      'Não há presidência titular com designação confirmada para ser substituída.',
+      'Não há titular com designação confirmada para ser substituído.',
     );
     expect(texto()).not.toContain('Confirme a composição da banca antes');
     alvo.click();
     expect(emitir).not.toHaveBeenCalled();
   });
 
-  it('libera substituição quando existe presidência confirmada', () => {
+  it('libera substituição quando existe titular confirmado, sem dados preenchidos', () => {
     const emitir = vi.fn();
     fixture.componentInstance.substituir.subscribe(emitir);
-    fixture.componentRef.setInput('composicao', composicao([designacao({ designacaoId: 'i' })]));
+    fixture.componentRef.setInput('composicao', composicao([suplente]));
     atualizar();
     const alvo = botao('Registrar substituição');
     expect(alvo.getAttribute('aria-disabled')).toBe('true');
@@ -131,7 +133,7 @@ describe('Motivos das ações da banca', () => {
     expect(alvo.hasAttribute('aria-disabled')).toBe(false);
     expect(alvo.hasAttribute('aria-describedby')).toBe(false);
     alvo.click();
-    expect(emitir).toHaveBeenCalledOnce();
+    expect(emitir).toHaveBeenCalledExactlyOnceWith({});
   });
 
   function prepararOcupada(): void {
@@ -142,6 +144,7 @@ describe('Motivos das ações da banca', () => {
 
   const acoes = [
     ['Retirar', 'retirar', 'm'],
+    ['Substituir', 'substituir', { substituida: 'p' }],
     ['Revogar', 'revogar', titular],
     ['Encerrar antes do prazo', 'anteciparFim', substituicao],
   ] as const;

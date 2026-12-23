@@ -43,7 +43,7 @@ export function pedidoDeConfirmacao(numeroDaPortaria: string): PedidoDeConfirmac
   return { numeroDaPortaria: numeroDaPortaria.trim() };
 }
 
-/** O que a pessoa preenche ao registrar a substituição da presidência. */
+/** O que a pessoa preenche ao registrar a substituição de um titular. */
 export interface DadosDaSubstituicao {
   readonly substituida: string;
   readonly substituta: string;

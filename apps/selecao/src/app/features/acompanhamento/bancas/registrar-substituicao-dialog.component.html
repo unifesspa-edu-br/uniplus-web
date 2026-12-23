@@ -1,7 +1,7 @@
 <ui-dialog
   #dialogo
   [(visible)]="aberto"
-  heading="Registrar substituição da presidência"
+  heading="Registrar substituição"
   size="largo"
   [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
 >
@@ -12,8 +12,8 @@
       [complemento]="pedidoIncerto().aviso()"
     />
     <p class="field__hint">
-      Durante o período, quem substitui responde pela presidência da banca. Quem substitui precisa
-      ter designação confirmada.
+      Durante o período, quem substitui atua no lugar da pessoa substituída. A presidência é
+      substituída pelo vice; os demais titulares, por suplente.
     </p>
     @if (envio().incerta()) {
       <p class="field__hint" [id]="idDoCorpo + '-sem-resposta'">{{ textoSemResposta }}</p>
@@ -29,12 +29,14 @@
       [disabled]="envio().enviando() || envio().incerta()"
       style="border: 0; margin: 0; padding: 0; min-width: 0"
     >
-      <legend class="sr-only">Dados da substituição da presidência</legend>
+      <legend class="sr-only">Dados da substituição</legend>
       <ui-select
         fieldLabel="Quem será substituído"
         placeholderText="Escolha a pessoa"
         [isRequired]="true"
         [choices]="quemSeSubstitui()"
+        [hint]="dicaDeQuemSeSubstitui()"
+        (escolhido)="descartarSubstitutaQueNaoServe()"
         [formControl]="form.controls.substituida"
         [invalid]="erroDe('substituida') !== ''"
         [errorMessage]="erroDe('substituida')"
@@ -44,6 +46,7 @@
         placeholderText="Escolha a pessoa"
         [isRequired]="true"
         [choices]="quemSubstitui()"
+        [hint]="dicaDeQuemSubstitui()"
         [formControl]="form.controls.substituta"
         [invalid]="erroDe('substituta') !== ''"
         [errorMessage]="erroDe('substituta')"

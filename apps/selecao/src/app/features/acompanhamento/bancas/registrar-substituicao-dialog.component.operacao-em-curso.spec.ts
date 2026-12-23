@@ -12,10 +12,10 @@ import {
   provedoresDosDialogos,
   recusar,
 } from './dialogos.testing';
-import { SubstituirPresidenciaDialogComponent } from './substituir-presidencia-dialog.component';
+import { RegistrarSubstituicaoDialogComponent } from './registrar-substituicao-dialog.component';
 
 const ROTA = `${ROTA_DA_BANCA_DA_FASE}/substituicoes`;
-const FRASE = 'Aguarde o registro da substituição da presidência terminar.';
+const FRASE = 'Aguarde o registro da substituição terminar.';
 
 function exigir<T>(valor: T | null): T {
   if (valor === null) throw new Error('Elemento ausente');
@@ -25,7 +25,7 @@ function exigir<T>(valor: T | null): T {
 async function montar() {
   TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
   const http = TestBed.inject(HttpTestingController);
-  const fixture = TestBed.createComponent(SubstituirPresidenciaDialogComponent);
+  const fixture = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
   fixture.componentRef.setInput('local', LOCAL_DA_FASE);
   fixture.componentRef.setInput(
     'composicao',

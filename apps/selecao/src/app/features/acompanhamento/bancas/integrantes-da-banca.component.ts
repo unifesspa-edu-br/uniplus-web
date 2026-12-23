@@ -9,16 +9,27 @@ import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
 import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
-import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
-import { opcoesDeQuemSeSubstitui } from './opcoes-da-substituicao';
+import {
+  campoDoInstante,
+  instanteLegivel,
+} from '../../processo-seletivo/wizard/shared/fuso-institucional';
+import {
+  type LugarDoViceSemSubstituto,
+  periodoSemSubstitutoDoVice,
+  semViceDisponivel,
+} from './lugar-do-vice';
+import { opcoesDeQuemSeSubstitui, podeSerSubstituida } from './opcoes-da-substituicao';
+import type { DadosDaSubstituicao } from './pedidos-da-composicao';
 import {
   PESSOA_SEM_NOME,
+  designacaoDe,
   estaDesignada,
   estaEmMontagem,
   integrantesEmOrdem,
   nomeDaDesignacao,
   presidenciaNoMomento,
   quantosEmMontagem,
+  substituicaoAindaTemEfeito,
 } from './situacao-da-composicao';
 
 const VARIANTE_DO_ESTADO: Readonly<Record<EstadoDaDesignacaoNaBancaCodigo, UiTagVariant>> = {
@@ -28,8 +39,9 @@ const VARIANTE_DO_ESTADO: Readonly<Record<EstadoDaDesignacaoNaBancaCodigo, UiTag
 };
 
 /**
- * Quem integra a banca e as substituições da presidência, como a API devolve. Mostra o estado
- * de cada pessoa em texto e em etiqueta, nunca só pela cor, e quem preside na hora da consulta.
+ * Quem integra a banca e as substituições registradas, como a API devolve. Mostra o estado de cada
+ * pessoa em texto e em etiqueta, nunca só pela cor, quem preside na hora da consulta e o que falta
+ * registrar no lugar do vice.
  */
 @Component({
   selector: 'sel-integrantes-da-banca',
@@ -53,7 +65,8 @@ export class IntegrantesDaBancaComponent {
   readonly confirmar = output<void>();
   readonly retirar = output<string>();
   readonly revogar = output<DesignacaoDaComposicaoDto>();
-  readonly substituir = output<void>();
+  /** Pede o registro de uma substituição, com o que o formulário já deve trazer preenchido. */
+  readonly substituir = output<Partial<DadosDaSubstituicao>>();
   readonly anteciparFim = output<SubstituicaoNaBancaDto>();
 
   protected readonly integrantes = computed(() => integrantesEmOrdem(this.composicao()));
@@ -69,6 +82,8 @@ export class IntegrantesDaBancaComponent {
     VARIANTE_DO_ESTADO[codigo];
   protected readonly instanteLegivel = instanteLegivel;
 
+  protected readonly lugarDoVice = computed(() => periodoSemSubstitutoDoVice(this.composicao()));
+  protected readonly semVice = computed(() => semViceDisponivel(this.composicao()));
   protected readonly podeSubstituir = computed(
     () => opcoesDeQuemSeSubstitui(this.composicao()).length > 0,
   );
@@ -78,24 +93,37 @@ export class IntegrantesDaBancaComponent {
   protected readonly bloqueioSubstituicao = bloqueioComMotivo([
     {
       ativa: () => !this.integrantes().some(estaDesignada),
-      valor: 'Confirme a composição da banca antes de registrar a substituição da presidência.',
+      valor: 'Confirme a composição da banca antes de registrar uma substituição.',
     },
     {
       ativa: () => !this.podeSubstituir(),
-      valor: 'Não há presidência titular com designação confirmada para ser substituída.',
+      valor: 'Não há titular com designação confirmada para ser substituído.',
     },
   ]);
   protected readonly textoOcupada = TEXTO_DA_ACAO_EM_ANDAMENTO;
   protected readonly semNome = PESSOA_SEM_NOME;
   protected readonly estaEmMontagem = estaEmMontagem;
   protected readonly estaDesignada = estaDesignada;
+  protected readonly podeSerSubstituida = podeSerSubstituida;
 
   protected confirmarComposicao(): void {
     if (!this.bloqueioConfirmacao.bloqueado()) this.confirmar.emit();
   }
 
   protected registrarSubstituicao(): void {
-    if (!this.bloqueioSubstituicao.bloqueado()) this.substituir.emit();
+    if (!this.bloqueioSubstituicao.bloqueado()) this.substituir.emit({});
+  }
+
+  protected substituirIntegrante(designacaoId: string): void {
+    if (!this.ocupada()) this.substituir.emit({ substituida: designacaoId });
+  }
+
+  protected registrarSubstitutoDoVice(falta: LugarDoViceSemSubstituto): void {
+    this.substituir.emit({
+      substituida: falta.vice.designacaoId,
+      inicio: campoDoInstante(falta.inicio),
+      fim: campoDoInstante(falta.fim),
+    });
   }
 
   protected retirarIntegrante(id: string): void {
@@ -110,9 +138,12 @@ export class IntegrantesDaBancaComponent {
     if (!this.ocupada()) this.anteciparFim.emit(substituicao);
   }
 
-  /** A substituição ainda não terminou na hora da consulta, então pode ser encerrada antes. */
-  protected aindaNaoTerminou(substituicao: SubstituicaoNaBancaDto): boolean {
-    return Date.parse(substituicao.encerradaEm) > Date.parse(this.composicao().consultadaEm);
+  protected podeEncerrarAntes(substituicao: SubstituicaoNaBancaDto): boolean {
+    return substituicaoAindaTemEfeito(this.composicao(), substituicao);
+  }
+
+  protected funcaoDe(designacaoId: string): string {
+    return designacaoDe(this.composicao(), designacaoId)?.funcao.rotulo ?? 'Não informada';
   }
 
   protected nomeDe(designacaoId: string): string {

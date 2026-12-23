@@ -18,7 +18,7 @@ import {
   recusar,
   textoDe,
 } from './dialogos.testing';
-import { SubstituirPresidenciaDialogComponent } from './substituir-presidencia-dialog.component';
+import { RegistrarSubstituicaoDialogComponent } from './registrar-substituicao-dialog.component';
 
 const ROTA = `${ROTA_DA_BANCA_DA_FASE}/substituicoes`;
 const COMPOSICAO = composicao([
@@ -27,11 +27,11 @@ const COMPOSICAO = composicao([
 ]);
 
 describe('Substituição sem resposta', () => {
-  let fixture: ComponentFixture<SubstituirPresidenciaDialogComponent>;
+  let fixture: ComponentFixture<RegistrarSubstituicaoDialogComponent>;
   let http: HttpTestingController;
 
   async function criar(): Promise<void> {
-    fixture = TestBed.createComponent(SubstituirPresidenciaDialogComponent);
+    fixture = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
     fixture.componentRef.setInput('local', LOCAL_DA_FASE);
     fixture.componentRef.setInput('composicao', COMPOSICAO);
     fixture.componentInstance.aberto.set(true);
@@ -296,14 +296,14 @@ describe('Substituição durante releitura da banca', () => {
     TestBed.configureTestingModule({ providers: provedoresDaBanca(() => permissoes()) });
     http = TestBed.inject(HttpTestingController);
     fixture = await abrirBanca(http, COMPOSICAO);
-    await clicar(fixture, 'Registrar substituição da presidência');
+    await clicar(fixture, 'Registrar substituição');
     await escolher(fixture, 'Quem será substituído', 'a');
     await escolher(fixture, 'Quem substitui', 'b');
     await escrever(fixture, 'Início da substituição', '2027-03-01T08:00');
     await escrever(fixture, 'Fim da substituição', '2027-03-15T18:00');
     await escrever(fixture, 'Motivo', 'Licença');
     const dialogo = fixture.nativeElement.querySelector(
-      'sel-substituir-presidencia-dialog',
+      'sel-registrar-substituicao-dialog',
     ) as HTMLElement;
     Array.from(dialogo.querySelectorAll('button'))
       .find((botao) => botao.textContent?.includes('Registrar substituição'))
@@ -345,10 +345,10 @@ describe('Substituição durante releitura da banca', () => {
     await assentar(fixture);
     permissoes.set([PERMISSAO.selecao.bancasConsultar]);
     await assentar(fixture);
-    expect(fixture.nativeElement.querySelector('sel-substituir-presidencia-dialog')).toBeNull();
+    expect(fixture.nativeElement.querySelector('sel-registrar-substituicao-dialog')).toBeNull();
     permissoes.set([PERMISSAO.selecao.bancasConsultar, PERMISSAO.selecao.bancasDesignar]);
     await assentar(fixture);
-    await clicar(fixture, 'Registrar substituição da presidência');
+    await clicar(fixture, 'Registrar substituição');
     expect(textoDe(fixture)).toContain('Este é o envio anterior');
     await clicar(fixture, 'Repetir envio');
     const repetido = http.expectOne(ROTA);
