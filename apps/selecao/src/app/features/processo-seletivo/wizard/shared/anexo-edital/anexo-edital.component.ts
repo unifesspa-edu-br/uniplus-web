@@ -8,16 +8,12 @@ import {
   ValorEmConsultaComponent,
   type ArquivoEmEnvio,
 } from '@uniplus/shared-ui/components';
-import {
-  ProblemI18nService,
-  isApiOk,
-  abrirAcessoEmNovaAba,
-  type DesfechoDaAbertura,
-} from '@uniplus/shared-core/http';
+import { ProblemI18nService, isApiOk } from '@uniplus/shared-core/http';
 import { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { AberturaDeDocumento } from '../abertura-de-documento';
 import { EnvioDoEdital } from '../envio-do-edital.service';
 import { classificarDocumentos, descreverDocumento, uploadItemDe } from '../hidratacao';
 import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
@@ -62,7 +58,7 @@ const TAMANHO_MAXIMO_MB = 20;
   ],
   templateUrl: './anexo-edital.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [EtapasDoEnvioDoEdital],
+  providers: [EtapasDoEnvioDoEdital, AberturaDeDocumento],
 })
 export class AnexoEditalComponent {
   protected readonly leitura = inject(LeituraDoAtoPublicado);
@@ -81,11 +77,13 @@ export class AnexoEditalComponent {
     () => TEXTOS_DO_MOTIVO[this.etapas.bloqueio.motivo() ?? ''] ?? null,
   );
 
+  private readonly abertura = inject(AberturaDeDocumento);
+
   /** Documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
-  protected readonly abrindoDocumento = signal<string | null>(null);
+  protected readonly abrindoDocumento = this.abertura.abrindo;
 
   /** Recusa da abertura, exibida junto do documento que falhou. */
-  readonly erroDeAbertura = signal<string | null>(null);
+  readonly erroDeAbertura = this.abertura.erro;
 
   /** O anexo na forma que a lista do `ui-file-upload` exibe. */
   protected readonly itens = computed<readonly ArquivoEmEnvio[]>(() => {
@@ -115,34 +113,14 @@ export class AnexoEditalComponent {
    */
   async abrirDocumento(documentoAPublicarId: string): Promise<void> {
     const processoId = this.store.processoSeletivoId();
-    // Evita pedidos simultâneos, pois aria-disabled não impede o clique.
-    if (processoId === null || this.abrindoDocumento() !== null) return;
-
-    this.abrindoDocumento.set(documentoAPublicarId);
-    this.erroDeAbertura.set(null);
-    try {
-      this.erroDeAbertura.set(await this.pedirAbertura(processoId, documentoAPublicarId));
-    } finally {
-      this.abrindoDocumento.set(null);
-    }
-  }
-
-  private async pedirAbertura(
-    processoId: string,
-    documentoAPublicarId: string,
-  ): Promise<string | null> {
+    if (processoId === null) return;
     const geracao = this.store.geracao();
-    const desfecho = await abrirAcessoEmNovaAba(
-      () => this.envioDoEdital.obterAcessoAoDocumento(processoId, documentoAPublicarId),
-      () => geracao === this.store.geracao(),
-    );
-    return this.recusaDaAbertura(desfecho);
-  }
-
-  private recusaDaAbertura(desfecho: DesfechoDaAbertura): string | null {
-    if (desfecho.situacao === 'bloqueada') return ABERTURA_DO_EDITAL_BLOQUEADA;
-    if (desfecho.situacao === 'recusada') return this.problemI18n.resolve(desfecho.problem).title;
-    return null;
+    await this.abertura.abrir(documentoAPublicarId, {
+      pedirAcesso: () =>
+        this.envioDoEdital.obterAcessoAoDocumento(processoId, documentoAPublicarId),
+      aindaVale: () => geracao === this.store.geracao(),
+      avisoDeBloqueio: ABERTURA_DO_EDITAL_BLOQUEADA,
+    });
   }
 
   /** Refaz a leitura que falhou, para o anexo deixar de ser uma aposta. */
