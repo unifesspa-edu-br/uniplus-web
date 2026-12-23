@@ -14,7 +14,9 @@ export type OcorrenciaDeGrupoInscricaoInput = Omit<
   'respostas'
 > & { readonly respostas: RespostasDaInscricao | null };
 
-type GruposDaInscricao = Readonly<Record<string, readonly OcorrenciaDeGrupoInscricaoInput[]>>;
+export type GruposDaInscricao = Readonly<
+  Record<string, readonly OcorrenciaDeGrupoInscricaoInput[]>
+>;
 
 export type AceiteDeTermoInput = Schemas['AceiteDeTermoInput'];
 
@@ -88,6 +90,9 @@ export type CancelamentoDaInscricaoRequest = Schemas['CancelamentoDaInscricaoReq
  * em que o candidato concorre ou o que falta responder para saber.
  */
 export type AvaliacaoDaInscricaoDto = Schemas['AvaliacaoDaInscricaoDto'];
+
+/** Os documentos que o edital exige diante das respostas, por fase. */
+export type DocumentosDaInscricaoDto = Schemas['DocumentosDaInscricaoDto'];
 
 export type ModalidadesDaInscricaoDto = Schemas['ModalidadesDaInscricaoDto'];
 
