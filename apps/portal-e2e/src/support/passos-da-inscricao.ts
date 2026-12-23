@@ -22,12 +22,22 @@ export function botaoDeEnvio(page: Page, envio: EnvioDaInscricao = 'primeiro'): 
   return page.getByRole('button', { name: nomesDoBotaoDeEnvio[envio], exact: true });
 }
 
+/**
+ * Os formulários ficam todos no documento, e só o atual aparece: sem esperar a troca, o passo seguinte
+ * pode pegar o botão do formulário que está saindo.
+ */
+async function abrirUltimo(formularios: Locator): Promise<void> {
+  const ultimo = formularios.getByRole('button').last();
+  await ultimo.click();
+  await expect(ultimo).toHaveAttribute('aria-current', 'step');
+}
+
 export async function irAoUltimoPasso(
   page: Page,
   envio: EnvioDaInscricao = 'primeiro',
 ): Promise<void> {
   const formularios = page.getByRole('navigation', { name: 'Formulários da inscrição' });
-  if (await formularios.isVisible()) await formularios.getByRole('button').last().click();
+  if (await formularios.isVisible()) await abrirUltimo(formularios);
   const passos = page.getByRole('navigation', { name: /Passos da inscrição|Seções do formulário/ });
   await passos.getByRole('button').last().click();
   await expect(botaoDeEnvio(page, envio)).toBeVisible();

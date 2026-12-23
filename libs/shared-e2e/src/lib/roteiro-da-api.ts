@@ -1,8 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { stripVTControlCharacters } from 'node:util';
-import type { FormatoPermitidoCodigo } from '@uniplus/shared-data/selecao';
+import type {
+  DefinirFormularioRequest,
+  DefinirItensDoFormularioRequest,
+  FormatoPermitidoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from './credenciais';
+import type { JsonDaApi } from './json-da-api';
 import { OPERADOR_DO_ROTEIRO, garantirOperadorDoRoteiro } from './simulacao-real';
 
 export function caminhoDoRoteiro(
@@ -76,10 +81,20 @@ export interface DocumentoExigidoAjustado {
   readonly codigoDoTipo: string;
   readonly formularioCodigo: string;
   readonly faseCodigo: string;
+  /** O grupo do formulário por cuja ocorrência o documento se repete. */
+  readonly grupoDoFormularioParaRepeticao?: string;
   readonly formatosPermitidos?: readonly {
     readonly formato: `${FormatoPermitidoCodigo}`;
     readonly tamanhoMaximoBytesMax: number | null;
   }[];
+}
+
+/** Um formulário que o processo declara além dos do roteiro, na fase de código dado. */
+export interface FormularioAcrescentado {
+  readonly codigo: string;
+  readonly faseCodigo: string;
+  readonly formulario: Omit<JsonDaApi<DefinirFormularioRequest>, 'faseId'>;
+  readonly itens: JsonDaApi<DefinirItensDoFormularioRequest>;
 }
 
 export interface AjustesDoRoteiro {
@@ -87,6 +102,7 @@ export interface AjustesDoRoteiro {
   /** Mantém a classificação aberta para os testes após o encerramento da inscrição. */
   readonly faseDeClassificacaoAbertaPorHoras?: number;
   readonly documentosExigidos?: readonly DocumentoExigidoAjustado[];
+  readonly formulariosAcrescentados?: readonly FormularioAcrescentado[];
 }
 
 export interface OpcoesDoProcessoComDocumentos {
@@ -94,11 +110,29 @@ export interface OpcoesDoProcessoComDocumentos {
   readonly identificador: string;
   readonly fimDaInscricaoEmMinutos?: number;
   readonly documentos: readonly DocumentoExigidoAjustado[];
+  readonly formulariosAcrescentados?: readonly FormularioAcrescentado[];
 }
 
 export const EXECUCAO_COM_AJUSTES = `set -euo pipefail
 source "$1"
 eval "$(declare -f api | sed '1s/^api /api_do_roteiro /')"
+acrescentar_formulario() {
+    local processo="$1" pedido="$2" codigo fase caminho
+    codigo=$(jq -r '.codigo' <<< "$pedido")
+    fase=$(jq -r --argjson pedido "$pedido" '.cronogramaFases | map(select(.codigo == $pedido.faseCodigo))[0].id // error("Fase do formulário não encontrada")' <<< "$processo") || return 1
+    caminho="/api/selecao/admin/processos-seletivos/$PROCESSO_ID/formularios/$codigo"
+    api_do_roteiro PUT "$caminho" "$(jq -c --arg fase "$fase" '.formulario + {faseId: $fase}' <<< "$pedido")" >/dev/null || return 1
+    api_do_roteiro PUT "$caminho/itens" "$(jq -c '.itens' <<< "$pedido")" >/dev/null
+}
+acrescentar_formularios() {
+    local pedidos pedido processo
+    mapfile -t pedidos < <(jq -c '.formulariosAcrescentados // [] | .[]' <<< "$AJUSTES_DO_ROTEIRO")
+    [ "\${#pedidos[@]}" -gt 0 ] || return 0
+    processo=$(api_get "/api/selecao/processos-seletivos/$PROCESSO_ID")
+    for pedido in "\${pedidos[@]}"; do
+        acrescentar_formulario "$processo" "$pedido" || return 1
+    done
+}
 api() {
     if [ "$1" = PUT ] && [[ "$2" == */cronograma-fases ]] && jq -e '.fimDaInscricaoEmMinutos != null' <<< "$AJUSTES_DO_ROTEIRO" >/dev/null; then
         local fim_curto minutos
@@ -116,6 +150,9 @@ api() {
             set -- "$1" "$2" "$(jq -c --arg fim "$fim_curto" '.[0].fim = $fim' <<< "$3")"
         fi
     fi
+    if [ "$1" = PUT ] && [[ "$2" == */documentos-exigidos ]]; then
+        acrescentar_formularios || return 1
+    fi
     if [ "$1" = PUT ] && [[ "$2" == */documentos-exigidos ]] && jq -e '.documentosExigidos != null and (.documentosExigidos | length > 0)' <<< "$AJUSTES_DO_ROTEIRO" >/dev/null; then
         local fases tipos regras
         fases=$(api_get "/api/selecao/processos-seletivos/$PROCESSO_ID")
@@ -124,7 +161,7 @@ api() {
           [.documentosExigidos[] | . as $pedido |
             ($fases.cronogramaFases | map(select(.codigo == $pedido.faseCodigo))[0].id // error("Fase não encontrada")) as $fase |
             ($tipos | map(select(.codigo == $pedido.codigoDoTipo))[0].id // error("Tipo de documento não encontrado")) as $tipo |
-            {forma:"DOCUMENTO",documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:"GERAL",condicoes:[]},indeferimento:{obrigatorio:true,consequenciaDoDescumprimento:"ELIMINA_DO_PROCESSO",basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:($pedido.formatosPermitidos // "QUALQUER"),tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}]' <<< "$AJUSTES_DO_ROTEIRO")
+            {forma:"DOCUMENTO",grupoDoFormularioParaRepeticao:$pedido.grupoDoFormularioParaRepeticao,documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:"GERAL",condicoes:[]},indeferimento:{obrigatorio:true,consequenciaDoDescumprimento:"ELIMINA_DO_PROCESSO",basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:($pedido.formatosPermitidos // "QUALQUER"),tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}]' <<< "$AJUSTES_DO_ROTEIRO")
         set -- "$1" "$2" "$(jq -c --argjson regras "$regras" '. + $regras' <<< "$3")"
     fi
     api_do_roteiro "$@"
@@ -139,6 +176,14 @@ function validarAjustes(ajustes: AjustesDoRoteiro): void {
     throw new Error('O ajuste da classificação exige o fim da inscrição em minutos.');
 }
 
+function semAjustes(ajustes: AjustesDoRoteiro): boolean {
+  return (
+    ajustes.fimDaInscricaoEmMinutos === undefined &&
+    !ajustes.documentosExigidos?.length &&
+    !ajustes.formulariosAcrescentados?.length
+  );
+}
+
 export function rodarRoteiroComAjustes(
   caminho: string,
   ajustes: AjustesDoRoteiro,
@@ -146,8 +191,7 @@ export function rodarRoteiroComAjustes(
   timeoutMs: number,
 ): Promise<string> {
   validarAjustes(ajustes);
-  if (ajustes.fimDaInscricaoEmMinutos === undefined && !ajustes.documentosExigidos?.length)
-    return rodarRoteiroDeProcesso('bash', [caminho], env, timeoutMs);
+  if (semAjustes(ajustes)) return rodarRoteiroDeProcesso('bash', [caminho], env, timeoutMs);
   const argumentos = ['-c', EXECUCAO_COM_AJUSTES, 'bash', caminho];
   const ambiente = { ...env, AJUSTES_DO_ROTEIRO: JSON.stringify(ajustes) };
   return rodarRoteiroDeProcesso('bash', argumentos, ambiente, timeoutMs);
@@ -173,6 +217,7 @@ export function criarProcessoComDocumentosNaInscricao(
     caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO'),
     {
       documentosExigidos: opcoes.documentos,
+      formulariosAcrescentados: opcoes.formulariosAcrescentados,
       fimDaInscricaoEmMinutos: opcoes.fimDaInscricaoEmMinutos,
     },
     ambienteDoProcesso(opcoes, identificador),
