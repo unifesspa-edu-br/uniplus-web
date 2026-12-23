@@ -23,7 +23,7 @@ const ofertas = { ofertaCursoId: null, ofertaCursoSegundaOpcaoId: null };
 
 function carga(ajustes: AjustesDaInscricao = {}, definicao = formulario): InscricaoCarregada {
   const inscricaoLida = inscricao(ajustes);
-  const formularios = [formularioCarregado(definicao, inscricaoLida, null)];
+  const formularios = [formularioCarregado(definicao, inscricaoLida.formulario, null)];
   return {
     inscricao: inscricaoLida,
     formularios,
@@ -48,7 +48,7 @@ describe('edições não salvas', () => {
       coleta: { ...formulario.formulario.coleta, itens: [social] },
     });
     const anterior = carga({}, definicao);
-    const comConta = formularioCarregado(definicao, anterior.inscricao, {
+    const comConta = formularioCarregado(definicao, anterior.inscricao.formulario, {
       cpf: '',
       nomeSocial: 'Nome',
     });
