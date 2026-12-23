@@ -104,4 +104,53 @@ describe('as recusas da API ao enviar o formulário da convocação', () => {
     expect(pagina.botao('Salvar rascunho')).toBeUndefined();
     expect(pagina.botao('Enviar formulário')).toBeUndefined();
   });
+
+  describe('com o cadastro em análise', () => {
+    const TITULO = 'O seu cadastro está em análise';
+    const DETALHE = 'O formulário não pode ser enviado enquanto a análise não terminar.';
+    const recusarPelaAnalise = async (contagem: {
+      itensComPedidoDeReenvio?: number;
+      itensAReenviar?: number;
+    }): Promise<void> => {
+      pagina = await PaginaComDocumentos.abrir(abertoComDocumentos(1, { documentos: DOCUMENTOS }));
+      pagina.digitar('DATA_NASCIMENTO', '1980-05-10');
+      await pagina.atender(
+        pagina.enviar(),
+        ...recusaDaApi(422, TITULO, {
+          code: 'uniplus.selecao.preenchimento_da_convocacao.cadastro_em_analise',
+          detail: DETALHE,
+        }),
+      );
+      const resumo = { ...ABERTO, ...contagem };
+      await pagina.reler(abertoComDocumentos(1, { documentos: DOCUMENTOS, resumo }));
+    };
+    const linkDaRecusa = (): HTMLAnchorElement | null | undefined =>
+      pagina.alerta(TITULO)?.querySelector('a');
+
+    it('mostra a mensagem da API e o link para os pedidos, sem perder o que foi digitado', async () => {
+      await recusarPelaAnalise({ itensComPedidoDeReenvio: 1, itensAReenviar: 1 });
+
+      expect(semEspacos(pagina.alerta(TITULO))).toContain(DETALHE);
+      expect(semEspacos(linkDaRecusa())).toBe('Ver os pedidos de reenvio');
+      expect(linkDaRecusa()?.getAttribute('href')).toMatch(/\/pedidos-de-reenvio$/);
+      expect(pagina.alerta('Há itens para corrigir')).toBeUndefined();
+      expect(document.activeElement).toBe(resultado());
+      pagina.irAoPasso('Dados pessoais');
+      expect(pagina.valorDe('DATA_NASCIMENTO')).toBe('1980-05-10');
+    });
+
+    it('com os pedidos já atendidos, continua levando a eles', async () => {
+      await recusarPelaAnalise({ itensComPedidoDeReenvio: 1, itensAReenviar: 0 });
+
+      expect(semEspacos(linkDaRecusa())).toBe('Ver os pedidos de reenvio');
+      expect(pagina.alerta('Há itens para corrigir')).toBeUndefined();
+    });
+
+    it('sem pedido, não oferece uma página vazia', async () => {
+      await recusarPelaAnalise({});
+
+      expect(semEspacos(pagina.alerta(TITULO))).toContain(DETALHE);
+      expect(linkDaRecusa()).toBeNull();
+    });
+  });
 });

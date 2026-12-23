@@ -193,7 +193,9 @@ export class FormularioDaConvocacaoPage {
   protected readonly reenvio = computed(() => {
     const carga = this.leitura.carregada();
     const acesso = carga ? acessoAoReenvio(carga.identificacao, [carga.resumo]) : null;
-    if (!carga || !acesso || acesso.itensAReenviar === 0) return null;
+    // O aviso mandaria enviar de novo o que acabou de ser recusado.
+    const recusado = this.gravacao.recusa()?.geral?.cadastroEmAnalise;
+    if (!carga || !acesso || acesso.itensAReenviar === 0 || recusado) return null;
     return { ...acesso, orientacao: orientacaoDaCorrecao(carga.resumo.fimDoEnvio) };
   });
 
