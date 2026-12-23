@@ -22,7 +22,7 @@
   }
   <ui-falha-de-leitura titulo="Não foi possível carregar as inscrições" [leitura]="leitura" />
 
-  @if (situacao.estado !== 'falha' || lista.inscricoes().length > 0) {
+  @if (situacao.estado !== 'falha' || lista.itens().length > 0) {
     <section class="panel" aria-labelledby="insc-page-titulo">
       <div class="panel-head">
         <div class="panel-head__title">
@@ -37,7 +37,7 @@
       </div>
 
       <div [attr.aria-busy]="lista.carregando() ? 'true' : null">
-        @if (lista.inscricoes().length > 0) {
+        @if (lista.itens().length > 0) {
           @let col = colunas();
           <div
             class="table-responsive table-responsive--acoes-fixas"
@@ -148,7 +148,7 @@
       [pageSizeOptions]="opcoesLimite"
       [pageSize]="lista.limite()"
       (pageSizeChange)="aoTrocarLimite($event)"
-      [hasRows]="lista.inscricoes().length > 0 || situacao.estado === 'falha'"
+      [hasRows]="lista.itens().length > 0 || situacao.estado === 'falha'"
       [hasPrevious]="lista.cursores().anterior !== null"
       [hasNext]="lista.cursores().proximo !== null"
       (previous)="lista.paginaAnterior()"

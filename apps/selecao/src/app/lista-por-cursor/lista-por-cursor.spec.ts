@@ -3,16 +3,19 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
-import { inscricoesDoProcessoRequest } from '@uniplus/shared-data/selecao';
+import {
+  inscricoesDoProcessoRequest,
+  type InscricaoDoProcessoDto,
+} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ListaDeInscricoesPorCursor } from './lista-de-inscricoes-por-cursor';
-import { FERNANDA, PROCESSO_ID } from './inscricoes-do-processo.testing';
+import { ListaPorCursor } from './lista-por-cursor';
+import { FERNANDA, PROCESSO_ID } from '../features/inscricoes/inscricoes-do-processo.testing';
 
 const ROTA = `/api/selecao/processos-seletivos/${PROCESSO_ID}/inscricoes`;
 const PROXIMO = `<${ROTA}?cursor=PROXIMO&direction=next>; rel="next"`;
 
-describe('ListaDeInscricoesPorCursor', () => {
-  let lista: ListaDeInscricoesPorCursor;
+describe('ListaPorCursor', () => {
+  let lista: ListaPorCursor<InscricaoDoProcessoDto>;
   let http: HttpTestingController;
   const propagar = async (): Promise<void> => {
     TestBed.tick();
@@ -31,7 +34,7 @@ describe('ListaDeInscricoesPorCursor', () => {
     http = TestBed.inject(HttpTestingController);
     lista = TestBed.runInInjectionContext(
       () =>
-        new ListaDeInscricoesPorCursor({
+        new ListaPorCursor<InscricaoDoProcessoDto>({
           escopo: signal('processo'),
           pedido: (janela) => inscricoesDoProcessoRequest('', PROCESSO_ID, janela),
         }),
@@ -65,7 +68,7 @@ describe('ListaDeInscricoesPorCursor', () => {
     await propagar();
     pedido().flush([FERNANDA]);
     await propagar();
-    expect(lista.inscricoes()).toHaveLength(1);
+    expect(lista.itens()).toHaveLength(1);
   });
 
   it('recomeça quando o cursor expira', async () => {
@@ -94,7 +97,7 @@ describe('ListaDeInscricoesPorCursor', () => {
     expect(primeira.request.params.has('cursor')).toBe(false);
     primeira.flush([]);
     await propagar();
-    expect(lista.inscricoes()).toHaveLength(0);
+    expect(lista.itens()).toHaveLength(0);
   });
 
   it('reinicia a primeira leitura ainda em andamento', async () => {
@@ -105,22 +108,22 @@ describe('ListaDeInscricoesPorCursor', () => {
     expect(leituraAnterior.cancelled).toBe(true);
     novaLeitura.flush([FERNANDA]);
     await propagar();
-    expect(lista.inscricoes()).toEqual([FERNANDA]);
+    expect(lista.itens()).toEqual([FERNANDA]);
   });
 
   it('mantém a página retida ao reiniciar uma releitura em andamento', async () => {
     pedido().flush([FERNANDA]);
     await propagar();
-    expect(lista.inscricoes()).toEqual([FERNANDA]);
+    expect(lista.itens()).toEqual([FERNANDA]);
     lista.recomecar();
     await propagar();
     const leituraAnterior = pedido();
     lista.recomecar();
     await propagar();
     expect(leituraAnterior.cancelled).toBe(true);
-    expect(lista.inscricoes()).toEqual([FERNANDA]);
+    expect(lista.itens()).toEqual([FERNANDA]);
     pedido().flush([]);
     await propagar();
-    expect(lista.inscricoes()).toEqual([]);
+    expect(lista.itens()).toEqual([]);
   });
 });

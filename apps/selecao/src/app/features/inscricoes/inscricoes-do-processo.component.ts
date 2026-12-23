@@ -9,7 +9,11 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { SELECAO_BASE_PATH, inscricoesDoProcessoRequest } from '@uniplus/shared-data/selecao';
+import {
+  SELECAO_BASE_PATH,
+  inscricoesDoProcessoRequest,
+  type InscricaoDoProcessoDto,
+} from '@uniplus/shared-data/selecao';
 import { varianteDaSituacaoDaInscricao } from '@uniplus/shared-inscricao/situacao-da-inscricao';
 import {
   acompanharLeitura,
@@ -27,7 +31,7 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import { PERMISSOES_DAS_INSCRICOES_DO_PROCESSO } from '../../acesso/permissoes-das-telas';
 import { OfertasEscolhidasComponent } from './ofertas-escolhidas.component';
-import { ListaDeInscricoesPorCursor } from './lista-de-inscricoes-por-cursor';
+import { ListaPorCursor } from '../../lista-por-cursor/lista-por-cursor';
 import { colunasDaInscricao, linhaDaInscricao } from './campos-da-inscricao';
 
 /** Se a conta pode ver a lista: `verificando` enquanto as permissões carregam. */
@@ -79,7 +83,7 @@ export class InscricoesDoProcessoComponent {
     const pessoa = this.usuario.isAuthenticated() ? (this.usuario.user()?.id ?? null) : null;
     return this.permitida() && pessoa !== null ? `${pessoa}|${this.processoId()}` : null;
   });
-  protected readonly lista = new ListaDeInscricoesPorCursor({
+  protected readonly lista = new ListaPorCursor<InscricaoDoProcessoDto>({
     escopo: this.escopo,
     pedido: (janela) => inscricoesDoProcessoRequest(this.basePath, this.processoId(), janela),
   });
@@ -108,7 +112,7 @@ export class InscricoesDoProcessoComponent {
 
   protected readonly varianteDaSituacaoDaInscricao = varianteDaSituacaoDaInscricao;
 
-  protected readonly linhas = computed(() => this.lista.inscricoes().map(linhaDaInscricao));
+  protected readonly linhas = computed(() => this.lista.itens().map(linhaDaInscricao));
   protected readonly colunas = computed(() => colunasDaInscricao(this.linhas()));
 
   constructor() {

@@ -1,5 +1,5 @@
 import { computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
-import { type HttpResourceRequest } from '@angular/common/http';
+import { type HttpHeaders, type HttpResourceRequest } from '@angular/common/http';
 import {
   ProblemI18nService,
   STATUS_HTTP,
@@ -12,7 +12,6 @@ import {
   type CursorPagina,
   type JanelaDaPagina,
 } from '@uniplus/shared-core/http';
-import { type InscricaoDoProcessoDto } from '@uniplus/shared-data/selecao';
 
 /** Itens por página iniciais. */
 export const LIMITE_INICIAL = 50;
@@ -30,14 +29,15 @@ export type SituacaoDaLista =
 
 interface PaginaLida<T> {
   readonly itens: readonly T[];
-  readonly resultadoPublicado: boolean;
+  /** Cabeçalhos da resposta desta página, para a tela ler o que for do seu próprio assunto. */
+  readonly cabecalhos: HttpHeaders | null;
   readonly total: number | null;
   readonly cursores: { readonly anterior: Cursor | null; readonly proximo: Cursor | null };
 }
 
 const SEM_PAGINA: PaginaLida<never> = {
   itens: [],
-  resultadoPublicado: false,
+  cabecalhos: null,
   total: null,
   cursores: { anterior: null, proximo: null },
 };
@@ -47,8 +47,8 @@ interface EntradaDaLista {
   readonly pedido: (janela: JanelaDaPagina) => HttpResourceRequest | undefined;
 }
 
-/** Página corrente e cursores de uma lista de inscrições. */
-export class ListaDeInscricoesPorCursor<T = InscricaoDoProcessoDto> {
+/** Página corrente e cursores de uma lista paginada pelo cabeçalho `Link`. */
+export class ListaPorCursor<T> {
   private readonly problemI18n = inject(ProblemI18nService);
   readonly limite = signal(LIMITE_INICIAL);
   private readonly chave = computed(() => this.entrada.escopo());
@@ -106,8 +106,8 @@ export class ListaDeInscricoesPorCursor<T = InscricaoDoProcessoDto> {
     },
   });
 
-  readonly inscricoes = computed(() => this.ultimaPagina().itens);
-  readonly resultadoPublicado = computed(() => this.ultimaPagina().resultadoPublicado);
+  readonly itens = computed(() => this.ultimaPagina().itens);
+  readonly cabecalhos = computed(() => this.ultimaPagina().cabecalhos);
   readonly total = computed(() => this.ultimaPagina().total);
   readonly cursores = computed(() => this.ultimaPagina().cursores);
   readonly carregando = this.lista.isLoading;
@@ -192,7 +192,7 @@ function paginaDaResposta<T>(
   const link = resultado.headers?.get('Link') ?? null;
   return {
     itens: resultado.data,
-    resultadoPublicado: resultado.headers?.get('X-Resultado-Publicado') === 'true',
+    cabecalhos: resultado.headers ?? null,
     total: primeira
       ? totalDoCabecalho(resultado.headers?.get('X-Total-Count') ?? null)
       : totalAnterior,
