@@ -57,6 +57,7 @@ import {
   AcrescimoDeFormularioComponent,
   type FormularioAAcrescentar,
 } from './secoes/acrescimo.component';
+import { TermosNaConsultaComponent } from './secoes/termos-na-consulta.component';
 import { CabecalhoDoFormularioComponent } from './secoes/cabecalho.component';
 import { DocumentosDoFormularioComponent } from './documentos-do-formulario.component';
 import { GravacaoDasExigenciasDocumentais } from '../../shared/exigencias/gravacao-das-exigencias-documentais.service';
@@ -90,6 +91,7 @@ import { anuncioDoAcrescimo } from './dados-calculados-no-processo';
     CabecalhoDoFormularioComponent,
     ModeloDoFormularioComponent,
     SimulacaoDoFormularioComponent,
+    TermosNaConsultaComponent,
   ],
   templateUrl: './formulario.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
