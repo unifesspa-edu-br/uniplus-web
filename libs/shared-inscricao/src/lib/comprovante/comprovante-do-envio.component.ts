@@ -82,6 +82,8 @@ export class ComprovanteDoEnvioComponent {
   readonly rotaDoEnvio = input.required<(numero: number) => readonly unknown[]>();
   readonly titulo = input.required<string>();
   readonly descricao = input.required<string>();
+  /** Só de quem não recebe o nome da API; segue para o corpo do comprovante. */
+  readonly textoDoNomeAusente = input<string | null>(null);
 
   protected readonly estado = signal<Estado>('carregando');
   protected readonly erro = signal<string | null>(null);

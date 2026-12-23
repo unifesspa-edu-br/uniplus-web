@@ -132,6 +132,35 @@ describe('ComprovanteDaInscricaoPage (Seleção)', () => {
     expect(href('Voltar à inscrição')).toBe(ROTA_DA_INSCRICAO);
   });
 
+  const linhas = (): string[] =>
+    Array.from(
+      tela().querySelectorAll('dt'),
+      (dt) => `${dt.textContent?.trim()}: ${dt.nextElementSibling?.textContent?.trim()}`,
+    );
+  const AUSENTE = 'Não aparece no comprovante aberto pela equipe';
+
+  it.each([
+    [false, ['Nome']],
+    [true, ['Nome social', 'Nome civil']],
+  ])(
+    'sem o nome na resposta, explica em vez de «Não informado» (nome social: %s)',
+    async (usaNomeSocial, rotulos) => {
+      const base = comprovanteBase();
+      const candidato = { ...base.candidato, nomeCivil: '', nomeSocial: null, usaNomeSocial };
+      await abrirComResposta({ ...base, candidato });
+
+      for (const rotulo of rotulos) expect(linhas()).toContain(`${rotulo}: ${AUSENTE}`);
+      expect(texto()).not.toContain('Não informado');
+    },
+  );
+
+  it('mostra o nome que a API enviar', async () => {
+    await abrirComResposta(comprovanteBase());
+
+    expect(linhas()).toContain('Nome: Fernanda Laura Nicole Drumond');
+    expect(texto()).not.toContain(AUSENTE);
+  });
+
   it('a inscrição cancelada mostra o aviso e o motivo, quando existe', async () => {
     const cancelamento = {
       canceladaEm: '2026-11-08T01:32:05Z',
