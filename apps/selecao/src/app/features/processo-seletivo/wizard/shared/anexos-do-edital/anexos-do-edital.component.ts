@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProblemI18nService, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
+import { ProblemI18nService } from '@uniplus/shared-core/http';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -24,6 +24,7 @@ import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { AberturaDeDocumento } from '../abertura-de-documento';
 import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
 import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
@@ -69,7 +70,7 @@ import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
   ],
   templateUrl: './anexos-do-edital.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [AnexosDoEdital],
+  providers: [AnexosDoEdital, AberturaDeDocumento],
 })
 export class AnexosDoEditalComponent {
   readonly store = inject(ProcessoSeletivoStore);
@@ -98,8 +99,9 @@ export class AnexosDoEditalComponent {
   readonly tamanhoMaximoMb = TAMANHO_MAXIMO_DO_ANEXO_MB;
 
   readonly recusa = signal<string | null>(null);
-  readonly abrindo = signal<string | null>(null);
-  readonly erroDeAbertura = signal<string | null>(null);
+  private readonly abertura = inject(AberturaDeDocumento);
+  readonly abrindo = this.abertura.abrindo;
+  readonly erroDeAbertura = this.abertura.erro;
   private readonly leitura = inject(LeituraDoAtoPublicado);
   readonly publicados = this.leitura.estado;
   readonly leituraDosPublicados = this.leitura.acompanhamento;
@@ -177,7 +179,7 @@ export class AnexosDoEditalComponent {
     untracked(() => {
       this.memoria.clear();
       this.recusa.set(null);
-      this.erroDeAbertura.set(null);
+      this.abertura.limparErro();
     });
   }
 
@@ -344,35 +346,13 @@ export class AnexosDoEditalComponent {
 
   async abrir(documentoAPublicarId: string): Promise<void> {
     const processoId = this.store.processoSeletivoId();
-    if (processoId === null || this.abrindo() !== null) return;
-
+    if (processoId === null) return;
     const geracao = this.store.geracao();
-    this.abrindo.set(documentoAPublicarId);
-    this.erroDeAbertura.set(null);
-    try {
-      const desfecho = await this.obterAcessoAoAnexo(processoId, documentoAPublicarId, geracao);
-      this.informarResultadoDaAbertura(desfecho);
-    } finally {
-      this.abrindo.set(null);
-    }
-  }
-
-  private obterAcessoAoAnexo(processoId: string, documentoAPublicarId: string, geracao: number) {
-    return abrirAcessoEmNovaAba(
-      () => this.servico.obterAcesso(processoId, documentoAPublicarId),
-      () => geracao === this.store.geracao(),
-    );
-  }
-
-  private informarResultadoDaAbertura(
-    desfecho: Awaited<ReturnType<typeof abrirAcessoEmNovaAba>>,
-  ): void {
-    if (desfecho.situacao === 'bloqueada') {
-      this.erroDeAbertura.set(
+    await this.abertura.abrir(documentoAPublicarId, {
+      pedirAcesso: () => this.servico.obterAcesso(processoId, documentoAPublicarId),
+      aindaVale: () => geracao === this.store.geracao(),
+      avisoDeBloqueio:
         'O navegador bloqueou a abertura do anexo. Permita pop-ups para este endereço e tente de novo.',
-      );
-    } else if (desfecho.situacao === 'recusada') {
-      this.erroDeAbertura.set(this.problemI18n.resolve(desfecho.problem).title);
-    }
+    });
   }
 }

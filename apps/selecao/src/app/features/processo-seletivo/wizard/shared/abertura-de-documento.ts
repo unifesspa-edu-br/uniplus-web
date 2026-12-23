@@ -9,7 +9,12 @@ import {
 export interface PedidoDeAbertura {
   readonly pedirAcesso: () => Promise<ApiResult<{ readonly url: string }>>;
   readonly aindaVale: () => boolean;
+  /** O que dizer quando o navegador bloqueia a nova aba, para nomear o documento. */
+  readonly avisoDeBloqueio?: string;
 }
+
+const AVISO_DE_BLOQUEIO =
+  'O navegador bloqueou a abertura do documento. Permita pop-ups para este endereço e tente de novo.';
 
 /**
  * A abertura de um documento do processo em nova aba, um de cada vez, com o que a tela mostra
@@ -36,17 +41,19 @@ export class AberturaDeDocumento {
     this.documentoAbrindo.set(documentoAPublicarId);
     this.limparErro();
     try {
-      this.informarFalha(await abrirAcessoEmNovaAba(pedido.pedirAcesso, pedido.aindaVale));
+      const desfecho = await abrirAcessoEmNovaAba(pedido.pedirAcesso, pedido.aindaVale);
+      this.informarFalha(desfecho, pedido.avisoDeBloqueio ?? AVISO_DE_BLOQUEIO);
     } finally {
       this.documentoAbrindo.set(null);
     }
   }
 
-  private informarFalha(desfecho: Awaited<ReturnType<typeof abrirAcessoEmNovaAba>>): void {
+  private informarFalha(
+    desfecho: Awaited<ReturnType<typeof abrirAcessoEmNovaAba>>,
+    avisoDeBloqueio: string,
+  ): void {
     if (desfecho.situacao === 'bloqueada') {
-      this.mensagemDeErro.set(
-        'O navegador bloqueou a abertura do documento. Permita pop-ups para este endereço e tente de novo.',
-      );
+      this.mensagemDeErro.set(avisoDeBloqueio);
     } else if (desfecho.situacao === 'recusada') {
       this.mensagemDeErro.set(this.problemI18n.resolve(desfecho.problem).title);
     }

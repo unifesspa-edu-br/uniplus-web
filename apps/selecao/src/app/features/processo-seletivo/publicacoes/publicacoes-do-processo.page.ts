@@ -27,7 +27,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { estaLendo, mensagemDaFalha } from '../leitura';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
-import { AberturaDeDocumento } from './abertura-de-documento';
+import { AberturaDeDocumento } from '../wizard/shared/abertura-de-documento';
 import { AtosDoProcessoComponent } from './atos-do-processo.component';
 import {
   bloqueioDePublicarDocumento,
