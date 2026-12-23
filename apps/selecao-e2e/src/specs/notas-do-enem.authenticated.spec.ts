@@ -166,7 +166,7 @@ test.describe('Notas do ENEM do processo', () => {
     await abrir(page);
 
     await expect(page.getByText('O processo ainda não foi divulgado')).toBeVisible();
-    await expect(page.getByLabel('Edição do ENEM')).toHaveCount(0);
+    await expect(page.getByLabel('Edição do ENEM', { exact: true })).toHaveCount(0);
   });
 
   test('o processo sem etapa de nota do ENEM diz que não há onde importar', async ({ page }) => {

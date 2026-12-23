@@ -1,0 +1,32 @@
+<h3 class="fim__subtitulo">Impedimentos</h3>
+@if (impedimentos().length === 0) {
+  <p class="fim__texto">{{ TEXTOS.semImpedimentos }}</p>
+} @else {
+  <ul class="fim__lista">
+    @for (causa of impedimentos(); track $index) {
+      <li>
+        <p>{{ causa.mensagem }}</p>
+        @if (causa.orientacao) {
+          <p class="fim__nota">{{ causa.orientacao }}</p>
+        }
+      </li>
+    }
+  </ul>
+}
+
+<h3 class="fim__subtitulo">Avisos</h3>
+@let avisos = situacao().avisos;
+@if (avisos === null) {
+  <p class="fim__texto">{{ TEXTOS.avisosAindaNaoConferidos }}</p>
+} @else if (avisos.length === 0) {
+  <p class="fim__texto">{{ TEXTOS.semAvisos }}</p>
+} @else {
+  <ul class="fim__lista">
+    @for (causa of avisos; track $index) {
+      <li>
+        <p>{{ causa.mensagem }}</p>
+      </li>
+    }
+  </ul>
+  <p class="fim__nota">{{ TEXTOS.alcanceDosAvisos }}</p>
+}

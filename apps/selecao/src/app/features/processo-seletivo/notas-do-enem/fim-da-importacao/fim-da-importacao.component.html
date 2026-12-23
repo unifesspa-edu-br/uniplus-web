@@ -1,0 +1,50 @@
+<section class="panel fim__cartao" aria-labelledby="notas-fim-titulo">
+  <div class="panel-head">
+    <div class="panel-head__title">
+      <h2 id="notas-fim-titulo" #titulo tabindex="-1">{{ TEXTOS.titulo }}</h2>
+    </div>
+  </div>
+
+  <div class="fim__corpo">
+    @let situacao = leitura.situacao();
+    @if (leitura.recusa()) {
+      <ui-alert variant="warning">{{ leitura.recusa() }}</ui-alert>
+    }
+    <ui-falha-de-leitura
+      titulo="Não foi possível conferir a importação"
+      [leitura]="leitura.falha"
+    />
+
+    @if (situacao) {
+      @if (leitura.falha.visivel()) {
+        <p class="fim__nota">{{ TEXTOS.falhaDaReleitura }}</p>
+      }
+      <sel-resumo-da-importacao [resumo]="situacao.resumo" />
+      <sel-impedimentos-e-avisos [situacao]="situacao" />
+      <sel-confirmacao-e-calculo [situacao]="situacao" />
+      <p class="fim__nota">Conferido em {{ situacao.conferidoEm | dateBr: 'datetime' }}.</p>
+    }
+
+    <p role="status" class="fim__andamento">
+      @if (leitura.lendo()) {
+        <span [uiIndicadorDaLeitura]="leitura.falha">
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          {{ situacao ? TEXTOS.atualizando : TEXTOS.conferindo }}
+        </span>
+      } @else if (leitura.parouDeAtualizar()) {
+        {{ TEXTOS.parouDeAtualizar }}
+      }
+    </p>
+
+    @if (situacao) {
+      <button
+        type="button"
+        class="btn btn--secondary fim__atualizar"
+        [attr.aria-disabled]="leitura.lendo() ? 'true' : null"
+        (click)="atualizar()"
+      >
+        {{ TEXTOS.atualizar }}
+      </button>
+    }
+  </div>
+</section>

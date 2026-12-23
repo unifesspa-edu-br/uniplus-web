@@ -33,6 +33,7 @@ import {
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
 
+import { MudancasNaImportacao } from './fim-da-importacao/mudancas-na-importacao';
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { EscolhaDaParteComponent } from './escolha-da-parte.component';
 import { InscricoesAindaSemLinhaComponent } from './inscricoes-ainda-sem-linha.component';
@@ -101,6 +102,7 @@ export class ImportacaoDeNotasComponent {
   private readonly api = inject(NotasDoEnemApi);
   private readonly injector = inject(Injector);
   protected readonly notas = inject(NotasDoEnemDoProcesso);
+  private readonly mudancas = inject(MudancasNaImportacao);
   protected readonly leituraDosLeiautes = acompanharLeiautes({
     catalogo: this.notas.leiautesDeRetorno,
     idDoCampo: 'notas-leiaute-retorno',
@@ -248,6 +250,7 @@ export class ImportacaoDeNotasComponent {
     const resposta = await firstValueFrom(
       this.api.importarNotas(escolhido.processoId, escolhido.etapaId, escolhido.edicao, retorno),
     );
+    this.mudancas.registrar(resposta);
     this.tratarRespostaDaImportacao(resposta, escolhido, retorno.parte);
   }
 

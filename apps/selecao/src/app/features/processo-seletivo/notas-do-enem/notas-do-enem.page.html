@@ -53,4 +53,6 @@
 } @if (capacidades.importarRetornoDoInep || capacidades.consultarRetornoDoInep ||
 podeResolverConflitoDoInep(capacidades)) {
 <sel-importacao-de-notas />
+} @if (etapaDaImportacao(); as etapa) {
+<sel-fim-da-importacao [etapa]="etapa" />
 } } }
