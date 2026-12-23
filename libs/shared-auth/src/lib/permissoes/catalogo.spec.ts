@@ -116,9 +116,13 @@ it('declara a permissão de manter modelos de documento', () => {
 });
 
 describe('PERMISSAO.ingresso', () => {
-  it('declara a consulta das chamadas e a das convocações', () => {
-    expect([PERMISSAO.ingresso.chamadasConsultar, PERMISSAO.ingresso.convocacoesConsultar]).toEqual(
-      ['ingresso:chamadas:consultar', 'ingresso:convocacoes:consultar'],
-    );
+  it('declara a consulta e a publicação das chamadas e a consulta das convocações', () => {
+    const { chamadasConsultar, chamadasPublicar, convocacoesConsultar } = PERMISSAO.ingresso;
+
+    expect([chamadasConsultar, chamadasPublicar, convocacoesConsultar]).toEqual([
+      'ingresso:chamadas:consultar',
+      'ingresso:chamadas:publicar',
+      'ingresso:convocacoes:consultar',
+    ]);
   });
 });
