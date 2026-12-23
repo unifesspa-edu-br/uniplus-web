@@ -21,7 +21,13 @@ import { AnunciadorAoLeitorDeTela } from '../aviso-ao-leitor-de-tela/anunciador-
 import { RegiaoDeAvisoComponent } from '../aviso-ao-leitor-de-tela/regiao-de-aviso';
 import { IndisponivelPeloMotivoDirective } from '../indisponivel-pelo-motivo/indisponivel-pelo-motivo.directive';
 import { TagComponent } from '../tag/tag';
-import { SEPARADOR, inseriuSeparador, separarItens } from './separar-itens';
+import {
+  SEPARADOR,
+  inseriuSeparador,
+  linhasComoItens,
+  separarItens,
+  temVariasLinhas,
+} from './separar-itens';
 import { confirmaComposicao } from '../teclado/confirma-composicao';
 
 let campoDeEtiquetasIdSeed = 0;
@@ -49,8 +55,8 @@ let campoDeEtiquetasIdSeed = 0;
         [disabled]="disabled()"
         [attr.aria-invalid]="recusas().length > 0 ? 'true' : null"
         [attr.aria-describedby]="descricoes()"
-        (paste)="guardarColado($event.clipboardData)"
-        (drop)="guardarColado($event.dataTransfer)"
+        (paste)="aoColar($event)"
+        (drop)="aoSoltar($event)"
         (input)="aoDigitar($event)"
         (keydown)="aoTeclar($event)"
       />
@@ -167,8 +173,14 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
     );
   }
 
-  protected guardarColado(dados: DataTransfer | null): void {
-    this.colado = dados?.getData('text') ?? '';
+  protected aoColar(evento: ClipboardEvent): void {
+    const { selectionStart, selectionEnd } = evento.target as HTMLInputElement;
+    this.receber(evento, evento.clipboardData, [selectionStart, selectionEnd]);
+  }
+
+  /** O ponto em que o texto é solto não é o do cursor: as linhas entram no fim. */
+  protected aoSoltar(evento: DragEvent): void {
+    this.receber(evento, evento.dataTransfer, [null, null]);
   }
 
   protected aoDigitar(evento: Event): void {
@@ -207,6 +219,25 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
     this.escrever(recusados.join(`${SEPARADOR} `));
     this.incluir(aceitos);
     this.definirRecusas(recusas);
+  }
+
+  /**
+   * O campo de uma linha descarta as quebras de linha e juntaria os itens sem avisar. Com mais de
+   * uma linha, é o componente que põe o texto no campo, cada linha como um item.
+   */
+  private receber(
+    evento: Event,
+    dados: DataTransfer | null,
+    [inicio, fim]: readonly (number | null)[],
+  ): void {
+    this.colado = dados?.getData('text') ?? '';
+    const campo = this.campo()?.nativeElement;
+    if (!campo || !temVariasLinhas(this.colado)) return;
+    evento.preventDefault();
+    const [de, ate] = [inicio ?? campo.value.length, fim ?? campo.value.length];
+    const antes = inicio === null && campo.value ? SEPARADOR : '';
+    campo.setRangeText(antes + linhasComoItens(this.colado), de, ate, 'end');
+    this.separar();
   }
 
   private incluir(novos: readonly string[]): void {

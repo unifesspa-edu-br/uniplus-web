@@ -72,18 +72,36 @@ export class CampoNaTela {
    * `inserido` é o que foi colado, quando não é o campo inteiro.
    */
   escrever(texto: string, tipo = 'insertText', inserido = texto): void {
-    if (tipo === 'insertFromPaste') this.avisarColagem(inserido);
+    if (tipo === 'insertFromPaste') this.avisarInsercao('paste', inserido);
     this.campo.value = texto;
     const data = tipo === 'insertText' ? texto.slice(-1) : null;
     this.campo.dispatchEvent(new InputEvent('input', { inputType: tipo, data }));
     this.fixture.detectChanges();
   }
 
+  /**
+   * Cola ou arrasta como o navegador: sem o componente tratar, o texto entra no trecho
+   * selecionado já sem as quebras de linha, que o campo de uma linha descarta.
+   */
+  inserirDeFora(origem: 'paste' | 'drop', texto: string): void {
+    const evento = this.avisarInsercao(origem, texto);
+    if (!evento.defaultPrevented) {
+      const { selectionStart, selectionEnd } = this.campo;
+      const linha = texto.replace(/[\r\n]/g, '');
+      this.campo.setRangeText(linha, selectionStart ?? 0, selectionEnd ?? 0, 'end');
+      const inputType = origem === 'paste' ? 'insertFromPaste' : 'insertFromDrop';
+      this.campo.dispatchEvent(new InputEvent('input', { inputType }));
+    }
+    this.fixture.detectChanges();
+  }
+
   /** O jsdom não monta a área de transferência: o evento leva só o que o componente lê. */
-  private avisarColagem(inserido: string): void {
-    const colagem = new Event('paste');
-    Object.defineProperty(colagem, 'clipboardData', { value: { getData: () => inserido } });
-    this.campo.dispatchEvent(colagem);
+  private avisarInsercao(origem: 'paste' | 'drop', texto: string): Event {
+    const evento = new Event(origem, { cancelable: true });
+    const dados = origem === 'paste' ? 'clipboardData' : 'dataTransfer';
+    Object.defineProperty(evento, dados, { value: { getData: () => texto } });
+    this.campo.dispatchEvent(evento);
+    return evento;
   }
 
   teclar(tecla: string, opcoes: KeyboardEventInit = {}): KeyboardEvent {
