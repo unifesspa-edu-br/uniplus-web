@@ -3,7 +3,7 @@ import { AlertComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/compo
 
 import { TEXTO_PADRAO_DA_RESPOSTA_INCERTA, type RecusaVista } from './causas-da-recusa';
 
-/** O aviso do topo de um diálogo: as recusas gerais e a de resultado incerto. */
+/** O aviso do topo de um diálogo ou de uma seção: as recusas gerais e a de resultado incerto. */
 @Component({
   selector: 'sel-recusa-no-dialogo',
   standalone: true,
