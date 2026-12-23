@@ -12,7 +12,11 @@
     <ui-falha-de-leitura titulo="Não foi possível carregar o cadastro" [leitura]="acompanhamento" />
     @if (leitura.cadastro(); as cadastro) {
       <ui-valor-em-consulta rotulo="Modalidade" [valor]="cadastro.modalidade.nome" />
-      <ui-valor-em-consulta rotulo="Chamada" [valor]="cadastro.chamada.numero" />
+      <ui-valor-em-consulta
+        rotulo="Chamada"
+        seVazio="Não informada"
+        [valor]="cadastro.chamada.numero"
+      />
       @if (cadastro.atribuidaA; as pessoa) {
         <ui-valor-em-consulta
           rotulo="Com quem está"

@@ -46,4 +46,16 @@ describe('página do cadastro', () => {
     expect(tela.todos('article')).toHaveLength(0);
     expect(tela.texto()).not.toMatch(/CPF|undefined|null/);
   });
+
+  it('sem o número da chamada na resposta, diz que ele não foi informado', async () => {
+    const semNumero = () => cadastroAberto({ chamada: { id: 'c1' } });
+    tela = new TelaDoCadastro(CadastroDaBancaPage, semNumero, [
+      { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+    ]);
+
+    await tela.abrir();
+
+    expect(tela.texto()).toContain('Não informada');
+    expect(tela.texto()).not.toContain('undefined');
+  });
 });
