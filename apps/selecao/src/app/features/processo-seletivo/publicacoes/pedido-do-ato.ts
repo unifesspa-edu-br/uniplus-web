@@ -80,5 +80,6 @@ export function pedidoDoItem(
   return {
     ...corpoDoAto(dados, documentoPrincipalId, anexos),
     politicaDeDivulgacaoConfirmada: politicaConfirmada,
+    publicacaoSemCalculoConfirmada: false,
   };
 }

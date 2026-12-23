@@ -78,6 +78,7 @@ describe('pedidoDoItem', () => {
       assinante: 'Pró-reitoria de Ensino',
       documentoPrincipalId: PRINCIPAL,
       politicaDeDivulgacaoConfirmada: true,
+      publicacaoSemCalculoConfirmada: false,
     });
   });
 

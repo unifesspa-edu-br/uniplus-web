@@ -184,6 +184,8 @@ export { ClassificacaoDoProcessoApi } from './classificacao-do-processo.api';
 export { FormulariosDoProcessoApi } from './formularios-do-processo.api';
 export { PublicacaoDoProcessoApi } from './publicacao-do-processo.api';
 export { DocumentosEAtosDoProcessoApi } from './documentos-e-atos-do-processo.api';
+export { DocumentoDoResultadoApi, type ItemDoResultado } from './documento-do-resultado.api';
+export * from './documento-do-resultado.contrato';
 export { ComposicaoDasBancasApi } from './composicao-das-bancas.api';
 export * from './composicao-das-bancas.contrato';
 export {
