@@ -1,3 +1,9 @@
+@if (releitura.arquivoDescartado()) {
+  <ui-alert variant="warning" heading="A versão publicada mudou">
+    A configuração do arquivo foi retirada desta tela. Confira em Publicações se a retificação já
+    foi gravada antes de carregar o arquivo de novo.
+  </ui-alert>
+}
 @if (releitura.preenchimentoDescartado()) {
   <ui-alert variant="warning">
     O preenchimento das vagas mudou na versão publicada; vale o da versão publicada.

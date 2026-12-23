@@ -122,7 +122,8 @@ export class PreenchimentoDasVagasDaRetificacao {
         this.catalogo.situacao() === 'pronta' && this.distribuicao.situacao() === 'pronta';
       const opcoes = this.opcoes();
       const bloco = this.bloco();
-      if (pronta && opcoes.conjunto.length && !bloco && !this.distribuicao.temOfertaAberta())
+      const falta = opcoes.conjunto.length > 0 && !bloco && !this.distribuicao.temOfertaAberta();
+      if (pronta && falta && !this.edicao.arquivoCompleto())
         untracked(() => this.propor(this.escolha()));
     });
   }

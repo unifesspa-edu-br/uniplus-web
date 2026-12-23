@@ -21,6 +21,19 @@ describe('Aviso da releitura', () => {
     );
     expect(raiz.querySelector('button')).toBeNull();
   });
+  it('pede para carregar o arquivo de novo quando a versão publicada mudou', () => {
+    const releitura = releituraComFalha('uniplus.selecao.erro');
+    releitura.arquivoDescartado.set(true);
+    TestBed.configureTestingModule({
+      providers: [{ provide: ReleituraDaRetificacao, useValue: releitura }],
+    });
+    const tela = TestBed.createComponent(AvisoDaReleituraComponent);
+    tela.componentRef.setInput('enderecoDaConsulta', ['/']);
+    tela.detectChanges();
+    const aviso = (tela.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(aviso?.textContent).toContain('A versão publicada mudou');
+    expect(aviso?.textContent).toContain('antes de carregar o arquivo de novo');
+  });
   it.each([
     ['uniplus.client.unexpected_response', MENSAGEM_SEM_RESPOSTA],
     ['uniplus.selecao.erro', 'Falha na releitura'],
@@ -73,6 +86,7 @@ describe('Aviso da releitura', () => {
             ]),
             anexosSubstituidos: signal(false),
             preenchimentoDescartado: signal(false),
+            arquivoDescartado: signal(false),
             falha: signal(null),
             naoSeRetificaMais: signal(false),
             anexosNaoLidosAposEdicao: signal(false),
@@ -110,6 +124,7 @@ function releituraComFalha(code: string) {
     datasQueMudaram: signal([]),
     anexosSubstituidos: signal(false),
     preenchimentoDescartado: signal(false),
+    arquivoDescartado: signal(false),
     falha: signal({
       code,
       title: 'Falha na releitura',

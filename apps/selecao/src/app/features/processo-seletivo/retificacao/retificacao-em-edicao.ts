@@ -48,6 +48,7 @@ export interface DataQueMudouNaBase {
 export interface ResultadoDaTrocaDeBase {
   readonly preenchimentoDescartado?: boolean;
   readonly identificadorDescartado?: string;
+  readonly arquivoDescartado?: boolean;
   readonly datas: readonly DataQueMudouNaBase[];
   readonly inclusoesEmConflito: readonly InclusaoEmConflito[];
 }
@@ -63,6 +64,9 @@ export class RetificacaoEmEdicao {
   readonly revisaoDaEdicao = signal(0);
   readonly faseDasExigenciasNovas = signal('');
   readonly base = signal<VersaoBaseDaRetificacao | null>(null);
+  private readonly arquivoEmUso = signal(false);
+  /** A configuração em edição é, inteira, a de um arquivo: nada nela muda pela tela. */
+  readonly arquivoCompleto = this.arquivoEmUso.asReadonly();
   private readonly documentoInterno = signal<DocumentoDaConfiguracao | null>(null);
   private readonly edicaoPendente = signal<DocumentoDaConfiguracao | null>(null);
   readonly inclusoesPendentes = this.edicaoPendente.asReadonly();
@@ -72,7 +76,8 @@ export class RetificacaoEmEdicao {
   readonly alteracoesDasExigencias = this.exigenciasInternas.asReadonly();
   readonly documento = computed(() => {
     const documento = this.documentoInterno();
-    return documento && documentoComAsExigencias(documento, this.alteracoesDasExigencias());
+    if (!documento || this.arquivoCompleto()) return documento;
+    return documentoComAsExigencias(documento, this.alteracoesDasExigencias());
   });
   private readonly exigenciasRetiradasAntes = signal<readonly DocumentoDaConfiguracaoExigencia[]>(
     [],
@@ -110,29 +115,48 @@ export class RetificacaoEmEdicao {
     return base && documento ? datasAlteradas(base.documento, documento) : [];
   });
 
-  /** O documento difere da base. Edição desfeita volta a `false`. */
+  /** O documento difere da base ou veio de um arquivo. Edição desfeita volta a `false`. */
   readonly alterada = computed(() => {
     const base = this.base();
-    return base !== null && versoesDiferentes(this.documento(), base.documento);
+    if (base === null) return false;
+    return this.arquivoCompleto() || versoesDiferentes(this.documento(), base.documento);
   });
 
   /** Começa a edição sobre uma versão lida, descartando o que havia. */
   abrir(base: VersaoBaseDaRetificacao): void {
+    this.exigenciasRetiradasAntes.set([]);
+    this.base.set(base);
+    this.arquivoEmUso.set(false);
+    this.recomecarCom(base.documento, base);
+  }
+
+  /**
+   * Troca a configuração em edição pela de um arquivo, inteira, e descarta o que a pessoa alterou.
+   * A base e o `ETag` continuam os mesmos.
+   */
+  usarArquivoCompleto(documento: DocumentoDaConfiguracao): void {
+    const base = this.base();
+    if (base === null) return;
+    this.arquivoEmUso.set(true);
+    this.recomecarCom(documento, base);
+  }
+
+  private recomecarCom(documento: DocumentoDaConfiguracao, base: VersaoBaseDaRetificacao): void {
     this.edicaoPendente.set(null);
     this.entradasInvalidas.limparTudo();
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
-    this.exigenciasRetiradasAntes.set([]);
-    this.base.set(base);
     this.exigenciasInternas.set(ALTERACOES_DAS_EXIGENCIAS_VAZIAS);
     this.faseDasExigenciasNovas.set('');
-    this.documentoInterno.set(base.documento);
+    this.documentoInterno.set(documento);
     this.reservas.set(reservasDaBase(base));
-    this.datas.redefinir(listarDatas(base.documento));
+    this.datas.redefinir(listarDatas(documento));
   }
+
   trocarBase(
     novaBase: VersaoBaseDaRetificacao,
     faseAberta?: (chave: string) => boolean,
   ): ResultadoDaTrocaDeBase {
+    if (this.arquivoCompleto()) return this.descartarArquivoNaTroca(novaBase);
     const alteracoes = this.alteracoes();
     const datas = this.compararDatasDaNovaBase(novaBase, alteracoes);
     const edicoes = this.edicoesParaNovaBase(novaBase);
@@ -140,6 +164,10 @@ export class RetificacaoEmEdicao {
     const resultado = prepararTroca(datas, inclusoesEmConflito, edicoes);
     this.concluirTrocaDeBase(edicoes.aplicar, alteracoes);
     return resultado;
+  }
+  private descartarArquivoNaTroca(novaBase: VersaoBaseDaRetificacao): ResultadoDaTrocaDeBase {
+    this.abrir(novaBase);
+    return { datas: [], inclusoesEmConflito: [], arquivoDescartado: true };
   }
   private edicoesParaNovaBase(base: VersaoBaseDaRetificacao) {
     return prepararEdicoes(this.base()?.documento, base.documento, this.documentoInterno());
@@ -219,10 +247,10 @@ export class RetificacaoEmEdicao {
   }
 
   alterarExigencias(alterar: (atuais: AlteracoesDasExigencias) => AlteracoesDasExigencias): void {
-    if (this.base()) this.exigenciasInternas.update(alterar);
+    if (this.base() && !this.arquivoCompleto()) this.exigenciasInternas.update(alterar);
   }
 
-  /** Aplica uma edição pura ao documento; sem base aberta, não há o que editar. */
+  /** Aplica uma edição pura ao documento, se há base aberta e nenhum arquivo em uso. */
   aplicar(edicao: EdicaoDoDocumento): void {
     this.aplicarSemSincronizar(edicao);
     const documento = this.documento();
@@ -242,7 +270,7 @@ export class RetificacaoEmEdicao {
   }
 
   private aplicarSemSincronizar(edicao: EdicaoDoDocumento): void {
-    if (this.base() === null) return;
+    if (this.base() === null || this.arquivoCompleto()) return;
     this.documentoInterno.update((atual) => (atual === null ? atual : edicao(atual)));
     const editado = this.documento();
     if (editado !== null)
@@ -251,16 +279,10 @@ export class RetificacaoEmEdicao {
 
   /** Volta o documento à base; a base e o ETag continuam os mesmos. */
   descartar(): void {
-    this.edicaoPendente.set(null);
-    this.entradasInvalidas.limparTudo();
     const base = this.base();
     if (base === null) return;
-    this.revisaoDaEdicao.update((revisao) => revisao + 1);
-    this.documentoInterno.set(base.documento);
-    this.exigenciasInternas.set(ALTERACOES_DAS_EXIGENCIAS_VAZIAS);
-    this.faseDasExigenciasNovas.set('');
-    this.reservas.set(reservasDaBase(base));
-    this.datas.redefinir(listarDatas(base.documento));
+    this.arquivoEmUso.set(false);
+    this.recomecarCom(base.documento, base);
   }
 
   /** Esquece base e documento, quando a página passa a outro processo. */
@@ -270,6 +292,7 @@ export class RetificacaoEmEdicao {
     this.revisaoDaEdicao.update((revisao) => revisao + 1);
     this.exigenciasRetiradasAntes.set([]);
     this.base.set(null);
+    this.arquivoEmUso.set(false);
     this.documentoInterno.set(null);
     this.exigenciasInternas.set(ALTERACOES_DAS_EXIGENCIAS_VAZIAS);
     this.faseDasExigenciasNovas.set('');
