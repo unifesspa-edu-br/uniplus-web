@@ -113,6 +113,26 @@ describe('leitura do cadastro aberto', () => {
     expect(tela.documento('Declaração').querySelector('button')).toBeNull();
   });
 
+  it('diz quando o documento foi enviado e se ainda não se sabe que ele é exigido', async () => {
+    const semSaber = item({
+      itemId: undefined,
+      exigencia: { id: 'x5', nome: 'Certidão' },
+      situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+      indefinida: true,
+      arquivos: undefined,
+    });
+    const enviado = item({ envio: { enviadoEm: '2027-01-12T14:20:00Z' }, indefinida: false });
+
+    await tela.abrir(cadastroAberto({ itens: [enviado, semSaber] }));
+
+    expect(tela.documento('Comprovante de renda').textContent).toContain(
+      'Situação da entrega: Entregue, enviado em 12/01/2027',
+    );
+    expect(tela.documento('Certidão').textContent).toContain(
+      'Não apresentado (ainda não se sabe se a exigência vale)',
+    );
+  });
+
   it('não lista os documentos quando a área de ação os mostra', async () => {
     tela.fixture.componentRef.setInput('documentosNaAcao', true);
 

@@ -71,6 +71,10 @@ export interface ItemDoCadastroDto {
   readonly pessoa?: { readonly ocorrenciaId: string; readonly rotulo: string };
   readonly obrigatoria: boolean;
   readonly dispensada: boolean;
+  /** Ainda não se sabe se a exigência vale para a pessoa. */
+  readonly indefinida?: boolean;
+  /** Só no documento entregue: o último envio que o trouxe, que pode ser de convocação anterior. */
+  readonly envio?: { readonly enviadoEm: string };
   /** Fala da entrega, não do julgamento. */
   readonly situacao: { readonly codigo: SituacaoDaEntrega; readonly rotulo: string };
   /** Ausente não significa nenhum arquivo: quem não tem acesso não recebe a lista. */
