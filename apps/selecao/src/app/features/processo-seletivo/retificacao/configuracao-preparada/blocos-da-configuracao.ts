@@ -1,7 +1,7 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { PARTES } from './partes-deixadas-de-fora';
 
-const BLOCOS: readonly [keyof DocumentoDaConfiguracao, string][] = [
+export const BLOCOS: readonly [keyof DocumentoDaConfiguracao, string][] = [
   ...PARTES,
   ['cronograma', 'Cronograma'],
   ['etapas', 'Etapas'],

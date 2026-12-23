@@ -21,6 +21,7 @@ const publicado = {
   ...documentoDaVersao('Processo Exemplo'),
   identificacao,
   distribuicaoVagas: [{ modalidades: [{ codigo: 'MODALIDADE_A', nome: 'Ampla concorrência' }] }],
+  ordemDeRemanejamento: { regra: { codigo: 'REGRA_ANTIGA', versao: 'v1' }, destinos: [] },
   cronograma: {
     fases: [
       {
@@ -37,6 +38,11 @@ const formaDaSessao = { forma: 'PRESENCIAL', local: 'Prédio Exemplo, sala 1' };
 const arquivo = {
   ...publicado,
   versao: undefined,
+  ordemDeRemanejamento: undefined,
+  preenchimentoDasVagas: {
+    regraDoQuadroDeRemanejamento: { codigo: 'REGRA_DO_QUADRO', versao: 'v1' },
+    quadroDeRemanejamento: [{ modalidadeCodigo: 'MODALIDADE_B', destinos: ['MODALIDADE_A'] }],
+  },
   cronograma: {
     fases: [
       {
@@ -89,6 +95,15 @@ describe('Resumo do arquivo na página de retificação', () => {
         ],
         bancas: [{ codigo: { codigo: 'BANCA_ANALISE', rotulo: 'Banca de análise' } }],
         documentos: [{ codigo: 'TIPO_RG', nome: 'RG' }],
+        regras: [
+          { codigo: 'REGRA_ANTIGA', versao: 'v1', rotulo: 'Ordem da lei' },
+          {
+            codigo: 'REGRA_DO_QUADRO',
+            versao: 'v1',
+            rotulo: 'Quadro da lei',
+            tipo: 'REGRA_QUADRO_REMANEJAMENTO',
+          },
+        ],
       }),
     );
     pagina = iniciarPagina(false);
@@ -133,8 +148,15 @@ describe('Resumo do arquivo na página de retificação', () => {
         'RG — fase Habilitação',
         'Bancas',
         'Incluídas: 2',
-        'Banca de análise, etapa Análise documental: 2 incluídas Sessão presencial, local: Prédio Exemplo, sala 1',
+        'Banca de análise, etapa Análise documental: 2 incluídas Sessão presencial, local: Prédio Exemplo, sala 1Modalidades atendidas: todas',
         'Sessão presencial, local: Prédio Exemplo, sala 1',
+        'Modalidades atendidas: todas',
+        'Preenchimento das vagas',
+        'Regras que mudam: 1',
+        'Regra do remanejamento das vagas: antes, Ordem da lei, versão 1; agora, Quadro da lei, versão 1',
+        'Modalidades que mudam de destino: 1',
+        'MODALIDADE_B: antes, sem destino; agora, MODALIDADE_A — Ampla concorrência',
+        'A ordem de remanejamento passa a fazer parte do preenchimento das vagas.',
       ]);
     },
   );

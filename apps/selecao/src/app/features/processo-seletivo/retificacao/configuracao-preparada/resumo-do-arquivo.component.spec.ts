@@ -10,6 +10,7 @@ import { AVISO_DO_ARQUIVO_RETIRADO } from '../exigencias/textos-das-exigencias';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { baseDaRetificacao } from '../retificacao.testing';
 import { NomesDoArquivo } from './nomes-do-arquivo.service';
+import { OpcoesDoResumo } from './opcoes-do-resumo.service';
 import { ResumoDoArquivoComponent } from './resumo-do-arquivo.component';
 
 const publicado = {
@@ -54,6 +55,14 @@ describe('Resumo do arquivo', () => {
         RetificacaoEmEdicao,
         NomesDoArquivo,
         { provide: CatalogoDasOpcoesDoRecurso, useValue: leitura },
+        {
+          provide: OpcoesDoResumo,
+          useValue: {
+            ...leitura,
+            opcoes: signal([]),
+            nomeDaRegra: ({ codigo }: { codigo: string }) => `Regra de exemplo ${codigo}`,
+          },
+        },
         {
           provide: CatalogoDeFases,
           useValue: { ...leitura, fases: signal([{ codigo: 'HABILITACAO', nome: 'Habilitação' }]) },
@@ -102,7 +111,9 @@ describe('Resumo do arquivo', () => {
     expect(incluidos.itens).toHaveLength(11);
     expect(incluidos.itens[0]).toBe('RG — fase Habilitação');
     expect(retirados.itens).toEqual(['CPF — fase sem nome informado']);
-    expect(bancas.itens).toEqual(['Banca de recurso, fase Habilitação']);
+    expect(bancas.itens).toEqual([
+      'Banca de recurso, fase Habilitação Modalidades atendidas: todas',
+    ]);
     expect(tela.textContent).toContain(AVISO_DO_ARQUIVO_RETIRADO);
     expect(tela.textContent).toContain('Ordem de remanejamento');
     expect(tela.textContent).not.toMatch(/fase-nova|banca-nova|documento-\d|TIPO_|HABILITACAO/);
@@ -124,7 +135,22 @@ describe('Resumo do arquivo', () => {
     expect(tela.textContent).toContain('Não foi possível carregar todos os nomes deste resumo');
     expect(listas()).toHaveLength(4);
     tela.querySelector<HTMLButtonElement>('ui-falha-de-leitura button')?.click();
-    expect(carregar).toHaveBeenCalledTimes(4);
+    expect(carregar).toHaveBeenCalledTimes(5);
+  });
+
+  it('diz para que servem as regras de comprovação antes de listá-las, e só quando elas mudam', () => {
+    const frase = 'Cada regra diz como os documentos exigidos são combinados';
+    const textoCom = (regrasDeComprovacao: object[]) => {
+      const documentosExigidos = { ...arquivo.documentosExigidos, regrasDeComprovacao };
+      edicao.usarArquivoCompleto({ ...arquivo, documentosExigidos } as DocumentoDaConfiguracao);
+      const tela = TestBed.createComponent(ResumoDoArquivoComponent);
+      tela.detectChanges();
+      return (tela.nativeElement as HTMLElement).textContent ?? '';
+    };
+    const texto = textoCom([{ forma: 'DOCUMENTO', exigenciaChave: 'documento-0' }]);
+
+    expect(texto).toMatch(new RegExp(`Regras de comprovação\\s*${frase}[^]*Incluídas: 1`));
+    expect(textoCom([])).not.toContain(frase);
   });
 
   it('diz que a ordem de remanejamento passa ao preenchimento das vagas, sem a dar por ausente', () => {

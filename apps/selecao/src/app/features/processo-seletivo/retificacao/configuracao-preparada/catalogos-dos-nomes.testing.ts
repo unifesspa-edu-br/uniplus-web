@@ -7,8 +7,13 @@ import {
   TiposDeFaseApi,
   TiposDocumentoApi,
 } from '@uniplus/shared-data/configuracao';
-import { OpcoesDoRecursoApi } from '@uniplus/shared-data/selecao';
+import {
+  OpcoesDoRecursoApi,
+  RegrasCatalogoApi,
+  VocabulariosDaComprovacaoApi,
+} from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
+import { fornecerVocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.testing';
 
 const resposta = (itens: readonly object[]) => () => of(apiOk(itens, 200, new HttpHeaders()));
 
@@ -22,7 +27,25 @@ const SEM_OPCOES_DO_RECURSO: Provider = {
   },
 };
 
-type CadastrosComNome = Partial<Record<'fases' | 'bancas' | 'documentos', readonly object[]>>;
+type CadastrosComNome = Partial<
+  Record<'fases' | 'bancas' | 'documentos' | 'regras' | 'consequencias', readonly object[]>
+>;
+
+/** O catálogo devolve as regras do tipo pedido e, pela versão, a primeira que tem o código. */
+function regrasDoCatalogo(regras: readonly object[]) {
+  return {
+    listar: ({ tipo }: { tipo?: string }) =>
+      resposta(regras.filter((regra) => (regra as { tipo?: string }).tipo === tipo))(),
+    obterVersao: (codigo: string) =>
+      of(
+        apiOk(
+          regras.find((regra) => (regra as { codigo?: string }).codigo === codigo) ?? { codigo },
+          200,
+          new HttpHeaders(),
+        ),
+      ),
+  };
+}
 
 /** Os cadastros que dão nome às partes do arquivo, já respondidos. */
 export function catalogosDosNomes(cadastros: CadastrosComNome = {}): Provider[] {
@@ -33,5 +56,17 @@ export function catalogosDosNomes(cadastros: CadastrosComNome = {}): Provider[] 
     { provide: TiposDocumentoApi, useValue: { listar: resposta(documentos) } },
     { provide: CategoriasDocumentoApi, useValue: { listar: resposta([]) } },
     SEM_OPCOES_DO_RECURSO,
+    ...opcoesDoResumo(cadastros),
+  ];
+}
+
+function opcoesDoResumo({ regras = [], consequencias = [] }: CadastrosComNome): Provider[] {
+  return [
+    fornecerVocabulariosDaRegra(),
+    {
+      provide: VocabulariosDaComprovacaoApi,
+      useValue: { listarConsequenciasDeIndeferimento: resposta(consequencias) },
+    },
+    { provide: RegrasCatalogoApi, useValue: regrasDoCatalogo(regras) },
   ];
 }

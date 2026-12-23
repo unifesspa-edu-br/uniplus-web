@@ -11,6 +11,7 @@ import { CatalogoDeFases } from '../../wizard/passos/cronograma/catalogos/catalo
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { baseDaRetificacao } from '../retificacao.testing';
 import { NomesDoArquivo } from './nomes-do-arquivo.service';
+import { OpcoesDoResumo } from './opcoes-do-resumo.service';
 import { CarregarConfiguracaoPreparadaComponent } from './carregar-configuracao-preparada.component';
 
 const arquivo: DocumentoDaConfiguracao = {
@@ -39,6 +40,7 @@ describe('Substituição da configuração pelo arquivo', () => {
         RetificacaoEmEdicao,
         NomesDoArquivo,
         { provide: CatalogoDasOpcoesDoRecurso, useValue: leituraConcluida },
+        { provide: OpcoesDoResumo, useValue: { ...leituraConcluida, opcoes: signal([]) } },
         { provide: CatalogoDeFases, useValue: { ...leituraConcluida, fases: signal([]) } },
         { provide: CatalogoDeBancas, useValue: { ...leituraConcluida, bancas: signal([]) } },
         {

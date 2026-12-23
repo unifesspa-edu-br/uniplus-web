@@ -4,6 +4,7 @@ import type {
   DocumentoDaConfiguracaoItemDeConferencia,
 } from '@uniplus/shared-data/selecao';
 import type { DiferencaDasBancas, Parte } from './diferencas-das-bancas';
+import { mesmoConteudo } from '../configuracao-preparada/mesmo-conteudo';
 import { nomeDoFormulario } from '../nome-do-formulario';
 import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-processo';
 
@@ -161,7 +162,8 @@ function diferencaDoItem(
   if (!mudanca) return [];
   const estado = !anterior ? 'itemIncluido' : !atual ? 'itemRetirado' : 'itemAlterado';
   const descricao = `Item de conferência “${item.texto}”, ${parte.nome}: ${mudanca}`;
-  return [{ parte, banca, estado, campos: [], itemChave: item.chave, descricao }];
+  const semEfeito = soTrocaAOrdemDasCondicoes(anterior, atual);
+  return [{ parte, banca, estado, campos: [], itemChave: item.chave, descricao, semEfeito }];
 }
 function mudancaDoItem(anterior?: Item, atual?: Item): string {
   return !anterior ? 'incluído' : !atual ? 'retirado' : descricaoDaMudanca(anterior, atual);
@@ -173,6 +175,16 @@ function descricaoDaMudanca(antes: Item, depois: Item): string {
   if (versoesDiferentes(antes.condicoes ?? null, depois.condicoes ?? null))
     mudancas.push('condições alteradas');
   return mudancas.join('; ');
+}
+/** O item continua com as mesmas condições em outra ordem, o que não muda a quem ele se aplica. */
+function soTrocaAOrdemDasCondicoes(antes: Item | undefined, depois: Item | undefined): boolean {
+  if (!antes?.condicoes?.length || !depois?.condicoes?.length) return false;
+  const [anteriores, atuais] = [antes.condicoes, depois.condicoes].map((condicoes) =>
+    condicoes.map((alternativa) =>
+      alternativa.map(({ codigoDoDado, operador, valor }) => ({ codigoDoDado, operador, valor })),
+    ),
+  );
+  return antes.texto === depois.texto && mesmoConteudo(anteriores, atuais, 'condicoes');
 }
 function chavesComuns(primeiros: readonly Item[], segundos: readonly Item[]): string[] {
   return primeiros

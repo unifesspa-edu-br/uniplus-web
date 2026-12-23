@@ -71,11 +71,13 @@ import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ConferenciaDoArquivoComponent } from './configuracao-preparada/conferencia-do-arquivo.component';
 import { NomesDoArquivo } from './configuracao-preparada/nomes-do-arquivo.service';
+import { OpcoesDoResumo } from './configuracao-preparada/opcoes-do-resumo.service';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
 import { VersoesAnteriores } from './exigencias/versoes-anteriores.service';
 import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDasOpcoesDoRecurso } from '../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
+import { CatalogoDasConsequenciasDeIndeferimento } from '../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDeBancas } from '../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { BancasDaRetificacaoComponent } from './bancas/bancas-da-retificacao.component';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
@@ -133,6 +135,8 @@ const TITULO_DA_FALHA: Record<string, string> = {
     CatalogoDeBancas,
     CatalogoDasOpcoesDoRecurso,
     NomesDoArquivo,
+    OpcoesDoResumo,
+    CatalogoDasConsequenciasDeIndeferimento,
     LeituraDaVersaoVigente,
     AtoDaRetificacaoEmEdicao,
     ArquivosDaRetificacao,

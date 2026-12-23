@@ -70,7 +70,7 @@ describe('Conferência do arquivo logo depois de carregar', () => {
     await pagina.carregar(arquivo);
     await pagina.responderConferencia(ALTERADA);
     expect(situacao()).toContain(SEM_RECUSAS);
-    expect(texto()).toContain('Partes que mudam na versão publicada: Etapas.');
+    expect(texto()).toContain('Partes que mudam na versão publicada: Fases, Etapas.');
 
     await pagina.preencherAtoEEdital();
     expect(situacao()).toContain(SEM_RECUSAS);

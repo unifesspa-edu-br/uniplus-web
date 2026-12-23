@@ -10,10 +10,29 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
 import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-alteradas.component';
 import { ResumoDoArquivoComponent } from './configuracao-preparada/resumo-do-arquivo.component';
+import { NomesDoArquivo } from './configuracao-preparada/nomes-do-arquivo.service';
+import { partesQueMudam } from './configuracao-preparada/partes-que-mudam';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { formularioRetirado } from './formulario-retirado';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
 import { ponteiroDaParte } from './datas-da-retificacao';
+
+interface ParteAlterada {
+  readonly nome: string;
+  readonly ponteiro: string;
+}
+
+/** Onde ficam as datas de cada parte do arquivo. */
+const LISTAS_COM_DATAS: Readonly<Record<string, string>> = {
+  Fases: '/cronograma/fases',
+  Etapas: '/etapas',
+};
+
+/** A API dá a qualquer formulário o nome do formulário de inscrição, e aos motivos, o do cronograma. */
+const NOMES_PELO_PONTEIRO: Readonly<Record<string, string>> = {
+  '/formularios': 'Formulários',
+  '/motivosDeDecisao': 'Motivos de decisão',
+};
 
 @Component({
   selector: 'sel-confirmacao-da-retificacao',
@@ -174,12 +193,26 @@ export class ConfirmacaoDaRetificacaoComponent {
       .alteracoes()
       .filter((data) => !partes.some((parte) => pertenceAParte(parte.ponteiro, data)));
   });
-  private partesDaAnalise() {
-    return this.publicacao.analiseAtual()
-      ? (this.publicacao.analise.resultado()?.partesAlteradas ?? [])
-      : [];
-  }
   protected readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly nomesDoArquivo = inject(NomesDoArquivo, { optional: true });
+  private readonly partesDoArquivo = computed(() => {
+    const base = this.edicao.base()?.documento;
+    const arquivo = this.edicao.documentoParaMostrar();
+    if (!base || !arquivo || !this.nomesDoArquivo) return [];
+    return partesQueMudam(base, arquivo, this.nomesDoArquivo.dosCadastros()).map((nome) => ({
+      nome,
+      ponteiro: LISTAS_COM_DATAS[nome] ?? '',
+    }));
+  });
+  private partesDaAnalise(): readonly ParteAlterada[] {
+    if (!this.publicacao.analiseAtual()) return [];
+    if (this.edicao.arquivoCompleto()) return this.partesDoArquivo();
+    const partes = this.publicacao.analise.resultado()?.partesAlteradas ?? [];
+    return partes.map(({ nome, ponteiro }) => ({
+      nome: NOMES_PELO_PONTEIRO[ponteiro] ?? nome,
+      ponteiro,
+    }));
+  }
   /** O processo da versão publicada abre a mensagem, que o leitor de tela lê junto com o título. */
   protected readonly mensagem = computed(() => {
     const { nome, identificadorLegivel } = this.edicao.base()?.documento.identificacao ?? {};

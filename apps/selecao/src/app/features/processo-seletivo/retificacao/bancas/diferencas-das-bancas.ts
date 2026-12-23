@@ -10,6 +10,7 @@ import { diferencasDosMotivos } from './diferencas-dos-motivos';
 import { identidadeDaParte } from '../identidade-da-parte';
 import { diferencasDaConferencia } from './diferencas-da-conferencia';
 import { parametros } from './recurso-da-retificacao';
+import { itemCorrespondente } from './item-correspondente';
 import { camposDaSessaoEDeclaracao } from './diferencas-da-sessao-e-declaracao';
 
 type Banca = DocumentoDaConfiguracaoBanca;
@@ -24,6 +25,8 @@ export type Parte = {
   publicacoes: readonly DocumentoDaConfiguracaoPublicacaoPrevista[];
   divisao?: RegraDeDivisaoDeVotos;
 };
+
+export type AcaoDoMotivo = 'incluído' | 'retirado';
 
 export interface CampoAlterado {
   readonly campo: string;
@@ -49,6 +52,10 @@ export interface DiferencaDasBancas {
     | 'itemAlterado'
     | 'ordemDosItens';
   readonly descricao?: string;
+  /** O motivo que entra ou sai, pelo nome e pelo lugar. */
+  readonly motivo?: { readonly nome: string; readonly acao: AcaoDoMotivo };
+  /** Só troca a ordem de uma lista em que a posição não conta. */
+  readonly semEfeito?: boolean;
   readonly itemChave?: string;
   readonly posicaoDoFormulario?: number;
   readonly banca?: Banca;
@@ -62,8 +69,10 @@ const CAMPOS_DA_BANCA = [
   'limiteDeCadastrosPorAvaliador',
   'formaDeAtribuicaoAosAvaliadores',
   'modalidadesDaConvocacao',
+  'categoriasDocumentoCodigos',
+  'impedeQuemAvaliouDeJulgarORecurso',
 ] as const;
-const CAMPOS_DA_REGRA = [
+export const CAMPOS_DA_REGRA = [
   'modo',
   'integrantes',
   'faixaDeIntegrantes',
@@ -225,22 +234,28 @@ function compararCampos<T extends object>(
 }
 
 function campoMudou(campo: string, antes: unknown, depois: unknown): boolean {
-  return campo === 'modalidadesDaConvocacao'
-    ? modalidadesMudaram(antes, depois)
-    : !iguais(antes, depois);
+  if (campo === 'modalidadesDaConvocacao') return listaMudou(antes ?? null, depois ?? null);
+  if (campo === 'bancasQuePublicamChaves') return listaMudou(antes ?? [], depois ?? []);
+  // Só a declaração «sim» impede quem avaliou: a ausência e o «não» têm o mesmo efeito.
+  if (campo === 'impedeQuemAvaliouDeJulgarORecurso') return (antes === true) !== (depois === true);
+  return !iguais(antes, depois);
 }
 
-function modalidadesMudaram(antes: unknown, depois: unknown): boolean {
-  return JSON.stringify(antes ?? null) !== JSON.stringify(depois ?? null);
+function listaMudou(antes: unknown, depois: unknown): boolean {
+  return JSON.stringify(antes) !== JSON.stringify(depois);
 }
 
 function iguais(antes: unknown, depois: unknown): boolean {
-  if (antes == null && depois == null) return true;
+  if (semConteudo(antes) && semConteudo(depois)) return true;
   if (Array.isArray(antes) && Array.isArray(depois))
     return JSON.stringify([...antes].sort()) === JSON.stringify([...depois].sort());
   if (typeof antes === 'object' && typeof depois === 'object' && antes && depois)
     return mesmaFaixa(antes, depois);
   return antes === depois;
+}
+
+function semConteudo(valor: unknown): boolean {
+  return valor == null || (Array.isArray(valor) && valor.length === 0);
 }
 
 function mesmaFaixa(antes: object, depois: object): boolean {
@@ -255,7 +270,7 @@ function compararRecursos(
   depois: readonly Recurso[],
 ): DiferencaDasBancas[] {
   return depois.flatMap((recurso, posicaoDoRecurso) => {
-    const anterior = antes[posicaoDoRecurso];
+    const anterior = itemCorrespondente({ antes, depois, posicao: posicaoDoRecurso }, atoDoRecurso);
     if (!anterior) return [];
     const campos = compararParametros(anterior, recurso);
     return campos.length ? [{ parte, estado: 'recurso' as const, posicaoDoRecurso, campos }] : [];
@@ -276,9 +291,19 @@ function compararPublicacoes(
   antes: readonly DocumentoDaConfiguracaoPublicacaoPrevista[],
   depois: readonly DocumentoDaConfiguracaoPublicacaoPrevista[],
 ): DiferencaDasBancas[] {
-  return depois.flatMap((publicacao, posicao) =>
-    diferencaDaPublicacao(parte, antes[posicao], publicacao, posicao),
-  );
+  return depois.flatMap((publicacao, posicao) => {
+    const anterior = itemCorrespondente({ antes, depois, posicao }, atoDaPublicacao);
+    return diferencaDaPublicacao(parte, anterior, publicacao, posicao);
+  });
+}
+
+/** O que identifica a publicação e o recurso: a posição deles na lista não tem efeito. */
+function atoDaPublicacao({ atoCodigo, papel }: DocumentoDaConfiguracaoPublicacaoPrevista): string {
+  return JSON.stringify([atoCodigo, papel ?? null]);
+}
+
+function atoDoRecurso({ publicacaoDeReferenciaAtoCodigo }: Recurso): string {
+  return publicacaoDeReferenciaAtoCodigo ?? '';
 }
 
 function diferencaDaPublicacao(

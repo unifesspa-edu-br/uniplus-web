@@ -1,4 +1,4 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, computed, effect, inject } from '@angular/core';
 import type {
   DocumentoDaConfiguracao,
   DocumentoDaConfiguracaoExigencia,
@@ -17,8 +17,9 @@ import {
 } from '../exigencias/nome-da-exigencia';
 import { chavesDoPonteiro } from '../exigencias/recusas-por-exigencia';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
-import type { NomesDosCadastros } from './mudancas-do-arquivo';
+import type { NomesDosCadastros } from './situacao-no-arquivo';
 import { nomeDaParteDoArquivo } from './nome-da-parte-do-arquivo';
+import { OpcoesDoResumo } from './opcoes-do-resumo.service';
 
 type Fases = readonly { readonly chave: string }[];
 
@@ -29,11 +30,13 @@ export class NomesDoArquivo {
   private readonly rotulos = inject(RotulosDoCatalogo);
   private readonly bancas = inject(CatalogoDeBancas);
   private readonly documentos = inject(CatalogoDeDocumentos);
+  private readonly opcoes = inject(OpcoesDoResumo);
   private readonly catalogos = [
     inject(CatalogoDeFases),
     this.bancas,
     this.documentos,
     inject(CatalogoDasOpcoesDoRecurso),
+    this.opcoes,
   ];
   readonly carregando = computed(() => this.catalogos.some((catalogo) => catalogo.carregando()));
   readonly erro = computed(
@@ -44,8 +47,14 @@ export class NomesDoArquivo {
     return {
       exigencia: (item) => this.nomeDaExigencia(item, fases),
       banca: (item) => nomeDaBanca(item, this.bancas.bancas(), this.rotulos.mapa()),
+      regra: (regra) => this.opcoes.nomeDaRegra(regra),
+      rotulos: new Map([...this.rotulos.mapa(), ...Object.entries(this.modalidades())]),
     };
   });
+
+  constructor() {
+    effect(() => this.rotulos.adicionar(this.opcoes.opcoes()));
+  }
 
   private nomeDaExigencia(item: DocumentoDaConfiguracaoExigencia, fases: Fases): string {
     const contexto = this.edicao.contextoDoNomeDasExigencias();
