@@ -13,64 +13,16 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ResultadoDaClassificacaoPage } from './resultado-da-classificacao.page';
-
-const BASE = 'http://localhost:5000';
-const DO_PROCESSO = `${BASE}/api/selecao/processos-seletivos/processo-1`;
-const DO_ITEM = `${DO_PROCESSO}/produtos-previstos/produto-1`;
-const IMPEDIMENTOS = `${DO_ITEM}/impedimentos-da-publicacao`;
-const DOCUMENTOS = `${DO_ITEM}/documentos-do-resultado`;
-
-const SEM_DOCUMENTO: ImpedimentosDaPublicacaoDto = {
-  contaPodeAbrirArquivos: true,
-  exigencia: {
-    codigo: ExigenciaDoCalculoCodigo.CALCULO_EXIGIDO,
-    rotulo: 'O resultado publicado é o do cálculo',
-  },
-  causas: [],
-  calculoId: 'calculo-1',
-  documento: null,
-  impedimentosDaPrimeiraPublicacao: [
-    { codigo: 'documento_nao_gerado', mensagem: 'O documento do resultado não foi gerado.' },
-  ],
-  conferidoEm: '2027-01-26T09:05:00Z',
-};
-
-function documento(codigo: string, rotulo: string) {
-  return {
-    id: 'documento-1',
-    calculoId: 'calculo-1',
-    situacao: { codigo, rotulo },
-    falha: null,
-    pedidoEm: '2027-01-26T09:00:00Z',
-    geradoEm: null,
-    arquivos:
-      codigo === 'PRONTO'
-        ? [
-            {
-              id: 'arquivo-1',
-              nome: 'anexo-i.pdf',
-              anexo: { codigo: 'CLASSIFICACAO', rotulo: 'Anexo I – Classificação' },
-              parte: 1,
-              totalDePartes: 2,
-              tamanhoEmBytes: 2048,
-            },
-          ]
-        : [],
-  };
-}
-
-const FALHA_DO_SERVIDOR = {
-  type: 'about:blank',
-  title: 'Indisponível',
-  status: 500,
-  code: 'x',
-  traceId: 't',
-};
-
-function comDocumento(codigo: 'EM_GERACAO' | 'PRONTO' | 'FALHOU'): ImpedimentosDaPublicacaoDto {
-  const situacao = { codigo: SituacaoDoDocumentoDoResultadoCodigo[codigo], rotulo: codigo };
-  return { ...SEM_DOCUMENTO, documento: { id: 'documento-1', situacao, atual: true } };
-}
+import {
+  BASE,
+  DOCUMENTOS,
+  DO_PROCESSO,
+  FALHA_DO_SERVIDOR,
+  IMPEDIMENTOS,
+  SEM_DOCUMENTO,
+  comDocumento,
+  documento,
+} from './resultado-da-classificacao.page.testing';
 
 describe('ResultadoDaClassificacaoPage', () => {
   let fixture: ComponentFixture<ResultadoDaClassificacaoPage>;
@@ -188,6 +140,27 @@ describe('ResultadoDaClassificacaoPage', () => {
     expect(texto()).toContain('Gerar documento');
   });
 
+  it('mostra o título da API na recusa de uma causa só', async () => {
+    await abrir(SEM_DOCUMENTO);
+    await clicar('Gerar documento');
+
+    await responder(
+      DOCUMENTOS,
+      {
+        type: 'about:blank',
+        title: 'Cálculo desatualizado',
+        detail: 'Calcule de novo antes de gerar.',
+        status: 422,
+        code: 'uniplus.selecao.classificacao.calculo_defasado',
+        traceId: 't',
+      },
+      422,
+    );
+
+    expect(texto()).toContain('Cálculo desatualizado');
+    expect(texto()).not.toContain('Calcule de novo antes de gerar.');
+  });
+
   it('lê o documento já pedido e oferece gerar de novo o que ficou desatualizado', async () => {
     const pronto = { codigo: SituacaoDoDocumentoDoResultadoCodigo.PRONTO, rotulo: 'Pronto' };
     await abrir({
@@ -276,6 +249,47 @@ describe('ResultadoDaClassificacaoPage', () => {
 
     expect(texto()).toContain('Nenhum documento foi gerado.');
     expect(texto()).not.toContain('Anexo I – Classificação');
+  });
+
+  it('tira da tela o que já mostrava quando conferir de novo passa a ser recusado', async () => {
+    await abrir(comDocumento('PRONTO'));
+    await responder(`${DOCUMENTOS}/documento-1`, documento('PRONTO', 'Pronto'));
+
+    await clicar('Conferir de novo');
+    await responder(IMPEDIMENTOS, { ...FALHA_DO_SERVIDOR, status: 404 }, 404);
+
+    expect(texto()).toContain('Não é possível conferir este item');
+    expect(texto()).not.toContain('Documento do resultado');
+    expect(texto()).not.toContain('O que falta para publicar');
+  });
+
+  it('não deixa a resposta atrasada de um item trocar a chave do pedido de outro', async () => {
+    await abrir(SEM_DOCUMENTO);
+    await clicar('Gerar documento');
+    const doPrimeiro = controller.expectOne(DOCUMENTOS);
+    const outro = `${DO_PROCESSO}/produtos-previstos/produto-2`;
+    fixture.componentRef.setInput('produtoId', 'produto-2');
+    await estabilizar();
+    await responder(`${DO_PROCESSO}/produtos-previstos`, { fases: [], etapasSemFase: [] });
+    await responder(`${outro}/impedimentos-da-publicacao`, SEM_DOCUMENTO);
+    await clicar('Gerar documento');
+    const incerto = controller.expectOne(`${outro}/documentos-do-resultado`);
+    incerto.flush(FALHA_DO_SERVIDOR, {
+      status: 500,
+      statusText: 'erro',
+      headers: { 'Content-Type': 'application/problem+json' },
+    });
+    await estabilizar();
+
+    doPrimeiro.flush(documento('PRONTO', 'Pronto'), { status: 200, statusText: 'OK' });
+    await estabilizar();
+    await clicar('Gerar documento');
+    const repetido = controller.expectOne(`${outro}/documentos-do-resultado`);
+
+    const chave = (pedido: typeof incerto) => pedido.request.headers.get('Idempotency-Key');
+    expect(chave(repetido)).toBe(chave(incerto));
+    repetido.flush(documento('PRONTO', 'Pronto'), { status: 200, statusText: 'OK' });
+    await estabilizar();
   });
 
   it('avisa que o resultado sem cálculo no sistema é publicado de outra forma', async () => {

@@ -42,7 +42,8 @@ export class SituacaoDoResultado {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly conferencias = new LeiturasEmOrdem();
   private readonly leiturasDoDocumento = new LeiturasEmOrdem();
-  private readonly chave = new ChaveDeSubstituicao();
+  /** Uma por item: a resposta atrasada do item anterior não mexe na chave do que está aberto. */
+  private chave = new ChaveDeSubstituicao();
   private readonly releitura = new ReleituraEnquantoProcessa(
     () => void this.lerDocumento(),
     inject(DOCUMENT),
@@ -107,7 +108,7 @@ export class SituacaoDoResultado {
     this.item = item;
     this.conferencias.descartar();
     this.esquecerDocumento();
-    this.chave.renovar();
+    this.chave = new ChaveDeSubstituicao();
     this.conferido.set(null);
     this.emConferencia.set(false);
     this.emPedido.set(false);
@@ -171,8 +172,11 @@ export class SituacaoDoResultado {
 
   private recusarConferencia(problema: ProblemDetails): void {
     const mensagem = this.problemI18n.resolve(problema).title;
-    const definitiva = RECUSAS_DEFINITIVAS.includes(problema.status);
-    (definitiva ? this.recusaAoConferir : this.falhaAoConferir).set(mensagem);
+    if (!RECUSAS_DEFINITIVAS.includes(problema.status)) return this.falhaAoConferir.set(mensagem);
+    // Sem poder conferir, o que já estava na tela não serve de base para ação alguma.
+    this.conferido.set(null);
+    this.esquecerDocumento();
+    this.recusaAoConferir.set(mensagem);
   }
 
   private esquecerDocumento(): void {
