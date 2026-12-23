@@ -1,10 +1,4 @@
-import { firstValueFrom } from 'rxjs';
-import {
-  type ApiResult,
-  ChaveDeSubstituicao,
-  type RespostaDoComando,
-  comChave,
-} from '@uniplus/shared-core/http';
+import { ChaveDeSubstituicao, type RespostaDoComando, comChave } from '@uniplus/shared-core/http';
 import {
   type ArquivoDaApresentacaoDto,
   type ConfirmarEnvioDeDocumentoDaInscricaoRequest,
@@ -61,17 +55,12 @@ export class ComandosDoEnvio {
     return resposta;
   }
 
-  descartarAlteracoes(): Promise<ApiResult<void>> {
-    return this.naFila(() =>
-      firstValueFrom(this.api.descartarAlteracoesDeArquivos(this.processoId)),
-    );
-  }
-
   esquecerRemocoesInconclusivas(): void {
     this.chavesDaRemocao.clear();
   }
 
-  private naFila<T>(chamada: () => Promise<T>): Promise<T> {
+  /** Põe na mesma fila outra chamada que também avança a revisão da inscrição. */
+  naFila<T>(chamada: () => Promise<T>): Promise<T> {
     const vez = this.fila.then(chamada, chamada);
     this.fila = vez.catch(() => undefined);
     return vez;

@@ -135,7 +135,9 @@ class EnvioNoProcesso implements EnvioDeDocumentosDoProcesso {
   }
 
   private async descartarArquivos(): Promise<DesfechoDoDescarte> {
-    const resultado = await this.comandos.descartarAlteracoes();
+    const resultado = await this.comandos.naFila(() =>
+      firstValueFrom(this.api.descartarAlteracoesDeArquivos(this.processoId)),
+    );
     if (resultado.ok || correcaoJaEncerrada(resultado)) {
       this.esquecerOQueFoiEnviado();
       this.revisaoAvancou();
