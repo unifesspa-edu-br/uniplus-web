@@ -6,7 +6,7 @@ import { versoesDiferentes } from '../../wizard/shared/comparacao-de-versoes-do-
 type Documento = DocumentoDaConfiguracao;
 type Parte = keyof Documento;
 
-const PARTES: readonly [Parte, string][] = [
+export const PARTES: readonly [Parte, string][] = [
   ['identificacao', 'Identificação'],
   ['coleta', 'Coleta'],
   ['opcoesDeCurso', 'Opções de curso'],
