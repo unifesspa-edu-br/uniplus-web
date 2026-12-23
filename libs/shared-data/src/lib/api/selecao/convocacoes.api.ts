@@ -3,11 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
+import type { ConsultaDeVinculoDto } from './consulta-de-vinculo.contrato';
 import type {
   AvaliacaoDaConvocacaoRequest,
   ComprovanteDaConvocacaoDto,
   ConvocacaoDaInscricaoDto,
   FormularioDaConvocacaoDto,
+  IdentificacaoDaConvocacao,
   IdentificacaoDoFormularioDaConvocacao,
   RascunhoDaConvocacaoRequest,
   ReciboDaConvocacaoDto,
@@ -173,13 +175,31 @@ export class ConvocacoesApi {
     );
   }
 
+  /**
+   * POST `…/convocacoes/{convocacaoId}/consulta-de-vinculo` — verifica se a pessoa tem vínculo ativo
+   * de graduação na Unifesspa. A verificação que não se completa também é sucesso, com `PENDENTE`, e a
+   * resposta pode levar 12 segundos. Não muda o ETag do formulário.
+   */
+  consultarVinculo(
+    convocacao: IdentificacaoDaConvocacao,
+  ): Observable<ApiResult<ConsultaDeVinculoDto>> {
+    return this.http.post<ApiResult<ConsultaDeVinculoDto>>(
+      `${this.urlDaConvocacao(convocacao)}/consulta-de-vinculo`,
+      null,
+      { context: withVendorMime('consulta-de-vinculo', 1) },
+    );
+  }
+
   private url(processoSeletivoId: string): string {
     return `${this.basePath}/api/selecao/processos-seletivos/${encodeURIComponent(processoSeletivoId)}/inscricao/convocacoes`;
   }
 
+  private urlDaConvocacao({ processoSeletivoId, convocacaoId }: IdentificacaoDaConvocacao): string {
+    return `${this.url(processoSeletivoId)}/${encodeURIComponent(convocacaoId)}`;
+  }
+
   private urlDoFormulario(formulario: IdentificacaoDoFormularioDaConvocacao): string {
-    const { processoSeletivoId, convocacaoId, formularioCodigo } = formulario;
-    return `${this.url(processoSeletivoId)}/${encodeURIComponent(convocacaoId)}/formularios/${encodeURIComponent(formularioCodigo)}`;
+    return `${this.urlDaConvocacao(formulario)}/formularios/${encodeURIComponent(formulario.formularioCodigo)}`;
   }
 
   private urlDosDocumentos(formulario: IdentificacaoDoFormularioDaConvocacao): string {

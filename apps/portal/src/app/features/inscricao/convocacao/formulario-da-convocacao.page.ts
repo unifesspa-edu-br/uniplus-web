@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -40,6 +41,7 @@ import { formularioAlterado } from '../formulario/edicoes-nao-salvas';
 import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edicao';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
+import { AvisoDeVinculoComponent } from './aviso-de-vinculo.component';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
@@ -58,6 +60,7 @@ import { ReleituraDaConvocacao } from './releitura-da-convocacao';
 import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
 import { rotaDoComprovante } from './rota-do-comprovante';
 import { mensagemDeSaida } from './saida-do-formulario';
+import { VerificacaoDeVinculo } from './verificacao-de-vinculo';
 
 const SEM_DOCUMENTOS =
   'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
@@ -78,6 +81,7 @@ const SO_VALE_COM_NOVO_ENVIO =
   imports: [
     AcoesDaInscricaoComponent,
     AlertComponent,
+    AvisoDeVinculoComponent,
     ConfirmacaoDeSaidaComponent,
     DadoDirective,
     FalhaDeLeituraComponent,
@@ -85,6 +89,7 @@ const SO_VALE_COM_NOVO_ENVIO =
     IndicadorDaLeituraDirective,
     ListaDeDadosComponent,
     MudancasNosDocumentosComponent,
+    NgTemplateOutlet,
     PageHeaderComponent,
     RegiaoDeAvisoComponent,
     ResultadoDaGravacaoComponent,
@@ -95,6 +100,7 @@ const SO_VALE_COM_NOVO_ENVIO =
   providers: [
     LeituraDaConvocacao,
     GravacaoDaConvocacao,
+    VerificacaoDeVinculo,
     DiaDaConvocacao,
     EnvioDaConvocacao,
     ReleituraDaConvocacao,
@@ -108,11 +114,13 @@ export class FormularioDaConvocacaoPage {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly cabecalho = viewChild.required(PageHeaderComponent);
+  protected readonly cabecalho = viewChild.required(PageHeaderComponent);
   protected readonly naTela = viewChild(FormularioDoCandidatoComponent);
   private readonly saida = viewChild.required(ConfirmacaoDeSaidaComponent);
+  private readonly avisoDeVinculo = viewChild(AvisoDeVinculoComponent);
   protected readonly leitura = inject(LeituraDaConvocacao);
   protected readonly gravacao = inject(GravacaoDaConvocacao);
+  protected readonly vinculo = inject(VerificacaoDeVinculo);
   protected readonly dia = inject(DiaDaConvocacao);
   protected readonly envioDeDocumentos = inject(EnvioDaConvocacao).envio;
   protected readonly previa = inject(PreviaDosDocumentos);
@@ -166,10 +174,12 @@ export class FormularioDaConvocacaoPage {
     });
   });
 
+  /** Indefinido enquanto não há formulário lido. */
+  private readonly aceitaEnvio = computed(() => this.leitura.carregada()?.aceitaEnvio);
   /** Vale antes de chegar a lista de documentos nova, que traz as ações permitidas em cada um. */
   protected readonly podeEnviarDocumentos = computed(() => {
-    const prazoAberto = this.leitura.carregada()?.situacao.mostraFormulario ?? false;
-    return prazoAberto && !this.gravacao.ocupada() && !this.releitura.faltaRelerOEnvio();
+    const aceitaEnvio = this.aceitaEnvio() ?? false;
+    return aceitaEnvio && !this.gravacao.ocupada() && !this.releitura.faltaRelerOEnvio();
   });
 
   protected readonly respostasFixas = computed(() =>
@@ -206,7 +216,7 @@ export class FormularioDaConvocacaoPage {
 
   protected readonly naoEnviado = computed(() => {
     const carga = this.leitura.carregada();
-    const documentos = carga?.situacao.mostraFormulario === true && carga.alteracaoNaoEnviada;
+    const documentos = carga?.aceitaEnvio === true && carga.alteracaoNaoEnviada;
     return { respostas: this.alterado(), documentos };
   });
   protected readonly pedeConfirmacaoAoSair = computed(() => {
@@ -275,6 +285,8 @@ export class FormularioDaConvocacaoPage {
     this.anunciarOQueMudou();
     this.releitura.acompanhar(this.rascunho);
     this.previa.acompanhar(this.naTela);
+    this.vinculo.acompanharOsDocumentos();
+    this.guardarOFocoSemOEnvio();
     this.acompanharODesfazer();
   }
 
@@ -355,4 +367,32 @@ export class FormularioDaConvocacaoPage {
       this.cabecalho().focar();
     });
   }
+
+  /**
+   * Sem o envio, os botões saem da tela e o de anexar documento é desativado: o foco pode estar neles. O do
+   * botão de verificar o vínculo já vai ao aviso, e fica lá.
+   */
+  private guardarOFocoSemOEnvio(): void {
+    effect(() => {
+      if (this.aceitaEnvio() !== false) return;
+      const haviaFoco = this.focado() !== null;
+      const conferir = (): void => {
+        if (haviaFoco && !podeTerOFoco(this.focado())) this.focarOMotivoDeNaoEnviar();
+      };
+      afterNextRender(conferir, { injector: this.injector });
+    });
+  }
+
+  private focado(): Element | null {
+    return this.host.nativeElement.querySelector(':focus');
+  }
+
+  private focarOMotivoDeNaoEnviar(): void {
+    if (this.vinculo.recusa() === null) this.cabecalho().focar();
+    else this.avisoDeVinculo()?.focar();
+  }
+}
+
+function podeTerOFoco(elemento: Element | null): boolean {
+  return elemento !== null && !elemento.matches(':disabled');
 }

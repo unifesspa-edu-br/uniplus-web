@@ -21,9 +21,11 @@ import {
 } from '@uniplus/shared-core/http';
 import {
   type ConvocacaoDaInscricaoDto,
+  type ConsultaDeVinculoDto,
   ConvocacoesApi,
   type DocumentosDaInscricaoDto,
   type FormularioDaConvocacaoDto,
+  type FormularioDaConvocacaoResumoDto,
   type IdentificacaoDoFormularioDaConvocacao,
 } from '@uniplus/shared-data/selecao';
 import type { ValorJson } from '@uniplus/shared-inscricao/formulario';
@@ -42,6 +44,13 @@ import {
 import type { EdicaoDoFormulario } from '../formulario/tipos-das-edicoes-nao-salvas';
 import { type SituacaoDoEnvio, foiEnviado, situacaoDoEnvio } from './situacao-do-envio';
 import { tituloDoFormulario } from './titulo-do-formulario';
+import type { RecusaDaVerificacao } from './textos-do-aviso-de-vinculo';
+import {
+  VINCULO_NAO_LIDO,
+  type VinculoNaPagina,
+  vinculoDoFormulario,
+  vinculoVerificado,
+} from './vinculo-na-pagina';
 
 /** O que só a pessoa grava; enviar ou remover um documento não muda nada disso. */
 type ConteudoGravado = Pick<
@@ -56,8 +65,11 @@ export interface ConvocacaoCarregada {
   /** A pessoa foi convocada mais de uma vez: o mesmo arquivo vale para todas as convocações. */
   readonly temOutraConvocacao: boolean;
   readonly titulo: string;
+  readonly resumo: FormularioDaConvocacaoResumoDto;
   readonly situacao: SituacaoDoEnvio;
   readonly aceitaRascunho: boolean;
+  /** O prazo está aberto e a verificação do vínculo não foi recusada: vale também para os documentos. */
+  readonly aceitaEnvio: boolean;
   /** Enviado nesta convocação ou em outra da mesma inscrição: não há mais rascunho. */
   readonly jaEnviado: boolean;
   /** Vale só o envio desta convocação, e não o de outra da mesma inscrição. */
@@ -79,6 +91,7 @@ export interface ConvocacaoCarregada {
   readonly documentos: DocumentosDaInscricaoDto;
   /** O que o formulário usa sem perguntar, como a modalidade; vem pronto da API. */
   readonly dadosConhecidos: Readonly<Record<string, ValorJson>>;
+  readonly vinculo: VinculoNaPagina;
 }
 
 export type EstadoDaLeitura =
@@ -103,9 +116,12 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
   private readonly lerMunicipio = inject(LEITURA_DE_MUNICIPIO_POR_CODIGO);
   private readonly erros = inject(ErrorHandler);
   private readonly pedidos = new Subject<IdentificacaoDoFormularioDaConvocacao>();
+  private readonly andamento = new Subject<EstadoDaLeitura>();
   private readonly atual = signal<EstadoDaLeitura>({ tipo: 'carregando' });
 
   readonly estado = this.atual.asReadonly();
+  /** Do começo ao fim de cada leitura, sem as trocas feitas depois na mesma abertura. */
+  readonly andamentoDaLeitura = this.andamento.asObservable();
   readonly carregada = computed(() => {
     const estado = this.atual();
     return estado.tipo === 'pronto' ? estado.carga : null;
@@ -121,7 +137,10 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
         switchMap((pedido) => this.ler(pedido)),
         takeUntilDestroyed(),
       )
-      .subscribe((estado) => this.atual.set(estado));
+      .subscribe((estado) => {
+        this.atual.set(estado);
+        this.andamento.next(estado);
+      });
   }
 
   abrir(pedido: IdentificacaoDoFormularioDaConvocacao): void {
@@ -136,15 +155,27 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
 
   /** O que a API tem depois de salvar ou enviar passa a ser o gravado, e o preenchimento segue de onde está. */
   adotarSalvo(aberto: FormularioDaConvocacaoDto): void {
-    this.trocar({ ...doEnvio(aberto), ...daRevisao(aberto), gravado: this.formularioDe(aberto) });
+    const gravado = this.formularioDe(aberto);
+    this.trocar({ ...this.doServidor(aberto), ...daRevisao(aberto), gravado });
   }
 
   /**
-   * Troca só a situação do envio e o que ela permite fazer com os documentos. A versão gravada fica a que a pessoa viu: adotar a nova sem mostrar o
-   * que mudou deixaria o próximo salvamento apagar a mudança.
+   * Troca só a situação do envio, a do vínculo e o que elas permitem fazer com os documentos. A versão
+   * gravada fica a que a pessoa viu: adotar a nova sem mostrar o que mudou deixaria o próximo salvamento
+   * apagar a mudança.
    */
   adotarSituacao(aberto: FormularioDaConvocacaoDto): void {
-    this.trocar({ ...doEnvio(aberto), documentos: aberto.documentos });
+    this.trocar({ ...this.doServidor(aberto), documentos: aberto.documentos });
+  }
+
+  adotarConsultaDeVinculo(consulta: ConsultaDeVinculoDto): void {
+    this.trocar({ vinculo: vinculoVerificado(this.vinculoAtual(), consulta) });
+  }
+
+  /** O que a pessoa digitou fica na tela, mas nada mais se salva nem se envia nesta abertura. */
+  adotarRecusaDaVerificacao(recusa: RecusaDaVerificacao): void {
+    const vinculo = { ...this.vinculoAtual(), recusa };
+    this.trocar({ vinculo, aceitaRascunho: false, aceitaEnvio: false });
   }
 
   /**
@@ -157,7 +188,7 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     edicao: EdicaoDoFormulario,
   ): ContextoDaReaplicacao | null {
     if (!this.mesmoConteudoGravado(aberto)) return this.recomecarCom(aberto, edicao);
-    this.trocar({ ...doEnvio(aberto), ...daRevisao(aberto) });
+    this.trocar({ ...this.doServidor(aberto), ...daRevisao(aberto) });
     return null;
   }
 
@@ -181,7 +212,7 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     const avisos: ContextoDaReaplicacao = { naoReaplicadas: [], divergentes: [] };
     const formulario = reaplicarFormulario(edicao, gravado, avisos) ?? gravado;
     this.nomearMunicipios(gravado);
-    this.trocar({ ...doEnvio(aberto), ...daRevisao(aberto), gravado, formulario });
+    this.trocar({ ...this.doServidor(aberto), ...daRevisao(aberto), gravado, formulario });
     return avisos;
   }
 
@@ -232,12 +263,25 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     const envio = doEnvio(aberto);
     const { mostraFormulario } = envio.situacao;
     if (mostraFormulario) this.nomearMunicipios(gravado);
-    const partida = { mostraFormulario, formulario: gravado, gravado };
+    const vinculo = vinculoDoFormulario(VINCULO_NAO_LIDO, aberto.consultaDeVinculo);
+    const partida = { mostraFormulario, formulario: gravado, gravado, vinculo };
     return { identificacao, convocacao, ...envio, ...partida, ...daRevisao(aberto) };
   }
 
   private mesmoConteudoGravado(aberto: FormularioDaConvocacaoDto): boolean {
     return conteudoIgualSemOrdemDeChaves(this.carregada()?.conteudo, conteudoDe(aberto));
+  }
+
+  /** Recusada a verificação, o que se lê depois não volta a permitir salvar nem enviar. */
+  private doServidor(aberto: FormularioDaConvocacaoDto) {
+    const envio = doEnvio(aberto);
+    const vinculo = vinculoDoFormulario(this.vinculoAtual(), aberto.consultaDeVinculo);
+    if (vinculo.recusa === null) return { ...envio, vinculo };
+    return { ...envio, vinculo, aceitaRascunho: false, aceitaEnvio: false };
+  }
+
+  private vinculoAtual(): VinculoNaPagina {
+    return this.carregada()?.vinculo ?? VINCULO_NAO_LIDO;
   }
 
   private formularioDe(aberto: FormularioDaConvocacaoDto): FormularioCarregado {
@@ -256,10 +300,13 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
 }
 
 function doEnvio({ resumo }: FormularioDaConvocacaoDto) {
+  const situacao = situacaoDoEnvio(resumo);
   return {
     titulo: tituloDoFormulario(resumo),
-    situacao: situacaoDoEnvio(resumo),
+    resumo,
+    situacao,
     aceitaRascunho: resumo.aceitaRascunho,
+    aceitaEnvio: situacao.mostraFormulario,
     jaEnviado: resumo.jaEnviado,
     enviado: foiEnviado(resumo),
     numeroDoUltimoComprovante: resumo.numeroDoUltimoComprovante,

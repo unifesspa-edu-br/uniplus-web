@@ -86,6 +86,8 @@ export class PreviaDosDocumentos {
   private recebidos: DocumentosDaInscricaoDto | null = null;
   /** As respostas a que corresponde a lista mostrada ou já pedida, numa forma comparável. */
   private impressao: string | null = null;
+  /** Pediram a lista antes de o formulário estar na tela: ela é pedida quando ele aparecer. */
+  private devePedir = false;
 
   readonly naTela = computed<AvaliacaoNaTela | null>(() => {
     if (this.carga() === null) return null;
@@ -117,6 +119,7 @@ export class PreviaDosDocumentos {
     const carga = this.carga();
     const simulacao = this.formulario()?.simulacao();
     if (carga && simulacao) this.pedir(carga, simulacao);
+    else this.devePedir = true;
   }
 
   private conferir(
@@ -129,7 +132,7 @@ export class PreviaDosDocumentos {
     }
     const daTela = simulacao ? impressaoDasDependencias(simulacao, this.dependencias()) : null;
     if (carga.documentos !== this.recebidos) this.adotar(carga, daTela);
-    if (simulacao && daTela !== this.impressao) this.pedir(carga, simulacao);
+    if (simulacao && (this.devePedir || daTela !== this.impressao)) this.pedir(carga, simulacao);
   }
 
   /** Com respostas ainda não gravadas, a lista da tela fica até chegar a que as considera. */
@@ -146,10 +149,12 @@ export class PreviaDosDocumentos {
   private esquecer(): void {
     this.recebidos = null;
     this.impressao = null;
+    this.devePedir = false;
     this.consulta.recomecar();
   }
 
   private pedir(carga: ConvocacaoCarregada, simulacao: SimulacaoDoFormulario): void {
+    this.devePedir = false;
     this.impressao = impressaoDasDependencias(simulacao, this.dependencias());
     this.consulta.avancarRevisao();
     this.consulta.pedir({

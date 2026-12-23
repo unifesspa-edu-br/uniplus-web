@@ -101,7 +101,7 @@ export class GravacaoDaConvocacao {
 
   /** Envia pela primeira vez ou de novo: o pedido é o mesmo. */
   enviar(rascunho: RascunhoNaTela): void {
-    if (!this.leitura.carregada()?.situacao.mostraFormulario) return;
+    if (!this.leitura.carregada()?.aceitaEnvio) return;
     this.gravar<ReciboDaConvocacaoDto>({
       operacao: 'enviando',
       rascunho,

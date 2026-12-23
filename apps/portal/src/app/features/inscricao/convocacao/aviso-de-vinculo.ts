@@ -1,0 +1,75 @@
+import {
+  type ConsultaDeVinculoDto,
+  type FormularioDaConvocacaoResumoDto,
+  SituacaoDaConsultaDeVinculoCodigo,
+  SituacaoDoPrazoDeEnvioCodigo,
+} from '@uniplus/shared-data/selecao';
+import type { UiAlertVariant } from '@uniplus/shared-ui/components';
+import { formatarDataBr } from '@uniplus/shared-utils';
+
+import { foiEnviado, instantePorExtenso } from './situacao-do-envio';
+import {
+  type RecusaDaVerificacao,
+  TEXTOS_DO_AVISO_DE_VINCULO as TEXTOS,
+} from './textos-do-aviso-de-vinculo';
+
+/** O que a pessoa lê na página sobre o vínculo de graduação dela. */
+export interface AvisoDeVinculo {
+  readonly variante: UiAlertVariant;
+  readonly texto: string;
+  /** Sem oferta, o botão de verificar não aparece; em curso, aparece sem aceitar o clique. */
+  readonly verificacao: 'sem-oferta' | 'oferecida' | 'em-curso';
+}
+
+export interface MomentoDaVerificacao {
+  readonly consulta: ConsultaDeVinculoDto;
+  readonly estevePendente: boolean;
+  readonly verificando: boolean;
+  readonly resumo: FormularioDaConvocacaoResumoDto;
+}
+
+/** Nulo quando não há o que dizer à pessoa. */
+export function avisoDeVinculo(momento: MomentoDaVerificacao): AvisoDeVinculo | null {
+  const { consulta, estevePendente, resumo } = momento;
+  switch (consulta.situacao.codigo) {
+    case SituacaoDaConsultaDeVinculoCodigo.NAO_SE_APLICA:
+      return null;
+    case SituacaoDaConsultaDeVinculoCodigo.COM_VINCULO:
+      return semOferta('info', TEXTOS.comVinculo(dataDaConsulta(consulta)));
+    case SituacaoDaConsultaDeVinculoCodigo.SEM_VINCULO:
+      return estevePendente && !foiEnviado(resumo) ? semOferta('success', TEXTOS.semVinculo) : null;
+    case SituacaoDaConsultaDeVinculoCodigo.PENDENTE:
+      return foiEnviado(resumo) ? null : avisoDaPendencia(momento);
+  }
+}
+
+export function avisoDaRecusa(recusa: RecusaDaVerificacao): AvisoDeVinculo {
+  return semOferta('warning', TEXTOS.recusas[recusa]);
+}
+
+function avisoDaPendencia({ consulta, verificando, resumo }: MomentoDaVerificacao): AvisoDeVinculo {
+  if (verificando) return { variante: 'info', texto: TEXTOS.verificando, verificacao: 'em-curso' };
+  if (consulta.podeVerificar) {
+    return { variante: 'warning', texto: TEXTOS.pendente, verificacao: 'oferecida' };
+  }
+  switch (resumo.situacaoDoPrazo.codigo) {
+    case SituacaoDoPrazoDeEnvioCodigo.NAO_ABERTO:
+      return semOferta('info', TEXTOS.antesDoPrazo);
+    case SituacaoDoPrazoDeEnvioCodigo.ABERTO:
+      return semOferta('warning', TEXTOS.pendente);
+    case SituacaoDoPrazoDeEnvioCodigo.ENCERRADO:
+      return semOferta('warning', TEXTOS.depoisDoPrazo(fimPorExtenso(resumo)));
+  }
+}
+
+function semOferta(variante: UiAlertVariant, texto: string): AvisoDeVinculo {
+  return { variante, texto, verificacao: 'sem-oferta' };
+}
+
+function dataDaConsulta({ consultadaEm }: ConsultaDeVinculoDto): string | null {
+  return consultadaEm === null ? null : formatarDataBr(consultadaEm);
+}
+
+function fimPorExtenso({ fimDoEnvio }: FormularioDaConvocacaoResumoDto): string | null {
+  return fimDoEnvio === null ? null : instantePorExtenso(fimDoEnvio);
+}

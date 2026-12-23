@@ -1,3 +1,4 @@
+import type { ConsultaDeVinculoDto } from './consulta-de-vinculo.contrato';
 import type { FormularioDaConvocacaoResumoDto } from './envio-da-convocacao.contrato';
 import type { GruposDaInscricao, RespostasDaInscricao } from './inscricoes.contrato';
 import type { components } from './schema';
@@ -31,6 +32,8 @@ export type FormularioDaConvocacaoDto = Omit<
   readonly grupos: GruposDaInscricao;
   /** Os dados que o formulário usa sem perguntar, como a modalidade da convocação. */
   readonly dadosConhecidos: RespostasDaInscricao;
+  /** Ausente enquanto a API não publica a consulta. */
+  readonly consultaDeVinculo?: ConsultaDeVinculoDto;
 };
 
 /**
@@ -58,6 +61,12 @@ export type AvaliacaoDaConvocacaoRequest = Omit<
   readonly respostas?: RespostasDaInscricao | null;
   readonly grupos?: GruposDaInscricao | null;
 };
+
+/** O que identifica uma convocação da inscrição do dono do token. */
+export type IdentificacaoDaConvocacao = Pick<
+  IdentificacaoDoFormularioDaConvocacao,
+  'processoSeletivoId' | 'convocacaoId'
+>;
 
 /** O que identifica um formulário dentro de uma convocação da inscrição do dono do token. */
 export interface IdentificacaoDoFormularioDaConvocacao {
