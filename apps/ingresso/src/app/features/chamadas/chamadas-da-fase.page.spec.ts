@@ -4,6 +4,7 @@ import {
   PROCESSO_ID,
   ROTA_DAS_CHAMADAS,
   ROTA_DO_PROCESSO,
+  conceder,
   montar,
   processo,
   type Tela,
@@ -29,6 +30,17 @@ describe('ChamadasDaFasePage', () => {
     expect(tela.texto()).toContain('29/01/2027');
     expect(tela.texto()).toContain('horário de Belém');
     expect(tela.host.querySelector('td[data-label="Convocados"]')?.textContent?.trim()).toBe('40');
+  });
+
+  it.each([
+    [['ingresso:chamadas:consultar'], false],
+    [['ingresso:chamadas:consultar', 'ingresso:chamadas:publicar'], true],
+  ])('com %j, oferece preparar a chamada: %s', async (codigos, oferece) => {
+    conceder(...codigos);
+    await abrir();
+    await tela.responder(ROTA_DAS_CHAMADAS, []);
+
+    expect(tela.texto().includes('Preparar chamada')).toBe(oferece);
   });
 
   it('diz que não há chamada publicada', async () => {
