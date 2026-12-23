@@ -36,7 +36,9 @@ let semente = 0;
               #botaoDeAbrir
               type="button"
               class="btn btn--secondary btn--sm"
-              [attr.aria-label]="'Abrir ' + arquivo.rotulo + ' de ' + documento()"
+              [attr.aria-label]="
+                'Abrir ' + arquivo.rotulo + ' de ' + documento() + ' (abre em nova aba)'
+              "
               [attr.aria-busy]="abertura.abrindo() === arquivo.arquivoId ? 'true' : null"
               [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
               (click)="abrir(arquivo.arquivoId)"
