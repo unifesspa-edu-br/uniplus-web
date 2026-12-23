@@ -119,7 +119,9 @@ describe('AnaliseDocumentalPage — assumir', () => {
     await responder(fixture, http, [cadastro({ situacao: 'EM_ANALISE', atribuidaAMim: true })]);
 
     const anuncio = fixture.nativeElement.querySelector('ui-regiao-de-aviso');
-    expect(anuncio.textContent).toContain('Cadastro assumido: Ampla concorrência, chamada 1.');
+    expect(anuncio.textContent).toContain(
+      'Cadastro assumido: linha 1, Ampla concorrência, chamada 1.',
+    );
     expect(document.activeElement?.textContent).toContain('Cadastro assumido');
   });
 
@@ -137,15 +139,31 @@ describe('AnaliseDocumentalPage — assumir', () => {
     expect(document.activeElement).toBe(filtro);
   });
 
-  it('com o número da inscrição, a confirmação diz qual cadastro foi', async () => {
-    const fixture = await abrirCom(http, [cadastro({ numeroInscricao: '2027-000123' })]);
-    await clicar(fixture, 'Assumir');
+  it('entre cadastros iguais, a confirmação diz a linha do que foi assumido', async () => {
+    const fixture = await abrirCom(http, [cadastro(), cadastro({ avaliacaoId: 'a2' })]);
+    await clicar(fixture, 'Assumir', 1);
 
     pedidoDeAssuncao(http).flush({}, { status: 201, statusText: 'Created' });
     await assentar(fixture);
     await responder(fixture, http, []);
 
-    expect(texto(fixture)).toContain('chamada 1, inscrição 2027-000123. Ele está com você.');
+    expect(texto(fixture)).toContain('Cadastro assumido: linha 2, Ampla concorrência, chamada 1.');
+  });
+
+  it('com a lista e as regras ainda em leitura quando a resposta chega, lê as duas de novo', async () => {
+    const fixture = await abrirCom(http, [cadastro()]);
+    await clicar(fixture, 'Assumir');
+    const envio = pedidoDeAssuncao(http);
+    await clicar(fixture, 'Atualizar lista');
+    const listaAnterior = pedidoDaLista(http);
+    const resumoAnterior = pedidoDoResumo(http);
+
+    envio.flush({}, { status: 201, statusText: 'Created' });
+    await assentar(fixture);
+
+    expect(listaAnterior.cancelled).toBe(true);
+    expect(resumoAnterior.cancelled).toBe(true);
+    await responder(fixture, http, []);
   });
 
   it('o duplo clique envia um pedido só, e os botões explicam a espera', async () => {

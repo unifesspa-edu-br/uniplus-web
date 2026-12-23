@@ -43,6 +43,7 @@ export class EstadoDaAnalise {
   private readonly local = signal<LocalDaBancaDeAvaliacao | null>(null);
   private readonly acessoPelaDesignacao = signal<AcessoAAnalise>('verificando');
   private geracao = 0;
+  private readonly releiturasDoResumo = signal(0);
   readonly banca = signal<BancaDeAvaliacaoDto | null>(null);
   readonly filtro = signal<FiltroDosCadastros>(SEM_FILTRO);
   private readonly localPermitido = computed(() =>
@@ -58,6 +59,7 @@ export class EstadoDaAnalise {
     },
   });
   private readonly leituraDoResumo = useApiResource<ResumoDosCadastrosDaBancaDto>(() => {
+    this.releiturasDoResumo();
     const local = this.localPermitido();
     return local ? resumoDosCadastrosDaBancaRequest(this.basePath, local) : undefined;
   });
@@ -89,10 +91,12 @@ export class EstadoDaAnalise {
     this.filtro.update((atual) => ({ ...atual, ...mudanca }));
   }
 
-  /** Relê a página em tela e as regras da banca. */
+  /** Relê a página em tela e as regras da banca, abandonando o que ainda estiver em leitura. */
   atualizar(): void {
-    this.lista.tentarNovamente();
-    this.leituraDoResumo.reload();
+    this.lista.reler();
+    if (!this.leituraDoResumo.reload()) {
+      this.releiturasDoResumo.update((quantidade) => quantidade + 1);
+    }
   }
 
   recarregarResumo(): boolean {

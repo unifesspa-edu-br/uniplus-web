@@ -40,7 +40,6 @@ export interface PessoaComOCadastroDto {
 
 export interface CadastroDaBancaDto {
   readonly avaliacaoId: string;
-  readonly numeroInscricao?: string | null;
   readonly modalidade: ModalidadeDoCadastroDto;
   readonly chamada: ChamadaDoCadastroDto;
   readonly situacao: SituacaoDoCadastro;

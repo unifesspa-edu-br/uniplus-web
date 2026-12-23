@@ -49,18 +49,15 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     await assentar(fixture);
   }
 
-  it('mostra o número quando vem e, sem ele, a linha, com um nome de botão para cada linha', async () => {
-    const fixture = await abrirCom(http, [
-      cadastro({ numeroInscricao: '123' }),
-      cadastro({ avaliacaoId: 'a2' }),
-    ]);
+  it('identifica cada cadastro pela linha, com um nome de botão para cada uma', async () => {
+    const fixture = await abrirCom(http, [cadastro(), cadastro({ avaliacaoId: 'a2' })]);
 
-    expect(celulas(fixture, 'Cadastro')).toEqual(['123', 'Linha 2']);
+    expect(celulas(fixture, 'Cadastro')).toEqual(['Linha 1', 'Linha 2']);
     expect(celulas(fixture, 'Modalidade')[0]).toBe('Ampla concorrência');
     expect(celulas(fixture, 'Chamada')[0]).toBe('1');
     expect(botoes(fixture, 'Assumir').map((botao) => botao.getAttribute('aria-label'))).toEqual([
-      'Assumir o cadastro da linha 1: Ampla concorrência, chamada 1, inscrição 123',
-      'Assumir o cadastro da linha 2: Ampla concorrência, chamada 1',
+      'Assumir o cadastro da linha 1, Ampla concorrência, chamada 1',
+      'Assumir o cadastro da linha 2, Ampla concorrência, chamada 1',
     ]);
     expect(texto(fixture)).toContain('2 cadastros na página');
   });

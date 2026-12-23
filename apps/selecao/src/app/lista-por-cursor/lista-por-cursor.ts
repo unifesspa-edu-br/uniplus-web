@@ -140,7 +140,7 @@ export class ListaPorCursor<T> {
   recomecar(): void {
     this.recomecou.set(false);
     if (this.pagina() === undefined) {
-      if (!this.lista.reload()) this.releituras.update((quantidade) => quantidade + 1);
+      this.reler();
     } else this.pagina.set(undefined);
   }
 
@@ -170,6 +170,14 @@ export class ListaPorCursor<T> {
     this.recomecou.set(false);
     this.limite.set(limite);
     this.pagina.set(undefined);
+  }
+
+  /**
+   * Lê de novo a página em tela depois de uma ação que a mudou: a leitura em curso, pedida antes da
+   * ação, é abandonada.
+   */
+  reler(): void {
+    if (!this.lista.reload()) this.releituras.update((quantidade) => quantidade + 1);
   }
 
   /** Repete a leitura da página em tela; `false` quando nenhuma leitura recomeçou. */
