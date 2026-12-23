@@ -31,4 +31,19 @@ describe('página do cadastro', () => {
     );
     expect(tela.texto()).toContain('Ampla concorrência');
   });
+
+  it('abre o cadastro em que a consulta não traz nome, CPF, fotos nem laudos', async () => {
+    const semDadosDaPessoa = () =>
+      cadastroAberto({ dadosDeclarados: [], itens: [], enviadoEm: undefined });
+    tela = new TelaDoCadastro(CadastroDaBancaPage, semDadosDaPessoa, [
+      { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+    ]);
+
+    await tela.abrir();
+
+    expect(tela.texto()).toContain('Ampla concorrência');
+    expect(tela.texto()).toContain('A pessoa convocada não enviou documentos.');
+    expect(tela.todos('article')).toHaveLength(0);
+    expect(tela.texto()).not.toMatch(/CPF|undefined|null/);
+  });
 });
