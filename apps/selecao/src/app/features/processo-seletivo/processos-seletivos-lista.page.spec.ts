@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CenarioDaListaDeProcessos,
   URL_LISTA,
+  concedidas,
   processo,
 } from './processos-seletivos-lista.page.testing';
 
@@ -160,6 +161,35 @@ describe('ProcessosSeletivosListaPage', () => {
     ).filter((a) => a.getAttribute('href') === '#');
 
     expect(vazias).toHaveLength(0);
+  });
+
+  const celula = (coluna: string) =>
+    cenario.tela().querySelector(`tbody tr [data-label="${coluna}"]`);
+
+  it('abre o processo pelo nome, com o mesmo destino do ícone de abrir', async () => {
+    await cenario.responderLista([processo()]);
+
+    const link = celula('Processo')?.querySelector('a');
+
+    expect(link?.textContent?.trim()).toBe('Vestibular 2026.1');
+    expect(link?.getAttribute('href')).toBe(`/processo-seletivo/${processo().id}`);
+    expect(celula('Ações')?.querySelector('a[aria-label^="Abrir"]')?.getAttribute('href')).toBe(
+      link?.getAttribute('href'),
+    );
+  });
+
+  it('mostra o nome como texto comum a quem não pode abrir o processo', async () => {
+    concedidas.set([]);
+    await cenario.responderLista([processo()]);
+
+    expect(celula('Processo')?.textContent?.trim()).toBe('Vestibular 2026.1');
+    expect(celula('Processo')?.querySelector('a, .table-responsive__primary')).toBeNull();
+  });
+
+  it('não apresenta o tipo do processo como link', async () => {
+    await cenario.responderLista([processo()]);
+
+    expect(celula('Tipo')?.querySelector('a, .table-responsive__primary')).toBeNull();
   });
 
   it('não injeta o total de processos como se fosse agregado da coleção', async () => {
