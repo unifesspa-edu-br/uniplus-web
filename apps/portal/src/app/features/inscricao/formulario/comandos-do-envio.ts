@@ -1,11 +1,11 @@
 import { ChaveDeSubstituicao, type RespostaDoComando, comChave } from '@uniplus/shared-core/http';
-import {
-  type ArquivoDaApresentacaoDto,
-  type ConfirmarEnvioDeDocumentoDaInscricaoRequest,
-  type InscricoesApi,
-  type IniciarEnvioDeDocumentoDaInscricaoDto,
+import type {
+  ArquivoDaApresentacaoDto,
+  ConfirmarEnvioDeDocumentoDaInscricaoRequest,
+  IniciarEnvioDeDocumentoDaInscricaoDto,
 } from '@uniplus/shared-data/selecao';
 
+import type { RotasDoEnvio } from './rotas-do-envio';
 import type { TentativaDeEnvio } from './tentativa-de-envio';
 
 /** Os comandos do envio na API, um de cada vez. */
@@ -14,10 +14,7 @@ export class ComandosDoEnvio {
   private fila: Promise<unknown> = Promise.resolve();
   private readonly chavesDaRemocao = new Map<string, ChaveDeSubstituicao>();
 
-  constructor(
-    private readonly processoId: string,
-    private readonly api: InscricoesApi,
-  ) {}
+  constructor(private readonly rotas: RotasDoEnvio) {}
 
   iniciar(
     tentativa: TentativaDeEnvio,
@@ -25,7 +22,7 @@ export class ComandosDoEnvio {
     const pedido = tentativa.pedidoDeIniciacao();
     return this.naFila(() =>
       comChave(tentativa.chaveDaIniciacao, pedido, (contexto) =>
-        this.api.iniciarEnvioDeDocumento(this.processoId, pedido, contexto),
+        this.rotas.iniciar(pedido, contexto),
       ),
     );
   }
@@ -37,7 +34,7 @@ export class ComandosDoEnvio {
   ): Promise<RespostaDoComando<ArquivoDaApresentacaoDto>> {
     return this.naFila(() =>
       comChave(tentativa.chaveDaConfirmacao, pedido, (contexto) =>
-        this.api.confirmarEnvioDeDocumento(this.processoId, arquivoId, pedido, contexto),
+        this.rotas.confirmar(arquivoId, pedido, contexto),
       ),
     );
   }
@@ -47,9 +44,7 @@ export class ComandosDoEnvio {
     const chave = this.chavesDaRemocao.get(arquivoId) ?? new ChaveDeSubstituicao();
     this.chavesDaRemocao.set(arquivoId, chave);
     const resposta = await this.naFila(() =>
-      comChave(chave, arquivoId, (contexto) =>
-        this.api.removerArquivoDeDocumento(this.processoId, arquivoId, contexto),
-      ),
+      comChave(chave, arquivoId, (contexto) => this.rotas.remover(arquivoId, contexto)),
     );
     if (!resposta.inconclusiva) this.chavesDaRemocao.delete(arquivoId);
     return resposta;
