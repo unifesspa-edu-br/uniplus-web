@@ -135,7 +135,7 @@ function estaSubstituidaSemSubstituir(
   );
 }
 
-function ehViceDisponivel(
+function ehViceTitularVigente(
   composicao: ComposicaoDaBancaDto,
   designacao: DesignacaoDaComposicaoDto,
 ): boolean {
@@ -144,18 +144,45 @@ function ehViceDisponivel(
     designacao.funcao.codigo === FuncaoNaBancaCodigo.VICE_PRESIDENCIA &&
     designacao.titularidade.codigo === TitularidadeNaBancaCodigo.TITULAR &&
     estaDesignada(designacao) &&
-    (vigenteAte === null || Date.parse(vigenteAte) > Date.parse(composicao.consultadaEm)) &&
-    !estaSubstituidaSemSubstituir(composicao, designacao.designacaoId)
+    (vigenteAte === null || Date.parse(vigenteAte) > Date.parse(composicao.consultadaEm))
   );
+}
+
+/**
+ * Quando o vice substituído volta, contadas as substituições que emendam uma na outra. Devolve
+ * `null` se a designação dele terminar antes disso.
+ */
+function voltaDoVice(
+  composicao: ComposicaoDaBancaDto,
+  vice: DesignacaoDaComposicaoDto,
+): string | null {
+  const periodos = substituicoesDe(composicao, vice.designacaoId)
+    .map(periodoDe)
+    .sort((a, b) => a.inicio - b.inicio);
+  let volta = Date.parse(composicao.consultadaEm);
+  for (const periodo of periodos) {
+    if (periodo.inicio <= volta) volta = Math.max(volta, periodo.fim);
+  }
+  const { vigenteAte } = vice;
+  if (vigenteAte !== null && Date.parse(vigenteAte) <= volta) return null;
+  return new Date(volta).toISOString();
+}
+
+/** A banca sem quem assuma a presidência; `ate` é a volta do vice substituído só por um tempo. */
+export interface BancaSemVice {
+  readonly ate: string | null;
 }
 
 /**
  * A composição confirmada não tem quem assuma a presidência: falta vice titular designado, a
  * designação dele já terminou ou ele está ausente, substituído sem estar na presidência.
  */
-export function semViceDisponivel(composicao: ComposicaoDaBancaDto): boolean {
-  return (
-    composicao.designacoes.some(estaDesignada) &&
-    !composicao.designacoes.some((item) => ehViceDisponivel(composicao, item))
+export function semViceDisponivel(composicao: ComposicaoDaBancaDto): BancaSemVice | null {
+  if (!composicao.designacoes.some(estaDesignada)) return null;
+  const vices = composicao.designacoes.filter((item) => ehViceTitularVigente(composicao, item));
+  const ausentes = vices.filter((item) =>
+    estaSubstituidaSemSubstituir(composicao, item.designacaoId),
   );
+  if (ausentes.length < vices.length) return null;
+  return { ate: ausentes.length > 0 ? voltaDoVice(composicao, ausentes[0]) : null };
 }

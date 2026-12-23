@@ -141,7 +141,7 @@ describe('semViceDisponivel', () => {
   const emCurso = { iniciadaEm: '2027-02-01T11:00:00Z' };
 
   it('acusa a banca confirmada sem vice', () => {
-    expect(semViceDisponivel(composicao(semODiogo))).toBe(true);
+    expect(semViceDisponivel(composicao(semODiogo))).toEqual({ ate: null });
   });
 
   it.each([
@@ -151,19 +151,37 @@ describe('semViceDisponivel', () => {
     ],
     ['terminada', { vigenteAte: '2027-02-01T11:00:00Z' }],
   ])('acusa o vice com designação %s', (_, campos) => {
-    expect(semViceDisponivel(comDiogo(campos))).toBe(true);
+    expect(semViceDisponivel(comDiogo(campos))).toEqual({ ate: null });
   });
 
   it('não acusa o vice cuja vigência ainda vai começar', () => {
     const futuro = { vigenteDe: '2027-03-01T11:00:00Z', vigente: false };
 
-    expect(semViceDisponivel(comDiogo(futuro))).toBe(false);
+    expect(semViceDisponivel(comDiogo(futuro))).toBeNull();
   });
 
-  it('acusa o vice substituído sem estar na presidência', () => {
+  it('diz até quando o vice substituído sem estar na presidência fica ausente', () => {
     const lida = composicao(BANCA_COM_SUPLENTES, [noLugarDoVice(emCurso)]);
 
-    expect(semViceDisponivel(lida)).toBe(true);
+    expect(semViceDisponivel(lida)).toEqual({ ate: new Date(FIM).toISOString() });
+  });
+
+  it('só dá o vice por de volta depois das substituições que emendam uma na outra', () => {
+    const lida = composicao(BANCA_COM_SUPLENTES, [
+      noLugarDoVice({ ...emCurso, encerradaEm: MEIO }),
+      noLugarDoVice({ iniciadaEm: MEIO }, 'sofia'),
+    ]);
+
+    expect(semViceDisponivel(lida)).toEqual({ ate: new Date(FIM).toISOString() });
+  });
+
+  it('não promete a volta do vice cuja designação termina antes', () => {
+    const lida = composicao(
+      [...semODiogo, designacao({ designacaoId: 'diogo', ...VICE, vigenteAte: MEIO })],
+      [noLugarDoVice(emCurso)],
+    );
+
+    expect(semViceDisponivel(lida)).toEqual({ ate: null });
   });
 
   it('não acusa o vice substituído no próprio lugar enquanto preside', () => {
@@ -172,10 +190,10 @@ describe('semViceDisponivel', () => {
       noLugarDoVice(emCurso),
     ]);
 
-    expect(semViceDisponivel(lida)).toBe(false);
+    expect(semViceDisponivel(lida)).toBeNull();
   });
 
   it('não acusa a banca que ainda não tem ninguém confirmado', () => {
-    expect(semViceDisponivel(composicao())).toBe(false);
+    expect(semViceDisponivel(composicao())).toBeNull();
   });
 });

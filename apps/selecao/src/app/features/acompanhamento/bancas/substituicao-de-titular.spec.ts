@@ -203,6 +203,15 @@ describe('BancaDoProcessoComponent — substituição de titulares', () => {
     expect(textoDe(fixture)).toContain('A banca não tem vice com designação confirmada.');
   });
 
+  it('diz até quando ninguém preside enquanto o vice está substituído por um tempo', async () => {
+    const doVice = substituicao('v', 'diogo', 'sofia');
+    fixture = await abrirBanca(http, { ...lida(doVice), consultadaEm: '2027-02-09T12:00:00Z' });
+
+    expect(regiao().textContent?.replace(/\s+/g, ' ')).toContain(
+      'ninguém preside até 10/02/2027 às 18:00, ou até a unidade trocar a designação, o que vier primeiro.',
+    );
+  });
+
   it('repete o envio sem resposta, com a mesma chave, ao abrir pela linha de outra pessoa', async () => {
     fixture = await abrirBanca(http, lida());
     await acionar('Substituir Renato Teste na banca');
