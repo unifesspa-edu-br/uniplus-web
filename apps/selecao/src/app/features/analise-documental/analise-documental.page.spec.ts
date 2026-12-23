@@ -94,6 +94,21 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     expect(texto(fixture)).toContain(`Chamada 1: ${esperado}.`);
   });
 
+  it('sem o número da chamada na resposta, não o inventa nem oferece filtrar por ele', async () => {
+    const chamada = { id: 'c1', numero: undefined };
+    const fixture = await abrirCom(http, [cadastro({ chamada })], resumo(chamada));
+
+    expect(celulas(fixture, 'Chamada')).toEqual(['Não informada']);
+    expect(botoes(fixture, 'Assumir')[0].getAttribute('aria-label')).toBe(
+      'Assumir o cadastro da linha 1, Ampla concorrência',
+    );
+    const filtros = (fixture.nativeElement as HTMLElement).querySelector('ui-filter-bar');
+    expect(filtros?.textContent).toContain('Modalidade');
+    expect(filtros?.textContent).not.toContain('Chamada');
+    expect(texto(fixture)).toContain('No máximo 5 cadastros em análise por pessoa.');
+    expect(texto(fixture)).not.toContain('undefined');
+  });
+
   it('filtra por situação, modalidade e chamada na própria API', async () => {
     const fixture = await abrirCom(http, [cadastro()]);
     await escolher(fixture, 0, 'DISPONIVEL');

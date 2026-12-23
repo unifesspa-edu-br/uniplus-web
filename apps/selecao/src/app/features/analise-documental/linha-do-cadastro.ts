@@ -10,7 +10,7 @@ export interface LinhaDoCadastro {
   readonly avaliacaoId: string;
   readonly identificacao: string;
   readonly modalidade: string;
-  readonly chamada: number;
+  readonly chamada: number | string;
   readonly situacao: string;
   readonly disponivel: boolean;
   /** Como o botão e as mensagens citam o cadastro: a posição na página o distingue dos iguais. */
@@ -39,12 +39,13 @@ export function linhaDoCadastro(
 
 function textosDoCadastro(cadastro: CadastroDaBancaDto, posicao: number) {
   const { avaliacaoId, modalidade, chamada } = cadastro;
-  const descricao = `linha ${posicao}, ${modalidade.nome}, chamada ${chamada.numero}`;
+  const daChamada = chamada.numero === undefined ? '' : `, chamada ${chamada.numero}`;
+  const descricao = `linha ${posicao}, ${modalidade.nome}${daChamada}`;
   return {
     avaliacaoId,
     identificacao: `Linha ${posicao}`,
     modalidade: modalidade.nome,
-    chamada: chamada.numero,
+    chamada: chamada.numero ?? 'Não informada',
     situacao: situacaoEmTexto(cadastro),
     descricao,
     nomeDoBotao: `Assumir o cadastro da ${descricao}`,

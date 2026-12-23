@@ -27,10 +27,9 @@ export class FiltrosDosCadastrosComponent {
     (this.resumo()?.modalidades ?? []).map(({ codigo, nome }) => ({ value: codigo, label: nome })),
   );
   protected readonly chamadas = computed(() =>
-    (this.resumo()?.chamadas ?? []).map(({ id, numero }) => ({
-      value: id,
-      label: `Chamada ${numero}`,
-    })),
+    (this.resumo()?.chamadas ?? []).flatMap(({ id, numero }) =>
+      numero === undefined ? [] : [{ value: id, label: `Chamada ${numero}` }],
+    ),
   );
   protected readonly situacao = new FormControl<SituacaoDoCadastro | ''>('', { nonNullable: true });
   protected readonly modalidade = new FormControl('', { nonNullable: true });
