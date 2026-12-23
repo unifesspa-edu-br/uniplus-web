@@ -280,7 +280,7 @@ describe('envio do parecer', () => {
     vi.spyOn(window, 'open').mockReturnValue(aba as unknown as Window);
     await tela.abrir();
     await tela.naoAceitar('Comprovante de renda', 'Falta o verso.');
-    await tela.clicar('Abrir Arquivo 1 de Comprovante de renda');
+    await tela.clicar('Abrir Arquivo 1 de Comprovante de renda (abre em nova aba)');
 
     await tela.recusar(
       tela.http.expectOne((pedido) => pedido.url.endsWith('/acesso')),
