@@ -18,7 +18,8 @@ const AVISO_DE_BLOQUEIO =
 
 /**
  * A abertura de um documento do processo em nova aba, um de cada vez, com o que a tela mostra
- * enquanto espera e quando não dá certo. Provido pela página que abre documentos.
+ * enquanto espera e quando não dá certo. Provido por quem abre documentos, para que cada um tenha a
+ * sua espera e o seu erro.
  */
 @Injectable()
 export class AberturaDeDocumento {
@@ -36,6 +37,7 @@ export class AberturaDeDocumento {
   }
 
   async abrir(documentoAPublicarId: string, pedido: PedidoDeAbertura): Promise<void> {
+    // O botão em espera só se anuncia indisponível (`aria-disabled`), e isso não impede o clique.
     if (this.documentoAbrindo() !== null) return;
 
     this.documentoAbrindo.set(documentoAPublicarId);
