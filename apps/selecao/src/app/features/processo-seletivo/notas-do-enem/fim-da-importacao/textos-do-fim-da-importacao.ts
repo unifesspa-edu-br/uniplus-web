@@ -22,6 +22,18 @@ export const TEXTOS = {
   semResultado:
     'Quem não tem resultado em nenhuma edição que indicou é eliminado no resultado preliminar e pode recorrer.',
   calculoDepoisDaConfirmacao: 'O cálculo começa depois da confirmação.',
+  confirmar: 'Confirmar o fim da importação',
+  resolvaOsImpedimentos: 'Para confirmar, resolva os impedimentos listados acima.',
+  aguardeAAtualizacao: 'A confirmação fica disponível quando a situação terminar de atualizar.',
+  releituraFalhou:
+    'A situação não pôde ser atualizada. Feche e atualize a situação antes de confirmar.',
+  situacaoMudou: 'A situação da importação mudou. Feche e confira a seção antes de confirmar.',
+  aoConfirmar: 'Depois da confirmação, o cálculo da classificação começa.',
+  confiraDeNovo: 'Feche e confira a situação antes de confirmar de novo.',
+  confirmado: 'Fim da importação confirmado',
+  jaEstavaConfirmado: 'O fim da importação já estava confirmado',
+  calculoIniciado: 'O cálculo da classificação começa em seguida.',
+  aguardeAConfirmacao: 'Aguarde a confirmação terminar.',
 } as const;
 
 /** O que fazer diante de cada impedimento, além da mensagem da API. */

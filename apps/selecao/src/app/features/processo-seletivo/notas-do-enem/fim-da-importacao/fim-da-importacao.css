@@ -56,3 +56,16 @@
 .fim__atualizar {
   align-self: flex-start;
 }
+
+.fim__dialogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fim__confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}

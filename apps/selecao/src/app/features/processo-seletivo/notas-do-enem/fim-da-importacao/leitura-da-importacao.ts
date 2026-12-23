@@ -14,7 +14,7 @@ import { UserContextService, idDaContaAutenticada } from '@uniplus/shared-auth/b
 import {
   ProblemI18nService,
   ReleituraEnquantoProcessa,
-  STATUS_HTTP,
+  ehRecusaDefinitiva,
   motivoDaRecusa,
   useApiResource,
   type ApiResult,
@@ -40,14 +40,8 @@ const RITMO = {
   limiteDeFalhasSeguidas: 3,
 } as const;
 
-const RECUSAS_DE_ACESSO: readonly number[] = [
-  STATUS_HTTP.NAO_AUTENTICADO,
-  STATUS_HTTP.SEM_PERMISSAO,
-  STATUS_HTTP.NAO_ENCONTRADO,
-];
-
-const recusado = (problema: ProblemDetails | null): boolean =>
-  problema !== null && RECUSAS_DE_ACESSO.includes(problema.status);
+/** O que a leitura ainda deve antes de se confirmar: terminar ou dar certo. */
+export type PendenciaDaLeitura = 'atualizando' | 'falhou';
 
 interface Fonte {
   readonly chave: string;
@@ -70,7 +64,7 @@ function situacaoRetida(fonte: Signal<Fonte>): Signal<SituacaoDaImportacaoDasNot
     source: fonte,
     computation: ({ chave, resultado }, anterior) => {
       if (resultado?.ok) return resultado.data;
-      if (resultado !== undefined && recusado(resultado.problem)) return null;
+      if (resultado !== undefined && ehRecusaDefinitiva(resultado.problem)) return null;
       return anterior?.source.chave === chave ? anterior.value : null;
     },
   });
@@ -133,11 +127,16 @@ export class LeituraDaImportacao {
   /** O motivo que a API deu para não mostrar a seção; vazio quando ela não recusou o acesso. */
   readonly recusa = computed(() => {
     const problema = this.recurso.problem();
-    if (problema !== null && recusado(problema)) return motivoDaRecusa(problema);
+    if (problema !== null && ehRecusaDefinitiva(problema)) return motivoDaRecusa(problema);
     return this.recusaDoAndamento();
   });
   readonly parouDeAtualizar = this.releitura.parou;
   readonly falha: LeituraAcompanhada;
+  /** Enquanto há pendência, o que está na tela pode ser anterior à última mudança. */
+  readonly pendencia = computed<PendenciaDaLeitura | null>(() => {
+    if (this.falha.visivel()) return 'falhou';
+    return this.lendo() ? 'atualizando' : null;
+  });
 
   constructor(
     private readonly etapa: Signal<EtapaDaImportacao>,
@@ -170,7 +169,7 @@ export class LeituraDaImportacao {
 
   private mensagemDaFalha(): string | null {
     const problema = this.recurso.problem();
-    if (recusado(problema)) return null;
+    if (ehRecusaDefinitiva(problema)) return null;
     if (problema !== null) return this.textos.resolve(problema).title;
     return this.recurso.error() === undefined ? null : this.textos.semResposta().title;
   }
@@ -198,7 +197,7 @@ export class LeituraDaImportacao {
   }
 
   private seguirFalhaDoAndamento(problema: ProblemDetails): void {
-    if (!recusado(problema)) return this.releitura.aoTerminarALeitura({ tipo: 'falhou' });
+    if (!ehRecusaDefinitiva(problema)) return this.releitura.aoTerminarALeitura({ tipo: 'falhou' });
     this.recusaDoAndamento.set(motivoDaRecusa(problema));
     this.releitura.aoTerminarALeitura({ tipo: 'recusada' });
   }

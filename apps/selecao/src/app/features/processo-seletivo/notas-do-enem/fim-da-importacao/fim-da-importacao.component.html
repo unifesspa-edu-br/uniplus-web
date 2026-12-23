@@ -17,7 +17,7 @@
 
     @if (situacao) {
       @if (leitura.falha.visivel()) {
-        <p class="fim__nota">{{ TEXTOS.falhaDaReleitura }}</p>
+        <p class="fim__nota" [id]="idDaFalha">{{ TEXTOS.falhaDaReleitura }}</p>
       }
       <sel-resumo-da-importacao [resumo]="situacao.resumo" />
       <sel-impedimentos-e-avisos [situacao]="situacao" />
@@ -25,7 +25,7 @@
       <p class="fim__nota">Conferido em {{ situacao.conferidoEm | dateBr: 'datetime' }}.</p>
     }
 
-    <p role="status" class="fim__andamento">
+    <p role="status" class="fim__andamento" [id]="idDoAndamento">
       @if (leitura.lendo()) {
         <span [uiIndicadorDaLeitura]="leitura.falha">
           <ui-spinner spinnerSize="sm" [decorativo]="true" />
@@ -35,6 +35,23 @@
         {{ TEXTOS.parouDeAtualizar }}
       }
     </p>
+
+    @if (situacao && ofereceConfirmar()) {
+      @if (situacao.impedimentos.length) {
+        <p class="fim__nota" [id]="idDoMotivo">{{ TEXTOS.resolvaOsImpedimentos }}</p>
+      }
+      <div class="fim__confirmar">
+        <button
+          #confirmar
+          type="button"
+          class="btn btn--primary btn--quebrar-linha"
+          [uiIndisponivelPeloMotivo]="motivoDaIndisponibilidade()"
+          (click)="abrirConfirmacao()"
+        >
+          {{ TEXTOS.confirmar }}
+        </button>
+      </div>
+    }
 
     @if (situacao) {
       <button
@@ -48,3 +65,15 @@
     }
   </div>
 </section>
+
+@if (leitura.situacao(); as situacao) {
+  <sel-confirmar-fim-da-importacao-dialog
+    [aberto]="confirmando()"
+    (abertoChange)="aoFecharConfirmacao($event)"
+    [etapa]="etapa()"
+    [situacao]="situacao"
+    [pendencia]="leitura.pendencia()"
+    (atualizar)="leitura.atualizar()"
+    (confirmada)="focarTitulo()"
+  />
+}
