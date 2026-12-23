@@ -1,6 +1,10 @@
 import type { Page, Request, Route } from '@playwright/test';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
-import type { ChamadaDetalhadaDto, ConvocacaoDaChamadaDto } from '@uniplus/shared-data/ingresso';
+import type {
+  ChamadaDetalhadaDto,
+  ConvocacaoDaChamadaDto,
+  PropostaDaChamadaDto,
+} from '@uniplus/shared-data/ingresso';
 
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
 const FASE_ID = '01960000-0000-7000-0000-0000000005f1';
@@ -45,6 +49,12 @@ const CHAMADA: JsonDaApi<ChamadaDetalhadaDto> = {
   ],
 };
 
+const MEDICINA = {
+  ofertaCursoId: '01960000-0000-7000-0000-00000000aaa1',
+  codigo: 'MED',
+  nome: 'Medicina (Bacharelado) — Faculdade de Medicina',
+};
+
 const PRORROGADA = {
   chamadaId: CHAMADA_ID,
   numero: 1,
@@ -53,10 +63,28 @@ const PRORROGADA = {
   prorrogadaEm: '2027-02-03T12:00:00Z',
 };
 
-const MEDICINA = {
-  ofertaCursoId: '01960000-0000-7000-0000-00000000aaa1',
-  codigo: 'MED',
-  nome: 'Medicina (Bacharelado) — Faculdade de Medicina',
+const PROPOSTA: JsonDaApi<PropostaDaChamadaDto> = {
+  numero: 2,
+  atoDaClassificacaoId: '01960000-0000-7000-0000-0000000005a1',
+  versaoConfiguracaoId: '01960000-0000-7000-0000-0000000005b1',
+  resumoDaProposta: 'resumo-de-teste',
+  totalDeConvocados: 30,
+  cursos: [
+    {
+      curso: {
+        ...MEDICINA,
+        grau: 'Bacharelado',
+        unidadeOfertante: 'Faculdade de Medicina',
+        cidade: 'Marabá',
+        regimeDeTurno: 'Integral',
+      },
+      vagasOfertadas: 40,
+      vagasSemCandidato: 10,
+      convocados: [
+        { modalidadeCodigo: 'AC', modalidadeNome: 'Ampla concorrência', quantidade: 30 },
+      ],
+    },
+  ],
 };
 
 /** A chamada como a API a devolve depois do adiamento que o teste faz. */
@@ -104,11 +132,17 @@ function paginaDeConvocados(url: URL): Resposta {
   };
 }
 
+function propostaDoNumero(url: URL): Resposta {
+  const numero = Number(url.searchParams.get('numero'));
+  return { tipo: 'proposta-de-chamada', corpo: { ...PROPOSTA, numero } };
+}
+
 function respostaDe(url: URL, adiada = false): Resposta | null {
   const rotas: Readonly<Record<string, () => Resposta>> = {
     [PROCESSOS]: () => ({ tipo: 'processo-seletivo', corpo: [PROCESSO] }),
     [`${PROCESSOS}/${PROCESSO_ID}`]: () => ({ tipo: 'processo-seletivo', corpo: PROCESSO }),
     [CHAMADAS]: () => ({ tipo: 'chamada-da-fase', corpo: [CHAMADA] }),
+    [`${CHAMADAS}/proposta`]: () => propostaDoNumero(url),
     [`${CHAMADAS}/${CHAMADA_ID}`]: () => ({
       tipo: 'chamada-detalhada',
       corpo: adiada ? CHAMADA_ADIADA : CHAMADA,
