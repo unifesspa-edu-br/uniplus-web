@@ -154,7 +154,7 @@ export class GravacaoDoReenvio {
 
   private linkDoComprovante({ numeroDoComprovante }: ReciboDoReenvioDto): LinkDoPedido | null {
     const formulario = this.leitura.carregada()?.identificacao;
-    if (!formulario || numeroDoComprovante === undefined) return null;
+    if (!formulario || !numeroDoComprovante) return null;
     const rota = rotaDoComprovante(formulario, numeroDoComprovante);
     return { nome: `Ver comprovante ${numeroDoComprovante}`, rota };
   }

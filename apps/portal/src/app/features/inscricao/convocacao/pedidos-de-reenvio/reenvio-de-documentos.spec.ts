@@ -91,18 +91,25 @@ describe('Reenvio de documentos pedidos', () => {
     expect(document.activeElement).toBe(tela.tela.querySelector('h4'));
   });
 
-  it('com arquivo em verificação reenvia sem esperar, e diz quando sai o comprovante', async () => {
-    const emVerificacao = documentoDoItem({ arquivos: [arquivoNovo(Arquivo.EM_VERIFICACAO)] });
-    await abrir([umPedido()], abertoNaRevisao(1, emVerificacao));
+  it.each([
+    ['não vem', reciboDoReenvio(['item-1'])],
+    ['vem nulo', { ...reciboDoReenvio(['item-1']), numeroDoComprovante: null }],
+  ])(
+    'com arquivo em verificação, o número do comprovante %s e não há atalho',
+    async (_, recibo) => {
+      const emVerificacao = documentoDoItem({ arquivos: [arquivoNovo(Arquivo.EM_VERIFICACAO)] });
+      await abrir([umPedido()], abertoNaRevisao(1, emVerificacao));
 
-    await tela.clicar(tela.reenviar());
-    await tela.atender(tela.pedidoDeReenvio(), reciboDoReenvio(['item-1']));
+      await tela.clicar(tela.reenviar());
+      await tela.atender(tela.pedidoDeReenvio(), recibo);
 
-    expect(tela.texto('ptl-resultado-do-reenvio')).toContain(
-      'O comprovante sai quando a verificação dos arquivos terminar.',
-    );
-    await tela.relerTudo([umPedido({ itens: [itemEm(Codigo.REENVIADO)] })], abertoNaRevisao(2));
-  });
+      expect(tela.texto('ptl-resultado-do-reenvio')).toContain(
+        'O comprovante sai quando a verificação dos arquivos terminar.',
+      );
+      expect(tela.tela.querySelector('ptl-resultado-do-reenvio a')).toBeNull();
+      await tela.relerTudo([umPedido({ itens: [itemEm(Codigo.REENVIADO)] })], abertoNaRevisao(2));
+    },
+  );
 
   it.each([
     ['foi recusado na verificação', { ...arquivoNovo(Arquivo.RECUSADO), mensagem: 'Recusado.' }],
