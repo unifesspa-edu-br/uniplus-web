@@ -1,6 +1,7 @@
 import type { components } from './schema';
 export {
   CausaDaPendenciaDoCalculoCodigo,
+  MotivoDaDesatualizacaoDoCalculoCodigo,
   SituacaoDaClassificacaoDoItemCodigo,
   SituacaoDaOfertaNoCalculoCodigo,
   SituacaoDoCalculoCodigo,

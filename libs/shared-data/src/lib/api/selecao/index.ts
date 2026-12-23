@@ -395,3 +395,4 @@ export {
   detalheDoCalculoRequest,
   situacaoDaClassificacaoRequest,
 } from './calculos-da-classificacao.request';
+export { produtosPrevistosRequest } from './produtos-previstos.request';
