@@ -196,9 +196,10 @@ export class PublicacaoDaRetificacao {
     const estado = this.envio.estado();
     return temProblema(estado) ? estado.problema.title : '';
   });
-  readonly documentoDasRecusas = computed(
-    () => this.envio.documentoEnviado() ?? this.edicao.documento(),
-  );
+  readonly documentoDasRecusas = computed(() => {
+    const documento = this.envio.documentoEnviado() ?? this.edicao.documento();
+    return documento && this.edicao.comNomes(documento);
+  });
   readonly dadosDoCampo = (campo: string) =>
     dadosDoCampo(campo, this.documentoDasRecusas(), this.arquivos, {
       tipos: this.catalogo.tiposDocumento(),
@@ -210,10 +211,11 @@ export class PublicacaoDaRetificacao {
       recusas.filter((recusa) => grupoDaRecusaDoPreenchimento(recusa.campo) !== grupo),
     );
   }
+  /** `null` enquanto faltar o edital ou o ano do ato, que o contrato exige como número. */
   pedido(): PedidoDeRetificacao | null {
     const configuracao = this.edicao.documento();
     const documentoEditalId = this.arquivos.documentoEditalId();
-    if (!configuracao || !documentoEditalId) return null;
+    if (!configuracao || !documentoEditalId || this.ato.faltaOAno()) return null;
     const anexos = this.arquivos.anexos();
     const ciclosNovos = this.ciclos.marcados().map(({ rotulo: _rotulo, ...ciclo }) => ciclo);
     return {
