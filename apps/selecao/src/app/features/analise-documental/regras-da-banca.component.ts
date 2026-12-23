@@ -9,7 +9,12 @@ import { quantidadeDeCadastros } from './regras-para-assumir';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p>Você tem {{ emAnalise() }} em análise.</p>
+    <p>Você tem {{ comAPessoa() }} {{ emAndamento() }}.</p>
+    @if (comReenvio(); as quantidade) {
+      <p>
+        <strong>{{ quantidade }} com reenvio para rever.</strong>
+      </p>
+    }
     @if (limites().length > 0) {
       <ul>
         @for (limite of limites(); track limite.id) {
@@ -21,16 +26,21 @@ import { quantidadeDeCadastros } from './regras-para-assumir';
 })
 export class RegrasDaBancaComponent {
   readonly resumo = input.required<ResumoDosCadastrosDaBancaDto>();
-  protected readonly emAnalise = computed(() =>
+  readonly emAndamento = input('em análise');
+  protected readonly comAPessoa = computed(() =>
     quantidadeDeCadastros(this.resumo().minhasEmAnalise),
   );
+  protected readonly comReenvio = computed(() => {
+    const quantidade = this.resumo().minhasComReenvioParaRever;
+    return quantidade ? quantidadeDeCadastros(quantidade) : null;
+  });
   protected readonly limites = computed(() =>
     this.resumo().chamadas.map(({ id, numero, limite }) => ({
       id,
       texto:
         limite === null
           ? `Chamada ${numero}: sem limite de cadastros em análise por pessoa.`
-          : `Chamada ${numero}: no máximo ${quantidadeDeCadastros(limite)} em análise por pessoa.`,
+          : `Chamada ${numero}: no máximo ${quantidadeDeCadastros(limite)} ${this.emAndamento()} por pessoa.`,
     })),
   );
 }

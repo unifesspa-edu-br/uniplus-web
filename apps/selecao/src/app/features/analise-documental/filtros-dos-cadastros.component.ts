@@ -19,11 +19,12 @@ export class FiltrosDosCadastrosComponent {
   readonly filtro = input.required<FiltroDosCadastros>();
   readonly resumo = input.required<ResumoDosCadastrosDaBancaDto | null>();
   readonly filtroMudou = output<Partial<FiltroDosCadastros>>();
-  protected readonly situacoes = [
+  readonly rotuloEmAndamento = input('Em análise');
+  protected readonly situacoes = computed(() => [
     { value: SituacaoDoCadastroCodigo.DISPONIVEL, label: 'Disponível' },
-    { value: SituacaoDoCadastroCodigo.EM_ANALISE, label: 'Em análise' },
+    { value: SituacaoDoCadastroCodigo.EM_ANALISE, label: this.rotuloEmAndamento() },
     { value: SituacaoDoCadastroCodigo.CONCLUIDA, label: 'Concluído' },
-  ];
+  ]);
   protected readonly modalidades = computed(() =>
     (this.resumo()?.modalidades ?? []).map(({ codigo, nome }) => ({ value: codigo, label: nome })),
   );

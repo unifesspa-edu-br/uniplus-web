@@ -15,6 +15,7 @@ import { bancaDeAvaliacao } from '../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
 import { ListaPorCursor } from '../../lista-por-cursor/lista-por-cursor';
 import { linhaDoCadastro } from './linha-do-cadastro';
+import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
 
 /** `sem-acesso` cobre a banca inexistente e a sem acesso: a API responde o mesmo às duas. */
 export type AcessoAAnalise =
@@ -38,6 +39,7 @@ function ehRecusaDeAcesso(problema: ProblemDetails | null): problema is ProblemD
 @Injectable()
 export class EstadoDaAnalise {
   private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
+  private readonly trabalho = inject(TRABALHO_DA_BANCA);
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly local = signal<LocalDaBancaDeAvaliacao | null>(null);
@@ -67,7 +69,7 @@ export class EstadoDaAnalise {
   readonly carregandoResumo = this.leituraDoResumo.isLoading;
   readonly falhaDoResumo = computed(() => this.mensagemDaFalhaDoResumo());
   readonly linhas = computed(() => {
-    const leitura = { resumo: this.resumo(), agora: new Date() };
+    const leitura = { resumo: this.resumo(), agora: new Date(), trabalho: this.trabalho };
     return this.lista.itens().map((item, indice) => linhaDoCadastro(item, indice + 1, leitura));
   });
   readonly acesso = computed<AcessoAAnalise>(() => {
@@ -127,7 +129,12 @@ export class EstadoDaAnalise {
       this.acessoPelaDesignacao.set(semResposta ? 'indisponivel' : 'sem-acesso');
       return;
     }
-    const banca = bancaDeAvaliacao(leitura.capacidades, local);
+    this.admitir(bancaDeAvaliacao(leitura.capacidades, local));
+  }
+
+  /** A banca da rota só vale se for do trabalho desta tela. */
+  private admitir(daRota: BancaDeAvaliacaoDto | null): void {
+    const banca = daRota && this.trabalho.atende(daRota) ? daRota : null;
     this.banca.set(banca);
     this.acessoPelaDesignacao.set(banca ? 'permitido' : 'sem-acesso');
   }

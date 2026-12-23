@@ -7,6 +7,11 @@ import {
   podeResolverConflitoDoInep,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
+import {
+  ANALISE_DOCUMENTAL,
+  PRE_ANALISE,
+  type TrabalhoDaBanca,
+} from '../../analise-documental/trabalho-da-banca';
 
 export interface AtalhoDoAcompanhamento {
   readonly rotulo: string;
@@ -61,16 +66,26 @@ function atalhosDasDecisoes(base: string[], bancas: readonly BancaDeHomologacaoD
   return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
 }
 
-function atalhoDaAnalise(base: string[], banca: BancaDeAvaliacaoDto, multiplas: boolean) {
-  const etapa = ['fases', banca.faseId, 'etapas', banca.etapaId];
-  return {
-    rotulo: `Análise documental${multiplas ? ` — ${banca.nome}` : ''}`,
-    destino: [...base, ...etapa, 'bancas', banca.bancaId, 'analise-documental'],
-  };
+function atalhosDoTrabalho(
+  base: string[],
+  bancas: readonly BancaDeAvaliacaoDto[],
+  trabalho: TrabalhoDaBanca,
+) {
+  const doTrabalho = bancas.filter(trabalho.atende);
+  return doTrabalho.map((banca) => ({
+    rotulo: `${trabalho.titulo}${doTrabalho.length > 1 ? ` — ${banca.nome}` : ''}`,
+    destino: [...base, ...caminhoDaBanca(banca), trabalho.segmento],
+  }));
+}
+
+function caminhoDaBanca({ faseId, etapaId, bancaId }: BancaDeAvaliacaoDto): string[] {
+  return ['fases', faseId, 'etapas', etapaId, 'bancas', bancaId];
 }
 
 function atalhosDasAnalises(base: string[], bancas: readonly BancaDeAvaliacaoDto[]) {
-  return bancas.map((banca) => atalhoDaAnalise(base, banca, bancas.length > 1));
+  return [PRE_ANALISE, ANALISE_DOCUMENTAL].flatMap((trabalho) =>
+    atalhosDoTrabalho(base, bancas, trabalho),
+  );
 }
 
 function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {

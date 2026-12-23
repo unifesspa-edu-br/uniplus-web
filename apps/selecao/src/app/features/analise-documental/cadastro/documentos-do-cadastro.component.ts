@@ -1,16 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, TemplateRef, computed, input } from '@angular/core';
 
 import {
   ArquivosDoDocumentoComponent,
   type CadastroDosArquivos,
 } from './arquivos-do-documento.component';
 import { porPessoa, type DocumentoDoCadastro } from './documento-do-cadastro';
+import type { PontoEnviado } from './ponto-enviado';
 
 /** Os documentos sem decisão a tomar: em consulta, ou os que a exigência não obriga. */
 @Component({
   selector: 'sel-documentos-do-cadastro',
   standalone: true,
-  imports: [ArquivosDoDocumentoComponent],
+  imports: [NgTemplateOutlet, ArquivosDoDocumentoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="form-grid form-grid--1col">
@@ -26,6 +28,9 @@ import { porPessoa, type DocumentoDoCadastro } from './documento-do-cadastro';
               [documento]="documento.titulo"
               [arquivos]="documento.arquivos"
             />
+            @if (acao(); as modelo) {
+              <ng-container *ngTemplateOutlet="modelo; context: { $implicit: documento }" />
+            }
           </article>
         }
       }
@@ -36,5 +41,7 @@ export class DocumentosDoCadastroComponent {
   readonly titulo = input('Documentos');
   readonly documentos = input.required<readonly DocumentoDoCadastro[]>();
   readonly cadastro = input.required<CadastroDosArquivos>();
+  /** O que se faz com cada documento, abaixo dos arquivos dele. */
+  readonly acao = input<TemplateRef<{ $implicit: PontoEnviado }> | null>(null);
   protected readonly pessoas = computed(() => porPessoa(this.documentos()));
 }

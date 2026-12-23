@@ -5,15 +5,15 @@ import {
   type ItemDoCadastroDto,
 } from '@uniplus/shared-data/selecao';
 
+import type { PontoEnviado } from './ponto-enviado';
+
 /** Um documento do cadastro, pronto para a tela. */
-export interface DocumentoDoCadastro {
+export interface DocumentoDoCadastro extends PontoEnviado {
   /** Ausente na exigência facultativa sem arquivo. */
   readonly itemId?: string;
   readonly chave: string;
   readonly exigencia: string;
   readonly pessoa: { readonly id: string; readonly rotulo: string } | null;
-  /** Como as mensagens citam o documento: a exigência e, quando há, a pessoa da família. */
-  readonly titulo: string;
   /** A situação de entrega por escrito. */
   readonly entrega: string;
   readonly semAcesso: boolean;
@@ -36,7 +36,12 @@ function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
     entrega: entregaPorEscrito(item),
     semAcesso: item.situacao.codigo === SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
     arquivos: item.arquivos ?? [],
+    ...doReenvio(item),
   };
+}
+
+function doReenvio({ formularioCodigo, pedidosDeReenvio }: ItemDoCadastroDto) {
+  return { formularioCodigo, pedidos: pedidosDeReenvio ?? [] };
 }
 
 function entregaPorEscrito({ situacao, dispensada }: ItemDoCadastroDto): string {

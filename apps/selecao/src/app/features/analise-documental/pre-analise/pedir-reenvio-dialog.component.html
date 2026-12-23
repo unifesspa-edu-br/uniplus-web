@@ -1,0 +1,55 @@
+<ui-dialog
+  #dialogo
+  heading="Pedir reenvio"
+  [visible]="preparo.aberto()"
+  [operacaoEmCurso]="preparo.comando.enviando() ? fraseDaOperacao : null"
+  (visibleChange)="aoMudar($event)"
+  (closed)="recuperarFoco()"
+>
+  <div class="form-grid form-grid--1col" [id]="idDoCorpo">
+    <sel-recusa-no-dialogo titulo="Não foi possível registrar o pedido" [recusa]="recusa()" />
+    @if (preparo.ponto(); as ponto) {
+      <ui-valor-em-consulta rotulo="O que reenviar" [valor]="ponto.titulo" />
+    }
+    @if (prazo(); as momento) {
+      <p>A pessoa candidata pode reenviar até {{ momento }}.</p>
+    }
+    @if (preparo.comando.semConfirmacao(); as pendente) {
+      <ui-valor-em-consulta
+        rotulo="Explicação enviada"
+        [valor]="pendente.pedido.itens[0].explicacao"
+      />
+    } @else {
+      <ui-textarea
+        fieldLabel="O que a pessoa candidata precisa corrigir"
+        [isRequired]="true"
+        [formControl]="preparo.texto"
+        [hint]="contador()"
+        [invalid]="erroDoTexto() !== ''"
+        [errorMessage]="erroDoTexto()"
+      />
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="preparo.comando.enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="preparo.comando.enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="preparo.comando.enviando() ? 'true' : null"
+      (click)="enviar()"
+    >
+      @if (preparo.comando.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ preparo.comando.semConfirmacao() ? 'Repetir envio' : 'Registrar pedido' }}
+    </button>
+  </ng-container>
+</ui-dialog>

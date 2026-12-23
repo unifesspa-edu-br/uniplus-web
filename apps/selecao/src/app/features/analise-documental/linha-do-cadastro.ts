@@ -5,6 +5,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { impedimentoParaAssumir } from './regras-para-assumir';
+import type { TrabalhoDaBanca } from './trabalho-da-banca';
 
 export interface LinhaDoCadastro {
   readonly avaliacaoId: string;
@@ -13,6 +14,7 @@ export interface LinhaDoCadastro {
   readonly chamada: number;
   readonly situacao: string;
   readonly disponivel: boolean;
+  readonly reenvioParaRever: boolean;
   readonly marcavel: boolean;
   /** Quem está com o cadastro o abre; quem conduz a banca abre qualquer um. */
   readonly podeAbrir: boolean;
@@ -25,6 +27,7 @@ export interface LinhaDoCadastro {
 export interface LeituraDaLinha {
   readonly resumo: ResumoDosCadastrosDaBancaDto | null;
   readonly agora: Date;
+  readonly trabalho: TrabalhoDaBanca;
 }
 
 /** O cadastro concluído não se atribui nem se redistribui sem antes ser devolvido. */
@@ -39,32 +42,47 @@ export function linhaDoCadastro(
 ): LinhaDoCadastro {
   const disponivel = cadastro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL;
   return {
-    ...textosDoCadastro(cadastro, posicao),
+    ...textosDoCadastro(cadastro, posicao, leitura.trabalho),
     disponivel,
+    reenvioParaRever: cadastro.temReenvioParaRever === true,
     marcavel: ehMarcavel(cadastro),
-    podeAbrir: cadastro.atribuidaAMim || leitura.resumo?.podeConduzir === true,
+    podeAbrir: cadastro.atribuidaAMim || podeConduzir(leitura),
     impedimento: disponivel ? impedimentoParaAssumir(cadastro.chamada.id, leitura) : null,
   };
 }
 
-function textosDoCadastro(cadastro: CadastroDaBancaDto, posicao: number) {
+export function podeConduzir({ trabalho, resumo }: Omit<LeituraDaLinha, 'agora'>): boolean {
+  return trabalho.distribui && resumo?.podeConduzir === true;
+}
+
+function textosDoCadastro(
+  cadastro: CadastroDaBancaDto,
+  posicao: number,
+  trabalho: TrabalhoDaBanca,
+) {
   const { avaliacaoId, modalidade, chamada } = cadastro;
-  const descricao = `linha ${posicao}, ${modalidade.nome}, chamada ${chamada.numero}`;
   return {
     avaliacaoId,
-    identificacao: `Linha ${posicao}`,
     modalidade: modalidade.nome,
     chamada: chamada.numero,
-    situacao: situacaoEmTexto(cadastro),
+    situacao: situacaoEmTexto(cadastro, trabalho),
+    ...nomesDaLinha(cadastro, posicao),
+  };
+}
+
+function nomesDaLinha({ modalidade, chamada }: CadastroDaBancaDto, posicao: number) {
+  const descricao = `linha ${posicao}, ${modalidade.nome}, chamada ${chamada.numero}`;
+  return {
+    identificacao: `Linha ${posicao}`,
     descricao,
     nomeDoBotao: `Assumir o cadastro da ${descricao}`,
   };
 }
 
-function situacaoEmTexto(cadastro: CadastroDaBancaDto): string {
+function situacaoEmTexto(cadastro: CadastroDaBancaDto, trabalho: TrabalhoDaBanca): string {
   if (cadastro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL) return 'Disponível';
   const concluido = cadastro.situacao === SituacaoDoCadastroCodigo.CONCLUIDA;
-  const situacao = concluido ? 'Concluído' : 'Em análise';
+  const situacao = concluido ? 'Concluído' : trabalho.rotuloEmAndamento;
   if (cadastro.atribuidaAMim) return `${situacao}, com você`;
   if (!cadastro.atribuidaA) return situacao;
   return `${situacao}, com ${cadastro.atribuidaA.nome ?? 'pessoa sem nome informado'}`;

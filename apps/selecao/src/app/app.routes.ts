@@ -14,8 +14,11 @@ import {
   podeAnalisarDocumentos,
   podeDecidirAHomologacao,
   podeEntrarNasNotasDoEnem,
+  podePreAnalisar,
 } from './acesso/capacidades-na-banca';
 import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
+import { saidaComTextoNaoEnviadoGuard } from './features/analise-documental/saida-com-texto-nao-enviado.guard';
+import { PRE_ANALISE, TRABALHO_DA_BANCA } from './features/analise-documental/trabalho-da-banca';
 
 export const appRoutes: Routes = [
   {
@@ -103,6 +106,28 @@ export const appRoutes: Routes = [
             (m) => m.CadastroDaBancaPage,
           ),
         data: { breadcrumb: 'Cadastro para análise' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/pre-analise',
+        canActivate: [capacidadeNaBancaGuard(podePreAnalisar)],
+        runGuardsAndResolvers: 'paramsChange',
+        providers: [{ provide: TRABALHO_DA_BANCA, useValue: PRE_ANALISE }],
+        loadComponent: () =>
+          import('./features/analise-documental/analise-documental.page').then(
+            (m) => m.AnaliseDocumentalPage,
+          ),
+        data: { breadcrumb: 'Pré-análise dos documentos' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/pre-analise/:avaliacaoId',
+        canActivate: [capacidadeNaBancaGuard(podePreAnalisar)],
+        canDeactivate: [saidaComTextoNaoEnviadoGuard],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/analise-documental/pre-analise/cadastro-da-pre-analise.page').then(
+            (m) => m.CadastroDaPreAnalisePage,
+          ),
+        data: { breadcrumb: 'Cadastro para pré-análise' },
       },
       {
         path: 'processo-seletivo',

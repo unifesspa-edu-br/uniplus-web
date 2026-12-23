@@ -3,15 +3,12 @@
     Você marcou o máximo de {{ maximo }} cadastros. Desmarque um para marcar outro.
   </p>
 }
-<div
-  class="table-responsive"
-  role="region"
-  tabindex="0"
-  aria-label="Cadastros para análise documental"
->
+<div class="table-responsive" role="region" tabindex="0" [attr.aria-label]="nome()">
   <table>
     <caption class="sr-only">
-      Cadastros para análise documental
+      {{
+        nome()
+      }}
     </caption>
     <thead>
       <tr>
@@ -49,7 +46,12 @@
           </td>
           <td data-label="Modalidade">{{ linha.modalidade }}</td>
           <td data-label="Chamada">{{ linha.chamada }}</td>
-          <td data-label="Situação">{{ linha.situacao }}</td>
+          <td data-label="Situação">
+            {{ linha.situacao }}
+            @if (linha.reenvioParaRever) {
+              <p><strong>Reenvio para rever</strong></p>
+            }
+          </td>
           <td data-label="Ações">
             <div class="table-responsive__pilha">
               @if (linha.podeAbrir) {

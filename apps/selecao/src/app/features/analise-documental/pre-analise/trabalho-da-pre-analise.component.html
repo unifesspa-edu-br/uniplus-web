@@ -1,0 +1,30 @@
+@if (leitura.cadastro(); as cadastro) {
+  <ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
+  @if (motivosGerais().length > 0) {
+    <p [id]="preparo.idDoMotivoGeral">{{ motivosGerais().join(' ') }}</p>
+  }
+  <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" [acao]="acaoDoPonto" />
+  @if (emTela(); as alvo) {
+    @if (documentos().length > 0) {
+      <sel-documentos-do-cadastro
+        [documentos]="documentos()"
+        [cadastro]="alvo"
+        [acao]="acaoDoPonto"
+      />
+    }
+  }
+  @if (cadastro.itensDeConferencia.length > 0) {
+    @for (id of [cadastro.avaliacaoId]; track id) {
+      <sel-conferencia-com-gravacao
+        [itens]="cadastro.itensDeConferencia"
+        [erros]="erros()"
+        [desativada]="marcacaoFechada()"
+      />
+    }
+  }
+  <sel-conclusao-da-pre-analise />
+  <sel-pedir-reenvio-dialog (registrado)="anunciar($event)" />
+  <ng-template #acaoDoPonto let-ponto>
+    <sel-pedidos-do-ponto [ponto]="ponto" />
+  </ng-template>
+}

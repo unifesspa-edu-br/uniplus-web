@@ -1,4 +1,4 @@
-<ui-page-header heading="Análise documental" [description]="estado.banca()?.nome ?? ''">
+<ui-page-header [heading]="trabalho.titulo" [description]="estado.banca()?.nome ?? ''">
   <div uiPageActions>
     <a class="btn btn--tertiary" [routerLink]="rotaDoAcompanhamento(local().processoId)">
       Voltar ao acompanhamento do processo
@@ -59,11 +59,12 @@
   [leitura]="leituraDoResumo"
 />
 @if (estado.resumo(); as resumo) {
-<sel-regras-da-banca [resumo]="resumo" />
+<sel-regras-da-banca [resumo]="resumo" [emAndamento]="trabalho.emAndamento" />
 }
 <sel-filtros-dos-cadastros
   [filtro]="estado.filtro()"
   [resumo]="estado.resumo()"
+  [rotuloEmAndamento]="trabalho.rotuloEmAndamento"
   (filtroMudou)="filtrar($event)"
 />
 <button type="button" class="btn btn--secondary" (click)="estado.atualizar()">
@@ -86,6 +87,7 @@
 <sel-tabela-dos-cadastros
   [linhas]="estado.linhas()"
   [rotaDaBanca]="rotaDaBanca()"
+  [nome]="trabalho.nomeDaLista"
   [idDoImpedimentoGeral]="impedimentoGeral() ? idDoImpedimentoGeral : null"
   (assumir)="pedirParaAssumir($event)"
   [podeMarcar]="podeConduzir()"

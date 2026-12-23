@@ -1,6 +1,8 @@
 // Tipos escritos à mão enquanto a API não publica as rotas no contrato OpenAPI; quando o cliente
 // gerado as trouxer, estes tipos passam a vir de `./schema`.
 
+import type { PapelDaBancaCodigo } from './schema';
+
 export interface LocalDaBancaDeAvaliacao {
   readonly processoId: string;
   readonly faseId: string;
@@ -14,6 +16,8 @@ export interface BancaDeAvaliacaoDto {
   readonly bancaId: string;
   readonly nome: string;
   readonly podeConduzir: boolean;
+  /** O que a banca faz; ausente enquanto a API não o informa. */
+  readonly papel?: `${PapelDaBancaCodigo}`;
 }
 
 export const SituacaoDoCadastroCodigo = {
@@ -47,6 +51,8 @@ export interface CadastroDaBancaDto {
   readonly atribuidaAMim: boolean;
   /** Só vem para quem conduz a banca. */
   readonly atribuidaA?: PessoaComOCadastroDto | null;
+  /** Só na pré-análise: a pessoa candidata enviou algo novo depois da conclusão. */
+  readonly temReenvioParaRever?: boolean;
 }
 
 export interface RegrasDaChamadaDto extends ChamadaDoCadastroDto {
@@ -60,6 +66,8 @@ export interface RegrasDaChamadaDto extends ChamadaDoCadastroDto {
 
 export interface ResumoDosCadastrosDaBancaDto {
   readonly minhasEmAnalise: number;
+  /** Só na pré-análise. */
+  readonly minhasComReenvioParaRever?: number;
   readonly podeConduzir: boolean;
   readonly modalidades: readonly ModalidadeDoCadastroDto[];
   readonly chamadas: readonly RegrasDaChamadaDto[];

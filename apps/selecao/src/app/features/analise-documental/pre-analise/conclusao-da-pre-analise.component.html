@@ -1,0 +1,46 @@
+@if (preAnalise()) {
+  <section class="form-grid form-grid--1col" [id]="idDoCorpo">
+    <h2>{{ concluida() ? 'Reabertura' : 'Conclusão' }}</h2>
+    <sel-recusa-no-dialogo [titulo]="tituloDaRecusa()" [recusa]="recusa()" />
+    @if (faltam().length > 0) {
+      <div data-recusa-geral tabindex="-1">
+        <ui-alert variant="warning" heading="Marque todos os itens antes de concluir">
+          <ul>
+            @for (item of faltam(); track item.chave) {
+              <li>{{ item.texto }}</li>
+            }
+          </ul>
+        </ui-alert>
+      </div>
+    }
+    @if (comando().enviando()) {
+      <p role="status" [id]="idDoCorpo + '-enviando'">Enviando. Aguarde.</p>
+    } @else if (motivos().length > 0) {
+      <p [id]="idDoCorpo + '-motivos'">{{ motivos().join(' ') }}</p>
+    }
+    @if (oferecido()) {
+      <div>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [uiIndisponivelPeloMotivo]="idDoMotivo()"
+          [attr.aria-busy]="comando().enviando() ? 'true' : null"
+          (click)="acionar()"
+        >
+          @if (comando().enviando()) {
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          }
+          {{ rotulo() }}
+        </button>
+      </div>
+    }
+  </section>
+  <ui-confirm-dialog
+    heading="Concluir a pré-análise?"
+    message="Depois de concluir, você só pode reabrir se a pessoa candidata enviar algo novo dentro do prazo."
+    confirmLabel="Concluir"
+    [visible]="confirmando()"
+    (visibleChange)="confirmando.set($event)"
+    (confirmed)="concluir()"
+  />
+}

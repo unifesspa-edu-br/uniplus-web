@@ -23,7 +23,9 @@
         <ui-valor-em-consulta rotulo="Documentos enviados em" [valor]="data(envioEm)" />
       }
       <ng-content select="[avisosDoCadastro]" />
-      <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" />
+      @if (!dadosNaAcao()) {
+        <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" />
+      }
       @if (cadastro.itens === undefined) {
         <p>Os documentos deste cadastro ainda não estão disponíveis para consulta.</p>
       } @else if (cadastro.itens.length === 0) {

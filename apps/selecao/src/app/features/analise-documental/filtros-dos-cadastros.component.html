@@ -3,7 +3,7 @@
     <ui-select
       fieldLabel="Situação"
       placeholderText="Todas"
-      [choices]="situacoes"
+      [choices]="situacoes()"
       [formControl]="situacao"
       (escolhido)="escolherSituacao()"
     />

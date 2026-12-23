@@ -57,6 +57,8 @@ export class CadastroAbertoComponent {
   readonly avaliacaoId = input.required<string>();
   /** A área de ação mostra os documentos ela mesma. */
   readonly documentosNaAcao = input(false);
+  /** A área de ação mostra os dados declarados ela mesma. */
+  readonly dadosNaAcao = input(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

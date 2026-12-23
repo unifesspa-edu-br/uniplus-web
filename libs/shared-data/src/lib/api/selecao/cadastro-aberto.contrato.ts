@@ -19,6 +19,36 @@ export interface ArquivoDoDocumentoDto {
   readonly tamanhoBytes: number;
 }
 
+export interface PedidoDeReenvioFeitoDto {
+  readonly itemDoPedidoId: string;
+  readonly explicacao: string;
+  readonly pedidoEm: string;
+  /** Ausente enquanto a pessoa não envia de novo. */
+  readonly reenviadoEm?: string;
+}
+
+/** Por que a API não aceita agora um ato da pré-análise; `itemId` e `chave` dizem a que se refere. */
+export interface ImpedimentoDaPreAnaliseDto {
+  readonly codigo: string;
+  readonly mensagem: string;
+  readonly itemId?: string;
+  readonly chave?: string;
+}
+
+/** Só vem no cadastro aberto por uma banca de pré-análise. */
+export interface PreAnaliseDoCadastroDto {
+  /** Até quando a pessoa candidata pode enviar e reenviar. */
+  readonly fimDoPrazo: string;
+  readonly concluidaEm?: string;
+  readonly temReenvioParaRever: boolean;
+  readonly podeRegistrarPedido: boolean;
+  readonly impedimentosDoPedido: readonly ImpedimentoDaPreAnaliseDto[];
+  readonly podeConcluir: boolean;
+  readonly impedimentosDaConclusao: readonly ImpedimentoDaPreAnaliseDto[];
+  readonly podeReabrir: boolean;
+  readonly impedimentosDaReabertura: readonly ImpedimentoDaPreAnaliseDto[];
+}
+
 export interface ItemDoCadastroDto {
   /** Ausente na exigência facultativa sem arquivo, que não se decide. */
   readonly itemId?: string;
@@ -31,12 +61,20 @@ export interface ItemDoCadastroDto {
   readonly situacao: { readonly codigo: SituacaoDaEntrega; readonly rotulo: string };
   /** Ausente não significa nenhum arquivo: quem não tem acesso não recebe a lista. */
   readonly arquivos?: readonly ArquivoDoDocumentoDto[];
+  /** O formulário em que o documento foi enviado; sem ele não se pede reenvio. */
+  readonly formularioCodigo?: string;
+  /** Do mais recente ao mais antigo. */
+  readonly pedidosDeReenvio?: readonly PedidoDeReenvioFeitoDto[];
 }
 
 export interface DadoDeclaradoDto extends Omit<ItemDeRespostaDto, 'podeRevelar' | 'valor'> {
   readonly semAcesso: boolean;
   /** Ausente sem acesso ou sem resposta. */
   readonly valor?: unknown;
+  /** O formulário em que o dado foi respondido; sem ele não se pede reenvio. */
+  readonly formularioCodigo?: string;
+  /** Do mais recente ao mais antigo. */
+  readonly pedidosDeReenvio?: readonly PedidoDeReenvioFeitoDto[];
 }
 
 export interface OcorrenciaDeDadosDto {
@@ -101,6 +139,7 @@ export interface CadastroAbertoDto extends Omit<CadastroDaBancaDto, 'atribuidaA'
   readonly itensDeConferencia: readonly ItemDeConferenciaDto[];
   /** Só vem para quem está com o cadastro, depois da primeira gravação. */
   readonly rascunhoDaConferencia?: RascunhoDaConferenciaDto;
+  readonly preAnalise?: PreAnaliseDoCadastroDto;
 }
 
 /** O que a pessoa quer fazer com o arquivo: vê-lo no navegador ou guardá-lo. */

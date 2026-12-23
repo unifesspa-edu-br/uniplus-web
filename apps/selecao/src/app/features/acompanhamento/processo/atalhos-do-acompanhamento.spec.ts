@@ -140,4 +140,20 @@ describe('atalhosDoAcompanhamento', () => {
       'Análise documental — Banca 2',
     ]);
   });
+
+  it('leva a banca de pré-análise à tela dela e separa os nomes por trabalho', () => {
+    const analise = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
+    const pre = { ...analise, bancaId: 'pre', papel: 'CONFERE_E_PEDE_REENVIO' as const };
+
+    const atalhos = atalhosDoAcompanhamento(com('PUBLICADO'), {
+      ...NADA,
+      analisesDocumentais: [analise, pre],
+    });
+
+    expect(atalhos.map(({ rotulo, destino }) => [rotulo, destino.at(-1)])).toEqual([
+      ['Pré-análise dos documentos', 'pre-analise'],
+      ['Análise documental', 'analise-documental'],
+    ]);
+    expect(atalhos[0].destino).toContain('pre');
+  });
 });
