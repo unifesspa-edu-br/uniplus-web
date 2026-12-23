@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ModeloDeDocumentoDto } from '@uniplus/shared-data/configuracao';
 import {
@@ -23,6 +23,12 @@ export class ModelosDocumentoListaComponent {
   readonly temProximo = input.required<boolean>();
   readonly anterior = output<void>();
   readonly proximo = output<void>();
+  /** Vazio quando não há o que anunciar, para o quadro não abrir espaço acima da tabela. */
+  protected readonly anuncio = computed(() => {
+    if (this.carregando()) return 'Carregando modelos de documento.';
+    if (this.leitura().visivel() || this.modelos().length) return '';
+    return `Nenhum modelo de documento ${this.temFiltro() ? 'encontrado' : 'cadastrado'}.`;
+  });
   protected formatos(modelo: ModeloDeDocumentoDto): string {
     return (
       arquivosConfirmados(modelo)

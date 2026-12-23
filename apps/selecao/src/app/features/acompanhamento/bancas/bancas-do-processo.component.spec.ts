@@ -187,4 +187,18 @@ describe('BancasDoProcessoComponent', () => {
     http.expectOne(ROTA_DA_BANCA_DA_ETAPA + '/composicao').flush(composicao());
     await assentar();
   });
+
+  it('põe a unidade responsável e as bancas num só corpo de cada quadro', async () => {
+    await montar();
+
+    const raiz = fixture.nativeElement as HTMLElement;
+    const quadros = Array.from(raiz.querySelectorAll('section.panel'), (quadro) =>
+      Array.from(quadro.children, (parte) => parte.classList[0]).join(),
+    );
+    expect(quadros.length).toBeGreaterThan(0);
+    expect(quadros.every((partes) => partes === 'panel-head,panel-body')).toBe(true);
+    expect(raiz.querySelector('.panel-body > .bancas__unidade')).toBeTruthy();
+    expect(raiz.querySelector('.panel-body > sel-banca-do-processo')).toBeTruthy();
+    expect(raiz.querySelector('.panel-body .panel-body')).toBeNull();
+  });
 });

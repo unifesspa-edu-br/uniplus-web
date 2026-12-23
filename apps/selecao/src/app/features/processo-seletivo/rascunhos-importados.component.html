@@ -7,16 +7,24 @@
     <div class="panel-head">
       <h2 id="rascunhos-importados-titulo" tabindex="-1">Processos importados</h2>
     </div>
-    @if (listaMudou() || falhas().length > 0 || leitura.visivel()) {
-      <div class="panel-body">
-        @if (listaMudou()) {
-          <p role="status">A lista mudou. Você voltou à primeira página.</p>
-        }
-        @for (falha of falhas(); track $index) {
-          <div role="alert">
-            <sel-falha-da-api [problema]="falha" />
-          </div>
-        }
+    <div [class.panel-body]="listaMudou() || leitura.visivel()">
+      @if (listaMudou()) {
+        <p role="status">A lista mudou. Você voltou à primeira página.</p>
+      }
+      @for (falha of falhas(); track $index) {
+        <div role="alert">
+          <sel-falha-da-api [problema]="falha" />
+        </div>
+      }
+      @if (leitura.pendente()) {
+        <div class="sr-only">
+          <sel-motivo-da-indisponibilidade
+            [identificador]="motivoDaLeitura.id"
+            [texto]="motivoDaLeitura.texto"
+          />
+        </div>
+      }
+      <div [class.list-state__retry]="leitura.visivel()">
         @if (leitura.visivel()) {
           <button
             #botaoTentarDeNovo
@@ -29,17 +37,9 @@
             Tentar de novo
           </button>
         }
+        <ui-situacao-da-nova-tentativa [fase]="leitura.fase()" [assunto]="leitura.assunto" />
       </div>
-    }
-    @if (leitura.pendente()) {
-      <div class="sr-only">
-        <sel-motivo-da-indisponibilidade
-          [identificador]="motivoDaLeitura.id"
-          [texto]="motivoDaLeitura.texto"
-        />
-      </div>
-    }
-    <ui-situacao-da-nova-tentativa [fase]="leitura.fase()" [assunto]="leitura.assunto" />
+    </div>
     @if (itens().length > 0) {
       <div class="table-responsive">
         <table>
