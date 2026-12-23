@@ -9,7 +9,7 @@ import { conferirPainelEmPreparacao } from '../fixtures/painel';
 
 const LARGURAS = [320, 390, 768, 1280];
 
-// O aplicativo só tem telas de preparação, curtas demais para rolar: a prova confere o botão do VLibras e o conteúdo.
+// A tela inicial é curta demais para rolar: a prova confere o botão do VLibras e o conteúdo.
 for (const largura of LARGURAS) {
   test(`conteúdo administrativo sem cobertura em ${largura}px`, async ({ page }, info) => {
     await page.setViewportSize({ width: largura, height: 720 });

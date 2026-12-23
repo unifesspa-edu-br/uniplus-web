@@ -1,0 +1,105 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { horizontalOverflow, mockPermissoesEfetivas, runAxeWcagAA } from '@uniplus/shared-e2e';
+import {
+  ENDERECO_DA_FASE,
+  ENDERECO_DO_DETALHE,
+  simularApiDasChamadas,
+} from '../support/api-das-chamadas';
+
+const PERMISSOES_DA_CONSULTA = ['ingresso:chamadas:consultar', 'ingresso:convocacoes:consultar'];
+
+const inscricao = (page: Page, numero: string) => page.getByRole('cell', { name: numero });
+const proximo = (page: Page) =>
+  page
+    .getByRole('navigation', { name: 'Páginas de convocados' })
+    .getByRole('button', { name: 'Próximo' });
+
+async function semViolacoes(page: Page): Promise<void> {
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
+}
+
+/** Leva o foco ao alvo só com a tecla Tab. */
+async function tabularAte(page: Page, alvo: Locator): Promise<void> {
+  await expect(alvo).toBeVisible();
+  for (let passo = 0; passo < 60; passo += 1) {
+    if (await alvo.evaluate((elemento) => elemento === document.activeElement)) return;
+    await page.keyboard.press('Tab');
+  }
+  await expect(alvo).toBeFocused();
+}
+
+test.describe('chamadas do Ingresso', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockPermissoesEfetivas(page, PERMISSOES_DA_CONSULTA);
+    await simularApiDasChamadas(page);
+  });
+
+  test('do processo à chamada, com os convocados por páginas', async ({ page }) => {
+    await page.goto('/chamadas');
+    await semViolacoes(page);
+    await page.getByRole('link', { name: 'PSR 2027' }).click();
+    await expect(page).toHaveURL(new RegExp(`${ENDERECO_DA_FASE}$`));
+    await semViolacoes(page);
+
+    await page.getByRole('link', { name: '1ª chamada' }).click();
+    await expect(page.getByRole('heading', { name: '1ª chamada', level: 1 })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Falta de energia no campus' })).toBeVisible();
+    await expect(inscricao(page, '2027-000101')).toBeVisible();
+    await proximo(page).click();
+    await expect(inscricao(page, '2027-000102')).toBeVisible();
+    await semViolacoes(page);
+  });
+
+  test('o mesmo caminho por teclado, sem perder o foco ao trocar de página', async ({ page }) => {
+    await page.goto('/chamadas');
+    await tabularAte(page, page.getByRole('link', { name: 'PSR 2027' }));
+    await page.keyboard.press('Enter');
+    await tabularAte(page, page.getByRole('link', { name: '1ª chamada' }));
+    await page.keyboard.press('Enter');
+    await expect(inscricao(page, '2027-000101')).toBeVisible();
+
+    await tabularAte(page, proximo(page));
+    await page.keyboard.press('Enter');
+
+    await expect(inscricao(page, '2027-000102')).toBeVisible();
+    await expect(proximo(page)).toBeFocused();
+  });
+
+  test('em 320 px não há rolagem horizontal', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    const telas = [
+      ['/chamadas', page.getByRole('link', { name: 'PSR 2027' })],
+      [ENDERECO_DA_FASE, page.getByRole('link', { name: '1ª chamada' })],
+      [ENDERECO_DO_DETALHE, page.getByText('2027-000101')],
+    ] as const;
+
+    for (const [endereco, conteudo] of telas) {
+      await page.goto(endereco);
+      await expect(conteudo).toBeVisible();
+      expect(await horizontalOverflow(page)).toEqual([]);
+    }
+  });
+
+  test('sem consultar convocações, a chamada abre sem pedir a lista', async ({ page }) => {
+    await mockPermissoesEfetivas(page, ['ingresso:chamadas:consultar']);
+    const pedidos: string[] = [];
+    page.on('request', (pedido) => pedidos.push(pedido.url()));
+
+    await page.goto(ENDERECO_DO_DETALHE);
+
+    await expect(page.getByText('Sua conta não vê a lista de convocados.')).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Falta de energia no campus' })).toBeVisible();
+    expect(pedidos.filter((url) => url.includes('/convocacoes'))).toEqual([]);
+  });
+
+  test('sem consultar chamadas, o menu não oferece e o endereço recusa', async ({ page }) => {
+    await mockPermissoesEfetivas(page, ['selecao:processos:acompanhar']);
+
+    await page.goto('/dashboard');
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Chamadas' })).toHaveCount(0);
+
+    await page.goto('/chamadas');
+    await expect(page).toHaveURL(/acesso-negado/);
+  });
+});

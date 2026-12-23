@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { UserHeaderInfoComponent } from '@uniplus/shared-auth/cabecalho';
 import { AppShellComponent, type UiShellNavGroup } from '@uniplus/shared-ui/shell';
 
@@ -13,7 +14,7 @@ import { AppShellComponent, type UiShellNavGroup } from '@uniplus/shared-ui/shel
       appName="Ingresso — Uni+"
       subtitle="Chamadas, convocações e matrículas"
       footerLabel="CGA — Unifesspa"
-      [navGroups]="navGroups"
+      [navGroups]="navGroups()"
     >
       <auth-user-header-info uiShellActions />
       <router-outlet />
@@ -21,15 +22,21 @@ import { AppShellComponent, type UiShellNavGroup } from '@uniplus/shared-ui/shel
   `,
 })
 export class LayoutComponent {
-  protected readonly navGroups: readonly UiShellNavGroup[] = [
+  private readonly permissoes = inject(PermissoesService);
+
+  protected readonly navGroups = computed<readonly UiShellNavGroup[]>(() => [
     {
       label: 'Navegação',
       items: [
         { label: 'Dashboard', routerLink: '/dashboard', exact: true },
-        { label: 'Chamadas', routerLink: '/chamadas' },
-        { label: 'Convocações', routerLink: '/convocacoes' },
+        ...this.itemDasChamadas(),
         { label: 'Matrículas', routerLink: '/matriculas' },
       ],
     },
-  ];
+  ]);
+
+  private itemDasChamadas() {
+    const consulta = this.permissoes.temAlguma(PERMISSAO.ingresso.chamadasConsultar);
+    return consulta ? [{ label: 'Chamadas', routerLink: '/chamadas' }] : [];
+  }
 }
