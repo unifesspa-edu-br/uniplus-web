@@ -7,6 +7,7 @@ import { RecusaDaLeituraComponent, type RecusaDaLeitura } from '../../shared/rec
 
 @Component({
   selector: 'cfg-modalidade-estrutura',
+  host: { class: 'cfg-page' },
   standalone: true,
   imports: [DadoDirective, ListaDeDadosComponent, RecusaDaLeituraComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

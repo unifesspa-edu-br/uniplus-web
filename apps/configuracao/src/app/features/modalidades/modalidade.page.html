@@ -6,7 +6,7 @@
     [attr.role]="edicao.salvando() ? 'link' : null"
     [attr.tabindex]="edicao.salvando() ? 0 : null"
     (click)="aoClicarEmVoltar($event)"
-    >Voltar à lista</a
+    ><i class="pi pi-chevron-left" aria-hidden="true"></i> Voltar à lista</a
   >
   <div class="page-header__content">
     <h1 #tituloPagina id="cfg-modalidade-titulo" class="page-header__title" tabindex="-1">
@@ -26,24 +26,28 @@
 </div>
 } @else if (store.modalidade(); as modalidade) {
 <section class="panel" aria-labelledby="cfg-modalidade-identificacao">
-  <h2 id="cfg-modalidade-identificacao">Identificação</h2>
-  <ui-lista-de-dados>
-    <ng-template uiDado rotulo="Código" [valor]="modalidade.codigo" />
-    @if (!podeManter()) {
-    <ng-template uiDado rotulo="Nome" [valor]="modalidade.nome" />
-    <ng-template uiDado rotulo="Descrição" [valor]="modalidade.descricao" />
-    <ng-template uiDado rotulo="Base legal" [valor]="modalidade.baseLegal" />
+  <div class="panel-head">
+    <h2 id="cfg-modalidade-identificacao" class="panel-head__title">Identificação</h2>
+  </div>
+  <div class="panel-body cfg-bloco">
+    <ui-lista-de-dados>
+      <ng-template uiDado rotulo="Código" [valor]="modalidade.codigo" />
+      @if (!podeManter()) {
+      <ng-template uiDado rotulo="Nome" [valor]="modalidade.nome" />
+      <ng-template uiDado rotulo="Descrição" [valor]="modalidade.descricao" />
+      <ng-template uiDado rotulo="Base legal" [valor]="modalidade.baseLegal" />
+      }
+    </ui-lista-de-dados>
+    @if (podeManter()) {
+    <cfg-modalidade-formulario
+      [form]="edicao.form"
+      [salvando]="edicao.salvando()"
+      [erro]="edicao.erro()"
+      [conferencias]="edicao.conferencias()"
+      (salvar)="edicao.salvar()"
+    />
     }
-  </ui-lista-de-dados>
-  @if (podeManter()) {
-  <cfg-modalidade-formulario
-    [form]="edicao.form"
-    [salvando]="edicao.salvando()"
-    [erro]="edicao.erro()"
-    [conferencias]="edicao.conferencias()"
-    (salvar)="edicao.salvar()"
-  />
-  }
+  </div>
 </section>
 <ui-falha-de-leitura
   titulo="Não foi possível carregar os dados das regras"

@@ -1,8 +1,8 @@
-@if (erro()) {
-  <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
-}
-<form [formGroup]="form()" (ngSubmit)="aoEnviar()" novalidate>
-  <fieldset [disabled]="salvando()" role="none">
+<form class="form-grid form-grid--1col" [formGroup]="form()" (ngSubmit)="aoEnviar()" novalidate>
+  @if (erro()) {
+    <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
+  }
+  <fieldset class="form-grid form-grid--1col" [disabled]="salvando()" role="none">
     <div class="field">
       <label class="field__label is-required" for="cfg-mod-nome">Nome</label>
       <input
