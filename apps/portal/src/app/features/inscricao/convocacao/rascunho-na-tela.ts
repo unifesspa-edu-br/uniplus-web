@@ -1,4 +1,7 @@
-import type { RascunhoDaConvocacaoRequest } from '@uniplus/shared-data/selecao';
+import type {
+  AvaliacaoDaConvocacaoRequest,
+  RascunhoDaConvocacaoRequest,
+} from '@uniplus/shared-data/selecao';
 import type { RespostaFixa, SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
 import {
@@ -38,14 +41,25 @@ export function rascunhoNaTela(
   return { simulacao, termosAceitos, edicao: { ...edicao, respostas } };
 }
 
-/** O corpo do salvamento, com cada grupo inteiro e todos os termos aceitos, que substituem os gravados. */
-export function corpoDoRascunho(
-  { formulario, gravado }: FormularioCarregado,
-  { simulacao, termosAceitos }: PreenchimentoNaTela,
-): RascunhoDaConvocacaoRequest {
+/** As respostas da tela como o servidor as junta ao que já está gravado. */
+export function respostasDaTela(
+  { gravado }: FormularioCarregado,
+  simulacao: SimulacaoDoFormulario,
+): AvaliacaoDaConvocacaoRequest {
   return {
     respostas: respostasDoCorpo(gravado.respostas ?? {}, simulacao),
     grupos: gruposDoCorpo(gravado.grupos ?? {}, simulacao),
+  };
+}
+
+/** O corpo do salvamento, com cada grupo inteiro e todos os termos aceitos, que substituem os gravados. */
+export function corpoDoRascunho(
+  carregado: FormularioCarregado,
+  { simulacao, termosAceitos }: PreenchimentoNaTela,
+): RascunhoDaConvocacaoRequest {
+  const { formulario } = carregado;
+  return {
+    ...respostasDaTela(carregado, simulacao),
     aceites: aceitesDosTermos(new Map([[formulario.codigo, termosAceitos]]), [formulario]),
   };
 }

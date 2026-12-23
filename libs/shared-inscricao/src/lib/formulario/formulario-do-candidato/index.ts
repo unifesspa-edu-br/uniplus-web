@@ -25,7 +25,11 @@ export {
   type AvaliacaoNaTela,
   type ModalidadesAvaliadas,
 } from './modalidades-avaliadas';
-export { AGUARDE_A_VERIFICACAO, type DocumentosAvaliados } from './documentos-avaliados';
+export {
+  AGUARDE_A_VERIFICACAO,
+  documentosDoFormulario,
+  type DocumentosAvaliados,
+} from './documentos-avaliados';
 export { derivadosDoSistema, type DerivadoDoSistema } from './derivados-do-sistema';
 export {
   casoDaSimulacao,
