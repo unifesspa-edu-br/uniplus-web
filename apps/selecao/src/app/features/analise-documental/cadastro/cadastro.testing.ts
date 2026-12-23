@@ -34,7 +34,7 @@ export function motivo(id: string, sentido: SentidoDoMotivoCodigo): MotivoOferec
   };
 }
 
-const ARQUIVO: ArquivoDoDocumentoDto = {
+export const ARQUIVO: ArquivoDoDocumentoDto = {
   arquivoId: 'q1',
   rotulo: 'Arquivo 1',
   formato: { codigo: 'PDF', rotulo: 'PDF' },
