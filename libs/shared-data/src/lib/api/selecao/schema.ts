@@ -1811,6 +1811,7 @@ export interface paths {
         };
         readonly get?: never;
         readonly put?: never;
+        /** @description Publica um item que o edital vigente declara. O resultado preliminar que admite recurso abre o prazo de recurso na mesma gravação, contado pela versão vigente do edital. Se o calendário de dias úteis dessa versão não cobrir o prazo inteiro, a publicação é recusada, e o edital precisa ser retificado com o calendário atualizado. A correção de um item já publicado não abre nem altera o prazo. */
         readonly post: operations["PublicarPublicacaoPrevista"];
         readonly delete?: never;
         readonly options?: never;
@@ -8796,6 +8797,23 @@ export interface components {
             /** Format: date-time */
             readonly fim: null | string;
         };
+        readonly PrazoDeRecursoAbertoDto: {
+            /**
+             * Format: date-time
+             * @description Primeiro instante em que o recurso é aceito: o da publicação do resultado.
+             */
+            readonly inicioDaAdmissao: string;
+            /**
+             * Format: date-time
+             * @description Instante em que a contagem do prazo começa.
+             */
+            readonly inicioDaContagem: string;
+            /**
+             * Format: date-time
+             * @description Primeiro instante em que o recurso não é mais aceito.
+             */
+            readonly encerraEm: string;
+        };
         readonly PredicadoObrigatoriedade: components["schemas"]["PredicadoObrigatoriedadeEtapaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeModalidadesMinimas"] | components["schemas"]["PredicadoObrigatoriedadeDesempateDeveIncluir"] | components["schemas"]["PredicadoObrigatoriedadeDocumentoObrigatorioParaModalidade"] | components["schemas"]["PredicadoObrigatoriedadeAtendimentoDisponivel"] | components["schemas"]["PredicadoObrigatoriedadeConcorrenciaDuplaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeCustomizado"];
         readonly PredicadoObrigatoriedadeAtendimentoDisponivel: {
             /** @enum {string} */
@@ -9023,6 +9041,7 @@ export interface components {
             readonly podePublicar: boolean;
             readonly impedimento: null | components["schemas"]["ImpedimentoDoProdutoDto"];
             readonly cicloNovoNaRetificacao: null | components["schemas"]["CicloNovoNaRetificacaoDto"];
+            readonly prazoDeRecurso: null | components["schemas"]["PrazoDeRecursoAbertoDto"];
         };
         readonly ProdutosPrevistosDoProcessoDto: {
             /** Format: int32 */
