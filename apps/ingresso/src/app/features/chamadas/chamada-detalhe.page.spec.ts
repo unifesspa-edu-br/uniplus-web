@@ -134,4 +134,16 @@ describe('ChamadaDetalhePage', () => {
     await tela.responder(ROTA_DAS_CONVOCACOES, [CONVOCACAO]);
     expect(tela.texto()).toContain('A lista mudou e voltou ao começo.');
   });
+
+  it('tira os convocados da tela quando a API passa a negar o acesso', async () => {
+    await abrir();
+    const link = `<${ROTA_DAS_CONVOCACOES}?cursor=p2&direction=next>; rel="next"`;
+    await tela.responder(ROTA_DAS_CONVOCACOES, [CONVOCACAO], 200, link);
+    tela.host.querySelector<HTMLButtonElement>('button[data-pager="next"]')?.click();
+    await tela.propagar();
+    await tela.responder(ROTA_DAS_CONVOCACOES, {}, 403);
+
+    expect(tela.texto()).not.toContain('2027-000101');
+    expect(tela.texto()).toContain('Você não tem acesso a esta consulta');
+  });
 });

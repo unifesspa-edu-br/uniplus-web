@@ -1,6 +1,7 @@
 import { HttpResourceRequest } from '@angular/common/http';
 import { Signal, computed, linkedSignal } from '@angular/core';
 import {
+  STATUS_HTTP,
   extractNextCursor,
   extractPrevCursor,
   useApiResource,
@@ -46,12 +47,25 @@ function paginaDe<T>(resultado: Extract<ApiResult<readonly T[]>, { ok: true }>):
   };
 }
 
-/** A página em tela fica enquanto a seguinte não chega, e também quando ela falha. */
+const RECUSAS_DE_ACESSO: readonly number[] = [
+  STATUS_HTTP.SEM_PERMISSAO,
+  STATUS_HTTP.NAO_ENCONTRADO,
+];
+
+function acessoRecusado<T>(resultado: ApiResult<readonly T[]> | undefined): boolean {
+  return resultado?.ok === false && RECUSAS_DE_ACESSO.includes(resultado.problem.status);
+}
+
+/**
+ * A página em tela fica enquanto a seguinte não chega, e também quando ela falha. Não fica quando a
+ * API nega o acesso: o que já se leu sai da tela.
+ */
 function paginaRetida<T>(pagina: Signal<FonteDaPagina<T>>): Signal<Pagina<T>> {
   return linkedSignal<FonteDaPagina<T>, Pagina<T>>({
     source: pagina,
     computation: ({ chave, resultado }, anterior) => {
       if (resultado?.ok) return paginaDe(resultado);
+      if (acessoRecusado(resultado)) return SEM_PAGINA;
       return anterior?.source.chave === chave ? anterior.value : SEM_PAGINA;
     },
   });
