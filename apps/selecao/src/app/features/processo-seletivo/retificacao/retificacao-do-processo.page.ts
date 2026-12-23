@@ -75,6 +75,7 @@ import { VersoesAnteriores } from './exigencias/versoes-anteriores.service';
 import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeBancas } from '../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { BancasDaRetificacaoComponent } from './bancas/bancas-da-retificacao.component';
+import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
 import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-alteradas.component';
 const TITULO_DA_FALHA: Record<string, string> = {
@@ -146,6 +147,7 @@ export class RetificacaoDoProcessoPage {
   protected readonly preliminares = inject(LeituraDosPreliminaresAbertos);
   protected readonly saida = inject(SaidaDaRetificacao);
   private readonly catalogo = inject(CatalogoDeDocumentos);
+  private readonly catalogoDeBancas = inject(CatalogoDeBancas);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -232,6 +234,26 @@ export class RetificacaoDoProcessoPage {
       if (this.edicao.base()?.documento.documentosExigidos?.exigencias?.length)
         untracked(() => this.catalogo.carregar());
     });
+    effect(() => {
+      if (this.edicao.arquivoCompleto())
+        untracked(() => {
+          this.catalogo.carregar();
+          this.catalogoDeBancas.carregar();
+        });
+    });
+  }
+  /** O motivo, os dados do ato, os ciclos e os arquivos enviados não dependem da configuração. */
+  protected acompanharArquivoEmUso(): void {
+    this.releitura.limparAvisosDaConfiguracao();
+    if (this.publicacao.envio.estado().estado === 'recusado') this.publicacao.envio.reiniciar();
+  }
+  protected focarDiferenca(diferenca: DiferencaDasBancas): void {
+    const bancas = this.bancas();
+    if (bancas) bancas.focarDiferenca(diferenca);
+    else
+      setTimeout(() =>
+        this.host.nativeElement.querySelector<HTMLElement>('#titulo-carga')?.focus(),
+      );
   }
   private abrirProcesso(id: string): void {
     if (this.id() === id) return;

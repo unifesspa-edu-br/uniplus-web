@@ -26,13 +26,18 @@ export class SaidaDaRetificacao {
   private readonly permissao = inject(PermissaoDeEnviarARetificacao);
   private readonly confirmacao = inject(ConfirmacaoDeSaida);
   private readonly preenchimento = inject(PreenchimentoDasVagasDaRetificacao);
-  /** Há algo digitado ou escolhido que se perde ao descartar ou ao sair. */
-  readonly preenchido = computed(
+  /** Há mudança na configuração, inclusive a que ainda está incompleta. */
+  readonly configuracaoAlterada = computed(
     () =>
       this.publicacao.edicao.alterada() ||
       this.preenchimento.temEscolhaEmAndamento() ||
       this.publicacao.edicao.entradasInvalidas.temAlguma() ||
-      this.publicacao.edicao.faltasDasDatas().length > 0 ||
+      this.publicacao.edicao.faltasDasDatas().length > 0,
+  );
+  /** Há algo digitado ou escolhido que se perde ao descartar ou ao sair. */
+  readonly preenchido = computed(
+    () =>
+      this.configuracaoAlterada() ||
       this.publicacao.ato.preenchido() ||
       this.publicacao.ciclos.marcados().length > 0 ||
       this.publicacao.arquivos.preenchido(),

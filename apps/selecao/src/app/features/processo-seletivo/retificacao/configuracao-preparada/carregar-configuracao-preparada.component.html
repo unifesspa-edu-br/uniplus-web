@@ -1,13 +1,45 @@
 <section aria-labelledby="titulo-carga">
-  <h2 id="titulo-carga">Carregar configuração preparada</h2>
-  <p>Escolha um arquivo JSON de até 2 MB. As alterações serão aplicadas à edição atual.</p>
+  <h2 id="titulo-carga" tabindex="-1">Carregar configuração preparada</h2>
+  <p>Os arquivos são JSON, de até 2 MB.</p>
+  <h3>Substituir toda a configuração</h3>
+  <p id="descricao-da-substituicao">
+    O arquivo passa a ser a nova configuração completa: o que não estiver nele será retirado. O que
+    você alterou na configuração desta tela será perdido. O motivo, os dados do ato e os arquivos
+    enviados continuam.
+  </p>
   <sel-escolha-de-documento
-    rotulo="Escolher arquivo JSON"
-    [bloqueada]="false"
+    rotulo="Escolher arquivo que substitui tudo"
+    descricao="descricao-da-substituicao"
     (iniciada)="iniciar()"
-    (lido)="carregar($event)"
+    (lido)="carregarParaSubstituir($event)"
     (arquivoRecusado)="recusar($event)"
   />
+  @if (edicao.arquivoCompleto()) {
+    <h4 id="titulo-do-arquivo-em-uso" tabindex="-1">A configuração do arquivo está em uso</h4>
+    <p>Para mudar algo, corrija o arquivo e carregue de novo, ou use “Descartar alterações”.</p>
+    @if (blocosQueSaem().length) {
+      <p>O arquivo não traz estas partes da versão publicada. Elas ficam fora da nova versão:</p>
+      <ul class="u-list">
+        @for (bloco of blocosQueSaem(); track bloco) {
+          <li>{{ bloco }}</li>
+        }
+      </ul>
+    }
+  }
+  @if (!edicao.arquivoCompleto()) {
+    <h3>Só acrescentar partes</h3>
+    <p id="descricao-do-acrescimo">
+      O que o arquivo tem de novo entra na configuração desta tela. O que já existe não muda nem é
+      retirado, e a tela mostra o que ficou de fora.
+    </p>
+    <sel-escolha-de-documento
+      rotulo="Escolher arquivo que só acrescenta"
+      descricao="descricao-do-acrescimo"
+      (iniciada)="iniciar()"
+      (lido)="carregarParaAcrescentar($event)"
+      (arquivoRecusado)="recusar($event)"
+    />
+  }
   <div aria-live="polite" aria-atomic="true">
     @if (resultado(); as resultado) {
       @if ('recusas' in resultado) {
@@ -45,4 +77,14 @@
       }
     }
   </div>
+  @if (documentoAConfirmar()) {
+    <ui-confirm-dialog
+      [visible]="true"
+      heading="Substituir toda a configuração"
+      message="A configuração desta tela tem alterações ainda não enviadas, e elas serão descartadas. O motivo, os dados do ato e os arquivos enviados continuam. Deseja usar o arquivo?"
+      confirmLabel="Descartar alterações e usar o arquivo"
+      (confirmed)="confirmarSubstituicao()"
+      (cancelled)="cancelarSubstituicao()"
+    />
+  }
 </section>

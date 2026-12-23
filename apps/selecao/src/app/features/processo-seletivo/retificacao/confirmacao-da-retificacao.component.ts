@@ -66,7 +66,7 @@ import { ponteiroDaParte } from './datas-da-retificacao';
       @if (!preliminares.conferida()) {
         <p>A lista de resultados com recurso aberto não foi conferida.</p>
       }
-      @if (publicacao.alteracoes().length === 0) {
+      @if (publicacao.alteracoes().length === 0 && !edicao.arquivoCompleto()) {
         <p><strong>Nenhuma data muda nesta retificação</strong></p>
       }
       @if (publicacao.ciclos.disponiveis().length) {
@@ -87,7 +87,9 @@ import { ponteiroDaParte } from './datas-da-retificacao';
           comprovantes e versões anteriores.
         </p>
       }
-      <sel-resumo-das-exigencias-alteradas />
+      @if (!edicao.arquivoCompleto()) {
+        <sel-resumo-das-exigencias-alteradas />
+      }
       <sel-resumo-das-bancas-alteradas (selecionado)="selecionarBanca($event)" />
       @if (publicacao.arquivos.anexos(); as anexos) {
         @if (anexos.length === 0) {
@@ -120,7 +122,9 @@ export class ConfirmacaoDaRetificacaoComponent {
     const dados = this.publicacao.dadosDoCampo(ponteiro);
     const secao = this.secaoDaParte(ponteiro);
     const destino =
-      this.documento.getElementById(dados?.id ?? secao) ?? this.documento.getElementById(secao);
+      this.documento.getElementById(dados?.id ?? secao) ??
+      this.documento.getElementById(secao) ??
+      this.documento.getElementById('titulo-carga');
     this.visivel.set(false);
     setTimeout(() => this.focarParte(destino));
   }
@@ -163,7 +167,7 @@ export class ConfirmacaoDaRetificacaoComponent {
       ? (this.publicacao.analise.resultado()?.partesAlteradas ?? [])
       : [];
   }
-  private readonly edicao = inject(RetificacaoEmEdicao);
+  protected readonly edicao = inject(RetificacaoEmEdicao);
   protected haFormularioRetirado(): boolean {
     const base = this.edicao.base()?.documento;
     const editado = this.edicao.documento();

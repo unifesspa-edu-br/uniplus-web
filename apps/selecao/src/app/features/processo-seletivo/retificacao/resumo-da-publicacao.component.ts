@@ -232,7 +232,8 @@ export class ResumoDaPublicacaoComponent {
 
   protected focar(campo: string): void {
     const campoEncontrado = this.encontrarCampo(campo);
-    const elemento = this.destinoDoFoco(campoEncontrado);
+    const elemento =
+      this.destinoDoFoco(campoEncontrado) ?? this.documento.getElementById('titulo-carga');
     elemento?.focus();
     elemento?.scrollIntoView?.({ block: 'nearest' });
   }

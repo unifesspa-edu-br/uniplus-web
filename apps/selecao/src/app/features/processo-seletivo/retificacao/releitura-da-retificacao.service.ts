@@ -25,6 +25,7 @@ export class ReleituraDaRetificacao {
   readonly anexosSubstituidos = signal(false);
   readonly preenchimentoDescartado = signal(false);
   readonly identificadorDescartado = signal<string | null>(null);
+  readonly arquivoDescartado = signal(false);
   readonly anexosNaoLidosAposEdicao = signal(false);
   readonly naoSeRetificaMais = signal(false);
 
@@ -38,13 +39,19 @@ export class ReleituraDaRetificacao {
   }
 
   limparAvisos(): void {
-    this.ciente();
-    this.datasQueMudaram.set([]);
+    this.limparAvisosDaConfiguracao();
     this.anexosSubstituidos.set(false);
-    this.preenchimentoDescartado.set(false);
-    this.identificadorDescartado.set(null);
     this.anexosNaoLidosAposEdicao.set(false);
     this.falha.set(null);
+  }
+
+  /** Retira os avisos sobre a configuração em edição; os que tratam dos anexos continuam. */
+  limparAvisosDaConfiguracao(): void {
+    this.ciente();
+    this.datasQueMudaram.set([]);
+    this.preenchimentoDescartado.set(false);
+    this.identificadorDescartado.set(null);
+    this.arquivoDescartado.set(false);
   }
 
   ciente(): void {
@@ -136,6 +143,7 @@ export class ReleituraDaRetificacao {
       (anterior) => anterior || resultado.preenchimentoDescartado === true,
     );
     this.identificadorDescartado.set(resultado.identificadorDescartado ?? null);
+    this.arquivoDescartado.update((anterior) => anterior || resultado.arquivoDescartado === true);
     this.acumularInclusoes(resultado.inclusoesEmConflito);
   }
 

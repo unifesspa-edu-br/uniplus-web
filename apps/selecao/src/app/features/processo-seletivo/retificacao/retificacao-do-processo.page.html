@@ -68,7 +68,11 @@
   [attr.inert]="publicacao.envio.bloqueiaEdicao() ? '' : null"
 >
   <legend class="sr-only">Dados da retificação</legend>
-  <sel-carregar-configuracao-preparada />
+  <sel-carregar-configuracao-preparada
+    [haAlteracoes]="saida.configuracaoAlterada()"
+    (arquivoAplicado)="acompanharArquivoEmUso()"
+  />
+  @if (!edicao.arquivoCompleto()) {
   <sel-identificador-da-retificacao [recusas]="publicacao.recusas()" />
   <sel-exigencias-da-retificacao [recusas]="publicacao.recusasDasExigencias()" />
   <sel-datas-da-retificacao
@@ -82,11 +86,11 @@
     (regraAlterada)="publicacao.retirarRecusasDoPreenchimento($event)"
   />
   <sel-bancas-da-retificacao
-    #bancas
     [recusasPorBanca]="publicacao.recusasDasBancas()"
     [recusasPorItem]="publicacao.recusasDosItens()"
     [focoAutomatico]="focoDeBancaTradicional()"
   />
+  }
   <ui-falha-de-leitura
     titulo="Não foi possível conferir os resultados com recurso aberto"
     [leitura]="leituraDosPreliminares"
@@ -115,8 +119,10 @@
   />
 </fieldset>
 <sel-resumo-das-datas-alteradas />
+@if (!edicao.arquivoCompleto()) {
 <sel-resumo-das-exigencias-alteradas />
-<sel-resumo-das-bancas-alteradas (selecionado)="bancas.focarDiferenca($event)" />
+}
+<sel-resumo-das-bancas-alteradas (selecionado)="focarDiferenca($event)" />
 <sel-aviso-da-releitura
   [enderecoDaConsulta]="enderecoDaConsulta()"
   [nomeDoCampo]="nomeDoCampo"
@@ -186,7 +192,7 @@
 <sel-confirmacao-da-retificacao
   [(visivel)]="confirmacaoVisivel"
   (confirmado)="publicar()"
-  (bancaSelecionada)="bancas.focarDiferenca($event)"
+  (bancaSelecionada)="focarDiferenca($event)"
 />
 } @if (processoAberto !== null && !envioConcluido()) {
 <ui-confirm-dialog

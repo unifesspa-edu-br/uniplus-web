@@ -20,8 +20,11 @@ describe('CarregarConfiguracaoPreparadaComponent', () => {
     edicao.abrir(base);
     const fixture = TestBed.createComponent(CarregarConfiguracaoPreparadaComponent);
     fixture.detectChanges();
-    const escolha = fixture.debugElement.query(By.directive(EscolhaDeDocumentoComponent))
-      .componentInstance as EscolhaDeDocumentoComponent;
+    const escolha = fixture.debugElement
+      .queryAll(By.directive(EscolhaDeDocumentoComponent))
+      .map((elemento) => elemento.componentInstance as EscolhaDeDocumentoComponent)
+      .find((opcao) => opcao.rotulo() === 'Escolher arquivo que só acrescenta');
+    if (!escolha) throw new Error('Escolha do arquivo que só acrescenta ausente');
     return { edicao, base, fixture, escolha };
   }
 
