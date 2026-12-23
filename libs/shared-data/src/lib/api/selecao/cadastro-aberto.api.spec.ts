@@ -38,9 +38,11 @@ describe('leitura do cadastro aberto', () => {
     });
     const http = TestBed.inject(HttpTestingController);
     const api = TestBed.inject(CadastrosDaBancaApi);
-    const resposta = firstValueFrom(api.obterAcessoAoArquivo(LOCAL, 'a1', 'q1'));
+    const resposta = firstValueFrom(
+      api.obterAcessoAoArquivo(LOCAL, { avaliacaoId: 'a1', arquivoId: 'q1', forma: 'ParaVer' }),
+    );
 
-    const pedido = http.expectOne(`${CADASTRO}/arquivos/q1/acesso`);
+    const pedido = http.expectOne(`${CADASTRO}/arquivos/q1/acesso?forma=ParaVer`);
     expect(pedido.request.method).toBe('GET');
     expect(pedido.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
     expect(pedido.request.headers.get('Accept')).toBe(

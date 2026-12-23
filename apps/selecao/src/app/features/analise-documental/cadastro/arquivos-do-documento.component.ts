@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import type { ArquivoDoDocumentoDto, LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
+import type {
+  ArquivoDoDocumentoDto,
+  FormaDeEntregaDoArquivo,
+  LocalDaBancaDeAvaliacao,
+} from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
   IndisponivelPeloMotivoDirective,
@@ -33,20 +37,32 @@ let semente = 0;
               {{ tamanho(arquivo.tamanhoBytes) }})</span
             >
             <button
-              #botaoDeAbrir
+              #botaoParaVer
               type="button"
               class="btn btn--secondary btn--sm"
-              [attr.aria-label]="
-                'Abrir ' + arquivo.rotulo + ' de ' + documento() + ' (abre em nova aba)'
-              "
-              [attr.aria-busy]="abertura.abrindo() === arquivo.arquivoId ? 'true' : null"
+              [attr.aria-label]="nome('ParaVer', arquivo.rotulo)"
+              [attr.aria-busy]="emCurso(arquivo.arquivoId, 'ParaVer') ? 'true' : null"
               [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
-              (click)="abrir(arquivo.arquivoId)"
+              (click)="pedir(arquivo.arquivoId, 'ParaVer')"
             >
-              @if (abertura.abrindo() === arquivo.arquivoId) {
+              @if (emCurso(arquivo.arquivoId, 'ParaVer')) {
                 <ui-spinner spinnerSize="sm" [decorativo]="true" />
               }
               Abrir
+            </button>
+            <button
+              #botaoParaBaixar
+              type="button"
+              class="btn btn--tertiary btn--sm"
+              [attr.aria-label]="nome('ParaBaixar', arquivo.rotulo)"
+              [attr.aria-busy]="emCurso(arquivo.arquivoId, 'ParaBaixar') ? 'true' : null"
+              [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
+              (click)="pedir(arquivo.arquivoId, 'ParaBaixar')"
+            >
+              @if (emCurso(arquivo.arquivoId, 'ParaBaixar')) {
+                <ui-spinner spinnerSize="sm" [decorativo]="true" />
+              }
+              Baixar
             </button>
             @if (abertura.recusa(); as recusa) {
               @if (recusa.arquivoId === arquivo.arquivoId) {
@@ -56,7 +72,10 @@ let semente = 0;
                     <button
                       type="button"
                       class="btn btn--secondary btn--sm"
-                      (click)="botaoDeAbrir.focus(); abrir(arquivo.arquivoId)"
+                      (click)="
+                        (recusa.forma === 'ParaVer' ? botaoParaVer : botaoParaBaixar).focus();
+                        pedir(arquivo.arquivoId, recusa.forma)
+                      "
                     >
                       Tentar de novo
                     </button>
@@ -81,16 +100,28 @@ export class ArquivosDoDocumentoComponent {
   protected readonly idDoMotivo = `sel-arquivos-motivo-${++semente}`;
   protected readonly tamanho = formatarTamanhoDeArquivo;
 
+  protected nome(forma: FormaDeEntregaDoArquivo, arquivo: string): string {
+    const doDocumento = `${arquivo} de ${this.documento()}`;
+    return forma === 'ParaVer'
+      ? `Abrir ${doDocumento} (abre em nova aba)`
+      : `Baixar ${doDocumento}`;
+  }
+
+  protected emCurso(arquivoId: string, forma: FormaDeEntregaDoArquivo): boolean {
+    const abrindo = this.abertura.abrindo();
+    return abrindo?.arquivoId === arquivoId && abrindo.forma === forma;
+  }
+
   /** Por que os botões desta lista não podem ser usados agora; nulo quando podem. */
   protected motivo(): string | null {
-    const abrindo = this.abertura.abrindo();
+    const abrindo = this.abertura.abrindo()?.arquivoId ?? null;
     if (abrindo === null) return null;
     const desteDocumento = this.arquivos().some((arquivo) => arquivo.arquivoId === abrindo);
     return desteDocumento ? AGUARDE_ARQUIVO : AGUARDE_OUTRO_ARQUIVO;
   }
 
-  protected abrir(arquivoId: string): void {
+  protected pedir(arquivoId: string, forma: FormaDeEntregaDoArquivo): void {
     if (this.abertura.abrindo() !== null) return;
-    void this.abertura.abrir({ ...this.cadastro(), arquivoId });
+    void this.abertura.abrir({ ...this.cadastro(), arquivoId, forma });
   }
 }
