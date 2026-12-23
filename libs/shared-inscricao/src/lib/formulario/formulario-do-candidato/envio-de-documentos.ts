@@ -100,6 +100,11 @@ export interface EnvioDeDocumentos {
     arquivo: File,
     aoAndar: (fase: FaseDoArquivo, progresso: number) => void,
   ): Promise<DesfechoDoEnvio>;
+  /**
+   * O que a pessoa precisa saber antes de remover um arquivo. Com ele, a remoção só sai depois da
+   * confirmação; sem ele, sai na hora.
+   */
+  readonly avisoAntesDeRemover?: string | null;
   /** Remove um arquivo enviado, conforme a autorização da API. */
   remover(arquivoId: string): Promise<DesfechoDaRemocao>;
   /** Baixa um arquivo verificado, em qualquer situação da inscrição. */
