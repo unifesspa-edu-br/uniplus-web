@@ -1,0 +1,55 @@
+<ui-alert variant="warning" heading="O formulário foi atualizado" [dynamic]="false">
+  <p>
+    O rascunho não foi salvo, porque o formulário mudou depois que você o abriu. {{ orientacao() }}
+  </p>
+  @if (avisos().naoReaplicadas.length > 0) {
+    <p>Estas alterações não foram mantidas:</p>
+    <ul>
+      @for (aviso of avisos().naoReaplicadas; track $index) {
+        <li>
+          @if (aviso.motivo === 'retirada') {
+            {{ aviso.rotulo }}:
+          } @else {
+            <button
+              type="button"
+              class="btn btn--tertiary btn--sm btn--quebrar-linha"
+              (click)="irAoAviso.emit(aviso)"
+            >
+              {{ aviso.rotulo }}
+            </button>
+          }
+          {{ orientacaoDoAviso(aviso) }}
+        </li>
+      }
+    </ul>
+  }
+  @if (avisos().divergentes.length > 0) {
+    <p>Estas respostas também mudaram no que já estava salvo:</p>
+    <ul>
+      @for (aviso of avisos().divergentes; track $index) {
+        <li>
+          <button
+            type="button"
+            class="btn btn--tertiary btn--sm btn--quebrar-linha"
+            (click)="irAoAviso.emit(aviso)"
+          >
+            {{ aviso.rotulo }}
+          </button>
+          @if (aviso.ocorrenciaRemovida) {
+            Você removeu este registro.
+          }
+          Já estava salvo: @let registro = registroGravado(aviso);
+          @if (registro.length > 0) {
+            <ul>
+              @for (campo of registro; track $index) {
+                <li>{{ campo.rotulo }}: <insc-resposta-exibida [exibido]="campo.exibido" /></li>
+              }
+            </ul>
+          } @else {
+            <insc-resposta-exibida [exibido]="respostaGravada(aviso)" />
+          }
+        </li>
+      }
+    </ul>
+  }
+</ui-alert>

@@ -1,7 +1,8 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import type {
   FormularioDaConvocacaoDto,
   FormularioDaConvocacaoResumoDto,
+  RascunhoDaConvocacaoRequest,
   SituacaoDoPrazoDeEnvioCodigo,
   SituacaoDoPreenchimentoCodigo,
 } from '@uniplus/shared-data/selecao';
@@ -72,14 +73,18 @@ interface RespostaDaApi {
   readonly corpo: unknown;
 }
 
-async function responderLeituraDoFormulario(page: Page, resposta: RespostaDaApi): Promise<void> {
+function responder(rota: Route, { status, contentType, corpo }: RespostaDaApi): Promise<void> {
   const headers = CABECALHOS_DA_API;
-  const { status, contentType } = resposta;
-  await page.route(CAMINHO_DO_FORMULARIO, (rota) =>
-    rota.request().method() === 'OPTIONS'
-      ? rota.fulfill({ status: 204, headers })
-      : rota.fulfill({ status, contentType, headers, body: JSON.stringify(resposta.corpo) }),
-  );
+  return rota.request().method() === 'OPTIONS'
+    ? rota.fulfill({ status: 204, headers })
+    : rota.fulfill({ status, contentType, headers, body: JSON.stringify(corpo) });
+}
+
+async function responderAoFormulario(
+  page: Page,
+  respostaPara: (rota: Route) => RespostaDaApi,
+): Promise<void> {
+  await page.route(CAMINHO_DO_FORMULARIO, (rota) => responder(rota, respostaPara(rota)));
 }
 
 /** Responde à leitura do formulário da convocação, para quem chega a ele por dentro do portal. */
@@ -87,14 +92,14 @@ export function simularFormularioDaConvocacao(
   page: Page,
   resumo: FormularioDaConvocacaoResumoDto,
 ): Promise<void> {
-  return responderLeituraDoFormulario(page, {
-    status: 200,
-    contentType: 'application/vnd.uniplus.formulario-da-convocacao.v1+json',
-    corpo: formularioDaConvocacao(resumo),
-  });
+  return responderAoFormulario(page, () => formularioAberto(formularioDaConvocacao(resumo)));
 }
 
-async function abrirPeloEndereco(page: Page): Promise<void> {
+async function abrirComResposta(
+  page: Page,
+  respostaPara: (rota: Route) => RespostaDaApi,
+): Promise<void> {
+  await responderAoFormulario(page, respostaPara);
   await page.goto(CAMINHO_DA_PAGINA);
   await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
     expectRedirectTo: new RegExp(CAMINHO_DA_PAGINA),
@@ -108,14 +113,66 @@ export async function abrirFormularioDaConvocacao(
 ): Promise<void> {
   const convocacao = { ...CONVOCACAO, formularios: [resumo] };
   await simularMinhasInscricoes(page, [inscricaoSimulada(true)], [convocacao]);
-  await simularFormularioDaConvocacao(page, resumo);
-  await abrirPeloEndereco(page);
+  await abrirComResposta(page, () => formularioAberto(formularioDaConvocacao(resumo)));
+}
+
+function formularioAberto(corpo: FormularioDaConvocacaoDto): RespostaDaApi {
+  const contentType = 'application/vnd.uniplus.formulario-da-convocacao.v1+json';
+  return { status: 200, contentType, corpo };
+}
+
+type Respostas = NonNullable<RascunhoDaConvocacaoRequest['respostas']>;
+
+/** O formulário que a API guarda: cada gravação cria uma revisão e só entra com a versão mais nova. */
+export class FormularioGuardado {
+  private revisao = 1;
+  respostas: Respostas = {};
+
+  /** O que outra aba da mesma pessoa grava enquanto a página está aberta. */
+  gravar(respostas: Respostas): void {
+    this.respostas = respostas;
+    this.revisao += 1;
+  }
+
+  responder(rota: Route): RespostaDaApi {
+    const pedido = rota.request();
+    if (pedido.method() === 'PUT') {
+      if (pedido.headers()['if-match'] !== this.eTag) return VERSAO_ANTIGA;
+      this.gravar((pedido.postDataJSON() as RascunhoDaConvocacaoRequest).respostas ?? {});
+    }
+    const { eTag, respostas } = this;
+    return formularioAberto({ ...formularioDaConvocacao(COM_PRAZO_ABERTO), eTag, respostas });
+  }
+
+  private get eTag(): string {
+    return `"inscricao:${this.revisao}:convocacao:HABILITACAO"`;
+  }
+}
+
+const VERSAO_ANTIGA: RespostaDaApi = {
+  status: 412,
+  contentType: 'application/problem+json',
+  corpo: {
+    type: 'https://exemplo.unifesspa.edu.br/erros/precondicao-falhou',
+    title: 'A inscrição foi alterada depois que você a abriu',
+    status: 412,
+    code: 'uniplus.selecao.inscricao.precondicao_falhou',
+    traceId: '0',
+  },
+};
+
+/** Abre a página com o prazo aberto e uma API simulada que guarda o que a página salva. */
+export async function abrirFormularioQueSalva(page: Page): Promise<FormularioGuardado> {
+  const guardado = new FormularioGuardado();
+  await simularMinhasInscricoes(page, [inscricaoSimulada(true)], [CONVOCACAO]);
+  await abrirComResposta(page, (rota) => guardado.responder(rota));
+  return guardado;
 }
 
 /** Abre o endereço de uma convocação que a API diz não existir para a pessoa. */
 export async function abrirConvocacaoInexistente(page: Page, titulo: string): Promise<void> {
   await simularMinhasInscricoes(page, [inscricaoSimulada(true)]);
-  await responderLeituraDoFormulario(page, {
+  await abrirComResposta(page, () => ({
     status: 404,
     contentType: 'application/problem+json',
     corpo: {
@@ -125,6 +182,5 @@ export async function abrirConvocacaoInexistente(page: Page, titulo: string): Pr
       code: 'uniplus.selecao.convocacao_de_teste',
       traceId: '0',
     },
-  });
-  await abrirPeloEndereco(page);
+  }));
 }
