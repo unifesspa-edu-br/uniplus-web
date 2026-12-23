@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 import { mockPermissoesEfetivas, runAxeWcagAA } from '@uniplus/shared-e2e';
 import type { AxeResults } from 'axe-core';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
@@ -68,6 +68,30 @@ test.describe('Listagem de processos seletivos — matriz DS @ds', () => {
     await expect(page.getByRole('table')).toBeVisible();
 
     expect(await transbordo(page)).toBe(false);
+  });
+
+  test('abre o processo pelo nome, sublinhado e alcançado pelo teclado', async ({ page }) => {
+    await responderLista(page, PROCESSOS);
+    await page.goto('/processo-seletivo');
+    const { id, nome, tipoProcesso } = PROCESSOS[1];
+    const link = page.getByRole('link', { name: nome, exact: true });
+
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await expect(page.getByRole('link', { name: tipoProcesso.nome })).toHaveCount(0);
+    await tabularAte(page, link);
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL(new RegExp(`/processo-seletivo/${id}$`));
+  });
+
+  test('em 320 px o nome longo quebra a linha, sem corte', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await responderLista(page, PROCESSOS);
+    await page.goto('/processo-seletivo');
+    const link = page.getByRole('link', { name: PROCESSOS[0].nome, exact: true });
+    await expect(link).toBeVisible();
+
+    expect(await linhasVisiveis(link)).toBeGreaterThan(1);
   });
 
   test('não transborda horizontalmente no estado vazio', async ({ page }) => {
@@ -165,6 +189,32 @@ test.describe('Listagem de processos seletivos — matriz DS @ds', () => {
     expect(identificadoresDe(resultado)).toEqual([]);
   });
 });
+
+/** Leva o foco ao alvo só com a tecla Tab. */
+async function tabularAte(page: Page, alvo: Locator): Promise<void> {
+  await expect(alvo).toBeVisible();
+  for (let passo = 0; passo < 60; passo += 1) {
+    if (await alvo.evaluate((elemento) => elemento === document.activeElement)) return;
+    await page.keyboard.press('Tab');
+  }
+  await expect(alvo).toBeFocused();
+}
+
+/**
+ * Em quantas linhas o texto aparece; zero se algum canto de linha está cortado ou coberto. O
+ * navegador só devolve o próprio elemento num ponto em que ele de fato aparece.
+ */
+async function linhasVisiveis(alvo: Locator): Promise<number> {
+  await alvo.scrollIntoViewIfNeeded();
+  return alvo.evaluate((elemento) => {
+    const aparece = (x: number, y: number) => document.elementFromPoint(x, y) === elemento;
+    const linhas = [...elemento.getClientRects()];
+    const inteiras = linhas.every(({ left, right, top, bottom }) =>
+      [left + 1, right - 1].every((x) => aparece(x, top + 1) && aparece(x, bottom - 1)),
+    );
+    return inteiras ? linhas.length : 0;
+  });
+}
 
 /** `null` responde 503, para exercitar o estado de erro. */
 async function responderLista(
