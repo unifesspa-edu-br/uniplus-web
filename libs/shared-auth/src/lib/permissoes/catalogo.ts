@@ -53,6 +53,7 @@ export const PERMISSAO = {
   },
   ingresso: {
     chamadasConsultar: 'ingresso:chamadas:consultar',
+    chamadasPublicar: 'ingresso:chamadas:publicar',
     convocacoesConsultar: 'ingresso:convocacoes:consultar',
   },
   organizacao: {
