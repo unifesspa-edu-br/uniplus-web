@@ -7,6 +7,7 @@ import {
   input,
   linkedSignal,
   output,
+  untracked,
 } from '@angular/core';
 import type { ItemDeConferenciaDto, RespostaDaConferencia } from '@uniplus/shared-data/selecao';
 
@@ -41,6 +42,8 @@ export class ListaDeConferenciaComponent {
   /** O que está gravado; sem gravação item a item, o que quem usa a lista guarda. */
   readonly respostas = input<RespostasDaConferencia>({});
   readonly gravacao = input<GravacaoDasRespostas | null>(null);
+  /** As escolhas ainda não gravadas, para a lista recriada não mostrar só o gravado. */
+  readonly porGravar = input<EscolhasPorGravar>({});
   /** O problema de cada item, pela chave. */
   readonly erros = input<Readonly<Record<string, string>>>({});
   readonly desativada = input(false);
@@ -60,8 +63,11 @@ export class ListaDeConferenciaComponent {
     EscolhasPorGravar
   >({
     source: () => ({ gravadas: this.respostas(), gravacao: this.gravacao() }),
-    computation: ({ gravadas, gravacao }, anterior) =>
-      gravacao ? escolhasPorGravar(gravadas, gravacao, anterior?.value ?? {}) : {},
+    computation: ({ gravadas, gravacao }, anterior) => {
+      if (!gravacao) return {};
+      const escolhas = anterior?.value ?? untracked(this.porGravar);
+      return escolhasPorGravar(gravadas, gravacao, escolhas);
+    },
   });
   protected readonly linhas = computed(() =>
     this.itens().map((item, indice) => this.linha(item, indice)),
