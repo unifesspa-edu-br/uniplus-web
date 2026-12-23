@@ -1,6 +1,6 @@
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 
-import { hojeNoFusoInstitucional } from '../wizard/shared/fuso-institucional';
+import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
 import type { CampoDoFormulario } from './campos-da-publicacao';
 
 const NUMERO_TAMANHO_MAXIMO = 60;

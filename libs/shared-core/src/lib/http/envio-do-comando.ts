@@ -1,13 +1,11 @@
 import type { HttpContext } from '@angular/common/http';
 import { computed, signal } from '@angular/core';
 import type { Observable } from 'rxjs';
-import {
-  ChaveDeSubstituicao,
-  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
-  comChave,
-  type ApiResult,
-  type ProblemDetails,
-} from '@uniplus/shared-core/http';
+import type { ApiResult } from './api-result';
+import { ChaveDeSubstituicao } from './chave-de-substituicao';
+import { comChave } from './comando-com-chave';
+import type { ProblemDetails } from './problem-details';
+import { RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA } from './recusa-de-permissao';
 
 /**
  * A recusa de um comando. `problema` é `null` quando nem resposta houve; `incerta` diz que o
@@ -19,11 +17,11 @@ export interface RecusaDoComando {
 }
 
 /**
- * O envio de um comando da composição por um diálogo: um envio por vez, sob uma chave de
- * idempotência que só muda quando o comando muda ou termina. Cada diálogo individual e o
- * deferimento em conjunto têm o seu, criados no escopo da página, para que uma tentativa incerta
- * de um não vença a de outro e sobreviva à troca do diálogo. A recusa por falta de permissão (403)
- * fica na tela, em vez de levar a pessoa à página de acesso negado.
+ * O envio de um comando: um envio por vez, sob uma chave de idempotência que só muda quando o
+ * comando muda ou termina. Cada comando que a tela oferece tem a sua instância, para que uma
+ * tentativa incerta de um não vença a de outro; ela precisa viver enquanto a repetição for possível,
+ * mesmo depois de o diálogo fechar. A recusa por falta de permissão (403) fica na tela, em vez de
+ * levar a pessoa à página de acesso negado.
  */
 export class EnvioDoComando {
   private chave = new ChaveDeSubstituicao();

@@ -9,7 +9,7 @@ import {
 import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as focoDaRecusa from '../../../envio-de-comando/foco-da-recusa';
+import * as focoDaRecusa from '@uniplus/shared-ui/components';
 import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
 import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
 import { MotivosDaHomologacao } from './motivos-da-homologacao';
@@ -357,7 +357,7 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     escolher();
     await confirmar();
     expect(elemento('button.btn--primary').textContent).toContain('Repetir');
-    expect(elemento('sel-recusa-no-dialogo').textContent).toContain(
+    expect(elemento('ui-recusa-no-dialogo').textContent).toContain(
       'Não sabemos se o parecer foi registrado',
     );
     elemento<HTMLButtonElement>('button.btn--tertiary:not([aria-label])').click();
@@ -365,7 +365,7 @@ describe('DeferirEmConjuntoDialogComponent', () => {
     fixture.componentInstance.aberto.set(true);
     fixture.detectChanges();
     expect(elemento('button.btn--primary').textContent).toContain('Repetir');
-    expect(elemento('sel-recusa-no-dialogo').textContent).toContain(
+    expect(elemento('ui-recusa-no-dialogo').textContent).toContain(
       'Não sabemos se o parecer foi registrado',
     );
     await confirmar();

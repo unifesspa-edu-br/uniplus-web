@@ -21,7 +21,7 @@ let semente = 0;
  * para o leitor de tela. `erro` vazio quer dizer sem recusa.
  */
 @Component({
-  selector: 'sel-campo-de-data-e-hora',
+  selector: 'ui-campo-de-data-e-hora',
   standalone: true,
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,

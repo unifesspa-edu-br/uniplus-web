@@ -40,7 +40,7 @@ import {
 import { MotivoDaIndisponibilidadeComponent } from './wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { PaginacaoPorCursor } from './paginacao-por-cursor';
 import { FalhaDaApiComponent } from './recusas-do-documento/falha-da-api.component';
-import { instanteLegivel } from './wizard/shared/fuso-institucional';
+import { instanteLegivel } from '@uniplus/shared-utils';
 
 function semAvisosRepetidos(falhas: readonly ProblemDetails[]): readonly ProblemDetails[] {
   // Fora do Uni+, todas mostram a mesma mensagem: um aviso só.

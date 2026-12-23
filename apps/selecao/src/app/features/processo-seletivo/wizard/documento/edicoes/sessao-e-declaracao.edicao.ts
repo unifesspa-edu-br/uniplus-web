@@ -1,5 +1,5 @@
 import type { DocumentoDaConfiguracaoBanca } from '@uniplus/shared-data/selecao';
-import { campoDoInstante } from '../../shared/fuso-institucional';
+import { campoDoInstante } from '@uniplus/shared-utils';
 import { instanteEmUtc } from '../instante-em-utc';
 import { comCampo } from './secao-do-documento';
 

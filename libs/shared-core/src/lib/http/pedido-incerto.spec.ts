@@ -1,6 +1,6 @@
 import { HttpHeaders } from '@angular/common/http';
-import { apiFailure, apiOk, type ApiResult } from '@uniplus/shared-core/http';
-import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
+import { apiFailure, apiOk, type ApiResult } from './api-result';
+import { IDEMPOTENCY_KEY_TOKEN } from './idempotency-token';
 import { Subject, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { PedidoIncerto } from './pedido-incerto';

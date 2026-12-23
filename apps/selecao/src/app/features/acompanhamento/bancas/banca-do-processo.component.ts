@@ -22,7 +22,7 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
-import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
+import { instanteLegivel } from '@uniplus/shared-utils';
 import { AcoesDaComposicao } from './acoes-da-composicao';
 import type { BancaDoProcesso } from './bancas-do-processo';
 import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialog.component';

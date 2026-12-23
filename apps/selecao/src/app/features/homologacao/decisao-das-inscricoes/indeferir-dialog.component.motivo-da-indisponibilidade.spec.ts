@@ -141,7 +141,7 @@ describe('motivos da indisponibilidade do indeferimento', () => {
     const { fixture, pedido, grupo } = await enviar();
     recusar(pedido, 503);
     await assentar(fixture);
-    expect(descrito(grupo)?.tagName).toBe('SEL-RECUSA-NO-DIALOGO');
+    expect(descrito(grupo)?.tagName).toBe('UI-RECUSA-NO-DIALOGO');
   });
 
   it('mantém o nome do botão de confirmar durante o envio', async () => {

@@ -16,7 +16,7 @@ import {
   type LeituraDoRecurso,
   type ParametrosDoRecurso,
 } from '../configuracao-do-recurso/parametros-do-recurso';
-import { campoDoInstante } from '../fuso-institucional';
+import { campoDoInstante } from '@uniplus/shared-utils';
 import { alvoLidoDoServidor } from '../procedimentos-do-recurso/alvo-do-procedimento';
 import { percentualDaFracao } from '../itens-de-avaliacao';
 import { regraDoDto } from '../homologacao/regra-de-homologacao-contrato';

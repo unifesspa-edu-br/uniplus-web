@@ -23,7 +23,7 @@ import { regraComoInput as regraDeHomologacaoComoInput } from '../../shared/homo
 import { assinantesQueViajam } from './assinantes-da-fase';
 import { FORMA_HUMANA } from '../../shared/forma-de-avaliacao';
 import { fracaoDoPercentual } from '../../shared/itens-de-avaliacao';
-import { instanteDoCampo } from '../../shared/fuso-institucional';
+import { instanteDoCampo } from '@uniplus/shared-utils';
 import { emOrdemAlfabetica } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-declarados';
 import { decimalDoCampo } from '../../shared/numero-do-campo';
 import { codigoEscolhido, valorExigido } from '../../shared/valor-exigido';

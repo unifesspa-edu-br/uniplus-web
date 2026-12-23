@@ -6,7 +6,7 @@
   [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
 >
   <div [id]="idDoCorpo">
-    <sel-recusa-no-dialogo
+    <ui-recusa-no-dialogo
       [recusa]="recusa()"
       [textoIncerto]="textoIncerto"
       [complemento]="pedidoIncerto().aviso()"
@@ -51,13 +51,13 @@
         [invalid]="erroDe('substituta') !== ''"
         [errorMessage]="erroDe('substituta')"
       />
-      <sel-campo-de-data-e-hora
+      <ui-campo-de-data-e-hora
         rotulo="Início da substituição"
         [obrigatorio]="true"
         [controle]="form.controls.inicio"
         [erro]="erroDe('inicio')"
       />
-      <sel-campo-de-data-e-hora
+      <ui-campo-de-data-e-hora
         rotulo="Fim da substituição"
         [obrigatorio]="true"
         [controle]="form.controls.fim"

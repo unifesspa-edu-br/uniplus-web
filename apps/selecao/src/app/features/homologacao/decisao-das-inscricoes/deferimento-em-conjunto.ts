@@ -1,5 +1,10 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { coletarPaginas, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  coletarPaginas,
+  type ApiResult,
+  type ProblemDetails,
+  EnvioDoComando,
+} from '@uniplus/shared-core/http';
 import {
   ResultadoDaDecisaoDaHomologacaoCodigo,
   SugestaoNaApuracaoCodigo,
@@ -11,7 +16,6 @@ import {
   type LocalDaDecisao,
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom, tap } from 'rxjs';
-import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
 import { blocosDoPedido, textoDoProgresso } from './pedido-de-deferimento';
 import { mudouConfiguracao, recusasPorPosicao } from './recusas-da-decisao';
 

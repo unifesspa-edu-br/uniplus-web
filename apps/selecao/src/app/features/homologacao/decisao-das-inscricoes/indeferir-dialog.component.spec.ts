@@ -128,8 +128,7 @@ describe('IndeferirDialogComponent', () => {
     ]);
     await assentar(fixture);
     expect(fixture.nativeElement.querySelectorAll('[aria-invalid="true"]').length).toBe(2);
-    const aviso = fixture.nativeElement.querySelector('sel-recusa-no-dialogo')
-      .textContent as string;
+    const aviso = fixture.nativeElement.querySelector('ui-recusa-no-dialogo').textContent as string;
     expect(aviso).toContain('O motivo escolhido');
     expect(aviso).toContain('A inscrição já tem este parecer');
     expect(aviso).toContain('O texto complementar passou');

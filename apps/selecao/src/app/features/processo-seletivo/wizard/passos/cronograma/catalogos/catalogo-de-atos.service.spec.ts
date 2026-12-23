@@ -6,7 +6,7 @@ import {
   type TiposAtoQuery,
 } from '@uniplus/shared-data/publicacoes';
 
-import { hojeNoFusoInstitucional } from '../../../shared/fuso-institucional';
+import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
 import { CatalogoDeAtos } from './catalogo-de-atos.service';
 import { pagina } from './catalogos.testing';
 
