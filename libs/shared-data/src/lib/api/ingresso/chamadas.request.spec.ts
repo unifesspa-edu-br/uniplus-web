@@ -4,6 +4,7 @@ import {
   chamadaDetalhadaRequest,
   chamadasDaFaseRequest,
   convocacoesDaChamadaRequest,
+  propostaDaChamadaRequest,
 } from './chamadas.request';
 
 const BASE = 'http://api';
@@ -33,5 +34,13 @@ describe('pedidos de leitura das chamadas', () => {
     expect(tipo(primeira.context)).toEqual({ resource: 'convocacao-da-chamada', version: 1 });
     expect(String(primeira.params)).toBe('limit=50');
     expect(String(seguinte.params)).toBe('cursor=abc&direction=next');
+  });
+
+  it('pede a proposta pelo número da chamada', () => {
+    const pedido = propostaDaChamadaRequest(BASE, FASE, 2);
+
+    expect(pedido.url).toBe(`${CHAMADAS}/proposta`);
+    expect(String(pedido.params)).toBe('numero=2');
+    expect(tipo(pedido.context)).toEqual({ resource: 'proposta-de-chamada', version: 1 });
   });
 });

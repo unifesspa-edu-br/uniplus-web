@@ -7,6 +7,9 @@ export type ChamadaDetalhadaDto = components['schemas']['ChamadaDetalhadaDto'];
 export type AdiamentoDaChamadaDto = components['schemas']['AdiamentoDaChamadaDto'];
 export type ConvocacaoDaChamadaDto = components['schemas']['ConvocacaoDaChamadaDto'];
 
+export type PropostaDaChamadaDto = components['schemas']['PropostaDaChamadaDto'];
+export type CursoDaPropostaDto = components['schemas']['CursoDaPropostaDto'];
+
 /** A fase do cronograma cujas chamadas se leem, pela identificação dela na versão vigente. */
 export interface FaseDeChamadas {
   readonly processoSeletivoId: string;
@@ -24,6 +27,19 @@ export function chamadasDaFaseRequest(basePath: string, fase: FaseDeChamadas): H
   return {
     url: rotaDasChamadas(basePath, fase),
     context: withVendorMime('chamada-da-fase', 1),
+  };
+}
+
+/** Totais da lista de convocados que a chamada de um número teria, sem publicar nada. */
+export function propostaDaChamadaRequest(
+  basePath: string,
+  fase: FaseDeChamadas,
+  numero: number,
+): HttpResourceRequest {
+  return {
+    url: `${rotaDasChamadas(basePath, fase)}/proposta`,
+    params: new HttpParams().set('numero', numero),
+    context: withVendorMime('proposta-de-chamada', 1),
   };
 }
 
