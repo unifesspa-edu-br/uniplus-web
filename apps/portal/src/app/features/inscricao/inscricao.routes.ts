@@ -58,7 +58,7 @@ export const INSCRICAO_ROUTES: Routes = [
   },
   {
     path: ':processoId/convocacoes/:convocacaoId/pedidos-de-reenvio',
-    title: 'Itens para reenviar',
+    title: 'Conferência do que você enviou',
     loadComponent: () =>
       import('./convocacao/pedidos-de-reenvio/pedidos-de-reenvio.page').then(
         (m) => m.PedidosDeReenvioPage,

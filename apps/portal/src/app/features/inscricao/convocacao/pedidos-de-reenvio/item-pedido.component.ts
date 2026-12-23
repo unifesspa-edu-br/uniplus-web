@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import type { ItemNaTela } from './pedidos-por-formulario';
 
-/** Um item pedido de volta: o que é, o que quem analisa escreveu e em que situação está. */
+/** Um item pedido de volta: o que é, o motivo, o que quem confere escreveu e em que situação está. */
 @Component({
   selector: 'ptl-item-pedido',
   standalone: true,
@@ -14,7 +14,12 @@ import type { ItemNaTela } from './pedidos-por-formulario';
     @if (item().pessoa; as pessoa) {
       <p class="item__pessoa">De: {{ pessoa }}</p>
     }
-    <p class="item__explicacao">{{ item().explicacao }}</p>
+    @if (item().justificativa.motivo; as motivo) {
+      <p class="item__motivo">Motivo: {{ motivo }}</p>
+    }
+    @if (item().justificativa.explicacao; as explicacao) {
+      <p class="item__explicacao">{{ explicacao }}</p>
+    }
     <p class="item__situacao">{{ item().situacao }}</p>
     @if (item().comprovante; as comprovante) {
       <a class="btn btn--tertiary btn--sm btn--quebrar-linha" [routerLink]="comprovante.rota">{{
@@ -34,6 +39,7 @@ import type { ItemNaTela } from './pedidos-por-formulario';
 
     .item__nome,
     .item__pessoa,
+    .item__motivo,
     .item__explicacao,
     .item__situacao {
       margin: 0;

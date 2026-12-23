@@ -1,7 +1,10 @@
 import {
   type IdentificacaoDaConvocacao,
+  OrigemDoPedidoCodigo,
   type ItemDoPedidoDeReenvioDto,
+  type ParecerPreliminarDto,
   type PedidoDeReenvioDto,
+  type PedidosDeReenvioDto,
   SituacaoDoItemDoPedidoCodigo,
 } from '@uniplus/shared-data/selecao';
 
@@ -20,6 +23,7 @@ export function umItem(ajustes: Partial<ItemDoPedidoDeReenvioDto> = {}): ItemDoP
   return {
     itemDoPedidoId: 'item-1',
     nome: 'Comprovante de residência',
+    motivo: { codigo: 'DOCUMENTO_ILEGIVEL', descricao: 'Documento ilegível' },
     explicacao: EXPLICACAO,
     documento: { exigenciaId: 'exigencia-1' },
     situacao: { codigo: SituacaoDoItemDoPedidoCodigo.ABERTO, rotulo: 'Aberto' },
@@ -38,6 +42,7 @@ export function itemEm(
 export function umPedido(ajustes: Partial<PedidoDeReenvioDto> = {}): PedidoDeReenvioDto {
   return {
     pedidoId: 'pedido-1',
+    origem: { codigo: OrigemDoPedidoCodigo.PRE_ANALISE, rotulo: 'Pré-análise' },
     formularioCodigo: 'HABILITACAO',
     formularioTitulo: 'Habilitação',
     pedidoEm: INICIO,
@@ -45,4 +50,24 @@ export function umPedido(ajustes: Partial<PedidoDeReenvioDto> = {}): PedidoDeRee
     itens: [umItem()],
     ...ajustes,
   };
+}
+
+export const TEXTO_DO_PARECER = 'A renda informada não confere com os comprovantes.';
+
+export function umParecer(ajustes: Partial<ParecerPreliminarDto> = {}): ParecerPreliminarDto {
+  return {
+    etapaNome: 'Pré-análise documental',
+    concluidaEm: INICIO,
+    motivo: { codigo: 'RENDA_NAO_COMPROVADA', descricao: 'Renda não comprovada' },
+    texto: TEXTO_DO_PARECER,
+    ...ajustes,
+  };
+}
+
+/** A resposta da leitura. */
+export function umaConferencia(
+  pedidos: readonly PedidoDeReenvioDto[] = [],
+  pareceresPreliminares: readonly ParecerPreliminarDto[] = [],
+): PedidosDeReenvioDto {
+  return { pedidos, pareceresPreliminares };
 }

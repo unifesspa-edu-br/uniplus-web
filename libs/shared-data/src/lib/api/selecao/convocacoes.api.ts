@@ -20,7 +20,7 @@ import type {
   IniciarEnvioDeDocumentoDaInscricaoDto,
   IniciarEnvioDeDocumentoDaInscricaoRequest,
 } from './inscricoes.contrato';
-import type { PedidoDeReenvioDto } from './pedidos-de-reenvio.contrato';
+import type { PedidosDeReenvioDto } from './pedidos-de-reenvio.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 /**
@@ -176,13 +176,13 @@ export class ConvocacoesApi {
   }
 
   /**
-   * GET `…/convocacoes/{convocacaoId}/pedidos-de-reenvio` — o que a análise pediu de volta, agrupado
-   * por pedido. Sem pedido, a lista é vazia.
+   * GET `…/convocacoes/{convocacaoId}/pedidos-de-reenvio` — os pedidos de reenvio e os pareceres
+   * preliminares da convocação. Sem nada, as duas listas vêm vazias.
    */
   listarPedidosDeReenvio(
     convocacao: IdentificacaoDaConvocacao,
-  ): Observable<ApiResult<readonly PedidoDeReenvioDto[]>> {
-    return this.http.get<ApiResult<readonly PedidoDeReenvioDto[]>>(
+  ): Observable<ApiResult<PedidosDeReenvioDto>> {
+    return this.http.get<ApiResult<PedidosDeReenvioDto>>(
       `${this.urlDaConvocacao(convocacao)}/pedidos-de-reenvio`,
       { context: withVendorMime('pedidos-de-reenvio', 1) },
     );

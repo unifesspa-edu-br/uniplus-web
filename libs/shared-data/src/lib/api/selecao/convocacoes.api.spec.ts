@@ -104,8 +104,9 @@ describe('ConvocacoesApi', () => {
     const req = controller.expectOne(`${ROTA}/${FORMULARIO.convocacaoId}/pedidos-de-reenvio`);
     expect(req.request.method).toBe('GET');
     expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('pedidos-de-reenvio', 1));
-    req.flush([]);
-    expect(await promessa).toMatchObject({ ok: true, data: [] });
+    const vazio = { pedidos: [], pareceresPreliminares: [] };
+    req.flush(vazio);
+    expect(await promessa).toMatchObject({ ok: true, data: vazio });
   });
 
   it('abre o formulário e entrega o ETag do cabeçalho e o do corpo', async () => {

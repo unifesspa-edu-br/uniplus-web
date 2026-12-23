@@ -8,22 +8,24 @@ import {
 import { rotaDoComprovante } from '../rota-do-comprovante';
 import { instantePorExtenso } from '../situacao-do-envio';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
+import { type Destino, type LinkDoPedido, linkDoFormulario } from './link-do-formulario';
 import { fraseDaSituacao } from './situacao-do-item';
-
-export interface LinkDoPedido {
-  readonly nome: string;
-  readonly rota: readonly string[];
-}
 
 export interface ItemNaTela {
   readonly itemDoPedidoId: string;
   readonly nome: string;
   readonly pessoa: string | null;
-  readonly explicacao: string;
+  readonly justificativa: JustificativaDoPedido;
   readonly codigoDaSituacao: Codigo;
   readonly situacao: string;
   /** Só do item reenviado cujo comprovante já saiu. */
   readonly comprovante: LinkDoPedido | null;
+}
+
+/** A razão que quem conferiu deu para pedir o item. */
+export interface JustificativaDoPedido {
+  readonly motivo: string | null;
+  readonly explicacao: string | null;
 }
 
 export interface PedidoNaTela {
@@ -39,12 +41,6 @@ export interface FormularioComPedidos {
   readonly pedidos: readonly PedidoNaTela[];
   /** Enquanto houver item que ainda se possa corrigir. */
   readonly link: LinkDoPedido | null;
-}
-
-/** O formulário de uma convocação, para montar os endereços que saem dele. */
-interface Destino {
-  readonly convocacao: IdentificacaoDaConvocacao;
-  readonly codigo: string;
 }
 
 const SE_PODE_CORRIGIR: ReadonlySet<Codigo> = new Set([
@@ -134,7 +130,7 @@ function formulario(
     codigo: destino.codigo,
     titulo,
     pedidos: pedidos.map((pedido) => pedidoNaTela(destino, pedido)),
-    link: linkDoFormulario(destino, titulo, pedidos),
+    link: haOQueCorrigir(pedidos) ? linkDoFormulario(destino, titulo) : null,
   };
 }
 
@@ -157,11 +153,15 @@ function itemNaTela(
     itemDoPedidoId: item.itemDoPedidoId,
     nome: item.nome,
     pessoa: item.pessoa?.rotulo ?? null,
-    explicacao: item.explicacao,
+    justificativa: justificativaDe(item),
     codigoDaSituacao: item.situacao.codigo,
     situacao: fraseDaSituacao(item, fimDoPrazo),
     comprovante: linkDoComprovante(destino, item),
   };
+}
+
+function justificativaDe({ motivo, explicacao }: ItemDoPedidoDeReenvioDto): JustificativaDoPedido {
+  return { motivo: motivo?.descricao ?? null, explicacao: explicacao ?? null };
 }
 
 function linkDoComprovante(
@@ -175,16 +175,8 @@ function linkDoComprovante(
   };
 }
 
-function linkDoFormulario(
-  { convocacao, codigo }: Destino,
-  titulo: string,
-  pedidos: readonly PedidoDeReenvioDto[],
-): LinkDoPedido | null {
-  const haOQueCorrigir = pedidos.some(({ itens }) =>
+function haOQueCorrigir(pedidos: readonly PedidoDeReenvioDto[]): boolean {
+  return pedidos.some(({ itens }) =>
     itens.some((item) => SE_PODE_CORRIGIR.has(item.situacao.codigo)),
   );
-  if (!haOQueCorrigir) return null;
-  const { processoSeletivoId, convocacaoId } = convocacao;
-  const rota = ['/inscricao', processoSeletivoId, 'convocacoes', convocacaoId, 'formularios'];
-  return { nome: `Abrir o formulário: ${titulo}`, rota: [...rota, codigo] };
 }

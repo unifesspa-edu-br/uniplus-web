@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ItemPedidoComponent } from './item-pedido.component';
 import type { PedidoNaTela } from './pedidos-por-formulario';
 
-/** Um pedido da análise: quando foi feito, até quando vale e os itens dele. */
+/** Um pedido de reenvio: quando foi feito, até quando vale e os itens dele. */
 @Component({
   selector: 'ptl-pedido-de-reenvio',
   standalone: true,
