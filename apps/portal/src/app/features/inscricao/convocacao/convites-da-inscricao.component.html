@@ -13,6 +13,23 @@
           <ng-template uiDado rotulo="Curso" [valor]="convite.curso"></ng-template>
           <ng-template uiDado rotulo="Modalidade" [valor]="convite.modalidade"></ng-template>
         </ui-lista-de-dados>
+        @if (convite.reenvio; as reenvio) {
+          @if (reenvio.aviso; as aviso) {
+            <ui-alert variant="warning" [heading]="aviso" [dynamic]="false">
+              <a
+                class="btn btn--secondary btn--sm btn--quebrar-linha"
+                [routerLink]="reenvio.link.rota"
+                >{{ reenvio.link.nome }}</a
+              >
+            </ui-alert>
+          } @else {
+            <a
+              class="btn btn--tertiary btn--sm btn--quebrar-linha"
+              [routerLink]="reenvio.link.rota"
+              >{{ reenvio.link.nome }}</a
+            >
+          }
+        }
         @for (formulario of convite.formularios; track formulario.codigo) {
           <ui-lista-de-dados [colunas]="2">
             <ng-template uiDado rotulo="Formulário" [valor]="formulario.titulo"></ng-template>
