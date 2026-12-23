@@ -17,9 +17,13 @@ import {
   publicarEConferir,
   rascunhos,
 } from '../fixtures/publicacao-do-rascunho';
-import { acharNaListagem, chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
+import {
+  acharNaListagem,
+  chamarApi,
+  entrarComoPersona,
+  prepararSeletorDeArquivo,
+} from '@uniplus/shared-e2e';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
-import { prepararSeletorDeArquivo } from '../support/seletor-de-arquivo';
 
 const PESSOA = 'betina.neves';
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
