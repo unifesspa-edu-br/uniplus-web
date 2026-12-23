@@ -1,0 +1,54 @@
+<ui-page-header heading="Formulário da convocação" [level]="1" />
+
+<ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
+
+<ui-falha-de-leitura titulo="" [leitura]="acompanhamento" />
+
+@let estado = leitura.estado(); @switch (estado.tipo) { @case ('carregando') {
+<div class="convocacao-carregando" [uiIndicadorDaLeitura]="acompanhamento" aria-busy="true">
+  <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando o formulário...
+</div>
+} @case ('inexistente') {
+<ui-alert variant="warning" [heading]="estado.mensagem">
+  <a routerLink="/inscricao">Ver minhas inscrições</a>
+</ui-alert>
+} @case ('pronto') { @let carga = estado.carga;
+<ui-lista-de-dados>
+  <ng-template uiDado rotulo="Formulário" [valor]="carga.titulo"></ng-template>
+  <ng-template
+    uiDado
+    rotulo="Chamada"
+    [valor]="carga.convocacao.numeroDaChamada + 'ª chamada'"
+  ></ng-template>
+  <ng-template uiDado rotulo="Curso" [valor]="carga.convocacao.nomeDoCurso"></ng-template>
+  <ng-template uiDado rotulo="Modalidade" [valor]="modalidade()"></ng-template>
+</ui-lista-de-dados>
+
+<ui-alert [variant]="carga.situacao.variante" [heading]="carga.situacao.titulo" [dynamic]="false">
+  <p>{{ carga.situacao.texto }}</p>
+  @if (!carga.situacao.mostraFormulario) {
+  <p><a routerLink="/inscricao">Ver minhas inscrições</a></p>
+  }
+</ui-alert>
+
+@if (carga.situacao.mostraFormulario) {
+<section aria-labelledby="convocacao-formulario">
+  <h2 class="convocacao-formulario__titulo" id="convocacao-formulario">{{ carga.titulo }}</h2>
+  <insc-formulario-do-candidato
+    [idBase]="'convocacao-' + carga.formulario.formulario.codigo"
+    apresentacaoDosPassos="lateral"
+    [formulario]="carga.formulario.formulario.formulario"
+    [noProcesso]="carga.formulario.formulario"
+    [inicial]="carga.formulario.inicial"
+    [municipiosGravados]="carga.formulario.municipiosGravados"
+    [termosAceitosIniciais]="carga.formulario.termosAceitos"
+    [respostasFixas]="respostasFixas()"
+    [pressupostos]="carga.dadosConhecidos"
+    [documentos]="DOCUMENTOS_FORA_DA_PAGINA"
+    semDocumentos="A lista dos documentos deste formulário ainda não está disponível nesta página."
+    [concluirNaUltimaSecao]="false"
+    [exigirSecaoValida]="true"
+    [envio]="dia.envio()"
+  />
+</section>
+} } }
