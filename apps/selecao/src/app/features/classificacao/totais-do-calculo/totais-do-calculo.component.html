@@ -1,0 +1,88 @@
+<section [attr.aria-labelledby]="idDoTitulo()">
+  @if (nivelDoTitulo() === 2) {
+    <h2 [id]="idDoTitulo()">Totais do cálculo</h2>
+  } @else {
+    <h3 [id]="idDoTitulo()">Totais do cálculo</h3>
+  }
+
+  @if (interrompidos() > 0) {
+    <ui-alert variant="warning" heading="Classificação interrompida por empate na última vaga">
+      <p>Cursos interrompidos: {{ interrompidos() }}. A lista de espera não foi calculada.</p>
+    </ui-alert>
+  }
+
+  <dl>
+    @for (total of totais(); track total.rotulo) {
+      <dt>{{ total.rotulo }}</dt>
+      <dd>{{ total.valor }}</dd>
+    }
+  </dl>
+
+  @for (curso of cursos(); track curso.ofertaCursoOrigemId) {
+    @if (nivelDoTitulo() === 2) {
+      <h3 [id]="curso.idDoTitulo">{{ curso.nome }} — {{ curso.situacao.rotulo }}</h3>
+    } @else {
+      <h4 [id]="curso.idDoTitulo">{{ curso.nome }} — {{ curso.situacao.rotulo }}</h4>
+    }
+    <p>
+      Vagas: {{ curso.vagas }}. Preenchidas: {{ curso.preenchidas }}, das quais remanejadas:
+      {{ curso.remanejadas }}. Sem candidato: {{ curso.semCandidato }}. Em disputa:
+      {{ curso.emDisputa }}. Não calculadas: {{ curso.naoCalculadas }}. Pessoas na lista de espera:
+      {{ curso.espera }}.
+    </p>
+    @if (curso.empatesSemCriterio > 0) {
+      <p>Empates que nenhum critério do edital resolveu: {{ curso.empatesSemCriterio }}.</p>
+    }
+    <div
+      class="table-responsive"
+      role="group"
+      tabindex="0"
+      [attr.aria-labelledby]="curso.idDoTitulo"
+    >
+      <table [attr.aria-labelledby]="curso.idDoTitulo">
+        <thead>
+          <tr>
+            <th scope="col">Modalidade</th>
+            <th scope="col" class="table-responsive__num">Vagas</th>
+            <th scope="col" class="table-responsive__num">Preenchidas</th>
+            <th scope="col" class="table-responsive__num">Sem candidato</th>
+            <th scope="col" class="table-responsive__num">Em disputa</th>
+            <th scope="col" class="table-responsive__num">Não calculadas</th>
+            <th scope="col" class="table-responsive__num">Vagas que foram para outra modalidade</th>
+            <th scope="col" class="table-responsive__num">Pessoas em vaga de outra modalidade</th>
+            <th scope="col" class="table-responsive__num">Na lista de espera</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of curso.linhas; track linha.codigo) {
+            <tr>
+              <th scope="row" data-label="Modalidade" class="table-responsive__primary">
+                {{ linha.nome }}
+              </th>
+              <td data-label="Vagas" class="table-responsive__num">{{ linha.vagas }}</td>
+              <td data-label="Preenchidas" class="table-responsive__num">
+                {{ linha.preenchidas }}
+              </td>
+              <td data-label="Sem candidato" class="table-responsive__num">
+                {{ linha.semCandidato }}
+              </td>
+              <td data-label="Em disputa" class="table-responsive__num">{{ linha.emDisputa }}</td>
+              <td data-label="Não calculadas" class="table-responsive__num">
+                {{ linha.naoCalculadas }}
+              </td>
+              <td data-label="Vagas que foram para outra modalidade" class="table-responsive__num">
+                {{ linha.vagasOcupadasPorOutraModalidade }}
+              </td>
+              <td data-label="Pessoas em vaga de outra modalidade" class="table-responsive__num">
+                {{ linha.pessoasEmVagaDeOutraModalidade }}
+              </td>
+              <td data-label="Na lista de espera" class="table-responsive__num">
+                {{ linha.espera }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
