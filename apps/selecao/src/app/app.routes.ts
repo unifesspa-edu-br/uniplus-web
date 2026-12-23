@@ -4,6 +4,7 @@ import { acessoNegadoGuard, authGuard, permissaoGuard } from '@uniplus/shared-au
 import {
   PERMISSOES_DAS_INSCRICOES_DO_PROCESSO,
   PERMISSOES_DAS_TELAS,
+  PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO,
 } from './acesso/permissoes-das-telas';
 import {
   enderecoAntigoDaListaDeInscricoes,
@@ -79,6 +80,16 @@ export const appRoutes: Routes = [
             (m) => m.DecisaoDasInscricoesPage,
           ),
         data: { breadcrumb: 'Decisão das inscrições' },
+      },
+      {
+        // Antes de `processo-seletivo`: quem consulta a classificação não precisa poder configurar
+        // o processo.
+        path: 'processo-seletivo/:id/classificacao',
+        canActivate: [permissaoGuard(...PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO)],
+        loadChildren: () =>
+          import('./features/classificacao/classificacao.routes').then(
+            (m) => m.CLASSIFICACAO_DO_PROCESSO_ROUTES,
+          ),
       },
       {
         path: 'processo-seletivo',

@@ -61,6 +61,7 @@ export const PERMISSAO = {
   selecao: {
     bancasConsultar: 'selecao:bancas:consultar',
     bancasDesignar: 'selecao:bancas:designar',
+    classificacaoConsultar: 'selecao:classificacao:consultar',
     dadosIdentificadoresConsultar: 'selecao:dados-identificadores:consultar',
     dadosIdentificadoresRevelar: 'selecao:dados-identificadores:revelar',
     dadosInternosConsultar: 'selecao:dados-internos:consultar',
