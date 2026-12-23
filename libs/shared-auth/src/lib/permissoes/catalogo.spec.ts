@@ -114,3 +114,11 @@ it('declara a permissão de manter modelos de documento', () => {
     'configuracao:modelos-documento:manter',
   );
 });
+
+describe('PERMISSAO.ingresso', () => {
+  it('declara a consulta das chamadas e a das convocações', () => {
+    expect([PERMISSAO.ingresso.chamadasConsultar, PERMISSAO.ingresso.convocacoesConsultar]).toEqual(
+      ['ingresso:chamadas:consultar', 'ingresso:convocacoes:consultar'],
+    );
+  });
+});
