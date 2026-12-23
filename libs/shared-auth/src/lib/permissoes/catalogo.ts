@@ -51,6 +51,10 @@ export const PERMISSAO = {
     tiposProcessoConsultar: 'configuracao:tipos-processo:consultar',
     tiposProcessoManter: 'configuracao:tipos-processo:manter',
   },
+  ingresso: {
+    chamadasConsultar: 'ingresso:chamadas:consultar',
+    convocacoesConsultar: 'ingresso:convocacoes:consultar',
+  },
   organizacao: {
     instituicaoManter: 'organizacao:instituicao:manter',
     unidadesManter: 'organizacao:unidades:manter',
