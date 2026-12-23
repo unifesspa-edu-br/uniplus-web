@@ -230,47 +230,12 @@
     <sel-anexos-da-publicacao [envios]="anexos" [desabilitado]="publicando()" />
 
     @if (politica(); as politicaDoCertame) {
-      <section aria-labelledby="pub-politica-titulo" [attr.aria-describedby]="descritoPelaEspera">
-        <h3 id="pub-politica-titulo" class="form-section__title">
-          Política de divulgação do certame
-        </h3>
-        <p class="field__hint" id="pub-politica-dica">
-          Este documento é um resultado. O edital vigente permite que ele mostre apenas os dados dos
-          candidatos listados abaixo. O sistema não lê o conteúdo do PDF: a conferência é de quem
-          publica.
-        </p>
-        <ul
-          class="pub__campos u-list"
-          aria-label="Dados dos candidatos que o documento pode mostrar"
-        >
-          @for (campo of politicaDoCertame.campos; track campo) {
-            <li>{{ campo }}</li>
-          }
-        </ul>
-        @if (politicaDoCertame.justificativa; as justificativa) {
-          <p class="field__hint">Justificativa registrada no edital: {{ justificativa }}</p>
-        }
-        <div class="field" [class.is-error]="erroDoCampo('politicaDeDivulgacaoConfirmada')">
-          <label class="checkbox">
-            <input
-              id="pub-politica"
-              type="checkbox"
-              formControlName="politicaDeDivulgacaoConfirmada"
-              [attr.aria-invalid]="erroDoCampo('politicaDeDivulgacaoConfirmada') ? 'true' : null"
-              [attr.aria-describedby]="
-                erroDoCampo('politicaDeDivulgacaoConfirmada')
-                  ? 'pub-politica-dica pub-politica-erro'
-                  : 'pub-politica-dica'
-              "
-            />
-            <span class="checkbox__box" aria-hidden="true"></span>
-            Confirmo que o documento segue a política de divulgação do certame.
-          </label>
-          @if (erroDoCampo('politicaDeDivulgacaoConfirmada'); as erro) {
-            <span class="field__error" id="pub-politica-erro">{{ erro }}</span>
-          }
-        </div>
-      </section>
+      <sel-politica-de-divulgacao
+        [politica]="politicaDoCertame"
+        [confirmacao]="form.controls.politicaDeDivulgacaoConfirmada"
+        [erro]="erroDoCampo('politicaDeDivulgacaoConfirmada')"
+        [descritoPor]="descritoPelaEspera"
+      />
     }
   </form>
 

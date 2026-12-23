@@ -72,6 +72,7 @@ import {
   tituloDa,
   type ModoDaPublicacao,
 } from './modo-da-publicacao';
+import { PoliticaDeDivulgacaoComponent } from './politica-de-divulgacao.component';
 import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
@@ -101,6 +102,7 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
     SpinnerComponent,
     AnexosDaPublicacaoComponent,
     MotivoDaIndisponibilidadeComponent,
+    PoliticaDeDivulgacaoComponent,
   ],
   providers: [AnexosDoEdital],
   changeDetection: ChangeDetectionStrategy.OnPush,
