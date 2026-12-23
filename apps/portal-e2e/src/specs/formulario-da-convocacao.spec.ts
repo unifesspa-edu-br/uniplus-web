@@ -1,5 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
+import {
+  assertReflowContract,
+  PDF_MINIMO,
+  prepararSeletorDeArquivo,
+  runAxeWcagAA,
+} from '@uniplus/shared-e2e';
 import {
   abrirConvocacaoInexistente,
   abrirFormularioDaConvocacao,
@@ -9,7 +14,16 @@ import {
   COM_PRAZO_NAO_ABERTO,
   comEnvio,
   CURSO_DE_NOME_LONGO,
+  OUTRA_CONVOCACAO,
 } from '../support/convocacao-simulada';
+import {
+  abrirFormularioComDocumentos,
+  DECLARACAO,
+  LAUDO,
+  RESPOSTA_QUE_PEDE_A_DECLARACAO,
+  SECAO_DE_DOCUMENTOS,
+  simularArmazenamento,
+} from '../support/documentos-da-convocacao-simulados';
 import { elementosAlemDaJanela } from '../support/elementos-alem-da-janela';
 import { TITULOS_DAS_SECOES } from '../support/inscricao-para-refluxo';
 
@@ -115,6 +129,51 @@ async function irASecaoSeguintePeloTeclado(page: Page, seguinte: string): Promis
   await avancarComTabAte(page, page.getByRole('button', { name: `Avançar para ${seguinte}` }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 3, name: seguinte })).toBeFocused();
+}
+
+const PDF = { name: 'laudo.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO };
+const SECOES_ATE_OS_DOCUMENTOS = TITULOS_DAS_SECOES.slice(
+  1,
+  TITULOS_DAS_SECOES.indexOf(SECAO_DE_DOCUMENTOS) + 1,
+);
+const arquivosDoLaudo = (page: Page): Locator =>
+  page.getByRole('list', { name: `Arquivos: ${LAUDO}` });
+const botaoDeEnviar = (page: Page, documento: string): Locator =>
+  page.getByRole('button', { name: `Enviar ${documento}` });
+
+const campoDoArquivo = (page: Page, documento: string): Locator =>
+  page
+    .locator('ui-file-upload')
+    .filter({ has: botaoDeEnviar(page, documento) })
+    .locator('input[type="file"]');
+
+/**
+ * Anota no campo se o clique chegou a ele. Separa a falha da tela, que não acionou o campo,
+ * da falha do navegador de teste, que não entregou a escolha do arquivo.
+ */
+async function vigiarOClique(campo: Locator): Promise<void> {
+  await campo.evaluate((elemento) =>
+    elemento.addEventListener('click', () => elemento.setAttribute('data-clicado', 'sim')),
+  );
+}
+
+/** Abre o seletor de arquivos pelo botão em foco e escolhe o laudo. */
+async function escolherOLaudoPeloTeclado(page: Page): Promise<void> {
+  const seletor = prepararSeletorDeArquivo(page);
+  await avancarComTabAte(page, botaoDeEnviar(page, LAUDO));
+  const campo = campoDoArquivo(page, LAUDO);
+  await vigiarOClique(campo);
+  await page.keyboard.press('Enter');
+  await expect(campo, 'o Enter deve acionar o campo de arquivo').toHaveAttribute(
+    'data-clicado',
+    'sim',
+  );
+  await (await seletor).setFiles(PDF);
+}
+
+async function irAosDocumentos(page: Page): Promise<void> {
+  for (const secao of SECOES_ATE_OS_DOCUMENTOS)
+    await page.getByRole('button', { name: `Avançar para ${secao}` }).click();
 }
 
 for (const { estado, resumo, relogio, titulo, texto } of ESTADOS_COM_FORMULARIO) {
@@ -233,4 +292,86 @@ test('sair com alteração não salva pede confirmação', async ({ page }) => {
   await minhasInscricoes.click();
   await dialogo.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page).toHaveURL(/\/inscricao$/);
+});
+
+test('anexa um documento só pelo teclado e salva o rascunho em seguida, em 320 px', async ({
+  page,
+}) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  const guardado = await abrirFormularioComDocumentos(page);
+  await expect(tituloDaPagina(page)).toBeFocused();
+  for (const secao of SECOES_ATE_OS_DOCUMENTOS) await irASecaoSeguintePeloTeclado(page, secao);
+
+  await escolherOLaudoPeloTeclado(page);
+
+  const arquivos = arquivosDoLaudo(page);
+  await expect(arquivos).toContainText('Arquivo 1');
+  await expect(arquivos.getByRole('button', { name: /^Baixar Arquivo 1/ })).toBeVisible({
+    timeout: 15_000,
+  });
+  await conferirAcessibilidadeELargura(page);
+
+  await irASecaoSeguintePeloTeclado(page, TITULOS_DAS_SECOES[7]);
+  await avancarComTabAte(page, respostaFinal(page));
+  await page.keyboard.type('Resposta de exemplo');
+  await avancarComTabAte(page, page.getByRole('button', { name: 'Salvar rascunho', exact: true }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Rascunho salvo', { exact: true })).toBeVisible();
+  expect(guardado.respostas).toMatchObject({ RESPOSTA_FINAL: 'Resposta de exemplo' });
+});
+
+test('com o armazenamento fora do ar, explica, e tentar de novo conclui o envio, em 320 px', async ({
+  page,
+}) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  await abrirFormularioComDocumentos(page);
+  await irAosDocumentos(page);
+  await simularArmazenamento(page, 503);
+  await escolherOLaudoPeloTeclado(page);
+
+  const tentarNovamente = arquivosDoLaudo(page).getByRole('button', { name: /^Tentar novamente/ });
+  await expect(tentarNovamente).toBeVisible();
+  await conferirAcessibilidadeELargura(page);
+
+  await simularArmazenamento(page);
+  await tentarNovamente.click();
+  await expect(arquivosDoLaudo(page)).toContainText('Arquivo 1');
+});
+
+test('remover o arquivo de quem tem duas convocações pede confirmação, só pelo teclado', async ({
+  page,
+}) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  await abrirFormularioComDocumentos(page, [OUTRA_CONVOCACAO]);
+  await irAosDocumentos(page);
+  await escolherOLaudoPeloTeclado(page);
+  const remover = arquivosDoLaudo(page).getByRole('button', { name: /^Remover Arquivo 1/ });
+  await expect(remover).toBeVisible();
+
+  await remover.focus();
+  await page.keyboard.press('Enter');
+  const dialogo = page.getByRole('dialog', { name: 'Remover o arquivo?' });
+  await expect(dialogo).toContainText('Este arquivo vale para todas as suas convocações.');
+  await conferirAcessibilidadeELargura(page);
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+  await expect(remover).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await avancarComTabAte(page, dialogo.getByRole('button', { name: 'Remover arquivo' }));
+  await page.keyboard.press('Enter');
+  await expect(arquivosDoLaudo(page)).toHaveCount(0);
+  await expect(botaoDeEnviar(page, LAUDO)).toBeFocused();
+});
+
+test('a lista de documentos muda conforme a resposta, antes de salvar', async ({ page }) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  const guardado = await abrirFormularioComDocumentos(page);
+  await responderNaUltimaSecao(page, RESPOSTA_QUE_PEDE_A_DECLARACAO);
+  await page.getByRole('button', { name: `Voltar para ${SECAO_DE_DOCUMENTOS}` }).click();
+
+  await expect(botaoDeEnviar(page, LAUDO)).toBeVisible();
+  await expect(botaoDeEnviar(page, DECLARACAO)).toBeVisible();
+  expect(guardado.respostas).toEqual({});
+  await conferirAcessibilidadeELargura(page);
 });
