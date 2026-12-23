@@ -151,17 +151,18 @@ export class ListaDeInscricoesPorCursor<T = InscricaoDoProcessoDto> {
   }
 
   proximaPagina(): void {
-    const proximo = this.cursores().proximo;
-    if (proximo === null) return;
-    this.recomecou.set(false);
-    this.pagina.set({ cursor: proximo, direction: 'next' });
+    this.navegar(this.cursores().proximo, 'next');
   }
 
   paginaAnterior(): void {
-    const anterior = this.cursores().anterior;
-    if (anterior === null) return;
+    this.navegar(this.cursores().anterior, 'prev');
+  }
+
+  /** Outro clique com a leitura em andamento cancelaria o pedido para enviar um igual. */
+  private navegar(cursor: Cursor | null, direction: CursorPagina['direction']): void {
+    if (cursor === null || this.carregando()) return;
     this.recomecou.set(false);
-    this.pagina.set({ cursor: anterior, direction: 'prev' });
+    this.pagina.set({ cursor, direction });
   }
 
   /** O cursor carrega a janela antiga: trocar o limite recomeça da primeira página. */
