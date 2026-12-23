@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ItemDaClassificacao } from '@uniplus/shared-data/selecao';
-import { recusaVista } from '../../../envio-de-comando/causas-da-recusa';
+import {
+  SOMENTE_AS_MENSAGENS_DA_API,
+  recusaVista,
+} from '../../../envio-de-comando/causas-da-recusa';
 import type { RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
 import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { CAUSAS_DA_PENDENCIA, causaDaRecusaDoCalculo } from '../causas-da-pendencia';
-
-const MENSAGENS_DA_API = { prefixos: [], textos: {} };
 
 /**
  * A recusa do pedido de cálculo: todas as causas, na ordem da API, e um caminho para as
@@ -36,7 +37,9 @@ export class RecusaDoCalculoComponent {
   readonly recusa = input.required<RecusaDoComando | null>();
   readonly item = input.required<ItemDaClassificacao>();
 
-  protected readonly vista = computed(() => recusaVista(this.recusa(), {}, MENSAGENS_DA_API));
+  protected readonly vista = computed(() =>
+    recusaVista(this.recusa(), {}, SOMENTE_AS_MENSAGENS_DA_API),
+  );
 
   protected readonly atalhos = computed(() => {
     const causas = this.vista()

@@ -15,6 +15,9 @@ export interface TabelaDeRecusas {
   readonly textos: Readonly<Record<string, string>>;
 }
 
+/** Para quem mostra as mensagens da API como vieram, sem texto próprio. */
+export const SOMENTE_AS_MENSAGENS_DA_API: TabelaDeRecusas = { prefixos: [], textos: {} };
+
 function sufixoDoCodigo(codigo: string, tabela: TabelaDeRecusas): string {
   const prefixo = tabela.prefixos.find((p) => codigo.startsWith(p));
   return prefixo === undefined ? codigo : codigo.slice(prefixo.length);
