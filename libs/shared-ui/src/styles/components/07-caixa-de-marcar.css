@@ -48,7 +48,8 @@
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) translate(-1px, -1px);
 }
-/* Estado misto ("marcar todos" com parte dos itens marcados): traço em vez de marca. */
+/* Estado misto ("marcar todos" com parte dos itens marcados): traço em vez de marca. O traço é
+   borda, e não fundo, para continuar visível no contraste forçado. */
 .checkbox input:indeterminate ~ .checkbox__box {
   background: var(--color-primary);
   border-color: var(--color-primary);
@@ -56,8 +57,7 @@
 .checkbox input:indeterminate ~ .checkbox__box::after {
   content: '';
   width: 10px;
-  height: 2px;
-  background: var(--color-neutral-0);
+  border-top: 2px solid var(--color-neutral-0);
 }
 .radio input:checked ~ .radio__dot {
   border-color: var(--color-primary);
@@ -72,4 +72,7 @@
 .checkbox input:focus-visible ~ .checkbox__box,
 .radio input:focus-visible ~ .radio__dot {
   box-shadow: var(--focus-ring);
+  /* O contraste forçado apaga a sombra e pinta este contorno, transparente fora dele. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
