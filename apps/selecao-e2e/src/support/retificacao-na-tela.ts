@@ -134,9 +134,9 @@ export async function conferirTelaDePublicacoes(pagina: Page): Promise<void> {
   ).toBeVisible();
   await expect(
     pagina
-      .getByRole('status')
+      .locator('#retificacao-enviada:focus')
       .filter({ hasText: 'Retificação enviada. A versão nova está publicada.' }),
-  ).toBeVisible();
+  ).toBeInViewport();
   await pagina.getByRole('link', { name: 'Ver Publicações', exact: true }).click();
   await expect(pagina).toHaveURL(/\/publicacoes$/);
   await expect(pagina.getByRole('heading', { name: 'Publicações' })).toBeVisible();

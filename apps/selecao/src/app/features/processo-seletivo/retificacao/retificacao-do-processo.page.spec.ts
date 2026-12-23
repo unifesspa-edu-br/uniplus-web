@@ -139,10 +139,10 @@ describe('RetificacaoDoProcessoPage', () => {
     expect(botao('Descartar alterações')?.getAttribute('aria-disabled')).toBe('false');
   });
 
-  it('disponibiliza o descarte quando há escolha de preenchimento em andamento', async () => {
+  it('disponibiliza o descarte quando a pessoa tem escolha de preenchimento em andamento', async () => {
     await responder(PROCESSO_ID, PUBLICADO, 'Medicina 2027');
     const escolha = fixture.debugElement.injector.get(PreenchimentoDasVagasDaRetificacao);
-    vi.spyOn(escolha, 'temEscolhaEmAndamento').mockReturnValue(true);
+    vi.spyOn(escolha, 'temEscolhaDaPessoa').mockReturnValue(true);
     edicao().aplicar((d) => definirNome(d, 'Medicina 2028'));
     fixture.detectChanges();
     edicao().descartar();

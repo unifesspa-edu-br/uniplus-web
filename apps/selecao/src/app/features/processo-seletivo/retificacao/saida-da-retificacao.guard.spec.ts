@@ -10,6 +10,7 @@ import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-va
 const permitido = signal(true);
 const envio = signal('parado');
 const alterada = signal(false);
+const arquivoCompleto = signal(false);
 const faltas = signal<readonly string[]>([]);
 const ato = signal(false);
 const arquivos = signal(false);
@@ -21,6 +22,7 @@ describe('Saída da retificação', () => {
     permitido.set(true);
     envio.set('parado');
     alterada.set(false);
+    arquivoCompleto.set(false);
     faltas.set([]);
     ato.set(false);
     arquivos.set(false);
@@ -31,7 +33,7 @@ describe('Saída da retificação', () => {
         SaidaDaRetificacao,
         {
           provide: PreenchimentoDasVagasDaRetificacao,
-          useValue: { temEscolhaEmAndamento: () => false },
+          useValue: { temEscolhaDaPessoa: () => false, propostaDaTela: () => null },
         },
         { provide: ConfirmacaoDeSaida, useValue: { confirmar } },
         { provide: PermissaoDeEnviarARetificacao, useValue: { podeEnviar: permitido } },
@@ -40,7 +42,8 @@ describe('Saída da retificação', () => {
           useValue: {
             envio: { estado: () => ({ estado: envio() }) },
             edicao: {
-              alterada,
+              arquivoCompleto,
+              alteradaAlemDe: () => alterada(),
               faltasDasDatas: faltas,
               entradasInvalidas: { temAlguma: () => false },
             },
@@ -60,10 +63,11 @@ describe('Saída da retificação', () => {
     expect(saida.confirmar()).toBe(true);
     expect(confirmar).not.toHaveBeenCalled();
   });
-  it.each(['data', 'incompleta', 'ato', 'arquivo', 'ciclo', 'enviando'])(
+  it.each(['data', 'configuração do arquivo', 'incompleta', 'ato', 'arquivo', 'ciclo', 'enviando'])(
     'pergunta quando há %s',
     (caso) => {
       if (caso === 'data') alterada.set(true);
+      if (caso === 'configuração do arquivo') arquivoCompleto.set(true);
       if (caso === 'incompleta') faltas.set(['inicio']);
       if (caso === 'ato') ato.set(true);
       if (caso === 'arquivo') arquivos.set(true);

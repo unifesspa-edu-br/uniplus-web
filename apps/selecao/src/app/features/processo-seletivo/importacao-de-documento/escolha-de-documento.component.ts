@@ -13,7 +13,7 @@ import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
-      class="btn btn--secondary"
+      class="btn btn--secondary btn--quebrar-linha"
       type="button"
       [disabled]="bloqueada()"
       [attr.aria-disabled]="indisponivel()"

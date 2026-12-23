@@ -1,0 +1,28 @@
+.carga,
+.carga__opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.carga {
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+.carga__opcao .form-section__title,
+.carga > .form-section__title {
+  margin: 0;
+}
+
+.carga > .carga__opcao {
+  margin: 0;
+  max-width: 100%;
+}
+
+sel-escolha-de-documento,
+sel-resumo-do-arquivo {
+  display: block;
+  max-width: 100%;
+}

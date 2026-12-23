@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
@@ -13,6 +13,7 @@ import {
   montarPagina,
   iniciarPagina,
   responderAndamento,
+  responderLeitura,
   rotaDaConfiguracao,
   rotaDoProcesso,
   tick,
@@ -139,4 +140,31 @@ it('mantém o sucesso e apresenta a falha da releitura', async () => {
   expect(tela().textContent).toContain('Não foi possível carregar a versão vigente');
   expect(tela().querySelector('sel-consulta-da-versao-publicada')).toBeNull();
   expect(tela().textContent).not.toContain('Enviar retificação');
+});
+
+it('mostra a conclusão antes da versão publicada, com foco e rolagem, dita uma vez só', async () => {
+  const rolar = vi.fn();
+  Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: rolar });
+  document.body.append(tela());
+  onTestFinished(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    tela().remove();
+  });
+  preencher();
+  await confirmar();
+  pedido().flush(null, { status: 204, statusText: 'No Content' });
+  await atualizar();
+  const conclusao = tela().querySelector('#retificacao-enviada');
+  expect(document.activeElement).toBe(conclusao);
+  expect(rolar.mock.contexts.at(-1)).toBe(conclusao);
+
+  responderLeitura(http, PROCESSO_ID, documentoDaVersao('Versão nova', 4));
+  await atualizar();
+  expect(document.activeElement).toBe(conclusao);
+  const consulta = tela().querySelector('sel-consulta-da-versao-publicada') as Element;
+  expect(conclusao?.compareDocumentPosition(consulta)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  const mensagem = 'Retificação enviada. A versão nova está publicada.';
+  expect(tela().textContent?.split(mensagem)).toHaveLength(2);
+  expect(conclusao?.closest('[role], [aria-live]')).toBeNull();
+  expect(conclusao?.querySelector('[role], [aria-live]')).toBeNull();
 });

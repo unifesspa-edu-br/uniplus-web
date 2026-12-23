@@ -1,10 +1,16 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { EscolhaDeDocumentoComponent } from '../../importacao-de-documento/escolha-de-documento.component';
+import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
+import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { CatalogoDeFases } from '../../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { baseDaRetificacao } from '../retificacao.testing';
+import { NomesDoArquivo } from './nomes-do-arquivo.service';
 import { CarregarConfiguracaoPreparadaComponent } from './carregar-configuracao-preparada.component';
 
 const arquivo: DocumentoDaConfiguracao = {
@@ -13,6 +19,7 @@ const arquivo: DocumentoDaConfiguracao = {
   identificacao: { nome: 'Processo Exemplo', identificadorLegivel: 'processo-exemplo' },
   etapas: [{ chave: 'do-arquivo' }],
 };
+const leituraConcluida = { erro: signal(null), carregando: signal(false) };
 const publicado = {
   ...arquivo,
   versao: 3,
@@ -28,7 +35,17 @@ describe('Substituição da configuração pelo arquivo', () => {
     aplicado.mockClear();
     TestBed.configureTestingModule({
       imports: [CarregarConfiguracaoPreparadaComponent],
-      providers: [RetificacaoEmEdicao],
+      providers: [
+        RetificacaoEmEdicao,
+        NomesDoArquivo,
+        { provide: CatalogoDasOpcoesDoRecurso, useValue: leituraConcluida },
+        { provide: CatalogoDeFases, useValue: { ...leituraConcluida, fases: signal([]) } },
+        { provide: CatalogoDeBancas, useValue: { ...leituraConcluida, bancas: signal([]) } },
+        {
+          provide: CatalogoDeDocumentos,
+          useValue: { ...leituraConcluida, tiposDocumento: signal([]) },
+        },
+      ],
     });
     edicao = TestBed.inject(RetificacaoEmEdicao);
     edicao.abrir({ ...baseDaRetificacao(), documento: publicado });
@@ -80,7 +97,9 @@ describe('Substituição da configuração pelo arquivo', () => {
   it('avisa os blocos publicados que o arquivo não traz, sem recusar', () => {
     const { tela, carregar } = montar();
     carregar(JSON.stringify(arquivo));
-    const blocos = [...tela.querySelectorAll('li')].map((item) => item.textContent?.trim());
+    const blocos = [...tela.querySelectorAll('.resumo-do-arquivo > ul li')].map((item) =>
+      item.textContent?.trim(),
+    );
     expect(blocos).toEqual(['Ordem de remanejamento']);
   });
 

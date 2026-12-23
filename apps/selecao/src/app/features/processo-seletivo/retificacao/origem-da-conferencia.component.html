@@ -1,4 +1,8 @@
-<fieldset [disabled]="consulta()" [attr.aria-describedby]="identificador() + '-recusas'">
+<fieldset
+  class="min-w-0"
+  [disabled]="consulta()"
+  [attr.aria-describedby]="identificador() + '-recusas'"
+>
   <legend>Origem dos dados conferidos</legend>
   <input
     type="radio"
@@ -19,6 +23,7 @@
   @if (tipo() === 'fase') {
     <label [for]="identificador() + '-selecao'">Fase que fornece os dados para a conferência</label>
     <select
+      class="select"
       #fase
       [id]="identificador() + '-selecao'"
       [attr.data-ordem-da-recusa]="recusasDaOrigem()[0]?.ordem ?? null"
@@ -36,6 +41,7 @@
       >Etapa que fornece os dados para a conferência</label
     >
     <select
+      class="select"
       #produtora
       [id]="identificador() + '-selecao'"
       [attr.data-ordem-da-recusa]="recusasDaOrigem()[0]?.ordem ?? null"

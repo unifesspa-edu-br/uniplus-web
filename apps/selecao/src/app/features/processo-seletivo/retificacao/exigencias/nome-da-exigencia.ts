@@ -54,11 +54,15 @@ export function nomeDoDocumento(partes: PartesDoNomeDaExigencia): string {
 }
 
 export function nomeCompletoDaExigencia(partes: PartesDoNomeDaExigencia): string {
-  return `${nomeDoDocumento(partes)} — fase ${partes.fase}`;
+  return `${nomeDoDocumento(partes)} — ${faseNoTexto(partes)}`;
 }
 
 export function nomeDaExigenciaParaAcao(partes: PartesDoNomeDaExigencia): string {
-  return `${nomeDoDocumento(partes)} da fase ${partes.fase}`;
+  return `${nomeDoDocumento(partes)} da ${faseNoTexto(partes)}`;
+}
+
+function faseNoTexto({ fase }: PartesDoNomeDaExigencia): string {
+  return fase === FASE_SEM_NOME_INFORMADO ? 'fase sem nome informado' : `fase ${fase}`;
 }
 
 function nomeDoTipo(

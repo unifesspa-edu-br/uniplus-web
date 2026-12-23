@@ -1,0 +1,37 @@
+import { HttpHeaders } from '@angular/common/http';
+import type { Provider } from '@angular/core';
+import { apiOk } from '@uniplus/shared-core/http';
+import {
+  CategoriasDocumentoApi,
+  TiposBancaApi,
+  TiposDeFaseApi,
+  TiposDocumentoApi,
+} from '@uniplus/shared-data/configuracao';
+import { OpcoesDoRecursoApi } from '@uniplus/shared-data/selecao';
+import { of } from 'rxjs';
+
+const resposta = (itens: readonly object[]) => () => of(apiOk(itens, 200, new HttpHeaders()));
+
+const SEM_OPCOES_DO_RECURSO: Provider = {
+  provide: OpcoesDoRecursoApi,
+  useValue: {
+    listarUnidadesDePrazo: resposta([]),
+    listarEfeitosSuspensivos: resposta([]),
+    listarQuemPodeRecorrer: resposta([]),
+    listarGuardasDaVaga: resposta([]),
+  },
+};
+
+type CadastrosComNome = Partial<Record<'fases' | 'bancas' | 'documentos', readonly object[]>>;
+
+/** Os cadastros que dão nome às partes do arquivo, já respondidos. */
+export function catalogosDosNomes(cadastros: CadastrosComNome = {}): Provider[] {
+  const { fases = [], bancas = [], documentos = [] } = cadastros;
+  return [
+    { provide: TiposDeFaseApi, useValue: { listar: resposta(fases) } },
+    { provide: TiposBancaApi, useValue: { listar: resposta(bancas) } },
+    { provide: TiposDocumentoApi, useValue: { listar: resposta(documentos) } },
+    { provide: CategoriasDocumentoApi, useValue: { listar: resposta([]) } },
+    SEM_OPCOES_DO_RECURSO,
+  ];
+}
