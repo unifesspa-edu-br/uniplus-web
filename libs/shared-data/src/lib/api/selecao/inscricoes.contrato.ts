@@ -14,7 +14,9 @@ export type OcorrenciaDeGrupoInscricaoInput = Omit<
   'respostas'
 > & { readonly respostas: RespostasDaInscricao | null };
 
-type GruposDaInscricao = Readonly<Record<string, readonly OcorrenciaDeGrupoInscricaoInput[]>>;
+export type GruposDaInscricao = Readonly<
+  Record<string, readonly OcorrenciaDeGrupoInscricaoInput[]>
+>;
 
 export type AceiteDeTermoInput = Schemas['AceiteDeTermoInput'];
 

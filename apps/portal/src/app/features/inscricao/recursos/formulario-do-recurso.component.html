@@ -1,0 +1,129 @@
+@if (leitura.partida(); as partida) {
+  @if (leitura.decisoesContestaveis().length > 0) {
+    <ptl-decisoes-do-recurso
+      [jaContestadas]="leitura.decisoesJaContestadas()"
+      [marcaveis]="leitura.decisoesMarcaveis()"
+      [marcadas]="marcadas()"
+      [recusas]="envio.recusasDasDecisoes()"
+      [bloqueadas]="enviando()"
+      (marcadasChange)="marcar($event)"
+    />
+  }
+  <fieldset
+    class="recurso-formulario"
+    [attr.aria-describedby]="
+      envio.aceitaEnvio() ? 'recurso-aviso-de-perda recurso-aviso-de-alteracao' : null
+    "
+    [disabled]="enviando()"
+  >
+    <legend><h2 class="recurso-formulario__titulo">Seu recurso</h2></legend>
+    @if (envio.aceitaEnvio()) {
+      <p id="recurso-aviso-de-perda">
+        Seu texto só fica guardado depois que você enviar o recurso. Se a sessão terminar antes
+        disso, ele se perde. Se preferir, escreva em outro programa e cole aqui.
+      </p>
+      <p id="recurso-aviso-de-alteracao">Você pode enviar agora e alterar até o fim do prazo.</p>
+    }
+    <ptl-orientacao-da-sessao-encerrada />
+    <insc-formulario-do-candidato
+      idBase="recurso"
+      apresentacaoDosPassos="lateral"
+      apresentacaoDoTextoLivre="varias-linhas"
+      [formulario]="partida.formulario.formulario"
+      [noProcesso]="partida.formulario"
+      [inicial]="partida.inicial"
+      [municipiosGravados]="partida.municipiosGravados"
+      [termosAceitosIniciais]="partida.termosAceitos"
+      [documentos]="SEM_LISTA_DE_DOCUMENTOS"
+      [semDocumentos]="semDocumentos"
+      [errosDoServidor]="envio.errosDoServidor()"
+      [passoDaRecusa]="recusaForaDoFormulario()"
+      [concluirNaUltimaSecao]="false"
+      [exigirSecaoValida]="true"
+      [envio]="dia.envio()"
+    />
+  </fieldset>
+
+  <section class="recurso-envio" aria-labelledby="recurso-envio-titulo">
+    <h2 #tituloDoEnvio id="recurso-envio-titulo" class="recurso-formulario__titulo" tabindex="-1">
+      Envio do recurso
+    </h2>
+    @if (envio.recusaGeral(); as recusa) {
+      <ui-alert variant="danger" [heading]="recusa.titulo" [dynamic]="false">{{
+        recusa.texto
+      }}</ui-alert>
+    }
+    @if (envio.aviso(); as aviso) {
+      @switch (aviso.tipo) {
+        @case ('versaoGravada') {
+          <ui-alert variant="warning" [heading]="aviso.titulo" [dynamic]="false">
+            <p>{{ aviso.texto }}</p>
+            <a [routerLink]="caminhoDaVersao(aviso.versao)" target="_blank" rel="noopener">
+              Ver a versão {{ aviso.versao }} (abre em outra aba)
+            </a>
+          </ui-alert>
+        }
+        @case ('semConferencia') {
+          <ui-alert variant="warning" [heading]="aviso.titulo" [dynamic]="false">
+            <p [id]="ID_DO_AVISO">{{ aviso.texto }}</p>
+            <button
+              alertaAcoes
+              type="button"
+              class="btn btn--secondary btn--sm"
+              (click)="tentarConferirDeNovo()"
+            >
+              Tentar de novo
+            </button>
+          </ui-alert>
+        }
+        @case ('encerrado') {
+          <div
+            #encerramento
+            role="group"
+            [attr.aria-label]="aviso.titulo"
+            [attr.aria-describedby]="ID_DO_AVISO"
+            tabindex="-1"
+          >
+            <ui-alert variant="danger" [heading]="aviso.titulo" [dynamic]="false">
+              <div [id]="ID_DO_AVISO">
+                <p>{{ aviso.texto }}</p>
+                @if (aviso.outrasRecusas.length > 0) {
+                  <p>O envio também foi recusado por:</p>
+                  <ul class="u-list">
+                    @for (recusa of aviso.outrasRecusas; track $index) {
+                      <li>{{ recusa }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            </ui-alert>
+          </div>
+        }
+      }
+    }
+    @if (envio.recebido(); as recebido) {
+      <ui-alert variant="success" heading="Recurso recebido" [dynamic]="false">
+        <p>{{ textoDoEnvioRecebido(recebido) }}</p>
+        <a [routerLink]="caminhoDaVersao(recebido.recibo.versao)">Ver o comprovante</a>
+      </ui-alert>
+    }
+    @if (envio.aceitaEnvio()) {
+      @if (naUltimaSecao()) {
+        <button
+          type="button"
+          class="btn recurso-envio__botao"
+          [uiIndisponivelPeloMotivo]="idDoMotivo()"
+          [attr.aria-busy]="enviando() ? 'true' : null"
+          (click)="enviar()"
+        >
+          {{ textoDoBotao() }}
+        </button>
+      } @else {
+        <p>O botão de enviar aparece na última seção do formulário.</p>
+      }
+    }
+    <p [id]="ID_DO_ANDAMENTO" role="status">
+      {{ envio.operacao() === null ? '' : envio.motivoDaIndisponibilidade() }}
+    </p>
+  </section>
+}

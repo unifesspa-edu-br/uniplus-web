@@ -1,0 +1,29 @@
+<h2 class="recurso-titulo" tabindex="-1">Recurso que vale</h2>
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar o recurso enviado"
+  [leitura]="leitura.acompanhamento"
+/>
+@if (leitura.recusa(); as motivo) {
+  <ui-alert variant="danger" heading="O recurso enviado não está disponível">{{ motivo }}</ui-alert>
+} @else if (leitura.dado(); as enviado) {
+  <ptl-recibo-do-recurso [comprovante]="enviado.comprovante" />
+  <h3 class="card__title">Código de verificação</h3>
+  <ui-codigo-de-verificacao [codigo]="enviado.comprovante.codigoDeVerificacao" />
+  <a class="btn recurso-voltar" [routerLink]="caminhoDoComprovante()"
+    >Ver e imprimir o comprovante</a
+  >
+
+  <h2 class="recurso-titulo">Versões enviadas</h2>
+  <ul class="u-list">
+    @for (item of versoes(); track item.versao) {
+      <li>
+        <a [routerLink]="item.caminho">Versão {{ item.versao }}</a
+        >, enviada em {{ item.enviadaEm }}{{ item.vale ? ' (é a que vale)' : '' }}
+      </li>
+    }
+  </ul>
+} @else if (!leitura.acompanhamento.visivel()) {
+  <div class="recurso-carregando" [uiIndicadorDaLeitura]="leitura.acompanhamento" aria-busy="true">
+    <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando o recurso enviado...
+  </div>
+}

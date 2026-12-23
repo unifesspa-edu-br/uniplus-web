@@ -25,6 +25,7 @@ import { StepsComponent } from '@uniplus/shared-ui/components';
 import { anuncioDosCampos } from './anuncios-do-formulario';
 import { proximoAviso, RegiaoDeAvisoComponent } from '@uniplus/shared-ui/components';
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
+import { type ApresentacaoDoTextoLivre } from './controle-do-campo';
 import {
   ConferenciaDasSecoes,
   type AvisosDaTela,
@@ -181,6 +182,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
    * tela estreita vira a barra da seção atual e o diálogo com a lista.
    */
   readonly apresentacaoDosPassos = input<'chips' | 'lateral'>('chips');
+  /** Onde o texto livre se escreve; várias linhas é para quem pede resposta longa, como o recurso. */
+  readonly apresentacaoDoTextoLivre = input<ApresentacaoDoTextoLivre>('uma-linha');
   /** A simulação a cada mudança: as respostas, as ocorrências, as seções concluídas e os pressupostos. */
   readonly simulacaoChange = output<SimulacaoDoFormulario>();
   /** O avanço que o passo prefixado, ainda não concluído, barrou: quem hospeda o leva ao que falta. */

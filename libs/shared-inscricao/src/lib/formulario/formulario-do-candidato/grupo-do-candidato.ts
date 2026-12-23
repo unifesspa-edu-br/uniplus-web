@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
+import { type ApresentacaoDoTextoLivre } from './controle-do-campo';
 import { type CampoNoPasso, type GrupoNoPasso } from './passos-do-formulario';
 import {
   type OcorrenciaNaTela,
@@ -89,6 +90,7 @@ import {
               [respostaDaUf]="respostaDaUf(campo, ocorrencia.respostas)"
               [mostrarPendencia]="mostrarPendencia()"
               [diaDoEnvio]="diaDoEnvio()"
+              [apresentacaoDoTextoLivre]="apresentacaoDoTextoLivre()"
               [erroDoServidor]="
                 mensagemDosErros(
                   errosParaExibir(),
@@ -189,6 +191,7 @@ export class GrupoDoCandidatoComponent {
   readonly mostrarPendencia = input<boolean>(false);
   /** O dia do envio, `AAAA-MM-DD`, que os campos de data usam para dizer os limites. */
   readonly diaDoEnvio = input<string | null>(null);
+  readonly apresentacaoDoTextoLivre = input<ApresentacaoDoTextoLivre>('uma-linha');
   /** As recusas do servidor dentro do grupo: as do grupo, as de uma ocorrência e as de um campo dela. */
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
 

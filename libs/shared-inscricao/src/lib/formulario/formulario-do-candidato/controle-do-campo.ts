@@ -1,3 +1,5 @@
+import type { CampoApresentado } from './formulario-do-candidato.model';
+
 /** Acima disto, a escolha única vira lista suspensa em vez de botões de opção. */
 const MAXIMO_DE_OPCOES_EM_BOTOES = 6;
 
@@ -5,6 +7,7 @@ const MAXIMO_DE_OPCOES_EM_BOTOES = 6;
 export type ControleDoCampo =
   | 'fixa'
   | 'texto'
+  | 'texto-em-varias-linhas'
   | 'numero'
   | 'data'
   | 'booleano'
@@ -14,6 +17,9 @@ export type ControleDoCampo =
   | 'lista'
   | 'codigo'
   | 'codigos';
+
+/** Como quem hospeda o formulário quer a resposta de texto livre. */
+export type ApresentacaoDoTextoLivre = 'uma-linha' | 'varias-linhas';
 
 const CONTROLE_PELO_TIPO: Readonly<Record<string, Exclude<ControleDoCampo, 'fixa'>>> = {
   SIM_OU_NAO: 'booleano',
@@ -47,4 +53,21 @@ function controleDaEscolhaUnica(escolha: {
 }): 'codigo' | 'lista' | 'escolha' {
   if (escolha.semValoresConhecidos) return 'codigo';
   return escolha.opcoes > MAXIMO_DE_OPCOES_EM_BOTOES ? 'lista' : 'escolha';
+}
+
+/**
+ * O texto livre que quem hospeda pede em várias linhas. O campo com confirmação segue em uma linha: a
+ * confirmação é uma entrada de uma linha só, que perde a quebra de linha.
+ */
+export function controleDaApresentacao(
+  controle: Exclude<ControleDoCampo, 'fixa'>,
+  campo: Pick<CampoApresentado, 'formato' | 'apresentacao'>,
+  apresentacao: ApresentacaoDoTextoLivre,
+): Exclude<ControleDoCampo, 'fixa'> {
+  const emVariasLinhas =
+    apresentacao === 'varias-linhas' &&
+    controle === 'texto' &&
+    campo.formato?.codigo === 'LIVRE' &&
+    !campo.apresentacao.pedirConfirmacao;
+  return emVariasLinhas ? 'texto-em-varias-linhas' : controle;
 }

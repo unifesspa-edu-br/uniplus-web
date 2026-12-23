@@ -1,0 +1,44 @@
+<a class="btn btn--tertiary btn--sm recurso-voltar" [routerLink]="caminhoDosRecursos()">
+  <span aria-hidden="true">←</span> Voltar aos recursos
+</a>
+<ui-page-header [heading]="titulo()" [level]="1" />
+
+<ui-regiao-de-aviso [aviso]="envio.anuncio.aviso()" />
+<ptl-confirmacao-de-saida
+  [alterada]="temConteudoNaoEnviado()"
+  titulo="Sair sem enviar o recurso?"
+  mensagem="O que você escreveu e não enviou será perdido."
+  rotuloDeFicar="Continuar no recurso"
+/>
+
+<ui-falha-de-leitura titulo="Não foi possível abrir o recurso" [leitura]="acompanhamento" />
+@if (recusa(); as motivo) {
+<ui-alert variant="danger" heading="Não foi possível abrir o recurso">{{ motivo }}</ui-alert>
+} @switch (leitura.estado()) { @case ('carregando') { @if (!acompanhamento.visivel()) {
+<div class="recurso-carregando" [uiIndicadorDaLeitura]="acompanhamento" aria-busy="true">
+  <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando o recurso...
+</div>
+} } @case ('pronto') {
+<ui-lista-de-dados>
+  <ng-template uiDado rotulo="Resultado" [valor]="leitura.resultado()?.tipoNome" />
+  <ng-template uiDado rotulo="Prazo do recurso" [valor]="leitura.fimDoPrazo()" />
+  @if (leitura.partida() && versaoGravada(); as versao) {
+  <ng-template uiDado [rotulo]="rotuloDaVersao()">
+    Versão {{ versao.numero }}, enviada em {{ versao.enviadaEm }}. @if (envio.versaoPorConferir()) {
+    <span>Pode haver uma versão mais recente.</span>
+    }
+    <a [routerLink]="versao.caminho" target="_blank" rel="noopener">
+      Ver o comprovante (abre em outra aba)
+    </a>
+  </ng-template>
+  }
+</ui-lista-de-dados>
+@if (leitura.partida()) {
+<ptl-formulario-do-recurso />
+} @else { @if (leitura.avisoDeSoLeitura(); as motivo) {
+<ui-alert variant="info" heading="Este recurso só pode ser consultado" [dynamic]="false"
+  >{{ motivo }}</ui-alert
+>
+} @if (leitura.identificacao(); as identificacao) { @if (versaoGravada(); as versao) {
+<ptl-recurso-enviado [identificacao]="identificacao" [versao]="versao.numero" />
+} } } } }

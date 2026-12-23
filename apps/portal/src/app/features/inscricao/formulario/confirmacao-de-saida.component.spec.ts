@@ -46,4 +46,22 @@ describe('confirmação de saída', () => {
     expect(await resultado).toBe(true);
     fixture.destroy();
   });
+
+  it('sem textos informados, fala da inscrição; com eles, usa os de quem a mostra', () => {
+    const fixture = TestBed.createComponent(ConfirmacaoDeSaidaComponent);
+    fixture.detectChanges();
+    const dialogo = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    expect(dialogo.textContent).toContain('Sair da inscrição?');
+    expect(dialogo.textContent).toContain('Continuar na inscrição');
+
+    fixture.componentRef.setInput('titulo', 'Sair sem enviar o recurso?');
+    fixture.componentRef.setInput('mensagem', 'O texto será perdido.');
+    fixture.componentRef.setInput('rotuloDeFicar', 'Continuar no recurso');
+    fixture.detectChanges();
+
+    expect(dialogo.textContent).toContain('Sair sem enviar o recurso?');
+    expect(dialogo.textContent).toContain('O texto será perdido.');
+    expect(dialogo.textContent).toContain('Continuar no recurso');
+    expect(dialogo.textContent).not.toContain('inscrição');
+  });
 });

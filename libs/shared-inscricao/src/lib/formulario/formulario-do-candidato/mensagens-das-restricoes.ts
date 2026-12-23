@@ -7,7 +7,12 @@ import {
 } from '../codigos-do-contrato';
 import { lerLimiteDeData } from './interpretador/leitura-da-restricao';
 import type { ItemDasRegras, RestricaoDasRegras } from './interpretador/regras-do-formulario';
-import { diaDoLimite, FAIXA_DE_DATA } from './interpretador/restricoes';
+import {
+  diaDoLimite,
+  FAIXA_DE_DATA,
+  TAMANHO_TEXTO,
+  tamanhoDoTexto,
+} from './interpretador/restricoes';
 
 const numeroBr = (valor: number): string => valor.toLocaleString('pt-BR');
 
@@ -42,6 +47,19 @@ export function textoDosLimitesDeData(limites: LimitesDeData | null): string | n
   if (limites?.maximo) return `Informe uma data até ${dia(limites.maximo)}.`;
   if (limites?.minimo) return `Informe uma data a partir de ${dia(limites.minimo)}.`;
   return null;
+}
+
+/** Quantos caracteres o texto ainda admite, ou quantos passam do máximo; nulo sem máximo declarado. */
+export function textoDosCaracteresRestantes(
+  regra: ItemDasRegras | null,
+  texto: string,
+): string | null {
+  const maximo = regra?.regras.restricoes?.find((r) => r.tipo === TAMANHO_TEXTO)?.maximo ?? null;
+  if (maximo === null) return null;
+  const restantes = maximo - tamanhoDoTexto(texto);
+  return restantes < 0
+    ? `Caracteres acima do limite: ${numeroBr(-restantes)} (máximo de ${numeroBr(maximo)}).`
+    : `Caracteres restantes: ${numeroBr(restantes)} de ${numeroBr(maximo)}.`;
 }
 
 /** A mensagem de cada restrição que a resposta viola, montada com os limites que a regra declara. */

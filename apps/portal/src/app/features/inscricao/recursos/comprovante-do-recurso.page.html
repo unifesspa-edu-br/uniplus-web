@@ -1,0 +1,72 @@
+<ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
+@if (confirmacao(); as texto) {
+<ui-alert class="u-no-print" variant="success" heading="Recurso recebido" [dynamic]="false"
+  >{{ texto }}</ui-alert
+>
+}
+<ui-documento
+  titulo="Comprovante do recurso"
+  descricao="Guarde este comprovante. Ele registra o que você enviou neste recurso."
+>
+  @if (leitura.dado()) {
+  <button uiDocumentoAcoes type="button" class="btn btn--primary" (click)="imprimir()">
+    Imprimir comprovante
+  </button>
+  }
+  <a uiDocumentoAcoes class="btn btn--tertiary" [routerLink]="caminhoDosRecursos()">
+    Voltar aos recursos
+  </a>
+  @if (leitura.dado()) {
+  <p uiDocumentoAcoes class="u-body-sm">
+    Para guardar em PDF, escolha salvar em PDF na hora de imprimir.
+  </p>
+  }
+  <ui-falha-de-leitura
+    titulo="Não foi possível abrir o comprovante"
+    [leitura]="leitura.acompanhamento"
+  />
+  @if (leitura.recusa(); as motivo) {
+  <ui-alert variant="danger" heading="Não foi possível abrir o comprovante">{{ motivo }}</ui-alert>
+  } @else if (leitura.dado(); as c) { @if (!c.vale) {
+  <ui-alert variant="info" [dynamic]="false">
+    Esta versão foi substituída por outra mais recente. Vale a última versão enviada.
+  </ui-alert>
+  }
+  <ui-secao-de-documento titulo="Recurso" largura="inteira">
+    <ptl-recibo-do-recurso [comprovante]="c" />
+  </ui-secao-de-documento>
+  <ui-secao-de-documento titulo="Candidato e processo" largura="inteira">
+    <ui-lista-de-dados>
+      <ng-template uiDado rotulo="Nome" [valor]="c.nome" />
+      <ng-template uiDado rotulo="Processo seletivo" [valor]="c.processo" />
+      <ng-template uiDado rotulo="Resultado contestado" [valor]="c.resultado" />
+      <ng-template uiDado rotulo="Decisões contestadas" [valor]="c.decisoes" />
+    </ui-lista-de-dados>
+  </ui-secao-de-documento>
+  @if (c.secoes.length > 0) {
+  <ui-secao-de-documento titulo="Respostas do recurso" largura="inteira">
+    <insc-secoes-do-comprovante [secoes]="c.secoes" />
+  </ui-secao-de-documento>
+  } @if (c.termos.length > 0) {
+  <ui-secao-de-documento titulo="Termos aceitos" largura="inteira">
+    <ul class="u-list">
+      @for (termo of c.termos; track termo.formularioCodigo + ':' + termo.codigo) {
+      <li>{{ termo.nome }}</li>
+      }
+    </ul>
+  </ui-secao-de-documento>
+  }
+  <ui-secao-de-documento titulo="Código de verificação" largura="inteira">
+    <ui-codigo-de-verificacao [codigo]="c.codigoDeVerificacao" />
+    <p class="u-body-sm">
+      Este código identifica exatamente o conteúdo deste comprovante. Qualquer alteração no que foi
+      enviado gera um código diferente.
+    </p>
+  </ui-secao-de-documento>
+  } @else if (!leitura.acompanhamento.visivel()) {
+  <div [uiIndicadorDaLeitura]="leitura.acompanhamento" aria-busy="true">
+    <span class="sr-only">Carregando o comprovante…</span>
+    <ui-skeleton skeletonKind="card" blockSize="10rem" />
+  </div>
+  }
+</ui-documento>

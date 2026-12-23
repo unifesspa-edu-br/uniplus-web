@@ -124,26 +124,7 @@
 
 @if (c.formulario.secoes.length > 0 || c.formulario.derivados.length > 0) {
   <ui-secao-de-documento titulo="Respostas da inscrição" largura="inteira">
-    @for (secao of c.formulario.secoes; track $index) {
-      <ui-secao-de-documento
-        [titulo]="secao.titulo ?? 'Outras informações'"
-        [nivel]="3"
-        quebraDePagina="permitida"
-      >
-        @if (secao.itens.length > 0) {
-          <insc-itens-do-comprovante [itens]="secao.itens" />
-        }
-        @for (grupo of secao.grupos; track grupo.codigo) {
-          <ui-secao-de-documento [titulo]="grupo.rotulo" [nivel]="4" largura="inteira">
-            @for (ocorrencia of grupo.ocorrencias; track ocorrencia.id) {
-              <ui-secao-de-documento [titulo]="ocorrencia.titulo" [nivel]="5">
-                <insc-itens-do-comprovante [itens]="ocorrencia.itens" [colunas]="1" />
-              </ui-secao-de-documento>
-            }
-          </ui-secao-de-documento>
-        }
-      </ui-secao-de-documento>
-    }
+    <insc-secoes-do-comprovante [secoes]="c.formulario.secoes" />
     @if (c.formulario.derivados.length > 0) {
       <ui-secao-de-documento titulo="Calculado pelo sistema" [nivel]="3" quebraDePagina="permitida">
         <insc-itens-do-comprovante [itens]="c.formulario.derivados" />

@@ -9,10 +9,10 @@ import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
   template: `
     <ui-confirm-dialog
       [visible]="aberta()"
-      heading="Sair da inscrição?"
-      message="As alterações não enviadas serão perdidas."
+      [heading]="titulo()"
+      [message]="mensagem()"
       confirmLabel="Sair"
-      cancelLabel="Continuar na inscrição"
+      [cancelLabel]="rotuloDeFicar()"
       (confirmed)="responder(true)"
       (cancelled)="responder(false)"
     />
@@ -20,6 +20,9 @@ import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 })
 export class ConfirmacaoDeSaidaComponent {
   readonly alterada = input(false);
+  readonly titulo = input('Sair da inscrição?');
+  readonly mensagem = input('As alterações não enviadas serão perdidas.');
+  readonly rotuloDeFicar = input('Continuar na inscrição');
   protected readonly aberta = signal(false);
   private conclusao: ((permitir: boolean) => void) | null = null;
 
