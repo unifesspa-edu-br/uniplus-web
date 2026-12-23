@@ -8,7 +8,7 @@ import { codigoComNome } from '@uniplus/shared-utils';
 
 import { rotaDoComprovante } from './rota-do-comprovante';
 import { foiEnviado, periodoDoEnvio, situacaoDoEnvio } from './situacao-do-envio';
-import { tituloDoFormulario } from './titulo-do-formulario';
+import { titulosQueDistinguem } from './titulo-do-formulario';
 
 /** Uma convocação como a pessoa a vê dentro da inscrição dela. */
 export interface ConviteDaConvocacao {
@@ -73,17 +73,12 @@ function conviteDaConvocacao(
   };
 }
 
-/** Formulários de mesmo título, ou sem título, levam o número de ordem para não se confundirem. */
 function formulariosDoConvite(
   resumos: readonly FormularioDaConvocacaoResumoDto[],
   destino: DestinoDaConvocacao,
 ): readonly FormularioDoConvite[] {
-  const titulos = resumos.map(tituloDoFormulario);
-  return resumos.map((resumo, ordem) => {
-    const titulo = titulos[ordem];
-    const repetido = titulos.indexOf(titulo) !== titulos.lastIndexOf(titulo);
-    return formularioDoConvite(resumo, repetido ? `${titulo} ${ordem + 1}` : titulo, destino);
-  });
+  const titulos = titulosQueDistinguem(resumos);
+  return resumos.map((resumo, ordem) => formularioDoConvite(resumo, titulos[ordem], destino));
 }
 
 /** A chamada e o curso, com a modalidade só quando outra convocação da inscrição repete os dois. */
