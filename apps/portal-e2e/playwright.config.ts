@@ -37,7 +37,7 @@ const SEM_PROCESSO_PUBLICADO = process.env['E2E_PROCESSO_ID']
 const SEM_BACKEND_REAL = process.env['E2E_BACKEND_REAL'] ? [] : [/vitrine-anonima\.spec\.ts$/];
 
 const INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO =
-  /(inscricao-com-recusa-e-conflito-no-envio-de-documento|exclusao-de-arquivo-apos-envio)\.spec\.ts$/;
+  /(inscricao-com-recusa-e-conflito-no-envio-de-documento|exclusao-de-arquivo-apos-envio|documento-de-familiar-apos-envio)\.spec\.ts$/;
 
 const SEM_ROTEIRO_DO_PROCESSO = process.env['E2E_ROTEIRO_DO_PROCESSO']
   ? []

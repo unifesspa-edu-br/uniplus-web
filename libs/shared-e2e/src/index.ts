@@ -87,6 +87,7 @@ export {
 export type {
   AjustesDoRoteiro,
   DocumentoExigidoAjustado,
+  FormularioAcrescentado,
   OpcoesDoProcessoComDocumentos,
 } from './lib/roteiro-da-api';
 
