@@ -44,6 +44,9 @@
       "@uniplus/shared-ui/shell": ["libs/shared-ui/src/lib/components/shell.ts"],
       "@uniplus/shared-ui/notifications": ["libs/shared-ui/src/lib/components/notifications.ts"],
       "@uniplus/shared-ui/aceite": ["libs/shared-ui/src/lib/components/aceite.ts"],
+      "@uniplus/shared-ui/aceite-do-termo": [
+        "libs/shared-ui/src/lib/components/aceite-do-termo.ts"
+      ],
       "@uniplus/shared-ui/sessao": ["libs/shared-ui/src/lib/components/sessao.ts"],
       "@uniplus/shared-ui/components": ["libs/shared-ui/src/lib/components/index.ts"],
       "@uniplus/shared-ui/editor-de-texto-formatado": [
