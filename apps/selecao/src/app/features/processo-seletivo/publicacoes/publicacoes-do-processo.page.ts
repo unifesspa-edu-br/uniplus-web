@@ -10,7 +10,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { ProblemI18nService, abrirAcessoEmNovaAba } from '@uniplus/shared-core/http';
 import {
   DocumentosEAtosDoProcessoApi,
   SituacaoDoProcessoSeletivoCodigo,
@@ -28,6 +27,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { estaLendo, mensagemDaFalha } from '../leitura';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { AberturaDeDocumento } from './abertura-de-documento';
 import { AtosDoProcessoComponent } from './atos-do-processo.component';
 import {
   bloqueioDePublicarDocumento,
@@ -61,7 +61,7 @@ import { PublicarDocumentoComponent } from './publicar-documento.component';
     PublicarDocumentoComponent,
     SpinnerComponent,
   ],
-  providers: [PublicacoesDoProcesso],
+  providers: [PublicacoesDoProcesso, AberturaDeDocumento],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './publicacoes-do-processo.page.html',
   styleUrl: './publicacoes-do-processo.page.css',
@@ -69,7 +69,6 @@ import { PublicarDocumentoComponent } from './publicar-documento.component';
 export class PublicacoesDoProcessoPage {
   private readonly rota = inject(ActivatedRoute);
   private readonly api = inject(DocumentosEAtosDoProcessoApi);
-  private readonly problemI18n = inject(ProblemI18nService);
   private readonly permissoes = inject(PermissoesService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly publicacoes = inject(PublicacoesDoProcesso);
@@ -108,9 +107,9 @@ export class PublicacoesDoProcessoPage {
 
   protected readonly modo = signal<ModoDaPublicacao | null>(null);
   protected readonly formularioAberto = signal(false);
-  /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
-  protected readonly abrindo = signal<string | null>(null);
-  protected readonly erroDeAbertura = signal<string | null>(null);
+  private readonly abertura = inject(AberturaDeDocumento);
+  protected readonly abrindo = this.abertura.abrindo;
+  protected readonly erroDeAbertura = this.abertura.erro;
 
   protected readonly nomeDoProcesso = computed(() => {
     const processo = this.publicacoes.processo();
@@ -144,7 +143,7 @@ export class PublicacoesDoProcessoPage {
       const id = parametros.get('id');
       if (id === null) return;
       this.formularioAberto.set(false);
-      this.erroDeAbertura.set(null);
+      this.abertura.limparErro();
       void this.publicacoes.abrir(id);
     });
   }
@@ -178,35 +177,12 @@ export class PublicacoesDoProcessoPage {
   /** Abre o documento numa aba nova, pedindo o acesso à API no clique. */
   protected async abrir(documentoAPublicarId: string): Promise<void> {
     const processoId = this.publicacoes.processoId();
-    if (processoId === null || this.abrindo() !== null) return;
+    if (processoId === null) return;
 
-    this.abrindo.set(documentoAPublicarId);
-    this.erroDeAbertura.set(null);
-    try {
-      const desfecho = await this.abrirDocumentoDoProcesso(processoId, documentoAPublicarId);
-      this.informarFalhaDeAbertura(desfecho);
-    } finally {
-      this.abrindo.set(null);
-    }
-  }
-
-  private abrirDocumentoDoProcesso(processoId: string, documentoAPublicarId: string) {
-    return abrirAcessoEmNovaAba(
-      () =>
+    await this.abertura.abrir(documentoAPublicarId, {
+      pedirAcesso: () =>
         firstValueFrom(this.api.obterAcessoDocumentoAPublicar(processoId, documentoAPublicarId)),
-      () => processoId === this.publicacoes.processoId(),
-    );
-  }
-
-  private informarFalhaDeAbertura(
-    desfecho: Awaited<ReturnType<typeof abrirAcessoEmNovaAba>>,
-  ): void {
-    if (desfecho.situacao === 'bloqueada') {
-      this.erroDeAbertura.set(
-        'O navegador bloqueou a abertura do documento. Permita pop-ups para este endereço e tente de novo.',
-      );
-    } else if (desfecho.situacao === 'recusada') {
-      this.erroDeAbertura.set(this.problemI18n.resolve(desfecho.problem).title);
-    }
+      aindaVale: () => processoId === this.publicacoes.processoId(),
+    });
   }
 }
