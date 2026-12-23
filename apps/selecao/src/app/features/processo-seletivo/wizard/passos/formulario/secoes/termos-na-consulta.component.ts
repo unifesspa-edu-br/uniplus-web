@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { dadosParaLeitura, type ConteudoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
+import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { CatalogosDoFormulario } from '../servicos/catalogos-do-formulario.service';
 import { termosNaConsulta } from '../termos-na-consulta';
 
@@ -34,11 +35,18 @@ import { termosNaConsulta } from '../termos-na-consulta';
 })
 export class TermosNaConsultaComponent {
   private readonly dados = inject(CatalogosDoFormulario);
+  private readonly store = inject(ProcessoSeletivoStore);
 
   readonly conteudo = input.required<ConteudoDoFormulario>();
   readonly idBase = input.required<string>();
 
-  /** Sem o catálogo de dados, a condição se diz sem os nomes dos dados; a lista dos termos não depende dele. */
+  /** O nome e a versão saem do processo lido: o cadastro de termos pode ter mudado depois. */
+  private readonly versoesFixadas = computed(() =>
+    (this.store.remoteSnapshot()?.formularios ?? []).flatMap((formulario) =>
+      formulario.termos.map((exigido) => exigido.termo),
+    ),
+  );
+
   private readonly dadosParaLeitura = computed(() =>
     this.dados.catalogoCarregando() || this.dados.catalogoErro() !== null
       ? null
@@ -46,6 +54,6 @@ export class TermosNaConsultaComponent {
   );
 
   protected readonly termos = computed(() =>
-    termosNaConsulta(this.conteudo(), this.dados.termosDisponiveis(), this.dadosParaLeitura()),
+    termosNaConsulta(this.conteudo(), this.versoesFixadas(), this.dadosParaLeitura()),
   );
 }

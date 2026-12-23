@@ -5,7 +5,7 @@
   e os termos que aceita. O portal do candidato renderiza cada um deles.
 </p>
 
-<!-- O catálogo e os termos só servem para editar: em consulta, carga e falha deles não interessam. -->
+<!-- Carga e falha do catálogo e do cadastro de termos só se avisam em edição. -->
 @if (!store.emConsulta()) {
   <ui-falha-de-leitura
     titulo="Dados que o candidato pode declarar"
