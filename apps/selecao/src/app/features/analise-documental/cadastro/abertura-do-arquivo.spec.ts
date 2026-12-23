@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CadastroNaTela, URL_DO_CADASTRO } from './cadastro.testing';
 
 const URL_DO_ACESSO = `${URL_DO_CADASTRO}/arquivos/q1/acesso`;
-const NOME = 'Abrir Arquivo 1 de Comprovante de renda';
+const NOME = 'Abrir Arquivo 1 de Comprovante de renda (abre em nova aba)';
 const ENDERECO = 'https://armazenamento.invalid/q1';
 
 function abaFalsa() {
