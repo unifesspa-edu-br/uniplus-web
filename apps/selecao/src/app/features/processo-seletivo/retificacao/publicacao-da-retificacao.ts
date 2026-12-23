@@ -13,7 +13,10 @@ import {
   untracked,
 } from '@angular/core';
 import { recusasDoProblema } from '@uniplus/shared-core/http';
-import type { PedidoDeRetificacao } from '@uniplus/shared-data/selecao';
+import type {
+  AnaliseDaRetificacaoRequest,
+  PedidoDeRetificacao,
+} from '@uniplus/shared-data/selecao';
 import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { ArquivosDaRetificacao } from './arquivos-da-retificacao';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
@@ -45,6 +48,7 @@ import { recusasDaEtapaRetirada } from './recusas-da-etapa-de-conferencia';
 import { recusaSegura } from './recusa-segura';
 import { prepararRecusaDaPublicacao } from './bancas/preparar-recusa-da-publicacao';
 import { configuracaoDoEnvio } from './configuracao-do-envio';
+import { NomesDoArquivo } from './configuracao-preparada/nomes-do-arquivo.service';
 import { grupoDaRecusaDoPreenchimento } from './vagas/recusas-do-preenchimento-na-retificacao';
 import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-vagas-da-retificacao.service';
 import {
@@ -59,6 +63,7 @@ import {
 @Injectable()
 export class PublicacaoDaRetificacao {
   private readonly preenchimento = inject(PreenchimentoDasVagasDaRetificacao, { optional: true });
+  private readonly nomesDoArquivo = inject(NomesDoArquivo, { optional: true });
   readonly edicao = inject(RetificacaoEmEdicao);
   private readonly catalogo = inject(CatalogoDeDocumentos);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
@@ -149,34 +154,42 @@ export class PublicacaoDaRetificacao {
   readonly recusasDoPreenchimento = computed(() =>
     this.recusas().map((recusa) => prepararRecusaDaPublicacao(recusa, this.tituloDaFalha())),
   );
+  /** Com um arquivo em uso, não há seção de edição para receber as recusas: valem as do resumo. */
   readonly recusasDeFormulario = computed(() => {
     const estado = this.envio.estado();
-    return temProblema(estado) && this.problemaDoEnvio()
+    return temProblema(estado) && this.problemaDoEnvio() && !this.edicao.arquivoCompleto()
       ? recusasDeFormularioObrigatorio(estado.problema, this.documentoDasRecusas()).filter((item) =>
           this.edicao.documento()?.cronograma?.fases?.some((fase) => fase.chave === item.chave),
         )
       : [];
   });
+  private readonly recusasNasSecoes = computed(() =>
+    this.edicao.arquivoCompleto() ? [] : this.recusas(),
+  );
   readonly recusasDasExigencias = computed(() =>
-    recusasPorExigencia(this.recusas(), this.envio.documentoEnviado(), this.tituloDaFalha()),
+    recusasPorExigencia(
+      this.recusasNasSecoes(),
+      this.envio.documentoEnviado(),
+      this.tituloDaFalha(),
+    ),
   );
   readonly recusasDasBancas = computed(() =>
     recusasDasBancasNoDocumento(
-      this.recusas(),
+      this.recusasNasSecoes(),
       this.envio.documentoEnviado(),
       this.tituloDaFalha(),
     ),
   );
   readonly recusasDosItens = computed(() =>
     recusasDosItensDeConferencia(
-      this.recusas(),
+      this.recusasNasSecoes(),
       this.envio.documentoEnviado(),
       this.tituloDaFalha(),
     ),
   );
   readonly recusasDasEtapasRetiradas = computed(() =>
     recusasDaEtapaRetirada(
-      this.recusas(),
+      this.recusasNasSecoes(),
       this.envio.documentoEnviado(),
       this.edicao.documento(),
     ).map((recusa) => recusaSegura(recusa, this.tituloDaFalha())),
@@ -205,7 +218,12 @@ export class PublicacaoDaRetificacao {
       tipos: this.catalogo.tiposDocumento(),
       contexto: this.edicao.contextoDoNomeDasExigencias(),
     });
-  readonly nomeDoCampo = (campo: string): string | null => this.dadosDoCampo(campo)?.nome ?? null;
+  readonly nomeDoCampo = (campo: string): string | null =>
+    this.dadosDoCampo(campo)?.nome ?? this.nomeNoArquivo(campo);
+  private nomeNoArquivo(campo: string): string | null {
+    const documento = this.edicao.arquivoCompleto() ? this.documentoDasRecusas() : null;
+    return (documento && this.nomesDoArquivo?.nomeDaParte(campo, documento)) ?? null;
+  }
   retirarRecusasDoPreenchimento(grupo: 'ocupacao' | 'quadro' | 'momento'): void {
     this.recusas.update((recusas) =>
       recusas.filter((recusa) => grupoDaRecusaDoPreenchimento(recusa.campo) !== grupo),
@@ -217,15 +235,21 @@ export class PublicacaoDaRetificacao {
     const documentoEditalId = this.arquivos.documentoEditalId();
     if (!configuracao || !documentoEditalId || this.ato.faltaOAno()) return null;
     const anexos = this.arquivos.anexos();
-    const ciclosNovos = this.ciclos.marcados().map(({ rotulo: _rotulo, ...ciclo }) => ciclo);
+    const ciclosNovos = this.ciclosNovos();
     return {
       configuracao: configuracaoDoEnvio(configuracao),
       ...this.ato.declaracao(),
-      ...(this.mostrarPeriodo() ? this.ato.periodo() : {}),
+      ...this.periodo(),
       documentoEditalId,
       ...(anexos === undefined ? {} : { anexos }),
       ...(ciclosNovos.length ? { ciclosNovos } : {}),
     };
+  }
+  private ciclosNovos() {
+    return this.ciclos.marcados().map(({ rotulo: _rotulo, ...ciclo }) => ciclo);
+  }
+  private periodo() {
+    return this.mostrarPeriodo() ? this.ato.periodo() : {};
   }
   corpoDaAnalise() {
     const pedido = this.pedido();
@@ -236,6 +260,16 @@ export class PublicacaoDaRetificacao {
       ciclosNovos: pedido.ciclosNovos ?? [],
       ...periodoDaAnalise(pedido),
       ...(tipo ? { ato: { tipoAtoCodigo: tipo } } : {}),
+    };
+  }
+  /** Não depende do ato nem do edital: a API confere só o que não depende deles. */
+  corpoDaConferenciaDoArquivo(): AnaliseDaRetificacaoRequest | null {
+    const arquivo = this.edicao.arquivoCompleto() ? this.edicao.documento() : null;
+    if (!arquivo) return null;
+    return {
+      configuracao: configuracaoDoEnvio(arquivo),
+      ciclosNovos: this.ciclosNovos(),
+      ...this.periodo(),
     };
   }
   concluirAnalise(

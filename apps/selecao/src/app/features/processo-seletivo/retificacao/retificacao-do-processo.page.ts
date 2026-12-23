@@ -69,6 +69,7 @@ import { avisarAoFecharAJanelaEnquanto } from '../wizard/shared/aviso-ao-fechar-
 import { FocoDaRetificacao } from './foco-da-retificacao.service';
 import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
+import { ConferenciaDoArquivoComponent } from './configuracao-preparada/conferencia-do-arquivo.component';
 import { NomesDoArquivo } from './configuracao-preparada/nomes-do-arquivo.service';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
@@ -97,6 +98,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     PageHeaderComponent,
     SpinnerComponent,
     CarregarConfiguracaoPreparadaComponent,
+    ConferenciaDoArquivoComponent,
     DatasDaRetificacaoComponent,
     PreenchimentoDasVagasDaRetificacaoComponent,
     IdentificadorDaRetificacaoComponent,

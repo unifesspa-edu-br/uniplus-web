@@ -7,6 +7,10 @@ import type { FalhaDaPublicacao } from './falha-local-da-retificacao';
 import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.component';
 import { checklistDaResposta } from '../wizard/passos/revisao/problemas-da-publicacao';
 import type { FaltaDoCampo } from './falta-do-campo';
+import {
+  ORIENTACAO_PARA_CORRIGIR_O_ARQUIVO,
+  temRecusaDoArquivo,
+} from './configuracao-preparada/recusa-do-arquivo';
 import type { RecusaOrdenada } from '../wizard/shared/recusas/ordem-das-recusas';
 import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import {
@@ -85,6 +89,9 @@ export const TITULO_DA_FALHA_DE_PUBLICACAO = 'Não foi possível publicar a reti
           [problema]="falhaComOsTextosDasExigencias(falha)"
           [nomeDoCampo]="nome"
         >
+          @if (corrigirOArquivo()) {
+            <p>{{ orientacaoParaCorrigirOArquivo }}</p>
+          }
           @if (publicacao.recusasDasExigencias().length) {
             <ul class="u-list">
               @for (item of publicacao.recusasDasExigencias(); track $index) {
@@ -154,11 +161,20 @@ export class ResumoDaPublicacaoComponent {
   readonly faltas = input<readonly FaltaDoCampo[]>([]);
   readonly problema = input<FalhaDaPublicacao | null>(null);
   readonly titulo = input(TITULO_DA_FALHA_DE_PUBLICACAO);
+  /** A configuração veio inteira de um arquivo: as recusas dela saem como texto, sem ligação. */
+  readonly arquivoEmUso = input(false);
+  protected readonly orientacaoParaCorrigirOArquivo = ORIENTACAO_PARA_CORRIGIR_O_ARQUIVO;
+  protected readonly corrigirOArquivo = computed(() => {
+    const problema = this.problema();
+    if (!problema || !this.arquivoEmUso()) return false;
+    return temRecusaDoArquivo(problema) || this.checklist().length > 0;
+  });
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   private readonly documento = inject(DOCUMENT);
   protected readonly recusasMistas = computed(() => {
     const erros = this.problema()?.errors ?? [];
     return (
+      !this.arquivoEmUso() &&
       erros.some((erro) => erro.code === CODIGO_FORMULARIO_OBRIGATORIO) &&
       erros.some((erro) => erro.code !== CODIGO_FORMULARIO_OBRIGATORIO)
     );
