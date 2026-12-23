@@ -55,16 +55,22 @@ function exigidasDosIntegrantes(
   documento: DocumentoAvaliado,
   integrantes: readonly IntegranteDoItem[],
 ): ExigenciaPedida[] {
-  return integrantes
-    .filter((i) => i.exigido)
-    .map((i) => ({
-      chave: chaveDaExigencia({ exigenciaId: documento.exigenciaId, ocorrenciaId: i.ocorrenciaId }),
-      exigenciaId: documento.exigenciaId,
-      ocorrenciaId: i.ocorrenciaId,
-      enviavel: i.ocorrenciaId !== null,
-      acoes: i.acoes,
-      texto: i.titulo === null ? documento.nome : `${documento.nome} — ${i.titulo}`,
-    }));
+  return integrantes.filter((i) => i.exigido).map((i) => exigidaDoIntegrante(documento, i));
+}
+
+function exigidaDoIntegrante(
+  documento: DocumentoAvaliado,
+  { ocorrenciaId, titulo, acoes }: IntegranteDoItem,
+): ExigenciaPedida {
+  return {
+    chave: chaveDaExigencia({ exigenciaId: documento.exigenciaId, ocorrenciaId }),
+    exigenciaId: documento.exigenciaId,
+    exigenciaDeEnvioId: documento.exigenciaDeEnvioId ?? null,
+    ocorrenciaId,
+    enviavel: ocorrenciaId !== null,
+    acoes,
+    texto: titulo === null ? documento.nome : `${documento.nome} — ${titulo}`,
+  };
 }
 
 /** "de cada integrante (familiares)", para quando não se sabe quais integrantes há. */
@@ -165,6 +171,7 @@ function exigidasDoDocumento(documento: DocumentoAvaliado, rotulo: string): Exig
     ocorrenciaId: documento.ocorrenciaId,
     enviavel: ehEnviavel(documento),
     acoes: documento.acoes,
+    exigenciaDeEnvioId: documento.exigenciaDeEnvioId ?? null,
     texto: rotulo,
   };
   return [exigencia];
