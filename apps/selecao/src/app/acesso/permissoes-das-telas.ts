@@ -4,18 +4,33 @@ import type { CodigoDePermissao } from '@uniplus/shared-auth/bootstrap';
 const { selecao } = PERMISSAO;
 
 /**
+ * Permissões que abrem as publicações do processo: quem o configura, na unidade dona, e quem
+ * publica os documentos de uma fase, na unidade dela. A página consulta, item a item, a capacidade
+ * que a API devolve.
+ */
+export const PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO = [
+  selecao.processosConfigurar,
+  selecao.documentosDaFasePublicar,
+] as const satisfies readonly CodigoDePermissao[];
+
+/**
  * Permissões que abrem cada tela protegida do app, por caminho de rota (basta uma). As rotas e o
  * menu leem daqui, para que o menu só ofereça o que a guarda da rota aceita. O painel
  * (`/dashboard`) não está aqui: basta a sessão, e ela não concede acesso a dados.
  *
- * `processo-seletivo` abre a lista de processos também a quem só consulta inscrições: ler o processo
- * publicado é aberto. As telas que configuram exigem `processosConfigurar`, na rota de cada uma.
+ * `processo-seletivo` abre a lista de processos também a quem só consulta inscrições e a quem só
+ * publica documentos de uma fase: ler o processo publicado é aberto. As telas que configuram
+ * exigem `processosConfigurar`, e cada outra rota tem a própria guarda.
  *
  * `homologacao` e `classificacao` usam `acompanhar` porque o catálogo não tem permissão própria
  * para elas.
  */
 export const PERMISSOES_DAS_TELAS = {
-  'processo-seletivo': [selecao.processosConfigurar, selecao.inscricoesConsultar],
+  'processo-seletivo': [
+    selecao.processosConfigurar,
+    selecao.inscricoesConsultar,
+    selecao.documentosDaFasePublicar,
+  ],
   homologacao: [selecao.processosAcompanhar],
   notas: [selecao.notasEnemImportar],
   classificacao: [selecao.processosAcompanhar],

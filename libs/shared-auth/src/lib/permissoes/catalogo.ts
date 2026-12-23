@@ -72,6 +72,7 @@ export const PERMISSAO = {
     documentosPessoaisConsultar: 'selecao:documentos-pessoais:consultar',
     documentosPublicosConsultar: 'selecao:documentos-publicos:consultar',
     documentosSensiveisConsultar: 'selecao:documentos-sensiveis:consultar',
+    documentosDaFasePublicar: 'selecao:documentos-da-fase:publicar',
     enviosInepGerar: 'selecao:envios-inep:gerar',
     inscricoesConsultar: 'selecao:inscricoes:consultar',
     inscricoesEmitirComprovante: 'selecao:inscricoes:emitir-comprovante',
