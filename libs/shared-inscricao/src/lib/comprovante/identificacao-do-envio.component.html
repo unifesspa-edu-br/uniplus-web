@@ -1,0 +1,45 @@
+<ui-secao-de-documento [titulo]="processo().nomeDoProcesso" largura="inteira">
+  <p class="u-body-sm u-no-print">Universidade Federal do Sul e Sudeste do Pará</p>
+  <p class="u-body-sm">
+    @if (processo().identificadorDoProcesso; as identificador) {
+      Processo {{ identificador }} ·
+    }
+    {{ processo().unidadeAdministradora }}
+  </p>
+  <ui-lista-de-dados variante="destaque">
+    <ng-template
+      uiDado
+      rotulo="Número da inscrição"
+      [valor]="inscricao().envio.numeroInscricao"
+    ></ng-template>
+    <ng-template uiDado rotulo="Situação">
+      @if (inscricao().cancelamento) {
+        <ui-tag variant="danger" [dot]="true">Inscrição cancelada</ui-tag>
+      } @else if (inscricao().vale) {
+        <ui-tag variant="success" [dot]="true">Válido</ui-tag>
+      } @else {
+        <ui-tag variant="neutral" [dot]="true">Substituído</ui-tag>
+      }
+    </ng-template>
+    <ng-template uiDado rotulo="Enviado em">
+      <time [attr.datetime]="inscricao().envio.enviadoEm">{{ enviadoEm() }}</time>
+    </ng-template>
+  </ui-lista-de-dados>
+  <nav [attr.aria-label]="rotuloDosEnvios()">
+    <p class="u-body-sm">
+      Envio {{ inscricao().numero }} de {{ inscricao().total }}
+      @if (inscricao().numeroAnterior; as anterior) {
+        <span class="u-no-print">
+          ·
+          <a [routerLink]="rotaDoEnvio()(anterior)">‹ Envio anterior</a>
+        </span>
+      }
+      @if (inscricao().numeroSeguinte; as seguinte) {
+        <span class="u-no-print">
+          ·
+          <a [routerLink]="rotaDoEnvio()(seguinte)">Envio seguinte ›</a>
+        </span>
+      }
+    </p>
+  </nav>
+</ui-secao-de-documento>

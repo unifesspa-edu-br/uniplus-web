@@ -1,10 +1,12 @@
 import {
   type ConvocacaoDaInscricaoDto,
   type FormularioDaConvocacaoResumoDto,
+  type IdentificacaoDoFormularioDaConvocacao,
   SituacaoDoPreenchimentoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { codigoComNome } from '@uniplus/shared-utils';
 
+import { rotaDoComprovante } from './rota-do-comprovante';
 import { foiEnviado, periodoDoEnvio, situacaoDoEnvio } from './situacao-do-envio';
 import { tituloDoFormulario } from './titulo-do-formulario';
 
@@ -26,6 +28,8 @@ export interface FormularioDoConvite {
   readonly situacao: string;
   /** Só com o prazo aberto o formulário pode ser aberto. */
   readonly link: LinkDoFormulario | null;
+  /** O comprovante do último envio, que continua disponível depois do prazo. */
+  readonly comprovante: LinkDoFormulario | null;
 }
 
 export interface LinkDoFormulario {
@@ -37,6 +41,7 @@ export interface LinkDoFormulario {
 interface DestinoDaConvocacao {
   readonly nome: string;
   readonly rota: readonly string[];
+  readonly convocacao: Omit<IdentificacaoDoFormularioDaConvocacao, 'formularioCodigo'>;
   readonly temVariosFormularios: boolean;
 }
 
@@ -48,6 +53,7 @@ export function convitesDaInscricao(
     const destino: DestinoDaConvocacao = {
       nome: nomeQueDistingue(convocacao, convocacoes),
       rota: ['/inscricao', processoId, 'convocacoes', convocacao.id, 'formularios'],
+      convocacao: { processoSeletivoId: processoId, convocacaoId: convocacao.id },
       temVariosFormularios: convocacao.formularios.length > 1,
     };
     return conviteDaConvocacao(convocacao, destino);
@@ -115,6 +121,7 @@ function formularioDoConvite(
     periodo: periodoDoEnvio(resumo),
     situacao,
     link: mostraFormulario ? linkDoFormulario(resumo, titulo, destino) : null,
+    comprovante: linkDoComprovante(resumo, titulo, destino),
   };
 }
 
@@ -123,11 +130,27 @@ function linkDoFormulario(
   titulo: string,
   destino: DestinoDaConvocacao,
 ): LinkDoFormulario {
-  const nome = `${verboDoLink(resumo)} formulário da ${destino.nome}`;
   return {
-    nome: destino.temVariosFormularios ? `${nome}, ${titulo}` : nome,
+    nome: nomeDoLink(`${verboDoLink(resumo)} formulário`, titulo, destino),
     rota: [...destino.rota, resumo.codigo],
   };
+}
+
+function linkDoComprovante(
+  { codigo, numeroDoUltimoComprovante: numero }: FormularioDaConvocacaoResumoDto,
+  titulo: string,
+  destino: DestinoDaConvocacao,
+): LinkDoFormulario | null {
+  if (!numero) return null;
+  return {
+    nome: nomeDoLink('Ver comprovante', titulo, destino),
+    rota: rotaDoComprovante({ ...destino.convocacao, formularioCodigo: codigo }, numero),
+  };
+}
+
+function nomeDoLink(acao: string, titulo: string, destino: DestinoDaConvocacao): string {
+  const nome = `${acao} da ${destino.nome}`;
+  return destino.temVariosFormularios ? `${nome}, ${titulo}` : nome;
 }
 
 function verboDoLink(resumo: FormularioDaConvocacaoResumoDto): string {

@@ -160,8 +160,10 @@ describe('folha de estilo compartilhada — papel do documento', () => {
 
   it('mantém o fragmento sem caixa e espaça seus filhos na impressão', () => {
     expect(regra('.documento__fragmento').get('display')).toBe('contents');
-    const filhos = regra('.documento__corpo > .documento__fragmento > *', 'print');
-    expect(filhos.get('margin-block-start')).toBe('3mm');
+    for (const pai of ['.documento__corpo', '.documento__fragmento']) {
+      const filhos = regra(`${pai} > .documento__fragmento > *`, 'print');
+      expect(filhos.get('margin-block-start')).toBe('3mm');
+    }
   });
 
   it('usa página A4 nomeada somente para o documento', () => {

@@ -11,6 +11,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   AlertComponent,
   DadoDirective,
@@ -23,6 +24,7 @@ import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
 import { AvisosDoConflitoComponent } from './avisos-do-conflito.component';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import type { ConvocacaoCarregada } from './leitura-da-convocacao';
+import { rotaDoComprovante } from './rota-do-comprovante';
 import { instantePorExtenso } from './situacao-do-envio';
 
 /**
@@ -38,6 +40,7 @@ import { instantePorExtenso } from './situacao-do-envio';
     DadoDirective,
     ListaDeDadosComponent,
     PendenciasDaInscricaoComponent,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './resultado-da-gravacao.component.html',
@@ -73,6 +76,7 @@ export class ResultadoDaGravacaoComponent {
     return situacao.mostraFormulario ? 'enviar' : null;
   });
   protected readonly porExtenso = instantePorExtenso;
+  protected readonly rotaDoComprovante = rotaDoComprovante;
 
   constructor() {
     effect(() => {

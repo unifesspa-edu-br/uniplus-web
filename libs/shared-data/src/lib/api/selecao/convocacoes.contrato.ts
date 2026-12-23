@@ -18,6 +18,8 @@ export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoRes
 /** O que a API confirma de um envio aceito. */
 export type ReciboDaConvocacaoDto = Schemas['ReciboDaConvocacaoDto'];
 
+export type ComprovanteDaConvocacaoDto = Schemas['ComprovanteDaConvocacaoDto'];
+
 export type FormularioDaConvocacaoDto = Omit<
   Schemas['FormularioDaConvocacaoDto'],
   'respostas' | 'grupos' | 'dadosConhecidos'

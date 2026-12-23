@@ -6,6 +6,7 @@ import { AuthService } from '@uniplus/shared-auth/bootstrap';
 import { GEO_BASE_PATH } from '@uniplus/shared-data/geo';
 
 import { appRoutes } from '../../app.routes';
+import { ComprovanteDaConvocacaoPage } from './convocacao/comprovante-da-convocacao.page';
 import { CenarioDaConvocacao, PEDIDO } from './convocacao/convocacao.testing';
 import { FormularioDaConvocacaoPage } from './convocacao/formulario-da-convocacao.page';
 import { INSCRICAO_ROUTES } from './inscricao.routes';
@@ -63,6 +64,31 @@ describe('rota do formulário da convocação', () => {
 
     confirmarSaida.mockResolvedValueOnce(true);
     expect(await router.navigateByUrl('/outra')).toBe(true);
+  });
+
+  it('abre o comprovante de um envio sem pedir confirmação para sair dele', async () => {
+    const cenario = new CenarioDaConvocacao();
+    TestBed.configureTestingModule({
+      providers: [
+        ...cenario.provedores(),
+        provideRouter(
+          [{ path: 'inscricao', children: INSCRICAO_ROUTES }],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+    const navegador = await RouterTestingHarness.create();
+    const pagina = await navegador.navigateByUrl(
+      `${ENDERECO}/comprovantes/2`,
+      ComprovanteDaConvocacaoPage,
+    );
+
+    expect([pagina.convocacaoId(), pagina.codigo(), pagina.numero()]).toEqual([
+      PEDIDO.convocacaoId,
+      PEDIDO.formularioCodigo,
+      '2',
+    ]);
+    expect(document.title).toBe('Comprovante do formulário da convocação');
   });
 
   it('sem sessão, não abre: pede o login', async () => {

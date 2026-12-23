@@ -15,7 +15,7 @@ export async function conferirDadosEmLinha(page: Page): Promise<void> {
 export async function conferirLarguraDosCartoes(page: Page): Promise<void> {
   const corpo = page.locator('.documento__corpo');
   const largura = await corpo.evaluate((elemento) => elemento.getBoundingClientRect().width);
-  const cartoes = page.locator('insc-comprovante-da-inscricao > ui-secao-de-documento');
+  const cartoes = page.locator('.documento__fragmento > ui-secao-de-documento');
   expect(await cartoes.count()).toBeGreaterThan(0);
   const larguras = await cartoes.evaluateAll((itens) =>
     itens.map((item) => item.getBoundingClientRect().width),

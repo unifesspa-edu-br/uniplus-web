@@ -21,16 +21,10 @@ import {
   AcaoDaCorrecaoDirective,
   ComprovanteDoEnvioComponent,
   type FonteDoComprovante,
-  type RecusasDoComprovante,
 } from '@uniplus/shared-inscricao/comprovante';
 
 import { MinhasInscricoesService } from '../minhas-inscricoes.service';
-import { COMPROVANTE_NAO_ENCONTRADO, recusaDoComprovante } from './recusas-do-comprovante';
-
-const RECUSAS: RecusasDoComprovante = {
-  naoEncontrado: COMPROVANTE_NAO_ENCONTRADO,
-  explicar: recusaDoComprovante,
-};
+import { RECUSAS_DO_CANDIDATO } from './recusas-do-comprovante';
 
 /**
  * A página do comprovante de um envio da inscrição, para o candidato: entrega ao componente
@@ -74,7 +68,7 @@ export class ComprovanteDaInscricaoPage {
       ? `Sua inscrição recebeu o número ${recibo.numeroInscricao}. Você pode corrigi-la até o fim do período de inscrição.`
       : '';
   });
-  protected readonly recusas = RECUSAS;
+  protected readonly recusas = RECUSAS_DO_CANDIDATO;
   protected readonly fonte = computed<FonteDoComprovante>(() => {
     const inscricaoId = this.inscricaoId();
     return (numero) =>
