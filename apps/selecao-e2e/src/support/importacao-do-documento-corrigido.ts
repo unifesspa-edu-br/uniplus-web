@@ -1,9 +1,9 @@
 import { expect, type Page, type Route } from '@playwright/test';
+import { prepararSeletorDeArquivo } from '@uniplus/shared-e2e';
 import { arquivoComTexto } from './arquivo-da-importacao';
 import { rascunhos } from '../fixtures/publicacao-do-rascunho';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { CORS_HEADERS } from './api-da-revisao';
-import { prepararSeletorDeArquivo } from './seletor-de-arquivo';
 
 export const botaoImportarDocumentoCorrigido = (pagina: Page) =>
   pagina.getByRole('button', { name: 'Importar documento corrigido', exact: true });

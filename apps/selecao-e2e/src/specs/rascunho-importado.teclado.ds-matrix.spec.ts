@@ -1,5 +1,4 @@
 import { arquivoComTexto } from '../support/arquivo-da-importacao';
-import { prepararSeletorDeArquivo } from '../support/seletor-de-arquivo';
 import {
   botaoImportarDocumentoCorrigido,
   simularImportacaoCorrigida,
@@ -7,6 +6,7 @@ import {
 } from '../support/importacao-do-documento-corrigido';
 import { botaoExcluir, dialogoDeExclusao } from '../support/exclusao-do-rascunho';
 import { expect, test, type Page } from '@playwright/test';
+import { prepararSeletorDeArquivo } from '@uniplus/shared-e2e';
 import { PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { abrirLista } from '../support/lista-de-rascunhos';
