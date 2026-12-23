@@ -1,11 +1,7 @@
 import type { TipoFaseDto } from '@uniplus/shared-data/configuracao';
 
 import { FaseDoCronograma, WizardDraft } from '../../processo-seletivo.models';
-import {
-  hojeNoFusoInstitucional,
-  instanteDoCampo,
-  instanteLegivel,
-} from '../../shared/fuso-institucional';
+import { hojeNoFusoInstitucional, instanteDoCampo, instanteLegivel } from '@uniplus/shared-utils';
 
 /** Sem catálogo à mão, só o que já foi hidratado do servidor decide — nunca `false` por omissão do parâmetro. */
 export const SEM_CATALOGO: ReadonlyMap<string, TipoFaseDto> = new Map();

@@ -1,10 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { comRecusaDePermissaoTratadaNaChamada } from '@uniplus/shared-core/http';
+import {
+  comRecusaDePermissaoTratadaNaChamada,
+  type RecusaDoComando,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ComposicaoDasBancasApi, type LocalDaBanca } from '@uniplus/shared-data/selecao';
 
-import type { RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
 import { EnviosDasBancas } from './envios-das-bancas';
 import { TEXTO_DA_RESPOSTA_INCERTA, mensagensDaRecusaDaComposicao } from './recusas-da-composicao';
 

@@ -5,7 +5,7 @@
   [operacaoEmCurso]="ocupado() ? fraseDaOperacao : null"
 >
   <div [id]="idDoCorpo">
-    <sel-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
+    <ui-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
     @if (contagemExibida() === 0) {
       <p>Não há inscrições para deferir neste escopo.</p>
     } @else {

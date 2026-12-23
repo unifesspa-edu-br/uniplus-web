@@ -3,7 +3,7 @@ import {
   diaNoFuso,
   instanteDaHoraDeParede,
   partesNoFuso,
-} from '@uniplus/shared-utils';
+} from './data-br.util';
 
 /**
  * O dia de hoje no fuso institucional, em `AAAA-MM-DD`.

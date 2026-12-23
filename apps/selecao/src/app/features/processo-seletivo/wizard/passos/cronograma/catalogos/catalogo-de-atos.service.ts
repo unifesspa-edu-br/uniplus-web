@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { coletarPaginas } from '@uniplus/shared-core/http';
 import { TipoAtoPublicadoDto, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 
-import { hojeNoFusoInstitucional } from '../../../shared/fuso-institucional';
+import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
 import { vigenteNoDia } from '../../../shared/vigencia';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 

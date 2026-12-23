@@ -9,10 +9,7 @@ import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
 import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
-import {
-  campoDoInstante,
-  instanteLegivel,
-} from '../../processo-seletivo/wizard/shared/fuso-institucional';
+import { campoDoInstante, instanteLegivel } from '@uniplus/shared-utils';
 import {
   type LugarDoViceSemSubstituto,
   periodoSemSubstitutoDoVice,

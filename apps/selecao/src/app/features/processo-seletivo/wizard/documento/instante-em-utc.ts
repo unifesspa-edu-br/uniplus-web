@@ -1,4 +1,4 @@
-import { instanteDoCampo } from '../shared/fuso-institucional';
+import { instanteDoCampo } from '@uniplus/shared-utils';
 
 /**
  * O instante que o documento guarda para o que o campo de data e hora devolveu: a hora de parede

@@ -72,3 +72,13 @@ export {
 } from './utils/limite-de-arquivo.util';
 
 export { conteudoIgualSemOrdemDeChaves } from './utils/conteudo-igual-sem-ordem-de-chaves';
+
+export {
+  campoDoInstante,
+  hojeNoFusoInstitucional,
+  inicioDeHojeNoFusoInstitucional,
+  instanteDoCampo,
+  instanteLegivel,
+  instanteLegivelComSegundos,
+  pisoDoCampoDeData,
+} from './utils/fuso-institucional';

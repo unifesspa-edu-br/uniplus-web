@@ -1,6 +1,6 @@
 import { computed, signal } from '@angular/core';
 import type { HttpContext } from '@angular/common/http';
-import type { ApiResult } from '@uniplus/shared-core/http';
+import type { ApiResult } from './api-result';
 import type { Observable } from 'rxjs';
 import { EnvioDoComando } from './envio-do-comando';
 

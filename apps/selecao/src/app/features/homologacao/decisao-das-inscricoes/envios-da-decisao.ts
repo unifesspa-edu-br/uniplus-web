@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { PedidoDeParecer } from '@uniplus/shared-data/selecao';
-import { PedidoIncerto } from '../../../envio-de-comando/pedido-incerto';
+import { PedidoIncerto } from '@uniplus/shared-core/http';
 import { identificacaoDaInscricao, type InscricaoADecidir } from './inscricao-a-decidir';
 
 export type RetidoDaDecisao = { pedido: PedidoDeParecer; inscricao: InscricaoADecidir };

@@ -4,7 +4,7 @@ import { DadosDoAtoRequest, PublicarProcessoSeletivoRequest } from '@uniplus/sha
 
 import { WizardDraft } from '../../processo-seletivo.models';
 import { mensagensDosAnexos } from '../../shared/anexos-do-edital/anexos-do-edital';
-import { instanteDoCampo } from '../../shared/fuso-institucional';
+import { instanteDoCampo } from '@uniplus/shared-utils';
 import { SEM_CATALOGO, temFaseDeColetaInscricao } from './periodo-de-inscricao';
 
 /** Texto vazio vira `null` — nulo é o que os dois campos de período recebem quando não se aplicam. */

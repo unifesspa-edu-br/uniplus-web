@@ -1,7 +1,6 @@
 import type { EsquemaDoDocumento, EsquemasDoDocumento } from '@uniplus/shared-data/selecao';
-import { formatarDataBr } from '@uniplus/shared-utils';
+import { formatarDataBr, instanteLegivel } from '@uniplus/shared-utils';
 import { escaparSegmento } from '../../wizard/documento/ponteiro/segmentos-do-ponteiro';
-import { instanteLegivel } from '../../wizard/shared/fuso-institucional';
 import { resolverEsquema, rotuloDoContrato } from './rotulos-do-contrato';
 
 export interface ItemDoDocumento {

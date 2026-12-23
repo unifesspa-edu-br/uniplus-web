@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { AlertComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
+import { AlertComponent } from '../alert/alert';
+import { RecusaDoCampoComponent } from '../recusa-do-campo/recusa-do-campo';
 
 import { TEXTO_PADRAO_DA_RESPOSTA_INCERTA, type RecusaVista } from './causas-da-recusa';
 
 /** O aviso do topo de um diálogo: as recusas gerais e a de resultado incerto. */
 @Component({
-  selector: 'sel-recusa-no-dialogo',
+  selector: 'ui-recusa-no-dialogo',
   standalone: true,
   imports: [AlertComponent, RecusaDoCampoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

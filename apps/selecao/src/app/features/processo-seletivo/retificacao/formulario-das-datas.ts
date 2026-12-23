@@ -1,7 +1,7 @@
 import { FormControl, FormGroup, FormRecord } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { instanteEmUtc } from '../wizard/documento/instante-em-utc';
-import { campoDoInstante } from '../wizard/shared/fuso-institucional';
+import { campoDoInstante } from '@uniplus/shared-utils';
 import type { DataDigitada } from './data-digitada.directive';
 import {
   ponteiroDaParte,

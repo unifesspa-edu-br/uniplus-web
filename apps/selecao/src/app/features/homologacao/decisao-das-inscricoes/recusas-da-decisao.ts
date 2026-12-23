@@ -1,10 +1,9 @@
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import type { ProblemDetails, RecusaDoComando } from '@uniplus/shared-core/http';
 import {
   mensagensDasRecusas,
   recusaVista,
   type TabelaDeRecusas,
-} from '../../../envio-de-comando/causas-da-recusa';
-import type { RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
+} from '@uniplus/shared-ui/components';
 
 export const TABELA_DE_RECUSAS_DA_DECISAO: TabelaDeRecusas = {
   prefixos: [

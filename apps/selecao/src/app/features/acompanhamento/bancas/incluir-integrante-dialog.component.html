@@ -6,7 +6,7 @@
   [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
 >
   <div [id]="idDoCorpo">
-    <sel-recusa-no-dialogo
+    <ui-recusa-no-dialogo
       [recusa]="recusa()"
       [complemento]="pedidoIncerto().aviso() || esperaDita()"
       [textoIncerto]="textoIncerto"
@@ -88,13 +88,13 @@
         [invalid]="erroDe('funcao') !== ''"
         [errorMessage]="erroDe('funcao')"
       />
-      <sel-campo-de-data-e-hora
+      <ui-campo-de-data-e-hora
         rotulo="Início da vigência"
         [obrigatorio]="true"
         [controle]="form.controls.vigenteDe"
         [erro]="erroDe('vigenteDe')"
       />
-      <sel-campo-de-data-e-hora
+      <ui-campo-de-data-e-hora
         rotulo="Fim da vigência"
         ajuda="Hora de Belém. Deixe em branco para a designação ficar sem data de fim."
         [controle]="form.controls.vigenteAte"
