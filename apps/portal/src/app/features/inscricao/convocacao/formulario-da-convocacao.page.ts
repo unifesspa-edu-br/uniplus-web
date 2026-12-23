@@ -45,6 +45,7 @@ import { AvisoDeVinculoComponent } from './aviso-de-vinculo.component';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
+import { guardarOFocoSemOEnvio } from './foco-sem-o-envio';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
 import { motivoDoBloqueio } from './motivo-do-bloqueio';
@@ -286,7 +287,7 @@ export class FormularioDaConvocacaoPage {
     this.releitura.acompanhar(this.rascunho);
     this.previa.acompanhar(this.naTela);
     this.vinculo.acompanharOsDocumentos();
-    this.guardarOFocoSemOEnvio();
+    guardarOFocoSemOEnvio(this.aceitaEnvio, this.cabecalho, this.avisoDeVinculo);
     this.acompanharODesfazer();
   }
 
@@ -367,32 +368,4 @@ export class FormularioDaConvocacaoPage {
       this.cabecalho().focar();
     });
   }
-
-  /**
-   * Sem o envio, os botões saem da tela e o de anexar documento é desativado: o foco pode estar neles. O do
-   * botão de verificar o vínculo já vai ao aviso, e fica lá.
-   */
-  private guardarOFocoSemOEnvio(): void {
-    effect(() => {
-      if (this.aceitaEnvio() !== false) return;
-      const haviaFoco = this.focado() !== null;
-      const conferir = (): void => {
-        if (haviaFoco && !podeTerOFoco(this.focado())) this.focarOMotivoDeNaoEnviar();
-      };
-      afterNextRender(conferir, { injector: this.injector });
-    });
-  }
-
-  private focado(): Element | null {
-    return this.host.nativeElement.querySelector(':focus');
-  }
-
-  private focarOMotivoDeNaoEnviar(): void {
-    if (this.vinculo.recusa() === null) this.cabecalho().focar();
-    else this.avisoDeVinculo()?.focar();
-  }
-}
-
-function podeTerOFoco(elemento: Element | null): boolean {
-  return elemento !== null && !elemento.matches(':disabled');
 }
