@@ -115,7 +115,7 @@ test.describe('chamadas do Ingresso', () => {
     await expect(dialogo).toBeVisible();
     await semViolacoes(page);
     await dialogo.getByLabel('Novo fim do envio').fill('2027-02-06T18:00');
-    await dialogo.getByLabel('Motivo do adiamento').fill('Falta de energia no campus');
+    await dialogo.getByLabel('Motivo do adiamento').fill('Chuva forte no campus');
     const pedido = page.waitForRequest(
       (requisicao) => requisicao.method() === 'POST' && requisicao.url().endsWith(PRORROGACOES),
     );
@@ -124,9 +124,10 @@ test.describe('chamadas do Ingresso', () => {
 
     expect((await pedido).postDataJSON()).toEqual({
       fimDoEnvio: '2027-02-06T18:00:00-03:00',
-      motivo: 'Falta de energia no campus',
+      motivo: 'Chuva forte no campus',
     });
     expect((await pedido).headers()['idempotency-key']).toBeTruthy();
     await expect(dialogo).toBeHidden();
+    await expect(page.getByRole('cell', { name: 'Chuva forte no campus' })).toBeVisible();
   });
 });
