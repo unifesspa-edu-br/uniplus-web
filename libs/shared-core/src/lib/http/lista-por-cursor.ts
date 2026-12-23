@@ -1,17 +1,12 @@
 import { computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
 import { type HttpHeaders, type HttpResourceRequest } from '@angular/common/http';
-import {
-  ProblemI18nService,
-  STATUS_HTTP,
-  extractNextCursor,
-  extractPrevCursor,
-  useApiResource,
-  useCursorObsoletoRecovery,
-  type ApiResult,
-  type Cursor,
-  type CursorPagina,
-  type JanelaDaPagina,
-} from '@uniplus/shared-core/http';
+import { type ApiResult } from './api-result';
+import { extractNextCursor, extractPrevCursor, type Cursor } from './pagination';
+import { type JanelaDaPagina } from './parametros-de-listagem';
+import { ProblemI18nService } from './problem-i18n.service';
+import { STATUS_HTTP } from './status-http';
+import { useApiResource } from './use-api-resource';
+import { useCursorObsoletoRecovery, type CursorPagina } from './use-cursor-obsoleto-recovery';
 
 /** Itens por página iniciais. */
 export const LIMITE_INICIAL = 50;

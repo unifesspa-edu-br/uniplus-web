@@ -18,6 +18,7 @@ export {
   extractPrevCursor,
 } from './pagination';
 export { coletarPaginas } from './coletar-paginas';
+export { LIMITE_INICIAL, ListaPorCursor, type SituacaoDaLista } from './lista-por-cursor';
 export {
   LIMITE_PADRAO_DA_LISTAGEM,
   comBusca,

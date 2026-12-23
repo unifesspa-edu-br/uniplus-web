@@ -1,5 +1,5 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
+import { useApiResource, type ProblemDetails, ListaPorCursor } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   SugestaoNaApuracaoCodigo,
@@ -14,7 +14,6 @@ import {
   podeDecidirAHomologacao,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
-import { ListaPorCursor } from '../../../lista-por-cursor/lista-por-cursor';
 import { FILTRO_PADRAO_DAS_DECISOES, FILTRO_SO_SEM_SUGESTAO } from './filtro-das-decisoes';
 import { linhaDaDecisao } from './linha-da-decisao';
 import { idsParaDeferirNaPagina } from './pedido-de-deferimento';
