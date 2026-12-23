@@ -1,4 +1,5 @@
 import type { GruposDaInscricao, RespostasDaInscricao } from './inscricoes.contrato';
+import type { ReenvioNoResumoDoFormulario } from './pedidos-de-reenvio.contrato';
 import type { components } from './schema';
 
 type Schemas = components['schemas'];
@@ -13,7 +14,8 @@ export type ConvocacaoDaInscricaoDto = Schemas['ConvocacaoDaInscricaoDto'];
  * O prazo e a situação do envio de um formulário. A situação do prazo é a do relógio do servidor;
  * `jaEnviado` considera qualquer convocação da inscrição, e `enviadoEm`, só esta.
  */
-export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'];
+export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'] &
+  ReenvioNoResumoDoFormulario;
 
 /** O que a API confirma de um envio aceito. */
 export type ReciboDaConvocacaoDto = Schemas['ReciboDaConvocacaoDto'];
