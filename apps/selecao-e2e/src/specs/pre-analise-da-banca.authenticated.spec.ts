@@ -39,7 +39,7 @@ function conferirCabecalhosDoComando(cabecalhos: Record<string, string>): void {
   expect(cabecalhos['idempotency-key']).toBeTruthy();
 }
 
-test.describe('Pré-análise: pedido de reenvio (cadastro de Tatiana Carneiro Campos)', () => {
+test.describe('Pré-análise: pedido de reenvio', () => {
   test('pede o reenvio do contracheque e mostra o pedido e até quando reenviar', async ({
     page,
   }) => {
@@ -123,20 +123,24 @@ test.describe('Pré-análise: conclusão, limite e reabertura', () => {
     expect(servidor.pedidos('POST', '/assuncao')).toHaveLength(1);
   });
 
-  test('a conclusão envia todas as marcações, com ou sem pedido de reenvio', async ({ page }) => {
-    const servidor = await abrirCadastro(page);
-    await pedirReenvio(page, 'Contracheque', ILEGIVEL);
-    await marcarTudo(page);
+  for (const comPedido of [true, false]) {
+    const caso = comPedido ? 'com pedido de reenvio' : 'sem pedido de reenvio';
+    test(`a conclusão ${caso} envia todas as marcações`, async ({ page }) => {
+      const servidor = await abrirCadastro(page);
+      if (comPedido) await pedirReenvio(page, 'Contracheque', ILEGIVEL);
+      await marcarTudo(page);
 
-    await concluir(page);
+      await concluir(page);
 
-    await expect(page.getByText('Pré-análise concluída', { exact: true })).toBeVisible();
-    const [envio] = servidor.pedidos('POST', '/conclusoes');
-    expect(envio.corpo).toMatchObject({
-      marcacoes: ['c1', 'c2', 'c3'].map((chave) => ({ chave, resposta: 'ATENDIDO' })),
+      await expect(page.getByText('Pré-análise concluída', { exact: true })).toBeVisible();
+      const [envio] = servidor.pedidos('POST', '/conclusoes');
+      expect(envio.corpo).toMatchObject({
+        marcacoes: ['c1', 'c2', 'c3'].map((chave) => ({ chave, resposta: 'ATENDIDO' })),
+      });
+      expect(envio.cabecalhos['idempotency-key']).toBeTruthy();
+      expect(servidor.pedidos('POST', '/pedidos-de-reenvio')).toHaveLength(comPedido ? 1 : 0);
     });
-    expect(envio.cabecalhos['idempotency-key']).toBeTruthy();
-  });
+  }
 
   test('não conclui com item sem marcação e diz quais faltam', async ({ page }) => {
     const servidor = await abrirCadastro(page);
