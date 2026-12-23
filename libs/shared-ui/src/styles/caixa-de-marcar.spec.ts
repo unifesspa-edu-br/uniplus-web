@@ -13,6 +13,9 @@ describe('controles no contraste forçado', () => {
   it.each([
     '.checkbox input:focus-visible ~ .checkbox__box',
     '.radio input:focus-visible ~ .radio__dot',
+    '.input:focus-visible',
+    '.select:focus-visible',
+    '.textarea:focus-visible',
   ])('o foco de %s tem contorno, que a sombra sozinha não dá', (seletor) => {
     expect(declaracoesDaRegra(componentes, seletor).get('outline')).toBe('2px solid transparent');
   });
