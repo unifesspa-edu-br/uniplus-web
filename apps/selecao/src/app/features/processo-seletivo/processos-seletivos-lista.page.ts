@@ -155,11 +155,19 @@ const STATUS_VARIANTE: Record<SituacaoDoProcessoSeletivoCodigo, UiTagVariant> = 
                 @for (processo of processos(); track processo.id) {
                   <tr>
                     <td data-label="Processo">
-                      <div class="table-responsive__primary">{{ processo.nome }}</div>
+                      @if (podeConfigurarProcesso()) {
+                        <div class="table-responsive__primary">
+                          <a [routerLink]="['/processo-seletivo', processo.id]">
+                            {{ processo.nome }}
+                          </a>
+                        </div>
+                      } @else {
+                        <div>{{ processo.nome }}</div>
+                      }
                     </td>
 
                     <td data-label="Tipo">
-                      <div class="table-responsive__primary">{{ processo.tipoProcesso.nome }}</div>
+                      <div>{{ processo.tipoProcesso.nome }}</div>
                     </td>
 
                     <td data-label="Status">
