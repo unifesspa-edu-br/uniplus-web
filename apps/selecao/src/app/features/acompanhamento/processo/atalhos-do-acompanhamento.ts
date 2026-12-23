@@ -1,5 +1,12 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
-import type { BancaDeHomologacaoDto } from '@uniplus/shared-data/selecao';
+import type { BancaDeAvaliacaoDto, BancaDeHomologacaoDto } from '@uniplus/shared-data/selecao';
+
+import {
+  podeAgirNasNotasDoEnem,
+  podeDecidirAHomologacao,
+  podeResolverConflitoDoInep,
+  type CapacidadesNaBanca,
+} from '../../../acesso/capacidades-na-banca';
 
 export interface AtalhoDoAcompanhamento {
   readonly rotulo: string;
@@ -26,6 +33,21 @@ export interface PermissoesDosAtalhos {
   readonly notasDoEnem: boolean;
   readonly conflitosDoInep: boolean;
   readonly decisoesDaHomologacao: readonly BancaDeHomologacaoDto[];
+  readonly analisesDocumentais: readonly BancaDeAvaliacaoDto[];
+}
+
+/** O que as designações da pessoa em bancas do processo oferecem. */
+export function atalhosDasBancasDaPessoa(
+  capacidades: CapacidadesNaBanca,
+): Omit<PermissoesDosAtalhos, 'configurar'> {
+  return {
+    notasDoEnem: podeAgirNasNotasDoEnem(capacidades),
+    conflitosDoInep: podeResolverConflitoDoInep(capacidades),
+    decisoesDaHomologacao: podeDecidirAHomologacao(capacidades)
+      ? capacidades.bancasDeHomologacao
+      : [],
+    analisesDocumentais: capacidades.bancasDeAvaliacao,
+  };
 }
 
 function atalhoDaDecisao(base: string[], banca: BancaDeHomologacaoDto, multiplas: boolean) {
@@ -39,6 +61,18 @@ function atalhosDasDecisoes(base: string[], bancas: readonly BancaDeHomologacaoD
   return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
 }
 
+function atalhoDaAnalise(base: string[], banca: BancaDeAvaliacaoDto, multiplas: boolean) {
+  const etapa = ['fases', banca.faseId, 'etapas', banca.etapaId];
+  return {
+    rotulo: `Análise documental${multiplas ? ` — ${banca.nome}` : ''}`,
+    destino: [...base, ...etapa, 'bancas', banca.bancaId, 'analise-documental'],
+  };
+}
+
+function atalhosDasAnalises(base: string[], bancas: readonly BancaDeAvaliacaoDto[]) {
+  return bancas.map((banca) => atalhoDaAnalise(base, banca, bancas.length > 1));
+}
+
 function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
   return [
     ...(pode.configurar ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
@@ -47,6 +81,7 @@ function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
       ? [{ rotulo: 'Conflitos do retorno do INEP', destino: [...base, 'notas-do-enem'] }]
       : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
+    ...atalhosDasAnalises(base, pode.analisesDocumentais),
   ];
 }
 

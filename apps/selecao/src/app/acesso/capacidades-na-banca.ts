@@ -1,4 +1,8 @@
-import type { BancaDeHomologacaoDto } from '@uniplus/shared-data/selecao';
+import type {
+  BancaDeAvaliacaoDto,
+  BancaDeHomologacaoDto,
+  LocalDaBancaDeAvaliacao,
+} from '@uniplus/shared-data/selecao';
 
 /**
  * O que a pessoa pode fazer no processo pelas bancas em que está designada. É o tipo que a guarda, a
@@ -12,6 +16,7 @@ export interface CapacidadesNaBanca {
   readonly resolverConflitoDoInep: boolean;
   readonly decidirHomologacao: boolean;
   readonly bancasDeHomologacao: readonly BancaDeHomologacaoDto[];
+  readonly bancasDeAvaliacao: readonly BancaDeAvaliacaoDto[];
 }
 
 /** Sem designação, sem concessão ou sem banca elegível a consulta devolve tudo falso. */
@@ -23,6 +28,7 @@ export const SEM_CAPACIDADES: CapacidadesNaBanca = {
   resolverConflitoDoInep: false,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
+  bancasDeAvaliacao: [],
 };
 
 /** A entrada nas notas do ENEM é oferecida a quem gera o envio ou importa o retorno. */
@@ -47,4 +53,20 @@ export function podeEntrarNasNotasDoEnem(capacidades: CapacidadesNaBanca): boole
 /** Único lugar que conhece o nome do campo, que ainda pode mudar por decisão do líder técnico. */
 export function podeDecidirAHomologacao(capacidades: CapacidadesNaBanca): boolean {
   return capacidades.decidirHomologacao;
+}
+
+/** A análise documental é oferecida a quem avalia em ao menos uma banca do processo. */
+export function podeAnalisarDocumentos(capacidades: CapacidadesNaBanca): boolean {
+  return capacidades.bancasDeAvaliacao.length > 0;
+}
+
+export function bancaDeAvaliacao(
+  capacidades: CapacidadesNaBanca,
+  local: LocalDaBancaDeAvaliacao,
+): BancaDeAvaliacaoDto | null {
+  const daRota = (banca: BancaDeAvaliacaoDto): boolean =>
+    banca.faseId === local.faseId &&
+    banca.etapaId === local.etapaId &&
+    banca.bancaId === local.bancaId;
+  return capacidades.bancasDeAvaliacao.find(daRota) ?? null;
 }

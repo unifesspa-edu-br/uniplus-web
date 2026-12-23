@@ -383,6 +383,12 @@ export { CapacidadesNaBancaApi } from './capacidades-na-banca.api';
 export * from './capacidades-na-banca.contrato';
 export { DecisoesDaHomologacaoApi } from './decisoes-da-homologacao.api';
 export * from './decisoes-da-homologacao.contrato';
+export { CadastrosDaBancaApi } from './cadastros-da-banca.api';
+export * from './cadastros-da-banca.contrato';
+export {
+  cadastrosDaBancaRequest,
+  resumoDosCadastrosDaBancaRequest,
+} from './cadastros-da-banca.request';
 export * from './limite-do-pedido';
 export * from './apuracao-da-homologacao.contrato';
 export { VocabulariosDaApuracaoApi } from './vocabularios-da-apuracao.api';

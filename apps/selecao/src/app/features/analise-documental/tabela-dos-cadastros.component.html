@@ -1,0 +1,51 @@
+<div
+  class="table-responsive"
+  role="region"
+  tabindex="0"
+  aria-label="Cadastros para análise documental"
+>
+  <table>
+    <caption class="sr-only">
+      Cadastros para análise documental
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Cadastro</th>
+        <th scope="col">Modalidade</th>
+        <th scope="col">Chamada</th>
+        <th scope="col">Situação</th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track linha.avaliacaoId) {
+        <tr>
+          <td data-label="Cadastro">{{ linha.identificacao }}</td>
+          <td data-label="Modalidade">{{ linha.modalidade }}</td>
+          <td data-label="Chamada">{{ linha.chamada }}</td>
+          <td data-label="Situação">{{ linha.situacao }}</td>
+          <td data-label="Ações">
+            @if (linha.disponivel) {
+              <div class="table-responsive__pilha">
+                <button
+                  type="button"
+                  class="btn btn--secondary btn--sm"
+                  [attr.aria-label]="linha.nomeDoBotao"
+                  [uiIndisponivelPeloMotivo]="idDoMotivo(linha)"
+                  (click)="pedirParaAssumir(linha)"
+                >
+                  Assumir
+                </button>
+                @if (linha.impedimento) {
+                  <p [id]="'impedimento-' + linha.avaliacaoId">{{ linha.impedimento }}</p>
+                }
+              </div>
+            } @else {
+              <span>Sem ação</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

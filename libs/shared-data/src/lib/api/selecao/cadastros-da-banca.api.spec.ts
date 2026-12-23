@@ -1,0 +1,88 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
+  VENDOR_MIME_TOKEN,
+  apiResultInterceptor,
+  buildVendorMimeAccept,
+  isApiOk,
+} from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
+import { CadastrosDaBancaApi } from './cadastros-da-banca.api';
+import {
+  cadastrosDaBancaRequest,
+  resumoDosCadastrosDaBancaRequest,
+} from './cadastros-da-banca.request';
+import { SELECAO_BASE_PATH } from './tokens';
+
+const LOCAL = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
+const BANCA = '/api/selecao/processos-seletivos/p/fases/f/etapas/e/bancas/b';
+const SEM_FILTRO = { situacao: null, modalidade: null, chamadaId: null };
+
+describe('leituras dos cadastros da banca', () => {
+  it('a lista pede a rota da banca, o tipo de conteúdo próprio e o total', () => {
+    const pedido = cadastrosDaBancaRequest('', LOCAL, SEM_FILTRO, { limit: 50 });
+
+    expect(pedido.url).toBe(`${BANCA}/avaliacoes`);
+    expect(pedido.params?.toString()).toBe('limit=50&include_total=true');
+    expect(pedido.context?.get(VENDOR_MIME_TOKEN)).toEqual({
+      resource: 'cadastro-da-banca',
+      version: 1,
+    });
+    expect(pedido.context?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+  });
+
+  it('a lista envia só os filtros escolhidos, com o cursor da navegação', () => {
+    const filtro = { situacao: 'DISPONIVEL', modalidade: 'AC', chamadaId: 'c' } as const;
+    const pedido = cadastrosDaBancaRequest('', LOCAL, filtro, {
+      cursor: 'seguinte' as never,
+      direction: 'next',
+    });
+
+    expect(pedido.params?.toString()).toBe(
+      'situacao=DISPONIVEL&modalidade=AC&chamadaId=c&cursor=seguinte&direction=next&include_total=true',
+    );
+  });
+
+  it('o resumo pede a rota e o tipo de conteúdo próprios', () => {
+    const pedido = resumoDosCadastrosDaBancaRequest('', LOCAL);
+
+    expect(pedido.url).toBe(`${BANCA}/resumo-das-avaliacoes`);
+    expect(pedido.context?.get(VENDOR_MIME_TOKEN)?.resource).toBe('resumo-dos-cadastros-da-banca');
+    expect(pedido.context?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+  });
+});
+
+describe('CadastrosDaBancaApi', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClientTesting(),
+        { provide: SELECAO_BASE_PATH, useValue: '' },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('assumir() envia sem corpo, com a chave recebida e o tipo de conteúdo próprio', async () => {
+    const api = TestBed.inject(CadastrosDaBancaApi);
+    const promessa = firstValueFrom(api.assumir(LOCAL, 'a', withIdempotencyKey('chave')));
+
+    const req = http.expectOne(`${BANCA}/avaliacoes/a/assuncao`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toBeNull();
+    expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave');
+    expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('cadastro-assumido', 1));
+    req.flush({}, { status: 201, statusText: 'Created' });
+
+    expect(isApiOk(await promessa)).toBe(true);
+  });
+});

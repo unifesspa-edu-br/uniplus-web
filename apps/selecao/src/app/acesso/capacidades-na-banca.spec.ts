@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CapacidadesNaBanca,
   SEM_CAPACIDADES,
+  bancaDeAvaliacao,
   podeAgirNasNotasDoEnem,
+  podeAnalisarDocumentos,
   podeDecidirAHomologacao,
   podeEntrarNasNotasDoEnem,
   podeResolverConflitoDoInep,
@@ -53,4 +55,23 @@ describe('regras das capacidades na banca', () => {
   it('decidir a homologação não abre as notas do ENEM', () => {
     expect(podeEntrarNasNotasDoEnem(com({ decidirHomologacao: true }))).toBe(false);
   });
+
+  it('a análise documental exige ao menos uma banca de avaliação', () => {
+    const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
+
+    expect(podeAnalisarDocumentos(SEM_CAPACIDADES)).toBe(false);
+    expect(podeAnalisarDocumentos(com({ bancasDeAvaliacao: [banca] }))).toBe(true);
+  });
+
+  it.each(['faseId', 'etapaId', 'bancaId'] as const)(
+    'só reconhece a banca de avaliação quando confere %s da rota',
+    (campo) => {
+      const local = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
+      const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
+      const capacidades = com({ bancasDeAvaliacao: [banca] });
+
+      expect(bancaDeAvaliacao(capacidades, local)).toEqual(banca);
+      expect(bancaDeAvaliacao(capacidades, { ...local, [campo]: 'outro' })).toBeNull();
+    },
+  );
 });

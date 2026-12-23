@@ -144,7 +144,7 @@ describe('AcompanhamentoDoProcessoPage', () => {
 
     const botao = Array.from(
       (harness.routeNativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
-    ).find((b) => b.textContent?.includes('Não foi possível confirmar o acesso às notas do ENEM'));
+    ).find((b) => b.textContent?.includes('Não foi possível confirmar o acesso pelas bancas'));
     expect(botao?.textContent).toContain('Tentar de novo');
     ler.mockClear();
     botao?.click();

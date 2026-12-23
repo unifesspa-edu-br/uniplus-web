@@ -1,0 +1,25 @@
+<ui-filter-bar ariaLabel="Filtros dos cadastros" [comBusca]="false">
+  <div uiFilterBarSecondary class="form-grid">
+    <ui-select
+      fieldLabel="Situação"
+      placeholderText="Todas"
+      [choices]="situacoes"
+      [formControl]="situacao"
+      (escolhido)="escolherSituacao()"
+    />
+    <ui-select
+      fieldLabel="Modalidade"
+      placeholderText="Todas"
+      [choices]="modalidades()"
+      [formControl]="modalidade"
+      (escolhido)="escolherModalidade()"
+    />
+    <ui-select
+      fieldLabel="Chamada"
+      placeholderText="Todas"
+      [choices]="chamadas()"
+      [formControl]="chamada"
+      (escolhido)="escolherChamada()"
+    />
+  </div>
+</ui-filter-bar>

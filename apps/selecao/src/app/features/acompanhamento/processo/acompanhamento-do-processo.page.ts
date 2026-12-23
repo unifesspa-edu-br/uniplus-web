@@ -15,11 +15,7 @@ import { map } from 'rxjs';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
-import {
-  podeAgirNasNotasDoEnem,
-  podeResolverConflitoDoInep,
-  podeDecidirAHomologacao,
-} from '../../../acesso/capacidades-na-banca';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
@@ -30,7 +26,11 @@ import { IndicadoresDoProcessoComponent } from './indicadores-do-processo.compon
 import { DistribuicoesDoProcessoComponent } from './distribuicoes-do-processo.component';
 import { abaDoParametro, parametrosDaAba, type CodigoDaAba } from './aba-do-processo';
 import { AcompanhamentoDoProcessoComponent } from './acompanhamento-do-processo.component';
-import { atalhosDoAcompanhamento } from './atalhos-do-acompanhamento';
+import {
+  atalhosDasBancasDaPessoa,
+  atalhosDoAcompanhamento,
+  type PermissoesDosAtalhos,
+} from './atalhos-do-acompanhamento';
 import {
   ConsultaDoAcompanhamento,
   type SituacaoDoAcompanhamento,
@@ -83,7 +83,7 @@ const ROTA_DO_PAINEL = '/dashboard';
           class="btn btn--tertiary"
           (click)="lerCapacidadesDeNovo()"
         >
-          Não foi possível confirmar o acesso às notas do ENEM. Tentar de novo
+          Não foi possível confirmar o acesso pelas bancas. Tentar de novo
         </button>
       }
       @if (processoDoAcompanhamento(); as processo) {
@@ -173,19 +173,13 @@ export class AcompanhamentoDoProcessoPage {
     return situacao.estado === 'lido' ? atalhosDoAcompanhamento(situacao.processo, permissoes) : [];
   });
 
-  private permissoesDosAtalhos() {
+  private permissoesDosAtalhos(): PermissoesDosAtalhos {
     const configurar =
       this.permissoes.estado() === 'carregada' &&
       this.permissoes.temAlguma(...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO);
     const leitura = this.leituraDasCapacidades();
-    const notasDoEnem = leitura?.estado === 'lida' && podeAgirNasNotasDoEnem(leitura.capacidades);
-    const decisoesDaHomologacao =
-      leitura?.estado === 'lida' && podeDecidirAHomologacao(leitura.capacidades)
-        ? leitura.capacidades.bancasDeHomologacao
-        : [];
-    const conflitosDoInep =
-      leitura?.estado === 'lida' && podeResolverConflitoDoInep(leitura.capacidades);
-    return { configurar, notasDoEnem, conflitosDoInep, decisoesDaHomologacao };
+    const capacidades = leitura?.estado === 'lida' ? leitura.capacidades : SEM_CAPACIDADES;
+    return { configurar, ...atalhosDasBancasDaPessoa(capacidades) };
   }
 
   /** Computed, para a trilha não ser regravada a cada novo objeto de situação com o mesmo nome. */

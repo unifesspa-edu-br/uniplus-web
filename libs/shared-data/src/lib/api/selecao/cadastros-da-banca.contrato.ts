@@ -1,0 +1,78 @@
+// Tipos escritos à mão enquanto a API não publica as rotas no contrato OpenAPI; quando o cliente
+// gerado as trouxer, estes tipos passam a vir de `./schema`.
+
+export interface LocalDaBancaDeAvaliacao {
+  readonly processoId: string;
+  readonly faseId: string;
+  readonly etapaId: string;
+  readonly bancaId: string;
+}
+
+export interface BancaDeAvaliacaoDto {
+  readonly faseId: string;
+  readonly etapaId: string;
+  readonly bancaId: string;
+  readonly nome: string;
+  readonly podeConduzir: boolean;
+}
+
+export const SituacaoDoCadastroCodigo = {
+  DISPONIVEL: 'DISPONIVEL',
+  EM_ANALISE: 'EM_ANALISE',
+} as const;
+export type SituacaoDoCadastro =
+  (typeof SituacaoDoCadastroCodigo)[keyof typeof SituacaoDoCadastroCodigo];
+
+export interface ModalidadeDoCadastroDto {
+  readonly codigo: string;
+  readonly nome: string;
+}
+
+export interface ChamadaDoCadastroDto {
+  readonly id: string;
+  readonly numero: number;
+}
+
+export interface PessoaComOCadastroDto {
+  readonly designacaoId: string;
+  readonly nome: string | null;
+}
+
+export interface CadastroDaBancaDto {
+  readonly avaliacaoId: string;
+  readonly numeroInscricao?: string | null;
+  readonly modalidade: ModalidadeDoCadastroDto;
+  readonly chamada: ChamadaDoCadastroDto;
+  readonly situacao: SituacaoDoCadastro;
+  readonly atribuidaAMim: boolean;
+  /** Só vem para quem conduz a banca. */
+  readonly atribuidaA?: PessoaComOCadastroDto | null;
+}
+
+export interface RegrasDaChamadaDto extends ChamadaDoCadastroDto {
+  /** Instante ISO 8601 em que o prazo de envio termina. */
+  readonly analiseAPartirDe: string | null;
+  /** Junta a forma da banca e o fim do prazo de envio; o limite não entra. */
+  readonly permiteAssumir: boolean;
+  /** Cadastros em análise por pessoa; nulo quando não há limite. */
+  readonly limite: number | null;
+}
+
+export interface ResumoDosCadastrosDaBancaDto {
+  readonly minhasEmAnalise: number;
+  readonly podeConduzir: boolean;
+  readonly modalidades: readonly ModalidadeDoCadastroDto[];
+  readonly chamadas: readonly RegrasDaChamadaDto[];
+}
+
+export interface CadastroAssumidoDto {
+  readonly avaliacaoId: string;
+  readonly atribuicaoId: string;
+  readonly atribuidaEm: string;
+}
+
+export interface FiltroDosCadastros {
+  readonly situacao: SituacaoDoCadastro | null;
+  readonly modalidade: string | null;
+  readonly chamadaId: string | null;
+}
