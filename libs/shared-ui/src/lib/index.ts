@@ -12,6 +12,7 @@ export {
   type UiButtonType,
   type UiButtonVariant,
 } from './components/button/button';
+export { CampoDeEtiquetasComponent } from './components/campo-de-etiquetas/campo-de-etiquetas';
 export { CardComponent } from './components/card/card';
 export { CpfInputComponent } from './components/cpf-input/cpf-input';
 export { DadoRevelavelComponent } from './components/dado-revelavel/dado-revelavel';
