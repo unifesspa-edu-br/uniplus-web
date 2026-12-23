@@ -14,7 +14,11 @@ export interface EtapaDaImportacao {
   readonly etapaId: string;
 }
 
-function rota(basePath: string, etapa: EtapaDaImportacao, ...segmentos: string[]): string {
+export function rotaDasConfirmacoes(
+  basePath: string,
+  etapa: EtapaDaImportacao,
+  ...segmentos: string[]
+): string {
   return rotasDoProcesso(basePath).doProcesso(
     etapa.processoSeletivoId,
     'etapas',
@@ -38,7 +42,10 @@ export function situacaoDaImportacaoRequest(
   basePath: string,
   etapa: EtapaDaImportacao,
 ): HttpResourceRequest {
-  return { url: rota(basePath, etapa), context: lidaNaTela('situacao-da-importacao-das-notas') };
+  return {
+    url: rotaDasConfirmacoes(basePath, etapa),
+    context: lidaNaTela('situacao-da-importacao-das-notas'),
+  };
 }
 
 /** Diz só se o cálculo ainda corre: é a única leitura que a tela repete sozinha. */
@@ -47,7 +54,7 @@ export function andamentoDoCalculoRequest(
   etapa: EtapaDaImportacao,
 ): HttpResourceRequest {
   return {
-    url: rota(basePath, etapa, 'andamento-do-calculo'),
+    url: rotaDasConfirmacoes(basePath, etapa, 'andamento-do-calculo'),
     context: lidaNaTela('andamento-do-calculo-da-classificacao'),
   };
 }
