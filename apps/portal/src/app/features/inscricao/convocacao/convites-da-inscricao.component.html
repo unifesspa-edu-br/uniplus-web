@@ -1,0 +1,40 @@
+<ui-falha-de-leitura titulo="Convocações desta inscrição" [leitura]="acompanhamento" />
+
+@if (convites().length > 0) {
+  <h3 class="convites__titulo">Convocação</h3>
+  <p class="convites__aviso">
+    Você foi convocado para a habilitação. A convocação não garante a vaga.
+  </p>
+  <ul class="convites__lista" role="list">
+    @for (convite of convites(); track convite.id) {
+      <li class="convite">
+        <ui-lista-de-dados [colunas]="2">
+          <ng-template uiDado rotulo="Chamada" [valor]="convite.chamada"></ng-template>
+          <ng-template uiDado rotulo="Curso" [valor]="convite.curso"></ng-template>
+          <ng-template uiDado rotulo="Modalidade" [valor]="convite.modalidade"></ng-template>
+        </ui-lista-de-dados>
+        @for (formulario of convite.formularios; track formulario.codigo) {
+          <ui-lista-de-dados [colunas]="2">
+            <ng-template uiDado rotulo="Formulário" [valor]="formulario.titulo"></ng-template>
+            <ng-template
+              uiDado
+              rotulo="Período de envio"
+              [valor]="formulario.periodo"
+              seVazio="Ainda não definido"
+            ></ng-template>
+            <ng-template
+              uiDado
+              rotulo="Situação do envio"
+              [valor]="formulario.situacao"
+            ></ng-template>
+          </ui-lista-de-dados>
+          @if (formulario.link; as link) {
+            <a class="btn btn--secondary btn--sm btn--quebrar-linha" [routerLink]="link.rota">{{
+              link.nome
+            }}</a>
+          }
+        }
+      </li>
+    }
+  </ul>
+}

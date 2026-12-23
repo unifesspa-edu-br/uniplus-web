@@ -79,7 +79,11 @@ async function cortesDe(elemento: Locator, area: AreaVisivel): Promise<string[]>
   if (!caixa) return [];
   const nome = await nomeDe(elemento);
   const porAncestrais = await cortesPorAncestrais(elemento, caixa);
-  const proprios = await elemento.evaluate((no) => no.scrollWidth > no.clientWidth + 1);
+  // O Firefox dá ao elemento em linha a largura do texto como scrollWidth, com clientWidth zero: ele não
+  // tem rolagem própria, e o bloco que o contém é medido.
+  const proprios = await elemento.evaluate(
+    (no) => getComputedStyle(no).display !== 'inline' && no.scrollWidth > no.clientWidth + 1,
+  );
   const forasDaArea = cabeNaArea(caixa, area) ? [] : ['fora da área visível do portal'];
   return [...(proprios ? ['rolagem interna'] : []), ...forasDaArea, ...porAncestrais].map(
     (motivo) => `${nome}: ${motivo}`,

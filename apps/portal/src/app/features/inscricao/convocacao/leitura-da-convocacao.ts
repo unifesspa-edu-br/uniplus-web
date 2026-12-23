@@ -33,6 +33,7 @@ import {
   formularioCarregado,
 } from '../formulario/formularios-da-inscricao';
 import { type SituacaoDoEnvio, situacaoDoEnvio } from './situacao-do-envio';
+import { tituloDoFormulario } from './titulo-do-formulario';
 
 /** Um formulário da convocação como chegou do servidor, e o que se tira dele. */
 export interface ConvocacaoCarregada {
@@ -136,7 +137,7 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     if (situacao.mostraFormulario) {
       this.nomes.carregar(formulario.municipiosSemNome, this.lerMunicipio);
     }
-    const titulo = aberto.resumo.titulo?.trim() || 'Formulário da convocação';
+    const titulo = tituloDoFormulario(aberto.resumo);
     const dadosConhecidos = aberto.dadosConhecidos as ConvocacaoCarregada['dadosConhecidos'];
     return { convocacao, titulo, situacao, formulario, dadosConhecidos };
   }

@@ -30,6 +30,8 @@
   }
 </div>
 
+<ui-regiao-de-aviso [aviso]="anuncioDasConvocacoes.aviso()" />
+
 <ui-filter-bar
   ariaLabel="Filtrar inscrições"
   searchPlaceholder="Buscar por nome..."
@@ -59,12 +61,19 @@
   @for (inscricao of inscricoesFiltradas(); track inscricao.id) {
   <li class="edital-row inscricao-lista-item">
     <div class="inscricao-lista-item__corpo">
-      <h2 class="inscricao-lista-item__titulo">{{ inscricao.nome }}</h2>
+      <h2 #titulo class="inscricao-lista-item__titulo" tabindex="-1">{{ inscricao.nome }}</h2>
       <ng-container *ngTemplateOutlet="situacaoDaInscricao; context: { $implicit: inscricao }" />
       @if (inscricao.mensagem) {
       <p>{{ inscricao.mensagem }}</p>
       }
       <ng-container *ngTemplateOutlet="cursosDaInscricao; context: { $implicit: inscricao }" />
+      @if (inscricao.podeTerConvocacao) {
+      <ptl-convites-da-inscricao
+        [processoId]="inscricao.processoId"
+        [destinoDoFoco]="titulo"
+        (convocada)="anuncioDasConvocacoes.registrar(inscricao)"
+      />
+      }
     </div>
     @if (acoesDe(inscricao).length > 0) {
     <div class="inscricao-lista-item__rodape">
@@ -78,13 +87,19 @@
 <div class="inscricoes-grid">
   @for(inscricao of inscricoesFiltradas(); track inscricao.id) {
   <article class="card">
-    <h2 class="inscricao-lista-item__titulo">{{ inscricao.nome }}</h2>
+    <h2 #titulo class="inscricao-lista-item__titulo" tabindex="-1">{{ inscricao.nome }}</h2>
     <ng-container *ngTemplateOutlet="situacaoDaInscricao; context: { $implicit: inscricao }" />
     @if (inscricao.mensagem) {
     <p>{{ inscricao.mensagem }}</p>
     }
     <ng-container *ngTemplateOutlet="cursosDaInscricao; context: { $implicit: inscricao }" />
-    @if (acoesDe(inscricao).length > 0) {
+    @if (inscricao.podeTerConvocacao) {
+    <ptl-convites-da-inscricao
+      [processoId]="inscricao.processoId"
+      [destinoDoFoco]="titulo"
+      (convocada)="anuncioDasConvocacoes.registrar(inscricao)"
+    />
+    } @if (acoesDe(inscricao).length > 0) {
     <div class="card__footer inscricao-card__rodape">
       <ng-container *ngTemplateOutlet="acoesDaInscricao; context: { $implicit: inscricao }" />
     </div>
