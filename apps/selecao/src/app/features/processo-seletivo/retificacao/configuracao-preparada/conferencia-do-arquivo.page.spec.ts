@@ -51,6 +51,21 @@ describe('Conferência do arquivo logo depois de carregar', () => {
     expect(conferencia.request.body).toEqual({ configuracao: arquivo, ciclosNovos: [] });
   });
 
+  it('anuncia a conferência na região que já existia vazia, e a esvazia ao descartar', async () => {
+    const regiao = pagina.tela.querySelector('sel-conferencia-do-arquivo [role="status"]');
+    expect(regiao).not.toBeNull();
+    expect(texto()?.trim()).toBe('');
+
+    await pagina.carregar(arquivo);
+    expect(regiao?.textContent).toContain('Conferindo a configuração do arquivo');
+    expect(situacao()).toBe(regiao?.textContent);
+
+    pagina.publicacao.edicao.descartar();
+    await pagina.atualizar();
+    expect(regiao?.isConnected).toBe(true);
+    expect(texto()?.trim()).toBe('');
+  });
+
   it('mantém o resultado ao preencher o ato, e o envio confere tudo de novo', async () => {
     await pagina.carregar(arquivo);
     await pagina.responderConferencia(ALTERADA);

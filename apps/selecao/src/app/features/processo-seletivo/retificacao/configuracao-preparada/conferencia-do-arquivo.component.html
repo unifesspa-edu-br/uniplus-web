@@ -1,5 +1,8 @@
 <div class="conferencia-do-arquivo">
-  <p><strong>Conferência do arquivo</strong></p>
+  @if (emUso()) {
+    <p><strong>Conferência do arquivo</strong></p>
+  }
+  <!-- A região existe antes do arquivo, para o leitor de tela anunciar também o primeiro texto. -->
   <p role="status">{{ situacao() }}</p>
   @if (partesAlteradas(); as partes) {
     <p>Partes que mudam na versão publicada: {{ partes }}.</p>

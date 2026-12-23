@@ -54,6 +54,7 @@ export class ConferenciaDoArquivoComponent {
   protected readonly temRecusaDoArquivo = temRecusaDoArquivo;
   protected readonly orientacaoParaCorrigirOArquivo = ORIENTACAO_PARA_CORRIGIR_O_ARQUIVO;
   private readonly corpo = computed(() => this.publicacao.corpoDaConferenciaDoArquivo());
+  protected readonly emUso = computed(() => !!this.corpo());
   private readonly atual = computed(() => {
     const base = this.publicacao.edicao.base();
     const corpo = this.corpo();
@@ -76,11 +77,13 @@ export class ConferenciaDoArquivoComponent {
       .join(', '),
   );
   protected readonly podeRepetir = computed(() => {
-    if (this.analise.conferindo() || this.resultado() || this.recusas()) return false;
+    if (!this.emUso() || this.analise.conferindo() || this.resultado() || this.recusas())
+      return false;
     const problema = this.problema();
     return !problema || valeTentarDeNovo(problema);
   });
   protected readonly situacao = computed(() => {
+    if (!this.emUso()) return '';
     if (this.analise.conferindo()) return CONFERINDO;
     if (!this.atual()) return DADOS_MUDARAM;
     const recusas = this.recusas()?.errors?.length;
