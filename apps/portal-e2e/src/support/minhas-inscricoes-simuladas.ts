@@ -1,7 +1,9 @@
 import type { Page, Request, Route } from '@playwright/test';
 import type {
+  ConvocacaoDaInscricaoDto,
   MinhaInscricaoDto,
   MotivoDasInscricoesFechadasCodigo,
+  SituacaoDoPrazoDeEnvioCodigo,
   SituacaoInscricaoCodigo,
 } from '@uniplus/shared-data/selecao';
 
@@ -74,6 +76,8 @@ export function rascunhoSemContinuar(dados: RascunhoSemContinuar): MinhaInscrica
 }
 
 const CAMINHO_DA_LISTA = /\/api\/selecao\/minhas-inscricoes(\?.*)?$/;
+const CAMINHO_DAS_CONVOCACOES =
+  /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao\/convocacoes$/;
 
 /**
  * A API fica em outra origem e a requisição leva o token: a pré-checagem do navegador recebe de
@@ -88,27 +92,60 @@ function cabecalhosDeCors(pedido: Request): Record<string, string> {
   };
 }
 
-/** Só a leitura da lista e a pré-checagem são simuladas; qualquer outro método segue à rede. */
-function responderLista(rota: Route, inscricoes: readonly MinhaInscricaoDto[]): Promise<void> {
+/** Só a leitura e a pré-checagem são simuladas; qualquer outro método segue à rede. */
+function responderLeitura(rota: Route, recurso: string, itens: readonly unknown[]): Promise<void> {
   const metodo = rota.request().method();
   if (metodo !== 'GET' && metodo !== 'OPTIONS') return rota.fallback();
   const headers = cabecalhosDeCors(rota.request());
   if (metodo === 'OPTIONS') return rota.fulfill({ status: 204, headers });
   return rota.fulfill({
     status: 200,
-    contentType: 'application/vnd.uniplus.minhas-inscricoes.v1+json',
+    contentType: `application/vnd.uniplus.${recurso}.v1+json`,
     headers,
-    body: JSON.stringify(inscricoes),
+    body: JSON.stringify(itens),
   });
 }
 
-/** Responde `GET /api/selecao/minhas-inscricoes` com as inscrições informadas. */
+/**
+ * Responde às duas leituras de «Minhas inscrições»: a lista, com as inscrições informadas, e as
+ * convocações que a tela consulta para cada inscrição enviada, as mesmas para todas elas.
+ */
 export async function simularMinhasInscricoes(
   page: Page,
   inscricoes: readonly MinhaInscricaoDto[],
+  convocacoes: readonly ConvocacaoDaInscricaoDto[] = [],
 ): Promise<void> {
-  await page.route(CAMINHO_DA_LISTA, (rota) => responderLista(rota, inscricoes));
+  await page.route(CAMINHO_DA_LISTA, (rota) =>
+    responderLeitura(rota, 'minhas-inscricoes', inscricoes),
+  );
+  await page.route(CAMINHO_DAS_CONVOCACOES, (rota) =>
+    responderLeitura(rota, 'convocacoes-da-inscricao', convocacoes),
+  );
 }
+
+/** Convocação com o prazo de envio aberto e o formulário ainda sem rascunho. */
+export const CONVOCACAO_SIMULADA: ConvocacaoDaInscricaoDto = {
+  id: '0199e000-0000-7000-8000-0000000000c1',
+  numeroDaChamada: 1,
+  faseChave: 'HABILITACAO',
+  ofertaCursoId: '0199e000-0000-7000-8000-0000000000f1',
+  nomeDoCurso: 'Física (Licenciatura) — Unidade Exemplo — Marabá — Noturno',
+  modalidadeCodigo: 'LB_EP',
+  modalidadeNome: 'Escola pública com baixa renda',
+  formularios: [
+    {
+      codigo: 'HABILITACAO',
+      titulo: 'Habilitação',
+      inicioDoEnvio: '2027-02-03T12:00:00Z',
+      fimDoEnvio: '2027-02-04T21:00:00Z',
+      situacaoDoPrazo: { codigo: 'ABERTO' as SituacaoDoPrazoDeEnvioCodigo, rotulo: 'Aberto' },
+      situacao: null,
+      enviadoEm: null,
+      jaEnviado: false,
+      aceitaRascunho: true,
+    },
+  ],
+};
 
 export const INSCRICAO_SIMULADA_ID = '0199e000-0000-7000-8000-0000000000e1';
 export const PROCESSO_SIMULADO_ID = '0199e000-0000-7000-8000-000000000001';

@@ -1,0 +1,42 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+/* Sem convocação nem falha, o componente não ocupa espaço dentro da inscrição. */
+:host([hidden]) {
+  display: none;
+}
+
+.convites__titulo,
+.convites__aviso {
+  margin: 0;
+}
+
+.convites__titulo {
+  font-size: var(--text-md);
+}
+
+.convites__lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.convite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.convite > ui-lista-de-dados {
+  inline-size: 100%;
+}

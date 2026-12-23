@@ -1,6 +1,8 @@
-import { irAoUltimoPasso } from '../support/passos-da-inscricao';
-import { runAxeWcagAA } from '@uniplus/shared-e2e';
-import { expect, test, type Page } from '@playwright/test';
+import { conferirCardSemCorteHorizontal } from '../support/conferencias-dos-cartoes';
+import { COM_PRAZO_ABERTO, simularFormularioDaConvocacao } from '../support/convocacao-simulada';
+import { inscricaoNaLista, irAoUltimoPasso } from '../support/passos-da-inscricao';
+import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   abrirListaSimulada,
   CABECALHOS_DA_API,
@@ -8,11 +10,12 @@ import {
   PROCESSO_SIMULADO_ID,
 } from '../support/lista-de-espera-simulada';
 import {
+  CONVOCACAO_SIMULADA,
   inscricaoSimulada,
   motivoInformado,
   simularMinhasInscricoes,
 } from '../support/minhas-inscricoes-simuladas';
-import { inscricao } from '../support/inscricao-para-refluxo';
+import { inscricao, TITULOS_DAS_SECOES } from '../support/inscricao-para-refluxo';
 
 const ID = inscricaoSimulada().inscricaoId;
 const URL_DO_COMPROVANTE = `/inscricao/comprovante/${ID}/7`;
@@ -96,6 +99,66 @@ test('relê o envio abortado e abre o último comprovante pelo teclado', async (
   expect(envios()).toBe(1);
   expect(await armazenamento(page)).toEqual(antes);
 });
+
+test('convida para a habilitação e leva ao formulário pelo teclado em tela de 320 px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await abrirListaSimulada(page, false, true);
+  await simularMinhasInscricoes(page, [inscricaoSimulada(true)], [CONVOCACAO_SIMULADA]);
+  await simularFormularioDaConvocacao(page, COM_PRAZO_ABERTO);
+  await page.goto('/inscricao');
+  const cartao = inscricaoNaLista(page, 'Processo de teste');
+  await conferirConvite(cartao);
+  await expect(page.locator('ptl-inscricao-lista > ui-regiao-de-aviso')).toHaveText(
+    'Inscrição em Processo de teste: você foi convocado para a habilitação.',
+  );
+  await conferirCardSemCorteHorizontal(page, cartao, 'h2, h3, p, dt, dd, a');
+  await assertReflowContract(page);
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
+  await abrirFormularioDaConvocacaoPeloTeclado(page, cartao);
+});
+
+function linkDoConvite(cartao: Locator): Locator {
+  return cartao.getByRole('link', {
+    name: `Preencher formulário da 1ª chamada, ${CONVOCACAO_SIMULADA.nomeDoCurso}`,
+    exact: true,
+  });
+}
+
+async function conferirConvite(cartao: Locator) {
+  await expect(linkDoConvite(cartao)).toBeVisible();
+  await expect(cartao).toContainText(
+    'Você foi convocado para a habilitação. A convocação não garante a vaga.',
+  );
+  await expect(cartao).toContainText(
+    'De 03/02/2027, 09:00 até 04/02/2027, 18:00, horário de Belém',
+  );
+  await expect(cartao.getByRole('alert')).toHaveCount(0);
+}
+
+async function abrirFormularioDaConvocacaoPeloTeclado(page: Page, cartao: Locator) {
+  await page.getByRole('button', { name: 'Limpar', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  await expect(linkDoConvite(cartao)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(
+    new RegExp(
+      `/inscricao/${PROCESSO_SIMULADO_ID}/convocacoes/${CONVOCACAO_SIMULADA.id}/formularios/HABILITACAO$`,
+    ),
+  );
+  await conferirFormularioAberto(page);
+}
+
+/** O título da página aparece mesmo quando a leitura falha: só o formulário prova que ela deu certo. */
+async function conferirFormularioAberto(page: Page) {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Formulário da convocação');
+  const formulario = page.getByRole('region', { name: 'Habilitação', exact: true });
+  await expect(
+    formulario.getByRole('heading', { level: 3, name: TITULOS_DAS_SECOES[0] }),
+  ).toBeVisible();
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
+}
 
 async function simularPrazoEncerrado(page: Page) {
   const rascunho = inscricaoSimulada();

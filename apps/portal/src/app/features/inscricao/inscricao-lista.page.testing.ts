@@ -8,6 +8,7 @@ import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { type ApiResult, apiOk } from '@uniplus/shared-core/http';
 import {
   type AcoesDaInscricaoDto,
+  ConvocacoesApi,
   type MinhaInscricaoDto,
   type MotivoDasInscricoesFechadasCodigo,
   SituacaoInscricaoCodigo,
@@ -151,6 +152,10 @@ export class StubListagemService {
 
 export class CenarioDaListaDeInscricoes {
   readonly listagem = new StubListagemService();
+  /** A consulta das convocações, que por padrão não traz nenhuma. */
+  readonly listarConvocacoes = vi.fn<ConvocacoesApi['listar']>(() =>
+    of(apiOk([], 200, new HttpHeaders())),
+  );
   readonly nomeDaPessoa = signal('');
   readonly fixture: ComponentFixture<InscricaoListaPage>;
   readonly component: InscricaoListaPage;
@@ -298,6 +303,7 @@ export class CenarioDaListaDeInscricoes {
       providers: [
         provideRouter([]),
         { provide: MinhasInscricoesService, useValue: this.listagem },
+        { provide: ConvocacoesApi, useValue: { listar: this.listarConvocacoes } },
         { provide: UserContextService, useValue: { displayName: this.nomeDaPessoa } },
       ],
     });

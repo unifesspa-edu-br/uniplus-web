@@ -4,7 +4,7 @@ import {
   SituacaoDoPreenchimentoCodigo,
 } from '@uniplus/shared-data/selecao';
 import type { UiAlertVariant } from '@uniplus/shared-ui/components';
-import { FUSO_INSTITUCIONAL, formatarDataComFuso } from '@uniplus/shared-utils';
+import { FUSO_INSTITUCIONAL, formatarDataBr, formatarDataComFuso } from '@uniplus/shared-utils';
 
 /** Em que ponto está o envio de um formulário da convocação, como a pessoa lê na página. */
 export interface SituacaoDoEnvio {
@@ -34,8 +34,16 @@ export function situacaoDoEnvio(resumo: FormularioDaConvocacaoResumoDto): Situac
 }
 
 /** O envio que conta é o desta convocação; o feito em outra da mesma inscrição não vale aqui. */
-function foiEnviado(resumo: FormularioDaConvocacaoResumoDto): boolean {
+export function foiEnviado(resumo: FormularioDaConvocacaoResumoDto): boolean {
   return resumo.situacao?.codigo === SituacaoDoPreenchimentoCodigo.ENVIADO;
+}
+
+/** De quando até quando se pode enviar, ou nulo enquanto falta uma das datas. */
+export function periodoDoEnvio(resumo: FormularioDaConvocacaoResumoDto): string | null {
+  const { inicioDoEnvio, fimDoEnvio } = resumo;
+  if (inicioDoEnvio === null || fimDoEnvio === null) return null;
+  const inicio = formatarDataBr(inicioDoEnvio, 'datetime', FUSO_INSTITUCIONAL);
+  return `De ${inicio} até ${porExtenso(fimDoEnvio)}`;
 }
 
 const PRAZO_NAO_DEFINIDO: SituacaoDoEnvio = {
