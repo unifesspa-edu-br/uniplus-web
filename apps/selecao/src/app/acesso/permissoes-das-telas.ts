@@ -34,6 +34,14 @@ export const PERMISSOES_DO_COMPROVANTE_DA_INSCRICAO = [
   selecao.inscricoesEmitirComprovante,
 ] as const satisfies readonly CodigoDePermissao[];
 
+/**
+ * Permissão que abre as telas da classificação de um processo, abaixo de
+ * `/processo-seletivo/:id/classificacao`. A API decide pela unidade da fase de cada item.
+ */
+export const PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO = [
+  selecao.classificacaoConsultar,
+] as const satisfies readonly CodigoDePermissao[];
+
 export type CaminhoDeTela = keyof typeof PERMISSOES_DAS_TELAS;
 
 /**
