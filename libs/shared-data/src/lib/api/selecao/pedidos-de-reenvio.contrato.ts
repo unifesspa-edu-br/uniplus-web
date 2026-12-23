@@ -4,6 +4,7 @@
  */
 
 import type { IdentificacaoDaConvocacao } from './convocacoes.contrato';
+import type { RespostasDaInscricao } from './inscricoes.contrato';
 
 export enum SituacaoDoItemDoPedidoCodigo {
   ABERTO = 'ABERTO',
@@ -52,7 +53,16 @@ export interface IdentificacaoDoPedidoDeReenvio extends IdentificacaoDaConvocaca
 
 /** Os itens de um pedido que a pessoa reenvia; os demais ficam como estão. */
 export interface ReenvioDoPedidoRequest {
-  readonly itens: readonly { readonly itemDoPedidoId: string }[];
+  readonly itens: readonly ItemDoReenvioRequest[];
+}
+
+export interface ItemDoReenvioRequest {
+  readonly itemDoPedidoId: string;
+  /**
+   * Só no item que é um dado, onde é obrigatório: o mesmo valor que o envio do formulário leva em
+   * `respostas[codigo]`. Nulo retira a resposta que não é obrigatória.
+   */
+  readonly resposta?: RespostasDaInscricao[string];
 }
 
 /** O que a API recebeu do reenvio. Sem o número, o comprovante sai quando a verificação dos arquivos terminar. */

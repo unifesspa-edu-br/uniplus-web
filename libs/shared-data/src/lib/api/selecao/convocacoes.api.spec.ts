@@ -132,7 +132,9 @@ describe('ConvocacoesApi', () => {
         },
       ],
     };
-    const corpo = { itens: [{ itemDoPedidoId: 'item-1' }] };
+    const corpo = {
+      itens: [{ itemDoPedidoId: 'item-1' }, { itemDoPedidoId: 'item-2', resposta: 1412.5 }],
+    };
     const contexto = new HttpContext().set(IDEMPOTENCY_KEY_TOKEN, 'chave-1');
     const promessa = firstValueFrom(
       api.reenviarItensPedidos({ ...FORMULARIO, pedidoId: 'pedido/1' }, corpo, ETAG, contexto),
