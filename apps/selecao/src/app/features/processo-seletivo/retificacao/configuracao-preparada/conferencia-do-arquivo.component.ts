@@ -17,6 +17,8 @@ import type { FalhaDaPublicacao } from '../falha-local-da-retificacao';
 import { PublicacaoDaRetificacao } from '../publicacao-da-retificacao';
 import { problemaComCampoDeCiclo } from '../recusa-de-ciclo-novo';
 import { ReleituraDaRetificacao } from '../releitura-da-retificacao.service';
+import { NomesDoArquivo } from './nomes-do-arquivo.service';
+import { partesQueMudam } from './partes-que-mudam';
 import { ORIENTACAO_PARA_CORRIGIR_O_ARQUIVO, temRecusaDoArquivo } from './recusa-do-arquivo';
 
 const PODE_CONTINUAR = 'Você pode continuar o preenchimento: o envio confere tudo de novo.';
@@ -51,6 +53,7 @@ export class ConferenciaDoArquivoComponent {
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
   protected readonly releitura = inject(ReleituraDaRetificacao);
   private readonly analise = inject(AnaliseDaRetificacao);
+  private readonly nomes = inject(NomesDoArquivo);
   protected readonly temRecusaDoArquivo = temRecusaDoArquivo;
   protected readonly orientacaoParaCorrigirOArquivo = ORIENTACAO_PARA_CORRIGIR_O_ARQUIVO;
   private readonly corpo = computed(() => this.publicacao.corpoDaConferenciaDoArquivo());
@@ -71,11 +74,14 @@ export class ConferenciaDoArquivoComponent {
     const falha = resultado?.errors.length ? problemaDasRecusas(resultado) : this.problema();
     return falha?.errors?.length ? problemaComCampoDeCiclo(falha) : null;
   });
-  protected readonly partesAlteradas = computed(() =>
-    this.resultado()
-      ?.partesAlteradas.map(({ nome }) => nome)
-      .join(', '),
-  );
+  private readonly mudaAlgo = computed(() => !!this.resultado()?.partesAlteradas.length);
+  /** A API diz se algo muda; os nomes das partes vêm da comparação que as listas da tela mostram. */
+  protected readonly partesAlteradas = computed(() => {
+    const publicado = this.publicacao.edicao.base()?.documento;
+    const arquivo = this.publicacao.edicao.documentoParaMostrar();
+    if (!this.mudaAlgo() || !publicado || !arquivo) return '';
+    return partesQueMudam(publicado, arquivo, this.nomes.dosCadastros()).join(', ');
+  });
   protected readonly podeRepetir = computed(() => {
     if (!this.emUso() || this.analise.conferindo() || this.resultado() || this.recusas())
       return false;
@@ -91,7 +97,7 @@ export class ConferenciaDoArquivoComponent {
     const problema = this.problema();
     if (problema) return textoDaFalha(problema);
     if (!this.resultado()) return SEM_RESPOSTA;
-    return this.partesAlteradas() ? SEM_RECUSAS : SEM_MUDANCAS;
+    return this.mudaAlgo() ? SEM_RECUSAS : SEM_MUDANCAS;
   });
 
   constructor() {

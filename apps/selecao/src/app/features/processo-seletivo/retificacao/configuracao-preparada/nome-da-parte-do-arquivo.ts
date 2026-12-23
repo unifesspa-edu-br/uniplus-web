@@ -4,7 +4,7 @@ import { identidadeDaParte } from '../identidade-da-parte';
 import { SEM_NOME_NO_CATALOGO } from '../nome-da-fase';
 import { nomeDoFormulario } from '../nome-do-formulario';
 import { nomeDoBloco } from './blocos-da-configuracao';
-import type { NomesDosCadastros } from './mudancas-do-arquivo';
+import type { NomesDosCadastros } from './situacao-no-arquivo';
 
 type Documento = DocumentoDaConfiguracao;
 type NomeDaBanca = NomesDosCadastros['banca'];

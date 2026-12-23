@@ -13,12 +13,13 @@ export function modalidadesDaBancaNoResumo(
   nomes: ReadonlyMap<string, string>,
   doProcesso: ModalidadesDoProcesso,
 ): string {
-  const textoDeAntes = porExtenso(antes, nomes, doProcesso.antes);
-  const textoDeAgora = porExtenso(depois, nomes, doProcesso.depois);
+  const textoDeAntes = atendimentoPorExtenso(antes, nomes, doProcesso.antes);
+  const textoDeAgora = atendimentoPorExtenso(depois, nomes, doProcesso.depois);
   return `modalidades atendidas: antes, ${textoDeAntes}; agora, ${textoDeAgora}`;
 }
 
-function porExtenso(
+/** Quais modalidades são atendidas; a ausência da lista vale como todas. */
+export function atendimentoPorExtenso(
   item: unknown,
   nomes: ReadonlyMap<string, string>,
   doProcesso: readonly string[],

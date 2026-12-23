@@ -1,11 +1,14 @@
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
-import { mudancasDoArquivo, type NomesDosCadastros } from './mudancas-do-arquivo';
+import { mudancasDoArquivo } from './mudancas-do-arquivo';
+import type { NomesDosCadastros } from './situacao-no-arquivo';
 
 const cabecalho = { formato: 'uniplus.selecao.configuracao', versaoFormato: 1 };
 const nomes: NomesDosCadastros = {
   exigencia: ({ tipoDocumentoCodigo }) => `Documento ${tipoDocumentoCodigo}`,
   banca: (banca) => `Banca ${banca?.tipoBancaCodigo}`,
+  regra: ({ codigo }) => `Regra ${codigo}`,
+  rotulos: new Map(),
 };
 const fase = (chave: string, tipoFaseNome?: string, bancas: readonly object[] = []) => ({
   chave,
@@ -134,6 +137,25 @@ describe('mudancasDoArquivo', () => {
     expect(bancas?.situacoes.map(({ total }) => total)).toEqual([4, 1]);
   });
 
+  it('trata como «sim» a permissão de enviar que o formulário não declara', () => {
+    const com = (...formularios: object[]) => ({ ...cabecalho, formularios }) as never;
+    const inscricao = { codigo: 'INSCRICAO', titulo: 'Inscrição' };
+    const enviar = (permite: boolean) => ({
+      ...inscricao,
+      permiteEnviarComOCadastroEmAnalise: permite,
+    });
+
+    expect(mudancasDoArquivo(com(inscricao), com(enviar(true)), nomes)).toEqual([]);
+    expect(resumo(com(inscricao), com(enviar(false)))).toEqual({
+      Formulários: { Alterados: ['Inscrição'] },
+    });
+    const [grupo] = mudancasDoArquivo(com(), com(inscricao, enviar(false)), nomes);
+    expect(grupo.situacoes[0].detalhes).toEqual([
+      [],
+      [{ texto: 'Não permite enviar com o cadastro em análise' }],
+    ]);
+  });
+
   it('mostra a forma e o local da sessão das bancas incluídas, uma vez por local', () => {
     const presencial = (local?: string) => ({ formaDaSessao: { forma: 'PRESENCIAL', local } });
     const comBancas = (bancas: readonly object[]) =>
@@ -161,13 +183,19 @@ describe('mudancasDoArquivo', () => {
     ).slice(-1);
     const [incluidas, retiradas] = grupo.situacoes;
     expect(incluidas.itens).toHaveLength(6);
-    expect(incluidas.detalhes).toEqual([
-      ['Sessão presencial, local: Sala 1'],
-      ['Sessão presencial, local: Sala 1 (1 banca)', 'Sessão presencial, local: Sala 2 (2 bancas)'],
-      ['Videoconferência, endereço institucional: https://exemplo.test/sala'],
-      ['Sessão presencial, local: não informado'],
-      [],
-      [],
+    const textos = incluidas.detalhes?.map((detalhes) => detalhes.map(({ texto }) => texto));
+    const todas = 'Modalidades atendidas: todas';
+    expect(textos).toEqual([
+      ['Sessão presencial, local: Sala 1', todas],
+      [
+        'Sessão presencial, local: Sala 1 (1 banca)',
+        'Sessão presencial, local: Sala 2 (2 bancas)',
+        todas,
+      ],
+      ['Videoconferência, endereço institucional: https://exemplo.test/sala', todas],
+      ['Sessão presencial, local: não informado', todas],
+      [todas],
+      [todas],
     ]);
     expect(retiradas.detalhes).toBeUndefined();
   });

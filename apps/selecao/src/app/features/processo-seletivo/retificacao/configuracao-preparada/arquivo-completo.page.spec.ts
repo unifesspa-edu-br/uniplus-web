@@ -295,9 +295,10 @@ describe('Arquivo completo na página de retificação', () => {
     await carregar({ ...arquivo, cronograma: { fases } });
     botao('Enviar retificação')?.click();
     pagina.detectChanges();
-    http
-      .expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes/analise`)
-      .flush({ partesAlteradas: [{ nome: 'Etapas', ponteiro: '/etapas' }], errors: [] });
+    http.expectOne(`${rotaDoProcesso(PROCESSO_ID)}/retificacoes/analise`).flush({
+      partesAlteradas: [{ nome: 'Formulário de inscrição', ponteiro: '/formularios' }],
+      errors: [],
+    });
     await atualizar();
 
     const listas = [
@@ -310,7 +311,16 @@ describe('Arquivo completo na página de retificação', () => {
       expect(lista?.querySelector('button, a')).toBeNull();
     }
     const partes = [...tela().querySelectorAll('sel-confirmacao-da-retificacao li')];
-    expect(partes[0].textContent?.trim()).toBe('Etapas');
+    const [comData, ...outras] = partes.slice(0, 6).map((parte) => parte.textContent?.trim());
+    expect(comData).toMatch(/^Fases\s+— Fase .*início: 01\/01\/2027.*→ 02\/01\/2027/);
+    expect(outras).toEqual([
+      'Etapas',
+      'Documentos exigidos',
+      'Bancas',
+      'Distribuição de vagas',
+      'Preenchimento das vagas',
+    ]);
+    expect(tela().textContent).not.toContain('Formulário de inscrição');
     expect(partes.some((parte) => parte.querySelector('button, a'))).toBe(false);
   });
 });

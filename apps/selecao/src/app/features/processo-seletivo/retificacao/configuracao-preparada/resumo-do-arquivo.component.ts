@@ -10,14 +10,18 @@ import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { blocosAusentes, ordemPassaAoPreenchimento } from './blocos-da-configuracao';
 import { mudancasDoArquivo } from './mudancas-do-arquivo';
 import { NomesDoArquivo } from './nomes-do-arquivo.service';
-
-/** Listas maiores que esta começam fechadas, com o total à vista. */
-const ITENS_A_VISTA = 10;
+import { mudancasDoPreenchimento } from './preenchimento-no-resumo';
+import { SituacoesDoArquivoComponent } from './situacoes-do-arquivo.component';
 
 @Component({
   selector: 'sel-resumo-do-arquivo',
   standalone: true,
-  imports: [FalhaDeLeituraComponent, OrdemDeOcupacaoComponent, SpinnerComponent],
+  imports: [
+    FalhaDeLeituraComponent,
+    OrdemDeOcupacaoComponent,
+    SituacoesDoArquivoComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './resumo-do-arquivo.component.html',
   styles: `
@@ -37,7 +41,6 @@ export class ResumoDoArquivoComponent {
   private readonly edicao = inject(RetificacaoEmEdicao);
   protected readonly nomes = inject(NomesDoArquivo);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly itensAVista = ITENS_A_VISTA;
   protected readonly avisoDoArquivoRetirado = AVISO_DO_ARQUIVO_RETIRADO;
   protected readonly leituraDosNomes = acompanharLeitura({
     falha: this.nomes.erro,
@@ -50,6 +53,14 @@ export class ResumoDoArquivoComponent {
     const arquivo = this.edicao.documentoParaMostrar();
     return publicado && arquivo
       ? mudancasDoArquivo(publicado, arquivo, this.nomes.dosCadastros())
+      : [];
+  });
+  /** Espera os nomes das regras, como as listas acima. */
+  protected readonly preenchimento = computed(() => {
+    const publicado = this.edicao.base()?.documento;
+    const arquivo = this.edicao.documento();
+    return publicado && arquivo && !this.leituraDosNomes.pendente()
+      ? mudancasDoPreenchimento(publicado, arquivo, this.nomes.dosCadastros())
       : [];
   });
   protected readonly ordemDeOcupacao = computed(() => {

@@ -70,3 +70,22 @@ it('diz só o nome quando o processo não tem identificador publicado', async ()
     'Processo: Processo Exemplo. Confira as alterações antes de enviar.',
   );
 });
+
+it('sem arquivo, dá o nome certo à parte que a API nomeia pelo formulário de inscrição', async () => {
+  const pagina = await abrir();
+  pagina.publicacao.edicao.aplicar((atual) => ({ ...atual, etapas: [] }));
+  await pagina.atualizar();
+  await pagina.preencherAtoEEdital();
+  await pagina.clicar('Enviar retificação');
+  await pagina.responderConferencia({
+    partesAlteradas: [
+      { nome: 'Formulário de inscrição', ponteiro: '/formularios' },
+      { nome: 'Cronograma', ponteiro: '/motivosDeDecisao' },
+      { nome: 'Identificação', ponteiro: '/identificacao' },
+    ],
+    errors: [],
+  });
+  const janela = pagina.tela.querySelector('sel-confirmacao-da-retificacao dialog[open]');
+  const partes = [...(janela?.querySelectorAll('li') ?? [])].map((li) => li.textContent?.trim());
+  expect(partes.slice(0, 3)).toEqual(['Formulários', 'Motivos de decisão', 'Identificação']);
+});
