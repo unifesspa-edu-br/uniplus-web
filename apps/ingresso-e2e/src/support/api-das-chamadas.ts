@@ -12,6 +12,7 @@ export const ENDERECO_DO_DETALHE = `${ENDERECO_DA_FASE}/${CHAMADA_ID}`;
 const PROCESSOS = '/api/selecao/processos-seletivos';
 const CHAMADAS = `/api/ingresso/processos-seletivos/${PROCESSO_ID}/fases/${FASE_ID}/chamadas`;
 const CONVOCACOES = `${CHAMADAS}/${CHAMADA_ID}/convocacoes`;
+export const PRORROGACOES = `${CHAMADAS}/${CHAMADA_ID}/prorrogacoes`;
 
 const PROCESSO = {
   id: PROCESSO_ID,
@@ -42,6 +43,14 @@ const CHAMADA: JsonDaApi<ChamadaDetalhadaDto> = {
       adiadoEm: '2027-02-01T12:00:00Z',
     },
   ],
+};
+
+const PRORROGADA = {
+  chamadaId: CHAMADA_ID,
+  numero: 1,
+  fimAnterior: '2027-02-04T21:00:00Z',
+  fimDoEnvio: '2027-02-06T21:00:00Z',
+  prorrogadaEm: '2027-02-03T12:00:00Z',
 };
 
 const MEDICINA = {
@@ -85,6 +94,7 @@ function respostaDe(url: URL): Resposta | null {
     [CHAMADAS]: () => ({ tipo: 'chamada-da-fase', corpo: [CHAMADA] }),
     [`${CHAMADAS}/${CHAMADA_ID}`]: () => ({ tipo: 'chamada-detalhada', corpo: CHAMADA }),
     [CONVOCACOES]: () => paginaDeConvocados(url),
+    [PRORROGACOES]: () => ({ tipo: 'prorrogacao-da-chamada', corpo: PRORROGADA }),
   };
   return rotas[url.pathname]?.() ?? null;
 }
@@ -92,7 +102,7 @@ function respostaDe(url: URL): Resposta | null {
 function cabecalhosDeOrigem(pedido: Request): Record<string, string> {
   return {
     'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET, OPTIONS',
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
     'access-control-allow-headers': pedido.headers()['access-control-request-headers'] ?? '*',
     'access-control-expose-headers': 'Link',
   };
@@ -105,14 +115,14 @@ async function responder(route: Route): Promise<void> {
   const resposta = respostaDe(new URL(pedido.url()));
   if (resposta === null) return route.fulfill({ status: 404, headers });
   await route.fulfill({
-    status: 200,
+    status: pedido.method() === 'POST' ? 201 : 200,
     headers: resposta.proxima ? { ...headers, link: `<${resposta.proxima}>; rel="next"` } : headers,
     contentType: `application/vnd.uniplus.${resposta.tipo}.v1+json`,
     body: JSON.stringify(resposta.corpo),
   });
 }
 
-/** Responde às leituras das chamadas; o resto segue para os serviços no ar. */
+/** Responde às leituras e ao adiamento das chamadas; o resto segue para os serviços no ar. */
 export async function simularApiDasChamadas(page: Page): Promise<void> {
   await page.route((url) => respostaDe(url) !== null, responder);
 }
