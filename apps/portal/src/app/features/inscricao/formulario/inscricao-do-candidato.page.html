@@ -149,6 +149,7 @@ indice = $index) {
       [envioDeDocumentos]="gravacao.envioDeDocumentos()"
       [podeEnviarDocumentos]="leitura.aceitaEnvio() && !gravacao.ocupada() && !leitura.precisaRecarregar()"
       [ocorrenciasGravadas]="ocorrenciasGravadas()"
+      [formularioJaEnviado]="gravacao.enviada()"
       (avancoBarrado)="recusarCursoAusente()"
       (campoDeOutroFormulario)="irAoCampoDeOutroFormulario($event)"
       (tentarAvaliarDeNovo)="avaliacao.tentarDeNovo()"

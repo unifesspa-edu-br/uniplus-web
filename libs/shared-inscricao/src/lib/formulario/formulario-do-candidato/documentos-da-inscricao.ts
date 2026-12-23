@@ -98,7 +98,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
     <ng-template #envioDoDocumento let-documento>
       @if (envioDeDocumentos(); as envio) {
         @for (exigida of documento.exigidas; track exigida.chave) {
-          @if (exigida.enviavel && !gravada(exigida.ocorrenciaId)) {
+          @if (exigida.enviavel && pedeRascunho(exigida.ocorrenciaId)) {
             <p class="documentos-da-inscricao__aviso">
               Salve o rascunho para enviar o arquivo de {{ exigida.texto }}.
             </p>
@@ -120,6 +120,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
               [arquivos]="arquivosPorExigencia().get(exigida.chave) ?? SEM_ARQUIVOS"
               [situacao]="situacoes()[exigida.chave] ?? null"
               [podeEnviar]="podeEnviar() && exigida.acoes.podeEnviarArquivo"
+              [soValeNoReenvio]="!gravada(exigida.ocorrenciaId)"
             />
           }
         }
@@ -239,10 +240,15 @@ export class DocumentosDaInscricaoComponent {
   /** Enviar arquivo vale enquanto não há gravação em curso. */
   readonly podeEnviar = input(true);
   /**
-   * As ocorrências de grupo que a inscrição gravada já tem: a API só aceita arquivo de uma ocorrência
-   * gravada. Nulo, toda ocorrência vale.
+   * As ocorrências de grupo que a inscrição gravada já tem. Antes do primeiro envio, a API só aceita
+   * arquivo de uma delas. Nulo, toda ocorrência vale.
    */
   readonly ocorrenciasGravadas = input<ReadonlySet<string> | null>(null);
+  /**
+   * O formulário já foi enviado e não há mais rascunho: a API recebe o arquivo da ocorrência nova
+   * pela chave dela, e ele só vale no reenvio.
+   */
+  readonly formularioJaEnviado = input(false);
 
   /** As recusas do servidor; a de uma exigência aparece junto do envio dela. */
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
@@ -280,6 +286,10 @@ export class DocumentosDaInscricaoComponent {
   protected gravada(ocorrenciaId: string | null): boolean {
     const gravadas = this.ocorrenciasGravadas();
     return ocorrenciaId === null || gravadas === null || gravadas.has(ocorrenciaId);
+  }
+
+  protected pedeRascunho(ocorrenciaId: string | null): boolean {
+    return !this.gravada(ocorrenciaId) && !this.formularioJaEnviado();
   }
 
   protected texto(grupo: GrupoDeDocumentos): string {

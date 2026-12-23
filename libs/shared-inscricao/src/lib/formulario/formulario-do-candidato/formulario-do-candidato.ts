@@ -131,6 +131,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly podeEnviarDocumentos = input(true);
   /** As ocorrências de grupo que a inscrição gravada já tem; nulo, toda ocorrência vale. */
   readonly ocorrenciasGravadas = input<ReadonlySet<string> | null>(null);
+  /** Depois do primeiro envio não há rascunho, e a ocorrência nova recebe arquivo para o reenvio. */
+  readonly formularioJaEnviado = input(false);
   readonly idBase = input<string>('formulario-candidato');
   /** Os termos já aceitos, pelo código, como os de uma inscrição retomada; recomeçam com a partida. */
   readonly termosAceitosIniciais = input<readonly string[]>([]);
