@@ -10,7 +10,6 @@ import {
 } from '@uniplus/shared-core/http';
 import {
   DocumentoDoResultadoApi,
-  DocumentosEAtosDoProcessoApi,
   SituacaoDoDocumentoDoResultadoCodigo,
   type DocumentoDoResultadoDto,
   type ImpedimentosDaPublicacaoDto,
@@ -19,7 +18,6 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import { LeiturasEmOrdem } from '../../leitura';
-import { itensDaConsulta, nomeDoProduto } from '../previstos-do-edital';
 
 /** A espera antes de cada releitura do documento em geração, e quando desistir de esperar. */
 const RITMO_DA_GERACAO = {
@@ -38,7 +36,6 @@ const RECUSAS_DEFINITIVAS: readonly number[] = [403, 404, 422];
 @Injectable()
 export class SituacaoDoResultado {
   private readonly api = inject(DocumentoDoResultadoApi);
-  private readonly processos = inject(DocumentosEAtosDoProcessoApi);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly conferencias = new LeiturasEmOrdem();
   private readonly leiturasDoDocumento = new LeiturasEmOrdem();
@@ -62,7 +59,6 @@ export class SituacaoDoResultado {
   private readonly emLeitura = signal(false);
   private readonly recusa = signal<ProblemDetails | null>(null);
   private readonly falha = signal<string | null>(null);
-  private readonly nome = signal<string | null>(null);
 
   /** A última conferência lida; continua na tela enquanto se confere de novo. */
   readonly impedimentos = this.conferido.asReadonly();
@@ -75,7 +71,6 @@ export class SituacaoDoResultado {
   readonly lendoDocumento = this.emLeitura.asReadonly();
   readonly recusaDaGeracao = this.recusa.asReadonly();
   readonly falhaDoDocumento = this.falha.asReadonly();
-  readonly nomeDoItem = this.nome.asReadonly();
   readonly parouDeAcompanhar = this.releitura.parou;
   /** Uma conferência e um pedido de geração não correm juntos. */
   readonly ocupado = computed(() => this.emPedido() || this.emConferencia());
@@ -113,13 +108,19 @@ export class SituacaoDoResultado {
     this.emConferencia.set(false);
     this.emPedido.set(false);
     this.recusa.set(null);
-    this.nome.set(null);
-    await Promise.all([this.conferir(), this.lerNomeDoItem(item)]);
+    await this.conferir();
   }
 
+  /** A pessoa pede para conferir de novo: com uma conferência em curso, não há o que pedir. */
   async conferir(): Promise<void> {
+    if (this.emConferencia()) return;
+    await this.reconferir();
+  }
+
+  /** Depois de publicar ou de uma recusa: a conferência em curso é anterior ao fato e não vale. */
+  async reconferir(): Promise<void> {
     const item = this.item;
-    if (item === null || this.ocupado()) return;
+    if (item === null || this.emPedido()) return;
     const aindaVale = this.comecarConferencia();
     const resposta = await firstValueFrom(this.api.consultarImpedimentos(item));
     if (!aindaVale()) return;
@@ -220,15 +221,5 @@ export class SituacaoDoResultado {
     this.falha.set(this.problemI18n.resolve(problema).title);
     const recusada = problema.status === 403 || problema.status === 404;
     this.releitura.aoTerminarALeitura({ tipo: recusada ? 'recusada' : 'falhou' });
-  }
-
-  /** Só dá nome à página: sem ele, o resto da tela continua valendo. */
-  private async lerNomeDoItem(item: ItemDoResultado): Promise<void> {
-    const resposta = await firstValueFrom(
-      this.processos.obterProdutosPrevistos(item.processoSeletivoId),
-    );
-    if (this.item !== item || !isApiOk(resposta)) return;
-    const previsto = itensDaConsulta(resposta.data).find(({ id }) => id === item.produtoId);
-    this.nome.set(previsto === undefined ? null : nomeDoProduto(previsto));
   }
 }

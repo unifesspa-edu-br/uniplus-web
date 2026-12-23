@@ -13,9 +13,8 @@ import { rotuloDoAto } from './apresentacao-do-ato';
 import { ArquivosDoAtoComponent } from './arquivos-do-ato.component';
 import {
   atoQueACorrecaoCorrige,
-  ehResultado,
   fasesDePrevistos,
-  politicaParaConfirmar,
+  politicaDoItem,
   type PoliticaParaConfirmar,
   rotuloDoPapel,
   nomeDoProduto,
@@ -104,10 +103,8 @@ export class PrevistosNoEditalComponent {
     this.publicar.emit({ tipo: 'previsto', item, politica: this.politicaDe(item), corrigido });
   }
 
-  /** A política só se mostra, e só se confirma, no item que é resultado. */
   private politicaDe(item: ProdutoPrevistoDto): PoliticaParaConfirmar | null {
-    if (!ehResultado(item)) return null;
     const { consulta, camposDeDivulgacao } = this.previstos();
-    return politicaParaConfirmar(consulta.politicaDeDivulgacao, camposDeDivulgacao);
+    return politicaDoItem(item, consulta.politicaDeDivulgacao, camposDeDivulgacao);
   }
 }

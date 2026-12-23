@@ -1,47 +1,30 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import type { HttpTestingController } from '@angular/common/http/testing';
 import {
   ExigenciaDoCalculoCodigo,
-  SELECAO_BASE_PATH,
   SituacaoDoDocumentoDoResultadoCodigo,
   type ImpedimentosDaPublicacaoDto,
 } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ResultadoDaClassificacaoPage } from './resultado-da-classificacao.page';
 import {
-  BASE,
   DOCUMENTOS,
   DO_PROCESSO,
   FALHA_DO_SERVIDOR,
   IMPEDIMENTOS,
   SEM_DOCUMENTO,
+  TelaDoResultado,
   comDocumento,
   documento,
 } from './resultado-da-classificacao.page.testing';
 
 describe('ResultadoDaClassificacaoPage', () => {
-  let fixture: ComponentFixture<ResultadoDaClassificacaoPage>;
+  let tela: TelaDoResultado;
   let controller: HttpTestingController;
-  let permissoes: string[];
 
   beforeEach(() => {
     vi.useFakeTimers();
-    permissoes = [];
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(withInterceptors([apiResultInterceptor])),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        { provide: SELECAO_BASE_PATH, useValue: BASE },
-        { provide: PermissoesService, useValue: { tem: (c: string) => permissoes.includes(c) } },
-      ],
-    });
-    controller = TestBed.inject(HttpTestingController);
+    tela = new TelaDoResultado();
+    controller = tela.controller;
   });
 
   afterEach(() => {
@@ -49,45 +32,12 @@ describe('ResultadoDaClassificacaoPage', () => {
     vi.useRealTimers();
   });
 
-  const tela = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const texto = (): string => (tela().textContent ?? '').replace(/\s+/g, ' ');
-
-  async function estabilizar(esperaEmMs = 0): Promise<void> {
-    await vi.advanceTimersByTimeAsync(esperaEmMs);
-    fixture.detectChanges();
-  }
-
-  async function responder(url: string, corpo: object, status = 200): Promise<void> {
-    const headers = status >= 400 ? { 'Content-Type': 'application/problem+json' } : undefined;
-    controller.expectOne(url).flush(corpo, { status, statusText: 'resposta', headers });
-    await estabilizar();
-  }
-
-  async function clicar(rotulo: string): Promise<void> {
-    const botao = Array.from(tela().querySelectorAll('button')).find(
-      (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === rotulo,
-    );
-    expect(botao, `botão ${rotulo}`).toBeDefined();
-    botao?.click();
-    await estabilizar();
-  }
-
-  async function abrir(impedimentos: ImpedimentosDaPublicacaoDto): Promise<void> {
-    fixture = TestBed.createComponent(ResultadoDaClassificacaoPage);
-    fixture.componentRef.setInput('id', 'processo-1');
-    fixture.componentRef.setInput('produtoId', 'produto-1');
-    await estabilizar();
-    await responder(`${DO_PROCESSO}/produtos-previstos`, {
-      fases: [
-        {
-          produtos: [{ id: 'produto-1', tipoNome: 'Resultado preliminar', tipoCodigo: 'RP' }],
-          etapas: [],
-        },
-      ],
-      etapasSemFase: [],
-    });
-    await responder(IMPEDIMENTOS, impedimentos);
-  }
+  const texto = (): string => tela.texto();
+  const estabilizar = (esperaEmMs?: number) => tela.estabilizar(esperaEmMs);
+  const responder = (url: string, corpo: object, status?: number) =>
+    tela.responder(url, corpo, status);
+  const clicar = (rotulo: string) => tela.clicar(rotulo);
+  const abrir = (impedimentos: ImpedimentosDaPublicacaoDto) => tela.abrir(impedimentos);
 
   it('mostra o item, o que falta e o pedido do documento', async () => {
     await abrir(SEM_DOCUMENTO);
@@ -238,7 +188,7 @@ describe('ResultadoDaClassificacaoPage', () => {
     await abrir(comDocumento('PRONTO'));
     const atrasada = controller.expectOne(`${DOCUMENTOS}/documento-1`);
 
-    fixture.componentRef.setInput('produtoId', 'produto-2');
+    tela.fixture.componentRef.setInput('produtoId', 'produto-2');
     await estabilizar();
     atrasada.flush(documento('PRONTO', 'Pronto'));
     await responder(`${DO_PROCESSO}/produtos-previstos`, { fases: [], etapasSemFase: [] });
@@ -268,7 +218,7 @@ describe('ResultadoDaClassificacaoPage', () => {
     await clicar('Gerar documento');
     const doPrimeiro = controller.expectOne(DOCUMENTOS);
     const outro = `${DO_PROCESSO}/produtos-previstos/produto-2`;
-    fixture.componentRef.setInput('produtoId', 'produto-2');
+    tela.fixture.componentRef.setInput('produtoId', 'produto-2');
     await estabilizar();
     await responder(`${DO_PROCESSO}/produtos-previstos`, { fases: [], etapasSemFase: [] });
     await responder(`${outro}/impedimentos-da-publicacao`, SEM_DOCUMENTO);
@@ -307,10 +257,7 @@ describe('ResultadoDaClassificacaoPage', () => {
   });
 
   it('não oferece nova tentativa quando a recusa não vai mudar', async () => {
-    fixture = TestBed.createComponent(ResultadoDaClassificacaoPage);
-    fixture.componentRef.setInput('id', 'processo-1');
-    fixture.componentRef.setInput('produtoId', 'produto-1');
-    await estabilizar();
+    await tela.criar();
     await responder(`${DO_PROCESSO}/produtos-previstos`, { fases: [], etapasSemFase: [] });
     await responder(IMPEDIMENTOS, { ...FALHA_DO_SERVIDOR, status: 404 }, 404);
 
@@ -348,7 +295,7 @@ describe('ResultadoDaClassificacaoPage', () => {
     await responder(`${DOCUMENTOS}/documento-1`, documento('PRONTO', 'Pronto'));
 
     expect(texto()).toContain('Sua conta não pode abrir os arquivos');
-    expect(tela().querySelector('[aria-label^="Abrir anexo-i.pdf"]')).toBeNull();
+    expect(tela.host().querySelector('[aria-label^="Abrir anexo-i.pdf"]')).toBeNull();
   });
 
   it('diz que o item já foi publicado e não oferece gerar', async () => {
@@ -363,7 +310,7 @@ describe('ResultadoDaClassificacaoPage', () => {
     [[], 'Quem configura o processo faz a retificação.'],
     [['selecao:processos:configurar'], 'Retificar o edital'],
   ])('na configuração incompleta, com as permissões %j, mostra «%s»', async (tem, esperado) => {
-    permissoes = tem;
+    tela.permissoes = tem;
 
     await abrir({
       ...SEM_DOCUMENTO,
@@ -380,10 +327,7 @@ describe('ResultadoDaClassificacaoPage', () => {
   });
 
   it('deixa conferir de novo quando a leitura falha', async () => {
-    fixture = TestBed.createComponent(ResultadoDaClassificacaoPage);
-    fixture.componentRef.setInput('id', 'processo-1');
-    fixture.componentRef.setInput('produtoId', 'produto-1');
-    await estabilizar();
+    await tela.criar();
     const falha = {
       type: 'about:blank',
       title: 'Indisponível',

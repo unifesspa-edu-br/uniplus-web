@@ -233,6 +233,15 @@
       <sel-anexos-da-publicacao [envios]="anexos" [desabilitado]="publicando()" />
     }
 
+    @if (resultado(); as resultadoConferido) {
+      <sel-confirmacao-sem-calculo
+        [motivos]="resultadoConferido.motivos"
+        [confirmacao]="form.controls.publicacaoSemCalculoConfirmada"
+        [erro]="erroDoCampo('publicacaoSemCalculoConfirmada')"
+        [descritoPor]="descritoPelaEspera"
+      />
+    }
+
     @if (politica(); as politicaDoCertame) {
       <sel-politica-de-divulgacao
         [politica]="politicaDoCertame"

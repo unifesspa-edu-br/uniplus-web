@@ -112,6 +112,15 @@ export function politicaParaConfirmar(
   };
 }
 
+/** A política que o item pede para confirmar; só o que é resultado a traz. */
+export function politicaDoItem(
+  item: Pick<ProdutoPrevistoDto, 'papel'>,
+  politica: ConfiguracaoDivulgacaoDto,
+  campos: readonly CampoDivulgacaoDto[],
+): PoliticaParaConfirmar | null {
+  return ehResultado(item) ? politicaParaConfirmar(politica, campos) : null;
+}
+
 export function itensDaConsulta(
   consulta: ProdutosPrevistosDoProcessoDto,
 ): readonly ProdutoPrevistoDto[] {

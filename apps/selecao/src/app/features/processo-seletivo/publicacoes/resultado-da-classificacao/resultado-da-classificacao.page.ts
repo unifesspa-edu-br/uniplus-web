@@ -6,6 +6,7 @@ import {
   inject,
   input,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -26,7 +27,9 @@ import { firstValueFrom } from 'rxjs';
 
 import { AberturaDeDocumento } from '../../wizard/shared/abertura-de-documento';
 import { DocumentosGeradosComponent } from './documentos-gerados.component';
+import { ItemDoResultadoLido } from './item-do-resultado.service';
 import { OQueFaltaParaPublicarComponent } from './o-que-falta-para-publicar.component';
+import { PublicacaoDoResultadoComponent } from './publicacao-do-resultado.component';
 import { SituacaoDoResultado } from './situacao-do-resultado.service';
 
 /**
@@ -43,10 +46,11 @@ import { SituacaoDoResultado } from './situacao-do-resultado.service';
     IndicadorDaLeituraDirective,
     OQueFaltaParaPublicarComponent,
     PageHeaderComponent,
+    PublicacaoDoResultadoComponent,
     RouterLink,
     SpinnerComponent,
   ],
-  providers: [SituacaoDoResultado, AberturaDeDocumento],
+  providers: [SituacaoDoResultado, ItemDoResultadoLido, AberturaDeDocumento],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './resultado-da-classificacao.page.html',
 })
@@ -58,6 +62,8 @@ export class ResultadoDaClassificacaoPage {
   private readonly permissoes = inject(PermissoesService);
   protected readonly situacao = inject(SituacaoDoResultado);
   protected readonly abertura = inject(AberturaDeDocumento);
+  protected readonly itemLido = inject(ItemDoResultadoLido);
+  private readonly cabecalho = viewChild.required(PageHeaderComponent);
 
   protected readonly podeConfigurar = computed(() =>
     this.permissoes.tem(PERMISSAO.selecao.processosConfigurar),
@@ -87,14 +93,40 @@ export class ResultadoDaClassificacaoPage {
     destino: () => document.getElementById('resultado-documento-titulo'),
   });
 
+  protected readonly leituraDoItem = acompanharLeitura({
+    falha: this.itemLido.falha,
+    pendente: this.itemLido.lendo,
+    recarregar: () => void this.itemLido.reler(),
+    destino: () => document.getElementById('resultado-falta-titulo'),
+  });
+  protected readonly relendo = computed(() => this.situacao.conferindo() || this.itemLido.lendo());
+  /** O que a publicação leria falhou ou ficou antigo. */
+  protected readonly publicacaoIncerta = computed(
+    () =>
+      this.situacao.falhaDaConferencia() !== null ||
+      this.situacao.conferenciaVencida() ||
+      this.itemLido.falha() !== null,
+  );
+
   constructor() {
     effect(() => {
       const item = { processoSeletivoId: this.id(), produtoId: this.produtoId() };
       untracked(() => {
         this.abertura.limparErro();
         void this.situacao.abrir(item);
+        void this.itemLido.abrir(item);
       });
     });
+  }
+
+  protected async reler(): Promise<void> {
+    await Promise.all([this.situacao.reconferir(), this.itemLido.reler()]);
+  }
+
+  /** O botão que abriu o formulário sai da tela: o foco vai ao título. */
+  protected async aoPublicar(): Promise<void> {
+    await this.reler();
+    this.cabecalho().focar();
   }
 
   protected async abrirArquivo(arquivo: ArquivoDoDocumentoDoResultadoDto): Promise<void> {

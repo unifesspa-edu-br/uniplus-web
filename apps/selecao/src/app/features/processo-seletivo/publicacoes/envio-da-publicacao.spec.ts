@@ -16,6 +16,7 @@ const origem: OrigemDoEnvio = {
     atoCorrigidoId: 'escolhido',
     motivoDaCorrecao: 'Corrige a data',
     politicaDeDivulgacaoConfirmada: false,
+    publicacaoSemCalculoConfirmada: false,
   },
   escolheAtoCorrigido: false,
   atoDaCorrecao: null,

@@ -1,0 +1,32 @@
+@if (peloSistema() || semCalculo()) {
+  <section aria-labelledby="resultado-publicacao-titulo">
+    <h2 id="resultado-publicacao-titulo">Publicação do resultado</h2>
+
+    @if (peloSistema()) {
+      <p>A publicação pelo sistema ainda não está disponível nesta tela.</p>
+    } @else if (!podePublicar()) {
+      <p>A sua conta confere o resultado, mas não o publica.</p>
+    } @else {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [attr.aria-disabled]="bloqueio() ? 'true' : null"
+        [attr.aria-describedby]="bloqueio() ? 'resultado-publicacao-bloqueio' : null"
+        (click)="publicar()"
+      >
+        Publicar o resultado
+      </button>
+      @if (bloqueio(); as motivo) {
+        <p id="resultado-publicacao-bloqueio">{{ motivo }}</p>
+      }
+    }
+  </section>
+}
+
+<sel-publicar-documento
+  [processoId]="processoId()"
+  [modo]="modo()"
+  [(aberto)]="aberto"
+  (publicado)="publicou.emit()"
+  (recusada)="recusada.emit()"
+/>

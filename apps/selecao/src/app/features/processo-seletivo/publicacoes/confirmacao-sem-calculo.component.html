@@ -1,0 +1,28 @@
+<h3 id="pub-sem-calculo-titulo" class="form-section__title">Resultado sem cálculo no sistema</h3>
+<p class="field__hint" id="pub-sem-calculo-dica">
+  O documento foi preparado fora do sistema, e as chamadas não poderão ser montadas pelo sistema.
+  Fica registrado quem confirmou e quando.
+</p>
+<ul>
+  @for (motivo of motivos(); track motivo) {
+    <li>{{ motivo }}</li>
+  }
+</ul>
+<div class="field" [class.is-error]="erro()">
+  <label class="checkbox">
+    <input
+      id="pub-sem-calculo"
+      type="checkbox"
+      [formControl]="confirmacao()"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="
+        erro() ? 'pub-sem-calculo-dica pub-sem-calculo-erro' : 'pub-sem-calculo-dica'
+      "
+    />
+    <span class="checkbox__box" aria-hidden="true"></span>
+    Confirmo a publicação deste resultado sem o cálculo do sistema.
+  </label>
+  @if (erro(); as mensagem) {
+    <span class="field__error" id="pub-sem-calculo-erro">{{ mensagem }}</span>
+  }
+</div>

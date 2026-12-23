@@ -63,9 +63,11 @@ import {
   escolheOTipo,
   itemDo,
   politicaDo,
+  resultadoDo,
   tituloDa,
   type ModoDaPublicacao,
 } from './modo-da-publicacao';
+import { ConfirmacaoSemCalculoComponent } from './confirmacao-sem-calculo.component';
 import { PoliticaDeDivulgacaoComponent } from './politica-de-divulgacao.component';
 import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
@@ -95,6 +97,7 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
     FileUploadComponent,
     SpinnerComponent,
     AnexosDaPublicacaoComponent,
+    ConfirmacaoSemCalculoComponent,
     MotivoDaIndisponibilidadeComponent,
     PoliticaDeDivulgacaoComponent,
   ],
@@ -122,6 +125,8 @@ export class PublicarDocumentoComponent {
 
   /** O ato foi publicado pelo servidor. */
   readonly publicado = output<void>();
+  /** O servidor recusou ou a resposta se perdeu: o que se conferiu antes de abrir pode ter mudado. */
+  readonly recusada = output<void>();
 
   protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly espera = ESPERA_DA_PUBLICACAO;
@@ -171,6 +176,7 @@ export class PublicarDocumentoComponent {
   protected readonly escolheOTipo = computed(() => escolheOTipo(this.modo()));
   protected readonly item = computed(() => itemDo(this.modo()));
   protected readonly politica = computed(() => politicaDo(this.modo()));
+  protected readonly resultado = computed(() => resultadoDo(this.modo()));
   protected readonly avisoDosAnexos = computed(() => avisoDosAnexosDoSistema(this.modo()));
   protected readonly titulo = computed(() => tituloDa(this.modo()));
 
@@ -194,6 +200,7 @@ export class PublicarDocumentoComponent {
     atoCorrigido: this.escolheOAtoCorrigido(),
     tipoDoAto: this.escolheOTipo(),
     confirmacaoDaPolitica: this.politica() !== null,
+    confirmacaoSemCalculo: this.resultado()?.tipo === 'sem-calculo',
   }));
 
   protected readonly resumoVisivel = computed(
@@ -261,6 +268,7 @@ export class PublicarDocumentoComponent {
       this.concluirPublicacao();
     } else {
       this.mostrarRecusa(resultado.problem, inconclusiva);
+      this.recusada.emit();
     }
   }
 
@@ -283,10 +291,9 @@ export class PublicarDocumentoComponent {
   }
 
   private concluirPublicacao(): void {
-    this.notificacoes.success(
-      'Documento publicado',
-      'Ele já aparece na lista de documentos publicados.',
-    );
+    const onde = 'Ele já aparece na lista de documentos publicados.';
+    const detalhe = this.resultado() === null ? onde : 'O resultado está publicado.';
+    this.notificacoes.success('Documento publicado', detalhe);
     this.aberto.set(false);
     this.publicado.emit();
   }

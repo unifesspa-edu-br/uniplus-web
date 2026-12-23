@@ -3,6 +3,14 @@ import type { AtoDoProcessoDto, ProdutoPrevistoDto } from '@uniplus/shared-data/
 import { rotuloDoAto } from './apresentacao-do-ato';
 import { nomeDoProduto, type PoliticaParaConfirmar } from './previstos-do-edital';
 
+/** Como sai pela primeira vez o resultado que o item decide, conferido antes de abrir. */
+export interface ResultadoAPublicar {
+  /** O sistema não sabe calcular: a pessoa confirma que o documento foi preparado fora dele. */
+  readonly tipo: 'sem-calculo';
+  /** Por que não há cálculo, nas palavras da API. */
+  readonly motivos: readonly string[];
+}
+
 /**
  * O que o formulário publica: um documento novo, a correção de um ato já publicado ou um item que
  * o edital declara — a primeira publicação dele ou a correção da publicação mais recente.
@@ -19,6 +27,8 @@ export type ModoDaPublicacao =
       readonly corrigido: AtoDoProcessoDto | null;
       /** O sistema anexa as listas, e a pessoa envia só o texto do ato. */
       readonly anexosDoSistema?: boolean;
+      /** Presente só na primeira publicação de um resultado conferido na tela dele. */
+      readonly resultado?: ResultadoAPublicar;
     };
 
 /** O ato que a publicação corrige, quando o modo já o fixa; `null` quando não fixa nenhum. */
@@ -38,6 +48,11 @@ export function avisoDosAnexosDoSistema(modo: ModoDaPublicacao | null): string |
 /** O item do edital que se publica; `null` fora do modo dos itens previstos. */
 export function itemDo(modo: ModoDaPublicacao | null): ProdutoPrevistoDto | null {
   return modo?.tipo === 'previsto' ? modo.item : null;
+}
+
+/** O resultado conferido que se publica; `null` nos demais modos. */
+export function resultadoDo(modo: ModoDaPublicacao | null): ResultadoAPublicar | null {
+  return modo?.tipo === 'previsto' ? (modo.resultado ?? null) : null;
 }
 
 /** A política a confirmar antes de enviar; só o item que é resultado a traz. */

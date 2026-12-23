@@ -11,6 +11,7 @@ const AVULSO: ExigenciasDoFormulario = {
   atoCorrigido: false,
   tipoDoAto: true,
   confirmacaoDaPolitica: false,
+  confirmacaoSemCalculo: false,
 };
 
 const GERAL = { code: 'Ato.Bloqueado', message: 'O processo não aceita novos atos.' };

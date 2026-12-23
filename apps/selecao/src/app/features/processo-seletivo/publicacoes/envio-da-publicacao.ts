@@ -49,12 +49,15 @@ function envioDoItem(
 }
 
 function pedidoDoItemDaOrigem(origem: OrigemDoEnvio, documentoPrincipalId: string) {
-  return pedidoDoItem(
+  const pedido = pedidoDoItem(
     dadosDoPedido(origem),
     documentoPrincipalId,
     origem.anexos,
     origem.politicaExiste && origem.valores.politicaDeDivulgacaoConfirmada,
   );
+  // A caixa só existe no resultado sem cálculo; nos demais pedidos o valor é sempre falso.
+  const publicacaoSemCalculoConfirmada = origem.valores.publicacaoSemCalculoConfirmada;
+  return { ...pedido, publicacaoSemCalculoConfirmada };
 }
 
 function envioDoAtoAvulso(origem: OrigemDoEnvio, documentoPrincipalId: string): EnvioDaPublicacao {

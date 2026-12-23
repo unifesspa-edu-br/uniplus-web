@@ -13,6 +13,7 @@ export interface ExigenciasDoFormulario {
   readonly atoCorrigido: boolean;
   readonly tipoDoAto: boolean;
   readonly confirmacaoDaPolitica: boolean;
+  readonly confirmacaoSemCalculo: boolean;
 }
 
 function textoDoFormulario(
@@ -20,6 +21,17 @@ function textoDoFormulario(
   ...validators: ValidatorFn[]
 ): FormControl<string> {
   return new FormControl(valorInicial, { nonNullable: true, validators });
+}
+
+function caixaDesmarcada(): FormControl<boolean> {
+  return new FormControl(false, { nonNullable: true });
+}
+
+function caixasDeConfirmacao() {
+  return {
+    politicaDeDivulgacaoConfirmada: caixaDesmarcada(),
+    publicacaoSemCalculoConfirmada: caixaDesmarcada(),
+  };
 }
 
 export function criarFormularioDaPublicacao() {
@@ -34,7 +46,7 @@ export function criarFormularioDaPublicacao() {
     ),
     atoCorrigidoId: textoDoFormulario(''),
     motivoDaCorrecao: textoDoFormulario('', Validators.maxLength(MOTIVO_TAMANHO_MAXIMO)),
-    politicaDeDivulgacaoConfirmada: new FormControl(false, { nonNullable: true }),
+    ...caixasDeConfirmacao(),
   });
 }
 
@@ -50,6 +62,7 @@ export function esvaziar(formulario: FormularioDaPublicacao): void {
     atoCorrigidoId: '',
     motivoDaCorrecao: '',
     politicaDeDivulgacaoConfirmada: false,
+    publicacaoSemCalculoConfirmada: false,
   });
 }
 
@@ -59,6 +72,7 @@ const EXIGENCIA_DO_CAMPO: Partial<Record<CampoDoFormulario, keyof ExigenciasDoFo
   atoCorrigidoId: 'atoCorrigido',
   tipoAtoCodigo: 'tipoDoAto',
   politicaDeDivulgacaoConfirmada: 'confirmacaoDaPolitica',
+  publicacaoSemCalculoConfirmada: 'confirmacaoSemCalculo',
 };
 
 /** Se o campo aparece na tela com as exigências do modo e do tipo escolhido. */
@@ -79,11 +93,12 @@ export function ajustarObrigatoriedade(
   trocarObrigatoriedade(controls.motivoDaCorrecao, exigencias.motivoDaCorrecao);
   trocarObrigatoriedade(controls.atoCorrigidoId, exigencias.atoCorrigido);
   trocarObrigatoriedade(controls.tipoAtoCodigo, exigencias.tipoDoAto);
-  trocarObrigatoriedade(
-    controls.politicaDeDivulgacaoConfirmada,
-    exigencias.confirmacaoDaPolitica,
-    Validators.requiredTrue,
-  );
+  exigirMarcada(controls.politicaDeDivulgacaoConfirmada, exigencias.confirmacaoDaPolitica);
+  exigirMarcada(controls.publicacaoSemCalculoConfirmada, exigencias.confirmacaoSemCalculo);
+}
+
+function exigirMarcada(caixa: FormControl<boolean>, exigida: boolean): void {
+  trocarObrigatoriedade(caixa, exigida, Validators.requiredTrue);
 }
 
 function trocarObrigatoriedade<T extends string | boolean>(

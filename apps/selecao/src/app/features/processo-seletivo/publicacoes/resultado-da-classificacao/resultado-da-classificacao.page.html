@@ -1,6 +1,6 @@
 <ui-page-header
   heading="Resultado da classificação"
-  [description]="situacao.nomeDoItem() ?? 'Item do edital que decide a classificação.'"
+  [description]="itemLido.nome() ?? 'Item do edital que decide a classificação.'"
 >
   <div uiPageActions>
     @if (podeConfigurar()) {
@@ -15,6 +15,8 @@
   titulo="Não foi possível conferir o que falta para publicar"
   [leitura]="leitura"
 />
+
+<ui-falha-de-leitura titulo="Não foi possível ler o item do edital" [leitura]="leituraDoItem" />
 
 @if (situacao.recusaDaConferencia(); as motivo) {
 <ui-alert variant="danger" heading="Não é possível conferir este item">{{ motivo }}</ui-alert>
@@ -53,3 +55,15 @@
   Conferindo o que falta para publicar. Pode levar alguns segundos…
 </p>
 }
+
+<sel-publicacao-do-resultado
+  [processoId]="id()"
+  [produtoId]="produtoId()"
+  [item]="itemLido.item()"
+  [politica]="itemLido.politica()"
+  [conferencia]="situacao.impedimentos()"
+  [lendo]="relendo()"
+  [incerta]="publicacaoIncerta()"
+  (publicou)="aoPublicar()"
+  (recusada)="reler()"
+/>
