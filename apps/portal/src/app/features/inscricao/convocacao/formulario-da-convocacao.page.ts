@@ -9,6 +9,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -37,36 +38,38 @@ import { AcoesDaInscricaoComponent } from '../formulario/acoes-da-inscricao.comp
 import { ConfirmacaoDeSaidaComponent } from '../formulario/confirmacao-de-saida.component';
 import { formularioAlterado } from '../formulario/edicoes-nao-salvas';
 import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edicao';
-import { PendenciasDaInscricaoComponent } from '../formulario/pendencias-da-inscricao.component';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
-import { AvisosDoConflitoComponent } from './avisos-do-conflito.component';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
-import { GravacaoDoRascunho } from './gravacao-do-rascunho';
+import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
+import { motivoDoBloqueio } from './motivo-do-bloqueio';
+import { MudancasNosDocumentosComponent } from './mudancas-nos-documentos.component';
 import { PreviaDosDocumentos } from './previa-dos-documentos';
 import { type RascunhoNaTela, rascunhoNaTela } from './rascunho-na-tela';
 import {
   recusasJuntoDasRespostas,
   recusasNoFormulario,
   resumoDasRecusas,
-} from './recusa-do-rascunho';
+} from './recusa-da-gravacao';
 import { ReleituraDaConvocacao } from './releitura-da-convocacao';
+import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
+import { mensagemDeSaida } from './saida-do-formulario';
 
 const SEM_DOCUMENTOS =
   'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
 const AGUARDE_A_VERIFICACAO =
   'Aguarde a verificação dos documentos obrigatórios para seguir com o formulário.';
-const AGUARDE_O_DOCUMENTO =
-  'Aguarde o documento terminar de ser enviado ou removido para salvar o rascunho.';
-const ATUALIZE_ANTES_DE_SALVAR = 'Para salvar o rascunho, use antes «Tentar novamente».';
+const SO_VALE_COM_NOVO_ENVIO =
+  'Os arquivos desta pessoa só valem depois que você enviar o formulário de novo.';
 
 /**
  * Um formulário que a convocação pede, como a habilitação: o curso e a modalidade da convocação, em que
  * ponto está o prazo de envio e, com o prazo aberto, o formulário com o que a pessoa já respondeu. O que
- * ela digita fica só na memória da página até ser salvo como rascunho.
+ * ela digita fica só na memória da página até ser salvo como rascunho ou enviado. Depois de enviado, não
+ * há rascunho: o que ela mudar só vale com um novo envio, dentro do prazo.
  */
 @Component({
   selector: 'ptl-formulario-da-convocacao-page',
@@ -74,23 +77,23 @@ const ATUALIZE_ANTES_DE_SALVAR = 'Para salvar o rascunho, use antes «Tentar nov
   imports: [
     AcoesDaInscricaoComponent,
     AlertComponent,
-    AvisosDoConflitoComponent,
     ConfirmacaoDeSaidaComponent,
     DadoDirective,
     FalhaDeLeituraComponent,
     FormularioDoCandidatoComponent,
     IndicadorDaLeituraDirective,
     ListaDeDadosComponent,
+    MudancasNosDocumentosComponent,
     PageHeaderComponent,
-    PendenciasDaInscricaoComponent,
     RegiaoDeAvisoComponent,
+    ResultadoDaGravacaoComponent,
     RouterLink,
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     LeituraDaConvocacao,
-    GravacaoDoRascunho,
+    GravacaoDaConvocacao,
     DiaDaConvocacao,
     EnvioDaConvocacao,
     ReleituraDaConvocacao,
@@ -107,9 +110,8 @@ export class FormularioDaConvocacaoPage {
   private readonly cabecalho = viewChild.required(PageHeaderComponent);
   protected readonly naTela = viewChild(FormularioDoCandidatoComponent);
   private readonly saida = viewChild.required(ConfirmacaoDeSaidaComponent);
-  private readonly resultado = viewChild<ElementRef<HTMLElement>>('resultado');
   protected readonly leitura = inject(LeituraDaConvocacao);
-  protected readonly gravacao = inject(GravacaoDoRascunho);
+  protected readonly gravacao = inject(GravacaoDaConvocacao);
   protected readonly dia = inject(DiaDaConvocacao);
   protected readonly envioDeDocumentos = inject(EnvioDaConvocacao).envio;
   protected readonly previa = inject(PreviaDosDocumentos);
@@ -138,7 +140,7 @@ export class FormularioDaConvocacaoPage {
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
 
-  /** A versão nova do formulário, lida depois de cada envio ou remoção de documento. */
+  /** A versão nova do formulário, lida depois de cada envio dele e de cada mudança nos documentos. */
   protected readonly atualizacao = acompanharLeitura({
     falha: this.releitura.falha,
     pendente: this.releitura.relendo,
@@ -150,17 +152,23 @@ export class FormularioDaConvocacaoPage {
     },
   });
   protected readonly bloqueada = computed(
-    () => this.gravacao.salvando() || this.releitura.bloqueada(),
+    () => this.gravacao.ocupada() || this.releitura.bloqueada(),
   );
+  protected readonly naUltimaSecao = computed(() => this.naTela()?.naUltimaSecao() ?? false);
   protected readonly motivoDoBloqueio = computed(() => {
     if (!this.releitura.bloqueada()) return null;
-    return this.releitura.falha() === null ? AGUARDE_O_DOCUMENTO : ATUALIZE_ANTES_DE_SALVAR;
+    return motivoDoBloqueio({
+      comDocumento: this.envioDeDocumentos()?.ocupado() ?? false,
+      comFalha: this.releitura.falha() !== null,
+      aceitaRascunho: this.leitura.carregada()?.aceitaRascunho ?? false,
+      podeEnviar: this.naUltimaSecao(),
+    });
   });
 
   /** Vale antes de chegar a lista de documentos nova, que traz as ações permitidas em cada um. */
   protected readonly podeEnviarDocumentos = computed(() => {
     const prazoAberto = this.leitura.carregada()?.situacao.mostraFormulario ?? false;
-    return prazoAberto && !this.gravacao.salvando();
+    return prazoAberto && !this.gravacao.ocupada() && !this.releitura.faltaRelerOEnvio();
   });
 
   protected readonly respostasFixas = computed(() =>
@@ -189,7 +197,26 @@ export class FormularioDaConvocacaoPage {
     return rascunho !== null && formularioAlterado(rascunho.edicao);
   });
 
-  /** As pessoas dos grupos já salvas: só delas a API aceita arquivo. */
+  /** A API respondeu ao pedido de desfazer, com ou sem sucesso, e falta ver na releitura como ficou. */
+  protected readonly conferirODesfazer = linkedSignal({
+    source: this.pedido,
+    computation: () => false,
+  });
+
+  protected readonly naoEnviado = computed(() => {
+    const carga = this.leitura.carregada();
+    const documentos = carga?.situacao.mostraFormulario === true && carga.alteracaoNaoEnviada;
+    return { respostas: this.alterado(), documentos };
+  });
+  protected readonly pedeConfirmacaoAoSair = computed(() => {
+    const { respostas, documentos } = this.naoEnviado();
+    return respostas || documentos;
+  });
+  protected readonly mensagemDeSaida = computed(() =>
+    mensagemDeSaida(this.naoEnviado(), this.leitura.carregada()?.aceitaRascunho ?? true),
+  );
+
+  /** As pessoas dos grupos já salvas: antes do primeiro envio, só delas a API aceita arquivo. */
   protected readonly ocorrenciasGravadas = computed(() => {
     const grupos = this.leitura.carregada()?.gravado.gravado.grupos ?? {};
     return new Set(Object.values(grupos).flatMap((lista) => (lista ?? []).map(({ id }) => id)));
@@ -211,7 +238,11 @@ export class FormularioDaConvocacaoPage {
     const carga = this.leitura.carregada();
     const rascunho = this.rascunho();
     if (!recusa || !carga || !rascunho) return [];
-    return recusasNoFormulario(recusa, carga.formulario.formulario, rascunho.simulacao);
+    return recusasNoFormulario(recusa, {
+      formulario: carga.formulario.formulario,
+      documentos: this.previa.naTela()?.documentos ?? null,
+      simulacao: rascunho.simulacao,
+    });
   });
   /** Só muda quando o conteúdo muda: o formulário trata uma lista nova como outra recusa. */
   protected readonly recusasDasRespostas = computed<readonly ErroDoServidor[]>(
@@ -233,19 +264,20 @@ export class FormularioDaConvocacaoPage {
 
   protected readonly SEM_DOCUMENTOS = SEM_DOCUMENTOS;
   protected readonly AGUARDE_A_VERIFICACAO = AGUARDE_A_VERIFICACAO;
+  protected readonly SO_VALE_COM_NOVO_ENVIO = SO_VALE_COM_NOVO_ENVIO;
   /** Com ela o formulário marca as recusas sem levar o foco a um campo: ele vai ao resumo. */
   protected readonly FOCO_NO_RESUMO = 'resumo-das-recusas';
 
   constructor() {
     this.abrirOFormularioDoEndereco();
     this.anunciarOQueMudou();
-    this.focarOResultado();
     this.releitura.acompanhar(this.rascunho);
     this.previa.acompanhar(this.naTela);
+    this.acompanharODesfazer();
   }
 
   confirmarSaida(): boolean | Promise<boolean> {
-    return !this.alterado() || this.saida().confirmar();
+    return !this.pedeConfirmacaoAoSair() || this.saida().confirmar();
   }
 
   protected salvar(depoisDeSalvar?: () => void): void {
@@ -257,6 +289,19 @@ export class FormularioDaConvocacaoPage {
     this.salvar(() => {
       void this.router.navigate(['/inscricao'], { state: { rascunhoSalvo: true } });
     });
+  }
+
+  /** Com pendência, leva à primeira em vez de enviar; o que só a API sabe recusar volta dela. */
+  protected enviar(): void {
+    const formulario = this.naTela();
+    if (!formulario || this.bloqueada()) return;
+    const { conferencia } = formulario;
+    if (formulario.aguardaVerificacaoDosDocumentos() || conferencia.concluirTodas() > 0) {
+      conferencia.irAPrimeiraPendencia();
+      return;
+    }
+    const rascunho = this.rascunho();
+    if (rascunho) this.gravacao.enviar(rascunho);
   }
 
   protected irAoAviso(aviso: AvisoDeEdicao): void {
@@ -296,11 +341,16 @@ export class FormularioDaConvocacaoPage {
     });
   }
 
-  private focarOResultado(): void {
+  /** O aviso das mudanças sai da tela com o botão que tinha o foco, que por isso vai ao título. */
+  private acompanharODesfazer(): void {
     effect(() => {
-      if (this.gravacao.recusa() === null && this.gravacao.conflito() === null) return;
-      const focar = (): void => this.resultado()?.nativeElement.focus();
-      afterNextRender(focar, { injector: this.injector });
+      if (!this.conferirODesfazer() || this.bloqueada()) return;
+      this.conferirODesfazer.set(false);
+      if (this.naoEnviado().documentos) return;
+      if (!untracked(this.leitura.carregada)?.alteracaoNaoEnviada) {
+        this.anuncio.dizer('Não há mudança nos documentos por enviar. Vale o seu último envio.');
+      }
+      this.cabecalho().focar();
     });
   }
 }

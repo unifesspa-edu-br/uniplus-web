@@ -11,7 +11,8 @@ import {
   InscricoesApi,
 } from '@uniplus/shared-data/selecao';
 
-import { EnvioDeArquivos } from '../formulario/envio-de-arquivos';
+import { EnvioComDescarte } from '../formulario/envio-com-descarte';
+import type { MeiosDoEnvio } from '../formulario/envio-de-arquivos';
 import type { RotasDoEnvio } from '../formulario/rotas-do-envio';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
 
@@ -40,8 +41,8 @@ export class EnvioDaConvocacao {
   private envioDo(
     formulario: IdentificacaoDoFormularioDaConvocacao,
     temOutraConvocacao: boolean,
-  ): EnvioDeArquivos {
-    return new EnvioDeArquivos({
+  ): EnvioComDescarte {
+    const meios: MeiosDoEnvio = {
       rotas: rotasDaConvocacao(this.api, formulario),
       upload: this.upload,
       // Baixar é a única rota comum: o acesso ao arquivo é o mesmo em toda a inscrição.
@@ -49,7 +50,8 @@ export class EnvioDaConvocacao {
         this.inscricoes.obterAcessoDoArquivo(formulario.processoSeletivoId, arquivoId),
       explicar: (problema) => this.mensagemDe(problema),
       avisoAntesDeRemover: temOutraConvocacao ? ARQUIVO_DE_TODAS_AS_CONVOCACOES : null,
-    });
+    };
+    return new EnvioComDescarte(meios, () => this.api.descartarAlteracoesDeArquivos(formulario));
   }
 
   /** A API pode recusar o prazo e o arquivo no mesmo pedido: a pessoa lê todas as causas juntas. */

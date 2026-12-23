@@ -43,7 +43,7 @@ export function periodoDoEnvio(resumo: FormularioDaConvocacaoResumoDto): string 
   const { inicioDoEnvio, fimDoEnvio } = resumo;
   if (inicioDoEnvio === null || fimDoEnvio === null) return null;
   const inicio = formatarDataBr(inicioDoEnvio, 'datetime', FUSO_INSTITUCIONAL);
-  return `De ${inicio} até ${porExtenso(fimDoEnvio)}`;
+  return `De ${inicio} até ${instantePorExtenso(fimDoEnvio)}`;
 }
 
 const PRAZO_NAO_DEFINIDO: SituacaoDoEnvio = {
@@ -60,7 +60,7 @@ function comPrazoNaoAberto(resumo: FormularioDaConvocacaoResumoDto): SituacaoDoE
   return {
     variante: 'info',
     titulo: 'O prazo de envio ainda não começou',
-    texto: `Você poderá preencher este formulário a partir de ${porExtenso(inicioDoEnvio)}. O prazo termina em ${porExtenso(fimDoEnvio)}.`,
+    texto: `Você poderá preencher este formulário a partir de ${instantePorExtenso(inicioDoEnvio)}. O prazo termina em ${instantePorExtenso(fimDoEnvio)}.`,
     mostraFormulario: false,
   };
 }
@@ -112,13 +112,13 @@ function encerradoSemEnvio({ fimDoEnvio }: FormularioDaConvocacaoResumoDto): Sit
   };
 }
 
-function porExtenso(instante: string): string {
+export function instantePorExtenso(instante: string): string {
   return formatarDataComFuso(instante, HORARIO_DA_UNIFESSPA);
 }
 
 /** A frase com a data, ou nada quando a API não informa a data. */
 function fraseComData(inicio: string, instante: string | null): string {
-  return instante === null ? '' : `${inicio} ${porExtenso(instante)}.`;
+  return instante === null ? '' : `${inicio} ${instantePorExtenso(instante)}.`;
 }
 
 function juntarFrases(...frases: readonly string[]): string {

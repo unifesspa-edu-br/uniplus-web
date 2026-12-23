@@ -210,7 +210,7 @@ describe('salvar o rascunho do formulário da convocação', () => {
       expect(alerta(SEM_RESPOSTA)).toBeDefined();
       expect(pagina.valorDe('ESCOLA')).toBe('Escola Nova');
       expect(pagina.errosRegistrados).toHaveBeenCalledExactlyOnceWith(
-        new Error('Não foi possível ler a resposta do rascunho da convocação.'),
+        new Error('Não foi possível ler a resposta da gravação da convocação.'),
       );
     });
   });

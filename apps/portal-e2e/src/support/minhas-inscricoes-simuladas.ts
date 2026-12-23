@@ -143,6 +143,8 @@ export const CONVOCACAO_SIMULADA: ConvocacaoDaInscricaoDto = {
       enviadoEm: null,
       jaEnviado: false,
       aceitaRascunho: true,
+      numeroDoUltimoComprovante: null,
+      alteracaoNaoEnviada: false,
     },
   ],
 };

@@ -55,6 +55,7 @@ export function comEnvio(resumo: FormularioDaConvocacaoResumoDto): FormularioDaC
     enviadoEm: '2027-02-03T13:22:10Z',
     jaEnviado: true,
     aceitaRascunho: false,
+    numeroDoUltimoComprovante: 1,
   };
 }
 
@@ -77,15 +78,19 @@ export interface RespostaDaApi {
   readonly status: number;
   readonly contentType: string;
   readonly corpo: unknown;
+  /** A versão que a gravação criou, no cabeçalho `ETag`. */
+  readonly eTag?: string;
 }
 
 export function responder(
   rota: Route,
-  { status, contentType, corpo }: RespostaDaApi,
+  { status, contentType, corpo, eTag }: RespostaDaApi,
 ): Promise<void> {
   const headers = {
     ...CABECALHOS_DA_API,
     'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'access-control-expose-headers': 'ETag',
+    ...(eTag ? { ETag: eTag } : {}),
   };
   return rota.request().method() === 'OPTIONS' || status === 204
     ? rota.fulfill({ status: 204, headers })
@@ -164,12 +169,12 @@ export class FormularioGuardado {
     return formularioAberto(this.conteudo());
   }
 
-  private get eTag(): string {
+  protected get eTag(): string {
     return `"inscricao:${this.revisao}:convocacao:HABILITACAO"`;
   }
 }
 
-const VERSAO_ANTIGA: RespostaDaApi = {
+export const VERSAO_ANTIGA: RespostaDaApi = {
   status: 412,
   contentType: 'application/problem+json',
   corpo: {

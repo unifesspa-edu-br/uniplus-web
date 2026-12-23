@@ -1,0 +1,29 @@
+import type { components } from './schema';
+
+type Schemas = components['schemas'];
+
+/*
+ * Tipos escritos à mão enquanto a especificação da API não traz o envio da convocação, com os nomes que
+ * os gerados terão. Quando ela trouxer, este arquivo sai e cada nome passa a vir do esquema.
+ */
+
+/** O que a API confirma de um envio aceito. */
+export interface ReciboDaConvocacaoDto {
+  readonly convocacaoId: string;
+  readonly formularioCodigo: string;
+  readonly numeroInscricao: string;
+  /** Conta os envios deste formulário nesta convocação, a partir de 1. */
+  readonly numeroDoComprovante: number;
+  readonly instante: string;
+}
+
+/** O que o resumo do formulário passa a dizer do envio. */
+export interface EnvioNoResumoDoFormulario {
+  /** Desta convocação; nulo se ela nunca enviou o formulário. */
+  readonly numeroDoUltimoComprovante: number | null;
+  /** Há arquivo acrescentado ou retirado depois do último envio. */
+  readonly alteracaoNaoEnviada: boolean;
+}
+
+export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'] &
+  EnvioNoResumoDoFormulario;

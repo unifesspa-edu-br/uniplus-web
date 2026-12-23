@@ -118,13 +118,14 @@ describe('FormularioDaConvocacaoPage', () => {
     expect(cenario.pedidos.every((p) => p.url.includes('/inscricao/convocacoes'))).toBe(true);
   });
 
-  it('não oferece enviar, que a página ainda não faz', () => {
+  it('com o prazo aberto, oferece enviar só na última seção', () => {
     abrirCom(ABERTO);
-    irAoPasso('Revisão');
+    const enviar = (): boolean =>
+      [...tela.querySelectorAll('button')].some((b) => texto(b) === 'Enviar formulário');
+    expect(enviar()).toBe(false);
 
-    const nomes = [...tela.querySelectorAll('button')].map((b) => texto(b));
-    expect(nomes.length).toBeGreaterThan(0);
-    expect(nomes.filter((nome) => /enviar|concluir/i.test(nome))).toEqual([]);
+    irAoPasso('Revisão');
+    expect(enviar()).toBe(true);
   });
 
   it('o que a API já sabe decide o que o formulário pergunta', () => {

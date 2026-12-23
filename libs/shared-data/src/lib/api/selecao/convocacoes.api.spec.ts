@@ -13,6 +13,7 @@ import {
   type ConvocacaoDaInscricaoDto,
   type IdentificacaoDoFormularioDaConvocacao,
   type RascunhoDaConvocacaoRequest,
+  type ReciboDaConvocacaoDto,
 } from './convocacoes.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
@@ -46,6 +47,8 @@ const CONVOCACAO: ConvocacaoDaInscricaoDto = {
       enviadoEm: null,
       jaEnviado: false,
       aceitaRascunho: true,
+      numeroDoUltimoComprovante: null,
+      alteracaoNaoEnviada: false,
     },
   ],
 };
@@ -123,6 +126,40 @@ describe('ConvocacoesApi', () => {
     const resultado = await promessa;
     expect(resultado.headers.get('ETag')).toBe(ETAG_NOVO);
     expect(resultado).toMatchObject({ ok: true, data: { eTag: ETAG_NOVO } });
+  });
+
+  it('envia com o ETag da abertura e a chave dada, e devolve o recibo com o ETag novo', async () => {
+    const recibo: ReciboDaConvocacaoDto = {
+      convocacaoId: FORMULARIO.convocacaoId,
+      formularioCodigo: 'HABILITACAO',
+      numeroInscricao: '2027000123',
+      numeroDoComprovante: 1,
+      instante: '2027-01-30T13:22:10Z',
+    };
+    const contexto = new HttpContext().set(IDEMPOTENCY_KEY_TOKEN, 'chave-1');
+    const promessa = firstValueFrom(api.enviar(FORMULARIO, RASCUNHO, ETAG, contexto));
+
+    const req = controller.expectOne(`${ROTA_DO_FORMULARIO}/envio`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.headers.get('If-Match')).toBe(ETAG);
+    expect(req.request.headers.get('Idempotency-Key')).toBe('chave-1');
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('recibo-da-convocacao', 1),
+    );
+    expect(req.request.body).toEqual(RASCUNHO);
+    req.flush(recibo, { headers: { ETag: ETAG_NOVO } });
+    const resultado = await promessa;
+    expect(resultado.headers.get('ETag')).toBe(ETAG_NOVO);
+    expect(resultado).toMatchObject({ ok: true, data: recibo });
+  });
+
+  it('desfaz as mudanças de arquivo ainda não enviadas deste formulário', async () => {
+    const promessa = firstValueFrom(api.descartarAlteracoesDeArquivos(FORMULARIO));
+
+    const req = controller.expectOne(`${ROTA_DO_FORMULARIO}/correcao-pendente`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    expect(await promessa).toMatchObject({ ok: true });
   });
 
   it('avalia as respostas da tela por POST, sem If-Match, e recebe os documentos exigidos', async () => {
