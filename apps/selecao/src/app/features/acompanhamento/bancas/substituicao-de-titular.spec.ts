@@ -260,7 +260,9 @@ describe('BancaDoProcessoComponent — substituição de titulares', () => {
     );
 
     expect(mensagem).toContain('por Isabella Teste até 09/02/2027 às 08:00');
-    expect(mensagem).toContain('por Sofia Teste até 10/02/2027 às 18:00');
+    expect(mensagem).toContain(
+      'A substituição de Diogo Teste por Sofia Teste, até 10/02/2027 às 18:00, continua registrada.',
+    );
     expect(mensagem).toContain('encerre também essas substituições.');
   });
 
@@ -295,6 +297,18 @@ describe('BancaDoProcessoComponent — substituição de titulares', () => {
     expect(mensagem).toBe(
       'Encerrar agora a substituição de Marlene Teste por Diogo Teste? Ela ainda não começou e deixa de valer. A substituição de Diogo Teste por Isabella Teste, até 03/03/2028 às 18:00, continua registrada. Para que não seja substituído, encerre também essa substituição.',
     );
+  });
+
+  it('não diz que o vice já está afastado quando o suplente só assume o lugar dele depois', async () => {
+    const amanha = substituicao('vice', 'diogo', 'isabella', {
+      iniciadaEm: '2027-02-09T11:00:00Z',
+    });
+    const mensagem = await pedirEncerramento(lida(DA_PRESIDENCIA, amanha));
+
+    expect(mensagem).toContain(
+      'A substituição de Diogo Teste por Isabella Teste, até 10/02/2027 às 18:00, continua registrada. Para que não seja substituído, encerre também essa substituição.',
+    );
+    expect(mensagem).not.toContain('não atua');
   });
 
   it('não envia o encerramento se a pessoa cancelar', async () => {
