@@ -19,6 +19,15 @@ export function inseriuSeparador(evento: InputEvent, colado: string): boolean {
   return (veioDeFora ? colado : (evento.data ?? '')).includes(SEPARADOR);
 }
 
+/** Quebra entre dois trechos; a das pontas some com os espaços de cada item. */
+export function temVariasLinhas(texto: string): boolean {
+  return /[\r\n]/.test(texto.trim());
+}
+
+export function linhasComoItens(texto: string): string {
+  return texto.replace(/\r\n?|\n/g, SEPARADOR);
+}
+
 export function separarItens(
   texto: string,
   jaIncluidos: readonly string[],

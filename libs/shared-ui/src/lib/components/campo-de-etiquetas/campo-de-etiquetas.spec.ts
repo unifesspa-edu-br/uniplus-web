@@ -48,6 +48,34 @@ describe('campo de etiquetas: separação dos itens', () => {
     expect(tela.campo.value).toBe('');
   });
 
+  it.each(['paste', 'drop'] as const)('cada linha do texto de um %s vira um item', (origem) => {
+    tela.inserirDeFora(origem, 'casa\r\nrio\nsol\n');
+
+    expect(tela.etiquetas()).toEqual(['casa', 'rio', 'sol']);
+    expect(tela.campo.value).toBe('');
+  });
+
+  it.each([
+    ['no meio do texto digitado', [2, 2], ['abx', 'ycd']],
+    ['sobre o trecho selecionado', [1, 3], ['ax', 'yd']],
+  ])('colar várias linhas %s entra ali', (_onde, [inicio, fim], itens) => {
+    tela.escrever('abcd');
+    tela.campo.setSelectionRange(inicio, fim);
+
+    tela.inserirDeFora('paste', 'x\ny');
+
+    expect(tela.etiquetas()).toEqual(itens);
+  });
+
+  it('colar uma linha só, com quebra no fim, não separa o que já está no campo', () => {
+    tela.escrever('ca');
+
+    tela.inserirDeFora('paste', 'sa\n');
+
+    expect(tela.campo.value).toBe('casa');
+    expect(tela.etiquetas()).toEqual([]);
+  });
+
   it.each([{ isComposing: true }, { keyCode: 229 }])(
     'o Enter que confirma a composição do teclado não separa o item (%o)',
     (composicao) => {
