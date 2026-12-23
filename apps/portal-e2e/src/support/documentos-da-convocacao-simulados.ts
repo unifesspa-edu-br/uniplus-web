@@ -155,7 +155,7 @@ export class FormularioComDocumentos extends FormularioGuardado {
     return emJson(204, null);
   }
 
-  private documentosPara(respostas: Readonly<Record<string, unknown>>): DocumentosDaInscricaoDto {
+  protected documentosPara(respostas: Readonly<Record<string, unknown>>): DocumentosDaInscricaoDto {
     const situacao = this.situacaoDoLaudo;
     const documentos = [documentoPedido(LAUDO, situacao ? [arquivoDoLaudo(situacao)] : [])];
     if (respostas['RESPOSTA_FINAL'] === RESPOSTA_QUE_PEDE_A_DECLARACAO) {
@@ -163,6 +163,22 @@ export class FormularioComDocumentos extends FormularioGuardado {
     }
     const fase = { faseId: 'fase', codigo: 'HABILITACAO', ordem: 1, pendencias: [], documentos };
     return { fases: [fase] };
+  }
+}
+
+/** O formulário em que o mesmo arquivo do laudo atende a uma segunda finalidade. */
+export class FormularioComArquivoDeOutro extends FormularioComDocumentos {
+  protected override documentosPara(
+    respostas: Readonly<Record<string, unknown>>,
+  ): DocumentosDaInscricaoDto {
+    const [fase] = super.documentosPara(respostas).fases;
+    const peloArquivoDoLaudo: Documento = {
+      ...documentoPedido(LAUDO),
+      exigenciaId: 'exigencia-da-segunda-finalidade',
+      exigenciaDeEnvioId: `exigencia-${LAUDO}`,
+      acoes: { podeEnviarArquivo: false },
+    };
+    return { fases: [{ ...fase, documentos: [...fase.documentos, peloArquivoDoLaudo] }] };
   }
 }
 
@@ -191,8 +207,8 @@ export async function simularArmazenamento(page: Page, status = 200): Promise<vo
 export async function abrirFormularioComDocumentos(
   page: Page,
   outrasConvocacoes: readonly ConvocacaoDaInscricaoDto[] = [],
+  guardado = new FormularioComDocumentos(),
 ): Promise<FormularioComDocumentos> {
-  const guardado = new FormularioComDocumentos();
   await simularArmazenamento(page);
   await page.route(CAMINHO_DOS_DOCUMENTOS, (rota) =>
     responder(rota, guardado.responderAosDocumentos(rota)),
