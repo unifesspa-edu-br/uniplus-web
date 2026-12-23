@@ -119,6 +119,9 @@ export interface CadastroAbertoDto extends Omit<CadastroDaBancaDto, 'atribuidaA'
   readonly impedimentosDaDevolucao?: readonly ImpedimentoDto[];
 }
 
+/** O que a pessoa quer fazer com o arquivo: vê-lo no navegador ou guardá-lo. */
+export type FormaDeEntregaDoArquivo = 'ParaVer' | 'ParaBaixar';
+
 export interface AcessoAoArquivoDoCadastroDto {
   /** Credencial de curta validade: usa-se na hora e não se guarda. */
   readonly url: string;

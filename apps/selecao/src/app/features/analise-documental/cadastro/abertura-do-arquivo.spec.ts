@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CadastroNaTela, URL_DO_CADASTRO } from './cadastro.testing';
 
-const URL_DO_ACESSO = `${URL_DO_CADASTRO}/arquivos/q1/acesso`;
+const URL_DO_ACESSO = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=ParaVer`;
+const URL_PARA_BAIXAR = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=ParaBaixar`;
 const NOME = 'Abrir Arquivo 1 de Comprovante de renda (abre em nova aba)';
+const BAIXAR = 'Baixar Arquivo 1 de Comprovante de renda';
 const ENDERECO = 'https://armazenamento.invalid/q1';
 
 function abaFalsa() {
@@ -44,6 +46,32 @@ describe('abertura dos arquivos do cadastro', () => {
 
     await tela.clicar(NOME);
     entregar();
+    await tela.assentar();
+  });
+
+  it('«Baixar» pede o arquivo para baixar, também em aba nova, e um pedido por vez', async () => {
+    await tela.clicar(BAIXAR);
+
+    expect(tela.botao(NOME).getAttribute('aria-disabled')).toBe('true');
+    expect(tela.botao(BAIXAR).getAttribute('aria-busy')).toBe('true');
+    tela.botao(NOME).click();
+    tela.http.expectOne(URL_PARA_BAIXAR).flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
+    await tela.assentar();
+
+    expect(window.open).toHaveBeenCalledOnce();
+    expect(aba.location.href).toBe(ENDERECO);
+  });
+
+  it('o «Tentar de novo» repete o que se pediu e devolve o foco ao botão dele', async () => {
+    await tela.clicar(BAIXAR);
+    await tela.recusar(tela.http.expectOne(URL_PARA_BAIXAR), 503, {
+      code: 'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar',
+    });
+
+    await tela.clicar('Tentar de novo');
+
+    expect(document.activeElement).toBe(tela.botao(BAIXAR));
+    tela.http.expectOne(URL_PARA_BAIXAR).flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
     await tela.assentar();
   });
 

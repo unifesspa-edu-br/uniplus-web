@@ -5,7 +5,11 @@ import {
   type DesfechoDaAbertura,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
-import { CadastrosDaBancaApi, type LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
+import {
+  CadastrosDaBancaApi,
+  type FormaDeEntregaDoArquivo,
+  type LocalDaBancaDeAvaliacao,
+} from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
 import { ABERTURA_BLOQUEADA, ARQUIVO_NAO_DISPONIVEL } from '../../inscricoes/textos-da-abertura';
@@ -15,10 +19,13 @@ export interface ArquivoDoCadastro {
   readonly local: LocalDaBancaDeAvaliacao;
   readonly avaliacaoId: string;
   readonly arquivoId: string;
+  readonly forma: FormaDeEntregaDoArquivo;
 }
 
-export interface RecusaDoArquivo {
-  readonly arquivoId: string;
+/** O pedido em curso ou recusado: o arquivo e o que se queria fazer com ele. */
+export type EscolhaDoArquivo = Pick<ArquivoDoCadastro, 'arquivoId' | 'forma'>;
+
+export interface RecusaDoArquivo extends EscolhaDoArquivo {
   readonly mensagem: string;
   /** O acesso não pôde ser registrado: o mesmo pedido pode ser feito de novo. */
   readonly podeTentarDeNovo: boolean;
@@ -34,8 +41,9 @@ const TEXTO_DA_RECUSA: Readonly<Record<string, string>> = {
 const CADASTRO_SAIU = 'Este cadastro saiu da tela';
 
 /**
- * A abertura dos arquivos do cadastro, uma por vez. O endereço é pedido a cada abertura e não é
- * guardado. Provida pela página.
+ * A abertura dos arquivos do cadastro, para ver ou para baixar, uma por vez. O endereço é pedido a
+ * cada vez e não é guardado. Nos dois casos ele é levado a uma aba nova: se o armazenamento falhar,
+ * o erro fica nela e a tela, com o que está por gravar, não se perde. Provida pela página.
  */
 @Injectable()
 export class AberturaDoArquivo {
@@ -43,7 +51,7 @@ export class AberturaDoArquivo {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly leitura = inject(LeituraDoCadastro);
   private geracao = 0;
-  readonly abrindo = signal<string | null>(null);
+  readonly abrindo = signal<EscolhaDoArquivo | null>(null);
   readonly recusa = signal<RecusaDoArquivo | null>(null);
 
   constructor() {
@@ -61,7 +69,7 @@ export class AberturaDoArquivo {
   async abrir(arquivo: ArquivoDoCadastro): Promise<void> {
     if (this.abrindo() !== null) return;
     this.recusa.set(null);
-    this.abrindo.set(arquivo.arquivoId);
+    this.abrindo.set({ arquivoId: arquivo.arquivoId, forma: arquivo.forma });
     const geracao = this.geracao;
     const recusa = await this.pedir(arquivo, () => geracao === this.geracao);
     if (geracao !== this.geracao) return;
@@ -70,33 +78,33 @@ export class AberturaDoArquivo {
   }
 
   private async pedir(
-    { local, avaliacaoId, arquivoId }: ArquivoDoCadastro,
+    { local, ...pedido }: ArquivoDoCadastro,
     aindaVale: () => boolean,
   ): Promise<RecusaDoArquivo | null> {
-    const acesso = () =>
-      firstValueFrom(this.api.obterAcessoAoArquivo(local, avaliacaoId, arquivoId));
+    const escolha = { arquivoId: pedido.arquivoId, forma: pedido.forma };
+    const acesso = () => firstValueFrom(this.api.obterAcessoAoArquivo(local, pedido));
     try {
-      return this.recusaDoDesfecho(arquivoId, await abrirAcessoEmNovaAba(acesso, aindaVale));
+      return this.recusaDoDesfecho(escolha, await abrirAcessoEmNovaAba(acesso, aindaVale));
     } catch (erro: unknown) {
       const mensagem = this.problemI18n.mensagemDaFalha(erro);
-      return { arquivoId, mensagem, podeTentarDeNovo: true };
+      return { ...escolha, mensagem, podeTentarDeNovo: true };
     }
   }
 
   private recusaDoDesfecho(
-    arquivoId: string,
+    escolha: EscolhaDoArquivo,
     desfecho: DesfechoDaAbertura,
   ): RecusaDoArquivo | null {
-    if (desfecho.situacao === 'recusada') return this.recusaDe(arquivoId, desfecho.problem);
+    if (desfecho.situacao === 'recusada') return this.recusaDe(escolha, desfecho.problem);
     if (desfecho.situacao !== 'bloqueada') return null;
-    return { arquivoId, mensagem: ABERTURA_BLOQUEADA, podeTentarDeNovo: true };
+    return { ...escolha, mensagem: ABERTURA_BLOQUEADA, podeTentarDeNovo: true };
   }
 
-  private recusaDe(arquivoId: string, problema: ProblemDetails): RecusaDoArquivo | null {
+  private recusaDe(escolha: EscolhaDoArquivo, problema: ProblemDetails): RecusaDoArquivo | null {
     if (this.tirouOCadastro(problema)) return null;
     const mensagem = TEXTO_DA_RECUSA[problema.code] ?? this.problemI18n.resolve(problema).title;
     const podeTentarDeNovo = problema.code === FALHA_AO_REGISTRAR || problema.status >= 500;
-    return { arquivoId, mensagem, podeTentarDeNovo };
+    return { ...escolha, mensagem, podeTentarDeNovo };
   }
 
   /** Perdido o acesso ao cadastro, os dados dele não ficam na tela. */
