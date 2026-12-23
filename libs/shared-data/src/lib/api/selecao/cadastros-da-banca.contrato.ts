@@ -23,6 +23,7 @@ export interface BancaDeAvaliacaoDto {
 export const SituacaoDoCadastroCodigo = {
   DISPONIVEL: 'DISPONIVEL',
   EM_ANALISE: 'EM_ANALISE',
+  CONCLUIDA: 'CONCLUIDA',
 } as const;
 export type SituacaoDoCadastro =
   (typeof SituacaoDoCadastroCodigo)[keyof typeof SituacaoDoCadastroCodigo];

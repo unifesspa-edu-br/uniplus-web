@@ -15,6 +15,8 @@ import {
   type InscricaoAdministrativaDto,
 } from '@uniplus/shared-data/selecao';
 
+import { ABERTURA_BLOQUEADA, ARQUIVO_NAO_DISPONIVEL } from './textos-da-abertura';
+
 /** Onde a leitura do detalhe está; `ocioso` é a tela ainda sem inscrição a ler; `nao-encontrada` é o 404 da API, que a tela diz com texto próprio. */
 export type SituacaoDoDetalhe =
   | { readonly estado: 'ocioso' }
@@ -22,13 +24,6 @@ export type SituacaoDoDetalhe =
   | { readonly estado: 'nao-encontrada' }
   | { readonly estado: 'falha'; readonly mensagem: string }
   | { readonly estado: 'lida' };
-
-/** Texto do arquivo que a API recusa abrir; não diz se o arquivo existe. */
-export const ARQUIVO_NAO_DISPONIVEL = 'Arquivo não disponível';
-
-/** Texto de quando o navegador impede a aba em que o arquivo abriria. */
-export const ABERTURA_BLOQUEADA =
-  'O navegador bloqueou a abertura do arquivo. Permita pop-ups para este endereço e tente de novo.';
 
 /**
  * Como terminou o pedido para abrir um arquivo. `abandonado` é o pedido que a tela deixou de

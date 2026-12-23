@@ -1,7 +1,15 @@
-import { HttpClient, type HttpContext } from '@angular/common/http';
+import { HttpClient, HttpParams, type HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import { withVendorMime, type ApiResult } from '@uniplus/shared-core/http';
+import {
+  comRecusaDePermissaoTratadaNaChamada,
+  withVendorMime,
+  type ApiResult,
+} from '@uniplus/shared-core/http';
+import type {
+  AcessoAoArquivoDoCadastroDto,
+  FormaDeEntregaDoArquivo,
+} from './cadastro-aberto.contrato';
 import type {
   CadastroAssumidoDto,
   CadastrosAtribuidosDto,
@@ -10,6 +18,12 @@ import type {
 } from './cadastros-da-banca.contrato';
 import { rotaDaBancaDeAvaliacao } from './cadastros-da-banca.request';
 import { SELECAO_BASE_PATH } from './tokens';
+
+export interface PedidoDeAcessoAoArquivo {
+  readonly avaliacaoId: string;
+  readonly arquivoId: string;
+  readonly forma: FormaDeEntregaDoArquivo;
+}
 
 @Injectable({ providedIn: 'root' })
 export class CadastrosDaBancaApi {
@@ -26,6 +40,26 @@ export class CadastrosDaBancaApi {
     const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
     return this.http.post<ApiResult<CadastroAssumidoDto>>(url, null, {
       context: withVendorMime('cadastro-assumido', 1, contexto),
+    });
+  }
+
+  /**
+   * O endereço de curta validade de um arquivo do cadastro, pedido a cada abertura; o acesso fica
+   * registrado na API.
+   */
+  obterAcessoAoArquivo(
+    local: LocalDaBancaDeAvaliacao,
+    { avaliacaoId, arquivoId, forma }: PedidoDeAcessoAoArquivo,
+  ): Observable<ApiResult<AcessoAoArquivoDoCadastroDto>> {
+    const rota = ['avaliacoes', avaliacaoId, 'arquivos', arquivoId, 'acesso'];
+    const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
+    return this.http.get<ApiResult<AcessoAoArquivoDoCadastroDto>>(url, {
+      params: new HttpParams().set('forma', forma),
+      context: withVendorMime(
+        'acesso-arquivo-da-avaliacao',
+        1,
+        comRecusaDePermissaoTratadaNaChamada(),
+      ),
     });
   }
 
