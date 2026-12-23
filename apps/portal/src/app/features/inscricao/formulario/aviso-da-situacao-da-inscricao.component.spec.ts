@@ -5,8 +5,9 @@ import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AvisoDaSituacaoDaInscricaoComponent } from './aviso-da-situacao-da-inscricao.component';
+import type { FocoDoLink } from './abertura-por-ancora';
 
 describe('aviso de arquivo alterado', () => {
   function montar(aberto: boolean | null) {
@@ -130,5 +131,88 @@ describe('aviso de arquivo alterado', () => {
     );
     filho.componentInstance.descartadas.emit();
     expect(document.activeElement).toBe(grupo);
+  });
+});
+
+describe('foco do aviso da situação', () => {
+  function montar(focoDoLink: FocoDoLink = 'livre') {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(AvisoDaSituacaoDaInscricaoComponent);
+    const textoAoFocar: string[] = [];
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement) {
+      textoAoFocar.push(this.isConnected ? (this.textContent ?? '') : '');
+    });
+    const link = (valor: FocoDoLink) => {
+      fixture.componentRef.setInput('focoDoLink', valor);
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    link(focoDoLink);
+    const enviada = (numeroDoComprovante: number) => {
+      fixture.componentRef.setInput('inscricao', {
+        situacao: { codigo: 'ENVIADA' },
+        acoes: { podeCorrigir: true },
+        numeroDoComprovante,
+      });
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    return { fixture, textoAoFocar, enviada, link };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('só pede o foco com o aviso já desenhado', () => {
+    const { textoAoFocar, enviada } = montar();
+
+    enviada(1);
+
+    expect(textoAoFocar).toEqual([expect.stringContaining('Inscrição enviada')]);
+  });
+
+  it('não repete o foco na mesma situação e foca o comprovante novo', () => {
+    const { textoAoFocar, enviada } = montar();
+    enviada(1);
+
+    enviada(1);
+    expect(textoAoFocar).toHaveLength(1);
+
+    enviada(2);
+    expect(textoAoFocar).toHaveLength(2);
+  });
+
+  it('espera a resolução do link e toma o foco se ele não levar a lugar nenhum', () => {
+    const { textoAoFocar, enviada, link } = montar('a-resolver');
+    enviada(1);
+    expect(textoAoFocar).toEqual([]);
+
+    link('livre');
+
+    expect(textoAoFocar).toHaveLength(1);
+  });
+
+  it('deixa o foco com o link atendido e toma o do comprovante novo', () => {
+    const { textoAoFocar, enviada, link } = montar('a-resolver');
+    enviada(1);
+
+    link('atendendo');
+    link('livre');
+    expect(textoAoFocar).toEqual([]);
+
+    enviada(2);
+    expect(textoAoFocar).toHaveLength(1);
+  });
+
+  it.each([
+    ['incerta', 'semConfirmacao', true],
+    ['fechada', 'inscricao', { situacao: { codigo: 'RASCUNHO' }, acoes: {} }],
+  ])('toma o foco na situação %s sem esperar o link', (_situacao, entrada, valor) => {
+    const { fixture, textoAoFocar } = montar('a-resolver');
+
+    fixture.componentRef.setInput(entrada, valor);
+    fixture.detectChanges();
+    TestBed.tick();
+
+    expect(textoAoFocar).toHaveLength(1);
   });
 });

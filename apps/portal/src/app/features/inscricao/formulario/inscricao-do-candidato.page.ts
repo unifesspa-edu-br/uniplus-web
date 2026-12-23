@@ -134,6 +134,7 @@ export class InscricaoDoCandidatoPage implements OnInit {
     'pedidos em outras etapas do processo seletivo, conforme o edital.';
 
   private readonly instancias = viewChildren(FormularioDoCandidatoComponent);
+  protected readonly focoDoLink = inject(AberturaPorAncora).acompanhar(this.instancias);
   private readonly cursoDaTela = viewChild(EscolhaDoCursoComponent);
   private readonly confirmacaoDeSaida = viewChild(ConfirmacaoDeSaidaComponent);
   protected readonly dadoAlterado = computed(() =>
@@ -236,7 +237,6 @@ export class InscricaoDoCandidatoPage implements OnInit {
 
   constructor() {
     this.preenchimento.acompanhar(this.instancias);
-    inject(AberturaPorAncora).acompanhar(this.instancias);
     this.reavaliacao.acompanhar(
       computed(() => (this.preenchimento.pronto() ? this.preenchimento : undefined)),
     );
