@@ -17,12 +17,22 @@ export type ModoDaPublicacao =
       readonly politica: PoliticaParaConfirmar | null;
       /** O ato que a publicação corrige; `null` na primeira publicação do item. */
       readonly corrigido: AtoDoProcessoDto | null;
+      /** O sistema anexa as listas, e a pessoa envia só o texto do ato. */
+      readonly anexosDoSistema?: boolean;
     };
 
 /** O ato que a publicação corrige, quando o modo já o fixa; `null` quando não fixa nenhum. */
 export function atoDaCorrecao(modo: ModoDaPublicacao | null): AtoDoProcessoDto | null {
   if (modo?.tipo === 'correcao') return modo.ato;
   return modo?.tipo === 'previsto' ? modo.corrigido : null;
+}
+
+/** O que dizer no lugar do envio de anexos; `null` quando é a pessoa quem os envia. */
+export function avisoDosAnexosDoSistema(modo: ModoDaPublicacao | null): string | null {
+  if (modo?.tipo !== 'previsto' || !modo.anexosDoSistema) return null;
+  return modo.corrigido === null
+    ? 'O sistema anexa as listas geradas. Envie só o texto do ato.'
+    : 'As listas já publicadas se repetem nesta correção. Envie só o texto novo.';
 }
 
 /** O item do edital que se publica; `null` fora do modo dos itens previstos. */

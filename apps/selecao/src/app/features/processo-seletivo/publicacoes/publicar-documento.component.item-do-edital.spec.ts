@@ -8,6 +8,7 @@ import {
   ATO_AVISO,
   ROTA_PRODUTO,
   PRINCIPAL,
+  ANEXOS,
   POLITICA,
   aviso,
   item,
@@ -59,6 +60,22 @@ describe('PublicarDocumentoComponent — item do edital', () => {
     expect(politica).toContain('Número de inscrição');
     expect(politica).toContain('Nome');
     expect(politica).toContain('Lista nominal prevista no edital.');
+  });
+
+  it('não oferece anexos quando o sistema os anexa, e publica sem nenhum', async () => {
+    await preparar({ ...publicarResultado, anexosDoSistema: true } as ModoDaPublicacao);
+
+    expect(tela.host.querySelector(ANEXOS)).toBeNull();
+    expect(tela.host.textContent).toContain('O sistema anexa as listas geradas');
+
+    (tela.host.querySelector('#pub-politica') as HTMLInputElement).click();
+    confirmar();
+    await tick();
+
+    const pedido = tela.controller.expectOne(ROTA_PRODUTO);
+    expect(pedido.request.body.anexos ?? []).toEqual([]);
+    pedido.flush(null, { status: 201, statusText: 'Created' });
+    await tick();
   });
 
   it('não publica o resultado sem a confirmação da política, e leva o foco à confirmação', async () => {

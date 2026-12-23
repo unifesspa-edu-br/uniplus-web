@@ -2,7 +2,13 @@ import { type AtoDoProcessoDto } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import { item } from './publicar-documento.component.testing';
-import { atoDaCorrecao, escolheOTipo, tituloDa, type ModoDaPublicacao } from './modo-da-publicacao';
+import {
+  atoDaCorrecao,
+  avisoDosAnexosDoSistema,
+  escolheOTipo,
+  tituloDa,
+  type ModoDaPublicacao,
+} from './modo-da-publicacao';
 
 const ATO = {
   id: '01960000-0000-7000-0000-0000000005e1',
@@ -41,6 +47,17 @@ describe('modo da publicação', () => {
     expect(escolheOTipo(AVULSO)).toBe(true);
     expect(escolheOTipo(CORRECAO)).toBe(true);
     expect(escolheOTipo(PRIMEIRA_DO_ITEM)).toBe(false);
+  });
+
+  it('só avisa no lugar dos anexos quando o sistema os anexa, com texto próprio na correção', () => {
+    expect(avisoDosAnexosDoSistema(PRIMEIRA_DO_ITEM)).toBeNull();
+    expect(avisoDosAnexosDoSistema(CORRECAO)).toBeNull();
+    expect(avisoDosAnexosDoSistema(null)).toBeNull();
+    const doSistema = { ...PRIMEIRA_DO_ITEM, anexosDoSistema: true } as ModoDaPublicacao;
+    expect(avisoDosAnexosDoSistema(doSistema)).toContain('O sistema anexa as listas geradas');
+    expect(avisoDosAnexosDoSistema({ ...doSistema, corrigido: ATO } as ModoDaPublicacao)).toContain(
+      'se repetem nesta correção',
+    );
   });
 
   it('intitula o formulário pelo que ele faz', () => {

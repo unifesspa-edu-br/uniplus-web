@@ -227,7 +227,11 @@
       />
     </section>
 
-    <sel-anexos-da-publicacao [envios]="anexos" [desabilitado]="publicando()" />
+    @if (avisoDosAnexos(); as aviso) {
+      <ui-alert variant="info" heading="Anexos">{{ aviso }}</ui-alert>
+    } @else {
+      <sel-anexos-da-publicacao [envios]="anexos" [desabilitado]="publicando()" />
+    }
 
     @if (politica(); as politicaDoCertame) {
       <sel-politica-de-divulgacao

@@ -59,6 +59,7 @@ import {
 } from './formulario-da-publicacao';
 import {
   atoDaCorrecao,
+  avisoDosAnexosDoSistema,
   escolheOTipo,
   itemDo,
   politicaDo,
@@ -170,6 +171,7 @@ export class PublicarDocumentoComponent {
   protected readonly escolheOTipo = computed(() => escolheOTipo(this.modo()));
   protected readonly item = computed(() => itemDo(this.modo()));
   protected readonly politica = computed(() => politicaDo(this.modo()));
+  protected readonly avisoDosAnexos = computed(() => avisoDosAnexosDoSistema(this.modo()));
   protected readonly titulo = computed(() => tituloDa(this.modo()));
 
   protected readonly escolheOAtoCorrigido = computed(
