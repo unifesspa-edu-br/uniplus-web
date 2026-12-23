@@ -392,5 +392,6 @@ export { CalculosDaClassificacaoApi } from './calculos-da-classificacao.api';
 export * from './calculos-da-classificacao.contrato';
 export * from './pendencias-do-calculo.request';
 
+export * from './confirmacoes-da-importacao-das-notas.api';
 export * from './confirmacoes-da-importacao-das-notas.request';
 export { MotivoDaConfirmacaoSemValorCodigo, SituacaoDaClassificacaoDoItemCodigo } from './schema';
