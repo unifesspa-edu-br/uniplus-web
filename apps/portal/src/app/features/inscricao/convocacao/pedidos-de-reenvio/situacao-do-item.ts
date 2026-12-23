@@ -12,7 +12,7 @@ const FRASES: ReadonlyMap<Codigo, FraseDaSituacao> = new Map<Codigo, FraseDaSitu
   [
     Codigo.ALTERADO_NO_FORMULARIO,
     (_, fim) =>
-      `Você já mudou este item pelo formulário, depois do pedido. Se ainda precisar corrigir, reenvie até ${fim}.`,
+      `Você já mudou este item e enviou o formulário depois do pedido. Se ainda precisar corrigir, envie de novo até ${fim}.`,
   ],
   [
     Codigo.EM_VERIFICACAO,
@@ -39,7 +39,9 @@ export function fraseDaSituacao(item: ItemDoPedidoDeReenvioDto, fimDoPrazo: stri
 }
 
 function aberto({ recusadoNaVerificacaoEm }: ItemDoPedidoDeReenvioDto, fim: string): string {
-  if (!recusadoNaVerificacaoEm) return `Reenvie até ${fim}.`;
+  if (!recusadoNaVerificacaoEm) {
+    return `Corrija no formulário e envie o formulário de novo até ${fim}.`;
+  }
   const recusa = instantePorExtenso(recusadoNaVerificacaoEm);
   return `O arquivo reenviado foi recusado na verificação de segurança em ${recusa}. Envie outro até ${fim}.`;
 }

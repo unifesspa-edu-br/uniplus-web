@@ -9,14 +9,25 @@ import {
   SituacaoDoItemDoPedidoCodigo as Codigo,
 } from '@uniplus/shared-data/selecao';
 
-import { CenarioDaConvocacao, PEDIDO, recusaDaApi } from '../convocacao.testing';
+import {
+  ABERTO,
+  CenarioDaConvocacao,
+  comEnvio,
+  CONVOCACAO,
+  ENCERRADO,
+  PEDIDO,
+  recusaDaApi,
+} from '../convocacao.testing';
 import {
   CONVOCACAO_DOS_PEDIDOS,
   EXPLICACAO,
   FIM_POR_EXTENSO,
   URL_DOS_PEDIDOS,
   itemEm,
+  TEXTO_DO_PARECER,
+  umaConferencia,
   umItem,
+  umParecer,
   umPedido,
 } from './pedidos-de-reenvio.testing';
 import { PedidosDeReenvioPage } from './pedidos-de-reenvio.page';
@@ -79,9 +90,18 @@ describe('PedidosDeReenvioPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
   };
-  const pedidoDaLeitura = (): TestRequest => http.expectOne(URL_DOS_PEDIDOS);
+  /** Cada leitura pede também a lista das convocações, respondida já. */
+  const pedidoDaLeitura = (): TestRequest => {
+    cenario.pedidoDaLista().flush([...cenario.convocacoes]);
+    return http.expectOne(URL_DOS_PEDIDOS);
+  };
   const receber = async (...pedidos: PedidoDeReenvioDto[]): Promise<void> => {
-    pedidoDaLeitura().flush(pedidos);
+    pedidoDaLeitura().flush(umaConferencia(pedidos));
+    await assentar();
+  };
+  const receberParecer = async (...pedidos: PedidoDeReenvioDto[]): Promise<void> => {
+    cenario.convocacoes = [{ ...CONVOCACAO, formularios: [comEnvio(ABERTO)] }];
+    pedidoDaLeitura().flush(umaConferencia(pedidos, [umParecer()]));
     await assentar();
   };
   const cairARede = async (): Promise<void> => {
@@ -101,7 +121,7 @@ describe('PedidosDeReenvioPage', () => {
     await receber(...PEDIDOS);
 
     expect(textos('h1, h2, h3, h4')).toEqual([
-      'Itens para reenviar',
+      'Conferência do que você enviou',
       'Habilitação',
       'Pedido de 03/02/2027, 09:00, horário de Belém',
       'Comprovante de residência',
@@ -114,18 +134,65 @@ describe('PedidosDeReenvioPage', () => {
       `Fim do prazo: ${FIM_POR_EXTENSO}.`,
     ]);
     expect(texto(tela.querySelector('.pedidos__abertura'))).toBe(
-      'Quem confere os seus documentos pediu que você corrija os itens abaixo. Confira o que foi pedido e o prazo de cada um. O restante do seu envio continua valendo como está.',
+      'Quem confere os seus documentos pediu que você corrija os itens abaixo. Confira o que foi pedido e o prazo de cada um, corrija no formulário e envie o formulário de novo. Até você enviar, vale o que já enviou.',
     );
   });
 
-  it('mostra o item com a pessoa, o texto do pedido e a situação', async () => {
+  it('mostra o item com a pessoa, o motivo, o texto do pedido e a situação', async () => {
     const pessoa = { ocorrenciaId: 'membro-1', rotulo: 'Maria Marli' };
 
     await receber(umPedido({ itens: [umItem({ pessoa })] }));
 
     expect(texto(tela.querySelector('.item__pessoa'))).toBe('De: Maria Marli');
+    expect(texto(tela.querySelector('.item__motivo'))).toBe('Motivo: Documento ilegível');
     expect(texto(tela.querySelector('.item__explicacao'))).toBe(EXPLICACAO);
-    expect(texto(tela.querySelector('.item__situacao'))).toBe(`Reenvie até ${FIM_POR_EXTENSO}.`);
+    expect(texto(tela.querySelector('.item__situacao'))).toBe(
+      `Corrija no formulário e envie o formulário de novo até ${FIM_POR_EXTENSO}.`,
+    );
+  });
+
+  it('sem texto de quem confere, não deixa parágrafo vazio', async () => {
+    await receber(umPedido({ itens: [umItem({ explicacao: undefined })] }));
+
+    expect(tela.querySelector('.item__explicacao')).toBeNull();
+  });
+
+  it('só com parecer preliminar, diz que não é decisão e até quando corrigir', async () => {
+    await receberParecer();
+
+    expect(textos('h1, h2, h3')).toEqual([
+      'Conferência do que você enviou',
+      'Parecer preliminar',
+      'Pré-análise documental',
+    ]);
+    expect(texto(tela.querySelector('.parecer__alcance'))).toBe(
+      'O parecer preliminar não é uma decisão. A análise dos documentos ainda será feita e pode concluir de outra forma.',
+    );
+    expect(textos('.parecer__item p')).toEqual([
+      'Concluído em 03/02/2027, 09:00, horário de Belém.',
+      'Motivo: Renda não comprovada',
+      TEXTO_DO_PARECER,
+    ]);
+    expect(textos('.parecer__prazo')).toEqual([
+      `Habilitação: você pode corrigir e enviar de novo até ${FIM_POR_EXTENSO}.`,
+    ]);
+    expect(link('Abrir o formulário: Habilitação')).toBeDefined();
+    expect(tela.querySelector('ui-empty-state')).toBeNull();
+    expect(tela.querySelector('.pedidos__abertura')).toBeNull();
+    expect(atualizar()).toBeDefined();
+    expect((await axe.run(tela)).violations).toEqual([]);
+  });
+
+  it('com o prazo encerrado, o parecer diz quando terminou e não leva ao formulário', async () => {
+    cenario.convocacoes = [{ ...CONVOCACAO, formularios: [comEnvio(ENCERRADO)] }];
+    pedidoDaLeitura().flush(umaConferencia([], [umParecer({ texto: undefined })]));
+    await assentar();
+
+    expect(textos('.parecer__prazo')).toEqual([
+      `Habilitação: o prazo de envio terminou em ${FIM_POR_EXTENSO}.`,
+    ]);
+    expect(tela.querySelector('.parecer__texto')).toBeNull();
+    expect(link('Abrir o formulário: Habilitação')).toBeUndefined();
   });
 
   it('o texto do pedido com marcação aparece como texto, sem virar elemento', async () => {
@@ -197,7 +264,7 @@ describe('PedidosDeReenvioPage', () => {
     atualizar().click();
     http.expectNone(URL_DOS_PEDIDOS);
 
-    emCurso.flush([umPedido()]);
+    emCurso.flush(umaConferencia([umPedido()]));
     await assentar();
     expect(atualizar().getAttribute('aria-describedby')).toBeNull();
     expect(atualizar().getAttribute('aria-disabled')).toBeNull();

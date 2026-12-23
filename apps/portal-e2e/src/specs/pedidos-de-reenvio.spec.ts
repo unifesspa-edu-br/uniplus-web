@@ -8,6 +8,7 @@ import {
   abrirPedidosDeReenvio,
   EXPLICACAO,
   prorrogado,
+  TEXTO_DO_PARECER,
 } from '../support/pedidos-de-reenvio-simulados';
 import {
   conferirPreferenciaAplicada,
@@ -22,20 +23,30 @@ const AVISO_DA_PRORROGACAO =
 test.use({ timezoneId: 'Asia/Tokyo' });
 
 const titulo = (page: Page): Locator =>
-  page.getByRole('heading', { level: 1, name: 'Itens para reenviar' });
+  page.getByRole('heading', { level: 1, name: 'Conferência do que você enviou' });
 const atualizar = (page: Page): Locator =>
   page.getByRole('button', { name: 'Atualizar os prazos' });
+/** O do pedido; o parecer repete o link, com o mesmo destino, mais abaixo. */
 const linkDoFormulario = (page: Page): Locator =>
-  page.getByRole('link', { name: 'Abrir o formulário: Habilitação' });
+  page.getByRole('link', { name: 'Abrir o formulário: Habilitação' }).first();
 
-test('mostra o item pedido, o texto e o prazo no horário de Belém, em 320 px', async ({ page }) => {
+test('mostra o item, o parecer e os prazos no horário de Belém, em 320 px', async ({ page }) => {
   await prepararAparelho(page, DURANTE_O_PRAZO);
   await abrirPedidosDeReenvio(page);
 
   await expect(titulo(page)).toBeFocused();
   await expect(page.getByRole('heading', { level: 4 })).toHaveText('Comprovante de residência');
+  await expect(page.getByText('Motivo: Documento ilegível')).toBeVisible();
   await expect(page.getByText(EXPLICACAO)).toBeVisible();
-  await expect(page.getByText('Reenvie até 04/02/2027, 18:00, horário de Belém.')).toBeVisible();
+  const prazo = '04/02/2027, 18:00, horário de Belém.';
+  await expect(
+    page.getByText(`Corrija no formulário e envie o formulário de novo até ${prazo}`),
+  ).toBeVisible();
+  await expect(page.getByText('O parecer preliminar não é uma decisão.')).toBeVisible();
+  await expect(page.getByText(TEXTO_DO_PARECER)).toBeVisible();
+  await expect(
+    page.getByText(`Habilitação: você pode corrigir e enviar de novo até ${prazo}`),
+  ).toBeVisible();
   await conferirAcessibilidadeELargura(page);
 });
 

@@ -12,12 +12,14 @@ export enum SituacaoDoItemDoPedidoCodigo {
   SUBSTITUIDO_POR_NOVO_PEDIDO = 'SUBSTITUIDO_POR_NOVO_PEDIDO',
 }
 
-/** Um documento ou um dado que a análise pediu de volta. O campo que não se aplica não vem. */
+/** Um documento ou um dado que se pede de volta. O campo que não se aplica não vem. */
 export interface ItemDoPedidoDeReenvioDto {
   readonly itemDoPedidoId: string;
   readonly nome: string;
-  /** Texto escrito por quem analisa. Pode revelar dado sensível da pessoa. */
-  readonly explicacao: string;
+  /** Vem sempre no pedido da pré-análise. */
+  readonly motivo?: MotivoDoPedidoDto;
+  /** Texto de quem confere, que pode não vir. Pode revelar dado sensível da pessoa. */
+  readonly explicacao?: string;
   readonly documento?: { readonly exigenciaId: string };
   readonly dado?: { readonly codigo: string; readonly grupoCodigo?: string };
   /** A pessoa da família de quem é o item; não vem quando ele é de quem se inscreveu. */
@@ -28,12 +30,38 @@ export interface ItemDoPedidoDeReenvioDto {
   readonly numeroDoComprovante?: number;
 }
 
-/** O que a análise pediu de uma vez, sobre um formulário e com um prazo. */
+export interface MotivoDoPedidoDto {
+  readonly codigo: string;
+  readonly descricao: string;
+}
+
+/** A etapa de quem pediu. A pessoa corrige o pedido da pré-análise pelo envio comum do formulário. */
+export enum OrigemDoPedidoCodigo {
+  PRE_ANALISE = 'PRE_ANALISE',
+}
+
+/** O que se pediu de uma vez, sobre um formulário e com um prazo. */
 export interface PedidoDeReenvioDto {
   readonly pedidoId: string;
+  readonly origem: { readonly codigo: OrigemDoPedidoCodigo; readonly rotulo: string };
   readonly formularioCodigo: string;
   readonly formularioTitulo?: string;
   readonly pedidoEm: string;
   readonly fimDoPrazo: string;
   readonly itens: readonly ItemDoPedidoDeReenvioDto[];
+}
+
+/** A opinião de quem fez a pré-análise, que não é decisão sobre a convocação. */
+export interface ParecerPreliminarDto {
+  readonly etapaNome: string;
+  readonly concluidaEm: string;
+  readonly motivo: MotivoDoPedidoDto;
+  /** Pode revelar dado sensível da pessoa. */
+  readonly texto?: string;
+}
+
+/** O que a pré-análise concluída entrega à pessoa numa convocação. Sem nada, as listas vêm vazias. */
+export interface PedidosDeReenvioDto {
+  readonly pedidos: readonly PedidoDeReenvioDto[];
+  readonly pareceresPreliminares: readonly ParecerPreliminarDto[];
 }

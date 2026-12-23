@@ -1,4 +1,4 @@
-<ui-page-header heading="Itens para reenviar" [level]="1" />
+<ui-page-header heading="Conferência do que você enviou" [level]="1" />
 
 <ui-regiao-de-aviso [aviso]="leitura.anuncio.aviso()" />
 
@@ -12,14 +12,16 @@
 <ui-alert variant="warning" [heading]="estado.mensagem">
   <a routerLink="/inscricao">Ver minhas inscrições</a>
 </ui-alert>
-} @case ('pronto') { @if (estado.formularios.length > 0) {
+} @case ('pronto') { @let temOQueMostrar = estado.formularios.length + estado.pareceres.length > 0;
+@if (estado.formularios.length > 0) {
 <p class="pedidos__abertura">
   Quem confere os seus documentos pediu que você corrija os itens abaixo. Confira o que foi pedido e
-  o prazo de cada um. O restante do seu envio continua valendo como está.
+  o prazo de cada um, corrija no formulário e envie o formulário de novo. Até você enviar, vale o
+  que já enviou.
 </p>
 }
 <ui-falha-de-leitura titulo="Atualização dos prazos" variante="warning" [leitura]="atualizacao" />
-@if (estado.formularios.length > 0) {
+@if (temOQueMostrar) {
 <div>
   <button
     #atualizar
@@ -50,7 +52,9 @@
   >
   }
 </div>
-} @empty {
+} @if (estado.pareceres.length > 0) {
+<ptl-parecer-preliminar [pareceres]="estado.pareceres" [prazos]="estado.prazos" />
+} @if (!temOQueMostrar) {
 <ui-empty-state
   heading="Nenhum pedido de reenvio"
   description="Não há itens para reenviar nesta convocação."

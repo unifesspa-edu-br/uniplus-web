@@ -8,6 +8,7 @@ import {
   catchError,
   concat,
   defer,
+  forkJoin,
   map,
   merge,
   of,
@@ -23,29 +24,31 @@ import {
   ehFalhaDoCliente,
 } from '@uniplus/shared-core/http';
 import {
+  type ConvocacaoDaInscricaoDto,
   ConvocacoesApi,
   type IdentificacaoDaConvocacao,
-  type PedidoDeReenvioDto,
+  type PedidosDeReenvioDto,
 } from '@uniplus/shared-data/selecao';
 import { AnunciadorAoLeitorDeTela } from '@uniplus/shared-ui/components';
 
 import {
-  type FormularioComPedidos,
-  avisoDoQueMudou,
-  pedidosPorFormulario,
-} from './pedidos-por-formulario';
+  type ConferenciaNaTela,
+  avisoDaConferencia,
+  conferenciaNaTela,
+} from './conferencia-na-tela';
 
 export type EstadoDosPedidos =
   | { readonly tipo: 'carregando' }
-  | { readonly tipo: 'pronto'; readonly formularios: readonly FormularioComPedidos[] }
+  | ({ readonly tipo: 'pronto' } & ConferenciaNaTela)
   /** A inscrição ou a convocação não existe para esta pessoa: repetir a leitura não muda a resposta. */
   | { readonly tipo: 'inexistente'; readonly mensagem: string }
   | { readonly tipo: 'falha'; readonly mensagem: string };
 
 /**
- * Os pedidos de reenvio de uma convocação, como o servidor os tem. Reler conserva o que está na tela e
- * acontece também quando a pessoa volta à aba; se outra leitura estiver em curso, fica para depois
- * dela. O texto dos pedidos fica só na memória da página. Provida pela página.
+ * Os pedidos de reenvio e os pareceres preliminares de uma convocação, como o servidor os tem. Reler
+ * conserva o que está na tela e acontece também quando a pessoa volta à aba; se outra leitura estiver
+ * em curso, fica para depois dela. O texto dos pedidos fica só na memória da página. Provida pela
+ * página.
  */
 @Injectable()
 export class LeituraDosPedidos {
@@ -117,32 +120,39 @@ export class LeituraDosPedidos {
     if (lido.tipo === 'falha') {
       this.falhaAoReler.set(lido.mensagem);
     } else {
-      if (lido.tipo === 'pronto') this.anunciarMudancas(lido.formularios);
+      if (lido.tipo === 'pronto') this.anunciarMudancas(lido);
       this.atual.set(lido);
     }
     this.atenderAVolta();
   }
 
-  private anunciarMudancas(depois: readonly FormularioComPedidos[]): void {
+  private anunciarMudancas(depois: ConferenciaNaTela): void {
     const estado = this.atual();
     if (estado.tipo !== 'pronto') return;
-    const aviso = avisoDoQueMudou(estado.formularios, depois);
+    const aviso = avisoDaConferencia(estado, depois);
     if (aviso) this.anuncio.dizer(aviso);
   }
 
   private ler(convocacao: IdentificacaoDaConvocacao): Observable<EstadoDosPedidos> {
-    return this.api.listarPedidosDeReenvio(convocacao).pipe(
-      map((resultado) => this.estadoDe(convocacao, resultado)),
+    return forkJoin([
+      this.api.listarPedidosDeReenvio(convocacao),
+      this.api.listar(convocacao.processoSeletivoId),
+    ]).pipe(
+      map(([pedidos, lista]) => this.estadoDe(convocacao, pedidos, lista)),
       catchError(() => of(this.respostaIlegivel())),
     );
   }
 
   private estadoDe(
     convocacao: IdentificacaoDaConvocacao,
-    resultado: ApiResult<readonly PedidoDeReenvioDto[]>,
+    pedidos: ApiResult<PedidosDeReenvioDto>,
+    lista: ApiResult<readonly ConvocacaoDaInscricaoDto[]>,
   ): EstadoDosPedidos {
-    if (!resultado.ok) return this.recusa(resultado.problem);
-    return { tipo: 'pronto', formularios: pedidosPorFormulario(convocacao, resultado.data) };
+    if (!pedidos.ok) return this.recusa(pedidos.problem);
+    if (!lista.ok) return this.recusa(lista.problem);
+    const daLista = lista.data.find((c) => c.id === convocacao.convocacaoId);
+    if (!daLista) return this.respostaIlegivel();
+    return { tipo: 'pronto', ...conferenciaNaTela(convocacao, pedidos.data, daLista) };
   }
 
   private recusa(problema: ProblemDetails): EstadoDosPedidos {

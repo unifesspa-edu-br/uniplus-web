@@ -10,7 +10,10 @@ import { appRoutes } from '../../app.routes';
 import { ComprovanteDaConvocacaoPage } from './convocacao/comprovante-da-convocacao.page';
 import { CenarioDaConvocacao, PEDIDO } from './convocacao/convocacao.testing';
 import { FormularioDaConvocacaoPage } from './convocacao/formulario-da-convocacao.page';
-import { URL_DOS_PEDIDOS } from './convocacao/pedidos-de-reenvio/pedidos-de-reenvio.testing';
+import {
+  URL_DOS_PEDIDOS,
+  umaConferencia,
+} from './convocacao/pedidos-de-reenvio/pedidos-de-reenvio.testing';
 import { PedidosDeReenvioPage } from './convocacao/pedidos-de-reenvio/pedidos-de-reenvio.page';
 import { INSCRICAO_ROUTES } from './inscricao.routes';
 
@@ -135,13 +138,14 @@ describe('rota dos pedidos de reenvio', () => {
       `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/pedidos-de-reenvio`,
       PedidosDeReenvioPage,
     );
-    TestBed.inject(HttpTestingController).expectOne(URL_DOS_PEDIDOS).flush([]);
+    TestBed.inject(HttpTestingController).expectOne(URL_DOS_PEDIDOS).flush(umaConferencia());
+    cenario.pedidoDaLista().flush([]);
 
     expect([pagina.processoId(), pagina.convocacaoId()]).toEqual([
       PEDIDO.processoSeletivoId,
       PEDIDO.convocacaoId,
     ]);
-    expect(document.title).toBe('Itens para reenviar');
+    expect(document.title).toBe('Conferência do que você enviou');
     expect(await TestBed.inject(Router).navigateByUrl('/outra')).toBe(true);
     cenario.conferirPedidos();
   });

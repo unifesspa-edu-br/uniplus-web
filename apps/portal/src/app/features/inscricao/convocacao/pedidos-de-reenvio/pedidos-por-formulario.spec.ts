@@ -53,8 +53,22 @@ describe('pedidosPorFormulario', () => {
     expect(pedido).toMatchObject({
       pedidoEm: '03/02/2027, 09:00, horário de Belém',
       fimDoPrazo: FIM_POR_EXTENSO,
-      itens: [{ pessoa: 'Maria Marli', explicacao: umItem().explicacao, comprovante: null }],
+      itens: [
+        {
+          pessoa: 'Maria Marli',
+          justificativa: { motivo: 'Documento ilegível', explicacao: umItem().explicacao },
+          comprovante: null,
+        },
+      ],
     });
+  });
+
+  it('o item sem motivo nem texto fica sem os dois', () => {
+    const itens = [umItem({ motivo: undefined, explicacao: undefined })];
+
+    const [pedido] = agrupar(umPedido({ itens }))[0].pedidos;
+
+    expect(pedido.itens[0].justificativa).toEqual({ motivo: null, explicacao: null });
   });
 
   it('numera os formulários sem título, para não se confundirem', () => {

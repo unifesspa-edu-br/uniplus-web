@@ -26,11 +26,12 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { LeituraDosPedidos } from './leitura-dos-pedidos';
+import { ParecerPreliminarComponent } from './parecer-preliminar.component';
 import { PedidoDeReenvioComponent } from './pedido-de-reenvio.component';
 
 /**
- * O que a análise pediu que a pessoa mandasse de novo, numa convocação: os itens, o texto de quem
- * analisa, o prazo e a situação de cada um. O endereço leva só o processo e a convocação.
+ * O que a pré-análise entregou numa convocação: os itens a corrigir, com o motivo, o prazo e a situação
+ * de cada um, e o parecer preliminar. O endereço leva só o processo e a convocação.
  */
 @Component({
   selector: 'ptl-pedidos-de-reenvio-page',
@@ -42,6 +43,7 @@ import { PedidoDeReenvioComponent } from './pedido-de-reenvio.component';
     IndicadorDaLeituraDirective,
     IndisponivelPeloMotivoDirective,
     PageHeaderComponent,
+    ParecerPreliminarComponent,
     PedidoDeReenvioComponent,
     RegiaoDeAvisoComponent,
     RouterLink,

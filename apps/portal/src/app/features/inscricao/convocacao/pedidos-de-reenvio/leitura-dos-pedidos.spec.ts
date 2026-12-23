@@ -14,6 +14,9 @@ import {
   EXPLICACAO,
   URL_DOS_PEDIDOS,
   itemEm,
+  TEXTO_DO_PARECER,
+  umaConferencia,
+  umParecer,
   umPedido,
 } from './pedidos-de-reenvio.testing';
 
@@ -47,10 +50,14 @@ describe('LeituraDosPedidos', () => {
     vi.restoreAllMocks();
   });
 
-  const pedidoDaLeitura = (): TestRequest => http.expectOne(URL_DOS_PEDIDOS);
+  /** Cada leitura pede também a lista das convocações, respondida já. */
+  const pedidoDaLeitura = (): TestRequest => {
+    cenario.pedidoDaLista().flush([...cenario.convocacoes]);
+    return http.expectOne(URL_DOS_PEDIDOS);
+  };
   const abrirCom = (...pedidos: PedidoDeReenvioDto[]): void => {
     leitura.abrir(CONVOCACAO_DOS_PEDIDOS);
-    pedidoDaLeitura().flush(pedidos);
+    pedidoDaLeitura().flush(umaConferencia(pedidos));
   };
   const fins = (): string[] => {
     const estado = leitura.estado();
@@ -66,7 +73,7 @@ describe('LeituraDosPedidos', () => {
     leitura.abrir(CONVOCACAO_DOS_PEDIDOS);
     expect(leitura.estado()).toEqual({ tipo: 'carregando' });
 
-    pedidoDaLeitura().flush([umPedido()]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido()]));
 
     expect(leitura.estado()).toMatchObject({
       tipo: 'pronto',
@@ -118,7 +125,7 @@ describe('LeituraDosPedidos', () => {
     expect(leitura.reler()).toBe(true);
     expect(leitura.relendo()).toBe(true);
     expect(leitura.estado().tipo).toBe('pronto');
-    pedidoDaLeitura().flush([umPedido({ fimDoPrazo: PRORROGADO })]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido({ fimDoPrazo: PRORROGADO })]));
 
     expect(leitura.relendo()).toBe(false);
     expect(fins()).toEqual(['05/02/2027, 23:59, horário de Belém']);
@@ -129,7 +136,7 @@ describe('LeituraDosPedidos', () => {
     abrirCom(umPedido());
 
     leitura.reler();
-    pedidoDaLeitura().flush([umPedido()]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido()]));
 
     expect(leitura.anuncio.aviso().texto).toBe('');
   });
@@ -145,7 +152,7 @@ describe('LeituraDosPedidos', () => {
     expect(leitura.falhaDaReleitura()).toBe(SEM_RESPOSTA);
     expect(leitura.reler()).toBe(true);
     expect(leitura.falhaDaReleitura()).toBeNull();
-    pedidoDaLeitura().flush([umPedido()]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido()]));
   });
 
   it('a releitura que já não acha a convocação diz que não existe', () => {
@@ -160,11 +167,11 @@ describe('LeituraDosPedidos', () => {
   it('não relê enquanto carrega nem com outra releitura em curso', () => {
     leitura.abrir(CONVOCACAO_DOS_PEDIDOS);
     expect(leitura.reler()).toBe(false);
-    pedidoDaLeitura().flush([umPedido()]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido()]));
 
     leitura.reler();
     expect(leitura.reler()).toBe(false);
-    pedidoDaLeitura().flush([umPedido()]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido()]));
   });
 
   it('relê quando a pessoa volta à aba, e não quando a deixa', () => {
@@ -174,7 +181,7 @@ describe('LeituraDosPedidos', () => {
     http.expectNone(URL_DOS_PEDIDOS);
     mudarAVisibilidade('visible');
 
-    pedidoDaLeitura().flush([umPedido({ fimDoPrazo: PRORROGADO })]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido({ fimDoPrazo: PRORROGADO })]));
     expect(leitura.anuncio.aviso().texto).toBe(AVISO_DA_PRORROGACAO);
   });
 
@@ -185,8 +192,8 @@ describe('LeituraDosPedidos', () => {
     mudarAVisibilidade('visible');
     http.expectNone(URL_DOS_PEDIDOS);
 
-    abertura.flush([umPedido()]);
-    pedidoDaLeitura().flush([umPedido({ fimDoPrazo: PRORROGADO })]);
+    abertura.flush(umaConferencia([umPedido()]));
+    pedidoDaLeitura().flush(umaConferencia([umPedido({ fimDoPrazo: PRORROGADO })]));
 
     expect(fins()).toEqual(['05/02/2027, 23:59, horário de Belém']);
     expect(leitura.relendo()).toBe(false);
@@ -194,7 +201,7 @@ describe('LeituraDosPedidos', () => {
   });
 
   it.each([
-    ['dá certo', (pedido: TestRequest) => pedido.flush([umPedido()])],
+    ['dá certo', (pedido: TestRequest) => pedido.flush(umaConferencia([umPedido()]))],
     ['falha', (pedido: TestRequest) => pedido.error(new ProgressEvent('error'))],
   ])('a volta à aba durante uma releitura que %s é atendida uma vez, depois', (_, responder) => {
     abrirCom(umPedido());
@@ -205,7 +212,7 @@ describe('LeituraDosPedidos', () => {
     http.expectNone(URL_DOS_PEDIDOS);
 
     responder(emCurso);
-    pedidoDaLeitura().flush([umPedido({ fimDoPrazo: PRORROGADO })]);
+    pedidoDaLeitura().flush(umaConferencia([umPedido({ fimDoPrazo: PRORROGADO })]));
 
     expect(fins()).toEqual(['05/02/2027, 23:59, horário de Belém']);
     expect(leitura.falhaDaReleitura()).toBeNull();
@@ -234,7 +241,8 @@ describe('LeituraDosPedidos', () => {
     expect(emCurso.cancelled).toBe(true);
     http
       .expectOne(URL_DOS_PEDIDOS.replace(CONVOCACAO_DOS_PEDIDOS.convocacaoId, outra.convocacaoId))
-      .flush([]);
+      .flush(umaConferencia());
+    cenario.pedidoDaLista().flush([]);
 
     http.expectNone(() => true);
   });
@@ -244,7 +252,9 @@ describe('LeituraDosPedidos', () => {
 
     leitura.reler();
     const encerrado = itemEm(SituacaoDoItemDoPedidoCodigo.PRAZO_ENCERRADO);
-    pedidoDaLeitura().flush([umPedido({ fimDoPrazo: PRORROGADO, itens: [encerrado] })]);
+    pedidoDaLeitura().flush(
+      umaConferencia([umPedido({ fimDoPrazo: PRORROGADO, itens: [encerrado] })]),
+    );
 
     expect(leitura.anuncio.aviso().texto).toBe(
       `${AVISO_DA_PRORROGACAO} Comprovante de residência: O prazo terminou em 05/02/2027, 23:59, horário de Belém. Vale o que você enviou antes.`,
@@ -261,6 +271,25 @@ describe('LeituraDosPedidos', () => {
 
     expect(releitura.cancelled).toBe(true);
     expect(leitura.relendo()).toBe(false);
-    pedidoDaLeitura().flush([]);
+    pedidoDaLeitura().flush(umaConferencia());
+  });
+
+  it('a recusa da lista das convocações é falha, com o título dela', () => {
+    leitura.abrir(CONVOCACAO_DOS_PEDIDOS);
+
+    cenario.pedidoDaLista().flush(...recusaDaApi(403, 'Recusa de teste'));
+    http.expectOne(URL_DOS_PEDIDOS).flush(umaConferencia());
+
+    expect(leitura.estado()).toEqual({ tipo: 'falha', mensagem: 'Recusa de teste' });
+  });
+
+  it('reler anuncia o parecer que mudou, sem o motivo nem o texto', () => {
+    abrirCom(umPedido());
+
+    leitura.reler();
+    pedidoDaLeitura().flush(umaConferencia([umPedido()], [umParecer()]));
+
+    expect(leitura.anuncio.aviso().texto).toBe('O parecer preliminar foi atualizado.');
+    expect(leitura.anuncio.aviso().texto).not.toContain(TEXTO_DO_PARECER);
   });
 });

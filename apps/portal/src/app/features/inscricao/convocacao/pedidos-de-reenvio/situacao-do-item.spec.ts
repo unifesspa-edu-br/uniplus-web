@@ -11,7 +11,7 @@ const COM_RECUSA = { recusadoNaVerificacaoEm: RECEBIDO_EM };
 
 describe('fraseDaSituacao', () => {
   it.each([
-    ['aberto', Codigo.ABERTO, {}, `Reenvie até ${FIM}.`],
+    ['aberto', Codigo.ABERTO, {}, `Corrija no formulário e envie o formulário de novo até ${FIM}.`],
     [
       'aberto depois de arquivo recusado na verificação',
       Codigo.ABERTO,
@@ -22,7 +22,7 @@ describe('fraseDaSituacao', () => {
       'alterado pelo formulário',
       Codigo.ALTERADO_NO_FORMULARIO,
       {},
-      `Você já mudou este item pelo formulário, depois do pedido. Se ainda precisar corrigir, reenvie até ${FIM}.`,
+      `Você já mudou este item e enviou o formulário depois do pedido. Se ainda precisar corrigir, envie de novo até ${FIM}.`,
     ],
     [
       'em verificação',
