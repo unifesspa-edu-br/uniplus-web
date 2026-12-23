@@ -21,13 +21,13 @@ import {
   DialogComponent,
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
+  levarOFocoARecusa,
+  RecusaNoDialogoComponent,
 } from '@uniplus/shared-ui/components';
 
-import { PedidoIncerto } from '../../../envio-de-comando/pedido-incerto';
+import { PedidoIncerto } from '@uniplus/shared-core/http';
 import { EnviosDasBancas } from './envios-das-bancas';
 import { identificacaoDaRevogacao } from './pedidos-incertos-da-composicao';
-import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
-import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { TEXTO_DA_RESPOSTA_INCERTA, recusaVista } from './recusas-da-composicao';
 import { PESSOA_SEM_NOME } from './situacao-da-composicao';
 
@@ -57,7 +57,7 @@ let semente = 0;
       [operacaoEmCurso]="envio().enviando() ? fraseDaOperacao : null"
     >
       <div [id]="idDoCorpo">
-        <sel-recusa-no-dialogo
+        <ui-recusa-no-dialogo
           [recusa]="recusa()"
           [textoIncerto]="textoIncerto"
           [complemento]="pedidoIncerto().aviso()"

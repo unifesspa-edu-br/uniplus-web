@@ -6,8 +6,7 @@ import type {
   PedidoDeSubstituicao,
 } from '@uniplus/shared-data/selecao';
 import type { UiSelectOption } from '@uniplus/shared-ui/components';
-import { EnvioDoComando } from '../../../envio-de-comando/envio-do-comando';
-import { PedidoIncerto } from '../../../envio-de-comando/pedido-incerto';
+import { EnvioDoComando, PedidoIncerto } from '@uniplus/shared-core/http';
 import type { DadosDoIntegrante, DadosDaSubstituicao } from './pedidos-da-composicao';
 import { ROTULO_DA_FUNCAO } from './rotulos-da-composicao';
 import { PESSOA_SEM_NOME } from './situacao-da-composicao';

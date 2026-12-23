@@ -1,12 +1,11 @@
-import type { ProblemDetails } from '@uniplus/shared-core/http';
-import type { RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
+import type { ProblemDetails, RecusaDoComando } from '@uniplus/shared-core/http';
 import {
   mensagensDasRecusas,
   recusaVista as distribuirRecusa,
   type RecusaVista,
-} from '../../../envio-de-comando/causas-da-recusa';
+} from '@uniplus/shared-ui/components';
 import { LIMITE_DA_PORTARIA, LIMITE_DO_MOTIVO } from './situacao-da-composicao';
-export { erroDoCampo, type RecusaVista } from '../../../envio-de-comando/causas-da-recusa';
+export { erroDoCampo, type RecusaVista } from '@uniplus/shared-ui/components';
 
 /** Dito pela API e também ao conferir o campo antes de enviar. */
 export const TEXTO_DO_INICIO_DA_VIGENCIA =

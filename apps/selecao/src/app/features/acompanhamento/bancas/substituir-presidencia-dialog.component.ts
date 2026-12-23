@@ -25,18 +25,16 @@ import {
   SelectComponent,
   SpinnerComponent,
   TextareaComponent,
-} from '@uniplus/shared-ui/components';
-
-import {
   CampoDeDataEHoraComponent,
   MENSAGEM_DE_DATA_INCOMPLETA,
-} from './campo-de-data-e-hora.component';
+  levarOFocoARecusa,
+  RecusaNoDialogoComponent,
+} from '@uniplus/shared-ui/components';
+
 import { EnviosDasBancas } from './envios-das-bancas';
-import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { opcoesDeQuemSeSubstitui, opcoesDeQuemSubstitui } from './opcoes-da-substituicao';
 import { pedidoDeSubstituicao } from './pedidos-da-composicao';
 import type { RetidoDaSubstituicao } from './pedidos-incertos-da-composicao';
-import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import {
   TEXTO_DA_RESPOSTA_INCERTA,
   TEXTO_DO_ENVIO_SEM_RESPOSTA,

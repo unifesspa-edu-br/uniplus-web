@@ -71,6 +71,19 @@ export {
 export { PagerComponent } from './pager/pager';
 export { TEXTO_DA_ACAO_EM_ANDAMENTO } from './pager/texto-da-acao-em-andamento';
 export { RecusaDoCampoComponent, type RecusaDoCampo } from './recusa-do-campo/recusa-do-campo';
+export {
+  erroDoCampo,
+  mensagensDasRecusas,
+  recusaVista,
+  type RecusaVista,
+  type TabelaDeRecusas,
+} from './recusa-do-comando/causas-da-recusa';
+export { levarOFocoARecusa } from './recusa-do-comando/foco-da-recusa';
+export { RecusaNoDialogoComponent } from './recusa-do-comando/recusa-no-dialogo.component';
+export {
+  CampoDeDataEHoraComponent,
+  MENSAGEM_DE_DATA_INCOMPLETA,
+} from './campo-de-data-e-hora/campo-de-data-e-hora.component';
 export { RecolhivelComponent } from './recolhivel/recolhivel';
 export { RolagemFocavelDirective } from './rolagem-focavel/rolagem-focavel.directive';
 export { IndisponivelPeloMotivoDirective } from './indisponivel-pelo-motivo/indisponivel-pelo-motivo.directive';

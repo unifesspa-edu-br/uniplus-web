@@ -9,7 +9,7 @@ import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
 
 import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/texto-da-acao-em-andamento';
-import { instanteLegivel } from '../../processo-seletivo/wizard/shared/fuso-institucional';
+import { instanteLegivel } from '@uniplus/shared-utils';
 import { opcoesDeQuemSeSubstitui } from './opcoes-da-substituicao';
 import {
   PESSOA_SEM_NOME,

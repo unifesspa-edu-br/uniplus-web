@@ -9,10 +9,9 @@ import {
   type ApiFailure,
   type ApiResult,
   type ProblemDetails,
+  type RecusaDoComando,
 } from '@uniplus/shared-core/http';
 import type { ContaEncontradaDto } from '@uniplus/shared-data/selecao';
-
-import type { RecusaDoComando } from '../../../envio-de-comando/envio-do-comando';
 
 const STATUS_DO_LIMITE_DE_CONSULTAS = 429;
 const SEGUNDOS_POR_MINUTO = 60;

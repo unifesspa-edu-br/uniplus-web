@@ -1,6 +1,6 @@
 import { decimalDoCampo, inteiroDoCampo } from '../shared/numero-do-campo';
 import { escalaDaNotaFinal } from '../shared/escala-da-nota-final';
-import { campoDoInstante } from '../shared/fuso-institucional';
+import { campoDoInstante } from '@uniplus/shared-utils';
 import { analisarValorEmReais, formatarValorEmReais } from '../shared/valor-em-reais';
 import { instanteEmUtc } from './instante-em-utc';
 import { fracaoDoPercentual, percentualDaFracao } from './percentual-do-campo';

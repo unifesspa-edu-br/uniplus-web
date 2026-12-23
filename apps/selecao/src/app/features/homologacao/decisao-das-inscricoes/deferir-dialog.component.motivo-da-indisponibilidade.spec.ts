@@ -126,7 +126,7 @@ describe('motivos da indisponibilidade do deferimento', () => {
     const { fixture, pedido } = await enviar();
     recusar(pedido, 503);
     await assentar(fixture);
-    expect(descrito(grupo(fixture))?.tagName).toBe('SEL-RECUSA-NO-DIALOGO');
+    expect(descrito(grupo(fixture))?.tagName).toBe('UI-RECUSA-NO-DIALOGO');
   });
 
   it('permite repetir o envio após resposta incerta', async () => {

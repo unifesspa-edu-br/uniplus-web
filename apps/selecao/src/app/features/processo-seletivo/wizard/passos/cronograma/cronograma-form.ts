@@ -30,7 +30,7 @@ import {
   inicioDeHojeNoFusoInstitucional,
   instanteDoCampo,
   pisoDoCampoDeData,
-} from '../../shared/fuso-institucional';
+} from '@uniplus/shared-utils';
 
 /** Caráter ainda não escolhido é `''` — o valor que o seletor mostra vazio. */
 export type CaraterEscolhido = CaraterEtapaCodigo | '';

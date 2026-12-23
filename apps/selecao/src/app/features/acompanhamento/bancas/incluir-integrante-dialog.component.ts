@@ -39,19 +39,17 @@ import {
   SelectComponent,
   SpinnerComponent,
   ValorEmConsultaComponent,
+  CampoDeDataEHoraComponent,
+  MENSAGEM_DE_DATA_INCOMPLETA,
+  levarOFocoARecusa,
+  RecusaNoDialogoComponent,
 } from '@uniplus/shared-ui/components';
 import { formatCpfProgressive } from '@uniplus/shared-utils';
 
-import {
-  CampoDeDataEHoraComponent,
-  MENSAGEM_DE_DATA_INCOMPLETA,
-} from './campo-de-data-e-hora.component';
 import { ConsultaDaConta, textoDaEspera } from './consulta-da-conta';
 import { EnviosDasBancas } from './envios-das-bancas';
 import type { RetidoDaInclusao } from './pedidos-incertos-da-composicao';
-import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
 import { pedidoDeIntegrante } from './pedidos-da-composicao';
-import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import {
   TEXTO_DA_RESPOSTA_INCERTA,
   TEXTO_DO_ENVIO_SEM_RESPOSTA,

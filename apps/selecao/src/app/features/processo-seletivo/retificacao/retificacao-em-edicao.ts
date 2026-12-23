@@ -10,7 +10,7 @@ import type {
 import { reservasComAsChavesDe, type ReservasDeChaves } from '../wizard/documento/chaves-tomadas';
 import type { EdicaoDoDocumento } from '../wizard/documento/edicoes/secao-do-documento';
 import { versoesDiferentes } from '../wizard/shared/comparacao-de-versoes-do-processo';
-import { campoDoInstante } from '../wizard/shared/fuso-institucional';
+import { campoDoInstante } from '@uniplus/shared-utils';
 import {
   datasAlteradas,
   editarData,

@@ -23,10 +23,10 @@ import {
   IndisponivelPeloMotivoDirective,
   FalhaDeLeituraComponent,
   SelectComponent,
+  erroDoCampo,
+  levarOFocoARecusa,
+  RecusaNoDialogoComponent,
 } from '@uniplus/shared-ui/components';
-import { erroDoCampo } from '../../../envio-de-comando/causas-da-recusa';
-import { levarOFocoARecusa } from '../../../envio-de-comando/foco-da-recusa';
-import { RecusaNoDialogoComponent } from '../../../envio-de-comando/recusa-no-dialogo.component';
 import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
 import { MotivoDaIndisponibilidadeComponent } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { identificadoresDasRazoes } from './razoes-do-parecer';

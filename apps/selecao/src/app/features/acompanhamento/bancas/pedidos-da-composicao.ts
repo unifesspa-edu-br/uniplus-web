@@ -7,7 +7,7 @@ import type {
   TitularidadeNaBancaCodigo,
 } from '@uniplus/shared-data/selecao';
 
-import { instanteDoCampo } from '../../processo-seletivo/wizard/shared/fuso-institucional';
+import { instanteDoCampo } from '@uniplus/shared-utils';
 
 /** O que a pessoa preenche ao incluir um integrante, como o formulário guarda. */
 export interface DadosDoIntegrante {

@@ -3,9 +3,9 @@ import {
   ehFalhaDoCliente,
   paginaDoErro,
   type ProblemDetails,
+  type RecusaDoComando,
 } from '@uniplus/shared-core/http';
-import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
-import type { RecusaDoComando } from './envio-do-comando';
+import type { RecusaDoCampo } from '../recusa-do-campo/recusa-do-campo';
 
 export const TEXTO_PADRAO_DA_RESPOSTA_INCERTA =
   'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a página.';
