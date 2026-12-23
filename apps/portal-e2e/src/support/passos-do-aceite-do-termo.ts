@@ -9,13 +9,13 @@ export function janela(page: Page) {
   return page.getByRole('dialog', { name: TITULO });
 }
 
-export async function entrar(page: Page): Promise<void> {
+export async function entrar(page: Page, esperado: Locator = janela(page)): Promise<void> {
   await page.goto('/inscricao');
   await keycloakLogin(page, 'candidato', SENHA_DAS_PERSONAS, {
     expectRedirectTo: /^https?:\/\/[^/]+\/inscricao(?:[?#]|$)/,
   });
   // A janela abre depois que a sessão carrega e a consulta das pendências responde.
-  await expect(janela(page)).toBeVisible({ timeout: 15_000 });
+  await expect(esperado).toBeVisible({ timeout: 15_000 });
 }
 
 export async function aceitar(page: Page): Promise<void> {

@@ -13,14 +13,14 @@ import {
   AvisoDeSessaoEncerradaComponent,
   AvisoDeSessaoPertoDeVencerComponent,
 } from '@uniplus/shared-ui/sessao';
-import { JanelaDeAceiteComponent } from '@uniplus/shared-ui/aceite';
+import { AceiteDoTermoComponent } from '@uniplus/shared-ui/aceite-do-termo';
 import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
 
 @Component({
   selector: 'ing-root',
   standalone: true,
   imports: [
-    JanelaDeAceiteComponent,
+    AceiteDoTermoComponent,
     AvisoDeSessaoEncerradaComponent,
     AvisoDeSessaoPertoDeVencerComponent,
     RouterOutlet,
@@ -45,14 +45,12 @@ import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
       (entrar)="vencimento.entrarDeNovo()"
       (dispensar)="vencimento.dispensar()"
     />
-    @defer (when aceites.estado().tipo !== 'fechada') {
-      <ui-janela-de-aceite
-        [estado]="aceites.estado()"
-        (aceitar)="aceites.aceitar()"
-        (continuarSem)="aceites.continuarSemAsAcoesDoPerfil()"
-        (tentarNovamente)="aceites.tentarNovamente()"
-      />
-    }
+    <ui-aceite-do-termo
+      [estado]="aceites.estado()"
+      (aceitar)="aceites.aceitar()"
+      (continuarSem)="aceites.continuarSemAsAcoesDoPerfil()"
+      (tentarNovamente)="aceites.tentarNovamente()"
+    />
     <router-outlet />
   `,
 })
