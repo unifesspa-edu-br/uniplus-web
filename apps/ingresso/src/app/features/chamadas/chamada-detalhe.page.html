@@ -15,6 +15,25 @@
   <dt>Convocados</dt>
   <dd>{{ lida.totalDeConvocados }}</dd>
 </dl>
+@if (podeAdiar) {
+<div role="status">
+  @if (envioEncerrado()) {
+  <p>O envio desta chamada já terminou: o fim não pode mais ser adiado.</p>
+  }
+</div>
+@if (convocacoes(); as rota) { @if (!envioEncerrado()) {
+<button type="button" class="btn btn--secondary" (click)="adiamento.abrir()">
+  Adiar o fim do envio
+</button>
+}
+<!-- Fora do prazo a janela aberta fica: o que foi digitado não some, e a API responde. -->
+<ing-adiar-chamada-dialog
+  #adiamento
+  [chamada]="rota"
+  [fimAtual]="lida.fimDoEnvio"
+  (adiada)="recarregar()"
+/>
+} }
 <ing-adiamentos-da-chamada [adiamentos]="lida.adiamentos" />
 @if (convocacoes(); as rota) {
 <ing-convocados-da-chamada [chamada]="rota" />

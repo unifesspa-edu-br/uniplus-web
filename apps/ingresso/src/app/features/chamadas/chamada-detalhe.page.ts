@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { useApiResource } from '@uniplus/shared-core/http';
 import {
   INGRESSO_BASE_PATH,
@@ -19,9 +20,11 @@ import {
   EstadoDaLeituraComponent,
   acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
+import { AdiarChamadaDialogComponent } from './adiar-chamada-dialog.component';
 import { AdiamentosDaChamadaComponent } from './adiamentos-da-chamada.component';
 import { ConvocadosDaChamadaComponent } from './convocados-da-chamada.component';
 import { acharFaseDasChamadas } from './fase-das-chamadas';
+import { acompanharInstante } from './instante-passado';
 
 /** Uma chamada publicada: período de envio, adiamentos e convocados. */
 @Component({
@@ -30,6 +33,7 @@ import { acharFaseDasChamadas } from './fase-das-chamadas';
   imports: [
     RouterLink,
     AdiamentosDaChamadaComponent,
+    AdiarChamadaDialogComponent,
     ConvocadosDaChamadaComponent,
     EstadoDaLeituraComponent,
     PageHeaderComponent,
@@ -45,6 +49,9 @@ export class ChamadaDetalhePage {
   private readonly basePath = inject(INGRESSO_BASE_PATH);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly titulo = () => this.elemento.nativeElement.querySelector('h1');
+  protected readonly podeAdiar = inject(PermissoesService).temAlguma(
+    PERMISSAO.ingresso.chamadasPublicar,
+  );
 
   protected readonly fase = acharFaseDasChamadas({
     processoId: this.processoId,
@@ -65,5 +72,8 @@ export class ChamadaDetalhePage {
     const endereco = this.fase.endereco();
     return endereco && { ...endereco, chamadaId: this.chamadaId() };
   });
+  /** Terminado o envio, o fim não se adia mais. */
+  protected readonly envioEncerrado = acompanharInstante(() => this.chamada()?.fimDoEnvio);
+  protected readonly recarregar = () => this.recurso.reler();
   protected readonly instante = (valor: string) => formatarDataBr(valor, 'datetime');
 }
