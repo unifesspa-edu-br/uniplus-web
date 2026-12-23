@@ -1,11 +1,7 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from '../support/keycloak-login';
-import {
-  criarProcessoDeRecurso,
-  HA_ROTEIRO_DO_RECURSO,
-  type ProcessoDeRecurso,
-} from '../support/processo-de-recurso';
+import { criarProcessoDeRecurso, type ProcessoDeRecurso } from '../support/processo-de-recurso';
 import {
   botaoDeEnviar,
   campoDaJustificativa,
@@ -45,9 +41,18 @@ async function marcarAClassificacao(page: Page): Promise<void> {
   await expect(caixa).toBeChecked();
 }
 
-async function enviar(page: Page): Promise<void> {
-  await tabularAte(page, botaoDeEnviar(page));
+async function acionarPeloTeclado(page: Page, botao: Locator): Promise<void> {
+  await tabularAte(page, botao);
   await page.keyboard.press('Enter');
+}
+
+/** O formulário publicado tem a seção «Revisão e aceite», e o envio só aparece nela. */
+async function enviar(page: Page): Promise<void> {
+  await acionarPeloTeclado(
+    page,
+    page.getByRole('button', { name: 'Avançar para Revisão e aceite' }),
+  );
+  await acionarPeloTeclado(page, botaoDeEnviar(page));
 }
 
 async function conferirComprovante(page: Page, versao: number, texto: string): Promise<void> {
@@ -70,11 +75,6 @@ async function apresentar(page: Page, texto: string): Promise<void> {
 }
 
 test.describe('recurso contra a API real', () => {
-  test.skip(
-    !HA_ROTEIRO_DO_RECURSO,
-    'Precisa do roteiro que publica o processo com prazo de recurso.',
-  );
-
   let aberto: ProcessoDeRecurso;
   let encerrado: ProcessoDeRecurso;
 
@@ -94,13 +94,21 @@ test.describe('recurso contra a API real', () => {
     });
   });
 
-  test('apresenta com parágrafos, troca no prazo, consulta e comprovante', async ({ page }) => {
+  test('apresenta com parágrafos, altera sem poder retirar a decisão e mostra o comprovante', async ({
+    page,
+  }) => {
     await entrarComo(page, 'fernanda.drumond', enderecoDoRecurso(aberto));
     await apresentar(page, PARAGRAFOS);
     await conferirComprovante(page, 1, PARAGRAFOS);
 
     await page.goto(enderecoDoRecurso(aberto));
     await expect(campoDaJustificativa(page)).toHaveValue(PARAGRAFOS);
+    // UNI-REQ-0272: não há desistência; na alteração, a decisão já contestada não se retira.
+    const jaContestadas = page.getByRole('list', {
+      name: 'Já contestadas, não podem ser retiradas:',
+    });
+    await expect(jaContestadas).toContainText('Classificação');
+    await expect(page.getByRole('checkbox', { name: /Classificação/ })).toHaveCount(0);
     await campoDaJustificativa(page).fill(PARAGRAFOS_ALTERADOS);
     await enviar(page);
     await conferirComprovante(page, 2, PARAGRAFOS_ALTERADOS);
@@ -112,8 +120,8 @@ test.describe('recurso contra a API real', () => {
     ['máximo', 5000, '0'],
   ] as const) {
     test(`o servidor aceita o texto que a tela conta no ${limite}`, async ({ page }) => {
+      // Quem já enviou só altera o texto: a decisão contestada não se retira (UNI-REQ-0272).
       await entrarComo(page, 'fernanda.drumond', enderecoDoRecurso(aberto));
-      await marcarAClassificacao(page);
       await campoDaJustificativa(page).fill(textoDoTamanho(tamanho));
       await expect(page.getByText(`Caracteres restantes: ${restantes} de 5.000.`)).toBeVisible();
       await enviar(page);
@@ -143,6 +151,7 @@ test.describe('recurso contra a API real', () => {
     await enviar(page);
     await expect(page.getByRole('main')).toContainText('Outra aba enviou a versão 2.');
     await expect(page).toHaveURL(new RegExp(`${enderecoDoRecurso(aberto)}$`));
+    await page.getByRole('button', { name: 'Voltar para Dados' }).click();
     await expect(campoDaJustificativa(page)).toHaveValue(meuTexto);
     await enviar(page);
     await conferirComprovante(page, 3, meuTexto);
