@@ -41,6 +41,15 @@ export { DrawerComponent } from './drawer/drawer';
 export { levarOPrimeiroAvisoAVista } from './drawer/levar-o-aviso-a-vista';
 export { EmptyStateComponent } from './empty-state/empty-state';
 export {
+  acompanharLeituraDaTela,
+  EstadoDaLeituraComponent,
+  ITENS_POR_PAGINA,
+  LeituraPorCursor,
+  type EntradaDaLeituraPorCursor,
+  type LeituraDaTela,
+  type SituacaoDaLeitura,
+} from './leitura-da-tela';
+export {
   EscolhaComExplicacaoComponent,
   textoDaSituacaoDasOpcoes,
   type OpcaoDeEscolhaComExplicacao,
