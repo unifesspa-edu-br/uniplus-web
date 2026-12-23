@@ -1,4 +1,4 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject } from '@angular/core';
 import {
   type ProblemDetails,
   ProblemI18nService,
@@ -19,6 +19,11 @@ import { LeituraDaConvocacao } from './leitura-da-convocacao';
 const ARQUIVO_DE_TODAS_AS_CONVOCACOES =
   'Este arquivo vale para todas as suas convocações. Se você o remover aqui, ele também deixa de aparecer nas outras.';
 
+/** O que a pessoa manda de novo para a mudança num arquivo valer, com o artigo; a tela completa a frase. */
+export const O_QUE_SE_ENVIA = new InjectionToken<string>('o que se envia', {
+  factory: () => 'o formulário',
+});
+
 /** O envio dos documentos do formulário aberto, um por convocação. Provido pela página. */
 @Injectable()
 export class EnvioDaConvocacao {
@@ -27,6 +32,7 @@ export class EnvioDaConvocacao {
   private readonly upload = inject(SignedUploadClient);
   private readonly problemas = inject(ProblemI18nService);
   private readonly leitura = inject(LeituraDaConvocacao);
+  private readonly oQueSeEnvia = inject(O_QUE_SE_ENVIA);
 
   private readonly formulario = computed(() => this.leitura.carregada()?.identificacao ?? null);
   private readonly temOutraConvocacao = computed(
@@ -59,7 +65,7 @@ export class EnvioDaConvocacao {
         this.inscricoes.obterAcessoDoArquivo(formulario.processoSeletivoId, arquivoId),
       explicar: (problema) => this.mensagemDe(problema),
       avisoAntesDeRemover: temOutraConvocacao ? ARQUIVO_DE_TODAS_AS_CONVOCACOES : null,
-      oQueSeEnvia: 'o formulário',
+      oQueSeEnvia: this.oQueSeEnvia,
     };
   }
 

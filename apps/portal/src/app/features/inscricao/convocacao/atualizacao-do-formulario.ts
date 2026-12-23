@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   linkedSignal,
+  signal,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -59,6 +60,10 @@ export class AtualizacaoDoFormulario {
     },
   });
 
+  private readonly contagemDeRespostas = signal(0);
+
+  /** Quantas releituras já responderam, com o formulário ou com falha. */
+  readonly respondidas = this.contagemDeRespostas.asReadonly();
   readonly relendo = computed(() => this.andamento().relendo);
   readonly falha = computed(() => this.andamento().falha);
   /** Gravar agora sairia com a versão antiga: há documento em andamento ou falta ler o formulário de novo. */
@@ -122,6 +127,7 @@ export class AtualizacaoDoFormulario {
     relido: ApiResult<FormularioDaConvocacaoDto>,
     consideradas: MudancasDeVersao,
   ): void {
+    this.contagemDeRespostas.update((n) => n + 1);
     if (relido.ok) {
       this.adotarRelido(relido.data);
       this.mudar({ consideradas, relendo: false, falha: null });
@@ -133,6 +139,7 @@ export class AtualizacaoDoFormulario {
   /** O erro registrado não leva a resposta nem a causa: as duas podem trazer dado pessoal. */
   private respostaIlegivel(): void {
     this.erros.handleError(new Error('Não foi possível ler de novo o formulário da convocação.'));
+    this.contagemDeRespostas.update((n) => n + 1);
     this.mudar({ relendo: false, falha: this.problemas.semResposta().title });
   }
 
