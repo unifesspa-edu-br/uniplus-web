@@ -157,7 +157,7 @@ test.describe('Pendências do cálculo da classificação', () => {
     await page.goto(`${TELA}?causa=SEM_MODALIDADE`);
 
     await expect(page.getByText('Não é possível consultar as pendências')).toBeVisible();
-    await expect(page.getByText('Cálculo impedido')).toBeVisible();
+    await expect(page.getByText('O período de inscrição ainda não terminou.')).toBeVisible();
     await expect(page.getByRole('table')).toHaveCount(0);
   });
 
