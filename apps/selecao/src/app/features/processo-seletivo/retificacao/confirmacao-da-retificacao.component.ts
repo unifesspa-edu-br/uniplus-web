@@ -25,11 +25,17 @@ import { ponteiroDaParte } from './datas-da-retificacao';
     ResumoDoArquivoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    sel-resumo-do-arquivo {
+      display: block;
+      margin-block-start: var(--space-4);
+    }
+  `,
   template: `
     <ui-confirm-dialog
       [(visible)]="visivel"
       heading="Enviar retificação"
-      message="Confira as alterações antes de enviar."
+      [message]="mensagem()"
       confirmLabel="Enviar retificação"
       (confirmed)="confirmado.emit()"
     >
@@ -174,6 +180,13 @@ export class ConfirmacaoDaRetificacaoComponent {
       : [];
   }
   protected readonly edicao = inject(RetificacaoEmEdicao);
+  /** O processo da versão publicada abre a mensagem, que o leitor de tela lê junto com o título. */
+  protected readonly mensagem = computed(() => {
+    const { nome, identificadorLegivel } = this.edicao.base()?.documento.identificacao ?? {};
+    const identificador = identificadorLegivel ? ` (identificador ${identificadorLegivel})` : '';
+    const processo = nome ? `Processo: ${nome}${identificador}. ` : '';
+    return `${processo}Confira as alterações antes de enviar.`;
+  });
   protected haFormularioRetirado(): boolean {
     const base = this.edicao.base()?.documento;
     const editado = this.edicao.documento();
