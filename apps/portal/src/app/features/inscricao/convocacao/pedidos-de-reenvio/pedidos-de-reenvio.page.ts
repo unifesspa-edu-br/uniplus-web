@@ -69,6 +69,15 @@ export class PedidosDeReenvioPage {
     convocacaoId: this.convocacaoId(),
   }));
 
+  /** Só se manda corrigir e enviar quem tem item a corrigir num formulário que aceita envio. */
+  protected readonly temOQueEnviar = computed(() => {
+    const estado = this.leitura.estado();
+    if (estado.tipo !== 'pronto') return false;
+    return estado.formularios.some(
+      ({ link, impedimento }) => link !== null && impedimento === null,
+    );
+  });
+
   protected readonly acompanhamento = acompanharLeitura({
     falha: computed(() => {
       const estado = this.leitura.estado();

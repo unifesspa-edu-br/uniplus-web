@@ -1,5 +1,8 @@
 import type { GruposDaInscricao, RespostasDaInscricao } from './inscricoes.contrato';
-import type { ReenvioNoResumoDoFormulario } from './pedidos-de-reenvio.contrato';
+import type {
+  AceiteNoResumoDoFormulario,
+  ReenvioNoResumoDoFormulario,
+} from './pedidos-de-reenvio.contrato';
 import type { components } from './schema';
 
 type Schemas = components['schemas'];
@@ -8,14 +11,19 @@ type Schemas = components['schemas'];
  * Uma convocação da inscrição, com os formulários que ela pede. O nome do curso e o da modalidade
  * são os da versão do edital fixada na chamada.
  */
-export type ConvocacaoDaInscricaoDto = Schemas['ConvocacaoDaInscricaoDto'];
+export type ConvocacaoDaInscricaoDto = Omit<Schemas['ConvocacaoDaInscricaoDto'], 'formularios'> & {
+  readonly formularios: readonly FormularioDaConvocacaoResumoDto[];
+  /** Há parecer preliminar para ler, com ou sem pedido. Ausente enquanto a API não o publica. */
+  readonly temParecerPreliminar?: boolean;
+};
 
 /**
  * O prazo e a situação do envio de um formulário. A situação do prazo é a do relógio do servidor;
  * `jaEnviado` considera qualquer convocação da inscrição, e `enviadoEm`, só esta.
  */
 export type FormularioDaConvocacaoResumoDto = Schemas['FormularioDaConvocacaoResumoDto'] &
-  ReenvioNoResumoDoFormulario;
+  ReenvioNoResumoDoFormulario &
+  AceiteNoResumoDoFormulario;
 
 /** O que a API confirma de um envio aceito. */
 export type ReciboDaConvocacaoDto = Schemas['ReciboDaConvocacaoDto'];

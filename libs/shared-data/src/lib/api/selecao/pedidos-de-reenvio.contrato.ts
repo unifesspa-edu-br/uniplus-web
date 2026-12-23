@@ -76,3 +76,13 @@ export interface ReenvioNoResumoDoFormulario {
   /** Só os que a pessoa ainda pode e precisa corrigir. */
   readonly itensAReenviar?: number;
 }
+
+/**
+ * Se a API aceitaria o envio do formulário agora. Ausentes enquanto ela não publica. O «sim» não
+ * garante o envio, que pode ser recusado.
+ */
+export interface AceiteNoResumoDoFormulario {
+  readonly aceitaEnvio?: boolean;
+  /** Vazia quando o envio é aceito. */
+  readonly impedimentosDoEnvio?: readonly { readonly codigo: string; readonly mensagem: string }[];
+}

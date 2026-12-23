@@ -1,10 +1,12 @@
 import {
+  type FormularioDaConvocacaoResumoDto,
   type IdentificacaoDaConvocacao,
   type ItemDoPedidoDeReenvioDto,
   type PedidoDeReenvioDto,
   SituacaoDoItemDoPedidoCodigo as Codigo,
 } from '@uniplus/shared-data/selecao';
 
+import { motivoDeNaoEnviar } from '../impedimento-do-envio';
 import { rotaDoComprovante } from '../rota-do-comprovante';
 import { instantePorExtenso } from '../situacao-do-envio';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
@@ -38,6 +40,8 @@ export interface PedidoNaTela {
 export interface FormularioComPedidos {
   readonly codigo: string;
   readonly titulo: string;
+  /** O que a API diz que impede o envio deste formulário agora. */
+  readonly impedimento: string | null;
   readonly pedidos: readonly PedidoNaTela[];
   /** Enquanto houver item que ainda se possa corrigir. */
   readonly link: LinkDoPedido | null;
@@ -52,26 +56,58 @@ const SE_PODE_CORRIGIR: ReadonlySet<Codigo> = new Set([
 export function pedidosPorFormulario(
   convocacao: IdentificacaoDaConvocacao,
   pedidos: readonly PedidoDeReenvioDto[],
+  resumos: readonly FormularioDaConvocacaoResumoDto[],
 ): readonly FormularioComPedidos[] {
-  const grupos = [...porCodigoDoFormulario(pedidos)];
-  const titulos = titulosQueDistinguem(
-    grupos.map(([, [primeiro]]) => ({ titulo: primeiro.formularioTitulo ?? null })),
-  );
-  return grupos.map(([codigo, doFormulario], ordem) =>
-    formulario({ convocacao, codigo }, titulos[ordem], doFormulario),
-  );
+  const grupos = porCodigoDoFormulario(pedidos);
+  const tituloDe = titulosNaTela(resumos, grupos);
+  return [...grupos].map(([codigo, doFormulario]) => {
+    const resumo = resumos.find((r) => r.codigo === codigo);
+    const impedimento = resumo ? motivoDeNaoEnviar(resumo) : null;
+    return formulario({ convocacao, codigo }, tituloDe(codigo), doFormulario, impedimento);
+  });
 }
 
 /**
- * O que anunciar do que já estava na tela: os fins de prazo e as situações de item que mudaram. O texto
- * do pedido nunca entra.
+ * O título que o convite e o parecer dão ao formulário, numerado pela ordem da convocação. O que já não
+ * está nela leva o título do pedido e é numerado depois deles, sem mudar os que estão.
+ */
+function titulosNaTela(
+  resumos: readonly FormularioDaConvocacaoResumoDto[],
+  grupos: ReadonlyMap<string, readonly PedidoDeReenvioDto[]>,
+): (codigo: string) => string {
+  const fora = [...grupos]
+    .filter(([codigo]) => resumos.every((r) => r.codigo !== codigo))
+    .map(([codigo, [pedido]]) => ({ codigo, titulo: pedido.formularioTitulo ?? null }));
+  const todos = [...resumos, ...fora];
+  const dosDeFora = titulosQueDistinguem(todos).slice(resumos.length);
+  const titulos = [...titulosQueDistinguem(resumos), ...dosDeFora];
+  return (codigo) => titulos[todos.findIndex((f) => f.codigo === codigo)];
+}
+
+/**
+ * O que anunciar do que já estava na tela: os impedimentos, os fins de prazo e as situações de item que
+ * mudaram. O texto do pedido nunca entra.
  */
 export function avisoDoQueMudou(
   antes: readonly FormularioComPedidos[],
   depois: readonly FormularioComPedidos[],
 ): string {
-  const frases = [...prazosQueMudaram(antes, depois), ...situacoesQueMudaram(antes, depois)];
+  const frases = [
+    ...impedimentosQueMudaram(antes, depois),
+    ...prazosQueMudaram(antes, depois),
+    ...situacoesQueMudaram(antes, depois),
+  ];
   return [...new Set(frases)].join(' ');
+}
+
+function impedimentosQueMudaram(
+  antes: readonly FormularioComPedidos[],
+  depois: readonly FormularioComPedidos[],
+): readonly string[] {
+  const anteriores = new Map(antes.map((f) => [f.codigo, f.impedimento] as const));
+  return depois
+    .filter((f) => anteriores.has(f.codigo) && anteriores.get(f.codigo) !== f.impedimento)
+    .map((f) => f.impedimento ?? `Você já pode enviar ${f.titulo} de novo.`);
 }
 
 function prazosQueMudaram(
@@ -125,29 +161,37 @@ function formulario(
   destino: Destino,
   titulo: string,
   pedidos: readonly PedidoDeReenvioDto[],
+  impedimento: string | null,
 ): FormularioComPedidos {
   return {
     codigo: destino.codigo,
     titulo,
-    pedidos: pedidos.map((pedido) => pedidoNaTela(destino, pedido)),
+    impedimento,
+    pedidos: pedidos.map((pedido) => pedidoNaTela(destino, pedido, impedimento !== null)),
     link: haOQueCorrigir(pedidos) ? linkDoFormulario(destino, titulo) : null,
   };
 }
 
-function pedidoNaTela(destino: Destino, pedido: PedidoDeReenvioDto): PedidoNaTela {
+function pedidoNaTela(
+  destino: Destino,
+  pedido: PedidoDeReenvioDto,
+  impedido: boolean,
+): PedidoNaTela {
   const fimDoPrazo = instantePorExtenso(pedido.fimDoPrazo);
   return {
     pedidoId: pedido.pedidoId,
     pedidoEm: instantePorExtenso(pedido.pedidoEm),
     fimDoPrazo,
-    itens: pedido.itens.map((item) => itemNaTela(destino, item, fimDoPrazo)),
+    itens: pedido.itens.map((item) =>
+      itemNaTela(destino, item, fraseDaSituacao(item, fimDoPrazo, impedido)),
+    ),
   };
 }
 
 function itemNaTela(
   destino: Destino,
   item: ItemDoPedidoDeReenvioDto,
-  fimDoPrazo: string,
+  situacao: string,
 ): ItemNaTela {
   return {
     itemDoPedidoId: item.itemDoPedidoId,
@@ -155,7 +199,7 @@ function itemNaTela(
     pessoa: item.pessoa?.rotulo ?? null,
     justificativa: justificativaDe(item),
     codigoDaSituacao: item.situacao.codigo,
-    situacao: fraseDaSituacao(item, fimDoPrazo),
+    situacao,
     comprovante: linkDoComprovante(destino, item),
   };
 }

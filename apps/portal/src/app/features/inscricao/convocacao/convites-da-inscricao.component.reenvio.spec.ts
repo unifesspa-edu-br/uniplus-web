@@ -120,6 +120,15 @@ describe('os itens pedidos de volta, nos convites da inscrição', () => {
     expect(linksDoReenvio()[1].getAttribute('href')).toContain(OUTRA_CONVOCACAO.id);
   });
 
+  it.each([
+    ['sem pedido', comPedidos(0, 0), 'Ver o parecer preliminar'],
+    ['com pedido', comPedidos(1, 1), 'Ver os pedidos de reenvio e o parecer preliminar'],
+  ])('com parecer preliminar e %s, um só link leva à página', async (_, resumo, acao) => {
+    await receber({ ...convocacaoCom(resumo), temParecerPreliminar: true });
+
+    expect(linksDoReenvio().map(semEspacos)).toEqual([`${acao} da ${NOME}`]);
+  });
+
   it('só lê a lista: os pedidos e o texto deles ficam para a página do reenvio', async () => {
     await receber(convocacaoCom(comPedidos(1, 1)));
 

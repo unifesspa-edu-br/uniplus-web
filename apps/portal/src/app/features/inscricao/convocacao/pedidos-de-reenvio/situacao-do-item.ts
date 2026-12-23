@@ -7,6 +7,15 @@ import { instantePorExtenso } from '../situacao-do-envio';
 
 type FraseDaSituacao = (item: ItemDoPedidoDeReenvioDto, fimDoPrazo: string) => string;
 
+/** Com o envio impedido, a frase não manda enviar: o impedimento aparece no formulário do item. */
+const FRASES_SEM_ENVIO: ReadonlyMap<Codigo, string> = new Map([
+  [Codigo.ABERTO, 'Este item ainda precisa de correção.'],
+  [
+    Codigo.ALTERADO_NO_FORMULARIO,
+    'Você já mudou este item e enviou o formulário depois do pedido.',
+  ],
+]);
+
 const FRASES: ReadonlyMap<Codigo, FraseDaSituacao> = new Map<Codigo, FraseDaSituacao>([
   [Codigo.ABERTO, aberto],
   [
@@ -32,8 +41,15 @@ const FRASES: ReadonlyMap<Codigo, FraseDaSituacao> = new Map<Codigo, FraseDaSitu
  * nada. A situação que a tela ainda não conhece aparece com o rótulo da API.
  *
  * @param fimDoPrazo o fim do prazo do pedido, já por extenso.
+ * @param impedido a API não aceita o envio do formulário agora.
  */
-export function fraseDaSituacao(item: ItemDoPedidoDeReenvioDto, fimDoPrazo: string): string {
+export function fraseDaSituacao(
+  item: ItemDoPedidoDeReenvioDto,
+  fimDoPrazo: string,
+  impedido = false,
+): string {
+  const semEnvio = impedido ? FRASES_SEM_ENVIO.get(item.situacao.codigo) : undefined;
+  if (semEnvio && !item.recusadoNaVerificacaoEm) return semEnvio;
   const escrever = FRASES.get(item.situacao.codigo);
   return escrever ? escrever(item, fimDoPrazo) : item.situacao.rotulo;
 }

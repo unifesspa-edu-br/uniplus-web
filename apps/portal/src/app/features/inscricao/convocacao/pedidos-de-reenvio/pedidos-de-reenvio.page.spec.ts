@@ -157,6 +157,25 @@ describe('PedidosDeReenvioPage', () => {
     expect(tela.querySelector('.item__explicacao')).toBeNull();
   });
 
+  it('com o envio impedido, diz o impedimento no formulário e no parecer, sem mandar enviar', async () => {
+    const impedimentosDoEnvio = [
+      { codigo: 'uniplus.selecao.um', mensagem: 'Cadastro em análise.' },
+    ];
+    cenario.convocacoes = [
+      { ...CONVOCACAO, formularios: [{ ...comEnvio(ABERTO), impedimentosDoEnvio }] },
+    ];
+    pedidoDaLeitura().flush(umaConferencia([umPedido()], [umParecer()]));
+    await assentar();
+
+    expect(textos('.pedidos__abertura')).toEqual([
+      'Quem confere os seus documentos pediu correções. Veja abaixo o que foi pedido e a situação de cada item.',
+    ]);
+    expect(textos('.pedidos__impedimento')).toEqual(['Cadastro em análise.']);
+    expect(textos('.item__situacao')).toEqual(['Este item ainda precisa de correção.']);
+    expect(textos('.parecer__prazo')).toEqual(['Habilitação: Cadastro em análise.']);
+    expect((await axe.run(tela)).violations).toEqual([]);
+  });
+
   it('só com parecer preliminar, diz que não é decisão e até quando corrigir', async () => {
     await receberParecer();
 

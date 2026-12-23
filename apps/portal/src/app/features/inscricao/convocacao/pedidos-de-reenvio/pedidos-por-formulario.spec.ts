@@ -4,7 +4,7 @@ import {
   SituacaoDoItemDoPedidoCodigo as Codigo,
 } from '@uniplus/shared-data/selecao';
 
-import { PEDIDO } from '../convocacao.testing';
+import { ABERTO, PEDIDO } from '../convocacao.testing';
 import { avisoDoQueMudou, pedidosPorFormulario } from './pedidos-por-formulario';
 import {
   CONVOCACAO_DOS_PEDIDOS,
@@ -25,7 +25,13 @@ const ROTA_DOS_FORMULARIOS = [
 const PRORROGADO = '2027-02-06T02:59:00Z';
 
 const agrupar = (...pedidos: PedidoDeReenvioDto[]) =>
-  pedidosPorFormulario(CONVOCACAO_DOS_PEDIDOS, pedidos);
+  pedidosPorFormulario(CONVOCACAO_DOS_PEDIDOS, pedidos, []);
+
+const EM_ANALISE = 'O seu cadastro está em análise.';
+const agruparImpedido = (...pedidos: PedidoDeReenvioDto[]) =>
+  pedidosPorFormulario(CONVOCACAO_DOS_PEDIDOS, pedidos, [
+    { ...ABERTO, impedimentosDoEnvio: [{ codigo: 'uniplus.selecao.um', mensagem: EM_ANALISE }] },
+  ]);
 
 const socioeconomico = umPedido({
   pedidoId: 'pedido-2',
@@ -75,10 +81,32 @@ describe('pedidosPorFormulario', () => {
     const semTitulo = umPedido({ formularioTitulo: undefined });
     const outro = { ...semTitulo, pedidoId: 'pedido-2', formularioCodigo: 'OUTRO' };
 
-    expect(agrupar(semTitulo, outro).map((f) => f.titulo)).toEqual([
+    const semTituloNaConvocacao = { ...ABERTO, titulo: null };
+    const resumos = [semTituloNaConvocacao, { ...semTituloNaConvocacao, codigo: 'OUTRO' }];
+    const formularios = pedidosPorFormulario(CONVOCACAO_DOS_PEDIDOS, [semTitulo, outro], resumos);
+
+    expect(formularios.map((f) => f.titulo)).toEqual([
       'Formulário da convocação 1',
       'Formulário da convocação 2',
     ]);
+  });
+
+  it('numera o título repetido pela ordem da convocação, mesmo com pedido num só formulário', () => {
+    const resumos = [{ ...ABERTO, codigo: 'OUTRO' }, ABERTO];
+
+    const [formulario] = pedidosPorFormulario(CONVOCACAO_DOS_PEDIDOS, [umPedido()], resumos);
+
+    expect(formulario.titulo).toBe('Habilitação 2');
+  });
+
+  it('distingue os formulários de mesmo título que já não estão na convocação', () => {
+    const outro = umPedido({ pedidoId: 'pedido-2', formularioCodigo: 'ANTIGO' });
+    const terceiro = umPedido({ pedidoId: 'pedido-3', formularioCodigo: 'MAIS_ANTIGO' });
+    const resumos = [{ ...ABERTO, codigo: 'ATUAL' }];
+
+    const formularios = pedidosPorFormulario(CONVOCACAO_DOS_PEDIDOS, [outro, terceiro], resumos);
+
+    expect(formularios.map((f) => f.titulo)).toEqual(['Habilitação 2', 'Habilitação 3']);
   });
 
   it.each([Codigo.ABERTO, Codigo.ALTERADO_NO_FORMULARIO])(
@@ -120,6 +148,38 @@ describe('pedidosPorFormulario', () => {
     ['em verificação com número', itemEm(Codigo.EM_VERIFICACAO, { numeroDoComprovante: 2 })],
   ])('o item %s não leva a comprovante', (_, item) => {
     expect(agrupar(umPedido({ itens: [item] }))[0].pedidos[0].itens[0].comprovante).toBeNull();
+  });
+});
+
+describe('o formulário com o envio impedido', () => {
+  it('leva o impedimento, não manda enviar e continua com o link', () => {
+    const [formulario] = agruparImpedido(umPedido());
+
+    expect(formulario.impedimento).toBe(EM_ANALISE);
+    expect(formulario.pedidos[0].itens[0].situacao).toBe('Este item ainda precisa de correção.');
+    expect(formulario.link).not.toBeNull();
+  });
+
+  it('o impedimento que surge é anunciado com a mensagem, e o que acaba, com o formulário', () => {
+    expect(avisoDoQueMudou(agrupar(umPedido()), agruparImpedido(umPedido()))).toBe(EM_ANALISE);
+    expect(avisoDoQueMudou(agruparImpedido(umPedido()), agrupar(umPedido()))).toBe(
+      'Você já pode enviar Habilitação de novo.',
+    );
+  });
+});
+
+describe('o formulário com o envio recusado sem motivo', () => {
+  const [recusado] = pedidosPorFormulario(
+    CONVOCACAO_DOS_PEDIDOS,
+    [umPedido()],
+    [{ ...ABERTO, aceitaEnvio: false }],
+  );
+
+  it('não manda corrigir nem enviar', () => {
+    expect(recusado.impedimento).toBe('Agora não é possível enviar este formulário.');
+    expect(recusado.pedidos[0].itens[0]).toMatchObject({
+      situacao: 'Este item ainda precisa de correção.',
+    });
   });
 });
 
