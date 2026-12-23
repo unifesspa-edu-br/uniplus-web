@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { MudancasNaImportacao } from './fim-da-importacao/mudancas-na-importacao';
 import { envioAoInep, parteDoEnvio } from './envios-ao-inep.testing';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
@@ -128,6 +129,7 @@ describe('EnvioAoInepComponent', () => {
       'Envio gerado: 1.001 CPFs em 2 partes. Baixe cada parte abaixo.',
     );
     expect(botao().getAttribute('aria-busy')).toBeNull();
+    expect(TestBed.inject(MudancasNaImportacao).revisao()).toBe(1);
   });
 
   it('com uma parte e um CPF, o aviso fica no singular', async () => {

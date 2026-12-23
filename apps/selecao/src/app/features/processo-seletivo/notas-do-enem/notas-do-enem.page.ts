@@ -14,6 +14,7 @@ import {
 import { podeResolverConflitoDoInep } from '../../../acesso/capacidades-na-banca';
 import { rotaDoAcompanhamento } from '../../acompanhamento/processo/aba-do-processo';
 import { EnvioAoInepComponent } from './envio-ao-inep.component';
+import { FimDaImportacaoComponent } from './fim-da-importacao/fim-da-importacao.component';
 import { ImportacaoDeNotasComponent } from './importacao-de-notas.component';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
 
@@ -34,6 +35,7 @@ import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
     EmptyStateComponent,
     EnvioAoInepComponent,
     FalhaDeLeituraComponent,
+    FimDaImportacaoComponent,
     IndicadorDaLeituraDirective,
     ImportacaoDeNotasComponent,
     PageHeaderComponent,
@@ -58,6 +60,15 @@ export class NotasDoEnemPage {
     pendente: computed(() => this.notas.processo().estado === 'lendo'),
     recarregar: () => void this.notas.recarregarProcesso(),
     destino: () => this.host.nativeElement.querySelector('h1'),
+  });
+
+  /** A etapa cuja importação se confirma; nula para quem não consulta o retorno. */
+  protected readonly etapaDaImportacao = computed(() => {
+    const processoSeletivoId = this.notas.processoId();
+    const escopo = this.notas.escopoPronto();
+    if (processoSeletivoId === null || escopo === null) return null;
+    if (!this.notas.capacidades().consultarRetornoDoInep) return null;
+    return { processoSeletivoId, etapaId: escopo.etapa.id };
   });
 
   constructor() {

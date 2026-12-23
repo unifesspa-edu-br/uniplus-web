@@ -6,8 +6,8 @@ export async function abrirComEdicao(page: Page, cenario: Cenario = {}): Promise
   await simularApi(page, cenario);
   await page.goto(ROTA_DA_TELA);
   await expect(page.getByRole('heading', { level: 1, name: 'Notas do ENEM' })).toBeVisible();
-  await page.getByLabel('Edição do ENEM').first().selectOption('2025');
-  await page.getByLabel('Edição do ENEM').last().selectOption('2025');
+  await page.getByLabel('Edição do ENEM', { exact: true }).first().selectOption('2025');
+  await page.getByLabel('Edição do ENEM', { exact: true }).last().selectOption('2025');
   await expect(page.getByRole('heading', { name: 'Envios gerados desta edição' })).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Importações de notas desta edição' }),

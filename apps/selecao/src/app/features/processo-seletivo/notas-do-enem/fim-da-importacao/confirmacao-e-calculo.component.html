@@ -1,0 +1,25 @@
+<h3 class="fim__subtitulo">Confirmação</h3>
+@let confirmacao = situacao().confirmacao;
+@if (confirmacao === null) {
+  <p class="fim__texto">{{ TEXTOS.semConfirmacao }}</p>
+} @else if (confirmacao.vale) {
+  <p class="fim__texto">
+    Fim da importação confirmado em {{ confirmacao.confirmadaEm | dateBr: 'datetime' }}.
+  </p>
+} @else {
+  <p class="fim__texto">
+    A confirmação de {{ confirmacao.confirmadaEm | dateBr: 'datetime' }} não vale mais.
+    @if (confirmacao.motivoDeNaoValer; as motivo) {
+      {{ motivo.rotulo }}.
+    }
+    {{ TEXTOS.confirmarDeNovo }}
+  </p>
+}
+
+<h3 class="fim__subtitulo">Classificação</h3>
+<div role="status" class="fim__calculo">
+  <p>{{ calculo().rotulo }}</p>
+  @if (calculo().orientacao) {
+    <p class="fim__nota">{{ calculo().orientacao }}</p>
+  }
+</div>

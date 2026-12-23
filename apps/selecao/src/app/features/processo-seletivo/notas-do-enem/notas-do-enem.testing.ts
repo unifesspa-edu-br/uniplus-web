@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideHttpClientTesting, type HttpTestingController } from '@angular/common/http/testing';
-import { type EnvironmentProviders, type Provider } from '@angular/core';
+import { Component, input, type EnvironmentProviders, type Provider } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -10,6 +10,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { envioAoInep } from './envios-ao-inep.testing';
 import type { CapacidadesNaBanca } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
+import { FimDaImportacaoComponent } from './fim-da-importacao/fim-da-importacao.component';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import {
   SELECAO_BASE_PATH,
@@ -50,7 +51,24 @@ const CAPACIDADES_DA_TELA: Provider = {
   useValue: { capacidadesDe: () => ({ estado: 'lida', capacidades: capacidadesDaTela() }) },
 };
 
+@Component({ selector: 'sel-fim-da-importacao', template: '' })
+class SemOFimDaImportacao {
+  readonly etapa = input.required<unknown>();
+}
+
+/**
+ * A seção do fim da importação tem os próprios testes: aqui ela sai da tela, para não somar uma
+ * consulta a cada teste dos envios e das importações.
+ */
 export function providersDaTela(): (Provider | EnvironmentProviders)[] {
+  TestBed.overrideComponent(NotasDoEnemPage, {
+    remove: { imports: [FimDaImportacaoComponent] },
+    add: { imports: [SemOFimDaImportacao] },
+  });
+  return providersDaTelaCompleta();
+}
+
+export function providersDaTelaCompleta(): (Provider | EnvironmentProviders)[] {
   return [
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),

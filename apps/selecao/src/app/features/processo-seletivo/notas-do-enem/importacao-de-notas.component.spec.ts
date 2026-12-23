@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { MudancasNaImportacao } from './fim-da-importacao/mudancas-na-importacao';
 import { NotasDoEnemPage } from './notas-do-enem.page';
 import { envioAoInep } from './envios-ao-inep.testing';
 import {
@@ -158,6 +159,7 @@ describe('ImportacaoDeNotasComponent', () => {
     expect(resultado?.textContent).not.toContain('***.836.371-**');
     expect(secao().querySelector('.uni-uploader__item')).toBeNull();
     expect(document.activeElement?.id).toBe('notas-resultado-titulo');
+    expect(TestBed.inject(MudancasNaImportacao).revisao()).toBe(1);
   });
 
   it('usa o singular para uma pessoa atualizada', async () => {
