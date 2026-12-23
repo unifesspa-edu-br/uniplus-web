@@ -24,10 +24,50 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["PublicarChamada"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        readonly ChamadaPublicadaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: int32 */
+            readonly numero: number;
+            /** Format: uuid */
+            readonly versaoConfiguracaoId: string;
+            /** Format: date-time */
+            readonly dataPublicacao: string;
+            /** Format: date-time */
+            readonly inicioDoEnvio: string;
+            /** Format: date-time */
+            readonly fimDoEnvio: string;
+            /** Format: int32 */
+            readonly totalDeConvocados: number;
+        };
+        readonly ConvocadoRequest: {
+            readonly numeroInscricao: string;
+            /** Format: uuid */
+            readonly ofertaCursoId: string;
+            readonly modalidadeCodigo: string;
+            /** Format: int32 */
+            readonly posicao: number;
+        };
         readonly PerfilConcedidoResponse: {
             /** Format: uuid */
             readonly concessaoId: string;
@@ -80,6 +120,15 @@ export interface components {
                 };
             }[];
         };
+        readonly PublicarChamadaRequest: {
+            /** Format: int32 */
+            readonly numero: number;
+            /** Format: date-time */
+            readonly inicioDoEnvio: string;
+            /** Format: date-time */
+            readonly fimDoEnvio: string;
+            readonly convocados: readonly components["schemas"]["ConvocadoRequest"][];
+        };
         readonly TipoDeEscopo: {
             readonly codigo: components["schemas"]["TipoDeEscopoCodigo"];
             readonly rotulo: string;
@@ -130,6 +179,110 @@ export interface operations {
             };
             /** @description Unauthorized */
             readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly PublicarChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PublicarChamadaRequest"];
+                readonly "text/json": components["schemas"]["PublicarChamadaRequest"];
+                readonly "application/*+json": components["schemas"]["PublicarChamadaRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.chamada.v1+json": components["schemas"]["ChamadaPublicadaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
