@@ -50,7 +50,11 @@ const arquivo = {
     fases: [
       fase('inscricao', 'Inscrição'),
       fase('classificacao', 'Classificação'),
-      fase('habilitacao', 'Habilitação', [banca('banca-recurso', 'RECURSO')]),
+      {
+        ...fase('habilitacao', 'Habilitação', [banca('banca-recurso', 'RECURSO')]),
+        inicio: '2027-01-29T03:00:00Z',
+        fim: '2027-03-13T02:59:59Z',
+      },
       fase('sem-nome', 'sem nome no catálogo'),
     ],
   },
@@ -59,6 +63,7 @@ const arquivo = {
     {
       chave: 'documental',
       nome: 'Análise documental',
+      inicio: '2027-02-01T12:00:00Z',
       faseChave: 'habilitacao',
       bancas: [banca('b1', 'DOCUMENTAL'), banca('b2', 'DOCUMENTAL'), banca('b3', 'RENDA')],
     },
@@ -90,11 +95,14 @@ describe('mudancasDoArquivo', () => {
   it('lista pelo nome o que entra, o que sai e o que muda', () => {
     expect(resumo(publicado, arquivo)).toEqual({
       Fases: {
-        Incluídas: ['Habilitação', 'Fase sem nome no catálogo'],
+        Incluídas: [
+          'Habilitação: 29/01/2027 a 12/03/2027',
+          'Fase sem nome no catálogo: sem data definida',
+        ],
         Retiradas: ['Conferência'],
       },
       Etapas: {
-        Incluídas: ['Análise documental — fase Habilitação'],
+        Incluídas: ['Análise documental — fase Habilitação: a partir de 01/02/2027 às 09:00'],
         Retiradas: ['Entrevista — fase Classificação'],
         'Mudam de fase': ['Nota da prova: passa da fase Classificação para a fase Habilitação'],
       },
@@ -124,6 +132,44 @@ describe('mudancasDoArquivo', () => {
       ({ nome }) => nome === 'Bancas',
     );
     expect(bancas?.situacoes.map(({ total }) => total)).toEqual([4, 1]);
+  });
+
+  it('mostra a forma e o local da sessão das bancas incluídas, uma vez por local', () => {
+    const presencial = (local?: string) => ({ formaDaSessao: { forma: 'PRESENCIAL', local } });
+    const comBancas = (bancas: readonly object[]) =>
+      ({ ...cabecalho, etapas: [{ chave: 'e', nome: 'Entrevista', bancas }] }) as never;
+    const [grupo] = mudancasDoArquivo(
+      comBancas([{ ...banca('r', 'RETIRADA'), ...presencial('Sala antiga') }]),
+      comBancas([
+        { ...banca('a1', 'A'), ...presencial('Sala 1') },
+        { ...banca('a2', 'A'), ...presencial('Sala 1') },
+        { ...banca('b1', 'B'), ...presencial('Sala 1') },
+        { ...banca('b2', 'B'), ...presencial('Sala 2') },
+        { ...banca('b3', 'B'), ...presencial('Sala 2') },
+        {
+          ...banca('c1', 'C'),
+          formaDaSessao: {
+            forma: 'VIDEOCONFERENCIA',
+            enderecoInstitucional: 'https://exemplo.test/sala',
+          },
+        },
+        { ...banca('d1', 'D'), ...presencial() },
+        { ...banca('e1', 'E'), formaDaSessao: null },
+        banca('f1', 'F'),
+      ]),
+      nomes,
+    ).slice(-1);
+    const [incluidas, retiradas] = grupo.situacoes;
+    expect(incluidas.itens).toHaveLength(6);
+    expect(incluidas.detalhes).toEqual([
+      ['Sessão presencial, local: Sala 1'],
+      ['Sessão presencial, local: Sala 1 (1 banca)', 'Sessão presencial, local: Sala 2 (2 bancas)'],
+      ['Videoconferência, endereço institucional: https://exemplo.test/sala'],
+      ['Sessão presencial, local: não informado'],
+      [],
+      [],
+    ]);
+    expect(retiradas.detalhes).toBeUndefined();
   });
 
   it('cita a fase de cada lado quando a banca sai de uma fase e entra em outra', () => {

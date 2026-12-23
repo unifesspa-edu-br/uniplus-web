@@ -6,11 +6,15 @@ import {
   inject,
   output,
 } from '@angular/core';
+import { codigoComNome } from '@uniplus/shared-utils';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { nomeDaBanca } from './nome-da-banca';
-import { SEM_NOME_NO_CATALOGO } from '../nome-da-fase';
-import { NOME_INDISPONIVEL, nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
-import { atendimentoDasModalidades } from './atendimento-das-modalidades';
+import { nomeDoCatalogo, RotulosDoCatalogo } from './rotulos-do-catalogo';
+import {
+  modalidadesDaBancaNoResumo,
+  type ModalidadesDoProcesso,
+} from './modalidades-da-banca-no-resumo';
+import { modalidadesDoDocumento } from '../vagas/conjunto-do-documento';
 import { NomesDoArquivo } from '../configuracao-preparada/nomes-do-arquivo.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { dataLegivelDaRetificacao } from '../data-legivel-da-retificacao';
@@ -30,7 +34,6 @@ const NOMES: Record<string, string> = {
   consequenciaDaAusencia: 'consequência da ausência',
   limiteDeCadastrosPorAvaliador: 'limite de cadastros por avaliador',
   formaDeAtribuicaoAosAvaliadores: 'forma de atribuição aos avaliadores',
-  modalidadesDaConvocacao: 'modalidades da convocação',
   modo: 'modo de deliberação',
   integrantes: 'número de titulares',
   faixaDeIntegrantes: 'faixa de integrantes',
@@ -78,11 +81,19 @@ const NOMES: Record<string, string> = {
           @for (item of itens(); track $index) {
             <li>
               @if (arquivoCompleto()) {
-                {{ descricao(item, nomeDaBanca(item), nomes()) }}
+                {{ descricao(item) }}
               } @else {
                 <button type="button" class="ligacao" (click)="selecionado.emit(item)">
-                  {{ descricao(item, nomeDaBanca(item), nomes()) }}
+                  {{ descricao(item) }}
                 </button>
+              }
+              @for (lista of listasDeModalidades(item, nomes()); track lista.titulo) {
+                <p>{{ lista.titulo }}:</p>
+                <ul class="u-list">
+                  @for (modalidade of lista.itens; track $index) {
+                    <li class="quebra-palavra-longa">{{ modalidade }}</li>
+                  }
+                </ul>
               }
             </li>
           }
@@ -148,8 +159,21 @@ export class ResumoDasBancasAlteradasComponent {
       ...this.modalidadesPublicadas(),
     ]);
   }
-  protected readonly descricao = descricao;
-  protected nomeDaBanca(item: DiferencaDasBancas): string {
+  private readonly modalidadesDoProcesso = computed(() => {
+    const [antes, depois] = [this.edicao.base()?.documento, this.edicao.documento()];
+    return {
+      antes: antes ? modalidadesDoDocumento(antes) : [],
+      depois: depois ? modalidadesDoDocumento(depois) : [],
+    };
+  });
+  protected descricao(item: DiferencaDasBancas): string {
+    return descricao(item, this.nomeDaBanca(item), {
+      nomes: this.nomes(),
+      doProcesso: this.modalidadesDoProcesso(),
+    });
+  }
+  protected readonly listasDeModalidades = listasDeModalidades;
+  private nomeDaBanca(item: DiferencaDasBancas): string {
     return nomeDaBanca(item.banca, this.catalogo?.bancas() ?? [], this.nomes());
   }
 }
@@ -161,29 +185,63 @@ function foraDoResumoDoArquivo({ estado }: DiferencaDasBancas): boolean {
 
 type MapaDeNomes = ReadonlyMap<string, string>;
 
-function descricao(item: DiferencaDasBancas, banca: string, nomes: MapaDeNomes): string {
+interface NomesEModalidades {
+  readonly nomes: MapaDeNomes;
+  readonly doProcesso: ModalidadesDoProcesso;
+}
+
+function descricao(item: DiferencaDasBancas, banca: string, dados: NomesEModalidades): string {
   if (item.descricao) return item.descricao;
   const lugar = `${item.parte.tipo} ${item.parte.nome}`;
   if (item.estado === 'publicacao')
     return `Publicação ${(item.posicaoDoRecurso ?? 0) + 1}, ${lugar}: bancas responsáveis alteradas`;
-  if (item.estado === 'divisao') return `Divisão de votos, ${lugar}: ${campos(item.campos, nomes)}`;
-  if (item.estado === 'recurso') return `Recurso, ${lugar}: ${campos(item.campos, nomes)}`;
+  if (item.estado === 'divisao')
+    return `Divisão de votos, ${lugar}: ${antesEAgora(item.campos, dados.nomes)}`;
+  if (item.estado === 'recurso') return `Recurso, ${lugar}: ${campos(item.campos, dados)}`;
   if (item.estado === 'incluida') return `${banca}, ${lugar}: incluída`;
   if (item.estado === 'retirada') return `${banca}, ${lugar}: retirada`;
-  return `${banca}, ${lugar}: alterada: ${campos(item.campos, nomes)}`;
+  return `${banca}, ${lugar}: alterada: ${campos(item.campos, dados)}`;
 }
 
-function campos(alteracoes: readonly CampoAlterado[], nomes: ReadonlyMap<string, string>): string {
+function antesEAgora(alteracoes: readonly CampoAlterado[], nomes: MapaDeNomes): string {
+  const texto = (item: unknown) =>
+    item == null ? 'não informada' : comecandoComMinuscula(valor(item, nomes));
   return alteracoes
-    .map(
-      (item) =>
-        `${NOMES[item.campo]} de ${valorDoCampo(item.campo, item.antes, nomes)} para ${valorDoCampo(item.campo, item.depois, nomes)}`,
-    )
+    .map(({ antes, depois }) => `antes ${texto(antes)}; agora, ${texto(depois)}`)
+    .join('; ');
+}
+
+function comecandoComMinuscula(texto: string): string {
+  return texto.charAt(0).toLocaleLowerCase('pt-BR') + texto.slice(1);
+}
+
+/** Os nomes das modalidades têm vírgula: duas ou mais saem em lista, e não no meio da frase. */
+function listasDeModalidades(item: DiferencaDasBancas, nomes: MapaDeNomes) {
+  const alteracao = item.campos.find(({ campo }) => campo === 'modalidadesDaConvocacao');
+  return [
+    { titulo: 'Modalidades atendidas antes', codigos: alteracao?.antes },
+    { titulo: 'Modalidades atendidas agora', codigos: alteracao?.depois },
+  ].flatMap(({ titulo, codigos }) =>
+    Array.isArray(codigos) && codigos.length > 1
+      ? [{ titulo, itens: codigos.map((codigo) => codigoComNome(codigo, nomes.get(codigo))) }]
+      : [],
+  );
+}
+
+function campos(
+  alteracoes: readonly CampoAlterado[],
+  { nomes, doProcesso }: NomesEModalidades,
+): string {
+  return alteracoes
+    .map((item) => {
+      if (item.campo === 'modalidadesDaConvocacao')
+        return modalidadesDaBancaNoResumo(item, nomes, doProcesso);
+      return `${NOMES[item.campo]} de ${valorDoCampo(item.campo, item.antes, nomes)} para ${valorDoCampo(item.campo, item.depois, nomes)}`;
+    })
     .join('; ');
 }
 
 function valorDoCampo(campo: string, item: unknown, nomes: ReadonlyMap<string, string>): string {
-  if (campo === 'modalidadesDaConvocacao') return modalidadesPorExtenso(item, nomes);
   if (campo === 'dataDeLiberacao')
     return dataLegivelDaRetificacao(typeof item === 'string' ? item : undefined);
   if (campo === 'formaDaSessao') return typeof item === 'string' ? item : 'não definida';
@@ -195,27 +253,13 @@ function valorDoCampo(campo: string, item: unknown, nomes: ReadonlyMap<string, s
   return valor(item, nomes);
 }
 
-function modalidadesPorExtenso(item: unknown, nomes: MapaDeNomes): string {
-  const modalidades = item as readonly string[] | null | undefined;
-  const atendimento = atendimentoDasModalidades(modalidades);
-  return atendimento === 'algumas' ? `somente ${valor(modalidades, nomes)}` : atendimento;
-}
-
 function valor(item: unknown, nomes: ReadonlyMap<string, string>): string {
   if (item == null || item === '') return 'não informado';
   if (typeof item === 'boolean') return item ? 'sim' : 'não';
-  if (Array.isArray(item)) return lista(item, nomes);
+  if (Array.isArray(item)) return item.map((parte) => valor(parte, nomes)).join(', ');
   if (typeof item === 'object') return faixa(item, nomes);
   if (typeof item === 'number') return String(item);
   return typeof item === 'string' ? nomeDoCatalogo(nomes, item) : nomeDoCatalogo(nomes, '');
-}
-
-/** Os itens sem nome saem num só trecho, com o total, para não repetir o mesmo aviso. */
-function lista(itens: readonly unknown[], nomes: MapaDeNomes): string {
-  const textos = itens.map((item) => valor(item, nomes));
-  const conhecidos = textos.filter((texto) => texto !== NOME_INDISPONIVEL);
-  const semNome = textos.length - conhecidos.length;
-  return [...conhecidos, ...(semNome ? [`${semNome} ${SEM_NOME_NO_CATALOGO}`] : [])].join(', ');
 }
 
 function faixa(item: object, nomes: MapaDeNomes): string {

@@ -1,7 +1,12 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
-import { type CampoDaData, type DatasDaParte } from './datas-da-retificacao';
+import {
+  encontrarParte,
+  listarDatas,
+  type CampoDaData,
+  type DatasDaParte,
+} from './datas-da-retificacao';
 import { identificadorDaData, nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 
@@ -29,7 +34,7 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
         @if (alteracoes().length === 0) {
           <p>
             @if (arquivoCompleto()) {
-              Nenhuma data muda nas fases e etapas que a versão publicada já tem.
+              As fases e etapas que a versão publicada já tem continuam com as mesmas datas.
             } @else {
               Nenhuma data muda.
             }
@@ -54,6 +59,12 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
           </ul>
         }
       </div>
+      @if (haPartesNovas()) {
+        <p>
+          As datas das fases e etapas novas estão no resumo do arquivo, em “O que o arquivo muda na
+          versão publicada”.
+        </p>
+      }
       <p>A conferência final é feita pelo servidor no envio.</p>
     </section>
   `,
@@ -68,6 +79,13 @@ export class ResumoDasDatasAlteradasComponent {
   }
   protected readonly alteracoes = this.edicao.alteracoes;
   protected readonly arquivoCompleto = this.edicao.arquivoCompleto;
+  protected readonly haPartesNovas = computed(() => {
+    const publicado = this.edicao.base()?.documento;
+    const arquivo = this.arquivoCompleto() ? this.edicao.documento() : null;
+    if (!publicado || !arquivo) return false;
+    const publicadas = listarDatas(publicado);
+    return listarDatas(arquivo).some((parte) => !encontrarParte(parte, publicadas));
+  });
   protected readonly nomeDaParte = nomeDaParte;
   protected readonly nomeDaData = nomeDaData;
   protected readonly legivel = dataLegivelDaRetificacao;

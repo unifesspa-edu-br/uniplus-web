@@ -218,12 +218,13 @@ export class PublicacaoDaRetificacao {
       tipos: this.catalogo.tiposDocumento(),
       contexto: this.edicao.contextoDoNomeDasExigencias(),
     });
-  readonly nomeDoCampo = (campo: string): string | null =>
-    this.dadosDoCampo(campo)?.nome ?? this.nomeNoArquivo(campo);
-  private nomeNoArquivo(campo: string): string | null {
-    const documento = this.edicao.arquivoCompleto() ? this.documentoDasRecusas() : null;
-    return (documento && this.nomesDoArquivo?.nomeDaParte(campo, documento)) ?? null;
-  }
+  readonly nomeDoCampo = (campo: string): string | null => {
+    const nome = this.dadosDoCampo(campo)?.nome;
+    const arquivo = this.edicao.arquivoCompleto() ? this.documentoDasRecusas() : null;
+    if (!arquivo || !this.nomesDoArquivo) return nome ?? null;
+    const semFase = this.nomesDoArquivo.nomeDoDocumentoSemFase(campo, arquivo);
+    return semFase ?? nome ?? this.nomesDoArquivo.nomeDaParte(campo, arquivo);
+  };
   retirarRecusasDoPreenchimento(grupo: 'ocupacao' | 'quadro' | 'momento'): void {
     this.recusas.update((recusas) =>
       recusas.filter((recusa) => grupoDaRecusaDoPreenchimento(recusa.campo) !== grupo),

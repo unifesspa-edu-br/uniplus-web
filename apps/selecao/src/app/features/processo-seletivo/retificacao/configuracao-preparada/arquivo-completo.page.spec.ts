@@ -207,7 +207,10 @@ describe('Arquivo completo na página de retificação', () => {
     expect(tela().textContent).not.toContain('Nenhum documento exigido muda');
     expect(tela().textContent).not.toContain('Nenhuma data muda nesta retificação');
     expect(tela().textContent).toContain(
-      'Nenhuma data muda nas fases e etapas que a versão publicada já tem.',
+      'As fases e etapas que a versão publicada já tem continuam com as mesmas datas.',
+    );
+    expect(tela().textContent).toContain(
+      'As datas das fases e etapas novas estão no resumo do arquivo',
     );
 
     botao('Descartar alterações')?.click();
@@ -218,6 +221,12 @@ describe('Arquivo completo na página de retificação', () => {
     await atualizar();
     expect(seccoesVisiveis()).toEqual(SECOES_DE_EDICAO);
     expect(publicacao.edicao.documento()).toEqual(publicado(3));
+  });
+
+  it('só fala em fases e etapas novas quando o arquivo as traz', async () => {
+    await carregar({ ...publicado(3), versao: undefined });
+    expect(tela().textContent).toContain('continuam com as mesmas datas.');
+    expect(tela().textContent).not.toContain('As datas das fases e etapas novas');
   });
 
   it('pergunta antes de substituir a data alterada na tela', async () => {

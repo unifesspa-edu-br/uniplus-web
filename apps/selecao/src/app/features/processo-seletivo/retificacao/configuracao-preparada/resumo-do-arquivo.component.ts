@@ -5,6 +5,7 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 import { AVISO_DO_ARQUIVO_RETIRADO } from '../exigencias/textos-das-exigencias';
+import { OrdemDeOcupacaoComponent } from '../../wizard/shared/preenchimento-das-vagas/ordem-de-ocupacao.component';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { blocosAusentes, ordemPassaAoPreenchimento } from './blocos-da-configuracao';
 import { mudancasDoArquivo } from './mudancas-do-arquivo';
@@ -16,7 +17,7 @@ const ITENS_A_VISTA = 10;
 @Component({
   selector: 'sel-resumo-do-arquivo',
   standalone: true,
-  imports: [FalhaDeLeituraComponent, SpinnerComponent],
+  imports: [FalhaDeLeituraComponent, OrdemDeOcupacaoComponent, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './resumo-do-arquivo.component.html',
   styles: `
@@ -34,7 +35,7 @@ const ITENS_A_VISTA = 10;
 })
 export class ResumoDoArquivoComponent {
   private readonly edicao = inject(RetificacaoEmEdicao);
-  private readonly nomes = inject(NomesDoArquivo);
+  protected readonly nomes = inject(NomesDoArquivo);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly itensAVista = ITENS_A_VISTA;
   protected readonly avisoDoArquivoRetirado = AVISO_DO_ARQUIVO_RETIRADO;
@@ -50,6 +51,11 @@ export class ResumoDoArquivoComponent {
     return publicado && arquivo
       ? mudancasDoArquivo(publicado, arquivo, this.nomes.dosCadastros())
       : [];
+  });
+  protected readonly ordemDeOcupacao = computed(() => {
+    const publicada = this.edicao.base()?.documento.preenchimentoDasVagas?.ordemDeOcupacao ?? [];
+    const ordem = this.edicao.documento()?.preenchimentoDasVagas?.ordemDeOcupacao ?? [];
+    return JSON.stringify(ordem) === JSON.stringify(publicada) ? [] : ordem;
   });
   protected readonly blocosQueSaem = computed(() => {
     const publicado = this.edicao.base()?.documento;
