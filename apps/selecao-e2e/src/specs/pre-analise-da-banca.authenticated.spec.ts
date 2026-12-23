@@ -115,7 +115,9 @@ test.describe('Pré-análise: conclusão, limite e reabertura', () => {
     await marcarTudo(page);
     await concluir(page);
 
-    await expect(page.getByText('deixou de contar no seu limite')).toBeVisible();
+    await expect(
+      page.locator('ui-alert').getByText('deixou de contar no seu limite'),
+    ).toBeVisible();
     await voltarALista(page);
     await expect(page.getByText('Você tem 0 cadastros em pré-análise.')).toBeVisible();
     await assumir.click();
@@ -165,7 +167,9 @@ test.describe('Pré-análise: conclusão, limite e reabertura', () => {
 
     await page.getByRole('button', { name: 'Reabrir pré-análise' }).click();
 
-    await expect(page.getByText('O cadastro não conta de novo no seu limite.')).toBeVisible();
+    await expect(
+      page.locator('ui-alert').getByText('O cadastro não conta de novo no seu limite.'),
+    ).toBeVisible();
     await expect(page.getByText('Em pré-análise', { exact: true })).toBeVisible();
     expect(servidor.pedidos('POST', '/reaberturas')[0].corpo).toEqual({});
     expect(servidor.pedidos('POST', '/assuncao')).toEqual([]);

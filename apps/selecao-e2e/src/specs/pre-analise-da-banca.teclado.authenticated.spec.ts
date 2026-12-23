@@ -49,7 +49,9 @@ test.describe('Pré-análise: uso só pelo teclado', () => {
     await teclarEm(page, botaoDeConcluir(page));
     await teclarEm(page, confirmacaoDaConclusao(page).getByRole('button', { name: 'Concluir' }));
 
-    await expect(page.getByText('deixou de contar no seu limite')).toBeVisible();
+    await expect(
+      page.locator('ui-alert').getByText('deixou de contar no seu limite'),
+    ).toBeVisible();
     expect(servidor.pedidos('POST', '/pedidos-de-reenvio')).toHaveLength(1);
     expect(servidor.pedidos('POST', '/conclusoes')).toHaveLength(1);
   });
