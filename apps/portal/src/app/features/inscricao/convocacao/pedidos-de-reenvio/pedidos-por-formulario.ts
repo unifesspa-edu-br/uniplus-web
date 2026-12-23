@@ -1,5 +1,6 @@
 import {
   type IdentificacaoDaConvocacao,
+  type IdentificacaoDoFormularioDaConvocacao,
   type ItemDoPedidoDeReenvioDto,
   type PedidoDeReenvioDto,
   SituacaoDoItemDoPedidoCodigo as Codigo,
@@ -15,6 +16,12 @@ export interface LinkDoPedido {
   readonly rota: readonly string[];
 }
 
+/** A exigência de um documento no formulário e, se ela se repete por pessoa da família, a pessoa. */
+export interface DocumentoPedido {
+  readonly exigenciaId: string;
+  readonly ocorrenciaId: string | null;
+}
+
 export interface ItemNaTela {
   readonly itemDoPedidoId: string;
   readonly nome: string;
@@ -22,6 +29,10 @@ export interface ItemNaTela {
   readonly explicacao: string;
   readonly codigoDaSituacao: Codigo;
   readonly situacao: string;
+  /** Só do documento que a API ainda aceita de volta. */
+  readonly documentoAReenviar: DocumentoPedido | null;
+  /** Só do documento cujo prazo terminou, ou que um pedido mais novo substituiu, sem reenvio. */
+  readonly documentoSemReenvio: DocumentoPedido | null;
   /** Só do item reenviado cujo comprovante já saiu. */
   readonly comprovante: LinkDoPedido | null;
 }
@@ -34,22 +45,21 @@ export interface PedidoNaTela {
 }
 
 export interface FormularioComPedidos {
-  readonly codigo: string;
+  readonly identificacao: IdentificacaoDoFormularioDaConvocacao;
   readonly titulo: string;
   readonly pedidos: readonly PedidoNaTela[];
-  /** Enquanto houver item que ainda se possa corrigir. */
+  /** Enquanto houver dado que ainda se possa corrigir: ele só se corrige no próprio formulário. */
   readonly link: LinkDoPedido | null;
-}
-
-/** O formulário de uma convocação, para montar os endereços que saem dele. */
-interface Destino {
-  readonly convocacao: IdentificacaoDaConvocacao;
-  readonly codigo: string;
 }
 
 const SE_PODE_CORRIGIR: ReadonlySet<Codigo> = new Set([
   Codigo.ABERTO,
   Codigo.ALTERADO_NO_FORMULARIO,
+]);
+
+const ACABOU_SEM_REENVIO: ReadonlySet<Codigo> = new Set([
+  Codigo.PRAZO_ENCERRADO,
+  Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO,
 ]);
 
 /** Junta os pedidos do mesmo formulário, na ordem em que a API os manda. */
@@ -62,7 +72,7 @@ export function pedidosPorFormulario(
     grupos.map(([, [primeiro]]) => ({ titulo: primeiro.formularioTitulo ?? null })),
   );
   return grupos.map(([codigo, doFormulario], ordem) =>
-    formulario({ convocacao, codigo }, titulos[ordem], doFormulario),
+    formulario({ ...convocacao, formularioCodigo: codigo }, titulos[ordem], doFormulario),
   );
 }
 
@@ -109,7 +119,8 @@ function itensDe(formularios: readonly FormularioComPedidos[]): readonly ItemNaT
   return formularios.flatMap((f) => f.pedidos.flatMap((p) => p.itens));
 }
 
-function nomeComAPessoa(nome: string, pessoa: string | null): string {
+/** O nome do item com o da pessoa da família, quando ele é de uma. */
+export function nomeComAPessoa(nome: string, pessoa: string | null): string {
   return pessoa ? `${nome}, ${pessoa}` : nome;
 }
 
@@ -126,30 +137,33 @@ function porCodigoDoFormulario(
 }
 
 function formulario(
-  destino: Destino,
+  identificacao: IdentificacaoDoFormularioDaConvocacao,
   titulo: string,
   pedidos: readonly PedidoDeReenvioDto[],
 ): FormularioComPedidos {
   return {
-    codigo: destino.codigo,
+    identificacao,
     titulo,
-    pedidos: pedidos.map((pedido) => pedidoNaTela(destino, pedido)),
-    link: linkDoFormulario(destino, titulo, pedidos),
+    pedidos: pedidos.map((pedido) => pedidoNaTela(identificacao, pedido)),
+    link: linkDoFormulario(identificacao, titulo, pedidos),
   };
 }
 
-function pedidoNaTela(destino: Destino, pedido: PedidoDeReenvioDto): PedidoNaTela {
+function pedidoNaTela(
+  formulario: IdentificacaoDoFormularioDaConvocacao,
+  pedido: PedidoDeReenvioDto,
+): PedidoNaTela {
   const fimDoPrazo = instantePorExtenso(pedido.fimDoPrazo);
   return {
     pedidoId: pedido.pedidoId,
     pedidoEm: instantePorExtenso(pedido.pedidoEm),
     fimDoPrazo,
-    itens: pedido.itens.map((item) => itemNaTela(destino, item, fimDoPrazo)),
+    itens: pedido.itens.map((item) => itemNaTela(formulario, item, fimDoPrazo)),
   };
 }
 
 function itemNaTela(
-  destino: Destino,
+  formulario: IdentificacaoDoFormularioDaConvocacao,
   item: ItemDoPedidoDeReenvioDto,
   fimDoPrazo: string,
 ): ItemNaTela {
@@ -160,31 +174,49 @@ function itemNaTela(
     explicacao: item.explicacao,
     codigoDaSituacao: item.situacao.codigo,
     situacao: fraseDaSituacao(item, fimDoPrazo),
-    comprovante: linkDoComprovante(destino, item),
+    ...acoesDoItem(formulario, item),
   };
 }
 
+function acoesDoItem(
+  formulario: IdentificacaoDoFormularioDaConvocacao,
+  item: ItemDoPedidoDeReenvioDto,
+): Pick<ItemNaTela, 'documentoAReenviar' | 'documentoSemReenvio' | 'comprovante'> {
+  return {
+    documentoAReenviar: documentoNaSituacao(item, SE_PODE_CORRIGIR),
+    documentoSemReenvio: documentoNaSituacao(item, ACABOU_SEM_REENVIO),
+    comprovante: linkDoComprovante(formulario, item),
+  };
+}
+
+function documentoNaSituacao(
+  { documento, pessoa, situacao }: ItemDoPedidoDeReenvioDto,
+  situacoes: ReadonlySet<Codigo>,
+): DocumentoPedido | null {
+  if (!documento || !situacoes.has(situacao.codigo)) return null;
+  return { exigenciaId: documento.exigenciaId, ocorrenciaId: pessoa?.ocorrenciaId ?? null };
+}
+
 function linkDoComprovante(
-  { convocacao, codigo }: Destino,
+  formulario: IdentificacaoDoFormularioDaConvocacao,
   { situacao, numeroDoComprovante: numero, nome, pessoa }: ItemDoPedidoDeReenvioDto,
 ): LinkDoPedido | null {
   if (situacao.codigo !== Codigo.REENVIADO || !numero) return null;
   return {
     nome: `Ver comprovante ${numero}: ${nomeComAPessoa(nome, pessoa?.rotulo ?? null)}`,
-    rota: rotaDoComprovante({ ...convocacao, formularioCodigo: codigo }, numero),
+    rota: rotaDoComprovante(formulario, numero),
   };
 }
 
 function linkDoFormulario(
-  { convocacao, codigo }: Destino,
+  { processoSeletivoId, convocacaoId, formularioCodigo }: IdentificacaoDoFormularioDaConvocacao,
   titulo: string,
   pedidos: readonly PedidoDeReenvioDto[],
 ): LinkDoPedido | null {
-  const haOQueCorrigir = pedidos.some(({ itens }) =>
-    itens.some((item) => SE_PODE_CORRIGIR.has(item.situacao.codigo)),
+  const haDadoACorrigir = pedidos.some(({ itens }) =>
+    itens.some((item) => item.dado && SE_PODE_CORRIGIR.has(item.situacao.codigo)),
   );
-  if (!haOQueCorrigir) return null;
-  const { processoSeletivoId, convocacaoId } = convocacao;
+  if (!haDadoACorrigir) return null;
   const rota = ['/inscricao', processoSeletivoId, 'convocacoes', convocacaoId, 'formularios'];
-  return { nome: `Abrir o formulário: ${titulo}`, rota: [...rota, codigo] };
+  return { nome: `Abrir o formulário: ${titulo}`, rota: [...rota, formularioCodigo] };
 }

@@ -1,0 +1,41 @@
+<h2 class="formulario__titulo" tabindex="-1">{{ formulario().titulo }}</h2>
+@if (haOQueReenviar()) {
+  <ui-falha-de-leitura
+    [titulo]="'Envio dos arquivos: ' + formulario().titulo"
+    [leitura]="abertura"
+  />
+  <ui-falha-de-leitura
+    [titulo]="'Atualização do formulário: ' + formulario().titulo"
+    variante="warning"
+    [leitura]="releitura"
+  />
+  @let estado = leitura.estado();
+  @switch (estado.tipo) {
+    @case ('carregando') {
+      <div class="formulario__carregando" [uiIndicadorDaLeitura]="abertura" aria-busy="true">
+        <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando o envio dos arquivos...
+      </div>
+    }
+    @case ('inexistente') {
+      <ui-alert variant="warning" [heading]="estado.mensagem" />
+    }
+  }
+}
+@for (pedido of formulario().pedidos; track pedido.pedidoId) {
+  <ptl-pedido-de-reenvio
+    [pedido]="pedido"
+    [tituloDoFormulario]="formulario().titulo"
+    [formulario]="paraReenviar()"
+    [resultado]="resultadoDe(pedido.pedidoId)"
+    [reenviando]="gravacao.emCurso() === pedido.pedidoId"
+    [espera]="esperaDe(pedido.pedidoId)"
+    (reenviar)="gravacao.reenviar(pedido.pedidoId, $event)"
+  />
+}
+@if (formulario().link; as link) {
+  <a
+    class="btn btn--secondary btn--sm btn--quebrar-linha formulario__link"
+    [routerLink]="link.rota"
+    >{{ link.nome }}</a
+  >
+}

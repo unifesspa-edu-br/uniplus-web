@@ -1,0 +1,29 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+p,
+.item__nome {
+  margin: 0;
+}
+
+.item__nome {
+  font-size: var(--text-md);
+}
+
+.item__explicacao {
+  white-space: pre-line;
+}
+
+.item__situacao {
+  font-weight: var(--weight-semibold);
+}
+
+.item__envio {
+  inline-size: 100%;
+}

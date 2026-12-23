@@ -14,8 +14,8 @@
 </ui-alert>
 } @case ('pronto') { @if (estado.formularios.length > 0) {
 <p class="pedidos__abertura">
-  Quem confere os seus documentos pediu que você corrija os itens abaixo. Confira o que foi pedido e
-  o prazo de cada um. O restante do seu envio continua valendo como está.
+  Quem confere os seus documentos pediu que você corrija os itens abaixo. Aqui você reenvia só esses
+  itens. O restante do seu envio continua valendo como está.
 </p>
 }
 <ui-falha-de-leitura titulo="Atualização dos prazos" variante="warning" [leitura]="atualizacao" />
@@ -39,17 +39,8 @@
   </p>
   }
 </div>
-} @for (formulario of estado.formularios; track formulario.codigo) {
-<div class="pedidos__formulario">
-  <h2 class="pedidos__titulo">{{ formulario.titulo }}</h2>
-  @for (pedido of formulario.pedidos; track pedido.pedidoId) {
-  <ptl-pedido-de-reenvio [pedido]="pedido" />
-  } @if (formulario.link; as link) {
-  <a class="btn btn--secondary btn--sm btn--quebrar-linha" [routerLink]="link.rota"
-    >{{ link.nome }}</a
-  >
-  }
-</div>
+} @for (formulario of estado.formularios; track formulario.identificacao.formularioCodigo) {
+<ptl-reenvio-do-formulario [formulario]="formulario" />
 } @empty {
 <ui-empty-state
   heading="Nenhum pedido de reenvio"
@@ -58,3 +49,10 @@
   <a routerLink="/inscricao">Ver minhas inscrições</a>
 </ui-empty-state>
 } } }
+
+<ptl-confirmacao-de-saida
+  titulo="Sair sem reenviar?"
+  rotuloParaContinuar="Continuar nesta página"
+  mensagem="Há arquivo anexado que ainda não foi reenviado. Ele só vale se você reenviar o pedido dentro do prazo."
+  [alterada]="haArquivoNaoReenviado()"
+/>

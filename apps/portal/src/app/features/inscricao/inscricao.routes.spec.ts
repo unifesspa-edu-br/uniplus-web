@@ -115,11 +115,12 @@ describe('rota do formulário da convocação', () => {
 });
 
 describe('rota dos pedidos de reenvio', () => {
-  it('abre os pedidos da convocação do endereço, sem confirmação para sair', async () => {
+  it('abre os pedidos da convocação do endereço e confirma a saída com a página', async () => {
     const cenario = new CenarioDaConvocacao();
     TestBed.configureTestingModule({
       providers: [
         ...cenario.provedores(),
+        { provide: GEO_BASE_PATH, useValue: 'http://api.teste' },
         provideRouter(
           [
             { path: 'inscricao', children: INSCRICAO_ROUTES },
@@ -142,7 +143,10 @@ describe('rota dos pedidos de reenvio', () => {
       PEDIDO.convocacaoId,
     ]);
     expect(document.title).toBe('Itens para reenviar');
-    expect(await TestBed.inject(Router).navigateByUrl('/outra')).toBe(true);
+    vi.spyOn(pagina, 'confirmarSaida').mockResolvedValueOnce(false);
+    const router = TestBed.inject(Router);
+    expect(await router.navigateByUrl('/outra')).toBe(false);
+    expect(await router.navigateByUrl('/outra')).toBe(true);
     cenario.conferirPedidos();
   });
 });

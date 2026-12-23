@@ -63,6 +63,8 @@ export const INSCRICAO_ROUTES: Routes = [
       import('./convocacao/pedidos-de-reenvio/pedidos-de-reenvio.page').then(
         (m) => m.PedidosDeReenvioPage,
       ),
+    canDeactivate: [confirmarSaidaDaPagina],
+    providers: ENDERECO_PELO_GEO,
   },
   {
     path: ':processoId/convocacoes/:convocacaoId/formularios/:codigo/comprovantes/:numero',

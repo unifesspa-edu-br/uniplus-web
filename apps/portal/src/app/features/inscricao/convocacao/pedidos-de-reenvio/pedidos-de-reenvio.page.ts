@@ -10,9 +10,13 @@ import {
   input,
   untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { IdentificacaoDaConvocacao } from '@uniplus/shared-data/selecao';
+import {
+  type IdentificacaoDaConvocacao,
+  SituacaoDoItemDoPedidoCodigo as Codigo,
+} from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
   EmptyStateComponent,
@@ -25,24 +29,27 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { ConfirmacaoDeSaidaComponent } from '../../formulario/confirmacao-de-saida.component';
+import { VerificacaoComAAbaVisivel } from '../../formulario/verificacao-com-a-aba-visivel';
 import { LeituraDosPedidos } from './leitura-dos-pedidos';
-import { PedidoDeReenvioComponent } from './pedido-de-reenvio.component';
+import { ReenvioDoFormularioComponent } from './reenvio-do-formulario.component';
 
 /**
  * O que a análise pediu que a pessoa mandasse de novo, numa convocação: os itens, o texto de quem
- * analisa, o prazo e a situação de cada um. O endereço leva só o processo e a convocação.
+ * analisa, o prazo e a situação de cada um, e o reenvio dos documentos. O endereço leva só o processo e a convocação.
  */
 @Component({
   selector: 'ptl-pedidos-de-reenvio-page',
   standalone: true,
   imports: [
     AlertComponent,
+    ConfirmacaoDeSaidaComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,
     IndisponivelPeloMotivoDirective,
     PageHeaderComponent,
-    PedidoDeReenvioComponent,
+    ReenvioDoFormularioComponent,
     RegiaoDeAvisoComponent,
     RouterLink,
     SpinnerComponent,
@@ -57,7 +64,12 @@ export class PedidosDeReenvioPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly cabecalho = viewChild.required(PageHeaderComponent);
   private readonly botaoDeAtualizar = viewChild<ElementRef<HTMLElement>>('atualizar');
+  private readonly saida = viewChild.required(ConfirmacaoDeSaidaComponent);
+  private readonly reenvios = viewChildren(ReenvioDoFormularioComponent);
   protected readonly leitura = inject(LeituraDosPedidos);
+  private readonly verificacao = new VerificacaoComAAbaVisivel(() =>
+    this.leitura.relerEmSegundoPlano(),
+  );
 
   readonly processoId = input.required<string>();
   readonly convocacaoId = input.required<string>();
@@ -85,9 +97,28 @@ export class PedidosDeReenvioPage {
     destino: () => this.botaoDeAtualizar()?.nativeElement,
   });
 
+  protected readonly haArquivoNaoReenviado = computed(() =>
+    this.reenvios().some((reenvio) => reenvio.haArquivoNaoReenviado()),
+  );
+
+  private readonly haItemEmVerificacao = computed(() => {
+    const estado = this.leitura.estado();
+    if (estado.tipo !== 'pronto') return false;
+    const itens = estado.formularios.flatMap((f) => f.pedidos.flatMap((p) => p.itens));
+    return itens.some((item) => item.codigoDaSituacao === Codigo.EM_VERIFICACAO);
+  });
+
   constructor() {
     this.abrirAConvocacaoDoEndereco();
     this.devolverOFocoPerdido();
+    this.verificacao.acompanhar(() => {
+      this.leitura.respondidas();
+      return this.haItemEmVerificacao();
+    });
+  }
+
+  confirmarSaida(): boolean | Promise<boolean> {
+    return this.saida().confirmar();
   }
 
   /** O roteador reaproveita a página ao ir de uma convocação para outra: cada endereço abre de novo. */
@@ -99,16 +130,25 @@ export class PedidosDeReenvioPage {
     });
   }
 
-  /** A releitura pode tirar da tela o que tinha o foco, como o link de um prazo que terminou. */
+  /** A releitura pode tirar da tela o que tinha o foco, como o envio de um item cujo prazo terminou. */
   private devolverOFocoPerdido(): void {
-    const temFoco = (): boolean => this.host.querySelector(':focus') !== null;
+    const focado = (): Element | null => this.host.querySelector(':focus');
     effect(() => {
       this.leitura.estado();
-      if (!temFoco()) return;
+      const antes = focado();
+      if (antes === null) return;
+      const item = antes.closest('ptl-item-pedido');
       const devolver = (): void => {
-        if (!temFoco()) this.cabecalho().focar();
+        if (focado() === null) this.focarOTituloDoItem(item);
       };
       afterNextRender(devolver, { injector: this.injector });
     });
+  }
+
+  /** O item que saiu da tela, ou o que nunca foi de um item, deixa o foco no título da página. */
+  private focarOTituloDoItem(item: Element | null): void {
+    const titulo = item?.isConnected ? item.querySelector<HTMLElement>('h4') : null;
+    if (titulo) titulo.focus();
+    else this.cabecalho().focar();
   }
 }

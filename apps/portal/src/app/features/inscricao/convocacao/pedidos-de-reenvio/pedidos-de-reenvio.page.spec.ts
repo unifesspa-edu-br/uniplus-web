@@ -9,7 +9,7 @@ import {
   SituacaoDoItemDoPedidoCodigo as Codigo,
 } from '@uniplus/shared-data/selecao';
 
-import { CenarioDaConvocacao, PEDIDO, recusaDaApi } from '../convocacao.testing';
+import { CenarioDaConvocacao, PEDIDO, formularioAberto, recusaDaApi } from '../convocacao.testing';
 import {
   CONVOCACAO_DOS_PEDIDOS,
   EXPLICACAO,
@@ -22,8 +22,10 @@ import {
 import { PedidosDeReenvioPage } from './pedidos-de-reenvio.page';
 
 const PRORROGADO = '2027-02-06T02:59:00Z';
+/** Um dado não se reenvia por aqui: a página leva ao formulário. */
+const DADO = { documento: undefined, dado: { codigo: 'RENDA' } };
 const PEDIDOS = [
-  umPedido(),
+  umPedido({ itens: [umItem(DADO)] }),
   umPedido({
     pedidoId: 'pedido-2',
     formularioCodigo: 'SOCIOECONOMICO',
@@ -80,8 +82,19 @@ describe('PedidosDeReenvioPage', () => {
     fixture.detectChanges();
   };
   const pedidoDaLeitura = (): TestRequest => http.expectOne(URL_DOS_PEDIDOS);
+  /** O que a página lê para o reenvio dos documentos, quando há algum a reenviar. */
+  const responderFormularios = (): void => {
+    http
+      .match((r) => r.url.endsWith('/formularios/HABILITACAO'))
+      .forEach((r) => r.flush(formularioAberto()));
+    http
+      .match((r) => r.url.endsWith('/inscricao/convocacoes'))
+      .forEach((r) => r.flush([...cenario.convocacoes]));
+  };
   const receber = async (...pedidos: PedidoDeReenvioDto[]): Promise<void> => {
     pedidoDaLeitura().flush(pedidos);
+    fixture.detectChanges();
+    responderFormularios();
     await assentar();
   };
   const cairARede = async (): Promise<void> => {
@@ -100,7 +113,7 @@ describe('PedidosDeReenvioPage', () => {
   it('organiza os títulos por formulário, pedido e item', async () => {
     await receber(...PEDIDOS);
 
-    expect(textos('h1, h2, h3, h4')).toEqual([
+    expect(textos('h1, ptl-reenvio-do-formulario :is(h2, h3, h4)')).toEqual([
       'Itens para reenviar',
       'Habilitação',
       'Pedido de 03/02/2027, 09:00, horário de Belém',
@@ -114,7 +127,7 @@ describe('PedidosDeReenvioPage', () => {
       `Fim do prazo: ${FIM_POR_EXTENSO}.`,
     ]);
     expect(texto(tela.querySelector('.pedidos__abertura'))).toBe(
-      'Quem confere os seus documentos pediu que você corrija os itens abaixo. Confira o que foi pedido e o prazo de cada um. O restante do seu envio continua valendo como está.',
+      'Quem confere os seus documentos pediu que você corrija os itens abaixo. Aqui você reenvia só esses itens. O restante do seu envio continua valendo como está.',
     );
   });
 
@@ -137,7 +150,7 @@ describe('PedidosDeReenvioPage', () => {
     expect(tela.querySelector('img')).toBeNull();
   });
 
-  it('leva ao formulário que tem item em aberto e ao comprovante do reenviado', async () => {
+  it('leva ao formulário que tem dado em aberto e ao comprovante do reenviado', async () => {
     await receber(...PEDIDOS);
     const formularios = `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/formularios`;
 
@@ -165,7 +178,7 @@ describe('PedidosDeReenvioPage', () => {
 
     expect(texto(tela.querySelector('ui-alert'))).toContain('Convocação não encontrada');
     expect(link('Ver minhas inscrições')).toBeDefined();
-    expect(tela.querySelector('button')).toBeNull();
+    expect(tentar()).toBeNull();
   });
 
   it('a nova tentativa depois da falha mostra os pedidos e leva o foco ao título', async () => {
@@ -252,14 +265,14 @@ describe('PedidosDeReenvioPage', () => {
     expect(document.activeElement).toBe(atualizar());
   });
 
-  it('quando a releitura tira o link que tinha o foco, o foco vai ao título', async () => {
-    await receber(umPedido());
+  it('quando a releitura tira o link que tinha o foco, o foco vai ao título da página', async () => {
+    await receber(umPedido({ itens: [umItem(DADO)] }));
     link('Abrir o formulário: Habilitação')?.focus();
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
     fixture.detectChanges();
 
-    await receber(umPedido({ itens: [itemEm(Codigo.PRAZO_ENCERRADO)] }));
+    await receber(umPedido({ itens: [itemEm(Codigo.PRAZO_ENCERRADO, DADO)] }));
 
     expect(link('Abrir o formulário: Habilitação')).toBeUndefined();
     expect(document.activeElement).toBe(tela.querySelector('h1'));

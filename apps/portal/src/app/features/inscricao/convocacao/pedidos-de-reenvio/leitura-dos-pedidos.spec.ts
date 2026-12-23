@@ -223,6 +223,32 @@ describe('LeituraDosPedidos', () => {
     expect(leitura.estado().tipo).toBe('falha');
   });
 
+  it('a releitura em segundo plano não aparece como pedida, e o pedido da pessoa aproveita a resposta dela', () => {
+    abrirCom(umPedido());
+
+    leitura.relerEmSegundoPlano();
+    expect(leitura.relendo()).toBe(false);
+    expect(leitura.reler()).toBe(true);
+    expect(leitura.relendo()).toBe(true);
+    pedidoDaLeitura().flush([umPedido({ fimDoPrazo: PRORROGADO })]);
+
+    expect(leitura.relendo()).toBe(false);
+    expect(fins()).toEqual(['05/02/2027, 23:59, horário de Belém']);
+  });
+
+  it('conta as releituras respondidas, com ou sem sucesso, e a que dá certo apaga a falha', () => {
+    abrirCom(umPedido());
+
+    leitura.relerEmSegundoPlano();
+    pedidoDaLeitura().error(new ProgressEvent('error'));
+    expect(leitura.falhaDaReleitura()).toBe(SEM_RESPOSTA);
+    leitura.relerEmSegundoPlano();
+    pedidoDaLeitura().flush([umPedido()]);
+
+    expect(leitura.falhaDaReleitura()).toBeNull();
+    expect(leitura.respondidas()).toBe(2);
+  });
+
   it('trocar de convocação descarta a volta à aba guardada', () => {
     const outra = { ...CONVOCACAO_DOS_PEDIDOS, convocacaoId: 'outra-convocacao' };
     abrirCom(umPedido());

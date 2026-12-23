@@ -1,0 +1,61 @@
+<h4 #titulo class="item__nome" tabindex="-1" [attr.aria-describedby]="idDaRecusa()">
+  {{ item().nome }}
+</h4>
+@if (item().pessoa; as pessoa) {
+  <p class="item__pessoa">De: {{ pessoa }}</p>
+}
+<p class="item__explicacao" [id]="idDoTexto()">{{ item().explicacao }}</p>
+<p class="item__situacao">{{ item().situacao }}</p>
+@if (item().comprovante; as comprovante) {
+  <a class="btn btn--tertiary btn--sm btn--quebrar-linha" [routerLink]="comprovante.rota">{{
+    comprovante.nome
+  }}</a>
+}
+@if (idDaRecusa(); as id) {
+  <ui-recusa-do-campo [id]="id" [recusas]="recusas()" />
+}
+@if (documento() === undefined) {
+  <p>Este item não aparece mais no seu formulário. Procure o atendimento do processo seletivo.</p>
+}
+@if (formulario(); as formulario) {
+  @if (formulario.comArquivoSemReenvio.has(item().itemDoPedidoId)) {
+    <ui-alert variant="warning" heading="O arquivo anexado não foi reenviado" [dynamic]="false">
+      Ele não vale. Vale o que você enviou antes.
+    </ui-alert>
+  }
+  @if (documento(); as documento) {
+    @if (alvo(); as alvo) {
+      @if (envioAberto()) {
+        <insc-envio-do-documento
+          class="item__envio"
+          [alvo]="alvo"
+          [formatos]="documento.formatos"
+          [tamanhoMaximoBytes]="documento.tamanhoMaximoBytes"
+          [quantidadeMinima]="documento.quantidadeMinima"
+          [envio]="formulario.envio"
+          [arquivos]="documento.arquivos"
+          [podeEnviar]="formulario.podeAnexar"
+          [descritoPor]="descricoes()"
+        />
+      } @else {
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm btn--quebrar-linha"
+          [attr.aria-describedby]="descricoes()"
+          (click)="abrirOEnvio()"
+        >
+          Reenviar mesmo assim<span class="sr-only"> — {{ alvo.nome }}</span>
+        </button>
+      }
+    }
+    @if (documento.temArquivoNovo) {
+      <ui-alert
+        variant="warning"
+        heading="Arquivo anexado, mas ainda não reenviado"
+        [dynamic]="false"
+      >
+        Ele só vale se você reenviar este pedido até {{ fimDoPrazo() }}.
+      </ui-alert>
+    }
+  }
+}

@@ -14,30 +14,13 @@
   font-size: var(--text-sm);
 }
 
-.pedidos__abertura,
-.pedidos__titulo {
+.pedidos__abertura {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-.pedidos__titulo {
-  font-size: var(--text-lg);
 }
 
 .pedidos__motivo {
   margin: var(--space-2) 0 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
-}
-
-.pedidos__formulario {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: var(--space-4);
-  min-inline-size: 0;
-}
-
-.pedidos__formulario > ptl-pedido-de-reenvio {
-  inline-size: 100%;
 }

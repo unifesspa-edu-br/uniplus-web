@@ -1,0 +1,41 @@
+<h3 class="pedido__titulo">Pedido de {{ pedido().pedidoEm }}</h3>
+<p class="pedido__prazo">Fim do prazo: {{ pedido().fimDoPrazo }}.</p>
+@if (resultado(); as resultado) {
+  <ptl-resultado-do-reenvio [resultado]="resultado" />
+}
+<ul class="pedido__itens" role="list">
+  @for (item of pedido().itens; track item.itemDoPedidoId) {
+    <li class="pedido__item">
+      <ptl-item-pedido
+        [item]="item"
+        [fimDoPrazo]="pedido().fimDoPrazo"
+        [formulario]="formulario()"
+        [recusas]="recusasDe(item)"
+      />
+    </li>
+  }
+</ul>
+@if (mostraReenvio()) {
+  <div class="pedido__reenvio">
+    @if (ficamAbertos(); as nomes) {
+      <p>Sem arquivo novo, continuam abertos: {{ nomes }}.</p>
+    }
+    @if (motivo(); as motivo) {
+      <p [id]="idDoMotivo()">{{ motivo }}</p>
+    }
+    <button
+      type="button"
+      class="btn btn--primary btn--quebrar-linha"
+      [uiIndisponivelPeloMotivo]="motivo() ? idDoMotivo() : null"
+      [attr.aria-busy]="reenviando() ? 'true' : null"
+      (click)="pedirReenvio()"
+    >
+      @if (reenviando()) {
+        <span class="spinner spinner--sm" aria-hidden="true"></span>
+      }
+      Reenviar os itens deste pedido<span class="sr-only">
+        — {{ tituloDoFormulario() }}, pedido de {{ pedido().pedidoEm }}</span
+      >
+    </button>
+  </div>
+}
