@@ -21,8 +21,9 @@ import {
   Validators,
   type ValidatorFn,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import type { ChamadaPublicadaDto } from '@uniplus/shared-data/ingresso';
 import {
   AlertComponent,
   EmptyStateComponent,
@@ -31,9 +32,12 @@ import {
   EstadoDaLeituraComponent,
 } from '@uniplus/shared-ui/components';
 import { AvisoDasBancasComponent } from './aviso-das-bancas.component';
+import { ConfirmarPublicacaoDialogComponent } from './confirmar-publicacao-dialog.component';
 import { consultarProposta } from './consulta-da-proposta';
 import { ConvocadosDaPropostaComponent } from './convocados-da-proposta.component';
 import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
+import { PeriodoDoEnvioComponent } from './periodo-do-envio.component';
+import { criarPublicacao } from './publicacao-da-chamada';
 import { TotaisDaPropostaComponent } from './totais-da-proposta.component';
 
 const numeroInteiro: ValidatorFn = ({ value }) =>
@@ -53,10 +57,12 @@ function novoFormulario() {
     ReactiveFormsModule,
     AlertComponent,
     AvisoDasBancasComponent,
+    ConfirmarPublicacaoDialogComponent,
     ConvocadosDaPropostaComponent,
     EmptyStateComponent,
     EstadoDaLeituraComponent,
     PageHeaderComponent,
+    PeriodoDoEnvioComponent,
     RecusaDoCampoComponent,
     TotaisDaPropostaComponent,
   ],
@@ -85,6 +91,13 @@ export class PublicarChamadaPage {
   protected readonly podeConferir = inject(PermissoesService).temAlguma(
     PERMISSAO.ingresso.convocacoesConsultar,
   );
+  /** As outras permissões que publicar exige, quem cobra é a API, dizendo qual falta. */
+  protected readonly podePublicar = inject(PermissoesService).temAlguma(
+    PERMISSAO.ingresso.chamadasPublicar,
+  );
+  protected readonly publicacao = criarPublicacao(this.fase.endereco);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
   /** O curso cuja lista está aberta. Fica só na tela, nunca no endereço. */
   protected readonly cursoAberto = linkedSignal<number | null, string | null>({
     source: () => this.consulta.consultado(),
@@ -151,6 +164,20 @@ export class PublicarChamadaPage {
       () => this.elemento.nativeElement.querySelector<HTMLElement>(seletor)?.focus(),
       { injector: this.injector },
     );
+  }
+
+  protected abrirAPublicada({ id }: ChamadaPublicadaDto): void {
+    void this.router.navigate(['..', id], { relativeTo: this.rota });
+  }
+
+  /** A lista que mudou e o número usado pedem leitura nova antes de outra tentativa. */
+  protected atualizarDepoisDaRecusa(codigos: readonly string[]): void {
+    if (codigos.some((codigo) => codigo.endsWith('proposta_mudou'))) this.relerOsTotais();
+    const numero = this.consulta.consultado();
+    // A leitura dos totais recusa o número usado junto do campo e relê as chamadas.
+    if (numero !== null && codigos.some((codigo) => codigo.endsWith('numero_ja_usado'))) {
+      this.consulta.consultar(numero);
+    }
   }
 
   protected relerOsTotais(): void {

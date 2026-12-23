@@ -16,7 +16,7 @@
 @if (consultavel()) {
 <p>
   Confira quantas pessoas a chamada teria, por curso e modalidade, pelo resultado definitivo
-  publicado. A publicação da chamada ainda não está disponível nesta tela.
+  publicado.
 </p>
 <form [formGroup]="formulario" (ngSubmit)="consultar()" novalidate>
   <div class="field" [class.is-error]="numeroComErro()">
@@ -85,4 +85,13 @@
   (propostaMudou)="relerOsTotais()"
   (fechar)="fecharALista()"
 />
-} } } } }
+} @if (podePublicar) {
+<ing-periodo-do-envio [publicacao]="publicacao" [proposta]="lida" />
+} } } @if (podePublicar) {
+<ing-confirmar-publicacao-dialog
+  [publicacao]="publicacao"
+  [fase]="endereco"
+  (publicada)="abrirAPublicada($event)"
+  (recusada)="atualizarDepoisDaRecusa($event)"
+/>
+} } }

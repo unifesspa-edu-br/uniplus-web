@@ -1,7 +1,11 @@
 import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
+  withVendorMime,
+} from '@uniplus/shared-core/http';
 import type {
   AcessoDocumentoAPublicarDto,
   DocumentoAPublicarDto,
@@ -40,7 +44,7 @@ export class DocumentosDaFaseAPublicarApi {
     return this.http.post<ApiResult<IniciarEnvioDoDocumentoAPublicarDto>>(
       this.rota(fase),
       request,
-      { context, headers: ACEITA_JSON },
+      { context: comRecusaNaTela(context), headers: ACEITA_JSON },
     );
   }
 
@@ -51,7 +55,7 @@ export class DocumentosDaFaseAPublicarApi {
     context: HttpContext,
   ): Observable<ApiResult<DocumentoAPublicarDto>> {
     const url = this.rota(fase, documentoAPublicarId, 'confirmacao');
-    const opcoes = { context, headers: ACEITA_JSON };
+    const opcoes = { context: comRecusaNaTela(context), headers: ACEITA_JSON };
     return this.http.post<ApiResult<DocumentoAPublicarDto>>(url, { etag }, opcoes);
   }
 
@@ -67,13 +71,19 @@ export class DocumentosDaFaseAPublicarApi {
 
   /** Só o documento que nenhum ato publicou sai; o publicado a API recusa. */
   remover(fase: FaseDoProcesso, documentoAPublicarId: string): Observable<ApiResult<void>> {
-    return this.http.delete<ApiResult<void>>(this.rota(fase, documentoAPublicarId));
+    const context = comRecusaNaTela(new HttpContext());
+    return this.http.delete<ApiResult<void>>(this.rota(fase, documentoAPublicarId), { context });
   }
 
   private rota({ processoId, faseId }: FaseDoProcesso, ...final: string[]): string {
     const segmentos = ['fases', faseId, 'documentos-a-publicar', ...final];
     return this.rotas.doProcesso(processoId, ...segmentos);
   }
+}
+
+/** A recusa de permissão fica junto do arquivo: a frase da API diz qual falta. */
+function comRecusaNaTela(contexto: HttpContext): HttpContext {
+  return contexto.set(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA, true);
 }
 
 const ACEITA_JSON = new HttpHeaders({ Accept: 'application/json' });

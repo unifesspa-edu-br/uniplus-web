@@ -6,14 +6,32 @@ import {
   PRORROGACOES,
   simularApiDasChamadas,
 } from '../support/api-das-chamadas';
+import { DOCUMENTO_DO_ATO, simularOEnvioDoAto } from '../support/api-dos-arquivos-do-ato';
 
 const PERMISSOES_DA_CONSULTA = ['ingresso:chamadas:consultar', 'ingresso:convocacoes:consultar'];
+
+const PERMISSOES_DE_QUEM_PUBLICA = [
+  ...PERMISSOES_DA_CONSULTA,
+  'ingresso:chamadas:publicar',
+  'ingresso:dados-identificadores:consultar',
+  'ingresso:dados-sensiveis:consultar',
+  'selecao:documentos-da-fase:publicar',
+];
 
 const inscricao = (page: Page, numero: string) => page.getByRole('cell', { name: numero });
 const proximo = (page: Page) =>
   page
     .getByRole('navigation', { name: 'Páginas de convocados' })
     .getByRole('button', { name: 'Próximo' });
+
+async function preencherOAto(page: Page): Promise<void> {
+  await page.getByLabel('Data do ato').fill('2027-01-29');
+  await page.getByLabel('Quem assina').fill('Marina Teste');
+  const principal = page.locator('ui-file-upload').first().locator('input[type=file]');
+  const arquivo = { name: 'edital.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') };
+  await principal.setInputFiles(arquivo);
+  await expect(page.getByText('Envio concluído').first()).toBeVisible();
+}
 
 async function semViolacoes(page: Page): Promise<void> {
   expect((await runAxeWcagAA(page)).violations).toEqual([]);
@@ -150,6 +168,46 @@ test.describe('chamadas do Ingresso', () => {
     await tabularAte(page, page.getByRole('button', { name: 'Fechar a lista' }));
     await page.keyboard.press('Enter');
     await expect(conferir).toBeFocused();
+  });
+
+  test('publica a chamada por teclado, confirmando o período no horário de Belém', async ({
+    page,
+  }) => {
+    await mockPermissoesEfetivas(page, PERMISSOES_DE_QUEM_PUBLICA);
+    await simularOEnvioDoAto(page);
+    await page.goto(`${ENDERECO_DA_FASE}/nova`);
+    await page.getByLabel('Início do envio').fill('2027-01-29T08:00');
+    await page.getByLabel('Fim do envio').fill('2027-02-02T18:00');
+    await preencherOAto(page);
+    await semViolacoes(page);
+    await tabularAte(page, page.getByRole('button', { name: 'Publicar chamada' }));
+    await page.keyboard.press('Enter');
+    const dialogo = page.getByRole('dialog', { name: 'Publicar a chamada?' });
+    await expect(dialogo.getByText('2ª chamada, com 30 convocados.')).toBeVisible();
+    await semViolacoes(page);
+    await page.setViewportSize({ width: 320, height: 720 });
+    expect(await horizontalOverflow(page)).toEqual([]);
+
+    const pedido = page.waitForRequest(
+      (requisicao) => requisicao.method() === 'POST' && requisicao.url().endsWith('/chamadas'),
+    );
+    await tabularAte(page, dialogo.getByRole('button', { name: 'Confirmar a publicação' }));
+    await page.keyboard.press('Enter');
+
+    expect((await pedido).postDataJSON()).toEqual({
+      numero: 2,
+      inicioDoEnvio: '2027-01-29T08:00:00-03:00',
+      fimDoEnvio: '2027-02-02T18:00:00-03:00',
+      resumoDaProposta: 'resumo-de-teste',
+      ato: {
+        numero: null,
+        dataDoAto: '2027-01-29',
+        assinante: 'Marina Teste',
+        documentoPrincipalId: DOCUMENTO_DO_ATO,
+      },
+    });
+    expect((await pedido).headers()['idempotency-key']).toBeTruthy();
+    await expect(page).toHaveURL(new RegExp(`${ENDERECO_DO_DETALHE}$`));
   });
 
   test('sem consultar chamadas, quem publica não abre a preparação', async ({ page }) => {

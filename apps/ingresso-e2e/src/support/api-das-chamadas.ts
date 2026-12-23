@@ -2,6 +2,7 @@ import type { Page, Request, Route } from '@playwright/test';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import type {
   ChamadaDetalhadaDto,
+  ChamadaPublicadaDto,
   ConvocacaoDaChamadaDto,
   ConvocadosDaPropostaDto,
   PropostaDaChamadaDto,
@@ -9,7 +10,7 @@ import type {
 import type { SnapshotVigenteDto } from '@uniplus/shared-data/selecao';
 
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
-const FASE_ID = '01960000-0000-7000-0000-0000000005f1';
+export const FASE_ID = '01960000-0000-7000-0000-0000000005f1';
 const CHAMADA_ID = '01960000-0000-7000-0000-0000000005c1';
 
 export const ENDERECO_DA_FASE = `/chamadas/${PROCESSO_ID}/MATRICULA`;
@@ -88,6 +89,16 @@ const PRORROGADA = {
   fimAnterior: '2027-02-04T21:00:00Z',
   fimDoEnvio: '2027-02-06T21:00:00Z',
   prorrogadaEm: '2027-02-03T12:00:00Z',
+};
+
+const PUBLICADA: JsonDaApi<ChamadaPublicadaDto> = {
+  id: CHAMADA_ID,
+  numero: 2,
+  versaoConfiguracaoId: '01960000-0000-7000-0000-0000000005b1',
+  dataPublicacao: '2027-01-28T15:00:00Z',
+  inicioDoEnvio: '2027-01-29T11:00:00Z',
+  fimDoEnvio: '2027-02-02T21:00:00Z',
+  totalDeConvocados: 30,
 };
 
 const PROPOSTA: JsonDaApi<PropostaDaChamadaDto> = {
@@ -223,6 +234,12 @@ function respostaDe(url: URL, adiada = false): Resposta | null {
   return rotas[url.pathname]?.() ?? null;
 }
 
+/** A publicação usa o mesmo endereço da lista de chamadas. */
+function respostaDaPublicacao(url: URL, metodo: string): Resposta | null {
+  const publica = metodo === 'POST' && url.pathname === CHAMADAS;
+  return publica ? { tipo: 'chamada', corpo: PUBLICADA } : null;
+}
+
 function linksDaPagina({ proxima, anterior }: Resposta): Record<string, string> {
   const links = [
     proxima && `<${proxima}>; rel="next"`,
@@ -244,7 +261,8 @@ async function responder(route: Route, adiada: boolean): Promise<void> {
   const pedido = route.request();
   const headers = cabecalhosDeOrigem(pedido);
   if (pedido.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-  const resposta = respostaDe(new URL(pedido.url()), adiada);
+  const url = new URL(pedido.url());
+  const resposta = respostaDaPublicacao(url, pedido.method()) ?? respostaDe(url, adiada);
   if (resposta === null) return route.fulfill({ status: 404, headers });
   await route.fulfill({
     status: pedido.method() === 'POST' ? 201 : 200,
@@ -254,13 +272,13 @@ async function responder(route: Route, adiada: boolean): Promise<void> {
   });
 }
 
-/** Responde às leituras e ao adiamento das chamadas; o resto segue para os serviços no ar. */
+/** Responde às leituras, à publicação e ao adiamento; o resto segue para os serviços no ar. */
 export async function simularApiDasChamadas(page: Page): Promise<void> {
   let adiada = false;
   await page.route(
     (url) => respostaDe(url) !== null,
     async (route) => {
-      adiada ||= route.request().method() === 'POST';
+      adiada ||= route.request().url().endsWith(PRORROGACOES);
       await responder(route, adiada);
     },
   );
