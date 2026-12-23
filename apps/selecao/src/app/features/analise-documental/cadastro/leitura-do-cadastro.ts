@@ -19,10 +19,14 @@ const NAO_ABRIU = 'Não foi possível abrir este cadastro';
 const INSCRITO = 'Quem tem inscrição no processo seletivo não atua na análise dos cadastros dele.';
 const SEM_ACESSO = 'Ele não foi encontrado ou você não tem acesso a ele. Volte à lista da banca.';
 
-function retiradaDaLeitura(problema: ProblemDetails | null): RetiradaDoCadastro | null {
+/** A recusa que diz que a pessoa não pode mais ver o cadastro; nulo nas demais. */
+export function retiradaPorFaltaDeAcesso(
+  problema: ProblemDetails | null,
+  titulo: string,
+): RetiradaDoCadastro | null {
   if (problema?.status !== 403 && problema?.status !== 404) return null;
   const mensagem = problema.code === CODIGO_DE_INSCRITO ? INSCRITO : SEM_ACESSO;
-  return { titulo: NAO_ABRIU, mensagens: [mensagem] };
+  return { titulo, mensagens: [mensagem] };
 }
 
 /** A leitura do cadastro aberto, sua versão e a retirada dos dados quando ele deixa de ser da pessoa. */
@@ -52,7 +56,7 @@ export class LeituraDoCadastro {
   /** O `ETag` da leitura em tela; vazio quando a resposta não o trouxe. */
   readonly etag = computed(() => this.leitura.value()?.headers.get('ETag') ?? '');
   readonly retirada = computed(
-    () => this.retiradaPorRecusa() ?? retiradaDaLeitura(this.leitura.problem()),
+    () => this.retiradaPorRecusa() ?? retiradaPorFaltaDeAcesso(this.leitura.problem(), NAO_ABRIU),
   );
   readonly falha = computed(() => this.mensagemDaFalha());
 
@@ -79,7 +83,7 @@ export class LeituraDoCadastro {
   private mensagemDaFalha(): string | null {
     const problema = this.leitura.problem();
     if (problema) {
-      return retiradaDaLeitura(problema) ? null : this.problemI18n.resolve(problema).title;
+      return this.retirada() ? null : this.problemI18n.resolve(problema).title;
     }
     return this.leitura.error() ? this.problemI18n.semResposta().title : null;
   }

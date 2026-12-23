@@ -9,6 +9,7 @@ import { CadastrosDaBancaApi, type LocalDaBancaDeAvaliacao } from '@uniplus/shar
 import { firstValueFrom } from 'rxjs';
 
 import { ABERTURA_BLOQUEADA, ARQUIVO_NAO_DISPONIVEL } from '../../inscricoes/textos-da-abertura';
+import { LeituraDoCadastro, retiradaPorFaltaDeAcesso } from './leitura-do-cadastro';
 
 export interface ArquivoDoCadastro {
   readonly local: LocalDaBancaDeAvaliacao;
@@ -23,16 +24,14 @@ export interface RecusaDoArquivo {
   readonly podeTentarDeNovo: boolean;
 }
 
+const ARQUIVO_NAO_ENCONTRADO = 'uniplus.selecao.documento_da_inscricao.arquivo_nao_encontrado';
+const FALHA_AO_REGISTRAR = 'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar';
 const TEXTO_DA_RECUSA: Readonly<Record<string, string>> = {
-  'uniplus.selecao.documento_da_inscricao.arquivo_nao_encontrado': ARQUIVO_NAO_DISPONIVEL,
-  'uniplus.selecao.avaliacao.nao_encontrada': 'O cadastro não foi encontrado nesta banca.',
-  'uniplus.auth.impedido_por_inscricao_no_processo':
-    'Quem tem inscrição no processo seletivo não abre os arquivos dele.',
-  'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar':
+  [ARQUIVO_NAO_ENCONTRADO]: ARQUIVO_NAO_DISPONIVEL,
+  [FALHA_AO_REGISTRAR]:
     'Não foi possível registrar o seu acesso ao arquivo, e por isso ele não foi aberto.',
 };
-const FALHA_AO_REGISTRAR = 'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar';
-const SEM_ACESSO = 'Você não tem mais acesso a este cadastro.';
+const CADASTRO_SAIU = 'Este cadastro saiu da tela';
 
 /**
  * A abertura dos arquivos do cadastro, uma por vez. O endereço é pedido a cada abertura e não é
@@ -42,6 +41,7 @@ const SEM_ACESSO = 'Você não tem mais acesso a este cadastro.';
 export class AberturaDoArquivo {
   private readonly api = inject(CadastrosDaBancaApi);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly leitura = inject(LeituraDoCadastro);
   private geracao = 0;
   readonly abrindo = signal<string | null>(null);
   readonly recusa = signal<RecusaDoArquivo | null>(null);
@@ -92,11 +92,18 @@ export class AberturaDoArquivo {
     return { arquivoId, mensagem: ABERTURA_BLOQUEADA, podeTentarDeNovo: true };
   }
 
-  private recusaDe(arquivoId: string, problema: ProblemDetails): RecusaDoArquivo {
-    const semAcesso = problema.status === 404 ? SEM_ACESSO : null;
-    const mensagem =
-      TEXTO_DA_RECUSA[problema.code] ?? semAcesso ?? this.problemI18n.resolve(problema).title;
+  private recusaDe(arquivoId: string, problema: ProblemDetails): RecusaDoArquivo | null {
+    if (this.tirouOCadastro(problema)) return null;
+    const mensagem = TEXTO_DA_RECUSA[problema.code] ?? this.problemI18n.resolve(problema).title;
     const podeTentarDeNovo = problema.code === FALHA_AO_REGISTRAR || problema.status >= 500;
     return { arquivoId, mensagem, podeTentarDeNovo };
+  }
+
+  /** Perdido o acesso ao cadastro, os dados dele não ficam na tela. */
+  private tirouOCadastro(problema: ProblemDetails): boolean {
+    if (problema.code === ARQUIVO_NAO_ENCONTRADO) return false;
+    const retirada = retiradaPorFaltaDeAcesso(problema, CADASTRO_SAIU);
+    if (retirada) this.leitura.retirar(retirada);
+    return retirada !== null;
   }
 }

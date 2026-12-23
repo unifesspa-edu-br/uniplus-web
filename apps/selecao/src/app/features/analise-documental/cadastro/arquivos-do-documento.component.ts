@@ -33,6 +33,7 @@ let semente = 0;
               {{ tamanho(arquivo.tamanhoBytes) }})</span
             >
             <button
+              #botaoDeAbrir
               type="button"
               class="btn btn--secondary btn--sm"
               [attr.aria-label]="'Abrir ' + arquivo.rotulo + ' de ' + documento()"
@@ -53,7 +54,7 @@ let semente = 0;
                     <button
                       type="button"
                       class="btn btn--secondary btn--sm"
-                      (click)="abrir(arquivo.arquivoId)"
+                      (click)="botaoDeAbrir.focus(); abrir(arquivo.arquivoId)"
                     >
                       Tentar de novo
                     </button>

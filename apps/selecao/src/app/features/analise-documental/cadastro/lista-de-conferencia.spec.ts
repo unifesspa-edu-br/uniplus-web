@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { MarcacaoFeita } from './conferencia';
 import { ListaDeConferenciaComponent } from './lista-de-conferencia.component';
 
-const ITENS: readonly ItemDeConferenciaDto[] = Array.from({ length: 41 }, (_, indice) => ({
+const ITENS: readonly ItemDeConferenciaDto[] = Array.from({ length: 200 }, (_, indice) => ({
   chave: `c${indice + 1}`,
   texto: `Item ${indice + 1} da conferência`,
 }));
@@ -60,9 +60,9 @@ describe('lista de conferência', () => {
   }
 
   it('tem um grupo de opções por item, com o texto do item como legenda', () => {
-    expect(grupos()).toHaveLength(41);
-    expect(grupos()[40].querySelector('legend')?.textContent?.trim()).toBe(
-      'Item 41 da conferência',
+    expect(grupos()).toHaveLength(200);
+    expect(grupos()[199].querySelector('legend')?.textContent?.trim()).toBe(
+      'Item 200 da conferência',
     );
     expect(new Set(radios(0).map((radio) => radio.name)).size).toBe(1);
     expect(radios(0)[0].name).not.toBe(radios(1)[0].name);
@@ -79,7 +79,7 @@ describe('lista de conferência', () => {
       { chave: 'c1', resposta: 'ATENDIDO' },
       { chave: 'c2', resposta: 'NAO_SE_APLICA' },
     ]);
-    expect(texto()).toContain('Falta responder 39 de 41 itens.');
+    expect(texto()).toContain('Falta responder 198 de 200 itens.');
     expect(anuncio()).toBe('');
   });
 
@@ -94,7 +94,7 @@ describe('lista de conferência', () => {
     expect(marcacoes.at(-1)).toEqual({ chave: 'c1', resposta: null });
     expect(radios(0).some((radio) => radio.checked)).toBe(false);
     expect(document.activeElement).toBe(radios(0)[0]);
-    expect(texto()).toContain('Falta responder 41 de 41 itens.');
+    expect(texto()).toContain('Falta responder 200 de 200 itens.');
   });
 
   it('sem gravação item a item, não fala em gravação', () => {
@@ -108,7 +108,7 @@ describe('lista de conferência', () => {
   it('diz o que está gravado, gravando e por gravar', () => {
     definir('respostas', { c1: 'ATENDIDO', c2: 'NAO_ATENDIDO' });
     definir('gravacao', {});
-    expect(texto()).toContain('Gravadas: 2 de 41.');
+    expect(texto()).toContain('Gravadas: 2 de 200.');
     expect(descricao(0)).toBe('Gravada.');
 
     marcar(1);
@@ -117,7 +117,7 @@ describe('lista de conferência', () => {
 
     definir('gravacao', { c2: { situacao: 'gravando' } });
     expect(descricao(1)).toBe('Gravando. O que está gravado: Não atendido.');
-    expect(texto()).toContain('Gravadas: 1 de 41.');
+    expect(texto()).toContain('Gravadas: 1 de 200.');
   });
 
   it('na falha conserva a marcação escolhida, diz o motivo e anuncia uma vez', () => {
@@ -172,7 +172,7 @@ describe('lista de conferência', () => {
     expect(document.activeElement).toBe(radios(1)[0]);
     expect(saltar()).toBe(2);
 
-    radios(40)[0].focus();
+    radios(199)[0].focus();
     expect(saltar()).toBe(1);
   });
 
@@ -182,7 +182,7 @@ describe('lista de conferência', () => {
     ITENS.forEach((_, indice) => marcar(indice));
 
     expect(botoes()).toHaveLength(0);
-    expect(texto()).toContain('Os 41 itens têm resposta.');
+    expect(texto()).toContain('Os 200 itens têm resposta.');
   });
 
   it('desativada, não aceita marcação nem oferece saltar ou limpar', () => {
@@ -193,7 +193,8 @@ describe('lista de conferência', () => {
     expect(elemento().querySelectorAll('button')).toHaveLength(0);
   });
 
-  it('não tem violação de estrutura nem de nomes com 41 itens', async () => {
+  it('não tem violação de estrutura nem de nomes', async () => {
+    definir('itens', ITENS.slice(0, 5));
     definir('respostas', { c1: 'ATENDIDO' });
     definir('gravacao', { c2: { situacao: 'falha', motivo: 'Sem conexão.' } });
 

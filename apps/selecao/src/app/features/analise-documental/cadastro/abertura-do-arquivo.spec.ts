@@ -58,22 +58,30 @@ describe('abertura dos arquivos do cadastro', () => {
     await tela.assentar();
   });
 
+  it('o arquivo que não está disponível é dito junto dele, e o cadastro fica', async () => {
+    await tela.clicar(NOME);
+
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 404, {
+      code: 'uniplus.selecao.documento_da_inscricao.arquivo_nao_encontrado',
+    });
+
+    expect(tela.documento('Comprovante de renda').textContent).toContain('Arquivo não disponível');
+    expect(tela.texto()).not.toContain('Tentar de novo');
+    expect(aba.close).toHaveBeenCalled();
+  });
+
   it.each([
-    [
-      404,
-      'uniplus.selecao.documento_da_inscricao.arquivo_nao_encontrado',
-      'Arquivo não disponível',
-    ],
-    [404, 'uniplus.selecao.avaliacao.nao_encontrada', 'O cadastro não foi encontrado nesta banca.'],
-    [404, 'uniplus.recurso.nao_encontrado', 'Você não tem mais acesso a este cadastro.'],
-    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', 'não abre os arquivos dele'],
-  ])('a recusa %s %s é dita junto do arquivo', async (status, code, esperado) => {
+    [404, 'uniplus.selecao.avaliacao.nao_encontrada', 'não foi encontrado ou você não tem acesso'],
+    [404, 'uniplus.recurso.nao_encontrado', 'não foi encontrado ou você não tem acesso'],
+    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', 'não atua na análise'],
+  ])('na recusa %s %s os dados do cadastro saem da tela', async (status, code, esperado) => {
     await tela.clicar(NOME);
 
     await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), status, { code });
 
-    expect(tela.documento('Comprovante de renda').textContent).toContain(esperado);
-    expect(tela.texto()).not.toContain('Tentar de novo');
+    expect(tela.texto()).toContain('Este cadastro saiu da tela');
+    expect(tela.texto()).toContain(esperado);
+    expect(tela.texto()).not.toContain('Comprovante de renda');
     expect(aba.close).toHaveBeenCalled();
   });
 
@@ -85,6 +93,7 @@ describe('abertura dos arquivos do cadastro', () => {
 
     expect(tela.texto()).toContain('Não foi possível registrar o seu acesso ao arquivo');
     await tela.clicar('Tentar de novo');
+    expect(document.activeElement).toBe(tela.botao(NOME));
     entregar();
     await tela.assentar();
     expect(aba.location.href).toBe(ENDERECO);
