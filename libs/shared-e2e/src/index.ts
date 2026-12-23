@@ -121,3 +121,4 @@ export {
   referenciaDoConviteDaPersona,
 } from './lib/convite-de-assinante';
 export type { BuscaDoConvite } from './lib/convite-de-assinante';
+export { prepararSeletorDeArquivo } from './lib/seletor-de-arquivo';

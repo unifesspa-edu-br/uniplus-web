@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { expect, test, type FileChooser, type Page } from '@playwright/test';
-import { prepararSeletorDeArquivo } from '../support/seletor-de-arquivo';
+import { prepararSeletorDeArquivo } from '@uniplus/shared-e2e';
 
 test('registra o ouvinte imediatamente ao preparar o seletor', () => {
   const pagina = new EventEmitter();
