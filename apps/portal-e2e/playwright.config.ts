@@ -116,7 +116,12 @@ export default defineConfig({
     trace: process.env['E2E_REGISTRO_DETALHADO'] === '1' ? 'on' : 'off',
   },
   webServer: {
-    command: 'npx nx run portal:serve',
+    /**
+     * Sem a troca de módulos a quente: com ela o Angular baixa junto com a aplicação o que só
+     * deveria baixar quando usado, e o teste que corta o download da janela do termo impede o
+     * Portal de abrir. A versão empacotada não serve: não tem as rotas de demonstração.
+     */
+    command: 'npx nx run portal:serve --hmr=false',
     url: 'http://localhost:4202',
     reuseExistingServer: !isGithubActions,
     cwd: workspaceRoot,
