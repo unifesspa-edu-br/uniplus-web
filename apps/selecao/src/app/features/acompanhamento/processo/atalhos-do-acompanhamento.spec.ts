@@ -9,11 +9,12 @@ const com = (status: string) => ({
 });
 const NADA: PermissoesDosAtalhos = {
   configurar: false,
+  publicacoes: false,
   notasDoEnem: false,
   conflitosDoInep: false,
   decisoesDaHomologacao: [],
 };
-const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true };
+const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true, publicacoes: true };
 const NOTAS: PermissoesDosAtalhos = { ...NADA, notasDoEnem: true };
 const rotulos = (status: string, pode: PermissoesDosAtalhos) =>
   atalhosDoAcompanhamento(com(status), pode).map((a) => a.rotulo);
@@ -99,7 +100,7 @@ describe('atalhosDoAcompanhamento', () => {
   });
 
   it('com as duas, mantém editar e publicações e acrescenta as notas do ENEM por último', () => {
-    const pode = { ...NADA, configurar: true, notasDoEnem: true };
+    const pode = { ...CONFIGURAR, notasDoEnem: true };
     expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode).map((a) => a.destino)).toEqual([
       ['/processo-seletivo', 'p1'],
       ['/processo-seletivo', 'p1', 'publicacoes'],
