@@ -1,0 +1,57 @@
+<div class="page-header page-header--form">
+  <a class="btn btn--tertiary btn--sm btn--rect cfg-voltar" routerLink="/listas-de-conferencia">
+    <i class="pi pi-chevron-left" aria-hidden="true"></i>
+    Voltar à lista
+  </a>
+  <div class="page-header__content">
+    <h1 id="cfg-lista-titulo" class="page-header__title" tabindex="-1">
+      @if (criacao) { Nova lista de conferência } @else { {{ store.lista()?.nome ?? 'Lista de
+      conferência' }} }
+    </h1>
+    @if (store.lista(); as lista) {
+    <p class="page-header__desc">
+      <code>{{ lista.codigo }}</code>
+      <ui-tag [variant]="lista.ativo ? 'success' : 'neutral'"
+        >{{ lista.ativo ? 'Ativa' : 'Desativada' }}</ui-tag
+      >
+    </p>
+    }
+  </div>
+</div>
+
+<ui-falha-de-leitura titulo="Não foi possível carregar a lista" [leitura]="leitura" />
+<ui-falha-de-leitura
+  variante="warning"
+  titulo="Catálogo de dados não carregado"
+  [leitura]="leituraDoCatalogo"
+/>
+
+@if (store.lista()?.ativo === false) {
+<ui-alert variant="warning" heading="Esta lista está desativada">
+  Ela não pode ser escolhida para uma análise, e salvar não a reativa. Para reativar, use a
+  listagem.
+</ui-alert>
+} @if (store.temCondicoes()) {
+<ui-alert variant="warning" heading="Esta lista tem item com condição">
+  Lista com item condicional ainda não pode ser escolhida para uma análise. As condições gravadas
+  são mantidas; criá-las ou alterá-las ainda não é possível.
+</ui-alert>
+} @if (store.naoEncontrada()) {
+<ui-alert variant="danger" heading="Lista não encontrada">
+  Volte à lista para escolher outra.
+</ui-alert>
+} @else if (!criacao && store.lista() === null) { @if (store.carregando()) {
+<div class="cfg-form__loading">
+  <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando a lista...
+</div>
+} } @else if (manter()) {
+<cfg-formulario-da-lista
+  [lista]="store.lista()"
+  [salvando]="gravacao.salvando() || store.carregando()"
+  [erroGeral]="gravacao.erroGeral()"
+  [dados]="store.dados()"
+  (salvar)="salvar()"
+/>
+} @else if (store.lista(); as lista) {
+<cfg-consulta-da-lista [lista]="lista" [dados]="store.dados()" />
+}

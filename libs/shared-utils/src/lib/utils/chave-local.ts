@@ -22,6 +22,11 @@ export function formatoDaChaveValido(chave: string): boolean {
   return chave.length <= TAMANHO_MAXIMO_DA_CHAVE && FORMATO_DA_CHAVE.test(chave);
 }
 
+/** Explica a quem preenche o formato que {@link formatoDaChaveValido} confere. */
+export function textoDoFormatoDaChave(): string {
+  return `Use letras minúsculas sem acento, algarismos e sublinhado entre as palavras, começando por letra, até ${TAMANHO_MAXIMO_DA_CHAVE} caracteres.`;
+}
+
 /**
  * Forma a chave local de uma parte nova: o prefixo, um sublinhado e o texto sem acento, em
  * minúsculas, com o que não é letra ou dígito virando um só sublinhado. O prefixo não se repete
