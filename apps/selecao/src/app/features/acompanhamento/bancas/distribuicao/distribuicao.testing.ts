@@ -1,8 +1,8 @@
 import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { ModoDeDistribuicaoCodigo, TipoDeBancaCodigo } from '@uniplus/shared-data/selecao';
 import type {
   AnaliseComBancasDto,
-  ModoDeDistribuicaoCodigo,
   ModoDeDistribuicaoDaAnaliseDto,
   ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
@@ -39,6 +39,10 @@ function faseComBanca(organizadaEmChamadas: boolean) {
   };
 }
 
+export function bancaDaAnalise(bancaId: string, numero: number) {
+  return { bancaId, numero, prontaParaReceber: true, integrantes: [] };
+}
+
 /** Um processo publicado com uma fase organizada em chamadas, com banca na fase e na etapa. */
 export function processoComChamadas(organizadaEmChamadas = true): ProcessoSeletivoDto {
   return {
@@ -51,15 +55,18 @@ export function processoComChamadas(organizadaEmChamadas = true): ProcessoSeleti
 
 const ANALISE_SEM_DEFINICAO: AnaliseComBancasDto = {
   bancaDeclaradaId: BANCA_DA_FASE,
+  podeAlterar: true,
   etapaId: null,
   rotulo: 'Banca de heteroidentificação',
-  tipo: { codigo: 'BANCA_HETEROIDENTIFICACAO', rotulo: 'Heteroidentificação' },
+  tipo: { codigo: TipoDeBancaCodigo.BANCA_HETEROIDENTIFICACAO, rotulo: 'Heteroidentificação' },
   modalidades: ['LB_PPI', 'LI_PPI'],
-  bancas: [
-    { bancaId: 'banca-1', numero: 1 },
-    { bancaId: 'banca-2', numero: 2 },
-  ],
-  formaDeEncaminhamento: { forma: comRotulo('MANUAL'), definida: false, etag: '"0"', aviso: AVISO },
+  bancas: [bancaDaAnalise('banca-1', 1), bancaDaAnalise('banca-2', 2)],
+  formaDeEncaminhamento: {
+    forma: comRotulo(ModoDeDistribuicaoCodigo.MANUAL),
+    definida: false,
+    etag: '"0"',
+    aviso: AVISO,
+  },
 };
 
 export function analise(extra: Partial<AnaliseComBancasDto> = {}): AnaliseComBancasDto {
@@ -125,10 +132,9 @@ export function clicarSemEsperar(fixture: ComponentFixture<unknown>, texto: stri
 
 export async function montarComAnalises(
   analises: readonly AnaliseComBancasDto[] = [analise()],
-  podeAlterar = true,
 ): Promise<PainelMontado> {
   const painel = montarPainel();
-  painel.http.expectOne(LISTA).flush({ podeAlterar, analises });
+  painel.http.expectOne(LISTA).flush({ analises });
   await assentar(painel.fixture);
   return painel;
 }

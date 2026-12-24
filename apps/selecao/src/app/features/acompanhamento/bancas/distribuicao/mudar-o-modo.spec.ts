@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,7 +35,7 @@ describe('Mudar o modo de distribuição', () => {
     await clicarEm('Definir o modo');
   }
 
-  async function confirmar(codigo: 'AUTOMATICA' | 'MANUAL'): Promise<void> {
+  async function confirmar(codigo: ModoDeDistribuicaoCodigo): Promise<void> {
     await escolherModo(painel.fixture, codigo);
     await clicarEm('Confirmar');
   }
@@ -44,7 +45,7 @@ describe('Mudar o modo de distribuição', () => {
 
     expect(tela()).toContain('Quem já foi encaminhado continua na mesma banca.');
     expect(tela()).not.toContain('são distribuídas em até 1 hora');
-    await escolherModo(painel.fixture, 'AUTOMATICA');
+    await escolherModo(painel.fixture, ModoDeDistribuicaoCodigo.AUTOMATICA);
     expect(tela()).toContain('As pessoas que esperam a indicação são distribuídas em até 1 hora.');
   });
 
@@ -61,11 +62,11 @@ describe('Mudar o modo de distribuição', () => {
     await abrir();
     const sucesso = vi.spyOn(TestBed.inject(NotificationService), 'success');
 
-    await confirmar('MANUAL');
+    await confirmar(ModoDeDistribuicaoCodigo.MANUAL);
     const pedido = pedidoDeGravacao();
     expect(pedido.request.headers.get('If-Match')).toBe('"0"');
-    expect(pedido.request.body).toEqual({ formaDeEncaminhamento: 'MANUAL' });
-    responderModo(pedido, 'MANUAL', '"1"');
+    expect(pedido.request.body).toEqual({ formaDeEncaminhamento: ModoDeDistribuicaoCodigo.MANUAL });
+    responderModo(pedido, ModoDeDistribuicaoCodigo.MANUAL, '"1"');
     await assentarTela();
 
     expect(sucesso).toHaveBeenCalledWith('Modo de distribuição: Manual');
@@ -74,8 +75,10 @@ describe('Mudar o modo de distribuição', () => {
   });
 
   it('não envia o modo que já está em vigor', async () => {
-    painel = await montarComAnalises([analise({ formaDeEncaminhamento: definida('MANUAL') })]);
-    responderModo(painel.http.expectOne(MODO), 'MANUAL', '"1"');
+    painel = await montarComAnalises([
+      analise({ formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.MANUAL) }),
+    ]);
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.MANUAL, '"1"');
     await assentarTela();
 
     await clicarEm('Mudar o modo');
@@ -87,11 +90,11 @@ describe('Mudar o modo de distribuição', () => {
 
   it('com a revisão desatualizada, lê de novo, mostra o modo e só grava com nova confirmação', async () => {
     await abrir();
-    await confirmar('MANUAL');
+    await confirmar(ModoDeDistribuicaoCodigo.MANUAL);
 
     recusar(pedidoDeGravacao(), 412, [DESATUALIZADA]);
     await assentarTela();
-    responderModo(painel.http.expectOne(MODO), 'AUTOMATICA', '"2"');
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.AUTOMATICA, '"2"');
     await assentarTela();
 
     expect(tela()).toContain('O modo foi alterado por outra pessoa');
@@ -103,11 +106,11 @@ describe('Mudar o modo de distribuição', () => {
   it('sem resposta, avisa que o modo já vale quando a releitura mostra o escolhido', async () => {
     await abrir();
     const sucesso = vi.spyOn(TestBed.inject(NotificationService), 'success');
-    await confirmar('AUTOMATICA');
+    await confirmar(ModoDeDistribuicaoCodigo.AUTOMATICA);
 
     pedidoDeGravacao().error(new ProgressEvent('error'));
     await assentarTela();
-    responderModo(painel.http.expectOne(MODO), 'AUTOMATICA', '"1"');
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.AUTOMATICA, '"1"');
     await assentarTela();
 
     expect(sucesso).toHaveBeenCalledWith('O modo «Automático» já está em vigor');
@@ -115,7 +118,7 @@ describe('Mudar o modo de distribuição', () => {
 
   it('sem resposta e sem releitura, só oferece conferir de novo', async () => {
     await abrir();
-    await confirmar('AUTOMATICA');
+    await confirmar(ModoDeDistribuicaoCodigo.AUTOMATICA);
     pedidoDeGravacao().error(new ProgressEvent('error'));
     await assentarTela();
     painel.http.expectOne(MODO).error(new ProgressEvent('error'));
@@ -125,7 +128,7 @@ describe('Mudar o modo de distribuição', () => {
     expect(botoes()).not.toContain('Confirmar');
     await clicarEm('Conferir de novo');
     await clicarEm('Conferir de novo');
-    responderModo(painel.http.expectOne(MODO), 'MANUAL', '"3"');
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.MANUAL, '"3"');
     await assentarTela();
 
     expect(tela()).toContain('Confira o modo em vigor antes de confirmar de novo.');
@@ -135,7 +138,7 @@ describe('Mudar o modo de distribuição', () => {
 
   it('mostra a recusa de quem tem inscrição no processo e mantém o diálogo', async () => {
     await abrir();
-    await confirmar('MANUAL');
+    await confirmar(ModoDeDistribuicaoCodigo.MANUAL);
 
     recusar(pedidoDeGravacao(), 403, ['uniplus.auth.impedido_por_inscricao_no_processo']);
     await assentarTela();
@@ -146,7 +149,7 @@ describe('Mudar o modo de distribuição', () => {
 
   it('põe junto da escolha a recusa do modo informado', async () => {
     await abrir();
-    await confirmar('MANUAL');
+    await confirmar(ModoDeDistribuicaoCodigo.MANUAL);
 
     recusar(pedidoDeGravacao(), 422, ['uniplus.selecao.forma_de_encaminhamento.invalida']);
     await assentarTela();

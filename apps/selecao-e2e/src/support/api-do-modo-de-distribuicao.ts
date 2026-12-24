@@ -53,20 +53,23 @@ function emVigor(servidor: ServidorDoModo) {
   return { forma: comRotulo(modo), definida, aviso: definida ? null : AVISO_SEM_MODO };
 }
 
+const DUAS_BANCAS = [
+  { bancaId: 'banca-1', numero: 1 },
+  { bancaId: 'banca-2', numero: 2 },
+];
+
 function analises(servidor: ServidorDoModo) {
   const analise = {
     bancaDeclaradaId: ID_DA_BANCA,
+    podeAlterar: true,
     etapaId: null,
     rotulo: 'Banca de heteroidentificação',
     tipo: { codigo: 'BANCA_HETEROIDENTIFICACAO', rotulo: 'Heteroidentificação' },
     modalidades: ['LB_PPI', 'LI_PPI'],
-    bancas: [
-      { bancaId: 'banca-1', numero: 1 },
-      { bancaId: 'banca-2', numero: 2 },
-    ],
+    bancas: DUAS_BANCAS,
     formaDeEncaminhamento: { ...emVigor(servidor), etag: `"${servidor.revisao}"` },
   };
-  return { podeAlterar: true, analises: [analise] };
+  return { analises: [analise] };
 }
 
 function comHistorico(servidor: ServidorDoModo) {
