@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import type { LinhaDaPessoa } from './linha-da-pessoa';
 
@@ -15,6 +16,7 @@ export interface ColunasDasPessoas {
 @Component({
   selector: 'sel-tabela-das-pessoas',
   standalone: true,
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tabela-das-pessoas.component.html',
   styleUrl: './tabela-das-pessoas.component.css',

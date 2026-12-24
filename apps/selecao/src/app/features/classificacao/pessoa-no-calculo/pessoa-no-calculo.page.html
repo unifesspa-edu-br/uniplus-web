@@ -1,0 +1,75 @@
+<ui-page-header
+  heading="Edições do ENEM da inscrição"
+  description="Cada edição comparada, as notas por área e a que o cálculo usou."
+>
+  <div uiPageActions>
+    <a class="btn btn--tertiary" routerLink="../.." queryParamsHandling="preserve"
+      >Voltar às pessoas do curso</a
+    >
+  </div>
+</ui-page-header>
+
+<ui-estado-da-leitura
+  [leitura]="leitura"
+  naoEncontrada="Detalhe indisponível para esta inscrição"
+/>
+
+@if (vista(); as pessoa) {
+<h2 class="u-h4" id="pessoa-titulo" tabindex="-1">{{ pessoa.titulo }}</h2>
+@if (pessoa.avisos.length > 0) {
+<ui-alert variant="info" heading="Dados que a sua conta não vê">
+  @for (aviso of pessoa.avisos; track aviso) {
+  <p>{{ aviso }}</p>
+  }
+</ui-alert>
+}
+<ui-lista-de-dados variante="em-linha">
+  @for (dado of pessoa.resumo; track dado.rotulo) {
+  <ng-template uiDado [rotulo]="dado.rotulo" [valor]="dado.valor" />
+  }
+</ui-lista-de-dados>
+
+@for (edicao of pessoa.edicoes; track edicao.edicao) {
+<section class="edicao" [attr.aria-labelledby]="'edicao-' + edicao.edicao">
+  <h3 class="form-section__title" [id]="'edicao-' + edicao.edicao">{{ edicao.titulo }}</h3>
+  <ui-lista-de-dados variante="em-linha">
+    @for (dado of edicao.dados; track dado.rotulo) {
+    <ng-template uiDado [rotulo]="dado.rotulo" [valor]="dado.valor" />
+    }
+  </ui-lista-de-dados>
+  @if (edicao.eliminacao) {
+  <p>Eliminação nesta edição. {{ edicao.eliminacao }}.</p>
+  } @if (edicao.areas.length > 0) {
+  <div
+    class="table-responsive"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'Notas por área, ENEM ' + edicao.edicao"
+  >
+    <table>
+      <caption class="sr-only">
+        Notas por área, ENEM {{ edicao.edicao }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Área</th>
+          <th scope="col" class="table-responsive__num">Nota</th>
+          <th scope="col">Presença</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (area of edicao.areas; track area.nome) {
+        <tr>
+          <th scope="row" data-label="Área" class="table-responsive__primary">{{ area.nome }}</th>
+          <td data-label="Nota" class="table-responsive__num">{{ area.nota }}</td>
+          <td data-label="Presença">{{ area.presenca }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</section>
+} @empty {
+<ui-empty-state [level]="3" heading="O cálculo não registrou edição do ENEM para esta inscrição" />
+} }
