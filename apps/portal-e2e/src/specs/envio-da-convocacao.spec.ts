@@ -138,6 +138,7 @@ test('o comprovante cabe em 320 px, abre com o CPF mascarado e leva ao envio ant
   await prepararAparelho(page, DURANTE_O_PRAZO);
   await abrirOSegundoComprovante(page);
   await conferirAcessibilidadeELargura(page);
+  await page.getByText('Ver o código completo').click();
   await conferirTelaEstreita(page);
   await conferirLarguraDosCartoes(page);
   await conferirCpfDoTitular(page, PERSONA);

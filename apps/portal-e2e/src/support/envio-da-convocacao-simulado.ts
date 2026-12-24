@@ -93,11 +93,21 @@ export class FormularioQueRecebeEnvios extends FormularioGuardado {
 
 type InscricaoNoComprovante = ComprovanteDaConvocacaoDto['inscricao'];
 
+/** O código de verificação tem 64 caracteres sem espaço: é o que mais força a largura da tela. */
+const DOCUMENTO_COM_ARQUIVO: ComprovanteDaConvocacaoDto['formulario']['documentos'][number] = {
+  nome: 'Histórico escolar',
+  integrante: null,
+  obrigatorio: true,
+  situacao: 'Atendido',
+  consequenciaDoDescumprimento: null,
+  arquivos: [{ formato: 'PDF', tamanhoBytes: 193, hashSha256: '0123456789abcdef'.repeat(4) }],
+};
+
 const { candidato, inscricao, processo, formulario } = comprovanteDaInscricao(false, null);
 const COMPROVANTE: Omit<ComprovanteDaConvocacaoDto, 'inscricao'> = {
   candidato: { ...candidato, cpfMascarado: PERSONA.cpfMascarado, cpfCompleto: PERSONA.cpf },
   processo,
-  formulario,
+  formulario: { ...formulario, documentos: [DOCUMENTO_COM_ARQUIVO] },
   convocacao: {
     convocacaoId: CONVOCACAO_SIMULADA.id,
     faseChave: CONVOCACAO_SIMULADA.faseChave,
