@@ -14,7 +14,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   type ComandoSobreOCadastro,
   type PedidoDeVotoDto,
-  type VotoRegistradoDto,
   SentidoDoMotivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import {
@@ -23,19 +22,18 @@ import {
   SpinnerComponent,
   TextareaComponent,
   levarOFocoARecusa,
-  mensagensDasRecusas,
 } from '@uniplus/shared-ui/components';
 
 import { cadastroDoComando } from '../cadastro/cadastro-do-comando';
 import { comMarcacao, type MarcacaoFeita } from '../cadastro/conferencia';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { ListaDeConferenciaComponent } from '../cadastro/lista-de-conferencia.component';
-import { providenciaDaRecusa } from '../cadastro/providencia-da-recusa';
 import { TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { PreenchimentoDoVoto, pedidoDoVoto, problemasDoVoto } from './preenchimento-do-voto';
-import { TABELA_DA_VOTACAO, errosDaRecusaDoVoto } from './recusas-da-votacao';
+import { errosDaRecusaDoVoto, reagirARecusaDoAto } from './recusas-da-votacao';
+import { avisoDoVoto } from './textos-da-votacao';
 
 export const TITULO_DA_RECUSA_DO_VOTO = 'Não foi possível registrar o voto';
 
@@ -43,13 +41,6 @@ const SENTIDOS: readonly { readonly codigo: SentidoDoMotivoCodigo; readonly rotu
   { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
   { codigo: SentidoDoMotivoCodigo.DESFAVORAVEL, rotulo: 'Desfavorável' },
 ];
-
-function avisoDoVoto(registrado: VotoRegistradoDto | null): string {
-  if (!registrado?.votacaoEncerrada) return 'Voto registrado.';
-  const { numeroDaVotacao, novaVotacao } = registrado;
-  if (novaVotacao === undefined) return 'Voto registrado. A votação foi encerrada.';
-  return `Voto registrado. A votação ${numeroDaVotacao} terminou sem decisão, e a votação ${novaVotacao} está aberta.`;
-}
 
 let semente = 0;
 
@@ -167,6 +158,7 @@ export class FormularioDoVotoComponent {
 
   private async enviar(comando: ComandoSobreOCadastro<PedidoDeVotoDto>): Promise<void> {
     this.tentou.set(false);
+    this.atos.descartarAsRecusasAlemDe(this.atos.voto);
     const desfecho = await this.atos.voto.enviar(comando);
     if (desfecho === null) return;
     // O formulário pode ter saído da tela durante o envio; o desfecho vale mesmo assim.
@@ -186,17 +178,9 @@ export class FormularioDoVotoComponent {
     this.leitura.reler();
   }
 
-  /** A recusa pode ser sinal de que a votação mudou: ela é lida de novo. */
   private reagirARecusa(): void {
+    const leituras = { cadastro: this.leituraDoCadastro, votacao: this.leitura };
     const problema = this.atos.voto.recusa()?.problema;
-    const providencia = problema ? providenciaDaRecusa(problema) : 'nenhuma';
-    if (problema && providencia === 'retirar') {
-      const mensagens = mensagensDasRecusas(problema, TABELA_DA_VOTACAO);
-      this.leituraDoCadastro.retirar({ titulo: TITULO_DA_RECUSA_DO_VOTO, mensagens });
-      return;
-    }
-    this.leitura.reler();
-    if (providencia === 'reler') this.leituraDoCadastro.reler();
-    this.focarOAviso();
+    if (reagirARecusaDoAto(leituras, problema, TITULO_DA_RECUSA_DO_VOTO)) this.focarOAviso();
   }
 }

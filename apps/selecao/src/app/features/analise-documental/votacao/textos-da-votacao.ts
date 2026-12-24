@@ -1,6 +1,8 @@
 import {
   type LugarNaVotacaoDto,
+  type VotacaoEncerradaDto,
   type VotacaoNaListaDto,
+  type VotoRegistradoDto,
   SituacaoDaVotacaoCodigo,
 } from '@uniplus/shared-data/selecao';
 
@@ -24,4 +26,23 @@ export function situacaoNaLista({ situacao, faltam, euVotei }: VotacaoNaListaDto
 export function nomeDoLugar({ funcao, nome, souEu }: LugarNaVotacaoDto): string {
   const quem = nome ? `${funcao.rotulo}: ${nome}` : funcao.rotulo;
   return souEu ? `${quem} (você)` : quem;
+}
+
+export function quantosNaoVotaram(quantidade: number): string {
+  if (quantidade === 0) return 'Todos os integrantes já votaram.';
+  if (quantidade === 1) return '1 integrante ainda não votou.';
+  return `${quantidade} integrantes ainda não votaram.`;
+}
+
+type Encerramento = Pick<VotacaoEncerradaDto, 'numeroDaVotacao' | 'novaVotacao'>;
+
+export function avisoDoEncerramento(encerrada: Encerramento | null): string {
+  if (!encerrada?.novaVotacao) return 'A votação foi encerrada.';
+  const { numeroDaVotacao, novaVotacao } = encerrada;
+  return `A votação ${numeroDaVotacao} terminou sem decisão, e a votação ${novaVotacao} está aberta.`;
+}
+
+export function avisoDoVoto(registrado: VotoRegistradoDto | null): string {
+  if (!registrado?.votacaoEncerrada) return 'Voto registrado.';
+  return `Voto registrado. ${avisoDoEncerramento(registrado)}`;
 }

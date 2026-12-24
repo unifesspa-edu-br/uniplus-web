@@ -1,42 +1,21 @@
 import type { TestRequest } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
-import {
-  RespostaDaConferenciaCodigo,
-  type VotacaoDto,
-  SentidoDoMotivoCodigo,
-} from '@uniplus/shared-data/selecao';
+import { RespostaDaConferenciaCodigo, SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
-import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
-import { TelaDoCadastro, URL_DO_CADASTRO, cadastroAberto } from '../cadastro/cadastro.testing';
-import { AVISO_DE_SAIDA_DA_VOTACAO, CadastroDaVotacaoPage } from './cadastro-da-votacao.page';
-import { VOTACAO_ABERTA } from './votacao.testing';
+import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
+import { AVISO_DE_SAIDA_DA_VOTACAO } from './cadastro-da-votacao.page';
+import {
+  CADASTRO_EM_VOTACAO,
+  TelaDaVotacao,
+  VOTACAO_ABERTA,
+  comParticipacao,
+} from './votacao.testing';
 
-const URL_DA_VOTACAO = `${URL_DO_CADASTRO}/votacao`;
 const URL_DOS_VOTOS = `${URL_DO_CADASTRO}/votos`;
-const ROTA = convertToParamMap({
-  id: 'p',
-  faseId: 'f',
-  etapaId: 'e',
-  bancaId: 'b',
-  avaliacaoId: 'a1',
-});
-const CADASTRO = cadastroAberto({
-  atribuidaAMim: false,
-  itensDeConferencia: [{ chave: 'c1', texto: 'Documento legível' }],
-});
 const confirmarSaida = vi.fn(() => false);
-
-function comParticipacao(
-  participacao: Partial<VotacaoDto['minhaParticipacao']>,
-  votacao: Partial<VotacaoDto> = {},
-): VotacaoDto {
-  const minhaParticipacao = { ...VOTACAO_ABERTA.minhaParticipacao, ...participacao };
-  return { ...VOTACAO_ABERTA, ...votacao, minhaParticipacao };
-}
 
 const COM_MEU_VOTO = comParticipacao({
   meuVoto: {
@@ -47,27 +26,16 @@ const COM_MEU_VOTO = comParticipacao({
 });
 
 describe('CadastroDaVotacaoPage: voto', () => {
-  let tela: TelaDoCadastro<CadastroDaVotacaoPage>;
+  let tela: TelaDaVotacao;
 
   beforeEach(() => {
     confirmarSaida.mockClear();
-    tela = new TelaDoCadastro(CadastroDaVotacaoPage, () => CADASTRO, [
-      { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+    tela = new TelaDaVotacao([
       { provide: ConfirmacaoDeSaida, useValue: { confirmar: confirmarSaida } },
     ]);
   });
 
   afterEach(() => tela.desmontar());
-
-  function pedidoDaVotacao(): TestRequest {
-    return tela.http.expectOne(URL_DA_VOTACAO);
-  }
-
-  async function abrirCom(votacao: VotacaoDto, cadastro = CADASTRO): Promise<void> {
-    await tela.assentar();
-    pedidoDaVotacao().flush(votacao);
-    await tela.responder(cadastro);
-  }
 
   async function escolher(seletor: string): Promise<void> {
     tela.um<HTMLInputElement>(seletor).click();
@@ -86,13 +54,8 @@ describe('CadastroDaVotacaoPage: voto', () => {
     await tela.assentar();
   }
 
-  async function reler(votacao: VotacaoDto): Promise<void> {
-    pedidoDaVotacao().flush(votacao);
-    await tela.assentar();
-  }
-
   it('registra o voto com a versão vista e relê o cadastro e a votação', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await desfavoravel();
     await atendido();
     await tela.escrever(observacao(), '  Não confere.  ');
@@ -108,14 +71,14 @@ describe('CadastroDaVotacaoPage: voto', () => {
     });
     await aceitar(pedido);
 
-    await tela.responder(CADASTRO);
-    await reler(COM_MEU_VOTO);
+    await tela.responder(CADASTRO_EM_VOTACAO);
+    await tela.responderVotacao(COM_MEU_VOTO);
     expect(tela.texto()).toContain('Voto registrado.');
     expect(tela.botao('Alterar voto')).toBeDefined();
   });
 
   it('sem lista de conferência, a tela avisa e aceita o voto sem marcações', async () => {
-    await abrirCom(VOTACAO_ABERTA, { ...CADASTRO, itensDeConferencia: [] });
+    await tela.abrirCom(VOTACAO_ABERTA, { ...CADASTRO_EM_VOTACAO, itensDeConferencia: [] });
     expect(tela.texto()).toContain('Análise sem lista de conferência.');
     await favoravel();
     await observar();
@@ -126,7 +89,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
   });
 
   it('sem sentido e com item sem marcação, aponta os dois e não envia', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
 
     await tela.clicar('Registrar voto');
 
@@ -139,7 +102,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
   });
 
   it('quem já votou altera o voto a partir do registrado, com a observação já registrada', async () => {
-    await abrirCom(COM_MEU_VOTO);
+    await tela.abrirCom(COM_MEU_VOTO);
     expect(tela.um<HTMLInputElement>('input[value="FAVORAVEL"]').checked).toBe(true);
     await desfavoravel();
 
@@ -153,8 +116,12 @@ describe('CadastroDaVotacaoPage: voto', () => {
     });
     await aceitar(pedido, { votacaoEncerrada: true, novaVotacao: 2 });
 
-    await tela.responder(CADASTRO);
-    await reler({ ...VOTACAO_ABERTA, numeroDaVotacao: 2, votacaoAnteriorSemDecisao: 1 });
+    await tela.responder(CADASTRO_EM_VOTACAO);
+    await tela.responderVotacao({
+      ...VOTACAO_ABERTA,
+      numeroDaVotacao: 2,
+      votacaoAnteriorSemDecisao: 1,
+    });
     expect(tela.texto()).toContain('A votação 1 terminou sem decisão, e a votação 2 está aberta.');
     expect(tela.um<HTMLInputElement>('input[value="DESFAVORAVEL"]').checked).toBe(false);
   });
@@ -163,14 +130,14 @@ describe('CadastroDaVotacaoPage: voto', () => {
     ['ausente', {}],
     ['nulo', { meuVoto: null }],
   ])('avisa antes do voto que encerra a votação, com o próprio voto %s', async (_, voto) => {
-    await abrirCom({ ...comParticipacao(voto), encerraSozinha: true });
+    await tela.abrirCom({ ...comParticipacao(voto), encerraSozinha: true });
 
     expect(tela.texto()).toContain('Este é o último voto que falta');
   });
 
   it('sem poder votar, diz o motivo e não oferece o formulário', async () => {
     const mensagem = 'Você não vota nesta avaliação.';
-    await abrirCom(
+    await tela.abrirCom(
       comParticipacao({
         podeVotar: false,
         impedimentosDoVoto: [{ codigo: 'uniplus.selecao.votacao.sem_lugar', mensagem }],
@@ -183,7 +150,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
 
   it('depois de uma recusa, mostra o motivo e relê a votação e o cadastro', async () => {
     const mensagem = 'O voto deste lugar da banca já foi registrado por outra pessoa.';
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await favoravel();
     await atendido();
     await tela.escrever(observacao(), 'Minha conferência.');
@@ -193,8 +160,8 @@ describe('CadastroDaVotacaoPage: voto', () => {
       code: 'uniplus.selecao.votacao.lugar_ja_votou',
       detail: mensagem,
     });
-    await reler(comParticipacao({ podeVotar: false }));
-    await tela.responder(CADASTRO);
+    await tela.responderVotacao(comParticipacao({ podeVotar: false }));
+    await tela.responder(CADASTRO_EM_VOTACAO);
 
     expect(tela.texto()).toContain(mensagem);
     expect(tela.todos('sel-formulario-do-voto')).toHaveLength(0);
@@ -202,7 +169,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
   });
 
   it('sem observação, ou só com espaços, não envia e indica o campo', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await favoravel();
     await atendido();
     await tela.escrever(observacao(), '   ');
@@ -217,7 +184,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
   });
 
   it('leva a recusa de um campo para junto dele', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await favoravel();
     await atendido();
     await observar();
@@ -228,7 +195,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
         { code: 'uniplus.validacao.tamanho', field: 'observacao', message: 'Texto longo demais.' },
       ],
     });
-    await reler(VOTACAO_ABERTA);
+    await tela.responderVotacao(VOTACAO_ABERTA);
 
     expect(tela.um('sel-formulario-do-voto ui-textarea .field__error').textContent).toContain(
       'Texto longo demais.',
@@ -236,7 +203,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
   });
 
   it('sem confirmação, trava os campos e repete o mesmo envio com a mesma chave', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await favoravel();
     await atendido();
     await observar();
@@ -254,12 +221,12 @@ describe('CadastroDaVotacaoPage: voto', () => {
       primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
     );
     await aceitar(repetido);
-    await tela.responder(CADASTRO);
-    await reler(COM_MEU_VOTO);
+    await tela.responder(CADASTRO_EM_VOTACAO);
+    await tela.responderVotacao(COM_MEU_VOTO);
   });
 
   it('aceito depois de o formulário sair da tela, o voto ainda é confirmado', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await favoravel();
     await atendido();
     await observar();
@@ -267,30 +234,45 @@ describe('CadastroDaVotacaoPage: voto', () => {
     const pedido = tela.http.expectOne(URL_DOS_VOTOS);
 
     await tela.clicar('Atualizar votação');
-    await tela.recusar(pedidoDaVotacao(), 500, {});
+    await tela.recusar(tela.pedidoDaVotacao(), 500, {});
     expect(tela.todos('sel-formulario-do-voto')).toHaveLength(0);
     await aceitar(pedido);
 
-    await tela.responder(CADASTRO);
-    await reler(COM_MEU_VOTO);
+    await tela.responder(CADASTRO_EM_VOTACAO);
+    await tela.responderVotacao(COM_MEU_VOTO);
     expect(tela.texto()).toContain('Voto registrado.');
     expect(tela.um<HTMLInputElement>('input[value="FAVORAVEL"]').checked).toBe(true);
   });
 
   it('quando abre outra votação, conserva o preenchido e avisa', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await desfavoravel();
 
     await tela.clicar('Atualizar votação');
-    await reler({ ...VOTACAO_ABERTA, numeroDaVotacao: 2, votacaoAnteriorSemDecisao: 1 });
+    await tela.responderVotacao({
+      ...VOTACAO_ABERTA,
+      numeroDaVotacao: 2,
+      votacaoAnteriorSemDecisao: 1,
+    });
 
     expect(tela.texto()).toContain('A votação mudou');
     expect(tela.um<HTMLInputElement>('input[value="DESFAVORAVEL"]').checked).toBe(true);
     tela.http.expectNone(URL_DOS_VOTOS);
   });
 
+  it('desfeito o que preencheu, a votação seguinte não avisa sobre o voto', async () => {
+    await tela.abrirCom(VOTACAO_ABERTA);
+    await tela.escrever(observacao(), 'Rascunho');
+    await tela.escrever(observacao(), '');
+
+    await tela.clicar('Atualizar votação');
+    await tela.responderVotacao({ ...VOTACAO_ABERTA, numeroDaVotacao: 2 });
+
+    expect(tela.texto()).not.toContain('A votação mudou');
+  });
+
   it('pergunta antes de sair só quando há voto preenchido e não enviado', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
 
     await favoravel();
@@ -300,18 +282,18 @@ describe('CadastroDaVotacaoPage: voto', () => {
   });
 
   it('retirado o cadastro, deixa a observação escrita para copiar', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
     await tela.escrever(observacao(), 'Texto que eu não quero perder.');
 
     await tela.clicar('Atualizar votação');
-    await tela.recusar(pedidoDaVotacao(), 404, {});
+    await tela.recusar(tela.pedidoDaVotacao(), 404, {});
 
     expect(tela.texto()).toContain('Não foi possível abrir este cadastro');
     expect(tela.um('sel-voto-nao-enviado').textContent).toContain('Texto que eu não quero perder.');
   });
 
   it('o formulário do voto não tem violação de estrutura nem de nomes', async () => {
-    await abrirCom(VOTACAO_ABERTA);
+    await tela.abrirCom(VOTACAO_ABERTA);
 
     // O jsdom não desenha: o contraste se confere nas folhas de estilo do shared-ui.
     const resultado = await axe.run(tela.elemento, {
