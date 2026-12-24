@@ -3,10 +3,13 @@ import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import type {
   CalculoDaClassificacaoDoItem,
   DetalheDoCalculoDaClassificacao,
+  PessoaDoCalculoDto,
   SituacaoDaClassificacaoDoItem,
+  SituacaoNoCursoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { CORS, problema } from './api-da-unidade-da-fase';
 import { mockarCausasDaPendencia } from './vocabulario-das-causas';
+import { mockarSituacoesNoCurso } from './vocabulario-das-situacoes';
 
 export const PROCESSO_DA_CLASSIFICACAO = '01a0d640-0000-7000-8000-00000000c001';
 export const ITEM_DA_CLASSIFICACAO = '01a0d640-0000-7000-8000-00000000c002';
@@ -104,6 +107,92 @@ const DETALHE = {
   ],
 } as DetalheDoCalculoDaClassificacao;
 
+const AC = { codigo: 'AC', nome: 'Ampla concorrência' };
+
+/** Pessoa fictícia dos casos preparados para a conferência da classificação. */
+const PESSOAS: readonly PessoaDoCalculoDto[] = [
+  {
+    inscricaoId: '01a0d640-0000-7000-8000-00000000c005',
+    numeroInscricao: '2027-000005',
+    nome: 'Marta',
+    opcao: 1,
+    eliminada: false,
+    posicao: 1,
+    notaFinal: 740,
+    notaSemAcrescimo: 740,
+    acrescimoAplicado: false,
+    situacao: {
+      codigo:
+        'CLASSIFICADA' satisfies `${SituacaoNoCursoCodigo}` as SituacaoNoCursoCodigo.CLASSIFICADA,
+      rotulo: 'Classificada',
+    },
+    modalidades: [AC],
+    vaga: { modalidadeDaVaga: AC, modalidadeUtilizada: AC, remanejada: false },
+    colocacoesNaListaDeEspera: [],
+    desempate: null,
+    empateSemCriterio: null,
+    causasDaEliminacao: [],
+  },
+  {
+    inscricaoId: '01a0d640-0000-7000-8000-00000000c006',
+    numeroInscricao: '2027-000030',
+    nome: 'Caio',
+    opcao: 1,
+    eliminada: true,
+    posicao: null,
+    notaFinal: null,
+    notaSemAcrescimo: null,
+    acrescimoAplicado: null,
+    situacao: {
+      codigo: 'ELIMINADA' satisfies `${SituacaoNoCursoCodigo}` as SituacaoNoCursoCodigo.ELIMINADA,
+      rotulo: 'Eliminada',
+    },
+    modalidades: [AC],
+    vaga: null,
+    colocacoesNaListaDeEspera: [],
+    desempate: null,
+    empateSemCriterio: null,
+    causasDaEliminacao: [],
+  },
+];
+
+/** A consulta omite de quem não vê modalidade tudo o que a revelaria. */
+function semOsDadosDeModalidade(pessoa: PessoaDoCalculoDto): Partial<PessoaDoCalculoDto> {
+  const revelam: readonly string[] = [
+    'situacao',
+    'modalidades',
+    'vaga',
+    'colocacoesNaListaDeEspera',
+    'desempate',
+  ];
+  return Object.fromEntries(Object.entries(pessoa).filter(([campo]) => !revelam.includes(campo)));
+}
+
+/** A simulação atende o filtro por situação, como a consulta. */
+function pessoasDaSituacao(situacao: string | null, servidor: ServidorDaClassificacao): unknown {
+  const pessoas = PESSOAS.filter((p) => situacao === null || p.situacao?.codigo === situacao);
+  return servidor.semModalidade ? pessoas.map(semOsDadosDeModalidade) : pessoas;
+}
+
+const NOTAS = [{ area: { codigo: 'REDACAO', rotulo: 'Redação' }, nota: 740, presente: true }];
+
+const EDICAO_USADA = {
+  edicao: '2026',
+  situacao: { codigo: 'VALIDA', rotulo: 'Válida' },
+  valor: 740,
+  valorSemAcrescimo: 740,
+  notasDasAreas: NOTAS,
+  usada: true,
+  motivoDaEscolha: { codigo: 'SO_UMA_EDICAO_VALIDA', rotulo: 'Única edição válida' },
+  areaDoDesempate: null,
+  zeroPorAusencia: false,
+  causas: [],
+};
+
+function detalheDaPessoa(id: string): unknown {
+  return { ...PESSOAS.find((p) => p.inscricaoId === id), edicoes: [EDICAO_USADA] };
+}
+
 function situacao(calculado: boolean): SituacaoDaClassificacaoDoItem {
   return {
     situacao: calculado
@@ -121,12 +210,14 @@ function situacao(calculado: boolean): SituacaoDaClassificacaoDoItem {
 export interface ServidorDaClassificacao {
   /** Com `true`, o pedido de cálculo é recusado com as causas. */
   readonly recusa: boolean;
+  /** Com `true`, a conta não vê modalidade, situação detalhada, vaga, espera nem desempate. */
+  semModalidade: boolean;
   calculado: boolean;
   readonly chavesDosPedidos: string[];
 }
 
 export function novoServidorDaClassificacao(recusa = false): ServidorDaClassificacao {
-  return { recusa, calculado: false, chavesDosPedidos: [] };
+  return { recusa, semModalidade: false, calculado: false, chavesDosPedidos: [] };
 }
 
 function json(corpo: unknown, status = 200, tipo = 'application/json') {
@@ -149,11 +240,16 @@ async function pedirOCalculo(route: Route, servidor: ServidorDaClassificacao): P
 }
 
 function leituraDosCalculos(
-  { pathname: caminho }: URL,
-  { calculado }: ServidorDaClassificacao,
+  { pathname: caminho, searchParams }: URL,
+  servidor: ServidorDaClassificacao,
 ): unknown {
+  const { calculado, semModalidade } = servidor;
   if (caminho.endsWith('/situacao')) return situacao(calculado);
-  if (caminho.endsWith(`/${CALCULO}`)) return DETALHE;
+  if (caminho.endsWith('/pessoas'))
+    return pessoasDaSituacao(searchParams.get('situacao'), servidor);
+  const inscricao = caminho.split('/pessoas/')[1];
+  if (inscricao) return detalheDaPessoa(inscricao);
+  if (caminho.endsWith(`/${CALCULO}`)) return { ...DETALHE, podeVerModalidade: !semModalidade };
   return calculado ? [CALCULADO] : [];
 }
 
@@ -180,6 +276,7 @@ export async function mockarApiDaClassificacao(
     'selecao:classificacao:calcular',
   ]);
   await mockarCausasDaPendencia(page);
+  await mockarSituacoesNoCurso(page);
   await page.route(ROTA_DOS_PREVISTOS, atenderOsPrevistos);
   await page.route(ROTA_DOS_CALCULOS, (route) => atenderOsCalculos(route, servidor));
 }
