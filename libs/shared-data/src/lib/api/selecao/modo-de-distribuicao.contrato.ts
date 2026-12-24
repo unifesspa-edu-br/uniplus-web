@@ -2,64 +2,24 @@
  * O modo de distribuição das pessoas entre as bancas de uma análise: o que a API responde e o que
  * ela recebe. A unidade o define na operação das bancas, fora do edital.
  */
+import type { components } from './schema';
 
-export const ModoDeDistribuicaoCodigo = {
-  AUTOMATICA: 'AUTOMATICA',
-  MANUAL: 'MANUAL',
-} as const;
+export { FormaDeEncaminhamentoCodigo as ModoDeDistribuicaoCodigo } from './schema';
 
-export type ModoDeDistribuicaoCodigo =
-  (typeof ModoDeDistribuicaoCodigo)[keyof typeof ModoDeDistribuicaoCodigo];
-
-export interface ModoComRotulo {
-  readonly codigo: ModoDeDistribuicaoCodigo;
-  readonly rotulo: string;
-}
-
-/** O modo em vigor de uma análise. Sem definição, `aviso` diz o que vale enquanto isso. */
-export interface ModoEmVigor {
-  readonly forma: ModoComRotulo;
-  readonly definida: boolean;
-  readonly aviso: string | null;
-}
-
-export interface BancaDaAnaliseDto {
-  readonly bancaId: string;
-  readonly numero: number;
-}
-
-export interface AnaliseComBancasDto {
-  /** A banca que identifica a análise: é ela que vai na rota do modo. */
-  readonly bancaDeclaradaId: string;
-  readonly etapaId: string | null;
-  readonly rotulo: string;
-  readonly tipo: { readonly codigo: string; readonly rotulo: string };
-  readonly modalidades: readonly string[];
-  readonly bancas: readonly BancaDaAnaliseDto[];
-  readonly formaDeEncaminhamento: ModoEmVigor & { readonly etag: string };
-}
-
-export interface AnalisesComBancasDto {
-  readonly podeAlterar: boolean;
-  readonly analises: readonly AnaliseComBancasDto[];
-}
-
-export interface MudancaDoModoDto {
-  readonly numero: number;
-  readonly formaAnterior: ModoComRotulo | null;
-  readonly forma: ModoComRotulo;
-  readonly definidaEm: string;
-  readonly definidaPorNome: string | null;
-}
+export type ModoComRotulo = components['schemas']['FormaDeEncaminhamento'];
+export type BancaDaAnaliseDto = components['schemas']['BancaDaAnaliseDto'];
+/** `podeAlterar` é de cada análise: a mesma pessoa altera uma e só consulta outra. */
+export type AnaliseComBancasDto = components['schemas']['AnaliseComBancasDto'];
+export type AnalisesComBancasDto = components['schemas']['AnalisesComBancasDto'];
+export type MudancaDoModoDto = components['schemas']['MudancaDaFormaDeEncaminhamentoDto'];
 
 /** O modo de uma análise com o histórico, da mudança mais recente à mais antiga. */
-export interface ModoDeDistribuicaoDaAnaliseDto extends ModoEmVigor {
-  readonly mudancas: readonly MudancaDoModoDto[];
-}
+export type ModoDeDistribuicaoDaAnaliseDto = components['schemas']['FormaDeEncaminhamentoDto'];
 
-export interface PedidoDoModoDeDistribuicao {
-  readonly formaDeEncaminhamento: ModoDeDistribuicaoCodigo;
-}
+/** O modo em vigor. Sem definição, `aviso` diz o que vale enquanto isso. */
+export type ModoEmVigor = Pick<ModoDeDistribuicaoDaAnaliseDto, 'forma' | 'definida' | 'aviso'>;
+
+export type PedidoDoModoDeDistribuicao = components['schemas']['PedidoDeFormaDeEncaminhamento'];
 
 /** A fase do processo publicado cujas análises se consultam. */
 export interface LocalDaFase {

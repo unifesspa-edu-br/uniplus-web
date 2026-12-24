@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { ModoDeDistribuicaoCodigo } from './modo-de-distribuicao.contrato';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -60,11 +61,15 @@ describe('ModoDeDistribuicaoApi', () => {
   });
 
   it('define o modo com a revisão em If-Match e sem chave de idempotência', () => {
-    void firstValueFrom(api.definir(DA_ETAPA, { formaDeEncaminhamento: 'AUTOMATICA' }, '"2"'));
+    void firstValueFrom(
+      api.definir(DA_ETAPA, { formaDeEncaminhamento: ModoDeDistribuicaoCodigo.AUTOMATICA }, '"2"'),
+    );
 
     const pedido = http.expectOne(MODO_DA_ETAPA);
     expect(pedido.request.method).toBe('PUT');
-    expect(pedido.request.body).toEqual({ formaDeEncaminhamento: 'AUTOMATICA' });
+    expect(pedido.request.body).toEqual({
+      formaDeEncaminhamento: ModoDeDistribuicaoCodigo.AUTOMATICA,
+    });
     expect(pedido.request.headers.get('If-Match')).toBe('"2"');
     expect(pedido.request.headers.has('Idempotency-Key')).toBe(false);
   });

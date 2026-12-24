@@ -1,3 +1,4 @@
+import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { assentar, clicar, recusar, textoDe } from '../dialogos.testing';
@@ -13,6 +14,7 @@ import {
   processoComChamadas,
   responderModo,
   type PainelMontado,
+  bancaDaAnalise,
 } from './distribuicao.testing';
 
 describe('DistribuicaoEntreBancasComponent', () => {
@@ -33,7 +35,7 @@ describe('DistribuicaoEntreBancasComponent', () => {
   });
 
   it('oferece a escolha do modo também na análise com uma só banca', async () => {
-    painel = await montarComAnalises([analise({ bancas: [{ bancaId: 'b', numero: 1 }] })]);
+    painel = await montarComAnalises([analise({ bancas: [bancaDaAnalise('b', 1)] })]);
 
     expect(tela()).toContain('Quantidade de bancas: 1');
     expect(tela()).toContain('Definir o modo');
@@ -59,17 +61,24 @@ describe('DistribuicaoEntreBancasComponent', () => {
     expect(tela()).toContain('Modalidades atendidas: LB_Q');
   });
 
-  it('quem só consulta vê o modo sem a ação de mudar', async () => {
-    painel = await montarComAnalises([analise()], false);
+  it('oferece a mudança só na análise que a conta pode alterar', async () => {
+    painel = await montarComAnalises([
+      analise({ podeAlterar: false }),
+      analise({ bancaDeclaradaId: 'outra', rotulo: 'Banca biopsicossocial' }),
+    ]);
 
-    expect(tela()).toContain('Manual');
-    expect(tela()).not.toContain('Definir o modo');
+    const acoes = [...painel.fixture.nativeElement.querySelectorAll('.analise__acao')].map(
+      (botao) => (botao as HTMLElement).textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(acoes).toEqual(['Definir o modo de Banca biopsicossocial']);
   });
 
   it('mostra quem definiu o modo e quando', async () => {
-    painel = await montarComAnalises([analise({ formaDeEncaminhamento: definida('AUTOMATICA') })]);
+    painel = await montarComAnalises([
+      analise({ formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.AUTOMATICA) }),
+    ]);
 
-    responderModo(painel.http.expectOne(MODO), 'AUTOMATICA', '"1"');
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.AUTOMATICA, '"1"');
     await assentar(painel.fixture);
 
     expect(tela()).toContain('Definido por Fernanda Teste em');
@@ -77,7 +86,9 @@ describe('DistribuicaoEntreBancasComponent', () => {
   });
 
   it('sem o histórico, mantém o modo e a ação, e deixa ler quem mudou de novo', async () => {
-    painel = await montarComAnalises([analise({ formaDeEncaminhamento: definida('MANUAL') })]);
+    painel = await montarComAnalises([
+      analise({ formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.MANUAL) }),
+    ]);
     recusar(painel.http.expectOne(MODO), 500);
     await assentar(painel.fixture);
 
@@ -85,13 +96,15 @@ describe('DistribuicaoEntreBancasComponent', () => {
     expect(tela()).toContain('Mudar o modo');
 
     await clicar(painel.fixture, 'Tentar novamente');
-    responderModo(painel.http.expectOne(MODO), 'MANUAL', '"1"');
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.MANUAL, '"1"');
     await assentar(painel.fixture);
     expect(tela()).toContain('Definido por Fernanda Teste em');
   });
 
   it('enquanto lê o modo, o botão diz o motivo e não abre o diálogo', async () => {
-    painel = await montarComAnalises([analise({ formaDeEncaminhamento: definida('MANUAL') })]);
+    painel = await montarComAnalises([
+      analise({ formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.MANUAL) }),
+    ]);
     const raiz = painel.fixture.nativeElement as HTMLElement;
     const botao = raiz.querySelector<HTMLButtonElement>('button.analise__acao');
     const motivo = raiz.querySelector(`#${botao?.getAttribute('aria-describedby')}`);
@@ -101,7 +114,7 @@ describe('DistribuicaoEntreBancasComponent', () => {
     expect(botao?.getAttribute('aria-disabled')).toBe('true');
     expect(motivo?.textContent).toContain('Lendo o modo em vigor');
     expect(raiz.querySelector('dialog[open]')).toBeNull();
-    responderModo(painel.http.expectOne(MODO), 'MANUAL', '"1"');
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.MANUAL, '"1"');
     await assentar(painel.fixture);
     await clicar(painel.fixture, 'Mudar o modo');
     expect(botao?.hasAttribute('aria-disabled')).toBe(false);
@@ -123,7 +136,7 @@ describe('DistribuicaoEntreBancasComponent', () => {
   });
 
   it.each([
-    { status: 404, texto: 'ela não está disponível para a sua conta' },
+    { status: 404, texto: 'para quem consulta as bancas da unidade que cuida delas' },
     { status: 403, texto: 'porque tem inscrição neste processo seletivo' },
   ])('explica a recusa $status sem oferecer nova tentativa', async ({ status, texto }) => {
     painel = montarPainel();
@@ -140,7 +153,7 @@ describe('DistribuicaoEntreBancasComponent', () => {
     await assentar(painel.fixture);
 
     clicarSemEsperar(painel.fixture, 'Tentar novamente');
-    painel.http.expectOne(LISTA).flush({ podeAlterar: false, analises: [analise()] });
+    painel.http.expectOne(LISTA).flush({ analises: [analise()] });
     await assentar(painel.fixture);
 
     expect(tela()).toContain('Banca de heteroidentificação');

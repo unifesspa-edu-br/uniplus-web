@@ -68,7 +68,6 @@ export class DistribuicaoDaFaseComponent {
   );
 
   protected readonly analises = computed(() => this.naTela(this.recurso.data()?.analises ?? []));
-  protected readonly podeAlterar = computed(() => this.recurso.data()?.podeAlterar === true);
 
   private naTela(analises: readonly AnaliseComBancasDto[]): readonly AnaliseNaTela[] {
     return analises.map((analise) => ({

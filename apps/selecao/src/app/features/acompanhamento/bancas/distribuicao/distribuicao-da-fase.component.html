@@ -12,7 +12,7 @@
       <ui-empty-state
         variant="error"
         heading="Distribuição não disponível"
-        description="Não foi possível mostrar a distribuição das pessoas desta fase: ela não está disponível para a sua conta."
+        description="A distribuição das pessoas desta fase não está disponível para a sua conta. Ela aparece para quem consulta as bancas da unidade que cuida delas."
       />
     }
     @case ('acesso-negado') {
@@ -29,7 +29,7 @@
           [analise]="item.analise"
           [etapa]="item.etapa"
           [mostrarModalidades]="item.mostrarModalidades"
-          [podeAlterar]="podeAlterar()"
+          [podeAlterar]="item.analise.podeAlterar"
         />
       } @empty {
         <p>Nenhuma análise desta fase distribui pessoas entre bancas.</p>
