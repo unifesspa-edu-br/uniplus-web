@@ -315,3 +315,4 @@ export { IdentificadoresDaApuracaoApi } from './identificadores-da-apuracao.api'
 export * from './classificacao';
 export * from './confirmacoes-da-importacao-das-notas';
 export * from './convocados-da-avaliacao-biopsicossocial';
+export * from './resultado-preliminar';
