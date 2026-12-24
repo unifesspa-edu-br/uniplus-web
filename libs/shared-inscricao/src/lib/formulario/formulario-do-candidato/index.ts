@@ -89,3 +89,4 @@ export {
   atualizarRecusaDaOcorrencia,
   classificarRecusaDoGrupo,
 } from './caminho-da-recusa-do-grupo';
+export { type PedidoDeCorrecao } from './pedido-de-correcao';

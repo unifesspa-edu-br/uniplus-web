@@ -11,6 +11,7 @@ import {
 
 import { AlertComponent, TagComponent } from '@uniplus/shared-ui/components';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
+import { type PedidoDeCorrecao, PedidoDeCorrecaoComponent } from './pedido-de-correcao';
 import {
   type ArquivoEnviado,
   campoDaExigencia,
@@ -19,7 +20,12 @@ import {
 } from './envio-de-documentos';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
 import { ListaDeDocumentosComponent } from '../lista-de-documentos/lista-de-documentos';
-import { comOMesmoArquivo, focarOCartao, queRecebeOArquivo } from './documento-que-recebe';
+import {
+  cartaoDoDocumento,
+  comOMesmoArquivo,
+  focarOCartao,
+  queRecebeOArquivo,
+} from './documento-que-recebe';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
   type DocumentoNaTela,
@@ -70,6 +76,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
     EnvioDoDocumentoComponent,
     ListaDeDocumentosComponent,
     NgTemplateOutlet,
+    PedidoDeCorrecaoComponent,
     TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -117,8 +124,14 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
     <ng-template #envioDoDocumento let-documento>
       @if (envioDeDocumentos(); as envio) {
         @for (exigida of documento.exigidas; track exigida.chave) {
+          @if (pedidoNoCartao(exigida); as pedido) {
+            <insc-pedido-de-correcao [pedido]="pedido" />
+          }
           @if (exigida.exigenciaDeEnvioId) {
-            <p class="documentos-da-inscricao__de-outro">
+            <p
+              class="documentos-da-inscricao__de-outro"
+              [attr.data-campo]="queRecebe(exigida) ? null : campo(exigida)"
+            >
               @if (correcaoPedida(exigida)) {
                 <ui-tag variant="warning" [id]="idDaCorrecao(exigida)">Correção pedida</ui-tag>
               }
@@ -299,6 +312,9 @@ export class DocumentosDaInscricaoComponent {
   /** O que se pode mudar; sem ela, todo documento segue o que a API permite. */
   readonly permissao = input<PermissaoDeEdicao | null>(null);
 
+  /** O pedido que trouxe a pessoa; aparece no cartão em que o arquivo se troca. */
+  readonly pedidoDeCorrecao = input<PedidoDeCorrecao | null>(null);
+
   /** O prefixo dos ids: dois formulários montados na mesma página não repetem id. */
   readonly idBase = input<string>('inscricao');
 
@@ -324,6 +340,15 @@ export class DocumentosDaInscricaoComponent {
     }
     return porChave;
   });
+
+  private readonly cartaoPedido = computed(() => {
+    const pedido = this.pedidoDeCorrecao();
+    return pedido ? cartaoDoDocumento(pedido.campo, this.exigidasPorChave()) : null;
+  });
+
+  protected pedidoNoCartao(exigida: ExigenciaPedida): PedidoDeCorrecao | null {
+    return this.campo(exigida) === this.cartaoPedido() ? this.pedidoDeCorrecao() : null;
+  }
 
   protected campo(exigida: { exigenciaId: string; ocorrenciaId: string | null }): string {
     return campoDaExigencia(exigida.exigenciaId, exigida.ocorrenciaId);
