@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { mockPermissoesEfetivas, runAxeWcagAA } from '@uniplus/shared-e2e';
 
+import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { isolarDaApi } from '../support/isolar-da-api';
 import { mockarCausasDaPendencia } from '../support/vocabulario-das-causas';
 
@@ -141,6 +142,32 @@ test.describe('Pendências do cálculo da classificação', () => {
       '3 inscrições no total, 1 nesta página',
     );
     expect(pedidos.map((pedido) => pedido.get('cursor'))).toEqual([null, 'SEGUNDA']);
+  });
+
+  test('a causa e as páginas são escolhidas só com o teclado', async ({ page }) => {
+    await simular(page, (parametros) =>
+      parametros.get('cursor') === 'SEGUNDA'
+        ? { corpo: [linha('2027-000103')] }
+        : {
+            corpo: [linha('2027-000101'), linha('2027-000102')],
+            cabecalhos: {
+              'X-Total-Count': '3',
+              Link: '<https://api.invalid/pendencias?cursor=SEGUNDA&direction=next>; rel="next"',
+            },
+          },
+    );
+    await page.goto(TELA);
+    await expect(page.getByText('Escolha uma causa para ver as inscrições')).toBeVisible();
+
+    await tabularAte(page, campoDaCausa(page));
+    await page.keyboard.press('ArrowDown');
+
+    await expect(page).toHaveURL(/causa=[A-Z_]+$/);
+    await expect(linhasDaTabela(page)).toHaveCount(2);
+    await tabularAte(page, page.getByRole('button', { name: 'Próximo' }));
+    await page.keyboard.press('Enter');
+    await expect(linhasDaTabela(page)).toHaveCount(1);
+    await expect(linhasDaTabela(page).first()).toContainText('2027-000103');
   });
 
   test('inscrições ainda abertas: mostra o texto da API, sem lista', async ({ page }) => {
