@@ -12,6 +12,7 @@ import {
 } from '../../acompanhamento/bancas/dialogos.testing';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
 import { EnviosDaDecisao } from './envios-da-decisao';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 const rota = '/api/selecao/processos-seletivos/p/fases/f/bancas/b/decisoes-da-homologacao';
 const recibo = { quantidadeDeDecisoes: 1, decididoEm: '2026-12-18T14:00:00Z' };
@@ -48,7 +49,9 @@ describe('envio incerto do indeferimento', () => {
   }
 
   function configurar(): void {
-    TestBed.configureTestingModule({ providers: [...provedoresDosDialogos(), EnviosDaDecisao] });
+    TestBed.configureTestingModule({
+      providers: [...provedoresDosDialogos(), ATO_DA_HOMOLOGACAO, EnviosDaDecisao],
+    });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(IndeferirDialogComponent);
     fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });

@@ -1,9 +1,6 @@
-import type { ProblemDetails, RecusaDoComando } from '@uniplus/shared-core/http';
-import {
-  mensagensDasRecusas,
-  recusaVista,
-  type TabelaDeRecusas,
-} from '@uniplus/shared-ui/components';
+import type { RecusaDoComando } from '@uniplus/shared-core/http';
+import { recusaVista, type TabelaDeRecusas } from '@uniplus/shared-ui/components';
+import { TEXTO_DO_RESULTADO_JA_PUBLICADO } from '../../parecer-da-banca/recusas-do-ato';
 
 export const TABELA_DE_RECUSAS_DA_DECISAO: TabelaDeRecusas = {
   prefixos: [
@@ -27,7 +24,7 @@ export const TABELA_DE_RECUSAS_DA_DECISAO: TabelaDeRecusas = {
     motivo_nao_aceito: 'O motivo escolhido não pode ser usado nesta fase. Escolha outro.',
     motivo_com_sentido_incompativel:
       'O motivo escolhido não combina com o resultado. No deferimento use motivo favorável; no indeferimento, desfavorável.',
-    resultado_ja_publicado: 'O resultado desta etapa já foi publicado e não aceita novo parecer.',
+    resultado_ja_publicado: TEXTO_DO_RESULTADO_JA_PUBLICADO,
     fase_anterior_nao_concluida:
       'A fase anterior ainda não terminou. O parecer só pode ser registrado depois dela.',
     designacao_mudou:
@@ -41,8 +38,6 @@ export const TABELA_DE_RECUSAS_DA_DECISAO: TabelaDeRecusas = {
     espera_esgotada: 'O sistema está ocupado. Aguarde um instante e tente de novo.',
   },
 };
-export const TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO =
-  'Não sabemos se o parecer foi registrado. Pode repetir: o sistema não registra duas vezes o mesmo pedido. Para conferir, atualize a lista.';
 export const CAMPO_DO_CODIGO_DA_DECISAO: Readonly<Record<string, string>> = {
   motivo_nao_informado: 'motivoId',
   motivo_nao_aceito: 'motivoId',
@@ -51,36 +46,4 @@ export const CAMPO_DO_CODIGO_DA_DECISAO: Readonly<Record<string, string>> = {
 };
 export function recusaDaDecisao(recusa: RecusaDoComando | null) {
   return recusaVista(recusa, CAMPO_DO_CODIGO_DA_DECISAO, TABELA_DE_RECUSAS_DA_DECISAO);
-}
-export function mudouConfiguracao(recusa: RecusaDoComando | null): boolean {
-  const codigos = ['configuracao_mudou', 'designacao_mudou'].map(
-    (codigo) => `uniplus.selecao.ato_da_banca.${codigo}`,
-  );
-  const problema = recusa?.problema;
-  return (
-    !!problema &&
-    (codigos.includes(problema.code) ||
-      !!problema.errors?.some((erro) => codigos.includes(erro.code)))
-  );
-}
-export function posicaoDaInscricao(field: string | undefined): number | null {
-  const indice = /^inscricaoIds\[(\d+)\]$/.exec(field ?? '')?.[1];
-  if (indice === undefined) return null;
-  const posicao = Number(indice);
-  return Number.isSafeInteger(posicao) ? posicao : null;
-}
-export function recusasPorPosicao(
-  problema: ProblemDetails,
-): ReadonlyMap<number, readonly string[]> {
-  const grupos = new Map<number, string[]>();
-  for (const causa of problema.errors ?? []) {
-    const posicao = posicaoDaInscricao(causa.field);
-    if (posicao === null) continue;
-    const mensagens = mensagensDasRecusas(
-      { ...problema, errors: [causa] },
-      TABELA_DE_RECUSAS_DA_DECISAO,
-    );
-    grupos.set(posicao, [...(grupos.get(posicao) ?? []), ...mensagens]);
-  }
-  return grupos;
 }

@@ -1,4 +1,6 @@
-import type { RazaoDaIndisponibilidade } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import type { RazaoDaIndisponibilidade } from '../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+
+export const TEXTO_CARREGANDO_DOS_MOTIVOS = 'Aguarde o carregamento dos motivos terminar.';
 
 export interface EstadoDasRazoesDoParecer {
   enviando: () => boolean;

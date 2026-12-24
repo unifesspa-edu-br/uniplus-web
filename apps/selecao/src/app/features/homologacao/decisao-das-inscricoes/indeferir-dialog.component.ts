@@ -40,16 +40,16 @@ import {
   identificadoresDasRazoes,
   razoesDoBotaoDoParecer,
   razoesDoCampoDoParecer,
-} from './razoes-do-parecer';
-import { TEXTO_CARREGANDO_DOS_MOTIVOS } from './textos-da-indisponibilidade-da-decisao';
+  TEXTO_CARREGANDO_DOS_MOTIVOS,
+} from '../../parecer-da-banca/razoes-do-parecer';
 import { identificacaoDaInscricao, type InscricaoADecidir } from './inscricao-a-decidir';
-import { MotivosDaHomologacao } from './motivos-da-homologacao';
+import { MotivosDoParecer } from '../../parecer-da-banca/motivos-do-parecer';
 import { EnviosDaDecisao, type RetidoDaDecisao } from './envios-da-decisao';
 import {
   mudouConfiguracao,
-  recusaDaDecisao,
-  TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO,
-} from './recusas-da-decisao';
+  TEXTO_DA_RESPOSTA_INCERTA_DO_PARECER,
+} from '../../parecer-da-banca/recusas-do-ato';
+import { recusaDaDecisao } from './recusas-da-decisao';
 
 let semente = 0;
 
@@ -68,7 +68,7 @@ let semente = 0;
     RecusaNoDialogoComponent,
     MotivoDaIndisponibilidadeComponent,
   ],
-  providers: [MotivosDaHomologacao],
+  providers: [MotivosDoParecer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './indeferir-dialog.component.html',
 })
@@ -81,7 +81,7 @@ export class IndeferirDialogComponent {
   private readonly api = inject(DecisoesDaHomologacaoApi);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly catalogo = inject(MotivosDaHomologacao);
+  protected readonly catalogo = inject(MotivosDoParecer);
   protected readonly leitura = acompanharLeitura({
     falha: this.catalogo.erro,
     pendente: this.catalogo.carregando,
@@ -98,7 +98,7 @@ export class IndeferirDialogComponent {
   });
   protected readonly idDoCorpo = `sel-indeferir-${++semente}`;
   protected readonly fraseDaOperacao = 'Aguarde o indeferimento da inscrição terminar.';
-  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO;
+  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA_DO_PARECER;
   protected readonly motivo = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required],

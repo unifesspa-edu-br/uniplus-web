@@ -26,32 +26,25 @@ import {
   erroDoCampo,
   levarOFocoARecusa,
   RecusaNoDialogoComponent,
+  recusaVista,
 } from '@uniplus/shared-ui/components';
-import { bloqueioComMotivo } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
-import { MotivoDaIndisponibilidadeComponent } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
-import { identificadoresDasRazoes } from './razoes-do-parecer';
-import {
-  razoesDoBotaoEmConjunto,
-  razoesDoCampoEmConjunto,
-} from './razoes-do-deferimento-em-conjunto';
-import {
-  TEXTO_CARREGANDO_DOS_MOTIVOS,
-  TEXTO_ESCOLHA_O_MOTIVO_PARA_DEFERIR_EM_CONJUNTO,
-  TEXTO_PEDIDO_INTERROMPIDO,
-} from './textos-da-indisponibilidade-da-decisao';
-import { DeferimentoEmConjunto, type EscopoDoDeferimento } from './deferimento-em-conjunto';
-import { MotivosDaHomologacao } from './motivos-da-homologacao';
-import { textoDaConfirmacao } from './pedido-de-deferimento';
+import { bloqueioComMotivo } from '../processo-seletivo/wizard/shared/bloqueio-com-motivo';
+import { MotivoDaIndisponibilidadeComponent } from '../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
+import { AtoDoParecer } from './ato-do-parecer';
+import { MotivosDoParecer } from './motivos-do-parecer';
+import { ParecerEmConjunto, type EscopoDoParecer } from './parecer-em-conjunto';
+import { identificadoresDasRazoes, TEXTO_CARREGANDO_DOS_MOTIVOS } from './razoes-do-parecer';
+import { razoesDoBotaoEmConjunto, razoesDoCampoEmConjunto } from './razoes-do-parecer-em-conjunto';
 import {
   mudouConfiguracao,
-  recusaDaDecisao,
-  TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO,
-} from './recusas-da-decisao';
+  TEXTO_DA_RESPOSTA_INCERTA_DO_PARECER,
+  TEXTO_DO_RESULTADO_JA_PUBLICADO,
+} from './recusas-do-ato';
 
 let semente = 0;
 
 @Component({
-  selector: 'sel-deferir-em-conjunto-dialog',
+  selector: 'sel-parecer-em-conjunto-dialog',
   standalone: true,
   imports: [
     ReactiveFormsModule,
@@ -63,13 +56,13 @@ let semente = 0;
     RecusaNoDialogoComponent,
     MotivoDaIndisponibilidadeComponent,
   ],
-  providers: [MotivosDaHomologacao],
+  providers: [MotivosDoParecer],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './deferir-em-conjunto-dialog.component.html',
+  templateUrl: './parecer-em-conjunto-dialog.component.html',
 })
-export class DeferirEmConjuntoDialogComponent {
+export class ParecerEmConjuntoDialogComponent {
   readonly local = input.required<LocalDaDecisao>();
-  readonly escopo = input.required<EscopoDoDeferimento>();
+  readonly escopo = input.required<EscopoDoParecer>();
   readonly descricaoDoEscopo = input.required<string>();
   readonly quantidade = input.required<number>();
   readonly aberto = model(false);
@@ -79,17 +72,19 @@ export class DeferirEmConjuntoDialogComponent {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private notificadas = 0;
-  protected readonly catalogo = inject(MotivosDaHomologacao);
+  private readonly ato: AtoDoParecer = inject(AtoDoParecer);
+  protected readonly textos = this.ato.textos.emConjunto;
+  protected readonly textoDoResultadoPublicado = TEXTO_DO_RESULTADO_JA_PUBLICADO;
+  protected readonly catalogo = inject(MotivosDoParecer);
   protected readonly leitura = acompanharLeitura({
     falha: this.catalogo.erro,
     pendente: this.catalogo.carregando,
     recarregar: () => this.catalogo.recarregar(),
     destino: () => document.getElementById(this.idDoCorpo),
   });
-  protected readonly servico = inject(DeferimentoEmConjunto);
+  protected readonly servico = inject(ParecerEmConjunto);
   protected readonly idDoCorpo = `sel-deferir-conjunto-${++semente}`;
-  protected readonly fraseDaOperacao = 'Aguarde o deferimento das inscrições terminar.';
-  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA_DA_DECISAO;
+  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA_DO_PARECER;
   protected readonly motivo = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required],
@@ -113,11 +108,13 @@ export class DeferirEmConjuntoDialogComponent {
   private readonly confirmacaoBloqueada = computed(
     () => this.ocupado() || this.servico.etapa() === 'interrompido' || this.contagem() === 0,
   );
-  protected readonly recusa = computed(() => recusaDaDecisao(this.servico.recusa()));
+  protected readonly recusa = computed(() =>
+    recusaVista(this.servico.recusa(), this.ato.recusas.campoDoCodigo, this.ato.recusas.tabela),
+  );
   protected readonly opcoes = computed(() =>
     this.catalogo.favoraveis().map((m) => ({ value: m.id, label: m.descricao })),
   );
-  protected readonly confirmacao = computed(() => textoDaConfirmacao(this.contagemExibida()));
+  protected readonly confirmacao = computed(() => this.textos.confirmacao(this.contagemExibida()));
   protected readonly identificadores = {
     ...identificadoresDasRazoes(this.idDoCorpo),
     progresso: `${this.idDoCorpo}-progresso`,
@@ -126,8 +123,6 @@ export class DeferirEmConjuntoDialogComponent {
     interrompido: `${this.idDoCorpo}-interrompido`,
   };
   protected readonly textoCarregandoOsMotivos = TEXTO_CARREGANDO_DOS_MOTIVOS;
-  protected readonly textoEscolha = TEXTO_ESCOLHA_O_MOTIVO_PARA_DEFERIR_EM_CONJUNTO;
-  protected readonly textoInterrompido = TEXTO_PEDIDO_INTERROMPIDO;
   protected readonly semMotivoCadastrado = computed(
     () => !this.catalogo.carregando() && !this.catalogo.erro() && this.opcoes().length === 0,
   );

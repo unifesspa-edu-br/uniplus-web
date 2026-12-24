@@ -5,27 +5,19 @@ import {
   type ProblemDetails,
   EnvioDoComando,
 } from '@uniplus/shared-core/http';
-import {
-  ResultadoDaDecisaoDaHomologacaoCodigo,
-  SugestaoNaApuracaoCodigo,
-  SituacaoDoParecerNaApuracaoCodigo,
-  DecisoesDaHomologacaoApi,
-  IdentificadoresDaApuracaoApi,
-  type FiltroDaApuracao,
-  type IdentificadorDaInscricaoDto,
-  type LocalDaDecisao,
-} from '@uniplus/shared-data/selecao';
+import type { IdentificadorDaInscricaoDto, LocalDaDecisao } from '@uniplus/shared-data/selecao';
 import { firstValueFrom, tap } from 'rxjs';
-import { blocosDoPedido, textoDoProgresso } from './pedido-de-deferimento';
-import { mudouConfiguracao, recusasPorPosicao } from './recusas-da-decisao';
+import { AtoDoParecer } from './ato-do-parecer';
+import { blocosDoPedido } from './blocos-do-pedido';
+import { mudouConfiguracao, recusasPorPosicao } from './recusas-do-ato';
 
-export type EscopoDoDeferimento =
+export type EscopoDoParecer<Filtro = unknown> =
   | {
       tipo: 'pagina';
       ids: readonly string[];
       numeroPorId?: Readonly<Record<string, string | null>>;
     }
-  | { tipo: 'filtro'; filtro: FiltroDaApuracao; quantidade: number };
+  | { tipo: 'filtro'; filtro: Filtro; quantidade: number };
 
 type Etapa =
   | 'ocioso'
@@ -47,10 +39,9 @@ interface InscricaoRecusada {
 }
 
 @Injectable()
-export class DeferimentoEmConjunto {
+export class ParecerEmConjunto {
   private descartes = 0;
-  private readonly decisoes = inject(DecisoesDaHomologacaoApi);
-  private readonly identificadores = inject(IdentificadoresDaApuracaoApi);
+  private readonly ato: AtoDoParecer = inject(AtoDoParecer);
   private readonly envio = new EnvioDoComando();
   private local!: LocalDaDecisao;
   private motivoId = '';
@@ -66,7 +57,9 @@ export class DeferimentoEmConjunto {
   readonly recusa = this.envio.recusa;
   readonly incerta = this.envio.incerta;
   readonly inscricoesRecusadas = signal<readonly InscricaoRecusada[]>([]);
-  readonly progresso = computed(() => textoDoProgresso(this.feitas(), this.total()));
+  readonly progresso = computed(() =>
+    this.ato.textos.emConjunto.progresso(this.feitas(), this.total()),
+  );
   readonly textoDaFalhaNaLeitura =
     'Não foi possível ler as inscrições do filtro. Atualize a lista e tente de novo.';
 
@@ -74,11 +67,7 @@ export class DeferimentoEmConjunto {
     inject(DestroyRef).onDestroy(() => this.descartar());
   }
 
-  async executar(
-    local: LocalDaDecisao,
-    motivoId: string,
-    escopo: EscopoDoDeferimento,
-  ): Promise<void> {
+  async executar(local: LocalDaDecisao, motivoId: string, escopo: EscopoDoParecer): Promise<void> {
     if (this.etapa() !== 'ocioso') return;
     const marca = this.descartes;
     this.local = local;
@@ -124,15 +113,13 @@ export class DeferimentoEmConjunto {
     this.etapa.set('ocioso');
   }
 
-  private prepararPagina(
-    escopo: Extract<EscopoDoDeferimento, { tipo: 'pagina' }>,
-  ): readonly string[] {
+  private prepararPagina(escopo: Extract<EscopoDoParecer, { tipo: 'pagina' }>): readonly string[] {
     this.numeros = escopo.numeroPorId ?? {};
     return [...escopo.ids];
   }
 
   private async ler(
-    escopo: Extract<EscopoDoDeferimento, { tipo: 'filtro' }>,
+    escopo: Extract<EscopoDoParecer, { tipo: 'filtro' }>,
   ): Promise<readonly string[] | null> {
     const marca = this.descartes;
     this.etapa.set('lendo');
@@ -169,16 +156,11 @@ export class DeferimentoEmConjunto {
     return dados.map((i) => i.inscricaoId);
   }
 
-  private lerIdentificadores(filtro: FiltroDaApuracao, marca: number) {
-    const filtroDeferivel: FiltroDaApuracao = {
-      ...filtro,
-      sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
-      situacaoDoParecer: SituacaoDoParecerNaApuracaoCodigo.SEM_PARECER,
-    };
+  private lerIdentificadores(filtro: unknown, marca: number) {
     return firstValueFrom(
       coletarPaginas((cursor) =>
-        this.identificadores
-          .listar(this.local, filtroDeferivel, cursor)
+        this.ato
+          .listarIdentificadores(this.local, filtro, cursor)
           .pipe(tap((resultado) => this.verificarResposta(resultado, marca))),
       ),
     );
@@ -217,9 +199,9 @@ export class DeferimentoEmConjunto {
   private async enviarAtual(): Promise<boolean> {
     const marca = this.descartes;
     const ids = this.blocos[this.indice];
-    const pedido = this.criarPedido(ids);
+    const pedido = this.ato.pedidoEmConjunto(this.motivoId, ids);
     const aceito = await this.envio.enviar(pedido, (contexto) =>
-      this.decisoes.decidir(this.local, pedido, contexto),
+      this.ato.enviar(this.local, pedido, contexto),
     );
     if (marca !== this.descartes) return false;
     if (!aceito) return this.registrarRecusa(ids);
@@ -228,26 +210,23 @@ export class DeferimentoEmConjunto {
     return true;
   }
 
-  private criarPedido(ids: string[]) {
-    return {
-      resultado: ResultadoDaDecisaoDaHomologacaoCodigo.DEFERIDA,
-      motivoId: this.motivoId,
-      inscricaoIds: ids,
-    };
+  private registrarRecusa(ids: readonly string[]): false {
+    this.inscricoesRecusadas.set(this.recusadasEntre(ids));
+    this.etapa.set('interrompido');
+    return false;
   }
 
-  private registrarRecusa(ids: readonly string[]): false {
+  /** A recusa aponta a inscrição pela posição dela no pedido enviado. */
+  private recusadasEntre(ids: readonly string[]): InscricaoRecusada[] {
     const problema = this.recusa()?.problema;
-    const posicoes = problema ? recusasPorPosicao(problema) : new Map();
-    this.inscricoesRecusadas.set(
-      [...posicoes].flatMap(([posicao, mensagens]) => {
+    if (!problema) return [];
+    return [...recusasPorPosicao(problema, this.ato.recusas.tabela)].flatMap(
+      ([posicao, mensagens]) => {
         const inscricaoId = ids[posicao];
         return inscricaoId === undefined
           ? []
           : [{ inscricaoId, numero: this.numeros[inscricaoId] ?? null, mensagens }];
-      }),
+      },
     );
-    this.etapa.set('interrompido');
-    return false;
   }
 }

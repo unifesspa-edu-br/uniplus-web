@@ -1,0 +1,70 @@
+<ui-page-header [heading]="textos.titulo" [description]="estado().nomeDaBanca() ?? ''">
+  @if (processoId(); as processoId) {
+    <div uiPageActions>
+      <a class="btn btn--tertiary" [routerLink]="rotaDoAcompanhamento(processoId)"
+        >Voltar ao acompanhamento do processo</a
+      >
+    </div>
+  }
+</ui-page-header>
+<p [id]="idDoEstado()" class="sr-only" role="status" aria-live="polite">
+  {{ estado().lista.carregando() ? 'Carregando inscrições' : anuncio() }}
+</p>
+@switch (estado().acesso()) {
+  @case ('verificando') {
+    <p role="status">
+      <ui-spinner spinnerSize="sm" [decorativo]="true" /> {{ textos.verificandoAcesso }}
+    </p>
+  }
+  @case ('indisponivel') {
+    <ui-alert variant="danger" heading="Não foi possível verificar o acesso">
+      <button type="button" class="btn btn--secondary" (click)="estado().tentarDeNovo()">
+        Tentar de novo
+      </button>
+    </ui-alert>
+  }
+  @case ('permitido') {
+    @if (estado().configuracaoMudou()) {
+      <ui-alert variant="warning" heading="A configuração mudou"
+        >Atualize a lista para continuar.
+        <button type="button" class="btn btn--secondary" (click)="estado().atualizar()">
+          Atualizar lista
+        </button>
+      </ui-alert>
+    }
+    <ng-container [ngTemplateOutlet]="avisos()" />
+    @if (estado().lista.recomecou()) {
+      <ui-alert variant="info" heading="A lista voltou à primeira página"
+        >A lista mudou e a página anterior deixou de estar disponível.</ui-alert
+      >
+    }
+    <ng-container [ngTemplateOutlet]="filtros()" />
+    @if (estado().resultadoPublicado()) {
+      <ui-alert variant="warning" role="status">{{ textoDoResultadoPublicado }}</ui-alert>
+    }
+    <ng-container [ngTemplateOutlet]="acoes()" />
+    <button type="button" class="btn btn--secondary" (click)="estado().atualizar()">
+      Atualizar lista
+    </button>
+    <ui-falha-de-leitura titulo="Não foi possível carregar as inscrições" [leitura]="leitura" />
+    @if (processoId()) {
+      <div [attr.aria-busy]="estado().lista.carregando() ? 'true' : null">
+        <ng-container [ngTemplateOutlet]="tabela()" />
+      </div>
+    }
+    @if (estado().total() !== null) {
+      <p>Total: {{ estado().total() }}</p>
+    }
+    <ui-list-footer
+      navigationLabel="Paginação das inscrições"
+      [pageSizeOptions]="opcoesLimite"
+      [pageSize]="estado().lista.limite()"
+      (pageSizeChange)="$event !== null && estado().lista.trocarLimite($event)"
+      [hasRows]="estado().lista.itens().length > 0"
+      [hasPrevious]="estado().lista.cursores().anterior !== null"
+      [hasNext]="estado().lista.cursores().proximo !== null"
+      (previous)="estado().lista.paginaAnterior()"
+      (next)="estado().lista.proximaPagina()"
+    />
+  }
+}

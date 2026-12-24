@@ -10,11 +10,14 @@ import {
 } from '../../acompanhamento/bancas/dialogos.testing';
 import { criarDialogoDeIndeferimento, descrito } from './decisao-das-inscricoes.testing';
 import { EnviosDaDecisao } from './envios-da-decisao';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 const FRASE = 'Aguarde o indeferimento da inscrição terminar.';
 
 function abrir() {
-  TestBed.configureTestingModule({ providers: [...provedoresDosDialogos(), EnviosDaDecisao] });
+  TestBed.configureTestingModule({
+    providers: [...provedoresDosDialogos(), ATO_DA_HOMOLOGACAO, EnviosDaDecisao],
+  });
   const http = TestBed.inject(HttpTestingController);
   const fixture = criarDialogoDeIndeferimento({ id: 'i', numero: '', nome: '' });
   return { http, fixture, raiz: fixture.nativeElement as HTMLElement };

@@ -12,6 +12,7 @@ import {
 import { DeferirDialogComponent } from './deferir-dialog.component';
 import { EnviosDaDecisao } from './envios-da-decisao';
 import { criarDialogoDeDeferimento } from './decisao-das-inscricoes.testing';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 const rota = '/api/selecao/processos-seletivos/p/fases/f/bancas/b/decisoes-da-homologacao';
 const recibo = { quantidadeDeDecisoes: 1, decididoEm: '2026-12-18T14:00:00Z' };
@@ -21,7 +22,9 @@ describe('DeferirDialogComponent', () => {
   let http: HttpTestingController;
 
   async function montar(vazio = false): Promise<void> {
-    TestBed.configureTestingModule({ providers: [...provedoresDosDialogos(), EnviosDaDecisao] });
+    TestBed.configureTestingModule({
+      providers: [...provedoresDosDialogos(), ATO_DA_HOMOLOGACAO, EnviosDaDecisao],
+    });
     http = TestBed.inject(HttpTestingController);
     fixture = criarDialogoDeDeferimento();
     http

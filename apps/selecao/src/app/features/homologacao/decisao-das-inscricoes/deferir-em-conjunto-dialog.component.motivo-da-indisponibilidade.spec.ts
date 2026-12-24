@@ -9,17 +9,18 @@ import {
 } from '../../acompanhamento/bancas/dialogos.testing';
 import { bloqueioDoMomento } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
 import { criarDialogoDeDeferimentoEmConjunto, descrito } from './decisao-das-inscricoes.testing';
-import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
+import { ParecerEmConjunto } from '../../parecer-da-banca/parecer-em-conjunto';
 import {
   razoesDoBotaoEmConjunto,
   razoesDoCampoEmConjunto,
-} from './razoes-do-deferimento-em-conjunto';
+} from '../../parecer-da-banca/razoes-do-parecer-em-conjunto';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 describe('motivos da indisponibilidade do deferimento em conjunto', () => {
   let http: HttpTestingController;
   function abrir() {
     TestBed.configureTestingModule({
-      providers: [...provedoresDosDialogos(), DeferimentoEmConjunto],
+      providers: [...provedoresDosDialogos(), ATO_DA_HOMOLOGACAO, ParecerEmConjunto],
     });
     http = TestBed.inject(HttpTestingController);
     return criarDialogoDeDeferimentoEmConjunto();
@@ -54,7 +55,7 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
   }
   async function interrompido() {
     const fixture = await pronto();
-    TestBed.inject(DeferimentoEmConjunto).etapa.set('interrompido');
+    TestBed.inject(ParecerEmConjunto).etapa.set('interrompido');
     await assentar(fixture);
     return fixture;
   }
@@ -68,7 +69,7 @@ describe('motivos da indisponibilidade do deferimento em conjunto', () => {
   }
   async function ocupado(etapa: 'lendo' | 'enviando') {
     const fixture = abrir();
-    TestBed.inject(DeferimentoEmConjunto).etapa.set(etapa);
+    TestBed.inject(ParecerEmConjunto).etapa.set(etapa);
     await assentar(fixture);
     responder();
     return fixture;

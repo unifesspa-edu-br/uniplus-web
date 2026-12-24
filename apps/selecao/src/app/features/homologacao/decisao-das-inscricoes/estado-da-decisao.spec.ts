@@ -10,6 +10,8 @@ import {
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import { AcessoPelaBanca } from '../../parecer-da-banca/acesso-pela-banca';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
 import { contagem, ehContagem, lista } from './decisao-das-inscricoes.testing';
@@ -41,6 +43,8 @@ describe('EstadoDaDecisao', () => {
     ler.mockReset().mockResolvedValue({ estado: 'lida', capacidades });
     TestBed.configureTestingModule({
       providers: [
+        ATO_DA_HOMOLOGACAO,
+        AcessoPelaBanca,
         EstadoDaDecisao,
         { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: CapacidadesNaBancaDoProcesso, useValue: { ler } },
