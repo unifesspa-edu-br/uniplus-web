@@ -25,7 +25,12 @@ import {
 import { ListaPorCursor } from '@uniplus/shared-core/http';
 import { CAUSAS_DA_PENDENCIA, causaDoEndereco } from '../causas-da-pendencia';
 import { lerCausasDaPendencia } from '../causas-do-vocabulario';
-import { acompanharTrilha, nivelDaClassificacao, nivelDoCalculo } from '../trilha-da-classificacao';
+import {
+  acompanharTrilha,
+  lerNomeDoProcesso,
+  nivelDaClassificacao,
+  nivelDoCalculo,
+} from '../trilha-da-classificacao';
 import { falhaDaConsulta, recusasDaConsulta, vistaDaLista } from '../recusa-e-falha-da-consulta';
 import { anuncioDaLista } from '../anuncio-da-lista';
 import { TabelaDasPendenciasComponent } from './tabela-das-pendencias.component';
@@ -124,7 +129,7 @@ export class PendenciasDoCalculoPage {
   });
 
   constructor() {
-    acompanharTrilha(() => [
+    acompanharTrilha(lerNomeDoProcesso(this.id), () => [
       nivelDaClassificacao(this.id()),
       nivelDoCalculo(this.id(), this.produtoId()),
       { label: 'Pendências do cálculo' },

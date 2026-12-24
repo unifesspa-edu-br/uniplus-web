@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA } from '@uniplus/shared-core/http';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import {
@@ -8,8 +9,10 @@ import {
   type SituacaoDaClassificacaoDoItem,
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
+import { TrilhaContextual } from '../../../trilha-contextual';
 import {
   ITEM_PRELIMINAR,
+  NOME_DO_PROCESSO,
   BASE,
   PREVISTOS,
   abrirClassificacao,
@@ -54,6 +57,7 @@ function situacao(
   };
 }
 
+const nivelDoProcesso = () => TestBed.inject(TrilhaContextual).itens()?.[1]?.label;
 const paginas = (rel: 'next' | 'prev') => `<${CALCULOS}?cursor=x&direction=${rel}>; rel="${rel}"`;
 
 const detalhe = (numero: number) => detalheDoCalculo({ id: `c${numero}`, numeroDoCalculo: numero });
@@ -254,5 +258,22 @@ describe('CalculosDoItemPage', () => {
       .filter(({ request }) => request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA));
 
     expect(marcadas.map(({ request }) => request.url)).toEqual([PREVISTOS]);
+  });
+
+  it('dá o nome do processo à trilha e não guarda o do processo anterior', async () => {
+    const tela = await abrirComUmCalculo();
+    expect(nivelDoProcesso()).toBe(NOME_DO_PROCESSO);
+
+    await tela.ir('/processo-seletivo/p2/classificacao/r1');
+
+    expect(nivelDoProcesso()).toBe('Processo seletivo');
+  });
+
+  it('sem os itens do edital, a trilha fica com o texto geral', async () => {
+    const tela = await abrirClassificacao(TELA);
+
+    await tela.responder(PREVISTOS, { title: 'Recusado', status: 403 }, 403);
+
+    expect(nivelDoProcesso()).toBe('Processo seletivo');
   });
 });
