@@ -57,6 +57,10 @@ export class ParecerRegistradoComponent {
     return motivo?.descricao ?? null;
   }
 
+  protected data(data: string): string {
+    return formatarDataBr(data);
+  }
+
   protected titulo(itemId: string): string {
     const documento = this.documentos().find((candidato) => candidato.itemId === itemId);
     return documento?.titulo ?? DOCUMENTO_FORA_DA_LISTA;

@@ -9,6 +9,8 @@ export type FormularioDoDocumento = FormGroup<{
   texto: FormControl<string>;
   itensDoEdital: FormControl<readonly string[]>;
   itemEmDigitacao: FormControl<string>;
+  dataDeEmissao: FormControl<string>;
+  dataDeVencimento: FormControl<string>;
 }>;
 
 export type FormularioDoParecer = FormGroup<{
@@ -34,6 +36,8 @@ function formularioDoDocumento(): FormularioDoDocumento {
     texto: textoVazio(),
     itensDoEdital: new FormControl<readonly string[]>([], { nonNullable: true }),
     itemEmDigitacao: textoVazio(),
+    dataDeEmissao: textoVazio(),
+    dataDeVencimento: textoVazio(),
   });
 }
 

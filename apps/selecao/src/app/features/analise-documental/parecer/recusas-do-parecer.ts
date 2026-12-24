@@ -5,6 +5,7 @@ import type { RecusaDoCampo } from '@uniplus/shared-ui/components';
 import { recusaVista, type TabelaDeRecusas } from '@uniplus/shared-ui/components';
 import type { RecusaDoComando } from '@uniplus/shared-core/http';
 import type { DocumentoDoParecer } from './documento-do-parecer';
+import { ehCampoDeData, pedeAData } from '../cadastro/datas-do-documento';
 import { ehCampoDoAceite } from './aceite-do-cadastro';
 import {
   SEM_ERROS,
@@ -51,7 +52,7 @@ type Destino =
   | { readonly grupo: 'aceite'; readonly campo: CampoDoAceite };
 
 const CAMPO_DE_DOCUMENTO =
-  /^itens\[(\d+)\](?:\.(itemId|resultado|motivoId|texto|itensDoEdital)(?:\[(\d+)\])?)?$/;
+  /^itens\[(\d+)\](?:\.(itemId|resultado|motivoId|texto|itensDoEdital|dataDeEmissao|dataDeVencimento)(?:\[(\d+)\])?)?$/;
 const CAMPO_DE_MARCACAO = /^marcacoes\[(\d+)\](?:\.(?:chave|resposta))?$/;
 const SEM_DECISAO = 'parecer_da_banca.item_sem_decisao';
 
@@ -88,7 +89,7 @@ function destinoDa(causa: ProblemValidationError, enviado: PedidoDeParecerDto): 
   return campo.startsWith('marcacoes') ? destinoNaConferencia(causa, enviado) : null;
 }
 
-/** O campo do documento não aceito só existe na tela enquanto ele está como não aceito. */
+/** Os campos de um documento só existem na tela enquanto a decisão dele os pede. */
 function documentoEmTela(
   { id, campo }: Extract<Destino, { grupo: 'documento' }>,
   tela: CamposEmTela,
@@ -97,7 +98,9 @@ function documentoEmTela(
   if (!documento) return false;
   if (campo === 'geral') return true;
   if (campo === 'resultado') return !documento.semAcesso;
-  return tela.valores.documentos[id]?.resultado === ResultadoDoDocumentoCodigo.NAO_ACEITO;
+  const resultado = tela.valores.documentos[id]?.resultado;
+  if (ehCampoDeData(campo)) return pedeAData(documento.datasQuandoAceito, campo, resultado);
+  return resultado === ResultadoDoDocumentoCodigo.NAO_ACEITO;
 }
 
 function estaEmTela(destino: Destino, tela: CamposEmTela): boolean {

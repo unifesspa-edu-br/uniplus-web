@@ -21,6 +21,15 @@
       @for (item of grupo.itens; track item.itemId) {
         <article class="field-group form-grid form-grid--1col">
           <h4>{{ titulo(item.itemId) }}</h4>
+          @if (item.dataDeEmissao) {
+            <ui-valor-em-consulta rotulo="Data de emissão" [valor]="data(item.dataDeEmissao)" />
+          }
+          @if (item.dataDeVencimento) {
+            <ui-valor-em-consulta
+              rotulo="Data de vencimento"
+              [valor]="data(item.dataDeVencimento)"
+            />
+          }
           @if (item.motivoId) {
             <ui-valor-em-consulta rotulo="Motivo" [valor]="motivo(item.motivoId)" />
             <ui-valor-em-consulta rotulo="Texto da decisão" [valor]="item.texto" />

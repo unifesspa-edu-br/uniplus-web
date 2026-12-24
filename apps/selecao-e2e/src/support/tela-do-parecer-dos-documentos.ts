@@ -64,6 +64,10 @@ export async function recusarDocumento(page: Page, titulo: string): Promise<void
   await textoDe(page, titulo).fill(TEXTO_DA_DECISAO);
 }
 
+export function dataDe(page: Page, titulo: string, data: 'emissão' | 'vencimento'): Locator {
+  return documento(page, titulo).getByLabel(`Data de ${data}`);
+}
+
 export function itemDaConferencia(page: Page, texto: string): Locator {
   return page.getByRole('group', { name: texto });
 }

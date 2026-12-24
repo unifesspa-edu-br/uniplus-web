@@ -117,8 +117,9 @@ export class EstadoDoParecer {
   readonly errosDaTela = computed(() => errosDePreenchimento(this.preenchimento()));
   readonly textos = computed(() => this.textosDigitados());
   readonly textoDoAceite = computed(() => this.aceiteDigitado());
-  readonly temTextoDigitado = computed(
-    () => this.textos().length > 0 || this.textoDoAceite() !== '',
+  /** Texto ou data que o parecer registrado ainda não tem. */
+  readonly temDigitadoPorEnviar = computed(
+    () => this.textos().length > 0 || this.textoDoAceite() !== '' || this.temDataNova(),
   );
 
   constructor() {
@@ -251,6 +252,15 @@ export class EstadoDoParecer {
     if (!campo || campo.pristine) return null;
     const digitado = textoDe(titulo, campo.getRawValue());
     return JSON.stringify(digitado) === JSON.stringify(registrado) ? null : digitado;
+  }
+
+  private temDataNova(): boolean {
+    const registrados = this.registrado().documentos;
+    return Object.entries(this.preenchido().documentos).some(([id, valores]) =>
+      (['dataDeEmissao', 'dataDeVencimento'] as const).some(
+        (campo) => valores?.[campo] && valores[campo] !== registrados[id]?.[campo],
+      ),
+    );
   }
 
   private aceiteDigitado(): string {

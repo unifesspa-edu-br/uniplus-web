@@ -39,6 +39,9 @@ export interface ItemDoCadastroDto {
    * enquanto a API não o informa.
    */
   readonly soParaConferir?: boolean;
+  /** A exigência do edital pede a data ao aceitar. Ausente enquanto a API não o informa. */
+  readonly pedeDataDeEmissao?: boolean;
+  readonly pedeDataDeVencimento?: boolean;
   /** Só no documento entregue: o último envio que o trouxe, que pode ser de convocação anterior. */
   readonly envio?: { readonly enviadoEm: string };
   /** Fala da entrega, não do julgamento. */

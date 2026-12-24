@@ -43,6 +43,13 @@ async function aceiteDeTodos(page: Page): Promise<void> {
   await expect(page.getByRole('combobox', { name: 'Motivo favorável' })).toBeVisible();
 }
 
+async function datasDoDocumentoAceito(page: Page): Promise<void> {
+  await abrirCadastro(page, new ServidorDoParecer({ contrachequeComDatas: true }));
+  await aceitarTudo(page);
+  await botaoDeRegistrar(page).click();
+  await expect(page.getByText('Informe a data de vencimento do documento.')).toBeVisible();
+}
+
 async function parecerRegistrado(page: Page): Promise<void> {
   const cadastros = [cadastroConcluidoDeOutraPessoa()];
   await abrirCadastro(page, new ServidorDoParecer({ cadastros, podeConduzir: true }));
@@ -53,6 +60,7 @@ const TELAS: readonly (readonly [string, Abrir])[] = [
   ['o cadastro aberto', cadastroAberto],
   ['o documento não aceito com recusas', documentoNaoAceitoComRecusas],
   ['o aceite de todos os documentos', aceiteDeTodos],
+  ['as datas do documento aceito', datasDoDocumentoAceito],
   ['o parecer registrado', parecerRegistrado],
 ];
 

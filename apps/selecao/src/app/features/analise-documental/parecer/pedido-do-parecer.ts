@@ -5,6 +5,7 @@ import {
   type PedidoDeParecerDto,
 } from '@uniplus/shared-data/selecao';
 
+import { datasNoPedido } from '../cadastro/datas-do-documento';
 import type { DocumentoDoParecer } from './documento-do-parecer';
 import type { ValoresDoParecer } from './formulario-do-parecer';
 
@@ -22,7 +23,7 @@ export function pedidoDoParecer(
 ): PedidoDeParecerDto {
   return {
     ...aceiteDoPedido(cadastro, valores),
-    itens: cadastro.documentos.flatMap(({ itemId }) => itemDoPedido(itemId, valores)),
+    itens: cadastro.documentos.flatMap((documento) => itemDoPedido(documento, valores)),
     marcacoes: cadastro.chaves.flatMap((chave) => marcacaoDoPedido(chave, valores)),
   };
 }
@@ -34,12 +35,16 @@ function aceiteDoPedido(cadastro: DocumentosEConferencia, valores: ValoresDoPare
   };
 }
 
-function itemDoPedido(itemId: string, valores: ValoresDoParecer): ItemDoParecerDto[] {
+function itemDoPedido(
+  { itemId, datasQuandoAceito }: DocumentoDoParecer,
+  valores: ValoresDoParecer,
+): ItemDoParecerDto[] {
   const decisao = valores.documentos[itemId];
   if (!decisao?.resultado) return [];
   if (decisao.resultado === ResultadoDoDocumentoCodigo.ACEITO) {
     const aceito = { motivoId: null, texto: null, itensDoEdital: [] };
-    return [{ itemId, resultado: decisao.resultado, ...aceito }];
+    const datas = datasNoPedido(datasQuandoAceito, decisao);
+    return [{ itemId, resultado: decisao.resultado, ...aceito, ...datas }];
   }
   const { resultado, motivoId, texto, itensDoEdital } = decisao;
   return [{ itemId, resultado, motivoId, texto: texto.trim(), itensDoEdital }];

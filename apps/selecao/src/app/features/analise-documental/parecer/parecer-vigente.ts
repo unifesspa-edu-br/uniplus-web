@@ -14,6 +14,8 @@ const SEM_DECISAO: ValoresDoDocumento = {
   texto: '',
   itensDoEdital: [],
   itemEmDigitacao: '',
+  dataDeEmissao: '',
+  dataDeVencimento: '',
 };
 
 export const SEM_PARECER: ValoresDoParecer = {
@@ -51,7 +53,12 @@ function doDocumento(
     texto: texto ?? '',
     itensDoEdital: itensDoEdital ?? [],
     itemEmDigitacao: '',
+    ...datasRegistradas(item),
   };
+}
+
+function datasRegistradas({ dataDeEmissao, dataDeVencimento }: ItemDoParecerRegistradoDto) {
+  return { dataDeEmissao: dataDeEmissao ?? '', dataDeVencimento: dataDeVencimento ?? '' };
 }
 
 /** As marcações de que o formulário parte são só as que a consulta traz em cada item. */

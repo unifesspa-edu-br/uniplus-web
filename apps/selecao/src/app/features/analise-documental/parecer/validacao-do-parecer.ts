@@ -1,5 +1,7 @@
 import { ResultadoDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 
+import type { DocumentoDoParecer } from './documento-do-parecer';
+import { datasQueFaltam, type CampoDeData } from '../cadastro/datas-do-documento';
 import type {
   CampoDoAceite,
   CampoDoDocumento,
@@ -39,21 +41,23 @@ function preenchidos<T extends string>(
 function errosDosDocumentos(
   preenchimento: PreenchimentoDoParecer,
 ): Record<string, ErrosDoDocumento> {
-  const pares = preenchimento.documentos.map(({ itemId }) => {
-    const valores = preenchimento.valores.documentos[itemId];
-    return [itemId, errosDoDocumento(itemId, valores, preenchimento)] as const;
+  const pares = preenchimento.documentos.map((documento) => {
+    const valores = preenchimento.valores.documentos[documento.itemId];
+    return [documento.itemId, errosDoDocumento(documento, valores, preenchimento)] as const;
   });
   return Object.fromEntries(pares.filter(([, erros]) => Object.keys(erros).length > 0));
 }
 
 function errosDoDocumento(
-  itemId: string,
+  { itemId, datasQuandoAceito }: DocumentoDoParecer,
   valores: ValoresDoDocumento | undefined,
   preenchimento: PreenchimentoDoParecer,
 ): ErrosDoDocumento {
   if (!valores?.resultado) return { resultado: 'Decida se o documento é aceito ou não aceito.' };
-  if (valores.resultado === ResultadoDoDocumentoCodigo.ACEITO) return {};
-  return preenchidos<Exclude<CampoDoDocumento, 'geral' | 'resultado'>>({
+  if (valores.resultado === ResultadoDoDocumentoCodigo.ACEITO) {
+    return datasQueFaltam(datasQuandoAceito, valores);
+  }
+  return preenchidos<Exclude<CampoDoDocumento, 'geral' | 'resultado' | CampoDeData>>({
     motivoId: erroDoMotivo(valores.motivoId, preenchimento.motivosDesfavoraveis),
     texto: erroDoTexto(valores.texto, 'Escreva o texto.'),
     itensDoEdital: erroDosItens(valores, preenchimento.comItemRecusado.has(itemId)),
