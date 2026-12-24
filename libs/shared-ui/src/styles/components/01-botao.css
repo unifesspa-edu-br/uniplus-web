@@ -128,7 +128,8 @@ a.btn--tertiary:not(.btn--icon-only):not(:has(i, svg, img)) {
   --btn-px: var(--space-6);
   --btn-fs: var(--text-md);
 }
-.btn--quebrar-linha {
+.btn--quebrar-linha,
+.page-header__actions .btn:not(.btn--icon-only) {
   max-width: 100%;
   padding-block: var(--space-2);
   text-align: center;

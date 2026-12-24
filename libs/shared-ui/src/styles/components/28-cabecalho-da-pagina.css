@@ -6,8 +6,10 @@
   flex-direction: column;
   gap: var(--space-3);
 }
+/* A largura mínima do título: sem ela, botões largos o levam a zero. */
 .page-header__content {
-  min-width: 0;
+  flex: 1;
+  min-inline-size: min(100%, 20rem);
 }
 .page-header__title {
   font-size: var(--text-2xl);
@@ -15,6 +17,8 @@
   color: var(--text-heading);
   margin: 0;
   line-height: var(--leading-tight);
+  /* Vence a quebra em qualquer letra herdada da tela: só a palavra que não cabe se parte. */
+  overflow-wrap: break-word;
 }
 /* O título recebe apenas foco programático e, por não ser controle, não leva anel. */
 .page-header__title:focus-visible {
@@ -34,14 +38,14 @@
   flex-wrap: wrap;
 }
 @media (min-width: 600px) {
+  /* Os botões que não cabem ao lado do título descem para a linha de baixo. */
   .page-header {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: var(--space-5);
+    gap: var(--space-3) var(--space-5);
   }
   .page-header__actions {
     justify-content: flex-end;
-    flex-shrink: 0;
   }
 }
