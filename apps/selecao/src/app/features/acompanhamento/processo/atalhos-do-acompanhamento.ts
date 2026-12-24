@@ -24,6 +24,8 @@ export interface PermissoesDosAtalhos {
   readonly configurar: boolean;
   /** Abre as publicações: configura o processo ou publica os documentos de uma fase. */
   readonly publicacoes: boolean;
+  /** Pode consultar a classificação; a API decide pela unidade da fase de cada item. */
+  readonly classificacao: boolean;
   /** Gera o envio ou importa o retorno do INEP pela banca em que está designada. */
   readonly notasDoEnem: boolean;
   readonly conflitosDoInep: boolean;
@@ -47,6 +49,9 @@ function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
     ...(pode.notasDoEnem ? [{ rotulo: 'Notas do ENEM', destino: [...base, 'notas-do-enem'] }] : []),
     ...(!pode.notasDoEnem && pode.conflitosDoInep
       ? [{ rotulo: 'Conflitos do retorno do INEP', destino: [...base, 'notas-do-enem'] }]
+      : []),
+    ...(pode.classificacao
+      ? [{ rotulo: 'Classificação', destino: [...base, 'classificacao'] }]
       : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
   ];

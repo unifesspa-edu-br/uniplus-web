@@ -1,0 +1,46 @@
+<section #area tabindex="-1" aria-labelledby="situacao-do-calculo">
+  <h2 class="form-section__title" id="situacao-do-calculo">Situação</h2>
+  <div role="status">
+    @if (vista(); as situacao) {
+      <p>
+        <strong>{{ situacao.situacao.rotulo }}</strong>
+      </p>
+      @if (situacao.desatualizado) {
+        <ui-alert variant="warning" heading="Cálculo desatualizado">
+          <p>{{ situacao.motivo?.rotulo }}</p>
+          @if (situacao.haPendencia) {
+            <p>Para atualizar o resultado, resolva as pendências e calcule de novo.</p>
+          } @else {
+            <p>Para atualizar o resultado, é preciso calcular de novo.</p>
+          }
+        </ui-alert>
+      }
+    }
+  </div>
+  @if (vista(); as situacao) {
+    @if (situacao.causas.length > 0) {
+      <ul class="u-list">
+        @for (causa of situacao.causas; track $index) {
+          <li>{{ causa.mensagem }}</li>
+        }
+      </ul>
+      <sel-atalhos-das-pendencias [codigos]="situacao.codigos" [item]="item()" />
+    }
+    <p class="u-body-sm">Conferida em {{ situacao.conferidaEm }}.</p>
+  }
+  <ui-estado-da-leitura
+    [leitura]="leitura"
+    naoEncontrada="Item não encontrado ou sem permissão neste processo"
+  />
+  <p class="u-body-sm" id="leitura-da-situacao" role="status">
+    {{ lendo() ? 'Conferindo a situação…' : '' }}
+  </p>
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [uiIndisponivelPeloMotivo]="lendo() ? 'leitura-da-situacao' : null"
+    (click)="atualizar()"
+  >
+    Atualizar situação
+  </button>
+</section>

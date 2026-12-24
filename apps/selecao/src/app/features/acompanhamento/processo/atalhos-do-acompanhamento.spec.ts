@@ -10,6 +10,7 @@ const com = (status: string) => ({
 const NADA: PermissoesDosAtalhos = {
   configurar: false,
   publicacoes: false,
+  classificacao: false,
   notasDoEnem: false,
   conflitosDoInep: false,
   decisoesDaHomologacao: [],
@@ -68,6 +69,15 @@ describe('atalhosDoAcompanhamento', () => {
       'Decisão das inscrições',
     ]);
   });
+  it('oferece a classificação a quem a consulta, somente após a publicação', () => {
+    const pode = { ...NADA, classificacao: true };
+
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      { rotulo: 'Classificação', destino: ['/processo-seletivo', 'p1', 'classificacao'] },
+    ]);
+    expect(rotulos('RASCUNHO', pode)).toEqual([]);
+  });
+
   it('sem a permissão de configurar nem a capacidade nas notas do ENEM não oferece nada', () => {
     expect(rotulos('PUBLICADO', NADA)).toEqual([]);
   });

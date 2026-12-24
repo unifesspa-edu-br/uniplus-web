@@ -1,0 +1,34 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import type { ItemDaClassificacao } from '@uniplus/shared-data/selecao';
+import type { RecusaDoComando } from '@uniplus/shared-core/http';
+import {
+  RecusaNoDialogoComponent,
+  SOMENTE_AS_MENSAGENS_DA_API,
+  recusaVista,
+} from '@uniplus/shared-ui/components';
+import { AtalhosDasPendenciasComponent } from './atalhos-das-pendencias.component';
+
+/**
+ * A recusa do pedido de cálculo: todas as causas, na ordem da API, e um caminho para as
+ * inscrições de cada causa que tem lista.
+ */
+@Component({
+  selector: 'sel-recusa-do-calculo',
+  standalone: true,
+  imports: [AtalhosDasPendenciasComponent, RecusaNoDialogoComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ui-recusa-no-dialogo [recusa]="vista()" />
+    <sel-atalhos-das-pendencias [codigos]="codigos()" [item]="item()" />
+  `,
+})
+export class RecusaDoCalculoComponent {
+  readonly recusa = input.required<RecusaDoComando | null>();
+  readonly item = input.required<ItemDaClassificacao>();
+
+  protected readonly vista = computed(() =>
+    recusaVista(this.recusa(), {}, SOMENTE_AS_MENSAGENS_DA_API),
+  );
+
+  protected readonly codigos = computed(() => this.vista().gerais.map((geral) => geral.codigo));
+}

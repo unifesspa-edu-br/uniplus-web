@@ -22,7 +22,6 @@ import {
   opcoesDosCodigos,
 } from '@uniplus/shared-ui/components';
 
-import { rotaDoAcompanhamento } from '../../acompanhamento/processo/aba-do-processo';
 import { ListaPorCursor } from '@uniplus/shared-core/http';
 import { CAUSAS_DA_PENDENCIA, causaDoEndereco } from '../causas-da-pendencia';
 import { lerCausasDaPendencia } from '../causas-do-vocabulario';
@@ -102,7 +101,6 @@ export class PendenciasDoCalculoPage {
     ),
   );
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
-  protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
 
   private readonly estadoDaLista = computed(() =>
     this.causaEscolhida() === null

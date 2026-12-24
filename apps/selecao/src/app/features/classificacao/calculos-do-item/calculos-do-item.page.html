@@ -1,0 +1,40 @@
+<ui-page-header heading="Cálculo da classificação" [description]="nomeDoItem()">
+  <div uiPageActions>
+    <a class="btn btn--tertiary" routerLink="..">Voltar aos itens da classificação</a>
+  </div>
+</ui-page-header>
+
+<sel-situacao-do-calculo [item]="item()" [versao]="versaoDaSituacao()" />
+
+<div id="pedido-do-calculo">
+  <sel-recusa-do-calculo [recusa]="pedido.recusa()" [item]="item()" />
+  <p id="aviso-do-pedido-do-calculo" role="status">{{ aviso() }}</p>
+  @if (podeCalcular()) {
+  <button
+    type="button"
+    class="btn btn--primary"
+    [uiIndisponivelPeloMotivo]="pedido.enviando() ? 'aviso-do-pedido-do-calculo' : null"
+    (click)="calcular()"
+  >
+    Calcular a classificação
+  </button>
+  }
+</div>
+
+<sel-lista-de-calculos
+  [lista]="lista"
+  [emTela]="emTela.id()"
+  (verTotais)="emTela.escolher($event)"
+/>
+
+<div #areaDosTotais tabindex="-1">
+  <p class="u-body-sm" role="status">{{ calculoAberto() }}</p>
+  @if (emTela.id() !== null) {
+  <ui-estado-da-leitura
+    [leitura]="leituraDosTotais"
+    naoEncontrada="Cálculo não encontrado ou sem permissão neste processo"
+  />
+  @if (calculo(); as detalhe) {
+  <sel-totais-do-calculo [calculo]="detalhe" />
+  } }
+</div>

@@ -5,7 +5,8 @@ export const CLASSIFICACAO_DO_PROCESSO_ROUTES: Routes = [
   {
     path: '',
     title: 'Classificação',
-    loadComponent: () => import('./classificacao').then((m) => m.ClassificacaoComponent),
+    loadComponent: () =>
+      import('./itens-do-resultado/itens-do-resultado.page').then((m) => m.ItensDoResultadoPage),
   },
   {
     path: ':produtoId/pendencias',
@@ -14,5 +15,11 @@ export const CLASSIFICACAO_DO_PROCESSO_ROUTES: Routes = [
       import('./pendencias-do-calculo/pendencias-do-calculo.page').then(
         (m) => m.PendenciasDoCalculoPage,
       ),
+  },
+  {
+    path: ':produtoId',
+    title: 'Cálculo da classificação',
+    loadComponent: () =>
+      import('./calculos-do-item/calculos-do-item.page').then((m) => m.CalculosDoItemPage),
   },
 ];
