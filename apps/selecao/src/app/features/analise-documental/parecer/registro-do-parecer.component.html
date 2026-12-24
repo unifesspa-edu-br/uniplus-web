@@ -1,0 +1,32 @@
+@if (leitura.cadastro(); as cadastro) {
+  @if (estado.mudanca(); as mudanca) {
+    <ui-alert variant="warning" heading="O cadastro mudou enquanto você o analisava">
+      @if (mudanca.novos.length > 0) {
+        <p>Passaram a fazer parte: {{ mudanca.novos.join('; ') }}.</p>
+      }
+      @for (retirado of mudanca.retirados; track $index) {
+        <p>
+          Saiu do cadastro: {{ retirado.titulo }}.
+          @if (retirado.texto) {
+            O texto que você tinha digitado: {{ retirado.texto }}
+          }
+          @if (retirado.itensDoEdital.length > 0) {
+            Itens do edital indicados: {{ retirado.itensDoEdital.join('; ') }}.
+          }
+        </p>
+      }
+      @if (mudanca.conferenciaMudou) {
+        <p>A lista de conferência mudou.</p>
+      }
+    </ui-alert>
+  }
+  @if (cadastro.parecerVigente; as parecer) {
+    <sel-parecer-registrado
+      [parecer]="parecer"
+      [motivos]="cadastro.motivosDeDecisao"
+      [conferencia]="cadastro.itensDeConferencia"
+      [documentos]="documentos()"
+      [soResumo]="preenche()"
+    />
+  }
+}

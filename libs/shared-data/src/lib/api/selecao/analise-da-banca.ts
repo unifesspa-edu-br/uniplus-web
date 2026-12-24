@@ -8,3 +8,5 @@ export {
 } from './cadastros-da-banca.request';
 export { cadastroAbertoRequest } from './cadastro-aberto.request';
 export * from './cadastro-aberto.contrato';
+export * from './parecer-da-banca.api';
+export type { ComandoSobreOCadastro } from './comando-sobre-o-cadastro';

@@ -1,0 +1,70 @@
+<div class="form-grid form-grid--1col" [id]="id">
+  <ui-recusa-no-dialogo [recusa]="resumo()" [textoIncerto]="textoIncerto" />
+  <sel-documentos-por-situacao [cadastro]="arquivosDe()" [erros]="erros()" />
+  @if (semDecisaoPrevista().length > 0) {
+    <sel-documentos-do-cadastro
+      titulo="Exigências sem documento a decidir"
+      [documentos]="semDecisaoPrevista()"
+      [cadastro]="arquivosDe()"
+    />
+  }
+  @if (estado.conferencia().length > 0) {
+    <sel-lista-de-conferencia
+      [itens]="estado.conferencia()"
+      [respostas]="estado.respostas()"
+      (marcou)="estado.marcar($event)"
+      [erros]="erros().conferencia"
+      [desativada]="travado()"
+    />
+  }
+  @if (estado.cabeAceite()) {
+    <sel-bloco-do-aceite
+      [comDocumentoNaoAceito]="!estado.tudoAceito()"
+      [campos]="estado.formulario.controls"
+      [motivos]="motivosFavoraveis()"
+      [caracteres]="estado.valores().textoDoAceite.length"
+      [erros]="erros().aceite"
+    />
+  }
+  @if (semMarcacao().length > 0) {
+    <div data-sem-marcacao>
+      <p class="field__error">
+        Itens da lista de conferência que faltam marcar: {{ semMarcacao().length }}.
+      </p>
+      <ul class="u-list">
+        @for (item of semMarcacao(); track item.chave) {
+          <li>{{ item.texto }}</li>
+        }
+      </ul>
+    </div>
+  }
+  <p role="status">{{ aDecidir() }}</p>
+  <p role="status" data-aviso-do-aceite>{{ avisoDoAceite() }}</p>
+  @if (impedimentos().length > 0) {
+    <ul class="u-list" [id]="id + '-impedimentos'">
+      @for (impedimento of impedimentos(); track $index) {
+        <li>{{ impedimento }}</li>
+      }
+    </ul>
+  }
+  @if (carregando() && !envio().enviando()) {
+    <p [id]="id + '-carregando'">Aguarde o cadastro terminar de carregar.</p>
+  }
+  @if (envio().enviando()) {
+    <p [id]="id + '-enviando'">Aguarde o registro do parecer terminar.</p>
+  }
+  <div>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="idDoMotivo()"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      (click)="registrar()"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ envio().semConfirmacao() ? 'Repetir envio' : 'Registrar parecer' }}
+    </button>
+  </div>
+</div>
