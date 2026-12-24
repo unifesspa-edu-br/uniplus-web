@@ -21,6 +21,7 @@ import {
   provideProcessoLidoComOsTiposDeDecisao,
   provideTiposDeDecisaoDaApi,
 } from '../../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
+import { provideSubclassificacoesDosMotivos } from '../../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 export type FixtureDosProcedimentos = ComponentFixture<ProcedimentosDoRecursoComponent>;
 
@@ -93,6 +94,7 @@ function provedoresDaEdicao(): Provider[] {
     CatalogoDeRegras,
     { provide: RegrasCatalogoApi, useValue: { listar: vi.fn() } },
     provideTiposDeDecisaoDaApi(),
+    provideSubclassificacoesDosMotivos(),
     provideProcessoLidoComOsTiposDeDecisao(),
   ];
 }

@@ -16,6 +16,7 @@ import { BancasDaRetificacaoComponent } from './bancas-da-retificacao.component'
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { LeituraDaVersaoVigente } from '../leitura-da-versao-vigente.service';
 import type { DiferencaDasBancas } from './diferencas-das-bancas';
+import { provideSubclassificacoesDosMotivos } from '../../wizard/shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 export function documentoComItem(base: DocumentoDaConfiguracao): DocumentoDaConfiguracao {
   const copia = structuredClone(base);
@@ -250,17 +251,24 @@ function leituraDoAndamento() {
   };
 }
 
+function vocabulariosDasBancas() {
+  return [
+    provideTiposDeDecisaoDaApi(),
+    provideSubclassificacoesDosMotivos(),
+    vocabulariosDaDeliberacao(),
+  ];
+}
+
 function prepararProvedores() {
   TestBed.configureTestingModule({
     providers: [
       RetificacaoEmEdicao,
       leituraDoAndamento(),
-      provideTiposDeDecisaoDaApi(),
+      ...vocabulariosDasBancas(),
       { provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } },
       catalogoDeBancas(),
       catalogoDeConsequencias(),
       catalogoDeRecurso(),
-      vocabulariosDaDeliberacao(),
     ],
   });
   TestBed.overrideComponent(BancasDaRetificacaoComponent, { set: { providers: [] } });

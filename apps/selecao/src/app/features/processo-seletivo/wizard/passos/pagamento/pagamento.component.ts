@@ -10,12 +10,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { type ProblemDetails, isApiOk } from '@uniplus/shared-core/http';
+import { type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   FundamentoIsencao,
   FundamentoIsencaoCodigo,
   FundamentoIsencaoDto,
-  ProcessosSeletivosApi,
+  FUNDAMENTOS_DE_ISENCAO,
 } from '@uniplus/shared-data/selecao';
 
 import { ProblemI18nService } from '@uniplus/shared-core/http';
@@ -79,7 +79,7 @@ const LUGARES_DA_RECUSA: Record<string, string> = {
 })
 export class PagamentoPassoComponent {
   readonly store = inject(ProcessoSeletivoStore);
-  private readonly api = inject(ProcessosSeletivosApi);
+  protected readonly catalogoDeFundamentos = inject(FUNDAMENTOS_DE_ISENCAO);
   private readonly cadastro = inject(CadastroInicial);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly destroyRef = inject(DestroyRef);
@@ -98,13 +98,11 @@ export class PagamentoPassoComponent {
 
   protected readonly parada = paradaDaEdicaoDoPasso();
   protected readonly idsDeDescricao = idsDeDescricao;
-  readonly fundamentos = signal<readonly FundamentoOferecivel[]>([]);
-  readonly fundamentosErro = signal<string | null>(null);
-  readonly fundamentosCarregando = signal(true);
+  readonly fundamentos = computed(() => this.catalogoDeFundamentos.itens().flatMap(oferecivel));
   protected readonly leituraDosFundamentos = acompanharLeitura({
-    falha: this.fundamentosErro,
-    pendente: this.fundamentosCarregando,
-    recarregar: () => this.carregarFundamentos(),
+    falha: this.catalogoDeFundamentos.erro,
+    pendente: this.catalogoDeFundamentos.carregando,
+    recarregar: () => this.catalogoDeFundamentos.recarregar(),
     destino: () => document.getElementById('f-fundamentos-titulo'),
   });
 
@@ -112,7 +110,12 @@ export class PagamentoPassoComponent {
    * Fundamento que o catálogo devolveu e este cliente não sabe enviar. Sem o
    * aviso, ele simplesmente não apareceria na tela.
    */
-  readonly fundamentosNaoSuportados = signal<readonly string[]>([]);
+  readonly fundamentosNaoSuportados = computed(() =>
+    this.catalogoDeFundamentos
+      .itens()
+      .filter(({ codigo }) => decodificarFundamento(codigo) === null)
+      .map(({ nome }) => nome),
+  );
 
   readonly form = new FormGroup({
     cobra: new FormControl<boolean | null>(null, { validators: [Validators.required] }),
@@ -169,7 +172,7 @@ export class PagamentoPassoComponent {
       .subscribe((aviso) => {
         if (aviso.recurso === 'taxa') this.limparErroDeGravacao();
       });
-    this.carregarFundamentos();
+    this.catalogoDeFundamentos.carregar();
     this.acompanharRecusas();
     this.acompanharFormulario();
     effect(() => this.limparRecusasAoTrocarProcesso());
@@ -226,34 +229,6 @@ export class PagamentoPassoComponent {
     this.cobra.set(pagamento.cobra);
     this.fundamentosInvalidos.update((invalido) => invalido && fundamentoSemSelecao(pagamento));
     this.form.patchValue({ cobra: pagamento.cobra, valor: pagamento.valor }, { emitEvent: false });
-  }
-
-  carregarFundamentos(): void {
-    this.fundamentosCarregando.set(true);
-    this.fundamentosErro.set(null);
-    this.api
-      .listarFundamentosIsencao()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => {
-        if (isApiOk(resultado)) this.guardarFundamentos(resultado.data);
-        else this.fundamentosErro.set(this.problemI18n.resolve(resultado.problem).title);
-        this.fundamentosCarregando.set(false);
-      });
-  }
-
-  private guardarFundamentos(oferecidos: readonly FundamentoIsencaoDto[]): void {
-    const conhecidos: FundamentoOferecivel[] = [];
-    const desconhecidos: string[] = [];
-    for (const fundamento of oferecidos) {
-      const codigo = decodificarFundamento(fundamento.codigo);
-      if (codigo === null) {
-        desconhecidos.push(fundamento.nome);
-        continue;
-      }
-      conhecidos.push({ ...fundamento, codigo });
-    }
-    this.fundamentos.set(conhecidos);
-    this.fundamentosNaoSuportados.set(desconhecidos);
   }
 
   estaSelecionado(codigo: FundamentoIsencaoCodigo): boolean {
@@ -353,6 +328,11 @@ export class PagamentoPassoComponent {
 /** Fundamento do catálogo cujo código este cliente sabe enviar. */
 interface FundamentoOferecivel extends Omit<FundamentoIsencaoDto, 'codigo'> {
   readonly codigo: FundamentoIsencaoCodigo;
+}
+
+function oferecivel(fundamento: FundamentoIsencaoDto): FundamentoOferecivel[] {
+  const codigo = decodificarFundamento(fundamento.codigo);
+  return codigo === null ? [] : [{ ...fundamento, codigo }];
 }
 
 /**

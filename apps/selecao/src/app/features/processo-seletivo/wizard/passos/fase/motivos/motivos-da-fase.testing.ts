@@ -22,6 +22,7 @@ import { FasesNoServidor } from '../../cronograma/servicos/fases-no-servidor.ser
 import { MotivosEscolhidosPeloProcesso } from '../../cronograma/servicos/motivos-escolhidos-pelo-processo.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { MotivosDaFaseStore } from './motivos-da-fase.store';
+import { provideSubclassificacoesDosMotivos } from '../../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000007aa';
@@ -139,6 +140,7 @@ function provedoresDoStore(opcoes: OpcoesDaMontagem): readonly (Provider | Envir
     ProcessoSeletivoStore,
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
+    provideSubclassificacoesDosMotivos(),
     { provide: SELECAO_BASE_PATH, useValue: BASE },
     { provide: PermissoesService, useValue: permissoesDeTeste(permissoes) },
     { provide: FaseEmEdicao, useValue: faseEmEdicaoDeTeste(opcoes.tiposDeclarados ?? []) },

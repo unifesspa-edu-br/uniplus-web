@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
-import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { fornecerFundamentosDeIsencao, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
@@ -58,6 +58,7 @@ async function configurarPagamento(): Promise<void> {
       ProcessoSeletivoStore,
       CadastroInicial,
       GravacaoDoProcesso,
+      fornecerFundamentosDeIsencao(),
       provideHttpClient(withInterceptors([apiResultInterceptor])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: BASE },

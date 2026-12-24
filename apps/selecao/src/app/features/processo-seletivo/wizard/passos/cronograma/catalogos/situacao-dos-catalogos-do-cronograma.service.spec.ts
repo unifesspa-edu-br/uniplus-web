@@ -28,6 +28,7 @@ import { CatalogoDosFormatosPermitidos } from './catalogo-dos-formatos-permitido
 import { CATALOGOS_DO_CRONOGRAMA } from './catalogos-do-cronograma';
 import { falhaDoServidor, pagina } from './catalogos.testing';
 import { SituacaoDosCatalogosDoCronograma } from './situacao-dos-catalogos-do-cronograma.service';
+import { provideSubclassificacoesDosMotivos } from '../../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 interface Falhas {
   readonly opcoesDoRecurso?: boolean;
@@ -51,6 +52,7 @@ interface Buscas {
 function catalogosComConsequencias(falhas: Falhas, buscas?: Buscas) {
   return [
     ...CATALOGOS_DO_CRONOGRAMA,
+    provideSubclassificacoesDosMotivos(),
     {
       provide: VocabulariosDaComprovacaoApi,
       useValue: {

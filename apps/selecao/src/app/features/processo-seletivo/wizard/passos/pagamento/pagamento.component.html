@@ -109,7 +109,7 @@
           [valor]="nomesDosFundamentosSelecionados()"
         />
       } @else {
-        @if (fundamentosCarregando()) {
+        @if (catalogoDeFundamentos.carregando()) {
           <p class="field__hint" [uiIndicadorDaLeitura]="leituraDosFundamentos">
             Carregando fundamentos…
           </p>

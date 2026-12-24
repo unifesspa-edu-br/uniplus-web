@@ -35,6 +35,7 @@ import { FasePassoComponent } from './fase.component';
 import { provideTiposDeDecisaoDaApi } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
 import { proverVocabulariosDaDeliberacao } from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
+import { provideSubclassificacoesDosMotivos } from '../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 export const BASE = 'http://localhost:5000';
 export const CONSEQUENCIA_ELIMINA = {
@@ -243,6 +244,7 @@ const PROVEDORES_DA_FASE = [
   { provide: SELECAO_BASE_PATH, useValue: BASE },
   { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
   provideTiposDeDecisaoDaApi(),
+  provideSubclassificacoesDosMotivos(),
   proverVocabulariosDaDeliberacao(),
   CatalogoDasConsequenciasDeIndeferimento,
   { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },

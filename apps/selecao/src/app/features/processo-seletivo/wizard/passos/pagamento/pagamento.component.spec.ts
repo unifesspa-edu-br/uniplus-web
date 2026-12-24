@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { FundamentoIsencao } from '@uniplus/shared-data/selecao';
+import { TestBed } from '@angular/core/testing';
+import { FundamentoIsencao, FUNDAMENTOS_DE_ISENCAO } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -20,16 +21,30 @@ describe('PagamentoPassoComponent', () => {
 
   afterEach(() => controller.verify());
 
-  it('sobe a espera dos fundamentos ao relê-los e a derruba junto da falha', () => {
-    componente.carregarFundamentos();
-    expect(componente.fundamentosCarregando()).toBe(true);
-    expect(componente.fundamentosErro()).toBeNull();
+  const relerFundamentos = () => {
+    store.patchObjectSection('pagamento', { cobra: true });
+    TestBed.inject(FUNDAMENTOS_DE_ISENCAO).recarregar();
+    detectar();
+    return controller.expectOne(ROTA_FUNDAMENTOS);
+  };
+
+  it('mostra a espera ao reler os fundamentos e a troca pela falha', () => {
+    const pedido = relerFundamentos();
+    expect(host.textContent).toContain('Carregando fundamentos');
 
     const falha = problema(503, 'uniplus.internal.unexpected', 'Indisponível');
-    controller.expectOne(ROTA_FUNDAMENTOS).flush(falha.body, falha.opts);
+    pedido.flush(falha.body, falha.opts);
+    detectar();
 
-    expect(componente.fundamentosCarregando()).toBe(false);
-    expect(componente.fundamentosErro()).toBe('Indisponível');
+    expect(host.textContent).not.toContain('Carregando fundamentos');
+    expect(host.textContent).toContain('Indisponível');
+  });
+
+  it('avisa quando o catálogo não devolve fundamento algum', () => {
+    relerFundamentos().flush([]);
+    detectar();
+
+    expect(host.textContent).toContain('Nenhum fundamento de isenção disponível.');
   });
 
   /** Ausência de declaração não é "não cobra" — a publicação recusa quem não declarou. */

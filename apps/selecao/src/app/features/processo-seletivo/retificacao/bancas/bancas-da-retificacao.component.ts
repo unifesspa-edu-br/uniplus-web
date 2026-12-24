@@ -1,3 +1,7 @@
+import {
+  fornecerSubclassificacoesDosMotivos,
+  SUBCLASSIFICACOES_DOS_MOTIVOS,
+} from '@uniplus/shared-data/selecao';
 import { destinoDaRecusa, type DestinoDoCampoDaBanca } from './destino-do-campo-da-banca';
 import {
   afterNextRender,
@@ -36,6 +40,7 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
     CatalogoDasOpcoesDoRecurso,
     VocabulariosDaRegra,
     fornecerVocabularioDeTiposDeDecisao(),
+    fornecerSubclassificacoesDosMotivos(),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -108,6 +113,7 @@ export class BancasDaRetificacaoComponent {
   private readonly recursos = inject(CatalogoDasOpcoesDoRecurso);
   private readonly api = inject(MotivosDeDecisaoApi);
   private readonly tiposDeDecisao = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
+  private readonly subclassificacoes = inject(SUBCLASSIFICACOES_DOS_MOTIVOS);
   protected readonly aberta = signal(false);
   protected readonly falhaDosCatalogos = computed(
     () =>
@@ -230,6 +236,7 @@ export class BancasDaRetificacaoComponent {
     this.consequencias.carregar();
     this.recursos.carregar();
     this.tiposDeDecisao.carregar();
+    this.subclassificacoes.carregar();
     void this.carregarMotivos();
   }
 
@@ -238,6 +245,7 @@ export class BancasDaRetificacaoComponent {
     this.consequencias.recarregar();
     this.recursos.recarregar();
     this.tiposDeDecisao.recarregar();
+    this.subclassificacoes.recarregar();
   }
 
   protected async carregarMotivos(): Promise<void> {

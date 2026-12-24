@@ -1,4 +1,5 @@
 import { fornecerVocabularioDeTiposDeDecisao } from '@uniplus/shared-data/configuracao';
+import { fornecerSubclassificacoesDosMotivos } from '@uniplus/shared-data/selecao';
 
 import { CatalogoDasConsequenciasDeIndeferimento } from './catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from './catalogo-das-opcoes-do-recurso.service';
@@ -31,4 +32,5 @@ export const CATALOGOS_DO_CRONOGRAMA = [
   CatalogoDeUnidadesDoCadastro,
   SituacaoDosCatalogosDoCronograma,
   fornecerVocabularioDeTiposDeDecisao(),
+  fornecerSubclassificacoesDosMotivos(),
 ];

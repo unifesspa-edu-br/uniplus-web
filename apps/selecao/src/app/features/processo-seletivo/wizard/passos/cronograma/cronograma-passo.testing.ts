@@ -69,6 +69,7 @@ import { ReleituraDosIdentificadores } from './servicos/releitura-dos-identifica
 import { UnidadesResponsaveisDasFases } from './servicos/unidades-responsaveis-das-fases.service';
 import { provideTiposDeDecisaoDaApi } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
 import { proverVocabulariosDaDeliberacao } from '../../shared/deliberacao/regra-de-deliberacao.testing';
+import { provideSubclassificacoesDosMotivos } from '../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 export const REGRA_DE_RECURSO: RegraCatalogoDto = {
   codigo: 'PRAZO',
@@ -107,6 +108,7 @@ const PROVEDORES = [
   { provide: SELECAO_BASE_PATH, useValue: BASE },
   { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
   provideTiposDeDecisaoDaApi(),
+  provideSubclassificacoesDosMotivos(),
   proverVocabulariosDaDeliberacao(),
   { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },
   { provide: PUBLICACOES_BASE_PATH, useValue: BASE },

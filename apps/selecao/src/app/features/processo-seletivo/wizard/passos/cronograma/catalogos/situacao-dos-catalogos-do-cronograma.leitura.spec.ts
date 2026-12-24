@@ -35,6 +35,7 @@ import { CatalogoDosFormatosPermitidos } from './catalogo-dos-formatos-permitido
 import { CATALOGOS_DO_CRONOGRAMA } from './catalogos-do-cronograma';
 import { opcoesDoRecursoApiDeTeste, pagina } from './catalogos.testing';
 import { SituacaoDosCatalogosDoCronograma } from './situacao-dos-catalogos-do-cronograma.service';
+import { provideSubclassificacoesDosMotivos } from '../../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 type Resposta = Subject<ApiResult<readonly never[]>>;
 
@@ -75,6 +76,7 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
     TestBed.configureTestingModule({
       providers: [
         ...CATALOGOS_DO_CRONOGRAMA,
+        provideSubclassificacoesDosMotivos(),
         { provide: VocabulariosDaComprovacaoApi, useValue: {} },
         { provide: CatalogoDosFormatosPermitidos, useValue: { carregar: vi.fn() } },
         { provide: ProcessoSeletivoStore, useValue: { emConsulta: signal(true) } },
