@@ -6,8 +6,6 @@
 export enum SituacaoDoItemDoPedidoCodigo {
   ABERTO = 'ABERTO',
   ALTERADO_NO_FORMULARIO = 'ALTERADO_NO_FORMULARIO',
-  EM_VERIFICACAO = 'EM_VERIFICACAO',
-  REENVIADO = 'REENVIADO',
   PRAZO_ENCERRADO = 'PRAZO_ENCERRADO',
   SUBSTITUIDO_POR_NOVO_PEDIDO = 'SUBSTITUIDO_POR_NOVO_PEDIDO',
 }
@@ -25,9 +23,6 @@ export interface ItemDoPedidoDeReenvioDto {
   /** A pessoa da família de quem é o item; não vem quando ele é de quem se inscreveu. */
   readonly pessoa?: { readonly ocorrenciaId: string; readonly rotulo: string };
   readonly situacao: { readonly codigo: SituacaoDoItemDoPedidoCodigo; readonly rotulo: string };
-  readonly recebidoEm?: string;
-  readonly recusadoNaVerificacaoEm?: string;
-  readonly numeroDoComprovante?: number;
 }
 
 export interface MotivoDoPedidoDto {
@@ -47,7 +42,8 @@ export interface PedidoDeReenvioDto {
   readonly formularioCodigo: string;
   readonly formularioTitulo?: string;
   readonly pedidoEm: string;
-  readonly fimDoPrazo: string;
+  /** Não vem quando o formulário já não está na versão do edital. */
+  readonly fimDoPrazo?: string;
   readonly itens: readonly ItemDoPedidoDeReenvioDto[];
 }
 

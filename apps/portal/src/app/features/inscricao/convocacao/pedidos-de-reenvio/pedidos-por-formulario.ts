@@ -7,7 +7,6 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { motivoDeNaoEnviar } from '../impedimento-do-envio';
-import { rotaDoComprovante } from '../rota-do-comprovante';
 import { instantePorExtenso } from '../situacao-do-envio';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
 import { type Destino, type LinkDoPedido, linkDoFormulario } from './link-do-formulario';
@@ -20,8 +19,6 @@ export interface ItemNaTela {
   readonly justificativa: JustificativaDoPedido;
   readonly codigoDaSituacao: Codigo;
   readonly situacao: string;
-  /** Só do item reenviado cujo comprovante já saiu. */
-  readonly comprovante: LinkDoPedido | null;
 }
 
 /** A razão que quem conferiu deu para pedir o item. */
@@ -33,7 +30,7 @@ export interface JustificativaDoPedido {
 export interface PedidoNaTela {
   readonly pedidoId: string;
   readonly pedidoEm: string;
-  readonly fimDoPrazo: string;
+  readonly fimDoPrazo: string | null;
   readonly itens: readonly ItemNaTela[];
 }
 
@@ -119,7 +116,8 @@ function prazosQueMudaram(
   );
   return depois.flatMap(({ titulo, pedidos }) =>
     pedidos
-      .filter((p) => fins.has(p.pedidoId) && fins.get(p.pedidoId) !== p.fimDoPrazo)
+      .filter((p) => p.fimDoPrazo !== null && fins.has(p.pedidoId))
+      .filter((p) => fins.get(p.pedidoId) !== p.fimDoPrazo)
       .map((p) => `O prazo de ${titulo} agora termina em ${p.fimDoPrazo}.`),
   );
 }
@@ -177,22 +175,18 @@ function pedidoNaTela(
   pedido: PedidoDeReenvioDto,
   impedido: boolean,
 ): PedidoNaTela {
-  const fimDoPrazo = instantePorExtenso(pedido.fimDoPrazo);
+  const fimDoPrazo = pedido.fimDoPrazo ? instantePorExtenso(pedido.fimDoPrazo) : null;
   return {
     pedidoId: pedido.pedidoId,
     pedidoEm: instantePorExtenso(pedido.pedidoEm),
     fimDoPrazo,
     itens: pedido.itens.map((item) =>
-      itemNaTela(destino, item, fraseDaSituacao(item, fimDoPrazo, impedido)),
+      itemNaTela(item, fraseDaSituacao(item, fimDoPrazo, impedido)),
     ),
   };
 }
 
-function itemNaTela(
-  destino: Destino,
-  item: ItemDoPedidoDeReenvioDto,
-  situacao: string,
-): ItemNaTela {
+function itemNaTela(item: ItemDoPedidoDeReenvioDto, situacao: string): ItemNaTela {
   return {
     itemDoPedidoId: item.itemDoPedidoId,
     nome: item.nome,
@@ -200,23 +194,11 @@ function itemNaTela(
     justificativa: justificativaDe(item),
     codigoDaSituacao: item.situacao.codigo,
     situacao,
-    comprovante: linkDoComprovante(destino, item),
   };
 }
 
 function justificativaDe({ motivo, explicacao }: ItemDoPedidoDeReenvioDto): JustificativaDoPedido {
   return { motivo: motivo?.descricao ?? null, explicacao: explicacao ?? null };
-}
-
-function linkDoComprovante(
-  { convocacao, codigo }: Destino,
-  { situacao, numeroDoComprovante: numero, nome, pessoa }: ItemDoPedidoDeReenvioDto,
-): LinkDoPedido | null {
-  if (situacao.codigo !== Codigo.REENVIADO || !numero) return null;
-  return {
-    nome: `Ver comprovante ${numero}: ${nomeComAPessoa(nome, pessoa?.rotulo ?? null)}`,
-    rota: rotaDoComprovante({ ...convocacao, formularioCodigo: codigo }, numero),
-  };
 }
 
 function haOQueCorrigir(pedidos: readonly PedidoDeReenvioDto[]): boolean {

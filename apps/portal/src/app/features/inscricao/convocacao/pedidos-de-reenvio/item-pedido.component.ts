@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import type { ItemNaTela } from './pedidos-por-formulario';
 
@@ -7,7 +6,6 @@ import type { ItemNaTela } from './pedidos-por-formulario';
 @Component({
   selector: 'ptl-item-pedido',
   standalone: true,
-  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h4 class="item__nome">{{ item().nome }}</h4>
@@ -21,11 +19,6 @@ import type { ItemNaTela } from './pedidos-por-formulario';
       <p class="item__explicacao">{{ explicacao }}</p>
     }
     <p class="item__situacao">{{ item().situacao }}</p>
-    @if (item().comprovante; as comprovante) {
-      <a class="btn btn--tertiary btn--sm btn--quebrar-linha" [routerLink]="comprovante.rota">{{
-        comprovante.nome
-      }}</a>
-    }
   `,
   styles: `
     :host {
