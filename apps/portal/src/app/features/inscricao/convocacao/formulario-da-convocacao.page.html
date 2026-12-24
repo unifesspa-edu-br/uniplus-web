@@ -54,6 +54,8 @@
     <a [routerLink]="acesso.rota">{{ acesso.acao }}</a>
   </p>
 </ui-alert>
+} @if (restricao.desfez()) {
+<ui-alert variant="warning" [dynamic]="false">{{ PARTE_DESFEITA }}</ui-alert>
 }
 
 <ptl-resultado-da-gravacao
@@ -101,6 +103,7 @@
       [concluirNaUltimaSecao]="false"
       [exigirSecaoValida]="true"
       [envio]="dia.envio()"
+      [permissao]="restricao.permissao()"
       (tentarAvaliarDeNovo)="previa.pedirDeNovo()"
     />
   </fieldset>
@@ -111,7 +114,7 @@
 </ui-alert>
 }
 <ui-falha-de-leitura titulo="Não foi possível atualizar o formulário" [leitura]="atualizacao" />
-@if (carga.situacao.mostraFormulario) {
+@if (carga.situacao.mostraFormulario && !restricao.envioNaoAceito()) {
 <ptl-acoes-da-inscricao
   [titulo]="carga.aceitaRascunho ? 'Salvar ou enviar o formulário' : 'Enviar o formulário'"
   rotuloDoEnvio="Enviar formulário"
