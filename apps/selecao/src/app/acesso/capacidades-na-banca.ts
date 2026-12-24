@@ -60,7 +60,16 @@ export function bancasDaAnalise(capacidades: CapacidadesNaBanca): readonly Banca
 
 /** A banca que decide por votação não faz a análise por uma só pessoa. */
 export function fazAnalisePorUmaPessoa(banca: BancaDeAvaliacaoDto): boolean {
-  return banca.modoDeDeliberacao !== ModoDeDeliberacao.COLEGIADA_COM_VOTACAO;
+  return !decidePorVotacao(banca);
+}
+
+export function decidePorVotacao(banca: BancaDeAvaliacaoDto): boolean {
+  return banca.modoDeDeliberacao === ModoDeDeliberacao.COLEGIADA_COM_VOTACAO;
+}
+
+/** A votação é oferecida a quem vota ou conduz em ao menos uma banca que decide assim. */
+export function podeVotarNaBanca(capacidades: CapacidadesNaBanca): boolean {
+  return capacidades.bancasDeAvaliacao.some(decidePorVotacao);
 }
 
 export function bancaDeAvaliacao(

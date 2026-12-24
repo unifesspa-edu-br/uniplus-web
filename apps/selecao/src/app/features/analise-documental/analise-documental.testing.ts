@@ -4,6 +4,7 @@ import {
   provideHttpClientTesting,
   type TestRequest,
 } from '@angular/common/http/testing';
+import type { Provider } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, type ParamMap } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -92,12 +93,12 @@ function provedores(rota: BehaviorSubject<ParamMap>) {
   ];
 }
 
-export function montar(): Montagem {
+export function montar(banca = BANCA, extras: readonly Provider[] = []): Montagem {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-01-12T15:00:00Z'));
-  capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [BANCA] });
+  capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [banca] });
   const rota = new BehaviorSubject(convertToParamMap(PARAMETROS));
-  TestBed.configureTestingModule({ providers: provedores(rota) });
+  TestBed.configureTestingModule({ providers: [provedores(rota), ...extras] });
   return {
     http: TestBed.inject(HttpTestingController),
     trocarDeBanca: (bancaId) => rota.next(convertToParamMap({ ...PARAMETROS, bancaId })),

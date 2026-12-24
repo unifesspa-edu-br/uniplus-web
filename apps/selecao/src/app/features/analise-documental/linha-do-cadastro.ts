@@ -6,6 +6,7 @@ import {
 
 import { impedimentoParaAssumir } from './regras-para-assumir';
 import type { TrabalhoDaBanca } from './trabalho-da-banca';
+import { situacaoNaLista } from './votacao/textos-da-votacao';
 
 export interface LinhaDoCadastro {
   readonly avaliacaoId: string;
@@ -82,6 +83,7 @@ function citacoesDoCadastro(cadastro: CadastroDaBancaDto) {
 }
 
 function situacaoEmTexto(cadastro: CadastroDaBancaDto): string {
+  if (cadastro.votacao) return situacaoNaLista(cadastro.votacao);
   if (cadastro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL) return 'Disponível';
   const concluido = cadastro.situacao === SituacaoDoCadastroCodigo.CONCLUIDA;
   const situacao = concluido ? 'Concluído' : 'Em análise';
