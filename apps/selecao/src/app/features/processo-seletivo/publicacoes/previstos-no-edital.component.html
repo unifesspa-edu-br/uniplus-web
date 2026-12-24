@@ -51,48 +51,52 @@
         @for (item of itens; track item.id) {
           <tr>
             <td data-label="Documento">
-              <div class="table-responsive__primary">{{ nomeDoItem(item) }}</div>
-              @if (rotuloDoPapel(item.papel); as papel) {
-                <div class="previstos__detalhe">Resultado {{ papel }}</div>
-              }
-              @if (item.situacao.codigo === aberto && item.impedimento) {
-                <div class="previstos__impedimento">{{ item.impedimento.mensagem }}</div>
-              }
+              <div class="table-responsive__pilha">
+                <div class="table-responsive__primary">{{ nomeDoItem(item) }}</div>
+                @if (rotuloDoPapel(item.papel); as papel) {
+                  <div class="previstos__detalhe">Resultado {{ papel }}</div>
+                }
+                @if (item.situacao.codigo === aberto && item.impedimento) {
+                  <div class="previstos__impedimento">{{ item.impedimento.mensagem }}</div>
+                }
+              </div>
             </td>
 
             <td data-label="Situação">
-              @if (item.ato; as ato) {
-                <ui-tag variant="success"
-                  >Publicado em {{ ato.publicadoEm | dateBr: 'short' }}</ui-tag
-                >
-                <div class="previstos__detalhe">
-                  {{ ato.numero === null ? 'Sem número' : 'Número ' + ato.numero }}
-                </div>
-                <sel-arquivos-do-ato
-                  [ato]="ato"
-                  [abrindo]="abrindo()"
-                  (abrir)="abrir.emit($event)"
-                />
-
-                @for (correcao of item.correcoes; track correcao.id) {
-                  <div class="previstos__correcao">
-                    <div class="previstos__detalhe">
-                      Correção: {{ rotuloDoAto(correcao) }}, de
-                      {{ correcao.dataDoAto | dateBr: 'short' }}.
-                      @if (correcao.motivoDaCorrecao) {
-                        Motivo: {{ correcao.motivoDaCorrecao }}
-                      }
-                    </div>
-                    <sel-arquivos-do-ato
-                      [ato]="correcao"
-                      [abrindo]="abrindo()"
-                      (abrir)="abrir.emit($event)"
-                    />
+              <div class="table-responsive__pilha">
+                @if (item.ato; as ato) {
+                  <ui-tag variant="success"
+                    >Publicado em {{ ato.publicadoEm | dateBr: 'short' }}</ui-tag
+                  >
+                  <div class="previstos__detalhe">
+                    {{ ato.numero === null ? 'Sem número' : 'Número ' + ato.numero }}
                   </div>
+                  <sel-arquivos-do-ato
+                    [ato]="ato"
+                    [abrindo]="abrindo()"
+                    (abrir)="abrir.emit($event)"
+                  />
+
+                  @for (correcao of item.correcoes; track correcao.id) {
+                    <div class="previstos__correcao">
+                      <div class="previstos__detalhe">
+                        Correção: {{ rotuloDoAto(correcao) }}, de
+                        {{ correcao.dataDoAto | dateBr: 'short' }}.
+                        @if (correcao.motivoDaCorrecao) {
+                          Motivo: {{ correcao.motivoDaCorrecao }}
+                        }
+                      </div>
+                      <sel-arquivos-do-ato
+                        [ato]="correcao"
+                        [abrindo]="abrindo()"
+                        (abrir)="abrir.emit($event)"
+                      />
+                    </div>
+                  }
+                } @else {
+                  <ui-tag variant="neutral">{{ item.situacao.rotulo }}</ui-tag>
                 }
-              } @else {
-                <ui-tag variant="neutral">{{ item.situacao.rotulo }}</ui-tag>
-              }
+              </div>
             </td>
 
             <td class="table-responsive__actions" data-label="Ações">

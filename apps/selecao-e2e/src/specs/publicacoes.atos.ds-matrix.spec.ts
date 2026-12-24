@@ -1,6 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
-import { DOCUMENTO_CORRETOR_ID, ATOS_COM_CORRECAO } from '../fixtures/processo-da-revisao';
+import {
+  DOCUMENTO_CORRETOR_ID,
+  ATOS_COM_CORRECAO,
+  atoDoProcesso,
+} from '../fixtures/processo-da-revisao';
 import { CORS_HEADERS } from '../support/api-da-revisao';
 import { abrirPublicacoes } from '../support/publicacoes';
 import { identificadoresDe, medirTransbordo } from '../support/medicoes-do-passo';
@@ -89,4 +93,82 @@ test('abre o documento da errata pelo aviso @ds', async ({ page }, testInfo) => 
   await page.setViewportSize({ width: 320, height: 800 });
   expect((await medirTransbordo(page)).documento).toBeLessThanOrEqual(1);
   await abrirPeloAviso(page);
+});
+
+const ITEM_PREVISTO = {
+  tipoCodigo: 'RESULTADO_HOMOLOGACAO',
+  tipoNome: 'Resultado da homologação',
+  papel: { codigo: 'PRELIMINAR', rotulo: 'Preliminar' },
+  ciclo: 1,
+  cicloNovoNaRetificacao: null,
+  prazoDeRecurso: null,
+  publicacoesAnteriores: [],
+  correcoes: [],
+  podePublicar: true,
+};
+
+const PREVISTOS = [
+  {
+    ...ITEM_PREVISTO,
+    id: 'aberto',
+    situacao: { codigo: 'ABERTO', rotulo: 'Aberto' },
+    ato: null,
+    impedimento: { codigo: 'uniplus.teste.fase_em_andamento', mensagem: 'A fase não terminou.' },
+  },
+  {
+    ...ITEM_PREVISTO,
+    id: 'publicado',
+    situacao: { codigo: 'PUBLICADO', rotulo: 'Publicado' },
+    ato: atoDoProcesso(),
+    impedimento: null,
+  },
+];
+
+async function simularPrevistos(page: Page): Promise<void> {
+  const fase = {
+    id: 'f1',
+    codigo: 'INSCRICAO',
+    ordem: 1,
+    unidadeResponsavel: null,
+    temPermissaoParaPublicar: true,
+    produtos: PREVISTOS,
+    etapas: [],
+  };
+  const politicaDeDivulgacao = { camposPublicos: [], justificativa: null };
+  const json = { numeroDaVersao: 1, politicaDeDivulgacao, fases: [fase], etapasSemFase: [] };
+  await page.route(/\/produtos-previstos$/, (route) =>
+    route.fulfill({ headers: CORS_HEADERS, json }),
+  );
+}
+
+/** Lado a lado, o segundo valor começa na altura do primeiro. */
+async function comecaAbaixo(primeiro: Locator, segundo: Locator): Promise<boolean> {
+  await expect(segundo).toBeVisible();
+  const [deCima, deBaixo] = await Promise.all([primeiro.boundingBox(), segundo.boundingBox()]);
+  if (!deCima || !deBaixo) return false;
+  return deBaixo.y >= deCima.y + deCima.height - 1;
+}
+
+test.describe('Publicações do processo — valores da célula em 320 px @ds', () => {
+  test.use({ viewport: { width: 320, height: 800 } });
+
+  test('em Documentos publicados, a assinatura fica abaixo do nome', async ({ page }, testInfo) => {
+    await abrirPublicacoesComAtos(page, testInfo.project.name);
+    const celula = linha(page).locator('td[data-label="Documento"]');
+    const nome = celula.locator('.table-responsive__primary');
+
+    expect(await comecaAbaixo(nome, celula.getByText(/^Assinado por/))).toBe(true);
+  });
+
+  test('em Previstos no edital, cada valor fica abaixo do anterior', async ({ page }, testInfo) => {
+    await abrirPublicacoes(page, testInfo.project.name, () => simularPrevistos(page));
+    const linhas = page.locator('sel-previstos-no-edital tbody tr');
+    const nome = linhas.first().locator('.table-responsive__primary');
+    const situacao = linhas.last().locator('td[data-label="Situação"]');
+
+    expect(await comecaAbaixo(nome, linhas.first().getByText('A fase não terminou.'))).toBe(true);
+    expect(
+      await comecaAbaixo(situacao.getByText(/^Publicado em/), situacao.getByText(/número/i)),
+    ).toBe(true);
+  });
 });
