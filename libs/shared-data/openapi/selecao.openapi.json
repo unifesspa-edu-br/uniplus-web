@@ -35268,6 +35268,16 @@
               }
             }
           },
+          "unidadeDasBancas": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UnidadeResponsavelDto"
+              }
+            ]
+          },
           "regraDeDivisaoDeVotos": {
             "oneOf": [
               {
@@ -35293,6 +35303,14 @@
         ],
         "type": "object",
         "properties": {
+          "unidadeDasBancasId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Unidade que cuida das bancas da etapa. Sem informar, vale a unidade da fase.",
+            "format": "uuid"
+          },
           "nome": {
             "type": "string",
             "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422)."

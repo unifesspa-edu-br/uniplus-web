@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { ValorLegivelDirective } from '@uniplus/shared-ui/components';
 
-import { pisoDeData, type EtapaForm } from '../cronograma-form';
+import type { EtapaForm } from '../cronograma-form';
+import { pisoDeData } from '../piso-de-data';
 import { FORMULARIO_DO_PAI } from '../formulario-do-pai';
 import { EdicaoDaEtapa } from '../servicos/edicao-da-etapa.service';
 import {

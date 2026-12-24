@@ -1,34 +1,38 @@
-import { semValoresAusentes } from './sem-valores-ausentes';
+const DECLARACOES_DA_ETAPA = [
+  'condicaoDoPublico',
+  'regraDeDivisaoDeVotos',
+  'vinculosDaPreAnalise',
+  'unidadeDasBancasId',
+] as const;
+
+export type DeclaracaoDaEtapa = (typeof DECLARACOES_DA_ETAPA)[number];
 
 type SemValoresAusentesNasChaves<T, K extends keyof T> = Omit<T, K> & {
   [P in K]?: NonNullable<T[P]>;
 };
-type DeclaracoesDaEtapa = {
-  condicaoDoPublico: unknown;
-  regraDeDivisaoDeVotos: unknown;
-  vinculosDaPreAnalise: unknown;
-};
 
-export function faseSemDeclaracoesAusentes<T extends { etapaDePreAnaliseChave: unknown }>({
-  etapaDePreAnaliseChave,
-  ...resto
-}: T): SemValoresAusentesNasChaves<T, 'etapaDePreAnaliseChave'> {
-  return { ...resto, ...semValoresAusentes({ etapaDePreAnaliseChave }) };
+function semAsChavesAusentes<T extends object, K extends keyof T>(
+  origem: T,
+  chaves: readonly K[],
+): SemValoresAusentesNasChaves<T, K> {
+  const opcionais: readonly PropertyKey[] = chaves;
+  return Object.fromEntries(
+    Object.entries(origem).filter(([chave, valor]) => valor != null || !opcionais.includes(chave)),
+  ) as SemValoresAusentesNasChaves<T, K>;
 }
 
-export function recursoSemDeclaracoesAusentes<T extends { formaDeAberturaDoRecurso: unknown }>({
-  formaDeAberturaDoRecurso,
-  ...resto
-}: T): SemValoresAusentesNasChaves<T, 'formaDeAberturaDoRecurso'> {
-  return { ...resto, ...semValoresAusentes({ formaDeAberturaDoRecurso }) };
+export function faseSemDeclaracoesAusentes<T extends { etapaDePreAnaliseChave: unknown }>(fase: T) {
+  return semAsChavesAusentes(fase, ['etapaDePreAnaliseChave']);
 }
 
-export function etapaSemDeclaracoesAusentes<T extends DeclaracoesDaEtapa>(
+export function recursoSemDeclaracoesAusentes<T extends { formaDeAberturaDoRecurso: unknown }>(
+  recurso: T,
+) {
+  return semAsChavesAusentes(recurso, ['formaDeAberturaDoRecurso']);
+}
+
+export function etapaSemDeclaracoesAusentes<T extends Record<DeclaracaoDaEtapa, unknown>>(
   etapa: T,
-): SemValoresAusentesNasChaves<T, keyof DeclaracoesDaEtapa> {
-  const { condicaoDoPublico, regraDeDivisaoDeVotos, vinculosDaPreAnalise, ...resto } = etapa;
-  return {
-    ...resto,
-    ...semValoresAusentes({ condicaoDoPublico, regraDeDivisaoDeVotos, vinculosDaPreAnalise }),
-  };
+) {
+  return semAsChavesAusentes(etapa, DECLARACOES_DA_ETAPA);
 }
