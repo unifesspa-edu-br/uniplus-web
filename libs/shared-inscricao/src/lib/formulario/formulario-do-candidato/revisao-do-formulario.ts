@@ -81,9 +81,13 @@ export class RevisaoDoFormulario {
   constructor(private readonly fontes: FontesDaRevisao) {}
 
   /** O que dizer ao lado do termo: a recusa do servidor ou, com a seção concluída, a falta do aceite. */
-  problemaDoTermo(passo: PassoDoFormulario, termo: TermoNoPasso): string | null {
+  problemaDoTermo(
+    passo: PassoDoFormulario,
+    termo: TermoNoPasso,
+    emLeitura: boolean,
+  ): string | null {
     const { erros, aceitos, mostraPendencia } = this.fontes;
-    const pendente = mostraPendencia(passo) && termoSemAceite(termo, aceitos());
+    const pendente = !emLeitura && mostraPendencia(passo) && termoSemAceite(termo, aceitos());
     return (
       mensagemDosErros(erros(), termo.termo.codigoNasRegras) ??
       (pendente ? 'Aceite o termo para concluir.' : null)

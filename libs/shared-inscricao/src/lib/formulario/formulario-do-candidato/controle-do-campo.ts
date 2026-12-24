@@ -4,6 +4,7 @@ const MAXIMO_DE_OPCOES_EM_BOTOES = 6;
 /** O controle com que o campo aparece para o candidato. */
 export type ControleDoCampo =
   | 'fixa'
+  | 'leitura'
   | 'texto'
   | 'numero'
   | 'data'
@@ -15,7 +16,10 @@ export type ControleDoCampo =
   | 'codigo'
   | 'codigos';
 
-const CONTROLE_PELO_TIPO: Readonly<Record<string, Exclude<ControleDoCampo, 'fixa'>>> = {
+/** Os controles em que se responde; os demais só mostram a resposta. */
+type ControleDeEdicao = Exclude<ControleDoCampo, 'fixa' | 'leitura'>;
+
+const CONTROLE_PELO_TIPO: Readonly<Record<string, ControleDeEdicao>> = {
   SIM_OU_NAO: 'booleano',
   NUMERO: 'numero',
   DATA: 'data',
@@ -34,7 +38,7 @@ export function controleDoTipo(
     semValoresConhecidos: false,
     opcoes: 0,
   },
-): Exclude<ControleDoCampo, 'fixa'> {
+): ControleDeEdicao {
   if (tipoDeCampo === 'ESCOLHA_UNICA') return controleDaEscolhaUnica(escolha);
   if (tipoDeCampo === 'ESCOLHA_MULTIPLA')
     return escolha.semValoresConhecidos ? 'codigos' : 'escolha';

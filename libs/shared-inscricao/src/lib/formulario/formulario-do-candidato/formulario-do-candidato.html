@@ -44,6 +44,8 @@
         </h3>
         @if (atual.descricao) {
         <p class="formulario-candidato__descricao">{{ atual.descricao }}</p>
+        } @if (permissao()?.motivo; as motivo) {
+        <ui-alert variant="info" [dynamic]="false">{{ motivo }}</ui-alert>
         } @if (navegacao.passoAtual(); as passo) { @if (passo.aviso) {
         <ui-alert variant="warning" [dynamic]="false">{{ passo.aviso }}</ui-alert>
         } @if (recusas.daSecao(passo); as recusadas) {
@@ -93,6 +95,7 @@
           [ocorrenciasGravadas]="ocorrenciasGravadas()"
           [formularioJaEnviado]="formularioJaEnviado()"
           [errosDoServidor]="erros()"
+          [permissao]="permissao()"
           [idBase]="idBase()"
           (irAoCampo)="irAoCampoDaAvaliacao($event)"
           (tentarDeNovo)="tentarAvaliarDeNovo.emit()"
@@ -111,6 +114,7 @@
           [respostaDaUf]="respostaDaUf(campo)"
           [mostrarPendencia]="navegacao.mostraPendencia(passo)"
           [fixa]="respostasFixas()[campo.campo.dadoCodigo] ?? null"
+          [permissao]="permissao()"
           [erroDoServidor]="mensagemDosErros(erros(), campo.campo.dadoCodigo)"
           [erroBairro]="mensagemDosErros(erros(), campo.campo.dadoCodigo + '.bairro')"
           [erroLogradouro]="mensagemDosErros(erros(), campo.campo.dadoCodigo + '.logradouro')"
@@ -135,6 +139,7 @@
           [diaDoEnvio]="diaDoEnvio()"
           [confirmacoes]="dados.confirmacoes()"
           [problemasDaConfirmacao]="conferencia.problemasDaConfirmacao()"
+          [permissao]="permissao()"
           (ocorrenciasChange)="dados.responderGrupo(grupo.grupo.codigo, $event)"
           (confirmada)="dados.confirmar($event.campo, $event.texto)"
         />
@@ -163,6 +168,7 @@
         <article class="formulario-candidato__resumo">
           <h4>{{ edicoes.rotulo }}</h4>
           <p>{{ edicoes.valor }}</p>
+          @if (!permissao()?.motivoDaLeitura('EDICOES_DO_ENEM')) {
           <button
             type="button"
             class="btn btn--secondary"
@@ -170,6 +176,7 @@
           >
             Alterar<span class="sr-only"> {{ edicoes.rotulo }}</span>
           </button>
+          }
         </article>
         } @if (revisao.avaliacaoDerivada(); as avaliacao) {
         <insc-modalidades-da-inscricao
@@ -186,17 +193,35 @@
           [idBase]="idBase() + '-fator'"
           (irASecao)="navegacao.irASecao($event)"
         />
-        } @for (termo of passo.termos; track termo.termo.codigo) { @let problemaDoTermo =
-        revisao.problemaDoTermo(passo, termo);
+        } @for (termo of passo.termos; track termo.termo.codigo) { @let termoEmLeitura =
+        permissao()?.motivoDaLeitura(termo.termo.codigoNasRegras); @let problemaDoTermo =
+        revisao.problemaDoTermo(passo, termo, !!termoEmLeitura); @let idDoTermo = idBase() +
+        '-termo-' + termo.termo.codigo;
         <article
           class="formulario-candidato__termo"
           [class.formulario-candidato__termo--pendente]="problemaDoTermo"
           [attr.data-campo]="termo.termo.codigoNasRegras"
+          [attr.tabindex]="termoEmLeitura ? -1 : null"
           [attr.aria-labelledby]="idBase() + '-termo-' + termo.termo.codigo"
+          [attr.aria-describedby]="
+            termoEmLeitura
+              ? idDoTermo +
+                '-leitura ' +
+                idDoTermo +
+                '-aceite' +
+                (problemaDoTermo ? ' ' + idDoTermo + '-erro' : '')
+              : null
+          "
         >
           <h4 [id]="idBase() + '-termo-' + termo.termo.codigo">{{ termo.termo.conteudo.nome }}</h4>
           <p class="formulario-candidato__termo-texto">{{ termo.termo.conteudo.texto }}</p>
           <p class="field__hint">Base legal: {{ termo.termo.conteudo.baseLegal }}</p>
+          @if (termoEmLeitura) {
+          <p class="field__hint" [id]="idDoTermo + '-leitura'">Só para leitura.</p>
+          <p class="dado__valor" [id]="idDoTermo + '-aceite'">
+            {{ dados.aceitos().has(termo.termo.codigo) ? 'Aceito' : 'Não aceito' }}
+          </p>
+          } @else {
           <label class="checkbox">
             <input
               type="checkbox"
@@ -210,7 +235,7 @@
             <span class="checkbox__box" aria-hidden="true"></span>
             Li e aceito{{ termo.avaliado.obrigatorio === 'VERDADEIRO' ? ' (obrigatório)' : '' }}
           </label>
-          @if (problemaDoTermo) {
+          } @if (problemaDoTermo) {
           <ui-alert variant="danger" [dynamic]="false">
             <span [id]="idBase() + '-termo-' + termo.termo.codigo + '-erro'"
               >{{ problemaDoTermo }}</span

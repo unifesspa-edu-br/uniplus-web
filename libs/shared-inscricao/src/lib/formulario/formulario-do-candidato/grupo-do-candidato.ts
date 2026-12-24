@@ -9,6 +9,7 @@ import {
   campoVisivelDaRecusa,
   parteVisivelDaRecusa,
 } from './ocorrencias-na-tela';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { dadoDaUf } from './regras-do-campo';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
@@ -37,27 +38,39 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <fieldset class="formulario-candidato__grupo" [attr.aria-describedby]="descritoPor()">
-      <legend class="field__label" [class.is-required]="obrigatorio()" tabindex="-1">
+      <legend
+        class="field__label"
+        [class.is-required]="obrigatorio() && !somenteLeitura()"
+        tabindex="-1"
+      >
         {{ grupo().rotulo }}
-        @if (obrigatorio()) {
+        @if (obrigatorio() && !somenteLeitura()) {
           <span class="sr-only"> (obrigatório)</span>
         }
       </legend>
-      <p class="field__hint" [id]="id() + '-limites'">{{ limites() }}</p>
+      @if (avisaLeitura()) {
+        <p class="field__hint" [id]="id() + '-leitura'">Só para leitura.</p>
+      } @else if (!somenteLeitura()) {
+        <p class="field__hint" [id]="id() + '-limites'">{{ limites() }}</p>
+      }
 
       @if (ocorrencias() === undefined) {
-        <!-- Sem resposta ainda: nenhuma ocorrência na lista. -->
+        @if (somenteLeitura()) {
+          <p class="formulario-candidato__declaracao">Sem resposta</p>
+        }
       } @else if (naTela().length === 0 && minimo() === 0) {
         <p class="formulario-candidato__declaracao">
           Declarado: não há {{ grupo().rotulo.toLocaleLowerCase('pt-BR') }}.
         </p>
-        <button
-          type="button"
-          class="btn btn--tertiary btn--sm"
-          (click)="ocorrenciasChange.emit(undefined)"
-        >
-          Desfazer a declaração
-        </button>
+        @if (!somenteLeitura()) {
+          <button
+            type="button"
+            class="btn btn--tertiary btn--sm"
+            (click)="ocorrenciasChange.emit(undefined)"
+          >
+            Desfazer a declaração
+          </button>
+        }
       }
 
       @for (ocorrencia of naTela(); track ocorrencia.id; let i = $index) {
@@ -83,6 +96,8 @@ import {
             <insc-campo-do-candidato
               [attr.data-campo]="campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)"
               [noPasso]="campo"
+              [permissao]="permissao()"
+              [caminho]="campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)"
               [id]="id() + '-' + i + '-' + campo.campo.dadoCodigo"
               [resposta]="ocorrencia.respostas[campo.campo.dadoCodigo]"
               [rotuloGravado]="rotuloGravado(ocorrencia, campo.campo.dadoCodigo)"
@@ -124,7 +139,7 @@ import {
               "
             />
           }
-          @if (!ocorrencia.doCandidato) {
+          @if (!ocorrencia.doCandidato && !somenteLeitura()) {
             <button
               type="button"
               class="btn btn--tertiary btn--sm btn--quebrar-linha"
@@ -136,36 +151,38 @@ import {
         </section>
       }
 
-      <div class="formulario-candidato__acoes-do-grupo">
-        @if (grupo().ocorrencias.incluiCandidato && !temOcorrenciaDoCandidato()) {
-          <button
-            type="button"
-            class="btn btn--secondary btn--sm"
-            [disabled]="cheio()"
-            (click)="acrescentar(true)"
-          >
-            Incluir você na lista
-          </button>
-        } @else {
-          <button
-            type="button"
-            class="btn btn--secondary btn--sm btn--quebrar-linha"
-            [disabled]="cheio()"
-            (click)="acrescentar(false)"
-          >
-            Acrescentar a {{ grupo().rotulo.toLocaleLowerCase('pt-BR') }}
-          </button>
-        }
-        @if (minimo() === 0 && naTela().length === 0 && ocorrencias() === undefined) {
-          <button
-            type="button"
-            class="btn btn--tertiary btn--sm btn--quebrar-linha"
-            (click)="ocorrenciasChange.emit([])"
-          >
-            Declarar que não há {{ grupo().rotulo.toLocaleLowerCase('pt-BR') }}
-          </button>
-        }
-      </div>
+      @if (!somenteLeitura()) {
+        <div class="formulario-candidato__acoes-do-grupo">
+          @if (grupo().ocorrencias.incluiCandidato && !temOcorrenciaDoCandidato()) {
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              [disabled]="cheio()"
+              (click)="acrescentar(true)"
+            >
+              Incluir você na lista
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm btn--quebrar-linha"
+              [disabled]="cheio()"
+              (click)="acrescentar(false)"
+            >
+              Acrescentar a {{ grupo().rotulo.toLocaleLowerCase('pt-BR') }}
+            </button>
+          }
+          @if (minimo() === 0 && naTela().length === 0 && ocorrencias() === undefined) {
+            <button
+              type="button"
+              class="btn btn--tertiary btn--sm btn--quebrar-linha"
+              (click)="ocorrenciasChange.emit([])"
+            >
+              Declarar que não há {{ grupo().rotulo.toLocaleLowerCase('pt-BR') }}
+            </button>
+          }
+        </div>
+      }
 
       @if (problemas().length > 0) {
         <span class="field__error" [id]="id() + '-erro'">
@@ -196,6 +213,8 @@ export class GrupoDoCandidatoComponent {
   readonly confirmacoes = input<Readonly<Partial<Record<string, string>>>>({});
   /** O problema da confirmação de cada subitem, pelo mesmo código. */
   readonly problemasDaConfirmacao = input<ReadonlyMap<string, ProblemaDaConfirmacao>>(new Map());
+  /** O que se pode mudar; sem ela, o grupo se edita como sempre. */
+  readonly permissao = input<PermissaoDeEdicao | null>(null);
 
   readonly ocorrenciasChange = output<readonly OcorrenciaSimulada[] | undefined>();
   /** O candidato digitou a confirmação de um subitem; o grupo não a guarda. */
@@ -204,6 +223,14 @@ export class GrupoDoCandidatoComponent {
   protected readonly grupo = computed(() => this.noPasso().grupo);
   protected readonly obrigatorio = computed(
     () => this.noPasso().avaliado.regras.obrigatorio === 'VERDADEIRO',
+  );
+  /** Sem poder mudar o grupo, ninguém entra nem sai dele; cada campo decide por si. */
+  protected readonly somenteLeitura = computed(
+    () => this.permissao()?.motivoDaLeitura(this.grupo().codigo) != null,
+  );
+  /** Com um dado pedido dentro, o grupo não se diz só para leitura. */
+  protected readonly avisaLeitura = computed(
+    () => this.somenteLeitura() && !this.permissao()?.temPedidoNoGrupo(this.grupo().codigo),
   );
   private readonly lista = computed(() => this.ocorrencias() ?? []);
   /** O mínimo e o máximo de ocorrências; o máximo nulo é sem limite. */
@@ -239,10 +266,7 @@ export class GrupoDoCandidatoComponent {
   );
 
   protected readonly problemas = computed(() => [
-    ...(this.mostrarPendencia() && this.obrigatorio() && this.ocorrencias() === undefined
-      ? ['Responda este grupo.']
-      : []),
-    ...this.problemasDaContagem(),
+    ...this.problemasDoPreenchimento(),
     ...this.errosDoServidor()
       .filter((erro) => this.recusaDoGrupo(erro))
       .map((e) => e.mensagem),
@@ -281,6 +305,16 @@ export class GrupoDoCandidatoComponent {
     );
   }
 
+  /** O que manda a pessoa mexer no grupo não aparece quando ninguém pode entrar nem sair dele. */
+  private problemasDoPreenchimento(): string[] {
+    if (this.somenteLeitura()) return [];
+    const semResposta = this.obrigatorio() && this.ocorrencias() === undefined;
+    return [
+      ...(this.mostrarPendencia() && semResposta ? ['Responda este grupo.'] : []),
+      ...this.problemasDaContagem(),
+    ];
+  }
+
   private problemasDaContagem(): string[] {
     const { ocorrencias } = this.noPasso().avaliado;
     return [
@@ -304,7 +338,8 @@ export class GrupoDoCandidatoComponent {
 
   protected readonly descritoPor = computed(() =>
     idsDeDescricao(
-      `${this.id()}-limites`,
+      this.avisaLeitura() ? `${this.id()}-leitura` : null,
+      this.somenteLeitura() ? null : `${this.id()}-limites`,
       this.problemas().length > 0 ? `${this.id()}-erro` : null,
     ),
   );

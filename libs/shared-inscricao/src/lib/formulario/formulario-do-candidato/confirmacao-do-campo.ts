@@ -8,6 +8,7 @@ import {
 } from './formulario-do-candidato.model';
 import { controleDoTipo } from './controle-do-campo';
 import { type PassoDoFormulario } from './passos-do-formulario';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import { estaVazia, VERDADEIRO } from './interpretador/logica';
 import type {
@@ -66,6 +67,7 @@ export interface EntradaDasConfirmacoes {
   /** A confirmação digitada, pelo código da tela: o dado ou `grupo.ocorrência.dado`. */
   readonly confirmacoes: Readonly<Partial<Record<string, string>>>;
   readonly fixas: Readonly<Partial<Record<string, RespostaFixa>>>;
+  readonly permissao: PermissaoDeEdicao | null;
 }
 
 /**
@@ -96,7 +98,9 @@ function conferir(
   { caminho, campo, fixa, resposta }: CampoConfirmavel,
   entrada: EntradaDasConfirmacoes,
 ): [string, ProblemaDaConfirmacao][] {
-  if (!pedeConfirmacao(campo, fixa)) return [];
+  // O que só se lê não tem onde redigitar: cobrar a confirmação travaria o envio.
+  const somenteLeitura = entrada.permissao?.motivoDaLeitura(caminho) != null;
+  if (!pedeConfirmacao(campo, fixa || somenteLeitura)) return [];
   const problema = problemaDaConfirmacao(campo, resposta, entrada.confirmacoes[caminho] ?? '');
   return problema ? [[caminho, problema]] : [];
 }

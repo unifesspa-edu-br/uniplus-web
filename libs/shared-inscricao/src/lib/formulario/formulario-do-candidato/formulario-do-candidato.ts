@@ -62,6 +62,7 @@ import { DecisoesDaAvaliacao } from './decisoes-da-avaliacao';
 import { IndicadorDosPassos } from './indicador-dos-passos';
 import { NavegacaoDosPassos } from './navegacao-dos-passos';
 import { type CampoNoPasso, type PassoDoFormulario } from './passos-do-formulario';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { contemOCampo, tituloDasRecusas } from './recusas-do-servidor';
 import { dadoDaUf } from './regras-do-campo';
 import { RespostasDoFormulario } from './respostas-do-formulario';
@@ -146,6 +147,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
    * uma nova resposta leva à seção da primeira e põe o foco nela.
    */
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
+  /** O que se pode mudar, quando o formulário não está mais livre; nula, tudo se edita. */
+  readonly permissao = input<PermissaoDeEdicao | null>(null);
   /** Identifica a resposta do servidor quando a lista é redistribuída localmente. */
   readonly identidadeDasRecusas = input<unknown>(undefined);
   private readonly entregaDasRecusas = computed(
@@ -244,6 +247,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     respostasFixas: this.respostasFixas,
     passos: () => this.passos(),
     passosPrefixados: this.passosPrefixados,
+    permissao: this.permissao,
     exigirSecaoValida: this.exigirSecaoValida,
     aguardaVerificacaoDosDocumentos: () => this.aguardaVerificacaoDosDocumentos(),
     avisoDaVerificacao: this.avisoDaVerificacao,

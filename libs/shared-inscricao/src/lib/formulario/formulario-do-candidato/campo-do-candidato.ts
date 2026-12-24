@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
   linkedSignal,
   output,
@@ -16,6 +17,7 @@ import { digitosDoTelefone, formatarTelefone, idsDeDescricao } from '@uniplus/sh
 import { DadoRevelavelComponent } from '@uniplus/shared-ui/components';
 import { ValorDeMunicipioComponent } from '@uniplus/shared-ui/components';
 import { EnderecoGeoComponent } from '@uniplus/shared-ui/components';
+import { NomesDeMunicipios, TagComponent } from '@uniplus/shared-ui/components';
 import type { EnderecoEstruturado } from '@uniplus/shared-ui/components';
 import { pedeConfirmacao } from './confirmacao-do-campo';
 import { enderecoDa, respostaDoEndereco } from './endereco-do-campo';
@@ -28,6 +30,8 @@ import { limitesDaFaixaDeData, textoDosLimitesDeData } from './mensagens-das-res
 import { opcoesDoCampo, semValoresConhecidos, type OpcaoDoCampo } from './opcoes-do-campo';
 import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import { type RespostaFixa } from './formulario-do-candidato.model';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
+import { respostaEmLeitura } from './resposta-exibida';
 import { codigosDa, estaVazia } from './interpretador/logica';
 import type { ValorJson } from './interpretador/regras-do-formulario';
 import { problemasDasEscolhas } from './validacao-das-escolhas';
@@ -45,18 +49,20 @@ import { problemasDasEscolhas } from './validacao-das-escolhas';
     ValorDeMunicipioComponent,
     EnderecoGeoComponent,
     ReactiveFormsModule,
+    TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'field',
-    '[attr.tabindex]': 'nomeSocialFixo() ? -1 : null',
-    '[attr.role]': "nomeSocialFixo() ? 'group' : null",
-    '[attr.aria-labelledby]': "nomeSocialFixo() ? id() + '-rotulo' : null",
-    '[attr.aria-describedby]': 'nomeSocialFixo() ? idsDeDescricao(descritoPor(), id()) : null',
+    '[attr.tabindex]': 'grupoDeTexto() ? -1 : null',
+    '[attr.role]': "grupoDeTexto() ? 'group' : null",
+    '[attr.aria-labelledby]': "grupoDeTexto() ? id() + '-rotulo' : null",
+    '[attr.aria-describedby]': 'grupoDeTexto() ? idsDeDescricao(descritoPor(), id()) : null',
   },
   templateUrl: './campo-do-candidato.html',
 })
 export class CampoDoCandidatoComponent {
+  private readonly nomesDeMunicipios = inject(NomesDeMunicipios);
   protected readonly idsDeDescricao = idsDeDescricao;
   readonly noPasso = input.required<CampoNoPasso>();
   readonly resposta = input<ValorJson | undefined>(undefined);
@@ -70,6 +76,10 @@ export class CampoDoCandidatoComponent {
   readonly rotuloGravado = input<string | null>(null);
   /** A resposta que o candidato não altera; o campo só a mostra. */
   readonly fixa = input<RespostaFixa | null>(null);
+  /** O que se pode mudar; sem ela, o campo se edita como sempre. */
+  readonly permissao = input<PermissaoDeEdicao | null>(null);
+  /** Como o servidor nomeia o campo dentro de um grupo; fora dele, vale o dado. */
+  readonly caminho = input<string | null>(null);
   /** A recusa do servidor a esta resposta, até o candidato mudá-la. */
   readonly erroDoServidor = input<string | null>(null);
   readonly erroBairro = input<string | null>(null);
@@ -88,6 +98,22 @@ export class CampoDoCandidatoComponent {
   protected readonly campo = computed(() => this.noPasso().campo);
   protected readonly nomeSocialFixo = computed(
     () => this.fixa() !== null && this.campo().dadoCodigo === 'NOME_SOCIAL',
+  );
+  private readonly item = computed(() => this.caminho() ?? this.campo().dadoCodigo);
+  protected readonly correcaoPedida = computed(
+    () => this.permissao()?.foiPedido(this.item()) ?? false,
+  );
+  private readonly emLeitura = computed(
+    () => this.fixa() === null && this.permissao()?.motivoDaLeitura(this.item()) != null,
+  );
+  /** Sem controle, quem recebe o foco é o grupo, rotulado pelo nome do campo. */
+  protected readonly grupoDeTexto = computed(() => this.nomeSocialFixo() || this.emLeitura());
+  protected readonly textoDaLeitura = computed(() =>
+    respostaEmLeitura(
+      this.campo(),
+      this.resposta(),
+      (codigo) => this.rotuloGravado() ?? this.nomesDeMunicipios.rotulo(codigo),
+    ),
   );
   protected readonly ajudaDaOpcaoSim = computed(() => {
     const ajuda = this.campo().ajudaDaOpcaoSim;
@@ -121,20 +147,20 @@ export class CampoDoCandidatoComponent {
   protected readonly dicaDasEscolhas = computed(() => {
     const minimo = this.campo().quantidadeMinimaDeEscolhas;
     const maximo = this.campo().quantidadeMaximaDeEscolhas;
-    if (minimo == null && maximo == null) return null;
+    if (this.emLeitura() || (minimo == null && maximo == null)) return null;
     const textoMinimo = minimo == null ? '' : `Mínimo de escolhas: ${minimo}. `;
     return `${textoMinimo}Máximo de escolhas: ${maximo ?? 'sem limite'}.`;
   });
 
   /** O controle pelo tipo de renderização; a escolha sem valores conhecidos vira entrada de código. */
-  protected readonly controle = computed<ControleDoCampo>(() =>
-    this.fixa()
-      ? 'fixa'
-      : controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
-          semValoresConhecidos: this.semValoresConhecidos(),
-          opcoes: this.opcoes().length,
-        }),
-  );
+  protected readonly controle = computed<ControleDoCampo>(() => {
+    if (this.fixa()) return 'fixa';
+    if (this.emLeitura()) return 'leitura';
+    return controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
+      semValoresConhecidos: this.semValoresConhecidos(),
+      opcoes: this.opcoes().length,
+    });
+  });
 
   /**
    * O que o controle de texto mostra: o que se digitou enquanto ele corresponde à resposta — o número
@@ -153,7 +179,7 @@ export class CampoDoCandidatoComponent {
   /** O endereço do campo de endereço: composto no Geo, pelo CEP ou pela cidade. */
   protected readonly endereco = new FormControl<EnderecoEstruturado | null>(null);
   protected readonly confirmando = computed(() =>
-    pedeConfirmacao(this.campo(), this.fixa() !== null),
+    pedeConfirmacao(this.campo(), this.fixa() !== null || this.emLeitura()),
   );
   /**
    * A mensagem da confirmação. A que não confere aparece na hora; a que falta, só depois de a seção ser
@@ -213,10 +239,13 @@ export class CampoDoCandidatoComponent {
    */
   protected readonly saiu = signal(false);
 
+  /** O que só se lê continua pendente, mas a tela não manda responder. */
+  private readonly cobraResposta = computed(() => this.mostrarPendencia() && !this.emLeitura());
+
   /** O obrigatório sem resposta, com a pendência aberta, ainda deve ser respondido. */
   private readonly faltaResponder = computed(
     () =>
-      this.mostrarPendencia() &&
+      this.cobraResposta() &&
       this.obrigatorio() &&
       this.vazia() &&
       !this.numeroInvalido() &&
@@ -228,7 +257,7 @@ export class CampoDoCandidatoComponent {
       this.campo(),
       this.noPasso().avaliado,
       this.resposta(),
-      this.mostrarPendencia() && (this.obrigatorio() || !this.vazia()),
+      this.cobraResposta() && (this.obrigatorio() || !this.vazia()),
     ),
   );
 
@@ -243,10 +272,19 @@ export class CampoDoCandidatoComponent {
       erroDoServidor: this.erroDoServidor(),
     }),
     ...this.problemasDasEscolhas(),
+    ...this.recusasDasPartesEmLeitura(),
   ]);
+
+  /** Sem o controle de endereço, a recusa de uma parte dele aparece junto do valor. */
+  private recusasDasPartesEmLeitura(): string[] {
+    if (!this.emLeitura()) return [];
+    return [this.erroBairro(), this.erroLogradouro()].filter((erro): erro is string => !!erro);
+  }
 
   protected readonly descritoPor = computed(() =>
     idsDeDescricao(
+      this.correcaoPedida() ? `${this.id()}-correcao` : null,
+      this.emLeitura() ? `${this.id()}-leitura` : null,
       this.apresentacao().ajuda ? `${this.id()}-ajuda` : null,
       this.controle() === 'fixa' ? `${this.id()}-fixa` : null,
       this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,

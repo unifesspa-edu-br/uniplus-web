@@ -9,7 +9,7 @@ import {
   output,
 } from '@angular/core';
 
-import { AlertComponent } from '@uniplus/shared-ui/components';
+import { AlertComponent, TagComponent } from '@uniplus/shared-ui/components';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
 import {
   type ArquivoEnviado,
@@ -28,6 +28,7 @@ import {
 } from './regras-de-documentos';
 import { textoDoGrupo } from './textos-das-regras-de-documentos';
 import type { AvaliacaoNaTela, PendenciaDaAvaliacao } from './modalidades-avaliadas';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
 
 type GrupoDeDocumentos = Exclude<ItemDeComprovacao, { forma: 'DOCUMENTO' }>;
 
@@ -68,6 +69,7 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
     EnvioDoDocumentoComponent,
     ListaDeDocumentosComponent,
     NgTemplateOutlet,
+    TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.aria-busy]': 'avaliacao().calculando' },
@@ -116,9 +118,17 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
         @for (exigida of documento.exigidas; track exigida.chave) {
           @if (exigida.exigenciaDeEnvioId) {
             <p class="documentos-da-inscricao__de-outro">
+              @if (correcaoPedida(exigida)) {
+                <ui-tag variant="warning" [id]="idDaCorrecao(exigida)">Correção pedida</ui-tag>
+              }
               @if (queRecebe(exigida); as recebe) {
                 Usa o arquivo enviado em
-                <button type="button" class="link-button" (click)="irAoDocumento(recebe)">
+                <button
+                  type="button"
+                  class="link-button"
+                  [attr.aria-describedby]="correcaoPedida(exigida) ? idDaCorrecao(exigida) : null"
+                  (click)="irAoDocumento(recebe)"
+                >
                   {{ recebe.texto }}<span class="sr-only">, item que recebe o arquivo</span></button
                 >.
               } @else {
@@ -146,7 +156,11 @@ function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): vo
               [envio]="envio"
               [arquivos]="arquivosPorExigencia().get(exigida.chave) ?? SEM_ARQUIVOS"
               [situacao]="situacoes()[exigida.chave] ?? null"
-              [podeEnviar]="podeEnviar() && exigida.acoes.podeEnviarArquivo"
+              [podeEnviar]="
+                podeEnviar() && exigida.acoes.podeEnviarArquivo && !somenteLeitura(exigida)
+              "
+              [somenteLeitura]="somenteLeitura(exigida)"
+              [correcaoPedida]="correcaoPedida(exigida)"
               [soValeNoReenvio]="!gravada(exigida.ocorrenciaId)"
             />
           }
@@ -281,6 +295,9 @@ export class DocumentosDaInscricaoComponent {
   /** As recusas do servidor; a de uma exigência aparece junto do envio dela. */
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
 
+  /** O que se pode mudar; sem ela, todo documento segue o que a API permite. */
+  readonly permissao = input<PermissaoDeEdicao | null>(null);
+
   /** O prefixo dos ids: dois formulários montados na mesma página não repetem id. */
   readonly idBase = input<string>('inscricao');
 
@@ -313,6 +330,32 @@ export class DocumentosDaInscricaoComponent {
 
   protected erroDe(exigida: { exigenciaId: string; ocorrenciaId: string | null }): string | null {
     return mensagemDosErros(this.errosDoServidor(), this.campo(exigida));
+  }
+
+  /** O arquivo se troca onde é recebido: o pedido a quem o usa vale para quem o recebe. */
+  private comOMesmoArquivo(exigida: ExigenciaPedida): readonly ExigenciaPedida[] {
+    const queUsam = [...this.exigidasPorChave().values()].filter(
+      (outra) =>
+        outra.exigenciaDeEnvioId === exigida.exigenciaId &&
+        outra.ocorrenciaId === exigida.ocorrenciaId,
+    );
+    return [exigida, ...queUsam];
+  }
+
+  protected somenteLeitura(exigida: ExigenciaPedida): boolean {
+    const permissao = this.permissao();
+    return this.comOMesmoArquivo(exigida).every(
+      (outra) => permissao?.motivoDaLeitura(this.campo(outra)) != null,
+    );
+  }
+
+  protected correcaoPedida(exigida: ExigenciaPedida): boolean {
+    const permissao = this.permissao();
+    return this.comOMesmoArquivo(exigida).some((outra) => permissao?.foiPedido(this.campo(outra)));
+  }
+
+  protected idDaCorrecao(exigida: ExigenciaPedida): string {
+    return `${this.idBase()}-correcao-${exigida.chave}`;
   }
 
   protected gravada(ocorrenciaId: string | null): boolean {
