@@ -1,6 +1,17 @@
 import { SentidoDoMotivoCodigo, TipoMotivoDeDecisaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ESCRITA, Pagina, isencao, montarPagina, problema } from './motivos-de-decisao.testing';
+import {
+  ESCRITA,
+  FUNDAMENTOS,
+  FUNDAMENTOS_DA_API,
+  LISTA,
+  Pagina,
+  SUBCLASSIFICACOES,
+  SUBCLASSIFICACOES_DA_API,
+  isencao,
+  montarPagina,
+  problema,
+} from './motivos-de-decisao.testing';
 
 const CAIXA = 'input[type="checkbox"]#cfg-motivo-subclassificacao';
 const AVISO = '[data-testid="motivo-subclassificacao-aviso"]';
@@ -141,6 +152,95 @@ describe('motivo da falta de envio dos documentos', () => {
     await recusar();
 
     expect(p.texto('cfg-motivo-de-decisao-formulario')).toContain('Subclassificação não admitida');
+  });
+
+  async function abrirComALeituraPendente(): Promise<void> {
+    p = await montarPagina([], { semSubclassificacoes: true });
+    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
+    p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
+    p.edicao.controleDoTipo.setValue(TipoMotivoDeDecisaoCodigo.ANALISE_DOCUMENTAL);
+    await p.propagar();
+    await escolherSentido(SentidoDoMotivoCodigo.DESFAVORAVEL);
+    p.edicao.form.patchValue({ codigo: 'MOTIVO_NOVO', descricao: 'Descrição do motivo.' });
+  }
+
+  function botaoDeCriar(): HTMLButtonElement {
+    return p.elemento<HTMLButtonElement>('button[form="cfg-motivo-de-decisao-form"]');
+  }
+
+  it('não salva enquanto a opção está sendo lida, e salva depois que ela chega', async () => {
+    await abrirComALeituraPendente();
+    botaoDeCriar().click();
+    await p.propagar();
+
+    expect(botaoDeCriar().getAttribute('aria-disabled')).toBe('true');
+    expect(p.texto('#cfg-motivo-subclassificacao-espera')).toContain('só pode ser salvo');
+    p.http.expectNone(ESCRITA);
+
+    p.http.expectOne(SUBCLASSIFICACOES).flush(SUBCLASSIFICACOES_DA_API);
+    await p.propagar();
+    botaoDeCriar().click();
+    p.http.expectOne(ESCRITA);
+  });
+
+  it('com falha na leitura da opção, não salva e oferece nova tentativa', async () => {
+    await abrirComALeituraPendente();
+    p.http
+      .expectOne(SUBCLASSIFICACOES)
+      .flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
+    await p.propagar();
+    botaoDeCriar().click();
+    await p.propagar();
+
+    p.http.expectNone(ESCRITA);
+    p.elemento<HTMLButtonElement>('fieldset ui-nova-tentativa-do-campo button').click();
+    await p.propagar();
+    p.http.expectOne(SUBCLASSIFICACOES).flush(SUBCLASSIFICACOES_DA_API);
+    await p.propagar();
+    expect(botaoDeCriar().getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('o reenvio sem resposta repete a marcação e a chave de idempotência', async () => {
+    await abrirCadastroDaAnalise();
+    await escolherSentido(SentidoDoMotivoCodigo.DESFAVORAVEL);
+    await marcar();
+    p.edicao.form.patchValue({ codigo: 'MOTIVO_NOVO', descricao: 'Descrição do motivo.' });
+    p.edicao.salvar();
+    const primeira = p.http.expectOne(ESCRITA);
+    primeira.flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
+    await p.propagar();
+
+    p.edicao.salvar();
+    const segunda = p.http.expectOne(ESCRITA);
+
+    expect(segunda.request.body).toEqual(primeira.request.body);
+    expect(segunda.request.body).toMatchObject({ subclassificacao: 'SEM_ENVIO' });
+    expect(segunda.request.headers.get('Idempotency-Key')).toBe(
+      primeira.request.headers.get('Idempotency-Key'),
+    );
+  });
+
+  async function responderPagina(link: string, filtrada: string | null): Promise<void> {
+    const pedido = p.http.expectOne((r) => r.url === LISTA);
+    expect(pedido.request.params.get('subclassificacao')).toBe(filtrada);
+    pedido.flush([faltaDeEnvio], { headers: link ? { Link: link } : {} });
+    await p.propagar();
+  }
+
+  it('as páginas seguinte e anterior mantêm o filtro', async () => {
+    const endereco = '</api/selecao/motivos-de-decisao?cursor=abc&direction';
+    p = await montarPagina([faltaDeEnvio]);
+    p.store.escolherSubclassificacao('SEM_ENVIO');
+    await p.propagar();
+    await responderPagina(`${endereco}=next>; rel="next"`, 'SEM_ENVIO');
+
+    p.store.proximaPagina();
+    await p.propagar();
+    await responderPagina(`${endereco}=prev>; rel="prev"`, 'SEM_ENVIO');
+
+    p.store.paginaAnterior();
+    await p.propagar();
+    await responderPagina('', 'SEM_ENVIO');
   });
 
   it('na edição, mostra a marcação sem permitir mudar', async () => {
