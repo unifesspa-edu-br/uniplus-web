@@ -165,6 +165,19 @@ describe('AppShellComponent', () => {
     );
   });
 
+  it('o nível da trilha com filtros leva a eles', async () => {
+    const { fixture, host } = await montarShell();
+    fixture.componentRef.setInput('breadcrumb', [
+      { label: 'Pessoas', routerLink: '/pessoas', queryParams: { modalidade: 'AC' } },
+      { label: 'Atual' },
+    ]);
+    fixture.detectChanges();
+
+    expect(host.querySelector('.breadcrumb__link')?.getAttribute('href')).toBe(
+      '/pessoas?modalidade=AC',
+    );
+  });
+
   it('tira do papel tudo o que só serve à tela e deixa o conteúdo', async () => {
     const { host } = await montarShell();
 

@@ -27,6 +27,8 @@ export interface UiShellNavGroup {
 export interface UiShellBreadcrumbItem {
   label: string;
   routerLink?: string | readonly unknown[];
+  /** Os filtros com que o nível foi deixado, para a volta por ele os conservar. */
+  queryParams?: Readonly<Record<string, string>>;
 }
 
 let shellIdSeed = 0;
@@ -138,7 +140,11 @@ let shellIdSeed = 0;
                 @for (item of breadcrumb(); track $index; let last = $last) {
                   <li class="breadcrumb__item">
                     @if (item.routerLink && !last) {
-                      <a class="breadcrumb__link" [routerLink]="item.routerLink">
+                      <a
+                        class="breadcrumb__link"
+                        [routerLink]="item.routerLink"
+                        [queryParams]="item.queryParams"
+                      >
                         {{ item.label }}
                       </a>
                     } @else {
