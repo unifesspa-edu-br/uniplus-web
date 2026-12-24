@@ -1,0 +1,26 @@
+@if (leitura.votacao()?.apuracao; as apuracao) {
+  <section class="form-grid form-grid--1col">
+    <h2>Resultado da votação</h2>
+    <ui-valor-em-consulta rotulo="Sentido apurado" [valor]="apuracao.sentido.rotulo" />
+    <ui-valor-em-consulta rotulo="Forma do resultado" [valor]="apuracao.formaDoResultado.rotulo" />
+    <ui-valor-em-consulta rotulo="Votos favoráveis" [valor]="apuracao.favoraveis" />
+    <ui-valor-em-consulta rotulo="Votos desfavoráveis" [valor]="apuracao.desfavoraveis" />
+  </section>
+}
+@if (observacoes().length > 0) {
+  <section class="form-grid form-grid--1col">
+    <h2>Observações dos votos</h2>
+    @for (grupo of observacoes(); track grupo.titulo) {
+      <h3>{{ grupo.titulo }}</h3>
+      @if (grupo.observacoes.length > 0) {
+        <ul class="u-list">
+          @for (observacao of grupo.observacoes; track $index) {
+            <li>{{ observacao }}</li>
+          }
+        </ul>
+      } @else {
+        <p>Nenhuma observação.</p>
+      }
+    }
+  </section>
+}

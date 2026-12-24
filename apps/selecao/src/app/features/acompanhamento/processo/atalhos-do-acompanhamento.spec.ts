@@ -2,6 +2,7 @@ import {
   SituacaoDoProcessoSeletivoCodigo,
   ModoDeDeliberacao,
   PapelDaBancaCodigo,
+  type BancaDeAvaliacaoDto,
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
@@ -175,6 +176,27 @@ describe('atalhosDoAcompanhamento', () => {
     expect(rotulos('PUBLICADO', { ...NADA, analisesDocumentais: [banca, outra] })).toEqual([
       'Banca 1',
       'Banca 2',
+    ]);
+  });
+
+  it('leva a banca que decide por votação à lista da votação, pelo nome da banca', () => {
+    const queVota: BancaDeAvaliacaoDto = {
+      faseId: 'f',
+      etapaId: 'e',
+      bancaId: 'b',
+      nome: 'Banca',
+      podeConduzir: false,
+      papel: PapelDaBancaCodigo.AVALIA_O_MERITO,
+      modoDeDeliberacao: ModoDeDeliberacao.COLEGIADA_COM_VOTACAO,
+    };
+
+    const atalhos = atalhosDoAcompanhamento(com('PUBLICADO'), {
+      ...NADA,
+      analisesDocumentais: [queVota],
+    });
+
+    expect(atalhos.map(({ rotulo, destino }) => [rotulo, destino.at(-1)])).toEqual([
+      ['Banca', 'votacao'],
     ]);
   });
 });

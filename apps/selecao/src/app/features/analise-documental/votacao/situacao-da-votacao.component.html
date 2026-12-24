@@ -1,0 +1,35 @@
+<section class="form-grid form-grid--1col">
+  <h2>Votação</h2>
+  <p class="sr-only" role="status">{{ anuncio() }}</p>
+  <ui-falha-de-leitura titulo="Não foi possível carregar a votação" [leitura]="acompanhamento" />
+  @if (leitura.votacao(); as votacao) {
+    @if (votacao.votacaoAnteriorSemDecisao; as anterior) {
+      <p>A votação {{ anterior }} terminou sem decisão.</p>
+    }
+    <ui-valor-em-consulta rotulo="Número da votação" [valor]="votacao.numeroDaVotacao" />
+    <ui-valor-em-consulta rotulo="Situação" [valor]="votacao.situacao.rotulo" />
+    <ui-valor-em-consulta rotulo="Votos registrados" [valor]="votacao.votosRegistrados" />
+    @if (quantoFalta()) {
+      <ui-valor-em-consulta
+        rotulo="Mínimo de votos para encerrar"
+        [valor]="votacao.votosNecessarios"
+      />
+      <p>{{ quantoFalta() }}</p>
+    }
+    <h3>Integrantes</h3>
+    <ul class="u-list">
+      @for (lugar of votacao.lugares; track lugar.lugarId) {
+        <li>{{ nomeDoLugar(lugar) }}</li>
+      }
+    </ul>
+    <div>
+      <button type="button" class="btn btn--secondary" (click)="leitura.reler()">
+        Atualizar votação
+      </button>
+    </div>
+  } @else if (leitura.carregando()) {
+    <p aria-hidden="true">
+      <ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando a votação
+    </p>
+  }
+</section>
