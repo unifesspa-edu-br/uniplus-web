@@ -41,6 +41,7 @@ import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edica
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
 import { avisoNoFormulario } from './acesso-ao-reenvio';
+import { avisosADizer } from './avisos-a-dizer';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
@@ -56,11 +57,13 @@ import {
   resumoDasRecusas,
 } from './recusa-da-gravacao';
 import { ReleituraDaConvocacao } from './releitura-da-convocacao';
+import { RestricaoNaTela } from './restricao-na-tela';
 import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
 import { rotaDoComprovante } from './rota-do-comprovante';
 import { mensagemDeSaida } from './saida-do-formulario';
 
 const HA_ITENS_PARA_CORRIGIR = 'Há itens para corrigir';
+const PARTE_DESFEITA = 'O que você mudou fora do que foi pedido voltou ao que estava gravado.';
 const SEM_DOCUMENTOS =
   'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
 const AGUARDE_A_VERIFICACAO =
@@ -99,7 +102,9 @@ const AGUARDE_A_VERIFICACAO =
     EnvioDaConvocacao,
     ReleituraDaConvocacao,
     PreviaDosDocumentos,
+    RestricaoNaTela,
   ],
+  host: { '(focusin)': 'restricao.lembrarFoco($event)' },
   templateUrl: './formulario-da-convocacao.page.html',
   styleUrl: './formulario-da-convocacao.page.css',
 })
@@ -117,6 +122,7 @@ export class FormularioDaConvocacaoPage {
   protected readonly envioDeDocumentos = inject(EnvioDaConvocacao).envio;
   protected readonly previa = inject(PreviaDosDocumentos);
   private readonly releitura = inject(ReleituraDaConvocacao);
+  protected readonly restricao = inject(RestricaoNaTela);
   protected readonly anuncio = new AnunciadorAoLeitorDeTela();
 
   readonly processoId = input.required<string>();
@@ -186,9 +192,10 @@ export class FormularioDaConvocacaoPage {
   /** Nulo quando não há item que a pessoa ainda possa corrigir. */
   protected readonly reenvio = computed(() => {
     const carga = this.leitura.carregada();
-    // O aviso mandaria enviar de novo o que acabou de ser recusado.
+    // O aviso mandaria enviar de novo o que acabou de ser recusado, salvo se os pedidos se corrigem.
     const recusado = this.gravacao.recusa()?.geral?.cadastroEmAnalise;
-    return carga && !recusado ? avisoNoFormulario(carga.identificacao, carga.resumo) : null;
+    const oculto = recusado && !this.restricao.soOsPedidos();
+    return carga && !oculto ? avisoNoFormulario(carga.identificacao, carga.resumo) : null;
   });
 
   private readonly rascunho = computed<RascunhoNaTela | null>(() => {
@@ -215,7 +222,8 @@ export class FormularioDaConvocacaoPage {
   protected readonly naoEnviado = computed(() => {
     const carga = this.leitura.carregada();
     const documentos = carga?.situacao.mostraFormulario === true && carga.alteracaoNaoEnviada;
-    return { respostas: this.alterado(), documentos };
+    // Com o envio não aceito, o que foi digitado não tem como ser gravado: sair não o perde.
+    return { respostas: this.alterado() && !this.restricao.envioNaoAceito(), documentos };
   });
   protected readonly pedeConfirmacaoAoSair = computed(() => {
     const { respostas, documentos } = this.naoEnviado();
@@ -276,8 +284,18 @@ export class FormularioDaConvocacaoPage {
     return [`${HA_ITENS_PARA_CORRIGIR}.`, aviso.impedimento].filter(Boolean).join(' ');
   });
 
+  /** Os avisos que a tela diz ao leitor de tela quando mudam. */
+  private readonly avisos = computed(() => [
+    this.anuncioDaSituacao(),
+    this.restricao.anuncio(),
+    this.restricao.desfez() ? PARTE_DESFEITA : null,
+    this.anuncioDoReenvio(),
+    this.anuncioDosDocumentos(),
+  ]);
+
   protected readonly rotaDoComprovante = rotaDoComprovante;
   protected readonly HA_ITENS_PARA_CORRIGIR = HA_ITENS_PARA_CORRIGIR;
+  protected readonly PARTE_DESFEITA = PARTE_DESFEITA;
   protected readonly SEM_DOCUMENTOS = SEM_DOCUMENTOS;
   protected readonly AGUARDE_A_VERIFICACAO = AGUARDE_A_VERIFICACAO;
   /** Com ela o formulário marca as recusas sem levar o foco a um campo: ele vai ao resumo. */
@@ -285,6 +303,8 @@ export class FormularioDaConvocacaoPage {
 
   constructor() {
     this.abrirOFormularioDoEndereco();
+    // Antes do anúncio: o que a restrição desfaz é dito junto com o motivo dela.
+    this.restricao.acompanhar(this.rascunho, this.naTela);
     this.anunciarOQueMudou();
     this.releitura.acompanhar(this.rascunho);
     this.previa.acompanhar(this.naTela);
@@ -337,21 +357,13 @@ export class FormularioDaConvocacaoPage {
     });
   }
 
-  /**
-   * A situação, os itens a corrigir e o aviso dos documentos usam a mesma região e podem mudar juntos:
-   * com a tela pronta, os que mudaram são ditos de uma vez, para um não apagar o outro.
-   */
   private anunciarOQueMudou(): void {
     let anteriores: readonly (string | null)[] = [];
     afterRenderEffect(() => {
-      const atuais = [
-        this.anuncioDaSituacao(),
-        this.anuncioDoReenvio(),
-        this.anuncioDosDocumentos(),
-      ];
-      const novos = atuais.filter((texto, i) => texto !== null && texto !== anteriores[i]);
+      const atuais = this.avisos();
+      const texto = avisosADizer(atuais, anteriores);
       anteriores = atuais;
-      if (novos.length > 0) untracked(() => this.anuncio.dizer(novos.join(' ')));
+      if (texto) untracked(() => this.anuncio.dizer(texto));
     });
   }
 

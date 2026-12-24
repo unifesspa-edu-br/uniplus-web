@@ -188,6 +188,14 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     return avisos;
   }
 
+  /** Recomeça o formulário pelo gravado, com só as mudanças dadas por cima. */
+  recomecarPeloGravado(edicao: EdicaoDoFormulario): void {
+    const gravado = this.carregada()?.gravado;
+    if (!gravado) return;
+    const avisos: ContextoDaReaplicacao = { naoReaplicadas: [], divergentes: [] };
+    this.trocar({ formulario: reaplicarFormulario(edicao, gravado, avisos) ?? gravado });
+  }
+
   private ler(pedido: IdentificacaoDoFormularioDaConvocacao): Observable<EstadoDaLeitura> {
     return forkJoin([
       this.api.obterFormulario(pedido),
