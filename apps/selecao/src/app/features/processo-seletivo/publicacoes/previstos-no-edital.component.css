@@ -21,6 +21,21 @@
   font-size: var(--text-base);
 }
 
+.previstos__unidade,
+.previstos__somente-leitura {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.previstos__unidade {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.previstos__somente-leitura {
+  color: var(--text-primary);
+}
+
 .previstos__detalhe {
   font-size: var(--text-sm);
   color: var(--text-secondary);

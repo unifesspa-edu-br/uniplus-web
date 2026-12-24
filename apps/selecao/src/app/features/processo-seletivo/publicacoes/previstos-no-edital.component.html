@@ -1,17 +1,33 @@
 @if (fases().length === 0) {
   <ui-empty-state
-    heading="O edital não declara documentos a publicar"
-    description="Os resultados e as listas que o cronograma do edital prevê publicar aparecem aqui."
+    heading="Não há documentos previstos para mostrar"
+    description="Aparecem aqui os documentos previstos no edital que você pode consultar."
   />
 } @else {
   @for (fase of fases(); track fase.id) {
-    <section class="previstos__grupo" [attr.aria-labelledby]="'previstos-fase-' + fase.id">
+    <section
+      class="previstos__grupo"
+      [attr.aria-labelledby]="'previstos-fase-' + fase.id"
+      [attr.aria-describedby]="
+        fase.motivoDaSomenteLeitura === null ? null : 'previstos-motivo-' + fase.id
+      "
+    >
       <h3 class="previstos__fase" [id]="'previstos-fase-' + fase.id">{{ fase.nome }}</h3>
+      @if (fase.unidadeResponsavel; as unidade) {
+        <p class="previstos__unidade">Unidade responsável: {{ rotuloDaUnidade(unidade) }}</p>
+      }
+      @if (fase.motivoDaSomenteLeitura; as motivo) {
+        <p class="previstos__somente-leitura" [id]="'previstos-motivo-' + fase.id">{{ motivo }}</p>
+      }
 
       @if (fase.itens.length > 0) {
         <ng-container
           [ngTemplateOutlet]="tabela"
-          [ngTemplateOutletContext]="{ itens: fase.itens, nome: fase.nome }"
+          [ngTemplateOutletContext]="{
+            itens: fase.itens,
+            nome: fase.nome,
+            podeAgir: fase.motivoDaSomenteLeitura === null,
+          }"
         />
       }
 
@@ -24,6 +40,7 @@
           [ngTemplateOutletContext]="{
             itens: etapa.itens,
             nome: fase.nome + ', etapa ' + etapa.nome,
+            podeAgir: fase.motivoDaSomenteLeitura === null,
           }"
         />
       }
@@ -31,7 +48,7 @@
   }
 }
 
-<ng-template #tabela let-itens="itens" let-nome="nome">
+<ng-template #tabela let-itens="itens" let-nome="nome" let-podeAgir="podeAgir">
   <div class="table-responsive">
     <table>
       <caption class="sr-only">
@@ -102,7 +119,7 @@
             </td>
 
             <td class="table-responsive__actions" data-label="Ações">
-              @if (podePublicar() && item.podePublicar) {
+              @if (podeAgir && item.podePublicar) {
                 <button
                   type="button"
                   class="btn btn--primary btn--sm"
@@ -111,7 +128,7 @@
                 >
                   Publicar
                 </button>
-              } @else if (corrigivel(item)) {
+              } @else if (podeAgir && atoQueACorrecaoCorrige(item)) {
                 <button
                   type="button"
                   class="btn btn--secondary btn--sm"

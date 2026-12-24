@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { rotuloDaUnidade } from '@uniplus/shared-data/organizacao';
 import {
   SituacaoDoProdutoPrevistoCodigo,
-  type AtoDoProcessoDto,
   type ProdutoPrevistoDto,
 } from '@uniplus/shared-data/selecao';
 import { EmptyStateComponent, TagComponent } from '@uniplus/shared-ui/components';
@@ -43,10 +43,12 @@ import type { ModoDaPublicacao } from './modo-da-publicacao';
   styleUrl: './previstos-no-edital.component.css',
 })
 export class PrevistosNoEditalComponent {
+  protected readonly rotuloDaUnidade = rotuloDaUnidade;
+
   readonly previstos = input.required<PrevistosLidos>();
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = input<string | null>(null);
-  /** Sem a permissão de publicar, a linha não oferece publicar nem corrigir. */
+  /** A permissão de publicar. Sozinha não basta para agir: a fase do item também decide. */
   readonly podePublicar = input(false);
   readonly podeAbrir = input.required<boolean>();
 
@@ -60,15 +62,13 @@ export class PrevistosNoEditalComponent {
 
   protected readonly fases = computed(() => {
     const { consulta, nomeDaFase } = this.previstos();
-    return fasesDePrevistos(consulta, nomeDaFase, 'Etapas fora de uma fase');
+    const titulo = 'Etapas fora de uma fase';
+    return fasesDePrevistos(consulta, nomeDaFase, titulo, this.podePublicar());
   });
 
   protected readonly nomeDoItem = nomeDoProduto;
 
-  /** O ato que a correção do item aponta, quando o item admite ser corrigido agora. */
-  protected corrigivel(item: ProdutoPrevistoDto): AtoDoProcessoDto | null {
-    return this.podePublicar() ? atoQueACorrecaoCorrige(item) : null;
-  }
+  protected readonly atoQueACorrecaoCorrige = atoQueACorrecaoCorrige;
 
   protected publicarItem(item: ProdutoPrevistoDto): void {
     this.publicar.emit({

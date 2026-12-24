@@ -93,7 +93,7 @@ describe('fasesDePrevistos', () => {
   };
 
   it('agrupa por fase e etapa e deixa de fora o que não declara item algum', () => {
-    const fases = fasesDePrevistos(consulta, nomeDaFase, 'Etapas fora de uma fase');
+    const fases = fasesDePrevistos(consulta, nomeDaFase, 'Etapas fora de uma fase', true);
 
     expect(fases.map((f) => f.nome)).toEqual(['Inscrição', 'Etapas fora de uma fase']);
     expect(fases[0].itens.map((i) => i.id)).toEqual(['p1']);
@@ -101,7 +101,7 @@ describe('fasesDePrevistos', () => {
   });
 
   it('mantém as etapas sem fase num grupo à parte, para não sumirem da tela', () => {
-    const [, semFase] = fasesDePrevistos(consulta, nomeDaFase, 'Etapas fora de uma fase');
+    const [, semFase] = fasesDePrevistos(consulta, nomeDaFase, 'Etapas fora de uma fase', true);
 
     expect(semFase.itens).toEqual([]);
     expect(semFase.etapas.map((e) => e.itens.map((i) => i.id))).toEqual([['p3']]);

@@ -45,7 +45,7 @@ describe('PublicacoesDoProcessoPage — falhas de leitura', () => {
     await pagina.abrirComRecusa({});
 
     expect(contagemDeDocumentos()?.textContent?.trim()).toBe('0');
-    expect(pagina.host.textContent).toContain('Nenhum documento publicado');
+    expect(pagina.host.textContent).toContain('Não há documentos publicados para mostrar');
   });
 
   it('a falha do catálogo de tipos oferece tentar de novo e relê só os tipos', async () => {
