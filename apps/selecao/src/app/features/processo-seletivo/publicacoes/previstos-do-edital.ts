@@ -3,12 +3,14 @@ import type {
   CampoDivulgacaoDto,
   ConfiguracaoDivulgacaoDto,
   EtapaComProdutosPrevistosDto,
+  FaseComProdutosPrevistosDto,
   ProdutoPrevistoDto,
   ProdutosPrevistosDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
 
 import { PAPEL_DEFINITIVO, PAPEL_PRELIMINAR } from '../wizard/processo-seletivo.models';
 import { atosQueAdmitemCorrecao } from './cadeia-de-correcao';
+import { MOTIVO_DAS_ETAPAS_SEM_FASE, motivoDaSomenteLeitura } from './somente-leitura-da-fase';
 
 /** Uma etapa do cronograma e os itens que ela declara publicar. */
 export interface EtapaDePrevistos {
@@ -23,6 +25,9 @@ export interface FaseDePrevistos {
   readonly nome: string;
   readonly itens: readonly ProdutoPrevistoDto[];
   readonly etapas: readonly EtapaDePrevistos[];
+  readonly unidadeResponsavel: FaseComProdutosPrevistosDto['unidadeResponsavel'];
+  /** Por que a pessoa só lê os documentos da fase; `null` quando pode agir neles. */
+  readonly motivoDaSomenteLeitura: string | null;
 }
 
 /**
@@ -43,22 +48,39 @@ export function fasesDePrevistos(
   consulta: ProdutosPrevistosDoProcessoDto,
   nomeDaFase: (codigo: string) => string,
   tituloDasEtapasSemFase: string,
+  temPermissaoDePublicar: boolean,
 ): readonly FaseDePrevistos[] {
   const fases = consulta.fases
-    .map((fase) => faseDePrevistos(fase, nomeDaFase(fase.codigo)))
+    .map((fase) => faseDePrevistos(fase, nomeDaFase(fase.codigo), temPermissaoDePublicar))
     .filter((fase) => fase.itens.length > 0 || fase.etapas.length > 0);
   const etapas = etapasDePrevistos(consulta.etapasSemFase);
   return etapas.length === 0 ? fases : [...fases, grupoSemFase(tituloDasEtapasSemFase, etapas)];
 }
 
 function grupoSemFase(nome: string, etapas: readonly EtapaDePrevistos[]): FaseDePrevistos {
-  return { id: 'sem-fase', nome, itens: [], etapas };
+  return {
+    id: 'sem-fase',
+    nome,
+    itens: [],
+    etapas,
+    unidadeResponsavel: null,
+    motivoDaSomenteLeitura: MOTIVO_DAS_ETAPAS_SEM_FASE,
+  };
 }
 
-type FaseDaConsulta = ProdutosPrevistosDoProcessoDto['fases'][number];
-
-function faseDePrevistos(fase: FaseDaConsulta, nome: string): FaseDePrevistos {
-  return { id: fase.id, nome, itens: fase.produtos, etapas: etapasDePrevistos(fase.etapas) };
+function faseDePrevistos(
+  fase: FaseComProdutosPrevistosDto,
+  nome: string,
+  temPermissaoDePublicar: boolean,
+): FaseDePrevistos {
+  return {
+    id: fase.id,
+    nome,
+    itens: fase.produtos,
+    etapas: etapasDePrevistos(fase.etapas),
+    unidadeResponsavel: fase.unidadeResponsavel,
+    motivoDaSomenteLeitura: motivoDaSomenteLeitura(fase, temPermissaoDePublicar),
+  };
 }
 
 function etapasDePrevistos(

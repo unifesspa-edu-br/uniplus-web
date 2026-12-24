@@ -118,11 +118,17 @@ const FASE_DE_INSCRICAO = {
   etapas: [],
 };
 
+type FaseDaConsulta = ProdutosPrevistosDoProcessoDto['fases'][number];
+
+export function fase(sobrescritas: Partial<FaseDaConsulta> = {}): FaseDaConsulta {
+  return { ...FASE_DE_INSCRICAO, produtos: [], ...sobrescritas };
+}
+
 export function previstos(...itens: readonly ProdutoPrevistoDto[]): ProdutosPrevistosDoProcessoDto {
   return {
     numeroDaVersao: 1,
     politicaDeDivulgacao: { camposPublicos: ['numero_inscricao'], justificativa: null },
-    fases: [{ ...FASE_DE_INSCRICAO, produtos: itens }],
+    fases: [fase({ produtos: itens })],
     etapasSemFase: [],
   };
 }
