@@ -4,8 +4,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { MotivoDeDecisaoDto, MotivosDeDecisaoApi } from '@uniplus/shared-data/selecao';
+import {
+  MotivoDeDecisaoDto,
+  MotivosDeDecisaoApi,
+  SUBCLASSIFICACOES_DOS_MOTIVOS,
+} from '@uniplus/shared-data/selecao';
 import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '@uniplus/shared-data/configuracao';
+import { opcoesDoVocabulario } from '@uniplus/shared-data/utils';
 import { ItemDaConfirmacao } from '../../shared/confirmacao-de-remocao';
 import type { FraseDaOperacao } from '../../shared/confirmacao-de-remocao/confirmacao-de-remocao.component';
 import { aguardarRecarga } from '../../shared/foco';
@@ -27,9 +32,12 @@ import {
   criarFormularioDeMotivo,
   valoresDoMotivo,
 } from './motivo-de-decisao-form';
-import { FundamentoOferecido, FundamentosOferecidos } from './fundamentos-oferecidos';
 import { MotivosDeDecisaoStore } from './motivos-de-decisao.store';
-import { tipoPedeSubclassificacao } from './tipos-de-motivo';
+import {
+  avisoDaMudancaDaRegra,
+  regraDaSubclassificacao,
+  type RegraDaSubclassificacao,
+} from './tipos-de-motivo';
 
 type Escrita = 'salvando' | 'situacao';
 type MudancaDeSituacao = { readonly motivo: MotivoDeDecisaoDto; readonly ativar: boolean };
@@ -56,7 +64,7 @@ export class EdicaoDosMotivosDeDecisao {
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly oferecidos = inject(FundamentosOferecidos);
+  private readonly subclassificacoes = inject(SUBCLASSIFICACOES_DOS_MOTIVOS);
 
   readonly form = criarFormularioDeMotivo();
   readonly controleDoTipo = new FormControl('', {
@@ -92,29 +100,48 @@ export class EdicaoDosMotivosDeDecisao {
   private readonly mudanca = signal<MudancaDeSituacao | null>(null);
   private readonly resultadoDaSituacao = signal('');
 
-  /** Os fundamentos do catálogo; na edição, o do motivo aparece mesmo que o catálogo não o traga. */
-  readonly fundamentos = computed<readonly FundamentoOferecido[]>(() => {
-    const lidos = (this.oferecidos.lista() ?? []).map(({ codigo, nome }) => ({ codigo, nome }));
-    const atual = this.subclassificacaoEmEdicao();
-    const ausente =
-      this.modo() === 'editar' && atual !== '' && !lidos.some((f) => f.codigo === atual);
-    return ausente ? [{ codigo: atual, nome: atual }, ...lidos] : lidos;
-  });
-  readonly falhaNosFundamentos = this.oferecidos.falha;
-  readonly tipoDaListaPedeSubclassificacao = computed(() =>
-    tipoPedeSubclassificacao(this.store.tipo()),
+  /** O que o tipo e o sentido escolhidos admitem no campo da subclassificação. */
+  readonly regra = signal<RegraDaSubclassificacao>('nao-admitida');
+  readonly avisoDaSubclassificacao = signal('');
+  readonly vocabularioDaSubclassificacao = computed(() =>
+    this.subclassificacoes.doTipo(this.tipoDoFormulario()),
   );
-  readonly pedeSubclassificacao = computed(() => tipoPedeSubclassificacao(this.tipoDoFormulario()));
+  /** O que o vocabulário oferece; na edição, o que foi gravado aparece mesmo sem ele. */
+  readonly opcoesDeSubclassificacao = computed(() => {
+    const lidas = this.vocabularioDaSubclassificacao()?.itens() ?? [];
+    const gravada = this.modo() === 'editar' ? this.subclassificacaoEmEdicao() : '';
+    return opcoesDoVocabulario(lidas, gravada ? [gravada] : []);
+  });
   readonly tipoEscolhido = computed(() => this.vocabulario.rotulo()(this.tipoDoFormulario()));
 
   constructor() {
     this.controleDoTipo.valueChanges.pipe(takeUntilDestroyed()).subscribe((tipo) => {
       this.tipoDoFormulario.set(tipo);
-      if (!tipoPedeSubclassificacao(tipo)) this.form.controls.subclassificacao.reset('');
-      ajustarAoModo(this.form, this.modo(), tipoPedeSubclassificacao(tipo));
-      if (tipoPedeSubclassificacao(tipo)) this.oferecidos.garantir();
+      this.aoMudarARegra();
+      this.subclassificacoes.carregar();
       if (this.aberto() && this.modo() === 'criar') this.recuperarCriacaoPendente(tipo);
     });
+    this.form.controls.sentido.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.aoMudarARegra());
+  }
+
+  /** O valor que a regra nova não admite é apagado antes de poder ser enviado. */
+  private aoMudarARegra(): void {
+    const anterior = this.regra();
+    const marcada = this.form.controls.subclassificacao.value !== '';
+    this.atualizarRegra();
+    if (this.regra() !== anterior) {
+      this.form.controls.subclassificacao.reset('');
+      this.avisoDaSubclassificacao.set(avisoDaMudancaDaRegra(anterior, this.regra(), marcada));
+    }
+    ajustarAoModo(this.form, this.modo(), this.regra());
+  }
+
+  private atualizarRegra(): void {
+    this.regra.set(
+      regraDaSubclassificacao(this.controleDoTipo.value, this.form.controls.sentido.value),
+    );
   }
   readonly titulo = computed(() =>
     this.modo() === 'criar' ? 'Novo motivo de decisão' : 'Editar motivo de decisão',
@@ -246,18 +273,24 @@ export class EdicaoDosMotivosDeDecisao {
     const pendente = this.envio.abrir(id ?? `novo|${this.controleDoTipo.value}`);
     const abertos = pendente?.valores ?? valores;
     if (pendente) this.controleDoTipo.setValue(pendente.tipo);
-    this.form.reset(abertos);
-    this.travarOsCampos();
+    this.repor(abertos);
     this.erro.set(null);
     this.subclassificacaoEmEdicao.set(abertos.subclassificacao);
-    if (this.pedeSubclassificacao()) this.oferecidos.garantir();
+    this.subclassificacoes.carregar();
     this.aberto.set(true);
   }
 
   private recuperarCriacaoPendente(tipo: string): void {
     const pendente = this.envio.abrir(`novo|${tipo}`);
     if (pendente === null) return;
-    this.form.reset(pendente.valores);
+    this.repor(pendente.valores);
+  }
+
+  /** Repõe o formulário sem tratar os valores como escolha da pessoa, que apagaria a marcação. */
+  private repor(valores: ValoresDoMotivo): void {
+    this.form.reset(valores, { emitEvent: false });
+    this.atualizarRegra();
+    this.avisoDaSubclassificacao.set('');
     this.travarOsCampos();
   }
 
@@ -334,7 +367,16 @@ export class EdicaoDosMotivosDeDecisao {
   }
 
   private aplicarErrosDeValidacao(problem: ProblemDetails): void {
-    this.erro.set(aplicarRecusasDoProblema(problem, this.form, controleDoCampoDoServidor));
+    this.erro.set(
+      aplicarRecusasDoProblema(problem, this.form, (campo) => this.controleNaTela(campo)),
+    );
+  }
+
+  /** A recusa de um campo que não está na tela vai para o aviso geral, onde pode ser lida. */
+  private controleNaTela(campo: string): ReturnType<typeof controleDoCampoDoServidor> {
+    const controle = controleDoCampoDoServidor(campo);
+    const oculto = controle === 'subclassificacao' && this.regra() === 'nao-admitida';
+    return oculto ? null : controle;
   }
 
   /**
@@ -350,6 +392,6 @@ export class EdicaoDosMotivosDeDecisao {
     if (this.modo() === 'criar') this.controleDoTipo.enable({ emitEvent: false });
     else this.controleDoTipo.disable({ emitEvent: false });
     this.form.controls.descricao.enable({ emitEvent: false });
-    ajustarAoModo(this.form, this.modo(), this.pedeSubclassificacao());
+    ajustarAoModo(this.form, this.modo(), this.regra());
   }
 }

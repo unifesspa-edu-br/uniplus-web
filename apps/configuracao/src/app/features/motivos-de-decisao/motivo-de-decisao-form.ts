@@ -5,7 +5,6 @@ import {
   CriarMotivoDeDecisaoCommand,
   MotivoDeDecisaoDto,
   TipoMotivoDeDecisaoCodigo,
-  FundamentoIsencao,
   SentidoDoMotivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
@@ -15,6 +14,7 @@ import {
   mensagemDeErroDoCampoComFormato,
   obrigatorioNaoEmBranco,
 } from '../../shared/formulario';
+import { regraDaSubclassificacao, type RegraDaSubclassificacao } from './tipos-de-motivo';
 
 export interface MotivoForm {
   codigo: FormControl<string>;
@@ -67,21 +67,20 @@ export function criarFormularioDeMotivo(): FormGroup<MotivoForm> {
 export type ModoDoMotivo = 'criar' | 'editar';
 
 /**
- * Na criação, tipo à parte, todos os campos valem e a subclassificação só entra onde o tipo a pede;
- * na edição só a descrição muda, e o resto aparece como veio do cadastro.
+ * Na criação, tipo à parte, todos os campos valem e a subclassificação só entra onde a regra do
+ * tipo a admite; na edição só a descrição muda, e o resto aparece como veio do cadastro.
  */
 export function ajustarAoModo(
   form: FormGroup<MotivoForm>,
   modo: ModoDoMotivo,
-  pedeSubclassificacao: boolean,
+  regra: RegraDaSubclassificacao,
 ): void {
   const { codigo, sentido, subclassificacao } = form.controls;
   const criando = modo === 'criar';
-  const pedida = criando && pedeSubclassificacao;
   habilitar(codigo, criando);
   habilitar(sentido, criando);
-  subclassificacao.setValidators(pedida ? Validators.required : null);
-  habilitar(subclassificacao, pedida);
+  subclassificacao.setValidators(criando && regra === 'obrigatoria' ? Validators.required : null);
+  habilitar(subclassificacao, criando && regra !== 'nao-admitida');
   subclassificacao.updateValueAndValidity({ emitEvent: false });
   form.updateValueAndValidity({ emitEvent: false });
 }
@@ -107,22 +106,18 @@ export function controleDoCampoDoServidor(field: string): keyof MotivoForm | nul
   return controlNameFromBackendField<keyof MotivoForm>(field, CONTROLES_DO_SERVIDOR);
 }
 
-function fundamentoEscolhido(subclassificacao: string) {
-  const texto = subclassificacao.trim();
-  return texto ? codigoExigidoDoContrato(FundamentoIsencao, texto, 'fundamento') : null;
-}
-
 export function comandoDeCriacao(
   tipo: string,
   valores: ValoresDoMotivo,
 ): CriarMotivoDeDecisaoCommand | null {
   const sentido = valores.sentido;
   if (sentido === null) return null;
+  const admitida = regraDaSubclassificacao(tipo, sentido) !== 'nao-admitida';
   return {
     tipo: codigoExigidoDoContrato(TipoMotivoDeDecisaoCodigo, tipo, 'tipo de motivo'),
     codigo: valores.codigo,
     descricao: valores.descricao.trim(),
-    subclassificacao: fundamentoEscolhido(valores.subclassificacao),
+    subclassificacao: (admitida && valores.subclassificacao) || null,
     sentido,
   };
 }

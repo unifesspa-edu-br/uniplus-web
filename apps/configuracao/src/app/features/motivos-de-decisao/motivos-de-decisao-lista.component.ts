@@ -39,6 +39,7 @@ export class MotivosDeDecisaoListaComponent {
       : `Nenhum motivo cadastrado para ${this.tipoEscolhido()}`,
   );
   readonly mostraSubclassificacao = input.required<boolean>();
+  readonly rotuloDaSubclassificacao = input.required<(motivo: MotivoDeDecisaoDto) => string>();
   readonly carregando = input.required<boolean>();
   readonly gravando = input.required<boolean>();
   readonly cadastroIndisponivel = input(false);

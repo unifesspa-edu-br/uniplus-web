@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
-  FUNDAMENTOS,
-  FUNDAMENTOS_DA_API,
   LISTA,
   Pagina,
   isencao,
@@ -75,7 +73,6 @@ describe('MotivosDeDecisaoPage: conciliação ao dispensar uma falha sem respost
     p = await montarPagina([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
     p.edicao.form.controls.descricao.setValue('Descrição enviada sem resposta.');
     p.edicao.salvar();

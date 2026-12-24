@@ -11,6 +11,8 @@ import {
   ESCRITA,
   FUNDAMENTOS,
   FUNDAMENTOS_DA_API,
+  SUBCLASSIFICACOES,
+  SUBCLASSIFICACOES_DA_API,
   Pagina,
   isencao,
   montarPaginaParaIsencao,
@@ -41,8 +43,6 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   async function abrirCadastro(): Promise<void> {
     p = await montarPaginaParaIsencao([]);
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
-    await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
   }
 
@@ -114,25 +114,31 @@ describe('MotivosDeDecisaoPage — recusas', () => {
     expect(p.erros).toHaveBeenCalled();
   });
 
+  async function falharOsFundamentos(): Promise<void> {
+    p.http.expectOne(SUBCLASSIFICACOES).flush(SUBCLASSIFICACOES_DA_API);
+    p.http.expectOne(FUNDAMENTOS).flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
+    await p.propagar();
+  }
+
   it('falha ao ler os fundamentos aparece no campo e a leitura é refeita na próxima abertura', async () => {
-    p = await montarPaginaParaIsencao([]);
+    p = await montarPaginaParaIsencao([], { semSubclassificacoes: true });
+    await falharOsFundamentos();
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
     await p.propagar();
 
-    expect(p.edicao.falhaNosFundamentos()).not.toBeNull();
-    expect(p.texto('cfg-motivo-de-decisao-formulario')).toContain(
-      p.edicao.falhaNosFundamentos() as string,
-    );
+    const falha = p.edicao.vocabularioDaSubclassificacao()?.erro();
+    expect(falha).toBeTruthy();
+    expect(p.texto('cfg-motivo-de-decisao-formulario')).toContain(falha as string);
 
     p.edicao.fechar();
     p.edicao.abrirCadastro();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
-    expect(p.edicao.falhaNosFundamentos()).toBeNull();
-    expect(p.edicao.fundamentos()).toHaveLength(2);
+    expect(p.edicao.vocabularioDaSubclassificacao()?.erro()).toBeNull();
+    expect(p.edicao.opcoesDeSubclassificacao()).toHaveLength(2);
   });
 
   it('recusa da desativação fica no diálogo, que segue aberto para nova tentativa', async () => {
@@ -207,7 +213,8 @@ describe('MotivosDeDecisaoPage — recusas', () => {
   });
 
   it('na edição, o fundamento do motivo continua visível mesmo sem o catálogo', async () => {
-    p = await montarPaginaParaIsencao([isencao]);
+    p = await montarPaginaParaIsencao([isencao], { semSubclassificacoes: true });
+    await falharOsFundamentos();
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
     p.http.expectOne(FUNDAMENTOS).flush(...problema(503, { code: 'uniplus.internal.unexpected' }));
@@ -215,7 +222,7 @@ describe('MotivosDeDecisaoPage — recusas', () => {
 
     const fundamento = p.elemento<HTMLSelectElement>('select[formcontrolname="subclassificacao"]');
     expect(fundamento.selectedOptions[0]?.textContent?.trim()).toBe('CARENCIA_SOCIOECONOMICA');
-    expect(p.existe('#cfg-motivo-fundamentos-falha')).toBe(false);
+    expect(p.existe('ui-falha-de-leitura-do-campo [role="alert"]')).toBe(false);
   });
 
   it('cada campo recusado se liga à sua mensagem por aria-describedby', async () => {

@@ -30,18 +30,18 @@ describe('MotivosDeDecisaoPage — leitura', () => {
     await p.propagar();
   });
 
-  it('mostra código, descrição, sentido, fundamento e situação de cada motivo', async () => {
+  it('mostra código, descrição, sentido, subclassificação e situação de cada motivo', async () => {
     p = await montarPagina([isencao]);
 
     const linha = p.texto('tbody tr');
     expect(linha).toContain('RENDA_ACIMA_DO_LIMITE');
     expect(linha).toContain(isencao.sentido.rotulo);
-    expect(linha).toContain('CARENCIA_SOCIOECONOMICA');
+    expect(linha).toContain('Baixa renda');
     expect(linha).toContain('Ativo');
-    expect(p.texto('thead')).toContain('Fundamento');
+    expect(p.texto('thead')).toContain('Subclassificação');
   });
 
-  it('trocar o tipo lê o nova lista de motivos e some a coluna de fundamento quando o tipo não a tem', async () => {
+  it('trocar o tipo lê o nova lista de motivos e some a coluna de subclassificação quando o tipo não a tem', async () => {
     p = await montarPagina([isencao]);
     const seletor = p.elemento<HTMLSelectElement>('[data-testid="motivos-tipo"]');
 
@@ -60,7 +60,7 @@ describe('MotivosDeDecisaoPage — leitura', () => {
       (q) => expect(q['tipo']).toBe(TipoMotivoDeDecisaoCodigo.CLASSIFICACAO),
     );
 
-    expect(p.texto('thead')).not.toContain('Fundamento');
+    expect(p.texto('thead')).not.toContain('Subclassificação');
     expect(p.texto('tbody')).toContain('DOCUMENTO_ILEGIVEL');
   });
 

@@ -2,8 +2,6 @@ import { SentidoDoMotivoCodigo, TipoMotivoDeDecisaoCodigo } from '@uniplus/share
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
-  FUNDAMENTOS,
-  FUNDAMENTOS_DA_API,
   Pagina,
   isencao,
   montarPaginaParaIsencao,
@@ -38,7 +36,6 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
     p = await montarPaginaParaIsencao([]);
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
     await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
   }
 
@@ -92,7 +89,6 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
     p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
     p.edicao.form.controls.descricao.setValue('Renda superior ao limite do fundamento.');
     p.edicao.salvar();
@@ -250,7 +246,6 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
     p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
     p.edicao.salvar();
     p.http.expectOne(`${ESCRITA}/${isencao.id}`).flush(...FALHA_AMBIGUA);
@@ -288,7 +283,6 @@ describe('MotivosDeDecisaoPage — reenvio após falha sem resposta conclusiva',
       p = await montarPaginaParaIsencao([isencao]);
       p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
       await p.propagar();
-      p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
       await p.propagar();
       p.edicao.form.controls.descricao.setValue('Descrição enviada sem resposta.');
       p.edicao.salvar();

@@ -6,8 +6,6 @@ import {
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
-  FUNDAMENTOS,
-  FUNDAMENTOS_DA_API,
   LISTA,
   Pagina,
   isencao,
@@ -254,7 +252,6 @@ describe('Motivos de decisão de todos os tipos', () => {
     pagina = await montarPagina([]);
     pagina.edicao.abrirCadastro();
     pagina.edicao.controleDoTipo.setValue(TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA);
-    pagina.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     pagina.edicao.form.controls.subclassificacao.setValue(
       FundamentoIsencao.CARENCIA_SOCIOECONOMICA,
     );

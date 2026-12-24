@@ -11,12 +11,12 @@ import {
   valoresDoMotivo,
 } from './motivo-de-decisao-form';
 import { isencao } from './motivos-de-decisao.testing';
-import { tipoPedeSubclassificacao } from './tipos-de-motivo';
+import { regraDaSubclassificacao } from './tipos-de-motivo';
 
 describe('formulário de motivo de decisão', () => {
   it('na criação, valida o formato do código e o tamanho da descrição', () => {
     const form = criarFormularioDeMotivo();
-    ajustarAoModo(form, 'criar', false);
+    ajustarAoModo(form, 'criar', 'nao-admitida');
     form.reset({ ...MOTIVO_EM_BRANCO, codigo: 'a', descricao: 'ab' });
 
     expect(form.controls.codigo.hasError('pattern')).toBe(true);
@@ -37,7 +37,7 @@ describe('formulário de motivo de decisão', () => {
 
   it('o tipo que pede subclassificação a torna obrigatória na criação', () => {
     const form = criarFormularioDeMotivo();
-    ajustarAoModo(form, 'criar', true);
+    ajustarAoModo(form, 'criar', 'obrigatoria');
 
     expect(form.controls.subclassificacao.enabled).toBe(true);
     expect(form.controls.subclassificacao.hasError('required')).toBe(true);
@@ -46,7 +46,7 @@ describe('formulário de motivo de decisão', () => {
   it('na edição só a descrição muda: código, sentido e subclassificação ficam desabilitados', () => {
     const form = criarFormularioDeMotivo();
     form.reset(valoresDoMotivo(isencao));
-    ajustarAoModo(form, 'editar', true);
+    ajustarAoModo(form, 'editar', 'obrigatoria');
 
     expect(form.controls.codigo.disabled).toBe(true);
     expect(form.controls.sentido.disabled).toBe(true);
@@ -85,10 +85,42 @@ describe('formulário de motivo de decisão', () => {
     expect(controleDoCampoDoServidor('Outro')).toBeNull();
   });
 
-  it('só a isenção pede subclassificação', () => {
-    expect(Object.values(TipoMotivoDeDecisaoCodigo).filter(tipoPedeSubclassificacao)).toHaveLength(
-      1,
+  it('a regra facultativa habilita o campo sem torná-lo obrigatório', () => {
+    const form = criarFormularioDeMotivo();
+    ajustarAoModo(form, 'criar', 'facultativa');
+
+    expect(form.controls.subclassificacao.enabled).toBe(true);
+    expect(form.controls.subclassificacao.valid).toBe(true);
+  });
+
+  it('só a isenção exige a subclassificação, e só a análise desfavorável a admite sem exigir', () => {
+    const desfavoravel = SentidoDoMotivoCodigo.DESFAVORAVEL;
+    const exigem = Object.values(TipoMotivoDeDecisaoCodigo).filter(
+      (tipo) => regraDaSubclassificacao(tipo, desfavoravel) === 'obrigatoria',
     );
-    expect(tipoPedeSubclassificacao('ISENCAO_DA_TAXA')).toBe(true);
+    const admitem = Object.values(TipoMotivoDeDecisaoCodigo).filter(
+      (tipo) => regraDaSubclassificacao(tipo, desfavoravel) === 'facultativa',
+    );
+
+    expect(exigem).toEqual([TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA]);
+    expect(admitem).toEqual([TipoMotivoDeDecisaoCodigo.ANALISE_DOCUMENTAL]);
+    expect(
+      regraDaSubclassificacao(
+        TipoMotivoDeDecisaoCodigo.ANALISE_DOCUMENTAL,
+        SentidoDoMotivoCodigo.FAVORAVEL,
+      ),
+    ).toBe('nao-admitida');
+  });
+
+  it('o comando não leva a subclassificação que o tipo e o sentido não admitem', () => {
+    const valores = {
+      ...MOTIVO_EM_BRANCO,
+      codigo: 'DOCUMENTO_ACEITO',
+      sentido: SentidoDoMotivoCodigo.FAVORAVEL,
+      subclassificacao: 'SEM_ENVIO',
+      descricao: 'Documento aceito.',
+    };
+
+    expect(comandoDeCriacao('ANALISE_DOCUMENTAL', valores)?.subclassificacao).toBeNull();
   });
 });

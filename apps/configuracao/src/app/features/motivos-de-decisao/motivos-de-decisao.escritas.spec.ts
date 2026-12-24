@@ -2,8 +2,6 @@ import { SentidoDoMotivoCodigo, TipoMotivoDeDecisaoCodigo } from '@uniplus/share
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ESCRITA,
-  FUNDAMENTOS,
-  FUNDAMENTOS_DA_API,
   Pagina,
   desativado,
   isencao,
@@ -24,7 +22,6 @@ describe('MotivosDeDecisaoPage — escritas', () => {
   async function abrirCadastroDeIsencao(): Promise<void> {
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
     await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
   }
 
@@ -59,7 +56,7 @@ describe('MotivosDeDecisaoPage — escritas', () => {
     expect(p.sucessos).toHaveBeenCalledWith('Motivo de decisão criado');
   });
 
-  it('em tipo sem subclassificação, o formulário não a mostra nem lê os fundamentos', async () => {
+  it('em tipo sem subclassificação, o formulário não a mostra', async () => {
     p = await montarPaginaParaIsencao([]);
     p.store.escolherTipo(TipoMotivoDeDecisaoCodigo.CLASSIFICACAO);
     await p.propagar();
@@ -68,7 +65,6 @@ describe('MotivosDeDecisaoPage — escritas', () => {
     p.elemento<HTMLButtonElement>('#cfg-motivos-de-decisao-novo').click();
     await p.propagar();
 
-    p.http.expectNone(FUNDAMENTOS);
     expect(p.existe('select[formcontrolname="subclassificacao"]')).toBe(false);
     p.edicao.form.patchValue({
       codigo: 'NOTA_INSUFICIENTE',
@@ -102,7 +98,6 @@ describe('MotivosDeDecisaoPage — escritas', () => {
     p = await montarPaginaParaIsencao([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
 
     expect(p.edicao.form.controls.codigo.disabled).toBe(true);

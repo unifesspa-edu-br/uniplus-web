@@ -70,6 +70,14 @@ export async function prepararTema(page: Page, testInfo: TestInfo): Promise<void
   }, metadataTheme(testInfo));
 }
 
+async function simularSubclassificacoes(page: Page): Promise<void> {
+  await servirLeitura(page, /\/api\/selecao\/fundamentos-isencao$/, []);
+  const daAnalise = /\/api\/selecao\/vocabularios\/subclassificacoes-analise-documental$/;
+  await servirLeitura(page, daAnalise, [
+    { codigo: 'SEM_ENVIO', rotulo: 'Falta de envio dos documentos' },
+  ]);
+}
+
 async function simularApiDeMotivos(page: Page, recusaDaEscrita: Resposta): Promise<void> {
   await mockPermissoesEfetivas(page, [
     ...TODAS_AS_PERMISSOES_DA_CONFIGURACAO,
@@ -77,6 +85,7 @@ async function simularApiDeMotivos(page: Page, recusaDaEscrita: Resposta): Promi
   ]);
   await mockarVocabularioDeTiposDeDecisao(page);
   await servirLeitura(page, /\/api\/selecao\/motivos-de-decisao(\?.*)?$/, []);
+  await simularSubclassificacoes(page);
   await page.route(/\/api\/selecao\/admin\/motivos-de-decisao(\/[^/?]+)?$/, (route) =>
     route.request().method() === 'OPTIONS'
       ? responderPreflight(route)

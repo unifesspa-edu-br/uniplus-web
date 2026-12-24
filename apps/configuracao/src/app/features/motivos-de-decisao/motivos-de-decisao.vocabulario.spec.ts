@@ -10,6 +10,7 @@ import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH, TipoMotivoDeDecisaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MotivosDeDecisaoPage } from './motivos-de-decisao.page';
+import { FUNDAMENTOS, SUBCLASSIFICACOES } from './motivos-de-decisao.testing';
 
 const BASE = 'http://localhost:5000';
 const TIPOS = `${BASE}/api/configuracao/vocabularios/tipos-de-decisao`;
@@ -38,6 +39,11 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
     fixture.detectChanges();
   };
 
+  const responderSubclassificacoes = (): void => {
+    http.expectOne(FUNDAMENTOS).flush([]);
+    http.expectOne(SUBCLASSIFICACOES).flush([]);
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [MotivosDeDecisaoPage],
@@ -53,6 +59,7 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
     http = TestBed.inject(HttpTestingController);
     abrir();
     http.expectOne((r) => r.url === LISTA).flush([]);
+    responderSubclassificacoes();
   });
 
   afterEach(() => http.verify());
@@ -114,6 +121,7 @@ describe('MotivosDeDecisaoPage: vocabulário de tipos de decisão', () => {
 
     abrir();
     http.expectOne((r) => r.url === LISTA).flush([]);
+    responderSubclassificacoes();
 
     http.expectOne(TIPOS).flush(VOCABULARIO);
   });

@@ -8,6 +8,9 @@
   position="right"
 >
   <span class="sr-only" role="status">{{ anuncio() }}</span>
+  <span class="sr-only" role="status" data-testid="motivo-subclassificacao-aviso">{{
+    avisoDaSubclassificacao()
+  }}</span>
   @if (erro()) {
     <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
   }
@@ -111,38 +114,75 @@
               }}</span>
             }
           </label>
-          @if (pedeSubclassificacao()) {
-            <label class="field" [class.is-error]="erroDoCampo('subclassificacao')">
-              <span class="field__label is-required">Fundamento de isenção</span>
+          @if (regra() === 'obrigatoria') {
+            <div class="field" [class.is-error]="erroDoCampo('subclassificacao')">
+              <label class="field__label is-required" for="cfg-motivo-subclassificacao"
+                >Fundamento de isenção</label
+              >
               <select
+                id="cfg-motivo-subclassificacao"
                 aria-required="true"
                 class="select"
                 formControlName="subclassificacao"
                 [attr.aria-invalid]="erroDoCampo('subclassificacao') ? 'true' : null"
                 [attr.aria-describedby]="
-                  erroDoCampo('subclassificacao')
-                    ? 'cfg-motivo-subclassificacao-erro'
-                    : criando() && falhaNosFundamentos()
-                      ? 'cfg-motivo-fundamentos-falha'
-                      : null
+                  erroDoCampo('subclassificacao') ? 'cfg-motivo-subclassificacao-erro' : null
                 "
               >
                 <option value="">Selecione</option>
-                @for (fundamento of fundamentos(); track fundamento.codigo) {
-                  <option [value]="fundamento.codigo">{{ fundamento.nome }}</option>
+                @for (opcao of opcoesDeSubclassificacao(); track opcao.codigo) {
+                  <option [value]="opcao.codigo">{{ opcao.rotulo }}</option>
                 }
               </select>
-              @if (criando() && falhaNosFundamentos()) {
-                <span class="field__error" id="cfg-motivo-fundamentos-falha" role="alert">{{
-                  falhaNosFundamentos()
-                }}</span>
-              }
+              <ui-falha-de-leitura-do-campo [leitura]="leituraDasSubclassificacoes" />
               @if (erroDoCampo('subclassificacao')) {
                 <span class="field__error" id="cfg-motivo-subclassificacao-erro">{{
                   erroDoCampo('subclassificacao')
                 }}</span>
               }
-            </label>
+            </div>
+          }
+          @if (regra() === 'facultativa') {
+            <fieldset
+              class="field"
+              [class.is-error]="erroDoCampo('subclassificacao')"
+              aria-describedby="cfg-motivo-subclassificacao-aviso"
+            >
+              <legend class="field__label">Subclassificação (opcional)</legend>
+              @for (
+                opcao of opcoesDeSubclassificacao();
+                track opcao.codigo;
+                let primeira = $first
+              ) {
+                <label class="checkbox">
+                  <input
+                    type="checkbox"
+                    [id]="primeira ? 'cfg-motivo-subclassificacao' : null"
+                    [checked]="form().controls.subclassificacao.value === opcao.codigo"
+                    [disabled]="form().controls.subclassificacao.disabled"
+                    [attr.aria-invalid]="erroDoCampo('subclassificacao') ? 'true' : null"
+                    [attr.aria-describedby]="
+                      erroDoCampo('subclassificacao') ? 'cfg-motivo-subclassificacao-erro' : null
+                    "
+                    (change)="aoMarcarSubclassificacao(opcao.codigo, $event)"
+                  />
+                  <span class="checkbox__box" aria-hidden="true"></span>
+                  {{ opcao.rotulo }}
+                </label>
+              }
+              <span class="field__hint" id="cfg-motivo-subclassificacao-aviso">
+                @if (opcoesDeSubclassificacao().length > 1) {
+                  Escolha no máximo uma.
+                }
+                Marcada ou não, esta escolha não pode ser alterada depois da criação do motivo.
+              </span>
+              <ui-falha-de-leitura-do-campo [leitura]="leituraDasSubclassificacoes" />
+              @if (erroDoCampo('subclassificacao')) {
+                <span class="field__error" id="cfg-motivo-subclassificacao-erro">{{
+                  erroDoCampo('subclassificacao')
+                }}</span>
+              }
+            </fieldset>
           }
           <label class="field" [class.is-error]="erroDoCampo('descricao')">
             <span class="field__label is-required">Descrição</span>

@@ -51,7 +51,7 @@
             <th scope="col">Descrição</th>
             <th scope="col">Sentido</th>
             @if (mostraSubclassificacao()) {
-              <th scope="col">Fundamento</th>
+              <th scope="col">Subclassificação</th>
             }
             <th scope="col">Situação</th>
             <ng-container *authTemPermissao="permissaoDeManter">
@@ -69,12 +69,8 @@
               <td data-label="Descrição">{{ motivo.descricao }}</td>
               <td data-label="Sentido">{{ sentidoDe(motivo) }}</td>
               @if (mostraSubclassificacao()) {
-                <td data-label="Fundamento">
-                  @if (motivo.subclassificacao) {
-                    <code>{{ motivo.subclassificacao }}</code>
-                  } @else {
-                    —
-                  }
+                <td data-label="Subclassificação">
+                  {{ motivo.subclassificacao ? rotuloDaSubclassificacao()(motivo) : '—' }}
                 </td>
               }
               <td data-label="Situação" class="u-nowrap-desktop">

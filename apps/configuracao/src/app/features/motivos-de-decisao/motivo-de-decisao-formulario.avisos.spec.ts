@@ -1,13 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  ESCRITA,
-  FUNDAMENTOS,
-  FUNDAMENTOS_DA_API,
-  Pagina,
-  isencao,
-  montarPagina,
-  problema,
-} from './motivos-de-decisao.testing';
+import { ESCRITA, Pagina, isencao, montarPagina, problema } from './motivos-de-decisao.testing';
 
 const TITULO_DA_FALHA = 'Não foi possível salvar';
 const TITULO_DO_REENVIO = 'Envio sem confirmação';
@@ -20,7 +12,6 @@ describe('MotivoDeDecisaoFormulario — avisos no corpo do painel', () => {
     p = await montarPagina([isencao]);
     p.pelaEtiqueta('Editar motivo RENDA_ACIMA_DO_LIMITE').click();
     await p.propagar();
-    p.http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
     await p.propagar();
   }
 
