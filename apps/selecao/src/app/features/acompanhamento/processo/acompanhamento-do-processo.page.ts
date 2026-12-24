@@ -21,7 +21,11 @@ import {
   podeDecidirAHomologacao,
 } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
-import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from '../../../acesso/permissoes-das-telas';
+import type { CodigoDePermissao } from '@uniplus/shared-auth/bootstrap';
+import {
+  PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO,
+  PERMISSOES_DO_ATALHO_DE_EDITAR,
+} from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import { BancasDoProcessoComponent } from '../bancas/bancas-do-processo.component';
 import { EnviosDasBancas } from '../bancas/envios-das-bancas';
@@ -174,9 +178,8 @@ export class AcompanhamentoDoProcessoPage {
   });
 
   private permissoesDosAtalhos() {
-    const configurar =
-      this.permissoes.estado() === 'carregada' &&
-      this.permissoes.temAlguma(...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO);
+    const configurar = this.concedidaAlguma(PERMISSOES_DO_ATALHO_DE_EDITAR);
+    const publicacoes = this.concedidaAlguma(PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO);
     const leitura = this.leituraDasCapacidades();
     const notasDoEnem = leitura?.estado === 'lida' && podeAgirNasNotasDoEnem(leitura.capacidades);
     const decisoesDaHomologacao =
@@ -185,7 +188,11 @@ export class AcompanhamentoDoProcessoPage {
         : [];
     const conflitosDoInep =
       leitura?.estado === 'lida' && podeResolverConflitoDoInep(leitura.capacidades);
-    return { configurar, notasDoEnem, conflitosDoInep, decisoesDaHomologacao };
+    return { configurar, publicacoes, notasDoEnem, conflitosDoInep, decisoesDaHomologacao };
+  }
+
+  private concedidaAlguma(codigos: readonly CodigoDePermissao[]): boolean {
+    return this.permissoes.estado() === 'carregada' && this.permissoes.temAlguma(...codigos);
   }
 
   /** Computed, para a trilha não ser regravada a cada novo objeto de situação com o mesmo nome. */

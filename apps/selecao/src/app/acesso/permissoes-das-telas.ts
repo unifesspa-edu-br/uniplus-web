@@ -52,9 +52,10 @@ export const PERMISSOES_DO_COMPROVANTE_DA_INSCRICAO = [
 export type CaminhoDeTela = keyof typeof PERMISSOES_DAS_TELAS;
 
 /**
- * Permissão que libera os atalhos do acompanhamento (editar e publicações): a mesma que as rotas
- * de destino exigem. Consultar o acompanhamento não a concede, e a API decide por recurso e unidade.
+ * Permissão que libera o atalho de editar do acompanhamento: a mesma que a rota de destino exige.
+ * Consultar o acompanhamento não a concede, e a API decide por recurso e unidade. O atalho das
+ * publicações segue `PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO`.
  */
-export const PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO = [
+export const PERMISSOES_DO_ATALHO_DE_EDITAR = [
   selecao.processosConfigurar,
 ] as const satisfies readonly CodigoDePermissao[];

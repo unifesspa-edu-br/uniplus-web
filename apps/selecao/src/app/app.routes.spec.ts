@@ -8,7 +8,7 @@ import { CapacidadesNaBancaApi } from '@uniplus/shared-data/selecao';
 import type { CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
 import { HttpHeaders } from '@angular/common/http';
 import { of } from 'rxjs';
-import { PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO } from './acesso/permissoes-das-telas';
+import { PERMISSOES_DO_ATALHO_DE_EDITAR } from './acesso/permissoes-das-telas';
 import { appRoutes } from './app.routes';
 const telaVazia = vi.hoisted(() => async () => {
   const { Component } = await import('@angular/core');
@@ -190,7 +190,7 @@ describe('appRoutes — permissões efetivas', () => {
     it.each(['/processo-seletivo/abc', '/processo-seletivo/abc/publicacoes'])(
       'a permissão dos atalhos abre o destino %s',
       async (url) => {
-        permissoes.set([...PERMISSOES_DOS_ATALHOS_DO_ACOMPANHAMENTO]);
+        permissoes.set([...PERMISSOES_DO_ATALHO_DE_EDITAR]);
 
         expect(await ir(url)).toBe(url);
       },

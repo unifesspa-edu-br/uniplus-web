@@ -25,11 +25,13 @@ const AVISO = 'Não há informações de acompanhamento disponíveis no momento'
 describe('AcompanhamentoDoProcessoPage', () => {
   let http: HttpTestingController;
   let configurar: ReturnType<typeof signal<boolean>>;
+  let publicarDaFase: ReturnType<typeof signal<boolean>>;
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
     capacidadesDoTeste.set(SEM_CAPACIDADES);
     configurar = signal(false);
+    publicarDaFase = signal(false);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -46,7 +48,13 @@ describe('AcompanhamentoDoProcessoPage', () => {
         CAPACIDADES_DO_TESTE,
         {
           provide: PermissoesService,
-          useValue: { estado: () => 'carregada', temAlguma: () => configurar(), tem: () => false },
+          useValue: {
+            estado: () => 'carregada',
+            temAlguma: (...codigos: string[]) =>
+              configurar() ||
+              (publicarDaFase() && codigos.includes('selecao:documentos-da-fase:publicar')),
+            tem: () => false,
+          },
         },
       ],
     });
@@ -168,6 +176,13 @@ describe('AcompanhamentoDoProcessoPage', () => {
     await responder('V', 'rascunho');
     expect(texto()).toContain('Editar processo');
     expect(texto()).not.toContain('Publicações');
+  });
+
+  it('quem publica pela fase recebe o atalho das publicações, sem o de editar', async () => {
+    publicarDaFase.set(true);
+    await responder('V', 'publicado');
+    expect(texto()).toContain('Publicações');
+    expect(texto()).not.toContain('Editar processo');
   });
 
   it('trocar de aba mantém a trilha e os atalhos e não consulta nada', async () => {

@@ -20,8 +20,10 @@ interface ProcessoDoAcompanhamento {
 
 /** O que a pessoa pode fazer no processo: cada atalho é oferecido só a quem pode usar o destino. */
 export interface PermissoesDosAtalhos {
-  /** Pode configurar o processo (editar e publicações). */
+  /** Pode configurar o processo (editar). */
   readonly configurar: boolean;
+  /** Abre as publicações: configura o processo ou publica os documentos de uma fase. */
+  readonly publicacoes: boolean;
   /** Gera o envio ou importa o retorno do INEP pela banca em que está designada. */
   readonly notasDoEnem: boolean;
   readonly conflitosDoInep: boolean;
@@ -41,7 +43,7 @@ function atalhosDasDecisoes(base: string[], bancas: readonly BancaDeHomologacaoD
 
 function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
   return [
-    ...(pode.configurar ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
+    ...(pode.publicacoes ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
     ...(pode.notasDoEnem ? [{ rotulo: 'Notas do ENEM', destino: [...base, 'notas-do-enem'] }] : []),
     ...(!pode.notasDoEnem && pode.conflitosDoInep
       ? [{ rotulo: 'Conflitos do retorno do INEP', destino: [...base, 'notas-do-enem'] }]
@@ -51,8 +53,8 @@ function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
 }
 
 /**
- * Atalhos disponíveis. Sem a permissão de configurar (carregando, ausente ou com falha) nem a
- * capacidade nas notas do ENEM, nenhum é oferecido. O status cadastral decide Publicações e Notas
+ * Atalhos disponíveis. Sem permissão (carregando, ausente ou com falha) nem capacidade nas notas
+ * do ENEM, nenhum é oferecido. O status cadastral decide Publicações e Notas
  * do ENEM; não é situação operacional.
  */
 export function atalhosDoAcompanhamento(
