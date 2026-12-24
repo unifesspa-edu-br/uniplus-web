@@ -138,6 +138,9 @@ export {
 } from './documentos-da-fase-a-publicar.api';
 export { ComposicaoDasBancasApi } from './composicao-das-bancas.api';
 export * from './composicao-das-bancas.contrato';
+export { ModoDeDistribuicaoApi } from './modo-de-distribuicao.api';
+export * from './modo-de-distribuicao.contrato';
+export { analisesComBancasRequest } from './modo-de-distribuicao.request';
 export {
   FormaDeAtribuicaoAosAvaliadores,
   FormaDeAberturaDoRecurso,
