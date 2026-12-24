@@ -1,13 +1,13 @@
 <ui-dialog
   #dialogo
   [(visible)]="aberto"
-  heading="Deferir inscrições"
-  [operacaoEmCurso]="ocupado() ? fraseDaOperacao : null"
+  [heading]="textos.titulo"
+  [operacaoEmCurso]="ocupado() ? textos.operacaoEmCurso : null"
 >
   <div [id]="idDoCorpo">
     <ui-recusa-no-dialogo [recusa]="recusa()" [textoIncerto]="textoIncerto" />
     @if (contagemExibida() === 0) {
-      <p>Não há inscrições para deferir neste escopo.</p>
+      <p>{{ textos.semInscricoes }}</p>
     } @else {
       <p>
         {{ contagemExibida() === 1 ? 'A' : 'As' }} {{ contagemExibida() }}
@@ -18,7 +18,7 @@
       <p role="status" [id]="identificadores.aviso">
         Este é o envio anterior, sem confirmação ({{ contagemExibida() }}
         {{ contagemExibida() === 1 ? 'inscrição' : 'inscrições' }} {{ descricaoExibida() }}).
-        Repita-o para saber o resultado; só depois é possível deferir outro grupo.
+        {{ textos.repitaOEnvio }}
       </p>
     }
     @if (catalogo.erro()) {
@@ -27,10 +27,9 @@
       </div>
     }
     @if (semMotivoCadastrado()) {
-      <ui-alert variant="warning" [id]="identificadores.semMotivo"
-        >Não há motivo cadastrado para este parecer na homologação das inscrições. Peça o cadastro
-        do motivo à unidade responsável e tente de novo.</ui-alert
-      >
+      <ui-alert variant="warning" [id]="identificadores.semMotivo">{{
+        textos.semMotivoCadastrado
+      }}</ui-alert>
     }
     @if (servico.etapa() === 'contagem-mudou') {
       <p role="alert">
@@ -42,17 +41,12 @@
     @if (servico.etapa() === 'falha-na-leitura') {
       <p role="alert">
         {{
-          servico.resultadoPublicado()
-            ? 'O resultado desta etapa já foi publicado e não aceita novo parecer.'
-            : servico.textoDaFalhaNaLeitura
+          servico.resultadoPublicado() ? textoDoResultadoPublicado : servico.textoDaFalhaNaLeitura
         }}
       </p>
     }
     @if (servico.etapa() === 'interrompido' && servico.recusa() && !servico.incerta()) {
-      <p>
-        Neste pedido nenhuma inscrição foi deferida. Já deferidas antes:
-        {{ servico.feitas().toLocaleString('pt-BR') }}.
-      </p>
+      <p>{{ textos.recusaDoPedido(servico.feitas()) }}</p>
       <ul>
         @for (inscricao of servico.inscricoesRecusadas(); track inscricao.inscricaoId) {
           <li>
@@ -77,13 +71,13 @@
       @if (bloqueioDoBotao.motivo() === identificadores.escolhaOMotivo) {
         <sel-motivo-da-indisponibilidade
           [identificador]="identificadores.escolhaOMotivo"
-          [texto]="textoEscolha"
+          [texto]="textos.escolhaOMotivo"
         />
       }
       @if (bloqueioDoCampo.motivo() === identificadores.interrompido) {
         <sel-motivo-da-indisponibilidade
           [identificador]="identificadores.interrompido"
-          [texto]="textoInterrompido"
+          [texto]="textos.pedidoInterrompido"
         />
       }
     </div>
@@ -93,7 +87,7 @@
       [disabled]="ocupado() || servico.etapa() === 'interrompido' || catalogo.carregando()"
       style="border: 0; margin: 0; padding: 0; min-width: 0"
     >
-      <legend class="sr-only">Motivo do deferimento das inscrições escolhidas</legend>
+      <legend class="sr-only">{{ textos.legendaDoMotivo }}</legend>
       <ui-select
         fieldLabel="Motivo"
         placeholderText="Escolha o motivo"
@@ -112,18 +106,10 @@
         {{ servico.deveParar() ? 'Parando depois do pedido atual…' : servico.progresso() }}
       }
       @if (servico.etapa() === 'concluido') {
-        {{ servico.feitas().toLocaleString('pt-BR') }} inscrições deferidas.
+        {{ textos.conclusao(servico.feitas()) }}
       }
       @if (servico.etapa() === 'interrompido' && !servico.incerta()) {
-        @if (servico.feitas() === 0) {
-          Nenhuma inscrição foi deferida.
-        } @else {
-          {{ servico.feitas() === 1 ? 'Foi deferida' : 'Foram deferidas' }}
-          {{ servico.feitas().toLocaleString('pt-BR') }} de
-          {{ servico.total().toLocaleString('pt-BR') }}
-          {{ servico.total() === 1 ? 'inscrição' : 'inscrições' }} antes da interrupção. As demais
-          continuam sem parecer.
-        }
+        {{ textos.resultadoParcial(servico.feitas(), servico.total()) }}
       }
     </p>
     @if (servico.etapa() === 'enviando') {

@@ -8,7 +8,8 @@ import {
   provedoresDosDialogos,
 } from '../../acompanhamento/bancas/dialogos.testing';
 import { criarDialogoDeDeferimentoEmConjunto } from './decisao-das-inscricoes.testing';
-import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
+import { ParecerEmConjunto } from '../../parecer-da-banca/parecer-em-conjunto';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 const FRASE = 'Aguarde o deferimento das inscrições terminar.';
 
@@ -16,7 +17,7 @@ describe('Operação no deferimento em conjunto', () => {
   let http: HttpTestingController;
   function abrir() {
     TestBed.configureTestingModule({
-      providers: [...provedoresDosDialogos(), DeferimentoEmConjunto],
+      providers: [...provedoresDosDialogos(), ATO_DA_HOMOLOGACAO, ParecerEmConjunto],
     });
     http = TestBed.inject(HttpTestingController);
     return criarDialogoDeDeferimentoEmConjunto();
@@ -50,7 +51,7 @@ describe('Operação no deferimento em conjunto', () => {
   }
   async function ocupado(etapa: 'lendo' | 'enviando') {
     const fixture = abrir();
-    TestBed.inject(DeferimentoEmConjunto).etapa.set(etapa);
+    TestBed.inject(ParecerEmConjunto).etapa.set(etapa);
     await assentar(fixture);
     responder();
     await assentar(fixture);
@@ -79,7 +80,7 @@ describe('Operação no deferimento em conjunto', () => {
     expect(progresso?.textContent).toContain(etapa === 'lendo' ? 'Lendo as inscrições…' : '0 de 0');
   }
   function verificarParada(fixture: Fixture) {
-    const parar = vi.spyOn(TestBed.inject(DeferimentoEmConjunto), 'parar');
+    const parar = vi.spyOn(TestBed.inject(ParecerEmConjunto), 'parar');
     const botao = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
     ).find((item) => item.textContent?.includes('Parar depois do pedido atual'));
@@ -145,7 +146,7 @@ describe('Operação no deferimento em conjunto', () => {
 
   it('remove o anúncio ao terminar a operação', async () => {
     const fixture = await ocupado('enviando');
-    TestBed.inject(DeferimentoEmConjunto).etapa.set('ocioso');
+    TestBed.inject(ParecerEmConjunto).etapa.set('ocioso');
     await assentar(fixture);
     await escolher(fixture, 'Motivo', 'm');
     livre(fixture);

@@ -10,12 +10,18 @@ import {
 import { criarDialogoDeDeferimento, descrito } from './decisao-das-inscricoes.testing';
 import { EnviosDaDecisao } from './envios-da-decisao';
 import { bloqueioDoMomento } from '../../processo-seletivo/wizard/shared/bloqueio-com-motivo';
-import { razoesDoBotaoDoParecer, razoesDoCampoDoParecer } from './razoes-do-parecer';
+import {
+  razoesDoBotaoDoParecer,
+  razoesDoCampoDoParecer,
+} from '../../parecer-da-banca/razoes-do-parecer';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 describe('motivos da indisponibilidade do deferimento', () => {
   let http: HttpTestingController;
   function abrir() {
-    TestBed.configureTestingModule({ providers: [...provedoresDosDialogos(), EnviosDaDecisao] });
+    TestBed.configureTestingModule({
+      providers: [...provedoresDosDialogos(), ATO_DA_HOMOLOGACAO, EnviosDaDecisao],
+    });
     http = TestBed.inject(HttpTestingController);
     return criarDialogoDeDeferimento({ id: 'i', numero: '', nome: '' });
   }

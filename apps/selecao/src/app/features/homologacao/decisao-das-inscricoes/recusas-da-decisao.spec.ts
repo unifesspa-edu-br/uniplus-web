@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
-import {
-  TABELA_DE_RECUSAS_DA_DECISAO,
-  posicaoDaInscricao,
-  recusaDaDecisao,
-  recusasPorPosicao,
-} from './recusas-da-decisao';
+import { posicaoDaInscricao, recusasPorPosicao } from '../../parecer-da-banca/recusas-do-ato';
+import { TABELA_DE_RECUSAS_DA_DECISAO, recusaDaDecisao } from './recusas-da-decisao';
 
 const problema: ProblemDetails = { type: '', title: '', status: 422, code: '', traceId: '' };
 describe('recusas da decisão', () => {
@@ -25,7 +21,8 @@ describe('recusas da decisão', () => {
       },
       { field: 'inscricaoIds[3]', code: 'desconhecido', message: 'Mensagem da API' },
     ];
-    expect(recusasPorPosicao({ ...problema, errors }).get(3)).toEqual([
+    const recusas = recusasPorPosicao({ ...problema, errors }, TABELA_DE_RECUSAS_DA_DECISAO);
+    expect(recusas.get(3)).toEqual([
       TABELA_DE_RECUSAS_DA_DECISAO.textos['parecer_repetido'],
       'Mensagem da API',
     ]);

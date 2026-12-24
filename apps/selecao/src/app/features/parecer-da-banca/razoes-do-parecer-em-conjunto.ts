@@ -1,7 +1,7 @@
-import type { RazaoDaIndisponibilidade } from '../../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
+import type { RazaoDaIndisponibilidade } from '../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/primeiro-motivo-ativo';
 import type { IdentificadoresDasRazoesDoParecer } from './razoes-do-parecer';
 
-export interface EstadoDasRazoesDoDeferimentoEmConjunto {
+export interface EstadoDasRazoesDoParecerEmConjunto {
   ocupado: () => boolean;
   incerta: () => boolean;
   interrompidoSemIncerteza: () => boolean;
@@ -11,7 +11,7 @@ export interface EstadoDasRazoesDoDeferimentoEmConjunto {
   motivoVazio: () => boolean;
 }
 
-export type IdentificadoresDasRazoesDoDeferimentoEmConjunto = IdentificadoresDasRazoesDoParecer & {
+export type IdentificadoresDasRazoesDoParecerEmConjunto = IdentificadoresDasRazoesDoParecer & {
   progresso: string;
   falha: string;
   escolhaOMotivo: string;
@@ -19,8 +19,8 @@ export type IdentificadoresDasRazoesDoDeferimentoEmConjunto = IdentificadoresDas
 };
 
 export function razoesDoBotaoEmConjunto(
-  estado: EstadoDasRazoesDoDeferimentoEmConjunto,
-  identificadores: IdentificadoresDasRazoesDoDeferimentoEmConjunto,
+  estado: EstadoDasRazoesDoParecerEmConjunto,
+  identificadores: IdentificadoresDasRazoesDoParecerEmConjunto,
   idDaOperacao: () => string | null,
 ): RazaoDaIndisponibilidade[] {
   return [
@@ -33,8 +33,8 @@ export function razoesDoBotaoEmConjunto(
 }
 
 export function razoesDoCampoEmConjunto(
-  estado: EstadoDasRazoesDoDeferimentoEmConjunto,
-  identificadores: IdentificadoresDasRazoesDoDeferimentoEmConjunto,
+  estado: EstadoDasRazoesDoParecerEmConjunto,
+  identificadores: IdentificadoresDasRazoesDoParecerEmConjunto,
   idDaOperacao: () => string | null,
 ): RazaoDaIndisponibilidade[] {
   return [

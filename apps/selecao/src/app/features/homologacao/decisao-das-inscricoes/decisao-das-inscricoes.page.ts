@@ -1,32 +1,27 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MotivoDoAcessoNegadoService } from '@uniplus/shared-auth/bootstrap';
-import { NotificationService } from '@uniplus/shared-core/notifications';
+import { ActivatedRoute } from '@angular/router';
+import { AlertComponent } from '@uniplus/shared-ui/components';
+import { AcessoPelaBanca } from '../../parecer-da-banca/acesso-pela-banca';
+import { PaginaDoParecerComponent } from '../../parecer-da-banca/pagina-do-parecer.component';
 import {
-  acompanharLeitura,
-  AlertComponent,
-  DEFAULT_PAGE_SIZE_OPTIONS,
-  FalhaDeLeituraComponent,
-  ListFooterComponent,
-  PageHeaderComponent,
-  SpinnerComponent,
-} from '@uniplus/shared-ui/components';
-import { rotaDoAcompanhamento } from '../../acompanhamento/processo/aba-do-processo';
+  ParecerEmConjunto,
+  type EscopoDoParecer,
+} from '../../parecer-da-banca/parecer-em-conjunto';
+import { ParecerEmConjuntoDialogComponent } from '../../parecer-da-banca/parecer-em-conjunto-dialog.component';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 import { DeferirDialogComponent } from './deferir-dialog.component';
-import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { EnviosDaDecisao } from './envios-da-decisao';
-import { DeferimentoEmConjunto, type EscopoDoDeferimento } from './deferimento-em-conjunto';
 import { FaixaDeDeferimentoComponent } from './faixa-de-deferimento.component';
 import { FiltrosDasDecisoesComponent } from './filtros-das-decisoes.component';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
@@ -37,20 +32,22 @@ import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
   selector: 'sel-decisao-das-inscricoes-page',
   standalone: true,
   imports: [
-    RouterLink,
     AlertComponent,
-    FalhaDeLeituraComponent,
-    ListFooterComponent,
-    PageHeaderComponent,
-    SpinnerComponent,
+    PaginaDoParecerComponent,
     DeferirDialogComponent,
     IndeferirDialogComponent,
-    DeferirEmConjuntoDialogComponent,
+    ParecerEmConjuntoDialogComponent,
     FaixaDeDeferimentoComponent,
     FiltrosDasDecisoesComponent,
     TabelaDasDecisoesComponent,
   ],
-  providers: [EstadoDaDecisao, EnviosDaDecisao, DeferimentoEmConjunto],
+  providers: [
+    ATO_DA_HOMOLOGACAO,
+    AcessoPelaBanca,
+    EstadoDaDecisao,
+    EnviosDaDecisao,
+    ParecerEmConjunto,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './decisao-das-inscricoes.page.html',
   styleUrl: './decisao-das-inscricoes.page.css',
@@ -61,12 +58,9 @@ export class DecisaoDasInscricoesPage {
   private readonly parametros = toSignal(this.rota.paramMap, {
     requireSync: true,
   });
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly notificacao = inject(NotificationService);
-  private readonly router = inject(Router);
-  private readonly motivo = inject(MotivoDoAcessoNegadoService);
   private readonly envios = inject(EnviosDaDecisao);
-  private readonly conjunto = inject(DeferimentoEmConjunto);
+  private readonly conjunto = inject(ParecerEmConjunto);
+  private readonly pagina = viewChild.required(PaginaDoParecerComponent);
   protected readonly estado = inject(EstadoDaDecisao);
   protected readonly local = computed(() => {
     const p = this.parametros();
@@ -75,25 +69,14 @@ export class DecisaoDasInscricoesPage {
     const bancaId = p.get('bancaId');
     return processoId && faseId && bancaId ? { processoId, faseId, bancaId } : null;
   });
-  protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
-  protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly inscricao = signal<InscricaoADecidir | null>(null);
   protected readonly deferirAberto = signal(false);
   protected readonly indeferirAberto = signal(false);
   protected readonly conjuntoAberto = signal(false);
-  protected readonly escopo = signal<EscopoDoDeferimento | null>(null);
+  protected readonly escopo = signal<EscopoDoParecer | null>(null);
   protected readonly descricao = signal('');
   protected readonly quantidade = signal(0);
   protected readonly resultado = signal('');
-  protected readonly leitura = acompanharLeitura({
-    falha: computed(() => {
-      const situacao = this.estado.lista.situacao();
-      return situacao.estado === 'falha' ? situacao.mensagem : null;
-    }),
-    pendente: this.estado.lista.carregando,
-    recarregar: () => this.estado.reler(),
-    destino: () => this.host.nativeElement.querySelector('h1'),
-  });
 
   constructor() {
     effect(() => {
@@ -102,9 +85,6 @@ export class DecisaoDasInscricoesPage {
         this.limparDialogos();
         if (local) this.estado.iniciar(local);
       });
-    });
-    effect(() => {
-      if (this.estado.acesso() === 'negado') untracked(() => this.negarAcesso());
     });
   }
 
@@ -119,11 +99,6 @@ export class DecisaoDasInscricoesPage {
     this.descricao.set('');
     this.quantidade.set(0);
     this.resultado.set('');
-  }
-
-  private negarAcesso(): void {
-    this.motivo.registrar('Você não tem acesso à decisão desta banca.');
-    void this.router.navigateByUrl(this.router.createUrlTree(['/acesso-negado']));
   }
 
   protected abrirIndividual(inscricao: InscricaoADecidir, deferir: boolean): void {
@@ -151,17 +126,10 @@ export class DecisaoDasInscricoesPage {
       quantidade === undefined
         ? 'Parecer registrado.'
         : `${quantidade} ${quantidade === 1 ? 'inscrição deferida' : 'inscrições deferidas'}.`;
-    this.estado.reler();
-    this.resultado.set(mensagem);
-    this.notificacao.success(mensagem);
-    this.host.nativeElement.querySelector<HTMLElement>('h1')?.focus();
+    this.pagina().concluir(mensagem);
   }
 
   protected atualizarConfiguracao(): void {
-    this.estado.atualizar();
-    this.resultado.set(
-      'A configuração ou a sua designação mudou. A lista foi atualizada; confira antes de repetir.',
-    );
-    this.notificacao.warning(this.resultado());
+    this.pagina().atualizarAposMudanca();
   }
 }

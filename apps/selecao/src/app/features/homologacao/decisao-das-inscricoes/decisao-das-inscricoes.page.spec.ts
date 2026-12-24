@@ -18,7 +18,7 @@ import { TabelaDasDecisoesComponent } from './tabela-das-decisoes.component';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { abrir, atualizar, contagem, lista } from './decisao-das-inscricoes.testing';
-import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
+import { ParecerEmConjuntoDialogComponent } from '../../parecer-da-banca/parecer-em-conjunto-dialog.component';
 const parametros = convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'banca' });
 const inscricaoSugerida = { inscricaoId: 'a', sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' } };
 const url =
@@ -76,7 +76,7 @@ describe('DecisaoDasInscricoesPage', () => {
     await atualizar(fixture);
     fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').click();
     await atualizar(fixture);
-    const dialogo = fixture.debugElement.query(By.directive(DeferirEmConjuntoDialogComponent));
+    const dialogo = fixture.debugElement.query(By.directive(ParecerEmConjuntoDialogComponent));
     dialogo.componentInstance.resultadoFoiPublicado.emit();
     await atualizar(fixture);
     responder().flush([{ inscricaoId: 'a', numeroInscricao: '101' }], {
@@ -138,7 +138,7 @@ describe('DecisaoDasInscricoesPage', () => {
     fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').click();
     await atualizar(fixture);
     fixture.debugElement
-      .query(By.directive(DeferirEmConjuntoDialogComponent))
+      .query(By.directive(ParecerEmConjuntoDialogComponent))
       .componentInstance.resultadoFoiPublicado.emit();
     await atualizar(fixture);
     responder().flush({}, { status: 500, statusText: 'Erro' });
@@ -185,7 +185,7 @@ describe('DecisaoDasInscricoesPage', () => {
     fixture.nativeElement.querySelector('sel-faixa-de-deferimento button').click();
     await atualizar(fixture);
     http.expectOne((req) => req.url.endsWith('/motivos-de-decisao')).flush([]);
-    const dialogo = fixture.debugElement.query(By.directive(DeferirEmConjuntoDialogComponent));
+    const dialogo = fixture.debugElement.query(By.directive(ParecerEmConjuntoDialogComponent));
     dialogo.componentInstance.decidido.emit(3);
     dialogo.componentInstance.mudouAConfiguracao.emit();
     await atualizar(fixture);

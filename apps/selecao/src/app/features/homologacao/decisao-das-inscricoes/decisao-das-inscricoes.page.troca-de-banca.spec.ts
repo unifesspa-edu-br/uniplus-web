@@ -16,8 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
-import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
-import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
+import { ParecerEmConjuntoDialogComponent } from '../../parecer-da-banca/parecer-em-conjunto-dialog.component';
+import { ParecerEmConjunto } from '../../parecer-da-banca/parecer-em-conjunto';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
 import { EstadoDaDecisao } from './estado-da-decisao';
 import { FILTRO_PADRAO_DAS_DECISOES } from './filtro-das-decisoes';
@@ -92,7 +92,7 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
     rota.next(convertToParamMap({ id: 'processo', faseId: 'fase', bancaId: 'outra' }));
     await atualizar(fixture);
     expect(fixture.debugElement.query(By.directive(IndeferirDialogComponent))).toBeNull();
-    expect(fixture.debugElement.query(By.directive(DeferirEmConjuntoDialogComponent))).toBeNull();
+    expect(fixture.debugElement.query(By.directive(ParecerEmConjuntoDialogComponent))).toBeNull();
     expect(fixture.componentInstance['inscricao']()).toBeNull();
     expect(fixture.componentInstance['escopo']()).toBeNull();
     await atualizar(fixture);
@@ -114,12 +114,12 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
       .expectOne((req) => req.url.endsWith('/motivos-de-decisao'))
       .flush([{ id: 'motivo', descricao: 'Favorável', sentido: { codigo: 'FAVORAVEL' } }]);
     await atualizar(fixture);
-    const select = fixture.nativeElement.querySelector('sel-deferir-em-conjunto-dialog select');
+    const select = fixture.nativeElement.querySelector('sel-parecer-em-conjunto-dialog select');
     select.value = 'motivo';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     fixture.nativeElement
-      .querySelector('sel-deferir-em-conjunto-dialog button.btn--primary')
+      .querySelector('sel-parecer-em-conjunto-dialog button.btn--primary')
       .click();
     await atualizar(fixture);
   }
@@ -145,12 +145,12 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
     const fixture = await abrir();
     await enviarComRespostaIncerta(fixture);
     fixture.nativeElement
-      .querySelector('sel-deferir-em-conjunto-dialog button.btn--tertiary:not([aria-label])')
+      .querySelector('sel-parecer-em-conjunto-dialog button.btn--tertiary:not([aria-label])')
       .click();
     await atualizar(fixture);
     fixture.nativeElement.querySelector('sel-faixa-de-deferimento button.btn--secondary').click();
     await atualizar(fixture);
-    const dialogo = fixture.nativeElement.querySelector('sel-deferir-em-conjunto-dialog');
+    const dialogo = fixture.nativeElement.querySelector('sel-parecer-em-conjunto-dialog');
     expect(dialogo.textContent).toContain('Este é o envio anterior, sem confirmação');
     expect(dialogo.textContent).toContain('1001 inscrições');
   });
@@ -159,7 +159,7 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
     const fixture = await abrir();
     await enviarComRespostaIncerta(fixture);
     await trocar(fixture);
-    const conjunto = fixture.debugElement.injector.get(DeferimentoEmConjunto);
+    const conjunto = fixture.debugElement.injector.get(ParecerEmConjunto);
     expect(conjunto.incerta()).toBe(false);
     semNovosPedidos();
   });
@@ -175,7 +175,7 @@ describe('DecisaoDasInscricoesPage: troca de banca', () => {
     expect(
       fixture.debugElement.query(
         By.directive(
-          tipo === 'individual' ? IndeferirDialogComponent : DeferirEmConjuntoDialogComponent,
+          tipo === 'individual' ? IndeferirDialogComponent : ParecerEmConjuntoDialogComponent,
         ),
       ),
     ).not.toBeNull();

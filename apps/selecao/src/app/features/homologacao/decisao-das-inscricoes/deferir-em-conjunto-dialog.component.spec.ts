@@ -10,9 +10,10 @@ import { esperarFecharIndisponivel } from '@uniplus/shared-testing';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as focoDaRecusa from '@uniplus/shared-ui/components';
-import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
-import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
-import { MotivosDaHomologacao } from './motivos-da-homologacao';
+import { ParecerEmConjuntoDialogComponent } from '../../parecer-da-banca/parecer-em-conjunto-dialog.component';
+import { ParecerEmConjunto } from '../../parecer-da-banca/parecer-em-conjunto';
+import { MotivosDoParecer } from '../../parecer-da-banca/motivos-do-parecer';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 const headers = new HttpHeaders();
 const ok = () => apiOk({ quantidadeDeDecisoes: 1, decididoEm: '2026-12-18' }, 200, headers);
@@ -22,7 +23,7 @@ const chave = (contexto: HttpContext) =>
   [...contexto.keys()].map((token) => contexto.get(token)).find((v) => typeof v === 'string');
 const local = { processoId: 'p', faseId: 'f', bancaId: 'b' };
 const filtro = { sugestao: 'todas', situacaoDoParecer: 'todas', numeroDaInscricao: '' } as const;
-let fixture: ComponentFixture<DeferirEmConjuntoDialogComponent>;
+let fixture: ComponentFixture<ParecerEmConjuntoDialogComponent>;
 let decidir: ReturnType<typeof vi.fn>;
 let listar: ReturnType<typeof vi.fn>;
 let favoraveis: ReturnType<typeof signal<{ id: string; descricao: string }[]>>;
@@ -35,7 +36,7 @@ function elemento<T extends Element>(seletor: string): T {
 }
 
 function iniciar(escopo: object = { tipo: 'pagina', ids: ['id-1'] }, quantidade = 1): void {
-  fixture = TestBed.createComponent(DeferirEmConjuntoDialogComponent);
+  fixture = TestBed.createComponent(ParecerEmConjuntoDialogComponent);
   fixture.componentRef.setInput('local', local);
   fixture.componentRef.setInput('escopo', escopo);
   fixture.componentRef.setInput('quantidade', quantidade);
@@ -71,24 +72,25 @@ function verificarPrivacidade(): void {
   expect(textoForaDaLista()).not.toContain('numero-secreto');
 }
 
-describe('DeferirEmConjuntoDialogComponent', () => {
+describe('ParecerEmConjuntoDialogComponent', () => {
   beforeEach(() => {
     decidir = vi.fn(() => of(ok()));
     listar = vi.fn(() => of(apiOk([], 200, headers)));
     favoraveis = signal([{ id: 'motivo', descricao: 'Favorável' }]);
     TestBed.configureTestingModule({
       providers: [
-        DeferimentoEmConjunto,
+        ATO_DA_HOMOLOGACAO,
+        ParecerEmConjunto,
         { provide: DecisoesDaHomologacaoApi, useValue: { decidir } },
         { provide: IdentificadoresDaApuracaoApi, useValue: { listar } },
       ],
     });
-    TestBed.overrideComponent(DeferirEmConjuntoDialogComponent, {
-      remove: { providers: [MotivosDaHomologacao] },
+    TestBed.overrideComponent(ParecerEmConjuntoDialogComponent, {
+      remove: { providers: [MotivosDoParecer] },
       add: {
         providers: [
           {
-            provide: MotivosDaHomologacao,
+            provide: MotivosDoParecer,
             useValue: {
               favoraveis,
               carregando: signal(false),

@@ -5,14 +5,14 @@ import { expect } from 'vitest';
 import { DecisaoDasInscricoesPage } from './decisao-das-inscricoes.page';
 import { DeferirDialogComponent } from './deferir-dialog.component';
 import { IndeferirDialogComponent } from './indeferir-dialog.component';
-import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
+import { ParecerEmConjuntoDialogComponent } from '../../parecer-da-banca/parecer-em-conjunto-dialog.component';
 
 export function descrito(elemento: Element): Element | null {
   return document.getElementById(elemento.getAttribute('aria-describedby') ?? '');
 }
 
 export function criarDialogoDeDeferimentoEmConjunto() {
-  const fixture = TestBed.createComponent(DeferirEmConjuntoDialogComponent);
+  const fixture = TestBed.createComponent(ParecerEmConjuntoDialogComponent);
   fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
   fixture.componentRef.setInput('escopo', { tipo: 'pagina', ids: ['i'] });
   fixture.componentRef.setInput('quantidade', 1);

@@ -8,9 +8,10 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeferirEmConjuntoDialogComponent } from './deferir-em-conjunto-dialog.component';
-import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
-import { MotivosDaHomologacao } from './motivos-da-homologacao';
+import { ParecerEmConjuntoDialogComponent } from '../../parecer-da-banca/parecer-em-conjunto-dialog.component';
+import { ParecerEmConjunto } from '../../parecer-da-banca/parecer-em-conjunto';
+import { MotivosDoParecer } from '../../parecer-da-banca/motivos-do-parecer';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 const headers = new HttpHeaders();
 const falha = (status: number) =>
@@ -20,12 +21,12 @@ const chave = (contexto: HttpContext) =>
     .map((token) => contexto.get(token))
     .find((valor) => typeof valor === 'string');
 const filtro = { sugestao: 'todas', situacaoDoParecer: 'todas', numeroDaInscricao: '' } as const;
-let fixture: ComponentFixture<DeferirEmConjuntoDialogComponent>;
+let fixture: ComponentFixture<ParecerEmConjuntoDialogComponent>;
 let decidir: ReturnType<typeof vi.fn>;
 let listar: ReturnType<typeof vi.fn>;
 
 function iniciar(escopo: object = { tipo: 'pagina', ids: ['antigo'] }, quantidade = 1): void {
-  fixture = TestBed.createComponent(DeferirEmConjuntoDialogComponent);
+  fixture = TestBed.createComponent(ParecerEmConjuntoDialogComponent);
   fixture.componentRef.setInput('local', { processoId: 'p', faseId: 'f', bancaId: 'b' });
   fixture.componentRef.setInput('escopo', escopo);
   fixture.componentRef.setInput('quantidade', quantidade);
@@ -66,17 +67,18 @@ describe('envio pendente no diálogo de deferimento', () => {
     listar = vi.fn(() => of(apiOk([{ inscricaoId: 'antigo' }], 200, headers)));
     TestBed.configureTestingModule({
       providers: [
-        DeferimentoEmConjunto,
+        ATO_DA_HOMOLOGACAO,
+        ParecerEmConjunto,
         { provide: DecisoesDaHomologacaoApi, useValue: { decidir } },
         { provide: IdentificadoresDaApuracaoApi, useValue: { listar } },
       ],
     });
-    TestBed.overrideComponent(DeferirEmConjuntoDialogComponent, {
-      remove: { providers: [MotivosDaHomologacao] },
+    TestBed.overrideComponent(ParecerEmConjuntoDialogComponent, {
+      remove: { providers: [MotivosDoParecer] },
       add: {
         providers: [
           {
-            provide: MotivosDaHomologacao,
+            provide: MotivosDoParecer,
             useValue: {
               favoraveis: signal([{ id: 'motivo', descricao: 'Favorável' }]),
               carregando: signal(false),

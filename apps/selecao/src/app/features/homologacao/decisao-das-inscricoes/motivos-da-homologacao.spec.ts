@@ -2,6 +2,8 @@ import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { apiFailure, apiOk } from '@uniplus/shared-core/http';
 import {
+  DecisoesDaHomologacaoApi,
+  IdentificadoresDaApuracaoApi,
   MotivosDeDecisaoApi,
   SentidoDoMotivoCodigo,
   TipoMotivoDeDecisaoCodigo,
@@ -9,7 +11,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { MotivosDaHomologacao } from './motivos-da-homologacao';
+import { MotivosDoParecer } from '../../parecer-da-banca/motivos-do-parecer';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 function motivo(
   id: string,
@@ -29,7 +32,7 @@ function motivo(
     ativo: true,
   };
 }
-describe('MotivosDaHomologacao', () => {
+describe('motivos da homologação', () => {
   it('reúne páginas, ordena e separa os sentidos', () => {
     const listar = vi
       .fn()
@@ -55,11 +58,18 @@ describe('MotivosDaHomologacao', () => {
         ),
       );
     TestBed.configureTestingModule({
-      providers: [MotivosDaHomologacao, { provide: MotivosDeDecisaoApi, useValue: { listar } }],
+      providers: [
+        ATO_DA_HOMOLOGACAO,
+        MotivosDoParecer,
+        { provide: MotivosDeDecisaoApi, useValue: { listar } },
+        { provide: DecisoesDaHomologacaoApi, useValue: {} },
+        { provide: IdentificadoresDaApuracaoApi, useValue: {} },
+      ],
     });
-    const catalogo = TestBed.inject(MotivosDaHomologacao);
+    const catalogo = TestBed.inject(MotivosDoParecer);
     catalogo.carregar();
     expect(listar).toHaveBeenCalledTimes(2);
+    expect(listar.mock.calls[0][0]).toMatchObject({ tipo: 'HOMOLOGACAO_DAS_INSCRICOES' });
     expect(catalogo.favoraveis().map((m) => m.id)).toEqual(['2', '1']);
     expect(catalogo.desfavoraveis().map((m) => m.id)).toEqual(['3']);
     expect(catalogo.carregando()).toBe(false);
@@ -74,14 +84,17 @@ describe('MotivosDaHomologacao', () => {
     };
     TestBed.configureTestingModule({
       providers: [
-        MotivosDaHomologacao,
+        ATO_DA_HOMOLOGACAO,
+        MotivosDoParecer,
+        { provide: DecisoesDaHomologacaoApi, useValue: {} },
+        { provide: IdentificadoresDaApuracaoApi, useValue: {} },
         {
           provide: MotivosDeDecisaoApi,
           useValue: { listar: () => of(apiFailure(problem, 422, new HttpHeaders())) },
         },
       ],
     });
-    const catalogo = TestBed.inject(MotivosDaHomologacao);
+    const catalogo = TestBed.inject(MotivosDoParecer);
     catalogo.carregar();
     expect(catalogo.erro()).toBe('Não foi possível ler os motivos.');
     expect(catalogo.carregando()).toBe(false);

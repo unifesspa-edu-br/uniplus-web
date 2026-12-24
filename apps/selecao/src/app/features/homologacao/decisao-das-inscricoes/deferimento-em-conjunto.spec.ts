@@ -7,7 +7,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeferimentoEmConjunto } from './deferimento-em-conjunto';
+import { ParecerEmConjunto } from '../../parecer-da-banca/parecer-em-conjunto';
+import { ATO_DA_HOMOLOGACAO } from './ato-da-homologacao';
 
 const local = { processoId: 'p', faseId: 'f', bancaId: 'b' };
 const filtro = {
@@ -30,7 +31,7 @@ const falha = (status: number, errors: { field: string; code: string; message: s
   apiFailure({ type: '', title: '', status, code: 'erro', traceId: '', errors }, status, headers);
 
 describe('DeferimentoEmConjunto', () => {
-  let servico: DeferimentoEmConjunto;
+  let servico: ParecerEmConjunto;
   let decidir: ReturnType<typeof vi.fn>;
   let listar: ReturnType<typeof vi.fn>;
 
@@ -39,12 +40,13 @@ describe('DeferimentoEmConjunto', () => {
     listar = vi.fn(() => of(apiOk(ids(0), 200, headers)));
     TestBed.configureTestingModule({
       providers: [
-        DeferimentoEmConjunto,
+        ATO_DA_HOMOLOGACAO,
+        ParecerEmConjunto,
         { provide: DecisoesDaHomologacaoApi, useValue: { decidir } },
         { provide: IdentificadoresDaApuracaoApi, useValue: { listar } },
       ],
     });
-    servico = TestBed.inject(DeferimentoEmConjunto);
+    servico = TestBed.inject(ParecerEmConjunto);
   });
 
   it('envia a página sem texto complementar', async () => {

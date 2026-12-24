@@ -224,7 +224,7 @@ describe('Decisão das inscrições: envio pendente e acesso', () => {
       .expectOne((req) => req.url.endsWith('/motivos-de-decisao'))
       .flush([{ id: 'motivo', descricao: 'Favorável', sentido: { codigo: 'FAVORAVEL' } }]);
     await atualizar(fixture);
-    const dialogo = fixture.nativeElement.querySelector('sel-deferir-em-conjunto-dialog');
+    const dialogo = fixture.nativeElement.querySelector('sel-parecer-em-conjunto-dialog');
     dialogo.querySelector('select').value = 'motivo';
     dialogo.querySelector('select').dispatchEvent(new Event('change'));
     await atualizar(fixture);
@@ -247,7 +247,7 @@ describe('Decisão das inscrições: envio pendente e acesso', () => {
     expect(fixture.nativeElement.textContent).toContain('Verificando o acesso');
     resolver({ estado: 'lida', capacidades });
     await atualizar(fixture);
-    expect(fixture.nativeElement.querySelector('sel-deferir-em-conjunto-dialog')).toBe(dialogo);
+    expect(fixture.nativeElement.querySelector('sel-parecer-em-conjunto-dialog')).toBe(dialogo);
     expect(dialogo.textContent).toContain('Este é o envio anterior');
     dialogo.querySelector('button.btn--primary').click();
     await atualizar(fixture);
