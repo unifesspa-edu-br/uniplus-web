@@ -21,6 +21,7 @@ function faseComBanca() {
   return {
     id: FASE,
     codigo: 'HOMOLOGACAO_INSCRICOES',
+    tipoFase: { organizadaEmChamadas: false },
     cronograma: { unidadeResponsavel: { sigla: 'CEPS', nome: 'Centro de Processos Seletivos' } },
     bancasRequeridas: [
       {

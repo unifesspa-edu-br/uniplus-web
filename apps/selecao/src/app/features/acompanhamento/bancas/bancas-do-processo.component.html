@@ -19,6 +19,7 @@
     description="O processo seletivo publicado não declara bancas em nenhuma fase ou etapa."
   />
 } @else {
+  <sel-distribuicao-entre-bancas [processo]="processo()" [nomeDaFase]="nomeDaFase()" />
   @for (grupo of grupos(); track grupo.chave) {
     <section class="panel" [attr.aria-labelledby]="'bancas-' + grupo.chave">
       <div class="panel-head">

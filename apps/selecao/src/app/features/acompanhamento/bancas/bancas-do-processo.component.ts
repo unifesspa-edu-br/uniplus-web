@@ -9,6 +9,7 @@ import {
 
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { gruposDeBancas } from './bancas-do-processo';
+import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
 import { NomesDasFases } from './nomes-das-fases';
 
 /** Se a conta pode ver as bancas: `verificando` enquanto as permissões carregam. */
@@ -22,7 +23,13 @@ type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
 @Component({
   selector: 'sel-bancas-do-processo',
   standalone: true,
-  imports: [AlertComponent, BancaDoProcessoComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [
+    AlertComponent,
+    BancaDoProcessoComponent,
+    DistribuicaoEntreBancasComponent,
+    EmptyStateComponent,
+    SpinnerComponent,
+  ],
   providers: [NomesDasFases],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bancas-do-processo.component.html',
@@ -33,6 +40,7 @@ export class BancasDoProcessoComponent {
 
   private readonly permissoes = inject(PermissoesService);
   private readonly nomes = inject(NomesDasFases);
+  protected readonly nomeDaFase = this.nomes.nomeDaFase;
 
   protected readonly acesso = computed<AcessoAsBancas>(() => {
     const estado = this.permissoes.estado();
