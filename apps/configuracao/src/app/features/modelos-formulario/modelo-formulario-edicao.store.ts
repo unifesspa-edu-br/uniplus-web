@@ -22,8 +22,8 @@ import {
   TipoProcessoDto,
   VocabulariosDeConfiguracaoApi,
   comEscopoPeloCodigo,
-  criarVocabulario,
 } from '@uniplus/shared-data/configuracao';
+import { criarVocabulario } from '@uniplus/shared-data/utils';
 import { codigoComNome } from '@uniplus/shared-utils';
 import { SELECAO_BASE_PATH, type OpcaoDeComprovacaoDto } from '@uniplus/shared-data/selecao';
 import {

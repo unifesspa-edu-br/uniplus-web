@@ -1,10 +1,9 @@
 import { inject } from '@angular/core';
 import {
-  criarVocabulario,
   VocabulariosDeConfiguracaoApi,
   type VocabulariosDeConfiguracao,
-  type Vocabulario,
 } from '@uniplus/shared-data/configuracao';
+import { criarVocabulario, type Vocabulario } from '@uniplus/shared-data/utils';
 import { acompanharLeitura, type LeituraAcompanhada } from '@uniplus/shared-ui/components';
 
 /** A leitura de um vocabulário da tela: a lista em si e o acompanhamento da falha e da nova tentativa. */

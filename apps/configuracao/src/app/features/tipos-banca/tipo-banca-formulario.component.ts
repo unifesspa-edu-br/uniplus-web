@@ -20,13 +20,13 @@ import {
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import {
-  opcoesDoVocabulario,
   VOCABULARIO_DE_PAPEIS_DE_BANCA,
   VOCABULARIO_DE_TIPOS_DE_DECISAO,
   type PapelDaBanca,
   type TipoBancaDto,
   type TipoMotivoDeDecisaoCodigo,
 } from '@uniplus/shared-data/configuracao';
+import { opcoesDoVocabulario } from '@uniplus/shared-data/utils';
 import { BancaForm } from './tipo-banca-form';
 @Component({
   selector: 'cfg-tipo-banca-formulario',

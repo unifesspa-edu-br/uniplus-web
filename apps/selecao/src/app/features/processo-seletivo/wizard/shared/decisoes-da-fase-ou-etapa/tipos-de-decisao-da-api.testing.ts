@@ -3,11 +3,11 @@ import type { Provider } from '@angular/core';
 import { of, type Observable } from 'rxjs';
 import { apiOk, type ApiResult } from '@uniplus/shared-core/http';
 import {
-  criarVocabulario,
   TiposDeDecisaoApi,
   VOCABULARIO_DE_TIPOS_DE_DECISAO,
   type TipoDeDecisao,
 } from '@uniplus/shared-data/configuracao';
+import { criarVocabulario } from '@uniplus/shared-data/utils';
 import {
   TipoMotivoDeDecisaoCodigo as Codigo,
   type ProcessoSeletivoDto,

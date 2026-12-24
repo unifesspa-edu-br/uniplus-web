@@ -14,7 +14,7 @@ import {
   type TipoDeRestricaoDeValor,
   type TipoDoDado,
 } from './vocabularios-de-configuracao.api';
-import { criarVocabulario, type Vocabulario } from './vocabulario';
+import { criarVocabulario, type Vocabulario } from '@uniplus/shared-data/utils';
 
 /**
  * Os tipos de decisão da Seleção, como a API os publica. Sem instância de reserva na aplicação:

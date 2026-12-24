@@ -17,11 +17,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 import type { HttpContext } from '@angular/common/http';
 import type { ApiResult } from '@uniplus/shared-core/http';
-import type {
-  DadosCandidatoApi,
-  TipoDoDado,
-  ItemDeVocabulario,
-} from '@uniplus/shared-data/configuracao';
+import type { DadosCandidatoApi, TipoDoDado } from '@uniplus/shared-data/configuracao';
+import type { ItemDeVocabulario } from '@uniplus/shared-data/utils';
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { mensagemDeErroDoCampoComFormato, obrigatorioNaoEmBranco } from '../../shared/formulario';
 import { esvaziarSeForaDas } from '../../shared/protecao-do-catalogo';
