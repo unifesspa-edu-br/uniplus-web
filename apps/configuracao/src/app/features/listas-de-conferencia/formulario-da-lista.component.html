@@ -1,0 +1,198 @@
+<ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
+
+<form [formGroup]="formulario.form" (ngSubmit)="aoEnviar()" novalidate>
+  @if (resumo(); as erros) {
+    @if (erros.length > 0) {
+      <ui-alert variant="danger" heading="Revise a lista">
+        <ul class="u-list">
+          @for (erro of erros; track erro.campo) {
+            <li>{{ erro.campo }}: {{ erro.mensagem }}</li>
+          }
+        </ul>
+      </ui-alert>
+    }
+  }
+  @if (erroGeral(); as geral) {
+    <ui-alert variant="danger" heading="A lista não foi gravada">{{ geral }}</ui-alert>
+  }
+
+  <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">
+    @if (formulario.form.controls; as campos) {
+      <label class="field" [class.is-error]="erro(campos.nome)">
+        <span class="field__label is-required">Nome</span>
+        <input
+          class="input"
+          type="text"
+          formControlName="nome"
+          aria-required="true"
+          [attr.maxlength]="limites.nome"
+          [attr.aria-invalid]="erro(campos.nome) ? 'true' : null"
+          [attr.aria-describedby]="erro(campos.nome) ? 'cfg-lista-nome-erro' : null"
+        />
+        <cfg-erro-do-campo
+          idDoErro="cfg-lista-nome-erro"
+          [recusas]="recusas(campos.nome)"
+          [mensagem]="erro(campos.nome)"
+        />
+      </label>
+
+      <label class="field" [class.is-error]="erroDoCodigo()">
+        <span class="field__label" [class.is-required]="criacao()">Código</span>
+        <input
+          class="input"
+          type="text"
+          formControlName="codigo"
+          [readOnly]="!criacao()"
+          [attr.aria-required]="criacao() ? 'true' : null"
+          [attr.aria-invalid]="erroDoCodigo() ? 'true' : null"
+          [attr.aria-describedby]="
+            descritoPor('cfg-lista-codigo-nota', erroDoCodigo() ? 'cfg-lista-codigo-erro' : null)
+          "
+        />
+        <span class="field__hint" id="cfg-lista-codigo-nota">
+          @if (criacao()) {
+            {{ ajudaDoCodigo }} Sugerido a partir do nome. Não pode ser alterado depois da criação.
+          } @else {
+            O código não pode ser alterado.
+          }
+        </span>
+        <span class="field__hint" role="status">{{ ligacaoDoCodigo.avisoDoNome() }}</span>
+        <cfg-erro-do-campo
+          idDoErro="cfg-lista-codigo-erro"
+          [recusas]="recusas(campos.codigo)"
+          [mensagem]="erroDoCodigo()"
+        />
+      </label>
+
+      <label class="field" [class.is-error]="erro(campos.descricao)">
+        <span class="field__label">Descrição</span>
+        <textarea
+          class="textarea"
+          rows="3"
+          formControlName="descricao"
+          [attr.maxlength]="limites.descricao"
+          [attr.aria-invalid]="erro(campos.descricao) ? 'true' : null"
+          [attr.aria-describedby]="erro(campos.descricao) ? 'cfg-lista-descricao-erro' : null"
+        ></textarea>
+        <cfg-erro-do-campo
+          idDoErro="cfg-lista-descricao-erro"
+          [recusas]="recusas(campos.descricao)"
+          [mensagem]="erro(campos.descricao)"
+        />
+      </label>
+    }
+
+    <section class="panel" aria-labelledby="cfg-lista-itens-titulo">
+      <div class="panel-head">
+        <div class="panel-head__title">
+          <h2 id="cfg-lista-itens-titulo">Itens</h2>
+        </div>
+      </div>
+      <ol class="u-list">
+        @for (
+          grupo of formulario.itens.controls;
+          track grupo.controls.local.value;
+          let i = $index;
+          let primeiro = $first;
+          let ultimo = $last
+        ) {
+          <li [formGroup]="grupo" [attr.data-item-id]="grupo.controls.local.value">
+            <fieldset>
+              <legend>Item {{ i + 1 }}</legend>
+              <label class="field" [class.is-error]="erro(grupo.controls.texto)">
+                <span class="field__label is-required">Texto</span>
+                <textarea
+                  class="textarea"
+                  rows="2"
+                  formControlName="texto"
+                  aria-required="true"
+                  [attr.maxlength]="limites.texto"
+                  [attr.aria-invalid]="erro(grupo.controls.texto) ? 'true' : null"
+                  [attr.aria-describedby]="
+                    erro(grupo.controls.texto)
+                      ? 'cfg-item-texto-erro-' + grupo.controls.local.value
+                      : null
+                  "
+                ></textarea>
+                <cfg-erro-do-campo
+                  [idDoErro]="'cfg-item-texto-erro-' + grupo.controls.local.value"
+                  [recusas]="recusas(grupo.controls.texto)"
+                  [mensagem]="erro(grupo.controls.texto)"
+                />
+              </label>
+              <label class="field" [class.is-error]="erroDaChave(grupo.controls.chave)">
+                <span class="field__label is-required">Chave</span>
+                <input
+                  class="input"
+                  type="text"
+                  formControlName="chave"
+                  aria-required="true"
+                  [attr.aria-invalid]="erroDaChave(grupo.controls.chave) ? 'true' : null"
+                  [attr.aria-describedby]="
+                    erroDaChave(grupo.controls.chave)
+                      ? 'cfg-item-chave-erro-' + grupo.controls.local.value
+                      : null
+                  "
+                />
+                <cfg-erro-do-campo
+                  [idDoErro]="'cfg-item-chave-erro-' + grupo.controls.local.value"
+                  [recusas]="recusas(grupo.controls.chave)"
+                  [mensagem]="erroDaChave(grupo.controls.chave)"
+                />
+              </label>
+              <cfg-condicoes-do-item
+                [condicoes]="grupo.controls.condicoes.value"
+                [dados]="dados()"
+              />
+              <cfg-erro-do-campo
+                [idDoErro]="'cfg-item-condicoes-erro-' + grupo.controls.local.value"
+                [recusas]="recusas(grupo.controls.condicoes)"
+                [mensagem]="erro(grupo.controls.condicoes)"
+              />
+              <ui-icon-button
+                data-mover="subir"
+                icon="pi-arrow-up"
+                [accessibleName]="'Mover para antes: item ' + (i + 1)"
+                tooltip="Mover para antes"
+                [isDisabled]="primeiro || salvando() || formulario.form.disabled"
+                (triggered)="mover(i, -1)"
+              />
+              <ui-icon-button
+                data-mover="descer"
+                icon="pi-arrow-down"
+                [accessibleName]="'Mover para depois: item ' + (i + 1)"
+                tooltip="Mover para depois"
+                [isDisabled]="ultimo || salvando() || formulario.form.disabled"
+                (triggered)="mover(i, 1)"
+              />
+              <ui-icon-button
+                icon="pi-trash"
+                [accessibleName]="'Retirar o item ' + (i + 1)"
+                tooltip="Retirar item"
+                [isDisabled]="salvando() || formulario.form.disabled"
+                (triggered)="retirar(i)"
+              />
+            </fieldset>
+          </li>
+        }
+      </ol>
+      <button
+        [id]="idDoAdicionar"
+        type="button"
+        class="btn btn--secondary"
+        [attr.aria-disabled]="salvando() || formulario.form.disabled ? 'true' : null"
+        (click)="incluir()"
+      >
+        <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
+        Adicionar item
+      </button>
+    </section>
+  </fieldset>
+
+  @if (!criacao()) {
+    <p class="field__hint">{{ avisoDaEdicao }}</p>
+  }
+  <button type="submit" class="btn btn--primary" [attr.aria-disabled]="salvando() ? 'true' : null">
+    {{ salvando() ? 'Salvando...' : criacao() ? 'Criar lista' : 'Salvar lista' }}
+  </button>
+</form>

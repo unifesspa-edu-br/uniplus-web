@@ -2,6 +2,7 @@ export { ateCaracteres } from './ate-caracteres';
 export { controlNameFromBackendField, nullIfBlank } from './campo-do-backend';
 export { codigoEscolhido } from './codigo-escolhido';
 export { controleDeMarca, controleDeTexto } from './controles-nao-nulos';
+export { ErroDoCampoComponent } from './erro-do-campo.component';
 export { obrigatorioNaoEmBranco } from './obrigatorio-nao-em-branco';
 export { semEspacosInternos } from './sem-espacos-internos';
 export {

@@ -12,7 +12,12 @@ export {
 } from './utils/base-legal';
 export { normalizarParaBusca } from './utils/busca.util';
 export { formatarCep } from './utils/cep.util';
-export { formatoDaChaveValido, novaChave, type PedidoDeChave } from './utils/chave-local';
+export {
+  formatoDaChaveValido,
+  novaChave,
+  textoDoFormatoDaChave,
+  type PedidoDeChave,
+} from './utils/chave-local';
 export {
   CODIGO_CADASTRO_FORMATO,
   CODIGO_TAMANHO_MAXIMO,
