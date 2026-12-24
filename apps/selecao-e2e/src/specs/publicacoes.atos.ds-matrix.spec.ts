@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import {
   DOCUMENTO_CORRETOR_ID,
@@ -6,6 +6,7 @@ import {
   atoDoProcesso,
 } from '../fixtures/processo-da-revisao';
 import { CORS_HEADERS } from '../support/api-da-revisao';
+import { comecaAbaixo } from '../support/empilhamento';
 import { abrirPublicacoes } from '../support/publicacoes';
 import { identificadoresDe, medirTransbordo } from '../support/medicoes-do-passo';
 
@@ -139,14 +140,6 @@ async function simularPrevistos(page: Page): Promise<void> {
   await page.route(/\/produtos-previstos$/, (route) =>
     route.fulfill({ headers: CORS_HEADERS, json }),
   );
-}
-
-/** Lado a lado, o segundo valor começa na altura do primeiro. */
-async function comecaAbaixo(primeiro: Locator, segundo: Locator): Promise<boolean> {
-  await expect(segundo).toBeVisible();
-  const [deCima, deBaixo] = await Promise.all([primeiro.boundingBox(), segundo.boundingBox()]);
-  if (!deCima || !deBaixo) return false;
-  return deBaixo.y >= deCima.y + deCima.height - 1;
 }
 
 test.describe('Publicações do processo — valores da célula em 320 px @ds', () => {
