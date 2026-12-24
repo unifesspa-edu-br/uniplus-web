@@ -23,6 +23,7 @@ import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import {
   PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO,
+  PERMISSOES_DO_RESULTADO_PRELIMINAR,
   PERMISSOES_DO_ATALHO_DE_EDITAR,
 } from '../../../acesso/permissoes-das-telas';
 import { TrilhaContextual } from '../../../trilha-contextual';
@@ -189,6 +190,7 @@ export class AcompanhamentoDoProcessoPage {
       configurar: this.concedidaAlguma(PERMISSOES_DO_ATALHO_DE_EDITAR),
       publicacoes: this.concedidaAlguma(PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO),
       classificacao: this.concedidaAlguma([PERMISSAO.selecao.classificacaoConsultar]),
+      resultadoPreliminar: this.concedidaAlguma(PERMISSOES_DO_RESULTADO_PRELIMINAR),
       convocadosDaBiopsicossocial: this.convocados.disponivel(),
       ...atalhosDasBancasDaPessoa(capacidades),
     };
