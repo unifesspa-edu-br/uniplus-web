@@ -1,6 +1,8 @@
 import { formatarDataBr, formatarTelefone } from '@uniplus/shared-utils';
 
 import { FORMATO_TELEFONE, type CodigoDoFormato } from '../codigos-do-contrato';
+import { estaVazia } from './interpretador/logica';
+import type { ValorJson } from './interpretador/regras-do-formulario';
 import { lerMunicipio, municipioParaExibir } from './valor-de-municipio-gravado';
 
 /** O que a exibição precisa saber do campo para mostrar a resposta. */
@@ -49,6 +51,21 @@ const textoExibido: Exibicao = (campo, valor) =>
  */
 export function respostaExibida(campo: CampoExibido, valor: unknown): string {
   return (EXIBICAO_POR_TIPO[campo.apresentacao.tipoDeCampo.codigo] ?? textoExibido)(campo, valor);
+}
+
+/**
+ * A resposta de um campo que só se lê. O município aparece pelo nome que quem chama conhece: a
+ * resposta guarda só o código.
+ */
+export function respostaEmLeitura(
+  campo: CampoExibido,
+  resposta: ValorJson | undefined,
+  nomeDoMunicipio: (codigo: string) => string,
+): string {
+  if (estaVazia(resposta)) return 'Sem resposta';
+  if (campo.apresentacao.tipoDeCampo.codigo === 'MUNICIPIO' && typeof resposta === 'string')
+    return nomeDoMunicipio(resposta);
+  return respostaExibida(campo, resposta);
 }
 
 function municipioExibido(valor: unknown): string {

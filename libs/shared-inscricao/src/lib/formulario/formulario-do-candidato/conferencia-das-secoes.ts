@@ -8,6 +8,7 @@ import {
 } from './formulario-do-candidato.model';
 import type { NavegacaoDosPassos } from './navegacao-dos-passos';
 import type { PassoDoFormulario } from './passos-do-formulario';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import {
   type PendenciaDoPasso,
   pendenciasDo,
@@ -36,6 +37,7 @@ export interface FontesDaConferencia {
   readonly respostasFixas: Signal<Readonly<Partial<Record<string, RespostaFixa>>>>;
   readonly passos: () => readonly PassoDoFormulario[];
   readonly passosPrefixados: () => readonly PassoPrefixado[];
+  readonly permissao: () => PermissaoDeEdicao | null;
   readonly exigirSecaoValida: () => boolean;
   readonly aguardaVerificacaoDosDocumentos: () => boolean;
   readonly avisoDaVerificacao: () => string;
@@ -102,6 +104,7 @@ export class ConferenciaDasSecoes {
       grupos: respostas.grupos(),
       confirmacoes: respostas.confirmacoes(),
       fixas: respostasFixas(),
+      permissao: this.fontes.permissao(),
     };
   }
 

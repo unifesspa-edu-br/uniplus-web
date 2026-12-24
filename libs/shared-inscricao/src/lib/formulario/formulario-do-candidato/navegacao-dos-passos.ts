@@ -151,24 +151,28 @@ export class NavegacaoDosPassos {
     if (this.fontes.passos().some((passo) => passo.chave === chave)) this.irAoPasso(chave);
   }
 
-  /**
-   * O primeiro controle do campo, grupo ou termo, ou o da confirmação do campo; o campo de uma
-   * ocorrência cai no grupo dela.
-   */
+  /** O primeiro controle do campo, grupo ou termo, ou o da confirmação do campo. */
   controleDe(campo: string, naConfirmacao: boolean): HTMLElement | null {
-    const partes = Array.from(this.fontes.raiz().querySelectorAll<HTMLElement>('[data-campo]'));
-    const alvo =
-      partes.find((p) => p.dataset['campo'] === campo) ??
-      partes.find((p) => p.dataset['campo'] === campo.replace(/\.(bairro|logradouro)$/, '')) ??
-      partes.find(
-        (p) => p.dataset['campo'] === codigoPrincipalDoCaminho(campo).replace(/\[\d+\]$/, ''),
-      );
+    const alvo = parteDaTela(this.fontes.raiz(), campo);
     if (alvo?.matches('[tabindex]') && !naConfirmacao) return alvo;
     const parte = controleDaParte(alvo, campo, naConfirmacao);
     if (parte) return parte;
     const seletor = naConfirmacao ? 'input[id$="-confirmacao"]' : 'input, select, textarea, button';
-    return alvo?.querySelector<HTMLElement>(seletor) ?? null;
+    // O grupo só para leitura não tem controle: o foco vai ao título dele.
+    return alvo?.querySelector<HTMLElement>(seletor) ?? alvo?.querySelector('legend') ?? null;
   }
+}
+
+/** O que a tela marca com o campo; o campo de uma ocorrência que ela não marca cai no grupo dela. */
+function parteDaTela(raiz: HTMLElement, campo: string): HTMLElement | undefined {
+  const partes = Array.from(raiz.querySelectorAll<HTMLElement>('[data-campo]'));
+  return (
+    partes.find((p) => p.dataset['campo'] === campo) ??
+    partes.find((p) => p.dataset['campo'] === campo.replace(/\.(bairro|logradouro)$/, '')) ??
+    partes.find(
+      (p) => p.dataset['campo'] === codigoPrincipalDoCaminho(campo).replace(/\[\d+\]$/, ''),
+    )
+  );
 }
 
 function controleDaParte(

@@ -54,6 +54,7 @@ export {
   type InterpretacaoDoFormulario,
 } from './interpretador/interpretador';
 export type { RegrasInvalidas } from './interpretador/definicao-do-formulario';
+export { PermissaoDeEdicao } from './permissao-de-edicao';
 export type {
   AvaliacaoDoFormulario,
   CampoAvaliado,
@@ -63,6 +64,7 @@ export type {
   ValorJson,
 } from './interpretador/regras-do-formulario';
 export {
+  campoDaExigencia,
   chaveDoCampoDeDocumento,
   ehCampoDeDocumento,
   detalheDoArquivoEnviado,

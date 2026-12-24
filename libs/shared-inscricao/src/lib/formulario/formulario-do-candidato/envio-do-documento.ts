@@ -70,6 +70,9 @@ let proximoId = 0;
   template: `
     <div class="envio-do-documento">
       <div class="envio-do-documento__cabeca">
+        @if (correcaoPedida()) {
+          <ui-tag variant="warning" [id]="idDaCorrecao">Correção pedida</ui-tag>
+        }
         @if (situacao(); as situacao) {
           <ui-tag [variant]="situacao.variante">
             {{ situacao.rotulo }}
@@ -79,6 +82,9 @@ let proximoId = 0;
           <p class="envio-do-documento__dica" [attr.id]="idDaDica">
             Envie {{ quantidadeMinima() }} arquivos para este documento.
           </p>
+        }
+        @if (somenteLeitura()) {
+          <p class="envio-do-documento__dica" [attr.id]="idDaLeitura">Só para leitura.</p>
         }
         @if (soValeNoReenvio()) {
           <p
@@ -130,6 +136,8 @@ export class EnvioDoDocumentoComponent {
   private destruido = false;
   protected readonly idDaDica = `envio-do-documento-dica-${++proximoId}`;
   protected readonly idDoAviso = `${this.idDaDica}-reenvio`;
+  protected readonly idDaCorrecao = `${this.idDaDica}-correcao`;
+  protected readonly idDaLeitura = `${this.idDaDica}-leitura`;
 
   /** A exigência a que os arquivos desta lista atendem. */
   readonly alvo = input.required<AlvoDoEnvio>();
@@ -148,6 +156,9 @@ export class EnvioDoDocumentoComponent {
   readonly situacao = input<SituacaoDaExigencia | null>(null);
   /** Enviar vale enquanto a inscrição não está sendo enviada, inclusive na correção de uma já enviada. */
   readonly podeEnviar = input(true);
+  /** O arquivo não se troca agora, e a tela diz isso; quem hospeda também desliga o envio. */
+  readonly somenteLeitura = input(false);
+  readonly correcaoPedida = input(false);
   /** O arquivo é de uma ocorrência que o envio anterior não levou: a tela avisa antes de anexar. */
   readonly soValeNoReenvio = input(false);
 
@@ -162,6 +173,8 @@ export class EnvioDoDocumentoComponent {
 
   protected readonly descricoes = computed(() =>
     idsDeDescricao(
+      this.correcaoPedida() ? this.idDaCorrecao : null,
+      this.somenteLeitura() ? this.idDaLeitura : null,
       this.quantidadeMinima() > 1 ? this.idDaDica : null,
       this.soValeNoReenvio() ? this.idDoAviso : null,
     ),
@@ -186,8 +199,11 @@ export class EnvioDoDocumentoComponent {
         ),
       ),
   });
-  /** O arquivo cuja remoção espera a confirmação da pessoa. */
-  protected readonly aConfirmar = signal<string | null>(null);
+  /** O arquivo cuja remoção espera a confirmação da pessoa; a janela fecha se o envio se desliga. */
+  protected readonly aConfirmar = linkedSignal<boolean, string | null>({
+    source: () => this.podeEnviar(),
+    computation: () => null,
+  });
   protected readonly falhaAoRemover = signal<ReadonlyMap<string, RecusaDoCampo>>(new Map());
   protected readonly falhaAoBaixar = signal<string | null>(null);
   /** Os arquivos cujo acesso está sendo pedido: um segundo clique não dispara outro download. */

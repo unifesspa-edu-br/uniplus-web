@@ -45,6 +45,18 @@ describe('a confirmação antes de remover um arquivo', () => {
     expect(remover).toHaveBeenCalledExactlyOnceWith(CONFIRMADO.arquivoId);
   });
 
+  it('fecha sem remover quando o documento passa a só leitura com a janela aberta', async () => {
+    montar(AVISO);
+    await clicar(REMOVER);
+
+    fixture.componentRef.setInput('podeEnviar', false);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(janela()?.open).toBe(false);
+    expect(remover).not.toHaveBeenCalled();
+  });
+
   it('com aviso, só remove depois da confirmação', async () => {
     montar(AVISO);
     await clicar(REMOVER);

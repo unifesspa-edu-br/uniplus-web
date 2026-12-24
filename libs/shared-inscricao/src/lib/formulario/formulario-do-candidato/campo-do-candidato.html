@@ -1,4 +1,9 @@
-@switch (controle()) { @case ('fixa') { @if (nomeSocialFixo()) {
+@if (correcaoPedida()) {
+<ui-tag variant="warning" [id]="id() + '-correcao'">Correção pedida</ui-tag>
+} @switch (controle()) { @case ('leitura') {
+<span class="field__label" [id]="id() + '-rotulo'">{{ apresentacao().rotulo }}</span>
+<p class="dado__valor" [id]="id()">{{ textoDaLeitura() }}</p>
+} @case ('fixa') { @if (nomeSocialFixo()) {
 <span class="field__label" [id]="id() + '-rotulo'">{{ apresentacao().rotulo }}</span>
 <p [id]="id()">{{ fixa()?.exibicao || 'Nenhum nome social cadastrado no seu perfil.' }}</p>
 } @else {
@@ -183,6 +188,8 @@
   >@if (campo().dadoCodigo === 'CIN_NUMERO') {O número da CIN vem do CPF da sua conta gov.br e não
   pode ser alterado aqui.} @else {Este dado não pode ser alterado aqui.}</span
 >
+} @if (controle() === 'leitura') {
+<span class="field__hint" [id]="id() + '-leitura'">Só para leitura.</span>
 } @if (controle() === 'municipio' && esperaAUf()) {
 <span class="field__hint" [id]="id() + '-uf'">Informe antes a UF para escolher o município.</span>
 } @if (dicaDaData(); as dica) {
