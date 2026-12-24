@@ -66,8 +66,18 @@ function opcao(page: Page, titulo: string, nome: string): Locator {
 test.describe('Análise documental: uso só pelo teclado', () => {
   test('assume, abre, decide os documentos, marca a lista e registra', async ({ page }) => {
     const servidor = await abrirLista(page, { cadastros: [cadastroDisponivel()] });
-    await teclarEm(page, page.getByRole('button', { name: /^Assumir o cadastro da linha 1,/ }));
-    await teclarEm(page, page.getByRole('link', { name: /^Abrir o cadastro da linha 1,/ }));
+    await teclarEm(
+      page,
+      page.getByRole('button', {
+        name: /^Assumir o cadastro da inscrição 2027000001, Pessoa Candidata 1,/,
+      }),
+    );
+    await teclarEm(
+      page,
+      page.getByRole('link', {
+        name: /^Abrir o cadastro da inscrição 2027000001, Pessoa Candidata 1,/,
+      }),
+    );
     await esperarCadastro(page);
 
     await teclarEm(page, opcao(page, IDENTIDADE, 'Aceito'), 'Space');

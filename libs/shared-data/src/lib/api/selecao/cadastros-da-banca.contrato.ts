@@ -46,11 +46,14 @@ export interface PessoaComOCadastroDto {
 
 export interface CadastroDaBancaDto {
   readonly avaliacaoId: string;
+  readonly numeroInscricao: string;
+  /** O nome de exibição da pessoa candidata (o social, quando ela o escolheu); ausente sem ele. */
+  readonly nome?: string | null;
   readonly modalidade: ModalidadeDoCadastroDto;
   readonly chamada: ChamadaDoCadastroDto;
   readonly situacao: SituacaoDoCadastro;
   readonly atribuidaAMim: boolean;
-  /** Só vem para quem conduz a banca. */
+  /** Ausente enquanto o cadastro está disponível. */
   readonly atribuidaA?: PessoaComOCadastroDto | null;
 }
 
@@ -80,6 +83,8 @@ export interface FiltroDosCadastros {
   readonly situacao: SituacaoDoCadastro | null;
   readonly modalidade: string | null;
   readonly chamadaId: string | null;
+  /** Nulo traz todos os cadastros da banca. */
+  readonly atribuidaAMim: true | null;
 }
 
 export interface PedidoDeAtribuicaoDeCadastrosDto {

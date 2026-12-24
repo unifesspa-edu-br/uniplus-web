@@ -34,8 +34,8 @@ test.describe('Atribuição de cadastros: marcar e enviar', () => {
     const servidor = await abrirComoPresidencia(page);
     await abrirDialogo(page, 1, 2);
     await expect(dialogo(page).getByRole('listitem')).toHaveText([
-      'Linha 1: Ampla concorrência, chamada 1',
-      'Linha 2: Escola pública, chamada 1',
+      'Inscrição 2027000001, Pessoa Candidata 1: Ampla concorrência, chamada 1',
+      'Inscrição 2027000002, Pessoa Candidata 2: Escola pública, chamada 1',
     ]);
 
     await preencher(page, `  ${MOTIVO}  `);
@@ -164,7 +164,7 @@ test.describe('Atribuição de cadastros: recusas e falhas', () => {
     await botaoDeConfirmar(page).click();
 
     await expect(mensagensDaRecusa(dialogo(page))).toHaveText([
-      'Linha 2: Escola pública, chamada 1. A atribuição deste cadastro mudou durante a operação.',
+      'Inscrição 2027000002, Pessoa Candidata 2: Escola pública, chamada 1. A atribuição deste cadastro mudou durante a operação.',
       causas[1].message,
     ]);
     await expect(codigosDaRecusa(dialogo(page))).toHaveText(causas.map((causa) => causa.code));

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { BANCA, URL_DA_LISTA } from '../fixtures/lista-da-banca';
+import { BANCA, URL_DA_LISTA, numeroDaInscricao } from '../fixtures/lista-da-banca';
 import { ServidorDaListaDaBanca, type OpcoesDaBanca } from './api-da-lista-da-banca';
 import { tabularAte } from './cenario-das-regras-de-comprovacao';
 
@@ -29,11 +29,14 @@ export function celula(page: Page, numeroDaLinha: number, coluna: number): Locat
 
 export function botaoDeAssumir(page: Page, numeroDaLinha = 1): Locator {
   return page.getByRole('button', {
-    name: new RegExp(`^Assumir o cadastro da linha ${numeroDaLinha},`),
+    name: new RegExp(`^Assumir o cadastro da inscrição ${numeroDaInscricao(numeroDaLinha)},`),
   });
 }
 
-export function filtro(page: Page, nome: 'Situação' | 'Modalidade' | 'Chamada'): Locator {
+export function filtro(
+  page: Page,
+  nome: 'Situação' | 'Modalidade' | 'Chamada' | 'Cadastros',
+): Locator {
   return page.getByRole('combobox', { name: nome, exact: true });
 }
 

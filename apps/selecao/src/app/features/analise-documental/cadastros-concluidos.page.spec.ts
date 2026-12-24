@@ -59,7 +59,9 @@ describe('AnaliseDocumentalPage — cadastros concluídos', () => {
     );
 
     expect(celulas(fixture, 'Situação')[0]).toBe('Concluído, com Pessoa Exemplo');
-    expect(celulas(fixture, 'Cadastro')[0]).toBe('Linha 1 Concluído: não se redistribui.');
+    expect(celulas(fixture, 'Cadastro')[0]).toBe(
+      'Inscrição 2027000001, Pessoa Candidata 1 Concluído: não se redistribui.',
+    );
     expect(celulas(fixture, 'Ações')[0]).toBe('Abrir');
     expect(caixasDasLinhas(fixture)).toHaveLength(1);
     caixaDaPagina(fixture)?.click();

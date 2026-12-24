@@ -23,5 +23,12 @@
         (escolhido)="escolherChamada()"
       />
     }
+    <ui-select
+      fieldLabel="Cadastros"
+      placeholderText="Todos os cadastros"
+      [choices]="atribuicoes"
+      [formControl]="atribuicao"
+      (escolhido)="escolherAtribuicao()"
+    />
   </div>
 </ui-filter-bar>

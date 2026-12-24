@@ -82,6 +82,8 @@ function atendeAoFiltro(cadastro: CadastroDaBancaDto, consulta: URLSearchParams)
     ['modalidade', cadastro.modalidade.codigo],
     ['chamadaId', cadastro.chamada.id],
   ];
+  const soMeus = consulta.get('atribuidaAMim') === 'true';
+  if (soMeus && !cadastro.atribuidaAMim) return false;
   return campos.every(([nome, valor]) => (consulta.get(nome) ?? valor) === valor);
 }
 

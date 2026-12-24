@@ -59,7 +59,9 @@ test.describe('Cadastro da banca: dados e documentos', () => {
     const cadastros = [cadastroDaBanca(1, { situacao: 'EM_ANALISE', atribuidaAMim: true })];
     await abrirPagina(page, new ServidorDoCadastro({ cadastros }));
 
-    await page.getByRole('link', { name: /^Abrir o cadastro da linha 1,/ }).click();
+    await page
+      .getByRole('link', { name: /^Abrir o cadastro da inscrição 2027000001, Pessoa Candidata 1,/ })
+      .click();
     await expect(page).toHaveURL(new RegExp(`${URL_DO_CADASTRO}$`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cadastro para análise');
     await page.getByRole('link', { name: 'Voltar aos cadastros da banca' }).click();

@@ -18,7 +18,6 @@ import type { FiltroDosCadastros, LocalDaBancaDeAvaliacao } from '@uniplus/share
 import {
   AlertComponent,
   AnunciadorAoLeitorDeTela,
-  DEFAULT_PAGE_SIZE_OPTIONS,
   EmptyStateComponent,
   FalhaDeLeituraComponent,
   IndisponivelPeloMotivoDirective,
@@ -38,7 +37,7 @@ import {
   type PedidoDaAtribuicao,
 } from './atribuicao-de-cadastros';
 import { BarraDaAtribuicaoComponent } from './barra-da-atribuicao.component';
-import { EstadoDaAnalise, SEM_FILTRO } from './estado-da-analise';
+import { EstadoDaAnalise, OPCOES_DE_CADASTROS_POR_PAGINA, SEM_FILTRO } from './estado-da-analise';
 import { FiltrosDosCadastrosComponent } from './filtros-dos-cadastros.component';
 import type { LinhaDoCadastro } from './linha-do-cadastro';
 import { avisoDeListaVazia, nenhumDisponivel, temFiltro } from './lista-vazia';
@@ -89,7 +88,7 @@ export class AnaliseDocumentalPage {
   protected readonly anunciador = new AnunciadorAoLeitorDeTela();
   protected readonly concluido = signal('');
   protected readonly idDoImpedimentoGeral = 'impedimento-para-assumir';
-  protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
+  protected readonly opcoesLimite = OPCOES_DE_CADASTROS_POR_PAGINA;
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly local = computed(() => localDaRota(this.parametros()));
   protected readonly rotaDaBanca = computed(() => rotaDaAnaliseDocumental(this.local()));
@@ -182,8 +181,8 @@ export class AnaliseDocumentalPage {
   }
 
   protected pedirParaAssumir(linha: LinhaDoCadastro): void {
-    const { avaliacaoId, descricao, modalidadeEChamada } = linha;
-    void this.assumir({ local: this.local(), avaliacaoId, descricao, modalidadeEChamada });
+    const { avaliacaoId, descricao } = linha;
+    void this.assumir({ local: this.local(), avaliacaoId, descricao });
   }
 
   protected async assumir(cadastro: CadastroEmAssuncao): Promise<void> {
@@ -216,7 +215,7 @@ export class AnaliseDocumentalPage {
   }
 
   private confirmar(cadastro: CadastroEmAssuncao): void {
-    this.anunciar(`Cadastro assumido: ${cadastro.modalidadeEChamada}. Ele está com você.`);
+    this.anunciar(`Cadastro assumido: ${cadastro.descricao}. Ele está com você.`);
   }
 
   private anunciar(texto: string): void {

@@ -33,7 +33,11 @@ export const SEM_FILTRO: FiltroDosCadastros = {
   situacao: null,
   modalidade: null,
   chamadaId: null,
+  atribuidaAMim: null,
 };
+
+export const CADASTROS_POR_PAGINA = 20;
+export const OPCOES_DE_CADASTROS_POR_PAGINA = [CADASTROS_POR_PAGINA, 50, 100];
 
 @Injectable()
 export class EstadoDaAnalise {
@@ -70,13 +74,17 @@ export class EstadoDaAnalise {
   );
   readonly linhas = computed(() => {
     const leitura = { resumo: this.resumo(), agora: new Date() };
-    return this.lista.itens().map((item, indice) => linhaDoCadastro(item, indice + 1, leitura));
+    return this.lista.itens().map((item) => linhaDoCadastro(item, leitura));
   });
   readonly acesso = computed<AcessoAAnalise>(() => {
     const recusa = [this.lista.problem(), this.leituraDoResumo.problem()].find(ehRecusaDeAcesso);
     if (!recusa) return this.acessoPelaDesignacao();
     return ehImpedimentoPorInscricao(recusa) ? 'inscrito' : 'sem-acesso';
   });
+
+  constructor() {
+    this.lista.limite.set(CADASTROS_POR_PAGINA);
+  }
 
   iniciar(local: LocalDaBancaDeAvaliacao): void {
     this.filtro.set(SEM_FILTRO);

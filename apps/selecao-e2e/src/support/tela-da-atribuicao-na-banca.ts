@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { OPCAO_DA_FERNANDA } from '../fixtures/atribuicao-na-banca';
+import { numeroDaInscricao } from '../fixtures/lista-da-banca';
 import { ServidorDaAtribuicao, type OpcoesDaAtribuicao } from './api-da-atribuicao-na-banca';
 import { abrirPagina } from './tela-da-lista-da-banca';
 
@@ -15,7 +16,7 @@ export async function abrirComoPresidencia(
 
 export function caixaDaLinha(page: Page, numero: number): Locator {
   return page.getByRole('checkbox', {
-    name: new RegExp(`^Marcar o cadastro da linha ${numero},`),
+    name: new RegExp(`^Marcar o cadastro da inscrição ${numeroDaInscricao(numero)},`),
   });
 }
 

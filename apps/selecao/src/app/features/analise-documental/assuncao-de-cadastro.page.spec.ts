@@ -129,7 +129,7 @@ describe('AnaliseDocumentalPage — assumir', () => {
 
     const anuncio = fixture.nativeElement.querySelector('ui-regiao-de-aviso');
     expect(anuncio.textContent).toContain(
-      'Cadastro assumido: Ampla concorrência, chamada 1. Ele está com você.',
+      'Cadastro assumido: inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência, chamada 1. Ele está com você.',
     );
     expect(document.activeElement?.textContent).toContain('Cadastro assumido');
   });
@@ -149,23 +149,24 @@ describe('AnaliseDocumentalPage — assumir', () => {
   });
 
   it.each([
-    [
-      { id: 'c1', numero: 1 },
-      'Cadastro assumido: Ampla concorrência, chamada 1. Ele está com você.',
-    ],
-    [{ id: 'c1' }, 'Cadastro assumido: Ampla concorrência. Ele está com você.'],
-  ])('a confirmação não cita a linha, que muda na releitura: %o', async (chamada, confirmacao) => {
-    const dois = [cadastro({ chamada }), cadastro({ avaliacaoId: 'a2', chamada })];
-    const fixture = await abrirCom(http, dois);
-    await clicar(fixture, 'Assumir', 1);
+    [{ id: 'c1', numero: 1 }, 'Ampla concorrência, chamada 1'],
+    [{ id: 'c1' }, 'Ampla concorrência'],
+  ])(
+    'a confirmação cita a pessoa, a modalidade e a chamada: %o',
+    async (chamada, modalidadeEChamada) => {
+      const dois = [cadastro({ chamada }), cadastro({ avaliacaoId: 'a2', chamada })];
+      const fixture = await abrirCom(http, dois);
+      await clicar(fixture, 'Assumir', 1);
 
-    pedidoDeAssuncao(http).flush({}, { status: 201, statusText: 'Created' });
-    await assentar(fixture);
-    await responder(fixture, http, []);
+      pedidoDeAssuncao(http).flush({}, { status: 201, statusText: 'Created' });
+      await assentar(fixture);
+      await responder(fixture, http, []);
 
-    expect(texto(fixture)).toContain(confirmacao);
-    expect(texto(fixture)).not.toContain('linha 2');
-  });
+      expect(texto(fixture)).toContain(
+        `Cadastro assumido: inscrição 2027000002, Pessoa Candidata 2, ${modalidadeEChamada}. Ele está com você.`,
+      );
+    },
+  );
 
   it('com a lista e as regras ainda em leitura quando a resposta chega, lê as duas de novo', async () => {
     const fixture = await abrirCom(http, [cadastro()]);
@@ -210,7 +211,7 @@ describe('AnaliseDocumentalPage — assumir', () => {
     const fixture = await abrirCom(http, dois, resumo({ limite: 1 }));
     const chave = await enviarSemResposta(fixture);
     expect(texto(fixture)).toContain(
-      'Este é o envio anterior, sem confirmação (linha 1, Ampla concorrência, chamada 1).',
+      'Este é o envio anterior, sem confirmação (inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência, chamada 1).',
     );
     expect(motivoDo(assumir(fixture, 1))).toContain('Há um envio sem confirmação.');
     await clicar(fixture, 'Atualizar lista');

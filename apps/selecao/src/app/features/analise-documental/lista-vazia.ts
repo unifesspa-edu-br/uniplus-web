@@ -25,7 +25,8 @@ export function avisoDeListaVazia(filtro: FiltroDosCadastros): AvisoDeListaVazia
   const soDisponiveis =
     filtro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL &&
     filtro.modalidade === null &&
-    filtro.chamadaId === null;
+    filtro.chamadaId === null &&
+    filtro.atribuidaAMim === null;
   return soDisponiveis ? SEM_DISPONIVEL : SEM_CADASTRO_NO_FILTRO;
 }
 

@@ -8,6 +8,7 @@ import { impedimentoParaAssumir } from './regras-para-assumir';
 
 export interface LinhaDoCadastro {
   readonly avaliacaoId: string;
+  /** A pessoa candidata, pelo número da inscrição e pelo nome de exibição. */
   readonly identificacao: string;
   readonly modalidade: string;
   readonly chamada: number | string;
@@ -16,13 +17,14 @@ export interface LinhaDoCadastro {
   readonly marcavel: boolean;
   /** Quem está com o cadastro o abre; quem conduz a banca abre qualquer um. */
   readonly podeAbrir: boolean;
-  /** Como o botão e as mensagens citam o cadastro: a posição na página o distingue dos iguais. */
+  /** Como o botão e as mensagens citam o cadastro: a pessoa, a modalidade e a chamada. */
   readonly descricao: string;
-  /** Como a confirmação o cita: a releitura que vem com ela muda as posições. */
   readonly modalidadeEChamada: string;
   readonly nomeDoBotao: string;
   readonly impedimento: string | null;
 }
+
+export const NOME_NAO_DISPONIVEL = 'nome não disponível';
 
 export interface LeituraDaLinha {
   readonly resumo: ResumoDosCadastrosDaBancaDto | null;
@@ -36,12 +38,11 @@ export function ehMarcavel(cadastro: CadastroDaBancaDto): boolean {
 
 export function linhaDoCadastro(
   cadastro: CadastroDaBancaDto,
-  posicao: number,
   leitura: LeituraDaLinha,
 ): LinhaDoCadastro {
   const disponivel = cadastro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL;
   return {
-    ...textosDoCadastro(cadastro, posicao),
+    ...textosDoCadastro(cadastro),
     disponivel,
     marcavel: ehMarcavel(cadastro),
     podeAbrir: cadastro.atribuidaAMim || leitura.resumo?.podeConduzir === true,
@@ -49,23 +50,29 @@ export function linhaDoCadastro(
   };
 }
 
-function textosDoCadastro(cadastro: CadastroDaBancaDto, posicao: number) {
+function textosDoCadastro(cadastro: CadastroDaBancaDto) {
   const { avaliacaoId, modalidade, chamada } = cadastro;
   return {
-    ...citacoesDoCadastro(cadastro, posicao),
+    ...citacoesDoCadastro(cadastro),
     avaliacaoId,
-    identificacao: `Linha ${posicao}`,
     modalidade: modalidade.nome,
     chamada: chamada.numero ?? 'Não informada',
     situacao: situacaoEmTexto(cadastro),
   };
 }
 
-function citacoesDoCadastro({ modalidade, chamada }: CadastroDaBancaDto, posicao: number) {
+function citacoesDoCadastro(cadastro: CadastroDaBancaDto) {
+  const { numeroInscricao, modalidade, chamada } = cadastro;
+  const nome = cadastro.nome ?? NOME_NAO_DISPONIVEL;
   const daChamada = chamada.numero === undefined ? '' : `, chamada ${chamada.numero}`;
   const modalidadeEChamada = `${modalidade.nome}${daChamada}`;
-  const descricao = `linha ${posicao}, ${modalidadeEChamada}`;
-  return { descricao, modalidadeEChamada, nomeDoBotao: `Assumir o cadastro da ${descricao}` };
+  const descricao = `inscrição ${numeroInscricao}, ${nome}, ${modalidadeEChamada}`;
+  return {
+    identificacao: `Inscrição ${numeroInscricao}, ${nome}`,
+    descricao,
+    modalidadeEChamada,
+    nomeDoBotao: `Assumir o cadastro da ${descricao}`,
+  };
 }
 
 function situacaoEmTexto(cadastro: CadastroDaBancaDto): string {

@@ -11,7 +11,12 @@ test.describe('Cadastro da banca de análise: uso só pelo teclado', () => {
     const cadastros = [cadastroDaBanca(1, { situacao: 'EM_ANALISE', atribuidaAMim: true })];
     await abrirPagina(page, new ServidorDoCadastro({ cadastros }));
 
-    await teclarEm(page, page.getByRole('link', { name: /^Abrir o cadastro da linha 1,/ }));
+    await teclarEm(
+      page,
+      page.getByRole('link', {
+        name: /^Abrir o cadastro da inscrição 2027000001, Pessoa Candidata 1,/,
+      }),
+    );
     await tabularAte(page, botaoDoArquivo(page, 'Abrir'));
     expect(await temIndicacaoDeFoco(botaoDoArquivo(page, 'Abrir'))).toBe(true);
     const aba = page.waitForEvent('popup');

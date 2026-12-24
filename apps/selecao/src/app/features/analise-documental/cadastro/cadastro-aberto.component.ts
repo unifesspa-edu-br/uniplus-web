@@ -30,6 +30,7 @@ import { DadosDeclaradosComponent } from './dados-declarados.component';
 import { documentosDoCadastro } from './documento-do-cadastro';
 import { DocumentosDoCadastroComponent } from './documentos-do-cadastro.component';
 import { LeituraDoCadastro, type CadastroAAbrir } from './leitura-do-cadastro';
+import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
 
 /**
  * A leitura de um cadastro da banca. O que se faz com ele entra por projeção: `avisosDoCadastro` no
@@ -55,6 +56,7 @@ import { LeituraDoCadastro, type CadastroAAbrir } from './leitura-do-cadastro';
   templateUrl: './cadastro-aberto.component.html',
 })
 export class CadastroAbertoComponent {
+  protected readonly nomeNaoDisponivel = NOME_NAO_DISPONIVEL;
   readonly local = input.required<LocalDaBancaDeAvaliacao>();
   readonly avaliacaoId = input.required<string>();
   /** A área de ação mostra os documentos ela mesma. */

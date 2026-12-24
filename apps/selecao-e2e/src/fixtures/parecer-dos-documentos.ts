@@ -83,6 +83,8 @@ const MODALIDADE = { codigo: 'LB_EP', nome: 'Escola pública, baixa renda' };
 export function naLista(cadastro: CadastroSimulado): CadastroDaBancaDto {
   return {
     avaliacaoId: cadastro.id,
+    numeroInscricao: '2027000001',
+    nome: 'Pessoa Candidata 1',
     modalidade: MODALIDADE,
     chamada: CHAMADA,
     situacao: cadastro.situacao,

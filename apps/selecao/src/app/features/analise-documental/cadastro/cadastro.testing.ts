@@ -64,6 +64,8 @@ export const IDENTIDADE = item({
 
 const CADASTRO: CadastroAbertoDto = {
   avaliacaoId: 'a1',
+  numeroInscricao: '2027000001',
+  nome: 'Pessoa Candidata 1',
   modalidade: { codigo: 'AC', nome: 'Ampla concorrência' },
   chamada: { id: 'c1', numero: 1 },
   situacao: 'EM_ANALISE',
