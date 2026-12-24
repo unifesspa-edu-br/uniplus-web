@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
-import { posicaoDaInscricao, recusasPorPosicao } from '../../parecer-da-banca/recusas-do-ato';
+import { recusasPorPosicao } from '../../parecer-da-banca/recusas-do-ato';
 import { TABELA_DE_RECUSAS_DA_DECISAO, recusaDaDecisao } from './recusas-da-decisao';
 
 const problema: ProblemDetails = { type: '', title: '', status: 422, code: '', traceId: '' };
@@ -26,8 +26,18 @@ describe('recusas da decisão', () => {
       TABELA_DE_RECUSAS_DA_DECISAO.textos['parecer_repetido'],
       'Mensagem da API',
     ]);
-    expect(posicaoDaInscricao('inscricaoIds[3].id')).toBeNull();
-    expect(posicaoDaInscricao(undefined)).toBeNull();
+  });
+  it('só agrupa a causa que aponta uma posição da lista pedida', () => {
+    const errors = ['inscricaoIds[3].id', undefined, 'convocacaoIds[1]'].map((field) => ({
+      code: 'c',
+      field,
+      message: 'Mensagem da API',
+    }));
+    const tabela = TABELA_DE_RECUSAS_DA_DECISAO;
+    expect(recusasPorPosicao({ ...problema, errors }, tabela).size).toBe(0);
+    expect([...recusasPorPosicao({ ...problema, errors }, tabela, 'convocacaoIds').keys()]).toEqual(
+      [1],
+    );
   });
   it('associa a recusa ao campo do motivo', () => {
     const errors = [

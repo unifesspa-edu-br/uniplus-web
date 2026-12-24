@@ -1,5 +1,7 @@
 import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { ModoDeDistribuicaoCodigo, TipoDeBancaCodigo } from '@uniplus/shared-data/selecao';
 import type {
   AnaliseComBancasDto,
@@ -93,10 +95,20 @@ export interface PainelMontado {
   readonly http: HttpTestingController;
 }
 
+function provedoresDoPainel(permissoes: readonly string[]) {
+  const temAlguma = (codigo: string) => permissoes.includes(codigo);
+  return [
+    ...provedoresDosDialogos(),
+    provideRouter([]),
+    { provide: PermissoesService, useValue: { temAlguma } },
+  ];
+}
+
 export function montarPainel(
   fases: readonly FaseComAnalises[] = [faseComAnalises()],
+  permissoes: readonly string[] = [],
 ): PainelMontado {
-  TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
+  TestBed.configureTestingModule({ providers: provedoresDoPainel(permissoes) });
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(DistribuicaoEntreBancasComponent);
   fixture.componentRef.setInput('processoId', PROCESSO);
@@ -117,8 +129,9 @@ export function clicarSemEsperar(fixture: ComponentFixture<unknown>, texto: stri
 
 export async function montarComAnalises(
   analises: readonly AnaliseComBancasDto[] = [analise()],
+  permissoes: readonly string[] = [],
 ): Promise<PainelMontado> {
-  const painel = montarPainel();
+  const painel = montarPainel([faseComAnalises()], permissoes);
   painel.http.expectOne(LISTA).flush({ analises });
   await assentar(painel.fixture);
   return painel;

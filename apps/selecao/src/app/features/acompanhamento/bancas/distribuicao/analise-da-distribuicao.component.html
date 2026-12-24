@@ -34,6 +34,12 @@
         Lendo o modo em vigor e quem fez a última mudança…
       </p>
     }
+    @if (rotaDaIndicacao(); as rota) {
+      <a class="btn btn--secondary analise__acao" [routerLink]="rota">
+        {{ textoDaLigacao() }}
+        <span class="sr-only">de {{ analise().rotulo }}</span>
+      </a>
+    }
     @if (podeAlterar()) {
       <button
         type="button"

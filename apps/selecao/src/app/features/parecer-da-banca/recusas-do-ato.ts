@@ -27,10 +27,6 @@ function posicaoNoCampo(field: string | undefined, lista: string): number | null
   return Number.isSafeInteger(posicao) ? posicao : null;
 }
 
-export function posicaoDaInscricao(field: string | undefined): number | null {
-  return posicaoNoCampo(field, 'inscricaoIds');
-}
-
 export function recusasPorPosicao(
   problema: ProblemDetails,
   tabela: TabelaDeRecusas,

@@ -1,0 +1,37 @@
+<div class="indicacao">
+  <h1 tabindex="-1">Pessoas da análise</h1>
+  <a [routerLink]="rotaDoProcesso()" [queryParams]="abaDasBancas">Voltar às bancas do processo</a>
+
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar a análise"
+    [leitura]="leituraDasAnalises.falha"
+  />
+  @switch (situacao()) { @case ('lendo') {
+  <p role="status" class="indicacao__lendo">
+    <ui-spinner spinnerSize="sm" [decorativo]="true" />
+    Carregando a análise…
+  </p>
+  } @case ('nao-encontrada') {
+  <ui-empty-state
+    variant="error"
+    heading="Análise não disponível"
+    description="Não foi possível mostrar esta análise: ela não está disponível para a sua conta."
+  />
+  } @case ('acesso-negado') {
+  <ui-empty-state
+    variant="error"
+    heading="Acesso negado"
+    description="Você não pode ver as pessoas deste processo porque tem inscrição nele."
+  />
+  } @case ('lida') { @if (analise(); as analise) { @if (!aceita()) {
+  <p>{{ textoDoEncaminhamento }}</p>
+  }
+  <sel-pessoas-da-analise
+    [local]="local()"
+    [analise]="analise"
+    (atualizarAnalises)="relerAnalises()"
+  />
+  } @else {
+  <p>Esta análise não existe na versão atual do edital.</p>
+  } } }
+</div>
