@@ -43,6 +43,10 @@ const BANCA: BancaDeAvaliacaoDto = {
   modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
 };
 
+vi.mock('./votacao/cadastro-da-votacao.page', async () => ({
+  CadastroDaVotacaoPage: await telaVazia(),
+}));
+
 const URL_DA_VOTACAO = URL.replace('analise-documental', 'votacao');
 const QUE_VOTA: BancaDeAvaliacaoDto = {
   ...BANCA,
@@ -87,7 +91,9 @@ describe('rotas da banca de avaliação', () => {
 
   it.each([
     ['a lista da votação abre para a banca que vota', QUE_VOTA, URL_DA_VOTACAO, true],
+    ['o cadastro em votação também', QUE_VOTA, `${URL_DA_VOTACAO}/a1`, true],
     ['a banca de análise não entra na votação', BANCA, URL_DA_VOTACAO, false],
+    ['nem no cadastro em votação', BANCA, `${URL_DA_VOTACAO}/a1`, false],
     ['a banca que vota não entra na análise documental', QUE_VOTA, URL, false],
   ])('%s', async (_regra, banca, endereco, permitido) => {
     capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [banca] });

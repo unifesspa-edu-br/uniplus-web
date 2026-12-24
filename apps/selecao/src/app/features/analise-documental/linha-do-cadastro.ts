@@ -17,7 +17,7 @@ export interface LinhaDoCadastro {
   readonly situacao: string;
   readonly disponivel: boolean;
   readonly marcavel: boolean;
-  /** Quem está com o cadastro o abre; quem conduz a banca abre qualquer um. */
+  /** Quem está com o cadastro o abre; quem conduz a banca, ou vota nela, abre qualquer um. */
   readonly podeAbrir: boolean;
   /** Como o botão e as mensagens citam o cadastro: a pessoa, a modalidade e a chamada. */
   readonly descricao: string;
@@ -48,7 +48,7 @@ export function linhaDoCadastro(
     ...textosDoCadastro(cadastro),
     disponivel,
     marcavel: ehMarcavel(cadastro),
-    podeAbrir: cadastro.atribuidaAMim || podeConduzir(leitura),
+    podeAbrir: !leitura.trabalho.seAssume || cadastro.atribuidaAMim || podeConduzir(leitura),
     impedimento: disponivel ? impedimentoParaAssumir(cadastro.chamada.id, leitura) : null,
   };
 }

@@ -20,7 +20,7 @@ export interface CadastroAAbrir {
   readonly avaliacaoId: string;
 }
 
-const NAO_ABRIU = 'Não foi possível abrir este cadastro';
+export const NAO_ABRIU = 'Não foi possível abrir este cadastro';
 const INSCRITO = 'Quem tem inscrição no processo seletivo não atua na análise dos cadastros dele.';
 const SEM_ACESSO = 'Ele não foi encontrado ou você não tem acesso a ele. Volte à lista da banca.';
 

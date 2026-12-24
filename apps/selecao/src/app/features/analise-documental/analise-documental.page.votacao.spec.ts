@@ -75,4 +75,12 @@ describe('AnaliseDocumentalPage — banca que decide por votação', () => {
     expect(opcoes(fixture)).not.toContain('Disponível');
     expect(opcoes(fixture)).not.toContain('Só os meus');
   });
+
+  it('todo integrante abre qualquer cadastro, na tela da votação', async () => {
+    const fixture = await abrirCom(http, [FALTA_UM_VOTO, AGUARDA_PARECER]);
+    const elemento = fixture.nativeElement as HTMLElement;
+
+    expect(elemento.querySelector('a[href*="/votacao/a1"]')).not.toBeNull();
+    expect(elemento.querySelector('a[href*="/votacao/a2"]')).not.toBeNull();
+  });
 });

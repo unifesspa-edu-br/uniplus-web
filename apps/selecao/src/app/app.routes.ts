@@ -146,6 +146,16 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Cadastros da banca' },
       },
       {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/votacao/:avaliacaoId',
+        canActivate: [capacidadeNaBancaGuard(podeVotarNaBanca)],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/analise-documental/votacao/cadastro-da-votacao.page').then(
+            (m) => m.CadastroDaVotacaoPage,
+          ),
+        data: { breadcrumb: 'Cadastro para votação' },
+      },
+      {
         // Antes de `processo-seletivo`: quem integra a banca consulta os convocados sem poder
         // configurar o processo.
         path: 'processo-seletivo/:id/convocados-da-avaliacao-biopsicossocial',

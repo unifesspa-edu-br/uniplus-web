@@ -9,7 +9,7 @@ describe('situação da votação na lista', () => {
   it.each([
     [1, true, 'Falta 1 voto. Você já votou.'],
     [2, false, 'Faltam 2 votos.'],
-    [0, true, 'Votos completos. Você já votou.'],
+    [0, true, 'Mínimo de votos alcançado. Você já votou.'],
   ])('com %i por registrar e voto próprio %s', (faltam, euVotei, texto) => {
     expect(situacaoNaLista({ situacao: ABERTA, faltam, euVotei })).toBe(texto);
   });

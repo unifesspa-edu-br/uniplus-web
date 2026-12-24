@@ -9,6 +9,7 @@ import {
 } from '../../../acesso/capacidades-na-banca';
 import {
   ANALISE_DOCUMENTAL,
+  VOTACAO_DA_BANCA,
   type TrabalhoDaBanca,
 } from '../../analise-documental/trabalho-da-banca';
 import { rotaDosConvocados } from '../../convocados-da-avaliacao-biopsicossocial/rota-dos-convocados';
@@ -96,7 +97,9 @@ function caminhoDaBanca({ faseId, etapaId, bancaId }: BancaDeAvaliacaoDto): stri
 
 /** O nome da banca diz o que ela faz. */
 function atalhosDasAnalises(base: string[], bancas: readonly BancaDeAvaliacaoDto[]) {
-  return [ANALISE_DOCUMENTAL].flatMap((trabalho) => atalhosDoTrabalho(base, bancas, trabalho));
+  return [ANALISE_DOCUMENTAL, VOTACAO_DA_BANCA].flatMap((trabalho) =>
+    atalhosDoTrabalho(base, bancas, trabalho),
+  );
 }
 
 function atalhoDosConvocados(processoId: string) {
