@@ -6,8 +6,14 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { codigoComNome } from '@uniplus/shared-utils';
 
-import { acessoAoReenvio, avisoDoReenvio, rotaDosPedidos } from './acesso-ao-reenvio';
+import {
+  VER_OS_PEDIDOS,
+  acessoAoReenvio,
+  avisoDoReenvio,
+  rotaDosPedidos,
+} from './acesso-ao-reenvio';
 import { rotaDoComprovante } from './rota-do-comprovante';
+import { rotaDoFormulario } from './rota-do-formulario';
 import { foiEnviado, periodoDoEnvio, situacaoDoEnvio } from './situacao-do-envio';
 import { titulosQueDistinguem } from './titulo-do-formulario';
 
@@ -54,7 +60,6 @@ export interface LinkDoFormulario {
 /** O que os links dos formulários de uma mesma convocação têm em comum. */
 interface DestinoDaConvocacao {
   readonly nome: string;
-  readonly rota: readonly string[];
   readonly convocacao: Omit<IdentificacaoDoFormularioDaConvocacao, 'formularioCodigo'>;
   readonly temVariosFormularios: boolean;
 }
@@ -66,7 +71,6 @@ export function convitesDaInscricao(
   return convocacoes.map((convocacao) => {
     const destino: DestinoDaConvocacao = {
       nome: nomeQueDistingue(convocacao, convocacoes),
-      rota: ['/inscricao', processoId, 'convocacoes', convocacao.id, 'formularios'],
       convocacao: { processoSeletivoId: processoId, convocacaoId: convocacao.id },
       temVariosFormularios: convocacao.formularios.length > 1,
     };
@@ -104,8 +108,8 @@ function reenvioDoConvite(
 }
 
 function acaoDosPedidos(haPedido: boolean, haParecer: boolean): string {
-  if (!haParecer) return 'Ver os pedidos de reenvio';
-  return haPedido ? 'Ver os pedidos de reenvio e o parecer preliminar' : 'Ver o parecer preliminar';
+  if (!haParecer) return VER_OS_PEDIDOS;
+  return haPedido ? `${VER_OS_PEDIDOS} e o parecer preliminar` : 'Ver o parecer preliminar';
 }
 
 function formulariosDoConvite(
@@ -162,7 +166,7 @@ function linkDoFormulario(
 ): LinkDoFormulario {
   return {
     nome: nomeDoLink(`${verboDoLink(resumo)} formulário`, titulo, destino),
-    rota: [...destino.rota, resumo.codigo],
+    rota: rotaDoFormulario({ ...destino.convocacao, formularioCodigo: resumo.codigo }),
   };
 }
 

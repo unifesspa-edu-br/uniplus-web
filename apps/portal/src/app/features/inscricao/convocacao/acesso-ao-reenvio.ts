@@ -14,6 +14,8 @@ export interface AcessoAoReenvio {
   readonly rota: readonly string[];
 }
 
+export const VER_OS_PEDIDOS = 'Ver os pedidos de reenvio';
+
 /** Nulo quando nada foi pedido de volta nesses formulários. */
 export function acessoAoReenvio(
   { processoSeletivoId, convocacaoId }: IdentificacaoDaConvocacao,
@@ -24,7 +26,7 @@ export function acessoAoReenvio(
   if (itensAReenviar === 0 && itensPedidos === 0) return null;
   return {
     itensAReenviar,
-    acao: 'Ver os pedidos de reenvio',
+    acao: VER_OS_PEDIDOS,
     rota: rotaDosPedidos({ processoSeletivoId, convocacaoId }),
   };
 }

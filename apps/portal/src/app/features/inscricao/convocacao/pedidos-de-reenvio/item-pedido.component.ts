@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import type { ItemNaTela } from './pedidos-por-formulario';
 
@@ -6,6 +7,7 @@ import type { ItemNaTela } from './pedidos-por-formulario';
 @Component({
   selector: 'ptl-item-pedido',
   standalone: true,
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h4 class="item__nome">{{ item().nome }}</h4>
@@ -19,6 +21,15 @@ import type { ItemNaTela } from './pedidos-por-formulario';
       <p class="item__explicacao">{{ explicacao }}</p>
     }
     <p class="item__situacao">{{ item().situacao }}</p>
+    @if (item().link; as link) {
+      <a
+        class="btn btn--secondary btn--sm btn--quebrar-linha"
+        [routerLink]="link.rota"
+        [queryParams]="link.consulta"
+        [attr.aria-label]="nomeDoLink()"
+        >Enviar de novo</a
+      >
+    }
   `,
   styles: `
     :host {
@@ -53,4 +64,9 @@ import type { ItemNaTela } from './pedidos-por-formulario';
 })
 export class ItemPedidoComponent {
   readonly item = input.required<ItemNaTela>();
+  /** Num só texto, para o leitor de tela não receber espaço antes dos dois-pontos. */
+  protected readonly nomeDoLink = computed(() => {
+    const { nome, pessoa } = this.item();
+    return `Enviar de novo: ${nome}${pessoa ? `, de ${pessoa}` : ''}`;
+  });
 }
