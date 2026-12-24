@@ -142,6 +142,9 @@ export { ModoDeDistribuicaoApi } from './modo-de-distribuicao.api';
 export * from './modo-de-distribuicao.contrato';
 export { analisesComBancasRequest } from './modo-de-distribuicao.request';
 export * from './analises-com-bancas-do-processo';
+export * from './indicacao-da-banca.contrato';
+export { IndicacaoDaBancaApi } from './indicacao-da-banca.api';
+export { resumoDasConvocacoesRequest } from './indicacao-da-banca.request';
 export {
   FormaDeAtribuicaoAosAvaliadores,
   FormaDeAberturaDoRecurso,
