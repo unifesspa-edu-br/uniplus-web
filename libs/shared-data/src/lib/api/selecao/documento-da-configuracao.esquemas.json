@@ -1467,6 +1467,20 @@
           "$ref": "#/components/schemas/DocumentoDaConfiguracaoEtapasNivelDeAtendimento"
         }
       },
+      "unidadeDasBancasCodigo": {
+        "title": "Unidade que cuida das bancas",
+        "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCatalogo"
+      },
+      "unidadeDasBancasNome": {
+        "title": "Nome da unidade das bancas",
+        "type": "string",
+        "readOnly": true
+      },
+      "unidadeDasBancasSigla": {
+        "title": "Sigla da unidade das bancas",
+        "type": "string",
+        "readOnly": true
+      },
       "faseChave": {
         "title": "Fase da etapa",
         "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsChave"

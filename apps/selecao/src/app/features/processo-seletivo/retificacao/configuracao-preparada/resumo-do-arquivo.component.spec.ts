@@ -6,6 +6,7 @@ import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catal
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
+import { CatalogoDeUnidadesDoCadastro } from '../../wizard/passos/cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 import { AVISO_DO_ARQUIVO_RETIRADO } from '../exigencias/textos-das-exigencias';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { baseDaRetificacao } from '../retificacao.testing';
@@ -54,6 +55,10 @@ describe('Resumo do arquivo', () => {
       providers: [
         RetificacaoEmEdicao,
         NomesDoArquivo,
+        {
+          provide: CatalogoDeUnidadesDoCadastro,
+          useValue: { ...leitura, unidades: signal([]) },
+        },
         { provide: CatalogoDasOpcoesDoRecurso, useValue: leitura },
         {
           provide: OpcoesDoResumo,
@@ -135,7 +140,7 @@ describe('Resumo do arquivo', () => {
     expect(tela.textContent).toContain('Não foi possível carregar todos os nomes deste resumo');
     expect(listas()).toHaveLength(4);
     tela.querySelector<HTMLButtonElement>('ui-falha-de-leitura button')?.click();
-    expect(carregar).toHaveBeenCalledTimes(5);
+    expect(carregar).toHaveBeenCalledTimes(6);
   });
 
   it('diz para que servem as regras de comprovação antes de listá-las, e só quando elas mudam', () => {

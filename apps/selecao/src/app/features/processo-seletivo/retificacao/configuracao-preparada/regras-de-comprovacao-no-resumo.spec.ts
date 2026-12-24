@@ -5,6 +5,7 @@ import type { NomesDosCadastros } from './situacao-no-arquivo';
 
 const nomes = {
   exigencia: ({ tipoDocumentoCodigo }) => `Documento ${tipoDocumentoCodigo}`,
+  unidade: (codigo: string) => codigo,
   rotulos: new Map([['ELIMINA', 'Eliminação do processo']]),
 } as Partial<NomesDosCadastros> as NomesDosCadastros;
 const documento = (exigenciaChave: string) => ({ forma: 'DOCUMENTO', exigenciaChave });

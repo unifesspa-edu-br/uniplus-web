@@ -79,6 +79,7 @@ import { CatalogoDeDocumentos } from '../wizard/passos/cronograma/catalogos/cata
 import { CatalogoDasOpcoesDoRecurso } from '../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDeBancas } from '../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import { CatalogoDeUnidadesDoCadastro } from '../wizard/passos/cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 import { BancasDaRetificacaoComponent } from './bancas/bancas-da-retificacao.component';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
@@ -133,6 +134,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     CatalogoDeDocumentos,
     CatalogoDeFases,
     CatalogoDeBancas,
+    CatalogoDeUnidadesDoCadastro,
     CatalogoDasOpcoesDoRecurso,
     NomesDoArquivo,
     OpcoesDoResumo,

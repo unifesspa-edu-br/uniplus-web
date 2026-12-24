@@ -32170,6 +32170,25 @@
               "$ref": "#/components/schemas/DocumentoDaConfiguracaoEtapasNivelDeAtendimento"
             }
           },
+          "unidadeDasBancasCodigo": {
+            "title": "Unidade que cuida das bancas",
+            "description": "C\u00F3digo est\u00E1vel da unidade que cuida das bancas da etapa; sem ele, vale a unidade da fase.",
+            "$ref": "#/components/schemas/DocumentoDaConfiguracaoComunsCodigoDeCatalogo"
+          },
+          "unidadeDasBancasNome": {
+            "title": "Nome da unidade das bancas",
+            "description": "Campo s\u00F3 de leitura: a exporta\u00E7\u00E3o o traz para quem l\u00EA o arquivo, e ele \u00E9 ignorado na importa\u00E7\u00E3o; a refer\u00EAncia \u00E9 unidadeDasBancasCodigo.",
+            "type": "string",
+            "maxLength": 250,
+            "readOnly": true
+          },
+          "unidadeDasBancasSigla": {
+            "title": "Sigla da unidade das bancas",
+            "description": "Campo s\u00F3 de leitura: a exporta\u00E7\u00E3o o traz para quem l\u00EA o arquivo, e ele \u00E9 ignorado na importa\u00E7\u00E3o; a refer\u00EAncia \u00E9 unidadeDasBancasCodigo.",
+            "type": "string",
+            "maxLength": 50,
+            "readOnly": true
+          },
           "faseChave": {
             "title": "Fase da etapa",
             "description": "Chave local da fase do cronograma que cont\u00E9m a etapa.",

@@ -10,6 +10,7 @@ const nomes: NomesDosCadastros = {
   exigencia: () => 'Documento',
   banca: () => 'Banca',
   regra: ({ codigo, versao }) => `${codigo} ${versao}`,
+  unidade: (codigo: string) => codigo,
   rotulos: new Map(),
 };
 const partes = (publicado: object, arquivo: object) =>

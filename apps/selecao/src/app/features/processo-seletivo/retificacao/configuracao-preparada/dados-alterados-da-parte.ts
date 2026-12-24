@@ -7,6 +7,7 @@ import {
   type DetalheNoArquivo,
   type ItemComDetalhes,
 } from './situacao-no-arquivo';
+import { leituraDaUnidadeDasBancas } from './unidade-das-bancas-no-resumo';
 import { modalidadesDoDocumento } from '../vagas/conjunto-do-documento';
 
 type Documento = DocumentoDaConfiguracao;
@@ -83,26 +84,41 @@ interface LeituraDasPartes<T> {
   readonly partes: (documento: Documento) => readonly T[];
   readonly nome: (parte: T) => string;
   readonly modalidades: ReadonlyMap<string, string>;
+  readonly unidade: (codigo: string) => string;
 }
 
 /** As fases ou etapas que continuam no arquivo com outros dados, e o que muda em cada uma. */
 export function partesComOutrosDados<T extends FaseDoArquivo | EtapaDoArquivo>(
   publicado: Documento,
   arquivo: Documento,
-  { lista, partes, nome, modalidades }: LeituraDasPartes<T>,
+  { lista, partes, nome, modalidades, unidade }: LeituraDasPartes<T>,
 ): ItemComDetalhes[] {
   const editaveis = (item: Documento) => partes(semCamposSomenteDeLeitura(item)) as Campos[];
   const [anteriores, atuais] = [publicado, arquivo].map(editaveis);
-  const publico = leituraDoPublico(publicado, arquivo, modalidades);
+  const proprias = frasesProprias(publicado, arquivo, { modalidades, unidade });
   return partes(arquivo).flatMap((parte, posicao) => {
     const antes = anteriores.find(({ chave }) => chave === parte.chave);
     if (!antes) return [];
-    const detalhes = detalhesDaParte({ lista, antes, depois: atuais[posicao] }, publico);
+    const detalhes = detalhesDaParte({ lista, antes, depois: atuais[posicao] }, proprias);
     return detalhes.length ? [{ nome: nome(parte), detalhes }] : [];
   });
 }
 
 type LeituraDoPublico = (alteracao: AlteracaoDaParte) => DetalheNoArquivo[];
+
+/** Os dados que têm a sua própria frase, e não entram na lista dos outros dados pelo nome. */
+type FrasesProprias = Readonly<Record<string, LeituraDoPublico>>;
+
+function frasesProprias(
+  publicado: Documento,
+  arquivo: Documento,
+  { modalidades, unidade }: Pick<LeituraDasPartes<unknown>, 'modalidades' | 'unidade'>,
+): FrasesProprias {
+  return {
+    [PUBLICO]: leituraDoPublico(publicado, arquivo, modalidades),
+    unidadeDasBancasCodigo: leituraDaUnidadeDasBancas(unidade),
+  };
+}
 
 function leituraDoPublico(
   publicado: Documento,
@@ -125,15 +141,16 @@ interface AlteracaoDaParte {
 
 function detalhesDaParte(
   alteracao: AlteracaoDaParte,
-  publico: LeituraDoPublico,
+  proprias: FrasesProprias,
 ): DetalheNoArquivo[] {
   const { antes, depois } = alteracao;
   const mudou = camposAlterados(alteracao);
   const comValor = COM_VALOR.filter((campo) => mudou.includes(campo));
-  const demais = mudou.filter((campo) => !comValor.includes(campo) && campo !== PUBLICO);
+  const comFrase = mudou.filter((campo) => campo in proprias);
+  const demais = mudou.filter((campo) => !comValor.includes(campo) && !comFrase.includes(campo));
   return [
     ...comValor.map((campo) => ({ texto: antesEAgora(campo, antes[campo], depois[campo]) })),
-    ...(mudou.includes(PUBLICO) ? publico(alteracao) : []),
+    ...comFrase.flatMap((campo) => proprias[campo](alteracao)),
     ...(demais.length ? [{ texto: nomesDosDados(demais, demais.length < mudou.length) }] : []),
   ];
 }

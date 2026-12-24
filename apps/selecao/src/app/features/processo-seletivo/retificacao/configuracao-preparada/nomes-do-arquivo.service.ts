@@ -7,6 +7,7 @@ import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catal
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
+import { CatalogoDeUnidadesDoCadastro } from '../../wizard/passos/cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 import { rotulosDasModalidades } from '../../wizard/shared/preenchimento-das-vagas/rotulos-das-modalidades';
 import { nomeDaBanca } from '../bancas/nome-da-banca';
 import { RotulosDoCatalogo } from '../bancas/rotulos-do-catalogo';
@@ -31,12 +32,14 @@ export class NomesDoArquivo {
   private readonly bancas = inject(CatalogoDeBancas);
   private readonly documentos = inject(CatalogoDeDocumentos);
   private readonly opcoes = inject(OpcoesDoResumo);
+  private readonly unidades = inject(CatalogoDeUnidadesDoCadastro);
   private readonly catalogos = [
     inject(CatalogoDeFases),
     this.bancas,
     this.documentos,
     inject(CatalogoDasOpcoesDoRecurso),
     this.opcoes,
+    this.unidades,
   ];
   readonly carregando = computed(() => this.catalogos.some((catalogo) => catalogo.carregando()));
   readonly erro = computed(
@@ -48,12 +51,17 @@ export class NomesDoArquivo {
       exigencia: (item) => this.nomeDaExigencia(item, fases),
       banca: (item) => nomeDaBanca(item, this.bancas.bancas(), this.rotulos.mapa()),
       regra: (regra) => this.opcoes.nomeDaRegra(regra),
+      unidade: (codigo) => this.nomeDaUnidade(codigo),
       rotulos: new Map([...this.rotulos.mapa(), ...Object.entries(this.modalidades())]),
     };
   });
 
   constructor() {
     effect(() => this.rotulos.adicionar(this.opcoes.opcoes()));
+  }
+
+  private nomeDaUnidade(codigo: string): string {
+    return this.unidades.unidades().find((unidade) => unidade.codigo === codigo)?.nome ?? codigo;
   }
 
   private nomeDaExigencia(item: DocumentoDaConfiguracaoExigencia, fases: Fases): string {

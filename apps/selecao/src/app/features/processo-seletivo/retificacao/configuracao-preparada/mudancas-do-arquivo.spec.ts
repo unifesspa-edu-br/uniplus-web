@@ -8,6 +8,7 @@ const nomes: NomesDosCadastros = {
   exigencia: ({ tipoDocumentoCodigo }) => `Documento ${tipoDocumentoCodigo}`,
   banca: (banca) => `Banca ${banca?.tipoBancaCodigo}`,
   regra: ({ codigo }) => `Regra ${codigo}`,
+  unidade: (codigo: string) => codigo,
   rotulos: new Map(),
 };
 const fase = (chave: string, tipoFaseNome?: string, bancas: readonly object[] = []) => ({

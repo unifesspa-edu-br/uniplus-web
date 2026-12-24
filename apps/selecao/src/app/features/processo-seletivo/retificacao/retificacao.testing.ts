@@ -7,6 +7,7 @@ import {
   TiposDeFaseApi,
   PrecedenciasFaseApi,
 } from '@uniplus/shared-data/configuracao';
+import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { PUBLICACOES_BASE_PATH, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import {
   DocumentosEAtosDoProcessoApi,
@@ -89,10 +90,18 @@ export function provedoresDaPagina(): (Provider | EnvironmentProviders)[] {
     { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: PROCESSO_ID })) } },
     { provide: PermissoesService, useValue: { estado: signal('carregada'), tem: () => true } },
     { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
-    { provide: TiposAtoApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
-    { provide: TiposDeFaseApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
-    { provide: PrecedenciasFaseApi, useValue: { listar: () => of(apiOk([], 200, headers)) } },
+    ...provedoresDeCadastros(headers),
     ...provedoresDePublicacao(headers),
+  ];
+}
+
+function provedoresDeCadastros(headers: HttpHeaders): Provider[] {
+  const vazio = () => of(apiOk([], 200, headers));
+  return [
+    { provide: TiposAtoApi, useValue: { listar: vazio } },
+    { provide: TiposDeFaseApi, useValue: { listar: vazio } },
+    { provide: PrecedenciasFaseApi, useValue: { listar: vazio } },
+    { provide: UnidadesApi, useValue: { listar: vazio } },
   ];
 }
 

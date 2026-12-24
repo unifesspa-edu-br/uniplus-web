@@ -31,10 +31,10 @@ const LEITURA_DAS_ETAPAS = { lista: 'etapas', partes: etapasDe, nome: nomeDaEtap
 export function mudancasDasFases(
   publicado: Documento,
   arquivo: Documento,
-  { rotulos }: NomesDosCadastros,
+  { rotulos, unidade }: NomesDosCadastros,
 ): SituacaoNoArquivo[] {
   const fases = { antes: fasesDe(publicado), depois: fasesDe(arquivo), chave: chaveDaParte };
-  const leitura = { ...LEITURA_DAS_FASES, modalidades: rotulos };
+  const leitura = { ...LEITURA_DAS_FASES, modalidades: rotulos, unidade };
   return [
     situacao('Incluídas', novos(fases).map(comPeriodo(arquivo, 'fase', nomeDaFase))),
     situacao('Retiradas', retirados(fases).map(nomeDaFase)),
@@ -61,10 +61,10 @@ function comPeriodo<T extends { chave: string }>(
 export function mudancasDasEtapas(
   publicado: Documento,
   arquivo: Documento,
-  { rotulos }: NomesDosCadastros,
+  { rotulos, unidade }: NomesDosCadastros,
 ): SituacaoNoArquivo[] {
   const etapas = { antes: etapasDe(publicado), depois: etapasDe(arquivo), chave: chaveDaParte };
-  const leitura = { ...LEITURA_DAS_ETAPAS, modalidades: rotulos };
+  const leitura = { ...LEITURA_DAS_ETAPAS, modalidades: rotulos, unidade };
   return [
     situacao('Incluídas', novos(etapas).map(comPeriodo(arquivo, 'etapa', etapaComFase(arquivo)))),
     situacao('Retiradas', retirados(etapas).map(etapaComFase(publicado))),
