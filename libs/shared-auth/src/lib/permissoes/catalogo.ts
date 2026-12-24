@@ -29,6 +29,10 @@ export const PERMISSAO = {
     cursosManter: 'configuracao:cursos:manter',
     dadosCandidatoConsultar: 'configuracao:dados-candidato:consultar',
     dadosCandidatoManter: 'configuracao:dados-candidato:manter',
+    listasDeConferenciaConsultar: 'configuracao:listas-de-conferencia:consultar',
+    listasDeConferenciaConsultarNaUnidade:
+      'configuracao:listas-de-conferencia:consultar-na-unidade',
+    listasDeConferenciaManter: 'configuracao:listas-de-conferencia:manter',
     locaisOfertaManter: 'configuracao:locais-oferta:manter',
     modalidadesManter: 'configuracao:modalidades:manter',
     modelosDocumentoManter: 'configuracao:modelos-documento:manter',

@@ -180,6 +180,15 @@ export const appRoutes: Routes = [
           ),
       },
       {
+        path: 'listas-de-conferencia',
+        canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['listas-de-conferencia'])],
+        data: { breadcrumb: 'Lista de Conferência' },
+        loadChildren: () =>
+          import('./features/listas-de-conferencia/listas-de-conferencia.routes').then(
+            (m) => m.LISTAS_DE_CONFERENCIA_ROUTES,
+          ),
+      },
+      {
         path: 'simulador-de-formulario',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['simulador-de-formulario'])],
         data: { breadcrumb: 'Simulador de Formulário' },

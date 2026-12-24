@@ -1,0 +1,43 @@
+<div class="page-header">
+  <div class="page-header__content">
+    <h1 class="page-header__title">Listas de conferência</h1>
+    <p class="page-header__desc">
+      Listas que orientam quem analisa em uma banca: cada item é um ponto a conferir.
+    </p>
+  </div>
+</div>
+
+<span class="sr-only" role="status">{{ situacao.anuncio() }}</span>
+
+<ui-falha-de-leitura titulo="Não foi possível carregar as listas" [leitura]="leitura" />
+
+<cfg-listas-de-conferencia-lista
+  [(termoBusca)]="store.termoBusca"
+  [(filtroSituacao)]="store.filtroSituacao"
+  [listas]="store.listasBuscadas()"
+  [carregando]="store.carregando()"
+  [comFalha]="store.mensagemDeErro() !== null"
+  [anterior]="store.anterior()"
+  [proximo]="store.proximo()"
+  [gravando]="situacao.gravando()"
+  [confirmando]="situacao.confirmando()"
+  (mudarSituacao)="situacao.pedir($event)"
+  (paginaAnterior)="store.paginaAnterior()"
+  (proximaPagina)="store.proximaPagina()"
+/>
+
+<cfg-confirmacao-de-remocao
+  [titulo]="situacao.titulo()"
+  [rotulo]="situacao.ativando() ? 'Reativar' : 'Desativar'"
+  [variante]="situacao.ativando() ? 'primary' : 'danger'"
+  [aberto]="situacao.confirmando()"
+  (abertoChange)="situacao.aoMudarConfirmacao($event)"
+  [item]="situacao.item()"
+  [mensagem]="situacao.mensagem()"
+  [operacaoEmCurso]="situacao.mudando()"
+  [fraseDaOperacao]="situacao.frase()"
+  [erro]="situacao.erro()"
+  [anuncio]="situacao.anuncioDaConfirmacao()"
+  [motivoDaEspera]="situacao.motivoDaEspera()"
+  (confirmar)="situacao.confirmar()"
+/>
