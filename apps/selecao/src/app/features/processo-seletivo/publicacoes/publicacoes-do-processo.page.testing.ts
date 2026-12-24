@@ -127,6 +127,7 @@ export function fase(sobrescritas: Partial<FaseDaConsulta> = {}): FaseDaConsulta
 
 export function previstos(...itens: readonly ProdutoPrevistoDto[]): ProdutosPrevistosDoProcessoDto {
   return {
+    nomeDoProcesso: 'Processo seletivo 2027',
     numeroDaVersao: 1,
     politicaDeDivulgacao: { camposPublicos: ['numero_inscricao'], justificativa: null },
     fases: [fase({ produtos: itens })],

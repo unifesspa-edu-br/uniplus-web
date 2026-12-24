@@ -65,6 +65,7 @@ const nomeDaFase = (codigo: string): string => (codigo === 'INSCRICAO' ? 'Inscri
 
 describe('fasesDePrevistos', () => {
   const consulta: ProdutosPrevistosDoProcessoDto = {
+    nomeDoProcesso: 'Processo seletivo 2027',
     numeroDaVersao: 1,
     politicaDeDivulgacao: { camposPublicos: ['numero_inscricao'], justificativa: null },
     fases: [
