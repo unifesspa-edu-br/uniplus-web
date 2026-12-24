@@ -30,6 +30,7 @@ import { map } from 'rxjs';
 
 import { cadastroDoComando } from '../cadastro/cadastro-do-comando';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { contadorDoTexto } from '../justificativa';
 import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
 import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
 import { AtosDaVotacao } from './atos-da-votacao';
@@ -126,7 +127,7 @@ export class FormularioDoParecerFinalComponent {
   );
   private readonly problemas = computed(() =>
     problemasDoParecer(this.emTela(), {
-      motivos: this.motivosDoSentido().map((motivo) => motivo.motivoDeDecisaoId),
+      motivos: new Set(this.motivosDoSentido().map((motivo) => motivo.motivoDeDecisaoId)),
       itemRecusado: this.itemRecusado(),
     }),
   );
@@ -138,8 +139,8 @@ export class FormularioDoParecerFinalComponent {
   protected readonly resumo = computed(() =>
     this.tentou() ? Object.values(this.problemas()).filter(Boolean) : [],
   );
-  protected readonly contador = computed(
-    () => `${this.emTela().fundamentacao.length} de ${TAMANHO_MAXIMO_DO_TEXTO}`,
+  protected readonly contador = computed(() =>
+    contadorDoTexto(this.emTela().fundamentacao, TAMANHO_MAXIMO_DO_TEXTO),
   );
   protected readonly semVersao = computed(
     () => this.atos.parecer.semConfirmacao() === null && this.leituraDoCadastro.etag() === '',

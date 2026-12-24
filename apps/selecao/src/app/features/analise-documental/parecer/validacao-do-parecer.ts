@@ -11,7 +11,7 @@ import type {
 } from './erros-do-parecer';
 import type { ValoresDoDocumento, ValoresDoParecer } from './formulario-do-parecer';
 import type { DocumentosEConferencia } from './pedido-do-parecer';
-import { MAXIMO_DE_ITENS_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from './regras-do-parecer';
+import { TAMANHO_MAXIMO_DO_TEXTO, erroDoMotivo, erroDosItens } from './regras-do-parecer';
 
 export interface PreenchimentoDoParecer extends DocumentosEConferencia {
   readonly valores: ValoresDoParecer;
@@ -57,15 +57,23 @@ function errosDoDocumento(
   if (valores.resultado === ResultadoDoDocumentoCodigo.ACEITO) {
     return datasQueFaltam(datasQuandoAceito, valores);
   }
-  return preenchidos<Exclude<CampoDoDocumento, 'geral' | 'resultado' | CampoDeData>>({
-    motivoId: erroDoMotivo(valores.motivoId, preenchimento.motivosDesfavoraveis),
-    texto: erroDoTexto(valores.texto, 'Escreva o texto.'),
-    itensDoEdital: erroDosItens(valores, preenchimento.comItemRecusado.has(itemId)),
-  });
+  return errosDoNaoAceito(itemId, valores, preenchimento);
 }
 
-function erroDoMotivo(motivoId: string, oferecidos: ReadonlySet<string>): string {
-  return oferecidos.has(motivoId) ? '' : 'Escolha o motivo.';
+function errosDoNaoAceito(
+  itemId: string,
+  valores: ValoresDoDocumento,
+  { motivosDesfavoraveis, comItemRecusado }: PreenchimentoDoParecer,
+): ErrosDoDocumento {
+  return preenchidos<Exclude<CampoDoDocumento, 'geral' | 'resultado' | CampoDeData>>({
+    motivoId: erroDoMotivo(valores.motivoId, motivosDesfavoraveis),
+    texto: erroDoTexto(valores.texto, 'Escreva o texto.'),
+    itensDoEdital: erroDosItens(
+      valores.itensDoEdital,
+      comItemRecusado.has(itemId),
+      ' por documento',
+    ),
+  });
 }
 
 function erroDoTexto(texto: string, falta: string): string {
@@ -73,13 +81,6 @@ function erroDoTexto(texto: string, falta: string): string {
   if (informado === '') return falta;
   return informado.length > TAMANHO_MAXIMO_DO_TEXTO
     ? `O texto pode ter no máximo ${TAMANHO_EM_TEXTO} caracteres.`
-    : '';
-}
-
-function erroDosItens({ itensDoEdital }: ValoresDoDocumento, itemRecusado: boolean): string {
-  if (itemRecusado) return 'Corrija ou apague o item recusado antes de registrar.';
-  return itensDoEdital.length > MAXIMO_DE_ITENS_DO_EDITAL
-    ? `Informe no máximo ${MAXIMO_DE_ITENS_DO_EDITAL} itens do edital por documento.`
     : '';
 }
 

@@ -5,7 +5,8 @@ import type {
   VotacaoDto,
 } from '@uniplus/shared-data/selecao';
 
-import { MAXIMO_DE_ITENS_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
+import { erroDaJustificativa } from '../justificativa';
+import { TAMANHO_MAXIMO_DO_TEXTO, erroDoMotivo, erroDosItens } from '../parecer/regras-do-parecer';
 import type { ErrosDoParecerFinal } from './recusas-da-votacao';
 
 export interface ParecerEmPreparo {
@@ -51,21 +52,8 @@ export function podeRegistrarAgora(votacao: VotacaoDto | null): boolean {
 
 interface ReferenciasDoParecer {
   /** Os motivos do sentido apurado. */
-  readonly motivos: readonly string[];
+  readonly motivos: ReadonlySet<string>;
   readonly itemRecusado: boolean;
-}
-
-function problemaDaJustificativa(fundamentacao: string): string {
-  const escrita = fundamentacao.trim();
-  if (!escrita) return 'Escreva a justificativa.';
-  if (escrita.length <= TAMANHO_MAXIMO_DO_TEXTO) return '';
-  return `A justificativa pode ter no máximo ${TAMANHO_MAXIMO_DO_TEXTO} caracteres.`;
-}
-
-function problemaDosItens(itens: readonly string[], itemRecusado: boolean): string {
-  if (itemRecusado) return 'Corrija ou apague o item recusado antes de registrar.';
-  if (itens.length <= MAXIMO_DE_ITENS_DO_EDITAL) return '';
-  return `Informe no máximo ${MAXIMO_DE_ITENS_DO_EDITAL} itens do edital.`;
 }
 
 /** Todos os problemas juntos, para a pessoa resolver de uma vez. */
@@ -74,9 +62,9 @@ export function problemasDoParecer(
   { motivos, itemRecusado }: ReferenciasDoParecer,
 ): ErrosDoParecerFinal {
   return {
-    motivoId: motivos.includes(parecer.motivoId) ? '' : 'Escolha o motivo.',
-    fundamentacao: problemaDaJustificativa(parecer.fundamentacao),
-    itensDoEdital: problemaDosItens(parecer.itensDoEdital, itemRecusado),
+    motivoId: erroDoMotivo(parecer.motivoId, motivos),
+    fundamentacao: erroDaJustificativa(parecer.fundamentacao, TAMANHO_MAXIMO_DO_TEXTO),
+    itensDoEdital: erroDosItens(parecer.itensDoEdital, itemRecusado),
   };
 }
 

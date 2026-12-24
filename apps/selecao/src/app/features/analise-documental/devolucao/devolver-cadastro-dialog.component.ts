@@ -27,11 +27,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import type { CadastroDosArquivos } from '../cadastro/arquivos-do-documento.component';
-import {
-  contadorDaJustificativa,
-  erroAVistaDaJustificativa,
-  erroDaJustificativa,
-} from '../justificativa';
+import { contadorDoTexto, erroAVistaDaJustificativa, erroDaJustificativa } from '../justificativa';
 import { DevolucaoDoCadastro } from './devolucao-do-cadastro';
 
 let semente = 0;
@@ -70,7 +66,7 @@ export class DevolverCadastroDialogComponent {
   protected readonly justificativa = new FormControl('', { nonNullable: true });
   private readonly conferido = signal(false);
   protected readonly restaurarFoco = signal(true);
-  protected readonly contador = computed(() => contadorDaJustificativa(this.devolucao.rascunho()));
+  protected readonly contador = computed(() => contadorDoTexto(this.devolucao.rascunho()));
   /** O envio sem confirmação se repete mesmo impedido: ele pode já ter sido gravado. */
   protected readonly impedidaPor = computed(() =>
     this.devolucao.envio.semConfirmacao() ? null : this.impedimentos(),

@@ -28,6 +28,7 @@ import { cadastroDoComando } from '../cadastro/cadastro-do-comando';
 import { comMarcacao, type MarcacaoFeita } from '../cadastro/conferencia';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { ListaDeConferenciaComponent } from '../cadastro/lista-de-conferencia.component';
+import { contadorDoTexto } from '../justificativa';
 import { TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { LeituraDaVotacao } from './leitura-da-votacao';
@@ -93,8 +94,8 @@ export class FormularioDoVotoComponent {
     const lista = faltam > 0 ? `Marque todos os itens da lista. Falta marcar ${faltam}.` : '';
     return [sentido, lista, observacao].filter(Boolean);
   });
-  protected readonly contador = computed(
-    () => `${this.preenchimento.voto().observacao.length} de ${TAMANHO_MAXIMO_DO_TEXTO}`,
+  protected readonly contador = computed(() =>
+    contadorDoTexto(this.preenchimento.voto().observacao, TAMANHO_MAXIMO_DO_TEXTO),
   );
   /** O voto que encerra a votação não se altera depois. */
   protected readonly encerraComEsteVoto = computed(() => {

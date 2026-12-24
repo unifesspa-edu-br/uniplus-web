@@ -49,11 +49,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { AtribuicaoDeCadastros, type PedidoDaAtribuicao } from './atribuicao-de-cadastros';
-import {
-  contadorDaJustificativa,
-  erroAVistaDaJustificativa,
-  erroDaJustificativa,
-} from './justificativa';
+import { contadorDoTexto, erroAVistaDaJustificativa, erroDaJustificativa } from './justificativa';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
 import { opcoesDeDestino } from './opcoes-de-destino';
 
@@ -129,7 +125,7 @@ export class AtribuirCadastrosDialogComponent {
   private readonly justificativa = toSignal(this.form.controls.justificativa.valueChanges, {
     initialValue: '',
   });
-  protected readonly contador = computed(() => contadorDaJustificativa(this.justificativa()));
+  protected readonly contador = computed(() => contadorDoTexto(this.justificativa()));
   private readonly conferido = signal(false);
   protected readonly restaurarFoco = signal(true);
   protected readonly cadastros = computed(
