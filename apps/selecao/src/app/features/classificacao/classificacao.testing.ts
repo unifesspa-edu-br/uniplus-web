@@ -12,6 +12,7 @@ import {
 import { criarUsuarioStub } from '../inscricoes/inscricoes-do-processo.testing';
 import { CLASSIFICACAO_DO_PROCESSO_ROUTES } from './classificacao.routes';
 
+export const NOME_DO_PROCESSO = 'Processo seletivo 2027';
 export const BASE = 'http://api';
 export const PROCESSO = 'p1';
 export const ITEM_PRELIMINAR = 'r1';
@@ -33,6 +34,7 @@ function itemPrevisto(id: string, nome: string, papel: string, decideClassificac
 /** Só os campos que as telas da classificação leem. */
 export function previstos(): ProdutosPrevistosDoProcessoDto {
   return {
+    nomeDoProcesso: NOME_DO_PROCESSO,
     fases: [
       {
         produtos: [
@@ -44,6 +46,13 @@ export function previstos(): ProdutosPrevistosDoProcessoDto {
     ],
     etapasSemFase: [],
   } as unknown as ProdutosPrevistosDoProcessoDto;
+}
+
+/** Responde à leitura dos itens previstos que a tela faz só para nomear o processo na trilha. */
+export function responderNomeDoProcesso(api: HttpTestingController): void {
+  api
+    .expectOne((pedido) => pedido.url.endsWith('/produtos-previstos'))
+    .flush({ nomeDoProcesso: NOME_DO_PROCESSO });
 }
 
 async function assentar(harness: RouterTestingHarness): Promise<void> {

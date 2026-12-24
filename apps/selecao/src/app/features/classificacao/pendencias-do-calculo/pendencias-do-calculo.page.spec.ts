@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { criarUsuarioStub } from '../../inscricoes/inscricoes-do-processo.testing';
 import { CAUSAS_DO_VOCABULARIO } from '../causas-do-vocabulario.testing';
+import { responderNomeDoProcesso } from '../classificacao.testing';
 import { PendenciasDoCalculoPage } from './pendencias-do-calculo.page';
 
 const BASE = 'http://localhost:5000';
@@ -82,6 +83,8 @@ describe('PendenciasDoCalculoPage', () => {
     fixture.componentRef.setInput('id', 'processo');
     fixture.componentRef.setInput('produtoId', 'produto');
     fixture.componentRef.setInput('causa', causa);
+    await propagar();
+    responderNomeDoProcesso(controller);
     await propagar();
   }
 

@@ -22,7 +22,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { itensDaConsulta } from '../../processo-seletivo/publicacoes/previstos-do-edital';
 import { nomeDoItemDoResultado } from '../item-do-resultado';
-import { acompanharTrilha } from '../trilha-da-classificacao';
+import { acompanharTrilha, nomeDosPrevistos } from '../trilha-da-classificacao';
 
 /** Os itens do edital que publicam a classificação, cada um com os seus cálculos. */
 @Component({
@@ -76,7 +76,10 @@ export class ItensDoResultadoPage {
     () => this.area()?.nativeElement,
   );
   constructor() {
-    acompanharTrilha(() => [{ label: 'Classificação' }]);
+    acompanharTrilha(
+      computed(() => nomeDosPrevistos(this.recurso.value())),
+      () => [{ label: 'Classificação' }],
+    );
   }
 
   protected readonly itens = computed(() => {

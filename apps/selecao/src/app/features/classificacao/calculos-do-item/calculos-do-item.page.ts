@@ -39,7 +39,11 @@ import {
 } from '@uniplus/shared-ui/components';
 import { itensDaConsulta } from '../../processo-seletivo/publicacoes/previstos-do-edital';
 import { nomeDoItemDoResultado, publicacaoDoItem } from '../item-do-resultado';
-import { acompanharTrilha, nivelDaClassificacao } from '../trilha-da-classificacao';
+import {
+  acompanharTrilha,
+  nomeDosPrevistos,
+  nivelDaClassificacao,
+} from '../trilha-da-classificacao';
 import { comRecusaNaTela } from '../recusa-e-falha-da-consulta';
 import { TotaisDoCalculoComponent } from '../totais-do-calculo/totais-do-calculo.component';
 import { ListaDeCalculosComponent } from './lista-de-calculos.component';
@@ -136,10 +140,10 @@ export class CalculosDoItemPage {
   );
 
   constructor() {
-    acompanharTrilha(() => [
-      nivelDaClassificacao(this.item().processoId),
-      { label: 'Cálculo da classificação' },
-    ]);
+    acompanharTrilha(
+      computed(() => nomeDosPrevistos(this.previstos.value())),
+      () => [nivelDaClassificacao(this.item().processoId), { label: 'Cálculo da classificação' }],
+    );
     effect(() => {
       this.chave();
       untracked(() => this.pedido.recomecar());
