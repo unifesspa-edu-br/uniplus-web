@@ -15,6 +15,7 @@ import {
 import { ReactiveFormsModule, type AbstractControl } from '@angular/forms';
 import type { ListaDeConferenciaView } from '@uniplus/shared-data/configuracao';
 import type { DadoEscolhivel } from '@uniplus/shared-inscricao/formulario';
+import { CondicoesDoItemComponent } from '@uniplus/shared-inscricao/itens-de-conferencia';
 import {
   AlertComponent,
   AnunciadorAoLeitorDeTela,
@@ -34,7 +35,6 @@ import {
   mensagemDeErroDoControle,
   recusasDoControle,
 } from '../../shared/formulario';
-import { CondicoesDoItemComponent } from './condicoes-do-item.component';
 import {
   FormularioDaLista,
   LIMITE_DA_DESCRICAO,

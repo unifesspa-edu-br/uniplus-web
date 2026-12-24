@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
-  descreverAlternativas,
+  codigoDoOperador,
   deClausulasDoWire,
+  descreverAlternativas,
   type DadoEscolhivel,
 } from '@uniplus/shared-inscricao/formulario';
-import type { CondicoesDoItem } from './lista-de-conferencia-form';
+import type { CondicoesDoItem } from './item-de-conferencia';
 
 /** Se o catálogo nomeia todos os dados que as condições citam. */
 function nomeiaTodos(dados: ReadonlyMap<string, DadoEscolhivel>, condicoes: CondicoesDoItem) {
@@ -15,14 +16,17 @@ function nomeiaTodos(dados: ReadonlyMap<string, DadoEscolhivel>, condicoes: Cond
 function peloCodigo(condicoes: CondicoesDoItem): readonly string[] {
   return (condicoes ?? []).map((alternativa) =>
     alternativa
-      .map(({ dado, operador, valor }) => `${dado} ${operador} ${JSON.stringify(valor)}`)
+      .map(
+        ({ dado, operador, valor }) =>
+          `${dado} ${codigoDoOperador(operador)} ${JSON.stringify(valor)}`,
+      )
       .join(' e '),
   );
 }
 
 /** A situação do item: vale para todas as pessoas, ou só para quem satisfaz uma alternativa. */
 @Component({
-  selector: 'cfg-condicoes-do-item',
+  selector: 'insc-condicoes-do-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!condicoes()?.length) {
@@ -38,6 +42,7 @@ function peloCodigo(condicoes: CondicoesDoItem): readonly string[] {
       </ul>
     }
   `,
+  styles: ':host { display: block; }',
 })
 export class CondicoesDoItemComponent {
   readonly condicoes = input.required<CondicoesDoItem>();

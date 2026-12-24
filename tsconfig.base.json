@@ -35,6 +35,9 @@
       "@uniplus/shared-inscricao": ["libs/shared-inscricao/src/index.ts"],
       "@uniplus/shared-inscricao/formulario": ["libs/shared-inscricao/formulario/src/index.ts"],
       "@uniplus/shared-inscricao/comprovante": ["libs/shared-inscricao/comprovante/src/index.ts"],
+      "@uniplus/shared-inscricao/itens-de-conferencia": [
+        "libs/shared-inscricao/itens-de-conferencia/src/index.ts"
+      ],
       "@uniplus/shared-inscricao/situacao-da-inscricao": [
         "libs/shared-inscricao/situacao-da-inscricao/src/index.ts"
       ],

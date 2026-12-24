@@ -6,6 +6,7 @@ import {
   ListasDeConferenciaApi,
   type ListaDeConferenciaView,
 } from '@uniplus/shared-data/configuracao';
+import { temItemComCondicao } from '@uniplus/shared-inscricao/itens-de-conferencia';
 import type { FraseDaOperacao, ItemDaConfirmacao } from '../../shared/confirmacao-de-remocao';
 import { MOTIVO_DA_ATUALIZACAO_DA_LISTA, aguardarRecarga } from '../../shared/foco';
 import { ListasDeConferenciaStore } from './listas-de-conferencia.store';
@@ -14,11 +15,6 @@ import { ListasDeConferenciaStore } from './listas-de-conferencia.store';
 export const NAO_ALTERA_PROCESSOS = 'A mudança não altera os processos que já usam esta lista.';
 /** O que a edição pede para o texto novo valer. */
 export const AVISO_DA_EDICAO = `${NAO_ALTERA_PROCESSOS} Para usar o texto novo, a unidade escolhe a lista de novo.`;
-
-/** Lista com item condicional ainda não pode ser escolhida para uma análise. */
-export function temItemComCondicao({ itens }: ListaDeConferenciaView): boolean {
-  return itens.some((item) => item.condicoes?.length);
-}
 
 function efeitoDe({ lista, ativar }: Mudanca): string {
   if (!ativar) return 'A lista deixa de poder ser escolhida.';
