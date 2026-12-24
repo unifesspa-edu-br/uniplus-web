@@ -1,0 +1,94 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import {
+  ITEM_DA_VOTACAO,
+  URL_DA_VOTACAO,
+  URL_DO_CADASTRO_EM_VOTACAO,
+} from '../fixtures/votacao-da-banca';
+import { ServidorDaVotacao } from './api-da-votacao';
+
+export async function abrirListaDaVotacao(page: Page, servidor = new ServidorDaVotacao()) {
+  await servidor.instalar(page);
+  await page.goto(URL_DA_VOTACAO);
+  await expect(page.getByRole('table')).toBeVisible();
+  return servidor;
+}
+
+export async function abrirVotacao(page: Page, servidor = new ServidorDaVotacao()) {
+  await servidor.instalar(page);
+  await page.goto(URL_DO_CADASTRO_EM_VOTACAO);
+  await esperarVotacao(page);
+  return servidor;
+}
+
+export async function esperarVotacao(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 3, name: 'Integrantes' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Dados declarados' })).toBeVisible();
+}
+
+export function situacaoDaVotacao(page: Page): Locator {
+  return page.locator('sel-situacao-da-votacao').getByRole('status');
+}
+
+export function campoEmConsulta(page: Page, rotulo: string): Locator {
+  const termo = page.getByRole('term').filter({ hasText: rotulo });
+  return page.locator('ui-valor-em-consulta').filter({ has: termo });
+}
+
+export function formularioDoVoto(page: Page): Locator {
+  return page.locator('sel-formulario-do-voto');
+}
+
+export function opcaoDoSentido(page: Page, sentido: 'Favorável' | 'Desfavorável'): Locator {
+  return formularioDoVoto(page).getByRole('radio', { name: sentido, exact: true });
+}
+
+export function opcaoDoItem(page: Page, resposta: string): Locator {
+  const item = formularioDoVoto(page).getByRole('group', { name: ITEM_DA_VOTACAO.texto });
+  return item.getByRole('radio', { name: resposta, exact: true });
+}
+
+export function campoDaObservacao(page: Page): Locator {
+  return formularioDoVoto(page).getByRole('textbox', { name: /Observação/ });
+}
+
+/** O controle nativo fica escondido sob a marca desenhada: o clique vai no rótulo. */
+export async function preencherVoto(
+  page: Page,
+  sentido: 'Favorável' | 'Desfavorável',
+  observacao = 'Conferido na sessão.',
+): Promise<void> {
+  await formularioDoVoto(page).getByText(sentido, { exact: true }).click();
+  await formularioDoVoto(page).getByText('Atendido', { exact: true }).click();
+  await campoDaObservacao(page).fill(observacao);
+}
+
+export function botaoDeEncerrar(page: Page): Locator {
+  return page.getByRole('button', { name: 'Encerrar votação' });
+}
+
+export function confirmacaoDoEncerramento(page: Page): Locator {
+  return page.getByRole('dialog', { name: 'Encerrar a votação?' });
+}
+
+export async function encerrar(page: Page): Promise<void> {
+  await botaoDeEncerrar(page).click();
+  await confirmacaoDoEncerramento(page)
+    .getByRole('button', { name: 'Encerrar', exact: true })
+    .click();
+}
+
+export function formularioDoParecer(page: Page): Locator {
+  return page.locator('sel-formulario-do-parecer-final');
+}
+
+export function campoDoMotivoFinal(page: Page): Locator {
+  return formularioDoParecer(page).getByRole('combobox', { name: /Motivo/ });
+}
+
+export function campoDaJustificativa(page: Page): Locator {
+  return formularioDoParecer(page).getByRole('textbox', { name: /Justificativa/ });
+}
+
+export function campoDosItens(page: Page): Locator {
+  return formularioDoParecer(page).getByRole('textbox', { name: /Itens do edital/ });
+}

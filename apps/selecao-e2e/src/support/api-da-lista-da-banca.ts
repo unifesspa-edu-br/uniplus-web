@@ -11,7 +11,7 @@ import {
 const CABECALHOS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
-  'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key',
+  'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key, if-match',
   'access-control-expose-headers': 'ETag, Link, X-Total-Count',
 };
 
@@ -62,6 +62,10 @@ const RECURSOS: readonly (readonly [RegExp, string])[] = [
   [/avaliacoes\/busca$/, 'busca-nos-cadastros-da-banca'],
   [/avaliacoes$/, 'cadastro-da-banca'],
   [/avaliacoes\/[^/]+$/, 'cadastro-da-banca-aberto'],
+  [/votacao$/, 'votacao-da-avaliacao'],
+  [/votos$/, 'voto-da-avaliacao'],
+  [/encerramentos$/, 'encerramento-da-votacao'],
+  [/pareceres-da-votacao$/, 'parecer-da-votacao'],
 ];
 
 function tipoDeConteudo(caminho: string, status: number): string {
@@ -98,6 +102,8 @@ export interface OpcoesDaBanca {
   readonly chamadas?: readonly RegrasSimuladas[];
   readonly podeConduzir?: boolean;
   readonly semDesignacao?: boolean;
+  /** A banca em que a pessoa está designada; sem ela, a de análise. */
+  readonly banca?: typeof BANCA;
   /** Quantos cadastros cabem em cada página; sem ele, todos numa só. */
   readonly porPagina?: number;
 }
@@ -189,7 +195,7 @@ export class ServidorDaListaDaBanca {
       resolverConflitoDoInep: false,
       decidirHomologacao: false,
       bancasDeHomologacao: [],
-      bancasDeAvaliacao: this.opcoes.semDesignacao ? [] : [BANCA],
+      bancasDeAvaliacao: this.opcoes.semDesignacao ? [] : [this.opcoes.banca ?? BANCA],
     };
   }
 
