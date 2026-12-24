@@ -3,9 +3,11 @@ import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';
 import {
   AtualizarMotivoDeDecisaoCommand,
   CriarMotivoDeDecisaoCommand,
+  FundamentoIsencao,
   MotivoDeDecisaoDto,
   TipoMotivoDeDecisaoCodigo,
   SentidoDoMotivoCodigo,
+  SubclassificacaoDaAnaliseDocumentalCodigo,
 } from '@uniplus/shared-data/selecao';
 import { codigoExigidoDoContrato } from '@uniplus/shared-data/utils';
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
@@ -33,6 +35,11 @@ export const MOTIVO_EM_BRANCO: ValoresDoMotivo = {
 };
 
 const DESCRICAO_TAMANHO_MAXIMO = 500;
+
+const SUBCLASSIFICACOES_DO_CONTRATO = {
+  ...FundamentoIsencao,
+  ...SubclassificacaoDaAnaliseDocumentalCodigo,
+};
 
 const MENSAGEM_DE_FORMATO = textoDoFormatoDoCodigo(50);
 
@@ -117,9 +124,20 @@ export function comandoDeCriacao(
     tipo: codigoExigidoDoContrato(TipoMotivoDeDecisaoCodigo, tipo, 'tipo de motivo'),
     codigo: valores.codigo,
     descricao: valores.descricao.trim(),
-    subclassificacao: (admitida && valores.subclassificacao) || null,
+    subclassificacao: subclassificacaoDoContrato(admitida ? valores.subclassificacao : ''),
     sentido,
   };
+}
+
+function subclassificacaoDoContrato(
+  escolhida: string,
+): CriarMotivoDeDecisaoCommand['subclassificacao'] {
+  if (escolhida === '') return null;
+  return codigoExigidoDoContrato(
+    SUBCLASSIFICACOES_DO_CONTRATO,
+    escolhida,
+    'subclassificação do motivo',
+  );
 }
 
 /** Só a descrição muda depois da criação. */

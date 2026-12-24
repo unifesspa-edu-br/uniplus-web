@@ -6,19 +6,12 @@ import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
 export type MotivoDeDecisaoDto = components['schemas']['MotivoDeDecisaoDto'];
-/** A subclassificação vai como texto: o fundamento de isenção ou o código que o vocabulário oferece. */
-export type CriarMotivoDeDecisaoCommand = Omit<
-  components['schemas']['CriarMotivoDeDecisaoCommand'],
-  'subclassificacao'
-> & { readonly subclassificacao?: string | null };
+export type CriarMotivoDeDecisaoCommand = components['schemas']['CriarMotivoDeDecisaoCommand'];
 export type AtualizarMotivoDeDecisaoCommand =
   components['schemas']['AtualizarMotivoDeDecisaoCommand'];
 
-/** Uma subclassificação do motivo de análise documental, como o vocabulário da API a publica. */
-export interface SubclassificacaoDaAnaliseDocumentalDto {
-  readonly codigo: string;
-  readonly rotulo: string;
-}
+type SubclassificacaoDaAnaliseDocumental =
+  components['schemas']['SubclassificacaoDaAnaliseDocumental'];
 
 /** Filtro da listagem do cadastro de motivos (cursor pagination, ADR-0026). */
 export interface MotivosDeDecisaoQuery {
@@ -56,9 +49,9 @@ export class MotivosDeDecisaoApi {
 
   /** GET `/api/selecao/vocabularios/subclassificacoes-analise-documental`. */
   listarSubclassificacoesDaAnaliseDocumental(): Observable<
-    ApiResult<readonly SubclassificacaoDaAnaliseDocumentalDto[]>
+    ApiResult<readonly SubclassificacaoDaAnaliseDocumental[]>
   > {
-    return this.http.get<ApiResult<readonly SubclassificacaoDaAnaliseDocumentalDto[]>>(
+    return this.http.get<ApiResult<readonly SubclassificacaoDaAnaliseDocumental[]>>(
       `${this.basePath}/api/selecao/vocabularios/subclassificacoes-analise-documental`,
       { context: withVendorMime('subclassificacao-analise-documental', 1) },
     );

@@ -19,6 +19,7 @@ export {
   EfeitoNaAnaliseDoDocumentoCodigo,
   FormaDeComprovacaoCodigo,
   SentidoDoMotivoCodigo,
+  SubclassificacaoDaAnaliseDocumentalCodigo,
   TipoPaginaFormularioCodigo,
   TipoObrigatoriedadeCodigo,
   TipoRegraCodigo,
@@ -53,7 +54,6 @@ export {
   type CriarMotivoDeDecisaoCommand,
   type MotivoDeDecisaoDto,
   type MotivosDeDecisaoQuery,
-  type SubclassificacaoDaAnaliseDocumentalDto,
 } from './motivos-de-decisao.api';
 export {
   fornecerSubclassificacoesDosMotivos,
