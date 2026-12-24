@@ -48,6 +48,13 @@ export class MotivoDeDecisaoFormularioComponent {
   readonly salvar = output<void>();
   readonly cancelar = output<void>();
 
+  /** Sem a opção lida, o motivo nasceria sem a marcação, que não se corrige depois. */
+  protected readonly esperandoAOpcao = computed(() => {
+    if (!this.criando() || this.aguardandoReenvio() || this.regra() !== 'facultativa') return false;
+    const vocabulario = this.vocabularioDaSubclassificacao();
+    return vocabulario !== null && (vocabulario.carregando() || vocabulario.recusada());
+  });
+  protected readonly indisponivel = computed(() => this.salvando() || this.esperandoAOpcao());
   protected readonly sentidos = SENTIDOS_DE_DECISAO;
   protected readonly criando = computed(() => this.modo() === 'criar');
   protected readonly rotuloDoBotao = computed(() => {
@@ -72,7 +79,7 @@ export class MotivoDeDecisaoFormularioComponent {
   }
 
   protected aoClicarEmSalvar(evento: Event): void {
-    if (this.salvando()) evento.preventDefault();
+    if (this.indisponivel()) evento.preventDefault();
   }
 
   /** Guarda um só código: marcar uma opção desmarca a outra, e nada é escolhido sozinho. */
@@ -86,7 +93,7 @@ export class MotivoDeDecisaoFormularioComponent {
   }
 
   protected aoEnviar(): void {
-    if (this.salvando()) return;
+    if (this.indisponivel()) return;
     this.salvar.emit();
     if (this.controleDoTipo().invalid) {
       document.getElementById('cfg-motivo-tipo')?.focus();

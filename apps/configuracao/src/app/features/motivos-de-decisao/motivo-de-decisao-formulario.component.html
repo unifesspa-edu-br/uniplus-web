@@ -176,6 +176,11 @@
                 }
                 Marcada ou não, esta escolha não pode ser alterada depois da criação do motivo.
               </span>
+              @if (esperandoAOpcao()) {
+                <span class="field__hint" id="cfg-motivo-subclassificacao-espera" role="status">
+                  O motivo só pode ser salvo depois que a opção for carregada.
+                </span>
+              }
               <ui-falha-de-leitura-do-campo [leitura]="leituraDasSubclassificacoes" />
               @if (erroDoCampo('subclassificacao')) {
                 <span class="field__error" id="cfg-motivo-subclassificacao-erro">{{
@@ -219,7 +224,8 @@
       type="submit"
       form="cfg-motivo-de-decisao-form"
       class="btn btn--primary"
-      [attr.aria-disabled]="salvando() ? 'true' : null"
+      [attr.aria-disabled]="indisponivel() ? 'true' : null"
+      [attr.aria-describedby]="esperandoAOpcao() ? 'cfg-motivo-subclassificacao-espera' : null"
       [attr.aria-busy]="salvando() ? 'true' : null"
       (click)="aoClicarEmSalvar($event)"
     >
