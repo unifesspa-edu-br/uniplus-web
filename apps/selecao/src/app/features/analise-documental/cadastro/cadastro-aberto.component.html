@@ -11,6 +11,8 @@
   } @else {
     <ui-falha-de-leitura titulo="Não foi possível carregar o cadastro" [leitura]="acompanhamento" />
     @if (leitura.cadastro(); as cadastro) {
+      <ui-valor-em-consulta rotulo="Número da inscrição" [valor]="cadastro.numeroInscricao" />
+      <ui-valor-em-consulta rotulo="Nome" [seVazio]="nomeNaoDisponivel" [valor]="cadastro.nome" />
       <ui-valor-em-consulta rotulo="Modalidade" [valor]="cadastro.modalidade.nome" />
       <ui-valor-em-consulta
         rotulo="Chamada"

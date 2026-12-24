@@ -52,13 +52,14 @@ test.describe('Cadastros da banca: lista e filtros', () => {
     await expect(page.getByText('Chamada 1: no máximo 5 cadastros em análise')).toBeVisible();
     await expect(page.getByText('Total: 3')).toBeVisible();
     const [pedido] = servidor.pedidos('GET', '/avaliacoes');
-    expect(Object.fromEntries(pedido.consulta)).toEqual({ limit: '50', include_total: 'true' });
+    expect(Object.fromEntries(pedido.consulta)).toEqual({ limit: '20', include_total: 'true' });
   });
 
   for (const [campo, opcao, parametro, valor, linhas] of [
     ['Situação', 'Em análise', 'situacao', 'EM_ANALISE', 1],
     ['Modalidade', 'Escola pública', 'modalidade', 'EP', 1],
     ['Chamada', 'Chamada 2', 'chamadaId', 'c2', 1],
+    ['Cadastros', 'Só os meus', 'atribuidaAMim', 'true', 1],
   ] as const) {
     test(`o filtro de ${campo} é enviado à API e reduz a lista`, async ({ page }) => {
       const opcoes = { cadastros: cadastrosVariados(), chamadas: DUAS_CHAMADAS };
@@ -116,7 +117,7 @@ test.describe('Cadastros da banca: chamada sem número e sem a data de início',
     await expect(page.getByRole('main')).not.toContainText('undefined');
     await botaoDeAssumir(page).click();
     await expect(aviso(page, 'Cadastro assumido')).toContainText(
-      'Cadastro assumido: Ampla concorrência. Ele está com você.',
+      'Cadastro assumido: inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência. Ele está com você.',
     );
   });
 
@@ -138,7 +139,7 @@ test.describe('Cadastros da banca: assumir um cadastro', () => {
     await botaoDeAssumir(page).click();
 
     await expect(aviso(page, 'Cadastro assumido')).toContainText(
-      'Cadastro assumido: Ampla concorrência, chamada 1. Ele está com você.',
+      'Cadastro assumido: inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência, chamada 1. Ele está com você.',
     );
     await expect(celula(page, 1, 3)).toHaveText('Em análise, com você');
     await expect(page.getByText('Você tem 1 cadastro em análise.')).toBeVisible();

@@ -16,8 +16,8 @@ import {
   simularArmazenamento,
 } from '../support/tela-do-parecer-dos-documentos';
 
-const ASSUMIR = /^Assumir o cadastro da linha 1,/;
-const ABRIR = /^Abrir o cadastro da linha 1,/;
+const ASSUMIR = /^Assumir o cadastro da inscrição 2027000001, Pessoa Candidata 1,/;
+const ABRIR = /^Abrir o cadastro da inscrição 2027000001, Pessoa Candidata 1,/;
 
 test.describe('Análise documental: assumir e abrir o cadastro', () => {
   test('mostra só modalidade e chamada até assumir, e depois abre o conteúdo', async ({ page }) => {

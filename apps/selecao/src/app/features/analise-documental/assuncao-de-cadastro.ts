@@ -12,7 +12,6 @@ export interface CadastroEmAssuncao {
   readonly local: LocalDaBancaDeAvaliacao;
   readonly avaliacaoId: string;
   readonly descricao: string;
-  readonly modalidadeEChamada: string;
 }
 
 export const TEXTO_DA_ATRIBUICAO_MUDOU = 'A atribuição deste cadastro mudou durante a operação.';

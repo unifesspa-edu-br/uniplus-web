@@ -162,8 +162,12 @@ describe('AnaliseDocumentalPage — atribuir e redistribuir', () => {
     await responder(fixture, http, cadastros(3), resumoDeQuemConduz());
 
     const escrito = textoDoDialogo(fixture);
-    expect(escrito).toContain('Linha 1: Ampla concorrência, chamada 1. Cadastro repetido.');
-    expect(escrito).toContain('Linha 3: Ampla concorrência, chamada 1. Não encontrado.');
+    expect(escrito).toContain(
+      'Inscrição 2027000001, Pessoa Candidata 1: Ampla concorrência, chamada 1. Cadastro repetido.',
+    );
+    expect(escrito).toContain(
+      'Inscrição 2027000003, Pessoa Candidata 3: Ampla concorrência, chamada 1. Não encontrado.',
+    );
     expect(escrito).toContain('Passa do limite.');
     expect(campoDaPessoa(fixture).value).toBe('d1');
     expect(campoDaPessoa(fixture).getAttribute('aria-invalid')).toBe('true');
@@ -172,7 +176,7 @@ describe('AnaliseDocumentalPage — atribuir e redistribuir', () => {
     expect(dialogo(fixture)?.contains(document.activeElement)).toBe(true);
   });
 
-  it('no 409, relê a lista e cita a linha que o cadastro passou a ter', async () => {
+  it('no 409, relê a lista e cita a pessoa do cadastro recusado', async () => {
     const fixture = await prontoParaEnviar();
     const mudou = {
       code: `${PREFIXO}.atribuicao_mudou`,
@@ -189,7 +193,7 @@ describe('AnaliseDocumentalPage — atribuir e redistribuir', () => {
 
     const escrito = textoDoDialogo(fixture);
     expect(escrito).toContain(
-      'Linha 1: Ampla concorrência, chamada 1. A atribuição deste cadastro mudou durante a operação.',
+      'Inscrição 2027000003, Pessoa Candidata 3: Ampla concorrência, chamada 1. A atribuição deste cadastro mudou durante a operação.',
     );
     expect(escrito).toContain('A lista de cadastros foi atualizada.');
     expect(escrito).toContain('Cadastros marcados: 1');

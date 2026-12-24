@@ -52,6 +52,21 @@ describe('página do cadastro', () => {
     expect(tela.texto()).not.toMatch(/CPF|undefined|null/);
   });
 
+  it.each([
+    [{}, 'Pessoa Candidata 1'],
+    [{ nome: undefined }, 'nome não disponível'],
+    [{ nome: null }, 'nome não disponível'],
+  ])('mostra no topo o número da inscrição e o nome: %o', async (parcial, nome) => {
+    tela = new TelaDoCadastro(CadastroDaBancaPage, () => cadastroAberto(parcial), [
+      { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+    ]);
+
+    await tela.abrir();
+
+    expect(tela.texto()).toContain('2027000001');
+    expect(tela.texto()).toContain(nome);
+  });
+
   it('sem o número da chamada na resposta, diz que ele não foi informado', async () => {
     const semNumero = () => cadastroAberto({ chamada: { id: 'c1' } });
     tela = new TelaDoCadastro(CadastroDaBancaPage, semNumero, [

@@ -49,20 +49,36 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     await assentar(fixture);
   }
 
-  it('identifica cada cadastro pela linha, com um nome de botão para cada uma', async () => {
+  it('identifica cada cadastro pelo número da inscrição e pelo nome, também no botão', async () => {
     const fixture = await abrirCom(http, [cadastro(), cadastro({ avaliacaoId: 'a2' })]);
 
-    expect(celulas(fixture, 'Cadastro')).toEqual(['Linha 1', 'Linha 2']);
+    expect(celulas(fixture, 'Cadastro')).toEqual([
+      'Inscrição 2027000001, Pessoa Candidata 1',
+      'Inscrição 2027000002, Pessoa Candidata 2',
+    ]);
     expect(celulas(fixture, 'Modalidade')[0]).toBe('Ampla concorrência');
     expect(celulas(fixture, 'Chamada')[0]).toBe('1');
     expect(botoes(fixture, 'Assumir').map((botao) => botao.getAttribute('aria-label'))).toEqual([
-      'Assumir o cadastro da linha 1, Ampla concorrência, chamada 1',
-      'Assumir o cadastro da linha 2, Ampla concorrência, chamada 1',
+      'Assumir o cadastro da inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência, chamada 1',
+      'Assumir o cadastro da inscrição 2027000002, Pessoa Candidata 2, Ampla concorrência, chamada 1',
     ]);
     expect(texto(fixture)).toContain('2 cadastros na página');
   });
 
-  it('diz a situação em texto e, a quem conduz, com quem o cadastro está', async () => {
+  it.each([
+    ['omitido', undefined],
+    ['nulo', null],
+  ])('com o nome %s, mostra o número e diz que o nome não está disponível', async (_, nome) => {
+    const semNome = cadastro({ nome });
+    const fixture = await abrirCom(http, [semNome, cadastro({ avaliacaoId: 'a2' })]);
+
+    expect(celulas(fixture, 'Cadastro')[0]).toBe('Inscrição 2027000001, nome não disponível');
+    expect(botoes(fixture, 'Assumir')[0].getAttribute('aria-label')).toBe(
+      'Assumir o cadastro da inscrição 2027000001, nome não disponível, Ampla concorrência, chamada 1',
+    );
+  });
+
+  it('diz a situação em texto e com quem o cadastro está', async () => {
     const emAnalise = { situacao: 'EM_ANALISE' } as const;
     const fixture = await abrirCom(http, [
       cadastro(),
@@ -100,7 +116,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
 
     expect(celulas(fixture, 'Chamada')).toEqual(['Não informada']);
     expect(botoes(fixture, 'Assumir')[0].getAttribute('aria-label')).toBe(
-      'Assumir o cadastro da linha 1, Ampla concorrência',
+      'Assumir o cadastro da inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência',
     );
     const filtros = (fixture.nativeElement as HTMLElement).querySelector('ui-filter-bar');
     expect(filtros?.textContent).toContain('Modalidade');
@@ -130,6 +146,36 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     expect(pedido.request.params.get('modalidade')).toBe('AC');
     expect(pedido.request.params.get('chamadaId')).toBe('c1');
     pedido.flush([]);
+  });
+
+  it('pede 20 por página e todos os cadastros; «Só os meus» vale também na página seguinte', async () => {
+    const fixture = await abrir();
+    const primeira = pedidoDaLista(http);
+    expect(primeira.request.params.get('limit')).toBe('20');
+    expect(primeira.request.params.has('atribuidaAMim')).toBe(false);
+    primeira.flush([cadastro()]);
+    pedidoDoResumo(http).flush(resumo());
+    await assentar(fixture);
+
+    await escolher(fixture, 3, 'meus');
+
+    const filtrado = pedidoDaLista(http);
+    expect(filtrado.request.params.get('atribuidaAMim')).toBe('true');
+    expect(filtrado.request.params.has('cursor')).toBe(false);
+    filtrado.flush([]);
+  });
+
+  it('a quem só avalia, mostra com quem está o cadastro de outra pessoa e não oferece abrir', async () => {
+    const fixture = await abrirCom(http, [
+      cadastro({
+        situacao: 'EM_ANALISE',
+        atribuidaA: { designacaoId: 'd', nome: 'Pessoa Exemplo' },
+      }),
+    ]);
+
+    expect(celulas(fixture, 'Situação')).toEqual(['Em análise, com Pessoa Exemplo']);
+    expect(celulas(fixture, 'Ações')).toEqual(['Sem ação']);
+    expect(texto(fixture)).not.toContain('Abrir');
   });
 
   it('sem filtro e sem cadastro, diz que a banca não tem cadastro', async () => {

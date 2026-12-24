@@ -7,7 +7,7 @@ import {
   type PedidoDeAtribuicaoDeCadastrosDto,
 } from '@uniplus/shared-data/selecao';
 
-import { MarcacaoDeCadastros, type CadastroMarcado } from './marcacao-de-cadastros';
+import type { CadastroMarcado } from './marcacao-de-cadastros';
 import type { OpcaoDeDestino } from './opcoes-de-destino';
 import { recusaDaAtribuicao } from './recusas-da-atribuicao';
 import { quantidadeDeCadastros } from './regras-para-assumir';
@@ -40,7 +40,6 @@ export function textoDaAtribuicao({ cadastros, destino }: PedidoDaAtribuicao): s
 @Injectable()
 export class AtribuicaoDeCadastros {
   private readonly api = inject(CadastrosDaBancaApi);
-  private readonly marcacao = inject(MarcacaoDeCadastros);
   readonly envio = new EnvioComDesfecho<PedidoDaAtribuicao, CadastrosAtribuidosDto>({
     chamar: (pedido, contexto) => this.api.atribuir(pedido.local, corpoDoPedido(pedido), contexto),
     identificar: identificacaoDoPedido,
@@ -50,13 +49,7 @@ export class AtribuicaoDeCadastros {
     recusaDaAtribuicao(this.envio.recusa(), (posicao) => this.cadastroNaPosicao(posicao)),
   );
 
-  /** A linha muda numa releitura: vale a atual, e a do envio para o cadastro que saiu da lista. */
   private cadastroNaPosicao(posicao: number): string | null {
-    const enviado = this.envio.enviado()?.cadastros[posicao];
-    if (!enviado) return null;
-    const atual = this.marcacao
-      .marcados()
-      .find((cadastro) => cadastro.avaliacaoId === enviado.avaliacaoId);
-    return (atual ?? enviado).descricao;
+    return this.envio.enviado()?.cadastros[posicao]?.descricao ?? null;
   }
 }

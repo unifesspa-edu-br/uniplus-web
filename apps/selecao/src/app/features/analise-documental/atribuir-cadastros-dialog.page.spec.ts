@@ -53,8 +53,8 @@ describe('AnaliseDocumentalPage — diálogo de atribuição', () => {
 
     const itens = dialogo(fixture)?.querySelectorAll('li') ?? [];
     expect(Array.from(itens, (item) => item.textContent?.trim())).toEqual([
-      'Linha 1: Ampla concorrência, chamada 1',
-      'Linha 3: Ampla concorrência, chamada 1',
+      'Inscrição 2027000001, Pessoa Candidata 1: Ampla concorrência, chamada 1',
+      'Inscrição 2027000003, Pessoa Candidata 3: Ampla concorrência, chamada 1',
     ]);
     expect(opcoes(fixture)).toEqual([
       'Escolha a pessoa',

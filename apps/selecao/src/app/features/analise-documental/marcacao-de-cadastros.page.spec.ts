@@ -66,8 +66,8 @@ describe('AnaliseDocumentalPage — marcação de quem conduz', () => {
     ]);
 
     expect(caixasDasLinhas(fixture).map((caixa) => caixa.getAttribute('aria-label'))).toEqual([
-      'Marcar o cadastro da linha 1, Ampla concorrência, chamada 1',
-      'Marcar o cadastro da linha 2, Ampla concorrência, chamada 1',
+      'Marcar o cadastro da inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência, chamada 1',
+      'Marcar o cadastro da inscrição 2027000002, Pessoa Candidata 2, Ampla concorrência, chamada 1',
     ]);
     expect(texto(fixture)).toContain(
       'atribuir os disponíveis ou redistribuir os que já estão em análise',

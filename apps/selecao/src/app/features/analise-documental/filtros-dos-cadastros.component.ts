@@ -35,13 +35,16 @@ export class FiltrosDosCadastrosComponent {
   protected readonly situacao = new FormControl<SituacaoDoCadastro | ''>('', { nonNullable: true });
   protected readonly modalidade = new FormControl('', { nonNullable: true });
   protected readonly chamada = new FormControl('', { nonNullable: true });
+  protected readonly atribuicoes = [{ value: 'meus', label: 'Só os meus' }];
+  protected readonly atribuicao = new FormControl('', { nonNullable: true });
 
   constructor() {
     effect(() => {
-      const { situacao, modalidade, chamadaId } = this.filtro();
+      const { situacao, modalidade, chamadaId, atribuidaAMim } = this.filtro();
       this.situacao.setValue(situacao ?? '', { emitEvent: false });
       this.modalidade.setValue(modalidade ?? '', { emitEvent: false });
       this.chamada.setValue(chamadaId ?? '', { emitEvent: false });
+      this.atribuicao.setValue(atribuidaAMim ? 'meus' : '', { emitEvent: false });
     });
   }
 
@@ -55,5 +58,9 @@ export class FiltrosDosCadastrosComponent {
 
   protected escolherChamada(): void {
     this.filtroMudou.emit({ chamadaId: this.chamada.value || null });
+  }
+
+  protected escolherAtribuicao(): void {
+    this.filtroMudou.emit({ atribuidaAMim: this.atribuicao.value ? true : null });
   }
 }

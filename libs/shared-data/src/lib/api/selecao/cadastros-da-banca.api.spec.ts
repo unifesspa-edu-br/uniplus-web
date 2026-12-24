@@ -21,7 +21,7 @@ import { SELECAO_BASE_PATH } from './tokens';
 
 const LOCAL = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
 const BANCA = '/api/selecao/processos-seletivos/p/fases/f/etapas/e/bancas/b';
-const SEM_FILTRO = { situacao: null, modalidade: null, chamadaId: null };
+const SEM_FILTRO = { situacao: null, modalidade: null, chamadaId: null, atribuidaAMim: null };
 
 describe('leituras dos cadastros da banca', () => {
   it('a lista pede a rota da banca, o tipo de conteúdo próprio e o total', () => {
@@ -37,14 +37,19 @@ describe('leituras dos cadastros da banca', () => {
   });
 
   it('a lista envia só os filtros escolhidos, com o cursor da navegação', () => {
-    const filtro = { situacao: 'DISPONIVEL', modalidade: 'AC', chamadaId: 'c' } as const;
+    const filtro = {
+      situacao: 'DISPONIVEL',
+      modalidade: 'AC',
+      chamadaId: 'c',
+      atribuidaAMim: true,
+    } as const;
     const pedido = cadastrosDaBancaRequest('', LOCAL, filtro, {
       cursor: 'seguinte' as never,
       direction: 'next',
     });
 
     expect(pedido.params?.toString()).toBe(
-      'situacao=DISPONIVEL&modalidade=AC&chamadaId=c&cursor=seguinte&direction=next&include_total=true',
+      'situacao=DISPONIVEL&modalidade=AC&chamadaId=c&atribuidaAMim=true&cursor=seguinte&direction=next&include_total=true',
     );
   });
 

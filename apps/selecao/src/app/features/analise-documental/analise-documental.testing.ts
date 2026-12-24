@@ -43,8 +43,11 @@ export interface Montagem {
 }
 
 export function cadastro(parcial: Partial<CadastroDaBancaDto> = {}): CadastroDaBancaDto {
+  const ordem = Number((parcial.avaliacaoId ?? 'a1').replace(/\D/g, ''));
   return {
     avaliacaoId: 'a1',
+    numeroInscricao: String(2027000000 + ordem),
+    nome: `Pessoa Candidata ${ordem}`,
     modalidade: { codigo: 'AC', nome: 'Ampla concorrência' },
     chamada: { id: 'c1', numero: 1 },
     situacao: 'DISPONIVEL',

@@ -32,12 +32,18 @@ export const CHAMADA_1: RegrasDaChamadaDto = {
 
 export const CHAMADA_2: RegrasDaChamadaDto = { ...CHAMADA_1, id: 'c2', numero: 2 };
 
+export function numeroDaInscricao(numeroDaLinha: number): string {
+  return String(2027000000 + numeroDaLinha);
+}
+
 export function cadastroDaBanca(
   numeroDaLinha: number,
   parcial: Partial<CadastroDaBancaDto> = {},
 ): CadastroDaBancaDto {
   return {
     avaliacaoId: `00000000-0000-4000-8000-00000000d0${String(numeroDaLinha).padStart(2, '0')}`,
+    numeroInscricao: numeroDaInscricao(numeroDaLinha),
+    nome: `Pessoa Candidata ${numeroDaLinha}`,
     modalidade: AMPLA,
     chamada: { id: 'c1', numero: 1 },
     situacao: 'DISPONIVEL',

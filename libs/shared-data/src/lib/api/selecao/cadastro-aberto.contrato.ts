@@ -108,7 +108,7 @@ export interface ItemDeConferenciaDto {
 }
 
 export interface CadastroAbertoDto extends Omit<CadastroDaBancaDto, 'atribuidaA'> {
-  /** Só vem para quem conduz a banca. */
+  /** Ausente enquanto o cadastro está disponível. */
   readonly atribuidaA?: NonNullable<CadastroDaBancaDto['atribuidaA']>;
   /** Ausente quando a pessoa convocada não enviou nada. */
   readonly enviadoEm?: string;
