@@ -4,7 +4,7 @@ import type {
   DocumentoDaConfiguracaoPropriedadesDoRecurso,
   DocumentoDaConfiguracaoRecursoDaEtapa,
 } from '@uniplus/shared-data/selecao';
-import { novaChave } from '../../shared/chaves/chave-local';
+import { novaChave } from '@uniplus/shared-utils';
 import { chavesDoDocumento, chavesTomadas, type ReservasDeChaves } from '../chaves-tomadas';
 import { naFase } from './fases-do-cronograma.edicao';
 import { naEtapa } from './na-etapa';

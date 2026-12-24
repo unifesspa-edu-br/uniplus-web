@@ -1,7 +1,7 @@
 const TAMANHO_MAXIMO_DA_CHAVE = 64;
 const FORMATO_DA_CHAVE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 
-/** A parte nova de um documento da configuração que recebe chave. */
+/** A parte nova, de um documento da configuração ou de uma lista de um cadastro, que recebe chave. */
 export interface PedidoDeChave {
   /** O prefixo da parte: `fase`, `etapa`, `item`, `nivel`, `banca` ou `exigencia`. */
   readonly tipo: string;

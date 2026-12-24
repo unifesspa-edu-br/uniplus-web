@@ -7,7 +7,7 @@ import type {
   DocumentoDaConfiguracaoFormulario,
   DocumentoDaConfiguracaoItemDeConferencia,
 } from '@uniplus/shared-data/selecao';
-import { novaChave } from '../../shared/chaves/chave-local';
+import { novaChave } from '@uniplus/shared-utils';
 import { chavesDoDocumento, chavesTomadas, type ReservasDeChaves } from '../chaves-tomadas';
 import { comCampo } from './secao-do-documento';
 

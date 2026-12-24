@@ -1,6 +1,6 @@
 import type { FormGroup } from '@angular/forms';
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
-import { novaChave } from '../../shared/chaves/chave-local';
+import { novaChave } from '@uniplus/shared-utils';
 import type { EtapaForm } from './cronograma-form';
 import type { EdicaoDaEtapa } from './servicos/edicao-da-etapa.service';
 
