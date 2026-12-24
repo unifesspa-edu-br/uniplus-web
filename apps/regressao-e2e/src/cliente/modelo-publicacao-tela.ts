@@ -2,7 +2,7 @@ import { entrarPelaTela } from './entrada-tela';
 import { PRAZO_DISPONIBILIDADE_ARQUIVO_MS } from './prazos';
 import { CAMINHO_PDF_TESTE } from '../dados/carregar-cenarios';
 import * as fs from 'node:fs';
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type { TipoModelo } from './modelo-publicacao-dados';
 
 const REGIAO_MODELO = 'Modelo guardado na publicação';
@@ -57,7 +57,8 @@ async function baixarModelo(page: Page, guardado: ReturnType<Page['locator']>): 
   const download = page.waitForEvent('download');
   await link.click();
   const arquivo = await download;
-  const caminho = await arquivo.path();
+  const caminho = test.info().outputPath('modelo-baixado.pdf');
+  await arquivo.saveAs(caminho);
   expect(fs.readFileSync(caminho).equals(fs.readFileSync(CAMINHO_PDF_TESTE))).toBe(true);
 }
 
