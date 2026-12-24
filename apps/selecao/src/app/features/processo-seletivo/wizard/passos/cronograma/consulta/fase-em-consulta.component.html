@@ -88,6 +88,10 @@
         <ui-valor-em-consulta rotulo="Nome" [valor]="etapa.nome" />
         <ui-valor-em-consulta rotulo="Tipo" [valor]="etapa.tipo" />
         <ui-valor-em-consulta rotulo="Caráter" [valor]="etapa.carater" />
+        <ui-valor-em-consulta
+          [rotulo]="nome.unidadeDasBancasId"
+          [valor]="unidadeDasBancas(linha.grupo)"
+        />
         @if (etapa.peso !== null) {
           <ui-valor-em-consulta rotulo="Peso" [valor]="etapa.peso" />
         }

@@ -22,6 +22,7 @@ import { percentualDaFracao } from '../itens-de-avaliacao';
 import { regraDoDto } from '../homologacao/regra-de-homologacao-contrato';
 import { comoInteiro, comoTexto } from './campos-lidos';
 import { bancaDaEtapaDe, bancaRequeridaDe } from './hidratacao-das-bancas';
+import type { UnidadeGravada } from '../unidades-do-cadastro';
 
 /**
  * Projeta o cronograma, as etapas pontuadas e a convenção de contagem.
@@ -364,4 +365,15 @@ function recursoDaEtapaDe(recurso: RecursoDaEtapaDoDto): RecursoDaEtapa {
     ...parametrosELeituraDe(recurso.parametros),
     procedimentos: procedimentosDe(recurso.procedimentos),
   };
+}
+
+/** A cópia da unidade das bancas que o processo gravou em cada etapa, pelo id dela. */
+export function unidadesDasBancasDe(
+  dto: ProcessoSeletivoDto | null,
+): ReadonlyMap<string, UnidadeGravada> {
+  return new Map(
+    (dto?.etapas ?? []).flatMap(({ id, unidadeDasBancas }) =>
+      unidadeDasBancas ? [[id, unidadeDasBancas] as const] : [],
+    ),
+  );
 }

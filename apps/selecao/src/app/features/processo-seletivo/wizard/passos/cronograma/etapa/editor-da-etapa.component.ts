@@ -22,6 +22,7 @@ import { CabecalhoDaEtapaComponent } from './cabecalho-da-etapa.component';
 import { JanelaDaEtapaComponent } from './janela-da-etapa.component';
 import { PublicacoesDaEtapaComponent } from './publicacoes-da-etapa.component';
 import { RecursosDaEtapaComponent } from './recursos-da-etapa.component';
+import { UnidadeDasBancasDaEtapaComponent } from './unidade-das-bancas-da-etapa.component';
 
 @Component({
   selector: 'sel-editor-da-etapa',
@@ -36,6 +37,7 @@ import { RecursosDaEtapaComponent } from './recursos-da-etapa.component';
     RecursosDaEtapaComponent,
     ItensDeAvaliacaoDaEtapaComponent,
     RecusasDoCampoComponent,
+    UnidadeDasBancasDaEtapaComponent,
   ],
   templateUrl: './editor-da-etapa.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

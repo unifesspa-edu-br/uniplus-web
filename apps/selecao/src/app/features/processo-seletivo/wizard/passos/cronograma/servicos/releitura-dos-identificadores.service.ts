@@ -3,6 +3,7 @@ import { isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import { ProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import { firstValueFrom } from 'rxjs';
+import { registrarUnidadesDasBancas } from '../../../leituras-do-servidor';
 import type { WizardDraft } from '../../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
 import { cronogramaDe, etapasDe } from '../../../shared/hidratacao/hidratacao-do-cronograma';
@@ -96,6 +97,7 @@ export class ReleituraDosIdentificadores {
       this.erroDeReleitura.set(this.problemI18n.mensagemDaFalha(detalhe));
       return 'falha';
     }
+    registrarUnidadesDasBancas(this.store, detalhe.data);
     if (escopo === 'fases') return this.mostrarFases(cronogramaDe(detalhe.data).fases);
     return this.mostrarEtapas(etapasDe(detalhe.data));
   }

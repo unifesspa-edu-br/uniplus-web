@@ -27,6 +27,7 @@ export type CampoDaEtapa =
   | 'regraConsolidacao'
   | 'itensDeAvaliacao'
   | 'escalaDeAtendimento'
+  | 'unidadeDasBancasId'
   | 'bancas';
 
 /** Um campo de um item da lista, na chave `itensDeAvaliacao.2.rotulo`. */
@@ -58,6 +59,7 @@ const CAMPOS_DA_ETAPA: ReadonlyMap<string, CampoDaEtapa> = new Map(
       'regraConsolidacao',
       'itensDeAvaliacao',
       'escalaDeAtendimento',
+      'unidadeDasBancasId',
     ] as const
   ).map((campo) => [campo.toLowerCase(), campo]),
 );
@@ -169,6 +171,7 @@ const TEM_CONTROLE: Readonly<Record<CampoDaEtapa, (tela: EtapaNaTela) => boolean
   regraConsolidacao: ({ humana }) => humana,
   passoDoLancamento: ({ humana, etapa }) => humana && !escalaVale(etapa),
   escalaDeAtendimento: ({ humana, etapa }) => humana && (etapa.itensDeAvaliacao ?? []).length > 0,
+  unidadeDasBancasId: () => true,
   bancas: () => true,
 };
 

@@ -1,4 +1,5 @@
 import { provaPresencialDe } from './shared/hidratacao/hidratacao-da-prova-presencial';
+import { unidadesDasBancasDe } from './shared/hidratacao/hidratacao-do-cronograma';
 import { reiniciarAuxiliaresDosPassos } from './reiniciar-auxiliares-dos-passos';
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import type { DocumentoAPublicarDto, ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
@@ -75,6 +76,9 @@ export class ProcessoSeletivoStore {
   readonly fasesGravadas = linkedSignal<ReadonlySet<string>>(
     () =>
       new Set((this.remoteSnapshot()?.cronogramaFases ?? []).map((fase) => fase.tipoFase.origemId)),
+  );
+  readonly unidadesDasBancasGravadas = linkedSignal(() =>
+    unidadesDasBancasDe(this.remoteSnapshot()),
   );
   /** Oferta lida do servidor, inclusive após a gravação das vagas. */
   readonly oferta = new OfertaNoServidor();

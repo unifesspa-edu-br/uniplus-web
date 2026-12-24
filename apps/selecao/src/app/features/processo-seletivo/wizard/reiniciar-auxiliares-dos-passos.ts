@@ -4,6 +4,7 @@ export function reiniciarAuxiliaresDosPassos(store: ProcessoSeletivoStore): void
   store.remoteSnapshot.set(null);
   store.algoritmoGravado.set(false);
   store.fasesGravadas.set(new Set());
+  store.unidadesDasBancasGravadas.set(new Map());
   store.oferta.reiniciar();
   store.opcoesDeCursoGravadas.set(null);
   reiniciarDeclaradosNoServidor(store);
