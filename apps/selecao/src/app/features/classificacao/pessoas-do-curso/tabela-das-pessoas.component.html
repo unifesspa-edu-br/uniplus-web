@@ -1,0 +1,84 @@
+<div class="table-responsive" role="region" tabindex="0" [attr.aria-label]="titulo()">
+  <table>
+    <caption class="sr-only">
+      {{
+        titulo()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Posição</th>
+        <th scope="col">Inscrição</th>
+        @if (colunas().nome) {
+          <th scope="col">Nome</th>
+        }
+        <th scope="col" class="table-responsive__num">Nota final</th>
+        <th scope="col">Opção</th>
+        <th scope="col">Situação</th>
+        @if (colunas().modalidade) {
+          <th scope="col">Modalidades em que concorre</th>
+          <th scope="col">Vaga ocupada</th>
+          <th scope="col">{{ colunas().tituloDaEspera }}</th>
+          <th scope="col">Desempate</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track linha.id) {
+        <tr>
+          <td data-label="Posição">
+            {{ linha.posicao }}
+            @if (linha.empate) {
+              <small class="pessoas__detalhe">{{ linha.empate }}</small>
+            }
+          </td>
+          <th scope="row" data-label="Inscrição">{{ linha.numeroInscricao }}</th>
+          @if (colunas().nome) {
+            <td data-label="Nome">{{ linha.nome }}</td>
+          }
+          <td data-label="Nota final" class="table-responsive__num">
+            {{ linha.nota }}
+            @if (linha.notaSemAcrescimo) {
+              <small class="pessoas__detalhe">Sem o acréscimo: {{ linha.notaSemAcrescimo }}</small>
+            }
+          </td>
+          <td data-label="Opção">{{ linha.opcao }}</td>
+          <td data-label="Situação">
+            {{ linha.situacao }}
+            @for (eliminacao of linha.eliminacoes; track eliminacao) {
+              <small class="pessoas__detalhe">{{ eliminacao }}</small>
+            }
+          </td>
+          @if (colunas().modalidade) {
+            <td data-label="Modalidades em que concorre">
+              <ul class="pessoas__itens">
+                @for (modalidade of linha.modalidades; track modalidade) {
+                  <li>{{ modalidade }}</li>
+                }
+              </ul>
+            </td>
+            <td data-label="Vaga ocupada">{{ linha.vaga ?? 'Nenhuma' }}</td>
+            <td [attr.data-label]="colunas().tituloDaEspera">
+              <ul class="pessoas__itens">
+                @for (colocacao of linha.colocacoes; track colocacao) {
+                  <li>{{ colocacao }}</li>
+                } @empty {
+                  <li>{{ colunas().semNaEspera }}</li>
+                }
+              </ul>
+            </td>
+            <td data-label="Desempate">
+              <ul class="pessoas__itens">
+                @for (desempate of linha.desempate; track desempate) {
+                  <li>{{ desempate }}</li>
+                } @empty {
+                  <li>Nenhum</li>
+                }
+              </ul>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

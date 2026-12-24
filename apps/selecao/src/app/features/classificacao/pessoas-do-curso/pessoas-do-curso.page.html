@@ -1,0 +1,96 @@
+<ui-page-header
+  heading="Pessoas do curso na classificação"
+  description="Classificação geral, lista por modalidade, lista de espera, eliminados e vagas remanejadas, conforme os filtros."
+>
+  <div uiPageActions>
+    <a class="btn btn--tertiary" routerLink="../../../..">Voltar aos cálculos do item</a>
+  </div>
+</ui-page-header>
+
+<ui-estado-da-leitura
+  [leitura]="leituraDoCalculo"
+  naoEncontrada="Cálculo não encontrado ou sem permissão neste processo"
+/>
+
+@if (curso(); as curso) {
+<h2 class="u-h4" id="pessoas-titulo" tabindex="-1">
+  {{ curso.nome ?? 'Curso fora deste cálculo' }} — cálculo nº {{ curso.numeroDoCalculo }}
+</h2>
+@if (!curso.vigente) {
+<ui-alert variant="warning" heading="Este não é o cálculo vigente do item">
+  Para conferir o resultado atual, volte aos cálculos e abra o vigente.
+</ui-alert>
+} @if (avisos().length > 0) {
+<ui-alert variant="info" heading="Dados que a sua conta não vê">
+  @for (aviso of avisos(); track aviso) {
+  <p>{{ aviso }}</p>
+  }
+</ui-alert>
+}
+
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar as situações"
+  [leitura]="leituraDasSituacoes.falha"
+/>
+<sel-filtros-das-pessoas
+  [situacoesNoCurso]="vocabulario.situacoes()"
+  [filtros]="filtros()"
+  [modalidades]="curso.modalidades"
+  [podeVerModalidade]="curso.podeVerModalidade"
+  (filtrar)="filtrar($event)"
+/>
+
+<p role="status">{{ anuncio() }}</p>
+
+@switch (vista()) { @case ('recusada') {
+<ui-alert variant="danger" heading="Não é possível consultar as pessoas">
+  <ui-recusa-do-campo [recusas]="recusas()" />
+</ui-alert>
+} @case ('nao-encontrado') {
+<ui-alert variant="danger" heading="Curso não encontrado">
+  O curso não faz parte deste cálculo ou não está disponível para você.
+</ui-alert>
+} @case ('sem-acesso') {
+<ui-alert variant="danger" heading="Sem permissão para esta consulta">
+  A sua conta não pode consultar as pessoas com este filtro.
+</ui-alert>
+} @case ('lista') { @if (lista.recomecou()) {
+<ui-alert variant="info" heading="A lista voltou à primeira página">
+  A página que você abriu não existe mais, porque a lista mudou.
+</ui-alert>
+}
+<ui-falha-de-leitura titulo="Não foi possível carregar as pessoas" [leitura]="leitura" />
+<div
+  [attr.aria-busy]="lista.carregando() ? 'true' : null"
+  [attr.inert]="lista.carregando() ? '' : null"
+>
+  @if (linhas().length > 0) {
+  <sel-tabela-das-pessoas
+    [linhas]="linhas()"
+    [colunas]="colunas()"
+    [titulo]="'Pessoas do curso ' + curso.nome"
+  />
+  } @else if (lista.situacao().estado === 'lido') { @if (lista.ficouSemLinhas()) {
+  <ui-alert variant="info" heading="Esta página ficou sem pessoas">
+    A lista mudou depois que você a abriu.
+    <button type="button" class="btn btn--tertiary" (click)="voltarAoInicio()">
+      Voltar à primeira página
+    </button>
+  </ui-alert>
+  } @else {
+  <ui-empty-state [level]="3" heading="Nenhuma pessoa com estes filtros." />
+  } }
+</div>
+@if (linhas().length > 0 || lista.ficouSemLinhas() || lista.situacao().estado === 'falha') {
+<ui-list-footer
+  navigationLabel="Paginação das pessoas do curso"
+  [pageSizeOptions]="opcoesLimite"
+  [pageSize]="lista.limite()"
+  (pageSizeChange)="aoTrocarLimite($event)"
+  [hasRows]="true"
+  [hasPrevious]="lista.cursores().anterior !== null"
+  [hasNext]="lista.cursores().proximo !== null"
+  (previous)="lista.paginaAnterior()"
+  (next)="lista.proximaPagina()"
+/>
+} } } }

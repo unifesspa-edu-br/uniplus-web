@@ -21,6 +21,11 @@
           <ng-template uiDado [rotulo]="dado.rotulo" [valor]="dado.valor" />
         }
       </ui-lista-de-dados>
+      <p>
+        <a [routerLink]="['calculos', calculo().id, 'cursos', curso.ofertaCursoOrigemId]">
+          Ver as pessoas do curso {{ curso.nome }}
+        </a>
+      </p>
       @if (curso.empatesSemCriterio > 0) {
         <p>Empates que nenhum critério do edital resolveu: {{ curso.empatesSemCriterio }}.</p>
       }

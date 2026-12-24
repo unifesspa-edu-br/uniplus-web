@@ -1,0 +1,15 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* Sem isso, o host encolheria abaixo do conteúdo e cortaria a tabela. */
+  flex-shrink: 0;
+}
+.pessoas__itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pessoas__detalhe {
+  display: block;
+}
