@@ -184,6 +184,8 @@ const CATALOGOS: readonly CatalogoMockado[] = [
   ['configuracao/dados-candidato', []],
   ['publicacoes/tipos-ato', TIPOS_ATO],
   ['selecao/motivos-de-decisao', []],
+  ['selecao/fundamentos-isencao', []],
+  ['selecao/vocabularios/subclassificacoes-analise-documental', []],
   ...OPCOES_DO_RECURSO,
   TIPOS_DE_DECISAO_DA_API,
   ...VOCABULARIOS_DA_COMPROVACAO,

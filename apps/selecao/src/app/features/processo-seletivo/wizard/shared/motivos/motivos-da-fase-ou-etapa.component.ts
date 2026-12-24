@@ -1,3 +1,4 @@
+import { SUBCLASSIFICACOES_DOS_MOTIVOS } from '@uniplus/shared-data/selecao';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -91,7 +92,11 @@ export class MotivosDaFaseOuEtapaComponent {
 
   private readonly injector = inject(Injector);
   private readonly vocabulario = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
-  protected readonly detalheDoMotivo = detalheDoMotivo;
+  private readonly subclassificacoes = inject(SUBCLASSIFICACOES_DOS_MOTIVOS);
+  private readonly nomeDaSubclassificacao = (tipo: string, codigo: string): string =>
+    this.subclassificacoes.rotulo(tipo, codigo);
+  protected readonly detalheDoMotivo = (motivo: MotivoOferecido): string =>
+    detalheDoMotivo(motivo, this.nomeDaSubclassificacao);
 
   protected readonly emConsulta = computed(() => this.modo() === 'consulta');
   protected readonly bloqueio = bloqueioComMotivo([
@@ -151,7 +156,9 @@ export class MotivosDaFaseOuEtapaComponent {
       new Map(
         this.grupos().map((grupo) => [
           grupo.tipoDeDecisaoCodigo,
-          grupo.motivos.filter((motivo) => motivo.escolhido).map(textoDoMotivoLido),
+          grupo.motivos
+            .filter((motivo) => motivo.escolhido)
+            .map((motivo) => textoDoMotivoLido(motivo, this.nomeDaSubclassificacao)),
         ]),
       ),
   );

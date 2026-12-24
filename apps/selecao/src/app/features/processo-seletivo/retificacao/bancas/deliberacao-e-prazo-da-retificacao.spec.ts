@@ -23,6 +23,7 @@ import {
   leituraComFaseEmAndamento,
 } from './controles-da-retificacao.testing';
 import { fornecerVocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.testing';
+import { provideSubclassificacoesDosMotivos } from '../../wizard/shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 const documento = {
   formato: 'uniplus.selecao.configuracao',
@@ -118,6 +119,7 @@ function prepararProvedores() {
       RetificacaoEmEdicao,
       leituraComFaseEmAndamento(),
       provideTiposDeDecisaoDaApi(),
+      provideSubclassificacoesDosMotivos(),
       { provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } },
       catalogoDeBancas(),
       catalogoDeConsequencias(),

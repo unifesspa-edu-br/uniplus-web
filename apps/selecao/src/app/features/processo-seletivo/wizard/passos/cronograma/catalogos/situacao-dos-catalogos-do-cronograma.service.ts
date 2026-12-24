@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '@uniplus/shared-data/configuracao';
+import { SUBCLASSIFICACOES_DOS_MOTIVOS } from '@uniplus/shared-data/selecao';
 import { acompanharLeitura, destinoAcessivel } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
@@ -45,6 +46,7 @@ export class SituacaoDosCatalogosDoCronograma {
   private readonly tiposDeDecisao = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
   private readonly unidades = inject(CatalogoDeUnidadesDoCadastro);
   private readonly motivos = inject(CatalogoDeMotivos);
+  private readonly subclassificacoes = inject(SUBCLASSIFICACOES_DOS_MOTIVOS);
   private readonly formatos = inject(CatalogoDosFormatosPermitidos);
 
   private readonly exigidosNestaTela = computed(() =>
@@ -112,6 +114,7 @@ export class SituacaoDosCatalogosDoCronograma {
     this.formatos.carregar();
     this.unidades.carregar();
     this.motivos.carregar();
+    this.subclassificacoes.carregar();
     this.exigidos.forEach((catalogo) => catalogo.carregar());
     if (!this.store.emConsulta()) this.carregarDaEdicao();
   }
@@ -120,6 +123,7 @@ export class SituacaoDosCatalogosDoCronograma {
   recarregar(): void {
     this.unidades.recarregar();
     this.motivos.recarregar();
+    this.subclassificacoes.recarregar();
     this.exigidos.forEach((catalogo) => catalogo.recarregar());
     if (!this.store.emConsulta()) this.recarregarDaEdicao();
   }

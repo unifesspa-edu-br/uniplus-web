@@ -102,7 +102,13 @@ export const PROVEDORES_DE_CATALOGO_VAZIO: readonly Provider[] = [
   { provide: VocabulariosDaComprovacaoApi, useValue: vocabulariosDaComprovacaoStub },
   { provide: VocabulariosDoPrazoEDaValidadeApi, useValue: vocabulariosDoPrazoEDaValidadeStub },
   { provide: TiposAtoApi, useValue: catalogoVazioStub },
-  { provide: MotivosDeDecisaoApi, useValue: catalogoVazioStub },
+  {
+    provide: MotivosDeDecisaoApi,
+    useValue: {
+      ...catalogoVazioStub,
+      listarSubclassificacoesDaAnaliseDocumental: catalogoVazioStub.listar,
+    },
+  },
   { provide: MotivosDoProcessoApi, useValue: catalogoVazioStub },
   { provide: OpcoesDoRecursoApi, useValue: opcoesDoRecursoApiStub },
   { provide: AtosApi, useValue: { obter: () => NEVER } },

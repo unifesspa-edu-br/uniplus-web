@@ -8,6 +8,7 @@ import { MotivosDaFaseOuEtapaComponent } from './motivos-da-fase-ou-etapa.compon
 import type { RecusaDaEscolha } from './escolha-dos-motivos';
 import type { FaseOuEtapaDoMotivo, MotivoNoDocumento } from './motivo-no-documento';
 import { FASE_DA_INSCRICAO, umMotivoDoCadastro } from './motivos.testing';
+import { provideSubclassificacoesDosMotivos } from './subclassificacoes-dos-motivos-da-api.testing';
 
 export type FixtureDosMotivos = ComponentFixture<MotivosDaFaseOuEtapaComponent>;
 
@@ -65,7 +66,7 @@ export async function montarMotivos(
   entradas: Partial<EntradasDosMotivos> = {},
   fornecedores: readonly Provider[] = [],
 ): Promise<FixtureDosMotivos> {
-  const padroes = [provideTiposDeDecisaoDaApi()];
+  const padroes = [provideTiposDeDecisaoDaApi(), provideSubclassificacoesDosMotivos()];
   TestBed.configureTestingModule({ providers: [...padroes, ...fornecedores] });
   const fixture = TestBed.createComponent(MotivosDaFaseOuEtapaComponent);
   document.body.appendChild(fixture.nativeElement);
