@@ -2154,6 +2154,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/vocabularios/subclassificacoes-analise-documental": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarSubclassificacoesDaAnaliseDocumental"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/vocabularios/criterios-votacao": {
         readonly parameters: {
             readonly query?: never;
@@ -3482,7 +3498,7 @@ export interface components {
             readonly descricao: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly sentido: components["schemas"]["SentidoDoMotivoCodigo"];
-            readonly subclassificacao?: null | components["schemas"]["FundamentoIsencaoCodigo"];
+            readonly subclassificacao?: null | components["schemas"]["FundamentoIsencaoCodigo"] | components["schemas"]["SubclassificacaoDaAnaliseDocumentalCodigo"];
         };
         readonly CriarObrigatoriedadeLegalCommand: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -9855,6 +9871,15 @@ export interface components {
          * @enum {string}
          */
         readonly StatusBaseLegalCodigo: StatusBaseLegalCodigo;
+        readonly SubclassificacaoDaAnaliseDocumental: {
+            readonly codigo: components["schemas"]["SubclassificacaoDaAnaliseDocumentalCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `SEM_ENVIO`: Falta de envio dos documentos — Motivo de quem não envia os documentos no prazo.
+         * @enum {string}
+         */
+        readonly SubclassificacaoDaAnaliseDocumentalCodigo: SubclassificacaoDaAnaliseDocumentalCodigo;
         readonly SubstituicaoDaPublicacaoDto: {
             /**
              * Format: uuid
@@ -15671,7 +15696,7 @@ export interface operations {
         readonly parameters: {
             readonly query?: {
                 readonly tipo?: components["schemas"]["TipoMotivoDeDecisaoCodigo"];
-                readonly subclassificacao?: components["schemas"]["FundamentoIsencaoCodigo"];
+                readonly subclassificacao?: components["schemas"]["FundamentoIsencaoCodigo"] | components["schemas"]["SubclassificacaoDaAnaliseDocumentalCodigo"];
                 readonly apenasAtivos?: boolean;
                 /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
                 readonly cursor?: string;
@@ -22478,6 +22503,35 @@ export interface operations {
             };
         };
     };
+    readonly ListarSubclassificacoesDaAnaliseDocumental: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.subclassificacao-analise-documental.v1+json": readonly components["schemas"]["SubclassificacaoDaAnaliseDocumental"][];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarCriteriosDeVotacao: {
         readonly parameters: {
             readonly query?: never;
@@ -23678,6 +23732,9 @@ export enum StatusArquivoEnviadoCodigo {
 export enum StatusBaseLegalCodigo {
     PENDENTE = "PENDENTE",
     RESOLVIDO = "RESOLVIDO"
+}
+export enum SubclassificacaoDaAnaliseDocumentalCodigo {
+    SEM_ENVIO = "SEM_ENVIO"
 }
 export enum SugestaoDaHomologacaoCodigo {
     DEFERIR = "DEFERIR",

@@ -31,9 +31,73 @@ export interface paths {
             readonly path?: never;
             readonly cookie?: never;
         };
-        readonly get?: never;
+        readonly get: operations["ListarChamadas"];
         readonly put?: never;
         readonly post: operations["PublicarChamada"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/proposta": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterPropostaDaChamada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/proposta/convocados": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarConvocadosDaProposta"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterChamada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/convocacoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarConvocacoesDaChamada"];
+        readonly put?: never;
+        readonly post?: never;
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -60,6 +124,44 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        readonly AdiamentoDaChamadaDto: {
+            /** Format: date-time */
+            readonly fimAnterior: string;
+            /** Format: date-time */
+            readonly fimNovo: string;
+            readonly motivo: string;
+            /** Format: date-time */
+            readonly adiadoEm: string;
+        };
+        readonly ChamadaDetalhadaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: int32 */
+            readonly numero: number;
+            /** Format: date-time */
+            readonly dataPublicacao: string;
+            /** Format: date-time */
+            readonly inicioDoEnvio: string;
+            /** Format: date-time */
+            readonly fimDoEnvio: string;
+            /** Format: int32 */
+            readonly totalDeConvocados: number;
+            readonly adiamentos: readonly components["schemas"]["AdiamentoDaChamadaDto"][];
+        };
+        readonly ChamadaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: int32 */
+            readonly numero: number;
+            /** Format: date-time */
+            readonly dataPublicacao: string;
+            /** Format: date-time */
+            readonly inicioDoEnvio: string;
+            /** Format: date-time */
+            readonly fimDoEnvio: string;
+            /** Format: int32 */
+            readonly totalDeConvocados: number;
+        };
         readonly ChamadaProrrogadaDto: {
             /** Format: uuid */
             readonly chamadaId: string;
@@ -88,13 +190,70 @@ export interface components {
             /** Format: int32 */
             readonly totalDeConvocados: number;
         };
-        readonly ConvocadoRequest: {
-            readonly numeroInscricao: string;
+        readonly ConvocacaoDaChamadaDto: {
             /** Format: uuid */
-            readonly ofertaCursoId: string;
-            readonly modalidadeCodigo: string;
+            readonly id: string;
+            readonly numeroInscricao: string;
+            readonly curso: components["schemas"]["CursoDaConvocacaoDto"];
+            readonly modalidadeCodigo?: null | string;
+            readonly modalidadeNome?: null | string;
             /** Format: int32 */
             readonly posicao: number;
+            readonly situacao: components["schemas"]["StatusConvocacao"];
+            readonly tipo: components["schemas"]["TipoDaConvocacao"];
+        };
+        readonly ConvocadoDaPropostaDto: {
+            readonly numeroInscricao?: string;
+            readonly nome?: null | string;
+            readonly cpfMascarado?: null | string;
+            readonly notaFinal?: string;
+            /** Format: int32 */
+            readonly ordemDeClassificacao?: number;
+            /** Format: int32 */
+            readonly ordemDePreenchimento?: number;
+            readonly modalidadeDaConvocacao?: null | components["schemas"]["ModalidadeDaPropostaDto"];
+            readonly modalidadeDaVaga?: null | components["schemas"]["ModalidadeDaPropostaDto"];
+            readonly modalidadesConcorridas?: null | readonly components["schemas"]["ModalidadeDaPropostaDto"][];
+            readonly tipo?: components["schemas"]["TipoDaConvocacao"];
+            readonly solicitouFada?: null | boolean;
+        };
+        readonly ConvocadosDaPropostaDto: {
+            readonly resumoDaProposta: string;
+            readonly convocados: readonly components["schemas"]["ConvocadoDaPropostaDto"][];
+        };
+        readonly ConvocadosNaModalidadeDto: {
+            readonly modalidadeCodigo: string;
+            readonly modalidadeNome: string;
+            /** Format: int32 */
+            readonly quantidade: number;
+        };
+        readonly CursoDaConvocacaoDto: {
+            /** Format: uuid */
+            readonly ofertaCursoId: string;
+            readonly codigo: string;
+            readonly nome: string;
+        };
+        readonly CursoDaPropostaDto: {
+            readonly curso: components["schemas"]["OfertaDaPropostaDto"];
+            /** Format: int32 */
+            readonly vagasOfertadas: number;
+            /** Format: int32 */
+            readonly vagasSemCandidato: number;
+            readonly convocados: readonly components["schemas"]["ConvocadosNaModalidadeDto"][];
+        };
+        readonly ModalidadeDaPropostaDto: {
+            readonly codigo: string;
+            readonly nome: string;
+        };
+        readonly OfertaDaPropostaDto: {
+            /** Format: uuid */
+            readonly ofertaCursoId: string;
+            readonly codigo: string;
+            readonly nome: string;
+            readonly grau: string;
+            readonly unidadeOfertante: string;
+            readonly cidade: string;
+            readonly regimeDeTurno: string;
         };
         readonly PerfilConcedidoResponse: {
             /** Format: uuid */
@@ -148,6 +307,18 @@ export interface components {
                 };
             }[];
         };
+        readonly PropostaDaChamadaDto: {
+            /** Format: int32 */
+            readonly numero: number;
+            /** Format: uuid */
+            readonly atoDaClassificacaoId: string;
+            /** Format: uuid */
+            readonly versaoConfiguracaoId: string;
+            readonly resumoDaProposta: string;
+            /** Format: int32 */
+            readonly totalDeConvocados: number;
+            readonly cursos: readonly components["schemas"]["CursoDaPropostaDto"][];
+        };
         readonly ProrrogarChamadaRequest: {
             /** Format: date-time */
             readonly fimDoEnvio: string;
@@ -160,8 +331,35 @@ export interface components {
             readonly inicioDoEnvio: string;
             /** Format: date-time */
             readonly fimDoEnvio: string;
-            readonly convocados: readonly components["schemas"]["ConvocadoRequest"][];
+            readonly resumoDaProposta: string;
         };
+        readonly StatusConvocacao: {
+            readonly codigo: components["schemas"]["StatusConvocacaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description A situação de uma convocação: pendente até o candidato se manifestar, aceita, recusada, não comparecida ou expirada.
+         *
+         *     - `PENDENTE`: Pendente — O candidato foi convocado e ainda não se manifestou.
+         *     - `ACEITA`: Aceita — O candidato aceitou a convocação.
+         *     - `RECUSADA`: Recusada — O candidato recusou a convocação.
+         *     - `NAO_COMPARECEU`: Não compareceu — O candidato não compareceu no prazo da convocação.
+         *     - `EXPIRADA`: Expirada — O prazo da convocação terminou sem manifestação.
+         * @enum {string}
+         */
+        readonly StatusConvocacaoCodigo: StatusConvocacaoCodigo;
+        readonly TipoDaConvocacao: {
+            readonly codigo: components["schemas"]["TipoDaConvocacaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description Para que uma pessoa foi convocada: para ocupar uma vaga ou para o cadastro de reserva.
+         *
+         *     - `VAGA`: Vaga — A pessoa foi convocada para ocupar uma vaga.
+         *     - `CADASTRO_DE_RESERVA`: Cadastro de reserva — A pessoa foi convocada para o cadastro de reserva.
+         * @enum {string}
+         */
+        readonly TipoDaConvocacaoCodigo: TipoDaConvocacaoCodigo;
         readonly TipoDeEscopo: {
             readonly codigo: components["schemas"]["TipoDeEscopoCodigo"];
             readonly rotulo: string;
@@ -212,6 +410,74 @@ export interface operations {
             };
             /** @description Unauthorized */
             readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarChamadas: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.chamada-da-fase.v1+json": readonly components["schemas"]["ChamadaDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -298,6 +564,377 @@ export interface operations {
             };
             /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
             readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterPropostaDaChamada: {
+        readonly parameters: {
+            readonly query?: {
+                readonly numero?: number;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.proposta-de-chamada.v1+json": components["schemas"]["PropostaDaChamadaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarConvocadosDaProposta: {
+        readonly parameters: {
+            readonly query?: {
+                readonly numero?: number;
+                readonly ofertaCursoId?: string;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.convocados-da-proposta.v1+json": components["schemas"]["ConvocadosDaPropostaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.chamada-detalhada.v1+json": components["schemas"]["ChamadaDetalhadaDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarConvocacoesDaChamada: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiIngressoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasChamadaIdConvocacoesGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.convocacao-da-chamada.v1+json": readonly components["schemas"]["ConvocacaoDaChamadaDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -430,6 +1067,21 @@ export interface operations {
             };
         };
     };
+}
+export enum PathsApiIngressoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasChamadaIdConvocacoesGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
+export enum StatusConvocacaoCodigo {
+    PENDENTE = "PENDENTE",
+    ACEITA = "ACEITA",
+    RECUSADA = "RECUSADA",
+    NAO_COMPARECEU = "NAO_COMPARECEU",
+    EXPIRADA = "EXPIRADA"
+}
+export enum TipoDaConvocacaoCodigo {
+    VAGA = "VAGA",
+    CADASTRO_DE_RESERVA = "CADASTRO_DE_RESERVA"
 }
 export enum TipoDeEscopoCodigo {
     UNIDADE = "UNIDADE",
