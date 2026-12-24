@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
 import { AuthService } from './auth.service';
-import { UserContextService } from './user-context.service';
+import { UserContextService, idDaContaAutenticada } from './user-context.service';
 import type { UserProfile } from '../models/user.model';
 
 // Stub mínimo do AuthService — exercita o contrato consumido por
@@ -107,5 +107,16 @@ describe('UserContextService', () => {
 
       expect(service.firstDisplayName()).toBe('Madonna');
     });
+  });
+
+  it('dá a conta só enquanto há sessão autenticada', () => {
+    authStub.userProfile.set(makeProfile());
+    expect(idDaContaAutenticada(service)).toBeNull();
+
+    authStub.authenticated.set(true);
+    expect(idDaContaAutenticada(service)).toBe('user-1');
+
+    authStub.userProfile.set(null);
+    expect(idDaContaAutenticada(service)).toBeNull();
   });
 });

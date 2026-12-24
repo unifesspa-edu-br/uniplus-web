@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { UserContextService, idDaContaAutenticada } from '@uniplus/shared-auth/bootstrap';
 import {
   ProblemI18nService,
   STATUS_HTTP,
@@ -60,9 +60,7 @@ export class ConsultaDoAcompanhamento {
     const id = this.id();
     return id !== null && ehIdentificadorDoProcesso(id) ? id : null;
   });
-  private readonly idDoUsuario = computed(() =>
-    this.usuario.isAuthenticated() ? (this.usuario.user()?.id ?? null) : null,
-  );
+  private readonly idDoUsuario = computed(() => idDaContaAutenticada(this.usuario));
   private readonly recurso = useApiResource<ProcessoSeletivoDto>(() => {
     // Lido só para refazer a leitura quando a sessão muda; sem sessão o pedido sai e a API recusa.
     this.idDoUsuario();
