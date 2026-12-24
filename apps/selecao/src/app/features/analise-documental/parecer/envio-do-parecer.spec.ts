@@ -1,3 +1,8 @@
+import {
+  RespostaDaConferenciaCodigo,
+  ResultadoDoDocumentoCodigo,
+  SituacaoDoCadastroCodigo,
+} from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,7 +15,7 @@ const REGISTRADO = {
   parecerId: 'r1',
   numero: 1,
   registradoEm: '2027-02-05T12:00:00Z',
-  situacao: 'CONCLUIDA',
+  situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
 };
 const CRIADO = { status: 201, statusText: 'Created' };
 
@@ -109,18 +114,24 @@ describe('envio do parecer', () => {
       itens: [
         {
           itemId: 'i1',
-          resultado: 'NAO_ACEITO',
+          resultado: ResultadoDoDocumentoCodigo.NAO_ACEITO,
           motivoId: 'ilegivel',
           texto: 'Falta o verso.',
           itensDoEdital: [],
         },
-        { itemId: 'i2', resultado: 'ACEITO', motivoId: null, texto: null, itensDoEdital: [] },
+        {
+          itemId: 'i2',
+          resultado: ResultadoDoDocumentoCodigo.ACEITO,
+          motivoId: null,
+          texto: null,
+          itensDoEdital: [],
+        },
       ],
-      marcacoes: [{ chave: 'legivel', resposta: 'ATENDIDO' }],
+      marcacoes: [{ chave: 'legivel', resposta: RespostaDaConferenciaCodigo.ATENDIDO }],
     });
     pedido.flush(REGISTRADO, CRIADO);
     await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA' }));
+    await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
     expect(tela.texto()).toContain('Parecer registrado.');
   });
 
@@ -135,7 +146,7 @@ describe('envio do parecer', () => {
     botao.click();
     tela.pedidoDoParecer().flush(REGISTRADO, CRIADO);
     await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA' }));
+    await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
   });
 
   it('na queda de rede trava o preenchimento e repete o mesmo pedido com a mesma chave', async () => {
@@ -159,7 +170,7 @@ describe('envio do parecer', () => {
     );
     repetido.flush(REGISTRADO, CRIADO);
     await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA' }));
+    await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
   });
 
   it('mostra todas as recusas, cada uma no seu campo, e no resumo as sem campo', async () => {
@@ -253,7 +264,7 @@ describe('envio do parecer', () => {
     expect(segundo.request.headers.get('If-Match')).toBe('"2"');
     segundo.flush(REGISTRADO, CRIADO);
     await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA' }));
+    await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
   });
 
   it.each([
@@ -351,7 +362,7 @@ describe('envio do parecer', () => {
     await tela.recusar(tela.pedidoDoParecer(), 412, {
       code: 'uniplus.selecao.avaliacao.precondicao_falhou',
     });
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA' }), '"2"');
+    await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }), '"2"');
 
     expect(tela.um('sel-texto-nao-registrado').textContent).toContain('Falta o verso.');
   });

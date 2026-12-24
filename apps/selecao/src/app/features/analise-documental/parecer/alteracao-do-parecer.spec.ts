@@ -1,5 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import type { CadastroAbertoDto, ParecerVigenteDto } from '@uniplus/shared-data/selecao';
+import {
+  type CadastroAbertoDto,
+  type ParecerVigenteDto,
+  SituacaoDoCadastroCodigo,
+  ResultadoDaAnaliseCodigo,
+  RespostaDaConferenciaCodigo,
+  ResultadoDoDocumentoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
@@ -9,19 +16,25 @@ import { ParecerNaTela, PARECER, cadastroAberto } from './parecer.testing';
 const CRIADO = { status: 201, statusText: 'Created' };
 
 const COM_PARECER = cadastroAberto({
-  situacao: 'CONCLUIDA',
+  situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
   parecerVigente: PARECER,
-  itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível', resposta: 'NAO_ATENDIDO' }],
+  itensDeConferencia: [
+    {
+      chave: 'legivel',
+      texto: 'Arquivo legível',
+      resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO,
+    },
+  ],
 });
 
 const ACEITE: ParecerVigenteDto = {
   ...PARECER,
-  resultado: 'DEFERIDA',
+  resultado: ResultadoDaAnaliseCodigo.DEFERIDA,
   motivoFavoravelId: 'favoravel',
   textoDoAceite: 'Tudo comprovado.',
   itens: [
-    { itemId: 'i1', resultado: 'ACEITO', itensDoEdital: [] },
-    { itemId: 'i2', resultado: 'ACEITO', itensDoEdital: [] },
+    { itemId: 'i1', resultado: ResultadoDoDocumentoCodigo.ACEITO, itensDoEdital: [] },
+    { itemId: 'i2', resultado: ResultadoDoDocumentoCodigo.ACEITO, itensDoEdital: [] },
   ],
   marcacoes: [],
 };
@@ -58,7 +71,7 @@ describe('alteração do parecer registrado', () => {
 
   it.each<[string, Partial<CadastroAbertoDto>]>([
     ['concluído que ainda aceita parecer', {}],
-    ['de volta à análise', { situacao: 'EM_ANALISE' }],
+    ['de volta à análise', { situacao: SituacaoDoCadastroCodigo.EM_ANALISE }],
   ])('no cadastro %s o formulário abre com o parecer vigente', async (_caso, parcial) => {
     const confirmar = confirmacao();
 
@@ -74,7 +87,9 @@ describe('alteração do parecer registrado', () => {
   });
 
   it('abre com o motivo e a justificativa do aceite', async () => {
-    await tela.abrir(cadastroAberto({ situacao: 'CONCLUIDA', parecerVigente: ACEITE }));
+    await tela.abrir(
+      cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA, parecerVigente: ACEITE }),
+    );
 
     const bloco = tela.um('sel-bloco-do-aceite');
     expect(bloco.querySelector('select')?.value).toBe('favoravel');
@@ -92,18 +107,18 @@ describe('alteração do parecer registrado', () => {
       itens: [
         {
           itemId: 'i1',
-          resultado: 'NAO_ACEITO',
+          resultado: ResultadoDoDocumentoCodigo.NAO_ACEITO,
           motivoId: 'ilegivel',
           texto: 'Falta a assinatura.',
           itensDoEdital: ['9.14'],
         },
-        { itemId: 'i2', resultado: 'ACEITO' },
+        { itemId: 'i2', resultado: ResultadoDoDocumentoCodigo.ACEITO },
       ],
-      marcacoes: [{ chave: 'legivel', resposta: 'NAO_ATENDIDO' }],
+      marcacoes: [{ chave: 'legivel', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO }],
     });
     pedido.flush({}, CRIADO);
     await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA' }));
+    await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
   });
 
   it('depois de registrar, reabre com o registrado e sai sem perguntar', async () => {
@@ -114,7 +129,10 @@ describe('alteração do parecer registrado', () => {
     await tela.registrar();
     tela.pedidoDoParecer().flush({}, CRIADO);
     await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA', parecerVigente: PARECER }), '"2"');
+    await tela.responder(
+      cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA, parecerVigente: PARECER }),
+      '"2"',
+    );
 
     expect(textoDe('Comprovante de renda').value).toBe('Falta o verso.');
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
@@ -148,11 +166,11 @@ describe('alteração do parecer registrado', () => {
   });
 
   it('os campos que a API omite não contam como motivo que deixou de existir', async () => {
-    const aceito = { resultado: 'ACEITO', itensDoEdital: [] } as const;
+    const aceito = { resultado: ResultadoDoDocumentoCodigo.ACEITO, itensDoEdital: [] } as const;
     const omitidos: ParecerVigenteDto = {
       parecerId: 'r1',
       numero: 1,
-      resultado: 'INDEFERIDA',
+      resultado: ResultadoDaAnaliseCodigo.INDEFERIDA,
       itens: [PARECER.itens[0], { itemId: 'i2', ...aceito }],
       marcacoes: [],
       registradoEm: '2027-02-05T12:00:00Z',
@@ -211,7 +229,7 @@ describe('alteração do parecer registrado', () => {
   });
 
   it('diz por que falta o motivo do documento que quem lê não pode abrir', async () => {
-    const semAcesso = { itemId: 'i1', resultado: 'NAO_ACEITO' } as const;
+    const semAcesso = { itemId: 'i1', resultado: ResultadoDoDocumentoCodigo.NAO_ACEITO } as const;
     const parecerVigente = { ...PARECER, itens: [semAcesso, PARECER.itens[1]] };
 
     await tela.abrir({ ...COM_PARECER, podeRegistrarParecer: false, parecerVigente });

@@ -44,7 +44,7 @@ function identificacaoDe(item: ItemDoCadastroDto) {
   const pessoa = item.pessoa ? { id: item.pessoa.ocorrenciaId, rotulo: item.pessoa.rotulo } : null;
   const exigencia = item.exigencia.nome;
   return {
-    itemId: item.itemId,
+    itemId: item.itemId ?? undefined,
     chave: item.itemId ?? `${item.exigencia.id}:${pessoa?.id ?? ''}`,
     exigencia,
     pessoa,

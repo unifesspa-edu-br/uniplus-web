@@ -1,7 +1,12 @@
 import type { Page, Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
-import type { CadastroDaBancaDto, RegrasDaChamadaDto } from '@uniplus/shared-data/selecao';
-import { BANCA, CHAMADA_1, cadastroDaBanca } from '../fixtures/lista-da-banca';
+import {
+  BANCA,
+  CHAMADA_1,
+  cadastroDaBanca,
+  type CadastroSimuladoNaLista,
+  type RegrasSimuladas,
+} from '../fixtures/lista-da-banca';
 
 const CABECALHOS = {
   'access-control-allow-origin': '*',
@@ -76,7 +81,7 @@ function registrado(route: Route): PedidoRecebido {
   };
 }
 
-function atendeAoFiltro(cadastro: CadastroDaBancaDto, consulta: URLSearchParams): boolean {
+function atendeAoFiltro(cadastro: CadastroSimuladoNaLista, consulta: URLSearchParams): boolean {
   const campos: readonly (readonly [string, string])[] = [
     ['situacao', cadastro.situacao],
     ['modalidade', cadastro.modalidade.codigo],
@@ -88,8 +93,8 @@ function atendeAoFiltro(cadastro: CadastroDaBancaDto, consulta: URLSearchParams)
 }
 
 export interface OpcoesDaBanca {
-  readonly cadastros?: readonly CadastroDaBancaDto[];
-  readonly chamadas?: readonly RegrasDaChamadaDto[];
+  readonly cadastros?: readonly CadastroSimuladoNaLista[];
+  readonly chamadas?: readonly RegrasSimuladas[];
   readonly podeConduzir?: boolean;
   readonly semDesignacao?: boolean;
   /** Quantos cadastros cabem em cada página; sem ele, todos numa só. */
@@ -99,7 +104,7 @@ export interface OpcoesDaBanca {
 /** A API da banca de análise, com o estado que os pedidos da tela vão mudando. */
 export class ServidorDaListaDaBanca {
   readonly recebidos: PedidoRecebido[] = [];
-  cadastros: CadastroDaBancaDto[];
+  cadastros: CadastroSimuladoNaLista[];
   listaIndisponivel = false;
   resumoIndisponivel = false;
   /** Enquanto verdadeiro, os envios não têm resposta. */
@@ -200,7 +205,7 @@ export class ServidorDaListaDaBanca {
     return this.pagina(filtrados, Number(consulta.get('cursor') ?? 0));
   }
 
-  private pagina(todos: CadastroDaBancaDto[], inicio: number): Resposta {
+  private pagina(todos: CadastroSimuladoNaLista[], inicio: number): Resposta {
     const tamanho = this.opcoes.porPagina ?? todos.length;
     const cabecalhos: Record<string, string> = { 'X-Total-Count': String(todos.length) };
     if (inicio + tamanho < todos.length) {
@@ -215,7 +220,7 @@ export class ServidorDaListaDaBanca {
     return { status: 201, corpo };
   }
 
-  alterar(id: string, mudanca: Partial<CadastroDaBancaDto>): void {
+  alterar(id: string, mudanca: Partial<CadastroSimuladoNaLista>): void {
     this.cadastros = this.cadastros.map((cadastro) =>
       cadastro.avaliacaoId === id ? { ...cadastro, ...mudanca } : cadastro,
     );

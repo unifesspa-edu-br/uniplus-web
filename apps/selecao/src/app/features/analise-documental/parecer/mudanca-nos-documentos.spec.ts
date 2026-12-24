@@ -1,3 +1,4 @@
+import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RENDA, item } from '../cadastro/cadastro.testing';
@@ -8,7 +9,7 @@ const REGISTRADO = {
   parecerId: 'r1',
   numero: 1,
   registradoEm: '2027-02-05T12:00:00Z',
-  situacao: 'CONCLUIDA',
+  situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
 };
 const MUDOU = { code: 'uniplus.selecao.avaliacao.precondicao_falhou' };
 const CERTIDAO = item({ itemId: 'i3', exigencia: { id: 'x3', nome: 'Certidão' } });
@@ -54,7 +55,9 @@ describe('mudança nos documentos durante a análise', () => {
 
     tela.pedidoDoParecer().flush(REGISTRADO, { status: 201, statusText: 'Created' });
     await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: 'CONCLUIDA', itens: [RENDA, CERTIDAO] }));
+    await tela.responder(
+      cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA, itens: [RENDA, CERTIDAO] }),
+    );
 
     expect(tela.texto()).toContain('Foto ilegível.');
     expect(tela.texto()).not.toContain('Passaram a fazer parte');

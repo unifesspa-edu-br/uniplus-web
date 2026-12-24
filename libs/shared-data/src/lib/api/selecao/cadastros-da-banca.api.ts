@@ -6,10 +6,8 @@ import {
   withVendorMime,
   type ApiResult,
 } from '@uniplus/shared-core/http';
-import type {
-  AcessoAoArquivoDoCadastroDto,
-  FormaDeEntregaDoArquivo,
-} from './cadastro-aberto.contrato';
+import type { FormaDeEntregaDoArquivo } from './cadastro-aberto.contrato';
+import type { AcessoArquivoDoCandidatoDto } from './inscricoes.contrato';
 import type {
   CadastroAssumidoDto,
   CadastrosAtribuidosDto,
@@ -50,10 +48,10 @@ export class CadastrosDaBancaApi {
   obterAcessoAoArquivo(
     local: LocalDaBancaDeAvaliacao,
     { avaliacaoId, arquivoId, forma }: PedidoDeAcessoAoArquivo,
-  ): Observable<ApiResult<AcessoAoArquivoDoCadastroDto>> {
+  ): Observable<ApiResult<AcessoArquivoDoCandidatoDto>> {
     const rota = ['avaliacoes', avaliacaoId, 'arquivos', arquivoId, 'acesso'];
     const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
-    return this.http.get<ApiResult<AcessoAoArquivoDoCadastroDto>>(url, {
+    return this.http.get<ApiResult<AcessoArquivoDoCandidatoDto>>(url, {
       params: new HttpParams().set('forma', forma),
       context: withVendorMime(
         'acesso-arquivo-da-avaliacao',

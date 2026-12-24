@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
+import { mockPermissoesEfetivas, type JsonDaApi } from '@uniplus/shared-e2e';
 import type { PedidoDeParecerDto } from '@uniplus/shared-data/selecao';
 import {
   BANCA,
@@ -16,6 +16,8 @@ const CABECALHOS = {
   'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key, if-match',
   'access-control-expose-headers': 'ETag, Link, X-Total-Count',
 };
+
+type CorpoDoParecer = JsonDaApi<PedidoDeParecerDto>;
 
 export interface PedidoRecebido {
   readonly metodo: string;
@@ -155,7 +157,7 @@ export class ServidorDoParecer {
   private ato(acao: string, cadastro: CadastroSimulado, pedido: PedidoRecebido): Resposta {
     const atos: Record<string, () => Resposta> = {
       assuncao: () => this.assumir(cadastro),
-      pareceres: () => this.registrarParecer(cadastro, pedido.corpo as PedidoDeParecerDto),
+      pareceres: () => this.registrarParecer(cadastro, pedido.corpo as CorpoDoParecer),
     };
     return atos[acao]();
   }
@@ -204,7 +206,7 @@ export class ServidorDoParecer {
     return { status: 201, corpo };
   }
 
-  private registrarParecer(cadastro: CadastroSimulado, corpo: PedidoDeParecerDto): Resposta {
+  private registrarParecer(cadastro: CadastroSimulado, corpo: CorpoDoParecer): Resposta {
     const recusa = this.recusaPendente;
     if (recusa) {
       this.recusaPendente = null;

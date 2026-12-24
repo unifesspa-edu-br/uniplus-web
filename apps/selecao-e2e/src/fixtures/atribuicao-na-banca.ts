@@ -2,6 +2,7 @@ import type {
   CadastroDaBancaDto,
   DesignacaoEmExercicioNaBancaDto,
 } from '@uniplus/shared-data/selecao';
+import type { JsonDaApi } from '@uniplus/shared-e2e';
 import { ESCOLA_PUBLICA, cadastroDaBanca } from './lista-da-banca';
 
 export const FERNANDA: DesignacaoEmExercicioNaBancaDto = {
@@ -24,7 +25,7 @@ const KEVIN = {
 };
 
 /** Um disponível, um em análise com outra pessoa e um concluído, que não se redistribui. */
-export function cadastrosDaPresidencia(): CadastroDaBancaDto[] {
+export function cadastrosDaPresidencia(): JsonDaApi<CadastroDaBancaDto>[] {
   return [
     cadastroDaBanca(1),
     cadastroDaBanca(2, {

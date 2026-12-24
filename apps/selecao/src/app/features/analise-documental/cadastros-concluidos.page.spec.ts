@@ -1,3 +1,4 @@
+import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,7 +15,7 @@ import {
 } from './analise-documental.testing';
 import { caixaDaPagina, caixasDasLinhas, marcadas, resumoDeQuemConduz } from './atribuicao.testing';
 
-const CONCLUIDO = cadastro({ situacao: 'CONCLUIDA' });
+const CONCLUIDO = cadastro({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA });
 
 describe('AnaliseDocumentalPage — cadastros concluídos', () => {
   let http: HttpTestingController;

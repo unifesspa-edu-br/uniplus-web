@@ -13,6 +13,9 @@ import {
   type CadastroDaBancaDto,
   type RegrasDaChamadaDto,
   type ResumoDosCadastrosDaBancaDto,
+  SituacaoDoCadastroCodigo,
+  ModoDeDeliberacao,
+  PapelDaBancaCodigo,
 } from '@uniplus/shared-data/selecao';
 import { esperarUmTurno } from '@uniplus/shared-testing';
 import { BehaviorSubject } from 'rxjs';
@@ -32,6 +35,8 @@ export const BANCA: BancaDeAvaliacaoDto = {
   bancaId: 'b',
   nome: 'Banca de análise',
   podeConduzir: false,
+  papel: PapelDaBancaCodigo.AVALIA_O_MERITO,
+  modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
 };
 const PARAMETROS = { id: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
 
@@ -50,7 +55,7 @@ export function cadastro(parcial: Partial<CadastroDaBancaDto> = {}): CadastroDaB
     nome: `Pessoa Candidata ${ordem}`,
     modalidade: { codigo: 'AC', nome: 'Ampla concorrência' },
     chamada: { id: 'c1', numero: 1 },
-    situacao: 'DISPONIVEL',
+    situacao: SituacaoDoCadastroCodigo.DISPONIVEL,
     atribuidaAMim: false,
     ...parcial,
   };
@@ -142,6 +147,19 @@ export async function abrirCom(
 ): Promise<Fixture> {
   const fixture = await abrir();
   await responder(fixture, http, cadastros, regras);
+  return fixture;
+}
+
+/** Abre a lista com corpos que o tipo do contrato não admite, como os de respostas incompletas. */
+export async function abrirComCorpos(
+  http: HttpTestingController,
+  cadastros: readonly object[],
+  regras: object,
+): Promise<Fixture> {
+  const fixture = await abrir();
+  pedidoDaLista(http).flush([...cadastros]);
+  pedidoDoResumo(http).flush(regras);
+  await assentar(fixture);
   return fixture;
 }
 

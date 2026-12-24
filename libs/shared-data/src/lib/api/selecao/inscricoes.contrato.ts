@@ -117,7 +117,10 @@ export type IniciarEnvioDeDocumentoDaInscricaoDto =
 export type ConfirmarEnvioDeDocumentoDaInscricaoRequest =
   Schemas['ConfirmarEnvioDeDocumentoDaInscricaoRequest'];
 
-/** A URL de curta validade para baixar o arquivo verificado do candidato. */
+/**
+ * A URL de curta validade do arquivo verificado do candidato. É uma credencial: usa-se na hora e não
+ * se guarda.
+ */
 export type AcessoArquivoDoCandidatoDto = Schemas['AcessoArquivoDoCandidatoDto'];
 
 /** O valor de um campo revelado a pedido de quem opera o processo. */

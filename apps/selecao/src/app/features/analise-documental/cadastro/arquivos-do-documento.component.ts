@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import type {
-  ArquivoDoDocumentoDto,
-  FormaDeEntregaDoArquivo,
-  LocalDaBancaDeAvaliacao,
+import {
+  FormaDeEntregaDoArquivoCodigo,
+  type ArquivoDoDocumentoDto,
+  type FormaDeEntregaDoArquivo,
+  type LocalDaBancaDeAvaliacao,
 } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
@@ -22,8 +23,8 @@ export interface CadastroDosArquivos {
 
 /** Por que esperar, conforme o que foi pedido e se o arquivo é deste documento. */
 const AGUARDE: Readonly<Record<FormaDeEntregaDoArquivo, readonly [string, string]>> = {
-  PARA_VER: [AGUARDE_ARQUIVO, AGUARDE_OUTRO_ARQUIVO],
-  PARA_BAIXAR: [
+  [FormaDeEntregaDoArquivoCodigo.PARA_VER]: [AGUARDE_ARQUIVO, AGUARDE_OUTRO_ARQUIVO],
+  [FormaDeEntregaDoArquivoCodigo.PARA_BAIXAR]: [
     'Aguarde: o download deste arquivo está sendo preparado.',
     'Aguarde o download do outro arquivo começar.',
   ],
@@ -50,14 +51,14 @@ let semente = 0;
             @if (mostraNoNavegador(arquivo.formato.codigo)) {
               <button
                 type="button"
-                data-forma="PARA_VER"
+                [attr.data-forma]="formas.PARA_VER"
                 class="btn btn--secondary btn--sm"
-                [attr.aria-label]="nome('PARA_VER', arquivo.rotulo)"
-                [attr.aria-busy]="emCurso(arquivo.arquivoId, 'PARA_VER') ? 'true' : null"
+                [attr.aria-label]="nome(formas.PARA_VER, arquivo.rotulo)"
+                [attr.aria-busy]="emCurso(arquivo.arquivoId, formas.PARA_VER) ? 'true' : null"
                 [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
-                (click)="pedir(arquivo.arquivoId, 'PARA_VER')"
+                (click)="pedir(arquivo.arquivoId, formas.PARA_VER)"
               >
-                @if (emCurso(arquivo.arquivoId, 'PARA_VER')) {
+                @if (emCurso(arquivo.arquivoId, formas.PARA_VER)) {
                   <ui-spinner spinnerSize="sm" [decorativo]="true" />
                 }
                 Abrir
@@ -65,14 +66,14 @@ let semente = 0;
             }
             <button
               type="button"
-              data-forma="PARA_BAIXAR"
+              [attr.data-forma]="formas.PARA_BAIXAR"
               class="btn btn--tertiary btn--sm"
-              [attr.aria-label]="nome('PARA_BAIXAR', arquivo.rotulo)"
-              [attr.aria-busy]="emCurso(arquivo.arquivoId, 'PARA_BAIXAR') ? 'true' : null"
+              [attr.aria-label]="nome(formas.PARA_BAIXAR, arquivo.rotulo)"
+              [attr.aria-busy]="emCurso(arquivo.arquivoId, formas.PARA_BAIXAR) ? 'true' : null"
               [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
-              (click)="pedir(arquivo.arquivoId, 'PARA_BAIXAR')"
+              (click)="pedir(arquivo.arquivoId, formas.PARA_BAIXAR)"
             >
-              @if (emCurso(arquivo.arquivoId, 'PARA_BAIXAR')) {
+              @if (emCurso(arquivo.arquivoId, formas.PARA_BAIXAR)) {
                 <ui-spinner spinnerSize="sm" [decorativo]="true" />
               }
               Baixar
@@ -109,9 +110,10 @@ export class ArquivosDoDocumentoComponent {
   protected readonly abertura = inject(AberturaDoArquivo);
   protected readonly idDoMotivo = `sel-arquivos-motivo-${++semente}`;
   protected readonly tamanho = formatarTamanhoDeArquivo;
+  protected readonly formas = FormaDeEntregaDoArquivoCodigo;
 
   protected nome(forma: FormaDeEntregaDoArquivo, arquivo: string): string {
-    const acao = forma === 'PARA_VER' ? 'Abrir' : 'Baixar';
+    const acao = forma === FormaDeEntregaDoArquivoCodigo.PARA_VER ? 'Abrir' : 'Baixar';
     return `${acao} ${arquivo} de ${this.documento()} (abre em nova aba)`;
   }
 

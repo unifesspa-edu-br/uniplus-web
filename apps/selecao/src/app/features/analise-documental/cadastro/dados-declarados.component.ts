@@ -29,7 +29,7 @@ function temConteudo(secao: SecaoDeDadosDeclaradosDto): boolean {
         @for (grupo of secao.grupos; track grupo.codigo) {
           <h4>{{ grupo.rotulo }}</h4>
           @for (ocorrencia of grupo.ocorrencias; track ocorrencia.id) {
-            <h5>{{ ocorrencia.titulo ?? grupo.rotulo + ', ' + ($index + 1) }}</h5>
+            <h5>{{ ocorrencia.titulo }}</h5>
             <sel-itens-de-dados-declarados [itens]="ocorrencia.itens" />
           }
         }
@@ -38,7 +38,7 @@ function temConteudo(secao: SecaoDeDadosDeclaradosDto): boolean {
   `,
 })
 export class DadosDeclaradosComponent {
-  /** Ausente enquanto não há de onde ler os dados, o que é diferente de vazio. */
+  /** Ausente numa resposta incompleta, o que é diferente de vazio. */
   readonly secoes = input.required<readonly SecaoDeDadosDeclaradosDto[] | undefined>();
   protected readonly comConteudo = computed(() => (this.secoes() ?? []).filter(temConteudo));
 }

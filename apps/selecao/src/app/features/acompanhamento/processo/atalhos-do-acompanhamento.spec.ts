@@ -1,4 +1,8 @@
-import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  SituacaoDoProcessoSeletivoCodigo,
+  ModoDeDeliberacao,
+  PapelDaBancaCodigo,
+} from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
 import { atalhosDoAcompanhamento, type PermissoesDosAtalhos } from './atalhos-do-acompanhamento';
@@ -15,6 +19,15 @@ const NADA: PermissoesDosAtalhos = {
   conflitosDoInep: false,
   decisoesDaHomologacao: [],
   analisesDocumentais: [],
+};
+const BANCA_DE_AVALIACAO = {
+  faseId: 'f',
+  etapaId: 'e',
+  bancaId: 'b',
+  nome: 'Banca 1',
+  podeConduzir: false,
+  papel: PapelDaBancaCodigo.AVALIA_O_MERITO,
+  modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
 };
 const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true, publicacoes: true };
 const NOTAS: PermissoesDosAtalhos = { ...NADA, notasDoEnem: true };
@@ -120,7 +133,7 @@ describe('atalhosDoAcompanhamento', () => {
   });
 
   it('oferece cada banca de avaliação pelo nome, só depois da publicação', () => {
-    const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca 1', podeConduzir: false };
+    const banca = BANCA_DE_AVALIACAO;
     const pode = { ...NADA, analisesDocumentais: [banca] };
 
     expect(rotulos('RASCUNHO', pode)).toEqual([]);
@@ -143,7 +156,7 @@ describe('atalhosDoAcompanhamento', () => {
   });
 
   it('com mais de uma banca de avaliação, cada uma tem o seu link', () => {
-    const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca 1', podeConduzir: false };
+    const banca = BANCA_DE_AVALIACAO;
     const outra = { ...banca, bancaId: 'b2', nome: 'Banca 2' };
 
     expect(rotulos('PUBLICADO', { ...NADA, analisesDocumentais: [banca, outra] })).toEqual([

@@ -1,6 +1,7 @@
 import {
   ExibicaoDoValorDoItemCodigo,
   FormaDoValorDoItemCodigo,
+  SituacaoDaEntregaCodigo,
 } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -41,6 +42,7 @@ describe('leitura do cadastro aberto', () => {
       cadastroAberto({
         dadosDeclarados: [
           {
+            formularioCodigo: 'F',
             codigo: 'F',
             titulo: 'Composição familiar',
             itens: [
@@ -90,7 +92,7 @@ describe('leitura do cadastro aberto', () => {
     const naoEntregue = item({
       itemId: 'i3',
       exigencia: { id: 'x3', nome: 'Laudo' },
-      situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+      situacao: { codigo: SituacaoDaEntregaCodigo.NAO_ENTREGUE, rotulo: 'Não entregue' },
       dispensada: true,
       arquivos: undefined,
     });
@@ -98,7 +100,10 @@ describe('leitura do cadastro aberto', () => {
       itemId: 'i4',
       exigencia: { id: 'x4', nome: 'Declaração' },
       pessoa: { ocorrenciaId: 'm2', rotulo: 'Integrante 1' },
-      situacao: { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acesso' },
+      situacao: {
+        codigo: SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
+        rotulo: 'Entregue, sem acesso',
+      },
       arquivos: undefined,
     });
 
@@ -117,7 +122,7 @@ describe('leitura do cadastro aberto', () => {
     const semSaber = item({
       itemId: undefined,
       exigencia: { id: 'x5', nome: 'Certidão' },
-      situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+      situacao: { codigo: SituacaoDaEntregaCodigo.NAO_ENTREGUE, rotulo: 'Não entregue' },
       indefinida: true,
       arquivos: undefined,
     });

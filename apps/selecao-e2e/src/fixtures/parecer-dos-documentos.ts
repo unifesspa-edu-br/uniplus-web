@@ -1,15 +1,15 @@
 import type {
   BancaDeAvaliacaoDto,
-  CadastroAbertoDto,
   CadastroDaBancaDto,
   ItemDeConferenciaDto,
-  ItemDoCadastroDto,
   MotivoOferecidoABancaDto,
   ParecerVigenteDto,
   PedidoDeParecerDto,
   SecaoDeDadosDeclaradosDto,
   SituacaoDoCadastro,
 } from '@uniplus/shared-data/selecao';
+import type { JsonDaApi } from '@uniplus/shared-e2e';
+import type { CadastroAbertoSimulado, ItemSimulado } from './cadastro-da-banca';
 
 export const PROCESSO = '00000000-0000-4000-8000-0000000000c1';
 export const FASE = '00000000-0000-4000-8000-0000000000c2';
@@ -27,15 +27,17 @@ export const IMPOSTO = 'Declaração de imposto de renda, Integrante 1';
 export const MOTIVO_FAVORAVEL = 'A documentação atende ao edital';
 export const MOTIVO_ILEGIVEL = 'Documento ilegível';
 
-export const BANCA: BancaDeAvaliacaoDto = {
+export const BANCA: JsonDaApi<BancaDeAvaliacaoDto> = {
   faseId: FASE,
   etapaId: ETAPA,
   bancaId: BANCA_DE_ANALISE,
   nome: 'Banca de análise documental',
   podeConduzir: false,
+  papel: 'AVALIA_O_MERITO',
+  modoDeDeliberacao: 'ATO_INDIVIDUAL',
 };
 
-export const ITENS_DA_CONFERENCIA: readonly ItemDeConferenciaDto[] = [
+export const ITENS_DA_CONFERENCIA: readonly JsonDaApi<ItemDeConferenciaDto>[] = [
   { chave: 'c1', texto: 'O documento está legível' },
   { chave: 'c2', texto: 'A renda declarada confere' },
 ];
@@ -43,10 +45,10 @@ export const ITENS_DA_CONFERENCIA: readonly ItemDeConferenciaDto[] = [
 /** Um cadastro da banca como o servidor simulado o guarda entre um pedido e outro. */
 export interface CadastroSimulado {
   readonly id: string;
-  situacao: SituacaoDoCadastro;
+  situacao: JsonDaApi<SituacaoDoCadastro>;
   meu: boolean;
   versao: number;
-  parecer: PedidoDeParecerDto | null;
+  parecer: JsonDaApi<PedidoDeParecerDto> | null;
 }
 
 export function cadastroSimulado(parcial: Partial<CadastroSimulado> = {}): CadastroSimulado {
@@ -80,7 +82,7 @@ export function cadastroConcluidoDeOutraPessoa(): CadastroSimulado {
 const CHAMADA = { id: 'chamada-1', numero: 1 };
 const MODALIDADE = { codigo: 'LB_EP', nome: 'Escola pública, baixa renda' };
 
-export function naLista(cadastro: CadastroSimulado): CadastroDaBancaDto {
+export function naLista(cadastro: CadastroSimulado): JsonDaApi<CadastroDaBancaDto> {
   return {
     avaliacaoId: cadastro.id,
     numeroInscricao: '2027000001',
@@ -118,21 +120,28 @@ interface DocumentoSimulado {
   readonly integrante: boolean;
 }
 
-function documento({ itemId, nome, formato, integrante }: DocumentoSimulado): ItemDoCadastroDto {
+const ENTREGUE_E_OBRIGATORIO = {
+  formularioCodigo: 'F',
+  obrigatoria: true,
+  dispensada: false,
+  indefinida: false,
+  soParaConferir: false,
+  situacao: { codigo: 'ENTREGUE', rotulo: 'Entregue' },
+} as const;
+
+function documento({ itemId, nome, formato, integrante }: DocumentoSimulado): ItemSimulado {
   const arquivo = { arquivoId: `arquivo-${itemId}`, rotulo: 'Arquivo 1', tamanhoBytes: 482_113 };
   const pessoa = { ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
   return {
     itemId,
     exigencia: { id: `exigencia-${itemId}`, nome },
     ...(integrante ? { pessoa } : {}),
-    obrigatoria: true,
-    dispensada: false,
-    situacao: { codigo: 'ENTREGUE', rotulo: 'Entregue' },
+    ...ENTREGUE_E_OBRIGATORIO,
     arquivos: [{ ...arquivo, formato: { codigo: formato, rotulo: formato } }],
   };
 }
 
-const DOCUMENTOS: readonly ItemDoCadastroDto[] = [
+const DOCUMENTOS: readonly ItemSimulado[] = [
   documento({ itemId: 'i1', nome: IDENTIDADE, formato: 'PDF', integrante: false }),
   documento({ itemId: 'i2', nome: 'Contracheque', formato: 'PDF', integrante: true }),
   documento({
@@ -147,34 +156,39 @@ function motivo(
   id: string,
   descricao: string,
   sentido: 'FAVORAVEL' | 'DESFAVORAVEL',
-): MotivoOferecidoABancaDto {
-  const codigo = sentido as MotivoOferecidoABancaDto['sentido']['codigo'];
+): JsonDaApi<MotivoOferecidoABancaDto> {
   return {
     motivoDeDecisaoId: id,
-    tipo: { codigo: 'ANALISE', rotulo: 'Análise documental' },
+    tipo: { codigo: 'ANALISE_DOCUMENTAL', rotulo: 'Análise documental' },
     codigo: id,
     descricao,
-    sentido: { codigo, rotulo: sentido },
+    sentido: { codigo: sentido, rotulo: sentido },
   };
 }
 
-const MOTIVOS: readonly MotivoOferecidoABancaDto[] = [
+const MOTIVOS: readonly JsonDaApi<MotivoOferecidoABancaDto>[] = [
   motivo('m-favoravel', MOTIVO_FAVORAVEL, 'FAVORAVEL'),
   motivo('m-ilegivel', MOTIVO_ILEGIVEL, 'DESFAVORAVEL'),
   motivo('m-periodo', 'Documento fora do período pedido', 'DESFAVORAVEL'),
 ];
 
-const DADOS: readonly SecaoDeDadosDeclaradosDto[] = [
-  { codigo: 'FAMILIA', titulo: 'Composição familiar', itens: [], grupos: [] },
+const DADOS: readonly JsonDaApi<SecaoDeDadosDeclaradosDto>[] = [
+  {
+    formularioCodigo: 'F',
+    codigo: 'FAMILIA',
+    titulo: 'Composição familiar',
+    itens: [],
+    grupos: [],
+  },
 ];
 
 type CamposDoParecerLido = Pick<
-  ParecerVigenteDto,
+  JsonDaApi<ParecerVigenteDto>,
   'motivoFavoravelId' | 'textoDoAceite' | 'itens' | 'marcacoes'
 >;
 
 /** A API omite os campos sem valor em vez de mandá-los nulos. */
-function semNulos(dados: PedidoDeParecerDto): CamposDoParecerLido {
+function semNulos(dados: JsonDaApi<PedidoDeParecerDto>): CamposDoParecerLido {
   return JSON.parse(JSON.stringify(dados, (_campo, valor) => valor ?? undefined));
 }
 
@@ -193,7 +207,7 @@ function parecerVigente({ parecer }: CadastroSimulado) {
 }
 
 /** A consulta traz em cada item a marcação do parecer registrado, como a API. */
-function comAsMarcacoes({ parecer }: CadastroSimulado): readonly ItemDeConferenciaDto[] {
+function comAsMarcacoes({ parecer }: CadastroSimulado): readonly JsonDaApi<ItemDeConferenciaDto>[] {
   return ITENS_DA_CONFERENCIA.map((item) => {
     const marcada = parecer?.marcacoes.find((marcacao) => marcacao.chave === item.chave);
     return marcada ? { ...item, resposta: marcada.resposta } : item;
@@ -205,7 +219,7 @@ export interface CondicoesDoCadastro {
   readonly contrachequeComDatas?: boolean;
 }
 
-function itens(comDatas: boolean): readonly ItemDoCadastroDto[] {
+function itens(comDatas: boolean): readonly ItemSimulado[] {
   const datas = { pedeDataDeEmissao: comDatas, pedeDataDeVencimento: comDatas };
   return DOCUMENTOS.map((item) => (item.itemId === 'i2' ? { ...item, ...datas } : item));
 }
@@ -217,13 +231,14 @@ function acoes(cadastro: CadastroSimulado) {
 const CONTEUDO = {
   enviadoEm: '2027-01-30T14:20:00Z',
   dadosDeclarados: DADOS,
+  dadosCalculados: [],
   motivosDeDecisao: MOTIVOS,
 };
 
 export function aberto(
   cadastro: CadastroSimulado,
   { contrachequeComDatas = false }: CondicoesDoCadastro,
-): CadastroAbertoDto {
+): CadastroAbertoSimulado {
   return {
     ...naLista(cadastro),
     atribuidaA: undefined,
