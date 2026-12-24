@@ -108,11 +108,20 @@ export function item(
   return { id, ...ITEM_PADRAO, correcoes: [], ...sobrescritas };
 }
 
+const FASE_DE_INSCRICAO = {
+  id: 'f1',
+  codigo: 'INSCRICAO',
+  ordem: 1,
+  unidadeResponsavel: null,
+  temPermissaoParaPublicar: true,
+  etapas: [],
+};
+
 export function previstos(...itens: readonly ProdutoPrevistoDto[]): ProdutosPrevistosDoProcessoDto {
   return {
     numeroDaVersao: 1,
     politicaDeDivulgacao: { camposPublicos: ['numero_inscricao'], justificativa: null },
-    fases: [{ id: 'f1', codigo: 'INSCRICAO', ordem: 1, produtos: itens, etapas: [] }],
+    fases: [{ ...FASE_DE_INSCRICAO, produtos: itens }],
     etapasSemFase: [],
   };
 }
