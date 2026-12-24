@@ -13,7 +13,7 @@ import {
   type ListaDeConferenciaView,
 } from '@uniplus/shared-data/configuracao';
 import { dadosParaLeitura } from '@uniplus/shared-inscricao/formulario';
-import { temItemComCondicao } from './situacao-das-listas';
+import { temItemComCondicao } from '@uniplus/shared-inscricao/itens-de-conferencia';
 
 /** A lista aberta e, quando um item tem condição, o catálogo que nomeia os dados citados. */
 @Injectable()
