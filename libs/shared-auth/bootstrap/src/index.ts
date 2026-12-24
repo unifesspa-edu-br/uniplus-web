@@ -5,7 +5,10 @@ export { rotaPedida } from '../../src/lib/services/rota-pedida';
 export { pessoaDaSessao } from '../../src/lib/services/pessoa-da-sessao';
 export { AvisoDeVencimentoDaSessao } from '../../src/lib/services/aviso-de-vencimento-da-sessao.service';
 export type { SituacaoDoAviso } from '../../src/lib/services/aviso-de-vencimento-da-sessao.service';
-export { UserContextService } from '../../src/lib/services/user-context.service';
+export {
+  UserContextService,
+  idDaContaAutenticada,
+} from '../../src/lib/services/user-context.service';
 export { MotivoDoAcessoNegadoService } from '../../src/lib/services/motivo-do-acesso-negado.service';
 export { provideAuth } from '../../src/lib/providers/auth.provider';
 export {

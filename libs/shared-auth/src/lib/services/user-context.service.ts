@@ -15,6 +15,13 @@ export class UserContextService {
   readonly isAuthenticated = this.authService.authenticated;
 }
 
+/** A conta de quem está autenticado, ou `null`. A renovação do token não a altera. */
+export function idDaContaAutenticada(
+  usuario: Pick<UserContextService, 'isAuthenticated' | 'user'>,
+): string | null {
+  return usuario.isAuthenticated() ? (usuario.user()?.id ?? null) : null;
+}
+
 function firstNameFrom(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? '';
 }

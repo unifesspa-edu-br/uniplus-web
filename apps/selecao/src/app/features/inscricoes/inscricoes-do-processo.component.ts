@@ -8,7 +8,11 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
+import {
+  PermissoesService,
+  UserContextService,
+  idDaContaAutenticada,
+} from '@uniplus/shared-auth/bootstrap';
 import {
   SELECAO_BASE_PATH,
   inscricoesDoProcessoRequest,
@@ -80,7 +84,7 @@ export class InscricoesDoProcessoComponent {
   private readonly usuario = inject(UserContextService);
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly escopo = computed(() => {
-    const pessoa = this.usuario.isAuthenticated() ? (this.usuario.user()?.id ?? null) : null;
+    const pessoa = idDaContaAutenticada(this.usuario);
     return this.permitida() && pessoa !== null ? `${pessoa}|${this.processoId()}` : null;
   });
   protected readonly lista = new ListaPorCursor<InscricaoDoProcessoDto>({

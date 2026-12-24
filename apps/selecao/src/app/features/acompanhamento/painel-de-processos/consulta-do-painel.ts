@@ -2,7 +2,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, switchMap } from 'rxjs';
 
-import { UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { UserContextService, idDaContaAutenticada } from '@uniplus/shared-auth/bootstrap';
 import {
   STATUS_HTTP,
   extractNextCursor,
@@ -84,7 +84,7 @@ export class ConsultaDoPainel {
 
   /** Identidade do usuário; a renovação do token não a altera. */
   private readonly idDoUsuario = computed(() => {
-    return this.usuario.isAuthenticated() ? (this.usuario.user()?.id ?? null) : null;
+    return idDaContaAutenticada(this.usuario);
   });
 
   constructor() {

@@ -6,7 +6,7 @@ export { AvisoDeVencimentoDaSessao } from './services/aviso-de-vencimento-da-ses
 export type { SituacaoDoAviso } from './services/aviso-de-vencimento-da-sessao.service';
 export { SessaoEncerrada } from './services/sessao-encerrada.service';
 export { rotaPedida } from './services/rota-pedida';
-export { UserContextService } from './services/user-context.service';
+export { UserContextService, idDaContaAutenticada } from './services/user-context.service';
 export { MotivoDoAcessoNegadoService } from './services/motivo-do-acesso-negado.service';
 export { provideAuth } from './providers/auth.provider';
 export {
