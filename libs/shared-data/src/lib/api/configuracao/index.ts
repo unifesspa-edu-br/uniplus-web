@@ -315,12 +315,6 @@ export {
 export { FormatoDoTipoDeDocumentoCodigo } from './schema';
 export { TiposDeDecisaoApi, type TipoDeDecisao } from './tipos-de-decisao.api';
 export {
-  criarVocabulario,
-  opcoesDoVocabulario,
-  type ItemDeVocabulario,
-  type Vocabulario,
-} from './vocabulario';
-export {
   fornecerVocabularioDeTiposDoDado,
   fornecerVocabularioDeTiposDeRestricao,
   VOCABULARIO_DE_TIPOS_DE_RESTRICAO,

@@ -9,9 +9,8 @@ import type {
   DadoCandidatoDto,
   ValorDominioInput,
   TipoDoDado,
-  ItemDeVocabulario,
 } from '@uniplus/shared-data/configuracao';
-import { opcoesDoVocabulario } from '@uniplus/shared-data/configuracao';
+import { opcoesDoVocabulario, type ItemDeVocabulario } from '@uniplus/shared-data/utils';
 import { componenteEscolhido, controleDaQuantidade } from './codigos-do-dado';
 import { nullIfBlank, obrigatorioNaoEmBranco } from '../../shared/formulario';
 import { validadoresDoCodigo } from '../../shared/codigo-de-cadastro';

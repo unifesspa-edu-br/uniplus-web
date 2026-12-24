@@ -9,10 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import {
-  opcoesDoVocabulario,
-  VOCABULARIO_DE_TIPOS_DE_DECISAO,
-} from '@uniplus/shared-data/configuracao';
+import { VOCABULARIO_DE_TIPOS_DE_DECISAO } from '@uniplus/shared-data/configuracao';
+import { opcoesDoVocabulario } from '@uniplus/shared-data/utils';
 import {
   acompanharLeitura,
   FalhaDeLeituraDoCampoComponent,

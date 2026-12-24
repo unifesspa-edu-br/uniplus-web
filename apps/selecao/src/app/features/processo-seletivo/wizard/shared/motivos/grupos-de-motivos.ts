@@ -1,4 +1,4 @@
-import { opcoesDoVocabulario, type ItemDeVocabulario } from '@uniplus/shared-data/configuracao';
+import { opcoesDoVocabulario, type ItemDeVocabulario } from '@uniplus/shared-data/utils';
 import type { MotivoDeDecisaoDto } from '@uniplus/shared-data/selecao';
 
 import type { MotivoNoDocumento } from './motivo-no-documento';

@@ -1,4 +1,4 @@
-import type { ItemDeVocabulario } from '@uniplus/shared-data/configuracao';
+import type { ItemDeVocabulario } from '@uniplus/shared-data/utils';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { mensagemDeErroDoControle } from '../../shared/formulario';

@@ -7,10 +7,10 @@ import {
   type DadoDoCatalogoDto,
   DadosCandidatoApi,
   VocabulariosDeConfiguracaoApi,
-  criarVocabulario,
   TermosConsentimentoApi,
   type TermoConsentimentoDto,
 } from '@uniplus/shared-data/configuracao';
+import { criarVocabulario } from '@uniplus/shared-data/utils';
 import { termoDisponivelDe, type TermoDisponivel } from '@uniplus/shared-inscricao/formulario';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 
