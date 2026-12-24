@@ -53,6 +53,11 @@ export const MENU_LATERAL: readonly GrupoDoMenu[] = [
       },
       { label: 'Modelo de Formulário', icon: 'pi-file', routerLink: '/modelos-formulario' },
       {
+        label: 'Lista de Conferência',
+        icon: 'pi-list-check',
+        routerLink: '/listas-de-conferencia',
+      },
+      {
         label: 'Simulador de Formulário',
         icon: 'pi-play',
         routerLink: '/simulador-de-formulario',

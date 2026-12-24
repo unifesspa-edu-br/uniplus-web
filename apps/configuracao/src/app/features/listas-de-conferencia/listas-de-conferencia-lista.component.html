@@ -1,0 +1,113 @@
+<fieldset class="cfg-filtros" role="none" [disabled]="gravando()">
+  <ui-filter-bar
+    ariaLabel="Filtrar listas de conferência"
+    searchPlaceholder="Buscar por código ou nome…"
+    searchAriaLabel="Buscar lista de conferência"
+    [(searchValue)]="termoBusca"
+    [filtrosAtivos]="filtrosAtivos()"
+  >
+    <ng-container uiFilterBarSecondary>
+      <span class="u-eyebrow">Situação</span>
+      <ui-filter-chips
+        [options]="situacoes"
+        [(selected)]="filtroSituacao"
+        ariaLabel="Filtrar por situação"
+      />
+    </ng-container>
+  </ui-filter-bar>
+  @if (haOutrasPaginas()) {
+    <p class="field__hint">A busca procura só nas listas desta página.</p>
+  }
+</fieldset>
+
+<section class="panel" aria-labelledby="cfg-listas-de-conferencia-titulo">
+  <div class="panel-head">
+    <div class="panel-head__title">
+      <h2 id="cfg-listas-de-conferencia-titulo" tabindex="-1">Listas cadastradas</h2>
+      @if (carregando()) {
+        <span class="list-state__loading"><ui-spinner spinnerSize="sm" /> Carregando</span>
+      }
+    </div>
+    @if (manter()) {
+      <a
+        class="btn btn--primary"
+        routerLink="nova"
+        [attr.aria-disabled]="ocupada() ? 'true' : null"
+        (click)="impedirSeOcupada($event)"
+      >
+        <i class="pi pi-plus btn__icon" aria-hidden="true"></i>
+        Nova lista
+      </a>
+    }
+  </div>
+
+  @if (listas().length > 0) {
+    <div class="table-responsive">
+      <table>
+        <caption class="sr-only">
+          Listas de conferência, com o número de itens e a situação
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Nome</th>
+            <th scope="col">Itens</th>
+            <th scope="col">Situação</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lista of listas(); track lista.id) {
+            <tr [attr.data-lista-id]="lista.id">
+              <td data-label="Código">
+                <code>{{ lista.codigo }}</code>
+              </td>
+              <td data-label="Nome">{{ lista.nome }}</td>
+              <td data-label="Itens">{{ quantidadeDeItens(lista) }}</td>
+              <td data-label="Situação">
+                <ui-tag [variant]="lista.ativo ? 'success' : 'neutral'">{{
+                  lista.ativo ? 'Ativa' : 'Desativada'
+                }}</ui-tag>
+              </td>
+              <td class="table-responsive__actions" data-label="Ações">
+                <ui-icon-button
+                  [icon]="manter() ? 'pi-pencil' : 'pi-eye'"
+                  [accessibleName]="
+                    (manter() ? 'Editar' : 'Consultar') + ' a lista ' + lista.codigo
+                  "
+                  [tooltip]="manter() ? 'Editar lista' : 'Consultar lista'"
+                  [link]="[lista.id]"
+                  [isDisabled]="ocupada()"
+                />
+                @if (manter()) {
+                  <ui-icon-button
+                    [icon]="lista.ativo ? 'pi-power-off' : 'pi-replay'"
+                    [accessibleName]="
+                      (lista.ativo ? 'Desativar' : 'Reativar') + ' a lista ' + lista.codigo
+                    "
+                    [tooltip]="lista.ativo ? 'Desativar lista' : 'Reativar lista'"
+                    [isDisabled]="ocupada()"
+                    (triggered)="trocarSituacao(lista)"
+                  />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!carregando() && !comFalha()) {
+    <ui-empty-state heading="Nenhuma lista encontrada" [description]="semResultado()" />
+  }
+  @if (haOutrasPaginas()) {
+    <ui-pager
+      statusText="Navegação por páginas"
+      navigationLabel="Paginação das listas de conferência"
+      [hasPrevious]="anterior() !== null"
+      [hasNext]="proximo() !== null"
+      [isDisabled]="ocupada()"
+      (previous)="paginaAnterior.emit()"
+      (next)="proximaPagina.emit()"
+    />
+  }
+</section>

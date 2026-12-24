@@ -76,6 +76,10 @@ export const PERMISSOES_DAS_TELAS = {
   'dados-candidato': [configuracao.dadosCandidatoConsultar],
   'modelos-formulario': [configuracao.modelosFormularioConsultar],
   'simulador-de-formulario': [configuracao.modelosFormularioConsultar],
+  'listas-de-conferencia': [
+    configuracao.listasDeConferenciaConsultar,
+    configuracao.listasDeConferenciaConsultarNaUnidade,
+  ],
   'tipos-documento': [configuracao.tiposDocumentoManter],
   'modelos-documento': [configuracao.modelosDocumentoManter],
   // Quem aprova decide; quem consulta e quem se manifesta (Encarregado de dados) só leem e opinam.
