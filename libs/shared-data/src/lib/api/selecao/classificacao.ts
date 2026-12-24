@@ -9,3 +9,6 @@ export {
 export { produtosPrevistosRequest } from './produtos-previstos.request';
 export * from './pendencias-do-calculo.request';
 export * from './causas-da-pendencia.request';
+export * from './situacoes-no-curso.request';
+export * from './pessoas-do-calculo.contrato';
+export * from './pessoas-do-calculo.request';
