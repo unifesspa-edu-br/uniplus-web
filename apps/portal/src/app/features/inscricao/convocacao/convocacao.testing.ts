@@ -206,6 +206,10 @@ export class CenarioDaConvocacao {
     return this.http.expectOne(`${LISTA}/${convocacaoId}/pedidos-de-reenvio`);
   }
 
+  pedidosAbertosDeReenvio(): TestRequest[] {
+    return this.http.match((pedido) => pedido.url.endsWith('/pedidos-de-reenvio'));
+  }
+
   pedidoDaLista(): TestRequest {
     return this.http.expectOne(LISTA);
   }

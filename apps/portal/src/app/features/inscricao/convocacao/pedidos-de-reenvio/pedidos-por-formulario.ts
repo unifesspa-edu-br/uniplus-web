@@ -7,10 +7,17 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { motivoDeNaoEnviar } from '../impedimento-do-envio';
+import { enderecoDo } from '../permissao-da-convocacao';
 import { instantePorExtenso } from '../situacao-do-envio';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
-import { type Destino, type LinkDoPedido, linkDoFormulario } from './link-do-formulario';
-import { fraseDaSituacao } from './situacao-do-item';
+import {
+  type Destino,
+  type LinkDoDocumento,
+  type LinkDoPedido,
+  linkDoDocumento,
+  linkDoFormulario,
+} from './link-do-formulario';
+import { SE_PODE_CORRIGIR, fraseDaSituacao } from './situacao-do-item';
 
 export interface ItemNaTela {
   readonly itemDoPedidoId: string;
@@ -19,6 +26,8 @@ export interface ItemNaTela {
   readonly justificativa: JustificativaDoPedido;
   readonly codigoDaSituacao: Codigo;
   readonly situacao: string;
+  /** Só o documento que ainda se pode corrigir, num formulário que aceita envio. */
+  readonly link: LinkDoDocumento | null;
 }
 
 /** A razão que quem conferiu deu para pedir o item. */
@@ -44,11 +53,6 @@ export interface FormularioComPedidos {
   readonly link: LinkDoPedido | null;
 }
 
-const SE_PODE_CORRIGIR: ReadonlySet<Codigo> = new Set([
-  Codigo.ABERTO,
-  Codigo.ALTERADO_NO_FORMULARIO,
-]);
-
 /** Junta os pedidos do mesmo formulário, na ordem em que a API os manda. */
 export function pedidosPorFormulario(
   convocacao: IdentificacaoDaConvocacao,
@@ -58,9 +62,8 @@ export function pedidosPorFormulario(
   const grupos = porCodigoDoFormulario(pedidos);
   const tituloDe = titulosNaTela(resumos, grupos);
   return [...grupos].map(([codigo, doFormulario]) => {
-    const resumo = resumos.find((r) => r.codigo === codigo);
-    const impedimento = resumo ? motivoDeNaoEnviar(resumo) : null;
-    return formulario({ convocacao, codigo }, tituloDe(codigo), doFormulario, impedimento);
+    const envio = envioDo(resumos.find((r) => r.codigo === codigo));
+    return formulario({ convocacao, codigo }, tituloDe(codigo), doFormulario, envio);
   });
 }
 
@@ -155,38 +158,74 @@ function porCodigoDoFormulario(
   return grupos;
 }
 
+/** O que o envio do formulário admite agora. */
+interface EnvioDoFormulario {
+  readonly impedimento: string | null;
+  readonly muda: (item: ItemDoPedidoDeReenvioDto) => boolean;
+}
+
+function envioDo(resumo?: FormularioDaConvocacaoResumoDto): EnvioDoFormulario {
+  const impedimento = resumo ? motivoDeNaoEnviar(resumo) : null;
+  return { impedimento, muda: oQueAindaMuda(resumo) };
+}
+
+/**
+ * Com o envio restrito, só muda o que a API libera: o item já reenviado sai da lista, ainda que a
+ * situação dele seja das que se corrigem.
+ */
+function oQueAindaMuda(resumo?: FormularioDaConvocacaoResumoDto): EnvioDoFormulario['muda'] {
+  const liberados = new Set((resumo?.itensLiberados ?? []).map(enderecoDo));
+  return (item) =>
+    SE_PODE_CORRIGIR.has(item.situacao.codigo) &&
+    (liberados.size === 0 || liberados.has(enderecoDo(item)));
+}
+
 function formulario(
   destino: Destino,
   titulo: string,
   pedidos: readonly PedidoDeReenvioDto[],
-  impedimento: string | null,
+  envio: EnvioDoFormulario,
 ): FormularioComPedidos {
+  const haOQueCorrigir = pedidos.some(({ itens }) => itens.some(envio.muda));
   return {
     codigo: destino.codigo,
     titulo,
-    impedimento,
-    pedidos: pedidos.map((pedido) => pedidoNaTela(destino, pedido, impedimento !== null)),
-    link: haOQueCorrigir(pedidos) ? linkDoFormulario(destino, titulo) : null,
+    impedimento: envio.impedimento,
+    pedidos: pedidos.map((pedido) => pedidoNaTela(destino, pedido, envio)),
+    link: haOQueCorrigir ? linkDoFormulario(destino, titulo) : null,
   };
 }
 
 function pedidoNaTela(
   destino: Destino,
   pedido: PedidoDeReenvioDto,
-  impedido: boolean,
+  envio: EnvioDoFormulario,
 ): PedidoNaTela {
   const fimDoPrazo = pedido.fimDoPrazo ? instantePorExtenso(pedido.fimDoPrazo) : null;
   return {
     pedidoId: pedido.pedidoId,
     pedidoEm: instantePorExtenso(pedido.pedidoEm),
     fimDoPrazo,
-    itens: pedido.itens.map((item) =>
-      itemNaTela(item, fraseDaSituacao(item, fimDoPrazo, impedido)),
-    ),
+    itens: pedido.itens.map((item) => itemComLink(destino, item, fimDoPrazo, envio)),
   };
 }
 
-function itemNaTela(item: ItemDoPedidoDeReenvioDto, situacao: string): ItemNaTela {
+/** O item que o envio não muda não manda enviar nem leva ao formulário. */
+function itemComLink(
+  destino: Destino,
+  item: ItemDoPedidoDeReenvioDto,
+  fimDoPrazo: string | null,
+  envio: EnvioDoFormulario,
+): ItemNaTela {
+  const semEnvio = envio.impedimento !== null || !envio.muda(item);
+  const leva = !semEnvio && item.documento !== undefined;
+  return {
+    ...itemNaTela(item, fraseDaSituacao(item, fimDoPrazo, semEnvio)),
+    link: leva ? linkDoDocumento(destino, item) : null,
+  };
+}
+
+function itemNaTela(item: ItemDoPedidoDeReenvioDto, situacao: string): Omit<ItemNaTela, 'link'> {
   return {
     itemDoPedidoId: item.itemDoPedidoId,
     nome: item.nome,
@@ -199,10 +238,4 @@ function itemNaTela(item: ItemDoPedidoDeReenvioDto, situacao: string): ItemNaTel
 
 function justificativaDe({ motivo, explicacao }: ItemDoPedidoDeReenvioDto): JustificativaDoPedido {
   return { motivo: motivo?.descricao ?? null, explicacao: explicacao ?? null };
-}
-
-function haOQueCorrigir(pedidos: readonly PedidoDeReenvioDto[]): boolean {
-  return pedidos.some(({ itens }) =>
-    itens.some((item) => SE_PODE_CORRIGIR.has(item.situacao.codigo)),
-  );
 }

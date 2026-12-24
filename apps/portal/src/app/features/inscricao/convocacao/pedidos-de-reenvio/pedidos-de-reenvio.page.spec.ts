@@ -151,6 +151,17 @@ describe('PedidosDeReenvioPage', () => {
     );
   });
 
+  it('o link de cada documento diz qual é e de quem, sem repetir o texto do pedido', async () => {
+    const pessoa = { ocorrenciaId: 'membro-1', rotulo: 'Maria Marli' };
+
+    await receber(umPedido({ itens: [umItem({ pessoa })] }));
+
+    const doItem = tela.querySelector(
+      'a[aria-label="Enviar de novo: Comprovante de residência, de Maria Marli"]',
+    );
+    expect(doItem?.getAttribute('href')).toMatch(/\/formularios\/HABILITACAO\?item=item-1$/);
+  });
+
   it('sem texto de quem confere, não deixa parágrafo vazio', async () => {
     await receber(umPedido({ itens: [umItem({ explicacao: undefined })] }));
 

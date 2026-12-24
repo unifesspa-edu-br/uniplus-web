@@ -40,6 +40,7 @@ import { formularioAlterado } from '../formulario/edicoes-nao-salvas';
 import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edicao';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
+import { AberturaPeloPedido } from './abertura-pelo-pedido';
 import { avisoNoFormulario } from './acesso-ao-reenvio';
 import { avisosADizer } from './avisos-a-dizer';
 import { DiaDaConvocacao } from './dia-da-convocacao';
@@ -105,6 +106,7 @@ const AGUARDE_A_VERIFICACAO =
     PreviaDosDocumentos,
     RestricaoNaTela,
     PedidosDoFormulario,
+    AberturaPeloPedido,
   ],
   host: { '(focusin)': 'restricao.lembrarFoco($event)' },
   templateUrl: './formulario-da-convocacao.page.html',
@@ -131,6 +133,9 @@ export class FormularioDaConvocacaoPage {
   readonly convocacaoId = input.required<string>();
   /** O código do formulário na convocação. */
   readonly codigo = input.required<string>();
+  /** O item do pedido de reenvio que trouxe a pessoa, pelo endereço. */
+  readonly item = input<string>();
+  protected readonly pedidos = inject(PedidosDoFormulario);
 
   private readonly pedido = computed<IdentificacaoDoFormularioDaConvocacao>(() => ({
     processoSeletivoId: this.processoId(),
@@ -310,6 +315,7 @@ export class FormularioDaConvocacaoPage {
     this.anunciarOQueMudou();
     this.releitura.acompanhar(this.rascunho);
     this.previa.acompanhar(this.naTela);
+    inject(AberturaPeloPedido).acompanhar(this.item, this.naTela);
     this.acompanharODesfazer();
   }
 

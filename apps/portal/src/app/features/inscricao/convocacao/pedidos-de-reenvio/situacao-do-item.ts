@@ -5,6 +5,12 @@ import {
 
 type FraseDaSituacao = (fimDoPrazo: string | null) => string;
 
+/** As situações em que o item ainda se corrige. */
+export const SE_PODE_CORRIGIR: ReadonlySet<Codigo> = new Set([
+  Codigo.ABERTO,
+  Codigo.ALTERADO_NO_FORMULARIO,
+]);
+
 /** Com o envio impedido, a frase não manda enviar: o impedimento aparece no formulário do item. */
 const FRASES_SEM_ENVIO: ReadonlyMap<Codigo, string> = new Map([
   [Codigo.ABERTO, 'Este item ainda precisa de correção.'],

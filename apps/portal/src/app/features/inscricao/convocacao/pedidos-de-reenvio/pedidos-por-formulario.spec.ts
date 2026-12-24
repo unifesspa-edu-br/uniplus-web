@@ -68,6 +68,36 @@ describe('pedidosPorFormulario', () => {
     });
   });
 
+  const linkDoItem = (formularios: ReturnType<typeof agrupar>) =>
+    formularios[0].pedidos[0].itens[0].link;
+
+  it.each([Codigo.ABERTO, Codigo.ALTERADO_NO_FORMULARIO])(
+    'o documento que ainda se corrige (%s) leva ao formulário, pelo identificador do item',
+    (codigo) => {
+      expect(linkDoItem(agrupar(umPedido({ itens: [itemEm(codigo)] })))).toEqual({
+        rota: [...ROTA_DOS_FORMULARIOS, 'HABILITACAO'],
+        consulta: { item: 'item-1' },
+      });
+    },
+  );
+
+  it.each([Codigo.PRAZO_ENCERRADO, Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO])(
+    'o documento que já não se corrige (%s) não tem link próprio',
+    (codigo) => {
+      expect(linkDoItem(agrupar(umPedido({ itens: [itemEm(codigo)] })))).toBeNull();
+    },
+  );
+
+  it('o dado do formulário não tem link próprio', () => {
+    const itens = [umItem({ documento: undefined, dado: { codigo: 'ESCOLA' } })];
+
+    expect(linkDoItem(agrupar(umPedido({ itens })))).toBeNull();
+  });
+
+  it('com o envio impedido, nenhum item tem link próprio', () => {
+    expect(linkDoItem(agruparImpedido(umPedido()))).toBeNull();
+  });
+
   it('o item sem motivo nem texto fica sem os dois', () => {
     const itens = [umItem({ motivo: undefined, explicacao: undefined })];
 
@@ -120,6 +150,24 @@ describe('pedidosPorFormulario', () => {
     },
   );
 
+  it('com o envio restrito, o item já reenviado não manda enviar nem leva ao formulário', () => {
+    const liberado = umItem({ documento: { exigenciaId: 'outro-documento' } });
+    const restrito = { ...ABERTO, itensLiberados: [liberado] };
+    const itens = [itemEm(Codigo.ALTERADO_NO_FORMULARIO)];
+
+    const [formulario] = pedidosPorFormulario(
+      CONVOCACAO_DOS_PEDIDOS,
+      [umPedido({ itens })],
+      [restrito],
+    );
+
+    expect(formulario.link).toBeNull();
+    expect(formulario.pedidos[0].itens[0]).toMatchObject({
+      link: null,
+      situacao: 'Você já mudou este item e enviou o formulário depois do pedido.',
+    });
+  });
+
   it.each([Codigo.PRAZO_ENCERRADO, Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO, 'SITUACAO_NOVA' as Codigo])(
     'só com item %s, não leva ao formulário',
     (codigo) => {
@@ -158,10 +206,11 @@ describe('o formulário com o envio recusado sem motivo', () => {
     [{ ...ABERTO, aceitaEnvio: false }],
   );
 
-  it('não manda corrigir nem enviar', () => {
+  it('não manda corrigir nem enviar, e o documento não tem link próprio', () => {
     expect(recusado.impedimento).toBe('Agora não é possível enviar este formulário.');
     expect(recusado.pedidos[0].itens[0]).toMatchObject({
       situacao: 'Este item ainda precisa de correção.',
+      link: null,
     });
   });
 });
