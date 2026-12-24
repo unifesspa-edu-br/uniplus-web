@@ -142,7 +142,9 @@ async function baixarCpfs(page: Page, envio: Locator): Promise<string[]> {
   expect(arquivo.suggestedFilename()).toMatch(
     new RegExp(`-envio-${EDICAO}-parte-1-de-\\d+\\.txt$`),
   );
-  const cpfs = (await readFile(await arquivo.path(), 'utf-8')).trim().split('\n');
+  const caminho = test.info().outputPath('parte-1.txt');
+  await arquivo.saveAs(caminho);
+  const cpfs = (await readFile(caminho, 'utf-8')).trim().split('\n');
   conferirCpfsDoEnvio(cpfs);
   return cpfs;
 }

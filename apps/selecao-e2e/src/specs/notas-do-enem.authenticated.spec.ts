@@ -92,7 +92,8 @@ test.describe('Notas do ENEM do processo', () => {
     const arquivo = await download;
 
     expect(arquivo.suggestedFilename()).toBe('medicina-2027-envio-2025-parte-1-de-1.txt');
-    const caminho = await arquivo.path();
+    const caminho = test.info().outputPath('parte-1.txt');
+    await arquivo.saveAs(caminho);
     const { readFile } = await import('node:fs/promises');
     const linhas = (await readFile(caminho, 'utf-8')).trim().split('\n');
     expect(linhas).toEqual(INSCRITAS.map((pessoa) => pessoa.cpf));
