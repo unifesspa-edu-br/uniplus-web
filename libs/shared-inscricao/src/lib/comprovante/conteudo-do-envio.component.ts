@@ -25,6 +25,12 @@ import { ItensDoComprovanteComponent } from './itens-do-comprovante.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'documento__fragmento' },
   templateUrl: './conteudo-do-envio.component.html',
+  /* O código do arquivo não tem espaço onde quebrar e alargava a lista em tela estreita. */
+  styles: `
+    code {
+      overflow-wrap: anywhere;
+    }
+  `,
 })
 export class ConteudoDoEnvioComponent {
   readonly formulario = input.required<ComprovanteDaInscricaoDto['formulario']>();
