@@ -1,0 +1,14 @@
+.analise__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.analise__unidade {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.analise__cadastrar {
+  align-self: flex-start;
+}

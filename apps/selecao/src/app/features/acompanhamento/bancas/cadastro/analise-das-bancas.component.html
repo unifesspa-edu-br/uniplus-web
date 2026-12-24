@@ -1,0 +1,34 @@
+<section class="panel" [attr.aria-labelledby]="idBase() + '-titulo'">
+  <div class="panel-head">
+    <div class="panel-head__title">
+      <h3 [id]="idBase() + '-titulo'">{{ analise().nome }}</h3>
+    </div>
+  </div>
+  <div class="panel-body analise__conteudo">
+    @if (analise().unidade; as unidade) {
+      <p class="analise__unidade">Unidade que cuida das bancas: {{ unidade }}</p>
+    }
+    <h4>Regras do edital</h4>
+    <sel-regras-do-edital [regras]="analise().regras" />
+    @for (banca of analise().bancas; track banca.identificacao.local.bancaId) {
+      <sel-banca-do-processo
+        [banca]="banca.identificacao"
+        [idBase]="'banca-' + banca.identificacao.local.bancaId"
+      >
+        <sel-dados-da-banca
+          [banca]="banca"
+          [permiteMudar]="permiteMudar()"
+          (alterar)="alterar.emit(banca)"
+          (encerrar)="encerrar.emit(banca)"
+        />
+      </sel-banca-do-processo>
+    } @empty {
+      <p>Nenhuma banca cadastrada para esta análise.</p>
+    }
+    @if (permiteMudar()) {
+      <button type="button" class="btn btn--primary analise__cadastrar" (click)="cadastrar.emit()">
+        Cadastrar banca<span class="sr-only"> em {{ analise().nome }}</span>
+      </button>
+    }
+  </div>
+</section>
