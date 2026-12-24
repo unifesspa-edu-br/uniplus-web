@@ -32,7 +32,11 @@
               <small class="pessoas__detalhe">{{ linha.empate }}</small>
             }
           </td>
-          <th scope="row" data-label="Inscrição">{{ linha.numeroInscricao }}</th>
+          <th scope="row" data-label="Inscrição">
+            <a [routerLink]="['pessoas', linha.id]" queryParamsHandling="preserve">{{
+              linha.numeroInscricao
+            }}</a>
+          </th>
           @if (colunas().nome) {
             <td data-label="Nome">{{ linha.nome }}</td>
           }

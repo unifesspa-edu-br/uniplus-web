@@ -167,4 +167,14 @@ describe('PessoasDoCursoPage', () => {
     expect(tela.colunas()).not.toContain('Desempate');
     expect(tela.texto()).toContain('Empate sem critério nº 3');
   });
+
+  it('o link da inscrição leva junto os filtros da lista', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?modalidade=LB_PPI');
+    await tela.abrir({ modalidade: 'LB_PPI' });
+    await tela.responderCalculo();
+    await tela.responder([pessoa()]);
+
+    const link = tela.host().querySelector('tbody th a');
+    expect(link?.getAttribute('href')).toContain('?modalidade=LB_PPI');
+  });
 });

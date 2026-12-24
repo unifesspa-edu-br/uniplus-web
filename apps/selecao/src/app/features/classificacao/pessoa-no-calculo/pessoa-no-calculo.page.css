@@ -1,0 +1,17 @@
+:host,
+.edicao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+:host {
+  /* Sem isso, o host encolheria abaixo do conteúdo e cortaria a tabela. */
+  flex-shrink: 0;
+}
+.edicao {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-default);
+}
+.form-section__title {
+  margin-bottom: 0;
+}

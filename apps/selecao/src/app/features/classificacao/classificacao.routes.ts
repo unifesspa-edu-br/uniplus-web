@@ -23,6 +23,12 @@ export const CLASSIFICACAO_DO_PROCESSO_ROUTES: Routes = [
       import('./pessoas-do-curso/pessoas-do-curso.page').then((m) => m.PessoasDoCursoPage),
   },
   {
+    path: ':produtoId/calculos/:calculoId/cursos/:ofertaId/pessoas/:inscricaoId',
+    title: 'Edições do ENEM de uma inscrição',
+    loadComponent: () =>
+      import('./pessoa-no-calculo/pessoa-no-calculo.page').then((m) => m.PessoaNoCalculoPage),
+  },
+  {
     path: ':produtoId',
     title: 'Cálculo da classificação',
     loadComponent: () =>
