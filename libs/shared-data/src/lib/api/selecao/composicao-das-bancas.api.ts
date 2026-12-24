@@ -11,6 +11,7 @@ import type {
   PedidoDeIntegrante,
   PedidoDeSubstituicao,
 } from './composicao-das-bancas.contrato';
+import { rotaDaBanca } from './rota-da-banca';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
 
@@ -140,15 +141,6 @@ export class ComposicaoDasBancasApi {
   }
 
   private rotaDa(local: LocalDaBanca, ...final: readonly string[]): string {
-    const daEtapa = local.etapaId === null ? [] : ['etapas', local.etapaId];
-    return this.rotas.doProcesso(
-      local.processoId,
-      'fases',
-      local.faseId,
-      ...daEtapa,
-      'bancas',
-      local.bancaId,
-      ...final,
-    );
+    return rotaDaBanca(this.rotas, local, ...final);
   }
 }
