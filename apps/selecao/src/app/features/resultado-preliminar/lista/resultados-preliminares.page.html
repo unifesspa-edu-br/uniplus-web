@@ -1,0 +1,82 @@
+<ui-page-header
+  heading="Resultado preliminar"
+  description="Chamadas com resultado preliminar nas fases que a sua conta pode conferir."
+>
+  <div uiPageActions>
+    <a class="btn btn--tertiary" [routerLink]="['/acompanhamento/processos', id()]">
+      Voltar ao processo seletivo
+    </a>
+  </div>
+</ui-page-header>
+
+<section #area tabindex="-1" aria-label="Chamadas com resultado preliminar">
+  <ui-estado-da-leitura
+    [leitura]="leitura"
+    naoEncontrada="Processo seletivo não encontrado ou sem permissão neste processo"
+  />
+
+  @if (leitura.situacao() === 'lida') { @if (resultados().length === 0) {
+  <ui-empty-state heading="Nenhuma chamada com resultado preliminar" />
+  } @else {
+  <div
+    class="table-responsive table-responsive--compacta"
+    role="region"
+    tabindex="0"
+    aria-label="Chamadas com resultado preliminar, em tabela"
+  >
+    <table>
+      <caption class="sr-only">
+        Chamadas com resultado preliminar
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Fase</th>
+          <th scope="col">Chamada</th>
+          <th scope="col">Resultado</th>
+          <th scope="col">Ciclo</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for ( resultado of resultados(); track resultado.chamadaId + resultado.produto.produtoId )
+        {
+        <tr>
+          <th scope="row" data-label="Fase">{{ resultado.faseNome }}</th>
+          <td data-label="Chamada">{{ resultado.chamadaNumero }}ª chamada</td>
+          <td data-label="Resultado">{{ resultado.produto.nome }}</td>
+          <td data-label="Ciclo">{{ resultado.ciclo }}</td>
+          <td data-label="Situação">
+            <ui-tag [variant]="resultado.situacao.codigo === publicado ? 'success' : 'neutral'"
+              >{{ resultado.situacao.rotulo }}</ui-tag
+            >
+          </td>
+          <td class="table-responsive__actions" data-label="Ações">
+            <a
+              class="btn btn--secondary btn--sm"
+              [routerLink]="[
+                      'fases',
+                      resultado.faseId,
+                      'chamadas',
+                      resultado.chamadaId,
+                      'produtos',
+                      resultado.produto.produtoId,
+                    ]"
+              [attr.aria-label]="
+                      'Conferir ' +
+                      resultado.produto.nome +
+                      ' da ' +
+                      resultado.chamadaNumero +
+                      'ª chamada, fase ' +
+                      resultado.faseNome
+                    "
+              >Conferir</a
+            >
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  } }
+</section>
