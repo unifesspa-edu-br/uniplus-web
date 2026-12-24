@@ -1,0 +1,38 @@
+<div class="table-responsive" role="region" tabindex="0" [attr.aria-label]="titulo()">
+  <table>
+    <caption class="sr-only">
+      Inscrições com a pendência:
+      {{
+        titulo()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Inscrição</th>
+        <th scope="col">Cursos</th>
+        @if (linhaSemEdicao() !== null) {
+          <th scope="col">Edições do ENEM</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track linha.inscricaoId) {
+        <tr>
+          <td data-label="Inscrição">{{ linha.numeroInscricao }}</td>
+          <td data-label="Cursos">
+            <ul class="pendencias__cursos">
+              @for (curso of linha.cursos; track curso.ofertaCursoOrigemId) {
+                <li>{{ curso.nome }}</li>
+              }
+            </ul>
+          </td>
+          @if (linhaSemEdicao() !== null) {
+            <td data-label="Edições do ENEM">
+              {{ linha.edicoes.length > 0 ? linha.edicoes.join(', ') : linhaSemEdicao() }}
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

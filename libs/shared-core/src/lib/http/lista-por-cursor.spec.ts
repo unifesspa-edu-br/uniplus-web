@@ -65,6 +65,17 @@ describe('ListaPorCursor', () => {
     expect(lista.total()).toBe(123);
   });
 
+  it('só diz que ficou sem linhas na página seguinte que volta vazia', async () => {
+    pedido().flush([], { headers: { Link: PROXIMO } });
+    await propagar();
+    expect(lista.ficouSemLinhas()).toBe(false);
+    lista.proximaPagina();
+    await propagar();
+    pedido().flush([]);
+    await propagar();
+    expect(lista.ficouSemLinhas()).toBe(true);
+  });
+
   it('deixa o total nulo quando o cabeçalho falta', async () => {
     pedido().flush([FERNANDA]);
     await propagar();

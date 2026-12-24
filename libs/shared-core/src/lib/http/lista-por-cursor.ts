@@ -59,6 +59,8 @@ export class ListaPorCursor<T> {
     source: this.chave,
     computation: () => undefined,
   });
+  /** A leitura em tela foi pedida sem cursor: é a primeira página, aberta pelo começo. */
+  readonly lidaSemCursor = computed(() => this.pagina() === undefined);
   /** A lista voltou à primeira página porque o cursor da navegação deixou de valer. */
   readonly recomecou = linkedSignal({ source: this.chave, computation: () => false });
 
@@ -106,6 +108,8 @@ export class ListaPorCursor<T> {
   readonly total = computed(() => this.ultimaPagina().total);
   readonly cursores = computed(() => this.ultimaPagina().cursores);
   readonly carregando = this.lista.isLoading;
+  /** Uma página seguinte sem linhas não diz que não há nada: as anteriores tinham. */
+  readonly ficouSemLinhas = computed(() => this.itens().length === 0 && !this.lidaSemCursor());
   readonly problem = this.lista.problem;
   readonly resposta = this.lista.value;
 
