@@ -1,8 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  Injector,
   computed,
   effect,
   inject,
@@ -21,7 +19,6 @@ import {
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
   TextareaComponent,
-  levarOFocoARecusa,
 } from '@uniplus/shared-ui/components';
 
 import { cadastroDoComando } from '../cadastro/cadastro-do-comando';
@@ -31,9 +28,10 @@ import { ListaDeConferenciaComponent } from '../cadastro/lista-de-conferencia.co
 import { contadorDoTexto } from '../justificativa';
 import { TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
 import { AtosDaVotacao } from './atos-da-votacao';
+import { envioDoAto } from './envio-do-ato';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { PreenchimentoDoVoto, pedidoDoVoto, problemasDoVoto } from './preenchimento-do-voto';
-import { errosDaRecusaDoVoto, reagirARecusaDoAto } from './recusas-da-votacao';
+import { errosDaRecusaDoVoto } from './recusas-da-votacao';
 import { avisoDoVoto } from './textos-da-votacao';
 
 export const TITULO_DA_RECUSA_DO_VOTO = 'Não foi possível registrar o voto';
@@ -63,12 +61,19 @@ let semente = 0;
 export class FormularioDoVotoComponent {
   private readonly leituraDoCadastro = inject(LeituraDoCadastro);
   private readonly leitura = inject(LeituraDaVotacao);
-  private readonly injector = inject(Injector);
-  private readonly destroyRef = inject(DestroyRef);
   protected readonly preenchimento = inject(PreenchimentoDoVoto);
   protected readonly atos = inject(AtosDaVotacao);
   /** Onde estão os avisos que recebem o foco depois de um envio sem êxito. */
   readonly idDaSecao = input.required<string>();
+  private readonly ato = envioDoAto({
+    envio: this.atos.voto,
+    tituloDaRecusa: TITULO_DA_RECUSA_DO_VOTO,
+    idDaSecao: () => this.idDaSecao(),
+    aoAceitar: (registrado) => {
+      this.preenchimento.descartar();
+      return avisoDoVoto(registrado);
+    },
+  });
   protected readonly id = `sel-voto-${++semente}`;
   protected readonly sentidos = SENTIDOS;
   protected readonly observacao = new FormControl('', { nonNullable: true });
@@ -129,7 +134,7 @@ export class FormularioDoVotoComponent {
     if (this.idDoMotivo() !== null) return;
     const comando = this.atos.voto.semConfirmacao() ?? this.comandoMontado();
     if (comando) void this.enviar(comando);
-    else this.focarOAviso();
+    else this.ato.focarOAviso();
   }
 
   private ligarObservacao(): void {
@@ -148,6 +153,11 @@ export class FormularioDoVotoComponent {
       .subscribe((observacao) => this.preenchimento.alterar({ observacao }));
   }
 
+  private enviar(comando: ComandoSobreOCadastro<PedidoDeVotoDto>): Promise<void> {
+    this.tentou.set(false);
+    return this.ato.enviar(comando);
+  }
+
   private comandoMontado(): ComandoSobreOCadastro<PedidoDeVotoDto> | null {
     this.tentou.set(true);
     const doComando = cadastroDoComando(this.leituraDoCadastro);
@@ -155,33 +165,5 @@ export class FormularioDoVotoComponent {
     if (!doComando || numero === undefined) return null;
     const pedido = pedidoDoVoto(this.preenchimento.voto(), this.itens(), numero);
     return pedido ? { ...doComando, pedido } : null;
-  }
-
-  private async enviar(comando: ComandoSobreOCadastro<PedidoDeVotoDto>): Promise<void> {
-    this.tentou.set(false);
-    this.atos.descartarAsRecusasAlemDe(this.atos.voto);
-    const desfecho = await this.atos.voto.enviar(comando);
-    if (desfecho === null) return;
-    // O formulário pode ter saído da tela durante o envio; o desfecho vale mesmo assim.
-    if (desfecho === 'aceito') this.confirmar();
-    else if (desfecho === 'recusado') this.reagirARecusa();
-    else this.focarOAviso();
-  }
-
-  private focarOAviso(): void {
-    if (!this.destroyRef.destroyed) levarOFocoARecusa(this.injector, this.idDaSecao());
-  }
-
-  private confirmar(): void {
-    const aviso = avisoDoVoto(this.atos.voto.resposta());
-    this.preenchimento.descartar();
-    this.leituraDoCadastro.concluirAcao(aviso);
-    this.leitura.reler();
-  }
-
-  private reagirARecusa(): void {
-    const leituras = { cadastro: this.leituraDoCadastro, votacao: this.leitura };
-    const problema = this.atos.voto.recusa()?.problema;
-    if (reagirARecusaDoAto(leituras, problema, TITULO_DA_RECUSA_DO_VOTO)) this.focarOAviso();
   }
 }
