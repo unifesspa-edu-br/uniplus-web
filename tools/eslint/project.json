@@ -18,9 +18,8 @@
         "{workspaceRoot}/apps/*/project.json",
         "{workspaceRoot}/libs/*/project.json",
         "{workspaceRoot}/tsconfig.base.json",
-        {
-          "externalDependencies": ["vitest"]
-        },
+        "{workspaceRoot}/package.json",
+        "{workspaceRoot}/libs/shared-testing/src/index.testing.ts",
         {
           "env": "CI"
         },
