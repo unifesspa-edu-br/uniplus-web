@@ -19,7 +19,8 @@ import {
 } from './envio-de-documentos';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
 import { ListaDeDocumentosComponent } from '../lista-de-documentos/lista-de-documentos';
-import { AGUARDE_A_VERIFICACAO, chaveDaExigencia } from './documentos-avaliados';
+import { comOMesmoArquivo, focarOCartao, queRecebeOArquivo } from './documento-que-recebe';
+import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
   type DocumentoNaTela,
   type ExigenciaPedida,
@@ -332,26 +333,18 @@ export class DocumentosDaInscricaoComponent {
     return mensagemDosErros(this.errosDoServidor(), this.campo(exigida));
   }
 
-  /** O arquivo se troca onde é recebido: o pedido a quem o usa vale para quem o recebe. */
-  private comOMesmoArquivo(exigida: ExigenciaPedida): readonly ExigenciaPedida[] {
-    const queUsam = [...this.exigidasPorChave().values()].filter(
-      (outra) =>
-        outra.exigenciaDeEnvioId === exigida.exigenciaId &&
-        outra.ocorrenciaId === exigida.ocorrenciaId,
-    );
-    return [exigida, ...queUsam];
-  }
-
   protected somenteLeitura(exigida: ExigenciaPedida): boolean {
     const permissao = this.permissao();
-    return this.comOMesmoArquivo(exigida).every(
+    return comOMesmoArquivo(exigida, this.exigidasPorChave()).every(
       (outra) => permissao?.motivoDaLeitura(this.campo(outra)) != null,
     );
   }
 
   protected correcaoPedida(exigida: ExigenciaPedida): boolean {
     const permissao = this.permissao();
-    return this.comOMesmoArquivo(exigida).some((outra) => permissao?.foiPedido(this.campo(outra)));
+    return comOMesmoArquivo(exigida, this.exigidasPorChave()).some((outra) =>
+      permissao?.foiPedido(this.campo(outra)),
+    );
   }
 
   protected idDaCorrecao(exigida: ExigenciaPedida): string {
@@ -367,22 +360,12 @@ export class DocumentosDaInscricaoComponent {
     return !this.gravada(ocorrenciaId) && !this.formularioJaEnviado();
   }
 
-  /** A exigência que recebe o arquivo usado por esta, quando a lista a mostra e ela o recebe. */
   protected queRecebe(exigida: ExigenciaPedida): ExigenciaPedida | undefined {
-    const chave = chaveDaExigencia({
-      exigenciaId: exigida.exigenciaDeEnvioId as string,
-      ocorrenciaId: exigida.ocorrenciaId,
-    });
-    const recebe = this.exigidasPorChave().get(chave);
-    return recebe?.enviavel ? recebe : undefined;
+    return queRecebeOArquivo(exigida, this.exigidasPorChave());
   }
 
-  /** O foco vai ao título do cartão: o botão de envio fica desativado com o prazo encerrado. */
   protected irAoDocumento(exigida: ExigenciaPedida): void {
-    const trecho = this.elemento.nativeElement.querySelector(
-      `[data-campo="${this.campo(exigida)}"]`,
-    );
-    trecho?.closest('li')?.querySelector<HTMLElement>('h4')?.focus();
+    focarOCartao(this.elemento.nativeElement, this.campo(exigida));
   }
 
   protected texto(grupo: GrupoDeDocumentos): string {
