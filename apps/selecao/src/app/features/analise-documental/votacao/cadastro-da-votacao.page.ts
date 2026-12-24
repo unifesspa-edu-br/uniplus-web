@@ -70,7 +70,8 @@ export class CadastroDaVotacaoPage {
     () =>
       (this.preenchimento.temMudanca() && podeVotarAgora(this.votacao.votacao())) ||
       this.preenchimento.observacaoNaoEnviada() !== '' ||
-      this.atos.voto.semConfirmacao() !== null,
+      this.atos.voto.semConfirmacao() !== null ||
+      this.atos.encerramento.semConfirmacao() !== null,
   );
 
   constructor() {

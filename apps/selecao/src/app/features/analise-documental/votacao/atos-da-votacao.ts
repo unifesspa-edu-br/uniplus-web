@@ -3,9 +3,13 @@ import { EnvioComDesfecho } from '@uniplus/shared-core/http';
 import {
   VotacaoDaBancaApi,
   type ComandoSobreOCadastro,
+  type PedidoDeEncerramentoDto,
   type PedidoDeVotoDto,
+  type VotacaoEncerradaDto,
   type VotoRegistradoDto,
 } from '@uniplus/shared-data/selecao';
+
+export type ComandoDeEncerramento = Omit<ComandoSobreOCadastro<PedidoDeEncerramentoDto>, 'etag'>;
 
 /** Os atos da votação do cadastro em tela, que precisam viver enquanto puderem ser repetidos. */
 @Injectable()
@@ -15,8 +19,21 @@ export class AtosDaVotacao {
     chamar: (comando, contexto) => this.api.votar(comando, contexto),
     identificar: () => 'voto',
   });
+  readonly encerramento = new EnvioComDesfecho<ComandoDeEncerramento, VotacaoEncerradaDto>({
+    chamar: (comando, contexto) => this.api.encerrar(comando, contexto),
+    identificar: () => 'encerramento',
+  });
+  private readonly todos = [this.voto, this.encerramento];
 
   descartar(): void {
-    this.voto.descartar();
+    this.todos.forEach((envio) => envio.descartar());
+  }
+
+  /** A recusa de um ato sai da tela quando se envia outro; o que está sem desfecho fica. */
+  descartarAsRecusasAlemDe(enviado: object): void {
+    const resolvidos = this.todos.filter(
+      (envio) => envio !== enviado && !envio.enviando() && envio.semConfirmacao() === null,
+    );
+    resolvidos.forEach((envio) => envio.descartar());
   }
 }

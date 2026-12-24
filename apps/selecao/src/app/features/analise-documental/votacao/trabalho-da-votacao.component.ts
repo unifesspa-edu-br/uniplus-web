@@ -8,6 +8,7 @@ import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { AtosDaVotacao } from './atos-da-votacao';
+import { EncerramentoDaVotacaoComponent } from './encerramento-da-votacao.component';
 import {
   FormularioDoVotoComponent,
   TITULO_DA_RECUSA_DO_VOTO,
@@ -20,7 +21,12 @@ import { TABELA_DA_VOTACAO } from './recusas-da-votacao';
 @Component({
   selector: 'sel-trabalho-da-votacao',
   standalone: true,
-  imports: [FormularioDoVotoComponent, RecusaNoDialogoComponent, ValorEmConsultaComponent],
+  imports: [
+    EncerramentoDaVotacaoComponent,
+    FormularioDoVotoComponent,
+    RecusaNoDialogoComponent,
+    ValorEmConsultaComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trabalho-da-votacao.component.html',
 })

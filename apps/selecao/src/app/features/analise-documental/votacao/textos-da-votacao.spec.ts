@@ -1,7 +1,7 @@
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import { situacaoNaLista } from './textos-da-votacao';
+import { avisoDoEncerramento, situacaoNaLista } from './textos-da-votacao';
 
 const ABERTA = { codigo: SituacaoDaVotacaoCodigo.ABERTA, rotulo: 'Aberta' } as const;
 
@@ -21,5 +21,14 @@ describe('situação da votação na lista', () => {
     } as const;
 
     expect(situacaoNaLista({ situacao, faltam: 0, euVotei: true })).toBe('Aguarda o parecer final');
+  });
+});
+
+describe('aviso do encerramento', () => {
+  it.each([
+    ['ausente', {}],
+    ['nula', { novaVotacao: null }],
+  ])('com a nova votação %s, diz só que foi encerrada', (_, nova) => {
+    expect(avisoDoEncerramento({ numeroDaVotacao: 1, ...nova })).toBe('A votação foi encerrada.');
   });
 });

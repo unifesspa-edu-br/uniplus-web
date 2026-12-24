@@ -1,3 +1,6 @@
+import type { TestRequest } from '@angular/common/http/testing';
+import type { Provider } from '@angular/core';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import {
   type VotacaoDto,
   FormaDoResultadoCodigo,
@@ -5,6 +8,10 @@ import {
   SentidoDoMotivoCodigo,
   SituacaoDaVotacaoCodigo,
 } from '@uniplus/shared-data/selecao';
+import { of } from 'rxjs';
+
+import { TelaDoCadastro, URL_DO_CADASTRO, cadastroAberto } from '../cadastro/cadastro.testing';
+import { CadastroDaVotacaoPage } from './cadastro-da-votacao.page';
 
 const PRESIDENCIA = {
   lugarId: 'l1',
@@ -57,3 +64,47 @@ export const APURADA_PARA_QUEM_CONDUZ: VotacaoDto = {
   ...APURADA,
   observacoes: { favoraveis: [], desfavoraveis: ['Não confere com o documento.'] },
 };
+
+export function comParticipacao(
+  participacao: Partial<VotacaoDto['minhaParticipacao']>,
+  votacao: Partial<VotacaoDto> = {},
+): VotacaoDto {
+  const minhaParticipacao = { ...VOTACAO_ABERTA.minhaParticipacao, ...participacao };
+  return { ...VOTACAO_ABERTA, ...votacao, minhaParticipacao };
+}
+
+export const CADASTRO_EM_VOTACAO = cadastroAberto({
+  atribuidaAMim: false,
+  itensDeConferencia: [{ chave: 'c1', texto: 'Documento legível' }],
+});
+
+const ROTA = convertToParamMap({
+  id: 'p',
+  faseId: 'f',
+  etapaId: 'e',
+  bancaId: 'b',
+  avaliacaoId: 'a1',
+});
+
+/** O cadastro aberto para votação, com as duas leituras que a página faz. */
+export class TelaDaVotacao extends TelaDoCadastro<CadastroDaVotacaoPage> {
+  constructor(provedores: readonly Provider[] = []) {
+    const rota = { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } };
+    super(CadastroDaVotacaoPage, () => CADASTRO_EM_VOTACAO, [rota, ...provedores]);
+  }
+
+  pedidoDaVotacao(): TestRequest {
+    return this.http.expectOne(`${URL_DO_CADASTRO}/votacao`);
+  }
+
+  async abrirCom(votacao: VotacaoDto, cadastro = CADASTRO_EM_VOTACAO): Promise<void> {
+    await this.assentar();
+    this.pedidoDaVotacao().flush(votacao);
+    await this.responder(cadastro);
+  }
+
+  async responderVotacao(votacao: VotacaoDto): Promise<void> {
+    this.pedidoDaVotacao().flush(votacao);
+    await this.assentar();
+  }
+}

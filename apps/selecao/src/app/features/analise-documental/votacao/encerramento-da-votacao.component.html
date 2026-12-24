@@ -1,0 +1,50 @@
+@if (visivel()) {
+  <section class="form-grid form-grid--1col" [id]="idDaSecao">
+    <h2>Encerramento</h2>
+    <ui-recusa-no-dialogo
+      [titulo]="tituloDaRecusa"
+      [recusa]="recusa()"
+      [textoIncerto]="atos.encerramento.aviso()"
+    />
+    @if (mudouNaConfirmacao()) {
+      <div data-recusa-geral tabindex="-1">
+        <ui-alert variant="warning" heading="A votação mudou durante a confirmação">
+          Nada foi enviado. Confira a situação na tela antes de encerrar.
+        </ui-alert>
+      </div>
+    }
+    @for (impedimento of impedimentos(); track $index) {
+      <p>{{ impedimento.mensagem }}</p>
+    }
+    @if (atos.encerramento.enviando()) {
+      <p role="status" [id]="idDaSecao + '-enviando'">Enviando. Aguarde.</p>
+    }
+    @if (oferecido()) {
+      <div>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [uiIndisponivelPeloMotivo]="atos.encerramento.enviando() ? idDaSecao + '-enviando' : null"
+          [attr.aria-busy]="atos.encerramento.enviando() ? 'true' : null"
+          (click)="acionar()"
+        >
+          @if (atos.encerramento.enviando()) {
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          }
+          {{ atos.encerramento.semConfirmacao() ? 'Repetir envio' : 'Encerrar votação' }}
+        </button>
+      </div>
+    }
+  </section>
+}
+<ui-confirm-dialog
+  heading="Encerrar a votação?"
+  confirmLabel="Encerrar"
+  [message]="pergunta()"
+  [(visible)]="confirmando"
+  (confirmed)="encerrar()"
+>
+  @if (votoPorEnviar()) {
+    <p>O que você preencheu no seu voto não foi enviado.</p>
+  }
+</ui-confirm-dialog>

@@ -123,7 +123,8 @@ export class PreenchimentoDoVoto {
   readonly votacaoMudou = computed(() => {
     const emTela = this.leitura.votacao()?.numeroDaVotacao;
     const alteradoNa = this.alterado()?.numeroDaVotacao;
-    return alteradoNa !== undefined && emTela !== undefined && alteradoNa !== emTela;
+    if (!this.temMudanca() || alteradoNa === undefined || emTela === undefined) return false;
+    return alteradoNa !== emTela;
   });
   /** O que a pessoa escreveu e só existe na tela. */
   readonly observacaoNaoEnviada = computed(() => {
