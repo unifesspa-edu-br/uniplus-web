@@ -684,6 +684,7 @@ O CI **não barra** a dívida antiga. As regras de métrica são aviso, e o lint
 - função nova ou alterada cumpre os limites;
 - onde vale o limite de linhas por função, arquivo criado ou alterado sai sem função acima desse limite: mesmo que o trabalho não altere a função longa, ela é dividida por responsabilidade no mesmo trabalho, com responsabilidade própria em cada parte, sem função que só repassa, objeto artificial ou supressão de aviso; nos `*.spec.ts` e `*.setup.ts`, o tamanho de cada caso de teste é cobrado na revisão;
 - arquivo que o PR cria ou altera termina com até 400 linhas; se já passava, o PR o divide por assunto.
+- no índice de exportações de uma biblioteca (`index.ts`), assunto novo entra com um arquivo próprio, `<assunto>.ts`, que reexporta o que houver em `<assunto>.api.ts`, `<assunto>.contrato.ts` e `<assunto>.request.ts`; o índice ganha uma linha.
 
 A dívida dos arquivos não tocados é paga por projeto (cada app e cada lib), cada um com sua issue. Quando um projeto zera, o `eslint.config.mjs` dele passa as regras a erro, e o CI barra aquele projeto. Três cuidados, porque o último bloco que casa com o arquivo vence: no projeto que tem clientes OpenAPI gerados (`shared-data`), o bloco de erro repete a exclusão deles, o bloco que desliga o limite por função nos testes vem depois dele, e o `.html` fica num bloco próprio, porque o plugin `sonarjs` só existe para `.ts`:
 
