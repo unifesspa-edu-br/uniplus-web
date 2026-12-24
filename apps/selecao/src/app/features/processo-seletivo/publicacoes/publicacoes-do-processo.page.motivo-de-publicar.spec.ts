@@ -54,6 +54,7 @@ function conferirTodasAsCombinacoes(pagina: PaginaDePublicacoes): void {
 async function concluirCarregamentoDosTipos(pagina: PaginaDePublicacoes): Promise<void> {
   pagina.responderTipos();
   pagina.responderPrevistos({
+    nomeDoProcesso: 'Processo seletivo 2027',
     numeroDaVersao: 1,
     politicaDeDivulgacao: { camposPublicos: [], justificativa: null },
     fases: [],

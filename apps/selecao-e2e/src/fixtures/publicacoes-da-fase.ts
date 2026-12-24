@@ -134,6 +134,7 @@ export function previstosDoProcesso(
   atoDoResultado: AtoDoProcessoDto | null,
 ): ProdutosPrevistosDoProcessoDto {
   return {
+    nomeDoProcesso: 'Processo seletivo de teste',
     numeroDaVersao: 1,
     politicaDeDivulgacao: { camposPublicos: [], justificativa: null },
     fases: [faseDaUnidade(atoDoResultado), FASE_DE_OUTRA_UNIDADE, FASE_SEM_UNIDADE],
