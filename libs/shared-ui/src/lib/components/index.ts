@@ -41,6 +41,12 @@ export { DrawerComponent } from './drawer/drawer';
 export { levarOPrimeiroAvisoAVista } from './drawer/levar-o-aviso-a-vista';
 export { EmptyStateComponent } from './empty-state/empty-state';
 export {
+  acompanharLeituraDaTela,
+  EstadoDaLeituraComponent,
+  type LeituraDaTela,
+  type SituacaoDaLeitura,
+} from './leitura-da-tela';
+export {
   EscolhaComExplicacaoComponent,
   textoDaSituacaoDasOpcoes,
   type OpcaoDeEscolhaComExplicacao,
@@ -77,6 +83,8 @@ export {
   recusaVista,
   type RecusaVista,
   type TabelaDeRecusas,
+  SOMENTE_AS_MENSAGENS_DA_API,
+  TEXTO_PADRAO_DA_RESPOSTA_INCERTA,
 } from './recusa-do-comando/causas-da-recusa';
 export { levarOFocoARecusa } from './recusa-do-comando/foco-da-recusa';
 export { RecusaNoDialogoComponent } from './recusa-do-comando/recusa-no-dialogo.component';
