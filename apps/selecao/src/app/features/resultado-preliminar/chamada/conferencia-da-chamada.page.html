@@ -40,5 +40,12 @@
 
   <sel-bancas-do-resultado [bancas]="dados.bancas" />
   <sel-envio-dos-documentos [conferencia]="dados" />
-  }
+  @if (dados.contaPodeVerPessoas) {
+  <sel-pessoas-do-resultado [chamada]="chamada()" [suspensa]="lendo()" />
+  } @else {
+  <div>
+    <h2 class="u-h4">Pessoas</h2>
+    <p>As pessoas desta chamada não são exibidas para a sua conta.</p>
+  </div>
+  } }
 </section>

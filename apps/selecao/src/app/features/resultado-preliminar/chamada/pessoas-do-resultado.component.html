@@ -1,0 +1,64 @@
+<h2 class="u-h4" id="pessoas-titulo" tabindex="-1">Pessoas</h2>
+<p role="status" class="u-body-sm" id="pessoas-anuncio">{{ anuncio() }}</p>
+
+@if (semAcesso()) {
+  <ui-alert variant="danger" heading="Pessoas não disponíveis">
+    O resultado não foi encontrado, ou a sua conta deixou de ter acesso a ele.
+  </ui-alert>
+} @else {
+  @if (lista.recomecou()) {
+    <ui-alert variant="info" heading="A lista voltou à primeira página">
+      A página que você abriu não existe mais, porque a lista mudou.
+    </ui-alert>
+  }
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar as pessoas"
+    [leitura]="leitura"
+    [attr.inert]="suspensa() ? '' : null"
+  />
+
+  <div
+    [attr.aria-busy]="lista.carregando() ? 'true' : null"
+    [attr.inert]="lista.carregando() || suspensa() ? '' : null"
+  >
+    @if (linhas().length > 0) {
+      @if (!comNumero()) {
+        <p class="u-body-sm">O número de inscrição não é exibido para a sua conta.</p>
+      }
+      <sel-tabela-das-pessoas-do-resultado
+        [linhas]="linhas()"
+        [comNumero]="comNumero()"
+        [comParticipacao]="comParticipacao()"
+        [comAnalises]="comAnalises()"
+        idDoTitulo="pessoas-titulo"
+      />
+    } @else if (lista.situacao().estado === 'lido') {
+      @if (lista.ficouSemLinhas()) {
+        <ui-alert variant="info" heading="Esta página ficou sem pessoas">
+          A lista mudou depois que você a abriu.
+          <button type="button" class="btn btn--tertiary" (click)="voltarAoInicio()">
+            Voltar à primeira página
+          </button>
+        </ui-alert>
+      } @else {
+        <ui-empty-state [level]="3" heading="Nenhuma pessoa convocada nesta chamada." />
+      }
+    }
+  </div>
+
+  @if (linhas().length > 0 || lista.ficouSemLinhas()) {
+    <ui-list-footer
+      navigationLabel="Paginação das pessoas do resultado"
+      [pageSizeOptions]="opcoesLimite"
+      [pageSize]="lista.limite()"
+      (pageSizeChange)="aoTrocarLimite($event)"
+      [hasRows]="true"
+      [isDisabled]="lista.carregando() || suspensa()"
+      [descritoPor]="motivoDaPaginacaoIndisponivel()"
+      [hasPrevious]="lista.cursores().anterior !== null"
+      [hasNext]="lista.cursores().proximo !== null"
+      (previous)="lista.paginaAnterior()"
+      (next)="lista.proximaPagina()"
+    />
+  }
+}

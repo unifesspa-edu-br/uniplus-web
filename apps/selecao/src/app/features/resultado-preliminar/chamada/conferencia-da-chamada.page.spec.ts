@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONFERENCIA,
   ENDERECO_DA_CHAMADA,
+  PESSOAS,
   PREVISTOS,
   abrirResultadoPreliminar,
   conferencia,
@@ -15,6 +16,9 @@ async function abrir(resposta: object, status = 200): Promise<TelaDoResultado> {
   const tela = await abrirResultadoPreliminar(ENDERECO_DA_CHAMADA);
   await tela.responder(PREVISTOS, NOME_DO_PROCESSO);
   await tela.responder(CONFERENCIA, resposta, { status });
+  const temLista =
+    status === 200 && !('contaPodeVerPessoas' in resposta && !resposta.contaPodeVerPessoas);
+  if (temLista) await tela.responder(PESSOAS, []);
   return tela;
 }
 
@@ -113,7 +117,38 @@ describe('ConferenciaDaChamadaPage', () => {
 
     expect(tela.raiz().querySelector('table')).toBeNull();
     await tela.responder(CONFERENCIA, conferencia({ totalDePessoas: 47 }));
+    await tela.responder(PESSOAS, []);
     expect(tela.texto()).toContain('47');
+  });
+
+  it('não consulta as pessoas quando a conta não pode vê-las', async () => {
+    const tela = await abrir(conferencia({ contaPodeVerPessoas: false }));
+
+    expect(tela.pedidos(PESSOAS)).toHaveLength(0);
+    expect(tela.raiz().querySelector('sel-pessoas-do-resultado')).toBeNull();
+    expect(tela.texto()).toContain('As pessoas desta chamada não são exibidas para a sua conta.');
+  });
+
+  it('só relê as pessoas depois de a nova conferência dizer que a conta as vê', async () => {
+    const tela = await abrir(conferencia());
+
+    await tela.clicar('Conferir de novo');
+    expect(tela.pedidos(PESSOAS)).toHaveLength(0);
+    await tela.responder(CONFERENCIA, conferencia());
+
+    await tela.responder(PESSOAS, []);
+  });
+
+  it('quando a conta perde o acesso entre uma leitura e outra, tira a lista sem pedi-la', async () => {
+    const tela = await abrir(conferencia());
+    expect(tela.raiz().querySelector('sel-pessoas-do-resultado')).not.toBeNull();
+
+    await tela.clicar('Conferir de novo');
+    expect(tela.pedidos(PESSOAS)).toHaveLength(0);
+    await tela.responder(CONFERENCIA, conferencia({ contaPodeVerPessoas: false }));
+
+    expect(tela.raiz().querySelector('sel-pessoas-do-resultado')).toBeNull();
+    expect(tela.pedidos(PESSOAS)).toHaveLength(0);
   });
 
   it('tira os dados da tela quando a releitura já não os encontra', async () => {
@@ -124,5 +159,6 @@ describe('ConferenciaDaChamadaPage', () => {
 
     expect(tela.texto()).toContain('Resultado não encontrado ou sem permissão nesta fase');
     expect(tela.raiz().querySelector('table')).toBeNull();
+    expect(tela.pedidos(PESSOAS)).toHaveLength(0);
   });
 });

@@ -1,0 +1,56 @@
+<div class="table-responsive" role="region" tabindex="0" [attr.aria-labelledby]="idDoTitulo()">
+  <table [attr.aria-labelledby]="idDoTitulo()">
+    <thead>
+      <tr>
+        @if (comNumero()) {
+          <th scope="col">Inscrição</th>
+        }
+        @if (comParticipacao()) {
+          <th scope="col">Participação</th>
+        }
+        @if (comAnalises()) {
+          <th scope="col">Análises</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track $index) {
+        <tr>
+          @if (comNumero()) {
+            <th scope="row" data-label="Inscrição">{{ linha.numeroInscricao }}</th>
+          }
+          @if (comParticipacao()) {
+            <td data-label="Participação">{{ linha.participacao }}</td>
+          }
+          @if (comAnalises()) {
+            <td data-label="Análises">
+              @if (linha.analises; as analises) {
+                <ul class="pessoas__itens">
+                  @for (analise of analises; track $index) {
+                    <li>
+                      {{ analise.assunto }}: <strong>{{ analise.situacao }}</strong>
+                      @if (analise.motivos.length > 0) {
+                        <ul>
+                          @for (motivo of analise.motivos; track $index) {
+                            <li>
+                              {{ motivo.descricao }}
+                              @if (motivo.itensDoEdital) {
+                                <small class="pessoas__detalhe">{{ motivo.itensDoEdital }}</small>
+                              }
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </li>
+                  } @empty {
+                    <li>Sem análise</li>
+                  }
+                </ul>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
