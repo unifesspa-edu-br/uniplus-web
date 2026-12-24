@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { contadorDaJustificativa, erroDaJustificativa } from './justificativa';
+import { contadorDoTexto, erroDaJustificativa } from './justificativa';
 
 const NO_LIMITE = 'a'.repeat(500);
 
@@ -11,7 +11,7 @@ describe('justificativa', () => {
 
   it('não conta os espaços das pontas no limite nem no contador', () => {
     expect(erroDaJustificativa(`  ${NO_LIMITE}  `)).toBe('');
-    expect(contadorDaJustificativa(`  ${NO_LIMITE}  `)).toBe('500 de 500 caracteres');
+    expect(contadorDoTexto(`  ${NO_LIMITE}  `)).toBe('500 de 500 caracteres');
   });
 
   it('recusa o texto que passa do limite', () => {

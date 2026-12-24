@@ -58,7 +58,7 @@ function erroDaObservacao(observacao: string): string {
   const { length } = observacao.trim();
   if (length === 0) return 'Informe a observação do voto.';
   return length > TAMANHO_MAXIMO_DO_TEXTO
-    ? `A observação pode ter no máximo ${TAMANHO_MAXIMO_DO_TEXTO} caracteres.`
+    ? `A observação pode ter no máximo ${TAMANHO_MAXIMO_DO_TEXTO.toLocaleString('pt-BR')} caracteres.`
     : '';
 }
 
