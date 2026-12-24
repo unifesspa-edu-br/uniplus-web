@@ -1,5 +1,6 @@
 /** A regra do arquivo que um documento recebe e outros usam, e o caminho até o cartão dele. */
 import { chaveDaExigencia } from './documentos-avaliados';
+import { campoDaExigencia } from './envio-de-documentos';
 import { type ExigenciaPedida } from './regras-de-documentos';
 
 export type ExigidasPorChave = ReadonlyMap<string, ExigenciaPedida>;
@@ -30,8 +31,27 @@ export function comOMesmoArquivo(
   return [exigida, ...queUsam];
 }
 
+/**
+ * O endereço do cartão em que o arquivo do documento pedido se troca: o de quem recebe o arquivo, ou
+ * o próprio. Nulo quando o documento não é pedido.
+ */
+export function cartaoDoDocumento(campo: string, exigidas: ExigidasPorChave): string | null {
+  const pedida = [...exigidas.values()].find((exigida) => enderecoDe(exigida) === campo);
+  if (!pedida) return null;
+  const recebe = pedida.exigenciaDeEnvioId ? queRecebeOArquivo(pedida, exigidas) : undefined;
+  return enderecoDe(recebe ?? pedida);
+}
+
+function enderecoDe({ exigenciaId, ocorrenciaId }: ExigenciaPedida): string {
+  return campoDaExigencia(exigenciaId, ocorrenciaId);
+}
+
+export function tituloDoCartao(raiz: HTMLElement, campo: string): HTMLElement | null {
+  const trecho = raiz.querySelector(`[data-campo="${campo}"]`);
+  return trecho?.closest('li')?.querySelector<HTMLElement>('h4') ?? null;
+}
+
 /** O foco vai ao título do cartão: o botão de envio fica desativado com o prazo encerrado. */
 export function focarOCartao(raiz: HTMLElement, campo: string): void {
-  const trecho = raiz.querySelector(`[data-campo="${campo}"]`);
-  trecho?.closest('li')?.querySelector<HTMLElement>('h4')?.focus();
+  tituloDoCartao(raiz, campo)?.focus();
 }

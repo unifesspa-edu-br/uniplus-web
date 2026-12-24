@@ -10,6 +10,7 @@ import {
   inject,
   input,
   output,
+  untracked,
   viewChild,
 } from '@angular/core';
 
@@ -31,8 +32,11 @@ import {
   tituloDasPerguntasQueFaltam,
 } from './conferencia-das-secoes';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
+import { cartaoDoDocumento, tituloDoCartao } from './documento-que-recebe';
 import { DocumentosDaInscricaoComponent } from './documentos-da-inscricao';
 import { type EnvioDeDocumentos } from './envio-de-documentos';
+import { exigenciasPedidas } from './regras-de-documentos';
+import { type PedidoDeCorrecao } from './pedido-de-correcao';
 import { FatorDeAtenuacaoDaInscricaoComponent } from './fator-de-atenuacao-da-inscricao';
 import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
@@ -140,6 +144,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
   /** O que se pode mudar, quando o formulário não está mais livre; nula, tudo se edita. */
   readonly permissao = input<PermissaoDeEdicao | null>(null);
+  /** O pedido de reenvio que trouxe a pessoa a um documento. */
+  readonly pedidoDeCorrecao = input<PedidoDeCorrecao | null>(null);
   /** Identifica a resposta do servidor quando a lista é redistribuída localmente. */
   readonly identidadeDasRecusas = input<unknown>(undefined);
   private readonly entregaDasRecusas = computed(
@@ -319,6 +325,22 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
       destinoAtualDaRecusa(campo, errosVigentes(), passos(), simulacao()),
       depoisDeRenderizar,
     );
+  }
+
+  private readonly exigidas = computed(
+    () =>
+      new Map(
+        exigenciasPedidas(this.documentosDaAvaliacao()?.regras ?? []).map((e) => [e.chave, e]),
+      ),
+  );
+  /** Abre o cartão em que o arquivo do documento se troca; falso enquanto ele não está na lista. */
+  irAoDocumento(campo: string): boolean {
+    const cartao = cartaoDoDocumento(campo, this.exigidas());
+    const passo = this.passos().find((p) => p.bloco === BLOCO_COMPROVACAO_DOCUMENTAL);
+    if (!cartao || !passo) return false;
+    const titulo = () => tituloDoCartao(this.elemento.nativeElement, cartao);
+    untracked(() => this.navegacao.irAoPasso(passo.chave, titulo, true));
+    return true;
   }
 
   readonly simulacao = computed<SimulacaoDoFormulario>(() => ({
