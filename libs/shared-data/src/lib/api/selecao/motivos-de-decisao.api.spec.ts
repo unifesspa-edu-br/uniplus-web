@@ -23,6 +23,7 @@ import { SELECAO_BASE_PATH } from './tokens';
 const BASE = 'http://localhost:5000';
 const LISTA = `${BASE}/api/selecao/motivos-de-decisao`;
 const ESCRITA = `${BASE}/api/selecao/admin/motivos-de-decisao`;
+const VOCABULARIO = `${BASE}/api/selecao/vocabularios/subclassificacoes-analise-documental`;
 const ID = '01960000-0000-7000-0000-0000000000a1';
 
 const motivo: MotivoDeDecisaoDto = {
@@ -98,6 +99,28 @@ describe('MotivosDeDecisaoApi', () => {
     expect(req.request.params.has('limit')).toBe(false);
     req.flush([]);
     await promise;
+  });
+
+  it('listar() com subclassificação envia o filtro junto com o tipo', async () => {
+    const promise = firstValueFrom(
+      api.listar({ tipo: 'ANALISE_DOCUMENTAL', subclassificacao: 'SEM_ENVIO' }),
+    );
+    const req = controller.expectOne((r) => r.url === LISTA);
+    expect(req.request.params.get('tipo')).toBe('ANALISE_DOCUMENTAL');
+    expect(req.request.params.get('subclassificacao')).toBe('SEM_ENVIO');
+    req.flush([]);
+    await promise;
+  });
+
+  it('listarSubclassificacoesDaAnaliseDocumental() lê o vocabulário com o Accept versionado', async () => {
+    const promise = firstValueFrom(api.listarSubclassificacoesDaAnaliseDocumental());
+    const req = controller.expectOne(VOCABULARIO);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('subclassificacao-analise-documental', 1),
+    );
+    req.flush([{ codigo: 'SEM_ENVIO', rotulo: 'Falta de envio dos documentos' }]);
+    expect(isApiOk(await promise)).toBe(true);
   });
 
   it('criar() faz POST com Idempotency-Key e Accept JSON', async () => {
