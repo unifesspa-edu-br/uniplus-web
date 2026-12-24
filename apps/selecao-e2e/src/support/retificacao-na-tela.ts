@@ -1,6 +1,7 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { entrarComoPersona, PDF_MINIMO } from '@uniplus/shared-e2e';
 import { dadosDoAto, PERSONA, type Versao } from '../fixtures/retificacao-da-api';
+import { listaDeArquivos } from './envio-de-arquivos-na-tela';
 
 const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
 export const MOTIVO = 'Prorrogação fictícia das inscrições';
@@ -60,9 +61,7 @@ async function enviarEdital(pagina: Page): Promise<void> {
   await expect(editalEnviado(pagina)).toBeVisible({ timeout: 60_000 });
 }
 function editalEnviado(pagina: Page): Locator {
-  return pagina
-    .getByRole('list', { name: 'Arquivos: Edital de retificação' })
-    .locator('.is-success');
+  return listaDeArquivos(pagina, 'Edital de retificação').locator('.is-success');
 }
 export async function conferirAtoPreservado(pagina: Page): Promise<void> {
   const ato = dadosDoAto();

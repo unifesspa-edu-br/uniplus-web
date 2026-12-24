@@ -1,12 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
-  chamarApi,
   ESPERA_DA_VERIFICACAO_MS,
-  OPERADOR_DO_ROTEIRO,
   PDF_MINIMO,
   PRAZO_DA_RESPOSTA_DA_API_REAL_MS,
 } from '@uniplus/shared-e2e';
-import { conferirStatus, hojeEmBelem } from '../fixtures/retificacao-da-api';
+import { garantirTipoDeAto, hojeEmBelem } from '../fixtures/retificacao-da-api';
 
 export const TIPO_AVULSO = { codigo: 'COMUNICADO_DE_TESTE', nome: 'Comunicado de teste' };
 
@@ -62,17 +60,8 @@ function contarEnderecosPedidos(pagina: Page, pedidos: PedidosDoEnvio): void {
   });
 }
 
-export async function garantirTipoDeAtoAvulso(): Promise<void> {
-  const resposta = await chamarApi(
-    OPERADOR_DO_ROTEIRO,
-    'POST',
-    '/api/publicacoes/admin/tipos-ato',
-    { corpo: declaracaoDoTipoAvulso() },
-  );
-  const corpo = resposta.corpo as { code?: unknown } | null;
-  if (resposta.status === 409 && corpo?.code === 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta')
-    return;
-  conferirStatus(resposta, 201);
+export function garantirTipoDeAtoAvulso(): Promise<void> {
+  return garantirTipoDeAto(declaracaoDoTipoAvulso());
 }
 
 function declaracaoDoTipoAvulso() {
