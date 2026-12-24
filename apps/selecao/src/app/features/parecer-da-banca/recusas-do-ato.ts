@@ -18,20 +18,27 @@ export function mudouConfiguracao(recusa: RecusaDoComando | null): boolean {
   );
 }
 
-export function posicaoDaInscricao(field: string | undefined): number | null {
-  const indice = /^inscricaoIds\[(\d+)\]$/.exec(field ?? '')?.[1];
+/** A posição, no pedido, que um campo como `inscricaoIds[2]` aponta. */
+function posicaoNoCampo(field: string | undefined, lista: string): number | null {
+  const partes = /^(\w+)\[(\d+)\]$/.exec(field ?? '');
+  const indice = partes?.[1] === lista ? partes[2] : undefined;
   if (indice === undefined) return null;
   const posicao = Number(indice);
   return Number.isSafeInteger(posicao) ? posicao : null;
 }
 
+export function posicaoDaInscricao(field: string | undefined): number | null {
+  return posicaoNoCampo(field, 'inscricaoIds');
+}
+
 export function recusasPorPosicao(
   problema: ProblemDetails,
   tabela: TabelaDeRecusas,
+  lista = 'inscricaoIds',
 ): ReadonlyMap<number, readonly string[]> {
   const grupos = new Map<number, string[]>();
   for (const causa of problema.errors ?? []) {
-    const posicao = posicaoDaInscricao(causa.field);
+    const posicao = posicaoNoCampo(causa.field, lista);
     if (posicao === null) continue;
     const mensagens = mensagensDasRecusas({ ...problema, errors: [causa] }, tabela);
     grupos.set(posicao, [...(grupos.get(posicao) ?? []), ...mensagens]);
