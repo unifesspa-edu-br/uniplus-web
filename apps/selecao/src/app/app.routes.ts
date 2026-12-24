@@ -148,6 +148,7 @@ export const appRoutes: Routes = [
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/votacao/:avaliacaoId',
         canActivate: [capacidadeNaBancaGuard(podeVotarNaBanca)],
+        canDeactivate: [saidaComTextoNaoEnviadoGuard],
         runGuardsAndResolvers: 'paramsChange',
         loadComponent: () =>
           import('./features/analise-documental/votacao/cadastro-da-votacao.page').then(

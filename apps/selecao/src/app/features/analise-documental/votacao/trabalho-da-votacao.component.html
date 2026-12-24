@@ -1,0 +1,22 @@
+@if (leituraDoCadastro.cadastro() && votacao(); as emVotacao) {
+  @if (visivel()) {
+    <section class="form-grid form-grid--1col" [id]="idDaSecao">
+      <h2>Seu voto</h2>
+      <ui-recusa-no-dialogo
+        [titulo]="tituloDaRecusa"
+        [recusa]="recusa()"
+        [textoIncerto]="atos.voto.aviso()"
+      />
+      @if (ofereceVoto()) {
+        <sel-formulario-do-voto [idDaSecao]="idDaSecao" />
+      } @else if (aberta()) {
+        @for (impedimento of emVotacao.minhaParticipacao.impedimentosDoVoto; track $index) {
+          <p>{{ impedimento.mensagem }}</p>
+        }
+        @if (emVotacao.minhaParticipacao.meuVoto; as meuVoto) {
+          <ui-valor-em-consulta rotulo="Voto registrado" [valor]="meuVoto.sentido.rotulo" />
+        }
+      }
+    </section>
+  }
+}

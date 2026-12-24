@@ -1,0 +1,88 @@
+<div class="form-grid form-grid--1col">
+  @if (preenchimento.votacaoMudou()) {
+    <ui-alert variant="warning" heading="A votação mudou">
+      O que você preencheu foi mantido. Confira antes de enviar o voto.
+    </ui-alert>
+  }
+  @if (encerraComEsteVoto()) {
+    <ui-alert variant="warning" heading="Este é o último voto que falta">
+      Ao registrá-lo, a votação encerra, e o voto não pode mais ser alterado.
+    </ui-alert>
+  }
+  <fieldset
+    class="field"
+    [disabled]="travado()"
+    [attr.aria-describedby]="erros().sentido ? id + '-erro-do-sentido' : null"
+  >
+    <legend class="field__label is-required">Sentido do voto</legend>
+    @for (opcao of sentidos; track opcao.codigo) {
+      <label class="radio">
+        <input
+          type="radio"
+          [name]="id + '-sentido'"
+          [value]="opcao.codigo"
+          [checked]="preenchimento.voto().sentido === opcao.codigo"
+          [attr.aria-invalid]="erros().sentido ? 'true' : null"
+          (change)="preenchimento.alterar({ sentido: opcao.codigo })"
+        />
+        <span class="radio__dot" aria-hidden="true"></span>
+        {{ opcao.rotulo }}
+      </label>
+    }
+    @if (erros().sentido) {
+      <p class="field__error" [id]="id + '-erro-do-sentido'">{{ erros().sentido }}</p>
+    }
+  </fieldset>
+  @if (itens().length > 0) {
+    <sel-lista-de-conferencia
+      [itens]="itens()"
+      [respostas]="preenchimento.voto().marcacoes"
+      [erros]="erros().marcacoes"
+      [desativada]="travado()"
+      (marcou)="marcar($event)"
+    />
+  } @else {
+    <p>Análise sem lista de conferência.</p>
+  }
+  <ui-textarea
+    fieldLabel="Observação"
+    [isRequired]="true"
+    [formControl]="observacao"
+    [hint]="contador()"
+    [invalid]="erros().observacao !== ''"
+    [errorMessage]="erros().observacao"
+  />
+  @if (resumo().length > 0) {
+    <div data-recusa-geral tabindex="-1">
+      <ui-alert variant="warning" heading="Resolva antes de votar">
+        <ul>
+          @for (problema of resumo(); track problema) {
+            <li>{{ problema }}</li>
+          }
+        </ul>
+      </ui-alert>
+    </div>
+  }
+  @if (atos.voto.enviando()) {
+    <p role="status" [id]="id + '-enviando'">Enviando. Aguarde.</p>
+  } @else if (semVersao()) {
+    <p [id]="id + '-sem-versao'">
+      Não foi possível conferir a versão do cadastro que você está vendo. Recarregue a página para
+      votar.
+    </p>
+  }
+  <div>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="idDoMotivo()"
+      [attr.aria-busy]="atos.voto.enviando() ? 'true' : null"
+      (click)="acionar()"
+    >
+      @if (atos.voto.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ rotulo() }}
+    </button>
+  </div>
+</div>
