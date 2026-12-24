@@ -1,0 +1,181 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
+import { IDENTIDADE, RENDA, item } from '../cadastro/cadastro.testing';
+import { ParecerNaTela, cadastroAberto } from './parecer.testing';
+
+describe('decisão dos documentos', () => {
+  let tela: ParecerNaTela;
+
+  beforeEach(() => {
+    tela = new ParecerNaTela();
+  });
+
+  afterEach(() => tela.desmontar());
+
+  const grupos = () => tela.titulos('sel-documentos-por-situacao h3');
+  const pessoas = () => tela.titulos('sel-documentos-por-situacao h4');
+
+  it('começa com todos em ainda não analisados, agrupados por pessoa, com os títulos', async () => {
+    await tela.abrir();
+
+    expect(grupos()).toEqual(['Ainda não analisados (2)', 'Aceitos (0)', 'Não aceitos (0)']);
+    expect(pessoas()).toEqual(['Documentos do cadastro', 'Integrante 1']);
+  });
+
+  it('o documento decidido passa ao grupo, o foco fica na opção e a decisão pode mudar', async () => {
+    await tela.abrir();
+    const opcao = tela.opcao('Comprovante de renda', 'Aceito');
+
+    await tela.decidir('Comprovante de renda', 'Aceito');
+
+    expect(grupos()).toEqual(['Ainda não analisados (1)', 'Aceitos (1)', 'Não aceitos (0)']);
+    expect(document.activeElement).toBe(opcao);
+    expect(tela.texto()).toContain('Comprovante de renda: grupo Aceitos.');
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+    expect(grupos()).toEqual(['Ainda não analisados (1)', 'Aceitos (0)', 'Não aceitos (1)']);
+    expect(document.activeElement).toBe(tela.opcao('Comprovante de renda', 'Não aceito'));
+  });
+
+  it('o que foi digitado continua no documento que muda de lugar', async () => {
+    await tela.abrir();
+    await tela.naoAceitar('Documento de identidade', 'Falta o verso.');
+
+    await tela.decidir('Comprovante de renda', 'Aceito');
+
+    const texto = tela.documento('Documento de identidade').querySelector('textarea');
+    expect(texto?.value).toBe('Falta o verso.');
+  });
+
+  it('só o documento não aceito pede motivo desfavorável, texto e itens do edital', async () => {
+    await tela.abrir();
+    const cartao = () => tela.documento('Comprovante de renda');
+
+    await tela.decidir('Comprovante de renda', 'Aceito');
+    expect(cartao().querySelector('textarea')).toBeNull();
+
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+    const opcoes = Array.from(cartao().querySelectorAll('option'), (o) => o.textContent?.trim());
+    expect(opcoes).toEqual(['Escolha o motivo', 'Motivo ilegivel']);
+    expect(cartao().querySelector('textarea')).not.toBeNull();
+    expect(cartao().querySelector('ui-campo-de-etiquetas')).not.toBeNull();
+  });
+
+  it('o aceite só é pedido com todos aceitos', async () => {
+    await tela.abrir();
+    await tela.decidir('Comprovante de renda', 'Aceito');
+    expect(tela.todos('sel-bloco-do-aceite')).toHaveLength(0);
+
+    await tela.decidir('Documento de identidade', 'Aceito');
+    expect(tela.todos('sel-bloco-do-aceite')).toHaveLength(1);
+
+    await tela.decidir('Documento de identidade', 'Não aceito');
+    expect(tela.todos('sel-bloco-do-aceite')).toHaveLength(0);
+  });
+
+  it('antes do envio diz só quantos faltam decidir, sem calcular o resultado', async () => {
+    await tela.abrir();
+    expect(tela.texto()).toContain('Falta decidir 2 documentos.');
+
+    await tela.decidir('Comprovante de renda', 'Aceito');
+    expect(tela.texto()).toContain('Falta decidir 1 documento.');
+
+    await tela.decidir('Documento de identidade', 'Aceito');
+    expect(tela.texto()).not.toContain('Falta decidir');
+    expect(tela.texto()).not.toMatch(/deferida/i);
+  });
+
+  it('o obrigatório não entregue aparece como não apresentado, e quem avalia decide', async () => {
+    const naoEntregue = item({
+      situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+      arquivos: undefined,
+    });
+    await tela.abrir(cadastroAberto({ itens: [naoEntregue] }));
+
+    const cartao = tela.documento('Comprovante de renda');
+    expect(cartao.textContent).toContain('Situação da entrega: Não apresentado');
+    expect(tela.opcao('Comprovante de renda', 'Aceito').checked).toBe(false);
+    expect(tela.opcao('Comprovante de renda', 'Não aceito').checked).toBe(false);
+  });
+
+  it('o documento sem acesso não se decide e impede o registro, com o motivo escrito', async () => {
+    const semAcesso = item({
+      situacao: { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acesso' },
+      arquivos: undefined,
+    });
+    await tela.abrir(cadastroAberto({ itens: [semAcesso, IDENTIDADE] }));
+
+    const cartao = tela.documento('Comprovante de renda');
+    expect(cartao.textContent).toContain('Entregue, sem acesso');
+    expect(cartao.querySelectorAll('input[type="radio"]')).toHaveLength(0);
+    const botao = tela.botao('Registrar parecer');
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(tela.motivoDo(botao)).toContain('Você não tem acesso a um dos documentos.');
+    botao.click();
+    tela.http.expectNone(() => true);
+  });
+
+  it('a exigência sem documento a decidir aparece à parte, sem opções de decisão', async () => {
+    const facultativa = item({
+      itemId: undefined,
+      exigencia: { id: 'x3', nome: 'Laudo' },
+      obrigatoria: false,
+      situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+      arquivos: undefined,
+    });
+    await tela.abrir(cadastroAberto({ itens: [RENDA, facultativa] }));
+
+    expect(grupos()[0]).toBe('Ainda não analisados (1)');
+    expect(tela.texto()).toContain('Exigências sem documento a decidir');
+    expect(tela.documento('Laudo').querySelectorAll('input')).toHaveLength(0);
+  });
+
+  it('a lista de conferência liga cada opção ao texto do item e some quando não há', async () => {
+    await tela.abrir(
+      cadastroAberto({ itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível' }] }),
+    );
+
+    const grupo = tela.um('sel-lista-de-conferencia fieldset');
+    expect(grupo.querySelector('legend')?.textContent?.trim()).toBe('Arquivo legível');
+    expect(
+      Array.from(grupo.querySelectorAll('label'), (rotulo) => rotulo.textContent?.trim()),
+    ).toEqual(['Atendido', 'Não atendido', 'Não se aplica']);
+  });
+
+  it('sem lista de conferência essa parte não aparece', async () => {
+    await tela.abrir();
+
+    expect(tela.todos('sel-lista-de-conferencia')).toHaveLength(0);
+  });
+
+  const campoDosItens = () =>
+    tela
+      .documento('Comprovante de renda')
+      .querySelector<HTMLInputElement>('ui-campo-de-etiquetas input') as HTMLInputElement;
+
+  it('o item do edital ainda não incluído faz a saída perguntar antes', async () => {
+    const confirmar = vi
+      .spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar')
+      .mockReturnValue(false);
+    await tela.abrir();
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+
+    await tela.escrever(campoDosItens(), '9.14');
+
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
+    expect(confirmar).toHaveBeenCalledOnce();
+  });
+
+  it('o item recusado continua no campo depois de aceitar e voltar atrás', async () => {
+    await tela.abrir();
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+    await tela.escrever(campoDosItens(), 'item comprido demais para a lista');
+
+    await tela.decidir('Comprovante de renda', 'Aceito');
+    await tela.decidir('Comprovante de renda', 'Não aceito');
+
+    expect(campoDosItens().value).toBe('item comprido demais para a lista');
+    expect(campoDosItens().getAttribute('aria-invalid')).toBe('true');
+  });
+});

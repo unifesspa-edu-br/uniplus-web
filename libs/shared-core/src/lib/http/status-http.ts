@@ -24,8 +24,12 @@ export const STATUS_HTTP = {
   CONFLITO: 409,
   /** Recurso que existiu e foi removido em definitivo. */
   REMOVIDO_EM_DEFINITIVO: 410,
+  /** A versão que quem chamou mandou em `If-Match` já não é a atual. */
+  PRECONDICAO_FALHOU: 412,
   /** Recusa de regra de negócio: sintaxe válida, conteúdo inaceitável. */
   RECUSA_DE_NEGOCIO: 422,
+  /** O comando exige a versão em `If-Match` e ela não foi. */
+  PRECONDICAO_EXIGIDA: 428,
 } as const;
 
 /** Sem credencial, sem permissão ou recurso inexistente: repetir a leitura não muda a resposta. */

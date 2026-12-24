@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,6 +21,11 @@ vi.mock('./analise-documental.page', async () => ({ AnaliseDocumentalPage: await
 vi.mock('./cadastro/cadastro-da-banca.page', async () => ({
   CadastroDaBancaPage: await telaVazia(),
 }));
+vi.mock('./saida-com-texto-nao-enviado.guard', () => ({
+  saidaComTextoNaoEnviadoGuard: () => saidaPermitida(),
+}));
+
+const saidaPermitida = vi.hoisted(() => vi.fn(() => true));
 
 const URL = '/processo-seletivo/abc/fases/f/etapas/e/bancas/b/analise-documental';
 const BANCA = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
@@ -58,5 +64,18 @@ describe('rota da análise documental', () => {
     await router.navigateByUrl(`${URL}/a1`);
 
     expect(router.url).toBe(destino);
+  });
+
+  it('sair do cadastro aberto passa pela guarda do texto não enviado', async () => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [BANCA] });
+    const router = TestBed.inject(Router);
+    const tela = await RouterTestingHarness.create();
+    await tela.navigateByUrl(`${URL}/a1`);
+    saidaPermitida.mockReturnValueOnce(false);
+
+    await router.navigateByUrl(URL);
+
+    expect(saidaPermitida).toHaveBeenCalled();
+    expect(router.url).toBe(`${URL}/a1`);
   });
 });

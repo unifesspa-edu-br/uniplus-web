@@ -17,6 +17,7 @@ import {
   podeEntrarNasNotasDoEnem,
 } from './acesso/capacidades-na-banca';
 import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
+import { saidaComTextoNaoEnviadoGuard } from './features/analise-documental/saida-com-texto-nao-enviado.guard';
 
 export const appRoutes: Routes = [
   {
@@ -108,6 +109,7 @@ export const appRoutes: Routes = [
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental/:avaliacaoId',
         canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
+        canDeactivate: [saidaComTextoNaoEnviadoGuard],
         runGuardsAndResolvers: 'paramsChange',
         loadComponent: () =>
           import('./features/analise-documental/cadastro/cadastro-da-banca.page').then(

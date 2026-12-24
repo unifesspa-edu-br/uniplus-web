@@ -17,6 +17,7 @@ Regra de como o Uni+ recebe uma lista de textos curtos digitados pela pessoa. A 
 | `fieldLabel`    | Rótulo visível do campo. Obrigatório.                |
 | `maximoPorItem` | Máximo de caracteres de cada item. Obrigatório.      |
 | `hint`          | Dica sob o campo. Sem ela, o campo diz como incluir. |
+| `errorMessage`  | Erro que vem de quem usa o campo (recusa da API).    |
 
 Com o campo desabilitado, os botões de retirar continuam no Tab, marcados como indisponíveis, com o motivo escrito (ADR-0034); `motivoDaIndisponibilidade` troca o texto do motivo.
 

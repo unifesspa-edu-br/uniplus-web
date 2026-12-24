@@ -109,6 +109,7 @@ export { TagComponent, type UiTagVariant } from './tag/tag';
 export { TagDoCodigoComponent, type VariantesDosCodigos } from './tag-do-codigo/tag-do-codigo';
 export { TextInputComponent } from './text-input/text-input';
 export { TextareaComponent } from './textarea/textarea';
+export { CampoDeEtiquetasComponent } from './campo-de-etiquetas/campo-de-etiquetas';
 export { VlibrasLoaderComponent } from './vlibras-loader/vlibras-loader';
 export {
   BUSCA_DE_MUNICIPIOS,

@@ -336,3 +336,35 @@ describe('campo de etiquetas: rótulo, dica e formulário', () => {
     expect(tela.campo.value).toBe('rio');
   });
 });
+
+describe('campo de etiquetas: erro de quem usa o campo', () => {
+  it('mostra o erro recebido, marca o campo como inválido e o liga à descrição', () => {
+    tela.fixture.componentInstance.erro.set('Informe no máximo 20 itens.');
+    tela.fixture.detectChanges();
+
+    expect(tela.recusas()).toEqual(['Informe no máximo 20 itens.']);
+    expect(tela.campo.getAttribute('aria-invalid')).toBe('true');
+    const descricoes = tela.campo.getAttribute('aria-describedby')?.split(' ') ?? [];
+    const textos = descricoes.map((id) => document.getElementById(id)?.textContent?.trim());
+    expect(textos).toContain('Informe no máximo 20 itens.');
+  });
+});
+
+describe('campo de etiquetas: texto ainda não incluído', () => {
+  it('avisa o que está escrito e ainda não é item', () => {
+    tela.escrever('renda');
+    expect(tela.fixture.componentInstance.pendente()).toBe('renda');
+
+    tela.teclar('Enter');
+    expect(tela.fixture.componentInstance.pendente()).toBe('');
+  });
+
+  it('repõe no campo o texto devolvido, com a recusa que ele tem', () => {
+    tela.fixture.componentInstance.pendente.set('texto comprido demais');
+    tela.fixture.detectChanges();
+
+    expect(tela.campo.value).toBe('texto comprido demais');
+    expect(tela.campo.getAttribute('aria-invalid')).toBe('true');
+    expect(tela.etiquetas()).toEqual([]);
+  });
+});

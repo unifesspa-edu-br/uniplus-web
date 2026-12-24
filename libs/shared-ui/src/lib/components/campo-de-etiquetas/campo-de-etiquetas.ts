@@ -2,10 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  effect,
   forwardRef,
   inject,
   input,
+  model,
   signal,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
@@ -43,7 +46,7 @@ let campoDeEtiquetasIdSeed = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'aoSairDoFoco($event)' },
   template: `
-    <div class="field campo-de-etiquetas" [class.is-error]="recusas().length > 0">
+    <div class="field campo-de-etiquetas" [class.is-error]="temErro()">
       <label class="field__label" [id]="rotuloId" [for]="campoId">{{ fieldLabel() }}</label>
       <!-- Sem maxlength: o navegador cortaria o texto colado sem avisar. -->
       <input
@@ -53,7 +56,7 @@ let campoDeEtiquetasIdSeed = 0;
         autocomplete="off"
         [id]="campoId"
         [disabled]="disabled()"
-        [attr.aria-invalid]="recusas().length > 0 ? 'true' : null"
+        [attr.aria-invalid]="temErro() ? 'true' : null"
         [attr.aria-describedby]="descricoes()"
         (paste)="aoColar($event)"
         (drop)="aoSoltar($event)"
@@ -66,6 +69,9 @@ let campoDeEtiquetasIdSeed = 0;
       <div class="field__live" aria-live="polite" [id]="recusaId">
         @for (recusa of recusas(); track $index) {
           <p class="field__error">{{ recusa }}</p>
+        }
+        @if (errorMessage()) {
+          <p class="field__error">{{ errorMessage() }}</p>
         }
       </div>
       @if (disabled() && itens().length > 0) {
@@ -114,6 +120,13 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
   readonly fieldLabel = input.required<string>();
   readonly maximoPorItem = input.required<number>();
   readonly hint = input<string>('Tecle Enter ou «;» para incluir cada item.');
+  /** Erro que vem de quem usa o campo, como a recusa da API sobre a lista. */
+  readonly errorMessage = input<string>('');
+  /**
+   * O que está escrito no campo e ainda não é item. Quem usa o campo pode guardá-lo e devolvê-lo,
+   * para que o texto não se perca quando o campo sai da tela.
+   */
+  readonly textoPendente = model('');
 
   /** Por que os itens não podem ser retirados enquanto o campo está desabilitado. */
   readonly motivoDaIndisponibilidade = input<string>(
@@ -125,6 +138,7 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
   private readonly botoesDeRetirada = viewChildren<ElementRef<HTMLButtonElement>>('retirada');
   private readonly anunciador = new AnunciadorAoLeitorDeTela();
   private colado = '';
+  private ligado = false;
 
   protected readonly aviso = this.anunciador.aviso;
   protected readonly itens = signal<readonly string[]>([]);
@@ -140,10 +154,19 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
   private onTouched: () => void = () => undefined;
   private onValidatorChange: () => void = () => undefined;
 
+  constructor() {
+    effect(() => {
+      const pendente = this.textoPendente();
+      if (this.campo()) untracked(() => this.repor(pendente));
+    });
+  }
+
   writeValue(itens: readonly string[] | null | undefined): void {
     this.itens.set(itens ?? []);
     this.recusas.set([]);
-    this.escrever('');
+    // A primeira escrita liga o campo ao formulário, e o texto devolvido a ele fica.
+    if (this.ligado) this.esquecerTexto();
+    this.ligado = true;
   }
 
   registerOnChange(fn: (itens: readonly string[]) => void): void {
@@ -166,11 +189,12 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
     return this.recusas().length > 0 ? { itensRecusados: true } : null;
   }
 
+  protected temErro(): boolean {
+    return this.recusas().length > 0 || this.errorMessage() !== '';
+  }
+
   protected descricoes(): string | null {
-    return idsDeDescricao(
-      this.hint() ? this.dicaId : null,
-      this.recusas().length > 0 ? this.recusaId : null,
-    );
+    return idsDeDescricao(this.hint() ? this.dicaId : null, this.temErro() ? this.recusaId : null);
   }
 
   protected aoColar(evento: ClipboardEvent): void {
@@ -184,8 +208,9 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
   }
 
   protected aoDigitar(evento: Event): void {
-    if (inseriuSeparador(evento as InputEvent, this.colado)) this.separar();
-    else if (this.textoNoCampo().trim() === '') this.definirRecusas([]);
+    if (inseriuSeparador(evento as InputEvent, this.colado)) return this.separar();
+    if (this.textoNoCampo().trim() === '') this.definirRecusas([]);
+    this.textoPendente.set(this.textoNoCampo());
   }
 
   protected aoTeclar(evento: KeyboardEvent): void {
@@ -217,6 +242,7 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
     const texto = this.textoNoCampo();
     const { aceitos, recusados, recusas } = separarItens(texto, this.itens(), this.maximoPorItem());
     this.escrever(recusados.join(`${SEPARADOR} `));
+    this.textoPendente.set(this.textoNoCampo());
     this.incluir(aceitos);
     this.definirRecusas(recusas);
   }
@@ -247,11 +273,26 @@ export class CampoDeEtiquetasComponent implements ControlValueAccessor, Validato
     this.onChange(this.itens());
   }
 
+  private esquecerTexto(): void {
+    this.escrever('');
+    this.textoPendente.set('');
+  }
+
+  /** O texto devolvido por quem usa o campo volta a ele, com as recusas que tinha. */
+  private repor(pendente: string): void {
+    if (pendente === this.textoNoCampo()) return;
+    this.escrever(pendente);
+    this.definirRecusas(this.recusasDe(pendente));
+  }
+
+  private recusasDe(texto: string): readonly string[] {
+    return separarItens(texto, this.itens(), this.maximoPorItem()).recusas;
+  }
+
   /** A retirada pode desfazer o motivo de uma recusa; o texto continua no campo. */
   private conferirRecusas(): void {
     if (this.recusas().length === 0) return;
-    const conferido = separarItens(this.textoNoCampo(), this.itens(), this.maximoPorItem());
-    this.definirRecusas(conferido.recusas);
+    this.definirRecusas(this.recusasDe(this.textoNoCampo()));
   }
 
   private definirRecusas(recusas: readonly string[]): void {
