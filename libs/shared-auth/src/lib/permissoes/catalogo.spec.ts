@@ -41,6 +41,10 @@ describe('PERMISSAO.selecao', () => {
 });
 
 describe('PERMISSAO.selecao nas bancas', () => {
+  it('declara a indicação da banca de cada pessoa pela unidade', () => {
+    expect(PERMISSAO.selecao.bancasIndicar).toBe('selecao:bancas:indicar');
+  });
+
   it('declara a consulta da composição das bancas e a designação dos integrantes', () => {
     expect([PERMISSAO.selecao.bancasConsultar, PERMISSAO.selecao.bancasDesignar]).toEqual([
       'selecao:bancas:consultar',
