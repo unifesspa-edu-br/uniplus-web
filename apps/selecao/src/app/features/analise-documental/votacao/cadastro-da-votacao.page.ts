@@ -21,7 +21,7 @@ import { EscritosNaoEnviadosComponent } from './escritos-nao-enviados.component'
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { ParecerDaVotacaoComponent } from './parecer-da-votacao.component';
 import { PreenchimentoDoParecerFinal, podeRegistrarAgora } from './preenchimento-do-parecer-final';
-import { PreenchimentoDoVoto, podeVotarAgora } from './preenchimento-do-voto';
+import { PreenchimentoDoVoto } from './preenchimento-do-voto';
 import { ResultadoDaVotacaoComponent } from './resultado-da-votacao.component';
 import { SituacaoDaVotacaoComponent } from './situacao-da-votacao.component';
 import { TrabalhoDaVotacaoComponent } from './trabalho-da-votacao.component';
@@ -75,9 +75,7 @@ export class CadastroDaVotacaoPage {
     () => this.votoPorEnviar() || this.parecerPorEnviar() || this.envioSemDesfecho(),
   );
   private readonly votoPorEnviar = computed(
-    () =>
-      this.preenchimento.observacaoNaoEnviada() !== '' ||
-      (this.preenchimento.temMudanca() && podeVotarAgora(this.votacao.votacao())),
+    () => this.preenchimento.observacaoNaoEnviada() !== '' || this.preenchimento.porEnviar(),
   );
   private readonly parecerPorEnviar = computed(
     () =>

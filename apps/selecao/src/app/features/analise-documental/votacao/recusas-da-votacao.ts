@@ -2,11 +2,8 @@ import type { ProblemDetails } from '@uniplus/shared-core/http';
 import type { PedidoDeParecerDaVotacaoDto, PedidoDeVotoDto } from '@uniplus/shared-data/selecao';
 import { mensagensDasRecusas, type TabelaDeRecusas } from '@uniplus/shared-ui/components';
 
-import type { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
-import { providenciaDaRecusa } from '../cadastro/providencia-da-recusa';
 import { falhasNasMarcacoes } from '../cadastro/recusas-das-marcacoes';
 import { TEXTOS_DA_VERSAO_DO_CADASTRO } from '../cadastro/textos-da-versao-do-cadastro';
-import type { LeituraDaVotacao } from './leitura-da-votacao';
 
 export const TABELA_DA_VOTACAO: TabelaDeRecusas = {
   prefixos: ['uniplus.selecao.'],
@@ -79,28 +76,4 @@ export function errosDaRecusaDoParecer(
     fundamentacao: doCampo(problema, 'fundamentacao'),
     itensDoEdital: dosItens(problema, enviado.itensDoEdital ?? []),
   };
-}
-
-export interface LeiturasDoAto {
-  readonly cadastro: LeituraDoCadastro;
-  readonly votacao: LeituraDaVotacao;
-}
-
-/**
- * A recusa de um ato pode ser sinal de que a votação mudou: ela é lida de novo, e o cadastro é
- * relido ou retirado conforme a recusa. Devolve `false` quando o cadastro saiu da tela.
- */
-export function reagirARecusaDoAto(
-  { cadastro, votacao }: LeiturasDoAto,
-  problema: ProblemDetails | null | undefined,
-  titulo: string,
-): boolean {
-  const providencia = problema ? providenciaDaRecusa(problema) : 'nenhuma';
-  if (problema && providencia === 'retirar') {
-    cadastro.retirar({ titulo, mensagens: mensagensDasRecusas(problema, TABELA_DA_VOTACAO) });
-    return false;
-  }
-  votacao.reler();
-  if (providencia === 'reler') cadastro.reler();
-  return true;
 }

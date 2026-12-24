@@ -120,6 +120,8 @@ export class PreenchimentoDoVoto {
     const alterado = this.alterado();
     return alterado !== null && !mesmoVoto(alterado.voto, this.registrado());
   });
+  /** O preenchido difere do registrado e ainda se pode enviar. */
+  readonly porEnviar = computed(() => this.temMudanca() && podeVotarAgora(this.leitura.votacao()));
   readonly votacaoMudou = computed(() => {
     const emTela = this.leitura.votacao()?.numeroDaVotacao;
     const alteradoNa = this.alterado()?.numeroDaVotacao;

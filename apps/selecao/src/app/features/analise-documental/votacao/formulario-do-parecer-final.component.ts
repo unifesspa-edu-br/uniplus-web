@@ -1,8 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  Injector,
   computed,
   effect,
   inject,
@@ -23,7 +21,6 @@ import {
   SelectComponent,
   SpinnerComponent,
   TextareaComponent,
-  levarOFocoARecusa,
   recusaVista,
 } from '@uniplus/shared-ui/components';
 import { map } from 'rxjs';
@@ -34,6 +31,7 @@ import { contadorDoTexto } from '../justificativa';
 import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
 import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
 import { AtosDaVotacao } from './atos-da-votacao';
+import { envioDoAto } from './envio-do-ato';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import {
   PreenchimentoDoParecerFinal,
@@ -43,11 +41,7 @@ import {
   problemasDoParecer,
   type ParecerEmPreparo,
 } from './preenchimento-do-parecer-final';
-import {
-  TABELA_DA_VOTACAO,
-  errosDaRecusaDoParecer,
-  reagirARecusaDoAto,
-} from './recusas-da-votacao';
+import { TABELA_DA_VOTACAO, errosDaRecusaDoParecer } from './recusas-da-votacao';
 
 const TITULO_DA_RECUSA = 'Não foi possível registrar o parecer';
 
@@ -71,12 +65,19 @@ const TITULO_DA_RECUSA = 'Não foi possível registrar o parecer';
 export class FormularioDoParecerFinalComponent {
   private readonly leituraDoCadastro = inject(LeituraDoCadastro);
   private readonly leitura = inject(LeituraDaVotacao);
-  private readonly injector = inject(Injector);
-  private readonly destroyRef = inject(DestroyRef);
   protected readonly preenchimento = inject(PreenchimentoDoParecerFinal);
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-parecer-final-da-votacao';
   protected readonly tituloDaRecusa = TITULO_DA_RECUSA;
+  private readonly ato = envioDoAto({
+    envio: this.atos.parecer,
+    tituloDaRecusa: TITULO_DA_RECUSA,
+    idDaSecao: () => this.idDaSecao,
+    aoAceitar: () => {
+      this.preenchimento.descartar();
+      return 'Parecer registrado.';
+    },
+  });
   protected readonly tamanhoDoItem = TAMANHO_DO_ITEM_DO_EDITAL;
   protected readonly motivoId = new FormControl('', { nonNullable: true });
   protected readonly fundamentacao = new FormControl('', { nonNullable: true });
@@ -177,7 +178,7 @@ export class FormularioDoParecerFinalComponent {
     if (this.idDoMotivoDoBotao() !== null) return;
     const comando = this.atos.parecer.semConfirmacao() ?? this.comandoMontado();
     if (comando) void this.enviar(comando);
-    else this.focarOAviso();
+    else this.ato.focarOAviso();
   }
 
   /** Só escreve o que difere: escrever nos itens apaga o que ainda está sendo digitado. */
@@ -199,37 +200,16 @@ export class FormularioDoParecerFinalComponent {
     }
   }
 
+  private enviar(comando: ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto>): Promise<void> {
+    this.tentou.set(false);
+    return this.ato.enviar(comando);
+  }
+
   private comandoMontado(): ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto> | null {
     this.tentou.set(true);
     const doComando = cadastroDoComando(this.leituraDoCadastro);
     const numero = this.leitura.votacao()?.numeroDaVotacao;
     if (!doComando || numero === undefined || this.resumo().length > 0) return null;
     return { ...doComando, pedido: pedidoDoParecer(this.emTela(), numero) };
-  }
-
-  private async enviar(comando: ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto>): Promise<void> {
-    this.tentou.set(false);
-    this.atos.descartarAsRecusasAlemDe(this.atos.parecer);
-    const desfecho = await this.atos.parecer.enviar(comando);
-    if (desfecho === null) return;
-    if (desfecho === 'aceito') this.confirmar();
-    else if (desfecho === 'recusado') this.reagirARecusa();
-    else this.focarOAviso();
-  }
-
-  private confirmar(): void {
-    this.preenchimento.descartar();
-    this.leituraDoCadastro.concluirAcao('Parecer registrado.');
-    this.leitura.reler();
-  }
-
-  private reagirARecusa(): void {
-    const leituras = { cadastro: this.leituraDoCadastro, votacao: this.leitura };
-    const problema = this.atos.parecer.recusa()?.problema;
-    if (reagirARecusaDoAto(leituras, problema, TITULO_DA_RECUSA)) this.focarOAviso();
-  }
-
-  private focarOAviso(): void {
-    if (!this.destroyRef.destroyed) levarOFocoARecusa(this.injector, this.idDaSecao);
   }
 }
