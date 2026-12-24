@@ -29,6 +29,7 @@ describe('declarações opcionais do cronograma', () => {
         condicaoDoPublico: null,
         regraDeDivisaoDeVotos: null,
         vinculosDaPreAnalise: null,
+        unidadeDasBancasId: null,
         outro: null,
       }),
     ).toEqual({ outro: null });
@@ -37,12 +38,14 @@ describe('declarações opcionais do cronograma', () => {
         condicaoDoPublico: 'a',
         regraDeDivisaoDeVotos: 'b',
         vinculosDaPreAnalise: 'c',
+        unidadeDasBancasId: 'd',
         outro: null,
       }),
     ).toEqual({
       condicaoDoPublico: 'a',
       regraDeDivisaoDeVotos: 'b',
       vinculosDaPreAnalise: 'c',
+      unidadeDasBancasId: 'd',
       outro: null,
     });
   });

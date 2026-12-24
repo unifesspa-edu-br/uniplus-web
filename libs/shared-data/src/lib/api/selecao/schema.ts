@@ -7873,9 +7873,15 @@ export interface components {
             readonly bancas: readonly components["schemas"]["BancaDaEtapaDto"][];
             readonly chave: string;
             readonly condicaoDoPublico?: null | readonly (readonly components["schemas"]["CondicaoPrecondicaoInput"][])[];
+            readonly unidadeDasBancas?: null | components["schemas"]["UnidadeResponsavelDto"];
             readonly regraDeDivisaoDeVotos?: null | components["schemas"]["RegraDeDivisaoDeVotos"];
         };
         readonly EtapaProcessoInput: {
+            /**
+             * Format: uuid
+             * @description Unidade que cuida das bancas da etapa. Sem informar, vale a unidade da fase.
+             */
+            readonly unidadeDasBancasId?: null | string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly nome: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */

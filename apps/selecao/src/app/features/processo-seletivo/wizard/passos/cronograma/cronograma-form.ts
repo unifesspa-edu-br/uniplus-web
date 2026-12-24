@@ -16,6 +16,7 @@ import type {
   TipoCongeladoDaEtapa,
 } from '../../processo-seletivo.models';
 import {
+  DeclaracaoDaEtapa,
   etapaSemDeclaracoesAusentes,
   faseSemDeclaracoesAusentes,
 } from '../../shared/declaracoes-opcionais-do-cronograma';
@@ -25,12 +26,7 @@ import type {
   VinculosDaPreAnalise,
 } from '../../modelos/cronograma.models';
 import type { RegraDeHomologacao } from '../../modelos/homologacao.models';
-import {
-  campoDoInstante,
-  inicioDeHojeNoFusoInstitucional,
-  instanteDoCampo,
-  pisoDoCampoDeData,
-} from '@uniplus/shared-utils';
+import { campoDoInstante, instanteDoCampo } from '@uniplus/shared-utils';
 
 /** Caráter ainda não escolhido é `''` — o valor que o seletor mostra vazio. */
 export type CaraterEscolhido = CaraterEtapaCodigo | '';
@@ -86,6 +82,7 @@ export interface EtapaForm {
   readonly condicaoDoPublico: FormControl<CondicaoDoPublicoDaEtapa | null>;
   readonly regraDeDivisaoDeVotos: FormControl<RegraDeDivisaoDeVotosDaEtapa | null>;
   readonly vinculosDaPreAnalise: FormControl<VinculosDaPreAnalise | null>;
+  readonly unidadeDasBancasId: FormControl<string | null>;
   readonly id: FormControl<string | null>;
   readonly chave: FormControl<string | null>;
   readonly nome: FormControl<string>;
@@ -330,10 +327,9 @@ function controlesDoQueAEtapaDeclara(etapa: EtapaPontuada): ControlesDoQueAEtapa
   };
 }
 
-function controlesQueAEtapaCarrega(
-  etapa: EtapaPontuada,
-): Pick<EtapaForm, 'condicaoDoPublico' | 'regraDeDivisaoDeVotos' | 'vinculosDaPreAnalise'> {
+function controlesQueAEtapaCarrega(etapa: EtapaPontuada): Pick<EtapaForm, DeclaracaoDaEtapa> {
   return {
+    unidadeDasBancasId: controle(etapa.unidadeDasBancasId ?? null),
     condicaoDoPublico: controle(etapa.condicaoDoPublico ?? null),
     regraDeDivisaoDeVotos: controle(etapa.regraDeDivisaoDeVotos ?? null),
     vinculosDaPreAnalise: controle(etapa.vinculosDaPreAnalise ?? null),
@@ -382,19 +378,4 @@ export function etapaComoNoFormulario(etapa: EtapaPontuada): EtapaPontuada {
  */
 function controle<T>(valorInicial: T): FormControl<T> {
   return new FormControl<T>(valorInicial, { nonNullable: true });
-}
-
-/**
- * O piso do campo de data e hora: nunca antes de hoje, e nunca depois do que o campo já
- * carrega.
- *
- * Recebe os limites que valem para aquele campo — o início da fase, para uma etapa que precisa
- * caber nela; o início da própria janela, para um fim. Passar o valor atual é o que impede o
- * piso de invalidar cronograma já em curso, que é o caso da retificação.
- */
-export function pisoDeData(
-  valorAtual: string,
-  ...limites: readonly (string | null | undefined)[]
-): string | null {
-  return pisoDoCampoDeData(valorAtual, inicioDeHojeNoFusoInstitucional(), ...limites);
 }

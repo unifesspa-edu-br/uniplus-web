@@ -174,6 +174,8 @@ export interface EtapaPontuada {
   readonly condicaoDoPublico?: CondicaoDoPublicoDaEtapa;
   readonly regraDeDivisaoDeVotos?: RegraDeDivisaoDeVotosDaEtapa;
   readonly vinculosDaPreAnalise?: VinculosDaPreAnalise;
+  /** Unidade que cuida das bancas; ausente quando a etapa segue a unidade da fase. */
+  readonly unidadeDasBancasId?: string;
   readonly nome: string;
   readonly carater: CaraterEtapaCodigo | '';
   readonly tipoEtapaOrigemId: string;

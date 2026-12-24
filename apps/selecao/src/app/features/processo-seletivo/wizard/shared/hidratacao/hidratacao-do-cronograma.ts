@@ -262,6 +262,7 @@ function declaracoesDaEtapaDe(etapa: EtapaDoDto): Partial<EtapaPontuada> {
   return semValoresAusentes({
     condicaoDoPublico: etapa.condicaoDoPublico,
     regraDeDivisaoDeVotos: etapa.regraDeDivisaoDeVotos?.codigo,
+    unidadeDasBancasId: etapa.unidadeDasBancas?.origemId,
     vinculosDaPreAnalise: Object.keys(vinculos).length ? vinculos : undefined,
   });
 }

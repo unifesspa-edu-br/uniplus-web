@@ -243,6 +243,7 @@ function comoComandoDoQueAEtapaSoCarrega(etapa: EtapaPontuada) {
   return {
     ...semValoresAusentes({
       regraDeDivisaoDeVotos: etapa.regraDeDivisaoDeVotos,
+      unidadeDasBancasId: etapa.unidadeDasBancasId,
     }),
     ...semValoresAusentes(etapa.vinculosDaPreAnalise ?? {}),
     condicaoDoPublico: etapa.condicaoDoPublico ?? [],
