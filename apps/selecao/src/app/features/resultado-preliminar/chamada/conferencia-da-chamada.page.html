@@ -1,0 +1,44 @@
+<ui-page-header
+  [heading]="conferencia()?.produto?.nome ?? 'Resultado preliminar'"
+  [description]="descricao()"
+>
+  <div uiPageActions>
+    <a
+      class="btn btn--tertiary"
+      [routerLink]="['/processo-seletivo', id(), 'resultados-preliminares']"
+    >
+      Voltar às chamadas
+    </a>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [uiIndisponivelPeloMotivo]="lendo() ? 'conferencia-em-andamento' : null"
+      (click)="conferirDeNovo()"
+    >
+      Conferir de novo
+    </button>
+  </div>
+</ui-page-header>
+
+@if (lendo()) {
+<p class="u-body-sm" id="conferencia-em-andamento">A conferência está em andamento.</p>
+}
+<p role="status" class="u-body-sm">{{ anuncio() }}</p>
+
+<section #area tabindex="-1" aria-label="Conferência da chamada" class="conferencia">
+  <ui-estado-da-leitura
+    [leitura]="leitura"
+    naoEncontrada="Resultado não encontrado ou sem permissão nesta fase"
+  />
+
+  @if (leitura.situacao() === 'lida' && conferencia(); as dados) {
+  <ui-lista-de-dados variante="em-linha">
+    @for (dado of resumo(); track dado.rotulo) {
+    <ng-template uiDado [rotulo]="dado.rotulo" [valor]="dado.valor" />
+    }
+  </ui-lista-de-dados>
+
+  <sel-bancas-do-resultado [bancas]="dados.bancas" />
+  <sel-envio-dos-documentos [conferencia]="dados" />
+  }
+</section>

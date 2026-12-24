@@ -1,0 +1,34 @@
+<h2 class="u-h4" id="bancas-titulo">Bancas</h2>
+
+@if (comFalta(); as nomes) {
+  <p>Faltam avaliações em: {{ nomes }}.</p>
+}
+
+@if (bancas().length === 0) {
+  <ui-empty-state [level]="3" heading="A consulta não trouxe nenhuma banca para esta chamada." />
+} @else {
+  <div class="table-responsive" role="region" tabindex="0" aria-labelledby="bancas-titulo">
+    <table aria-labelledby="bancas-titulo">
+      <thead>
+        <tr>
+          <th scope="col">Banca</th>
+          <th scope="col" class="table-responsive__num">Avaliações recebidas</th>
+          <th scope="col" class="table-responsive__num">Concluídas</th>
+          <th scope="col" class="table-responsive__num">Faltam</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (banca of bancas(); track banca.bancaId) {
+          <tr>
+            <th scope="row" data-label="Banca">{{ banca.nome }}</th>
+            <td data-label="Avaliações recebidas" class="table-responsive__num">
+              {{ banca.total }}
+            </td>
+            <td data-label="Concluídas" class="table-responsive__num">{{ banca.concluidas }}</td>
+            <td data-label="Faltam" class="table-responsive__num">{{ banca.faltam }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

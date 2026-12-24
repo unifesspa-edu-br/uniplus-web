@@ -1,0 +1,37 @@
+<h2 class="u-h4">Envio dos documentos</h2>
+
+@if (semQuantidades()) {
+  <p>
+    As quantidades de quem não enviou os documentos e de quem espera uma banca aparecem depois do
+    fim do envio.
+  </p>
+} @else {
+  <ul class="u-list">
+    @if (semEnvio() !== null) {
+      <li>
+        Não enviaram todos os formulários obrigatórios da chamada:
+        <strong>{{ semEnvio() }}</strong>
+      </li>
+    }
+    @if (aguardam(); as aguardam) {
+      <li>
+        Enviaram e ainda vão a uma banca prevista no edital:
+        <strong>{{ aguardam.esperandoBanca }}</strong>
+        <span class="u-body-sm secao__explicacao">
+          O sistema encaminha quando a banca estiver pronta, ou alguém indica a banca.
+        </span>
+      </li>
+      <li>
+        Enviaram e não se sabe a que banca vão: <strong>{{ aguardam.naoDeterminado }}</strong>
+        <span class="u-body-sm secao__explicacao">
+          Esperar não resolve: os dados da inscrição não bastam ou o edital não tem banca para a
+          modalidade. A unidade precisa corrigir a causa.
+        </span>
+      </li>
+    }
+  </ul>
+  <p class="u-body-sm">
+    Quem enviou os formulários só em outra convocação não entra nestas quantidades e aparece como
+    pendente na lista de pessoas.
+  </p>
+}

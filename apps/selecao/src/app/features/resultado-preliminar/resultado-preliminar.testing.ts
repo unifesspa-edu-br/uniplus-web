@@ -8,6 +8,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   SituacaoDoResultadoPreliminarCodigo,
   SELECAO_BASE_PATH,
+  type ConferenciaDoResultadoPreliminar,
   type ResultadoPreliminarDaChamada,
 } from '@uniplus/shared-data/selecao';
 
@@ -32,6 +33,34 @@ export function resultadoDaChamada(
     ciclo: 1,
     produto: { produtoId: 'produto-1', nome: 'Resultado preliminar da habilitação' },
     situacao: { codigo: SituacaoDoResultadoPreliminarCodigo.EM_AVALIACAO, rotulo: 'Em avaliação' },
+    ...extra,
+  };
+}
+
+export const ENDERECO_DA_CHAMADA = `${ENDERECO_DA_LISTA}/fases/fase-1/chamadas/chamada-1/produtos/produto-1`;
+export const CONFERENCIA = `${DO_PROCESSO}/fases/fase-1/chamadas/chamada-1/produtos/produto-1/resultado-preliminar`;
+
+export function conferencia(
+  extra: Partial<ConferenciaDoResultadoPreliminar> = {},
+): ConferenciaDoResultadoPreliminar {
+  return {
+    chamadaId: 'chamada-1',
+    chamadaNumero: 1,
+    faseNome: 'Habilitação',
+    ciclo: 1,
+    fimDoEnvio: '2027-02-05T02:59:00Z',
+    produto: { produtoId: 'produto-1', nome: 'Resultado preliminar da habilitação' },
+    bancas: [
+      { bancaId: 'b1', nome: 'Análise documental 1', total: 40, concluidas: 40, faltam: 0 },
+      { bancaId: 'b2', nome: 'Heteroidentificação 1', total: 12, concluidas: 10, faltam: 2 },
+    ],
+    totalDePessoas: 45,
+    contaPodeVerPessoas: true,
+    politicaDeDivulgacao: { numeroDaVersao: 1, camposPublicos: [], justificativa: null },
+    semEnvio: 3,
+    aguardamEncaminhamento: { esperandoBanca: 2, naoDeterminado: 1 },
+    prazoPrevisto: { inicio: '2027-02-12T12:00:00Z', fim: '2027-02-16T12:00:00Z' },
+    impedimentos: [],
     ...extra,
   };
 }
