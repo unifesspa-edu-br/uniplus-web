@@ -1,0 +1,82 @@
+<ui-page-header
+  heading="Pendências do cálculo da classificação"
+  description="Inscrições que impedem o cálculo, uma causa por vez."
+>
+  <div uiPageActions>
+    <a class="btn btn--tertiary" [routerLink]="rotaDoAcompanhamento(id())">
+      Voltar ao acompanhamento do processo
+    </a>
+  </div>
+</ui-page-header>
+
+<ui-select
+  fieldLabel="Causa"
+  placeholderText="Escolha uma causa"
+  idDoCampo="pendencias-causa"
+  [choices]="opcoes()"
+  [formControl]="escolha"
+  (escolhido)="irParaACausa()"
+/>
+<ui-estado-da-leitura
+  [leitura]="leituraDasCausas"
+  naoEncontrada="Lista das causas não encontrada"
+/>
+
+<p role="status">{{ anuncio() }}</p>
+
+@switch (vista()) { @case ('sem-causa') {
+<p>Escolha uma causa para ver as inscrições que impedem o cálculo.</p>
+} @case ('recusada') {
+<ui-alert variant="danger" heading="Não é possível consultar as pendências">
+  <ui-recusa-do-campo [recusas]="recusas()" />
+</ui-alert>
+} @case ('nao-encontrado') {
+<ui-alert variant="danger" heading="Item não encontrado">
+  O item não existe ou não está disponível para você.
+</ui-alert>
+} @case ('sem-acesso') {
+<ui-alert variant="danger" heading="Sem permissão para esta consulta">
+  {{ lista.problem()?.title }}
+</ui-alert>
+} @case ('lista') { @let causa = textos()!;
+<section aria-labelledby="pendencias-titulo">
+  <h2 class="form-section__title" id="pendencias-titulo" tabindex="-1">{{ causa.nome }}</h2>
+  @if (lista.recomecou()) {
+  <ui-alert variant="info" heading="A lista voltou à primeira página">
+    A página que você abriu não existe mais, porque a lista mudou.
+  </ui-alert>
+  }
+  <ui-falha-de-leitura titulo="Não foi possível carregar as inscrições" [leitura]="leitura" />
+  <div [attr.aria-busy]="lista.carregando() ? 'true' : null">
+    @if (lista.itens().length > 0) {
+    <sel-tabela-das-pendencias
+      [linhas]="lista.itens()"
+      [titulo]="causa.nome"
+      [linhaSemEdicao]="causa.linhaSemEdicao"
+    />
+    } @else if (lista.situacao().estado === 'lido') { @if (lista.ficouSemLinhas()) {
+    <ui-alert variant="info" heading="Esta página ficou sem inscrições">
+      A lista mudou depois que você a abriu.
+      <button type="button" class="btn btn--tertiary" (click)="voltarAoInicio()">
+        Voltar à primeira página
+      </button>
+    </ui-alert>
+    } @else {
+    <ui-empty-state [level]="3" [heading]="causa.listaVazia" />
+    } }
+  </div>
+  @if (lista.itens().length > 0 || lista.ficouSemLinhas() || lista.situacao().estado === 'falha') {
+  <ui-list-footer
+    navigationLabel="Paginação das inscrições com pendência"
+    [pageSizeOptions]="opcoesLimite"
+    [pageSize]="lista.limite()"
+    (pageSizeChange)="aoTrocarLimite($event)"
+    [hasRows]="true"
+    [hasPrevious]="lista.cursores().anterior !== null"
+    [hasNext]="lista.cursores().proximo !== null"
+    (previous)="lista.paginaAnterior()"
+    (next)="lista.proximaPagina()"
+  />
+  }
+</section>
+} }

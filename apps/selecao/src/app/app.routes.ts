@@ -4,6 +4,7 @@ import { acessoNegadoGuard, authGuard, permissaoGuard } from '@uniplus/shared-au
 import {
   PERMISSOES_DAS_INSCRICOES_DO_PROCESSO,
   PERMISSOES_DAS_TELAS,
+  PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO,
 } from './acesso/permissoes-das-telas';
 import {
   enderecoAntigoDaListaDeInscricoes,
@@ -81,6 +82,16 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Decisão das inscrições' },
       },
       {
+        // Antes de `processo-seletivo`: quem consulta a classificação não precisa poder configurar
+        // o processo.
+        path: 'processo-seletivo/:id/classificacao',
+        canActivate: [permissaoGuard(...PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO)],
+        loadChildren: () =>
+          import('./features/classificacao/classificacao.routes').then(
+            (m) => m.CLASSIFICACAO_DO_PROCESSO_ROUTES,
+          ),
+      },
+      {
         path: 'processo-seletivo',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['processo-seletivo'])],
         loadChildren: () =>
@@ -89,7 +100,7 @@ export const appRoutes: Routes = [
           ),
       },
       // As entradas isoladas antigas levam ao painel; subrotas seguem para o destino e a proteção
-      // que já têm. `/inscricoes` não tem subrotas: o resto cai no coringa.
+      // que já têm. `/inscricoes` e `/classificacao` não têm subrotas: o resto cai no coringa.
       {
         path: 'inscricoes',
         pathMatch: 'full',
@@ -115,14 +126,9 @@ export const appRoutes: Routes = [
       },
       {
         path: 'classificacao',
-        canActivate: [
-          redirecionaEntradaAntigaParaPainel,
-          permissaoGuard(...PERMISSOES_DAS_TELAS.classificacao),
-        ],
-        loadChildren: () =>
-          import('./features/classificacao/classificacao.routes').then(
-            (m) => m.CLASSIFICACAO_ROUTES,
-          ),
+        pathMatch: 'full',
+        canActivate: [redirecionaEntradaAntigaParaPainel],
+        children: [],
       },
     ],
   },

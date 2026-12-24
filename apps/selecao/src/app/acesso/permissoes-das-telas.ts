@@ -22,8 +22,7 @@ export const PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO = [
  * publica documentos de uma fase: ler o processo publicado é aberto. As telas que configuram
  * exigem `processosConfigurar`, e cada outra rota tem a própria guarda.
  *
- * `homologacao` e `classificacao` usam `acompanhar` porque o catálogo não tem permissão própria
- * para elas.
+ * `homologacao` usa `acompanhar` porque o catálogo não tem permissão própria para ela.
  */
 export const PERMISSOES_DAS_TELAS = {
   'processo-seletivo': [
@@ -33,7 +32,6 @@ export const PERMISSOES_DAS_TELAS = {
   ],
   homologacao: [selecao.processosAcompanhar],
   notas: [selecao.notasEnemImportar],
-  classificacao: [selecao.processosAcompanhar],
 } as const satisfies Record<string, readonly CodigoDePermissao[]>;
 
 /**
@@ -47,6 +45,14 @@ export const PERMISSOES_DAS_INSCRICOES_DO_PROCESSO = [
 /** Permissão que abre o comprovante de uma inscrição do processo, em `…/inscricoes/:inscricaoId/comprovantes/:numero`. */
 export const PERMISSOES_DO_COMPROVANTE_DA_INSCRICAO = [
   selecao.inscricoesEmitirComprovante,
+] as const satisfies readonly CodigoDePermissao[];
+
+/**
+ * Permissão que abre as telas da classificação de um processo, abaixo de
+ * `/processo-seletivo/:id/classificacao`. A API decide pela unidade da fase de cada item.
+ */
+export const PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO = [
+  selecao.classificacaoConsultar,
 ] as const satisfies readonly CodigoDePermissao[];
 
 export type CaminhoDeTela = keyof typeof PERMISSOES_DAS_TELAS;
