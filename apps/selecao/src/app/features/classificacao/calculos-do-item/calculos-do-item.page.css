@@ -1,0 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  /* Sem isso, o host encolheria abaixo do conteúdo e cortaria a tabela. */
+  flex-shrink: 0;
+}
+#pedido-do-calculo button {
+  margin-top: var(--space-2);
+}
