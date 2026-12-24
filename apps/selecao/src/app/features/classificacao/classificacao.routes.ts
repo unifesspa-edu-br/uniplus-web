@@ -17,6 +17,12 @@ export const CLASSIFICACAO_DO_PROCESSO_ROUTES: Routes = [
       ),
   },
   {
+    path: ':produtoId/calculos/:calculoId/cursos/:ofertaId',
+    title: 'Pessoas do curso na classificação',
+    loadComponent: () =>
+      import('./pessoas-do-curso/pessoas-do-curso.page').then((m) => m.PessoasDoCursoPage),
+  },
+  {
     path: ':produtoId',
     title: 'Cálculo da classificação',
     loadComponent: () =>

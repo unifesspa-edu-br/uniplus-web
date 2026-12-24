@@ -1,0 +1,31 @@
+<form [formGroup]="campos" aria-label="Filtros das pessoas do curso">
+  <ui-select
+    fieldLabel="Situação da pessoa"
+    placeholderText="Todas as situações"
+    idDoCampo="pessoas-situacao"
+    [choices]="situacoes()"
+    formControlName="situacao"
+    (escolhido)="aplicar()"
+  />
+  @if (podeVerModalidade()) {
+    <ui-select
+      fieldLabel="Modalidade em que concorre"
+      placeholderText="Todas as modalidades"
+      idDoCampo="pessoas-modalidade"
+      [choices]="opcoes()"
+      formControlName="modalidade"
+      (escolhido)="aplicar()"
+    />
+    <ui-select
+      fieldLabel="Vagas remanejadas"
+      placeholderText="Todas as pessoas"
+      idDoCampo="pessoas-remanejadas"
+      [choices]="remanejadas"
+      formControlName="remanejadas"
+      (escolhido)="aplicar()"
+    />
+  }
+  @if (comFiltro()) {
+    <button type="button" class="btn btn--tertiary" (click)="limpar()">Limpar filtros</button>
+  }
+</form>

@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import {
   SituacaoDaOfertaNoCalculoCodigo,
   type DetalheDoCalculoDaClassificacao,
 } from '@uniplus/shared-data/selecao';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { curso, detalheDoCalculo, modalidade } from './calculo.testing';
 import { TotaisDoCalculoComponent } from './totais-do-calculo.component';
 
@@ -36,6 +37,17 @@ const INTERROMPIDO = detalheDoCalculo({
 });
 
 describe('TotaisDoCalculoComponent', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
+  it('leva de cada curso à lista das pessoas dele neste cálculo', () => {
+    const link = mostrar(detalheDoCalculo()).querySelector('a');
+
+    expect(texto(link)).toBe('Ver as pessoas do curso Medicina');
+    expect(link?.getAttribute('href')).toContain(
+      `/calculos/${detalheDoCalculo().id}/cursos/${curso().ofertaCursoOrigemId}`,
+    );
+  });
+
   it('mostra os totais gerais e uma tabela por curso, com a modalidade por código e nome', () => {
     const tela = mostrar(detalheDoCalculo());
 

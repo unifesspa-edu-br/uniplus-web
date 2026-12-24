@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type {
   DetalheDoCalculoDaClassificacao,
   ModalidadeNoCalculo,
@@ -55,7 +56,7 @@ function totaisDe({ totais }: DetalheDoCalculoDaClassificacao) {
 @Component({
   selector: 'sel-totais-do-calculo',
   standalone: true,
-  imports: [AlertComponent, DadoDirective, ListaDeDadosComponent],
+  imports: [AlertComponent, DadoDirective, ListaDeDadosComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './totais-do-calculo.component.html',
   styleUrl: './totais-do-calculo.component.css',
