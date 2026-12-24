@@ -36,7 +36,7 @@ import {
   idDaAcaoDoValor,
   idDoValor,
 } from './ids-do-dado';
-import { trocarDeLugar, type TrocaDeLugar } from './ordem-dos-valores';
+import { trocarDeLugar, type TrocaDeLugar } from '../../shared/ordem/trocar-de-lugar';
 import {
   RecusaDaDefinicaoEmEdicao,
   camposDaDefinicaoNaTela,
@@ -290,6 +290,7 @@ export class EdicaoDoDado extends EscritorDeDado {
 
   moverValor(codigo: string, sentido: -1 | 1): void {
     if (this.editando() !== null) return;
+    // A API exige todos os códigos, desativados inclusive: a ordem é do dado, não do que aparece.
     const codigos = (this.leitura.dado()?.definicao.valores.declarados ?? []).map((v) => v.codigo);
     const troca = trocarDeLugar(codigos, codigo, sentido);
     if (troca !== null) this.executar(this.escritaDaOrdem(codigo, troca));
