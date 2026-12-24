@@ -7,6 +7,8 @@ import {
   input,
   linkedSignal,
   viewChild,
+  effect,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserContextService, idDaContaAutenticada } from '@uniplus/shared-auth/bootstrap';
@@ -30,6 +32,7 @@ import { acompanharTrilha, lerNomeDoProcesso } from '../../classificacao/trilha-
 import { nivelDoResultadoPreliminar } from '../trilha-do-resultado';
 import { BancasDoResultadoComponent } from './bancas-do-resultado.component';
 import { EnvioDosDocumentosComponent } from './envio-dos-documentos.component';
+import { PessoasDoResultadoComponent } from './pessoas-do-resultado.component';
 import { resumoDaConferencia } from './resumo-da-conferencia';
 
 /** O que se confere antes de publicar o resultado preliminar de uma chamada. */
@@ -44,6 +47,7 @@ import { resumoDaConferencia } from './resumo-da-conferencia';
     IndisponivelPeloMotivoDirective,
     ListaDeDadosComponent,
     PageHeaderComponent,
+    PessoasDoResultadoComponent,
     RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,10 +62,11 @@ export class ConferenciaDaChamadaPage {
 
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly area = viewChild<ElementRef<HTMLElement>>('area');
+  private readonly pessoas = viewChild(PessoasDoResultadoComponent);
   private readonly usuario = inject(UserContextService);
   /** Com a conta, para o que uma não vê não ficar na tela quando entra outra. */
   private readonly conta = computed(() => idDaContaAutenticada(this.usuario));
-  private readonly chamada = computed<ChamadaDoResultado>(() => ({
+  protected readonly chamada = computed<ChamadaDoResultado>(() => ({
     processoId: this.id(),
     faseId: this.faseId(),
     chamadaId: this.chamadaId(),
@@ -106,6 +111,7 @@ export class ConferenciaDaChamadaPage {
       nivelDoResultadoPreliminar(this.id()),
       { label: 'Conferência da chamada' },
     ]);
+    this.relerAsPessoasComANovaConferencia();
   }
 
   /** Só a pedido de quem confere. */
@@ -113,5 +119,13 @@ export class ConferenciaDaChamadaPage {
     if (this.lendo()) return;
     this.pedidoDeNovo.set(true);
     this.recurso.reload();
+  }
+
+  /** As pessoas só são relidas depois de a nova conferência dizer que a conta ainda as vê. */
+  private relerAsPessoasComANovaConferencia(): void {
+    effect(() => {
+      const autorizada = !this.lendo() && this.conferencia()?.contaPodeVerPessoas;
+      if (autorizada && this.pedidoDeNovo()) untracked(() => this.pessoas()?.recomecar());
+    });
   }
 }

@@ -6,9 +6,13 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
+  ParticipacaoNoResultadoPreliminarCodigo,
+  SituacaoDaAnaliseDaPessoaCodigo,
   SituacaoDoResultadoPreliminarCodigo,
+  TipoDeBancaCodigo,
   SELECAO_BASE_PATH,
   type ConferenciaDoResultadoPreliminar,
+  type PessoaDoResultadoPreliminar,
   type ResultadoPreliminarDaChamada,
 } from '@uniplus/shared-data/selecao';
 
@@ -40,29 +44,54 @@ export function resultadoDaChamada(
 export const ENDERECO_DA_CHAMADA = `${ENDERECO_DA_LISTA}/fases/fase-1/chamadas/chamada-1/produtos/produto-1`;
 export const CONFERENCIA = `${DO_PROCESSO}/fases/fase-1/chamadas/chamada-1/produtos/produto-1/resultado-preliminar`;
 
+const CONFERENCIA_DA_PRIMEIRA_CHAMADA: ConferenciaDoResultadoPreliminar = {
+  chamadaId: 'chamada-1',
+  chamadaNumero: 1,
+  faseNome: 'Habilitação',
+  ciclo: 1,
+  fimDoEnvio: '2027-02-05T02:59:00Z',
+  produto: { produtoId: 'produto-1', nome: 'Resultado preliminar da habilitação' },
+  bancas: [
+    { bancaId: 'b1', nome: 'Análise documental 1', total: 40, concluidas: 40, faltam: 0 },
+    { bancaId: 'b2', nome: 'Heteroidentificação 1', total: 12, concluidas: 10, faltam: 2 },
+  ],
+  totalDePessoas: 45,
+  contaPodeVerPessoas: true,
+  politicaDeDivulgacao: { numeroDaVersao: 1, camposPublicos: [], justificativa: null },
+  semEnvio: 3,
+  aguardamEncaminhamento: { esperandoBanca: 2, naoDeterminado: 1 },
+  prazoPrevisto: { inicio: '2027-02-12T12:00:00Z', fim: '2027-02-16T12:00:00Z' },
+  impedimentos: [],
+};
+
 export function conferencia(
   extra: Partial<ConferenciaDoResultadoPreliminar> = {},
 ): ConferenciaDoResultadoPreliminar {
-  return {
-    chamadaId: 'chamada-1',
-    chamadaNumero: 1,
-    faseNome: 'Habilitação',
-    ciclo: 1,
-    fimDoEnvio: '2027-02-05T02:59:00Z',
-    produto: { produtoId: 'produto-1', nome: 'Resultado preliminar da habilitação' },
-    bancas: [
-      { bancaId: 'b1', nome: 'Análise documental 1', total: 40, concluidas: 40, faltam: 0 },
-      { bancaId: 'b2', nome: 'Heteroidentificação 1', total: 12, concluidas: 10, faltam: 2 },
-    ],
-    totalDePessoas: 45,
-    contaPodeVerPessoas: true,
-    politicaDeDivulgacao: { numeroDaVersao: 1, camposPublicos: [], justificativa: null },
-    semEnvio: 3,
-    aguardamEncaminhamento: { esperandoBanca: 2, naoDeterminado: 1 },
-    prazoPrevisto: { inicio: '2027-02-12T12:00:00Z', fim: '2027-02-16T12:00:00Z' },
-    impedimentos: [],
-    ...extra,
-  };
+  return { ...CONFERENCIA_DA_PRIMEIRA_CHAMADA, ...extra };
+}
+
+export const PESSOAS = `${CONFERENCIA}/pessoas`;
+
+const PESSOA_COM_DOCUMENTOS_INDEFERIDOS: PessoaDoResultadoPreliminar = {
+  numeroInscricao: '2027-000001',
+  participacao: { codigo: ParticipacaoNoResultadoPreliminarCodigo.AVALIADA, rotulo: 'Avaliada' },
+  analises: [
+    {
+      assunto: { codigo: TipoDeBancaCodigo.BANCA_ANALISE_DOCUMENTAL, rotulo: 'Análise documental' },
+      situacao: { codigo: SituacaoDaAnaliseDaPessoaCodigo.INDEFERIDA, rotulo: 'Indeferida' },
+      motivos: [
+        { codigo: 'M1', descricao: 'Documento ilegível', itensDoEdital: ['9.33.1', '9.34'] },
+        { codigo: 'M2', descricao: 'Documento fora do prazo de validade', itensDoEdital: [] },
+      ],
+    },
+  ],
+};
+
+/** Pessoa fictícia convocada, com a análise documental indeferida. */
+export function pessoaDoResultado(
+  extra: Partial<PessoaDoResultadoPreliminar> = {},
+): PessoaDoResultadoPreliminar {
+  return { ...PESSOA_COM_DOCUMENTOS_INDEFERIDOS, ...extra };
 }
 
 type UsuarioDeTeste = ReturnType<typeof criarUsuarioStub>;
@@ -74,18 +103,16 @@ async function assentar(harness: RouterTestingHarness): Promise<void> {
   harness.detectChanges();
 }
 
+const ROTAS = [
+  { path: 'processo-seletivo/:id/resultados-preliminares', children: RESULTADO_PRELIMINAR_ROUTES },
+];
+
 function configurar(): void {
-  const rotas = [
-    {
-      path: 'processo-seletivo/:id/resultados-preliminares',
-      children: RESULTADO_PRELIMINAR_ROUTES,
-    },
-  ];
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(withInterceptors([apiResultInterceptor])),
       provideHttpClientTesting(),
-      provideRouter(rotas, withComponentInputBinding()),
+      provideRouter(ROTAS, withComponentInputBinding()),
       { provide: SELECAO_BASE_PATH, useValue: BASE },
       { provide: UserContextService, useValue: criarUsuarioStub() },
     ],
