@@ -3,7 +3,6 @@ import { signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 import {
   CLIENT_PROBLEM_CODES,
-  CODIGO_ACEITE_DO_TERMO_PENDENTE,
   MENSAGEM_SEM_RESPOSTA,
   comRecusaDePermissaoTratadaNaChamada,
   type ApiFailure,
@@ -45,14 +44,10 @@ export function textoDaEspera(segundos: number | null): string {
  * nada no servidor, então não há chave de idempotência nem resultado incerto: a pessoa só consulta
  * de novo. O CPF fica só na memória do diálogo. Cada consulta e cada `limpar()` abrem uma nova
  * geração, e a resposta de uma geração anterior é descartada, para a conta de um CPF antigo nunca
- * valer para o CPF que está no campo agora. A recusa por falta de permissão (403) fica na tela; só
- * a de aceite pendente do termo de confidencialidade, que a página de acesso negado não mostra,
- * também pede o aceite pelo `pedirAceite` de quem cria a consulta.
+ * valer para o CPF que está no campo agora. A recusa por falta de permissão (403) fica na tela.
  */
 export class ConsultaDaConta {
   private geracao = 0;
-
-  constructor(private readonly pedirAceite: () => void) {}
 
   readonly consultando = signal(false);
   readonly conta = signal<ContaEncontradaDto | null>(null);
@@ -113,7 +108,6 @@ export class ConsultaDaConta {
 
   private guardarRecusa(resposta: ApiFailure): void {
     this.recusa.set({ problema: resposta.problem, incerta: false });
-    if (resposta.problem.code === CODIGO_ACEITE_DO_TERMO_PENDENTE) this.pedirAceite();
     if (resposta.status === STATUS_DO_LIMITE_DE_CONSULTAS) {
       this.espera.set(segundosDeEspera(resposta.headers));
     }

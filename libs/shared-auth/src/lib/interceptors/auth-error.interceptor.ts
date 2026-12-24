@@ -27,8 +27,9 @@ import type { ApiResult } from '@uniplus/shared-core/http';
  *   automático que a sessão parada não renovou: não encerra nada, porque o fim da sessão é dado
  *   pelo provedor, no prazo dela. Se o acesso foi renovado depois de o pedido seguir, o 401 é do acesso
  *   antigo e também não encerra.
- * - **403 Forbidden** → guarda o `detail` do problema e redireciona para `/acesso-negado`,
- *   que o mostra à pessoa — salvo quando a chamada marca que trata a recusa na própria tela.
+ * - **403 Forbidden** → com o aceite do termo pendente, pede o aceite, qualquer que seja a chamada.
+ *   Nos demais, guarda o `detail` do problema e redireciona para `/acesso-negado`, que o mostra à
+ *   pessoa — salvo quando a chamada marca que trata a recusa na própria tela.
  *
  * Como o `apiResultInterceptor` converte 4xx/5xx em `HttpResponse` carregando
  * `ApiResult.fail` (preservando o `status` HTTP original), este interceptor
@@ -79,22 +80,30 @@ function reagirAoStatus(
 ): void {
   if (resposta.status === STATUS_HTTP.NAO_AUTENTICADO) {
     reagirAoNaoAutenticado(reacao);
-  } else if (resposta.status === STATUS_HTTP.SEM_PERMISSAO && !recusaTratada) {
-    reagirAoSemPermissao(resposta, reacao);
+  } else if (resposta.status === STATUS_HTTP.SEM_PERMISSAO) {
+    reagirAoSemPermissao(resposta, reacao, recusaTratada);
   }
 }
 
-function reagirAoSemPermissao(resposta: HttpResponse<unknown>, reacao: Reacao): void {
+function reagirAoSemPermissao(
+  resposta: HttpResponse<unknown>,
+  reacao: Reacao,
+  recusaTratada: boolean,
+): void {
+  if (ehAceitePendente(resposta)) {
+    reacao.injector.get(AceitesPendentes).solicitar();
+  } else if (!recusaTratada) {
+    levarAoAcessoNegado(resposta, reacao);
+  }
+}
+
+function ehAceitePendente(resposta: HttpResponse<unknown>): boolean {
   const resultado = resposta.body as ApiResult<unknown> | null;
-  if (
-    resultado &&
+  return (
+    resultado !== null &&
     isApiFailure(resultado) &&
     resultado.problem.code === CODIGO_ACEITE_DO_TERMO_PENDENTE
-  ) {
-    reacao.injector.get(AceitesPendentes).solicitar();
-    return;
-  }
-  levarAoAcessoNegado(resposta, reacao);
+  );
 }
 
 function reagirAoNaoAutenticado({ authService, injector, enviadoCom }: Reacao): void {

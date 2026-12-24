@@ -182,7 +182,7 @@ async function atenderABanca(route: Route, servidor: ServidorDasSubstituicoes): 
   return route.abort('connectionrefused');
 }
 
-async function mockar(page: Page, servidor: ServidorDasSubstituicoes): Promise<void> {
+export async function simularABanca(page: Page, servidor: ServidorDasSubstituicoes): Promise<void> {
   await isolarDaApi(page);
   await mockPermissoesEfetivas(page, PERMISSOES);
   const rotaDoProcesso = `/api/selecao/processos-seletivos/${ID_DO_PROCESSO_COMPLETO}`;
@@ -210,16 +210,24 @@ export const botaoGeral = (page: Page): Locator =>
 export const botaoDoVice = (page: Page): Locator =>
   page.getByRole('button', { name: 'Registrar substituto do vice' });
 
-export async function abrirAComposicao(
-  page: Page,
-  servidor: ServidorDasSubstituicoes,
-): Promise<void> {
-  await mockar(page, servidor);
+export async function abrirAAbaDasBancas(page: Page): Promise<void> {
   await page.goto(`/acompanhamento/processos/${ID_DO_PROCESSO_COMPLETO}?aba=bancas`);
+}
+
+export async function abrirABanca(page: Page): Promise<void> {
   await page
     .locator('sel-banca-do-processo')
     .getByRole('button', { name: new RegExp(`^${NOME_DA_BANCA}`) })
     .click();
+}
+
+export async function abrirAComposicao(
+  page: Page,
+  servidor: ServidorDasSubstituicoes,
+): Promise<void> {
+  await simularABanca(page, servidor);
+  await abrirAAbaDasBancas(page);
+  await abrirABanca(page);
   await expect(composicaoNaTela(page).getByRole('table').first()).toBeVisible();
 }
 

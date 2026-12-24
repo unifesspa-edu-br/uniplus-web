@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { AceitesPendentes, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
@@ -59,6 +59,10 @@ describe('BancasDoProcessoComponent', () => {
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
+        {
+          provide: AceitesPendentes,
+          useValue: { solicitar: () => undefined, aceitesRegistrados: signal(0) },
+        },
         {
           provide: TiposDeFaseApi,
           useValue: { listar: () => of(apiOk(FASES, 200, new HttpHeaders())) },

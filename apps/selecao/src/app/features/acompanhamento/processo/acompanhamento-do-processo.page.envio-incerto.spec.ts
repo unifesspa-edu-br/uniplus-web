@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -51,7 +52,10 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
         useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1' }) },
       },
       CAPACIDADES_DO_TESTE,
-      { provide: AceitesPendentes, useValue: { solicitar: () => undefined } },
+      {
+        provide: AceitesPendentes,
+        useValue: { solicitar: () => undefined, aceitesRegistrados: signal(0) },
+      },
       {
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true, tem: () => false },
@@ -109,7 +113,10 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
         useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1' }) },
       },
       CAPACIDADES_DO_TESTE,
-      { provide: AceitesPendentes, useValue: { solicitar: () => undefined } },
+      {
+        provide: AceitesPendentes,
+        useValue: { solicitar: () => undefined, aceitesRegistrados: signal(0) },
+      },
       {
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true, tem: () => false },

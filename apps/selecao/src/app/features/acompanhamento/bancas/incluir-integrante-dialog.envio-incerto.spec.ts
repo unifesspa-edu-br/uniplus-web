@@ -198,7 +198,7 @@ describe('Inclusão sem resposta', () => {
     http.verify();
   });
 
-  it('descarta a consulta respondida após a destruição', async () => {
+  it('após a destruição, a consulta respondida só pede o aceite do termo', async () => {
     const { fixture, http, pedirAceite } = await abrirDialogoDeInclusao();
     await pedirConsulta(fixture);
     const consulta = http.expectOne(ROTA_DA_CONSULTA);
@@ -206,7 +206,7 @@ describe('Inclusão sem resposta', () => {
     recusar(consulta, 403, ['uniplus.auth.aceite_do_termo_de_confidencialidade_pendente']);
     await Promise.resolve();
     await Promise.resolve();
-    expect(pedirAceite).not.toHaveBeenCalled();
+    expect(pedirAceite).toHaveBeenCalledOnce();
     http.verify();
   });
 

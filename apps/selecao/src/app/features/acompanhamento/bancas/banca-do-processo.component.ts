@@ -6,8 +6,10 @@ import {
   inject,
   input,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
-import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { AceitesPendentes, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import type {
   ComposicaoDaBancaDto,
   DesignacaoDaComposicaoDto,
@@ -70,19 +72,26 @@ function fraseDoLugarDoVice(
     : `A substituição de ${vice} por ${suplente}, até ${fim}, continua registrada.`;
 }
 
+function efeitoDoEncerramento(
+  composicao: ComposicaoDaBancaDto,
+  alvo: SubstituicaoNaBancaDto,
+  substituida: string,
+): string {
+  // A que ainda não começou é cancelada: ninguém saiu da banca para voltar a ela.
+  return substituicaoEmCurso(composicao, alvo)
+    ? `${substituida} volta a atuar na banca na hora.`
+    : 'Ela ainda não começou e deixa de valer.';
+}
+
 function mensagemDoEncerramento(
   composicao: ComposicaoDaBancaDto,
   alvo: SubstituicaoNaBancaDto,
 ): string {
   const nome = (id: string) => nomeDaDesignacao(composicao, id, PESSOA_SEM_NOME);
   const substituida = nome(alvo.designacaoSubstituidaId);
-  // A que ainda não começou é cancelada: ninguém saiu da banca para voltar a ela.
-  const efeito = substituicaoEmCurso(composicao, alvo)
-    ? `${substituida} volta a atuar na banca na hora.`
-    : 'Ela ainda não começou e deixa de valer.';
   return [
     `Encerrar agora a substituição de ${substituida} por ${nome(alvo.designacaoSubstitutaId)}?`,
-    efeito,
+    efeitoDoEncerramento(composicao, alvo, substituida),
     ...avisosDoLugarDoVice(composicao, alvo),
   ].join(' ');
 }
@@ -147,6 +156,14 @@ export class BancaDoProcessoComponent {
     }),
   });
 
+  private readonly aceites = inject(AceitesPendentes);
+
+  constructor() {
+    effect(() => {
+      if (this.aceites.aceitesRegistrados() > 0) untracked(() => this.relerARecusada());
+    });
+  }
+
   protected alternar(): void {
     const abrir = !this.aberta();
     this.aberta.set(abrir);
@@ -157,6 +174,11 @@ export class BancaDoProcessoComponent {
 
   protected lerDeNovo(): void {
     void this.reler();
+  }
+
+  /** A leitura recusada pelo termo pendente volta a ser feita quando a pessoa o aceita. */
+  private relerARecusada(): void {
+    if (this.composicao.situacao().estado === 'acesso-negado') this.lerDeNovo();
   }
 
   /**
