@@ -104,47 +104,21 @@
         <insc-lista-de-documentos [documentos]="lista" [semDocumentos]="semDocumentos()" />
         } @else {
         <p>Os documentos exigidos são listados a partir da publicação do processo.</p>
-        } } } @for (campo of passo.campos; track campo.campo.dadoCodigo) {
-        <insc-campo-do-candidato
-          [attr.data-campo]="campo.campo.dadoCodigo"
-          [noPasso]="campo"
-          [id]="idBase() + '-' + campo.campo.dadoCodigo"
-          [resposta]="dados.respostasComAsFixas()[campo.campo.dadoCodigo]"
-          [rotuloGravado]="rotuloGravado(campo.campo.dadoCodigo)"
-          [respostaDaUf]="respostaDaUf(campo)"
+        } } }
+        <insc-campos-da-secao
+          [passo]="passo"
+          [respostas]="dados"
+          [recusas]="recusas"
+          [conferencia]="conferencia"
+          [idBase]="idBase()"
           [mostrarPendencia]="navegacao.mostraPendencia(passo)"
-          [fixa]="respostasFixas()[campo.campo.dadoCodigo] ?? null"
+          [respostasFixas]="respostasFixas()"
           [permissao]="permissao()"
-          [erroDoServidor]="mensagemDosErros(erros(), campo.campo.dadoCodigo)"
-          [erroBairro]="mensagemDosErros(erros(), campo.campo.dadoCodigo + '.bairro')"
-          [erroLogradouro]="mensagemDosErros(erros(), campo.campo.dadoCodigo + '.logradouro')"
-          [diaDoEnvio]="diaDoEnvio()"
-          [confirmacao]="dados.confirmacoes()[campo.campo.dadoCodigo] ?? ''"
-          [problemaDaConfirmacao]="
-                      conferencia.problemasDaConfirmacao().get(campo.campo.dadoCodigo) ?? null
-                    "
-          (respondida)="dados.responder(campo.campo.dadoCodigo, $event)"
-          (confirmada)="dados.confirmar(campo.campo.dadoCodigo, $event)"
-        />
-        } @for (grupo of passo.grupos; track grupo.grupo.codigo) {
-        <insc-grupo-do-candidato
-          [attr.data-campo]="grupo.grupo.codigo"
-          [noPasso]="grupo"
-          [id]="idBase() + '-' + grupo.grupo.codigo"
-          [ocorrencias]="dados.grupos()[grupo.grupo.codigo]"
-          [respostasDoCandidato]="dados.respostasComAsFixas()"
           [municipiosGravados]="municipiosGravados()"
-          [mostrarPendencia]="navegacao.mostraPendencia(passo)"
-          [errosDoServidor]="recusas.em(grupo.grupo.codigo)"
-          [diaDoEnvio]="diaDoEnvio()"
-          [confirmacoes]="dados.confirmacoes()"
-          [problemasDaConfirmacao]="conferencia.problemasDaConfirmacao()"
-          [permissao]="permissao()"
-          (ocorrenciasChange)="dados.responderGrupo(grupo.grupo.codigo, $event)"
-          (confirmada)="dados.confirmar($event.campo, $event.texto)"
+          [envio]="envio()"
         />
-        } @if (passo.bloco === BLOCO_REVISAO_E_ACEITE) { @for (item of
-        revisao.resumosDosPrefixados(); track item.chave) {
+        @if (passo.bloco === BLOCO_REVISAO_E_ACEITE) { @for (item of revisao.resumosDosPrefixados();
+        track item.chave) {
         <article
           class="formulario-candidato__resumo"
           [attr.aria-labelledby]="idBase() + '-resumo-' + item.chave"
