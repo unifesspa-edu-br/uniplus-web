@@ -22,52 +22,54 @@
         @for (ato of atos(); track ato.id) {
           <tr>
             <td data-label="Documento">
-              <div class="table-responsive__primary">{{ rotuloDoAto(ato) }}</div>
-              <div class="atos__detalhe">Assinado por {{ ato.assinante }}</div>
-              @if (atoQueEsteCorrige(ato); as corrigido) {
-                <div class="atos__detalhe">
-                  Corrige: {{ rotuloDoAto(corrigido) }}.
-                  @if (ato.motivoDaCorrecao) {
-                    Motivo: {{ ato.motivoDaCorrecao }}
-                  }
-                </div>
-              } @else if (ato.atoCorrigidoId !== null) {
-                <div class="atos__detalhe">
-                  Corrige outro documento do processo.
-                  @if (ato.motivoDaCorrecao) {
-                    Motivo: {{ ato.motivoDaCorrecao }}
-                  }
-                </div>
-              }
-              @if (ato.corrigidaPor; as correcao) {
-                @let aviso = avisoDaCorrecao(correcao);
-                <div class="atos__detalhe">
-                  @if (documentoDoAto(correcao.atoId); as documento) {
-                    <sel-botao-abrir-documento
-                      [documento]="documento"
-                      [texto]="aviso.aviso"
-                      [abrindo]="abrindo()"
-                      (abrir)="abrir.emit($event)"
-                    />
-                  } @else {
-                    {{ aviso.semDocumento }}
-                  }
-                </div>
-              }
-              @if (ato.substituidaPor; as substituicao) {
-                <div class="atos__detalhe">
-                  @if (documentoDoAto(substituicao.atoId); as documento) {
-                    <sel-botao-abrir-documento
-                      [documento]="documento"
-                      [texto]="avisoDaSubstituicao(substituicao)"
-                      [abrindo]="abrindo()"
-                      (abrir)="abrir.emit($event)"
-                    />
-                  } @else {
-                    {{ avisoDaSubstituicao(substituicao) }}
-                  }
-                </div>
-              }
+              <div class="table-responsive__pilha">
+                <div class="table-responsive__primary">{{ rotuloDoAto(ato) }}</div>
+                <div class="atos__detalhe">Assinado por {{ ato.assinante }}</div>
+                @if (atoQueEsteCorrige(ato); as corrigido) {
+                  <div class="atos__detalhe">
+                    Corrige: {{ rotuloDoAto(corrigido) }}.
+                    @if (ato.motivoDaCorrecao) {
+                      Motivo: {{ ato.motivoDaCorrecao }}
+                    }
+                  </div>
+                } @else if (ato.atoCorrigidoId !== null) {
+                  <div class="atos__detalhe">
+                    Corrige outro documento do processo.
+                    @if (ato.motivoDaCorrecao) {
+                      Motivo: {{ ato.motivoDaCorrecao }}
+                    }
+                  </div>
+                }
+                @if (ato.corrigidaPor; as correcao) {
+                  @let aviso = avisoDaCorrecao(correcao);
+                  <div class="atos__detalhe">
+                    @if (documentoDoAto(correcao.atoId); as documento) {
+                      <sel-botao-abrir-documento
+                        [documento]="documento"
+                        [texto]="aviso.aviso"
+                        [abrindo]="abrindo()"
+                        (abrir)="abrir.emit($event)"
+                      />
+                    } @else {
+                      {{ aviso.semDocumento }}
+                    }
+                  </div>
+                }
+                @if (ato.substituidaPor; as substituicao) {
+                  <div class="atos__detalhe">
+                    @if (documentoDoAto(substituicao.atoId); as documento) {
+                      <sel-botao-abrir-documento
+                        [documento]="documento"
+                        [texto]="avisoDaSubstituicao(substituicao)"
+                        [abrindo]="abrindo()"
+                        (abrir)="abrir.emit($event)"
+                      />
+                    } @else {
+                      {{ avisoDaSubstituicao(substituicao) }}
+                    }
+                  </div>
+                }
+              </div>
             </td>
 
             <td data-label="Data do ato">{{ ato.dataDoAto | dateBr: 'short' }}</td>
