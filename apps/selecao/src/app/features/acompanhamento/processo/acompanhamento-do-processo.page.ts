@@ -19,15 +19,8 @@ import {
 } from '@uniplus/shared-auth/bootstrap';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
-import {
-  podeAgirNasNotasDoEnem,
-  podeResolverConflitoDoInep,
-  podeDecidirAHomologacao,
-} from '../../../acesso/capacidades-na-banca';
-import {
-  CapacidadesNaBancaDoProcesso,
-  type LeituraDeCapacidades,
-} from '../../../acesso/capacidades-na-banca.service';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import {
   PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO,
   PERMISSOES_DO_ATALHO_DE_EDITAR,
@@ -40,7 +33,11 @@ import { IndicadoresDoProcessoComponent } from './indicadores-do-processo.compon
 import { DistribuicoesDoProcessoComponent } from './distribuicoes-do-processo.component';
 import { abaDoParametro, parametrosDaAba, type CodigoDaAba } from './aba-do-processo';
 import { AcompanhamentoDoProcessoComponent } from './acompanhamento-do-processo.component';
-import { atalhosDoAcompanhamento } from './atalhos-do-acompanhamento';
+import {
+  atalhosDasBancasDaPessoa,
+  atalhosDoAcompanhamento,
+  type PermissoesDosAtalhos,
+} from './atalhos-do-acompanhamento';
 import {
   ConsultaDoAcompanhamento,
   type SituacaoDoAcompanhamento,
@@ -49,18 +46,6 @@ import {
 const ROTA_DO_PAINEL = '/dashboard';
 
 /** Os atalhos que a designação numa banca do processo abre; sem a leitura dela, nenhum. */
-function atalhosDaBanca(leitura: LeituraDeCapacidades | null) {
-  const capacidades = leitura?.estado === 'lida' ? leitura.capacidades : null;
-  return {
-    notasDoEnem: capacidades !== null && podeAgirNasNotasDoEnem(capacidades),
-    conflitosDoInep: capacidades !== null && podeResolverConflitoDoInep(capacidades),
-    decisoesDaHomologacao:
-      capacidades !== null && podeDecidirAHomologacao(capacidades)
-        ? capacidades.bancasDeHomologacao
-        : [],
-  };
-}
-
 /**
  * Página contextual do acompanhamento: lê a rota, consulta o processo, decide os atalhos pelas
  * permissões, dá ao shell a trilha com o nome do processo e entrega o resto à apresentação, que não
@@ -106,7 +91,7 @@ function atalhosDaBanca(leitura: LeituraDeCapacidades | null) {
           class="btn btn--tertiary"
           (click)="lerCapacidadesDeNovo()"
         >
-          Não foi possível confirmar o acesso às notas do ENEM. Tentar de novo
+          Não foi possível confirmar o acesso pelas bancas. Tentar de novo
         </button>
       }
       @if (processoDoAcompanhamento(); as processo) {
@@ -196,12 +181,14 @@ export class AcompanhamentoDoProcessoPage {
     return situacao.estado === 'lido' ? atalhosDoAcompanhamento(situacao.processo, permissoes) : [];
   });
 
-  private permissoesDosAtalhos() {
+  private permissoesDosAtalhos(): PermissoesDosAtalhos {
+    const leitura = this.leituraDasCapacidades();
+    const capacidades = leitura?.estado === 'lida' ? leitura.capacidades : SEM_CAPACIDADES;
     return {
       configurar: this.concedidaAlguma(PERMISSOES_DO_ATALHO_DE_EDITAR),
       publicacoes: this.concedidaAlguma(PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO),
       classificacao: this.concedidaAlguma([PERMISSAO.selecao.classificacaoConsultar]),
-      ...atalhosDaBanca(this.leituraDasCapacidades()),
+      ...atalhosDasBancasDaPessoa(capacidades),
     };
   }
 

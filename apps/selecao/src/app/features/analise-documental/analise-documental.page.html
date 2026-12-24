@@ -1,0 +1,104 @@
+<ui-page-header [heading]="estado.banca()?.nome ?? 'Cadastros da banca'">
+  <div uiPageActions>
+    <a class="btn btn--tertiary" [routerLink]="rotaDoAcompanhamento(local().processoId)">
+      Voltar ao acompanhamento do processo
+    </a>
+  </div>
+</ui-page-header>
+<ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
+<div #resultado tabindex="-1">
+  @if (concluido()) {
+  <ui-alert variant="success" [dynamic]="false">{{ concluido() }}</ui-alert>
+  }
+  <ui-recusa-no-dialogo
+    [recusa]="assuncao.recusa()"
+    [complemento]="complementoDaRecusa()"
+    [textoIncerto]="textoIncerto()"
+  />
+  @if (assuncao.envio.semConfirmacao(); as cadastro) {
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [uiIndisponivelPeloMotivo]="assuncao.envio.enviando() ? idDoImpedimentoGeral : null"
+    (click)="assumir(cadastro)"
+  >
+    Repetir envio
+  </button>
+  }
+</div>
+@if (impedimentoGeral(); as motivo) {
+<p [id]="idDoImpedimentoGeral">{{ motivo }}</p>
+} @switch (estado.acesso()) { @case ('verificando') {
+<p role="status">
+  <ui-spinner spinnerSize="sm" [decorativo]="true" /> Verificando o seu acesso à banca
+</p>
+} @case ('indisponivel') {
+<ui-alert variant="danger" heading="Não foi possível verificar o acesso">
+  <button type="button" class="btn btn--secondary" (click)="estado.tentarDeNovo()">
+    Tentar de novo
+  </button>
+</ui-alert>
+} @case ('sem-acesso') {
+<ui-empty-state
+  heading="Não foi possível abrir esta banca"
+  description="Ela não foi encontrada ou você não tem acesso a ela. Confira o endereço ou fale com a presidência da banca."
+/>
+} @case ('inscrito') {
+<ui-empty-state
+  variant="error"
+  heading="Você não pode atuar nesta análise"
+  description="Quem tem inscrição no processo seletivo não atua na análise dos cadastros dele."
+/>
+} @case ('permitido') { @if (estado.lista.recomecou()) {
+<ui-alert variant="info" heading="A lista voltou à primeira página">
+  A lista mudou e a página anterior deixou de estar disponível.
+</ui-alert>
+}
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar as regras da banca"
+  [leitura]="leituraDoResumo"
+/>
+@if (estado.resumo(); as resumo) {
+<sel-regras-da-banca [resumo]="resumo" />
+}
+<sel-filtros-dos-cadastros
+  [filtro]="estado.filtro()"
+  [resumo]="estado.resumo()"
+  (filtroMudou)="filtrar($event)"
+/>
+<button type="button" class="btn btn--secondary" (click)="estado.atualizar()">
+  Atualizar lista
+</button>
+<p class="sr-only" role="status">{{ situacaoDaLista() }}</p>
+<ui-falha-de-leitura titulo="Não foi possível carregar os cadastros" [leitura]="leituraDaLista" />
+@if (estado.linhas().length > 0) { @if (semCadastroDisponivel()) {
+<p>Não há cadastro disponível para assumir nesta banca.</p>
+}
+<sel-tabela-dos-cadastros
+  [linhas]="estado.linhas()"
+  [idDoImpedimentoGeral]="impedimentoGeral() ? idDoImpedimentoGeral : null"
+  (assumir)="pedirParaAssumir($event)"
+/>
+} @else if (estado.lista.situacao().estado === 'lendo') {
+<p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando os cadastros</p>
+} @else if (estado.lista.situacao().estado === 'lido') {
+<ui-empty-state [heading]="vazio().titulo" [description]="vazio().descricao">
+  @if (vazio().podeLimpar) {
+  <button type="button" class="btn btn--secondary" (click)="limparFiltros()">Limpar filtros</button>
+  }
+</ui-empty-state>
+} @if (estado.lista.total() !== null) {
+<p>Total: {{ estado.lista.total() }}</p>
+}
+<ui-list-footer
+  navigationLabel="Paginação dos cadastros"
+  [pageSizeOptions]="opcoesLimite"
+  [pageSize]="estado.lista.limite()"
+  (pageSizeChange)="$event !== null && estado.lista.trocarLimite($event)"
+  [hasRows]="estado.linhas().length > 0 || estado.lista.cursores().anterior !== null"
+  [hasPrevious]="estado.lista.cursores().anterior !== null"
+  [hasNext]="estado.lista.cursores().proximo !== null"
+  (previous)="estado.lista.paginaAnterior()"
+  (next)="estado.lista.proximaPagina()"
+/>
+} }

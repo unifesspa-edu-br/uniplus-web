@@ -27,7 +27,7 @@ async function abrirComOBotaoLongo(page: Page): Promise<void> {
   await api.instalar(page);
   await page.route(ROTA_DAS_CAPACIDADES, (route) => route.abort('connectionrefused'));
   await entrarEAbrir(page, `/acompanhamento/processos/${PROCESSO_ID}`);
-  await expect(page.getByRole('button', { name: /notas do ENEM/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /acesso pelas bancas/ })).toBeVisible();
 }
 
 /** A largura do título e a que ele deveria conservar, e se algum botão passa do cabeçalho. */

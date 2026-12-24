@@ -27,6 +27,7 @@ const DTO: CapacidadesNaBancaDto = {
   resolverConflitoDoInep: true,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
+  bancasDeAvaliacao: [],
 };
 
 const ok = (data: CapacidadesNaBancaDto): ApiResult<CapacidadesNaBancaDto> =>
@@ -83,6 +84,13 @@ describe('CapacidadesNaBancaDoProcesso', () => {
     const { bancasDeHomologacao, ...antigo } = DTO;
     expect(bancasDeHomologacao).toEqual([]);
     obter.mockReturnValue(of(ok(antigo as CapacidadesNaBancaDto)));
+    expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
+  });
+
+  it('trata a ausência das bancas de avaliação, na API que não as informa, como lista vazia', async () => {
+    const { bancasDeAvaliacao, ...antigo } = DTO;
+    expect(bancasDeAvaliacao).toEqual([]);
+    obter.mockReturnValue(of(ok(antigo)));
     expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
   });
 
