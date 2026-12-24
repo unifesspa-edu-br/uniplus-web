@@ -31,6 +31,7 @@ export interface NomesDosCadastros {
   readonly exigencia: (exigencia: DocumentoDaConfiguracaoExigencia) => string;
   readonly banca: (banca: DocumentoDaConfiguracaoBanca | undefined) => string;
   readonly regra: (regra: DocumentoDaConfiguracaoReferenciaDeRegra) => string;
+  readonly unidade: (codigo: string) => string;
   /** Os nomes das modalidades e das opções das bancas, pelo código. */
   readonly rotulos: ReadonlyMap<string, string>;
 }

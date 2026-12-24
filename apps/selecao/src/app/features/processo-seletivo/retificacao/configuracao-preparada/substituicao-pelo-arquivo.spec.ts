@@ -6,6 +6,7 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { EscolhaDeDocumentoComponent } from '../../importacao-de-documento/escolha-de-documento.component';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import { CatalogoDeUnidadesDoCadastro } from '../../wizard/passos/cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
@@ -42,6 +43,10 @@ describe('Substituição da configuração pelo arquivo', () => {
         { provide: CatalogoDasOpcoesDoRecurso, useValue: leituraConcluida },
         { provide: OpcoesDoResumo, useValue: { ...leituraConcluida, opcoes: signal([]) } },
         { provide: CatalogoDeFases, useValue: { ...leituraConcluida, fases: signal([]) } },
+        {
+          provide: CatalogoDeUnidadesDoCadastro,
+          useValue: { ...leituraConcluida, unidades: signal([]) },
+        },
         { provide: CatalogoDeBancas, useValue: { ...leituraConcluida, bancas: signal([]) } },
         {
           provide: CatalogoDeDocumentos,

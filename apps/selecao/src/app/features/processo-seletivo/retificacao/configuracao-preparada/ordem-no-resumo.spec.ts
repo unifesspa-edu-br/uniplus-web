@@ -7,6 +7,7 @@ const nomes: NomesDosCadastros = {
   exigencia: ({ tipoDocumentoCodigo }) => `${tipoDocumentoCodigo}`,
   banca: (banca) => `Banca ${banca?.tipoBancaCodigo}`,
   regra: ({ codigo }) => `${codigo}`,
+  unidade: (codigo: string) => codigo,
   rotulos: new Map(),
 };
 type Itens = readonly (string | readonly [chave: string, nome: string])[];

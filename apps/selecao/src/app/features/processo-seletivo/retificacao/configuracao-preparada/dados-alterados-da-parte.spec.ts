@@ -7,6 +7,10 @@ const nomes = new Map([
   ['A', 'Ampla'],
   ['B', 'Escola pública'],
 ]);
+const UNIDADES = new Map([
+  ['UA', 'Unidade A'],
+  ['UB', 'Unidade B'],
+]);
 const com = (etapa: object) =>
   ({
     distribuicaoVagas: [{ modalidades: MODALIDADES.map((codigo) => ({ codigo })) }],
@@ -18,12 +22,29 @@ const detalhes = (antes: object, depois: object) =>
     partes: (documento) => documento.etapas ?? [],
     nome: ({ nome }) => nome ?? '',
     modalidades: nomes,
+    unidade: (codigo) => UNIDADES.get(codigo) ?? codigo,
   }).flatMap((parte) => parte.detalhes);
 const publico = (valor: unknown, codigoDoDado = 'MODALIDADE', operador = 'ALGUM_DE') => ({
   condicaoDoPublico: [[{ codigoDoDado, operador, valor }]],
 });
 
 describe('partesComOutrosDados', () => {
+  it.each([
+    ['troca', 'UA', 'UB', 'antes, Unidade A; agora, Unidade B'],
+    ['passa a declarar', undefined, 'UB', 'antes, a unidade da fase; agora, Unidade B'],
+    ['deixa de declarar', 'UA', undefined, 'antes, Unidade A; agora, a unidade da fase'],
+  ])('diz a unidade das bancas pelo nome quando a etapa %s', (_caso, antes, depois, frase) => {
+    expect(detalhes({ unidadeDasBancasCodigo: antes }, { unidadeDasBancasCodigo: depois })).toEqual(
+      [{ texto: `Unidade que cuida das bancas: ${frase}` }],
+    );
+  });
+
+  it('não conta como mudança o nome e a sigla da unidade que o arquivo traz', () => {
+    const lida = { unidadeDasBancasCodigo: 'UA', unidadeDasBancasNome: 'Unidade A' };
+
+    expect(detalhes(lida, { ...lida, unidadeDasBancasNome: 'Outro nome' })).toEqual([]);
+  });
+
   it('mostra peso e nota mínima com antes e agora, e os outros dados pelo nome', () => {
     const antes = { peso: 1, notaMinima: 400, carater: 'ELIMINATORIO' };
     const depois = { peso: 2.5, carater: 'CLASSIFICATORIO', notaMaxima: 1000, campoNovo: 'x' };

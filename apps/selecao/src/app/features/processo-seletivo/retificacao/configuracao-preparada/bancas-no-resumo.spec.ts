@@ -6,6 +6,7 @@ import type { NomesDosCadastros } from './situacao-no-arquivo';
 
 const nomes = {
   banca: () => 'Banca de exemplo',
+  unidade: (codigo: string) => codigo,
   rotulos: new Map([
     ['A', 'Ampla'],
     ['B', 'Escola pública'],

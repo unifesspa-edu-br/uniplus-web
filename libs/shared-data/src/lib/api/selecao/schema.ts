@@ -6182,6 +6182,21 @@ export interface components {
              */
             readonly escalaDeAtendimento?: readonly components["schemas"]["DocumentoDaConfiguracaoEtapasNivelDeAtendimento"][];
             /**
+             * Unidade que cuida das bancas
+             * @description Código estável da unidade que cuida das bancas da etapa; sem ele, vale a unidade da fase.
+             */
+            readonly unidadeDasBancasCodigo?: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCatalogo"];
+            /**
+             * Nome da unidade das bancas
+             * @description Campo só de leitura: a exportação o traz para quem lê o arquivo, e ele é ignorado na importação; a referência é unidadeDasBancasCodigo.
+             */
+            readonly unidadeDasBancasNome?: string;
+            /**
+             * Sigla da unidade das bancas
+             * @description Campo só de leitura: a exportação o traz para quem lê o arquivo, e ele é ignorado na importação; a referência é unidadeDasBancasCodigo.
+             */
+            readonly unidadeDasBancasSigla?: string;
+            /**
              * Fase da etapa
              * @description Chave local da fase do cronograma que contém a etapa.
              */

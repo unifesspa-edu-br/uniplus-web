@@ -5,6 +5,7 @@ import type { NomesDosCadastros } from './situacao-no-arquivo';
 
 const nomes = {
   regra: ({ codigo, versao }) => `Regra ${codigo}, versão ${versao}`,
+  unidade: (codigo: string) => codigo,
   rotulos: new Map([
     ['A', 'Ampla'],
     ['B', 'Escola pública'],
