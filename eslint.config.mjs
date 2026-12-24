@@ -9,6 +9,10 @@ import css from '@eslint/css';
 import { tailwind4 } from 'tailwind-csstree';
 import { fileURLToPath } from 'node:url';
 
+// Caminho escrito a partir da raiz pede `basePath: RAIZ`: nos projetos com configuração própria, o
+// ESLint resolve os caminhos a partir da pasta do projeto.
+const RAIZ = fileURLToPath(new URL('.', import.meta.url));
+
 const IMPORTS_PESADOS_NA_ABERTURA = {
   paths: ['@uniplus/shared-ui', '@uniplus/shared-ui/components'].map((name) => ({
     name,
@@ -104,20 +108,16 @@ export default [
     linterOptions: { noInlineConfig: true },
   },
   {
-    ignores: [
-      '**/dist',
-      '**/vite.config.*.timestamp*',
-      '**/vitest.config.*.timestamp*',
-      'libs/shared-ui/src/assets/**',
-    ],
+    ignores: ['**/dist', '**/vite.config.*.timestamp*', '**/vitest.config.*.timestamp*'],
   },
+  { basePath: RAIZ, ignores: ['libs/shared-ui/src/assets/**'] },
   {
-    basePath: fileURLToPath(new URL('.', import.meta.url)),
+    basePath: RAIZ,
     files: ['apps/*/src/app/app.ts', 'apps/*/src/app/app.routes.ts'],
     rules: { 'no-restricted-imports': ['error', IMPORTS_PESADOS_NA_ABERTURA] },
   },
   {
-    basePath: fileURLToPath(new URL('.', import.meta.url)),
+    basePath: RAIZ,
     files: ['apps/*/src/app/app.config.ts'],
     rules: {
       'no-restricted-imports': [
@@ -226,6 +226,7 @@ export default [
   },
   {
     // apps/ingresso-e2e sem dívida de métricas: o CI barra.
+    basePath: RAIZ,
     files: ['apps/ingresso-e2e/**/*.ts'],
     rules: {
       'max-lines': ['error', { max: 400, skipBlankLines: false, skipComments: false }],
@@ -236,11 +237,13 @@ export default [
     },
   },
   {
+    basePath: RAIZ,
     files: ['apps/ingresso-e2e/**/*.spec.ts', 'apps/ingresso-e2e/**/*.setup.ts'],
     rules: { 'max-lines-per-function': 'off' },
   },
   {
     // apps/portal-e2e sem dívida de métricas: o CI barra.
+    basePath: RAIZ,
     files: ['apps/portal-e2e/**/*.ts'],
     rules: {
       'max-lines': ['error', { max: 400, skipBlankLines: false, skipComments: false }],
@@ -251,6 +254,7 @@ export default [
     },
   },
   {
+    basePath: RAIZ,
     files: ['apps/portal-e2e/**/*.spec.ts', 'apps/portal-e2e/**/*.setup.ts'],
     rules: { 'max-lines-per-function': 'off' },
   },
@@ -297,6 +301,7 @@ export default [
   {
     // Camadas que precisam vencer a especificidade de qualquer componente: utilitários de leitor de
     // tela e de impressão, preferência de movimento reduzido e o documento no papel.
+    basePath: RAIZ,
     files: [
       'libs/shared-ui/src/styles/base.css',
       'libs/shared-ui/src/styles/tokens/preferencias-do-usuario.css',
