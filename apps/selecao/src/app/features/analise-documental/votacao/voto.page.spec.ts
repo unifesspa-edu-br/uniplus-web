@@ -165,7 +165,7 @@ describe('CadastroDaVotacaoPage: voto', () => {
 
     expect(tela.texto()).toContain(mensagem);
     expect(tela.todos('sel-formulario-do-voto')).toHaveLength(0);
-    expect(tela.um('sel-voto-nao-enviado').textContent).toContain('Minha conferência.');
+    expect(tela.um('sel-escritos-nao-enviados').textContent).toContain('Minha conferência.');
   });
 
   it('sem observação, ou só com espaços, não envia e indica o campo', async () => {
@@ -289,7 +289,9 @@ describe('CadastroDaVotacaoPage: voto', () => {
     await tela.recusar(tela.pedidoDaVotacao(), 404, {});
 
     expect(tela.texto()).toContain('Não foi possível abrir este cadastro');
-    expect(tela.um('sel-voto-nao-enviado').textContent).toContain('Texto que eu não quero perder.');
+    expect(tela.um('sel-escritos-nao-enviados').textContent).toContain(
+      'Texto que eu não quero perder.',
+    );
   });
 
   it('o formulário do voto não tem violação de estrutura nem de nomes', async () => {

@@ -28,8 +28,9 @@ export class ParecerRegistradoComponent {
   /** Com o formulário aberto, os documentos já estão nele: fica só o que o registro informa. */
   readonly soResumo = input(false);
   readonly motivos = input.required<readonly MotivoOferecidoABancaDto[]>();
-  readonly conferencia = input.required<readonly ItemDeConferenciaDto[]>();
-  readonly documentos = input.required<readonly DocumentoDoCadastro[]>();
+  /** Vazias onde o parecer não decide documento a documento nem tem lista de conferência. */
+  readonly conferencia = input<readonly ItemDeConferenciaDto[]>([]);
+  readonly documentos = input<readonly DocumentoDoCadastro[]>([]);
   protected readonly codigo = ResultadoDoDocumentoCodigo;
 
   protected readonly resultado = computed(() =>
@@ -42,10 +43,15 @@ export class ParecerRegistradoComponent {
     const autor = this.parecer().registradoPor;
     return autor ? (autor.nome ?? 'Pessoa sem nome informado') : null;
   });
-  protected readonly grupos = computed(() => [
-    { titulo: 'Aceitos', itens: this.itensCom(ResultadoDoDocumentoCodigo.ACEITO) },
-    { titulo: 'Não aceitos', itens: this.itensCom(ResultadoDoDocumentoCodigo.NAO_ACEITO) },
-  ]);
+  /** O parecer de votação não decide documento a documento: não há grupos a mostrar. */
+  protected readonly grupos = computed(() =>
+    this.parecer().itens.length === 0
+      ? []
+      : [
+          { titulo: 'Aceitos', itens: this.itensCom(ResultadoDoDocumentoCodigo.ACEITO) },
+          { titulo: 'Não aceitos', itens: this.itensCom(ResultadoDoDocumentoCodigo.NAO_ACEITO) },
+        ],
+  );
   protected readonly marcacoes = computed(() =>
     this.parecer().marcacoes.map(({ chave, resposta }) => ({
       chave,

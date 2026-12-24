@@ -1,5 +1,5 @@
 import type { ProblemDetails } from '@uniplus/shared-core/http';
-import type { PedidoDeVotoDto } from '@uniplus/shared-data/selecao';
+import type { PedidoDeParecerDaVotacaoDto, PedidoDeVotoDto } from '@uniplus/shared-data/selecao';
 import { mensagensDasRecusas, type TabelaDeRecusas } from '@uniplus/shared-ui/components';
 
 import type { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
@@ -42,6 +42,42 @@ export function errosDaRecusaDoVoto(
     sentido: doCampo(problema, 'sentido'),
     observacao: doCampo(problema, 'observacao'),
     marcacoes: falhasNasMarcacoes(problema, enviado.marcacoes, TABELA_DA_VOTACAO),
+  };
+}
+
+export interface ErrosDoParecerFinal {
+  readonly motivoId: string;
+  readonly fundamentacao: string;
+  readonly itensDoEdital: string;
+}
+
+const SEM_ERROS_DO_PARECER: ErrosDoParecerFinal = {
+  motivoId: '',
+  fundamentacao: '',
+  itensDoEdital: '',
+};
+
+/** A recusa de um item do edital vem com a posição dele, e a tela diz qual é. */
+function dosItens(problema: ProblemDetails, itens: readonly string[]): string {
+  const mensagens = (problema.errors ?? []).flatMap((causa) => {
+    const achado = /^itensDoEdital(?:\[(\d+)\])?$/.exec(causa.field ?? '');
+    if (!achado) return [];
+    const item = achado[1] === undefined ? undefined : itens[Number(achado[1])];
+    const texto = mensagensDasRecusas({ ...problema, errors: [causa] }, TABELA_DA_VOTACAO);
+    return texto.map((mensagem) => (item ? `${item}: ${mensagem}` : mensagem));
+  });
+  return mensagens.join(' ');
+}
+
+export function errosDaRecusaDoParecer(
+  problema: ProblemDetails | null | undefined,
+  enviado: PedidoDeParecerDaVotacaoDto | undefined,
+): ErrosDoParecerFinal {
+  if (!problema || !enviado) return SEM_ERROS_DO_PARECER;
+  return {
+    motivoId: doCampo(problema, 'motivoId'),
+    fundamentacao: doCampo(problema, 'fundamentacao'),
+    itensDoEdital: dosItens(problema, enviado.itensDoEdital ?? []),
   };
 }
 

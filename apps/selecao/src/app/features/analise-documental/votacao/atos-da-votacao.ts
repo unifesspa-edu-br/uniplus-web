@@ -3,7 +3,9 @@ import { EnvioComDesfecho } from '@uniplus/shared-core/http';
 import {
   VotacaoDaBancaApi,
   type ComandoSobreOCadastro,
+  type ParecerDaVotacaoRegistradoDto,
   type PedidoDeEncerramentoDto,
+  type PedidoDeParecerDaVotacaoDto,
   type PedidoDeVotoDto,
   type VotacaoEncerradaDto,
   type VotoRegistradoDto,
@@ -23,7 +25,14 @@ export class AtosDaVotacao {
     chamar: (comando, contexto) => this.api.encerrar(comando, contexto),
     identificar: () => 'encerramento',
   });
-  private readonly todos = [this.voto, this.encerramento];
+  readonly parecer = new EnvioComDesfecho<
+    ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto>,
+    ParecerDaVotacaoRegistradoDto
+  >({
+    chamar: (comando, contexto) => this.api.registrarParecer(comando, contexto),
+    identificar: () => 'parecer',
+  });
+  private readonly todos = [this.voto, this.encerramento, this.parecer];
 
   descartar(): void {
     this.todos.forEach((envio) => envio.descartar());

@@ -1,0 +1,83 @@
+@if (visivel()) {
+  <section class="form-grid form-grid--1col" [id]="idDaSecao">
+    <h2>Parecer final</h2>
+    <ui-recusa-no-dialogo
+      [titulo]="tituloDaRecusa"
+      [recusa]="recusa()"
+      [textoIncerto]="atos.parecer.aviso()"
+    />
+    @for (impedimento of impedimentos(); track $index) {
+      <p>{{ impedimento.mensagem }}</p>
+    }
+    @if (oferecido()) {
+      @if (registradoMudou()) {
+        <ui-alert variant="warning" heading="O parecer registrado mudou">
+          O que você preencheu foi mantido. Confira o parecer registrado antes de enviar.
+        </ui-alert>
+      }
+      <ui-select
+        fieldLabel="Motivo"
+        placeholderText="Escolha o motivo"
+        [formControl]="motivoId"
+        [isRequired]="true"
+        [choices]="motivos()"
+        [invalid]="erros().motivoId !== ''"
+        [errorMessage]="erros().motivoId"
+      />
+      <p [id]="idDaSecao + '-orientacao'">
+        Descreva os aspectos considerados, sem citar votos nem integrantes. A pessoa candidata lerá
+        este texto.
+      </p>
+      <ui-textarea
+        fieldLabel="Justificativa"
+        [formControl]="fundamentacao"
+        [descritoPor]="idDaSecao + '-orientacao'"
+        [isRequired]="true"
+        [hint]="contador()"
+        [invalid]="erros().fundamentacao !== ''"
+        [errorMessage]="erros().fundamentacao"
+      />
+      <ui-campo-de-etiquetas
+        fieldLabel="Itens do edital (opcional)"
+        [formControl]="itensDoEdital"
+        [maximoPorItem]="tamanhoDoItem"
+        [errorMessage]="erros().itensDoEdital"
+        [textoPendente]="emTela().itemEmDigitacao"
+        (textoPendenteChange)="alterar({ itemEmDigitacao: $event })"
+      />
+      @if (resumo().length > 0) {
+        <div data-recusa-geral tabindex="-1">
+          <ui-alert variant="warning" heading="Resolva antes de registrar o parecer">
+            <ul>
+              @for (problema of resumo(); track problema) {
+                <li>{{ problema }}</li>
+              }
+            </ul>
+          </ui-alert>
+        </div>
+      }
+      @if (atos.parecer.enviando()) {
+        <p role="status" [id]="idDaSecao + '-enviando'">Enviando. Aguarde.</p>
+      } @else if (semVersao()) {
+        <p [id]="idDaSecao + '-sem-versao'">
+          Não foi possível conferir a versão do cadastro que você está vendo. Recarregue a página
+          para registrar o parecer.
+        </p>
+      }
+      <div>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [uiIndisponivelPeloMotivo]="idDoMotivoDoBotao()"
+          [attr.aria-busy]="atos.parecer.enviando() ? 'true' : null"
+          (click)="acionar()"
+        >
+          @if (atos.parecer.enviando()) {
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          }
+          {{ rotulo() }}
+        </button>
+      </div>
+    }
+  </section>
+}
