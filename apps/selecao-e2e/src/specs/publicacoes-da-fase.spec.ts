@@ -222,8 +222,12 @@ test('em 320 px, o papel e o arquivo do item previsto ficam abaixo do valor ante
   const nome = linha.getByText('Lista da inscrição', { exact: true });
   const publicadoEm = linha.getByText(/^Publicado em/);
 
-  expect(await comecaAbaixo(nome, linha.getByText('Resultado Preliminar'))).toBe(true);
-  expect(await comecaAbaixo(publicadoEm, linha.getByText(nomeDaLista(1)))).toBe(true);
+  const papel = linha.getByText('Resultado Preliminar');
+  const arquivo = linha.getByText(nomeDaLista(1));
+
+  // O desenho assenta depois da troca de largura: a medida se repete até valer.
+  await expect.poll(() => comecaAbaixo(nome, papel)).toBe(true);
+  await expect.poll(() => comecaAbaixo(publicadoEm, arquivo)).toBe(true);
 });
 
 const PERFIS = [
