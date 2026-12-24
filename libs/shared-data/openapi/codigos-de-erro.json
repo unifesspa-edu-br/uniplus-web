@@ -4728,8 +4728,8 @@
     },
     {
       "codigo": "uniplus.selecao.ato_do_processo.produto_nao_declarado",
-      "status": 422,
-      "titulo": "O item não consta na versão atual do processo"
+      "status": 404,
+      "titulo": "Publicação prevista não encontrada"
     },
     {
       "codigo": "uniplus.selecao.ato_do_processo.quantidade_de_anexos_excedida",
@@ -6190,6 +6190,11 @@
       "codigo": "uniplus.selecao.documento_da_inscricao.exigencia_nao_encontrada",
       "status": 404,
       "titulo": "Exigência não encontrada na versão da inscrição"
+    },
+    {
+      "codigo": "uniplus.selecao.documento_da_inscricao.exigencia_usa_arquivo_de_outra",
+      "status": 422,
+      "titulo": "Esta exigência usa o arquivo enviado em outra"
     },
     {
       "codigo": "uniplus.selecao.documento_da_inscricao.formato_nao_aceito_pela_exigencia",
@@ -8045,6 +8050,31 @@
       "codigo": "uniplus.selecao.precondicao_requerida",
       "status": 428,
       "titulo": "Não foi possível conferir se o processo seletivo está atualizado"
+    },
+    {
+      "codigo": "uniplus.selecao.preenchimento_da_convocacao.convocacao_nao_encontrada",
+      "status": 404,
+      "titulo": "Convocação não encontrada"
+    },
+    {
+      "codigo": "uniplus.selecao.preenchimento_da_convocacao.enviado_em_outra_convocacao",
+      "status": 422,
+      "titulo": "O formulário foi enviado em outra convocação"
+    },
+    {
+      "codigo": "uniplus.selecao.preenchimento_da_convocacao.exigencia_sem_decisao",
+      "status": 422,
+      "titulo": "Falta um dado para saber se o documento é exigido"
+    },
+    {
+      "codigo": "uniplus.selecao.preenchimento_da_convocacao.formulario_nao_encontrado",
+      "status": 404,
+      "titulo": "A convocação não pede este formulário"
+    },
+    {
+      "codigo": "uniplus.selecao.preenchimento_da_convocacao.rascunho_so_antes_do_envio",
+      "status": 422,
+      "titulo": "O formulário já foi enviado"
     },
     {
       "codigo": "uniplus.selecao.preenchimento_das_vagas.codigo_de_modalidade_invalido",
