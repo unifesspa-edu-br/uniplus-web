@@ -49,6 +49,34 @@
           <p class="field__error" [id]="id + '-resultado-erro'">{{ erro }}</p>
         }
       </fieldset>
+      @if (valores().resultado === codigo.ACEITO) {
+        @for (campo of datasQuandoAceito(); track campo) {
+          <div class="field">
+            <label class="field__label is-required" [for]="id + '-' + campo">
+              {{ datas[campo].rotulo }}
+              <span class="sr-only">
+                de {{ titulo() }}
+                @if (pessoa()) {
+                  <span>, {{ pessoa() }}</span>
+                }
+              </span>
+            </label>
+            <input
+              class="input"
+              type="date"
+              max="9999-12-31"
+              aria-required="true"
+              [id]="id + '-' + campo"
+              [formControlName]="campo"
+              [attr.aria-invalid]="erros()[campo] ? 'true' : null"
+              [attr.aria-describedby]="erros()[campo] ? id + '-' + campo + '-erro' : null"
+            />
+            @if (erros()[campo]; as erro) {
+              <p class="field__error" [id]="id + '-' + campo + '-erro'">{{ erro }}</p>
+            }
+          </div>
+        }
+      }
       @if (valores().resultado === codigo.NAO_ACEITO) {
         <ui-select
           fieldLabel="Motivo"

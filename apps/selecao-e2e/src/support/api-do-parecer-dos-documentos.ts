@@ -30,6 +30,7 @@ export interface OpcoesDoParecer {
   readonly podeConduzir?: boolean;
   readonly semDesignacao?: boolean;
   readonly limite?: number;
+  readonly contrachequeComDatas?: boolean;
   /** Dia futuro em que a análise começa; antes dele ninguém assume. */
   readonly analiseComecaEm?: string;
 }
@@ -176,7 +177,8 @@ export class ServidorDoParecer {
   }
 
   private leitura(cadastro: CadastroSimulado): Resposta {
-    const corpo = aberto(cadastro);
+    const { contrachequeComDatas } = this.opcoes;
+    const corpo = aberto(cadastro, { contrachequeComDatas });
     return { corpo, cabecalhos: { ETag: `"${cadastro.versao}"` } };
   }
 

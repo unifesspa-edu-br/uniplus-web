@@ -1,4 +1,12 @@
-export type CampoDoDocumento = 'geral' | 'resultado' | 'motivoId' | 'texto' | 'itensDoEdital';
+import type { CampoDeData } from '../cadastro/datas-do-documento';
+
+export type CampoDoDocumento =
+  | 'geral'
+  | 'resultado'
+  | 'motivoId'
+  | 'texto'
+  | 'itensDoEdital'
+  | CampoDeData;
 export type CampoDoAceite = 'motivoFavoravelId' | 'textoDoAceite';
 
 export type ErrosDoDocumento = Readonly<Partial<Record<CampoDoDocumento, string>>>;

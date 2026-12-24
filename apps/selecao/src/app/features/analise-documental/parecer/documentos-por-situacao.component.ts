@@ -44,6 +44,7 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
               [pessoa]="linha.documento.pessoa?.rotulo ?? ''"
               [situacaoDeEntrega]="linha.documento.entrega"
               [semAcesso]="linha.documento.semAcesso"
+              [datasQuandoAceito]="linha.documento.datasQuandoAceito"
               [formulario]="estado.formulario.controls.documentos.controls[linha.chave]"
               [valores]="estado.valores().documentos[linha.chave]"
               [motivos]="motivos()"

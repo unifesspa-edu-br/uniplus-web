@@ -8,6 +8,7 @@ import {
   type UiSelectOption,
 } from '@uniplus/shared-ui/components';
 
+import { DATAS_DO_DOCUMENTO, type CampoDeData } from '../cadastro/datas-do-documento';
 import type { ErrosDoDocumento } from './erros-do-parecer';
 import type { FormularioDoDocumento, ValoresDoDocumento } from './formulario-do-parecer';
 import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from './regras-do-parecer';
@@ -30,6 +31,7 @@ export class DecisaoDoDocumentoComponent {
   readonly situacaoDeEntrega = input('');
   /** Quem não tem acesso ao documento não o decide. */
   readonly semAcesso = input(false);
+  readonly datasQuandoAceito = input<readonly CampoDeData[]>([]);
   readonly formulario = input.required<FormularioDoDocumento>();
   /** O que está digitado agora; muda a cada alteração do formulário. */
   readonly valores = input.required<ValoresDoDocumento>();
@@ -40,6 +42,7 @@ export class DecisaoDoDocumentoComponent {
 
   protected readonly id = `sel-decisao-${++semente}`;
   protected readonly codigo = ResultadoDoDocumentoCodigo;
+  protected readonly datas = DATAS_DO_DOCUMENTO;
   protected readonly tamanhoDoItem = TAMANHO_DO_ITEM_DO_EDITAL;
   protected readonly maximo = TAMANHO_MAXIMO_DO_TEXTO.toLocaleString('pt-BR');
 

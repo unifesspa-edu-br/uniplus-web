@@ -24,7 +24,7 @@ import { preencheOParecer } from './preenche-o-parecer';
 import { TextoNaoRegistradoComponent } from './texto-nao-registrado.component';
 
 const AVISO_DE_SAIDA =
-  'O texto que você digitou ainda não foi enviado e não fica guardado. Sair mesmo assim?';
+  'O que você digitou ainda não foi enviado e não fica guardado. Sair mesmo assim?';
 
 /** A área de ação do cadastro na análise documental: o parecer de quem está com ele. */
 @Component({
@@ -80,7 +80,6 @@ export class PreenchimentoDoParecerComponent {
     const cadastro = this.leitura.cadastro();
     return cadastro ? documentosDoCadastro(cadastro) : [];
   });
-  private readonly temTextoNaoEnviado = computed(() => this.estado.temTextoDigitado());
 
   constructor() {
     effect(() => {
@@ -91,12 +90,12 @@ export class PreenchimentoDoParecerComponent {
       const cadastro = this.leitura.cadastro();
       if (cadastro) untracked(() => this.estado.sincronizar(cadastro));
     });
-    avisarAoFecharAJanelaEnquanto(this.temTextoNaoEnviado);
+    avisarAoFecharAJanelaEnquanto(this.estado.temDigitadoPorEnviar);
   }
 
-  /** Pergunta antes de sair só quando há texto a perder. */
+  /** Pergunta antes de sair só quando há algo digitado a perder. */
   confirmarSaida(): boolean {
-    return !this.temTextoNaoEnviado() || this.confirmacao.confirmar(AVISO_DE_SAIDA);
+    return !this.estado.temDigitadoPorEnviar() || this.confirmacao.confirmar(AVISO_DE_SAIDA);
   }
 
   /** Tira os dados da tela e conserva o digitado, com o motivo que a API deu. */

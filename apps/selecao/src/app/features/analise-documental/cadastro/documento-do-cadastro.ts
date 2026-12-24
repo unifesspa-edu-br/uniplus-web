@@ -6,6 +6,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { formatarDataBr } from '@uniplus/shared-utils';
 
+import { datasQuandoAceito, type CampoDeData } from './datas-do-documento';
+
 /** Um documento do cadastro, pronto para a tela. */
 export interface DocumentoDoCadastro {
   /** Ausente na exigência facultativa sem arquivo. */
@@ -20,6 +22,7 @@ export interface DocumentoDoCadastro {
   readonly semAcesso: boolean;
   readonly soParaConferir: boolean;
   readonly arquivos: readonly ArquivoDoDocumentoDto[];
+  readonly datasQuandoAceito: readonly CampoDeData[];
 }
 
 export function documentosDoCadastro(cadastro: CadastroAbertoDto): readonly DocumentoDoCadastro[] {
@@ -27,6 +30,17 @@ export function documentosDoCadastro(cadastro: CadastroAbertoDto): readonly Docu
 }
 
 function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
+  return {
+    ...identificacaoDe(item),
+    entrega: entregaPorEscrito(item),
+    semAcesso: item.situacao.codigo === SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
+    soParaConferir: item.soParaConferir === true,
+    arquivos: item.arquivos ?? [],
+    datasQuandoAceito: datasQuandoAceito(item),
+  };
+}
+
+function identificacaoDe(item: ItemDoCadastroDto) {
   const pessoa = item.pessoa ? { id: item.pessoa.ocorrenciaId, rotulo: item.pessoa.rotulo } : null;
   const exigencia = item.exigencia.nome;
   return {
@@ -35,10 +49,6 @@ function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
     exigencia,
     pessoa,
     titulo: pessoa ? `${exigencia}, ${pessoa.rotulo}` : exigencia,
-    entrega: entregaPorEscrito(item),
-    semAcesso: item.situacao.codigo === SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
-    soParaConferir: item.soParaConferir === true,
-    arquivos: item.arquivos ?? [],
   };
 }
 

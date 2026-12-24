@@ -5,12 +5,17 @@ import {
   IMPOSTO,
   ITENS_DA_CONFERENCIA,
 } from '../fixtures/parecer-dos-documentos';
-import { problema, type CausaDaRecusa } from '../support/api-do-parecer-dos-documentos';
+import {
+  ServidorDoParecer,
+  problema,
+  type CausaDaRecusa,
+} from '../support/api-do-parecer-dos-documentos';
 import {
   TEXTO_DA_DECISAO,
   abrirCadastro,
   aceitarTudo,
   botaoDeRegistrar,
+  dataDe,
   decidir,
   documento,
   itemDaConferencia,
@@ -210,6 +215,35 @@ test.describe('Análise documental: recusas da API', () => {
     await expect(valorDe(page, 'Texto da decisão 1')).toHaveText(TEXTO_DA_DECISAO);
   });
 
+  test('o documento aceito só vai com as datas que a exigência pede', async ({ page }) => {
+    const servidor = await abrirCadastro(
+      page,
+      new ServidorDoParecer({ contrachequeComDatas: true }),
+    );
+    await aceitarTudo(page);
+    await justificarOAceite(page, ACEITE);
+    await marcarAConferencia(page);
+
+    await botaoDeRegistrar(page).click();
+
+    const emissao = dataDe(page, CONTRACHEQUE, 'emissão');
+    await expect(emissao).toBeFocused();
+    await expect(emissao).toHaveAccessibleDescription('Informe a data de emissão do documento.');
+    expect(servidor.pedidos('POST', '/pareceres')).toEqual([]);
+    await emissao.fill('2027-01-10');
+    await dataDe(page, CONTRACHEQUE, 'vencimento').fill('2030-01-10');
+    await botaoDeRegistrar(page).click();
+
+    await expect(valorDe(page, 'Resultado')).toHaveText('Deferida');
+    const [envio] = servidor.pedidos('POST', '/pareceres');
+    const { itens } = envio.corpo as { itens: Record<string, unknown>[] };
+    expect(itens[1]).toMatchObject({
+      dataDeEmissao: '2027-01-10',
+      dataDeVencimento: '2030-01-10',
+    });
+    expect(itens[0]).not.toHaveProperty('dataDeEmissao');
+  });
+
   test('sair com texto por enviar pede confirmação sem repetir o texto', async ({ page }) => {
     await abrirCadastro(page);
     await recusarDocumento(page, CONTRACHEQUE);
@@ -223,7 +257,7 @@ test.describe('Análise documental: recusas da API', () => {
 
     await expect(textoDe(page, CONTRACHEQUE)).toHaveValue(TEXTO_DA_DECISAO);
     expect(perguntas).toEqual([
-      'O texto que você digitou ainda não foi enviado e não fica guardado. Sair mesmo assim?',
+      'O que você digitou ainda não foi enviado e não fica guardado. Sair mesmo assim?',
     ]);
   });
 });

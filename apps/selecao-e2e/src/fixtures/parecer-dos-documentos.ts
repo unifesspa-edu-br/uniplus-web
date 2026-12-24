@@ -198,22 +198,35 @@ function comAsMarcacoes({ parecer }: CadastroSimulado): readonly ItemDeConferenc
   });
 }
 
+export interface CondicoesDoCadastro {
+  /** A exigência do contracheque declara prazo de emissão e validade. */
+  readonly contrachequeComDatas?: boolean;
+}
+
+function itens(comDatas: boolean): readonly ItemDoCadastroDto[] {
+  const datas = { pedeDataDeEmissao: comDatas, pedeDataDeVencimento: comDatas };
+  return DOCUMENTOS.map((item) => (item.itemId === 'i2' ? { ...item, ...datas } : item));
+}
+
 function acoes(cadastro: CadastroSimulado) {
   return { podeRegistrarParecer: cadastro.meu, impedimentosDoParecer: [] };
 }
 
 const CONTEUDO = {
   enviadoEm: '2027-01-30T14:20:00Z',
-  itens: DOCUMENTOS,
   dadosDeclarados: DADOS,
   motivosDeDecisao: MOTIVOS,
 };
 
-export function aberto(cadastro: CadastroSimulado): CadastroAbertoDto {
+export function aberto(
+  cadastro: CadastroSimulado,
+  { contrachequeComDatas = false }: CondicoesDoCadastro,
+): CadastroAbertoDto {
   return {
     ...naLista(cadastro),
     atribuidaA: undefined,
     ...CONTEUDO,
+    itens: itens(contrachequeComDatas),
     itensDeConferencia: comAsMarcacoes(cadastro),
     ...acoes(cadastro),
     ...parecerVigente(cadastro),

@@ -20,6 +20,9 @@ export interface ItemDoParecerDto {
   /** Nulo no documento aceito. */
   readonly texto: string | null;
   readonly itensDoEdital: readonly string[];
+  /** `AAAA-MM-DD`, só no documento aceito cuja exigência a pede. */
+  readonly dataDeEmissao?: string | null;
+  readonly dataDeVencimento?: string | null;
 }
 
 export interface MarcacaoDoParecerDto {
@@ -57,6 +60,8 @@ export interface ItemDoParecerRegistradoDto {
   readonly texto?: string;
   /** Ausente, com o motivo e o texto, no documento que quem lê não pode abrir. */
   readonly itensDoEdital?: readonly string[];
+  readonly dataDeEmissao?: string | null;
+  readonly dataDeVencimento?: string | null;
 }
 
 export interface ParecerVigenteDto {
