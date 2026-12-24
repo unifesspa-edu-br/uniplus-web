@@ -39,7 +39,7 @@ export function restricaoDaConvocacao(
   return { caso: 'so-os-pedidos', itens: liberados.map(enderecoDo), motivo: motivoDos(liberados) };
 }
 
-function enderecoDo({ documento, dado, pessoa }: ItemLiberadoDto): string {
+export function enderecoDo({ documento, dado, pessoa }: ItemLiberadoDto): string {
   if (documento) return campoDaExigencia(documento.exigenciaId, pessoa?.ocorrenciaId ?? null);
   const grupo = dado?.grupoCodigo;
   const codigo = dado?.codigo ?? '';

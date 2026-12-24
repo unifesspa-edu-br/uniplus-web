@@ -242,6 +242,7 @@ describe('FormularioDaConvocacaoPage', () => {
 
     it('diz até quando corrigir, anuncia e leva aos pedidos', async () => {
       abrirCom({ ...comEnvio(ABERTO), itensComPedidoDeReenvio: 2, itensAReenviar: 1 });
+      cenario.pedidoDosPedidos().flush({ pedidos: [], pareceresPreliminares: [] });
 
       expect(texto(avisoDoReenvio())).toContain(
         'Corrija os itens pedidos neste formulário e envie de novo até 04/02/2027, 18:00, horário de Belém.',
@@ -259,6 +260,7 @@ describe('FormularioDaConvocacaoPage', () => {
       const mensagem = 'O seu cadastro está em análise.';
       const impedimentosDoEnvio = [{ codigo: 'uniplus.selecao.um', mensagem }];
       abrirCom({ ...comEnvio(ABERTO), itensAReenviar: 1, impedimentosDoEnvio });
+      cenario.pedidoDosPedidos().flush({ pedidos: [], pareceresPreliminares: [] });
 
       expect(texto(avisoDoReenvio())).toContain(mensagem);
       expect(texto(avisoDoReenvio())).not.toContain('envie de novo até');

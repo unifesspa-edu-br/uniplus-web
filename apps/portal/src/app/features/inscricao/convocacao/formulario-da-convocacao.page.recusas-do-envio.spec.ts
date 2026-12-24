@@ -123,6 +123,12 @@ describe('as recusas da API ao enviar o formulário da convocação', () => {
       );
       const resumo = { ...ABERTO, ...contagem };
       await pagina.reler(abertoComDocumentos(1, { documentos: DOCUMENTOS, resumo }));
+      if (resumo.itensAReenviar) {
+        pagina.responder(pagina.cenario.pedidoDosPedidos(), {
+          pedidos: [],
+          pareceresPreliminares: [],
+        });
+      }
     };
     const linkDaRecusa = (): HTMLAnchorElement | null | undefined =>
       pagina.alerta(TITULO)?.querySelector('a');
