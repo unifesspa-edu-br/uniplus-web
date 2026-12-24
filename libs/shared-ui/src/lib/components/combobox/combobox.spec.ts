@@ -20,6 +20,16 @@ describe('ComboboxComponent', () => {
     ({ fixture, nativo } = cenario);
   });
 
+  it('usa no campo o id que quem o monta escolhe', () => {
+    const solto = montarSolto({ rotulo: 'Cursos', grupos: GRUPOS });
+    solto.componentRef.setInput('idDoCampo', 'campo-da-unidade');
+    solto.detectChanges();
+
+    expect((solto.nativeElement as HTMLElement).querySelector('input')?.id).toBe(
+      'campo-da-unidade',
+    );
+  });
+
   it('chega fechado, e o campo anuncia que abre uma lista', () => {
     expect(campo().getAttribute('role')).toBe('combobox');
     expect(campo().getAttribute('aria-expanded')).toBe('false');

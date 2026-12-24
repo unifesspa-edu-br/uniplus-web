@@ -41,6 +41,7 @@ const ALVOS_DOS_CAMPOS: ReadonlyMap<string, Alvos> = new Map<string, Alvos>([
   ['regraConsolidacao', alvosDaRegra],
   ['itensDeAvaliacao', (_etapa, indice) => [`cr-etapa-${indice}-itens-erro`]],
   ['escalaDeAtendimento', (_etapa, indice) => [`cr-etapa-${indice}-escala-erro`]],
+  ['unidadeDasBancasId', controleOuBloco('cr-etapa-unidade', 'cr-etapa-unidade-erro')],
   ['bancas', (_etapa, indice) => [`cr-etapa-bancas-erro-${indice}`]],
 ]);
 

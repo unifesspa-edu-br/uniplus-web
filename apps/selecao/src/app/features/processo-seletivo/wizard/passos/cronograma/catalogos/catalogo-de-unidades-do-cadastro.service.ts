@@ -2,7 +2,12 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { coletarPaginas } from '@uniplus/shared-core/http';
 import { UnidadeDto, UnidadesApi } from '@uniplus/shared-data/organizacao';
 
-import { comoOpcaoDeUnidade } from '../../../shared/unidades-do-cadastro';
+import {
+  comoOpcaoDeUnidade,
+  UNIDADE_EM_CARGA,
+  UNIDADE_FORA_DO_CADASTRO,
+  UNIDADE_SEM_CADASTRO_CARREGADO,
+} from '../../../shared/unidades-do-cadastro';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
@@ -27,6 +32,12 @@ export class CatalogoDeUnidadesDoCadastro {
 
   /** Verdadeiro só depois que o cadastro de unidades respondeu com sucesso. */
   readonly carregada = computed(() => !this.carregando() && this.erro() === null);
+
+  /** O que dizer da unidade que a lista não nomeia: só carregada ela se afirma ausente. */
+  textoDaUnidadeSemNome(): string {
+    if (this.carregada()) return UNIDADE_FORA_DO_CADASTRO;
+    return this.erro() === null ? UNIDADE_EM_CARGA : UNIDADE_SEM_CADASTRO_CARREGADO;
+  }
 
   carregar(): void {
     this.leitura.carregar();

@@ -5,7 +5,7 @@
     role="combobox"
     autocomplete="off"
     #campo
-    [id]="campoId"
+    [id]="idDoCampo() ?? campoId"
     [attr.aria-expanded]="listaVisivel()"
     [attr.aria-controls]="listaId"
     [attr.aria-activedescendant]="

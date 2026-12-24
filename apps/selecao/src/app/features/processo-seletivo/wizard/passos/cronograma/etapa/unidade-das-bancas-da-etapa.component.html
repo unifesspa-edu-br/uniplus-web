@@ -1,0 +1,44 @@
+@let etapa = grupo();
+@let posicao = indiceDaEtapa();
+@let daUnidade = recusasDoServidor.recusasDoCampo(etapa, 'unidadeDasBancasId');
+
+<label class="label" [attr.for]="'cr-etapa-unidade-' + posicao">{{ nome }}</label>
+<ui-combobox
+  [idDoCampo]="'cr-etapa-unidade-' + posicao"
+  [rotulo]="nome"
+  textoSemResultado="Nenhuma unidade casa com o que você digitou."
+  [grupos]="grupos()"
+  [value]="escolhida()"
+  [disabled]="!edicaoLiberada()"
+  [invalido]="haRecusaAtiva(daUnidade)"
+  [descritoPor]="
+    idsDeDescricao(
+      'cr-etapa-unidade-dica-' + posicao,
+      daUnidade.length > 0 ? 'cr-etapa-unidade-erro-' + posicao : null,
+      unidadesSemLista() ? 'cr-etapa-unidade-sem-lista-' + posicao : null,
+      idDoMotivo()
+    )
+  "
+  (valueChange)="escolher($event)"
+/>
+<p class="field__hint" [id]="'cr-etapa-unidade-dica-' + posicao">{{ dica() }}</p>
+@if (unidadesSemLista()) {
+  <p class="field__hint" [id]="'cr-etapa-unidade-sem-lista-' + posicao">
+    As unidades não carregaram, e por isso a lista está incompleta.
+  </p>
+}
+<div role="status">
+  @if (mudou()) {
+    <p class="field__hint">
+      Quem atua nas bancas desta etapa, inclusive os integrantes, precisa de permissão na unidade
+      nova.
+    </p>
+  }
+</div>
+@if (daUnidade.length > 0) {
+  <sel-recusas-do-campo
+    [attr.id]="'cr-etapa-unidade-erro-' + posicao"
+    tabindex="-1"
+    [recusas]="daUnidade"
+  />
+}

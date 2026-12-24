@@ -6,6 +6,7 @@ import type { MotivoFalhaDeLeitura } from './processo-seletivo.models';
 import { comOsFormulariosGravados } from './passos/formulario/formularios-do-rascunho';
 import { edicoesDoEnemDe, maximoDeEdicoesDoEnemDe } from './passos/classificacao/edicoes-do-enem';
 import { desempateDe, hidratarDraft } from './shared/hidratacao';
+import { unidadesDasBancasDe } from './shared/hidratacao/hidratacao-do-cronograma';
 
 /**
  * Projeta o detalhe oficial sobre o rascunho e marca o processo como já criado: os campos
@@ -67,7 +68,16 @@ function registrarCronogramaEFormularios(
   store.fasesGravadas.set(
     new Set((dto.cronogramaFases ?? []).map((fase) => fase.tipoFase.origemId)),
   );
+  registrarUnidadesDasBancas(store, dto);
   registrarFormulariosLidos(store, dto);
+}
+
+/** Também depois de salvar as etapas: é contra ela que a tela diz que a unidade mudou. */
+export function registrarUnidadesDasBancas(
+  store: ProcessoSeletivoStore,
+  dto: ProcessoSeletivoDto,
+): void {
+  store.unidadesDasBancasGravadas.set(unidadesDasBancasDe(dto));
 }
 
 function registrarFormulariosLidos(store: ProcessoSeletivoStore, dto: ProcessoSeletivoDto): void {

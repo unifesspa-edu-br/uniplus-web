@@ -68,6 +68,8 @@ export class ComboboxComponent {
   readonly rotulo = input.required<string>();
   readonly grupos = input.required<readonly UiComboboxGroup[]>();
   readonly value = input<string>('');
+  /** O `id` do campo, para quem precisa levar o foco até ele; sem ele, vale `campoId`. */
+  readonly idDoCampo = input<string | null>(null);
   readonly placeholder = input<string>('');
   readonly disabled = input<boolean>(false);
   /**

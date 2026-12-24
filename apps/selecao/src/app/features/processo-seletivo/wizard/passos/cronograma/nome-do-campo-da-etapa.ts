@@ -16,6 +16,7 @@ export const NOME_DO_CAMPO_DA_ETAPA: Readonly<Record<CampoNomeado, string>> = {
   regraConsolidacao: 'Regra de consolidação das notas',
   itensDeAvaliacao: 'Itens de avaliação',
   escalaDeAtendimento: 'Escala de atendimento',
+  unidadeDasBancasId: 'Unidade que cuida das bancas',
   rotuloDoItem: 'Rótulo',
   pontuacaoMaximaDoItem: 'Pontuação máxima',
   rotuloDoNivel: 'Rótulo',

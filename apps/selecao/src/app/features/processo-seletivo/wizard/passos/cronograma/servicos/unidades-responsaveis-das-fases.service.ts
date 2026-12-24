@@ -3,13 +3,7 @@ import type { FormGroup } from '@angular/forms';
 import { rotuloDaUnidade } from '@uniplus/shared-data/organizacao';
 
 import { ProcessoSeletivoStore } from '../../../processo-seletivo.store';
-import {
-  opcoesComAsGravadas,
-  UNIDADE_EM_CARGA,
-  UNIDADE_FORA_DO_CADASTRO,
-  UNIDADE_SEM_CADASTRO_CARREGADO,
-  type UnidadeGravada,
-} from '../../../shared/unidades-do-cadastro';
+import { opcoesComAsGravadas, type UnidadeGravada } from '../../../shared/unidades-do-cadastro';
 import { CatalogoDeFases } from '../catalogos/catalogo-de-fases.service';
 import { CatalogoDeUnidadesDoCadastro } from '../catalogos/catalogo-de-unidades-do-cadastro.service';
 import type { FaseForm } from '../cronograma-form';
@@ -61,11 +55,7 @@ export class UnidadesResponsaveisDasFases {
     const gravada = this.gravadaPorFase().get(grupo.controls.codigo.value);
     const rotulo =
       gravada?.origemId === id ? rotuloDaUnidade(gravada) : this.rotuloNoCadastro().get(id);
-    if (rotulo !== undefined) return rotulo;
-    if (this.catalogoDeUnidades.carregada()) return UNIDADE_FORA_DO_CADASTRO;
-    return this.catalogoDeUnidades.erro() === null
-      ? UNIDADE_EM_CARGA
-      : UNIDADE_SEM_CADASTRO_CARREGADO;
+    return rotulo ?? this.catalogoDeUnidades.textoDaUnidadeSemNome();
   }
 
   /**
