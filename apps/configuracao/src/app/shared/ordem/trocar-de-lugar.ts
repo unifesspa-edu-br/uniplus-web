@@ -1,13 +1,12 @@
-/** A nova ordem de um valor trocado com o vizinho, e o botão que recebe o foco depois. */
+/** A nova ordem de um elemento trocado com o vizinho, e o botão que recebe o foco depois. */
 export interface TrocaDeLugar {
   readonly codigos: readonly string[];
   readonly focoEm: 'subir' | 'descer';
 }
 
 /**
- * Troca o valor de lugar com o vizinho e devolve a lista completa — a API exige todos os códigos,
- * desativados inclusive, porque a ordem é do dado e não só do que aparece para o candidato.
- * Chegando à ponta, o botão que moveu fica desabilitado: o foco vai para o oposto, que continua
+ * Troca o elemento de lugar com o vizinho e devolve a lista completa dos identificadores, na ordem
+ * nova. Chegando à ponta, o botão que moveu fica desabilitado: o foco vai para o oposto, que continua
  * valendo.
  */
 export function trocarDeLugar(

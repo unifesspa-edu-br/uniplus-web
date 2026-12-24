@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trocarDeLugar } from './ordem-dos-valores';
+import { trocarDeLugar } from './trocar-de-lugar';
 
 const codigos = ['A', 'B', 'C', 'D'];
 
