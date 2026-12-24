@@ -82,7 +82,7 @@ export async function prepararCatalogosDoRoteiro(): Promise<void> {
 }
 export async function prepararCatalogos(): Promise<void> {
   await prepararCatalogosDoRoteiro();
-  await garantirTipoDeAtoDaRetificacao();
+  await garantirTipoDeAto(TIPO_DE_ATO_DA_RETIFICACAO);
 }
 
 const TIPO_DE_ATO_DA_RETIFICACAO = {
@@ -99,14 +99,13 @@ const TIPO_DE_ATO_DA_RETIFICACAO = {
   baseLegal: null,
 };
 
-async function garantirTipoDeAtoDaRetificacao(): Promise<void> {
+/** O tipo que já existe na base conta como garantido: a API recusa a vigência repetida. */
+export async function garantirTipoDeAto(corpoDoTipo: object): Promise<void> {
   const resposta = await chamarApi(
     OPERADOR_DO_ROTEIRO,
     'POST',
     '/api/publicacoes/admin/tipos-ato',
-    {
-      corpo: TIPO_DE_ATO_DA_RETIFICACAO,
-    },
+    { corpo: corpoDoTipo },
   );
   const corpo = resposta.corpo as { code?: unknown } | null;
   if (resposta.status === 409 && corpo?.code === 'uniplus.publicacoes.tipo_ato.vigencia_sobreposta')
