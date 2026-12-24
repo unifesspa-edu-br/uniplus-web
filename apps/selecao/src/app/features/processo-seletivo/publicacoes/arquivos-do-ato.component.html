@@ -31,10 +31,14 @@
 </div>
 
 <ng-template #arquivo let-doc let-tipo="tipo">
-  <sel-botao-abrir-documento
-    [documento]="doc"
-    [tipo]="tipo"
-    [abrindo]="abrindo()"
-    (abrir)="abrir.emit($event)"
-  />
+  @if (podeAbrir()) {
+    <sel-botao-abrir-documento
+      [documento]="doc"
+      [tipo]="tipo"
+      [abrindo]="abrindo()"
+      (abrir)="abrir.emit($event)"
+    />
+  } @else {
+    <span class="arquivos__nome">{{ nomeDoDocumento(doc) }}</span>
+  }
 </ng-template>

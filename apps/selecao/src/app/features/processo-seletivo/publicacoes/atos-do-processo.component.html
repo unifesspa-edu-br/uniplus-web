@@ -51,7 +51,7 @@
                         (abrir)="abrir.emit($event)"
                       />
                     } @else {
-                      {{ aviso.semDocumento }}
+                      {{ podeAbrir() ? aviso.semDocumento : aviso.aviso }}
                     }
                   </div>
                 }
@@ -77,7 +77,12 @@
             <td data-label="Publicado em">{{ ato.publicadoEm | dateBr: 'datetime' }}</td>
 
             <td data-label="Arquivos">
-              <sel-arquivos-do-ato [ato]="ato" [abrindo]="abrindo()" (abrir)="abrir.emit($event)" />
+              <sel-arquivos-do-ato
+                [ato]="ato"
+                [podeAbrir]="podeAbrir()"
+                [abrindo]="abrindo()"
+                (abrir)="abrir.emit($event)"
+              />
             </td>
 
             <td class="table-responsive__actions" data-label="Ações">

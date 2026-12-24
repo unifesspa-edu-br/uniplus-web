@@ -17,9 +17,10 @@ function correcao(atoId: string, codigo: 'RETIFICACAO' | 'ERRATA' = 'ERRATA') {
   };
 }
 
-function montar(atos: AtoDoProcessoDto[]) {
+function montar(atos: AtoDoProcessoDto[], podeAbrir = true) {
   const fixture = TestBed.createComponent(AtosDoProcessoComponent);
   fixture.componentRef.setInput('atos', atos);
+  fixture.componentRef.setInput('podeAbrir', podeAbrir);
   const abrir = vi.fn();
   fixture.componentInstance.abrir.subscribe(abrir);
   fixture.detectChanges();
@@ -52,6 +53,31 @@ describe('Avisos dos atos publicados', () => {
     expect(botaoDoAviso(linhas[0])).toBeNull();
     expect(linhas[0].textContent).toContain('Teve errata: Errata nº 2');
     expect(linhas[0].textContent).toContain('O documento de Errata nº 2 está em processamento.');
+  });
+
+  it('mostra só o aviso da correção, sem botão, quando a abertura não é oferecida', () => {
+    const { linhas } = montar(
+      [ato('original', { corrigidaPor: correcao('corretor') }), ato('corretor')],
+      false,
+    );
+
+    expect(linhas[0].querySelector('button')).toBeNull();
+    expect(linhas[0].textContent).toContain('Teve errata: Errata nº 2');
+    expect(linhas[0].textContent).not.toContain('está em processamento');
+    expect(linhas[0].textContent).toContain('original.pdf');
+  });
+
+  it('mostra só o aviso da substituição, sem botão, quando a abertura não é oferecida', () => {
+    const substituidaPor = {
+      atoId: 'novo',
+      tipoNome: 'Aviso',
+      numero: null,
+      dataDoAto: '2026-12-06',
+    };
+    const { linhas } = montar([ato('antigo', { substituidaPor }), ato('novo')], false);
+
+    expect(linhas[0].querySelector('button')).toBeNull();
+    expect(linhas[0].textContent).toContain('Publicado novamente em 06/12/2026');
   });
 
   it('mostra a data da substituição e abre o documento novo', () => {

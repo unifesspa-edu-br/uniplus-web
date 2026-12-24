@@ -73,6 +73,7 @@
                   </div>
                   <sel-arquivos-do-ato
                     [ato]="ato"
+                    [podeAbrir]="podeAbrir()"
                     [abrindo]="abrindo()"
                     (abrir)="abrir.emit($event)"
                   />
@@ -88,6 +89,7 @@
                       </div>
                       <sel-arquivos-do-ato
                         [ato]="correcao"
+                        [podeAbrir]="podeAbrir()"
                         [abrindo]="abrindo()"
                         (abrir)="abrir.emit($event)"
                       />

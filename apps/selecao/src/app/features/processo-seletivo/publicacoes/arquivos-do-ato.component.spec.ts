@@ -16,7 +16,7 @@ function documento(id: string): Documento {
   };
 }
 
-function render(quantidadeDeAnexos: number, abrindo: string | null = null) {
+function render(quantidadeDeAnexos: number, abrindo: string | null = null, podeAbrir = true) {
   const fixture = TestBed.createComponent(ArquivosDoAtoComponent);
   const ato: AtoDoProcessoDto = {
     id: 'ato-1',
@@ -37,6 +37,7 @@ function render(quantidadeDeAnexos: number, abrindo: string | null = null) {
   const abertos: string[] = [];
   fixture.componentInstance.abrir.subscribe((id) => abertos.push(id));
   fixture.componentRef.setInput('ato', ato);
+  fixture.componentRef.setInput('podeAbrir', podeAbrir);
   fixture.componentRef.setInput('abrindo', abrindo);
   fixture.detectChanges();
   return { el: fixture.nativeElement as HTMLElement, fixture, abertos };
@@ -114,6 +115,16 @@ describe('ArquivosDoAtoComponent', () => {
       el.remove();
       fixture.destroy();
     }
+  });
+
+  it('mostra os nomes dos arquivos sem botão quando a abertura não é oferecida', () => {
+    const { el } = render(2, null, false);
+
+    const nomes = Array.from(el.querySelectorAll('.arquivos__lista li'), (li) =>
+      li.textContent?.trim(),
+    );
+    expect(nomes).toEqual(['principal.pdf', 'anexo-1.pdf', 'anexo-2.pdf']);
+    expect(el.querySelector('button')).toBeNull();
   });
 
   it('omite o grupo de anexos quando o ato não tem anexos', () => {

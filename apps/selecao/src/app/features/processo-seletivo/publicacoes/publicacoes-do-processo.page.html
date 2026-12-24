@@ -94,6 +94,7 @@
     [previstos]="previstos.dados"
     [abrindo]="abrindo()"
     [podePublicar]="temPermissaoDePublicar()"
+    [podeAbrir]="temPermissaoDePublicar()"
     (publicar)="abrirFormulario($event)"
     (abrir)="abrir($event)"
   />
@@ -124,6 +125,7 @@
   <sel-atos-do-processo
     [atos]="atos.dados"
     [corrigiveis]="temPermissaoDePublicar() ? publicacoes.atosCorrigiveis() : []"
+    [podeAbrir]="temPermissaoDePublicar()"
     [abrindo]="abrindo()"
     (corrigir)="corrigir($event)"
     (abrir)="abrir($event)"

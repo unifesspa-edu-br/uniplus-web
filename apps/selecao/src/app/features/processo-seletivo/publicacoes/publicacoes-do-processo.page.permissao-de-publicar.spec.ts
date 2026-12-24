@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   PaginaDePublicacoes,
+  ato,
   item,
   previstos,
   botao,
@@ -45,6 +46,37 @@ describe('PublicacoesDoProcessoPage — publicar documento', () => {
     expect(pagina.host.querySelector('sel-atos-do-processo')?.textContent).not.toContain(
       'Corrigir',
     );
+  });
+
+  const itemPublicado = () => previstos(item('preliminar', { ato: ato('do-item') }));
+
+  const botoesDeArquivo = () =>
+    Array.from(pagina.host.querySelectorAll('sel-botao-abrir-documento button'), (b) =>
+      b.textContent?.trim(),
+    );
+
+  it('com a permissão de publicar, abre os arquivos dos itens previstos e dos atos', async () => {
+    await pagina.abrir(
+      SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
+      [ato('avulso')],
+      itemPublicado(),
+    );
+
+    expect(botoesDeArquivo()).toEqual(['do-item.pdf', 'avulso.pdf']);
+  });
+
+  it('sem a permissão de publicar, mostra os nomes dos arquivos sem botão de abrir', async () => {
+    pagina.permissoesConcedidas = ['selecao:processos:acompanhar'];
+
+    await pagina.abrir(
+      SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
+      [ato('avulso')],
+      itemPublicado(),
+    );
+
+    expect(botoesDeArquivo()).toEqual([]);
+    expect(pagina.linhasDosPrevistos()[0].textContent).toContain('do-item.pdf');
+    expect(pagina.linhas()[0].textContent).toContain('avulso.pdf');
   });
 
   it('com a permissão de publicar e o processo publicado, oferece "Publicar documento" habilitado', async () => {
