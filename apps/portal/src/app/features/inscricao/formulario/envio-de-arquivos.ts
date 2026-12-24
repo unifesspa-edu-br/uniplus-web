@@ -12,6 +12,7 @@ import {
   isApiOk,
   paginaDoProblema,
 } from '@uniplus/shared-core/http';
+import { CODIGO_ESPERA_ESGOTADA } from '@uniplus/shared-core/idempotency';
 import type { InscricoesApi } from '@uniplus/shared-data/selecao';
 import {
   type AlvoDoEnvio,
@@ -43,6 +44,11 @@ const ENDERECO_VENCIDO: RecusaDoEnvio = {
 const STATUS_DE_SERVIDOR = 500;
 /** Outra gravação da inscrição passou na frente; repetir o mesmo pedido depois dela dá certo. */
 const INSCRICAO_ALTERADA = 'uniplus.selecao.documento_da_inscricao.inscricao_alterada';
+/** Recusas que passam sozinhas: a API não gravou nada e o mesmo arquivo pode ser enviado de novo. */
+const CAUSAS_PASSAGEIRAS: ReadonlySet<string> = new Set([
+  INSCRICAO_ALTERADA,
+  CODIGO_ESPERA_ESGOTADA,
+]);
 /** O pedido falhou sem resposta, por exemplo quando a rede está fora do ar. */
 const SEM_RESPOSTA = 0;
 
@@ -292,7 +298,7 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
     return {
       ok: false,
       mensagem: this.explicar(problema),
-      podeTentarDeNovo: inconclusiva || problema.code === INSCRICAO_ALTERADA,
+      podeTentarDeNovo: inconclusiva || CAUSAS_PASSAGEIRAS.has(problema.code),
     };
   }
 }

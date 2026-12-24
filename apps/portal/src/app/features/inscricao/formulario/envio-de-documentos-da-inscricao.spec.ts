@@ -209,6 +209,20 @@ describe('Envio dos documentos da inscrição', () => {
     expect(desfecho).toMatchObject({ ok: false, podeTentarDeNovo: true });
   });
 
+  it('processo ocupado por outra operação: oferece nova tentativa', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValue(
+      of(
+        errorResult(
+          mockProblemDetails({ status: 503, code: 'uniplus.concorrencia.espera_esgotada' }),
+        ),
+      ),
+    );
+
+    const desfecho = await envio().enviar(ALVO, laudo, andamento);
+
+    expect(desfecho).toMatchObject({ ok: false, podeTentarDeNovo: true });
+  });
+
   it('arquivo recusado pela exigência não oferece nova tentativa', async () => {
     api.iniciarEnvioDeDocumento.mockReturnValue(
       of(errorResult(mockProblemDetails({ status: 422, title: 'Formato não aceito' }))),
