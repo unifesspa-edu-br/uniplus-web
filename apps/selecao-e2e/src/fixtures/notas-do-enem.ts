@@ -40,6 +40,7 @@ export const CAPACIDADES_PADRAO: CapacidadesNaBancaDto = {
   consultarEnviosDoInep: true,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
+  bancasDeAvaliacao: [],
 };
 
 export interface RespostaSimulada {

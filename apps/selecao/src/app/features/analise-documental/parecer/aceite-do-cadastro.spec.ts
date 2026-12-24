@@ -1,3 +1,4 @@
+import { ResultadoDaAnaliseCodigo, SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { PARECER, ParecerNaTela, cadastroAberto } from './parecer.testing';
@@ -107,10 +108,10 @@ describe('aceite do cadastro com documento não aceito', () => {
   it('o parecer deferido com documento não aceito abre já com o bloco', async () => {
     await tela.abrir(
       cadastroAberto({
-        situacao: 'CONCLUIDA',
+        situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
         parecerVigente: {
           ...PARECER,
-          resultado: 'DEFERIDA',
+          resultado: ResultadoDaAnaliseCodigo.DEFERIDA,
           motivoFavoravelId: 'favoravel',
           textoDoAceite: 'Comprovado por outro documento.',
         },

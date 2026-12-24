@@ -3,13 +3,27 @@ import type {
   CadastroAbertoDto,
   DadoDeclaradoDto,
   ItemDoCadastroDto,
+  SecaoDeDadosDeclaradosDto,
 } from '@uniplus/shared-data/selecao';
-import { URL_DA_LISTA, cadastroDaBanca, semOsCampos } from './lista-da-banca';
+import type { JsonDaApi } from '@uniplus/shared-e2e';
+import { URL_DA_LISTA, cadastroDaBanca, semOsCampos, type ChamadaSimulada } from './lista-da-banca';
+
+/** O formato é texto, para simular um arquivo que o navegador não mostra. */
+export type ArquivoSimulado = Omit<JsonDaApi<ArquivoDoDocumentoDto>, 'formato'> & {
+  readonly formato: { readonly codigo: string; readonly rotulo: string };
+};
+export type ItemSimulado = Omit<JsonDaApi<ItemDoCadastroDto>, 'arquivos'> & {
+  readonly arquivos?: readonly ArquivoSimulado[];
+};
+export type CadastroAbertoSimulado = Omit<JsonDaApi<CadastroAbertoDto>, 'itens' | 'chamada'> & {
+  readonly itens: readonly ItemSimulado[];
+  readonly chamada: ChamadaSimulada;
+};
 
 export const ID_DO_CADASTRO = cadastroDaBanca(1).avaliacaoId;
 export const URL_DO_CADASTRO = `${URL_DA_LISTA}/${ID_DO_CADASTRO}`;
 
-export function arquivo(arquivoId: string, formato: 'PDF' | 'DOCX' = 'PDF'): ArquivoDoDocumentoDto {
+export function arquivo(arquivoId: string, formato: 'PDF' | 'DOCX' = 'PDF'): ArquivoSimulado {
   return {
     arquivoId,
     rotulo: 'Arquivo 1',
@@ -24,18 +38,23 @@ const SEM_ACESSO = { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acess
 
 const PESSOA = { ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
 
-export const DOCUMENTOS: readonly ItemDoCadastroDto[] = [
+export const DOCUMENTOS: readonly ItemSimulado[] = [
   {
     itemId: 'i1',
     exigencia: { id: 'x1', nome: 'Comprovante de residência' },
+    formularioCodigo: 'F',
+    soParaConferir: false,
     obrigatoria: true,
     dispensada: false,
+    indefinida: false,
     envio: { enviadoEm: '2027-02-03T14:20:00Z' },
     situacao: ENTREGUE,
     arquivos: [arquivo('q1')],
   },
   {
     exigencia: { id: 'x2', nome: 'Histórico escolar' },
+    formularioCodigo: 'F',
+    soParaConferir: false,
     obrigatoria: false,
     dispensada: false,
     indefinida: true,
@@ -46,8 +65,11 @@ export const DOCUMENTOS: readonly ItemDoCadastroDto[] = [
     itemId: 'i3',
     exigencia: { id: 'x3', nome: 'Contracheque' },
     pessoa: PESSOA,
+    formularioCodigo: 'F',
+    soParaConferir: false,
     obrigatoria: true,
     dispensada: true,
+    indefinida: false,
     envio: { enviadoEm: '2027-02-03T14:20:00Z' },
     situacao: ENTREGUE,
     arquivos: [arquivo('q3', 'DOCX')],
@@ -56,26 +78,26 @@ export const DOCUMENTOS: readonly ItemDoCadastroDto[] = [
     itemId: 'i4',
     exigencia: { id: 'x4', nome: 'Laudo médico' },
     pessoa: PESSOA,
+    formularioCodigo: 'F',
+    soParaConferir: false,
     obrigatoria: true,
     dispensada: false,
+    indefinida: false,
     situacao: SEM_ACESSO,
   },
 ];
 
-const TIPO_TEXTO = {
-  codigo: 'TEXTO' as DadoDeclaradoDto['tipo']['codigo'],
-  rotulo: 'Texto',
-};
-const EXIBICAO_PADRAO = {
-  codigo: 'PADRAO' as DadoDeclaradoDto['componente']['codigo'],
+const TIPO_TEXTO: JsonDaApi<DadoDeclaradoDto['tipo']> = { codigo: 'TEXTO', rotulo: 'Texto' };
+const EXIBICAO_PADRAO: JsonDaApi<DadoDeclaradoDto['componente']> = {
+  codigo: 'PADRAO',
   rotulo: 'Texto',
 };
 
 function dado(
   dadoCodigo: string,
   rotulo: string,
-  parcial: Partial<DadoDeclaradoDto> = {},
-): DadoDeclaradoDto {
+  parcial: Partial<JsonDaApi<DadoDeclaradoDto>> = {},
+): JsonDaApi<DadoDeclaradoDto> {
   return {
     dadoCodigo,
     rotulo,
@@ -89,7 +111,8 @@ function dado(
 
 const RENDA = dado('RENDA_MEMBRO', 'Renda mensal', { valor: 'Um salário mínimo' });
 
-const DADOS = {
+const DADOS: JsonDaApi<SecaoDeDadosDeclaradosDto> = {
+  formularioCodigo: 'F',
   codigo: 'FAMILIA',
   titulo: 'Composição familiar',
   itens: [
@@ -106,19 +129,23 @@ const DADOS = {
   ],
 };
 
+const CONTEUDO = {
+  enviadoEm: '2027-02-03T14:20:00Z',
+  itens: DOCUMENTOS,
+  dadosDeclarados: [DADOS],
+  dadosCalculados: [],
+  impedimentosDoParecer: [],
+  motivosDeDecisao: [],
+  itensDeConferencia: [],
+};
+
 function cadastroDoAvaliador() {
   return cadastroDaBanca(1, { situacao: 'EM_ANALISE', atribuidaAMim: true });
 }
 
-export function cadastroAberto(parcial: Partial<CadastroAbertoDto> = {}): CadastroAbertoDto {
+export function cadastroAberto(
+  parcial: Partial<CadastroAbertoSimulado> = {},
+): CadastroAbertoSimulado {
   const base = semOsCampos(cadastroDoAvaliador(), 'atribuidaA');
-  return {
-    ...base,
-    enviadoEm: '2027-02-03T14:20:00Z',
-    itens: DOCUMENTOS,
-    dadosDeclarados: [DADOS],
-    motivosDeDecisao: [],
-    itensDeConferencia: [],
-    ...parcial,
-  };
+  return { ...base, ...CONTEUDO, ...parcial };
 }

@@ -70,6 +70,7 @@ const NENHUMA_CAPACIDADE: CapacidadesNaBancaDto = {
   resolverConflitoDoInep: false,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
+  bancasDeAvaliacao: [],
 };
 const obterCapacidades = vi.fn();
 

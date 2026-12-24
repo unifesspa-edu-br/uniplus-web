@@ -1,3 +1,4 @@
+import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,6 +7,7 @@ import { capacidadesDoTeste } from '../../acesso/capacidades-na-banca.testing';
 import {
   abrir,
   abrirCom,
+  abrirComCorpos,
   assentar,
   botoes,
   cadastro,
@@ -79,7 +81,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
   });
 
   it('diz a situação em texto e com quem o cadastro está', async () => {
-    const emAnalise = { situacao: 'EM_ANALISE' } as const;
+    const emAnalise = { situacao: SituacaoDoCadastroCodigo.EM_ANALISE } as const;
     const fixture = await abrirCom(http, [
       cadastro(),
       cadastro({ ...emAnalise, avaliacaoId: 'a2', atribuidaAMim: true }),
@@ -111,8 +113,9 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
   });
 
   it('sem o número da chamada na resposta, não o inventa nem oferece filtrar por ele', async () => {
-    const chamada = { id: 'c1', numero: undefined };
-    const fixture = await abrirCom(http, [cadastro({ chamada })], resumo(chamada));
+    const chamada = { id: 'c1' };
+    const regras = { ...resumo(), chamadas: [{ ...chamada, permiteAssumir: true, limite: 5 }] };
+    const fixture = await abrirComCorpos(http, [{ ...cadastro(), chamada }], regras);
 
     expect(celulas(fixture, 'Chamada')).toEqual(['Não informada']);
     expect(botoes(fixture, 'Assumir')[0].getAttribute('aria-label')).toBe(
@@ -168,7 +171,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
   it('a quem só avalia, mostra com quem está o cadastro de outra pessoa e não oferece abrir', async () => {
     const fixture = await abrirCom(http, [
       cadastro({
-        situacao: 'EM_ANALISE',
+        situacao: SituacaoDoCadastroCodigo.EM_ANALISE,
         atribuidaA: { designacaoId: 'd', nome: 'Pessoa Exemplo' },
       }),
     ]);
@@ -210,7 +213,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
 
   it('avisa que não há cadastro disponível quando todos estão em análise', async () => {
     const fixture = await abrirCom(http, [
-      cadastro({ situacao: 'EM_ANALISE', atribuidaAMim: true }),
+      cadastro({ situacao: SituacaoDoCadastroCodigo.EM_ANALISE, atribuidaAMim: true }),
     ]);
 
     expect(texto(fixture)).toContain('Não há cadastro disponível para assumir nesta banca.');

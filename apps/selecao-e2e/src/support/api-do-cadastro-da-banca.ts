@@ -1,4 +1,3 @@
-import type { CadastroAbertoDto } from '@uniplus/shared-data/selecao';
 import { cadastroAberto } from '../fixtures/cadastro-da-banca';
 import {
   ServidorDaListaDaBanca,
@@ -10,7 +9,8 @@ import {
 export const ENDERECO_DOS_ARQUIVOS = 'https://arquivos.exemplo.invalid';
 
 export interface OpcoesDoCadastro extends OpcoesDaBanca {
-  readonly cadastro?: CadastroAbertoDto;
+  /** O corpo que a leitura devolve, inclusive o de uma resposta incompleta. */
+  readonly cadastro?: object;
 }
 
 /** A API do cadastro aberto e do acesso aos arquivos dele. */
@@ -19,7 +19,7 @@ export class ServidorDoCadastro extends ServidorDaListaDaBanca {
   recusaDaLeitura: Resposta | null = null;
   /** A recusa que o acesso ao arquivo recebe enquanto estiver preenchida. */
   recusaDoArquivo: Resposta | null = null;
-  private readonly aberto: CadastroAbertoDto;
+  private readonly aberto: object;
 
   constructor({ cadastro, ...opcoes }: OpcoesDoCadastro = {}) {
     super(opcoes);

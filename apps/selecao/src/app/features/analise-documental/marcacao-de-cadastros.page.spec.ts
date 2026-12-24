@@ -1,3 +1,4 @@
+import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -60,7 +61,7 @@ describe('AnaliseDocumentalPage — marcação de quem conduz', () => {
       cadastro(),
       cadastro({
         avaliacaoId: 'a2',
-        situacao: 'EM_ANALISE',
+        situacao: SituacaoDoCadastroCodigo.EM_ANALISE,
         atribuidaA: { designacaoId: 'd1', nome: 'Pessoa Exemplo' },
       }),
     ]);

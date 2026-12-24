@@ -42,7 +42,9 @@ const falha = (status: number): ApiResult<CapacidadesNaBancaDto> =>
 describe('CapacidadesNaBancaDoProcesso', () => {
   const sessao = signal<string | null>('pessoa-a:1');
   const obter =
-    vi.fn<(id: string, contexto?: HttpContext) => Observable<ApiResult<CapacidadesNaBancaDto>>>();
+    vi.fn<
+      (id: string, contexto?: HttpContext) => Observable<ApiResult<Partial<CapacidadesNaBancaDto>>>
+    >();
   let servico: CapacidadesNaBancaDoProcesso;
 
   beforeEach(() => {
@@ -90,7 +92,7 @@ describe('CapacidadesNaBancaDoProcesso', () => {
   it('trata a ausência das bancas de avaliação, na API que não as informa, como lista vazia', async () => {
     const { bancasDeAvaliacao, ...antigo } = DTO;
     expect(bancasDeAvaliacao).toEqual([]);
-    obter.mockReturnValue(of(ok(antigo)));
+    obter.mockReturnValue(of(apiOk(antigo, 200, CABECALHOS)));
     expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
   });
 

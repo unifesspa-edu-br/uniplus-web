@@ -1,23 +1,15 @@
-import type {
-  BancaDeAvaliacaoDto,
-  BancaDeHomologacaoDto,
-  LocalDaBancaDeAvaliacao,
+import {
+  ModoDeDeliberacao,
+  type BancaDeAvaliacaoDto,
+  type CapacidadesNaBancaDto,
+  type LocalDaBancaDeAvaliacao,
 } from '@uniplus/shared-data/selecao';
 
 /**
  * O que a pessoa pode fazer no processo pelas bancas em que está designada. É o tipo que a guarda, a
  * lista, o acompanhamento e as telas consomem; quem lê a API entrega o contrato já neste formato.
  */
-export interface CapacidadesNaBanca {
-  readonly gerarEnvioAoInep: boolean;
-  readonly importarRetornoDoInep: boolean;
-  readonly consultarRetornoDoInep: boolean;
-  readonly consultarEnviosDoInep: boolean;
-  readonly resolverConflitoDoInep: boolean;
-  readonly decidirHomologacao: boolean;
-  readonly bancasDeHomologacao: readonly BancaDeHomologacaoDto[];
-  readonly bancasDeAvaliacao: readonly BancaDeAvaliacaoDto[];
-}
+export type CapacidadesNaBanca = CapacidadesNaBancaDto;
 
 /** Sem designação, sem concessão ou sem banca elegível a consulta devolve tudo falso. */
 export const SEM_CAPACIDADES: CapacidadesNaBanca = {
@@ -63,7 +55,7 @@ export function podeAnalisarDocumentos(capacidades: CapacidadesNaBanca): boolean
 /** A banca que decide por votação não faz a análise por uma só pessoa. */
 export function bancasDaAnalise(capacidades: CapacidadesNaBanca): readonly BancaDeAvaliacaoDto[] {
   return capacidades.bancasDeAvaliacao.filter(
-    (banca) => banca.modoDeDeliberacao !== 'COLEGIADA_COM_VOTACAO',
+    (banca) => banca.modoDeDeliberacao !== ModoDeDeliberacao.COLEGIADA_COM_VOTACAO,
   );
 }
 

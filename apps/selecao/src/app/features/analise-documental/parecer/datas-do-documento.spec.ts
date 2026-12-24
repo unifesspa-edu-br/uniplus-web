@@ -1,3 +1,8 @@
+import {
+  ResultadoDoDocumentoCodigo,
+  SituacaoDaEntregaCodigo,
+  SituacaoDoCadastroCodigo,
+} from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -151,7 +156,7 @@ describe('datas do documento aceito', () => {
       cadastroAberto({
         itens: itens.map((item) => ({
           ...item,
-          situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+          situacao: { codigo: SituacaoDaEntregaCodigo.NAO_ENTREGUE, rotulo: 'Não entregue' },
           arquivos: [],
         })),
       }),
@@ -165,7 +170,7 @@ describe('datas do documento aceito', () => {
 
   function comVigenteDatado(podeRegistrarParecer: boolean) {
     const [renda, identidade] = PARECER.itens;
-    const aceito = { itemId: renda.itemId, resultado: 'ACEITO' as const };
+    const aceito = { itemId: renda.itemId, resultado: ResultadoDoDocumentoCodigo.ACEITO };
     return {
       ...pedindo(true, false),
       podeRegistrarParecer,
@@ -183,7 +188,7 @@ describe('datas do documento aceito', () => {
   });
 
   it('o parecer em leitura mostra a data registrada', async () => {
-    await tela.abrir({ ...comVigenteDatado(false), situacao: 'CONCLUIDA' });
+    await tela.abrir({ ...comVigenteDatado(false), situacao: SituacaoDoCadastroCodigo.CONCLUIDA });
 
     expect(tela.um('sel-parecer-registrado').textContent).toContain('10/01/2027');
   });

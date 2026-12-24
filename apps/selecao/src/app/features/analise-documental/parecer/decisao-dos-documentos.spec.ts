@@ -1,3 +1,4 @@
+import { SituacaoDaEntregaCodigo } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -88,7 +89,7 @@ describe('decisão dos documentos', () => {
 
   it('o obrigatório não entregue aparece como não apresentado, e quem avalia decide', async () => {
     const naoEntregue = item({
-      situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+      situacao: { codigo: SituacaoDaEntregaCodigo.NAO_ENTREGUE, rotulo: 'Não entregue' },
       arquivos: undefined,
     });
     await tela.abrir(cadastroAberto({ itens: [naoEntregue] }));
@@ -101,7 +102,10 @@ describe('decisão dos documentos', () => {
 
   it('o documento sem acesso não se decide e impede o registro, com o motivo escrito', async () => {
     const semAcesso = item({
-      situacao: { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acesso' },
+      situacao: {
+        codigo: SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
+        rotulo: 'Entregue, sem acesso',
+      },
       arquivos: undefined,
     });
     await tela.abrir(cadastroAberto({ itens: [semAcesso, IDENTIDADE] }));
@@ -121,7 +125,7 @@ describe('decisão dos documentos', () => {
       itemId: undefined,
       exigencia: { id: 'x3', nome: 'Laudo' },
       obrigatoria: false,
-      situacao: { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' },
+      situacao: { codigo: SituacaoDaEntregaCodigo.NAO_ENTREGUE, rotulo: 'Não entregue' },
       arquivos: undefined,
     });
     await tela.abrir(cadastroAberto({ itens: [RENDA, facultativa] }));
@@ -136,7 +140,10 @@ describe('decisão dos documentos', () => {
       itemId: undefined,
       soParaConferir: true,
       exigencia: { id: 'x4', nome: 'Foto' },
-      situacao: { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acesso' },
+      situacao: {
+        codigo: SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
+        rotulo: 'Entregue, sem acesso',
+      },
       arquivos: undefined,
     });
     await tela.abrir(cadastroAberto({ itens: [RENDA, foto] }));

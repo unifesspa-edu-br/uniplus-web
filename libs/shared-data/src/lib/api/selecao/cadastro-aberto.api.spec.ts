@@ -9,6 +9,7 @@ import {
   apiResultInterceptor,
   buildVendorMimeAccept,
 } from '@uniplus/shared-core/http';
+import { FormaDeEntregaDoArquivoCodigo } from './cadastro-aberto.contrato';
 import { cadastroAbertoRequest } from './cadastro-aberto.request';
 import { CadastrosDaBancaApi } from './cadastros-da-banca.api';
 import { SELECAO_BASE_PATH } from './tokens';
@@ -39,7 +40,11 @@ describe('leitura do cadastro aberto', () => {
     const http = TestBed.inject(HttpTestingController);
     const api = TestBed.inject(CadastrosDaBancaApi);
     const resposta = firstValueFrom(
-      api.obterAcessoAoArquivo(LOCAL, { avaliacaoId: 'a1', arquivoId: 'q1', forma: 'PARA_VER' }),
+      api.obterAcessoAoArquivo(LOCAL, {
+        avaliacaoId: 'a1',
+        arquivoId: 'q1',
+        forma: FormaDeEntregaDoArquivoCodigo.PARA_VER,
+      }),
     );
 
     const pedido = http.expectOne(`${CADASTRO}/arquivos/q1/acesso?forma=PARA_VER`);

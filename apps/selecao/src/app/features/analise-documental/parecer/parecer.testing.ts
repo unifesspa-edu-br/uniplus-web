@@ -1,5 +1,11 @@
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import type { CadastroAbertoDto, ParecerVigenteDto } from '@uniplus/shared-data/selecao';
+import {
+  type CadastroAbertoDto,
+  type ParecerVigenteDto,
+  ResultadoDaAnaliseCodigo,
+  RespostaDaConferenciaCodigo,
+  ResultadoDoDocumentoCodigo,
+} from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 
 import { CadastroDaBancaPage } from '../cadastro/cadastro-da-banca.page';
@@ -30,18 +36,18 @@ export function cadastroAberto(parcial: Partial<CadastroAbertoDto> = {}): Cadast
 export const PARECER: ParecerVigenteDto = {
   parecerId: 'r1',
   numero: 2,
-  resultado: 'INDEFERIDA',
+  resultado: ResultadoDaAnaliseCodigo.INDEFERIDA,
   itens: [
     {
       itemId: 'i1',
-      resultado: 'NAO_ACEITO',
+      resultado: ResultadoDoDocumentoCodigo.NAO_ACEITO,
       motivoId: 'ilegivel',
       texto: 'Falta o verso.',
       itensDoEdital: ['9.14'],
     },
-    { itemId: 'i2', resultado: 'ACEITO', itensDoEdital: [] },
+    { itemId: 'i2', resultado: ResultadoDoDocumentoCodigo.ACEITO, itensDoEdital: [] },
   ],
-  marcacoes: [{ chave: 'legivel', resposta: 'NAO_ATENDIDO' }],
+  marcacoes: [{ chave: 'legivel', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO }],
   registradoEm: '2027-02-05T12:00:00Z',
   registradoPor: { designacaoId: 'd1', nome: 'Pessoa Exemplo' },
 };

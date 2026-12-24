@@ -1,4 +1,4 @@
-import type { ParecerVigenteDto } from '@uniplus/shared-data/selecao';
+import { ResultadoDaAnaliseCodigo, type ParecerVigenteDto } from '@uniplus/shared-data/selecao';
 import type { ProblemDetails, ProblemValidationError } from '@uniplus/shared-core/http';
 
 import type { DocumentoDoParecer } from './documento-do-parecer';
@@ -40,7 +40,8 @@ export function respostaDoAceite(
 export function respostaDoVigente(
   vigente: ParecerVigenteDto | null | undefined,
 ): RespostaDoAceite | null {
-  return vigente ? respostaDoAceite(vigente.itens, vigente.resultado === 'DEFERIDA') : null;
+  if (!vigente) return null;
+  return respostaDoAceite(vigente.itens, vigente.resultado === ResultadoDaAnaliseCodigo.DEFERIDA);
 }
 
 /** Sem resposta da API para as decisões em tela, o aceite só cabe com todos aceitos. */

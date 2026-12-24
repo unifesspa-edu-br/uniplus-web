@@ -1,3 +1,4 @@
+import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,7 @@ import {
   URL_DA_BANCA,
   abrir,
   abrirCom,
+  abrirComCorpos,
   assentar,
   botoes,
   cadastro,
@@ -125,7 +127,9 @@ describe('AnaliseDocumentalPage — assumir', () => {
 
     pedido.flush({}, { status: 201, statusText: 'Created' });
     await assentar(fixture);
-    await responder(fixture, http, [cadastro({ situacao: 'EM_ANALISE', atribuidaAMim: true })]);
+    await responder(fixture, http, [
+      cadastro({ situacao: SituacaoDoCadastroCodigo.EM_ANALISE, atribuidaAMim: true }),
+    ]);
 
     const anuncio = fixture.nativeElement.querySelector('ui-regiao-de-aviso');
     expect(anuncio.textContent).toContain(
@@ -154,8 +158,8 @@ describe('AnaliseDocumentalPage — assumir', () => {
   ])(
     'a confirmação cita a pessoa, a modalidade e a chamada: %o',
     async (chamada, modalidadeEChamada) => {
-      const dois = [cadastro({ chamada }), cadastro({ avaliacaoId: 'a2', chamada })];
-      const fixture = await abrirCom(http, dois);
+      const dois = [cadastro(), cadastro({ avaliacaoId: 'a2' })].map((c) => ({ ...c, chamada }));
+      const fixture = await abrirComCorpos(http, dois, resumo());
       await clicar(fixture, 'Assumir', 1);
 
       pedidoDeAssuncao(http).flush({}, { status: 201, statusText: 'Created' });

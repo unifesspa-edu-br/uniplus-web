@@ -12,6 +12,7 @@ import {
 } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { CadastrosDaBancaApi } from './cadastros-da-banca.api';
+import { SituacaoDoCadastroCodigo } from './cadastros-da-banca.contrato';
 import {
   cadastrosDaBancaRequest,
   designacoesEmExercicioRequest,
@@ -38,7 +39,7 @@ describe('leituras dos cadastros da banca', () => {
 
   it('a lista envia só os filtros escolhidos, com o cursor da navegação', () => {
     const filtro = {
-      situacao: 'DISPONIVEL',
+      situacao: SituacaoDoCadastroCodigo.DISPONIVEL,
       modalidade: 'AC',
       chamadaId: 'c',
       atribuidaAMim: true,

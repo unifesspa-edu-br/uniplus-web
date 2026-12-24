@@ -68,12 +68,11 @@ describe('página do cadastro', () => {
   });
 
   it('sem o número da chamada na resposta, diz que ele não foi informado', async () => {
-    const semNumero = () => cadastroAberto({ chamada: { id: 'c1' } });
-    tela = new TelaDoCadastro(CadastroDaBancaPage, semNumero, [
+    tela = new TelaDoCadastro(CadastroDaBancaPage, cadastroAberto, [
       { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
     ]);
 
-    await tela.abrir();
+    await tela.abrirComCorpo({ ...cadastroAberto(), chamada: { id: 'c1' } });
 
     expect(tela.texto()).toContain('Não informada');
     expect(tela.texto()).not.toContain('undefined');
@@ -105,7 +104,13 @@ describe('página do cadastro', () => {
       codigo: 'FAMILIA',
       titulo,
       itens: [],
-      grupos: [{ codigo: 'G', rotulo: 'Pessoas', ocorrencias: [{ id: 'm', itens: [] }] }],
+      grupos: [
+        {
+          codigo: 'G',
+          rotulo: 'Pessoas',
+          ocorrencias: [{ id: 'm', titulo: 'Integrante 1', itens: [] }],
+        },
+      ],
     });
     const comDuas = () =>
       cadastroAberto({

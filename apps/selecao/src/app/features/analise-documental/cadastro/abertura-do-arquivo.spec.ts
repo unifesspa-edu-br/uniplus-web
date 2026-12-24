@@ -84,7 +84,7 @@ describe('abertura dos arquivos do cadastro', () => {
     const outro = { ...ARQUIVO, formato: { codigo: 'DOCX', rotulo: 'DOCX' } };
     TestBed.resetTestingModule();
     tela = new CadastroNaTela();
-    await tela.abrir(cadastroAberto({ itens: [item({ arquivos: [outro] })] }));
+    await tela.abrirComCorpo({ ...cadastroAberto(), itens: [{ ...item(), arquivos: [outro] }] });
 
     expect(() => tela.botao(NOME)).toThrow();
     expect(tela.botao(BAIXAR)).toBeTruthy();

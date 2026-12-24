@@ -1,3 +1,8 @@
+import {
+  ModoDeDeliberacao,
+  PapelDaBancaCodigo,
+  type BancaDeAvaliacaoDto,
+} from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -28,7 +33,15 @@ vi.mock('./saida-com-texto-nao-enviado.guard', () => ({
 const saidaPermitida = vi.hoisted(() => vi.fn(() => true));
 
 const URL = '/processo-seletivo/abc/fases/f/etapas/e/bancas/b/analise-documental';
-const BANCA = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
+const BANCA: BancaDeAvaliacaoDto = {
+  faseId: 'f',
+  etapaId: 'e',
+  bancaId: 'b',
+  nome: 'Banca',
+  podeConduzir: false,
+  papel: PapelDaBancaCodigo.AVALIA_O_MERITO,
+  modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
+};
 
 describe('rota da análise documental', () => {
   beforeEach(() => {

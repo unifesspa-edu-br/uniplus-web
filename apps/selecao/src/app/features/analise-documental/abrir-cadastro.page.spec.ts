@@ -1,3 +1,4 @@
+import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,8 +26,12 @@ describe('AnaliseDocumentalPage — abrir o cadastro', () => {
 
   const LISTA = [
     cadastro(),
-    cadastro({ avaliacaoId: 'a2', situacao: 'EM_ANALISE', atribuidaAMim: true }),
-    cadastro({ avaliacaoId: 'a3', situacao: 'EM_ANALISE' }),
+    cadastro({
+      avaliacaoId: 'a2',
+      situacao: SituacaoDoCadastroCodigo.EM_ANALISE,
+      atribuidaAMim: true,
+    }),
+    cadastro({ avaliacaoId: 'a3', situacao: SituacaoDoCadastroCodigo.EM_ANALISE }),
   ];
 
   it('quem avalia abre só o cadastro que está com ele', async () => {

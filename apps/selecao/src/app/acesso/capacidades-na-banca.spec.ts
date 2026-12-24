@@ -1,3 +1,8 @@
+import {
+  ModoDeDeliberacao,
+  PapelDaBancaCodigo,
+  type BancaDeAvaliacaoDto,
+} from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import {
   CapacidadesNaBanca,
@@ -9,6 +14,16 @@ import {
   podeEntrarNasNotasDoEnem,
   podeResolverConflitoDoInep,
 } from './capacidades-na-banca';
+
+const BANCA_DE_AVALIACAO: BancaDeAvaliacaoDto = {
+  faseId: 'f',
+  etapaId: 'e',
+  bancaId: 'b',
+  nome: 'Banca',
+  podeConduzir: false,
+  papel: PapelDaBancaCodigo.AVALIA_O_MERITO,
+  modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
+};
 
 const com = (campos: Partial<CapacidadesNaBanca>): CapacidadesNaBanca => ({
   ...SEM_CAPACIDADES,
@@ -57,11 +72,11 @@ describe('regras das capacidades na banca', () => {
   });
 
   it('a análise documental exige ao menos uma banca de avaliação', () => {
-    const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
+    const banca = BANCA_DE_AVALIACAO;
 
     expect(podeAnalisarDocumentos(SEM_CAPACIDADES)).toBe(false);
     expect(podeAnalisarDocumentos(com({ bancasDeAvaliacao: [banca] }))).toBe(true);
-    const queVota = { ...banca, modoDeDeliberacao: 'COLEGIADA_COM_VOTACAO' } as const;
+    const queVota = { ...banca, modoDeDeliberacao: ModoDeDeliberacao.COLEGIADA_COM_VOTACAO };
     expect(podeAnalisarDocumentos(com({ bancasDeAvaliacao: [queVota] }))).toBe(false);
   });
 
@@ -69,7 +84,7 @@ describe('regras das capacidades na banca', () => {
     'só reconhece a banca de avaliação quando confere %s da rota',
     (campo) => {
       const local = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
-      const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca', podeConduzir: false };
+      const banca = BANCA_DE_AVALIACAO;
       const capacidades = com({ bancasDeAvaliacao: [banca] });
 
       expect(bancaDeAvaliacao(capacidades, local)).toEqual(banca);

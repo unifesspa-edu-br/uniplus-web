@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
+  ResultadoDaAnaliseCodigo,
   ResultadoDoDocumentoCodigo,
   type ItemDeConferenciaDto,
   type ItemDoParecerRegistradoDto,
@@ -29,9 +30,10 @@ export class ParecerRegistradoComponent {
   readonly motivos = input.required<readonly MotivoOferecidoABancaDto[]>();
   readonly conferencia = input.required<readonly ItemDeConferenciaDto[]>();
   readonly documentos = input.required<readonly DocumentoDoCadastro[]>();
+  protected readonly codigo = ResultadoDoDocumentoCodigo;
 
   protected readonly resultado = computed(() =>
-    this.parecer().resultado === 'DEFERIDA' ? 'Deferida' : 'Indeferida',
+    this.parecer().resultado === ResultadoDaAnaliseCodigo.DEFERIDA ? 'Deferida' : 'Indeferida',
   );
   protected readonly registradoEm = computed(() =>
     formatarDataBr(this.parecer().registradoEm, 'datetime'),
@@ -52,7 +54,7 @@ export class ParecerRegistradoComponent {
     })),
   );
 
-  protected motivo(motivoId: string | undefined): string | null {
+  protected motivo(motivoId: string | null | undefined): string | null {
     const motivo = this.motivos().find((item) => item.motivoDeDecisaoId === motivoId);
     return motivo?.descricao ?? null;
   }

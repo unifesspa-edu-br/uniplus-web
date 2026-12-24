@@ -1,12 +1,22 @@
+import {
+  RespostaDaConferenciaCodigo,
+  SituacaoDoCadastroCodigo,
+} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { PARECER, ParecerNaTela, cadastroAberto } from './parecer.testing';
 
 const CONCLUIDO = cadastroAberto({
-  situacao: 'CONCLUIDA',
+  situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
   atribuidaAMim: false,
   parecerVigente: PARECER,
-  itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível', resposta: 'NAO_ATENDIDO' }],
+  itensDeConferencia: [
+    {
+      chave: 'legivel',
+      texto: 'Arquivo legível',
+      resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO,
+    },
+  ],
 });
 
 describe('parecer registrado', () => {

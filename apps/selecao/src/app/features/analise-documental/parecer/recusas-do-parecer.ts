@@ -113,7 +113,7 @@ function estaEmTela(destino: Destino, tela: CamposEmTela): boolean {
 function textoDaCausa(causa: ProblemValidationError, enviado: PedidoDeParecerDto): string {
   const [, posicao, campo, item] = CAMPO_DE_DOCUMENTO.exec(causa.field ?? '') ?? [];
   if (campo !== 'itensDoEdital' || item === undefined) return causa.message;
-  const recusado = enviado.itens[Number(posicao)]?.itensDoEdital[Number(item)];
+  const recusado = enviado.itens[Number(posicao)]?.itensDoEdital?.[Number(item)];
   return recusado ? `${recusado}: ${causa.message}` : causa.message;
 }
 

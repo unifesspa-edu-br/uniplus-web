@@ -105,7 +105,7 @@ test.describe('Cadastros da banca: lista e filtros', () => {
 });
 
 test.describe('Cadastros da banca: chamada sem número e sem a data de início', () => {
-  const SEM_NUMERO = { id: 'c1', permiteAssumir: true, limite: 5 } as typeof CHAMADA_1;
+  const SEM_NUMERO = { id: 'c1', permiteAssumir: true, limite: 5 };
 
   test('mostra a lista sem número da chamada e permite assumir', async ({ page }) => {
     const cadastros = [cadastroSemNumeroDaChamada(1)];

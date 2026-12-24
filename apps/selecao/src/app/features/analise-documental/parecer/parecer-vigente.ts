@@ -36,7 +36,7 @@ export interface DivergenciasDoParecer {
 }
 
 /** O motivo que já não é oferecido fica em branco, para a pessoa escolher outro. */
-function motivoOferecido(cadastro: CadastroAbertoDto, id: string | undefined): string {
+function motivoOferecido(cadastro: CadastroAbertoDto, id: string | null | undefined): string {
   const oferecido = cadastro.motivosDeDecisao.some((motivo) => motivo.motivoDeDecisaoId === id);
   return id && oferecido ? id : '';
 }
@@ -117,7 +117,7 @@ function divergenciasDasDecisoes(
   };
 }
 
-function perdeuMotivo(cadastro: CadastroAbertoDto, id: string | undefined): boolean {
+function perdeuMotivo(cadastro: CadastroAbertoDto, id: string | null | undefined): boolean {
   return !!id && motivoOferecido(cadastro, id) === '';
 }
 

@@ -15,6 +15,10 @@ import {
   type CadastroAbertoDto,
   type ItemDoCadastroDto,
   type MotivoOferecidoABancaDto,
+  SituacaoDoCadastroCodigo,
+  SituacaoDaEntregaCodigo,
+  TipoMotivoDeDecisaoCodigo,
+  FormatoPermitidoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { esperarUmTurno } from '@uniplus/shared-testing';
 
@@ -27,7 +31,7 @@ export const LOCAL = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' 
 export function motivo(id: string, sentido: SentidoDoMotivoCodigo): MotivoOferecidoABancaDto {
   return {
     motivoDeDecisaoId: id,
-    tipo: { codigo: 'T', rotulo: 'Análise documental' },
+    tipo: { codigo: TipoMotivoDeDecisaoCodigo.ANALISE_DOCUMENTAL, rotulo: 'Análise documental' },
     codigo: id.toUpperCase(),
     descricao: `Motivo ${id}`,
     sentido: { codigo: sentido, rotulo: sentido },
@@ -37,16 +41,19 @@ export function motivo(id: string, sentido: SentidoDoMotivoCodigo): MotivoOferec
 export const ARQUIVO: ArquivoDoDocumentoDto = {
   arquivoId: 'q1',
   rotulo: 'Arquivo 1',
-  formato: { codigo: 'PDF', rotulo: 'PDF' },
+  formato: { codigo: FormatoPermitidoCodigo.PDF, rotulo: 'PDF' },
   tamanhoBytes: 482_113,
 };
 
 const ITEM: ItemDoCadastroDto = {
   itemId: 'i1',
   exigencia: { id: 'x1', nome: 'Comprovante de renda' },
+  formularioCodigo: 'F',
   obrigatoria: true,
   dispensada: false,
-  situacao: { codigo: 'ENTREGUE', rotulo: 'Entregue' },
+  indefinida: false,
+  soParaConferir: false,
+  situacao: { codigo: SituacaoDaEntregaCodigo.ENTREGUE, rotulo: 'Entregue' },
   arquivos: [ARQUIVO],
 };
 
@@ -68,11 +75,13 @@ const CADASTRO: CadastroAbertoDto = {
   nome: 'Pessoa Candidata 1',
   modalidade: { codigo: 'AC', nome: 'Ampla concorrência' },
   chamada: { id: 'c1', numero: 1 },
-  situacao: 'EM_ANALISE',
+  situacao: SituacaoDoCadastroCodigo.EM_ANALISE,
   atribuidaAMim: true,
   enviadoEm: '2027-02-03T14:20:00Z',
   itens: [RENDA, IDENTIDADE],
   dadosDeclarados: [],
+  dadosCalculados: [],
+  impedimentosDoParecer: [],
   motivosDeDecisao: [
     motivo('favoravel', SentidoDoMotivoCodigo.FAVORAVEL),
     motivo('ilegivel', SentidoDoMotivoCodigo.DESFAVORAVEL),
@@ -193,6 +202,13 @@ export class TelaDoCadastro<T> {
   async escolher(campo: HTMLSelectElement, valor: string): Promise<void> {
     campo.value = valor;
     campo.dispatchEvent(new Event('change'));
+    await this.assentar();
+  }
+
+  /** Lê um corpo que o tipo do contrato não admite, como o de uma resposta incompleta. */
+  async abrirComCorpo(corpo: object): Promise<void> {
+    await this.assentar();
+    this.pedidoDoCadastro().flush(corpo, { headers: { ETag: '"1"' } });
     await this.assentar();
   }
 

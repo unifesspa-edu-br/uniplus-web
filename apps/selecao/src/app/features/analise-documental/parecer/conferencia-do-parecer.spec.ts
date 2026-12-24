@@ -1,4 +1,8 @@
-import type { CadastroAbertoDto } from '@uniplus/shared-data/selecao';
+import {
+  type CadastroAbertoDto,
+  SituacaoDoCadastroCodigo,
+  RespostaDaConferenciaCodigo,
+} from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { PARECER, ParecerNaTela, cadastroAberto } from './parecer.testing';
@@ -7,7 +11,7 @@ const CRIADO = { status: 201, statusText: 'Created' };
 
 const DOIS_ITENS: Partial<CadastroAbertoDto> = {
   itensDeConferencia: [
-    { chave: 'legivel', texto: 'Arquivo legível', resposta: 'ATENDIDO' },
+    { chave: 'legivel', texto: 'Arquivo legível', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
     { chave: 'assinado', texto: 'Arquivo assinado' },
   ],
 };
@@ -42,16 +46,16 @@ describe('lista de conferência no parecer', () => {
 
     const pedido = tela.pedidoDoParecer();
     expect(pedido.request.body.marcacoes).toEqual([
-      { chave: 'legivel', resposta: 'ATENDIDO' },
-      { chave: 'assinado', resposta: 'NAO_ATENDIDO' },
+      { chave: 'legivel', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+      { chave: 'assinado', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO },
     ]);
-    pedido.flush({ situacao: 'CONCLUIDA' }, CRIADO);
+    pedido.flush({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }, CRIADO);
     await tela.assentar();
-    const lidas = ['ATENDIDO', 'NAO_ATENDIDO'] as const;
+    const lidas = [RespostaDaConferenciaCodigo.ATENDIDO, RespostaDaConferenciaCodigo.NAO_ATENDIDO];
     const itens = DOIS_ITENS.itensDeConferencia ?? [];
     await tela.responder(
       cadastroAberto({
-        situacao: 'CONCLUIDA',
+        situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
         podeRegistrarParecer: true,
         parecerVigente: PARECER,
         itensDeConferencia: itens.map((item, indice) => ({ ...item, resposta: lidas[indice] })),
@@ -63,13 +67,13 @@ describe('lista de conferência no parecer', () => {
 
   it('a resposta lida do item vale sobre a do parecer vigente, inclusive no item sem resposta', async () => {
     const marcacoes = [
-      { chave: 'legivel', resposta: 'NAO_ATENDIDO' as const },
-      { chave: 'assinado', resposta: 'ATENDIDO' as const },
+      { chave: 'legivel', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO },
+      { chave: 'assinado', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
     ];
     await tela.abrir(
       cadastroAberto({
         ...DOIS_ITENS,
-        situacao: 'CONCLUIDA',
+        situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
         parecerVigente: { ...PARECER, marcacoes },
       }),
     );
@@ -82,7 +86,7 @@ describe('lista de conferência no parecer', () => {
     const itens = Array.from({ length: 200 }, (_, indice) => ({
       chave: `c${indice + 1}`,
       texto: `Item ${indice + 1}`,
-      resposta: indice < 197 ? ('ATENDIDO' as const) : undefined,
+      resposta: indice < 197 ? RespostaDaConferenciaCodigo.ATENDIDO : undefined,
     }));
     await tela.abrir(cadastroAberto({ itensDeConferencia: itens }));
     await tela.aceitarTudo();
