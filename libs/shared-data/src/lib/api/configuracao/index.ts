@@ -259,6 +259,15 @@ export type {
   FormularioPortavel,
 } from './avaliacoes-de-formulario.api';
 
+export * from './listas-de-conferencia';
+export type {
+  CriarListaDeConferenciaCommand,
+  EdicaoDaListaDeConferenciaInput,
+  ItemDaListaDeConferenciaInput,
+  ItemDaListaDeConferenciaView,
+  ListaDeConferenciaView,
+} from './listas-de-conferencia.api';
+
 export { ModelosFormularioApi } from './modelos-formulario.api';
 export type {
   ConteudoDoModeloInput,
