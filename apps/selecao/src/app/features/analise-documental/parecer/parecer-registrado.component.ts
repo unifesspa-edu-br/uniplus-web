@@ -11,7 +11,7 @@ import { ValorEmConsultaComponent } from '@uniplus/shared-ui/components';
 import { formatarDataBr } from '@uniplus/shared-utils';
 
 import type { DocumentoDoCadastro } from '../cadastro/documento-do-cadastro';
-import { ROTULO_DA_RESPOSTA } from '../cadastro/conferencia';
+import { marcacoesPorExtenso } from '../cadastro/conferencia';
 
 const DOCUMENTO_FORA_DA_LISTA = 'Documento que não está mais no cadastro';
 
@@ -53,11 +53,7 @@ export class ParecerRegistradoComponent {
         ],
   );
   protected readonly marcacoes = computed(() =>
-    this.parecer().marcacoes.map(({ chave, resposta }) => ({
-      chave,
-      item: this.conferencia().find((item) => item.chave === chave)?.texto ?? 'Item de conferência',
-      resposta: ROTULO_DA_RESPOSTA[resposta],
-    })),
+    marcacoesPorExtenso(this.parecer().marcacoes, this.conferencia()),
   );
 
   protected motivo(motivoId: string | null | undefined): string | null {
