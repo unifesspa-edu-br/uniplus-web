@@ -75,17 +75,26 @@ function esperarResposta(pagina: Page, caminho: string): Promise<Response> {
   );
 }
 
-async function esperarItens(
-  lista: Locator,
-  itens: { id: string }[],
-  caminho: string,
-): Promise<void> {
+interface ItemDaLista {
+  readonly id: string;
+  readonly nome: string | null;
+}
+
+/** Pelo nome e pelo destino: a linha do processo leva a ele também pelo próprio nome. */
+function linkDoItem(lista: Locator, item: ItemDaLista, caminho: string): Locator {
+  const rascunho = caminho === rascunhos;
+  const nome = rascunho ? (item.nome ?? 'Sem nome') : `Abrir ${item.nome}`;
+  const prefixo = rascunho ? '/processo-seletivo/rascunhos' : '/processo-seletivo';
+  return lista
+    .getByRole('link', { name: nome, exact: true })
+    .and(lista.page().locator(`a[href="${prefixo}/${item.id}"]`));
+}
+
+async function esperarItens(lista: Locator, itens: ItemDaLista[], caminho: string): Promise<void> {
   await expect(lista).toBeVisible();
   if (caminho === rascunhos) await expect(lista).toHaveAttribute('aria-busy', 'false');
   await expect(lista.locator('tbody tr')).toHaveCount(itens.length);
-  const prefixo = caminho === rascunhos ? '/processo-seletivo/rascunhos' : '/processo-seletivo';
-  for (const item of itens)
-    await expect(lista.locator(`a[href="${prefixo}/${item.id}"]`)).toHaveCount(1);
+  for (const item of itens) await expect(linkDoItem(lista, item, caminho)).toHaveCount(1);
 }
 
 async function esperarPagina(
@@ -94,7 +103,7 @@ async function esperarPagina(
   caminho: string,
 ): Promise<boolean> {
   expect(resposta.status()).toBe(200);
-  const itens = (await resposta.json()) as { id: string }[];
+  const itens = (await resposta.json()) as ItemDaLista[];
   if (caminho === rascunhos && itens.length === 0) {
     await expect(lista).toHaveCount(0);
     return false;
