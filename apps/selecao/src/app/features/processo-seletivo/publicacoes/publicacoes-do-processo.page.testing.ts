@@ -88,6 +88,7 @@ export function ato(id: string, sobrescritas: Partial<AtoDoProcessoDto> = {}): A
 const ITEM_PADRAO: Omit<ProdutoPrevistoDto, 'id' | 'correcoes'> = {
   cicloNovoNaRetificacao: null,
   prazoDeRecurso: null,
+  decideClassificacao: false,
   tipoCodigo: 'RESULTADO_HOMOLOGACAO',
   tipoNome: 'Resultado da homologação',
   papel: {

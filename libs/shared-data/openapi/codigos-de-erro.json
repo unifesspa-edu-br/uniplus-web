@@ -5127,6 +5127,11 @@
       "titulo": "A pessoa já é titular de outra banca paralela"
     },
     {
+      "codigo": "uniplus.selecao.banca.titular_fora_da_banca_completa",
+      "status": 422,
+      "titulo": "O titular não participa da banca completa"
+    },
+    {
       "codigo": "uniplus.selecao.banca.titulares_fora_do_declarado",
       "status": 422,
       "titulo": "Os titulares não conferem com o declarado pela banca"
@@ -5270,6 +5275,61 @@
       "codigo": "uniplus.selecao.chave_local.invalida",
       "status": 422,
       "titulo": "A chave local é inválida"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.calculo_local_nao_previsto",
+      "status": 422,
+      "titulo": "O edital não prevê o cálculo da classificação pelo sistema"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.calculo_nao_encontrado",
+      "status": 404,
+      "titulo": "Cálculo da classificação não encontrado"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.causa_da_pendencia_invalida",
+      "status": 400,
+      "titulo": "A causa da pendência não foi informada ou não existe"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.curso_da_lista_de_espera_ausente",
+      "status": 422,
+      "titulo": "Há inscrição sem vaga e sem a indicação do curso da lista de espera"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.dado_de_desempate_ausente",
+      "status": 422,
+      "titulo": "Falta o dado que o critério de desempate compara"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.homologacao_das_inscricoes_sem_calculo",
+      "status": 422,
+      "titulo": "O sistema ainda não calcula a classificação depois da homologação das inscrições"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.inscricao_sem_modalidade",
+      "status": 422,
+      "titulo": "Há inscrição sem modalidade de concorrência em um curso escolhido"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.item_sem_decisao_de_classificacao",
+      "status": 422,
+      "titulo": "O item do edital não divulga o resultado da classificação"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.nota_da_etapa_ausente",
+      "status": 422,
+      "titulo": "Há inscrição sem nota em um curso escolhido"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.nota_diverge_dos_pesos_vigentes",
+      "status": 422,
+      "titulo": "Há nota calculada com pesos diferentes dos atuais"
+    },
+    {
+      "codigo": "uniplus.selecao.classificacao.regra_sem_calculo",
+      "status": 422,
+      "titulo": "O sistema não calcula uma regra declarada no edital"
     },
     {
       "codigo": "uniplus.selecao.condicao_gatilho.clausula_invalida",
@@ -7617,6 +7677,11 @@
       "titulo": "A escala de atendimento precisa de um nível que valha a pontuação inteira"
     },
     {
+      "codigo": "uniplus.selecao.notas_do_enem.arquivo_depois_da_publicacao",
+      "status": 422,
+      "titulo": "O resultado preliminar já foi publicado"
+    },
+    {
       "codigo": "uniplus.selecao.notas_do_enem.arquivo_fora_do_leiaute",
       "status": 422,
       "titulo": "O arquivo não confere com o leiaute escolhido"
@@ -7642,9 +7707,19 @@
       "titulo": "O conflito pertence a uma importação que já não vale para esta inscrição; consulte o conflito da importação vigente."
     },
     {
+      "codigo": "uniplus.selecao.notas_do_enem.conflito_do_inep_pendente",
+      "status": 422,
+      "titulo": "Há conflito do INEP sem decisão da banca"
+    },
+    {
       "codigo": "uniplus.selecao.notas_do_enem.conflito_nao_encontrado",
       "status": 404,
       "titulo": "O conflito não foi encontrado"
+    },
+    {
+      "codigo": "uniplus.selecao.notas_do_enem.consulta_do_inep_incompleta",
+      "status": 422,
+      "titulo": "A consulta ao INEP ainda não terminou"
     },
     {
       "codigo": "uniplus.selecao.notas_do_enem.edicao_nao_admitida",
@@ -7660,6 +7735,11 @@
       "codigo": "uniplus.selecao.notas_do_enem.envio_ao_inep_nao_encontrado",
       "status": 404,
       "titulo": "O envio ao INEP não foi encontrado"
+    },
+    {
+      "codigo": "uniplus.selecao.notas_do_enem.escolha_da_linha_depois_da_publicacao",
+      "status": 422,
+      "titulo": "A escolha da linha não pode mais mudar"
     },
     {
       "codigo": "uniplus.selecao.notas_do_enem.escolha_repetida",
@@ -7705,6 +7785,11 @@
       "codigo": "uniplus.selecao.notas_do_enem.linha_fora_do_conflito",
       "status": 422,
       "titulo": "A linha informada não é uma das linhas deste conflito avaliadas neste curso."
+    },
+    {
+      "codigo": "uniplus.selecao.notas_do_enem.linhas_do_inep_eliminadas",
+      "status": 422,
+      "titulo": "Há inscrição com todas as linhas do INEP eliminadas em um curso escolhido"
     },
     {
       "codigo": "uniplus.selecao.notas_do_enem.lote_nao_encontrado",
@@ -8075,6 +8160,11 @@
       "codigo": "uniplus.selecao.preenchimento_da_convocacao.rascunho_so_antes_do_envio",
       "status": 422,
       "titulo": "O formulário já foi enviado"
+    },
+    {
+      "codigo": "uniplus.selecao.preenchimento_das_vagas.alocacao_nao_combina_com_o_momento",
+      "status": 422,
+      "titulo": "A ordem de alocação e o momento do remanejamento não combinam"
     },
     {
       "codigo": "uniplus.selecao.preenchimento_das_vagas.codigo_de_modalidade_invalido",
@@ -9359,7 +9449,7 @@
     {
       "codigo": "uniplus.selecao.retificacao.alteracao_ainda_nao_aceita",
       "status": 422,
-      "titulo": "A retificação aceita mudanças no início e no fim de fases e etapas, mudança de fase de etapa que ainda não começou, retirada de fase e de etapa que ainda não começaram, pré-análise e público de etapa em fase não iniciada, inclusão e retirada de exigências de documento, inclusão de nova fase e de nova etapa com seus motivos, inclusão de bancas novas, retirada de banca sem designação de pessoa em fase ou etapa não iniciada, composição, modo de decisão, itens de conferência e declaração de impedimento de quem avaliou de bancas mantidas em fase não iniciada, modalidades da convocação atendidas por essas bancas, banca responsável de item de publicação prevista em fase não iniciada e sem publicação do item, lista de assinantes de fase, enquanto nenhum item atingido tiver sido publicado, inclusão de formulário ao fim, retirada de formulário facultativo e mudança de formulário facultativo para obrigatório, mudança da opção de enviar com o cadastro em análise em formulário de fase não concluída e declaração de manifestação de interesse quando não prevista, troca da ordem de remanejamento pela declaração do preenchimento das vagas e mudança do preenchimento das vagas já publicado enquanto nenhum resultado da classificação tiver sido publicado"
+      "titulo": "A retificação aceita mudanças no início e no fim de fases e etapas, mudança de fase de etapa que ainda não começou, retirada de fase e de etapa que ainda não começaram, pré-análise e público de etapa em fase não iniciada, inclusão e retirada de exigências de documento, inclusão de nova fase e de nova etapa com seus motivos, inclusão de bancas novas, retirada de banca sem designação de pessoa em fase ou etapa não iniciada, composição, modo de decisão, itens de conferência e declaração de impedimento de quem avaliou de bancas mantidas em fase não iniciada, modalidades da convocação atendidas por essas bancas, banca responsável de item de publicação prevista em fase não iniciada e sem publicação do item, lista de assinantes de fase, enquanto nenhum item atingido tiver sido publicado, inclusão de formulário ao fim, retirada de formulário facultativo e mudança de formulário facultativo para obrigatório, mudança da opção de enviar com o cadastro em análise em formulário de fase não concluída e declaração de manifestação de interesse quando não prevista, troca da ordem de remanejamento pela declaração do preenchimento das vagas e mudança do preenchimento das vagas já publicado e da versão da regra de ordem de alocação enquanto nenhum resultado da classificação tiver sido publicado"
     },
     {
       "codigo": "uniplus.selecao.retificacao.banca_com_ato_praticado_nao_sai",
@@ -9435,6 +9525,11 @@
       "codigo": "uniplus.selecao.retificacao.item_executado_com_assinatura_alterada",
       "status": 422,
       "titulo": "A lista de assinantes não muda depois que um item atingido foi publicado"
+    },
+    {
+      "codigo": "uniplus.selecao.retificacao.ordem_de_alocacao_com_resultado_da_classificacao_nao_muda",
+      "status": 422,
+      "titulo": "A ordem de alocação não muda depois que o resultado da classificação foi publicado"
     },
     {
       "codigo": "uniplus.selecao.retificacao.periodo_de_isencao_encerrado_reaberto",

@@ -42,6 +42,7 @@ function item(id: string, sobrescritas: Partial<ProdutoPrevistoDto> = {}): Produ
   return {
     cicloNovoNaRetificacao: null,
     prazoDeRecurso: null,
+    decideClassificacao: false,
     id,
     tipoCodigo: 'RESULTADO_HOMOLOGACAO',
     tipoNome: 'Resultado da homologação',
