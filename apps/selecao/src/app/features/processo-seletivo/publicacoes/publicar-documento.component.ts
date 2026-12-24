@@ -24,6 +24,7 @@ import {
   comChave,
   type RespostaDoComando,
   SignedUploadClient,
+  motivoDaRecusa,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
@@ -324,7 +325,7 @@ export class PublicarDocumentoComponent {
 
   private mostrarRecusa(problema: ProblemDetails, inconclusiva: boolean): void {
     const recusa = distribuirRecusaDaPublicacao(problema, {
-      motivo: this.problemI18n.resolve(problema).title,
+      motivo: motivoDaRecusa(problema),
       exigencias: this.exigencias(),
       inconclusiva,
     });

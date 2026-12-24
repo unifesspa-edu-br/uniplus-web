@@ -6,8 +6,20 @@ import {
   ROTA_ATOS,
   item,
   previstos,
+  recusaDaApi,
   tick,
 } from './publicacoes-do-processo.page.testing';
+
+const ITENS_NAO_ENCONTRADOS = recusaDaApi(
+  404,
+  'uniplus.selecao.processo_seletivo.nao_encontrado',
+  'As publicações previstas deste processo não foram encontradas.',
+);
+const ATOS_NAO_ENCONTRADOS = recusaDaApi(
+  404,
+  'uniplus.selecao.processo_seletivo.nao_encontrado',
+  'Os documentos publicados deste processo não foram encontrados.',
+);
 
 describe('PublicacoesDoProcessoPage — falhas de leitura', () => {
   let pagina: PaginaDePublicacoes;
@@ -17,6 +29,24 @@ describe('PublicacoesDoProcessoPage — falhas de leitura', () => {
   });
 
   afterEach(() => pagina.controller.verify());
+
+  const contagemDeDocumentos = () => pagina.host.querySelector('.list-count');
+
+  it('mostra as duas recusas, e não listas vazias, a quem não alcança nenhuma leitura', async () => {
+    await pagina.abrirComRecusa({ itens: ITENS_NAO_ENCONTRADOS, atos: ATOS_NAO_ENCONTRADOS });
+
+    expect(pagina.host.textContent).toContain(ITENS_NAO_ENCONTRADOS.body.detail);
+    expect(pagina.host.textContent).toContain(ATOS_NAO_ENCONTRADOS.body.detail);
+    expect(pagina.host.querySelector('ui-empty-state')).toBeNull();
+    expect(contagemDeDocumentos()).toBeNull();
+  });
+
+  it('com a lista de atos lida e vazia, mostra a contagem zero e o aviso de lista vazia', async () => {
+    await pagina.abrirComRecusa({});
+
+    expect(contagemDeDocumentos()?.textContent?.trim()).toBe('0');
+    expect(pagina.host.textContent).toContain('Nenhum documento publicado');
+  });
 
   it('a falha do catálogo de tipos oferece tentar de novo e relê só os tipos', async () => {
     await pagina.abrirPublicadoComFalhaEm('tipos');

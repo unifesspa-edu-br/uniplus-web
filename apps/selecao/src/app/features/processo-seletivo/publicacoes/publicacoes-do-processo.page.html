@@ -101,16 +101,16 @@
 </section>
 
 <section class="panel" aria-labelledby="pub-page-atos-titulo">
+  @let atos = publicacoes.atos();
   <div class="panel-head">
     <div class="panel-head__title">
       <h2 id="pub-page-atos-titulo" tabindex="-1">Documentos publicados</h2>
-      <span class="list-count" aria-label="Documentos publicados">
-        {{ publicacoes.listaDeAtos().length }}
-      </span>
+      @if (atos.estado === 'lido') {
+      <span class="list-count" aria-label="Documentos publicados">{{ atos.dados.length }}</span>
+      }
     </div>
   </div>
 
-  @let atos = publicacoes.atos();
   <ui-falha-de-leitura
     titulo="Não foi possível carregar os documentos"
     [leitura]="leituraDosAtos"
