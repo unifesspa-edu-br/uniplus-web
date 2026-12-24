@@ -63,7 +63,6 @@ describe('pedidosPorFormulario', () => {
         {
           pessoa: 'Maria Marli',
           justificativa: { motivo: 'Documento ilegível', explicacao: umItem().explicacao },
-          comprovante: null,
         },
       ],
     });
@@ -112,7 +111,7 @@ describe('pedidosPorFormulario', () => {
   it.each([Codigo.ABERTO, Codigo.ALTERADO_NO_FORMULARIO])(
     'com um item %s, leva ao formulário daquela convocação',
     (codigo) => {
-      const itens = [itemEm(Codigo.REENVIADO), itemEm(codigo, { itemDoPedidoId: 'item-2' })];
+      const itens = [itemEm(Codigo.PRAZO_ENCERRADO), itemEm(codigo, { itemDoPedidoId: 'item-2' })];
 
       expect(agrupar(umPedido({ itens }))[0].link).toEqual({
         nome: 'Abrir o formulário: Habilitação',
@@ -121,33 +120,17 @@ describe('pedidosPorFormulario', () => {
     },
   );
 
-  it.each([
-    Codigo.EM_VERIFICACAO,
-    Codigo.REENVIADO,
-    Codigo.PRAZO_ENCERRADO,
-    Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO,
-    'SITUACAO_NOVA' as Codigo,
-  ])('só com item %s, não leva ao formulário', (codigo) => {
-    expect(agrupar(umPedido({ itens: [itemEm(codigo)] }))[0].link).toBeNull();
-  });
+  it.each([Codigo.PRAZO_ENCERRADO, Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO, 'SITUACAO_NOVA' as Codigo])(
+    'só com item %s, não leva ao formulário',
+    (codigo) => {
+      expect(agrupar(umPedido({ itens: [itemEm(codigo)] }))[0].link).toBeNull();
+    },
+  );
 
-  it('o item reenviado com número leva ao comprovante, com nome que o distingue', () => {
-    const pessoa = { ocorrenciaId: 'membro-1', rotulo: 'Maria Marli' };
-    const reenviado = itemEm(Codigo.REENVIADO, { numeroDoComprovante: 2, pessoa });
+  it('o pedido sem fim de prazo não traz data', () => {
+    const [pedido] = agrupar(umPedido({ fimDoPrazo: undefined }))[0].pedidos;
 
-    const [item] = agrupar(umPedido({ itens: [reenviado] }))[0].pedidos[0].itens;
-
-    expect(item.comprovante).toEqual({
-      nome: 'Ver comprovante 2: Comprovante de residência, Maria Marli',
-      rota: [...ROTA_DOS_FORMULARIOS, 'HABILITACAO', 'comprovantes', '2'],
-    });
-  });
-
-  it.each([
-    ['reenviado sem número', itemEm(Codigo.REENVIADO)],
-    ['em verificação com número', itemEm(Codigo.EM_VERIFICACAO, { numeroDoComprovante: 2 })],
-  ])('o item %s não leva a comprovante', (_, item) => {
-    expect(agrupar(umPedido({ itens: [item] }))[0].pedidos[0].itens[0].comprovante).toBeNull();
+    expect(pedido.fimDoPrazo).toBeNull();
   });
 });
 

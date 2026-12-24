@@ -59,7 +59,7 @@ describe('LeituraDosPedidos', () => {
     leitura.abrir(CONVOCACAO_DOS_PEDIDOS);
     pedidoDaLeitura().flush(umaConferencia(pedidos));
   };
-  const fins = (): string[] => {
+  const fins = (): (string | null)[] => {
     const estado = leitura.estado();
     if (estado.tipo !== 'pronto') return [];
     return estado.formularios.flatMap((f) => f.pedidos.map((p) => p.fimDoPrazo));

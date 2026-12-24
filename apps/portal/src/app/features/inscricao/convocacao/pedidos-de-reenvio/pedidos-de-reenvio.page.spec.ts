@@ -39,7 +39,7 @@ const PEDIDOS = [
     pedidoId: 'pedido-2',
     formularioCodigo: 'SOCIOECONOMICO',
     formularioTitulo: 'Dados socioeconômicos',
-    itens: [itemEm(Codigo.REENVIADO, { numeroDoComprovante: 2, nome: 'Renda da família' })],
+    itens: [itemEm(Codigo.PRAZO_ENCERRADO, { nome: 'Renda da família' })],
   }),
 ];
 
@@ -223,7 +223,7 @@ describe('PedidosDeReenvioPage', () => {
     expect(tela.querySelector('img')).toBeNull();
   });
 
-  it('leva ao formulário que tem item em aberto e ao comprovante do reenviado', async () => {
+  it('leva só ao formulário que tem item em aberto', async () => {
     await receber(...PEDIDOS);
     const formularios = `/inscricao/${PEDIDO.processoSeletivoId}/convocacoes/${PEDIDO.convocacaoId}/formularios`;
 
@@ -231,9 +231,6 @@ describe('PedidosDeReenvioPage', () => {
       `${formularios}/HABILITACAO`,
     );
     expect(link('Abrir o formulário: Dados socioeconômicos')).toBeUndefined();
-    expect(link('Ver comprovante 2: Renda da família')?.getAttribute('href')).toBe(
-      `${formularios}/SOCIOECONOMICO/comprovantes/2`,
-    );
   });
 
   it('sem pedido, diz que não há itens, sem texto de abertura nem prazo a atualizar', async () => {

@@ -11,7 +11,9 @@ import type { PedidoNaTela } from './pedidos-por-formulario';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h3 class="pedido__titulo">Pedido de {{ pedido().pedidoEm }}</h3>
-    <p class="pedido__prazo">Fim do prazo: {{ pedido().fimDoPrazo }}.</p>
+    @if (pedido().fimDoPrazo; as fim) {
+      <p class="pedido__prazo">Fim do prazo: {{ fim }}.</p>
+    }
     <ul class="pedido__itens" role="list">
       @for (item of pedido().itens; track item.itemDoPedidoId) {
         <li class="pedido__item"><ptl-item-pedido [item]="item" /></li>
