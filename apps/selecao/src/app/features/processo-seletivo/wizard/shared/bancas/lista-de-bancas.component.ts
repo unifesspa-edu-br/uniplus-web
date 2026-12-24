@@ -10,11 +10,10 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { idsDeDescricao } from '@uniplus/shared-utils';
+import { idsDeDescricao, novaChave } from '@uniplus/shared-utils';
 
 import type { BancaDeclarada } from '../../modelos/banca.models';
 import { bloqueioComMotivo } from '../bloqueio-com-motivo';
-import { novaChave } from '../chaves/chave-local';
 import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';

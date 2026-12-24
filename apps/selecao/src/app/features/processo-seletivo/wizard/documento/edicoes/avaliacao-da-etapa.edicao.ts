@@ -5,7 +5,7 @@ import type {
   DocumentoDaConfiguracaoNivelDeAtendimento,
 } from '@uniplus/shared-data/selecao';
 
-import { novaChave } from '../../shared/chaves/chave-local';
+import { novaChave } from '@uniplus/shared-utils';
 import { chavesTomadas, type ReservasDeChaves } from '../chaves-tomadas';
 import { decimalQueVale, fracaoQueVale, textoQueVale } from '../valor-que-vale';
 import { naEtapa } from './na-etapa';

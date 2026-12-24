@@ -3,10 +3,9 @@ import type {
   DocumentoDaConfiguracaoExigencia,
 } from '@uniplus/shared-data/selecao';
 
-import { basesLegaisParaEnvio } from '@uniplus/shared-utils';
+import { basesLegaisParaEnvio, novaChave } from '@uniplus/shared-utils';
 
 import type { ExigenciaDeDocumento, RegraDeComprovacao } from '../../modelos/exigencias.models';
-import { novaChave } from '../../shared/chaves/chave-local';
 import { documentosDe } from '../../shared/exigencias/consulta-das-exigencias';
 import { chavesTomadas, type ReservasDeChaves } from '../chaves-tomadas';
 import { comCampo, comCodigo, comLista } from '../edicoes/secao-do-documento';
