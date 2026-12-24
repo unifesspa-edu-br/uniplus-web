@@ -3,7 +3,7 @@
     <ui-select
       fieldLabel="Situação"
       placeholderText="Todas"
-      [choices]="situacoes"
+      [choices]="situacoes()"
       [formControl]="situacao"
       (escolhido)="escolherSituacao()"
     />
@@ -23,12 +23,14 @@
         (escolhido)="escolherChamada()"
       />
     }
-    <ui-select
-      fieldLabel="Cadastros"
-      placeholderText="Todos os cadastros"
-      [choices]="atribuicoes"
-      [formControl]="atribuicao"
-      (escolhido)="escolherAtribuicao()"
-    />
+    @if (seAssume()) {
+      <ui-select
+        fieldLabel="Cadastros"
+        placeholderText="Todos os cadastros"
+        [choices]="atribuicoes"
+        [formControl]="atribuicao"
+        (escolhido)="escolherAtribuicao()"
+      />
+    }
   </div>
 </ui-filter-bar>

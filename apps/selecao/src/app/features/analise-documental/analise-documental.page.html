@@ -58,13 +58,14 @@
   titulo="Não foi possível carregar as regras da banca"
   [leitura]="leituraDoResumo"
 />
-@if (estado.resumo(); as resumo) {
+@if (trabalho.seAssume && estado.resumo(); as resumo) {
 <sel-regras-da-banca [resumo]="resumo" />
 }
 <sel-busca-nos-cadastros #campoDeBusca [busca]="estado.busca" />
 <sel-filtros-dos-cadastros
   [filtro]="estado.filtro()"
   [resumo]="estado.resumo()"
+  [seAssume]="trabalho.seAssume"
   (filtroMudou)="filtrar($event)"
 />
 <button type="button" class="btn btn--secondary" (click)="estado.atualizar()">

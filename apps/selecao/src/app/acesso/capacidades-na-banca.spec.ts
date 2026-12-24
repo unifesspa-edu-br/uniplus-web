@@ -13,6 +13,7 @@ import {
   podeDecidirAHomologacao,
   podeEntrarNasNotasDoEnem,
   podeResolverConflitoDoInep,
+  podeVotarNaBanca,
 } from './capacidades-na-banca';
 
 const BANCA_DE_AVALIACAO: BancaDeAvaliacaoDto = {
@@ -78,6 +79,14 @@ describe('regras das capacidades na banca', () => {
     expect(podeAnalisarDocumentos(com({ bancasDeAvaliacao: [banca] }))).toBe(true);
     const queVota = { ...banca, modoDeDeliberacao: ModoDeDeliberacao.COLEGIADA_COM_VOTACAO };
     expect(podeAnalisarDocumentos(com({ bancasDeAvaliacao: [queVota] }))).toBe(false);
+  });
+
+  it('a votação exige uma banca que decide por votação', () => {
+    const modoDeDeliberacao = ModoDeDeliberacao.COLEGIADA_COM_VOTACAO;
+    const queVota = { ...BANCA_DE_AVALIACAO, modoDeDeliberacao };
+
+    expect(podeVotarNaBanca(com({ bancasDeAvaliacao: [queVota] }))).toBe(true);
+    expect(podeVotarNaBanca(com({ bancasDeAvaliacao: [BANCA_DE_AVALIACAO] }))).toBe(false);
   });
 
   it.each(['faseId', 'etapaId', 'bancaId'] as const)(

@@ -252,6 +252,7 @@ export class AnaliseDocumentalPage {
     const listaInteira = anterior === null && proximo === null;
     return (
       !this.estado.busca.ativa() &&
+      this.trabalho.seAssume &&
       listaInteira &&
       !temFiltro(this.estado.filtro()) &&
       nenhumDisponivel(this.estado.lista.itens())

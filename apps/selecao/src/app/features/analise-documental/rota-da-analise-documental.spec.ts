@@ -43,7 +43,13 @@ const BANCA: BancaDeAvaliacaoDto = {
   modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
 };
 
-describe('rota da análise documental', () => {
+const URL_DA_VOTACAO = URL.replace('analise-documental', 'votacao');
+const QUE_VOTA: BancaDeAvaliacaoDto = {
+  ...BANCA,
+  modoDeDeliberacao: ModoDeDeliberacao.COLEGIADA_COM_VOTACAO,
+};
+
+describe('rotas da banca de avaliação', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -77,6 +83,19 @@ describe('rota da análise documental', () => {
     await router.navigateByUrl(`${URL}/a1`);
 
     expect(router.url).toBe(destino);
+  });
+
+  it.each([
+    ['a lista da votação abre para a banca que vota', QUE_VOTA, URL_DA_VOTACAO, true],
+    ['a banca de análise não entra na votação', BANCA, URL_DA_VOTACAO, false],
+    ['a banca que vota não entra na análise documental', QUE_VOTA, URL, false],
+  ])('%s', async (_regra, banca, endereco, permitido) => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [banca] });
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl(endereco);
+
+    expect(router.url).toBe(permitido ? endereco : '/acesso-negado');
   });
 
   it('sair do cadastro aberto passa pela guarda do texto não enviado', async () => {

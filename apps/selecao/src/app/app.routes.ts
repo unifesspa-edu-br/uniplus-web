@@ -17,9 +17,14 @@ import {
   podeAnalisarDocumentos,
   podeDecidirAHomologacao,
   podeEntrarNasNotasDoEnem,
+  podeVotarNaBanca,
 } from './acesso/capacidades-na-banca';
 import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
 import { saidaComTextoNaoEnviadoGuard } from './features/analise-documental/saida-com-texto-nao-enviado.guard';
+import {
+  TRABALHO_DA_BANCA,
+  VOTACAO_DA_BANCA,
+} from './features/analise-documental/trabalho-da-banca';
 
 export const appRoutes: Routes = [
   {
@@ -128,6 +133,17 @@ export const appRoutes: Routes = [
             (m) => m.CadastroDaBancaPage,
           ),
         data: { breadcrumb: 'Cadastro para análise' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/votacao',
+        canActivate: [capacidadeNaBancaGuard(podeVotarNaBanca)],
+        runGuardsAndResolvers: 'paramsChange',
+        providers: [{ provide: TRABALHO_DA_BANCA, useValue: VOTACAO_DA_BANCA }],
+        loadComponent: () =>
+          import('./features/analise-documental/analise-documental.page').then(
+            (m) => m.AnaliseDocumentalPage,
+          ),
+        data: { breadcrumb: 'Cadastros da banca' },
       },
       {
         // Antes de `processo-seletivo`: quem integra a banca consulta os convocados sem poder
