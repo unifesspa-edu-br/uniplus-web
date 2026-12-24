@@ -23,8 +23,6 @@ export type SituacaoDoAceite =
   | { readonly tipo: 'convite'; readonly convite: ConviteLido; readonly dadosMudaram: boolean }
   | { readonly tipo: 'aceito'; readonly nomeDaUnidade: string };
 
-/** A unidade ou o convite mudou depois da leitura que o `If-Match` cita. */
-const PRECONDICAO_FALHOU = 412;
 const MENSAGEM_DE_FALHA = 'Verifique a sua conexão e tente novamente.';
 
 /** A leitura e o aceite de um convite, na tela em que a pessoa o abriu. */
@@ -107,7 +105,7 @@ export class AceiteDoConvite {
       this.emEnvio.set(false);
       esquecerReferencia(this.navegador, referencia);
       this.atual.set({ tipo: 'aceito', nomeDaUnidade: convite.nomeDaUnidade });
-    } else if (resposta.status === PRECONDICAO_FALHOU) {
+    } else if (resposta.status === STATUS_HTTP.PRECONDICAO_FALHOU) {
       // O envio continua marcado até a releitura, para o botão não sair da tela nem reenviar.
       this.dadosMudaram = true;
       this.ler();
