@@ -43,6 +43,8 @@ export interface PermissoesDosAtalhos {
   readonly publicacoes: boolean;
   /** Pode consultar a classificação; a API decide pela unidade da fase de cada item. */
   readonly classificacao: boolean;
+  /** Pode publicar documentos em alguma fase; a API decide de qual. */
+  readonly resultadoPreliminar: boolean;
   /** A API devolveu as chamadas dos convocados para a avaliação biopsicossocial. */
   readonly convocadosDaBiopsicossocial: boolean;
   /** Gera o envio ou importa o retorno do INEP pela banca em que está designada. */
@@ -57,7 +59,11 @@ export function atalhosDasBancasDaPessoa(
   capacidades: CapacidadesNaBanca,
 ): Omit<
   PermissoesDosAtalhos,
-  'configurar' | 'publicacoes' | 'classificacao' | 'convocadosDaBiopsicossocial'
+  | 'configurar'
+  | 'publicacoes'
+  | 'classificacao'
+  | 'resultadoPreliminar'
+  | 'convocadosDaBiopsicossocial'
 > {
   return {
     notasDoEnem: podeAgirNasNotasDoEnem(capacidades),
@@ -107,15 +113,22 @@ function atalhoDosConvocados(processoId: string) {
   return { rotulo, destino: rotaDosConvocados(processoId) };
 }
 
+/** A tela das notas do ENEM tem um endereço só; o rótulo diz o que a pessoa vai fazer nela. */
+function atalhosDasNotasDoEnem(base: string[], pode: PermissoesDosAtalhos) {
+  const destino = [...base, 'notas-do-enem'];
+  if (pode.notasDoEnem) return [{ rotulo: 'Notas do ENEM', destino }];
+  return pode.conflitosDoInep ? [{ rotulo: 'Conflitos do retorno do INEP', destino }] : [];
+}
+
 function atalhosPublicados(processoId: string, base: string[], pode: PermissoesDosAtalhos) {
   return [
     ...(pode.publicacoes ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
-    ...(pode.notasDoEnem ? [{ rotulo: 'Notas do ENEM', destino: [...base, 'notas-do-enem'] }] : []),
-    ...(!pode.notasDoEnem && pode.conflitosDoInep
-      ? [{ rotulo: 'Conflitos do retorno do INEP', destino: [...base, 'notas-do-enem'] }]
-      : []),
+    ...atalhosDasNotasDoEnem(base, pode),
     ...(pode.classificacao
       ? [{ rotulo: 'Classificação', destino: [...base, 'classificacao'] }]
+      : []),
+    ...(pode.resultadoPreliminar
+      ? [{ rotulo: 'Resultado preliminar', destino: [...base, 'resultados-preliminares'] }]
       : []),
     ...(pode.convocadosDaBiopsicossocial ? [atalhoDosConvocados(processoId)] : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),

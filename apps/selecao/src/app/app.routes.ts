@@ -7,6 +7,7 @@ import {
   PERMISSOES_DAS_TELAS,
   PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO,
   PERMISSOES_DOS_CONVOCADOS_DA_BIOPSICOSSOCIAL,
+  PERMISSOES_DO_RESULTADO_PRELIMINAR,
 } from './acesso/permissoes-das-telas';
 import {
   enderecoAntigoDaListaDeInscricoes,
@@ -166,6 +167,16 @@ export const appRoutes: Routes = [
             './features/convocados-da-avaliacao-biopsicossocial/convocados-da-avaliacao-biopsicossocial.page'
           ).then((m) => m.ConvocadosDaAvaliacaoBiopsicossocialPage),
         data: { breadcrumb: 'Convocados para a avaliação biopsicossocial' },
+      },
+      {
+        // Antes de `processo-seletivo`: quem publica na fase não precisa poder configurar o
+        // processo.
+        path: 'processo-seletivo/:id/resultados-preliminares',
+        canActivate: [permissaoGuard(...PERMISSOES_DO_RESULTADO_PRELIMINAR)],
+        loadChildren: () =>
+          import('./features/resultado-preliminar/resultado-preliminar.routes').then(
+            (m) => m.RESULTADO_PRELIMINAR_ROUTES,
+          ),
       },
       {
         path: 'processo-seletivo',

@@ -64,6 +64,14 @@ export const PERMISSOES_DOS_CONVOCADOS_DA_BIOPSICOSSOCIAL = [
   selecao.convocadosDaAvaliacaoBiopsicossocialConsultar,
 ] as const satisfies readonly CodigoDePermissao[];
 
+/**
+ * Permissão que abre o resultado preliminar das chamadas de um processo. A API decide pela unidade
+ * da fase de cada chamada.
+ */
+export const PERMISSOES_DO_RESULTADO_PRELIMINAR = [
+  selecao.documentosDaFasePublicar,
+] as const satisfies readonly CodigoDePermissao[];
+
 export type CaminhoDeTela = keyof typeof PERMISSOES_DAS_TELAS;
 
 /**
