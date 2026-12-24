@@ -1,0 +1,40 @@
+@for (campo of passo().campos; track campo.campo.dadoCodigo) {
+<insc-campo-do-candidato
+  [attr.data-campo]="campo.campo.dadoCodigo"
+  [noPasso]="campo"
+  [id]="idBase() + '-' + campo.campo.dadoCodigo"
+  [resposta]="respostas().respostasComAsFixas()[campo.campo.dadoCodigo]"
+  [rotuloGravado]="rotuloGravado(campo.campo.dadoCodigo)"
+  [respostaDaUf]="respostaDaUf(campo)"
+  [mostrarPendencia]="mostrarPendencia()"
+  [fixa]="respostasFixas()[campo.campo.dadoCodigo] ?? null"
+  [permissao]="permissao()"
+  [erroDoServidor]="mensagemDosErros(recusas().erros(), campo.campo.dadoCodigo)"
+  [erroBairro]="mensagemDosErros(recusas().erros(), campo.campo.dadoCodigo + '.bairro')"
+  [erroLogradouro]="mensagemDosErros(recusas().erros(), campo.campo.dadoCodigo + '.logradouro')"
+  [diaDoEnvio]="diaDoEnvio()"
+  [confirmacao]="respostas().confirmacoes()[campo.campo.dadoCodigo] ?? ''"
+  [problemaDaConfirmacao]="
+                      conferencia().problemasDaConfirmacao().get(campo.campo.dadoCodigo) ?? null
+                    "
+  (respondida)="respostas().responder(campo.campo.dadoCodigo, $event)"
+  (confirmada)="respostas().confirmar(campo.campo.dadoCodigo, $event)"
+/>
+} @for (grupo of passo().grupos; track grupo.grupo.codigo) {
+<insc-grupo-do-candidato
+  [attr.data-campo]="grupo.grupo.codigo"
+  [noPasso]="grupo"
+  [id]="idBase() + '-' + grupo.grupo.codigo"
+  [ocorrencias]="respostas().grupos()[grupo.grupo.codigo]"
+  [respostasDoCandidato]="respostas().respostasComAsFixas()"
+  [municipiosGravados]="municipiosGravados()"
+  [mostrarPendencia]="mostrarPendencia()"
+  [errosDoServidor]="recusas().em(grupo.grupo.codigo)"
+  [diaDoEnvio]="diaDoEnvio()"
+  [confirmacoes]="respostas().confirmacoes()"
+  [problemasDaConfirmacao]="conferencia().problemasDaConfirmacao()"
+  [permissao]="permissao()"
+  (ocorrenciasChange)="respostas().responderGrupo(grupo.grupo.codigo, $event)"
+  (confirmada)="respostas().confirmar($event.campo, $event.texto)"
+/>
+}

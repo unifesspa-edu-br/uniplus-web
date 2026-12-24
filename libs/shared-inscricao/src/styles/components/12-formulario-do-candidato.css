@@ -73,15 +73,21 @@
   font-weight: var(--weight-bold);
   color: var(--text-heading);
 }
+/* Os campos da seção entram na grade dela, sem caixa própria entre os dois. */
+insc-campos-da-secao {
+  display: contents;
+}
 /* O campo não se estica além do que se lê de uma vez; as escolhas e os grupos ocupam a coluna. */
-.formulario-candidato__secao > insc-campo-do-candidato {
+.formulario-candidato__secao > insc-campos-da-secao > insc-campo-do-candidato {
   max-inline-size: 40rem;
 }
 /*
  * O campo de escolha não tem caixa que se alongue: o limite das caixas de texto só cortaria a
  * orientação das opções com espaço sobrando. O teto mais largo ainda mantém a linha legível.
  */
-.formulario-candidato__secao > insc-campo-do-candidato:has(> .formulario-candidato__escolhas) {
+.formulario-candidato__secao
+  > insc-campos-da-secao
+  > insc-campo-do-candidato:has(> .formulario-candidato__escolhas) {
   max-inline-size: 60rem;
 }
 /*

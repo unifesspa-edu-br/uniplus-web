@@ -24,7 +24,7 @@ import { StepsResponsivoComponent } from '@uniplus/shared-ui/components';
 import { StepsComponent } from '@uniplus/shared-ui/components';
 import { anuncioDosCampos } from './anuncios-do-formulario';
 import { proximoAviso, RegiaoDeAvisoComponent } from '@uniplus/shared-ui/components';
-import { CampoDoCandidatoComponent } from './campo-do-candidato';
+import { CamposDaSecaoComponent } from './campos-da-secao';
 import {
   ConferenciaDasSecoes,
   type AvisosDaTela,
@@ -41,13 +41,10 @@ import {
   type ErroDoServidor,
   type FormularioDoCandidato,
   type FormularioNoProcesso,
-  mensagemDosErros,
   type PassoPrefixado,
   type RespostaFixa,
   type TermoApresentado,
 } from './formulario-do-candidato.model';
-import { GrupoDoCandidatoComponent } from './grupo-do-candidato';
-import { lerEnvio } from './interpretador/interpretador';
 import type {
   EnvioDasRespostas,
   SimulacaoDoFormulario,
@@ -61,16 +58,11 @@ import { RevisaoDoFormulario } from './revisao-do-formulario';
 import { DecisoesDaAvaliacao } from './decisoes-da-avaliacao';
 import { IndicadorDosPassos } from './indicador-dos-passos';
 import { NavegacaoDosPassos } from './navegacao-dos-passos';
-import { type CampoNoPasso, type PassoDoFormulario } from './passos-do-formulario';
+import { type PassoDoFormulario } from './passos-do-formulario';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { contemOCampo, tituloDasRecusas } from './recusas-do-servidor';
-import { dadoDaUf } from './regras-do-campo';
 import { RespostasDoFormulario } from './respostas-do-formulario';
-import {
-  chaveDaResposta,
-  type MunicipiosGravados,
-  rotuloGravadoDa,
-} from './valor-de-municipio-gravado';
+import { type MunicipiosGravados } from './valor-de-municipio-gravado';
 
 export type { PendenciaDaSecao } from './conferencia-das-secoes';
 
@@ -90,9 +82,8 @@ export type { PendenciaDaSecao } from './conferencia-das-secoes';
   imports: [
     AlertComponent,
     AnteriorESeguinteComponent,
-    CampoDoCandidatoComponent,
+    CamposDaSecaoComponent,
     DocumentosDaInscricaoComponent,
-    GrupoDoCandidatoComponent,
     ListaDeDocumentosComponent,
     ModalidadesDaInscricaoComponent,
     RegiaoDeAvisoComponent,
@@ -205,7 +196,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   protected readonly BLOCO_MODALIDADES_CALCULADAS = BLOCO_MODALIDADES_CALCULADAS;
   protected readonly BLOCO_COMPROVACAO_DOCUMENTAL = BLOCO_COMPROVACAO_DOCUMENTAL;
   protected readonly BLOCO_REVISAO_E_ACEITE = BLOCO_REVISAO_E_ACEITE;
-  protected readonly mensagemDosErros = mensagemDosErros;
   protected readonly tituloDasRecusas = tituloDasRecusas;
   protected readonly tituloDasPerguntasQueFaltam = tituloDasPerguntasQueFaltam;
   protected readonly partida = computed(() => ({
@@ -339,11 +329,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     datasDeReferenciaDosDados: this.formulario().pressupostos.datasDeReferenciaDosDados,
     envio: this.envio(),
   }));
-  /** O dia do envio, que os campos de data usam para dizer os limites; nulo sem envio que valha. */
-  protected readonly diaDoEnvio = computed(() => {
-    const dia = lerEnvio(this.envio());
-    return typeof dia === 'string' ? dia : null;
-  });
   /** A chave do passo prefixado em que o candidato está, ou `null` numa seção do formulário. */
   readonly passoPrefixadoAtual = computed(() => this.navegacao.prefixadoAtual()?.chave ?? null);
 
@@ -376,19 +361,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
 
   protected alternarAceite(termo: TermoApresentado, evento: Event): void {
     this.dados.alternarAceite(termo, (evento.target as HTMLInputElement).checked);
-  }
-
-  protected respostaDaUf(campo: CampoNoPasso): ValorJson | undefined {
-    const dado = dadoDaUf(campo.regra);
-    return dado === null ? undefined : this.dados.respostasComAsFixas()[dado];
-  }
-
-  protected rotuloGravado(dado: string): string | null {
-    return rotuloGravadoDa(
-      this.municipiosGravados(),
-      chaveDaResposta(dado),
-      this.dados.respostas()[dado],
-    );
   }
 
   dizer(texto: string): void {
