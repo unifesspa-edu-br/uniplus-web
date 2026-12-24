@@ -1,0 +1,148 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { assentar, clicar, recusar, textoDe } from '../dialogos.testing';
+import {
+  AVISO,
+  LISTA,
+  MODO,
+  analise,
+  clicarSemEsperar,
+  definida,
+  montarComAnalises,
+  montarPainel,
+  processoComChamadas,
+  responderModo,
+  type PainelMontado,
+} from './distribuicao.testing';
+
+describe('DistribuicaoEntreBancasComponent', () => {
+  let painel: PainelMontado;
+
+  afterEach(() => painel.http.verify());
+
+  const tela = (): string => textoDe(painel.fixture);
+
+  it('mostra o modo em vigor de cada análise, com o aviso de que falta definir', async () => {
+    painel = await montarComAnalises();
+
+    expect(tela()).toContain('Banca de heteroidentificação');
+    expect(tela()).toContain('Quantidade de bancas: 2');
+    expect(tela()).toContain('ainda não definido pela unidade');
+    expect(tela()).toContain(AVISO);
+    expect(tela()).not.toContain('Modalidades atendidas');
+  });
+
+  it('oferece a escolha do modo também na análise com uma só banca', async () => {
+    painel = await montarComAnalises([analise({ bancas: [{ bancaId: 'b', numero: 1 }] })]);
+
+    expect(tela()).toContain('Quantidade de bancas: 1');
+    expect(tela()).toContain('Definir o modo');
+  });
+
+  it('ler o processo de novo não repete a consulta das análises', async () => {
+    painel = await montarComAnalises();
+
+    painel.fixture.componentRef.setInput('processo', processoComChamadas());
+    await assentar(painel.fixture);
+
+    painel.http.expectNone(LISTA);
+    expect(tela()).toContain('Banca de heteroidentificação');
+  });
+
+  it('distingue análises do mesmo tipo pelas modalidades atendidas', async () => {
+    painel = await montarComAnalises([
+      analise(),
+      analise({ bancaDeclaradaId: 'outra', modalidades: ['LB_Q'] }),
+    ]);
+
+    expect(tela()).toContain('Modalidades atendidas: LB_PPI, LI_PPI');
+    expect(tela()).toContain('Modalidades atendidas: LB_Q');
+  });
+
+  it('quem só consulta vê o modo sem a ação de mudar', async () => {
+    painel = await montarComAnalises([analise()], false);
+
+    expect(tela()).toContain('Manual');
+    expect(tela()).not.toContain('Definir o modo');
+  });
+
+  it('mostra quem definiu o modo e quando', async () => {
+    painel = await montarComAnalises([analise({ formaDeEncaminhamento: definida('AUTOMATICA') })]);
+
+    responderModo(painel.http.expectOne(MODO), 'AUTOMATICA', '"1"');
+    await assentar(painel.fixture);
+
+    expect(tela()).toContain('Definido por Fernanda Teste em');
+    expect(tela()).toContain('Mudar o modo');
+  });
+
+  it('sem o histórico, mantém o modo e a ação, e deixa ler quem mudou de novo', async () => {
+    painel = await montarComAnalises([analise({ formaDeEncaminhamento: definida('MANUAL') })]);
+    recusar(painel.http.expectOne(MODO), 500);
+    await assentar(painel.fixture);
+
+    expect(tela()).toContain('Não foi possível ler quem fez a última mudança');
+    expect(tela()).toContain('Mudar o modo');
+
+    await clicar(painel.fixture, 'Tentar novamente');
+    responderModo(painel.http.expectOne(MODO), 'MANUAL', '"1"');
+    await assentar(painel.fixture);
+    expect(tela()).toContain('Definido por Fernanda Teste em');
+  });
+
+  it('enquanto lê o modo, o botão diz o motivo e não abre o diálogo', async () => {
+    painel = await montarComAnalises([analise({ formaDeEncaminhamento: definida('MANUAL') })]);
+    const raiz = painel.fixture.nativeElement as HTMLElement;
+    const botao = raiz.querySelector<HTMLButtonElement>('button.analise__acao');
+    const motivo = raiz.querySelector(`#${botao?.getAttribute('aria-describedby')}`);
+
+    clicarSemEsperar(painel.fixture, 'Mudar o modo');
+
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(motivo?.textContent).toContain('Lendo o modo em vigor');
+    expect(raiz.querySelector('dialog[open]')).toBeNull();
+    responderModo(painel.http.expectOne(MODO), 'MANUAL', '"1"');
+    await assentar(painel.fixture);
+    await clicar(painel.fixture, 'Mudar o modo');
+    expect(botao?.hasAttribute('aria-disabled')).toBe(false);
+    expect(raiz.querySelector('dialog[open]')).not.toBeNull();
+  });
+
+  it('não consulta nada quando nenhuma fase é organizada em chamadas', async () => {
+    painel = montarPainel(processoComChamadas(false));
+    await assentar(painel.fixture);
+
+    painel.http.expectNone(LISTA);
+    expect(tela()).toContain('Este processo não tem análise que distribua pessoas entre bancas.');
+  });
+
+  it('explica a fase sem análise que aceite o modo', async () => {
+    painel = await montarComAnalises([]);
+
+    expect(tela()).toContain('Nenhuma análise desta fase distribui pessoas entre bancas.');
+  });
+
+  it.each([
+    { status: 404, texto: 'ela não está disponível para a sua conta' },
+    { status: 403, texto: 'porque tem inscrição neste processo seletivo' },
+  ])('explica a recusa $status sem oferecer nova tentativa', async ({ status, texto }) => {
+    painel = montarPainel();
+    recusar(painel.http.expectOne(LISTA), status);
+    await assentar(painel.fixture);
+
+    expect(tela()).toContain(texto);
+    expect(tela()).not.toContain('Tentar novamente');
+  });
+
+  it('oferece nova tentativa quando a leitura falha', async () => {
+    painel = montarPainel();
+    recusar(painel.http.expectOne(LISTA), 500);
+    await assentar(painel.fixture);
+
+    clicarSemEsperar(painel.fixture, 'Tentar novamente');
+    painel.http.expectOne(LISTA).flush({ podeAlterar: false, analises: [analise()] });
+    await assentar(painel.fixture);
+
+    expect(tela()).toContain('Banca de heteroidentificação');
+  });
+});

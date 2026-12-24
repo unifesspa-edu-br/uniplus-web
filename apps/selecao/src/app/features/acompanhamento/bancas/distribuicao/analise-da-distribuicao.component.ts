@@ -1,0 +1,97 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import {
+  AlertComponent,
+  FalhaDeLeituraComponent,
+  IndisponivelPeloMotivoDirective,
+  SpinnerComponent,
+  acompanharLeitura,
+} from '@uniplus/shared-ui/components';
+import {
+  type AnaliseComBancasDto,
+  type LocalDaFase,
+  type MudancaDoModoDto,
+} from '@uniplus/shared-data/selecao';
+import { instanteLegivel } from '@uniplus/shared-utils';
+
+import { ModoDaAnalise } from './modo-da-analise';
+import { MudarModoDialogComponent } from './mudar-modo-dialog.component';
+
+const FALHA_DO_HISTORICO = 'O modo em vigor continua na tela. Só o histórico não foi lido.';
+
+/** Quem definiu o modo, quando e, se houve mudança, de qual para qual. */
+function fraseDaUltimaMudanca(mudanca: MudancaDoModoDto): string {
+  const quem = mudanca.definidaPorNome ?? 'uma pessoa sem nome registrado';
+  const quando = instanteLegivel(mudanca.definidaEm);
+  if (mudanca.formaAnterior === null) return `Definido por ${quem} em ${quando}.`;
+  const de = mudanca.formaAnterior.rotulo;
+  return `Mudado de ${de} para ${mudanca.forma.rotulo} por ${quem} em ${quando}.`;
+}
+
+/** Uma análise: quantas bancas tem, o modo em vigor, quem o definiu e a ação de mudar. */
+@Component({
+  selector: 'sel-analise-da-distribuicao',
+  standalone: true,
+  imports: [
+    AlertComponent,
+    FalhaDeLeituraComponent,
+    IndisponivelPeloMotivoDirective,
+    MudarModoDialogComponent,
+    SpinnerComponent,
+  ],
+  providers: [ModoDaAnalise],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './analise-da-distribuicao.component.html',
+  styleUrl: './distribuicao.css',
+})
+export class AnaliseDaDistribuicaoComponent {
+  readonly local = input.required<LocalDaFase>();
+  readonly analise = input.required<AnaliseComBancasDto>();
+  readonly etapa = input<string | null>(null);
+  readonly mostrarModalidades = input(false);
+  readonly podeAlterar = input(false);
+
+  protected readonly modo = inject(ModoDaAnalise);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly mudando = signal(false);
+
+  protected readonly idBase = computed(() => `analise-${this.analise().bancaDeclaradaId}`);
+  protected readonly ultimaMudanca = computed(() => {
+    const mudanca = this.modo.vigente()?.ultimaMudanca;
+    return mudanca ? fraseDaUltimaMudanca(mudanca) : null;
+  });
+
+  protected readonly historico = acompanharLeitura({
+    falha: computed(() => (this.modo.historicoFalhou() ? FALHA_DO_HISTORICO : null)),
+    pendente: this.modo.lendo,
+    recarregar: () => void this.modo.reler(),
+    destino: () => this.host.nativeElement.querySelector('h5'),
+  });
+
+  /** Com uma leitura em curso, o diálogo abriria sobre um modo que ainda pode mudar. */
+  protected abrirAMudanca(): void {
+    if (!this.modo.lendo()) this.mudando.set(true);
+  }
+
+  constructor() {
+    effect(() => {
+      const analise = this.analise();
+      const local = { ...this.local(), etapaId: analise.etapaId };
+      untracked(() =>
+        this.modo.iniciar(
+          { ...local, bancaId: analise.bancaDeclaradaId },
+          analise.formaDeEncaminhamento,
+        ),
+      );
+    });
+  }
+}

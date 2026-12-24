@@ -1,0 +1,39 @@
+<section class="distribuicao__fase" [attr.aria-labelledby]="'distribuicao-' + fase().faseId">
+  <h4 tabindex="-1" [id]="'distribuicao-' + fase().faseId">{{ fase().titulo }}</h4>
+  <ui-falha-de-leitura titulo="Não foi possível carregar as análises" [leitura]="leitura.falha" />
+  @switch (leitura.situacao()) {
+    @case ('lendo') {
+      <p role="status" class="distribuicao__lendo">
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        Carregando as análises da fase…
+      </p>
+    }
+    @case ('nao-encontrada') {
+      <ui-empty-state
+        variant="error"
+        heading="Distribuição não disponível"
+        description="Não foi possível mostrar a distribuição das pessoas desta fase: ela não está disponível para a sua conta."
+      />
+    }
+    @case ('acesso-negado') {
+      <ui-empty-state
+        variant="error"
+        heading="Acesso negado"
+        description="Você não pode ver a distribuição das pessoas desta fase porque tem inscrição neste processo seletivo."
+      />
+    }
+    @case ('lida') {
+      @for (item of analises(); track item.analise.bancaDeclaradaId) {
+        <sel-analise-da-distribuicao
+          [local]="local()"
+          [analise]="item.analise"
+          [etapa]="item.etapa"
+          [mostrarModalidades]="item.mostrarModalidades"
+          [podeAlterar]="podeAlterar()"
+        />
+      } @empty {
+        <p>Nenhuma análise desta fase distribui pessoas entre bancas.</p>
+      }
+    }
+  }
+</section>

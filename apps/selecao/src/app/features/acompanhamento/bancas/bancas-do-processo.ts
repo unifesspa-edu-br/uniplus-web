@@ -49,6 +49,10 @@ function bancaDaEtapa(
   return { nome: banca.nome, recorte: [], local };
 }
 
+export function tituloDaFase(nome: string): string {
+  return `Fase ${nome}`;
+}
+
 function grupoDaFase(
   processo: ProcessoSeletivoDto,
   fase: FaseDoProcesso,
@@ -56,7 +60,7 @@ function grupoDaFase(
 ): GrupoDeBancas {
   return {
     chave: `fase-${fase.id}`,
-    titulo: `Fase ${nomeDaFase(fase.codigo)}`,
+    titulo: tituloDaFase(nomeDaFase(fase.codigo)),
     unidade: unidadeDaFase(fase),
     bancas: fase.bancasRequeridas.map((banca) => bancaDaFase(processo, fase, banca)),
   };

@@ -1,0 +1,50 @@
+@let vigente = modo.vigente();
+<article class="analise" [attr.aria-labelledby]="idBase() + '-titulo'">
+  <h5 tabindex="-1" [id]="idBase() + '-titulo'">{{ analise().rotulo }}</h5>
+  @if (etapa()) {
+    <p>Etapa: {{ etapa() }}</p>
+  }
+  @if (mostrarModalidades()) {
+    <p>Modalidades atendidas: {{ analise().modalidades.join(', ') }}</p>
+  }
+  <p>Quantidade de bancas: {{ analise().bancas.length }}</p>
+  @if (vigente !== null) {
+    <p>
+      Modo de distribuição: <strong>{{ vigente.modo.forma.rotulo }}</strong>
+      @if (!vigente.modo.definida) {
+        (ainda não definido pela unidade)
+      }
+    </p>
+    @if (vigente.modo.aviso) {
+      <ui-alert variant="warning" heading="Modo ainda não definido">
+        {{ vigente.modo.aviso }}
+      </ui-alert>
+    }
+    <ui-falha-de-leitura
+      titulo="Não foi possível ler quem fez a última mudança"
+      variante="warning"
+      [leitura]="historico"
+    />
+    @if (ultimaMudanca(); as frase) {
+      <p>{{ frase }}</p>
+    }
+    @if (modo.lendo()) {
+      <p role="status" [id]="idBase() + '-lendo'">
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        Lendo o modo em vigor e quem fez a última mudança…
+      </p>
+    }
+    @if (podeAlterar()) {
+      <button
+        type="button"
+        class="btn btn--secondary analise__acao"
+        [uiIndisponivelPeloMotivo]="modo.lendo() ? idBase() + '-lendo' : null"
+        (click)="abrirAMudanca()"
+      >
+        {{ vigente.modo.definida ? 'Mudar o modo' : 'Definir o modo' }}
+        <span class="sr-only">de {{ analise().rotulo }}</span>
+      </button>
+      <sel-mudar-modo-dialog [(aberto)]="mudando" [titulo]="analise().rotulo" />
+    }
+  }
+</article>

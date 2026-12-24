@@ -1,0 +1,86 @@
+<ui-dialog
+  #dialogo
+  [visible]="aberto()"
+  (visibleChange)="fechar($event)"
+  [heading]="'Modo de distribuição — ' + titulo()"
+  [operacaoEmCurso]="operacao()"
+>
+  <div [id]="idDoCorpo" class="distribuicao__conteudo">
+    <ui-recusa-no-dialogo [recusa]="recusa()" />
+    @if (situacao(); as estado) {
+      <div data-recusa-geral tabindex="-1">
+        <ui-alert
+          variant="warning"
+          [heading]="estado.tipo === 'incerto' ? 'Sem confirmação' : 'O modo foi alterado'"
+        >
+          @if (!estado.relido) {
+            <p>Não foi possível ler o modo em vigor. Use «Conferir de novo».</p>
+          } @else {
+            @if (estado.tipo === 'incerto') {
+              <p>{{ textoIncerto }}</p>
+            } @else {
+              <p>O modo foi alterado por outra pessoa depois que você o abriu.</p>
+            }
+            <p>
+              O modo em vigor agora é «{{ modo.vigente()?.modo?.forma?.rotulo }}». Se ainda quiser
+              mudar, confirme de novo.
+            </p>
+          }
+        </ui-alert>
+      </div>
+    }
+    <ui-escolha-com-explicacao
+      [prefixoDoId]="idDoCorpo + '-modo'"
+      legenda="Modo de distribuição das pessoas entre as bancas"
+      [opcoes]="opcoes"
+      [valor]="escolhido()"
+      [recusas]="recusasDoCampo()"
+      [desabilitado]="modo.enviando()"
+      (escolhido)="escolher($event)"
+    />
+    <p>{{ textoAQuemSeAplica }}</p>
+    @if (escolhendoAutomatica()) {
+      <p>{{ textoDaAutomatica }}</p>
+    }
+    @if (motivo() !== null && !precisaConferir()) {
+      <p class="field__hint" [id]="idDoMotivo">{{ motivo() }}</p>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="operacao() === null ? null : dialogo.idDaOperacao"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    @if (precisaConferir()) {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="conferindo() ? dialogo.idDaOperacao : null"
+        [attr.aria-busy]="conferindo() ? 'true' : null"
+        (click)="conferir()"
+      >
+        @if (conferindo()) {
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        }
+        Conferir de novo
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
+        [attr.aria-busy]="modo.enviando() ? 'true' : null"
+        (click)="confirmar()"
+      >
+        @if (modo.enviando()) {
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        }
+        Confirmar
+      </button>
+    }
+  </ng-container>
+</ui-dialog>
