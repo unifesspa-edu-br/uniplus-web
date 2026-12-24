@@ -1,15 +1,28 @@
 import { textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import type { ItemDeVocabulario, Vocabulario } from '@uniplus/shared-data/utils';
 import { SENTIDOS_DE_DECISAO } from '@uniplus/shared-data/selecao';
-import { AlertComponent, DrawerComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
-import { FundamentoOferecido } from './fundamentos-oferecidos';
+import {
+  acompanharLeitura,
+  AlertComponent,
+  DrawerComponent,
+  FalhaDeLeituraDoCampoComponent,
+  SpinnerComponent,
+} from '@uniplus/shared-ui/components';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { ModoDoMotivo, MotivoForm, mensagemDoCampo } from './motivo-de-decisao-form';
+import type { RegraDaSubclassificacao } from './tipos-de-motivo';
 
 @Component({
   selector: 'cfg-motivo-de-decisao-formulario',
-  imports: [ReactiveFormsModule, AlertComponent, DrawerComponent, SpinnerComponent],
+  imports: [
+    ReactiveFormsModule,
+    AlertComponent,
+    DrawerComponent,
+    FalhaDeLeituraDoCampoComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './motivo-de-decisao-formulario.component.html',
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',
@@ -28,9 +41,10 @@ export class MotivoDeDecisaoFormularioComponent {
   readonly modo = input.required<ModoDoMotivo>();
   readonly salvando = input.required<boolean>();
   readonly aguardandoReenvio = input.required<boolean>();
-  readonly pedeSubclassificacao = input.required<boolean>();
-  readonly fundamentos = input.required<readonly FundamentoOferecido[]>();
-  readonly falhaNosFundamentos = input.required<string | null>();
+  readonly regra = input.required<RegraDaSubclassificacao>();
+  readonly opcoesDeSubclassificacao = input.required<readonly ItemDeVocabulario[]>();
+  readonly vocabularioDaSubclassificacao = input.required<Vocabulario<ItemDeVocabulario> | null>();
+  readonly avisoDaSubclassificacao = input.required<string>();
   readonly salvar = output<void>();
   readonly cancelar = output<void>();
 
@@ -41,6 +55,16 @@ export class MotivoDeDecisaoFormularioComponent {
     return this.criando() ? 'Criar motivo' : 'Salvar motivo';
   });
   private readonly foco = acompanharFocoDoEnvio({ salvando: this.salvando, aberto: this.aberto });
+  /** Na edição o campo não muda, e o que foi gravado aparece mesmo sem o vocabulário. */
+  protected readonly leituraDasSubclassificacoes = acompanharLeitura({
+    falha: computed(() =>
+      this.criando() ? (this.vocabularioDaSubclassificacao()?.erro() ?? null) : null,
+    ),
+    pendente: computed(() => this.vocabularioDaSubclassificacao()?.carregando() ?? false),
+    recarregar: () => this.vocabularioDaSubclassificacao()?.recarregar(),
+    destino: () => document.getElementById('cfg-motivo-subclassificacao'),
+    assunto: 'as subclassificações',
+  });
 
   /** O X e o Esc da gaveta cancelam como o botão Cancelar: quem decide fechar é a edição. */
   protected aoMudarVisibilidade(visivel: boolean): void {
@@ -49,6 +73,12 @@ export class MotivoDeDecisaoFormularioComponent {
 
   protected aoClicarEmSalvar(evento: Event): void {
     if (this.salvando()) evento.preventDefault();
+  }
+
+  /** Guarda um só código: marcar uma opção desmarca a outra, e nada é escolhido sozinho. */
+  protected aoMarcarSubclassificacao(codigo: string, evento: Event): void {
+    const marcada = (evento.target as HTMLInputElement).checked;
+    this.form().controls.subclassificacao.setValue(marcada ? codigo : '');
   }
 
   protected erroDoCampo(nome: keyof MotivoForm): string | null {

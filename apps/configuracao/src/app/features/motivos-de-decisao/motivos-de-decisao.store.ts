@@ -13,7 +13,10 @@ import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/nave
 
 const PAGE_SIZE = 50;
 
-/** Estado da listagem do cadastro de motivos: o tipo escolhido, os desativados, a busca e a paginação. */
+/**
+ * Estado da listagem do cadastro de motivos: o tipo e a subclassificação escolhidos, os desativados,
+ * a busca e a paginação.
+ */
 @Injectable()
 export class MotivosDeDecisaoStore {
   private readonly problemI18n = inject(ProblemI18nService);
@@ -22,6 +25,7 @@ export class MotivosDeDecisaoStore {
   private readonly pagina = signal<CursorPagina | undefined>(undefined);
 
   readonly tipo = signal('');
+  readonly subclassificacao = signal('');
   readonly comDesativados = signal(false);
   readonly termoBusca = signal('');
 
@@ -73,9 +77,15 @@ export class MotivosDeDecisaoStore {
     });
   }
 
-  /** Trocar o tipo ou a visão dos desativados volta à primeira página do novo recorte. */
+  /** Trocar o tipo, a subclassificação ou a visão dos desativados volta à primeira página. */
   escolherTipo(tipo: string): void {
     this.tipo.set(tipo);
+    this.subclassificacao.set('');
+    this.pagina.set(undefined);
+  }
+
+  escolherSubclassificacao(subclassificacao: string): void {
+    this.subclassificacao.set(subclassificacao);
     this.pagina.set(undefined);
   }
 
@@ -109,6 +119,9 @@ export class MotivosDeDecisaoStore {
     const pagina = this.pagina();
     let filtro = new HttpParams().set('apenasAtivos', String(!this.comDesativados()));
     if (this.tipo()) filtro = filtro.set('tipo', this.tipo());
+    if (this.subclassificacao()) {
+      filtro = filtro.set('subclassificacao', this.subclassificacao());
+    }
     if (pagina === undefined) return filtro.set('limit', String(PAGE_SIZE));
     return filtro.set('cursor', cursorToString(pagina.cursor)).set('direction', pagina.direction);
   }

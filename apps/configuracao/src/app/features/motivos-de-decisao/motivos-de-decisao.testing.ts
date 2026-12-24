@@ -26,6 +26,13 @@ export const BASE = 'http://localhost:5000';
 export const LISTA = `${BASE}/api/selecao/motivos-de-decisao`;
 export const ESCRITA = `${BASE}/api/selecao/admin/motivos-de-decisao`;
 export const FUNDAMENTOS = `${BASE}/api/selecao/fundamentos-isencao`;
+export const SUBCLASSIFICACOES = `${BASE}/api/selecao/vocabularios/subclassificacoes-analise-documental`;
+export const SUBCLASSIFICACOES_DA_API = [
+  {
+    codigo: 'SEM_ENVIO',
+    rotulo: 'Falta de envio dos documentos',
+  },
+];
 export const PERMISSAO_DE_MANTER = PERMISSAO.selecao.motivosDeDecisaoManter;
 
 export const isencao: MotivoDeDecisaoDto = {
@@ -86,6 +93,8 @@ export const problema = (status: number, corpo: object) =>
 
 export interface OpcoesDaPagina {
   readonly concedidas?: readonly string[];
+  /** Deixa as leituras dos dois vocabulários sem resposta, para o teste responder. */
+  readonly semSubclassificacoes?: boolean;
 }
 
 function configurarTestBed(concedidas: Signal<readonly string[]>): void {
@@ -141,6 +150,7 @@ function parametrosDaLeitura(req: TestRequest): Record<string, string | null> {
     apenasAtivos: params.get('apenasAtivos'),
     limit: params.get('limit'),
     cursor: params.get('cursor'),
+    ...(params.has('subclassificacao') ? { subclassificacao: params.get('subclassificacao') } : {}),
   };
 }
 
@@ -181,6 +191,15 @@ async function carregarPagina(
   await lerLista(itens);
 }
 
+async function responderSubclassificacoes(
+  tela: ReturnType<typeof ferramentasDaTela>,
+): Promise<void> {
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne(FUNDAMENTOS).flush(FUNDAMENTOS_DA_API);
+  http.expectOne(SUBCLASSIFICACOES).flush(SUBCLASSIFICACOES_DA_API);
+  await tela.propagar();
+}
+
 /** A página montada com a lista do tipo inicial já carregada, e as ferramentas para conduzi-la. */
 export async function montarPagina(
   itens: readonly MotivoDeDecisaoDto[] = [isencao],
@@ -194,13 +213,17 @@ export async function montarPagina(
   const lerLista = leitorDaLista(http, tela.propagar);
   const servicos = servicosDaPagina(fixture);
   await carregarPagina(fixture, tela, lerLista, itens);
+  if (!opcoes.semSubclassificacoes) await responderSubclassificacoes(tela);
   return { ...tela, ...servicos, fixture, http, concedidas, lerLista };
 }
 
 export type Pagina = Awaited<ReturnType<typeof montarPagina>>;
 
-export async function montarPaginaParaIsencao(itens: readonly MotivoDeDecisaoDto[] = [isencao]) {
-  const pagina = await montarPagina(itens);
+export async function montarPaginaParaIsencao(
+  itens: readonly MotivoDeDecisaoDto[] = [isencao],
+  opcoes: OpcoesDaPagina = {},
+) {
+  const pagina = await montarPagina(itens, opcoes);
   pagina.store.escolherTipo(TipoMotivoDeDecisaoCodigo.ISENCAO_DA_TAXA);
   await pagina.propagar();
   await pagina.lerLista(itens);
