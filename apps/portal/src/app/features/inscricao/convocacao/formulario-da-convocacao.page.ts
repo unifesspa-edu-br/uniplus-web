@@ -49,6 +49,7 @@ import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
 import { motivoDoBloqueio } from './motivo-do-bloqueio';
 import { MudancasNosDocumentosComponent } from './mudancas-nos-documentos.component';
+import { PedidosDoFormulario } from './pedidos-do-formulario';
 import { PreviaDosDocumentos } from './previa-dos-documentos';
 import { type RascunhoNaTela, rascunhoNaTela } from './rascunho-na-tela';
 import {
@@ -103,6 +104,7 @@ const AGUARDE_A_VERIFICACAO =
     ReleituraDaConvocacao,
     PreviaDosDocumentos,
     RestricaoNaTela,
+    PedidosDoFormulario,
   ],
   host: { '(focusin)': 'restricao.lembrarFoco($event)' },
   templateUrl: './formulario-da-convocacao.page.html',

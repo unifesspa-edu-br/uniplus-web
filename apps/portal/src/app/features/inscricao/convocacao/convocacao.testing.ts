@@ -201,6 +201,11 @@ export class CenarioDaConvocacao {
     return this.http.expectOne({ method: 'POST', url });
   }
 
+  /** A leitura que o formulário faz dos pedidos quando há o que corrigir e o envio é livre. */
+  pedidoDosPedidos(convocacaoId = PEDIDO.convocacaoId): TestRequest {
+    return this.http.expectOne(`${LISTA}/${convocacaoId}/pedidos-de-reenvio`);
+  }
+
   pedidoDaLista(): TestRequest {
     return this.http.expectOne(LISTA);
   }

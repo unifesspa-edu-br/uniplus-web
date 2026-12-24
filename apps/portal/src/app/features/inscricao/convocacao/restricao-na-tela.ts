@@ -18,6 +18,7 @@ import { conteudoIgualSemOrdemDeChaves as conteudoIgual } from '@uniplus/shared-
 
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
+import { PedidosDoFormulario } from './pedidos-do-formulario';
 import {
   type RestricaoDaConvocacao,
   edicaoPermitida,
@@ -41,6 +42,7 @@ interface Foco {
 @Injectable()
 export class RestricaoNaTela {
   private readonly leitura = inject(LeituraDaConvocacao);
+  private readonly pedidos = inject(PedidosDoFormulario);
   private readonly gravacao = inject(GravacaoDaConvocacao);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
@@ -54,9 +56,12 @@ export class RestricaoNaTela {
     },
     { equal: conteudoIgual },
   );
+  /** Com o envio livre, ela nada restringe: só destaca o que se pediu para corrigir. */
   readonly permissao = computed(() => {
     const restricao = this.restricao();
-    return restricao ? new PermissaoDeEdicao(new Set(restricao.itens), restricao.motivo) : null;
+    if (restricao) return new PermissaoDeEdicao(new Set(restricao.itens), restricao.motivo);
+    const pedidos = restricao === null ? this.pedidos.emAberto() : [];
+    return pedidos.length > 0 ? new PermissaoDeEdicao(new Set(pedidos), null) : null;
   });
   readonly soOsPedidos = computed(() => this.restricao()?.caso === 'so-os-pedidos');
   readonly envioNaoAceito = computed(() => this.restricao()?.caso === 'envio-nao-aceito');
