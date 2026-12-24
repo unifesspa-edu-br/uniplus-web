@@ -27,6 +27,8 @@
       Recursos<span class="sr-only"> da banca {{ banca().nome }}</span>
     </a>
   }
+  <!-- Dados da banca informados pela tela que a usa; ficam visíveis com a composição fechada. -->
+  <ng-content />
   <div [id]="idBase() + '-conteudo'" class="banca__conteudo" [hidden]="!aberta()">
     <ui-falha-de-leitura titulo="Não foi possível carregar a composição" [leitura]="leitura" />
     @switch (situacao.estado) {
