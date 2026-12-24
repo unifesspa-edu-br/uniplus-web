@@ -1,0 +1,51 @@
+<!-- O nome buscado não é guardado nem enviado pelo preenchimento ou pela correção do navegador. -->
+<form autocomplete="off" spellcheck="false" (submit)="$event.preventDefault()">
+  <ui-filter-bar
+    ariaLabel="Filtros das pessoas da análise"
+    searchPlaceholder="Buscar por nome ou número de inscrição"
+    searchAriaLabel="Buscar por nome ou número de inscrição"
+    [searchMaxLength]="maximoDaBusca"
+    [searchValue]="filtros().digitada()"
+    (searchValueChange)="filtros().digitada.set($event)"
+  >
+    <div uiFilterBarSecondary class="indicacao__filtros">
+      @for (campo of campos(); track campo.campo) {
+        <ui-select
+          [fieldLabel]="campo.rotulo"
+          [placeholderText]="campo.todos"
+          [choices]="campo.opcoes"
+          [ngModel]="filtros().valor(campo.campo) ?? ''"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="filtros().definir(campo.campo, $event)"
+        />
+      }
+    </div>
+  </ui-filter-bar>
+</form>
+<p class="field__hint" role="status">
+  @if (buscaCurta()) {
+    {{ textoDoMinimo }}
+  }
+</p>
+@if (emUso().length > 0) {
+  <ul class="indicacao__em-uso" aria-label="Filtros em uso">
+    @for (filtro of emUso(); track filtro.campo) {
+      <li>
+        <button
+          type="button"
+          class="filter-chip"
+          [attr.aria-label]="'Retirar o filtro ' + filtro.rotulo + ': ' + filtro.valor"
+          (click)="retirar(filtro, $index)"
+        >
+          {{ filtro.rotulo }}: {{ filtro.valor }}
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </li>
+    }
+    <li>
+      <button type="button" class="btn btn--tertiary btn--sm" (click)="limpar()">
+        Limpar filtros
+      </button>
+    </li>
+  </ul>
+}

@@ -1,0 +1,77 @@
+<ui-dialog
+  #dialogo
+  [visible]="aberto()"
+  (visibleChange)="fechar($event)"
+  heading="Indicar a banca"
+  [restoreFocus]="!gravada()"
+  [operacaoEmCurso]="envio().enviando() ? 'Aguarde a gravação da indicação terminar.' : null"
+>
+  <div [id]="idDoCorpo" class="indicacao__conteudo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="envio().incerta() ? pedidoIncerto().aviso() : 'Nada foi gravado.'"
+    />
+    @if (porPessoa().length > 0) {
+      <ul>
+        @for (linha of porPessoa(); track linha) {
+          <li>{{ linha }}</li>
+        }
+      </ul>
+    }
+    @if (opcoes().length > 0) {
+      <ui-escolha-com-explicacao
+        [prefixoDoId]="idDoCorpo + '-banca'"
+        legenda="Banca que receberá as pessoas"
+        [opcoes]="opcoes()"
+        [valor]="escolhida()"
+        [recusas]="recusasDaBanca()"
+        [desabilitado]="envio().enviando() || pedidoIncerto().retido() !== null"
+        (escolhido)="escolhida.set($event)"
+      />
+    } @else {
+      <p>Nenhuma banca desta análise pode receber pessoas agora.</p>
+    }
+    @if (naoProntas().length > 0) {
+      <p>Não podem receber pessoas agora:</p>
+      <ul>
+        @for (banca of naoProntas(); track banca.bancaId) {
+          <li>
+            Banca {{ banca.numero }}: a composição {{ composicaoQueImpede }}
+            <div class="field__hint">{{ banca.descricao }}</div>
+          </li>
+        }
+      </ul>
+    }
+    @if (confirmacao(); as pergunta) {
+      <p>
+        <strong>{{ pergunta }}</strong> A indicação não se troca nesta tela.
+      </p>
+    }
+    @if (motivo(); as texto) {
+      <p class="field__hint" [id]="idDoMotivo">{{ texto }}</p>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="motivo() === null ? null : idDoMotivo"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      (click)="confirmar()"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedidoIncerto().retido() ? 'Repetir envio' : 'Confirmar indicação' }}
+    </button>
+  </ng-container>
+</ui-dialog>

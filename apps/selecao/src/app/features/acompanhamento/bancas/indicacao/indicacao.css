@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+.indicacao,
+.indicacao__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.indicacao p,
+.indicacao__conteudo p {
+  margin: 0;
+}
+
+.indicacao__filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  inline-size: 100%;
+}
+
+.indicacao__em-uso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indicacao__deficiencia {
+  display: block;
+}
+
+.table-responsive {
+  overflow-wrap: anywhere;
+}
+
+/* Na ficha da tela estreita, quem não pode ser marcado não mostra o campo vazio. */
+@media (max-width: 47.9375rem) {
+  .table-responsive td.indicacao__caixa:empty {
+    display: none;
+  }
+}
+
+/* A contagem e a ação ficam à vista enquanto se percorre uma página longa. */
+.indicacao__selecao {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border-subtle);
+  background: var(--surface-page);
+}
+
+.indicacao__lendo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.indicacao__acao {
+  align-self: flex-start;
+}

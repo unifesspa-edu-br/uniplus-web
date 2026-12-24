@@ -1,6 +1,6 @@
 /**
  * A indicação da banca de cada pessoa pela unidade: o que a API responde e o que ela recebe. Vale
- * para a análise no modo manual com mais de uma banca.
+ * para a análise no modo manual.
  */
 import type { LocalDaFase } from './modo-de-distribuicao.contrato';
 import type { components } from './schema';

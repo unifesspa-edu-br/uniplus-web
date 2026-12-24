@@ -9,6 +9,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
   AlertComponent,
   FalhaDeLeituraComponent,
@@ -23,6 +25,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { instanteLegivel } from '@uniplus/shared-utils';
 
+import { aceitaIndicacao } from '../indicacao/regras-da-indicacao';
+import { rotaDaIndicacao } from '../indicacao/rota-da-indicacao';
 import { ModoDaAnalise } from './modo-da-analise';
 import { MudarModoDialogComponent } from './mudar-modo-dialog.component';
 
@@ -55,6 +59,7 @@ function fraseDaUltimaMudanca(mudanca: MudancaDoModoDto): string {
     FalhaDeLeituraComponent,
     IndisponivelPeloMotivoDirective,
     MudarModoDialogComponent,
+    RouterLink,
     SpinnerComponent,
   ],
   providers: [ModoDaAnalise],
@@ -71,12 +76,26 @@ export class AnaliseDaDistribuicaoComponent {
 
   protected readonly modo = inject(ModoDaAnalise);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly permissoes = inject(PermissoesService);
   protected readonly mudando = signal(false);
 
   protected readonly idBase = computed(() => `analise-${this.analise().bancaDeclaradaId}`);
   protected readonly ultimaMudanca = computed(() => {
     const mudanca = this.modo.vigente()?.ultimaMudanca;
     return mudanca ? fraseDaUltimaMudanca(mudanca) : null;
+  });
+
+  /** O caminho das pessoas da análise, para quem indica a banca, em qualquer modo. */
+  protected readonly rotaDaIndicacao = computed(() => {
+    if (!this.permissoes.temAlguma(PERMISSAO.selecao.bancasIndicar)) return null;
+    const { processoId, faseId } = this.local();
+    return rotaDaIndicacao(processoId, faseId, this.analise().bancaDeclaradaId);
+  });
+
+  /** No modo manual quem abre indica a banca; no automático, só vê as pessoas. */
+  protected readonly textoDaLigacao = computed(() => {
+    const emVigor = this.modo.vigente()?.modo ?? this.analise().formaDeEncaminhamento;
+    return aceitaIndicacao(emVigor) ? 'Indicar a banca das pessoas' : 'Ver as pessoas da análise';
   });
 
   protected readonly historico = acompanharLeitura({

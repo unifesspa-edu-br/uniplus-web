@@ -1,7 +1,7 @@
 import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ETAPA } from '../bancas.testing';
+import { BANCA_DA_FASE, ETAPA, FASE, PROCESSO } from '../bancas.testing';
 import { assentar, clicar, recusar, textoDe } from '../dialogos.testing';
 import {
   AVISO,
@@ -114,6 +114,39 @@ describe('DistribuicaoEntreBancasComponent', () => {
     responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.MANUAL, '"1"');
     await assentar(painel.fixture);
     expect(tela()).toContain('Definido por Fernanda Teste em');
+  });
+
+  it('leva quem indica às pessoas da análise, no modo manual e no automático', async () => {
+    const analises = [
+      analise(),
+      analise({
+        bancaDeclaradaId: 'auto',
+        formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.AUTOMATICA),
+      }),
+    ];
+    painel = await montarComAnalises(analises, ['selecao:bancas:indicar']);
+    responderModo(
+      painel.http.expectOne((pedido) => pedido.url.includes('/bancas/auto/')),
+      ModoDeDistribuicaoCodigo.AUTOMATICA,
+      '"1"',
+    );
+    await assentar(painel.fixture);
+
+    const links = (painel.fixture.nativeElement as HTMLElement).querySelectorAll('a.analise__acao');
+    expect(Array.from(links, (link) => link.getAttribute('href'))).toEqual([
+      `/acompanhamento/processos/${PROCESSO}/fases/${FASE}/analises/${BANCA_DA_FASE}/indicacao`,
+      `/acompanhamento/processos/${PROCESSO}/fases/${FASE}/analises/auto/indicacao`,
+    ]);
+    expect(links[0].textContent).toContain('Indicar a banca das pessoas');
+    expect(links[1].textContent).toContain('Ver as pessoas da análise');
+  });
+
+  it('a quem não pode indicar não oferece o caminho das pessoas', async () => {
+    painel = await montarComAnalises([analise()], ['selecao:bancas:consultar']);
+
+    expect(
+      (painel.fixture.nativeElement as HTMLElement).querySelector('a.analise__acao'),
+    ).toBeNull();
   });
 
   it('enquanto lê o modo, o botão diz o motivo e não abre o diálogo', async () => {

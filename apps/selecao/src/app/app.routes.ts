@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { AccessDeniedComponent } from '@uniplus/shared-auth/components';
 import { acessoNegadoGuard, authGuard, permissaoGuard } from '@uniplus/shared-auth/guards';
 import {
@@ -46,6 +47,16 @@ export const appRoutes: Routes = [
           import('./features/acompanhamento/processo/acompanhamento-do-processo.page').then(
             (m) => m.AcompanhamentoDoProcessoPage,
           ),
+      },
+      {
+        // As pessoas de cada análise, para a unidade que cuida das bancas.
+        path: 'acompanhamento/processos/:id/fases/:faseId/analises/:analiseId/indicacao',
+        canActivate: [permissaoGuard(PERMISSAO.selecao.bancasIndicar)],
+        loadComponent: () =>
+          import('./features/acompanhamento/bancas/indicacao/indicacao-da-banca.page').then(
+            (m) => m.IndicacaoDaBancaPage,
+          ),
+        data: { breadcrumb: 'Pessoas da análise' },
       },
       {
         // A lista das inscrições virou a aba Inscrições do acompanhamento. Só o endereço exato da

@@ -1,0 +1,97 @@
+@if (indicaveis().length > 0) {
+  <label class="checkbox">
+    <input
+      type="checkbox"
+      [checked]="selecao().todas()"
+      [indeterminate]="selecao().parcial()"
+      [disabled]="!selecao().alcancaAlguem()"
+      [attr.aria-describedby]="motivoDeTodas()"
+      (change)="selecao().marcarTodas($any($event.target).checked)"
+    />
+    <span class="checkbox__box" aria-hidden="true"></span>
+    {{ rotuloDeTodas() }}
+  </label>
+}
+@if (haDeOutraChamada()) {
+  <p class="field__hint" id="indicacao-uma-chamada">Indique as pessoas de uma chamada por vez.</p>
+}
+@if (selecao().cheia()) {
+  <p class="field__hint" id="indicacao-limite">{{ textoDoLimite }}</p>
+}
+<div class="table-responsive" role="region" tabindex="0" aria-label="Pessoas da análise">
+  <table>
+    <caption class="sr-only">
+      Pessoas da análise
+    </caption>
+    <thead>
+      <tr>
+        @if (comCaixa()) {
+          <th scope="col"><span class="sr-only">Selecionar</span></th>
+        }
+        <th scope="col">Inscrição</th>
+        <th scope="col">Nome</th>
+        @if (comDeficiencias()) {
+          <th scope="col">Deficiências</th>
+        }
+        <th scope="col">Modalidade</th>
+        <th scope="col">Curso</th>
+        <th scope="col">Cidade</th>
+        <th scope="col">Chamada</th>
+        <th scope="col">Situação</th>
+        <th scope="col">Banca</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (pessoa of pessoas(); track pessoa.convocacaoId) {
+        <tr>
+          @if (comCaixa()) {
+            <td data-label="Selecionar" class="indicacao__caixa">
+              @if (temCaixa(pessoa)) {
+                <label class="checkbox">
+                  <input
+                    type="checkbox"
+                    [disabled]="!selecao().disponivel(pessoa)"
+                    [attr.aria-describedby]="motivo(pessoa)"
+                    [checked]="selecao().marcada(pessoa.convocacaoId)"
+                    (change)="selecao().marcar(pessoa, $any($event.target).checked)"
+                  />
+                  <span class="checkbox__box" aria-hidden="true"></span>
+                  <span class="sr-only">{{ identificacao(pessoa) }}</span>
+                </label>
+              }
+            </td>
+          }
+          <th scope="row" data-label="Inscrição">{{ pessoa.numeroInscricao }}</th>
+          <td data-label="Nome">
+            @if (pessoa.nome) {
+              {{ pessoa.nome }}
+            } @else {
+              <span aria-hidden="true">–</span><span class="sr-only">Sem nome na inscrição</span>
+            }
+          </td>
+          @if (comDeficiencias()) {
+            <td data-label="Deficiências">
+              @for (deficiencia of pessoa.deficiencias; track deficiencia.codigo) {
+                <span class="indicacao__deficiencia">{{ deficiencia.nome }}</span>
+              } @empty {
+                <span aria-hidden="true">–</span><span class="sr-only">Nenhuma informada</span>
+              }
+            </td>
+          }
+          <td data-label="Modalidade">{{ pessoa.modalidade.codigo }}</td>
+          <td data-label="Curso">{{ pessoa.curso }}</td>
+          <td data-label="Cidade">{{ pessoa.cidadeDoLocalDeOferta }}</td>
+          <td data-label="Chamada">{{ pessoa.chamada.numero }}ª</td>
+          <td data-label="Situação">{{ pessoa.situacao.rotulo }}</td>
+          <td data-label="Banca">
+            @if (pessoa.banca; as banca) {
+              Banca {{ banca.numero }}
+            } @else {
+              <span aria-hidden="true">–</span><span class="sr-only">Sem banca</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -100,23 +100,30 @@ export async function escolher(
   await assentar(fixture);
 }
 
-export async function clicar(fixture: ComponentFixture<unknown>, texto: string): Promise<void> {
+export function botaoComTexto(
+  fixture: ComponentFixture<unknown>,
+  texto: string,
+): HTMLButtonElement {
   const botao = Array.from(
     (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
   ).find((item) => item.textContent?.trim().startsWith(texto));
   if (!botao) throw new Error(`Botão «${texto}» não encontrado`);
-  botao.click();
+  return botao;
+}
+
+export async function clicar(fixture: ComponentFixture<unknown>, texto: string): Promise<void> {
+  botaoComTexto(fixture, texto).click();
   await assentar(fixture);
 }
 
-function corpoDaRecusa(status: number, codigos: readonly string[]) {
+function corpoDaRecusa(status: number, codigos: readonly string[], field?: string) {
   return {
     type: 'about:blank',
     title: 'Recusa',
     status,
     code: codigos[0] ?? 'uniplus.erro',
     traceId: '',
-    errors: codigos.map((code) => ({ code, message: 'Mensagem da API' })),
+    errors: codigos.map((code) => ({ code, field, message: 'Mensagem da API' })),
   };
 }
 
@@ -125,10 +132,10 @@ export function recusar(
   req: TestRequest,
   status: number,
   codigos: readonly string[] = [],
-  cabecalhos: Readonly<Record<string, string>> = {},
+  { campo, ...cabecalhos }: Readonly<Record<string, string>> & { readonly campo?: string } = {},
 ): void {
   const headers = { 'content-type': 'application/problem+json', ...cabecalhos };
-  req.flush(corpoDaRecusa(status, codigos), { status, statusText: 'Recusa', headers });
+  req.flush(corpoDaRecusa(status, codigos, campo), { status, statusText: 'Recusa', headers });
 }
 
 /** Os provedores de uma banca na tela, com as permissões que a conta tem agora. */
