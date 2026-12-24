@@ -1,3 +1,4 @@
+import type { BancaDeAvaliacaoDto } from './cadastros-da-banca.contrato';
 import type { components } from './schema';
 
 export type BancaDeHomologacaoDto = components['schemas']['BancaDeHomologacaoDto'];
@@ -14,4 +15,6 @@ export interface CapacidadesNaBancaDto {
   readonly resolverConflitoDoInep: boolean;
   readonly decidirHomologacao: boolean;
   readonly bancasDeHomologacao: readonly BancaDeHomologacaoDto[];
+  /** Só as bancas em que a pessoa avalia; a API que ainda não as informa omite o campo. */
+  readonly bancasDeAvaliacao?: readonly BancaDeAvaliacaoDto[];
 }

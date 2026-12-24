@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthService, pessoaDaSessao } from '@uniplus/shared-auth/bootstrap';
 import { comRecusaDePermissaoTratadaNaChamada, isApiOk } from '@uniplus/shared-core/http';
-import { CapacidadesNaBancaApi } from '@uniplus/shared-data/selecao';
+import { CapacidadesNaBancaApi, type CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
 import { CapacidadesNaBanca, SEM_CAPACIDADES } from './capacidades-na-banca';
@@ -91,10 +91,14 @@ export class CapacidadesNaBancaDoProcesso {
     return { estado: 'indisponivel', mensagem: MENSAGEM_INDISPONIVEL };
   }
 
-  private leituraDe(capacidades: CapacidadesNaBanca): LeituraDeCapacidades {
+  private leituraDe(capacidades: CapacidadesNaBancaDto): LeituraDeCapacidades {
     return {
       estado: 'lida',
-      capacidades: { ...capacidades, bancasDeHomologacao: capacidades.bancasDeHomologacao ?? [] },
+      capacidades: {
+        ...capacidades,
+        bancasDeHomologacao: capacidades.bancasDeHomologacao ?? [],
+        bancasDeAvaliacao: capacidades.bancasDeAvaliacao ?? [],
+      },
     };
   }
 

@@ -1,0 +1,217 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink, type ParamMap } from '@angular/router';
+import type { FiltroDosCadastros, LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
+import {
+  AlertComponent,
+  AnunciadorAoLeitorDeTela,
+  DEFAULT_PAGE_SIZE_OPTIONS,
+  EmptyStateComponent,
+  FalhaDeLeituraComponent,
+  IndisponivelPeloMotivoDirective,
+  ListFooterComponent,
+  PageHeaderComponent,
+  RecusaNoDialogoComponent,
+  RegiaoDeAvisoComponent,
+  SpinnerComponent,
+  acompanharLeitura,
+} from '@uniplus/shared-ui/components';
+
+import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo';
+import { AssuncaoDeCadastro, type CadastroEmAssuncao } from './assuncao-de-cadastro';
+import { EstadoDaAnalise, SEM_FILTRO } from './estado-da-analise';
+import { FiltrosDosCadastrosComponent } from './filtros-dos-cadastros.component';
+import type { LinhaDoCadastro } from './linha-do-cadastro';
+import { avisoDeListaVazia, temFiltro, todosEmAnalise } from './lista-vazia';
+import { quantidadeDeCadastros } from './regras-para-assumir';
+import { RegrasDaBancaComponent } from './regras-da-banca.component';
+import { TabelaDosCadastrosComponent } from './tabela-dos-cadastros.component';
+
+const AGUARDE_O_ENVIO = 'Aguarde o envio anterior terminar.';
+const HA_ENVIO_SEM_CONFIRMACAO =
+  'Há um envio sem confirmação. Repita-o antes de assumir outro cadastro.';
+
+function localDaRota(parametros: ParamMap): LocalDaBancaDeAvaliacao {
+  return {
+    processoId: parametros.get('id') ?? '',
+    faseId: parametros.get('faseId') ?? '',
+    etapaId: parametros.get('etapaId') ?? '',
+    bancaId: parametros.get('bancaId') ?? '',
+  };
+}
+
+@Component({
+  selector: 'sel-analise-documental-page',
+  standalone: true,
+  imports: [
+    RouterLink,
+    AlertComponent,
+    EmptyStateComponent,
+    FalhaDeLeituraComponent,
+    IndisponivelPeloMotivoDirective,
+    ListFooterComponent,
+    PageHeaderComponent,
+    RegiaoDeAvisoComponent,
+    SpinnerComponent,
+    RecusaNoDialogoComponent,
+    FiltrosDosCadastrosComponent,
+    RegrasDaBancaComponent,
+    TabelaDosCadastrosComponent,
+  ],
+  providers: [EstadoDaAnalise, AssuncaoDeCadastro],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './analise-documental.page.html',
+})
+export class AnaliseDocumentalPage {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly parametros = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  private readonly areaDoResultado = viewChild.required<ElementRef<HTMLElement>>('resultado');
+  protected readonly estado = inject(EstadoDaAnalise);
+  protected readonly assuncao = inject(AssuncaoDeCadastro);
+  protected readonly anunciador = new AnunciadorAoLeitorDeTela();
+  protected readonly concluido = signal('');
+  protected readonly idDoImpedimentoGeral = 'impedimento-para-assumir';
+  protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
+  protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
+  protected readonly local = computed(() => localDaRota(this.parametros()));
+  protected readonly vazio = computed(() => avisoDeListaVazia(this.estado.filtro()));
+  protected readonly impedimentoGeral = computed(() => {
+    if (this.assuncao.envio.enviando()) return AGUARDE_O_ENVIO;
+    return this.assuncao.envio.semConfirmacao() ? HA_ENVIO_SEM_CONFIRMACAO : null;
+  });
+  protected readonly semCadastroDisponivel = computed(() => this.nadaParaAssumir());
+  protected readonly situacaoDaLista = computed(() => this.textoDaSituacao());
+  /** Só afirma que a lista mudou depois que a releitura terminou bem. */
+  protected readonly complementoDaRecusa = computed(() => {
+    const relida =
+      !this.estado.lista.carregando() && this.estado.lista.situacao().estado === 'lido';
+    return relida && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '';
+  });
+  protected readonly textoIncerto = computed(
+    () => `${this.assuncao.envio.aviso()} O sistema não assume o mesmo cadastro duas vezes.`,
+  );
+  protected readonly leituraDaLista = acompanharLeitura({
+    assunto: 'cadastros',
+    falha: computed(() => {
+      const situacao = this.estado.lista.situacao();
+      return situacao.estado === 'falha' ? situacao.mensagem : null;
+    }),
+    pendente: this.estado.lista.carregando,
+    recarregar: () => this.estado.lista.tentarNovamente(),
+    destino: () => this.titulo(),
+  });
+  protected readonly leituraDoResumo = acompanharLeitura({
+    assunto: 'regras da banca',
+    falha: this.estado.falhaDoResumo,
+    pendente: this.estado.carregandoResumo,
+    recarregar: () => this.estado.recarregarResumo(),
+    destino: () => this.titulo(),
+  });
+
+  constructor() {
+    effect(() => {
+      const local = this.local();
+      untracked(() => this.abrir(local));
+    });
+    effect(() => {
+      const acesso = this.estado.acesso();
+      if (acesso === 'sem-acesso' || acesso === 'inscrito') untracked(() => this.recuperarFoco());
+    });
+  }
+
+  protected filtrar(mudanca: Partial<FiltroDosCadastros>): void {
+    this.concluido.set('');
+    this.estado.filtrar(mudanca);
+  }
+
+  /** O botão some com o aviso de lista vazia: o foco vai para o primeiro filtro. */
+  protected limparFiltros(): void {
+    this.filtrar(SEM_FILTRO);
+    this.focarDepoisDeMostrar(() =>
+      this.host.nativeElement.querySelector<HTMLElement>('sel-filtros-dos-cadastros select'),
+    );
+  }
+
+  protected pedirParaAssumir(linha: LinhaDoCadastro): void {
+    const { avaliacaoId, descricao, modalidadeEChamada } = linha;
+    void this.assumir({ local: this.local(), avaliacaoId, descricao, modalidadeEChamada });
+  }
+
+  protected async assumir(cadastro: CadastroEmAssuncao): Promise<void> {
+    this.concluido.set('');
+    const acionado = document.activeElement;
+    const desfecho = await this.assuncao.envio.enviar(cadastro);
+    if (desfecho === null || this.destroyRef.destroyed) return;
+    if (desfecho === 'aceito') this.confirmar(cadastro);
+    if (desfecho !== 'sem-confirmacao') this.estado.atualizar();
+    this.focarOResultado(acionado);
+  }
+
+  /**
+   * O botão acionado pode sair da tabela, e o aviso recebe o foco. Quem já foi para outro controle
+   * enquanto o pedido corria continua onde está.
+   */
+  private focarOResultado(acionado: Element | null): void {
+    const atual = document.activeElement;
+    if (atual !== acionado && atual !== document.body) return;
+    this.focarDepoisDeMostrar(() => this.areaDoResultado().nativeElement);
+  }
+
+  private abrir(local: LocalDaBancaDeAvaliacao): void {
+    this.assuncao.envio.descartar();
+    this.concluido.set('');
+    this.anunciador.dizer('');
+    this.estado.iniciar(local);
+  }
+
+  private confirmar(cadastro: CadastroEmAssuncao): void {
+    const texto = `Cadastro assumido: ${cadastro.modalidadeEChamada}. Ele está com você.`;
+    this.concluido.set(texto);
+    this.anunciador.dizer(texto);
+  }
+
+  private focarDepoisDeMostrar(destino: () => HTMLElement | null): void {
+    afterNextRender(() => destino()?.focus(), { injector: this.injector });
+  }
+
+  /** A recusa troca o conteúdo: se o controle focado saiu com ele, o foco vai para o título. */
+  private recuperarFoco(): void {
+    this.focarDepoisDeMostrar(() =>
+      document.activeElement === document.body ? this.titulo() : null,
+    );
+  }
+
+  private titulo(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('h1');
+  }
+
+  private nadaParaAssumir(): boolean {
+    const { anterior, proximo } = this.estado.lista.cursores();
+    const listaInteira = anterior === null && proximo === null;
+    return (
+      listaInteira && !temFiltro(this.estado.filtro()) && todosEmAnalise(this.estado.lista.itens())
+    );
+  }
+
+  private textoDaSituacao(): string {
+    if (this.estado.lista.carregando()) return 'Carregando os cadastros';
+    const quantidade = this.estado.linhas().length;
+    // A lista vazia tem aviso próprio, que já se anuncia.
+    return quantidade === 0 ? '' : `${quantidadeDeCadastros(quantidade)} na página`;
+  }
+}

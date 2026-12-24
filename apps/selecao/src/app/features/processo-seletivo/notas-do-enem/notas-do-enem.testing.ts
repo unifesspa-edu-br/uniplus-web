@@ -39,6 +39,7 @@ export const TODAS_AS_CAPACIDADES: CapacidadesNaBanca = {
   resolverConflitoDoInep: false,
   decidirHomologacao: false,
   bancasDeHomologacao: [],
+  bancasDeAvaliacao: [],
 };
 export const capacidadesDaTela = signal<CapacidadesNaBanca>(TODAS_AS_CAPACIDADES);
 

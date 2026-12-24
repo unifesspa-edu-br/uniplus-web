@@ -8,6 +8,10 @@ export function avisoDoPedidoAnterior(identificacao: string): string {
   return `Este é o envio anterior, sem confirmação (${identificacao}). Repita-o para saber o resultado.`;
 }
 
+/**
+ * O pedido que um diálogo retoma quando é fechado durante o envio. Quando a tela só precisa do
+ * desfecho do envio, há o `EnvioComDesfecho`.
+ */
 export class PedidoIncerto<T> {
   readonly envio = new EnvioDoComando();
   private readonly guardado = signal<T | null>(null);

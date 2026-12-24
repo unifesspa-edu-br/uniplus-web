@@ -6,6 +6,7 @@ import { type JanelaDaPagina } from './parametros-de-listagem';
 import { ProblemI18nService } from './problem-i18n.service';
 import { STATUS_HTTP } from './status-http';
 import { useApiResource } from './use-api-resource';
+import { textoDaFalhaDaLeitura } from './texto-da-falha-da-leitura';
 import { useCursorObsoletoRecovery, type CursorPagina } from './use-cursor-obsoleto-recovery';
 
 /** Itens por página iniciais. */
@@ -49,7 +50,6 @@ export class ListaPorCursor<T> {
   private readonly chave = computed(() => this.entrada.escopo());
   /** Conta os descartes: a página retida só vale na leitura em que foi lida, mesmo que ninguém a tenha lido no intervalo. */
   private readonly descartes = signal(0);
-  private readonly releituras = signal(0);
   private readonly chaveDaLeitura = computed(() => {
     const chave = this.chave();
     return chave === null ? null : `${this.descartes()}|${chave}`;
@@ -66,7 +66,6 @@ export class ListaPorCursor<T> {
 
   private readonly lista = useApiResource<readonly T[]>(() => {
     if (this.chave() === null) return undefined;
-    this.releituras();
     const pagina = this.pagina();
     return this.entrada.pedido({
       cursor: pagina?.cursor,
@@ -117,12 +116,8 @@ export class ListaPorCursor<T> {
     const problema = this.lista.problem();
     if (problema?.status === STATUS_HTTP.NAO_ENCONTRADO) return { estado: 'nao-encontrado' };
     if (problema?.status === STATUS_HTTP.SEM_PERMISSAO) return { estado: 'acesso-negado' };
-    if (problema !== null) {
-      return { estado: 'falha', mensagem: this.problemI18n.resolve(problema).title };
-    }
-    if (this.lista.error() !== undefined) {
-      return { estado: 'falha', mensagem: this.problemI18n.semResposta().title };
-    }
+    const falha = textoDaFalhaDaLeitura(this.lista, this.problemI18n);
+    if (falha !== null) return { estado: 'falha', mensagem: falha };
     return this.lista.value() === undefined ? { estado: 'lendo' } : { estado: 'lido' };
   });
 
@@ -139,7 +134,7 @@ export class ListaPorCursor<T> {
   recomecar(): void {
     this.recomecou.set(false);
     if (this.pagina() === undefined) {
-      if (!this.lista.reload()) this.releituras.update((quantidade) => quantidade + 1);
+      this.reler();
     } else this.pagina.set(undefined);
   }
 
@@ -170,6 +165,14 @@ export class ListaPorCursor<T> {
     this.recomecou.set(false);
     this.limite.set(limite);
     this.pagina.set(undefined);
+  }
+
+  /**
+   * Lê de novo a página em tela depois de uma ação que a mudou: a leitura em curso, pedida antes da
+   * ação, é abandonada.
+   */
+  reler(): void {
+    this.lista.reler();
   }
 
   /** Repete a leitura da página em tela; `false` quando nenhuma leitura recomeçou. */

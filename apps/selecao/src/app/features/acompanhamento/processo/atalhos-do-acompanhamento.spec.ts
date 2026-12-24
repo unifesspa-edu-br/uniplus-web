@@ -14,6 +14,7 @@ const NADA: PermissoesDosAtalhos = {
   notasDoEnem: false,
   conflitosDoInep: false,
   decisoesDaHomologacao: [],
+  analisesDocumentais: [],
 };
 const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true, publicacoes: true };
 const NOTAS: PermissoesDosAtalhos = { ...NADA, notasDoEnem: true };
@@ -115,6 +116,39 @@ describe('atalhosDoAcompanhamento', () => {
       ['/processo-seletivo', 'p1'],
       ['/processo-seletivo', 'p1', 'publicacoes'],
       ['/processo-seletivo', 'p1', 'notas-do-enem'],
+    ]);
+  });
+
+  it('oferece cada banca de avaliação pelo nome, só depois da publicação', () => {
+    const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca 1', podeConduzir: false };
+    const pode = { ...NADA, analisesDocumentais: [banca] };
+
+    expect(rotulos('RASCUNHO', pode)).toEqual([]);
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      {
+        rotulo: 'Banca 1',
+        destino: [
+          '/processo-seletivo',
+          'p1',
+          'fases',
+          'f',
+          'etapas',
+          'e',
+          'bancas',
+          'b',
+          'analise-documental',
+        ],
+      },
+    ]);
+  });
+
+  it('com mais de uma banca de avaliação, cada uma tem o seu link', () => {
+    const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca 1', podeConduzir: false };
+    const outra = { ...banca, bancaId: 'b2', nome: 'Banca 2' };
+
+    expect(rotulos('PUBLICADO', { ...NADA, analisesDocumentais: [banca, outra] })).toEqual([
+      'Banca 1',
+      'Banca 2',
     ]);
   });
 });

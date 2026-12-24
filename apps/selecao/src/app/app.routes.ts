@@ -11,7 +11,11 @@ import {
   redirecionaEntradaAntigaParaPainel,
   redirecionaListaAntigaParaAba,
 } from './acesso/acompanhamento.guard';
-import { podeDecidirAHomologacao, podeEntrarNasNotasDoEnem } from './acesso/capacidades-na-banca';
+import {
+  podeAnalisarDocumentos,
+  podeDecidirAHomologacao,
+  podeEntrarNasNotasDoEnem,
+} from './acesso/capacidades-na-banca';
 import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
 
 export const appRoutes: Routes = [
@@ -90,6 +94,16 @@ export const appRoutes: Routes = [
           import('./features/classificacao/classificacao.routes').then(
             (m) => m.CLASSIFICACAO_DO_PROCESSO_ROUTES,
           ),
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental',
+        canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/analise-documental/analise-documental.page').then(
+            (m) => m.AnaliseDocumentalPage,
+          ),
+        data: { breadcrumb: 'Cadastros da banca' },
       },
       {
         path: 'processo-seletivo',

@@ -137,6 +137,16 @@ describe('AcompanhamentoDoProcessoPage', () => {
     expect(texto()).not.toContain('Notas do ENEM');
   });
 
+  it('quem publica pela fase e atua em banca recebe os dois atalhos na mesma tela', async () => {
+    publicarDaFase.set(true);
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, gerarEnvioAoInep: true });
+    await responder('Vestibular', 'publicado');
+
+    expect(texto()).toContain('Publicações');
+    expect(texto()).toContain('Notas do ENEM');
+    expect(texto()).not.toContain('Editar processo');
+  });
+
   it('quando a leitura das capacidades falha, explica e oferece nova tentativa como apoio da tela', async () => {
     capacidadesDoTeste.set(SEM_CAPACIDADES);
     const ler = vi.fn(() =>
@@ -152,7 +162,7 @@ describe('AcompanhamentoDoProcessoPage', () => {
 
     const botao = Array.from(
       (harness.routeNativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
-    ).find((b) => b.textContent?.includes('Não foi possível confirmar o acesso às notas do ENEM'));
+    ).find((b) => b.textContent?.includes('Não foi possível confirmar o acesso pelas bancas'));
     expect(botao?.textContent).toContain('Tentar de novo');
     ler.mockClear();
     botao?.click();
