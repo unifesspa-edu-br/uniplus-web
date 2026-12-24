@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -47,7 +48,10 @@ async function montar(): Promise<{ harness: RouterTestingHarness; http: HttpTest
         useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1', emissor: 'emissor' }) },
       },
       CAPACIDADES_DO_TESTE,
-      { provide: AceitesPendentes, useValue: { solicitar: () => undefined } },
+      {
+        provide: AceitesPendentes,
+        useValue: { solicitar: () => undefined, aceitesRegistrados: signal(0) },
+      },
       {
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true, tem: () => false },

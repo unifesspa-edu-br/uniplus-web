@@ -11,10 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AceitesPendentes } from '@uniplus/shared-auth/bootstrap';
 import {
   ChaveDeSubstituicao,
-  CODIGO_ACEITE_DO_TERMO_PENDENTE,
   comChave,
   RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
   type ProblemDetails,
@@ -126,9 +124,6 @@ export class ImportacaoDeDocumentoComponent {
   }
 
   private registrarRecusa(problema: ProblemDetails, semResposta: boolean): void {
-    if (problema.code === CODIGO_ACEITE_DO_TERMO_PENDENTE) {
-      this.injetor.get(AceitesPendentes).solicitar();
-    }
     this.estado.set({ tipo: 'recusada', problema, semResposta });
   }
 }

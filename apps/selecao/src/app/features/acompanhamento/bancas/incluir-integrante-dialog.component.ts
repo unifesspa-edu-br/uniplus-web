@@ -21,7 +21,7 @@ import {
   type AbstractControl,
   type ValidationErrors,
 } from '@angular/forms';
-import { AceitesPendentes, UserContextService } from '@uniplus/shared-auth/bootstrap';
+import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { isValidCpf } from '@uniplus/shared-data/utils';
 import {
@@ -128,13 +128,12 @@ export class IncluirIntegranteDialogComponent {
   private readonly notificacoes = inject(NotificationService);
   private readonly injector = inject(Injector);
   private readonly usuario = inject(UserContextService);
-  private readonly aceites = inject(AceitesPendentes);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly envios = inject(EnviosDasBancas);
   protected readonly pedidoIncerto = computed(() => this.envios.daBanca(this.local()).inclusao);
   protected readonly envio = computed(() => this.pedidoIncerto().envio);
-  protected readonly consulta = new ConsultaDaConta(() => this.aceites.solicitar());
+  protected readonly consulta = new ConsultaDaConta();
   protected readonly idDoCorpo = `sel-incluir-integrante-${++semente}`;
   protected readonly opcoesDeTitularidade = OPCOES_DE_TITULARIDADE;
   protected readonly opcoesDeFuncao = OPCOES_DE_FUNCAO;

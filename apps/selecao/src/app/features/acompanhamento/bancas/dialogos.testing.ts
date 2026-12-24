@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { HttpTestingController } from '@angular/common/http/testing';
-import type { EnvironmentProviders, Provider } from '@angular/core';
+import { signal, type EnvironmentProviders, type Provider } from '@angular/core';
 import {
   AceitesPendentes,
   PermissoesService,
@@ -40,6 +40,9 @@ export const LOCAL_DA_FASE: LocalDaBanca = {
   bancaId: BANCA_DA_FASE,
 };
 
+/** Nestes testes ninguém aceita termo: o pedido não abre nada e nenhum aceite é registrado. */
+const SEM_ACEITE_DE_TERMO = { solicitar: () => undefined, aceitesRegistrados: signal(0) };
+
 /** O que os diálogos da composição precisam do ambiente: a API simulada e a conta de quem designa. */
 export function provedoresDosDialogos(
   emissor: string | null = EMISSOR,
@@ -50,7 +53,7 @@ export function provedoresDosDialogos(
     provideHttpClient(withInterceptors([apiResultInterceptor])),
     provideHttpClientTesting(),
     { provide: SELECAO_BASE_PATH, useValue: '' },
-    { provide: AceitesPendentes, useValue: { solicitar: () => undefined } },
+    { provide: AceitesPendentes, useValue: SEM_ACEITE_DE_TERMO },
     { provide: UserContextService, useValue: { user: () => ({ emissor: emissor ?? undefined }) } },
   ];
 }
@@ -143,17 +146,27 @@ export function provedoresDaBanca(
   ];
 }
 
-/** Monta a banca na tela, abre a composição e responde a leitura com a composição dada. */
-export async function abrirBanca(
-  http: HttpTestingController,
-  composicaoLida: ComposicaoDaBancaDto,
-): Promise<ComponentFixture<BancaDoProcessoComponent>> {
+async function bancaNaTelaComAComposicaoAberta(): Promise<
+  ComponentFixture<BancaDoProcessoComponent>
+> {
   const fixture = TestBed.createComponent(BancaDoProcessoComponent);
   fixture.componentRef.setInput('banca', { nome: 'Banca A', recorte: [], local: LOCAL_DA_FASE });
   fixture.componentRef.setInput('idBase', 'banca-a');
   fixture.detectChanges();
   await clicar(fixture, 'Banca A');
-  http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(composicaoLida);
+  return fixture;
+}
+
+/** Monta a banca na tela, abre a composição e responde a leitura com a composição dada. */
+export async function abrirBanca(
+  http: HttpTestingController,
+  composicaoLida: ComposicaoDaBancaDto | { title: string; status: number },
+  status = 200,
+): Promise<ComponentFixture<BancaDoProcessoComponent>> {
+  const fixture = await bancaNaTelaComAComposicaoAberta();
+  http
+    .expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`)
+    .flush(composicaoLida, { status, statusText: String(status) });
   await assentar(fixture);
   return fixture;
 }

@@ -1,9 +1,11 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import type { TestRequest } from '@angular/common/http/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import axe from 'axe-core';
 import { vi } from 'vitest';
-import { AceitesPendentes } from '@uniplus/shared-auth/bootstrap';
+import { AceitesPendentes, AuthService } from '@uniplus/shared-auth/bootstrap';
+import { authErrorInterceptor } from '@uniplus/shared-auth/interceptors';
 
 import { ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
 import {
@@ -35,7 +37,9 @@ export interface DialogoAberto {
 function configurarAmbiente(emissor: string | null, pedirAceite: DialogoAberto['pedirAceite']) {
   TestBed.configureTestingModule({
     providers: [
+      provideHttpClient(withInterceptors([authErrorInterceptor])),
       ...provedoresDosDialogos(emissor),
+      { provide: AuthService, useValue: {} },
       { provide: AceitesPendentes, useValue: { solicitar: pedirAceite } },
     ],
   });

@@ -46,7 +46,10 @@ it('repete o encerramento após reler o processo e reconstruir a banca', async (
         useValue: { isAuthenticated: () => true, user: () => usuario() },
       },
       CAPACIDADES_DO_TESTE,
-      { provide: AceitesPendentes, useValue: { solicitar: () => undefined } },
+      {
+        provide: AceitesPendentes,
+        useValue: { solicitar: () => undefined, aceitesRegistrados: signal(0) },
+      },
       {
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true, tem: () => false },

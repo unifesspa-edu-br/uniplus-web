@@ -108,6 +108,19 @@ describe('AceitesPendentes', () => {
     expect(servico.estado().tipo).toBe('fechada');
   });
 
+  it('várias recusas juntas fazem um só pedido de aceite', async () => {
+    http.expectOne(url).flush([]);
+    await Promise.resolve();
+
+    servico.solicitar();
+    servico.solicitar();
+    servico.solicitar();
+
+    http.expectOne(url).flush([pendencia]);
+    await Promise.resolve();
+    expect(servico.estado().tipo).toBe('apresentando');
+  });
+
   it('permite dispensar e exige nova ação para reabrir', async () => {
     http.expectOne(url).flush([pendencia]);
     await Promise.resolve();

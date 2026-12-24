@@ -6,7 +6,8 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { AceitesPendentes } from '@uniplus/shared-auth/bootstrap';
+import { AceitesPendentes, AuthService } from '@uniplus/shared-auth/bootstrap';
+import { authErrorInterceptor } from '@uniplus/shared-auth/interceptors';
 import {
   apiResultInterceptor,
   MENSAGEM_SEM_RESPOSTA,
@@ -38,7 +39,8 @@ function montar() {
 function configurarTeste(solicitar: ReturnType<typeof vi.fn>, success: ReturnType<typeof vi.fn>) {
   TestBed.configureTestingModule({
     providers: [
-      provideHttpClient(withInterceptors([apiResultInterceptor])),
+      provideHttpClient(withInterceptors([authErrorInterceptor, apiResultInterceptor])),
+      { provide: AuthService, useValue: {} },
       provideHttpClientTesting(),
       provideRouter([]),
       { provide: SELECAO_BASE_PATH, useValue: 'http://localhost' },

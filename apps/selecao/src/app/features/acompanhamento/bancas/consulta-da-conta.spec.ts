@@ -1,6 +1,6 @@
 import { HttpHeaders } from '@angular/common/http';
 import { Subject, of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { apiFailure, apiOk, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { ContaEncontradaDto } from '@uniplus/shared-data/selecao';
 
@@ -24,7 +24,7 @@ function recusa(status: number, cabecalhos: Record<string, string> = {}, code = 
 
 describe('ConsultaDaConta', () => {
   it('restaura a conta e descarta resposta de consulta anterior', async () => {
-    const consulta = new ConsultaDaConta(vi.fn());
+    const consulta = new ConsultaDaConta();
     const resposta = new Subject<ApiResult<ContaEncontradaDto>>();
     const anterior = consulta.consultar(() => resposta);
     consulta.restaurar(CONTA);
@@ -35,7 +35,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('guarda a conta encontrada e termina a consulta', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
 
     await consulta.consultar(() => of(apiOk(CONTA, 200, new HttpHeaders())));
 
@@ -45,7 +45,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('guarda a recusa do servidor, sem marcar o resultado como incerto', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
 
     await consulta.consultar(() => recusa(404));
 
@@ -55,7 +55,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('usa a falha de conexão quando a chamada nem chega a ter resposta', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
 
     await consulta.consultar(() => throwError(() => new Error('sem rede')));
 
@@ -64,7 +64,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('lê o prazo do limite de consultas só na recusa 429 e só se for um número inteiro', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
 
     await consulta.consultar(() => recusa(429, { 'Retry-After': '120' }));
     expect(consulta.espera()).toBe(120);
@@ -77,7 +77,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('descarta a resposta de uma consulta que o diálogo limpou enquanto ela corria', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
     const resposta = new Subject<ApiResult<ContaEncontradaDto>>();
     const andamento = consulta.consultar(() => resposta);
 
@@ -90,7 +90,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('fica com a resposta da consulta mais nova quando a antiga chega depois', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
     const antiga = new Subject<ApiResult<ContaEncontradaDto>>();
     const primeira = consulta.consultar(() => antiga);
 
@@ -102,24 +102,8 @@ describe('ConsultaDaConta', () => {
     expect(consulta.recusa()).not.toBeNull();
   });
 
-  it('pede o aceite do termo só quando a recusa é de aceite pendente', async () => {
-    const pedirAceite = vi.fn();
-    const consulta = new ConsultaDaConta(pedirAceite);
-
-    await consulta.consultar(() =>
-      recusa(403, {}, 'uniplus.auth.impedido_por_inscricao_no_processo'),
-    );
-    expect(pedirAceite).not.toHaveBeenCalled();
-
-    await consulta.consultar(() =>
-      recusa(403, {}, 'uniplus.auth.aceite_do_termo_de_confidencialidade_pendente'),
-    );
-    expect(pedirAceite).toHaveBeenCalledTimes(1);
-    expect(consulta.recusa()).not.toBeNull();
-  });
-
   it('diz se a resposta ainda valia: sim na consulta atual, não na descartada', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
     const antiga = new Subject<ApiResult<ContaEncontradaDto>>();
     const primeira = consulta.consultar(() => antiga);
 
@@ -130,7 +114,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('esquece a conta, a recusa e a espera ao limpar', async () => {
-    const consulta = new ConsultaDaConta(() => undefined);
+    const consulta = new ConsultaDaConta();
     await consulta.consultar(() => recusa(429, { 'Retry-After': '60' }));
 
     consulta.limpar();
