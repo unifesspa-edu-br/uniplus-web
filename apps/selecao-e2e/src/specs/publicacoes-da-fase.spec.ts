@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { CapacidadesNaBancaDto } from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 
 import { idDoDocumentoEnviado } from '../fixtures/envio-de-anexos';
@@ -10,12 +11,14 @@ import {
   PublicacoesSimuladas,
   recusarPorInscricao,
 } from '../support/api-das-publicacoes-da-fase';
+import { CORS_HEADERS } from '../support/api-da-revisao';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { comecaAbaixo } from '../support/empilhamento';
 import { arquivoPdf, conferirArquivosVerificados } from '../support/envio-de-arquivos-na-tela';
 import { resetPasswords } from '../support/keycloak-login';
 import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { conferirFocoVisivel } from '../support/teclado-do-rascunho-acessivel';
+import { responder } from '../support/responder';
 import { instalarPreferencia } from '../support/tema';
 
 /**
@@ -24,6 +27,19 @@ import { instalarPreferencia } from '../support/tema';
  */
 
 const ROTA = `/processo-seletivo/${PROCESSO_ID}/publicacoes`;
+const ROTA_DAS_CAPACIDADES = new RegExp(
+  `/processos-seletivos/${PROCESSO_ID}/capacidades-na-banca$`,
+);
+/** O que a API responde a quem não atua em banca do processo. */
+const SEM_ATUACAO_EM_BANCA: CapacidadesNaBancaDto = {
+  gerarEnvioAoInep: false,
+  importarRetornoDoInep: false,
+  consultarRetornoDoInep: false,
+  consultarEnviosDoInep: false,
+  resolverConflitoDoInep: false,
+  decidirHomologacao: false,
+  bancasDeHomologacao: [],
+};
 const SO_A_DA_FASE = ['selecao:documentos-da-fase:publicar'];
 const AS_DUAS = [...SO_A_DA_FASE, 'selecao:processos:publicar'];
 
@@ -69,6 +85,22 @@ test('quem publica pela fase chega às publicações pelo ícone da lista', asyn
 
   await expect(page).toHaveURL(new RegExp(`${ROTA}$`));
   await expect(page.getByRole('heading', { level: 1, name: 'Publicações' })).toBeVisible();
+});
+
+test('quem só publica pela fase chega às publicações pelo atalho do acompanhamento', async ({
+  page,
+}) => {
+  const api = new PublicacoesSimuladas(SO_A_DA_FASE);
+  await api.instalar(page);
+  await responder(page, ROTA_DAS_CAPACIDADES, SEM_ATUACAO_EM_BANCA, CORS_HEADERS);
+  await entrarEAbrir(page, `/acompanhamento/processos/${PROCESSO_ID}`);
+  const atalho = page.getByRole('link', { name: 'Publicações', exact: true });
+  await expect(atalho).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Editar processo' })).toHaveCount(0);
+
+  await atalho.click();
+
+  await expect(page).toHaveURL(new RegExp(`${ROTA}$`));
 });
 
 test('quem só publica pela fase lê a fase da unidade e não vê ação', async ({ page }) => {
