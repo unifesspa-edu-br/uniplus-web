@@ -60,6 +60,7 @@ const ITEM_DECLARADO = {
   ciclo: 1,
   cicloNovoNaRetificacao: null,
   prazoDeRecurso: null,
+  decideClassificacao: false,
   publicacoesAnteriores: [],
   correcoes: [],
   impedimento: null,
