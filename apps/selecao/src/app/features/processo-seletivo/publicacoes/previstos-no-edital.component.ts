@@ -48,6 +48,7 @@ export class PrevistosNoEditalComponent {
   readonly abrindo = input<string | null>(null);
   /** Sem a permissão de publicar, a linha não oferece publicar nem corrigir. */
   readonly podePublicar = input(false);
+  readonly podeAbrir = input.required<boolean>();
 
   /** O formulário que o item pede: publicar a primeira vez ou corrigir. */
   readonly publicar = output<ModoDaPublicacao>();

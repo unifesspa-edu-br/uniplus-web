@@ -31,6 +31,7 @@ function naturezaDaCorrecao(codigo: 'RETIFICACAO' | 'ERRATA'): NaturezaDaCorreca
 })
 export class AtosDoProcessoComponent {
   readonly atos = input.required<readonly AtoDoProcessoDto[]>();
+  readonly podeAbrir = input.required<boolean>();
   /** Os atos que a tela oferece para corrigir. */
   readonly corrigiveis = input<readonly AtoDoProcessoDto[]>([]);
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
@@ -67,7 +68,8 @@ export class AtosDoProcessoComponent {
     return avisoDePublicacaoSubstituida(substituicao.dataDoAto);
   }
 
+  /** O documento que o aviso da linha abre; sem ele, o aviso é só texto. */
   protected documentoDoAto(id: string) {
-    return this.porId().get(id)?.documentoPrincipal;
+    return this.podeAbrir() ? this.porId().get(id)?.documentoPrincipal : undefined;
   }
 }

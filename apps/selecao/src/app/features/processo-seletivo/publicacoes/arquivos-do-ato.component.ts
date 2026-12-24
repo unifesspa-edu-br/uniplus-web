@@ -2,14 +2,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { AtoDoProcessoDto } from '@uniplus/shared-data/selecao';
 
-import { rotuloDoAto } from './apresentacao-do-ato';
+import { nomeDoDocumento, rotuloDoAto } from './apresentacao-do-ato';
 import { BotaoAbrirDocumentoComponent } from './botao-abrir-documento.component';
 
 let proximoPrefixo = 0;
 
 /**
- * Os arquivos de um ato publicado — o documento principal e os anexos —, cada um como botão que
- * pede à página o acesso. Só apresenta: abrir o documento é pedido à página.
+ * Os arquivos de um ato publicado — o documento principal e os anexos —, cada um pelo nome. Onde a
+ * abertura é oferecida, o nome é o botão que pede à página o acesso. Só apresenta.
  */
 @Component({
   selector: 'sel-arquivos-do-ato',
@@ -24,10 +24,12 @@ export class ArquivosDoAtoComponent {
   protected readonly prefixo = `arquivos-do-ato-${proximoPrefixo++}`;
 
   readonly ato = input.required<AtoDoProcessoDto>();
+  readonly podeAbrir = input.required<boolean>();
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = input<string | null>(null);
 
   readonly abrir = output<string>();
 
   protected readonly rotuloDoAto = rotuloDoAto;
+  protected readonly nomeDoDocumento = nomeDoDocumento;
 }
