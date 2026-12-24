@@ -6,13 +6,24 @@ import type { components } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
 export type MotivoDeDecisaoDto = components['schemas']['MotivoDeDecisaoDto'];
-export type CriarMotivoDeDecisaoCommand = components['schemas']['CriarMotivoDeDecisaoCommand'];
+/** A subclassificação vai como texto: o fundamento de isenção ou o código que o vocabulário oferece. */
+export type CriarMotivoDeDecisaoCommand = Omit<
+  components['schemas']['CriarMotivoDeDecisaoCommand'],
+  'subclassificacao'
+> & { readonly subclassificacao?: string | null };
 export type AtualizarMotivoDeDecisaoCommand =
   components['schemas']['AtualizarMotivoDeDecisaoCommand'];
+
+/** Uma subclassificação do motivo de análise documental, como o vocabulário da API a publica. */
+export interface SubclassificacaoDaAnaliseDocumentalDto {
+  readonly codigo: string;
+  readonly rotulo: string;
+}
 
 /** Filtro da listagem do cadastro de motivos (cursor pagination, ADR-0026). */
 export interface MotivosDeDecisaoQuery {
   readonly tipo?: string;
+  readonly subclassificacao?: string;
   readonly apenasAtivos?: boolean;
   readonly cursor?: string;
   readonly direction?: 'next' | 'prev';
@@ -40,6 +51,16 @@ export class MotivosDeDecisaoApi {
     return this.http.get<ApiResult<readonly MotivoDeDecisaoDto[]>>(
       `${this.basePath}/api/selecao/motivos-de-decisao`,
       { params: paramsDaListagem(query), context: withVendorMime('motivo-de-decisao', 1) },
+    );
+  }
+
+  /** GET `/api/selecao/vocabularios/subclassificacoes-analise-documental`. */
+  listarSubclassificacoesDaAnaliseDocumental(): Observable<
+    ApiResult<readonly SubclassificacaoDaAnaliseDocumentalDto[]>
+  > {
+    return this.http.get<ApiResult<readonly SubclassificacaoDaAnaliseDocumentalDto[]>>(
+      `${this.basePath}/api/selecao/vocabularios/subclassificacoes-analise-documental`,
+      { context: withVendorMime('subclassificacao-analise-documental', 1) },
     );
   }
 
@@ -83,6 +104,9 @@ export class MotivosDeDecisaoApi {
 function paramsDaListagem(query: MotivosDeDecisaoQuery): HttpParams {
   let params = new HttpParams();
   if (query.tipo !== undefined) params = params.set('tipo', query.tipo);
+  if (query.subclassificacao !== undefined) {
+    params = params.set('subclassificacao', query.subclassificacao);
+  }
   if (query.apenasAtivos !== undefined) {
     params = params.set('apenasAtivos', String(query.apenasAtivos));
   }

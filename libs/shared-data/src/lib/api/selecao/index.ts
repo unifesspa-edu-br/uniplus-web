@@ -53,7 +53,14 @@ export {
   type CriarMotivoDeDecisaoCommand,
   type MotivoDeDecisaoDto,
   type MotivosDeDecisaoQuery,
+  type SubclassificacaoDaAnaliseDocumentalDto,
 } from './motivos-de-decisao.api';
+export {
+  fornecerSubclassificacoesDosMotivos,
+  SUBCLASSIFICACOES_DOS_MOTIVOS,
+  type SubclassificacoesDosMotivos,
+} from './subclassificacoes-dos-motivos';
+export { FUNDAMENTOS_DE_ISENCAO, fornecerFundamentosDeIsencao } from './fundamentos-de-isencao';
 export { MotivosDoProcessoApi, type MotivoDeDecisaoDoProcessoDto } from './motivos-do-processo.api';
 export {
   OpcoesDoRecursoApi,
