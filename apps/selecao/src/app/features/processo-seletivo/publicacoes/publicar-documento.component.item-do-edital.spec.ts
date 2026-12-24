@@ -148,6 +148,24 @@ describe('PublicarDocumentoComponent — item do edital', () => {
     await tick();
   });
 
+  it('mostra a frase da API quando o item já não está entre as publicações previstas', async () => {
+    await preparar({ ...publicarResultado, politica: null, item: item({ papel: null }) });
+    confirmar();
+    const recusa = problema(
+      404,
+      'uniplus.selecao.ato_do_processo.produto_nao_declarado',
+      'Publicação prevista não encontrada',
+    );
+    const detail = 'A versão vigente do edital não declara esta publicação.';
+
+    tela.controller.expectOne(ROTA_PRODUTO).flush({ ...recusa.body, detail }, recusa.opts);
+    await tick();
+    tela.fixture.detectChanges();
+
+    expect(tela.textoDoResumo()).toContain(detail);
+    expect(tela.aberto()).toBe(true);
+  });
+
   it('mostra a recusa do servidor com a mensagem do catálogo e mantém o formulário preenchido', async () => {
     await preparar({
       ...publicarResultado,

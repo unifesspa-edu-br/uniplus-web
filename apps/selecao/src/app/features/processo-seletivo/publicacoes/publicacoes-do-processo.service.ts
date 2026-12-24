@@ -1,7 +1,12 @@
 import { itensDaConsulta } from './previstos-do-edital';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ProblemI18nService, coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  coletarPaginas,
+  isApiOk,
+  motivoDaRecusa,
+} from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { TiposAtoApi, type TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
@@ -202,7 +207,7 @@ export class PublicacoesDoProcesso {
     if (!isApiOk(consulta)) {
       this.previstos.set({
         estado: 'falha',
-        mensagem: this.problemI18n.resolve(consulta.problem).title,
+        mensagem: motivoDaRecusa(consulta.problem),
       });
       return;
     }
@@ -233,7 +238,7 @@ export class PublicacoesDoProcesso {
     this.atos.set(
       isApiOk(resultado)
         ? { estado: 'lido', dados: resultado.data }
-        : { estado: 'falha', mensagem: this.problemI18n.resolve(resultado.problem).title },
+        : { estado: 'falha', mensagem: motivoDaRecusa(resultado.problem) },
     );
     this.relendoAtos.set(false);
   }

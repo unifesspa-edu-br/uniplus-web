@@ -1,5 +1,5 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -19,6 +19,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { PublicacoesDoProcessoPage } from './publicacoes-do-processo.page';
+import { problema } from './publicar-documento.component.testing';
 
 const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
@@ -142,6 +143,13 @@ const TIPOS = [
   tipo('ERRATA', { exigeAtoCorrigido: true }),
 ];
 
+export function recusaDaApi(status: number, code: string, detail: string) {
+  const { body, opts } = problema(status, code, 'Recusa');
+  return { body: { ...body, detail }, opts };
+}
+
+type RecusaDaApi = ReturnType<typeof recusaDaApi>;
+
 /** Cede o event loop para a cadeia de `await` da página avançar até a próxima requisição. */
 export function tick(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -157,10 +165,11 @@ export function temCorrigir(linha: HTMLTableRowElement): boolean {
 
 function provedoresDaPagina(
   permissoes: () => readonly string[],
+  interceptores: HttpInterceptorFn[],
 ): (Provider | EnvironmentProviders)[] {
   return [
     { provide: PermissoesService, useValue: { tem: (c: string) => permissoes().includes(c) } },
-    provideHttpClient(withInterceptors([apiResultInterceptor])),
+    provideHttpClient(withInterceptors(interceptores)),
     provideHttpClientTesting(),
     provideRouter([]),
     { provide: SELECAO_BASE_PATH, useValue: BASE },
@@ -177,10 +186,10 @@ export class PaginaDePublicacoes {
   fixture!: ComponentFixture<PublicacoesDoProcessoPage>;
   host!: HTMLElement;
 
-  constructor() {
+  constructor(interceptores: HttpInterceptorFn[] = [apiResultInterceptor]) {
     TestBed.configureTestingModule({
       imports: [PublicacoesDoProcessoPage],
-      providers: provedoresDaPagina(() => this.permissoesConcedidas),
+      providers: provedoresDaPagina(() => this.permissoesConcedidas, interceptores),
     });
     this.controller = TestBed.inject(HttpTestingController);
   }
@@ -264,6 +273,26 @@ export class PaginaDePublicacoes {
     if (onde === 'previstos') this.falharPrevistos();
     else this.responderPrevistos(previstos());
     await this.estabilizar();
+  }
+
+  /** Abre o processo publicado; a leitura sem recusa indicada responde sem itens nem atos. */
+  async abrirComRecusa(recusas: { itens?: RecusaDaApi; atos?: RecusaDaApi }): Promise<void> {
+    this.iniciar();
+    this.responderProcesso(SituacaoDoProcessoSeletivoCodigo.PUBLICADO);
+    const atos = this.controller.expectOne(ROTA_ATOS);
+    if (recusas.atos) atos.flush(recusas.atos.body, recusas.atos.opts);
+    else atos.flush([]);
+    this.responderTipos();
+    await tick();
+    this.responderItens(recusas.itens);
+    await this.estabilizar();
+  }
+
+  private responderItens(recusa: RecusaDaApi | undefined): void {
+    if (!recusa) return this.responderPrevistos(previstos());
+    this.controller.expectOne(ROTA_PREVISTOS).flush(recusa.body, recusa.opts);
+    this.controller.expectOne(ROTA_CAMPOS).flush(CAMPOS);
+    this.controller.expectOne((r) => r.url === ROTA_FASES).flush(FASES);
   }
 
   linhas(): HTMLTableRowElement[] {

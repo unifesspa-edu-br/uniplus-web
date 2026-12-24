@@ -1,5 +1,5 @@
 import { verificacaoTermina } from '../wizard/shared/verificacao.testing';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -145,11 +145,11 @@ export class TelaDePublicarDocumento {
   host!: HTMLElement;
   publicados = 0;
 
-  constructor() {
+  constructor(interceptores: HttpInterceptorFn[] = [apiResultInterceptor]) {
     TestBed.configureTestingModule({
       imports: [PublicarDocumentoComponent],
       providers: [
-        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClient(withInterceptors(interceptores)),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: BASE },
       ],

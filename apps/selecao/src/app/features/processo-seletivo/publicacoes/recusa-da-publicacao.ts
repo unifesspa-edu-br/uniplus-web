@@ -13,9 +13,9 @@ export interface RecusaDaPublicacao {
   readonly dosCampos: ReadonlyMap<CampoDoFormulario, readonly string[]>;
 }
 
-/** O que a tela sabe da recusa além das causas: o título, os campos que mostra e se foi inconclusiva. */
+/** O que a tela sabe da recusa além das causas: a frase, os campos que mostra e se foi inconclusiva. */
 export interface ContextoDaRecusa {
-  /** O título da recusa: só entra quando ela não traz causas, em qualquer status. */
+  /** A frase da recusa: só entra quando ela não traz causas, em qualquer status. */
   readonly motivo: string;
   readonly exigencias: ExigenciasDoFormulario;
   /** A resposta se perdeu: não se sabe se o documento foi publicado. */
