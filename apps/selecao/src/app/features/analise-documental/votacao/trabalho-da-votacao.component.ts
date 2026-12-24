@@ -9,6 +9,7 @@ import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { EncerramentoDaVotacaoComponent } from './encerramento-da-votacao.component';
+import { FormularioDoParecerFinalComponent } from './formulario-do-parecer-final.component';
 import {
   FormularioDoVotoComponent,
   TITULO_DA_RECUSA_DO_VOTO,
@@ -23,6 +24,7 @@ import { TABELA_DA_VOTACAO } from './recusas-da-votacao';
   standalone: true,
   imports: [
     EncerramentoDaVotacaoComponent,
+    FormularioDoParecerFinalComponent,
     FormularioDoVotoComponent,
     RecusaNoDialogoComponent,
     ValorEmConsultaComponent,

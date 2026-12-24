@@ -114,6 +114,18 @@ describe('CadastroDaVotacaoPage: encerramento', () => {
     tela.http.expectNone(URL_DOS_ENCERRAMENTOS);
   });
 
+  it('com o encerramento em curso, a saída pede confirmação; respondido, não pede', async () => {
+    await tela.abrirCom(CONDUZ);
+    const pedido = await encerrar();
+
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
+
+    await aceitar(pedido);
+    await tela.responder(CADASTRO_EM_VOTACAO);
+    await tela.responderVotacao(ENCERRADA);
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
+  });
+
   it('sem decisão, anuncia a votação seguinte e oferece o voto de novo', async () => {
     await tela.abrirCom(CONDUZ);
 

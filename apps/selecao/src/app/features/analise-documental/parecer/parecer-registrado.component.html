@@ -16,6 +16,15 @@
     @if (parecer().textoDoAceite) {
       <ui-valor-em-consulta rotulo="Justificativa do aceite" [valor]="parecer().textoDoAceite" />
     }
+    @if (parecer().fundamentacao) {
+      <ui-valor-em-consulta rotulo="Motivo" [valor]="motivo(parecer().motivoId)" />
+      <ui-valor-em-consulta rotulo="Justificativa" [valor]="parecer().fundamentacao" />
+      <ui-valor-em-consulta
+        rotulo="Itens do edital"
+        [valor]="parecer().itensDoEdital"
+        seVazio="Nenhum"
+      />
+    }
     @for (grupo of grupos(); track grupo.titulo) {
       <h3>{{ grupo.titulo }} ({{ grupo.itens.length }})</h3>
       @for (item of grupo.itens; track item.itemId) {

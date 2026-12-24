@@ -17,15 +17,17 @@ import type { CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import { localDaRota } from '../local-da-rota';
 import { rotaDaVotacao } from '../rota-da-analise-documental';
 import { AtosDaVotacao } from './atos-da-votacao';
+import { EscritosNaoEnviadosComponent } from './escritos-nao-enviados.component';
 import { LeituraDaVotacao } from './leitura-da-votacao';
+import { ParecerDaVotacaoComponent } from './parecer-da-votacao.component';
+import { PreenchimentoDoParecerFinal, podeRegistrarAgora } from './preenchimento-do-parecer-final';
 import { PreenchimentoDoVoto, podeVotarAgora } from './preenchimento-do-voto';
 import { ResultadoDaVotacaoComponent } from './resultado-da-votacao.component';
 import { SituacaoDaVotacaoComponent } from './situacao-da-votacao.component';
 import { TrabalhoDaVotacaoComponent } from './trabalho-da-votacao.component';
-import { VotoNaoEnviadoComponent } from './voto-nao-enviado.component';
 
 export const AVISO_DE_SAIDA_DA_VOTACAO =
-  'Há um voto preenchido e não enviado, ou um envio sem confirmação. Se sair agora, o que não foi enviado se perde.';
+  'Há um voto ou um parecer preenchido e não enviado, ou um envio sem confirmação. Se sair agora, o que não foi enviado se perde.';
 
 @Component({
   selector: 'sel-cadastro-da-votacao-page',
@@ -37,9 +39,10 @@ export const AVISO_DE_SAIDA_DA_VOTACAO =
     SituacaoDaVotacaoComponent,
     ResultadoDaVotacaoComponent,
     TrabalhoDaVotacaoComponent,
-    VotoNaoEnviadoComponent,
+    ParecerDaVotacaoComponent,
+    EscritosNaoEnviadosComponent,
   ],
-  providers: [LeituraDaVotacao, AtosDaVotacao, PreenchimentoDoVoto],
+  providers: [LeituraDaVotacao, AtosDaVotacao, PreenchimentoDoVoto, PreenchimentoDoParecerFinal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-page-header heading="Cadastro para votação">
@@ -49,10 +52,11 @@ export const AVISO_DE_SAIDA_DA_VOTACAO =
     </ui-page-header>
     <sel-cadastro-aberto [local]="local()" [avaliacaoId]="avaliacaoId()">
       <sel-situacao-da-votacao avisosDoCadastro />
-      <sel-voto-nao-enviado avisosDoCadastro />
+      <sel-parecer-da-votacao avisosDoCadastro />
+      <sel-escritos-nao-enviados avisosDoCadastro />
       <sel-resultado-da-votacao />
       <sel-trabalho-da-votacao />
-      <sel-voto-nao-enviado aposARetirada />
+      <sel-escritos-nao-enviados aposARetirada />
     </sel-cadastro-aberto>
   `,
 })
@@ -60,18 +64,31 @@ export class CadastroDaVotacaoPage {
   private readonly parametros = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
   private readonly votacao = inject(LeituraDaVotacao);
   private readonly preenchimento = inject(PreenchimentoDoVoto);
+  private readonly parecer = inject(PreenchimentoDoParecerFinal);
   private readonly atos = inject(AtosDaVotacao);
   private readonly confirmacao = inject(ConfirmacaoDeSaida);
   protected readonly local = computed(() => localDaRota(this.parametros()));
   protected readonly avaliacaoId = computed(() => this.parametros().get('avaliacaoId') ?? '');
   protected readonly rotaDaLista = computed(() => rotaDaVotacao(this.local()));
-  /** O que se perde ao sair: o voto que ainda se pode enviar, o texto escrito e o envio incerto. */
+  /** O que se perde ao sair: o que ainda se pode enviar, o texto escrito e o envio sem desfecho. */
   private readonly semRegistro = computed(
+    () => this.votoPorEnviar() || this.parecerPorEnviar() || this.envioSemDesfecho(),
+  );
+  private readonly votoPorEnviar = computed(
     () =>
-      (this.preenchimento.temMudanca() && podeVotarAgora(this.votacao.votacao())) ||
       this.preenchimento.observacaoNaoEnviada() !== '' ||
-      this.atos.voto.semConfirmacao() !== null ||
-      this.atos.encerramento.semConfirmacao() !== null,
+      (this.preenchimento.temMudanca() && podeVotarAgora(this.votacao.votacao())),
+  );
+  private readonly parecerPorEnviar = computed(
+    () =>
+      this.parecer.escrito().length > 0 ||
+      (this.parecer.temMudanca() && podeRegistrarAgora(this.votacao.votacao())),
+  );
+  /** Em curso ou sem confirmação: sair perderia o desfecho e a chave da repetição. */
+  private readonly envioSemDesfecho = computed(() =>
+    [this.atos.voto, this.atos.encerramento, this.atos.parecer].some(
+      (envio) => envio.enviando() || envio.semConfirmacao() !== null,
+    ),
   );
 
   constructor() {
@@ -89,6 +106,7 @@ export class CadastroDaVotacaoPage {
   /** O que foi preenchido para um cadastro não passa para outro. */
   private abrir(pedido: CadastroAAbrir): void {
     this.preenchimento.descartar();
+    this.parecer.descartar();
     this.atos.descartar();
     this.votacao.abrir(pedido);
   }
