@@ -65,7 +65,7 @@ export type {
 } from './interpretador/regras-do-formulario';
 export {
   campoDaExigencia,
-  chaveDoCampoDeDocumento,
+  apontaODocumento,
   ehCampoDeDocumento,
   detalheDoArquivoEnviado,
   regrasDoArquivo,

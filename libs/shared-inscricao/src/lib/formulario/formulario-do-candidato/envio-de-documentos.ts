@@ -194,6 +194,19 @@ export function chaveDoCampoDeDocumento(campo: string): string {
   return `${exigenciaId}:${ocorrenciaId}`;
 }
 
+/**
+ * Se o campo da recusa é o do documento: a mesma exigência e, quando os dois dizem a pessoa, a mesma
+ * pessoa. O campo sem pessoa alcança os documentos de todas.
+ */
+export function apontaODocumento(
+  campo: string,
+  documento: { readonly exigenciaId: string; readonly ocorrenciaId: string | null },
+): boolean {
+  const [exigenciaId, ocorrenciaId] = chaveDoCampoDeDocumento(campo).split(':');
+  if (documento.exigenciaId !== exigenciaId) return false;
+  return !ocorrenciaId || !documento.ocorrenciaId || documento.ocorrenciaId === ocorrenciaId;
+}
+
 /** Se o campo da recusa é de uma exigência documental, e não de uma resposta do formulário. */
 export function ehCampoDeDocumento(campo: string): boolean {
   return campo.startsWith(PREFIXO_DO_CAMPO_DE_DOCUMENTO);

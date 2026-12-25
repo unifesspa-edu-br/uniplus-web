@@ -3,12 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { DOIS_FORMULARIOS, TERMO_ACADEMICO } from './formularios-da-inscricao.testing';
 import { recusasPorFormulario } from './recusas-por-formulario';
 
-const DOCUMENTO = { exigenciaId: 'exigencia-1', nome: 'Histórico escolar' };
+const DOCUMENTO = {
+  exigenciaId: 'exigencia-1',
+  nome: 'Histórico escolar',
+  ocorrenciaId: null,
+};
 const REFERENCIAS = {
   formularios: DOIS_FORMULARIOS,
   documentos: [
     { ...DOCUMENTO, formularioCodigo: 'DADOS_ACADEMICOS' },
-    { exigenciaId: 'exigencia-2', nome: 'Documento solto', formularioCodigo: null },
+    {
+      exigenciaId: 'exigencia-2',
+      nome: 'Documento solto',
+      ocorrenciaId: null,
+      formularioCodigo: null,
+    },
   ],
 };
 const recusa = (campo: string) => ({ campo, mensagem: `Recusa de ${campo}.` });
@@ -45,6 +54,17 @@ describe('recusasPorFormulario', () => {
       formularioCodigo: 'DADOS_ACADEMICOS',
       rotulo: 'Histórico escolar',
     });
+  });
+
+  it('a recusa de uma pessoa não se liga ao documento de outra', () => {
+    const documentos = [{ ...DOCUMENTO, ocorrenciaId: 'um', formularioCodigo: 'INSCRICAO' }];
+
+    const { gerais } = recusasPorFormulario([recusa('documentos.exigencia-1.dois')], {
+      ...REFERENCIAS,
+      documentos,
+    });
+
+    expect(gerais).toHaveLength(1);
   });
 
   it('linha 2: a recusa que não se localiza aparece como mensagem geral', () => {

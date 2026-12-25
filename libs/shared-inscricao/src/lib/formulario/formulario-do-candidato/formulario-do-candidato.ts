@@ -151,6 +151,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   private readonly entregaDasRecusas = computed(
     () => this.identidadeDasRecusas() ?? this.errosDoServidor(),
   );
+  /** A resposta do servidor que trouxe recusas, mesmo que este formulário só as receba depois. */
+  readonly respostaDoServidor = input<unknown>(undefined);
   /**
    * A chave do passo prefixado em que quem hospeda já apontou a recusa que lhe cabe. Com ela, uma lista
    * nova de recusas não leva o candidato ao primeiro campo recusado: quem hospeda o levou ao passo.
@@ -312,6 +314,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   protected readonly recusas = new RecusasVigentes({
     doServidor: this.errosDoServidor,
     identidade: this.entregaDasRecusas,
+    resposta: computed(() => this.respostaDoServidor() ?? this.entregaDasRecusas()),
     recebidas: this.dados.errosRecebidos,
     decisoes: this.decisoes,
     passoDaRecusa: this.passoDaRecusa,
@@ -319,6 +322,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   });
   protected readonly erros = this.recusas.erros;
   readonly errosVigentes = this.erros;
+  /** Só julga a causa da recusa de documento; a de campo mudado já sai de `errosVigentes`. */
+  readonly recusaAindaVale = (campo: string): boolean => this.recusas.vale(campo);
   irAoCampoDaRecusa(campo: string, depoisDeRenderizar = false): void {
     const { errosVigentes, passos, simulacao } = this;
     this.navegacao.irAoCampo(

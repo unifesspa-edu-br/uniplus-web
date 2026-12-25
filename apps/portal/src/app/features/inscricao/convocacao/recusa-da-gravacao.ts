@@ -1,10 +1,6 @@
 import { type ProblemDetails, motivoDaRecusa } from '@uniplus/shared-core/http';
 import type { FormularioApresentadoDoProcessoDto } from '@uniplus/shared-data/selecao';
-import type {
-  DocumentosAvaliados,
-  ErroDoServidor,
-  SimulacaoDoFormulario,
-} from '@uniplus/shared-inscricao/formulario';
+import type { ErroDoServidor, SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
 
 import type { Operacao } from '../formulario/gravacao-da-inscricao.tipo';
 import type { RecusaDoResumo } from '../formulario/preenchimento-dos-formularios';
@@ -12,6 +8,7 @@ import { separarRecusas } from '../formulario/recusas-da-inscricao';
 import {
   type RecusaNoFormulario,
   recusasPorFormulario,
+  type DocumentoDaRecusa,
 } from '../formulario/recusas-por-formulario';
 
 /** O que não aponta uma resposta, como o prazo encerrado ou o servidor fora do ar. */
@@ -92,7 +89,7 @@ function detalheDe(problema: ProblemDetails, titulo: string): readonly string[] 
 
 interface ReferenciasNaTela {
   readonly formulario: FormularioApresentadoDoProcessoDto;
-  readonly documentos: DocumentosAvaliados | null;
+  readonly documentos: readonly DocumentoDaRecusa[];
   readonly simulacao: SimulacaoDoFormulario;
 }
 
@@ -103,7 +100,7 @@ export function recusasNoFormulario(
 ): readonly RecusaNoFormulario[] {
   return recusasPorFormulario(recusa.dasRespostas, {
     formularios: [formulario],
-    documentos: documentos?.fases.flatMap((fase) => fase.documentos) ?? [],
+    documentos,
     simulacao: recusa.enviada,
     simulacaoAtual: simulacao,
   }).itens;

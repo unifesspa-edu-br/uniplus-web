@@ -15,6 +15,7 @@ import {
   conhecidas,
   type ModalidadesAvaliadas,
 } from './modalidades-avaliadas';
+import type { DocumentosConferidos } from './vigencia-das-recusas-de-documento';
 
 /** O que as decisões da API dependem de ler do formulário. */
 export interface FontesDasDecisoes {
@@ -71,6 +72,12 @@ export class DecisoesDaAvaliacao {
     },
     { equal: iguaisPorJson },
   );
+  /** Os documentos da última avaliação concluída; nulos enquanto ela se refaz ou com erro. */
+  readonly documentosConferidos = computed<DocumentosConferidos | null>(() => {
+    const avaliacao = this.fontes.avaliacao();
+    if (!avaliacao?.documentos || avaliacao.calculando || avaliacao.erro !== null) return null;
+    return { documentos: this.documentos(), regras: this.documentosDaAvaliacao()?.regras ?? [] };
+  });
   /** A situação e os arquivos de cada exigência da fase, como a avaliação da API os traz. */
   private readonly situacaoEArquivos = computed(
     () => situacoesEArquivosDosDocumentos(this.documentos()),
