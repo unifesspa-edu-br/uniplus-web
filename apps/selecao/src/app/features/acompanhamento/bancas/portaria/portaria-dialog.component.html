@@ -114,7 +114,14 @@
             }
           }
           @if (erroAnalises !== '') {
-            <span class="field__error" [id]="idDoCorpo + '-analises'">{{ erroAnalises }}</span>
+            @let semCaixa = lidas === 'lendo' || lidas === 'falhou' || lidas.length === 0;
+            <span
+              class="field__error"
+              [id]="idDoCorpo + '-analises'"
+              [attr.tabindex]="semCaixa ? -1 : null"
+              [attr.data-recusa-geral]="semCaixa ? '' : null"
+              >{{ erroAnalises }}</span
+            >
           }
         </fieldset>
       </fieldset>
