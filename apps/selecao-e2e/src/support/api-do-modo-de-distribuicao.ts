@@ -65,17 +65,15 @@ const HETEROIDENTIFICACAO = {
   rotulo: 'Heteroidentificação',
 };
 
-const DUAS_BANCAS = [
-  { bancaId: 'banca-1', numero: 1 },
-  { bancaId: 'banca-2', numero: 2 },
-];
+/** A banca cadastrada pela unidade: só a consulta por fase a traz. */
+const ID_DA_SEGUNDA_BANCA = '01a0d640-0000-7000-8000-00000000ba02';
 
 const ANALISE_DO_PROCESSO: AnaliseSimulada = {
   organizadaEmChamadas: true,
   bancaDeclaradaId: ID_DA_BANCA_DECLARADA,
   rotulo: 'Banca de heteroidentificação',
   modalidades: ['LB_PPI', 'LI_PPI'],
-  bancas: DUAS_BANCAS,
+  bancas: [{ bancaId: ID_DA_BANCA_DECLARADA, numero: 1 }],
 };
 
 function analisesDaFase(servidor: ServidorDoModo) {
@@ -83,7 +81,7 @@ function analisesDaFase(servidor: ServidorDoModo) {
     rotulo: 'Banca de heteroidentificação',
     tipo: HETEROIDENTIFICACAO,
     modalidades: ['LB_PPI', 'LI_PPI'],
-    bancas: [bancaCadastrada('banca-1'), bancaCadastrada('banca-2', 2)],
+    bancas: [bancaCadastrada(ID_DA_BANCA_DECLARADA), bancaCadastrada(ID_DA_SEGUNDA_BANCA, 2)],
     formaDeEncaminhamento: {
       ...emVigor(servidor),
       etag: `"${servidor.revisao}"`,

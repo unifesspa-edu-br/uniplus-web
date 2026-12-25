@@ -146,7 +146,7 @@ const ANALISE_DA_BANCA: AnaliseSimulada = {
   organizadaEmChamadas: false,
   bancaDeclaradaId: ID_DA_BANCA,
   rotulo: NOME_DA_BANCA,
-  modalidades: [],
+  modalidades: ['AC'],
   bancas: [{ bancaId: ID_DA_BANCA, numero: 1 }],
 };
 
