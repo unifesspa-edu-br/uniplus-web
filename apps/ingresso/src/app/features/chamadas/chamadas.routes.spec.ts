@@ -9,7 +9,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { INGRESSO_BASE_PATH } from '@uniplus/shared-data/ingresso';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
-import { BASE, CHAMADA_ID, PROCESSO_ID, ROTA_DO_PROCESSO } from './chamadas.testing';
+import { BASE, CHAMADA_ID, PROCESSO_ID, ROTA_DA_VERSAO_PUBLICADA } from './chamadas.testing';
 import { CHAMADAS_ROUTES } from './chamadas.routes';
 
 const SESSAO = { authenticated: () => true, sessaoEncerrada: () => false };
@@ -54,7 +54,9 @@ describe('endereços das chamadas', () => {
     const pagina = await abrir(endereco);
 
     expect(voltar(pagina)).toBe(destino);
-    TestBed.inject(HttpTestingController).expectOne((pedido) => pedido.url === ROTA_DO_PROCESSO);
+    TestBed.inject(HttpTestingController).expectOne(
+      (pedido) => pedido.url === ROTA_DA_VERSAO_PUBLICADA,
+    );
   });
 
   it('quem só consulta não abre a preparação da chamada', async () => {

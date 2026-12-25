@@ -3,13 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   PROCESSO_ID,
-  ROTA_DO_PROCESSO,
+  ROTA_DA_VERSAO_PUBLICADA,
   faseDoCronograma,
   montar,
-  processo,
+  versaoPublicada,
   type Tela,
 } from './chamadas.testing';
 import { FasesDoProcessoPage } from './fases-do-processo.page';
+
+function semChave() {
+  return { cronogramaFases: { fases: [{ id: 'fase', organizadaEmChamadas: true }] } };
+}
 
 describe('FasesDoProcessoPage', () => {
   let tela: Tela<FasesDoProcessoPage>;
@@ -22,7 +26,7 @@ describe('FasesDoProcessoPage', () => {
   async function abrir(fases: ReturnType<typeof faseDoCronograma>[]) {
     tela = await montar(FasesDoProcessoPage, { processoId: PROCESSO_ID });
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    await tela.responder(ROTA_DO_PROCESSO, processo(fases));
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada(fases));
     return navegar;
   }
 
@@ -54,5 +58,46 @@ describe('FasesDoProcessoPage', () => {
     await abrir([faseDoCronograma('INSCRICAO', false)]);
 
     expect(tela.texto()).toContain('Este processo não tem fase organizada em chamadas');
+  });
+
+  async function recusar(status: number, code: string) {
+    tela = await montar(FasesDoProcessoPage, { processoId: PROCESSO_ID });
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, { status, code, title: 'recusa' }, status);
+  }
+
+  it.each([
+    [404, 'uniplus.selecao.processo_seletivo.nao_encontrado'],
+    [422, 'uniplus.selecao.snapshot.vigente_ausente'],
+  ])(
+    'sem versão publicada que a pessoa leia (%i), explica em vez de falhar',
+    async (status, code) => {
+      await recusar(status, code);
+
+      expect(tela.texto()).toContain(
+        'Não encontramos este processo, ou o edital dele ainda não foi publicado.',
+      );
+      expect(tela.texto()).toContain('As chamadas aparecem depois da publicação.');
+      expect(tela.texto()).not.toContain('Não foi possível carregar');
+    },
+  );
+
+  it('outra recusa continua sendo falha de leitura, com nova tentativa', async () => {
+    await recusar(422, 'uniplus.outra_recusa');
+
+    expect(tela.texto()).toContain('Não foi possível carregar');
+    expect(tela.texto()).not.toContain('As chamadas aparecem depois da publicação.');
+  });
+
+  it.each([
+    ['sem configuração', null],
+    ['sem o cronograma', { nome: 'PSR 2027' }],
+    ['com fase em chamadas sem chave', semChave()],
+    ['com fase que não diz se tem chamadas', { cronogramaFases: { fases: [{ id: 'fase' }] } }],
+  ])('resposta %s é falha de leitura, com nova tentativa', async (_caso, configuracao) => {
+    tela = await montar(FasesDoProcessoPage, { processoId: PROCESSO_ID });
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, { ...versaoPublicada(), configuracao });
+
+    expect(tela.texto()).toContain('O sistema respondeu com dados que esta tela não consegue ler.');
+    expect(tela.texto()).not.toContain('não tem fase organizada em chamadas');
   });
 });

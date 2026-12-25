@@ -7,7 +7,7 @@ import { AuthService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { authErrorInterceptor } from '@uniplus/shared-auth/interceptors';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { INGRESSO_BASE_PATH } from '@uniplus/shared-data/ingresso';
-import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { SELECAO_BASE_PATH, type SnapshotVigenteDto } from '@uniplus/shared-data/selecao';
 import { vi, type MockInstance } from 'vitest';
 
 export const BASE = 'http://localhost:5000';
@@ -16,7 +16,7 @@ export const FASE_ID = '01960000-0000-7000-0000-0000000005f1';
 export const CHAMADA_ID = '01960000-0000-7000-0000-0000000005c1';
 
 export const ROTA_DOS_PROCESSOS = `${BASE}/api/selecao/processos-seletivos`;
-export const ROTA_DO_PROCESSO = `${ROTA_DOS_PROCESSOS}/${PROCESSO_ID}`;
+export const ROTA_DA_VERSAO_PUBLICADA = `${ROTA_DOS_PROCESSOS}/${PROCESSO_ID}/snapshot-vigente`;
 export const ROTA_DAS_CHAMADAS = `${BASE}/api/ingresso/processos-seletivos/${PROCESSO_ID}/fases/${FASE_ID}/chamadas`;
 export const ROTA_DA_CHAMADA = `${ROTA_DAS_CHAMADAS}/${CHAMADA_ID}`;
 export const ROTA_DAS_CONVOCACOES = `${ROTA_DA_CHAMADA}/convocacoes`;
@@ -25,14 +25,23 @@ export const faseDoCronograma = (chave: string, organizadaEmChamadas: boolean, i
   id,
   chave,
   codigo: chave,
-  tipoFase: { organizadaEmChamadas },
-  cronograma: { inicio: '2027-01-29T15:00:00Z', fim: '2027-02-02T21:00:00Z' },
+  tipoFaseNome: chave,
+  organizadaEmChamadas,
+  inicio: '2027-01-29T15:00:00Z',
+  fim: '2027-02-02T21:00:00Z',
 });
 
-export const processo = (fases = [faseDoCronograma('MATRICULA', true)]) => ({
-  id: PROCESSO_ID,
-  nome: 'PSR 2027',
-  cronogramaFases: fases,
+/** A resposta da versão publicada, só com o que as telas de chamadas leem dela. */
+export const versaoPublicada = (
+  fases = [faseDoCronograma('MATRICULA', true)],
+): SnapshotVigenteDto => ({
+  snapshotPublicacaoId: '01960000-0000-7000-0000-00000000b001',
+  atoId: '01960000-0000-7000-0000-00000000b002',
+  schemaVersion: '1.0',
+  algoritmoHash: 'SHA-256',
+  hashConfiguracao: 'a'.repeat(64),
+  hashEdital: 'b'.repeat(64),
+  configuracao: { nome: 'PSR 2027', cronogramaFases: { fases } },
 });
 
 export const CHAMADA = {
@@ -84,6 +93,7 @@ function respostaEm<T>(fixture: ComponentFixture<T>, api: HttpTestingController)
   return async (url: string, corpo: unknown, status = 200, link?: string): Promise<void> => {
     const pedido = api.expectOne((requisicao) => requisicao.url === url);
     const headers: Record<string, string> = link ? { Link: link } : {};
+    if (status >= 400) headers['Content-Type'] = 'application/problem+json';
     pedido.flush(corpo as object, { status, statusText: 'resposta', headers });
     await propagarEm(fixture);
   };

@@ -1,23 +1,117 @@
 import { Signal, computed, inject } from '@angular/core';
-import { useApiResource, type UseApiResourceRef } from '@uniplus/shared-core/http';
+import { useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
 import type { FaseDeChamadas } from '@uniplus/shared-data/ingresso';
 import {
   SELECAO_BASE_PATH,
-  processoSeletivoRequest,
-  type ProcessoSeletivoDto,
+  snapshotVigenteRequest,
+  type SnapshotVigenteDto,
 } from '@uniplus/shared-data/selecao';
 import { acompanharLeituraDaTela, type LeituraDaTela } from '@uniplus/shared-ui/components';
 
-export type FaseDoCronograma = ProcessoSeletivoDto['cronogramaFases'][number];
-
-/** As fases que o edital organiza em chamadas, pelo que o processo publicado declara. */
-export function fasesComChamadas(processo: ProcessoSeletivoDto): readonly FaseDoCronograma[] {
-  return processo.cronogramaFases.filter((fase) => fase.tipoFase?.organizadaEmChamadas === true);
+/** Uma fase que o edital publicado organiza em chamadas. */
+export interface FaseDasChamadas {
+  readonly id: string;
+  readonly chave: string;
+  readonly nome: string;
+  readonly inicio: string | null;
+  readonly fim: string | null;
 }
 
-export function lerProcesso(processoId: Signal<string>): UseApiResourceRef<ProcessoSeletivoDto> {
+export interface ProcessoPublicado {
+  readonly nome: string;
+  /** Só as fases organizadas em chamadas. */
+  readonly fases: readonly FaseDasChamadas[];
+}
+
+/** O que dizer quando não há versão publicada que a pessoa possa ler. */
+export const SEM_PROCESSO_PUBLICADO = {
+  titulo: 'Não encontramos este processo, ou o edital dele ainda não foi publicado.',
+  detalhe: 'As chamadas aparecem depois da publicação.',
+} as const;
+
+/** A recusa que a API dá, no lugar do 404, a quem configura um processo ainda sem publicação. */
+const SEM_VERSAO_PUBLICADA = 'uniplus.selecao.snapshot.vigente_ausente';
+
+function ehSemVersaoPublicada({ code }: ProblemDetails): boolean {
+  return code === SEM_VERSAO_PUBLICADA;
+}
+
+type Objeto = Readonly<Record<string, unknown>>;
+
+function ehObjeto(valor: unknown): valor is Objeto {
+  return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+}
+
+function texto(valor: unknown): string | null {
+  return typeof valor === 'string' ? valor : null;
+}
+
+/** `null` quando a fase em chamadas vem sem o que endereça as chamadas dela. */
+function faseEmChamadas(fase: Objeto): FaseDasChamadas | null {
+  const id = texto(fase['id']);
+  const chave = texto(fase['chave']);
+  if (id === null || chave === null) return null;
+  const nome = texto(fase['tipoFaseNome']) ?? texto(fase['codigo']) ?? chave;
+  return { id, chave, nome, inicio: texto(fase['inicio']), fim: texto(fase['fim']) };
+}
+
+/** Sem essa resposta não dá para deixar a fase de fora. */
+function dizSeTemChamadas(fase: unknown): fase is Objeto {
+  return ehObjeto(fase) && typeof fase['organizadaEmChamadas'] === 'boolean';
+}
+
+function fasesEmChamadas(fases: readonly unknown[]): FaseDasChamadas[] | null {
+  if (!fases.every(dizSeTemChamadas)) return null;
+  const lidas = fases
+    .filter((fase) => fase['organizadaEmChamadas'] === true)
+    .map((fase) => faseEmChamadas(fase));
+  return lidas.every((fase) => fase !== null) ? lidas : null;
+}
+
+/**
+ * O que as telas de chamadas usam da configuração publicada, que o contrato não tipa. `null` quando
+ * ela não tem a forma esperada: não dá para afirmar que o processo não tem fase em chamadas.
+ */
+function processoPublicado({ configuracao }: SnapshotVigenteDto): ProcessoPublicado | null {
+  if (!ehObjeto(configuracao)) return null;
+  const cronograma = configuracao['cronogramaFases'];
+  if (!ehObjeto(cronograma) || !Array.isArray(cronograma['fases'])) return null;
+  const fases = fasesEmChamadas(cronograma['fases']);
+  return fases ? { nome: texto(configuracao['nome']) ?? '', fases } : null;
+}
+
+/** `undefined` sem resposta; `null` quando ela não se deixa ler. */
+function lidoDaResposta(resposta: Signal<SnapshotVigenteDto | null | undefined>) {
+  return computed(() => {
+    const recebida = resposta();
+    return recebida ? processoPublicado(recebida) : undefined;
+  });
+}
+
+export interface LeituraDoProcesso {
+  readonly leitura: LeituraDaTela;
+  /** `undefined` enquanto a versão publicada não foi lida. */
+  readonly processo: Signal<ProcessoPublicado | undefined>;
+}
+
+/**
+ * Lê o processo pela versão publicada, que não depende da permissão de configurá-lo. Chamar em
+ * contexto de injeção.
+ */
+export function lerProcessoPublicado(
+  processoId: Signal<string>,
+  destino: () => HTMLElement | null | undefined,
+): LeituraDoProcesso {
   const basePath = inject(SELECAO_BASE_PATH);
-  return useApiResource<ProcessoSeletivoDto>(() => processoSeletivoRequest(basePath, processoId()));
+  const recurso = useApiResource<SnapshotVigenteDto>(() =>
+    snapshotVigenteRequest(basePath, processoId()),
+  );
+  const lido = lidoDaResposta(recurso.data);
+  const leitura = acompanharLeituraDaTela(recurso, destino, {
+    ehAusencia: ehSemVersaoPublicada,
+    ilegivel: computed(() => lido() === null),
+  });
+  return { leitura, processo: computed(() => lido() ?? undefined) };
 }
 
 export interface FaseDaPagina {
@@ -34,24 +128,18 @@ export interface EnderecoDaPaginaDaFase {
   readonly destino: () => HTMLElement | null | undefined;
 }
 
-function faseDaChave(
-  processo: ProcessoSeletivoDto | null,
-  chave: string,
-): FaseDoCronograma | undefined {
-  return processo ? fasesComChamadas(processo).find((fase) => fase.chave === chave) : undefined;
-}
-
 /**
  * Acha a fase pela chave, que o endereço da página leva porque o identificador dela muda a cada
  * versão do edital. Chamar em contexto de injeção.
  */
 export function acharFaseDasChamadas(pagina: EnderecoDaPaginaDaFase): FaseDaPagina {
-  const processo = lerProcesso(pagina.processoId);
-  const leitura = acompanharLeituraDaTela(processo, pagina.destino);
-  const fase = computed(() => faseDaChave(processo.data(), pagina.faseChave()));
+  const { leitura, processo } = lerProcessoPublicado(pagina.processoId, pagina.destino);
+  const fase = computed(() =>
+    processo()?.fases.find((candidata) => candidata.chave === pagina.faseChave()),
+  );
   return {
     leitura,
-    nomeDoProcesso: computed(() => processo.data()?.nome ?? ''),
+    nomeDoProcesso: computed(() => processo()?.nome ?? ''),
     endereco: computed(() => {
       const faseId = fase()?.id;
       return faseId ? { processoSeletivoId: pagina.processoId(), faseId } : undefined;

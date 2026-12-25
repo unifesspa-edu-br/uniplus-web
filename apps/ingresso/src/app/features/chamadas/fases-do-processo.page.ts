@@ -13,13 +13,16 @@ import {
   EmptyStateComponent,
   PageHeaderComponent,
   EstadoDaLeituraComponent,
-  acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
-import { fasesComChamadas, lerProcesso, type FaseDoCronograma } from './fase-das-chamadas';
+import {
+  SEM_PROCESSO_PUBLICADO,
+  lerProcessoPublicado,
+  type FaseDasChamadas,
+} from './fase-das-chamadas';
 
-function periodoDaFase(fase: FaseDoCronograma): string {
-  const inicio = formatarDataBr(fase.cronograma?.inicio, 'datetime');
-  const fim = formatarDataBr(fase.cronograma?.fim, 'datetime');
+function periodoDaFase(fase: FaseDasChamadas): string {
+  const inicio = formatarDataBr(fase.inicio, 'datetime');
+  const fim = formatarDataBr(fase.fim, 'datetime');
   return inicio && fim ? `de ${inicio} a ${fim}, horário de Belém` : 'sem período declarado';
 }
 
@@ -31,8 +34,12 @@ function periodoDaFase(fase: FaseDoCronograma): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p><a routerLink="..">Voltar aos processos</a></p>
-    <ui-page-header heading="Chamadas" [description]="processo.data()?.nome ?? ''" />
-    <ui-estado-da-leitura [leitura]="leitura" naoEncontrada="Não encontramos este processo." />
+    <ui-page-header heading="Chamadas" [description]="processo()?.nome ?? ''" />
+    <ui-estado-da-leitura
+      [leitura]="leitura"
+      [naoEncontrada]="semProcesso.titulo"
+      [detalheNaoEncontrada]="semProcesso.detalhe"
+    />
     @if (leitura.situacao() === 'lida') {
       @if (fases().length === 0) {
         <ui-empty-state heading="Este processo não tem fase organizada em chamadas" />
@@ -40,7 +47,7 @@ function periodoDaFase(fase: FaseDoCronograma): string {
         <ul>
           @for (fase of fases(); track fase.id) {
             <li>
-              <a [routerLink]="[fase.chave]">{{ fase.codigo }}</a>
+              <a [routerLink]="[fase.chave]">{{ fase.nome }}</a>
               — {{ periodo(fase) }}
             </li>
           }
@@ -56,15 +63,14 @@ export class FasesDoProcessoPage {
   private readonly rota = inject(ActivatedRoute);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly processo = lerProcesso(this.processoId);
-  protected readonly leitura = acompanharLeituraDaTela(this.processo, () =>
+  private readonly lido = lerProcessoPublicado(this.processoId, () =>
     this.elemento.nativeElement.querySelector('h1'),
   );
-  protected readonly fases = computed(() => {
-    const lido = this.processo.data();
-    return lido ? fasesComChamadas(lido) : [];
-  });
+  protected readonly leitura = this.lido.leitura;
+  protected readonly processo = this.lido.processo;
+  protected readonly fases = computed(() => this.processo()?.fases ?? []);
   protected readonly periodo = periodoDaFase;
+  protected readonly semProcesso = SEM_PROCESSO_PUBLICADO;
 
   constructor() {
     effect(() => {

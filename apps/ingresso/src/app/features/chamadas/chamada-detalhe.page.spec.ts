@@ -5,10 +5,10 @@ import {
   PROCESSO_ID,
   ROTA_DAS_CONVOCACOES,
   ROTA_DA_CHAMADA,
-  ROTA_DO_PROCESSO,
+  ROTA_DA_VERSAO_PUBLICADA,
   conceder,
   montar,
-  processo,
+  versaoPublicada,
   type Tela,
 } from './chamadas.testing';
 import { ChamadaDetalhePage } from './chamada-detalhe.page';
@@ -46,7 +46,7 @@ describe('ChamadaDetalhePage', () => {
       faseChave: 'MATRICULA',
       chamadaId: CHAMADA_ID,
     });
-    await tela.responder(ROTA_DO_PROCESSO, processo());
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada());
     await tela.responder(ROTA_DA_CHAMADA, { ...CHAMADA, fimDoEnvio, adiamentos });
   }
 
@@ -185,7 +185,7 @@ describe('ChamadaDetalhePage', () => {
       faseChave: 'MATRICULA',
       chamadaId: CHAMADA_ID,
     });
-    await tela.responder(ROTA_DO_PROCESSO, processo());
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada());
     await tela.responder(ROTA_DA_CHAMADA, {}, 403);
 
     expect(tela.navegar).not.toHaveBeenCalled();

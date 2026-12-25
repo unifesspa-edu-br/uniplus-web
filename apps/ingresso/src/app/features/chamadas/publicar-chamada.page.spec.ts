@@ -4,10 +4,10 @@ import {
   FASE_ID,
   PROCESSO_ID,
   ROTA_DAS_CHAMADAS,
-  ROTA_DO_PROCESSO,
+  ROTA_DA_VERSAO_PUBLICADA,
   faseDoCronograma,
   montar,
-  processo,
+  versaoPublicada,
   type Tela,
 } from './chamadas.testing';
 import { PublicarChamadaPage } from './publicar-chamada.page';
@@ -69,7 +69,7 @@ describe('PublicarChamadaPage', () => {
 
   async function abrir(chamadas = [CHAMADA]): Promise<void> {
     tela = await montar(PublicarChamadaPage, { processoId: PROCESSO_ID, faseChave: 'MATRICULA' });
-    await tela.responder(ROTA_DO_PROCESSO, processo());
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada());
     await tela.responder(ROTA_DAS_CHAMADAS, chamadas);
   }
 
@@ -129,7 +129,7 @@ describe('PublicarChamadaPage', () => {
       faseDoCronograma('CONVOCACAO', true, outraFase),
     ];
     tela = await montar(PublicarChamadaPage, { processoId: PROCESSO_ID, faseChave: 'MATRICULA' });
-    await tela.responder(ROTA_DO_PROCESSO, processo(fases));
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada(fases));
     await tela.responder(ROTA_DAS_CHAMADAS, [CHAMADA]);
     await tela.responder(ROTA_DA_PROPOSTA, proposta(2));
 
@@ -238,7 +238,7 @@ describe('PublicarChamadaPage', () => {
     [403, 'Você não tem acesso a esta consulta'],
   ])('com %i na lista de chamadas, explica e não pede a proposta', async (status, texto) => {
     tela = await montar(PublicarChamadaPage, { processoId: PROCESSO_ID, faseChave: 'MATRICULA' });
-    await tela.responder(ROTA_DO_PROCESSO, processo());
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada());
     await tela.responder(ROTA_DAS_CHAMADAS, { title: 'Falhou', status }, status);
 
     expect(tela.texto()).toContain(texto);

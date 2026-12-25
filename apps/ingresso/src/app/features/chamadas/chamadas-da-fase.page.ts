@@ -21,7 +21,7 @@ import {
   EstadoDaLeituraComponent,
   acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
-import { acharFaseDasChamadas } from './fase-das-chamadas';
+import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
 
 /** Chamadas publicadas de uma fase. */
 @Component({
@@ -42,6 +42,7 @@ export class ChamadasDaFasePage {
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly titulo = () => this.elemento.nativeElement.querySelector('h1');
 
+  protected readonly semProcesso = SEM_PROCESSO_PUBLICADO;
   protected readonly fase = acharFaseDasChamadas({
     processoId: this.processoId,
     faseChave: this.faseChave,
