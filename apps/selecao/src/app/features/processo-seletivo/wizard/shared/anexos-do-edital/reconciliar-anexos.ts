@@ -3,8 +3,8 @@ import type {
   DefinirAnexosDoEditalRequest,
   DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
+import { estadoPelaSituacao } from '@uniplus/shared-data/envio-de-documentos';
 
-import { estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 
 type EstadoDoEnvio = Pick<

@@ -97,6 +97,11 @@ export function recusaVista(
   return { campos, gerais, incerta: recusa?.incerta ?? false };
 }
 
+/** A primeira causa do problema, só com as mensagens da API, para mostrar junto de um item. */
+export function recusaDoProblema(problema: ProblemDetails): RecusaDoCampo {
+  return recusaVista({ problema, incerta: false }, {}, SOMENTE_AS_MENSAGENS_DA_API).gerais[0];
+}
+
 /** O texto do campo: a recusa da API vence a de preenchimento, que só vale se a pessoa já tentou enviar. */
 export function erroDoCampo(
   recusa: RecusaVista,

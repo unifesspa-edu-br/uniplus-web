@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH, StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
+import { aguardarVerificacao } from '@uniplus/shared-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -20,7 +21,6 @@ import {
   tick,
 } from './anexo-edital.testing';
 import { EtapasDoEnvioDoEdital } from './etapas-do-envio-do-edital';
-import { aguardarVerificacao } from '../verificacao.testing';
 
 const provedores = [
   ProcessoSeletivoStore,

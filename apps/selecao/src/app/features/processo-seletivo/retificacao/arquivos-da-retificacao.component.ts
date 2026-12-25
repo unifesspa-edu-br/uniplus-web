@@ -16,11 +16,11 @@ import {
   FalhaDeLeituraComponent,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
-
 import {
   LIMITE_DE_ANEXOS,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
-} from '../wizard/shared/anexos-do-edital/anexos-do-edital';
+} from '@uniplus/shared-data/envio-de-documentos';
+
 import {
   identificadorDoAnexo,
   identificadorDoCampo,

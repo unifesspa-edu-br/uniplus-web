@@ -1,10 +1,11 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
+import { EnviosDeArquivos } from '@uniplus/shared-data/envio-de-documentos';
 import { describe, expect, it } from 'vitest';
 
+import { armazenamentoSimulado } from '@uniplus/shared-testing';
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
-import { armazenamentoSimulado } from '../wizard/shared/rotas-do-envio.testing';
-import { EnviosDeArquivos } from './envios-de-arquivos';
+import { recusaDoProblema } from '@uniplus/shared-ui/components';
 
 const DOCUMENTO = '01960000-0000-7000-0000-0000000005d2';
 
@@ -23,6 +24,7 @@ function montar(recusas: ReadonlyMap<string, readonly RecusaDoProblema[]> = new 
       new EnviosDeArquivos({
         rotas: () => null,
         upload: armazenamentoSimulado(),
+        recusaDaRemocao: recusaDoProblema,
         tipoDeMidiaDe: () => null,
         recusaDoFormato: 'Formato não aceito.',
         explicar: (problema) => problema.title,

@@ -69,6 +69,11 @@ export { IconButtonComponent, type UiTooltipPosition } from './icon-button/icon-
 export { LoadingOverlayComponent } from './loading-overlay/loading-overlay';
 export { LookupAlertComponent } from './lookup-alert/lookup-alert';
 export { LookupLabelComponent } from './lookup-label/lookup-label';
+export {
+  NomesDosArquivosComponent,
+  type NomeDeArquivo,
+  type NomeEditado,
+} from './nomes-dos-arquivos/nomes-dos-arquivos';
 export { PageHeaderComponent } from './page-header/page-header';
 export {
   DEFAULT_PAGE_SIZE,
@@ -82,6 +87,7 @@ export {
   erroDoCampo,
   mensagensDasRecusas,
   recusaVista,
+  recusaDoProblema,
   type RecusaVista,
   type TabelaDeRecusas,
   SOMENTE_AS_MENSAGENS_DA_API,
