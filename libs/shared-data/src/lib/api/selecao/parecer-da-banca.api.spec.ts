@@ -48,4 +48,15 @@ describe('ParecerDaBancaApi', () => {
 
     expect((await resposta).ok).toBe(true);
   });
+
+  it('devolve o cadastro com a versão vista, a chave do envio e o tipo de conteúdo', async () => {
+    const api = TestBed.inject(ParecerDaBancaApi);
+    const pedido = { justificativa: 'Conferir a renda.' };
+    const comando = { local: LOCAL, avaliacaoId: 'a1', etag: '"7"', pedido };
+    const resposta = firstValueFrom(api.devolver(comando, withIdempotencyKey(CHAVE)));
+
+    conferir('devolucoes', 'devolucao-da-avaliacao', comando.pedido);
+
+    expect((await resposta).ok).toBe(true);
+  });
 });

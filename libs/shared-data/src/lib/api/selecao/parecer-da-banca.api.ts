@@ -7,10 +7,16 @@ import {
   type ComandoSobreOCadastro,
   type DestinoDoComando,
 } from './comando-sobre-o-cadastro';
-import type { ParecerRegistradoDto, PedidoDeParecerDto } from './parecer-da-banca.contrato';
+import type {
+  DevolucaoRegistradaDto,
+  ParecerRegistradoDto,
+  PedidoDeDevolucaoDto,
+  PedidoDeParecerDto,
+} from './parecer-da-banca.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const PARECER: DestinoDoComando = { rota: 'pareceres', resposta: 'parecer-da-banca' };
+const DEVOLUCAO: DestinoDoComando = { rota: 'devolucoes', resposta: 'devolucao-da-avaliacao' };
 
 @Injectable({ providedIn: 'root' })
 export class ParecerDaBancaApi {
@@ -22,5 +28,13 @@ export class ParecerDaBancaApi {
     contexto: HttpContext,
   ): Observable<ApiResult<ParecerRegistradoDto>> {
     return enviarComandoSobreOCadastro(this.cliente, comando, PARECER, contexto);
+  }
+
+  /** Devolve o cadastro para nova análise; só quem conduz a banca. */
+  devolver(
+    comando: ComandoSobreOCadastro<PedidoDeDevolucaoDto>,
+    contexto: HttpContext,
+  ): Observable<ApiResult<DevolucaoRegistradaDto>> {
+    return enviarComandoSobreOCadastro(this.cliente, comando, DEVOLUCAO, contexto);
   }
 }
