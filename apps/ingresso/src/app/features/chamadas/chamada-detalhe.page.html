@@ -19,6 +19,7 @@
   <dt>Convocados</dt>
   <dd>{{ lida.totalDeConvocados }}</dd>
 </dl>
+<ing-aviso-das-bancas [avisos]="avisos()" [nomesDasEtapas]="fase.nomesDasEtapas()" />
 @if (podeAdiar) {
 <div role="status">
   @if (envioEncerrado()) {

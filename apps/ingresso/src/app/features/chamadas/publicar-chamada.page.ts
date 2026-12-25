@@ -32,6 +32,7 @@ import {
   EstadoDaLeituraComponent,
 } from '@uniplus/shared-ui/components';
 import { AvisoDasBancasComponent } from './aviso-das-bancas.component';
+import { AvisosDaPublicacao } from './avisos-da-publicacao';
 import { ConfirmarPublicacaoDialogComponent } from './confirmar-publicacao-dialog.component';
 import { consultarProposta } from './consulta-da-proposta';
 import { ConvocadosDaPropostaComponent } from './convocados-da-proposta.component';
@@ -98,6 +99,7 @@ export class PublicarChamadaPage {
   protected readonly publicacao = criarPublicacao(this.fase.endereco);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
+  private readonly avisosDaPublicacao = inject(AvisosDaPublicacao);
   /** O curso cuja lista está aberta. Fica só na tela, nunca no endereço. */
   protected readonly cursoAberto = linkedSignal<number | null, string | null>({
     source: () => this.consulta.consultado(),
@@ -166,8 +168,9 @@ export class PublicarChamadaPage {
     );
   }
 
-  protected abrirAPublicada({ id }: ChamadaPublicadaDto): void {
-    void this.router.navigate(['..', id], { relativeTo: this.rota });
+  protected abrirAPublicada(chamada: ChamadaPublicadaDto): void {
+    this.avisosDaPublicacao.guardar(chamada);
+    void this.router.navigate(['..', chamada.id], { relativeTo: this.rota });
   }
 
   /** A lista que mudou e o número usado pedem leitura nova antes de outra tentativa. */

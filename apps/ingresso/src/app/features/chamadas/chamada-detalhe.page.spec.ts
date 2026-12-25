@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CHAMADA,
@@ -11,6 +12,7 @@ import {
   versaoPublicada,
   type Tela,
 } from './chamadas.testing';
+import { AvisosDaPublicacao } from './avisos-da-publicacao';
 import { ChamadaDetalhePage } from './chamada-detalhe.page';
 
 const ADIAMENTO = {
@@ -54,6 +56,24 @@ describe('ChamadaDetalhePage', () => {
     [...tela.host.querySelectorAll('button')].find(
       (botao) => botao.textContent?.trim() === 'Adiar o fim do envio',
     );
+
+  it('mostra o que a publicação avisou sobre as bancas, só até sair da tela', async () => {
+    await abrir();
+    await tela.responder(ROTA_DAS_CONVOCACOES, []);
+    const avisos = TestBed.inject(AvisosDaPublicacao);
+    const analise = { etapaId: null, rotulo: 'Análise documental' };
+    avisos.guardar({
+      ...CHAMADA,
+      versaoConfiguracaoId: 'versao',
+      avisosSobreAsBancas: { analisesSemBancaPrevista: [analise], analisesSemBancaPronta: [] },
+    });
+    await tela.propagar();
+    expect(tela.texto()).toContain('Análise documental');
+
+    tela.fixture.destroy();
+
+    expect(avisos.daChamada(CHAMADA_ID)).toBeUndefined();
+  });
 
   it('só oferece adiar a quem publica chamadas', async () => {
     await abrir();

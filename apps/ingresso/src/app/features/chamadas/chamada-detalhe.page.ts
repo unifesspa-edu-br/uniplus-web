@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   inject,
@@ -22,6 +23,8 @@ import {
 } from '@uniplus/shared-ui/components';
 import { AdiarChamadaDialogComponent } from './adiar-chamada-dialog.component';
 import { AdiamentosDaChamadaComponent } from './adiamentos-da-chamada.component';
+import { AvisoDasBancasComponent } from './aviso-das-bancas.component';
+import { AvisosDaPublicacao } from './avisos-da-publicacao';
 import { ConvocadosDaChamadaComponent } from './convocados-da-chamada.component';
 import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
 import { acompanharInstante } from './instante-passado';
@@ -34,6 +37,7 @@ import { acompanharInstante } from './instante-passado';
     RouterLink,
     AdiamentosDaChamadaComponent,
     AdiarChamadaDialogComponent,
+    AvisoDasBancasComponent,
     ConvocadosDaChamadaComponent,
     EstadoDaLeituraComponent,
     PageHeaderComponent,
@@ -52,6 +56,10 @@ export class ChamadaDetalhePage {
   protected readonly podeAdiar = inject(PermissoesService).temAlguma(
     PERMISSAO.ingresso.chamadasPublicar,
   );
+
+  private readonly avisosDaPublicacao = inject(AvisosDaPublicacao);
+  /** Só há o que mostrar logo depois de publicar. */
+  protected readonly avisos = computed(() => this.avisosDaPublicacao.daChamada(this.chamadaId()));
 
   protected readonly semProcesso = SEM_PROCESSO_PUBLICADO;
   protected readonly fase = acharFaseDasChamadas({
@@ -77,4 +85,8 @@ export class ChamadaDetalhePage {
   protected readonly envioEncerrado = acompanharInstante(() => this.chamada()?.fimDoEnvio);
   protected readonly recarregar = () => this.recurso.reler();
   protected readonly instante = (valor: string) => formatarDataBr(valor, 'datetime');
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.avisosDaPublicacao.descartar());
+  }
 }

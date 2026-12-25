@@ -99,6 +99,7 @@ const PUBLICADA: JsonDaApi<ChamadaPublicadaDto> = {
   inicioDoEnvio: '2027-01-29T11:00:00Z',
   fimDoEnvio: '2027-02-02T21:00:00Z',
   totalDeConvocados: 30,
+  avisosSobreAsBancas: AVISOS_SOBRE_AS_BANCAS,
 };
 
 const PROPOSTA: JsonDaApi<PropostaDaChamadaDto> = {
