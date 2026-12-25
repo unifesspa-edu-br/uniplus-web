@@ -29,13 +29,20 @@ interface EnderecoRespondido {
 
 type Exibicao = (campo: CampoExibido, valor: unknown) => string;
 
+/** No inteiro, o separador de milhar só a partir de cinco algarismos: um ano não vira «2.019». */
+const numeroExibido = (valor: number): string =>
+  valor.toLocaleString('pt-BR', {
+    useGrouping: !Number.isInteger(valor) || Math.abs(valor) >= 10_000,
+    maximumFractionDigits: 20,
+  });
+
 const selecaoExibida: Exibicao = (campo, valor) =>
   (Array.isArray(valor) ? valor : [valor]).map((c) => opcao(campo, String(c))).join(', ');
 
 const EXIBICAO_POR_TIPO: Readonly<Record<string, Exibicao>> = {
   SIM_OU_NAO: (_, valor) => (valor === true ? 'Sim' : 'Não'),
   DATA: (_, valor) => formatarDataBr(String(valor)) || String(valor),
-  NUMERO: (_, valor) => Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 20 }),
+  NUMERO: (_, valor) => numeroExibido(Number(valor)),
   ESCOLHA_UNICA: selecaoExibida,
   ESCOLHA_MULTIPLA: selecaoExibida,
   MUNICIPIO: (_, valor) => municipioExibido(valor),

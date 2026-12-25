@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { itemDasRegras } from './formularios-de-exemplo.testing';
 import {
   limitesDaFaixaDeData,
   mensagensDasRestricoes,
@@ -54,5 +55,15 @@ it('usa zero como limite quando a restrição numérica ou de texto está ausent
   expect(mensagensDasRestricoes(['FAIXA_NUMERICA', 'TAMANHO_TEXTO'], null, null)).toEqual([
     'Informe um número igual ou menor que 0.',
     'Escreva no máximo 0 caracteres.',
+  ]);
+});
+
+it('mostra os limites numéricos sem separador de milhar', () => {
+  const regra = itemDasRegras('ANO', {
+    restricoes: [{ tipo: 'FAIXA_NUMERICA', minimo: 1950, maximo: 2027 }],
+  });
+
+  expect(mensagensDasRestricoes(['FAIXA_NUMERICA'], regra, null)).toEqual([
+    'Informe um número entre 1950 e 2027.',
   ]);
 });

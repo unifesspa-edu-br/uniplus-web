@@ -109,7 +109,7 @@ describe('grupo com permissão de edição', () => {
     expect(tela.querySelectorAll('insc-grupo-do-candidato input')).toHaveLength(1);
     expect(subcampo('p2.RENDA').querySelector('input')?.value).toBe('500');
     expect(subcampo('p2.RENDA').textContent).toContain('Correção pedida');
-    expect(subcampo('p1.RENDA').querySelector('p')?.textContent).toBe('1.000');
+    expect(subcampo('p1.RENDA').querySelector('p')?.textContent).toBe('1000');
     expect(subcampo('p2.PROFISSAO').querySelector('p')?.textContent).toBe('Agricultor');
     expect(subcampo('p1.RENDA').textContent).not.toContain('Correção pedida');
   });
