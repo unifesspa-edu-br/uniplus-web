@@ -1,0 +1,8 @@
+.menu-principal__indisponivel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

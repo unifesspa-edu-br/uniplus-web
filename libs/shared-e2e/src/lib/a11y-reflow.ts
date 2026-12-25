@@ -48,14 +48,14 @@ async function excessoDe(page: Page, elemento: 'html' | 'body'): Promise<Excesso
 }
 
 /**
- * Só abre a gaveta do menu quando o shell expõe um botão "Abrir menu" (padrão do shell
- * administrativo). Um shell público sem gaveta, como o do portal, só precisa manter a <nav>
- * "Navegação principal" visível e sem overflow.
+ * Só abre a gaveta do menu quando o shell expõe um botão "Abrir menu" (o administrativo e, abaixo
+ * de 1024 px, o do portal). Sem o botão, a <nav> "Navegação principal" precisa estar visível.
+ * Atrás de um diálogo modal o menu não se alcança: basta o botão continuar lá.
  */
 export async function assertNavigationUsable(page: Page): Promise<void> {
   const menuButton = page.getByRole('button', { name: 'Abrir menu', exact: true });
   if (await menuButton.isVisible()) {
-    await assertDrawerNavigation(page);
+    if ((await page.locator('dialog:modal').count()) === 0) await assertDrawerNavigation(page);
     return;
   }
 

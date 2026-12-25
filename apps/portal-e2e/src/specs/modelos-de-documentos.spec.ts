@@ -12,11 +12,13 @@ import {
   textoDoLinkDocx,
   textoDoLinkPdf,
 } from '../support/modelos-de-documentos-simulados';
+import { abrirNavegacao } from '../support/topo-do-portal';
 
 async function abrir(page: Page, status: number, resposta: unknown): Promise<void> {
   await simularModelosDeDocumentos(page, status, resposta);
   await page.goto('/processos');
-  await page.getByRole('link', { name: 'Modelos de documentos' }).click();
+  const navegacao = await abrirNavegacao(page);
+  await navegacao.getByRole('link', { name: 'Modelos de documentos' }).click();
 }
 
 async function conferirDownload(

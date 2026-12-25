@@ -25,6 +25,7 @@ import {
   conferirPreferenciaAplicada,
   instalarPreferencia,
 } from '../support/preferencia-de-acessibilidade';
+import { abrirNavegacao } from '../support/topo-do-portal';
 
 test.beforeAll(async () => {
   await resetPasswords([{ username: 'candidato', password: SENHA_DAS_PERSONAS }]);
@@ -119,10 +120,7 @@ test('continuar sem fecha e não reabre ao navegar', async ({ page }) => {
   await entrar(page);
   await janela(page).getByRole('button', { name: CONTINUAR }).click();
   await expect(janela(page)).toHaveCount(0);
-  await page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .getByRole('link', { name: 'Editais' })
-    .click();
+  await (await abrirNavegacao(page)).getByRole('link', { name: 'Editais' }).click();
   await expect(page).toHaveURL(/\/processos/);
   await expect(janela(page)).toHaveCount(0);
 });

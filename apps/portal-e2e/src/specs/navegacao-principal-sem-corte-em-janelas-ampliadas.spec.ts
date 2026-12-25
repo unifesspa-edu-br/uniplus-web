@@ -7,6 +7,12 @@ import {
   retirarSimulacaoDeAutenticacaoSemSessao,
   simularServicos,
 } from '../support/servicos-simulados-sem-login';
+import {
+  abrirNavegacao,
+  botaoDoMenu,
+  navegacaoEstaNoMenu,
+  navegacaoPrincipal,
+} from '../support/topo-do-portal';
 
 const JANELAS = [
   { monitor: '1280x1024', ampliacao: 400, width: 320, height: 256 },
@@ -41,10 +47,6 @@ async function prepararServicos(page: Page, autenticada: boolean): Promise<void>
   await page.goto('/processos');
 }
 
-function barra(page: Page): Locator {
-  return page.getByRole('navigation', { name: 'Navegação principal' });
-}
-
 async function medirDimensoes(link: Locator) {
   return link.evaluate((elemento) => {
     const limitesDaBarra = elemento.parentElement?.getBoundingClientRect();
@@ -74,7 +76,7 @@ async function conferirDimensoes(link: Locator): Promise<void> {
 
 async function conferirRolagem(page: Page): Promise<void> {
   expect(await horizontalOverflow(page)).toEqual([]);
-  const navegacao = await barra(page).evaluate((elemento) => ({
+  const navegacao = await navegacaoPrincipal(page).evaluate((elemento) => ({
     largura: elemento.clientWidth,
     conteudo: elemento.scrollWidth,
   }));
@@ -116,7 +118,6 @@ async function conferirUmaLinha(links: Locator): Promise<void> {
 }
 
 async function avancarAteOpcao(page: Page, link: Locator): Promise<void> {
-  await page.locator('.topbar__titles').focus();
   for (let tentativa = 0; tentativa < 10; tentativa++) {
     await page.keyboard.press('Tab');
     if (await link.evaluate((elemento) => elemento === document.activeElement)) return;
@@ -124,18 +125,50 @@ async function avancarAteOpcao(page: Page, link: Locator): Promise<void> {
   throw new Error('A opção não recebeu foco pela tecla Tab');
 }
 
+/** Deixa o foco logo antes das opções: na marca do topo ou, com o menu, dentro da gaveta aberta. */
+async function focarAntesDasOpcoes(page: Page): Promise<void> {
+  if (!navegacaoEstaNoMenu(page)) return page.locator('.topbar__titles').focus();
+  await botaoDoMenu(page).press('Enter');
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Fechar' })).toBeFocused();
+}
+
+async function acionarPeloTeclado(page: Page, opcao: Opcao): Promise<void> {
+  const link = navegacaoPrincipal(page).getByRole('link', { name: opcao.nome, exact: true });
+  await focarAntesDasOpcoes(page);
+  await avancarAteOpcao(page, link);
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  if (navegacaoEstaNoMenu(page)) await expect(botaoDoMenu(page)).toBeFocused();
+}
+
+async function clicarNaOpcao(page: Page, opcao: Opcao): Promise<void> {
+  const navegacao = await abrirNavegacao(page);
+  await navegacao.getByRole('link', { name: opcao.nome, exact: true }).click();
+}
+
 async function acionarOpcao(page: Page, opcao: Opcao, teclado: boolean): Promise<void> {
   const outraOpcao = OPCOES.find((item) => item.destino !== opcao.destino);
   if (!outraOpcao) throw new Error('Não há outra opção para iniciar a navegação');
-  await barra(page).getByRole('link', { name: outraOpcao.nome, exact: true }).click();
+  await clicarNaOpcao(page, outraOpcao);
   await expect(page).toHaveURL(new RegExp(`${outraOpcao.destino}$`));
-  const link = barra(page).getByRole('link', { name: opcao.nome, exact: true });
-  if (teclado) {
-    await avancarAteOpcao(page, link);
-    await expect(link).toBeFocused();
-    await page.keyboard.press('Enter');
-  } else await link.click();
+  if (teclado) await acionarPeloTeclado(page, opcao);
+  else await clicarNaOpcao(page, opcao);
   await expect(page).toHaveURL(new RegExp(`${opcao.destino}$`));
+}
+
+/** As opções como aparecem na tela: em linha abaixo do topo ou na gaveta do menu, que se fecha. */
+async function conferirApresentacao(
+  page: Page,
+  opcoes: readonly Opcao[],
+  umaLinha: boolean,
+): Promise<void> {
+  const navegacao = await abrirNavegacao(page);
+  // A contagem exata também garante que quem não entrou não vê as próprias inscrições.
+  await expect(navegacao.getByRole('link')).toHaveCount(opcoes.length);
+  await conferirLinks(navegacao, opcoes);
+  await conferirRolagem(page);
+  if (umaLinha) await conferirUmaLinha(navegacao.getByRole('link'));
+  if (navegacaoEstaNoMenu(page)) await page.keyboard.press('Escape');
 }
 
 async function conferirOpcoes(
@@ -143,10 +176,7 @@ async function conferirOpcoes(
   opcoes: readonly Opcao[],
   umaLinha: boolean,
 ): Promise<void> {
-  const navegacao = barra(page);
-  await conferirLinks(navegacao, opcoes);
-  await conferirRolagem(page);
-  if (umaLinha) await conferirUmaLinha(navegacao.getByRole('link'));
+  await conferirApresentacao(page, opcoes, umaLinha);
   for (const opcao of opcoes) {
     await acionarOpcao(page, opcao, true);
     await acionarOpcao(page, opcao, false);
@@ -173,9 +203,8 @@ for (const janela of JANELAS) {
       test.setTimeout(120_000);
       await page.setViewportSize({ width: janela.width, height: janela.height });
       await prepararServicos(page, autenticada);
-      // A contagem exata também garante que quem não entrou não vê as próprias inscrições.
-      await expect(barra(page).getByRole('link')).toHaveCount(opcoes.length);
       await conferirOpcoes(page, opcoes, janela.ampliacao === 100);
+      await expect(page).toHaveURL(new RegExp(`${opcoes[opcoes.length - 1].destino}$`));
     });
   }
 }
