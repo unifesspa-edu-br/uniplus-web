@@ -33,6 +33,7 @@ describe('Substituição sem resposta', () => {
   async function criar(): Promise<void> {
     fixture = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
     fixture.componentRef.setInput('local', LOCAL_DA_FASE);
+    fixture.componentRef.setInput('analiseId', 'a1');
     fixture.componentRef.setInput('composicao', COMPOSICAO);
     fixture.componentInstance.aberto.set(true);
     fixture.detectChanges();
@@ -237,10 +238,11 @@ describe('Substituição sem resposta', () => {
     expect(escolhas.map((campo) => campo.value)).toEqual(['a', 'b']);
     expect(escolhas[0].textContent).toContain('Betina Teste');
     expect(escolhas[1].textContent).toContain('Caio Teste');
-    expect(Array.from(raiz.querySelectorAll('input')).map((campo) => campo.value)).toEqual([
-      '2027-03-01T08:00',
-      '2027-03-15T18:00',
-    ]);
+    expect(
+      Array.from(raiz.querySelectorAll<HTMLInputElement>('input:not([type="checkbox"])')).map(
+        (campo) => campo.value,
+      ),
+    ).toEqual(['2027-03-01T08:00', '2027-03-15T18:00']);
     expect(raiz.querySelector('textarea')?.value).toBe('Licença');
     expect(textoDe(fixture)).toContain('Registrar substituição');
     expect(

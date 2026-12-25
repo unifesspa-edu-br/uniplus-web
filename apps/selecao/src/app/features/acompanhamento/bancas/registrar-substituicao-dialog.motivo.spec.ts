@@ -21,6 +21,7 @@ const COMPOSICAO = composicao([
 async function criar() {
   const fixture = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
   fixture.componentRef.setInput('local', LOCAL_DA_FASE);
+  fixture.componentRef.setInput('analiseId', 'a1');
   fixture.componentRef.setInput('composicao', COMPOSICAO);
   fixture.componentInstance.aberto.set(true);
   fixture.detectChanges();
@@ -195,6 +196,7 @@ describe('Motivos de indisponibilidade na substituição', () => {
     await abrirDialogoDeSubstituicao();
     const outro = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
     outro.componentRef.setInput('local', LOCAL_DA_FASE);
+    outro.componentRef.setInput('analiseId', 'a1');
     outro.componentRef.setInput('composicao', COMPOSICAO);
     outro.componentInstance.aberto.set(true);
     outro.detectChanges();

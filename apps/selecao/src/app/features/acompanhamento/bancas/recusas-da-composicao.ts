@@ -46,7 +46,7 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
   substituida_nao_e_titular:
     'Só se substitui titular com designação confirmada. Escolha outra pessoa.',
   forma_da_substituta_invalida:
-    'Indique quem substitui de uma só forma: uma designação que já existe, ou os dados de um suplente novo da portaria.',
+    'Indique quem substitui de uma só forma: alguém da composição ou alguém da portaria.',
   substituta_nao_e_vice: 'A presidência só é substituída pelo vice com designação confirmada.',
   substituta_nao_e_suplente:
     'Quem substitui precisa ser suplente da banca, com designação confirmada e vigente. Escolha outro suplente.',

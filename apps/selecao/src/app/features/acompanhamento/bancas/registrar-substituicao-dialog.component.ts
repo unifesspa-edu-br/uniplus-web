@@ -11,8 +11,9 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -38,9 +39,11 @@ import {
   ehPresidencia,
   opcoesDeQuemSeSubstitui,
   opcoesDeQuemSubstitui,
+  pessoasNaComposicao,
 } from './opcoes-da-substituicao';
 import { type DadosDaSubstituicao, pedidoDeSubstituicao } from './pedidos-da-composicao';
 import type { RetidoDaSubstituicao } from './pedidos-incertos-da-composicao';
+import { EscolhaDaPessoaComponent } from './portaria/escolha-da-pessoa.component';
 import {
   TEXTO_DA_RESPOSTA_INCERTA,
   TEXTO_DO_ENVIO_SEM_RESPOSTA,
@@ -49,13 +52,26 @@ import {
 } from './recusas-da-composicao';
 import { LIMITE_DO_MOTIVO, textoDoLimite } from './situacao-da-composicao';
 
-type CampoDoFormulario = 'substituida' | 'substituta' | 'inicio' | 'fim' | 'motivo';
+type CampoDoFormulario =
+  | 'substituida'
+  | 'substituta'
+  | 'portaria'
+  | 'pessoa'
+  | 'inicio'
+  | 'fim'
+  | 'motivo';
 
 const CAMPO_DA_RECUSA: Readonly<Record<string, CampoDoFormulario>> = {
   substituida_nao_e_titular: 'substituida',
   substituta_nao_e_vice: 'substituta',
   substituta_nao_e_suplente: 'substituta',
   atua_em_banca_paralela_no_periodo: 'substituta',
+  nao_se_aplica_a_analise: 'substituta',
+  pessoa_nao_encontrada: 'substituta',
+  pessoa_retirada: 'substituta',
+  termo_em_verificacao: 'substituta',
+  termo_recusado: 'substituta',
+  termo_ausente: 'substituta',
   forma_da_substituta_invalida: 'substituta',
   periodo_da_substituicao_invalido: 'fim',
   motivo_invalido: 'motivo',
@@ -64,6 +80,8 @@ const CAMPO_DA_RECUSA: Readonly<Record<string, CampoDoFormulario>> = {
 const INFORME: Readonly<Record<CampoDoFormulario, string>> = {
   substituida: 'Escolha quem será substituído.',
   substituta: 'Escolha quem substitui.',
+  portaria: 'Escolha a portaria.',
+  pessoa: 'Escolha quem substitui.',
   inicio: 'Informe a data e a hora em que a substituição começa.',
   fim: 'Informe a data e a hora em que a substituição termina.',
   motivo: 'Informe o motivo da substituição.',
@@ -84,6 +102,7 @@ let semente = 0;
     ReactiveFormsModule,
     CampoDeDataEHoraComponent,
     DialogComponent,
+    EscolhaDaPessoaComponent,
     RecusaNoDialogoComponent,
     SelectComponent,
     SpinnerComponent,
@@ -99,6 +118,8 @@ export class RegistrarSubstituicaoDialogComponent {
 
   readonly local = input.required<LocalDaBanca>();
   readonly composicao = input.required<ComposicaoDaBancaDto>();
+  /** A análise que a banca faz: é ela que a portaria precisa cobrir. */
+  readonly analiseId = input.required<string>();
   /** O que o formulário já traz preenchido ao abrir sem pedido pendente. */
   readonly dadosIniciais = input<Partial<DadosDaSubstituicao>>({});
   readonly aberto = model(false);
@@ -125,6 +146,15 @@ export class RegistrarSubstituicaoDialogComponent {
   protected readonly form = new FormGroup({
     substituida: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     substituta: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    daPortaria: new FormControl(false, { nonNullable: true }),
+    portaria: new FormControl(
+      { value: '', disabled: true },
+      { nonNullable: true, validators: [Validators.required] },
+    ),
+    pessoa: new FormControl(
+      { value: '', disabled: true },
+      { nonNullable: true, validators: [Validators.required] },
+    ),
     inicio: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     fim: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     motivo: new FormControl('', {
@@ -136,6 +166,15 @@ export class RegistrarSubstituicaoDialogComponent {
   private readonly substituidaId = toSignal(this.form.controls.substituida.valueChanges, {
     initialValue: '',
   });
+  private readonly escolha = viewChild(EscolhaDaPessoaComponent);
+  protected readonly daPortaria = toSignal(this.form.controls.daPortaria.valueChanges, {
+    initialValue: false,
+  });
+  /** A presidência só é substituída pelo vice, que está na composição. */
+  protected readonly podeVirDaPortaria = computed(
+    () => this.substituidaId() !== '' && !ehPresidencia(this.composicao(), this.substituidaId()),
+  );
+  protected readonly naComposicao = computed(() => pessoasNaComposicao(this.composicao()));
   protected readonly quemSubstitui = computed(
     () =>
       this.pedidoIncerto().pendente()?.opcoesDeQuemSubstitui ??
@@ -153,6 +192,9 @@ export class RegistrarSubstituicaoDialogComponent {
   );
 
   constructor() {
+    this.form.controls.daPortaria.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((daPortaria) => this.aplicarOrigem(daPortaria));
     effect(() => {
       if (this.aberto()) {
         this.pedidoIncerto();
@@ -169,7 +211,7 @@ export class RegistrarSubstituicaoDialogComponent {
   protected erroDe(campo: CampoDoFormulario): string {
     const local =
       this.conferido() && this.form.controls[campo].invalid ? this.erroLocal(campo) : '';
-    return erroDoCampo(this.recusa(), campo, local);
+    return erroDoCampo(this.recusa(), campo === 'pessoa' ? 'substituta' : campo, local);
   }
 
   protected descartarSubstitutaQueNaoServe(): void {
@@ -177,6 +219,17 @@ export class RegistrarSubstituicaoDialogComponent {
     if (!this.quemSubstitui().some((opcao) => opcao.value === substituta.value)) {
       substituta.reset();
     }
+    if (!this.podeVirDaPortaria()) this.form.controls.daPortaria.setValue(false);
+  }
+
+  private aplicarOrigem(daPortaria: boolean): void {
+    const { substituta, portaria, pessoa } = this.form.controls;
+    for (const campo of [portaria, pessoa]) {
+      if (daPortaria) campo.enable();
+      else campo.disable();
+    }
+    if (daPortaria) substituta.disable();
+    else substituta.enable();
   }
 
   protected cancelar(): void {
@@ -205,12 +258,16 @@ export class RegistrarSubstituicaoDialogComponent {
   }
 
   private prepararPedido(): RetidoDaSubstituicao {
-    const dados = this.form.getRawValue();
+    const { daPortaria, portaria, pessoa, ...preenchido } = this.form.getRawValue();
+    const dados = daPortaria
+      ? { ...preenchido, substituta: pessoa, portariaId: portaria }
+      : preenchido;
+    const escolhida = { value: pessoa, label: this.escolha()?.nomeDa(pessoa) ?? '' };
     return {
       pedido: pedidoDeSubstituicao(dados),
       dados,
       opcoesDeQuemSeSubstitui: this.quemSeSubstitui(),
-      opcoesDeQuemSubstitui: this.quemSubstitui(),
+      opcoesDeQuemSubstitui: daPortaria ? [escolhida] : this.quemSubstitui(),
     };
   }
 
@@ -237,8 +294,17 @@ export class RegistrarSubstituicaoDialogComponent {
     );
   }
 
-  private restaurar(retido: RetidoDaSubstituicao): void {
-    this.form.setValue(retido.dados);
+  private restaurar({ dados }: RetidoDaSubstituicao): void {
+    const { portariaId = '', substituta, ...resto } = dados;
+    const daPortaria = portariaId !== '';
+    this.form.reset();
+    this.form.controls.daPortaria.setValue(daPortaria);
+    this.form.patchValue({
+      ...resto,
+      portaria: portariaId,
+      pessoa: daPortaria ? substituta : '',
+      substituta: daPortaria ? '' : substituta,
+    });
   }
 
   private limpar(): void {

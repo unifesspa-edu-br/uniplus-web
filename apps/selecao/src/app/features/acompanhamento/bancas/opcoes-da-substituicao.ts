@@ -82,5 +82,12 @@ export function dicaSemQuemSubstitua(
   if (opcoesDeQuemSubstitui(composicao, substituidaId).length > 0) return '';
   return ehPresidencia(composicao, substituidaId)
     ? 'A banca não tem vice com designação confirmada.'
-    : 'A banca não tem suplente com designação confirmada. Inclua a pessoa como suplente e confirme a composição antes de registrar.';
+    : 'A banca não tem suplente com designação confirmada. Marque a opção de escolher na portaria.';
+}
+
+/** As pessoas da portaria que já estão na composição, com designação não revogada. */
+export function pessoasNaComposicao({ designacoes }: ComposicaoDaBancaDto): readonly string[] {
+  return designacoes
+    .filter(({ revogadaEm }) => revogadaEm === null)
+    .flatMap(({ pessoaDaPortariaId }) => (pessoaDaPortariaId ? [pessoaDaPortariaId] : []));
 }

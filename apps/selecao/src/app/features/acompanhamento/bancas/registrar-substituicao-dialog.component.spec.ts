@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { BANCA_COM_SUPLENTES, ROTA_DA_BANCA_DA_FASE, composicao } from './bancas.testing';
 import {
+  EMISSOR,
   LOCAL_DA_FASE,
   assentar,
   clicar,
@@ -14,6 +15,7 @@ import {
   textoDe,
 } from './dialogos.testing';
 import type { DadosDaSubstituicao } from './pedidos-da-composicao';
+import { PESSOA_ESCOLHIVEL, portariasDaAnaliseDeTeste } from './portaria/portaria.testing';
 import { RegistrarSubstituicaoDialogComponent } from './registrar-substituicao-dialog.component';
 
 const ROTA = `${ROTA_DA_BANCA_DA_FASE}/substituicoes`;
@@ -27,11 +29,14 @@ describe('RegistrarSubstituicaoDialogComponent', () => {
 
   async function montar(dadosIniciais: Partial<DadosDaSubstituicao> = {}): Promise<void> {
     atualizacoes = 0;
-    TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
+    TestBed.configureTestingModule({
+      providers: provedoresDosDialogos(EMISSOR, [portariasDaAnaliseDeTeste]),
+    });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
     fixture.componentRef.setInput('local', LOCAL_DA_FASE);
     fixture.componentRef.setInput('composicao', COMPOSICAO);
+    fixture.componentRef.setInput('analiseId', 'a1');
     fixture.componentRef.setInput('dadosIniciais', dadosIniciais);
     fixture.componentInstance.atualizar.subscribe(() => atualizacoes++);
     fixture.componentInstance.aberto.set(true);
@@ -72,10 +77,12 @@ describe('RegistrarSubstituicaoDialogComponent', () => {
 
     const raiz = fixture.nativeElement as HTMLElement;
     expect(campos()).toEqual(['diogo', '']);
-    expect(Array.from(raiz.querySelectorAll('input'), (campo) => campo.value)).toEqual([
-      '2027-02-08T08:00',
-      '2027-02-10T18:00',
-    ]);
+    expect(
+      Array.from(
+        raiz.querySelectorAll<HTMLInputElement>('input:not([type="checkbox"])'),
+        (campo) => campo.value,
+      ),
+    ).toEqual(['2027-02-08T08:00', '2027-02-10T18:00']);
     expect(raiz.querySelector('textarea')?.value).toBe('');
     expect(textoDe(fixture)).toContain('Isabella Teste (Integrante, Suplente)');
   });
@@ -174,5 +181,78 @@ describe('RegistrarSubstituicaoDialogComponent', () => {
     ]);
     expect(fixture.componentInstance.aberto()).toBe(true);
     expect(atualizacoes).toBe(1);
+  });
+
+  async function marcarPortaria(): Promise<void> {
+    const raiz = fixture.nativeElement as HTMLElement;
+    raiz.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await assentar(fixture);
+  }
+
+  async function escolherNaPortaria(): Promise<void> {
+    await montar({ substituida: 'renato' });
+    await marcarPortaria();
+    await escolher(fixture, 'Pessoa', PESSOA_ESCOLHIVEL.id);
+    await escrever(fixture, 'Início da substituição', '2027-02-08T08:00');
+    await escrever(fixture, 'Fim da substituição', '2027-02-10T18:00');
+    await escrever(fixture, 'Motivo', 'Férias');
+  }
+
+  it('registra quem só consta na portaria, sem a designação substituta', async () => {
+    await escolherNaPortaria();
+
+    await clicar(fixture, 'Registrar substituição');
+    const req = http.expectOne(ROTA);
+    req.flush('id', { status: 201, statusText: 'Created' });
+    await assentar(fixture);
+
+    expect(req.request.body).toEqual({
+      designacaoSubstituidaId: 'renato',
+      pessoaDaPortariaId: PESSOA_ESCOLHIVEL.id,
+      inicio: '2027-02-08T08:00:00-03:00',
+      fim: '2027-02-10T18:00:00-03:00',
+      motivo: 'Férias',
+    });
+  });
+
+  it('restaura a escolha na portaria e repete o mesmo pedido após reabrir', async () => {
+    await escolherNaPortaria();
+    await clicar(fixture, 'Registrar substituição');
+    const primeiro = http.expectOne(ROTA);
+    recusar(primeiro, 503);
+    await assentar(fixture);
+    fixture.componentInstance.aberto.set(false);
+    await assentar(fixture);
+    fixture.componentInstance.aberto.set(true);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain('Renato Teste');
+    expect(textoDe(fixture)).toContain('Fernanda Teste');
+    await clicar(fixture, 'Repetir envio');
+    const repetido = http.expectOne(ROTA);
+    expect(repetido.request.body).toEqual(primeiro.request.body);
+    repetido.flush('id', { status: 201, statusText: 'Created' });
+  });
+
+  it('não envia sem a pessoa da portaria', async () => {
+    await montar({ substituida: 'renato' });
+    await marcarPortaria();
+
+    await clicar(fixture, 'Registrar substituição');
+
+    http.expectNone(ROTA);
+    expect(textoDe(fixture)).toContain('Escolha quem substitui.');
+  });
+
+  it('não oferece a portaria para a presidência e desfaz a marcação', async () => {
+    await montar({ substituida: 'renato' });
+    await marcarPortaria();
+
+    await escolher(fixture, 'Quem será substituído', 'marlene');
+
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(raiz.querySelector('sel-escolha-da-pessoa')).toBeNull();
+    expect(textoDe(fixture)).toContain('Quem substitui');
   });
 });
