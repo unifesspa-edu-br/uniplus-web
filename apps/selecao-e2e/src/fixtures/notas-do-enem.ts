@@ -41,6 +41,8 @@ export const CAPACIDADES_PADRAO: CapacidadesNaBancaDto = {
   decidirHomologacao: false,
   bancasDeHomologacao: [],
   bancasDeAvaliacao: [],
+  emitirParecerDaClassificacao: false,
+  bancasDaClassificacao: [],
 };
 
 export interface RespostaSimulada {
