@@ -7,6 +7,7 @@ import { assentar, escolher, provedoresDosDialogos, textoDe } from '../dialogos.
 import { PROCESSO } from '../bancas.testing';
 import { EscolhaDaPessoaComponent } from './escolha-da-pessoa.component';
 import {
+  BANCA_DA_PESSOA,
   PESSOA_ESCOLHIVEL,
   PORTARIA,
   ROTA_DAS_PORTARIAS,
@@ -35,7 +36,14 @@ describe('EscolhaDaPessoaComponent', () => {
     TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(EscolhaDaPessoaComponent);
-    const entradas = { processoId: PROCESSO, analiseId: 'a1', portaria, pessoa, semEstas };
+    const entradas = {
+      processoId: PROCESSO,
+      analiseId: 'a1',
+      bancaId: 'montada',
+      portaria,
+      pessoa,
+      semEstas,
+    };
     Object.entries(entradas).forEach(([nome, valor]) => fixture.componentRef.setInput(nome, valor));
     await avancar();
     const lista = http.expectOne((pedido) => pedido.url === ROTA_DAS_PORTARIAS);
@@ -80,6 +88,23 @@ describe('EscolhaDaPessoaComponent', () => {
 
     await escolher(fixture, 'Pessoa', PESSOA_ESCOLHIVEL.id);
     expect(pessoa.value).toBe(PESSOA_ESCOLHIVEL.id);
+  });
+
+  it('de quem se escolhe, mostra as outras bancas e os horários, sem a que se monta', async () => {
+    const montada = { ...BANCA_DA_PESSOA, bancaId: 'montada', nome: 'Banca montada' };
+    const semHorario = { ...BANCA_DA_PESSOA, bancaId: 'b2', nome: 'Banca B' };
+    const bancas = [montada, BANCA_DA_PESSOA, { ...semHorario, periodosDeTrabalho: [] }];
+    await montar([PORTARIA]);
+    await responderPessoas([{ ...PESSOA_ESCOLHIVEL, bancas }]);
+    expect(textoDe(fixture)).not.toContain('Outras bancas');
+
+    await escolher(fixture, 'Pessoa', PESSOA_ESCOLHIVEL.id);
+
+    expect(textoDe(fixture)).toContain(
+      'Banca A (Titular, Presidência): chamada 1, de 25/01/2027 às 08:00 a 25/01/2027 às 12:00.',
+    );
+    expect(textoDe(fixture)).toContain('Banca B (Titular, Presidência): sem horário cadastrado.');
+    expect(textoDe(fixture)).not.toContain('Banca montada');
   });
 
   it('não oferece quem foi excluído e explica por que não há ninguém', async () => {

@@ -1,3 +1,6 @@
+import type { PeriodoDeTrabalhoDto } from './modo-de-distribuicao.contrato';
+import type { FuncaoNaBancaCodigo, TitularidadeNaBancaCodigo } from './schema';
+
 /** O processo de quem a portaria é; nas rotas de uma portaria, também qual delas. */
 export interface LocalDaPortaria {
   readonly processoId: string;
@@ -24,6 +27,26 @@ export interface PortariaDto {
 
 export type SituacaoDoTermoCodigo = 'EM_VERIFICACAO' | 'VERIFICADO' | 'RECUSADO';
 
+/** `EM_MONTAGEM` ainda pode ser desfeita. */
+export type SituacaoNaBancaCodigo = 'EM_MONTAGEM' | 'DESIGNADA';
+
+/**
+ * Uma banca vigente em que a pessoa está no processo, de qualquer portaria, com o que ela é nela e
+ * os horários da banca. `portariaId` é nulo só em linha em montagem anterior à portaria.
+ */
+export interface BancaDaPessoaDto {
+  readonly bancaId: string;
+  readonly nome: string;
+  readonly portariaId: string | null;
+  readonly analiseId: string;
+  readonly faseId: string;
+  readonly etapaId: string | null;
+  readonly situacao: { readonly codigo: SituacaoNaBancaCodigo; readonly rotulo: string };
+  readonly titularidade: { readonly codigo: TitularidadeNaBancaCodigo; readonly rotulo: string };
+  readonly funcao: { readonly codigo: FuncaoNaBancaCodigo; readonly rotulo: string };
+  readonly periodosDeTrabalho: readonly PeriodoDeTrabalhoDto[];
+}
+
 export interface PessoaDaPortariaDto {
   readonly id: string;
   readonly nome: string;
@@ -37,7 +60,7 @@ export interface PessoaDaPortariaDto {
   readonly motivoDaRecusaDoTermo: { readonly codigo: string; readonly rotulo: string } | null;
   readonly podeSerEscolhida: boolean;
   readonly retiradaEm: string | null;
-  readonly bancas: readonly { readonly bancaId: string; readonly nome: string | null }[];
+  readonly bancas: readonly BancaDaPessoaDto[];
 }
 
 export interface DetalheDaPortariaDto extends PortariaDto {

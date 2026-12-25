@@ -8,6 +8,7 @@ import {
 } from '../support/api-das-substituicoes';
 import {
   abrirAsPortarias,
+  BANCA_DA_PESSOA,
   concluirVerificacao,
   CPF_FICTICIO,
   dialogo,
@@ -163,8 +164,8 @@ test.describe('Portarias das bancas — matriz DS @ds', () => {
   });
 
   test('retira quem nunca foi designado e explica por que o outro não sai', async ({ page }) => {
-    const emBanca = { bancaId: 'b1', nome: 'Banca de análise documental' };
-    const designada = { ...pessoaVerificada('outra', 'Otávio Teste'), bancas: [emBanca] };
+    const otavio = pessoaVerificada('outra', 'Otávio Teste');
+    const designada = { ...otavio, bancas: [BANCA_DA_PESSOA] };
     const banca = servidorDasSubstituicoes([]);
     const servidor = servidorDasPortarias(banca, [PORTARIA_EXISTENTE], [SUPLENTE, designada]);
     await abrirAsPortarias(page, servidor);
