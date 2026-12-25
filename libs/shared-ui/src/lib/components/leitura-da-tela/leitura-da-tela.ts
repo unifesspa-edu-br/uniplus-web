@@ -1,5 +1,10 @@
 import { Signal, computed, inject } from '@angular/core';
-import { ProblemI18nService, STATUS_HTTP, type UseApiResourceRef } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  STATUS_HTTP,
+  type ProblemDetails,
+  type UseApiResourceRef,
+} from '@uniplus/shared-core/http';
 import { acompanharLeitura, type LeituraAcompanhada } from '../alerta-nova-tentativa';
 
 /** `nao-encontrada` (404) e `acesso-negado` (403) são recusas da API, que não se repetem. */
@@ -12,34 +17,73 @@ export interface LeituraDaTela {
   readonly falha: LeituraAcompanhada;
 }
 
-function situacaoDoRecurso<T>(recurso: UseApiResourceRef<T>): SituacaoDaLeitura {
-  const status = recurso.problem()?.status;
-  if (status === STATUS_HTTP.NAO_ENCONTRADO) return 'nao-encontrada';
-  if (status === STATUS_HTTP.SEM_PERMISSAO) return 'acesso-negado';
-  if (status !== undefined || recurso.error() !== undefined) return 'falha';
-  return recurso.value() === undefined ? 'lendo' : 'lida';
+/** O que só quem lê sabe dizer sobre a resposta. */
+export interface OpcoesDaLeitura {
+  /** A recusa também quer dizer que não há o que ler. */
+  readonly ehAusencia?: (problema: ProblemDetails) => boolean;
+  /** A resposta chegou, mas a tela não consegue lê-la: é falha, com nova tentativa. */
+  readonly ilegivel?: Signal<boolean>;
+}
+
+const RESPOSTA_ILEGIVEL = 'O sistema respondeu com dados que esta tela não consegue ler.';
+
+/** A recusa que a API deu; `null` quando o que houve não foi recusa de acesso nem de ausência. */
+function recusaDoRecurso(
+  problema: ProblemDetails | null,
+  ehAusencia: (problema: ProblemDetails) => boolean,
+): SituacaoDaLeitura | null {
+  if (problema === null) return null;
+  if (problema.status === STATUS_HTTP.NAO_ENCONTRADO || ehAusencia(problema))
+    return 'nao-encontrada';
+  return problema.status === STATUS_HTTP.SEM_PERMISSAO ? 'acesso-negado' : null;
+}
+
+function situacaoDoRecurso<T>(
+  recurso: UseApiResourceRef<T>,
+  { ehAusencia = () => false, ilegivel }: OpcoesDaLeitura,
+): SituacaoDaLeitura {
+  const problema = recurso.problem();
+  const recusa = recusaDoRecurso(problema, ehAusencia);
+  if (recusa !== null) return recusa;
+  if (problema?.status !== undefined || recurso.error() !== undefined) return 'falha';
+  if (recurso.value() === undefined) return 'lendo';
+  return ilegivel?.() ? 'falha' : 'lida';
 }
 
 const RECUSAS: readonly SituacaoDaLeitura[] = ['nao-encontrada', 'acesso-negado'];
 
 function mensagemDaFalha<T>(recurso: UseApiResourceRef<T>, textos: ProblemI18nService): string {
   const problema = recurso.problem();
-  return problema === null ? textos.semResposta().title : textos.resolve(problema).title;
+  if (problema !== null) return textos.resolve(problema).title;
+  return recurso.error() === undefined && recurso.value() !== undefined
+    ? RESPOSTA_ILEGIVEL
+    : textos.semResposta().title;
+}
+
+/** O alerta de falha com nova tentativa; chamar em contexto de injeção. */
+function alertaDaFalha<T>(
+  recurso: UseApiResourceRef<T>,
+  situacao: Signal<SituacaoDaLeitura>,
+  destino: () => HTMLElement | null | undefined,
+): LeituraAcompanhada {
+  const textos = inject(ProblemI18nService);
+  const mensagem = () => (situacao() === 'falha' ? mensagemDaFalha(recurso, textos) : null);
+  return acompanharLeitura({
+    falha: computed(mensagem),
+    pendente: recurso.isLoading,
+    recarregar: () => recurso.reload(),
+    destino,
+    recusada: computed(() => RECUSAS.includes(situacao())),
+  });
 }
 
 /** Chamar em contexto de injeção. */
 export function acompanharLeituraDaTela<T>(
   recurso: UseApiResourceRef<T>,
   destino: () => HTMLElement | null | undefined,
+  opcoes: OpcoesDaLeitura = {},
 ): LeituraDaTela {
-  const textos = inject(ProblemI18nService);
-  const situacao = computed(() => situacaoDoRecurso(recurso));
-  const falha = acompanharLeitura({
-    falha: computed(() => (situacao() === 'falha' ? mensagemDaFalha(recurso, textos) : null)),
-    pendente: recurso.isLoading,
-    recarregar: () => recurso.reload(),
-    destino,
-    recusada: computed(() => RECUSAS.includes(situacao())),
-  });
-  return { situacao, motivo: computed(() => recurso.problem()?.title ?? ''), falha };
+  const situacao = computed(() => situacaoDoRecurso(recurso, opcoes));
+  const motivo = computed(() => recurso.problem()?.title ?? '');
+  return { situacao, motivo, falha: alertaDaFalha(recurso, situacao, destino) };
 }
