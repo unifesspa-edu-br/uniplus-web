@@ -57,6 +57,17 @@ describe('idade da família na avaliação da ocorrência', () => {
     expect(avaliar({ DATA_NASCIMENTO_MEMBRO_FAMILIA: nascimento })).toBe(visivel);
   });
 
+  /** A referência é 10/03/2027; o envio, depois dela, é 01/04/2027. */
+  it.each([
+    ['no dia da referência', '2027-03-10'],
+    ['no dia seguinte à referência', '2027-03-11'],
+    ['no dia do envio', '2027-04-01'],
+    ['depois do dia do envio', '2027-04-02'],
+    ['em 29 de fevereiro posterior à referência', '2028-02-29'],
+  ])('trata como menor quem nasceu %s', (_quando, nascimento) => {
+    expect(avaliar({ DATA_NASCIMENTO_MEMBRO_FAMILIA: nascimento })).toBe('FALSO');
+  });
+
   it('aguarda a data de nascimento', () => {
     expect(avaliar({})).toBe('INDETERMINADO');
   });
@@ -74,6 +85,15 @@ describe('idade da família na avaliação da ocorrência', () => {
         { pressupostos: { DATA_NASCIMENTO: '2009-03-10' } },
       ),
     ).toBe('VERDADEIRO');
+  });
+
+  it('trata a própria pessoa nascida depois da referência como o servidor, que a conta menor', () => {
+    expect(
+      avaliar(
+        { PARENTESCO_MEMBRO_FAMILIA: 'PROPRIO_CANDIDATO' },
+        { pressupostos: { DATA_NASCIMENTO: '2027-03-11' } },
+      ),
+    ).toBe('FALSO');
   });
 
   it('recalcula e muda a visibilidade quando a resposta muda', () => {

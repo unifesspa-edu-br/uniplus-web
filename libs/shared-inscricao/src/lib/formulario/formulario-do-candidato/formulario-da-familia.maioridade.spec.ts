@@ -59,3 +59,45 @@ it('mostra e oculta a renda conforme a maioridade ao alterar o nascimento', () =
   cenario.digitar(nascimento, '2009-03-11');
   expect(renda()).toBe(false);
 });
+
+it('a data de amanhã continua recusada no campo', () => {
+  const cenario = CenarioDoFormularioDoCandidato.preparar();
+  const comLimite = {
+    ...FORMULARIO,
+    regras: {
+      paginas: [
+        {
+          codigo: CODIGO_DA_SECAO_DE_DADOS,
+          grupos: [
+            grupoDasRegras('FAMILIA', [
+              itemDasRegras(NASCIMENTO, {
+                restricoes: [
+                  {
+                    tipo: 'FAIXA_DE_DATA',
+                    dataMinima: { ancora: 'ENVIO', anos: -120, dias: 0 },
+                    dataMaxima: { ancora: 'ENVIO', anos: 0, dias: 0 },
+                  },
+                ],
+              }),
+              itemDasRegras('RENDA', {
+                exibicao: [[{ dado: MAIORIDADE, operador: 'IGUAL', valor: true }]],
+              }),
+            ]),
+          ],
+        },
+      ],
+    },
+  };
+  const tela = cenario.montar(comLimite, {
+    envio: { instante: '2027-04-01T15:00:00Z', fuso: 'America/Belem' },
+  });
+  cenario.clicar(cenario.botao('Acrescentar'));
+  const nascimento = tela.querySelector<HTMLInputElement>('input[type="date"]');
+  if (!nascimento) throw new Error('Campo de nascimento não encontrado');
+
+  cenario.digitar(nascimento, '2027-04-02');
+  cenario.clicar(cenario.botao('Concluir a seção'));
+
+  expect(tela.querySelector('.field__error')?.textContent).toContain('01/04/2027');
+  expect(tela.textContent).not.toContain('Renda');
+});

@@ -1,4 +1,4 @@
-import { idadeEmAnos } from '../derivados-do-sistema';
+import { anosCompletos } from '../derivados-do-sistema';
 
 import type {
   EntradaDaAvaliacao,
@@ -227,7 +227,7 @@ function idadeDaOcorrencia(
     : dados.get('DATA_NASCIMENTO_MEMBRO_FAMILIA');
   if (!referencia || nascimento?.estado !== RESOLVIDO || typeof nascimento.valor !== 'string')
     return null;
-  return idadeEmAnos(nascimento.valor, referencia);
+  return anosCompletos(nascimento.valor, referencia);
 }
 
 function contextoDosSubitens(pagina: ContextoDaPagina): ContextoDosSubitens {
