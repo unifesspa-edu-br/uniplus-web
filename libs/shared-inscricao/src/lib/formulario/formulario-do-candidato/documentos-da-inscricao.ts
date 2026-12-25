@@ -65,6 +65,7 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
       display: grid;
       gap: var(--space-3);
       max-width: 68ch;
+      overflow-wrap: anywhere;
     }
     .documentos-da-inscricao__aviso {
       color: var(--text-secondary);
@@ -72,9 +73,6 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
     }
     .documentos-da-inscricao p {
       margin: 0;
-    }
-    .documentos-da-inscricao__de-outro {
-      overflow-wrap: anywhere;
     }
     .documentos-da-inscricao__itens {
       display: grid;

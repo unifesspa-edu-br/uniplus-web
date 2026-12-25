@@ -54,8 +54,8 @@ async function mudarNome(cenario: CenarioDaInscricao, tela: HTMLElement, valor: 
 const titulo = 'h4[data-campo="FAMILIA.um"]';
 const renda = '[data-campo="FAMILIA.um.RENDA"] input';
 const nome = '[data-campo="FAMILIA.um.OUTRO_CAMPO"] input';
-const campo = { resumo: 'Renda, 1ª ocorrência', destino: renda };
-const ocorrencia = { resumo: 'Integrante, 1ª ocorrência', destino: renda };
+const campo = { resumo: 'Renda (Integrante 1)', destino: renda };
+const ocorrencia = { resumo: 'Integrante (Integrante 1)', destino: renda };
 
 describe('recusa e mudanças de visibilidade na inscrição', () => {
   let cenario: CenarioDaInscricao;

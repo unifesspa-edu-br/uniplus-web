@@ -8,8 +8,8 @@ import { abrirComRecusa, conferirRecusaNaTela } from './recusa-de-grupo.page.tes
 const CAMPO_RENDA = '[data-campo="FAMILIA.dois.RENDA"] input';
 const TITULO = 'h4[data-campo="FAMILIA.dois"]';
 const GERAL = { resumo: 'Resposta recusada' };
-const CAMPO = { resumo: 'Renda, 2ª ocorrência', destino: CAMPO_RENDA };
-const OCORRENCIA = { resumo: 'Integrante, 2ª ocorrência', destino: CAMPO_RENDA };
+const CAMPO = { resumo: 'Renda (Integrante 2)', destino: CAMPO_RENDA };
+const OCORRENCIA = { resumo: 'Integrante (Integrante 2)', destino: CAMPO_RENDA };
 const GRUPO_ESPERADO = {
   resumo: 'Integrante',
   destino: '[data-campo="FAMILIA.um.RENDA"] input',
@@ -128,7 +128,7 @@ describe('recusa de ocorrência no resumo da inscrição', () => {
         tela.querySelector(`#${campo.getAttribute('aria-describedby')}`)?.textContent,
       ).toContain('Renda inválida.');
       await cenario.clicar(
-        botao(tela, caminho.includes('[') ? 'Integrante, 2ª ocorrência' : 'Renda, 2ª ocorrência'),
+        botao(tela, caminho.includes('[') ? 'Integrante (Integrante 2)' : 'Renda (Integrante 2)'),
       );
       expect(document.activeElement).toBe(campo);
     },
@@ -138,7 +138,7 @@ describe('recusa de ocorrência no resumo da inscrição', () => {
     const tela = await abrirComRecusa(cenario, 'FAMILIA[1].id');
     await cenario.clicar(botao(tela, 'Remover Integrante 1'));
     const campo = campoDe(tela, 'FAMILIA.dois.RENDA');
-    await cenario.clicar(botao(tela, 'Integrante, 1ª ocorrência'));
+    await cenario.clicar(botao(tela, 'Integrante (Integrante 1)'));
     expect(document.activeElement).toBe(campo);
     expect(campo.getAttribute('aria-invalid')).toBe('true');
   });
@@ -190,7 +190,7 @@ describe('recusa de ocorrência no resumo da inscrição', () => {
     const tela = await abrirComRecusa(cenario, 'FAMILIA[1].id', true, true);
     const campo = campoDe(tela, 'FAMILIA.dois.OUTRO_CAMPO');
     expect(campo.getAttribute('aria-invalid')).toBe('true');
-    await cenario.clicar(botao(tela, 'Integrante, 2ª ocorrência'));
+    await cenario.clicar(botao(tela, 'Integrante (Integrante 2)'));
     expect(document.activeElement).toBe(campo);
   });
 
@@ -204,7 +204,7 @@ describe('recusa de ocorrência no resumo da inscrição', () => {
     expect(
       tela.querySelector(`#${titulo?.getAttribute('aria-describedby')}`)?.textContent,
     ).toContain('Renda inválida.');
-    await cenario.clicar(botao(tela, 'Integrante, 2ª ocorrência'));
+    await cenario.clicar(botao(tela, 'Integrante (Integrante 2)'));
     expect(document.activeElement).toBe(titulo);
   });
 });

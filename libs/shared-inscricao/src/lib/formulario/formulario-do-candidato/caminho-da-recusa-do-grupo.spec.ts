@@ -13,7 +13,11 @@ const formularios = [
           {
             codigo: 'G',
             rotulo: 'Grupo',
-            subitens: [{ dadoCodigo: 'D', ordem: 0, apresentacao: { rotulo: 'Dado' } }],
+            ocorrencias: { incluiCandidato: false },
+            subitens: [
+              { dadoCodigo: 'D', ordem: 0, apresentacao: { rotulo: 'Dado' } },
+              { dadoCodigo: 'NOME_MEMBRO_FAMILIA', ordem: 1, apresentacao: { rotulo: 'Nome' } },
+            ],
           },
         ],
       },
@@ -33,7 +37,7 @@ describe('classificação da recusa de grupo', () => {
   it('identifica o campo de uma ocorrência', () => {
     expect(localizarRecusaDaOcorrencia('G.um.D', formularios, contexto)).toMatchObject({
       campo: 'G.um.D',
-      rotulo: 'Dado, 1ª ocorrência',
+      rotulo: 'Dado (Integrante 1)',
       destino: { tipo: 'campo-da-ocorrencia', grupo: 'G', identificador: 'um', dado: 'D' },
     });
   });
@@ -41,7 +45,7 @@ describe('classificação da recusa de grupo', () => {
   it('identifica uma escolha indexada no campo de uma ocorrência', () => {
     expect(localizarRecusaDaOcorrencia('G.um.D[1]', formularios, contexto)).toMatchObject({
       campo: 'G.um.D[1]',
-      rotulo: 'Dado, 1ª ocorrência',
+      rotulo: 'Dado (Integrante 1)',
       destino: { tipo: 'campo-da-ocorrencia', grupo: 'G', identificador: 'um', dado: 'D' },
     });
   });
@@ -65,7 +69,7 @@ describe('classificação da recusa de grupo', () => {
     for (const caminho of ['G[0]', 'G[0].id', 'grupos.G[0]', 'grupos.G[0].id']) {
       expect(localizarRecusaDaOcorrencia(caminho, formularios, contexto)).toMatchObject({
         campo: 'G.um',
-        rotulo: 'Grupo, 1ª ocorrência',
+        rotulo: 'Grupo (Integrante 1)',
         destino: { tipo: 'ocorrencia', grupo: 'G', identificador: 'um' },
       });
     }
@@ -75,13 +79,35 @@ describe('classificação da recusa de grupo', () => {
     const semCampos = { ...contexto, camposVisiveis: () => [] };
     expect(localizarRecusaDaOcorrencia('G[0]', formularios, semCampos)).toMatchObject({
       campo: 'G.um',
-      rotulo: 'Grupo, 1ª ocorrência',
+      rotulo: 'Grupo (Integrante 1)',
       destino: { tipo: 'ocorrencia', grupo: 'G', identificador: 'um' },
     });
   });
 
   it('não localiza uma posição fora da lista', () => {
     expect(localizarRecusaDaOcorrencia('G[1]', formularios, contexto)).toBeNull();
+  });
+
+  it('o título da recusa é o nome de agora de quem estava na posição enviada', () => {
+    const marina = { id: 'um', respostas: { NOME_MEMBRO_FAMILIA: 'Marina' } };
+    const caio = { id: 'dois', respostas: { NOME_MEMBRO_FAMILIA: 'Caio Exemplo' } };
+    const corrigida = { id: 'um', respostas: { NOME_MEMBRO_FAMILIA: 'Marina Exemplo' } };
+
+    const recusa = localizarRecusaDaOcorrencia('G[0]', formularios, {
+      simulacao: { grupos: { G: [marina, caio] } },
+      simulacaoAtual: { grupos: { G: [caio, corrigida] } },
+    });
+
+    expect(recusa).toMatchObject({ campo: 'G.um', rotulo: 'Grupo (Marina Exemplo)' });
+  });
+
+  it('não localiza a ocorrência que saiu do formulário depois do envio', () => {
+    const recusa = localizarRecusaDaOcorrencia('G.um.D', formularios, {
+      simulacao: contexto.simulacao,
+      simulacaoAtual: { grupos: { G: [] } },
+    });
+
+    expect(recusa).toBeNull();
   });
 
   it('classifica o código do grupo', () => {

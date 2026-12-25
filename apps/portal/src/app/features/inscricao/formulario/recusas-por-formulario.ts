@@ -4,21 +4,17 @@ import {
   type DocumentosAvaliados,
   type ErroDoServidor,
   type SimulacaoDoFormulario,
+  type DocumentoAvaliado,
   apontaODocumento,
+  campoDaExigencia,
   ehCampoDeDocumento,
   localizarCampo,
   localizarRecusaDaOcorrencia,
-  atualizarRecusaDaOcorrencia,
   classificarRecusaDoGrupo,
+  titulosNaOrdemDaLista,
 } from '@uniplus/shared-inscricao/formulario';
 
 type RecusaRecebida = Pick<ErroDoServidor, 'campo' | 'mensagem'>;
-
-type DocumentoAvaliado = DocumentosAvaliados['fases'][number]['documentos'][number];
-export type DocumentoDaRecusa = Pick<
-  DocumentoAvaliado,
-  'exigenciaId' | 'ocorrenciaId' | 'nome' | 'formularioCodigo'
->;
 
 /** Uma recusa do servidor ligada ao formulário que a mostra e ao nome com que a tela chama o campo. */
 export interface RecusaNoFormulario extends ErroDoServidor {
@@ -29,7 +25,7 @@ export interface RecusaNoFormulario extends ErroDoServidor {
 
 /** As recusas de cada formulário e o formulário da primeira, que a tela abre. */
 export interface RecusasPorFormulario {
-  /** Todas as recusas, na ordem da API, cada uma com o formulário dela. */
+  /** Todas as recusas, cada uma com o formulário dela: na ordem da API, as de documento na das listas. */
   readonly itens: readonly RecusaNoFormulario[];
   readonly gerais: readonly ErroDoServidor[];
   readonly porFormulario: ReadonlyMap<string, readonly ErroDoServidor[]>;
@@ -40,7 +36,7 @@ export interface RecusasPorFormulario {
 /** O que a tela sabe para ligar uma recusa ao formulário dela. */
 export interface ReferenciasDasRecusas {
   readonly formularios: readonly FormularioApresentadoDoProcessoDto[];
-  readonly documentos: readonly DocumentoDaRecusa[];
+  readonly documentos: readonly DocumentoAvaliado[];
   readonly simulacao?: SimulacaoDoFormulario;
   readonly simulacaoAtual?: SimulacaoDoFormulario;
 }
@@ -48,11 +44,11 @@ export interface ReferenciasDasRecusas {
 /** Os documentos que a lista trouxe desde que a entrega das recusas chegou. */
 function documentosDesdeAChegada(
   entrega: Signal<unknown>,
-  atuais: Signal<readonly DocumentoDaRecusa[]>,
-): Signal<readonly DocumentoDaRecusa[]> {
+  atuais: Signal<readonly DocumentoAvaliado[]>,
+): Signal<readonly DocumentoAvaliado[]> {
   return linkedSignal<
-    { entrega: unknown; atuais: readonly DocumentoDaRecusa[] },
-    readonly DocumentoDaRecusa[]
+    { entrega: unknown; atuais: readonly DocumentoAvaliado[] },
+    readonly DocumentoAvaliado[]
   >({
     source: () => ({ entrega: entrega(), atuais: atuais() }),
     computation: ({ entrega: nova, atuais: lista }, anterior) => {
@@ -64,9 +60,9 @@ function documentosDesdeAChegada(
 
 /** Junta as listas sem repetir a exigência da mesma pessoa. */
 function somarDocumentos(
-  vistos: readonly DocumentoDaRecusa[],
-  lista: readonly DocumentoDaRecusa[],
-): readonly DocumentoDaRecusa[] {
+  vistos: readonly DocumentoAvaliado[],
+  lista: readonly DocumentoAvaliado[],
+): readonly DocumentoAvaliado[] {
   const porChave = new Map(
     [...vistos, ...lista].map((d) => [`${d.exigenciaId}:${d.ocorrenciaId ?? ''}`, d]),
   );
@@ -80,31 +76,52 @@ function somarDocumentos(
 export function documentosDasRecusas(
   entrega: Signal<unknown>,
   avaliados: () => DocumentosAvaliados | null | undefined,
-): Signal<readonly DocumentoDaRecusa[]> {
-  const atuais = computed<readonly DocumentoDaRecusa[]>(() =>
+): Signal<readonly DocumentoAvaliado[]> {
+  const atuais = computed<readonly DocumentoAvaliado[]>(() =>
     (avaliados()?.fases ?? []).flatMap((fase) => fase.documentos),
   );
   const vistos = documentosDesdeAChegada(entrega, atuais);
-  return computed(() => [...atuais(), ...vistos()]);
+  // Sem repetir a exigência, e com as da lista de agora na ordem dela.
+  return computed(() => somarDocumentos(atuais(), vistos()));
 }
 
 type Localizacao = Pick<RecusaNoFormulario, 'formularioCodigo' | 'rotulo'>;
 
+/** Os documentos das recusas na ordem das listas dos formulários, cada um com o título que ela usa. */
+function titulosDasListas({
+  formularios,
+  documentos,
+  simulacao,
+  simulacaoAtual,
+}: ReferenciasDasRecusas): ReadonlyMap<DocumentoAvaliado, string> {
+  const ocorrencias = (simulacaoAtual ?? simulacao)?.grupos ?? {};
+  return new Map(
+    formularios.flatMap(({ codigo, formulario }) => {
+      const daLista = documentos.filter((d) => d.formularioCodigo === codigo);
+      return [...titulosNaOrdemDaLista(daLista, formulario.coleta.grupos, ocorrencias)];
+    }),
+  );
+}
+
+/** A recusa sem pessoa alcança os documentos de todas: não leva o nome de uma delas. */
 function localizarDocumento(
   campo: string,
-  documentos: readonly DocumentoDaRecusa[],
+  documentos: readonly DocumentoAvaliado[],
+  titulos: ReadonlyMap<DocumentoAvaliado, string>,
 ): Localizacao | null {
   const documento = documentos.find((d) => apontaODocumento(campo, d));
-  return documento?.formularioCodigo
-    ? { formularioCodigo: documento.formularioCodigo, rotulo: documento.nome }
-    : null;
+  if (!documento?.formularioCodigo) return null;
+  const daPessoa = campo === campoDaExigencia(documento.exigenciaId, documento.ocorrenciaId);
+  const rotulo = (daPessoa ? titulos.get(documento) : undefined) ?? documento.nome;
+  return { formularioCodigo: documento.formularioCodigo, rotulo };
 }
 
 function localizar(
   erro: RecusaRecebida,
   { formularios, documentos }: ReferenciasDasRecusas,
+  titulos: ReadonlyMap<DocumentoAvaliado, string>,
 ): Localizacao | null {
-  if (ehCampoDeDocumento(erro.campo)) return localizarDocumento(erro.campo, documentos);
+  if (ehCampoDeDocumento(erro.campo)) return localizarDocumento(erro.campo, documentos, titulos);
   for (const { codigo, formulario } of formularios) {
     const rotulo = localizarCampo(formulario, erro.campo);
     if (rotulo !== null) return { formularioCodigo: codigo, rotulo };
@@ -116,21 +133,29 @@ function ligarOcorrencia(
   erro: RecusaRecebida,
   referencias: ReferenciasDasRecusas,
 ): RecusaNoFormulario | undefined {
-  const ocorrencia = localizarRecusaDaOcorrencia(erro.campo, referencias.formularios, {
-    simulacao: referencias.simulacao,
-  });
+  const ocorrencia = localizarRecusaDaOcorrencia(erro.campo, referencias.formularios, referencias);
   if (ocorrencia === undefined) return undefined;
-  const atual = ocorrencia && atualizarRotulo(ocorrencia, referencias);
-  return atual ? { ...erro, ...atual } : semLocalizacao(erro, referencias);
+  return ocorrencia ? { ...erro, ...ocorrencia } : semLocalizacao(erro, referencias);
 }
 
-function atualizarRotulo(
-  ocorrencia: NonNullable<ReturnType<typeof localizarRecusaDaOcorrencia>>,
-  referencias: ReferenciasDasRecusas,
-) {
-  return referencias.simulacaoAtual
-    ? atualizarRecusaDaOcorrencia(ocorrencia, referencias.simulacaoAtual)
-    : ocorrencia;
+/** O documento que a lista já não mostra, como o de pessoa retirada, fica por último. */
+function posicaoNaLista(campo: string, lista: readonly DocumentoAvaliado[]): number {
+  const indice = lista.findIndex((d) => apontaODocumento(campo, d));
+  return indice < 0 ? lista.length : indice;
+}
+
+/** As recusas de documento trocam de lugar só entre si, para seguir a ordem das listas. */
+function naOrdemDasListas(
+  recusas: readonly RecusaNoFormulario[],
+  titulos: ReadonlyMap<DocumentoAvaliado, string>,
+): RecusaNoFormulario[] {
+  const lista = [...titulos.keys()];
+  const dosDocumentos = recusas
+    .filter((recusa) => ehCampoDeDocumento(recusa.campo))
+    .sort((a, b) => posicaoNaLista(a.campo, lista) - posicaoNaLista(b.campo, lista));
+  return recusas.map((recusa) =>
+    ehCampoDeDocumento(recusa.campo) ? (dosDocumentos.shift() ?? recusa) : recusa,
+  );
 }
 
 function semLocalizacao(
@@ -146,10 +171,14 @@ function semLocalizacao(
   };
 }
 
-function ligar(erro: RecusaRecebida, referencias: ReferenciasDasRecusas): RecusaNoFormulario {
+function ligar(
+  erro: RecusaRecebida,
+  referencias: ReferenciasDasRecusas,
+  titulos: ReadonlyMap<DocumentoAvaliado, string>,
+): RecusaNoFormulario {
   const ocorrencia = ligarOcorrencia(erro, referencias);
   if (ocorrencia) return ocorrencia;
-  const achada = localizar(erro, referencias);
+  const achada = localizar(erro, referencias, titulos);
   if (!achada) return semLocalizacao(erro, referencias);
   const formularioCodigo = achada.formularioCodigo;
   const destino = classificarRecusaDoGrupo(erro.campo, referencias.formularios) ?? {
@@ -166,11 +195,12 @@ export function recusasPorFormulario(
   erros: readonly RecusaRecebida[],
   referencias: ReferenciasDasRecusas,
 ): RecusasPorFormulario {
-  const ligados = erros.map((erro) => ligar(erro, referencias));
+  const titulos = titulosDasListas(referencias);
+  const ligados = erros.map((erro) => ligar(erro, referencias, titulos));
   const [gerais, localizados] = separarRecusas(ligados);
   const porFormulario = agruparPorFormulario(localizados);
   return {
-    itens: ligados,
+    itens: naOrdemDasListas(ligados, titulos),
     gerais,
     porFormulario,
     primeiro: localizados[0]?.formularioCodigo ?? null,
