@@ -12,7 +12,11 @@
     <p>{{ leitura.motivo() }}</p>
   }
   @if (pessoas(); as lidas) {
-    <sel-tabela-de-pessoas [pessoas]="lidas" [numeroDaPortaria]="portaria().numero" />
+    <sel-tabela-de-pessoas
+      [pessoas]="lidas"
+      [numeroDaPortaria]="portaria().numero"
+      (acao)="acao.set($event)"
+    />
     <button type="button" class="btn btn--tertiary portarias__acao" (click)="reler()">
       Atualizar a situação dos termos
     </button>
@@ -25,3 +29,11 @@
   (abertoChange)="aoFechar($event)"
   (atualizar)="registrarMudanca()"
 />
+@if (acao(); as aberta) {
+  <sel-contato-da-pessoa-dialog
+    [portaria]="local()"
+    [pessoa]="aberta.pessoa"
+    (fechar)="acao.set(null)"
+    (atualizar)="registrarMudanca()"
+  />
+}

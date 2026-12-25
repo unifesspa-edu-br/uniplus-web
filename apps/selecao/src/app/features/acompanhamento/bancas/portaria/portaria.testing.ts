@@ -1,6 +1,11 @@
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
-import type { ContaParaPortariaDto, LocalDaPortaria } from '@uniplus/shared-data/selecao';
+import type {
+  ContaParaPortariaDto,
+  LocalDaPortaria,
+  PessoaDaPortariaDto,
+  PortariaDto,
+} from '@uniplus/shared-data/selecao';
 import { Observable, of } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -19,6 +24,30 @@ export const ROTA_DA_PORTARIA = `${ROTA_DAS_PORTARIAS}/${PORTARIA_ID}`;
 export const ROTA_DA_CONTA = `${ROTA_DA_PORTARIA}/consulta-de-conta`;
 export const ROTA_DO_TERMO = `${ROTA_DA_PORTARIA}/termos`;
 export const ROTA_DAS_PESSOAS = `${ROTA_DA_PORTARIA}/pessoas`;
+
+export const PORTARIA: PortariaDto = {
+  id: PORTARIA_ID,
+  numero: '12/2027',
+  data: '2026-12-01',
+  analises: [{ analiseId: 'a1', faseId: 'f1', etapaId: null, nome: 'Heteroidentificação' }],
+  quantidadeDePessoas: 1,
+  numeroEDataPodemMudar: true,
+};
+
+export function pessoaDaPortaria(extra: Partial<PessoaDaPortariaDto> = {}): PessoaDaPortariaDto {
+  return {
+    id: 'pessoa-1',
+    nome: 'Fernanda Teste',
+    telefone: '94999990000',
+    email: 'fernanda@exemplo.test',
+    situacaoDoTermo: { codigo: 'RECUSADO', rotulo: 'Recusado' },
+    motivoDaRecusaDoTermo: { codigo: 'ILEGIVEL', rotulo: 'Arquivo ilegível' },
+    podeSerEscolhida: false,
+    retiradaEm: null,
+    bancas: [{ bancaId: 'b1', nome: 'Banca A' }],
+    ...extra,
+  };
+}
 
 export const ENVIO_DO_TERMO = {
   termoId: '01960000-0000-7000-0000-000000000b02',

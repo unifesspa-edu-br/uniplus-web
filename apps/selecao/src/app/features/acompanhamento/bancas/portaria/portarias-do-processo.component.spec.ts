@@ -7,34 +7,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FASE, PROCESSO } from '../bancas.testing';
 import { assentar, provedoresDaBanca, textoDe } from '../dialogos.testing';
 import {
-  PORTARIA_ID,
+  PORTARIA,
   ROTA_DAS_PORTARIAS,
   ROTA_DA_PORTARIA,
   armazenamentoSimulado,
+  pessoaDaPortaria,
   provedoresDaInclusao,
 } from './portaria.testing';
 import { PortariasDoProcessoComponent } from './portarias-do-processo.component';
-
-const PORTARIA = {
-  id: PORTARIA_ID,
-  numero: '12/2027',
-  data: '2026-12-01',
-  analises: [{ analiseId: 'a1', faseId: 'f1', etapaId: null, nome: 'Heteroidentificação' }],
-  quantidadeDePessoas: 1,
-  numeroEDataPodemMudar: true,
-};
-
-const PESSOA = {
-  id: 'pessoa-1',
-  nome: 'Fernanda Teste',
-  telefone: '94999990000',
-  email: 'fernanda@exemplo.test',
-  situacaoDoTermo: { codigo: 'RECUSADO', rotulo: 'Recusado' },
-  motivoDaRecusaDoTermo: { codigo: 'ILEGIVEL', rotulo: 'Arquivo ilegível' },
-  podeSerEscolhida: false,
-  retiradaEm: null,
-  bancas: [{ bancaId: 'b1', nome: 'Banca A' }],
-};
 
 describe('PortariasDoProcessoComponent', () => {
   let fixture: ComponentFixture<PortariasDoProcessoComponent>;
@@ -68,7 +48,7 @@ describe('PortariasDoProcessoComponent', () => {
     fixture.nativeElement.querySelector('[aria-expanded]').click();
     fixture.detectChanges();
     TestBed.tick();
-    http.expectOne(ROTA_DA_PORTARIA).flush({ ...PORTARIA, pessoas: [PESSOA] });
+    http.expectOne(ROTA_DA_PORTARIA).flush({ ...PORTARIA, pessoas: [pessoaDaPortaria()] });
     await assentar(fixture);
   }
 

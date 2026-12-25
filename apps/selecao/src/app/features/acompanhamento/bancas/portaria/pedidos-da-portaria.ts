@@ -1,10 +1,27 @@
 import { PedidoIncerto } from '@uniplus/shared-core/http';
-import type { PedidoDePessoaDaPortaria, PedidoDePortaria } from '@uniplus/shared-data/selecao';
+import type {
+  PedidoDeContato,
+  PedidoDePessoaDaPortaria,
+  PedidoDePortaria,
+} from '@uniplus/shared-data/selecao';
 
 /** A inclusão enviada: o nome identifica o envio sem resposta, e o CPF só vai no pedido. */
 export interface RetidoDaPessoa {
   readonly pedido: PedidoDePessoaDaPortaria;
   readonly nome: string;
+}
+
+export interface RetidoDoContato {
+  readonly pedido: PedidoDeContato;
+  readonly nome: string;
+}
+
+export class PedidosDaPessoa {
+  readonly contato = new PedidoIncerto(({ nome }: RetidoDoContato) => nome);
+
+  descartar(): void {
+    this.contato.descartar();
+  }
 }
 
 export class PedidosDasPortarias {
@@ -17,8 +34,16 @@ export class PedidosDasPortarias {
 
 export class PedidosDaPortaria {
   readonly inclusao = new PedidoIncerto(({ nome }: RetidoDaPessoa) => nome);
+  private readonly pessoas = new Map<string, PedidosDaPessoa>();
+
+  daPessoa(pessoaId: string): PedidosDaPessoa {
+    const pedidos = this.pessoas.get(pessoaId) ?? new PedidosDaPessoa();
+    this.pessoas.set(pessoaId, pedidos);
+    return pedidos;
+  }
 
   descartar(): void {
     this.inclusao.descartar();
+    this.pessoas.forEach((pedidos) => pedidos.descartar());
   }
 }

@@ -1,6 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { PessoaDaPortariaDto } from '@uniplus/shared-data/selecao';
 import { formatarTelefone } from '@uniplus/shared-utils';
+
+/** O que se pode fazer com uma pessoa da portaria. */
+export interface AcaoNaPessoa {
+  readonly tipo: 'contato';
+  readonly pessoa: PessoaDaPortariaDto;
+}
 
 /** Quem consta na portaria: contato, situação do termo e as bancas em que está. */
 @Component({
@@ -29,6 +35,7 @@ import { formatarTelefone } from '@uniplus/shared-utils';
               <th scope="col">Contato</th>
               <th scope="col">Termo</th>
               <th scope="col">Bancas</th>
+              <th scope="col">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -38,6 +45,17 @@ import { formatarTelefone } from '@uniplus/shared-utils';
                 <td>{{ contato(pessoa) }}</td>
                 <td>{{ termo(pessoa) }}</td>
                 <td>{{ bancas(pessoa) }}</td>
+                <td>
+                  @if (pessoa.retiradaEm === null) {
+                    <button
+                      type="button"
+                      class="btn btn--tertiary btn--sm"
+                      (click)="acao.emit({ tipo: 'contato', pessoa })"
+                    >
+                      Alterar contato<span class="sr-only"> de {{ pessoa.nome }}</span>
+                    </button>
+                  }
+                </td>
               </tr>
             }
           </tbody>
@@ -49,6 +67,7 @@ import { formatarTelefone } from '@uniplus/shared-utils';
 export class TabelaDePessoasComponent {
   readonly pessoas = input.required<readonly PessoaDaPortariaDto[]>();
   readonly numeroDaPortaria = input.required<string>();
+  readonly acao = output<AcaoNaPessoa>();
 
   protected contato({ telefone, email }: PessoaDaPortariaDto): string {
     const partes = [formatarTelefone(telefone), email ?? ''].filter((parte) => parte !== '');

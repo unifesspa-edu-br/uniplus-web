@@ -8,14 +8,25 @@ const cpfComDigitosValidos = ({ value }: AbstractControl<string>) =>
 const telefoneComDdd = ({ value }: AbstractControl<string>) =>
   digitosDoTelefone(value) === null ? { telefoneInvalido: true } : null;
 
-export function formularioDaPessoa() {
-  return new FormGroup({
-    cpf: new FormControl('', { nonNullable: true, validators: [cpfComDigitosValidos] }),
+/** O telefone e o e-mail de contato, como a inclusão e a mudança de contato os pedem. */
+function camposDoContato() {
+  return {
     telefone: new FormControl('', { nonNullable: true, validators: [telefoneComDdd] }),
     email: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
     }),
+  };
+}
+
+export function formularioDoContato() {
+  return new FormGroup(camposDoContato());
+}
+
+export function formularioDaPessoa() {
+  return new FormGroup({
+    cpf: new FormControl('', { nonNullable: true, validators: [cpfComDigitosValidos] }),
+    ...camposDoContato(),
     conferi: new FormControl(false, { nonNullable: true }),
   });
 }

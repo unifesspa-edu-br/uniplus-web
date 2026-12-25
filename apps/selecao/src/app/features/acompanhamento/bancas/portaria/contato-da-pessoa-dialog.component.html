@@ -1,0 +1,57 @@
+<ui-dialog
+  #dialogo
+  [visible]="true"
+  (visibleChange)="cancelar()"
+  [heading]="'Contato de ' + pessoa().nome"
+  [operacaoEmCurso]="envio().enviando() ? 'Aguarde a gravação do contato terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="pedido().aviso()"
+    />
+    <p>O contato vale para todas as portarias desta pessoa neste processo.</p>
+    <fieldset class="portarias" [disabled]="envio().enviando() || envio().incerta()">
+      <legend class="sr-only">Contato de {{ pessoa().nome }}</legend>
+      <ui-text-input
+        fieldLabel="Telefone com DDD"
+        inputType="tel"
+        [formControl]="formulario.controls.telefone"
+        [isRequired]="true"
+        [invalid]="erro('telefone') !== ''"
+        [errorMessage]="erro('telefone')"
+      />
+      <ui-text-input
+        fieldLabel="E-mail de contato"
+        inputType="email"
+        [formControl]="formulario.controls.email"
+        [isRequired]="true"
+        [invalid]="erro('email') !== ''"
+        [errorMessage]="erro('email')"
+      />
+    </fieldset>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      (click)="salvar()"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedido().retido() ? 'Repetir envio' : 'Salvar contato' }}
+    </button>
+  </ng-container>
+</ui-dialog>
