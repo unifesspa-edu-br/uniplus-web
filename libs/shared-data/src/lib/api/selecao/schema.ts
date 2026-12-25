@@ -3162,6 +3162,70 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/votos": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["RegistrarVotoNaAvaliacao"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/encerramentos": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["EncerrarVotacaoDaAvaliacao"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/pareceres-da-votacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["RegistrarParecerDaVotacao"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/votacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterVotacaoDaAvaliacao"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3415,6 +3479,14 @@ export interface components {
             readonly alternativas?: null | readonly components["schemas"]["AlternativaDaApuracaoDto"][];
             readonly apuracaoRecusada?: null | components["schemas"]["CausaDaRecusaDaApuracao"];
             readonly parecerVigente?: null | components["schemas"]["ParecerVigenteDaApuracaoDto"];
+        };
+        readonly ApuracaoDaVotacaoDto: {
+            readonly sentido: components["schemas"]["SentidoDoMotivo"];
+            readonly formaDoResultado: components["schemas"]["FormaDoResultado"];
+            /** Format: int32 */
+            readonly favoraveis: number;
+            /** Format: int32 */
+            readonly desfavoraveis: number;
         };
         readonly AreaDoEnemNoCalculoDto: {
             readonly codigo: string;
@@ -3820,9 +3892,9 @@ export interface components {
             readonly enviadoEm?: null | string;
             readonly dadosDeclarados: readonly components["schemas"]["SecaoDeclaradaDto"][];
             readonly dadosCalculados: readonly components["schemas"]["DadosCalculadosDaPessoaDto"][];
-            readonly impedimentosDoParecer: readonly components["schemas"]["ImpedimentoDoParecerDto"][];
-            readonly podeRegistrarParecer?: boolean;
-            readonly impedimentosDaDevolucao?: null | readonly components["schemas"]["ImpedimentoDaDevolucaoDto"][];
+            readonly impedimentosDoParecer?: null | readonly components["schemas"]["ImpedimentoDoParecerDto"][];
+            readonly podeRegistrarParecer?: null | boolean;
+            readonly impedimentosDaDevolucao?: null | readonly components["schemas"]["ImpedimentoDoAtoDto"][];
             readonly podeDevolver?: null | boolean;
         };
         readonly CadastroAssumidoDto: {
@@ -3849,6 +3921,7 @@ export interface components {
             readonly situacao: components["schemas"]["SituacaoDoCadastroNaBancaCodigo"];
             readonly atribuidaAMim: boolean;
             readonly atribuidaA?: null | components["schemas"]["AvaliadorDoCadastroDto"];
+            readonly votacao?: null | components["schemas"]["VotacaoNaListaDto"];
         };
         readonly CadastroDeReservaDaChamadaDto: {
             /** Format: int32 */
@@ -8218,6 +8291,18 @@ export interface components {
          * @enum {string}
          */
         readonly EncerramentoDaVotacaoCodigo: EncerramentoDaVotacaoCodigo;
+        readonly EncerramentoDaVotacaoDto: {
+            /** Format: uuid */
+            readonly votacaoId: string;
+            /** Format: int32 */
+            readonly numeroDaVotacao: number;
+            /** Format: int32 */
+            readonly novaVotacao?: null | number;
+        };
+        readonly EncerrarVotacaoRequest: {
+            /** Format: int32 */
+            readonly numeroDaVotacao: number;
+        };
         readonly EnvioDeFormulario: {
             readonly formularioCodigo: string;
             readonly faseChave: string;
@@ -8640,6 +8725,18 @@ export interface components {
          * @enum {string}
          */
         readonly FormaDeEntregaDoArquivoCodigo: FormaDeEntregaDoArquivoCodigo;
+        readonly FormaDoResultado: {
+            readonly codigo: components["schemas"]["FormaDoResultadoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `UNANIMIDADE`: Unanimidade — Todos os votos foram no mesmo sentido.
+         *     - `MAIORIA`: Maioria — O sentido vencedor teve a maioria que o edital exige.
+         *     - `VOTO_DE_DESEMPATE`: Voto de desempate — Sem a maioria exigida, decidiu o voto da presidência.
+         *     - `REGRA_SEM_UNANIMIDADE`: Regra do edital sem unanimidade — Os votos se dividiram, e valeu o resultado que o edital declara para quando não há unanimidade.
+         * @enum {string}
+         */
+        readonly FormaDoResultadoCodigo: FormaDoResultadoCodigo;
         readonly FormaDoValorDoItem: {
             readonly codigo: components["schemas"]["FormaDoValorDoItemCodigo"];
             readonly rotulo: string;
@@ -9002,7 +9099,7 @@ export interface components {
             readonly lista: string;
             readonly identificador: string;
         };
-        readonly ImpedimentoDaDevolucaoDto: {
+        readonly ImpedimentoDoAtoDto: {
             readonly codigo: string;
             readonly mensagem: string;
         };
@@ -9316,6 +9413,7 @@ export interface components {
             readonly exigencia: components["schemas"]["ExigenciaDoItemDto"];
             readonly pessoa?: null | components["schemas"]["PessoaDoItemDto"];
             readonly formularioCodigo: string;
+            readonly formatosAceitos: readonly string[];
             readonly obrigatoria: boolean;
             readonly dispensada: boolean;
             readonly indefinida: boolean;
@@ -9499,6 +9597,13 @@ export interface components {
             /** Format: uuid */
             readonly etapaId: null | string;
         };
+        readonly LugarNaVotacaoDto: {
+            /** Format: uuid */
+            readonly lugarId: string;
+            readonly funcao: components["schemas"]["FuncaoNaBanca"];
+            readonly souEu: boolean;
+            readonly nome?: null | string;
+        };
         readonly ManifestacaoDeInteresse: {
             readonly codigo: components["schemas"]["ManifestacaoDeInteresseCodigo"];
             readonly rotulo: string;
@@ -9522,6 +9627,11 @@ export interface components {
             readonly chave: string;
             readonly resposta: components["schemas"]["RespostaDaConferenciaCodigo"];
         };
+        readonly MeuVotoDto: {
+            readonly sentido: components["schemas"]["SentidoDoMotivo"];
+            readonly marcacoes: readonly components["schemas"]["MarcacaoDoParecerDto"][];
+            readonly observacao: string;
+        };
         readonly MinhaInscricaoDto: {
             /** Format: uuid */
             readonly inscricaoId: string;
@@ -9538,6 +9648,16 @@ export interface components {
             readonly motivoDasInscricoesFechadas: null | components["schemas"]["MotivoDasInscricoesFechadas"];
             /** Format: int32 */
             readonly numeroDoUltimoComprovante: null | number;
+        };
+        readonly MinhaParticipacaoDto: {
+            readonly meuVoto?: null | components["schemas"]["MeuVotoDto"];
+            readonly podeVotar: boolean;
+            readonly impedimentosDoVoto: readonly components["schemas"]["ImpedimentoDoAtoDto"][];
+            readonly conduz: boolean;
+            readonly podeEncerrar: boolean;
+            readonly impedimentosDoEncerramento: readonly components["schemas"]["ImpedimentoDoAtoDto"][];
+            readonly podeRegistrarParecer: boolean;
+            readonly impedimentosDoParecer: readonly components["schemas"]["ImpedimentoDoAtoDto"][];
         };
         readonly ModalidadeDaInscricaoDto: {
             readonly codigo: string;
@@ -9880,6 +10000,10 @@ export interface components {
                 readonly [key: string]: string;
             };
         };
+        readonly ObservacoesDosVotosDto: {
+            readonly favoraveis: readonly string[];
+            readonly desfavoraveis: readonly string[];
+        };
         readonly OcorrenciaDaInscricaoDto: {
             readonly id: string;
             readonly itens: readonly components["schemas"]["ItemDeRespostaDto"][];
@@ -10208,6 +10332,14 @@ export interface components {
             readonly decididoEm: string;
             readonly decididoPorNome: null | string;
         };
+        readonly ParecerDaVotacaoRegistradoDto: {
+            /** Format: uuid */
+            readonly parecerId: string;
+            /** Format: int32 */
+            readonly numeroDaVotacao: number;
+            /** Format: date-time */
+            readonly registradoEm: string;
+        };
         readonly ParecerRegistradoDto: {
             /** Format: uuid */
             readonly avaliacaoId: string;
@@ -10252,6 +10384,10 @@ export interface components {
             /** Format: date-time */
             readonly registradoEm: string;
             readonly registradoPor?: null | components["schemas"]["AvaliadorDoCadastroDto"];
+            /** Format: uuid */
+            readonly motivoId?: null | string;
+            readonly fundamentacao?: null | string;
+            readonly itensDoEdital?: null | readonly string[];
         };
         readonly ParteAlterada: {
             readonly codigo: string;
@@ -11026,6 +11162,22 @@ export interface components {
             readonly textoDoAceite?: null | string;
             readonly versaoDasMarcacoes?: null | string;
         };
+        readonly RegistrarParecerDaVotacaoRequest: {
+            /** Format: int32 */
+            readonly numeroDaVotacao: number;
+            /** Format: uuid */
+            readonly motivoId: string;
+            readonly fundamentacao: string;
+            readonly itensDoEdital?: null | readonly string[];
+        };
+        readonly RegistrarVotoRequest: {
+            /** Format: int32 */
+            readonly numeroDaVotacao: number;
+            readonly sentido: components["schemas"]["SentidoDoMotivoCodigo"];
+            /** @description Obrigatório; envie [] quando a banca não tem lista de conferência. */
+            readonly marcacoes: readonly components["schemas"]["MarcacaoDaConferenciaRequest"][];
+            readonly observacao: string;
+        };
         readonly RegraAvaliadaDto: {
             /** Format: uuid */
             readonly regraId: string;
@@ -11531,6 +11683,17 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDasModalidadesCodigo: SituacaoDasModalidadesCodigo;
+        readonly SituacaoDaVotacao: {
+            readonly codigo: components["schemas"]["SituacaoDaVotacaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `ABERTA`: Aberta — A votação que decide o cadastro ainda não terminou.
+         *     - `AGUARDA_PARECER`: Aguarda parecer — Os votos foram contados e falta registrar o parecer.
+         *     - `CONCLUIDA`: Concluída — O parecer da votação está registrado.
+         * @enum {string}
+         */
+        readonly SituacaoDaVotacaoCodigo: SituacaoDaVotacaoCodigo;
         readonly SituacaoDoArquivoDoCandidato: {
             readonly codigo: components["schemas"]["SituacaoDoArquivoDoCandidatoCodigo"];
             readonly rotulo: string;
@@ -11548,7 +11711,7 @@ export interface components {
         readonly SituacaoDoArquivoDoCandidatoCodigo: SituacaoDoArquivoDoCandidatoCodigo;
         /**
          * @description - `DISPONIVEL`: Disponível — Nenhuma pessoa avaliadora está com o cadastro.
-         *     - `EM_ANALISE`: Em análise — Uma pessoa avaliadora está com o cadastro.
+         *     - `EM_ANALISE`: Em análise — O cadastro está em análise pela banca.
          *     - `CONCLUIDA`: Concluída — A pessoa avaliadora registrou o parecer sobre o cadastro.
          * @enum {string}
          */
@@ -12317,6 +12480,39 @@ export interface components {
             readonly versaoDoEditalDeEntrada: number;
             /** Format: int32 */
             readonly versaoDoEditalDeSaida: null | number;
+        };
+        readonly VotacaoDaAvaliacaoDto: {
+            /** Format: int32 */
+            readonly numeroDaVotacao: number;
+            readonly situacao: components["schemas"]["SituacaoDaVotacao"];
+            /** Format: int32 */
+            readonly votacaoAnteriorSemDecisao?: null | number;
+            readonly encerraSozinha: boolean;
+            /** Format: int32 */
+            readonly votosNecessarios: number;
+            /** Format: int32 */
+            readonly votosRegistrados: number;
+            /** Format: int32 */
+            readonly faltam: number;
+            readonly lugares: readonly components["schemas"]["LugarNaVotacaoDto"][];
+            readonly minhaParticipacao: components["schemas"]["MinhaParticipacaoDto"];
+            readonly apuracao?: null | components["schemas"]["ApuracaoDaVotacaoDto"];
+            readonly observacoes?: null | components["schemas"]["ObservacoesDosVotosDto"];
+        };
+        readonly VotacaoNaListaDto: {
+            readonly situacao: components["schemas"]["SituacaoDaVotacao"];
+            /** Format: int32 */
+            readonly faltam: number;
+            readonly euVotei: boolean;
+        };
+        readonly VotoDaVotacaoRegistradoDto: {
+            /** Format: uuid */
+            readonly votoId: string;
+            /** Format: int32 */
+            readonly numeroDaVotacao: number;
+            readonly votacaoEncerrada: boolean;
+            /** Format: int32 */
+            readonly novaVotacao?: null | number;
         };
     };
     responses: never;
@@ -29469,6 +29665,449 @@ export interface operations {
             };
         };
     };
+    readonly RegistrarVotoNaAvaliacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly avaliacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["RegistrarVotoRequest"];
+                readonly "text/json": components["schemas"]["RegistrarVotoRequest"];
+                readonly "application/*+json": components["schemas"]["RegistrarVotoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.voto-da-avaliacao.v1+json": components["schemas"]["VotoDaVotacaoRegistradoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly EncerrarVotacaoDaAvaliacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly avaliacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["EncerrarVotacaoRequest"];
+                readonly "text/json": components["schemas"]["EncerrarVotacaoRequest"];
+                readonly "application/*+json": components["schemas"]["EncerrarVotacaoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.encerramento-da-votacao.v1+json": components["schemas"]["EncerramentoDaVotacaoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RegistrarParecerDaVotacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly avaliacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["RegistrarParecerDaVotacaoRequest"];
+                readonly "text/json": components["schemas"]["RegistrarParecerDaVotacaoRequest"];
+                readonly "application/*+json": components["schemas"]["RegistrarParecerDaVotacaoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    /** @description Versão nova do cadastro, depois do parecer. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.parecer-da-votacao.v1+json": components["schemas"]["ParecerDaVotacaoRegistradoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterVotacaoDaAvaliacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly avaliacaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.votacao-da-avaliacao.v1+json": components["schemas"]["VotacaoDaAvaliacaoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
 }
 export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdApuracaoDaHomologacaoGetParametersQueryDirection {
     next = "next",
@@ -29947,6 +30586,12 @@ export enum FormaDeEntregaDoArquivoCodigo {
     PARA_BAIXAR = "PARA_BAIXAR",
     PARA_VER = "PARA_VER"
 }
+export enum FormaDoResultadoCodigo {
+    UNANIMIDADE = "UNANIMIDADE",
+    MAIORIA = "MAIORIA",
+    VOTO_DE_DESEMPATE = "VOTO_DE_DESEMPATE",
+    REGRA_SEM_UNANIMIDADE = "REGRA_SEM_UNANIMIDADE"
+}
 export enum FormaDoValorDoItemCodigo {
     TEXTO = "TEXTO",
     NUMERO = "NUMERO",
@@ -30203,6 +30848,11 @@ export enum SituacaoDasModalidadesCodigo {
     CONCORRE = "CONCORRE",
     NAO_CONCORRE = "NAO_CONCORRE",
     FALTA_RESPONDER = "FALTA_RESPONDER"
+}
+export enum SituacaoDaVotacaoCodigo {
+    ABERTA = "ABERTA",
+    AGUARDA_PARECER = "AGUARDA_PARECER",
+    CONCLUIDA = "CONCLUIDA"
 }
 export enum SituacaoDoArquivoDoCandidatoCodigo {
     PENDENTE = "PENDENTE",
