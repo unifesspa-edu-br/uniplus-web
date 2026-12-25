@@ -14,27 +14,6 @@
   margin: 0;
 }
 
-.indicacao__filtros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--space-3);
-  inline-size: 100%;
-}
-
-.indicacao__em-uso {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.indicacao__deficiencia {
-  display: block;
-}
-
 .table-responsive {
   overflow-wrap: anywhere;
 }

@@ -1,23 +1,19 @@
-import type { CodigoComNomeDto, ResumoDasConvocacoesDto } from '@uniplus/shared-data/selecao';
+import type { ResumoDasConvocacoesDto } from '@uniplus/shared-data/selecao';
 
+import {
+  filtrosEmUso,
+  opcaoDaModalidade,
+  type CampoDeFiltro,
+  type FiltroEmUso,
+  type OpcaoDoFiltro,
+} from '../../../lista-de-convocados/campos-de-filtro';
 import type { CampoDoFiltro, FiltrosDaRelacao } from './filtros-da-relacao';
 
-export interface OpcaoDoFiltro {
-  readonly value: string;
-  readonly label: string;
-}
-
-export interface CampoDeFiltro {
-  readonly campo: CampoDoFiltro;
-  readonly rotulo: string;
-  /** O que o campo diz sem filtro. */
-  readonly todos: string;
-  readonly opcoes: readonly OpcaoDoFiltro[];
-}
+type CampoDaRelacao = CampoDeFiltro<CampoDoFiltro>;
 
 const doNome = (nome: string): OpcaoDoFiltro => ({ value: nome, label: nome });
 
-function daChamadaEDaBanca(resumo: ResumoDasConvocacoesDto): readonly CampoDeFiltro[] {
+function daChamadaEDaBanca(resumo: ResumoDasConvocacoesDto): readonly CampoDaRelacao[] {
   const chamadas = resumo.chamadas.map(({ id, numero }) => ({ value: id, label: `${numero}ª` }));
   const bancas = resumo.bancas.map(({ id, numero }) => ({ value: id, label: `Banca ${numero}` }));
   return [
@@ -26,13 +22,8 @@ function daChamadaEDaBanca(resumo: ResumoDasConvocacoesDto): readonly CampoDeFil
   ];
 }
 
-const daModalidade = ({ codigo, nome }: CodigoComNomeDto): OpcaoDoFiltro => ({
-  value: codigo,
-  label: `${codigo} — ${nome}`,
-});
-
-function doCurso(resumo: ResumoDasConvocacoesDto): readonly CampoDeFiltro[] {
-  const modalidades = resumo.modalidades.map(daModalidade);
+function doCurso(resumo: ResumoDasConvocacoesDto): readonly CampoDaRelacao[] {
+  const modalidades = resumo.modalidades.map(opcaoDaModalidade);
   return [
     { campo: 'modalidade', rotulo: 'Modalidade', todos: 'Todas', opcoes: modalidades },
     { campo: 'curso', rotulo: 'Curso', todos: 'Todos', opcoes: resumo.cursos.map(doNome) },
@@ -45,7 +36,7 @@ function doCurso(resumo: ResumoDasConvocacoesDto): readonly CampoDeFiltro[] {
   ];
 }
 
-function daDeficiencia({ tiposDeDeficiencia }: ResumoDasConvocacoesDto): CampoDeFiltro {
+function daDeficiencia({ tiposDeDeficiencia }: ResumoDasConvocacoesDto): CampoDaRelacao {
   const opcoes = (tiposDeDeficiencia ?? []).map(({ codigo, nome }) => ({
     value: codigo,
     label: nome,
@@ -54,42 +45,27 @@ function daDeficiencia({ tiposDeDeficiencia }: ResumoDasConvocacoesDto): CampoDe
 }
 
 /** Os filtros que têm opção; o que o resumo não traz não aparece. */
-export function camposDosFiltros(resumo: ResumoDasConvocacoesDto | null): readonly CampoDeFiltro[] {
+export function camposDosFiltros(
+  resumo: ResumoDasConvocacoesDto | null,
+): readonly CampoDaRelacao[] {
   if (resumo === null) return [];
   return [...daChamadaEDaBanca(resumo), ...doCurso(resumo), daDeficiencia(resumo)].filter(
     (campo) => campo.opcoes.length > 0,
   );
 }
 
-export interface FiltroEmUso {
-  readonly campo: CampoDoFiltro | 'busca';
-  readonly rotulo: string;
-  readonly valor: string;
-}
-
-function escolha(
-  filtros: FiltrosDaRelacao,
-  { campo, rotulo, opcoes }: Omit<CampoDeFiltro, 'todos'>,
-): readonly FiltroEmUso[] {
-  const valor = filtros.valor(campo);
-  if (valor === null) return [];
-  const opcao = opcoes.find((item) => item.value === valor);
-  return [{ campo, rotulo, valor: opcao?.label ?? valor }];
-}
-
-/** A busca e os filtros em uso, com o texto que cada um mostra. */
-export function filtrosEmUso(
-  filtros: FiltrosDaRelacao,
-  resumo: ResumoDasConvocacoesDto | null,
-): readonly FiltroEmUso[] {
-  const situacoes = (resumo?.situacoes ?? []).map(({ situacao }) => ({
+/** A situação se escolhe fora da barra de filtros, mas aparece entre os filtros em uso. */
+function daSituacao(resumo: ResumoDasConvocacoesDto | null): CampoDaRelacao {
+  const opcoes = (resumo?.situacoes ?? []).map(({ situacao }) => ({
     value: situacao.codigo,
     label: situacao.rotulo,
   }));
-  const busca = filtros.busca();
-  return [
-    ...(busca ? [{ campo: 'busca' as const, rotulo: 'Busca', valor: busca }] : []),
-    ...escolha(filtros, { campo: 'situacao', rotulo: 'Situação', opcoes: situacoes }),
-    ...camposDosFiltros(resumo).flatMap((campo) => escolha(filtros, campo)),
-  ];
+  return { campo: 'situacao', rotulo: 'Situação', todos: 'Todas', opcoes };
+}
+
+export function filtrosEmUsoDaRelacao(
+  filtros: FiltrosDaRelacao,
+  resumo: ResumoDasConvocacoesDto | null,
+): readonly FiltroEmUso<CampoDoFiltro>[] {
+  return filtrosEmUso(filtros, [daSituacao(resumo), ...camposDosFiltros(resumo)]);
 }

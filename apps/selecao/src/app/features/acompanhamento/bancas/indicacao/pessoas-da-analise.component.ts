@@ -21,32 +21,23 @@ import {
   type LocalDaChamada,
   type LocalDaFase,
 } from '@uniplus/shared-data/selecao';
-import {
-  AlertComponent,
-  EmptyStateComponent,
-  FalhaDeLeituraComponent,
-  FilterChipsComponent,
-  ListFooterComponent,
-  SpinnerComponent,
-  acompanharLeitura,
-} from '@uniplus/shared-ui/components';
+import { AlertComponent, FilterChipsComponent } from '@uniplus/shared-ui/components';
 
+import { BarraDeFiltrosComponent } from '../../../lista-de-convocados/barra-de-filtros.component';
+import {
+  ListaPaginadaDeConvocadosComponent,
+  PESSOAS_POR_PAGINA,
+} from '../../../lista-de-convocados/lista-paginada-de-convocados.component';
+import { pessoasEncontradas, quantasPessoas } from '../../../lista-de-convocados/quantas-pessoas';
+import { camposDosFiltros, filtrosEmUsoDaRelacao } from './campos-dos-filtros';
 import { EnviosDaIndicacao } from './envios-da-indicacao';
 import { FiltrosDaRelacao } from './filtros-da-relacao';
-import { FiltrosDasPessoasComponent } from './filtros-das-pessoas.component';
 import { IndicarBancaDialogComponent } from './indicar-banca-dialog.component';
 import { ListaDasPessoasComponent } from './lista-das-pessoas.component';
 import { podeSerIndicada } from './regras-da-indicacao';
 import { ResumoDaRelacao } from './resumo-da-relacao';
 import { SelecaoDePessoas } from './selecao-de-pessoas';
-import {
-  PREFIXO_DAS_RECUSAS,
-  TEXTOS_DAS_RECUSAS_DA_INDICACAO,
-  quantasPessoas,
-} from './textos-da-indicacao';
-
-/** Vinte pessoas por página, como a unidade lê a relação. */
-const PESSOAS_POR_PAGINA = 20;
+import { PREFIXO_DAS_RECUSAS, TEXTOS_DAS_RECUSAS_DA_INDICACAO } from './textos-da-indicacao';
 
 /** Todas as pessoas da análise, com a situação de cada uma, para consultar e indicar a banca. */
 @Component({
@@ -54,14 +45,11 @@ const PESSOAS_POR_PAGINA = 20;
   standalone: true,
   imports: [
     AlertComponent,
-    EmptyStateComponent,
-    FalhaDeLeituraComponent,
+    BarraDeFiltrosComponent,
     FilterChipsComponent,
-    FiltrosDasPessoasComponent,
     IndicarBancaDialogComponent,
-    ListFooterComponent,
     ListaDasPessoasComponent,
-    SpinnerComponent,
+    ListaPaginadaDeConvocadosComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pessoas-da-analise.component.html',
@@ -91,6 +79,10 @@ export class PessoasDaAnaliseComponent {
       this.filtros.doResumo(),
     ),
   );
+  protected readonly campos = computed(() => camposDosFiltros(this.resumo.opcoes()));
+  protected readonly filtrosAplicados = computed(() =>
+    filtrosEmUsoDaRelacao(this.filtros, this.resumo.opcoes()),
+  );
   protected readonly lista = new ListaPorCursor<ConvocacaoDaAnaliseDto>({
     escopo: computed(() => `${this.escopo()}|${JSON.stringify(this.filtros.consulta())}`),
     consulta: (janela) =>
@@ -100,7 +92,6 @@ export class PessoasDaAnaliseComponent {
     computed(() => this.lista.itens().filter(podeSerIndicada)),
     this.escopo,
   );
-  protected readonly opcoesLimite = [10, PESSOAS_POR_PAGINA, 50, 100];
   protected readonly quantas = quantasPessoas;
   protected readonly contagem = computed(() => {
     const total = this.selecao.selecionadas().length;
@@ -110,7 +101,7 @@ export class PessoasDaAnaliseComponent {
     const total = this.lista.total();
     if (total === null) return '';
     if (!this.filtros.emUso()) return `Total na análise: ${quantasPessoas(total)}.`;
-    return `${quantasPessoas(total)} ${total === 1 ? 'encontrada' : 'encontradas'}.`;
+    return pessoasEncontradas(total);
   });
   protected readonly situacoes = computed(() =>
     this.resumo.situacoes().map(({ situacao, quantidade }) => ({
@@ -130,35 +121,19 @@ export class PessoasDaAnaliseComponent {
   protected readonly pessoasDoDialogo = computed(() =>
     this.selecao.selecionadas().filter(({ chamada }) => chamada.id === this.chamadaDoDialogo()),
   );
+  /** Com o diálogo aberto, o caminho de volta a ele não se oferece. */
   protected readonly chamadaSemConfirmacao = computed(() =>
-    this.envios.chamadaSemConfirmacao(this.local(), this.analiseId()),
+    this.indicando() ? null : this.envios.chamadaSemConfirmacao(this.local(), this.analiseId()),
   );
 
   protected readonly analiseIndisponivel = computed(() => {
     const problema = this.lista.problem();
     const codigos = [problema?.code, ...(problema?.errors ?? []).map(({ code }) => code)];
-    return codigos.includes(`${PREFIXO_DAS_RECUSAS}analise_inexistente`)
-      ? TEXTOS_DAS_RECUSAS_DA_INDICACAO.textos['analise_inexistente']
-      : null;
+    if (!codigos.includes(`${PREFIXO_DAS_RECUSAS}analise_inexistente`)) return null;
+    const texto = TEXTOS_DAS_RECUSAS_DA_INDICACAO.textos['analise_inexistente'];
+    return { titulo: 'Análise não disponível', texto };
   });
-  private readonly semNinguem = computed(() => {
-    const { anterior, proximo } = this.lista.cursores();
-    const vazia = this.lista.situacao().estado === 'lido' && this.lista.itens().length === 0;
-    return vazia && anterior === null && proximo === null;
-  });
-  /** Sem ninguém na análise, ou sem ninguém para os filtros em uso. */
-  protected readonly vazio = computed(() => {
-    if (!this.semNinguem()) return null;
-    return this.filtros.emUso() ? 'sem-resultado' : 'ninguem';
-  });
-
-  protected readonly leitura = acompanharLeitura({
-    falha: computed(() => this.falhaDaLista()),
-    pendente: this.lista.carregando,
-    recarregar: () => this.lista.tentarNovamente(),
-    destino: () => this.host.nativeElement.querySelector('h2'),
-    recusada: computed(() => this.analiseIndisponivel() !== null),
-  });
+  protected readonly titulo = () => this.host.nativeElement.querySelector('h2');
 
   constructor() {
     this.lista.limite.set(PESSOAS_POR_PAGINA);
@@ -202,10 +177,6 @@ export class PessoasDaAnaliseComponent {
     this.atualizarAnalises.emit();
   }
 
-  protected aoTrocarLimite(valor: number | null): void {
-    if (valor !== null) this.lista.trocarLimite(valor);
-  }
-
   /**
    * Com filtro de situação ou de banca, quem foi indicado muda o total, que só se lê na primeira
    * página: a lista volta a ela.
@@ -215,12 +186,6 @@ export class PessoasDaAnaliseComponent {
     const mudaOTotal = ['situacao', 'bancaId'] as const;
     if (mudaOTotal.some((campo) => this.filtros.valor(campo) !== null)) this.lista.recomecar();
     else this.lista.reler();
-  }
-
-  private falhaDaLista(): string | null {
-    const situacao = this.lista.situacao();
-    const relevante = situacao.estado === 'falha' && this.analiseIndisponivel() === null;
-    return relevante ? situacao.mensagem : null;
   }
 
   private naChamada(chamadaId: string | null): LocalDaChamada | null {

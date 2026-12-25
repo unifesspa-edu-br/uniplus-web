@@ -36,8 +36,8 @@ import {
   COMPOSICAO_QUE_IMPEDE,
   TEXTOS_DAS_RECUSAS_DA_INDICACAO,
   TEXTO_DA_RESPOSTA_INCERTA_DA_INDICACAO,
-  quantasPessoas,
 } from './textos-da-indicacao';
+import { quantasPessoas } from '../../../lista-de-convocados/quantas-pessoas';
 
 /** As recusas que marcam a escolha da banca. */
 const CODIGOS_DA_BANCA = ['.banca_de_outra_analise', '.banca_nao_pronta'];

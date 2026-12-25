@@ -27,7 +27,3 @@ export const TEXTOS_DAS_RECUSAS_DA_INDICACAO: TabelaDeRecusas = {
 
 export const TEXTO_DA_RESPOSTA_INCERTA_DA_INDICACAO =
   'Não sabemos se a indicação foi gravada. Pode repetir o envio: o sistema não grava duas vezes o mesmo pedido.';
-
-export function quantasPessoas(quantidade: number): string {
-  return quantidade === 1 ? '1 pessoa' : `${quantidade} pessoas`;
-}

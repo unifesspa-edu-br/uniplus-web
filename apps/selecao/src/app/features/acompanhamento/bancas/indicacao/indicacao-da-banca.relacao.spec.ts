@@ -38,7 +38,7 @@ describe('IndicacaoDaBancaPage: a relação das pessoas', () => {
     pedido.request.body as ConsultaDasConvocacoes;
 
   const rotulosDosCampos = (): string[] =>
-    Array.from(raiz().querySelectorAll('sel-filtros-das-pessoas label'), (rotulo) =>
+    Array.from(raiz().querySelectorAll('sel-barra-de-filtros label'), (rotulo) =>
       (rotulo.textContent ?? '').trim(),
     );
 
