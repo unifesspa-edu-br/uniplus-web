@@ -15,3 +15,5 @@ export type ParecerRegistradoDto = Schemas['ParecerRegistradoDto'];
 export type ImpedimentoDto = Schemas['ImpedimentoDoParecerDto'];
 export type ItemDoParecerRegistradoDto = Schemas['ItemDoParecerVigenteDto'];
 export type ParecerVigenteDto = Schemas['ParecerVigenteDto'];
+export type PedidoDeDevolucaoDto = Schemas['DevolverCadastroRequest'];
+export type DevolucaoRegistradaDto = Schemas['CadastroDevolvidoDto'];
