@@ -1,0 +1,50 @@
+<ui-dialog
+  #dialogo
+  [visible]="true"
+  (visibleChange)="cancelar()"
+  [heading]="'Termo de ' + pessoa().nome"
+  [operacaoEmCurso]="ocupado() ? 'Aguarde o envio do termo terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="pedido().aviso()"
+    />
+    @if (envio().incerta()) {
+      <p class="field__hint">{{ textoSemResposta }}</p>
+    }
+    @if (pessoa().motivoDaRecusaDoTermo; as motivo) {
+      <p>O termo anterior foi recusado: {{ motivo.rotulo }}.</p>
+    }
+    <sel-campo-do-termo
+      [termo]="termo"
+      [recusa]="recusa()"
+      [cobrar]="conferido()"
+      [desabilitado]="ocupado() || envio().incerta()"
+      [idBase]="idDoCorpo"
+    />
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="ocupado() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="ocupado() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="ocupado() ? 'true' : null"
+      (click)="enviarTermo()"
+    >
+      @if (ocupado()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedido().retido() ? 'Repetir envio' : 'Enviar termo' }}
+    </button>
+  </ng-container>
+</ui-dialog>

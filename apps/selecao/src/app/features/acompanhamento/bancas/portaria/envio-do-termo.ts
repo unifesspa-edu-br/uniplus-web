@@ -10,12 +10,13 @@ import {
   type SignedUploadClient,
 } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN, idempotencyKey } from '@uniplus/shared-core/idempotency';
-import type { LocalDaPortaria, PortariasApi } from '@uniplus/shared-data/selecao';
+import type {
+  LocalDaPortaria,
+  PortariasApi,
+  TermoEnviadoDaPessoa,
+} from '@uniplus/shared-data/selecao';
 
-export interface TermoEnviado {
-  readonly id: string;
-  readonly etag: string;
-}
+export type TermoEnviado = TermoEnviadoDaPessoa;
 
 export type DesfechoDoTermo =
   | { readonly termo: TermoEnviado }

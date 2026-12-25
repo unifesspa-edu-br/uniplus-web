@@ -35,10 +35,19 @@
   (atualizar)="registrarMudanca()"
 />
 @if (acao(); as aberta) {
-  <sel-contato-da-pessoa-dialog
-    [portaria]="local()"
-    [pessoa]="aberta.pessoa"
-    (fechar)="acao.set(null)"
-    (atualizar)="registrarMudanca()"
-  />
+  @if (aberta.tipo === 'contato') {
+    <sel-contato-da-pessoa-dialog
+      [portaria]="local()"
+      [pessoa]="aberta.pessoa"
+      (fechar)="acao.set(null)"
+      (atualizar)="registrarMudanca()"
+    />
+  } @else {
+    <sel-termo-da-pessoa-dialog
+      [portaria]="local()"
+      [pessoa]="aberta.pessoa"
+      (fechar)="acao.set(null)"
+      (atualizar)="registrarMudanca()"
+    />
+  }
 }

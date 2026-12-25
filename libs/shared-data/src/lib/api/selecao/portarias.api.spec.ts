@@ -78,6 +78,17 @@ describe('PortariasApi', () => {
     req.flush({});
   });
 
+  it('liga outro termo à pessoa', () => {
+    const termo = { id: 't', etag: '"abc"' };
+
+    api.substituirTermo({ ...PORTARIA, pessoaId: 'z' }, termo, new HttpContext()).subscribe();
+
+    const req = http.expectOne(`${PORTARIAS}/x/pessoas/z/termo`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(termo);
+    req.flush(null);
+  });
+
   it('pede o endereço do termo e inclui a pessoa', () => {
     const pessoa = { cpf: '12345678909', telefone: '94999990000', email: 'a@exemplo.test' };
 

@@ -59,34 +59,13 @@
         @if (conta.termoAproveitado) {
           <p>{{ textos.TERMO_APROVEITADO }}</p>
         } @else {
-          <ui-file-upload
-            fieldLabel="Termo assinado (PDF)"
-            acceptedFileTypes=".pdf"
-            acceptLabel="PDF"
-            [allowedMimeTypes]="tiposDoTermo"
-            [maxSizeMb]="20"
-            [isRequired]="true"
-            [disabled]="ocupado() || envio().incerta()"
-            [selectedFile]="arquivo()"
-            (selectedFileChange)="escolherArquivo($event)"
-            [mensagemExterna]="erroDoArquivo() || null"
+          <sel-campo-do-termo
+            [termo]="termo"
+            [recusa]="recusa()"
+            [cobrar]="conferido()"
+            [desabilitado]="ocupado() || envio().incerta()"
+            [idBase]="idDoCorpo"
           />
-          @let erroConferi = erroDaConferencia();
-          <div class="field" [class.is-error]="erroConferi !== ''">
-            <label class="checkbox">
-              <input
-                type="checkbox"
-                [formControl]="formulario.controls.conferi"
-                [attr.aria-invalid]="erroConferi !== '' ? 'true' : null"
-                [attr.aria-describedby]="erroConferi !== '' ? idDoCorpo + '-conferi' : null"
-              />
-              <span class="checkbox__box" aria-hidden="true"></span>
-              Conferi a assinatura do gov.br
-            </label>
-            @if (erroConferi !== '') {
-              <span class="field__error" [id]="idDoCorpo + '-conferi'">{{ erroConferi }}</span>
-            }
-          </div>
         }
       }
     </fieldset>

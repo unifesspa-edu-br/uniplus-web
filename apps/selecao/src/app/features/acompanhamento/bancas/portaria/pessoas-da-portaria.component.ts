@@ -32,6 +32,7 @@ import { AberturaDeDocumento } from '../../../processo-seletivo/wizard/shared/ab
 import { ContatoDaPessoaDialogComponent } from './contato-da-pessoa-dialog.component';
 import { IncluirPessoaDialogComponent } from './incluir-pessoa-dialog.component';
 import { TabelaDePessoasComponent, type AcaoNaPessoa } from './tabela-de-pessoas.component';
+import { TermoDaPessoaDialogComponent } from './termo-da-pessoa-dialog.component';
 
 /** As pessoas de uma portaria, lidas quando ela é aberta, e a inclusão de outras. */
 @Component({
@@ -42,6 +43,7 @@ import { TabelaDePessoasComponent, type AcaoNaPessoa } from './tabela-de-pessoas
     IncluirPessoaDialogComponent,
     SpinnerComponent,
     TabelaDePessoasComponent,
+    TermoDaPessoaDialogComponent,
   ],
   providers: [AberturaDeDocumento],
   changeDetection: ChangeDetectionStrategy.OnPush,

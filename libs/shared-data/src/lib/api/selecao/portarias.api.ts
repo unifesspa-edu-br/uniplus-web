@@ -15,6 +15,7 @@ import type {
   PedidoDePortaria,
   PessoaIncluidaDto,
   PortariaCriadaDto,
+  TermoEnviadoDaPessoa,
 } from './portarias.contrato';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
@@ -96,6 +97,15 @@ export class PortariasApi {
     return this.http.get<ApiResult<AcessoAoTermoDto>>(this.rotaDaPessoa(pessoa, 'termo'), {
       context: withVendorMime('termo-da-banca', 1, context),
     });
+  }
+
+  /** Só para quem está sem termo ou teve o anterior recusado. */
+  substituirTermo(
+    pessoa: LocalDaPessoaDaPortaria,
+    termo: TermoEnviadoDaPessoa,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.put<ApiResult<void>>(this.rotaDaPessoa(pessoa, 'termo'), termo, { context });
   }
 
   private rotaDaPessoa(

@@ -4,7 +4,7 @@ import { formatarTelefone } from '@uniplus/shared-utils';
 
 /** O que se pode fazer com uma pessoa da portaria. */
 export interface AcaoNaPessoa {
-  readonly tipo: 'contato' | 'abrir-termo';
+  readonly tipo: 'contato' | 'abrir-termo' | 'termo';
   readonly pessoa: PessoaDaPortariaDto;
 }
 
@@ -57,6 +57,15 @@ export interface AcaoNaPessoa {
                       Abrir termo<span class="sr-only"> de {{ pessoa.nome }} em nova aba</span>
                     </button>
                   }
+                  @if (podeEnviarTermo(pessoa)) {
+                    <button
+                      type="button"
+                      class="btn btn--tertiary btn--sm"
+                      (click)="acao.emit({ tipo: 'termo', pessoa })"
+                    >
+                      Enviar termo<span class="sr-only"> de {{ pessoa.nome }}</span>
+                    </button>
+                  }
                   @if (pessoa.retiradaEm === null) {
                     <button
                       type="button"
@@ -96,6 +105,11 @@ export class TabelaDePessoasComponent {
 
   protected temTermoVerificado({ situacaoDoTermo }: PessoaDaPortariaDto): boolean {
     return situacaoDoTermo?.codigo === 'VERIFICADO';
+  }
+
+  protected podeEnviarTermo({ situacaoDoTermo, retiradaEm }: PessoaDaPortariaDto): boolean {
+    const falta = situacaoDoTermo === null || situacaoDoTermo.codigo === 'RECUSADO';
+    return retiradaEm === null && falta;
   }
 
   protected bancas({ bancas, retiradaEm }: PessoaDaPortariaDto): string {

@@ -98,3 +98,9 @@ export interface AcessoAoTermoDto {
   readonly url: string;
   readonly expiraEm: string;
 }
+
+/** O arquivo já enviado ao armazenamento, que se liga a uma pessoa. */
+export interface TermoEnviadoDaPessoa {
+  readonly id: string;
+  readonly etag: string;
+}
