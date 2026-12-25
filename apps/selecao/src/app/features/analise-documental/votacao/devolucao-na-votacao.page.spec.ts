@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
 import { AVISO_DE_SAIDA_DA_VOTACAO } from './cadastro-da-votacao.page';
-import { CADASTRO_EM_VOTACAO, TelaDaVotacao, VOTACAO_ABERTA } from './votacao.testing';
+import { APURADA, CADASTRO_EM_VOTACAO, TelaDaVotacao, VOTACAO_ABERTA } from './votacao.testing';
 
 const PODE_DEVOLVER = {
   ...CADASTRO_EM_VOTACAO,
@@ -48,6 +48,22 @@ describe('CadastroDaVotacaoPage: devolução', () => {
     await tela.responder(CADASTRO_EM_VOTACAO);
     await tela.responderVotacao({ ...VOTACAO_ABERTA, numeroDaVotacao: 2, votosRegistrados: 0 });
     expect(tela.texto()).toContain('Cadastro devolvido para nova análise.');
+    expect(tela.texto()).not.toMatch(/empate|terminou sem decisão/i);
+  });
+
+  it('com a votação encerrada e sem parecer, devolve e passa à votação nova, sem o resultado', async () => {
+    await tela.abrirCom(APURADA, PODE_DEVOLVER);
+    await escreverJustificativa();
+
+    await tela.clicar('Confirmar devolução');
+    tela.http
+      .expectOne(`${URL_DO_CADASTRO}/devolucoes`)
+      .flush({}, { status: 201, statusText: 'Created' });
+    await tela.assentar();
+    await tela.responder(CADASTRO_EM_VOTACAO);
+    await tela.responderVotacao({ ...VOTACAO_ABERTA, numeroDaVotacao: 3, votosRegistrados: 0 });
+
+    expect(tela.titulos('h2')).not.toContain('Resultado da votação');
     expect(tela.texto()).not.toMatch(/empate|terminou sem decisão/i);
   });
 
