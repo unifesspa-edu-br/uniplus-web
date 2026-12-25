@@ -16,6 +16,7 @@ import {
   abrirFormularioGuardado,
   responder,
 } from './convocacao-simulada';
+import { CAMINHO_DO_ENVIO } from './envio-da-convocacao-simulado';
 import { TITULOS_DAS_SECOES } from './inscricao-para-refluxo';
 import { API_URL } from './persona-da-inscricao';
 
@@ -24,6 +25,10 @@ export const DECLARACAO = 'Declaração de renda';
 export const SECAO_DE_DOCUMENTOS = 'Documentação complementar';
 /** A resposta da última seção que faz a API simulada pedir também a declaração. */
 export const RESPOSTA_QUE_PEDE_A_DECLARACAO = 'Sim';
+/** A resposta da última seção que a dispensa, no formulário em que ela ainda não está decidida. */
+export const RESPOSTA_QUE_DISPENSA_A_DECLARACAO = 'Não';
+export const MOTIVO_SEM_DECISAO =
+  'Não é possível saber se o documento é exigido, porque falta um dado.';
 
 const CAMINHO_DOS_DOCUMENTOS =
   /\/inscricao\/convocacoes\/[^/]+\/formularios\/[^/]+\/(?:avaliacoes|documentos\/.+)$/;
@@ -180,6 +185,56 @@ export class FormularioComArquivoDeOutro extends FormularioComDocumentos {
     };
     return { fases: [{ ...fase, documentos: [...fase.documentos, peloArquivoDoLaudo] }] };
   }
+}
+
+/** O formulário em que ainda não se sabe se a declaração é exigida. */
+export class FormularioComDocumentoSemDecisao extends FormularioComDocumentos {
+  protected override documentosPara(
+    respostas: Readonly<Record<string, unknown>>,
+  ): DocumentosDaInscricaoDto {
+    const [fase] = super.documentosPara(respostas).fases;
+    const dispensada = respostas['RESPOSTA_FINAL'] === RESPOSTA_QUE_DISPENSA_A_DECLARACAO;
+    const situacao = dispensada ? NAO_EXIGIDO : PODE_SER_EXIGIDO;
+    const declaracao: Documento = { ...documentoPedido(DECLARACAO), situacao };
+    return { fases: [{ ...fase, documentos: [...fase.documentos, declaracao] }] };
+  }
+}
+
+const PODE_SER_EXIGIDO: Documento['situacao'] = {
+  codigo: 'PODE_SER_EXIGIDO' as Documento['situacao']['codigo'],
+  rotulo: 'Pode ser exigido',
+};
+const NAO_EXIGIDO: Documento['situacao'] = {
+  codigo: 'NAO_EXIGIDO' as Documento['situacao']['codigo'],
+  rotulo: 'Não exigido',
+};
+
+const RECUSA_PELA_DECLARACAO: RespostaDaApi = {
+  status: 422,
+  contentType: 'application/problem+json',
+  corpo: {
+    type: 'https://exemplo.unifesspa.edu.br/erros/envio-de-teste',
+    title: 'Falta um dado para saber se o documento é exigido',
+    status: 422,
+    code: 'uniplus.selecao.envio_de_teste',
+    traceId: '0',
+    errors: [
+      {
+        field: `documentos.exigencia-${DECLARACAO}`,
+        code: 'uniplus.selecao.documento_de_teste',
+        message: MOTIVO_SEM_DECISAO,
+      },
+    ],
+  },
+};
+const PREVIA_DO_NAVEGADOR: RespostaDaApi = { status: 204, contentType: '', corpo: null };
+
+/** A API simulada recusa o envio por causa da declaração. */
+export async function recusarOEnvioPelaDeclaracao(page: Page): Promise<void> {
+  await page.route(CAMINHO_DO_ENVIO, (rota) => {
+    const previa = rota.request().method() === 'OPTIONS';
+    return responder(rota, previa ? PREVIA_DO_NAVEGADOR : RECUSA_PELA_DECLARACAO);
+  });
 }
 
 function emJson(status: number, corpo: unknown): RespostaDaApi {
