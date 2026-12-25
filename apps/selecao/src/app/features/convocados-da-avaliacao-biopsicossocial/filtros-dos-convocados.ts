@@ -28,6 +28,19 @@ export class FiltrosDosConvocados extends FiltrosComBusca<CampoDosConvocados> {
 
 type Campo = CampoDeFiltro<CampoDosConvocados>;
 
+/**
+ * As deficiências a escolher: as que há na chamada e, mesmo sem ninguém, a que já está escolhida,
+ * para a pessoa poder retirá-la.
+ */
+export function deficienciasAEscolher(
+  resumo: ResumoDosConvocadosDto | null,
+  escolhida: string | null,
+): ResumoDosConvocadosDto['totaisPorDeficiencia'] {
+  return (resumo?.totaisPorDeficiencia ?? []).filter(
+    ({ codigo, quantidade }) => quantidade > 0 || codigo === escolhida,
+  );
+}
+
 /** A deficiência se escolhe nos totais, fora da barra de filtros. */
 function daDeficiencia(resumo: ResumoDosConvocadosDto | null): Campo {
   const opcoes = (resumo?.totaisPorDeficiencia ?? []).map(({ codigo, nome }) => ({

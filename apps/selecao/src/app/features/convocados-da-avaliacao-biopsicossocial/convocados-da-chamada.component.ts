@@ -36,6 +36,7 @@ import { pessoasEncontradas, quantasPessoas } from '../lista-de-convocados/quant
 import {
   FiltrosDosConvocados,
   camposDaBarra,
+  deficienciasAEscolher,
   filtrosEmUsoDosConvocados,
 } from './filtros-dos-convocados';
 import {
@@ -115,11 +116,9 @@ export class ConvocadosDaChamadaComponent {
     return `${quantasPessoas(total)} ${convocadas} para a avaliação nesta chamada.`;
   });
   protected readonly deficiencias = computed(() =>
-    (this.resumo.data()?.totaisPorDeficiencia ?? []).map(({ codigo, nome, quantidade }) => ({
-      value: codigo,
-      label: nome,
-      count: quantidade,
-    })),
+    deficienciasAEscolher(this.resumo.data(), this.filtros.valor('tipoDeDeficiencia')).map(
+      ({ codigo, nome, quantidade }) => ({ value: codigo, label: nome, count: quantidade }),
+    ),
   );
   protected readonly campos = computed(() => camposDaBarra(this.resumo.data()));
   protected readonly filtrosAplicados = computed(() =>
