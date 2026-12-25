@@ -19,7 +19,7 @@ import { CONVOCACAO_SIMULADA } from './minhas-inscricoes-simuladas';
 import { comprovante as comprovanteDaInscricao } from './lista-de-espera-simulada';
 import { PERSONA } from './persona-da-inscricao';
 
-const CAMINHO_DO_ENVIO = /\/inscricao\/convocacoes\/[^/]+\/formularios\/[^/]+\/envio$/;
+export const CAMINHO_DO_ENVIO = /\/inscricao\/convocacoes\/[^/]+\/formularios\/[^/]+\/envio$/;
 const CAMINHO_DO_COMPROVANTE =
   /\/api\/selecao\/.*\/convocacoes\/[^/]+\/formularios\/[^/]+\/comprovantes\/\d+$/;
 
