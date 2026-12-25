@@ -179,6 +179,8 @@ test.describe('chamadas do Ingresso', () => {
     await page.getByLabel('Início do envio').fill('2027-01-29T08:00');
     await page.getByLabel('Fim do envio').fill('2027-02-02T18:00');
     await preencherOAto(page);
+    const aviso = page.getByRole('alert').filter({ hasText: 'Há análises sem banca' });
+    await expect(aviso).toContainText('Heteroidentificação, na etapa Entrevista');
     await semViolacoes(page);
     await tabularAte(page, page.getByRole('button', { name: 'Publicar chamada' }));
     await page.keyboard.press('Enter');
@@ -208,6 +210,7 @@ test.describe('chamadas do Ingresso', () => {
     });
     expect((await pedido).headers()['idempotency-key']).toBeTruthy();
     await expect(page).toHaveURL(new RegExp(`${ENDERECO_DO_DETALHE}$`));
+    await expect(aviso).toContainText('Heteroidentificação, na etapa Entrevista');
   });
 
   test('sem consultar chamadas, quem publica não abre a preparação', async ({ page }) => {

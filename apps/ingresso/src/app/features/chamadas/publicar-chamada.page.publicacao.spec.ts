@@ -19,6 +19,7 @@ import {
   preencherOAto,
   simularOArmazenamento,
 } from './ato-da-chamada.testing';
+import { AvisosDaPublicacao } from './avisos-da-publicacao';
 import { PublicarChamadaPage } from './publicar-chamada.page';
 
 const ROTA_DA_PROPOSTA = `${ROTA_DAS_CHAMADAS}/proposta`;
@@ -124,10 +125,14 @@ describe('a publicação da chamada', () => {
       ato: ATO_DO_PEDIDO,
     });
     expect(envio.request.headers.get('Idempotency-Key')).toBeTruthy();
-    envio.flush(PUBLICADA, { status: 201, statusText: 'Created' });
+    const analise = { etapaId: null, rotulo: 'Análise documental' };
+    const avisos = { analisesSemBancaPrevista: [analise], analisesSemBancaPronta: [] };
+    const gravada = { ...PUBLICADA, avisosSobreAsBancas: avisos };
+    envio.flush(gravada, { status: 201, statusText: 'Created' });
     await tela.propagar();
 
     expect(navegar).toHaveBeenCalledWith(['..', 'chamada-2'], expect.anything());
+    expect(TestBed.inject(AvisosDaPublicacao).daChamada('chamada-2')).toEqual(avisos);
   });
 
   it('sem o período, não abre a confirmação', async () => {

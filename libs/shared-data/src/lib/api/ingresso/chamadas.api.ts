@@ -2,6 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import type { ComAvisosSobreAsBancas } from './avisos-sobre-as-bancas.contrato';
 import { rotaDasChamadas, type FaseDeChamadas } from './chamadas.request';
 import type { components } from './schema';
 import { INGRESSO_BASE_PATH } from './tokens';
@@ -20,7 +21,8 @@ export interface AtoDaChamadaDoPedido {
 export type PedidoDeChamada = components['schemas']['PublicarChamadaRequest'] & {
   readonly ato: AtoDaChamadaDoPedido;
 };
-export type ChamadaPublicadaDto = components['schemas']['ChamadaPublicadaDto'];
+export type ChamadaPublicadaDto = components['schemas']['ChamadaPublicadaDto'] &
+  ComAvisosSobreAsBancas;
 
 /** Comandos sobre as chamadas publicadas. Todos levam no contexto a chave de idempotência. */
 @Injectable({ providedIn: 'root' })
