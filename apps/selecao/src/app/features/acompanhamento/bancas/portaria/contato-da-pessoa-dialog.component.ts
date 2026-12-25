@@ -33,6 +33,7 @@ import { digitosDoTelefone, formatarTelefone } from '@uniplus/shared-utils';
 
 import { EnviosDasBancas } from '../envios-das-bancas';
 import { TEXTO_DA_RESPOSTA_INCERTA } from '../recusas-da-composicao';
+import { pedeReleitura } from './inclusao-da-pessoa';
 import { formularioDoContato } from './formulario-da-pessoa';
 import type { RetidoDoContato } from './pedidos-da-portaria';
 import * as textos from './textos-da-portaria';
@@ -127,7 +128,12 @@ export class ContatoDaPessoaDialogComponent {
     );
     if (this.destroyRef.destroyed || this.pedido() !== pedido) return;
     if (aceito) this.concluir();
-    else levarOFocoARecusa(this.injector, this.idDoCorpo);
+    else this.tratarRecusa();
+  }
+
+  private tratarRecusa(): void {
+    if (pedeReleitura(this.envio().recusa())) this.atualizar.emit();
+    levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
   private concluir(): void {
