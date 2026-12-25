@@ -24,6 +24,7 @@ import {
   FalhaDeLeituraComponent,
   SpinnerComponent,
   acompanharLeituraDaTela,
+  type SituacaoDaLeitura,
 } from '@uniplus/shared-ui/components';
 
 import { MudancasNasBancas, relerQuandoAsBancasMudarem } from '../mudancas-nas-bancas';
@@ -34,13 +35,18 @@ import { BancaDialogComponent } from './banca-dialog.component';
 import { DuracaoDaEntrevistaDialogComponent } from './duracao-da-entrevista-dialog.component';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import { EncerrarBancaDialogComponent } from './encerrar-banca-dialog.component';
+import type { OrigemDosIntegrantes } from './trazer-integrantes.component';
+import { ultimaListaLida } from './ultima-lista-lida';
 
 /** O que a janela de cadastro abriu: a análise e, na alteração, a banca. */
 interface CadastroEmCurso {
   readonly analise: LocalDaBanca;
   readonly nomeDaAnalise: string;
   readonly banca: BancaParaAlterar | null;
+  readonly origens: readonly OrigemDosIntegrantes[];
 }
+
+const RECUSAS: readonly SituacaoDaLeitura[] = ['nao-encontrada', 'acesso-negado'];
 
 /** O que a janela dos dados da entrevista abriu. */
 interface DuracaoEmCurso extends EntrevistaDaAnalise {
@@ -85,8 +91,13 @@ export class BancasCadastradasDaFaseComponent {
   protected readonly leitura = acompanharLeituraDaTela(this.recurso, () =>
     this.host.nativeElement.querySelector('h3'),
   );
+  private readonly lidas = ultimaListaLida({
+    chave: computed(() => `${this.processoId()}|${this.faseId()}`),
+    lidas: computed(() => this.recurso.data()?.analises ?? null),
+    recusada: computed(() => RECUSAS.includes(this.leitura.situacao())),
+  });
   protected readonly analises = computed(() =>
-    analisesNaTela(this.recurso.data()?.analises ?? [], this.processo(), this.faseId()),
+    analisesNaTela(this.lidas(), this.processo(), this.faseId()),
   );
   protected readonly organizadaEmChamadas = computed(
     () =>
@@ -116,7 +127,11 @@ export class BancasCadastradasDaFaseComponent {
   protected abrirCadastro(analise: AnaliseDasBancas, banca: BancaDaAnalise | null = null): void {
     const local = this.localDaAnalise(analise);
     const cadastro = banca?.cadastro ?? null;
-    this.cadastro.set({ analise: local, nomeDaAnalise: analise.titulo, banca: cadastro });
+    const origens = analise.bancas.map(({ identificacao }) => ({
+      bancaId: identificacao.local.bancaId,
+      nome: identificacao.nome,
+    }));
+    this.cadastro.set({ analise: local, nomeDaAnalise: analise.titulo, banca: cadastro, origens });
     this.cadastroAberto.set(true);
   }
 

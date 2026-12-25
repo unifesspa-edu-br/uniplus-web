@@ -1,6 +1,7 @@
 import type {
   ContaEncontradaDto,
   DadosDaBancaCadastrada,
+  PedidoDeBancaCadastrada,
   DesignacaoDaComposicaoDto,
   PedidoDeConfirmacaoDaComposicao,
   PedidoDeIntegrante,
@@ -41,10 +42,6 @@ export type RetidoDaDuracao = {
   readonly revisao: string;
 };
 
-export function identificacaoDoCadastro(dados: DadosDaBancaCadastrada): string {
-  return dados.nome;
-}
-
 export function identificacaoDaConfirmacao(retido: RetidoDaConfirmacao): string {
   return `portaria ${retido.pedido.numeroDaPortaria}`;
 }
@@ -73,7 +70,7 @@ export class PedidosDaBanca {
   readonly inclusao = new PedidoIncerto(identificacaoDaInclusao);
   readonly substituicao = new PedidoIncerto(identificacaoDaSubstituicao);
   /** Cadastro de outra banca na análise desta, que é a que o edital declara. */
-  readonly cadastro = new PedidoIncerto(identificacaoDoCadastro);
+  readonly cadastro = new PedidoIncerto((pedido: PedidoDeBancaCadastrada) => pedido.nome);
   readonly alteracao = new PedidoIncerto((retido: RetidoDaAlteracao) => retido.dados.nome);
   readonly encerramento = new PedidoIncerto((nomeDaBanca: string) => nomeDaBanca);
   /** Duração da entrevista da análise desta banca, que é a que o edital declara. */

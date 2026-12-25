@@ -4,10 +4,12 @@
 />
 @switch (leitura.situacao()) {
   @case ('lendo') {
-    <p role="status">
-      <ui-spinner spinnerSize="sm" [decorativo]="true" />
-      Carregando as bancas da fase {{ nomeDaFase() }}…
-    </p>
+    @if (analises().length === 0) {
+      <p role="status">
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        Carregando as bancas da fase {{ nomeDaFase() }}…
+      </p>
+    }
   }
   @case ('nao-encontrada') {
     <ui-empty-state
@@ -23,20 +25,18 @@
       [description]="leitura.motivo()"
     />
   }
-  @case ('lida') {
-    @for (analise of analises(); track analise.bancaDeclaradaId) {
-      <sel-analise-das-bancas
-        [analise]="analise"
-        [idBase]="'analise-das-bancas-' + analise.bancaDeclaradaId"
-        [destinosDasSessoes]="destinosDasSessoes()"
-        [destinosDosRecursos]="destinosDosRecursos()"
-        (cadastrar)="abrirCadastro(analise)"
-        (definirDuracao)="abrirDuracao(analise)"
-        (alterar)="abrirCadastro(analise, $event)"
-        (encerrar)="abrirEncerramento($event)"
-      />
-    }
-  }
+}
+@for (analise of analises(); track analise.bancaDeclaradaId) {
+  <sel-analise-das-bancas
+    [analise]="analise"
+    [idBase]="'analise-das-bancas-' + analise.bancaDeclaradaId"
+    [destinosDasSessoes]="destinosDasSessoes()"
+    [destinosDosRecursos]="destinosDosRecursos()"
+    (cadastrar)="abrirCadastro(analise)"
+    (definirDuracao)="abrirDuracao(analise)"
+    (alterar)="abrirCadastro(analise, $event)"
+    (encerrar)="abrirEncerramento($event)"
+  />
 }
 <!-- Fora do estado da leitura: reler a lista não fecha a janela aberta. -->
 @if (cadastro(); as alvo) {
@@ -45,6 +45,7 @@
     [nomeDaAnalise]="alvo.nomeDaAnalise"
     [organizadaEmChamadas]="organizadaEmChamadas()"
     [banca]="alvo.banca"
+    [origens]="alvo.origens"
     [(aberto)]="cadastroAberto"
     (atualizar)="avisarMudanca()"
   />

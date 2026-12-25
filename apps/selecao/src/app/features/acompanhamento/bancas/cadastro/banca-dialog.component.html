@@ -7,7 +7,7 @@
   <div [id]="idDoCorpo">
     <ui-recusa-no-dialogo
       [recusa]="recusa()"
-      [textoIncerto]="textoIncerto"
+      [textoIncerto]="textoIncerto()"
       [complemento]="complemento()"
     />
     @if (envio().incerta()) {
@@ -41,6 +41,14 @@
         (adicionar)="adicionarPeriodo()"
         (remover)="removerPeriodo($event)"
       />
+      @if (banca() === null && origens().length > 0) {
+        <sel-trazer-integrantes
+          [analise]="analise()"
+          [origens]="origens()"
+          [controle]="copiarDe"
+          [conferido]="conferido()"
+        />
+      }
     </fieldset>
   </div>
   <ng-container uiDialogFooter>

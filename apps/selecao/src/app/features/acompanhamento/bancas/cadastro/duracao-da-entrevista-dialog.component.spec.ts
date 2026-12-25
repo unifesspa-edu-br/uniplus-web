@@ -70,6 +70,16 @@ describe('DuracaoDaEntrevistaDialogComponent', () => {
     }
   });
 
+  it('na resposta incerta, manda conferir a lista sem prometer que repetir confirma', async () => {
+    await salvar('45');
+    recusar(http.expectOne(ROTA), 503);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain('não sabemos se a gravação foi feita');
+    expect(textoDe(fixture)).toContain('Repetir envio');
+    expect(atualizar).toHaveBeenCalledOnce();
+  });
+
   it('mantém o digitado e diz o que fazer quando o cadastro mudou depois da leitura', async () => {
     await salvar('45');
     recusar(http.expectOne(ROTA), 412, ['uniplus.selecao.cadastro_de_bancas.desatualizado']);
