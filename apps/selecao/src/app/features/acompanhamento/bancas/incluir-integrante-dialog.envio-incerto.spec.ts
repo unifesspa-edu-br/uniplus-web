@@ -8,8 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { ROTA_DA_BANCA_DA_FASE, composicao } from './bancas.testing';
 import {
-  CONTA_ENCONTRADA,
-  CPF_FICTICIO,
   LOCAL_DA_FASE,
   abrirBanca,
   assentar,
@@ -22,12 +20,11 @@ import {
 } from './dialogos.testing';
 import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
 import {
-  ROTA_DA_CONSULTA,
   abrirDialogoDeInclusao,
-  campoDoCpf,
+  criarInclusao,
   preencherInclusao,
-  pedirConsulta,
 } from './incluir-integrante-dialog.testing';
+import { PESSOA_ESCOLHIVEL, portariasDaAnaliseDeTeste } from './portaria/portaria.testing';
 
 const ROTA = `${ROTA_DA_BANCA_DA_FASE}/designacoes`;
 
@@ -35,27 +32,14 @@ async function enviarInclusao(
   fixture: ComponentFixture<IncluirIntegranteDialogComponent>,
   http: HttpTestingController,
 ): Promise<TestRequest> {
-  await preencherInclusao(fixture, http);
+  await preencherInclusao(fixture);
   await clicar(fixture, 'Incluir pessoa');
   return http.expectOne(ROTA);
 }
 
-async function tentarConsultarComCpfVazio(
-  fixture: ComponentFixture<IncluirIntegranteDialogComponent>,
-): Promise<void> {
-  const cpf = campoDoCpf(fixture);
-  cpf.value = '';
-  cpf.dispatchEvent(new Event('input', { bubbles: true }));
-  cpf.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await assentar(fixture);
-}
-
-async function recriarInclusao(): Promise<ComponentFixture<IncluirIntegranteDialogComponent>> {
-  const novo = TestBed.createComponent(IncluirIntegranteDialogComponent);
-  novo.componentRef.setInput('local', LOCAL_DA_FASE);
-  novo.componentInstance.aberto.set(true);
-  await assentar(novo);
-  return novo;
+function campoDaPessoa(fixture: ComponentFixture<unknown>): HTMLSelectElement {
+  const campos = (fixture.nativeElement as HTMLElement).querySelectorAll('select');
+  return campos[1] as HTMLSelectElement;
 }
 
 function conferirMesmoPedido(primeiro: TestRequest, repetido: TestRequest): void {
@@ -102,25 +86,6 @@ async function concluirComNovaChave(
 }
 
 describe('Inclusão sem resposta', () => {
-  it.each([
-    { descricao: 'original', cpf: CPF_FICTICIO },
-    { descricao: 'outro', cpf: '11144477735' },
-  ])('bloqueia consulta do CPF $descricao durante incerteza', async ({ cpf }) => {
-    const { fixture, http } = await abrirDialogoDeInclusao();
-    const primeiro = await enviarInclusao(fixture, http);
-    recusar(primeiro, 503);
-    await assentar(fixture);
-    const campo = campoDoCpf(fixture);
-    expect(campo.matches(':disabled')).toBe(true);
-    campo.value = cpf;
-    campo.dispatchEvent(new Event('input', { bubbles: true }));
-    (fixture.componentInstance as unknown as { consultar(): void }).consultar();
-    await assentar(fixture);
-    http.expectNone(ROTA_DA_CONSULTA);
-    await repetirInclusao(fixture, http, primeiro);
-    http.verify();
-  });
-
   it('restaura os dados e repete o corpo e a chave ao fechar e abrir', async () => {
     const { fixture, http } = await abrirDialogoDeInclusao();
     const primeiro = await enviarInclusao(fixture, http);
@@ -130,10 +95,9 @@ describe('Inclusão sem resposta', () => {
     await assentar(fixture);
     fixture.componentInstance.aberto.set(true);
     await assentar(fixture);
-    expect(campoDoCpf(fixture).matches(':disabled')).toBe(true);
+    expect(campoDaPessoa(fixture).matches(':disabled')).toBe(true);
+    expect(campoDaPessoa(fixture).value).toBe(PESSOA_ESCOLHIVEL.id);
     expect(textoDe(fixture)).toContain('Este é o envio anterior');
-    await tentarConsultarComCpfVazio(fixture);
-    http.expectNone(ROTA_DA_CONSULTA);
     await repetirInclusao(fixture, http, primeiro);
     http.verify();
   });
@@ -142,7 +106,7 @@ describe('Inclusão sem resposta', () => {
     const { fixture, http } = await abrirDialogoDeInclusao();
     const pedido = await enviarInclusao(fixture, http);
     fixture.destroy();
-    const novo = await recriarInclusao();
+    const novo = await criarInclusao();
     const atualizar = vi.fn();
     const notificar = vi.spyOn(TestBed.inject(NotificationService), 'success');
     novo.componentInstance.atualizar.subscribe(atualizar);
@@ -159,7 +123,7 @@ describe('Inclusão sem resposta', () => {
     const { fixture, http } = await abrirDialogoDeInclusao();
     const primeiro = await enviarInclusao(fixture, http);
     fixture.destroy();
-    const novo = await recriarInclusao();
+    const novo = await criarInclusao();
     recusar(primeiro, 503);
     await assentar(novo);
     expect(textoDe(novo)).toContain('Este é o envio anterior');
@@ -174,11 +138,11 @@ describe('Inclusão sem resposta', () => {
     await assentar(fixture);
     fixture.componentRef.setInput('local', { ...LOCAL_DA_FASE, bancaId: 'outra-banca' });
     await assentar(fixture);
-    expect(campoDoCpf(fixture).value).toBe('');
+    expect(campoDaPessoa(fixture).value).toBe('');
     expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
     fixture.componentRef.setInput('local', LOCAL_DA_FASE);
     await assentar(fixture);
-    expect(campoDoCpf(fixture).matches(':disabled')).toBe(true);
+    expect(campoDaPessoa(fixture).matches(':disabled')).toBe(true);
     expect(textoDe(fixture)).toContain('Este é o envio anterior');
     await repetirInclusao(fixture, http, primeiro);
     http.verify();
@@ -192,32 +156,20 @@ describe('Inclusão sem resposta', () => {
     await repetirInclusao(fixture, http, primeiro);
     fixture.componentInstance.aberto.set(true);
     await assentar(fixture);
-    expect(campoDoCpf(fixture).value).toBe('');
+    expect(campoDaPessoa(fixture).value).toBe('');
     const seguinte = await enviarInclusao(fixture, http);
     await concluirComNovaChave(fixture, seguinte, primeiro);
     http.verify();
   });
 
-  it('após a destruição, a consulta respondida só pede o aceite do termo', async () => {
-    const { fixture, http, pedirAceite } = await abrirDialogoDeInclusao();
-    await pedirConsulta(fixture);
-    const consulta = http.expectOne(ROTA_DA_CONSULTA);
-    fixture.destroy();
-    recusar(consulta, 403, ['uniplus.auth.aceite_do_termo_de_confidencialidade_pendente']);
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(pedirAceite).toHaveBeenCalledOnce();
-    http.verify();
-  });
-
-  it('limpa o CPF ao fechar sem pedido pendente', async () => {
+  it('limpa a escolha ao fechar sem pedido pendente', async () => {
     const { fixture, http } = await abrirDialogoDeInclusao();
-    await preencherInclusao(fixture, http);
+    await preencherInclusao(fixture);
     fixture.componentInstance.aberto.set(false);
     await assentar(fixture);
     fixture.componentInstance.aberto.set(true);
     await assentar(fixture);
-    expect(campoDoCpf(fixture).value).toBe('');
+    expect(campoDaPessoa(fixture).value).toBe('');
     http.verify();
   });
 
@@ -228,7 +180,7 @@ describe('Inclusão sem resposta', () => {
     await assentar(fixture);
     await recusarRepeticao(fixture, http, primeiro);
     expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
-    expect(campoDoCpf(fixture).matches(':disabled')).toBe(false);
+    expect(campoDaPessoa(fixture).matches(':disabled')).toBe(false);
     await clicar(fixture, 'Incluir pessoa');
     const seguinte = http.expectOne(ROTA);
     await concluirComNovaChave(fixture, seguinte, primeiro);
@@ -261,7 +213,9 @@ describe('Inclusão durante a releitura da banca', () => {
 
   beforeEach(() => {
     permissoes.set([PERMISSAO.selecao.bancasConsultar, PERMISSAO.selecao.bancasDesignar]);
-    TestBed.configureTestingModule({ providers: provedoresDaBanca(() => permissoes()) });
+    TestBed.configureTestingModule({
+      providers: provedoresDaBanca(() => permissoes(), [portariasDaAnaliseDeTeste]),
+    });
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
@@ -269,10 +223,7 @@ describe('Inclusão durante a releitura da banca', () => {
   async function iniciar(): Promise<void> {
     fixture = await abrirBanca(http, dados);
     await clicar(fixture, 'Incluir integrante');
-    await escrever(fixture, 'CPF da pessoa', CPF_FICTICIO);
-    await clicar(fixture, 'Consultar conta');
-    http.expectOne(ROTA_DA_CONSULTA).flush(CONTA_ENCONTRADA);
-    await assentar(fixture);
+    await escolher(fixture, 'Pessoa', PESSOA_ESCOLHIVEL.id);
     await escolher(fixture, 'Titularidade', 'TITULAR');
     await escolher(fixture, 'Função na banca', 'PRESIDENCIA');
     await escrever(fixture, 'Início da vigência', '2027-01-10T08:00');

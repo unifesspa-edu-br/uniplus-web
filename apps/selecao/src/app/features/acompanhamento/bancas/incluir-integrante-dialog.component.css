@@ -4,14 +4,3 @@
   padding: 0;
   border: 0;
 }
-
-.conta-encontrada {
-  display: grid;
-  gap: var(--space-2);
-  margin-block: var(--space-4);
-}
-
-.conta-encontrada__titulo {
-  margin: 0;
-  font-weight: var(--weight-semibold);
-}

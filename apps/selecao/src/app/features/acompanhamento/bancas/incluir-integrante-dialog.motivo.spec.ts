@@ -1,13 +1,10 @@
-import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
-import { assentar, clicar, recusar, LOCAL_DA_FASE } from './dialogos.testing';
-import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
+import { assentar, clicar, recusar } from './dialogos.testing';
 import {
   abrirDialogoDeInclusao,
-  pedirConsulta,
   preencherInclusao,
-  ROTA_DA_CONSULTA,
+  criarInclusao,
   type DialogoDeInclusao,
 } from './incluir-integrante-dialog.testing';
 
@@ -37,7 +34,7 @@ function descricao(elemento: Element): string {
 
 async function enviando() {
   const dialogo = await abrirDialogoDeInclusao();
-  await preencherInclusao(dialogo.fixture, dialogo.http);
+  await preencherInclusao(dialogo.fixture);
   await clicar(dialogo.fixture, 'Incluir pessoa');
   const req = dialogo.http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/designacoes`);
   return { ...dialogo, req };
@@ -49,15 +46,6 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     const principal = botao(fixture, 'Incluir pessoa');
     expect(principal.querySelector('[role=status], [aria-label]')).toBeNull();
     expect(principal.querySelector('ui-spinner [aria-hidden="true"]')).not.toBeNull();
-  });
-
-  it('oculta o spinner da consulta da tecnologia assistiva', async () => {
-    const { fixture, http } = await abrirDialogoDeInclusao();
-    await pedirConsulta(fixture);
-    http.expectOne(ROTA_DA_CONSULTA);
-    const consultar = botao(fixture, 'Consultar conta');
-    expect(consultar.querySelector('[role=status], [aria-label]')).toBeNull();
-    expect(consultar.querySelector('ui-spinner [aria-hidden="true"]')).not.toBeNull();
   });
 
   it('impede cancelar durante o envio e explica o motivo', async () => {
@@ -88,7 +76,7 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     const { fixture, http } = await abrirDialogoDeInclusao();
     const principal = botao(fixture, 'Incluir pessoa');
     expect(principal.hasAttribute('aria-describedby')).toBe(false);
-    await preencherInclusao(fixture, http);
+    await preencherInclusao(fixture);
     await clicar(fixture, 'Incluir pessoa');
     http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/designacoes`);
     expect(descricao(principal)).toContain('Aguarde a inclusão da pessoa na composição terminar.');
@@ -165,19 +153,9 @@ describe('Motivos de indisponibilidade na inclusão', () => {
     );
   });
 
-  it('descreve a consulta em andamento', async () => {
-    const { fixture, http } = await abrirDialogoDeInclusao();
-    await pedirConsulta(fixture);
-    http.expectOne(ROTA_DA_CONSULTA);
-    const consultar = botao(fixture, 'Consultar conta');
-    expect(consultar.getAttribute('aria-disabled')).toBe('true');
-    expect(consultar.getAttribute('aria-describedby')).toMatch(/-consulta$/);
-    expect(descricao(consultar)).toContain('Consultando a conta…');
-  });
-
   it('preserva a identidade e o foco do botão durante o envio', async () => {
     const { fixture, http } = await abrirDialogoDeInclusao();
-    await preencherInclusao(fixture, http);
+    await preencherInclusao(fixture);
     const principal = botao(fixture, 'Incluir pessoa');
     principal.focus();
     await clicar(fixture, 'Incluir pessoa');
@@ -188,11 +166,7 @@ describe('Motivos de indisponibilidade na inclusão', () => {
 
   it('não repete ids com dois diálogos', async () => {
     await abrirDialogoDeInclusao();
-    const outro = TestBed.createComponent(IncluirIntegranteDialogComponent);
-    outro.componentRef.setInput('local', LOCAL_DA_FASE);
-    outro.componentInstance.aberto.set(true);
-    outro.detectChanges();
-    await assentar(outro);
+    await criarInclusao();
     const ids = Array.from(document.querySelectorAll('[id]'), (item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
   });

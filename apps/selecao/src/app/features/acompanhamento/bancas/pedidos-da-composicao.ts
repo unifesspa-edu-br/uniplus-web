@@ -1,5 +1,4 @@
 import type {
-  ContaEncontradaDto,
   FuncaoNaBancaCodigo,
   PedidoDeIntegrante,
   PedidoDeSubstituicao,
@@ -17,20 +16,13 @@ export interface DadosDoIntegrante {
   readonly vigenteAte: string;
 }
 
-/**
- * O pedido de inclusão. A conta é indicada pelo emissor do acesso de quem designa, que é o único
- * do ambiente (ADR-0193), e pelo identificador e o nome da conta que a consulta pelo CPF achou. O
- * fim da vigência em branco deixa a designação sem data de fim.
- */
+/** O pedido de inclusão. O fim da vigência em branco deixa a designação sem data de fim. */
 export function pedidoDeIntegrante(
-  emissor: string,
-  conta: ContaEncontradaDto,
+  pessoaDaPortariaId: string,
   dados: DadosDoIntegrante,
 ): PedidoDeIntegrante {
   return {
-    emissor,
-    contaId: conta.contaId,
-    nome: conta.nomeParaExibicao,
+    pessoaDaPortariaId,
     titularidade: dados.titularidade === '' ? null : dados.titularidade,
     funcao: dados.funcao === '' ? null : dados.funcao,
     vigenteDe: instanteDoCampo(dados.vigenteDe),

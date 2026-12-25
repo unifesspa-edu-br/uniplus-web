@@ -85,7 +85,7 @@ it.each(
   const fixture = harness.fixture;
   await abrir(fixture, http);
   await clicar(fixture, caso.abrir);
-  await caso.preencher(fixture, http);
+  await caso.preencher(fixture);
   enviar(fixture, caso.seletor, caso.botao);
   const primeiro = http.expectOne(`${ROTA_DA_BANCA_DA_FASE}${caso.rota}`);
   recusar(primeiro, 503);
@@ -115,7 +115,7 @@ it.each(
     await assentar(fixture);
     await clicar(fixture, caso.abrir);
     expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
-    await caso.preencher(fixture, http, outro);
+    await caso.preencher(fixture);
   }
   if (mudanca !== 'processo') expect(textoDe(fixture)).toContain('Este é o envio anterior');
   if (mudanca === 'processo') enviar(fixture, caso.seletor, caso.botao);

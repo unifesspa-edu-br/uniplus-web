@@ -1,0 +1,40 @@
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar as portarias"
+  [leitura]="leituraDaLista.falha"
+/>
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar as pessoas da portaria"
+  [leitura]="leituraDasPessoas.falha"
+/>
+@if (lendo()) {
+  <p role="status">
+    <ui-spinner spinnerSize="sm" [decorativo]="true" />
+    Carregando as portarias…
+  </p>
+} @else if (leituraDaLista.situacao() === 'acesso-negado') {
+  <p>{{ leituraDaLista.motivo() }}</p>
+} @else if (semPortaria()) {
+  <ui-alert variant="warning" heading="Nenhuma portaria para esta análise">
+    Cadastre no quadro «Portarias» uma portaria que cubra esta análise, com as pessoas dela.
+  </ui-alert>
+}
+<ui-select
+  fieldLabel="Portaria"
+  placeholderText="Escolha a portaria"
+  [isRequired]="true"
+  [choices]="portarias()"
+  (escolhido)="trocarDePortaria()"
+  [formControl]="portaria()"
+  [invalid]="erroDaPortaria() !== ''"
+  [errorMessage]="erroDaPortaria()"
+/>
+<ui-select
+  fieldLabel="Pessoa"
+  placeholderText="Escolha a pessoa"
+  [isRequired]="true"
+  [choices]="pessoas()"
+  [hint]="dicaDaPessoa()"
+  [formControl]="pessoa()"
+  [invalid]="erroDaPessoa() !== ''"
+  [errorMessage]="erroDaPessoa()"
+/>

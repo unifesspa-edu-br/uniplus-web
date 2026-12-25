@@ -3,32 +3,20 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA } from '@uniplus/shared-core/http';
 
 import { ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
+import { assentar, clicar, recusar, textoDe } from './dialogos.testing';
 import {
-  CONTA_ENCONTRADA,
-  CPF_FICTICIO_COM_MASCARA,
-  EMISSOR,
-  assentar,
-  clicar,
-  recusar,
-  textoDe,
-} from './dialogos.testing';
-import {
-  ROTA_DA_CONSULTA,
   abrirDialogoDeInclusao,
-  campoDoCpf as campoDoCpfDe,
-  pedirConsulta,
   preencherInclusao,
   type DialogoDeInclusao,
 } from './incluir-integrante-dialog.testing';
+import { PESSOA_ESCOLHIVEL } from './portaria/portaria.testing';
 
 const ROTA = `${ROTA_DA_BANCA_DA_FASE}/designacoes`;
 const DESIGNACAO = '01960000-0000-7000-0000-0000000000d1';
 const CRIADO = { status: 201, statusText: 'Created' };
 
 const PEDIDO_ESPERADO = {
-  emissor: EMISSOR,
-  contaId: CONTA_ENCONTRADA.contaId,
-  nome: 'Fernanda Teste',
+  pessoaDaPortariaId: PESSOA_ESCOLHIVEL.id,
   titularidade: 'TITULAR',
   funcao: 'PRESIDENCIA',
   vigenteDe: '2027-01-10T08:00:00-03:00',
@@ -40,13 +28,14 @@ describe('IncluirIntegranteDialogComponent: inclusão da pessoa', () => {
   let http: HttpTestingController;
   let atualizacoes: number;
 
-  async function montar(emissor: string | null = EMISSOR): Promise<void> {
-    ({ fixture, http } = await abrirDialogoDeInclusao(emissor));
+  async function montar(): Promise<void> {
+    ({ fixture, http } = await abrirDialogoDeInclusao());
     fixture.componentInstance.atualizar.subscribe(() => atualizacoes++);
   }
 
-  const campoDoCpf = () => campoDoCpfDe(fixture);
-  const preencher = () => preencherInclusao(fixture, http);
+  const campoDaPessoa = () =>
+    (fixture.nativeElement as HTMLElement).querySelectorAll('select')[1] as HTMLSelectElement;
+  const preencher = () => preencherInclusao(fixture);
 
   async function incluir(): Promise<TestRequest> {
     const texto = textoDe(fixture).includes('Repetir envio') ? 'Repetir envio' : 'Incluir pessoa';
@@ -60,7 +49,7 @@ describe('IncluirIntegranteDialogComponent: inclusão da pessoa', () => {
 
   afterEach(() => http.verify());
 
-  it('envia a inclusão com o identificador e o nome da conta encontrada, o emissor, a vigência no fuso institucional e a chave de idempotência', async () => {
+  it('envia a inclusão com a pessoa da portaria, a vigência no fuso institucional e a chave de idempotência', async () => {
     await montar();
     await preencher();
 
@@ -81,22 +70,12 @@ describe('IncluirIntegranteDialogComponent: inclusão da pessoa', () => {
     await clicar(fixture, 'Incluir pessoa');
 
     http.expectNone(ROTA);
-    expect(textoDe(fixture)).toContain('Informe o CPF da pessoa.');
+    expect(textoDe(fixture)).toContain('Escolha a pessoa.');
     expect(textoDe(fixture)).toContain('Escolha a titularidade.');
     expect(textoDe(fixture)).toContain(
       'Informe a data e a hora em que a designação começa a valer.',
     );
     expect(fixture.componentInstance.aberto()).toBe(true);
-  });
-
-  it('não envia enquanto a conta ainda está sendo consultada', async () => {
-    await montar();
-    await pedirConsulta(fixture);
-
-    await clicar(fixture, 'Incluir pessoa');
-
-    http.expectNone(ROTA);
-    http.expectOne(ROTA_DA_CONSULTA).flush(CONTA_ENCONTRADA);
   });
 
   it('mostra a recusa de uma pessoa com inscrição no processo e mantém o que foi preenchido', async () => {
@@ -112,19 +91,18 @@ describe('IncluirIntegranteDialogComponent: inclusão da pessoa', () => {
     expect(textoDe(fixture)).toContain('A pessoa tem inscrição enviada neste processo seletivo');
     expect(fixture.componentInstance.aberto()).toBe(true);
     expect(atualizacoes).toBe(1);
-    expect(campoDoCpf().value).toBe(CPF_FICTICIO_COM_MASCARA);
+    expect(campoDaPessoa().value).toBe(PESSOA_ESCOLHIVEL.id);
   });
 
-  it('põe a recusa da identificação junto do campo do CPF', async () => {
+  it('põe a recusa do termo junto do campo da pessoa', async () => {
     await montar();
     await preencher();
 
     await clicar(fixture, 'Incluir pessoa');
-    recusar(http.expectOne(ROTA), 422, ['uniplus.selecao.banca.identificacao_da_pessoa_invalida']);
+    recusar(http.expectOne(ROTA), 422, ['uniplus.selecao.portaria.termo_recusado']);
     await assentar(fixture);
 
-    expect(campoDoCpf().getAttribute('aria-invalid')).toBe('true');
-    expect(textoDe(fixture)).toContain('Consulte a conta pelo CPF de novo');
+    expect(campoDaPessoa().getAttribute('aria-invalid')).toBe('true');
   });
 
   it('pede a tentativa com a mesma chave quando não houve resposta, e diz que não sabe se foi feito', async () => {
@@ -181,15 +159,5 @@ describe('IncluirIntegranteDialogComponent: inclusão da pessoa', () => {
     await assentar(fixture);
 
     expect(textoDe(fixture)).toContain('Não foi possível concluir');
-  });
-
-  it('avisa que a conta não foi identificada e não envia', async () => {
-    await montar(null);
-    await preencher();
-
-    await clicar(fixture, 'Incluir pessoa');
-
-    http.expectNone(ROTA);
-    expect(textoDe(fixture)).toContain('Não foi possível identificar a conta com que você entrou');
   });
 });

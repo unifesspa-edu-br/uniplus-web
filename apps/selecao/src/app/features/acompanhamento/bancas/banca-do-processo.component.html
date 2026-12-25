@@ -69,6 +69,7 @@
     @if (podeDesignar() && composicao.composicaoLida(); as lida) {
       <sel-incluir-integrante-dialog
         [local]="banca().local"
+        [analiseId]="analiseId()"
         [(aberto)]="incluindo"
         (atualizar)="lerDeNovo()"
       />

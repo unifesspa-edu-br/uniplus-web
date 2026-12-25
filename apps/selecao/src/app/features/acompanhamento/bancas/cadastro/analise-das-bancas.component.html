@@ -62,6 +62,7 @@
     @for (banca of analise().bancas; track banca.identificacao.local.bancaId) {
       <sel-banca-do-processo
         [banca]="banca.identificacao"
+        [analiseId]="analise().bancaDeclaradaId"
         [idBase]="'banca-' + banca.identificacao.local.bancaId"
         [somenteConsulta]="banca.encerrada || !analise().podeAlterar"
         [destinoDasSessoes]="destinosDasSessoes().get(banca.identificacao.local.bancaId) ?? null"
