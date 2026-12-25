@@ -152,7 +152,7 @@ describe('página do cadastro', () => {
             ],
           },
           {
-            pessoa: { ocorrenciaId: 'm-1', rotulo: 'Integrante 1' },
+            pessoa: { grupoCodigo: 'MEMBROS', ocorrenciaId: 'm-1', rotulo: 'Integrante 1' },
             itens: [
               calculado('MAIOR', 'É maior de idade', FormaDoValorDoItemCodigo.SIM_OU_NAO, true),
             ],

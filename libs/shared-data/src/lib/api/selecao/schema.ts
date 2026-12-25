@@ -152,6 +152,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/busca": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["BuscarCadastrosDaBanca"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/resumo-das-avaliacoes": {
         readonly parameters: {
             readonly query?: never;
@@ -3454,6 +3470,10 @@ export interface components {
             readonly situacao: components["schemas"]["SituacaoDoCadastroNaBancaCodigo"];
             readonly atribuidaAMim: boolean;
             readonly atribuidaA?: null | components["schemas"]["AvaliadorDoCadastroDto"];
+            readonly nomeCivil?: null | string;
+            readonly nomeSocial?: null | string;
+            /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
+            readonly cpf?: null | string;
             readonly motivosDeDecisao: readonly components["schemas"]["MotivoParaDecidirDto"][];
             readonly itensDeConferencia: readonly components["schemas"]["ItemAConferirDto"][];
             readonly parecerVigente?: null | components["schemas"]["ParecerVigenteDto"];
@@ -6136,6 +6156,21 @@ export interface components {
              */
             readonly tipoEtapaNome?: string;
             /**
+             * Unidade que cuida das bancas da etapa
+             * @description Código estável da unidade que cuida das bancas da etapa. Opcional: a etapa que não a declara segue como antes.
+             */
+            readonly unidadeDasBancasCodigo?: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCatalogo"];
+            /**
+             * Nome da unidade que cuida das bancas
+             * @description Nome da unidade que cuida das bancas da etapa, guardado no processo. Campo só de leitura: a exportação o traz para quem lê o arquivo, e ele é ignorado na importação; a referência é unidadeDasBancasCodigo.
+             */
+            readonly unidadeDasBancasNome?: string;
+            /**
+             * Sigla da unidade que cuida das bancas
+             * @description Sigla da unidade que cuida das bancas da etapa, guardada no processo. Campo só de leitura: a exportação o traz para quem lê o arquivo, e ele é ignorado na importação; a referência é unidadeDasBancasCodigo.
+             */
+            readonly unidadeDasBancasSigla?: string;
+            /**
              * Peso
              * @description Peso da etapa na nota final, com até quatro casas decimais.
              */
@@ -6181,21 +6216,6 @@ export interface components {
              * @description Níveis de atendimento que o avaliador usa para dar a fração da pontuação de cada item.
              */
             readonly escalaDeAtendimento?: readonly components["schemas"]["DocumentoDaConfiguracaoEtapasNivelDeAtendimento"][];
-            /**
-             * Unidade que cuida das bancas
-             * @description Código estável da unidade que cuida das bancas da etapa; sem ele, vale a unidade da fase.
-             */
-            readonly unidadeDasBancasCodigo?: components["schemas"]["DocumentoDaConfiguracaoComunsCodigoDeCatalogo"];
-            /**
-             * Nome da unidade das bancas
-             * @description Campo só de leitura: a exportação o traz para quem lê o arquivo, e ele é ignorado na importação; a referência é unidadeDasBancasCodigo.
-             */
-            readonly unidadeDasBancasNome?: string;
-            /**
-             * Sigla da unidade das bancas
-             * @description Campo só de leitura: a exportação o traz para quem lê o arquivo, e ele é ignorado na importação; a referência é unidadeDasBancasCodigo.
-             */
-            readonly unidadeDasBancasSigla?: string;
             /**
              * Fase da etapa
              * @description Chave local da fase do cronograma que contém a etapa.
@@ -7892,11 +7912,6 @@ export interface components {
             readonly regraDeDivisaoDeVotos?: null | components["schemas"]["RegraDeDivisaoDeVotos"];
         };
         readonly EtapaProcessoInput: {
-            /**
-             * Format: uuid
-             * @description Unidade que cuida das bancas da etapa. Sem informar, vale a unidade da fase.
-             */
-            readonly unidadeDasBancasId?: null | string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly nome: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
@@ -7944,6 +7959,11 @@ export interface components {
             readonly etapaProdutoraChave?: null | string;
             /** @description Chave local da etapa de conferência que antecede esta etapa de análise documental. Na substituição integral, omitir retira a declaração. */
             readonly etapaDePreAnaliseChave?: null | string;
+            /**
+             * Format: uuid
+             * @description Id da unidade que cuida das bancas da etapa, no cadastro de unidades. Opcional; a unidade inexistente é recusada (422). Na substituição integral, omitir retira a declaração.
+             */
+            readonly unidadeDasBancasId?: null | string;
         };
         readonly EvidenciaDaCondicaoDto: {
             readonly forma: components["schemas"]["FormaDaEvidenciaDoInep"];
@@ -8800,6 +8820,7 @@ export interface components {
             readonly dispensada: boolean;
             readonly indefinida: boolean;
             readonly soParaConferir: boolean;
+            readonly dadosComprovados?: null | readonly components["schemas"]["DadoAnalisadoDto"][];
             readonly situacao: components["schemas"]["SituacaoDaEntrega"];
             readonly arquivos?: null | readonly components["schemas"]["ArquivoDoItemDto"][];
             readonly envio?: null | components["schemas"]["EnvioDoItemDto"];
@@ -9703,6 +9724,15 @@ export interface components {
             readonly rotulo: string;
             readonly descricao: string;
         };
+        readonly PedidoDeBuscaNosCadastros: {
+            readonly termo: string;
+            readonly situacao?: null | components["schemas"]["SituacaoDoCadastroNaBancaCodigo"];
+            readonly modalidade?: null | string;
+            /** Format: uuid */
+            readonly chamadaId?: null | string;
+            /** @default false */
+            readonly atribuidaAMim: boolean;
+        };
         readonly PedidoDeConfirmacaoDaComposicao: {
             readonly numeroDaPortaria: null | string;
         };
@@ -9796,6 +9826,10 @@ export interface components {
         readonly PessoaDoItemDto: {
             readonly ocorrenciaId: string;
             readonly rotulo: string;
+            readonly grupoCodigo: string;
+            readonly nome?: null | string;
+            /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
+            readonly cpf?: null | string;
         };
         readonly PosicaoNoArquivoNoFio: {
             /** Format: int32 */
@@ -10702,6 +10736,10 @@ export interface components {
             readonly dados?: null | readonly string[];
             readonly dataMinima?: null | components["schemas"]["LimiteDeDataInput"];
             readonly dataMaxima?: null | components["schemas"]["LimiteDeDataInput"];
+        };
+        readonly ResultadoDaBuscaNosCadastrosDto: {
+            readonly itens: readonly components["schemas"]["CadastroDaBancaDto"][];
+            readonly haMais: boolean;
         };
         readonly ResultadoDaDecisaoDaHomologacao: {
             readonly codigo: components["schemas"]["ResultadoDaDecisaoDaHomologacaoCodigo"];
@@ -12569,6 +12607,108 @@ export interface operations {
             };
             /** @description Gone */
             readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly BuscarCadastrosDaBanca: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedidoDeBuscaNosCadastros"];
+                readonly "application/*+json": components["schemas"]["PedidoDeBuscaNosCadastros"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.busca-nos-cadastros-da-banca.v1+json": components["schemas"]["ResultadoDaBuscaNosCadastrosDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };

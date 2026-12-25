@@ -99,7 +99,7 @@ describe('leitura do cadastro aberto', () => {
     const semAcesso = item({
       itemId: 'i4',
       exigencia: { id: 'x4', nome: 'Declaração' },
-      pessoa: { ocorrenciaId: 'm2', rotulo: 'Integrante 1' },
+      pessoa: { grupoCodigo: 'MEMBROS', ocorrenciaId: 'm2', rotulo: 'Integrante 1' },
       situacao: {
         codigo: SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
         rotulo: 'Entregue, sem acesso',

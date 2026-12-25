@@ -36,7 +36,7 @@ const ENTREGUE = { codigo: 'ENTREGUE', rotulo: 'Entregue' } as const;
 const NAO_ENTREGUE = { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' } as const;
 const SEM_ACESSO = { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acesso' } as const;
 
-const PESSOA = { ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
+const PESSOA = { grupoCodigo: 'MEMBROS', ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
 
 export const DOCUMENTOS: readonly ItemSimulado[] = [
   {

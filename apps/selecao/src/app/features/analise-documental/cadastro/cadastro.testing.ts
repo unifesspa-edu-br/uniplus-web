@@ -65,7 +65,7 @@ export const RENDA = item();
 export const IDENTIDADE = item({
   itemId: 'i2',
   exigencia: { id: 'x2', nome: 'Documento de identidade' },
-  pessoa: { ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' },
+  pessoa: { grupoCodigo: 'MEMBROS', ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' },
   arquivos: [],
 });
 
