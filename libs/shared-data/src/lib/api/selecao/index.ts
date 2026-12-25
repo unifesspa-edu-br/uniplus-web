@@ -313,3 +313,4 @@ export { VocabulariosDaApuracaoApi } from './vocabularios-da-apuracao.api';
 export { apuracaoDaHomologacaoRequest } from './apuracao-da-homologacao.request';
 export { IdentificadoresDaApuracaoApi } from './identificadores-da-apuracao.api';
 export * from './classificacao';
+export * from './convocados-da-avaliacao-biopsicossocial';
