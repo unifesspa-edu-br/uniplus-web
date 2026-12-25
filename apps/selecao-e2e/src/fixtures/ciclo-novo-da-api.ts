@@ -54,6 +54,11 @@ export interface CenarioDeCiclo {
   produtoId: string;
 }
 
+/** Um processo publicado que declara o resultado preliminar e o definitivo na fase de resultado. */
+export function criarProcessoComResultadoPrevisto(): Promise<string> {
+  return criarProcesso(ROTEIRO);
+}
+
 async function produtos(processoId: string): Promise<ProdutosPrevistosDoProcessoDto> {
   const resposta = await chamarApi<ProdutosPrevistosDoProcessoDto>(
     PERSONA,
@@ -100,17 +105,23 @@ function pedidoDoPreliminar(documentoPrincipalId: string) {
   };
 }
 
-/** A publicação de um item previsto é decidida na unidade da fase, não na unidade dona do processo. */
-async function concederPublicacaoNaFase(processoId: string): Promise<void> {
+/** A unidade responsável pela fase de resultado, que é quem publica nela. */
+export async function unidadeDaFaseDeResultado(processoId: string): Promise<string> {
   const unidade = (await faseDoResultado(processoId))?.unidadeResponsavel;
   expect(unidade, 'Unidade responsável pela fase de resultado').toBeTruthy();
   if (!unidade) throw new Error('Fase de resultado sem unidade responsável.');
+  return unidade.origemId;
+}
+
+/** A publicação de um item previsto é decidida na unidade da fase, não na unidade dona do processo. */
+async function concederPublicacaoNaFase(processoId: string): Promise<void> {
+  const unidade = await unidadeDaFaseDeResultado(processoId);
   const perfil = await garantirPerfil(
     'E2E ciclo novo — publicação na fase',
     'Publicação fictícia dos documentos da fase.',
     ['selecao:documentos-da-fase:publicar'],
   );
-  await garantirConcessao(PERSONA, perfil, unidade.origemId);
+  await garantirConcessao(PERSONA, perfil, unidade);
 }
 
 async function publicarPreliminar(cenario: CenarioDeCiclo): Promise<void> {
@@ -128,7 +139,7 @@ async function publicarPreliminar(cenario: CenarioDeCiclo): Promise<void> {
 }
 
 export async function criarCenarioDeCiclo(): Promise<CenarioDeCiclo> {
-  const processoId = await criarProcesso(ROTEIRO);
+  const processoId = await criarProcessoComResultadoPrevisto();
   const api = new ApiDaRetificacao(processoId);
   const item = await preliminar(processoId);
   expect(item.situacao.codigo).toBe('ABERTO');

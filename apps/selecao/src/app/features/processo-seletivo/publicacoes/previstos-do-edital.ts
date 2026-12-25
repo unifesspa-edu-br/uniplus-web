@@ -48,10 +48,9 @@ export function fasesDePrevistos(
   consulta: ProdutosPrevistosDoProcessoDto,
   nomeDaFase: (codigo: string) => string,
   tituloDasEtapasSemFase: string,
-  temPermissaoDePublicar: boolean,
 ): readonly FaseDePrevistos[] {
   const fases = consulta.fases
-    .map((fase) => faseDePrevistos(fase, nomeDaFase(fase.codigo), temPermissaoDePublicar))
+    .map((fase) => faseDePrevistos(fase, nomeDaFase(fase.codigo)))
     .filter((fase) => fase.itens.length > 0 || fase.etapas.length > 0);
   const etapas = etapasDePrevistos(consulta.etapasSemFase);
   return etapas.length === 0 ? fases : [...fases, grupoSemFase(tituloDasEtapasSemFase, etapas)];
@@ -68,18 +67,14 @@ function grupoSemFase(nome: string, etapas: readonly EtapaDePrevistos[]): FaseDe
   };
 }
 
-function faseDePrevistos(
-  fase: FaseComProdutosPrevistosDto,
-  nome: string,
-  temPermissaoDePublicar: boolean,
-): FaseDePrevistos {
+function faseDePrevistos(fase: FaseComProdutosPrevistosDto, nome: string): FaseDePrevistos {
   return {
     id: fase.id,
     nome,
     itens: fase.produtos,
     etapas: etapasDePrevistos(fase.etapas),
     unidadeResponsavel: fase.unidadeResponsavel,
-    motivoDaSomenteLeitura: motivoDaSomenteLeitura(fase, temPermissaoDePublicar),
+    motivoDaSomenteLeitura: motivoDaSomenteLeitura(fase),
   };
 }
 

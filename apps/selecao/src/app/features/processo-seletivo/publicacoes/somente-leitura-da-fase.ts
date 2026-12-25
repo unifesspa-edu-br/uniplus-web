@@ -9,21 +9,13 @@ const SEM_UNIDADE_RESPONSAVEL =
 const SEM_PERMISSAO_NA_FASE =
   'Você não tem permissão para publicar os documentos desta fase. Quem publica é a unidade responsável por ela.';
 
-const SO_CONSULTA =
-  'Você pode ver a lista dos documentos desta fase. A publicação não está disponível para você nesta tela.';
-
 type PermissaoDaFase = Pick<
   FaseComProdutosPrevistosDto,
   'temPermissaoParaPublicar' | 'unidadeResponsavel'
 >;
 
 /** Por que a pessoa só lê os documentos da fase; `null` quando pode agir neles. */
-export function motivoDaSomenteLeitura(
-  fase: PermissaoDaFase,
-  temPermissaoDePublicar: boolean,
-): string | null {
-  if (!fase.temPermissaoParaPublicar) {
-    return fase.unidadeResponsavel === null ? SEM_UNIDADE_RESPONSAVEL : SEM_PERMISSAO_NA_FASE;
-  }
-  return temPermissaoDePublicar ? null : SO_CONSULTA;
+export function motivoDaSomenteLeitura(fase: PermissaoDaFase): string | null {
+  if (fase.temPermissaoParaPublicar) return null;
+  return fase.unidadeResponsavel === null ? SEM_UNIDADE_RESPONSAVEL : SEM_PERMISSAO_NA_FASE;
 }

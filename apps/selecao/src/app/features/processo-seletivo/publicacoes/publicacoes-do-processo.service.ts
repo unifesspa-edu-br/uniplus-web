@@ -22,6 +22,7 @@ import {
 import { LENDO, LeiturasEmOrdem, estaLendo, type Leitura } from '../leitura';
 import { nomeDaFasePeloCodigo } from '../nome-da-fase';
 import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
+import { fasesDosDocumentos } from './documentos-das-fases';
 import { atosQueAdmitemCorrecao } from './cadeia-de-correcao';
 import { codigosQueCongelam, tiposDeDocumentoAvulso } from './tipos-de-ato-avulso';
 
@@ -95,6 +96,12 @@ export class PublicacoesDoProcesso {
         .flatMap((item) => [item.ato, ...item.correcoes])
         .flatMap((ato) => (ato ? [ato.id] : [])),
     );
+  });
+
+  /** A fase dos documentos que os itens publicaram, nas fases em que a pessoa publica. */
+  readonly fasesDosDocumentos = computed<ReadonlyMap<string, string>>(() => {
+    const leitura = this.previstos();
+    return leitura.estado === 'lido' ? fasesDosDocumentos(leitura.dados.consulta) : new Map();
   });
 
   /** Os tipos que o catálogo declara publicáveis como documento avulso e que vigoram hoje. */

@@ -7,6 +7,7 @@ import {
   item,
   previstos,
   botao,
+  semPermissaoNaFase,
 } from './publicacoes-do-processo.page.testing';
 
 describe('PublicacoesDoProcessoPage — publicar documento', () => {
@@ -35,7 +36,7 @@ describe('PublicacoesDoProcessoPage — publicar documento', () => {
     await pagina.abrir(
       SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
       [],
-      previstos(item('preliminar')),
+      semPermissaoNaFase(previstos(item('preliminar'))),
     );
 
     const textos = Array.from(pagina.host.querySelectorAll('button')).map((b) =>
@@ -71,12 +72,41 @@ describe('PublicacoesDoProcessoPage — publicar documento', () => {
     await pagina.abrir(
       SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
       [ato('avulso')],
-      itemPublicado(),
+      semPermissaoNaFase(itemPublicado()),
     );
 
     expect(botoesDeArquivo()).toEqual([]);
     expect(pagina.linhasDosPrevistos()[0].textContent).toContain('do-item.pdf');
     expect(pagina.linhas()[0].textContent).toContain('avulso.pdf');
+  });
+
+  it('com a permissão só na fase, publica o item dela, sem publicar avulso nem corrigir ato', async () => {
+    pagina.permissoesConcedidas = ['selecao:processos:acompanhar'];
+
+    await pagina.abrir(
+      SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
+      [ato('avulso')],
+      previstos(item('preliminar')),
+    );
+
+    expect(botao(pagina.linhasDosPrevistos()[0], 'Publicar')).toBeDefined();
+    const textos = Array.from(pagina.host.querySelectorAll('button'), (b) => b.textContent?.trim());
+    expect(textos).not.toContain('Publicar documento');
+    expect(pagina.host.querySelector('sel-atos-do-processo')?.textContent).not.toContain(
+      'Corrigir',
+    );
+  });
+
+  it('com a permissão só na fase, abre o arquivo do item dela e não o do ato sem fase', async () => {
+    pagina.permissoesConcedidas = ['selecao:processos:acompanhar'];
+
+    await pagina.abrir(
+      SituacaoDoProcessoSeletivoCodigo.PUBLICADO,
+      [ato('avulso')],
+      itemPublicado(),
+    );
+
+    expect(botoesDeArquivo()).toEqual(['do-item.pdf']);
   });
 
   it('com a permissão de publicar e o processo publicado, oferece "Publicar documento" habilitado', async () => {

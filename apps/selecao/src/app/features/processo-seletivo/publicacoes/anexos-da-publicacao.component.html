@@ -16,6 +16,8 @@
   [maxSizeMb]="tamanhoMaximoMb"
   [disabled]="desabilitado()"
   [itens]="envios().itens()"
+  [permitirBaixar]="permitirBaixar()"
+  (itemBaixado)="itemBaixado.emit($event)"
   (arquivosEscolhidos)="envios().escolher($event)"
   (itemRetirado)="envios().retirar($event)"
   (tentarDeNovo)="envios().retomar($event)"

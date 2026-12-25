@@ -48,9 +48,7 @@ export class PrevistosNoEditalComponent {
   readonly previstos = input.required<PrevistosLidos>();
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = input<string | null>(null);
-  /** A permissão de publicar. Sozinha não basta para agir: a fase do item também decide. */
-  readonly podePublicar = input(false);
-  readonly podeAbrir = input.required<boolean>();
+  readonly podeAbrir = input.required<(documentoId: string) => boolean>();
 
   /** O formulário que o item pede: publicar a primeira vez ou corrigir. */
   readonly publicar = output<ModoDaPublicacao>();
@@ -63,26 +61,23 @@ export class PrevistosNoEditalComponent {
   protected readonly fases = computed(() => {
     const { consulta, nomeDaFase } = this.previstos();
     const titulo = 'Etapas fora de uma fase';
-    return fasesDePrevistos(consulta, nomeDaFase, titulo, this.podePublicar());
+    return fasesDePrevistos(consulta, nomeDaFase, titulo);
   });
 
   protected readonly nomeDoItem = nomeDoProduto;
 
   protected readonly atoQueACorrecaoCorrige = atoQueACorrecaoCorrige;
 
-  protected publicarItem(item: ProdutoPrevistoDto): void {
-    this.publicar.emit({
-      tipo: 'previsto',
-      item,
-      politica: this.politicaDe(item),
-      corrigido: null,
-    });
+  protected publicarItem(item: ProdutoPrevistoDto, faseId: string): void {
+    const politica = this.politicaDe(item);
+    this.publicar.emit({ tipo: 'previsto', item, faseId, politica, corrigido: null });
   }
 
-  protected corrigirItem(item: ProdutoPrevistoDto): void {
+  protected corrigirItem(item: ProdutoPrevistoDto, faseId: string): void {
     const corrigido = atoQueACorrecaoCorrige(item);
     if (corrigido === null) return;
-    this.publicar.emit({ tipo: 'previsto', item, politica: this.politicaDe(item), corrigido });
+    const politica = this.politicaDe(item);
+    this.publicar.emit({ tipo: 'previsto', item, faseId, politica, corrigido });
   }
 
   /** A política só se mostra, e só se confirma, no item que é resultado. */

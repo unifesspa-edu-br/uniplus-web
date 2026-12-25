@@ -44,8 +44,6 @@ const SEM_ATUACAO_EM_BANCA: CapacidadesNaBancaDto = {
 const SO_A_DA_FASE = ['selecao:documentos-da-fase:publicar'];
 const AS_DUAS = [...SO_A_DA_FASE, 'selecao:processos:publicar'];
 
-const SO_CONSULTA =
-  'Você pode ver a lista dos documentos desta fase. A publicação não está disponível para você nesta tela.';
 const SEM_PERMISSAO =
   'Você não tem permissão para publicar os documentos desta fase. Quem publica é a unidade responsável por ela.';
 const SEM_UNIDADE =
@@ -104,18 +102,19 @@ test('quem só publica pela fase chega às publicações pelo atalho do acompanh
   await expect(page).toHaveURL(new RegExp(`${ROTA}$`));
 });
 
-test('quem só publica pela fase lê a fase da unidade e não vê ação', async ({ page }) => {
+test('quem só publica pela fase age na fase da unidade e só nela', async ({ page }) => {
   await abrir(page, SO_A_DA_FASE);
   const inscricao = fase(page, 'Inscrição');
 
-  await expect(inscricao).toHaveAccessibleDescription(SO_CONSULTA);
   await expect(inscricao).toContainText(
     'Unidade responsável: CEPS — Centro de Processos Seletivos',
   );
-  await expect(inscricao).toContainText(nomeDaLista(1));
+  await expect(botaoDe(inscricao, 'Publicar Resultado da inscrição')).toBeVisible();
+  await expect(botaoDe(inscricao, 'Corrigir Lista da inscrição')).toBeVisible();
+  await expect(acoes(page)).toHaveCount(2);
+  await expect(botoesDeArquivo(page)).toHaveCount(1);
   await expect(listaDeAtos(page)).toContainText(NOME_DO_EDITAL);
-  await expect(acoes(page)).toHaveCount(0);
-  await expect(botoesDeArquivo(page)).toHaveCount(0);
+  await expect(botaoDe(page, 'Publicar documento')).toHaveCount(0);
 });
 
 const FASES_SEM_ACAO = [
@@ -144,16 +143,19 @@ test('mostra a unidade responsável só na fase que a informa', async ({ page })
   await expect(fase(page, 'Habilitação')).not.toContainText('Unidade responsável:');
 });
 
-test('quem tem as duas permissões publica o item da fase até a publicação concluir', async ({
+test('quem só publica pela fase publica o item dela, com o arquivo pela rota da fase', async ({
   page,
 }) => {
-  const api = await abrir(page, AS_DUAS);
+  const api = await abrir(page, SO_A_DA_FASE);
   const inscricao = fase(page, 'Inscrição');
 
   await publicarResultado(page, inscricao);
 
   await conferirPublicacaoConcluida(page, inscricao);
   expect(api.pedidos).toEqual([expect.objectContaining(PEDIDO_ESPERADO)]);
+  expect(api.envios.rotasIniciadas).toEqual([
+    expect.stringMatching(/\/fases\/[^/]+\/documentos-a-publicar$/),
+  ]);
 });
 
 const PEDIDO_ESPERADO = {

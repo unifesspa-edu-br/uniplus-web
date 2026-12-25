@@ -13,15 +13,14 @@ type CodigoDoPapel = NonNullable<ProdutoPrevistoDto['papel']>['codigo'];
 
 const UNIDADE = { origemId: 'u1', sigla: 'CEPS', nome: 'Centro de Processos Seletivos' };
 
-function montar(consulta: ProdutosPrevistosDoProcessoDto, podePublicar = true) {
+function montar(consulta: ProdutosPrevistosDoProcessoDto) {
   const fixture = TestBed.createComponent(PrevistosNoEditalComponent);
   fixture.componentRef.setInput('previstos', {
     consulta,
     camposDeDivulgacao: [],
     nomeDaFase: (codigo: string) => codigo,
   });
-  fixture.componentRef.setInput('podeAbrir', true);
-  fixture.componentRef.setInput('podePublicar', podePublicar);
+  fixture.componentRef.setInput('podeAbrir', () => true);
   const pedidos: ModoDaPublicacao[] = [];
   fixture.componentInstance.publicar.subscribe((modo) => pedidos.push(modo));
   fixture.detectChanges();
@@ -84,26 +83,17 @@ describe('PrevistosNoEditalComponent — o que cada fase permite', () => {
     expect(botoesDasLinhas(el)).toEqual([]);
   });
 
-  it('não deixa só a permissão de publicar agir na fase sem permissão', () => {
+  it('não oferece ação na fase sem permissão e diz quem publica', () => {
     const deOutra = fase({
       temPermissaoParaPublicar: false,
       unidadeResponsavel: UNIDADE,
       produtos: itensDaFase(),
     });
 
-    const { el } = montar(comFases(deOutra), true);
+    const { el } = montar(comFases(deOutra));
 
     expect(textoDoMotivo(secoes(el)[0])).toBe(
       'Você não tem permissão para publicar os documentos desta fase. Quem publica é a unidade responsável por ela.',
-    );
-    expect(botoesDasLinhas(el)).toEqual([]);
-  });
-
-  it('só mostra a lista a quem tem a permissão na fase e não a de publicar', () => {
-    const { el } = montar(comFases(fase({ produtos: itensDaFase() })), false);
-
-    expect(textoDoMotivo(secoes(el)[0])).toBe(
-      'Você pode ver a lista dos documentos desta fase. A publicação não está disponível para você nesta tela.',
     );
     expect(botoesDasLinhas(el)).toEqual([]);
   });
@@ -118,7 +108,7 @@ describe('PrevistosNoEditalComponent — o que cada fase permite', () => {
     );
   });
 
-  it('com as duas permissões, publica o item da fase e o da etapa dela', () => {
+  it('publica o item da fase e o da etapa dela pela mesma fase', () => {
     const etapa = { id: 'e1', nome: 'Entrevista', ordem: 1, produtos: [item('da-etapa')] };
 
     const { el, pedidos } = montar(
@@ -126,9 +116,9 @@ describe('PrevistosNoEditalComponent — o que cada fase permite', () => {
     );
     linhas(el).forEach((linha) => botao(linha, 'Publicar')?.click());
 
-    expect(pedidos.map((modo) => modo.tipo === 'previsto' && modo.item.id)).toEqual([
-      'da-fase',
-      'da-etapa',
+    expect(pedidos.map((m) => m.tipo === 'previsto' && [m.item.id, m.faseId])).toEqual([
+      ['da-fase', 'f1'],
+      ['da-etapa', 'f1'],
     ]);
     expect(textoDoMotivo(secoes(el)[0])).toBeUndefined();
   });
@@ -139,7 +129,11 @@ describe('PrevistosNoEditalComponent — o que cada fase permite', () => {
     botao(linhas(el)[0], 'Corrigir')?.click();
 
     expect(pedidos).toHaveLength(1);
-    expect(pedidos[0]).toMatchObject({ tipo: 'previsto', corrigido: { id: 'original' } });
+    expect(pedidos[0]).toMatchObject({
+      tipo: 'previsto',
+      faseId: 'f1',
+      corrigido: { id: 'original' },
+    });
   });
 
   it('decide cada fase por ela mesma', () => {

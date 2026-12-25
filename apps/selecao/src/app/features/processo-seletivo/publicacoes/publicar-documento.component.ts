@@ -17,7 +17,6 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import {
-  ProblemI18nService,
   isApiOk,
   type ProblemDetails,
   ChaveDeSubstituicao,
@@ -30,7 +29,6 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import {
   DocumentosEAtosDoProcessoApi,
-  FinalidadeDoDocumentoCodigo,
   type AtoDoProcessoDto,
   type AtoPublicadoDto,
 } from '@uniplus/shared-data/selecao';
@@ -46,11 +44,12 @@ import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { TAMANHO_MAXIMO_DO_ANEXO_MB } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
-import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
+import { AberturaDeDocumento } from '../wizard/shared/abertura-de-documento';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
 import { rotuloDoAto } from './apresentacao-do-ato';
 import { ArquivosDaPublicacao } from './arquivos-da-publicacao';
+import type { EnviosDeArquivos } from './envios-de-arquivos';
 import { mensagemDoErroDoCampo, type CampoDoFormulario } from './campos-da-publicacao';
 import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
 import {
@@ -62,12 +61,14 @@ import {
 } from './formulario-da-publicacao';
 import {
   atoDaCorrecao,
+  faseDo,
   escolheOTipo,
   itemDo,
   politicaDo,
   tituloDa,
   type ModoDaPublicacao,
 } from './modo-da-publicacao';
+import { RotasDosArquivosDoAto } from './rotas-dos-arquivos-do-ato';
 import { PoliticaDeDivulgacaoComponent } from './politica-de-divulgacao.component';
 import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
@@ -100,15 +101,15 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
     MotivoDaIndisponibilidadeComponent,
     PoliticaDeDivulgacaoComponent,
   ],
-  providers: [AnexosDoEdital],
+  providers: [AberturaDeDocumento],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './publicar-documento.component.html',
   styleUrl: './publicar-documento.component.css',
 })
 export class PublicarDocumentoComponent {
   private readonly api = inject(DocumentosEAtosDoProcessoApi);
-  private readonly envios = inject(AnexosDoEdital);
-  private readonly problemI18n = inject(ProblemI18nService);
+  private readonly rotas = inject(RotasDosArquivosDoAto);
+  protected readonly abertura = inject(AberturaDeDocumento);
   private readonly notificacoes = inject(NotificationService);
   private readonly injector = inject(Injector);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
@@ -133,15 +134,16 @@ export class PublicarDocumentoComponent {
 
   protected readonly form = criarFormularioDaPublicacao();
 
+  protected readonly faseDoAto = computed(() => faseDo(this.modo()));
   private readonly rotasDoAto = computed(() =>
-    this.envios.rotasDoEnvio(this.processoId(), FinalidadeDoDocumentoCodigo.DOCUMENTO_DE_ATO),
+    this.rotas.para(this.processoId(), this.faseDoAto()),
   );
 
   private readonly arquivos = new ArquivosDaPublicacao({
     travada: () => this.publicando(),
     rotas: () => this.rotasDoAto(),
     upload: inject(SignedUploadClient),
-    explicar: (problema) => this.problemI18n.resolve(problema).title,
+    explicar: motivoDaRecusa,
     aoEditar: () => this.recusa.set([]),
   });
   protected readonly principal = this.arquivos.principal;
@@ -296,7 +298,23 @@ export class PublicarDocumentoComponent {
     this.publicado.emit();
   }
 
+  /** Abre um arquivo já enviado deste formulário, pela mesma rota por onde ele foi. */
+  protected async abrirEnviado(envios: EnviosDeArquivos, id: string): Promise<void> {
+    const documentoId = envios
+      .arquivos()
+      .find((arquivo) => arquivo.id === id)?.documentoAPublicarId;
+    if (documentoId === undefined) return;
+
+    const processoId = this.processoId();
+    const faseId = this.faseDoAto();
+    await this.abertura.abrir(documentoId, {
+      pedirAcesso: () => this.rotas.obterAcesso(processoId, faseId, documentoId),
+      aindaVale: () => this.aberto(),
+    });
+  }
+
   private iniciar(modo: ModoDaPublicacao | null): void {
+    this.abertura.abandonar();
     this.arquivos.descartar();
     this.chave = new ChaveDeSubstituicao();
     this.recusa.set([]);

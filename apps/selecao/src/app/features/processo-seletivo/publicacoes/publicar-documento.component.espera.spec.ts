@@ -256,7 +256,13 @@ async function prepararCorrecao(tela: TelaDePublicarDocumento): Promise<void> {
 }
 
 async function prepararPolitica(tela: TelaDePublicarDocumento): Promise<void> {
-  await tela.abrir({ tipo: 'previsto', item: item(), politica: POLITICA, corrigido: null });
+  await tela.abrir({
+    tipo: 'previsto',
+    item: item(),
+    faseId: 'fase-1',
+    politica: POLITICA,
+    corrigido: null,
+  });
   tela.preencher({ assinante: 'Pró-reitoria de Ensino' });
   await tela.enviar(PRINCIPAL, 'lista.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
   tela.clicar('#pub-politica');

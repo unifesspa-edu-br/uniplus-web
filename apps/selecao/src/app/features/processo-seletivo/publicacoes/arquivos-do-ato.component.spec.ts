@@ -37,7 +37,7 @@ function render(quantidadeDeAnexos: number, abrindo: string | null = null, podeA
   const abertos: string[] = [];
   fixture.componentInstance.abrir.subscribe((id) => abertos.push(id));
   fixture.componentRef.setInput('ato', ato);
-  fixture.componentRef.setInput('podeAbrir', podeAbrir);
+  fixture.componentRef.setInput('podeAbrir', () => podeAbrir);
   fixture.componentRef.setInput('abrindo', abrindo);
   fixture.detectChanges();
   return { el: fixture.nativeElement as HTMLElement, fixture, abertos };

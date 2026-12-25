@@ -15,8 +15,9 @@ const CABECALHOS = {
   'access-control-expose-headers': 'ETag',
 };
 
+/** A rota do processo e a da fase, por onde vão os arquivos do item de uma fase. */
 const ROTA_DOS_DOCUMENTOS = new RegExp(
-  `/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar(/[^?]*)?(\\?.*)?$`,
+  `/api/selecao/processos-seletivos/${PROCESSO_ID}(/fases/[^/]+)?/documentos-a-publicar(/[^?]*)?(\\?.*)?$`,
 );
 const ROTA_DA_LISTA = new RegExp(`/api/selecao/processos-seletivos/${PROCESSO_ID}/edital/anexos$`);
 const ROTA_DO_ARMAZENAMENTO = `${ARMAZENAMENTO}/anexos/*`;
@@ -25,7 +26,7 @@ const TIPO_DA_LISTA = 'application/vnd.uniplus.anexo-do-edital.v1+json';
 interface PedidoDeIniciacao {
   readonly nomeArquivo: string;
   readonly tipoDeMidia: string;
-  readonly finalidade: string;
+  readonly finalidade?: string;
 }
 
 /** O PUT que o storage recebeu: de qual arquivo e com qual content type. */
@@ -43,6 +44,8 @@ export interface BytesRecebidos {
  */
 export class EnvioDeAnexosMockado {
   readonly iniciados: string[] = [];
+  /** O caminho de cada iniciação, que diz se o arquivo foi pela fase ou pelo processo. */
+  readonly rotasIniciadas: string[] = [];
   readonly recebidos: BytesRecebidos[] = [];
   readonly confirmados: string[] = [];
 
@@ -137,6 +140,7 @@ export class EnvioDeAnexosMockado {
     const id = idDoDocumentoEnviado(this.pedidos.size);
     this.pedidos.set(id, pedido);
     this.iniciados.push(pedido.nomeArquivo);
+    this.rotasIniciadas.push(new URL(route.request().url()).pathname);
     await responderCom(route, iniciacaoDoEnvio(id, pedido.tipoDeMidia), CABECALHOS);
   }
 
@@ -157,7 +161,8 @@ export class EnvioDeAnexosMockado {
       id,
       pedido.nomeArquivo,
       pedido.tipoDeMidia,
-      pedido.finalidade,
+      // A iniciação pela fase não informa a finalidade: ali só se envia documento de ato.
+      pedido.finalidade ?? 'DOCUMENTO_DE_ATO',
     );
   }
 

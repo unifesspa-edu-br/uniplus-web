@@ -31,7 +31,7 @@
 </div>
 
 <ng-template #arquivo let-doc let-tipo="tipo">
-  @if (podeAbrir()) {
+  @if (podeAbrir()(doc.documentoAPublicarId)) {
     <sel-botao-abrir-documento
       [documento]="doc"
       [tipo]="tipo"

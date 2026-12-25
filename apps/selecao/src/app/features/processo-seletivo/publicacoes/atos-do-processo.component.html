@@ -51,7 +51,7 @@
                         (abrir)="abrir.emit($event)"
                       />
                     } @else {
-                      {{ podeAbrir() ? aviso.semDocumento : aviso.aviso }}
+                      {{ textoSemBotao(correcao.atoId, aviso) }}
                     }
                   </div>
                 }
