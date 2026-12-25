@@ -56,6 +56,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/apontamentos-da-classificacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ApontarErroNaClassificacao"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/apuracao-da-homologacao": {
         readonly parameters: {
             readonly query?: never;
@@ -450,6 +466,70 @@ export interface paths {
         readonly get?: never;
         readonly put?: never;
         readonly post: operations["ConsultarContaParaDesignacaoNaEtapa"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/pareceres-da-classificacao/situacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterSituacaoDosPareceresDaClassificacao"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/pareceres-da-classificacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarPareceresDaClassificacao"];
+        readonly put?: never;
+        readonly post: operations["EmitirPareceresDaClassificacao"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/pareceres-da-classificacao/identificadores": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarIdentificadoresDosPareceresDaClassificacao"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/pareceres-da-classificacao/{inscricaoId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["RelerParecerDaClassificacao"];
+        readonly put?: never;
+        readonly post?: never;
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -3292,6 +3372,15 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly formularioCodigo: string;
         };
+        readonly ApontarErroNaClassificacaoRequest: {
+            /** Format: uuid */
+            readonly calculoId: string;
+            readonly textoDoErro: string;
+            /** Format: uuid */
+            readonly inscricaoId?: null | string;
+            /** Format: uuid */
+            readonly ofertaCursoOrigemId?: null | string;
+        };
         readonly ApresentacaoDaPaginaDto: {
             readonly titulo: string;
             readonly descricao: null | string;
@@ -3606,18 +3695,18 @@ export interface components {
             readonly papel: components["schemas"]["PapelDaBancaCodigo"];
             readonly modoDeDeliberacao: components["schemas"]["ModoDeDeliberacaoCodigo"];
         };
-        readonly BancaDeHomologacaoDto: {
-            /** Format: uuid */
-            readonly faseId: string;
-            /** Format: uuid */
-            readonly bancaId: string;
-            readonly nome: string;
-        };
         readonly BancaIndicadaDto: {
             /** Format: int32 */
             readonly quantidade: number;
             /** Format: date-time */
             readonly indicadasEm: string;
+        };
+        readonly BancaParaEmitirParecerDto: {
+            /** Format: uuid */
+            readonly faseId: string;
+            /** Format: uuid */
+            readonly bancaId: string;
+            readonly nome: string;
         };
         readonly BancaRequeridaDto: {
             /** Format: uuid */
@@ -3795,6 +3884,14 @@ export interface components {
             readonly atribuidaEm: string;
             readonly atribuicoes: readonly components["schemas"]["CadastroAtribuidoDto"][];
         };
+        readonly CalculoAvaliadoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: int32 */
+            readonly numeroDoCalculo: number;
+            /** Format: date-time */
+            readonly calculadoEm: string;
+        };
         readonly CalculoDaClassificacaoDoItemDto: {
             /** Format: uuid */
             readonly id: string;
@@ -3882,8 +3979,10 @@ export interface components {
             readonly consultarEnviosDoInep: boolean;
             readonly resolverConflitoDoInep: boolean;
             readonly decidirHomologacao: boolean;
-            readonly bancasDeHomologacao: readonly components["schemas"]["BancaDeHomologacaoDto"][];
+            readonly bancasDeHomologacao: readonly components["schemas"]["BancaParaEmitirParecerDto"][];
             readonly bancasDeAvaliacao: readonly components["schemas"]["BancaDeAvaliacaoDto"][];
+            readonly emitirParecerDaClassificacao: boolean;
+            readonly bancasDaClassificacao: readonly components["schemas"]["BancaParaEmitirParecerDto"][];
         };
         readonly CaraterEtapa: {
             readonly codigo: components["schemas"]["CaraterEtapaCodigo"];
@@ -4518,6 +4617,30 @@ export interface components {
             /** Format: date-time */
             readonly fim: null | string;
             readonly unidadeResponsavel: null | components["schemas"]["UnidadeResponsavelDto"];
+        };
+        readonly CursoDaInscricaoAvaliadaDto: {
+            /** Format: uuid */
+            readonly ofertaCursoOrigemId: string;
+            /** Format: int32 */
+            readonly opcao: number;
+            readonly nome: string;
+            readonly eliminada: boolean;
+            /** Format: int32 */
+            readonly posicao: null | number;
+            /** Format: double */
+            readonly notaFinal: null | number;
+            /** Format: double */
+            readonly notaSemAcrescimo: null | number;
+            readonly acrescimoAplicado: null | boolean;
+            readonly situacao?: null | components["schemas"]["SituacaoNoCurso"];
+            readonly modalidades?: null | readonly components["schemas"]["ModalidadeDaPessoaNoCalculoDto"][];
+            readonly vaga?: null | components["schemas"]["VagaDaPessoaNoCalculoDto"];
+            readonly colocacoesNaListaDeEspera?: null | readonly components["schemas"]["ColocacaoNaListaDeEsperaDto"][];
+            readonly desempate?: null | components["schemas"]["DesempateDaPessoaDto"];
+            /** Format: int32 */
+            readonly empateSemCriterio: null | number;
+            readonly causas: readonly components["schemas"]["EliminacaoNaEdicaoDto"][];
+            readonly edicoes?: null | readonly components["schemas"]["EdicaoDaPessoaNoCalculoDto"][];
         };
         readonly CursoDaOfertaDto: {
             /** Format: uuid */
@@ -8076,6 +8199,15 @@ export interface components {
             readonly zeroPorAusencia: boolean;
             readonly causas: readonly components["schemas"]["CausaDaEliminacaoDto"][];
         };
+        readonly EmitirPareceresDaClassificacaoRequest: {
+            /** Format: uuid */
+            readonly calculoId: string;
+            /** Format: uuid */
+            readonly motivoId: string;
+            readonly inscricaoIds: readonly string[];
+            readonly itensDescumpridos?: null | readonly string[];
+            readonly textoComplementar?: null | string;
+        };
         readonly EncerramentoDaVotacao: {
             readonly codigo: components["schemas"]["EncerramentoDaVotacaoCodigo"];
             readonly rotulo: string;
@@ -8393,6 +8525,14 @@ export interface components {
             readonly documentos: readonly components["schemas"]["DocumentoDaInscricaoDto"][];
             readonly pendencias: readonly components["schemas"]["PendenciaDaAvaliacaoDto"][];
         };
+        /**
+         * @description - `PENDENTE`: Precisa de parecer
+         *     - `SEM_PARECER`: Sem parecer
+         *     - `DEIXOU_DE_VALER`: Com parecer que deixou de valer
+         *     - `VALE`: Com parecer que vale
+         * @enum {string}
+         */
+        readonly FiltroPelaSituacaoDoParecerCodigo: FiltroPelaSituacaoDoParecerCodigo;
         readonly FinalidadeDoDocumento: {
             readonly codigo: components["schemas"]["FinalidadeDoDocumentoCodigo"];
             readonly rotulo: string;
@@ -8773,6 +8913,14 @@ export interface components {
             readonly rotulo: string;
             readonly ocorrencias: readonly components["schemas"]["OcorrenciaDaInscricaoDto"][];
         };
+        readonly GrupoDeCausasDto: {
+            readonly grupo: string;
+            readonly causas: readonly components["schemas"]["CausaDaEliminacaoDto"][];
+            /** Format: int32 */
+            readonly inscricoes: number;
+            /** Format: int32 */
+            readonly pendentes: number;
+        };
         readonly GrupoDeclaradoDto: {
             readonly codigo: string;
             readonly rotulo: string;
@@ -8839,6 +8987,11 @@ export interface components {
             readonly faseProdutoraChave?: null | string;
             readonly etapaProdutoraChave?: null | string;
             readonly etapaDePreAnaliseChave?: null | string;
+        };
+        readonly IdentificadorDaInscricaoAvaliadaDto: {
+            /** Format: uuid */
+            readonly inscricaoId: string;
+            readonly numeroInscricao?: null | string;
         };
         readonly IdentificadorDaInscricaoDto: {
             /** Format: uuid */
@@ -9014,6 +9167,17 @@ export interface components {
             /** Format: int32 */
             readonly numeroDoUltimoComprovante: null | number;
             readonly formulariosEnviados?: null | readonly components["schemas"]["EnvioDeFormulario"][];
+        };
+        readonly InscricaoComParecerDto: {
+            /** Format: uuid */
+            readonly inscricaoId: string;
+            readonly numeroInscricao?: null | string;
+            readonly sentido: components["schemas"]["SentidoDoMotivo"];
+            readonly grupoDeCausas: null | string;
+            readonly causas: readonly components["schemas"]["CausaDaEliminacaoDto"][];
+            readonly cursos: readonly components["schemas"]["CursoDaInscricaoAvaliadaDto"][];
+            readonly parecer: null | components["schemas"]["ParecerDaInscricaoAvaliadaDto"];
+            readonly nome?: null | string;
         };
         readonly InscricaoDoProcessoDto: {
             /** Format: uuid */
@@ -9560,6 +9724,30 @@ export interface components {
                 readonly [key: string]: string;
             };
         };
+        readonly MotivoDeNaoAceitarApontamentoDto: {
+            readonly codigo: string;
+            readonly mensagem: string;
+        };
+        readonly MotivoDeNaoAceitarParecerDto: {
+            readonly codigo: string;
+            readonly mensagem: string;
+        };
+        readonly MotivoDeOParecerNaoValer: {
+            readonly codigo: components["schemas"]["MotivoDeOParecerNaoValerCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `CALCULO_REFEITO`: A classificação foi calculada de novo depois do parecer
+         * @enum {string}
+         */
+        readonly MotivoDeOParecerNaoValerCodigo: MotivoDeOParecerNaoValerCodigo;
+        readonly MotivoDoParecerDto: {
+            /** Format: uuid */
+            readonly motivoId: string;
+            readonly codigo: string;
+            readonly descricao: string;
+            readonly sentido: components["schemas"]["SentidoDoMotivo"];
+        };
         readonly MotivoParaDecidirDto: {
             /** Format: uuid */
             readonly motivoDeDecisaoId: string;
@@ -10008,6 +10196,18 @@ export interface components {
             readonly formularioCodigo?: null | string;
             readonly formaDeAberturaDoRecurso?: null | components["schemas"]["FormaDeAberturaDoRecurso"];
         };
+        readonly ParecerDaInscricaoAvaliadaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly situacao: components["schemas"]["SituacaoDoParecerNoCalculo"];
+            readonly motivoDeNaoValer: null | components["schemas"]["MotivoDeOParecerNaoValer"];
+            readonly motivo: components["schemas"]["MotivoDoParecerDto"];
+            readonly itensDescumpridos: readonly string[];
+            readonly temTextoComplementar: boolean;
+            /** Format: date-time */
+            readonly decididoEm: string;
+            readonly decididoPorNome: null | string;
+        };
         readonly ParecerRegistradoDto: {
             /** Format: uuid */
             readonly avaliacaoId: string;
@@ -10018,6 +10218,18 @@ export interface components {
             /** Format: date-time */
             readonly registradoEm: string;
             readonly situacao: components["schemas"]["SituacaoDoCadastroNaBancaCodigo"];
+        };
+        readonly ParecerRelidoDto: {
+            /** Format: uuid */
+            readonly inscricaoId: string;
+            readonly numeroInscricao?: null | string;
+            readonly sentido: components["schemas"]["SentidoDoMotivo"];
+            readonly grupoDeCausas: null | string;
+            readonly causas: readonly components["schemas"]["CausaDaEliminacaoDto"][];
+            readonly cursos: readonly components["schemas"]["CursoDaInscricaoAvaliadaDto"][];
+            readonly parecer: null | components["schemas"]["ParecerDaInscricaoAvaliadaDto"];
+            readonly textoComplementar?: null | string;
+            readonly nome?: null | string;
         };
         readonly ParecerVigenteDaApuracaoDto: {
             readonly resultado?: components["schemas"]["ResultadoDaDecisaoDaHomologacao"];
@@ -10678,6 +10890,18 @@ export interface components {
         readonly ReciboDasDecisoesDto: {
             /** Format: int32 */
             readonly quantidadeDeDecisoes: number;
+            /** Format: date-time */
+            readonly decididoEm: string;
+        };
+        readonly ReciboDoApontamentoDto: {
+            /** Format: uuid */
+            readonly apontamentoId: string;
+            /** Format: date-time */
+            readonly apontadoEm: string;
+        };
+        readonly ReciboDosPareceresDto: {
+            /** Format: int32 */
+            readonly quantidadeDePareceres: number;
             /** Format: date-time */
             readonly decididoEm: string;
         };
@@ -11379,6 +11603,16 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoParecerNaApuracaoCodigo: SituacaoDoParecerNaApuracaoCodigo;
+        readonly SituacaoDoParecerNoCalculo: {
+            readonly codigo: components["schemas"]["SituacaoDoParecerNoCalculoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `VALE`: Vale para este cálculo
+         *     - `DEIXOU_DE_VALER`: Deixou de valer
+         * @enum {string}
+         */
+        readonly SituacaoDoParecerNoCalculoCodigo: SituacaoDoParecerNoCalculoCodigo;
         readonly SituacaoDoPrazoDeEnvio: {
             readonly codigo: components["schemas"]["SituacaoDoPrazoDeEnvioCodigo"];
             readonly rotulo: string;
@@ -11422,6 +11656,21 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoProdutoPrevistoCodigo: SituacaoDoProdutoPrevistoCodigo;
+        readonly SituacaoDosPareceresDto: {
+            /** Format: uuid */
+            readonly produtoId: string;
+            readonly nome: string;
+            readonly situacao: components["schemas"]["SituacaoDaClassificacaoDoItem"];
+            readonly calculo: null | components["schemas"]["CalculoAvaliadoDto"];
+            readonly resultadoPublicado: boolean;
+            readonly aceitaParecer: boolean;
+            readonly motivoDeNaoAceitar: null | components["schemas"]["MotivoDeNaoAceitarParecerDto"];
+            readonly aceitaApontamento: boolean;
+            readonly motivoDeNaoAceitarApontamento: null | components["schemas"]["MotivoDeNaoAceitarApontamentoDto"];
+            readonly totais: null | components["schemas"]["TotaisDosPareceresDto"];
+            readonly gruposDeCausas: readonly components["schemas"]["GrupoDeCausasDto"][];
+            readonly motivos: readonly components["schemas"]["MotivoDoParecerDto"][];
+        };
         readonly SituacaoInscricao: {
             readonly codigo: components["schemas"]["SituacaoInscricaoCodigo"];
             readonly rotulo: string;
@@ -11889,6 +12138,16 @@ export interface components {
             /** Format: int32 */
             readonly cursosInterrompidosPorEmpate: number;
         };
+        readonly TotaisDosPareceresDto: {
+            /** Format: int32 */
+            readonly inscricoes: number;
+            /** Format: int32 */
+            readonly comParecerQueVale: number;
+            /** Format: int32 */
+            readonly semParecer: number;
+            /** Format: int32 */
+            readonly parecerDeixouDeValer: number;
+        };
         readonly TurnoDaOfertaDto: {
             readonly codigo: string;
             readonly rotulo: string;
@@ -12296,6 +12555,111 @@ export interface operations {
                 };
             };
             /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado: releia o estado do processo e envie de novo. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ApontarErroNaClassificacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ApontarErroNaClassificacaoRequest"];
+                readonly "text/json": components["schemas"]["ApontarErroNaClassificacaoRequest"];
+                readonly "application/*+json": components["schemas"]["ApontarErroNaClassificacaoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.apontamento-da-classificacao.v1+json": components["schemas"]["ReciboDoApontamentoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo passa de 16 KiB (uniplus.requisicao.corpo_acima_do_limite). */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
             readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -14681,6 +15045,525 @@ export interface operations {
                 headers: {
                     /** @description Segundos que faltam para o período do limite terminar e a pessoa poder consultar de novo. */
                     readonly "Retry-After"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterSituacaoDosPareceresDaClassificacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.situacao-dos-pareceres-da-classificacao.v1+json": readonly components["schemas"]["SituacaoDosPareceresDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarPareceresDaClassificacao: {
+        readonly parameters: {
+            readonly query?: {
+                readonly calculoId?: string;
+                readonly sentido?: components["schemas"]["SentidoDoMotivoCodigo"];
+                readonly situacaoDoParecer?: components["schemas"]["FiltroPelaSituacaoDoParecerCodigo"];
+                readonly grupoDeCausas?: string;
+                readonly include_total?: boolean;
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdPareceresDaClassificacaoGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    /** @description Total de registros que atendem à consulta — filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu `include_total=true`; ausente nas demais (ADR-0026). */
+                    readonly "X-Total-Count"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.inscricao-com-parecer-da-classificacao.v1+json": readonly components["schemas"]["InscricaoComParecerDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly EmitirPareceresDaClassificacao: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["EmitirPareceresDaClassificacaoRequest"];
+                readonly "text/json": components["schemas"]["EmitirPareceresDaClassificacaoRequest"];
+                readonly "application/*+json": components["schemas"]["EmitirPareceresDaClassificacaoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.parecer-da-classificacao.v1+json": components["schemas"]["ReciboDosPareceresDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarIdentificadoresDosPareceresDaClassificacao: {
+        readonly parameters: {
+            readonly query?: {
+                readonly calculoId?: string;
+                readonly sentido?: components["schemas"]["SentidoDoMotivoCodigo"];
+                readonly situacaoDoParecer?: components["schemas"]["FiltroPelaSituacaoDoParecerCodigo"];
+                readonly grupoDeCausas?: string;
+                readonly include_total?: boolean;
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdPareceresDaClassificacaoIdentificadoresGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    /** @description Total de registros que atendem à consulta — filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu `include_total=true`; ausente nas demais (ADR-0026). */
+                    readonly "X-Total-Count"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.identificador-da-inscricao-com-parecer.v1+json": readonly components["schemas"]["IdentificadorDaInscricaoAvaliadaDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RelerParecerDaClassificacao: {
+        readonly parameters: {
+            readonly query?: {
+                readonly calculoId?: string;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly bancaId: string;
+                readonly inscricaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.parecer-da-classificacao.v1+json": components["schemas"]["ParecerRelidoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
                     readonly [name: string]: unknown;
                 };
                 content: {
@@ -28611,6 +29494,14 @@ export enum PathsApiSelecaoCertamesGetParametersQueryDirection {
     next = "next",
     prev = "prev"
 }
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdPareceresDaClassificacaoGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancasBancaIdPareceresDaClassificacaoIdentificadoresGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
 export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdConvocacoesDaAnaliseConsultaPostParametersQueryDirection {
     next = "next",
     prev = "prev"
@@ -29005,6 +29896,12 @@ export enum ExibicaoDoValorDoItemCodigo {
     MOEDA = "MOEDA",
     SITUACAO = "SITUACAO"
 }
+export enum FiltroPelaSituacaoDoParecerCodigo {
+    PENDENTE = "PENDENTE",
+    SEM_PARECER = "SEM_PARECER",
+    DEIXOU_DE_VALER = "DEIXOU_DE_VALER",
+    VALE = "VALE"
+}
 export enum FinalidadeDoDocumentoCodigo {
     DOCUMENTO_DO_EDITAL = "DOCUMENTO_DO_EDITAL",
     ANEXO_DO_EDITAL = "ANEXO_DO_EDITAL",
@@ -29138,6 +30035,9 @@ export enum MotivoDasInscricoesFechadasCodigo {
     PERIODO_NAO_INICIADO = "PERIODO_NAO_INICIADO",
     PROCESSO_SEM_INSCRICAO = "PROCESSO_SEM_INSCRICAO",
     PERIODO_NAO_CONFIRMADO = "PERIODO_NAO_CONFIRMADO"
+}
+export enum MotivoDeOParecerNaoValerCodigo {
+    CALCULO_REFEITO = "CALCULO_REFEITO"
 }
 export enum NaturezaDaCorrecaoCodigo {
     RETIFICACAO = "RETIFICACAO",
@@ -29338,6 +30238,10 @@ export enum SituacaoDoDocumentoCodigo {
 export enum SituacaoDoParecerNaApuracaoCodigo {
     SEM_PARECER = "SEM_PARECER",
     COM_PARECER = "COM_PARECER"
+}
+export enum SituacaoDoParecerNoCalculoCodigo {
+    VALE = "VALE",
+    DEIXOU_DE_VALER = "DEIXOU_DE_VALER"
 }
 export enum SituacaoDoPrazoDeEnvioCodigo {
     NAO_ABERTO = "NAO_ABERTO",

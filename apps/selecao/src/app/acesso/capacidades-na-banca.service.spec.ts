@@ -28,6 +28,8 @@ const DTO: CapacidadesNaBancaDto = {
   decidirHomologacao: false,
   bancasDeHomologacao: [],
   bancasDeAvaliacao: [],
+  emitirParecerDaClassificacao: false,
+  bancasDaClassificacao: [],
 };
 
 const ok = (data: CapacidadesNaBancaDto): ApiResult<CapacidadesNaBancaDto> =>

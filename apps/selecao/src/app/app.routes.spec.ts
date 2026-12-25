@@ -71,6 +71,8 @@ const NENHUMA_CAPACIDADE: CapacidadesNaBancaDto = {
   decidirHomologacao: false,
   bancasDeHomologacao: [],
   bancasDeAvaliacao: [],
+  emitirParecerDaClassificacao: false,
+  bancasDaClassificacao: [],
 };
 const obterCapacidades = vi.fn();
 

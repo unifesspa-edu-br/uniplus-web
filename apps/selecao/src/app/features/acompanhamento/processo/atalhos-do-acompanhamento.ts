@@ -1,5 +1,5 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
-import type { BancaDeAvaliacaoDto, BancaDeHomologacaoDto } from '@uniplus/shared-data/selecao';
+import type { BancaDeAvaliacaoDto, BancaParaEmitirParecerDto } from '@uniplus/shared-data/selecao';
 
 import {
   bancasDaAnalise,
@@ -37,7 +37,7 @@ export interface PermissoesDosAtalhos {
   /** Gera o envio ou importa o retorno do INEP pela banca em que está designada. */
   readonly notasDoEnem: boolean;
   readonly conflitosDoInep: boolean;
-  readonly decisoesDaHomologacao: readonly BancaDeHomologacaoDto[];
+  readonly decisoesDaHomologacao: readonly BancaParaEmitirParecerDto[];
   readonly analisesDocumentais: readonly BancaDeAvaliacaoDto[];
 }
 
@@ -55,14 +55,14 @@ export function atalhosDasBancasDaPessoa(
   };
 }
 
-function atalhoDaDecisao(base: string[], banca: BancaDeHomologacaoDto, multiplas: boolean) {
+function atalhoDaDecisao(base: string[], banca: BancaParaEmitirParecerDto, multiplas: boolean) {
   return {
     rotulo: `Decisão das inscrições${multiplas ? ` — ${banca.nome}` : ''}`,
     destino: [...base, 'fases', banca.faseId, 'bancas', banca.bancaId, 'decisao-da-homologacao'],
   };
 }
 
-function atalhosDasDecisoes(base: string[], bancas: readonly BancaDeHomologacaoDto[]) {
+function atalhosDasDecisoes(base: string[], bancas: readonly BancaParaEmitirParecerDto[]) {
   return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
 }
 
