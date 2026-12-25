@@ -4,8 +4,14 @@ import { AlertComponent } from '@uniplus/shared-ui/components';
 import { BancaDoProcessoComponent } from '../banca-do-processo.component';
 import type { AnaliseDasBancas, BancaDaAnalise } from './analise-das-bancas';
 import { DadosDaBancaComponent } from './dados-da-banca.component';
+import { periodoPorExtenso } from './periodo-do-cronograma';
 import { RegrasDoEditalComponent } from './regras-do-edital.component';
-import { TEXTO_DE_UMA_SO_BANCA, TEXTO_SEM_BANCA, TEXTO_SEM_REGRAS } from './textos-do-cadastro';
+import {
+  TEXTO_DE_UMA_SO_BANCA,
+  TEXTO_DO_LIMITE_DO_CRONOGRAMA,
+  TEXTO_SEM_BANCA,
+  TEXTO_SEM_REGRAS,
+} from './textos-do-cadastro';
 
 /**
  * O painel de uma análise: as regras do edital, só para leitura, e as bancas que a unidade cadastrou,
@@ -33,6 +39,8 @@ export class AnaliseDasBancasComponent {
   protected readonly textoDasRegrasAusentes = TEXTO_SEM_REGRAS;
   protected readonly textoSemBanca = TEXTO_SEM_BANCA;
   protected readonly textoDeUmaSoBanca = TEXTO_DE_UMA_SO_BANCA;
+  protected readonly textoDoLimite = TEXTO_DO_LIMITE_DO_CRONOGRAMA;
+  protected readonly porExtenso = periodoPorExtenso;
 
   readonly cadastrar = output<void>();
   readonly definirDuracao = output<void>();

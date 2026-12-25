@@ -176,6 +176,50 @@ describe('BancaDialogComponent', () => {
     expect(textoDe(fixture)).toContain('O que você digitou aqui não será mantido.');
   });
 
+  it('associa ao período o aviso de que ele ficou fora do cronograma', async () => {
+    const faixa = { iniciaEm: '2027-02-10T12:00:00Z', terminaEm: '2027-02-10T16:00:00Z' };
+    const periodos = [{ numeroDaChamada: 1, ...faixa }];
+    await abrir({ ...BANCA, dados: { ...BANCA.dados, periodosDeTrabalho: periodos } }, true);
+    fixture.componentRef.setInput('cronograma', { inicio: null, fim: '2027-01-29T21:00:00Z' });
+    await assentar(fixture);
+
+    const linha = fixture.nativeElement.querySelector('.periodos__item') as HTMLElement;
+    const aviso = linha.querySelector('[role="status"] p') as HTMLElement;
+    expect(aviso.textContent).toContain(
+      'Fora do período permitido pelo cronograma: até 29/01/2027',
+    );
+    expect(linha.getAttribute('aria-describedby')).toBe(aviso.id);
+  });
+
+  it('marca o período que a API recusou, e não os outros', async () => {
+    const faixa = { iniciaEm: '2027-02-10T12:00:00Z', terminaEm: '2027-02-10T16:00:00Z' };
+    const periodos = [{ numeroDaChamada: 1, ...faixa }];
+    await abrir({ ...BANCA, dados: { ...BANCA.dados, periodosDeTrabalho: periodos } }, true);
+    await clicar(fixture, 'Salvar');
+    const mensagem = 'O período está fora do cronograma.';
+    const code = `${PREFIXO}periodo_de_trabalho_fora_do_cronograma`;
+    http.expectOne(ALTERAR).flush(
+      {
+        type: 'about:blank',
+        title: 'Período inválido',
+        status: 422,
+        code,
+        traceId: '00',
+        errors: [{ field: 'periodosDeTrabalho[0]', code, message: mensagem }],
+      },
+      {
+        status: 422,
+        statusText: 'Unprocessable Entity',
+        headers: { 'content-type': 'application/problem+json' },
+      },
+    );
+    await assentar(fixture);
+
+    const linhas = fixture.nativeElement.querySelectorAll('.periodos__item');
+    expect(linhas[0].querySelector('.field__error')?.textContent).toBe(mensagem);
+    expect(linhas[0].getAttribute('aria-describedby')).toContain('-recusa-0');
+  });
+
   it('põe o foco no período adicionado e volta ao botão de adicionar ao remover', async () => {
     await abrir();
     document.body.appendChild(fixture.nativeElement);

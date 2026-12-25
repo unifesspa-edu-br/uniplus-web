@@ -36,6 +36,8 @@ import {
 import { EnviosDasBancas } from '../envios-das-bancas';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import { envioDaAlteracao, envioDeOutraBanca } from './envio-do-cadastro';
+import { SEM_PERIODO, type PeriodoDoCronograma } from './periodo-do-cronograma';
+import { recusasDosPeriodos, type RecusasDosPeriodos } from './recusas-dos-periodos';
 import {
   dadosDoFormulario,
   novoFormularioDaBanca,
@@ -98,6 +100,7 @@ export class BancaDialogComponent {
   readonly banca = input.required<BancaParaAlterar | null>();
   /** As bancas da análise, de onde a banca nova pode trazer os integrantes. */
   readonly origens = input<readonly OrigemDosIntegrantes[]>([]);
+  readonly cronograma = input<PeriodoDoCronograma>(SEM_PERIODO);
   readonly aberto = model(false);
   /** As bancas podem ter mudado: quem as mostra deve lê-las de novo. */
   readonly atualizar = output<void>();
@@ -115,6 +118,7 @@ export class BancaDialogComponent {
   protected readonly copiarDe = new FormControl('', { nonNullable: true });
   protected readonly periodos = signal<readonly FormularioDoPeriodo[]>([]);
   protected readonly conferido = signal(false);
+  protected readonly recusados = signal<RecusasDosPeriodos>(new Map());
   protected readonly idDoCorpo = `sel-banca-dialog-${++semente}`;
   protected readonly ajudaDoNome = AJUDA_DO_NOME;
   protected readonly ajudaDoLocal = AJUDA_DO_LOCAL;
@@ -213,12 +217,15 @@ export class BancaDialogComponent {
 
   private async enviar(): Promise<void> {
     const envio = this.envioAtual();
+    const enviados = this.periodos();
+    this.recusados.set(new Map());
     const aceito = await envio.enviar(() => this.digitados());
     if (this.destroyRef.destroyed || this.pedido() !== envio.pedido) return;
     if (aceito) {
       this.concluir();
       return;
     }
+    this.recusados.set(recusasDosPeriodos(envio.pedido.envio.recusa()?.problema, enviados));
     this.atualizar.emit();
     levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
@@ -242,6 +249,7 @@ export class BancaDialogComponent {
   private preencher(dados: BancaParaAlterar['dados'] | undefined): void {
     preencherFormulario(this.formulario, this.organizadaEmChamadas(), dados);
     this.periodos.set([...this.formulario.controls.periodos.controls]);
+    this.recusados.set(new Map());
     this.conferido.set(false);
   }
 

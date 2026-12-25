@@ -1,4 +1,5 @@
 import type { BancaDoProcesso } from '../bancas-do-processo';
+import type { PeriodoDoCronograma } from './periodo-do-cronograma';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import type { RegraDoEdital } from './descricao-das-regras';
 
@@ -36,6 +37,7 @@ export interface AnaliseDasBancas {
   /** Nula na análise sem entrevista. */
   readonly entrevista: EntrevistaDaAnalise | null;
   readonly unidade: string;
+  readonly periodo: PeriodoDoCronograma;
   readonly aceitaOutraBanca: boolean;
   readonly faltaSegundaBanca: boolean;
 }

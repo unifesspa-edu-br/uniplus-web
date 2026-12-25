@@ -41,6 +41,7 @@ export const ANALISE: AnaliseDasBancas = {
   bancas: [BANCA],
   podeAlterar: true,
   unidade: 'CEPS — Centro de Processos Seletivos',
+  periodo: { inicio: null, fim: null },
   aceitaOutraBanca: true,
   entrevista: null,
   faltaSegundaBanca: false,
