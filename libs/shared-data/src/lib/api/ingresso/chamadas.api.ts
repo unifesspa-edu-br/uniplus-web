@@ -2,7 +2,6 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
-import type { ComAvisosSobreAsBancas } from './avisos-sobre-as-bancas.contrato';
 import { rotaDasChamadas, type FaseDeChamadas } from './chamadas.request';
 import type { components } from './schema';
 import { INGRESSO_BASE_PATH } from './tokens';
@@ -10,19 +9,9 @@ import { INGRESSO_BASE_PATH } from './tokens';
 export type PedidoDeProrrogacao = components['schemas']['ProrrogarChamadaRequest'];
 export type ChamadaProrrogadaDto = components['schemas']['ChamadaProrrogadaDto'];
 /** O ato de convocação que sai junto com a chamada. O tipo do ato vem do edital. */
-export interface AtoDaChamadaDoPedido {
-  readonly numero: string | null;
-  readonly dataDoAto: string;
-  readonly assinante: string;
-  readonly documentoPrincipalId: string;
-  readonly anexos?: readonly { readonly documentoId: string; readonly nome: string }[];
-}
-
-export type PedidoDeChamada = components['schemas']['PublicarChamadaRequest'] & {
-  readonly ato: AtoDaChamadaDoPedido;
-};
-export type ChamadaPublicadaDto = components['schemas']['ChamadaPublicadaDto'] &
-  ComAvisosSobreAsBancas;
+export type AtoDaChamadaDoPedido = components['schemas']['AtoDaChamadaRequest'];
+export type PedidoDeChamada = components['schemas']['PublicarChamadaRequest'];
+export type ChamadaPublicadaDto = components['schemas']['ChamadaPublicadaDto'];
 
 /** Comandos sobre as chamadas publicadas. Todos levam no contexto a chave de idempotência. */
 @Injectable({ providedIn: 'root' })

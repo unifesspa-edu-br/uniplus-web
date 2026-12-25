@@ -5,7 +5,6 @@ import {
   type JanelaDaPagina,
   comRecusaDePermissaoTratadaNaChamada,
 } from '@uniplus/shared-core/http';
-import type { ComAvisosSobreAsBancas } from './avisos-sobre-as-bancas.contrato';
 import type { components } from './schema';
 
 export type ChamadaDto = components['schemas']['ChamadaDto'];
@@ -13,8 +12,7 @@ export type ChamadaDetalhadaDto = components['schemas']['ChamadaDetalhadaDto'];
 export type AdiamentoDaChamadaDto = components['schemas']['AdiamentoDaChamadaDto'];
 export type ConvocacaoDaChamadaDto = components['schemas']['ConvocacaoDaChamadaDto'];
 
-export type PropostaDaChamadaDto = components['schemas']['PropostaDaChamadaDto'] &
-  ComAvisosSobreAsBancas;
+export type PropostaDaChamadaDto = components['schemas']['PropostaDaChamadaDto'];
 export type CursoDaPropostaDto = components['schemas']['CursoDaPropostaDto'];
 export type ConvocadosDaPropostaDto = components['schemas']['ConvocadosDaPropostaDto'];
 export type ConvocadoDaPropostaDto = components['schemas']['ConvocadoDaPropostaDto'];
