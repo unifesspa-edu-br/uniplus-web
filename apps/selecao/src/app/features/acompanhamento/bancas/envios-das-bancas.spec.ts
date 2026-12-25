@@ -34,19 +34,13 @@ describe('EnviosDasBancas', () => {
   it('mantém o mesmo registro para a mesma banca e separa outras bancas', async () => {
     const primeira = envios.daBanca(LOCAL_DA_FASE);
     const outra = envios.daBanca({ ...LOCAL_DA_FASE, bancaId: 'outra' });
-    await primeira.confirmacao.enviar(
-      { pedido: { numeroDaPortaria: '123' }, emMontagem: 1 },
-      null,
-      () => of(falha),
-    );
+    await primeira.confirmacao.enviar({ emMontagem: 1 }, null, () => of(falha));
     expect(envios.daBanca(LOCAL_DA_FASE)).toBe(primeira);
     expect(outra.confirmacao.retido()).toBeNull();
   });
   it('descarta pedidos ao mudar de processo', async () => {
     const pedido = envios.daBanca(LOCAL_DA_FASE).confirmacao;
-    await pedido.enviar({ pedido: { numeroDaPortaria: '123' }, emMontagem: 1 }, null, () =>
-      of(falha),
-    );
+    await pedido.enviar({ emMontagem: 1 }, null, () => of(falha));
     envios.daBanca({ ...LOCAL_DA_FASE, processoId: 'outro' });
     expect(envios.daBanca(LOCAL_DA_FASE).confirmacao).not.toBe(pedido);
   });
@@ -74,11 +68,7 @@ describe('EnviosDasBancas', () => {
   });
   it('descarta o pedido anterior quando o efeito observa a troca de pessoa', async () => {
     const anterior = envios.daBanca(LOCAL_DA_FASE);
-    await anterior.confirmacao.enviar(
-      { pedido: { numeroDaPortaria: '123' }, emMontagem: 1 },
-      null,
-      () => of(falha),
-    );
+    await anterior.confirmacao.enviar({ emMontagem: 1 }, null, () => of(falha));
     sessao.set({ pessoa: 'outra', token: 'novo' });
     TestBed.tick();
     const atual = envios.daBanca(LOCAL_DA_FASE);
@@ -90,7 +80,7 @@ describe('EnviosDasBancas', () => {
     const pedido = envios.daBanca(LOCAL_DA_FASE).confirmacao;
     const chaves: (string | null)[] = [];
     const enviar = () =>
-      pedido.enviar({ pedido: { numeroDaPortaria: '123' }, emMontagem: 1 }, null, (contexto) => {
+      pedido.enviar({ emMontagem: 1 }, null, (contexto) => {
         chaves.push(contexto.get(IDEMPOTENCY_KEY_TOKEN));
         return of(falha);
       });

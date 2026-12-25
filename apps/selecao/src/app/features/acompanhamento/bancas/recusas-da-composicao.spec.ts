@@ -15,7 +15,7 @@ function problema(parcial: Partial<ProblemDetails>): ProblemDetails {
     type: 'about:blank',
     title: 'Título da API',
     status: 422,
-    code: 'uniplus.selecao.banca.portaria_invalida',
+    code: 'uniplus.selecao.banca.vigencia_invalida',
     traceId: '',
     ...parcial,
   };
@@ -40,7 +40,7 @@ describe('TEXTOS_DAS_RECUSAS_DA_COMPOSICAO', () => {
 describe('mensagensDaRecusaDaComposicao', () => {
   it('usa o texto próprio do código da recusa', () => {
     expect(mensagensDaRecusaDaComposicao(problema({}))).toEqual([
-      TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['portaria_invalida'],
+      TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['vigencia_invalida'],
     ]);
   });
 
@@ -75,12 +75,12 @@ describe('mensagensDaRecusaDaComposicao', () => {
 });
 
 describe('recusaVista', () => {
-  const campos = { portaria_invalida: 'portaria' };
+  const campos = { vigencia_invalida: 'vigenteAte' };
 
   it('marca o campo com o texto da causa dele e lista todas as causas, com código, no aviso', () => {
     const recusa = problema({
       errors: [
-        { code: 'uniplus.selecao.banca.portaria_invalida', message: 'a' },
+        { code: 'uniplus.selecao.banca.vigencia_invalida', message: 'a' },
         { code: 'uniplus.selecao.banca.configuracao_nao_publicada', message: 'b' },
       ],
     });
@@ -88,12 +88,12 @@ describe('recusaVista', () => {
     const vista = recusaVista({ problema: recusa, incerta: false }, campos);
 
     expect(vista.campos).toEqual({
-      portaria: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['portaria_invalida'],
+      vigenteAte: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['vigencia_invalida'],
     });
     expect(vista.gerais).toEqual([
       {
-        codigo: 'uniplus.selecao.banca.portaria_invalida',
-        mensagem: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['portaria_invalida'],
+        codigo: 'uniplus.selecao.banca.vigencia_invalida',
+        mensagem: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['vigencia_invalida'],
         pagina: null,
       },
       {

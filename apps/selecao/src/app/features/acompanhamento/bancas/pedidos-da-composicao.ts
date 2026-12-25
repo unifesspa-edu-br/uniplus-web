@@ -1,7 +1,6 @@
 import type {
   ContaEncontradaDto,
   FuncaoNaBancaCodigo,
-  PedidoDeConfirmacaoDaComposicao,
   PedidoDeIntegrante,
   PedidoDeSubstituicao,
   TitularidadeNaBancaCodigo,
@@ -37,10 +36,6 @@ export function pedidoDeIntegrante(
     vigenteDe: instanteDoCampo(dados.vigenteDe),
     vigenteAte: dados.vigenteAte.trim() === '' ? null : instanteDoCampo(dados.vigenteAte),
   };
-}
-
-export function pedidoDeConfirmacao(numeroDaPortaria: string): PedidoDeConfirmacaoDaComposicao {
-  return { numeroDaPortaria: numeroDaPortaria.trim() };
 }
 
 /** O que a pessoa preenche ao registrar a substituição de um titular. */

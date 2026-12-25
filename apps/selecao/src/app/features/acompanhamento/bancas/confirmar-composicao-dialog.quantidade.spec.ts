@@ -7,7 +7,6 @@ import {
   LOCAL_DA_FASE,
   assentar,
   clicar,
-  escrever,
   provedoresDosDialogos,
   recusar,
   textoDe,
@@ -25,7 +24,6 @@ it('conserva a quantidade após recriação durante envio', async () => {
     return fixture;
   };
   const primeira = await criar();
-  await escrever(primeira, 'Número da portaria', 'Portaria 12/2027');
   await clicar(primeira, 'Confirmar composição');
   const pedido = http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/designacoes/confirmacao`);
   primeira.destroy();

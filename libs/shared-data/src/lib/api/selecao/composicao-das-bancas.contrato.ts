@@ -10,8 +10,6 @@ export type ComposicaoDaBancaDto = components['schemas']['ComposicaoDaBancaDto']
 export type DesignacaoDaComposicaoDto = components['schemas']['DesignacaoDaComposicaoDto'];
 export type SubstituicaoNaBancaDto = components['schemas']['SubstituicaoNaBancaDto'];
 export type PedidoDeIntegrante = components['schemas']['PedidoDeIntegrante'];
-export type PedidoDeConfirmacaoDaComposicao =
-  components['schemas']['PedidoDeConfirmacaoDaComposicao'];
 export type PedidoDeSubstituicao = components['schemas']['PedidoDeSubstituicao'];
 export type PedidoDeSuplenteDaPortaria = components['schemas']['PedidoDeSuplenteDaPortaria'];
 

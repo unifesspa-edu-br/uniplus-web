@@ -8,9 +8,7 @@ import {
   LOCAL_DA_FASE,
   assentar,
   clicar,
-  escrever,
   provedoresDosDialogos,
-  recusar,
   textoDe,
 } from './dialogos.testing';
 
@@ -39,17 +37,18 @@ describe('ConfirmarComposicaoDialogComponent', () => {
   it('diz quantas pessoas passam a valer, no singular e no plural', async () => {
     await montar(2);
     expect(textoDe(fixture)).toContain(
-      'As 2 pessoas em montagem passam a valer com esta portaria.',
+      'As 2 pessoas em montagem passam a valer, cada uma pela portaria em que consta.',
     );
 
     fixture.componentRef.setInput('emMontagem', 1);
     await assentar(fixture);
-    expect(textoDe(fixture)).toContain('A pessoa em montagem passa a valer com esta portaria.');
+    expect(textoDe(fixture)).toContain(
+      'A pessoa em montagem passa a valer, pela portaria em que consta.',
+    );
   });
 
-  it('confirma com a portaria sem os espaços das pontas e a chave de idempotência, e fecha', async () => {
+  it('confirma sem corpo, com a chave de idempotência, e fecha', async () => {
     await montar();
-    await escrever(fixture, 'Número da portaria', ' Portaria 12/2027 ');
 
     await clicar(fixture, 'Confirmar composição');
     const req = http.expectOne(ROTA);
@@ -58,32 +57,40 @@ describe('ConfirmarComposicaoDialogComponent', () => {
 
     expect(req.request.method).toBe('POST');
     expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
-    expect(req.request.body).toEqual({ numeroDaPortaria: 'Portaria 12/2027' });
+    expect(req.request.body).toBeNull();
     expect(fixture.componentInstance.aberto()).toBe(false);
     expect(atualizacoes).toBe(1);
   });
 
-  it('não envia sem a portaria e diz o que falta junto do campo', async () => {
+  it('mostra todas as recusas no aviso do diálogo, inclusive a da pessoa sem portaria', async () => {
     await montar();
 
     await clicar(fixture, 'Confirmar composição');
-
-    http.expectNone(ROTA);
-    expect(textoDe(fixture)).toContain('Informe o número da portaria.');
-  });
-
-  it('põe junto do campo a recusa da portaria e as demais no aviso do diálogo', async () => {
-    await montar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
-
-    await clicar(fixture, 'Confirmar composição');
-    recusar(http.expectOne(ROTA), 422, [
-      'uniplus.selecao.banca.portaria_invalida',
-      'uniplus.selecao.banca.titulares_fora_do_declarado',
-    ]);
+    const pedido = http.expectOne(ROTA);
+    pedido.flush(
+      {
+        type: 'about:blank',
+        title: 'Recusa',
+        status: 422,
+        code: 'uniplus.selecao.portaria.designacao_sem_portaria',
+        traceId: '',
+        errors: [
+          {
+            code: 'uniplus.selecao.portaria.designacao_sem_portaria',
+            message: 'Exclua a pessoa e inclua de novo.',
+          },
+          { code: 'uniplus.selecao.banca.titulares_fora_do_declarado', message: 'a' },
+        ],
+      },
+      {
+        status: 422,
+        statusText: 'Recusa',
+        headers: { 'content-type': 'application/problem+json' },
+      },
+    );
     await assentar(fixture);
 
-    expect(textoDe(fixture)).toContain('Informe o número completo da portaria, com 1 a 60');
+    expect(textoDe(fixture)).toContain('Exclua a pessoa e inclua de novo.');
     expect(textoDe(fixture)).toContain('A quantidade de titulares não é a que a banca declara.');
     expect(fixture.componentInstance.aberto()).toBe(true);
     expect(atualizacoes).toBe(1);

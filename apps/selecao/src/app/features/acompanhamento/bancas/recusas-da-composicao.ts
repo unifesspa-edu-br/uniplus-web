@@ -4,7 +4,7 @@ import {
   recusaVista as distribuirRecusa,
   type RecusaVista,
 } from '@uniplus/shared-ui/components';
-import { LIMITE_DA_PORTARIA, LIMITE_DO_MOTIVO } from './situacao-da-composicao';
+import { LIMITE_DO_MOTIVO } from './situacao-da-composicao';
 export { erroDoCampo, type RecusaVista } from '@uniplus/shared-ui/components';
 
 /** Dito pela API e também ao conferir o campo antes de enviar. */
@@ -70,7 +70,6 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
     'A banca foi alterada por outra pessoa enquanto você trabalhava. Atualize a composição e repita a operação se ela ainda for necessária.',
   configuracao_nao_publicada:
     'A banca não consta na configuração publicada do processo. Publique o processo com a banca declarada, ou aguarde a retificação que a inclui, e tente de novo.',
-  portaria_invalida: `Informe o número completo da portaria, com 1 a ${LIMITE_DA_PORTARIA} caracteres.`,
   sem_designacao_em_montagem:
     'Não há ninguém em montagem para confirmar. Inclua as pessoas que faltam e confirme de novo.',
   titulares_fora_do_declarado:
@@ -92,7 +91,10 @@ export const TEXTO_DO_ENVIO_SEM_RESPOSTA =
 export const TEXTO_DA_RESPOSTA_INCERTA =
   'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a composição da banca.';
 
-const TABELA = { prefixos: ['uniplus.selecao.banca.'], textos: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO };
+const TABELA = {
+  prefixos: ['uniplus.selecao.portaria.', 'uniplus.selecao.banca.'],
+  textos: TEXTOS_DAS_RECUSAS_DA_COMPOSICAO,
+};
 
 export function mensagensDaRecusaDaComposicao(problema: ProblemDetails): readonly string[] {
   return mensagensDasRecusas(problema, TABELA);

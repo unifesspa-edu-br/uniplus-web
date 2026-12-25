@@ -15,7 +15,6 @@ import {
   provedoresDaBanca,
   assentar,
   clicar,
-  escrever,
   provedoresDosDialogos,
   recusar,
   textoDe,
@@ -38,11 +37,10 @@ describe('Confirmação sem resposta', () => {
 
   afterEach(() => http.verify());
 
-  it('recupera a portaria e repete o mesmo pedido e chave após recriação', async () => {
+  it('repete o mesmo pedido e chave após recriação', async () => {
     TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
     http = TestBed.inject(HttpTestingController);
     await criar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const primeiro = http.expectOne(ROTA);
     expect(primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
@@ -52,9 +50,6 @@ describe('Confirmação sem resposta', () => {
     await criar();
     fixture.componentRef.setInput('emMontagem', 1);
     await assentar(fixture);
-    const campo = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    expect(campo.value).toBe('Portaria 12/2027');
-    expect(campo.matches(':disabled')).toBe(true);
     expect(textoDe(fixture)).toContain('As 2 pessoas em montagem');
     expect(textoDe(fixture)).toContain('Este é o envio anterior');
     await clicar(fixture, 'Repetir envio');
@@ -67,11 +62,10 @@ describe('Confirmação sem resposta', () => {
     await assentar(fixture);
   });
 
-  it('preserva a portaria ao fechar e abrir, e libera após sucesso', async () => {
+  it('preserva o envio ao fechar e abrir, e libera após sucesso', async () => {
     TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
     http = TestBed.inject(HttpTestingController);
     await criar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const primeiro = http.expectOne(ROTA);
     expect(primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
@@ -92,7 +86,6 @@ describe('Confirmação sem resposta', () => {
     fixture.componentInstance.aberto.set(true);
     await assentar(fixture);
     expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const seguinte = http.expectOne(ROTA);
     expect(seguinte.request.context.get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(
@@ -106,7 +99,6 @@ describe('Confirmação sem resposta', () => {
     TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
     http = TestBed.inject(HttpTestingController);
     await criar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const primeiro = http.expectOne(ROTA);
     expect(primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
@@ -118,13 +110,12 @@ describe('Confirmação sem resposta', () => {
     expect(repetido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
       primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
     );
-    recusar(repetido, 422, ['uniplus.selecao.banca.portaria_invalida']);
+    recusar(repetido, 422, ['uniplus.selecao.banca.titulares_fora_do_declarado']);
     await assentar(fixture);
     expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const seguinte = http.expectOne(ROTA);
-    expect(seguinte.request.body).toEqual({ numeroDaPortaria: 'Portaria 12/2027' });
+    expect(seguinte.request.body).toBeNull();
     expect(seguinte.request.context.get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(
       primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
     );
@@ -140,7 +131,6 @@ describe('Confirmação sem resposta', () => {
     const componente = fixture.componentInstance;
     const notificar = vi.spyOn(TestBed.inject(NotificationService), 'success');
     componente.atualizar.subscribe(() => atualizacoes++);
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const pedido = http.expectOne(ROTA);
     fixture.destroy();
@@ -157,7 +147,6 @@ describe('Confirmação sem resposta', () => {
     http = TestBed.inject(HttpTestingController);
     const notificar = vi.spyOn(TestBed.inject(NotificationService), 'success');
     await criar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const primeiro = http.expectOne(ROTA);
     expect(primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
@@ -177,7 +166,6 @@ describe('Confirmação sem resposta', () => {
     TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
     http = TestBed.inject(HttpTestingController);
     await criar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const primeiro = http.expectOne(ROTA);
     expect(primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
@@ -200,21 +188,15 @@ describe('Confirmação sem resposta', () => {
     TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
     http = TestBed.inject(HttpTestingController);
     await criar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const primeiro = http.expectOne(ROTA);
     recusar(primeiro, 503);
     await assentar(fixture);
     fixture.componentRef.setInput('local', { ...LOCAL_DA_FASE, bancaId: 'outra-banca' });
     await assentar(fixture);
-    const campo = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    expect(campo.value).toBe('');
-    expect(campo.matches(':disabled')).toBe(false);
     expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
     fixture.componentRef.setInput('local', LOCAL_DA_FASE);
     await assentar(fixture);
-    expect(campo.value).toBe('Portaria 12/2027');
-    expect(campo.matches(':disabled')).toBe(true);
     expect(textoDe(fixture)).toContain('Este é o envio anterior');
   });
 
@@ -225,7 +207,6 @@ describe('Confirmação sem resposta', () => {
     const atualizar = vi.fn();
     const notificar = vi.spyOn(TestBed.inject(NotificationService), 'success');
     fixture.componentInstance.atualizar.subscribe(atualizar);
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const pedido = http.expectOne(ROTA);
     fixture.componentRef.setInput('local', { ...LOCAL_DA_FASE, bancaId: 'outra-banca' });
@@ -241,7 +222,6 @@ describe('Confirmação sem resposta', () => {
     TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
     http = TestBed.inject(HttpTestingController);
     await criar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     const primeiro = http.expectOne(ROTA);
     expect(primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
@@ -291,7 +271,6 @@ describe('Confirmação durante a releitura da banca', () => {
   async function iniciar(): Promise<void> {
     fixture = await abrirBanca(http, dados);
     await clicar(fixture, 'Confirmar composição');
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     const dialogo = fixture.nativeElement.querySelector(
       'sel-confirmar-composicao-dialog',
     ) as HTMLElement;

@@ -6,9 +6,9 @@ import {
   LOCAL_DA_FASE,
   assentar,
   clicar,
-  escrever,
   provedoresDosDialogos,
   recusar,
+  textoDe,
 } from './dialogos.testing';
 import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialog.component';
 
@@ -55,7 +55,6 @@ async function enviar(fixture: Dialogo, http: HttpTestingController) {
 
 async function enviando() {
   const contexto = await abrir();
-  await escrever(contexto.fixture, 'Número da portaria', 'Portaria 12/2027');
   const req = await enviar(contexto.fixture, contexto.http);
   return { ...contexto, req };
 }
@@ -95,7 +94,6 @@ describe('Motivos de indisponibilidade na confirmação', () => {
     const { fixture, http } = await abrir();
     const principal = botao(fixture, 'Confirmar composição');
     expect(principal.hasAttribute('aria-describedby')).toBe(false);
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await enviar(fixture, http);
     expect(descricao(principal)).toBe('Aguarde a confirmação da composição terminar.');
     expect(principal.getAttribute('aria-describedby')).toBe(
@@ -103,31 +101,13 @@ describe('Motivos de indisponibilidade na confirmação', () => {
     );
   });
 
-  it('nomeia e descreve o grupo durante o envio', async () => {
-    const { fixture } = await enviando();
-    const grupo = elemento<HTMLFieldSetElement>(fixture, 'fieldset');
-    expect(grupo.getAttribute('role')).not.toBe('none');
-    expect(grupo.querySelector('legend')?.textContent).toBe(
-      'Dados da confirmação da composição da banca',
-    );
-    expect(descricao(grupo)).toBe('Aguarde a confirmação da composição terminar.');
-    expect(grupo.getAttribute('aria-describedby')).toBe(
-      elemento(fixture, '[aria-label="Fechar"]').getAttribute('aria-describedby'),
-    );
-  });
-
-  it('explica a resposta incerta antes do grupo', async () => {
+  it('explica a resposta incerta no diálogo', async () => {
     const { fixture, req } = await enviando();
     recusar(req, 503);
     await assentar(fixture);
-    const grupo = elemento<HTMLFieldSetElement>(fixture, 'fieldset');
-    const aviso = document.getElementById(grupo.getAttribute('aria-describedby') ?? '');
-    expect(grupo.disabled).toBe(true);
-    expect(descricao(grupo)).toBe('Não houve resposta ao envio anterior. Use «Repetir envio».');
-    expect(aviso?.classList.contains('field__hint')).toBe(true);
-    expect(
-      (aviso?.compareDocumentPosition(grupo) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(textoDe(fixture)).toContain(
+      'Não houve resposta ao envio anterior. Use «Repetir envio».',
+    );
   });
 
   it('permite cancelar ou repetir após resposta incerta', async () => {
@@ -166,7 +146,6 @@ describe('Motivos de indisponibilidade na confirmação', () => {
 
   it('preserva o botão principal durante o envio', async () => {
     const { fixture, http } = await abrir();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     const principal = botao(fixture, 'Confirmar composição');
     await enviar(fixture, http);
     expect(botao(fixture, 'Confirmar composição')).toBe(principal);

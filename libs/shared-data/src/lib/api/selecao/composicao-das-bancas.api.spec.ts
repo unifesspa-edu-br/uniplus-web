@@ -214,18 +214,14 @@ describe('ComposicaoDasBancasApi', () => {
     expect(isApiOk(await promise)).toBe(true);
   });
 
-  it('confirmarComposicao() envia a portaria com a chave de idempotência', async () => {
+  it('confirmarComposicao() envia sem corpo, com a chave de idempotência', async () => {
     const promise = firstValueFrom(
-      api.confirmarComposicao(
-        DA_FASE,
-        { numeroDaPortaria: 'Portaria 12/2027' },
-        withIdempotencyKey('chave-confirmar'),
-      ),
+      api.confirmarComposicao(DA_FASE, withIdempotencyKey('chave-confirmar')),
     );
     const req = controller.expectOne(`${RAIZ_DA_FASE}/bancas/${BANCA}/designacoes/confirmacao`);
 
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ numeroDaPortaria: 'Portaria 12/2027' });
+    expect(req.request.body).toBeNull();
     expect(req.request.headers.get('Idempotency-Key')).toBe('chave-confirmar');
     req.flush(null, { status: 204, statusText: 'No Content' });
 

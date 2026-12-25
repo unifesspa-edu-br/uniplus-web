@@ -23,7 +23,7 @@ const falha = apiFailure(
 describe('Identificação dos pedidos da banca', () => {
   it('identifica cada pedido no aviso', async () => {
     const banca = new PedidosDaBanca();
-    const confirmacao = { pedido: { numeroDaPortaria: '123' }, emMontagem: 1 };
+    const confirmacao = { emMontagem: 1 };
     const dados = {
       titularidade: TitularidadeNaBancaCodigo.TITULAR,
       funcao: FuncaoNaBancaCodigo.PRESIDENCIA,
@@ -53,11 +53,11 @@ describe('Identificação dos pedidos da banca', () => {
     await banca.inclusao.enviar(inclusao, null, () => of(falha));
     await banca.revogacao('a').enviar(revogacao, null, () => of(falha));
     await banca.substituicao.enviar(substituicao, null, () => of(falha));
-    expect(identificacaoDaConfirmacao(confirmacao)).toBe('portaria 123');
+    expect(identificacaoDaConfirmacao(confirmacao)).toBe('1 pessoa em montagem');
     expect(identificacaoDaInclusao(inclusao)).toBe('Fernanda Teste, Presidência');
     expect(identificacaoDaRevogacao(revogacao)).toBe('Fernanda Teste');
     expect(identificacaoDaSubstituicao(substituicao)).toBe('Fernanda Teste por Pessoa Teste');
-    expect(banca.confirmacao.aviso()).toContain('(portaria 123)');
+    expect(banca.confirmacao.aviso()).toContain('(1 pessoa em montagem)');
     expect(banca.inclusao.aviso()).toContain('(Fernanda Teste, Presidência)');
     expect(banca.revogacao('a').aviso()).toContain('(Fernanda Teste)');
     expect(banca.substituicao.aviso()).toContain('(Fernanda Teste por Pessoa Teste)');

@@ -26,14 +26,7 @@ import {
   ROTA_DA_BANCA_DA_FASE,
   responderAnalises,
 } from '../bancas/bancas.testing';
-import {
-  assentar,
-  clicar,
-  escrever,
-  recusar,
-  textoDe,
-  LOCAL_DA_FASE,
-} from '../bancas/dialogos.testing';
+import { assentar, clicar, recusar, textoDe, LOCAL_DA_FASE } from '../bancas/dialogos.testing';
 import { EnviosDasBancas } from '../bancas/envios-das-bancas';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 import { bancasDoProcessoDeTeste } from '../bancas/bancas-cadastradas.testing';
@@ -81,7 +74,7 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
   if (!pagina) throw new Error('Página de acompanhamento não encontrada');
   const envios = pagina.injector.get(EnviosDasBancas);
   const pedido = envios.daBanca(LOCAL_DA_FASE).confirmacao;
-  await pedido.enviar({ pedido: { numeroDaPortaria: '123' }, emMontagem: 1 }, null, () =>
+  await pedido.enviar({ emMontagem: 1 }, null, () =>
     of(
       apiFailure(
         { type: '', title: 'Falha', status: 503, code: 'falha', traceId: '' },
@@ -158,7 +151,6 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(harness.fixture);
   await clicar(harness.fixture, 'Confirmar composição');
-  await escrever(harness.fixture, 'Número da portaria', 'Portaria 12/2027');
   const dialogo = harness.fixture.nativeElement.querySelector(
     'sel-confirmar-composicao-dialog',
   ) as HTMLElement;
