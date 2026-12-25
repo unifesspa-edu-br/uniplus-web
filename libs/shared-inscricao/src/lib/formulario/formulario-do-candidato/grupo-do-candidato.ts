@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
@@ -35,7 +36,7 @@ import {
 @Component({
   selector: 'insc-grupo-do-candidato',
   standalone: true,
-  imports: [CampoDoCandidatoComponent],
+  imports: [CampoDoCandidatoComponent, IndisponivelPeloMotivoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <fieldset class="formulario-candidato__grupo" [attr.aria-describedby]="descritoPor()">
@@ -159,7 +160,7 @@ import {
             <button
               type="button"
               class="btn btn--secondary btn--sm"
-              [disabled]="cheio()"
+              [uiIndisponivelPeloMotivo]="cheio() ? id() + '-limites' : null"
               (click)="acrescentar(true)"
             >
               Incluir você na lista
@@ -168,7 +169,7 @@ import {
             <button
               type="button"
               class="btn btn--secondary btn--sm btn--quebrar-linha"
-              [disabled]="cheio()"
+              [uiIndisponivelPeloMotivo]="cheio() ? id() + '-limites' : null"
               (click)="acrescentar(false)"
             >
               {{ grupo().ocorrencias.incluiCandidato ? 'Acrescentar pessoa' : 'Acrescentar' }}
@@ -369,6 +370,7 @@ export class GrupoDoCandidatoComponent {
   }
 
   protected acrescentar(doCandidato: boolean): void {
+    if (this.cheio()) return;
     const nova: OcorrenciaSimulada = {
       id: crypto.randomUUID(),
       respostas: doCandidato ? { [DADO_PARENTESCO]: PROPRIO_CANDIDATO } : {},
