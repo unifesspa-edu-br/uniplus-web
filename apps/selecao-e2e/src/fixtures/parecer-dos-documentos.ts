@@ -140,6 +140,7 @@ function documento({ itemId, nome, formato, integrante }: DocumentoSimulado): It
     exigencia: { id: `exigencia-${itemId}`, nome },
     ...(integrante ? { pessoa } : {}),
     ...ENTREGUE_E_OBRIGATORIO,
+    formatosAceitos: [],
     arquivos: [{ ...arquivo, formato: { codigo: formato, rotulo: formato } }],
   };
 }

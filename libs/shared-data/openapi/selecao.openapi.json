@@ -26058,6 +26058,759 @@
           }
         }
       }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/votos": {
+      "post": {
+        "tags": [
+          "VotacaoDaBanca"
+        ],
+        "operationId": "RegistrarVotoNaAvaliacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "avaliacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Precondi\u00E7\u00E3o de concorr\u00EAncia (RFC 9110 \u00A713.1.1) \u2014 o ETag da revis\u00E3o lida. OBRIGAT\u00D3RIO nesta rota: sem a precondi\u00E7\u00E3o ela responde 428. Compara\u00E7\u00E3o FORTE: uma weak tag (W/\u0022...\u0022) nunca casa, e produz 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarVotoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarVotoRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarVotoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.uniplus.voto-da-avaliacao.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/VotoDaVotacaoRegistradoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/encerramentos": {
+      "post": {
+        "tags": [
+          "VotacaoDaBanca"
+        ],
+        "operationId": "EncerrarVotacaoDaAvaliacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "avaliacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EncerrarVotacaoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EncerrarVotacaoRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/EncerrarVotacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.uniplus.encerramento-da-votacao.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncerramentoDaVotacaoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/pareceres-da-votacao": {
+      "post": {
+        "tags": [
+          "VotacaoDaBanca"
+        ],
+        "operationId": "RegistrarParecerDaVotacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "avaliacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Precondi\u00E7\u00E3o de concorr\u00EAncia (RFC 9110 \u00A713.1.1) \u2014 o ETag da revis\u00E3o lida. OBRIGAT\u00D3RIO nesta rota: sem a precondi\u00E7\u00E3o ela responde 428. Compara\u00E7\u00E3o FORTE: uma weak tag (W/\u0022...\u0022) nunca casa, e produz 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarParecerDaVotacaoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarParecerDaVotacaoRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarParecerDaVotacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "ETag": {
+                "description": "Vers\u00E3o nova do cadastro, depois do parecer.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.uniplus.parecer-da-votacao.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParecerDaVotacaoRegistradoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/avaliacoes/{avaliacaoId}/votacao": {
+      "get": {
+        "tags": [
+          "VotacaoDaBanca"
+        ],
+        "operationId": "ObterVotacaoDaAvaliacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "etapaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bancaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "avaliacaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.votacao-da-avaliacao.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/VotacaoDaAvaliacaoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -26977,6 +27730,31 @@
                 "$ref": "#/components/schemas/ParecerVigenteDaApuracaoDto"
               }
             ]
+          }
+        }
+      },
+      "ApuracaoDaVotacaoDto": {
+        "required": [
+          "sentido",
+          "formaDoResultado",
+          "favoraveis",
+          "desfavoraveis"
+        ],
+        "type": "object",
+        "properties": {
+          "sentido": {
+            "$ref": "#/components/schemas/SentidoDoMotivo"
+          },
+          "formaDoResultado": {
+            "$ref": "#/components/schemas/FormaDoResultado"
+          },
+          "favoraveis": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "desfavoraveis": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -28545,8 +29323,7 @@
           "itensDeConferencia",
           "itens",
           "dadosDeclarados",
-          "dadosCalculados",
-          "impedimentosDoParecer"
+          "dadosCalculados"
         ],
         "type": "object",
         "properties": {
@@ -28669,13 +29446,19 @@
             }
           },
           "impedimentosDoParecer": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "$ref": "#/components/schemas/ImpedimentoDoParecerDto"
             }
           },
           "podeRegistrarParecer": {
-            "type": "boolean"
+            "type": [
+              "null",
+              "boolean"
+            ]
           },
           "impedimentosDaDevolucao": {
             "type": [
@@ -28683,7 +29466,7 @@
               "array"
             ],
             "items": {
-              "$ref": "#/components/schemas/ImpedimentoDaDevolucaoDto"
+              "$ref": "#/components/schemas/ImpedimentoDoAtoDto"
             }
           },
           "podeDevolver": {
@@ -28776,6 +29559,16 @@
               },
               {
                 "$ref": "#/components/schemas/AvaliadorDoCadastroDto"
+              }
+            ]
+          },
+          "votacao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VotacaoNaListaDto"
               }
             ]
           }
@@ -38826,6 +39619,42 @@
         "type": "string",
         "description": "- \u0060TODOS_OS_TITULARES\u0060: Todos os titulares votam\n- \u0060PRESIDENCIA_NO_QUORUM\u0060: A presid\u00EAncia encerra ao atingir o qu\u00F3rum"
       },
+      "EncerramentoDaVotacaoDto": {
+        "required": [
+          "votacaoId",
+          "numeroDaVotacao"
+        ],
+        "type": "object",
+        "properties": {
+          "votacaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroDaVotacao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "novaVotacao": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "EncerrarVotacaoRequest": {
+        "required": [
+          "numeroDaVotacao"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaVotacao": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "EnvioDeFormulario": {
         "required": [
           "formularioCodigo",
@@ -40218,6 +41047,31 @@
         "type": "string",
         "description": "- \u0060PARA_BAIXAR\u0060: Para baixar \u2014 O navegador baixa o arquivo.\n- \u0060PARA_VER\u0060: Para ver \u2014 O navegador exibe PDF, JPEG e PNG; qualquer outro tipo \u00E9 baixado."
       },
+      "FormaDoResultado": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/FormaDoResultadoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "FormaDoResultadoCodigo": {
+        "enum": [
+          "UNANIMIDADE",
+          "MAIORIA",
+          "VOTO_DE_DESEMPATE",
+          "REGRA_SEM_UNANIMIDADE"
+        ],
+        "type": "string",
+        "description": "- \u0060UNANIMIDADE\u0060: Unanimidade \u2014 Todos os votos foram no mesmo sentido.\n- \u0060MAIORIA\u0060: Maioria \u2014 O sentido vencedor teve a maioria que o edital exige.\n- \u0060VOTO_DE_DESEMPATE\u0060: Voto de desempate \u2014 Sem a maioria exigida, decidiu o voto da presid\u00EAncia.\n- \u0060REGRA_SEM_UNANIMIDADE\u0060: Regra do edital sem unanimidade \u2014 Os votos se dividiram, e valeu o resultado que o edital declara para quando n\u00E3o h\u00E1 unanimidade."
+      },
       "FormaDoValorDoItem": {
         "required": [
           "codigo",
@@ -41510,7 +42364,7 @@
           }
         }
       },
-      "ImpedimentoDaDevolucaoDto": {
+      "ImpedimentoDoAtoDto": {
         "required": [
           "codigo",
           "mensagem"
@@ -42728,6 +43582,7 @@
         "required": [
           "exigencia",
           "formularioCodigo",
+          "formatosAceitos",
           "obrigatoria",
           "dispensada",
           "indefinida",
@@ -42764,6 +43619,12 @@
           },
           "formularioCodigo": {
             "type": "string"
+          },
+          "formatosAceitos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "obrigatoria": {
             "type": "boolean"
@@ -43497,6 +44358,32 @@
           }
         }
       },
+      "LugarNaVotacaoDto": {
+        "required": [
+          "lugarId",
+          "funcao",
+          "souEu"
+        ],
+        "type": "object",
+        "properties": {
+          "lugarId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "funcao": {
+            "$ref": "#/components/schemas/FuncaoNaBanca"
+          },
+          "souEu": {
+            "type": "boolean"
+          },
+          "nome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ManifestacaoDeInteresse": {
         "required": [
           "codigo",
@@ -43566,6 +44453,28 @@
           },
           "resposta": {
             "$ref": "#/components/schemas/RespostaDaConferenciaCodigo"
+          }
+        }
+      },
+      "MeuVotoDto": {
+        "required": [
+          "sentido",
+          "marcacoes",
+          "observacao"
+        ],
+        "type": "object",
+        "properties": {
+          "sentido": {
+            "$ref": "#/components/schemas/SentidoDoMotivo"
+          },
+          "marcacoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarcacaoDoParecerDto"
+            }
+          },
+          "observacao": {
+            "type": "string"
           }
         }
       },
@@ -43646,6 +44555,60 @@
               "integer"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "MinhaParticipacaoDto": {
+        "required": [
+          "podeVotar",
+          "impedimentosDoVoto",
+          "conduz",
+          "podeEncerrar",
+          "impedimentosDoEncerramento",
+          "podeRegistrarParecer",
+          "impedimentosDoParecer"
+        ],
+        "type": "object",
+        "properties": {
+          "meuVoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeuVotoDto"
+              }
+            ]
+          },
+          "podeVotar": {
+            "type": "boolean"
+          },
+          "impedimentosDoVoto": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImpedimentoDoAtoDto"
+            }
+          },
+          "conduz": {
+            "type": "boolean"
+          },
+          "podeEncerrar": {
+            "type": "boolean"
+          },
+          "impedimentosDoEncerramento": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImpedimentoDoAtoDto"
+            }
+          },
+          "podeRegistrarParecer": {
+            "type": "boolean"
+          },
+          "impedimentosDoParecer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImpedimentoDoAtoDto"
+            }
           }
         }
       },
@@ -44782,6 +45745,27 @@
               "object"
             ],
             "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ObservacoesDosVotosDto": {
+        "required": [
+          "favoraveis",
+          "desfavoraveis"
+        ],
+        "type": "object",
+        "properties": {
+          "favoraveis": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "desfavoraveis": {
+            "type": "array",
+            "items": {
               "type": "string"
             }
           }
@@ -46030,6 +47014,28 @@
           }
         }
       },
+      "ParecerDaVotacaoRegistradoDto": {
+        "required": [
+          "parecerId",
+          "numeroDaVotacao",
+          "registradoEm"
+        ],
+        "type": "object",
+        "properties": {
+          "parecerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroDaVotacao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "registradoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ParecerRegistradoDto": {
         "required": [
           "avaliacaoId",
@@ -46203,6 +47209,28 @@
                 "$ref": "#/components/schemas/AvaliadorDoCadastroDto"
               }
             ]
+          },
+          "motivoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "fundamentacao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "itensDoEdital": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -49263,6 +50291,64 @@
           }
         }
       },
+      "RegistrarParecerDaVotacaoRequest": {
+        "required": [
+          "numeroDaVotacao",
+          "motivoId",
+          "fundamentacao"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaVotacao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "motivoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundamentacao": {
+            "type": "string"
+          },
+          "itensDoEdital": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RegistrarVotoRequest": {
+        "required": [
+          "numeroDaVotacao",
+          "sentido",
+          "marcacoes",
+          "observacao"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaVotacao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sentido": {
+            "$ref": "#/components/schemas/SentidoDoMotivoCodigo"
+          },
+          "marcacoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarcacaoDaConferenciaRequest"
+            },
+            "description": "Obrigat\u00F3rio; envie [] quando a banca n\u00E3o tem lista de confer\u00EAncia."
+          },
+          "observacao": {
+            "type": "string"
+          }
+        }
+      },
       "RegraAvaliadaDto": {
         "required": [
           "regraId",
@@ -51150,6 +52236,30 @@
         "type": "string",
         "description": "- \u0060CONCORRE\u0060: Concorre \u2014 As respostas indicam modalidades ofertadas.\n- \u0060NAO_CONCORRE\u0060: N\u00E3o concorre \u2014 Nenhuma modalidade ofertada se aplica.\n- \u0060FALTA_RESPONDER\u0060: Falta responder \u2014 Faltam respostas necess\u00E1rias para determinar as modalidades."
       },
+      "SituacaoDaVotacao": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/SituacaoDaVotacaoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "SituacaoDaVotacaoCodigo": {
+        "enum": [
+          "ABERTA",
+          "AGUARDA_PARECER",
+          "CONCLUIDA"
+        ],
+        "type": "string",
+        "description": "- \u0060ABERTA\u0060: Aberta \u2014 A vota\u00E7\u00E3o que decide o cadastro ainda n\u00E3o terminou.\n- \u0060AGUARDA_PARECER\u0060: Aguarda parecer \u2014 Os votos foram contados e falta registrar o parecer.\n- \u0060CONCLUIDA\u0060: Conclu\u00EDda \u2014 O parecer da vota\u00E7\u00E3o est\u00E1 registrado."
+      },
       "SituacaoDoArquivoDoCandidato": {
         "required": [
           "codigo",
@@ -51185,7 +52295,7 @@
           "CONCLUIDA"
         ],
         "type": "string",
-        "description": "- \u0060DISPONIVEL\u0060: Dispon\u00EDvel \u2014 Nenhuma pessoa avaliadora est\u00E1 com o cadastro.\n- \u0060EM_ANALISE\u0060: Em an\u00E1lise \u2014 Uma pessoa avaliadora est\u00E1 com o cadastro.\n- \u0060CONCLUIDA\u0060: Conclu\u00EDda \u2014 A pessoa avaliadora registrou o parecer sobre o cadastro."
+        "description": "- \u0060DISPONIVEL\u0060: Dispon\u00EDvel \u2014 Nenhuma pessoa avaliadora est\u00E1 com o cadastro.\n- \u0060EM_ANALISE\u0060: Em an\u00E1lise \u2014 O cadastro est\u00E1 em an\u00E1lise pela banca.\n- \u0060CONCLUIDA\u0060: Conclu\u00EDda \u2014 A pessoa avaliadora registrou o parecer sobre o cadastro."
       },
       "SituacaoDoCalculo": {
         "required": [
@@ -53199,6 +54309,127 @@
             "format": "int32"
           }
         }
+      },
+      "VotacaoDaAvaliacaoDto": {
+        "required": [
+          "numeroDaVotacao",
+          "situacao",
+          "encerraSozinha",
+          "votosNecessarios",
+          "votosRegistrados",
+          "faltam",
+          "lugares",
+          "minhaParticipacao"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaVotacao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaVotacao"
+          },
+          "votacaoAnteriorSemDecisao": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "encerraSozinha": {
+            "type": "boolean"
+          },
+          "votosNecessarios": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "votosRegistrados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "faltam": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lugares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LugarNaVotacaoDto"
+            }
+          },
+          "minhaParticipacao": {
+            "$ref": "#/components/schemas/MinhaParticipacaoDto"
+          },
+          "apuracao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ApuracaoDaVotacaoDto"
+              }
+            ]
+          },
+          "observacoes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ObservacoesDosVotosDto"
+              }
+            ]
+          }
+        }
+      },
+      "VotacaoNaListaDto": {
+        "required": [
+          "situacao",
+          "faltam",
+          "euVotei"
+        ],
+        "type": "object",
+        "properties": {
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaVotacao"
+          },
+          "faltam": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "euVotei": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VotoDaVotacaoRegistradoDto": {
+        "required": [
+          "votoId",
+          "numeroDaVotacao",
+          "votacaoEncerrada"
+        ],
+        "type": "object",
+        "properties": {
+          "votoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroDaVotacao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "votacaoEncerrada": {
+            "type": "boolean"
+          },
+          "novaVotacao": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -53339,6 +54570,9 @@
     },
     {
       "name": "Vocabularios"
+    },
+    {
+      "name": "VotacaoDaBanca"
     }
   ]
 }

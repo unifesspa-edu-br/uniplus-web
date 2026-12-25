@@ -49,6 +49,7 @@ const ITEM: ItemDoCadastroDto = {
   itemId: 'i1',
   exigencia: { id: 'x1', nome: 'Comprovante de renda' },
   formularioCodigo: 'F',
+  formatosAceitos: [],
   obrigatoria: true,
   dispensada: false,
   indefinida: false,
