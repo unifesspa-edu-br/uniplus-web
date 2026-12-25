@@ -1,0 +1,27 @@
+<div class="portarias">
+  <button type="button" class="btn btn--primary portarias__acao" (click)="inclusaoAberta.set(true)">
+    Incluir pessoa<span class="sr-only"> na portaria {{ portaria().numero }}</span>
+  </button>
+  <ui-falha-de-leitura titulo="Não foi possível carregar as pessoas" [leitura]="leitura.falha" />
+  @if (leitura.situacao() === 'lendo' && pessoas() === null) {
+    <p role="status">
+      <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      Carregando as pessoas…
+    </p>
+  } @else if (leitura.situacao() === 'acesso-negado' || leitura.situacao() === 'nao-encontrada') {
+    <p>{{ leitura.motivo() }}</p>
+  }
+  @if (pessoas(); as lidas) {
+    <sel-tabela-de-pessoas [pessoas]="lidas" [numeroDaPortaria]="portaria().numero" />
+    <button type="button" class="btn btn--tertiary portarias__acao" (click)="reler()">
+      Atualizar a situação dos termos
+    </button>
+  }
+</div>
+<sel-incluir-pessoa-dialog
+  [portaria]="local()"
+  [numeroDaPortaria]="portaria().numero"
+  [aberto]="inclusaoAberta()"
+  (abertoChange)="aoFechar($event)"
+  (atualizar)="registrarMudanca()"
+/>

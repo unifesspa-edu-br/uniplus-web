@@ -336,3 +336,6 @@ export * from './julgamento-do-recurso.request';
 export * from './julgamento-do-recurso.api';
 export { CadastroDasBancasApi } from './cadastro-das-bancas.api';
 export * from './cadastro-das-bancas.contrato';
+export { PortariasApi } from './portarias.api';
+export * from './portarias.contrato';
+export * from './portarias.request';

@@ -1,0 +1,54 @@
+<section aria-labelledby="titulo-das-portarias" class="portarias">
+  <h3 id="titulo-das-portarias" tabindex="-1">Portarias</h3>
+  @if (podeDesignar()) {
+    <button type="button" class="btn btn--primary portarias__acao" (click)="cadastrar()">
+      Cadastrar portaria
+    </button>
+  }
+  <ui-falha-de-leitura titulo="Não foi possível carregar as portarias" [leitura]="leitura.falha" />
+  @if (leitura.situacao() === 'lendo' && portarias() === null) {
+    <p role="status">
+      <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      Carregando as portarias…
+    </p>
+  } @else if (leitura.situacao() === 'acesso-negado') {
+    <p>{{ leitura.motivo() }}</p>
+  } @else if (portarias()?.length === 0) {
+    <p>Nenhuma portaria cadastrada neste processo.</p>
+  }
+  @for (portaria of portarias() ?? []; track portaria.id) {
+    <article class="portarias__item">
+      <h4>Portaria {{ portaria.numero }}, {{ data(portaria) }}</h4>
+      <p>Análises: {{ nomesDasAnalises(portaria) }}</p>
+      <p>
+        {{ portaria.quantidadeDePessoas }}
+        {{ portaria.quantidadeDePessoas === 1 ? 'pessoa' : 'pessoas' }}
+      </p>
+      @if (podeDesignar()) {
+        <button
+          type="button"
+          class="btn btn--secondary portarias__acao"
+          [attr.aria-expanded]="abertas().has(portaria.id)"
+          (click)="alternar(portaria.id)"
+        >
+          Pessoas<span class="sr-only"> da portaria {{ portaria.numero }}</span>
+        </button>
+        @if (abertas().has(portaria.id)) {
+          <sel-pessoas-da-portaria
+            [processoId]="processoId()"
+            [portaria]="portaria"
+            (atualizar)="reler()"
+          />
+        }
+      }
+    </article>
+  }
+</section>
+@if (cadastroPedido() && podeDesignar()) {
+  <sel-portaria-dialog
+    [processoId]="processoId()"
+    [faseIds]="faseIds()"
+    [(aberto)]="cadastroAberto"
+    (atualizar)="reler()"
+  />
+}
