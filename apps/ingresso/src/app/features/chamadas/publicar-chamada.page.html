@@ -85,9 +85,13 @@
   (propostaMudou)="relerOsTotais()"
   (fechar)="fecharALista()"
 />
-} @if (podePublicar) {
+} @if (podePublicar && podeEnviarOAto) {
 <ing-periodo-do-envio [publicacao]="publicacao" [proposta]="lida" />
-} } } @if (podePublicar) {
+} @else if (podePublicar) {
+<ui-alert variant="warning" heading="Falta um acesso para publicar">
+  {{ avisoDeSemAcessoAoAto }}
+</ui-alert>
+} } } @if (podePublicar && podeEnviarOAto) {
 <ing-confirmar-publicacao-dialog
   [publicacao]="publicacao"
   [fase]="endereco"
