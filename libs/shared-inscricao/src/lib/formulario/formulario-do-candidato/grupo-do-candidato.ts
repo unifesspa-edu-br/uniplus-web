@@ -171,7 +171,7 @@ import {
               [disabled]="cheio()"
               (click)="acrescentar(false)"
             >
-              Acrescentar a {{ grupo().rotulo.toLocaleLowerCase('pt-BR') }}
+              {{ grupo().ocorrencias.incluiCandidato ? 'Acrescentar pessoa' : 'Acrescentar' }}
             </button>
           }
           @if (minimo() === 0 && naTela().length === 0 && ocorrencias() === undefined) {

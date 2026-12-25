@@ -163,7 +163,7 @@ test('acrescenta uma pessoa à família depois do envio, anexa o documento e ree
   await test.step('Acrescentar a pessoa e anexar o documento sem salvar rascunho', async () => {
     await page.goto(`/inscricao/${processoId}`);
     await botoesDosFormularios(page).filter({ hasText: TITULO_DA_FAMILIA }).click();
-    await page.getByRole('button', { name: 'Acrescentar a pessoas da família' }).click();
+    await page.getByRole('button', { name: 'Acrescentar', exact: true }).click();
     await campo(page, 'Nome').fill(PESSOA_DA_FAMILIA);
     await irParaSecao(page, 'Documentos');
 

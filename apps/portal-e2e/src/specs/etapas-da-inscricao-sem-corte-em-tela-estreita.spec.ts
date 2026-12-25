@@ -27,7 +27,7 @@ async function conferir(page: Page, botoes: Locator): Promise<void> {
 }
 
 async function conferirOcorrencia(page: Page, tema: TemaDaMatriz): Promise<void> {
-  const acrescentar = page.getByRole('button', { name: /^Acrescentar a / });
+  const acrescentar = page.getByRole('button', { name: /^Acrescentar/ });
   await acrescentar.click();
   const remover = page.getByRole('button', { name: /^Remover Integrante 1/ });
   // O título da ocorrência é gerado pela aplicação, não pelo rótulo do grupo.
@@ -40,13 +40,13 @@ async function conferirOcorrencia(page: Page, tema: TemaDaMatriz): Promise<void>
 
 async function conferirGrupo(page: Page, tema: TemaDaMatriz, largura: number): Promise<void> {
   await page.setViewportSize({ width: largura, height: 720 });
-  const acrescentar = page.getByRole('button', { name: /^Acrescentar a / });
+  const acrescentar = page.getByRole('button', { name: /^Acrescentar/ });
   const declarar = page.getByRole('button', { name: /^Declarar que não há / });
   await expect(acrescentar).toBeVisible();
   await expect(declarar).toBeVisible();
   await conferir(page, acrescentar.or(declarar));
-  await conferirTextoDoBotao(acrescentar, largura);
-  await conferirTextoDoBotao(declarar, largura);
+  await conferirTextoDoBotao(acrescentar, false);
+  await conferirTextoDoBotao(declarar, largura === 320);
   await capturarBotoes(page, acrescentar.or(declarar), 'grupo', tema);
   await conferirOcorrencia(page, tema);
 }
@@ -56,7 +56,7 @@ async function conferirDocumentos(page: Page, tema: TemaDaMatriz, largura: numbe
   const pendencia = page.getByRole('button', { name: ROTULO_DA_PENDENCIA });
   await expect(pendencia).toBeVisible();
   await conferir(page, pendencia);
-  await conferirTextoDoBotao(pendencia, largura);
+  await conferirTextoDoBotao(pendencia, largura === 320);
   await capturarBotoes(page, pendencia, 'documentos', tema);
 }
 

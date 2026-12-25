@@ -66,7 +66,7 @@ test.describe('Simulador de formulário — temas, larguras e acessibilidade (we
     await semViolacoes(page);
 
     await avancarParaProximaSecao(page);
-    await page.getByRole('button', { name: /Acrescentar a integrante/ }).click();
+    await page.getByRole('button', { name: 'Acrescentar', exact: true }).click();
     await expect(page.getByLabel('Renda mensal')).toBeVisible();
     await semViolacoes(page);
   });
@@ -75,7 +75,7 @@ test.describe('Simulador de formulário — temas, larguras e acessibilidade (we
     await page.setViewportSize({ width: 320, height: 800 });
     await page.locator('label', { hasText: 'Aldeia indígena' }).click();
     await avancarParaProximaSecao(page);
-    await page.getByRole('button', { name: /Acrescentar a integrante/ }).click();
+    await page.getByRole('button', { name: 'Acrescentar', exact: true }).click();
 
     const largura = await page.evaluate(() => ({
       pagina: document.documentElement.scrollWidth,

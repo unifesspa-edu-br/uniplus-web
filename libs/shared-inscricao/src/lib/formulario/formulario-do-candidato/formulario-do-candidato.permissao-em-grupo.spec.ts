@@ -54,11 +54,7 @@ describe('grupo com permissão de edição', () => {
   it('sem a permissão, dá para incluir e retirar pessoas', () => {
     montar();
 
-    expect(botoes()).toEqual([
-      'Remover Integrante 1',
-      'Remover Integrante 2',
-      'Acrescentar a integrante',
-    ]);
+    expect(botoes()).toEqual(['Remover Integrante 1', 'Remover Integrante 2', 'Acrescentar']);
   });
 
   it('ninguém entra nem sai, e o grupo diz que só se lê', () => {
