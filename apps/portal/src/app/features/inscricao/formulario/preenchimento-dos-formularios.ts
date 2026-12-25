@@ -10,6 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { ehCampoDeDocumento } from '@uniplus/shared-inscricao/formulario';
 import type { StepItem } from '@uniplus/shared-ui/components';
 import type {
   ErroDoServidor,
@@ -24,7 +25,11 @@ import { juntarSimulacoes, tituloDoFormulario } from './formularios-da-inscricao
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import { type FormularioParaGravar } from './gravacao-da-inscricao.tipo';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
-import { type RecusaNoFormulario, recusasPorFormulario } from './recusas-por-formulario';
+import {
+  type RecusaNoFormulario,
+  recusasPorFormulario,
+  documentosDasRecusas,
+} from './recusas-por-formulario';
 import type { FormularioParaReavaliar } from './reavaliacao-da-inscricao';
 
 type Instancia = FormularioDoCandidatoComponent;
@@ -122,10 +127,15 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
     computation: () => untracked(() => this.simulacao()),
   });
 
+  private readonly documentosDasRecusas = documentosDasRecusas(
+    this.gravacao.errosDoServidor,
+    () => this.avaliacao.naTela()?.documentos,
+  );
+
   private readonly recusas = computed(() =>
     recusasPorFormulario(this.gravacao.errosDoServidor(), {
       formularios: this.leitura.formularios().map((f) => f.formulario),
-      documentos: (this.avaliacao.naTela()?.documentos?.fases ?? []).flatMap((f) => f.documentos),
+      documentos: this.documentosDasRecusas(),
       simulacao: this.simulacaoDasRecusas(),
       simulacaoAtual: this.simulacao(),
     }),
@@ -160,6 +170,18 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
   });
   /** O formulário da recusa foi escolhido e ainda não apareceu: quem pede ação nele espera a tela. */
   private abrindoPorRecusa = false;
+  /**
+   * A entrega com recusa de documento e nenhuma que um formulário mostre: o foco cabe ao resumo, para a
+   * pessoa chegar à mensagem.
+   */
+  readonly entregaSemFormulario = linkedSignal({
+    source: () => this.gravacao.errosDoServidor(),
+    computation: (erros) =>
+      erros.some((e) => ehCampoDeDocumento(e.campo)) &&
+      untracked(() => this.formularioDaPrimeiraRecusa()) === null
+        ? erros
+        : null,
+  });
   /** As recusas que já podem chegar aos formulários: só depois de o formulário da primeira aparecer. */
   private readonly recusasLiberadas = signal<readonly unknown[]>([]);
   /** Os formulários já abertos desde as recusas: só eles as recebem, e o foco não vai a formulário oculto. */
@@ -171,18 +193,25 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
    */
   private readonly recusasVigentes = computed(() => {
     if (!this.recusasEntregues()) return [];
-    const vigentesPorFormulario = new Map(
-      this.instancias().map((i) => [codigoDe(i), i.errosVigentes()]),
-    );
-    return this.recusas().itens.filter((r) =>
-      r.destino.tipo === 'sem-localizacao' ||
-      (!this.abertosComRecusas().has(r.formularioCodigo) && r.formularioCodigo !== this.ativo())
-        ? true
-        : (vigentesPorFormulario.get(r.formularioCodigo) ?? []).some(
-            (e) => e.campo === r.campo && e.mensagem === r.mensagem,
-          ),
+    const instancias = new Map(this.instancias().map((i) => [codigoDe(i), i]));
+    return this.recusas().itens.filter(
+      (r) => r.destino.tipo === 'sem-localizacao' || this.aindaVale(r, instancias),
     );
   });
+
+  /** O formulário que ainda não recebeu a recusa só sabe dizer se a causa dela foi resolvida. */
+  private aindaVale(
+    recusa: RecusaNoFormulario,
+    instancias: ReadonlyMap<string, FormularioDoCandidatoComponent>,
+  ): boolean {
+    const instancia = instancias.get(recusa.formularioCodigo);
+    if (!this.recebeRecusas(recusa.formularioCodigo)) {
+      return instancia?.recusaAindaVale(recusa.campo) ?? true;
+    }
+    return (instancia?.errosVigentes() ?? []).some(
+      (e) => e.campo === recusa.campo && e.mensagem === recusa.mensagem,
+    );
+  }
 
   /** As recusas do envio que ainda valem, com o formulário e o nome do campo, para o resumo de erros. */
   readonly resumoDasRecusas = computed<readonly RecusaDoResumo[]>(() => {
@@ -288,9 +317,18 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
 
   /** As recusas que o formulário de código dado mostra, depois de ele ser aberto. */
   recusasDe(codigo: string): readonly ErroDoServidor[] {
-    if (!this.recusasEntregues()) return SEM_RECUSAS;
-    if (codigo !== this.ativo() && !this.abertosComRecusas().has(codigo)) return SEM_RECUSAS;
+    if (!this.recebeRecusas(codigo)) return SEM_RECUSAS;
     return this.listasDasRecusas().get(codigo) ?? SEM_RECUSAS;
+  }
+
+  /** A entrega que o formulário de código dado recebeu; indefinida enquanto ele não a recebe. */
+  entregaDasRecusasA(codigo: string): unknown {
+    return this.recebeRecusas(codigo) ? this.gravacao.errosDoServidor() : undefined;
+  }
+
+  private recebeRecusas(codigo: string): boolean {
+    if (!this.recusasEntregues()) return false;
+    return codigo === this.ativo() || this.abertosComRecusas().has(codigo);
   }
 
   /**

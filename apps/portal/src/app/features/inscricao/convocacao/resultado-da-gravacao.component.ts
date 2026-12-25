@@ -2,10 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  Injector,
-  afterNextRender,
   computed,
-  effect,
   inject,
   input,
   output,
@@ -18,6 +15,7 @@ import {
   ListaDeDadosComponent,
 } from '@uniplus/shared-ui/components';
 
+import { focarUmaVezPorEntrega } from '../formulario/focar-uma-vez-por-entrega';
 import { PendenciasDaInscricaoComponent } from '../formulario/pendencias-da-inscricao.component';
 import type { RecusaDoResumo } from '../formulario/preenchimento-dos-formularios';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
@@ -49,7 +47,6 @@ import { instantePorExtenso } from './situacao-do-envio';
   host: { '[hidden]': '!temResultado()' },
 })
 export class ResultadoDaGravacaoComponent {
-  private readonly injector = inject(Injector);
   private readonly grupo = viewChild<ElementRef<HTMLElement>>('grupo');
   protected readonly gravacao = inject(GravacaoDaConvocacao);
 
@@ -61,7 +58,8 @@ export class ResultadoDaGravacaoComponent {
 
   protected readonly temResultado = computed(
     () =>
-      this.gravacao.recusa() !== null ||
+      !!this.gravacao.recusa()?.geral ||
+      this.recusas().length > 0 ||
       this.gravacao.conflito() !== null ||
       this.gravacao.enviado() !== null,
   );
@@ -84,13 +82,14 @@ export class ResultadoDaGravacaoComponent {
   protected readonly rotaDoComprovante = rotaDoComprovante;
 
   constructor() {
-    effect(() => {
-      if (!this.temResultado()) return;
-      this.gravacao.recusa();
-      this.gravacao.conflito();
-      this.gravacao.enviado();
-      const focar = (): void => this.grupo()?.nativeElement.focus();
-      afterNextRender(focar, { injector: this.injector });
-    });
+    focarUmaVezPorEntrega(
+      () => (this.temResultado() ? this.partesDaEntrega() : null),
+      () => this.grupo(),
+    );
+  }
+
+  /** A recusa, o conflito e o envio: o foco vai ao resultado quando algum deles muda. */
+  private partesDaEntrega(): readonly unknown[] {
+    return [this.gravacao.recusa(), this.gravacao.conflito(), this.gravacao.enviado()];
   }
 }

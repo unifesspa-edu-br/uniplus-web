@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { RecolhivelComponent } from '@uniplus/shared-ui/components';
+import { focarUmaVezPorEntrega } from './focar-uma-vez-por-entrega';
 import type { PendenciaDoFormulario, RecusaDoResumo } from './preenchimento-dos-formularios';
 
 @Component({
@@ -21,4 +29,14 @@ export class PendenciasDaInscricaoComponent {
   readonly comVariosFormularios = input(false);
   readonly irAoCurso = output<void>();
   readonly irARecusa = output<RecusaDoResumo>();
+  /** Uma entrega de recusas que nenhum formulário mostra: o foco vai ao resumo dela. */
+  readonly entregaSemFormulario = input<unknown>(null);
+  private readonly resumo = viewChild<ElementRef<HTMLElement>>('resumo');
+
+  constructor() {
+    focarUmaVezPorEntrega(
+      () => (this.entregaSemFormulario() ? [this.entregaSemFormulario()] : null),
+      () => this.resumo(),
+    );
+  }
 }

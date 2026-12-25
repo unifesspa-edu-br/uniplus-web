@@ -1,9 +1,10 @@
+import { computed, linkedSignal, type Signal } from '@angular/core';
 import type { FormularioApresentadoDoProcessoDto } from '@uniplus/shared-data/selecao';
 import {
   type DocumentosAvaliados,
   type ErroDoServidor,
   type SimulacaoDoFormulario,
-  chaveDoCampoDeDocumento,
+  apontaODocumento,
   ehCampoDeDocumento,
   localizarCampo,
   localizarRecusaDaOcorrencia,
@@ -14,7 +15,10 @@ import {
 type RecusaRecebida = Pick<ErroDoServidor, 'campo' | 'mensagem'>;
 
 type DocumentoAvaliado = DocumentosAvaliados['fases'][number]['documentos'][number];
-type DocumentoDaRecusa = Pick<DocumentoAvaliado, 'exigenciaId' | 'nome' | 'formularioCodigo'>;
+export type DocumentoDaRecusa = Pick<
+  DocumentoAvaliado,
+  'exigenciaId' | 'ocorrenciaId' | 'nome' | 'formularioCodigo'
+>;
 
 /** Uma recusa do servidor ligada ao formulário que a mostra e ao nome com que a tela chama o campo. */
 export interface RecusaNoFormulario extends ErroDoServidor {
@@ -41,12 +45,47 @@ export interface ReferenciasDasRecusas {
   readonly simulacaoAtual?: SimulacaoDoFormulario;
 }
 
-function documentoDa(
-  campo: string,
-  documentos: readonly DocumentoDaRecusa[],
-): DocumentoDaRecusa | undefined {
-  const [exigenciaId] = chaveDoCampoDeDocumento(campo).split(':');
-  return documentos.find((d) => d.exigenciaId === exigenciaId);
+/** Os documentos que a lista trouxe desde que a entrega das recusas chegou. */
+function documentosDesdeAChegada(
+  entrega: Signal<unknown>,
+  atuais: Signal<readonly DocumentoDaRecusa[]>,
+): Signal<readonly DocumentoDaRecusa[]> {
+  return linkedSignal<
+    { entrega: unknown; atuais: readonly DocumentoDaRecusa[] },
+    readonly DocumentoDaRecusa[]
+  >({
+    source: () => ({ entrega: entrega(), atuais: atuais() }),
+    computation: ({ entrega: nova, atuais: lista }, anterior) => {
+      const vistos = anterior?.source.entrega === nova ? anterior?.value : undefined;
+      return somarDocumentos(vistos ?? [], lista);
+    },
+  });
+}
+
+/** Junta as listas sem repetir a exigência da mesma pessoa. */
+function somarDocumentos(
+  vistos: readonly DocumentoDaRecusa[],
+  lista: readonly DocumentoDaRecusa[],
+): readonly DocumentoDaRecusa[] {
+  const porChave = new Map(
+    [...vistos, ...lista].map((d) => [`${d.exigenciaId}:${d.ocorrenciaId ?? ''}`, d]),
+  );
+  return [...porChave.values()];
+}
+
+/**
+ * Os documentos a que as recusas de uma entrega se ligam: os da lista de agora e, para o que saiu dela
+ * depois, os que já estiveram nela desde a chegada.
+ */
+export function documentosDasRecusas(
+  entrega: Signal<unknown>,
+  avaliados: () => DocumentosAvaliados | null | undefined,
+): Signal<readonly DocumentoDaRecusa[]> {
+  const atuais = computed<readonly DocumentoDaRecusa[]>(() =>
+    (avaliados()?.fases ?? []).flatMap((fase) => fase.documentos),
+  );
+  const vistos = documentosDesdeAChegada(entrega, atuais);
+  return computed(() => [...atuais(), ...vistos()]);
 }
 
 type Localizacao = Pick<RecusaNoFormulario, 'formularioCodigo' | 'rotulo'>;
@@ -55,7 +94,7 @@ function localizarDocumento(
   campo: string,
   documentos: readonly DocumentoDaRecusa[],
 ): Localizacao | null {
-  const documento = documentoDa(campo, documentos);
+  const documento = documentos.find((d) => apontaODocumento(campo, d));
   return documento?.formularioCodigo
     ? { formularioCodigo: documento.formularioCodigo, rotulo: documento.nome }
     : null;

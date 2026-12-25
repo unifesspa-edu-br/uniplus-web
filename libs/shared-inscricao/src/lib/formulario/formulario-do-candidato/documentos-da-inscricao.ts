@@ -28,11 +28,13 @@ import {
 } from './documento-que-recebe';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
+  type DocumentoNaTela,
   type ExigenciaPedida,
   exigenciasPedidas,
   type GrupoDeDocumentos,
   type ItemDeComprovacao,
 } from './regras-de-documentos';
+import { recusasSemEnvio } from './recusas-sem-envio';
 import { textoDoGrupo } from './textos-das-regras-de-documentos';
 import { agruparDocumentosConsecutivos } from './trechos-de-documentos';
 import type { AvaliacaoNaTela, PendenciaDaAvaliacao } from './modalidades-avaliadas';
@@ -129,7 +131,7 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
             <p class="documentos-da-inscricao__aviso" [attr.data-campo]="campo(exigida)">
               Salve o rascunho para enviar o arquivo de {{ exigida.texto }}.
             </p>
-          } @else if (exigida.enviavel) {
+          } @else if (temEnvio(exigida)) {
             <insc-envio-do-documento
               [attr.data-campo]="campo(exigida)"
               [erroDoServidor]="erroDe(exigida)"
@@ -154,6 +156,11 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
               [soValeNoReenvio]="!gravada(exigida.ocorrenciaId)"
             />
           }
+        }
+        @for (recusa of semEnvio(documento); track recusa.campo) {
+          <p class="field__error" [attr.data-campo]="recusa.campo" tabindex="-1">
+            {{ recusa.mensagem }}
+          </p>
         }
       }
     </ng-template>
@@ -332,6 +339,18 @@ export class DocumentosDaInscricaoComponent {
 
   protected erroDe(exigida: { exigenciaId: string; ocorrenciaId: string | null }): string | null {
     return mensagemDosErros(this.errosDoServidor(), this.campo(exigida));
+  }
+
+  protected semEnvio(documento: DocumentoNaTela): readonly ErroDoServidor[] {
+    const comEnvio = documento.exigidas.filter((e) => this.temEnvio(e)).map((e) => this.campo(e));
+    return recusasSemEnvio(this.errosDoServidor(), documento, comEnvio);
+  }
+
+  /** A exigência tem o próprio campo de envio no cartão. */
+  protected temEnvio(exigida: ExigenciaPedida): boolean {
+    return (
+      !exigida.exigenciaDeEnvioId && exigida.enviavel && !this.pedeRascunho(exigida.ocorrenciaId)
+    );
   }
 
   protected somenteLeitura(exigida: ExigenciaPedida): boolean {

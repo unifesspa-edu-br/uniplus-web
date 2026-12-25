@@ -58,6 +58,7 @@ import {
   recusasNoFormulario,
   resumoDasRecusas,
 } from './recusa-da-gravacao';
+import { documentosDasRecusas } from '../formulario/recusas-por-formulario';
 import { ReleituraDaConvocacao } from './releitura-da-convocacao';
 import { RestricaoNaTela } from './restricao-na-tela';
 import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
@@ -257,6 +258,11 @@ export class FormularioDaConvocacaoPage {
     documentos: computed(() => this.previa.naTela()?.documentos ?? null),
   });
 
+  private readonly documentosDasRecusas = documentosDasRecusas(
+    this.gravacao.recusa,
+    () => this.previa.naTela()?.documentos,
+  );
+
   private readonly recusas = computed(() => {
     const recusa = this.gravacao.recusa();
     const carga = this.leitura.carregada();
@@ -264,7 +270,7 @@ export class FormularioDaConvocacaoPage {
     if (!recusa || !carga || !rascunho) return [];
     return recusasNoFormulario(recusa, {
       formulario: carga.formulario.formulario,
-      documentos: this.previa.naTela()?.documentos ?? null,
+      documentos: this.documentosDasRecusas(),
       simulacao: rascunho.simulacao,
     });
   });

@@ -16,6 +16,16 @@ const pendenciasDeTeste = ['Nome', 'Data', 'Endereço'].map((rotulo) => ({
   formularioTitulo: 'Cadastro',
 }));
 
+const RECUSA_GERAL = {
+  chave: 'geral',
+  campo: '',
+  mensagem: 'Envie o laudo médico.',
+  destino: { tipo: 'sem-localizacao' as const },
+  formularioCodigo: 'A',
+  formularioTitulo: 'Cadastro',
+  rotulo: null,
+};
+
 function conferirListaFechada(tela: HTMLElement, botao: HTMLButtonElement): void {
   expect(botao.getAttribute('aria-expanded')).toBe('false');
   expect(tela.querySelector(seletorCorpo)?.hasAttribute('hidden')).toBe(true);
@@ -155,6 +165,31 @@ describe('pendências da inscrição', () => {
     fixture.componentRef.setInput('pendencias', [pendenciasDeTeste[0]]);
     fixture.detectChanges();
     expect(botao.textContent).toContain('Falta 1 resposta');
+    fixture.destroy();
+  });
+
+  it('leva o foco ao resumo uma vez por resposta da API, não a cada vez que ele reaparece', async () => {
+    const fixture = TestBed.createComponent(PendenciasDaInscricaoComponent);
+    const fora = document.body.appendChild(document.createElement('input'));
+    const resumo = (): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector('section');
+    const mostrar = async (recusas: readonly unknown[], entrega: unknown): Promise<void> => {
+      fixture.componentRef.setInput('recusas', recusas);
+      fixture.componentRef.setInput('entregaSemFormulario', entrega);
+      await fixture.whenStable();
+    };
+    const resposta = {};
+    await mostrar([RECUSA_GERAL], resposta);
+    expect(document.activeElement).toBe(resumo());
+
+    fora.focus();
+    await mostrar([], resposta);
+    await mostrar([RECUSA_GERAL], resposta);
+    expect(document.activeElement).toBe(fora);
+
+    await mostrar([RECUSA_GERAL], {});
+    expect(document.activeElement).toBe(resumo());
+    fora.remove();
     fixture.destroy();
   });
 
