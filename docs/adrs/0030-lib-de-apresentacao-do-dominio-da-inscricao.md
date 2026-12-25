@@ -12,6 +12,14 @@ informed:
 # ADR-0030: Lib de apresentação do domínio da inscrição
 
 > **Emenda (2026-11-25).** A `shared-inscricao` também guarda a apresentação do formulário de inscrição para inscrição, isenção de taxa e habilitação, na edição no catálogo, no preenchimento e na simulação. Guarda ainda a apresentação das condições e dos documentos exigidos que se apoiam nos dados coletados pelo formulário. Essas partes ficam no único ponto de entrada `formulario`, pois se importam entre si. O estilo de domínio fica na lib e é importado pelos apps. O `shared-ui` mantém apenas o que não conhece domínio, como os campos de município e endereço, pois é `type:ui` e não conhece domínio.
+>
+> **Emenda (2026-12-25) — envio dos arquivos de um ato.** O Ingresso passa a enviar o PDF e os anexos de um ato, como a Seleção. Não se cria biblioteca. O envio e as regras dos arquivos ficam em `shared-data`, no ponto de entrada `@uniplus/shared-data/envio-de-documentos`, para que só as telas que enviam arquivo o carreguem. A lista em que a pessoa edita o nome de cada arquivo fica em `shared-ui`. As regras entre bibliotecas não mudam.
+>
+> O `shared-data` guarda os pedidos à API, o andamento de cada envio, os formatos e limites aceitos e a montagem dos dados do ato. O `shared-ui` guarda componentes que recebem textos e valores prontos e não sabem o que é um ato. Cada aplicativo monta a própria tela e traduz as recusas para o seu público.
+>
+> O envio recebe de quem o usa como iniciar, confirmar e consultar a situação de cada arquivo, porque as rotas podem ser diferentes. A rota usada por mais de um aplicativo fica em `shared-data`; a de uma tela só, no aplicativo dela.
+>
+> A `shared-inscricao` não serve, porque é do domínio da inscrição. Uma tela de ato comum a dois aplicativos pede ADR própria. **Consequência aceita:** cada aplicativo repete a montagem da seção de anexos, mas não as regras.
 
 ## Contexto e enunciado do problema
 
