@@ -36,6 +36,7 @@ import { BancaDialogComponent } from './banca-dialog.component';
 import { ParametrosDaEntrevistaDialogComponent } from './parametros-da-entrevista-dialog.component';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import { EncerrarBancaDialogComponent } from './encerrar-banca-dialog.component';
+import { EscolherListaDialogComponent } from './escolher-lista-dialog.component';
 import type { PeriodoDoCronograma } from './periodo-do-cronograma';
 import type { OrigemDosIntegrantes } from './trazer-integrantes.component';
 import { ultimaListaLida } from './ultima-lista-lida';
@@ -58,6 +59,14 @@ interface EntrevistaEmCurso extends EntrevistaDaAnalise {
   readonly nomeDaAnalise: string;
 }
 
+/** O que a janela da lista de conferência abriu. */
+interface EscolhaDeListaEmCurso {
+  readonly analise: LocalDaBanca;
+  readonly nomeDaAnalise: string;
+  readonly haListaEmVigor: boolean;
+  readonly revisao: string;
+}
+
 /** Os painéis das análises de uma fase, com as janelas do que se muda nelas. */
 @Component({
   selector: 'sel-bancas-cadastradas-da-fase',
@@ -67,6 +76,7 @@ interface EntrevistaEmCurso extends EntrevistaDaAnalise {
     ParametrosDaEntrevistaDialogComponent,
     EmptyStateComponent,
     EncerrarBancaDialogComponent,
+    EscolherListaDialogComponent,
     FalhaDeLeituraComponent,
     SpinnerComponent,
   ],
@@ -115,11 +125,17 @@ export class BancasCadastradasDaFaseComponent {
   protected readonly entrevista = signal<EntrevistaEmCurso | null>(null);
   protected readonly entrevistaAberta = signal(false);
 
+  protected readonly escolhaDeLista = signal<EscolhaDeListaEmCurso | null>(null);
+  protected readonly escolhaDeListaAberta = signal(false);
+
   private readonly injector = inject(Injector);
   private readonly algumaJanelaAberta = computed(() =>
-    [this.cadastroAberto, this.entrevistaAberta, this.encerramentoAberto].some((aberta) =>
-      aberta(),
-    ),
+    [
+      this.cadastroAberto,
+      this.entrevistaAberta,
+      this.escolhaDeListaAberta,
+      this.encerramentoAberto,
+    ].some((aberta) => aberta()),
   );
 
   constructor() {
@@ -148,6 +164,14 @@ export class BancasCadastradasDaFaseComponent {
     const local = this.localDaAnalise(analise);
     this.entrevista.set({ ...analise.entrevista, analise: local, nomeDaAnalise: analise.titulo });
     this.entrevistaAberta.set(true);
+  }
+
+  protected abrirEscolhaDeLista(analise: AnaliseDasBancas): void {
+    const { emVigor, revisao } = analise.lista;
+    const local = this.localDaAnalise(analise);
+    const escolha = { analise: local, nomeDaAnalise: analise.titulo, revisao };
+    this.escolhaDeLista.set({ ...escolha, haListaEmVigor: emVigor !== null });
+    this.escolhaDeListaAberta.set(true);
   }
 
   protected abrirEncerramento(banca: BancaDaAnalise): void {
@@ -181,7 +205,7 @@ export class BancasCadastradasDaFaseComponent {
   /** Só há o que devolver depois de uma janela: quem abre a tela não perde o lugar em que estava. */
   private destinoDoFocoPerdido(): string | null {
     const encerrada = this.encerramento();
-    const abriuJanela = this.cadastro() ?? this.entrevista() ?? encerrada;
+    const abriuJanela = this.cadastro() ?? this.entrevista() ?? this.escolhaDeLista() ?? encerrada;
     if (abriuJanela === null) return null;
     if (RECUSAS.includes(this.leitura.situacao())) return '[data-leitura-recusada]';
     return encerrada && `[data-banca="${encerrada.identificacao.local.bancaId}"] button`;

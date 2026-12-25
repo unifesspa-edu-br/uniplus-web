@@ -1,0 +1,28 @@
+<h4>Lista de conferência</h4>
+@if (lista().emVigor; as emVigor) {
+  @if (emVigor.nome) {
+    <p>
+      <strong>{{ emVigor.nome }}</strong> ({{ emVigor.codigo }}). {{ emVigor.origem.rotulo }}.
+    </p>
+  } @else {
+    <p>Lista declarada no edital.</p>
+  }
+  @if (autoria(); as texto) {
+    <p class="field__hint">{{ texto }}</p>
+  }
+  <ol>
+    @for (item of emVigor.itens; track item.chave) {
+      <li>{{ item.texto }}</li>
+    }
+  </ol>
+} @else if (lista().aviso; as aviso) {
+  <ui-alert variant="warning" [dynamic]="false">{{ aviso }}</ui-alert>
+} @else if (lista().julgaRecurso) {
+  <p>Nenhuma lista escolhida. Na análise de recurso, a escolha é opcional.</p>
+}
+@if (podeAlterar()) {
+  <button type="button" class="btn btn--secondary" (click)="escolher.emit()">
+    {{ lista().emVigor ? 'Trocar lista' : 'Escolher lista'
+    }}<span class="sr-only"> de {{ titulo() }}</span>
+  </button>
+}

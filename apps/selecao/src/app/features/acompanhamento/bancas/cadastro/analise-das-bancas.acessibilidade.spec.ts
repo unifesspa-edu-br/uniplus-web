@@ -66,6 +66,7 @@ describe('AnaliseDasBancasComponent — teclado e leitor de tela', () => {
     expect(titulos()).toEqual([
       'H3 Homologação das inscrições',
       'H4 Regras do edital',
+      'H4 Lista de conferência',
       `H4 ${IDENTIFICACAO.nome} (fechada)`,
     ]);
   });
@@ -74,6 +75,7 @@ describe('AnaliseDasBancasComponent — teclado e leitor de tela', () => {
     const botoes = [...raiz.querySelectorAll('button')];
 
     expect(botoes.map(textoDe)).toEqual([
+      'Escolher lista de Homologação das inscrições',
       `${IDENTIFICACAO.nome} (fechada)`,
       ACOES[1],
       ACOES[2],

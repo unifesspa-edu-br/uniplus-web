@@ -4,6 +4,7 @@ import { AlertComponent } from '@uniplus/shared-ui/components';
 import { BancaDoProcessoComponent } from '../banca-do-processo.component';
 import type { AnaliseDasBancas, BancaDaAnalise } from './analise-das-bancas';
 import { DadosDaBancaComponent } from './dados-da-banca.component';
+import { ListaDaAnaliseComponent } from './lista-da-analise.component';
 import { periodoPorExtenso } from './periodo-do-cronograma';
 import { RegrasDoEditalComponent } from './regras-do-edital.component';
 import {
@@ -22,6 +23,7 @@ import {
     AlertComponent,
     BancaDoProcessoComponent,
     DadosDaBancaComponent,
+    ListaDaAnaliseComponent,
     RegrasDoEditalComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +48,7 @@ export class AnaliseDasBancasComponent {
 
   readonly cadastrar = output<void>();
   readonly definirEntrevista = output<void>();
+  readonly escolherLista = output<void>();
   readonly alterar = output<BancaDaAnalise>();
   readonly encerrar = output<BancaDaAnalise>();
 }
