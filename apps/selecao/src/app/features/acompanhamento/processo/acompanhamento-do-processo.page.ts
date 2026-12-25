@@ -42,10 +42,10 @@ import {
   ConsultaDoAcompanhamento,
   type SituacaoDoAcompanhamento,
 } from './consulta-do-acompanhamento';
+import { convocadosDoAcompanhamento } from './convocados-do-acompanhamento';
 
 const ROTA_DO_PAINEL = '/dashboard';
 
-/** Os atalhos que a designação numa banca do processo abre; sem a leitura dela, nenhum. */
 /**
  * Página contextual do acompanhamento: lê a rota, consulta o processo, decide os atalhos pelas
  * permissões, dá ao shell a trilha com o nome do processo e entrega o resto à apresentação, que não
@@ -84,13 +84,8 @@ const ROTA_DO_PAINEL = '/dashboard';
           {{ atalho.rotulo }}
         </a>
       }
-      @if (capacidadesIndisponiveis()) {
-        <button
-          acoesDoProcesso
-          type="button"
-          class="btn btn--tertiary"
-          (click)="lerCapacidadesDeNovo()"
-        >
+      @if (acessoSemConfirmacao()) {
+        <button acoesDoProcesso type="button" class="btn btn--tertiary" (click)="lerAcessoDeNovo()">
           Não foi possível confirmar o acesso pelas bancas. Tentar de novo
         </button>
       }
@@ -170,9 +165,15 @@ export class AcompanhamentoDoProcessoPage {
     return situacao.estado === 'lido' ? this.capacidades.capacidadesDe(situacao.processo.id) : null;
   });
 
-  /** A leitura das capacidades falhou: o atalho não aparece e a pessoa pode tentar de novo. */
-  protected readonly capacidadesIndisponiveis = computed(
+  private readonly convocados = convocadosDoAcompanhamento(this.consulta.situacao);
+
+  private readonly capacidadesIndisponiveis = computed(
     () => this.leituraDasCapacidades()?.estado === 'indisponivel',
+  );
+
+  /** Alguma leitura de acesso pela banca falhou: o atalho não aparece e dá para tentar de novo. */
+  protected readonly acessoSemConfirmacao = computed(
+    () => this.capacidadesIndisponiveis() || this.convocados.falhou(),
   );
 
   protected readonly atalhos = computed(() => {
@@ -188,6 +189,7 @@ export class AcompanhamentoDoProcessoPage {
       configurar: this.concedidaAlguma(PERMISSOES_DO_ATALHO_DE_EDITAR),
       publicacoes: this.concedidaAlguma(PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO),
       classificacao: this.concedidaAlguma([PERMISSAO.selecao.classificacaoConsultar]),
+      convocadosDaBiopsicossocial: this.convocados.disponivel(),
       ...atalhosDasBancasDaPessoa(capacidades),
     };
   }
@@ -223,7 +225,13 @@ export class AcompanhamentoDoProcessoPage {
     });
   }
 
-  protected lerCapacidadesDeNovo(): void {
+  /** Relê só o que falhou. */
+  protected lerAcessoDeNovo(): void {
+    if (this.convocados.falhou()) this.convocados.reler();
+    if (this.capacidadesIndisponiveis()) this.lerCapacidadesDeNovo();
+  }
+
+  private lerCapacidadesDeNovo(): void {
     const situacao = this.consulta.situacao();
     if (situacao.estado === 'lido') void this.capacidades.ler(situacao.processo.id, true);
   }

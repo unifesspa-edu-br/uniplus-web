@@ -15,6 +15,7 @@ const NADA: PermissoesDosAtalhos = {
   configurar: false,
   publicacoes: false,
   classificacao: false,
+  convocadosDaBiopsicossocial: false,
   notasDoEnem: false,
   conflitosDoInep: false,
   decisoesDaHomologacao: [],
@@ -88,6 +89,18 @@ describe('atalhosDoAcompanhamento', () => {
 
     expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
       { rotulo: 'Classificação', destino: ['/processo-seletivo', 'p1', 'classificacao'] },
+    ]);
+    expect(rotulos('RASCUNHO', pode)).toEqual([]);
+  });
+
+  it('oferece os convocados para a avaliação biopsicossocial somente após a publicação', () => {
+    const pode = { ...NADA, convocadosDaBiopsicossocial: true };
+
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      {
+        rotulo: 'Convocados PcD: avaliação biopsicossocial',
+        destino: ['/processo-seletivo', 'p1', 'convocados-da-avaliacao-biopsicossocial'],
+      },
     ]);
     expect(rotulos('RASCUNHO', pode)).toEqual([]);
   });
