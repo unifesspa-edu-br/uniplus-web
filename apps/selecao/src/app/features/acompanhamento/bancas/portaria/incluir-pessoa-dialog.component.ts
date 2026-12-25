@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ProblemI18nService, SignedUploadClient } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   PortariasApi,
@@ -24,7 +23,6 @@ import {
 import {
   CpfInputComponent,
   DialogComponent,
-  FileUploadComponent,
   IndisponivelPeloMotivoDirective,
   RecusaNoDialogoComponent,
   SpinnerComponent,
@@ -39,15 +37,12 @@ import { formatCpfProgressive } from '@uniplus/shared-utils';
 import { ConsultaDaConta, textoDaEspera } from '../consulta-da-conta';
 import { EnviosDasBancas } from '../envios-das-bancas';
 import { TEXTO_DA_RESPOSTA_INCERTA, TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
-import {
-  enviarTermo,
-  type DependenciasDoTermo,
-  type DesfechoDoTermo,
-  type TermoEnviado,
-} from './envio-do-termo';
+import { CampoDoTermoComponent } from './campo-do-termo.component';
+import type { TermoEnviado } from './envio-do-termo';
 import { formularioDaPessoa } from './formulario-da-pessoa';
 import { pedidoDaPessoa, recusouCom } from './inclusao-da-pessoa';
 import type { RetidoDaPessoa } from './pedidos-da-portaria';
+import { termoAssinado } from './termo-assinado';
 import * as textos from './textos-da-portaria';
 
 const CAMPO_DA_RECUSA = {
@@ -72,9 +67,9 @@ let semente = 0;
 @Component({
   selector: 'sel-incluir-pessoa-dialog',
   imports: [
+    CampoDoTermoComponent,
     CpfInputComponent,
     DialogComponent,
-    FileUploadComponent,
     IndisponivelPeloMotivoDirective,
     ReactiveFormsModule,
     RecusaNoDialogoComponent,
@@ -93,44 +88,30 @@ export class IncluirPessoaDialogComponent {
   readonly atualizar = output<void>();
 
   private readonly api = inject(PortariasApi);
-  private readonly armazenamento = inject(SignedUploadClient);
-  private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
   private readonly envios = inject(EnviosDasBancas);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly dependenciasDoTermo: DependenciasDoTermo = {
-    api: this.api,
-    armazenamento: this.armazenamento,
-    problemas: this.problemas,
-  };
-
   protected readonly formulario = formularioDaPessoa();
   protected readonly consulta = new ConsultaDaConta<ContaParaPortariaDto>();
-  protected readonly arquivo = signal<File | null>(null);
-  private readonly termo = signal<TermoEnviado | null>(null);
-  private readonly termoRecusado = signal<DesfechoDoTermo | null>(null);
-  protected readonly enviandoTermo = signal(false);
+  protected readonly termo = termoAssinado();
   protected readonly conferido = signal(false);
   protected readonly idDoCorpo = `sel-incluir-pessoa-${++semente}`;
   protected readonly textos = textos;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
-  protected readonly tiposDoTermo = ['application/pdf'];
 
   protected readonly pedido = computed(() => this.envios.daPortaria(this.portaria()).inclusao);
   protected readonly envio = computed(() => this.pedido().envio);
-  protected readonly ocupado = computed(() => this.enviandoTermo() || this.envio().enviando());
-  protected readonly recusa = computed(() => {
-    const doTermo = this.termoRecusado();
-    const recusa = doTermo !== null && 'recusa' in doTermo ? doTermo.recusa : null;
-    return recusaVista(
-      this.envio().recusa() ?? recusa ?? this.consulta.recusa(),
+  protected readonly ocupado = computed(() => this.termo.enviando() || this.envio().enviando());
+  protected readonly recusa = computed(() =>
+    recusaVista(
+      this.envio().recusa() ?? this.termo.recusa() ?? this.consulta.recusa(),
       CAMPO_DA_RECUSA,
       textos.RECUSAS_DA_PORTARIA,
-    );
-  });
+    ),
+  );
   protected readonly complemento = computed(
     () => this.pedido().aviso() || textoDaEspera(this.consulta.espera()),
   );
@@ -166,25 +147,6 @@ export class IncluirPessoaDialogComponent {
     return erroDoCampo(this.recusa(), campo, invalido ? texto : '');
   }
 
-  protected erroDoArquivo(): string {
-    const doTermo = this.termoRecusado();
-    if (doTermo !== null && 'falha' in doTermo) return doTermo.falha;
-    const falta = this.conferido() && this.arquivo() === null && this.termo() === null;
-    return erroDoCampo(this.recusa(), 'arquivo', falta ? textos.FALTA_O_TERMO : '');
-  }
-
-  protected erroDaConferencia(): string {
-    const falta = this.conferido() && !this.formulario.controls.conferi.value;
-    return falta ? textos.FALTA_CONFERIR : '';
-  }
-
-  /** Outro arquivo é outro termo: o enviado e a conferência da assinatura deixam de valer. */
-  protected escolherArquivo(arquivo: File | null): void {
-    this.arquivo.set(arquivo);
-    this.esquecerOTermo();
-    this.formulario.controls.conferi.reset(false);
-  }
-
   protected async consultar(): Promise<void> {
     const { cpf } = this.formulario.controls;
     if (this.consulta.consultando() || this.ocupado() || this.envio().incerta()) return;
@@ -193,7 +155,7 @@ export class IncluirPessoaDialogComponent {
       return;
     }
     this.envio().recomecar();
-    this.esquecerOTermo();
+    this.termo.esquecerEnvio();
     await this.consulta.consultar((contexto) =>
       this.api.consultarConta(this.portaria(), cpf.value, contexto),
     );
@@ -211,42 +173,22 @@ export class IncluirPessoaDialogComponent {
     this.conferido.set(true);
     const conta = this.consulta.conta();
     if (conta === null || !this.preenchida(conta)) return this.focarARecusa();
-    const termo = conta.termoAproveitado ? null : await this.obterTermo();
+    const termo = conta.termoAproveitado ? null : await this.enviarArquivo();
     if (termo === undefined) return;
     await this.enviar({ pedido: pedidoDaPessoa(this.formulario, termo), nome: conta.nome });
   }
 
   private preenchida({ jaConstaNaPortaria, termoAproveitado }: ContaParaPortariaDto): boolean {
-    const comTermo = this.termo() !== null || this.arquivo() !== null;
-    const termoPronto = termoAproveitado || (comTermo && this.formulario.controls.conferi.value);
+    const termoPronto = termoAproveitado || this.termo.pronto();
     return !jaConstaNaPortaria && this.formulario.valid && termoPronto;
   }
 
-  /**
-   * O termo já enviado, ou o envio do arquivo escolhido. `undefined` quando a inclusão não deve
-   * seguir: o envio falhou, ou a página, a sessão ou a portaria mudou enquanto ele corria.
-   */
-  private async obterTermo(): Promise<TermoEnviado | undefined> {
-    const arquivo = this.arquivo();
-    const enviado = this.termo();
-    if (enviado !== null || arquivo === null) return enviado ?? undefined;
+  private async enviarArquivo(): Promise<TermoEnviado | undefined> {
     const pedido = this.pedido();
-    this.enviandoTermo.set(true);
-    this.termoRecusado.set(null);
-    const desfecho = await enviarTermo(this.dependenciasDoTermo, this.portaria(), arquivo);
-    if (this.destroyRef.destroyed || this.pedido() !== pedido) return undefined;
-    this.enviandoTermo.set(false);
-    return this.guardarTermo(desfecho);
-  }
-
-  private guardarTermo(desfecho: DesfechoDoTermo): TermoEnviado | undefined {
-    if ('termo' in desfecho) {
-      this.termo.set(desfecho.termo);
-      return desfecho.termo;
-    }
-    this.termoRecusado.set(desfecho);
-    this.focarARecusa();
-    return undefined;
+    const aindaVale = () => !this.destroyRef.destroyed && this.pedido() === pedido;
+    const termo = await this.termo.obter(this.portaria(), aindaVale);
+    if (termo === undefined && aindaVale()) this.focarARecusa();
+    return termo;
   }
 
   private async enviar(retido: RetidoDaPessoa): Promise<void> {
@@ -262,7 +204,7 @@ export class IncluirPessoaDialogComponent {
 
   private tratarRecusa(): void {
     const recusa = this.envio().recusa();
-    if (recusouCom(recusa, 'termo_invalido')) this.esquecerOTermo();
+    if (recusouCom(recusa, 'termo_invalido')) this.termo.esquecerEnvio();
     const conta = this.consulta.conta();
     if (conta?.termoAproveitado && recusouCom(recusa, 'termo_obrigatorio')) {
       this.consulta.restaurar({ ...conta, termoAproveitado: false });
@@ -295,34 +237,25 @@ export class IncluirPessoaDialogComponent {
   private restaurar(retido: RetidoDaPessoa | null): void {
     if (retido === null) return;
     const { cpf, telefone, email, termo } = retido.pedido;
-    const conferi = termo !== undefined;
-    this.formulario.setValue({ cpf, telefone, email, conferi }, { emitEvent: false });
-    const termoAproveitado = !conferi;
+    this.formulario.setValue({ cpf, telefone, email }, { emitEvent: false });
+    const termoAproveitado = termo === undefined;
     const conta = { nome: retido.nome, cpf, jaConstaNaPortaria: false, termoAproveitado };
     this.consulta.restaurar(conta);
-    this.termo.set(termo ?? null);
+    this.termo.restaurar(termo);
   }
 
   private limpar(): void {
     this.formulario.reset(undefined, { emitEvent: false });
     this.esquecerAPessoa();
-    this.enviandoTermo.set(false);
     this.conferido.set(false);
   }
 
   /** O contato, o arquivo e o termo são de uma pessoa: outro CPF não pode herdá-los. */
   private esquecerAPessoa(): void {
-    const { telefone, email, conferi } = this.formulario.controls;
+    const { telefone, email } = this.formulario.controls;
     telefone.reset();
     email.reset();
-    conferi.reset(false);
-    this.arquivo.set(null);
-    this.esquecerOTermo();
+    this.termo.limpar();
     this.consulta.limpar();
-  }
-
-  private esquecerOTermo(): void {
-    this.termo.set(null);
-    this.termoRecusado.set(null);
   }
 }

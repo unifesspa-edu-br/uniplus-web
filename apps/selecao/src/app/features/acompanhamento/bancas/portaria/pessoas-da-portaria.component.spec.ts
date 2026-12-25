@@ -1,14 +1,19 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
+import { FileUploadComponent } from '@uniplus/shared-ui/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { assentar, clicar, escrever, provedoresDaBanca, textoDe } from '../dialogos.testing';
 import { PessoasDaPortariaComponent } from './pessoas-da-portaria.component';
 import {
+  ENVIO_DO_TERMO,
   PORTARIA,
   ROTA_DA_PORTARIA,
+  ROTA_DO_TERMO,
   armazenamentoSimulado,
+  pdf,
   pessoaDaPortaria,
   provedoresDaInclusao,
 } from './portaria.testing';
@@ -53,8 +58,10 @@ describe('PessoasDaPortariaComponent', () => {
   }
 
   /** Clica sem esperar a estabilidade: a releitura que a ação pede fica pendente. */
-  async function agir(rotulo: string): Promise<void> {
-    const botoes = [...fixture.nativeElement.querySelectorAll('button')] as HTMLButtonElement[];
+  async function agir(rotulo: string, dentroDe = ':host'): Promise<void> {
+    const raiz = fixture.nativeElement as HTMLElement;
+    const escopo = dentroDe === ':host' ? raiz : (raiz.querySelector(dentroDe) as HTMLElement);
+    const botoes = [...escopo.querySelectorAll('button')];
     botoes.find((botao) => botao.textContent?.trim().startsWith(rotulo))?.click();
     fixture.detectChanges();
     TestBed.tick();
@@ -76,6 +83,29 @@ describe('PessoasDaPortariaComponent', () => {
     fixture.detectChanges();
     await responderDetalhe();
     expect(fixture.nativeElement.querySelector('sel-contato-da-pessoa-dialog')).toBeNull();
+  });
+
+  it('envia outro termo a quem teve o anterior recusado', async () => {
+    await montar();
+    await clicar(fixture, 'Enviar termo');
+    expect(textoDe(fixture)).toContain('foi recusado: Arquivo ilegível');
+
+    fixture.debugElement
+      .query(By.directive(FileUploadComponent))
+      .triggerEventHandler('selectedFileChange', pdf());
+    await assentar(fixture);
+    fixture.nativeElement.querySelector('input[type="checkbox"]').click();
+    await agir('Enviar termo', 'sel-termo-da-pessoa-dialog');
+    http.expectOne(ROTA_DO_TERMO).flush(ENVIO_DO_TERMO);
+    await new Promise((resolver) => setTimeout(resolver, 0));
+
+    const pedido = http.expectOne(`${ROTA_DA_PESSOA}/termo`);
+    expect(pedido.request.method).toBe('PUT');
+    expect(pedido.request.body).toEqual({ id: ENVIO_DO_TERMO.termoId, etag: '"abc"' });
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    fixture.detectChanges();
+    await responderDetalhe();
   });
 
   it('abre o termo verificado em nova aba para quem consulta documento sensível', async () => {

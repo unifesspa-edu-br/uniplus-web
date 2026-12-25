@@ -3,6 +3,7 @@ import type {
   PedidoDeContato,
   PedidoDePessoaDaPortaria,
   PedidoDePortaria,
+  TermoEnviadoDaPessoa,
 } from '@uniplus/shared-data/selecao';
 
 /** A inclusão enviada: o nome identifica o envio sem resposta, e o CPF só vai no pedido. */
@@ -16,11 +17,18 @@ export interface RetidoDoContato {
   readonly nome: string;
 }
 
+export interface RetidoDoTermo {
+  readonly termo: TermoEnviadoDaPessoa;
+  readonly nome: string;
+}
+
 export class PedidosDaPessoa {
+  readonly termo = new PedidoIncerto(({ nome }: RetidoDoTermo) => nome);
   readonly contato = new PedidoIncerto(({ nome }: RetidoDoContato) => nome);
 
   descartar(): void {
     this.contato.descartar();
+    this.termo.descartar();
   }
 }
 
