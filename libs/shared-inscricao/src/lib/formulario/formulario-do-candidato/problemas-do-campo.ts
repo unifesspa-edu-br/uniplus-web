@@ -19,7 +19,9 @@ export function problemasDoCampo(situacao: SituacaoDoCampo): string[] {
   const { avaliado, regra } = situacao.noPasso;
   return [
     ...(situacao.faltaResponder ? ['Responda este campo.'] : []),
-    ...(situacao.numeroInvalido ? ['Escreva um número, com vírgula para as casas decimais.'] : []),
+    ...(situacao.numeroInvalido
+      ? ['Escreva um número sem ponto de milhar, com vírgula para as casas decimais.']
+      : []),
     ...mensagensDasRestricoes(restricoesAMostrar(situacao), regra, situacao.diaDoEnvio),
     ...(avaliado.regras.impedido === 'VERDADEIRO'
       ? [regra?.regras.impedimento?.mensagem?.trim() || 'Esta resposta impede a inscrição.']

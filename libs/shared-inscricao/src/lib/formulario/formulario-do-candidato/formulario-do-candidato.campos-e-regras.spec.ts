@@ -235,6 +235,18 @@ describe('FormularioDoCandidatoComponent', () => {
     expect(cenario.simulacoes.at(-1)?.respostas).toEqual({ NOTA: 1 });
   });
 
+  it('o número escrito com ponto de milhar pede para escrever sem ponto', () => {
+    const tela = cenario.montar({
+      ...FORMULARIO_DE_ENDERECO_COM_ALDEIA,
+      coleta: { itens: [campoApresentado('NOTA', 'Nota', 'NUMERO')], grupos: [] },
+      regras: { paginas: [{ codigo: CODIGO_DA_SECAO_DE_DADOS, itens: [itemDasRegras('NOTA')] }] },
+    });
+
+    cenario.digitar(tela.querySelector('input') as HTMLInputElement, '2.019');
+
+    expect(tela.querySelector('.field__error')?.textContent).toContain('sem ponto de milhar');
+  });
+
   it('uma partida nova recria os campos: o número digitado pela metade não passa para ela', () => {
     const formulario = {
       ...FORMULARIO_DE_ENDERECO_COM_ALDEIA,

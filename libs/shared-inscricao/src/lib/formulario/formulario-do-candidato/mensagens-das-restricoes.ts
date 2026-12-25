@@ -8,8 +8,7 @@ import {
 import { lerLimiteDeData } from './interpretador/leitura-da-restricao';
 import type { ItemDasRegras, RestricaoDasRegras } from './interpretador/regras-do-formulario';
 import { diaDoLimite, FAIXA_DE_DATA } from './interpretador/restricoes';
-
-const numeroBr = (valor: number): string => valor.toLocaleString('pt-BR');
+import { textoDa } from './texto-do-campo';
 
 /** Os dias `AAAA-MM-DD` que a faixa de data admite no dia do envio; o limite que não se sabe é nulo. */
 export interface LimitesDeData {
@@ -91,9 +90,9 @@ function mensagemDaRestricao(
 
 function mensagemDaFaixaNumerica(minimo: number | null, maximo: number | null): string {
   if (minimo !== null && maximo !== null)
-    return `Informe um número entre ${numeroBr(minimo)} e ${numeroBr(maximo)}.`;
-  if (minimo !== null) return `Informe um número igual ou maior que ${numeroBr(minimo)}.`;
-  return `Informe um número igual ou menor que ${numeroBr(maximo ?? 0)}.`;
+    return `Informe um número entre ${textoDa(minimo)} e ${textoDa(maximo)}.`;
+  if (minimo !== null) return `Informe um número igual ou maior que ${textoDa(minimo)}.`;
+  return `Informe um número igual ou menor que ${textoDa(maximo ?? 0)}.`;
 }
 
 function mensagemDoTamanhoDoTexto(minimo: number | null, maximo: number | null): string {

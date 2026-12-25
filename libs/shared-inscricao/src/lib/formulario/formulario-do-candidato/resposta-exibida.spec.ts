@@ -52,6 +52,16 @@ describe('respostaExibida de telefone', () => {
 });
 
 describe('respostaExibida de número', () => {
+  it.each([
+    { valor: 2019, texto: '2019' },
+    { valor: 12500, texto: '12.500' },
+    { valor: 1234.5, texto: '1.234,5' },
+  ])('mostra $valor como «$texto»', ({ valor, texto }) => {
+    expect(respostaExibida({ apresentacao: { tipoDeCampo: { codigo: 'NUMERO' } } }, valor)).toBe(
+      texto,
+    );
+  });
+
   it('mostra o número com todas as casas que o candidato digitou', () => {
     expect(respostaExibida({ apresentacao: { tipoDeCampo: { codigo: 'NUMERO' } } }, 2.5678)).toBe(
       '2,5678',
