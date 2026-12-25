@@ -9,6 +9,7 @@ import {
   campoVisivelDaRecusa,
   parteVisivelDaRecusa,
 } from './ocorrencias-na-tela';
+import { ocorrenciasSemMotivoVisivel } from './pendencias-do-passo';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { dadoDaUf } from './regras-do-campo';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
@@ -306,14 +307,28 @@ export class GrupoDoCandidatoComponent {
     );
   }
 
-  /** O que manda a pessoa mexer no grupo não aparece quando ninguém pode entrar nem sair dele. */
+  /**
+   * O que manda a pessoa mexer na lista não aparece quando ninguém pode entrar nem sair dela; a pendência
+   * sem pergunta aparece enquanto houver dado pedido dentro.
+   */
   private problemasDoPreenchimento(): string[] {
-    if (this.somenteLeitura()) return [];
+    if (this.avisaLeitura()) return [];
+    if (this.somenteLeitura()) return this.problemasSemMotivoVisivel();
     const semResposta = this.obrigatorio() && this.ocorrencias() === undefined;
     return [
       ...(this.mostrarPendencia() && semResposta ? ['Responda este grupo.'] : []),
       ...this.problemasDaContagem(),
+      ...this.problemasSemMotivoVisivel(),
     ];
+  }
+
+  private problemasSemMotivoVisivel(): string[] {
+    if (!this.mostrarPendencia() || !this.obrigatorio()) return [];
+    return ocorrenciasSemMotivoVisivel(this.noPasso().avaliado).map(
+      (i) =>
+        `${this.naTela()[i].titulo}: não foi possível avaliar os dados. Confira a data de nascimento e as respostas. ` +
+        'Se estiverem certas, procure o atendimento do processo seletivo.',
+    );
   }
 
   private problemasDaContagem(): string[] {

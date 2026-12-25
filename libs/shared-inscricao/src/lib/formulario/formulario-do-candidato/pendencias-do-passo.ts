@@ -1,12 +1,13 @@
 import { rotuloDaConfirmacao } from './confirmacao-do-campo';
 import { partesQueFaltamNoEndereco } from './endereco-do-campo';
-import { estaVazia, RESOLVIDO, VERDADEIRO } from './interpretador/logica';
+import { estaVazia, INDETERMINADO, RESOLVIDO, VERDADEIRO } from './interpretador/logica';
 import type { GrupoApresentado } from './formulario-do-candidato.model';
 import { problemasDasEscolhas } from './validacao-das-escolhas';
 import { indiceDaOcorrenciaDoCandidato } from './interpretador/ocorrencia-do-candidato';
 import { type OcorrenciaNaTela, ocorrenciasNaTela } from './ocorrencias-na-tela';
 import type {
   CampoAvaliado,
+  GrupoAvaliado,
   OcorrenciaSimulada,
   ValorJson,
 } from './interpretador/regras-do-formulario';
@@ -130,6 +131,19 @@ function escolhasPendentes(
 ): boolean {
   const exigirMinimo = avaliado.regras.obrigatorio === VERDADEIRO || !estaVazia(resposta);
   return problemasDasEscolhas(campo, avaliado, resposta, exigirMinimo).length > 0;
+}
+
+/**
+ * As ocorrências que a avaliação não resolveu sem que uma pergunta visível explique o motivo: sem
+ * mensagem própria, o grupo fica pendente e a pessoa não sabe o que corrigir.
+ */
+export function ocorrenciasSemMotivoVisivel(avaliado: GrupoAvaliado): readonly number[] {
+  return avaliado.ocorrencias.lista.flatMap((ocorrencia, i) =>
+    ocorrencia.estado === INDETERMINADO &&
+    ocorrencia.campos.every((c) => c.regras.visivel !== VERDADEIRO || !campoPendente(c))
+      ? [i]
+      : [],
+  );
 }
 
 function campoPendente(avaliado: CampoAvaliado): boolean {
