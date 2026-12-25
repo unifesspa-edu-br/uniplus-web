@@ -39,6 +39,12 @@ export const NOME_INCLUIDO = 'Fernanda Teste';
 /** CPF fictício, válido nos dígitos verificadores. */
 export const CPF_FICTICIO = '52998224725';
 
+/**
+ * A hora do navegador no roteiro, a mesma que a API simulada informa na composição: a tela recusa
+ * data de portaria futura, e o resultado não pode depender do dia da execução.
+ */
+const AGORA_DO_ROTEIRO = '2027-02-05T12:00:00Z';
+
 export const PORTARIA_EXISTENTE: PortariaDto = {
   id: 'portaria-1',
   numero: '12/2027',
@@ -299,6 +305,7 @@ export const linhaDaPessoa = (page: Page, nome: string): Locator =>
   secaoDasPortarias(page).getByRole('row', { name: new RegExp(nome) });
 
 export async function abrirAsPortarias(page: Page, servidor: ServidorDasPortarias): Promise<void> {
+  await page.clock.setFixedTime(AGORA_DO_ROTEIRO);
   await simular(page, servidor);
   await abrirAAbaDasBancas(page);
   await expect(secaoDasPortarias(page)).toBeVisible();

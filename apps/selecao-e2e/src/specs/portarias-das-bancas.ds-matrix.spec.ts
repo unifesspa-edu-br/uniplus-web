@@ -3,7 +3,7 @@ import { ampliarPara200PorCento } from '../support/ampliacao';
 import {
   abrirABanca,
   composicaoNaTela,
-  MARLENE,
+  RENATO,
   servidorDasSubstituicoes,
 } from '../support/api-das-substituicoes';
 import {
@@ -61,6 +61,7 @@ async function incluirAPessoa(page: Page): Promise<void> {
   await janela.getByLabel('Telefone com DDD').fill('94999990000');
   await janela.getByLabel('E-mail de contato').fill('fernanda@exemplo.test');
   await janela.locator('input[type="file"]').setInputFiles(PDF);
+  await janela.getByRole('checkbox', { name: /Conferi a assinatura/ }).press('Space');
   await conferirAcessibilidadeDaTela(page);
   await janela.getByRole('button', { name: 'Incluir', exact: true }).press('Enter');
   await expect(janela.getByLabel('CPF da pessoa')).toBeFocused();
@@ -166,12 +167,12 @@ test.describe('Portarias das bancas — matriz DS @ds', () => {
   });
 
   test('substitui por quem consta só na portaria', async ({ page }) => {
-    const banca = servidorDasSubstituicoes([MARLENE]);
+    const banca = servidorDasSubstituicoes([RENATO]);
     const servidor = servidorDasPortarias(banca, [PORTARIA_EXISTENTE], [SUPLENTE]);
     await abrirAsPortarias(page, servidor);
     await abrirABanca(page);
 
-    await page.getByRole('button', { name: new RegExp(`^Substituir\\s*${MARLENE.nome}`) }).click();
+    await page.getByRole('button', { name: new RegExp(`^Substituir\\s*${RENATO.nome}`) }).click();
     const janela = dialogo(page, 'Registrar substituição');
     await janela.getByRole('checkbox').press('Space');
     await janela.getByRole('combobox', { name: /^Pessoa/ }).selectOption(SUPLENTE.id);
@@ -183,7 +184,7 @@ test.describe('Portarias das bancas — matriz DS @ds', () => {
     await expect(janela).toBeHidden();
 
     expect(banca.pedidos).toMatchObject([
-      { designacaoSubstituidaId: MARLENE.id, pessoaDaPortariaId: SUPLENTE.id },
+      { designacaoSubstituidaId: RENATO.id, pessoaDaPortariaId: SUPLENTE.id },
     ]);
   });
 
@@ -202,6 +203,7 @@ test.describe('Portarias das bancas — matriz DS @ds', () => {
     await janela.getByRole('button', { name: 'Retirar da portaria' }).press('Enter');
     await expect(janela).toContainText('não foi encerrada');
     await page.keyboard.press('Escape');
+    await expect(janela).toBeHidden();
 
     await linhaDaPessoa(page, SUPLENTE.nome)
       .getByRole('button', { name: /^Retirar/ })
