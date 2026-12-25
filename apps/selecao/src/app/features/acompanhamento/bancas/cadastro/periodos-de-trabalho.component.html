@@ -1,8 +1,18 @@
 <fieldset class="periodos" [attr.aria-describedby]="idBase + '-ajuda'">
   <legend>Períodos de trabalho</legend>
-  <p class="field__hint" [id]="idBase + '-ajuda'">{{ textoDosPeriodos }}</p>
+  <p class="field__hint" [id]="idBase + '-ajuda'">
+    {{ textoDosPeriodos }}
+    @if (limite()) {
+      Período do cronograma: {{ limite() }}. {{ textoDoLimite }}
+    }
+  </p>
   @for (periodo of periodos(); track periodo; let i = $index) {
-    <fieldset class="periodos__item">
+    @let recusa = recusados().get(periodo);
+    @let sinalizado = fora(periodo);
+    <fieldset
+      class="periodos__item"
+      [attr.aria-describedby]="descricaoDoPeriodo(i, !!recusa, sinalizado)"
+    >
       <legend>Período {{ i + 1 }}</legend>
       @if (organizadaEmChamadas()) {
         @let erro = erroDaChamada(periodo);
@@ -34,6 +44,14 @@
         [obrigatorio]="true"
         [erro]="erroDoTermino(periodo)"
       />
+      @if (recusa) {
+        <p class="field__error" [id]="idBase + '-recusa-' + i">{{ recusa }}</p>
+      }
+      <div role="status">
+        @if (sinalizado) {
+          <p class="field__hint" [id]="idBase + '-fora-' + i">{{ textoFora() }}</p>
+        }
+      </div>
       <button type="button" class="btn btn--tertiary periodos__botao" (click)="remover.emit(i)">
         Remover período {{ i + 1 }}
       </button>

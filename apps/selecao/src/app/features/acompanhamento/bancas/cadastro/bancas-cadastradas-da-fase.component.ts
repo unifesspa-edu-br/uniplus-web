@@ -35,6 +35,7 @@ import { BancaDialogComponent } from './banca-dialog.component';
 import { DuracaoDaEntrevistaDialogComponent } from './duracao-da-entrevista-dialog.component';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import { EncerrarBancaDialogComponent } from './encerrar-banca-dialog.component';
+import type { PeriodoDoCronograma } from './periodo-do-cronograma';
 import type { OrigemDosIntegrantes } from './trazer-integrantes.component';
 import { ultimaListaLida } from './ultima-lista-lida';
 
@@ -44,6 +45,7 @@ interface CadastroEmCurso {
   readonly nomeDaAnalise: string;
   readonly banca: BancaParaAlterar | null;
   readonly origens: readonly OrigemDosIntegrantes[];
+  readonly periodo: PeriodoDoCronograma;
 }
 
 const RECUSAS: readonly SituacaoDaLeitura[] = ['nao-encontrada', 'acesso-negado'];
@@ -131,7 +133,8 @@ export class BancasCadastradasDaFaseComponent {
       bancaId: identificacao.local.bancaId,
       nome: identificacao.nome,
     }));
-    this.cadastro.set({ analise: local, nomeDaAnalise: analise.titulo, banca: cadastro, origens });
+    const { titulo: nomeDaAnalise, periodo } = analise;
+    this.cadastro.set({ analise: local, nomeDaAnalise, banca: cadastro, origens, periodo });
     this.cadastroAberto.set(true);
   }
 

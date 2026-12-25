@@ -6,7 +6,7 @@ import {
   type PeriodoDeTrabalhoDto,
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
-import { instanteLegivel } from '@uniplus/shared-utils';
+import { instanteLegivelComSegundos } from '@uniplus/shared-utils';
 
 import type { AnaliseDasBancas, BancaDaAnalise } from './analise-das-bancas';
 import {
@@ -15,6 +15,12 @@ import {
   type BancaDoEdital,
   type ModalidadesPublicadas,
 } from './descricao-das-regras';
+import {
+  foraDoCronograma,
+  periodoPorExtenso,
+  type PeriodoDoCronograma,
+} from './periodo-do-cronograma';
+import { textoForaDoCronograma } from './textos-do-cadastro';
 
 /** O que o processo publicado declara da banca que identifica a análise. */
 interface BancaPublicada {
@@ -36,9 +42,15 @@ function bancasPublicadas(processo: ProcessoSeletivoDto): ReadonlyMap<string, Ba
   return new Map<string, BancaPublicada>([...dasFases, ...dasEtapas]);
 }
 
-function horarioPorExtenso(periodo: PeriodoDeTrabalhoDto): string {
-  const chamada = periodo.numeroDaChamada === null ? '' : `Chamada ${periodo.numeroDaChamada}: `;
-  return `${chamada}${instanteLegivel(periodo.iniciaEm)} a ${instanteLegivel(periodo.terminaEm)}`;
+function horarioPorExtenso(
+  { numeroDaChamada, iniciaEm, terminaEm }: PeriodoDeTrabalhoDto,
+  cronograma: PeriodoDoCronograma,
+): string {
+  const chamada = numeroDaChamada === null ? '' : `Chamada ${numeroDaChamada}: `;
+  const horario = `${chamada}${instanteLegivelComSegundos(iniciaEm)} a ${instanteLegivelComSegundos(terminaEm)}`;
+  const fora = foraDoCronograma(iniciaEm, terminaEm, cronograma);
+  if (!fora) return horario;
+  return `${horario}. ${textoForaDoCronograma(periodoPorExtenso(cronograma))}`;
 }
 
 function localDa({ local, localDoEdital }: BancaDaAnaliseDto): string {
@@ -63,6 +75,7 @@ interface AnaliseSituada {
   readonly rotulo: string;
   readonly local: Omit<LocalDaBanca, 'bancaId'>;
   readonly recorte: readonly string[];
+  readonly periodo: PeriodoDoCronograma;
 }
 
 function bancaNaTela(banca: BancaDaAnaliseDto, analise: AnaliseSituada): BancaDaAnalise {
@@ -73,7 +86,7 @@ function bancaNaTela(banca: BancaDaAnaliseDto, analise: AnaliseSituada): BancaDa
     identificacao: { nome, recorte: analise.recorte, local },
     cadastro: cadastroDa(banca, local),
     local: localDa(banca),
-    horarios: banca.periodosDeTrabalho.map(horarioPorExtenso),
+    horarios: banca.periodosDeTrabalho.map((faixa) => horarioPorExtenso(faixa, analise.periodo)),
     situacao: banca.situacao.rotulo,
     encerrada: banca.situacao.codigo === SituacaoDaBancaCodigo.ENCERRADA,
   };
@@ -104,14 +117,26 @@ function entrevistaDa(analise: AnaliseComBancasDto): AnaliseDasBancas['entrevist
   return { duracaoEmMinutos, revisao: analise.etagDosParametrosDaEntrevista };
 }
 
+function periodoDa(analise: AnaliseComBancasDto): PeriodoDoCronograma {
+  return { inicio: analise.inicioDoPeriodo, fim: analise.fimDoPeriodo };
+}
+
 function situacaoDa({ unidade, aceitaOutraBanca, faltaSegundaBanca }: AnaliseComBancasDto) {
   return { unidade: `${unidade.sigla} — ${unidade.nome}`, aceitaOutraBanca, faltaSegundaBanca };
 }
 
+function situar(
+  analise: AnaliseComBancasDto,
+  { processoId, faseId }: FaseDoProcesso,
+  recorte: readonly string[],
+): AnaliseSituada {
+  const local = { processoId, faseId, etapaId: analise.etapaId };
+  return { rotulo: analise.rotulo, local, recorte, periodo: periodoDa(analise) };
+}
+
 function analiseNaTela(analise: AnaliseComBancasDto, fase: FaseDoProcesso) {
   const publicada = fase.publicadas.get(analise.bancaDeclaradaId);
-  const local = { processoId: fase.processoId, faseId: fase.faseId, etapaId: analise.etapaId };
-  const situada = { rotulo: analise.rotulo, local, recorte: publicada?.recorte ?? [] };
+  const situada = situar(analise, fase, publicada?.recorte ?? []);
   return {
     bancaDeclaradaId: analise.bancaDeclaradaId,
     etapaId: analise.etapaId,
@@ -119,6 +144,7 @@ function analiseNaTela(analise: AnaliseComBancasDto, fase: FaseDoProcesso) {
     bancas: analise.bancas.map((banca) => bancaNaTela(banca, situada)),
     podeAlterar: analise.podeAlterar,
     entrevista: entrevistaDa(analise),
+    periodo: situada.periodo,
     ...situacaoDa(analise),
   };
 }

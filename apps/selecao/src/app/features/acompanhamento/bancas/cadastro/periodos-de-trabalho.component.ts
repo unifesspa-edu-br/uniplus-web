@@ -1,17 +1,27 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import {
   CampoDeDataEHoraComponent,
   MENSAGEM_DE_DATA_INCOMPLETA,
 } from '@uniplus/shared-ui/components';
 
+import { idsDeDescricao, instanteDoCampo } from '@uniplus/shared-utils';
+
 import type { FormularioDoPeriodo } from './formulario-da-banca';
+import {
+  foraDoCronograma,
+  periodoPorExtenso,
+  type PeriodoDoCronograma,
+} from './periodo-do-cronograma';
+import type { RecusasDosPeriodos } from './recusas-dos-periodos';
 import {
   FALTA_A_CHAMADA,
   FALTA_O_INICIO,
   FALTA_O_TERMINO,
   TERMINO_ANTES_DO_INICIO,
   TEXTO_DOS_PERIODOS,
+  TEXTO_DO_LIMITE_DO_CRONOGRAMA,
+  textoForaDoCronograma,
 } from './textos-do-cadastro';
 
 let semente = 0;
@@ -29,12 +39,32 @@ export class PeriodosDeTrabalhoComponent {
   readonly organizadaEmChamadas = input.required<boolean>();
   /** A pessoa já tentou enviar: os erros de preenchimento aparecem. */
   readonly conferido = input.required<boolean>();
+  readonly cronograma = input.required<PeriodoDoCronograma>();
+  /** O que a API recusou em cada linha no último envio. */
+  readonly recusados = input.required<RecusasDosPeriodos>();
 
   readonly adicionar = output<void>();
   readonly remover = output<number>();
 
   protected readonly textoDosPeriodos = TEXTO_DOS_PERIODOS;
   protected readonly idBase = `sel-periodos-${++semente}`;
+
+  protected readonly textoDoLimite = TEXTO_DO_LIMITE_DO_CRONOGRAMA;
+  protected readonly limite = computed(() => periodoPorExtenso(this.cronograma()));
+  protected readonly textoFora = computed(() => textoForaDoCronograma(this.limite()));
+
+  /** Só sinaliza: quem recusa um horário novo fora do cronograma é a API. */
+  protected fora({ controls }: FormularioDoPeriodo): boolean {
+    const inicio = instanteDoCampo(controls.inicio.value);
+    const termino = instanteDoCampo(controls.termino.value);
+    if (inicio === null || termino === null) return false;
+    return foraDoCronograma(inicio, termino, this.cronograma());
+  }
+
+  protected descricaoDoPeriodo(indice: number, recusado: boolean, fora: boolean): string | null {
+    const recusa = recusado ? `${this.idBase}-recusa-${indice}` : null;
+    return idsDeDescricao(recusa, fora ? `${this.idBase}-fora-${indice}` : null);
+  }
 
   protected erroDaChamada(periodo: FormularioDoPeriodo): string {
     return this.conferido() && periodo.controls.chamada.invalid ? FALTA_A_CHAMADA : '';

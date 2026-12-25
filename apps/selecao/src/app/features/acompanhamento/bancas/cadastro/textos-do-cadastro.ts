@@ -6,6 +6,12 @@ import { LIMITE_DO_LOCAL, LIMITE_DO_NOME } from './formulario-da-banca';
 
 export const TEXTO_DAS_REGRAS = 'Estas regras vêm do edital e não mudam por banca.';
 export const TEXTO_SEM_BANCA = 'Nenhuma banca cadastrada para esta análise.';
+export const TEXTO_DO_LIMITE_DO_CRONOGRAMA =
+  'Os dias e horários de trabalho das bancas ficam dentro dele.';
+/** A mesma frase no horário que se digita e no antigo que uma retificação deixou fora. */
+export function textoForaDoCronograma(periodoPermitido: string): string {
+  return `Fora do período permitido pelo cronograma: ${periodoPermitido}.`;
+}
 export const TEXTO_DE_UMA_SO_BANCA =
   'O tipo desta banca pede duas ou mais bancas, e há só uma aberta. O aviso não impede nenhum trabalho.';
 export const TEXTO_SEM_REGRAS =
@@ -42,7 +48,7 @@ export const TEXTO_DA_RESPOSTA_INCERTA =
 
 /** Para a alteração, que não tem chave de repetição: repetir depois de gravada é recusado. */
 export const TEXTO_DA_GRAVACAO_INCERTA =
-  'Não recebemos a resposta do servidor e não sabemos se a gravação foi feita. A lista foi lida de novo: confira nela. Se já estiver como você queria, feche a janela; se não, use «Repetir envio».';
+  'Não recebemos a resposta do servidor e não sabemos se a gravação foi feita. Feche a janela e confira na lista; se ela não carregar, leia-a de novo. Se ainda não estiver como você queria, abra a janela outra vez e use «Repetir envio».';
 
 const TEXTO_DA_REVISAO_ANTIGA =
   'Feche a janela e abra de novo para partir do cadastro atual. O que você digitou aqui não será mantido.';

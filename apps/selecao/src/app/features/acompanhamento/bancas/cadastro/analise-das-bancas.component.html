@@ -12,6 +12,9 @@
     } @else {
       <p>{{ textoDasRegrasAusentes }}</p>
     }
+    @if (porExtenso(analise().periodo); as periodo) {
+      <p>Período do cronograma: {{ periodo }}. {{ textoDoLimite }}</p>
+    }
     @if (analise().entrevista; as entrevista) {
       <p>
         Duração da entrevista:

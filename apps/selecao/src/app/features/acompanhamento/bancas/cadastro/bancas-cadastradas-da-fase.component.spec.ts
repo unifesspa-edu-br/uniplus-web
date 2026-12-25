@@ -98,8 +98,38 @@ describe('BancasCadastradasDaFaseComponent', () => {
     expect(textoDe(fixture)).toContain('Sala do edital (local do edital)');
   });
 
+  it('mostra o período do cronograma e sinaliza o horário que ficou fora dele', async () => {
+    const faixa = { iniciaEm: '2027-02-10T12:00:00Z', terminaEm: '2027-02-10T16:00:00Z' };
+    const banca = bancaCadastrada({ periodosDeTrabalho: [{ numeroDaChamada: 1, ...faixa }] });
+    const cronograma = { inicioDoPeriodo: '2027-01-25T11:00:00Z', fimDoPeriodo: null };
+    const fim = { ...cronograma, fimDoPeriodo: '2027-01-29T21:00:00Z' };
+    await montar([analiseComBancas({ ...fim, bancas: [banca] })]);
+
+    expect(textoDe(fixture)).toContain('Período do cronograma: de 25/01/2027 às 08:00');
+    const frase = 'Fora do período permitido pelo cronograma: de 25/01/2027 às 08:00';
+    expect(textoDe(fixture)).toContain(frase);
+
+    await clicar(fixture, 'Alterar dados');
+
+    const janela = raiz.querySelector('sel-banca-dialog') as HTMLElement;
+    expect(janela.querySelector('.periodos__item')?.textContent).toContain(frase);
+  });
+
+  it('mostra os segundos do limite do cronograma, quando houver', async () => {
+    await montar([analiseComBancas({ inicioDoPeriodo: '2027-01-25T11:00:30Z' })]);
+
+    expect(textoDe(fixture)).toContain('a partir de 25/01/2027 às 08:00:30');
+  });
+
   it('mantém os painéis e o que está aberto neles quando a releitura falha', async () => {
     await montar();
+    botao(NOME)?.click();
+    TestBed.tick();
+    const dados = composicao([designacao({ designacaoId: 'a' })]);
+    http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
+    await assentar(fixture);
+    const aberta = raiz.querySelector('sel-integrantes-da-banca');
+    expect(aberta).not.toBeNull();
 
     TestBed.inject(MudancasNasBancas).registrar(FASE);
     TestBed.tick();
@@ -107,7 +137,7 @@ describe('BancasCadastradasDaFaseComponent', () => {
     await assentar(fixture);
 
     expect(textoDe(fixture)).toContain('Não foi possível carregar as bancas');
-    expect(raiz.querySelector('sel-analise-das-bancas')).not.toBeNull();
+    expect(raiz.querySelector('sel-integrantes-da-banca')).toBe(aberta);
   });
 
   it('tira os painéis quando a releitura é negada', async () => {
