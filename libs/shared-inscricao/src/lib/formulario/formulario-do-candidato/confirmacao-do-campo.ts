@@ -1,4 +1,4 @@
-import { FORMATO_TELEFONE } from '../codigos-do-contrato';
+import { FORMATO_EMAIL, FORMATO_TELEFONE } from '../codigos-do-contrato';
 import { digitosDoTelefone } from '@uniplus/shared-utils';
 
 import {
@@ -56,7 +56,8 @@ export function problemaDaConfirmacao(
   if (estaVazia(resposta)) return null;
   const confirmada = respostaDoTextoLivre(campo, confirmacao);
   if (confirmada === undefined) return 'em-branco';
-  return mesmoValor(confirmada, resposta) ? null : 'diverge';
+  const igual = mesmoValor(comparavel(campo, confirmada), comparavel(campo, resposta));
+  return igual ? null : 'diverge';
 }
 
 /** O que os problemas das confirmações dependem. */
@@ -149,6 +150,13 @@ function problemaDoSubitem(
   const dado = subitem.dadoCodigo;
   const caminho = `${grupo.codigo}.${ocorrencia.id}.${dado}`;
   return conferir({ caminho, campo: subitem, fixa: false, resposta: atuais?.[dado] }, entrada);
+}
+
+/** O endereço de e-mail não distingue maiúsculas de minúsculas; a resposta vai à API como foi digitada. */
+function comparavel(campo: CampoApresentado, valor: ValorJson | undefined): ValorJson | undefined {
+  return campo.formato?.codigo === FORMATO_EMAIL && typeof valor === 'string'
+    ? valor.toLocaleLowerCase('pt-BR')
+    : valor;
 }
 
 function mesmoValor(a: ValorJson | undefined, b: ValorJson | undefined): boolean {

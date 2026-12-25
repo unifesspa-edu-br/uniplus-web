@@ -1,5 +1,6 @@
 import { CenarioDoFormularioDoCandidato } from './formulario-do-candidato.testing';
 import {
+  campoApresentado,
   FORMULARIO_COM_CONFIRMACAO_DO_EMAIL,
   FORMULARIO_DA_FAMILIA_COM_CONFIRMACAO,
 } from './formularios-de-exemplo.testing';
@@ -110,6 +111,29 @@ describe('FormularioDoCandidatoComponent', () => {
 
       expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(0);
     });
+
+    it.each([
+      { formato: 'EMAIL', pendencias: 0 },
+      { formato: 'LIVRE', pendencias: 1 },
+    ] as const)(
+      'com formato $formato, a confirmação que difere só em maiúsculas deixa $pendencias pendência',
+      ({ formato, pendencias }) => {
+        const campo = campoApresentado('EMAIL', 'E-mail', 'TEXTO', {
+          pedirConfirmacao: true,
+          formato,
+        });
+        const tela = cenario.montar({
+          ...FORMULARIO_COM_CONFIRMACAO_DO_EMAIL,
+          coleta: { itens: [campo], grupos: [] },
+        });
+        const { resposta, confirmacao } = entradas(tela);
+        cenario.digitar(resposta, 'Fernanda@lhp.com.br');
+        cenario.digitar(confirmacao, 'fernanda@lhp.com.br');
+
+        expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(pendencias);
+        expect(resposta.value).toBe('Fernanda@lhp.com.br');
+      },
+    );
 
     it('a confirmação do campo de uma ocorrência do grupo também bloqueia o envio', async () => {
       const tela = preencherEmailDaFamilia();
