@@ -1,6 +1,6 @@
 import type { HttpContext } from '@angular/common/http';
 import { computed, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
+import { tap, type Observable } from 'rxjs';
 
 import type { ApiResult } from './api-result';
 import type { RecusaDoComando } from './envio-do-comando';
@@ -52,6 +52,9 @@ export class EnvioComDesfecho<T, R> {
   readonly aviso = computed(() => this.emTela().aviso);
   /** O último comando enviado, que as recusas apontam por posição. */
   readonly enviado = this.ultimo.asReadonly();
+  private readonly ultimaResposta = signal<R | null>(null);
+  /** O que a API respondeu ao último comando aceito; nulo depois de uma recusa. */
+  readonly resposta = this.ultimaResposta.asReadonly();
 
   constructor(private readonly operacao: OperacaoEnviada<T, R>) {}
 
@@ -64,7 +67,7 @@ export class EnvioComDesfecho<T, R> {
     this.ultimo.set(comando);
     const chave = this.operacao.conteudoDaChave?.(comando) ?? comando;
     const aceito = await this.pedido.enviar(comando, chave, (contexto) =>
-      this.operacao.chamar(comando, contexto),
+      this.chamarEGuardar(comando, geracao, contexto),
     );
     return geracao === this.geracao ? this.desfecho(aceito) : null;
   }
@@ -73,8 +76,25 @@ export class EnvioComDesfecho<T, R> {
   descartar(): void {
     this.geracao += 1;
     this.ultimo.set(null);
+    this.ultimaResposta.set(null);
     this.antesDoEnvio.set(NADA_EM_TELA);
     this.pedido.descartar();
+  }
+
+  private chamarEGuardar(
+    comando: T,
+    geracao: number,
+    contexto: HttpContext,
+  ): Observable<ApiResult<R>> {
+    return this.operacao
+      .chamar(comando, contexto)
+      .pipe(tap((resultado) => this.guardarResposta(resultado, geracao)));
+  }
+
+  /** A resposta que chega depois de um descarte não é do que está em tela. */
+  private guardarResposta(resultado: ApiResult<R>, geracao: number): void {
+    if (geracao !== this.geracao) return;
+    this.ultimaResposta.set(resultado.ok ? resultado.data : null);
   }
 
   private desfecho(aceito: boolean): DesfechoDoComando {

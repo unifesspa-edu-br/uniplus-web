@@ -48,6 +48,25 @@ function montar() {
 }
 
 describe('EnvioComDesfecho', () => {
+  it('guarda a resposta aceita até o descarte, e a recusa a apaga', async () => {
+    const { envio, responder } = montar();
+    const aceito = envio.enviar('um');
+    responder(ACEITO);
+    await aceito;
+    expect(envio.resposta()).toBe('feito');
+
+    const recusado = envio.enviar('dois');
+    responder(RECUSADO);
+    await recusado;
+    expect(envio.resposta()).toBeNull();
+
+    const outro = envio.enviar('três');
+    responder(ACEITO);
+    await outro;
+    envio.descartar();
+    expect(envio.resposta()).toBeNull();
+  });
+
   it('envia um comando por vez', async () => {
     const { envio, chamadas, responder } = montar();
     const primeiro = envio.enviar('um');
