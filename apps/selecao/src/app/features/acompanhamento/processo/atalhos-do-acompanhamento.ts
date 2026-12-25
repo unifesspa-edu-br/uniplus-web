@@ -8,6 +8,7 @@ import {
   podeResolverConflitoDoInep,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
+import { rotaDosConvocados } from '../../convocados-da-avaliacao-biopsicossocial/rota-dos-convocados';
 
 export interface AtalhoDoAcompanhamento {
   readonly rotulo: string;
@@ -20,6 +21,10 @@ const COM_PUBLICACOES: ReadonlySet<string> = new Set([
   SituacaoDoProcessoSeletivoCodigo.ENCERRADO,
   SituacaoDoProcessoSeletivoCodigo.CANCELADO,
 ]);
+
+export function temPublicacoes(situacao: SituacaoDoProcessoSeletivoCodigo): boolean {
+  return COM_PUBLICACOES.has(situacao);
+}
 
 interface ProcessoDoAcompanhamento {
   readonly id: string;
@@ -34,6 +39,8 @@ export interface PermissoesDosAtalhos {
   readonly publicacoes: boolean;
   /** Pode consultar a classificação; a API decide pela unidade da fase de cada item. */
   readonly classificacao: boolean;
+  /** A API devolveu as chamadas dos convocados para a avaliação biopsicossocial. */
+  readonly convocadosDaBiopsicossocial: boolean;
   /** Gera o envio ou importa o retorno do INEP pela banca em que está designada. */
   readonly notasDoEnem: boolean;
   readonly conflitosDoInep: boolean;
@@ -44,7 +51,10 @@ export interface PermissoesDosAtalhos {
 /** O que as designações da pessoa em bancas do processo oferecem. */
 export function atalhosDasBancasDaPessoa(
   capacidades: CapacidadesNaBanca,
-): Omit<PermissoesDosAtalhos, 'configurar' | 'publicacoes' | 'classificacao'> {
+): Omit<
+  PermissoesDosAtalhos,
+  'configurar' | 'publicacoes' | 'classificacao' | 'convocadosDaBiopsicossocial'
+> {
   return {
     notasDoEnem: podeAgirNasNotasDoEnem(capacidades),
     conflitosDoInep: podeResolverConflitoDoInep(capacidades),
@@ -79,7 +89,12 @@ function atalhosDasAnalises(base: string[], bancas: readonly BancaDeAvaliacaoDto
   return bancas.map((banca) => atalhoDaAnalise(base, banca));
 }
 
-function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
+function atalhoDosConvocados(processoId: string) {
+  const rotulo = 'Convocados PcD: avaliação biopsicossocial';
+  return { rotulo, destino: rotaDosConvocados(processoId) };
+}
+
+function atalhosPublicados(processoId: string, base: string[], pode: PermissoesDosAtalhos) {
   return [
     ...(pode.publicacoes ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
     ...(pode.notasDoEnem ? [{ rotulo: 'Notas do ENEM', destino: [...base, 'notas-do-enem'] }] : []),
@@ -89,6 +104,7 @@ function atalhosPublicados(base: string[], pode: PermissoesDosAtalhos) {
     ...(pode.classificacao
       ? [{ rotulo: 'Classificação', destino: [...base, 'classificacao'] }]
       : []),
+    ...(pode.convocadosDaBiopsicossocial ? [atalhoDosConvocados(processoId)] : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
     ...atalhosDasAnalises(base, pode.analisesDocumentais),
   ];
@@ -104,9 +120,9 @@ export function atalhosDoAcompanhamento(
   pode: PermissoesDosAtalhos,
 ): readonly AtalhoDoAcompanhamento[] {
   const base = ['/processo-seletivo', processo.id];
-  const publicado = COM_PUBLICACOES.has(processo.situacao.codigo);
+  const publicado = temPublicacoes(processo.situacao.codigo);
   return [
     ...(pode.configurar ? [{ rotulo: 'Editar processo', destino: base }] : []),
-    ...(publicado ? atalhosPublicados(base, pode) : []),
+    ...(publicado ? atalhosPublicados(processo.id, base, pode) : []),
   ];
 }
