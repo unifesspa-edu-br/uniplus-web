@@ -6,6 +6,7 @@ import { recusaVista, type TabelaDeRecusas } from '@uniplus/shared-ui/components
 import type { RecusaDoComando } from '@uniplus/shared-core/http';
 import type { DocumentoDoParecer } from './documento-do-parecer';
 import { ehCampoDeData, pedeAData } from '../cadastro/datas-do-documento';
+import { TEXTOS_DA_VERSAO_DO_CADASTRO } from '../cadastro/textos-da-versao-do-cadastro';
 import { ehCampoDoAceite } from './aceite-do-cadastro';
 import {
   SEM_ERROS,
@@ -20,13 +21,10 @@ const TABELA: TabelaDeRecusas = {
   textos: {
     'parecer_da_banca.aceite_com_exigencia_nao_atendida':
       'Há exigência do edital não atendida. O motivo e a justificativa do aceite não serão enviados. Registre de novo.',
-    // Os textos da API mandam abrir ou recarregar o cadastro, o que a tela já faz sozinha.
+    ...TEXTOS_DA_VERSAO_DO_CADASTRO,
+    // No parecer, o que há para conferir depois da mudança são os documentos.
     'avaliacao.precondicao_falhou':
       'O cadastro mudou depois que você o abriu. Confira os documentos antes de registrar.',
-    'avaliacao.precondicao_requerida':
-      'Não foi possível conferir qual versão do cadastro você estava vendo. Confira e registre de novo.',
-    precondicao_malformada:
-      'Não foi possível conferir qual versão do cadastro você estava vendo. Confira e registre de novo.',
   },
 };
 
