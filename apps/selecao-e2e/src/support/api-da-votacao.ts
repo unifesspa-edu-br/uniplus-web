@@ -17,6 +17,8 @@ import { ServidorDoCadastro } from './api-do-cadastro-da-banca';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import type { CadastroAbertoSimulado } from '../fixtures/cadastro-da-banca';
 
+export const CPF_REVELADO = { dadoCodigo: 'CPF', valor: '999.999.999-99' };
+
 export interface OpcoesDaVotacao {
   /** A pessoa preside a banca, e não é só integrante. */
   readonly presidencia?: boolean;
@@ -76,6 +78,7 @@ export class ServidorDaVotacao extends ServidorDoCadastro {
     if (recurso !== 'avaliacoes' || !id || acao === 'arquivos') return super.daBanca(pedido);
     if (!acao) return this.leituraDoCadastro();
     if (acao === 'votacao') return { corpo: this.votacao };
+    if (acao === 'cpf') return { corpo: CPF_REVELADO };
     return this.envio(() => this.ato(acao, pedido.corpo));
   }
 
