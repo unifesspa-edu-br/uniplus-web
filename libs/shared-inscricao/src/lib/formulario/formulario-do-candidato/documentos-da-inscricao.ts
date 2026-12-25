@@ -28,21 +28,15 @@ import {
 } from './documento-que-recebe';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
-  type DocumentoNaTela,
   type ExigenciaPedida,
   exigenciasPedidas,
+  type GrupoDeDocumentos,
   type ItemDeComprovacao,
 } from './regras-de-documentos';
 import { textoDoGrupo } from './textos-das-regras-de-documentos';
+import { agruparDocumentosConsecutivos } from './trechos-de-documentos';
 import type { AvaliacaoNaTela, PendenciaDaAvaliacao } from './modalidades-avaliadas';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
-
-type GrupoDeDocumentos = Exclude<ItemDeComprovacao, { forma: 'DOCUMENTO' }>;
-
-/** Um trecho de um nível da estrutura de regras: documentos seguidos, que formam uma lista, ou um grupo. */
-type Trecho =
-  | { readonly tipo: 'LISTA'; readonly documentos: readonly DocumentoNaTela[] }
-  | { readonly tipo: 'GRUPO'; readonly grupo: GrupoDeDocumentos };
 
 /**
  * Os documentos que o edital pede nesta fase diante das respostas dadas até agora, como a API os calcula
@@ -50,24 +44,6 @@ type Trecho =
  * entre alternativas, em listas contida em outras com nome. Leva às perguntas que decidem os que ainda podem ser
  * exigidos.
  */
-function agruparDocumentosConsecutivos(regras: readonly ItemDeComprovacao[]): readonly Trecho[] {
-  const trechos: Trecho[] = [];
-  for (const elemento of regras) {
-    if (elemento.forma !== 'DOCUMENTO') trechos.push({ tipo: 'GRUPO', grupo: elemento });
-    else acrescentarDocumento(trechos, elemento.documento);
-  }
-  return trechos;
-}
-
-function acrescentarDocumento(trechos: Trecho[], documento: DocumentoNaTela): void {
-  const ultimo = trechos.at(-1);
-  if (ultimo?.tipo === 'LISTA') {
-    trechos[trechos.length - 1] = { tipo: 'LISTA', documentos: [...ultimo.documentos, documento] };
-  } else {
-    trechos.push({ tipo: 'LISTA', documentos: [documento] });
-  }
-}
-
 @Component({
   selector: 'insc-documentos-da-inscricao',
   standalone: true,
