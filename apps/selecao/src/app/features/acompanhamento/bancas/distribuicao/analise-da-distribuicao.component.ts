@@ -26,6 +26,15 @@ import { instanteLegivel } from '@uniplus/shared-utils';
 import { ModoDaAnalise } from './modo-da-analise';
 import { MudarModoDialogComponent } from './mudar-modo-dialog.component';
 
+/** Uma análise que tem modo de distribuição; a de recurso, por exemplo, não tem. */
+export type AnaliseComModo = AnaliseComBancasDto & {
+  readonly formaDeEncaminhamento: NonNullable<AnaliseComBancasDto['formaDeEncaminhamento']>;
+};
+
+export function distribuiPessoas(analise: AnaliseComBancasDto): analise is AnaliseComModo {
+  return analise.formaDeEncaminhamento !== null;
+}
+
 const FALHA_DO_HISTORICO = 'O modo em vigor continua na tela. Só o histórico não foi lido.';
 
 /** Quem definiu o modo, quando e, se houve mudança, de qual para qual. */

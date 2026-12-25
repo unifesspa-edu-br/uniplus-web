@@ -17,6 +17,7 @@ import {
   type PainelMontado,
   bancaDaAnalise,
 } from './distribuicao.testing';
+import type { AnaliseComBancasDto } from '@uniplus/shared-data/selecao';
 
 describe('DistribuicaoEntreBancasComponent', () => {
   let painel: PainelMontado;
@@ -60,6 +61,19 @@ describe('DistribuicaoEntreBancasComponent', () => {
 
     expect(tela()).toContain('Modalidades atendidas: LB_PPI, LI_PPI');
     expect(tela()).toContain('Modalidades atendidas: LB_Q');
+  });
+
+  it('deixa de fora a análise que não recebe convocados e vem sem o modo', async () => {
+    const semModo = analise({
+      bancaDeclaradaId: 'banca-de-recurso',
+      rotulo: 'Banca de recurso',
+      formaDeEncaminhamento: null as unknown as AnaliseComBancasDto['formaDeEncaminhamento'],
+    });
+
+    painel = await montarComAnalises([analise(), semModo]);
+
+    expect(tela()).toContain('Banca de heteroidentificação');
+    expect(tela()).not.toContain('Banca de recurso');
   });
 
   it('oferece a mudança só na análise que a conta pode alterar', async () => {
