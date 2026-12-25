@@ -1,14 +1,14 @@
 <!-- O nome buscado não é guardado nem enviado pelo preenchimento ou pela correção do navegador. -->
 <form autocomplete="off" spellcheck="false" (submit)="$event.preventDefault()">
   <ui-filter-bar
-    ariaLabel="Filtros das pessoas da análise"
+    [ariaLabel]="rotulo()"
     searchPlaceholder="Buscar por nome ou número de inscrição"
     searchAriaLabel="Buscar por nome ou número de inscrição"
     [searchMaxLength]="maximoDaBusca"
     [searchValue]="filtros().digitada()"
     (searchValueChange)="filtros().digitada.set($event)"
   >
-    <div uiFilterBarSecondary class="indicacao__filtros">
+    <div uiFilterBarSecondary class="barra-de-filtros__campos">
       @for (campo of campos(); track campo.campo) {
         <ui-select
           [fieldLabel]="campo.rotulo"
@@ -28,7 +28,7 @@
   }
 </p>
 @if (emUso().length > 0) {
-  <ul class="indicacao__em-uso" aria-label="Filtros em uso">
+  <ul class="barra-de-filtros__em-uso" aria-label="Filtros em uso">
     @for (filtro of emUso(); track filtro.campo) {
       <li>
         <button

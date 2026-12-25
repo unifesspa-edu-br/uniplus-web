@@ -63,19 +63,11 @@
           }
           <th scope="row" data-label="Inscrição">{{ pessoa.numeroInscricao }}</th>
           <td data-label="Nome">
-            @if (pessoa.nome) {
-              {{ pessoa.nome }}
-            } @else {
-              <span aria-hidden="true">–</span><span class="sr-only">Sem nome na inscrição</span>
-            }
+            <sel-nome-da-inscricao [nome]="pessoa.nome" />
           </td>
           @if (comDeficiencias()) {
             <td data-label="Deficiências">
-              @for (deficiencia of pessoa.deficiencias; track deficiencia.codigo) {
-                <span class="indicacao__deficiencia">{{ deficiencia.nome }}</span>
-              } @empty {
-                <span aria-hidden="true">–</span><span class="sr-only">Nenhuma informada</span>
-              }
+              <sel-deficiencias-informadas [deficiencias]="pessoa.deficiencias" />
             </td>
           }
           <td data-label="Modalidade">{{ pessoa.modalidade.codigo }}</td>

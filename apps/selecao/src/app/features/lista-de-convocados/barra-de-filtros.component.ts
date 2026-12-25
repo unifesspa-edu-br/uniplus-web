@@ -10,24 +10,25 @@ import {
   output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { ResumoDasConvocacoesDto } from '@uniplus/shared-data/selecao';
 import { FilterBarComponent, SelectComponent } from '@uniplus/shared-ui/components';
 
-import { camposDosFiltros, filtrosEmUso, type FiltroEmUso } from './campos-dos-filtros';
-import { MAXIMO_DA_BUSCA, MINIMO_DA_BUSCA, type FiltrosDaRelacao } from './filtros-da-relacao';
+import type { CampoDeFiltro, FiltroEmUso } from './campos-de-filtro';
+import { MAXIMO_DA_BUSCA, MINIMO_DA_BUSCA, type FiltrosComBusca } from './filtros-com-busca';
 
-/** A busca, um campo para cada filtro que tem opção e os filtros em uso, que se retiram um a um. */
+/** A busca, os campos de filtro recebidos e os filtros em uso, que se retiram um a um. */
 @Component({
-  selector: 'sel-filtros-das-pessoas',
+  selector: 'sel-barra-de-filtros',
   standalone: true,
   imports: [FilterBarComponent, FormsModule, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './filtros-das-pessoas.component.html',
-  styleUrl: './indicacao.css',
+  templateUrl: './barra-de-filtros.component.html',
+  styleUrl: './barra-de-filtros.component.css',
 })
-export class FiltrosDasPessoasComponent {
-  readonly filtros = input.required<FiltrosDaRelacao>();
-  readonly resumo = input.required<ResumoDasConvocacoesDto | null>();
+export class BarraDeFiltrosComponent<Campo extends string> {
+  readonly filtros = input.required<FiltrosComBusca<Campo>>();
+  readonly campos = input.required<readonly CampoDeFiltro<Campo>[]>();
+  readonly emUso = input.required<readonly FiltroEmUso<Campo>[]>();
+  readonly rotulo = input.required<string>();
   /** Todos os filtros foram retirados: o botão some, e quem usa a tela precisa de outro lugar. */
   readonly limpou = output<void>();
 
@@ -36,14 +37,12 @@ export class FiltrosDasPessoasComponent {
 
   protected readonly maximoDaBusca = MAXIMO_DA_BUSCA;
   protected readonly textoDoMinimo = `Digite ao menos ${MINIMO_DA_BUSCA} caracteres para buscar.`;
-  protected readonly campos = computed(() => camposDosFiltros(this.resumo()));
-  protected readonly emUso = computed(() => filtrosEmUso(this.filtros(), this.resumo()));
   protected readonly buscaCurta = computed(() => {
     const letras = this.filtros().digitada().trim().length;
     return letras > 0 && letras < MINIMO_DA_BUSCA;
   });
 
-  protected retirar({ campo }: FiltroEmUso, posicao: number): void {
+  protected retirar({ campo }: FiltroEmUso<Campo>, posicao: number): void {
     if (campo === 'busca') this.filtros().digitada.set('');
     else this.filtros().definir(campo, null);
     this.focarDepoisDeRetirar(posicao);

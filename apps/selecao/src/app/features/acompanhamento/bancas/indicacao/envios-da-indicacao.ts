@@ -8,7 +8,7 @@ import type {
   ConvocacaoDaAnaliseDto,
 } from '@uniplus/shared-data/selecao';
 
-import { quantasPessoas } from './textos-da-indicacao';
+import { quantasPessoas } from '../../../lista-de-convocados/quantas-pessoas';
 
 /** O que foi enviado, com o que a tela precisa para falar do pedido depois. */
 export interface IndicacaoEnviada {

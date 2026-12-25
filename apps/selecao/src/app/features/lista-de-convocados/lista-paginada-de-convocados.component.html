@@ -1,0 +1,52 @@
+@let daLista = lista();
+@let situacao = daLista.situacao();
+<p role="status">{{ total() }}</p>
+@if (daLista.recomecou()) {
+  <ui-alert variant="info" heading="A lista voltou à primeira página">
+    A página que você abriu não existe mais, porque a lista mudou.
+  </ui-alert>
+}
+<ui-falha-de-leitura titulo="Não foi possível carregar a lista" [leitura]="leitura" />
+<ng-content select="[antesDaLista]" />
+
+@if (indisponivel(); as recusa) {
+  <ui-alert variant="warning" [heading]="recusa.titulo">{{ recusa.texto }}</ui-alert>
+} @else if (situacao.estado === 'nao-encontrado' || situacao.estado === 'acesso-negado') {
+  <ui-empty-state
+    variant="error"
+    [heading]="naoDisponivel.titulo"
+    [description]="naoDisponivel.texto"
+  />
+} @else {
+  <div [attr.aria-busy]="daLista.carregando() ? 'true' : null">
+    @if (daLista.itens().length > 0) {
+      <ng-content select="[tabela]" />
+    } @else if (situacao.estado === 'lendo') {
+      <p role="status" class="lista__lendo">
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        Carregando a lista…
+      </p>
+    } @else if (vazio() === 'ninguem') {
+      <p>Nenhuma pessoa convocada ainda.</p>
+    } @else if (vazio() === 'sem-resultado') {
+      <p>Nenhuma pessoa atende aos filtros.</p>
+      <button type="button" class="btn btn--secondary lista__acao" (click)="limparFiltros.emit()">
+        Limpar filtros
+      </button>
+    } @else if (situacao.estado === 'lido') {
+      <p>Nenhuma pessoa nesta página; há outras.</p>
+    }
+  </div>
+}
+<ng-content select="[depoisDaLista]" />
+<ui-list-footer
+  [navigationLabel]="rotuloDaPaginacao()"
+  [pageSizeOptions]="opcoesLimite"
+  [pageSize]="daLista.limite()"
+  (pageSizeChange)="aoTrocarLimite($event)"
+  [hasRows]="daLista.itens().length > 0 || daLista.cursores().proximo !== null"
+  [hasPrevious]="daLista.cursores().anterior !== null"
+  [hasNext]="daLista.cursores().proximo !== null"
+  (previous)="daLista.paginaAnterior()"
+  (next)="daLista.proximaPagina()"
+/>

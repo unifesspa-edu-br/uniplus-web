@@ -1,9 +1,10 @@
-@let situacao = lista.situacao();
 <section class="indicacao" aria-labelledby="indicacao-analise">
   <h2 id="indicacao-analise" tabindex="-1">{{ analise().rotulo }}</h2>
-  <sel-filtros-das-pessoas
+  <sel-barra-de-filtros
+    rotulo="Filtros das pessoas da análise"
     [filtros]="filtros"
-    [resumo]="resumo.opcoes()"
+    [campos]="campos()"
+    [emUso]="filtrosAplicados()"
     (limpou)="focarOTitulo()"
   />
   <div role="group" aria-label="Quantidade por situação">
@@ -25,76 +26,43 @@
       </button>
     </ui-alert>
   }
-  <p role="status">{{ total() }}</p>
-  @if (lista.recomecou()) {
-    <ui-alert variant="info" heading="A lista voltou à primeira página">
-      A página que você abriu não existe mais, porque a lista mudou.
-    </ui-alert>
-  }
-  <ui-falha-de-leitura titulo="Não foi possível carregar a lista" [leitura]="leitura" />
-  @if (chamadaSemConfirmacao(); as chamadaId) {
-    @if (!indicando()) {
-      <button type="button" class="btn btn--secondary indicacao__acao" (click)="indicar(chamadaId)">
+  <sel-lista-paginada-de-convocados
+    rotuloDaPaginacao="Paginação das pessoas da análise"
+    [lista]="lista"
+    [total]="total()"
+    [filtrando]="filtros.emUso()"
+    [indisponivel]="analiseIndisponivel()"
+    [destinoDoFoco]="titulo"
+    (limparFiltros)="limparFiltros()"
+  >
+    <!-- Um só elemento dentro do bloco: é o que leva o botão ao espaço `antesDaLista`. -->
+    @if (chamadaSemConfirmacao(); as chamadaId) {
+      <button
+        antesDaLista
+        type="button"
+        class="btn btn--secondary indicacao__acao"
+        (click)="indicar(chamadaId)"
+      >
         Ver a indicação sem confirmação
       </button>
     }
-  }
-
-  @if (analiseIndisponivel(); as texto) {
-    <ui-alert variant="warning" heading="Análise não disponível">{{ texto }}</ui-alert>
-  } @else if (situacao.estado === 'nao-encontrado' || situacao.estado === 'acesso-negado') {
-    <ui-empty-state
-      variant="error"
-      heading="Lista não disponível"
-      description="Esta lista não está disponível para a sua conta."
-    />
-  } @else {
-    <div [attr.aria-busy]="lista.carregando() ? 'true' : null">
-      @if (lista.itens().length > 0) {
-        <sel-lista-das-pessoas [pessoas]="lista.itens()" [selecao]="selecao" />
-      } @else if (situacao.estado === 'lendo') {
-        <p role="status" class="indicacao__lendo">
-          <ui-spinner spinnerSize="sm" [decorativo]="true" />
-          Carregando a lista…
-        </p>
-      } @else if (vazio() === 'ninguem') {
-        <p>Nenhuma pessoa convocada ainda.</p>
-      } @else if (vazio() === 'sem-resultado') {
-        <p>Nenhuma pessoa atende aos filtros.</p>
-        <button type="button" class="btn btn--secondary indicacao__acao" (click)="limparFiltros()">
-          Limpar filtros
+    <sel-lista-das-pessoas tabela [pessoas]="lista.itens()" [selecao]="selecao" />
+    <div depoisDaLista class="indicacao__selecao">
+      <p role="status">
+        @if (selecao.selecionadas().length > 0) {
+          {{ contagem() }}.
+        }
+      </p>
+      @if (selecao.chamada(); as chamada) {
+        <button type="button" class="btn btn--tertiary" (click)="limparSelecao()">
+          Limpar seleção
         </button>
-      } @else if (situacao.estado === 'lido') {
-        <p>Nenhuma pessoa nesta página; há outras.</p>
+        <button type="button" class="btn btn--primary" (click)="indicar(chamada.id)">
+          Indicar banca para {{ quantas(selecao.selecionadas().length) }}
+        </button>
       }
     </div>
-  }
-  <div class="indicacao__selecao">
-    <p role="status">
-      @if (selecao.selecionadas().length > 0) {
-        {{ contagem() }}.
-      }
-    </p>
-    @if (selecao.chamada(); as chamada) {
-      <button type="button" class="btn btn--tertiary" (click)="limparSelecao()">
-        Limpar seleção
-      </button>
-      <button type="button" class="btn btn--primary" (click)="indicar(chamada.id)">
-        Indicar banca para {{ quantas(selecao.selecionadas().length) }}
-      </button>
-    }
-  </div>
-  <ui-list-footer
-    navigationLabel="Paginação das pessoas da análise"
-    [pageSizeOptions]="opcoesLimite"
-    [pageSize]="lista.limite()"
-    (pageSizeChange)="aoTrocarLimite($event)"
-    [hasRows]="lista.itens().length > 0 || lista.cursores().proximo !== null"
-    [hasPrevious]="lista.cursores().anterior !== null"
-    [hasNext]="lista.cursores().proximo !== null"
-    (previous)="lista.paginaAnterior()"
-    (next)="lista.proximaPagina()"
-  />
+  </sel-lista-paginada-de-convocados>
 </section>
 
 @if (localDoDialogo(); as doDialogo) {

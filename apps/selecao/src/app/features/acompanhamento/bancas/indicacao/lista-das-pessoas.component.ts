@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { ConvocacaoDaAnaliseDto } from '@uniplus/shared-data/selecao';
 
+import { DeficienciasInformadasComponent } from '../../../lista-de-convocados/deficiencias-informadas.component';
+import { NomeDaInscricaoComponent } from '../../../lista-de-convocados/nome-da-inscricao.component';
 import { identificacaoDaPessoa } from './identificacao-da-pessoa';
 import { podeSerIndicada } from './regras-da-indicacao';
 import { MAXIMO_POR_ENVIO, type SelecaoDePessoas } from './selecao-de-pessoas';
@@ -12,6 +14,7 @@ import { MAXIMO_POR_ENVIO, type SelecaoDePessoas } from './selecao-de-pessoas';
 @Component({
   selector: 'sel-lista-das-pessoas',
   standalone: true,
+  imports: [DeficienciasInformadasComponent, NomeDaInscricaoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lista-das-pessoas.component.html',
   styleUrl: './indicacao.css',
