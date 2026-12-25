@@ -179,7 +179,7 @@ describe('Documento de pessoa acrescentada à família', () => {
   ];
 
   const acrescentarIntegrante = async (tela: HTMLElement): Promise<void> => {
-    await cenario.clicar(botao(tela, 'Acrescentar a'));
+    await cenario.clicar(botao(tela, 'Acrescentar'));
     const [renda, nome] = camposDoNovo(tela);
     digitarNoCampo(cenario.fixture, renda, '1500');
     digitarNoCampo(cenario.fixture, nome, NOME_DIGITADO);

@@ -42,7 +42,7 @@ function textoDentroDe(caixas: CaixaDoTexto[], limite: LimiteHorizontal): boolea
   return caixas.every((c) => c.left >= limite.esquerda - 1 && c.right <= limite.direita + 1);
 }
 
-export async function conferirTextoDoBotao(botao: Locator, largura: number): Promise<void> {
+export async function conferirTextoDoBotao(botao: Locator, duasLinhas: boolean): Promise<void> {
   const medidas = await botao.evaluate(medidasDoBotao);
   const caixas = await botao.evaluate(caixasDoTexto);
   for (const limite of await botao.evaluate(limitesQueCortam)) {
@@ -51,7 +51,7 @@ export async function conferirTextoDoBotao(botao: Locator, largura: number): Pro
   expect(medidas.larguraDoConteudo).toBeLessThanOrEqual(1);
   expect(medidas.alturaDoConteudo).toBeLessThanOrEqual(1);
   expect(medidas.direita).toBeLessThanOrEqual(medidas.janela);
-  if (largura !== 320) return;
+  if (!duasLinhas) return;
   expect(medidas.altura).toBeGreaterThanOrEqual(1.5 * medidas.linha);
   expect(new Set(caixas.map((c) => c.top)).size).toBeGreaterThanOrEqual(2);
 }
