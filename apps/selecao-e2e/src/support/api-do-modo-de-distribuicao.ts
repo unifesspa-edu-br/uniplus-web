@@ -7,6 +7,7 @@ import {
 } from '../fixtures/processo-publicado-completo';
 import { ID_DO_TIPO_ANALISE_DOCUMENTAL, tipoDoCatalogo } from '../fixtures/tipos-de-banca';
 import { situacaoDoProcesso } from '../fixtures/valor-do-enum';
+import { simularAnalisesDoProcesso, type AnaliseSimulada } from './api-das-analises-do-processo';
 import { CORS, SEM_CONTEUDO, problema } from './api-da-unidade-da-fase';
 import { isolarDaApi } from './isolar-da-api';
 import { responder } from './responder';
@@ -58,7 +59,15 @@ const DUAS_BANCAS = [
   { bancaId: 'banca-2', numero: 2 },
 ];
 
-function analises(servidor: ServidorDoModo) {
+const ANALISE_DO_PROCESSO: AnaliseSimulada = {
+  organizadaEmChamadas: true,
+  bancaDeclaradaId: ID_DA_BANCA,
+  rotulo: 'Banca de heteroidentificação',
+  modalidades: ['LB_PPI', 'LI_PPI'],
+  bancas: DUAS_BANCAS,
+};
+
+function analisesDaFase(servidor: ServidorDoModo) {
   const analise = {
     bancaDeclaradaId: ID_DA_BANCA,
     podeAlterar: true,
@@ -133,7 +142,9 @@ async function mockar(page: Page, servidor: ServidorDoModo): Promise<void> {
   await mockPermissoesEfetivas(page, PERMISSOES);
   const rotaDoProcesso = `/api/selecao/processos-seletivos/${ID_DO_PROCESSO_COMPLETO}`;
   await responder(page, new RegExp(`${rotaDoProcesso}$`), processo(), CABECALHOS);
-  await responder(page, /\/analises-com-bancas$/, () => analises(servidor), CABECALHOS);
+  await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
+  const daFase = /\/fases\/[^/]+\/analises-com-bancas$/;
+  await responder(page, daFase, () => analisesDaFase(servidor), CABECALHOS);
   await page.route(/\/forma-de-encaminhamento$/, (route) => atenderOModo(route, servidor));
 }
 

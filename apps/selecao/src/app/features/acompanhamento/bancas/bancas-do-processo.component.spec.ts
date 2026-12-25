@@ -1,13 +1,11 @@
-import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AceitesPendentes, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
-import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
@@ -20,10 +18,11 @@ import {
   processoComBancas,
   ROTA_DA_BANCA_DA_ETAPA,
   ROTA_DA_BANCA_DA_FASE,
+  responderAnalises,
+  rotaDasAnalises,
 } from './bancas.testing';
 
 const PODE_CONSULTAR = PERMISSAO.selecao.bancasConsultar;
-const FASES = [{ codigo: 'HOMOLOGACAO_INSCRICOES', nome: 'Homologação das inscrições' }];
 
 describe('BancasDoProcessoComponent', () => {
   let fixture: ComponentFixture<BancasDoProcessoComponent>;
@@ -46,6 +45,11 @@ describe('BancasDoProcessoComponent', () => {
     fixture = TestBed.createComponent(BancasDoProcessoComponent);
     fixture.componentRef.setInput('processo', processoComBancas(situacao));
     fixture.detectChanges();
+    const vaiLer =
+      estadoDasPermissoes() === 'carregada' &&
+      concedidas().includes(PODE_CONSULTAR) &&
+      situacao !== 'RASCUNHO';
+    if (vaiLer) responderAnalises(http);
     await assentar();
   }
 
@@ -62,10 +66,6 @@ describe('BancasDoProcessoComponent', () => {
         {
           provide: AceitesPendentes,
           useValue: { solicitar: () => undefined, aceitesRegistrados: signal(0) },
-        },
-        {
-          provide: TiposDeFaseApi,
-          useValue: { listar: () => of(apiOk(FASES, 200, new HttpHeaders())) },
         },
         {
           provide: PermissoesService,
@@ -111,6 +111,40 @@ describe('BancasDoProcessoComponent', () => {
     await montar('RASCUNHO');
 
     expect(texto()).toContain('O processo ainda não foi publicado');
+  });
+
+  /** Monta a aba e deixa a leitura das análises pendente, para o teste responder como quiser. */
+  function montarSemResponder() {
+    fixture = TestBed.createComponent(BancasDoProcessoComponent);
+    fixture.componentRef.setInput('processo', processoComBancas());
+    fixture.detectChanges();
+    TestBed.tick();
+    return http.expectOne(rotaDasAnalises());
+  }
+
+  const recusada = (status: number) => ({
+    status,
+    statusText: 'recusa',
+    headers: { 'content-type': 'application/problem+json' },
+  });
+
+  it.each([
+    [404, 'Nenhuma banca deste processo é da sua unidade'],
+    [403, 'porque tem inscrição nele'],
+    [500, 'Não foi possível carregar as bancas'],
+  ])('explica a recusa %i da leitura das análises', async (status, esperado) => {
+    montarSemResponder().flush({ title: 'Recusado', status }, recusada(status));
+    await assentar();
+
+    expect(texto()).toContain(esperado);
+    expect(fixture.nativeElement.querySelector('sel-distribuicao-entre-bancas')).toBeNull();
+  });
+
+  it('diz que o processo não declara bancas quando a leitura vem vazia', async () => {
+    montarSemResponder().flush({ analises: [] });
+    await assentar();
+
+    expect(texto()).toContain('Nenhuma banca declarada');
   });
 
   it('ao abrir a banca da fase, consulta a composição dela e mostra a tabela com cabeçalhos', async () => {

@@ -12,6 +12,7 @@ import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
+import { rotaDasAnalises } from '../bancas/bancas.testing';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -61,6 +62,10 @@ describe('AcompanhamentoDoProcessoPage — aba Bancas', () => {
     });
     await Promise.resolve();
     harness.detectChanges();
+    if (endereco.endsWith('aba=bancas')) {
+      TestBed.tick();
+      http.expectOne(rotaDasAnalises(ID)).flush({ analises: [] });
+    }
   }
 
   const secao = () => harness.routeNativeElement?.querySelector('sel-bancas-do-processo');

@@ -12,7 +12,6 @@ import {
   analisesComBancasRequest,
   type AnaliseComBancasDto,
   type AnalisesComBancasDto,
-  type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 import {
   EmptyStateComponent,
@@ -46,15 +45,14 @@ interface AnaliseNaTela {
   styleUrl: './distribuicao.css',
 })
 export class DistribuicaoDaFaseComponent {
-  readonly processo = input.required<ProcessoSeletivoDto>();
+  readonly processoId = input.required<string>();
   readonly fase = input.required<FaseComAnalises>();
 
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  private readonly processoId = computed(() => this.processo().id);
   private readonly faseId = computed(() => this.fase().faseId);
-  /** Só muda com os identificadores: reler o processo não repete a consulta nem fecha a tela. */
+  /** Só muda com os identificadores: reler as bancas não repete a consulta nem fecha a tela. */
   protected readonly local = computed(() => ({
     processoId: this.processoId(),
     faseId: this.faseId(),
@@ -74,12 +72,7 @@ export class DistribuicaoDaFaseComponent {
       analise,
       mostrarModalidades:
         analises.filter((outra) => outra.tipo.codigo === analise.tipo.codigo).length > 1,
-      etapa: this.nomeDaEtapa(analise.etapaId),
+      etapa: this.fase().nomesDasEtapas.get(analise.etapaId ?? '') ?? null,
     }));
-  }
-
-  private nomeDaEtapa(etapaId: string | null): string | null {
-    const etapa = this.processo().etapas.find((candidata) => candidata.id === etapaId);
-    return etapa?.identificacao.nome ?? null;
   }
 }

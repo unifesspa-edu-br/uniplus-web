@@ -16,7 +16,12 @@ import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { expect, it } from 'vitest';
 import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
-import { processoComBancas, PROCESSO, ROTA_DA_BANCA_DA_FASE } from '../bancas/bancas.testing';
+import {
+  processoComBancas,
+  PROCESSO,
+  ROTA_DA_BANCA_DA_FASE,
+  responderAnalises,
+} from '../bancas/bancas.testing';
 import { assentar, clicar, recusar, textoDe } from '../bancas/dialogos.testing';
 import {
   abrir,
@@ -61,6 +66,9 @@ async function montar(): Promise<{ harness: RouterTestingHarness; http: HttpTest
   const http = TestBed.inject(HttpTestingController);
   const harness = await RouterTestingHarness.create(`${base}${PROCESSO}?aba=bancas`);
   http.expectOne(`/api/selecao/processos-seletivos/${PROCESSO}`).flush(processoComBancas());
+  await Promise.resolve();
+  harness.detectChanges();
+  responderAnalises(http);
   await assentar(harness.fixture);
   return { harness, http };
 }
@@ -91,6 +99,9 @@ it.each(
     http
       .expectOne(`/api/selecao/processos-seletivos/${outro}`)
       .flush({ ...processoComBancas(), id: outro });
+    await Promise.resolve();
+    harness.detectChanges();
+    responderAnalises(http, outro);
     await assentar(fixture);
     await clicar(fixture, 'Banca de homologação das inscrições');
     http.expectOne(leitura.replace(PROCESSO, outro)).flush(dados);

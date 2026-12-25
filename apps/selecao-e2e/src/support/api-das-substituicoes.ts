@@ -13,6 +13,7 @@ import {
 } from '../fixtures/processo-publicado-completo';
 import { ID_DO_TIPO_ANALISE_DOCUMENTAL, tipoDoCatalogo } from '../fixtures/tipos-de-banca';
 import { situacaoDoProcesso } from '../fixtures/valor-do-enum';
+import { simularAnalisesDoProcesso, type AnaliseSimulada } from './api-das-analises-do-processo';
 import { CORS, SEM_CONTEUDO } from './api-da-unidade-da-fase';
 import { isolarDaApi } from './isolar-da-api';
 import { responder, responderCom } from './responder';
@@ -136,6 +137,14 @@ function processo() {
   };
 }
 
+const ANALISE_DA_BANCA: AnaliseSimulada = {
+  organizadaEmChamadas: false,
+  bancaDeclaradaId: ID_DA_BANCA,
+  rotulo: NOME_DA_BANCA,
+  modalidades: [],
+  bancas: [{ bancaId: ID_DA_BANCA, numero: 1 }],
+};
+
 function composicaoDe(servidor: ServidorDasSubstituicoes): ComposicaoDaBancaDto {
   const { consultadaEm, designacoes, substituicoes } = servidor;
   return { consultadaEm, designacoes, substituicoes };
@@ -187,6 +196,7 @@ export async function simularABanca(page: Page, servidor: ServidorDasSubstituico
   await mockPermissoesEfetivas(page, PERMISSOES);
   const rotaDoProcesso = `/api/selecao/processos-seletivos/${ID_DO_PROCESSO_COMPLETO}`;
   await responder(page, new RegExp(`${rotaDoProcesso}$`), processo(), CORS);
+  await simularAnalisesDoProcesso(page, () => ANALISE_DA_BANCA, CORS);
   await page.route(new RegExp(`/bancas/${ID_DA_BANCA}/`), (route) =>
     atenderABanca(route, servidor),
   );

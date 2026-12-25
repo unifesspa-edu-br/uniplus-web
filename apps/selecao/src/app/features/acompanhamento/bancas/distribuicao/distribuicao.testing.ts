@@ -4,12 +4,12 @@ import { ModoDeDistribuicaoCodigo, TipoDeBancaCodigo } from '@uniplus/shared-dat
 import type {
   AnaliseComBancasDto,
   ModoDeDistribuicaoDaAnaliseDto,
-  ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 
 import { assentar, provedoresDosDialogos } from '../dialogos.testing';
 import { BANCA_DA_FASE, ETAPA, FASE, PROCESSO, ROTA_DA_BANCA_DA_FASE } from '../bancas.testing';
 import { DistribuicaoEntreBancasComponent } from './distribuicao-entre-bancas.component';
+import type { FaseComAnalises } from './fases-com-analises';
 
 export const LISTA = `/api/selecao/processos-seletivos/${PROCESSO}/fases/${FASE}/analises-com-bancas`;
 export const MODO = `${ROTA_DA_BANCA_DA_FASE}/forma-de-encaminhamento`;
@@ -23,34 +23,17 @@ export function comRotulo(codigo: ModoDeDistribuicaoCodigo) {
   return { codigo, rotulo: ROTULOS[codigo] };
 }
 
-const ETAPA_COM_BANCA = {
-  id: ETAPA,
-  identificacao: { nome: 'Análise de documentos', faseCodigo: 'HABILITACAO' },
-  bancas: [{ id: 'banca-da-etapa' }],
-};
-
-function faseComBanca(organizadaEmChamadas: boolean) {
+/** A fase organizada em chamadas do processo, com uma etapa que tem banca própria. */
+export function faseComAnalises(): FaseComAnalises {
   return {
-    id: FASE,
-    codigo: 'HABILITACAO',
-    tipoFase: { organizadaEmChamadas },
-    cronograma: { unidadeResponsavel: null },
-    bancasRequeridas: [{ id: BANCA_DA_FASE, candidatosAtendidos: [] }],
+    faseId: FASE,
+    titulo: 'Fase Habilitação',
+    nomesDasEtapas: new Map([[ETAPA, 'Análise de documentos']]),
   };
 }
 
 export function bancaDaAnalise(bancaId: string, numero: number) {
   return { bancaId, numero, prontaParaReceber: true, integrantes: [] };
-}
-
-/** Um processo publicado com uma fase organizada em chamadas, com banca na fase e na etapa. */
-export function processoComChamadas(organizadaEmChamadas = true): ProcessoSeletivoDto {
-  return {
-    id: PROCESSO,
-    situacao: { codigo: 'PUBLICADO', rotulo: 'Publicado' },
-    cronogramaFases: [faseComBanca(organizadaEmChamadas)],
-    etapas: [ETAPA_COM_BANCA],
-  } as unknown as ProcessoSeletivoDto;
 }
 
 const ANALISE_SEM_DEFINICAO: AnaliseComBancasDto = {
@@ -110,12 +93,14 @@ export interface PainelMontado {
   readonly http: HttpTestingController;
 }
 
-export function montarPainel(processo = processoComChamadas()): PainelMontado {
+export function montarPainel(
+  fases: readonly FaseComAnalises[] = [faseComAnalises()],
+): PainelMontado {
   TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(DistribuicaoEntreBancasComponent);
-  fixture.componentRef.setInput('processo', processo);
-  fixture.componentRef.setInput('nomeDaFase', (codigo: string) => codigo);
+  fixture.componentRef.setInput('processoId', PROCESSO);
+  fixture.componentRef.setInput('fases', fases);
   fixture.detectChanges();
   TestBed.tick();
   return { fixture, http };

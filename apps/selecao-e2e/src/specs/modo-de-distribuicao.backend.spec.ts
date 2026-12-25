@@ -59,6 +59,13 @@ async function faseDeHabilitacao(id: string): Promise<string> {
   return fase.id;
 }
 
+/** Quem só cuida das bancas não recebe a configuração: a aba não pode depender dela. */
+async function conferirQueNaoRecebeAsFases(conta: string, id: string): Promise<void> {
+  const resposta = await chamarApi<ProcessoSeletivoDto>(conta, 'GET', `${processos}/${id}`);
+  expect(resposta.status).toBe(200);
+  expect(resposta.corpo.cronogramaFases ?? []).toHaveLength(0);
+}
+
 async function lerOModo(id: string): Promise<AnalisesComBancasDto['analises'][number]> {
   const caminho = `${processos}/${id}/fases/${await faseDeHabilitacao(id)}/analises-com-bancas`;
   const resposta = await chamarApi<AnalisesComBancasDto>(QUEM_DEFINE, 'GET', caminho);
@@ -115,6 +122,7 @@ test('grava o modo de distribuição na API e não o oferece a quem só consulta
   expect(gravado.formaDeEncaminhamento.definida).toBe(true);
   expect(gravado.formaDeEncaminhamento.forma.codigo).toBe('AUTOMATICA');
 
+  await conferirQueNaoRecebeAsFases(QUEM_SO_CONSULTA, id);
   const soConsulta = await abrirAsBancas(browser, QUEM_SO_CONSULTA, id);
   try {
     await expect(painelDoModo(soConsulta)).toContainText('Modo de distribuição: Automático');

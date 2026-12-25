@@ -1,24 +1,39 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
+import { useApiResource } from '@uniplus/shared-core/http';
+import {
+  SELECAO_BASE_PATH,
+  analisesComBancasDoProcessoRequest,
+  type AnalisesComBancasDoProcessoDto,
+  type ProcessoSeletivoDto,
+} from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
   EmptyStateComponent,
+  FalhaDeLeituraComponent,
   SpinnerComponent,
+  acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
 
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { gruposDeBancas } from './bancas-do-processo';
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
-import { NomesDasFases } from './nomes-das-fases';
+import { fasesComAnalises } from './distribuicao/fases-com-analises';
 
 /** Se a conta pode ver as bancas: `verificando` enquanto as permissões carregam. */
 type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
 
 /**
- * As bancas que o processo publicado declara, por fase e por etapa, no conteúdo da aba Bancas do
- * acompanhamento. Só consulta com a permissão de consultar bancas; a API ainda decide pela
- * unidade responsável de cada fase, e a recusa dela é dita dentro da banca.
+ * As bancas que o processo publicado declara e de que a unidade da pessoa cuida, por fase e por
+ * etapa, no conteúdo da aba Bancas do acompanhamento. Só consulta com a permissão de consultar
+ * bancas; a API decide pela unidade que cuida de cada análise.
  */
 @Component({
   selector: 'sel-bancas-do-processo',
@@ -28,9 +43,9 @@ type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
     BancaDoProcessoComponent,
     DistribuicaoEntreBancasComponent,
     EmptyStateComponent,
+    FalhaDeLeituraComponent,
     SpinnerComponent,
   ],
-  providers: [NomesDasFases],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bancas-do-processo.component.html',
   styleUrl: './bancas-do-processo.component.css',
@@ -39,8 +54,8 @@ export class BancasDoProcessoComponent {
   readonly processo = input.required<ProcessoSeletivoDto>();
 
   private readonly permissoes = inject(PermissoesService);
-  private readonly nomes = inject(NomesDasFases);
-  protected readonly nomeDaFase = this.nomes.nomeDaFase;
+  private readonly basePath = inject(SELECAO_BASE_PATH);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly acesso = computed<AcessoAsBancas>(() => {
     const estado = this.permissoes.estado();
@@ -51,13 +66,18 @@ export class BancasDoProcessoComponent {
   /** Um processo em rascunho ainda não tem configuração publicada: a API não tem bancas a mostrar. */
   protected readonly publicado = computed(() => this.processo().situacao.codigo !== 'RASCUNHO');
 
-  protected readonly grupos = computed(() =>
-    gruposDeBancas(this.processo(), this.nomes.nomeDaFase()),
+  protected readonly processoId = computed(() => this.processo().id);
+
+  private readonly recurso = useApiResource<AnalisesComBancasDoProcessoDto>(() =>
+    this.acesso() === 'concedido' && this.publicado()
+      ? analisesComBancasDoProcessoRequest(this.basePath, this.processoId())
+      : undefined,
+  );
+  protected readonly leitura = acompanharLeituraDaTela(this.recurso, () =>
+    this.host.nativeElement.querySelector('h3'),
   );
 
-  constructor() {
-    effect(() => {
-      if (this.acesso() === 'concedido') this.nomes.carregar();
-    });
-  }
+  private readonly analises = computed(() => this.recurso.data()?.analises ?? []);
+  protected readonly grupos = computed(() => gruposDeBancas(this.processoId(), this.analises()));
+  protected readonly fases = computed(() => fasesComAnalises(this.analises()));
 }
