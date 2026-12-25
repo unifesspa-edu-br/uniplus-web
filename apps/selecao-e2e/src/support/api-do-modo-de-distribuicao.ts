@@ -154,6 +154,7 @@ async function mockar(page: Page, servidor: ServidorDoModo, permissoes: string[]
   await responder(page, new RegExp(`${rotaDoProcesso}$`), processoComUmaBancaNaFase(), CABECALHOS);
   await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
   await responderAnalisesDaFase(page, () => analisesDaFase(servidor), CABECALHOS);
+  await responder(page, /\/portarias$/, [], CABECALHOS);
   await page.route(/\/forma-de-encaminhamento$/, (route) => atenderOModo(route, servidor));
 }
 

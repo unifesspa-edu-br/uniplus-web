@@ -96,6 +96,7 @@ async function mockar(page: Page, servidor: ServidorDoCadastro): Promise<void> {
   await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
   await responderAnalisesDaFase(page, () => [ANALISE], CABECALHOS);
   await responder(page, /\/admin\/listas-de-conferencia\?/, [LISTA_ATIVA], CABECALHOS);
+  await responder(page, /\/portarias$/, [], CABECALHOS);
   await page.route(/\/fases\/[^/]+\/bancas\/[^?]+$/, (route) => gravar(route, servidor));
 }
 

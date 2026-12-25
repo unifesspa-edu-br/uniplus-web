@@ -31,7 +31,7 @@ const PERMISSOES = [
   'selecao:bancas:designar',
 ];
 
-type Funcao = 'PRESIDENCIA' | 'VICE_PRESIDENCIA' | 'INTEGRANTE';
+export type Funcao = 'PRESIDENCIA' | 'VICE_PRESIDENCIA' | 'INTEGRANTE';
 
 const ROTULOS_DAS_FUNCOES: Readonly<Record<Funcao, string>> = {
   PRESIDENCIA: 'Presidência',
@@ -79,7 +79,7 @@ const VIGENCIA_CONFIRMADA = {
   revogadaEm: null,
 };
 
-function designacao(pessoa: Pessoa): DesignacaoDaComposicaoDto {
+export function designacao(pessoa: Pessoa): DesignacaoDaComposicaoDto {
   return {
     ...VIGENCIA_CONFIRMADA,
     designacaoId: pessoa.id,
@@ -108,7 +108,7 @@ export function substituicao(substituida: Pessoa, substituta: Pessoa): Substitui
 }
 
 export interface ServidorDasSubstituicoes {
-  readonly designacoes: readonly DesignacaoDaComposicaoDto[];
+  designacoes: readonly DesignacaoDaComposicaoDto[];
   substituicoes: SubstituicaoNaBancaDto[];
   /** A hora da consulta, que é a da API e não a do navegador. */
   readonly consultadaEm: string;
@@ -206,6 +206,7 @@ export async function simularABanca(page: Page, servidor: ServidorDasSubstituico
     bancas: [{ ...bancaCadastrada(ID_DA_BANCA), nome: NOME_DA_BANCA }],
   });
   await responderAnalisesDaFase(page, () => [analise], CORS);
+  await responder(page, /\/portarias$/, [], CORS);
   await page.route(new RegExp(`/bancas/${ID_DA_BANCA}/`), (route) =>
     atenderABanca(route, servidor),
   );
