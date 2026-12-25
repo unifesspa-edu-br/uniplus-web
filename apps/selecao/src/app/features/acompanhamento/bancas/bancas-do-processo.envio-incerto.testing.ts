@@ -1,23 +1,9 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
-import {
-  composicao,
-  designacao,
-  PRESIDENCIA,
-  VICE,
-  PROCESSO,
-  ROTA_DA_BANCA_DA_FASE,
-} from './bancas.testing';
-import {
-  assentar,
-  clicar,
-  escolher,
-  escrever,
-  CPF_FICTICIO,
-  CONTA_ENCONTRADA,
-} from './dialogos.testing';
-import { ROTA_DA_CONSULTA } from './incluir-integrante-dialog.testing';
+import { composicao, designacao, PRESIDENCIA, VICE, ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
+import { assentar, clicar, escolher, escrever } from './dialogos.testing';
+import { PESSOA_ESCOLHIVEL } from './portaria/portaria.testing';
 
 type Tela = ComponentFixture<unknown>;
 export const dados = composicao([
@@ -38,17 +24,8 @@ export async function abrir(fixture: Tela, http: HttpTestingController): Promise
   http.expectOne(leitura).flush(dados);
   await assentar(fixture);
 }
-async function incluir(
-  fixture: Tela,
-  http: HttpTestingController,
-  processo?: string,
-): Promise<void> {
-  await escrever(fixture, 'CPF da pessoa', CPF_FICTICIO);
-  await clicar(fixture, 'Consultar conta');
-  http
-    .expectOne(processo ? ROTA_DA_CONSULTA.replace(PROCESSO, processo) : ROTA_DA_CONSULTA)
-    .flush(CONTA_ENCONTRADA);
-  await assentar(fixture);
+async function incluir(fixture: Tela): Promise<void> {
+  await escolher(fixture, 'Pessoa', PESSOA_ESCOLHIVEL.id);
   await escolher(fixture, 'Titularidade', 'TITULAR');
   await escolher(fixture, 'Função na banca', 'PRESIDENCIA');
   await escrever(fixture, 'Início da vigência', '2027-01-10T08:00');

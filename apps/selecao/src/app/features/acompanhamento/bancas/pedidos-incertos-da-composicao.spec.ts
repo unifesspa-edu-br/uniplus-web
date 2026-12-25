@@ -4,7 +4,6 @@ import { FuncaoNaBancaCodigo, TitularidadeNaBancaCodigo } from '@uniplus/shared-
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { designacao } from './bancas.testing';
-import { CONTA_ENCONTRADA } from './dialogos.testing';
 import { pedidoDeIntegrante, pedidoDeSubstituicao } from './pedidos-da-composicao';
 import {
   PedidosDaBanca,
@@ -31,9 +30,10 @@ describe('Identificação dos pedidos da banca', () => {
       vigenteAte: '',
     };
     const inclusao = {
-      pedido: pedidoDeIntegrante('emissor', CONTA_ENCONTRADA, dados),
+      pedido: pedidoDeIntegrante('pessoa-1', dados),
       dados,
-      conta: CONTA_ENCONTRADA,
+      portariaId: 'portaria-1',
+      nome: 'Fernanda Teste',
     };
     const revogacao = designacao({ designacaoId: 'a', nome: 'Fernanda Teste' });
     const dadosDaSubstituicao = {

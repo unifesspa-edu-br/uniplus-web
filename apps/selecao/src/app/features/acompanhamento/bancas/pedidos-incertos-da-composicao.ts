@@ -1,5 +1,4 @@
 import type {
-  ContaEncontradaDto,
   DadosDaBancaCadastrada,
   PedidoDeBancaCadastrada,
   PedidoDosParametrosDaEntrevista,
@@ -17,7 +16,8 @@ export type RetidoDaConfirmacao = { readonly emMontagem: number };
 export type RetidoDaInclusao = {
   readonly pedido: PedidoDeIntegrante;
   readonly dados: DadosDoIntegrante;
-  readonly conta: ContaEncontradaDto;
+  readonly portariaId: string;
+  readonly nome: string;
 };
 export type RetidoDaRevogacao = DesignacaoDaComposicaoDto;
 export type RetidoDaSubstituicao = {
@@ -54,7 +54,7 @@ export function identificacaoDaConfirmacao({ emMontagem }: RetidoDaConfirmacao):
 
 export function identificacaoDaInclusao(retido: RetidoDaInclusao): string {
   const funcao = retido.dados.funcao === '' ? '' : ROTULO_DA_FUNCAO[retido.dados.funcao];
-  return `${retido.conta.nomeParaExibicao}, ${funcao}`;
+  return `${retido.nome}, ${funcao}`;
 }
 
 export function identificacaoDaRevogacao(retido: RetidoDaRevogacao): string {

@@ -144,9 +144,10 @@ export function recusar(
 /** Os provedores de uma banca na tela, com as permissões que a conta tem agora. */
 export function provedoresDaBanca(
   concedidas: () => readonly string[],
+  interceptores: readonly HttpInterceptorFn[] = [],
 ): (Provider | EnvironmentProviders)[] {
   return [
-    ...provedoresDosDialogos(),
+    ...provedoresDosDialogos(EMISSOR, interceptores),
     {
       provide: PermissoesService,
       useValue: {
@@ -162,6 +163,7 @@ async function bancaNaTelaComAComposicaoAberta(): Promise<
   const fixture = TestBed.createComponent(BancaDoProcessoComponent);
   fixture.componentRef.setInput('banca', { nome: 'Banca A', recorte: [], local: LOCAL_DA_FASE });
   fixture.componentRef.setInput('idBase', 'banca-a');
+  fixture.componentRef.setInput('analiseId', 'a1');
   fixture.detectChanges();
   await clicar(fixture, 'Banca A');
   return fixture;

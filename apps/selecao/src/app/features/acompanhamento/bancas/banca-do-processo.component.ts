@@ -128,6 +128,8 @@ function mensagemDoEncerramento(
 })
 export class BancaDoProcessoComponent {
   readonly banca = input.required<BancaDoProcesso>();
+  /** A análise que a banca faz. */
+  readonly analiseId = input.required<string>();
   /** Identificador único na página, para ligar o botão ao conteúdo que ele abre. */
   readonly idBase = input.required<string>();
   /** Destino da agenda das sessões; nulo quando a pessoa não a abre. */

@@ -2,11 +2,16 @@ import { HttpHeaders } from '@angular/common/http';
 import { Subject, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { apiFailure, apiOk, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
-import type { ContaEncontradaDto } from '@uniplus/shared-data/selecao';
 
 import { ConsultaDaConta, textoDaEspera } from './consulta-da-conta';
 
-const CONTA: ContaEncontradaDto = {
+interface Conta {
+  readonly contaId: string;
+  readonly nomeParaExibicao: string;
+  readonly cpf: string;
+}
+
+const CONTA: Conta = {
   contaId: '6f1c2a7e-0000-4000-8000-000000000001',
   nomeParaExibicao: 'Fernanda Teste',
   cpf: '52998224725',
@@ -17,15 +22,15 @@ function problema(status: number, code: string): ProblemDetails {
 }
 
 function recusa(status: number, cabecalhos: Record<string, string> = {}, code = 'uniplus.erro') {
-  return of<ApiResult<ContaEncontradaDto>>(
+  return of<ApiResult<Conta>>(
     apiFailure(problema(status, code), status, new HttpHeaders(cabecalhos)),
   );
 }
 
 describe('ConsultaDaConta', () => {
   it('restaura a conta e descarta resposta de consulta anterior', async () => {
-    const consulta = new ConsultaDaConta();
-    const resposta = new Subject<ApiResult<ContaEncontradaDto>>();
+    const consulta = new ConsultaDaConta<Conta>();
+    const resposta = new Subject<ApiResult<Conta>>();
     const anterior = consulta.consultar(() => resposta);
     consulta.restaurar(CONTA);
     resposta.next(apiOk(CONTA, 200, new HttpHeaders()));
@@ -35,7 +40,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('guarda a conta encontrada e termina a consulta', async () => {
-    const consulta = new ConsultaDaConta();
+    const consulta = new ConsultaDaConta<Conta>();
 
     await consulta.consultar(() => of(apiOk(CONTA, 200, new HttpHeaders())));
 
@@ -45,7 +50,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('guarda a recusa do servidor, sem marcar o resultado como incerto', async () => {
-    const consulta = new ConsultaDaConta();
+    const consulta = new ConsultaDaConta<Conta>();
 
     await consulta.consultar(() => recusa(404));
 
@@ -55,7 +60,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('usa a falha de conexão quando a chamada nem chega a ter resposta', async () => {
-    const consulta = new ConsultaDaConta();
+    const consulta = new ConsultaDaConta<Conta>();
 
     await consulta.consultar(() => throwError(() => new Error('sem rede')));
 
@@ -64,7 +69,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('lê o prazo do limite de consultas só na recusa 429 e só se for um número inteiro', async () => {
-    const consulta = new ConsultaDaConta();
+    const consulta = new ConsultaDaConta<Conta>();
 
     await consulta.consultar(() => recusa(429, { 'Retry-After': '120' }));
     expect(consulta.espera()).toBe(120);
@@ -77,8 +82,8 @@ describe('ConsultaDaConta', () => {
   });
 
   it('descarta a resposta de uma consulta que o diálogo limpou enquanto ela corria', async () => {
-    const consulta = new ConsultaDaConta();
-    const resposta = new Subject<ApiResult<ContaEncontradaDto>>();
+    const consulta = new ConsultaDaConta<Conta>();
+    const resposta = new Subject<ApiResult<Conta>>();
     const andamento = consulta.consultar(() => resposta);
 
     consulta.limpar();
@@ -90,8 +95,8 @@ describe('ConsultaDaConta', () => {
   });
 
   it('fica com a resposta da consulta mais nova quando a antiga chega depois', async () => {
-    const consulta = new ConsultaDaConta();
-    const antiga = new Subject<ApiResult<ContaEncontradaDto>>();
+    const consulta = new ConsultaDaConta<Conta>();
+    const antiga = new Subject<ApiResult<Conta>>();
     const primeira = consulta.consultar(() => antiga);
 
     await consulta.consultar(() => recusa(404));
@@ -103,8 +108,8 @@ describe('ConsultaDaConta', () => {
   });
 
   it('diz se a resposta ainda valia: sim na consulta atual, não na descartada', async () => {
-    const consulta = new ConsultaDaConta();
-    const antiga = new Subject<ApiResult<ContaEncontradaDto>>();
+    const consulta = new ConsultaDaConta<Conta>();
+    const antiga = new Subject<ApiResult<Conta>>();
     const primeira = consulta.consultar(() => antiga);
 
     expect(await consulta.consultar(() => recusa(404))).toBe(true);
@@ -114,7 +119,7 @@ describe('ConsultaDaConta', () => {
   });
 
   it('esquece a conta, a recusa e a espera ao limpar', async () => {
-    const consulta = new ConsultaDaConta();
+    const consulta = new ConsultaDaConta<Conta>();
     await consulta.consultar(() => recusa(429, { 'Retry-After': '60' }));
 
     consulta.limpar();

@@ -19,10 +19,6 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
   motivo_invalido: `O motivo da substituição não é válido. Informe um motivo com até ${LIMITE_DO_MOTIVO} caracteres.`,
   funcao_incompativel:
     'A presidência e a vice-presidência só podem ser de pessoas titulares. Troque a função ou a titularidade da pessoa.',
-  identificacao_da_pessoa_invalida:
-    'A identificação da pessoa não é válida. Consulte a conta pelo CPF de novo e inclua a pessoa.',
-  conta_nao_encontrada:
-    'Não há conta no Uni+ para este CPF. Peça à pessoa que acesse o Uni+ uma vez e consulte de novo.',
   limite_de_consultas_excedido:
     'Você atingiu o limite de consultas de conta por hora. Aguarde antes de consultar de novo.',
   consulta_de_conta_indisponivel:

@@ -10,7 +10,6 @@ import {
   type ProblemDetails,
   type RecusaDoComando,
 } from '@uniplus/shared-core/http';
-import type { ContaEncontradaDto } from '@uniplus/shared-data/selecao';
 
 const STATUS_DO_LIMITE_DE_CONSULTAS = 429;
 const SEGUNDOS_POR_MINUTO = 60;
@@ -46,7 +45,7 @@ export function textoDaEspera(segundos: number | null): string {
  * geração, e a resposta de uma geração anterior é descartada, para a conta de um CPF antigo nunca
  * valer para o CPF que está no campo agora. A recusa por falta de permissão (403) fica na tela.
  */
-export class ConsultaDaConta<T = ContaEncontradaDto> {
+export class ConsultaDaConta<T> {
   private geracao = 0;
 
   readonly consultando = signal(false);

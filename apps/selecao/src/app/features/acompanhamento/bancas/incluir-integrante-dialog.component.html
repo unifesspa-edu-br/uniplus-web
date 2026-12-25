@@ -8,17 +8,12 @@
   <div [id]="idDoCorpo">
     <ui-recusa-no-dialogo
       [recusa]="recusa()"
-      [complemento]="pedidoIncerto().aviso() || esperaDita()"
+      [complemento]="pedidoIncerto().aviso()"
       [textoIncerto]="textoIncerto"
     />
-    @if (emissor() === null) {
-      <ui-alert variant="warning" heading="Conta não identificada">
-        Não foi possível identificar a conta com que você entrou. Saia do sistema e entre de novo.
-      </ui-alert>
-    }
     <p class="field__hint">
-      A pessoa entra na composição em montagem e só passa a valer quando a composição for confirmada
-      com a portaria.
+      A pessoa entra na composição em montagem e só passa a valer quando a composição for
+      confirmada.
     </p>
     @if (envio().incerta()) {
       <p class="field__hint" [id]="idDoCorpo + '-sem-resposta'">{{ textoSemResposta }}</p>
@@ -35,40 +30,15 @@
       "
     >
       <legend class="sr-only">Dados da pessoa a incluir na banca</legend>
-      <div class="form-grid">
-        <ui-cpf-input
-          fieldLabel="CPF da pessoa"
-          [inputId]="idDoCorpo + '-cpf'"
-          [isRequired]="true"
-          [formControl]="form.controls.cpf"
-          [invalid]="erroDe('cpf') !== ''"
-          [errorMessage]="erroDe('cpf')"
-          (keydown.enter)="$event.preventDefault(); consultar()"
+      @if (aberto()) {
+        <sel-escolha-da-pessoa
+          [processoId]="local().processoId"
+          [analiseId]="analiseId()"
+          [portaria]="form.controls.portaria"
+          [pessoa]="form.controls.pessoa"
+          [erroDaPortaria]="erroDe('portaria')"
+          [erroDaPessoa]="erroDe('pessoa')"
         />
-        <button
-          type="button"
-          class="btn btn--secondary"
-          [attr.aria-disabled]="consulta.consultando() ? 'true' : null"
-          [attr.aria-describedby]="consulta.consultando() ? idDoCorpo + '-consulta' : null"
-          [attr.aria-busy]="consulta.consultando() ? 'true' : null"
-          (click)="consultar()"
-        >
-          @if (consulta.consultando()) {
-            <ui-spinner spinnerSize="sm" [decorativo]="true" />
-          }
-          Consultar conta
-        </button>
-      </div>
-      @if (consulta.conta(); as conta) {
-        <div class="conta-encontrada">
-          <p class="conta-encontrada__titulo">Conta encontrada</p>
-          <ui-valor-em-consulta
-            rotulo="Nome para exibição"
-            [valor]="conta.nomeParaExibicao"
-            dica="O nome como aparece na composição e na portaria."
-          />
-          <ui-valor-em-consulta rotulo="CPF informado" [valor]="cpfDaConta()" />
-        </div>
       }
       <ui-select
         fieldLabel="Titularidade"
@@ -102,7 +72,6 @@
       />
     </fieldset>
   </div>
-  <p role="status" class="sr-only" [id]="idDoCorpo + '-consulta'">{{ anuncio() }}</p>
   <ng-container uiDialogFooter>
     <button
       type="button"
@@ -115,15 +84,8 @@
     <button
       type="button"
       class="btn btn--primary"
-      [attr.aria-disabled]="ocupado() ? 'true' : null"
-      [attr.aria-describedby]="
-        envio().enviando()
-          ? dialogo.idDaOperacao
-          : consulta.consultando()
-            ? idDoCorpo + '-consulta'
-            : null
-      "
-      [attr.aria-busy]="ocupado() ? 'true' : null"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
       (click)="salvar()"
     >
       @if (envio().enviando()) {

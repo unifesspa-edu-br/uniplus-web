@@ -2,12 +2,7 @@ import { esperarBotaoDoRodapeEmOperacao, esperarOperacaoEmCurso } from '@uniplus
 import { describe, expect, it } from 'vitest';
 import { ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
 import { assentar, clicar, recusar } from './dialogos.testing';
-import {
-  abrirDialogoDeInclusao,
-  pedirConsulta,
-  preencherInclusao,
-  ROTA_DA_CONSULTA,
-} from './incluir-integrante-dialog.testing';
+import { abrirDialogoDeInclusao, preencherInclusao } from './incluir-integrante-dialog.testing';
 
 const ROTA = `${ROTA_DA_BANCA_DA_FASE}/designacoes`;
 const FRASE = 'Aguarde a inclusão da pessoa na composição terminar.';
@@ -28,7 +23,7 @@ function botao(raiz: HTMLElement, nome: string): HTMLButtonElement {
 
 async function enviando() {
   const dialogo = await abrirDialogoDeInclusao();
-  await preencherInclusao(dialogo.fixture, dialogo.http);
+  await preencherInclusao(dialogo.fixture);
   await clicar(dialogo.fixture, 'Incluir pessoa');
   const req = dialogo.http.expectOne(ROTA);
   return { ...dialogo, req, raiz: dialogo.fixture.nativeElement as HTMLElement };
@@ -49,13 +44,6 @@ function esperarRodape(raiz: HTMLElement, fechar: HTMLButtonElement): void {
     esperarBotaoDoRodapeEmOperacao(item);
     expect(item.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
   }
-}
-
-function esperarConsulta(raiz: HTMLElement): void {
-  const id = botao(raiz, 'Consultar conta').getAttribute('aria-describedby');
-  expect(id).toMatch(/-consulta$/);
-  expect(botao(raiz, 'Incluir pessoa').getAttribute('aria-describedby')).toBe(id);
-  expect(document.getElementById(id ?? '')?.textContent).toContain('Consultando a conta…');
 }
 
 describe('Operação na inclusão', () => {
@@ -87,20 +75,6 @@ describe('Operação na inclusão', () => {
   it('deixa os controles livres sem envio', async () => {
     const { fixture } = await abrirDialogoDeInclusao();
     esperarLivre(fixture.nativeElement as HTMLElement);
-  });
-
-  it('permite fechar durante a consulta e descreve os botões', async () => {
-    const { fixture, http } = await abrirDialogoDeInclusao();
-    await pedirConsulta(fixture);
-    http.expectOne(ROTA_DA_CONSULTA);
-    const raiz = fixture.nativeElement as HTMLElement;
-    const fechar = elemento<HTMLButtonElement>(raiz, '[aria-label="Fechar"]');
-    expect(fechar.hasAttribute('aria-disabled')).toBe(false);
-    expect(fechar.hasAttribute('aria-describedby')).toBe(false);
-    expect(raiz.querySelector('ui-dialog p[aria-live]')?.textContent).toBe('');
-    esperarConsulta(raiz);
-    fechar.click();
-    expect(fixture.componentInstance.aberto()).toBe(false);
   });
 
   it('remove o anúncio após recusa', async () => {

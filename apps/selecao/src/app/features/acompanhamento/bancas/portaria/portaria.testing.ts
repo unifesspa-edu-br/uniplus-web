@@ -1,4 +1,4 @@
-import { HttpHeaders, HttpResponse } from '@angular/common/http';
+import { HttpHeaders, HttpResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
 import type {
   ContaParaPortariaDto,
@@ -80,3 +80,21 @@ export function armazenamentoSimulado() {
 export function provedoresDaInclusao(armazenamento: unknown) {
   return [...provedoresDosDialogos(), { provide: SignedUploadClient, useValue: armazenamento }];
 }
+
+/** A pessoa que pode entrar na banca: termo verificado e ainda fora dela. */
+export const PESSOA_ESCOLHIVEL = pessoaDaPortaria({
+  situacaoDoTermo: { codigo: 'VERIFICADO', rotulo: 'Verificado' },
+  motivoDaRecusaDoTermo: null,
+  podeSerEscolhida: true,
+  bancas: [],
+});
+
+const lida = (body: unknown) => of(new HttpResponse({ status: 200, body }));
+
+/** Responde na hora as leituras da escolha de quem entra na banca, com uma portaria e uma pessoa. */
+export const portariasDaAnaliseDeTeste: HttpInterceptorFn = (pedido, seguir) => {
+  if (pedido.method !== 'GET') return seguir(pedido);
+  if (pedido.url.endsWith('/portarias') && pedido.params.has('analiseId')) return lida([PORTARIA]);
+  if (!pedido.url.endsWith(`/portarias/${PORTARIA_ID}`)) return seguir(pedido);
+  return lida({ ...PORTARIA, pessoas: [PESSOA_ESCOLHIVEL] });
+};

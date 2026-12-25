@@ -51,7 +51,7 @@ it.each(casos)('recupera $nome após revalidar acesso', async (caso) => {
   await assentar(fixture);
   await abrir(fixture, http);
   await clicar(fixture, caso.abrir);
-  await caso.preencher(fixture, http);
+  await caso.preencher(fixture);
   enviar(fixture, caso.seletor, caso.botao);
   const primeiro = http.expectOne(`${ROTA_DA_BANCA_DA_FASE}${caso.rota}`);
   recusar(primeiro, 503);
@@ -100,7 +100,7 @@ it.each(casos.flatMap((caso) => [false, true].map((trocarProcesso) => ({ caso, t
     await assentar(fixture);
     await abrir(fixture, http);
     await clicar(fixture, caso.abrir);
-    await caso.preencher(fixture, http);
+    await caso.preencher(fixture);
     enviar(fixture, caso.seletor, caso.botao);
     const anterior = http.expectOne(`${ROTA_DA_BANCA_DA_FASE}${caso.rota}`);
     estado.set('carregando');
@@ -155,7 +155,7 @@ it.each(casos.flatMap((caso) => [200, 500, 404, 403].map((status) => ({ caso, st
     await assentar(fixture);
     await abrir(fixture, http);
     await clicar(fixture, caso.abrir);
-    await caso.preencher(fixture, http);
+    await caso.preencher(fixture);
     enviar(fixture, caso.seletor, caso.botao);
     const primeiro = http.expectOne(`${ROTA_DA_BANCA_DA_FASE}${caso.rota}`);
     recusar(primeiro, 503);
@@ -199,7 +199,7 @@ it.each(casos)('repete $nome enquanto a releitura da banca está pendente', asyn
   await assentar(fixture);
   await abrir(fixture, http);
   await clicar(fixture, caso.abrir);
-  await caso.preencher(fixture, http);
+  await caso.preencher(fixture);
   enviar(fixture, caso.seletor, caso.botao);
   const primeiro = http.expectOne(`${ROTA_DA_BANCA_DA_FASE}${caso.rota}`);
   recusar(primeiro, 503);

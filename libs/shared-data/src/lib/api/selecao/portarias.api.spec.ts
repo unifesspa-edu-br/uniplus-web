@@ -34,6 +34,11 @@ describe('PortariasApi', () => {
     expect(portariaRequest('', PORTARIA).url).toBe(`${PORTARIAS}/x`);
   });
 
+  it('filtra a lista pela análise', () => {
+    expect(portariasRequest('', 'p', 'a').params).toEqual({ analiseId: 'a' });
+    expect(portariasRequest('', 'p').params).toBeUndefined();
+  });
+
   it('cadastra a portaria do processo', () => {
     const pedido = { numero: '10/2027', data: '2027-01-04', analises: ['a'] };
 

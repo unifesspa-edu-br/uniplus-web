@@ -7,12 +7,16 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { composicao, designacao, PRESIDENCIA, ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
 import { abrirBanca, assentar, clicar, provedoresDaBanca, recusar } from './dialogos.testing';
 import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
+import { portariasDaAnaliseDeTeste } from './portaria/portaria.testing';
 
 let tela: ComponentFixture<unknown>;
 
 beforeEach(() =>
   TestBed.configureTestingModule({
-    providers: provedoresDaBanca(() => [PERMISSAO.selecao.bancasDesignar]),
+    providers: provedoresDaBanca(
+      () => [PERMISSAO.selecao.bancasDesignar],
+      [portariasDaAnaliseDeTeste],
+    ),
   }),
 );
 
