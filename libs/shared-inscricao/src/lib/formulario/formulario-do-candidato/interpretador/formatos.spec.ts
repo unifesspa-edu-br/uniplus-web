@@ -1,5 +1,5 @@
 import type { CodigoDoFormato } from '../../codigos-do-contrato';
-import { atendeAoFormato, ufDoCodigoIbge } from './formatos';
+import { atendeAoFormato, ufDoCodigoIbge, ehEnderecoDoGmail } from './formatos';
 
 /**
  * Os formatos de texto conferem como os tipos de valor da API: os exemplos são os dos testes deles,
@@ -39,5 +39,18 @@ describe('formatos de texto', () => {
       ufDoCodigoIbge('9905536'),
       ufDoCodigoIbge('150553'),
     ]).toEqual(['PA', null, null]);
+  });
+});
+
+describe('o endereço do convite da banca', () => {
+  it.each<[string, boolean]>([
+    ['helena.teste@gmail.com', true],
+    ['  Helena.Teste@GMAIL.com ', true],
+    ['helena.teste@example.com', false],
+    ['helena.teste@gmail.com.br', false],
+    ['@gmail.com', false],
+    ['helena teste@gmail.com', false],
+  ])('«%s» é do Gmail: %s', (texto, esperado) => {
+    expect(ehEnderecoDoGmail(texto)).toBe(esperado);
   });
 });

@@ -1,12 +1,12 @@
 import type { CodigoDoFormato } from '../../codigos-do-contrato';
 import type { DefinicaoItem } from './definicao-do-formulario';
-import { ehFormatoConhecido } from './formatos';
+import { DADO_DO_ENDERECO_DO_GMAIL, ehFormatoConhecido } from './formatos';
 import { lerRestricao } from './leitura-da-restricao';
 import { lerExibicaoEObrigatoriedade, lerImpedimento } from './leitura-do-predicado';
 import { codigo, lista, Recusa } from './leitura-dos-valores';
 import { dadosCitadosPor } from './predicado';
 import type { ItemDasRegras, RegrasDoItemDasRegras } from './regras-do-formulario';
-import { FormatoDeTexto, type Restricao } from './restricoes';
+import { EnderecoDoGmail, FormatoDeTexto, type Restricao } from './restricoes';
 
 type RegrasLidasDoItem = Omit<
   DefinicaoItem,
@@ -24,10 +24,15 @@ export function lerItem(item: ItemDasRegras, caminho: string): DefinicaoItem {
   const lido = {
     dadoCodigo,
     ...regras,
-    restricoesDaResposta:
-      formato === null ? restricoes : [...restricoes, new FormatoDeTexto(formato)],
+    restricoesDaResposta: [...restricoes, ...doFormato(dadoCodigo, formato)],
   };
   return { ...lido, dadosCitados: dadosCitadosPeloItem(lido, restricoes) };
+}
+
+/** O endereço do convite exige o Gmail pelo código do dado, qualquer que seja o formato dele. */
+function doFormato(dadoCodigo: string, formato: CodigoDoFormato | null): readonly Restricao[] {
+  if (dadoCodigo === DADO_DO_ENDERECO_DO_GMAIL) return [new EnderecoDoGmail()];
+  return formato === null ? [] : [new FormatoDeTexto(formato)];
 }
 
 function lerRegrasDoItem(
