@@ -41,7 +41,11 @@ export const versaoPublicada = (
   algoritmoHash: 'SHA-256',
   hashConfiguracao: 'a'.repeat(64),
   hashEdital: 'b'.repeat(64),
-  configuracao: { nome: 'PSR 2027', cronogramaFases: { fases } },
+  configuracao: {
+    nome: 'PSR 2027',
+    cronogramaFases: { fases },
+    etapas: [{ id: 'e1', nome: 'Entrevista' }],
+  },
 });
 
 export const CHAMADA = {

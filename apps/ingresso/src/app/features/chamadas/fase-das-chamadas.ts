@@ -21,6 +21,8 @@ export interface ProcessoPublicado {
   readonly nome: string;
   /** Só as fases organizadas em chamadas. */
   readonly fases: readonly FaseDasChamadas[];
+  /** Pelo identificador; a etapa sem nome legível fica de fora. */
+  readonly nomesDasEtapas: ReadonlyMap<string, string>;
 }
 
 /** O que dizer quando não há versão publicada que a pessoa possa ler. */
@@ -68,6 +70,16 @@ function fasesEmChamadas(fases: readonly unknown[]): FaseDasChamadas[] | null {
   return lidas.every((fase) => fase !== null) ? lidas : null;
 }
 
+function nomesDasEtapas(etapas: unknown): ReadonlyMap<string, string> {
+  const nomes = new Map<string, string>();
+  for (const etapa of Array.isArray(etapas) ? etapas.filter(ehObjeto) : []) {
+    const id = texto(etapa['id']);
+    const nome = texto(etapa['nome']);
+    if (id !== null && nome !== null) nomes.set(id, nome);
+  }
+  return nomes;
+}
+
 /**
  * O que as telas de chamadas usam da configuração publicada, que o contrato não tipa. `null` quando
  * ela não tem a forma esperada: não dá para afirmar que o processo não tem fase em chamadas.
@@ -77,7 +89,9 @@ function processoPublicado({ configuracao }: SnapshotVigenteDto): ProcessoPublic
   const cronograma = configuracao['cronogramaFases'];
   if (!ehObjeto(cronograma) || !Array.isArray(cronograma['fases'])) return null;
   const fases = fasesEmChamadas(cronograma['fases']);
-  return fases ? { nome: texto(configuracao['nome']) ?? '', fases } : null;
+  if (!fases) return null;
+  const nome = texto(configuracao['nome']) ?? '';
+  return { nome, fases, nomesDasEtapas: nomesDasEtapas(configuracao['etapas']) };
 }
 
 /** `undefined` sem resposta; `null` quando ela não se deixa ler. */
@@ -120,12 +134,24 @@ export interface FaseDaPagina {
   /** `undefined` enquanto o processo não foi lido ou quando a fase não se organiza em chamadas. */
   readonly endereco: Signal<FaseDeChamadas | undefined>;
   readonly semFase: Signal<boolean>;
+  readonly nomesDasEtapas: Signal<ReadonlyMap<string, string>>;
 }
 
 export interface EnderecoDaPaginaDaFase {
   readonly processoId: Signal<string>;
   readonly faseChave: Signal<string>;
   readonly destino: () => HTMLElement | null | undefined;
+}
+
+/** `undefined` enquanto não se sabe qual é a fase. */
+function enderecoDaFase(
+  processoId: Signal<string>,
+  fase: Signal<FaseDasChamadas | undefined>,
+): Signal<FaseDeChamadas | undefined> {
+  return computed(() => {
+    const faseId = fase()?.id;
+    return faseId ? { processoSeletivoId: processoId(), faseId } : undefined;
+  });
 }
 
 /**
@@ -140,10 +166,8 @@ export function acharFaseDasChamadas(pagina: EnderecoDaPaginaDaFase): FaseDaPagi
   return {
     leitura,
     nomeDoProcesso: computed(() => processo()?.nome ?? ''),
-    endereco: computed(() => {
-      const faseId = fase()?.id;
-      return faseId ? { processoSeletivoId: pagina.processoId(), faseId } : undefined;
-    }),
+    endereco: enderecoDaFase(pagina.processoId, fase),
     semFase: computed(() => leitura.situacao() === 'lida' && !fase()),
+    nomesDasEtapas: computed(() => processo()?.nomesDasEtapas ?? new Map()),
   };
 }
