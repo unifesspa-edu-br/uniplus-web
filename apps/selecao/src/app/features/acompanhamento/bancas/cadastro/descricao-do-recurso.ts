@@ -1,6 +1,9 @@
 import type { AnaliseComBancasDto, ParametrosDoRecursoDto } from '@uniplus/shared-data/selecao';
 
-import { parametrosEmTexto } from '../../../processo-seletivo/wizard/shared/configuracao-do-recurso/leitura-dos-parametros';
+import {
+  type ParametrosEmTexto,
+  parametrosEmTexto,
+} from '../../../processo-seletivo/wizard/shared/configuracao-do-recurso/leitura-dos-parametros';
 import { parametrosDaLeitura } from '../../../processo-seletivo/wizard/shared/hidratacao/hidratacao-do-cronograma';
 import {
   LEGENDA_DO_PRAZO_DA_SEGUNDA_INSTANCIA,
@@ -9,19 +12,30 @@ import {
 } from '../../../processo-seletivo/wizard/shared/recusas/nome-do-controle-do-recurso';
 import type { RegraDoEdital } from './descricao-das-regras';
 
-/** O prazo, a 2ª instância e o efeito de um recurso, como o edital os declara. */
+/** Quem recorre e a guarda da vaga, só quando o edital os declara. */
+function quemRecorreEAVaga(texto: ParametrosEmTexto): readonly string[] {
+  return (['quemPodeRecorrer', 'guardaDaVaga'] as const).flatMap((controle) =>
+    texto[controle] ? [`${NOME_DO_CONTROLE_DO_RECURSO[controle]}: ${texto[controle]}`] : [],
+  );
+}
+
+function segundaInstancia(texto: ParametrosEmTexto): string {
+  return texto.admiteInstanciaSuperior
+    ? `${LEGENDA_DO_PRAZO_DA_SEGUNDA_INSTANCIA}: ${texto.prazoDaSegundaInstancia}`
+    : 'Não admite 2ª instância';
+}
+
+/** Os parâmetros de um recurso, como o edital os declara. */
 function recursoEmTexto(termo: string, dto: ParametrosDoRecursoDto): RegraDoEdital {
   const { parametros, leitura } = parametrosDaLeitura(dto);
   const texto = parametrosEmTexto(parametros, leitura);
-  const segundaInstancia = texto.admiteInstanciaSuperior
-    ? `${LEGENDA_DO_PRAZO_DA_SEGUNDA_INSTANCIA}: ${texto.prazoDaSegundaInstancia}`
-    : 'Não admite 2ª instância';
   return {
     termo,
     texto: `${LEGENDA_DO_PRAZO_DE_INTERPOSICAO}: ${texto.prazo}`,
     itens: [
-      segundaInstancia,
+      segundaInstancia(texto),
       `${NOME_DO_CONTROLE_DO_RECURSO.efeitoSuspensivo}: ${texto.efeitoSuspensivo}`,
+      ...quemRecorreEAVaga(texto),
     ],
   };
 }

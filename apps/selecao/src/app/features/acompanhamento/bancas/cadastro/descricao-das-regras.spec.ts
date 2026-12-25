@@ -98,13 +98,15 @@ describe('regrasDoEdital: banca do edital', () => {
 });
 
 describe('regrasDoEdital: recursos da fase e da etapa', () => {
-  it('diz o prazo, a 2ª instância e o efeito do recurso da fase', () => {
+  it('diz os parâmetros do recurso da fase', () => {
     expect(regra('Recurso da fase', { regraDeRecursoDaFase: PARAMETROS_DO_RECURSO })).toEqual({
       termo: 'Recurso da fase',
       texto: 'Prazo de interposição: 2 — Dias úteis',
       itens: [
         'Prazo para recorrer em 2ª instância: 3 — Dias úteis',
         'Efeito suspensivo na 1ª instância: Sem efeito suspensivo',
+        'Quem pode recorrer: Cada candidato, contra o próprio resultado',
+        `Guarda da vaga em disputa: ${PARAMETROS_DO_RECURSO.guardaDaVaga?.rotulo}`,
       ],
     });
   });
