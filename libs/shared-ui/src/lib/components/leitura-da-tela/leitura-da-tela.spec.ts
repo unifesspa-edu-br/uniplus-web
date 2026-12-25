@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor, useApiResource } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
@@ -14,11 +14,18 @@ const ROTA = '/api/item';
   standalone: true,
   imports: [EstadoDaLeituraComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-estado-da-leitura [leitura]="leitura" naoEncontrada="Não há este item" />`,
+  template: `<ui-estado-da-leitura
+    [leitura]="leitura"
+    naoEncontrada="Não há este item"
+    detalheNaoEncontrada="Ele aparece depois de publicado."
+  />`,
 })
 class TelaDeTesteComponent {
-  private readonly recurso = useApiResource<object>(() => ({ url: ROTA }));
-  readonly leitura = acompanharLeituraDaTela(this.recurso, () => null);
+  private readonly recurso = useApiResource<{ quebrado?: boolean }>(() => ({ url: ROTA }));
+  readonly leitura = acompanharLeituraDaTela(this.recurso, () => null, {
+    ehAusencia: (problema) => problema.code === 'uniplus.item.nao_publicado',
+    ilegivel: computed(() => this.recurso.data()?.quebrado === true),
+  });
 }
 
 async function montar() {
@@ -69,6 +76,29 @@ describe('acompanharLeituraDaTela', () => {
     await tela.responder({ title: 'Recusado', status }, status);
 
     expect(tela.texto()).toContain(esperado);
+  });
+
+  it('trata como não encontrado a recusa que a tela diz ser ausência, sem oferecer nova tentativa', async () => {
+    const tela = await montar();
+
+    await tela.responder(
+      { title: 'Recusado', status: 422, code: 'uniplus.item.nao_publicado' },
+      422,
+    );
+
+    expect(tela.situacao()).toBe('nao-encontrada');
+    expect(tela.texto()).toContain('Ele aparece depois de publicado.');
+    expect(tela.texto()).not.toContain('Não foi possível carregar');
+  });
+
+  it('trata como falha, com nova tentativa, a resposta que a tela não consegue ler', async () => {
+    const tela = await montar();
+
+    await tela.responder({ quebrado: true }, 200);
+
+    expect(tela.situacao()).toBe('falha');
+    expect(tela.texto()).toContain('dados que esta tela não consegue ler');
+    expect(tela.texto()).toContain('Tentar novamente');
   });
 
   it('mostra no acesso negado o título da recusa, e não o detalhe', async () => {

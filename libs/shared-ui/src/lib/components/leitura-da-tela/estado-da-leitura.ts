@@ -16,7 +16,7 @@ import type { LeituraDaTela } from './leitura-da-tela';
         <p class="u-body-sm" role="status">Carregando…</p>
       }
       @case ('nao-encontrada') {
-        <ui-empty-state [heading]="naoEncontrada()" />
+        <ui-empty-state [heading]="naoEncontrada()" [description]="detalheNaoEncontrada()" />
       }
       @case ('acesso-negado') {
         <ui-alert variant="warning" heading="Você não tem acesso a esta consulta">
@@ -30,4 +30,5 @@ import type { LeituraDaTela } from './leitura-da-tela';
 export class EstadoDaLeituraComponent {
   readonly leitura = input.required<LeituraDaTela>();
   readonly naoEncontrada = input.required<string>();
+  readonly detalheNaoEncontrada = input('');
 }
