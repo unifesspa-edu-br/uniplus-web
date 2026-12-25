@@ -67,3 +67,18 @@ it('mostra os limites numéricos sem separador de milhar', () => {
     'Informe um número entre 1950 e 2027.',
   ]);
 });
+
+it('o endereço do convite fora do Gmail tem o texto da API, e outro e-mail, o do formato', () => {
+  const email = { formato: 'EMAIL' as const, regras: {} as never };
+
+  expect(
+    mensagensDasRestricoes(['FORMATO_TEXTO'], { ...email, dadoCodigo: 'EMAIL_GOOGLE_BANCA' }, null),
+  ).toEqual([
+    'Informe um endereço do Gmail, terminado em @gmail.com. Se você não tem, crie uma conta Gmail.',
+  ]);
+  expect(
+    mensagensDasRestricoes(['FORMATO_TEXTO'], { ...email, dadoCodigo: 'EMAIL_DE_CONTATO' }, null),
+  ).not.toContain(
+    'Informe um endereço do Gmail, terminado em @gmail.com. Se você não tem, crie uma conta Gmail.',
+  );
+});

@@ -19,6 +19,14 @@ export function ehFormatoConhecido(formato: string): formato is CodigoDoFormato 
   return Object.hasOwn(CONFERENCIAS, formato);
 }
 
+/** O código do dado do endereço que recebe o convite da sala da banca (UNI-REQ-0667). */
+export const DADO_DO_ENDERECO_DO_GMAIL = 'EMAIL_GOOGLE_BANCA';
+
+/** O endereço é um e-mail do Gmail, sem diferença entre maiúsculas e minúsculas. */
+export function ehEnderecoDoGmail(texto: string): boolean {
+  return ehEmail(texto) && texto.trim().toLowerCase().endsWith('@gmail.com');
+}
+
 /** A resposta atende ao formato; o formato tem de ser conhecido. */
 export function atendeAoFormato(formato: CodigoDoFormato, texto: string): boolean {
   return CONFERENCIAS[formato](texto);

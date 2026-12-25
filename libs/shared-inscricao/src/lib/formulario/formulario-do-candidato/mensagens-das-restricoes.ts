@@ -5,6 +5,7 @@ import {
   type CodigoDoFormato,
   type CodigoDoTipoDeRestricao,
 } from '../codigos-do-contrato';
+import { DADO_DO_ENDERECO_DO_GMAIL } from './interpretador/formatos';
 import { lerLimiteDeData } from './interpretador/leitura-da-restricao';
 import type { ItemDasRegras, RestricaoDasRegras } from './interpretador/regras-do-formulario';
 import { diaDoLimite, FAIXA_DE_DATA } from './interpretador/restricoes';
@@ -71,10 +72,20 @@ const MENSAGEM_PELO_TIPO: Readonly<
   [FAIXA_DE_DATA]: ({ regra, diaDoEnvio }) =>
     textoDosLimitesDeData(limitesDaFaixaDeData(regra, diaDoEnvio)) ??
     'A data não está dentro dos limites do campo.',
-  FORMATO_TEXTO: ({ regra }) =>
-    valorPeloCodigo(MENSAGEM_DO_FORMATO, regra?.formato) ??
-    'A resposta não está no formato esperado.',
+  FORMATO_TEXTO: ({ regra }) => mensagemDoFormato(regra),
 };
+
+/** O texto com que a API recusa o endereço do convite fora do Gmail. */
+const FORA_DO_GMAIL =
+  'Informe um endereço do Gmail, terminado em @gmail.com. Se você não tem, crie uma conta Gmail.';
+
+function mensagemDoFormato(regra: ItemDasRegras | null): string {
+  if (regra?.dadoCodigo === DADO_DO_ENDERECO_DO_GMAIL) return FORA_DO_GMAIL;
+  return (
+    valorPeloCodigo(MENSAGEM_DO_FORMATO, regra?.formato) ??
+    'A resposta não está no formato esperado.'
+  );
+}
 
 function mensagemDaRestricao(
   tipo: string,

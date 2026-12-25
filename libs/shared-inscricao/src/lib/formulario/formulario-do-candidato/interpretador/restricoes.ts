@@ -1,7 +1,7 @@
 import { deslocarDia, diaDoCalendario } from '@uniplus/shared-utils';
 
 import type { CodigoDoFormato, CodigoDoTipoDeRestricao } from '../../codigos-do-contrato';
-import { atendeAoFormato, ufDoCodigoIbge } from './formatos';
+import { atendeAoFormato, ufDoCodigoIbge, ehEnderecoDoGmail } from './formatos';
 import {
   codigosDa,
   comoTernario,
@@ -92,6 +92,19 @@ export class TamanhoDeTexto implements Restricao {
       (this.minimo === null || tamanho >= this.minimo) &&
         (this.maximo === null || tamanho <= this.maximo),
     );
+  }
+
+  opcoes(): null {
+    return null;
+  }
+}
+
+export class EnderecoDoGmail implements Restricao {
+  readonly tipo = FORMATO_TEXTO;
+  readonly dadosCitados: readonly string[] = [];
+
+  avaliar(resposta: ValorJson): Ternario {
+    return comoTernario(typeof resposta === 'string' && ehEnderecoDoGmail(resposta));
   }
 
   opcoes(): null {
