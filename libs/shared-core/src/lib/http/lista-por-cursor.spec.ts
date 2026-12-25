@@ -149,6 +149,22 @@ describe('ListaPorCursor', () => {
     expect(lista.itens()).toEqual([]);
   });
 
+  it('relê a página em tela cancelando a leitura que já estava em andamento', async () => {
+    pedido().flush([FERNANDA], { headers: { Link: PROXIMO } });
+    await propagar();
+    lista.proximaPagina();
+    await propagar();
+    const anterior = pedido();
+
+    lista.reler();
+    await propagar();
+
+    const nova = pedido();
+    expect(anterior.cancelled).toBe(true);
+    expect(nova.request.params.toString()).toBe(anterior.request.params.toString());
+    nova.flush([FERNANDA]);
+  });
+
   describe.each([
     ['«Próximo»', () => lista.proximaPagina()],
     ['«Anterior»', () => lista.paginaAnterior()],
