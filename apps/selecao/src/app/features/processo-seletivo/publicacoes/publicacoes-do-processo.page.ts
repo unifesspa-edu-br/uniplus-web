@@ -14,6 +14,7 @@ import {
   SituacaoDoProcessoSeletivoCodigo,
   type AtoDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
+import { AppConfigService, resolveIngressoWebUrl } from '@uniplus/shared-data/config';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -73,6 +74,12 @@ export class PublicacoesDoProcessoPage {
   protected readonly publicacoes = inject(PublicacoesDoProcesso);
 
   private readonly tituloDaPagina = () => this.host.nativeElement.querySelector('h1');
+
+  private readonly configuracao = inject(AppConfigService).config;
+  /** Onde o Ingresso publica as chamadas deste processo. */
+  protected readonly enderecoDasChamadas = computed(
+    () => `${resolveIngressoWebUrl(this.configuracao())}/chamadas/${this.publicacoes.processoId()}`,
+  );
 
   protected readonly leituraDoProcesso = acompanharLeitura({
     falha: computed(() => mensagemDaFalha(this.publicacoes.processo())),

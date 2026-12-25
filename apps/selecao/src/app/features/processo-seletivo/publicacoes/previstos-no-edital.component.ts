@@ -18,6 +18,7 @@ import {
   type PoliticaParaConfirmar,
   rotuloDoPapel,
   nomeDoProduto,
+  saiComAChamada,
 } from './previstos-do-edital';
 import type { PrevistosLidos } from './publicacoes-do-processo.service';
 import type { ModoDaPublicacao } from './modo-da-publicacao';
@@ -49,6 +50,8 @@ export class PrevistosNoEditalComponent {
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = input<string | null>(null);
   readonly podeAbrir = input.required<(documentoId: string) => boolean>();
+  /** O endereço das chamadas do processo no app do Ingresso. */
+  readonly enderecoDasChamadas = input.required<string>();
 
   /** O formulário que o item pede: publicar a primeira vez ou corrigir. */
   readonly publicar = output<ModoDaPublicacao>();
@@ -65,6 +68,7 @@ export class PrevistosNoEditalComponent {
   });
 
   protected readonly nomeDoItem = nomeDoProduto;
+  protected readonly saiComAChamada = saiComAChamada;
 
   protected readonly atoQueACorrecaoCorrige = atoQueACorrecaoCorrige;
 

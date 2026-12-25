@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   resolveConfiguracaoWebUrl,
   resolveOidcConfig,
+  resolveIngressoWebUrl,
   resolvePortalWebUrl,
   type AppConfig,
 } from './app-config.model';
@@ -42,6 +43,18 @@ describe('resolveConfiguracaoWebUrl', () => {
 
   it('cai no prefixo compartilhado antes de a configuração carregar', () => {
     expect(resolveConfiguracaoWebUrl(null)).toBe('/configuracao');
+  });
+});
+
+describe('resolveIngressoWebUrl', () => {
+  it('usa o endereço declarado, sem barra final', () => {
+    expect(resolveIngressoWebUrl({ ...BASE, ingressoWebUrl: 'http://localhost:4201/' })).toBe(
+      'http://localhost:4201',
+    );
+  });
+
+  it.each([undefined, '  ', '//'])('com %s, cai no prefixo compartilhado', (ingressoWebUrl) => {
+    expect(resolveIngressoWebUrl({ ...BASE, ingressoWebUrl })).toBe('/ingresso');
   });
 });
 

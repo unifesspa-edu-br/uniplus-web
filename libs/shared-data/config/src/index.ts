@@ -3,6 +3,7 @@ export {
   AppConfigService,
   provideRuntimeConfig,
   resolveConfiguracaoWebUrl,
+  resolveIngressoWebUrl,
   resolvePortalWebUrl,
   resolveRuntimeConfigPath,
 } from '../../src/lib/config';
