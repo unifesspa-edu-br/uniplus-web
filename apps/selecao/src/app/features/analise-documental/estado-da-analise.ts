@@ -21,6 +21,7 @@ import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.
 import { ehImpedimentoPorInscricao, ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
 import { BuscaNosCadastros } from './busca-nos-cadastros';
 import { linhaDoCadastro } from './linha-do-cadastro';
+import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
 
 /** `sem-acesso` cobre a banca inexistente e a sem acesso: a API responde o mesmo às duas. */
 export type AcessoAAnalise =
@@ -43,6 +44,7 @@ export const OPCOES_DE_CADASTROS_POR_PAGINA = [CADASTROS_POR_PAGINA, 50, 100];
 @Injectable()
 export class EstadoDaAnalise {
   private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
+  private readonly trabalho = inject(TRABALHO_DA_BANCA);
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly local = signal<LocalDaBancaDeAvaliacao | null>(null);
@@ -92,7 +94,7 @@ export class EstadoDaAnalise {
       : textoDaFalhaDaLeitura(this.leituraDoResumo, this.problemI18n),
   );
   readonly linhas = computed(() => {
-    const leitura = { resumo: this.resumo(), agora: new Date() };
+    const leitura = { resumo: this.resumo(), agora: new Date(), trabalho: this.trabalho };
     return this.cadastros().map((item) => linhaDoCadastro(item, leitura));
   });
   readonly acesso = computed<AcessoAAnalise>(() => {
@@ -149,7 +151,12 @@ export class EstadoDaAnalise {
       this.acessoPelaDesignacao.set(semResposta ? 'indisponivel' : 'sem-acesso');
       return;
     }
-    const banca = bancaDeAvaliacao(leitura.capacidades, local);
+    this.admitir(bancaDeAvaliacao(leitura.capacidades, local));
+  }
+
+  /** A banca da rota só vale se for do trabalho desta tela. */
+  private admitir(daRota: BancaDeAvaliacaoDto | null): void {
+    const banca = daRota && this.trabalho.atende(daRota) ? daRota : null;
     this.banca.set(banca);
     this.acessoPelaDesignacao.set(banca ? 'permitido' : 'sem-acesso');
   }

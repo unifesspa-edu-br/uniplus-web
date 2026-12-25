@@ -40,13 +40,13 @@ import { BarraDaAtribuicaoComponent } from './barra-da-atribuicao.component';
 import { BuscaNosCadastrosComponent } from './busca-nos-cadastros.component';
 import { EstadoDaAnalise, OPCOES_DE_CADASTROS_POR_PAGINA, SEM_FILTRO } from './estado-da-analise';
 import { FiltrosDosCadastrosComponent } from './filtros-dos-cadastros.component';
-import type { LinhaDoCadastro } from './linha-do-cadastro';
+import { podeConduzir, type LinhaDoCadastro } from './linha-do-cadastro';
 import { avisoDeListaVazia, nenhumDisponivel, temFiltro } from './lista-vazia';
 import { localDaRota } from './local-da-rota';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
 import { quantidadeDeCadastros } from './regras-para-assumir';
 import { RegrasDaBancaComponent } from './regras-da-banca.component';
-import { rotaDaAnaliseDocumental } from './rota-da-analise-documental';
+import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
 import { TabelaDosCadastrosComponent } from './tabela-dos-cadastros.component';
 
 const AGUARDE_O_ENVIO = 'Aguarde o envio anterior terminar.';
@@ -83,6 +83,7 @@ export class AnaliseDocumentalPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly parametros = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
   private readonly areaDoResultado = viewChild.required<ElementRef<HTMLElement>>('resultado');
+  protected readonly trabalho = inject(TRABALHO_DA_BANCA);
   protected readonly estado = inject(EstadoDaAnalise);
   protected readonly assuncao = inject(AssuncaoDeCadastro);
   protected readonly marcacao = inject(MarcacaoDeCadastros);
@@ -93,7 +94,7 @@ export class AnaliseDocumentalPage {
   protected readonly opcoesLimite = OPCOES_DE_CADASTROS_POR_PAGINA;
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly local = computed(() => localDaRota(this.parametros()));
-  protected readonly rotaDaBanca = computed(() => rotaDaAnaliseDocumental(this.local()));
+  protected readonly rotaDaBanca = computed(() => this.trabalho.rota(this.local()));
   protected readonly vazio = computed(() => avisoDeListaVazia(this.estado.filtro()));
   protected readonly impedimentoGeral = computed(() => {
     if (this.assuncao.envio.enviando()) return AGUARDE_O_ENVIO;
@@ -101,7 +102,9 @@ export class AnaliseDocumentalPage {
   });
   protected readonly semCadastroDisponivel = computed(() => this.nadaParaAssumir());
   protected readonly situacaoDaLista = computed(() => this.textoDaSituacao());
-  protected readonly podeConduzir = computed(() => this.estado.resumo()?.podeConduzir === true);
+  protected readonly podeConduzir = computed(() =>
+    podeConduzir({ trabalho: this.trabalho, resumo: this.estado.resumo() }),
+  );
   /** Só afirma que a lista mudou depois que a releitura terminou bem. */
   protected readonly complementoDaRecusa = computed(() =>
     this.estado.relida() && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '',

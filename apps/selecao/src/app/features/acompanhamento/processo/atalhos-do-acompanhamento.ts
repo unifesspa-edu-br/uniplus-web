@@ -2,12 +2,15 @@ import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import type { BancaDeAvaliacaoDto, BancaParaEmitirParecerDto } from '@uniplus/shared-data/selecao';
 
 import {
-  bancasDaAnalise,
   podeAgirNasNotasDoEnem,
   podeDecidirAHomologacao,
   podeResolverConflitoDoInep,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
+import {
+  ANALISE_DOCUMENTAL,
+  type TrabalhoDaBanca,
+} from '../../analise-documental/trabalho-da-banca';
 import { rotaDosConvocados } from '../../convocados-da-avaliacao-biopsicossocial/rota-dos-convocados';
 
 export interface AtalhoDoAcompanhamento {
@@ -61,7 +64,7 @@ export function atalhosDasBancasDaPessoa(
     decisoesDaHomologacao: podeDecidirAHomologacao(capacidades)
       ? capacidades.bancasDeHomologacao
       : [],
-    analisesDocumentais: bancasDaAnalise(capacidades),
+    analisesDocumentais: capacidades.bancasDeAvaliacao,
   };
 }
 
@@ -76,17 +79,24 @@ function atalhosDasDecisoes(base: string[], bancas: readonly BancaParaEmitirPare
   return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
 }
 
-/** O nome da banca diz o que ela faz. */
-function atalhoDaAnalise(base: string[], banca: BancaDeAvaliacaoDto) {
-  const etapa = ['fases', banca.faseId, 'etapas', banca.etapaId];
-  return {
+function atalhosDoTrabalho(
+  base: string[],
+  bancas: readonly BancaDeAvaliacaoDto[],
+  { atende, segmento }: TrabalhoDaBanca,
+) {
+  return bancas.filter(atende).map((banca) => ({
     rotulo: banca.nome,
-    destino: [...base, ...etapa, 'bancas', banca.bancaId, 'analise-documental'],
-  };
+    destino: [...base, ...caminhoDaBanca(banca), segmento],
+  }));
 }
 
+function caminhoDaBanca({ faseId, etapaId, bancaId }: BancaDeAvaliacaoDto): string[] {
+  return ['fases', faseId, 'etapas', etapaId, 'bancas', bancaId];
+}
+
+/** O nome da banca diz o que ela faz. */
 function atalhosDasAnalises(base: string[], bancas: readonly BancaDeAvaliacaoDto[]) {
-  return bancas.map((banca) => atalhoDaAnalise(base, banca));
+  return [ANALISE_DOCUMENTAL].flatMap((trabalho) => atalhosDoTrabalho(base, bancas, trabalho));
 }
 
 function atalhoDosConvocados(processoId: string) {
