@@ -1,11 +1,12 @@
 import { computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
 import { type HttpHeaders, type HttpResourceRequest } from '@angular/common/http';
+import { type Observable } from 'rxjs';
 import { type ApiResult } from './api-result';
 import { extractNextCursor, extractPrevCursor, type Cursor } from './pagination';
 import { type JanelaDaPagina } from './parametros-de-listagem';
 import { ProblemI18nService } from './problem-i18n.service';
 import { STATUS_HTTP } from './status-http';
-import { useApiResource } from './use-api-resource';
+import { useApiConsulta, useApiResource, type UseApiConsultaRef } from './use-api-resource';
 import { textoDaFalhaDaLeitura } from './texto-da-falha-da-leitura';
 import { useCursorObsoletoRecovery, type CursorPagina } from './use-cursor-obsoleto-recovery';
 
@@ -38,10 +39,15 @@ const SEM_PAGINA: PaginaLida<never> = {
   cursores: { anterior: null, proximo: null },
 };
 
-interface EntradaDaLista {
-  readonly escopo: Signal<string | null>;
-  readonly pedido: (janela: JanelaDaPagina) => HttpResourceRequest | undefined;
-}
+/** A página pedida pelo endereço (GET) ou por um método do cliente (POST que só consulta). */
+type EntradaDaLista<T> = { readonly escopo: Signal<string | null> } & (
+  | { readonly pedido: (janela: JanelaDaPagina) => HttpResourceRequest | undefined }
+  | {
+      readonly consulta: (
+        janela: JanelaDaPagina,
+      ) => Observable<ApiResult<readonly T[]>> | undefined;
+    }
+);
 
 /** Página corrente e cursores de uma lista paginada pelo cabeçalho `Link`. */
 export class ListaPorCursor<T> {
@@ -64,15 +70,7 @@ export class ListaPorCursor<T> {
   /** A lista voltou à primeira página porque o cursor da navegação deixou de valer. */
   readonly recomecou = linkedSignal({ source: this.chave, computation: () => false });
 
-  private readonly lista = useApiResource<readonly T[]>(() => {
-    if (this.chave() === null) return undefined;
-    const pagina = this.pagina();
-    return this.entrada.pedido({
-      cursor: pagina?.cursor,
-      direction: pagina?.direction,
-      limit: pagina === undefined ? this.limite() : undefined,
-    });
-  });
+  private readonly lista: UseApiConsultaRef<readonly T[]>;
 
   private readonly ultimaPagina = linkedSignal<
     {
@@ -106,11 +104,11 @@ export class ListaPorCursor<T> {
   readonly cabecalhos = computed(() => this.ultimaPagina().cabecalhos);
   readonly total = computed(() => this.ultimaPagina().total);
   readonly cursores = computed(() => this.ultimaPagina().cursores);
-  readonly carregando = this.lista.isLoading;
+  readonly carregando = computed(() => this.lista.isLoading());
   /** Uma página seguinte sem linhas não diz que não há nada: as anteriores tinham. */
   readonly ficouSemLinhas = computed(() => this.itens().length === 0 && !this.lidaSemCursor());
-  readonly problem = this.lista.problem;
-  readonly resposta = this.lista.value;
+  readonly problem = computed(() => this.lista.problem());
+  readonly resposta = computed(() => this.lista.value());
 
   readonly situacao = computed<SituacaoDaLista>(() => {
     const problema = this.lista.problem();
@@ -121,13 +119,30 @@ export class ListaPorCursor<T> {
     return this.lista.value() === undefined ? { estado: 'lendo' } : { estado: 'lido' };
   });
 
-  constructor(private readonly entrada: EntradaDaLista) {
+  constructor(private readonly entrada: EntradaDaLista<T>) {
+    this.lista = this.lerAPagina(entrada);
     // O cursor deixou de continuar a consulta: repeti-lo repetiria a recusa, então recomeça.
     useCursorObsoletoRecovery({
       problem: this.lista.problem,
       pagina: this.pagina,
       reiniciarPagina: () => this.pagina.set(undefined),
       aoRecuperar: () => this.recomecou.set(true),
+    });
+  }
+
+  private lerAPagina(entrada: EntradaDaLista<T>): UseApiConsultaRef<readonly T[]> {
+    if ('consulta' in entrada) return useApiConsulta(() => this.daPagina(entrada.consulta));
+    return useApiResource<readonly T[]>(() => this.daPagina(entrada.pedido));
+  }
+
+  /** `undefined`, sem escopo: nada se pede. */
+  private daPagina<R>(ler: (janela: JanelaDaPagina) => R): R | undefined {
+    if (this.chave() === null) return undefined;
+    const pagina = this.pagina();
+    return ler({
+      cursor: pagina?.cursor,
+      direction: pagina?.direction,
+      limit: pagina === undefined ? this.limite() : undefined,
     });
   }
 
