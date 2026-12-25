@@ -34,9 +34,6 @@ export type DesfechoDoAcessoAoArquivo =
   | { readonly situacao: 'abandonado' }
   | { readonly situacao: 'recusado'; readonly mensagem: string };
 
-/** Texto do campo que a API recusa revelar. Não sugere causa: a API responde 404 justamente para não dizer se o dado existe. */
-export const DADO_NAO_DISPONIVEL = 'Dado não disponível.';
-
 /**
  * Onde a revelação de um campo está. O campo que ninguém pediu para revelar não tem entrada: a tela
  * mostra o que a API devolveu na leitura, já mascarado.

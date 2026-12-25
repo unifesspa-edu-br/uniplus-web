@@ -24,12 +24,8 @@ import {
   type UiValorEmConsulta,
 } from '@uniplus/shared-ui/components';
 
-import {
-  DADO_NAO_DISPONIVEL,
-  chaveDoCampo,
-  type RevelacaoDoCampo,
-} from './detalhe-da-inscricao.service';
-import { AVISO_DE_REVELACAO_PENDENTE } from './textos-da-revelacao';
+import { chaveDoCampo, type RevelacaoDoCampo } from './detalhe-da-inscricao.service';
+import { AVISO_DE_REVELACAO_PENDENTE, DADO_NAO_DISPONIVEL } from './textos-da-revelacao';
 
 let semente = 0;
 

@@ -21,6 +21,7 @@ export interface CadastroAAbrir {
 }
 
 export const NAO_ABRIU = 'Não foi possível abrir este cadastro';
+export const CADASTRO_SAIU = 'Este cadastro saiu da tela';
 const INSCRITO = 'Quem tem inscrição no processo seletivo não atua na análise dos cadastros dele.';
 const SEM_ACESSO = 'Ele não foi encontrado ou você não tem acesso a ele. Volte à lista da banca.';
 
