@@ -1,0 +1,58 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  [heading]="'Duração da entrevista — ' + nomeDaAnalise()"
+  [operacaoEmCurso]="envio().enviando() ? 'Aguarde a gravação da duração terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="complemento()"
+    />
+    @if (envio().incerta()) {
+      <p class="field__hint">{{ textoSemResposta }}</p>
+    }
+    @let falha = erro();
+    <label class="field" [class.is-error]="falha !== ''">
+      <span class="field__label is-required">Duração em minutos</span>
+      <input
+        type="text"
+        inputmode="numeric"
+        class="input"
+        aria-required="true"
+        [formControl]="duracao"
+        [readOnly]="envio().enviando() || envio().incerta()"
+        [attr.aria-invalid]="falha !== '' ? 'true' : null"
+        [attr.aria-describedby]="idDoCorpo + (falha !== '' ? '-erro' : '-ajuda')"
+      />
+      @if (falha !== '') {
+        <span class="field__error" [id]="idDoCorpo + '-erro'">{{ falha }}</span>
+      } @else {
+        <span class="field__hint" [id]="idDoCorpo + '-ajuda'">{{ ajuda }}</span>
+      }
+    </label>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      (click)="confirmar()"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedido().retido() ? 'Repetir envio' : 'Salvar' }}
+    </button>
+  </ng-container>
+</ui-dialog>

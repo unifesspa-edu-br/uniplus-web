@@ -28,9 +28,10 @@ import {
 
 import { MudancasNasBancas, relerQuandoAsBancasMudarem } from '../mudancas-nas-bancas';
 import { AnaliseDasBancasComponent } from './analise-das-bancas.component';
-import type { AnaliseDasBancas, BancaDaAnalise } from './analise-das-bancas';
+import type { AnaliseDasBancas, BancaDaAnalise, EntrevistaDaAnalise } from './analise-das-bancas';
 import { analisesNaTela } from './analises-na-tela';
 import { BancaDialogComponent } from './banca-dialog.component';
+import { DuracaoDaEntrevistaDialogComponent } from './duracao-da-entrevista-dialog.component';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import { EncerrarBancaDialogComponent } from './encerrar-banca-dialog.component';
 
@@ -41,12 +42,19 @@ interface CadastroEmCurso {
   readonly banca: BancaParaAlterar | null;
 }
 
-/** Os painéis das análises de uma fase, com as janelas de cadastrar, alterar e encerrar banca. */
+/** O que a janela dos dados da entrevista abriu. */
+interface DuracaoEmCurso extends EntrevistaDaAnalise {
+  readonly analise: LocalDaBanca;
+  readonly nomeDaAnalise: string;
+}
+
+/** Os painéis das análises de uma fase, com as janelas do que se muda nelas. */
 @Component({
   selector: 'sel-bancas-cadastradas-da-fase',
   imports: [
     AnaliseDasBancasComponent,
     BancaDialogComponent,
+    DuracaoDaEntrevistaDialogComponent,
     EmptyStateComponent,
     EncerrarBancaDialogComponent,
     FalhaDeLeituraComponent,
@@ -92,6 +100,9 @@ export class BancasCadastradasDaFaseComponent {
   protected readonly encerramento = signal<BancaDaAnalise | null>(null);
   protected readonly encerramentoAberto = signal(false);
 
+  protected readonly duracao = signal<DuracaoEmCurso | null>(null);
+  protected readonly duracaoAberta = signal(false);
+
   private readonly injector = inject(Injector);
 
   constructor() {
@@ -103,15 +114,17 @@ export class BancasCadastradasDaFaseComponent {
   }
 
   protected abrirCadastro(analise: AnaliseDasBancas, banca: BancaDaAnalise | null = null): void {
-    const local = {
-      processoId: this.processo().id,
-      faseId: this.faseId(),
-      etapaId: analise.etapaId,
-      bancaId: analise.bancaDeclaradaId,
-    };
+    const local = this.localDaAnalise(analise);
     const cadastro = banca?.cadastro ?? null;
     this.cadastro.set({ analise: local, nomeDaAnalise: analise.titulo, banca: cadastro });
     this.cadastroAberto.set(true);
+  }
+
+  protected abrirDuracao(analise: AnaliseDasBancas): void {
+    if (analise.entrevista === null) return;
+    const local = this.localDaAnalise(analise);
+    this.duracao.set({ ...analise.entrevista, analise: local, nomeDaAnalise: analise.titulo });
+    this.duracaoAberta.set(true);
   }
 
   protected abrirEncerramento(banca: BancaDaAnalise): void {
@@ -121,6 +134,11 @@ export class BancasCadastradasDaFaseComponent {
 
   protected avisarMudanca(): void {
     this.mudancas.registrar(this.faseId());
+  }
+
+  private localDaAnalise({ etapaId, bancaDeclaradaId }: AnaliseDasBancas): LocalDaBanca {
+    const processoId = this.processo().id;
+    return { processoId, faseId: this.faseId(), etapaId, bancaId: bancaDeclaradaId };
   }
 
   /**

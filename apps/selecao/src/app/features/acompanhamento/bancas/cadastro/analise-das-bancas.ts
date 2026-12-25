@@ -17,6 +17,12 @@ export interface BancaDaAnalise {
   readonly encerrada: boolean;
 }
 
+/** A entrevista de uma análise: o que está em vigor e a revisão lida. */
+export interface EntrevistaDaAnalise {
+  readonly duracaoEmMinutos: number | null;
+  readonly revisao: string;
+}
+
 /** Uma análise do processo, com as regras do edital e as bancas que a fazem. */
 export interface AnaliseDasBancas {
   /** O da banca que o edital declara: é ele que identifica a análise. */
@@ -27,6 +33,8 @@ export interface AnaliseDasBancas {
   readonly regras: readonly RegraDoEdital[];
   readonly bancas: readonly BancaDaAnalise[];
   readonly podeAlterar: boolean;
+  /** Nula na análise sem entrevista. */
+  readonly entrevista: EntrevistaDaAnalise | null;
   readonly unidade: string;
   readonly aceitaOutraBanca: boolean;
   readonly faltaSegundaBanca: boolean;

@@ -31,6 +31,7 @@
         [destinosDasSessoes]="destinosDasSessoes()"
         [destinosDosRecursos]="destinosDosRecursos()"
         (cadastrar)="abrirCadastro(analise)"
+        (definirDuracao)="abrirDuracao(analise)"
         (alterar)="abrirCadastro(analise, $event)"
         (encerrar)="abrirEncerramento($event)"
       />
@@ -45,6 +46,16 @@
     [organizadaEmChamadas]="organizadaEmChamadas()"
     [banca]="alvo.banca"
     [(aberto)]="cadastroAberto"
+    (atualizar)="avisarMudanca()"
+  />
+}
+@if (duracao(); as alvo) {
+  <sel-duracao-da-entrevista-dialog
+    [analise]="alvo.analise"
+    [nomeDaAnalise]="alvo.nomeDaAnalise"
+    [duracaoEmMinutos]="alvo.duracaoEmMinutos"
+    [revisao]="alvo.revisao"
+    [(aberto)]="duracaoAberta"
     (atualizar)="avisarMudanca()"
   />
 }

@@ -35,6 +35,7 @@ export class AnaliseDasBancasComponent {
   protected readonly textoDeUmaSoBanca = TEXTO_DE_UMA_SO_BANCA;
 
   readonly cadastrar = output<void>();
+  readonly definirDuracao = output<void>();
   readonly alterar = output<BancaDaAnalise>();
   readonly encerrar = output<BancaDaAnalise>();
 }

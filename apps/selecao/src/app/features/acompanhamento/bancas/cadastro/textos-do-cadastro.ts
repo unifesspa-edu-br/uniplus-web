@@ -24,6 +24,10 @@ export const FALTA_O_INICIO = 'Informe o início do período.';
 export const FALTA_O_TERMINO = 'Informe o término do período.';
 export const TERMINO_ANTES_DO_INICIO = 'O término do período deve ser depois do início.';
 
+export const AJUDA_DA_DURACAO =
+  'Em minutos. Vale para as entrevistas de todas as bancas desta análise.';
+export const FALTA_A_DURACAO = 'Informe a duração da entrevista em minutos, a partir de 1.';
+
 export const TEXTO_DO_ENCERRAMENTO =
   'A banca encerrada deixa de receber pessoas e não aceita mais mudança. O registro dela continua na lista.';
 
