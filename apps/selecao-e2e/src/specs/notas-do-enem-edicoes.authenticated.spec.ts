@@ -38,7 +38,9 @@ test('sem consulta dos envios a banca recebe orientação e não consulta ediç�
   await expect(
     page.getByRole('heading', { name: 'Sem acesso às edições do ENEM neste processo' }),
   ).toBeVisible();
-  await expect(page.getByText(/Intercâmbio de dados com o INEP/)).toBeVisible();
+  await expect(
+    page.getByRole('paragraph').filter({ hasText: /Intercâmbio de dados com o INEP/ }),
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Enviar CPFs ao INEP' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Importar o retorno do INEP' })).toHaveCount(0);
   expect(registro.consultasDeEdicoes).toHaveLength(0);
