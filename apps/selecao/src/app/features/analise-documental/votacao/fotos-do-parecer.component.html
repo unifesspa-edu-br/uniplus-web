@@ -1,0 +1,53 @@
+@if (fotos().length > 0 && cadastro(); as emTela) {
+  <section class="form-grid form-grid--1col">
+    <h3>Pessoa candidata</h3>
+    @if (emTela.nome) {
+      <ui-valor-em-consulta rotulo="Nome" [valor]="emTela.nome" />
+    }
+    <ui-valor-em-consulta rotulo="Número da inscrição" [valor]="emTela.numeroInscricao" />
+    @for (item of linhas(); track item.foto.arquivoId) {
+      <div #linha tabindex="-1">
+        @let conteudo = item.conteudo;
+        @if (conteudo.estado === 'pronta') {
+          <button
+            type="button"
+            class="sel-foto"
+            [attr.aria-label]="'Ampliar. ' + item.descricao"
+            (click)="ampliar(item.foto)"
+          >
+            <img
+              [src]="conteudo.endereco"
+              [alt]="item.descricao"
+              (error)="conteudos.naoAbriu(item.foto.arquivoId)"
+            />
+          </button>
+        } @else if (conteudo.estado === 'falhou') {
+          <ui-alert variant="danger">
+            {{ item.descricao }}. {{ conteudo.mensagem }}
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              [attr.aria-label]="'Tentar de novo. ' + item.descricao"
+              (click)="tentarDeNovo(linha, item.foto)"
+            >
+              Tentar de novo
+            </button>
+          </ui-alert>
+        } @else {
+          <p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando {{ item.descricao }}</p>
+        }
+      </div>
+    }
+  </section>
+  <ui-dialog
+    [visible]="ampliada() !== null"
+    (visibleChange)="aoMudarAmpliacao($event)"
+    heading="Foto ampliada"
+    size="largo"
+    [hasFooter]="false"
+  >
+    @if (ampliada(); as aberta) {
+      <img [src]="aberta.endereco" [alt]="aberta.descricao" />
+    }
+  </ui-dialog>
+}

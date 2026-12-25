@@ -63,12 +63,17 @@ function cpfDoDono({ pessoa }: ItemDoCadastroDto, cadastro: CadastroAbertoDto): 
 }
 
 /** Sem pessoa, ou no grupo familiar com o CPF e um dos nomes do cadastro. */
-function ehDaCandidata(
+export function ehDaCandidata(
   pessoa: ItemDoCadastroDto['pessoa'],
   { cpf, nome, nomeCivil, nomeSocial }: CadastroAbertoDto,
 ): boolean {
   if (!pessoa) return true;
-  return !!pessoa.nome && pessoa.cpf === cpf && [nome, nomeCivil, nomeSocial].includes(pessoa.nome);
+  return (
+    !!cpf &&
+    !!pessoa.nome &&
+    pessoa.cpf === cpf &&
+    [nome, nomeCivil, nomeSocial].includes(pessoa.nome)
+  );
 }
 
 /** O documento pode trazer o nome civil: com nome social, os dois aparecem. */
