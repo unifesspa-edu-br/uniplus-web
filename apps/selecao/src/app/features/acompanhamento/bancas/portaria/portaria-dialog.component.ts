@@ -115,6 +115,7 @@ export class PortariaDialogComponent {
   protected readonly leitura = signal<'lendo' | 'falhou' | 'lida'>('lida');
   private revisao = '';
   private readonly ordem = new LeiturasEmOrdem();
+  private readonly ordemDasAnalises = new LeiturasEmOrdem();
   private readonly portariaId = computed(() => this.portaria()?.id ?? null);
   protected readonly idDoCorpo = `sel-portaria-${++semente}`;
   protected readonly hoje = diaNoFuso(new Date());
@@ -201,6 +202,7 @@ export class PortariaDialogComponent {
   }
 
   protected async lerAnalises(): Promise<void> {
+    const aindaVale = this.ordemDasAnalises.iniciar();
     this.analises.set('lendo');
     const lidas = await lerAnalisesDoProcesso({
       http: this.http,
@@ -208,7 +210,7 @@ export class PortariaDialogComponent {
       processoId: this.processoId(),
       faseIds: this.faseIds(),
     });
-    if (!this.destroyRef.destroyed) this.analises.set(lidas ?? 'falhou');
+    if (aindaVale() && !this.destroyRef.destroyed) this.analises.set(lidas ?? 'falhou');
   }
 
   protected cancelar(): void {
@@ -305,8 +307,10 @@ export class PortariaDialogComponent {
 
   /** Com envio sem resposta, a janela mostra o que foi mandado, sem ler a portaria de novo. */
   private retomar(): void {
+    const pendente = this.envioDaJanela().pendente();
+    this.revisao = pendente?.revisao ?? '';
     this.atual.set(this.portaria());
-    this.preencher(this.envioDaJanela().dadosPendentes());
+    this.preencher(pendente?.dados ?? null);
   }
 
   private comecar(): void {

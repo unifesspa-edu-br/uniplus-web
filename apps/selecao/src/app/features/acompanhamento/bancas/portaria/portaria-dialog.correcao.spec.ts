@@ -15,7 +15,7 @@ import {
   textoDe,
 } from '../dialogos.testing';
 import { PortariaDialogComponent } from './portaria-dialog.component';
-import { PORTARIA, ROTA_DA_PORTARIA } from './portaria.testing';
+import { PORTARIA, ROTA_DAS_PORTARIAS, ROTA_DA_PORTARIA } from './portaria.testing';
 
 const REVISAO = '"revisao-1"';
 
@@ -156,9 +156,9 @@ describe('PortariaDialogComponent, correção', () => {
 
     await clicar(fixture, 'Repetir envio');
     const segundo = http.expectOne(ROTA_DA_PORTARIA);
-    expect(segundo.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
-      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
-    );
+    const chave = primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN);
+    expect(chave).toBeTruthy();
+    expect(segundo.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(chave);
     expect(segundo.request.headers.get('If-Match')).toBe(REVISAO);
     expect(segundo.request.body).toEqual(primeiro.request.body);
     segundo.flush(null, { status: 204, statusText: 'No Content' });
@@ -177,5 +177,70 @@ describe('PortariaDialogComponent, correção', () => {
       .flush({ ...COM_DUAS_ANALISES, pessoas: [] }, { headers: { ETag: REVISAO } });
     await assentar(fixture);
     expect(textoDe(fixture)).toContain('Salvar');
+  });
+
+  async function fechar(): Promise<void> {
+    fixture.componentInstance.aberto.set(false);
+    await assentar(fixture);
+  }
+
+  async function reabrirCom(portaria: PortariaDto): Promise<void> {
+    fixture.componentRef.setInput('portaria', portaria);
+    fixture.componentInstance.aberto.set(true);
+    await assentar(fixture);
+  }
+
+  it('retoma o envio com a revisão dele, mesmo depois de ler outra portaria', async () => {
+    await abrirLida();
+    (await salvar()).error(new ProgressEvent('error'));
+    await assentar(fixture);
+    await fechar();
+
+    await reabrirCom({ ...COM_DUAS_ANALISES, id: 'outra' });
+    http
+      .expectOne(`${ROTA_DAS_PORTARIAS}/outra`)
+      .flush({ ...COM_DUAS_ANALISES, id: 'outra', pessoas: [] }, { headers: { ETag: '"b"' } });
+    http.expectOne(LISTA).flush({ analises: [analiseComBancas()] });
+    await assentar(fixture);
+    await fechar();
+
+    await reabrirCom(COM_DUAS_ANALISES);
+    http.expectOne(LISTA).flush({ analises: [analiseComBancas()] });
+    await assentar(fixture);
+    await clicar(fixture, 'Repetir envio');
+    recusar(http.expectOne(ROTA_DA_PORTARIA), 422, ['uniplus.selecao.portaria.numero_repetido']);
+    await assentar(fixture);
+
+    const corrigido = await salvar();
+    expect(corrigido.request.headers.get('If-Match')).toBe(REVISAO);
+    corrigido.flush(null, { status: 204, statusText: 'No Content' });
+    await assentar(fixture);
+  });
+
+  it('descarta as análises que chegam de uma abertura anterior', async () => {
+    await abrir();
+    const leituraAntiga = http.expectOne(LISTA);
+    http.expectOne(ROTA_DA_PORTARIA).flush(COM_DUAS_ANALISES, { headers: { ETag: REVISAO } });
+    await fechar();
+    await reabrirCom(COM_DUAS_ANALISES);
+    await responder();
+
+    leituraAntiga.flush({ analises: [analiseComBancas({ podeAlterar: false })] });
+    await assentar(fixture);
+
+    expect(fixture.nativeElement.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
+  });
+
+  it('leva o foco às análises quando nenhuma fica marcada', async () => {
+    await abrirLida({ ...COM_DUAS_ANALISES, analises: [COM_DUAS_ANALISES.analises[0]] });
+    document.body.appendChild(fixture.nativeElement);
+    const caixa: HTMLInputElement = fixture.nativeElement.querySelector('input[type="checkbox"]');
+    caixa.click();
+    await assentar(fixture);
+
+    await clicar(fixture, 'Salvar');
+
+    expect(document.activeElement).toBe(caixa);
+    fixture.nativeElement.remove();
   });
 });

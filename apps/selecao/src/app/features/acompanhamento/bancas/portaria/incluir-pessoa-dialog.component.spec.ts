@@ -118,6 +118,16 @@ describe('IncluirPessoaDialogComponent', () => {
     expect(atualizar).toHaveBeenCalledOnce();
   });
 
+  it('pede a releitura da portaria quando ela muda durante a inclusão', async () => {
+    await prontaParaIncluir();
+    const pedido = await incluirComTermo();
+
+    recusar(pedido, 409, ['uniplus.concorrencia.conflito']);
+    await assentar(fixture);
+
+    expect(atualizar).toHaveBeenCalledOnce();
+  });
+
   it('com o termo aproveitado, inclui sem arquivo nem conferência', async () => {
     await consultar({ termoAproveitado: true });
     await escrever(fixture, 'Telefone com DDD', '(94) 99999-0000');

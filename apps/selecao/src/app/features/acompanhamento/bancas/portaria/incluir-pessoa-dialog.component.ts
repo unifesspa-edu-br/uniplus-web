@@ -40,7 +40,7 @@ import { TEXTO_DA_RESPOSTA_INCERTA, TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recus
 import { CampoDoTermoComponent } from './campo-do-termo.component';
 import type { TermoEnviado } from './envio-do-termo';
 import { formularioDaPessoa } from './formulario-da-pessoa';
-import { pedidoDaPessoa, recusouCom } from './inclusao-da-pessoa';
+import { pedidoDaPessoa, pedeReleitura, recusouCom } from './inclusao-da-pessoa';
 import type { RetidoDaPessoa } from './pedidos-da-portaria';
 import { termoAssinado } from './termo-assinado';
 import * as textos from './textos-da-portaria';
@@ -209,7 +209,7 @@ export class IncluirPessoaDialogComponent {
     if (conta?.termoAproveitado && recusouCom(recusa, 'termo_obrigatorio')) {
       this.consulta.restaurar({ ...conta, termoAproveitado: false });
     }
-    if (recusa?.incerta) this.atualizar.emit();
+    if (pedeReleitura(recusa)) this.atualizar.emit();
     this.focarARecusa();
   }
 
