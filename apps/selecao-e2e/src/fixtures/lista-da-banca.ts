@@ -13,8 +13,9 @@ export interface ChamadaSimulada {
 export type CadastroSimuladoNaLista = Omit<JsonDaApi<CadastroDaBancaDto>, 'chamada'> & {
   readonly chamada: ChamadaSimulada;
 };
-export type RegrasSimuladas = Omit<JsonDaApi<RegrasDaChamadaDto>, 'numero'> & {
+export type RegrasSimuladas = Omit<JsonDaApi<RegrasDaChamadaDto>, 'numero' | 'analiseComecaEm'> & {
   readonly numero?: number;
+  readonly analiseComecaEm?: string | null;
 };
 
 export const PROCESSO = '00000000-0000-4000-8000-0000000000c1';

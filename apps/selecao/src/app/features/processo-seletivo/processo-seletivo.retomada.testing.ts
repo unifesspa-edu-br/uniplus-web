@@ -141,12 +141,17 @@ const STATUS_CONFIRMADO = {
   rotulo: 'Confirmado',
 };
 const SEM_RECUSA = { motivoDaRecusa: null, mensagem: null };
+/** O documento do processo como um todo: não é de nenhuma fase. */
+const VINCULO_DO_DOCUMENTO = {
+  processoSeletivoId: PROCESSO_ID,
+  finalidade: FINALIDADE_EDITAL,
+  faseId: null,
+};
 
 export function documento(overrides: Partial<DocumentoAPublicarDto> = {}): DocumentoAPublicarDto {
   return {
     id: '019f41cf-69fd-759a-ac6d-09acabc1b030',
-    processoSeletivoId: PROCESSO_ID,
-    finalidade: FINALIDADE_EDITAL,
+    ...VINCULO_DO_DOCUMENTO,
     nomeArquivo: 'edital-de-abertura.pdf',
     tipoDeMidia: 'application/pdf',
     status: STATUS_CONFIRMADO,
