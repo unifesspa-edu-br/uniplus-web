@@ -37,6 +37,7 @@ import {
   type PedidoDaAtribuicao,
 } from './atribuicao-de-cadastros';
 import { BarraDaAtribuicaoComponent } from './barra-da-atribuicao.component';
+import { BuscaNosCadastrosComponent } from './busca-nos-cadastros.component';
 import { EstadoDaAnalise, OPCOES_DE_CADASTROS_POR_PAGINA, SEM_FILTRO } from './estado-da-analise';
 import { FiltrosDosCadastrosComponent } from './filtros-dos-cadastros.component';
 import type { LinhaDoCadastro } from './linha-do-cadastro';
@@ -67,6 +68,7 @@ const HA_ENVIO_SEM_CONFIRMACAO =
     SpinnerComponent,
     RecusaNoDialogoComponent,
     BarraDaAtribuicaoComponent,
+    BuscaNosCadastrosComponent,
     FiltrosDosCadastrosComponent,
     RegrasDaBancaComponent,
     TabelaDosCadastrosComponent,
@@ -101,11 +103,8 @@ export class AnaliseDocumentalPage {
   protected readonly situacaoDaLista = computed(() => this.textoDaSituacao());
   protected readonly podeConduzir = computed(() => this.estado.resumo()?.podeConduzir === true);
   /** Só afirma que a lista mudou depois que a releitura terminou bem. */
-  protected readonly listaRelida = computed(
-    () => !this.estado.lista.carregando() && this.estado.lista.situacao().estado === 'lido',
-  );
   protected readonly complementoDaRecusa = computed(() =>
-    this.listaRelida() && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '',
+    this.estado.relida() && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '',
   );
   protected readonly textoIncerto = computed(
     () => `${this.assuncao.envio.aviso()} O sistema não assume o mesmo cadastro duas vezes.`,
@@ -118,6 +117,13 @@ export class AnaliseDocumentalPage {
     }),
     pendente: this.estado.lista.carregando,
     recarregar: () => this.estado.lista.tentarNovamente(),
+    destino: () => this.titulo(),
+  });
+  protected readonly leituraDaBusca = acompanharLeitura({
+    assunto: 'busca de cadastros',
+    falha: this.estado.busca.falha,
+    pendente: this.estado.busca.carregando,
+    recarregar: () => this.estado.busca.tentarNovamente(),
     destino: () => this.titulo(),
   });
   protected readonly leituraDoResumo = acompanharLeitura({
@@ -242,6 +248,7 @@ export class AnaliseDocumentalPage {
     const { anterior, proximo } = this.estado.lista.cursores();
     const listaInteira = anterior === null && proximo === null;
     return (
+      !this.estado.busca.ativa() &&
       listaInteira &&
       !temFiltro(this.estado.filtro()) &&
       nenhumDisponivel(this.estado.lista.itens())
@@ -249,6 +256,8 @@ export class AnaliseDocumentalPage {
   }
 
   private textoDaSituacao(): string {
+    // A busca diz o andamento e a quantidade dela por escrito.
+    if (this.estado.busca.ativa()) return '';
     if (this.estado.lista.carregando()) return 'Carregando os cadastros';
     const quantidade = this.estado.linhas().length;
     // A lista vazia tem aviso próprio, que já se anuncia.

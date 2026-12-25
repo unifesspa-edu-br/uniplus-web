@@ -61,6 +61,7 @@
 @if (estado.resumo(); as resumo) {
 <sel-regras-da-banca [resumo]="resumo" />
 }
+<sel-busca-nos-cadastros #campoDeBusca [busca]="estado.busca" />
 <sel-filtros-dos-cadastros
   [filtro]="estado.filtro()"
   [resumo]="estado.resumo()"
@@ -70,13 +71,17 @@
   Atualizar lista
 </button>
 <p class="sr-only" role="status">{{ situacaoDaLista() }}</p>
+<!-- Com a busca em tela, o aviso que se mostra é o dela. -->
+@if (!estado.busca.ativa()) {
 <ui-falha-de-leitura titulo="Não foi possível carregar os cadastros" [leitura]="leituraDaLista" />
+}
+<ui-falha-de-leitura titulo="Não foi possível buscar os cadastros" [leitura]="leituraDaBusca" />
 <sel-barra-da-atribuicao
   [local]="local()"
   [podeConduzir]="podeConduzir()"
   [temLinhas]="marcacao.marcaveis().length > 0"
-  [carregando]="estado.lista.carregando()"
-  [listaAtualizada]="listaRelida()"
+  [carregando]="estado.carregando()"
+  [listaAtualizada]="estado.relida()"
   (atribuido)="concluirAtribuicao($event)"
   (recusado)="estado.atualizar()"
 />
@@ -93,7 +98,16 @@
   [marcacaoCheia]="marcacao.cheio()"
   (alternarMarcacao)="marcacao.alternar($event)"
 />
-} @else if (estado.lista.situacao().estado === 'lendo') {
+} @else if (estado.busca.ativa()) { @if (estado.busca.semResultado()) {
+<ui-empty-state
+  heading="Ninguém foi encontrado"
+  description="Confira o que foi digitado e os filtros escolhidos."
+>
+  <button type="button" class="btn btn--secondary" (click)="campoDeBusca.limpar()">
+    Limpar busca
+  </button>
+</ui-empty-state>
+} } @else if (estado.lista.situacao().estado === 'lendo') {
 <p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando os cadastros</p>
 } @else if (estado.lista.situacao().estado === 'lido') {
 <ui-empty-state [heading]="vazio().titulo" [description]="vazio().descricao">
@@ -101,7 +115,7 @@
   <button type="button" class="btn btn--secondary" (click)="limparFiltros()">Limpar filtros</button>
   }
 </ui-empty-state>
-} @if (estado.lista.total() !== null) {
+} @if (!estado.busca.ativa()) { @if (estado.lista.total() !== null) {
 <p>Total: {{ estado.lista.total() }}</p>
 }
 <ui-list-footer
@@ -115,4 +129,4 @@
   (previous)="paginaAnterior()"
   (next)="proximaPagina()"
 />
-} }
+} } }

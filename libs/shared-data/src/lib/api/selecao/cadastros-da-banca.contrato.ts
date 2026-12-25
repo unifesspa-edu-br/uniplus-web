@@ -40,6 +40,10 @@ export interface FiltroDosCadastros {
   readonly atribuidaAMim: true | null;
 }
 
+export type PedidoDeBuscaNosCadastrosDto = Schemas['PedidoDeBuscaNosCadastros'];
+/** Até 100 cadastros; `haMais` diz que o termo encontrou mais que isso. */
+export type ResultadoDaBuscaNosCadastrosDto = Schemas['ResultadoDaBuscaNosCadastrosDto'];
+
 export type PedidoDeAtribuicaoDeCadastrosDto = Schemas['AtribuirCadastrosRequest'];
 export type CadastrosAtribuidosDto = Schemas['CadastrosAtribuidosDto'];
 export type DesignacaoEmExercicioNaBancaDto = Schemas['DesignacaoEmExercicioDto'];

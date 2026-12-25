@@ -11,10 +11,13 @@ import type { AcessoArquivoDoCandidatoDto } from './inscricoes.contrato';
 import type {
   CadastroAssumidoDto,
   CadastrosAtribuidosDto,
+  FiltroDosCadastros,
   LocalDaBancaDeAvaliacao,
   PedidoDeAtribuicaoDeCadastrosDto,
+  PedidoDeBuscaNosCadastrosDto,
+  ResultadoDaBuscaNosCadastrosDto,
 } from './cadastros-da-banca.contrato';
-import { rotaDaBancaDeAvaliacao } from './cadastros-da-banca.request';
+import { contextoDaLeitura, rotaDaBancaDeAvaliacao } from './cadastros-da-banca.request';
 import { SELECAO_BASE_PATH } from './tokens';
 
 export interface PedidoDeAcessoAoArquivo {
@@ -58,6 +61,23 @@ export class CadastrosDaBancaApi {
         1,
         comRecusaDePermissaoTratadaNaChamada(),
       ),
+    });
+  }
+
+  /**
+   * Busca por nome ou número da inscrição. Só lê; é um POST para o termo não entrar no endereço do
+   * pedido.
+   */
+  buscar(
+    local: LocalDaBancaDeAvaliacao,
+    filtro: FiltroDosCadastros,
+    termo: string,
+  ): Observable<ApiResult<ResultadoDaBuscaNosCadastrosDto>> {
+    const url = rotaDaBancaDeAvaliacao(this.basePath, local, 'avaliacoes', 'busca');
+    const atribuidaAMim = filtro.atribuidaAMim === true;
+    const corpo: PedidoDeBuscaNosCadastrosDto = { ...filtro, termo, atribuidaAMim };
+    return this.http.post<ApiResult<ResultadoDaBuscaNosCadastrosDto>>(url, corpo, {
+      context: contextoDaLeitura('busca-nos-cadastros-da-banca'),
     });
   }
 

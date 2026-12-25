@@ -24,7 +24,7 @@ export function descricaoNaLinha(linha: LinhaDoCadastro): string {
 export class MarcacaoDeCadastros {
   private readonly estado = inject(EstadoDaAnalise);
   private readonly escolhidos = linkedSignal<readonly CadastroDaBancaDto[], ReadonlySet<string>>({
-    source: () => this.estado.lista.itens(),
+    source: () => this.estado.cadastros(),
     computation: (itens, anterior) => {
       const presentes = itens.filter(ehMarcavel).map((item) => item.avaliacaoId);
       return new Set(presentes.filter((id) => anterior?.value.has(id)));

@@ -51,7 +51,7 @@ export function rotaDaBancaDeAvaliacao(
 }
 
 /** A recusa por falta de acesso é dita pela própria tela, sem levar a pessoa para outra página. */
-function contextoDaLeitura(recurso: string) {
+export function contextoDaLeitura(recurso: string) {
   return withVendorMime(recurso, 1, comRecusaDePermissaoTratadaNaChamada());
 }
 
