@@ -77,6 +77,13 @@
                 }
                 @if (item.situacao.codigo === aberto && item.impedimento) {
                   <div class="previstos__impedimento">{{ item.impedimento.mensagem }}</div>
+                  @if (saiComAChamada(item)) {
+                    <a
+                      [href]="enderecoDasChamadas()"
+                      [attr.aria-label]="'Publicar com a chamada, no Ingresso: ' + nomeDoItem(item)"
+                      >Publicar com a chamada, no Ingresso</a
+                    >
+                  }
                 }
               </div>
             </td>

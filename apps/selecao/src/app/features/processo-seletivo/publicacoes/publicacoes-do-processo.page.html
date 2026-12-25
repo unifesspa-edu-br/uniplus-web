@@ -92,6 +92,7 @@
   } @case ('lido') {
   <sel-previstos-no-edital
     [previstos]="previstos.dados"
+    [enderecoDasChamadas]="enderecoDasChamadas()"
     [abrindo]="abrindo()"
     [podeAbrir]="podeAbrir()"
     (publicar)="abrirFormulario($event)"

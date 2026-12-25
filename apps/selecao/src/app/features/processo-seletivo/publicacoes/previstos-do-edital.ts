@@ -1,3 +1,4 @@
+import { ImpedimentoDoProdutoCodigo } from '@uniplus/shared-data/selecao';
 import type {
   AtoDoProcessoDto,
   CampoDivulgacaoDto,
@@ -54,6 +55,11 @@ export function fasesDePrevistos(
     .filter((fase) => fase.itens.length > 0 || fase.etapas.length > 0);
   const etapas = etapasDePrevistos(consulta.etapasSemFase);
   return etapas.length === 0 ? fases : [...fases, grupoSemFase(tituloDasEtapasSemFase, etapas)];
+}
+
+/** A convocação de fase em chamadas não sai sozinha: ela é publicada com a chamada, no Ingresso. */
+export function saiComAChamada({ impedimento }: ProdutoPrevistoDto): boolean {
+  return impedimento?.motivo?.codigo === ImpedimentoDoProdutoCodigo.PUBLICADO_COM_A_CHAMADA;
 }
 
 function grupoSemFase(nome: string, etapas: readonly EtapaDePrevistos[]): FaseDePrevistos {

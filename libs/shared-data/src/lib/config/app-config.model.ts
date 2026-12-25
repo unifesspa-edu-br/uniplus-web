@@ -37,6 +37,11 @@ export interface AppConfig {
    * `/portal` no host compartilhado; ambientes com host ou porta próprios devem declará-la.
    */
   readonly portalWebUrl?: string;
+  /**
+   * Origin do app web do Ingresso, para levar da Seleção às chamadas. Opcional: ausente ou em branco
+   * cai em `/ingresso` no host compartilhado; ambientes com host ou porta próprios devem declará-la.
+   */
+  readonly ingressoWebUrl?: string;
   readonly oidc: OidcRuntimeConfig;
 }
 
@@ -57,6 +62,11 @@ export function resolveConfiguracaoWebUrl(cfg: AppConfig | null): string {
 /** Onde o Portal é servido, sem barra final; ausente, em branco ou só barras cai em `/portal`. */
 export function resolvePortalWebUrl(cfg: AppConfig | null): string {
   return normalizarWebUrl(cfg?.portalWebUrl, '/portal');
+}
+
+/** Onde o Ingresso é servido, sem barra final; ausente, em branco ou só barras cai em `/ingresso`. */
+export function resolveIngressoWebUrl(cfg: AppConfig | null): string {
+  return normalizarWebUrl(cfg?.ingressoWebUrl, '/ingresso');
 }
 
 function normalizarWebUrl(url: string | undefined, padrao: string): string {

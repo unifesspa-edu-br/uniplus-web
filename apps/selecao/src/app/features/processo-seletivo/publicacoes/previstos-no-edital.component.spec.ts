@@ -21,6 +21,7 @@ function montar(consulta: ProdutosPrevistosDoProcessoDto) {
     nomeDaFase: (codigo: string) => codigo,
   });
   fixture.componentRef.setInput('podeAbrir', () => true);
+  fixture.componentRef.setInput('enderecoDasChamadas', '/ingresso/chamadas/processo-1');
   const pedidos: ModoDaPublicacao[] = [];
   fixture.componentInstance.publicar.subscribe((modo) => pedidos.push(modo));
   fixture.detectChanges();
@@ -150,5 +151,31 @@ describe('PrevistosNoEditalComponent — o que cada fase permite', () => {
 
     expect(secoes(el).map(botoesDasLinhas)).toEqual([['Publicar'], []]);
     expect(secoes(el).map((secao) => textoDoMotivo(secao) !== undefined)).toEqual([false, true]);
+  });
+});
+
+describe('PrevistosNoEditalComponent — convocação publicada com a chamada', () => {
+  const impedido = (codigo: string) =>
+    item('convocacao', {
+      podePublicar: false,
+      impedimento: {
+        motivo: { codigo, rotulo: codigo },
+        mensagem: 'Este documento sai com a chamada.',
+      } as NonNullable<ProdutoPrevistoDto['impedimento']>,
+    });
+
+  it('mostra a frase da API e leva às chamadas do processo no Ingresso', () => {
+    const { el } = montar(previstos(impedido('PUBLICADO_COM_A_CHAMADA')));
+
+    const link = el.querySelector('tbody a');
+    expect(el.textContent).toContain('Este documento sai com a chamada.');
+    expect(link?.getAttribute('href')).toBe('/ingresso/chamadas/processo-1');
+    expect(link?.getAttribute('aria-label')).toContain(link?.textContent?.trim());
+  });
+
+  it('em outro impedimento, não oferece o caminho das chamadas', () => {
+    const { el } = montar(previstos(impedido('PRELIMINAR_NAO_PUBLICADO')));
+
+    expect(el.querySelector('tbody a')).toBeNull();
   });
 });
