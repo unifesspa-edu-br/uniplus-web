@@ -55,6 +55,15 @@ export const PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO = [
   selecao.classificacaoConsultar,
 ] as const satisfies readonly CodigoDePermissao[];
 
+/**
+ * Permissão que abre os convocados para a avaliação biopsicossocial de um processo, em
+ * `/processo-seletivo/:id/convocados-da-avaliacao-biopsicossocial`. A API ainda exige designação
+ * vigente numa banca dessa avaliação.
+ */
+export const PERMISSOES_DOS_CONVOCADOS_DA_BIOPSICOSSOCIAL = [
+  selecao.convocadosDaAvaliacaoBiopsicossocialConsultar,
+] as const satisfies readonly CodigoDePermissao[];
+
 export type CaminhoDeTela = keyof typeof PERMISSOES_DAS_TELAS;
 
 /**

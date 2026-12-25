@@ -6,6 +6,7 @@ import {
   PERMISSOES_DAS_INSCRICOES_DO_PROCESSO,
   PERMISSOES_DAS_TELAS,
   PERMISSOES_DA_CLASSIFICACAO_DO_PROCESSO,
+  PERMISSOES_DOS_CONVOCADOS_DA_BIOPSICOSSOCIAL,
 } from './acesso/permissoes-das-telas';
 import {
   enderecoAntigoDaListaDeInscricoes,
@@ -127,6 +128,17 @@ export const appRoutes: Routes = [
             (m) => m.CadastroDaBancaPage,
           ),
         data: { breadcrumb: 'Cadastro para análise' },
+      },
+      {
+        // Antes de `processo-seletivo`: quem integra a banca consulta os convocados sem poder
+        // configurar o processo.
+        path: 'processo-seletivo/:id/convocados-da-avaliacao-biopsicossocial',
+        canActivate: [permissaoGuard(...PERMISSOES_DOS_CONVOCADOS_DA_BIOPSICOSSOCIAL)],
+        loadComponent: () =>
+          import(
+            './features/convocados-da-avaliacao-biopsicossocial/convocados-da-avaliacao-biopsicossocial.page'
+          ).then((m) => m.ConvocadosDaAvaliacaoBiopsicossocialPage),
+        data: { breadcrumb: 'Convocados para a avaliação biopsicossocial' },
       },
       {
         path: 'processo-seletivo',
