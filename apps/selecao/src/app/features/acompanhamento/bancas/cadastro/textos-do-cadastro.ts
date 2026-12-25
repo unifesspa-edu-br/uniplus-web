@@ -30,9 +30,13 @@ export const FALTA_O_INICIO = 'Informe o início do período.';
 export const FALTA_O_TERMINO = 'Informe o término do período.';
 export const TERMINO_ANTES_DO_INICIO = 'O término do período deve ser depois do início.';
 
-export const AJUDA_DA_DURACAO =
-  'Em minutos. Vale para as entrevistas de todas as bancas desta análise.';
+export const AJUDA_DOS_PARAMETROS =
+  'Valem para as entrevistas de todas as bancas desta análise. Deixe em branco o que não houver.';
 export const FALTA_A_DURACAO = 'Informe a duração da entrevista em minutos, a partir de 1.';
+export const TOLERANCIA_INVALIDA =
+  'Informe a tolerância em minutos, a partir de 0, ou deixe em branco.';
+export const ANTECEDENCIA_INVALIDA =
+  'Informe a antecedência em horas, a partir de 0, ou deixe em branco.';
 
 export const AJUDA_DE_TRAZER =
   'Opcional. As pessoas entram na banca nova em montagem, para você conferir e confirmar depois.';

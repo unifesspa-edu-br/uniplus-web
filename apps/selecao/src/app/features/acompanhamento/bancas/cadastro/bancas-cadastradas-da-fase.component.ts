@@ -32,7 +32,7 @@ import { AnaliseDasBancasComponent } from './analise-das-bancas.component';
 import type { AnaliseDasBancas, BancaDaAnalise, EntrevistaDaAnalise } from './analise-das-bancas';
 import { analisesNaTela } from './analises-na-tela';
 import { BancaDialogComponent } from './banca-dialog.component';
-import { DuracaoDaEntrevistaDialogComponent } from './duracao-da-entrevista-dialog.component';
+import { ParametrosDaEntrevistaDialogComponent } from './parametros-da-entrevista-dialog.component';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import { EncerrarBancaDialogComponent } from './encerrar-banca-dialog.component';
 import type { PeriodoDoCronograma } from './periodo-do-cronograma';
@@ -51,7 +51,7 @@ interface CadastroEmCurso {
 const RECUSAS: readonly SituacaoDaLeitura[] = ['nao-encontrada', 'acesso-negado'];
 
 /** O que a janela dos dados da entrevista abriu. */
-interface DuracaoEmCurso extends EntrevistaDaAnalise {
+interface EntrevistaEmCurso extends EntrevistaDaAnalise {
   readonly analise: LocalDaBanca;
   readonly nomeDaAnalise: string;
 }
@@ -62,7 +62,7 @@ interface DuracaoEmCurso extends EntrevistaDaAnalise {
   imports: [
     AnaliseDasBancasComponent,
     BancaDialogComponent,
-    DuracaoDaEntrevistaDialogComponent,
+    ParametrosDaEntrevistaDialogComponent,
     EmptyStateComponent,
     EncerrarBancaDialogComponent,
     FalhaDeLeituraComponent,
@@ -113,8 +113,8 @@ export class BancasCadastradasDaFaseComponent {
   protected readonly encerramento = signal<BancaDaAnalise | null>(null);
   protected readonly encerramentoAberto = signal(false);
 
-  protected readonly duracao = signal<DuracaoEmCurso | null>(null);
-  protected readonly duracaoAberta = signal(false);
+  protected readonly entrevista = signal<EntrevistaEmCurso | null>(null);
+  protected readonly entrevistaAberta = signal(false);
 
   private readonly injector = inject(Injector);
 
@@ -138,11 +138,11 @@ export class BancasCadastradasDaFaseComponent {
     this.cadastroAberto.set(true);
   }
 
-  protected abrirDuracao(analise: AnaliseDasBancas): void {
+  protected abrirEntrevista(analise: AnaliseDasBancas): void {
     if (analise.entrevista === null) return;
     const local = this.localDaAnalise(analise);
-    this.duracao.set({ ...analise.entrevista, analise: local, nomeDaAnalise: analise.titulo });
-    this.duracaoAberta.set(true);
+    this.entrevista.set({ ...analise.entrevista, analise: local, nomeDaAnalise: analise.titulo });
+    this.entrevistaAberta.set(true);
   }
 
   protected abrirEncerramento(banca: BancaDaAnalise): void {

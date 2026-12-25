@@ -1,5 +1,6 @@
 import type { BancaDoProcesso } from '../bancas-do-processo';
 import type { PeriodoDoCronograma } from './periodo-do-cronograma';
+import type { ParametrosEmVigor } from './formulario-dos-parametros';
 import type { BancaParaAlterar } from './banca-para-alterar';
 import type { RegraDoEdital } from './descricao-das-regras';
 
@@ -19,8 +20,7 @@ export interface BancaDaAnalise {
 }
 
 /** A entrevista de uma análise: o que está em vigor e a revisão lida. */
-export interface EntrevistaDaAnalise {
-  readonly duracaoEmMinutos: number | null;
+export interface EntrevistaDaAnalise extends ParametrosEmVigor {
   readonly revisao: string;
 }
 

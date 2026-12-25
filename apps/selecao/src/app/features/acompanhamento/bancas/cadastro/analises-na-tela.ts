@@ -113,8 +113,14 @@ interface FaseDoProcesso {
 
 function entrevistaDa(analise: AnaliseComBancasDto): AnaliseDasBancas['entrevista'] {
   if (!analise.temEntrevista) return null;
-  const duracaoEmMinutos = analise.duracaoDaEntrevistaEmMinutos;
-  return { duracaoEmMinutos, revisao: analise.etagDosParametrosDaEntrevista };
+  return {
+    duracaoEmMinutos: analise.duracaoDaEntrevistaEmMinutos,
+    toleranciaDeAtrasoDaPessoaCandidataEmMinutos:
+      analise.toleranciaDeAtrasoDaPessoaCandidataEmMinutos,
+    toleranciaDeAtrasoDaBancaEmMinutos: analise.toleranciaDeAtrasoDaBancaEmMinutos,
+    antecedenciaMinimaDeAvisoEmHoras: analise.antecedenciaMinimaDeAvisoEmHoras,
+    revisao: analise.etagDosParametrosDaEntrevista,
+  };
 }
 
 function periodoDa(analise: AnaliseComBancasDto): PeriodoDoCronograma {

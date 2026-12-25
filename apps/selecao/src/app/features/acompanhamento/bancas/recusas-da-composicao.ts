@@ -55,7 +55,7 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
   substituta_nao_e_suplente:
     'Quem substitui precisa ser suplente da banca, com designação confirmada e vigente. Escolha outro suplente.',
   atua_em_banca_paralela_no_periodo:
-    'A pessoa que substitui atua em outra banca paralela nesse período. Escolha outra pessoa ou outro período.',
+    'A pessoa que substitui já atua, no período da substituição, em outra banca que faz a mesma análise. Ela só pode atuar nas duas se ambas tiverem períodos de trabalho que não coincidam. Escolha outra pessoa ou outro período.',
   designacao_em_montagem:
     'Esta pessoa ainda está em montagem e não foi confirmada, então não há o que revogar. Use «Retirar» para tirá-la da composição.',
   designacao_ja_revogada:
@@ -82,7 +82,7 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
   vice_fora_do_declarado:
     'A banca só pode ter vice-presidência titular quando a declara, e uma só. Ajuste as funções e confirme de novo.',
   titular_em_banca_paralela:
-    'Uma das pessoas já é titular de outra banca paralela do mesmo tipo e da mesma competência. Escolha outra pessoa como titular, ou retire a designação dela na outra banca, antes de confirmar.',
+    'Uma das pessoas já é titular de outra banca que faz a mesma análise. Ela só pode atuar nas duas se ambas tiverem períodos de trabalho que não coincidam. Escolha outra pessoa como titular, retire a designação dela na outra banca ou ajuste os períodos de trabalho, antes de confirmar.',
 };
 
 export const TEXTO_DO_ENVIO_SEM_RESPOSTA =
