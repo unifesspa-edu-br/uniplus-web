@@ -12,10 +12,15 @@
     <p>{{ leitura.motivo() }}</p>
   }
   @if (pessoas(); as lidas) {
+    @if (abertura.erro(); as erro) {
+      <p role="alert">{{ erro }}</p>
+    }
     <sel-tabela-de-pessoas
       [pessoas]="lidas"
       [numeroDaPortaria]="portaria().numero"
-      (acao)="acao.set($event)"
+      [podeAbrirTermo]="podeAbrirTermo()"
+      [abrindo]="abertura.abrindo()"
+      (acao)="agir($event)"
     />
     <button type="button" class="btn btn--tertiary portarias__acao" (click)="reler()">
       Atualizar a situação dos termos

@@ -1,8 +1,9 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { assentar, clicar, escrever, textoDe } from '../dialogos.testing';
+import { assentar, clicar, escrever, provedoresDaBanca, textoDe } from '../dialogos.testing';
 import { PessoasDaPortariaComponent } from './pessoas-da-portaria.component';
 import {
   PORTARIA,
@@ -18,12 +19,21 @@ const ROTA_DA_PESSOA = `${ROTA_DA_PORTARIA}/pessoas/pessoa-1`;
 describe('PessoasDaPortariaComponent', () => {
   let fixture: ComponentFixture<PessoasDaPortariaComponent>;
   let http: HttpTestingController;
+  let concedidas: readonly string[];
+  const VERIFICADA = pessoaDaPortaria({
+    situacaoDoTermo: { codigo: 'VERIFICADO', rotulo: 'Verificado' },
+    motivoDaRecusaDoTermo: null,
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: provedoresDaInclusao(armazenamentoSimulado()),
+      providers: [
+        ...provedoresDaInclusao(armazenamentoSimulado()),
+        ...provedoresDaBanca(() => concedidas),
+      ],
     });
     http = TestBed.inject(HttpTestingController);
+    concedidas = [PERMISSAO.selecao.bancasDesignar];
   });
 
   afterEach(() => http.verify());
@@ -66,6 +76,28 @@ describe('PessoasDaPortariaComponent', () => {
     fixture.detectChanges();
     await responderDetalhe();
     expect(fixture.nativeElement.querySelector('sel-contato-da-pessoa-dialog')).toBeNull();
+  });
+
+  it('abre o termo verificado em nova aba para quem consulta documento sensível', async () => {
+    concedidas = [...concedidas, PERMISSAO.selecao.documentosSensiveisConsultar];
+    const aba = { opener: null, location: { href: '' }, close: vi.fn() };
+    vi.spyOn(window, 'open').mockReturnValue(aba as unknown as Window);
+    await montar([VERIFICADA]);
+
+    await agir('Abrir termo');
+    http
+      .expectOne(`${ROTA_DA_PESSOA}/termo`)
+      .flush({ url: 'https://armazenamento.exemplo.test/ler', expiraEm: '2999-01-01T00:00:00Z' });
+    await assentar(fixture);
+
+    expect(aba.location.href).toBe('https://armazenamento.exemplo.test/ler');
+    expect(fixture.nativeElement.innerHTML).not.toContain('armazenamento.exemplo.test');
+  });
+
+  it('não oferece o PDF sem a permissão de documento sensível', async () => {
+    await montar([VERIFICADA]);
+
+    expect(textoDe(fixture)).not.toContain('Abrir termo');
   });
 
   it('não oferece mudança a quem foi retirado', async () => {

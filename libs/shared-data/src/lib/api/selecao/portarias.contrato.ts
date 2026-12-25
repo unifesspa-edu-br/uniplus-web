@@ -92,3 +92,9 @@ export interface PedidoDeContato {
 export interface LocalDaPessoaDaPortaria extends LocalDaPortaria {
   readonly pessoaId: string;
 }
+
+/** Endereço de leitura do PDF do termo, com prazo curto: é credencial e não se guarda. */
+export interface AcessoAoTermoDto {
+  readonly url: string;
+  readonly expiraEm: string;
+}

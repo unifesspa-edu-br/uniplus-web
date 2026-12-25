@@ -5,6 +5,7 @@ import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN, idempotencyKey } from '@uniplus/shared-core/idempotency';
 
 import type {
+  AcessoAoTermoDto,
   ContaParaPortariaDto,
   EnvioDoTermoDto,
   LocalDaPessoaDaPortaria,
@@ -84,6 +85,16 @@ export class PortariasApi {
   ): Observable<ApiResult<void>> {
     return this.http.put<ApiResult<void>>(this.rotaDaPessoa(pessoa, 'contato'), pedido, {
       context,
+    });
+  }
+
+  /** A API registra quem pediu o PDF. */
+  acessoAoTermo(
+    pessoa: LocalDaPessoaDaPortaria,
+    context: HttpContext,
+  ): Observable<ApiResult<AcessoAoTermoDto>> {
+    return this.http.get<ApiResult<AcessoAoTermoDto>>(this.rotaDaPessoa(pessoa, 'termo'), {
+      context: withVendorMime('termo-da-banca', 1, context),
     });
   }
 
