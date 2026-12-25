@@ -210,7 +210,7 @@ describe('formulário com permissão de edição', () => {
 
     expect(tela.querySelector('input[id$="-confirmacao"]')).not.toBeNull();
     const itens = cenario.fixture.componentInstance.pendenciasPorSecao()[0].itens;
-    expect(itens.map((i) => i.rotulo)).toEqual(['Confirme E-mail']);
+    expect(itens.map((i) => i.rotulo)).toEqual(['Confirme e-mail']);
   });
 
   it('a recusa de uma parte do endereço aparece junto do endereço em leitura', () => {

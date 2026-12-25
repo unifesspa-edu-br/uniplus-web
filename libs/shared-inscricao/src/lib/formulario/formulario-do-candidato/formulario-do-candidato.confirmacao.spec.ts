@@ -135,6 +135,22 @@ describe('FormularioDoCandidatoComponent', () => {
       },
     );
 
+    it.each([
+      { rotulo: 'Seu endereço de e-mail', esperado: 'Confirme seu endereço de e-mail' },
+      { rotulo: 'CPF do responsável', esperado: 'Confirme CPF do responsável' },
+    ])('o rótulo da confirmação de «$rotulo» é «$esperado»', ({ rotulo, esperado }) => {
+      const campo = campoApresentado('EMAIL', rotulo, 'TEXTO', { pedirConfirmacao: true });
+      const tela = cenario.montar({
+        ...FORMULARIO_COM_CONFIRMACAO_DO_EMAIL,
+        coleta: { itens: [campo], grupos: [] },
+      });
+      const { confirmacao } = entradas(tela);
+
+      expect(tela.querySelector(`label[for="${confirmacao.id}"]`)?.textContent?.trim()).toBe(
+        esperado,
+      );
+    });
+
     it('a confirmação do campo de uma ocorrência do grupo também bloqueia o envio', async () => {
       const tela = preencherEmailDaFamilia();
       expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);

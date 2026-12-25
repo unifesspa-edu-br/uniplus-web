@@ -24,6 +24,17 @@ import type {
  * campo e o envio — que olha também as seções que não estão na tela — decidam o mesmo.
  */
 
+/**
+ * «Confirme …» com o rótulo do campo no meio da frase: a primeira letra fica minúscula, menos nas siglas,
+ * como CPF.
+ */
+export function rotuloDaConfirmacao(rotulo: string): string {
+  const noMeioDaFrase = rotulo.replace(/^\p{Lu}(?=[\p{Ll}-])/u, (letra) =>
+    letra.toLocaleLowerCase('pt-BR'),
+  );
+  return `Confirme ${noMeioDaFrase}`;
+}
+
 /** O campo mostra a confirmação: pede, é de texto digitado e o candidato pode alterá-lo. */
 export function pedeConfirmacao(campo: CampoApresentado, fixa: boolean): boolean {
   return (
