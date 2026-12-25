@@ -39,6 +39,24 @@ test.describe('Cadastro da banca: dados e documentos', () => {
     await expect(documento(page, 'Laudo médico').getByRole('button')).toHaveCount(0);
   });
 
+  test('mostra o CPF completo, com o nome, ao lado do documento de cada pessoa', async ({
+    page,
+  }) => {
+    await abrirCadastroDaBanca(page);
+
+    await expect(documento(page, 'Comprovante de residência')).toContainText(
+      'CPF de Pessoa Candidata 1: 529.982.247-25',
+    );
+    await expect(documento(page, 'Contracheque')).toContainText(
+      'CPF de Pessoa da Família 1: 111.444.777-35',
+    );
+    await expect(valorDe(page, 'Logradouro comprovado')).toHaveText('Não informado');
+    await expect(valorDe(page, 'Nome civil')).toHaveText('Pessoa Candidata 1');
+    await expect(page.getByRole('button', { name: /CPF/ })).toHaveCount(0);
+    await expect(page).not.toHaveURL(/529|111/);
+    await expect(page).not.toHaveTitle(/529|111/);
+  });
+
   test('a chamada sem número aparece como não informada', async ({ page }) => {
     await abrirCadastroDaBanca(page, { cadastro: cadastroAberto({ chamada: { id: 'c1' } }) });
 

@@ -36,7 +36,14 @@ const ENTREGUE = { codigo: 'ENTREGUE', rotulo: 'Entregue' } as const;
 const NAO_ENTREGUE = { codigo: 'NAO_ENTREGUE', rotulo: 'Não entregue' } as const;
 const SEM_ACESSO = { codigo: 'ENTREGUE_SEM_ACESSO', rotulo: 'Entregue, sem acesso' } as const;
 
-const PESSOA = { grupoCodigo: 'MEMBROS', ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
+/** CPF de teste, de pessoa que não existe. */
+const PESSOA = {
+  grupoCodigo: 'MEMBROS',
+  ocorrenciaId: 'membro-2',
+  rotulo: 'Integrante 1',
+  nome: 'Pessoa da Família 1',
+  cpf: '11144477735',
+};
 
 export const DOCUMENTOS: readonly ItemSimulado[] = [
   {
@@ -50,6 +57,16 @@ export const DOCUMENTOS: readonly ItemSimulado[] = [
     envio: { enviadoEm: '2027-02-03T14:20:00Z' },
     situacao: ENTREGUE,
     arquivos: [arquivo('q1')],
+    dadosComprovados: [
+      {
+        dadoCodigo: 'LOGRADOURO',
+        rotulo: 'Logradouro comprovado',
+        descricao: 'Logradouro comprovado',
+        tipo: { codigo: 'TEXTO', rotulo: 'Texto' },
+        componente: { codigo: 'PADRAO', rotulo: 'Texto' },
+        semAcesso: false,
+      },
+    ],
   },
   {
     exigencia: { id: 'x2', nome: 'Histórico escolar' },
@@ -130,6 +147,8 @@ const DADOS: JsonDaApi<SecaoDeDadosDeclaradosDto> = {
 };
 
 const CONTEUDO = {
+  nomeCivil: 'Pessoa Candidata 1',
+  cpf: '52998224725',
   enviadoEm: '2027-02-03T14:20:00Z',
   itens: DOCUMENTOS,
   dadosDeclarados: [DADOS],
