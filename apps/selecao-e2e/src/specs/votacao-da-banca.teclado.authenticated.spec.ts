@@ -4,6 +4,7 @@ import { CPF_REVELADO, ServidorDaVotacao } from '../support/api-da-votacao';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import {
   abrirListaDaVotacao,
+  abrirParecerComFotos,
   abrirVotacao,
   botaoDeEncerrar,
   campoDaJustificativa,
@@ -74,6 +75,19 @@ test.describe('Votação da banca: uso só pelo teclado', () => {
     await page.keyboard.press('Enter');
     await expect(campoEmConsulta(page, 'CPF')).not.toContainText(CPF_REVELADO.valor);
     expect(servidor.pedidos('POST', '/cpf/revelacao')).toHaveLength(1);
+  });
+
+  test('amplia uma foto e volta a ela', async ({ page }) => {
+    await abrirParecerComFotos(page);
+    const primeira = page.getByRole('button', { name: /^Ampliar\. Foto 1 de 3/ });
+
+    await teclarEm(page, primeira);
+    const ampliada = page.getByRole('dialog', { name: 'Foto ampliada' });
+    await expect(ampliada.getByRole('img', { name: /^Foto 1 de 3/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await expect(ampliada).toBeHidden();
+    await expect(primeira).toBeFocused();
   });
 
   test('o foco é visível e volta ao botão quando a confirmação é fechada', async ({ page }) => {

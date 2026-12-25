@@ -3,7 +3,10 @@ import {
   ITEM_DA_VOTACAO,
   URL_DA_VOTACAO,
   URL_DO_CADASTRO_EM_VOTACAO,
+  cadastroComFotos,
+  votacaoApurada,
 } from '../fixtures/votacao-da-banca';
+import { ENDERECO_DOS_ARQUIVOS } from './api-do-cadastro-da-banca';
 import { ServidorDaVotacao } from './api-da-votacao';
 
 export async function abrirListaDaVotacao(page: Page, servidor = new ServidorDaVotacao()) {
@@ -91,4 +94,24 @@ export function campoDaJustificativa(page: Page): Locator {
 
 export function campoDosItens(page: Page): Locator {
   return formularioDoParecer(page).getByRole('textbox', { name: /Itens do edital/ });
+}
+
+/** Um ponto de imagem, no lugar de cada foto do armazenamento. */
+const IMAGEM = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+export async function abrirParecerComFotos(page: Page): Promise<void> {
+  await page.route(`${ENDERECO_DOS_ARQUIVOS}/**`, (route) =>
+    route.fulfill({
+      body: IMAGEM,
+      contentType: 'image/png',
+      headers: { 'access-control-allow-origin': '*' },
+    }),
+  );
+  const votacao = votacaoApurada(true);
+  const cadastro = cadastroComFotos();
+  await abrirVotacao(page, new ServidorDaVotacao({ presidencia: true, votacao, cadastro }));
+  await expect(page.locator('sel-fotos-do-parecer img')).toHaveCount(3);
 }

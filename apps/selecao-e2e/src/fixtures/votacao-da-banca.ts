@@ -7,7 +7,7 @@ import type {
   VotacaoDto,
 } from '@uniplus/shared-data/selecao';
 
-import { DOCUMENTOS, cadastroAberto } from './cadastro-da-banca';
+import { DOCUMENTOS, arquivo, cadastroAberto } from './cadastro-da-banca';
 import { BANCA, URL_DA_LISTA, cadastroDaBanca } from './lista-da-banca';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import type { CadastroAbertoSimulado } from './cadastro-da-banca';
@@ -168,4 +168,18 @@ export function votacaoApurada(presidencia = false): JsonDaApi<VotacaoDto> {
     apuracao: APURACAO,
     ...(presidencia && { observacoes: OBSERVACOES }),
   };
+}
+
+/** O cadastro com as imagens que a presidência vê enquanto escreve o parecer. */
+export function cadastroComFotos(): CadastroAbertoSimulado {
+  const fotos = ['Foto de frente', 'Foto de perfil', 'Foto de corpo inteiro'];
+  const itens = fotos.map((nome, indice) => ({
+    ...DOCUMENTOS[0],
+    itemId: `foto-${indice}`,
+    exigencia: { id: `foto-${indice}`, nome },
+    formatosAceitos: ['JPEG', 'PNG'] as const,
+    arquivos: [arquivo(`foto-${indice}`, 'JPEG')],
+    dadosComprovados: [],
+  }));
+  return cadastroEmVotacao({ itens });
 }

@@ -23,7 +23,10 @@ export type CadastroAbertoSimulado = Omit<JsonDaApi<CadastroAbertoDto>, 'itens' 
 export const ID_DO_CADASTRO = cadastroDaBanca(1).avaliacaoId;
 export const URL_DO_CADASTRO = `${URL_DA_LISTA}/${ID_DO_CADASTRO}`;
 
-export function arquivo(arquivoId: string, formato: 'PDF' | 'DOCX' = 'PDF'): ArquivoSimulado {
+export function arquivo(
+  arquivoId: string,
+  formato: 'PDF' | 'DOCX' | 'JPEG' = 'PDF',
+): ArquivoSimulado {
   return {
     arquivoId,
     rotulo: 'Arquivo 1',

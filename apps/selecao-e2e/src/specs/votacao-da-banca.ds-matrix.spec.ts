@@ -11,6 +11,7 @@ import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-no
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 import {
   abrirListaDaVotacao,
+  abrirParecerComFotos,
   abrirVotacao,
   botaoDeEncerrar,
   confirmacaoDoEncerramento,
@@ -66,6 +67,7 @@ const TELAS: readonly (readonly [string, Abrir])[] = [
   ['a confirmação do encerramento', confirmacao],
   ['o parecer final com problemas apontados', parecerComProblemas],
   ['o resultado, as observações e o parecer registrado', parecerEmConsulta],
+  ['as fotos ao lado do parecer final', abrirParecerComFotos],
 ];
 
 test.describe('Votação da banca: acessibilidade e largura @ds', () => {
