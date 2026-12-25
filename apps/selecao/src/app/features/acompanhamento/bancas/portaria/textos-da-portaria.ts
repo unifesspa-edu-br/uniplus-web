@@ -2,7 +2,10 @@ import type { TabelaDeRecusas } from '@uniplus/shared-ui/components';
 
 export const RECUSAS_DA_PORTARIA: TabelaDeRecusas = {
   prefixos: ['uniplus.selecao.portaria.', 'uniplus.selecao.banca.'],
-  textos: {},
+  textos: {
+    limite_de_consultas_excedido:
+      'Você atingiu o limite de consultas de conta por hora, que também vale para a inclusão. Aguarde antes de tentar de novo.',
+  },
 };
 
 export const FALTA_O_NUMERO = 'Informe o número da portaria, com até 60 caracteres.';
