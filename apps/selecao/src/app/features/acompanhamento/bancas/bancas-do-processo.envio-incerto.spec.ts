@@ -1,13 +1,9 @@
-import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { apiOk } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
-import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { EstadoDaDesignacaoNaBancaCodigo } from '@uniplus/shared-data/selecao';
-import { of } from 'rxjs';
 import { expect, it } from 'vitest';
 import { BancasDoProcessoComponent } from './bancas-do-processo.component';
 import { EnviosDasBancas } from './envios-das-bancas';
@@ -15,9 +11,11 @@ import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-ban
 import {
   composicao,
   designacao,
+  PROCESSO,
   processoComBancas,
   ROTA_DA_BANCA_DA_FASE,
   ROTA_DA_BANCA_DA_ETAPA,
+  responderAnalises,
 } from './bancas.testing';
 import {
   assentar,
@@ -46,16 +44,14 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
             codigos.some((codigo) => concedidas.includes(codigo)),
         },
       },
-      {
-        provide: TiposDeFaseApi,
-        useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
-      },
     ],
   });
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(BancasDoProcessoComponent);
   fixture.componentRef.setInput('processo', processoComBancas());
   fixture.detectChanges();
+  responderAnalises(http);
+  await assentar(fixture);
   await assentar(fixture);
   const dados = composicao([
     designacao({
@@ -87,6 +83,7 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   await assentar(fixture);
   expect(fixture.nativeElement.querySelector('sel-banca-do-processo')).toBeNull();
   estado.set('carregada');
+  responderAnalises(http);
   await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
@@ -105,8 +102,14 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
   fixture.componentRef.setInput('processo', { ...processoComBancas(), id: 'outro-processo' });
+  responderAnalises(http, 'outro-processo');
+  await assentar(fixture);
+  await clicar(fixture, 'Banca de homologação das inscrições');
+  const doOutro = ROTA_DA_BANCA_DA_FASE.replace(PROCESSO, 'outro-processo');
+  http.expectOne(`${doOutro}/composicao`).flush(dados);
   await assentar(fixture);
   fixture.componentRef.setInput('processo', processoComBancas());
+  responderAnalises(http);
   await assentar(fixture);
   expect(TestBed.inject(EnviosDasBancas).daBanca(LOCAL_DA_FASE).confirmacao.retido()).toBeNull();
   http.verify();
@@ -128,16 +131,14 @@ it('isola as bancas e preserva envio ao renovar a sessão da mesma pessoa', asyn
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true },
       },
-      {
-        provide: TiposDeFaseApi,
-        useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
-      },
     ],
   });
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(BancasDoProcessoComponent);
   fixture.componentRef.setInput('processo', processoComBancas());
   fixture.detectChanges();
+  responderAnalises(http);
+  await assentar(fixture);
   const dados = composicao([
     designacao({
       designacaoId: 'a',

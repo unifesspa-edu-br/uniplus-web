@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { DistribuicaoDaFaseComponent } from './distribuicao-da-fase.component';
-import { fasesComAnalises } from './fases-com-analises';
+import type { FaseComAnalises } from './fases-com-analises';
 
 /**
  * O painel da aba Bancas em que a unidade vê e define o modo de distribuição das pessoas entre as
@@ -24,8 +23,8 @@ import { fasesComAnalises } from './fases-com-analises';
       <div class="panel-body distribuicao__conteudo">
         @if (fases().length === 0) {
           <p>
-            Este processo não tem análise que distribua pessoas entre bancas. A distribuição existe
-            nas fases organizadas em chamadas que declaram bancas.
+            Nenhuma análise das bancas da sua unidade distribui pessoas entre bancas. A distribuição
+            existe nas fases organizadas em chamadas que declaram bancas.
           </p>
         } @else {
           <p>
@@ -33,7 +32,7 @@ import { fasesComAnalises } from './fases-com-analises';
             unidade indica a banca de cada uma. A escolha não muda o edital.
           </p>
           @for (fase of fases(); track fase.faseId) {
-            <sel-distribuicao-da-fase [processo]="processo()" [fase]="fase" />
+            <sel-distribuicao-da-fase [processoId]="processoId()" [fase]="fase" />
           }
         }
       </div>
@@ -41,8 +40,6 @@ import { fasesComAnalises } from './fases-com-analises';
   `,
 })
 export class DistribuicaoEntreBancasComponent {
-  readonly processo = input.required<ProcessoSeletivoDto>();
-  readonly nomeDaFase = input.required<(codigo: string) => string>();
-
-  protected readonly fases = computed(() => fasesComAnalises(this.processo(), this.nomeDaFase()));
+  readonly processoId = input.required<string>();
+  readonly fases = input.required<readonly FaseComAnalises[]>();
 }

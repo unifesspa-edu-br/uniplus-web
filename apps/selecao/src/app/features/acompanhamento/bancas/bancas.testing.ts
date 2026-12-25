@@ -1,7 +1,11 @@
+import type { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   EstadoDaDesignacaoNaBancaCodigo,
   FuncaoNaBancaCodigo,
   TitularidadeNaBancaCodigo,
+  type AnaliseComBancasDoProcessoDto,
+  type AnalisesComBancasDoProcessoDto,
   type ComposicaoDaBancaDto,
   type DesignacaoDaComposicaoDto,
   type ProcessoSeletivoDto,
@@ -50,6 +54,49 @@ export function processoComBancas(situacao = 'PUBLICADO'): ProcessoSeletivoDto {
     cronogramaFases: [faseComBanca()],
     etapas: [etapaComBanca()],
   } as unknown as ProcessoSeletivoDto;
+}
+
+export function rotaDasAnalises(processoId = PROCESSO): string {
+  return `/api/selecao/processos-seletivos/${processoId}/analises-com-bancas`;
+}
+
+const ANALISE_DA_FASE: AnaliseComBancasDoProcessoDto = {
+  fase: {
+    id: FASE,
+    codigo: 'HOMOLOGACAO_INSCRICOES',
+    nome: 'Homologação das inscrições',
+    organizadaEmChamadas: false,
+  },
+  etapa: null,
+  unidade: { sigla: 'CEPS', nome: 'Centro de Processos Seletivos' },
+  bancaDeclaradaId: BANCA_DA_FASE,
+  rotulo: 'Banca de homologação das inscrições',
+  categorias: ['RENDA', 'ETNICO_RACIAL'],
+  modalidades: [],
+  bancas: [{ bancaId: BANCA_DA_FASE, numero: 1 }],
+};
+
+const ANALISE_DA_ETAPA: AnaliseComBancasDoProcessoDto = {
+  ...ANALISE_DA_FASE,
+  etapa: { id: ETAPA, nome: 'Análise de documentos' },
+  bancaDeclaradaId: BANCA_DA_ETAPA,
+  rotulo: 'Banca de análise documental',
+  categorias: [],
+  bancas: [{ bancaId: BANCA_DA_ETAPA, numero: 1 }],
+};
+
+/** As análises do mesmo processo: uma banca na fase de homologação e outra na etapa dela. */
+export function analisesDoProcesso(): AnalisesComBancasDoProcessoDto {
+  return { analises: [ANALISE_DA_FASE, ANALISE_DA_ETAPA] };
+}
+
+/**
+ * Responde à leitura das análises, que a aba faz assim que pode. Chame antes de esperar a tela
+ * assentar: com a leitura pendente ela não assenta.
+ */
+export function responderAnalises(http: HttpTestingController, processoId = PROCESSO): void {
+  TestBed.tick();
+  http.expectOne(rotaDasAnalises(processoId)).flush(analisesDoProcesso());
 }
 
 const DESIGNACAO_PADRAO: Omit<DesignacaoDaComposicaoDto, 'designacaoId'> = {

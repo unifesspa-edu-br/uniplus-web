@@ -1,6 +1,7 @@
 import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { ETAPA } from '../bancas.testing';
 import { assentar, clicar, recusar, textoDe } from '../dialogos.testing';
 import {
   AVISO,
@@ -10,8 +11,8 @@ import {
   clicarSemEsperar,
   definida,
   montarComAnalises,
+  faseComAnalises,
   montarPainel,
-  processoComChamadas,
   responderModo,
   type PainelMontado,
   bancaDaAnalise,
@@ -41,10 +42,10 @@ describe('DistribuicaoEntreBancasComponent', () => {
     expect(tela()).toContain('Definir o modo');
   });
 
-  it('ler o processo de novo não repete a consulta das análises', async () => {
+  it('reler as bancas do processo não repete a consulta das análises da fase', async () => {
     painel = await montarComAnalises();
 
-    painel.fixture.componentRef.setInput('processo', processoComChamadas());
+    painel.fixture.componentRef.setInput('fases', [faseComAnalises()]);
     await assentar(painel.fixture);
 
     painel.http.expectNone(LISTA);
@@ -121,12 +122,18 @@ describe('DistribuicaoEntreBancasComponent', () => {
     expect(raiz.querySelector('dialog[open]')).not.toBeNull();
   });
 
-  it('não consulta nada quando nenhuma fase é organizada em chamadas', async () => {
-    painel = montarPainel(processoComChamadas(false));
+  it('diz o nome da etapa na análise da banca de uma etapa', async () => {
+    painel = await montarComAnalises([analise({ etapaId: ETAPA })]);
+
+    expect(tela()).toContain('Análise de documentos');
+  });
+
+  it('sem fase da unidade que distribua, não consulta nada e diz que é a unidade', async () => {
+    painel = montarPainel([]);
     await assentar(painel.fixture);
 
     painel.http.expectNone(LISTA);
-    expect(tela()).toContain('Este processo não tem análise que distribua pessoas entre bancas.');
+    expect(tela()).toContain('Nenhuma análise das bancas da sua unidade distribui pessoas');
   });
 
   it('explica a fase sem análise que aceite o modo', async () => {

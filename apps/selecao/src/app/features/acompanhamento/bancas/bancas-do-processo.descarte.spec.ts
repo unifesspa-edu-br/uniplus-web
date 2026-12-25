@@ -7,12 +7,11 @@ import { TestBed } from '@angular/core/testing';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
-import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import {
   ComposicaoDasBancasApi,
   EstadoDaDesignacaoNaBancaCodigo,
 } from '@uniplus/shared-data/selecao';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialog.component';
 import { BancasDoProcessoComponent } from './bancas-do-processo.component';
@@ -24,6 +23,7 @@ import {
   PRESIDENCIA,
   VICE,
   ROTA_DA_BANCA_DA_FASE,
+  responderAnalises,
 } from './bancas.testing';
 import {
   assentar,
@@ -41,16 +41,14 @@ it('não conclui o diálogo novo quando a resposta chega depois do descarte', as
     providers: [
       ...provedoresDosDialogos(),
       { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
-      {
-        provide: TiposDeFaseApi,
-        useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
-      },
     ],
   });
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(BancasDoProcessoComponent);
   fixture.componentRef.setInput('processo', processoComBancas());
   fixture.detectChanges();
+  responderAnalises(http);
+  await assentar(fixture);
   const dados = composicao([
     designacao({
       designacaoId: 'a',
@@ -74,6 +72,7 @@ it('não conclui o diálogo novo quando a resposta chega depois do descarte', as
   await assentar(fixture);
   TestBed.inject(EnviosDasBancas).descartar();
   estado.set('carregada');
+  responderAnalises(http);
   await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
@@ -94,16 +93,14 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
     providers: [
       ...provedoresDosDialogos(),
       { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
-      {
-        provide: TiposDeFaseApi,
-        useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
-      },
     ],
   });
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(BancasDoProcessoComponent);
   fixture.componentRef.setInput('processo', processoComBancas());
   fixture.detectChanges();
+  responderAnalises(http);
+  await assentar(fixture);
   const dados = composicao(
     [designacao({ designacaoId: 'a', ...PRESIDENCIA }), designacao({ designacaoId: 'b', ...VICE })],
     [
@@ -132,6 +129,7 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
   estado.set('carregando');
   await assentar(fixture);
   estado.set('carregada');
+  responderAnalises(http);
   await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(leitura).flush(dados);
@@ -160,10 +158,6 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true },
       },
-      {
-        provide: TiposDeFaseApi,
-        useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
-      },
     ],
   });
   const http = TestBed.inject(HttpTestingController);
@@ -182,6 +176,8 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
   const outro = { ...processo, id: 'outro-processo' };
   fixture.componentRef.setInput('processo', processo);
   fixture.detectChanges();
+  responderAnalises(http);
+  await assentar(fixture);
   const dados = composicao([
     designacao({
       designacaoId: 'a',
@@ -197,7 +193,7 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
   await assentar(fixture);
   await clicar(fixture, 'Confirmar composição');
   await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
-  const elemento = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
+  let elemento = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
   const dialogo = elemento.componentInstance as ConfirmarComposicaoDialogComponent;
   const atualizar = vi.fn();
   dialogo.atualizar.subscribe(atualizar);
@@ -207,17 +203,20 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
   await assentar(fixture);
   const chaveAnterior = confirmar.mock.calls[0][2]?.get(IDEMPOTENCY_KEY_TOKEN);
   fixture.componentRef.setInput('processo', outro);
+  responderAnalises(http, outro.id);
   await assentar(fixture);
-  expect(
-    fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent)).componentInstance,
-  ).toBe(dialogo);
   resposta.next(apiOk(undefined, 204, new HttpHeaders()));
   resposta.complete();
   await assentar(fixture);
-  expect(dialogo.aberto()).toBe(true);
   expect(notificar).not.toHaveBeenCalled();
   expect(atualizar).not.toHaveBeenCalled();
   expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
+  await clicar(fixture, 'Banca de homologação das inscrições');
+  const leituraDoOutro = `${ROTA_DA_BANCA_DA_FASE.replace(processo.id, outro.id)}/composicao`;
+  http.expectOne(leituraDoOutro).flush(dados);
+  await assentar(fixture);
+  await clicar(fixture, 'Confirmar composição');
+  elemento = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
   await escrever(fixture, 'Número da portaria', 'Portaria 13/2027');
   Array.from((elemento.nativeElement as HTMLElement).querySelectorAll('button'))
     .find((botao) => botao.textContent?.includes('Confirmar composição'))
@@ -237,6 +236,7 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
     .flush(dados);
   await assentar(fixture);
   fixture.componentRef.setInput('processo', processo);
+  responderAnalises(http);
   await assentar(fixture);
   expect(TestBed.inject(EnviosDasBancas).daBanca(LOCAL_DA_FASE).confirmacao.retido()).toBeNull();
   http.verify();

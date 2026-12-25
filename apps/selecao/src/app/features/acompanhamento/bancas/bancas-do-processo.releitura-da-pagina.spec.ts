@@ -24,6 +24,7 @@ import {
   PRESIDENCIA,
   VICE,
   ROTA_DA_BANCA_DA_FASE,
+  responderAnalises,
 } from './bancas.testing';
 import { assentar, clicar, recusar } from './dialogos.testing';
 
@@ -62,6 +63,9 @@ it('repete o encerramento após reler o processo e reconstruir a banca', async (
   );
   const rotaDoProcesso = `/api/selecao/processos-seletivos/${PROCESSO}`;
   http.expectOne(rotaDoProcesso).flush(processoComBancas());
+  await Promise.resolve();
+  harness.detectChanges();
+  responderAnalises(http);
   await assentar(harness.fixture);
   const dados = composicao(
     [designacao({ designacaoId: 'a', ...PRESIDENCIA }), designacao({ designacaoId: 'b', ...VICE })],
@@ -94,6 +98,9 @@ it('repete o encerramento após reler o processo e reconstruir a banca', async (
   harness.detectChanges();
   expect(harness.fixture.nativeElement.querySelector('sel-bancas-do-processo')).toBeNull();
   http.expectOne(rotaDoProcesso).flush(processoComBancas());
+  await Promise.resolve();
+  harness.detectChanges();
+  responderAnalises(http);
   await assentar(harness.fixture);
   await clicar(harness.fixture, 'Banca de homologação das inscrições');
   http.expectOne(leitura).flush(dados);

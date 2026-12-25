@@ -22,6 +22,7 @@ import {
   processoComBancas,
   PROCESSO,
   ROTA_DA_BANCA_DA_FASE,
+  responderAnalises,
 } from '../bancas/bancas.testing';
 import {
   assentar,
@@ -69,6 +70,8 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
   http.expectOne(`/api/selecao/processos-seletivos/${PROCESSO}`).flush(processoComBancas());
   await Promise.resolve();
   harness.detectChanges();
+  responderAnalises(http);
+  await assentar(harness.fixture);
   const pagina = harness.routeDebugElement;
   if (!pagina) throw new Error('Página de acompanhamento não encontrada');
   const envios = pagina.injector.get(EnviosDasBancas);
@@ -91,6 +94,7 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
     .flush({ ...processoComBancas(), id: outro });
   await Promise.resolve();
   harness.detectChanges();
+  responderAnalises(http, outro);
   expect(envios.daBanca(LOCAL_DA_FASE).confirmacao.retido()).toBeNull();
   http.verify();
 });
@@ -127,6 +131,9 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
   const base = '/acompanhamento/processos/';
   const harness = await RouterTestingHarness.create(`${base}${PROCESSO}?aba=bancas`);
   http.expectOne(`/api/selecao/processos-seletivos/${PROCESSO}`).flush(processoComBancas());
+  await Promise.resolve();
+  harness.detectChanges();
+  responderAnalises(http);
   await assentar(harness.fixture);
   const dados = composicao([
     designacao({
@@ -174,6 +181,9 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
   http
     .expectOne(`/api/selecao/processos-seletivos/${outro}`)
     .flush({ ...processoComBancas(), id: outro });
+  await Promise.resolve();
+  harness.detectChanges();
+  responderAnalises(http, outro);
   await assentar(harness.fixture);
   await clicar(harness.fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE.replace(PROCESSO, outro)}/composicao`).flush(dados);
