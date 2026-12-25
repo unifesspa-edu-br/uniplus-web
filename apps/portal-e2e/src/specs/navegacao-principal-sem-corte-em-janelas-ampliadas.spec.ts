@@ -144,6 +144,9 @@ async function acionarPeloTeclado(page: Page, opcao: Opcao): Promise<void> {
 async function clicarNaOpcao(page: Page, opcao: Opcao): Promise<void> {
   const navegacao = await abrirNavegacao(page);
   await navegacao.getByRole('link', { name: opcao.nome, exact: true }).click();
+  // Escolher a página atual não troca de rota: sem esta espera, a tecla seguinte chega com a
+  // gaveta ainda aberta, e o botão do menu inerte.
+  await expect(page.getByRole('dialog')).toBeHidden();
 }
 
 async function acionarOpcao(page: Page, opcao: Opcao, teclado: boolean): Promise<void> {
