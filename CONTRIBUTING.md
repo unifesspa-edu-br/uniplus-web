@@ -742,7 +742,15 @@ npx nx e2e selecao-e2e -- --grep "accessibility"
 
 ### Obrigatório em toda contribuição
 
-- **CPF mascarado** em telas e logs como `***.999.999-**` (Parecer DPO 002/2026), pelas funções `mascararCpf`/`cpfRevelavel` de `@uniplus/shared-utils`; o titular só revela o próprio CPF por ação explícita, com o `ui-dado-revelavel`
+- **CPF em registros técnicos:** em log, console e mensagem de erro, nenhum CPF completo aparece, nem o de teste. Em teste e exemplo, o CPF completo de pessoa real nunca aparece; o da pessoa fictícia do catálogo de testes pode aparecer.
+- **CPF em telas:** mascarado como `***.999.999-**` (Parecer DPO 002/2026), pelas funções `mascararCpf`/`cpfRevelavel` de `@uniplus/shared-utils`; o titular só revela o próprio CPF por ação explícita, com o `ui-dado-revelavel` (UNI-REQ-0576). O CPF aparece completo apenas:
+  - para a pessoa candidata: o próprio CPF quando ela o mostra pelo botão da tela (UNI-REQ-0576) e no comprovante que ela imprime (UNI-REQ-0223), e o CPF de familiar que ela digitou na própria inscrição (UNI-REQ-0576);
+  - para quem designa a banca, o CPF que informou na busca da conta (UNI-REQ-0676);
+  - na consulta, revelado a pedido por quem tem a permissão de ver o número mascarado e a de revelá-lo, um candidato por vez e com registro (UNI-REQ-0208);
+  - no cadastro aberto pela banca na análise documental e na pré-análise documental: o da pessoa candidata e, quando se pede documento da família, o dos familiares (ADR-0153 da `uniplus-api`, emenda «o que as bancas da habilitação veem»).
+
+  O cadastro das demais bancas não traz CPF nem dado da família; nele, quem tem a permissão de revelar vê o CPF completo da pessoa candidata, um por vez e com registro.
+
 - **Nunca logar dados pessoais** no console do navegador
 - **XSS:** nunca usar `[innerHTML]` com dados do usuário — usar sanitização do Angular
 - **Tokens:** nunca armazenar tokens em localStorage — usar o fluxo OIDC configurado e manter JWT fora de logs
@@ -751,6 +759,13 @@ npx nx e2e selecao-e2e -- --grep "accessibility"
 ### Nome social (prioridade sobre o nome civil, UNI-REQ-0032)
 
 Em qualquer tela que exiba nome de candidato, verificar se existe nome social cadastrado. Se existir, exibir **apenas o nome social** — nunca o nome civil junto.
+
+As exceções são:
+
+- o cadastro aberto pela banca da habilitação, que mostra o nome civil e o nome social, porque a banca confere cada dado com o documento enviado (ADR-0153 da `uniplus-api`, emenda «o que as bancas da habilitação veem»);
+- o comprovante da própria pessoa, que abre com o nome civil e, quando ela escolheu usá-lo na inscrição, o nome social (UNI-REQ-0222).
+
+Nas demais telas vale a prioridade do nome social.
 
 ---
 
