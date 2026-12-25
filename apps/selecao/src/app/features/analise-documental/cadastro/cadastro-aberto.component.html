@@ -17,6 +17,9 @@
       @if (cadastro.nomeSocial; as nomeSocial) {
         <ui-valor-em-consulta rotulo="Nome social" [valor]="nomeSocial" />
       }
+      @if (cadastro.podeRevelarCpf) {
+        <sel-cpf-pela-banca [local]="local()" [avaliacaoId]="avaliacaoId()" />
+      }
       <ui-valor-em-consulta rotulo="Modalidade" [valor]="cadastro.modalidade.nome" />
       <ui-valor-em-consulta
         rotulo="Chamada"

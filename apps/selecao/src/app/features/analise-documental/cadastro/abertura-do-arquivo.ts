@@ -13,7 +13,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import { ABERTURA_BLOQUEADA, ARQUIVO_NAO_DISPONIVEL } from '../../inscricoes/textos-da-abertura';
-import { LeituraDoCadastro, retiradaPorFaltaDeAcesso } from './leitura-do-cadastro';
+import { CADASTRO_SAIU, LeituraDoCadastro, retiradaPorFaltaDeAcesso } from './leitura-do-cadastro';
 
 export interface ArquivoDoCadastro {
   readonly local: LocalDaBancaDeAvaliacao;
@@ -38,7 +38,6 @@ const TEXTO_DA_RECUSA: Readonly<Record<string, string>> = {
   [FALHA_AO_REGISTRAR]:
     'Não foi possível registrar o seu acesso ao arquivo, e por isso ele não foi aberto.',
 };
-const CADASTRO_SAIU = 'Este cadastro saiu da tela';
 
 /**
  * A abertura dos arquivos do cadastro, para ver ou para baixar, uma por vez. O endereço é pedido a

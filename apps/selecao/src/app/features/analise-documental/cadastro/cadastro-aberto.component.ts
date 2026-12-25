@@ -24,6 +24,7 @@ import {
 import { formatarDataBr } from '@uniplus/shared-utils';
 
 import { AberturaDoArquivo } from './abertura-do-arquivo';
+import { CpfPelaBancaComponent } from './cpf-pela-banca.component';
 import { CadastroRetiradoComponent } from './cadastro-retirado.component';
 import { DadosCalculadosComponent } from './dados-calculados.component';
 import { DadosDeclaradosComponent } from './dados-declarados.component';
@@ -47,6 +48,7 @@ import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
     SpinnerComponent,
     ValorEmConsultaComponent,
     CadastroRetiradoComponent,
+    CpfPelaBancaComponent,
     DadosCalculadosComponent,
     DadosDeclaradosComponent,
     DocumentosDoCadastroComponent,
