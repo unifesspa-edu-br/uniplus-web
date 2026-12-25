@@ -15,7 +15,7 @@ test.describe('Convocados para a avaliação biopsicossocial — matriz DS @ds',
     await expect(page.getByText('Ágata Exemplo da Silva')).toBeVisible();
     await conferirAcessibilidadeDaTela(page);
 
-    await page.getByRole('button', { name: /Deficiência física 0/ }).click();
+    await page.getByRole('searchbox', { name: /Buscar por nome/ }).fill('ninguém');
 
     await expect(page.getByText('Nenhuma pessoa atende aos filtros.')).toBeVisible();
     await conferirAcessibilidadeDaTela(page);

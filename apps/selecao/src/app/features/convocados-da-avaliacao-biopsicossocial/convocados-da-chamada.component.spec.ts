@@ -56,14 +56,13 @@ describe('ConvocadosDaChamadaComponent', () => {
     await assentar(pagina.fixture);
   }
 
-  it('mostra o total, cada deficiência com a quantidade, inclusive zero, e as colunas', async () => {
+  it('mostra o total, as deficiências que há na chamada com a quantidade, e as colunas', async () => {
     pagina = await abrirComPessoas();
 
     expect(tela()).toContain('2 pessoas convocadas para a avaliação nesta chamada.');
     expect(chips().map((chip) => chip.textContent?.replace(/\s/g, ''))).toEqual([
       'Deficiênciaauditiva1',
       'Deficiênciavisual1',
-      'Deficiênciafísica0',
     ]);
     expect(tela()).toContain('Quem informou mais de uma deficiência conta em cada uma.');
     expect(

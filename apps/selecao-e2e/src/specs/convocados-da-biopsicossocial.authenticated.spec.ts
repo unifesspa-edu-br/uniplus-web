@@ -24,7 +24,7 @@ test.describe('Convocados para a avaliação biopsicossocial', () => {
     await abrir(page, servidorDosConvocados());
 
     await expect(page.getByText('O acesso a esta lista fica registrado.')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Deficiência física 0/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Deficiência física/ })).toHaveCount(0);
     await expect(page.getByRole('cell', { name: /Deficiência auditiva/ })).toBeVisible();
     await expect(page.locator('tbody').locator('a, button, input')).toHaveCount(0);
     await conferirAcessibilidadeDaTela(page);
