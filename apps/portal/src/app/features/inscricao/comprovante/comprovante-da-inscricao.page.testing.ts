@@ -103,7 +103,7 @@ export const COMPROVANTE_BASE: ComprovanteDaInscricaoDto = {
             ocorrencias: [
               {
                 id: 'o1',
-                titulo: 'Você (candidato)',
+                titulo: 'Você',
                 itens: [
                   {
                     rotulo: 'Renda mensal',

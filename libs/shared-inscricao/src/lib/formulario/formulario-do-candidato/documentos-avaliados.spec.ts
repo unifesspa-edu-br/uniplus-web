@@ -113,7 +113,7 @@ describe('regrasDeDocumentos', () => {
     );
 
     expect(comoTexto(regras)).toEqual([
-      'Comprovante de renda — Você (candidato)',
+      'Comprovante de renda — Você',
       'Comprovante de renda — Integrante 1',
       'Comprovante de renda — de cada integrante (composição familiar)',
     ]);
@@ -132,10 +132,7 @@ describe('regrasDeDocumentos', () => {
 
     expect(comoTexto(regras)).toEqual([
       {
-        'Você (candidato): Envie um dos documentos abaixo, à sua escolha:': [
-          'RG — Você (candidato)',
-          'CNH — Você (candidato)',
-        ],
+        'Você: Envie um dos documentos abaixo, à sua escolha:': ['RG — Você', 'CNH — Você'],
       },
       {
         'Integrante 1: Envie um dos documentos abaixo, à sua escolha:': [
@@ -162,8 +159,8 @@ describe('regrasDeDocumentos', () => {
     expect(comoTexto(regras)).toEqual([
       {
         'Envie um dos documentos abaixo, à sua escolha:': [
-          'RG — do Integrante 1; Pode ser exigido, conforme as respostas de Você (candidato)',
-          'CNH — de Você (candidato) e do Integrante 1',
+          'RG — do Integrante 1; Pode ser exigido, conforme as respostas de Você',
+          'CNH — de Você e do Integrante 1',
         ],
       },
     ]);
@@ -204,9 +201,7 @@ describe('regrasDeDocumentos', () => {
 
     expect(comoTexto(regras)).toEqual([
       {
-        'Envie o documento abaixo:': [
-          'Comprovante de renda — de Você (candidato) e do Integrante 2',
-        ],
+        'Envie o documento abaixo:': ['Comprovante de renda — de Você e do Integrante 2'],
       },
     ]);
   });
@@ -237,10 +232,7 @@ describe('regrasDeDocumentos', () => {
           {
             'De cada integrante:': [
               {
-                'Você (candidato): Envie todos estes documentos, juntos:': [
-                  'A — Você (candidato)',
-                  'B — Você (candidato)',
-                ],
+                'Você: Envie todos estes documentos, juntos:': ['A — Você', 'B — Você'],
               },
               {
                 'Integrante 1: Envie todos estes documentos, juntos:': [

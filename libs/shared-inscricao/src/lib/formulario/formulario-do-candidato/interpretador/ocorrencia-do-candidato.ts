@@ -26,7 +26,7 @@ export function indiceDaOcorrenciaDoCandidato(
 }
 
 /**
- * O título de cada ocorrência de um grupo, na ordem da lista: a do candidato é "Você (candidato)"; as
+ * O título de cada ocorrência de um grupo, na ordem da lista: a do candidato é "Você"; as
  * demais são integrantes, numerados a partir de 1.
  */
 export function titulosDasOcorrencias(
@@ -35,7 +35,5 @@ export function titulosDasOcorrencias(
 ): string[] {
   const doCandidato = indiceDaOcorrenciaDoCandidato(incluiCandidato, ocorrencias);
   let integrante = 0;
-  return ocorrencias.map((_, i) =>
-    i === doCandidato ? 'Você (candidato)' : `Integrante ${++integrante}`,
-  );
+  return ocorrencias.map((_, i) => (i === doCandidato ? 'Você' : `Integrante ${++integrante}`));
 }
