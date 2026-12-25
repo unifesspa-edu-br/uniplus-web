@@ -10,6 +10,7 @@ import {
   SituacaoDoPreenchimentoCodigo,
 } from '@uniplus/shared-data/selecao';
 
+import { aparelhoNoFuso } from '@uniplus/shared-testing';
 import {
   ABERTO,
   CONVOCACAO,
@@ -18,7 +19,6 @@ import {
   NAO_ABERTO,
   OUTRA_CONVOCACAO,
   PEDIDO,
-  aparelhoNoFuso,
   comEnvio,
   recusaDaApi,
 } from './convocacao.testing';

@@ -3,6 +3,7 @@ import { computed, inject, linkedSignal, signal, type Signal } from '@angular/co
 import { PERMISSAO, PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { ProblemI18nService, STATUS_HTTP, useApiResource } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { formatarDataBr } from '@uniplus/shared-utils';
 
 export interface ProcessoDaConsulta {
   readonly id: string;
@@ -23,12 +24,6 @@ export type SituacaoDaConsulta<TDados> =
       readonly anterior: DadosLidos<TDados> | null;
     }
   | ({ readonly estado: 'lido' } & DadosLidos<TDados>);
-
-function dataFormatada(data: string): string {
-  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(
-    new Date(data),
-  );
-}
 
 /**
  * A leitura de um dado do processo que a aba Acompanhamento mostra com instante da consulta e
@@ -73,7 +68,10 @@ export abstract class ConsultaDeLeituraDoProcesso<
       if (this.recusa(fonte.status)) return null;
       return fonte.dados === null
         ? anterior.value
-        : { dados: fonte.dados, consultadoEm: dataFormatada(fonte.dados.consultadoEm) };
+        : {
+            dados: fonte.dados,
+            consultadoEm: formatarDataBr(fonte.dados.consultadoEm, 'datetime'),
+          };
     },
   });
   readonly situacao = computed<SituacaoDaConsulta<TDados>>(() => this.situacaoAtual());
