@@ -1,4 +1,4 @@
-import { derivadosDoSistema, idadeEmAnos } from './derivados-do-sistema';
+import { anosCompletos, derivadosDoSistema, idadeEmAnos } from './derivados-do-sistema';
 
 /** Os derivados que o servidor calcula na submissão, calculados aqui só para mostrar. */
 describe('derivadosDoSistema', () => {
@@ -69,5 +69,23 @@ describe('anos completos', () => {
     ['2028-02-29', 20],
   ])('ajusta 29 de fevereiro em %s', (referencia, esperado) => {
     expect(idadeEmAnos('2008-02-29', referencia)).toBe(esperado);
+  });
+});
+
+describe('nascimento posterior à data de referência', () => {
+  it.each([
+    ['2027-03-10', '2027-03-10', 0],
+    ['2027-03-11', '2027-03-10', -1],
+    ['2028-03-10', '2027-03-10', -1],
+    ['2028-03-11', '2027-03-10', -2],
+    ['2028-02-29', '2027-02-28', -1],
+    ['2028-02-29', '2027-02-27', -2],
+  ])('o de %s na referência %s conta %i ano', (nascimento, referencia, anos) => {
+    expect(anosCompletos(nascimento, referencia)).toBe(anos);
+  });
+
+  it('não dá idade à pessoa candidata', () => {
+    expect(idadeEmAnos('2027-03-11', '2027-03-10')).toBeNull();
+    expect(derivadosDoSistema({ DATA_NASCIMENTO: '2027-03-11' }, '2027-03-10')).toEqual([]);
   });
 });

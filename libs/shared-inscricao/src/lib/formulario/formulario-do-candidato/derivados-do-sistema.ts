@@ -52,8 +52,17 @@ function residenciaDerivada(respostas: Readonly<Record<string, ValorJson>>): Der
 
 const DATA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Anos completos na data de referência — nunca na de hoje. */
+/** A idade da pessoa candidata: sem valor para quem nasceu depois da data de referência. */
 export function idadeEmAnos(nascimento: string, referencia: string): number | null {
+  return nascimento <= referencia ? anosCompletos(nascimento, referencia) : null;
+}
+
+/**
+ * Anos completos na data de referência — nunca na de hoje —, contados como o servidor conta os de quem é
+ * da família: nascer depois da referência dá idade negativa, e a pessoa é menor. Nulo só para data
+ * inválida.
+ */
+export function anosCompletos(nascimento: string, referencia: string): number | null {
   const n = DATA_ISO.exec(nascimento);
   const r = DATA_ISO.exec(referencia);
   if (!n || !r) return null;
@@ -66,12 +75,10 @@ export function idadeEmAnos(nascimento: string, referencia: string): number | nu
 }
 
 function datasValidas(nascimento: string, referencia: string): boolean {
-  return (
-    [nascimento, referencia].every((data) => {
-      const [ano, mes, dia] = data.split('-').map(Number);
-      return dataGregorianaValida(ano, mes, dia);
-    }) && nascimento <= referencia
-  );
+  return [nascimento, referencia].every((data) => {
+    const [ano, mes, dia] = data.split('-').map(Number);
+    return dataGregorianaValida(ano, mes, dia);
+  });
 }
 
 function anoBissexto(ano: number): boolean {
