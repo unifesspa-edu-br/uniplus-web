@@ -126,6 +126,21 @@ describe('FormularioDoCandidatoComponent', () => {
       expect(tela.querySelector('.field__error')).toBeNull();
     });
 
+    it('com a data fora dos limites, o texto deles aparece uma vez só, no erro', () => {
+      const tela = cenario.montar(NASCIMENTO, { envio: ENVIO });
+      const input = dataDe(tela);
+
+      cenario.digitar(input, '2027-01-10');
+      sair(input);
+
+      const texto = 'Informe uma data entre 11/10/1906 e 11/10/2026.';
+      expect(tela.textContent?.split(texto)).toHaveLength(2);
+      const descricoes = input.getAttribute('aria-describedby')?.split(' ') ?? [];
+      expect(descricoes.map((id) => tela.querySelector(`#${id}`)?.textContent?.trim())).toEqual([
+        texto,
+      ]);
+    });
+
     it('concluir a seção mostra a data fora dos limites sem esperar o candidato sair do campo', () => {
       const tela = cenario.montar(NASCIMENTO, { envio: ENVIO });
 
