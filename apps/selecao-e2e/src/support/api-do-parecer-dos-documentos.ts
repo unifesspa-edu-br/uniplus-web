@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import { mockPermissoesEfetivas, type JsonDaApi } from '@uniplus/shared-e2e';
-import type { PedidoDeParecerDto } from '@uniplus/shared-data/selecao';
+import type { PedidoDeDevolucaoDto, PedidoDeParecerDto } from '@uniplus/shared-data/selecao';
 import {
   BANCA,
   aberto,
@@ -158,6 +158,7 @@ export class ServidorDoParecer {
     const atos: Record<string, () => Resposta> = {
       assuncao: () => this.assumir(cadastro),
       pareceres: () => this.registrarParecer(cadastro, pedido.corpo as CorpoDoParecer),
+      devolucoes: () => this.devolver(cadastro, pedido.corpo as PedidoDeDevolucaoDto),
     };
     return atos[acao]();
   }
@@ -179,8 +180,7 @@ export class ServidorDoParecer {
   }
 
   private leitura(cadastro: CadastroSimulado): Resposta {
-    const { contrachequeComDatas } = this.opcoes;
-    const corpo = aberto(cadastro, { contrachequeComDatas });
+    const corpo = aberto(cadastro, this.opcoes);
     return { corpo, cabecalhos: { ETag: `"${cadastro.versao}"` } };
   }
 
@@ -220,5 +220,14 @@ export class ServidorDoParecer {
     const feito = { avaliacaoId: cadastro.id, parecerId: 'parecer-1', numero: 1 };
     const registradoEm = '2027-02-03T14:20:00Z';
     return { status: 201, corpo: { ...feito, registradoEm, situacao: 'CONCLUIDA' } };
+  }
+
+  private devolver(cadastro: CadastroSimulado, { justificativa }: PedidoDeDevolucaoDto): Resposta {
+    cadastro.devolvidoCom = justificativa;
+    cadastro.situacao = 'EM_ANALISE';
+    cadastro.parecer = null;
+    cadastro.versao += 1;
+    const corpo = { avaliacaoId: cadastro.id, devolucaoId: 'd-1', situacao: 'EM_ANALISE' };
+    return { status: 201, corpo: { ...corpo, devolvidaEm: '2027-02-04T14:20:00Z' } };
   }
 }
