@@ -5,6 +5,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { impedimentoParaAssumir } from './regras-para-assumir';
+import type { TrabalhoDaBanca } from './trabalho-da-banca';
 
 export interface LinhaDoCadastro {
   readonly avaliacaoId: string;
@@ -29,6 +30,7 @@ export const NOME_NAO_DISPONIVEL = 'nome não disponível';
 export interface LeituraDaLinha {
   readonly resumo: ResumoDosCadastrosDaBancaDto | null;
   readonly agora: Date;
+  readonly trabalho: TrabalhoDaBanca;
 }
 
 /** O cadastro concluído não se atribui nem se redistribui. */
@@ -45,9 +47,13 @@ export function linhaDoCadastro(
     ...textosDoCadastro(cadastro),
     disponivel,
     marcavel: ehMarcavel(cadastro),
-    podeAbrir: cadastro.atribuidaAMim || leitura.resumo?.podeConduzir === true,
+    podeAbrir: cadastro.atribuidaAMim || podeConduzir(leitura),
     impedimento: disponivel ? impedimentoParaAssumir(cadastro.chamada.id, leitura) : null,
   };
+}
+
+export function podeConduzir({ trabalho, resumo }: Omit<LeituraDaLinha, 'agora'>): boolean {
+  return trabalho.distribui && resumo?.podeConduzir === true;
 }
 
 function textosDoCadastro(cadastro: CadastroDaBancaDto) {

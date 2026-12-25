@@ -54,11 +54,13 @@ export function podeAnalisarDocumentos(capacidades: CapacidadesNaBanca): boolean
   return bancasDaAnalise(capacidades).length > 0;
 }
 
-/** A banca que decide por votação não faz a análise por uma só pessoa. */
 export function bancasDaAnalise(capacidades: CapacidadesNaBanca): readonly BancaDeAvaliacaoDto[] {
-  return capacidades.bancasDeAvaliacao.filter(
-    (banca) => banca.modoDeDeliberacao !== ModoDeDeliberacao.COLEGIADA_COM_VOTACAO,
-  );
+  return capacidades.bancasDeAvaliacao.filter(fazAnalisePorUmaPessoa);
+}
+
+/** A banca que decide por votação não faz a análise por uma só pessoa. */
+export function fazAnalisePorUmaPessoa(banca: BancaDeAvaliacaoDto): boolean {
+  return banca.modoDeDeliberacao !== ModoDeDeliberacao.COLEGIADA_COM_VOTACAO;
 }
 
 export function bancaDeAvaliacao(
@@ -69,5 +71,5 @@ export function bancaDeAvaliacao(
     banca.faseId === local.faseId &&
     banca.etapaId === local.etapaId &&
     banca.bancaId === local.bancaId;
-  return bancasDaAnalise(capacidades).find(daRota) ?? null;
+  return capacidades.bancasDeAvaliacao.find(daRota) ?? null;
 }
