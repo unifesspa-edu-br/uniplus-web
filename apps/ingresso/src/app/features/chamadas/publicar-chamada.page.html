@@ -66,6 +66,9 @@
   [aberto]="cursoAberto()"
   (conferir)="abrirOuFechar($event)"
 />
+<ing-aviso-das-bancas [avisos]="lida.avisosSobreAsBancas" [nomesDasEtapas]="fase.nomesDasEtapas()">
+  <p>Este aviso não impede publicar a chamada.</p>
+</ing-aviso-das-bancas>
 <div role="status">
   @if (listaMudou()) {
   <p>A lista de convocados mudou. Os totais foram lidos de novo: confira outra vez.</p>
