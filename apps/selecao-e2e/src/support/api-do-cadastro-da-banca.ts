@@ -28,7 +28,7 @@ export class ServidorDoCadastro extends ServidorDaListaDaBanca {
 
   protected override daBanca(pedido: PedidoRecebido): Resposta {
     const [recurso, id, acao] = pedido.caminho.split(/\/bancas\/[^/]+\//)[1].split('/');
-    if (recurso !== 'avaliacoes' || !id) return super.daBanca(pedido);
+    if (recurso !== 'avaliacoes' || !id || id === 'busca') return super.daBanca(pedido);
     if (acao === 'arquivos') return this.recusaDoArquivo ?? this.acesso(pedido);
     return this.leitura();
   }
