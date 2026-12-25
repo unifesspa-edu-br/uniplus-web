@@ -13,8 +13,8 @@ import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import { estaVazia, VERDADEIRO } from './interpretador/logica';
 import type {
   CampoAvaliado,
-  OcorrenciaAvaliada,
   OcorrenciaSimulada,
+  SimulacaoDoFormulario,
   ValorJson,
 } from './interpretador/regras-do-formulario';
 
@@ -23,6 +23,21 @@ import type {
  * não vai à API: só o portal garante a dupla digitação. Fica aqui, em funções puras, para que a tela do
  * campo e o envio — que olha também as seções que não estão na tela — decidam o mesmo.
  */
+
+/** As respostas como a API as tem: as do rascunho gravado ou, depois de enviado, as do último envio. */
+export interface RespostasGravadas {
+  readonly respostas: Pick<SimulacaoDoFormulario, 'respostas' | 'grupos'>;
+  readonly enviado: boolean;
+}
+
+/** O que um campo que pede confirmação mostra nela. */
+export interface EstadoDaConfirmacao {
+  /** O que o candidato digitou. */
+  readonly texto: string;
+  readonly problema: ProblemaDaConfirmacao | null;
+  /** A resposta veio do rascunho, que não guarda a confirmação: a tela explica por que a pede. */
+  readonly naoGuardadaNoRascunho: boolean;
+}
 
 /**
  * «Confirme …» com o rótulo do campo no meio da frase: a primeira letra fica minúscula, menos nas siglas,
@@ -55,9 +70,7 @@ export function respostaDoTextoLivre(
 
 /**
  * O que há de errado na confirmação, dadas a resposta e a confirmação digitada: a que não confere com a
- * resposta ou a que falta. Vale para toda resposta dada, gravada ou digitada nesta sessão: a confirmação
- * não vai à API, então nada prova que a da resposta gravada foi feita. Sem resposta, não há o que
- * confirmar.
+ * resposta ou a que falta. Sem resposta, não há o que confirmar.
  */
 export function problemaDaConfirmacao(
   campo: CampoApresentado,
@@ -67,8 +80,7 @@ export function problemaDaConfirmacao(
   if (estaVazia(resposta)) return null;
   const confirmada = respostaDoTextoLivre(campo, confirmacao);
   if (confirmada === undefined) return 'em-branco';
-  const igual = mesmoValor(comparavel(campo, confirmada), comparavel(campo, resposta));
-  return igual ? null : 'diverge';
+  return mesmaResposta(campo, confirmada, resposta) ? null : 'diverge';
 }
 
 /** O que os problemas das confirmações dependem. */
@@ -80,20 +92,23 @@ export interface EntradaDasConfirmacoes {
   readonly confirmacoes: Readonly<Partial<Record<string, string>>>;
   readonly fixas: Readonly<Partial<Record<string, RespostaFixa>>>;
   readonly permissao: PermissaoDeEdicao | null;
+  /** Nulo na tela que não grava. */
+  readonly gravadas: RespostasGravadas | null;
 }
 
 /**
- * O problema da confirmação de cada campo que a tem na tela, pelo código com que a tela marca o campo:
- * o dado ou, no subitem de uma ocorrência, `grupo.ocorrência.dado`. Só entram os campos que aparecem.
+ * A confirmação de cada campo que a pede, pelo código com que a tela marca o campo: o dado ou, no
+ * subitem de uma ocorrência, `grupo.ocorrência.dado`. Só entram os campos que aparecem. A resposta igual
+ * à do último envio foi confirmada antes dele e não entra.
  */
 export function avaliarConfirmacoes(
   passos: readonly PassoDoFormulario[],
   entrada: EntradaDasConfirmacoes,
-): ReadonlyMap<string, ProblemaDaConfirmacao> {
+): ReadonlyMap<string, EstadoDaConfirmacao> {
   return new Map(
     passos.flatMap((passo) => [
-      ...problemasDosCampos(passo, entrada),
-      ...problemasDosGrupos(passo, entrada),
+      ...confirmacoesDosCampos(passo, entrada),
+      ...confirmacoesDosGrupos(passo, entrada),
     ]),
   );
 }
@@ -104,63 +119,71 @@ interface CampoConfirmavel {
   readonly campo: CampoApresentado;
   readonly fixa: boolean;
   readonly resposta: ValorJson | undefined;
+  /** A resposta que a API tem para o mesmo campo. */
+  readonly gravada: ValorJson | undefined;
 }
 
 function conferir(
-  { caminho, campo, fixa, resposta }: CampoConfirmavel,
+  { caminho, campo, fixa, resposta, gravada }: CampoConfirmavel,
   entrada: EntradaDasConfirmacoes,
-): [string, ProblemaDaConfirmacao][] {
+): [string, EstadoDaConfirmacao][] {
   // O que só se lê não tem onde redigitar: cobrar a confirmação travaria o envio.
   const somenteLeitura = entrada.permissao?.motivoDaLeitura(caminho) != null;
   if (!pedeConfirmacao(campo, fixa || somenteLeitura)) return [];
-  const problema = problemaDaConfirmacao(campo, resposta, entrada.confirmacoes[caminho] ?? '');
-  return problema ? [[caminho, problema]] : [];
+  const comoNaApi = !estaVazia(resposta) && mesmaResposta(campo, resposta, gravada);
+  if (comoNaApi && entrada.gravadas?.enviado) return [];
+  const texto = entrada.confirmacoes[caminho] ?? '';
+  const problema = problemaDaConfirmacao(campo, resposta, texto);
+  const naoGuardadaNoRascunho = comoNaApi && problema !== null;
+  return [[caminho, { texto, problema, naoGuardadaNoRascunho }]];
 }
 
-function problemasDosCampos(
+function confirmacoesDosCampos(
   passo: PassoDoFormulario,
   entrada: EntradaDasConfirmacoes,
-): [string, ProblemaDaConfirmacao][] {
+): [string, EstadoDaConfirmacao][] {
+  const gravadas = entrada.gravadas?.respostas.respostas;
   return passo.campos.flatMap(({ campo }) => {
     const dado = campo.dadoCodigo;
-    return conferir(
-      { caminho: dado, campo, fixa: !!entrada.fixas[dado], resposta: entrada.respostas[dado] },
-      entrada,
-    );
+    const fixa = !!entrada.fixas[dado];
+    const resposta = entrada.respostas[dado];
+    const gravada = gravadas?.[dado];
+    return conferir({ caminho: dado, campo, fixa, resposta, gravada }, entrada);
   });
 }
 
-function problemasDosGrupos(
+function confirmacoesDosGrupos(
   passo: PassoDoFormulario,
   entrada: EntradaDasConfirmacoes,
-): [string, ProblemaDaConfirmacao][] {
+): [string, EstadoDaConfirmacao][] {
   return passo.grupos.flatMap(({ grupo, avaliado }) =>
-    avaliado.ocorrencias.lista.flatMap((ocorrencia) => {
-      const atuais = entrada.grupos[grupo.codigo]?.find((o) => o.id === ocorrencia.id)?.respostas;
-      return ocorrencia.campos.flatMap((avaliadoDoSubitem) =>
-        problemaDoSubitem({ grupo, ocorrencia, avaliadoDoSubitem, atuais }, entrada),
-      );
-    }),
+    avaliado.ocorrencias.lista.flatMap(({ id, campos }) =>
+      campos.flatMap((avaliadoDoSubitem) =>
+        confirmacaoDoSubitem({ grupo, ocorrencia: id, avaliadoDoSubitem }, entrada),
+      ),
+    ),
   );
 }
 
-/** O subitem de uma ocorrência e o que a confirmação dele confere. */
-interface SubitemConfirmavel {
+/** O subitem de uma ocorrência, como a avaliação o entrega. */
+interface SubitemDaOcorrencia {
   readonly grupo: GrupoApresentado;
-  readonly ocorrencia: OcorrenciaAvaliada;
+  readonly ocorrencia: string;
   readonly avaliadoDoSubitem: CampoAvaliado;
-  readonly atuais: Readonly<Record<string, ValorJson>> | null | undefined;
 }
 
-function problemaDoSubitem(
-  { grupo, ocorrencia, avaliadoDoSubitem, atuais }: SubitemConfirmavel,
+function confirmacaoDoSubitem(
+  { grupo, ocorrencia, avaliadoDoSubitem }: SubitemDaOcorrencia,
   entrada: EntradaDasConfirmacoes,
-): [string, ProblemaDaConfirmacao][] {
-  const subitem = grupo.subitens.find((s) => s.dadoCodigo === avaliadoDoSubitem.dadoCodigo);
-  if (!subitem || avaliadoDoSubitem.regras.visivel !== VERDADEIRO) return [];
-  const dado = subitem.dadoCodigo;
-  const caminho = `${grupo.codigo}.${ocorrencia.id}.${dado}`;
-  return conferir({ caminho, campo: subitem, fixa: false, resposta: atuais?.[dado] }, entrada);
+): [string, EstadoDaConfirmacao][] {
+  const campo = grupo.subitens.find((s) => s.dadoCodigo === avaliadoDoSubitem.dadoCodigo);
+  if (!campo || avaliadoDoSubitem.regras.visivel !== VERDADEIRO) return [];
+  const caminho = `${grupo.codigo}.${ocorrencia}.${campo.dadoCodigo}`;
+  const em = (grupos: SimulacaoDoFormulario['grupos']): ValorJson | undefined =>
+    grupos?.[grupo.codigo]?.find((o) => o.id === ocorrencia)?.respostas?.[campo.dadoCodigo];
+  const resposta = em(entrada.grupos);
+  const gravada = em(entrada.gravadas?.respostas.grupos);
+  return conferir({ caminho, campo, fixa: false, resposta, gravada }, entrada);
 }
 
 /** O endereço de e-mail não distingue maiúsculas de minúsculas; a resposta vai à API como foi digitada. */
@@ -170,6 +193,12 @@ function comparavel(campo: CampoApresentado, valor: ValorJson | undefined): Valo
     : valor;
 }
 
-function mesmoValor(a: ValorJson | undefined, b: ValorJson | undefined): boolean {
-  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+function mesmaResposta(
+  campo: CampoApresentado,
+  a: ValorJson | undefined,
+  b: ValorJson | undefined,
+): boolean {
+  const texto = (valor: ValorJson | undefined): string =>
+    JSON.stringify(comparavel(campo, valor) ?? null);
+  return texto(a) === texto(b);
 }

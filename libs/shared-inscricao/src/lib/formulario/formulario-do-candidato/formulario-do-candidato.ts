@@ -35,7 +35,6 @@ import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import { cartaoDoDocumento, tituloDoCartao } from './documento-que-recebe';
 import { DocumentosDaInscricaoComponent } from './documentos-da-inscricao';
 import { type EnvioDeDocumentos } from './envio-de-documentos';
-import { exigenciasPedidas } from './regras-de-documentos';
 import { type PedidoDeCorrecao } from './pedido-de-correcao';
 import { FatorDeAtenuacaoDaInscricaoComponent } from './fator-de-atenuacao-da-inscricao';
 import {
@@ -64,6 +63,7 @@ import { IndicadorDosPassos } from './indicador-dos-passos';
 import { NavegacaoDosPassos } from './navegacao-dos-passos';
 import { type PassoDoFormulario } from './passos-do-formulario';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
+import type { RespostasGravadas } from './confirmacao-do-campo';
 import { contemOCampo, tituloDasRecusas } from './recusas-do-servidor';
 import { RespostasDoFormulario } from './respostas-do-formulario';
 import { type MunicipiosGravados } from './valor-de-municipio-gravado';
@@ -144,6 +144,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
   /** O que se pode mudar, quando o formulário não está mais livre; nula, tudo se edita. */
   readonly permissao = input<PermissaoDeEdicao | null>(null);
+  /** As respostas que a API tem; nulas na tela que não grava. */
+  readonly gravadas = input<RespostasGravadas | null>(null);
   /** O pedido de reenvio que trouxe a pessoa a um documento. */
   readonly pedidoDeCorrecao = input<PedidoDeCorrecao | null>(null);
   /** Identifica a resposta do servidor quando a lista é redistribuída localmente. */
@@ -246,6 +248,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     passos: () => this.passos(),
     passosPrefixados: this.passosPrefixados,
     permissao: this.permissao,
+    gravadas: this.gravadas,
     exigirSecaoValida: this.exigirSecaoValida,
     aguardaVerificacaoDosDocumentos: () => this.aguardaVerificacaoDosDocumentos(),
     avisoDaVerificacao: this.avisoDaVerificacao,
@@ -332,15 +335,9 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     );
   }
 
-  private readonly exigidas = computed(
-    () =>
-      new Map(
-        exigenciasPedidas(this.documentosDaAvaliacao()?.regras ?? []).map((e) => [e.chave, e]),
-      ),
-  );
   /** Abre o cartão em que o arquivo do documento se troca; falso enquanto ele não está na lista. */
   irAoDocumento(campo: string): boolean {
-    const cartao = cartaoDoDocumento(campo, this.exigidas());
+    const cartao = cartaoDoDocumento(campo, this.decisoes.exigidasPorChave());
     const passo = this.passos().find((p) => p.bloco === BLOCO_COMPROVACAO_DOCUMENTAL);
     if (!cartao || !passo) return false;
     const titulo = () => tituloDoCartao(this.elemento.nativeElement, cartao);

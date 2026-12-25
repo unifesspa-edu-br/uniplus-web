@@ -162,24 +162,18 @@
   (input)="digitar(valorDe($event))"
   (blur)="sair()"
 />
-} } @if (confirmando()) {
-<label class="field__label" [for]="id() + '-confirmacao'">{{ rotuloDaConfirmacao() }}</label>
-<input
-  class="input"
-  autocomplete="off"
+} } @if (confirmacao(); as estado) {
+<insc-confirmacao-do-campo
+  [estado]="estado"
   [id]="id() + '-confirmacao'"
-  [type]="entrada().tipo"
-  [attr.required]="obrigatorio() || !vazia() ? '' : null"
-  [attr.aria-required]="obrigatorio() || !vazia() ? 'true' : null"
-  [attr.inputmode]="entrada().inputmode"
-  [value]="confirmacao()"
-  [attr.aria-invalid]="erroDaConfirmacao() ? 'true' : null"
-  [attr.aria-describedby]="erroDaConfirmacao() ? id() + '-confirmacao-erro' : null"
-  (input)="confirmada.emit(valorDe($event))"
+  [rotulo]="apresentacao().rotulo"
+  [tipo]="entrada().tipo"
+  [modoDeEntrada]="entrada().inputmode"
+  [exigida]="obrigatorio() || !vazia()"
+  [mostrarPendencia]="mostrarPendencia()"
+  (confirmada)="confirmada.emit($event)"
 />
-@if (erroDaConfirmacao(); as erro) {
-<span class="field__error" [id]="id() + '-confirmacao-erro'">{{ erro }}</span>
-} } @if (apresentacao().ajuda; as ajuda) {
+} @if (apresentacao().ajuda; as ajuda) {
 <span class="field__hint" [id]="id() + '-ajuda'">{{ ajuda }}</span>
 } @if (controle() === 'fixa') {
 <span class="field__hint" [id]="id() + '-fixa'"
