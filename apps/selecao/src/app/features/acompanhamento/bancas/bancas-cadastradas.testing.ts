@@ -31,15 +31,17 @@ function analisesDaFase(processo: ProcessoSeletivoDto, faseId: string): AnaliseC
   return [...fase.bancasRequeridas.map((banca) => analiseDa(banca, null)), ...dasEtapas];
 }
 
+const responder = (body: unknown) => of(new HttpResponse({ status: 200, body }));
+
 /**
  * Responde, na hora, a consulta das bancas cadastradas com as que o processo de teste declara, e a
- * dos tipos de ato, para o teste da aba tratar só dos pedidos da composição. Vai depois do
- * interceptor do resultado.
+ * dos tipos de ato e das portarias com nenhum, para o teste da aba tratar só dos pedidos da
+ * composição. Vai depois do interceptor do resultado.
  */
 export const bancasDoProcessoDeTeste: HttpInterceptorFn = (pedido, seguir) => {
   if (pedido.url.endsWith('/tipos-ato')) return of(new HttpResponse({ status: 200, body: [] }));
+  if (pedido.method === 'GET' && pedido.url.endsWith('/portarias')) return responder([]);
   const faseId = /\/fases\/([^/]+)\/analises-com-bancas$/.exec(pedido.url)?.[1];
   if (faseId === undefined) return seguir(pedido);
-  const analises = analisesDaFase(processoComBancas(), faseId);
-  return of(new HttpResponse({ status: 200, body: { analises } }));
+  return responder({ analises: analisesDaFase(processoComBancas(), faseId) });
 };

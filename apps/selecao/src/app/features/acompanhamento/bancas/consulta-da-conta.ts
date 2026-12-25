@@ -46,19 +46,17 @@ export function textoDaEspera(segundos: number | null): string {
  * geração, e a resposta de uma geração anterior é descartada, para a conta de um CPF antigo nunca
  * valer para o CPF que está no campo agora. A recusa por falta de permissão (403) fica na tela.
  */
-export class ConsultaDaConta {
+export class ConsultaDaConta<T = ContaEncontradaDto> {
   private geracao = 0;
 
   readonly consultando = signal(false);
-  readonly conta = signal<ContaEncontradaDto | null>(null);
+  readonly conta = signal<T | null>(null);
   readonly recusa = signal<RecusaDoComando | null>(null);
   /** Segundos que o servidor mandou esperar quando o limite de consultas foi atingido. */
   readonly espera = signal<number | null>(null);
 
   /** Devolve `false` quando a resposta foi descartada por uma consulta ou limpeza mais nova. */
-  async consultar(
-    chamar: (contexto: HttpContext) => Observable<ApiResult<ContaEncontradaDto>>,
-  ): Promise<boolean> {
+  async consultar(chamar: (contexto: HttpContext) => Observable<ApiResult<T>>): Promise<boolean> {
     const minha = this.abrirGeracao();
     this.consultando.set(true);
     const resposta = await this.enviar(chamar);
@@ -74,7 +72,7 @@ export class ConsultaDaConta {
     this.consultando.set(false);
   }
 
-  restaurar(conta: ContaEncontradaDto): void {
+  restaurar(conta: T): void {
     this.limpar();
     this.conta.set(conta);
   }
@@ -87,8 +85,8 @@ export class ConsultaDaConta {
   }
 
   private async enviar(
-    chamar: (contexto: HttpContext) => Observable<ApiResult<ContaEncontradaDto>>,
-  ): Promise<ApiResult<ContaEncontradaDto> | null> {
+    chamar: (contexto: HttpContext) => Observable<ApiResult<T>>,
+  ): Promise<ApiResult<T> | null> {
     try {
       return await firstValueFrom(chamar(comRecusaDePermissaoTratadaNaChamada()));
     } catch {
@@ -96,7 +94,7 @@ export class ConsultaDaConta {
     }
   }
 
-  private guardar(resposta: ApiResult<ContaEncontradaDto> | null): void {
+  private guardar(resposta: ApiResult<T> | null): void {
     if (resposta === null) {
       this.recusa.set({ problema: PROBLEMA_SEM_RESPOSTA, incerta: false });
     } else if (resposta.ok) {

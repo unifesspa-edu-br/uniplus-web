@@ -66,6 +66,7 @@ describe('BancasDoProcessoComponent, conta que não configura o processo', () =>
     const fixture = await montar();
 
     http.expectOne((pedido) => pedido.url.endsWith('/tipos-ato')).flush([]);
+    http.expectOne((pedido) => pedido.url.endsWith('/portarias')).flush([]);
     const daFase = http.match(LISTA);
     daFase.forEach((pedido) => pedido.flush({ analises: [analiseComBancas()] }));
     await assentar(fixture);

@@ -1,0 +1,18 @@
+:host,
+.portarias,
+.portarias__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.portarias__item {
+  border-top: 1px solid var(--border-default);
+  padding-top: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.portarias__acao {
+  align-self: flex-start;
+}

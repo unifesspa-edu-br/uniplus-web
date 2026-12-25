@@ -1,0 +1,117 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  [heading]="'Incluir pessoa na portaria ' + numeroDaPortaria()"
+  size="largo"
+  [operacaoEmCurso]="ocupado() ? 'Aguarde a inclusão da pessoa terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="complemento()"
+    />
+    @if (envio().incerta()) {
+      <p class="field__hint">{{ textoSemResposta }}</p>
+    }
+    <fieldset class="portarias" [disabled]="ocupado() || envio().incerta()">
+      <legend class="sr-only">Dados da pessoa a incluir na portaria</legend>
+      <ui-cpf-input
+        fieldLabel="CPF da pessoa"
+        [inputId]="idDoCorpo + '-cpf'"
+        [isRequired]="true"
+        [formControl]="formulario.controls.cpf"
+        [invalid]="erroDoCpf() !== ''"
+        [errorMessage]="erroDoCpf()"
+        (keydown.enter)="$event.preventDefault(); consultar()"
+      />
+      <button
+        type="button"
+        class="btn btn--secondary portarias__acao"
+        [attr.aria-disabled]="consulta.consultando() ? 'true' : null"
+        [attr.aria-busy]="consulta.consultando() ? 'true' : null"
+        (click)="consultar()"
+      >
+        @if (consulta.consultando()) {
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        }
+        Consultar conta
+      </button>
+      @if (consulta.conta(); as conta) {
+        <ui-valor-em-consulta rotulo="Nome" [valor]="conta.nome" />
+        <ui-valor-em-consulta rotulo="CPF informado" [valor]="cpfDaConta()" />
+        <ui-text-input
+          fieldLabel="Telefone com DDD"
+          inputType="tel"
+          [formControl]="formulario.controls.telefone"
+          [isRequired]="true"
+          [invalid]="erroDoContato('telefone') !== ''"
+          [errorMessage]="erroDoContato('telefone')"
+        />
+        <ui-text-input
+          fieldLabel="E-mail de contato"
+          inputType="email"
+          [formControl]="formulario.controls.email"
+          [isRequired]="true"
+          [invalid]="erroDoContato('email') !== ''"
+          [errorMessage]="erroDoContato('email')"
+        />
+        @if (conta.termoAproveitado) {
+          <p>{{ textos.TERMO_APROVEITADO }}</p>
+        } @else {
+          <ui-file-upload
+            fieldLabel="Termo assinado (PDF)"
+            acceptedFileTypes=".pdf"
+            acceptLabel="PDF"
+            [allowedMimeTypes]="tiposDoTermo"
+            [maxSizeMb]="20"
+            [isRequired]="true"
+            [disabled]="ocupado() || envio().incerta()"
+            [selectedFile]="arquivo()"
+            (selectedFileChange)="escolherArquivo($event)"
+            [mensagemExterna]="erroDoArquivo() || null"
+          />
+          @let erroConferi = erroDaConferencia();
+          <div class="field" [class.is-error]="erroConferi !== ''">
+            <label class="checkbox">
+              <input
+                type="checkbox"
+                [formControl]="formulario.controls.conferi"
+                [attr.aria-invalid]="erroConferi !== '' ? 'true' : null"
+                [attr.aria-describedby]="erroConferi !== '' ? idDoCorpo + '-conferi' : null"
+              />
+              <span class="checkbox__box" aria-hidden="true"></span>
+              Conferi a assinatura do gov.br
+            </label>
+            @if (erroConferi !== '') {
+              <span class="field__error" [id]="idDoCorpo + '-conferi'">{{ erroConferi }}</span>
+            }
+          </div>
+        }
+      }
+    </fieldset>
+  </div>
+  <p role="status" class="sr-only">{{ consulta.consultando() ? 'Consultando a conta…' : '' }}</p>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="ocupado() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Fechar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="ocupado() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="ocupado() ? 'true' : null"
+      (click)="incluir()"
+    >
+      @if (ocupado()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedido().retido() ? 'Repetir envio' : 'Incluir' }}
+    </button>
+  </ng-container>
+</ui-dialog>

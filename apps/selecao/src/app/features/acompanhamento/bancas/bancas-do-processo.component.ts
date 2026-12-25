@@ -32,6 +32,7 @@ import { CadastroDasBancasComponent } from './cadastro/cadastro-das-bancas.compo
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
 import { fasesComAnalises } from './distribuicao/fases-com-analises';
 import { MudancasNasBancas } from './mudancas-nas-bancas';
+import { PortariasDoProcessoComponent } from './portaria/portarias-do-processo.component';
 import { rotaDaTelaDosRecursos } from './recursos-sem-banca/rota-da-tela-dos-recursos';
 
 /** Se a conta pode ver as bancas: `verificando` enquanto as permissões carregam. */
@@ -51,6 +52,7 @@ type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
     DistribuicaoEntreBancasComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
+    PortariasDoProcessoComponent,
     RouterLink,
     SpinnerComponent,
   ],

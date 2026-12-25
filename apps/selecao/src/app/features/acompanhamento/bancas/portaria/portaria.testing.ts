@@ -1,0 +1,53 @@
+import { HttpHeaders, HttpResponse } from '@angular/common/http';
+import { SignedUploadClient } from '@uniplus/shared-core/http';
+import type { ContaParaPortariaDto, LocalDaPortaria } from '@uniplus/shared-data/selecao';
+import { Observable, of } from 'rxjs';
+import { vi } from 'vitest';
+
+import { PROCESSO } from '../bancas.testing';
+import { CPF_FICTICIO, provedoresDosDialogos } from '../dialogos.testing';
+
+export const PORTARIA_ID = '01960000-0000-7000-0000-000000000b01';
+
+export const LOCAL_DA_PORTARIA: LocalDaPortaria = {
+  processoId: PROCESSO,
+  portariaId: PORTARIA_ID,
+};
+
+export const ROTA_DAS_PORTARIAS = `/api/selecao/processos-seletivos/${PROCESSO}/portarias`;
+export const ROTA_DA_PORTARIA = `${ROTA_DAS_PORTARIAS}/${PORTARIA_ID}`;
+export const ROTA_DA_CONTA = `${ROTA_DA_PORTARIA}/consulta-de-conta`;
+export const ROTA_DO_TERMO = `${ROTA_DA_PORTARIA}/termos`;
+export const ROTA_DAS_PESSOAS = `${ROTA_DA_PORTARIA}/pessoas`;
+
+export const ENVIO_DO_TERMO = {
+  termoId: '01960000-0000-7000-0000-000000000b02',
+  url: 'https://armazenamento.exemplo.test/termo',
+  expiraEm: '2999-01-01T00:00:00Z',
+};
+
+export function contaParaPortaria(extra: Partial<ContaParaPortariaDto> = {}): ContaParaPortariaDto {
+  return {
+    nome: 'Fernanda Teste',
+    cpf: CPF_FICTICIO,
+    jaConstaNaPortaria: false,
+    termoAproveitado: false,
+    ...extra,
+  };
+}
+
+export function pdf(): File {
+  return new File(['%PDF'], 'termo.pdf', { type: 'application/pdf' });
+}
+
+export function armazenado(): Observable<HttpResponse<unknown>> {
+  return of(new HttpResponse({ status: 200, headers: new HttpHeaders({ ETag: '"abc"' }) }));
+}
+
+export function armazenamentoSimulado() {
+  return { enviar: vi.fn(armazenado) };
+}
+
+export function provedoresDaInclusao(armazenamento: unknown) {
+  return [...provedoresDosDialogos(), { provide: SignedUploadClient, useValue: armazenamento }];
+}

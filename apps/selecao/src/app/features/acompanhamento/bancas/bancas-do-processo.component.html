@@ -46,6 +46,7 @@
           <a [routerLink]="rota">Recursos que aguardam banca</a>
         }
         <sel-distribuicao-entre-bancas [processoId]="processoId()" [fases]="fases()" />
+        <sel-portarias-do-processo [processoId]="processoId()" [analises]="analises()" />
         <sel-cadastro-das-bancas
           [processoId]="processoId()"
           [analises]="analises()"

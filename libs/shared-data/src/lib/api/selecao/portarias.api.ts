@@ -1,0 +1,80 @@
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN, idempotencyKey } from '@uniplus/shared-core/idempotency';
+
+import type {
+  ContaParaPortariaDto,
+  EnvioDoTermoDto,
+  LocalDaPortaria,
+  PedidoDePessoaDaPortaria,
+  PedidoDePortaria,
+  PessoaIncluidaDto,
+  PortariaCriadaDto,
+} from './portarias.contrato';
+import { rotasDoProcesso } from './rotas-do-processo';
+import { SELECAO_BASE_PATH } from './tokens';
+
+/**
+ * Cliente das portarias de designação das bancas. Todo POST leva chave de idempotência; a dos
+ * comandos vem no contexto, para a repetição de um envio sem resposta usar a mesma.
+ */
+@Injectable({ providedIn: 'root' })
+export class PortariasApi {
+  private readonly http = inject(HttpClient);
+  private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
+
+  cadastrar(
+    processoId: string,
+    pedido: PedidoDePortaria,
+    context: HttpContext,
+  ): Observable<ApiResult<PortariaCriadaDto>> {
+    return this.http.post<ApiResult<PortariaCriadaDto>>(
+      this.rotas.doProcesso(processoId, 'portarias'),
+      pedido,
+      { context: withVendorMime('portaria-de-designacao', 1, context) },
+    );
+  }
+
+  /** Consultar não muda nada: cada consulta leva uma chave nova. O CPF vai só no corpo. */
+  consultarConta(
+    portaria: LocalDaPortaria,
+    cpf: string,
+    context: HttpContext,
+  ): Observable<ApiResult<ContaParaPortariaDto>> {
+    const comChave = context.set(IDEMPOTENCY_KEY_TOKEN, idempotencyKey.create());
+    return this.http.post<ApiResult<ContaParaPortariaDto>>(
+      this.rotaDa(portaria, 'consulta-de-conta'),
+      { cpf },
+      { context: withVendorMime('conta-para-portaria', 1, comChave) },
+    );
+  }
+
+  /** Pede o endereço que vai receber o PDF do termo. */
+  iniciarTermo(
+    portaria: LocalDaPortaria,
+    tamanhoBytes: number,
+    context: HttpContext,
+  ): Observable<ApiResult<EnvioDoTermoDto>> {
+    return this.http.post<ApiResult<EnvioDoTermoDto>>(
+      this.rotaDa(portaria, 'termos'),
+      { tamanhoBytes },
+      { context: withVendorMime('envio-do-termo-da-banca', 1, context) },
+    );
+  }
+
+  incluirPessoa(
+    portaria: LocalDaPortaria,
+    pedido: PedidoDePessoaDaPortaria,
+    context: HttpContext,
+  ): Observable<ApiResult<PessoaIncluidaDto>> {
+    return this.http.post<ApiResult<PessoaIncluidaDto>>(this.rotaDa(portaria, 'pessoas'), pedido, {
+      context: withVendorMime('pessoa-da-portaria', 1, context),
+    });
+  }
+
+  private rotaDa({ processoId, portariaId }: LocalDaPortaria, final: string): string {
+    return this.rotas.doProcesso(processoId, 'portarias', portariaId, final);
+  }
+}
