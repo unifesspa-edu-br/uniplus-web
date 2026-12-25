@@ -8,6 +8,7 @@ export {
 export type ResultadoPreliminarDaChamada = components['schemas']['ResultadoPreliminarDaChamadaDto'];
 export type ConferenciaDoResultadoPreliminar =
   components['schemas']['ConferenciaDoResultadoPreliminarDto'];
+export type ImpedimentoDoResultado = components['schemas']['ImpedimentoDoResultadoDto'];
 export type BancaDoResultadoPreliminar = components['schemas']['BancaDoResultadoPreliminarDto'];
 export type AnaliseDaPessoa = components['schemas']['AnaliseDaPessoaDto'];
 export type PessoaDoResultadoPreliminar = components['schemas']['PessoaDoResultadoPreliminarDto'];

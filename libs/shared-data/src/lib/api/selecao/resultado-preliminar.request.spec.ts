@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  camposDeDivulgacaoRequest,
   conferenciaDoResultadoPreliminarRequest,
   pessoasDoResultadoPreliminarRequest,
   resultadosPreliminaresRequest,
@@ -14,6 +15,12 @@ describe('pedidos do resultado preliminar', () => {
   it('lista os resultados do processo', () => {
     expect(resultadosPreliminaresRequest('http://api', 'p1').url).toBe(
       'http://api/api/selecao/processos-seletivos/p1/resultados-preliminares',
+    );
+  });
+
+  it('pede os nomes dos dados divulgáveis', () => {
+    expect(camposDeDivulgacaoRequest('http://api').url).toBe(
+      'http://api/api/selecao/campos-divulgacao',
     );
   });
 
