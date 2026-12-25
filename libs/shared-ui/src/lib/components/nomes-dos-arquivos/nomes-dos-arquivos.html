@@ -1,0 +1,36 @@
+<ul class="nomes-dos-arquivos wrap-anywhere" [attr.aria-label]="nomeDaLista()">
+  @for (arquivo of arquivos(); track arquivo.id) { @let idDoCampo = prefixoDosIds() + '-nome-' +
+  arquivo.id; @let idDaDica = prefixoDosIds() + '-dica-' + arquivo.id; @let idDoErro =
+  prefixoDosIds() + '-erro-' + arquivo.id; @let idDasRecusas = prefixoDosIds() + '-recusas-' +
+  arquivo.id; @let invalido = arquivo.erro !== null || arquivo.recusas.length > 0;
+  <li>
+    <div class="field" [class.is-error]="invalido">
+      <label class="field__label" [for]="idDoCampo">
+        {{ rotuloDoNome() }} {{ arquivo.nomeArquivo }}
+      </label>
+      <input
+        class="input"
+        type="text"
+        autocomplete="off"
+        [id]="idDoCampo"
+        [value]="arquivo.nome"
+        [disabled]="desabilitado()"
+        [attr.aria-invalid]="invalido ? 'true' : null"
+        [attr.aria-describedby]="
+            idsDeDescricao(
+              idDaDica,
+              arquivo.erro !== null ? idDoErro : null,
+              arquivo.recusas.length ? idDasRecusas : null
+            )
+          "
+        (input)="editar(arquivo.id, $event)"
+      />
+      <span class="field__hint" [id]="idDaDica">Baixado como “{{ arquivo.nomeBaixado }}”.</span>
+      @if (arquivo.erro !== null) {
+      <span class="field__error" [id]="idDoErro">{{ arquivo.erro }}</span>
+      }
+      <ui-recusa-do-campo [id]="idDasRecusas" [recusas]="arquivo.recusas" />
+    </div>
+  </li>
+  }
+</ul>

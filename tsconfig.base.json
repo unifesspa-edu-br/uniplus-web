@@ -80,6 +80,9 @@
       "@uniplus/shared-data/autorizacao": ["libs/shared-data/autorizacao/src/index.ts"],
       "@uniplus/shared-data/publicacoes": ["libs/shared-data/publicacoes/src/index.ts"],
       "@uniplus/shared-data/tokens": ["libs/shared-data/tokens/src/index.ts"],
+      "@uniplus/shared-data/envio-de-documentos": [
+        "libs/shared-data/envio-de-documentos/src/index.ts"
+      ],
       "@uniplus/shared-data/utils": ["libs/shared-data/utils/src/index.ts"]
     }
   },

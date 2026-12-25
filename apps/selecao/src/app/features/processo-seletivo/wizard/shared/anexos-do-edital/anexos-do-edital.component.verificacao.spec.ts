@@ -1,4 +1,5 @@
 import { SELECAO_BASE_PATH as BASE_DA_LEITURA } from '@uniplus/shared-data/selecao';
+import { aguardarVerificacao } from '@uniplus/shared-testing';
 import { LeituraDoAtoPublicado } from '../leitura-do-ato-publicado';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -13,7 +14,6 @@ import { SELECAO_BASE_PATH, StatusArquivoEnviadoCodigo } from '@uniplus/shared-d
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { documentoConfirmado } from '../anexo-edital/anexo-edital.testing';
-import { aguardarVerificacao } from '../verificacao.testing';
 import { AnexosDoEditalComponent } from './anexos-do-edital.component';
 
 const documento = documentoConfirmado('documento', 'a'.repeat(64), '2026-08-20T12:05:00Z');

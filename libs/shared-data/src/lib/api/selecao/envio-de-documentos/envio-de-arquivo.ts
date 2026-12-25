@@ -10,23 +10,46 @@ import {
   enviarAoStorage,
   type SignedUploadClient,
 } from '@uniplus/shared-core/http';
-import type { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 
-import type { UploadItem } from '../processo-seletivo.models';
+import type { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
 import type { PedidosDoArquivo } from './rotas-do-envio';
 import { estadoPelaSituacao } from './situacao-do-documento-a-publicar';
 
+/**
+ * Fase do envio de um arquivo, na ordem em que a API a executa: registro com URL pré-assinada
+ * (`iniciando`), arquivo direto ao storage (`enviando`), leitura do objeto para validar e selar
+ * (`confirmando`) e verificação do conteúdo (`verificando`). Guardar a fase permite retomar do
+ * ponto certo depois de uma falha.
+ */
+export type FaseUpload =
+  | 'iniciando'
+  | 'enviando'
+  | 'confirmando'
+  | 'verificando'
+  | 'confirmado'
+  | 'erro';
+
 /** O que o envio de um arquivo lê e escreve no item que a tela exibe. */
-export type EstadoDoEnvio = Pick<
-  UploadItem,
-  | 'fase'
-  | 'progress'
-  | 'documentoAPublicarId'
-  | 'expiraEm'
-  | 'etag'
-  | 'confirmacaoIndefinida'
-  | 'mensagem'
->;
+export interface EstadoDoEnvio {
+  fase: FaseUpload;
+  progress: number;
+  /** Id do registro criado na iniciação — necessário para confirmar. */
+  documentoAPublicarId?: string;
+  /** Instante em que a URL pré-assinada deixa de valer. */
+  expiraEm?: string;
+  /**
+   * O arquivo já chegou ao storage. No caso "subiu e a confirmação não concluiu", repetir o PUT
+   * é desperdício e pode esbarrar na URL expirada; repetir só a confirmação recupera o replay.
+   */
+  etag?: string;
+  /**
+   * A confirmação ficou sem resposta definitiva e o documento pode já estar selado e imutável:
+   * trocar o arquivo criaria um segundo documento, então só a retentativa da mesma confirmação
+   * resolve.
+   */
+  confirmacaoIndefinida?: boolean;
+  mensagem?: string;
+}
 
 /** Onde o envio guarda o que acontece com o arquivo: o item da lista de quem o escolheu. */
 export interface AlvoDoEnvio {
@@ -57,8 +80,8 @@ export interface OpcoesDoEnvioDeArquivo {
  * O envio de UM arquivo ao storage, nas três fases (iniciar, PUT direto, confirmar), guardando no
  * item a fase que falhou para a nova tentativa recomeçar do ponto certo.
  *
- * Quem escolhe o arquivo decide onde o estado vive (o rascunho do wizard, o formulário de um
- * ato); aqui só se sabe como o envio avança. Os bytes e a URL pré-assinada ficam na instância,
+ * Quem escolhe o arquivo decide onde o estado vive (o rascunho de um processo, o formulário
+ * de um ato); aqui só se sabe como o envio avança. Os bytes e a URL pré-assinada ficam na instância,
  * nunca no item: a URL é credencial de acesso ao storage.
  */
 export class EnvioDeArquivo {

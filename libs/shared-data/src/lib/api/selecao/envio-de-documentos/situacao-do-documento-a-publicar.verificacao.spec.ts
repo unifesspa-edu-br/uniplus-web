@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   FinalidadeDoDocumentoCodigo,
+  type DocumentoAPublicarDto,
   StatusArquivoEnviadoCodigo,
 } from '@uniplus/shared-data/selecao';
-import type { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
-
 import { comSituacaoConsultada, estadoPelaSituacao } from './situacao-do-documento-a-publicar';
 
 const documento: DocumentoAPublicarDto = {

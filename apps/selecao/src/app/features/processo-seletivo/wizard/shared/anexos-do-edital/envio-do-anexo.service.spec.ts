@@ -7,7 +7,7 @@ import {
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { RotasDosDocumentosAPublicar } from './anexos-do-edital/envio-do-anexo.service';
+import { RotasDosDocumentosAPublicar } from './envio-do-anexo.service';
 
 describe('RotasDosDocumentosAPublicar', () => {
   it('consulta a situação pela lista do processo e da finalidade', async () => {

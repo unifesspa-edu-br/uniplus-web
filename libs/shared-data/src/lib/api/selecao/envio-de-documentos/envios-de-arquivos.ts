@@ -6,24 +6,20 @@ import {
   type ProblemDetails,
   type SignedUploadClient,
 } from '@uniplus/shared-core/http';
-import {
-  SOMENTE_AS_MENSAGENS_DA_API,
-  recusaVista,
-  type ArquivoEmEnvio,
-  type RecusaDoCampo,
-} from '@uniplus/shared-ui/components';
 
-import {
-  CODIGO_DE_DOCUMENTO_INEXISTENTE,
-  type RotasDoEnvio,
-} from '../wizard/shared/rotas-do-envio';
-import { comSituacaoConsultada } from '../wizard/shared/situacao-do-documento-a-publicar';
-import type { AnexoConfirmado } from './pedido-do-ato';
+import type { AnexoConfirmado } from './dados-do-ato';
 import {
   EnvioDeArquivo,
   soFaltaConfirmar,
   type EstadoDoEnvio,
-} from '../wizard/shared/envio-de-arquivo';
+  type FaseUpload,
+} from './envio-de-arquivo';
+import {
+  CODIGO_DE_DOCUMENTO_INEXISTENTE,
+  type RecusaDaRemocao,
+  type RotasDoEnvio,
+} from './rotas-do-envio';
+import { comSituacaoConsultada } from './situacao-do-documento-a-publicar';
 
 const REMOCAO_SEM_RESPOSTA =
   'Não foi possível confirmar se o arquivo foi removido. Remova de novo.';
@@ -41,7 +37,21 @@ export interface ArquivoDoAto extends EstadoDoEnvio {
    */
   readonly remocao?: 'em-curso' | 'sem-resposta';
   /** Por que o servidor não removeu o arquivo. */
-  readonly recusa?: RecusaDoCampo;
+  readonly recusa?: RecusaDaRemocao;
+}
+
+/** Um arquivo como o componente de envio da tela o exibe. */
+export interface ItemDaListaDeEnvio {
+  readonly id: string;
+  readonly nome: string;
+  readonly fase: FaseUpload;
+  /** Percentual de 0 a 100. */
+  readonly progresso: number;
+  /** O texto da falha ou a informação de verificação. */
+  readonly mensagem?: string | null;
+  readonly podeTentarDeNovo?: boolean;
+  readonly podeRetirar?: boolean;
+  readonly recusa?: RecusaDaRemocao;
 }
 
 export interface DependenciasDosEnvios {
@@ -54,6 +64,8 @@ export interface DependenciasDosEnvios {
   readonly tipoDeMidiaDe: (nomeArquivo: string) => string | null;
   readonly recusaDoFormato: string;
   readonly explicar: (problema: ProblemDetails) => string;
+  /** Como a tela mostra, junto do arquivo, por que o servidor não o removeu. */
+  readonly recusaDaRemocao: (problema: ProblemDetails) => RecusaDaRemocao;
   /** O nome com que o arquivo começa na lista, antes de a pessoa editá-lo. */
   readonly nomeInicial: (nomeArquivo: string) => string;
   /** A pessoa escolheu, retirou ou renomeou um arquivo: a lista mudou por edição dela. */
@@ -90,7 +102,7 @@ export class EnviosDeArquivos {
   readonly naoConfirmados = computed(() => this.arquivos().length - this.confirmados().length);
 
   /** Os arquivos na forma que a lista do `ui-file-upload` exibe. */
-  readonly itens = computed<readonly ArquivoEmEnvio[]>(() =>
+  readonly itens = computed<readonly ItemDaListaDeEnvio[]>(() =>
     this.arquivos().map((arquivo) => ({
       id: arquivo.id,
       nome: arquivo.nomeArquivo,
@@ -195,11 +207,7 @@ export class EnviosDeArquivos {
    */
   private manterRecusado(id: string, problema: ProblemDetails, jaSemResposta: boolean): void {
     const recusado = problema.status >= 400 && problema.status < 500 && problema.status !== 408;
-    const [causa] = recusaVista(
-      { problema, incerta: false },
-      {},
-      SOMENTE_AS_MENSAGENS_DA_API,
-    ).gerais;
+    const causa = this.dependencias.recusaDaRemocao(problema);
     this.alterar(id, (arquivo) => ({
       ...arquivo,
       remocao: recusado && !jaSemResposta ? undefined : 'sem-resposta',

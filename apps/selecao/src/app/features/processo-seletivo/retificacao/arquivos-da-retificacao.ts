@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { recusaDoProblema } from '@uniplus/shared-ui/components';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { formularioDosAnexos, grupoDoAnexo } from './formulario-dos-anexos';
@@ -8,15 +9,16 @@ import {
   type RecusaDoProblema,
 } from '@uniplus/shared-core/http';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
-
-import { EnviosDeArquivos, type ArquivoDoAto } from '../publicacoes/envios-de-arquivos';
 import {
-  excessoDeAnexos,
+  EnviosDeArquivos,
+  type ArquivoDoAto,
   nomeInicialDoAnexo,
   recusaDoNomeDoAnexo,
   tipoDeMidiaDoAnexo,
   tipoDeMidiaDoPdf,
-} from '../wizard/shared/anexos-do-edital/anexos-do-edital';
+} from '@uniplus/shared-data/envio-de-documentos';
+
+import { excessoDeAnexos } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { separarRecusasDosAnexos } from '../wizard/shared/anexos-do-edital/recusas-dos-anexos';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
 import type { AnexoEmConsulta } from '../wizard/shared/anexos-do-edital/leitura-dos-anexos-publicados';
@@ -217,6 +219,7 @@ export class ArquivosDaRetificacao {
       upload: this.upload,
       ...formato,
       explicar: (problema) => this.mensagens.resolve(problema).title,
+      recusaDaRemocao: recusaDoProblema,
       nomeInicial: nomeInicialDoAnexo,
       aoEditar: () => undefined,
     });

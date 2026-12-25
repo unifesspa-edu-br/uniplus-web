@@ -1,9 +1,9 @@
 import { faseDaSituacaoDoArquivo } from '@uniplus/shared-core/http';
 import type { DocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
+import { estadoPelaSituacao } from '@uniplus/shared-data/envio-de-documentos';
 import { formatarDataBr, formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 
 import type { UploadItem } from '../../processo-seletivo.models';
-import { estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 
 /**
  * Projeta o readback de um documento confirmado no shape que o passo 2 exibe, com o nome do

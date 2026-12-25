@@ -1,4 +1,5 @@
-import type { ApiResult, RespostaDoComando } from '@uniplus/shared-core/http';
+import type { ApiResult, RecusaDoProblema, RespostaDoComando } from '@uniplus/shared-core/http';
+
 import type {
   DocumentoAPublicarDto,
   IniciarEnvioDoDocumentoAPublicarDto,
@@ -7,6 +8,9 @@ import type {
 /** A recusa de quem pede por uma rota um documento que ela não alcança, ou que já saiu. */
 export const CODIGO_DE_DOCUMENTO_INEXISTENTE =
   'uniplus.selecao.documento_a_publicar.nao_encontrado';
+
+/** Por que o servidor não removeu o arquivo, como a tela o mostra junto dele. */
+export type RecusaDaRemocao = Pick<RecusaDoProblema, 'codigo' | 'mensagem' | 'pagina'>;
 
 /** Como está o arquivo no servidor depois de entregue. */
 export type SituacaoDoEnvio = Pick<DocumentoAPublicarDto, 'id' | 'status' | 'mensagem'>;
