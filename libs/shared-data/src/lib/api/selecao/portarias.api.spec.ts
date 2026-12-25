@@ -59,6 +59,17 @@ describe('PortariasApi', () => {
     segunda.flush({});
   });
 
+  it('muda o contato na rota da pessoa', () => {
+    const pedido = { telefone: '94999990000', email: 'a@exemplo.test' };
+
+    api.alterarContato({ ...PORTARIA, pessoaId: 'z' }, pedido, new HttpContext()).subscribe();
+
+    const req = http.expectOne(`${PORTARIAS}/x/pessoas/z/contato`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(pedido);
+    req.flush(null);
+  });
+
   it('pede o endereço do termo e inclui a pessoa', () => {
     const pessoa = { cpf: '12345678909', telefone: '94999990000', email: 'a@exemplo.test' };
 

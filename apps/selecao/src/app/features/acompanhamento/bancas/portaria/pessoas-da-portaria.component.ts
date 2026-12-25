@@ -22,13 +22,15 @@ import {
   acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
 
+import { ContatoDaPessoaDialogComponent } from './contato-da-pessoa-dialog.component';
 import { IncluirPessoaDialogComponent } from './incluir-pessoa-dialog.component';
-import { TabelaDePessoasComponent } from './tabela-de-pessoas.component';
+import { TabelaDePessoasComponent, type AcaoNaPessoa } from './tabela-de-pessoas.component';
 
 /** As pessoas de uma portaria, lidas quando ela é aberta, e a inclusão de outras. */
 @Component({
   selector: 'sel-pessoas-da-portaria',
   imports: [
+    ContatoDaPessoaDialogComponent,
     FalhaDeLeituraComponent,
     IncluirPessoaDialogComponent,
     SpinnerComponent,
@@ -63,6 +65,8 @@ export class PessoasDaPortariaComponent {
   );
   protected readonly pessoas = computed(() => this.recurso.data()?.pessoas ?? null);
   protected readonly inclusaoAberta = signal(false);
+  /** A ação sobre uma pessoa, enquanto a janela dela está aberta. */
+  protected readonly acao = signal<AcaoNaPessoa | null>(null);
   private mudou = false;
 
   protected registrarMudanca(): void {

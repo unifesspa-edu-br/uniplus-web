@@ -7,7 +7,9 @@ import { IDEMPOTENCY_KEY_TOKEN, idempotencyKey } from '@uniplus/shared-core/idem
 import type {
   ContaParaPortariaDto,
   EnvioDoTermoDto,
+  LocalDaPessoaDaPortaria,
   LocalDaPortaria,
+  PedidoDeContato,
   PedidoDePessoaDaPortaria,
   PedidoDePortaria,
   PessoaIncluidaDto,
@@ -72,6 +74,31 @@ export class PortariasApi {
     return this.http.post<ApiResult<PessoaIncluidaDto>>(this.rotaDa(portaria, 'pessoas'), pedido, {
       context: withVendorMime('pessoa-da-portaria', 1, context),
     });
+  }
+
+  /** O contato vale para todas as portarias da pessoa no processo. */
+  alterarContato(
+    pessoa: LocalDaPessoaDaPortaria,
+    pedido: PedidoDeContato,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.put<ApiResult<void>>(this.rotaDaPessoa(pessoa, 'contato'), pedido, {
+      context,
+    });
+  }
+
+  private rotaDaPessoa(
+    { processoId, portariaId, pessoaId }: LocalDaPessoaDaPortaria,
+    ...final: readonly string[]
+  ): string {
+    return this.rotas.doProcesso(
+      processoId,
+      'portarias',
+      portariaId,
+      'pessoas',
+      pessoaId,
+      ...final,
+    );
   }
 
   private rotaDa({ processoId, portariaId }: LocalDaPortaria, final: string): string {

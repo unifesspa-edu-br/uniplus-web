@@ -83,3 +83,12 @@ export interface PessoaIncluidaDto {
   readonly id: string;
   readonly nome: string;
 }
+
+export interface PedidoDeContato {
+  readonly telefone: string;
+  readonly email: string;
+}
+
+export interface LocalDaPessoaDaPortaria extends LocalDaPortaria {
+  readonly pessoaId: string;
+}
