@@ -30,6 +30,12 @@ function segundosDeEspera(cabecalhos: HttpHeaders): number | null {
   return segundos > 0 ? segundos : null;
 }
 
+/** A espera que uma recusa pelo limite de consultas manda respeitar; `null` nas demais respostas. */
+export function esperaDoLimite(resposta: ApiResult<unknown>): number | null {
+  const atingiu = !resposta.ok && resposta.status === STATUS_DO_LIMITE_DE_CONSULTAS;
+  return atingiu ? segundosDeEspera(resposta.headers) : null;
+}
+
 /** Quanto esperar para consultar de novo, em minutos inteiros (no mínimo um); vazio sem prazo conhecido. */
 export function textoDaEspera(segundos: number | null): string {
   if (segundos === null) return '';
@@ -105,8 +111,6 @@ export class ConsultaDaConta<T> {
 
   private guardarRecusa(resposta: ApiFailure): void {
     this.recusa.set({ problema: resposta.problem, incerta: false });
-    if (resposta.status === STATUS_DO_LIMITE_DE_CONSULTAS) {
-      this.espera.set(segundosDeEspera(resposta.headers));
-    }
+    this.espera.set(esperaDoLimite(resposta));
   }
 }

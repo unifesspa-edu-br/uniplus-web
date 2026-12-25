@@ -172,6 +172,29 @@ describe('IncluirPessoaDialogComponent', () => {
     await assentar(fixture);
   });
 
+  it('no limite de consultas, diz quanto esperar e deixa tentar de novo', async () => {
+    await prontaParaIncluir();
+    const inclusao = await incluirComTermo();
+    inclusao.flush(
+      { code: 'uniplus.selecao.banca.limite_de_consultas_excedido', status: 429, title: 'Limite' },
+      {
+        status: 429,
+        statusText: 'Too Many Requests',
+        headers: { 'Content-Type': 'application/problem+json', 'Retry-After': '600' },
+      },
+    );
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain('que também vale para a inclusão');
+    expect(textoDe(fixture)).toContain('Tente de novo em cerca de 10 minutos.');
+    expect(textoDe(fixture)).not.toContain('Repetir envio');
+
+    await clicar(fixture, 'Incluir');
+    http.expectOne(ROTA_DAS_PESSOAS).flush({ id: 'pessoa-1' }, { status: 201, statusText: 'Ok' });
+    await assentar(fixture);
+    expect(textoDe(fixture)).not.toContain('cerca de 10 minutos');
+  });
+
   it('com o termo recusado, envia o mesmo arquivo de novo', async () => {
     await prontaParaIncluir();
     recusar(await incluirComTermo(), 422, [`${PREFIXO}termo_invalido`]);

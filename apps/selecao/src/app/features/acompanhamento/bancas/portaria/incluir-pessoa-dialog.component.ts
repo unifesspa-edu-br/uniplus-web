@@ -13,6 +13,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { tap } from 'rxjs';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -34,7 +35,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { formatCpfProgressive } from '@uniplus/shared-utils';
 
-import { ConsultaDaConta, textoDaEspera } from '../consulta-da-conta';
+import { ConsultaDaConta, esperaDoLimite, textoDaEspera } from '../consulta-da-conta';
 import { EnviosDasBancas } from '../envios-das-bancas';
 import { TEXTO_DA_RESPOSTA_INCERTA, TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
 import { CampoDoTermoComponent } from './campo-do-termo.component';
@@ -93,6 +94,9 @@ export class IncluirPessoaDialogComponent {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Segundos que o servidor mandou esperar quando o limite de consultas recusou a inclusão. */
+  private readonly esperaDaInclusao = signal<number | null>(null);
+
   protected readonly formulario = formularioDaPessoa();
   protected readonly consulta = new ConsultaDaConta<ContaParaPortariaDto>();
   protected readonly termo = termoAssinado();
@@ -113,7 +117,7 @@ export class IncluirPessoaDialogComponent {
     ),
   );
   protected readonly complemento = computed(
-    () => this.pedido().aviso() || textoDaEspera(this.consulta.espera()),
+    () => this.pedido().aviso() || textoDaEspera(this.consulta.espera() ?? this.esperaDaInclusao()),
   );
   protected readonly cpfDaConta = computed(() =>
     formatCpfProgressive(this.consulta.conta()?.cpf ?? ''),
@@ -194,8 +198,11 @@ export class IncluirPessoaDialogComponent {
   private async enviar(retido: RetidoDaPessoa): Promise<void> {
     const pedido = this.pedido();
     const portaria = this.portaria();
+    this.esperaDaInclusao.set(null);
     const aceito = await pedido.enviar(retido, retido.pedido, (contexto) =>
-      this.api.incluirPessoa(portaria, retido.pedido, contexto),
+      this.api
+        .incluirPessoa(portaria, retido.pedido, contexto)
+        .pipe(tap((resposta) => this.esperaDaInclusao.set(esperaDoLimite(resposta)))),
     );
     if (this.destroyRef.destroyed || this.pedido() !== pedido) return;
     if (aceito) this.concluir();
@@ -257,5 +264,6 @@ export class IncluirPessoaDialogComponent {
     email.reset();
     this.termo.limpar();
     this.consulta.limpar();
+    this.esperaDaInclusao.set(null);
   }
 }
