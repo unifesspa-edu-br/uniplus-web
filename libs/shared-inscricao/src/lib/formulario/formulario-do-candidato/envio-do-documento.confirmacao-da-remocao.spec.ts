@@ -23,7 +23,9 @@ describe('a confirmação antes de remover um arquivo', () => {
   });
 
   const montar = (avisoAntesDeRemover: string | null): void => {
-    ({ fixture, tela } = montarEnvio({ arquivos, remover, avisoAntesDeRemover }));
+    const nomesEscolhidos = signal<ReadonlyMap<string, string>>(new Map());
+    const envio = { arquivos, nomesEscolhidos, remover, avisoAntesDeRemover };
+    ({ fixture, tela } = montarEnvio(envio));
   };
   const clicar = async (seletor: string): Promise<void> => {
     const botao = tela.querySelector<HTMLButtonElement>(seletor);

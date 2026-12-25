@@ -87,6 +87,11 @@ export interface EnvioDeDocumentos {
    */
   readonly arquivos: Signal<readonly ArquivoEnviado[]>;
   /**
+   * O nome do arquivo que a pessoa escolheu, pelo id dele. Vive só na memória desta página: não vai à API,
+   * ao armazenamento do navegador nem a registro algum. Ao reabrir o formulário, vale o nome da API.
+   */
+  readonly nomesEscolhidos: Signal<ReadonlyMap<string, string>>;
+  /**
    * Quantas vezes o envio confirmou ou removeu um arquivo. Quem hospeda reavalia as exigências a cada
    * mudança, inclusive na remoção de um arquivo que veio da avaliação e nunca esteve em `arquivos`.
    */

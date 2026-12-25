@@ -36,6 +36,7 @@ describe('Bloco de documentos da inscrição — envio do arquivo exigido', () =
   describe('envio do arquivo exigido', () => {
     const ENVIO: EnvioDeDocumentos = {
       arquivos: signal([]),
+      nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
       mudancas: signal(0),
       ocupado: signal(false),
       oQueSeEnvia: 'a inscrição' as const,

@@ -79,6 +79,43 @@ describe('Envio dos documentos da inscrição', () => {
     });
   });
 
+  it('guarda o nome do arquivo escolhido pelo id dele, mesmo sem chegar a confirmar', async () => {
+    api.confirmarEnvioDeDocumento.mockReturnValue(of(errorResult(mockProblemDetails())));
+    const doProcesso = envio();
+
+    await doProcesso.enviar(ALVO, laudo, andamento);
+
+    expect([...doProcesso.nomesEscolhidos()]).toEqual([['arquivo-1', 'laudo.pdf']]);
+  });
+
+  it('o nome do arquivo não vai à API nem ao armazenamento do navegador', async () => {
+    const gravar = vi.spyOn(Storage.prototype, 'setItem');
+    const doProcesso = envio();
+
+    await doProcesso.enviar(ALVO, laudo, andamento);
+
+    // O corpo exato dos pedidos: nem o nome do arquivo nem o próprio arquivo vão neles.
+    expect(api.iniciarEnvioDeDocumento.mock.calls[0][1]).toStrictEqual({
+      exigenciaId: 'e1',
+      ocorrenciaId: null,
+      apresentacaoId: null,
+      tipoDeMidia: 'application/pdf',
+      tamanhoBytes: laudo.size,
+    });
+    expect(api.confirmarEnvioDeDocumento.mock.calls[0][2]).toStrictEqual({ etag: '"abc123"' });
+    expect(gravar).not.toHaveBeenCalled();
+    gravar.mockRestore();
+  });
+
+  it('esquece os nomes junto com o que foi enviado', async () => {
+    const doProcesso = envio();
+    await doProcesso.enviar(ALVO, laudo, andamento);
+
+    doProcesso.esquecerOQueFoiEnviado();
+
+    expect(doProcesso.nomesEscolhidos().size).toBe(0);
+  });
+
   it('inicia, envia os bytes à URL assinada e confirma, nesta ordem', async () => {
     const desfecho = await envio().enviar(ALVO, laudo, andamento);
 

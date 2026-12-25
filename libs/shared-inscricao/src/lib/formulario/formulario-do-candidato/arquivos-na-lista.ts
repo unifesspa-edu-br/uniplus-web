@@ -33,10 +33,15 @@ export function arquivosConfirmados(
   return [...doServidor.values()];
 }
 
+/** "Arquivo 2 (laudo.pdf)": o nome da API e, quando a página ainda o conhece, o do arquivo escolhido. */
+export function nomeNaLista(rotulo: string, escolhido: string | undefined): string {
+  return escolhido === undefined ? rotulo : `${rotulo} (${escolhido})`;
+}
+
 export function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
   return {
     id,
-    nome: NOME_DO_ARQUIVO_EM_ENVIO,
+    nome: nomeNaLista(NOME_DO_ARQUIVO_EM_ENVIO, arquivo.name),
     tamanhoBytes: arquivo.size,
     fase: 'iniciando',
     progresso: 0,

@@ -88,6 +88,9 @@ export function semRespostaOuErroDoServidor(status: number): boolean {
 export class EnvioDeArquivos implements EnvioDeDocumentos {
   private readonly confirmados = signal<readonly ArquivoEnviado[]>([]);
   readonly arquivos: Signal<readonly ArquivoEnviado[]> = this.confirmados.asReadonly();
+  /** Só em memória: o nome do arquivo pode trazer dado pessoal e não sai desta página. */
+  private readonly escolhidos = signal<ReadonlyMap<string, string>>(new Map());
+  readonly nomesEscolhidos: Signal<ReadonlyMap<string, string>> = this.escolhidos.asReadonly();
   private readonly contagemDeMudancas = signal(0);
   private readonly emAndamento = signal(0);
   private readonly contagemDeEncerradas = signal(0);
@@ -132,6 +135,7 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
 
   esquecerOQueFoiEnviado(): void {
     this.confirmados.set([]);
+    this.escolhidos.set(new Map());
     this.tentativas = new WeakMap();
     this.comandos.esquecerRemocoesInconclusivas();
   }
@@ -172,10 +176,15 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
   ): Promise<DesfechoDoEnvio | null> {
     const obtido = await this.destinoDoEnvio(tentativa, aoAndar);
     if ('recusa' in obtido) return obtido.recusa;
+    this.lembrarNome(obtido.destino.arquivoId, arquivo.name);
 
     const armazenado = await this.armazenar(obtido.destino, arquivo, aoAndar);
     tentativa.registrarArmazenamento(armazenado);
     return recusaDoArmazenamento(armazenado, this.explicar());
+  }
+
+  private lembrarNome(arquivoId: string, nome: string): void {
+    this.escolhidos.update((nomes) => new Map(nomes).set(arquivoId, nome));
   }
 
   private async armazenar(

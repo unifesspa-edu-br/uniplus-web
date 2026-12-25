@@ -15,15 +15,47 @@ describe('Envio de arquivo de documento exigido', () => {
     escolher = cenario.escolher.bind(cenario);
   });
 
-  it('envia o arquivo escolhido para a exigência e o mostra como enviado', async () => {
+  it('envia o arquivo escolhido para a exigência e o mostra com o nome que ele tem', async () => {
     const tela = montar();
 
     const laudo = arquivo('laudo.pdf');
     await escolher(laudo);
 
     expect(envio.enviar).toHaveBeenCalledWith(ALVO, laudo, expect.any(Function));
-    expect(tela.querySelector('.uni-uploader__item-name')?.textContent).toContain('Arquivo 1');
-    expect(tela.textContent).not.toContain('laudo.pdf');
+    expect(tela.querySelector('.uni-uploader__item-name')?.textContent).toBe(
+      'Arquivo 1 (laudo.pdf)',
+    );
+  });
+
+  it('Baixar e Remover dizem de qual arquivo são', async () => {
+    const tela = montar();
+
+    await escolher(arquivo('laudo.pdf'));
+
+    const acoes = [...tela.querySelectorAll('.uni-uploader__item-actions button')].map((botao) =>
+      botao.getAttribute('aria-label'),
+    );
+    expect(acoes).toEqual([
+      'Baixar Arquivo 1 (laudo.pdf) de Laudo médico',
+      'Remover Arquivo 1 (laudo.pdf) — Laudo médico',
+    ]);
+  });
+
+  it('o arquivo que falhou no envio é chamado pelo nome dele', async () => {
+    envio.enviar.mockResolvedValueOnce({ ok: false, mensagem: 'Falhou.', podeTentarDeNovo: true });
+    const tela = montar();
+
+    await escolher(arquivo('laudo.pdf'));
+
+    expect(tela.querySelector('.uni-uploader__item-name')?.textContent).toBe(
+      'Arquivo em envio (laudo.pdf)',
+    );
+  });
+
+  it('ao reabrir o formulário, o arquivo sem nome conhecido fica com o nome da API', () => {
+    const tela = montar({ arquivos: [CONFIRMADO] });
+
+    expect(tela.querySelector('.uni-uploader__item-name')?.textContent).toBe('Arquivo 1');
   });
 
   it('arquivo acima do tamanho da exigência: anuncia o erro ligado ao campo e não envia', async () => {
@@ -80,7 +112,9 @@ describe('Envio de arquivo de documento exigido', () => {
 
     const tela = montar();
 
-    expect(tela.querySelector('.uni-uploader__item-name')?.textContent).toContain('Arquivo 1');
+    expect(tela.querySelector('.uni-uploader__item-name')?.textContent).toBe(
+      'Arquivo 1 (laudo.pdf)',
+    );
   });
 
   it('arquivo retirado enquanto sobe é descartado quando o envio termina', async () => {
