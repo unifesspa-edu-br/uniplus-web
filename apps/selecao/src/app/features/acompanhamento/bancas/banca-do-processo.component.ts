@@ -130,6 +130,8 @@ export class BancaDoProcessoComponent {
   /** Destino da agenda das sessões; nulo quando a pessoa não a abre. */
   readonly destinoDasSessoes = input<readonly string[] | null>(null);
   readonly destinoDosRecursos = input<readonly string[] | null>(null);
+  /** A banca se mostra sem as ações da composição. */
+  readonly somenteConsulta = input(false);
 
   protected readonly textoNaoEncontrada = TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['nao_encontrada'];
   protected readonly composicao = inject(LeituraDaComposicao);
@@ -142,8 +144,8 @@ export class BancaDoProcessoComponent {
   protected readonly encerrando = signal<SubstituicaoNaBancaDto | null>(null);
   protected readonly revogando = signal<DesignacaoDaComposicaoDto | null>(null);
   private readonly permissoes = inject(PermissoesService);
-  protected readonly podeDesignar = computed(() =>
-    this.permissoes.temAlguma(PERMISSAO.selecao.bancasDesignar),
+  protected readonly podeDesignar = computed(
+    () => !this.somenteConsulta() && this.permissoes.temAlguma(PERMISSAO.selecao.bancasDesignar),
   );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

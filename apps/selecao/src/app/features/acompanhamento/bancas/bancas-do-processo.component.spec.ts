@@ -26,6 +26,7 @@ import {
   responderAnalises,
   rotaDasAnalises,
 } from './bancas.testing';
+import { bancasDoProcessoDeTeste } from './bancas-cadastradas.testing';
 
 const PODE_CONSULTAR = PERMISSAO.selecao.bancasConsultar;
 
@@ -66,7 +67,7 @@ describe('BancasDoProcessoComponent', () => {
         EnviosDasBancas,
         CAPACIDADES_DO_TESTE,
         provideRouter([]),
-        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
         {
@@ -90,10 +91,10 @@ describe('BancasDoProcessoComponent', () => {
   it('mostra as bancas por fase e por etapa, com o nome da fase, e não consulta nenhuma composição antes de abrir', async () => {
     await montar();
 
-    expect(texto()).toContain('Fase Homologação das inscrições');
-    expect(texto()).toContain('Etapa Análise de documentos da fase Homologação das inscrições');
-    expect(texto()).toContain('Unidade responsável: CEPS — Centro de Processos Seletivos');
+    expect(texto()).toContain('Banca de homologação das inscrições — Homologação das inscrições');
+    expect(texto()).toContain('Banca de análise documental — Homologação das inscrições');
     expect(texto()).toContain('Julga as categorias de documento: RENDA, ETNICO_RACIAL.');
+    expect(texto()).toContain('Unidade responsável: CEPS — Centro de Processos Seletivos');
     http.expectNone(() => true);
   });
 
@@ -267,7 +268,7 @@ describe('BancasDoProcessoComponent', () => {
     await assentar();
   });
 
-  it('põe a unidade responsável e as bancas num só corpo de cada quadro', async () => {
+  it('põe a unidade, as regras e as bancas num só corpo de cada quadro', async () => {
     await montar();
 
     const raiz = fixture.nativeElement as HTMLElement;
@@ -276,7 +277,8 @@ describe('BancasDoProcessoComponent', () => {
     );
     expect(quadros.length).toBeGreaterThan(0);
     expect(quadros.every((partes) => partes === 'panel-head,panel-body')).toBe(true);
-    expect(raiz.querySelector('.panel-body > .bancas__unidade')).toBeTruthy();
+    expect(raiz.querySelector('.panel-body > .analise__unidade')).toBeTruthy();
+    expect(raiz.querySelector('.panel-body > sel-regras-do-edital')).toBeTruthy();
     expect(raiz.querySelector('.panel-body > sel-banca-do-processo')).toBeTruthy();
     expect(raiz.querySelector('.panel-body .panel-body')).toBeNull();
   });

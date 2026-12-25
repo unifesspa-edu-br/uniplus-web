@@ -1,0 +1,50 @@
+<fieldset class="periodos" [attr.aria-describedby]="idBase + '-ajuda'">
+  <legend>Períodos de trabalho</legend>
+  <p class="field__hint" [id]="idBase + '-ajuda'">{{ textoDosPeriodos }}</p>
+  @for (periodo of periodos(); track periodo; let i = $index) {
+    <fieldset class="periodos__item">
+      <legend>Período {{ i + 1 }}</legend>
+      @if (organizadaEmChamadas()) {
+        @let erro = erroDaChamada(periodo);
+        <label class="field" [class.is-error]="erro !== ''">
+          <span class="field__label is-required">Número da chamada</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            class="input"
+            aria-required="true"
+            [formControl]="periodo.controls.chamada"
+            [attr.aria-invalid]="erro !== '' ? 'true' : null"
+            [attr.aria-describedby]="erro !== '' ? idBase + '-chamada-' + i : null"
+          />
+          @if (erro !== '') {
+            <span class="field__error" [id]="idBase + '-chamada-' + i">{{ erro }}</span>
+          }
+        </label>
+      }
+      <ui-campo-de-data-e-hora
+        rotulo="Início"
+        [controle]="periodo.controls.inicio"
+        [obrigatorio]="true"
+        [erro]="erroDoInicio(periodo)"
+      />
+      <ui-campo-de-data-e-hora
+        rotulo="Término"
+        [controle]="periodo.controls.termino"
+        [obrigatorio]="true"
+        [erro]="erroDoTermino(periodo)"
+      />
+      <button type="button" class="btn btn--tertiary periodos__botao" (click)="remover.emit(i)">
+        Remover período {{ i + 1 }}
+      </button>
+    </fieldset>
+  }
+  <button
+    type="button"
+    class="btn btn--secondary periodos__botao"
+    data-adicionar-periodo
+    (click)="adicionar.emit()"
+  >
+    Adicionar período
+  </button>
+</fieldset>

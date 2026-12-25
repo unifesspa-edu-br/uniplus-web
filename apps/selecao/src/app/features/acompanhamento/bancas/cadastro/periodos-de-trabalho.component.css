@@ -1,0 +1,23 @@
+.periodos,
+.periodos__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.periodos {
+  border: 0;
+  padding: 0;
+}
+
+.periodos__item {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.periodos__botao {
+  align-self: flex-start;
+}

@@ -29,17 +29,20 @@ import {
   assentar,
   clicar,
   escrever,
+  EMISSOR,
   provedoresDosDialogos,
   recusar,
   textoDe,
   LOCAL_DA_FASE,
 } from './dialogos.testing';
+import { bancasDoProcessoDeTeste } from './bancas-cadastradas.testing';
+import { enviar } from './bancas-do-processo.envio-incerto.testing';
 
 it('não conclui o diálogo novo quando a resposta chega depois do descarte', async () => {
   const estado = signal('carregada');
   TestBed.configureTestingModule({
     providers: [
-      ...provedoresDosDialogos(),
+      ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
     ],
   });
@@ -56,6 +59,7 @@ it('não conclui o diálogo novo quando a resposta chega depois do descarte', as
       portaria: null,
     }),
   ]);
+  await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
@@ -74,6 +78,7 @@ it('não conclui o diálogo novo quando a resposta chega depois do descarte', as
   estado.set('carregada');
   responderAnalises(http);
   await assentar(fixture);
+  await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
@@ -91,7 +96,7 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
   const estado = signal('carregada');
   TestBed.configureTestingModule({
     providers: [
-      ...provedoresDosDialogos(),
+      ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
     ],
   });
@@ -116,6 +121,7 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
   );
   const leitura = `${ROTA_DA_BANCA_DA_FASE}/composicao`;
   const rota = `${ROTA_DA_BANCA_DA_FASE}/substituicoes/s1/antecipacao-do-fim`;
+  await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(leitura).flush(dados);
   await assentar(fixture);
@@ -130,6 +136,7 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
   await assentar(fixture);
   estado.set('carregada');
   responderAnalises(http);
+  await assentar(fixture);
   await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(leitura).flush(dados);
@@ -153,7 +160,7 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
 it('ignora a resposta anterior ao trocar o processo com o diálogo montado', async () => {
   TestBed.configureTestingModule({
     providers: [
-      ...provedoresDosDialogos(),
+      ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true },
@@ -188,6 +195,7 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
       portaria: null,
     }),
   ]);
+  await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
@@ -205,6 +213,8 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
   fixture.componentRef.setInput('processo', outro);
   responderAnalises(http, outro.id);
   await assentar(fixture);
+  // As bancas do outro processo são consultadas: a janela do anterior sai da tela com as dele.
+  expect(fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent))).toBeNull();
   resposta.next(apiOk(undefined, 204, new HttpHeaders()));
   resposta.complete();
   await assentar(fixture);
@@ -218,9 +228,7 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
   await clicar(fixture, 'Confirmar composição');
   elemento = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
   await escrever(fixture, 'Número da portaria', 'Portaria 13/2027');
-  Array.from((elemento.nativeElement as HTMLElement).querySelectorAll('button'))
-    .find((botao) => botao.textContent?.includes('Confirmar composição'))
-    ?.click();
+  enviar(fixture, 'sel-confirmar-composicao-dialog', 'Confirmar composição');
   const novo = http.expectOne(
     (pedido) =>
       pedido.url.includes('outro-processo') && pedido.url.endsWith('/designacoes/confirmacao'),

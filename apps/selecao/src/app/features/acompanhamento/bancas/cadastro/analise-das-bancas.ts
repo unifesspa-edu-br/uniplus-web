@@ -1,20 +1,33 @@
 import type { BancaDoProcesso } from '../bancas-do-processo';
+import type { BancaParaAlterar } from './banca-para-alterar';
 import type { RegraDoEdital } from './descricao-das-regras';
 
 /** Uma banca de uma análise, como o cadastro da unidade a mostra. */
 export interface BancaDaAnalise {
   /** O nome da banca e o lugar em que a composição dela se consulta. */
   readonly identificacao: BancaDoProcesso;
-  readonly localDeTrabalho: string;
-  readonly horarioDeTrabalho: string | null;
+  /** O que a janela de alteração abre: o cadastro e a revisão lida. */
+  readonly cadastro: BancaParaAlterar;
+  /** O local próprio da banca ou, sem ele, o do edital, identificado como tal. */
+  readonly local: string;
+  /** Uma frase por período de trabalho; vazia quando não foi informado. */
+  readonly horarios: readonly string[];
   readonly situacao: string;
+  /** A banca encerrada continua na lista e não aceita mudança. */
+  readonly encerrada: boolean;
 }
 
 /** Uma análise do processo, com as regras do edital e as bancas que a fazem. */
 export interface AnaliseDasBancas {
-  readonly nome: string;
-  /** A unidade que cuida das bancas desta análise. */
-  readonly unidade: string | null;
+  /** O da banca que o edital declara: é ele que identifica a análise. */
+  readonly bancaDeclaradaId: string;
+  readonly etapaId: string | null;
+  readonly titulo: string;
+  /** Vazia quando a banca do edital não foi achada no processo publicado. */
   readonly regras: readonly RegraDoEdital[];
   readonly bancas: readonly BancaDaAnalise[];
+  readonly podeAlterar: boolean;
+  readonly unidade: string;
+  readonly aceitaOutraBanca: boolean;
+  readonly faltaSegundaBanca: boolean;
 }

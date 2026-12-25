@@ -11,11 +11,6 @@
   color: var(--text-secondary);
 }
 
-.bancas__unidade {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
 .bancas__conteudo {
   display: flex;
   flex-direction: column;

@@ -19,6 +19,7 @@ import {
   acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
 
+import { relerQuandoAsBancasMudarem } from '../mudancas-nas-bancas';
 import {
   AnaliseDaDistribuicaoComponent,
   distribuiPessoas,
@@ -71,6 +72,13 @@ export class DistribuicaoDaFaseComponent {
   protected readonly analises = computed(() =>
     this.naTela((this.recurso.data()?.analises ?? []).filter(distribuiPessoas)),
   );
+
+  constructor() {
+    relerQuandoAsBancasMudarem(
+      () => this.fase().faseId,
+      () => this.recurso.reler(),
+    );
+  }
 
   private naTela(analises: readonly AnaliseComModo[]): readonly AnaliseNaTela[] {
     return analises.map((analise) => ({

@@ -34,6 +34,7 @@ import {
 } from '../bancas/dialogos.testing';
 import { EnviosDasBancas } from '../bancas/envios-das-bancas';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
+import { bancasDoProcessoDeTeste } from '../bancas/bancas-cadastradas.testing';
 
 it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => {
   TestBed.configureTestingModule({
@@ -41,7 +42,7 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
       provideRouter([
         { path: 'acompanhamento/processos/:id', component: AcompanhamentoDoProcessoPage },
       ]),
-      provideHttpClient(withInterceptors([apiResultInterceptor])),
+      provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
       {
@@ -105,7 +106,7 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
       provideRouter([
         { path: 'acompanhamento/processos/:id', component: AcompanhamentoDoProcessoPage },
       ]),
-      provideHttpClient(withInterceptors([apiResultInterceptor])),
+      provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
       {

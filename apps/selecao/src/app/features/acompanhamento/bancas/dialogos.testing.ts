@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, type HttpInterceptorFn } from '@angular/common/http';
 import { provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { HttpTestingController } from '@angular/common/http/testing';
@@ -46,11 +46,12 @@ const SEM_ACEITE_DE_TERMO = { solicitar: () => undefined, aceitesRegistrados: si
 /** O que os diálogos da composição precisam do ambiente: a API simulada e a conta de quem designa. */
 export function provedoresDosDialogos(
   emissor: string | null = EMISSOR,
+  interceptores: readonly HttpInterceptorFn[] = [],
 ): (Provider | EnvironmentProviders)[] {
   return [
     EnviosDasBancas,
     CAPACIDADES_DO_TESTE,
-    provideHttpClient(withInterceptors([apiResultInterceptor])),
+    provideHttpClient(withInterceptors([apiResultInterceptor, ...interceptores])),
     provideHttpClientTesting(),
     { provide: SELECAO_BASE_PATH, useValue: '' },
     { provide: AceitesPendentes, useValue: SEM_ACEITE_DE_TERMO },

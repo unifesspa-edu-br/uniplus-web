@@ -1,0 +1,68 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  [heading]="titulo()"
+  [operacaoEmCurso]="envio().enviando() ? 'Aguarde a gravação da banca terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="complemento()"
+    />
+    @if (envio().incerta()) {
+      <p class="field__hint" [id]="idDoCorpo + '-sem-resposta'">{{ textoSemResposta }}</p>
+    }
+    <fieldset
+      class="banca-dialog__campos"
+      [disabled]="envio().enviando() || envio().incerta()"
+      [attr.aria-describedby]="envio().incerta() ? idDoCorpo + '-sem-resposta' : null"
+    >
+      <legend class="sr-only">Dados da banca</legend>
+      <ui-text-input
+        fieldLabel="Nome"
+        [hint]="ajudaDoNome"
+        [isRequired]="true"
+        [formControl]="formulario.controls.nome"
+        [invalid]="erroDoNome() !== ''"
+        [errorMessage]="erroDoNome()"
+      />
+      <ui-text-input
+        fieldLabel="Local de trabalho"
+        [hint]="ajudaDoLocal"
+        [formControl]="formulario.controls.local"
+        [invalid]="erroDoLocal() !== ''"
+        [errorMessage]="erroDoLocal()"
+      />
+      <sel-periodos-de-trabalho
+        [periodos]="periodos()"
+        [organizadaEmChamadas]="organizadaEmChamadas()"
+        [conferido]="conferido()"
+        (adicionar)="adicionarPeriodo()"
+        (remover)="removerPeriodo($event)"
+      />
+    </fieldset>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      (click)="confirmar()"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ acao() }}
+    </button>
+  </ng-container>
+</ui-dialog>

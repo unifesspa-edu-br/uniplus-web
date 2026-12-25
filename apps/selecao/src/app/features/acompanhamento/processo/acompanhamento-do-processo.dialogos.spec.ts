@@ -31,6 +31,7 @@ import {
   leitura,
 } from '../bancas/bancas-do-processo.envio-incerto.testing';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
+import { bancasDoProcessoDeTeste } from '../bancas/bancas-cadastradas.testing';
 
 const base = '/acompanhamento/processos/';
 const outro = '01960000-0000-7000-0000-000000000b01';
@@ -41,7 +42,7 @@ async function montar(): Promise<{ harness: RouterTestingHarness; http: HttpTest
       provideRouter([
         { path: 'acompanhamento/processos/:id', component: AcompanhamentoDoProcessoPage },
       ]),
-      provideHttpClient(withInterceptors([apiResultInterceptor])),
+      provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
       {
