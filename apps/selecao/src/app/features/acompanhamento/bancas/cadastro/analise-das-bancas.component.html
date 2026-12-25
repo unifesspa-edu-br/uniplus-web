@@ -50,6 +50,12 @@
         </button>
       }
     }
+    <sel-lista-da-analise
+      [lista]="analise().lista"
+      [titulo]="analise().titulo"
+      [podeAlterar]="analise().podeAlterar"
+      (escolher)="escolherLista.emit()"
+    />
     @if (analise().faltaSegundaBanca) {
       <ui-alert variant="warning" [dynamic]="false">{{ textoDeUmaSoBanca }}</ui-alert>
     }
@@ -60,7 +66,9 @@
         [somenteConsulta]="banca.encerrada || !analise().podeAlterar"
         [destinoDasSessoes]="destinosDasSessoes().get(banca.identificacao.local.bancaId) ?? null"
         [destinoDosRecursos]="
-          destinosDosRecursos().get(banca.identificacao.local.faseId + '/' + banca.identificacao.local.bancaId) ?? null
+          destinosDosRecursos().get(
+            banca.identificacao.local.faseId + '/' + banca.identificacao.local.bancaId
+          ) ?? null
         "
         [attr.data-banca]="banca.identificacao.local.bancaId"
       >

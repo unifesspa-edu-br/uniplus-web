@@ -38,6 +38,7 @@
     [destinosDosRecursos]="destinosDosRecursos()"
     (cadastrar)="abrirCadastro(analise)"
     (definirEntrevista)="abrirEntrevista(analise)"
+    (escolherLista)="abrirEscolhaDeLista(analise)"
     (alterar)="abrirCadastro(analise, $event)"
     (encerrar)="abrirEncerramento($event)"
   />
@@ -62,6 +63,16 @@
     [atual]="alvo"
     [revisao]="alvo.revisao"
     [(aberto)]="entrevistaAberta"
+    (atualizar)="avisarMudanca()"
+  />
+}
+@if (escolhaDeLista(); as alvo) {
+  <sel-escolher-lista-dialog
+    [analise]="alvo.analise"
+    [nomeDaAnalise]="alvo.nomeDaAnalise"
+    [haListaEmVigor]="alvo.haListaEmVigor"
+    [revisao]="alvo.revisao"
+    [(aberto)]="escolhaDeListaAberta"
     (atualizar)="avisarMudanca()"
   />
 }

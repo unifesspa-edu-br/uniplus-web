@@ -41,7 +41,7 @@ describe('BancasDoProcessoComponent', () => {
   const botaoDaBanca = (nome: string): HTMLButtonElement =>
     Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
-    ).find((botao) => botao.textContent?.includes(nome)) as HTMLButtonElement;
+    ).find((botao) => botao.textContent?.trim().startsWith(nome)) as HTMLButtonElement;
 
   const assentar = async (): Promise<void> => {
     await fixture.whenStable();

@@ -42,6 +42,16 @@ export type RetidoDosParametros = {
   readonly revisao: string;
 };
 
+export type RetidoDaLista = {
+  /** A lista como foi mostrada: na repetição ela pode já não estar entre as ativas. */
+  readonly lista: {
+    readonly id: string;
+    readonly nome: string;
+    readonly itens: readonly { readonly chave: string; readonly texto: string }[];
+  };
+  readonly revisao: string;
+};
+
 export function identificacaoDaConfirmacao(retido: RetidoDaConfirmacao): string {
   return `portaria ${retido.pedido.numeroDaPortaria}`;
 }
@@ -77,6 +87,8 @@ export class PedidosDaBanca {
   readonly entrevista = new PedidoIncerto(
     ({ pedido }: RetidoDosParametros) => `duração de ${pedido.duracaoEmMinutos} minutos`,
   );
+  /** Lista de conferência da análise desta banca, que é a que o edital declara. */
+  readonly listaDeConferencia = new PedidoIncerto(({ lista }: RetidoDaLista) => lista.nome);
   private readonly revogacoes = new Map<string, PedidoIncerto<RetidoDaRevogacao>>();
   private readonly antecipacoes = new Map<string, EnvioDoComando>();
 
@@ -100,6 +112,7 @@ export class PedidosDaBanca {
     this.alteracao.descartar();
     this.encerramento.descartar();
     this.entrevista.descartar();
+    this.listaDeConferencia.descartar();
     this.revogacoes.forEach((pedido) => pedido.descartar());
     this.antecipacoes.forEach((envio) => envio.recomecar());
   }

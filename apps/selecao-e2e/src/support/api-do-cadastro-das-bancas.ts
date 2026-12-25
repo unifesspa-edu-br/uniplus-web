@@ -45,7 +45,16 @@ const BANCA_DA_MANHA = {
   ],
 };
 
+/** A única lista ativa do cadastro. */
+export const LISTA_ATIVA = {
+  id: '01a0d640-0000-7000-8000-00000000c001',
+  codigo: 'HETERO',
+  nome: 'Conferência da heteroidentificação',
+  itens: [{ chave: 'fotografia', texto: 'A fotografia permite identificar a pessoa' }],
+};
+
 const ANALISE = analiseComBancas(ID_DA_BANCA_DECLARADA, {
+  avisoDaListaDeConferencia: 'Análise sem lista de conferência',
   rotulo: 'Banca de heteroidentificação',
   temEntrevista: true,
   faltaSegundaBanca: true,
@@ -86,6 +95,7 @@ async function mockar(page: Page, servidor: ServidorDoCadastro): Promise<void> {
   await responder(page, new RegExp(`${processo}$`), semConfiguracao, CABECALHOS);
   await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
   await responderAnalisesDaFase(page, () => [ANALISE], CABECALHOS);
+  await responder(page, /\/admin\/listas-de-conferencia\?/, [LISTA_ATIVA], CABECALHOS);
   await page.route(/\/fases\/[^/]+\/bancas\/[^?]+$/, (route) => gravar(route, servidor));
 }
 

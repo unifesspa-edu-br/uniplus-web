@@ -1,3 +1,4 @@
+import type { ListaDeConferenciaDaAnaliseDto } from '@uniplus/shared-data/selecao';
 import type { BancaDoProcesso } from '../bancas-do-processo';
 import type { PeriodoDoCronograma } from './periodo-do-cronograma';
 import type { ParametrosEmVigor } from './formulario-dos-parametros';
@@ -24,6 +25,15 @@ export interface EntrevistaDaAnalise extends ParametrosEmVigor {
   readonly revisao: string;
 }
 
+export interface ListaDaAnalise {
+  /** Nula quando não há uma lista para a análise toda; o `aviso` diz por quê. */
+  readonly emVigor: ListaDeConferenciaDaAnaliseDto | null;
+  readonly aviso: string | null;
+  readonly julgaRecurso: boolean;
+  /** A revisão da escolha, já com as aspas. */
+  readonly revisao: string;
+}
+
 /** Uma análise do processo, com as regras do edital e as bancas que a fazem. */
 export interface AnaliseDasBancas {
   /** O da banca que o edital declara: é ele que identifica a análise. */
@@ -37,6 +47,7 @@ export interface AnaliseDasBancas {
   readonly organizadaEmChamadas: boolean;
   /** Nula na análise sem entrevista. */
   readonly entrevista: EntrevistaDaAnalise | null;
+  readonly lista: ListaDaAnalise;
   readonly unidade: string;
   readonly periodo: PeriodoDoCronograma;
   readonly aceitaOutraBanca: boolean;

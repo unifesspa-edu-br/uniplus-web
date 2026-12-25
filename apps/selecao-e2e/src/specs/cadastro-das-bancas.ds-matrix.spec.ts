@@ -3,6 +3,7 @@ import {
   abrirOCadastro,
   botaoDoPainel,
   janela,
+  LISTA_ATIVA,
   painelDasBancas,
 } from '../support/api-do-cadastro-das-bancas';
 import { conferirAcessibilidadeDaTela } from '../support/passo-das-bancas';
@@ -71,6 +72,27 @@ test.describe('Cadastro das bancas pela unidade — matriz DS @ds', () => {
     });
   });
 
+  test('a análise sem lista avisa, e a escolha mostra os itens antes de gravar', async ({
+    page,
+  }) => {
+    const servidor = await abrirOCadastro(page);
+    await expect(painelDasBancas(page)).toContainText('Análise sem lista de conferência');
+    const dialogo = await abrirAEscolhaDaLista(page);
+
+    await dialogo
+      .getByRole('combobox', { name: /Lista de conferência/ })
+      .selectOption(LISTA_ATIVA.id);
+    await expect(dialogo).toContainText(LISTA_ATIVA.itens[0].texto);
+    await conferirAcessibilidadeDaTela(page);
+    await dialogo.getByRole('button', { name: 'Confirmar' }).click();
+
+    await expect(dialogo).toBeHidden();
+    expect(servidor.gravacoes).toMatchObject([
+      { metodo: 'PUT', corpo: { listaDeConferenciaId: LISTA_ATIVA.id } },
+    ]);
+    expect(servidor.gravacoes[0].destino).toMatch(/\/lista-de-conferencia$/);
+  });
+
   test('encerrar a banca pede confirmação e leva o foco ao título dela', async ({ page }) => {
     const servidor = await abrirOCadastro(page);
     await botaoDoPainel(page, /^Encerrar banca/).press('Enter');
@@ -82,6 +104,20 @@ test.describe('Cadastro das bancas pela unidade — matriz DS @ds', () => {
     expect(servidor.gravacoes[0].destino).toMatch(/\/encerramento$/);
   });
 });
+
+/** Abre pelo teclado e confere que o Escape devolve o foco a quem abriu. */
+async function abrirAEscolhaDaLista(page: Page): Promise<Locator> {
+  const abrir = botaoDoPainel(page, /^Escolher lista/);
+  const dialogo = janela(page, /^Escolher lista/);
+  await abrir.press('Enter');
+  // Um Escape antes de a janela abrir não fecha nada.
+  await expect(dialogo).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+  await expect(abrir).toBeFocused();
+  await abrir.press('Enter');
+  return dialogo;
+}
 
 /** O Tab leva de um campo ao seguinte, na ordem em que são lidos. */
 async function preencherEmSequencia(

@@ -1,0 +1,83 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  [heading]="(haListaEmVigor() ? 'Trocar' : 'Escolher') + ' lista — ' + nomeDaAnalise()"
+  [operacaoEmCurso]="envio().enviando() ? 'Aguarde a gravação terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="complemento()"
+    />
+    @if (envio().incerta()) {
+      <p class="field__hint">{{ textoSemResposta }}</p>
+    }
+    <p>
+      Todas as bancas desta análise passam a usar a lista escolhida. O que já foi marcado não muda.
+      Quem estiver com uma análise aberta terá de recarregar a página e responder aos itens novos.
+    </p>
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar as listas de conferência"
+      [leitura]="leitura"
+    />
+    @if (semCatalogoAtual()) {
+      <p role="status" [id]="idDoCorpo + '-catalogo'">
+        @if (ativas.pendente()) {
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          Carregando as listas de conferência…
+        } @else {
+          Sem as listas atualizadas, não é possível confirmar.
+        }
+      </p>
+    } @else if (!ativas.comErro() && opcoes().length === 0) {
+      <p role="status">Não há lista de conferência ativa no cadastro.</p>
+    }
+    <ui-select
+      fieldLabel="Lista de conferência"
+      placeholderText="Escolha a lista"
+      [isRequired]="true"
+      [choices]="opcoes()"
+      [formControl]="escolha"
+      [invalid]="erro() !== ''"
+      [errorMessage]="erro()"
+    />
+    <p class="sr-only" role="status">{{ anuncioDaPrevia() }}</p>
+    @if (previa(); as lista) {
+      <h3>Itens de {{ lista.nome }}</h3>
+      <ol>
+        @for (item of lista.itens; track item.chave) {
+          <li>{{ item.texto }}</li>
+        }
+      </ol>
+    }
+    @if (condicionada()) {
+      <p class="field__error" role="status" [id]="idDoCorpo + '-condicao'">
+        Esta lista tem item que só se aplica a parte das pessoas, e a análise ainda não faz essa
+        separação. Escolha outra lista.
+      </p>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : impedimento()"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      (click)="confirmar()"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedido().retido() ? 'Repetir envio' : 'Confirmar' }}
+    </button>
+  </ng-container>
+</ui-dialog>

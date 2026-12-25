@@ -45,6 +45,7 @@ export const ANALISE: AnaliseDasBancas = {
   periodo: { inicio: null, fim: null },
   aceitaOutraBanca: true,
   entrevista: null,
+  lista: { emVigor: null, aviso: null, julgaRecurso: false, revisao: '"0"' },
   faltaSegundaBanca: false,
 };
 

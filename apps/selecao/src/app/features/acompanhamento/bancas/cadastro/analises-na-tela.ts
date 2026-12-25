@@ -90,6 +90,15 @@ function entrevistaDa(analise: AnaliseComBancasDto): AnaliseDasBancas['entrevist
   };
 }
 
+function listaDa(analise: AnaliseComBancasDto): AnaliseDasBancas['lista'] {
+  return {
+    emVigor: analise.listaDeConferencia ?? null,
+    aviso: analise.avisoDaListaDeConferencia ?? null,
+    julgaRecurso: analise.julgaRecurso,
+    revisao: analise.etagDaListaDeConferencia,
+  };
+}
+
 function periodoDa(analise: AnaliseComBancasDto): PeriodoDoCronograma {
   return { inicio: analise.inicioDoPeriodo, fim: analise.fimDoPeriodo };
 }
@@ -102,6 +111,11 @@ function situar(analise: AnaliseComBancasDto, fase: LocalDaFase): AnaliseSituada
   const local = { ...fase, etapaId: analise.etapaId };
   const { rotulo, categorias: recorte } = analise;
   return { rotulo, local, recorte, periodo: periodoDa(analise) };
+}
+
+/** O que a unidade define para a análise inteira, e não para cada banca. */
+function definidoPelaUnidade(analise: AnaliseComBancasDto) {
+  return { entrevista: entrevistaDa(analise), lista: listaDa(analise) };
 }
 
 /** O que o painel precisa para pedir uma mudança na análise. */
@@ -126,7 +140,7 @@ function analiseNaTela(
     periodo: situada.periodo,
     regras: regrasDoEdital(analise, nomesDosAtos),
     bancas: bancasNaTela(analise, situada),
-    entrevista: entrevistaDa(analise),
+    ...definidoPelaUnidade(analise),
     ...situacaoDa(analise),
   };
 }
