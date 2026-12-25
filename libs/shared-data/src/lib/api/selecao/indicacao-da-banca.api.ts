@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import {
   ApiResult,
   comRecusaDePermissaoTratadaNaChamada,
+  comTotalNaPrimeiraPagina,
   janelaDaPagina,
   withVendorMime,
   type JanelaDaPagina,
@@ -40,7 +41,7 @@ export class IndicacaoDaBancaApi {
     const daFase = ['fases', faseId, DA_RELACAO, 'consulta'];
     const url = rotasDoProcesso(this.basePath).doProcesso(processoId, ...daFase);
     return this.http.post<ApiResult<readonly ConvocacaoDaAnaliseDto[]>>(url, consulta, {
-      params: params.has('cursor') ? params : params.set('include_total', true),
+      params: comTotalNaPrimeiraPagina(params),
       context: withVendorMime('convocacao-da-analise', 1, comRecusaDePermissaoTratadaNaChamada()),
     });
   }

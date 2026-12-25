@@ -1,6 +1,11 @@
 import { HttpParams } from '@angular/common/http';
 import { describe, expect, it } from 'vitest';
-import { comBusca, comOrdenacaoDaPrimeiraPagina, janelaDaPagina } from './parametros-de-listagem';
+import {
+  comBusca,
+  comOrdenacaoDaPrimeiraPagina,
+  comTotalNaPrimeiraPagina,
+  janelaDaPagina,
+} from './parametros-de-listagem';
 
 describe('janelaDaPagina', () => {
   it('com cursor, segue a página pedida e não envia limit', () => {
@@ -73,5 +78,15 @@ describe('comOrdenacaoDaPrimeiraPagina', () => {
 
   it.each([undefined, '', '  '])('não envia sort quando a ordenação é %j', (ordenacao) => {
     expect(comOrdenacaoDaPrimeiraPagina(new HttpParams(), ordenacao).has('sort')).toBe(false);
+  });
+});
+
+describe('comTotalNaPrimeiraPagina', () => {
+  it('pede o total sem cursor e não o pede ao seguir um cursor', () => {
+    const primeira = janelaDaPagina(new HttpParams(), {});
+    const seguinte = janelaDaPagina(new HttpParams(), { cursor: 'abc' });
+
+    expect(comTotalNaPrimeiraPagina(primeira).get('include_total')).toBe('true');
+    expect(comTotalNaPrimeiraPagina(seguinte).has('include_total')).toBe(false);
   });
 });

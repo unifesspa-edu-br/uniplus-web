@@ -1,5 +1,6 @@
 import type { HttpParams, HttpResourceRequest } from '@angular/common/http';
 import {
+  comTotalNaPrimeiraPagina,
   janelaDaPagina,
   paramsDosFiltros,
   withVendorMime,
@@ -32,7 +33,7 @@ export function pessoasDoCalculoRequest(
   const params = janelaDaPagina(filtros(consulta), pagina);
   return {
     url: rota(basePath, consulta),
-    params: params.has('cursor') ? params : params.set('include_total', true),
+    params: comTotalNaPrimeiraPagina(params),
     context: withVendorMime('pessoa-do-calculo-da-classificacao', 1),
   };
 }
