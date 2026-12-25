@@ -108,7 +108,7 @@ describe('PessoasDaPortariaComponent', () => {
 
     const pedido = http.expectOne(`${ROTA_DA_PESSOA}/termo`);
     expect(pedido.request.method).toBe('PUT');
-    expect(pedido.request.body).toEqual({ id: ENVIO_DO_TERMO.termoId, etag: '"abc"' });
+    expect(pedido.request.body).toEqual({ id: ENVIO_DO_TERMO.termoId, eTag: '"abc"' });
     pedido.flush(null, { status: 204, statusText: 'No Content' });
     await new Promise((resolver) => setTimeout(resolver, 0));
     fixture.detectChanges();

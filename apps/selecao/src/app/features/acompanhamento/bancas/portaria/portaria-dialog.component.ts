@@ -20,7 +20,7 @@ import {
   SELECAO_BASE_PATH,
   type LocalDaPortaria,
   type PedidoDePortaria,
-  type PortariaDto,
+  type PortariaSemContagemDto,
 } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
@@ -85,7 +85,7 @@ export class PortariaDialogComponent {
   readonly processoId = input.required<string>();
   readonly faseIds = input.required<readonly string[]>();
   /** A portaria a corrigir; `null` cadastra outra. */
-  readonly portaria = input<PortariaDto | null>(null);
+  readonly portaria = input<PortariaSemContagemDto | null>(null);
   readonly aberto = model(false);
   readonly atualizar = output<void>();
 
@@ -111,7 +111,7 @@ export class PortariaDialogComponent {
   );
   protected readonly conferido = signal(false);
   /** A portaria que preencheu a janela na correção; `null` no cadastro e até ser lida. */
-  protected readonly atual = signal<PortariaDto | null>(null);
+  protected readonly atual = signal<PortariaSemContagemDto | null>(null);
   protected readonly leitura = signal<'lendo' | 'falhou' | 'lida'>('lida');
   private revisao = '';
   private readonly ordem = new LeiturasEmOrdem();
@@ -248,7 +248,7 @@ export class PortariaDialogComponent {
     this.leitura.set(lida === null ? 'falhou' : 'lida');
   }
 
-  private partirDe(portaria: PortariaDto, revisao: string): void {
+  private partirDe(portaria: PortariaSemContagemDto, revisao: string): void {
     this.revisao = revisao;
     this.atual.set(portaria);
     this.preencher({

@@ -108,7 +108,7 @@ describe('IncluirPessoaDialogComponent', () => {
       cpf: CPF_FICTICIO,
       telefone: '94999990000',
       email: 'fernanda@exemplo.test',
-      termo: { id: ENVIO_DO_TERMO.termoId, etag: '"abc"' },
+      termo: { id: ENVIO_DO_TERMO.termoId, eTag: '"abc"' },
     });
     pedido.flush({ id: 'pessoa-1', nome: 'Fernanda Teste' });
     await assentar(fixture);
