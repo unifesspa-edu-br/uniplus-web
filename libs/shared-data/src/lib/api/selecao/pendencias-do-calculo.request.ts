@@ -1,5 +1,10 @@
 import { HttpParams, type HttpResourceRequest } from '@angular/common/http';
-import { janelaDaPagina, withVendorMime, type JanelaDaPagina } from '@uniplus/shared-core/http';
+import {
+  comTotalNaPrimeiraPagina,
+  janelaDaPagina,
+  withVendorMime,
+  type JanelaDaPagina,
+} from '@uniplus/shared-core/http';
 
 import type { ItemDaClassificacao } from './calculos-da-classificacao.contrato';
 import { rotaDosCalculos } from './calculos-da-classificacao.request';
@@ -22,7 +27,7 @@ export function pendenciasDoCalculoRequest(
   const params = janelaDaPagina(new HttpParams().set('causa', consulta.causa), pagina);
   return {
     url: rotaDosCalculos(basePath, consulta, 'pendencias'),
-    params: params.has('cursor') ? params : params.set('include_total', true),
+    params: comTotalNaPrimeiraPagina(params),
     context: withVendorMime('pendencia-do-calculo-da-classificacao', 1),
   };
 }

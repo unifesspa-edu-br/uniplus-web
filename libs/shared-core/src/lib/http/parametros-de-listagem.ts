@@ -58,3 +58,11 @@ export function comOrdenacaoDaPrimeiraPagina(
   const sort = ordenacao?.trim();
   return sort && !params.has('cursor') ? params.set('sort', sort) : params;
 }
+
+/**
+ * Pede o total só na primeira página, a que não leva cursor: a contagem percorre a listagem inteira.
+ * Vale depois de `janelaDaPagina`, que decide se há cursor.
+ */
+export function comTotalNaPrimeiraPagina(params: HttpParams): HttpParams {
+  return params.has('cursor') ? params : params.set('include_total', true);
+}

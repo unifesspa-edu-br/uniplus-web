@@ -23,6 +23,7 @@ export {
   LIMITE_PADRAO_DA_LISTAGEM,
   comBusca,
   comOrdenacaoDaPrimeiraPagina,
+  comTotalNaPrimeiraPagina,
   janelaDaPagina,
   paramsDosFiltros,
 } from './parametros-de-listagem';

@@ -5,6 +5,7 @@ import {
   ApiResult,
   JanelaDaPagina,
   RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
+  comTotalNaPrimeiraPagina,
   janelaDaPagina,
   withVendorMime,
 } from '@uniplus/shared-core/http';
@@ -52,7 +53,7 @@ export function inscricoesAindaSemLinhaRequest(
   const params = janelaDaPagina(new HttpParams(), janela);
   return {
     url: `${rota(basePath, escopo.processoId, escopo.etapaId, escopo.edicao)}/inscricoes-ainda-sem-linha`,
-    params: params.has('cursor') ? params : params.set('include_total', true),
+    params: comTotalNaPrimeiraPagina(params),
     context: withVendorMime('inscricao-ainda-sem-linha-do-enem', 1),
   };
 }
