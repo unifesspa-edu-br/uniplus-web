@@ -36,6 +36,7 @@ import { FotosDoParecerComponent } from './fotos-do-parecer.component';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import {
   PreenchimentoDoParecerFinal,
+  levaItensDoEdital,
   parecerDoRegistro,
   pedidoDoParecer,
   podeRegistrarAgora,
@@ -147,10 +148,11 @@ export class FormularioDoParecerFinalComponent {
   protected readonly travado = computed(
     () => this.atos.parecer.enviando() || this.atos.parecer.semConfirmacao() !== null,
   );
+  protected readonly levaItens = computed(() => levaItensDoEdital(this.leitura.votacao()));
   private readonly problemas = computed(() =>
     problemasDoParecer(this.emTela(), {
       motivos: new Set(this.motivosDoSentido().map((motivo) => motivo.motivoDeDecisaoId)),
-      itemRecusado: this.itemRecusado(),
+      itemRecusado: this.levaItens() && this.itemRecusado(),
     }),
   );
   protected readonly erros = computed(() => {
@@ -229,8 +231,8 @@ export class FormularioDoParecerFinalComponent {
   private comandoMontado(): ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto> | null {
     this.tentou.set(true);
     const doComando = cadastroDoComando(this.leituraDoCadastro);
-    const numero = this.leitura.votacao()?.numeroDaVotacao;
-    if (!doComando || numero === undefined || this.resumo().length > 0) return null;
-    return { ...doComando, pedido: pedidoDoParecer(this.emTela(), numero) };
+    const votacao = this.leitura.votacao();
+    if (!doComando || !votacao || this.resumo().length > 0) return null;
+    return { ...doComando, pedido: pedidoDoParecer(this.emTela(), votacao) };
   }
 }

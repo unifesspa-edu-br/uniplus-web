@@ -59,6 +59,16 @@ export const APURADA: VotacaoDto = {
   },
 };
 
+export const APURADA_FAVORAVEL: VotacaoDto = {
+  ...APURADA,
+  apuracao: {
+    sentido: { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
+    formaDoResultado: { codigo: FormaDoResultadoCodigo.MAIORIA, rotulo: 'Maioria' },
+    favoraveis: 2,
+    desfavoraveis: 0,
+  },
+};
+
 /** Como a presidência e o vice recebem a votação decidida: com as observações, sem autoria. */
 export const APURADA_PARA_QUEM_CONDUZ: VotacaoDto = {
   ...APURADA,

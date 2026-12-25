@@ -44,9 +44,10 @@ function motivo(
   };
 }
 
+export const MOTIVO_FAVORAVEL = 'Autodeclaração confirmada';
 export const MOTIVO_DESFAVORAVEL = 'Autodeclaração não confirmada';
 const MOTIVOS = [
-  motivo('FAVORAVEL', 'Autodeclaração confirmada'),
+  motivo('FAVORAVEL', MOTIVO_FAVORAVEL),
   motivo('DESFAVORAVEL', MOTIVO_DESFAVORAVEL),
 ];
 
@@ -139,6 +140,13 @@ const APURACAO: NonNullable<JsonDaApi<VotacaoDto>['apuracao']> = {
   formaDoResultado: { codigo: 'MAIORIA', rotulo: 'Maioria' },
   favoraveis: 1,
   desfavoraveis: 2,
+};
+
+export const APURACAO_FAVORAVEL: NonNullable<JsonDaApi<VotacaoDto>['apuracao']> = {
+  sentido: { codigo: 'FAVORAVEL', rotulo: 'Favorável' },
+  formaDoResultado: { codigo: 'MAIORIA', rotulo: 'Maioria' },
+  favoraveis: 2,
+  desfavoraveis: 1,
 };
 
 export const OBSERVACAO_DESFAVORAVEL = 'Os traços observados não correspondem.';

@@ -45,14 +45,16 @@
             [invalid]="erros().fundamentacao !== ''"
             [errorMessage]="erros().fundamentacao"
           />
-          <ui-campo-de-etiquetas
-            fieldLabel="Itens do edital (opcional)"
-            [formControl]="itensDoEdital"
-            [maximoPorItem]="tamanhoDoItem"
-            [errorMessage]="erros().itensDoEdital"
-            [textoPendente]="emTela().itemEmDigitacao"
-            (textoPendenteChange)="alterar({ itemEmDigitacao: $event })"
-          />
+          @if (levaItens()) {
+            <ui-campo-de-etiquetas
+              fieldLabel="Itens do edital (opcional)"
+              [formControl]="itensDoEdital"
+              [maximoPorItem]="tamanhoDoItem"
+              [errorMessage]="erros().itensDoEdital"
+              [textoPendente]="emTela().itemEmDigitacao"
+              (textoPendenteChange)="alterar({ itemEmDigitacao: $event })"
+            />
+          }
           @if (resumo().length > 0) {
             <div data-recusa-geral tabindex="-1">
               <ui-alert variant="warning" heading="Resolva antes de registrar o parecer">
