@@ -75,6 +75,7 @@ import {
 
       @for (ocorrencia of naTela(); track ocorrencia.id; let i = $index) {
         <section
+          role="group"
           class="formulario-candidato__ocorrencia"
           [attr.aria-labelledby]="id() + '-' + i + '-titulo'"
         >
