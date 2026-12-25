@@ -1,4 +1,4 @@
-import { rotuloDaConfirmacao } from './confirmacao-do-campo';
+import { type EstadoDaConfirmacao, rotuloDaConfirmacao } from './confirmacao-do-campo';
 import { partesQueFaltamNoEndereco } from './endereco-do-campo';
 import { estaVazia, INDETERMINADO, RESOLVIDO, VERDADEIRO } from './interpretador/logica';
 import type { GrupoApresentado } from './formulario-do-candidato.model';
@@ -47,7 +47,7 @@ function pendenciaDe(campo: string, rotulo: string, semResposta: boolean): Pende
 /** O que a conferência sabe do preenchimento: as respostas dadas, os aceites e as confirmações. */
 export interface PreenchimentoDoPasso {
   readonly aceitos: ReadonlySet<string>;
-  readonly confirmacoes: ReadonlyMap<string, ProblemaDaConfirmacao>;
+  readonly confirmacoes: ReadonlyMap<string, EstadoDaConfirmacao>;
   /** Os dados de resposta fixa sem valor, que não se cobram do candidato. */
   readonly semCobranca: ReadonlySet<string>;
   /** As respostas do formulário, por dado. */
@@ -117,10 +117,10 @@ function partesPendentes(
 function daConfirmacao(
   campo: string,
   rotulo: string,
-  confirmacoes: ReadonlyMap<string, ProblemaDaConfirmacao>,
+  confirmacoes: ReadonlyMap<string, EstadoDaConfirmacao>,
 ): PendenciaDoPasso[] {
-  const problema = confirmacoes.get(campo);
-  if (problema === undefined) return [];
+  const problema = confirmacoes.get(campo)?.problema;
+  if (!problema) return [];
   const semResposta = problema === 'em-branco';
   return [{ campo, rotulo: rotuloDaConfirmacao(rotulo), naConfirmacao: true, semResposta }];
 }

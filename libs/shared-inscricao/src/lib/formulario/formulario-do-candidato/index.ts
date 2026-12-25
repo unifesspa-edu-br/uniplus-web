@@ -55,6 +55,7 @@ export {
 } from './interpretador/interpretador';
 export type { RegrasInvalidas } from './interpretador/definicao-do-formulario';
 export { PermissaoDeEdicao } from './permissao-de-edicao';
+export type { RespostasGravadas } from './confirmacao-do-campo';
 export type {
   AvaliacaoDoFormulario,
   CampoAvaliado,

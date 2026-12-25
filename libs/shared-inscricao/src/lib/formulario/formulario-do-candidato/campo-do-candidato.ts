@@ -19,7 +19,8 @@ import { ValorDeMunicipioComponent } from '@uniplus/shared-ui/components';
 import { EnderecoGeoComponent } from '@uniplus/shared-ui/components';
 import { NomesDeMunicipios, TagComponent } from '@uniplus/shared-ui/components';
 import type { EnderecoEstruturado } from '@uniplus/shared-ui/components';
-import { pedeConfirmacao, rotuloDaConfirmacao } from './confirmacao-do-campo';
+import { type EstadoDaConfirmacao } from './confirmacao-do-campo';
+import { ConfirmacaoDoCampoComponent } from './confirmacao-do-campo.component';
 import { enderecoDa, respostaDoEndereco } from './endereco-do-campo';
 import { problemasDoCampo } from './problemas-do-campo';
 import { entradaDoCampo, numeroNaoReconhecido, respostaDoTexto, textoDa } from './texto-do-campo';
@@ -28,7 +29,6 @@ import { type ControleDoCampo, controleDoTipo } from './controle-do-campo';
 import { dadoDaUf } from './regras-do-campo';
 import { limitesDaFaixaDeData, textoDosLimitesDeData } from './mensagens-das-restricoes';
 import { opcoesDoCampo, semValoresConhecidos, type OpcaoDoCampo } from './opcoes-do-campo';
-import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
 import { type RespostaFixa } from './formulario-do-candidato.model';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { respostaEmLeitura } from './resposta-exibida';
@@ -50,6 +50,7 @@ import { problemasDasEscolhas } from './validacao-das-escolhas';
     EnderecoGeoComponent,
     ReactiveFormsModule,
     TagComponent,
+    ConfirmacaoDoCampoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -87,10 +88,8 @@ export class CampoDoCandidatoComponent {
   /** O dia do envio, `AAAA-MM-DD`, contra o qual contam os limites de data; nulo quando não se sabe. */
   readonly diaDoEnvio = input<string | null>(null);
 
-  /** O que o candidato digitou na confirmação, quando o campo a pede; quem hospeda a guarda. */
-  readonly confirmacao = input<string>('');
-  /** O que há de errado na confirmação, segundo quem hospeda; nulo quando está certa ou não é exigida. */
-  readonly problemaDaConfirmacao = input<ProblemaDaConfirmacao | null>(null);
+  /** A confirmação, quando o campo a pede agora; quem hospeda a decide e guarda o digitado. */
+  readonly confirmacao = input<EstadoDaConfirmacao | null>(null);
 
   readonly respondida = output<ValorJson | undefined>();
   readonly confirmada = output<string>();
@@ -178,29 +177,6 @@ export class CampoDoCandidatoComponent {
   private readonly numeroInvalido = signal(false);
   /** O endereço do campo de endereço: composto no Geo, pelo CEP ou pela cidade. */
   protected readonly endereco = new FormControl<EnderecoEstruturado | null>(null);
-  protected readonly confirmando = computed(() =>
-    pedeConfirmacao(this.campo(), this.fixa() !== null || this.emLeitura()),
-  );
-  protected readonly rotuloDaConfirmacao = computed(() =>
-    rotuloDaConfirmacao(this.apresentacao().rotulo),
-  );
-  /**
-   * A mensagem da confirmação. A que não confere aparece na hora; a que falta, só depois de a seção ser
-   * dada como concluída, como a pendência da resposta.
-   */
-  protected readonly erroDaConfirmacao = computed(() => {
-    switch (this.problemaDaConfirmacao()) {
-      case 'diverge':
-        return 'A confirmação não confere com a resposta.';
-      case 'em-branco':
-        return this.mostrarPendencia()
-          ? `${this.rotuloDaConfirmacao()} digitando o mesmo valor.`
-          : null;
-      default:
-        return null;
-    }
-  });
-
   protected readonly uf = computed(() => {
     const uf = this.respostaDaUf();
     return dadoDaUf(this.noPasso().regra) !== null && typeof uf === 'string' && uf !== ''

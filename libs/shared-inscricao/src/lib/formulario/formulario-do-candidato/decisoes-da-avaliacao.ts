@@ -10,6 +10,7 @@ import {
 import { documentosDaAvaliacao, documentosDaFase, iguaisPorJson } from './documentos-na-avaliacao';
 import type { FormularioDoCandidato, FormularioNoProcesso } from './formulario-do-candidato.model';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
+import { exigenciasPedidas } from './regras-de-documentos';
 import {
   type AvaliacaoNaTela,
   conhecidas,
@@ -71,6 +72,13 @@ export class DecisoesDaAvaliacao {
         : documentosDaAvaliacao(daFase, this.fontes.formulario(), this.fontes.grupos());
     },
     { equal: iguaisPorJson },
+  );
+  /** As exigências pedidas nesta avaliação, pela chave da exigência e da ocorrência. */
+  readonly exigidasPorChave = computed(
+    () =>
+      new Map(
+        exigenciasPedidas(this.documentosDaAvaliacao()?.regras ?? []).map((e) => [e.chave, e]),
+      ),
   );
   /** Os documentos da última avaliação concluída; nulos enquanto ela se refaz ou com erro. */
   readonly documentosConferidos = computed<DocumentosConferidos | null>(() => {

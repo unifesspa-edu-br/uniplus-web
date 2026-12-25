@@ -162,5 +162,21 @@ describe('FormularioDoCandidatoComponent', () => {
         tela.querySelector('[data-campo="FAMILIA.membro-1.EMAIL"] input[id$="-confirmacao"]'),
       );
     });
+
+    it('enviado, o grupo não pede de novo o que foi enviado e cobra o da pessoa nova', () => {
+      const enviada = { id: 'membro-1', respostas: { EMAIL } };
+      const tela = cenario.montar(FORMULARIO_DA_FAMILIA_COM_CONFIRMACAO, {
+        inicial: {
+          grupos: { FAMILIA: [enviada, { id: 'membro-2', respostas: { EMAIL } }] },
+        },
+        gravadas: { respostas: { grupos: { FAMILIA: [enviada] } }, enviado: true },
+      });
+      const confirmacaoDe = (id: string): Element | null =>
+        tela.querySelector(`[data-campo="FAMILIA.${id}.EMAIL"] input[id$="-confirmacao"]`);
+
+      expect(confirmacaoDe('membro-1')).toBeNull();
+      expect(confirmacaoDe('membro-2')).not.toBeNull();
+      expect(cenario.fixture.componentInstance.conferencia.concluirTodas()).toBe(1);
+    });
   });
 });

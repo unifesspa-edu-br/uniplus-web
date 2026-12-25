@@ -14,7 +14,7 @@ import { ocorrenciasSemMotivoVisivel } from './pendencias-do-passo';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { dadoDaUf } from './regras-do-campo';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
-import { type ProblemaDaConfirmacao } from './pendencias-do-passo';
+import { type EstadoDaConfirmacao } from './confirmacao-do-campo';
 import {
   DADO_PARENTESCO,
   indiceDaOcorrenciaDoCandidato,
@@ -126,12 +126,7 @@ import {
                 )
               "
               [confirmacao]="
-                confirmacoes()[campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)] ?? ''
-              "
-              [problemaDaConfirmacao]="
-                problemasDaConfirmacao().get(
-                  campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)
-                ) ?? null
+                confirmacoes().get(campoNoServidor(ocorrencia.id, campo.campo.dadoCodigo)) ?? null
               "
               (respondida)="responder(i, campo.campo.dadoCodigo, $event)"
               (confirmada)="
@@ -212,10 +207,8 @@ export class GrupoDoCandidatoComponent {
   /** As recusas do servidor dentro do grupo: as do grupo, as de uma ocorrência e as de um campo dela. */
   readonly errosDoServidor = input<readonly ErroDoServidor[]>([]);
 
-  /** A confirmação digitada de cada subitem, pelo código com que o servidor o nomeia. */
-  readonly confirmacoes = input<Readonly<Partial<Record<string, string>>>>({});
-  /** O problema da confirmação de cada subitem, pelo mesmo código. */
-  readonly problemasDaConfirmacao = input<ReadonlyMap<string, ProblemaDaConfirmacao>>(new Map());
+  /** A confirmação de cada subitem que a pede, pelo código com que o servidor o nomeia. */
+  readonly confirmacoes = input<ReadonlyMap<string, EstadoDaConfirmacao>>(new Map());
   /** O que se pode mudar; sem ela, o grupo se edita como sempre. */
   readonly permissao = input<PermissaoDeEdicao | null>(null);
 

@@ -20,10 +20,14 @@ import {
 import {
   type FormularioApresentadoDoProcessoDto,
   type InscricaoDto,
+  SituacaoInscricaoCodigo,
   SELECAO_BASE_PATH,
   formulariosDaInscricaoRequest,
 } from '@uniplus/shared-data/selecao';
-import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
+import type {
+  RespostasGravadas,
+  SimulacaoDoFormulario,
+} from '@uniplus/shared-inscricao/formulario';
 import { LEITURA_DE_MUNICIPIO_POR_CODIGO, NomesDeMunicipios } from '@uniplus/shared-ui/components';
 
 import {
@@ -150,6 +154,14 @@ export class LeituraDaInscricao {
   );
   readonly inscricao = this.atual.asReadonly();
   readonly formularios = computed(() => this.carregada()?.formularios ?? []);
+  /** As respostas que a API tem de cada formulário, e se são as de um envio. */
+  readonly gravadas = computed(() => {
+    const enviado = this.inscricao()?.situacao.codigo === SituacaoInscricaoCodigo.ENVIADA;
+    const formularios = this.baseDaComparacao()?.formularios ?? [];
+    return new Map<string, RespostasGravadas>(
+      formularios.map((f) => [f.formulario.codigo, { respostas: f.gravado, enviado }]),
+    );
+  });
   /**
    * Por que a página precisa ser recarregada: `envio` — o envio deu certo, mas a releitura da inscrição
    * falhou; `incerta` — a gravação falhou sem resposta ou com erro do servidor e a releitura também

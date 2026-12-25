@@ -1,6 +1,10 @@
 import { computed, type Signal } from '@angular/core';
 
-import { avaliarConfirmacoes } from './confirmacao-do-campo';
+import {
+  avaliarConfirmacoes,
+  type EstadoDaConfirmacao,
+  type RespostasGravadas,
+} from './confirmacao-do-campo';
 import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   type PassoPrefixado,
@@ -13,7 +17,6 @@ import {
   type PendenciaDoPasso,
   pendenciasDo,
   type PreenchimentoDoPasso,
-  type ProblemaDaConfirmacao,
 } from './pendencias-do-passo';
 import type { RespostasDoFormulario } from './respostas-do-formulario';
 
@@ -38,6 +41,7 @@ export interface FontesDaConferencia {
   readonly passos: () => readonly PassoDoFormulario[];
   readonly passosPrefixados: () => readonly PassoPrefixado[];
   readonly permissao: () => PermissaoDeEdicao | null;
+  readonly gravadas: () => RespostasGravadas | null;
   readonly exigirSecaoValida: () => boolean;
   readonly aguardaVerificacaoDosDocumentos: () => boolean;
   readonly avisoDaVerificacao: () => string;
@@ -57,8 +61,8 @@ export class ConferenciaDasSecoes {
   /** As seções com pendência, contadas como ficariam com todas concluídas, sem concluí-las. */
   private readonly pendenciasCompletas = computed(() => {
     const passos = this.passosComTodasConcluidas();
-    const problemas = avaliarConfirmacoes(passos, this.entradaDasConfirmacoes());
-    const preenchimento = this.preenchimentoCom(problemas);
+    const confirmacoes = avaliarConfirmacoes(passos, this.entradaDasConfirmacoes());
+    const preenchimento = this.preenchimentoCom(confirmacoes);
     return passos
       .map((passo) => ({ passo, pendencias: pendenciasDo(passo, preenchimento) }))
       .filter((secao) => secao.pendencias.length > 0);
@@ -76,7 +80,7 @@ export class ConferenciaDasSecoes {
     })),
   );
 
-  readonly problemasDaConfirmacao = computed(() =>
+  readonly confirmacoes = computed(() =>
     avaliarConfirmacoes(this.fontes.passos(), this.entradaDasConfirmacoes()),
   );
 
@@ -105,6 +109,7 @@ export class ConferenciaDasSecoes {
       confirmacoes: respostas.confirmacoes(),
       fixas: respostasFixas(),
       permissao: this.fontes.permissao(),
+      gravadas: this.fontes.gravadas(),
     };
   }
 
@@ -126,11 +131,11 @@ export class ConferenciaDasSecoes {
   }
 
   private pendenciasDoPasso(passo: PassoDoFormulario): PendenciaDoPasso[] {
-    return pendenciasDo(passo, this.preenchimentoCom(this.problemasDaConfirmacao()));
+    return pendenciasDo(passo, this.preenchimentoCom(this.confirmacoes()));
   }
 
   private preenchimentoCom(
-    confirmacoes: ReadonlyMap<string, ProblemaDaConfirmacao>,
+    confirmacoes: ReadonlyMap<string, EstadoDaConfirmacao>,
   ): PreenchimentoDoPasso {
     const { respostas } = this.fontes;
     return {
