@@ -133,6 +133,29 @@ export interface components {
             /** Format: date-time */
             readonly adiadoEm: string;
         };
+        readonly AnaliseSemBancaDto: {
+            /** Format: uuid */
+            readonly etapaId: null | string;
+            readonly rotulo: string;
+        };
+        readonly AnexoDoAtoDaChamadaRequest: {
+            /** Format: uuid */
+            readonly documentoId: string;
+            readonly nome: string;
+        };
+        readonly AtoDaChamadaRequest: {
+            /** Format: date */
+            readonly dataDoAto: string;
+            readonly assinante: string;
+            /** Format: uuid */
+            readonly documentoPrincipalId: string;
+            readonly numero?: null | string;
+            readonly anexos?: null | readonly components["schemas"]["AnexoDoAtoDaChamadaRequest"][];
+        };
+        readonly AvisosSobreAsBancasDto: {
+            readonly analisesSemBancaPrevista: readonly components["schemas"]["AnaliseSemBancaDto"][];
+            readonly analisesSemBancaPronta: readonly components["schemas"]["AnaliseSemBancaDto"][];
+        };
         readonly ChamadaDetalhadaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -189,6 +212,7 @@ export interface components {
             readonly fimDoEnvio: string;
             /** Format: int32 */
             readonly totalDeConvocados: number;
+            readonly avisosSobreAsBancas?: null | components["schemas"]["AvisosSobreAsBancasDto"];
         };
         readonly ConvocacaoDaChamadaDto: {
             /** Format: uuid */
@@ -318,6 +342,7 @@ export interface components {
             /** Format: int32 */
             readonly totalDeConvocados: number;
             readonly cursos: readonly components["schemas"]["CursoDaPropostaDto"][];
+            readonly avisosSobreAsBancas?: null | components["schemas"]["AvisosSobreAsBancasDto"];
         };
         readonly ProrrogarChamadaRequest: {
             /** Format: date-time */
@@ -332,6 +357,7 @@ export interface components {
             /** Format: date-time */
             readonly fimDoEnvio: string;
             readonly resumoDaProposta: string;
+            readonly ato: components["schemas"]["AtoDaChamadaRequest"];
         };
         readonly StatusConvocacao: {
             readonly codigo: components["schemas"]["StatusConvocacaoCodigo"];
