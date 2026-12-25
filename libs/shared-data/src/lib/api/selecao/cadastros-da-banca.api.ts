@@ -7,7 +7,7 @@ import {
   type ApiResult,
 } from '@uniplus/shared-core/http';
 import type { FormaDeEntregaDoArquivo } from './cadastro-aberto.contrato';
-import type { AcessoArquivoDoCandidatoDto } from './inscricoes.contrato';
+import type { AcessoArquivoDoCandidatoDto, CampoReveladoDto } from './inscricoes.contrato';
 import type {
   CadastroAssumidoDto,
   CadastrosAtribuidosDto,
@@ -41,6 +41,19 @@ export class CadastrosDaBancaApi {
     const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
     return this.http.post<ApiResult<CadastroAssumidoDto>>(url, null, {
       context: withVendorMime('cadastro-assumido', 1, contexto),
+    });
+  }
+
+  /** O CPF completo da pessoa candidata. Cada pedido fica registrado na API. */
+  revelarCpf(
+    local: LocalDaBancaDeAvaliacao,
+    avaliacaoId: string,
+  ): Observable<ApiResult<CampoReveladoDto>> {
+    const rota = ['avaliacoes', avaliacaoId, 'cpf', 'revelacao'];
+    const url = rotaDaBancaDeAvaliacao(this.basePath, local, ...rota);
+    const contexto = comRecusaDePermissaoTratadaNaChamada();
+    return this.http.post<ApiResult<CampoReveladoDto>>(url, null, {
+      context: withVendorMime('cpf-revelado-pela-banca', 1, contexto),
     });
   }
 
