@@ -31,6 +31,7 @@ import { AberturaDeDocumento } from '../../../processo-seletivo/wizard/shared/ab
 
 import { ContatoDaPessoaDialogComponent } from './contato-da-pessoa-dialog.component';
 import { IncluirPessoaDialogComponent } from './incluir-pessoa-dialog.component';
+import { RetirarPessoaDialogComponent } from './retirar-pessoa-dialog.component';
 import { TabelaDePessoasComponent, type AcaoNaPessoa } from './tabela-de-pessoas.component';
 import { TermoDaPessoaDialogComponent } from './termo-da-pessoa-dialog.component';
 
@@ -41,6 +42,7 @@ import { TermoDaPessoaDialogComponent } from './termo-da-pessoa-dialog.component
     ContatoDaPessoaDialogComponent,
     FalhaDeLeituraComponent,
     IncluirPessoaDialogComponent,
+    RetirarPessoaDialogComponent,
     SpinnerComponent,
     TabelaDePessoasComponent,
     TermoDaPessoaDialogComponent,
@@ -101,6 +103,11 @@ export class PessoasDaPortariaComponent {
       avisoDeBloqueio:
         'O navegador bloqueou a abertura do termo. Permita pop-ups para este endereço e tente de novo.',
     });
+  }
+
+  /** Depois que a janela fecha, o foco vai para o primeiro botão: o que a abriu saiu. */
+  protected devolverOFoco(): void {
+    setTimeout(() => this.host.nativeElement.querySelector('button')?.focus());
   }
 
   protected registrarMudanca(): void {

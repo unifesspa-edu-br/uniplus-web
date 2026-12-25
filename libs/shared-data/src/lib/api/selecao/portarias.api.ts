@@ -108,6 +108,14 @@ export class PortariasApi {
     return this.http.put<ApiResult<void>>(this.rotaDaPessoa(pessoa, 'termo'), termo, { context });
   }
 
+  /** Com banca em aberto a API recusa e diz quais são. */
+  retirarPessoa(
+    pessoa: LocalDaPessoaDaPortaria,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.delete<ApiResult<void>>(this.rotaDaPessoa(pessoa), { context });
+  }
+
   private rotaDaPessoa(
     { processoId, portariaId, pessoaId }: LocalDaPessoaDaPortaria,
     ...final: readonly string[]

@@ -1,0 +1,42 @@
+<ui-dialog
+  #dialogo
+  [visible]="true"
+  (visibleChange)="cancelar()"
+  heading="Retirar da portaria"
+  [operacaoEmCurso]="envio().enviando() ? 'Aguarde a retirada terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [textoIncerto]="textoIncerto"
+      [complemento]="pedido().aviso()"
+    />
+    <p>
+      Retirar <strong>{{ pessoa().nome }}</strong> da portaria {{ numeroDaPortaria() }}? Quem nunca
+      foi designado em banca sai da portaria. Quem já foi fica registrado como retirado e não pode
+      ser escolhido de novo por ela.
+    </p>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary btn--rect"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--danger"
+      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      (click)="retirar()"
+    >
+      @if (envio().enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedido().retido() ? 'Repetir envio' : 'Retirar da portaria' }}
+    </button>
+  </ng-container>
+</ui-dialog>
