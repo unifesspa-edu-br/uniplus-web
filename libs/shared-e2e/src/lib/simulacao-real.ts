@@ -288,11 +288,25 @@ export function garantirOperadorDoRoteiro(): Promise<void> {
 async function concederPerfisDoOperador(): Promise<void> {
   const unidadeId = await unidadeDoCertame();
   for (const perfil of PERFIS_DO_OPERADOR) {
-    const perfilId = await garantirPerfil(
-      perfil.nome,
-      `Perfil do roteiro que monta o processo seletivo: ${OPERADOR_DO_ROTEIRO}.`,
-      perfil.permissoes,
-    );
-    await garantirConcessao(OPERADOR_DO_ROTEIRO, perfilId, unidadeId);
+    await concederPerfil(OPERADOR_DO_ROTEIRO, perfil, unidadeId);
   }
+}
+
+async function concederPerfil(
+  persona: string,
+  perfil: (typeof PERFIS_DO_OPERADOR)[number],
+  unidadeId: string,
+): Promise<void> {
+  const perfilId = await garantirPerfil(
+    perfil.nome,
+    `Perfil do roteiro que monta o processo seletivo: ${OPERADOR_DO_ROTEIRO}.`,
+    perfil.permissoes,
+  );
+  await garantirConcessao(persona, perfilId, unidadeId);
+}
+
+/** Concede à persona só o perfil de cadastros do operador do roteiro, sem o do processo. */
+export async function garantirCadastrosDoRoteiro(persona: string): Promise<void> {
+  const [cadastros] = PERFIS_DO_OPERADOR;
+  await concederPerfil(persona, cadastros, await unidadeDoCertame());
 }

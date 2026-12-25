@@ -65,6 +65,7 @@ export type { JsonDaApi } from './lib/json-da-api';
 export {
   ACESSOS_DA_SIMULACAO,
   aprovarCatalogoInicial,
+  garantirCadastrosDoRoteiro,
   garantirOperadorDoRoteiro,
   OPERADOR_DO_ROTEIRO,
   prepararAcessosDaSimulacao,

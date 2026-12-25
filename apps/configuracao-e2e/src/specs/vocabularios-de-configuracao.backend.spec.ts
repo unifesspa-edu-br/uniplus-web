@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { garantirOperadorDoRoteiro } from '@uniplus/shared-e2e';
+import { garantirCadastrosDoRoteiro } from '@uniplus/shared-e2e';
 import { conferirRotulosDeVagasERemanejamento, modalidadeNaApi } from '../support/modalidade-real';
 import { TELAS_COM_VOCABULARIO } from '../support/telas-com-vocabulario';
 import {
@@ -9,7 +9,12 @@ import {
   removerTermo,
   termoNaApi,
 } from '../support/termo-real';
-import { comPagina, lerOpcoesDoVocabulario, lerVocabulario } from '../support/vocabularios-reais';
+import {
+  PERSONA_DA_CONFIGURACAO,
+  comPagina,
+  lerOpcoesDoVocabulario,
+  lerVocabulario,
+} from '../support/vocabularios-reais';
 
 /**
  * Os enums de configuração pela API real: a tela oferece, em cada campo, o rótulo que o vocabulário
@@ -23,7 +28,7 @@ const ESPERA_DAS_OPCOES_DA_API_NA_TELA_MS = 20_000;
 
 test.beforeAll(async () => {
   test.setTimeout(600_000);
-  await garantirOperadorDoRoteiro();
+  await garantirCadastrosDoRoteiro(PERSONA_DA_CONFIGURACAO);
 });
 
 test.describe('Opções dos enums nas telas de configuração', () => {
