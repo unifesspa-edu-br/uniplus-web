@@ -1,7 +1,7 @@
 <section aria-labelledby="titulo-das-portarias" class="portarias">
   <h3 id="titulo-das-portarias" tabindex="-1">Portarias</h3>
   @if (podeDesignar()) {
-    <button type="button" class="btn btn--primary portarias__acao" (click)="cadastrar()">
+    <button type="button" class="btn btn--primary portarias__acao" (click)="abrirAJanela(null)">
       Cadastrar portaria
     </button>
   }
@@ -28,6 +28,13 @@
         <button
           type="button"
           class="btn btn--secondary portarias__acao"
+          (click)="abrirAJanela(portaria)"
+        >
+          Corrigir<span class="sr-only"> a portaria {{ portaria.numero }}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn--secondary portarias__acao"
           [attr.aria-expanded]="abertas().has(portaria.id)"
           (click)="alternar(portaria.id)"
         >
@@ -44,11 +51,12 @@
     </article>
   }
 </section>
-@if (cadastroPedido() && podeDesignar()) {
+@if (janelaPedida() && podeDesignar()) {
   <sel-portaria-dialog
     [processoId]="processoId()"
     [faseIds]="faseIds()"
-    [(aberto)]="cadastroAberto"
+    [portaria]="aCorrigir()"
+    [(aberto)]="janelaAberta"
     (atualizar)="reler()"
   />
 }

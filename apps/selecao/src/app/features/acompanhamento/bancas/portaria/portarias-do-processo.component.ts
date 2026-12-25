@@ -61,9 +61,11 @@ export class PortariasDoProcessoComponent {
   );
   /** As portarias com as pessoas à mostra: cada leitura delas registra quem leu. */
   protected readonly abertas = signal<ReadonlySet<string>>(new Set());
-  protected readonly cadastroAberto = signal(false);
+  protected readonly janelaAberta = signal(false);
   /** A janela só é criada quando alguém a pede: fechada, os campos dela não ficam na página. */
-  protected readonly cadastroPedido = signal(false);
+  protected readonly janelaPedida = signal(false);
+  /** A portaria que a janela corrige; `null` cadastra outra. */
+  protected readonly aCorrigir = signal<PortariaDto | null>(null);
 
   protected data({ data }: PortariaDto): string {
     return data === null ? 'sem data registrada' : `de ${formatarDataBr(data)}`;
@@ -81,9 +83,10 @@ export class PortariasDoProcessoComponent {
     });
   }
 
-  protected cadastrar(): void {
-    this.cadastroPedido.set(true);
-    this.cadastroAberto.set(true);
+  protected abrirAJanela(portaria: PortariaDto | null): void {
+    this.aCorrigir.set(portaria);
+    this.janelaPedida.set(true);
+    this.janelaAberta.set(true);
   }
 
   protected reler(): void {

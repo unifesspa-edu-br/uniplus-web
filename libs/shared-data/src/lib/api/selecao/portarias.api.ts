@@ -1,12 +1,17 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  comRecusaDePermissaoTratadaNaChamada,
+  withVendorMime,
+} from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN, idempotencyKey } from '@uniplus/shared-core/idempotency';
 
 import type {
   AcessoAoTermoDto,
   ContaParaPortariaDto,
+  DetalheDaPortariaDto,
   EnvioDoTermoDto,
   LocalDaPessoaDaPortaria,
   LocalDaPortaria,
@@ -39,6 +44,27 @@ export class PortariasApi {
       pedido,
       { context: withVendorMime('portaria-de-designacao', 1, context) },
     );
+  }
+
+  /** A portaria e o `ETag` que a correção dela manda em `If-Match`; a API registra quem leu. */
+  obter(portaria: LocalDaPortaria): Observable<ApiResult<DetalheDaPortariaDto>> {
+    const contexto = comRecusaDePermissaoTratadaNaChamada();
+    return this.http.get<ApiResult<DetalheDaPortariaDto>>(this.rotaDaPortaria(portaria), {
+      context: withVendorMime('portaria-de-designacao', 1, contexto),
+    });
+  }
+
+  /** Substitui número, data e análises: a lista de análises vai inteira. */
+  corrigir(
+    portaria: LocalDaPortaria,
+    pedido: PedidoDePortaria,
+    revisao: string,
+    context: HttpContext,
+  ): Observable<ApiResult<void>> {
+    return this.http.put<ApiResult<void>>(this.rotaDaPortaria(portaria), pedido, {
+      headers: new HttpHeaders({ 'If-Match': revisao }),
+      context: withVendorMime('portaria-de-designacao', 1, context),
+    });
   }
 
   /** Consultar não muda nada: cada consulta leva uma chave nova. O CPF vai só no corpo. */
@@ -114,6 +140,10 @@ export class PortariasApi {
     context: HttpContext,
   ): Observable<ApiResult<void>> {
     return this.http.delete<ApiResult<void>>(this.rotaDaPessoa(pessoa), { context });
+  }
+
+  private rotaDaPortaria({ processoId, portariaId }: LocalDaPortaria): string {
+    return this.rotas.doProcesso(processoId, 'portarias', portariaId);
   }
 
   private rotaDaPessoa(
