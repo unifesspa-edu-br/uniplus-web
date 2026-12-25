@@ -5,10 +5,10 @@ import {
   CHAMADA,
   PROCESSO_ID,
   ROTA_DAS_CHAMADAS,
-  ROTA_DO_PROCESSO,
+  ROTA_DA_VERSAO_PUBLICADA,
   conceder,
   montar,
-  processo,
+  versaoPublicada,
   type Tela,
 } from './chamadas.testing';
 import { CONVOCADO } from './convocados-da-proposta.testing';
@@ -49,7 +49,7 @@ describe('a conferência dos convocados antes de publicar', () => {
   async function abrir(permissoes = ['ingresso:convocacoes:consultar']): Promise<void> {
     conceder(...permissoes);
     tela = await montar(PublicarChamadaPage, { processoId: PROCESSO_ID, faseChave: 'MATRICULA' });
-    await tela.responder(ROTA_DO_PROCESSO, processo());
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada());
     await tela.responder(ROTA_DAS_CHAMADAS, [CHAMADA]);
     await tela.responder(ROTA_DA_PROPOSTA, PROPOSTA);
   }

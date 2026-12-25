@@ -3,10 +3,10 @@ import {
   CHAMADA,
   PROCESSO_ID,
   ROTA_DAS_CHAMADAS,
-  ROTA_DO_PROCESSO,
+  ROTA_DA_VERSAO_PUBLICADA,
   conceder,
   montar,
-  processo,
+  versaoPublicada,
   type Tela,
 } from './chamadas.testing';
 import { ChamadasDaFasePage } from './chamadas-da-fase.page';
@@ -18,7 +18,7 @@ describe('ChamadasDaFasePage', () => {
 
   async function abrir(faseChave = 'MATRICULA'): Promise<void> {
     tela = await montar(ChamadasDaFasePage, { processoId: PROCESSO_ID, faseChave });
-    await tela.responder(ROTA_DO_PROCESSO, processo());
+    await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada());
   }
 
   it('lista as chamadas da fase achada pela chave, com o período em horário de Belém', async () => {

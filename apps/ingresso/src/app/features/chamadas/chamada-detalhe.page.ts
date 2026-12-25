@@ -23,7 +23,7 @@ import {
 import { AdiarChamadaDialogComponent } from './adiar-chamada-dialog.component';
 import { AdiamentosDaChamadaComponent } from './adiamentos-da-chamada.component';
 import { ConvocadosDaChamadaComponent } from './convocados-da-chamada.component';
-import { acharFaseDasChamadas } from './fase-das-chamadas';
+import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
 import { acompanharInstante } from './instante-passado';
 
 /** Uma chamada publicada: período de envio, adiamentos e convocados. */
@@ -53,6 +53,7 @@ export class ChamadaDetalhePage {
     PERMISSAO.ingresso.chamadasPublicar,
   );
 
+  protected readonly semProcesso = SEM_PROCESSO_PUBLICADO;
   protected readonly fase = acharFaseDasChamadas({
     processoId: this.processoId,
     faseChave: this.faseChave,

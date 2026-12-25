@@ -23,14 +23,25 @@ const PROCESSO = {
   id: PROCESSO_ID,
   nome: 'PSR 2027',
   situacao: { codigo: 'PUBLICADO', rotulo: 'Publicado' },
-  cronogramaFases: [
-    {
-      id: FASE_ID,
-      chave: 'MATRICULA',
-      codigo: 'MATRICULA',
-      tipoFase: { organizadaEmChamadas: true },
+};
+
+const VERSAO_PUBLICADA = {
+  configuracao: {
+    nome: PROCESSO.nome,
+    cronogramaFases: {
+      fases: [
+        {
+          id: FASE_ID,
+          chave: 'MATRICULA',
+          codigo: 'MATRICULA',
+          tipoFaseNome: 'Matrícula',
+          organizadaEmChamadas: true,
+          inicio: '2027-01-29T11:00:00Z',
+          fim: '2027-02-02T21:00:00Z',
+        },
+      ],
     },
-  ],
+  },
 };
 
 const CHAMADA: JsonDaApi<ChamadaDetalhadaDto> = {
@@ -171,10 +182,19 @@ function rotasDaProposta(url: URL): Readonly<Record<string, () => Resposta>> {
   };
 }
 
+function rotasDosProcessos(): Readonly<Record<string, () => Resposta>> {
+  return {
+    [PROCESSOS]: () => ({ tipo: 'processo-seletivo', corpo: [PROCESSO] }),
+    [`${PROCESSOS}/${PROCESSO_ID}/snapshot-vigente`]: () => ({
+      tipo: 'snapshot-vigente-processo-seletivo',
+      corpo: VERSAO_PUBLICADA,
+    }),
+  };
+}
+
 function respostaDe(url: URL, adiada = false): Resposta | null {
   const rotas: Readonly<Record<string, () => Resposta>> = {
-    [PROCESSOS]: () => ({ tipo: 'processo-seletivo', corpo: [PROCESSO] }),
-    [`${PROCESSOS}/${PROCESSO_ID}`]: () => ({ tipo: 'processo-seletivo', corpo: PROCESSO }),
+    ...rotasDosProcessos(),
     [CHAMADAS]: () => ({ tipo: 'chamada-da-fase', corpo: [CHAMADA] }),
     ...rotasDaProposta(url),
     [`${CHAMADAS}/${CHAMADA_ID}`]: () => ({

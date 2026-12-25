@@ -243,6 +243,7 @@ export {
   TipoRestricaoValorCodigo,
 } from './schema';
 export { processoSeletivoRequest } from './processo-seletivo.request';
+export * from './snapshot-vigente';
 export { processosSeletivosRequest } from './processos-seletivos.request';
 export {
   VocabulariosDaComprovacaoApi,

@@ -32,7 +32,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { consultarProposta } from './consulta-da-proposta';
 import { ConvocadosDaPropostaComponent } from './convocados-da-proposta.component';
-import { acharFaseDasChamadas } from './fase-das-chamadas';
+import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
 import { TotaisDaPropostaComponent } from './totais-da-proposta.component';
 
 const numeroInteiro: ValidatorFn = ({ value }) =>
@@ -70,6 +70,7 @@ export class PublicarChamadaPage {
   private readonly titulo = () => this.elemento.nativeElement.querySelector('h1');
   private readonly campo = viewChild<ElementRef<HTMLInputElement>>('campoDoNumero');
 
+  protected readonly semProcesso = SEM_PROCESSO_PUBLICADO;
   protected readonly fase = acharFaseDasChamadas({
     processoId: this.processoId,
     faseChave: this.faseChave,

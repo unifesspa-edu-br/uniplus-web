@@ -1,6 +1,10 @@
 <p><a routerLink="/chamadas">Voltar aos processos</a></p>
 <ui-page-header heading="Chamadas" [description]="fase.nomeDoProcesso()" />
-<ui-estado-da-leitura [leitura]="fase.leitura" naoEncontrada="Não encontramos este processo." />
+<ui-estado-da-leitura
+  [leitura]="fase.leitura"
+  [naoEncontrada]="semProcesso.titulo"
+  [detalheNaoEncontrada]="semProcesso.detalhe"
+/>
 
 @if (fase.semFase()) {
 <ui-empty-state heading="Este processo não tem esta fase organizada em chamadas" />
