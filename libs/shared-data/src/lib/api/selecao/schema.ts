@@ -632,6 +632,54 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/convocados-da-avaliacao-biopsicossocial/chamadas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarChamadasDaAvaliacaoBiopsicossocial"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/chamadas/{chamadaId}/convocados-da-avaliacao-biopsicossocial/resumo": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterResumoDosConvocadosDaAvaliacaoBiopsicossocial"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/chamadas/{chamadaId}/convocados-da-avaliacao-biopsicossocial/consulta": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ListarConvocadosDaAvaliacaoBiopsicossocial"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/bancas/{bancaId}/decisoes-da-homologacao": {
         readonly parameters: {
             readonly query?: never;
@@ -4206,6 +4254,9 @@ export interface components {
             /** Format: date */
             readonly analiseComecaEm: null | string;
         };
+        readonly ChamadasDaBiopsicossocialDto: {
+            readonly chamadas: readonly components["schemas"]["ChamadaDaConvocacaoDto"][];
+        };
         readonly CicloNovoDeclaradoRequest: {
             readonly faseChave?: null | string;
             readonly etapaChave?: null | string;
@@ -4515,6 +4566,11 @@ export interface components {
             readonly tipoDeDeficiencia?: null | string;
             readonly busca?: null | string;
         };
+        readonly ConsultarConvocadosDaBiopsicossocialRequest: {
+            readonly busca?: null | string;
+            readonly tipoDeDeficiencia?: null | string;
+            readonly modalidade?: null | string;
+        };
         readonly ContaParaDesignacaoDto: {
             readonly contaId: string;
             readonly nomeParaExibicao: string;
@@ -4568,6 +4624,14 @@ export interface components {
             readonly nomeDoCurso: string;
             readonly modalidadeCodigo: string;
             readonly modalidadeNome: string;
+        };
+        readonly ConvocadoDaBiopsicossocialDto: {
+            /** Format: uuid */
+            readonly convocacaoId: string;
+            readonly numeroInscricao: string;
+            readonly nome?: null | string;
+            readonly modalidade: components["schemas"]["ModalidadeNaAnaliseDto"];
+            readonly deficiencias: readonly components["schemas"]["TipoDeDeficienciaNaAnaliseDto"][];
         };
         readonly CorrecaoDaPublicacaoDto: {
             /**
@@ -9120,6 +9184,7 @@ export interface components {
          *     - `PRAZO_DE_RECURSO_NAO_REGISTRADO`: Prazo de recurso não registrado — O prazo de recurso contra o resultado preliminar não foi registrado.
          *     - `PRAZO_DE_RECURSO_ABERTO`: Prazo de recurso aberto — O prazo de recurso contra o resultado preliminar ainda não terminou.
          *     - `CHAMADA_NAO_INDICADA`: Chamada não indicada — O resultado é publicado para cada chamada da fase, e é preciso indicar a chamada.
+         *     - `PUBLICADO_COM_A_CHAMADA`: Publicado com a chamada — O ato de convocação é publicado junto com a chamada.
          * @enum {string}
          */
         readonly ImpedimentoDoProdutoCodigo: ImpedimentoDoProdutoCodigo;
@@ -10924,6 +10989,12 @@ export interface components {
             /** Format: int32 */
             readonly quantidade: number;
         };
+        readonly QuantidadePorDeficienciaDto: {
+            readonly codigo: string;
+            readonly nome: string;
+            /** Format: int32 */
+            readonly quantidade: number;
+        };
         readonly QuantidadeVagaInput: {
             /** Format: uuid */
             readonly modalidadeId: string;
@@ -11524,6 +11595,12 @@ export interface components {
             readonly podeConduzir: boolean;
             readonly modalidades: readonly components["schemas"]["ModalidadeDoCadastroDto"][];
             readonly chamadas: readonly components["schemas"]["ChamadaNoResumoDto"][];
+        };
+        readonly ResumoDosConvocadosDaBiopsicossocialDto: {
+            /** Format: int32 */
+            readonly totalDePessoas: number;
+            readonly totaisPorDeficiencia: readonly components["schemas"]["QuantidadePorDeficienciaDto"][];
+            readonly modalidades: readonly components["schemas"]["ModalidadeNaAnaliseDto"][];
         };
         readonly RetificacaoCertameDto: {
             /** Format: uuid */
@@ -16398,6 +16475,264 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarChamadasDaAvaliacaoBiopsicossocial: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.chamadas-da-avaliacao-biopsicossocial.v1+json": components["schemas"]["ChamadasDaBiopsicossocialDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterResumoDosConvocadosDaAvaliacaoBiopsicossocial: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly chamadaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.resumo-dos-convocados-da-avaliacao-biopsicossocial.v1+json": components["schemas"]["ResumoDosConvocadosDaBiopsicossocialDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarConvocadosDaAvaliacaoBiopsicossocial: {
+        readonly parameters: {
+            readonly query?: {
+                readonly include_total?: boolean;
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdChamadasChamadaIdConvocadosDaAvaliacaoBiopsicossocialConsultaPostParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly chamadaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ConsultarConvocadosDaBiopsicossocialRequest"];
+                readonly "application/*+json": components["schemas"]["ConsultarConvocadosDaBiopsicossocialRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    /** @description Total de registros que atendem à consulta — filtros e busca inclusive, nunca a tabela inteira. Presente apenas na resposta de quem pediu `include_total=true`; ausente nas demais (ADR-0026). */
+                    readonly "X-Total-Count"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.convocado-da-avaliacao-biopsicossocial.v1+json": readonly components["schemas"]["ConvocadoDaBiopsicossocialDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -30141,6 +30476,10 @@ export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdBancas
     next = "next",
     prev = "prev"
 }
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdChamadasChamadaIdConvocadosDaAvaliacaoBiopsicossocialConsultaPostParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
 export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdConvocacoesDaAnaliseConsultaPostParametersQueryDirection {
     next = "next",
     prev = "prev"
@@ -30646,7 +30985,8 @@ export enum ImpedimentoDoProdutoCodigo {
     TIPO_DE_ATO_NAO_VIGENTE = "TIPO_DE_ATO_NAO_VIGENTE",
     PRAZO_DE_RECURSO_NAO_REGISTRADO = "PRAZO_DE_RECURSO_NAO_REGISTRADO",
     PRAZO_DE_RECURSO_ABERTO = "PRAZO_DE_RECURSO_ABERTO",
-    CHAMADA_NAO_INDICADA = "CHAMADA_NAO_INDICADA"
+    CHAMADA_NAO_INDICADA = "CHAMADA_NAO_INDICADA",
+    PUBLICADO_COM_A_CHAMADA = "PUBLICADO_COM_A_CHAMADA"
 }
 export enum ManifestacaoDeInteresseCodigo {
     UMA_VEZ = "UMA_VEZ",
