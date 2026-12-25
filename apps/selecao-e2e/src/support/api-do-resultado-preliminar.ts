@@ -3,6 +3,7 @@ import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 
 import { PREVISTOS_DO_PROCESSO, PROCESSO_ID } from '../fixtures/processo-da-revisao';
 import {
+  CAMPOS_DIVULGAVEIS,
   CHAMADA_COM_RESULTADO,
   CONFERENCIA_DA_CHAMADA,
   PESSOA_INDEFERIDA,
@@ -18,6 +19,7 @@ const DA_CHAMADA = `${DO_PROCESSO}/fases/[^/]+/chamadas/[^/]+/produtos/[^/]+/res
 
 const ROTAS = {
   previstos: new RegExp(`${DO_PROCESSO}/produtos-previstos$`),
+  campos: /\/api\/selecao\/campos-divulgacao$/,
   chamadas: new RegExp(`${DO_PROCESSO}/resultados-preliminares$`),
   conferencia: new RegExp(`${DA_CHAMADA}$`),
   pessoas: new RegExp(`${DA_CHAMADA}/pessoas(\\?.*)?$`),
@@ -83,6 +85,7 @@ export async function abrirComoQuemPublica(
   await isolarDaApi(page);
   const previstos = { ...PREVISTOS_DO_PROCESSO, nomeDoProcesso: 'Processo Seletivo de teste' };
   await responder(page, ROTAS.previstos, previstos, CABECALHOS);
+  await responder(page, ROTAS.campos, CAMPOS_DIVULGAVEIS, CABECALHOS);
   await simularLeituras(page, cenario);
   if (cenario.recusa) await simularRecusa(page, cenario.recusa);
   await mockPermissoesEfetivas(page, ['selecao:documentos-da-fase:publicar']);

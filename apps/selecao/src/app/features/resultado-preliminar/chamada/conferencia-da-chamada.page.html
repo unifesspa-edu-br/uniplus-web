@@ -38,8 +38,10 @@
     }
   </ui-lista-de-dados>
 
+  <sel-o-que-impede-publicar [impedimentos]="dados.impedimentos" />
   <sel-bancas-do-resultado [bancas]="dados.bancas" />
   <sel-envio-dos-documentos [conferencia]="dados" />
+  <sel-politica-da-chamada [politica]="dados.politicaDeDivulgacao" />
   @if (dados.contaPodeVerPessoas) {
   <sel-pessoas-do-resultado [chamada]="chamada()" [suspensa]="lendo()" />
   } @else {
