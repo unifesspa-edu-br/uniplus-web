@@ -8,9 +8,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   BANCA,
+  URL_DA_BANCA,
   abrirCom,
+  assentar,
   botoes,
   cadastro,
+  clicar,
   montar,
   texto,
   type Fixture,
@@ -81,6 +84,24 @@ describe('AnaliseDocumentalPage — banca que decide por votação', () => {
     const elemento = fixture.nativeElement as HTMLElement;
 
     expect(elemento.querySelector('a[href*="/votacao/a1"]')).not.toBeNull();
+    expect(elemento.querySelector('a[href*="/votacao/a2"]')).not.toBeNull();
+  });
+
+  it('a busca por nome ou número traz a situação da votação e leva à tela da votação', async () => {
+    const fixture = await abrirCom(http, []);
+    const elemento = fixture.nativeElement as HTMLElement;
+    const campo = elemento.querySelector('input[type="search"]') as HTMLInputElement;
+    campo.value = 'ibiapina';
+    campo.dispatchEvent(new Event('input'));
+
+    await clicar(fixture, 'Buscar');
+    http.expectOne(`${URL_DA_BANCA}/avaliacoes/busca`).flush({
+      itens: [AGUARDA_PARECER],
+      haMais: false,
+    });
+    await assentar(fixture);
+
+    expect(texto(fixture)).toContain('Aguarda o parecer final');
     expect(elemento.querySelector('a[href*="/votacao/a2"]')).not.toBeNull();
   });
 });
