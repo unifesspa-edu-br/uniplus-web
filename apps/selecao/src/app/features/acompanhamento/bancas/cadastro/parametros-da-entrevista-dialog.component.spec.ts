@@ -74,6 +74,27 @@ describe('ParametrosDaEntrevistaDialogComponent', () => {
     );
   }
 
+  it('descreve cada campo pela explicação dele, junto do erro quando há', async () => {
+    const descricao = (input: HTMLInputElement): string =>
+      (input.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => fixture.nativeElement.querySelector(`#${id}`)?.textContent?.trim())
+        .join(' | ');
+
+    expect(campos().map(descricao)).toEqual([
+      expect.stringContaining('Quanto dura cada entrevista'),
+      expect.stringContaining('antes de indicar a falta'),
+      expect.stringContaining('antes de poder remarcar'),
+      expect.stringContaining('inclusive à noite e no fim de semana'),
+    ]);
+    for (const opcional of campos().slice(1))
+      expect(descricao(opcional)).toContain('não há exigência');
+
+    await salvar('');
+
+    expect(descricao(campo())).toContain('cada entrevista, em minutos. | Informe a duração');
+  });
+
   it('grava só a duração, apagando os opcionais, sobre a revisão lida', async () => {
     await salvar('30');
 

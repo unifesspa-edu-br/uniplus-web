@@ -30,8 +30,13 @@ export const FALTA_O_INICIO = 'Informe o início do período.';
 export const FALTA_O_TERMINO = 'Informe o término do período.';
 export const TERMINO_ANTES_DO_INICIO = 'O término do período deve ser depois do início.';
 
-export const AJUDA_DOS_PARAMETROS =
-  'Valem para as entrevistas de todas as bancas desta análise. Deixe em branco o que não houver.';
+export const AJUDA_DOS_PARAMETROS = 'Valem para as entrevistas de todas as bancas desta análise.';
+export const AJUDA_DA_DURACAO = 'Quanto dura cada entrevista, em minutos.';
+const SEM_VALOR = 'Se ficar vazio, não há exigência.';
+const SESSAO_MARCADA = 'Não muda a sessão já marcada.';
+export const AJUDA_DA_TOLERANCIA_DA_PESSOA_CANDIDATA = `Quanto esperar pela pessoa candidata antes de indicar a falta, em minutos. ${SEM_VALOR} ${SESSAO_MARCADA}`;
+export const AJUDA_DA_TOLERANCIA_DA_BANCA = `Quanto esperar pela banca antes de poder remarcar, em minutos. ${SEM_VALOR} ${SESSAO_MARCADA}`;
+export const AJUDA_DA_ANTECEDENCIA = `Tempo mínimo entre o aviso e a nova entrevista, em horas seguidas, inclusive à noite e no fim de semana. Exemplo: com 24 horas, quem remarca na terça às 10h só pode escolher a partir de quarta às 10h. ${SEM_VALOR}`;
 export const FALTA_A_DURACAO = 'Informe a duração da entrevista em minutos, a partir de 1.';
 export const TOLERANCIA_INVALIDA =
   'Informe a tolerância em minutos, a partir de 0, ou deixe em branco.';
@@ -45,7 +50,7 @@ export const FALTAM_OS_NOMES =
   'Aguarde os nomes aparecerem ou escolha «Nenhuma banca» para gravar.';
 
 export const TEXTO_DO_ENCERRAMENTO =
-  'A banca encerrada deixa de receber pessoas e não aceita mais mudança. O registro dela continua na lista.';
+  'Depois de encerrada, a banca não muda mais: não recebe pessoas, os pareceres dela não podem ser devolvidos para correção e as pré-análises não podem ser reabertas. O registro dela continua na lista. O encerramento não pode ser desfeito.';
 
 export const TEXTO_DA_RESPOSTA_INCERTA =
   'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito.';
