@@ -1,0 +1,13 @@
+@if (grupos().length > 0) {
+  <ui-alert variant="warning" heading="Há análises sem banca">
+    @for (grupo of grupos(); track grupo.titulo) {
+      <p>{{ grupo.titulo }}:</p>
+      <ul>
+        @for (analise of grupo.analises; track $index) {
+          <li>{{ analise }}</li>
+        }
+      </ul>
+    }
+    <ng-content />
+  </ui-alert>
+}

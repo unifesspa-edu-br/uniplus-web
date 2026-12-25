@@ -16,5 +16,6 @@ export {
   type ConvocacaoDaChamadaDto,
   type FaseDeChamadas,
 } from './chamadas.request';
+export type { AnaliseSemBanca, AvisosSobreAsBancas } from './avisos-sobre-as-bancas.contrato';
 export { TipoDaConvocacaoCodigo } from './schema';
 export { INGRESSO_BASE_PATH } from './tokens';

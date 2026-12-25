@@ -46,12 +46,15 @@ describe('a conferência dos convocados antes de publicar', () => {
 
   afterEach(() => tela.api.verify());
 
-  async function abrir(permissoes = ['ingresso:convocacoes:consultar']): Promise<void> {
+  async function abrir(
+    permissoes = ['ingresso:convocacoes:consultar'],
+    proposta: object = PROPOSTA,
+  ): Promise<void> {
     conceder(...permissoes);
     tela = await montar(PublicarChamadaPage, { processoId: PROCESSO_ID, faseChave: 'MATRICULA' });
     await tela.responder(ROTA_DA_VERSAO_PUBLICADA, versaoPublicada());
     await tela.responder(ROTA_DAS_CHAMADAS, [CHAMADA]);
-    await tela.responder(ROTA_DA_PROPOSTA, PROPOSTA);
+    await tela.responder(ROTA_DA_PROPOSTA, proposta);
   }
 
   const botaoDeConferir = () => tela.host.querySelector<HTMLButtonElement>('#ing-conferir-MED');
@@ -64,6 +67,25 @@ describe('a conferência dos convocados antes de publicar', () => {
   const lista = (resumoDaProposta: string, convocado = CONVOCADO) => ({
     resumoDaProposta,
     convocados: [convocado],
+  });
+
+  it('avisa a análise sem banca, com o nome da etapa publicada, e nada quando a API não avisa', async () => {
+    await abrir(undefined, {
+      ...PROPOSTA,
+      avisosSobreAsBancas: {
+        analisesSemBancaPrevista: [],
+        analisesSemBancaPronta: [{ etapaId: 'e1', rotulo: 'Heteroidentificação' }],
+      },
+    });
+
+    expect(tela.texto()).toContain('Heteroidentificação, na etapa Entrevista');
+    expect(tela.texto()).toContain('Este aviso não impede publicar a chamada.');
+  });
+
+  it('sem o campo dos avisos, não diz nada sobre as bancas', async () => {
+    await abrir();
+
+    expect(tela.texto()).not.toContain('banca');
   });
 
   it('só lê as pessoas quando alguém abre o curso, e mostra os dados para conferir', async () => {
