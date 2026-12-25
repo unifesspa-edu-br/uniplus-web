@@ -102,12 +102,17 @@ const STATUS_CONFIRMADO = {
   rotulo: 'Confirmado',
 };
 const DADOS_DO_ARQUIVO = { motivoDaRecusa: null, mensagem: null, tamanhoBytes: 2048 };
+/** O documento do processo como um todo: não é de nenhuma fase. */
+const VINCULO_DO_DOCUMENTO = {
+  processoSeletivoId: PROCESSO_ID,
+  finalidade: FINALIDADE_EDITAL,
+  faseId: null,
+};
 
 export function documentoConfirmado(id: string, hash: string, confirmadoEm: string) {
   return {
     id,
-    processoSeletivoId: PROCESSO_ID,
-    finalidade: FINALIDADE_EDITAL,
+    ...VINCULO_DO_DOCUMENTO,
     nomeArquivo: 'edital.pdf',
     tipoDeMidia: 'application/pdf',
     status: STATUS_CONFIRMADO,

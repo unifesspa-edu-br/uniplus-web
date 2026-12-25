@@ -11,6 +11,7 @@ const documento: DocumentoAPublicarDto = {
   id: 'documento',
   processoSeletivoId: 'processo',
   finalidade: { codigo: FinalidadeDoDocumentoCodigo.DOCUMENTO_DO_EDITAL, rotulo: 'Edital' },
+  faseId: null,
   nomeArquivo: 'edital.pdf',
   tipoDeMidia: 'application/pdf',
   status: { codigo: StatusArquivoEnviadoCodigo.RECUSADO, rotulo: 'Recusado' },
