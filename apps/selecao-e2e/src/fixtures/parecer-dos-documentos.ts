@@ -49,6 +49,8 @@ export interface CadastroSimulado {
   meu: boolean;
   versao: number;
   parecer: JsonDaApi<PedidoDeParecerDto> | null;
+  /** A justificativa da última devolução; nulo no cadastro nunca devolvido. */
+  devolvidoCom: string | null;
 }
 
 export function cadastroSimulado(parcial: Partial<CadastroSimulado> = {}): CadastroSimulado {
@@ -58,6 +60,7 @@ export function cadastroSimulado(parcial: Partial<CadastroSimulado> = {}): Cadas
     meu: true,
     versao: 1,
     parecer: null,
+    devolvidoCom: null,
     ...parcial,
   };
 }
@@ -217,6 +220,8 @@ function comAsMarcacoes({ parecer }: CadastroSimulado): readonly JsonDaApi<ItemD
 export interface CondicoesDoCadastro {
   /** A exigência do contracheque declara prazo de emissão e validade. */
   readonly contrachequeComDatas?: boolean;
+  /** Quem lê conduz a banca e recebe o que a devolução pede. */
+  readonly podeConduzir?: boolean;
 }
 
 function itens(comDatas: boolean): readonly ItemSimulado[] {
@@ -224,8 +229,17 @@ function itens(comDatas: boolean): readonly ItemSimulado[] {
   return DOCUMENTOS.map((item) => (item.itemId === 'i2' ? { ...item, ...datas } : item));
 }
 
-function acoes(cadastro: CadastroSimulado) {
-  return { podeRegistrarParecer: cadastro.meu, impedimentosDoParecer: [] };
+function acoes(cadastro: CadastroSimulado, podeConduzir: boolean) {
+  const registro = { podeRegistrarParecer: cadastro.meu, impedimentosDoParecer: [] };
+  if (!podeConduzir) return registro;
+  const podeDevolver = cadastro.situacao === 'CONCLUIDA';
+  return { ...registro, podeDevolver, impedimentosDaDevolucao: [] };
+}
+
+function ultimaDevolucao({ devolvidoCom }: CadastroSimulado) {
+  if (devolvidoCom === null) return {};
+  const devolvidaEm = '2027-02-04T14:20:00Z';
+  return { ultimaDevolucao: { justificativa: devolvidoCom, devolvidaEm } };
 }
 
 const CONTEUDO = {
@@ -237,7 +251,7 @@ const CONTEUDO = {
 
 export function aberto(
   cadastro: CadastroSimulado,
-  { contrachequeComDatas = false }: CondicoesDoCadastro,
+  { contrachequeComDatas = false, podeConduzir = false }: CondicoesDoCadastro,
 ): CadastroAbertoSimulado {
   return {
     ...naLista(cadastro),
@@ -245,7 +259,8 @@ export function aberto(
     ...CONTEUDO,
     itens: itens(contrachequeComDatas),
     itensDeConferencia: comAsMarcacoes(cadastro),
-    ...acoes(cadastro),
+    ...acoes(cadastro, podeConduzir),
     ...parecerVigente(cadastro),
+    ...ultimaDevolucao(cadastro),
   };
 }
