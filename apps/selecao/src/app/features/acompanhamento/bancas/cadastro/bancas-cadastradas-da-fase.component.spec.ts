@@ -5,8 +5,14 @@ import { SituacaoDaBancaCodigo } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { FASE, ROTA_DA_BANCA_DA_FASE } from '../bancas.testing';
-import { assentar, clicar, provedoresDaBanca, textoDe } from '../dialogos.testing';
+import {
+  BANCA_DA_FASE,
+  FASE,
+  ROTA_DA_BANCA_DA_FASE,
+  composicao,
+  designacao,
+} from '../bancas.testing';
+import { assentar, clicar, provedoresDaBanca, recusar, textoDe } from '../dialogos.testing';
 import { MudancasNasBancas } from '../mudancas-nas-bancas';
 import { BancasCadastradasDaFaseComponent } from './bancas-cadastradas-da-fase.component';
 import {
@@ -92,6 +98,30 @@ describe('BancasCadastradasDaFaseComponent', () => {
     expect(textoDe(fixture)).toContain('Sala do edital (local do edital)');
   });
 
+  it('mantém os painéis e o que está aberto neles quando a releitura falha', async () => {
+    await montar();
+
+    TestBed.inject(MudancasNasBancas).registrar(FASE);
+    TestBed.tick();
+    recusar(http.expectOne(LISTA), 503);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain('Não foi possível carregar as bancas');
+    expect(raiz.querySelector('sel-analise-das-bancas')).not.toBeNull();
+  });
+
+  it('tira os painéis quando a releitura é negada', async () => {
+    await montar();
+
+    TestBed.inject(MudancasNasBancas).registrar(FASE);
+    TestBed.tick();
+    recusar(http.expectOne(LISTA), 403);
+    await assentar(fixture);
+
+    expect(raiz.querySelector('sel-analise-das-bancas')).toBeNull();
+    expect(textoDe(fixture)).toContain('Acesso negado');
+  });
+
   it('não consulta de novo quando o processo é relido', async () => {
     await montar();
 
@@ -123,6 +153,37 @@ describe('BancasCadastradasDaFaseComponent', () => {
     http
       .expectOne(`${ROTA_DA_BANCA_DA_FASE}/bancas-cadastradas`)
       .flush({ bancaId: 'nova' }, { status: 201, statusText: 'Created' });
+    TestBed.tick();
+    await assentar(fixture);
+    http.expectOne(LISTA).flush({ analises: [analiseComBancas()] });
+    await assentar(fixture);
+  });
+
+  it('mostra quem vem de outra banca antes de gravar e manda a origem no cadastro', async () => {
+    await montar();
+    await clicar(fixture, 'Cadastrar banca');
+    const janela = () => raiz.querySelector('sel-banca-dialog') as HTMLElement;
+    const nome = janela().querySelector('input') as HTMLInputElement;
+    nome.value = 'Banca da tarde';
+    nome.dispatchEvent(new Event('input'));
+    const origem = janela().querySelector('select') as HTMLSelectElement;
+    origem.value = BANCA_DA_FASE;
+    origem.dispatchEvent(new Event('change'));
+    TestBed.tick();
+
+    // A segunda terminou antes da consulta, ainda que não pelo relógio de quem testa.
+    const terminou = { designacaoId: 'b', vigenteAte: '2027-02-01T00:00:00Z' };
+    const dados = composicao([designacao({ designacaoId: 'a' }), designacao(terminou)]);
+    http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
+    await assentar(fixture);
+    expect(janela().querySelectorAll('li')).toHaveLength(1);
+    [...janela().querySelectorAll('button')]
+      .find((botao) => botao.textContent?.trim() === 'Cadastrar')
+      ?.click();
+
+    const pedido = http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/bancas-cadastradas`);
+    expect(pedido.request.body).toMatchObject({ copiarComposicaoDe: BANCA_DA_FASE });
+    pedido.flush({ bancaId: 'nova' }, { status: 201, statusText: 'Created' });
     TestBed.tick();
     await assentar(fixture);
     http.expectOne(LISTA).flush({ analises: [analiseComBancas()] });

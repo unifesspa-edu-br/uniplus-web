@@ -28,11 +28,21 @@ export const AJUDA_DA_DURACAO =
   'Em minutos. Vale para as entrevistas de todas as bancas desta análise.';
 export const FALTA_A_DURACAO = 'Informe a duração da entrevista em minutos, a partir de 1.';
 
+export const AJUDA_DE_TRAZER =
+  'Opcional. As pessoas entram na banca nova em montagem, para você conferir e confirmar depois.';
+export const SEM_QUEM_TRAZER = 'Essa banca não tem integrantes para trazer.';
+export const FALTAM_OS_NOMES =
+  'Aguarde os nomes aparecerem ou escolha «Nenhuma banca» para gravar.';
+
 export const TEXTO_DO_ENCERRAMENTO =
   'A banca encerrada deixa de receber pessoas e não aceita mais mudança. O registro dela continua na lista.';
 
 export const TEXTO_DA_RESPOSTA_INCERTA =
   'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito.';
+
+/** Para a alteração, que não tem chave de repetição: repetir depois de gravada é recusado. */
+export const TEXTO_DA_GRAVACAO_INCERTA =
+  'Não recebemos a resposta do servidor e não sabemos se a gravação foi feita. A lista foi lida de novo: confira nela. Se já estiver como você queria, feche a janela; se não, use «Repetir envio».';
 
 const TEXTO_DA_REVISAO_ANTIGA =
   'Feche a janela e abra de novo para partir do cadastro atual. O que você digitou aqui não será mantido.';

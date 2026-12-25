@@ -1,0 +1,37 @@
+<ui-select
+  fieldLabel="Trazer os integrantes de"
+  [choices]="opcoes()"
+  [hint]="ajuda"
+  [formControl]="controle()"
+  [invalid]="erro() !== ''"
+  [errorMessage]="erro()"
+/>
+<div role="status">
+  @let atual = leitura();
+  @switch (atual.estado) {
+    @case ('lendo') {
+      <p>
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        Carregando os nomes…
+      </p>
+    }
+    @case ('falha') {
+      <p>Não foi possível carregar os nomes. {{ atual.mensagem }}</p>
+      <button type="button" class="btn btn--secondary" (click)="tentarDeNovo()">
+        Tentar de novo
+      </button>
+    }
+    @case ('lida') {
+      @if (atual.linhas.length === 0) {
+        <p>{{ textoSemQuemTrazer }}</p>
+      } @else {
+        <p>Pela composição de agora, vêm para a banca nova:</p>
+        <ul>
+          @for (linha of atual.linhas; track $index) {
+            <li>{{ linha }}</li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

@@ -33,7 +33,7 @@ import {
   FALTA_A_DURACAO,
   RECUSAS_DO_CADASTRO,
   complementoDaRecusa,
-  TEXTO_DA_RESPOSTA_INCERTA,
+  TEXTO_DA_GRAVACAO_INCERTA,
 } from './textos-do-cadastro';
 
 const CAMPO_DA_RECUSA = { duracao_da_entrevista_invalida: 'duracao' };
@@ -76,7 +76,7 @@ export class DuracaoDaEntrevistaDialogComponent {
   protected readonly conferido = signal(false);
   protected readonly idDoCorpo = `sel-duracao-da-entrevista-${++semente}`;
   protected readonly ajuda = AJUDA_DA_DURACAO;
-  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+  protected readonly textoIncerto = TEXTO_DA_GRAVACAO_INCERTA;
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
 
   protected readonly pedido = computed(() => this.envios.daBanca(this.analise()).duracao);

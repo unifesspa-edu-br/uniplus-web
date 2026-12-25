@@ -2,8 +2,8 @@ import type { HttpContext } from '@angular/common/http';
 import type { PedidoIncerto } from '@uniplus/shared-core/http';
 import type {
   CadastroDasBancasApi,
-  DadosDaBancaCadastrada,
   LocalDaBanca,
+  PedidoDeBancaCadastrada,
 } from '@uniplus/shared-data/selecao';
 
 import type { PedidosDaBanca, RetidoDaAlteracao } from '../pedidos-incertos-da-composicao';
@@ -11,11 +11,11 @@ import type { BancaParaAlterar } from './banca-para-alterar';
 
 /** O que a janela precisa de um envio, seja o cadastro de outra banca, seja a alteração de uma. */
 export interface EnvioDoCadastro {
-  readonly pedido: PedidoIncerto<DadosDaBancaCadastrada> | PedidoIncerto<RetidoDaAlteracao>;
+  readonly pedido: PedidoIncerto<PedidoDeBancaCadastrada> | PedidoIncerto<RetidoDaAlteracao>;
   /** Os dados do envio anterior sem resposta, para a tela os mostrar de novo. */
-  dadosPendentes(): DadosDaBancaCadastrada | null;
+  dadosPendentes(): PedidoDeBancaCadastrada | null;
   /** Manda os dados digitados, ou repete o envio anterior quando ele ficou sem resposta. */
-  enviar(digitados: () => DadosDaBancaCadastrada): Promise<boolean>;
+  enviar(digitados: () => PedidoDeBancaCadastrada): Promise<boolean>;
 }
 
 export function envioDeOutraBanca(

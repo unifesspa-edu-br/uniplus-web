@@ -13,10 +13,15 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
-import { ReactiveFormsModule, type FormControl } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { CadastroDasBancasApi, type LocalDaBanca } from '@uniplus/shared-data/selecao';
+import {
+  CadastroDasBancasApi,
+  type LocalDaBanca,
+  type PedidoDeBancaCadastrada,
+} from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
   IndisponivelPeloMotivoDirective,
@@ -39,6 +44,10 @@ import {
   type FormularioDoPeriodo,
 } from './formulario-da-banca';
 import { PeriodosDeTrabalhoComponent } from './periodos-de-trabalho.component';
+import {
+  TrazerIntegrantesComponent,
+  type OrigemDosIntegrantes,
+} from './trazer-integrantes.component';
 import { TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
 import {
   AJUDA_DO_LOCAL,
@@ -47,6 +56,7 @@ import {
   LOCAL_LONGO,
   NOME_LONGO,
   RECUSAS_DO_CADASTRO,
+  TEXTO_DA_GRAVACAO_INCERTA,
   complementoDaRecusa,
   TEXTO_DA_RESPOSTA_INCERTA,
 } from './textos-do-cadastro';
@@ -73,6 +83,7 @@ let semente = 0;
     RecusaNoDialogoComponent,
     SpinnerComponent,
     TextInputComponent,
+    TrazerIntegrantesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './banca-dialog.component.html',
@@ -85,6 +96,8 @@ export class BancaDialogComponent {
   readonly organizadaEmChamadas = input.required<boolean>();
   /** `null` cadastra outra banca. */
   readonly banca = input.required<BancaParaAlterar | null>();
+  /** As bancas da análise, de onde a banca nova pode trazer os integrantes. */
+  readonly origens = input<readonly OrigemDosIntegrantes[]>([]);
   readonly aberto = model(false);
   /** As bancas podem ter mudado: quem as mostra deve lê-las de novo. */
   readonly atualizar = output<void>();
@@ -96,13 +109,18 @@ export class BancaDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  private readonly trazer = viewChild(TrazerIntegrantesComponent);
+
   protected readonly formulario = novoFormularioDaBanca();
+  protected readonly copiarDe = new FormControl('', { nonNullable: true });
   protected readonly periodos = signal<readonly FormularioDoPeriodo[]>([]);
   protected readonly conferido = signal(false);
   protected readonly idDoCorpo = `sel-banca-dialog-${++semente}`;
   protected readonly ajudaDoNome = AJUDA_DO_NOME;
   protected readonly ajudaDoLocal = AJUDA_DO_LOCAL;
-  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+  protected readonly textoIncerto = computed(() =>
+    this.banca() === null ? TEXTO_DA_RESPOSTA_INCERTA : TEXTO_DA_GRAVACAO_INCERTA,
+  );
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
 
   private readonly envioAtual = computed(() => {
@@ -176,18 +194,26 @@ export class BancaDialogComponent {
   protected async confirmar(): Promise<void> {
     if (this.envio().enviando()) return;
     this.conferido.set(true);
-    if (!this.pedido().retido() && this.formulario.invalid) {
+    if (!this.pedido().retido() && this.incompleto()) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
     await this.enviar();
   }
 
+  private incompleto(): boolean {
+    return this.formulario.invalid || this.trazer()?.pronto() === false;
+  }
+
+  private digitados(): PedidoDeBancaCadastrada {
+    const dados = dadosDoFormulario(this.formulario, this.organizadaEmChamadas());
+    const origem = this.banca() === null ? this.copiarDe.value : '';
+    return origem === '' ? dados : { ...dados, copiarComposicaoDe: origem };
+  }
+
   private async enviar(): Promise<void> {
     const envio = this.envioAtual();
-    const aceito = await envio.enviar(() =>
-      dadosDoFormulario(this.formulario, this.organizadaEmChamadas()),
-    );
+    const aceito = await envio.enviar(() => this.digitados());
     if (this.destroyRef.destroyed || this.pedido() !== envio.pedido) return;
     if (aceito) {
       this.concluir();
@@ -210,6 +236,7 @@ export class BancaDialogComponent {
       () => this.preencher(envio.dadosPendentes() ?? undefined),
       () => this.preencher(this.banca()?.dados),
     );
+    this.copiarDe.setValue(envio.dadosPendentes()?.copiarComposicaoDe ?? '');
   }
 
   private preencher(dados: BancaParaAlterar['dados'] | undefined): void {
