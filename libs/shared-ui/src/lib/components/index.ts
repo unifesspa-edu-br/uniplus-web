@@ -103,7 +103,7 @@ export { opcoesDosCodigos } from './select/opcoes-dos-codigos';
 export { EnderecoGeoComponent } from './endereco-geo/endereco-geo';
 export * from './endereco-geo/endereco-geo.model';
 export { SkeletonComponent } from './skeleton/skeleton';
-export { SkipLinkComponent } from './skip-link/skip-link';
+export { levarAoConteudo, SkipLinkComponent } from './skip-link/skip-link';
 export { SpinnerComponent } from './spinner/spinner';
 export { TagComponent, type UiTagVariant } from './tag/tag';
 export { TagDoCodigoComponent, type VariantesDosCodigos } from './tag-do-codigo/tag-do-codigo';
