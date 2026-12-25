@@ -129,6 +129,21 @@ describe('BancasCadastradasDaFaseComponent', () => {
     await assentar(fixture);
   });
 
+  it('diz que a duração não foi informada e a pede onde a análise tem entrevista', async () => {
+    await montar([analiseComBancas({ temEntrevista: true })]);
+    expect(textoDe(fixture)).toContain('não informada');
+
+    await clicar(fixture, 'Informar a duração da entrevista');
+
+    expect(textoDe(fixture)).toContain('Duração da entrevista — Banca de heteroidentificação');
+  });
+
+  it('não fala de entrevista na análise que não a tem', async () => {
+    await montar();
+
+    expect(textoDe(fixture)).not.toContain('Duração da entrevista');
+  });
+
   it('leva o foco ao título da banca quando ela é encerrada e perde os botões', async () => {
     await montar();
     botao('Encerrar banca')?.focus();

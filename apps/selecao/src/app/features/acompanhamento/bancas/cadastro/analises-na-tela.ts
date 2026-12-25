@@ -98,6 +98,16 @@ interface FaseDoProcesso {
   readonly modalidades: ModalidadesPublicadas;
 }
 
+function entrevistaDa(analise: AnaliseComBancasDto): AnaliseDasBancas['entrevista'] {
+  if (!analise.temEntrevista) return null;
+  const duracaoEmMinutos = analise.duracaoDaEntrevistaEmMinutos;
+  return { duracaoEmMinutos, revisao: analise.etagDosParametrosDaEntrevista };
+}
+
+function situacaoDa({ unidade, aceitaOutraBanca, faltaSegundaBanca }: AnaliseComBancasDto) {
+  return { unidade: `${unidade.sigla} — ${unidade.nome}`, aceitaOutraBanca, faltaSegundaBanca };
+}
+
 function analiseNaTela(analise: AnaliseComBancasDto, fase: FaseDoProcesso) {
   const publicada = fase.publicadas.get(analise.bancaDeclaradaId);
   const local = { processoId: fase.processoId, faseId: fase.faseId, etapaId: analise.etapaId };
@@ -108,9 +118,8 @@ function analiseNaTela(analise: AnaliseComBancasDto, fase: FaseDoProcesso) {
     regras: publicada ? regrasDoEdital(publicada.banca, fase.modalidades) : [],
     bancas: analise.bancas.map((banca) => bancaNaTela(banca, situada)),
     podeAlterar: analise.podeAlterar,
-    unidade: `${analise.unidade.sigla} — ${analise.unidade.nome}`,
-    aceitaOutraBanca: analise.aceitaOutraBanca,
-    faltaSegundaBanca: analise.faltaSegundaBanca,
+    entrevista: entrevistaDa(analise),
+    ...situacaoDa(analise),
   };
 }
 

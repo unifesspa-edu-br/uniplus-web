@@ -35,6 +35,12 @@ export type RetidoDaAlteracao = {
   readonly revisao: string;
 };
 
+export type RetidoDaDuracao = {
+  readonly duracaoEmMinutos: number;
+  /** A revisão sobre a qual a mudança foi pedida: a repetição manda a mesma. */
+  readonly revisao: string;
+};
+
 export function identificacaoDoCadastro(dados: DadosDaBancaCadastrada): string {
   return dados.nome;
 }
@@ -70,6 +76,10 @@ export class PedidosDaBanca {
   readonly cadastro = new PedidoIncerto(identificacaoDoCadastro);
   readonly alteracao = new PedidoIncerto((retido: RetidoDaAlteracao) => retido.dados.nome);
   readonly encerramento = new PedidoIncerto((nomeDaBanca: string) => nomeDaBanca);
+  /** Duração da entrevista da análise desta banca, que é a que o edital declara. */
+  readonly duracao = new PedidoIncerto(
+    (retido: RetidoDaDuracao) => `${retido.duracaoEmMinutos} minutos`,
+  );
   private readonly revogacoes = new Map<string, PedidoIncerto<RetidoDaRevogacao>>();
   private readonly antecipacoes = new Map<string, EnvioDoComando>();
 
@@ -92,6 +102,7 @@ export class PedidosDaBanca {
     this.cadastro.descartar();
     this.alteracao.descartar();
     this.encerramento.descartar();
+    this.duracao.descartar();
     this.revogacoes.forEach((pedido) => pedido.descartar());
     this.antecipacoes.forEach((envio) => envio.recomecar());
   }

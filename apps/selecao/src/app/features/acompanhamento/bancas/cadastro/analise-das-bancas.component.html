@@ -12,6 +12,26 @@
     } @else {
       <p>{{ textoDasRegrasAusentes }}</p>
     }
+    @if (analise().entrevista; as entrevista) {
+      <p>
+        Duração da entrevista:
+        @if (entrevista.duracaoEmMinutos === null) {
+          não informada
+        } @else {
+          {{ entrevista.duracaoEmMinutos }}
+          {{ entrevista.duracaoEmMinutos === 1 ? 'minuto' : 'minutos' }}
+        }
+      </p>
+      @if (analise().podeAlterar) {
+        <button
+          type="button"
+          class="btn btn--secondary analise__cadastrar"
+          (click)="definirDuracao.emit()"
+        >
+          Informar a duração da entrevista<span class="sr-only"> de {{ analise().titulo }}</span>
+        </button>
+      }
+    }
     @if (analise().faltaSegundaBanca) {
       <ui-alert variant="warning" [dynamic]="false">{{ textoDeUmaSoBanca }}</ui-alert>
     }
