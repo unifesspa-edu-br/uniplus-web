@@ -4,7 +4,7 @@ import { formatarTelefone } from '@uniplus/shared-utils';
 
 /** O que se pode fazer com uma pessoa da portaria. */
 export interface AcaoNaPessoa {
-  readonly tipo: 'contato';
+  readonly tipo: 'contato' | 'abrir-termo';
   readonly pessoa: PessoaDaPortariaDto;
 }
 
@@ -46,6 +46,17 @@ export interface AcaoNaPessoa {
                 <td>{{ termo(pessoa) }}</td>
                 <td>{{ bancas(pessoa) }}</td>
                 <td>
+                  @if (podeAbrirTermo() && temTermoVerificado(pessoa)) {
+                    <button
+                      type="button"
+                      class="btn btn--tertiary btn--sm"
+                      [attr.aria-disabled]="abrindo() === pessoa.id ? 'true' : null"
+                      [attr.aria-busy]="abrindo() === pessoa.id ? 'true' : null"
+                      (click)="acao.emit({ tipo: 'abrir-termo', pessoa })"
+                    >
+                      Abrir termo<span class="sr-only"> de {{ pessoa.nome }} em nova aba</span>
+                    </button>
+                  }
                   @if (pessoa.retiradaEm === null) {
                     <button
                       type="button"
@@ -67,6 +78,9 @@ export interface AcaoNaPessoa {
 export class TabelaDePessoasComponent {
   readonly pessoas = input.required<readonly PessoaDaPortariaDto[]>();
   readonly numeroDaPortaria = input.required<string>();
+  readonly podeAbrirTermo = input(false);
+  /** A pessoa cujo termo está sendo pedido. */
+  readonly abrindo = input<string | null>(null);
   readonly acao = output<AcaoNaPessoa>();
 
   protected contato({ telefone, email }: PessoaDaPortariaDto): string {
@@ -78,6 +92,10 @@ export class TabelaDePessoasComponent {
     const situacao = pessoa.situacaoDoTermo?.rotulo ?? 'Sem termo';
     const motivo = pessoa.motivoDaRecusaDoTermo?.rotulo;
     return motivo === undefined ? situacao : `${situacao}: ${motivo}`;
+  }
+
+  protected temTermoVerificado({ situacaoDoTermo }: PessoaDaPortariaDto): boolean {
+    return situacaoDoTermo?.codigo === 'VERIFICADO';
   }
 
   protected bancas({ bancas, retiradaEm }: PessoaDaPortariaDto): string {

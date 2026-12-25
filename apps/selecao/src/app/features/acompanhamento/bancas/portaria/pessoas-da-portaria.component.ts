@@ -2,18 +2,22 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  DestroyRef,
   computed,
   inject,
   input,
   output,
   signal,
 } from '@angular/core';
-import { useApiResource } from '@uniplus/shared-core/http';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { comRecusaDePermissaoTratadaNaChamada, useApiResource } from '@uniplus/shared-core/http';
 import {
+  PortariasApi,
   SELECAO_BASE_PATH,
   portariaRequest,
   type DetalheDaPortariaDto,
   type LocalDaPortaria,
+  type PessoaDaPortariaDto,
   type PortariaDto,
 } from '@uniplus/shared-data/selecao';
 import {
@@ -21,6 +25,9 @@ import {
   SpinnerComponent,
   acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
+import { firstValueFrom } from 'rxjs';
+
+import { AberturaDeDocumento } from '../../../processo-seletivo/wizard/shared/abertura-de-documento';
 
 import { ContatoDaPessoaDialogComponent } from './contato-da-pessoa-dialog.component';
 import { IncluirPessoaDialogComponent } from './incluir-pessoa-dialog.component';
@@ -36,6 +43,7 @@ import { TabelaDePessoasComponent, type AcaoNaPessoa } from './tabela-de-pessoas
     SpinnerComponent,
     TabelaDePessoasComponent,
   ],
+  providers: [AberturaDeDocumento],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pessoas-da-portaria.component.html',
   styleUrl: './portarias.css',
@@ -48,6 +56,10 @@ export class PessoasDaPortariaComponent {
 
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly api = inject(PortariasApi);
+  private readonly permissoes = inject(PermissoesService);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly abertura = inject(AberturaDeDocumento);
 
   protected readonly local = computed<LocalDaPortaria>(() => ({
     processoId: this.processoId(),
@@ -64,10 +76,30 @@ export class PessoasDaPortariaComponent {
     this.host.nativeElement.querySelector('button'),
   );
   protected readonly pessoas = computed(() => this.recurso.data()?.pessoas ?? null);
+  protected readonly podeAbrirTermo = computed(() =>
+    this.permissoes.temAlguma(PERMISSAO.selecao.documentosSensiveisConsultar),
+  );
   protected readonly inclusaoAberta = signal(false);
   /** A ação sobre uma pessoa, enquanto a janela dela está aberta. */
   protected readonly acao = signal<AcaoNaPessoa | null>(null);
   private mudou = false;
+
+  protected agir(acao: AcaoNaPessoa): void {
+    if (acao.tipo === 'abrir-termo') void this.abrirTermo(acao.pessoa);
+    else this.acao.set(acao);
+  }
+
+  private abrirTermo({ id }: PessoaDaPortariaDto): Promise<void> {
+    const portaria = this.local();
+    const pessoa = { ...portaria, pessoaId: id };
+    return this.abertura.abrir(id, {
+      pedirAcesso: () =>
+        firstValueFrom(this.api.acessoAoTermo(pessoa, comRecusaDePermissaoTratadaNaChamada())),
+      aindaVale: () => !this.destroyRef.destroyed && this.local() === portaria,
+      avisoDeBloqueio:
+        'O navegador bloqueou a abertura do termo. Permita pop-ups para este endereço e tente de novo.',
+    });
+  }
 
   protected registrarMudanca(): void {
     this.mudou = true;
