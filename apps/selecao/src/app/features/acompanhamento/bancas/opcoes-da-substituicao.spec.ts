@@ -66,7 +66,7 @@ describe('dicaSemQuemSubstitua', () => {
     ['marlene', 'A banca não tem vice com designação confirmada.'],
     [
       'renato',
-      'A banca não tem suplente com designação confirmada. Inclua a pessoa como suplente e confirme a composição antes de registrar.',
+      'A banca não tem suplente com designação confirmada. Marque a opção de escolher na portaria.',
     ],
   ])('diz por que não há quem escolher com «%s»', (substituida, dica) => {
     expect(dicaSemQuemSubstitua(semQuemSubstitua, substituida)).toBe(dica);

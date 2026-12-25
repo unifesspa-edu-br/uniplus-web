@@ -27,6 +27,7 @@ async function montar() {
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(RegistrarSubstituicaoDialogComponent);
   fixture.componentRef.setInput('local', LOCAL_DA_FASE);
+  fixture.componentRef.setInput('analiseId', 'a1');
   fixture.componentRef.setInput(
     'composicao',
     composicao([

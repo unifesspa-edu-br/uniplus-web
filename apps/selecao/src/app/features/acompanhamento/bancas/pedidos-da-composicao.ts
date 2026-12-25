@@ -33,7 +33,9 @@ export function pedidoDeIntegrante(
 /** O que a pessoa preenche ao registrar a substituição de um titular. */
 export interface DadosDaSubstituicao {
   readonly substituida: string;
+  /** A designação que substitui ou, com `portariaId`, a pessoa da portaria. */
   readonly substituta: string;
+  readonly portariaId?: string;
   /** Data e hora no fuso institucional, como o campo de data e hora entrega. */
   readonly inicio: string;
   readonly fim: string;
@@ -41,13 +43,16 @@ export interface DadosDaSubstituicao {
 }
 
 /**
- * O pedido de substituição por uma designação que já existe na composição. A API recusa o pedido
- * sem início ou fim, e o campo preenchido errado vira `null` para ela dizer qual é o problema.
+ * O pedido de substituição, por uma designação da composição ou por uma pessoa da portaria. A API
+ * recusa o pedido sem início ou fim, e o campo preenchido errado vai vazio para ela dizer qual é o
+ * problema.
  */
 export function pedidoDeSubstituicao(dados: DadosDaSubstituicao): PedidoDeSubstituicao {
   return {
     designacaoSubstituidaId: dados.substituida,
-    designacaoSubstitutaId: dados.substituta,
+    ...(dados.portariaId
+      ? { pessoaDaPortariaId: dados.substituta }
+      : { designacaoSubstitutaId: dados.substituta }),
     inicio: instanteDoCampo(dados.inicio) ?? '',
     fim: instanteDoCampo(dados.fim) ?? '',
     motivo: dados.motivo.trim(),

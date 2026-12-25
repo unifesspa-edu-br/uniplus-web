@@ -121,10 +121,12 @@ describe('BancaDoProcessoComponent — substituição de titulares', () => {
     const alvo = await acionar('Registrar substituto do vice');
     expect(dialogo().contains(document.activeElement)).toBe(true);
     expect(escolhas()).toEqual(['diogo', '']);
-    expect(Array.from(dialogo().querySelectorAll('input'), (campo) => campo.value)).toEqual([
-      '2027-02-08T08:00',
-      '2027-02-10T18:00',
-    ]);
+    expect(
+      Array.from(
+        dialogo().querySelectorAll<HTMLInputElement>('input:not([type="checkbox"])'),
+        (campo) => campo.value,
+      ),
+    ).toEqual(['2027-02-08T08:00', '2027-02-10T18:00']);
     expect(dialogo().querySelector('textarea')?.value).toBe('');
 
     await cancelar();

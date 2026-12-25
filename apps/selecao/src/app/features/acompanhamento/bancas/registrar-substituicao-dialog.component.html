@@ -41,16 +41,35 @@
         [invalid]="erroDe('substituida') !== ''"
         [errorMessage]="erroDe('substituida')"
       />
-      <ui-select
-        fieldLabel="Quem substitui"
-        placeholderText="Escolha a pessoa"
-        [isRequired]="true"
-        [choices]="quemSubstitui()"
-        [hint]="dicaDeQuemSubstitui()"
-        [formControl]="form.controls.substituta"
-        [invalid]="erroDe('substituta') !== ''"
-        [errorMessage]="erroDe('substituta')"
-      />
+      @if (podeVirDaPortaria()) {
+        <label class="checkbox">
+          <input type="checkbox" [formControl]="form.controls.daPortaria" />
+          <span class="checkbox__box" aria-hidden="true"></span>
+          Escolher na portaria quem ainda não está na composição
+        </label>
+      }
+      @if (!daPortaria()) {
+        <ui-select
+          fieldLabel="Quem substitui"
+          placeholderText="Escolha a pessoa"
+          [isRequired]="true"
+          [choices]="quemSubstitui()"
+          [hint]="dicaDeQuemSubstitui()"
+          [formControl]="form.controls.substituta"
+          [invalid]="erroDe('substituta') !== ''"
+          [errorMessage]="erroDe('substituta')"
+        />
+      } @else if (aberto()) {
+        <sel-escolha-da-pessoa
+          [processoId]="local().processoId"
+          [analiseId]="analiseId()"
+          [portaria]="form.controls.portaria"
+          [pessoa]="form.controls.pessoa"
+          [erroDaPortaria]="erroDe('portaria')"
+          [erroDaPessoa]="erroDe('pessoa')"
+          [semEstas]="naComposicao()"
+        />
+      }
       <ui-campo-de-data-e-hora
         rotulo="Início da substituição"
         [obrigatorio]="true"

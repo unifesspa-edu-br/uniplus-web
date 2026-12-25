@@ -10,11 +10,7 @@ export {
   TitularidadeNaBancaCodigo,
 } from './schema';
 
-export type ComposicaoDaBancaDto = components['schemas']['ComposicaoDaBancaDto'];
-export type DesignacaoDaComposicaoDto = components['schemas']['DesignacaoDaComposicaoDto'];
 export type SubstituicaoNaBancaDto = components['schemas']['SubstituicaoNaBancaDto'];
-export type PedidoDeSubstituicao = components['schemas']['PedidoDeSubstituicao'];
-export type PedidoDeSuplenteDaPortaria = components['schemas']['PedidoDeSuplenteDaPortaria'];
 
 /**
  * Onde a banca está no processo publicado. A banca da etapa tem `etapaId`; a da fase não o tem, e a
@@ -34,4 +30,25 @@ export interface PedidoDeIntegrante {
   readonly funcao: Funcao | null;
   readonly vigenteDe: string | null;
   readonly vigenteAte: string | null;
+}
+
+/** A linha diz de qual pessoa da portaria veio; nula só na linha em montagem anterior à portaria. */
+export type DesignacaoDaComposicaoDto = components['schemas']['DesignacaoDaComposicaoDto'] & {
+  readonly portariaId?: string | null;
+  readonly pessoaDaPortariaId?: string | null;
+};
+
+export type ComposicaoDaBancaDto = Omit<
+  components['schemas']['ComposicaoDaBancaDto'],
+  'designacoes'
+> & { readonly designacoes: readonly DesignacaoDaComposicaoDto[] };
+
+/** Quem substitui vem de uma só forma: da composição ou, se ainda não está nela, da portaria. */
+export interface PedidoDeSubstituicao {
+  readonly designacaoSubstituidaId: string;
+  readonly designacaoSubstitutaId?: string;
+  readonly pessoaDaPortariaId?: string;
+  readonly inicio: string;
+  readonly fim: string;
+  readonly motivo: string;
 }
