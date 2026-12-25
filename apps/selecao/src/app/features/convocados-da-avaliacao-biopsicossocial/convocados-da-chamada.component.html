@@ -1,0 +1,44 @@
+<section class="convocados" aria-labelledby="convocados-da-chamada">
+  <h2 id="convocados-da-chamada" tabindex="-1">{{ chamada().numero }}ª chamada</h2>
+
+  @if (recusa(); as recusa) {
+    <sel-recusa-dos-convocados [recusa]="recusa" />
+  } @else {
+    <p role="status">{{ totalDePessoas() }}</p>
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar os totais"
+      [leitura]="leituraDoResumo.falha"
+    />
+    @if (deficiencias().length > 0) {
+      <div role="group" aria-label="Quantidade por deficiência">
+        <ui-filter-chips
+          ariaLabel="Deficiência"
+          [options]="deficiencias()"
+          [selected]="filtros.valor('tipoDeDeficiencia')"
+          (selectedChange)="filtros.definir('tipoDeDeficiencia', $event)"
+        />
+      </div>
+      <p class="field__hint">
+        As quantidades são da chamada inteira. Quem informou mais de uma deficiência conta em cada
+        uma.
+      </p>
+    }
+    <sel-barra-de-filtros
+      rotulo="Filtros dos convocados"
+      [filtros]="filtros"
+      [campos]="campos()"
+      [emUso]="filtrosAplicados()"
+      (limpou)="focarOTitulo()"
+    />
+    <sel-lista-paginada-de-convocados
+      rotuloDaPaginacao="Paginação dos convocados"
+      [lista]="lista"
+      [total]="encontradas()"
+      [filtrando]="filtros.emUso()"
+      [destinoDoFoco]="titulo"
+      (limparFiltros)="limparFiltros()"
+    >
+      <sel-tabela-dos-convocados tabela [pessoas]="lista.itens()" />
+    </sel-lista-paginada-de-convocados>
+  }
+</section>

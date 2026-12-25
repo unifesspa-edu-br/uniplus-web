@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.convocados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.convocados h2,
+.convocados p {
+  margin: 0;
+}

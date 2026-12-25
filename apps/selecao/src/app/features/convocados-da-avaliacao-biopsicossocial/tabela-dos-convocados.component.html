@@ -1,0 +1,36 @@
+<div
+  class="table-responsive"
+  role="region"
+  tabindex="0"
+  aria-label="Convocados para a avaliação biopsicossocial"
+>
+  <table>
+    <caption class="sr-only">
+      Convocados para a avaliação biopsicossocial
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Inscrição</th>
+        <th scope="col">Nome</th>
+        <th scope="col">Modalidade</th>
+        <th scope="col">Deficiências</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (pessoa of pessoas(); track pessoa.convocacaoId) {
+        <tr>
+          <th scope="row" data-label="Inscrição">{{ pessoa.numeroInscricao }}</th>
+          <td data-label="Nome">
+            <sel-nome-da-inscricao [nome]="pessoa.nome" />
+          </td>
+          <td data-label="Modalidade">{{ pessoa.modalidade.codigo }}</td>
+          <td data-label="Deficiências">
+            <div class="table-responsive__pilha">
+              <sel-deficiencias-informadas [deficiencias]="pessoa.deficiencias" />
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

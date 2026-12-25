@@ -1,0 +1,33 @@
+<div class="pagina">
+  <a [routerLink]="rotaDoProcesso()">Voltar ao acompanhamento do processo</a>
+  <ui-page-header heading="Convocados para a avaliação biopsicossocial" />
+
+  <ui-falha-de-leitura titulo="Não foi possível carregar as chamadas" [leitura]="leitura.falha" />
+  @switch (leitura.situacao()) { @case ('lendo') {
+  <p role="status">
+    <ui-spinner spinnerSize="sm" [decorativo]="true" />
+    Carregando as chamadas…
+  </p>
+  } @case ('nao-encontrada') {
+  <sel-recusa-dos-convocados recusa="nao-encontrada" />
+  } @case ('acesso-negado') {
+  <sel-recusa-dos-convocados [recusa]="acessoNegado()" />
+  } @case ('lida') {
+  <p>O acesso a esta lista fica registrado.</p>
+  <p>Os documentos de uma pessoa só abrem na banca à qual ela foi atribuída.</p>
+  @if (chamada(); as chamada) { @if (escolhas().length > 1) {
+  <ui-select
+    fieldLabel="Chamada"
+    [choices]="escolhas()"
+    [ngModel]="chamada.id"
+    (ngModelChange)="escolher($event)"
+  />
+  }
+  <sel-convocados-da-chamada [processoId]="id()" [chamada]="chamada" />
+  } @else {
+  <ui-empty-state
+    heading="Nenhuma chamada com convocados"
+    description="Nenhuma chamada deste processo tem convocados para a avaliação biopsicossocial."
+  />
+  } } }
+</div>
