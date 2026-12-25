@@ -10,8 +10,6 @@ import {
 import { ParecerDaBancaApi, type ParecerRegistradoDto } from '@uniplus/shared-data/selecao';
 import { mensagensDasRecusas } from '@uniplus/shared-ui/components';
 
-import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
-import { avisarAoFecharAJanelaEnquanto } from '../../processo-seletivo/wizard/shared/aviso-ao-fechar-a-janela';
 import { documentosDoCadastro } from '../cadastro/documento-do-cadastro';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { AvisoDoParecerVigenteComponent } from './aviso-do-parecer-vigente.component';
@@ -22,9 +20,6 @@ import {
 } from './formulario-do-parecer.component';
 import { preencheOParecer } from './preenche-o-parecer';
 import { TextoNaoRegistradoComponent } from './texto-nao-registrado.component';
-
-const AVISO_DE_SAIDA =
-  'O que você digitou ainda não foi enviado e não fica guardado. Sair mesmo assim?';
 
 /** A área de ação do cadastro na análise documental: o parecer de quem está com ele. */
 @Component({
@@ -65,7 +60,6 @@ const AVISO_DE_SAIDA =
   `,
 })
 export class PreenchimentoDoParecerComponent {
-  private readonly confirmacao = inject(ConfirmacaoDeSaida);
   private readonly api = inject(ParecerDaBancaApi);
   /** Vive com a página: o formulário sai da tela e o envio pendente continua. */
   protected readonly envio = new EnvioComDesfecho<ParecerAEnviar, ParecerRegistradoDto>({
@@ -90,12 +84,6 @@ export class PreenchimentoDoParecerComponent {
       const cadastro = this.leitura.cadastro();
       if (cadastro) untracked(() => this.estado.sincronizar(cadastro));
     });
-    avisarAoFecharAJanelaEnquanto(this.estado.temDigitadoPorEnviar);
-  }
-
-  /** Pergunta antes de sair só quando há algo digitado a perder. */
-  confirmarSaida(): boolean {
-    return !this.estado.temDigitadoPorEnviar() || this.confirmacao.confirmar(AVISO_DE_SAIDA);
   }
 
   /** Tira os dados da tela e conserva o digitado, com o motivo que a API deu. */

@@ -1,0 +1,57 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  heading="Devolver para nova análise"
+  [restoreFocus]="restaurarFoco()"
+  [operacaoEmCurso]="devolucao.envio.enviando() ? fraseDaOperacao : null"
+>
+  <div class="form-grid form-grid--1col" [id]="id">
+    <ui-recusa-no-dialogo [recusa]="devolucao.recusa()" [textoIncerto]="textoIncerto()" />
+    <p>O cadastro volta para análise e precisa ser avaliado de novo.</p>
+    @if (devolucao.envio.semConfirmacao(); as pendente) {
+      <ui-valor-em-consulta rotulo="Justificativa" [valor]="pendente.pedido.justificativa" />
+    } @else {
+      <ui-textarea
+        fieldLabel="Justificativa"
+        [isRequired]="true"
+        [formControl]="justificativa"
+        [hint]="contador()"
+        [invalid]="erroExibido() !== ''"
+        [errorMessage]="erroExibido()"
+      />
+    }
+    @if (idDoImpedimento() === id + '-carregando') {
+      <p [id]="id + '-carregando'">Aguarde o cadastro terminar de carregar.</p>
+    } @else if (impedidaPor(); as motivos) {
+      <ul class="u-list" [id]="id + '-impedida'">
+        @for (motivo of motivos; track $index) {
+          <li>{{ motivo }}</li>
+        }
+      </ul>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="devolucao.envio.enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="
+        devolucao.envio.enviando() ? dialogo.idDaOperacao : idDoImpedimento()
+      "
+      [attr.aria-busy]="devolucao.envio.enviando() ? 'true' : null"
+      (click)="enviar()"
+    >
+      @if (devolucao.envio.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ devolucao.envio.semConfirmacao() ? 'Repetir envio' : 'Confirmar devolução' }}
+    </button>
+  </ng-container>
+</ui-dialog>

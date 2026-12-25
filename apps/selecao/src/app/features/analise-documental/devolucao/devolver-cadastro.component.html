@@ -1,0 +1,34 @@
+@if (leitura.cadastro(); as cadastro) {
+  @if (oferecida()) {
+    <div>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [uiIndisponivelPeloMotivo]="podeAbrir() ? null : 'impedimentos-da-devolucao'"
+        (click)="acionar()"
+      >
+        Devolver para nova análise
+      </button>
+      @if (!podeAbrir()) {
+        <ul class="u-list" id="impedimentos-da-devolucao">
+          @for (motivo of impedimentos(); track $index) {
+            <li>{{ motivo }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+  @if (leitura.emTela(); as emTela) {
+    @if (conhecida()) {
+      <sel-devolver-cadastro-dialog
+        [(aberto)]="aberto"
+        [cadastro]="emTela"
+        [etag]="leitura.etag()"
+        [carregando]="leitura.carregando()"
+        [impedimentos]="impedimentos()"
+        (devolvido)="leitura.concluirAcao('Cadastro devolvido para nova análise.')"
+        (recusado)="leitura.reler()"
+      />
+    }
+  }
+}

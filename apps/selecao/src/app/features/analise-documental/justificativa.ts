@@ -15,3 +15,9 @@ export function erroDaJustificativa(texto: string): string {
     ? `A justificativa pode ter no máximo ${LIMITE_DA_JUSTIFICATIVA} caracteres.`
     : '';
 }
+
+/** A falta do texto só é apontada depois da tentativa de envio; o excesso, na hora. */
+export function erroAVistaDaJustificativa(texto: string, tentouEnviar: boolean): string {
+  const erro = erroDaJustificativa(texto);
+  return erro === ESCREVA_A_JUSTIFICATIVA && !tentouEnviar ? '' : erro;
+}

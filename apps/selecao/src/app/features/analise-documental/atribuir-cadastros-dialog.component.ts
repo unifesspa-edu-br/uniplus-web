@@ -43,14 +43,15 @@ import {
   TextareaComponent,
   ValorEmConsultaComponent,
   acompanharLeitura,
+  erroDoCampo,
   levarOFocoARecusa,
   RecusaNoDialogoComponent,
 } from '@uniplus/shared-ui/components';
 
 import { AtribuicaoDeCadastros, type PedidoDaAtribuicao } from './atribuicao-de-cadastros';
 import {
-  ESCREVA_A_JUSTIFICATIVA,
   contadorDaJustificativa,
+  erroAVistaDaJustificativa,
   erroDaJustificativa,
 } from './justificativa';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
@@ -162,8 +163,9 @@ export class AtribuirCadastrosDialogComponent {
   }
 
   protected erroDaJustificativa(): string {
-    const daApi = this.atribuicao.recusa().campos['justificativa'];
-    return daApi ?? this.erroDePreenchimentoDaJustificativa();
+    const { value } = this.form.controls.justificativa;
+    const aVista = erroAVistaDaJustificativa(value, this.conferido());
+    return erroDoCampo(this.atribuicao.recusa(), 'justificativa', aVista);
   }
 
   protected cancelar(): void {
@@ -215,11 +217,5 @@ export class AtribuirCadastrosDialogComponent {
       destino,
       justificativa: justificativa.trim(),
     };
-  }
-
-  private erroDePreenchimentoDaJustificativa(): string {
-    const erro = erroDaJustificativa(this.form.controls.justificativa.value);
-    // A falta do texto só é apontada depois da tentativa de envio; o excesso, na hora.
-    return erro === ESCREVA_A_JUSTIFICATIVA && !this.conferido() ? '' : erro;
   }
 }
