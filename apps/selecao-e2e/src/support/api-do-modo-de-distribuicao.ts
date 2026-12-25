@@ -14,7 +14,7 @@ import { CORS, SEM_CONTEUDO, problema } from './api-da-unidade-da-fase';
 import { isolarDaApi } from './isolar-da-api';
 import { responder } from './responder';
 
-const ID_DA_BANCA = '01a0d640-0000-7000-8000-00000000ba01';
+export const ID_DA_BANCA_DECLARADA = '01a0d640-0000-7000-8000-00000000ba01';
 const PERMISSOES = [
   'selecao:processos:acompanhar',
   'selecao:bancas:consultar',
@@ -68,14 +68,14 @@ const DUAS_BANCAS = [
 
 const ANALISE_DO_PROCESSO: AnaliseSimulada = {
   organizadaEmChamadas: true,
-  bancaDeclaradaId: ID_DA_BANCA,
+  bancaDeclaradaId: ID_DA_BANCA_DECLARADA,
   rotulo: 'Banca de heteroidentificação',
   modalidades: ['LB_PPI', 'LI_PPI'],
   bancas: DUAS_BANCAS,
 };
 
 function analisesDaFase(servidor: ServidorDoModo) {
-  const analise = analiseComBancas(ID_DA_BANCA, {
+  const analise = analiseComBancas(ID_DA_BANCA_DECLARADA, {
     rotulo: 'Banca de heteroidentificação',
     tipo: HETEROIDENTIFICACAO,
     modalidades: ['LB_PPI', 'LI_PPI'],
@@ -130,10 +130,11 @@ async function atenderOModo(route: Route, servidor: ServidorDoModo): Promise<voi
   return metodo === 'PUT' ? gravar(route, servidor) : responderModo(route, servidor);
 }
 
-function processo() {
+/** O processo publicado com uma banca declarada na primeira fase, organizada em chamadas. */
+export function processoComUmaBancaNaFase() {
   const [fase] = PROCESSO_PUBLICADO_COMPLETO.cronogramaFases;
   const banca = bancaDaFaseDoServidor(tipoDoCatalogo(ID_DO_TIPO_ANALISE_DOCUMENTAL), {
-    id: ID_DA_BANCA,
+    id: ID_DA_BANCA_DECLARADA,
   });
   const emChamadas = { ...fase.tipoFase, organizadaEmChamadas: true };
   return {
@@ -148,7 +149,7 @@ async function mockar(page: Page, servidor: ServidorDoModo): Promise<void> {
   await isolarDaApi(page);
   await mockPermissoesEfetivas(page, PERMISSOES);
   const rotaDoProcesso = `/api/selecao/processos-seletivos/${ID_DO_PROCESSO_COMPLETO}`;
-  await responder(page, new RegExp(`${rotaDoProcesso}$`), processo(), CABECALHOS);
+  await responder(page, new RegExp(`${rotaDoProcesso}$`), processoComUmaBancaNaFase(), CABECALHOS);
   await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
   const daFase = /\/fases\/[^/]+\/analises-com-bancas$/;
   await responder(page, daFase, () => analisesDaFase(servidor), CABECALHOS);
