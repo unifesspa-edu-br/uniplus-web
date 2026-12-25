@@ -89,6 +89,14 @@ describe('PortariasApi', () => {
     req.flush(null);
   });
 
+  it('retira a pessoa da portaria', () => {
+    api.retirarPessoa({ ...PORTARIA, pessoaId: 'z' }, new HttpContext()).subscribe();
+
+    const req = http.expectOne(`${PORTARIAS}/x/pessoas/z`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null);
+  });
+
   it('pede o endereço do termo e inclui a pessoa', () => {
     const pessoa = { cpf: '12345678909', telefone: '94999990000', email: 'a@exemplo.test' };
 

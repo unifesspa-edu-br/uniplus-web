@@ -4,7 +4,7 @@ import { formatarTelefone } from '@uniplus/shared-utils';
 
 /** O que se pode fazer com uma pessoa da portaria. */
 export interface AcaoNaPessoa {
-  readonly tipo: 'contato' | 'abrir-termo' | 'termo';
+  readonly tipo: 'contato' | 'abrir-termo' | 'termo' | 'retirar';
   readonly pessoa: PessoaDaPortariaDto;
 }
 
@@ -73,6 +73,13 @@ export interface AcaoNaPessoa {
                       (click)="acao.emit({ tipo: 'contato', pessoa })"
                     >
                       Alterar contato<span class="sr-only"> de {{ pessoa.nome }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn--tertiary btn--sm"
+                      (click)="acao.emit({ tipo: 'retirar', pessoa })"
+                    >
+                      Retirar<span class="sr-only"> {{ pessoa.nome }} da portaria</span>
                     </button>
                   }
                 </td>

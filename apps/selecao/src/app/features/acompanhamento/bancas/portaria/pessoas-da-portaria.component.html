@@ -42,6 +42,15 @@
       (fechar)="acao.set(null)"
       (atualizar)="registrarMudanca()"
     />
+  } @else if (aberta.tipo === 'retirar') {
+    <sel-retirar-pessoa-dialog
+      [portaria]="local()"
+      [numeroDaPortaria]="portaria().numero"
+      [pessoa]="aberta.pessoa"
+      (fechar)="acao.set(null)"
+      (atualizar)="registrarMudanca()"
+      (retirada)="devolverOFoco()"
+    />
   } @else {
     <sel-termo-da-pessoa-dialog
       [portaria]="local()"

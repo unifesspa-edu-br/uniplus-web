@@ -5,7 +5,14 @@ import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { assentar, clicar, escrever, provedoresDaBanca, textoDe } from '../dialogos.testing';
+import {
+  assentar,
+  clicar,
+  escrever,
+  provedoresDaBanca,
+  recusar,
+  textoDe,
+} from '../dialogos.testing';
 import { PessoasDaPortariaComponent } from './pessoas-da-portaria.component';
 import {
   ENVIO_DO_TERMO,
@@ -106,6 +113,37 @@ describe('PessoasDaPortariaComponent', () => {
     await new Promise((resolver) => setTimeout(resolver, 0));
     fixture.detectChanges();
     await responderDetalhe();
+  });
+
+  it('retira a pessoa depois da confirmação e devolve o foco à lista', async () => {
+    await montar();
+    document.body.appendChild(fixture.nativeElement);
+    await clicar(fixture, 'Retirar');
+    await agir('Retirar da portaria', 'sel-retirar-pessoa-dialog');
+
+    const pedido = http.expectOne(ROTA_DA_PESSOA);
+    expect(pedido.request.method).toBe('DELETE');
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    fixture.detectChanges();
+    await responderDetalhe([]);
+    await new Promise((resolver) => setTimeout(resolver, 0));
+
+    expect(textoDe(fixture)).toContain('Nenhuma pessoa nesta portaria.');
+    expect(document.activeElement?.textContent).toContain('Incluir pessoa');
+    fixture.nativeElement.remove();
+  });
+
+  it('mostra as bancas que impedem a retirada', async () => {
+    await montar();
+    await clicar(fixture, 'Retirar');
+    await agir('Retirar da portaria', 'sel-retirar-pessoa-dialog');
+    recusar(http.expectOne(ROTA_DA_PESSOA), 422, [
+      'uniplus.selecao.portaria.pessoa_em_banca_nao_encerrada',
+    ]);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain('Mensagem da API');
   });
 
   it('abre o termo verificado em nova aba para quem consulta documento sensível', async () => {

@@ -22,13 +22,19 @@ export interface RetidoDoTermo {
   readonly nome: string;
 }
 
+export interface RetidoDaRetirada {
+  readonly nome: string;
+}
+
 export class PedidosDaPessoa {
+  readonly retirada = new PedidoIncerto(({ nome }: RetidoDaRetirada) => nome);
   readonly termo = new PedidoIncerto(({ nome }: RetidoDoTermo) => nome);
   readonly contato = new PedidoIncerto(({ nome }: RetidoDoContato) => nome);
 
   descartar(): void {
     this.contato.descartar();
     this.termo.descartar();
+    this.retirada.descartar();
   }
 }
 
