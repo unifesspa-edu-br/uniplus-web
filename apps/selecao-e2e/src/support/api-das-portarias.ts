@@ -25,9 +25,12 @@ const PERMISSOES = [
 
 const CABECALHOS = {
   ...CORS,
-  'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key',
+  'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key, if-match',
   'access-control-expose-headers': 'etag',
 };
+
+/** A versão que a leitura de uma portaria devolve e a correção manda em `If-Match`. */
+export const REVISAO_DA_PORTARIA = '"revisao-1"';
 
 const ARMAZENAMENTO = 'https://armazenamento.exemplo.test';
 const PRAZO_DO_ENDERECO = '2999-01-01T00:00:00Z';
@@ -78,6 +81,8 @@ export interface ServidorDasPortarias {
   readonly banca: ServidorDasSubstituicoes;
   /** Método, fim do caminho e corpo de cada gravação, na ordem em que chegaram. */
   readonly gravacoes: { metodo: string; destino: string; corpo: unknown }[];
+  /** O `If-Match` de cada correção de portaria. */
+  readonly revisoesRecebidas: string[];
 }
 
 export function servidorDasPortarias(
@@ -85,7 +90,7 @@ export function servidorDasPortarias(
   portarias: PortariaDto[] = [],
   pessoas: PessoaDaPortariaDto[] = [],
 ): ServidorDasPortarias {
-  return { banca, portarias, pessoas, gravacoes: [] };
+  return { banca, portarias, pessoas, gravacoes: [], revisoesRecebidas: [] };
 }
 
 /** O verificador aprovou os termos que esperavam: a próxima leitura da portaria mostra. */
@@ -186,14 +191,32 @@ async function alterarContato(route: Route, servidor: ServidorDasPortarias, dest
   await route.fulfill(SEM_CONTEUDO);
 }
 
+async function corrigir(route: Route, servidor: ServidorDasPortarias, destino: string) {
+  const corpo = anotar(route, servidor, destino) as { numero: string; data: string };
+  servidor.revisoesRecebidas.push(route.request().headers()['if-match'] ?? '');
+  const { numero, data } = corpo;
+  servidor.portarias = [{ ...servidor.portarias[0], numero, data }];
+  await route.fulfill(SEM_CONTEUDO);
+}
+
+function cabecalhosDaLeitura(destino: string): Record<string, string> {
+  const daPortaria = /^portarias\/[^/]+$/.test(destino);
+  return daPortaria ? { ...CABECALHOS, etag: REVISAO_DA_PORTARIA } : CABECALHOS;
+}
+
 async function atenderPortaria(route: Route, servidor: ServidorDasPortarias): Promise<void> {
   const metodo = route.request().method();
   if (metodo === 'OPTIONS') return route.fulfill({ status: 204, headers: CABECALHOS });
   const caminho = new URL(route.request().url()).pathname;
   const destino = caminho.slice(caminho.indexOf('portarias'));
-  if (metodo === 'GET') return responderCom(route, leitura(servidor, destino), CABECALHOS);
+  if (metodo === 'GET') {
+    return responderCom(route, leitura(servidor, destino), cabecalhosDaLeitura(destino));
+  }
   if (metodo === 'DELETE') return retirar(route, servidor, destino);
-  if (metodo === 'PUT') return alterarContato(route, servidor, destino);
+  if (metodo === 'PUT' && destino.endsWith('/contato')) {
+    return alterarContato(route, servidor, destino);
+  }
+  if (metodo === 'PUT') return corrigir(route, servidor, destino);
   return postar(route, servidor, destino);
 }
 
