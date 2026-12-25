@@ -18,20 +18,39 @@
     @if (analise().entrevista; as entrevista) {
       <p>
         Duração da entrevista:
-        @if (entrevista.duracaoEmMinutos === null) {
-          não informada
-        } @else {
-          {{ entrevista.duracaoEmMinutos }}
-          {{ entrevista.duracaoEmMinutos === 1 ? 'minuto' : 'minutos' }}
-        }
+        {{ quantidade(entrevista.duracaoEmMinutos, 'minuto', 'minutos') ?? 'não informada' }}
+      </p>
+      <p>
+        Tolerância de atraso da pessoa candidata:
+        {{
+          quantidade(
+            entrevista.toleranciaDeAtrasoDaPessoaCandidataEmMinutos,
+            'minuto',
+            'minutos'
+          ) ?? 'não informada'
+        }}
+      </p>
+      <p>
+        Tolerância de atraso da banca:
+        {{
+          quantidade(entrevista.toleranciaDeAtrasoDaBancaEmMinutos, 'minuto', 'minutos') ??
+            'não informada'
+        }}
+      </p>
+      <p>
+        Antecedência mínima do aviso ao remarcar:
+        {{
+          quantidade(entrevista.antecedenciaMinimaDeAvisoEmHoras, 'hora', 'horas') ??
+            'não informada'
+        }}
       </p>
       @if (analise().podeAlterar) {
         <button
           type="button"
           class="btn btn--secondary analise__cadastrar"
-          (click)="definirDuracao.emit()"
+          (click)="definirEntrevista.emit()"
         >
-          Informar a duração da entrevista<span class="sr-only"> de {{ analise().titulo }}</span>
+          Informar os dados da entrevista<span class="sr-only"> de {{ analise().titulo }}</span>
         </button>
       }
     }

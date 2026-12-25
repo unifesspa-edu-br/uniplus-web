@@ -42,8 +42,12 @@ export class AnaliseDasBancasComponent {
   protected readonly textoDoLimite = TEXTO_DO_LIMITE_DO_CRONOGRAMA;
   protected readonly porExtenso = periodoPorExtenso;
 
+  protected quantidade(valor: number | null, uma: string, varias: string): string | null {
+    return valor === null ? null : `${valor} ${valor === 1 ? uma : varias}`;
+  }
+
   readonly cadastrar = output<void>();
-  readonly definirDuracao = output<void>();
+  readonly definirEntrevista = output<void>();
   readonly alterar = output<BancaDaAnalise>();
   readonly encerrar = output<BancaDaAnalise>();
 }

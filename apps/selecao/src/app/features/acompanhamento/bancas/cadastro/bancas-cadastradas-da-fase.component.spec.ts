@@ -224,9 +224,9 @@ describe('BancasCadastradasDaFaseComponent', () => {
     await montar([analiseComBancas({ temEntrevista: true })]);
     expect(textoDe(fixture)).toContain('não informada');
 
-    await clicar(fixture, 'Informar a duração da entrevista');
+    await clicar(fixture, 'Informar os dados da entrevista');
 
-    expect(textoDe(fixture)).toContain('Duração da entrevista — Banca de heteroidentificação');
+    expect(textoDe(fixture)).toContain('Dados da entrevista — Banca de heteroidentificação');
   });
 
   it('não fala de entrevista na análise que não a tem', async () => {
