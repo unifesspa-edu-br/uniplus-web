@@ -131,7 +131,7 @@ const ENTREGUE_E_OBRIGATORIO = {
 
 function documento({ itemId, nome, formato, integrante }: DocumentoSimulado): ItemSimulado {
   const arquivo = { arquivoId: `arquivo-${itemId}`, rotulo: 'Arquivo 1', tamanhoBytes: 482_113 };
-  const pessoa = { ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
+  const pessoa = { grupoCodigo: 'MEMBROS', ocorrenciaId: 'membro-2', rotulo: 'Integrante 1' };
   return {
     itemId,
     exigencia: { id: `exigencia-${itemId}`, nome },
