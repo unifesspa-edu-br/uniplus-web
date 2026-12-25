@@ -2,11 +2,21 @@ import {
   SituacaoDaEntregaCodigo,
   type ArquivoDoDocumentoDto,
   type CadastroAbertoDto,
+  type DadoDeclaradoDto,
   type ItemDoCadastroDto,
 } from '@uniplus/shared-data/selecao';
-import { formatarDataBr } from '@uniplus/shared-utils';
+import { formatCpfProgressive, formatarDataBr } from '@uniplus/shared-utils';
 
+import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
 import { datasQuandoAceito, type CampoDeData } from './datas-do-documento';
+
+type PessoaDoCadastro = NonNullable<ItemDoCadastroDto['pessoa']>;
+
+/** De quem é o documento e o CPF completo dessa pessoa. */
+export interface CpfDoDono {
+  readonly nome: string;
+  readonly cpf: string;
+}
 
 /** Um documento do cadastro, pronto para a tela. */
 export interface DocumentoDoCadastro {
@@ -23,14 +33,18 @@ export interface DocumentoDoCadastro {
   readonly soParaConferir: boolean;
   readonly arquivos: readonly ArquivoDoDocumentoDto[];
   readonly datasQuandoAceito: readonly CampoDeData[];
+  readonly cpfDoDono: CpfDoDono | null;
+  readonly dadosComprovados: readonly DadoDeclaradoDto[];
 }
 
 export function documentosDoCadastro(cadastro: CadastroAbertoDto): readonly DocumentoDoCadastro[] {
-  return (cadastro.itens ?? []).map(documento);
+  return (cadastro.itens ?? []).map((item) => documento(item, cadastro));
 }
 
-function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
+function documento(item: ItemDoCadastroDto, cadastro: CadastroAbertoDto): DocumentoDoCadastro {
   return {
+    cpfDoDono: cpfDoDono(item, cadastro),
+    dadosComprovados: item.dadosComprovados ?? [],
     ...identificacaoDe(item),
     entrega: entregaPorEscrito(item),
     semAcesso: item.situacao.codigo === SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
@@ -40,8 +54,40 @@ function documento(item: ItemDoCadastroDto): DocumentoDoCadastro {
   };
 }
 
+function cpfDoDono({ pessoa }: ItemDoCadastroDto, cadastro: CadastroAbertoDto): CpfDoDono | null {
+  const cpf = pessoa ? pessoa.cpf : cadastro.cpf;
+  if (!cpf) return null;
+  const nome = ehDaCandidata(pessoa, cadastro) ? nomeParaConferir(cadastro) : pessoa?.nome;
+  const semNome = `${pessoa?.rotulo ?? 'pessoa candidata'}, ${NOME_NAO_DISPONIVEL}`;
+  return { nome: nome ?? semNome, cpf: formatCpfProgressive(cpf) };
+}
+
+/** Sem pessoa, ou no grupo familiar com o CPF e um dos nomes do cadastro. */
+function ehDaCandidata(
+  pessoa: ItemDoCadastroDto['pessoa'],
+  { cpf, nome, nomeCivil, nomeSocial }: CadastroAbertoDto,
+): boolean {
+  if (!pessoa) return true;
+  return !!pessoa.nome && pessoa.cpf === cpf && [nome, nomeCivil, nomeSocial].includes(pessoa.nome);
+}
+
+/** O documento pode trazer o nome civil: com nome social, os dois aparecem. */
+function nomeParaConferir({ nome, nomeSocial, nomeCivil }: CadastroAbertoDto) {
+  return nomeSocial && nomeCivil ? `${nomeSocial} (nome civil: ${nomeCivil})` : nome;
+}
+
+/** A referência da pessoa só é única dentro do grupo do formulário. */
+export function idDaPessoa({ grupoCodigo, ocorrenciaId }: PessoaDoCadastro): string {
+  return `${grupoCodigo}:${ocorrenciaId}`;
+}
+
+function pessoaDe({ pessoa }: ItemDoCadastroDto): DocumentoDoCadastro['pessoa'] {
+  if (!pessoa) return null;
+  return { id: idDaPessoa(pessoa), rotulo: pessoa.rotulo };
+}
+
 function identificacaoDe(item: ItemDoCadastroDto) {
-  const pessoa = item.pessoa ? { id: item.pessoa.ocorrenciaId, rotulo: item.pessoa.rotulo } : null;
+  const pessoa = pessoaDe(item);
   const exigencia = item.exigencia.nome;
   return {
     itemId: item.itemId ?? undefined,

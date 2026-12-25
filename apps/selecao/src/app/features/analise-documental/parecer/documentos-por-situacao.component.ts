@@ -13,6 +13,7 @@ import {
   ArquivosDoDocumentoComponent,
   type CadastroDosArquivos,
 } from '../cadastro/arquivos-do-documento.component';
+import { DadosParaConferirComponent } from '../cadastro/dados-para-conferir.component';
 import { DecisaoDoDocumentoComponent } from './decisao-do-documento.component';
 import type { DocumentoDoParecer } from './documento-do-parecer';
 import type { ErrosDoParecer } from './erros-do-parecer';
@@ -24,7 +25,12 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
 @Component({
   selector: 'sel-documentos-por-situacao',
   standalone: true,
-  imports: [ArquivosDoDocumentoComponent, DecisaoDoDocumentoComponent, RegiaoDeAvisoComponent],
+  imports: [
+    ArquivosDoDocumentoComponent,
+    DadosParaConferirComponent,
+    DecisaoDoDocumentoComponent,
+    RegiaoDeAvisoComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="form-grid form-grid--1col">
@@ -51,6 +57,7 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
               [erros]="erros().documentos[linha.chave] ?? {}"
               (resultadoMarcado)="manterOFoco(linha.documento, $event)"
             >
+              <sel-dados-para-conferir [documento]="linha.documento" />
               <sel-arquivos-do-documento
                 [cadastro]="cadastro()"
                 [documento]="linha.documento.titulo"

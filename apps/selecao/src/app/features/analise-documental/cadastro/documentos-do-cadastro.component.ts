@@ -4,13 +4,14 @@ import {
   ArquivosDoDocumentoComponent,
   type CadastroDosArquivos,
 } from './arquivos-do-documento.component';
+import { DadosParaConferirComponent } from './dados-para-conferir.component';
 import { porPessoa, type DocumentoDoCadastro } from './documento-do-cadastro';
 
 /** Os documentos sem decisão a tomar: em consulta, ou os que a exigência não obriga. */
 @Component({
   selector: 'sel-documentos-do-cadastro',
   standalone: true,
-  imports: [ArquivosDoDocumentoComponent],
+  imports: [ArquivosDoDocumentoComponent, DadosParaConferirComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="form-grid form-grid--1col">
@@ -21,6 +22,7 @@ import { porPessoa, type DocumentoDoCadastro } from './documento-do-cadastro';
           <article class="field-group">
             <h4>{{ documento.exigencia }}</h4>
             <p>Situação da entrega: {{ documento.entrega }}</p>
+            <sel-dados-para-conferir [documento]="documento" />
             <sel-arquivos-do-documento
               [cadastro]="cadastro()"
               [documento]="documento.titulo"
