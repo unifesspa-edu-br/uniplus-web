@@ -8,19 +8,16 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   BANCA_DA_FASE,
   FASE,
+  PROCESSO,
   ROTA_DA_BANCA_DA_FASE,
   composicao,
   designacao,
 } from '../bancas.testing';
+import { CatalogoDeAtos } from '../../../processo-seletivo/wizard/passos/cronograma/catalogos/catalogo-de-atos.service';
 import { assentar, clicar, provedoresDaBanca, recusar, textoDe } from '../dialogos.testing';
 import { MudancasNasBancas } from '../mudancas-nas-bancas';
 import { BancasCadastradasDaFaseComponent } from './bancas-cadastradas-da-fase.component';
-import {
-  LISTA,
-  analiseComBancas,
-  bancaCadastrada,
-  processoPublicado,
-} from './cadastro-das-bancas.testing';
+import { LISTA, analiseComBancas, bancaCadastrada } from './cadastro-das-bancas.testing';
 
 const NOME = 'Banca de heteroidentificação 1';
 
@@ -33,6 +30,7 @@ describe('BancasCadastradasDaFaseComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         MudancasNasBancas,
+        CatalogoDeAtos,
         ...provedoresDaBanca(() => [PERMISSAO.selecao.bancasDesignar]),
       ],
     });
@@ -46,7 +44,7 @@ describe('BancasCadastradasDaFaseComponent', () => {
 
   async function montar(analises = [analiseComBancas()]): Promise<void> {
     fixture = TestBed.createComponent(BancasCadastradasDaFaseComponent);
-    fixture.componentRef.setInput('processo', processoPublicado());
+    fixture.componentRef.setInput('processoId', PROCESSO);
     fixture.componentRef.setInput('faseId', FASE);
     fixture.componentRef.setInput('nomeDaFase', 'Habilitação');
     raiz = fixture.nativeElement as HTMLElement;
@@ -74,10 +72,19 @@ describe('BancasCadastradasDaFaseComponent', () => {
     expect(resultado.violations).toEqual([]);
   });
 
-  it('diz que não pôde mostrar as regras quando a banca do edital não está no processo', async () => {
-    await montar([analiseComBancas({ bancaDeclaradaId: 'outra' })]);
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])('pede o número da chamada só na fase em chamadas (%s)', async (emChamadas, campos) => {
+    const faixa = { iniciaEm: '2027-01-25T12:00:00Z', terminaEm: '2027-01-25T16:00:00Z' };
+    const banca = bancaCadastrada({ periodosDeTrabalho: [{ numeroDaChamada: 1, ...faixa }] });
+    const analise = { faseOrganizadaEmChamadas: emChamadas, bancas: [banca] };
+    await montar([analiseComBancas(analise)]);
 
-    expect(textoDe(fixture)).toContain('não puderam ser mostradas');
+    await clicar(fixture, 'Alterar dados');
+
+    const rotulos = [...raiz.querySelectorAll('sel-banca-dialog label')];
+    expect(rotulos.filter((r) => r.textContent?.includes('chamada'))).toHaveLength(campos);
   });
 
   it('separa pelas modalidades as análises de mesmo nome', async () => {
@@ -152,16 +159,6 @@ describe('BancasCadastradasDaFaseComponent', () => {
     expect(textoDe(fixture)).toContain('Acesso negado');
   });
 
-  it('não consulta de novo quando o processo é relido', async () => {
-    await montar();
-
-    fixture.componentRef.setInput('processo', processoPublicado());
-    await assentar(fixture);
-
-    http.expectNone(LISTA);
-    expect(raiz.querySelector('sel-analise-das-bancas')).not.toBeNull();
-  });
-
   it('não oferece ação a quem não pode alterar a análise', async () => {
     await montar([analiseComBancas({ podeAlterar: false })]);
 
@@ -234,6 +231,40 @@ describe('BancasCadastradasDaFaseComponent', () => {
 
     expect(textoDe(fixture)).not.toContain('Duração da entrevista');
   });
+
+  it.each([
+    [403, 'Acesso negado'],
+    [404, 'Bancas não disponíveis'],
+  ])(
+    'fechada a janela depois de um %i na releitura, o foco vai à recusa',
+    async (status, texto) => {
+      await montar();
+      botao('Encerrar banca')?.focus();
+      botao('Encerrar banca')?.click();
+      await assentar(fixture);
+      await recusarAReleitura(status);
+
+      await clicar(fixture, 'Cancelar');
+      await assentar(fixture);
+
+      expect(document.activeElement?.textContent).toContain(texto);
+    },
+  );
+
+  it('sem janela aberta antes, a recusa da leitura não puxa o foco', async () => {
+    await montar();
+    await recusarAReleitura(403);
+
+    expect(textoDe(fixture)).toContain('Acesso negado');
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  async function recusarAReleitura(status: number): Promise<void> {
+    TestBed.inject(MudancasNasBancas).registrar(FASE);
+    TestBed.tick();
+    recusar(http.expectOne(LISTA), status, ['uniplus.autorizacao.permissao_negada']);
+    await assentar(fixture);
+  }
 
   it('leva o foco ao título da banca quando ela é encerrada e perde os botões', async () => {
     await montar();

@@ -7,11 +7,7 @@
   <div class="panel-body analise__conteudo">
     <p class="analise__unidade">Unidade responsável: {{ analise().unidade }}</p>
     <h4>Regras do edital</h4>
-    @if (analise().regras.length > 0) {
-      <sel-regras-do-edital [regras]="analise().regras" />
-    } @else {
-      <p>{{ textoDasRegrasAusentes }}</p>
-    }
+    <sel-regras-do-edital [regras]="analise().regras" />
     @if (porExtenso(analise().periodo); as periodo) {
       <p>Período do cronograma: {{ periodo }}. {{ textoDoLimite }}</p>
     }

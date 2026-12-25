@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -29,6 +31,7 @@ import { instanteLegivel } from '@uniplus/shared-utils';
 import { AcoesDaComposicao } from './acoes-da-composicao';
 import type { BancaDoProcesso } from './bancas-do-processo';
 import { ConfirmarComposicaoDialogComponent } from './confirmar-composicao-dialog.component';
+import { focoPerdido } from './foco-perdido';
 import { IncluirIntegranteDialogComponent } from './incluir-integrante-dialog.component';
 import { IntegrantesDaBancaComponent } from './integrantes-da-banca.component';
 import { LeituraDaComposicao } from './leitura-da-composicao';
@@ -148,6 +151,19 @@ export class BancaDoProcessoComponent {
     () => !this.somenteConsulta() && this.permissoes.temAlguma(PERMISSAO.selecao.bancasDesignar),
   );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly recusada = computed(() => {
+    const { estado } = this.composicao.situacao();
+    return estado === 'nao-encontrada' || estado === 'acesso-negado';
+  });
+  private readonly algumaJanelaAberta = computed(
+    () =>
+      this.incluindo() ||
+      this.confirmando() ||
+      this.substituindo() ||
+      this.revogando() !== null ||
+      this.encerrando() !== null,
+  );
 
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => {
@@ -157,10 +173,7 @@ export class BancaDoProcessoComponent {
     pendente: computed(() => this.composicao.situacao().estado === 'lendo'),
     recarregar: () => this.lerDeNovo(),
     destino: () => this.host.nativeElement.querySelector('button'),
-    recusada: computed(() => {
-      const estado = this.composicao.situacao().estado;
-      return estado === 'nao-encontrada' || estado === 'acesso-negado';
-    }),
+    recusada: this.recusada,
   });
 
   private readonly aceites = inject(AceitesPendentes);
@@ -168,6 +181,11 @@ export class BancaDoProcessoComponent {
   constructor() {
     effect(() => {
       if (this.aceites.aceitesRegistrados() > 0) untracked(() => this.relerARecusada());
+    });
+    // A releitura recusada tira os botões; fechada a janela, o foco não teria para onde voltar.
+    effect(() => {
+      if (!this.recusada() || this.algumaJanelaAberta()) return;
+      afterNextRender(() => this.devolverOFocoAoTitulo(), { injector: this.injector });
     });
   }
 
@@ -198,7 +216,7 @@ export class BancaDoProcessoComponent {
   }
 
   private devolverOFocoAoTitulo(): void {
-    if (document.activeElement !== document.body) return;
+    if (!focoPerdido()) return;
     this.host.nativeElement.querySelector('button')?.focus();
   }
 

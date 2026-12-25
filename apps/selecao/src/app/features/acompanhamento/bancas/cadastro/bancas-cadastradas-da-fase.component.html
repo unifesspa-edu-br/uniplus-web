@@ -12,18 +12,22 @@
     }
   }
   @case ('nao-encontrada') {
-    <ui-empty-state
-      variant="error"
-      [heading]="'Bancas não disponíveis — fase ' + nomeDaFase()"
-      description="As bancas desta fase não estão disponíveis para a sua conta. Elas aparecem para quem consulta as bancas da unidade que cuida delas."
-    />
+    <div tabindex="-1" data-leitura-recusada>
+      <ui-empty-state
+        variant="error"
+        [heading]="'Bancas não disponíveis — fase ' + nomeDaFase()"
+        description="As bancas desta fase não estão disponíveis para a sua conta. Elas aparecem para quem consulta as bancas da unidade que cuida delas."
+      />
+    </div>
   }
   @case ('acesso-negado') {
-    <ui-empty-state
-      variant="error"
-      [heading]="'Acesso negado — fase ' + nomeDaFase()"
-      [description]="leitura.motivo()"
-    />
+    <div tabindex="-1" data-leitura-recusada>
+      <ui-empty-state
+        variant="error"
+        [heading]="'Acesso negado — fase ' + nomeDaFase()"
+        [description]="leitura.motivo()"
+      />
+    </div>
   }
 }
 @for (analise of analises(); track analise.bancaDeclaradaId) {
@@ -43,7 +47,7 @@
   <sel-banca-dialog
     [analise]="alvo.analise"
     [nomeDaAnalise]="alvo.nomeDaAnalise"
-    [organizadaEmChamadas]="organizadaEmChamadas()"
+    [organizadaEmChamadas]="alvo.organizadaEmChamadas"
     [banca]="alvo.banca"
     [origens]="alvo.origens"
     [cronograma]="alvo.periodo"

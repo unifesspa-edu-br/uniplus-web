@@ -1,7 +1,12 @@
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
-import { analiseComBancas, bancaCadastrada } from '../fixtures/analises-com-bancas';
+import {
+  analiseComBancas,
+  bancaCadastrada,
+  responderAnalisesDaFase,
+} from '../fixtures/analises-com-bancas';
 import { ID_DO_PROCESSO_COMPLETO } from '../fixtures/processo-publicado-completo';
+import { simularAnalisesDoProcesso, type AnaliseSimulada } from './api-das-analises-do-processo';
 import { CORS, SEM_CONTEUDO } from './api-da-unidade-da-fase';
 import { ID_DA_BANCA_DECLARADA, processoComUmaBancaNaFase } from './api-do-modo-de-distribuicao';
 import { isolarDaApi } from './isolar-da-api';
@@ -49,6 +54,14 @@ const ANALISE = analiseComBancas(ID_DA_BANCA_DECLARADA, {
   bancas: [BANCA_DA_MANHA],
 });
 
+const ANALISE_DO_PROCESSO: AnaliseSimulada = {
+  organizadaEmChamadas: true,
+  bancaDeclaradaId: ID_DA_BANCA_DECLARADA,
+  rotulo: ANALISE.rotulo,
+  modalidades: ANALISE.modalidades,
+  bancas: [{ bancaId: ID_DA_BANCA_DECLARADA, numero: 1 }],
+};
+
 async function gravar(route: Route, servidor: ServidorDoCadastro): Promise<void> {
   const pedido = route.request();
   const metodo = pedido.method();
@@ -68,8 +81,11 @@ async function mockar(page: Page, servidor: ServidorDoCadastro): Promise<void> {
   await isolarDaApi(page);
   await mockPermissoesEfetivas(page, PERMISSOES);
   const processo = `/api/selecao/processos-seletivos/${ID_DO_PROCESSO_COMPLETO}`;
-  await responder(page, new RegExp(`${processo}$`), processoComUmaBancaNaFase(), CABECALHOS);
-  await responder(page, /\/analises-com-bancas$/, { analises: [ANALISE] }, CABECALHOS);
+  // A conta cuida das bancas sem configurar o processo: o cronograma e as etapas vêm vazios.
+  const semConfiguracao = { ...processoComUmaBancaNaFase(), cronogramaFases: [], etapas: [] };
+  await responder(page, new RegExp(`${processo}$`), semConfiguracao, CABECALHOS);
+  await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
+  await responderAnalisesDaFase(page, () => [ANALISE], CABECALHOS);
   await page.route(/\/fases\/[^/]+\/bancas\/[^?]+$/, (route) => gravar(route, servidor));
 }
 

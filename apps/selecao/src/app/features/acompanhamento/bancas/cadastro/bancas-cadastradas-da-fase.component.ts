@@ -17,7 +17,6 @@ import {
   analisesComBancasRequest,
   type AnalisesComBancasDto,
   type LocalDaBanca,
-  type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 import {
   EmptyStateComponent,
@@ -27,6 +26,8 @@ import {
   type SituacaoDaLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { focoPerdido } from '../foco-perdido';
+import { CatalogoDeAtos } from '../../../processo-seletivo/wizard/passos/cronograma/catalogos/catalogo-de-atos.service';
 import { MudancasNasBancas, relerQuandoAsBancasMudarem } from '../mudancas-nas-bancas';
 import { AnaliseDasBancasComponent } from './analise-das-bancas.component';
 import type { AnaliseDasBancas, BancaDaAnalise, EntrevistaDaAnalise } from './analise-das-bancas';
@@ -46,6 +47,7 @@ interface CadastroEmCurso {
   readonly banca: BancaParaAlterar | null;
   readonly origens: readonly OrigemDosIntegrantes[];
   readonly periodo: PeriodoDoCronograma;
+  readonly organizadaEmChamadas: boolean;
 }
 
 const RECUSAS: readonly SituacaoDaLeitura[] = ['nao-encontrada', 'acesso-negado'];
@@ -72,7 +74,7 @@ interface EntrevistaEmCurso extends EntrevistaDaAnalise {
   templateUrl: './bancas-cadastradas-da-fase.component.html',
 })
 export class BancasCadastradasDaFaseComponent {
-  readonly processo = input.required<ProcessoSeletivoDto>();
+  readonly processoId = input.required<string>();
   readonly faseId = input.required<string>();
   readonly nomeDaFase = input.required<string>();
   readonly destinosDasSessoes = input<ReadonlyMap<string, readonly string[]>>(new Map());
@@ -81,9 +83,8 @@ export class BancasCadastradasDaFaseComponent {
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mudancas = inject(MudancasNasBancas);
+  private readonly catalogoDeAtos = inject(CatalogoDeAtos);
 
-  // Só o identificador: reler o processo não pode refazer a consulta e fechar o que está aberto.
-  private readonly processoId = computed(() => this.processo().id);
   private readonly recurso = useApiResource<AnalisesComBancasDto>(() =>
     analisesComBancasRequest(this.basePath, {
       processoId: this.processoId(),
@@ -99,14 +100,12 @@ export class BancasCadastradasDaFaseComponent {
     recusada: computed(() => RECUSAS.includes(this.leitura.situacao())),
   });
   protected readonly analises = computed(() =>
-    analisesNaTela(this.lidas(), this.processo(), this.faseId()),
+    analisesNaTela(
+      this.lidas(),
+      { processoId: this.processoId(), faseId: this.faseId() },
+      this.catalogoDeAtos.rotuloDoAto(),
+    ),
   );
-  protected readonly organizadaEmChamadas = computed(
-    () =>
-      this.processo().cronogramaFases.find((fase) => fase.id === this.faseId())?.tipoFase
-        .organizadaEmChamadas ?? false,
-  );
-
   // O alvo fica depois de fechar: a janela precisa existir para devolver o foco.
   protected readonly cadastro = signal<CadastroEmCurso | null>(null);
   protected readonly cadastroAberto = signal(false);
@@ -117,12 +116,17 @@ export class BancasCadastradasDaFaseComponent {
   protected readonly entrevistaAberta = signal(false);
 
   private readonly injector = inject(Injector);
+  private readonly algumaJanelaAberta = computed(() =>
+    [this.cadastroAberto, this.entrevistaAberta, this.encerramentoAberto].some((aberta) =>
+      aberta(),
+    ),
+  );
 
   constructor() {
     relerQuandoAsBancasMudarem(this.faseId, () => this.recurso.reler());
     effect(() => {
       this.analises();
-      untracked(() => this.devolverOFocoPerdido());
+      if (!this.algumaJanelaAberta()) untracked(() => this.devolverOFocoPerdido());
     });
   }
 
@@ -133,8 +137,9 @@ export class BancasCadastradasDaFaseComponent {
       bancaId: identificacao.local.bancaId,
       nome: identificacao.nome,
     }));
-    const { titulo: nomeDaAnalise, periodo } = analise;
-    this.cadastro.set({ analise: local, nomeDaAnalise, banca: cadastro, origens, periodo });
+    const { titulo: nomeDaAnalise, periodo, organizadaEmChamadas } = analise;
+    const dados = { banca: cadastro, origens, periodo, organizadaEmChamadas };
+    this.cadastro.set({ analise: local, nomeDaAnalise, ...dados });
     this.cadastroAberto.set(true);
   }
 
@@ -155,22 +160,30 @@ export class BancasCadastradasDaFaseComponent {
   }
 
   private localDaAnalise({ etapaId, bancaDeclaradaId }: AnaliseDasBancas): LocalDaBanca {
-    const processoId = this.processo().id;
-    return { processoId, faseId: this.faseId(), etapaId, bancaId: bancaDeclaradaId };
+    const fase = { processoId: this.processoId(), faseId: this.faseId() };
+    return { ...fase, etapaId, bancaId: bancaDeclaradaId };
   }
 
   /**
-   * A banca encerrada perde os botões quando a lista volta, e o foco que estava neles cairia no
-   * início da página: vai para o título dela.
+   * A releitura pode tirar da tela o botão que abriu a janela, e o foco que voltaria a ele cairia
+   * no início da página.
    */
   private devolverOFocoPerdido(): void {
-    const banca = this.encerramento();
-    if (banca === null || this.encerramentoAberto()) return;
-    const seletor = `[data-banca="${banca.identificacao.local.bancaId}"] button`;
+    const seletor = this.destinoDoFocoPerdido();
+    if (seletor === null) return;
     const devolver = () => {
-      if (document.activeElement !== document.body) return;
+      if (!focoPerdido()) return;
       this.host.nativeElement.querySelector<HTMLElement>(seletor)?.focus();
     };
     afterNextRender(devolver, { injector: this.injector });
+  }
+
+  /** Só há o que devolver depois de uma janela: quem abre a tela não perde o lugar em que estava. */
+  private destinoDoFocoPerdido(): string | null {
+    const encerrada = this.encerramento();
+    const abriuJanela = this.cadastro() ?? this.entrevista() ?? encerrada;
+    if (abriuJanela === null) return null;
+    if (RECUSAS.includes(this.leitura.situacao())) return '[data-leitura-recusada]';
+    return encerrada && `[data-banca="${encerrada.identificacao.local.bancaId}"] button`;
   }
 }

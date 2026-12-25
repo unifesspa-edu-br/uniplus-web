@@ -10,6 +10,7 @@ import {
   UserContextService,
 } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
+import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
@@ -39,6 +40,7 @@ it('repete o encerramento após reler o processo e reconstruir a banca', async (
       provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
+      { provide: PUBLICACOES_BASE_PATH, useValue: '' },
       {
         provide: TiposDeFaseApi,
         useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },

@@ -1,7 +1,11 @@
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import type { AnaliseComBancasDto } from '@uniplus/shared-data/selecao';
-import { analiseComBancas, bancaCadastrada } from '../fixtures/analises-com-bancas';
+import {
+  analiseComBancas,
+  bancaCadastrada,
+  responderAnalisesDaFase,
+} from '../fixtures/analises-com-bancas';
 import { bancaDaFaseDoServidor, comBancasNaFase } from '../fixtures/cronograma-do-servidor';
 import {
   ID_DO_PROCESSO_COMPLETO,
@@ -85,7 +89,7 @@ function analisesDaFase(servidor: ServidorDoModo) {
       etag: `"${servidor.revisao}"`,
     } as AnaliseComBancasDto['formaDeEncaminhamento'],
   });
-  return { analises: [analise] };
+  return [analise];
 }
 
 function comHistorico(servidor: ServidorDoModo) {
@@ -151,8 +155,7 @@ async function mockar(page: Page, servidor: ServidorDoModo): Promise<void> {
   const rotaDoProcesso = `/api/selecao/processos-seletivos/${ID_DO_PROCESSO_COMPLETO}`;
   await responder(page, new RegExp(`${rotaDoProcesso}$`), processoComUmaBancaNaFase(), CABECALHOS);
   await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
-  const daFase = /\/fases\/[^/]+\/analises-com-bancas$/;
-  await responder(page, daFase, () => analisesDaFase(servidor), CABECALHOS);
+  await responderAnalisesDaFase(page, () => analisesDaFase(servidor), CABECALHOS);
   await page.route(/\/forma-de-encaminhamento$/, (route) => atenderOModo(route, servidor));
 }
 

@@ -10,7 +10,6 @@ import {
   TEXTO_DE_UMA_SO_BANCA,
   TEXTO_DO_LIMITE_DO_CRONOGRAMA,
   TEXTO_SEM_BANCA,
-  TEXTO_SEM_REGRAS,
 } from './textos-do-cadastro';
 
 /**
@@ -36,7 +35,6 @@ export class AnaliseDasBancasComponent {
   readonly destinosDasSessoes = input<ReadonlyMap<string, readonly string[]>>(new Map());
   readonly destinosDosRecursos = input<ReadonlyMap<string, readonly string[]>>(new Map());
 
-  protected readonly textoDasRegrasAusentes = TEXTO_SEM_REGRAS;
   protected readonly textoSemBanca = TEXTO_SEM_BANCA;
   protected readonly textoDeUmaSoBanca = TEXTO_DE_UMA_SO_BANCA;
   protected readonly textoDoLimite = TEXTO_DO_LIMITE_DO_CRONOGRAMA;

@@ -5,13 +5,18 @@ import { of } from 'rxjs';
 import { processoComBancas } from './bancas.testing';
 import { analiseComBancas, bancaCadastrada } from './cadastro/cadastro-das-bancas.testing';
 
-type BancaPublicada = { readonly id: string; readonly nome: string };
+type BancaPublicada = {
+  readonly id: string;
+  readonly nome: string;
+  readonly candidatosAtendidos?: readonly { readonly codigo: string }[] | null;
+};
 
 function analiseDa(banca: BancaPublicada, etapaId: string | null): AnaliseComBancasDto {
   return analiseComBancas({
     bancaDeclaradaId: banca.id,
     etapaId,
     rotulo: banca.nome,
+    categorias: banca.candidatosAtendidos?.map(({ codigo }) => codigo) ?? [],
     nomeDaFase: 'Homologação das inscrições',
     bancas: [bancaCadastrada({ bancaId: banca.id, nome: banca.nome })],
   });

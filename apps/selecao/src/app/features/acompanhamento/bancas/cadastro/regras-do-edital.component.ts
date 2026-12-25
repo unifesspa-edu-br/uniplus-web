@@ -10,7 +10,7 @@ import { TEXTO_DAS_REGRAS } from './textos-do-cadastro';
   template: `
     <p class="field__hint">{{ textoDasRegras }}</p>
     <dl>
-      @for (regra of regras(); track regra.termo) {
+      @for (regra of regras(); track $index) {
         <dt>{{ regra.termo }}</dt>
         <dd>
           {{ regra.texto }}

@@ -30,10 +30,11 @@ export interface AnaliseDasBancas {
   readonly bancaDeclaradaId: string;
   readonly etapaId: string | null;
   readonly titulo: string;
-  /** Vazia quando a banca do edital não foi achada no processo publicado. */
   readonly regras: readonly RegraDoEdital[];
   readonly bancas: readonly BancaDaAnalise[];
   readonly podeAlterar: boolean;
+  /** A fase é organizada em chamadas: o período de trabalho pede o número da chamada. */
+  readonly organizadaEmChamadas: boolean;
   /** Nula na análise sem entrevista. */
   readonly entrevista: EntrevistaDaAnalise | null;
   readonly unidade: string;

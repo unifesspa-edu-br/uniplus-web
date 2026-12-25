@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import {
   AceitesPendentes,
   PermissoesService,
@@ -45,6 +46,7 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
       provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
+      { provide: PUBLICACOES_BASE_PATH, useValue: '' },
       {
         provide: TiposDeFaseApi,
         useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
@@ -109,6 +111,7 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
       provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
+      { provide: PUBLICACOES_BASE_PATH, useValue: '' },
       {
         provide: TiposDeFaseApi,
         useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },

@@ -3,6 +3,7 @@ import { provideHttpClientTesting, type TestRequest } from '@angular/common/http
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { signal, type EnvironmentProviders, type Provider } from '@angular/core';
+import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import {
   AceitesPendentes,
   PermissoesService,
@@ -54,6 +55,7 @@ export function provedoresDosDialogos(
     provideHttpClient(withInterceptors([apiResultInterceptor, ...interceptores])),
     provideHttpClientTesting(),
     { provide: SELECAO_BASE_PATH, useValue: '' },
+    { provide: PUBLICACOES_BASE_PATH, useValue: '' },
     { provide: AceitesPendentes, useValue: SEM_ACEITE_DE_TERMO },
     { provide: UserContextService, useValue: { user: () => ({ emissor: emissor ?? undefined }) } },
   ];
