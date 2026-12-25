@@ -6,6 +6,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 const PARTICIPACAO_MUDOU = 'uniplus.selecao.sessao_da_banca.participacao_mudou';
+const BANCA_ENCERRADA = 'uniplus.selecao.cadastro_de_bancas.banca_encerrada';
 const DE_UMA_PESSOA = /^participantes\[(\d+)\]/;
 const LISTAS_DESATUALIZADAS: readonly number[] = [
   STATUS_HTTP.SEM_PERMISSAO,
@@ -48,6 +49,13 @@ export function outraPessoaMudouASessao(recusa: RecusaDoComando | null): boolean
     problema.code === PARTICIPACAO_MUDOU ||
     causas(recusa).some(({ code }) => code === PARTICIPACAO_MUDOU)
   );
+}
+
+/** O texto da API quando a banca foi encerrada com a tela aberta; nulo em outra recusa. */
+export function textoDaBancaEncerrada(recusa: RecusaDoComando | null): string | null {
+  const problema = recusa?.problema;
+  if (problema?.code !== BANCA_ENCERRADA) return null;
+  return recusaDaAgenda(recusa).gerais[0]?.mensagem ?? null;
 }
 
 /** A recusa mostra que o que está em tela pode não valer mais. */
