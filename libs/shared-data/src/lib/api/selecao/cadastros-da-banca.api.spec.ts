@@ -103,6 +103,33 @@ describe('CadastrosDaBancaApi', () => {
     expect(isApiOk(await promessa)).toBe(true);
   });
 
+  it('buscar() leva o termo e os filtros no corpo, sem nada no endereço e sem chave de envio', async () => {
+    const api = TestBed.inject(CadastrosDaBancaApi);
+    const filtro = { ...SEM_FILTRO, chamadaId: 'c', atribuidaAMim: true } as const;
+    const promessa = firstValueFrom(api.buscar(LOCAL, filtro, 'ibiapina'));
+
+    const req = http.expectOne(`${BANCA}/avaliacoes/busca`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.urlWithParams).toBe(`${BANCA}/avaliacoes/busca`);
+    expect(req.request.body).toEqual({ ...filtro, termo: 'ibiapina' });
+    expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeNull();
+    expect(req.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('busca-nos-cadastros-da-banca', 1),
+    );
+    req.flush({ itens: [], haMais: false });
+
+    expect(isApiOk(await promessa)).toBe(true);
+  });
+
+  it('buscar() sem «só os meus» procura em todos os cadastros da banca', () => {
+    TestBed.inject(CadastrosDaBancaApi).buscar(LOCAL, SEM_FILTRO, '2027').subscribe();
+
+    const req = http.expectOne(`${BANCA}/avaliacoes/busca`);
+    expect(req.request.body).toEqual({ ...SEM_FILTRO, termo: '2027', atribuidaAMim: false });
+    req.flush({ itens: [], haMais: false });
+  });
+
   it('atribuir() envia o pedido, com a chave recebida e o tipo de conteúdo próprio', async () => {
     const api = TestBed.inject(CadastrosDaBancaApi);
     const pedido = { avaliacaoIds: ['a'], designacaoId: 'd', justificativa: 'Motivo' };

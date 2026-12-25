@@ -19,6 +19,7 @@ import {
 import { bancaDeAvaliacao } from '../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
 import { ehImpedimentoPorInscricao, ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
+import { BuscaNosCadastros } from './busca-nos-cadastros';
 import { linhaDoCadastro } from './linha-do-cadastro';
 
 /** `sem-acesso` cobre a banca inexistente e a sem acesso: a API responde o mesmo às duas. */
@@ -61,6 +62,24 @@ export class EstadoDaAnalise {
         : undefined;
     },
   });
+  readonly busca = new BuscaNosCadastros((termo) => {
+    const local = this.localPermitido();
+    return local ? { local, filtro: this.filtro(), termo } : undefined;
+  });
+  /** O que a tabela mostra: o resultado da busca ou a página da lista. */
+  readonly cadastros = computed(() =>
+    this.busca.ativa() ? this.busca.itens() : this.lista.itens(),
+  );
+  readonly carregando = computed(() =>
+    this.busca.ativa() ? this.busca.carregando() : this.lista.carregando(),
+  );
+  /** O que está em tela foi lido de novo com sucesso, sem leitura em curso. */
+  readonly relida = computed(() => {
+    const lida = this.busca.ativa()
+      ? this.busca.respondida()
+      : this.lista.situacao().estado === 'lido';
+    return !this.carregando() && lida;
+  });
   private readonly leituraDoResumo = useApiResource<ResumoDosCadastrosDaBancaDto>(() => {
     const local = this.localPermitido();
     return local ? resumoDosCadastrosDaBancaRequest(this.basePath, local) : undefined;
@@ -74,10 +93,11 @@ export class EstadoDaAnalise {
   );
   readonly linhas = computed(() => {
     const leitura = { resumo: this.resumo(), agora: new Date() };
-    return this.lista.itens().map((item) => linhaDoCadastro(item, leitura));
+    return this.cadastros().map((item) => linhaDoCadastro(item, leitura));
   });
   readonly acesso = computed<AcessoAAnalise>(() => {
-    const recusa = [this.lista.problem(), this.leituraDoResumo.problem()].find(ehRecusaDeAcesso);
+    const problemas = [this.lista.problem(), this.busca.problem(), this.leituraDoResumo.problem()];
+    const recusa = problemas.find(ehRecusaDeAcesso);
     if (!recusa) return this.acessoPelaDesignacao();
     return ehImpedimentoPorInscricao(recusa) ? 'inscrito' : 'sem-acesso';
   });
@@ -88,6 +108,7 @@ export class EstadoDaAnalise {
 
   iniciar(local: LocalDaBancaDeAvaliacao): void {
     this.filtro.set(SEM_FILTRO);
+    this.busca.limpar();
     this.local.set(local);
     void this.lerDesignacao(local);
   }
@@ -101,9 +122,10 @@ export class EstadoDaAnalise {
     this.filtro.update((atual) => ({ ...atual, ...mudanca }));
   }
 
-  /** Relê a página em tela e as regras da banca, abandonando o que ainda estiver em leitura. */
+  /** Relê o que está em tela e as regras da banca, abandonando o que ainda estiver em leitura. */
   atualizar(): void {
     this.lista.reler();
+    this.busca.reler();
     this.leituraDoResumo.reler();
   }
 
