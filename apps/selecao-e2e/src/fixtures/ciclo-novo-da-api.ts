@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
-import { chamarApi } from '@uniplus/shared-e2e';
+import { chamarApi, garantirConcessao, garantirPerfil } from '@uniplus/shared-e2e';
 import type {
+  FaseComProdutosPrevistosDto,
   ProdutoPrevistoDto,
   ProdutosPrevistosDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
@@ -66,9 +67,15 @@ async function produtos(processoId: string): Promise<ProdutosPrevistosDoProcesso
   return resposta.corpo;
 }
 
-export async function preliminar(processoId: string): Promise<ProdutoPrevistoDto> {
+async function faseDoResultado(
+  processoId: string,
+): Promise<FaseComProdutosPrevistosDto | undefined> {
   const consulta = await produtos(processoId);
-  const fase = consulta.fases.find((item) => item.codigo === 'RESULTADO_FINAL');
+  return consulta.fases.find((item) => item.codigo === 'RESULTADO_FINAL');
+}
+
+export async function preliminar(processoId: string): Promise<ProdutoPrevistoDto> {
+  const fase = await faseDoResultado(processoId);
   const item = fase?.produtos.find(
     (produto) =>
       produto.tipoCodigo === 'RESULTADO_CLASSIFICACAO' && produto.papel?.codigo === 'PRELIMINAR',
@@ -93,7 +100,21 @@ function pedidoDoPreliminar(documentoPrincipalId: string) {
   };
 }
 
+/** A publicação de um item previsto é decidida na unidade da fase, não na unidade dona do processo. */
+async function concederPublicacaoNaFase(processoId: string): Promise<void> {
+  const unidade = (await faseDoResultado(processoId))?.unidadeResponsavel;
+  expect(unidade, 'Unidade responsável pela fase de resultado').toBeTruthy();
+  if (!unidade) throw new Error('Fase de resultado sem unidade responsável.');
+  const perfil = await garantirPerfil(
+    'E2E ciclo novo — publicação na fase',
+    'Publicação fictícia dos documentos da fase.',
+    ['selecao:documentos-da-fase:publicar'],
+  );
+  await garantirConcessao(PERSONA, perfil, unidade.origemId);
+}
+
 async function publicarPreliminar(cenario: CenarioDeCiclo): Promise<void> {
+  await concederPublicacaoNaFase(cenario.processoId);
   const documentoPrincipalId = await cenario.api.enviarDocumento('DOCUMENTO_DE_ATO');
   const resposta = await chamarApi(
     PERSONA,
