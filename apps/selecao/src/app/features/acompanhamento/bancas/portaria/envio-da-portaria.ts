@@ -17,10 +17,15 @@ import type {
 /** O que a janela precisa de um envio, seja o cadastro, seja a correção de uma portaria. */
 export interface EnvioDaPortaria {
   readonly pedido: PedidoIncerto<PedidoDePortaria> | PedidoIncerto<RetidoDaCorrecao>;
-  /** Os dados do envio anterior sem resposta, para a tela os mostrar de novo. */
-  dadosPendentes(): PedidoDePortaria | null;
+  /** O envio anterior sem resposta, para a tela o mostrar de novo; o cadastro não tem revisão. */
+  pendente(): RetidoDaCorrecao | null;
   /** Manda os dados digitados, ou repete o envio anterior quando ele ficou sem resposta. */
   enviar(digitados: () => PedidoDePortaria): Promise<boolean>;
+}
+
+/** O cadastro grava uma portaria nova, que ainda não tem revisão. */
+function semRevisao(dados: PedidoDePortaria | null): RetidoDaCorrecao | null {
+  return dados === null ? null : { dados, revisao: '' };
 }
 
 export function envioDeOutraPortaria(
@@ -30,7 +35,7 @@ export function envioDeOutraPortaria(
 ): EnvioDaPortaria {
   return {
     pedido: cadastro,
-    dadosPendentes: () => cadastro.pendente(),
+    pendente: () => semRevisao(cadastro.pendente()),
     enviar: (digitados) => {
       const dados = cadastro.retido() ?? digitados();
       const chamar = (contexto: HttpContext) => api.cadastrar(processoId, dados, contexto);
@@ -56,7 +61,7 @@ export function envioDaCorrecao(
 ): EnvioDaPortaria {
   return {
     pedido: correcao,
-    dadosPendentes: () => correcao.pendente()?.dados ?? null,
+    pendente: () => correcao.pendente(),
     enviar: (digitados) => {
       const retido = correcao.retido() ?? { dados: digitados(), revisao: revisaoLida() };
       return correcao.enviar(retido, retido, corrigirCom(api, local, retido));

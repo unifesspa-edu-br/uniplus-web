@@ -92,6 +92,10 @@
                 <input
                   type="checkbox"
                   [checked]="marcadas().has(analise.analiseId)"
+                  [attr.aria-invalid]="$first && erroAnalises !== '' ? 'true' : null"
+                  [attr.aria-describedby]="
+                    $first && erroAnalises !== '' ? idDoCorpo + '-analises' : null
+                  "
                   (change)="marcar(analise.analiseId)"
                 />
                 <span class="checkbox__box" aria-hidden="true"></span>
