@@ -110,4 +110,16 @@ describe('PortariaDialogComponent', () => {
     await responderAnalises();
     expect(fixture.nativeElement.querySelector('input[type="checkbox"]')).not.toBeNull();
   });
+
+  it('sem análise a marcar, leva o foco ao erro das análises', async () => {
+    document.body.appendChild(fixture.nativeElement);
+    await responderAnalises({ podeAlterar: false });
+    await escrever(fixture, 'Número da portaria', '12/2027');
+    await escrever(fixture, 'Data da portaria', '2026-12-01');
+
+    await clicar(fixture, 'Cadastrar');
+
+    expect(document.activeElement?.textContent).toContain('Marque ao menos uma análise.');
+    fixture.nativeElement.remove();
+  });
 });
