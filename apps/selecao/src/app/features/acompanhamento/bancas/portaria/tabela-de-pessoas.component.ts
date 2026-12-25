@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import type { PessoaDaPortariaDto } from '@uniplus/shared-data/selecao';
 import { formatarTelefone } from '@uniplus/shared-utils';
 
+import { descricaoDasBancas } from './bancas-da-pessoa';
+
 /** O que se pode fazer com uma pessoa da portaria. */
 export interface AcaoNaPessoa {
   readonly tipo: 'contato' | 'abrir-termo' | 'termo' | 'retirar';
@@ -121,6 +123,6 @@ export class TabelaDePessoasComponent {
 
   protected bancas({ bancas, retiradaEm }: PessoaDaPortariaDto): string {
     if (retiradaEm !== null) return 'Retirada da portaria';
-    return bancas.map(({ nome }) => nome ?? 'Banca sem nome').join('; ') || 'Nenhuma';
+    return descricaoDasBancas(bancas) || 'Nenhuma';
   }
 }

@@ -38,3 +38,13 @@
   [invalid]="erroDaPessoa() !== ''"
   [errorMessage]="erroDaPessoa()"
 />
+<div role="status">
+  @if (outrasBancas().length > 0) {
+    <p>Outras bancas em que a pessoa está:</p>
+    <ul>
+      @for (banca of outrasBancas(); track $index) {
+        <li>{{ banca }}</li>
+      }
+    </ul>
+  }
+</div>

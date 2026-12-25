@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import type {
+  BancaDaPessoaDto,
   DesignacaoDaComposicaoDto,
   PessoaDaPortariaDto,
   PortariaDto,
@@ -57,6 +58,19 @@ export function pessoaVerificada(id: string, nome: string): PessoaDaPortariaDto 
     bancas: [],
   };
 }
+
+export const BANCA_DA_PESSOA = {
+  bancaId: 'b1',
+  nome: 'Banca de análise documental',
+  portariaId: PORTARIA_EXISTENTE.id,
+  analiseId: 'analise',
+  faseId: 'fase',
+  etapaId: null,
+  situacao: { codigo: 'DESIGNADA', rotulo: 'Designada' },
+  periodosDeTrabalho: [],
+  titularidade: { codigo: 'TITULAR', rotulo: 'Titular' },
+  funcao: { codigo: 'INTEGRANTE', rotulo: 'Integrante' },
+} as BancaDaPessoaDto;
 
 export interface ServidorDasPortarias {
   portarias: PortariaDto[];
@@ -206,7 +220,8 @@ function colocarNaBanca(servidor: ServidorDasPortarias, corpo: unknown): void {
   if (!pessoa) return;
   const linha = emMontagem(pessoa, pedido.titularidade, pedido.funcao);
   servidor.banca.designacoes = [...servidor.banca.designacoes, linha];
-  const naBanca = { bancaId: 'banca', nome: 'Banca de análise documental' };
+  const { titularidade, funcao } = linha;
+  const naBanca = { ...BANCA_DA_PESSOA, titularidade, funcao } as BancaDaPessoaDto;
   servidor.pessoas = servidor.pessoas.map((item) =>
     item.id === pessoa.id ? { ...item, bancas: [naBanca] } : item,
   );

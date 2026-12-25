@@ -3,6 +3,7 @@ import { SignedUploadClient } from '@uniplus/shared-core/http';
 import type {
   ContaParaPortariaDto,
   LocalDaPortaria,
+  BancaDaPessoaDto,
   PessoaDaPortariaDto,
   PortariaDto,
 } from '@uniplus/shared-data/selecao';
@@ -34,6 +35,30 @@ export const PORTARIA: PortariaDto = {
   numeroEDataPodemMudar: true,
 };
 
+export const BANCA_DA_PESSOA: BancaDaPessoaDto = {
+  bancaId: 'b1',
+  nome: 'Banca A',
+  portariaId: PORTARIA_ID,
+  analiseId: 'a2',
+  faseId: 'f1',
+  etapaId: null,
+  situacao: {
+    codigo: 'DESIGNADA' as BancaDaPessoaDto['situacao']['codigo'],
+    rotulo: 'Designada',
+  },
+  periodosDeTrabalho: [
+    { numeroDaChamada: 1, iniciaEm: '2027-01-25T11:00:00Z', terminaEm: '2027-01-25T15:00:00Z' },
+  ],
+  titularidade: {
+    codigo: 'TITULAR' as BancaDaPessoaDto['titularidade']['codigo'],
+    rotulo: 'Titular',
+  },
+  funcao: {
+    codigo: 'PRESIDENCIA' as BancaDaPessoaDto['funcao']['codigo'],
+    rotulo: 'Presidência',
+  },
+};
+
 export function pessoaDaPortaria(extra: Partial<PessoaDaPortariaDto> = {}): PessoaDaPortariaDto {
   return {
     id: 'pessoa-1',
@@ -44,7 +69,7 @@ export function pessoaDaPortaria(extra: Partial<PessoaDaPortariaDto> = {}): Pess
     motivoDaRecusaDoTermo: { codigo: 'ILEGIVEL', rotulo: 'Arquivo ilegível' },
     podeSerEscolhida: false,
     retiradaEm: null,
-    bancas: [{ bancaId: 'b1', nome: 'Banca A' }],
+    bancas: [BANCA_DA_PESSOA],
     ...extra,
   };
 }
