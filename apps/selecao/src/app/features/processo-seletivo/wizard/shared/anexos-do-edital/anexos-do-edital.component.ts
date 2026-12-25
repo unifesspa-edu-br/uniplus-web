@@ -20,13 +20,22 @@ import {
   type ArquivoEmEnvio,
 } from '@uniplus/shared-ui/components';
 import { FinalidadeDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  EnvioDeArquivo,
+  soFaltaConfirmar,
+  type AlvoDoEnvio,
+  type RotasDoEnvio,
+  EXTENSOES_DO_ANEXO,
+  LIMITE_DE_ANEXOS,
+  TAMANHO_MAXIMO_DO_ANEXO_MB,
+  nomeNoDownload,
+  tipoDeMidiaDoAnexo,
+} from '@uniplus/shared-data/envio-de-documentos';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { AberturaDeDocumento } from '../abertura-de-documento';
-import { EnvioDeArquivo, soFaltaConfirmar, type AlvoDoEnvio } from '../envio-de-arquivo';
-import type { RotasDoEnvio } from '../rotas-do-envio';
 import { migrarFocoAposRenderizar } from '../foco-apos-renderizar';
 import { MotivoDaIndisponibilidadeComponent } from '../motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { TEXTO_DA_ACAO_EM_ANDAMENTO } from '../motivo-da-indisponibilidade/texto-da-acao-em-andamento';
@@ -38,13 +47,8 @@ import {
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
 import {
-  EXTENSOES_DO_ANEXO,
-  LIMITE_DE_ANEXOS,
-  TAMANHO_MAXIMO_DO_ANEXO_MB,
   estadoDoNomeDoAnexo,
-  nomeNoDownload,
   campoDoAnexo,
-  tipoDeMidiaDoAnexo,
   envioEmAndamento,
   faseDoItem,
 } from './anexos-do-edital';

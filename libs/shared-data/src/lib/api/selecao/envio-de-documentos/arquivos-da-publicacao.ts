@@ -1,10 +1,6 @@
-import {
-  nomeInicialDoAnexo,
-  tipoDeMidiaDoAnexo,
-  tipoDeMidiaDoPdf,
-} from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { EnviosDeArquivos, type DependenciasDosEnvios } from './envios-de-arquivos';
 import { impedimentosDosArquivos } from './impedimentos-da-publicacao';
+import { nomeInicialDoAnexo, tipoDeMidiaDoAnexo, tipoDeMidiaDoPdf } from './regras-dos-anexos';
 
 /** O que os dois envios do formulário compartilham; o formato aceito é de cada um. */
 export type DependenciasDosArquivos = Omit<
@@ -37,12 +33,8 @@ export class ArquivosDaPublicacao {
   }
 
   /** O que impede de publicar por causa dos arquivos. */
-  impedimentos(semAtoParaCorrigir: boolean): readonly string[] {
-    return impedimentosDosArquivos({
-      principal: this.principal,
-      anexos: this.anexos,
-      semAtoParaCorrigir,
-    });
+  impedimentos(): readonly string[] {
+    return impedimentosDosArquivos(this);
   }
 }
 

@@ -9,12 +9,15 @@ import {
   isApiOk,
 } from '@uniplus/shared-core/http';
 import { IniciarEnvioDoDocumentoAPublicarDto } from '@uniplus/shared-data/selecao';
+import {
+  soFaltaConfirmar,
+  comSituacaoConsultada,
+  estadoPelaSituacao,
+} from '@uniplus/shared-data/envio-de-documentos';
 
 import { UploadItem } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
-import { soFaltaConfirmar } from '../envio-de-arquivo';
 import { EnvioDoEdital } from '../envio-do-edital.service';
-import { comSituacaoConsultada, estadoPelaSituacao } from '../situacao-do-documento-a-publicar';
 import { motivoDoBloqueioDoEdital } from './motivo-do-bloqueio-do-edital';
 import {
   ENVIO_EM_ANDAMENTO,

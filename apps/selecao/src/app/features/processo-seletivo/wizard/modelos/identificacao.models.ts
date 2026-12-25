@@ -1,4 +1,7 @@
 import type { AnexoDoEditalDto, OrigemCandidatosCodigo } from '@uniplus/shared-data/selecao';
+import type { EstadoDoEnvio, FaseUpload } from '@uniplus/shared-data/envio-de-documentos';
+
+export type { FaseUpload };
 
 /**
  * Origem dos candidatos no rascunho: `''` é "ainda não escolhida". `OrigemCandidatosCodigo.nenhuma`
@@ -9,41 +12,11 @@ export type OrigemCandidatosSelecionada =
   | OrigemCandidatosCodigo.INSCRICAO_PROPRIA
   | OrigemCandidatosCodigo.IMPORTACAO_EXTERNA;
 
-/**
- * Fase do anexo do edital, na ordem em que a API a executa: registro com URL pré-assinada
- * (`iniciando`), arquivo direto ao storage (`enviando`) e leitura do objeto para validar e selar
- * (`confirmando`). Guardar a fase permite retomar do ponto certo depois de uma falha.
- */
-export type FaseUpload =
-  | 'iniciando'
-  | 'enviando'
-  | 'confirmando'
-  | 'verificando'
-  | 'confirmado'
-  | 'erro';
-
-export interface UploadItem {
+export interface UploadItem extends EstadoDoEnvio {
   id: string;
   name: string;
   /** O contrato do documento do edital aceita somente PDF. */
   extension: 'pdf';
-  progress: number;
-  fase: FaseUpload;
-  /** Id do registro criado na iniciação — necessário para confirmar. */
-  documentoAPublicarId?: string;
-  /** Instante em que a URL pré-assinada deixa de valer. */
-  expiraEm?: string;
-  /**
-   * O arquivo já chegou ao storage. No caso "subiu e a confirmação não concluiu", repetir o PUT
-   * é desperdício e pode esbarrar na URL expirada; repetir só a confirmação recupera o replay.
-   */
-  etag?: string;
-  /**
-   * A confirmação ficou sem resposta definitiva e o documento pode já estar selado e imutável:
-   * trocar o arquivo criaria um segundo edital, então só a retentativa da mesma confirmação resolve.
-   */
-  confirmacaoIndefinida?: boolean;
-  mensagem?: string;
 }
 
 /**

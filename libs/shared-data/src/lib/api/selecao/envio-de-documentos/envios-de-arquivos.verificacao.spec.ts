@@ -1,16 +1,16 @@
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { apiFailure, apiOk } from '@uniplus/shared-core/http';
-import { StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
+import { aguardarVerificacao, armazenamentoSimulado } from '@uniplus/shared-testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { RotasDoEnvio } from '../wizard/shared/rotas-do-envio';
-import { armazenamentoSimulado } from '../wizard/shared/rotas-do-envio.testing';
-import { documentoConfirmado } from '../wizard/shared/anexo-edital/anexo-edital.testing';
-import { aguardarVerificacao } from '../wizard/shared/verificacao.testing';
+import { StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
+import { documentoConfirmado } from './documentos-a-publicar.testing';
 import { EnviosDeArquivos, type ArquivoDoAto } from './envios-de-arquivos';
+import type { RotasDoEnvio } from './rotas-do-envio';
+import { recusaSimulada } from './documentos-a-publicar.testing';
 
-const documento = documentoConfirmado('a', 'a'.repeat(64), '2026-08-20T12:05:00Z');
+const documento = documentoConfirmado('a');
 const arquivo: ArquivoDoAto = {
   id: 'arquivo',
   nomeArquivo: 'a.pdf',
@@ -31,6 +31,7 @@ const recusado: ArquivoDoAto = {
 };
 const dependencias = {
   upload: armazenamentoSimulado(),
+  recusaDaRemocao: recusaSimulada,
   tipoDeMidiaDe: () => 'application/pdf',
   recusaDoFormato: 'Formato inválido.',
   explicar: () => 'Falha.',

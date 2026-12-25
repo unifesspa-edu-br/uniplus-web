@@ -1,5 +1,5 @@
 import type { DocumentoDoAtoDto } from '@uniplus/shared-data/selecao';
-import { extensaoDoArquivo } from './anexos-do-edital';
+import { extensaoDoArquivo } from '@uniplus/shared-data/envio-de-documentos';
 
 export interface AnexoEmConsulta {
   readonly chave: string;

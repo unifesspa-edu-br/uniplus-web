@@ -23,42 +23,13 @@
   (tentarDeNovo)="envios().retomar($event)"
 />
 
-@if (envios().selados().length > 0) {
-  <ul class="pub__nomes wrap-anywhere" aria-label="Nomes dos anexos">
-    @for (anexo of envios().selados(); track anexo.id) {
-      @let erroDoNome = recusaDoNome(anexo);
-      @let recusas = recusasDoArquivo(anexo);
-      <li>
-        <div class="field" [class.is-error]="erroDoNome !== null || recusas.length > 0">
-          <label class="field__label" [for]="'pub-anexo-nome-' + anexo.id">
-            Nome do anexo {{ anexo.nomeArquivo }}
-          </label>
-          <input
-            class="input"
-            type="text"
-            autocomplete="off"
-            [id]="'pub-anexo-nome-' + anexo.id"
-            [value]="anexo.nome"
-            [disabled]="desabilitado()"
-            [attr.aria-invalid]="erroDoNome !== null || recusas.length > 0 ? 'true' : null"
-            [attr.aria-describedby]="
-              idsDeDescricao(
-                'pub-anexo-dica-' + anexo.id,
-                erroDoNome !== null ? 'pub-anexo-erro-' + anexo.id : null,
-                recusas.length ? 'pub-anexo-recusas-' + anexo.id : null
-              )
-            "
-            (input)="renomear(anexo, $event)"
-          />
-          <span class="field__hint" [id]="'pub-anexo-dica-' + anexo.id">
-            Baixado como “{{ nomeBaixado(anexo) }}”.
-          </span>
-          @if (erroDoNome !== null) {
-            <span class="field__error" [id]="'pub-anexo-erro-' + anexo.id">{{ erroDoNome }}</span>
-          }
-          <ui-recusa-do-campo [id]="'pub-anexo-recusas-' + anexo.id" [recusas]="recusas" />
-        </div>
-      </li>
-    }
-  </ul>
+@if (nomes().length > 0) {
+  <ui-nomes-dos-arquivos
+    prefixoDosIds="pub-anexo"
+    nomeDaLista="Nomes dos anexos"
+    rotuloDoNome="Nome do anexo"
+    [arquivos]="nomes()"
+    [desabilitado]="desabilitado()"
+    (nomeEditado)="renomear($event)"
+  />
 }

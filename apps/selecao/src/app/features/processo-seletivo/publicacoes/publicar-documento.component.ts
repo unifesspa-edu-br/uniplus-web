@@ -33,23 +33,26 @@ import {
   type AtoPublicadoDto,
 } from '@uniplus/shared-data/selecao';
 import {
+  TAMANHO_MAXIMO_DO_DOCUMENTO_PRINCIPAL_MB,
+  ArquivosDaPublicacao,
+  type EnviosDeArquivos,
+} from '@uniplus/shared-data/envio-de-documentos';
+import {
   AlertComponent,
   ConfirmDialogComponent,
   DrawerComponent,
   FileUploadComponent,
   levarOPrimeiroAvisoAVista,
   SpinnerComponent,
+  recusaDoProblema,
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
-import { TAMANHO_MAXIMO_DO_ANEXO_MB } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
 import { AberturaDeDocumento } from '../wizard/shared/abertura-de-documento';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
 import { rotuloDoAto } from './apresentacao-do-ato';
-import { ArquivosDaPublicacao } from './arquivos-da-publicacao';
-import type { EnviosDeArquivos } from './envios-de-arquivos';
 import { mensagemDoErroDoCampo, type CampoDoFormulario } from './campos-da-publicacao';
 import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
 import {
@@ -59,6 +62,7 @@ import {
   esvaziar,
   marcarRecusasDoServidor,
 } from './formulario-da-publicacao';
+import { impedimentosDaPublicacao } from './impedimentos-da-publicacao';
 import {
   atoDaCorrecao,
   faseDo,
@@ -74,7 +78,6 @@ import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
 
-const TAMANHO_MAXIMO_DO_PRINCIPAL_MB = TAMANHO_MAXIMO_DO_ANEXO_MB;
 const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
 
 /**
@@ -128,7 +131,7 @@ export class PublicarDocumentoComponent {
 
   protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly espera = ESPERA_DA_PUBLICACAO;
-  protected readonly tamanhoMaximoDoPrincipalMb = TAMANHO_MAXIMO_DO_PRINCIPAL_MB;
+  protected readonly tamanhoMaximoDoPrincipalMb = TAMANHO_MAXIMO_DO_DOCUMENTO_PRINCIPAL_MB;
   protected readonly apenasPdf: readonly string[] = [TIPO_DE_MIDIA_DO_PRINCIPAL];
   protected readonly rotuloDoAto = rotuloDoAto;
 
@@ -144,6 +147,7 @@ export class PublicarDocumentoComponent {
     rotas: () => this.rotasDoAto(),
     upload: inject(SignedUploadClient),
     explicar: motivoDaRecusa,
+    recusaDaRemocao: recusaDoProblema,
     aoEditar: () => this.recusa.set([]),
   });
   protected readonly principal = this.arquivos.principal;
@@ -156,7 +160,8 @@ export class PublicarDocumentoComponent {
 
   protected readonly impedimentos = computed(() =>
     this.tentouEnviar()
-      ? this.arquivos.impedimentos(
+      ? impedimentosDaPublicacao(
+          this.arquivos,
           this.escolheOAtoCorrigido() && this.atosCorrigiveis().length === 0,
         )
       : [],

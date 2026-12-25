@@ -1,10 +1,10 @@
 import { HttpHeaders } from '@angular/common/http';
 import { apiOk } from '@uniplus/shared-core/http';
+import { armazenamentoSimulado } from '@uniplus/shared-testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EnvioDeArquivo, type EstadoDoEnvio } from './envio-de-arquivo';
 import type { PedidosDoArquivo } from './rotas-do-envio';
-import { armazenamentoSimulado } from './rotas-do-envio.testing';
 
 const destino = {
   documentoAPublicarId: 'documento',
