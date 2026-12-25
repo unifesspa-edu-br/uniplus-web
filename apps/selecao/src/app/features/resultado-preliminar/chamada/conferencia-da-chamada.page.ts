@@ -32,7 +32,9 @@ import { acompanharTrilha, lerNomeDoProcesso } from '../../classificacao/trilha-
 import { nivelDoResultadoPreliminar } from '../trilha-do-resultado';
 import { BancasDoResultadoComponent } from './bancas-do-resultado.component';
 import { EnvioDosDocumentosComponent } from './envio-dos-documentos.component';
+import { OQueImpedePublicarComponent } from './o-que-impede-publicar.component';
 import { PessoasDoResultadoComponent } from './pessoas-do-resultado.component';
+import { PoliticaDaChamadaComponent } from './politica-da-chamada.component';
 import { resumoDaConferencia } from './resumo-da-conferencia';
 
 /** O que se confere antes de publicar o resultado preliminar de uma chamada. */
@@ -46,8 +48,10 @@ import { resumoDaConferencia } from './resumo-da-conferencia';
     EstadoDaLeituraComponent,
     IndisponivelPeloMotivoDirective,
     ListaDeDadosComponent,
+    OQueImpedePublicarComponent,
     PageHeaderComponent,
     PessoasDoResultadoComponent,
+    PoliticaDaChamadaComponent,
     RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  CAMPOS,
+  CAMPOS_DIVULGAVEIS,
   CONFERENCIA,
   ENDERECO_DA_CHAMADA,
   PESSOAS,
@@ -16,6 +18,7 @@ async function abrir(resposta: object, status = 200): Promise<TelaDoResultado> {
   const tela = await abrirResultadoPreliminar(ENDERECO_DA_CHAMADA);
   await tela.responder(PREVISTOS, NOME_DO_PROCESSO);
   await tela.responder(CONFERENCIA, resposta, { status });
+  if (status === 200) await tela.responder(CAMPOS, CAMPOS_DIVULGAVEIS);
   const temLista =
     status === 200 && !('contaPodeVerPessoas' in resposta && !resposta.contaPodeVerPessoas);
   if (temLista) await tela.responder(PESSOAS, []);
@@ -27,6 +30,9 @@ const linhas = (tela: TelaDoResultado) =>
     [...linha.children].map((celula) => celula.textContent?.trim()),
   );
 
+const textosDe = (tela: TelaDoResultado, seletor: string) =>
+  [...tela.raiz().querySelectorAll(seletor)].map((item) => item.textContent?.trim());
+
 describe('ConferenciaDaChamadaPage', () => {
   it('mostra cada banca com o que recebeu, concluiu e falta, e nomeia a que deve', async () => {
     const tela = await abrir(conferencia());
@@ -37,6 +43,41 @@ describe('ConferenciaDaChamadaPage', () => {
     ]);
     expect(tela.texto()).toContain('Faltam avaliações em: Heteroidentificação 1.');
     expect(tela.texto()).toContain('1ª chamada · ciclo 1');
+  });
+
+  it('mostra o que impede publicar, na ordem que a API manda', async () => {
+    const impedimentos = [
+      { codigo: 'avaliacao', mensagem: 'Faltam 2 avaliações.' },
+      { codigo: 'calendario', mensagem: 'O calendário não cobre o prazo de recurso.' },
+    ];
+    const tela = await abrir(conferencia({ impedimentos }));
+
+    expect(textosDe(tela, 'sel-o-que-impede-publicar li')).toEqual([
+      'Faltam 2 avaliações.',
+      'O calendário não cobre o prazo de recurso.',
+    ]);
+  });
+
+  it('sem impedimentos, fala só das análises e não diz que já pode publicar', async () => {
+    const tela = await abrir(conferencia());
+
+    expect(tela.texto()).toContain('A conferência não encontrou impedimento.');
+    expect(tela.texto()).not.toContain('pode publicar');
+  });
+
+  it('mostra pelo nome os dados que o resultado pode divulgar, com a justificativa', async () => {
+    const politicaDeDivulgacao = {
+      numeroDaVersao: 2,
+      camposPublicos: ['NOME', 'NUMERO_INSCRICAO'],
+      justificativa: 'Exigência do item 9 do edital.',
+    };
+    const tela = await abrir(conferencia({ politicaDeDivulgacao }));
+
+    expect(textosDe(tela, 'sel-politica-da-chamada li')).toEqual([
+      'Nome completo',
+      'Número da inscrição',
+    ]);
+    expect(tela.texto()).toContain('Exigência do item 9 do edital.');
   });
 
   it('diz que o prazo de recurso é uma previsão e que o fim já não é aceito', async () => {

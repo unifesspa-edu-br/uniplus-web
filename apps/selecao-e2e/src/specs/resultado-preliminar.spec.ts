@@ -59,8 +59,15 @@ async function conferirLinhasDasBancas(page: Page): Promise<void> {
 test('o leitor de tela acha cada título, tabela e anúncio pelo nome', async ({ page }) => {
   await abrirComoQuemPublica(page, CHAMADA);
 
-  for (const titulo of ['Bancas', 'Envio dos documentos', 'Pessoas'])
+  const titulos = ['O que impede publicar', 'Bancas', 'Envio dos documentos'];
+  for (const titulo of [...titulos, 'Política de divulgação', 'Pessoas'])
     await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeVisible();
+  await expect(page.getByText('A conferência não encontrou impedimento.')).toBeVisible();
+  const divulgaveis = page.getByRole('list', { name: 'Dados que o resultado pode mostrar' });
+  await expect(divulgaveis.getByRole('listitem')).toHaveText([
+    'Nome completo',
+    'Número da inscrição',
+  ]);
   await conferirLinhasDasBancas(page);
   await expect(pessoas(page).getByRole('rowheader', { name: '2027-000001' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: '1 nesta página.' })).toBeAttached();

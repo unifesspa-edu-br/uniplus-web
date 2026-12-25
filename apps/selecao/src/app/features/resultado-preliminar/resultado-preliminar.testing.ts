@@ -24,6 +24,11 @@ export const PROCESSO = 'p1';
 export const DO_PROCESSO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO}`;
 export const RESULTADOS = `${DO_PROCESSO}/resultados-preliminares`;
 export const PREVISTOS = `${DO_PROCESSO}/produtos-previstos`;
+export const CAMPOS = `${BASE}/api/selecao/campos-divulgacao`;
+export const CAMPOS_DIVULGAVEIS = [
+  { codigo: 'NOME', nome: 'Nome completo' },
+  { codigo: 'NUMERO_INSCRICAO', nome: 'Número da inscrição' },
+];
 export const ENDERECO_DA_LISTA = `/processo-seletivo/${PROCESSO}/resultados-preliminares`;
 
 export function resultadoDaChamada(

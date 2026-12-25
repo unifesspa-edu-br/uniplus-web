@@ -1,0 +1,22 @@
+<h2 class="u-h4">Política de divulgação</h2>
+
+<ui-estado-da-leitura
+  [leitura]="leitura"
+  naoEncontrada="Não encontramos os nomes dos dados que podem ser divulgados"
+/>
+
+@if (leitura.situacao() === 'lida' && divulgacao(); as dados) {
+  @if (dados.campos.length === 0) {
+    <p>A consulta não trouxe nenhum dado que o resultado possa mostrar.</p>
+  } @else {
+    <p>O edital permite que o resultado mostre apenas estes dados das pessoas candidatas:</p>
+    <ul class="u-list" aria-label="Dados que o resultado pode mostrar">
+      @for (campo of dados.campos; track campo) {
+        <li>{{ campo }}</li>
+      }
+    </ul>
+  }
+  @if (dados.justificativa; as justificativa) {
+    <p>Justificativa registrada no edital: {{ justificativa }}</p>
+  }
+}

@@ -49,12 +49,21 @@ export const CONFERENCIA_DA_CHAMADA: ConferenciaDoResultadoPreliminar = {
   ],
   totalDePessoas: 45,
   contaPodeVerPessoas: true,
-  politicaDeDivulgacao: { numeroDaVersao: 1, camposPublicos: [], justificativa: null },
+  politicaDeDivulgacao: {
+    numeroDaVersao: 1,
+    camposPublicos: ['NOME', 'NUMERO_INSCRICAO'],
+    justificativa: null,
+  },
   semEnvio: 3,
   aguardamEncaminhamento: { esperandoBanca: 2, naoDeterminado: 1 },
   prazoPrevisto: { inicio: '2027-02-12T12:00:00Z', fim: '2027-02-16T12:00:00Z' },
   impedimentos: [],
 };
+
+export const CAMPOS_DIVULGAVEIS = [
+  { codigo: 'NOME', nome: 'Nome completo' },
+  { codigo: 'NUMERO_INSCRICAO', nome: 'Número da inscrição' },
+];
 
 export const PESSOA_INDEFERIDA: PessoaDoResultadoPreliminar = {
   numeroInscricao: '2027-000001',
