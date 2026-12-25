@@ -44,7 +44,7 @@ function caminhoDoEdital(): string {
   return arquivo;
 }
 
-async function enviarEdital(pagina: Page): Promise<void> {
+export async function enviarEdital(pagina: Page): Promise<void> {
   const arquivo = caminhoDoEdital();
   await pagina.locator('#f-file').setInputFiles(arquivo);
   await expect(pagina.getByRole('button', { name: 'Abrir o edital' })).toBeVisible({
