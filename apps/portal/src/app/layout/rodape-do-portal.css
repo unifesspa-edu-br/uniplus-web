@@ -1,0 +1,110 @@
+/* ── Rodapé institucional ────────────────────────────────────────── */
+
+.portal-footer {
+  background: var(--surface-inverse);
+  color: var(--text-on-inverse);
+}
+
+.portal-footer__top {
+  display: grid;
+  gap: var(--space-7);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-9) var(--space-4) var(--space-7);
+}
+
+@media (min-width: 768px) {
+  .portal-footer__top {
+    grid-template-columns: 1.4fr repeat(3, 1fr);
+    padding-inline: var(--space-7);
+  }
+}
+
+.portal-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* --color-primary-solid + branco fixo já é pensado pra continuar legível nos três temas — ao contrário de um fundo
+   fixo com texto de cor variável por tema, que quebra em algum deles. */
+.portal-footer__brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-solid);
+  color: var(--color-neutral-0);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+}
+[data-theme='contrast'] :host .portal-footer__brand-mark {
+  background: var(--color-primary);
+  color: var(--text-on-primary);
+}
+.portal-footer__brand p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: color-mix(in srgb, var(--text-on-inverse) 82%, transparent);
+  max-width: 32ch;
+}
+
+.portal-footer__group-title {
+  margin: 0 0 var(--space-3);
+  /* Texto comum, não <h2> (ver portal-shell.ts): o piso AAA é
+     14px, não os 12px de --text-xs. */
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-on-inverse) 70%, transparent);
+}
+.portal-footer__group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.portal-footer__group a,
+.portal-footer__group span {
+  font-size: var(--text-sm);
+  color: var(--text-on-inverse);
+  text-decoration: none;
+}
+.portal-footer__group a:hover {
+  text-decoration: underline;
+}
+.portal-footer__externo::after {
+  content: ' ↗' / '';
+}
+.portal-footer__group span.is-disabled {
+  color: color-mix(in srgb, var(--text-on-inverse) 55%, transparent);
+}
+
+.portal-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+  border-top: 1px solid color-mix(in srgb, var(--text-on-inverse) 18%, transparent);
+  /* Piso AAA de 14px pra texto comum (não é um rótulo curto tipo .u-caption). */
+  font-size: var(--text-sm);
+  color: color-mix(in srgb, var(--text-on-inverse) 75%, transparent);
+}
+
+.portal-footer__badges a {
+  color: var(--text-on-inverse);
+}
+
+@media (min-width: 768px) {
+  .portal-footer__bottom {
+    padding-inline: var(--space-7);
+  }
+}

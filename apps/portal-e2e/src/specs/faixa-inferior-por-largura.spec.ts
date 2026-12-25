@@ -5,6 +5,7 @@ import {
   instalarPreferencia,
 } from '../support/preferencia-de-acessibilidade';
 import { simularAcessoSemSessao } from '../support/servicos-simulados-sem-login';
+import { areaQueRola } from '../support/topo-do-portal';
 
 /** Espera o botão parar de se mover: o «voltar ao topo» aparece com uma transição de 8 px. */
 async function caixaEstavel(controle: Locator) {
@@ -52,14 +53,14 @@ async function conferirFaixa(page: Page, contraste: boolean): Promise<void> {
   await expect(faixa).toHaveCSS('position', 'static');
   await conferirBorda(faixa, contraste);
   const fim = await page
-    .locator('.portal-scroll')
+    .locator('.portal-area-de-rolagem')
     .evaluate((el) => el.getBoundingClientRect().bottom);
   const inicio = await faixa.evaluate((el) => el.getBoundingClientRect().top);
   expect(Math.abs(fim - inicio)).toBeLessThanOrEqual(1);
 }
 
 async function conferirRolagem(page: Page, estreita: boolean): Promise<void> {
-  const rolagem = page.locator('.portal-scroll');
+  const rolagem = areaQueRola(page);
   for (const percentual of [0, 50, 100]) {
     await rolagem.evaluate((el, valor) => {
       el.scrollTop = ((el.scrollHeight - el.clientHeight) * valor) / 100;

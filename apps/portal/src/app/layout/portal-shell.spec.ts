@@ -177,9 +177,25 @@ describe('PortalShellComponent — rolagem e impressão', () => {
     expect(faixa.get('height')).toContain('var(--faixa-inferior-height');
     expect(regra('.portal-scroll', media).has('padding-bottom')).toBe(false);
     const host = (await montar()).nativeElement as HTMLElement;
-    expect(host.querySelector('.portal-scroll')?.nextElementSibling).toBe(
+    expect(host.querySelector('.portal-area-de-rolagem')?.nextElementSibling).toBe(
       host.querySelector('.portal-faixa-inferior'),
     );
+  });
+  it('em tela de celular, rola o topo junto com o conteúdo', async () => {
+    const media = '(max-width: 767px)';
+    expect(regra('.portal-area-de-rolagem', media).get('overflow-y')).toBe('auto');
+    expect(regra('.portal-scroll', media).get('overflow-y')).toBe('visible');
+    const area = (await montar()).nativeElement.querySelector('.portal-area-de-rolagem');
+    expect(
+      Array.from((area as HTMLElement).children, (filho) => filho.tagName.toLowerCase()),
+    ).toEqual(['ui-institutional-bar', 'header', 'nav', 'div']);
+    // Área rolável sem tabindex entraria na ordem do Tab no Firefox.
+    expect(area?.getAttribute('tabindex')).toBe('-1');
+  });
+  it('abaixo de 1024 px, troca a navegação em linha pelo menu do topo', async () => {
+    expect(regra('.portal-nav', '(max-width: 1023px)').get('display')).toBe('none');
+    const host = (await montar()).nativeElement as HTMLElement;
+    expect(host.querySelector('.topbar .topbar__menu-btn')).not.toBeNull();
   });
   it('mantém os controles na faixa identificada e fora da impressão', async () => {
     const fixture = await montar();
@@ -289,25 +305,32 @@ describe('PortalShellComponent — rolagem e impressão', () => {
 });
 
 /**
- * Em janela baixa (`max-height: 500px`) a página rola inteira — o
- * `ui-back-to-top` tem de observar o `<html>`, não o `.portal-scroll`.
+ * Quem rola muda com a tela: o `.portal-scroll` em tela larga, a área do shell em tela de celular e
+ * o `<html>` em tela baixa. O `ui-back-to-top` observa quem estiver rolando.
  */
 describe('PortalShellComponent — contêiner de rolagem do "Voltar ao topo"', () => {
   const matchMediaOriginal = window.matchMedia;
   let ouvintes: ((e: MediaQueryListEvent) => void)[] = [];
   let removidos: ((e: MediaQueryListEvent) => void)[] = [];
 
-  function stubMatchMedia(matches: boolean): void {
+  const JANELA_BAIXA = '(max-height: 500px)';
+  const CELULAR = '(max-width: 767px)';
+
+  function stubMatchMedia(...atendidas: string[]): void {
     ouvintes = [];
     removidos = [];
     window.matchMedia = ((consulta: string) => ({
-      matches,
+      matches: atendidas.includes(consulta),
       media: consulta,
       addEventListener: (_: string, ouvinte: (e: MediaQueryListEvent) => void) =>
         ouvintes.push(ouvinte),
       removeEventListener: (_: string, ouvinte: (e: MediaQueryListEvent) => void) =>
         removidos.push(ouvinte),
     })) as unknown as typeof window.matchMedia;
+  }
+
+  function mudarTelaBaixa(matches: boolean): void {
+    ouvintes[0]({ matches } as MediaQueryListEvent);
   }
 
   function containerObservado(fixture: ComponentFixture<PortalShellComponent>): HTMLElement {
@@ -320,40 +343,37 @@ describe('PortalShellComponent — contêiner de rolagem do "Voltar ao topo"', (
     window.matchMedia = matchMediaOriginal;
   });
 
-  it('observa o <html> em janela baixa', async () => {
-    stubMatchMedia(true);
+  it.each([
+    ['o <html> em tela baixa', [JANELA_BAIXA], 'html'],
+    ['o <html> em tela baixa e estreita', [JANELA_BAIXA, CELULAR], 'html'],
+    ['a área do shell em tela de celular', [CELULAR], '.portal-area-de-rolagem'],
+    ['o .portal-scroll em tela larga e alta', [], '.portal-scroll'],
+  ])('observa %s', async (_caso, atendidas, seletor) => {
+    stubMatchMedia(...atendidas);
 
-    expect(containerObservado(await montar())).toBe(document.documentElement);
-  });
-
-  it('observa o .portal-scroll em janela alta', async () => {
-    stubMatchMedia(false);
-
-    const container = containerObservado(await montar());
-
-    expect(container.classList.contains('portal-scroll')).toBe(true);
+    expect(containerObservado(await montar()).matches(seletor)).toBe(true);
   });
 
   it('troca o contêiner observado quando a altura da janela cruza o limiar', async () => {
-    stubMatchMedia(false);
+    stubMatchMedia();
     const fixture = await montar();
 
-    ouvintes.forEach((o) => o({ matches: true } as MediaQueryListEvent));
+    mudarTelaBaixa(true);
     fixture.detectChanges();
     expect(containerObservado(fixture)).toBe(document.documentElement);
 
-    ouvintes.forEach((o) => o({ matches: false } as MediaQueryListEvent));
+    mudarTelaBaixa(false);
     fixture.detectChanges();
     expect(containerObservado(fixture).classList.contains('portal-scroll')).toBe(true);
   });
 
-  it('remove o ouvinte da media query ao destruir o shell', async () => {
-    stubMatchMedia(false);
+  it('remove os ouvintes das media queries ao destruir o shell', async () => {
+    stubMatchMedia();
     const fixture = await montar();
 
     fixture.destroy();
 
-    expect(ouvintes).toHaveLength(1);
+    expect(ouvintes).toHaveLength(2);
     expect(removidos).toEqual(ouvintes);
   });
 });

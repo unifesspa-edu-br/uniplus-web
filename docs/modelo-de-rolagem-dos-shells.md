@@ -10,34 +10,43 @@ acontecer numa região interna, nunca no `<body>`. No portal, quem trava é o
 `ptl-root` (`apps/portal/src/styles.css`) e o shell ocupa o espaço que sobra, de modo
 que um aviso acima dele, como o de autenticação indisponível, não cria uma segunda
 rolagem. A faixa institucional, o topo e
-a navegação ficam sempre visíveis por **layout flex**, não por `position: sticky`
-ou `fixed`. A única exceção é o portal em janela baixa (≤ 500px de altura), em que
-a página inteira rola — ver a seção do shell do portal.
+a navegação ficam visíveis por **layout flex**, não por `position: sticky`
+ou `fixed`. As exceções são do portal: em tela de celular o cabeçalho rola com o
+conteúdo e, em tela baixa (≤ 500px de altura), a página inteira rola — ver a
+seção do shell do portal.
 
 ## Shell do portal (`ptl-portal-shell`)
 
 Arquivos: `apps/portal/src/app/layout/portal-shell.{ts,css}`.
 
-| Condição                | Quem rola                        | Cabeçalho                 |
-| ----------------------- | -------------------------------- | ------------------------- |
-| Altura útil **> 500px** | `.portal-scroll` (main + rodapé) | Sempre visível            |
-| Altura útil **≤ 500px** | O documento (`<html>`)           | Rola junto com o conteúdo |
+| Condição                                | Quem rola                        | Cabeçalho                 |
+| --------------------------------------- | -------------------------------- | ------------------------- |
+| Altura **> 500px**, largura **≥ 768px** | `.portal-scroll` (main + rodapé) | Sempre visível            |
+| Altura **> 500px**, largura **< 768px** | `.portal-area-de-rolagem`        | Rola junto com o conteúdo |
+| Altura **≤ 500px**                      | O documento (`<html>`)           | Rola junto com o conteúdo |
 
-"Cabeçalho" = faixa institucional + topo + navegação por abas.
+"Cabeçalho" = faixa institucional + topo + navegação. Abaixo de 1024px de largura a
+navegação sai da linha abaixo do topo e vai para o menu do topo (`ptl-menu-principal`,
+gaveta `ui-drawer`), como na ADR-0005 do Uni+ DS.
+
+Em tela de celular (`@media (max-width: 767px)`), `.portal-area-de-rolagem` passa a ser o
+contêiner de rolagem e `.portal-scroll` cresce com o conteúdo. A faixa institucional e o
+topo saem com a rolagem; fica fixa só a barra da seção das telas em passos, que é `sticky`
+e reserva o próprio espaço (`scroll-padding-top`) na área que rola. A faixa de baixo, com o
+VLibras e o «voltar ao topo», fica fora da área e não cobre o conteúdo.
 
 Abaixo de 500px (`@media (max-height: 500px)`), o host passa a `height: auto` e,
-junto com `.portal-scroll`, libera o eixo y (`overflow-y: visible`); `.portal-scroll` passa a `flex: 1 0 auto`,
-para o rodapé ficar no fim da tela em página curta. O eixo x segue cortado com
+junto com `.portal-area-de-rolagem` e `.portal-scroll`, libera o eixo y (`overflow-y: visible`);
+os dois últimos passam a `flex: 1 0 auto`, para o rodapé ficar no fim da tela em página curta. O eixo x segue cortado com
 `overflow-x: clip`: sem isso, o transbordo horizontal de um filho largo viraria
 rolagem horizontal da página a 320px, a regressão de reflow que a WCAG 1.4.10
-proíbe (`clip`, e não `hidden`, para não criar um contêiner de rolagem). O `ui-back-to-top` passa a observar o
-`<html>` em vez de `.portal-scroll` (sinal `rolaPelaPagina`, via `matchMedia` com o
-mesmo limiar do CSS). Como o `<html>` não tem `tabindex`, o foco do botão continua
+proíbe (`clip`, e não `hidden`, para não criar um contêiner de rolagem). O `ui-back-to-top`
+observa quem estiver rolando (`quemRola`, via `matchMedia` com os mesmos cortes do CSS). Como o `<html>` não tem `tabindex`, o foco do botão continua
 indo para `.portal-scroll` (`focoAoTopo`), que tem `tabindex="-1"` nos dois modos.
 Limitação conhecida: ao cruzar o limiar com a janela aberta (zoom ou redimensionamento),
 a posição de leitura pode voltar ao topo.
 
-Na impressão (`@media print`) o `ptl-root`, o host e `.portal-scroll` voltam ao fluxo normal
+Na impressão (`@media print`) o `ptl-root`, o host, `.portal-area-de-rolagem` e `.portal-scroll` voltam ao fluxo normal
 (`height: auto`, `overflow: visible`) e só o conteúdo vai para o papel; o
 cabeçalho, a navegação, o rodapé e os controles flutuantes saem por `.u-no-print`.
 

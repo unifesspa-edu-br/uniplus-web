@@ -61,6 +61,16 @@
   }
 }
 
+/* ── Área do topo e do conteúdo ──────────────────────────────────── */
+
+/* Em tela larga só empilha o topo e a área que rola; em tela de celular é ela que rola. */
+.portal-area-de-rolagem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* ── Navegação por abas ──────────────────────────────────────────── */
 
 .portal-nav {
@@ -115,9 +125,19 @@
   cursor: not-allowed;
 }
 
+/* Abaixo de 1024 px os destinos vão para o menu do topo, e o traço separa o topo do conteúdo. */
+@media (max-width: 1023px) {
+  .portal-nav {
+    display: none;
+  }
+  .portal-topbar {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
 /* ── Rolagem de conteúdo (main + rodapé) ─────────────────────────── */
 
-/* Único contêiner de rolagem do shell em janela alta — mesmo tratamento de
+/* Contêiner de rolagem do shell em tela alta e a partir de 768 px de largura — mesmo tratamento de
    `.page` no `ui-app-shell` (scrollbar fina, transparente até passar o mouse).
    Em janela baixa ele deixa de rolar e a página assume; a scrollbar e o
    `overscroll-behavior` ficam sem efeito ali. */
@@ -165,6 +185,25 @@
   }
 }
 
+/* ── Tela de celular ─────────────────────────────────────────────── */
+
+/* A faixa institucional e o topo saem com a rolagem, e só a barra da seção, que é `sticky`, fica
+   fixa. A faixa de baixo continua fora da área que rola, sem cobrir o conteúdo. */
+@media (max-width: 767px) {
+  .portal-area-de-rolagem {
+    /* Serve de referência ao conteúdo posicionado, pelo mesmo motivo de `.portal-scroll`. */
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  .portal-scroll {
+    flex: 1 0 auto;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+}
+
 /* ── Janela baixa ou zoom alto ───────────────────────────────────── */
 
 /* Abaixo de 500px de altura útil (ex.: 720x465 a 200% e 320x256 a 400%, o caso
@@ -184,6 +223,7 @@
   }
   /* `1 0 auto`: cresce até preencher o min-height do host (o rodapé fica no
      fim da tela em página curta) sem encolher abaixo do conteúdo. */
+  .portal-area-de-rolagem,
   .portal-scroll {
     flex: 1 0 auto;
     overflow-x: clip;
@@ -198,6 +238,7 @@
    precisar. Cabeçalho, navegação e rodapé saem por `.u-no-print` no template. */
 @media print {
   :host,
+  .portal-area-de-rolagem,
   .portal-scroll {
     height: auto;
     overflow: visible;
@@ -207,6 +248,7 @@
   :host {
     min-height: auto;
   }
+  .portal-area-de-rolagem,
   .portal-scroll {
     flex: none;
   }
@@ -214,117 +256,6 @@
      baixo, quando o conteúdo termina perto do fim da folha, empurra uma página em branco. */
   .portal-main {
     padding: 0;
-  }
-}
-
-/* ── Rodapé institucional ────────────────────────────────────────── */
-
-.portal-footer {
-  background: var(--surface-inverse);
-  color: var(--text-on-inverse);
-}
-
-.portal-footer__top {
-  display: grid;
-  gap: var(--space-7);
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding: var(--space-9) var(--space-4) var(--space-7);
-}
-
-@media (min-width: 768px) {
-  .portal-footer__top {
-    grid-template-columns: 1.4fr repeat(3, 1fr);
-    padding-inline: var(--space-7);
-  }
-}
-
-.portal-footer__brand {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-/* --color-primary-solid + branco fixo já é pensado pra continuar legível nos três temas — ao contrário de um fundo
-   fixo com texto de cor variável por tema, que quebra em algum deles. */
-.portal-footer__brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-solid);
-  color: var(--color-neutral-0);
-  font-weight: var(--weight-bold);
-  font-size: var(--text-sm);
-}
-[data-theme='contrast'] :host .portal-footer__brand-mark {
-  background: var(--color-primary);
-  color: var(--text-on-primary);
-}
-.portal-footer__brand p {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: color-mix(in srgb, var(--text-on-inverse) 82%, transparent);
-  max-width: 32ch;
-}
-
-.portal-footer__group-title {
-  margin: 0 0 var(--space-3);
-  /* Texto comum, não <h2> (ver portal-shell.ts): o piso AAA é
-     14px, não os 12px de --text-xs. */
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--text-on-inverse) 70%, transparent);
-}
-.portal-footer__group ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.portal-footer__group a,
-.portal-footer__group span {
-  font-size: var(--text-sm);
-  color: var(--text-on-inverse);
-  text-decoration: none;
-}
-.portal-footer__group a:hover {
-  text-decoration: underline;
-}
-.portal-footer__externo::after {
-  content: ' ↗' / '';
-}
-.portal-footer__group span.is-disabled {
-  color: color-mix(in srgb, var(--text-on-inverse) 55%, transparent);
-}
-
-.portal-footer__bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding: var(--space-4);
-  border-top: 1px solid color-mix(in srgb, var(--text-on-inverse) 18%, transparent);
-  /* Piso AAA de 14px pra texto comum (não é um rótulo curto tipo .u-caption). */
-  font-size: var(--text-sm);
-  color: color-mix(in srgb, var(--text-on-inverse) 75%, transparent);
-}
-
-.portal-footer__badges a {
-  color: var(--text-on-inverse);
-}
-
-@media (min-width: 768px) {
-  .portal-footer__bottom {
-    padding-inline: var(--space-7);
   }
 }
 

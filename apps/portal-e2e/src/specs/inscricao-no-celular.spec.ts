@@ -3,6 +3,7 @@ import { assertReflowContract, elementosCobertos } from '@uniplus/shared-e2e';
 import { elementosAlemDaJanela } from '../support/elementos-alem-da-janela';
 import { abrirInscricaoParaRefluxo } from '../support/inscricao-para-refluxo';
 import { abrirListaSimulada, PERGUNTA } from '../support/lista-de-espera-simulada';
+import { areaQueRola } from '../support/topo-do-portal';
 
 async function conferirBotoes(page: Page): Promise<void> {
   const vlibras = page.locator('[vw-access-button]');
@@ -40,7 +41,7 @@ async function conferirNaFaixa(page: Page, controle: Locator): Promise<void> {
 }
 
 async function conferirRolagem(page: Page): Promise<void> {
-  const rolagem = page.locator('.portal-scroll');
+  const rolagem = areaQueRola(page);
   for (const percentual of [0, 25, 50, 75, 100]) {
     await rolagem.evaluate((el, valor) => {
       el.scrollTop = ((el.scrollHeight - el.clientHeight) * valor) / 100;

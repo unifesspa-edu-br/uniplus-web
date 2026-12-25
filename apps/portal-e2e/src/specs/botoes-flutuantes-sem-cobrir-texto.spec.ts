@@ -1,6 +1,7 @@
 import { elementosCobertos } from '@uniplus/shared-e2e';
 import { expect, test, type JSHandle, type Page } from '@playwright/test';
 import { simularAcessoSemSessao } from '../support/servicos-simulados-sem-login';
+import { areaQueRola } from '../support/topo-do-portal';
 
 const JANELAS = [
   { width: 320, height: 720 },
@@ -66,7 +67,7 @@ async function conferirFoco(page: Page): Promise<void> {
 }
 
 async function conferirRolagem(page: Page): Promise<void> {
-  const rolagem = page.locator('.portal-scroll');
+  const rolagem = areaQueRola(page);
   for (const percentual of [0, 25, 50, 75, 100]) {
     await rolagem.evaluate((el, valor) => {
       el.scrollTop = ((el.scrollHeight - el.clientHeight) * valor) / 100;
