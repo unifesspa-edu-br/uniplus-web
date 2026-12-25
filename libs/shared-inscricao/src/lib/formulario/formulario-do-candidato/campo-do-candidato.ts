@@ -19,7 +19,7 @@ import { ValorDeMunicipioComponent } from '@uniplus/shared-ui/components';
 import { EnderecoGeoComponent } from '@uniplus/shared-ui/components';
 import { NomesDeMunicipios, TagComponent } from '@uniplus/shared-ui/components';
 import type { EnderecoEstruturado } from '@uniplus/shared-ui/components';
-import { pedeConfirmacao } from './confirmacao-do-campo';
+import { pedeConfirmacao, rotuloDaConfirmacao } from './confirmacao-do-campo';
 import { enderecoDa, respostaDoEndereco } from './endereco-do-campo';
 import { problemasDoCampo } from './problemas-do-campo';
 import { entradaDoCampo, numeroNaoReconhecido, respostaDoTexto, textoDa } from './texto-do-campo';
@@ -181,6 +181,9 @@ export class CampoDoCandidatoComponent {
   protected readonly confirmando = computed(() =>
     pedeConfirmacao(this.campo(), this.fixa() !== null || this.emLeitura()),
   );
+  protected readonly rotuloDaConfirmacao = computed(() =>
+    rotuloDaConfirmacao(this.apresentacao().rotulo),
+  );
   /**
    * A mensagem da confirmação. A que não confere aparece na hora; a que falta, só depois de a seção ser
    * dada como concluída, como a pendência da resposta.
@@ -191,7 +194,7 @@ export class CampoDoCandidatoComponent {
         return 'A confirmação não confere com a resposta.';
       case 'em-branco':
         return this.mostrarPendencia()
-          ? `Confirme ${this.apresentacao().rotulo} digitando o mesmo valor.`
+          ? `${this.rotuloDaConfirmacao()} digitando o mesmo valor.`
           : null;
       default:
         return null;

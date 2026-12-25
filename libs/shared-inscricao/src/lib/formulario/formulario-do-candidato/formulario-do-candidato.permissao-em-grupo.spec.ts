@@ -135,7 +135,7 @@ describe('grupo com permissão de edição', () => {
 
   it.each([
     ['não é cobrada no dado só para leitura', [], []],
-    ['continua cobrada no dado pedido', ['FAMILIA.p1.EMAIL'], ['Confirme E-mail (Integrante 1)']],
+    ['continua cobrada no dado pedido', ['FAMILIA.p1.EMAIL'], ['Confirme e-mail (Integrante 1)']],
   ])('a confirmação da pessoa %s', (_, pedidos: string[], esperadas: string[]) => {
     cenario.montar(FORMULARIO_DA_FAMILIA_COM_CONFIRMACAO, {
       permissao: permissao(...pedidos),

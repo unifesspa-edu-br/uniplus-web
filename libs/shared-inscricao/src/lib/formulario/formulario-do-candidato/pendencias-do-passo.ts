@@ -1,3 +1,4 @@
+import { rotuloDaConfirmacao } from './confirmacao-do-campo';
 import { partesQueFaltamNoEndereco } from './endereco-do-campo';
 import { estaVazia, RESOLVIDO, VERDADEIRO } from './interpretador/logica';
 import type { GrupoApresentado } from './formulario-do-candidato.model';
@@ -120,7 +121,7 @@ function daConfirmacao(
   const problema = confirmacoes.get(campo);
   if (problema === undefined) return [];
   const semResposta = problema === 'em-branco';
-  return [{ campo, rotulo: `Confirme ${rotulo}`, naConfirmacao: true, semResposta }];
+  return [{ campo, rotulo: rotuloDaConfirmacao(rotulo), naConfirmacao: true, semResposta }];
 }
 
 function escolhasPendentes(
