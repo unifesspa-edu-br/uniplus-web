@@ -7,7 +7,6 @@ import {
   LOCAL_DA_FASE,
   assentar,
   clicar,
-  escrever,
   provedoresDosDialogos,
   recusar,
 } from './dialogos.testing';
@@ -53,7 +52,6 @@ function esperarLivre(raiz: HTMLElement): void {
 describe('Operação na confirmação', () => {
   it('anuncia a operação nos controles', async () => {
     const { fixture, http, raiz } = await montar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     http.expectOne(ROTA);
     esperarOperacaoEmCurso(raiz, FRASE);
@@ -64,16 +62,12 @@ describe('Operação na confirmação', () => {
       expect(item.getAttribute('aria-describedby')).toBe(fechar.getAttribute('aria-describedby'));
     }
     expect(botao(raiz, 'Confirmar composição').getAttribute('aria-busy')).toBe('true');
-    expect(exigir(raiz.querySelector('fieldset')).getAttribute('aria-describedby')).toBe(
-      fechar.getAttribute('aria-describedby'),
-    );
     expect(raiz.textContent?.split(FRASE)).toHaveLength(2);
     expect(raiz.textContent).not.toContain('Confirmando a composição…');
   });
 
   it('impede fechar e repetir durante o envio', async () => {
     const { fixture, http, raiz } = await montar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     http.expectOne(ROTA);
     const evento = new Event('cancel', { cancelable: true });
@@ -93,7 +87,6 @@ describe('Operação na confirmação', () => {
 
   it('remove o anúncio após recusa', async () => {
     const { fixture, http, raiz } = await montar();
-    await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
     await clicar(fixture, 'Confirmar composição');
     recusar(http.expectOne(ROTA), 409, ['uniplus.selecao.banca.designacao_ja_revogada']);
     await assentar(fixture);

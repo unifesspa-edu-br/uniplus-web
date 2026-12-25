@@ -6,7 +6,6 @@ import type {
   ComposicaoDaBancaDto,
   ContaEncontradaDto,
   LocalDaBanca,
-  PedidoDeConfirmacaoDaComposicao,
   PedidoDeConsultaDeConta,
   PedidoDeIntegrante,
   PedidoDeSubstituicao,
@@ -86,20 +85,12 @@ export class ComposicaoDasBancasApi {
     });
   }
 
-  /** POST `…/designacoes/confirmacao` — designa todas as pessoas em montagem pela portaria. */
-  confirmarComposicao(
-    local: LocalDaBanca,
-    pedido: PedidoDeConfirmacaoDaComposicao,
-    context: HttpContext,
-  ): Observable<ApiResult<void>> {
-    return this.http.post<ApiResult<void>>(
-      this.rotaDa(local, 'designacoes', 'confirmacao'),
-      pedido,
-      {
-        context,
-        headers: ACEITA_JSON,
-      },
-    );
+  /** POST `…/designacoes/confirmacao` — designa todas as pessoas em montagem, cada uma pela portaria dela. */
+  confirmarComposicao(local: LocalDaBanca, context: HttpContext): Observable<ApiResult<void>> {
+    return this.http.post<ApiResult<void>>(this.rotaDa(local, 'designacoes', 'confirmacao'), null, {
+      context,
+      headers: ACEITA_JSON,
+    });
   }
 
   /** POST `…/designacoes/{designacaoId}/revogacao` — encerra uma designação já confirmada. */

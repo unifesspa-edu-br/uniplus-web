@@ -29,7 +29,6 @@ import {
 import {
   assentar,
   clicar,
-  escrever,
   EMISSOR,
   provedoresDosDialogos,
   recusar,
@@ -66,7 +65,6 @@ it('não conclui o diálogo novo quando a resposta chega depois do descarte', as
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
   await clicar(fixture, 'Confirmar composição');
-  await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
   const dialogo = fixture.nativeElement.querySelector(
     'sel-confirmar-composicao-dialog',
   ) as HTMLElement;
@@ -88,9 +86,8 @@ it('não conclui o diálogo novo quando a resposta chega depois do descarte', as
   anterior.flush(null, { status: 204, statusText: 'No Content' });
   await assentar(fixture);
   expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
-  expect(
-    fixture.nativeElement.querySelector('sel-confirmar-composicao-dialog input'),
-  ).not.toBeNull();
+  const novo = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
+  expect((novo.componentInstance as ConfirmarComposicaoDialogComponent).aberto()).toBe(true);
   http.verify();
 });
 
@@ -204,8 +201,7 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
   await clicar(fixture, 'Confirmar composição');
-  await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
-  let elemento = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
+  const elemento = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
   const dialogo = elemento.componentInstance as ConfirmarComposicaoDialogComponent;
   const atualizar = vi.fn();
   dialogo.atualizar.subscribe(atualizar);
@@ -213,7 +209,7 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
     .find((botao) => botao.textContent?.includes('Confirmar composição'))
     ?.click();
   await assentar(fixture);
-  const chaveAnterior = confirmar.mock.calls[0][2]?.get(IDEMPOTENCY_KEY_TOKEN);
+  const chaveAnterior = confirmar.mock.calls[0][1].get(IDEMPOTENCY_KEY_TOKEN);
   fixture.componentRef.setInput('processo', outro);
   responderAnalises(http, outro.id);
   await assentar(fixture);
@@ -230,8 +226,7 @@ it('ignora a resposta anterior ao trocar o processo com o diálogo montado', asy
   http.expectOne(leituraDoOutro).flush(dados);
   await assentar(fixture);
   await clicar(fixture, 'Confirmar composição');
-  elemento = fixture.debugElement.query(By.directive(ConfirmarComposicaoDialogComponent));
-  await escrever(fixture, 'Número da portaria', 'Portaria 13/2027');
+  expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
   enviar(fixture, 'sel-confirmar-composicao-dialog', 'Confirmar composição');
   const novo = http.expectOne(
     (pedido) =>

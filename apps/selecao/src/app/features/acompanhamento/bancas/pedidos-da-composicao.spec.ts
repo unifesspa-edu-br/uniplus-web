@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FuncaoNaBancaCodigo, TitularidadeNaBancaCodigo } from '@uniplus/shared-data/selecao';
 
-import {
-  pedidoDeConfirmacao,
-  pedidoDeIntegrante,
-  pedidoDeSubstituicao,
-} from './pedidos-da-composicao';
+import { pedidoDeIntegrante, pedidoDeSubstituicao } from './pedidos-da-composicao';
 
 const EMISSOR = 'http://localhost:8080/realms/unifesspa';
 
@@ -52,14 +48,6 @@ describe('pedidoDeIntegrante sem o CPF', () => {
     const pedido = pedidoDeIntegrante(EMISSOR, CONTA, DADOS);
 
     expect(JSON.stringify(pedido)).not.toContain(CONTA.cpf);
-  });
-});
-
-describe('pedidoDeConfirmacao', () => {
-  it('leva o número da portaria sem os espaços das pontas', () => {
-    expect(pedidoDeConfirmacao(' Portaria 12/2027 ')).toEqual({
-      numeroDaPortaria: 'Portaria 12/2027',
-    });
   });
 });
 

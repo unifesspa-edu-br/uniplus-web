@@ -21,7 +21,6 @@ import {
 import {
   assentar,
   clicar,
-  escrever,
   EMISSOR,
   provedoresDosDialogos,
   recusar,
@@ -72,7 +71,6 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
   await clicar(fixture, 'Confirmar composição');
-  await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
   const dialogo = fixture.nativeElement.querySelector(
     'sel-confirmar-composicao-dialog',
   ) as HTMLElement;
@@ -163,7 +161,6 @@ it('isola as bancas e preserva envio ao renovar a sessão da mesma pessoa', asyn
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
   await clicar(fixture, 'Confirmar composição');
-  await escrever(fixture, 'Número da portaria', 'Portaria 12/2027');
   const dialogo = fixture.nativeElement.querySelector(
     'sel-confirmar-composicao-dialog',
   ) as HTMLElement;
@@ -190,12 +187,6 @@ it('isola as bancas e preserva envio ao renovar a sessão da mesma pessoa', asyn
     ?.click();
   await assentar(fixture);
   expect(bancas[1].textContent).not.toContain('Este é o envio anterior');
-  const campo = bancas[1].querySelector(
-    'sel-confirmar-composicao-dialog input',
-  ) as HTMLInputElement;
-  campo.value = 'Portaria 13/2027';
-  campo.dispatchEvent(new Event('input'));
-  await assentar(fixture);
   const segundoDialogo = bancas[1].querySelector('sel-confirmar-composicao-dialog') as HTMLElement;
   Array.from(segundoDialogo.querySelectorAll('button'))
     .find((b) => b.textContent?.includes('Confirmar composição'))

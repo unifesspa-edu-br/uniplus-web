@@ -4,7 +4,6 @@ import type {
   PedidoDeBancaCadastrada,
   PedidoDosParametrosDaEntrevista,
   DesignacaoDaComposicaoDto,
-  PedidoDeConfirmacaoDaComposicao,
   PedidoDeIntegrante,
   PedidoDeSubstituicao,
 } from '@uniplus/shared-data/selecao';
@@ -14,10 +13,7 @@ import type { DadosDoIntegrante, DadosDaSubstituicao } from './pedidos-da-compos
 import { ROTULO_DA_FUNCAO } from './rotulos-da-composicao';
 import { PESSOA_SEM_NOME } from './situacao-da-composicao';
 
-export type RetidoDaConfirmacao = {
-  readonly pedido: PedidoDeConfirmacaoDaComposicao;
-  readonly emMontagem: number;
-};
+export type RetidoDaConfirmacao = { readonly emMontagem: number };
 export type RetidoDaInclusao = {
   readonly pedido: PedidoDeIntegrante;
   readonly dados: DadosDoIntegrante;
@@ -52,8 +48,8 @@ export type RetidoDaLista = {
   readonly revisao: string;
 };
 
-export function identificacaoDaConfirmacao(retido: RetidoDaConfirmacao): string {
-  return `portaria ${retido.pedido.numeroDaPortaria}`;
+export function identificacaoDaConfirmacao({ emMontagem }: RetidoDaConfirmacao): string {
+  return emMontagem === 1 ? '1 pessoa em montagem' : `${emMontagem} pessoas em montagem`;
 }
 
 export function identificacaoDaInclusao(retido: RetidoDaInclusao): string {

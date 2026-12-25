@@ -75,7 +75,7 @@ export const casos = [
     seletor: 'sel-confirmar-composicao-dialog',
     botao: 'Confirmar composição',
     rota: '/designacoes/confirmacao',
-    preencher: async (f: Tela) => escrever(f, 'Número da portaria', 'Portaria 12/2027'),
+    preencher: async () => undefined,
   },
   {
     nome: 'incluir',
