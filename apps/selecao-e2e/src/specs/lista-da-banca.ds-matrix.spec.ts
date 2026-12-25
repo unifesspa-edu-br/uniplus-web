@@ -4,7 +4,7 @@ import { CHAMADA_1, URL_DA_LISTA, cadastrosVariados } from '../fixtures/lista-da
 import { ampliarPara200PorCento } from '../support/ampliacao';
 import { ServidorDaListaDaBanca, problema } from '../support/api-da-lista-da-banca';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
-import { abrirListaDaBanca, botaoDeAssumir } from '../support/tela-da-lista-da-banca';
+import { abrirListaDaBanca, botaoDeAssumir, buscar } from '../support/tela-da-lista-da-banca';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
 const LARGURA_MINIMA = { width: 320, height: 720 };
@@ -20,6 +20,24 @@ async function lista(page: Page): Promise<void> {
 async function listaVazia(page: Page): Promise<void> {
   await abrirListaDaBanca(page, { cadastros: [] });
   await expect(page.getByRole('heading', { name: 'Nenhum cadastro nesta banca' })).toBeVisible();
+}
+
+async function buscaComResultado(page: Page): Promise<void> {
+  await abrirListaDaBanca(page, { cadastros: cadastrosVariados() });
+  await buscar(page, 'Pessoa');
+  await expect(page.getByText('3 cadastros encontrados.')).toBeVisible();
+}
+
+async function buscaSemResultado(page: Page): Promise<void> {
+  await abrirListaDaBanca(page);
+  await buscar(page, 'Zanetti');
+  await expect(page.getByRole('heading', { name: 'Ninguém foi encontrado' })).toBeVisible();
+}
+
+async function termoCurto(page: Page): Promise<void> {
+  await abrirListaDaBanca(page);
+  await buscar(page, 'ab');
+  await expect(page.getByText('Digite ao menos 3 caracteres.')).toBeVisible();
 }
 
 async function recusaAoAssumir(page: Page): Promise<void> {
@@ -41,6 +59,9 @@ async function falhaDeLeitura(page: Page): Promise<void> {
 const TELAS: readonly (readonly [string, Abrir])[] = [
   ['a lista de cadastros', lista],
   ['a lista vazia', listaVazia],
+  ['a busca com resultado', buscaComResultado],
+  ['a busca sem resultado', buscaSemResultado],
+  ['o termo curto na busca', termoCurto],
   ['a recusa ao assumir', recusaAoAssumir],
   ['a falha de leitura', falhaDeLeitura],
 ];

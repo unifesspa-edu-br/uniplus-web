@@ -40,6 +40,15 @@ export function filtro(
   return page.getByRole('combobox', { name: nome, exact: true });
 }
 
+export function campoDaBusca(page: Page): Locator {
+  return page.getByRole('searchbox', { name: 'Nome ou número da inscrição' });
+}
+
+export async function buscar(page: Page, termo: string): Promise<void> {
+  await campoDaBusca(page).fill(termo);
+  await campoDaBusca(page).press('Enter');
+}
+
 export function mensagensDaRecusa(area: Page | Locator): Locator {
   return area.locator('ui-recusa-do-campo p > span:first-child');
 }

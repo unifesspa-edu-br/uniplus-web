@@ -59,6 +59,7 @@ const RECURSOS: readonly (readonly [RegExp, string])[] = [
   [/atribuicoes$/, 'cadastros-atribuidos'],
   [/assuncao$/, 'cadastro-assumido'],
   [/acesso$/, 'acesso-arquivo-da-avaliacao'],
+  [/avaliacoes\/busca$/, 'busca-nos-cadastros-da-banca'],
   [/avaliacoes$/, 'cadastro-da-banca'],
   [/avaliacoes\/[^/]+$/, 'cadastro-da-banca-aberto'],
 ];
@@ -101,6 +102,12 @@ export interface OpcoesDaBanca {
   readonly porPagina?: number;
 }
 
+/** O corpo da busca com os filtros na mesma forma dos da lista. */
+function filtrosDaBusca(corpo: object): URLSearchParams {
+  const informados = Object.entries(corpo).filter(([, valor]) => Boolean(valor));
+  return new URLSearchParams(informados.map(([nome, valor]) => [nome, String(valor)]));
+}
+
 /** A API da banca de análise, com o estado que os pedidos da tela vão mudando. */
 export class ServidorDaListaDaBanca {
   readonly recebidos: PedidoRecebido[] = [];
@@ -111,6 +118,8 @@ export class ServidorDaListaDaBanca {
   envioSemResposta = false;
   /** A recusa que o próximo envio recebe. */
   recusaDoEnvio: Resposta | null = null;
+  /** Faz a busca dizer que há mais pessoas do que as devolvidas. */
+  buscaTemMais = false;
 
   constructor(protected readonly opcoes: OpcoesDaBanca = {}) {
     this.cadastros = [...(opcoes.cadastros ?? [cadastroDaBanca(1)])];
@@ -137,6 +146,7 @@ export class ServidorDaListaDaBanca {
     const [recurso, id, acao] = pedido.caminho.split(/\/bancas\/[^/]+\//)[1].split('/');
     if (recurso === 'resumo-das-avaliacoes') return this.resumo();
     if (recurso === 'avaliacoes' && !id) return this.lista(pedido.consulta);
+    if (id === 'busca') return this.busca(pedido.corpo as { readonly termo: string });
     if (acao === 'assuncao') return this.envio(() => this.assumir(id));
     return problema(404, 'uniplus.nao_simulado', 'Rota não simulada');
   }
@@ -212,6 +222,17 @@ export class ServidorDaListaDaBanca {
       cabecalhos['Link'] = `<https://api.exemplo.invalid?cursor=${inicio + tamanho}>; rel="next"`;
     }
     return { corpo: todos.slice(inicio, inicio + tamanho), cabecalhos };
+  }
+
+  private busca(corpo: { readonly termo: string }): Resposta {
+    const termo = corpo.termo.toLocaleLowerCase('pt-BR');
+    const consulta = filtrosDaBusca(corpo);
+    const itens = this.cadastros.filter(
+      (cadastro) =>
+        atendeAoFiltro(cadastro, consulta) &&
+        `${cadastro.numeroInscricao} ${cadastro.nome}`.toLocaleLowerCase('pt-BR').includes(termo),
+    );
+    return { corpo: { itens, haMais: this.buscaTemMais } };
   }
 
   private assumir(id: string): Resposta {
