@@ -24,6 +24,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/analises-com-bancas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarAnalisesComBancasDoProcesso"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/edital/anexos": {
         readonly parameters: {
             readonly query?: never;
@@ -3157,6 +3173,17 @@ export interface components {
             readonly periodoInscricaoFim?: null | string;
             readonly ato?: null | components["schemas"]["AtoDaAnaliseRequest"];
         };
+        readonly AnaliseComBancasDoProcessoDto: {
+            readonly fase: components["schemas"]["FaseDasBancasDto"];
+            readonly etapa: null | components["schemas"]["EtapaDasBancasDto"];
+            readonly unidade: components["schemas"]["UnidadeQueCuidaDasBancasDto"];
+            /** Format: uuid */
+            readonly bancaDeclaradaId: string;
+            readonly rotulo: string;
+            readonly categorias: readonly string[];
+            readonly modalidades: readonly string[];
+            readonly bancas: readonly components["schemas"]["BancaDaAnaliseNoProcessoDto"][];
+        };
         readonly AnaliseComBancasDto: {
             readonly podeAlterar: boolean;
             /** Format: uuid */
@@ -3173,6 +3200,9 @@ export interface components {
             readonly partesAlteradas: readonly components["schemas"]["ParteAlterada"][];
             readonly errors: readonly components["schemas"]["ItemDeErroDeCampo"][];
             readonly declaracoesMantidasAusentes?: readonly components["schemas"]["ItemConformidadeDto"][];
+        };
+        readonly AnalisesComBancasDoProcessoDto: {
+            readonly analises: readonly components["schemas"]["AnaliseComBancasDoProcessoDto"][];
         };
         readonly AnalisesComBancasDto: {
             readonly analises: readonly components["schemas"]["AnaliseComBancasDto"][];
@@ -3507,6 +3537,12 @@ export interface components {
             readonly numero: number;
             readonly prontaParaReceber: boolean;
             readonly integrantes: readonly components["schemas"]["IntegranteDaBancaDto"][];
+        };
+        readonly BancaDaAnaliseNoProcessoDto: {
+            /** Format: uuid */
+            readonly bancaId: string;
+            /** Format: int32 */
+            readonly numero: number;
         };
         readonly BancaDaConvocacaoDto: {
             /** Format: uuid */
@@ -8146,6 +8182,11 @@ export interface components {
             readonly ordem: null | number;
             readonly produtos: readonly components["schemas"]["ProdutoPrevistoDto"][];
         };
+        readonly EtapaDasBancasDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly nome: string;
+        };
         readonly EtapaProcessoDto: {
             /** Format: uuid */
             readonly id: string;
@@ -8335,6 +8376,13 @@ export interface components {
             readonly etapaDePreAnaliseChave?: null | string;
             /** @description Pessoas que assinam o documento da fase, em ordem, cada uma pelo identificador da conta dela no Uni+ (sem nome, CPF nem e-mail). A gravação substitui a fase inteira: devolva a lista lida na consulta para mantê-la; ausente, nulo ou lista vazia retiram os assinantes da fase. Pessoa que ainda não confirmou que aceita ser assinante ou não está no cadastro de assinantes é recusada (422) no campo fases[n].assinantes[m]. */
             readonly assinantes?: null | readonly string[];
+        };
+        readonly FaseDasBancasDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly codigo: string;
+            readonly nome: string;
+            readonly organizadaEmChamadas: boolean;
         };
         readonly FaseDosDocumentosDto: {
             /** Format: uuid */
@@ -11908,6 +11956,10 @@ export interface components {
          * @enum {string}
          */
         readonly UnidadePrazoCodigo: UnidadePrazoCodigo;
+        readonly UnidadeQueCuidaDasBancasDto: {
+            readonly sigla: string;
+            readonly nome: string;
+        };
         readonly UnidadeResponsavelDto: {
             /** Format: uuid */
             readonly origemId: string;
@@ -12036,6 +12088,64 @@ export interface operations {
             };
             /** @description Unauthorized */
             readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarAnalisesComBancasDoProcesso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.analises-com-bancas-do-processo.v1+json": components["schemas"]["AnalisesComBancasDoProcessoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
