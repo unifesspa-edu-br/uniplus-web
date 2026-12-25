@@ -28,6 +28,8 @@ export type ProcessoSeletivoResumoDto = components['schemas']['ProcessoSeletivoR
 export type TipoProcessoSnapshotDto = components['schemas']['TipoProcessoSnapshotDto'];
 export type IniciarEnvioDoDocumentoAPublicarRequest =
   components['schemas']['IniciarEnvioDoDocumentoAPublicarRequest'];
+export type IniciarEnvioDoDocumentoDaFaseRequest =
+  components['schemas']['IniciarEnvioDoDocumentoDaFaseRequest'];
 export type IniciarEnvioDoDocumentoAPublicarDto =
   components['schemas']['IniciarEnvioDoDocumentoAPublicarDto'];
 export type DocumentoAPublicarDto = components['schemas']['DocumentoAPublicarDto'];

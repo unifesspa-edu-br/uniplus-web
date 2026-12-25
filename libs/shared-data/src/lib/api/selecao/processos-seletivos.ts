@@ -96,6 +96,7 @@ export {
   FinalidadeDoDocumentoCodigo,
   type IniciarEnvioDoDocumentoAPublicarDto,
   type IniciarEnvioDoDocumentoAPublicarRequest,
+  type IniciarEnvioDoDocumentoDaFaseRequest,
   type FormularioApresentadoDoProcessoDto,
   type ProcessoSeletivoDto,
   type ProcessoSeletivoResumoDto,
