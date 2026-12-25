@@ -44,13 +44,16 @@ const recusa = (status: number, codigo: string, detail: string) => ({
   traceId: 't1',
 });
 
-const AS_CINCO = [
+const AS_DE_QUEM_PUBLICA = [
   'ingresso:chamadas:publicar',
   'ingresso:chamadas:consultar',
   'ingresso:convocacoes:consultar',
   'ingresso:dados-identificadores:consultar',
   'ingresso:dados-sensiveis:consultar',
+  'selecao:documentos-da-fase:publicar',
 ];
+/** Só o que a tela confere antes de pedir; o resto quem cobra é a API. */
+const AS_DA_TELA = ['ingresso:chamadas:publicar', 'selecao:documentos-da-fase:publicar'];
 
 describe('a publicação da chamada', () => {
   let tela: Tela<PublicarChamadaPage>;
@@ -58,7 +61,7 @@ describe('a publicação da chamada', () => {
 
   afterEach(() => tela.api.verify());
 
-  async function abrir(permissoes = AS_CINCO): Promise<void> {
+  async function abrir(permissoes = AS_DE_QUEM_PUBLICA): Promise<void> {
     conceder(...permissoes);
     simularOArmazenamento();
     tela = await montar(PublicarChamadaPage, { processoId: PROCESSO_ID, faseChave: 'MATRICULA' });
@@ -145,7 +148,7 @@ describe('a publicação da chamada', () => {
 
   it('faltando outra permissão, mostra a frase da API e mantém o período', async () => {
     const frase = 'Para publicar a chamada falta a permissão «Consultar dados sensíveis».';
-    await abrir(['ingresso:chamadas:publicar']);
+    await abrir(AS_DA_TELA);
     await preencherTudo();
     await conferirEConfirmar();
     publicacaoEnviada().flush(recusa(403, 'sem_permissao_para_publicar', frase), {
@@ -255,26 +258,34 @@ describe('a publicação da chamada', () => {
     expect(tela.host.querySelector('#ing-ato-assinante-erro')?.textContent).toContain(frase);
   });
 
-  it('sem a permissão de enviar o arquivo, diz qual falta junto dele e fica na tela', async () => {
-    const frase = 'Para enviar o arquivo falta a permissão «Publicar documentos da fase».';
-    await abrir(['ingresso:chamadas:publicar']);
+  it('sem a permissão de publicar o ato, avisa antes de qualquer anexo', async () => {
+    await abrir(AS_DE_QUEM_PUBLICA.filter((p) => p !== 'selecao:documentos-da-fase:publicar'));
+
+    expect(tela.texto()).toContain('não tem a permissão «Publicar documentos da fase»');
+    expect(tela.host.querySelector('input[type=file]')).toBeNull();
+    expect(botao('Publicar chamada')).toBeUndefined();
+  });
+
+  it('com o envio recusado na unidade da fase, diz o que conferir e fica na tela', async () => {
+    await abrir(AS_DA_TELA);
     await escolherOPdf(tela);
     tela.api
       .expectOne((r) => r.url === ROTA_DOS_ARQUIVOS)
-      .flush(recusa(403, 'sem_permissao', frase), {
-        status: 403,
-        statusText: 'Forbidden',
+      .flush(recusa(404, 'nao_encontrado', 'Processo seletivo não encontrado.'), {
+        status: 404,
+        statusText: 'Not Found',
         headers: { 'Content-Type': 'application/problem+json' },
       });
     await tela.propagar();
 
-    expect(tela.texto()).toContain(frase);
+    expect(tela.texto()).toContain('Confira se a sua conta tem a permissão');
+    expect(tela.texto()).not.toContain('não encontrado');
     expect(tela.navegar).not.toHaveBeenCalled();
     expect(navegar).not.toHaveBeenCalled();
   });
 
   it('sem a permissão de publicar, não oferece a publicação', async () => {
-    await abrir(AS_CINCO.slice(1));
+    await abrir(AS_DE_QUEM_PUBLICA.slice(1));
 
     expect(botao('Publicar chamada')).toBeUndefined();
   });

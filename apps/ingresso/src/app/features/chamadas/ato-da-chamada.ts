@@ -12,6 +12,7 @@ import {
 } from '@uniplus/shared-data/envio-de-documentos';
 import { DocumentosDaFaseAPublicarApi } from '@uniplus/shared-data/selecao';
 import { recusaDoProblema } from '@uniplus/shared-ui/components';
+import { TEXTO_DO_ENVIO_SEM_ACESSO } from './recusas-da-chamada';
 
 export type CampoDoAto = 'dataDoAto' | 'assinante' | 'numero';
 
@@ -51,7 +52,8 @@ export class AtoDaChamada {
       rotas,
       upload,
       travada: () => this.travado(),
-      explicar: (problema) => recusaDoProblema(problema).mensagem,
+      explicar: (problema) =>
+        problema.status === 404 ? TEXTO_DO_ENVIO_SEM_ACESSO : recusaDoProblema(problema).mensagem,
       recusaDaRemocao: recusaDoProblema,
       aoEditar: () => undefined,
     });
