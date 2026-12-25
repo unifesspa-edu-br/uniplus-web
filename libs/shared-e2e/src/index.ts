@@ -35,6 +35,7 @@ export {
   GESTOR_DE_ACESSOS,
   REPRESENTANTE_DO_CONTROLADOR,
   SEGUNDO_GESTOR_DE_ACESSOS,
+  SUBSTITUTO_DO_REPRESENTANTE,
   chamarApi,
   descricaoDoErroDaApi,
   entrarComoPersona,

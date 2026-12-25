@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import type { PedidoDeConcessaoDto } from '@uniplus/shared-data/autorizacao';
 import {
   GESTOR_DE_ACESSOS,
+  REPRESENTANTE_DO_CONTROLADOR,
   SEGUNDO_GESTOR_DE_ACESSOS,
+  SUBSTITUTO_DO_REPRESENTANTE,
   chamarApi,
   entrarComoPersona,
   garantirConcessao,
@@ -69,6 +71,28 @@ async function pedir(
   });
 }
 
+/** Quem aprova concessões nas outras specs: com aceite pendente, a API recusa o que essas contas fazem. */
+const CONTAS_QUE_APROVAM_CONCESSOES = [
+  GESTOR_DE_ACESSOS,
+  SEGUNDO_GESTOR_DE_ACESSOS,
+  REPRESENTANTE_DO_CONTROLADOR,
+  SUBSTITUTO_DO_REPRESENTANTE,
+];
+
+async function aceitarOTermoPendente(conta: string): Promise<void> {
+  const pendentes = await chamarApi<{ versao: { id: string } }[]>(
+    conta,
+    'GET',
+    '/api/autorizacao/aceites-pendentes',
+    { cabecalhos: { accept: 'application/vnd.uniplus.aceite-pendente.v1+json' } },
+  );
+  expect(pendentes.status, JSON.stringify(pendentes.corpo)).toBe(200);
+  for (const { versao } of pendentes.corpo) {
+    const aceite = await chamarApi(conta, 'POST', `${ROTA_DO_TERMO}/versoes/${versao.id}/aceites`);
+    expect([200, 201], JSON.stringify(aceite.corpo)).toContain(aceite.status);
+  }
+}
+
 test.describe('Termo de confidencialidade e responsabilidade', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -84,6 +108,11 @@ test.describe('Termo de confidencialidade e responsabilidade', () => {
       ['selecao:inscricoes:consultar', 'selecao:dados-pessoais:consultar'],
     );
     await garantirConcessao(ENCARREGADO_DE_DADOS, PERFIL_DO_ENCARREGADO, '');
+  });
+
+  // A versão publicada aqui exige novo aceite; a base é das outras specs também.
+  test.afterAll(async () => {
+    for (const conta of CONTAS_QUE_APROVAM_CONCESSOES) await aceitarOTermoPendente(conta);
   });
 
   test('o gestor de acessos publica uma versão, que passa a vigente', async () => {
