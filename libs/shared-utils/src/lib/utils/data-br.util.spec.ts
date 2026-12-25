@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   deslocamentoDoFusoEmMinutos,
@@ -20,6 +20,50 @@ import {
 const VIRADA_DO_DIA_NO_VERAO = '2018-12-01T02:30:00Z';
 
 describe('formatarDataBr', () => {
+  it.each([
+    ['datetime', [], '03/02/2027, 10:22'],
+    [
+      'datetimeSeconds',
+      [
+        { type: 'literal', value: ':' },
+        { type: 'second', value: '07' },
+      ],
+      '03/02/2027, 10:22:07',
+    ],
+  ] as const)(
+    'põe a vírgula antes da hora (%s) quando o navegador separa só com espaço',
+    (formato, resto, esperado) => {
+      // O `format` do Safari, sem a vírgula: é a saída que a tela não pode repetir.
+      // `format` é um acessor que devolve uma função, e o tipo do `Intl` o declara como método.
+      const prototipo: { format: unknown } = Intl.DateTimeFormat.prototype;
+      const doSafari = vi
+        .spyOn(prototipo, 'format', 'get')
+        .mockReturnValue(() => '03/02/2027 10:22');
+      const partes: Intl.DateTimeFormatPart[] = [
+        { type: 'day', value: '03' },
+        { type: 'literal', value: '/' },
+        { type: 'month', value: '02' },
+        { type: 'literal', value: '/' },
+        { type: 'year', value: '2027' },
+        { type: 'literal', value: ' ' },
+        { type: 'hour', value: '10' },
+        { type: 'literal', value: ':' },
+        { type: 'minute', value: '22' },
+        ...resto,
+      ];
+      const doNavegador = vi
+        .spyOn(Intl.DateTimeFormat.prototype, 'formatToParts')
+        .mockReturnValue(partes);
+
+      // Instante com fuso escrito: ler a entrada não passa pelo formatador.
+      const exibida = formatarDataBr('2027-02-03T13:22:07Z', formato);
+      doNavegador.mockRestore();
+      doSafari.mockRestore();
+
+      expect(exibida).toBe(esperado);
+    },
+  );
+
   it('apresenta data e nome do fuso informado', () => {
     expect(
       formatarDataComFuso('2026-12-20T02:59:00Z', { id: 'America/Belem', nome: 'Belém' }),

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ABERTO, ENCERRADO, NAO_ABERTO, aparelhoNoFuso, comEnvio } from './convocacao.testing';
+import { aparelhoNoFuso } from '@uniplus/shared-testing';
+import { ABERTO, ENCERRADO, NAO_ABERTO, comEnvio } from './convocacao.testing';
 import { situacaoDoEnvio } from './situacao-do-envio';
 
 const DE_3 = '03/02/2027, 09:00, horário de Belém';

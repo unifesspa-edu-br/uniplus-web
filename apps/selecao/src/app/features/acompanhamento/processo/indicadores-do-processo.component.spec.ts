@@ -2,11 +2,12 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PERMISSAO, PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { aparelhoNoFuso } from '@uniplus/shared-testing';
 import { IndicadoresDoProcessoComponent } from './indicadores-do-processo.component';
 import { IndicadoresDoProcessoConsulta } from './indicadores-do-processo.consulta';
 
@@ -232,6 +233,16 @@ describe('IndicadoresDoProcessoComponent', () => {
       expect(dados()).toBeNull();
     },
   );
+
+  it('mostra o instante da consulta no horário da Unifesspa, e não no do aparelho', async () => {
+    aparelhoNoFuso('Asia/Tokyo');
+    codigosPermitidos.set([PERMISSAO.selecao.processosAcompanhar]);
+    await mostrar(ID_A);
+    await responder(ID_A, 'Indicador', 42);
+    vi.restoreAllMocks();
+
+    expect(texto()).toContain('Consultado em 15/01/2026, 09:00');
+  });
 
   it('mantém os dados e a data da consulta após falha na atualização', async () => {
     codigosPermitidos.set([PERMISSAO.selecao.processosAcompanhar]);

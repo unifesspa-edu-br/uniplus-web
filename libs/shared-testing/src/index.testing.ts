@@ -26,3 +26,4 @@ export {
   rotuloSimuladoDoTipoDeCampo,
 } from './lib/tipos-de-campo-simulados.testing';
 export * from './lib/avisos-da-pagina.testing';
+export { aparelhoNoFuso } from './lib/aparelho-no-fuso.testing';

@@ -89,7 +89,16 @@ export function formatarDataBr(
   const intl = formatadorDoFormato(formato, lida.fuso);
   return formato === 'shortMonth'
     ? diaMesAbreviadoAno(intl, lida.instante)
-    : intl.format(lida.instante);
+    : comVirgulaAntesDaHora(intl, lida.instante);
+}
+
+/** O separador entre data e hora varia com o navegador (o Safari usa só espaço). */
+function comVirgulaAntesDaHora(intl: Intl.DateTimeFormat, instante: Date): string {
+  const partes = intl.formatToParts(instante);
+  const textos = partes.map(({ type, value }, i) =>
+    type === 'literal' && partes[i - 1]?.type === 'year' ? ', ' : value,
+  );
+  return textos.join('');
 }
 
 /** O Intl abrevia o mês com ponto ("jun."); a tela mostra "05 jun 2026". */
