@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { MOTIVO_DESFAVORAVEL } from '../fixtures/votacao-da-banca';
-import { ServidorDaVotacao } from '../support/api-da-votacao';
+import { MOTIVO_DESFAVORAVEL, cadastroEmVotacao } from '../fixtures/votacao-da-banca';
+import { CPF_REVELADO, ServidorDaVotacao } from '../support/api-da-votacao';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import {
   abrirListaDaVotacao,
@@ -8,6 +8,7 @@ import {
   botaoDeEncerrar,
   campoDaJustificativa,
   campoDaObservacao,
+  campoEmConsulta,
   campoDoMotivoFinal,
   confirmacaoDoEncerramento,
   esperarVotacao,
@@ -56,6 +57,23 @@ test.describe('Votação da banca: uso só pelo teclado', () => {
 
     await expect(page.locator('ui-alert').getByText('Parecer registrado.')).toBeVisible();
     expect(servidor.pedidos('POST', '/pareceres-da-votacao')).toHaveLength(1);
+  });
+
+  test('mostra e oculta o CPF da pessoa candidata', async ({ page }) => {
+    const cadastro = { ...cadastroEmVotacao(), podeRevelarCpf: true };
+    const servidor = await abrirVotacao(page, new ServidorDaVotacao({ cadastro }));
+    expect(servidor.pedidos('POST', '/cpf/revelacao')).toEqual([]);
+
+    await teclarEm(page, page.getByRole('button', { name: 'Mostrar CPF' }));
+    await expect(campoEmConsulta(page, 'CPF')).toContainText(CPF_REVELADO.valor);
+    await expect(page.locator('sel-cpf-pela-banca ui-regiao-de-aviso')).toHaveText(
+      `CPF: ${CPF_REVELADO.valor}`,
+    );
+
+    await expect(page.getByRole('button', { name: 'Ocultar CPF' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(campoEmConsulta(page, 'CPF')).not.toContainText(CPF_REVELADO.valor);
+    expect(servidor.pedidos('POST', '/cpf/revelacao')).toHaveLength(1);
   });
 
   test('o foco é visível e volta ao botão quando a confirmação é fechada', async ({ page }) => {
