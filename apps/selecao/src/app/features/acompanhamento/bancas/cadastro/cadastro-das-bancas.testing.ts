@@ -1,39 +1,10 @@
-import type {
-  AnaliseComBancasDto,
-  BancaDaAnaliseDto,
-  ProcessoSeletivoDto,
-} from '@uniplus/shared-data/selecao';
+import type { AnaliseComBancasDto, BancaDaAnaliseDto } from '@uniplus/shared-data/selecao';
 import { SituacaoDaBancaCodigo, TipoDeBancaCodigo } from '@uniplus/shared-data/selecao';
 
 import { bancaDaEtapaDoServidor } from '../../../processo-seletivo/wizard/shared/bancas-do-servidor.testing';
 import { BANCA_DA_FASE, FASE, PROCESSO } from '../bancas.testing';
 
 export const LISTA = `/api/selecao/processos-seletivos/${PROCESSO}/fases/${FASE}/analises-com-bancas`;
-
-function faseEmChamadas() {
-  const banca = {
-    ...bancaDaEtapaDoServidor({ id: BANCA_DA_FASE }),
-    candidatosAtendidos: [{ codigo: 'RENDA' }],
-  };
-  return {
-    id: FASE,
-    codigo: 'HABILITACAO',
-    tipoFase: { organizadaEmChamadas: true },
-    cronograma: { unidadeResponsavel: null },
-    bancasRequeridas: [banca],
-  };
-}
-
-/** Um processo publicado com uma fase organizada em chamadas que declara uma banca. */
-export function processoPublicado(): ProcessoSeletivoDto {
-  return {
-    id: PROCESSO,
-    situacao: { codigo: 'PUBLICADO', rotulo: 'Publicado' },
-    cronogramaFases: [faseEmChamadas()],
-    etapas: [],
-    distribuicaoVagas: [],
-  } as unknown as ProcessoSeletivoDto;
-}
 
 /** O que a banca traz enquanto a unidade nada informou dela. */
 const BANCA_PADRAO: BancaDaAnaliseDto = {
@@ -79,13 +50,13 @@ const ANALISE_PADRAO: Omit<AnaliseComBancasDto, 'bancas'> = {
   rotulo: 'Banca de heteroidentificação',
   tipo: { codigo: TipoDeBancaCodigo.BANCA_HETEROIDENTIFICACAO, rotulo: 'Heteroidentificação' },
   modalidades: ['LB_PPI'],
-  etagDaListaDeConferencia: '"0"',
-  modalidadesAtendidas: [],
+  modalidadesAtendidas: [{ codigo: 'LB_PPI', nome: 'Renda, pretos, pardos e indígenas' }],
   atendeTodasAsModalidades: false,
   faseOrganizadaEmChamadas: true,
-  categorias: [],
+  categorias: ['RENDA'],
   regraDeRecursoDaFase: null,
   regrasDeRecursoDaEtapa: [],
+  etagDaListaDeConferencia: '"0"',
   listaDeConferencia: null,
   avisoDaListaDeConferencia: null,
   formaDeEncaminhamento: null,

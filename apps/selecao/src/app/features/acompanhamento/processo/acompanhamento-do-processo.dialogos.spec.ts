@@ -11,6 +11,7 @@ import {
 } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
+import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
@@ -45,6 +46,7 @@ async function montar(): Promise<{ harness: RouterTestingHarness; http: HttpTest
       provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
+      { provide: PUBLICACOES_BASE_PATH, useValue: '' },
       {
         provide: TiposDeFaseApi,
         useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },

@@ -3,44 +3,19 @@ import {
   type AnaliseComBancasDto,
   type BancaDaAnaliseDto,
   type LocalDaBanca,
+  type LocalDaFase,
   type PeriodoDeTrabalhoDto,
-  type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 import { instanteLegivelComSegundos } from '@uniplus/shared-utils';
 
 import type { AnaliseDasBancas, BancaDaAnalise } from './analise-das-bancas';
-import {
-  modalidadesPublicadas,
-  regrasDoEdital,
-  type BancaDoEdital,
-  type ModalidadesPublicadas,
-} from './descricao-das-regras';
+import { regrasDoEdital } from './descricao-das-regras';
 import {
   foraDoCronograma,
   periodoPorExtenso,
   type PeriodoDoCronograma,
 } from './periodo-do-cronograma';
 import { textoForaDoCronograma } from './textos-do-cadastro';
-
-/** O que o processo publicado declara da banca que identifica a análise. */
-interface BancaPublicada {
-  readonly banca: BancaDoEdital;
-  /** Categorias de documento que a banca julga; só a banca de fase as declara. */
-  readonly recorte: readonly string[];
-}
-
-function bancasPublicadas(processo: ProcessoSeletivoDto): ReadonlyMap<string, BancaPublicada> {
-  const dasFases = processo.cronogramaFases.flatMap((fase) =>
-    fase.bancasRequeridas.map((banca) => {
-      const recorte = banca.candidatosAtendidos.map((categoria) => categoria.codigo);
-      return [banca.id, { banca, recorte }] as const;
-    }),
-  );
-  const dasEtapas = processo.etapas.flatMap((etapa) =>
-    etapa.bancas.map((banca) => [banca.id, { banca, recorte: [] }] as const),
-  );
-  return new Map<string, BancaPublicada>([...dasFases, ...dasEtapas]);
-}
 
 function horarioPorExtenso(
   { numeroDaChamada, iniciaEm, terminaEm }: PeriodoDeTrabalhoDto,
@@ -103,14 +78,6 @@ function tituloDa(analise: AnaliseComBancasDto, analises: readonly AnaliseComBan
   return `${analise.rotulo} — ${analise.nomeDaFase}${etapa}${modalidades}`;
 }
 
-/** O que todas as análises de uma fase consultam no processo publicado. */
-interface FaseDoProcesso {
-  readonly processoId: string;
-  readonly faseId: string;
-  readonly publicadas: ReadonlyMap<string, BancaPublicada>;
-  readonly modalidades: ModalidadesPublicadas;
-}
-
 function entrevistaDa(analise: AnaliseComBancasDto): AnaliseDasBancas['entrevista'] {
   if (!analise.temEntrevista) return null;
   return {
@@ -131,48 +98,47 @@ function situacaoDa({ unidade, aceitaOutraBanca, faltaSegundaBanca }: AnaliseCom
   return { unidade: `${unidade.sigla} — ${unidade.nome}`, aceitaOutraBanca, faltaSegundaBanca };
 }
 
-function situar(
-  analise: AnaliseComBancasDto,
-  { processoId, faseId }: FaseDoProcesso,
-  recorte: readonly string[],
-): AnaliseSituada {
-  const local = { processoId, faseId, etapaId: analise.etapaId };
-  return { rotulo: analise.rotulo, local, recorte, periodo: periodoDa(analise) };
+function situar(analise: AnaliseComBancasDto, fase: LocalDaFase): AnaliseSituada {
+  const local = { ...fase, etapaId: analise.etapaId };
+  const { rotulo, categorias: recorte } = analise;
+  return { rotulo, local, recorte, periodo: periodoDa(analise) };
 }
 
-function analiseNaTela(analise: AnaliseComBancasDto, fase: FaseDoProcesso) {
-  const publicada = fase.publicadas.get(analise.bancaDeclaradaId);
-  const situada = situar(analise, fase, publicada?.recorte ?? []);
+/** O que o painel precisa para pedir uma mudança na análise. */
+function identificacaoDa(analise: AnaliseComBancasDto) {
+  const { bancaDeclaradaId, etapaId, podeAlterar } = analise;
+  const organizadaEmChamadas = analise.faseOrganizadaEmChamadas;
+  return { bancaDeclaradaId, etapaId, podeAlterar, organizadaEmChamadas };
+}
+
+function bancasNaTela({ bancas }: AnaliseComBancasDto, situada: AnaliseSituada) {
+  return bancas.map((banca) => bancaNaTela(banca, situada));
+}
+
+function analiseNaTela(
+  analise: AnaliseComBancasDto,
+  fase: LocalDaFase,
+  nomesDosAtos: ReadonlyMap<string, string>,
+) {
+  const situada = situar(analise, fase);
   return {
-    bancaDeclaradaId: analise.bancaDeclaradaId,
-    etapaId: analise.etapaId,
-    regras: publicada ? regrasDoEdital(publicada.banca, fase.modalidades) : [],
-    bancas: analise.bancas.map((banca) => bancaNaTela(banca, situada)),
-    podeAlterar: analise.podeAlterar,
-    entrevista: entrevistaDa(analise),
+    ...identificacaoDa(analise),
     periodo: situada.periodo,
+    regras: regrasDoEdital(analise, nomesDosAtos),
+    bancas: bancasNaTela(analise, situada),
+    entrevista: entrevistaDa(analise),
     ...situacaoDa(analise),
   };
 }
 
-function faseDoProcesso(processo: ProcessoSeletivoDto, faseId: string): FaseDoProcesso {
-  return {
-    processoId: processo.id,
-    faseId,
-    publicadas: bancasPublicadas(processo),
-    modalidades: modalidadesPublicadas(processo),
-  };
-}
-
-/** As análises de uma fase como os painéis as mostram, com as regras do processo publicado. */
+/** As análises de uma fase como os painéis as mostram, com as regras do edital de cada uma. */
 export function analisesNaTela(
   analises: readonly AnaliseComBancasDto[],
-  processo: ProcessoSeletivoDto,
-  faseId: string,
+  fase: LocalDaFase,
+  nomesDosAtos: ReadonlyMap<string, string>,
 ): readonly AnaliseDasBancas[] {
-  const fase = faseDoProcesso(processo, faseId);
   return analises.map((analise) => ({
-    ...analiseNaTela(analise, fase),
+    ...analiseNaTela(analise, fase, nomesDosAtos),
     titulo: tituloDa(analise, analises),
   }));
 }

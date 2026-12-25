@@ -40,6 +40,7 @@ export const ANALISE: AnaliseDasBancas = {
   regras: [{ termo: 'Modalidades atendidas', texto: 'Todas' }],
   bancas: [BANCA],
   podeAlterar: true,
+  organizadaEmChamadas: false,
   unidade: 'CEPS — Centro de Processos Seletivos',
   periodo: { inicio: null, fim: null },
   aceitaOutraBanca: true,

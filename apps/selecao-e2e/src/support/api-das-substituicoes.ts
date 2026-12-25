@@ -6,7 +6,11 @@ import type {
   PedidoDeSubstituicao,
   SubstituicaoNaBancaDto,
 } from '@uniplus/shared-data/selecao';
-import { analiseComBancas, bancaCadastrada } from '../fixtures/analises-com-bancas';
+import {
+  analiseComBancas,
+  bancaCadastrada,
+  responderAnalisesDaFase,
+} from '../fixtures/analises-com-bancas';
 import { bancaDaFaseDoServidor, comBancasNaFase } from '../fixtures/cronograma-do-servidor';
 import {
   ID_DO_PROCESSO_COMPLETO,
@@ -201,7 +205,7 @@ export async function simularABanca(page: Page, servidor: ServidorDasSubstituico
   const analise = analiseComBancas(ID_DA_BANCA, {
     bancas: [{ ...bancaCadastrada(ID_DA_BANCA), nome: NOME_DA_BANCA }],
   });
-  await responder(page, /\/fases\/[^/]+\/analises-com-bancas$/, { analises: [analise] }, CORS);
+  await responderAnalisesDaFase(page, () => [analise], CORS);
   await page.route(new RegExp(`/bancas/${ID_DA_BANCA}/`), (route) =>
     atenderABanca(route, servidor),
   );

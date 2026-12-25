@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AceitesPendentes, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
@@ -70,6 +71,7 @@ describe('BancasDoProcessoComponent', () => {
         provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
+        { provide: PUBLICACOES_BASE_PATH, useValue: '' },
         {
           provide: AceitesPendentes,
           useValue: { solicitar: () => undefined, aceitesRegistrados: signal(0) },

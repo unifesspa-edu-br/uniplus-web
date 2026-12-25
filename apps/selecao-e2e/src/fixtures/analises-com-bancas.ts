@@ -1,4 +1,6 @@
+import type { Page } from '@playwright/test';
 import type { AnaliseComBancasDto, BancaDaAnaliseDto } from '@uniplus/shared-data/selecao';
+import { responder } from '../support/responder';
 
 type Situacao = BancaDaAnaliseDto['situacao']['codigo'];
 type Tipo = AnaliseComBancasDto['tipo']['codigo'];
@@ -25,7 +27,12 @@ export function bancaCadastrada(bancaId: string, numero = 1): BancaDaAnaliseDto 
   return { ...SEM_DADOS, bancaId, numero, situacao };
 }
 
-const ANALISE_PADRAO: Omit<AnaliseComBancasDto, 'bancaDeclaradaId' | 'bancas'> = {
+type AnaliseSimulada = Omit<
+  AnaliseComBancasDto,
+  'bancaDeclaradaId' | 'bancas' | 'modalidadesAtendidas'
+>;
+
+const ANALISE_PADRAO: AnaliseSimulada = {
   podeAlterar: true,
   etapaId: null,
   nomeDaFase: 'Habilitação',
@@ -44,14 +51,13 @@ const ANALISE_PADRAO: Omit<AnaliseComBancasDto, 'bancaDeclaradaId' | 'bancas'> =
   etagDosParametrosDaEntrevista: '"0"',
   rotulo: 'Banca de análise documental',
   tipo: { codigo: 'BANCA_ANALISE_DOCUMENTAL' as Tipo, rotulo: 'Análise documental' },
-  modalidades: [],
-  etagDaListaDeConferencia: '"0"',
-  modalidadesAtendidas: [],
+  modalidades: ['AC'],
   atendeTodasAsModalidades: false,
   faseOrganizadaEmChamadas: true,
   categorias: [],
   regraDeRecursoDaFase: null,
   regrasDeRecursoDaEtapa: [],
+  etagDaListaDeConferencia: '"0"',
   listaDeConferencia: null,
   avisoDaListaDeConferencia: null,
   formaDeEncaminhamento: null,
@@ -63,5 +69,22 @@ export function analiseComBancas(
   extra: Partial<AnaliseComBancasDto> = {},
 ): AnaliseComBancasDto {
   const bancas = [bancaCadastrada(bancaDeclaradaId)];
-  return { ...ANALISE_PADRAO, bancaDeclaradaId, bancas, ...extra };
+  const analise = { ...ANALISE_PADRAO, bancaDeclaradaId, bancas, ...extra };
+  // A API devolve os nomes na ordem dos códigos.
+  const modalidadesAtendidas = analise.modalidades.map((codigo) => ({
+    codigo,
+    nome: `Modalidade ${codigo}`,
+  }));
+  return { modalidadesAtendidas, ...analise };
+}
+
+/** Atende a consulta das análises de uma fase e a dos tipos de ato, que o cadastro lê. */
+export async function responderAnalisesDaFase(
+  page: Page,
+  analises: () => readonly AnaliseComBancasDto[],
+  cabecalhos: Record<string, string>,
+): Promise<void> {
+  const daFase = () => ({ analises: analises() });
+  await responder(page, /\/fases\/[^/]+\/analises-com-bancas$/, daFase, cabecalhos);
+  await responder(page, /\/api\/publicacoes\/tipos-ato(\?.*)?$/, [], cabecalhos);
 }

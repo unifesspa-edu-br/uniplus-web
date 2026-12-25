@@ -14,6 +14,7 @@ import {
 } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
+import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import {
@@ -23,6 +24,7 @@ import {
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { TrilhaContextual } from '../../../trilha-contextual';
+import { bancasDoProcessoDeTeste } from '../bancas/bancas-cadastradas.testing';
 import {
   BANCA_DA_ETAPA,
   ETAPA,
@@ -52,9 +54,10 @@ describe('AcompanhamentoDoProcessoPage', () => {
           { path: 'acompanhamento/processos/:id', component: AcompanhamentoDoProcessoPage },
           { path: '', children: [] },
         ]),
-        provideHttpClient(withInterceptors([apiResultInterceptor])),
+        provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
+        { provide: PUBLICACOES_BASE_PATH, useValue: '' },
         {
           provide: UserContextService,
           useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1' }) },

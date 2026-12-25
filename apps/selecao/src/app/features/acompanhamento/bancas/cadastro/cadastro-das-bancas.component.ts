@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type {
-  AnaliseComBancasDoProcessoDto,
-  ProcessoSeletivoDto,
-} from '@uniplus/shared-data/selecao';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { AnaliseComBancasDoProcessoDto } from '@uniplus/shared-data/selecao';
 
+import { CatalogoDeAtos } from '../../../processo-seletivo/wizard/passos/cronograma/catalogos/catalogo-de-atos.service';
 import { BancasCadastradasDaFaseComponent } from './bancas-cadastradas-da-fase.component';
 
 /**
@@ -13,11 +11,12 @@ import { BancasCadastradasDaFaseComponent } from './bancas-cadastradas-da-fase.c
 @Component({
   selector: 'sel-cadastro-das-bancas',
   imports: [BancasCadastradasDaFaseComponent],
+  providers: [CatalogoDeAtos],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (fase of fases(); track fase.id) {
       <sel-bancas-cadastradas-da-fase
-        [processo]="processo()"
+        [processoId]="processoId()"
         [faseId]="fase.id"
         [nomeDaFase]="fase.nome"
         [destinosDasSessoes]="destinosDasSessoes()"
@@ -35,7 +34,7 @@ import { BancasCadastradasDaFaseComponent } from './bancas-cadastradas-da-fase.c
   `,
 })
 export class CadastroDasBancasComponent {
-  readonly processo = input.required<ProcessoSeletivoDto>();
+  readonly processoId = input.required<string>();
   readonly analises = input.required<readonly AnaliseComBancasDoProcessoDto[]>();
   readonly destinosDasSessoes = input<ReadonlyMap<string, readonly string[]>>(new Map());
   readonly destinosDosRecursos = input<ReadonlyMap<string, readonly string[]>>(new Map());
@@ -43,4 +42,9 @@ export class CadastroDasBancasComponent {
   protected readonly fases = computed(() => [
     ...new Map(this.analises().map(({ fase }) => [fase.id, fase])).values(),
   ]);
+
+  constructor() {
+    // Os nomes dos atos dos recursos de etapa.
+    inject(CatalogoDeAtos).carregar();
+  }
 }

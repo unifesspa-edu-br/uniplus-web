@@ -14,8 +14,6 @@ export function textoForaDoCronograma(periodoPermitido: string): string {
 }
 export const TEXTO_DE_UMA_SO_BANCA =
   'O tipo desta banca pede duas ou mais bancas, e há só uma aberta. O aviso não impede nenhum trabalho.';
-export const TEXTO_SEM_REGRAS =
-  'As regras do edital desta análise não puderam ser mostradas aqui. Consulte o edital publicado.';
 
 export const AJUDA_DO_NOME = `Até ${LIMITE_DO_NOME} caracteres.`;
 export const AJUDA_DO_LOCAL = `Opcional. Até ${LIMITE_DO_LOCAL} caracteres.`;
