@@ -84,7 +84,7 @@ describe('PortariasApi', () => {
   });
 
   it('liga outro termo à pessoa', () => {
-    const termo = { id: 't', etag: '"abc"' };
+    const termo = { id: 't', eTag: '"abc"' };
 
     api.substituirTermo({ ...PORTARIA, pessoaId: 'z' }, termo, new HttpContext()).subscribe();
 

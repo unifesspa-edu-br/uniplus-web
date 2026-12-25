@@ -63,7 +63,10 @@ export interface PessoaDaPortariaDto {
   readonly bancas: readonly BancaDaPessoaDto[];
 }
 
-export interface DetalheDaPortariaDto extends PortariaDto {
+/** A portaria sem o que só a lista traz: o detalhe não repete a quantidade de pessoas. */
+export type PortariaSemContagemDto = Omit<PortariaDto, 'quantidadeDePessoas'>;
+
+export interface DetalheDaPortariaDto extends PortariaSemContagemDto {
   readonly pessoas: readonly PessoaDaPortariaDto[];
 }
 
@@ -99,7 +102,7 @@ export interface PedidoDePessoaDaPortaria {
   readonly telefone: string;
   readonly email: string;
   /** Ausente quando o termo é aproveitado. */
-  readonly termo?: { readonly id: string; readonly etag: string };
+  readonly termo?: { readonly id: string; readonly eTag: string };
 }
 
 export interface PessoaIncluidaDto {
@@ -125,5 +128,5 @@ export interface AcessoAoTermoDto {
 /** O arquivo já enviado ao armazenamento, que se liga a uma pessoa. */
 export interface TermoEnviadoDaPessoa {
   readonly id: string;
-  readonly etag: string;
+  readonly eTag: string;
 }

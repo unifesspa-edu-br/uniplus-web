@@ -52,5 +52,5 @@ export async function enviarTermo(
     await enviarAoStorage(armazenamento, destino, arquivo, () => undefined),
   );
   if (!envio.ok) return { falha: falhaDoArmazenamento(envio, problemas).mensagem };
-  return { termo: { id: termoId, etag: envio.etag } };
+  return { termo: { id: termoId, eTag: envio.etag } };
 }

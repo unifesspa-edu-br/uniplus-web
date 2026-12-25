@@ -3,7 +3,7 @@ import type { PedidoIncerto } from '@uniplus/shared-core/http';
 import type {
   LocalDaPortaria,
   PedidoDePortaria,
-  PortariaDto,
+  PortariaSemContagemDto,
   PortariasApi,
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
@@ -70,7 +70,7 @@ export function envioDaCorrecao(
 }
 
 export interface PortariaParaCorrigir {
-  readonly portaria: PortariaDto;
+  readonly portaria: PortariaSemContagemDto;
   readonly revisao: string;
 }
 
@@ -83,7 +83,7 @@ export async function lerPortariaParaCorrigir(
   if (!resposta.ok) return null;
   const revisao = resposta.headers.get('ETag');
   if (revisao === null) return null;
-  const { id, numero, data, analises, quantidadeDePessoas, numeroEDataPodemMudar } = resposta.data;
-  const portaria = { id, numero, data, analises, quantidadeDePessoas, numeroEDataPodemMudar };
+  const { id, numero, data, analises, numeroEDataPodemMudar } = resposta.data;
+  const portaria = { id, numero, data, analises, numeroEDataPodemMudar };
   return { portaria, revisao };
 }
