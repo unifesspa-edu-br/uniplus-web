@@ -1,23 +1,37 @@
 import { describe, expect, it } from 'vitest';
+import type { DocumentoAvaliado } from '@uniplus/shared-inscricao/formulario';
 
 import { DOIS_FORMULARIOS, TERMO_ACADEMICO } from './formularios-da-inscricao.testing';
+import { formularioComGrupo } from './recusa-de-grupo.page.testing';
 import { recusasPorFormulario } from './recusas-por-formulario';
 
-const DOCUMENTO = {
+const avaliado = (outros: Partial<DocumentoAvaliado>): DocumentoAvaliado => ({
   exigenciaId: 'exigencia-1',
   nome: 'Histórico escolar',
   ocorrenciaId: null,
-};
+  formularioCodigo: 'DADOS_ACADEMICOS',
+  obrigatorio: true,
+  acoes: { podeEnviarArquivo: true },
+  formatos: { qualquer: true, lista: null },
+  modelo: null,
+  formatosAceitos: ['PDF'],
+  tamanhoMaximoBytes: 1024,
+  quantidadeMinima: 1,
+  arquivos: [],
+  situacao: { rotulo: 'Pendente', variante: 'warning' },
+  exigido: true,
+  atendido: false,
+  grupoCodigo: null,
+  grupos: [],
+  grupoDoFormularioParaRepeticao: null,
+  ...outros,
+});
+const DOCUMENTO = avaliado({});
 const REFERENCIAS = {
   formularios: DOIS_FORMULARIOS,
   documentos: [
-    { ...DOCUMENTO, formularioCodigo: 'DADOS_ACADEMICOS' },
-    {
-      exigenciaId: 'exigencia-2',
-      nome: 'Documento solto',
-      ocorrenciaId: null,
-      formularioCodigo: null,
-    },
+    DOCUMENTO,
+    avaliado({ exigenciaId: 'exigencia-2', nome: 'Documento solto', formularioCodigo: null }),
   ],
 };
 const recusa = (campo: string) => ({ campo, mensagem: `Recusa de ${campo}.` });
@@ -109,5 +123,94 @@ describe('recusasPorFormulario', () => {
 
   it('sem recusa, nenhum formulário é indicado', () => {
     expect(recusasPorFormulario([], REFERENCIAS)).toMatchObject({ primeiro: null, itens: [] });
+  });
+});
+
+const COM_NOME = formularioComGrupo();
+const GRUPO = COM_NOME.formulario.coleta.grupos[0];
+const FAMILIA = {
+  ...COM_NOME,
+  formulario: {
+    ...COM_NOME.formulario,
+    coleta: {
+      ...COM_NOME.formulario.coleta,
+      grupos: [
+        {
+          ...GRUPO,
+          subitens: [{ ...GRUPO.subitens[0], dadoCodigo: 'NOME_MEMBRO_FAMILIA' }],
+        },
+      ],
+    },
+  },
+};
+const daPessoa = (exigenciaId: string, nome: string, ocorrenciaId: string) =>
+  avaliado({
+    exigenciaId,
+    nome,
+    ocorrenciaId,
+    formularioCodigo: FAMILIA.codigo,
+    grupoCodigo: 'FAMILIA',
+  });
+const pessoas = (marina: string, caio: string) => ({
+  grupos: {
+    FAMILIA: [
+      { id: 'um', respostas: { NOME_MEMBRO_FAMILIA: marina } },
+      { id: 'dois', respostas: { NOME_MEMBRO_FAMILIA: caio } },
+    ],
+  },
+});
+const DOS_FAMILIARES = {
+  formularios: [FAMILIA],
+  documentos: [
+    daPessoa('cpf', 'CPF', 'um'),
+    daPessoa('cpf', 'CPF', 'dois'),
+    daPessoa('rg', 'RG', 'um'),
+  ],
+  simulacao: pessoas('Marina Exemplo', 'Caio Exemplo'),
+};
+const rotulos = (campos: string[], referencias = DOS_FAMILIARES) =>
+  recusasPorFormulario(campos.map(recusa), referencias).itens.map((i) => [i.campo, i.rotulo]);
+
+describe('recusasPorFormulario, documentos de cada pessoa da família', () => {
+  it('o mesmo documento em falta para duas pessoas dá uma linha com o nome de cada uma', () => {
+    expect(rotulos(['documentos.cpf.um', 'documentos.cpf.dois'])).toEqual([
+      ['documentos.cpf.um', 'CPF — Marina Exemplo'],
+      ['documentos.cpf.dois', 'CPF — Caio Exemplo'],
+    ]);
+  });
+
+  it('as recusas de documento seguem a ordem da lista, e as demais ficam no lugar', () => {
+    const campos = ['documentos.rg.um', 'DESCONHECIDO', 'documentos.cpf.dois', 'documentos.cpf.um'];
+
+    expect(rotulos(campos).map(([, rotulo]) => rotulo)).toEqual([
+      'CPF — Marina Exemplo',
+      null,
+      'CPF — Caio Exemplo',
+      'RG — Marina Exemplo',
+    ]);
+  });
+
+  it('o título é o nome de agora, corrigido depois do envio', () => {
+    const referencias = { ...DOS_FAMILIARES, simulacaoAtual: pessoas('Marina de Teste', '') };
+
+    expect(rotulos(['documentos.cpf.um', 'documentos.cpf.dois'], referencias)).toEqual([
+      ['documentos.cpf.um', 'CPF — Marina de Teste'],
+      ['documentos.cpf.dois', 'CPF — Integrante 2'],
+    ]);
+  });
+
+  it('a recusa de pessoa já retirada fica depois das de quem continua', () => {
+    const [marina] = pessoas('Marina Exemplo', '').grupos.FAMILIA;
+    const referencias = { ...DOS_FAMILIARES, simulacaoAtual: { grupos: { FAMILIA: [marina] } } };
+    const campos = ['documentos.cpf.dois', 'documentos.cpf.um'];
+
+    expect(rotulos(campos, referencias).map(([campo]) => campo)).toEqual([
+      'documentos.cpf.um',
+      'documentos.cpf.dois',
+    ]);
+  });
+
+  it('a recusa que não diz a pessoa leva só o nome do documento', () => {
+    expect(rotulos(['documentos.cpf'])).toEqual([['documentos.cpf', 'CPF']]);
   });
 });

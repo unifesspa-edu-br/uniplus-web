@@ -117,6 +117,8 @@ insc-campos-da-secao {
 .formulario-candidato__grupo {
   gap: var(--space-4);
   justify-items: stretch;
+  /* O título de cada pessoa é o nome digitado, que pode ser uma palavra maior que a tela. */
+  overflow-wrap: anywhere;
 }
 /*
  * A orientação fica sob o texto da opção, alinhada a ele e não ao marcador, e colada à opção a que se

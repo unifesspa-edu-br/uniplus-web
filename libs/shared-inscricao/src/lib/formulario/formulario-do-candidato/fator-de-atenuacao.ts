@@ -120,7 +120,7 @@ function linhasDoGrupo(
 ): LinhaDoFator[] {
   const lista = entrada.ocorrencias?.[grupo.codigo] ?? [];
   const respostas = lista.map((o) => o.respostas);
-  const titulos = titulosDasOcorrencias(grupo.ocorrencias.incluiCandidato, respostas);
+  const titulos = titulosDasOcorrencias(grupo, respostas);
   return avaliado.ocorrencias.lista.flatMap((ocorrencia) => {
     const i = lista.findIndex((o) => o.id === ocorrencia.id);
     if (i < 0) return [];

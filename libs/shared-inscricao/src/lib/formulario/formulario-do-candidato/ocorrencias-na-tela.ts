@@ -32,7 +32,7 @@ export function ocorrenciasNaTela(
   indiceDoCandidato: number | null,
 ): readonly OcorrenciaNaTela[] {
   const respostas = lista.map((o) => o.respostas);
-  const titulos = titulosDasOcorrencias(noPasso.grupo.ocorrencias.incluiCandidato, respostas);
+  const titulos = titulosDasOcorrencias(noPasso.grupo, respostas);
   return lista.map((ocorrencia, i) => ({
     id: ocorrencia.id,
     titulo: titulos[i],

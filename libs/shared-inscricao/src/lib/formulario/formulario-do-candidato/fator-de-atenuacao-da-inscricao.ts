@@ -15,6 +15,7 @@ import type { ResumoDoFator } from './fator-de-atenuacao';
       display: grid;
       gap: var(--space-3);
       max-width: 68ch;
+      overflow-wrap: anywhere;
     }
     .fator-da-inscricao__titulo {
       margin: 0;

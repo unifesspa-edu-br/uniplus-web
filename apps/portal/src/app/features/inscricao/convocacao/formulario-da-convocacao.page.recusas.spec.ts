@@ -55,7 +55,7 @@ describe('as recusas da API ao salvar o rascunho', () => {
     expect(resumo()).toEqual([
       'Data de nascimento: Data no futuro.',
       'Escola do ensino médio: Escola não encontrada.',
-      'Renda, 2ª ocorrência: Renda negativa.',
+      'Renda (Integrante 2): Renda negativa.',
     ]);
     expect(erroDe('DATA_NASCIMENTO')).toContain('Data no futuro.');
     expect(erroDe('ESCOLA')).toContain('Escola não encontrada.');

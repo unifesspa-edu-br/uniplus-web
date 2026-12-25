@@ -52,7 +52,7 @@ describe('as recusas da API ao enviar o formulário da convocação', () => {
     expect(resumo()).toEqual([
       'Data de nascimento: Data no futuro.',
       `${LAUDO}: Envie o laudo.`,
-      `${RENDA}: Envie o comprovante desta pessoa.`,
+      `${RENDA} — Integrante 2: Envie o comprovante desta pessoa.`,
     ]);
     expect(document.activeElement).toBe(resultado());
 

@@ -1,5 +1,6 @@
 import type { DocumentoExigido } from '../lista-de-documentos/lista-de-documentos';
 import {
+  chaveDaExigencia,
   type DocumentoAvaliado,
   TODOS_OS_ITENS,
   QUANTIDADE_MINIMA_DE_ITENS,
@@ -82,7 +83,7 @@ interface GrupoEmMontagem {
 }
 type ItemEmMontagem = { forma: 'DOCUMENTO'; documento: DocumentoNaTela } | GrupoEmMontagem;
 
-type Ocorrencias = Readonly<Record<string, readonly OcorrenciaSimulada[]>>;
+type Ocorrencias = Readonly<Record<string, readonly OcorrenciaSimulada[] | null>>;
 
 /** A estrutura de regras em montagem e os integrantes já juntados de cada documento que se repete para todos. */
 interface Montagem {
@@ -122,6 +123,43 @@ export function regrasDeDocumentos(
   return montagem.itensPrincipais;
 }
 
+/**
+ * O nome de cada documento com a pessoa de quem se pede, na ordem em que a lista os mostra. O item que
+ * junta os integrantes guarda, aqui, um nome por integrante.
+ */
+export function titulosNaOrdemDaLista(
+  documentos: readonly DocumentoAvaliado[],
+  gruposDoFormulario: readonly GrupoApresentado[],
+  ocorrencias: Ocorrencias,
+): ReadonlyMap<DocumentoAvaliado, string> {
+  const itens = documentosDosItens(regrasDeDocumentos(documentos, gruposDoFormulario, ocorrencias));
+  const posicao = new Map(itens.map((item, i) => [item.chave, i]));
+  const posicaoDe = (d: DocumentoAvaliado): number =>
+    posicao.get(repeteParaTodos(d) ? chaveDeTodos(d) : chaveDaExigencia(d)) ?? itens.length;
+  const titulos = [...documentos]
+    .sort((a, b) => posicaoDe(a) - posicaoDe(b))
+    .flatMap((d) => tituloDoDocumento(d, gruposDoFormulario, ocorrencias));
+  return new Map(titulos);
+}
+
+/** Os documentos de todos os itens, na ordem em que a tela os mostra. */
+function documentosDosItens(regras: readonly ItemDeComprovacao[]): readonly DocumentoNaTela[] {
+  return regras.flatMap((item) =>
+    item.forma === 'DOCUMENTO' ? [item.documento] : documentosDosItens(item.itens),
+  );
+}
+
+/** Vazio quando a ocorrência do documento já não está no formulário. */
+function tituloDoDocumento(
+  documento: DocumentoAvaliado,
+  gruposDoFormulario: readonly GrupoApresentado[],
+  ocorrencias: Ocorrencias,
+): [DocumentoAvaliado, string][] {
+  const grupo = gruposDoFormulario.find((g) => g.codigo === documento.grupoCodigo);
+  const integrante = tituloDoIntegrante(documento, grupo, ocorrencias);
+  return integrante === undefined ? [] : [[documento, nomeDoDocumento(documento, integrante)]];
+}
+
 function incluirDocumento(montagem: Montagem, itemDeDocumento: DocumentoQueSeRepete): void {
   const { documento, integrante } = itemDeDocumento;
   const itens = descerAoGrupoDoDocumento(montagem.itensPrincipais, documento, integrante);
@@ -129,8 +167,12 @@ function incluirDocumento(montagem: Montagem, itemDeDocumento: DocumentoQueSeRep
     incluirDeTodos(itens, itemDeDocumento, montagem.integrantesDeTodos);
     return;
   }
-  const rotulo = integrante === null ? documento.nome : `${documento.nome} — ${integrante}`;
+  const rotulo = nomeDoDocumento(documento, integrante);
   itens.push({ forma: 'DOCUMENTO', documento: paraALista(documento, rotulo) });
+}
+
+function nomeDoDocumento(documento: DocumentoAvaliado, integrante: string | null): string {
+  return integrante === null ? documento.nome : `${documento.nome} — ${integrante}`;
 }
 
 /** O nível do primeiro grupo da estrutura de regras que se repete por integrante; negativo quando nenhum se repete. */
@@ -251,7 +293,7 @@ function incluirDeTodos(
   { documento, grupo, integrante }: DocumentoQueSeRepete,
   integrantesDeTodos: Map<string, IntegranteDoItem[]>,
 ): void {
-  const chave = `${documento.exigenciaId}:todos`;
+  const chave = chaveDeTodos(documento);
   const integrantes = [
     ...(integrantesDeTodos.get(chave) ?? []),
     integranteDoItem(documento, integrante),
@@ -259,6 +301,11 @@ function incluirDeTodos(
   integrantesDeTodos.set(chave, integrantes);
   const juntado = documentoJuntado(chave, documento, grupo, integrantes);
   substituirOuAcrescentar(itens, { forma: 'DOCUMENTO', documento: juntado });
+}
+
+/** A chave do item que junta os integrantes de um documento. */
+function chaveDeTodos(documento: DocumentoAvaliado): string {
+  return `${documento.exigenciaId}:todos`;
 }
 
 function integranteDoItem(documento: DocumentoAvaliado, titulo: string | null): IntegranteDoItem {
@@ -285,7 +332,7 @@ function substituirOuAcrescentar(
 }
 
 /**
- * O integrante a que o documento se liga, pelo título que ele tem no formulário, que não coleta nome.
+ * O integrante a que o documento se liga, pelo título que ele tem no formulário.
  * Nulo fora de repetição; "de cada integrante" enquanto não se sabe quais integrantes há; indefinido
  * quando a ocorrência já não está no formulário.
  */
@@ -308,7 +355,7 @@ function tituloDaOcorrencia(
   const indice = lista.findIndex((o) => o.id === ocorrenciaId);
   if (indice < 0) return undefined;
   const titulos = titulosDasOcorrencias(
-    grupo?.ocorrencias.incluiCandidato ?? false,
+    grupo,
     lista.map((o) => o.respostas),
   );
   return titulos[indice];

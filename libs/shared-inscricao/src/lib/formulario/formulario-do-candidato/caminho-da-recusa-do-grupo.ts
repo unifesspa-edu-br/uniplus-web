@@ -1,4 +1,8 @@
-import type { SimulacaoDoFormulario } from './interpretador/regras-do-formulario';
+import { titulosDasOcorrencias } from './interpretador/ocorrencia-do-candidato';
+import type {
+  OcorrenciaSimulada,
+  SimulacaoDoFormulario,
+} from './interpretador/regras-do-formulario';
 import type { DestinoDaRecusa } from './formulario-do-candidato.model';
 
 type Formulario = {
@@ -8,6 +12,7 @@ type Formulario = {
       readonly grupos: readonly {
         readonly codigo: string;
         readonly rotulo: string;
+        readonly ocorrencias: { readonly incluiCandidato: boolean };
         readonly subitens: readonly {
           readonly dadoCodigo: string;
           readonly ordem: number;
@@ -56,29 +61,60 @@ function localizarNoGrupo(
   formulario: Formulario,
   contexto: ContextoDaRecusa,
 ): RecusaDaOcorrenciaLocalizada | null {
-  const ocorrencias = contexto.simulacao.grupos?.[grupo.codigo] ?? [];
-  const posicao = posicaoDaOcorrencia(caminho, ocorrencias);
-  if (!ocorrencias[posicao]) return null;
+  const deAgora = ocorrenciaDeAgora(caminho, grupo.codigo, contexto);
   const dado = caminho.dado === null ? undefined : dadoDaRecusa(grupo, caminho.dado);
-  if (!dado && caminho.dado !== null) return null;
-  const detalhes = { dado, posicao, id: ocorrencias[posicao].id };
-  return montarLocalizacao(caminho, grupo, formulario, detalhes);
+  if (!deAgora || (!dado && caminho.dado !== null)) return null;
+  return montarLocalizacao(caminho, grupo, formulario, { dado, ...deAgora });
+}
+
+interface OcorrenciaDeAgora {
+  readonly ocorrencias: readonly OcorrenciaSimulada[];
+  readonly posicao: number;
+}
+
+/** A ocorrência que o caminho enviado apontava, onde ela está agora; nula quando já não está. */
+function ocorrenciaDeAgora(
+  caminho: CaminhoDaRecusaDoGrupo,
+  grupo: string,
+  { simulacao, simulacaoAtual = simulacao }: ContextoDaRecusa,
+): OcorrenciaDeAgora | null {
+  const enviadas = simulacao.grupos?.[grupo] ?? [];
+  const id = enviadas[posicaoDaOcorrencia(caminho, enviadas)]?.id;
+  const ocorrencias = simulacaoAtual.grupos?.[grupo] ?? [];
+  const posicao = ocorrencias.findIndex((ocorrencia) => ocorrencia.id === id);
+  return posicao < 0 ? null : { ocorrencias, posicao };
 }
 
 function montarLocalizacao(
   caminho: CaminhoDaRecusaDoGrupo,
   grupo: Grupo,
   formulario: Formulario,
-  detalhes: { dado: ReturnType<typeof dadoDaRecusa>; posicao: number; id: string },
+  detalhes: OcorrenciaDeAgora & { dado: ReturnType<typeof dadoDaRecusa> },
 ): RecusaDaOcorrenciaLocalizada {
-  const { dado, posicao, id } = detalhes;
-  const indice = 'indice' in caminho ? (caminho.indice ?? '') : '';
-  const parte = 'parte' in caminho && caminho.parte ? `.${caminho.parte}` : '';
-  const campo = `${grupo.codigo}.${id}${dado ? `.${dado.dadoCodigo}${indice}${parte}` : ''}`;
-  const nome = caminho.dado === null ? grupo.rotulo : dado?.apresentacao.rotulo;
-  const rotulo = `${nome}, ${posicao + 1}ª ocorrência`;
+  const { dado, posicao, ocorrencias } = detalhes;
+  const { id } = ocorrencias[posicao];
+  const campo = campoDaRecusa(caminho, `${grupo.codigo}.${id}`, dado?.dadoCodigo);
+  const nome = dado?.apresentacao.rotulo ?? grupo.rotulo;
+  const rotulo = `${nome} (${tituloDaOcorrencia(grupo, detalhes)})`;
   const destino = destinoDaOcorrencia(caminho, grupo.codigo, id);
   return { campo, formularioCodigo: formulario.codigo, rotulo, destino };
+}
+
+/** O campo pelo identificador da ocorrência, com o índice e a parte que o caminho enviado trazia. */
+function campoDaRecusa(
+  caminho: CaminhoDaRecusaDoGrupo,
+  ocorrencia: string,
+  dado: string | undefined,
+): string {
+  if (!dado) return ocorrencia;
+  const indice = 'indice' in caminho ? (caminho.indice ?? '') : '';
+  const parte = 'parte' in caminho && caminho.parte ? `.${caminho.parte}` : '';
+  return `${ocorrencia}.${dado}${indice}${parte}`;
+}
+
+function tituloDaOcorrencia(grupo: Grupo, { ocorrencias, posicao }: OcorrenciaDeAgora): string {
+  const respostas = ocorrencias.map((ocorrencia) => ocorrencia.respostas);
+  return titulosDasOcorrencias(grupo, respostas)[posicao];
 }
 
 function destinoDaOcorrencia(
@@ -105,21 +141,25 @@ function dadoDaRecusa(grupo: Grupo, codigo: string | null) {
 }
 
 interface ContextoDaRecusa {
+  /** As respostas como foram enviadas: é nelas que a posição do caminho aponta a ocorrência. */
   readonly simulacao: SimulacaoDoFormulario;
+  /** As respostas de agora, que dão o título da ocorrência; sem elas, valem as enviadas. */
+  readonly simulacaoAtual?: SimulacaoDoFormulario;
 }
 
 /** Retorna undefined quando o caminho não aponta uma ocorrência, e null quando ela não existe. */
 export function localizarRecusaDaOcorrencia(
   campo: string,
   formularios: readonly Formulario[],
-  contexto: { readonly simulacao?: SimulacaoDoFormulario },
+  contexto: Partial<ContextoDaRecusa>,
 ): RecusaDaOcorrenciaLocalizada | null | undefined {
   campo = campo.startsWith('grupos.') ? campo.slice('grupos.'.length) : campo;
   if (temSegmentoVazio(campo)) return null;
   const caminho = interpretarCaminho(campo);
   if (!caminho) return /[[\]]/.test(campo) ? null : undefined;
   if (!contexto.simulacao) return undefined;
-  return localizarEntreFormularios(caminho, formularios, { simulacao: contexto.simulacao });
+  const { simulacao, simulacaoAtual } = contexto;
+  return localizarEntreFormularios(caminho, formularios, { simulacao, simulacaoAtual });
 }
 
 function localizarEntreFormularios(
@@ -136,20 +176,6 @@ function localizarEntreFormularios(
 
 function temSegmentoVazio(campo: string): boolean {
   return !campo || campo.startsWith('.') || campo.endsWith('.') || campo.includes('..');
-}
-
-export function atualizarRecusaDaOcorrencia(
-  ocorrencia: RecusaDaOcorrenciaLocalizada,
-  simulacao: SimulacaoDoFormulario,
-): RecusaDaOcorrenciaLocalizada | null {
-  const destino = ocorrencia.destino;
-  if (destino.tipo !== 'ocorrencia' && destino.tipo !== 'campo-da-ocorrencia') return null;
-  const posicao = (simulacao.grupos?.[destino.grupo] ?? []).findIndex(
-    (item) => item.id === destino.identificador,
-  );
-  if (posicao < 0) return null;
-  const rotulo = ocorrencia.rotulo.replace(/, \d+ª ocorrência$/, `, ${posicao + 1}ª ocorrência`);
-  return { ...ocorrencia, rotulo };
 }
 
 export function classificarRecusaDoGrupo(

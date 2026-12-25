@@ -28,6 +28,7 @@ export {
 export {
   AGUARDE_A_VERIFICACAO,
   documentosDoFormulario,
+  type DocumentoAvaliado,
   type DocumentosAvaliados,
 } from './documentos-avaliados';
 export { derivadosDoSistema, type DerivadoDoSistema } from './derivados-do-sistema';
@@ -87,7 +88,7 @@ export { comparaComLista, ehNegacao } from './interpretador/predicado';
 
 export {
   localizarRecusaDaOcorrencia,
-  atualizarRecusaDaOcorrencia,
   classificarRecusaDoGrupo,
 } from './caminho-da-recusa-do-grupo';
+export { titulosNaOrdemDaLista } from './regras-de-documentos';
 export { type PedidoDeCorrecao } from './pedido-de-correcao';
