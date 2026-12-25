@@ -5,7 +5,16 @@ import {
   HttpResourceRequest,
   httpResource,
 } from '@angular/common/http';
-import { ResourceStatus, Signal, WritableSignal, computed, signal } from '@angular/core';
+import {
+  ResourceRef,
+  ResourceStatus,
+  Signal,
+  WritableSignal,
+  computed,
+  signal,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
 import { ApiResult } from './api-result';
 import { ProblemDetails } from './problem-details';
 
@@ -18,6 +27,9 @@ import { ProblemDetails } from './problem-details';
  * - GET cujo URL/query params dependem de signals (route param, filtro UI,
  *   cursor de paginação) — `httpResource` cancela request anterior nativamente.
  * - Composição com `computed`/`effect`/`linkedSignal` no template.
+ *
+ * **POST que só consulta** (o termo buscado não pode ir no endereço) usa `useApiConsulta`, sobre o
+ * método do cliente. Gravação não usa nenhum dos dois.
  *
  * **Quando NÃO usar (guidance Angular oficial — ADR-0018):**
  * - Mutações (POST/PUT/PATCH/DELETE) — use `HttpClient` direto via service.
@@ -110,7 +122,7 @@ export interface UseApiResourceRef<T> {
  * caller diferencia via `error()` (que nunca lança).
  */
 function sinaisDoEnvelope<T>(
-  resource: HttpResourceRef<ApiResult<T> | undefined>,
+  resource: ResourceRef<ApiResult<T> | undefined>,
 ): Pick<UseApiResourceRef<T>, 'value' | 'data' | 'problem'> {
   const envelope = computed(() => (resource.error() ? undefined : resource.value()));
   return {
@@ -176,7 +188,7 @@ export function useApiResource<T>(
 
 /** `reload()` mantém o valor; só quando ele é recusado é que um pedido novo cancela o anterior. */
 function relerRecurso(
-  resource: HttpResourceRef<unknown>,
+  resource: Pick<ResourceRef<unknown>, 'reload'>,
   releiturasPedidas: WritableSignal<number>,
 ): void {
   if (!resource.reload()) releiturasPedidas.update((quantidade) => quantidade + 1);
@@ -200,5 +212,43 @@ function repasseDoResource<T>(
     hasValue: () => resource.hasValue(),
     reload: () => resource.reload(),
     destroy: () => resource.destroy(),
+  };
+}
+
+function recursoDaConsulta<T>(
+  consulta: () => Observable<ApiResult<T>> | undefined,
+  releiturasPedidas: Signal<number>,
+): ResourceRef<ApiResult<T> | undefined> {
+  return rxResource<ApiResult<T>, Observable<ApiResult<T>> | undefined>({
+    params: () => {
+      releiturasPedidas();
+      return consulta();
+    },
+    stream: ({ params }) => params,
+  });
+}
+
+/** O que uma consulta por método do cliente oferece: o subconjunto comum com `useApiResource`. */
+export type UseApiConsultaRef<T> = Pick<
+  UseApiResourceRef<T>,
+  'value' | 'data' | 'problem' | 'error' | 'isLoading' | 'reload' | 'reler'
+>;
+
+/**
+ * A leitura reativa de um método do cliente, para o POST que só consulta (ADR-0018: POST vai pelo
+ * `HttpClient`). `consulta` lê os sinais e monta o `Observable`, que só envia ao ser assinado; trocar
+ * um deles cancela o pedido anterior, e `undefined` não envia nada. Contexto de injeção.
+ */
+export function useApiConsulta<T>(
+  consulta: () => Observable<ApiResult<T>> | undefined,
+): UseApiConsultaRef<T> {
+  const releiturasPedidas = signal(0);
+  const resource = recursoDaConsulta(consulta, releiturasPedidas);
+  return {
+    ...sinaisDoEnvelope(resource),
+    error: resource.error,
+    isLoading: resource.isLoading,
+    reload: () => resource.reload(),
+    reler: () => relerRecurso(resource, releiturasPedidas),
   };
 }

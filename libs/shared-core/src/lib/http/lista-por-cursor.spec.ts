@@ -1,13 +1,10 @@
-import {
-  provideHttpClient,
-  withInterceptors,
-  type HttpResourceRequest,
-} from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { ApiResult } from './api-result';
 import { apiResultInterceptor } from './api-result.interceptor';
 import { ListaPorCursor } from './lista-por-cursor';
 
@@ -20,12 +17,27 @@ const ROTA = '/api/itens';
 const PROXIMO = `<${ROTA}?cursor=PROXIMO&direction=next>; rel="next"`;
 const NOS_DOIS_SENTIDOS = `${PROXIMO}, <${ROTA}?cursor=ANTERIOR&direction=prev>; rel="prev"`;
 
-function pedidoDaPagina(janela: object): HttpResourceRequest {
-  const preenchidos = Object.entries(janela).filter(([, valor]) => valor !== undefined);
-  return { url: ROTA, params: Object.fromEntries(preenchidos) };
+function preenchidos(janela: object): Record<string, string | number> {
+  return Object.fromEntries(Object.entries(janela).filter(([, valor]) => valor !== undefined));
 }
 
-describe('ListaPorCursor', () => {
+const PELO_ENDERECO = () => ({
+  pedido: (janela: object) => ({ url: ROTA, params: preenchidos(janela) }),
+});
+
+/** O POST que só consulta, por um método do cliente. */
+const PELO_CLIENTE = () => {
+  const cliente = TestBed.inject(HttpClient);
+  return {
+    consulta: (janela: object) =>
+      cliente.post<ApiResult<readonly Item[]>>(ROTA, null, { params: preenchidos(janela) }),
+  };
+};
+
+describe.each([
+  { forma: 'pelo endereço', leitura: PELO_ENDERECO },
+  { forma: 'pelo método do cliente', leitura: PELO_CLIENTE },
+])('ListaPorCursor $forma', ({ leitura }) => {
   let lista: ListaPorCursor<Item>;
   let http: HttpTestingController;
   const propagar = async (): Promise<void> => {
@@ -43,13 +55,8 @@ describe('ListaPorCursor', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    lista = TestBed.runInInjectionContext(
-      () =>
-        new ListaPorCursor<Item>({
-          escopo: signal('processo'),
-          pedido: pedidoDaPagina,
-        }),
-    );
+    const entrada = { escopo: signal('processo'), ...leitura() };
+    lista = TestBed.runInInjectionContext(() => new ListaPorCursor<Item>(entrada));
     await propagar();
   });
   afterEach(() => http.verify());

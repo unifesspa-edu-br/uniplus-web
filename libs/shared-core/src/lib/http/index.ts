@@ -74,8 +74,8 @@ export {
 } from './problem-i18n.service';
 export type { ProblemMessage } from './problem-i18n.service';
 
-export { useApiResource } from './use-api-resource';
-export type { UseApiResourceRef } from './use-api-resource';
+export { useApiConsulta, useApiResource } from './use-api-resource';
+export type { UseApiConsultaRef, UseApiResourceRef } from './use-api-resource';
 export { textoDaFalhaDaLeitura } from './texto-da-falha-da-leitura';
 
 export { buildVendorMimeAccept, VENDOR_MIME_TOKEN, withVendorMime } from './vendor-mime';
