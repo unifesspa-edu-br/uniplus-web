@@ -45,25 +45,35 @@ export const montarEnvio = (envio: unknown, entradas: Record<string, unknown> = 
 export const arquivo = (nome: string, bytes = 2048): File =>
   new File([new ArrayBuffer(bytes)], nome, { type: 'application/pdf' });
 
-function enviarArquivoFalso(arquivos: WritableSignal<readonly ArquivoEnviado[]>) {
-  return vi.fn<EnvioDeDocumentos['enviar']>().mockImplementation(async () => {
+function enviarArquivoFalso(
+  arquivos: WritableSignal<readonly ArquivoEnviado[]>,
+  nomesEscolhidos: WritableSignal<ReadonlyMap<string, string>>,
+) {
+  return vi.fn<EnvioDeDocumentos['enviar']>().mockImplementation(async (_, escolhido) => {
+    nomesEscolhidos.update((nomes) => new Map(nomes).set(CONFIRMADO.arquivoId, escolhido.name));
     arquivos.update((lista) => [...lista, CONFIRMADO]);
     return { ok: true, arquivo: CONFIRMADO };
   });
 }
 
+function removerArquivoFalso(arquivos: WritableSignal<readonly ArquivoEnviado[]>) {
+  return vi.fn<EnvioDeDocumentos['remover']>().mockImplementation(async (id) => {
+    arquivos.update((lista) => lista.filter((a) => a.arquivoId !== id));
+    return { ok: true };
+  });
+}
+
 function criarEnvioFalso() {
   const arquivos = signal<readonly ArquivoEnviado[]>([]);
+  const nomesEscolhidos = signal<ReadonlyMap<string, string>>(new Map());
   return {
     arquivos,
+    nomesEscolhidos,
     mudancas: signal(0),
     ocupado: signal(false),
     oQueSeEnvia: 'a inscrição' as OQueSeEnvia,
-    enviar: enviarArquivoFalso(arquivos),
-    remover: vi.fn<EnvioDeDocumentos['remover']>().mockImplementation(async (id) => {
-      arquivos.update((lista) => lista.filter((a) => a.arquivoId !== id));
-      return { ok: true };
-    }),
+    enviar: enviarArquivoFalso(arquivos, nomesEscolhidos),
+    remover: removerArquivoFalso(arquivos),
     baixar: vi.fn<EnvioDeDocumentos['baixar']>().mockResolvedValue({ ok: true }),
   } satisfies EnvioDeDocumentos;
 }

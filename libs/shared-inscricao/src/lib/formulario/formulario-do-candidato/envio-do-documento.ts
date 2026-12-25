@@ -31,6 +31,7 @@ import {
   arquivosConfirmados,
   avisoDeQueSoValeNoReenvio,
   faseDoArquivo,
+  nomeNaLista,
   novoArquivoEmEnvio,
 } from './arquivos-na-lista';
 
@@ -51,6 +52,7 @@ let proximoId = 0;
       display: grid;
       gap: var(--space-2);
       margin-block-start: var(--space-2);
+      overflow-wrap: anywhere;
     }
     .envio-do-documento__cabeca {
       display: flex;
@@ -238,7 +240,7 @@ export class EnvioDoDocumentoComponent {
   ): ArquivoEmEnvio {
     return {
       id: arquivo.arquivoId,
-      nome: arquivo.rotulo,
+      nome: nomeNaLista(arquivo.rotulo, this.envio().nomesEscolhidos().get(arquivo.arquivoId)),
       detalhe: detalheDoArquivoEnviado(arquivo),
       recusa: this.falhaAoRemover().get(arquivo.arquivoId),
       ...faseDoArquivo(arquivo, this.envio().oQueSeEnvia),

@@ -275,7 +275,6 @@ export class CenarioDaInscricao {
   readonly servico = new ServicoDublê();
   readonly removerDoEnvio = vi.fn().mockResolvedValue({ ok: true });
   readonly descartarDoEnvio = vi.fn().mockResolvedValue({ ok: true });
-  readonly arquivosDoEnvio = signal<readonly ArquivoEnviado[]>([]);
   readonly mudancasDoEnvio = signal(0);
   readonly ocupadoDoEnvio = signal(false);
   readonly conta = signal<Record<string, string | undefined>>({ cpf: CPF_DA_CONTA });
@@ -373,7 +372,8 @@ export class CenarioDaInscricao {
   }
   private provedorDoEnvioDeDocumentos(): Provider {
     const paraOProcesso = () => ({
-      arquivos: this.arquivosDoEnvio,
+      arquivos: signal<readonly ArquivoEnviado[]>([]),
+      nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
       mudancas: this.mudancasDoEnvio,
       ocupado: this.ocupadoDoEnvio,
       enviar: vi.fn(),

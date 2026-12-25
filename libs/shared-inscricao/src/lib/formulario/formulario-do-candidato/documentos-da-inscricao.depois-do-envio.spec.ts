@@ -19,6 +19,7 @@ const AVISO_DO_REENVIO = 'O arquivo só vale depois que você enviar a inscriç�
 const ARQUIVO_NOVO = 'Novo: só vale depois que você enviar a inscrição de novo.';
 const ENVIO: EnvioDeDocumentos = {
   arquivos: signal([]),
+  nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
   mudancas: signal(0),
   ocupado: signal(false),
   oQueSeEnvia: 'a inscrição' as const,

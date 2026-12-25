@@ -24,6 +24,12 @@ describe('folha de estilo compartilhada', () => {
       expect(razaoDeContraste(erro[indice], fundo[indice])).toBeGreaterThanOrEqual(3);
   });
 
+  it('o nome do arquivo na lista quebra a linha em vez de ser cortado', () => {
+    const regra = declaracoesDaRegra(componentes, '.uni-uploader__list .uni-uploader__item-name');
+    expect(regra.get('white-space')).toBe('normal');
+    expect(regra.get('overflow-wrap')).toBe('anywhere');
+  });
+
   it('o nome da linha clicável é sublinhado sob o ponteiro', () => {
     expect(declaracoesDaRegra(componentes, '.table-responsive__alvo').get('text-decoration')).toBe(
       'none',

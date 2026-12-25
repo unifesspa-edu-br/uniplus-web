@@ -47,3 +47,7 @@ Um campo sozinho seguido de um campo de linha inteira. O título ocupa a linha t
 - **Grade por largura de tela** (`@media (min-width: …)` trocando o número de colunas do formulário). O formulário dentro de um drawer erra em tela larga.
 - **`repeat(auto-fit, minmax(…, 1fr))` em formulário.** Com um item de linha inteira, as colunas continuam reservadas, e o campo sozinho fica com uma fração da largura.
 - **Cópia da `.form-grid` no CSS do app.** Ela carrega depois do `shared-ui` e anula a regra.
+
+## Nome longo na lista de arquivos e nos títulos
+
+Na lista de arquivos do `ui-file-upload`, o nome diz qual arquivo é: ele quebra a linha e não é cortado com reticências, inclusive em 320px. A mesma quebra vale para o título que leva o nome digitado de uma pessoa, na ficha dela, na lista de documentos e nas mensagens.

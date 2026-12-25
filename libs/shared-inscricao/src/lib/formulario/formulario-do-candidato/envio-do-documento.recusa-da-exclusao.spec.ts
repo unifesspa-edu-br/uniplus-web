@@ -14,6 +14,7 @@ describe('Recusa da exclusão de arquivo', () => {
   let fixture: ComponentFixture<EnvioDoDocumentoComponent>;
   let envio: {
     arquivos: ReturnType<typeof signal<readonly never[]>>;
+    nomesEscolhidos: ReturnType<typeof signal<ReadonlyMap<string, string>>>;
     mudancas: ReturnType<typeof signal<number>>;
     ocupado: ReturnType<typeof signal<boolean>>;
     remover: ReturnType<typeof vi.fn>;
@@ -22,6 +23,7 @@ describe('Recusa da exclusão de arquivo', () => {
   beforeEach(() => {
     envio = {
       arquivos: signal<readonly never[]>([]),
+      nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
       mudancas: signal(0),
       ocupado: signal(false),
       remover: vi.fn(),

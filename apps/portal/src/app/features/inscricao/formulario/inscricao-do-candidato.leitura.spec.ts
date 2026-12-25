@@ -100,6 +100,7 @@ describe('InscricaoDoCandidatoPage: nova tentativa da leitura', () => {
           useValue: {
             paraOProcesso: () => ({
               arquivos: signal([]),
+              nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
               mudancas: signal(0),
               ocupado: signal(false),
               enviar: vi.fn(),

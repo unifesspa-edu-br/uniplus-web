@@ -165,6 +165,11 @@
 .uni-uploader__list .uni-uploader__item-body {
   flex: 1 1 12rem;
 }
+/* Na lista, o nome diz qual arquivo é: quebra a linha em vez de ser cortado com reticências. */
+.uni-uploader__list .uni-uploader__item-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .uni-uploader__item.is-error {
   border-color: var(--color-danger-500);
   background: var(--color-danger-50);
