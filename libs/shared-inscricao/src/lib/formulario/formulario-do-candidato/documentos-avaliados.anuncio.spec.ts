@@ -146,11 +146,9 @@ describe('anunciarMudancaDosDocumentos', () => {
     ];
     const soCandidato = [deCada('A', 'o1'), deCada('B', 'o1'), c()];
 
-    expect(anuncio(comMae, soCandidato)).toBe(
-      'Mudou a escolha: A — Você (candidato) e B — Você (candidato), ou C.',
-    );
+    expect(anuncio(comMae, soCandidato)).toBe('Mudou a escolha: A — Você e B — Você, ou C.');
     expect(anuncio(soCandidato, comMae)).toBe(
-      'Mudou a escolha: A — Você (candidato) e B — Você (candidato); e A — Integrante 1 e B — Integrante 1, ou C.',
+      'Mudou a escolha: A — Você e B — Você; e A — Integrante 1 e B — Integrante 1, ou C.',
     );
   });
 
@@ -160,9 +158,7 @@ describe('anunciarMudancaDosDocumentos', () => {
         [juntada('RG', 'o1'), juntada('CNH', 'o1')],
         [juntada('RG', 'o1'), juntada('CNH', 'o1'), juntada('RG', 'o2'), juntada('CNH', 'o2')],
       ),
-    ).toBe(
-      'Mudou a escolha: RG — de Você (candidato) e do Integrante 1 ou CNH — de Você (candidato) e do Integrante 1.',
-    );
+    ).toBe('Mudou a escolha: RG — de Você e do Integrante 1 ou CNH — de Você e do Integrante 1.');
   });
 
   it('o item juntado fora de escolha anuncia o integrante novo', () => {

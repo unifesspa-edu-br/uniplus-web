@@ -91,8 +91,8 @@ function titulosPorSituacao(
 }
 
 /**
- * A quem o documento se aplica, pelos títulos dos integrantes: "de Você (candidato) e do Integrante 1".
- * Quando a situação varia, cada uma diz os seus: "de Você (candidato); pode ser exigido do Integrante 1".
+ * A quem o documento se aplica, pelos títulos dos integrantes: "de Você e do Integrante 1".
+ * Quando a situação varia, cada uma diz os seus: "de Você; pode ser exigido do Integrante 1".
  * Sem saber quais integrantes há, vale para cada um.
  */
 function deQuem(
