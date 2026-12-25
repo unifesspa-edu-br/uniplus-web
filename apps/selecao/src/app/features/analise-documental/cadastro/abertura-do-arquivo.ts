@@ -12,8 +12,9 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
-import { ABERTURA_BLOQUEADA, ARQUIVO_NAO_DISPONIVEL } from '../../inscricoes/textos-da-abertura';
-import { CADASTRO_SAIU, LeituraDoCadastro, retiradaPorFaltaDeAcesso } from './leitura-do-cadastro';
+import { ABERTURA_BLOQUEADA } from '../../inscricoes/textos-da-abertura';
+import { LeituraDoCadastro } from './leitura-do-cadastro';
+import { retiradaPeloArquivo, textoDaRecusaDoArquivo } from './recusa-do-arquivo';
 
 export interface ArquivoDoCadastro {
   readonly local: LocalDaBancaDeAvaliacao;
@@ -30,14 +31,6 @@ export interface RecusaDoArquivo extends EscolhaDoArquivo {
   /** O acesso não pôde ser registrado: o mesmo pedido pode ser feito de novo. */
   readonly podeTentarDeNovo: boolean;
 }
-
-const ARQUIVO_NAO_ENCONTRADO = 'uniplus.selecao.documento_da_inscricao.arquivo_nao_encontrado';
-const FALHA_AO_REGISTRAR = 'uniplus.autorizacao.registro_de_acesso.falha_ao_gravar';
-const TEXTO_DA_RECUSA: Readonly<Record<string, string>> = {
-  [ARQUIVO_NAO_ENCONTRADO]: ARQUIVO_NAO_DISPONIVEL,
-  [FALHA_AO_REGISTRAR]:
-    'Não foi possível registrar o seu acesso ao arquivo, e por isso ele não foi aberto.',
-};
 
 /**
  * A abertura dos arquivos do cadastro, para ver ou para baixar, uma por vez. O endereço é pedido a
@@ -100,17 +93,9 @@ export class AberturaDoArquivo {
   }
 
   private recusaDe(escolha: EscolhaDoArquivo, problema: ProblemDetails): RecusaDoArquivo | null {
-    if (this.tirouOCadastro(problema)) return null;
-    const mensagem = TEXTO_DA_RECUSA[problema.code] ?? this.problemI18n.resolve(problema).title;
-    const podeTentarDeNovo = problema.code === FALHA_AO_REGISTRAR || problema.status >= 500;
-    return { ...escolha, mensagem, podeTentarDeNovo };
-  }
-
-  /** Perdido o acesso ao cadastro, os dados dele não ficam na tela. */
-  private tirouOCadastro(problema: ProblemDetails): boolean {
-    if (problema.code === ARQUIVO_NAO_ENCONTRADO) return false;
-    const retirada = retiradaPorFaltaDeAcesso(problema, CADASTRO_SAIU);
-    if (retirada) this.leitura.retirar(retirada);
-    return retirada !== null;
+    const retirada = retiradaPeloArquivo(problema);
+    if (!retirada) return { ...escolha, ...textoDaRecusaDoArquivo(problema, this.problemI18n) };
+    this.leitura.retirar(retirada);
+    return null;
   }
 }
