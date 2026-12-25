@@ -30,8 +30,8 @@ import {
   DEFAULT_PAGE_SIZE,
   type UiFilterChipOption,
   type UiFiltroAtivo,
+  buscaAposPausaNaDigitacao,
 } from '@uniplus/shared-ui/components';
-import { buscaAposPausaNaDigitacao } from '../../shared/busca-apos-pausa-na-digitacao';
 import { CatalogoCategoriasDocumento } from '../../shared/categorias-documento';
 import {
   avisarRecomecoDaListagem,

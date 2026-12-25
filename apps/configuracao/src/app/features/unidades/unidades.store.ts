@@ -17,7 +17,7 @@ import {
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ORGANIZACAO_BASE_PATH, UnidadeDto } from '@uniplus/shared-data/organizacao';
-import { buscaAposPausaNaDigitacao } from '../../shared/busca-apos-pausa-na-digitacao';
+import { buscaAposPausaNaDigitacao } from '@uniplus/shared-ui/components';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 import { montarArvore } from './arvore-de-unidades';
 

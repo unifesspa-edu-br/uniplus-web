@@ -17,9 +17,12 @@ import {
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CONFIGURACAO_BASE_PATH, CursoDto } from '@uniplus/shared-data/configuracao';
-import { DEFAULT_PAGE_SIZE, DEFAULT_PAGE_SIZE_OPTIONS } from '@uniplus/shared-ui/components';
+import {
+  DEFAULT_PAGE_SIZE,
+  DEFAULT_PAGE_SIZE_OPTIONS,
+  buscaAposPausaNaDigitacao,
+} from '@uniplus/shared-ui/components';
 import { CatalogoGruposAreaEnem } from '../../shared/grupos-area-enem';
-import { buscaAposPausaNaDigitacao } from '../../shared/busca-apos-pausa-na-digitacao';
 import { navegacaoPorCursor, recuperarDeCursorObsoleto } from '../../shared/navegacao-por-cursor';
 
 /**
