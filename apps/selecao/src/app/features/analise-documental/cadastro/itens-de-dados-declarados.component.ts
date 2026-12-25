@@ -15,13 +15,13 @@ interface DadoNaTela {
   readonly situacao: string;
 }
 
-function dadoNaTela(dado: DadoDeclaradoDto): DadoNaTela {
+function dadoNaTela(dado: DadoDeclaradoDto, semResposta: string): DadoNaTela {
   const semValor = dado.semAcesso || dado.valor === undefined || dado.valor === null;
   return {
     chave: dado.dadoCodigo,
     rotulo: dado.rotulo,
     exibido: semValor ? null : valorExibido(dado.tipo.codigo, dado.valor, dado.componente.codigo),
-    situacao: dado.semAcesso ? 'Sem acesso' : 'Sem resposta',
+    situacao: dado.semAcesso ? 'Sem acesso' : semResposta,
   };
 }
 
@@ -46,5 +46,8 @@ function dadoNaTela(dado: DadoDeclaradoDto): DadoNaTela {
 })
 export class ItensDeDadosDeclaradosComponent {
   readonly itens = input.required<readonly DadoDeclaradoDto[]>();
-  protected readonly dados = computed(() => this.itens().map(dadoNaTela));
+  readonly textoSemResposta = input('Sem resposta');
+  protected readonly dados = computed(() =>
+    this.itens().map((dado) => dadoNaTela(dado, this.textoSemResposta())),
+  );
 }

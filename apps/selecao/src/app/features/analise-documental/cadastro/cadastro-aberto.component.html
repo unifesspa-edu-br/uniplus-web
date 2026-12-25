@@ -13,6 +13,10 @@
     @if (leitura.cadastro(); as cadastro) {
       <ui-valor-em-consulta rotulo="Número da inscrição" [valor]="cadastro.numeroInscricao" />
       <ui-valor-em-consulta rotulo="Nome" [seVazio]="nomeNaoDisponivel" [valor]="cadastro.nome" />
+      <ui-valor-em-consulta rotulo="Nome civil" [valor]="cadastro.nomeCivil" />
+      @if (cadastro.nomeSocial; as nomeSocial) {
+        <ui-valor-em-consulta rotulo="Nome social" [valor]="nomeSocial" />
+      }
       <ui-valor-em-consulta rotulo="Modalidade" [valor]="cadastro.modalidade.nome" />
       <ui-valor-em-consulta
         rotulo="Chamada"
