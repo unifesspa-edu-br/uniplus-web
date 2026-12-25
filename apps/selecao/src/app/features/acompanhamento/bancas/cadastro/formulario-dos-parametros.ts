@@ -2,7 +2,15 @@ import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/f
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 import type { PedidoDosParametrosDaEntrevista } from '@uniplus/shared-data/selecao';
 
-import { ANTECEDENCIA_INVALIDA, FALTA_A_DURACAO, TOLERANCIA_INVALIDA } from './textos-do-cadastro';
+import {
+  AJUDA_DA_ANTECEDENCIA,
+  AJUDA_DA_DURACAO,
+  AJUDA_DA_TOLERANCIA_DA_BANCA,
+  AJUDA_DA_TOLERANCIA_DA_PESSOA_CANDIDATA,
+  ANTECEDENCIA_INVALIDA,
+  FALTA_A_DURACAO,
+  TOLERANCIA_INVALIDA,
+} from './textos-do-cadastro';
 
 /** Os parâmetros como a consulta os traz: a duração também pode ainda não ter sido informada. */
 export interface ParametrosEmVigor {
@@ -16,27 +24,37 @@ export interface CampoDosParametros {
   readonly nome: 'duracao' | 'toleranciaDaPessoaCandidata' | 'toleranciaDaBanca' | 'antecedencia';
   readonly rotulo: string;
   readonly obrigatorio: boolean;
+  readonly ajuda: string;
   readonly invalido: string;
 }
 
 export const CAMPOS_DOS_PARAMETROS: readonly CampoDosParametros[] = [
-  { nome: 'duracao', rotulo: 'Duração em minutos', obrigatorio: true, invalido: FALTA_A_DURACAO },
+  {
+    nome: 'duracao',
+    rotulo: 'Duração em minutos',
+    obrigatorio: true,
+    ajuda: AJUDA_DA_DURACAO,
+    invalido: FALTA_A_DURACAO,
+  },
   {
     nome: 'toleranciaDaPessoaCandidata',
     rotulo: 'Tolerância de atraso da pessoa candidata, em minutos',
     obrigatorio: false,
+    ajuda: AJUDA_DA_TOLERANCIA_DA_PESSOA_CANDIDATA,
     invalido: TOLERANCIA_INVALIDA,
   },
   {
     nome: 'toleranciaDaBanca',
     rotulo: 'Tolerância de atraso da banca, em minutos',
     obrigatorio: false,
+    ajuda: AJUDA_DA_TOLERANCIA_DA_BANCA,
     invalido: TOLERANCIA_INVALIDA,
   },
   {
     nome: 'antecedencia',
     rotulo: 'Antecedência mínima do aviso ao remarcar, em horas',
     obrigatorio: false,
+    ajuda: AJUDA_DA_ANTECEDENCIA,
     invalido: ANTECEDENCIA_INVALIDA,
   },
 ];

@@ -13,29 +13,33 @@
     @if (envio().incerta()) {
       <p class="field__hint">{{ textoSemResposta }}</p>
     }
-    <p class="field__hint" [id]="idDoCorpo + '-ajuda'">{{ ajuda }}</p>
+    <p class="field__hint">{{ ajuda }}</p>
     <ng-container [formGroup]="formulario">
       @for (campo of campos; track campo.nome) {
         @let falha = erro(campo);
-        @let idDoErro = idDoCorpo + '-erro-' + campo.nome;
-        <label class="field" [class.is-error]="falha !== ''">
-          <span class="field__label" [class.is-required]="campo.obrigatorio">{{
+        @let idDoCampo = idDoCorpo + '-' + campo.nome;
+        @let idDaAjuda = idDoCampo + '-ajuda';
+        @let idDoErro = idDoCampo + '-erro';
+        <div class="field" [class.is-error]="falha !== ''">
+          <label class="field__label" [class.is-required]="campo.obrigatorio" [for]="idDoCampo">{{
             campo.rotulo
-          }}</span>
+          }}</label>
           <input
             type="text"
             inputmode="numeric"
             class="input"
+            [id]="idDoCampo"
             [attr.aria-required]="campo.obrigatorio ? 'true' : null"
             [formControlName]="campo.nome"
             [readOnly]="envio().enviando() || envio().incerta()"
             [attr.aria-invalid]="falha !== '' ? 'true' : null"
-            [attr.aria-describedby]="falha !== '' ? idDoErro : idDoCorpo + '-ajuda'"
+            [attr.aria-describedby]="falha !== '' ? idDaAjuda + ' ' + idDoErro : idDaAjuda"
           />
+          <span class="field__hint" [id]="idDaAjuda">{{ campo.ajuda }}</span>
           @if (falha !== '') {
             <span class="field__error" [id]="idDoErro">{{ falha }}</span>
           }
-        </label>
+        </div>
       }
     </ng-container>
   </div>

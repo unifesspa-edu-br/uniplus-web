@@ -42,7 +42,7 @@ describe('EncerrarBancaDialogComponent', () => {
 
   it('só encerra depois da confirmação, com chave de idempotência', async () => {
     expect(textoDe(fixture)).toContain('Encerrar banca — Banca da tarde');
-    expect(textoDe(fixture)).toContain('não aceita mais mudança');
+    expect(textoDe(fixture)).toContain('não muda mais');
     const pedido = await confirmar();
 
     expect(pedido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
