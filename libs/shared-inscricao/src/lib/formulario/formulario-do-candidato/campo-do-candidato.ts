@@ -232,10 +232,11 @@ export class CampoDoCandidatoComponent {
     minimo: this.limitesDeData()?.minimo ?? '0001-01-01',
     maximo: this.limitesDeData()?.maximo ?? '9999-12-31',
   }));
-  /** A dica dos limites, que aparece antes de qualquer erro. */
-  protected readonly dicaDaData = computed(() =>
-    this.controle() === 'data' ? textoDosLimitesDeData(this.limitesDeData()) : null,
-  );
+  /** A dica dos limites, que aparece antes do erro e sai quando ele já diz o mesmo. */
+  protected readonly dicaDaData = computed(() => {
+    const dica = this.controle() === 'data' ? textoDosLimitesDeData(this.limitesDeData()) : null;
+    return dica !== null && this.problemas().includes(dica) ? null : dica;
+  });
   /**
    * O candidato saiu do campo de data depois de escrever: só então a data fora dos limites é erro, para
    * a mensagem não piscar enquanto o ano está sendo digitado.
