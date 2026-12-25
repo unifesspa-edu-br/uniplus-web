@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import type {
   ParecerVigenteDto,
   PedidoDeParecerDaVotacaoDto,
@@ -7,6 +7,7 @@ import type {
 
 import { erroDaJustificativa } from '../justificativa';
 import { TAMANHO_MAXIMO_DO_TEXTO, erroDoMotivo, erroDosItens } from '../parecer/regras-do-parecer';
+import { LeituraDaVotacao } from './leitura-da-votacao';
 import type { ErrosDoParecerFinal } from './recusas-da-votacao';
 
 export interface ParecerEmPreparo {
@@ -21,6 +22,8 @@ interface ParecerAlterado {
   readonly parecer: ParecerEmPreparo;
   /** O registrado que estava em tela quando a pessoa começou a alterar. */
   readonly base: ParecerEmPreparo;
+  /** A votação que estava em tela nesse momento. */
+  readonly numeroDaVotacao: number | undefined;
 }
 
 export function parecerDoRegistro(
@@ -82,6 +85,7 @@ export function pedidoDoParecer(
  */
 @Injectable()
 export class PreenchimentoDoParecerFinal {
+  private readonly leitura = inject(LeituraDaVotacao);
   private readonly alterado = signal<ParecerAlterado | null>(null);
   readonly temMudanca = computed(() => {
     const alterado = this.alterado();
@@ -94,6 +98,14 @@ export class PreenchimentoDoParecerFinal {
     const { fundamentacao, itensDoEdital, itemEmDigitacao } = alterado.parecer;
     const itens = [...itensDoEdital, itemEmDigitacao.trim()].filter(Boolean).join('; ');
     return [fundamentacao.trim(), itens && `Itens do edital: ${itens}`].filter(Boolean);
+  });
+
+  /** A devolução seguida de nova decisão deixa o escrito diante de outra votação. */
+  readonly votacaoMudou = computed(() => {
+    const emTela = this.leitura.votacao()?.numeroDaVotacao;
+    const alteradoNa = this.alterado()?.numeroDaVotacao;
+    if (!this.temMudanca() || alteradoNa === undefined || emTela === undefined) return false;
+    return alteradoNa !== emTela;
   });
 
   emTela(registrado: ParecerEmPreparo): ParecerEmPreparo {
@@ -110,7 +122,9 @@ export class PreenchimentoDoParecerFinal {
     const atual = this.emTela(registrado);
     const parecer = { ...atual, ...mudanca };
     if (mesmoParecer(atual, parecer)) return;
-    this.alterado.set({ parecer, base: this.alterado()?.base ?? registrado });
+    const { base = registrado, numeroDaVotacao = this.leitura.votacao()?.numeroDaVotacao } =
+      this.alterado() ?? {};
+    this.alterado.set({ parecer, base, numeroDaVotacao });
   }
 
   descartar(): void {

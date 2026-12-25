@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -29,6 +30,8 @@ export class DevolverCadastroComponent {
   private readonly devolucao = inject(DevolucaoDoCadastro);
   protected readonly leitura = inject(LeituraDoCadastro);
   protected readonly aberto = signal(false);
+  /** Depois de um envio aceito ou recusado, o que a página lê além do cadastro pode ter mudado. */
+  readonly cadastroMudou = output<void>();
   /** Ausente para quem não conduz a banca: nada da devolução aparece. */
   protected readonly conhecida = computed(() => this.leitura.cadastro()?.podeDevolver != null);
   /** O envio sem resposta se repete mesmo que a releitura diga que já não se pode devolver. */
@@ -67,6 +70,16 @@ export class DevolverCadastroComponent {
     // A recusa de um envio anterior não volta com o diálogo reaberto.
     if (!this.devolucao.envio.semConfirmacao()) this.devolucao.descartar();
     this.aberto.set(true);
+  }
+
+  protected concluir(): void {
+    this.leitura.concluirAcao('Cadastro devolvido para nova análise.');
+    this.cadastroMudou.emit();
+  }
+
+  protected reler(): void {
+    this.leitura.reler();
+    this.cadastroMudou.emit();
   }
 
   private recomecar(): void {

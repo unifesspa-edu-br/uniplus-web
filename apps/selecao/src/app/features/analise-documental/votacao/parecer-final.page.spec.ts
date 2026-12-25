@@ -205,6 +205,18 @@ describe('CadastroDaVotacaoPage: parecer final', () => {
     expect(registrado()).toContain('Documento sem o verso.');
   });
 
+  it('o escrito para uma votação avisa quando a tela passa a outra', async () => {
+    await tela.abrirCom(AGUARDA);
+    await tela.escrever(justificativa(), 'Meu texto.');
+    expect(tela.texto()).not.toContain('A votação mudou');
+
+    await tela.clicar('Atualizar votação');
+    await tela.responderVotacao({ ...AGUARDA, numeroDaVotacao: 4 });
+
+    expect(tela.texto()).toContain('Confira antes de registrar o parecer.');
+    expect(justificativa().value).toBe('Meu texto.');
+  });
+
   it('sem poder registrar mais, deixa o texto para copiar e pergunta antes de sair', async () => {
     await tela.abrirCom(AGUARDA);
     await tela.escrever(justificativa(), 'Texto que eu não quero perder.');

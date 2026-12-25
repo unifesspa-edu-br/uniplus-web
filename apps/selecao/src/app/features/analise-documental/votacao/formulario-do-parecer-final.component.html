@@ -10,6 +10,11 @@
       <p>{{ impedimento.mensagem }}</p>
     }
     @if (oferecido()) {
+      @if (preenchimento.votacaoMudou()) {
+        <ui-alert variant="warning" heading="A votação mudou">
+          O que você preencheu foi mantido. Confira antes de registrar o parecer.
+        </ui-alert>
+      }
       @if (registradoMudou()) {
         <ui-alert variant="warning" heading="O parecer registrado mudou">
           O que você preencheu foi mantido. Confira o parecer registrado antes de enviar.

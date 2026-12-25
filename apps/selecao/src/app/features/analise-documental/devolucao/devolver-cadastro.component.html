@@ -26,8 +26,8 @@
         [etag]="leitura.etag()"
         [carregando]="leitura.carregando()"
         [impedimentos]="impedimentos()"
-        (devolvido)="leitura.concluirAcao('Cadastro devolvido para nova análise.')"
-        (recusado)="leitura.reler()"
+        (devolvido)="concluir()"
+        (recusado)="reler()"
       />
     }
   }
