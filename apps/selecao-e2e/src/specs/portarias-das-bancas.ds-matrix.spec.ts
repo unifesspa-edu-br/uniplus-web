@@ -16,6 +16,7 @@ import {
   NOME_INCLUIDO,
   PORTARIA_EXISTENTE,
   pessoaVerificada,
+  REVISAO_DA_PORTARIA,
   secaoDasPortarias,
   servidorDasPortarias,
   type ServidorDasPortarias,
@@ -139,6 +140,29 @@ test.describe('Portarias das bancas — matriz DS @ds', () => {
       funcao: 'PRESIDENCIA',
     });
     expect(gravada(servidor, 'confirmacao')).toBeNull();
+  });
+
+  test('corrige o número da portaria sobre a revisão lida, por teclado', async ({ page }) => {
+    const servidor = servidorDasPortarias(servidorDasSubstituicoes([]), [PORTARIA_EXISTENTE]);
+    await abrirAsPortarias(page, servidor);
+    const abrir = secaoDasPortarias(page).getByRole('button', { name: /^Corrigir/ });
+
+    await abrir.press('Enter');
+    const janela = dialogo(page, `Corrigir a portaria ${PORTARIA_EXISTENTE.numero}`);
+    await expect(janela.getByLabel('Número da portaria')).toHaveValue(PORTARIA_EXISTENTE.numero);
+    await janela.getByLabel('Número da portaria').fill('13/2027');
+    await janela.getByRole('checkbox').first().press('Space');
+    await conferirAcessibilidadeDaTela(page);
+    await janela.getByRole('button', { name: 'Salvar', exact: true }).press('Enter');
+
+    await expect(janela).toBeHidden();
+    await expect(secaoDasPortarias(page)).toContainText('Portaria 13/2027');
+    await expect(abrir).toBeFocused();
+    expect(servidor.revisoesRecebidas).toEqual([REVISAO_DA_PORTARIA]);
+    expect(gravada(servidor, `portarias/${PORTARIA_EXISTENTE.id}`)).toMatchObject({
+      numero: '13/2027',
+      data: PORTARIA_EXISTENTE.data,
+    });
   });
 
   test('substitui por quem consta só na portaria', async ({ page }) => {
