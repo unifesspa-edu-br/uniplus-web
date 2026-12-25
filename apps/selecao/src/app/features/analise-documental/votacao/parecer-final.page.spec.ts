@@ -102,6 +102,16 @@ describe('CadastroDaVotacaoPage: parecer final', () => {
     expect(tela.botao('Corrigir parecer')).toBeDefined();
   });
 
+  it('não limita a quantidade de itens do edital', async () => {
+    const lista = Array.from({ length: 25 }, (_, indice) => `8.${indice}`);
+    await tela.abrirCom(AGUARDA);
+    await incluirItem(lista.join(';'));
+
+    const pedido = await enviarPreenchido();
+
+    expect(pedido.request.body.itensDoEdital).toEqual([...lista, '9.14']);
+  });
+
   it('aponta juntos o motivo e a justificativa que faltam, sem enviar', async () => {
     await tela.abrirCom(AGUARDA);
 

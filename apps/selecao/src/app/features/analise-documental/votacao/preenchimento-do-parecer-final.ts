@@ -67,7 +67,7 @@ export function problemasDoParecer(
   return {
     motivoId: erroDoMotivo(parecer.motivoId, motivos),
     fundamentacao: erroDaJustificativa(parecer.fundamentacao, TAMANHO_MAXIMO_DO_TEXTO),
-    itensDoEdital: erroDosItens(parecer.itensDoEdital, itemRecusado),
+    itensDoEdital: erroDosItens(itemRecusado),
   };
 }
 

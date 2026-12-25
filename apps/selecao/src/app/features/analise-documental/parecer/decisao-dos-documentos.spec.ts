@@ -1,4 +1,4 @@
-import { SituacaoDaEntregaCodigo } from '@uniplus/shared-data/selecao';
+import { type PedidoDeParecerDto, SituacaoDaEntregaCodigo } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -114,6 +114,23 @@ describe('decisão dos documentos', () => {
 
     const cartao = tela.documento('Comprovante de renda');
     expect(cartao.textContent).toContain(`Situação da entrega: ${esperado}`);
+  });
+
+  it('não limita a quantidade de itens do edital de um documento', async () => {
+    const itens = Array.from({ length: 25 }, (_, indice) => `9.${indice}`);
+    await tela.abrir();
+    await tela.naoAceitar('Comprovante de renda', 'Falta o verso.');
+    const campo = tela
+      .documento('Comprovante de renda')
+      .querySelector('ui-campo-de-etiquetas input') as HTMLInputElement;
+    await tela.escrever(campo, itens.join(';'));
+    campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await tela.decidir('Documento de identidade', 'Aceito');
+
+    await tela.registrar();
+
+    const corpo = tela.pedidoDoParecer().request.body as PedidoDeParecerDto;
+    expect(corpo.itens.flatMap(({ itensDoEdital }) => itensDoEdital ?? [])).toEqual(itens);
   });
 
   it('o documento sem acesso não se decide e impede o registro, com o motivo escrito', async () => {

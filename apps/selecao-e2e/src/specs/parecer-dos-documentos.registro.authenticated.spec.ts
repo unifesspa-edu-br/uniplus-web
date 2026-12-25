@@ -50,7 +50,11 @@ const CAUSAS_DE_CONTEUDO: readonly CausaDaRecusa[] = [
   },
   causa('parecer_da_banca.motivo_invalido', 'itens[1].motivoId', 'Motivo não disponível.'),
   causa('uniplus.validacao.formato', 'itens[2].texto', 'O texto tem um caractere invisível.'),
-  causa('uniplus.validacao.tamanho', 'itens[2].itensDoEdital', 'Itens do edital demais.'),
+  causa(
+    'parecer_da_banca.item_do_edital_repetido',
+    'itens[2].itensDoEdital[0]',
+    'Item do edital repetido.',
+  ),
   causa('conferencia_da_banca.resposta_invalida', 'marcacoes[0].resposta', 'Resposta inválida.'),
 ];
 

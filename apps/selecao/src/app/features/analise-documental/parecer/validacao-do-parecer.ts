@@ -68,11 +68,7 @@ function errosDoNaoAceito(
   return preenchidos<Exclude<CampoDoDocumento, 'geral' | 'resultado' | CampoDeData>>({
     motivoId: erroDoMotivo(valores.motivoId, motivosDesfavoraveis),
     texto: erroDoTexto(valores.texto, 'Escreva o texto.'),
-    itensDoEdital: erroDosItens(
-      valores.itensDoEdital,
-      comItemRecusado.has(itemId),
-      ' por documento',
-    ),
+    itensDoEdital: erroDosItens(comItemRecusado.has(itemId)),
   });
 }
 
