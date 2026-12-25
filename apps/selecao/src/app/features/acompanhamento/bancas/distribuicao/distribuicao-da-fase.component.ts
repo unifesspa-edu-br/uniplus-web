@@ -20,7 +20,10 @@ import {
   acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
 
-import { AnaliseDaDistribuicaoComponent } from './analise-da-distribuicao.component';
+import {
+  AnaliseDaDistribuicaoComponent,
+  distribuiPessoas,
+} from './analise-da-distribuicao.component';
 import type { FaseComAnalises } from './fases-com-analises';
 
 /** Uma análise como o cartão a mostra: com o que a distingue das outras da mesma fase. */
@@ -65,7 +68,9 @@ export class DistribuicaoDaFaseComponent {
     this.host.nativeElement.querySelector('h4'),
   );
 
-  protected readonly analises = computed(() => this.naTela(this.recurso.data()?.analises ?? []));
+  protected readonly analises = computed(() =>
+    this.naTela((this.recurso.data()?.analises ?? []).filter(distribuiPessoas)),
+  );
 
   private naTela(analises: readonly AnaliseComBancasDto[]): readonly AnaliseNaTela[] {
     return analises.map((analise) => ({
