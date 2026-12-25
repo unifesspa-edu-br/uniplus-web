@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { garantirOperadorDoRoteiro } from '@uniplus/shared-e2e';
+import { garantirCadastrosDoRoteiro } from '@uniplus/shared-e2e';
 import { criarCampus, lerCampus, removerCampus, type CampusGravado } from '../support/campus-real';
-import { comPagina } from '../support/vocabularios-reais';
+import { PERSONA_DA_CONFIGURACAO, comPagina } from '../support/vocabularios-reais';
 
 const MENSAGEM =
   'A sigla do campus não pode conter espaços internos. Remova os espaços entre os caracteres e envie de novo.';
@@ -25,7 +25,7 @@ async function abrirEdicaoDoCampus(pagina: Page, campus: CampusGravado): Promise
 
 test.beforeAll(async () => {
   test.setTimeout(600_000);
-  await garantirOperadorDoRoteiro();
+  await garantirCadastrosDoRoteiro(PERSONA_DA_CONFIGURACAO);
 });
 
 test('a recusa da API por espaço interno aparece junto à sigla sem alterar o campus', async ({

@@ -1,6 +1,6 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import type { VocabulariosDeConfiguracao } from '@uniplus/shared-data/configuracao';
-import { OPERADOR_DO_ROTEIRO, chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
+import { chamarApi, entrarComoPersona } from '@uniplus/shared-e2e';
 
 /**
  * Apoio das specs contra a API real que conferem o rótulo dos enums de configuração: lê o
@@ -9,8 +9,12 @@ import { OPERADOR_DO_ROTEIRO, chamarApi, entrarComoPersona } from '@uniplus/shar
  */
 export const APP = process.env['BASE_URL'] ?? 'http://localhost:4203';
 
-/** Persona fictícia com a manutenção de todos os cadastros de configuração que as telas abrem. */
-export const PERSONA_DA_CONFIGURACAO = OPERADOR_DO_ROTEIRO;
+/**
+ * Persona fictícia com a manutenção de todos os cadastros de configuração que as telas abrem, e sem
+ * perfil protegido: a versão nova do termo de responsabilidade, que outra spec publica, abriria nela
+ * a janela de aceite sobre a tela.
+ */
+export const PERSONA_DA_CONFIGURACAO = 'evelyn.moraes';
 
 export type NomeDoVocabulario = keyof VocabulariosDeConfiguracao;
 
