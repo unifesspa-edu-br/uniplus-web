@@ -27,6 +27,7 @@ export class AberturaDeDocumento {
 
   private readonly documentoAbrindo = signal<string | null>(null);
   private readonly mensagemDeErro = signal<string | null>(null);
+  private geracao = 0;
 
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = this.documentoAbrindo.asReadonly();
@@ -36,17 +37,30 @@ export class AberturaDeDocumento {
     this.mensagemDeErro.set(null);
   }
 
+  /** Esquece o pedido em curso: a resposta dele já não muda a tela, e outra abertura pode começar. */
+  abandonar(): void {
+    this.geracao += 1;
+    this.documentoAbrindo.set(null);
+    this.limparErro();
+  }
+
   async abrir(documentoAPublicarId: string, pedido: PedidoDeAbertura): Promise<void> {
     // O botão em espera só se anuncia indisponível (`aria-disabled`), e isso não impede o clique.
     if (this.documentoAbrindo() !== null) return;
 
     this.documentoAbrindo.set(documentoAPublicarId);
     this.limparErro();
+    await this.abrirEmNovaAba(pedido, this.geracao);
+  }
+
+  private async abrirEmNovaAba(pedido: PedidoDeAbertura, geracao: number): Promise<void> {
+    const atual = () => geracao === this.geracao;
     try {
-      const desfecho = await abrirAcessoEmNovaAba(pedido.pedirAcesso, pedido.aindaVale);
-      this.informarFalha(desfecho, pedido.avisoDeBloqueio ?? AVISO_DE_BLOQUEIO);
+      const aindaVale = () => atual() && pedido.aindaVale();
+      const desfecho = await abrirAcessoEmNovaAba(pedido.pedirAcesso, aindaVale);
+      if (atual()) this.informarFalha(desfecho, pedido.avisoDeBloqueio ?? AVISO_DE_BLOQUEIO);
     } finally {
-      this.documentoAbrindo.set(null);
+      if (atual()) this.documentoAbrindo.set(null);
     }
   }
 

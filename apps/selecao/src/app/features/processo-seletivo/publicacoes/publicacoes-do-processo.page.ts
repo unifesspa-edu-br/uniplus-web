@@ -11,7 +11,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
-  DocumentosEAtosDoProcessoApi,
   SituacaoDoProcessoSeletivoCodigo,
   type AtoDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
@@ -23,7 +22,6 @@ import {
   PageHeaderComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
-import { firstValueFrom } from 'rxjs';
 
 import { estaLendo, mensagemDaFalha } from '../leitura';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
@@ -38,6 +36,7 @@ import { ESPERA_DA_ABERTURA, ESPERA_DOS_TIPOS } from './motivos-de-espera';
 import { PrevistosNoEditalComponent } from './previstos-no-edital.component';
 import { PublicacoesDoProcesso } from './publicacoes-do-processo.service';
 import { PublicarDocumentoComponent } from './publicar-documento.component';
+import { RotasDosArquivosDoAto } from './rotas-dos-arquivos-do-ato';
 
 /**
  * Publicações do processo seletivo: o que o edital prevê publicar e o que ele já publicou, e a
@@ -68,7 +67,7 @@ import { PublicarDocumentoComponent } from './publicar-documento.component';
 })
 export class PublicacoesDoProcessoPage {
   private readonly rota = inject(ActivatedRoute);
-  private readonly api = inject(DocumentosEAtosDoProcessoApi);
+  private readonly rotas = inject(RotasDosArquivosDoAto);
   private readonly permissoes = inject(PermissoesService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly publicacoes = inject(PublicacoesDoProcesso);
@@ -130,6 +129,13 @@ export class PublicacoesDoProcessoPage {
     this.permissoes.tem(PERMISSAO.selecao.processosPublicar),
   );
 
+  /** Abre o documento de uma fase que alcança ou, publicando o processo, qualquer um. */
+  protected readonly podeAbrir = computed(() => {
+    const publicaOProcesso = this.temPermissaoDePublicar();
+    const fases = this.publicacoes.fasesDosDocumentos();
+    return (documentoId: string) => publicaOProcesso || fases.has(documentoId);
+  });
+
   protected readonly esperaDaAbertura = ESPERA_DA_ABERTURA;
   protected readonly identificadoresDosMotivos = IDENTIFICADORES_DO_MOTIVO_DE_PUBLICAR;
   protected readonly esperaDosTipos = ESPERA_DOS_TIPOS;
@@ -143,7 +149,7 @@ export class PublicacoesDoProcessoPage {
       const id = parametros.get('id');
       if (id === null) return;
       this.formularioAberto.set(false);
-      this.abertura.limparErro();
+      this.abertura.abandonar();
       void this.publicacoes.abrir(id);
     });
   }
@@ -179,9 +185,11 @@ export class PublicacoesDoProcessoPage {
     const processoId = this.publicacoes.processoId();
     if (processoId === null) return;
 
+    const faseId = this.publicacoes.fasesDosDocumentos().get(documentoAPublicarId) ?? null;
+    const publicaOProcesso = this.temPermissaoDePublicar();
+    const documento = { processoId, documentoAPublicarId, faseId, publicaOProcesso };
     await this.abertura.abrir(documentoAPublicarId, {
-      pedirAcesso: () =>
-        firstValueFrom(this.api.obterAcessoDocumentoAPublicar(processoId, documentoAPublicarId)),
+      pedirAcesso: () => this.rotas.obterAcessoDoPublicado(documento),
       aindaVale: () => processoId === this.publicacoes.processoId(),
     });
   }

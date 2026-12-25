@@ -26,6 +26,7 @@
           [ngTemplateOutletContext]="{
             itens: fase.itens,
             nome: fase.nome,
+            faseId: fase.id,
             podeAgir: fase.motivoDaSomenteLeitura === null,
           }"
         />
@@ -40,6 +41,7 @@
           [ngTemplateOutletContext]="{
             itens: etapa.itens,
             nome: fase.nome + ', etapa ' + etapa.nome,
+            faseId: fase.id,
             podeAgir: fase.motivoDaSomenteLeitura === null,
           }"
         />
@@ -48,7 +50,7 @@
   }
 }
 
-<ng-template #tabela let-itens="itens" let-nome="nome" let-podeAgir="podeAgir">
+<ng-template #tabela let-itens="itens" let-nome="nome" let-faseId="faseId" let-podeAgir="podeAgir">
   <div class="table-responsive">
     <table>
       <caption class="sr-only">
@@ -124,7 +126,7 @@
                   type="button"
                   class="btn btn--primary btn--sm"
                   [attr.aria-label]="'Publicar ' + nomeDoItem(item)"
-                  (click)="publicarItem(item)"
+                  (click)="publicarItem(item, faseId)"
                 >
                   Publicar
                 </button>
@@ -133,7 +135,7 @@
                   type="button"
                   class="btn btn--secondary btn--sm"
                   [attr.aria-label]="'Corrigir ' + nomeDoItem(item)"
-                  (click)="corrigirItem(item)"
+                  (click)="corrigirItem(item, faseId)"
                 >
                   Corrigir
                 </button>

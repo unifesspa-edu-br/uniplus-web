@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import { FileUploadComponent, RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
@@ -36,6 +36,9 @@ export class AnexosDaPublicacaoComponent {
   );
   readonly envios = input.required<EnviosDeArquivos>();
   readonly desabilitado = input(false);
+  /** Onde o arquivo confirmado pode ser aberto antes de publicar. */
+  readonly permitirBaixar = input(false);
+  readonly itemBaixado = output<string>();
   readonly limite = input(LIMITE_DE_ANEXOS);
   readonly recusasPorDocumento = input<ReadonlyMap<string, readonly RecusaDoProblema[]>>(new Map());
 

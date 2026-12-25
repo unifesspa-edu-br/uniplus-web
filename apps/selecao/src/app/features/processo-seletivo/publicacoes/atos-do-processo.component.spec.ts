@@ -20,7 +20,7 @@ function correcao(atoId: string, codigo: 'RETIFICACAO' | 'ERRATA' = 'ERRATA') {
 function montar(atos: AtoDoProcessoDto[], podeAbrir = true) {
   const fixture = TestBed.createComponent(AtosDoProcessoComponent);
   fixture.componentRef.setInput('atos', atos);
-  fixture.componentRef.setInput('podeAbrir', podeAbrir);
+  fixture.componentRef.setInput('podeAbrir', () => podeAbrir);
   const abrir = vi.fn();
   fixture.componentInstance.abrir.subscribe(abrir);
   fixture.detectChanges();

@@ -135,6 +135,14 @@ export function previstos(...itens: readonly ProdutoPrevistoDto[]): ProdutosPrev
   };
 }
 
+/** A mesma consulta, para quem não publica em fase alguma. */
+export function semPermissaoNaFase(
+  consulta: ProdutosPrevistosDoProcessoDto,
+): ProdutosPrevistosDoProcessoDto {
+  const fases = consulta.fases.map((f) => ({ ...f, temPermissaoParaPublicar: false }));
+  return { ...consulta, fases };
+}
+
 export const CAMPOS = [
   {
     codigo: 'numero_inscricao',

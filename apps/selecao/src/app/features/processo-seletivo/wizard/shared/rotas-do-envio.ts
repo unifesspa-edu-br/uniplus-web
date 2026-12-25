@@ -4,6 +4,10 @@ import type {
   IniciarEnvioDoDocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
 
+/** A recusa de quem pede por uma rota um documento que ela não alcança, ou que já saiu. */
+export const CODIGO_DE_DOCUMENTO_INEXISTENTE =
+  'uniplus.selecao.documento_a_publicar.nao_encontrado';
+
 /** Como está o arquivo no servidor depois de entregue. */
 export type SituacaoDoEnvio = Pick<DocumentoAPublicarDto, 'id' | 'status' | 'mensagem'>;
 
@@ -32,4 +36,6 @@ export interface RotasDoEnvio {
   /** Pedidos novos para um arquivo que entra na lista. */
   pedidosDe(arquivo: File): PedidosDoArquivo;
   consultarSituacao(ids: readonly string[]): Promise<ApiResult<readonly SituacaoDoEnvio[]>>;
+  /** Só a rota que apaga o arquivo no servidor o declara; nas outras, ele só sai da lista. */
+  remover?(documentoAPublicarId: string): Promise<ApiResult<void>>;
 }

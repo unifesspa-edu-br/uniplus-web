@@ -13,6 +13,8 @@ export type ModoDaPublicacao =
   | {
       readonly tipo: 'previsto';
       readonly item: ProdutoPrevistoDto;
+      /** A fase do item, ou a que contém a etapa dele: é por ela que os arquivos são enviados. */
+      readonly faseId: string;
       /** A política do certame a confirmar; `null` quando o item não é resultado. */
       readonly politica: PoliticaParaConfirmar | null;
       /** O ato que a publicação corrige; `null` na primeira publicação do item. */
@@ -23,6 +25,11 @@ export type ModoDaPublicacao =
 export function atoDaCorrecao(modo: ModoDaPublicacao | null): AtoDoProcessoDto | null {
   if (modo?.tipo === 'correcao') return modo.ato;
   return modo?.tipo === 'previsto' ? modo.corrigido : null;
+}
+
+/** A fase do ato; `null` no ato sem fase, cujos arquivos vão pela rota do processo. */
+export function faseDo(modo: ModoDaPublicacao | null): string | null {
+  return modo?.tipo === 'previsto' ? modo.faseId : null;
 }
 
 /** O item do edital que se publica; `null` fora do modo dos itens previstos. */

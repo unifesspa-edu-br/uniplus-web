@@ -31,7 +31,7 @@ function naturezaDaCorrecao(codigo: 'RETIFICACAO' | 'ERRATA'): NaturezaDaCorreca
 })
 export class AtosDoProcessoComponent {
   readonly atos = input.required<readonly AtoDoProcessoDto[]>();
-  readonly podeAbrir = input.required<boolean>();
+  readonly podeAbrir = input.required<(documentoId: string) => boolean>();
   /** Os atos que a tela oferece para corrigir. */
   readonly corrigiveis = input<readonly AtoDoProcessoDto[]>([]);
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
@@ -70,6 +70,12 @@ export class AtosDoProcessoComponent {
 
   /** O documento que o aviso da linha abre; sem ele, o aviso é só texto. */
   protected documentoDoAto(id: string) {
-    return this.podeAbrir() ? this.porId().get(id)?.documentoPrincipal : undefined;
+    const documento = this.porId().get(id)?.documentoPrincipal;
+    return documento && this.podeAbrir()(documento.documentoAPublicarId) ? documento : undefined;
+  }
+
+  /** O ato que ainda não está na lista tem o documento em processamento; o que está, não abre. */
+  protected textoSemBotao(id: string, aviso: { aviso: string; semDocumento: string }): string {
+    return this.porId().has(id) ? aviso.aviso : aviso.semDocumento;
   }
 }

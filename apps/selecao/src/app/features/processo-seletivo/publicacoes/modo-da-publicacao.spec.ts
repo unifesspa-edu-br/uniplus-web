@@ -19,6 +19,7 @@ const AVULSO: ModoDaPublicacao = { tipo: 'avulso' };
 const CORRECAO: ModoDaPublicacao = { tipo: 'correcao', ato: ATO };
 const PRIMEIRA_DO_ITEM: ModoDaPublicacao = {
   tipo: 'previsto',
+  faseId: 'fase-1',
   item: ITEM,
   politica: POLITICA,
   corrigido: null,

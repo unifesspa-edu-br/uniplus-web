@@ -38,6 +38,7 @@ export type LeituraDasPublicacoes = 'produtos-previstos' | 'atos';
  * constar como publicado nas leituras seguintes.
  */
 export class PublicacoesSimuladas {
+  readonly envios = new EnvioDeAnexosMockado();
   /** O corpo de cada pedido de publicação recebido. */
   readonly pedidos: unknown[] = [];
   semDocumentos = false;
@@ -49,7 +50,7 @@ export class PublicacoesSimuladas {
     await isolarDaApi(page);
     await this.simularCatalogos(page);
     await mockarProcesso(page, { status: 'publicado' });
-    await new EnvioDeAnexosMockado().instalar(page);
+    await this.envios.instalar(page);
     await this.simularLeituras(page);
     await page.route(ROTA_DA_PUBLICACAO, (route) => this.publicar(route));
     // Depois dos catálogos, para nenhuma simulação deles trocar as permissões do cenário.

@@ -37,6 +37,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
 
   const publicarResultado: ModoDaPublicacao = {
     tipo: 'previsto',
+    faseId: 'fase-1',
     item: item(),
     politica: POLITICA,
     corrigido: null,
@@ -105,6 +106,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
   it('não mostra a política nem a pede quando o item não é resultado', async () => {
     await preparar({
       tipo: 'previsto',
+      faseId: 'fase-1',
       item: item({ papel: null }),
       politica: null,
       corrigido: null,

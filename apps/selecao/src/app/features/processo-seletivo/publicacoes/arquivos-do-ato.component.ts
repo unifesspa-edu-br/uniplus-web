@@ -24,7 +24,7 @@ export class ArquivosDoAtoComponent {
   protected readonly prefixo = `arquivos-do-ato-${proximoPrefixo++}`;
 
   readonly ato = input.required<AtoDoProcessoDto>();
-  readonly podeAbrir = input.required<boolean>();
+  readonly podeAbrir = input.required<(documentoId: string) => boolean>();
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = input<string | null>(null);
 

@@ -2,12 +2,21 @@ import { computed, signal } from '@angular/core';
 import {
   acompanharVerificacao,
   isApiOk,
+  type ApiResult,
   type ProblemDetails,
   type SignedUploadClient,
 } from '@uniplus/shared-core/http';
-import type { ArquivoEmEnvio } from '@uniplus/shared-ui/components';
+import {
+  SOMENTE_AS_MENSAGENS_DA_API,
+  recusaVista,
+  type ArquivoEmEnvio,
+  type RecusaDoCampo,
+} from '@uniplus/shared-ui/components';
 
-import type { RotasDoEnvio } from '../wizard/shared/rotas-do-envio';
+import {
+  CODIGO_DE_DOCUMENTO_INEXISTENTE,
+  type RotasDoEnvio,
+} from '../wizard/shared/rotas-do-envio';
 import { comSituacaoConsultada } from '../wizard/shared/situacao-do-documento-a-publicar';
 import type { AnexoConfirmado } from './pedido-do-ato';
 import {
@@ -16,6 +25,9 @@ import {
   type EstadoDoEnvio,
 } from '../wizard/shared/envio-de-arquivo';
 
+const REMOCAO_SEM_RESPOSTA =
+  'Não foi possível confirmar se o arquivo foi removido. Remova de novo.';
+
 /** Um arquivo da lista do formulário: o escolhido, onde o envio parou e o nome do download. */
 export interface ArquivoDoAto extends EstadoDoEnvio {
   readonly id: string;
@@ -23,6 +35,13 @@ export interface ArquivoDoAto extends EstadoDoEnvio {
   readonly nomeArquivo: string;
   /** O nome com que a pessoa recebe o arquivo no download; só os anexos o editam. */
   readonly nome: string;
+  /**
+   * A remoção no servidor corre ou ficou sem resposta. Enquanto isso o arquivo pode já não existir,
+   * e não compõe o ato.
+   */
+  readonly remocao?: 'em-curso' | 'sem-resposta';
+  /** Por que o servidor não removeu o arquivo. */
+  readonly recusa?: RecusaDoCampo;
 }
 
 export interface DependenciasDosEnvios {
@@ -57,7 +76,7 @@ export class EnviosDeArquivos {
   readonly arquivos = signal<readonly ArquivoDoAto[]>([]);
   /** Os arquivos que o servidor já selou, na forma da lista: com o nome que a pessoa pode editar. */
   readonly selados = computed(() =>
-    this.arquivos().filter((arquivo) => arquivo.fase === 'confirmado'),
+    this.arquivos().filter((arquivo) => arquivo.fase === 'confirmado' && !arquivo.remocao),
   );
   /** Os arquivos selados na forma que compõe o ato: só eles podem ser publicados. */
   readonly confirmados = computed<readonly AnexoConfirmado[]>(() =>
@@ -78,8 +97,10 @@ export class EnviosDeArquivos {
       fase: arquivo.fase,
       progresso: arquivo.progress,
       mensagem: arquivo.mensagem,
+      recusa: arquivo.recusa,
       podeTentarDeNovo: !this.estaTravada() && this.podeRetomar(arquivo),
-      podeRetirar: !this.estaTravada() && !estaEmAndamento(arquivo),
+      podeRetirar:
+        !this.estaTravada() && !estaEmAndamento(arquivo) && arquivo.remocao !== 'em-curso',
     })),
   );
 
@@ -135,11 +156,58 @@ export class EnviosDeArquivos {
     await this.fila;
   }
 
-  /** Só sai da lista o que não está em envio; o documento já confirmado fica no servidor sem uso. */
+  /** Só sai o que não está em envio. Onde a rota apaga no servidor, só sai depois de apagado. */
   retirar(id: string): void {
     const arquivo = this.arquivoDe(id);
     if (this.estaTravada() || arquivo === undefined || estaEmAndamento(arquivo)) return;
+    if (arquivo.remocao === 'em-curso') return;
 
+    const rotas = this.dependencias.rotas();
+    const apagar = rotas?.remover?.bind(rotas);
+    const noServidor = arquivo.documentoAPublicarId;
+    if (apagar && noServidor !== undefined) {
+      void this.apagarNoServidor(arquivo, () => apagar(noServidor));
+    } else {
+      this.tirarDaLista(id);
+    }
+  }
+
+  private async apagarNoServidor(
+    { id, remocao }: ArquivoDoAto,
+    apagar: () => Promise<ApiResult<void>>,
+  ): Promise<void> {
+    const geracao = this.geracao;
+    this.alterar(id, (arquivo) => ({ ...arquivo, remocao: 'em-curso', recusa: undefined }));
+    this.dependencias.aoEditar();
+    const resposta = await apagar();
+    if (geracao !== this.geracao) return;
+    if (isApiOk(resposta) || resposta.problem.code === CODIGO_DE_DOCUMENTO_INEXISTENTE) {
+      this.tirarDaLista(id);
+    } else {
+      this.manterRecusado(id, resposta.problem, remocao === 'sem-resposta');
+    }
+  }
+
+  /**
+   * Só a recusa (4xx) diz que o arquivo continua no servidor. Sem resposta, com erro do servidor
+   * ou com o tempo do pedido esgotado (408), ele pode ter sido apagado, e a recusa de uma
+   * tentativa seguinte não desfaz essa dúvida.
+   */
+  private manterRecusado(id: string, problema: ProblemDetails, jaSemResposta: boolean): void {
+    const recusado = problema.status >= 400 && problema.status < 500 && problema.status !== 408;
+    const [causa] = recusaVista(
+      { problema, incerta: false },
+      {},
+      SOMENTE_AS_MENSAGENS_DA_API,
+    ).gerais;
+    this.alterar(id, (arquivo) => ({
+      ...arquivo,
+      remocao: recusado && !jaSemResposta ? undefined : 'sem-resposta',
+      recusa: recusado ? causa : { ...causa, mensagem: REMOCAO_SEM_RESPOSTA },
+    }));
+  }
+
+  private tirarDaLista(id: string): void {
     this.memoria.delete(id);
     this.arquivos.update((atuais) => atuais.filter((item) => item.id !== id));
     this.dependencias.aoEditar();
@@ -173,6 +241,7 @@ export class EnviosDeArquivos {
   private podeRetomar(arquivo: ArquivoDoAto): boolean {
     return (
       arquivo.fase === 'erro' &&
+      !arquivo.remocao &&
       this.dependencias.rotas() !== null &&
       (this.memoria.has(arquivo.id) || soFaltaConfirmar(arquivo))
     );
@@ -205,7 +274,8 @@ export class EnviosDeArquivos {
 
   private async executar(id: string): Promise<void> {
     const envio = this.memoria.get(id);
-    if (envio === undefined) return;
+    // A nova tentativa que esperava na fila não corre sobre um arquivo que está sendo apagado.
+    if (envio === undefined || this.arquivoDe(id)?.remocao) return;
 
     await envio.executar({
       estado: () => this.arquivoDe(id),

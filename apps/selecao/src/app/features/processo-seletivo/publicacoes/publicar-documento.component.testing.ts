@@ -21,7 +21,9 @@ const BASE = 'http://localhost:5000';
 const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
 const ROTA_PROCESSO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 export const ROTA_ATOS = `${ROTA_PROCESSO}/atos`;
-const ROTA_DOCUMENTOS = `${ROTA_PROCESSO}/documentos-a-publicar`;
+export const ROTA_DOCUMENTOS = `${ROTA_PROCESSO}/documentos-a-publicar`;
+/** Por onde vão os arquivos do item de uma fase. */
+export const ROTA_DOCUMENTOS_DA_FASE = `${ROTA_PROCESSO}/fases/fase-1/documentos-a-publicar`;
 export const DOCUMENTO_PRINCIPAL = '01960000-0000-7000-0000-0000000005d1';
 export const DOCUMENTO_ANEXO = '01960000-0000-7000-0000-0000000005d2';
 export const ATO_AVISO = '01960000-0000-7000-0000-0000000005e1';
@@ -145,6 +147,8 @@ export class TelaDePublicarDocumento {
   fixture!: ComponentFixture<PublicarDocumentoComponent>;
   host!: HTMLElement;
   publicados = 0;
+  /** A rota dos arquivos, que o modo aberto decide: a da fase no item, a do processo no resto. */
+  rotaDosDocumentos = ROTA_DOCUMENTOS;
 
   constructor(interceptores: HttpInterceptorFn[] = [apiResultInterceptor]) {
     TestBed.configureTestingModule({
@@ -159,6 +163,7 @@ export class TelaDePublicarDocumento {
   }
 
   async abrir(modo: ModoDaPublicacao): Promise<void> {
+    this.rotaDosDocumentos = modo.tipo === 'previsto' ? ROTA_DOCUMENTOS_DA_FASE : ROTA_DOCUMENTOS;
     this.fixture = TestBed.createComponent(PublicarDocumentoComponent);
     this.host = this.fixture.nativeElement as HTMLElement;
     this.fixture.componentInstance.publicado.subscribe(() => (this.publicados += 1));
@@ -180,9 +185,10 @@ export class TelaDePublicarDocumento {
   }
 
   private responderInicioDoEnvio(nome: string, documentoId: string, tipoDeMidia: string): void {
-    const inicio = this.controller.expectOne(ROTA_DOCUMENTOS);
+    const inicio = this.controller.expectOne(this.rotaDosDocumentos);
+    const daFase = this.rotaDosDocumentos.includes('/fases/');
     expect(inicio.request.body).toEqual({
-      finalidade: 'DOCUMENTO_DE_ATO',
+      ...(daFase ? {} : { finalidade: 'DOCUMENTO_DE_ATO' }),
       nomeArquivo: nome,
       tipoDeMidia,
     });
@@ -196,7 +202,7 @@ export class TelaDePublicarDocumento {
     await tick();
     await verificacaoTermina(
       this.controller,
-      this.controller.expectOne(`${ROTA_DOCUMENTOS}/${documentoId}/confirmacao`),
+      this.controller.expectOne(`${this.rotaDosDocumentos}/${documentoId}/confirmacao`),
       documentoConfirmado(documentoId, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
     );
     await tick();
@@ -214,6 +220,30 @@ export class TelaDePublicarDocumento {
     this.responderInicioDoEnvio(nome, documentoId, tipoDeMidia);
     await tick();
     await this.selarEnvio(documentoId);
+    this.fixture.detectChanges();
+  }
+
+  /** Leva o envio até o endereço e derruba a remessa dos bytes, como uma queda de rede. */
+  async enviarComQueda(campo: string, nome: string, documentoId: string): Promise<void> {
+    this.escolherArquivo(campo, nome);
+    await tick();
+    this.responderInicioDoEnvio(nome, documentoId, 'application/pdf');
+    await tick();
+    this.controller.expectOne(urlDoUpload(documentoId)).error(new ProgressEvent('error'));
+    await tick();
+    this.fixture.detectChanges();
+  }
+
+  /** Escolhe o arquivo e responde à iniciação do envio com a recusa. */
+  async iniciarERecusar(
+    campo: string,
+    nome: string,
+    recusa: ReturnType<typeof problema>,
+  ): Promise<void> {
+    this.escolherArquivo(campo, nome);
+    await tick();
+    this.controller.expectOne(this.rotaDosDocumentos).flush(recusa.body, recusa.opts);
+    await tick();
     this.fixture.detectChanges();
   }
 

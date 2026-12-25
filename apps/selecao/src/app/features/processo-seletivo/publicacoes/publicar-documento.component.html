@@ -221,13 +221,23 @@
         [maxFiles]="1"
         [disabled]="publicando()"
         [itens]="principal.itens()"
+        [permitirBaixar]="faseDoAto() !== null"
+        (itemBaixado)="abrirEnviado(principal, $event)"
         (arquivosEscolhidos)="principal.escolher($event)"
         (itemRetirado)="principal.retirar($event)"
         (tentarDeNovo)="principal.retomar($event)"
       />
     </section>
 
-    <sel-anexos-da-publicacao [envios]="anexos" [desabilitado]="publicando()" />
+    <sel-anexos-da-publicacao
+      [envios]="anexos"
+      [desabilitado]="publicando()"
+      [permitirBaixar]="faseDoAto() !== null"
+      (itemBaixado)="abrirEnviado(anexos, $event)"
+    />
+    @if (abertura.erro(); as erro) {
+      <ui-alert variant="danger" heading="Não foi possível abrir o documento">{{ erro }}</ui-alert>
+    }
 
     @if (politica(); as politicaDoCertame) {
       <sel-politica-de-divulgacao

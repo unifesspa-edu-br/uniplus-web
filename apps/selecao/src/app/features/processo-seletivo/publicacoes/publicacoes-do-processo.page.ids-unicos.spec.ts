@@ -37,7 +37,7 @@ async function enviarArquivo(
   pagina.fixture.detectChanges();
 }
 
-const rotaDosDocumentos = `http://localhost:5000/api/selecao/processos-seletivos/${PROCESSO_ID}/documentos-a-publicar`;
+const rotaDosDocumentos = `http://localhost:5000/api/selecao/processos-seletivos/${PROCESSO_ID}/fases/f1/documentos-a-publicar`;
 
 async function responderEnvio(pagina: PaginaDePublicacoes, identificador: string): Promise<void> {
   const endereco = `http://localhost:9000/uniplus-selecao/atos/${identificador}?X-Amz-Signature=a`;
