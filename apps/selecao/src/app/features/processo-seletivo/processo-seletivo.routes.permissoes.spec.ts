@@ -5,6 +5,10 @@ import { AuthService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { appRoutes } from '../../app.routes';
+// O que as rotas permitidas carregam sob demanda entra já na coleta: sem isso, o primeiro caso paga a
+// compilação desse código dentro do próprio prazo e estoura em máquina ocupada ou sem cache.
+import './processo-seletivo.routes';
+import './publicacoes/publicacoes-do-processo.page';
 
 const permissoes = signal<readonly string[]>([]);
 const permissoesStub = {
