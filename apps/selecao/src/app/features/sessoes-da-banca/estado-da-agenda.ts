@@ -1,4 +1,12 @@
-import { Injectable, computed, effect, inject, linkedSignal, untracked } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -79,7 +87,9 @@ export class EstadoDaAgenda {
     source: this.local,
     computation: () => VERIFICANDO,
   });
-  readonly banca = computed(() => this.designacao().banca);
+  /** As bancas que uma recusa mostrou encerradas: o encerramento não se desfaz. */
+  private readonly encerradasNaRecusa = signal<ReadonlySet<string>>(new Set());
+  readonly banca = computed(() => this.bancaDesignada());
   private readonly localPermitido = computed(() =>
     this.designacao().acesso === 'permitido' ? this.local() : null,
   );
@@ -148,6 +158,12 @@ export class EstadoDaAgenda {
     void this.lerDesignacao(this.local());
   }
 
+  /** A API recusou pelo encerramento: a tela passa a só consulta sem esperar outra leitura. */
+  encerrar(): void {
+    const id = this.banca()?.bancaId;
+    if (id) this.encerradasNaRecusa.update((ids) => new Set(ids).add(id));
+  }
+
   recarregarResumo(): boolean {
     return this.leituraDoResumo.reload();
   }
@@ -155,6 +171,12 @@ export class EstadoDaAgenda {
   /** Depois de uma recusa: a leitura em curso pode ter partido antes dela e não serve. */
   relerResumo(): void {
     this.leituraDoResumo.reler();
+  }
+
+  private bancaDesignada(): BancaComSessoesDto | null {
+    const { banca } = this.designacao();
+    if (!banca || !this.encerradasNaRecusa().has(banca.bancaId)) return banca;
+    return { ...banca, podeAgendar: false, encerrada: true };
   }
 
   private escopoDaLista(): string | null {

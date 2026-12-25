@@ -32,7 +32,11 @@
   heading="Você não pode ver as sessões desta banca"
   description="Quem tem inscrição no processo seletivo não atua nas bancas dele."
 />
-} @case ('permitido') { @if (comandos.avisoDeMudanca(); as aviso) {
+} @case ('permitido') { @if (estado.banca()?.encerrada) {
+<ui-alert variant="info" heading="Banca encerrada">
+  As sessões continuam disponíveis para consulta.
+</ui-alert>
+} @if (comandos.avisoDeMudanca(); as aviso) {
 <ui-alert variant="warning" [heading]="aviso.titulo" tabindex="-1" data-mudou>
   {{ aviso.texto }}
 </ui-alert>

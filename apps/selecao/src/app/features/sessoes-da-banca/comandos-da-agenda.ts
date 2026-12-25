@@ -15,7 +15,11 @@ import type { ValoresDaSessao } from './campos-da-sessao';
 import { EnviosDaAgenda } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
-import { listasDesatualizadas, outraPessoaMudouASessao } from './recusas-da-agenda';
+import {
+  listasDesatualizadas,
+  outraPessoaMudouASessao,
+  textoDaBancaEncerrada,
+} from './recusas-da-agenda';
 
 export type ComandoDaAgenda =
   | { readonly tipo: 'agendar' }
@@ -115,7 +119,10 @@ export class ComandosDaAgenda {
 
   /** Relê o que a recusa mostrou desatualizado e fecha o diálogo que já não vale. */
   acompanharRecusa(recusa: RecusaDoComando | null): void {
-    if (outraPessoaMudouASessao(recusa)) {
+    const encerrada = textoDaBancaEncerrada(recusa);
+    if (encerrada !== null) {
+      this.acompanharEncerramento(encerrada);
+    } else if (outraPessoaMudouASessao(recusa)) {
       this.fecharERecomecar();
       this.avisoDeMudanca.set({ ...OUTRA_PESSOA_MUDOU });
     } else if (listasDesatualizadas(recusa)) {
@@ -123,6 +130,16 @@ export class ComandosDaAgenda {
       this.estado.reler();
       this.estado.relerResumo();
     }
+  }
+
+  /** A lista de quem não tem sessão não é pedida de novo: a banca encerrada não agenda. */
+  private acompanharEncerramento(texto: string): void {
+    this.devolverOFoco.set(false);
+    this.fechar();
+    this.marcacao.limpar();
+    this.estado.lista.reler();
+    this.estado.encerrar();
+    this.avisoDeMudanca.set({ titulo: 'O seu pedido não foi salvo', texto });
   }
 
   private fecharERecomecar(): void {
