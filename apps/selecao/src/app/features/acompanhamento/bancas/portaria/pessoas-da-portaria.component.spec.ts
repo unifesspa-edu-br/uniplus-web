@@ -146,6 +146,18 @@ describe('PessoasDaPortariaComponent', () => {
     expect(textoDe(fixture)).toContain('Mensagem da API');
   });
 
+  it('relê a portaria quando a pessoa mudou durante a retirada', async () => {
+    await montar();
+    await clicar(fixture, 'Retirar');
+    await agir('Retirar da portaria', 'sel-retirar-pessoa-dialog');
+
+    recusar(http.expectOne(ROTA_DA_PESSOA), 409, ['uniplus.concorrencia.conflito']);
+    await new Promise((resolver) => setTimeout(resolver, 0));
+
+    await responderDetalhe();
+    expect(fixture.nativeElement.querySelector('sel-retirar-pessoa-dialog')).not.toBeNull();
+  });
+
   it('abre o termo verificado em nova aba para quem consulta documento sensível', async () => {
     concedidas = [...concedidas, PERMISSAO.selecao.documentosSensiveisConsultar];
     const aba = { opener: null, location: { href: '' }, close: vi.fn() };

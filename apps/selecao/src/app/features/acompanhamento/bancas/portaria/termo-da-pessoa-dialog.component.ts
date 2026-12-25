@@ -30,7 +30,7 @@ import {
 import { EnviosDasBancas } from '../envios-das-bancas';
 import { TEXTO_DA_RESPOSTA_INCERTA, TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
 import { CampoDoTermoComponent } from './campo-do-termo.component';
-import { recusouCom } from './inclusao-da-pessoa';
+import { pedeReleitura, recusouCom } from './inclusao-da-pessoa';
 import type { RetidoDoTermo } from './pedidos-da-portaria';
 import { termoAssinado } from './termo-assinado';
 import { RECUSAS_DA_PORTARIA } from './textos-da-portaria';
@@ -121,7 +121,7 @@ export class TermoDaPessoaDialogComponent {
   private tratarRecusa(): void {
     const recusa = this.envio().recusa();
     if (recusouCom(recusa, 'termo_invalido')) this.termo.esquecerEnvio();
-    if (recusa?.incerta) this.atualizar.emit();
+    if (pedeReleitura(recusa)) this.atualizar.emit();
     this.focarARecusa();
   }
 

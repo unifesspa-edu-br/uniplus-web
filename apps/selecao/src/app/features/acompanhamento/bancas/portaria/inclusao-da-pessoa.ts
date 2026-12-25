@@ -20,3 +20,11 @@ export function recusouCom(recusa: RecusaDoComando | null, sufixo: string): bool
   const codigos = [problema?.code, ...(problema?.errors ?? []).map(({ code }) => code)];
   return codigos.some((codigo) => codigo?.endsWith(`.${sufixo}`) ?? false);
 }
+
+/**
+ * A portaria pode não ser mais a lida: o envio ficou sem resposta, ou a pessoa passou a constar
+ * por outra análise durante o pedido.
+ */
+export function pedeReleitura(recusa: RecusaDoComando | null): boolean {
+  return (recusa?.incerta ?? false) || recusouCom(recusa, 'conflito');
+}

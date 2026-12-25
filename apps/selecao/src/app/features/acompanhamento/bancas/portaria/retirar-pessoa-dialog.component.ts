@@ -27,6 +27,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { EnviosDasBancas } from '../envios-das-bancas';
+import { pedeReleitura } from './inclusao-da-pessoa';
 import { TEXTO_DA_RESPOSTA_INCERTA } from '../recusas-da-composicao';
 import type { RetidoDaRetirada } from './pedidos-da-portaria';
 import { RECUSAS_DA_PORTARIA } from './textos-da-portaria';
@@ -103,7 +104,7 @@ export class RetirarPessoaDialogComponent {
   }
 
   private tratarRecusa(): void {
-    if (this.envio().incerta()) this.atualizar.emit();
+    if (pedeReleitura(this.envio().recusa())) this.atualizar.emit();
     levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
