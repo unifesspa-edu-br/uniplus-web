@@ -51,6 +51,8 @@ export class TextareaComponent implements ControlValueAccessor {
   readonly errorMessage = input<string>('');
   readonly invalid = input<boolean>(false);
   readonly isRequired = input<boolean>(false);
+  /** Id de um aviso externo ao campo; é o primeiro da descrição do campo, antes de dica e erro. */
+  readonly descritoPor = input<string | null>(null);
 
   protected readonly value = signal('');
   protected readonly disabled = signal(false);
@@ -85,6 +87,7 @@ export class TextareaComponent implements ControlValueAccessor {
 
   protected describedBy(): string | null {
     return idsDeDescricao(
+      this.descritoPor(),
       this.hint() ? this.hintId : null,
       this.errorMessage() ? this.errorId : null,
     );
