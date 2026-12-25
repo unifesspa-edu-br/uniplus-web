@@ -141,6 +141,7 @@ export * from './composicao-das-bancas.contrato';
 export { ModoDeDistribuicaoApi } from './modo-de-distribuicao.api';
 export * from './modo-de-distribuicao.contrato';
 export { analisesComBancasRequest } from './modo-de-distribuicao.request';
+export * from './analises-com-bancas-do-processo';
 export {
   FormaDeAtribuicaoAosAvaliadores,
   FormaDeAberturaDoRecurso,
