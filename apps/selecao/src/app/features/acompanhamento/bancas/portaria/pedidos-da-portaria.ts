@@ -26,6 +26,12 @@ export interface RetidoDaRetirada {
   readonly nome: string;
 }
 
+/** A correção enviada, com a revisão lida: a repetição manda as duas como foram. */
+export interface RetidoDaCorrecao {
+  readonly dados: PedidoDePortaria;
+  readonly revisao: string;
+}
+
 export class PedidosDaPessoa {
   readonly retirada = new PedidoIncerto(({ nome }: RetidoDaRetirada) => nome);
   readonly termo = new PedidoIncerto(({ nome }: RetidoDoTermo) => nome);
@@ -48,6 +54,9 @@ export class PedidosDasPortarias {
 
 export class PedidosDaPortaria {
   readonly inclusao = new PedidoIncerto(({ nome }: RetidoDaPessoa) => nome);
+  readonly correcao = new PedidoIncerto(
+    ({ dados }: RetidoDaCorrecao) => `portaria ${dados.numero}`,
+  );
   private readonly pessoas = new Map<string, PedidosDaPessoa>();
 
   daPessoa(pessoaId: string): PedidosDaPessoa {
@@ -58,6 +67,7 @@ export class PedidosDaPortaria {
 
   descartar(): void {
     this.inclusao.descartar();
+    this.correcao.descartar();
     this.pessoas.forEach((pedidos) => pedidos.descartar());
   }
 }

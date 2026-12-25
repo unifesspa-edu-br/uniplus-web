@@ -5,7 +5,7 @@ import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { FASE, PROCESSO } from '../bancas.testing';
-import { assentar, provedoresDaBanca, textoDe } from '../dialogos.testing';
+import { assentar, clicar, provedoresDaBanca, textoDe } from '../dialogos.testing';
 import {
   PORTARIA,
   ROTA_DAS_PORTARIAS,
@@ -79,5 +79,18 @@ describe('PortariasDoProcessoComponent', () => {
     await montar();
 
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+
+  it('abre a correção da portaria escolhida, já lida do servidor', async () => {
+    await montar();
+
+    await clicar(fixture, 'Corrigir');
+
+    http
+      .expectOne(ROTA_DA_PORTARIA)
+      .flush({ ...PORTARIA, pessoas: [] }, { headers: { ETag: '"1"' } });
+    http.match(() => true).forEach((pedido) => pedido.flush({ analises: [] }));
+    await assentar(fixture);
+    expect(textoDe(fixture)).toContain('Corrigir a portaria 12/2027');
   });
 });

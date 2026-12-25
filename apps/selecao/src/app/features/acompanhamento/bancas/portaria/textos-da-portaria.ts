@@ -8,6 +8,12 @@ export const RECUSAS_DA_PORTARIA: TabelaDeRecusas = {
 export const FALTA_O_NUMERO = 'Informe o número da portaria, com até 60 caracteres.';
 export const FALTA_A_DATA = 'Informe a data da portaria, que não pode ser futura.';
 export const FALTAM_AS_ANALISES = 'Marque ao menos uma análise.';
+export const NUMERO_E_DATA_FIXOS =
+  'Uma banca já foi confirmada com esta portaria: o número e a data não mudam mais.';
+export const NUMERO_FIXO_E_DATA_FALTANDO =
+  'Uma banca já foi confirmada com esta portaria: o número não muda mais. Para gravar, preencha a data, que ainda não está registrada.';
+export const DATA_FALTANDO = 'Esta portaria não tem data registrada: preencha a data para gravar.';
+export const ANALISES_QUE_NAO_MUDAM = 'Análises que a sua unidade não altera';
 export const SEM_ANALISE_PARA_PORTARIA =
   'Não há análise deste processo em que a sua unidade possa cadastrar portaria.';
 

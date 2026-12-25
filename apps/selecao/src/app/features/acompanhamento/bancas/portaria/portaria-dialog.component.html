@@ -1,89 +1,120 @@
 <ui-dialog
   #dialogo
   [(visible)]="aberto"
-  heading="Cadastrar portaria"
+  [heading]="titulo()"
   [operacaoEmCurso]="envio().enviando() ? 'Aguarde a gravação da portaria terminar.' : null"
 >
   <div [id]="idDoCorpo">
     <ui-recusa-no-dialogo
       [recusa]="recusa()"
       [textoIncerto]="textoIncerto"
-      [complemento]="pedido().aviso()"
+      [complemento]="complemento()"
     />
     @if (envio().incerta()) {
       <p class="field__hint">{{ textoSemResposta }}</p>
     }
-    <fieldset class="portarias" [disabled]="envio().enviando() || envio().incerta()">
-      <legend class="sr-only">Dados da portaria</legend>
-      @let erroNumero = erroDoNumero();
-      <label class="field" [class.is-error]="erroNumero !== ''">
-        <span class="field__label is-required">Número da portaria</span>
-        <input
-          type="text"
-          class="input"
-          maxlength="60"
-          aria-required="true"
-          [formControl]="formulario.controls.numero"
-          [attr.aria-invalid]="erroNumero !== '' ? 'true' : null"
-          [attr.aria-describedby]="erroNumero !== '' ? idDoCorpo + '-numero' : null"
-        />
-        @if (erroNumero !== '') {
-          <span class="field__error" [id]="idDoCorpo + '-numero'">{{ erroNumero }}</span>
+    @if (leitura() === 'lendo') {
+      <p role="status">
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        Carregando a portaria…
+      </p>
+    } @else if (leitura() === 'falhou') {
+      <p role="alert">Não foi possível carregar a portaria.</p>
+      <button type="button" class="btn btn--secondary portarias__acao" (click)="lerPortaria()">
+        Tentar de novo
+      </button>
+    } @else {
+      <fieldset class="portarias" [disabled]="envio().enviando() || envio().incerta()">
+        <legend class="sr-only">Dados da portaria</legend>
+        @if (avisoDosCampos() !== '') {
+          <p class="field__hint" [id]="idDoCorpo + '-aviso'">{{ avisoDosCampos() }}</p>
         }
-      </label>
-      @let erroData = erroDaData();
-      <label class="field" [class.is-error]="erroData !== ''">
-        <span class="field__label is-required">Data da portaria</span>
-        <input
-          type="date"
-          class="input"
-          aria-required="true"
-          [max]="hoje"
-          [formControl]="formulario.controls.data"
-          [attr.aria-invalid]="erroData !== '' ? 'true' : null"
-          [attr.aria-describedby]="erroData !== '' ? idDoCorpo + '-data' : null"
-        />
-        @if (erroData !== '') {
-          <span class="field__error" [id]="idDoCorpo + '-data'">{{ erroData }}</span>
-        }
-      </label>
-      @let erroAnalises = erroDasAnalises();
-      @let lidas = analises();
-      <fieldset
-        class="portarias"
-        [attr.aria-describedby]="erroAnalises !== '' ? idDoCorpo + '-analises' : null"
-      >
-        <legend>Análises da portaria</legend>
-        @if (lidas === 'lendo') {
-          <p role="status">
-            <ui-spinner spinnerSize="sm" [decorativo]="true" />
-            Carregando as análises…
-          </p>
-        } @else if (lidas === 'falhou') {
-          <p role="alert">Não foi possível carregar as análises.</p>
-          <button type="button" class="btn btn--secondary portarias__acao" (click)="lerAnalises()">
-            Tentar de novo
-          </button>
-        } @else {
-          @for (analise of lidas; track analise.analiseId) {
-            <label class="checkbox">
-              <input
-                type="checkbox"
-                [checked]="marcadas().has(analise.analiseId)"
-                (change)="marcar(analise.analiseId)"
-              />
-              <span class="checkbox__box" aria-hidden="true"></span>
-              {{ analise.titulo }}
-            </label>
-          } @empty {
-            <p>{{ textoSemAnalise }}</p>
+        @let erroNumero = erroDoNumero();
+        <label class="field" [class.is-error]="erroNumero !== ''">
+          <span class="field__label is-required">Número da portaria</span>
+          <input
+            type="text"
+            class="input"
+            maxlength="60"
+            aria-required="true"
+            [readonly]="numeroFixo()"
+            [formControl]="formulario.controls.numero"
+            [attr.aria-invalid]="erroNumero !== '' ? 'true' : null"
+            [attr.aria-describedby]="
+              descritoPor('numero', erroNumero !== '', avisoDosCampos() !== '')
+            "
+          />
+          @if (erroNumero !== '') {
+            <span class="field__error" [id]="idDoCorpo + '-numero'">{{ erroNumero }}</span>
           }
-        }
-        @if (erroAnalises !== '') {
-          <span class="field__error" [id]="idDoCorpo + '-analises'">{{ erroAnalises }}</span>
-        }
+        </label>
+        @let erroData = erroDaData();
+        <label class="field" [class.is-error]="erroData !== ''">
+          <span class="field__label is-required">Data da portaria</span>
+          <input
+            type="date"
+            class="input"
+            aria-required="true"
+            [max]="hoje"
+            [readonly]="dataFixa()"
+            [formControl]="formulario.controls.data"
+            [attr.aria-invalid]="erroData !== '' ? 'true' : null"
+            [attr.aria-describedby]="descritoPor('data', erroData !== '', avisoDosCampos() !== '')"
+          />
+          @if (erroData !== '') {
+            <span class="field__error" [id]="idDoCorpo + '-data'">{{ erroData }}</span>
+          }
+        </label>
+        @let erroAnalises = erroDasAnalises();
+        @let lidas = analises();
+        <fieldset
+          class="portarias"
+          [attr.aria-describedby]="erroAnalises !== '' ? idDoCorpo + '-analises' : null"
+        >
+          <legend>Análises da portaria</legend>
+          @if (lidas === 'lendo') {
+            <p role="status">
+              <ui-spinner spinnerSize="sm" [decorativo]="true" />
+              Carregando as análises…
+            </p>
+          } @else if (lidas === 'falhou') {
+            <p role="alert">Não foi possível carregar as análises.</p>
+            <button
+              type="button"
+              class="btn btn--secondary portarias__acao"
+              (click)="lerAnalises()"
+            >
+              Tentar de novo
+            </button>
+          } @else {
+            @for (analise of lidas; track analise.analiseId) {
+              <label class="checkbox">
+                <input
+                  type="checkbox"
+                  [checked]="marcadas().has(analise.analiseId)"
+                  (change)="marcar(analise.analiseId)"
+                />
+                <span class="checkbox__box" aria-hidden="true"></span>
+                {{ analise.titulo }}
+              </label>
+            } @empty {
+              <p>{{ textoSemAnalise }}</p>
+            }
+            @if (fixas().length > 0) {
+              <p>{{ textoDasQueNaoMudam }}:</p>
+              <ul>
+                @for (analise of fixas(); track analise.analiseId) {
+                  <li>{{ analise.nome }}</li>
+                }
+              </ul>
+            }
+          }
+          @if (erroAnalises !== '') {
+            <span class="field__error" [id]="idDoCorpo + '-analises'">{{ erroAnalises }}</span>
+          }
+        </fieldset>
       </fieldset>
-    </fieldset>
+    }
   </div>
   <ng-container uiDialogFooter>
     <button
@@ -94,17 +125,19 @@
     >
       Cancelar
     </button>
-    <button
-      type="button"
-      class="btn btn--primary"
-      [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
-      [attr.aria-busy]="envio().enviando() ? 'true' : null"
-      (click)="confirmar()"
-    >
-      @if (envio().enviando()) {
-        <ui-spinner spinnerSize="sm" [decorativo]="true" />
-      }
-      {{ pedido().retido() ? 'Repetir envio' : 'Cadastrar' }}
-    </button>
+    @if (leitura() === 'lida') {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="envio().enviando() ? dialogo.idDaOperacao : null"
+        [attr.aria-busy]="envio().enviando() ? 'true' : null"
+        (click)="confirmar()"
+      >
+        @if (envio().enviando()) {
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        }
+        {{ acao() }}
+      </button>
+    }
   </ng-container>
 </ui-dialog>
