@@ -43,11 +43,16 @@ describe('FormularioDoCandidatoComponent', () => {
     cenario.clicar(cenario.botao('Acrescentar'));
     expect(cenario.botao('Remover Integrante 1').classList).toContain('btn--quebrar-linha');
     cenario.clicar(cenario.botao('Acrescentar'));
-    expect(cenario.botao('Acrescentar').disabled).toBe(true);
+    const cheio = cenario.botao('Acrescentar');
+    expect(cheio.disabled).toBe(false);
+    expect(cheio.getAttribute('aria-disabled')).toBe('true');
+    const motivo = cheio.getAttribute('aria-describedby');
+    expect(tela.querySelector(`[id="${motivo}"]`)?.textContent?.trim()).toBeTruthy();
+    cenario.clicar(cheio);
     expect(tela.querySelectorAll('.formulario-candidato__ocorrencia')).toHaveLength(2);
 
     cenario.clicar(cenario.botao('Remover Integrante 2'));
-    expect(cenario.botao('Acrescentar').disabled).toBe(false);
+    expect(cenario.botao('Acrescentar').getAttribute('aria-disabled')).toBeNull();
     expect(cenario.simulacoes.at(-1)?.grupos?.['FAMILIA']).toHaveLength(1);
   });
 
