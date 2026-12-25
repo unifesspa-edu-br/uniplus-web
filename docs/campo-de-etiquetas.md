@@ -26,7 +26,7 @@ O valor do controle é a lista dos itens aceitos; a lista vazia é o valor vazio
 ## A regra
 
 1. **Enter ou «;» separam os itens**, inclusive no texto colado. Enter no campo não envia o formulário.
-2. **Não há limite de quantidade.** Os espaços das pontas saem, o item vazio é ignorado e o repetido é recusado. A comparação distingue maiúsculas de minúsculas.
+2. **Não há limite de quantidade.** Os espaços das pontas saem, o item vazio é ignorado e o repetido é recusado. A comparação para a repetição não considera maiúsculas nem acentos; a pontuação conta.
 3. **O campo não usa `maxlength`**, que cortaria o texto colado sem avisar. O item acima do máximo é recusado.
 4. **O texto recusado continua no campo**, com o motivo abaixo dele. Os itens bons de uma mesma colagem entram.
 5. **Ao sair do campo, o texto digitado vira item ou é recusado.** Enquanto há recusa, o controle tem o erro `itensRecusados`.
