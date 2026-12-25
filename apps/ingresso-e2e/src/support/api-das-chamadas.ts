@@ -6,6 +6,7 @@ import type {
   ConvocadosDaPropostaDto,
   PropostaDaChamadaDto,
 } from '@uniplus/shared-data/ingresso';
+import type { SnapshotVigenteDto } from '@uniplus/shared-data/selecao';
 
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
 const FASE_ID = '01960000-0000-7000-0000-0000000005f1';
@@ -25,7 +26,13 @@ const PROCESSO = {
   situacao: { codigo: 'PUBLICADO', rotulo: 'Publicado' },
 };
 
-const VERSAO_PUBLICADA = {
+const VERSAO_PUBLICADA: JsonDaApi<SnapshotVigenteDto> = {
+  snapshotPublicacaoId: '01960000-0000-7000-0000-00000000b001',
+  atoId: '01960000-0000-7000-0000-00000000b002',
+  schemaVersion: '1.0',
+  algoritmoHash: 'SHA-256',
+  hashConfiguracao: 'a'.repeat(64),
+  hashEdital: 'b'.repeat(64),
   configuracao: {
     nome: PROCESSO.nome,
     cronogramaFases: {

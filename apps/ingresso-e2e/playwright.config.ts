@@ -17,7 +17,13 @@ const isCI = !!process.env['CI'];
 const isGithubActions = !!process.env['GITHUB_ACTIONS'];
 const storageStateAdmin = path.resolve(__dirname, STORAGE_STATE_PATH_ADMIN);
 
-const EXCLUDED_FROM_DEFAULT_PROJECTS = /(.*\.aaa\.spec\.ts|auth\.setup\.ts|.*\.flow\.spec\.ts)$/;
+const EXCLUDED_FROM_DEFAULT_PROJECTS = /(.*\.(aaa|backend|flow)\.spec\.ts|auth\.setup\.ts)$/;
+
+/**
+ * Specs `*.backend.spec.ts` exercitam a API e o Keycloak de verdade; o project só existe com
+ * `E2E_BACKEND_REAL=1`, com a pilha da `uniplus-api` no ar.
+ */
+const RODAR_CONTRA_BACKEND_REAL = process.env['E2E_BACKEND_REAL'] === '1';
 
 const AAA_VIEWPORTS = [
   { name: '320', viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
@@ -59,6 +65,7 @@ const preset = nxE2EPreset(__filename, {
 
 export default defineConfig({
   ...preset,
+  workers: RODAR_CONTRA_BACKEND_REAL ? 1 : preset.workers,
   reporter: [
     ...(Array.isArray(preset.reporter) ? preset.reporter : [[preset.reporter ?? 'list'] as const]),
     [path.join(workspaceRoot, 'libs/shared-e2e/src/lib/mascarar-resultados.ts')],
@@ -107,6 +114,16 @@ export default defineConfig({
       dependencies: ['auth-setup'],
       use: { ...devices['Desktop Chrome'], storageState: storageStateAdmin },
     },
+
+    ...(RODAR_CONTRA_BACKEND_REAL
+      ? [
+          {
+            name: 'ingresso-backend-real',
+            testMatch: /.*\.backend\.spec\.ts/,
+            use: { ...devices['Desktop Chrome'] },
+          },
+        ]
+      : []),
 
     ...AAA_PROJECTS,
   ],
