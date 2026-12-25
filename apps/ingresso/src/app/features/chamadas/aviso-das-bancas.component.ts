@@ -14,7 +14,8 @@ import { AlertComponent } from '@uniplus/shared-ui/components';
   templateUrl: './aviso-das-bancas.component.html',
 })
 export class AvisoDasBancasComponent {
-  readonly avisos = input<AvisosSobreAsBancas | undefined>();
+  /** A API manda o campo nulo quando não tem aviso a dar. */
+  readonly avisos = input<AvisosSobreAsBancas | null | undefined>();
   readonly nomesDasEtapas = input<ReadonlyMap<string, string>>(new Map());
 
   protected readonly grupos = computed(() =>

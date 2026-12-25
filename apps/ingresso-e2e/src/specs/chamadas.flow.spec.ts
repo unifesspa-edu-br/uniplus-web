@@ -114,6 +114,9 @@ test.describe('chamadas do Ingresso', () => {
 
     await expect(page.getByRole('heading', { name: 'Totais da 2ª chamada' })).toBeVisible();
     await expect(page.getByRole('rowheader', { name: /Medicina/ })).toBeVisible();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Há análises sem banca' }),
+    ).toContainText('Heteroidentificação, na etapa Entrevista');
     await semViolacoes(page);
 
     const numero = page.getByLabel('Número da chamada');

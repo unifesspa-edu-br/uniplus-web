@@ -26,6 +26,13 @@ const PROCESSO = {
   situacao: { codigo: 'PUBLICADO', rotulo: 'Publicado' },
 };
 
+const ETAPA_ID = '01960000-0000-7000-0000-0000000005e1';
+
+const AVISOS_SOBRE_AS_BANCAS = {
+  analisesSemBancaPrevista: [],
+  analisesSemBancaPronta: [{ etapaId: ETAPA_ID, rotulo: 'Heteroidentificação' }],
+};
+
 const VERSAO_PUBLICADA: JsonDaApi<SnapshotVigenteDto> = {
   snapshotPublicacaoId: '01960000-0000-7000-0000-00000000b001',
   atoId: '01960000-0000-7000-0000-00000000b002',
@@ -48,6 +55,7 @@ const VERSAO_PUBLICADA: JsonDaApi<SnapshotVigenteDto> = {
         },
       ],
     },
+    etapas: [{ id: ETAPA_ID, nome: 'Entrevista' }],
   },
 };
 
@@ -88,6 +96,7 @@ const PROPOSTA: JsonDaApi<PropostaDaChamadaDto> = {
   versaoConfiguracaoId: '01960000-0000-7000-0000-0000000005b1',
   resumoDaProposta: 'resumo-de-teste',
   totalDeConvocados: 30,
+  avisosSobreAsBancas: AVISOS_SOBRE_AS_BANCAS,
   cursos: [
     {
       curso: {

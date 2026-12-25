@@ -30,6 +30,7 @@ import {
   RecusaDoCampoComponent,
   EstadoDaLeituraComponent,
 } from '@uniplus/shared-ui/components';
+import { AvisoDasBancasComponent } from './aviso-das-bancas.component';
 import { consultarProposta } from './consulta-da-proposta';
 import { ConvocadosDaPropostaComponent } from './convocados-da-proposta.component';
 import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
@@ -51,6 +52,7 @@ function novoFormulario() {
     RouterLink,
     ReactiveFormsModule,
     AlertComponent,
+    AvisoDasBancasComponent,
     ConvocadosDaPropostaComponent,
     EmptyStateComponent,
     EstadoDaLeituraComponent,

@@ -11,7 +11,10 @@ const AVISOS: AvisosSobreAsBancas = {
   analisesSemBancaPronta: [{ etapaId: ETAPA, rotulo: 'Heteroidentificação' }],
 };
 
-function mostrar(avisos: AvisosSobreAsBancas | undefined, etapas = new Map<string, string>()) {
+function mostrar(
+  avisos: AvisosSobreAsBancas | null | undefined,
+  etapas = new Map<string, string>(),
+) {
   const fixture = TestBed.createComponent(AvisoDasBancasComponent);
   fixture.componentRef.setInput('avisos', avisos);
   fixture.componentRef.setInput('nomesDasEtapas', etapas);
@@ -39,6 +42,7 @@ describe('o aviso das análises sem banca', () => {
 
   it.each([
     ['sem o campo', undefined],
+    ['com o campo nulo', null],
     ['com as listas vazias', { analisesSemBancaPrevista: [], analisesSemBancaPronta: [] }],
   ])('%s, não mostra nada nem diz que as bancas estão prontas', (_caso, avisos) => {
     const { host } = mostrar(avisos);
