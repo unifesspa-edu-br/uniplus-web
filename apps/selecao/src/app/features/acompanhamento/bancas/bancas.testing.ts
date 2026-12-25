@@ -51,6 +51,7 @@ export function processoComBancas(situacao = 'PUBLICADO'): ProcessoSeletivoDto {
     id: PROCESSO,
     nome: 'Processo de teste',
     situacao: { codigo: situacao, rotulo: situacao },
+    distribuicaoVagas: [],
     cronogramaFases: [faseComBanca()],
     etapas: [etapaComBanca()],
   } as unknown as ProcessoSeletivoDto;

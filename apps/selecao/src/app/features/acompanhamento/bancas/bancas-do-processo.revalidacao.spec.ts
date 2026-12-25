@@ -7,15 +7,23 @@ import { expect, it } from 'vitest';
 import { EnviosDasBancas } from './envios-das-bancas';
 import { BancasDoProcessoComponent } from './bancas-do-processo.component';
 import { processoComBancas, ROTA_DA_BANCA_DA_FASE, responderAnalises } from './bancas.testing';
-import { assentar, clicar, provedoresDosDialogos, recusar, textoDe } from './dialogos.testing';
+import {
+  EMISSOR,
+  assentar,
+  clicar,
+  provedoresDosDialogos,
+  recusar,
+  textoDe,
+} from './dialogos.testing';
 
 import { abrir, casos, dados, enviar, leitura } from './bancas-do-processo.envio-incerto.testing';
+import { bancasDoProcessoDeTeste } from './bancas-cadastradas.testing';
 
 it.each(casos)('recupera $nome após revalidar acesso', async (caso) => {
   const estado = signal('carregada');
   TestBed.configureTestingModule({
     providers: [
-      ...provedoresDosDialogos(),
+      ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,
         useValue: {
@@ -77,7 +85,7 @@ it.each(casos.flatMap((caso) => [false, true].map((trocarProcesso) => ({ caso, t
     const estado = signal('carregada');
     TestBed.configureTestingModule({
       providers: [
-        ...provedoresDosDialogos(),
+        ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
         { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
       ],
     });
@@ -128,7 +136,7 @@ it.each(casos.flatMap((caso) => [200, 500, 404, 403].map((status) => ({ caso, st
   async ({ caso, status }) => {
     TestBed.configureTestingModule({
       providers: [
-        ...provedoresDosDialogos(),
+        ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
         {
           provide: PermissoesService,
           useValue: { estado: () => 'carregada', temAlguma: () => true },
@@ -171,7 +179,7 @@ it.each(casos.flatMap((caso) => [200, 500, 404, 403].map((status) => ({ caso, st
 it.each(casos)('repete $nome enquanto a releitura da banca está pendente', async (caso) => {
   TestBed.configureTestingModule({
     providers: [
-      ...provedoresDosDialogos(),
+      ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,
         useValue: { estado: () => 'carregada', temAlguma: () => true },

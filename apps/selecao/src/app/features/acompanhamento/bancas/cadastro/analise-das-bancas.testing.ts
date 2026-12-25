@@ -8,26 +8,41 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import { CAPACIDADES_DO_TESTE } from '../../../../acesso/capacidades-na-banca.testing';
-import { gruposDeBancas } from '../bancas-do-processo';
-import { PROCESSO, analisesDoProcesso } from '../bancas.testing';
+import type { BancaDoProcesso } from '../bancas-do-processo';
+import { BANCA_DA_FASE, FASE, PROCESSO } from '../bancas.testing';
 import { EnviosDasBancas } from '../envios-das-bancas';
-import type { AnaliseDasBancas } from './analise-das-bancas';
+import type { AnaliseDasBancas, BancaDaAnalise } from './analise-das-bancas';
 import { AnaliseDasBancasComponent } from './analise-das-bancas.component';
 
-export const [IDENTIFICACAO] = gruposDeBancas(PROCESSO, analisesDoProcesso().analises)[0].bancas;
+export const IDENTIFICACAO: BancaDoProcesso = {
+  nome: 'Banca de homologação das inscrições',
+  recorte: ['RENDA', 'ETNICO_RACIAL'],
+  local: { processoId: PROCESSO, faseId: FASE, etapaId: null, bancaId: BANCA_DA_FASE },
+};
 
-export const BANCA = {
+export const BANCA: BancaDaAnalise = {
   identificacao: IDENTIFICACAO,
-  localDeTrabalho: 'Sala de teste, bloco 1',
-  horarioDeTrabalho: 'Segunda a sexta, das 8h às 12h',
-  situacao: 'Em montagem',
+  cadastro: {
+    local: IDENTIFICACAO.local,
+    dados: { nome: IDENTIFICACAO.nome, local: 'Sala de teste, bloco 1', periodosDeTrabalho: [] },
+    revisao: '"0"',
+  },
+  local: 'Sala de teste, bloco 1',
+  horarios: ['25/01/2027, 14:00 a 25/01/2027, 18:00'],
+  situacao: 'Em funcionamento',
+  encerrada: false,
 };
 
 export const ANALISE: AnaliseDasBancas = {
-  nome: 'Homologação das inscrições',
-  unidade: 'CEPS — Centro de Processos Seletivos',
+  bancaDeclaradaId: IDENTIFICACAO.local.bancaId,
+  etapaId: null,
+  titulo: 'Homologação das inscrições',
   regras: [{ termo: 'Modalidades atendidas', texto: 'Todas' }],
   bancas: [BANCA],
+  podeAlterar: true,
+  unidade: 'CEPS — Centro de Processos Seletivos',
+  aceitaOutraBanca: true,
+  faltaSegundaBanca: false,
 };
 
 const PROVIDERS: (Provider | EnvironmentProviders)[] = [
@@ -49,12 +64,10 @@ export function prepararPainel(): void {
 
 export async function montarPainel(
   analise = ANALISE,
-  permiteMudar = true,
 ): Promise<ComponentFixture<AnaliseDasBancasComponent>> {
   const fixture = TestBed.createComponent(AnaliseDasBancasComponent);
   fixture.componentRef.setInput('analise', analise);
   fixture.componentRef.setInput('idBase', 'analise-1');
-  fixture.componentRef.setInput('permiteMudar', permiteMudar);
   await fixture.whenStable();
   return fixture;
 }

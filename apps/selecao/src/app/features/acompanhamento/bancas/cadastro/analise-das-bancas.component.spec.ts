@@ -16,8 +16,8 @@ import {
 describe('AnaliseDasBancasComponent', () => {
   let fixture: ComponentFixture<AnaliseDasBancasComponent>;
 
-  async function montar(analise = ANALISE, permiteMudar = true): Promise<HTMLElement> {
-    fixture = await montarPainel(analise, permiteMudar);
+  async function montar(analise = ANALISE): Promise<HTMLElement> {
+    fixture = await montarPainel(analise);
     return fixture.nativeElement as HTMLElement;
   }
 
@@ -25,32 +25,53 @@ describe('AnaliseDasBancasComponent', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  it('mostra a análise, a unidade, as regras e os dados de cada banca, sem consultar nada', async () => {
+  it('mostra a análise, as regras e os dados de cada banca, sem consultar nada', async () => {
     const raiz = await montar();
 
     expect(raiz.querySelector('h3')?.textContent).toBe('Homologação das inscrições');
-    expect(textoDe(raiz)).toContain('Unidade que cuida das bancas: CEPS');
     expect(textoDe(raiz)).toContain('Modalidades atendidas');
     expect(textoDe(raiz)).toContain('Banca de homologação das inscrições');
     expect(textoDe(raiz)).toContain('Sala de teste, bloco 1');
-    expect(textoDe(raiz)).toContain('Segunda a sexta, das 8h às 12h');
-    expect(textoDe(raiz)).toContain('Em montagem');
+    expect(textoDe(raiz)).toContain('25/01/2027, 14:00');
+    expect(textoDe(raiz)).toContain('Em funcionamento');
   });
 
-  it('diz que o horário não foi informado quando a banca não o tem', async () => {
-    const raiz = await montar({ ...ANALISE, bancas: [{ ...BANCA, horarioDeTrabalho: null }] });
+  it('avisa que há só uma banca sem tirar ação alguma', async () => {
+    const raiz = await montar({ ...ANALISE, faltaSegundaBanca: true });
 
+    expect(textoDe(raiz)).toContain('pede duas ou mais bancas');
+    expect(textoDe(raiz)).toContain('Cadastrar banca');
+    expect(textoDe(raiz)).toContain('Alterar dados');
+  });
+
+  it('diz que o horário e o local não foram informados', async () => {
+    const banca = { ...BANCA, local: 'Não informado', horarios: [] };
+    const raiz = await montar({ ...ANALISE, bancas: [banca] });
     const valores = [...raiz.querySelectorAll('sel-dados-da-banca dd')].map((dd) => dd.textContent);
 
-    expect(valores[1]).toBe('Não informado');
+    expect(valores.slice(0, 2)).toEqual(['Não informado', 'Não informado']);
   });
 
   it('não oferece ação alguma a quem só consulta', async () => {
-    const raiz = await montar(ANALISE, false);
+    const raiz = await montar({ ...ANALISE, podeAlterar: false });
 
     expect(botao(raiz, `Encerrar banca ${identificacao.nome}`)).toBeUndefined();
     expect(textoDe(raiz)).not.toContain('Cadastrar banca');
     expect(textoDe(raiz)).not.toContain('Alterar dados');
+  });
+
+  it('não oferece mudança na banca encerrada', async () => {
+    const raiz = await montar({ ...ANALISE, bancas: [{ ...BANCA, encerrada: true }] });
+
+    expect(textoDe(raiz)).not.toContain('Alterar dados');
+    expect(textoDe(raiz)).not.toContain('Encerrar banca');
+  });
+
+  it('não oferece outra banca onde a análise não a aceita', async () => {
+    const raiz = await montar({ ...ANALISE, aceitaOutraBanca: false });
+
+    expect(textoDe(raiz)).not.toContain('Cadastrar banca');
+    expect(textoDe(raiz)).toContain('Alterar dados');
   });
 
   it('pede o cadastro, a alteração e o encerramento, dizendo de qual banca', async () => {
@@ -70,9 +91,8 @@ describe('AnaliseDasBancasComponent', () => {
   });
 
   it('diz que a análise ainda não tem banca cadastrada', async () => {
-    const raiz = await montar({ ...ANALISE, unidade: null, bancas: [] });
+    const raiz = await montar({ ...ANALISE, bancas: [] });
 
     expect(textoDe(raiz)).toContain('Nenhuma banca cadastrada para esta análise.');
-    expect(textoDe(raiz)).not.toContain('Unidade que cuida das bancas');
   });
 });

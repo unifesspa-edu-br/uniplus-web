@@ -27,6 +27,7 @@ import {
   responderAnalises,
 } from './bancas.testing';
 import { assentar, clicar, recusar } from './dialogos.testing';
+import { bancasDoProcessoDeTeste } from './bancas-cadastradas.testing';
 
 it('repete o encerramento após reler o processo e reconstruir a banca', async () => {
   const usuario = signal({ id: 'usuario-inicial' });
@@ -35,7 +36,7 @@ it('repete o encerramento após reler o processo e reconstruir a banca', async (
       provideRouter([
         { path: 'acompanhamento/processos/:id', component: AcompanhamentoDoProcessoPage },
       ]),
-      provideHttpClient(withInterceptors([apiResultInterceptor])),
+      provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
       provideHttpClientTesting(),
       { provide: SELECAO_BASE_PATH, useValue: '' },
       {

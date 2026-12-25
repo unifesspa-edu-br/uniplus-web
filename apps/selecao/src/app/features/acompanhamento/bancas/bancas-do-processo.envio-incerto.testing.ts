@@ -32,6 +32,8 @@ export const dados = composicao([
 export const leitura = `${ROTA_DA_BANCA_DA_FASE}/composicao`;
 
 export async function abrir(fixture: Tela, http: HttpTestingController): Promise<void> {
+  // A banca só aparece depois que a consulta das bancas cadastradas é respondida.
+  await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(leitura).flush(dados);
   await assentar(fixture);

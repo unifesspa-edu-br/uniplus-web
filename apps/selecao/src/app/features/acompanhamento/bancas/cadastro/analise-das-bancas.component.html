@@ -1,33 +1,44 @@
 <section class="panel" [attr.aria-labelledby]="idBase() + '-titulo'">
   <div class="panel-head">
     <div class="panel-head__title">
-      <h3 [id]="idBase() + '-titulo'">{{ analise().nome }}</h3>
+      <h3 [id]="idBase() + '-titulo'" tabindex="-1">{{ analise().titulo }}</h3>
     </div>
   </div>
   <div class="panel-body analise__conteudo">
-    @if (analise().unidade; as unidade) {
-      <p class="analise__unidade">Unidade que cuida das bancas: {{ unidade }}</p>
-    }
+    <p class="analise__unidade">Unidade responsável: {{ analise().unidade }}</p>
     <h4>Regras do edital</h4>
-    <sel-regras-do-edital [regras]="analise().regras" />
+    @if (analise().regras.length > 0) {
+      <sel-regras-do-edital [regras]="analise().regras" />
+    } @else {
+      <p>{{ textoDasRegrasAusentes }}</p>
+    }
+    @if (analise().faltaSegundaBanca) {
+      <ui-alert variant="warning" [dynamic]="false">{{ textoDeUmaSoBanca }}</ui-alert>
+    }
     @for (banca of analise().bancas; track banca.identificacao.local.bancaId) {
       <sel-banca-do-processo
         [banca]="banca.identificacao"
         [idBase]="'banca-' + banca.identificacao.local.bancaId"
+        [somenteConsulta]="banca.encerrada || !analise().podeAlterar"
+        [destinoDasSessoes]="destinosDasSessoes().get(banca.identificacao.local.bancaId) ?? null"
+        [destinoDosRecursos]="
+          destinosDosRecursos().get(banca.identificacao.local.faseId + '/' + banca.identificacao.local.bancaId) ?? null
+        "
+        [attr.data-banca]="banca.identificacao.local.bancaId"
       >
         <sel-dados-da-banca
           [banca]="banca"
-          [permiteMudar]="permiteMudar()"
+          [permiteMudar]="analise().podeAlterar"
           (alterar)="alterar.emit(banca)"
           (encerrar)="encerrar.emit(banca)"
         />
       </sel-banca-do-processo>
     } @empty {
-      <p>Nenhuma banca cadastrada para esta análise.</p>
+      <p>{{ textoSemBanca }}</p>
     }
-    @if (permiteMudar()) {
+    @if (analise().podeAlterar && analise().aceitaOutraBanca) {
       <button type="button" class="btn btn--primary analise__cadastrar" (click)="cadastrar.emit()">
-        Cadastrar banca<span class="sr-only"> em {{ analise().nome }}</span>
+        Cadastrar banca<span class="sr-only"> em {{ analise().titulo }}</span>
       </button>
     }
   </div>

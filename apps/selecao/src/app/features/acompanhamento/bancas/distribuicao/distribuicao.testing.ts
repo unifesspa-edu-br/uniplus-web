@@ -2,23 +2,19 @@ import { HttpTestingController, type TestRequest } from '@angular/common/http/te
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import {
-  ModoDeDistribuicaoCodigo,
-  SituacaoDoFuncionamentoDaBancaCodigo,
-  TipoDeBancaCodigo,
-} from '@uniplus/shared-data/selecao';
+import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 import type {
   AnaliseComBancasDto,
-  BancaDaAnaliseDto,
   ModoDeDistribuicaoDaAnaliseDto,
 } from '@uniplus/shared-data/selecao';
 
+import { LISTA, analiseComBancas, bancaCadastrada } from '../cadastro/cadastro-das-bancas.testing';
 import { assentar, provedoresDosDialogos } from '../dialogos.testing';
-import { BANCA_DA_FASE, ETAPA, FASE, PROCESSO, ROTA_DA_BANCA_DA_FASE } from '../bancas.testing';
+import { ETAPA, FASE, PROCESSO, ROTA_DA_BANCA_DA_FASE } from '../bancas.testing';
 import { DistribuicaoEntreBancasComponent } from './distribuicao-entre-bancas.component';
 import type { FaseComAnalises } from './fases-com-analises';
 
-export const LISTA = `/api/selecao/processos-seletivos/${PROCESSO}/fases/${FASE}/analises-com-bancas`;
+export { LISTA };
 export const MODO = `${ROTA_DA_BANCA_DA_FASE}/forma-de-encaminhamento`;
 
 export const AVISO =
@@ -39,62 +35,17 @@ export function faseComAnalises(): FaseComAnalises {
   };
 }
 
-const BANCA_PADRAO: Omit<BancaDaAnaliseDto, 'bancaId' | 'numero'> = {
-  prontaParaReceber: true,
-  integrantes: [],
-  nome: null,
-  local: null,
-  localDoEdital: null,
-  periodosDeTrabalho: [],
-  situacao: {
-    codigo: SituacaoDoFuncionamentoDaBancaCodigo.EM_FUNCIONAMENTO,
-    rotulo: 'Em funcionamento',
-  },
-  bancaDeOrigemId: null,
-  etag: '"0"',
-  regraDeDeliberacao: null,
-  consequenciaDaAusencia: null,
-  encerraRecursoNaPrimeiraInstancia: false,
-  impedeQuemAvaliouDeJulgarORecurso: null,
-};
-
-export function bancaDaAnalise(bancaId: string, numero: number): BancaDaAnaliseDto {
-  return { ...BANCA_PADRAO, bancaId, numero };
+export function bancaDaAnalise(bancaId: string, numero: number) {
+  return bancaCadastrada({ bancaId, numero, prontaParaReceber: true });
 }
 
-const ANALISE_SEM_DEFINICAO: AnaliseComBancasDto = {
-  bancaDeclaradaId: BANCA_DA_FASE,
-  podeAlterar: true,
-  etapaId: null,
-  rotulo: 'Banca de heteroidentificação',
-  tipo: { codigo: TipoDeBancaCodigo.BANCA_HETEROIDENTIFICACAO, rotulo: 'Heteroidentificação' },
+const ANALISE_SEM_DEFINICAO = analiseComBancas({
   modalidades: ['LB_PPI', 'LI_PPI'],
-  nomeDaFase: 'Habilitação',
-  nomeDaEtapa: null,
-  julgaRecurso: false,
-  unidade: { sigla: 'CEPS', nome: 'Centro de Processos Seletivos' },
-  inicioDoPeriodo: null,
-  fimDoPeriodo: null,
-  aceitaOutraBanca: true,
-  faltaSegundaBanca: false,
-  temEntrevista: false,
-  duracaoDaEntrevistaEmMinutos: null,
-  toleranciaDeAtrasoDaPessoaCandidataEmMinutos: null,
-  toleranciaDeAtrasoDaBancaEmMinutos: null,
-  antecedenciaMinimaDeAvisoEmHoras: null,
-  etagDosParametrosDaEntrevista: '"0"',
-  faseOrganizadaEmChamadas: true,
-  categorias: [],
   modalidadesAtendidas: [
     { codigo: 'LB_PPI', nome: 'Renda, pretos, pardos e indígenas' },
     { codigo: 'LI_PPI', nome: 'Independentemente de renda, pretos, pardos e indígenas' },
   ],
-  atendeTodasAsModalidades: false,
-  regraDeRecursoDaFase: null,
-  regrasDeRecursoDaEtapa: [],
-  listaDeConferencia: null,
-  etagDaListaDeConferencia: '"0"',
-  avisoDaListaDeConferencia: null,
+  categorias: [],
   bancas: [bancaDaAnalise('banca-1', 1), bancaDaAnalise('banca-2', 2)],
   formaDeEncaminhamento: {
     forma: comRotulo(ModoDeDistribuicaoCodigo.MANUAL),
@@ -102,7 +53,7 @@ const ANALISE_SEM_DEFINICAO: AnaliseComBancasDto = {
     etag: '"0"',
     aviso: AVISO,
   },
-};
+});
 
 export function analise(extra: Partial<AnaliseComBancasDto> = {}): AnaliseComBancasDto {
   return { ...ANALISE_SEM_DEFINICAO, ...extra };

@@ -36,36 +36,19 @@
       />
     }
     @case ('lida') {
-      @if (grupos().length === 0) {
+      @if (analises().length === 0) {
         <ui-empty-state
           heading="Nenhuma banca declarada"
           description="O processo seletivo publicado não declara bancas em nenhuma fase ou etapa."
         />
       } @else {
         <sel-distribuicao-entre-bancas [processoId]="processoId()" [fases]="fases()" />
-        @for (grupo of grupos(); track grupo.chave) {
-          <section class="panel" [attr.aria-labelledby]="'bancas-' + grupo.chave">
-            <div class="panel-head">
-              <div class="panel-head__title">
-                <h3 [id]="'bancas-' + grupo.chave">{{ grupo.titulo }}</h3>
-              </div>
-            </div>
-            <div class="panel-body bancas__conteudo">
-              <p class="bancas__unidade">Unidade responsável: {{ grupo.unidade }}</p>
-              @for (banca of grupo.bancas; track banca.local.bancaId) {
-                <sel-banca-do-processo
-                  [banca]="banca"
-                  [idBase]="'banca-' + banca.local.bancaId"
-                  [destinoDasSessoes]="destinosDasSessoes().get(banca.local.bancaId) ?? null"
-                  [destinoDosRecursos]="
-                    destinosDosRecursos().get(banca.local.faseId + '/' + banca.local.bancaId) ??
-                    null
-                  "
-                />
-              }
-            </div>
-          </section>
-        }
+        <sel-cadastro-das-bancas
+          [processo]="processo()"
+          [analises]="analises()"
+          [destinosDasSessoes]="destinosDasSessoes()"
+          [destinosDosRecursos]="destinosDosRecursos()"
+        />
       }
     }
   }

@@ -1,0 +1,58 @@
+<ui-falha-de-leitura
+  [titulo]="'Não foi possível carregar as bancas da fase ' + nomeDaFase()"
+  [leitura]="leitura.falha"
+/>
+@switch (leitura.situacao()) {
+  @case ('lendo') {
+    <p role="status">
+      <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      Carregando as bancas da fase {{ nomeDaFase() }}…
+    </p>
+  }
+  @case ('nao-encontrada') {
+    <ui-empty-state
+      variant="error"
+      [heading]="'Bancas não disponíveis — fase ' + nomeDaFase()"
+      description="As bancas desta fase não estão disponíveis para a sua conta. Elas aparecem para quem consulta as bancas da unidade que cuida delas."
+    />
+  }
+  @case ('acesso-negado') {
+    <ui-empty-state
+      variant="error"
+      [heading]="'Acesso negado — fase ' + nomeDaFase()"
+      [description]="leitura.motivo()"
+    />
+  }
+  @case ('lida') {
+    @for (analise of analises(); track analise.bancaDeclaradaId) {
+      <sel-analise-das-bancas
+        [analise]="analise"
+        [idBase]="'analise-das-bancas-' + analise.bancaDeclaradaId"
+        [destinosDasSessoes]="destinosDasSessoes()"
+        [destinosDosRecursos]="destinosDosRecursos()"
+        (cadastrar)="abrirCadastro(analise)"
+        (alterar)="abrirCadastro(analise, $event)"
+        (encerrar)="abrirEncerramento($event)"
+      />
+    }
+  }
+}
+<!-- Fora do estado da leitura: reler a lista não fecha a janela aberta. -->
+@if (cadastro(); as alvo) {
+  <sel-banca-dialog
+    [analise]="alvo.analise"
+    [nomeDaAnalise]="alvo.nomeDaAnalise"
+    [organizadaEmChamadas]="organizadaEmChamadas()"
+    [banca]="alvo.banca"
+    [(aberto)]="cadastroAberto"
+    (atualizar)="avisarMudanca()"
+  />
+}
+@if (encerramento(); as banca) {
+  <sel-encerrar-banca-dialog
+    [local]="banca.identificacao.local"
+    [nome]="banca.identificacao.nome"
+    [(aberto)]="encerramentoAberto"
+    (atualizar)="avisarMudanca()"
+  />
+}

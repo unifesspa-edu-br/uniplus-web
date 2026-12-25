@@ -26,10 +26,10 @@ import {
 
 import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
 import { recursoPorVotacao, rotaDosRecursos } from '../../../acesso/capacidades-na-banca';
-import { BancaDoProcessoComponent } from './banca-do-processo.component';
-import { gruposDeBancas } from './bancas-do-processo';
+import { CadastroDasBancasComponent } from './cadastro/cadastro-das-bancas.component';
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
 import { fasesComAnalises } from './distribuicao/fases-com-analises';
+import { MudancasNasBancas } from './mudancas-nas-bancas';
 
 /** Se a conta pode ver as bancas: `verificando` enquanto as permissões carregam. */
 type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
@@ -44,12 +44,13 @@ type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
   standalone: true,
   imports: [
     AlertComponent,
-    BancaDoProcessoComponent,
+    CadastroDasBancasComponent,
     DistribuicaoEntreBancasComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
     SpinnerComponent,
   ],
+  providers: [MudancasNasBancas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bancas-do-processo.component.html',
   styleUrl: './bancas-do-processo.component.css',
@@ -84,8 +85,7 @@ export class BancasDoProcessoComponent {
     this.host.nativeElement.querySelector('h3'),
   );
 
-  private readonly analises = computed(() => this.recurso.data()?.analises ?? []);
-  protected readonly grupos = computed(() => gruposDeBancas(this.processoId(), this.analises()));
+  protected readonly analises = computed(() => this.recurso.data()?.analises ?? []);
   protected readonly fases = computed(() => fasesComAnalises(this.analises()));
   /** Destino da agenda, pelo identificador de cada banca que a tem. */
   protected readonly destinosDasSessoes = computed(() => {

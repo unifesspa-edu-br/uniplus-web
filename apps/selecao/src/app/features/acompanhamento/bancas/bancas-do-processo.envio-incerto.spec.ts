@@ -21,11 +21,13 @@ import {
   assentar,
   clicar,
   escrever,
+  EMISSOR,
   provedoresDosDialogos,
   recusar,
   textoDe,
   LOCAL_DA_FASE,
 } from './dialogos.testing';
+import { bancasDoProcessoDeTeste } from './bancas-cadastradas.testing';
 
 it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   const estado = signal('carregada');
@@ -35,7 +37,7 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   ];
   TestBed.configureTestingModule({
     providers: [
-      ...provedoresDosDialogos(),
+      ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,
         useValue: {
@@ -63,6 +65,7 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
       portaria: null,
     }),
   ]);
+  await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
@@ -84,6 +87,7 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   expect(fixture.nativeElement.querySelector('sel-banca-do-processo')).toBeNull();
   estado.set('carregada');
   responderAnalises(http);
+  await assentar(fixture);
   await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
@@ -108,6 +112,8 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   const doOutro = ROTA_DA_BANCA_DA_FASE.replace(PROCESSO, 'outro-processo');
   http.expectOne(`${doOutro}/composicao`).flush(dados);
   await assentar(fixture);
+  await clicar(fixture, 'Confirmar composição');
+  expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
   fixture.componentRef.setInput('processo', processoComBancas());
   responderAnalises(http);
   await assentar(fixture);
@@ -119,7 +125,7 @@ it('isola as bancas e preserva envio ao renovar a sessão da mesma pessoa', asyn
   const sessao = signal({ pessoa: 'primeira', token: 'original' });
   TestBed.configureTestingModule({
     providers: [
-      ...provedoresDosDialogos(),
+      ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: CapacidadesNaBancaDoProcesso,
         useValue: {
@@ -149,6 +155,7 @@ it('isola as bancas e preserva envio ao renovar a sessão da mesma pessoa', asyn
       portaria: null,
     }),
   ]);
+  await assentar(fixture);
   await clicar(fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
@@ -166,6 +173,7 @@ it('isola as bancas e preserva envio ao renovar a sessão da mesma pessoa', asyn
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(fixture);
   sessao.set({ pessoa: 'primeira', token: 'renovado' });
+  await assentar(fixture);
   await assentar(fixture);
   await clicar(fixture, 'Banca de análise documental');
   http.expectOne(`${ROTA_DA_BANCA_DA_ETAPA}/composicao`).flush(dados);

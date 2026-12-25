@@ -1,5 +1,6 @@
 import type {
   ContaEncontradaDto,
+  DadosDaBancaCadastrada,
   DesignacaoDaComposicaoDto,
   PedidoDeConfirmacaoDaComposicao,
   PedidoDeIntegrante,
@@ -28,6 +29,16 @@ export type RetidoDaSubstituicao = {
   readonly opcoesDeQuemSubstitui: readonly UiSelectOption[];
 };
 
+export type RetidoDaAlteracao = {
+  readonly dados: DadosDaBancaCadastrada;
+  /** A revisão sobre a qual a alteração foi pedida: a repetição manda a mesma. */
+  readonly revisao: string;
+};
+
+export function identificacaoDoCadastro(dados: DadosDaBancaCadastrada): string {
+  return dados.nome;
+}
+
 export function identificacaoDaConfirmacao(retido: RetidoDaConfirmacao): string {
   return `portaria ${retido.pedido.numeroDaPortaria}`;
 }
@@ -55,6 +66,10 @@ export class PedidosDaBanca {
   readonly confirmacao = new PedidoIncerto(identificacaoDaConfirmacao);
   readonly inclusao = new PedidoIncerto(identificacaoDaInclusao);
   readonly substituicao = new PedidoIncerto(identificacaoDaSubstituicao);
+  /** Cadastro de outra banca na análise desta, que é a que o edital declara. */
+  readonly cadastro = new PedidoIncerto(identificacaoDoCadastro);
+  readonly alteracao = new PedidoIncerto((retido: RetidoDaAlteracao) => retido.dados.nome);
+  readonly encerramento = new PedidoIncerto((nomeDaBanca: string) => nomeDaBanca);
   private readonly revogacoes = new Map<string, PedidoIncerto<RetidoDaRevogacao>>();
   private readonly antecipacoes = new Map<string, EnvioDoComando>();
 
@@ -74,6 +89,9 @@ export class PedidosDaBanca {
     this.confirmacao.descartar();
     this.inclusao.descartar();
     this.substituicao.descartar();
+    this.cadastro.descartar();
+    this.alteracao.descartar();
+    this.encerramento.descartar();
     this.revogacoes.forEach((pedido) => pedido.descartar());
     this.antecipacoes.forEach((envio) => envio.recomecar());
   }

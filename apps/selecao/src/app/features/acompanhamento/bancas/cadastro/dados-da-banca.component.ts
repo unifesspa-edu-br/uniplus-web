@@ -9,13 +9,17 @@ import type { BancaDaAnalise } from './analise-das-bancas';
   template: `
     <dl>
       <dt>Local</dt>
-      <dd>{{ banca().localDeTrabalho }}</dd>
+      <dd>{{ banca().local }}</dd>
       <dt>Horário de trabalho</dt>
-      <dd>{{ banca().horarioDeTrabalho ?? 'Não informado' }}</dd>
+      @for (horario of banca().horarios; track $index) {
+        <dd>{{ horario }}</dd>
+      } @empty {
+        <dd>Não informado</dd>
+      }
       <dt>Situação</dt>
       <dd>{{ banca().situacao }}</dd>
     </dl>
-    @if (permiteMudar()) {
+    @if (permiteMudar() && !banca().encerrada) {
       <div class="dados__acoes">
         <button type="button" class="btn btn--secondary" (click)="alterar.emit()">
           Alterar dados<span class="sr-only"> da banca {{ banca().identificacao.nome }}</span>

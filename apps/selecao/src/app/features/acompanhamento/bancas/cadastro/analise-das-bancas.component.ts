@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { AlertComponent } from '@uniplus/shared-ui/components';
 
 import { BancaDoProcessoComponent } from '../banca-do-processo.component';
 import type { AnaliseDasBancas, BancaDaAnalise } from './analise-das-bancas';
 import { DadosDaBancaComponent } from './dados-da-banca.component';
 import { RegrasDoEditalComponent } from './regras-do-edital.component';
+import { TEXTO_DE_UMA_SO_BANCA, TEXTO_SEM_BANCA, TEXTO_SEM_REGRAS } from './textos-do-cadastro';
 
 /**
  * O painel de uma análise: as regras do edital, só para leitura, e as bancas que a unidade cadastrou,
@@ -11,7 +13,12 @@ import { RegrasDoEditalComponent } from './regras-do-edital.component';
  */
 @Component({
   selector: 'sel-analise-das-bancas',
-  imports: [BancaDoProcessoComponent, DadosDaBancaComponent, RegrasDoEditalComponent],
+  imports: [
+    AlertComponent,
+    BancaDoProcessoComponent,
+    DadosDaBancaComponent,
+    RegrasDoEditalComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './analise-das-bancas.component.html',
   styleUrl: './analise-das-bancas.component.css',
@@ -20,7 +27,12 @@ export class AnaliseDasBancasComponent {
   readonly analise = input.required<AnaliseDasBancas>();
   /** Identificador único na página, para os títulos. */
   readonly idBase = input.required<string>();
-  readonly permiteMudar = input.required<boolean>();
+  readonly destinosDasSessoes = input<ReadonlyMap<string, readonly string[]>>(new Map());
+  readonly destinosDosRecursos = input<ReadonlyMap<string, readonly string[]>>(new Map());
+
+  protected readonly textoDasRegrasAusentes = TEXTO_SEM_REGRAS;
+  protected readonly textoSemBanca = TEXTO_SEM_BANCA;
+  protected readonly textoDeUmaSoBanca = TEXTO_DE_UMA_SO_BANCA;
 
   readonly cadastrar = output<void>();
   readonly alterar = output<BancaDaAnalise>();

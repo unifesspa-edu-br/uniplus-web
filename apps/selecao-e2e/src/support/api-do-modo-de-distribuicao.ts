@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
+import type { AnaliseComBancasDto } from '@uniplus/shared-data/selecao';
+import { analiseComBancas, bancaCadastrada } from '../fixtures/analises-com-bancas';
 import { bancaDaFaseDoServidor, comBancasNaFase } from '../fixtures/cronograma-do-servidor';
 import {
   ID_DO_PROCESSO_COMPLETO,
@@ -54,6 +56,11 @@ function emVigor(servidor: ServidorDoModo) {
   return { forma: comRotulo(modo), definida, aviso: definida ? null : AVISO_SEM_MODO };
 }
 
+const HETEROIDENTIFICACAO = {
+  codigo: 'BANCA_HETEROIDENTIFICACAO' as AnaliseComBancasDto['tipo']['codigo'],
+  rotulo: 'Heteroidentificação',
+};
+
 const DUAS_BANCAS = [
   { bancaId: 'banca-1', numero: 1 },
   { bancaId: 'banca-2', numero: 2 },
@@ -68,16 +75,16 @@ const ANALISE_DO_PROCESSO: AnaliseSimulada = {
 };
 
 function analisesDaFase(servidor: ServidorDoModo) {
-  const analise = {
-    bancaDeclaradaId: ID_DA_BANCA,
-    podeAlterar: true,
-    etapaId: null,
+  const analise = analiseComBancas(ID_DA_BANCA, {
     rotulo: 'Banca de heteroidentificação',
-    tipo: { codigo: 'BANCA_HETEROIDENTIFICACAO', rotulo: 'Heteroidentificação' },
+    tipo: HETEROIDENTIFICACAO,
     modalidades: ['LB_PPI', 'LI_PPI'],
-    bancas: DUAS_BANCAS,
-    formaDeEncaminhamento: { ...emVigor(servidor), etag: `"${servidor.revisao}"` },
-  };
+    bancas: [bancaCadastrada('banca-1'), bancaCadastrada('banca-2', 2)],
+    formaDeEncaminhamento: {
+      ...emVigor(servidor),
+      etag: `"${servidor.revisao}"`,
+    } as AnaliseComBancasDto['formaDeEncaminhamento'],
+  });
   return { analises: [analise] };
 }
 

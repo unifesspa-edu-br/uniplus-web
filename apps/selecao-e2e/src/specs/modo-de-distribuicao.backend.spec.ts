@@ -117,7 +117,7 @@ test('grava o modo de distribuição na API e não o oferece a quem só consulta
     ...CONSULTAR,
   ]);
 
-  expect((await lerOModo(id)).formaDeEncaminhamento.definida).toBe(false);
+  expect((await lerOModo(id)).formaDeEncaminhamento?.definida).toBe(false);
 
   const daUnidade = await abrirAsBancas(browser, QUEM_DEFINE, id);
   try {
@@ -128,8 +128,8 @@ test('grava o modo de distribuição na API e não o oferece a quem só consulta
     await daUnidade.context().close();
   }
   const gravado = await lerOModo(id);
-  expect(gravado.formaDeEncaminhamento.definida).toBe(true);
-  expect(gravado.formaDeEncaminhamento.forma.codigo).toBe('AUTOMATICA');
+  expect(gravado.formaDeEncaminhamento?.definida).toBe(true);
+  expect(gravado.formaDeEncaminhamento?.forma.codigo).toBe('AUTOMATICA');
 
   await conferirQueNaoRecebeAsFases(QUEM_SO_CONSULTA, id);
   const soConsulta = await abrirAsBancas(browser, QUEM_SO_CONSULTA, id);
