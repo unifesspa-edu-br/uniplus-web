@@ -25,6 +25,14 @@ export function resultadosPreliminaresRequest(
   };
 }
 
+/** Os nomes dos dados que a política de divulgação cita só pelo código. */
+export function camposDeDivulgacaoRequest(basePath: string): HttpResourceRequest {
+  return {
+    url: rotasDoProcesso(basePath).doCatalogo('campos-divulgacao'),
+    context: withVendorMime('campo-divulgacao', 1),
+  };
+}
+
 /**
  * A conferência do resultado de uma chamada. A tela pede ao abrir e por botão, nunca em repetição
  * automática.
