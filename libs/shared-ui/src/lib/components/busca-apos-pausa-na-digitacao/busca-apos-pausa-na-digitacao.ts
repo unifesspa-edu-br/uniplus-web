@@ -1,6 +1,6 @@
 import { Signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
+import { ESPERA_DA_DIGITACAO_MS } from '../valor-de-municipio/valor-de-municipio';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 export function buscaAposPausaNaDigitacao(termo: Signal<string>): Signal<string> {

@@ -1,7 +1,7 @@
 import { effect, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
-import { ESPERA_DA_DIGITACAO_MS } from '@uniplus/shared-ui/components';
+import { ESPERA_DA_DIGITACAO_MS } from '../valor-de-municipio/valor-de-municipio';
 import { vi } from 'vitest';
 import { buscaAposPausaNaDigitacao } from './busca-apos-pausa-na-digitacao';
 
