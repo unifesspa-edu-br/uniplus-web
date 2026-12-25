@@ -32,6 +32,7 @@ import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
 import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { envioDoAto } from './envio-do-ato';
+import { FotosDoParecerComponent } from './fotos-do-parecer.component';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import {
   PreenchimentoDoParecerFinal,
@@ -50,6 +51,7 @@ const TITULO_DA_RECUSA = 'Não foi possível registrar o parecer';
   selector: 'sel-formulario-do-parecer-final',
   standalone: true,
   imports: [
+    FotosDoParecerComponent,
     ReactiveFormsModule,
     AlertComponent,
     CampoDeEtiquetasComponent,
@@ -61,6 +63,25 @@ const TITULO_DA_RECUSA = 'Não foi possível registrar o parecer';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './formulario-do-parecer-final.component.html',
+  styles: `
+    /* As fotos ficam ao lado dos campos e passam para cima deles quando a largura não basta. */
+    .sel-parecer-com-fotos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 1rem;
+
+      > sel-fotos-do-parecer {
+        flex: 1 1 14rem;
+        min-inline-size: 0;
+      }
+
+      > div {
+        flex: 3 1 18rem;
+        min-inline-size: 0;
+      }
+    }
+  `,
 })
 export class FormularioDoParecerFinalComponent {
   private readonly leituraDoCadastro = inject(LeituraDoCadastro);
