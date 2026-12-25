@@ -53,6 +53,14 @@ describe('PERMISSAO.selecao nas bancas', () => {
   });
 });
 
+describe('PERMISSAO.selecao na avaliação biopsicossocial', () => {
+  it('declara a consulta dos convocados', () => {
+    expect(PERMISSAO.selecao.convocadosDaAvaliacaoBiopsicossocialConsultar).toBe(
+      'selecao:convocados-da-avaliacao-biopsicossocial:consultar',
+    );
+  });
+});
+
 describe('PERMISSAO.autorizacao', () => {
   it('declara as permissões que aprovam a versão de um perfil em cada etapa', () => {
     expect([

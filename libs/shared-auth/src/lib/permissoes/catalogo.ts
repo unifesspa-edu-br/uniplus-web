@@ -73,6 +73,8 @@ export const PERMISSAO = {
     bancasIndicar: 'selecao:bancas:indicar',
     classificacaoCalcular: 'selecao:classificacao:calcular',
     classificacaoConsultar: 'selecao:classificacao:consultar',
+    convocadosDaAvaliacaoBiopsicossocialConsultar:
+      'selecao:convocados-da-avaliacao-biopsicossocial:consultar',
     dadosIdentificadoresConsultar: 'selecao:dados-identificadores:consultar',
     dadosIdentificadoresRevelar: 'selecao:dados-identificadores:revelar',
     dadosInternosConsultar: 'selecao:dados-internos:consultar',
