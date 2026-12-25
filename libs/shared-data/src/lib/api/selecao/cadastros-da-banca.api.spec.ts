@@ -130,6 +130,23 @@ describe('CadastrosDaBancaApi', () => {
     req.flush({ itens: [], haMais: false });
   });
 
+  it('revelarCpf() envia sem corpo nem chave de envio, e trata a recusa na própria chamada', async () => {
+    const api = TestBed.inject(CadastrosDaBancaApi);
+    const promessa = firstValueFrom(api.revelarCpf(LOCAL, 'a'));
+
+    const req = http.expectOne(`${BANCA}/avaliacoes/a/cpf/revelacao`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toBeNull();
+    expect(req.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeNull();
+    expect(req.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('cpf-revelado-pela-banca', 1),
+    );
+    req.flush({ dadoCodigo: 'CPF', valor: '999.999.999-99' });
+
+    expect(isApiOk(await promessa)).toBe(true);
+  });
+
   it('atribuir() envia o pedido, com a chave recebida e o tipo de conteúdo próprio', async () => {
     const api = TestBed.inject(CadastrosDaBancaApi);
     const pedido = { avaliacaoIds: ['a'], designacaoId: 'd', justificativa: 'Motivo' };
