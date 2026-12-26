@@ -39,6 +39,16 @@ export class ParticipantesDaSessaoComponent {
     return this.marcacao.cheia() && !this.marcacao.marcada(convocacaoId);
   }
 
+  protected descricao(convocacaoId: string): string | null {
+    if (this.motivo() !== null) return this.idDoMotivo();
+    return this.impedida(convocacaoId) ? 'sessoes-limite' : null;
+  }
+
+  /** `aria-disabled` não segura o clique: a marca de quem está impedido é recusada aqui. */
+  protected conferir(evento: Event, convocacaoId: string): void {
+    if (this.impedida(convocacaoId)) evento.preventDefault();
+  }
+
   protected alternar(pessoa: ParticipanteDaSessaoDto): void {
     this.marcacao.alternar(this.marcada(pessoa));
   }

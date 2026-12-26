@@ -82,6 +82,14 @@ export class PessoasSemSessaoComponent {
     });
   }
 
+  protected foraDoLimite(convocacaoId: string): boolean {
+    return this.marcacao.cheia() && !this.marcacao.marcada(convocacaoId);
+  }
+
+  protected conferirLimite(evento: Event, convocacaoId: string): void {
+    if (this.foraDoLimite(convocacaoId)) evento.preventDefault();
+  }
+
   protected agendar(): void {
     if (this.motivo() === null) this.comandos.abrir({ tipo: 'agendar' });
   }

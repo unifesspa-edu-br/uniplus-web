@@ -61,6 +61,24 @@ describe('agenda das sessões: quem ainda não tem sessão', () => {
     expect(texto(montagem.tela)).not.toContain('Esta página ficou sem pessoas');
   });
 
+  it('cheio o pedido, a caixa seguinte continua no Tab, diz o limite e não marca', async () => {
+    const montagem = await montar();
+    const semSessao = Array.from({ length: 101 }, (_, indice) => ({
+      ...SEM_SESSAO[0],
+      convocacaoId: `v${indice}`,
+    }));
+    await responder(montagem, { semSessao });
+    const caixas = [...document.querySelectorAll<HTMLInputElement>('sel-pessoas-sem-sessao input')];
+    caixas.slice(0, 100).forEach((caixa) => caixa.click());
+    await assentar(montagem.tela);
+
+    caixas[100].click();
+
+    expect(caixas[100].checked).toBe(false);
+    expect(caixas[100].disabled).toBe(false);
+    expect(caixas[100].getAttribute('aria-describedby')).toBe('sessoes-limite');
+  });
+
   it('não lê nem mostra essa lista a quem não agenda', async () => {
     const montagem = await montar(ENDERECO, [{ ...BANCA, podeAgendar: false }]);
     await responder(montagem);

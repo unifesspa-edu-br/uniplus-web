@@ -7,8 +7,9 @@
             <input
               type="checkbox"
               [checked]="marcacao.marcada(pessoa.convocacaoId)"
-              [disabled]="impedida(pessoa.convocacaoId)"
-              [attr.aria-describedby]="motivo() ? idDoMotivo() : null"
+              [attr.aria-disabled]="impedida(pessoa.convocacaoId) || null"
+              [attr.aria-describedby]="descricao(pessoa.convocacaoId)"
+              (click)="conferir($event, pessoa.convocacaoId)"
               (change)="alternar(pessoa)"
             />
             <span class="checkbox__box" aria-hidden="true"></span>
