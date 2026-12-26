@@ -213,19 +213,8 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     ).toContain(dica.id);
   });
 
-  it('escreve a situação da exigência quando a avaliação a informa', () => {
-    const tela = montar({ situacao: { rotulo: 'Pendente', variante: 'warning', atendido: false } });
-
-    expect(tela.querySelector('ui-tag')?.textContent?.trim()).toBe('Pendente');
-  });
-
-  it('não tem violação de acessibilidade com o arquivo enviado, a situação e a dica', async () => {
-    document.body.appendChild(
-      montar({
-        situacao: { rotulo: 'Pendente', variante: 'warning', atendido: false },
-        quantidadeMinima: 2,
-      }),
-    );
+  it('não tem violação de acessibilidade com o arquivo enviado e a dica', async () => {
+    document.body.appendChild(montar({ quantidadeMinima: 2 }));
     await escolher(arquivo('laudo.pdf'));
 
     // O contraste depende dos estilos globais do design system, que o teste de unidade não carrega.

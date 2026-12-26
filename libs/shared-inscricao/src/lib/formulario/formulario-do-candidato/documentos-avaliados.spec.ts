@@ -165,15 +165,13 @@ describe('regrasDeDocumentos', () => {
       },
     ]);
     const [rg, cnh] = regras[0].forma === 'DOCUMENTO' ? [] : regras[0].itens;
-    expect(rg.forma === 'DOCUMENTO' && rg.documento.situacao).toBe(
-      'Exigido pelas suas respostas / Pode ser exigido, conforme as respostas',
-    );
+    expect(rg.forma === 'DOCUMENTO' && rg.documento.situacao).toBe('Exigido pelas suas respostas');
     expect(cnh.forma === 'DOCUMENTO' && cnh.documento.situacao).toBe(
       'Exigido pelas suas respostas',
     );
   });
 
-  it('ordena alfabeticamente as situações agregadas independentemente da ordem de entrada', () => {
+  it('na etiqueta fica só a situação de quem é pedido, em qualquer ordem de entrada', () => {
     const documentos = [
       documentoRepetido('RG', 'o1', 'PODE_SER_EXIGIDO'),
       documentoRepetido('RG', 'o2'),
@@ -183,7 +181,7 @@ describe('regrasDeDocumentos', () => {
       const item = regra.forma === 'DOCUMENTO' ? regra : regra.itens[0];
       return item.forma === 'DOCUMENTO' ? item.documento.situacao : null;
     };
-    const esperada = 'Exigido pelas suas respostas / Pode ser exigido, conforme as respostas';
+    const esperada = 'Exigido pelas suas respostas';
     expect(situacao(documentos)).toBe(esperada);
     expect(situacao([...documentos].reverse())).toBe(esperada);
   });

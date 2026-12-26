@@ -149,10 +149,10 @@ describe('Bloco de documentos da inscrição — documento que usa o arquivo de 
     const situacoesAposReler = (avaliacao: ReturnType<typeof relida>) => {
       fixture.componentRef.setInput('avaliacao', avaliacao);
       fixture.detectChanges();
-      const metas = bloco(fixture.nativeElement as HTMLElement).querySelectorAll(
-        '.lista-de-documentos__meta',
+      const etiquetas = bloco(fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.lista-de-documentos__situacao',
       );
-      return [...metas].map((meta) => meta.textContent?.split('·')[0].trim());
+      return [...etiquetas].map((etiqueta) => etiqueta.textContent?.trim());
     };
     const enviado = relida('Satisfeita', arquivoVerificado('primeiro'));
     const trocado = relida('Satisfeita', arquivoVerificado('segundo'));

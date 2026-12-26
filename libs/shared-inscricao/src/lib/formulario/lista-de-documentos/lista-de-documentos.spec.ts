@@ -35,6 +35,25 @@ describe('ListaDeDocumentosComponent', () => {
     expect(texto).toContain('Só para quem está na situação descrita no edital · PDF, JPG');
   });
 
+  const metaDe = (tela: HTMLElement) =>
+    tela.querySelector('.lista-de-documentos__meta')?.textContent?.trim();
+  const etiquetasDe = (tela: HTMLElement) =>
+    [...tela.querySelectorAll('ui-tag')].map((tag) => tag.textContent?.trim());
+
+  it('diz a situação avaliada numa etiqueta, e a linha de baixo fica só com os formatos', () => {
+    const tela = renderizar([documento({ situacao: 'Pendente' })]);
+
+    expect(etiquetasDe(tela)).toEqual(['Facultativo', 'Pendente']);
+    expect(metaDe(tela)).toBe('PDF, JPG');
+  });
+
+  it('com a situação ainda desconhecida, não põe etiqueta dela', () => {
+    const tela = renderizar([documento({ situacao: null })]);
+
+    expect(etiquetasDe(tela)).toEqual(['Facultativo']);
+    expect(metaDe(tela)).toBe('PDF, JPG');
+  });
+
   it('anuncia o nome do documento no nível de título que quem hospeda informar', () => {
     const fixture = TestBed.createComponent(ListaDeDocumentosComponent);
     fixture.componentRef.setInput('documentos', [documento()]);

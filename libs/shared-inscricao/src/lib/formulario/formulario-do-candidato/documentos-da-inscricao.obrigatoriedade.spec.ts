@@ -38,9 +38,12 @@ it('leva a obrigatoriedade da avaliação até o nome acessível do envio', () =
   expect(botoes[1].textContent).not.toContain('(obrigatório)');
 });
 
+/** As etiquetas de obrigatoriedade; a da situação é outra informação. */
 const etiquetas = (elementos: Iterable<Element>): string[][] =>
   [...elementos].map((elemento) =>
-    [...elemento.querySelectorAll(':scope > ui-tag')].map((tag) => tag.textContent?.trim() ?? ''),
+    [...elemento.querySelectorAll(':scope > ui-tag:not(.lista-de-documentos__situacao)')].map(
+      (tag) => tag.textContent?.trim() ?? '',
+    ),
   );
 
 it('na escolha, só o título é obrigatório, e cada cartão diz que é uma das opções', () => {
