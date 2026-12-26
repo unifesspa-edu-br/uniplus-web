@@ -23,12 +23,14 @@ import {
   campoEmConsulta,
   confirmacaoDoEncerramento,
   encerrar,
+  formularioDoParecer,
   esperarVotacao,
   formularioDoVoto,
   opcaoDoSentido,
   preencherVoto,
   situacaoDaVotacao,
 } from '../support/tela-da-votacao';
+import { ITENS_INFORMADOS, informarItensDoEdital } from '../support/itens-do-edital';
 
 const OBSERVACAO = 'Conferi a gravação da sessão.';
 const JUSTIFICATIVA = 'Os aspectos observados não correspondem à autodeclaração.';
@@ -230,6 +232,24 @@ test.describe('Votação da banca: parecer final', () => {
       itensDoEdital: ['9.14'],
     });
     expect(mensagens.filter((texto) => texto.includes(JUSTIFICATIVA))).toEqual([]);
+  });
+
+  test('os itens do edital corrigidos e retirados vão como ficaram na tela', async ({ page }) => {
+    const votacao = votacaoApurada(true);
+    const servidor = await abrirVotacao(
+      page,
+      new ServidorDaVotacao({ presidencia: true, votacao }),
+    );
+    await campoDoMotivoFinal(page).selectOption({ label: MOTIVO_DESFAVORAVEL });
+    await campoDaJustificativa(page).fill(JUSTIFICATIVA);
+    await informarItensDoEdital(formularioDoParecer(page));
+
+    await page.getByRole('button', { name: 'Registrar parecer' }).click();
+
+    await expect(page.locator('ui-alert').getByText('Parecer registrado.')).toBeVisible();
+    expect(servidor.pedidos('POST', '/pareceres-da-votacao')[0].corpo).toMatchObject({
+      itensDoEdital: ITENS_INFORMADOS,
+    });
   });
 
   test('no resultado favorável o parecer não pede itens do edital', async ({ page }) => {
