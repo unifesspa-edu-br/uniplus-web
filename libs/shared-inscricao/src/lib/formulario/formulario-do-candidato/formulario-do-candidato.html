@@ -238,6 +238,14 @@
         <ng-content />
         }
       </section>
+      <!-- Depois da seção: não empurra a pergunta que a pessoa responde, e ela passa por ele ao avançar. -->
+      @if (decisoes.lista.noAviso(); as mudancas) { @if (mudancas.length > 0) {
+      <insc-aviso-da-mudanca-na-lista
+        [mudancas]="mudancas"
+        (irAoDocumento)="irAoDocumento($event)"
+        (fechar)="decisoes.lista.fecharAviso(); navegacao.irPara(navegacao.indice())"
+      />
+      } }
 
       <div class="formulario-candidato__acoes">
         <ui-anterior-e-seguinte

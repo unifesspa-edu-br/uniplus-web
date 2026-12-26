@@ -25,6 +25,7 @@ import { StepsResponsivoComponent } from '@uniplus/shared-ui/components';
 import { StepsComponent } from '@uniplus/shared-ui/components';
 import { anuncioDosCampos } from './anuncios-do-formulario';
 import { proximoAviso, RegiaoDeAvisoComponent } from '@uniplus/shared-ui/components';
+import { AvisoDaMudancaNaListaComponent } from './aviso-da-mudanca-na-lista';
 import { CamposDaSecaoComponent } from './campos-da-secao';
 import {
   ConferenciaDasSecoes,
@@ -87,6 +88,7 @@ export type { PendenciaDaSecao } from './conferencia-das-secoes';
   imports: [
     AlertComponent,
     AnteriorESeguinteComponent,
+    AvisoDaMudancaNaListaComponent,
     CamposDaSecaoComponent,
     DocumentosDaInscricaoComponent,
     ListaDeDocumentosComponent,

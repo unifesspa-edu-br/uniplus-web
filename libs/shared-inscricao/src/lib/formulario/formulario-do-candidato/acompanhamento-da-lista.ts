@@ -1,4 +1,4 @@
-import { computed, linkedSignal, type Signal } from '@angular/core';
+import { computed, linkedSignal, signal, type Signal } from '@angular/core';
 
 import {
   chaveDaExigencia,
@@ -67,7 +67,18 @@ export class AcompanhamentoDaLista {
     { equal: iguaisPorJson },
   );
 
+  /** A mudança cujo aviso a pessoa fechou: outra mudança volta a abri-lo. */
+  private readonly avisoFechado = signal<ListasComparadas | null>(null);
+  /** O que o aviso visível mostra; vazio depois de fechado. */
+  readonly noAviso = computed(() =>
+    this.ultimaMudanca() === this.avisoFechado() ? [] : this.mudancas(),
+  );
+
   constructor(private readonly fontes: FontesDaLista) {}
+
+  fecharAviso(): void {
+    this.avisoFechado.set(this.ultimaMudanca());
+  }
 }
 
 function acompanhar(
