@@ -30,6 +30,7 @@ const DTO: CapacidadesNaBancaDto = {
   bancasDeAvaliacao: [],
   emitirParecerDaClassificacao: false,
   bancasDaClassificacao: [],
+  bancasComSessoes: [],
 };
 
 const ok = (data: CapacidadesNaBancaDto): ApiResult<CapacidadesNaBancaDto> =>

@@ -10,6 +10,7 @@ import { HttpHeaders } from '@angular/common/http';
 import { of } from 'rxjs';
 import { PERMISSOES_DO_ATALHO_DE_EDITAR } from './acesso/permissoes-das-telas';
 import { appRoutes } from './app.routes';
+import { SEM_CAPACIDADES } from './acesso/capacidades-na-banca';
 const telaVazia = vi.hoisted(() => async () => {
   const { Component } = await import('@angular/core');
   return Component({ template: '', standalone: true })(class {});
@@ -62,18 +63,6 @@ const permissoesStub = {
   temAlguma: (...codigos: string[]) => codigos.some((codigo) => permissoes().includes(codigo)),
 };
 const login = vi.fn();
-const NENHUMA_CAPACIDADE: CapacidadesNaBancaDto = {
-  gerarEnvioAoInep: false,
-  importarRetornoDoInep: false,
-  consultarRetornoDoInep: false,
-  consultarEnviosDoInep: false,
-  resolverConflitoDoInep: false,
-  decidirHomologacao: false,
-  bancasDeHomologacao: [],
-  bancasDeAvaliacao: [],
-  emitirParecerDaClassificacao: false,
-  bancasDaClassificacao: [],
-};
 const obterCapacidades = vi.fn();
 
 let authStub: {
@@ -100,7 +89,7 @@ describe('appRoutes — permissões efetivas', () => {
     permissoes.set([]);
     login.mockReset();
     obterCapacidades.mockReset();
-    obterCapacidades.mockReturnValue(of(apiOk(NENHUMA_CAPACIDADE, 200, new HttpHeaders())));
+    obterCapacidades.mockReturnValue(of(apiOk(SEM_CAPACIDADES, 200, new HttpHeaders())));
     authStub = {
       authenticated: autenticado,
       sessaoEncerrada: () => false,
@@ -288,7 +277,7 @@ describe('appRoutes — permissões efetivas', () => {
     const URL_DAS_NOTAS = '/processo-seletivo/abc/notas-do-enem';
     const concede = (campos: Partial<CapacidadesNaBancaDto>) =>
       obterCapacidades.mockReturnValue(
-        of(apiOk({ ...NENHUMA_CAPACIDADE, ...campos }, 200, new HttpHeaders())),
+        of(apiOk({ ...SEM_CAPACIDADES, ...campos }, 200, new HttpHeaders())),
       );
 
     it.each([
@@ -365,7 +354,7 @@ describe('appRoutes — permissões efetivas', () => {
     const url = '/processo-seletivo/abc/fases/fase/bancas/banca/decisao-da-homologacao';
     it('abre com capacidade de decidir', async () => {
       obterCapacidades.mockReturnValue(
-        of(apiOk({ ...NENHUMA_CAPACIDADE, decidirHomologacao: true }, 200, new HttpHeaders())),
+        of(apiOk({ ...SEM_CAPACIDADES, decidirHomologacao: true }, 200, new HttpHeaders())),
       );
       expect(await ir(url)).toBe(url);
     });
