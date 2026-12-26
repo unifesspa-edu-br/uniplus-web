@@ -1,7 +1,15 @@
-import { computed, effect, type ElementRef, type Signal } from '@angular/core';
+import { computed, effect, inject, ElementRef, type Signal } from '@angular/core';
 
-/** Leva o foco à recusa quando ela aparece, e não de novo enquanto ela continua na tela. */
+/**
+ * Leva o foco à recusa quando ela aparece, e não de novo enquanto ela continua na tela. Quem já
+ * levou o foco para fora da seção não é interrompido: a recusa só é anunciada.
+ */
 export function focarAoAparecer(aviso: Signal<ElementRef<HTMLElement> | undefined>): void {
+  const secao = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const elemento = computed(() => aviso()?.nativeElement);
-  effect(() => elemento()?.focus());
+  effect(() => {
+    const alvo = elemento();
+    const { activeElement, body } = secao.ownerDocument;
+    if (activeElement === body || secao.contains(activeElement)) alvo?.focus();
+  });
 }

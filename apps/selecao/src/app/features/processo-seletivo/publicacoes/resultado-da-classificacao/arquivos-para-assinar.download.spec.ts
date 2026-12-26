@@ -148,6 +148,19 @@ describe('ArquivosParaAssinarComponent: o download', () => {
     expect(andamento()).toContain('Foram pedidos 3 arquivos.');
   });
 
+  it('não tira o foco de quem já saiu da seção quando a recusa chega', async () => {
+    const fora = document.body.appendChild(document.createElement('button'));
+    await abrir();
+    await clicar('Baixar todos');
+    fora.focus();
+
+    await recusar(1);
+
+    expect(host().querySelector('[role="alert"]')).not.toBeNull();
+    expect(document.activeElement).toBe(fora);
+    fora.remove();
+  });
+
   it('a recusa do arquivo avulso aparece ao lado da sequência parada e recebe o foco', async () => {
     await abrir();
     await clicar('Baixar todos');

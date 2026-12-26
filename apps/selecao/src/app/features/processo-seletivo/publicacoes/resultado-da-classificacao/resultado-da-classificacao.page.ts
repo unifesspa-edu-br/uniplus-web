@@ -78,11 +78,12 @@ export class ResultadoDaClassificacaoPage {
     const visto = this.situacao.impedimentos()?.documento;
     return visto?.atual === false && visto.id === this.gerado.documento()?.id;
   });
-  /** Só o documento pronto tem arquivos. */
+  /** Só o documento pronto e atual tem arquivos a oferecer: o que ficou para trás não se assina. */
   protected readonly documentoComArquivos = computed(() => {
     const documento = this.gerado.documento();
     const pronto = documento?.situacao.codigo === SituacaoDoDocumentoDoResultadoCodigo.PRONTO;
-    return pronto && documento.arquivos.length > 0 ? documento : null;
+    const oferecer = pronto && !this.desatualizado() && documento.arquivos.length > 0;
+    return oferecer ? documento : null;
   });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly avisoDaRecusa = viewChild<ElementRef<HTMLElement>>('recusa');
