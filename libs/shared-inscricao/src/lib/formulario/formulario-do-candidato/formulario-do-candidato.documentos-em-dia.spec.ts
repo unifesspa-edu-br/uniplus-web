@@ -150,6 +150,39 @@ describe('a seção dos documentos logo depois de a API confirmar um envio ou um
     expect(avancar()).toContain('Outra seção');
   });
 
+  describe('o que o cartão diz da situação', () => {
+    const HISTORICO = 'Histórico escolar';
+    const satisfeito = (documentoAvaliado: DocumentoAvaliado): DocumentoAvaliado => ({
+      ...documentoAvaliado,
+      situacao: { rotulo: 'Satisfeita', variante: 'success' },
+    });
+    const peloArquivoDeOutro = (): DocumentoAvaliado =>
+      documento(HISTORICO, {
+        exigenciaDeEnvioId: `exigencia-${NOME}`,
+        acoes: { podeEnviarArquivo: false },
+        situacao: 'SATISFEITA',
+      });
+    const detalhes = (): string[] =>
+      [...tela.querySelectorAll('.lista-de-documentos__meta')].map(
+        (p) => p.textContent?.trim() ?? '',
+      );
+
+    it('retirado o arquivo, nem quem o recebe nem quem o usa dizem a situação antiga', async () => {
+      montar(satisfeito(atendido(NOME, 'a1')), satisfeito(peloArquivoDeOutro()));
+      const antes = detalhes();
+      expect(antes.every((texto) => texto.startsWith('Satisfeita · '))).toBe(true);
+      const formatos = antes.map((texto) => texto.replace('Satisfeita · ', ''));
+
+      await remover();
+      expect(detalhes()).toEqual(formatos);
+
+      avaliar(documento(NOME), documento(HISTORICO, { exigenciaDeEnvioId: `exigencia-${NOME}` }));
+      expect(detalhes().every((texto) => texto.startsWith('Exigido pelas suas respostas · '))).toBe(
+        true,
+      );
+    });
+  });
+
   describe('o que o leitor de tela ouve', () => {
     const FALTA_UM = 'Falta enviar 1 documento.';
     const TERMINOU = 'A verificação dos documentos obrigatórios terminou.';

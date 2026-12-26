@@ -6,7 +6,7 @@ import { haArquivoEmVerificacao, situacoesEArquivosDosDocumentos } from './docum
 import { exigidasDe } from './documento-que-recebe';
 import { arquivosAnexados, chavesComArquivoRecusado } from './documentos-anexados';
 import { alteracoesPorConsiderar, documentosEmDia } from './documentos-em-dia';
-import { regrasNaOrdemDaTela } from './documentos-por-pessoa';
+import { regrasNaOrdemDaTela, semSituacaoDesconhecida } from './documentos-por-pessoa';
 import { documentosDaAvaliacao, documentosDaFase, iguaisPorJson } from './documentos-na-avaliacao';
 import {
   type ContagemDosObrigatorios,
@@ -114,6 +114,11 @@ export class DecisoesDaAvaliacao {
   );
   readonly situacoes = computed(() => this.situacaoEArquivos().situacoes);
   readonly arquivos = computed(() => this.situacaoEArquivos().arquivos);
+  /** A lista de cada pessoa como a tela a escreve. */
+  readonly porPessoaNaTela = computed(() => {
+    const porPessoa = this.documentosDaAvaliacao()?.porPessoa;
+    return porPessoa === undefined ? null : semSituacaoDesconhecida(porPessoa, this.situacoes());
+  });
   private readonly anexados = computed(() => arquivosAnexados(this.arquivos()));
   private readonly recusadas = computed(() => chavesComArquivoRecusado(this.arquivos()));
   /** Os documentos obrigatórios ainda por enviar; nenhum na tela que não envia arquivo. */
