@@ -10,7 +10,7 @@ describe('período da sessão', () => {
   });
 
   it('quando passa da meia-noite de Belém, diz o dia do início e o do término', () => {
-    expect(periodoDaSessao('2027-02-03T23:30:00-03:00', '2027-02-04T00:10:00-03:00')).toBe(
+    expect(periodoDaSessao('2027-02-04T02:30:00+00:00', '2027-02-04T03:10:00+00:00')).toBe(
       'de 03/02/2027, 23:30 até 04/02/2027, 00:10',
     );
   });

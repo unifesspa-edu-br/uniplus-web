@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { motivoParaAgendar, motivoParaIncluir } from './motivos-de-indisponibilidade';
+import {
+  motivoParaAgendar,
+  motivoParaAlterar,
+  motivoParaIncluir,
+} from './motivos-de-indisponibilidade';
 import { ACOES, RESUMO, sessaoPorVideo, sessaoPresencial } from './sessoes-da-banca.testing';
 
 const pessoa = (convocacaoId: string, chamadaId: string) => ({
@@ -45,11 +49,31 @@ describe('por que as pessoas marcadas não entram na sessão', () => {
     expect(motivoParaIncluir(pessoas, presencial)).toContain(trecho);
   });
 
+  it('quem já está na sessão não entra nela de novo', () => {
+    const daSessao = { ...pessoa('a', 'c1'), sessaoDeOrigemId: 's1' };
+
+    expect(motivoParaIncluir([daSessao], presencial)).toContain('já está nesta sessão');
+  });
+
   it('na videoconferência, uma pessoa por sessão', () => {
     const sessao = sessaoPorVideo({ acoes: ACOES });
     const duas = [pessoa('a', 'c2'), pessoa('b', 'c2')];
 
     expect(motivoParaIncluir(duas, sessao)).toContain('videoconferência');
     expect(motivoParaIncluir([duas[0]], sessao)).toBeNull();
+  });
+});
+
+describe('por que não se altera', () => {
+  const semDados = { ...ACOES, alterarDados: { permitida: false, motivo: 'Já começou.' } };
+
+  it('na presencial vale o que a API diz dos dados', () => {
+    expect(motivoParaAlterar(sessaoPresencial({ acoes: ACOES }))).toBeNull();
+    expect(motivoParaAlterar(sessaoPresencial({ acoes: semDados }))).toBe('Já começou.');
+  });
+
+  it('na videoconferência, o link da discussão muda sempre que há ações', () => {
+    expect(motivoParaAlterar(sessaoPorVideo({ acoes: semDados }))).toBeNull();
+    expect(motivoParaAlterar(sessaoPorVideo())).not.toBeNull();
   });
 });

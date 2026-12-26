@@ -17,6 +17,9 @@ import type { PessoaMarcada } from './marcacao-de-pessoas';
       @for (pessoa of pessoas(); track pessoa.convocacaoId) {
         <li>
           <span>{{ identificacao(pessoa) }}</span>
+          @if (pessoa.participacaoAnteriorId) {
+            <span> (deixa a sessão em que está)</span>
+          }
           @for (recusa of recusas().get($index) ?? []; track recusa) {
             <p class="field__error">{{ recusa }}</p>
           }

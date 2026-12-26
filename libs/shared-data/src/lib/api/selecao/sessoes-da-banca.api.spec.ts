@@ -69,4 +69,18 @@ describe('cliente das sessões da banca', () => {
     expect(request.headers.get('If-Match')).toBe('"3"');
     expect(request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe('chave');
   });
+
+  it('altera pela rota da sessão, com a versão lida no If-Match', () => {
+    const sessao = { id: 's1', versaoDaSessao: 4 };
+    const pedido = { inicio: 'i', termino: 't' };
+
+    api.alterar(LOCAL, sessao, pedido, withIdempotencyKey('chave')).subscribe();
+
+    const { request } = http.expectOne(`${BANCA}/sessoes/s1/alteracoes`);
+    expect([request.method, request.body, request.headers.get('If-Match')]).toEqual([
+      'POST',
+      pedido,
+      '"4"',
+    ]);
+  });
 });

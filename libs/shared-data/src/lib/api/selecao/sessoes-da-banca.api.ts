@@ -11,6 +11,7 @@ import { rotaDaBancaDeAvaliacao } from './cadastros-da-banca.request';
 import type {
   LinksDaSessaoDto,
   PedidoDeAgendamentoDto,
+  PedidoDeAlteracaoDto,
   PedidoDeInclusaoDto,
   SessaoGravadaDto,
 } from './sessoes-da-banca.contrato';
@@ -60,6 +61,16 @@ export class SessoesDaBancaApi {
     contexto: HttpContext,
   ): Observable<ApiResult<SessaoGravadaDto>> {
     const url = this.rotaDaSessao(local, sessao, 'participantes');
+    return this.gravarNaSessao(url, sessao, pedido, contexto);
+  }
+
+  alterar(
+    local: LocalDaBancaDeAvaliacao,
+    sessao: SessaoNaVersao,
+    pedido: PedidoDeAlteracaoDto,
+    contexto: HttpContext,
+  ): Observable<ApiResult<SessaoGravadaDto>> {
+    const url = this.rotaDaSessao(local, sessao, 'alteracoes');
     return this.gravarNaSessao(url, sessao, pedido, contexto);
   }
 

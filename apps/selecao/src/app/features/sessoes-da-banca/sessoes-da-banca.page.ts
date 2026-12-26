@@ -23,6 +23,7 @@ import {
 
 import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo';
 import { AgendarDialogComponent } from './agendar-dialog.component';
+import { AlterarDialogComponent } from './alterar-dialog.component';
 import { ChamadasDaAgendaComponent } from './chamadas-da-agenda.component';
 import { ComandosDaAgenda } from './comandos-da-agenda';
 import { EnviosDaAgenda } from './envios-da-agenda';
@@ -57,6 +58,7 @@ const SEM_SESSAO_NA_CHAMADA = {
     PageHeaderComponent,
     SpinnerComponent,
     AgendarDialogComponent,
+    AlterarDialogComponent,
     ChamadasDaAgendaComponent,
     FiltroDeChamadaComponent,
     IncluirDialogComponent,
@@ -101,7 +103,7 @@ export class SessoesDaBancaPage {
 
   constructor() {
     effect(() => {
-      if (this.comandos.outraPessoaMudou()) untracked(() => this.focarOAvisoDeMudanca());
+      if (this.comandos.avisoDeMudanca()) untracked(() => this.focarOAvisoDeMudanca());
     });
     effect(() => {
       const acesso = this.estado.acesso();
@@ -128,7 +130,9 @@ export class SessoesDaBancaPage {
     );
   }
 
+  /** Com um diálogo aberto, o foco é dele: o aviso espera na página. */
   private focarOAvisoDeMudanca(): void {
+    if (this.comandos.aberto() !== null) return;
     this.focarDepoisDeMostrar(() => this.host.nativeElement.querySelector('[data-mudou]'));
   }
 

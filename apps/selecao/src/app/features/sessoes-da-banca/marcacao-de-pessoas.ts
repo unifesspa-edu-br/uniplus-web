@@ -9,10 +9,18 @@ export const PARTICIPANTES_POR_PEDIDO = 100;
 export interface PessoaMarcada extends PessoaConvocada {
   readonly convocacaoId: string;
   readonly chamadaId: string;
+  /** De quem já está numa sessão e passa para outra: a participação e a sessão que deixa. */
+  readonly participacaoAnteriorId?: string;
+  readonly sessaoDeOrigemId?: string;
 }
 
-export function participanteDoPedido({ convocacaoId }: PessoaMarcada): ParticipanteDoPedidoDto {
-  return { convocacaoId };
+export function participanteDoPedido({
+  convocacaoId,
+  participacaoAnteriorId,
+}: PessoaMarcada): ParticipanteDoPedidoDto {
+  return participacaoAnteriorId === undefined
+    ? { convocacaoId }
+    : { convocacaoId, participacaoAnteriorId };
 }
 
 /**

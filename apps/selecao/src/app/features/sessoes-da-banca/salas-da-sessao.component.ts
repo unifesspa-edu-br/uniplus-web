@@ -91,7 +91,7 @@ let semente = 0;
 export class SalasDaSessaoComponent {
   readonly local = input.required<LocalDaBancaDeAvaliacao>();
   readonly linha = input.required<LinhaDaSessao>();
-  /** A sessão não foi mais encontrada: a lista precisa ser lida de novo. */
+  /** A sessão não foi mais encontrada: a linha some, e quem a mostra é que avisa. */
   readonly sessaoNaoEncontrada = output<void>();
 
   private readonly api = inject(SessoesDaBancaApi);
@@ -137,7 +137,10 @@ export class SalasDaSessaoComponent {
   private avisoDoDesfecho(desfecho: DesfechoDaAbertura): string | null {
     if (desfecho.situacao === 'bloqueada') return AVISOS.bloqueada;
     if (desfecho.situacao !== 'recusada') return null;
-    if (desfecho.problem.status === STATUS_HTTP.NAO_ENCONTRADO) this.sessaoNaoEncontrada.emit();
-    return motivoDaRecusa(desfecho.problem);
+    if (desfecho.problem.status !== STATUS_HTTP.NAO_ENCONTRADO) {
+      return motivoDaRecusa(desfecho.problem);
+    }
+    this.sessaoNaoEncontrada.emit();
+    return null;
   }
 }
