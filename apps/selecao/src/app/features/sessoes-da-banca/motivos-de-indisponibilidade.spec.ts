@@ -20,7 +20,7 @@ describe('por que não se agenda', () => {
     [[pessoa('a', 'c2'), pessoa('b', 'c2')], RESUMO.chamadas, 'videoconferência'],
     [
       [pessoa('a', 'c1')],
-      [{ id: 'c1', numero: 1, primeiroDiaPermitido: '2027-02-03' }],
+      [{ id: 'c1', numero: 1, primeiroDiaPermitido: '2027-02-03', motivosDaFalta: [] }],
       'não está declarada',
     ],
     [[pessoa('a', 'c1')], undefined, 'ainda não foram carregadas'],
@@ -69,7 +69,10 @@ describe('por que as pessoas marcadas não entram na sessão', () => {
 });
 
 describe('por que não se altera', () => {
-  const semDados = { ...ACOES, alterarDados: { permitida: false, motivo: 'Já começou.' } };
+  const semDados = {
+    ...ACOES,
+    alterarDados: { permitida: false, motivo: 'Já começou.', exigeMotivoDaRemarcacao: false },
+  };
 
   it.each([
     ['presencial', sessaoPresencial],

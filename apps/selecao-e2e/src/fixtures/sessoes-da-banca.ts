@@ -31,6 +31,7 @@ export const RESUMO: ResumoDasSessoesDaBancaDto = {
       numero: 1,
       formaDaSessao: { codigo: 'PRESENCIAL' as FormaDaSessaoDto['codigo'], rotulo: 'Presencial' },
       primeiroDiaPermitido: '2027-02-03',
+      motivosDaFalta: [],
     },
     {
       id: 'c2',
@@ -40,6 +41,7 @@ export const RESUMO: ResumoDasSessoesDaBancaDto = {
         rotulo: 'Videoconferência',
       },
       primeiroDiaPermitido: '2027-02-03',
+      motivosDaFalta: [],
     },
   ],
 };
@@ -87,6 +89,7 @@ export const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
 
 export const ACOES: AcoesDaSessaoDto = {
   alterarDados: { permitida: true },
+  alterarHorario: { permitida: true, exigeMotivoDaRemarcacao: false },
   incluirParticipantes: { permitida: true },
   passarParticipantes: { permitida: true },
 };

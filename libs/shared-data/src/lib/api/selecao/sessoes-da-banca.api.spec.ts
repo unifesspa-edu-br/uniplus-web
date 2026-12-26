@@ -9,6 +9,7 @@ import {
   apiResultInterceptor,
 } from '@uniplus/shared-core/http';
 import { SessoesDaBancaApi } from './sessoes-da-banca.api';
+import { SituacaoDaPresencaCodigo } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const LOCAL = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
@@ -82,5 +83,44 @@ describe('cliente das sessões da banca', () => {
       pedido,
       '"4"',
     ]);
+  });
+
+  it('registra presenças na sessão com a versão e a chave do pedido', () => {
+    const sessao = { id: 's1', versaoDaSessao: 5 };
+    const pedido = {
+      registros: [
+        { participacaoId: 'p1', situacao: SituacaoDaPresencaCodigo.FALTA, motivoId: 'm1' },
+      ],
+      justificativaDaCorrecao: 'Correção do registro',
+    };
+    let resultado: unknown;
+    let etag: string | null = null;
+
+    api
+      .registrarPresencas(LOCAL, sessao, pedido, withIdempotencyKey('chave'))
+      .subscribe((valor) => {
+        resultado = valor;
+        etag = valor.headers.get('ETag');
+      });
+
+    const requisicao = http.expectOne(`${BANCA}/sessoes/s1/presencas`);
+    expect(requisicao.request.method).toBe('POST');
+    expect(requisicao.request.body).toEqual(pedido);
+    expect(requisicao.request.headers.get('If-Match')).toBe('"5"');
+    expect(requisicao.request.headers.get('Idempotency-Key')).toBe('chave');
+    expect(requisicao.request.headers.get('Accept')).toBe(
+      'application/vnd.uniplus.sessao-da-banca-gravada.v1+json',
+    );
+    requisicao.flush(
+      { id: 's1', versaoDaSessao: 6 },
+      { status: 201, statusText: 'Created', headers: { ETag: '"6"' } },
+    );
+    expect(resultado).toEqual({
+      ok: true,
+      data: { id: 's1', versaoDaSessao: 6 },
+      status: 201,
+      headers: expect.objectContaining({}),
+    });
+    expect(etag).toBe('"6"');
   });
 });
