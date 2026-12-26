@@ -1,13 +1,12 @@
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { recusaVista, type RecusaDoCampo } from '@uniplus/shared-ui/components';
 
+import { NOME_DA_PERMISSAO_DO_ATO } from './permissoes-da-publicacao';
+
 /** As recusas da chamada mostram o texto da própria API. */
 export const TEXTOS_DA_CHAMADA = { prefixos: ['uniplus.ingresso.chamada.'], textos: {} };
 
-const PERMISSAO_DO_ATO = 'permissão «Publicar documentos da fase»';
-
-/** Publicar a chamada envia o ato de convocação, que tem permissão própria. */
-export const AVISO_DE_SEM_ACESSO_AO_ATO = `Publicar a chamada envia o ato de convocação, e a sua conta não tem a ${PERMISSAO_DO_ATO}. Peça o acesso à gestão de acessos.`;
+const PERMISSAO_DO_ATO = `permissão «${NOME_DA_PERMISSAO_DO_ATO}»`;
 
 /**
  * A recusa do envio não diz o motivo quando falta o acesso na unidade da fase; a mensagem diz o que

@@ -138,3 +138,14 @@ describe('PERMISSAO.ingresso', () => {
     ]);
   });
 });
+
+describe('PERMISSAO.ingresso nos dados dos convocados', () => {
+  it('declara a consulta dos dados identificadores e dos sensíveis', () => {
+    const { dadosIdentificadoresConsultar, dadosSensiveisConsultar } = PERMISSAO.ingresso;
+
+    expect([dadosIdentificadoresConsultar, dadosSensiveisConsultar]).toEqual([
+      'ingresso:dados-identificadores:consultar',
+      'ingresso:dados-sensiveis:consultar',
+    ]);
+  });
+});

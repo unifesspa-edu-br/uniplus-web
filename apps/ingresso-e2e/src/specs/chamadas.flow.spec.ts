@@ -135,6 +135,10 @@ test.describe('chamadas do Ingresso', () => {
     await expect(
       page.getByRole('alert').filter({ hasText: 'Há análises sem banca' }),
     ).toContainText('Heteroidentificação, na etapa Entrevista');
+    const semAcesso = page.getByRole('alert').filter({ hasText: 'Falta acesso para publicar' });
+    await expect(semAcesso).toContainText('Publicar documentos da fase');
+    await expect(semAcesso).toContainText('Consultar nome e CPF mascarado dos convocados');
+    await expect(page.getByRole('button', { name: 'Publicar chamada' })).toHaveCount(0);
     await semViolacoes(page);
 
     const numero = page.getByLabel('Número da chamada');

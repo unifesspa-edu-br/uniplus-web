@@ -44,16 +44,19 @@ const recusa = (status: number, codigo: string, detail: string) => ({
   traceId: 't1',
 });
 
-const AS_DE_QUEM_PUBLICA = [
-  'ingresso:chamadas:publicar',
-  'ingresso:chamadas:consultar',
-  'ingresso:convocacoes:consultar',
-  'ingresso:dados-identificadores:consultar',
-  'ingresso:dados-sensiveis:consultar',
-  'selecao:documentos-da-fase:publicar',
+/** O que publicar exige, na ordem em que a API confere, com o nome que a tela mostra. */
+const EXIGIDAS = [
+  { codigo: 'ingresso:chamadas:publicar', nome: 'Publicar chamadas' },
+  { codigo: 'ingresso:chamadas:consultar', nome: 'Consultar chamadas' },
+  { codigo: 'selecao:documentos-da-fase:publicar', nome: 'Publicar documentos da fase' },
+  { codigo: 'ingresso:convocacoes:consultar', nome: 'Consultar convocados' },
+  {
+    codigo: 'ingresso:dados-identificadores:consultar',
+    nome: 'Consultar nome e CPF mascarado dos convocados',
+  },
+  { codigo: 'ingresso:dados-sensiveis:consultar', nome: 'Consultar pedido do FADA dos convocados' },
 ];
-/** Só o que a tela confere antes de pedir; o resto quem cobra é a API. */
-const AS_DA_TELA = ['ingresso:chamadas:publicar', 'selecao:documentos-da-fase:publicar'];
+const AS_DE_QUEM_PUBLICA = EXIGIDAS.map(({ codigo }) => codigo);
 
 describe('a publicação da chamada', () => {
   let tela: Tela<PublicarChamadaPage>;
@@ -88,6 +91,12 @@ describe('a publicação da chamada', () => {
 
   const botao = (texto: string) =>
     [...tela.host.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto);
+
+  const nomesQueFaltam = () =>
+    [...tela.host.querySelectorAll('ui-alert')]
+      .filter((aviso) => aviso.textContent?.includes('Falta acesso para publicar'))
+      .flatMap((aviso) => [...aviso.querySelectorAll('li')])
+      .map((item) => item.textContent?.trim());
 
   async function clicar(texto: string): Promise<void> {
     const alvo = botao(texto);
@@ -148,7 +157,7 @@ describe('a publicação da chamada', () => {
 
   it('faltando outra permissão, mostra a frase da API e mantém o período', async () => {
     const frase = 'Para publicar a chamada falta a permissão «Consultar dados sensíveis».';
-    await abrir(AS_DA_TELA);
+    await abrir();
     await preencherTudo();
     await conferirEConfirmar();
     publicacaoEnviada().flush(recusa(403, 'sem_permissao_para_publicar', frase), {
@@ -258,16 +267,8 @@ describe('a publicação da chamada', () => {
     expect(tela.host.querySelector('#ing-ato-assinante-erro')?.textContent).toContain(frase);
   });
 
-  it('sem a permissão de publicar o ato, avisa antes de qualquer anexo', async () => {
-    await abrir(AS_DE_QUEM_PUBLICA.filter((p) => p !== 'selecao:documentos-da-fase:publicar'));
-
-    expect(tela.texto()).toContain('não tem a permissão «Publicar documentos da fase»');
-    expect(tela.host.querySelector('input[type=file]')).toBeNull();
-    expect(botao('Publicar chamada')).toBeUndefined();
-  });
-
   it('com o envio recusado na unidade da fase, diz o que conferir e fica na tela', async () => {
-    await abrir(AS_DA_TELA);
+    await abrir();
     await escolherOPdf(tela);
     tela.api
       .expectOne((r) => r.url === ROTA_DOS_ARQUIVOS)
@@ -284,9 +285,20 @@ describe('a publicação da chamada', () => {
     expect(navegar).not.toHaveBeenCalled();
   });
 
-  it('sem a permissão de publicar, não oferece a publicação', async () => {
-    await abrir(AS_DE_QUEM_PUBLICA.slice(1));
+  it.each(EXIGIDAS)('sem «$nome», diz o que falta e não oferece a publicação', async (falta) => {
+    await abrir(AS_DE_QUEM_PUBLICA.filter((codigo) => codigo !== falta.codigo));
 
+    expect(nomesQueFaltam()).toEqual([falta.nome]);
+    expect(tela.host.querySelector('input[type=file]')).toBeNull();
+    expect(tela.host.querySelector('ing-confirmar-publicacao-dialog')).toBeNull();
     expect(botao('Publicar chamada')).toBeUndefined();
+  });
+
+  it('faltando várias, diz todas no mesmo aviso e mantém os totais', async () => {
+    await abrir(['ingresso:chamadas:consultar']);
+
+    const semAConsulta = EXIGIDAS.filter(({ nome }) => nome !== 'Consultar chamadas');
+    expect(nomesQueFaltam()).toEqual(semAConsulta.map(({ nome }) => nome));
+    expect(tela.host.querySelector('ing-totais-da-proposta')).not.toBeNull();
   });
 });
