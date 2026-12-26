@@ -34,7 +34,8 @@ export interface DocumentoExigido {
 /**
  * A lista dos documentos que o processo exige: o nome, se é obrigatório, a quem se aplica, os formatos
  * aceitos e o modelo para baixar, quando a exigência oferece um. O nome de cada documento é um `h4`: a
- * lista fica sempre sob um `h3` — a seção do formulário.
+ * lista fica sempre sob um `h3` — a seção do formulário. Quem a põe sob outro título anuncia o nível
+ * certo por `nivelDoNome`.
  */
 @Component({
   selector: 'insc-lista-de-documentos',
@@ -87,7 +88,12 @@ export interface DocumentoExigido {
         @for (documento of documentos(); track documento.chave ?? $index) {
           <li class="lista-de-documentos__item">
             <div class="lista-de-documentos__cabeca">
-              <h4 class="lista-de-documentos__nome" tabindex="-1">{{ documento.rotulo }}</h4>
+              <h4
+                class="lista-de-documentos__nome"
+                tabindex="-1"
+                [attr.aria-level]="nivelDoNome()"
+                [textContent]="documento.rotulo"
+              ></h4>
               <!-- O termo para a exigência não obrigatória aguarda o PO: "Facultativo" é o que o portal já usa. -->
               <ui-tag [variant]="documento.obrigatorio ? 'warning' : 'neutral'">
                 {{ documento.obrigatorio ? 'Obrigatório' : 'Facultativo' }}
@@ -121,6 +127,8 @@ export class ListaDeDocumentosComponent {
    * lista só informa.
    */
   readonly acao = input<TemplateRef<{ $implicit: DocumentoExigido }> | null>(null);
+  /** O nível de título anunciado no nome de cada documento; nulo, o do próprio elemento. */
+  readonly nivelDoNome = input<number | null>(null);
 
   protected aQuemSeAplica(documento: DocumentoExigido): string {
     if (documento.situacao) return documento.situacao;
