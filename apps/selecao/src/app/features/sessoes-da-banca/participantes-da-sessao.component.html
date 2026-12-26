@@ -18,6 +18,20 @@
         } @else {
           {{ identificacao(pessoa) }}
         }
+        @if (pessoa.presenca; as presenca) {
+          <div class="table-responsive__pilha">
+            <span>{{ presenca.situacao.rotulo }}</span>
+            @if (presenca.motivo; as motivoDaFalta) {
+              <span>Motivo: {{ motivoDaFalta.descricao }}</span>
+            }
+            <span>Registrado em {{ formatarData(presenca.registradaEm, 'datetime') }}</span>
+            @if (presenca.corrigida) {
+              <span>Corrigido</span>
+            }
+          </div>
+        } @else if (linha().sessao.registrarPresenca) {
+          <div>Sem registro</div>
+        }
       </li>
     }
   </ul>
