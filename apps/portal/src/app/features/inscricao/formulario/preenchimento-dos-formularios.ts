@@ -188,7 +188,7 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
   private readonly abertosComRecusas = signal<ReadonlySet<string>>(new Set());
 
   /**
-   * As recusas que ainda valem, na ordem da API. Quem diz se uma recusa vale é a instância do formulário
+   * As recusas que ainda valem, na ordem do resumo. Quem diz se uma recusa vale é a instância do formulário
    * dela, que a descarta quando a resposta muda; aqui só se confere, sem guardar cópia.
    */
   private readonly recusasVigentes = computed(() => {

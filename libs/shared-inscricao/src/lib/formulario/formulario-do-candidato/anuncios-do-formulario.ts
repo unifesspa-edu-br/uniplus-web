@@ -4,7 +4,12 @@ import { proximoAviso, type AvisoAoLeitorDeTela } from '@uniplus/shared-ui/compo
 import { VERDADEIRO } from './interpretador/logica';
 import { textoDosDocumentosQueFaltam } from './documentos-que-faltam';
 import { rotuloDoSubitem } from './pendencias-do-passo';
-import type { GrupoNoPasso, PassoDoFormulario } from './passos-do-formulario';
+import {
+  entradasDoPasso,
+  type CampoNoPasso,
+  type GrupoNoPasso,
+  type PassoDoFormulario,
+} from './passos-do-formulario';
 import type { ListasComparadas, MudancaNaLista } from './mudancas-na-lista-de-documentos';
 import { anuncioDasMudancas } from './textos-das-mudancas-na-lista';
 import { anunciarMudancaDasModalidades, type ModalidadesAvaliadas } from './modalidades-avaliadas';
@@ -23,9 +28,11 @@ interface PerguntaNoPasso {
 }
 
 function subitensDoGrupo({ grupo, avaliado }: GrupoNoPasso): PerguntaNoPasso[] {
+  const ordem = new Map(grupo.subitens.map((s) => [s.dadoCodigo, s.ordem]));
   return avaliado.ocorrencias.lista.flatMap((ocorrencia) =>
     ocorrencia.campos
       .filter((subitem) => subitem.regras.visivel === VERDADEIRO)
+      .sort((a, b) => (ordem.get(a.dadoCodigo) ?? 0) - (ordem.get(b.dadoCodigo) ?? 0))
       .map((subitem) => ({
         codigo: `${grupo.codigo}.${ocorrencia.id}.${subitem.dadoCodigo}`,
         rotulo: rotuloDoSubitem(grupo, subitem),
@@ -35,12 +42,17 @@ function subitensDoGrupo({ grupo, avaliado }: GrupoNoPasso): PerguntaNoPasso[] {
 }
 
 function perguntasDoPasso(passo: PassoDoFormulario): PerguntaNoPasso[] {
-  const campos = passo.campos.map((c) => ({
-    codigo: c.campo.dadoCodigo,
-    rotulo: c.campo.apresentacao.rotulo,
-    obrigatoria: c.avaliado.regras.obrigatorio === VERDADEIRO,
-  }));
-  return [...campos, ...passo.grupos.flatMap(subitensDoGrupo)];
+  return entradasDoPasso(passo).flatMap((entrada) =>
+    entrada.tipo === 'campo' ? [perguntaDoCampo(entrada.campo)] : subitensDoGrupo(entrada.grupo),
+  );
+}
+
+function perguntaDoCampo({ campo, avaliado }: CampoNoPasso): PerguntaNoPasso {
+  return {
+    codigo: campo.dadoCodigo,
+    rotulo: campo.apresentacao.rotulo,
+    obrigatoria: avaliado.regras.obrigatorio === VERDADEIRO,
+  };
 }
 
 /** As perguntas que aparecem no passo, campos e subitens de grupo, para anunciar o que aparece e o que some. */
