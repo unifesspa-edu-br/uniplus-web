@@ -149,6 +149,7 @@ export class DecisoesDaAvaliacao {
       modalidadesDaSegundaOpcao: this.conjuntoConhecidoDaSegundaOpcao(),
       documentos: this.documentosDaAvaliacao()?.regras ?? null,
       documentosQueFaltam: this.quantidadeQueFalta(),
+      aguardaVerificacao: this.aguardaVerificacao(),
       integrantes: new Set(
         Object.values(this.fontes.grupos()).flatMap((lista) => lista.map((o) => o.id)),
       ),
