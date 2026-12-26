@@ -5,7 +5,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { impedimentoParaAssumir } from './regras-para-assumir';
-import type { TrabalhoDaBanca } from './trabalho-da-banca';
+import { podeConduzir, type TrabalhoDaBanca } from './trabalho-da-banca';
 import { situacaoNaLista } from './votacao/textos-da-votacao';
 
 export interface LinhaDoCadastro {
@@ -48,13 +48,17 @@ export function linhaDoCadastro(
     ...textosDoCadastro(cadastro),
     disponivel,
     marcavel: ehMarcavel(cadastro),
-    podeAbrir: !leitura.trabalho.seAssume || cadastro.atribuidaAMim || podeConduzir(leitura),
+    podeAbrir: podeAbrirOCadastro(cadastro, leitura),
     impedimento: disponivel ? impedimentoParaAssumir(cadastro.chamada.id, leitura) : null,
   };
 }
 
-export function podeConduzir({ trabalho, resumo }: Omit<LeituraDaLinha, 'agora'>): boolean {
-  return trabalho.distribui && resumo?.podeConduzir === true;
+/** Onde o cadastro se assume, só o abrem quem está com ele e quem conduz a banca. */
+function podeAbrirOCadastro(
+  { atribuidaAMim }: CadastroDaBancaDto,
+  { trabalho, resumo }: LeituraDaLinha,
+): boolean {
+  return !trabalho.seAssume || atribuidaAMim || podeConduzir(trabalho, resumo);
 }
 
 function textosDoCadastro(cadastro: CadastroDaBancaDto) {
@@ -68,7 +72,10 @@ function textosDoCadastro(cadastro: CadastroDaBancaDto) {
   };
 }
 
-function citacoesDoCadastro(cadastro: CadastroDaBancaDto) {
+/** Como as mensagens e o botão citam o cadastro, na lista e na página dele. */
+export function citacoesDoCadastro(
+  cadastro: Pick<CadastroDaBancaDto, 'numeroInscricao' | 'nome' | 'modalidade' | 'chamada'>,
+) {
   const { numeroInscricao, modalidade, chamada } = cadastro;
   const nome = cadastro.nome ?? NOME_NAO_DISPONIVEL;
   const daChamada = chamada.numero === undefined ? '' : `, chamada ${chamada.numero}`;
