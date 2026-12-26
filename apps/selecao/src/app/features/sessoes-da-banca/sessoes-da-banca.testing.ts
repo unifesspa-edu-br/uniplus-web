@@ -11,6 +11,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   type BancaComSessoesDto,
+  type ConvocacaoSemSessaoDto,
   type ResumoDasSessoesDaBancaDto,
   type SessaoAgendadaDto,
 } from '@uniplus/shared-data/selecao';
@@ -87,6 +88,18 @@ export function sessaoPorVideo(parcial: Partial<SessaoAgendadaDto> = {}): Sessao
   };
 }
 
+export const ACOES = {
+  alterarDados: { permitida: true },
+  incluirParticipantes: { permitida: true },
+  passarParticipantes: { permitida: true },
+};
+
+export const SEM_SESSAO: readonly ConvocacaoSemSessaoDto[] = [
+  { convocacaoId: 'v4', chamadaId: 'c1', numeroInscricao: '20270000111' },
+  { convocacaoId: 'v5', chamadaId: 'c1', numeroInscricao: '20270000222' },
+  { convocacaoId: 'v6', chamadaId: 'c2', numeroInscricao: '20270000333' },
+];
+
 export interface Montagem {
   readonly http: HttpTestingController;
   readonly tela: RouterTestingHarness;
@@ -140,19 +153,43 @@ export function pedidoDoResumo(http: HttpTestingController): TestRequest {
   return http.expectOne((req) => req.url === `${URL_DA_BANCA}/resumo-das-sessoes`);
 }
 
+export function pedidoDasSemSessao(http: HttpTestingController): TestRequest {
+  return http.expectOne((req) => req.url === `${URL_DA_BANCA}/convocacoes-sem-sessao`);
+}
+
+/** Responde a lista de quem não tem sessão, que só quem agenda pede. */
+export function responderSemSessao(
+  http: HttpTestingController,
+  pessoas: readonly ConvocacaoSemSessaoDto[] = SEM_SESSAO,
+): void {
+  http
+    .match((req) => req.url === `${URL_DA_BANCA}/convocacoes-sem-sessao`)
+    .forEach((pedido) => pedido.flush([...pessoas]));
+}
+
 export interface Respostas {
+  readonly semSessao?: readonly ConvocacaoSemSessaoDto[];
   readonly sessoes?: readonly SessaoAgendadaDto[];
   readonly resumo?: ResumoDasSessoesDaBancaDto;
   /** O cabeçalho `Link` da lista. */
   readonly link?: string;
 }
 
-export async function responder(montagem: Montagem, respostas: Respostas = {}): Promise<void> {
-  const { sessoes = [sessaoPresencial(), sessaoPorVideo()], resumo = RESUMO, link } = respostas;
+/** A releitura depois de uma gravação: as listas, sem o resumo das chamadas. */
+export async function responderReleitura(
+  montagem: Montagem,
+  respostas: Respostas = {},
+): Promise<void> {
+  const { sessoes = [sessaoPresencial(), sessaoPorVideo()], link } = respostas;
   const headers: Record<string, string> = link ? { Link: link } : {};
   pedidoDaLista(montagem.http).flush([...sessoes], { headers });
-  pedidoDoResumo(montagem.http).flush(resumo);
+  responderSemSessao(montagem.http, respostas.semSessao);
   await assentar(montagem.tela);
+}
+
+export async function responder(montagem: Montagem, respostas: Respostas = {}): Promise<void> {
+  pedidoDoResumo(montagem.http).flush(respostas.resumo ?? RESUMO);
+  await responderReleitura(montagem, respostas);
 }
 
 export function recusar(pedido: TestRequest, status: number, corpo: object = {}): void {
@@ -171,16 +208,43 @@ export function texto(tela: RouterTestingHarness): string {
 }
 
 export function celulas(tela: RouterTestingHarness, coluna: string): string[] {
-  const todas = raiz(tela).querySelectorAll<HTMLElement>(`[data-label="${coluna}"]`);
+  const todas = raiz(tela).querySelectorAll<HTMLElement>(
+    `sel-tabela-das-sessoes [data-label="${coluna}"]`,
+  );
   return Array.from(todas).map((celula) => celula.textContent?.replace(/\s+/g, ' ').trim() ?? '');
 }
 
-export async function clicar(tela: RouterTestingHarness, rotulo: string): Promise<void> {
-  const botao = Array.from(raiz(tela).querySelectorAll('button')).find(
-    (candidato) => candidato.textContent?.trim() === rotulo,
+/** `dentro` restringe a busca, como ao diálogo aberto, que repete o rótulo do botão que o abre. */
+export async function clicar(
+  tela: RouterTestingHarness,
+  rotulo: string,
+  dentro = 'div',
+): Promise<void> {
+  const botao = Array.from(raiz(tela).querySelectorAll<HTMLElement>(`${dentro} button`)).find(
+    (candidato) => candidato.textContent?.trim().split(',')[0] === rotulo,
   );
   if (!botao) throw new Error(`Não há o botão «${rotulo}» na tela.`);
   botao.click();
+  await assentar(tela);
+}
+
+function controleDoRotulo(tela: RouterTestingHarness, rotulo: string): HTMLInputElement {
+  const etiqueta = Array.from(raiz(tela).querySelectorAll('label')).find((candidata) =>
+    candidata.textContent?.replace(/\s+/g, ' ').trim().startsWith(rotulo),
+  );
+  const controle = etiqueta?.querySelector('input');
+  if (!controle) throw new Error(`Não há o campo «${rotulo}» na tela.`);
+  return controle;
+}
+
+export function preencher(tela: RouterTestingHarness, rotulo: string, valor: string): void {
+  const controle = controleDoRotulo(tela, rotulo);
+  controle.value = valor;
+  controle.dispatchEvent(new Event('input'));
+}
+
+export async function marcar(tela: RouterTestingHarness, numero: string): Promise<void> {
+  controleDoRotulo(tela, `Marcar ${numero}`).click();
   await assentar(tela);
 }
 

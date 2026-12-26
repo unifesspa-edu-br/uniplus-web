@@ -1,5 +1,7 @@
 import type {
+  AcoesDaSessaoDto,
   BancaComSessoesDto,
+  ConvocacaoSemSessaoDto,
   ResumoDasSessoesDaBancaDto,
   SessaoAgendadaDto,
 } from '@uniplus/shared-data/selecao';
@@ -65,3 +67,15 @@ export const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
   precisaRemarcar: true,
   participantes: [{ participacaoId: 'x4', convocacaoId: 'v4', numeroInscricao: '20270000789' }],
 };
+
+export const ACOES: AcoesDaSessaoDto = {
+  alterarDados: { permitida: true },
+  alterarLinkDaEntrevista: { permitida: true },
+  incluirParticipantes: { permitida: true },
+  passarParticipantes: { permitida: true },
+};
+
+export const SEM_SESSAO: readonly ConvocacaoSemSessaoDto[] = [
+  { convocacaoId: 'v5', chamadaId: 'c1', numeroInscricao: '20270000901' },
+  { convocacaoId: 'v6', chamadaId: 'c1', numeroInscricao: '20270000902' },
+];

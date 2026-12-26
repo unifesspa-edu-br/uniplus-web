@@ -15,13 +15,29 @@ export function sessoesDaBancaRequest(
   chamadaId: string | null,
   pagina: JanelaDaPagina,
 ): HttpResourceRequest {
-  const filtro =
-    chamadaId === null ? new HttpParams() : new HttpParams({ fromObject: { chamadaId } });
   return {
     url: rotaDaBancaDeAvaliacao(basePath, local, 'sessoes'),
-    params: janelaDaPagina(filtro, pagina),
+    params: janelaDaPagina(filtroDeChamada(chamadaId), pagina),
     context: contextoDaLeitura('sessao-da-banca'),
   };
+}
+
+/** As pessoas encaminhadas à banca que ainda não têm sessão; só para quem agenda. */
+export function convocacoesSemSessaoRequest(
+  basePath: string,
+  local: LocalDaBancaDeAvaliacao,
+  chamadaId: string | null,
+  pagina: JanelaDaPagina,
+): HttpResourceRequest {
+  return {
+    url: rotaDaBancaDeAvaliacao(basePath, local, 'convocacoes-sem-sessao'),
+    params: janelaDaPagina(filtroDeChamada(chamadaId), pagina),
+    context: contextoDaLeitura('convocacao-sem-sessao-da-banca'),
+  };
+}
+
+function filtroDeChamada(chamadaId: string | null): HttpParams {
+  return chamadaId === null ? new HttpParams() : new HttpParams({ fromObject: { chamadaId } });
 }
 
 export function resumoDasSessoesDaBancaRequest(

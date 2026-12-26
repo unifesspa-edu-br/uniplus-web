@@ -13,6 +13,7 @@ import {
   escolherChamada,
   montar,
   pedidoDaLista,
+  pedidoDasSemSessao,
   pedidoDoResumo,
   recusar,
   responder,
@@ -22,6 +23,7 @@ import {
 } from './sessoes-da-banca.testing';
 
 const PROXIMA = '<https://api.exemplo.invalid?cursor=segunda>; rel="next"';
+const PAGINACAO = 'nav[aria-label="Paginação das sessões"]';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -130,6 +132,7 @@ describe('agenda das sessões: chamada no endereço', () => {
 
     expect(TestBed.inject(Router).url).toBe(`${ENDERECO}?chamada=c2`);
     expect(pedidoDaLista(montagem.http).request.params.get('chamadaId')).toBe('c2');
+    expect(pedidoDasSemSessao(montagem.http).request.params.get('chamadaId')).toBe('c2');
     montagem.http.expectNone(() => true);
   });
 
@@ -175,7 +178,7 @@ describe('agenda das sessões: paginação', () => {
     const montagem = await montar();
     await responder(montagem, { link: PROXIMA });
 
-    await clicar(montagem.tela, 'Próximo');
+    await clicar(montagem.tela, 'Próximo', PAGINACAO);
 
     const { params } = pedidoDaLista(montagem.http).request;
     expect([params.get('cursor'), params.get('direction')]).toEqual(['segunda', 'next']);
@@ -185,9 +188,9 @@ describe('agenda das sessões: paginação', () => {
     const montagem = await montar();
     await responder(montagem, { link: PROXIMA });
 
-    await clicar(montagem.tela, 'Próximo');
+    await clicar(montagem.tela, 'Próximo', PAGINACAO);
 
-    const proximo = Array.from(document.querySelectorAll('button')).find(
+    const proximo = Array.from(document.querySelectorAll(`${PAGINACAO} button`)).find(
       (botao) => botao.textContent?.trim() === 'Próximo',
     );
     expect(proximo?.getAttribute('aria-disabled')).toBe('true');
@@ -196,7 +199,7 @@ describe('agenda das sessões: paginação', () => {
   it('com o cursor vencido, recomeça da primeira página e avisa', async () => {
     const montagem = await montar();
     await responder(montagem, { link: PROXIMA });
-    await clicar(montagem.tela, 'Próximo');
+    await clicar(montagem.tela, 'Próximo', PAGINACAO);
 
     recusar(pedidoDaLista(montagem.http), 410, { code: 'uniplus.cursor.expirado' });
     await assentar(montagem.tela);
@@ -226,7 +229,7 @@ describe('agenda das sessões: acesso', () => {
   ])('a recusa %i da lista tira os dados da tela', async (status, corpo, mensagem) => {
     const montagem = await montar();
     await responder(montagem, { link: PROXIMA });
-    await clicar(montagem.tela, 'Próximo');
+    await clicar(montagem.tela, 'Próximo', PAGINACAO);
 
     recusar(pedidoDaLista(montagem.http), status, corpo);
     await assentar(montagem.tela);

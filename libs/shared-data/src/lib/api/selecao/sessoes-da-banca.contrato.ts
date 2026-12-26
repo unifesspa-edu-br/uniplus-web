@@ -54,6 +54,67 @@ export interface SessaoAgendadaDto {
   readonly linkDaDiscussaoInformado?: boolean;
   readonly precisaRemarcar: boolean;
   readonly participantes: readonly ParticipanteDaSessaoDto[];
+  /** Só vem para quem pode agendar. */
+  readonly acoes?: AcoesDaSessaoDto;
+}
+
+/** O que a API permite fazer; o `motivo` é texto pronto para a tela. */
+export interface AcaoDaSessaoDto {
+  readonly permitida: boolean;
+  readonly motivo?: string;
+}
+
+export interface AcoesDaSessaoDto {
+  /** Início, término e local. */
+  readonly alterarDados: AcaoDaSessaoDto;
+  /** Só na videoconferência; o link da discussão muda sempre que há ações. */
+  readonly alterarLinkDaEntrevista?: AcaoDaSessaoDto;
+  /** Responde por uma pessoa que ainda não esteve na sessão. */
+  readonly incluirParticipantes: AcaoDaSessaoDto;
+  /** Tirar alguém desta sessão. */
+  readonly passarParticipantes: AcaoDaSessaoDto;
+}
+
+/** Convocação encaminhada à banca cuja pessoa ainda não tem sessão. */
+export interface ConvocacaoSemSessaoDto {
+  readonly convocacaoId: string;
+  readonly chamadaId: string;
+  readonly numeroInscricao: string;
+}
+
+export interface ParticipanteDoPedidoDto {
+  readonly convocacaoId: string;
+  /** Só de quem já está numa sessão e passa para outra. */
+  readonly participacaoAnteriorId?: string;
+}
+
+/** Na presencial vai o `local`; na videoconferência, os links que já se conhecem. */
+export interface AcessoDaSessaoDto {
+  readonly local?: string;
+  readonly linkDaEntrevista?: string;
+  readonly linkDaDiscussao?: string;
+}
+
+export interface PeriodoEAcessoDaSessaoDto extends AcessoDaSessaoDto {
+  /** Instante ISO 8601 com fuso. */
+  readonly inicio: string;
+  /** Instante ISO 8601 com fuso. */
+  readonly termino: string;
+}
+
+export interface PedidoDeAgendamentoDto extends PeriodoEAcessoDaSessaoDto {
+  readonly chamadaId: string;
+  readonly participantes: readonly ParticipanteDoPedidoDto[];
+}
+
+export interface PedidoDeInclusaoDto {
+  readonly participantes: readonly ParticipanteDoPedidoDto[];
+}
+
+/** A resposta das gravações; o que mudou é lido de novo pelas listas. */
+export interface SessaoGravadaDto {
+  readonly id: string;
+  readonly versaoDaSessao: number;
 }
 
 /** Endereços das salas da videoconferência; o que não foi informado vem omitido. */

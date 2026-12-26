@@ -22,9 +22,15 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo';
+import { AgendarDialogComponent } from './agendar-dialog.component';
 import { ChamadasDaAgendaComponent } from './chamadas-da-agenda.component';
+import { ComandosDaAgenda } from './comandos-da-agenda';
+import { EnviosDaAgenda } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { FiltroDeChamadaComponent } from './filtro-de-chamada.component';
+import { IncluirDialogComponent } from './incluir-dialog.component';
+import { MarcacaoDePessoas } from './marcacao-de-pessoas';
+import { PessoasSemSessaoComponent } from './pessoas-sem-sessao.component';
 import { TabelaDasSessoesComponent } from './tabela-das-sessoes.component';
 
 const SEM_SESSAO = {
@@ -50,11 +56,14 @@ const SEM_SESSAO_NA_CHAMADA = {
     ListFooterComponent,
     PageHeaderComponent,
     SpinnerComponent,
+    AgendarDialogComponent,
     ChamadasDaAgendaComponent,
     FiltroDeChamadaComponent,
+    IncluirDialogComponent,
+    PessoasSemSessaoComponent,
     TabelaDasSessoesComponent,
   ],
-  providers: [EstadoDaAgenda],
+  providers: [EstadoDaAgenda, MarcacaoDePessoas, EnviosDaAgenda, ComandosDaAgenda],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sessoes-da-banca.page.html',
 })
@@ -64,6 +73,7 @@ export class SessoesDaBancaPage {
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
   protected readonly estado = inject(EstadoDaAgenda);
+  protected readonly comandos = inject(ComandosDaAgenda);
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly titulo = computed(() => this.tituloDaPagina());
@@ -91,6 +101,9 @@ export class SessoesDaBancaPage {
 
   constructor() {
     effect(() => {
+      if (this.comandos.outraPessoaMudou()) untracked(() => this.focarOAvisoDeMudanca());
+    });
+    effect(() => {
       const acesso = this.estado.acesso();
       if (acesso !== 'verificando' && acesso !== 'permitido') {
         untracked(() => this.recuperarFoco());
@@ -113,6 +126,10 @@ export class SessoesDaBancaPage {
     this.focarDepoisDeMostrar(
       () => this.host.nativeElement.querySelector('select') ?? this.cabecalho(),
     );
+  }
+
+  private focarOAvisoDeMudanca(): void {
+    this.focarDepoisDeMostrar(() => this.host.nativeElement.querySelector('[data-mudou]'));
   }
 
   private tituloDaPagina(): string {

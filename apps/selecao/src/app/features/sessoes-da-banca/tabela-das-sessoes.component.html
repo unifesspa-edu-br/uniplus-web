@@ -10,6 +10,9 @@
         <th scope="col">Forma</th>
         <th scope="col">Local ou links</th>
         <th scope="col">{{ tituloDaIdentificacao }}</th>
+        @if (podeAgendar()) {
+          <th scope="col">Ações</th>
+        }
       </tr>
     </thead>
     <tbody>
@@ -48,6 +51,11 @@
               <span>Sem participantes</span>
             }
           </td>
+          @if (podeAgendar()) {
+            <td data-label="Ações">
+              <sel-acoes-da-sessao [linha]="linha" />
+            </td>
+          }
         </tr>
       }
     </tbody>

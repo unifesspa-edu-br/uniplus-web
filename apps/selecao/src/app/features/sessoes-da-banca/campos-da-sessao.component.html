@@ -1,0 +1,53 @@
+<div class="form-grid">
+  <ui-campo-de-data-e-hora
+    rotulo="Início"
+    [controle]="formulario().controls.inicio"
+    [obrigatorio]="true"
+    [ajuda]="ajudaDoInicio()"
+    [erro]="erros().inicio ?? ''"
+  />
+  <ui-campo-de-data-e-hora
+    rotulo="Término"
+    [controle]="formulario().controls.termino"
+    [obrigatorio]="true"
+    [erro]="erros().termino ?? ''"
+  />
+  @if (presencial()) {
+    <label class="field form-grid__full" [class.is-error]="erros().local">
+      <span class="field__label is-required">Local</span>
+      <input
+        type="text"
+        class="input"
+        [formControl]="formulario().controls.local"
+        aria-required="true"
+        [attr.aria-invalid]="erros().local ? 'true' : null"
+        [attr.aria-describedby]="erros().local ? idDe('local', 'erro') : null"
+      />
+      @if (erros().local; as erro) {
+        <span class="field__error" [id]="idDe('local', 'erro')">{{ erro }}</span>
+      }
+    </label>
+  } @else {
+    @for (link of links; track link.campo) {
+      <label class="field form-grid__full" [class.is-error]="erros()[link.campo]">
+        <span class="field__label">{{ link.rotulo }}</span>
+        <input
+          type="url"
+          class="input"
+          autocomplete="off"
+          [formControl]="formulario().controls[link.campo]"
+          [attr.aria-invalid]="erros()[link.campo] ? 'true' : null"
+          [attr.aria-describedby]="
+            idDe(link.campo, 'ajuda') + (erros()[link.campo] ? ' ' + idDe(link.campo, 'erro') : '')
+          "
+        />
+        <span class="field__hint" [id]="idDe(link.campo, 'ajuda')">
+          Começa com https://. Pode ficar em branco e ser informado depois.
+        </span>
+        @if (erros()[link.campo]; as erro) {
+          <span class="field__error" [id]="idDe(link.campo, 'erro')">{{ erro }}</span>
+        }
+      </label>
+    }
+  }
+</div>

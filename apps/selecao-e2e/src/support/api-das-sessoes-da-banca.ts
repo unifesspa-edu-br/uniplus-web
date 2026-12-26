@@ -1,6 +1,6 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
-import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import type { ConvocacaoSemSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 import {
   BANCA,
   RESUMO,
@@ -12,13 +12,24 @@ import { problema, type Resposta } from './api-da-lista-da-banca';
 
 const CABECALHOS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, OPTIONS',
-  'access-control-allow-headers': 'authorization, accept',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'authorization, accept, content-type, idempotency-key, if-match',
   'access-control-expose-headers': 'Link',
 };
 
+interface CorpoGravado {
+  readonly participantes?: readonly { readonly convocacaoId: string }[];
+}
+
+export interface Gravacao {
+  readonly caminho: string;
+  readonly corpo: unknown;
+  readonly cabecalhos: Record<string, string>;
+}
+
 export interface OpcoesDasSessoes {
   readonly sessoes?: readonly SessaoAgendadaDto[];
+  readonly semSessao?: readonly ConvocacaoSemSessaoDto[];
   readonly semBanca?: boolean;
   /** Quantas sessões cabem em cada página; sem ele, todas numa só. */
   readonly porPagina?: number;
@@ -26,9 +37,15 @@ export interface OpcoesDasSessoes {
 
 /** A API da agenda das sessões de uma banca. */
 export class ServidorDasSessoes {
+  /** As gravações pedidas, na ordem. */
+  readonly gravacoes: Gravacao[] = [];
+  /** A recusa que as gravações recebem enquanto estiver preenchida. */
+  recusaDaGravacao: Resposta | null = null;
   /** Os endereços pedidos da banca, na ordem. */
   readonly consultas: URL[] = [];
   sessoes: readonly SessaoAgendadaDto[];
+  /** Quem ainda não tem sessão: sai daqui quem a gravação põe numa. */
+  semSessao: readonly ConvocacaoSemSessaoDto[];
   /** A recusa que a lista recebe enquanto estiver preenchida. */
   recusaDaLista: Resposta | null = null;
   /** Enquanto verdadeiro, todo cursor é recusado como vencido; a primeira página responde. */
@@ -36,6 +53,7 @@ export class ServidorDasSessoes {
 
   constructor(private readonly opcoes: OpcoesDasSessoes = {}) {
     this.sessoes = opcoes.sessoes ?? [SESSAO_PRESENCIAL, SESSAO_POR_VIDEO];
+    this.semSessao = opcoes.semSessao ?? [];
   }
 
   async instalar(page: Page): Promise<void> {
@@ -49,9 +67,41 @@ export class ServidorDasSessoes {
     await page.route(/\/api\/.*\/resumo-das-sessoes(\?.*)?$/, (route) =>
       this.daBanca(route, () => ({ corpo: RESUMO }), 'resumo-das-sessoes-da-banca'),
     );
-    await page.route(/\/api\/.*\/sessoes(\?.*)?$/, (route) =>
-      this.daBanca(route, (url) => this.recusaDaLista ?? this.pagina(url), 'sessao-da-banca'),
+    await this.instalarAsListas(page);
+  }
+
+  private async instalarAsListas(page: Page): Promise<void> {
+    await page.route(/\/api\/.*\/convocacoes-sem-sessao(\?.*)?$/, (route) =>
+      this.daBanca(route, () => ({ corpo: this.semSessao }), 'convocacao-sem-sessao-da-banca'),
     );
+    await this.instalarAsSessoes(page);
+  }
+
+  private async instalarAsSessoes(page: Page): Promise<void> {
+    await page.route(/\/api\/.*\/sessoes(\?.*)?$/, (route) =>
+      route.request().method() === 'POST'
+        ? this.gravar(route)
+        : this.daBanca(route, (url) => this.recusaDaLista ?? this.pagina(url), 'sessao-da-banca'),
+    );
+    await page.route(/\/api\/.*\/sessoes\/[^/]+\/(participantes|alteracoes)$/, (route) =>
+      this.gravar(route),
+    );
+  }
+
+  private async gravar(route: Route): Promise<void> {
+    const pedido = route.request();
+    if (pedido.method() === 'POST') {
+      const caminho = new URL(pedido.url()).pathname.replace(/^.*\/bancas\/[^/]+\//, '');
+      this.gravacoes.push({ caminho, corpo: pedido.postDataJSON(), cabecalhos: pedido.headers() });
+      if (!this.recusaDaGravacao) this.tirarDaEspera(pedido.postDataJSON());
+    }
+    const gravada = { status: 201, corpo: { id: 's9', versaoDaSessao: 2 } };
+    await entregar(route, this.recusaDaGravacao ?? gravada, 'sessao-da-banca-gravada');
+  }
+
+  private tirarDaEspera({ participantes = [] }: CorpoGravado): void {
+    const gravadas = new Set(participantes.map(({ convocacaoId }) => convocacaoId));
+    this.semSessao = this.semSessao.filter(({ convocacaoId }) => !gravadas.has(convocacaoId));
   }
 
   consultasDasSessoes(): URL[] {

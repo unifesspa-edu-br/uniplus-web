@@ -1,0 +1,96 @@
+<section class="mb-6" aria-labelledby="sessoes-sem-sessao">
+  <h2 id="sessoes-sem-sessao" tabindex="-1">Pessoas sem sessão</h2>
+  <p class="field__hint">
+    Marque quem vai para uma sessão. Depois, agende uma sessão nova ou inclua as pessoas numa sessão
+    já agendada.
+  </p>
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar as pessoas sem sessão"
+    [leitura]="leitura"
+  />
+  @if (marcacao.cheia()) {
+    <p id="sessoes-limite">Só é possível marcar {{ limite }} pessoas por vez.</p>
+  }
+  @if (linhas().length > 0) {
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Pessoas sem sessão">
+      <table>
+        <caption class="sr-only">
+          Pessoas sem sessão
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ titulo }}</th>
+            <th scope="col">Chamada</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of linhas(); track linha.pessoa.convocacaoId) {
+            <tr>
+              <td [attr.data-label]="titulo">
+                <label class="checkbox">
+                  <input
+                    type="checkbox"
+                    [checked]="marcacao.marcada(linha.pessoa.convocacaoId)"
+                    [disabled]="marcacao.cheia() && !marcacao.marcada(linha.pessoa.convocacaoId)"
+                    [attr.aria-describedby]="marcacao.cheia() ? 'sessoes-limite' : null"
+                    (change)="marcacao.alternar(linha.pessoa)"
+                  />
+                  <span class="checkbox__box" aria-hidden="true"></span>
+                  <span class="sr-only">Marcar </span>{{ identificacao(linha.pessoa) }}
+                </label>
+              </td>
+              <td data-label="Chamada">{{ linha.chamada }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (lista.situacao().estado === 'lendo') {
+    <p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando as pessoas sem sessão</p>
+  } @else if (lista.situacao().estado === 'lido') {
+    @if (lista.ficouSemLinhas()) {
+      <ui-alert variant="info" heading="Esta página ficou sem pessoas">
+        A lista mudou depois que você a abriu.
+        <button type="button" class="btn btn--tertiary" (click)="voltarAoInicio()">
+          Voltar à primeira página
+        </button>
+      </ui-alert>
+    } @else {
+      <ui-empty-state
+        heading="Ninguém sem sessão"
+        description="Todas as pessoas encaminhadas a esta banca, no que está em vista, já têm sessão."
+      />
+    }
+  }
+  <ui-list-footer
+    navigationLabel="Paginação das pessoas sem sessão"
+    [pageSizeOptions]="opcoesLimite"
+    [pageSize]="lista.limite()"
+    (pageSizeChange)="$event !== null && lista.trocarLimite($event)"
+    [hasRows]="linhas().length > 0"
+    [hasPrevious]="lista.cursores().anterior !== null"
+    [hasNext]="lista.cursores().proximo !== null"
+    [isDisabled]="lista.carregando()"
+    (previous)="lista.paginaAnterior()"
+    (next)="lista.proximaPagina()"
+  />
+  <div class="flex flex-wrap items-center gap-3">
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="motivo() ? 'sessoes-motivo-para-agendar' : null"
+      (click)="agendar()"
+    >
+      Agendar sessão
+    </button>
+    @if (marcacao.pessoas().length > 0) {
+      <button type="button" class="btn btn--tertiary" (click)="marcacao.limpar()">
+        Desmarcar todas
+      </button>
+    }
+    <p role="status">{{ contagem() }}</p>
+  </div>
+  @if (motivo(); as texto) {
+    <p class="field__hint" id="sessoes-motivo-para-agendar">{{ texto }}</p>
+  }
+</section>
