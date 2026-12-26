@@ -34,6 +34,9 @@ import { DocumentosDoCadastroPipe } from './documentos-do-cadastro.pipe';
 import { LeituraDoCadastro, type CadastroAAbrir } from './leitura-do-cadastro';
 import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
 
+const ACESSO_CONFIRMADO = 'Seu acesso a este cadastro foi confirmado.';
+const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu acesso.';
+
 /**
  * A leitura de um cadastro da banca. O que se faz com ele entra por projeção: `avisosDoCadastro` no
  * topo, a área de ação depois dos documentos e `aposARetirada` quando o cadastro sai da tela. O
@@ -74,8 +77,10 @@ export class CadastroAbertoComponent {
   private readonly abertura = inject(AberturaDoArquivo);
   protected readonly leitura = inject(LeituraDoCadastro);
   private readonly areaDoResultado = viewChild.required<ElementRef<HTMLElement>>('resultado');
+  private readonly areaSemConfirmacao = viewChild<ElementRef<HTMLElement>>('semConfirmacao');
 
   protected readonly anunciador = new AnunciadorAoLeitorDeTela();
+  private confirmando = false;
   protected readonly cadastroEmTela = computed(() => ({
     local: this.local(),
     avaliacaoId: this.avaliacaoId(),
@@ -94,14 +99,31 @@ export class CadastroAbertoComponent {
       const pedido = this.cadastroEmTela();
       untracked(() => this.abrir(pedido));
     });
+    this.reagirALeitura();
+  }
+
+  private reagirALeitura(): void {
     effect(() => {
       const acao = this.leitura.acaoConcluida();
-      if (acao) untracked(() => this.anunciar(acao.aviso));
+      // O leitor de tela não fica com um aviso que já saiu da tela.
+      untracked(() => (acao ? this.anunciar(acao.aviso) : this.anunciador.dizer('')));
     });
     effect(() => {
       const retirada = this.leitura.retirada();
       if (retirada) untracked(() => this.encerrar(retirada));
     });
+    effect(() => {
+      if (this.leitura.acessoNaoConfirmado()) untracked(() => this.focar(this.areaSemConfirmacao));
+    });
+  }
+
+  protected async confirmarAcesso(): Promise<void> {
+    if (this.confirmando) return;
+    this.confirmando = true;
+    const confirmado = await this.leitura.conferirAcesso();
+    this.confirmando = false;
+    if (this.leitura.acessoNaoConfirmado()) this.anunciador.dizer(ACESSO_SEGUE_SEM_CONFIRMACAO);
+    else if (confirmado) this.leitura.avisar(ACESSO_CONFIRMADO);
   }
 
   protected data(instante: string): string {
@@ -117,18 +139,17 @@ export class CadastroAbertoComponent {
   private encerrar(retirada: RetiradaDoCadastro): void {
     this.leitura.retirar(retirada);
     this.abertura.descartar();
+    this.anunciador.dizer('');
     this.retirado.emit();
   }
 
   private anunciar(aviso: string): void {
     this.anunciador.dizer(aviso);
-    this.focarOResultado();
+    this.focar(this.areaDoResultado);
   }
 
-  private focarOResultado(): void {
-    afterNextRender(() => this.areaDoResultado().nativeElement.focus(), {
-      injector: this.injector,
-    });
+  private focar(area: () => ElementRef<HTMLElement> | undefined): void {
+    afterNextRender(() => area()?.nativeElement.focus(), { injector: this.injector });
   }
 
   private mensagemDaRetirada(): HTMLElement | null {

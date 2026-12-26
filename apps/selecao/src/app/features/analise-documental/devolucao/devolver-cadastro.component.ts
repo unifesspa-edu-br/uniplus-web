@@ -33,6 +33,8 @@ import { DevolverCadastroDialogComponent } from './devolver-cadastro-dialog.comp
  * A devolução do cadastro para nova análise, para quem a API diz que conduz a banca: o botão, o
  * que impede e o diálogo com a justificativa.
  */
+const CONFIRME_O_ACESSO = 'Confirme o seu acesso a este cadastro antes de devolver.';
+
 @Component({
   selector: 'sel-devolver-cadastro',
   standalone: true,
@@ -61,14 +63,19 @@ export class DevolverCadastroComponent {
   /** Ausente para quem não conduz a banca: nada da devolução aparece. */
   protected readonly conhecida = computed(() => this.leitura.cadastro()?.podeDevolver != null);
   /** Sem saber o resultado, quem conduz abre o diálogo mesmo que já não possa devolver. */
-  protected readonly podeAbrir = computed(
+  private readonly haOQueDevolver = computed(
     () =>
       !!this.leitura.cadastro()?.podeDevolver ||
       (this.conhecida() && this.devolucao.envio.emAndamento()),
   );
+  /** Sem confirmar o acesso, o diálogo cobriria o aviso e a nova tentativa. */
+  protected readonly podeAbrir = computed(
+    () => this.haOQueDevolver() && !this.leitura.acessoNaoConfirmado(),
+  );
   /** Os motivos de quem conduz e não pode devolver agora; nulo quando pode. */
   protected readonly impedimentos = computed(() => {
     const cadastro = this.leitura.cadastro();
+    if (cadastro && this.leitura.acessoNaoConfirmado()) return [CONFIRME_O_ACESSO];
     if (!cadastro || cadastro.podeDevolver) return null;
     const mensagens = (cadastro.impedimentosDaDevolucao ?? []).map(({ mensagem }) => mensagem);
     return mensagens.length > 0 ? mensagens : ['Não é possível devolver este cadastro agora.'];
@@ -76,7 +83,7 @@ export class DevolverCadastroComponent {
   /** Impedida, a ação só aparece no cadastro concluído, para dizer o motivo. */
   protected readonly oferecida = computed(() => {
     const cadastro = this.leitura.cadastro();
-    if (this.podeAbrir()) return true;
+    if (this.haOQueDevolver()) return true;
     const concluido = cadastro?.situacao === SituacaoDoCadastroCodigo.CONCLUIDA;
     return concluido && this.conhecida();
   });
@@ -84,12 +91,10 @@ export class DevolverCadastroComponent {
   constructor() {
     this.devolucao.envio.acompanhar((resultado) => this.reagir(resultado));
     inject(DestroyRef).onDestroy(() => this.devolucao.envio.descartar());
+    this.reagirAoFimDoAcesso();
     effect(() => {
       this.leitura.emTela();
       untracked(() => this.recomecar());
-    });
-    effect(() => {
-      if (this.leitura.retirada()) untracked(() => this.encerrarAcesso());
     });
     effect(() => {
       const perdeu = this.leitura.cadastro() !== null && !this.conhecida();
@@ -97,10 +102,25 @@ export class DevolverCadastroComponent {
     });
   }
 
+  /** Sem confirmar o acesso, a nova tentativa fica na página, fora do alcance do diálogo aberto. */
+  private reagirAoFimDoAcesso(): void {
+    effect(() => {
+      if (this.leitura.retirada()) untracked(() => this.encerrarAcesso());
+    });
+    effect(() => {
+      if (this.leitura.acessoNaoConfirmado()) untracked(() => this.sairDoDialogo());
+    });
+  }
+
   protected acionar(): void {
     if (!this.podeAbrir()) return;
-    // A recusa de um envio anterior não volta com o diálogo reaberto.
-    if (!this.devolucao.envio.emAndamento()) this.devolucao.descartar();
+    // A recusa de um envio anterior não volta com o diálogo reaberto; o texto guardado volta ao
+    // campo. Sem saber o resultado, o envio continua, e o guardado segue também na página.
+    if (!this.devolucao.envio.emAndamento()) {
+      const guardado = this.devolucao.textoGuardado();
+      this.devolucao.descartar();
+      this.devolucao.rascunho.set(guardado);
+    }
     this.aberto.set(true);
   }
 
@@ -155,6 +175,12 @@ export class DevolverCadastroComponent {
 
   private async conferirAcesso(): Promise<void> {
     if (await this.leitura.conferirAcesso()) this.cadastroMudou.emit();
+  }
+
+  private sairDoDialogo(): void {
+    if (!this.aberto()) return;
+    this.devolucao.guardarOEscrito();
+    this.dialogo()?.fecharSemDevolverOFoco();
   }
 
   private reler(): void {

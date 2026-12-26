@@ -189,6 +189,172 @@ describe('devolução sem resultado conhecido', () => {
     expect(tela.texto()).toContain(CADASTRO_DEVOLVIDO);
   });
 
+  async function negarAConfirmacaoDoAcesso(): Promise<void> {
+    const aberto = tela.fixture.debugElement.query(By.directive(CadastroAbertoComponent));
+    void aberto.injector.get(LeituraDoCadastro).conferirAcesso();
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+  }
+
+  const MUDADO = 'Conferir também a identidade.';
+  const copia = () => tela.um('sel-escritos-por-copiar').textContent;
+
+  async function reabrirSemResultadoComOTextoMudadoGuardado(): Promise<void> {
+    await perderAResposta(await enviar());
+    await consultaMostra(CONCLUIDO);
+    await tela.escrever(tela.um('dialog textarea'), MUDADO);
+    await tela.clicar('Consultar de novo');
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+    await negarAConfirmacaoDoAcesso();
+    await tela.clicar('Confirmar o acesso de novo');
+    await tela.responder(CONCLUIDO);
+    await tela.clicar(BOTAO);
+  }
+
+  it('reaberto sem resultado conhecido, o texto mudado continua na página para copiar', async () => {
+    await reabrirSemResultadoComOTextoMudadoGuardado();
+
+    expect(copia()).toContain(MUDADO);
+  });
+
+  it('fechado de novo sem o acesso confirmado, o texto mudado não é trocado pelo enviado', async () => {
+    await reabrirSemResultadoComOTextoMudadoGuardado();
+
+    await negarAConfirmacaoDoAcesso();
+
+    expect(copia()).toContain(MUDADO);
+  });
+
+  it.each([
+    ['o parecer é outro', COM_OUTRO_PARECER],
+    ['a pessoa deixa de conduzir', { ...CONCLUIDO, podeDevolver: null }],
+    ['a devolução aparece registrada', DEVOLVIDO],
+  ])('o texto mudado continua guardado quando a consulta mostra que %s', async (_caso, lido) => {
+    await reabrirSemResultadoComOTextoMudadoGuardado();
+
+    await tela.clicar('Consultar de novo');
+    await consultaMostra(lido);
+
+    expect(copia()).toContain(MUDADO);
+  });
+
+  const campo = () => tela.um<HTMLTextAreaElement>('dialog textarea').value;
+
+  it('liberado o campo, traz o texto mudado, e é ele que confirmar envia', async () => {
+    await reabrirSemResultadoComOTextoMudadoGuardado();
+    await tela.clicar('Consultar de novo');
+    await consultaMostra(CONCLUIDO);
+
+    expect(campo()).toBe(MUDADO);
+    await tela.clicar(CONFIRMAR);
+    const segundo = tela.http.expectOne(ROTA);
+
+    expect(segundo.request.body).toEqual({ justificativa: MUDADO });
+    segundo.flush({}, { status: 201, statusText: 'Created' });
+    await tela.assentar();
+    await tela.responder(DEVOLVIDO);
+    expect(tela.todos('sel-escritos-por-copiar')).toHaveLength(0);
+  });
+
+  async function cancelarSemSaberOResultado(): Promise<void> {
+    await perderAResposta(await enviar());
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+    await tela.clicar('Cancelar');
+  }
+
+  it('cancelado sem resultado, o texto enviado fica para copiar se o parecer for outro', async () => {
+    await cancelarSemSaberOResultado();
+
+    await tela.clicar('Consultar de novo');
+    await consultaMostra(COM_OUTRO_PARECER);
+
+    expect(copia()).toContain('Conferir a renda.');
+    expect(sair()).toBe(false);
+  });
+
+  it('cancelado sem resultado e não registrado, o texto enviado volta ao campo', async () => {
+    await cancelarSemSaberOResultado();
+    await tela.clicar('Consultar de novo');
+    await consultaMostra(CONCLUIDO);
+
+    await tela.clicar(BOTAO);
+
+    expect(campo()).toBe('Conferir a renda.');
+  });
+
+  it('cancelado sem resultado e registrado, não sobra texto para copiar', async () => {
+    await cancelarSemSaberOResultado();
+
+    await tela.clicar('Consultar de novo');
+    await consultaMostra(DEVOLVIDO);
+
+    expect(tela.todos('sel-escritos-por-copiar')).toHaveLength(0);
+    expect(sair()).toBe(true);
+  });
+
+  it('sem resultado, quem deixa de conduzir consulta pela página, sem botão que não abre', async () => {
+    await cancelarSemSaberOResultado();
+
+    const aberto = tela.fixture.debugElement.query(By.directive(CadastroAbertoComponent));
+    aberto.injector.get(LeituraDoCadastro).reler();
+    await tela.assentar();
+    await tela.responder({ ...CONCLUIDO, podeDevolver: null }, '"2"');
+
+    expect(tela.texto()).not.toContain(BOTAO);
+    expect(tela.texto()).toContain('Consultar de novo');
+    expect(copia()).toContain('Conferir a renda.');
+  });
+
+  it('a releitura que falha e é repetida não troca o que se escrevia pelo enviado', async () => {
+    await perderAResposta(await enviar());
+    await tela.responder(CONCLUIDO);
+    await tela.escrever(tela.um('dialog textarea'), MUDADO);
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    await tela.clicar('Tentar novamente');
+    await tela.responder(CONCLUIDO);
+
+    expect(campo()).toBe(MUDADO);
+  });
+
+  it('cancelar com o campo liberado desiste também do que estava guardado', async () => {
+    await cancelarSemSaberOResultado();
+    await tela.clicar(BOTAO);
+    await tela.clicar('Consultar de novo');
+    await consultaMostra(CONCLUIDO);
+
+    await tela.clicar('Cancelar');
+
+    expect(tela.todos('sel-escritos-por-copiar')).toHaveLength(0);
+    expect(sair()).toBe(true);
+  });
+
+  it('recusado o envio com o diálogo reaberto, cancelar não deixa texto para copiar', async () => {
+    const pedido = await enviar();
+    await negarAConfirmacaoDoAcesso();
+    await tela.clicar('Confirmar o acesso de novo');
+    await tela.responder(CONCLUIDO);
+    await tela.clicar(BOTAO);
+    await tela.recusar(pedido, 422, {});
+    await tela.responder(CONCLUIDO);
+
+    await tela.clicar('Cancelar');
+
+    expect(tela.todos('sel-escritos-por-copiar')).toHaveLength(0);
+    expect(sair()).toBe(true);
+  });
+
+  it('registrada a devolução, o texto enviado guardado pela tela não fica para copiar', async () => {
+    const pedido = await enviar();
+    await negarAConfirmacaoDoAcesso();
+
+    pedido.flush({}, { status: 201, statusText: 'Created' });
+    await tela.assentar();
+    await tela.responder(DEVOLVIDO);
+
+    expect(tela.todos('sel-escritos-por-copiar')).toHaveLength(0);
+    expect(sair()).toBe(true);
+  });
+
   it('com o acesso encerrado, não afirma que o cadastro não foi devolvido', async () => {
     await perderAResposta(await enviar());
 
