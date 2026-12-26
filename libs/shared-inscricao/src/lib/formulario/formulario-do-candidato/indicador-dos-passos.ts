@@ -1,7 +1,7 @@
 import { computed } from '@angular/core';
 
 import type { StepItem } from '@uniplus/shared-ui/components';
-import type { PassoPrefixado } from './formulario-do-candidato.model';
+import { BLOCO_COMPROVACAO_DOCUMENTAL, type PassoPrefixado } from './formulario-do-candidato.model';
 import type { NavegacaoDosPassos } from './navegacao-dos-passos';
 import type { PassoDoFormulario } from './passos-do-formulario';
 
@@ -80,8 +80,16 @@ function estadoDaSecao(passo: PassoDoFormulario, fontes: FontesDoIndicador): Pas
     rotulo: passo.titulo,
     concluido: fontes.navegacao.concluido(passo) && !fontes.semConclusao().has(passo.chave),
     comErro: recusada || pendente,
-    semResposta: pendente && !recusada && fontes.comPerguntaSemResposta().has(passo.chave),
+    descricaoDoErro: pendente && !recusada ? descricaoDaFalta(passo, fontes) : undefined,
   };
+}
+
+/** A seção dos documentos só pede arquivos: o que falta nela não é pergunta. */
+function descricaoDaFalta(passo: PassoDoFormulario, fontes: FontesDoIndicador): string | undefined {
+  if (!fontes.comPerguntaSemResposta().has(passo.chave)) return undefined;
+  return passo.bloco === BLOCO_COMPROVACAO_DOCUMENTAL
+    ? 'com documento por enviar'
+    : 'com pergunta sem resposta';
 }
 
 function itemNoIndicador(passo: PassoNoIndicador, chaveAtual: string | null): StepItem {

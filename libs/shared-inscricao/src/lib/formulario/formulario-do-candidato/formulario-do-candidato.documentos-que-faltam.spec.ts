@@ -81,6 +81,7 @@ describe('a seção dos documentos com documento obrigatório sem arquivo', () =
     expect(tela.querySelector('.alert ul')?.textContent).toContain('Contracheque');
     expect(passo('Documentos').classList).toContain('is-error');
     expect(passo('Documentos').classList).not.toContain('is-done');
+    expect(passo('Documentos').textContent).toContain('(com documento por enviar)');
     tela.remove();
   });
 
