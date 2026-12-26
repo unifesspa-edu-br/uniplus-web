@@ -10,13 +10,17 @@ import {
   ENDERECO,
   SEM_SESSAO,
   URL_DA_BANCA,
+  abrirAgendamento,
   assentar,
   clicar,
+  enviarAgendamento,
   marcar,
   montar,
   pedidoDasSemSessao,
+  pedidoDeAgendar,
   pedidoDoResumo,
   preencher,
+  preencherPresencial,
   recusar,
   responder,
   responderReleitura,
@@ -33,28 +37,6 @@ afterEach(() => {
   TestBed.inject(Router).dispose();
   document.body.replaceChildren();
 });
-
-async function abrirAgendamento(numero = '20270000111'): Promise<Montagem> {
-  const montagem = await montar();
-  await responder(montagem);
-  await marcar(montagem.tela, numero);
-  await clicar(montagem.tela, 'Agendar sessão');
-  return montagem;
-}
-
-function preencherPresencial({ tela }: Montagem): void {
-  preencher(tela, 'Início', '2027-02-03T09:00');
-  preencher(tela, 'Término', '2027-02-03T09:30');
-  preencher(tela, 'Local', ' Sala 2 ');
-}
-
-async function enviar(montagem: Montagem): Promise<void> {
-  await clicar(montagem.tela, 'Agendar sessão', DIALOGO);
-}
-
-function pedidoDeAgendar({ http }: Montagem) {
-  return http.expectOne((req) => req.method === 'POST' && req.url === `${URL_DA_BANCA}/sessoes`);
-}
 
 function botao(rotulo: string): HTMLButtonElement | undefined {
   return Array.from(document.querySelectorAll('button')).find(
@@ -107,7 +89,7 @@ describe('agenda das sessões: agendar', () => {
   it('envia o período com fuso, o local e as convocações, sob chave de idempotência', async () => {
     const montagem = await abrirAgendamento();
     preencherPresencial(montagem);
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
 
     const { request } = pedidoDeAgendar(montagem);
 
@@ -124,7 +106,7 @@ describe('agenda das sessões: agendar', () => {
   it('não envia sem início, término e local, e diz o que falta', async () => {
     const montagem = await abrirAgendamento();
 
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
 
     expect(texto(montagem.tela)).toContain('Informe o início.');
     expect(texto(montagem.tela)).toContain('Informe o local.');
@@ -136,7 +118,7 @@ describe('agenda das sessões: agendar', () => {
     preencher(montagem.tela, 'Início', '2027-02-03T09:00');
     preencher(montagem.tela, 'Término', '2027-02-03T09:30');
     preencher(montagem.tela, 'Link da entrevista', 'https://sala.exemplo.invalid/a');
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
 
     const { body } = pedidoDeAgendar(montagem).request;
 
@@ -149,7 +131,7 @@ describe('agenda das sessões: agendar', () => {
     const montagem = await abrirAgendamento();
     const aviso = vi.spyOn(TestBed.inject(NotificationService), 'success');
     preencherPresencial(montagem);
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
 
     pedidoDeAgendar(montagem).flush(GRAVADA);
     await assentar(montagem.tela);
@@ -174,7 +156,7 @@ describe('agenda das sessões: agendar', () => {
     await marcar(montagem.tela, '20270000222');
     await clicar(montagem.tela, 'Agendar sessão');
     preencherPresencial(montagem);
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
     pedidoDeAgendar(montagem).flush(GRAVADA);
     await assentar(montagem.tela);
     const releitura = pedidoDasSemSessao(montagem.http);
@@ -194,20 +176,21 @@ describe('agenda das sessões: agendar', () => {
 });
 
 describe('agenda das sessões: depois da primeira gravação', () => {
-  it('a sessão seguinte mantém data e local, e os links começam vazios', async () => {
+  it('a sessão seguinte começa no término da anterior, com a mesma duração e local', async () => {
     const montagem = await abrirAgendamento();
     preencherPresencial(montagem);
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
     pedidoDeAgendar(montagem).flush(GRAVADA);
     await assentar(montagem.tela);
     await responderReleitura(montagem);
 
     await marcar(montagem.tela, '20270000222');
     await clicar(montagem.tela, 'Agendar sessão');
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
 
     expect(pedidoDeAgendar(montagem).request.body).toMatchObject({
-      inicio: '2027-02-03T09:00:00-03:00',
+      inicio: '2027-02-03T09:30:00-03:00',
+      termino: '2027-02-03T10:00:00-03:00',
       local: 'Sala 2',
     });
   });
@@ -217,7 +200,7 @@ describe('agenda das sessões: recusa do agendamento', () => {
   async function recusado(status: number, corpo: object): Promise<Montagem> {
     const montagem = await abrirAgendamento();
     preencherPresencial(montagem);
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
     recusar(pedidoDeAgendar(montagem), status, corpo);
     await assentar(montagem.tela);
     return montagem;
@@ -253,7 +236,7 @@ describe('agenda das sessões: recusa do agendamento', () => {
   it('com o resumo ainda em leitura, outra recusa o pede de novo', async () => {
     const montagem = await recusado(409, {});
     const emCurso = pedidoDoResumo(montagem.http);
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
     recusar(pedidoDeAgendar(montagem), 409);
     await assentar(montagem.tela);
 
@@ -275,7 +258,7 @@ describe('agenda das sessões: recusa do agendamento', () => {
   it('sem resposta, repete o mesmo envio com a mesma chave', async () => {
     const montagem = await abrirAgendamento();
     preencherPresencial(montagem);
-    await enviar(montagem);
+    await enviarAgendamento(montagem);
     const primeiro = pedidoDeAgendar(montagem);
     recusar(primeiro, 503);
     await assentar(montagem.tela);

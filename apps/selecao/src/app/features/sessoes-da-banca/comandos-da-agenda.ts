@@ -11,6 +11,7 @@ import type { RecusaDoComando } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 
+import type { SugestaoDaProximaSessao } from './campos-da-sessao';
 import { EnviosDaAgenda } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
@@ -18,16 +19,24 @@ import { listasDesatualizadas, outraPessoaMudouASessao } from './recusas-da-agen
 
 export type ComandoDaAgenda =
   | { readonly tipo: 'agendar' }
-  | { readonly tipo: 'incluir'; readonly sessao: SessaoAgendadaDto };
+  | { readonly tipo: 'incluir'; readonly sessao: SessaoAgendadaDto }
+  | { readonly tipo: 'alterar'; readonly sessao: SessaoAgendadaDto };
 
-/** O que se repete de uma sessão para a seguinte; os links nunca. */
-export interface UltimosDados {
-  readonly inicio: string;
-  readonly termino: string;
-  readonly local: string;
+/** O que a página diz quando a tela por trás já não era a que a pessoa via. */
+export interface AvisoDeMudanca {
+  readonly titulo: string;
+  readonly texto: string;
 }
 
-const SEM_DADOS: UltimosDados = { inicio: '', termino: '', local: '' };
+const OUTRA_PESSOA_MUDOU: AvisoDeMudanca = {
+  titulo: 'Outra pessoa mudou a sessão',
+  texto: 'O seu pedido não foi salvo. As listas foram lidas de novo: confira antes de repetir.',
+};
+
+const SESSAO_NAO_ENCONTRADA: AvisoDeMudanca = {
+  titulo: 'A sessão não foi encontrada',
+  texto: 'Ela pode ter mudado. A lista de sessões foi lida de novo.',
+};
 
 /** Qual diálogo está aberto e o que acontece depois de cada gravação. */
 @Injectable()
@@ -41,8 +50,16 @@ export class ComandosDaAgenda {
     source: this.banca,
     computation: () => null,
   });
-  readonly outraPessoaMudou = linkedSignal({ source: this.banca, computation: () => false });
-  readonly ultimosDados = linkedSignal({ source: this.banca, computation: () => SEM_DADOS });
+  /** Um objeto novo a cada ocorrência, para a página levar o foco ao aviso outra vez. */
+  readonly avisoDeMudanca = linkedSignal<string, AvisoDeMudanca | null>({
+    source: this.banca,
+    computation: () => null,
+  });
+  /** Nula até se agendar a primeira sessão nesta banca. */
+  readonly sugestaoDaProximaSessao = linkedSignal<string, SugestaoDaProximaSessao | null>({
+    source: this.banca,
+    computation: () => null,
+  });
   /** Posição, na lista sem sessão, em que o foco cai depois de gravar. */
   readonly focoPendente = linkedSignal<string, number | null>({
     source: this.banca,
@@ -59,7 +76,7 @@ export class ComandosDaAgenda {
   }
 
   abrir(comando: ComandoDaAgenda): void {
-    this.outraPessoaMudou.set(false);
+    this.avisoDeMudanca.set(null);
     this.devolverOFoco.set(true);
     this.aberto.set(comando);
   }
@@ -78,11 +95,24 @@ export class ComandosDaAgenda {
     this.notificacoes.success(aviso);
   }
 
+  /** A sessão continua na tela: o foco volta ao botão que abriu o diálogo. */
+  concluirAlteracao(): void {
+    this.fechar();
+    this.estado.reler();
+    this.notificacoes.success('Sessão alterada');
+  }
+
+  /** Só a lista de sessões é lida de novo: quem está marcado continua marcado. */
+  sessaoNaoEncontrada(): void {
+    this.avisoDeMudanca.set({ ...SESSAO_NAO_ENCONTRADA });
+    this.estado.lista.reler();
+  }
+
   /** Relê o que a recusa mostrou desatualizado e fecha o diálogo que já não vale. */
   acompanharRecusa(recusa: RecusaDoComando | null): void {
     if (outraPessoaMudouASessao(recusa)) {
       this.fecharERecomecar();
-      this.outraPessoaMudou.set(true);
+      this.avisoDeMudanca.set({ ...OUTRA_PESSOA_MUDOU });
     } else if (listasDesatualizadas(recusa)) {
       this.marcacao.limpar();
       this.estado.reler();

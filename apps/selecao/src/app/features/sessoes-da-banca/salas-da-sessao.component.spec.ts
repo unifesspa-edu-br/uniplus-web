@@ -129,22 +129,27 @@ describe('salas da sessão: quando não abre', () => {
     expect(aba.location.href).toBe('');
   });
 
-  it('diz o motivo da recusa e, sem a sessão, pede a releitura da lista', async () => {
-    const problema = {
-      type: '',
-      title: 'Sessão não encontrada.',
-      status: 404,
-      code: 'x',
-      traceId: '',
-    };
-    links.mockReturnValue(of(apiFailure(problema, 404, new HttpHeaders())));
+  async function recusada(status: number, title: string) {
+    const problema = { type: '', title, status, code: 'x', traceId: '' };
+    links.mockReturnValue(of(apiFailure(problema, status, new HttpHeaders())));
     const fixture = montar();
-    const releituras = vi.fn();
-    fixture.componentInstance.sessaoNaoEncontrada.subscribe(releituras);
+    const semSessao = vi.fn();
+    fixture.componentInstance.sessaoNaoEncontrada.subscribe(semSessao);
+    return { texto: await abrir(fixture), semSessao };
+  }
 
-    const texto = await abrir(fixture);
+  it('sem a sessão, avisa quem mostra a lista e não escreve na linha', async () => {
+    const { texto, semSessao } = await recusada(404, 'Sessão não encontrada.');
 
-    expect(texto).toContain('Sessão não encontrada.');
-    expect(releituras).toHaveBeenCalledTimes(1);
+    expect(texto).not.toContain('Sessão não encontrada.');
+    expect(semSessao).toHaveBeenCalledTimes(1);
+    expect(aba.close).toHaveBeenCalled();
+  });
+
+  it('nas demais recusas, diz o motivo na linha e não avisa que falta a sessão', async () => {
+    const { texto, semSessao } = await recusada(409, 'A sessão não admite a abertura.');
+
+    expect(texto).toContain('A sessão não admite a abertura.');
+    expect(semSessao).not.toHaveBeenCalled();
   });
 });

@@ -44,7 +44,7 @@ describe('agenda das sessões: conteúdo', () => {
     expect(celulas(montagem.tela, 'Chamada')).toEqual(['1', '2']);
     expect(celulas(montagem.tela, 'Forma')).toEqual(['Presencial', 'Videoconferência']);
     expect(celulas(montagem.tela, 'Número da inscrição')).toEqual([
-      '2027000012320270000456',
+      '20270000123 20270000456',
       '20270000789',
     ]);
     montagem.http.verify();

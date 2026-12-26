@@ -32,9 +32,9 @@
   heading="Você não pode ver as sessões desta banca"
   description="Quem tem inscrição no processo seletivo não atua nas bancas dele."
 />
-} @case ('permitido') { @if (comandos.outraPessoaMudou()) {
-<ui-alert variant="warning" heading="Outra pessoa mudou a sessão" tabindex="-1" data-mudou>
-  As listas foram lidas de novo. Confira antes de repetir.
+} @case ('permitido') { @if (comandos.avisoDeMudanca(); as aviso) {
+<ui-alert variant="warning" [heading]="aviso.titulo" tabindex="-1" data-mudou>
+  {{ aviso.texto }}
 </ui-alert>
 } @if (estado.lista.recomecou()) {
 <ui-alert variant="info" heading="A lista voltou à primeira página">
@@ -67,7 +67,7 @@
   [local]="estado.local()"
   [podeAbrirLinks]="estado.banca()?.podeAbrirLinks === true"
   [podeAgendar]="estado.banca()?.podeAgendar === true"
-  (releituraPedida)="estado.lista.reler()"
+  (sessaoNaoEncontrada)="comandos.sessaoNaoEncontrada()"
 />
 } @else if (estado.lista.situacao().estado === 'lendo') {
 <p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando as sessões</p>
@@ -93,4 +93,5 @@
 @if (estado.banca()?.podeAgendar) {
 <sel-agendar-dialog />
 <sel-incluir-dialog />
+<sel-alterar-dialog />
 } } }

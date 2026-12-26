@@ -1,0 +1,28 @@
+@if (linha().sessao.participantes.length > 0) {
+  <ul class="table-responsive__pilha m-0 list-none p-0">
+    @for (pessoa of linha().sessao.participantes; track pessoa.participacaoId) {
+      <li>
+        @if (marcavel()) {
+          <label class="checkbox">
+            <input
+              type="checkbox"
+              [checked]="marcacao.marcada(pessoa.convocacaoId)"
+              [disabled]="impedida(pessoa.convocacaoId)"
+              [attr.aria-describedby]="motivo() ? idDoMotivo() : null"
+              (change)="alternar(pessoa)"
+            />
+            <span class="checkbox__box" aria-hidden="true"></span>
+            <span class="sr-only">Marcar </span>{{ identificacao(pessoa) }}
+          </label>
+        } @else {
+          {{ identificacao(pessoa) }}
+        }
+      </li>
+    }
+  </ul>
+  @if (motivo(); as texto) {
+    <p class="field__hint" [id]="idDoMotivo()">{{ texto }}</p>
+  }
+} @else {
+  <span>Sem participantes</span>
+}

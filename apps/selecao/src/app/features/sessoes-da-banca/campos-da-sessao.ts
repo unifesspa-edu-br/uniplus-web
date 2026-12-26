@@ -1,5 +1,5 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import type { PeriodoEAcessoDaSessaoDto } from '@uniplus/shared-data/selecao';
+import type { PeriodoEAcessoDaSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 import { MENSAGEM_DE_DATA_INCOMPLETA } from '@uniplus/shared-ui/components';
 import { campoDoInstante, instanteDoCampo } from '@uniplus/shared-utils';
 
@@ -65,6 +65,46 @@ export function periodoEAcesso(
     termino: instanteDoCampo(valores.termino) ?? '',
     ...(presencial ? { local: valores.local.trim() } : linksInformados(valores)),
   };
+}
+
+/** O instante que ninguém mudou volta como veio, sem perder o que o campo não mostra. */
+function instanteMantido(campo: string, atual: string, novo: string): string {
+  return campo === campoDoInstante(atual) ? atual : novo;
+}
+
+export function periodoEAcessoAlterados(
+  valores: ValoresDaSessao,
+  { inicio, termino, forma }: SessaoAgendadaDto,
+): PeriodoEAcessoDaSessaoDto {
+  const novo = periodoEAcesso(valores, forma.codigo === 'PRESENCIAL');
+  return {
+    ...novo,
+    inicio: instanteMantido(valores.inicio, inicio, novo.inicio),
+    termino: instanteMantido(valores.termino, termino, novo.termino),
+  };
+}
+
+/** O que a sessão seguinte aproveita da anterior; os links nunca. */
+export type SugestaoDaProximaSessao = Pick<ValoresDaSessao, 'inicio' | 'termino' | 'local'>;
+
+/** A próxima começa quando a anterior termina, com a mesma duração e no mesmo local. */
+export function sugestaoDaProximaSessao({
+  inicio,
+  termino,
+  local = '',
+}: PeriodoEAcessoDaSessaoDto): SugestaoDaProximaSessao {
+  const fim = Date.parse(termino);
+  const fimDaProxima = new Date(fim + (fim - Date.parse(inicio)));
+  return {
+    inicio: campoDoInstante(termino),
+    termino: campoDoInstante(fimDaProxima.toISOString()),
+    local,
+  };
+}
+
+/** O formulário com o que a sessão tem hoje; os links não chegam à tela. */
+export function valoresDaSessao({ inicio, termino, local }: SessaoAgendadaDto): ValoresDaSessao {
+  return valoresDoPedido({ inicio, termino, local });
 }
 
 /** O formulário de um envio que se repete; os links em branco continuam em branco. */

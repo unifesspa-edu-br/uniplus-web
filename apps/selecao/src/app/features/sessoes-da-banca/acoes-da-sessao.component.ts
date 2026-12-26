@@ -4,7 +4,7 @@ import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import { ComandosDaAgenda } from './comandos-da-agenda';
 import type { LinhaDaSessao } from './linha-da-sessao';
 import { MarcacaoDePessoas } from './marcacao-de-pessoas';
-import { motivoParaIncluir } from './motivos-de-indisponibilidade';
+import { motivoParaAlterar, motivoParaIncluir } from './motivos-de-indisponibilidade';
 
 /** O que se faz numa sessão já agendada, para quem pode agendar. */
 @Component({
@@ -14,6 +14,17 @@ import { motivoParaIncluir } from './motivos-de-indisponibilidade';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="table-responsive__pilha">
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        [uiIndisponivelPeloMotivo]="motivoDeNaoAlterar() ? idDoMotivoDeAlterar() : null"
+        (click)="alterar()"
+      >
+        Alterar<span class="sr-only">, {{ linha().nome }}</span>
+      </button>
+      @if (motivoDeNaoAlterar(); as texto) {
+        <p class="field__hint" [id]="idDoMotivoDeAlterar()">{{ texto }}</p>
+      }
       <button
         type="button"
         class="btn btn--secondary btn--sm"
@@ -33,10 +44,19 @@ export class AcoesDaSessaoComponent {
 
   private readonly comandos = inject(ComandosDaAgenda);
   private readonly marcacao = inject(MarcacaoDePessoas);
+  protected readonly motivoDeNaoAlterar = computed(() => motivoParaAlterar(this.linha().sessao));
+  protected readonly idDoMotivoDeAlterar = computed(
+    () => `sel-alterar-${this.linha().sessao.id}-motivo`,
+  );
   protected readonly motivo = computed(() =>
     motivoParaIncluir(this.marcacao.pessoas(), this.linha().sessao),
   );
   protected readonly idDoMotivo = computed(() => `sel-incluir-${this.linha().sessao.id}`);
+
+  protected alterar(): void {
+    const { sessao } = this.linha();
+    if (this.motivoDeNaoAlterar() === null) this.comandos.abrir({ tipo: 'alterar', sessao });
+  }
 
   protected incluir(): void {
     const { sessao } = this.linha();

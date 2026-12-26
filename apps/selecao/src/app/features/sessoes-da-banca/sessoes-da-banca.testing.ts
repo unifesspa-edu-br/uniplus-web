@@ -37,6 +37,9 @@ export const BANCA: BancaComSessoesDto = {
   encerrada: false,
 };
 
+/** A banca do endereço e uma segunda, para a troca de banca. */
+export const DUAS_BANCAS: readonly BancaComSessoesDto[] = [BANCA, { ...BANCA, bancaId: 'b2' }];
+
 export const RESUMO: ResumoDasSessoesDaBancaDto = {
   chamadas: [
     {
@@ -57,8 +60,8 @@ const SESSAO_PRESENCIAL: SessaoAgendadaDto = {
   id: 's1',
   chamadaId: 'c1',
   versaoDaSessao: 1,
-  inicio: '2027-02-03T12:00:00Z',
-  termino: '2027-02-03T12:30:00Z',
+  inicio: '2027-02-03T12:00:00+00:00',
+  termino: '2027-02-03T12:30:00+00:00',
   forma: { codigo: 'PRESENCIAL', rotulo: 'Presencial' },
   local: 'Sala 12 do bloco de teste',
   precisaRemarcar: false,
@@ -77,8 +80,8 @@ export function sessaoPorVideo(parcial: Partial<SessaoAgendadaDto> = {}): Sessao
     id: 's2',
     chamadaId: 'c2',
     versaoDaSessao: 3,
-    inicio: '2027-02-04T09:00:00-03:00',
-    termino: '2027-02-04T09:30:00-03:00',
+    inicio: '2027-02-04T12:00:00+00:00',
+    termino: '2027-02-04T12:30:00+00:00',
     forma: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
     linkDaEntrevistaInformado: true,
     linkDaDiscussaoInformado: false,
@@ -90,6 +93,7 @@ export function sessaoPorVideo(parcial: Partial<SessaoAgendadaDto> = {}): Sessao
 
 export const ACOES = {
   alterarDados: { permitida: true },
+  alterarLinkDaEntrevista: { permitida: true },
   incluirParticipantes: { permitida: true },
   passarParticipantes: { permitida: true },
 };
@@ -253,5 +257,46 @@ export async function escolherChamada(tela: RouterTestingHarness, valor: string)
   if (!select) throw new Error('Não há o filtro de chamada na tela.');
   select.value = valor;
   select.dispatchEvent(new Event('change'));
+  await assentar(tela);
+}
+
+export async function abrirAgendamento(
+  numero = '20270000111',
+  bancas: readonly BancaComSessoesDto[] = [BANCA],
+): Promise<Montagem> {
+  const montagem = await montar(ENDERECO, bancas);
+  await responder(montagem);
+  await marcar(montagem.tela, numero);
+  await clicar(montagem.tela, 'Agendar sessão');
+  return montagem;
+}
+
+export function preencherPresencial({ tela }: Montagem): void {
+  preencher(tela, 'Início', '2027-02-03T09:00');
+  preencher(tela, 'Término', '2027-02-03T09:30');
+  preencher(tela, 'Local', ' Sala 2 ');
+}
+
+export async function enviarAgendamento({ tela }: Montagem): Promise<void> {
+  await clicar(tela, 'Agendar sessão', 'dialog[open]');
+}
+
+export function pedidoDeAgendar({ http }: Montagem): TestRequest {
+  return http.expectOne((req) => req.method === 'POST' && req.url === `${URL_DA_BANCA}/sessoes`);
+}
+
+/** Vai à banca `b2` de `DUAS_BANCAS` e responde as três leituras dela. */
+export async function irParaAOutraBanca({ tela, http }: Montagem): Promise<void> {
+  await tela.navigateByUrl(ENDERECO.replace('/bancas/b/', '/bancas/b2/'));
+  await assentar(tela);
+  const respostas = {
+    'resumo-das-sessoes': RESUMO,
+    sessoes: [],
+    'convocacoes-sem-sessao': [...SEM_SESSAO],
+  };
+  for (const [caminho, resposta] of Object.entries(respostas)) {
+    const url = `${URL_DA_BANCA}2/${caminho}`;
+    http.expectOne((req) => req.url === url).flush(resposta);
+  }
   await assentar(tela);
 }

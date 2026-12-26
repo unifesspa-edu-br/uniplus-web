@@ -23,6 +23,7 @@ import {
   errosDePreenchimento,
   formularioDaSessao,
   periodoEAcesso,
+  sugestaoDaProximaSessao,
   valoresDoPedido,
   type ErrosDaSessao,
 } from './campos-da-sessao';
@@ -34,9 +35,12 @@ import {
   type AlvoDoAgendamento,
 } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
-import { MarcacaoDePessoas, participanteDoPedido, type PessoaMarcada } from './marcacao-de-pessoas';
+import { MarcacaoDePessoas, participanteDoPedido } from './marcacao-de-pessoas';
 import { PessoasDoEnvioComponent } from './pessoas-do-envio.component';
 import { recusaDaAgenda, recusasPorPessoa } from './recusas-da-agenda';
+
+const AJUDA_DA_SUGESTAO =
+  'Horário sugerido a partir do término da sessão anterior. Você pode mudar.';
 
 let semente = 0;
 
@@ -72,6 +76,7 @@ export class AgendarDialogComponent {
   protected readonly formulario = formularioDaSessao();
   protected readonly idDoCorpo = `sel-agendar-${++semente}`;
   private readonly conferido = signal(false);
+  private readonly preenchidoPelaSugestao = signal(false);
 
   constructor() {
     effect(() => {
@@ -117,20 +122,20 @@ export class AgendarDialogComponent {
       this.api.agendar(local, pedido, contexto),
     );
     if (this.destroyRef.destroyed) return;
-    if (aceito) return this.concluir(agendamento.alvo.pessoas);
+    if (aceito) return this.concluir(agendamento);
     this.comandos.acompanharRecusa(this.envio.recusa());
     levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
 
-  private concluir(pessoas: readonly PessoaMarcada[]): void {
-    const { inicio, termino, local } = this.formulario.getRawValue();
-    this.comandos.ultimosDados.set({ inicio, termino, local });
-    this.comandos.concluir('Sessão agendada', pessoas);
+  private concluir({ alvo, pedido }: AgendamentoEnviado): void {
+    this.comandos.sugestaoDaProximaSessao.set(sugestaoDaProximaSessao(pedido));
+    this.comandos.concluir('Sessão agendada', alvo.pessoas);
   }
 
   private iniciar(): void {
     this.pedidoIncerto.reabrir(
       ({ alvo, pedido }) => {
+        this.preenchidoPelaSugestao.set(false);
         this.alvo.set(alvo);
         this.formulario.reset(valoresDoPedido(pedido));
       },
@@ -140,7 +145,9 @@ export class AgendarDialogComponent {
 
   private limpar(): void {
     this.conferido.set(false);
-    this.formulario.reset(this.comandos.ultimosDados());
+    const sugestao = this.comandos.sugestaoDaProximaSessao();
+    this.preenchidoPelaSugestao.set(sugestao !== null);
+    this.formulario.reset(sugestao ?? {});
     this.alvo.set(this.alvoDasMarcadas());
   }
 
@@ -154,7 +161,12 @@ export class AgendarDialogComponent {
 
   private textoDaAjudaDoInicio(): string {
     const dia = this.alvo()?.primeiroDiaPermitido;
-    if (!dia) return 'Hora de Belém.';
-    return `Hora de Belém. Primeiro dia em que se pode agendar: ${formatarDataBr(dia)}.`;
+    return [
+      'Hora de Belém.',
+      dia ? `Primeiro dia em que se pode agendar: ${formatarDataBr(dia)}.` : null,
+      this.preenchidoPelaSugestao() ? AJUDA_DA_SUGESTAO : null,
+    ]
+      .filter((frase) => frase !== null)
+      .join(' ');
   }
 }

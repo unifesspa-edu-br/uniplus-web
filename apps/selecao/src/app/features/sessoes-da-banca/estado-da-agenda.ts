@@ -26,6 +26,7 @@ import {
   CapacidadesNaBancaDoProcesso,
   type LeituraDeCapacidades,
 } from '../../acesso/capacidades-na-banca.service';
+import { ehImpedimentoPorInscricao, ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
 import { localDaRota } from '../analise-documental/local-da-rota';
 import { linhaDaSessao } from './linha-da-sessao';
 
@@ -44,18 +45,9 @@ interface Designacao {
 }
 
 const VERIFICANDO: Designacao = { acesso: 'verificando', banca: null };
-const CODIGO_DE_INSCRITO = 'uniplus.auth.impedido_por_inscricao_no_processo';
-
-function ehRecusaDeAcesso(problema: ProblemDetails | null): problema is ProblemDetails {
-  return (
-    problema?.status === STATUS_HTTP.SEM_PERMISSAO ||
-    problema?.status === STATUS_HTTP.NAO_ENCONTRADO
-  );
-}
-
-function acessoRecusado({ status, code }: ProblemDetails): AcessoAAgenda {
-  if (status === STATUS_HTTP.NAO_ENCONTRADO) return 'nao-encontrada';
-  return code === CODIGO_DE_INSCRITO ? 'inscrito' : 'sem-permissao';
+function acessoRecusado(problema: ProblemDetails): AcessoAAgenda {
+  if (problema.status === STATUS_HTTP.NAO_ENCONTRADO) return 'nao-encontrada';
+  return ehImpedimentoPorInscricao(problema) ? 'inscrito' : 'sem-permissao';
 }
 
 function designacaoDaLeitura(

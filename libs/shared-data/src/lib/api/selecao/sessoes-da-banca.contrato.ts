@@ -107,6 +107,12 @@ export interface PedidoDeAgendamentoDto extends PeriodoEAcessoDaSessaoDto {
   readonly participantes: readonly ParticipanteDoPedidoDto[];
 }
 
+/**
+ * Início, término e, na presencial, o local vão sempre, mudados ou não; o link omitido mantém o
+ * atual.
+ */
+export type PedidoDeAlteracaoDto = PeriodoEAcessoDaSessaoDto;
+
 export interface PedidoDeInclusaoDto {
   readonly participantes: readonly ParticipanteDoPedidoDto[];
 }

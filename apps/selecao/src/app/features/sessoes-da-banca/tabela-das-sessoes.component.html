@@ -35,21 +35,13 @@
                 <sel-salas-da-sessao
                   [local]="local()"
                   [linha]="linha"
-                  (sessaoNaoEncontrada)="releituraPedida.emit()"
+                  (sessaoNaoEncontrada)="sessaoNaoEncontrada.emit()"
                 />
               }
             </div>
           </td>
           <td [attr.data-label]="tituloDaIdentificacao">
-            @if (linha.sessao.participantes.length > 0) {
-              <ul class="table-responsive__pilha m-0 list-none p-0">
-                @for (pessoa of linha.sessao.participantes; track pessoa.participacaoId) {
-                  <li>{{ identificacao(pessoa) }}</li>
-                }
-              </ul>
-            } @else {
-              <span>Sem participantes</span>
-            }
+            <sel-participantes-da-sessao [linha]="linha" [podeAgendar]="podeAgendar()" />
           </td>
           @if (podeAgendar()) {
             <td data-label="Ações">
