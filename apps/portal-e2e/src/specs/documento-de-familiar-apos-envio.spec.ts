@@ -7,6 +7,7 @@ import {
   runAxeWcagAA,
   type FormularioAcrescentado,
 } from '@uniplus/shared-e2e';
+import { conferirBotaoDeAnexar } from '../support/botao-de-anexar';
 import { keycloakLogin } from '../support/keycloak-login';
 import { REGINA } from '../support/personas-do-comprovante-de-residencia';
 import {
@@ -120,6 +121,10 @@ const botoesDosFormularios = (page: Page): Locator =>
 async function conferirCampoEmTelaEstreita(page: Page): Promise<void> {
   await page.setViewportSize({ width: 320, height: 720 });
   expect(await horizontalOverflow(page)).toEqual([]);
+  await conferirBotaoDeAnexar(
+    page.locator('insc-envio-do-documento button.uni-uploader__drop'),
+    new RegExp(`^Enviar RG — ${PESSOA_DA_FAMILIA}.*Anexar arquivo`),
+  );
   const acessibilidade = await runAxeWcagAA(page, { exclude: ['vlibras-widget, [vw]'] });
   expect(acessibilidade.violations).toEqual([]);
   await page.setViewportSize({ width: 1280, height: 720 });
