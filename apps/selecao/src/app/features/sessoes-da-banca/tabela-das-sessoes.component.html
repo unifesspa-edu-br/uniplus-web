@@ -8,7 +8,7 @@
         <th scope="col">Data e horário de Belém</th>
         <th scope="col">Chamada</th>
         <th scope="col">Forma</th>
-        <th scope="col">Local ou links</th>
+        <th scope="col">Local</th>
         <th scope="col">{{ tituloDaIdentificacao }}</th>
         @if (podeAgendar()) {
           <th scope="col">Ações</th>
@@ -28,7 +28,7 @@
           </th>
           <td data-label="Chamada">{{ linha.chamada }}</td>
           <td data-label="Forma">{{ linha.sessao.forma.rotulo }}</td>
-          <td data-label="Local ou links">
+          <td data-label="Local">
             <div class="table-responsive__pilha">
               <sel-local-da-sessao [sessao]="linha.sessao" />
               @if (podeAbrirLinks()) {
