@@ -1,5 +1,7 @@
 import type { MudancaNaLista } from './mudancas-na-lista-de-documentos';
 
+export const TITULO_DAS_MUDANCAS = 'A lista de documentos mudou';
+
 /** O que o leitor de tela ouve das mudanças na lista de documentos: as mesmas frases do aviso visível. */
 export function anuncioDasMudancas(mudancas: readonly MudancaNaLista[]): string {
   return mudancas
