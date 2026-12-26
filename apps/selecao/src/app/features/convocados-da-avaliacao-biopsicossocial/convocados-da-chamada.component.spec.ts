@@ -199,29 +199,6 @@ describe('ConvocadosDaChamadaComponent', () => {
     primeira.flush(PESSOAS);
   });
 
-  it.each([
-    [404, [], 'Esta lista não está disponível para a sua conta.'],
-    [403, ['uniplus.auth.impedido_por_inscricao_no_processo'], 'porque tem inscrição nele.'],
-    [403, [], 'Você não pode ver os convocados deste processo.'],
-  ])(
-    'a recusa %s no meio do uso esconde totais, filtros e linhas',
-    async (status, codigos, texto) => {
-      pagina = await abrirComPessoas({ Link: PROXIMA });
-      botaoComTexto(pagina.fixture, 'Próximo').focus();
-
-      await paginar('Próximo');
-      recusar(lista(), status, codigos);
-      await assentar(pagina.fixture);
-
-      expect(tela()).toContain(texto);
-      expect(linhas()).toHaveLength(0);
-      expect(tela()).not.toContain('pessoas convocadas');
-      expect(chips()).toHaveLength(0);
-      expect(raiz().querySelector('input[type="search"], ui-list-footer')).toBeNull();
-      expect(document.activeElement?.textContent?.trim()).toBe('2ª chamada');
-    },
-  );
-
   it('sem os totais, avisa, mantém a lista e permite tentar de novo', async () => {
     await abrirSemRespostas();
     recusar(pagina.http.expectOne(resumoDa(SEGUNDA.id)), 503);

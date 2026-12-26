@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -25,6 +27,7 @@ import { leituraDasChamadas } from './leitura-das-chamadas';
 import {
   RecusaDosConvocadosComponent,
   recusaDoAcessoNegado,
+  type RecusaDosConvocados,
 } from './recusa-dos-convocados.component';
 
 function deMaiorNumero(chamadas: readonly ChamadaDaAvaliacaoBiopsicossocialDto[]): string | null {
@@ -69,11 +72,10 @@ export class ConvocadosDaAvaliacaoBiopsicossocialPage {
   readonly id = input.required<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   private readonly leituraDaRota = leituraDasChamadas(this.id);
-  protected readonly leitura = acompanharLeituraDaTela(this.leituraDaRota, () =>
-    this.host.nativeElement.querySelector('h1'),
-  );
+  protected readonly leitura = acompanharLeituraDaTela(this.leituraDaRota, () => this.titulo());
 
   protected readonly acessoNegado = computed(() =>
     recusaDoAcessoNegado(this.leituraDaRota.problem()),
@@ -93,6 +95,11 @@ export class ConvocadosDaAvaliacaoBiopsicossocialPage {
   protected readonly chamada = computed(
     () => this.chamadas().find(({ id }) => id === this.escolhida()) ?? null,
   );
+  /** A recusa que a chamada em tela recebeu; outra chamada começa sem ela. */
+  protected readonly recusaDaChamada = linkedSignal<
+    ChamadaDaAvaliacaoBiopsicossocialDto | null,
+    RecusaDosConvocados | null
+  >({ source: this.chamada, computation: () => null });
   protected readonly escolhas = computed(() =>
     this.chamadas().map(({ id, numero }) => ({ value: id, label: `${numero}ª chamada` })),
   );
@@ -100,5 +107,20 @@ export class ConvocadosDaAvaliacaoBiopsicossocialPage {
 
   protected escolher(chamadaId: string): void {
     this.escolhida.set(chamadaId);
+  }
+
+  /** O controle em uso pode sair com a lista: o foco vai para o título. */
+  protected recusar(recusa: RecusaDosConvocados): void {
+    this.recusaDaChamada.set(recusa);
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) this.titulo()?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private titulo(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('h1');
   }
 }

@@ -22,9 +22,11 @@
     [ngModel]="chamada.id"
     (ngModelChange)="escolher($event)"
   />
-  }
-  <sel-convocados-da-chamada [processoId]="id()" [chamada]="chamada" />
+  } @if (recusaDaChamada(); as recusa) {
+  <sel-recusa-dos-convocados [recusa]="recusa" />
   } @else {
+  <sel-convocados-da-chamada [processoId]="id()" [chamada]="chamada" (recusada)="recusar($event)" />
+  } } @else {
   <ui-empty-state
     heading="Nenhuma chamada com convocados"
     description="Nenhuma chamada deste processo tem convocados para a avaliação biopsicossocial."

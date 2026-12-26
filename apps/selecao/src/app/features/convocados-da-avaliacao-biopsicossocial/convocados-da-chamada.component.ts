@@ -1,14 +1,15 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
   afterNextRender,
-  afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
+  output,
+  untracked,
 } from '@angular/core';
 import { UserContextService, idDaContaAutenticada } from '@uniplus/shared-auth/bootstrap';
 import { ListaPorCursor, useApiResource } from '@uniplus/shared-core/http';
@@ -39,11 +40,7 @@ import {
   deficienciasAEscolher,
   filtrosEmUsoDosConvocados,
 } from './filtros-dos-convocados';
-import {
-  RecusaDosConvocadosComponent,
-  recusaDoAcessoNegado,
-  type RecusaDosConvocados,
-} from './recusa-dos-convocados.component';
+import { recusaDoAcessoNegado, type RecusaDosConvocados } from './recusa-dos-convocados.component';
 import { TabelaDosConvocadosComponent } from './tabela-dos-convocados.component';
 
 /** Os totais, os filtros e a lista dos convocados de uma chamada. */
@@ -55,7 +52,6 @@ import { TabelaDosConvocadosComponent } from './tabela-dos-convocados.component'
     FalhaDeLeituraComponent,
     FilterChipsComponent,
     ListaPaginadaDeConvocadosComponent,
-    RecusaDosConvocadosComponent,
     TabelaDosConvocadosComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,13 +61,14 @@ import { TabelaDosConvocadosComponent } from './tabela-dos-convocados.component'
 export class ConvocadosDaChamadaComponent {
   readonly processoId = input.required<string>();
   readonly chamada = input.required<ChamadaDaAvaliacaoBiopsicossocialDto>();
+  /** A API recusou os totais ou a lista: quem usa tira este componente da tela. */
+  readonly recusada = output<RecusaDosConvocados>();
 
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly api = inject(ConvocadosDaAvaliacaoBiopsicossocialApi);
   private readonly usuario = inject(UserContextService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  private readonly document = inject(DOCUMENT);
 
   private readonly local = computed<LocalDosConvocados>(() => ({
     processoId: this.processoId(),
@@ -97,7 +94,7 @@ export class ConvocadosDaChamadaComponent {
   protected readonly titulo = () => this.host.nativeElement.querySelector('h2');
   protected readonly leituraDoResumo = acompanharLeituraDaTela(this.resumo, this.titulo);
 
-  protected readonly recusa = computed<RecusaDosConvocados | null>(() => {
+  private readonly recusa = computed<RecusaDosConvocados | null>(() => {
     const resumo = this.leituraDoResumo.situacao();
     const lista = this.lista.situacao().estado;
     if (resumo === 'acesso-negado' || lista === 'acesso-negado') {
@@ -133,11 +130,9 @@ export class ConvocadosDaChamadaComponent {
 
   constructor() {
     this.lista.limite.set(PESSOAS_POR_PAGINA);
-    // O botão em uso pode ter saído da tela junto com a lista: o foco não fica sem lugar.
-    afterRenderEffect(() => {
-      if (this.recusa() !== null && this.document.activeElement === this.document.body) {
-        this.titulo()?.focus();
-      }
+    effect(() => {
+      const recusa = this.recusa();
+      if (recusa !== null) untracked(() => this.recusada.emit(recusa));
     });
   }
 
