@@ -149,6 +149,13 @@ describe('CadastroDaVotacaoPage: voto', () => {
     expect(tela.todos('sel-formulario-do-voto')).toHaveLength(0);
   });
 
+  it('sem poder votar, sem motivo da API e sem voto, ainda diz que não pode votar', async () => {
+    await tela.abrirCom(comParticipacao({ podeVotar: false, impedimentosDoVoto: [] }));
+
+    expect(tela.texto()).toContain('Você não pode votar neste cadastro.');
+    expect(tela.todos('sel-formulario-do-voto')).toHaveLength(0);
+  });
+
   it('depois de uma recusa, mostra o motivo e relê a votação e o cadastro', async () => {
     const mensagem = 'O voto deste lugar da banca já foi registrado por outra pessoa.';
     await tela.abrirCom(VOTACAO_ABERTA);
