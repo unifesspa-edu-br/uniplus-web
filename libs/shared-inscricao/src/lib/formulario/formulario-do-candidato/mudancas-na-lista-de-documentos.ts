@@ -45,6 +45,12 @@ export interface ListasComparadas {
   readonly comArquivo: DocumentosComArquivo;
 }
 
+/** O que se sabe dos arquivos: onde havia um quando a lista mudou e onde mexeram depois. */
+interface SabidoDosArquivos {
+  readonly comArquivo: DocumentosComArquivo;
+  readonly alterados: ReadonlySet<string>;
+}
+
 /** Monta a estrutura de regras dos documentos com os integrantes que o formulário tem agora. */
 export type MontagemDasRegras = (
   documentos: readonly DocumentoAvaliado[],
@@ -83,15 +89,17 @@ interface ListasEmUnidades {
 
 function oQueEPedido(
   { antes, depois, trocas }: ListasEmUnidades,
-  sabido: Pick<ArquivosNaMudanca, 'comArquivo' | 'alterados'>,
+  { comArquivo, alterados }: SabidoDosArquivos,
 ): readonly MudancaNaLista[] {
-  const arquivos = { ...sabido, antes: chavesPedidas(antes), depois: chavesPedidas(depois) };
+  const arquivos = { comArquivo, antes: chavesPedidas(antes), depois: chavesPedidas(depois) };
   return [...depois.values()].flatMap((atual) => {
     const tipo = tipoDaMudanca(atual, antes.get(atual.id), trocas.get(atual));
     if (tipo === null) return [];
     const nota = arquivoDa(atual, arquivos);
     if (tipo === 'CONTINUA' && nota.arquivo === null) return [];
-    return [{ ...descrita(tipo, atual), ...nota }];
+    // Mexido o arquivo, a nota já não vale; a linha do documento fica até o aviso ser fechado.
+    const mexido = atual.exigidas.some((e) => alterados.has(e.chave));
+    return [{ ...descrita(tipo, atual), ...(mexido ? SEM_NOTA : nota) }];
   });
 }
 
@@ -171,7 +179,6 @@ const SEM_NOTA: NotaDoArquivo = { arquivo: null, campo: null };
 /** Os documentos com arquivo e as exigências pedidas antes e depois, pela chave delas. */
 interface ArquivosNaMudanca {
   readonly comArquivo: DocumentosComArquivo;
-  readonly alterados: ReadonlySet<string>;
   readonly antes: ReadonlySet<string>;
   readonly depois: ReadonlySet<string>;
 }
@@ -182,7 +189,6 @@ interface ArquivosNaMudanca {
  * documento. Só sem arquivo algum se pede para anexar de novo.
  */
 function arquivoDa(unidade: Unidade, arquivos: ArquivosNaMudanca): NotaDoArquivo {
-  if (unidade.exigidas.some((e) => arquivos.alterados.has(e.chave))) return SEM_NOTA;
   const entraram = unidade.exigidas.filter((e) => !arquivos.antes.has(e.chave));
   const temArquivo = (e: ExigenciaPedida): boolean => arquivos.comArquivo.has(e.chave);
   if (entraram.some(temArquivo)) return { arquivo: 'MANTIDO', campo: null };

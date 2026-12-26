@@ -154,6 +154,15 @@ describe('o acompanhamento da lista de documentos', () => {
       expect(lista.ultimaMudanca()).toBe(ultima);
     });
 
+    it('mantém a linha do documento pedido por outra exigência', () => {
+      avaliar(comprovante('e1', COM_ARQUIVO));
+      expect(avaliar(comprovante('e2'))).toContain(DE_NOVO);
+
+      expect(avaliar(comprovante('e2', com('EM_VERIFICACAO', 'a2')))).toBe(
+        'Continua pedido: Comprovante de pensão — Marina Exemplo (obrigatório).',
+      );
+    });
+
     it.each<SituacaoDoArquivo>(['RETIRADO', 'RECUSADO'])(
       'deixa de dizer mantido no arquivo %s, e não volta com outro anexado',
       (situacao) => {
