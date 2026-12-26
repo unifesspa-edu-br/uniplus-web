@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AlteracoesDosArquivos } from './envio-de-documentos';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
 import { CONFIRMADO, montarEnvio } from './envio-do-documento.testing';
 
@@ -15,6 +16,7 @@ describe('Recusa da exclusão de arquivo', () => {
   let envio: {
     arquivos: ReturnType<typeof signal<readonly never[]>>;
     nomesEscolhidos: ReturnType<typeof signal<ReadonlyMap<string, string>>>;
+    alteracoes: ReturnType<typeof signal<AlteracoesDosArquivos>>;
     mudancas: ReturnType<typeof signal<number>>;
     ocupado: ReturnType<typeof signal<boolean>>;
     remover: ReturnType<typeof vi.fn>;
@@ -24,6 +26,7 @@ describe('Recusa da exclusão de arquivo', () => {
     envio = {
       arquivos: signal<readonly never[]>([]),
       nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
+      alteracoes: signal<AlteracoesDosArquivos>(new Map()),
       mudancas: signal(0),
       ocupado: signal(false),
       remover: vi.fn(),

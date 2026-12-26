@@ -28,7 +28,6 @@ import {
   regrasDoArquivo,
 } from './envio-de-documentos';
 import {
-  arquivosConfirmados,
   avisoDeQueSoValeNoReenvio,
   faseDoArquivo,
   nomeNaLista,
@@ -152,7 +151,7 @@ export class EnvioDoDocumentoComponent {
   /** A recusa do servidor desta exigência, por exemplo o documento obrigatório que falta. */
   readonly erroDoServidor = input<string | null>(null);
   readonly envio = input.required<EnvioDeDocumentos>();
-  /** Os arquivos que a API já registrou para esta exigência, além dos que o próprio envio confirmou. */
+  /** Os arquivos desta exigência, com o que a API já confirmou nesta página. */
   readonly arquivos = input<readonly ArquivoEnviado[]>([]);
   /** Se a avaliação já disse que a exigência está atendida; nula, nada se afirma. */
   readonly situacao = input<SituacaoDaExigencia | null>(null);
@@ -188,19 +187,8 @@ export class EnvioDoDocumentoComponent {
 
   /** Os arquivos em andamento ou com falha, que a API ainda não registrou. */
   private readonly emAndamento = signal<readonly ArquivoEmEnvio[]>([]);
-  /** Remoções em curso ou concluídas que aguardam uma avaliação posterior. */
-  private readonly removendo = linkedSignal<
-    readonly ArquivoEnviado[],
-    ReadonlyMap<string, readonly ArquivoEnviado[] | null>
-  >({
-    source: this.arquivos,
-    computation: (arquivos, anterior) =>
-      new Map(
-        [...(anterior?.value ?? [])].filter(
-          ([, avaliacao]) => avaliacao === null || avaliacao === arquivos,
-        ),
-      ),
-  });
+  /** Os arquivos cuja remoção a API ainda não respondeu. */
+  private readonly removendo = signal<ReadonlySet<string>>(new Set());
   /** O arquivo cuja remoção espera a confirmação da pessoa; a janela fecha se o envio se desliga. */
   protected readonly aConfirmar = linkedSignal<boolean, string | null>({
     source: () => this.podeEnviar(),
@@ -214,19 +202,8 @@ export class EnvioDoDocumentoComponent {
   private readonly bytes = new Map<string, File>();
   private proximoLocal = 0;
 
-  private readonly confirmadosPeloEnvio = computed(
-    () =>
-      new Map(
-        this.envio()
-          .arquivos()
-          .filter((a) => a.chave === this.alvo().chave)
-          .map((a) => [a.arquivoId, a]),
-      ),
-  );
-
   protected readonly itensDaLista = computed<readonly ArquivoEmEnvio[]>(() => {
-    const doServidor = arquivosConfirmados(this.arquivos(), this.confirmadosPeloEnvio());
-    const confirmados = doServidor.map((arquivo) => this.itemConfirmado(arquivo, this.removendo()));
+    const confirmados = this.arquivos().map((arquivo) => this.itemConfirmado(arquivo));
     const locais = this.emAndamento().map((a) => ({
       ...a,
       podeTentarDeNovo: a.podeTentarDeNovo !== false && this.podeEnviar(),
@@ -234,10 +211,7 @@ export class EnvioDoDocumentoComponent {
     return [...confirmados, ...locais];
   });
 
-  private itemConfirmado(
-    arquivo: ArquivoEnviado,
-    removendo: ReadonlyMap<string, readonly ArquivoEnviado[] | null>,
-  ): ArquivoEmEnvio {
+  private itemConfirmado(arquivo: ArquivoEnviado): ArquivoEmEnvio {
     return {
       id: arquivo.arquivoId,
       nome: nomeNaLista(arquivo.rotulo, this.envio().nomesEscolhidos().get(arquivo.arquivoId)),
@@ -246,7 +220,7 @@ export class EnvioDoDocumentoComponent {
       ...faseDoArquivo(arquivo, this.envio().oQueSeEnvia),
       progresso: 100,
       podeRetirar:
-        arquivo.acoes.podeRemover && this.podeEnviar() && !removendo.has(arquivo.arquivoId),
+        arquivo.acoes.podeRemover && this.podeEnviar() && !this.removendo().has(arquivo.arquivoId),
     };
   }
 
@@ -307,17 +281,12 @@ export class EnvioDoDocumentoComponent {
 
   private async retirarConfirmado(id: string): Promise<void> {
     if (this.removendo().has(id)) return;
-    this.removendo.update((atual) => new Map(atual).set(id, null));
+    this.removendo.update((atual) => new Set(atual).add(id));
     const desfecho = await this.envio().remover(id);
     if (this.destruido) return;
-    if (!desfecho.ok) {
-      this.removendo.update(
-        (atual) => new Map([...atual].filter(([arquivoId]) => arquivoId !== id)),
-      );
+    this.removendo.update((atual) => new Set([...atual].filter((outro) => outro !== id)));
+    if (!desfecho.ok)
       this.falhaAoRemover.update((atual) => new Map(atual).set(id, desfecho.recusa));
-      return;
-    }
-    this.removendo.update((atual) => new Map(atual).set(id, this.arquivos()));
   }
 
   private retirarLocal(id: string): void {

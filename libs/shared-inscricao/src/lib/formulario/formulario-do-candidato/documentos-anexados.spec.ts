@@ -1,8 +1,8 @@
-import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
 import { arquivosAnexados, documentosAnexadosPorOcorrencia } from './documentos-anexados';
-import type { ArquivoEnviado, EnvioDeDocumentos, SituacaoDoArquivo } from './envio-de-documentos';
+import { type ArquivosNestaPagina, arquivosEmDia } from './documentos-em-dia';
+import type { ArquivoEnviado, SituacaoDoArquivo } from './envio-de-documentos';
 import { CONFIRMADO } from './envio-do-documento.testing';
 
 function arquivo(
@@ -13,13 +13,16 @@ function arquivo(
   return { ...CONFIRMADO, arquivoId: `${chave}-${situacao}`, chave, situacao, ...outros };
 }
 
-const envioCom = (...arquivos: ArquivoEnviado[]): EnvioDeDocumentos =>
-  ({ arquivos: signal<readonly ArquivoEnviado[]>(arquivos) }) as unknown as EnvioDeDocumentos;
+const envioCom = (...confirmados: ArquivoEnviado[]): ArquivosNestaPagina => ({
+  confirmados,
+  porConsiderar: new Map(confirmados.map((a) => [a.arquivoId, 'CONFIRMADO'])),
+});
 
 const contagem = (
   avaliados: readonly ArquivoEnviado[],
-  envio: EnvioDeDocumentos | null = null,
-): Record<string, number> => Object.fromEntries(documentosAnexadosPorOcorrencia(avaliados, envio));
+  envio = envioCom(),
+): Record<string, number> =>
+  Object.fromEntries(documentosAnexadosPorOcorrencia(arquivosEmDia(avaliados, envio)));
 
 describe('documentos anexados de cada pessoa da lista', () => {
   it('conta cada documento uma vez, qualquer que seja o número de arquivos', () => {
@@ -60,7 +63,7 @@ describe('documentos anexados de cada pessoa da lista', () => {
     const confirmado = arquivo('renda:marina', 'EM_VERIFICACAO', { arquivoId: 'renda' });
     const pendente = arquivo('renda:marina', 'PENDENTE', { arquivoId: 'renda' });
 
-    const [anexado] = arquivosAnexados([pendente], envioCom(confirmado));
+    const [anexado] = arquivosAnexados(arquivosEmDia([pendente], envioCom(confirmado)));
 
     expect(anexado.situacao).toBe('EM_VERIFICACAO');
   });

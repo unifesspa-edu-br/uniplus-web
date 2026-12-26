@@ -54,6 +54,23 @@ export const FORMULARIO: FormularioDoCandidato = {
   },
 };
 
+/** Os documentos primeiro e outra seção depois, para onde «Avançar» leva. */
+export const DOCUMENTOS_E_OUTRA: FormularioDoCandidato = {
+  ...FORMULARIO,
+  paginas: [
+    { ...FORMULARIO.paginas[1], ordem: 0 },
+    {
+      codigo: 'OUTRA',
+      codigoNasRegras: 'Inscricao:OUTRA',
+      ordem: 1,
+      tipo: { codigo: 'SECAO' },
+      apresentacao: apresentacaoDaPagina('Outra seção'),
+    },
+  ],
+  coleta: { itens: [], grupos: [] },
+  regras: { paginas: [{ codigo: 'Inscricao:OUTRA', itens: [] }] },
+};
+
 export const NO_PROCESSO: FormularioNoProcesso = {
   codigo: 'INSCRICAO',
   faseId: FASE,

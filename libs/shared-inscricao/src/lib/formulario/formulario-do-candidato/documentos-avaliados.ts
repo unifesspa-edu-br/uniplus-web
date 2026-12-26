@@ -62,6 +62,11 @@ export interface DocumentoAvaliado {
   readonly grupoDoFormularioParaRepeticao: string | null;
 }
 
+/** O documento com os arquivos em dia; a situação é nula enquanto a tela não a conhece. */
+export type DocumentoEmDia = Omit<DocumentoAvaliado, 'situacao'> & {
+  readonly situacao: DocumentoAvaliado['situacao'] | null;
+};
+
 /** Uma fase do cronograma: os documentos dela e o que falta responder para decidir os que podem ser pedidos. */
 export interface FaseDosDocumentosAvaliados {
   readonly faseId: string;
@@ -108,16 +113,16 @@ export function chaveDaExigencia(
 }
 
 /**
- * Da avaliação da API, a situação de cada exigência que já se aplica (pendente ou satisfeita) e os
- * arquivos já confirmados, ambos pela chave da exigência e da ocorrência.
+ * A situação conhecida de cada exigência que já se aplica (pendente ou satisfeita) e os arquivos já
+ * confirmados, ambos pela chave da exigência e da ocorrência.
  */
-export function situacoesEArquivosDosDocumentos(documentos: readonly DocumentoAvaliado[]): {
+export function situacoesEArquivosDosDocumentos(documentos: readonly DocumentoEmDia[]): {
   readonly situacoes: Readonly<Record<string, SituacaoDaExigencia>>;
   readonly arquivos: readonly ArquivoEnviado[];
 } {
   const situacoes: Record<string, SituacaoDaExigencia> = {};
   for (const documento of documentos) {
-    if (documento.exigido) {
+    if (documento.exigido && documento.situacao !== null) {
       situacoes[chaveDaExigencia(documento)] = {
         ...documento.situacao,
         atendido: documento.atendido,
@@ -127,7 +132,7 @@ export function situacoesEArquivosDosDocumentos(documentos: readonly DocumentoAv
   return { situacoes, arquivos: documentos.flatMap(arquivosDoDocumento) };
 }
 
-function arquivosDoDocumento(documento: DocumentoAvaliado): readonly ArquivoEnviado[] {
+function arquivosDoDocumento(documento: DocumentoEmDia): readonly ArquivoEnviado[] {
   const chave = chaveDaExigencia(documento);
   return documento.arquivos.map((arquivo) => ({ ...arquivo, chave }));
 }
@@ -137,7 +142,7 @@ export const AGUARDE_A_VERIFICACAO =
   'Aguarde a verificação completa dos documentos obrigatórios para enviar a inscrição.';
 
 /** Se algum arquivo, de qualquer exigência, ainda espera o resultado da verificação. */
-export function haArquivoEmVerificacao(documentos: readonly DocumentoAvaliado[]): boolean {
+export function haArquivoEmVerificacao(documentos: readonly DocumentoEmDia[]): boolean {
   return documentos.some((documento) =>
     documento.arquivos.some((arquivo) => emVerificacao(arquivo.situacao)),
   );
@@ -148,7 +153,7 @@ export function haArquivoEmVerificacao(documentos: readonly DocumentoAvaliado[])
  * inscrição depois do resultado. Uma apresentação conta uma vez, qualquer que seja o número de arquivos
  * (frente e verso), e basta um arquivo verificado para ela deixar de esperar.
  */
-export function aguardaVerificacaoDeObrigatorio(documentos: readonly DocumentoAvaliado[]): boolean {
+export function aguardaVerificacaoDeObrigatorio(documentos: readonly DocumentoEmDia[]): boolean {
   return documentos.some((documento) => {
     if (!documento.obrigatorio) return false;
     const verificadas = new Set(

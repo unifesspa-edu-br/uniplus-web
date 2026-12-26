@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
@@ -67,14 +67,27 @@ type ControladoNoEnvio = Pick<
 
 /** O envio sem arquivo algum, com o que o teste controla dele. */
 export function envioSimulado(controlado: ControladoNoEnvio): EnvioDeDocumentosDoProcesso {
+  const alteracoes = signal<AlteracoesDosArquivos>(new Map());
   return {
+    ...controlado,
     arquivos: signal<readonly ArquivoEnviado[]>([]),
     nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
-    alteracoes: signal<AlteracoesDosArquivos>(new Map()),
+    alteracoes,
     oQueSeEnvia: 'a inscrição',
     enviar: vi.fn(),
     baixar: vi.fn(),
     esquecerOQueFoiEnviado: vi.fn(),
-    ...controlado,
+    remover: registrandoARetirada(controlado.remover, alteracoes),
+  };
+}
+
+function registrandoARetirada(
+  remover: EnvioDeDocumentosDoProcesso['remover'],
+  alteracoes: WritableSignal<AlteracoesDosArquivos>,
+): EnvioDeDocumentosDoProcesso['remover'] {
+  return async (id) => {
+    const desfecho = await remover(id);
+    if (desfecho.ok) alteracoes.update((atual) => new Map(atual).set(id, 'RETIRADO'));
+    return desfecho;
   };
 }

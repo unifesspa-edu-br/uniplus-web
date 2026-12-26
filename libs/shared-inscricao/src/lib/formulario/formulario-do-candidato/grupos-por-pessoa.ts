@@ -37,9 +37,7 @@ export interface FontesDosGrupos {
  * abertos. É a única dona do que a pessoa abriu e fechou.
  */
 export class GruposPorPessoa {
-  private readonly anexados = computed(() =>
-    arquivosAnexados(this.fontes.arquivosEnviados(), this.fontes.envioDeDocumentos()),
-  );
+  private readonly anexados = computed(() => arquivosAnexados(this.fontes.arquivosEnviados()));
   private readonly recusadas = computed(() =>
     chavesComArquivoRecusado(this.fontes.arquivosEnviados()),
   );
