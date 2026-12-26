@@ -15,3 +15,31 @@ test('fechar o menu não deixa o foco sem lugar, mesmo com a tela alargada', asy
 
   await expect(page).toHaveURL(endereco);
 });
+
+test('fechar a lista de seções devolve o foco à barra, mesmo sem o toque a ter focado', async ({
+  page,
+}) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO, 360);
+  await abrirFormularioQueSalva(page);
+  const barra = page.getByRole('button', { name: /Abrir lista de/ });
+
+  // O clique sem foco é o do Safari e do iOS; o foco está em outro controle na abertura.
+  await page.getByRole('link', { name: 'Ir para o conteúdo principal' }).focus();
+  await barra.dispatchEvent('click');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(barra).toBeFocused();
+});
+
+test('fechar a lista de seções com a tela alargada leva o foco à seção atual', async ({ page }) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO, 360);
+  await abrirFormularioQueSalva(page);
+  await page.getByRole('button', { name: /Abrir lista de/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('[aria-current="step"]').filter({ visible: true })).toBeFocused();
+});
