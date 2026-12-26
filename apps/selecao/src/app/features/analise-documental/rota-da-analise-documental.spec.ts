@@ -3,8 +3,9 @@ import {
   PapelDaBancaCodigo,
   type BancaDeAvaliacaoDto,
 } from '@uniplus/shared-data/selecao';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, RouterOutlet, provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,21 +17,25 @@ import {
 } from '../../acesso/capacidades-na-banca.testing';
 import { appRoutes } from '../../app.routes';
 
-const telaVazia = vi.hoisted(() => async () => {
-  const { Component } = await import('@angular/core');
-  return Component({ template: '', standalone: true })(class {});
-});
+const saidaPermitida = vi.fn(() => true);
 
-vi.mock('../../layout/layout', async () => ({ LayoutComponent: await telaVazia() }));
-vi.mock('./analise-documental.page', async () => ({ AnaliseDocumentalPage: await telaVazia() }));
-vi.mock('./cadastro/cadastro-da-banca.page', async () => ({
-  CadastroDaBancaPage: await telaVazia(),
-}));
-vi.mock('./saida-com-texto-nao-enviado.guard', () => ({
-  saidaComTextoNaoEnviadoGuard: () => saidaPermitida(),
-}));
+/** Ocupa o lugar de todas as telas; a guarda de saída chama `confirmarSaida` na que está aberta. */
+@Component({ template: '<router-outlet />', imports: [RouterOutlet] })
+class TelaVazia {
+  readonly confirmarSaida = saidaPermitida;
+}
 
-const saidaPermitida = vi.hoisted(() => vi.fn(() => true));
+/**
+ * As rotas reais sem as telas: o teste é das guardas. Trocar os componentes aqui, e não com
+ * `vi.mock`, vale também quando outro arquivo de teste já carregou as telas no mesmo processo.
+ */
+function semTelas(rotas: Routes): Routes {
+  return rotas.map(({ component, loadComponent, children, ...rota }) => ({
+    ...rota,
+    ...((component ?? loadComponent) ? { component: TelaVazia } : {}),
+    ...(children ? { children: semTelas(children) } : {}),
+  }));
+}
 
 const URL = '/processo-seletivo/abc/fases/f/etapas/e/bancas/b/analise-documental';
 const BANCA: BancaDeAvaliacaoDto = {
@@ -43,10 +48,6 @@ const BANCA: BancaDeAvaliacaoDto = {
   modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
 };
 
-vi.mock('./votacao/cadastro-da-votacao.page', async () => ({
-  CadastroDaVotacaoPage: await telaVazia(),
-}));
-
 const URL_DA_VOTACAO = URL.replace('analise-documental', 'votacao');
 const QUE_VOTA: BancaDeAvaliacaoDto = {
   ...BANCA,
@@ -57,7 +58,7 @@ describe('rotas da banca de avaliação', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(appRoutes),
+        provideRouter(semTelas(appRoutes)),
         CAPACIDADES_DO_TESTE,
         { provide: AuthService, useValue: { authenticated: () => true, sessao: () => 'pessoa:1' } },
         { provide: PermissoesService, useValue: { tem: () => false, temAlguma: () => false } },
