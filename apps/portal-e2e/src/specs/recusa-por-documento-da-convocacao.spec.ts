@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   abrirFormularioComDocumentos,
   DECLARACAO,
+  FormularioComDocumentos,
   FormularioComDocumentoSemDecisao,
   MOTIVO_SEM_DECISAO,
   recusarOEnvioPelaDeclaracao,
@@ -38,7 +39,8 @@ test('a recusa por um documento sem decisão leva a ele e sai com a resposta, em
   page,
 }) => {
   await prepararAparelho(page, DURANTE_O_PRAZO);
-  await abrirFormularioComDocumentos(page, [], new FormularioComDocumentoSemDecisao());
+  const guardado = new FormularioComDocumentoSemDecisao().comOLaudoEnviado();
+  await abrirFormularioComDocumentos(page, [], guardado);
   await enviarRecusado(page);
   await conferirAcessibilidadeELargura(page);
 
@@ -59,7 +61,7 @@ test('a recusa por um documento fora da lista é geral até ele aparecer, em 320
   page,
 }) => {
   await prepararAparelho(page, DURANTE_O_PRAZO);
-  await abrirFormularioComDocumentos(page);
+  await abrirFormularioComDocumentos(page, [], new FormularioComDocumentos().comOLaudoEnviado());
   await enviarRecusado(page);
   await expect(itemDoResumo(page)).toHaveCount(0);
   await conferirAcessibilidadeELargura(page);

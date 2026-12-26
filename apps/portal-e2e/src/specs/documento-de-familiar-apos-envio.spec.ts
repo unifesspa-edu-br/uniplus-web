@@ -167,6 +167,12 @@ test('acrescenta uma pessoa à família depois do envio, anexa o documento e ree
     await campo(page, 'Nome').fill(PESSOA_DA_FAMILIA);
     await irParaSecao(page, 'Documentos');
 
+    const bloco = (contagem: string): Locator =>
+      page.getByRole('button', { name: `${PESSOA_DA_FAMILIA}: ${contagem}`, exact: true });
+    await expect(bloco('falta 1 de 1')).toHaveAttribute('aria-expanded', 'true');
+    await page.getByRole('button', { name: /^Avançar para Revisão/ }).click();
+    await expect(page.getByText('Falta enviar 1 documento', { exact: true })).toBeVisible();
+
     const documento = page.locator('insc-envio-do-documento');
     const arquivo = documento.locator('input[type="file"]');
     await expect(documento.getByText(AVISO_DO_REENVIO, { exact: true })).toBeVisible();
@@ -178,9 +184,18 @@ test('acrescenta uma pessoa à família depois do envio, anexa o documento e ree
       buffer: PDF_MINIMO,
     });
     await expect(documento).toContainText(ARQUIVO_NOVO, { timeout: 60_000 });
+    await expect(bloco('1 de 1 enviado')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Falta enviar 1 documento', { exact: true })).toHaveCount(0);
     await conferirCampoEmTelaEstreita(page);
 
     await irParaSecao(page, 'Pessoas da família');
+    await expect(campo(page, 'Nome')).toHaveValue(PESSOA_DA_FAMILIA);
+    await page.getByRole('button', { name: `Remover ${PESSOA_DA_FAMILIA}`, exact: true }).click();
+    const pergunta = page.getByRole('dialog', { name: `Remover ${PESSOA_DA_FAMILIA}?` });
+    await expect(pergunta).toContainText(
+      `1 documento já anexado de ${PESSOA_DA_FAMILIA} deixa de ser enviado com a inscrição.`,
+    );
+    await pergunta.getByRole('button', { name: 'Manter', exact: true }).click();
     await expect(campo(page, 'Nome')).toHaveValue(PESSOA_DA_FAMILIA);
   });
 

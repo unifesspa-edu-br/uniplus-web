@@ -15,6 +15,7 @@ import {
   abrirFormularioComDocumentos,
   DECLARACAO,
   FormularioComArquivoDeOutro,
+  FormularioComDocumentos,
   LAUDO,
   RESPOSTA_QUE_PEDE_A_DECLARACAO,
   SECAO_DE_DOCUMENTOS,
@@ -355,7 +356,8 @@ test('o documento que usa o arquivo de outro leva a ele pelo teclado, em 320 px'
 
 test('a lista de documentos muda conforme a resposta, antes de salvar', async ({ page }) => {
   await prepararAparelho(page, DURANTE_O_PRAZO);
-  const guardado = await abrirFormularioComDocumentos(page);
+  const comLaudo = new FormularioComDocumentos().comOLaudoEnviado();
+  const guardado = await abrirFormularioComDocumentos(page, [], comLaudo);
   await responderNaUltimaSecao(page, RESPOSTA_QUE_PEDE_A_DECLARACAO);
   await page.getByRole('button', { name: `Voltar para ${SECAO_DE_DOCUMENTOS}` }).click();
 

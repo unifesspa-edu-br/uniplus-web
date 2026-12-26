@@ -1,0 +1,106 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { PDF_MINIMO } from '@uniplus/shared-e2e';
+import {
+  abrirFormularioDaFamilia,
+  type DocumentoDaFamilia,
+} from '../support/familia-na-convocacao-simulada';
+import {
+  conferirAcessibilidadeELargura,
+  prepararAparelho,
+} from '../support/formulario-da-convocacao-na-tela';
+import { TITULOS_DAS_SECOES } from '../support/inscricao-para-refluxo';
+
+const DURANTE_O_PRAZO = '2027-02-03T15:00:00Z';
+const SECAO_DOS_DOCUMENTOS = 'Documentação complementar';
+const ULTIMA_SECAO = 'Declarações finais';
+const MARINA = { id: 'marina', nome: 'Marina Exemplo' };
+const CONTRACHEQUE = 'Contracheque — Marina Exemplo';
+const DOCUMENTOS: DocumentoDaFamilia[] = [
+  { nome: 'Identidade', pessoa: MARINA, arquivos: 1 },
+  { nome: 'Contracheque', pessoa: MARINA },
+  { nome: 'Laudo médico', facultativo: true },
+];
+
+/** O passo dos documentos no indicador, cujo nome diz a situação dele a quem usa leitor de tela. */
+const passoDosDocumentos = (page: Page): Locator =>
+  page
+    .getByRole('navigation', { name: 'Seções do formulário' })
+    .getByRole('button', { name: SECAO_DOS_DOCUMENTOS });
+const tituloDaSecao = (page: Page, secao: string): Locator =>
+  page.getByRole('heading', { level: 3, name: secao });
+const faltaUm = (page: Page): Locator =>
+  page.getByText('Falta enviar 1 documento', { exact: true });
+const avancar = (page: Page): Locator =>
+  page.getByRole('button', { name: `Avançar para ${ULTIMA_SECAO}` });
+
+async function abrirNosDocumentos(page: Page): Promise<void> {
+  await prepararAparelho(page, DURANTE_O_PRAZO, 1280);
+  await abrirFormularioDaFamilia(page, [MARINA], DOCUMENTOS);
+  const ate = TITULOS_DAS_SECOES.indexOf(SECAO_DOS_DOCUMENTOS);
+  for (const secao of TITULOS_DAS_SECOES.slice(1, ate + 1))
+    await page.getByRole('button', { name: `Avançar para ${secao}` }).click();
+  await expect(tituloDaSecao(page, SECAO_DOS_DOCUMENTOS)).toBeVisible();
+}
+
+async function conferirQueParouNosDocumentos(page: Page): Promise<void> {
+  await expect(tituloDaSecao(page, SECAO_DOS_DOCUMENTOS)).toBeVisible();
+  await expect(faltaUm(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: CONTRACHEQUE, exact: true })).toBeVisible();
+  await expect(passoDosDocumentos(page)).toHaveAccessibleName(/\(com documento por enviar\)/);
+  await expect(passoDosDocumentos(page)).not.toHaveAccessibleName(/concluída/);
+}
+
+test('com obrigatório faltando, «avançar» para na seção, que não fica concluída', async ({
+  page,
+}) => {
+  await abrirNosDocumentos(page);
+
+  await avancar(page).click();
+
+  await conferirQueParouNosDocumentos(page);
+  await expect(tituloDaSecao(page, ULTIMA_SECAO)).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: CONTRACHEQUE, exact: true })).toBeFocused();
+  await conferirAcessibilidadeELargura(page);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(faltaUm(page)).toBeVisible();
+  await conferirAcessibilidadeELargura(page);
+});
+
+test('o indicador de seções também não passa da seção com obrigatório faltando', async ({
+  page,
+}) => {
+  await abrirNosDocumentos(page);
+
+  await page
+    .getByRole('navigation', { name: 'Seções do formulário' })
+    .getByRole('button', { name: ULTIMA_SECAO })
+    .click();
+
+  await conferirQueParouNosDocumentos(page);
+  await expect(tituloDaSecao(page, ULTIMA_SECAO)).toHaveCount(0);
+});
+
+test('anexado o obrigatório, a seção conclui mesmo sem o facultativo, e remover desfaz', async ({
+  page,
+}) => {
+  await abrirNosDocumentos(page);
+  await avancar(page).click();
+  await expect(faltaUm(page)).toBeVisible();
+
+  await page
+    .locator('ui-file-upload')
+    .filter({ has: page.getByRole('button', { name: `Enviar ${CONTRACHEQUE}` }) })
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'contracheque.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO });
+  await expect(faltaUm(page)).toHaveCount(0);
+  await avancar(page).click();
+  await expect(tituloDaSecao(page, ULTIMA_SECAO)).toBeFocused();
+  await expect(passoDosDocumentos(page)).toHaveAccessibleName(/\(concluída\)/);
+
+  await page.getByRole('button', { name: `Voltar para ${SECAO_DOS_DOCUMENTOS}` }).click();
+  await page
+    .getByRole('list', { name: `Arquivos: ${CONTRACHEQUE}` })
+    .getByRole('button', { name: /^Remover/ })
+    .click();
+  await conferirQueParouNosDocumentos(page);
+});
