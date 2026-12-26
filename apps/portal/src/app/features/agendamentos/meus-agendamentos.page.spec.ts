@@ -6,6 +6,7 @@ import { AuthService } from '@uniplus/shared-auth/bootstrap';
 import { authErrorInterceptor } from '@uniplus/shared-auth/interceptors';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
+  FormaDaSessaoCodigo,
   SELECAO_BASE_PATH,
   SituacaoInscricaoCodigo,
   type MinhaInscricaoDto,
@@ -46,12 +47,12 @@ function inscricao(
 }
 
 function presencial(etapa: string, inicio: string, termino: string): SessaoDaInscricaoDto {
-  const forma = { codigo: 'PRESENCIAL', rotulo: 'Presencial' } as const;
+  const forma = { codigo: FormaDaSessaoCodigo.PRESENCIAL, rotulo: 'Presencial' };
   return { nomeDaEtapa: etapa, inicio, termino, forma, local: 'Prédio de exemplo, sala 1' };
 }
 
 function porVideo(etapa: string, link?: string): SessaoDaInscricaoDto {
-  const forma = { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' } as const;
+  const forma = { codigo: FormaDaSessaoCodigo.VIDEOCONFERENCIA, rotulo: 'Videoconferência' };
   return {
     nomeDaEtapa: etapa,
     inicio: '2027-02-01T12:00:00+00:00',

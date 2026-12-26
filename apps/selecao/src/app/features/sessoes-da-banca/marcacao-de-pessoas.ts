@@ -18,9 +18,7 @@ export function participanteDoPedido({
   convocacaoId,
   participacaoAnteriorId,
 }: PessoaMarcada): ParticipanteDoPedidoDto {
-  return participacaoAnteriorId === undefined
-    ? { convocacaoId }
-    : { convocacaoId, participacaoAnteriorId };
+  return { convocacaoId, participacaoAnteriorId: participacaoAnteriorId ?? null };
 }
 
 /**

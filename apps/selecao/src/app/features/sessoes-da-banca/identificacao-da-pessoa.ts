@@ -5,7 +5,7 @@
 export interface PessoaConvocada {
   readonly numeroInscricao: string;
   /** Ausente quando a pessoa não tem nome lido. */
-  readonly nome?: string;
+  readonly nome?: string | null;
 }
 
 export const TITULO_DA_IDENTIFICACAO = 'Inscrição';

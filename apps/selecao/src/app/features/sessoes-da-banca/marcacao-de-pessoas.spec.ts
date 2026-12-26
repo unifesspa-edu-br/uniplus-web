@@ -56,7 +56,7 @@ describe('marcação de pessoas', () => {
     const movida = { ...pessoa(2), participacaoAnteriorId: 'x2', sessaoDeOrigemId: 's1' };
 
     expect([participanteDoPedido(pessoa(1)), participanteDoPedido(movida)]).toEqual([
-      { convocacaoId: 'v1' },
+      { convocacaoId: 'v1', participacaoAnteriorId: null },
       { convocacaoId: 'v2', participacaoAnteriorId: 'x2' },
     ]);
   });

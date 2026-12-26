@@ -77,6 +77,7 @@ describe('agenda das sessões: alterar', () => {
     expect(pedidoDe(montagem, 'sessoes/s2/alteracoes').request.body).toEqual({
       inicio: '2027-02-04T12:00:00+00:00',
       termino: '2027-02-04T12:30:00+00:00',
+      local: null,
     });
   });
 

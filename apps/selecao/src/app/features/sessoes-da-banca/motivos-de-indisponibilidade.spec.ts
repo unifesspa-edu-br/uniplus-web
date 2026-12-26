@@ -18,7 +18,11 @@ describe('por que não se agenda', () => {
     [[pessoa('a', 'c1'), pessoa('b', 'c1')], RESUMO.chamadas, null],
     [[pessoa('a', 'c2')], RESUMO.chamadas, null],
     [[pessoa('a', 'c2'), pessoa('b', 'c2')], RESUMO.chamadas, 'videoconferência'],
-    [[pessoa('a', 'c1')], [{ id: 'c1', numero: 1 }], 'não está declarada'],
+    [
+      [pessoa('a', 'c1')],
+      [{ id: 'c1', numero: 1, primeiroDiaPermitido: '2027-02-03' }],
+      'não está declarada',
+    ],
     [[pessoa('a', 'c1')], undefined, 'ainda não foram carregadas'],
   ])('com %o', (pessoas, chamadas, trecho) => {
     const motivo = motivoParaAgendar(pessoas, chamadas);

@@ -46,7 +46,7 @@ describe('cliente das sessões da banca', () => {
   });
 
   it('agenda pela rota da banca, com a chave de idempotência e sem If-Match', () => {
-    const pedido = { chamadaId: 'c1', inicio: 'i', termino: 't', participantes: [] };
+    const pedido = { chamadaId: 'c1', inicio: 'i', termino: 't', local: null, participantes: [] };
 
     api.agendar(LOCAL, pedido, withIdempotencyKey('chave')).subscribe();
 
@@ -72,7 +72,7 @@ describe('cliente das sessões da banca', () => {
 
   it('altera pela rota da sessão, com a versão lida no If-Match', () => {
     const sessao = { id: 's1', versaoDaSessao: 4 };
-    const pedido = { inicio: 'i', termino: 't' };
+    const pedido = { inicio: 'i', termino: 't', local: null };
 
     api.alterar(LOCAL, sessao, pedido, withIdempotencyKey('chave')).subscribe();
 
