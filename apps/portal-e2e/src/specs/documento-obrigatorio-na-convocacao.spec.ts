@@ -1,7 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { PDF_MINIMO } from '@uniplus/shared-e2e';
 import { conferirBotaoDeAnexar } from '../support/botao-de-anexar';
 import { conferirNoCartao, noCartao } from '../support/cartao-de-documento';
+import {
+  anexar,
+  faltaUmDocumento,
+  tituloDaSecao,
+} from '../support/documentos-da-convocacao-simulados';
 import {
   abrirFormularioDaFamilia,
   type DocumentoDaFamilia,
@@ -44,10 +48,6 @@ const passoDosDocumentos = (page: Page): Locator =>
   page
     .getByRole('navigation', { name: 'Seções do formulário' })
     .getByRole('button', { name: SECAO_DOS_DOCUMENTOS });
-const tituloDaSecao = (page: Page, secao: string): Locator =>
-  page.getByRole('heading', { level: 3, name: secao });
-const faltaUm = (page: Page): Locator =>
-  page.getByText('Falta enviar 1 documento', { exact: true });
 const avancar = (page: Page): Locator =>
   page.getByRole('button', { name: `Avançar para ${ULTIMA_SECAO}` });
 
@@ -60,17 +60,9 @@ async function abrirNosDocumentos(page: Page, documentos = DOCUMENTOS): Promise<
   await expect(tituloDaSecao(page, SECAO_DOS_DOCUMENTOS)).toBeVisible();
 }
 
-async function anexar(page: Page, documento: string, nome: string): Promise<void> {
-  await page
-    .locator('ui-file-upload')
-    .filter({ has: page.getByRole('button', { name: `Enviar ${documento}` }) })
-    .locator('input[type="file"]')
-    .setInputFiles({ name: nome, mimeType: 'application/pdf', buffer: PDF_MINIMO });
-}
-
 async function conferirQueParouNosDocumentos(page: Page): Promise<void> {
   await expect(tituloDaSecao(page, SECAO_DOS_DOCUMENTOS)).toBeVisible();
-  await expect(faltaUm(page)).toBeVisible();
+  await expect(faltaUmDocumento(page)).toBeVisible();
   await expect(page.getByRole('button', { name: CONTRACHEQUE, exact: true })).toBeVisible();
   await expect(passoDosDocumentos(page)).toHaveAccessibleName(/\(com documento por enviar\)/);
   await expect(passoDosDocumentos(page)).not.toHaveAccessibleName(/concluída/);
@@ -110,7 +102,7 @@ test('o aviso do que falta e a situação de cada cartão cabem em 320 px e são
   await abrirNosDocumentos(page, [...DOCUMENTOS, ...CONJUNTO_DA_RENDA]);
   await avancar(page).click();
   await page.setViewportSize({ width: 320, height: 720 });
-  await expect(faltaUm(page)).toBeVisible();
+  await expect(faltaUmDocumento(page)).toBeVisible();
   await conferirBotaoDeAnexar(
     page.getByRole('button', { name: `Enviar ${CONTRACHEQUE}` }),
     new RegExp(`^Enviar ${CONTRACHEQUE}.*Anexar arquivo`),
@@ -142,10 +134,10 @@ test('anexado o obrigatório, a seção conclui mesmo sem o facultativo, e remov
 }) => {
   await abrirNosDocumentos(page);
   await avancar(page).click();
-  await expect(faltaUm(page)).toBeVisible();
+  await expect(faltaUmDocumento(page)).toBeVisible();
 
   await anexar(page, CONTRACHEQUE, 'contracheque.pdf');
-  await expect(faltaUm(page)).toHaveCount(0);
+  await expect(faltaUmDocumento(page)).toHaveCount(0);
   await avancar(page).click();
   await expect(tituloDaSecao(page, ULTIMA_SECAO)).toBeFocused();
   await expect(passoDosDocumentos(page)).toHaveAccessibleName(/\(concluída\)/);

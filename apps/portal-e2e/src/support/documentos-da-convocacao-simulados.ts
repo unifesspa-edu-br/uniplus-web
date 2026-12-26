@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import type { Locator, Page, Route } from '@playwright/test';
 import type {
   ArquivoDaApresentacaoDto,
   AvaliacaoDaConvocacaoRequest,
@@ -10,6 +10,7 @@ import type {
   SituacaoDoArquivoDoCandidatoCodigo,
   TipoPaginaFormularioCodigo,
 } from '@uniplus/shared-data/selecao';
+import { PDF_MINIMO } from '@uniplus/shared-e2e';
 import {
   type RespostaDaApi,
   FormularioGuardado,
@@ -46,6 +47,11 @@ const EM_VERIFICACAO: Situacao = {
 const VERIFICADO: Situacao = {
   codigo: 'VERIFICADO' as SituacaoDoArquivoDoCandidatoCodigo,
   rotulo: 'Verificado',
+};
+
+const SATISFEITA: Documento['situacao'] = {
+  codigo: 'SATISFEITA' as Documento['situacao']['codigo'],
+  rotulo: 'Atendido',
 };
 
 const DESTINO = {
@@ -104,8 +110,11 @@ function arquivoDoLaudo(situacao: Situacao): ArquivoDaApresentacaoDto {
   return { ...LAUDO_ENVIADO, situacao };
 }
 
+/** Como na API, o documento com arquivo verificado passa a atendido. */
 export function documentoPedido(nome: string, arquivos: Documento['arquivos'] = []): Documento {
-  return { ...PEDIDO_EM_PDF, exigenciaId: `exigencia-${nome}`, nome, arquivos };
+  const atendido = arquivos.some((arquivo) => arquivo.situacao.codigo === VERIFICADO.codigo);
+  const situacao = atendido ? SATISFEITA : PEDIDO_EM_PDF.situacao;
+  return { ...PEDIDO_EM_PDF, exigenciaId: `exigencia-${nome}`, nome, arquivos, situacao };
 }
 
 /** O formulário simulado com uma das seções transformada na lista de documentos. */
@@ -263,6 +272,21 @@ export async function simularArmazenamento(page: Page, status = 200): Promise<vo
       },
     }),
   );
+}
+
+export const tituloDaSecao = (page: Page, secao: string): Locator =>
+  page.getByRole('heading', { level: 3, name: secao });
+
+export const faltaUmDocumento = (page: Page): Locator =>
+  page.getByText('Falta enviar 1 documento', { exact: true });
+
+/** Escolhe um PDF no cartão do documento, o que já o envia. */
+export async function anexar(page: Page, documento: string, nome: string): Promise<void> {
+  await page
+    .locator('ui-file-upload')
+    .filter({ has: page.getByRole('button', { name: `Enviar ${documento}` }) })
+    .locator('input[type="file"]')
+    .setInputFiles({ name: nome, mimeType: 'application/pdf', buffer: PDF_MINIMO });
 }
 
 /** Abre a página com a seção de documentos, a API que os guarda e o armazenamento no ar. */
