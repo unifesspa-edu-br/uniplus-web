@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import {
+  bloco,
   configurarOBloco,
   documento,
   entradasDoBloco,
@@ -7,6 +8,7 @@ import {
   naTela,
   nestaFase,
 } from './documentos-da-inscricao.testing';
+import { ou } from './documentos-avaliados.testing';
 import type { AlteracoesDosArquivos, EnvioDeDocumentos } from './envio-de-documentos';
 
 const envio: EnvioDeDocumentos = {
@@ -34,4 +36,29 @@ it('leva a obrigatoriedade da avaliação até o nome acessível do envio', () =
   expect(botoes).toHaveLength(2);
   expect(botoes[0].textContent).toContain('(obrigatório)');
   expect(botoes[1].textContent).not.toContain('(obrigatório)');
+});
+
+const etiquetas = (elementos: Iterable<Element>): string[][] =>
+  [...elementos].map((elemento) =>
+    [...elemento.querySelectorAll(':scope > ui-tag')].map((tag) => tag.textContent?.trim() ?? ''),
+  );
+
+it('na escolha, só o título é obrigatório, e cada cartão diz que é uma das opções', () => {
+  const identidade = { grupos: [ou('identidade')] };
+  const avaliacao = naTela(
+    nestaFase(documento('Histórico'), documento('RG', identidade), documento('CNH', identidade)),
+  );
+  const fixture = montarOBloco(entradasDoBloco(avaliacao, envio, null));
+  const tela = bloco(fixture.nativeElement as HTMLElement);
+
+  const lista = tela.querySelector('ul[aria-labelledby]') as HTMLElement;
+  const titulo = tela.querySelector(`[id="${lista.getAttribute('aria-labelledby')}"]`) as Element;
+  expect(etiquetas([titulo])).toEqual([['Obrigatório']]);
+  expect(etiquetas(tela.querySelectorAll('.lista-de-documentos__cabeca'))).toEqual([
+    ['Obrigatório'],
+    ['Uma das opções'],
+    ['Uma das opções'],
+  ]);
+  const botoes = [...tela.querySelectorAll('.uni-uploader__drop')];
+  expect(botoes.map((b) => b.textContent?.includes('(obrigatório)'))).toEqual([true, false, false]);
 });
