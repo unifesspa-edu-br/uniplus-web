@@ -83,7 +83,7 @@ const CAMINHO_DAS_CONVOCACOES =
  * A API fica em outra origem e a requisição leva o token: a pré-checagem do navegador recebe de
  * volta os mesmos cabeçalhos que pediu, para a simulação não depender de quais o portal envia.
  */
-function cabecalhosDeCors(pedido: Request): Record<string, string> {
+export function cabecalhosDeCors(pedido: Request): Record<string, string> {
   return {
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'GET, OPTIONS',
