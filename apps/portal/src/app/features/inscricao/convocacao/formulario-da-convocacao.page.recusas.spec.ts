@@ -52,10 +52,11 @@ describe('as recusas da API ao salvar o rascunho', () => {
   it('aparecem todas juntas, cada uma na sua pergunta, com o foco no resumo', () => {
     recusar([NASCIMENTO, ESCOLA, RENDA]);
 
+    // Na ordem da tela, em que o grupo da família vem antes da data de nascimento.
     expect(resumo()).toEqual([
+      'Renda (Integrante 2): Renda negativa.',
       'Data de nascimento: Data no futuro.',
       'Escola do ensino médio: Escola não encontrada.',
-      'Renda (Integrante 2): Renda negativa.',
     ]);
     expect(erroDe('DATA_NASCIMENTO')).toContain('Data no futuro.');
     expect(erroDe('ESCOLA')).toContain('Escola não encontrada.');

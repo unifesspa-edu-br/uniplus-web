@@ -7,7 +7,7 @@ import { mensagemDosErros, type RespostaFixa } from './formulario-do-candidato.m
 import { GrupoDoCandidatoComponent } from './grupo-do-candidato';
 import { lerEnvio } from './interpretador/interpretador';
 import type { EnvioDasRespostas, ValorJson } from './interpretador/regras-do-formulario';
-import { type CampoNoPasso, type PassoDoFormulario } from './passos-do-formulario';
+import { entradasDoPasso, type CampoNoPasso, type PassoDoFormulario } from './passos-do-formulario';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { type RecusasVigentes } from './recusas-vigentes';
 import { dadoDaUf } from './regras-do-campo';
@@ -41,6 +41,7 @@ export class CamposDaSecaoComponent {
   readonly oQueSeEnvia = input.required<OQueSeEnvia>();
 
   protected readonly mensagemDosErros = mensagemDosErros;
+  protected readonly entradas = computed(() => entradasDoPasso(this.passo()));
   /** O dia do envio, que os campos de data usam para dizer os limites; nulo sem envio que valha. */
   protected readonly diaDoEnvio = computed(() => {
     const dia = lerEnvio(this.envio());

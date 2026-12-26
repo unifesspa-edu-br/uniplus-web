@@ -15,11 +15,13 @@ import type {
   OcorrenciaSimulada,
   ValorJson,
 } from './interpretador/regras-do-formulario';
-import type {
-  CampoNoPasso,
-  GrupoNoPasso,
-  PassoDoFormulario,
-  TermoNoPasso,
+import {
+  entradasDoPasso,
+  type CampoNoPasso,
+  type EntradaDoPasso,
+  type GrupoNoPasso,
+  type PassoDoFormulario,
+  type TermoNoPasso,
 } from './passos-do-formulario';
 
 /** O termo obrigatório ainda sem aceite. */
@@ -78,12 +80,20 @@ export function pendenciasDo(
 ): PendenciaDoPasso[] {
   return [
     ...pendenciasDosDocumentos(passo, preenchimento),
-    ...passo.campos.flatMap((c) => pendenciasDoCampo(c, preenchimento)),
-    ...passo.grupos.flatMap((g) => pendenciasDoGrupo(g, preenchimento)),
+    ...entradasDoPasso(passo).flatMap((entrada) => pendenciasDaEntrada(entrada, preenchimento)),
     ...passo.termos
       .filter((t) => termoSemAceite(t, preenchimento.aceitos))
       .map((t) => pendenciaDe(t.termo.codigoNasRegras, t.termo.conteudo.nome, true)),
   ];
+}
+
+function pendenciasDaEntrada(
+  entrada: EntradaDoPasso,
+  preenchimento: PreenchimentoDoPasso,
+): PendenciaDoPasso[] {
+  return entrada.tipo === 'campo'
+    ? pendenciasDoCampo(entrada.campo, preenchimento)
+    : pendenciasDoGrupo(entrada.grupo, preenchimento);
 }
 
 function pendenciasDosDocumentos(

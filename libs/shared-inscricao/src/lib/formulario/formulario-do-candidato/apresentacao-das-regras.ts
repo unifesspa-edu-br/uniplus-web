@@ -66,19 +66,19 @@ function fabricaDeCampos(
 
 function coletaDasRegras(regras: RegrasDoFormulario, campo: FabricaDeCampos): ColetaDoFormulario {
   const paginas = regras.paginas ?? [];
-  return {
-    itens: paginas.flatMap((pagina) => pagina.itens ?? []).map(campo),
-    grupos: gruposDasRegras(paginas, campo),
-  };
+  const itens = paginas.flatMap((pagina) => pagina.itens ?? []).map(campo);
+  return { itens, grupos: gruposDasRegras(paginas, campo, itens.length) };
 }
 
 function gruposDasRegras(
   paginas: NonNullable<RegrasDoFormulario['paginas']>,
   campo: FabricaDeCampos,
+  depoisDasPerguntas: number,
 ): GrupoApresentado[] {
+  // As regras não dizem a ordem entre pergunta e grupo: os grupos vêm depois das perguntas.
   return paginas
     .flatMap((pagina) => pagina.grupos ?? [])
-    .map((grupo, ordem) => grupoApresentado(grupo, ordem, campo));
+    .map((grupo, posicao) => grupoApresentado(grupo, depoisDasPerguntas + posicao, campo));
 }
 
 function grupoApresentado(

@@ -6,7 +6,12 @@ import {
   type GrupoApresentado,
   type RespostaFixa,
 } from './formulario-do-candidato.model';
-import { type GrupoNoPasso, type PassoDoFormulario } from './passos-do-formulario';
+import {
+  entradasDoPasso,
+  type CampoNoPasso,
+  type GrupoNoPasso,
+  type PassoDoFormulario,
+} from './passos-do-formulario';
 import { titulosDasOcorrencias } from './interpretador/ocorrencia-do-candidato';
 import type {
   OcorrenciaAvaliada,
@@ -70,10 +75,11 @@ function linhasDoPasso(
   dados: ReadonlySet<string>,
   entrada: EntradaDoResumoDoFator,
 ): LinhasDoPasso {
-  const linhas = [
-    ...linhasDosCampos(passo, dados, entrada),
-    ...linhasDosGrupos(passo, dados, entrada),
-  ];
+  const linhas = entradasDoPasso(passo).flatMap((noPasso) =>
+    noPasso.tipo === 'campo'
+      ? linhasDoCampo(noPasso.campo, dados, entrada)
+      : linhasDoGrupo(noPasso.grupo, dados, entrada),
+  );
   return { passo, linhas };
 }
 
@@ -85,16 +91,14 @@ function resumoDe(porPasso: readonly LinhasDoPasso[]): ResumoDoFator | null {
   return { linhas: porPasso.flatMap((p) => p.linhas), secao: { chave, titulo } };
 }
 
-function linhasDosCampos(
-  passo: PassoDoFormulario,
+function linhasDoCampo(
+  { campo }: CampoNoPasso,
   dados: ReadonlySet<string>,
   entrada: EntradaDoResumoDoFator,
 ): LinhaDoFator[] {
-  return passo.campos.flatMap(({ campo }) => {
-    if (!dados.has(campo.dadoCodigo)) return [];
-    const valor = valorDoCampo(campo, entrada);
-    return valor === null ? [] : [{ rotulo: campo.apresentacao.rotulo, valor }];
-  });
+  if (!dados.has(campo.dadoCodigo)) return [];
+  const valor = valorDoCampo(campo, entrada);
+  return valor === null ? [] : [{ rotulo: campo.apresentacao.rotulo, valor }];
 }
 
 function valorDoCampo(campo: CampoApresentado, entrada: EntradaDoResumoDoFator): string | null {
@@ -103,14 +107,6 @@ function valorDoCampo(campo: CampoApresentado, entrada: EntradaDoResumoDoFator):
   if (fixa) return fixa.exibicao || null;
   const chave = chaveDaResposta(campo.dadoCodigo);
   return textoDa(campo, entrada.respostas[campo.dadoCodigo], chave, entrada);
-}
-
-function linhasDosGrupos(
-  passo: PassoDoFormulario,
-  dados: ReadonlySet<string>,
-  entrada: EntradaDoResumoDoFator,
-): LinhaDoFator[] {
-  return passo.grupos.flatMap((noPasso) => linhasDoGrupo(noPasso, dados, entrada));
 }
 
 function linhasDoGrupo(

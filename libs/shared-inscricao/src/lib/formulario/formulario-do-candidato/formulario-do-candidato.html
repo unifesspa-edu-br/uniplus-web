@@ -47,7 +47,9 @@
         } @if (permissao()?.motivo; as motivo) {
         <ui-alert variant="info" [dynamic]="false">{{ motivo }}</ui-alert>
         } @if (navegacao.passoAtual(); as passo) { @if (passo.aviso) {
-        <ui-alert variant="warning" [dynamic]="false">{{ passo.aviso }}</ui-alert>
+        <ui-alert variant="warning" [dynamic]="false">
+          <span class="formulario-candidato__aviso">{{ passo.aviso }}</span>
+        </ui-alert>
         } @if (recusas.daSecao(passo); as recusadas) {
         <ui-alert variant="danger" [dynamic]="false" [heading]="tituloDasRecusas(recusadas)">
           Corrija o que está marcado nesta seção e tente de novo.

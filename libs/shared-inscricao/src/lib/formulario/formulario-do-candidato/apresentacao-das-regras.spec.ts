@@ -67,3 +67,22 @@ describe('apresentacaoDasRegras', () => {
     expect(paginas).toEqual(PAGINAS_ESPERADAS);
   });
 });
+
+describe('apresentacaoDasRegras, ordem entre perguntas e grupos', () => {
+  const grupo = {
+    codigo: 'FAMILIA',
+    ocorrencias: { minimo: 0, maximo: 2, incluiCandidato: false },
+    regras: SEMPRE,
+    subitens: [],
+  };
+  const paginas = [
+    { codigo: 'DADOS', itens: [item('NOME')], grupos: [grupo] },
+    { codigo: 'RENDA', itens: [item('SALARIO'), item('BOLSA')] },
+  ];
+
+  it('numera os grupos depois de todas as perguntas, que as regras não intercalam', () => {
+    const { itens, grupos } = apresentacaoDasRegras({ paginas, termos: [] }, null).coleta;
+
+    expect([...itens, ...grupos].map(({ ordem }) => ordem)).toEqual([0, 1, 2, 3]);
+  });
+});

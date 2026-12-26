@@ -178,7 +178,9 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
           >
             <div class="documentos-da-inscricao__da-pessoa">
               @if (aviso(); as texto) {
-                <ui-alert variant="warning" [dynamic]="false">{{ texto }}</ui-alert>
+                <ui-alert variant="warning" [dynamic]="false">
+                  <span class="formulario-candidato__aviso">{{ texto }}</span>
+                </ui-alert>
               }
               <insc-estrutura-dos-documentos
                 [regras]="grupo.regras"

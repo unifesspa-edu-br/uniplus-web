@@ -1,4 +1,5 @@
-@for (campo of passo().campos; track campo.campo.dadoCodigo) {
+@for (entrada of entradas(); track entrada.codigo) { @if (entrada.tipo === 'campo') { @let campo =
+entrada.campo;
 <insc-campo-do-candidato
   [attr.data-campo]="campo.campo.dadoCodigo"
   [noPasso]="campo"
@@ -17,7 +18,7 @@
   (respondida)="respostas().responder(campo.campo.dadoCodigo, $event)"
   (confirmada)="respostas().confirmar(campo.campo.dadoCodigo, $event)"
 />
-} @for (grupo of passo().grupos; track grupo.grupo.codigo) {
+} @else { @let grupo = entrada.grupo;
 <insc-grupo-do-candidato
   [attr.data-campo]="grupo.grupo.codigo"
   [noPasso]="grupo"
@@ -35,4 +36,4 @@
   (ocorrenciasChange)="respostas().responderGrupo(grupo.grupo.codigo, $event)"
   (confirmada)="respostas().confirmar($event.campo, $event.texto)"
 />
-}
+} }
