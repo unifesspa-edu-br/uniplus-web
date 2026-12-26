@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.arquivos {
+  list-style: none;
+  padding: 0;
+}
+
+.arquivos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  padding-block: var(--spacing-2);
+  overflow-wrap: anywhere;
+}
+
+.arquivos__dados {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.arquivos__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}

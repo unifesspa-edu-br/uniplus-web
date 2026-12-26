@@ -1,0 +1,52 @@
+<section aria-labelledby="resultado-documento-titulo">
+  <h2 #titulo id="resultado-documento-titulo" tabindex="-1">Documento do resultado</h2>
+
+  <p id="resultado-documento-andamento" role="status">{{ andamento() }}</p>
+
+  @if (falhou() && documento()?.falha; as motivo) {
+    <ui-alert variant="danger" [heading]="motivo.rotulo" />
+  }
+  @if (descartado()) {
+    <ui-alert variant="warning" heading="Os dados mudaram durante a geração" />
+  }
+  @if (desatualizado()) {
+    <ui-alert variant="warning" heading="Os dados mudaram depois que o documento foi gerado" />
+  }
+  @if (substituido()) {
+    <ui-alert
+      variant="warning"
+      heading="Há um documento mais recente. Use Conferir de novo para vê-lo."
+    />
+  }
+  @if (mensagensDaRecusa().length > 0) {
+    <ui-alert variant="danger" heading="Não foi possível gerar o documento">
+      <ul>
+        @for (mensagem of mensagensDaRecusa(); track mensagem) {
+          <li>{{ mensagem }}</li>
+        }
+      </ul>
+    </ui-alert>
+  }
+  <ui-falha-de-leitura titulo="Não foi possível consultar o documento" [leitura]="leitura()" />
+  @if (parouDeAcompanhar()) {
+    <ui-alert variant="info" heading="A geração ainda não terminou">
+      <span alertaAcoes>
+        <button type="button" class="btn btn--secondary" (click)="atualizar.emit(); titulo.focus()">
+          Atualizar a situação
+        </button>
+      </span>
+    </ui-alert>
+  }
+
+  @if (textoDeGerar(); as texto) {
+    <button
+      type="button"
+      class="btn btn--primary"
+      [attr.aria-disabled]="ocupado() ? 'true' : null"
+      [attr.aria-describedby]="ocupado() ? 'resultado-documento-andamento' : null"
+      (click)="gerar.emit(); titulo.focus()"
+    >
+      {{ texto }}
+    </button>
+  }
+</section>

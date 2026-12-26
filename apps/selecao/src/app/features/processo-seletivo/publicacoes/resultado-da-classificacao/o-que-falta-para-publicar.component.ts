@@ -40,12 +40,18 @@ export class OQueFaltaParaPublicarComponent {
   readonly processoId = input.required<string>();
   /** Só quem configura o processo abre a retificação. */
   readonly podeConfigurar = input(false);
+  readonly vencida = input(false);
   readonly conferindo = input(false);
+  /** Há uma conferência ou um pedido de geração em curso. */
+  readonly ocupado = input(false);
   readonly conferirDeNovo = output<void>();
 
   protected readonly vista = computed(() => vistaDaPublicacao(this.impedimentos()));
   protected readonly conferidoEm = computed(() =>
     formatarDataBr(this.impedimentos().conferidoEm, 'datetime'),
   );
-  protected readonly anuncio = computed(() => (this.conferindo() ? 'Conferindo de novo…' : ''));
+  protected readonly anuncio = computed(() => {
+    if (this.conferindo()) return 'Conferindo de novo…';
+    return this.vencida() ? 'Esta conferência pode estar desatualizada. Confira de novo.' : '';
+  });
 }
