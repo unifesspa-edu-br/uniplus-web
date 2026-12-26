@@ -6,6 +6,7 @@ import type {
   PedidoDeAgendamentoDto,
   PedidoDeAlteracaoDto,
   PedidoDeInclusaoDto,
+  PedidoDePresencasDto,
   SessaoAgendadaDto,
 } from '@uniplus/shared-data/selecao';
 
@@ -49,6 +50,17 @@ export interface AlteracaoEnviada {
   readonly pedido: PedidoDeAlteracaoDto;
 }
 
+export interface AlvoDoRegistro {
+  readonly sessao: SessaoAgendadaDto;
+  readonly periodo: string;
+}
+
+export interface RegistroEnviado {
+  readonly local: LocalDaBancaDeAvaliacao;
+  readonly alvo: AlvoDoRegistro;
+  readonly pedido: PedidoDePresencasDto;
+}
+
 function pessoasDoEnvio(pessoas: readonly PessoaMarcada[]): string {
   return pessoas.map(descricaoDaPessoa).join('; ');
 }
@@ -66,10 +78,12 @@ export class EnviosDaAgenda {
   readonly alteracao = new PedidoIncerto<AlteracaoEnviada>(
     ({ alvo }) => `sessão de ${alvo.periodo}`,
   );
+  readonly registro = new PedidoIncerto<RegistroEnviado>(({ alvo }) => `sessão de ${alvo.periodo}`);
 
   descartar(): void {
     this.agendamento.descartar();
     this.inclusao.descartar();
     this.alteracao.descartar();
+    this.registro.descartar();
   }
 }
