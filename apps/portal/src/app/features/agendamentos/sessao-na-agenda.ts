@@ -1,5 +1,5 @@
 import { enderecoHttps } from '@uniplus/shared-core/http';
-import type { SessaoDaInscricaoDto } from '@uniplus/shared-data/selecao';
+import { FormaDaSessaoCodigo, type SessaoDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { formatarPeriodoBr } from '@uniplus/shared-utils';
 
 /** Onde a sessão acontece: o local, na presencial, ou a situação do link da sala. */
@@ -39,7 +39,7 @@ export function sessaoNaAgenda(
 }
 
 function salaDa({ forma, local, link }: SessaoDaInscricaoDto): SalaDaSessao {
-  if (forma.codigo === 'PRESENCIAL') return { tipo: 'local', local: local ?? '' };
+  if (forma.codigo === FormaDaSessaoCodigo.PRESENCIAL) return { tipo: 'local', local: local ?? '' };
   if (!link) return { tipo: 'link-nao-informado' };
   const endereco = enderecoHttps(link);
   return endereco === null ? { tipo: 'link-inseguro' } : { tipo: 'link', endereco };

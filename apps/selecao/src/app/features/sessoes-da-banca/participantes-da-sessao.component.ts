@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { ParticipanteDaSessaoDto } from '@uniplus/shared-data/selecao';
+import { FormaDaSessaoCodigo, type ParticipanteDaSessaoDto } from '@uniplus/shared-data/selecao';
 
 import { identificacaoDaPessoa } from './identificacao-da-pessoa';
 import type { LinhaDaSessao } from './linha-da-sessao';
@@ -23,7 +23,7 @@ export class ParticipantesDaSessaoComponent {
   protected readonly identificacao = identificacaoDaPessoa;
   private readonly passagem = computed(() => {
     const { forma, acoes } = this.linha().sessao;
-    const oferece = this.podeAgendar() && forma.codigo === 'PRESENCIAL';
+    const oferece = this.podeAgendar() && forma.codigo === FormaDaSessaoCodigo.PRESENCIAL;
     return oferece ? acoes?.passarParticipantes : undefined;
   });
   protected readonly marcavel = computed(() => this.passagem() !== undefined);

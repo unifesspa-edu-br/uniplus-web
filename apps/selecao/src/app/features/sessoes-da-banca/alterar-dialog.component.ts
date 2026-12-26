@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
+import { FormaDaSessaoCodigo, SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
   IndisponivelPeloMotivoDirective,
@@ -62,7 +62,9 @@ export class AlterarDialogComponent {
   });
   protected readonly aberto = computed(() => this.sessao() !== null);
   protected readonly alvo = signal<AlvoDaAlteracao | null>(null);
-  protected readonly presencial = computed(() => this.alvo()?.sessao.forma.codigo === 'PRESENCIAL');
+  protected readonly presencial = computed(
+    () => this.alvo()?.sessao.forma.codigo === FormaDaSessaoCodigo.PRESENCIAL,
+  );
   protected readonly recusa = computed(() => recusaDaAgenda(this.envio.recusa()));
   protected readonly formulario = formularioDaSessao();
   protected readonly idDoCorpo = `sel-alterar-${++semente}`;
