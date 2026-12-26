@@ -1,21 +1,15 @@
-import { readFile } from 'node:fs/promises';
-import {
-  entrarComoPersona,
-  garantirConcessao,
-  garantirPerfil,
-  unidadeDoCertame,
-} from '@uniplus/shared-e2e';
-import type { Locator, Page } from '@playwright/test';
+import { entrarComoPersona } from '@uniplus/shared-e2e';
+import type { Locator } from '@playwright/test';
 import { expect, test } from '../fixtures/auth.fixture';
-import {
-  ERICK,
-  FERNANDA,
-  arquivoDeRetorno,
-  linha,
-  linhaDe23Campos,
-} from '../fixtures/arquivo-do-inep-sintetico';
+import { ERICK, FERNANDA, linha, linhaDe23Campos } from '../fixtures/arquivo-do-inep-sintetico';
+import { concederPerfisDoOperadorDoEnem } from '../fixtures/perfis-do-operador-do-enem';
 import { designarTitularNaBancaDeImportacao } from '../fixtures/designacao-da-banca-do-inep';
 import { lotesDeNotasDoEnem, processoDasNotasDoEnem } from '../fixtures/processo-das-notas-do-enem';
+import {
+  escolherLeiauteSeHouverOpcoes,
+  gerarEnvioEBaixarCpfs,
+  importarArquivo,
+} from '../support/envio-e-importacao-reais';
 import { escolherParteDeRetorno } from '../support/passos-da-tela-de-notas-do-enem';
 
 /**
@@ -41,22 +35,6 @@ const APP = process.env['BASE_URL'] ?? 'http://localhost:4200';
 const OPERADOR = 'diogo.souza';
 /** O código e a versão do formato de retorno de 20 campos no catálogo da API. */
 const RETORNO_DE_20_CAMPOS = 'INEP_ENEM_RETORNO|v1';
-const PERFIS_DO_OPERADOR = [
-  {
-    nome: 'E2E notas do ENEM — operação do envio e da importação',
-    permissoes: [
-      'selecao:envios-inep:consultar',
-      'selecao:lotes-notas-enem:consultar',
-      'selecao:envios-inep:gerar',
-      'selecao:notas-enem:importar',
-    ],
-  },
-  {
-    nome: 'E2E notas do ENEM — consulta dos leiautes do INEP',
-    permissoes: ['selecao:leiautes-inep:consultar'],
-  },
-];
-
 type LotesDaEdicao = Awaited<ReturnType<typeof lotesDeNotasDoEnem>>;
 
 /** A importação mais recente do histórico; sem ela, o teste não tem o que conferir. */
@@ -75,14 +53,7 @@ test.describe('Notas do ENEM contra a API real', () => {
 
   test.beforeAll(async () => {
     test.setTimeout(1_800_000);
-    for (const perfil of PERFIS_DO_OPERADOR) {
-      const perfilId = await garantirPerfil(
-        perfil.nome,
-        'Acesso do operador à spec das notas do ENEM contra a API real.',
-        perfil.permissoes,
-      );
-      await garantirConcessao(OPERADOR, perfilId, await unidadeDoCertame());
-    }
+    await concederPerfisDoOperadorDoEnem(OPERADOR);
     processoId = await processoDasNotasDoEnem();
     await designarTitularNaBancaDeImportacao(processoId, OPERADOR);
   });
@@ -97,7 +68,8 @@ test.describe('Notas do ENEM contra a API real', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Notas do ENEM' })).toBeVisible();
     const envio = page.getByRole('region', { name: 'Enviar CPFs ao INEP' });
     const importacao = page.getByRole('region', { name: 'Importar o retorno do INEP' });
-    const cpfs = await gerarEnvioEBaixarCpfs(page, envio, importacao);
+    const cpfs = await gerarEnvioEBaixarCpfs(page, envio, importacao, EDICAO);
+    expect(cpfs).not.toContain(ERICK.cpf);
     const lotesAntes = await lotesDeNotasDoEnem(processoId, EDICAO);
     const linhas = cpfs.map((cpf, indice) =>
       linha(FERNANDA, indice + 1, cpf, lotesAntes.length + 1),
@@ -117,53 +89,6 @@ test.describe('Notas do ENEM contra a API real', () => {
     expect(await lotesDeNotasDoEnem(processoId, EDICAO)).toEqual(lotesDepois);
   });
 });
-
-async function gerarEnvioEBaixarCpfs(
-  page: Page,
-  envio: Locator,
-  importacao: Locator,
-): Promise<string[]> {
-  for (const regiao of [envio, importacao]) {
-    await expect(
-      regiao.getByLabel('Edição do ENEM').locator(`option[value="${EDICAO}"]`),
-    ).toHaveCount(1);
-  }
-  await envio.getByLabel('Edição do ENEM').selectOption(EDICAO);
-  await escolherLeiauteSeHouverOpcoes(envio, 'Leiaute do arquivo de envio');
-  await envio.getByRole('button', { name: 'Gerar envio' }).click();
-  await expect(envio.getByText('Envio gerado:')).toBeVisible();
-  return baixarCpfs(page, envio);
-}
-
-async function baixarCpfs(page: Page, envio: Locator): Promise<string[]> {
-  const download = page.waitForEvent('download');
-  await envio.getByRole('button', { name: 'Baixar parte 1' }).click();
-  const arquivo = await download;
-  expect(arquivo.suggestedFilename()).toMatch(
-    new RegExp(`-envio-${EDICAO}-parte-1-de-\\d+\\.txt$`),
-  );
-  const caminho = test.info().outputPath('parte-1.txt');
-  await arquivo.saveAs(caminho);
-  const cpfs = (await readFile(caminho, 'utf-8')).trim().split('\n');
-  conferirCpfsDoEnvio(cpfs);
-  return cpfs;
-}
-
-function conferirCpfsDoEnvio(cpfs: string[]): void {
-  expect(cpfs.length).toBeGreaterThan(0);
-  expect(cpfs.every((cpf) => /^\d{11}$/.test(cpf))).toBe(true);
-  expect(new Set(cpfs).size).toBe(cpfs.length);
-  expect(cpfs).not.toContain(ERICK.cpf);
-}
-
-async function importarArquivo(importacao: Locator, nome: string, linhas: string[]): Promise<void> {
-  await importacao.locator('input[type="file"]').setInputFiles({
-    name: nome,
-    mimeType: 'text/plain',
-    buffer: arquivoDeRetorno(linhas),
-  });
-  await importacao.getByRole('button', { name: 'Importar notas' }).click();
-}
 
 async function conferirImportacao(
   importacao: Locator,
@@ -219,14 +144,4 @@ async function recusarArquivoDeOutraParte(
   await expect(alerta).toContainText('O arquivo não corresponde à parte informada');
   const codigo = 'uniplus.selecao.notas_do_enem.retorno_nao_corresponde_a_parte';
   await expect(importacao.locator('code').filter({ hasText: codigo })).toBeVisible();
-}
-
-/** Com um só leiaute ativo a tela já o escolhe e não mostra o campo; com mais, o teste escolhe. */
-async function escolherLeiauteSeHouverOpcoes(
-  card: Locator,
-  rotulo: string,
-  opcao: string | { index: number } = { index: 1 },
-): Promise<void> {
-  const campo = card.getByLabel(rotulo);
-  if ((await campo.count()) > 0) await campo.selectOption(opcao);
 }
