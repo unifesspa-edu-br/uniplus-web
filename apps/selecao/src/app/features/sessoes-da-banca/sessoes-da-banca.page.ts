@@ -22,6 +22,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo';
+import { focoPerdido } from '../acompanhamento/bancas/foco-perdido';
 import { AgendarDialogComponent } from './agendar-dialog.component';
 import { AlterarDialogComponent } from './alterar-dialog.component';
 import { ChamadasDaAgendaComponent } from './chamadas-da-agenda.component';
@@ -147,9 +148,7 @@ export class SessoesDaBancaPage {
 
   /** A recusa troca o conteúdo: se o controle focado saiu com ele, o foco vai para o título. */
   private recuperarFoco(): void {
-    this.focarDepoisDeMostrar(() =>
-      document.activeElement === document.body ? this.cabecalho() : null,
-    );
+    this.focarDepoisDeMostrar(() => (focoPerdido() ? this.cabecalho() : null));
   }
 
   private cabecalho(): HTMLElement | null {
