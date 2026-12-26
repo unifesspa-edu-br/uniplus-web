@@ -292,7 +292,7 @@ describe('Bloco de documentos da inscrição', () => {
 
     const regioes = [...tela.querySelectorAll('[aria-live="polite"]')].map((r) => r.textContent);
     expect(regioes).toContain(
-      'Passou a ser exigido: Laudo médico. Deixou de ser exigido: Histórico.',
+      'Passou a ser pedido: Laudo médico (obrigatório). Deixou de ser pedido: Histórico.',
     );
     expect(regioes.join(' ')).not.toContain('concorrer');
   });
@@ -306,7 +306,7 @@ describe('Bloco de documentos da inscrição', () => {
 
     const regioes = [...tela.querySelectorAll('[aria-live="polite"]')].map((r) => r.textContent);
     expect(regioes).toContain(
-      'Passou a ser exigido: Laudo médico. Deixou de ser exigido: Histórico.',
+      'Passou a ser pedido: Laudo médico (obrigatório). Deixou de ser pedido: Histórico.',
     );
     expect(document.activeElement).toBe(foco);
   });

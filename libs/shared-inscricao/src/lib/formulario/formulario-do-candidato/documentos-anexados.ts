@@ -1,5 +1,8 @@
 import type { ArquivoEnviado, SituacaoDoArquivo } from './envio-de-documentos';
 
+/** O que diz se o arquivo segue com o que a pessoa envia. */
+type SituacaoNoEnvio = Pick<ArquivoEnviado, 'situacao' | 'retiradoNaCorrecaoPendente'>;
+
 /** As situações em que o arquivo segue com o que a pessoa envia; recusado ou retirado não segue. */
 const SITUACOES_ANEXADAS: ReadonlySet<SituacaoDoArquivo> = new Set([
   'PENDENTE',
@@ -22,7 +25,7 @@ export function chavesComArquivoRecusado(arquivos: readonly ArquivoEnviado[]): R
 }
 
 /** Os arquivos que seguem com o que a pessoa envia. */
-export function arquivosAnexados(arquivos: readonly ArquivoEnviado[]): readonly ArquivoEnviado[] {
+export function arquivosAnexados<T extends SituacaoNoEnvio>(arquivos: readonly T[]): readonly T[] {
   return arquivos.filter(anexado);
 }
 
@@ -36,7 +39,7 @@ export function documentosAnexadosPorOcorrencia(
   return contarPorOcorrencia(new Set(arquivosAnexados(arquivos).map((a) => a.chave)));
 }
 
-function anexado(arquivo: ArquivoEnviado): boolean {
+function anexado(arquivo: SituacaoNoEnvio): boolean {
   return !arquivo.retiradoNaCorrecaoPendente && SITUACOES_ANEXADAS.has(arquivo.situacao);
 }
 

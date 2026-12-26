@@ -20,13 +20,14 @@ const DOCUMENTO_PADRAO = {
   tamanhoMaximoBytes: 2 * 1024 * 1024,
   quantidadeMinima: 1,
   arquivos: [],
-} satisfies Omit<DocumentoAvaliado, 'exigenciaId' | 'nome'>;
+} satisfies Omit<DocumentoAvaliado, 'exigenciaId' | 'tipoDocumentoCodigo' | 'nome'>;
 
 export const documento = (
   nome: string,
   outros: Omit<Partial<DocumentoAvaliado>, 'situacao'> & { situacao?: string } = {},
 ): DocumentoAvaliado => ({
   exigenciaId: `exigencia-${nome}`,
+  tipoDocumentoCodigo: nome,
   nome,
   ...DOCUMENTO_PADRAO,
   ...outros,

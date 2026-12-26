@@ -32,6 +32,8 @@ export interface DocumentoAvaliado {
   readonly exigenciaId: string;
   /** A exigência cujo arquivo esta usa; sem ela, recebe o próprio. */
   readonly exigenciaDeEnvioId?: string | null;
+  /** O tipo do documento: a mesma pessoa pode ter mais de uma exigência dele. */
+  readonly tipoDocumentoCodigo: string;
   readonly nome: string;
   readonly obrigatorio: boolean;
   /** O código do formulário em que o documento é apresentado. */

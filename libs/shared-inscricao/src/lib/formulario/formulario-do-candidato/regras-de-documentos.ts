@@ -36,6 +36,7 @@ export interface DocumentoNaTela extends DocumentoExigido {
 export interface ExigenciaPedida {
   readonly chave: string;
   readonly exigenciaId: string;
+  readonly tipoDocumentoCodigo: string;
   /** A exigência cujo arquivo esta usa; nula quando recebe o próprio. */
   readonly exigenciaDeEnvioId: string | null;
   /** A ocorrência do grupo a que a exigência se liga; nula fora de repetição. */

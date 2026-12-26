@@ -83,11 +83,11 @@ function perdeuArquivo(
 }
 
 /** A chave do documento que recebe o arquivo: o próprio ou aquele cujo arquivo ele usa. */
-function chaveDeQuemRecebe({
+export function chaveDeQuemRecebe({
   exigenciaId,
   exigenciaDeEnvioId,
   ocorrenciaId,
-}: DocumentoAvaliado): string {
+}: Pick<DocumentoAvaliado, 'exigenciaId' | 'exigenciaDeEnvioId' | 'ocorrenciaId'>): string {
   return chaveDaExigencia({ exigenciaId: exigenciaDeEnvioId ?? exigenciaId, ocorrenciaId });
 }
 

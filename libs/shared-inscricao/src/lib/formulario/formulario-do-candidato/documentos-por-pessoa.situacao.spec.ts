@@ -19,6 +19,7 @@ const item = (...chaves: string[]): ItemDeComprovacao => ({
     exigidas: chaves.map((chave) => ({
       chave,
       exigenciaId: chave,
+      tipoDocumentoCodigo: 'DOCUMENTO',
       exigenciaDeEnvioId: null,
       ocorrenciaId: null,
       enviavel: true,

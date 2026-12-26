@@ -1,6 +1,7 @@
 import { computed, linkedSignal, type Signal } from '@angular/core';
 
 import { proximoAviso, type AvisoAoLeitorDeTela } from '@uniplus/shared-ui/components';
+import { AcompanhamentoDaLista } from './acompanhamento-da-lista';
 import { anunciarMudancaDaAvaliacao, type DecisaoDaAvaliacao } from './anuncios-do-formulario';
 import { haArquivoEmVerificacao, situacoesEArquivosDosDocumentos } from './documentos-avaliados';
 import { exigidasDe } from './documento-que-recebe';
@@ -19,7 +20,6 @@ import type { EnvioDeDocumentos } from './envio-de-documentos';
 import type { FormularioDoCandidato, FormularioNoProcesso } from './formulario-do-candidato.model';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
-import type { MontagemDasRegras } from './mudancas-na-lista-de-documentos';
 import { type ItemDeComprovacao, regrasDeDocumentos } from './regras-de-documentos';
 import {
   type AvaliacaoNaTela,
@@ -111,6 +111,13 @@ export class DecisoesDaAvaliacao {
       porConsiderar: alteracoesPorConsiderar(envio.alteracoes(), consideradas),
     });
   });
+  /** O que mudou na lista de documentos de uma avaliação para a outra. */
+  readonly lista = new AcompanhamentoDaLista({
+    documentos: computed(() => this.documentosDaFase()?.documentos ?? null),
+    emDia: this.documentosEmDia,
+    emRegras: (documentos) =>
+      regrasDeDocumentos(documentos, this.fontes.formulario().coleta.grupos, this.fontes.grupos()),
+  });
   /** A situação, quando conhecida, e os arquivos de cada exigência da fase. */
   private readonly situacaoEArquivos = computed(
     () => situacoesEArquivosDosDocumentos(this.documentosEmDia()),
@@ -161,8 +168,8 @@ export class DecisoesDaAvaliacao {
     source: computed(() => ({
       modalidades: this.conjuntoConhecido(),
       modalidadesDaSegundaOpcao: this.conjuntoConhecidoDaSegundaOpcao(),
-      documentos: this.documentosDaFase()?.documentos ?? null,
-      emRegras: this.emRegras,
+      ultimaMudancaNaLista: this.lista.ultimaMudanca(),
+      mudancasNaLista: this.lista.mudancas(),
       documentosQueFaltam: this.quantidadeQueFalta(),
       aguardaVerificacao: this.aguardaVerificacao(),
     })),
@@ -177,9 +184,6 @@ export class DecisoesDaAvaliacao {
   private contar(regras: readonly ItemDeComprovacao[]): ContagemDosObrigatorios {
     return contarObrigatorios(this.fontesDaConta(regras), this.recusadas());
   }
-
-  private readonly emRegras: MontagemDasRegras = (documentos) =>
-    regrasDeDocumentos(documentos, this.fontes.formulario().coleta.grupos, this.fontes.grupos());
 
   private fontesDaConta(regras: readonly ItemDeComprovacao[]): FontesDosDocumentosQueFaltam {
     return {
