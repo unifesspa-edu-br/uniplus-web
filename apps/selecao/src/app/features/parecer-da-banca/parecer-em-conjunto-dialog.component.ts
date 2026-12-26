@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
+import type { ProblemDetails } from '@uniplus/shared-core/http';
 import type { LocalDaDecisao } from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
@@ -32,6 +33,7 @@ import {
 import { bloqueioComMotivo } from '../processo-seletivo/wizard/shared/bloqueio-com-motivo';
 import { MotivoDaIndisponibilidadeComponent } from '../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AtoDoParecer } from './ato-do-parecer';
+import { motivosDoDialogo } from './motivos-do-dialogo';
 import { MotivosDoParecer } from './motivos-do-parecer';
 import { ParecerEmConjunto, type EscopoDoParecer } from './parecer-em-conjunto';
 import { identificadoresDasRazoes, TEXTO_CARREGANDO_DOS_MOTIVOS } from './razoes-do-parecer';
@@ -67,17 +69,21 @@ export class ParecerEmConjuntoDialogComponent {
   readonly escopo = input.required<EscopoDoParecer>();
   readonly descricaoDoEscopo = input.required<string>();
   readonly quantidade = input.required<number>();
+  /** O identificador do texto que diz por que os campos do ato ainda não permitem confirmar. */
+  readonly impedimento = input<string | null>(null);
   readonly aberto = model(false);
   readonly decidido = output<number>();
   readonly mudouAConfiguracao = output<void>();
   readonly resultadoFoiPublicado = output<void>();
+  /** A API recusou o pedido: a tela do ato decide se precisa ler os dados de novo. */
+  readonly recusado = output<ProblemDetails>();
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private notificadas = 0;
   private readonly ato: AtoDoParecer = inject(AtoDoParecer);
   protected readonly textos = this.ato.textos.emConjunto;
   protected readonly textoDoResultadoPublicado = TEXTO_DO_RESULTADO_JA_PUBLICADO;
-  protected readonly catalogo = inject(MotivosDoParecer);
+  protected readonly catalogo = motivosDoDialogo();
   protected readonly leitura = acompanharLeitura({
     falha: this.catalogo.erro,
     pendente: this.catalogo.carregando,
@@ -125,7 +131,7 @@ export class ParecerEmConjuntoDialogComponent {
     ),
   );
   protected readonly opcoes = computed(() =>
-    this.catalogo.favoraveis().map((m) => ({ value: m.id, label: m.descricao })),
+    this.catalogo.disponiveis().map((m) => ({ value: m.id, label: m.descricao })),
   );
   protected readonly confirmacao = computed(() =>
     this.textos.confirmacao(
@@ -162,9 +168,10 @@ export class ParecerEmConjuntoDialogComponent {
   };
   private readonly dialogo = viewChild(DialogComponent);
   private readonly idDaOperacao = (): string | null => this.dialogo()?.idDaOperacao ?? null;
-  protected readonly bloqueioDoBotao = bloqueioComMotivo(
-    razoesDoBotaoEmConjunto(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
-  );
+  protected readonly bloqueioDoBotao = bloqueioComMotivo([
+    ...razoesDoBotaoEmConjunto(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
+    { ativa: () => this.impedimento() !== null, valor: () => this.impedimento() },
+  ]);
   protected readonly bloqueioDoCampo = bloqueioComMotivo(
     razoesDoCampoEmConjunto(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
   );
@@ -224,15 +231,20 @@ export class ParecerEmConjuntoDialogComponent {
 
   private terminar(): void {
     if (this.destroyRef.destroyed) return;
-    if (this.servico.etapa() === 'interrompido' && mudouConfiguracao(this.servico.recusa())) {
-      this.notificarDecididas();
-      this.mudouAConfiguracao.emit();
-    }
+    if (this.servico.etapa() === 'interrompido') this.avisarRecusa();
     if (this.servico.etapa() === 'concluido') {
       this.aberto.set(false);
     } else if (this.servico.etapa() === 'contagem-mudou') {
       this.quantidadeAtual.set(this.servico.novaQuantidade());
     } else if (this.servico.recusa()) levarOFocoARecusa(this.injector, this.idDoCorpo);
+  }
+
+  private avisarRecusa(): void {
+    const recusa = this.servico.recusa();
+    if (mudouConfiguracao(recusa)) {
+      this.notificarDecididas();
+      this.mudouAConfiguracao.emit();
+    } else if (recusa?.problema && !recusa.incerta) this.recusado.emit(recusa.problema);
   }
 
   private iniciar(): void {
