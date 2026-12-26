@@ -79,4 +79,8 @@ export interface IdentificacaoDoFormularioDaConvocacao {
   readonly formularioCodigo: string;
 }
 
-export { SituacaoDoPrazoDeEnvioCodigo, SituacaoDoPreenchimentoCodigo } from './schema';
+export {
+  SituacaoDoPrazoDeEnvioCodigo,
+  SituacaoDoPreenchimentoCodigo,
+  SituacaoDoVinculoAtivoCodigo,
+} from './schema';

@@ -1,11 +1,13 @@
 import type { Page, Route } from '@playwright/test';
 import type {
+  ComprovanteDaConvocacaoDto,
   ConvocacaoDaInscricaoDto,
   FormularioDaConvocacaoDto,
   FormularioDaConvocacaoResumoDto,
   RascunhoDaConvocacaoRequest,
   SituacaoDoPrazoDeEnvioCodigo,
   SituacaoDoPreenchimentoCodigo,
+  SituacaoDoVinculoAtivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { formulario } from './inscricao-para-refluxo';
@@ -59,6 +61,11 @@ export function comEnvio(resumo: FormularioDaConvocacaoResumoDto): FormularioDaC
   };
 }
 
+export const VINCULO_NAO_SE_APLICA: ComprovanteDaConvocacaoDto['consultaDeVinculo'] = {
+  situacao: { codigo: 'NAO_SE_APLICA' as SituacaoDoVinculoAtivoCodigo, rotulo: 'Não se aplica' },
+  consultadaEm: null,
+};
+
 function formularioDaConvocacao(
   resumo: FormularioDaConvocacaoResumoDto,
 ): FormularioDaConvocacaoDto {
@@ -70,6 +77,7 @@ function formularioDaConvocacao(
     aceites: [],
     dadosConhecidos: { MODALIDADE_CONVOCACAO: CONVOCACAO.modalidadeCodigo },
     documentos: { fases: [] },
+    consultaDeVinculo: { ...VINCULO_NAO_SE_APLICA, podeVerificar: false },
     eTag: '"inscricao:1:convocacao:HABILITACAO"',
   };
 }

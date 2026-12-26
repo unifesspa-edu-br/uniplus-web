@@ -8667,6 +8667,11 @@
       "titulo": "O formulário já foi enviado"
     },
     {
+      "codigo": "uniplus.selecao.preenchimento_da_convocacao.vinculo_nao_verificado",
+      "status": 422,
+      "titulo": "Vínculo de graduação ainda não verificado"
+    },
+    {
       "codigo": "uniplus.selecao.preenchimento_das_vagas.alocacao_nao_combina_com_o_momento",
       "status": 422,
       "titulo": "A ordem de alocação e o momento do remanejamento não combinam"
@@ -10099,7 +10104,7 @@
     {
       "codigo": "uniplus.selecao.sessao_da_banca.acesso_invalido",
       "status": 422,
-      "titulo": "Local da sessão inválido"
+      "titulo": "Local ou link da sala inválido"
     },
     {
       "codigo": "uniplus.selecao.sessao_da_banca.antes_do_dia_permitido",
@@ -10115,6 +10120,11 @@
       "codigo": "uniplus.selecao.sessao_da_banca.ja_iniciada",
       "status": 409,
       "titulo": "A sessão já começou ou já terminou"
+    },
+    {
+      "codigo": "uniplus.selecao.sessao_da_banca.links_da_mesma_sala",
+      "status": 422,
+      "titulo": "Os dois links levam à mesma sala"
     },
     {
       "codigo": "uniplus.selecao.sessao_da_banca.nao_encontrada",

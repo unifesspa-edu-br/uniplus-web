@@ -1,7 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { ComprovanteDaConvocacaoDto } from '@uniplus/shared-data/selecao';
+import type {
+  ComprovanteDaConvocacaoDto,
+  SituacaoDoVinculoAtivoCodigo,
+} from '@uniplus/shared-data/selecao';
 
 import { ComprovanteDaConvocacaoComponent } from './comprovante-da-convocacao.component';
 import { comprovanteBase } from './comprovante-da-inscricao.testing';
@@ -18,6 +21,10 @@ const COMPROVANTE: ComprovanteDaConvocacaoDto = {
     nomeDoCurso: 'Física, licenciatura, Marabá, noturno',
     modalidadeCodigo: 'LB_EP',
     modalidadeNome: 'Escola pública com baixa renda',
+  },
+  consultaDeVinculo: {
+    situacao: { codigo: 'NAO_SE_APLICA' as SituacaoDoVinculoAtivoCodigo, rotulo: 'Não se aplica' },
+    consultadaEm: null,
   },
   formulario,
 };

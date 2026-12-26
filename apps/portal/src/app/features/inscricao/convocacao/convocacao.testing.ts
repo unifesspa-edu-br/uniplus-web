@@ -27,6 +27,7 @@ import {
   SELECAO_BASE_PATH,
   SituacaoDoPrazoDeEnvioCodigo,
   SituacaoDoPreenchimentoCodigo,
+  SituacaoDoVinculoAtivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import {
   BUSCA_DE_CEP,
@@ -117,6 +118,18 @@ const ACEITE: FormularioDaConvocacaoDto['aceites'][number] = {
   hashVersao: 'h1',
 };
 
+const SEM_DOCUMENTOS_NEM_VINCULO: Pick<
+  FormularioDaConvocacaoDto,
+  'documentos' | 'consultaDeVinculo'
+> = {
+  documentos: { fases: [] },
+  consultaDeVinculo: {
+    situacao: { codigo: SituacaoDoVinculoAtivoCodigo.NAO_SE_APLICA, rotulo: 'Não se aplica' },
+    consultadaEm: null,
+    podeVerificar: false,
+  },
+};
+
 export function formularioAberto(
   ajustes: Partial<FormularioDaConvocacaoDto> = {},
 ): FormularioDaConvocacaoDto {
@@ -127,7 +140,7 @@ export function formularioAberto(
     grupos: {},
     aceites: [ACEITE],
     dadosConhecidos: { MODALIDADE_CONVOCACAO: 'LB_EP', FAIXA_ETARIA: 56 },
-    documentos: { fases: [] },
+    ...SEM_DOCUMENTOS_NEM_VINCULO,
     eTag: '"inscricao-1:3:convocacao-1:HABILITACAO"',
     ...ajustes,
   };

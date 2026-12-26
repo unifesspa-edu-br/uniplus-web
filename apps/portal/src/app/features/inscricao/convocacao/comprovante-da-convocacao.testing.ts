@@ -1,4 +1,7 @@
-import type { ComprovanteDaConvocacaoDto } from '@uniplus/shared-data/selecao';
+import {
+  type ComprovanteDaConvocacaoDto,
+  SituacaoDoVinculoAtivoCodigo,
+} from '@uniplus/shared-data/selecao';
 
 import { CPF_DA_CONTA } from '../formulario/inscricao-do-candidato.page.testing';
 import { ENVIADO_EM, PEDIDO } from './convocacao.testing';
@@ -39,6 +42,10 @@ const COMPROVANTE: ComprovanteDaConvocacaoDto = {
     nomeDoCurso: 'Física, licenciatura, Marabá, noturno',
     modalidadeCodigo: 'LB_EP',
     modalidadeNome: 'Escola pública com baixa renda',
+  },
+  consultaDeVinculo: {
+    situacao: { codigo: SituacaoDoVinculoAtivoCodigo.NAO_SE_APLICA, rotulo: 'Não se aplica' },
+    consultadaEm: null,
   },
   formulario: {
     secoes: [],
