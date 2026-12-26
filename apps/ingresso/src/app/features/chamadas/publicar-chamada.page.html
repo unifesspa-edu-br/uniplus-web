@@ -85,13 +85,19 @@
   (propostaMudou)="relerOsTotais()"
   (fechar)="fecharALista()"
 />
-} @if (podePublicar && podeEnviarOAto) {
+} @if (acessosQueFaltam.length === 0) {
 <ing-periodo-do-envio [publicacao]="publicacao" [proposta]="lida" />
-} @else if (podePublicar) {
-<ui-alert variant="warning" heading="Falta um acesso para publicar">
-  {{ avisoDeSemAcessoAoAto }}
+} @else {
+<ui-alert variant="warning" heading="Falta acesso para publicar">
+  <p>Para publicar a chamada, a sua conta ainda precisa de:</p>
+  <ul>
+    @for (nome of acessosQueFaltam; track nome) {
+    <li>{{ nome }}</li>
+    }
+  </ul>
+  <p>Peça o acesso à gestão de acessos.</p>
 </ui-alert>
-} } } @if (podePublicar && podeEnviarOAto) {
+} } } @if (acessosQueFaltam.length === 0) {
 <ing-confirmar-publicacao-dialog
   [publicacao]="publicacao"
   [fase]="endereco"

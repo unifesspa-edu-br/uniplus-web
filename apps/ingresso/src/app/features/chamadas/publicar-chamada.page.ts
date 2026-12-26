@@ -37,7 +37,7 @@ import { ConfirmarPublicacaoDialogComponent } from './confirmar-publicacao-dialo
 import { consultarProposta } from './consulta-da-proposta';
 import { ConvocadosDaPropostaComponent } from './convocados-da-proposta.component';
 import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
-import { AVISO_DE_SEM_ACESSO_AO_ATO } from './recusas-da-chamada';
+import { faltamParaPublicar } from './permissoes-da-publicacao';
 import { PeriodoDoEnvioComponent } from './periodo-do-envio.component';
 import { criarPublicacao } from './publicacao-da-chamada';
 import { TotaisDaPropostaComponent } from './totais-da-proposta.component';
@@ -93,14 +93,7 @@ export class PublicarChamadaPage {
   protected readonly podeConferir = inject(PermissoesService).temAlguma(
     PERMISSAO.ingresso.convocacoesConsultar,
   );
-  /** As outras permissões que publicar exige, quem cobra é a API, dizendo qual falta. */
-  protected readonly podePublicar = inject(PermissoesService).temAlguma(
-    PERMISSAO.ingresso.chamadasPublicar,
-  );
-  protected readonly podeEnviarOAto = inject(PermissoesService).temAlguma(
-    PERMISSAO.selecao.documentosDaFasePublicar,
-  );
-  protected readonly avisoDeSemAcessoAoAto = AVISO_DE_SEM_ACESSO_AO_ATO;
+  protected readonly acessosQueFaltam = faltamParaPublicar(inject(PermissoesService));
   protected readonly publicacao = criarPublicacao(this.fase.endereco);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);

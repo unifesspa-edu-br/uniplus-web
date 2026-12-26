@@ -59,6 +59,8 @@ export const PERMISSAO = {
     chamadasConsultar: 'ingresso:chamadas:consultar',
     chamadasPublicar: 'ingresso:chamadas:publicar',
     convocacoesConsultar: 'ingresso:convocacoes:consultar',
+    dadosIdentificadoresConsultar: 'ingresso:dados-identificadores:consultar',
+    dadosSensiveisConsultar: 'ingresso:dados-sensiveis:consultar',
   },
   organizacao: {
     instituicaoManter: 'organizacao:instituicao:manter',
